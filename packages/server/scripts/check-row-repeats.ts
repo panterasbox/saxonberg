@@ -256,6 +256,10 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "alternateNames",
   // pronouns (GenderedMixin)
   "pronouns",
+  // the body's sex (OrganismMixin) — two males agree by birth, not because
+  // they share a parent (species review, 2026-12-17: the lounge's Pilot and
+  // his testbed stand-in beside the ox)
+  "sex",
   // species (OrganismMixin)
   "_speciesPath",
   // the words (PerceptibleMixin, VisibleMixin) — register is the short

@@ -6,7 +6,7 @@
  * telling what a creature is, is knowledge — two verbs, one belief sink
  * (`learnIdentityOf(… { learned: 'told' })`) underneath.
  *
- * ⭐ **IO only**: `SoulMixin.pointOut` says what this body believes the
+ * ⭐ **IO only**: `AcquaintanceMixin.pointOut` says what this body believes the
  * creature is and writes each person's `told` record; the controller
  * binds, calls it, and renders a refusal. The `--to` audience is
  * addressing flavor, as `introduce`'s is — everyone nearby still hears.
@@ -28,7 +28,7 @@ export default class PointController extends CommandController<PointModel> {
   execute(model: PointModel, context: CommandContext): void {
     const actor = context.commandGiver;
     const subject = model.subject.stuff;
-    if (!MixinApi.isSoul(actor) || subject === null) return;
+    if (!MixinApi.isAcquaintance(actor) || subject === null) return;
     const answer = actor.pointOut(subject);
     if (!answer.ok) return this.refuse(context, answer);
   }

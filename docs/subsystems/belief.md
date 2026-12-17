@@ -169,8 +169,9 @@ single identity-learning sink (non-null name = introduction; null = a bare
 sighting). All triggers funnel through it.
 
 - **`introduce`** (`cmd/social/introduce.yaml` +
-  `IntroduceController`): a social act, afforded by `SoulMixin` (on every
-  Character), **NOT** `VocalMixin` — you can introduce yourself by speech,
+  `IntroduceController`): a social act, afforded by `AcquaintanceMixin` (on every
+  Character; *making yourself, others and what you know known to
+  others*), **NOT** `VocalMixin` — you can introduce yourself by speech,
   sign, or gesture, so it's modality-neutral and routes by perception, not
   earshot. `introduce` (self, `introduceSelf`) or `introduce <person>`
   (third-party, `introduceOther` — requires the actor already know the
@@ -184,7 +185,7 @@ sighting). All triggers funnel through it.
   `PointController`; species W6, D15, the 2026-12-17 ruling): telling
   what a creature IS. Introducing a person (who someone is) is social;
   telling what a creature is, is knowledge — **two verbs, one sink.**
-  `SoulMixin.pointOut` says aloud what the teller believes (the recognition
+  `AcquaintanceMixin.pointOut` says aloud what the teller believes (the recognition
   face's `tellingOf`: its name if it has one, its kind at the teller's rung
   — *"That's Pilot — he's a lambret."*, *"That's a lambret."*, *"That's
   some kind of lizard."*, *"That's Pilot."*), and every PERSON who
@@ -194,7 +195,7 @@ sighting). All triggers funnel through it.
   subject binds only a body that perceives (`requires: SensorMixin` — *the
   rose isn't a creature*); nothing to tell refuses `point-not-known`.
 - **Auto-introduce** (the dialogue build's ambient trigger): the shared
-  `SoulMixin.introduceSelf()` runs the same introduce act (scene +
+  `AcquaintanceMixin.introduceSelf()` runs the same introduce act (scene +
   `learnIdentity` to all in range), gated by
   `viewer.recognizes(subject)` so it doesn't re-introduce
   to someone who already knows the actor. Fired on arrival by the
@@ -204,7 +205,7 @@ sighting). All triggers funnel through it.
   and speech then renders it. See [npc-dialogue.md](./npc-dialogue.md).
 - **A channel** (species W6 + the 2026-12-16 ruling): a plain post, a
   `chat join` (both ways) and a login (rejoining the channels you joined)
-  call `SoulMixin.introduceOnChannel`, by each introducer's
+  call `AcquaintanceMixin.introduceOnChannel`, by each introducer's
   `social.autoIntroduceChannels`, sourced `learned: 'channel'` — never
   over a `met` or `told` record, and a reader who ignores or blocks the
   introducer learns nothing. A channel-only name still leaves the person a

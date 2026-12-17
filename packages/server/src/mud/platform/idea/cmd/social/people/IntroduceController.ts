@@ -8,12 +8,12 @@
  * renders Mara's record by name thereafter.
  *
  * **Modality-neutral.** Introduction is a social act, not an acoustic
- * one — afforded by `SoulMixin` (on every Character), not `VocalMixin`.
+ * one — afforded by `AcquaintanceMixin` (on every Character), not `VocalMixin`.
  * You can introduce yourself by speech, sign, or gesture; the scene
  * routes by perception, so the controller doesn't gate on speech.
  *
- * ⭐ **IO only**: yourself is `SoulMixin.introduceSelf`; a person you
- * know is `SoulMixin.introduceOther`, which writes each listener's `told`
+ * ⭐ **IO only**: yourself is `AcquaintanceMixin.introduceSelf`; a person you
+ * know is `AcquaintanceMixin.introduceOther`, which writes each listener's `told`
  * record through the one `learnIdentityOf` sink. The controller binds,
  * calls one of the two, and renders a refusal. ⭐ People only (the
  * 2026-12-17 ruling): who someone IS is social; what a creature is is
@@ -50,7 +50,7 @@ export default class IntroduceController extends CommandController<IntroduceMode
     context: CommandContext,
   ): Promise<void> {
     const actor = context.commandGiver;
-    if (!MixinApi.isSoul(actor)) return;
+    if (!MixinApi.isAcquaintance(actor)) return;
     const subject = model.subject?.stuff ?? null;
     if (subject === null || subject.stuffId === actor.stuffId) {
       if (!actor.introduceSelf()) return this.refuse(context, new Refusal('introduce-no-name', {}));

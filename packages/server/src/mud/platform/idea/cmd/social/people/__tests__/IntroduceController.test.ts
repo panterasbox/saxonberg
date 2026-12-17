@@ -16,7 +16,7 @@ import { BeliefStoreMixin } from '../../../../../../lib/belief/BeliefStore';
 import { PerceptionMixin } from '../../../../../../lib/perception/Perception';
 import { SensorMixin } from '../../../../../../lib/message/Sensor';
 import { VocalMixin } from '../../../../../../lib/message/Vocal';
-import { SoulMixin } from '../../../../../../lib/social/Soul';
+import { AcquaintanceMixin } from '../../../../../../lib/social/Acquaintance';
 import { ContainableMixin } from '../../../../../../lib/spatial/Containable';
 import { ContainerMixin } from '../../../../../../lib/spatial/Container';
 import { NamedMixin } from '../../../../../../lib/description/Named';
@@ -45,7 +45,7 @@ import { TestHarnessApi } from '../../../../../../api/test-harness';
 // impersonated, so a non-person organism publishes its name. A fixture
 // that stands in for somebody must compose the thing that makes one.
 class Person extends PersonaMixin(
-  SoulMixin(VocalMixin(
+  AcquaintanceMixin(VocalMixin(
     BeliefStoreMixin(
       PerceptionMixin(
         SensorMixin(

@@ -13,14 +13,15 @@
  * NOT a router; the controllers / router branches decide where the
  * frames go.
  *
- * NOT for: speech (use `VocalMixin`); aether comms (use `AetherMixin`);
+ * NOT for: introductions and pointing out (use `AcquaintanceMixin`);
+ * speech (use `VocalMixin`); aether comms (use `AetherMixin`);
  * sensorium gating (the `'emotive-esp'` modality stamp + the shipped
  * `SensorMixin.filterMessage` do that automatically — implantless
  * recipients drop the frame).
  */
 
 import type { MixinConstructor } from '../mixin';
-import { Stuff as StuffBase, type Stuff } from '../stuff/Stuff';
+import type { Stuff } from '../stuff/Stuff';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
 import { Mml } from '../../api/mml';
@@ -34,8 +35,6 @@ import {
   type SettingsSchemaEntry,
 } from '../shell/Environment';
 import type { Emote } from './Emote';
-import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
-import { ShellApi } from '../../api/shell';
 import { EmoteGrammarRunner } from './EmoteGrammar';
 
 export interface EmoteOptions {
@@ -72,53 +71,7 @@ export interface Soul {
    * aether.
    */
   sharesPlaceWith(other: Stuff): boolean;
-  /**
-   * Introduce yourself to everyone in range — a modality-neutral social
-   * act (the shared core behind the `introduce` verb, the NPC
-   * `introduces` brain, and the player auto-introduce hook). Emits the
-   * introduction scene and writes each in-range perceiver's recognition
-   * of you (`learnIdentity`). Returns false (no-op) if you have no proper
-   * name to give.
-   */
-  introduceSelf(): boolean;
-  /**
-   * ⭐ Introduce somebody else — a person, by the name you know them by
-   * (`introduce <person>`). Everyone who perceives you is told, and holds
-   * a `told` record sourced to you. Refuses `introduce-not-known` when you
-   * do not know their name, `introduce-not-a-person` for an animal.
-   */
-  introduceOther(subject: Stuff): IntroduceAnswer;
-  /**
-   * ⭐ Point a creature out and say what you BELIEVE it is (`point`;
-   * species W6, D15, the 2026-12-17 ruling) — its name if it has one and
-   * its kind at the rung you can tell it to. Introducing a person is
-   * social; telling what a creature is is knowledge: two verbs, one
-   * belief sink. Every PERSON who perceives you is told and holds a
-   * `told` record sourced to you — true or not: telling teaches the name,
-   * not natural history. An animal hears it and learns nothing. Refuses
-   * `point-a-person` at a person, `point-not-known` when you have
-   * nothing to tell.
-   */
-  pointOut(subject: Stuff): PointAnswer;
-  /**
-   * ⭐ Your plain post reached `readers`, or you and they met by a join
-   * (species W6, D15; the 2026-12-16 ruling): with
-   * `social.autoIntroduceChannels` on, each one who does not know you
-   * learns your name, sourced `channel`. The channel calls it with the
-   * readers its one rule admits (past the mute, ignore and block filters).
-   */
-  introduceOnChannel(readers: readonly Stuff[]): void;
 }
-
-/** What `introduceOther` answers. */
-export type IntroduceAnswer =
-  | ActOutcome
-  | ActRefusal<'introduce-not-known' | 'introduce-not-a-person', { subject: Stuff }>;
-
-/** What `pointOut` answers. */
-export type PointAnswer =
-  | ActOutcome
-  | ActRefusal<'point-not-known' | 'point-a-person', { subject: Stuff }>;
 
 export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class SoulMixin extends Base implements Soul {
@@ -190,38 +143,14 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
           'Client-side count at which the reaction sample collapses ' +
           'behind a single expandable summary.',
       },
-      {
-        key: 'social.autoIntroduce',
-        type: SettingTypes.Boolean,
-        default: false,
-        description:
-          'When on, you introduce yourself automatically as you arrive ' +
-          'somewhere new, so the people there learn your name. Social ' +
-          'NPCs (e.g. most bartenders) have this intrinsically via an ' +
-          '`introduces` behavior instead of this setting.',
-      },
-      {
-        key: 'social.autoIntroduceChannels',
-        type: SettingTypes.Boolean,
-        default: true,
-        description:
-          'When on, joining a channel (or coming online in one you joined) ' +
-          'and your first plain post there introduce you to each reader ' +
-          'who does not know you yet, so they learn your name. A post made ' +
-          'with --anon never introduces you.',
-      },
     ];
 
     static commandContributions: CommandContributions = {
-      // `introduce` rides Soul (social expression on every Character),
-      // NOT Vocal — you can introduce yourself by sign, gesture, or any
-      // modality the audience perceives, not only speech. `point` is its
-      // twin for a creature (telling what it is). `react` rides Soul too:
-      // a reaction dispatches an emote, so it requires Soul.
+      // `react` rides Soul: a reaction dispatches an emote, so it
+      // requires Soul. (Introductions and pointing out are
+      // `AcquaintanceMixin`'s.)
       self: [
         'platform/cmd/social/speech/emote.yaml',
-        'platform/cmd/social/people/introduce.yaml',
-        'platform/cmd/perception/point.yaml',
         'platform/cmd/social/speech/react.yaml',
       ],
       peers: [],
@@ -279,87 +208,6 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       const out: EmoteBodies = { self: selfBody, peer: peerBody };
       if (target) out.target = peerBody;
       return out;
-    }
-
-    introduceSelf(): boolean {
-      const actor = this as unknown as Stuff;
-      const name = MixinApi.isNamed(actor) ? actor.getName() || null : null;
-      if (!name) return false;
-      // Modality-neutral (sign / gesture / speech) — same topic the
-      // `introduce` verb uses; peers render the actor by their CURRENT
-      // perception ("a tall stranger introduces themselves as Mara"),
-      // upgraded by the learnIdentity below for next time.
-      MessageApi.scene(actor)
-        .topic('act.deed')
-        .toSelf(Mml.compose`You introduce yourself as ${name}.`)
-        .toPeers(
-          Mml.compose`${Mml.actor(actor)} introduces themselves as ${name}.`,
-        )
-        .send();
-      const env = MixinApi.isContainable(actor) ? actor.getContainer() : null;
-      if (env) {
-        for (const listener of MessageApi.getSensors(env)) {
-          if (listener.stuffId === actor.stuffId) continue;
-          if (MixinApi.isBeliefStore(listener)) {
-            listener.learnIdentityOf(actor, name);
-          }
-        }
-      }
-      return true;
-    }
-
-    introduceOther(subject: Stuff): IntroduceAnswer {
-      const actor = this as unknown as Stuff;
-      // ⭐ People only: an animal is pointed out, never introduced (the
-      // 2026-12-17 ruling) — even one whose name you know.
-      if (!MixinApi.isPersona(subject) && MixinApi.isOrganism(subject) && !subject.isPerson()) {
-        return { ok: false, reason: 'introduce-not-a-person', facts: { subject } };
-      }
-      // The name you know them by — you can only vouch for that.
-      // ⚠ Keyed on the PERSON (`getIdentityPath()`), as the belief store
-      // writes it — every player shares one lineage.
-      const name = MixinApi.isBeliefStore(actor) ? actor.knownNameOf(subject.getIdentityPath() ?? '') : null;
-      if (!name) return { ok: false, reason: 'introduce-not-known', facts: { subject } };
-      MessageApi.scene(actor)
-        .topic('act.deed')
-        .toSelf(Mml.compose`You introduce ${Mml.actor(subject)} as ${name}.`)
-        .toPeers(Mml.compose`${Mml.actor(actor)} introduces ${Mml.actor(subject)} as ${name}.`)
-        .send();
-      StuffBase._recognitionFace()?.tellAround(actor, subject, { name, believedKind: null }, false);
-      return { ok: true, facts: undefined };
-    }
-
-    pointOut(subject: Stuff): PointAnswer {
-      const actor = this as unknown as Stuff;
-      // What you call it is the recognition face's — its name, its kind
-      // at the rung you can tell.
-      // A person is introduced, never pointed out (owner, 2026-12-17).
-      if (MixinApi.isOrganism(subject) && subject.isPerson()) return { ok: false, reason: 'point-a-person', facts: { subject } };
-      const telling = StuffBase._recognitionFace()?.tellingOf(actor, subject) ?? null;
-      if (telling === null) return { ok: false, reason: 'point-not-known', facts: { subject } };
-      // What you point at: the thing as you call it, and where it is.
-      const where = MixinApi.isContainable(subject) && subject.getPlacement() !== null ? ` ${subject.whereFor(actor)}` : '';
-      const it = `${subject.handlePhrase(actor).definite()}${where}`;
-      MessageApi.scene(actor)
-        .topic('act.deed')
-        .toSelf(Mml.compose`You point to ${it}. ${Mml.speech(telling.said)}`)
-        .toPeers(Mml.compose`${Mml.actor(actor)} points to ${it}. ${Mml.speech(telling.said)}`)
-        .send();
-      StuffBase._recognitionFace()?.tellAround(actor, subject, telling, true);
-      return { ok: true, facts: undefined };
-    }
-
-    introduceOnChannel(readers: readonly Stuff[]): void {
-      const actor = this as unknown as Stuff;
-      if (ShellApi.resolveSetting<boolean>(actor, 'social.autoIntroduceChannels') !== true) return;
-      const name = MixinApi.isNamed(actor) ? actor.getName() || null : null;
-      if (!name) return;
-      const self = actor.getIdentityPath();
-      for (const reader of readers) {
-        if (reader.stuffId === actor.stuffId || (self !== null && reader.getIdentityPath() === self)) continue;
-        if (!MixinApi.isBeliefStore(reader) || reader.recognizes(actor)) continue;
-        reader.learnIdentityOf(actor, name, { learned: 'channel' });
-      }
     }
 
     emote(emote: Emote, opts?: EmoteOptions): void {

@@ -286,12 +286,14 @@ computation lives at the dispatch site.
 schema. The server always emits both shapes; the client picks per
 setting.
 
-`SoulMixin` further owns `introduceSelf()` — the shared, modality-neutral
-introduce act (the introduce scene + `learnIdentity` to all in range)
-that the `introduce` verb, the `introduces` NPC brain, and the player
-auto-introduce hook all route through — plus the `social.autoIntroduce`
-setting (default off) that opts a player into introducing on arrival. See
-[npc-dialogue.md](./npc-dialogue.md) and [belief.md](./belief.md).
+⭐ **Soul is emotes only** (owner, 2026-12-17). Introductions and
+pointing out — `introduceSelf`, `introduceOther`, `pointOut`,
+`introduceOnChannel`, the `introduce`/`point` verbs and the
+`social.autoIntroduce` / `social.autoIntroduceChannels` settings — are
+`AcquaintanceMixin`'s (`lib/social/Acquaintance.ts`, on every
+`Character`): *making yourself, others and what you know known to
+others.* See [belief.md](./belief.md) and
+[npc-dialogue.md](./npc-dialogue.md).
 
 ## `SoulCatalogue` + `SoulApi`
 

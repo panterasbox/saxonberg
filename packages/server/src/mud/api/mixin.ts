@@ -290,6 +290,7 @@ import type { NotifyPolicy } from '../lib/social/NotifyPolicy';
 import type { Privacy } from '../lib/social/Privacy';
 import type { SubjectSubscriber } from '../lib/forum/SubjectSubscriber';
 import type { Soul } from '../lib/social/Soul';
+import type { Acquaintance } from '../lib/social/Acquaintance';
 import type { WarrenMember } from '../lib/place/WarrenMember';
 import type { BeliefStore } from '../lib/belief/BeliefStore';
 import type { Cartographer } from '../lib/place/Cartographer';
@@ -1488,6 +1489,10 @@ export class MixinApi {
 
   public static isSoul(obj: Stuff): obj is Stuff & Soul {
     return this.hasMixin(obj, Mixins.Soul);
+  }
+
+  public static isAcquaintance(obj: Stuff): obj is Stuff & Acquaintance {
+    return this.hasMixin(obj, Mixins.Acquaintance);
   }
 
   public static isWorkspace(obj: Stuff): obj is Stuff & Workspace {

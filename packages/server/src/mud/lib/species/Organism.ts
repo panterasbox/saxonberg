@@ -93,7 +93,7 @@ export interface RungRead {
 
 /**
  * ⭐ What a teller says a living thing (not a person) IS when they point it
- * out (species W6, `SoulMixin.pointOut`) — worked out by the recognition face
+ * out (species W6, `AcquaintanceMixin.pointOut`) — worked out by the recognition face
  * at the teller's own read: its `name` if it has one, its kind at the rung
  * the teller can tell (a plant by its common name), and `said`, the line
  * aloud (*That's Pilot — he's a lambret.*). `believedKind` is the node the

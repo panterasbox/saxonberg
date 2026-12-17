@@ -79,7 +79,7 @@ declareFile({
 
 /* ───────────────────────── the places and the rows ───────────────────────── */
 
-const PILOT = '/stuff/agent/pilot';
+const PILOT = '/world/testbed/agent/lambret';
 const JUNIPER = '/trade/farming/thing/plant/juniper';
 const FARM_DOG = '/trade/ranching/agent/farm-dog';
 const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';

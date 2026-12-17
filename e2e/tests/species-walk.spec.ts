@@ -136,7 +136,7 @@ test.describe('species — walked', () => {
       expect(room).not.toMatch(/something like a cat/);
       console.log('walk 4: the room names a cat outright');
       // 6b: Pilot, unknown to the newcomer, until somebody who knows tells them.
-      await sayAwaiting(wiz.page, 'clone /stuff/agent/pilot --here', /cloned/);
+      await sayAwaiting(wiz.page, 'clone /world/lounge/agent/pilot --here', /cloned/);
       await lookFor(me.page, 'pilot', /Pilot, something like a cat/);
       await sayAwaiting(wiz.page, 'testharness competence me natural-history competent', /natural-history/);
       const told = await sayAwaiting(wiz.page, 'point pilot', /That's Pilot — he's a lambret\./);

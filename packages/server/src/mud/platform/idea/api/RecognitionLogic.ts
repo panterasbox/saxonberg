@@ -1031,7 +1031,7 @@ function pronounIs(subject: Stuff): string {
 }
 
 /**
- * ⭐ What `teller` says a living thing is (species W6, D15; `SoulMixin.pointOut`):
+ * ⭐ What `teller` says a living thing is (species W6, D15; `AcquaintanceMixin.pointOut`):
  * its name is public (G1); its kind is what the TELLER can tell it to — the
  * rung read, or for a tree the read does not reach (a plant) its common
  * name. The floor (*some small animal*) is no kind. A person is not told
@@ -1325,7 +1325,7 @@ export class RecognitionLogic extends ApiLogic {
   }
 
   /**
-   * The `tellingOf` face (species W6; `SoulMixin.pointOut`) — what this
+   * The `tellingOf` face (species W6; `AcquaintanceMixin.pointOut`) — what this
    * teller calls a living thing aloud. Same aperture as `rungOf`.
    */
   public tellingOf(teller: Stuff, subject: Stuff): Telling | null {

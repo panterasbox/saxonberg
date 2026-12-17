@@ -10,7 +10,7 @@
  *
  * Composition (agency, inner→outer on `Creature`):
  *   Employed + BeliefStore + Persona + Gendered + Sensor + Perceiver +
- *   Perception + Vocal + Soul + Engaged + Hauler + Mobile + CommandGiver
+ *   Perception + Vocal + Soul + Acquaintance + Engaged + Hauler + Mobile + CommandGiver
  *
  * Commands are inherited from mixins and subclasses:
  * - ContainerMixin (on Creature) provides: inventory, get, drop
@@ -45,6 +45,7 @@ import { HaulerMixin } from '../slot/Hauler';
 import { PerceiverMixin } from '../description/Perceiver';
 import { VocalMixin } from '../message/Vocal';
 import { SoulMixin } from '../social/Soul';
+import { AcquaintanceMixin } from '../social/Acquaintance';
 import { CommandGiverMixin } from '../command/CommandGiver';
 import { AdvancementMixin } from '../advancement/Advancement';
 import { CasterMixin } from '../magic/Caster';
@@ -114,6 +115,7 @@ const CharacterBase = AdvancementMixin(
   HaulerMixin(
     CasterMixin(
     MemorizedMixin(
+    AcquaintanceMixin(
     SoulMixin(
       VocalMixin(
         PerceiverMixin(
@@ -126,6 +128,7 @@ const CharacterBase = AdvancementMixin(
           )
         )
       )
+    )
     )
     )
     )

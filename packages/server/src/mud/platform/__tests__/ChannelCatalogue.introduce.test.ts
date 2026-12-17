@@ -23,7 +23,7 @@ import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SensorMixin } from '../../lib/message/Sensor';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
 import { BeliefStoreMixin, RECOGNITION } from '../../lib/belief/BeliefStore';
-import { SoulMixin } from '../../lib/social/Soul';
+import { AcquaintanceMixin } from '../../lib/social/Acquaintance';
 import { ContactsMixin } from '../../lib/social/Contacts';
 import { NamedMixin } from '../../lib/description/Named';
 import { OrganismMixin } from '../../lib/species/Organism';
@@ -38,7 +38,7 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import type Avatar from '../../lib/character/Avatar';
 import type { MessageFrame } from '@saxonberg/types';
 
-class Person extends SoulMixin(
+class Person extends AcquaintanceMixin(
   ContactsMixin(
     BeliefStoreMixin(
       EnvironmentMixin(SubjectSubscriberMixin(SensorMixin(PropertiedMixin(OrganismMixin(NamedMixin(Idea)))))),

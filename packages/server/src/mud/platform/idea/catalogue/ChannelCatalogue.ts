@@ -600,10 +600,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * a join and a login all ask it. Of `readers` (already the audience: may
    * read, tuned in, not muted), one who ignores or blocks the introducer
    * learns nothing; the introducer's own setting, the name and the
-   * already-known check are {@link Soul.introduceOnChannel}'s.
+   * already-known check are {@link Acquaintance.introduceOnChannel}'s.
    */
   private introduceTo(introducer: Stuff, readers: readonly Stuff[]): void {
-    if (!MixinApi.isSoul(introducer)) return;
+    if (!MixinApi.isAcquaintance(introducer)) return;
     introducer.introduceOnChannel(
       readers.filter((r) => !(MixinApi.isContacts(r) && (r.ignores(introducer) || r.blocks(introducer)))),
     );

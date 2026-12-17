@@ -28,7 +28,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const PILOT = '/stuff/agent/pilot';
+const PILOT = '/world/testbed/agent/lambret';
 /** The cat's breed leaning on this axis (species-and-names' cat row). */
 const AXIS = 'curiosity';
 const RESTING = 30;

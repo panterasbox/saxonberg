@@ -1,5 +1,5 @@
 /**
- * SoulMixin.introduceSelf + the listener's own recognizes — the shared
+ * AcquaintanceMixin.introduceSelf + the listener's own recognizes — the shared
  * auto-introduce core. Introducing teaches every in-range perceiver the
  * introducer's name (real recognition, the same write the `introduce`
  * verb uses), and `recognizes` reports it.
@@ -7,7 +7,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect } from "vitest";
-import { SoulMixin } from "../Soul";
+import { AcquaintanceMixin } from "../Acquaintance";
 import { BeliefStoreMixin } from "../../belief/BeliefStore";
 import { PerceptionMixin } from "../../perception/Perception";
 import { SensorMixin } from "../../message/Sensor";
@@ -31,7 +31,7 @@ import {
 // A fixture standing in for somebody must compose the thing that makes
 // one; faking the shape passes only until the rule gets stricter.
 class Person extends PersonaMixin(
-  SoulMixin(
+  AcquaintanceMixin(
     VocalMixin(
       BeliefStoreMixin(
         PerceptionMixin(
@@ -56,7 +56,7 @@ function person(name: string, appearance: string): Person {
   return p;
 }
 
-describe("SoulMixin.introduceSelf + recognizes", () => {
+describe("AcquaintanceMixin.introduceSelf + recognizes", () => {
   it("teaches in-range perceivers the introducer's name", () => {
     const room = makeStuff(() => new Room());
     const mara = person("Mara", "a steady, watchful dwarf");

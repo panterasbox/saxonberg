@@ -1,13 +1,13 @@
 /**
  * PointController — `point <creature>` is IO only (the 2026-12-17 ruling):
- * it calls `SoulMixin.pointOut` once and renders a refusal by its row.
+ * it calls `AcquaintanceMixin.pointOut` once and renders a refusal by its row.
  * What is said and who learns it is the model's (RecognitionLogic.tell).
  */
 
 import '../../../../../../test-bootstrap';
 import { describe, it, expect, vi } from 'vitest';
 import PointController from '../PointController';
-import { SoulMixin } from '../../../../../lib/social/Soul';
+import { AcquaintanceMixin } from '../../../../../lib/social/Acquaintance';
 import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
@@ -19,7 +19,7 @@ import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
 import type { MqlOneResult } from '../../../../../api/mql';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
-class Person extends SoulMixin(SensorMixin(ContainableMixin(NamedMixin(Idea)))) {}
+class Person extends AcquaintanceMixin(SensorMixin(ContainableMixin(NamedMixin(Idea)))) {}
 class Room extends ContainerMixin(Idea) {}
 
 function run(teller: Person, subject: Person) {

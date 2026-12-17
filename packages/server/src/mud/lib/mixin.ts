@@ -640,6 +640,8 @@ export const Mixins = {
   Addressable: 'AddressableMixin',
   SkyExposed: 'SkyExposedMixin',
   Soul: 'SoulMixin',
+  // Introductions and pointing out (species review, 2026-12-17).
+  Acquaintance: 'AcquaintanceMixin',
   Contacts: 'ContactsMixin',
   NotifyPolicy: 'NotifyPolicyMixin',
   // What others may see about a person (privacy-holes D8).

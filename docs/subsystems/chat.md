@@ -186,7 +186,7 @@ air — the server says which; the client never guesses from a topic.
 ## ⭐ Introductions — a post, a join, a login (species W6 + the 2026-12-16 ruling)
 
 A channel introduces people to each other by `social.autoIntroduceChannels`
-(on by default, `SoulMixin`'s): a reader who does not know you learns your
+(on by default, `AcquaintanceMixin`'s): a reader who does not know you learns your
 name, sourced `learned: 'channel'` ([belief.md](./belief.md) § Recognition
 triggers). Three moments, ONE rule:
 
@@ -207,7 +207,7 @@ The rule is `ChannelCatalogue.introduceTo(introducer, readers)`: the
 readers are the audience (`audienceFor` — may read, tuned in, not muted),
 less anyone who **ignores or blocks** the introducer; the introducer's
 setting, a name to give and the already-known check are
-`SoulMixin.introduceOnChannel`'s. A joiner not in the audience (muted, or
+`AcquaintanceMixin.introduceOnChannel`'s. A joiner not in the audience (muted, or
 tuned out) exchanges nothing. No visible line and no event — it is memory,
 not news. Only a MISSING name is written (`recognizes` is an in-memory read
 of a hydrated store, so the check costs nothing; each write is one

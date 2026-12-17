@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ Telling (species W6, D15; G8, G9; the 2026-12-17 ruling): `point
- * <creature>` (`SoulMixin.pointOut`) says aloud what the TELLER believes it
+ * <creature>` (`AcquaintanceMixin.pointOut`) says aloud what the TELLER believes it
  * is — its name if it has one, its kind at the teller's rung — and every
  * person who perceives the teller holds a `told` record sourced to them,
  * true or not. Telling teaches the name, not natural history. `introduce`
@@ -21,7 +21,7 @@ import { PerceptibleMixin } from '../../../../lib/description/Perceptible';
 import { LabelledMixin } from '../../../../lib/description/Labelled';
 import { OrganismMixin } from '../../../../lib/species/Organism';
 import { AdvancementMixin } from '../../../../lib/advancement/Advancement';
-import { SoulMixin } from '../../../../lib/social/Soul';
+import { AcquaintanceMixin } from '../../../../lib/social/Acquaintance';
 import { Agent } from '../../../../lib/stuff/Agent';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { Stuff } from '../../../../lib/stuff/Stuff';
@@ -52,7 +52,7 @@ const P = {
 };
 
 /** A person in the room: perceives, remembers, speaks for themself, hears lines. */
-class Person extends SoulMixin(
+class Person extends AcquaintanceMixin(
   AdvancementMixin(BeliefStoreMixin(PerceptionMixin(SensorMixin(ContainableMixin(NamedMixin(Idea)))))),
 ) {
   public frames: MessageFrame[] = [];
