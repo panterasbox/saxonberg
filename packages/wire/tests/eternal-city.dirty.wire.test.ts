@@ -459,7 +459,7 @@ suite('Market Street, in the live world', () => {
     await toHour(8);
     await rest(stager);
     // ⭐ The house's money is the REAL path (money-sweep W10): the bar's own
-    // row names the Treasury's opening advance (1700 — one full restock
+    // row names the Treasury's opening advance (170 — one full restock
     // from an empty rail plus a day's wages), lent when its account first
     // opens. W9 staged an appropriation here because every house then
     // opened on a fifty float; nothing is staged now.

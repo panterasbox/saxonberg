@@ -46,7 +46,6 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
-import { Mixins } from "../lib/mixin";
 
 export type {
   IssueLoanSpec,

@@ -239,15 +239,16 @@ data:
   # Sized from the bar's own books, below: ONE FULL RESTOCK from an empty
   # rail plus a day's wages.
   #  - the restock: Mara's `restocks` beat posts one carriage bounty per
-  #    short par line — 44 flat lines at the duty's `reward: 30` (goods
-  #    plus carriage) = 1320, and the two kegs by the litre, 60 L × 2 =
-  #    120 each = 240 → 1560 escrowed when the rail is empty, as a fresh
-  #    realm boots it;
-  #  - the margin: a weekday's bartender wages, 26 rostered hours × 4 =
-  #    104 (Dave and the head-bartender seat draw none).
-  # 1560 + 104 = 1664, rounded up → 1700. When it runs out, and the law
-  # behind it, are a later MR's (money-integrity-slate).
-  openingAdvance: 1700
+  #    short par line — 44 flat lines at the duty's `reward: 3` = 132, and
+  #    the two kegs by the litre, 60 L × 0.05 = 3 each = 6 → 138 escrowed
+  #    when the rail is empty, as a fresh realm boots it;
+  #  - the margin: a weekday's bartender wages, 26 rostered hours × 1 =
+  #    26 (Dave and the head-bartender seat draw none).
+  # 138 + 26 = 164, rounded up → 170 (the standing build's zorkmid
+  # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour). When
+  # it runs out, and the law behind it, are a later MR's
+  # (money-integrity-slate).
+  openingAdvance: 170
   operatingLocations:
     - /world/lounge/place/bar
     # ⚠ AFTER the room: index 0 is where the house stands its people.

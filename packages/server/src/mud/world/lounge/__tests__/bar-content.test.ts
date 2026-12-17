@@ -232,13 +232,14 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
       const row = YAML.parse(readFileSync(file, "utf8")) as Seed | null;
       if (row?.data && "openingAdvance" in row.data) naming.push(file.slice(CONTENT.length));
     }
-    expect(naming).toEqual(["saxonberg-lounge/content/world/lounge/idea/business.yaml"]);
+    expect(naming).toEqual(["panterasbox-lounge/content/world/lounge/idea/business.yaml"]);
     const bar = loadLounge("idea/business.yaml");
-    // The row's comment derives it: 44 flat lines × 30 + two kegs × 120
-    // = 1560, + 104 of weekday wages → 1664, rounded up to 1700.
+    // The row's comment derives it: 44 flat lines × 3 + two kegs × 3
+    // = 138, + 26 of weekday wages → 164, rounded up to 170 (the standing
+    // build's zorkmid rebalance: the duty's `reward: 3`, kegs 0.05/L).
     const lines = (bar.data?.parLines ?? []) as { rewardPerUnit?: number; level: number }[];
-    const restock = lines.reduce((n, l) => n + (l.rewardPerUnit ? l.level * l.rewardPerUnit : 30), 0);
-    expect(restock).toBe(1560);
+    const restock = lines.reduce((n, l) => n + (l.rewardPerUnit ? l.level * l.rewardPerUnit : 3), 0);
+    expect(restock).toBeCloseTo(138, 6);
     expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(restock);
   });
 });
