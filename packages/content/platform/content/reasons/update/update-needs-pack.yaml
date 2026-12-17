@@ -1,0 +1,6 @@
+# The Prime Minister's `update`: a merge that needs a reboot — it adds or removes a pack
+# (ruling 9).
+facts:
+  merge: text
+says: "Needs a reboot: {{ merge }} — a new pack."
+topic: shell.result

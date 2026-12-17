@@ -2796,6 +2796,15 @@ Api, and nothing told an agent which part to read. See [antipatterns.md § The o
 principle](./antipatterns.md). ⭐ It is also why an entry's guard matters: a rule that gains a lint here drops in
 rank, because the lint now holds it.
 
+## `lint:deploy-needs` — a build's raise reads as one of six words (live-ops, 2026-12)
+
+The box derives what a merge needs from the files it changed (`lib/update/DeployNeed`: live · new things only ·
+content · client · restart · reset) and applies or holds it by itself. A build whose files undersell the change
+raises it with `deploy/needs/<branch-slug>.yaml` — exactly `need:` (one of the six) and `why:` (one line) — which
+the follower combines by *highest*, so it can never lower a need. A file the follower cannot read raises to restart
+(failing upward is safe, and still wrong), so the gate refuses a bad name, a missing or extra key, a word outside
+the six, or a reason that is not one line before it merges. It replaces the free-text *"deploy needs …"* note.
+
 ## History
 
 - **2026-11-11 — load-on-use round two (MR !575).** Census clause (h)

@@ -31,11 +31,21 @@
  * ARMED world's SIGTERM runs the same countdown and stays up until zero,
  * a second signal ignored (6b).
  *
+ * W6 — the box follows master (the follow harness: the worktree detached,
+ * a local ref the world follows, merge-shaped commits staged on it): a
+ * controller's wording goes live within a look, nobody dropped, the
+ * version's commit moved (7); a class goes live for new things only (10); a
+ * live edit on the box holds master's version of that file until it is
+ * dropped (12); a merge that fails to load leaves the old code running and
+ * says so (11); a merge whose build raises it to restart waits, and every
+ * merge behind it waits behind it (8); an Api's surface and a widely
+ * imported mixin each need a reboot, and say why (10).
+ *
  * Run (after `reset:db`): `WIRE_BOOT=1 WIRE_PORT=<port> WIRE_BOOT_TIMEOUT=2400000
  * npx vitest run tests/live-ops.dirty.wire.test.ts`.
  */
 
-import { describe as suite, it, expect, beforeAll } from 'vitest';
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import {
@@ -64,12 +74,21 @@ import {
   worldGone,
   SERVER_URL,
   WINTER_COAT,
+  startFollowing,
+  stopFollowing,
+  stageMerge,
+  moveFollowTo,
+  followedHead,
+  headReaches,
+  textAtHead,
+  dropLiveEdit,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   'writes boot and stop rows to update_events, which a reset keeps; W2 re-keys the archive and writes ' +
-  'archive_events rows, which a reset never takes; W3 seats a Prime Minister and reboots the world';
+  'archive_events rows, which a reset never takes; W3 seats a Prime Minister and reboots the world; W6 ' +
+  'follows staged merges, which reload code into the running world';
 
 declareFile({
   file: 'live-ops.dirty.wire.test.ts',
@@ -496,4 +515,157 @@ suite('live ops — W3: the reboot', () => {
     B.close();
     await restartWorld();
   }, 2_400_000);
+});
+
+/* ───────────────────────── W6 — following master ───────────────────────── */
+
+const REPO = fileURLToPath(new URL('../../..', import.meta.url)).replace(/\/$/, '');
+/** A controller whose one line a drive can read: `testharness clock`. */
+const CLOCK = 'packages/server/src/mud/platform/idea/cmd/system/testharness/TestHarnessClockController.ts';
+/** A test-fixtures class nothing imports: a set of one file. */
+const TINKER = 'packages/content/test-fixtures/src/city/wharfside/agent/Tinker.ts';
+/** A file the drive lands, then edits live. */
+const NOTE = 'packages/wire/fixtures/follow-drive.txt';
+const APP_API = 'packages/server/src/mud/api/app.ts';
+const CONTAINABLE = 'packages/server/src/mud/lib/spatial/Containable.ts';
+const RAISE = 'deploy/needs/drive-counters.yaml';
+const ROW = 'packages/content/platform/content/reasons/update/update-version.yaml';
+/** How long a look may take to land (a look every 3 s, a reload, a re-read). */
+const LOOK_MS = 90_000;
+
+suite('live ops — W6: the box follows master', () => {
+  let PM: Session;
+  let A: Session;
+  let W: Session;
+
+  beforeAll(async () => {
+    await startFollowing({ intervalS: 3 });
+    PM = await Session.open(uniqueHandle('lo-pm6'), { offices: ['prime-minister'], startLocation: HALL });
+    A = await Session.open(uniqueHandle('lo-a6'), { startLocation: HALL });
+    W = await standIn(HALL, 'lo-w6', { wizard: true, committees: [TESTBED] });
+  }, 2_400_000);
+
+  afterAll(() => {
+    stopFollowing([NOTE]);
+    for (const s of [PM, A, W]) s?.close();
+  });
+
+  /** The PM's `update`, polled until it says `re`. */
+  async function pmSays(re: RegExp, ms = LOOK_MS): Promise<string> {
+    const deadline = Date.now() + ms;
+    for (;;) {
+      const out = await said(await PM.cmd('update'));
+      if (re.test(out)) return out;
+      if (Date.now() > deadline) throw new Error(`the PM's update never said ${re} — it said:\n${out}`);
+      await new Promise((r) => setTimeout(r, 2_000));
+    }
+  }
+
+  const applyRow = (iid: number): Row | undefined =>
+    (storedRows('update_events', { kind: 'apply', iid }) as Row[]).sort((a, b) => a.at - b.at).at(-1);
+
+  it("7 · a controller's wording lands: live within a look, nobody dropped, the version's commit moved", async () => {
+    const before = await said(await W.cmd('testharness clock'));
+    expect(before).not.toMatch(/the followed build/);
+    const sha = stageMerge({
+      iid: 9701,
+      title: 'the clock says where it came from',
+      changes: [
+        {
+          path: CLOCK,
+          text: textAtHead(CLOCK).replace(
+            'await TestHarnessControllerBase.clockLine(context.commandGiver),',
+            '`${await TestHarnessControllerBase.clockLine(context.commandGiver)} (the followed build)`,',
+          ),
+        },
+      ],
+    });
+    const took = await headReaches(sha, LOOK_MS);
+    console.log(`live-ops W6: !9701 reached HEAD ${took} ms after it landed`);
+    const out = await pmSays(/^Live: !9701 the clock says where it came from — 1 file reloaded\.$/m);
+    expect(out).not.toMatch(/standing ones/);
+    expect(await said(await W.cmd('testharness clock'))).toMatch(/\(the followed build\)$/);
+    // Nobody dropped: the same sockets answer, and the version names the new commit.
+    expect(await said(await A.cmd('update'))).toMatch(new RegExp(`— build ${sha.slice(0, 7)}, live since`));
+    expect(applyRow(9701)).toMatchObject({ outcome: 'applied', need: 'live', reloaded: 1, sha });
+  }, 300_000);
+
+  it('10 · a class lands: live for new things, listed apart for the PM', async () => {
+    const sha = stageMerge({
+      iid: 9702,
+      title: "the tinker's note",
+      changes: [{ path: TINKER, text: `${textAtHead(TINKER)}\n// The round is the roster's.\n` }],
+    });
+    await headReaches(sha, LOOK_MS);
+    await pmSays(/^Live: !9702 the tinker's note — 1 file reloaded; new things get it, standing ones at the next reboot\.$/m);
+    expect(applyRow(9702)).toMatchObject({ outcome: 'applied', need: 'new things only', reloaded: 1 });
+  }, 300_000);
+
+  it('12 · a live edit on the box holds master\'s version of that file until it is dropped', async () => {
+    const landed = stageMerge({ iid: 9703, title: 'a drive note', changes: [{ path: NOTE, text: 'one\n' }] });
+    await headReaches(landed, LOOK_MS);
+    writeFileSync(`${REPO}/${NOTE}`, 'a live edit\n');
+    const next = stageMerge({ iid: 9704, title: 'the note changes', changes: [{ path: NOTE, text: 'two\n' }] });
+    await pmSays(
+      new RegExp(`^Waiting: ${NOTE.replace(/\./g, '\\.')} has a live edit on the box; master's version is held until it is published or dropped\\.$`, 'm'),
+    );
+    expect(followedHead(), 'the tree did not pass the held merge').toBe(landed);
+    expect(readFileSync(`${REPO}/${NOTE}`, 'utf8'), 'the edit stands').toBe('a live edit\n');
+    expect(applyRow(9704)).toMatchObject({ outcome: 'held', held: NOTE });
+    dropLiveEdit(NOTE);
+    await headReaches(next, LOOK_MS);
+    expect(readFileSync(`${REPO}/${NOTE}`, 'utf8')).toBe('two\n');
+  }, 300_000);
+
+  it('11 · a merge that fails to load: the old code runs, the world stays up, and update says so', async () => {
+    const base = followedHead();
+    stageMerge({
+      iid: 9705,
+      title: 'a broken clock',
+      changes: [{ path: CLOCK, text: `${readFileSync(`${REPO}/${CLOCK}`, 'utf8')}\nexport const = ;\n` }],
+    });
+    await pmSays(/^Waiting: !9705 a broken clock failed to load — the old code is still running\. \(see the box's log\)$/m);
+    expect(followedHead(), 'the checkout was rewound').toBe(base);
+    expect(await said(await W.cmd('testharness clock')), 'the old code still runs').toMatch(/\(the followed build\)$/);
+    expectOk(await A.cmd('look'));
+    expect(applyRow(9705)).toMatchObject({ outcome: 'failed' });
+    expect(String(applyRow(9705)!.error)).not.toBe('');
+    // The merge comes off the followed branch; the follower looks again.
+    moveFollowTo(base);
+    await pmSays(/^(?![\s\S]*failed to load)/);
+  }, 300_000);
+
+  it('8 · a raise to restart waits, and every merge behind it waits behind it; 10 · an Api and a wide mixin say why', async () => {
+    const base = followedHead();
+    const appText = `${textAtHead(APP_API)}\n// The follower's drive: a comment on an Api.\n`;
+    const containerText = `${textAtHead(CONTAINABLE)}\n// The follower's drive: a comment on a mixin everything composes.\n`;
+
+    // A mixin every holder composes, alone: it reaches too many files.
+    stageMerge({ iid: 9708, title: 'containers', changes: [{ path: CONTAINABLE, text: containerText }] });
+    const wide = await pmSays(/^Needs a reboot: !9708 containers — reaches (\d+) files\.$/m);
+    expect(Number(/reaches (\d+) files/.exec(wide)![1])).toBeGreaterThan(40);
+    moveFollowTo(base);
+
+    // An Api's surface, with nothing stated: the server's core.
+    stageMerge({ iid: 9707, title: 'the app surface', changes: [{ path: APP_API, text: appText }] });
+    await pmSays(/^Needs a reboot: !9707 the app surface — changes the server's core\.$/m);
+    moveFollowTo(base);
+
+    // A content row the build says needs a restart; the two behind it wait behind it.
+    stageMerge({
+      iid: 9706,
+      title: 'the counters',
+      changes: [
+        { path: ROW, text: `${textAtHead(ROW)}\n` },
+        { path: RAISE, text: "need: restart\nwhy: the reserve's counters move\n" },
+      ],
+    });
+    stageMerge({ iid: 9707, title: 'the app surface', changes: [{ path: APP_API, text: appText }] });
+    stageMerge({ iid: 9708, title: 'containers', changes: [{ path: CONTAINABLE, text: containerText }] });
+    const out = await pmSays(/^Waiting behind !9706: !9707 the app surface, !9708 containers\.$/m);
+    expect(out).toMatch(/^Needs a reboot: !9706 the counters — the build asks for one: the reserve's counters move\.$/m);
+    expect(followedHead(), 'nothing waiting was applied').toBe(base);
+    expect(applyRow(9706)).toMatchObject({ outcome: 'waiting', need: 'restart', cause: 'raised' });
+    moveFollowTo(base);
+  }, 600_000);
 });

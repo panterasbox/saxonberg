@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: a merge that needs a reboot — its reload set reaches more files than a live reload may (D17's bound)
+# (ruling 9).
+facts:
+  merge: text
+  files: text
+says: "Needs a reboot: {{ merge }} — reaches {{ files }} files."
+topic: shell.result

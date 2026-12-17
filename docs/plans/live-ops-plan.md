@@ -982,7 +982,31 @@ asking `isCurrent`. No follower yet: the wave is the engine capability, proved o
 - `MixinApi.assertComposable` firing on a re-evaluated leaf whose new mixin forbids the composition.
 **Commit:** `feat(hot-reload): a change reloads with every file that imports it`.
 
-### W6 — following master
+### W6 — following master ✅ done (2026-12-16)
+
+> **Done.** `DeployNeed` (constructor-built, `new DeployNeed(files, graph, { repoRoot, raises, heldMb })` — a public
+> `static of` would raise `lint:lib-statics`; `DEPENDENT_LIMIT` 40, `MEMORY_LIMIT_MB` 256, cause `memory`);
+> `GitApi.upstream(ref, { since })` · `advanceTo` · `rewindTo`, each `SystemRootOf('update')`; `MasterFollower` boots
+> after the boot row, one look per interval under its own `update` root, classifies each merge over an `ImportGraph`
+> of the MERGE's tree (`HEAD`'s scan with the merge's changed source overlaid from git — so a raise, a new `let` or
+> a new `instanceof` in the merge itself counts), applies D5/D7, writes `apply` rows once per merge and outcome
+> (`cause` is `table:<kind>` for the table's kinds); `AppApi.updateStatus().follow` for the seat only (AppLogic asks
+> the follower through a lazy `backend/` import); 15 rows under `reasons/update/`; `lint:deploy-needs`; the skill
+> lines; `packages/wire/src/harness/follow.ts`; the testharness's `reload-set` now reads the follower's scan.
+> Decided: **(1)** the PM's per-merge line is the states block's *Live: !893 lamps — 14 files reloaded; new things
+> get it, standing ones at the next reboot.* with **"new things"** for the title echo (*new feat(x): … get it* reads
+> as nonsense); a live merge drops the clause, a merge with nothing to reload is *Live: !870 the notes.*; the first
+> transcript's summary lines (*Live since the last reboot: …*, *New things only (…): …*, *Waiting for a reboot: …*)
+> are not printed — the states block says the same per merge. **(2)** "the change's kind" is ordered pack ·
+> manifest · schema · dependency · core when one merge has several; `packages/types/**` and anything the table does
+> not name word as *changes the server's core* (fail closed — see the gap below). **(3)** an unarmed box: the PM reads
+> *The box can't follow master: it is not set to follow one.* **(4)** a commit no MR carried names itself by short sha
+> and subject. **(5)** a content merge calls `PackApi.sync` per pack now (D7 step 2); W7 adds `held`/`kept`. A
+> client merge advances with nothing to fetch until W8. **(6)** a raise file that does not read raises to restart
+> (*… does not say what it needs*). Drive 7, 8, 10, 11, 12 green (one run, 729 s, of which two boots ~4.5 min;
+> !9701 reached HEAD 3.6 s after it landed). ⚠ Gap (P16): no clause for a file the table does not name
+> (`Dockerfile`, `tsconfig.base.json`, a pack's `vitest.config.ts`, `packages/mcp/**`) — it borrows the core clause.
+
 
 `lib/update/DeployNeed.ts`; `GitApi.upstream`/`advanceTo`/`rewindTo` (+ `GitLogic`); `MasterFollower`: the tick, the
 source scan that feeds `ImportGraph`, D5's loop, D7's apply and rollback, `apply` rows; `AppApi.updateStatus()` and `update`'s PM lists;

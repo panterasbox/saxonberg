@@ -340,6 +340,10 @@ export class AppBootstrap {
           section('install errors', report.installErrors),
         ].join('\n'),
     );
+
+    // ⭐ Following master (live-ops D1): inert unless `SAXONBERG_FOLLOW`
+    // names a ref. After the boot row, so its first look reads this boot.
+    MasterFollower.get().boot();
   }
 
   /**

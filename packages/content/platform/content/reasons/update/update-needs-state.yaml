@@ -1,0 +1,6 @@
+# The Prime Minister's `update`: a merge that needs a reboot — a file of its reload set holds state a second copy would split, or is a class a standing object is tested against
+# (ruling 9).
+facts:
+  merge: text
+says: "Needs a reboot: {{ merge }} — keeps state a live copy would split."
+topic: shell.result

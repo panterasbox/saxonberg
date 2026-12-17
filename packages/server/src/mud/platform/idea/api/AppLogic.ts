@@ -317,10 +317,17 @@ export class AppLogic extends ApiLogic {
   /** See {@link AppApi.updateStatus}. */
   @CallSecurity(AppApiCallers)
   public async updateStatus(state: RebootState, version: BuildVersion, liveSince: number | null): Promise<UpdateStatus> {
+    // The merge lists are the Prime Minister's: decided here, never by the controller.
+    let follow: UpdateStatus['follow'] = null;
+    if ((await this.seatedPrimeMinister()) !== null) {
+      const { MasterFollower } = await import('../../../../backend/MasterFollower');
+      follow = MasterFollower.get().status();
+    }
     return {
       version,
       liveSince: liveSince === null ? '' : momentWords(liveSince),
       reboot: this.readReboot(state),
+      follow,
     };
   }
 

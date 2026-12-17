@@ -98,7 +98,34 @@ export type RebootAnswer =
   | { ok: false; reason: "reboot-not-pm" | "reboot-too-soon" | "reboot-passed" | "reboot-none"; facts?: undefined }
   | { ok: false; reason: "bad-time"; facts: { value: string } };
 
-/** What `update` reads (live-ops W3; the Prime Minister's merge lists come with the follower, W6). */
+/** A merge as `update` names it: *!893 lamps*, or the commit's short sha and subject when no MR carried it. */
+export interface MergeLine {
+  sha: string;
+  iid: number | null;
+  title: string;
+}
+
+/**
+ * ⭐ What the box's follower knows (live-ops D5, D7), as the Prime Minister
+ * reads it in `update`: the ref it follows (null — it follows nothing),
+ * why it cannot (null — it can), what the last reboot applied, what went
+ * live since, and what waits — the merge that failed to load, the one held
+ * by a live edit, the one that needs a reboot and why, and every merge
+ * behind the one that waits (ruling 7).
+ */
+export interface FollowStatus {
+  ref: string | null;
+  refusal: string | null;
+  appliedAtReboot: MergeLine[];
+  live: (MergeLine & { need: string; reloaded: number })[];
+  failed: MergeLine | null;
+  held: { merge: MergeLine; file: string } | null;
+  needsReboot: (MergeLine & { cause: string; tableKind: string | null; why: string; reaches: number }) | null;
+  /** The merge everything behind waits on, and those merges. */
+  behind: { blocker: MergeLine; merges: MergeLine[] } | null;
+}
+
+/** What `update` reads (live-ops W3; the Prime Minister's merge lists, W6). */
 export interface UpdateStatus {
   /** The running build (the null build when there is none to name). */
   version: BuildVersion;
@@ -106,6 +133,8 @@ export interface UpdateStatus {
   liveSince: string;
   /** The scheduled reboot, or null. */
   reboot: ScheduledReboot | null;
+  /** The follower's merge lists — the Prime Minister's only; null for anyone else. */
+  follow: FollowStatus | null;
 }
 
 /** A stop the box asked for (`SIGTERM` on an armed process; the deploy's request file). */
@@ -260,8 +289,10 @@ export class AppApi {
 
   /**
    * ⭐ What `update` reads: the running version, when it went live, and the
-   * scheduled reboot. Public; the Prime Minister's merge lists join it with
-   * the follower (W6), decided here and never in the controller.
+   * scheduled reboot — and, when the acting author holds the Prime
+   * Minister's seat, the follower's merge lists (live, failed, held, needing
+   * a reboot, waiting behind). Public; the seat is decided in `AppLogic`,
+   * never in the controller, so a replaced controller cannot reach the lists.
    */
   @CallSecurity(SecurityPolicies.Public)
   static updateStatus(): Promise<UpdateStatus> {

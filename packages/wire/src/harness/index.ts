@@ -90,3 +90,16 @@ export {
 } from './world';
 export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun, CollectionStats } from './world';
 export * from './scaffold';
+export {
+  startFollowing,
+  stopFollowing,
+  stageMerge,
+  moveFollowTo,
+  followedHead,
+  followRefTip,
+  headReaches,
+  textAtHead,
+  dropLiveEdit,
+  FOLLOW_REF,
+} from './follow';
+export type { StagedMerge, StagedChange } from './follow';
