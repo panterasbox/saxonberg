@@ -1839,6 +1839,113 @@ export class PersistenceManager {
   }
 
   /**
+   * ⭐ Drop every index nothing declares (live-ops D8, #281), and name each.
+   *
+   * Walks **only** the collections the schema docs name, compares each
+   * existing index's key pattern and options with {@link plannedIndexes},
+   * and drops what matches none — never `_id_`. Returns what went, by
+   * collection and name, for the boot report.
+   *
+   * ⚠ The server boot's act, never `connect()`'s: `AppBootstrap.run` calls
+   * it right after connecting (the declared indexes already ensured), so a
+   * script that connects from an older checkout can never drop a newer
+   * world's index. Why it exists: a stale partial-unique index the code had
+   * stopped declaring refused every recipe pack's install on the live
+   * database, and only the live database keeps one — every test database is
+   * dropped before it runs.
+   *
+   * A collection that does not exist yet has no index to drop. A drop that
+   * fails is logged and the walk goes on (the index stays, and the next boot
+   * tries again).
+   */
+  public async dropUndeclaredIndexes(): Promise<Array<{ collection: string; name: string }>> {
+    const plan = this.plannedIndexes();
+    const dropped: Array<{ collection: string; name: string }> = [];
+    for (const doc of this.schemaDocs.values()) {
+      const coll = this.getCollection(doc.collection);
+      let existing: Awaited<ReturnType<Collection['indexes']>>;
+      try {
+        existing = await coll.indexes();
+      } catch (error) {
+        // 26 NamespaceNotFound: nothing has written the collection yet.
+        if ((error as { code?: number }).code === 26) continue;
+        throw error;
+      }
+      const declared = plan.filter((p) => p.collection === doc.collection);
+      for (const found of existing) {
+        const name = found.name;
+        if (!name || name === '_id_') continue;
+        if (declared.some((p) => PersistenceManager.declares(p, found))) continue;
+        try {
+          await coll.dropIndex(name);
+        } catch (error) {
+          console.error(
+            `PersistenceManager: index '${name}' on ${doc.collection} is declared by nothing and could NOT be dropped:`,
+            error
+          );
+          continue;
+        }
+        console.warn(
+          `PersistenceManager: dropped index '${name}' on ${doc.collection} ` +
+            `${JSON.stringify(found.key ?? {})} — no schema doc declares it`
+        );
+        dropped.push({ collection: doc.collection, name });
+      }
+    }
+    return dropped;
+  }
+
+  /** Is `found` (an existing index) the index `planned` declares — keys and options alike? */
+  private static declares(
+    planned: PlannedIndex,
+    found: Awaited<ReturnType<Collection['indexes']>>[number]
+  ): boolean {
+    const key = (found.key ?? {}) as Record<string, unknown>;
+    if (planned.text) {
+      // A text index stores its fields as weights; its key is `_fts`/`_ftsx`.
+      if (key._fts !== 'text') return false;
+      const fields = Object.keys((found as { weights?: Record<string, unknown> }).weights ?? {}).sort();
+      const wanted = Object.keys(planned.keys).sort();
+      return fields.length === wanted.length && fields.every((f, i) => f === wanted[i]);
+    }
+    const o = planned.options;
+    const f = found as {
+      unique?: boolean;
+      sparse?: boolean;
+      expireAfterSeconds?: number;
+      partialFilterExpression?: unknown;
+      collation?: Record<string, unknown>;
+    };
+    if (!PersistenceManager.sameKeyPattern(key, planned.keys)) return false;
+    if ((f.unique === true) !== (o.unique === true)) return false;
+    if ((f.sparse === true) !== (o.sparse === true)) return false;
+    if ((f.expireAfterSeconds ?? null) !== (o.expireAfterSeconds ?? null)) return false;
+    if (
+      PersistenceManager.canonicalJson(f.partialFilterExpression ?? null) !==
+      PersistenceManager.canonicalJson(o.partialFilterExpression ?? null)
+    ) {
+      return false;
+    }
+    // The server fills a collation's defaults in; what the plan states must
+    // match, and a plan that states none wants an index without one.
+    const wantedCollation = (o.collation ?? null) as Record<string, unknown> | null;
+    if (wantedCollation === null) return f.collation === undefined;
+    return (
+      f.collation !== undefined &&
+      Object.entries(wantedCollation).every(([k, v]) => f.collation![k] === v)
+    );
+  }
+
+  /** JSON with every object's keys sorted — an option compared by value, not by key order. */
+  private static canonicalJson(value: unknown): string {
+    return JSON.stringify(value, (_k, v: unknown) =>
+      v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+        : v
+    );
+  }
+
+  /**
    * Every index this deployment declares, in a stable order: the authored
    * ones from the schema docs, then the derived `circleScope` partials.
    *

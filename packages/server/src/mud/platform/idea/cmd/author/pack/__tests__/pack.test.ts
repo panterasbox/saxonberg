@@ -77,7 +77,7 @@ const OK: PackReconcileResult = {
   failure: null,
   requires: {
     groupsCreated: [], groupsFound: [], titlesGranted: [], titlesKept: [],
-    titleConflicts: [], membersAdded: [], skippedSold: [],
+    titlesRegranted: [], titleConflicts: [], membersAdded: [], skippedSold: [],
   },
   boot: { 'sync-read': 0, producer: 0 },
   staffed: false,

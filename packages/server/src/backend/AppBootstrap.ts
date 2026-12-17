@@ -124,6 +124,13 @@ export class AppBootstrap {
     console.info(`Connecting to MongoDB database '${config.dbName}'...`);
     await PersistenceManager.get().connect(config.mongoUri, config.dbName);
     console.info('MongoDB connection successful');
+    // ⭐ The boot heals the indexes (live-ops D8, #281): every index no
+    // schema doc declares is dropped and named — the boot's act, never
+    // `connect()`'s, so a script from an older checkout cannot drop a newer
+    // world's index. Before the install: a stale unique index refuses rows.
+    const indexesDropped = (await PersistenceManager.get().dropUndeclaredIndexes()).map(
+      (d) => `${d.collection}.${d.name}`
+    );
 
     // ⭐ The crash reading (live-ops D9): the box's ledger before this boot
     // writes to it. A stop on purpose always leaves a `stop` row; any other
@@ -167,10 +174,11 @@ export class AppBootstrap {
             : '') +
           `, requires: ${r.requires.groupsCreated.length + r.requires.groupsFound.length} group(s) ` +
           `(${r.requires.groupsCreated.length} created), ` +
-          `${r.requires.titlesGranted.length + r.requires.titlesKept.length + r.requires.titleConflicts.length} title(s) ` +
+          `${r.requires.titlesGranted.length + r.requires.titlesKept.length + r.requires.titlesRegranted.length + r.requires.titleConflicts.length} title(s) ` +
           `(${r.requires.titlesGranted.length} granted, ${r.requires.titlesKept.length} kept, ` +
+          `${r.requires.titlesRegranted.length} re-granted, ` +
           `${r.requires.titleConflicts.length} conflict)` +
-          (r.requires.skippedSold.length > 0 ? `, ${r.requires.skippedSold.length} row(s) skipped (extent sold)` : '') +
+          (r.requires.skippedSold.length > 0 ? `, ${r.requires.skippedSold.length} row(s) left out (extent sold)` : '') +
           `, boot: ${r.boot['sync-read']} sync-read + ${r.boot.producer} producer, ` +
           (r.staffed ? 'staffed' : 'UNSTAFFED')
       );
@@ -293,6 +301,18 @@ export class AppBootstrap {
       acting: { system: 'boot' },
     });
     const tookMs = Date.now() - startedAt;
+    // ⭐ The boot report (D9): what the boot did to the database that
+    // nobody asked it to — one block in the log, the same facts on the row.
+    const report = {
+      indexesDropped,
+      titlesRegranted: packResults.flatMap((r) => r.requires.titlesRegranted.map((e) => `${r.packId}: ${e}`)),
+      rowsLeftOut: packResults.flatMap((r) =>
+        r.requires.skippedSold.map((s) => `${r.packId}: ${s.path} — held by ${s.heldBy}`)
+      ),
+      installErrors: packResults.flatMap((r) =>
+        r.failure ? [`${r.packId}: ${r.failure.step} — ${r.failure.error}`] : []
+      ),
+    };
     await new UpdateEvent().fill({
       kind: 'boot',
       at: startedAt,
@@ -300,11 +320,24 @@ export class AppBootstrap {
       version: version.stamp(),
       tookMs,
       ...(crash !== undefined ? { crash } : {}),
+      ...report,
     }).save();
     console.info(
       `AppBootstrap: ${version.isKnown() ? `${version.label()} — build ${version.shortSha()}` : 'no build to name'}` +
         ` · booted in ${Math.round(tookMs / 1000)} s` +
         (crash === undefined ? ' · first boot on this ledger' : crash ? ' · the last stop was a CRASH' : ''),
+    );
+    const section = (title: string, lines: string[]): string =>
+      `  ${title}: ${lines.length === 0 ? 'none' : lines.length}` + lines.map((l) => `\n    ${l}`).join('');
+    const loud = report.indexesDropped.length + report.rowsLeftOut.length + report.installErrors.length > 0;
+    (loud ? console.warn : console.info)(
+      'AppBootstrap: the boot report\n' +
+        [
+          section('indexes dropped', report.indexesDropped),
+          section('titles re-granted', report.titlesRegranted),
+          section('rows left out', report.rowsLeftOut),
+          section('install errors', report.installErrors),
+        ].join('\n'),
     );
   }
 

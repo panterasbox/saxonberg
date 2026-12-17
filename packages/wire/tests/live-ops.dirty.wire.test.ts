@@ -13,6 +13,13 @@
  * the new code, and one handed before it keeps the old. The file is put
  * back afterwards; the running world keeps the edited copy until it stops.
  *
+ * W2 — the boot repairs (drive 13, 14, 16): a stale unique index added by
+ * hand is dropped at the next boot and named on its `boot` row, every pack
+ * installing (#281); a pack's title moved to a former holder is re-granted
+ * at the next boot and no row is left out, moved to a player the rows under
+ * it are left out and named (#46); two `archive copy` runs in one minute
+ * land two copies, neither overwritten, and the nightly copy stays (#255).
+ *
  * Run (after `reset:db`): `WIRE_BOOT=1 WIRE_PORT=<port> WIRE_BOOT_TIMEOUT=2400000
  * npx vitest run tests/live-ops.dirty.wire.test.ts`.
  */
@@ -20,9 +27,27 @@
 import { describe as suite, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { declareFile, restartWorld, storedRows, standIn, hand, TESTBED, HALL } from '../src/harness';
+import {
+  declareFile,
+  restartWorld,
+  stopWorld,
+  storedRows,
+  standIn,
+  hand,
+  expectOk,
+  plain,
+  stageIndex,
+  indexNames,
+  resetArchiveFixture,
+  runArchiveTool,
+  archiveCopies,
+  TESTBED,
+  HALL,
+} from '../src/harness';
 
-export const DIRTY_REASON = 'writes boot and stop rows to update_events, which a reset keeps';
+export const DIRTY_REASON =
+  'writes boot and stop rows to update_events, which a reset keeps; W2 re-keys the archive and writes ' +
+  'archive_events rows, which a reset never takes';
 
 declareFile({
   file: 'live-ops.dirty.wire.test.ts',
@@ -103,4 +128,117 @@ suite('live ops — W5: dependent reload', () => {
       w.close();
     }
   }, 300_000);
+});
+
+/** The newest `boot` row on the ledger. */
+const newestBoot = (): Row => ledger().filter((r) => r.kind === 'boot').at(-1)!;
+
+const CERAMICS = '/trade/ceramics';
+
+suite('live ops — W2: the boot repairs', () => {
+  it('13 — a stale unique index added by hand: the next boot drops it and names it, and every pack installs', async () => {
+    // A boot on a database holding only what the docs declare drops nothing.
+    const before = newestBoot();
+    expect(before.indexesDropped, 'a fresh world drops no index').toEqual([]);
+    expect(before.installErrors).toEqual([]);
+
+    // The index the live world died of (#281): the retired per-kind recipe loop's.
+    stageIndex('documents', { kind: 1, 'data.recipeId': 1 }, {
+      name: 'stale_recipe_id',
+      unique: true,
+      partialFilterExpression: { 'data.recipeId': { $exists: true } },
+    });
+    expect(indexNames('documents')).toContain('stale_recipe_id');
+
+    await restartWorld();
+    const boot = newestBoot();
+    expect(boot.at).toBeGreaterThan(before.at);
+    expect(boot.indexesDropped).toEqual(['documents.stale_recipe_id']);
+    expect(boot.installErrors, 'every pack installs').toEqual([]);
+    expect(indexNames('documents')).not.toContain('stale_recipe_id');
+  }, 2_400_000);
+
+  it("14 — a pack's title moved to a former holder is re-granted and no row is left out; moved to a player, the rows are left out and named", async () => {
+    const owner = (): Record<string, unknown> =>
+      (storedRows('parcels', { extent: CERAMICS })[0]?.owner ?? {}) as Record<string, unknown>;
+    expect(owner()).toEqual({ kind: 'organization', templatePath: '/compact/trade' });
+
+    // A former holder: a group the title only ever reached by a pack's grant.
+    let w = await standIn(HALL, 'lo-w2', { wizard: true, committees: [TESTBED] });
+    let r = await w.cmd(`testharness title-drift ${CERAMICS} group:ceramics-maintainers`);
+    expect(r.status, await r.said()).toBe('ok');
+    w.close();
+    await restartWorld();
+    let boot = newestBoot();
+    expect(boot.titlesRegranted).toEqual([`trade-ceramics: ${CERAMICS}`]);
+    expect(boot.rowsLeftOut, 'no row is left out').toEqual([]);
+    expect(boot.installErrors).toEqual([]);
+    expect(owner()).toEqual({ kind: 'organization', templatePath: '/compact/trade' });
+    const chain = (storedRows('parcel_events', { extent: CERAMICS }) as Row[]).sort((a, b) => a.at - b.at);
+    expect(chain.at(-1)).toMatchObject({
+      event: 'grant',
+      from: { kind: 'group', name: 'ceramics-maintainers' },
+      to: { kind: 'organization', templatePath: '/compact/trade' },
+    });
+
+    // A buyer: the title is a sale, the rows under it are left out and named.
+    w = await standIn(HALL, 'lo-w2b', { wizard: true, committees: [TESTBED] });
+    r = await w.cmd(`testharness title-drift ${CERAMICS} player:/platform/agent/Avatar/lo-w2-buyer`);
+    expect(r.status, await r.said()).toBe('ok');
+    w.close();
+    await restartWorld();
+    boot = newestBoot();
+    expect(boot.titlesRegranted).toEqual([]);
+    const leftOut = boot.rowsLeftOut as string[];
+    expect(leftOut.length, 'the rows under the sold extent are named').toBeGreaterThan(0);
+    for (const line of leftOut) {
+      expect(line).toMatch(/^trade-ceramics: \/trade\/ceramics\/\S+ — held by player '\/platform\/agent\/Avatar\/lo-w2-buyer'$/);
+    }
+    expect(boot.installErrors).toEqual([]);
+
+    // Put it back for what follows (a sale back to the pack's holder).
+    w = await standIn(HALL, 'lo-w2c', { wizard: true, committees: [TESTBED] });
+    r = await w.cmd(`testharness title-drift ${CERAMICS} org:/compact/trade`);
+    expect(r.status, await r.said()).toBe('ok');
+    w.close();
+  }, 3_600_000);
+
+  it('16 — `archive copy` twice in one minute: two copies, neither overwritten, the nightly copy still kept', async () => {
+    // A fresh fixture and a key the world reads at its start.
+    await stopWorld();
+    resetArchiveFixture();
+    const made = runArchiveTool(['keygen']);
+    if (made.status !== 0) {
+      // This database kept an earlier run's key (archive_events survive a reset).
+      expect(made.out).toMatch(/already has a key/);
+      expect(runArchiveTool(['rekey', 'live-ops drive 16']).status).toBe(0);
+    }
+    await restartWorld();
+    const w = await standIn(HALL, 'lo-w2d', { wizard: true, committees: [TESTBED] });
+    expectOk(await w.cmd('testharness archive-night'));
+    const nightly = archiveCopies().box.filter((n) => !n.endsWith('-hand.age'));
+    expect(nightly).toHaveLength(1);
+    const handBefore = archiveCopies().box.filter((n) => n.endsWith('-hand.age'));
+
+    const t0 = Date.now();
+    const first = runArchiveTool(['copy']);
+    const second = runArchiveTool(['copy']);
+    expect(first.status, first.out).toBe(0);
+    expect(second.status, second.out).toBe(0);
+    expect(Date.now() - t0, 'both copies inside one minute').toBeLessThan(60_000);
+
+    const after = archiveCopies();
+    const made2 = after.box.filter((n) => n.endsWith('-hand.age') && !handBefore.includes(n));
+    expect(made2, 'two copies, two names').toHaveLength(2);
+    expect(new Set(made2).size).toBe(2);
+    for (const n of made2) expect(after.offBox, 'each landed off the box too').toContain(n);
+    for (const n of nightly) expect(after.box, 'the nightly copy is still kept').toContain(n);
+
+    const log = await w.cmd('archive log');
+    const said = plain(await log.said());
+    expect(log.status, said).toBe('ok');
+    const copies = said.split('\n').filter((l) => /\bcopy\b/.test(l) && /box \+ off-box/.test(l));
+    expect(copies.length, said).toBeGreaterThanOrEqual(3);
+    w.close();
+  }, 2_400_000);
 });

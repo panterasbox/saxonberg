@@ -6,8 +6,10 @@ summary: >-
   The box's ledger: every boot, planned stop and applied merge,
   append-only.
 purpose: |
-  One row per boot of the server (how long it took, and whether the stop
-  before it was a crash), per stop (what the shutdown save captured, and
+  One row per boot of the server (how long it took, whether the stop
+  before it was a crash, and the boot report: the indexes it dropped, the
+  titles it re-granted, the rows it left out and why, and the packs that
+  failed to install), per stop (what the shutdown save captured, and
   whether the reboot was planned), and per merge the box applied in
   place, held, or failed to apply. Every row names the running build — its
   sha and its version stamp (`2026.51+4c758d6`).

@@ -842,7 +842,24 @@ plants one with `runRoot(…, { acting: { system: 'boot' } })` rather than `runA
 `recordVersion(BuildVersion)` and `BuildVersion` joined its value-object list; `broadcast-ready`'s step 15 asserted a
 null build without the env stamp — a checkout now always names one, and the step says so.
 
-### W2 — the boot repairs (#281, #46, #255)
+### W2 — the boot repairs (#281, #46, #255) ✅ done (2026-12-16)
+
+> **Done.** `PersistenceManager.dropUndeclaredIndexes()` (keys and options — unique, sparse, TTL, partial filter by
+> value, collation by what the plan states; a text index by its weights) called by `AppBootstrap.run` after
+> `connect`; the drift rule in `ParcelRegistry.grant` (`regranted`); `skippedSold` now carries `heldBy`; the
+> `sold-parent` step; the boot report block after *world open*, and its four lists on the `boot` row
+> (`indexesDropped`, `titlesRegranted`, `rowsLeftOut`, `installErrors` — D9's "same facts" made fields);
+> `ArchiveStore`: seconds-grained names, `wx` on the box, both grains read, `-hand` copies kept under their own 14.
+> Decided: the plan's `atOf` is the existing `timeOf` (P12); **hand-made = the box tool's `copy` and `rekey`**
+> (`ArchiveLogic.copy`'s only caller is the harness's staged night); a hand copy is marked by a `-hand` name suffix,
+> the only record on disk; `testharness title-drift <extent> <holder>` leaves a group as an older install's `grant`
+> would and a player/organization by a `transfer`. Surprise: the sold-parent check caught a real fixture bug —
+> `PackLogic.newbie-wilds`' `generic-objects` stand-in did not depend on `platform`, so its parent rows had been
+> silently left out all along (fixed). Drive 13/14/16 green (25.5 min, six boots 148–358 s); step 14's sale left out
+> 46 ceramics rows, each named with its buyer. The archive drive re-run caught the harness's `refuseTonight` window
+> (two minutes of seconds-grained names) refusing step 11's late copy a fast restart later — narrowed to twenty
+> seconds. Its step 12 (`config court.juryTenure 0` words *"set to 0."*, not the row) fails apart from W2, and a
+> second run's boot after the restore died on `ThermalMixin.setThermalClockStamp` (−24) — both handed back.
 
 `PersistenceManager.dropUndeclaredIndexes()` and its call; the drift rule in `ParcelRegistry.grant`; `PackLogic`'s
 left-out report and `sold-parent` error; the boot report block (D9); `ArchiveStore`: a seconds-grained name, `wx` on

@@ -40,6 +40,8 @@ import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
 import { GroupApi } from '../../../api/group';
 import { ParcelApi } from '../../../api/parcel';
+import { ParcelRecord, type ParcelOwner } from '../../../lib/parcel/ParcelRecord';
+import { ParcelEvent } from '../../../lib/parcel/ParcelEvent';
 import { Money } from '../../../lib/banking/Money';
 import { Collections } from '../../../lib/persistence/Collections';
 import { Group } from '../../../lib/social/Group';
@@ -540,6 +542,36 @@ export class TestHarnessLogic extends ApiLogic {
       own: ms2,
       now: place.gravityNow().rawValue(),
     };
+  }
+
+  /** See {@link TestHarnessApi.stageTitleDrift}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageTitleDrift(extent: string, holder: string): Promise<{ extent: string; event: string }> {
+    const m = /^(group|player|org):(.+)$/.exec(holder);
+    if (!extent.startsWith('/') || !m) {
+      throw new Error(
+        'testharness title-drift <extent> <holder> — the holder is group:<name>, player:<path> or org:<path>',
+      );
+    }
+    const owner: ParcelOwner =
+      m[1] === 'group'
+        ? { kind: 'group', name: m[2]! }
+        : { kind: m[1] === 'player' ? 'player' : 'organization', templatePath: m[2]! };
+    const record = await ParcelRecord.findByExtent(extent);
+    if (!record) throw new Error(`testharness title-drift: no title at ${extent}`);
+    const from = record.getOwner();
+    record.owner = owner;
+    await record.save();
+    // A group is left as an older install's grant would have left it; anyone
+    // else came by a sale.
+    const event = new ParcelEvent();
+    event.extent = extent;
+    event.event = owner.kind === 'group' ? 'grant' : 'transfer';
+    event.from = owner.kind === 'group' ? null : from;
+    event.to = owner;
+    event.at = Date.now();
+    await event.save();
+    return { extent, event: event.event };
   }
 
   /** See {@link TestHarnessApi.stageArchiveNight}: one copy, dated `daysAhead` days from now. */

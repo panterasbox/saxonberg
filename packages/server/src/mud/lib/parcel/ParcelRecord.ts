@@ -107,11 +107,12 @@ export interface TitleClaim {
 /**
  * What `ParcelApi.grant` did with a claim: `granted` (no row existed —
  * written), `kept` (the row exists with the same holder — untouched),
- * `conflict` (the row exists under a different holder — untouched, the
- * caller records it). No migration outcome: a row held by anyone else is
- * a conflict, whoever they are.
+ * `regranted` (the row is held by a group that only ever had it from a
+ * pack — no one bought it — so it moves to the claim's holder, live-ops
+ * D14), `conflict` (the row exists under anyone else: a sale — untouched,
+ * the caller records it).
  */
-export type TitleGrantOutcome = "granted" | "kept" | "conflict";
+export type TitleGrantOutcome = "granted" | "kept" | "regranted" | "conflict";
 
 /**
  * A **use-grant** on a parcel — the minimal property-0b lease relationship

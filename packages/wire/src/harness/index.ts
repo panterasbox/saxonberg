@@ -82,6 +82,8 @@ export {
   offBoxPath,
   stageLoss,
   backdateCopies,
+  stageIndex,
+  indexNames,
 } from './world';
 export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun, CollectionStats } from './world';
 export * from './scaffold';

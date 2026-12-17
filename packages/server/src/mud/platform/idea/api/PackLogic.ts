@@ -2341,6 +2341,8 @@ interface PlannedAction {
   conflict?: PackConflict;
   /** `keep` for a vanished file of an `onVanish: 'keep'` kind: drop the baseline too. */
   dropBaseline?: boolean;
+  /** `skip-sold`: who holds the row's extent, in the boot report's words. */
+  heldBy?: string;
   /**
    * Bookkeeping re-path (document kinds): a migrated row still at its
    * provisional path (`/emotes/grin`) moves to the pack's `root + key`
@@ -2449,7 +2451,7 @@ async function computeKindPlan<F>(
   files: F[],
   record: StoredRecord | null,
   now: string,
-  sold?: (path: string) => Promise<boolean>,
+  sold?: SoldTo,
 ): Promise<KindPlan<F>> {
   const actions: PlannedAction[] = [];
   const pins = new Set(record?.pins ?? []);
@@ -2482,8 +2484,9 @@ async function computeKindPlan<F>(
       actions.push({ op: 'pinned-skip', key });
       continue;
     }
-    if (strategy.kind === 'domain' && sold && (await sold(key))) {
-      actions.push({ op: 'skip-sold', key });
+    const soldTo = strategy.kind === 'domain' && sold ? await sold(key) : null;
+    if (soldTo !== null) {
+      actions.push({ op: 'skip-sold', key, heldBy: soldTo });
       continue;
     }
     const row = strategy.rowOf(f, packId);
@@ -3188,7 +3191,7 @@ async function planPack(
   rp: ReadPack,
   record: StoredRecord | null,
   now: string,
-  sold?: (path: string) => Promise<boolean>,
+  sold?: SoldTo,
 ): Promise<Array<KindPlan<unknown>>> {
   const plans: Array<KindPlan<unknown>> = [];
   for (const k of kindsOf(rp.content)) {
@@ -3230,6 +3233,7 @@ function emptyRequiresResult(): PackRequiresResult {
     groupsFound: [],
     titlesGranted: [],
     titlesKept: [],
+    titlesRegranted: [],
     titleConflicts: [],
     membersAdded: [],
     skippedSold: [],
@@ -3579,6 +3583,7 @@ async function applyRequiresFor(
     switch (r.outcome) {
       case 'granted': out.titlesGranted.push(t.extent); break;
       case 'kept': out.titlesKept.push(t.extent); break;
+      case 'regranted': out.titlesRegranted.push(t.extent); break;
       case 'conflict':
         out.titleConflicts.push(t.extent);
         record.conflicts.push({
@@ -3622,28 +3627,72 @@ async function finishRequires(
 }
 
 /**
- * The bounded-reconcile predicate (CPS:308) for one pack: a domain row
+ * Who a domain row's extent was sold to, or null when it was not: a row
  * whose covering parcel is held by nobody in the pack's holder set was
- * SOLD out from under the pack — skipped and counted, never written. No
- * resident registry → unbounded.
+ * SOLD out from under the pack — skipped, never written, and named with
+ * its holder in the boot report (live-ops D14).
+ */
+type SoldTo = (path: string) => Promise<string | null>;
+
+/**
+ * The bounded-reconcile predicate (CPS:308) for one pack, as a
+ * {@link SoldTo}. No resident registry → unbounded.
  */
 function soldPredicateFor(
   manifest: PackManifest,
   installSet: ReadonlyMap<string, PackManifest>,
-): (path: string) => Promise<boolean> {
+): SoldTo {
   const holders = holderSetOf(manifest, installSet);
-  return async (path: string): Promise<boolean> => {
+  return async (path: string): Promise<string | null> => {
     const covering = await ParcelApi.coveringParcelOf(path);
     const owner = covering?.getOwner() ?? null;
-    if (!owner) return false;
-    if (holders.has(holderKey(owner))) return false;
+    if (!owner) return null;
+    if (holders.has(holderKey(owner))) return null;
     // A ref-only group owner: compare by its resolved name too.
     if (owner.kind === 'group' && !owner.name && owner.ref) {
       const name = await managedGroupNameOf(owner.ref);
-      if (holders.has(`group:${name}`)) return false;
+      if (holders.has(`group:${name}`)) return null;
     }
-    return true;
+    return describeHolder(owner);
   };
+}
+
+/**
+ * ⭐ A row left out may not be a parent (live-ops D14, #46): after planning,
+ * a row this pack writes whose `extends:` names a row that is left out —
+ * its own pack's extent sold — and that is **absent from the store** fails
+ * the pack's install with both paths, here, rather than three layers away
+ * at the first clone. A parent still in the store (written before the sale)
+ * is no failure: the child resolves.
+ */
+async function assertNoSoldParent(
+  rp: ReadPack,
+  set: InstallSet,
+  leftOut: ReadonlySet<string>,
+): Promise<void> {
+  const packId = rp.pack.manifest.id;
+  const own = new Set(rp.content.domain.map((f) => f.path));
+  for (const f of rp.content.domain) {
+    if (!f.extends || leftOut.has(f.path)) continue;
+    let heldBy: string | null = null;
+    if (own.has(f.extends)) {
+      if (!leftOut.has(f.extends)) continue;
+      heldBy = await soldPredicateFor(rp.pack.manifest, set.manifests)(f.extends);
+    } else {
+      const owner = [...set.shipped].find(([id, paths]) => id !== packId && paths.has(f.extends!))?.[0];
+      const manifest = owner === undefined ? undefined : set.manifests.get(owner);
+      if (!manifest) continue;
+      heldBy = await soldPredicateFor(manifest, set.manifests)(f.extends);
+    }
+    if (heldBy === null) continue;
+    if ((await PersistApi.find(Collections.Content, { path: f.extends })).length > 0) continue;
+    throw new PackStepError(
+      'sold-parent',
+      `PackApi: pack '${packId}': ${f.path} extends ${f.extends}, which is left out ` +
+        `(its extent is held by ${heldBy}) and is not in the store`,
+      f.relFile,
+    );
+  }
 }
 
 /**
@@ -3724,6 +3773,10 @@ async function reconcilePack(
   await ensureRequiresRegistriesResident(rp);
   await applyRequires(rp, record, result);
   const plans = await planPack(rp, prior, now, soldPredicateFor(pack.manifest, set.manifests));
+  const leftOut = new Set(
+    plans.flatMap((p) => p.actions.filter((a) => a.op === 'skip-sold').map((a) => a.key)),
+  );
+  await assertNoSoldParent(rp, set, leftOut);
   const perKind = new Map<string, AppliedKind>();
   for (const plan of plans) {
     const applied = await applyKindPlan(plan, record);
@@ -3738,7 +3791,7 @@ async function reconcilePack(
     result.normalized += applied.normalized;
     record.conflicts.push(...applied.conflicts);
     for (const a of plan.actions) {
-      if (a.op === 'skip-sold') result.requires.skippedSold.push(a.key);
+      if (a.op === 'skip-sold') result.requires.skippedSold.push({ path: a.key, heldBy: a.heldBy ?? '' });
     }
   }
 

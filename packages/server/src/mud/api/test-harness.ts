@@ -421,6 +421,21 @@ export class TestHarnessApi {
     });
   }
 
+  /**
+   * ⭐ Title drift, staged (live-ops drive 14, #46): `extent`'s title moves
+   * to `holder` the way a long-lived world drifts — a group as an older
+   * install's `grant` would have left it (a former pack holder), a player or
+   * an organization by a `transfer` (a sale). The registry's live trie is
+   * not told: restart the world to read it. `holder` is `group:<name>`,
+   * `player:<identity path>` or `org:<path>`.
+   */
+  @TestOnly('In a test world, move a title as a long-lived world drifts with `testharness title-drift <extent> <holder>`.')
+  public static stageTitleDrift(extent: string, holder: string): Promise<{ extent: string; event: string }> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageTitleDrift', () =>
+      logic().stageTitleDrift(extent, holder), { acting: { system: 'test-harness' } },
+    );
+  }
+
   /** ⭐ Take a thing out of the world by id, wherever it is (a wizard's reach into a shut pack). */
   @TestOnly('In a test world, remove a thing with `testharness vanish #<id>`.')
   public static removeThing(stuffId: string): Promise<{ removed: string }> {

@@ -394,6 +394,16 @@ subcommands:
       - name: op
         type: string
         required: true
+  title-drift:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessTitleDriftController
+    description: "Move a title as a long-lived world drifts — to a group as an older install left it, or to a buyer: `title-drift <extent> <holder>`"
+    args:
+      - name: op
+        type: string
+        required: false
+      - name: value
+        type: string
+        required: false
   vanish:
     controller: /platform/idea/cmd/system/testharness/TestHarnessRemoveController
     description: "Take a thing out of the world by id, wherever it is: `vanish #<id>`"

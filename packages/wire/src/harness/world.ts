@@ -982,21 +982,26 @@ export function archiveCopies(): { box: string[]; offBox: string[] } {
   return { box: list(join(WIRE_ARCHIVE_DIR, 'copies')), offBox: list(WIRE_ARCHIVE_OFFBOX) };
 }
 
-/** A copy's file name for `at` (the server's `ArchiveStore.nameFor`). */
-function copyName(at: number): string {
+/** A copy's file name for `at` (the server's `ArchiveStore.nameFor`: to the second, `-hand` by hand). */
+function copyName(at: number, byHand: boolean): string {
   const iso = new Date(at).toISOString();
-  return `archive-${iso.slice(0, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}Z.age`;
+  const hms = `${iso.slice(11, 13)}${iso.slice(14, 16)}${iso.slice(17, 19)}`;
+  return `archive-${iso.slice(0, 10)}T${hms}Z${byHand ? '-hand' : ''}.age`;
 }
 
 /**
- * Pre-place tonight's name in the off-box stand-in (this minute and the
- * next), so the next copy's off-box landing is refused — off-box storage
- * refusing a copy, staged.
+ * Pre-place every name the next copy could take in the off-box stand-in —
+ * each second of the next twenty, nightly and by hand — so its off-box
+ * landing is refused: off-box storage refusing a copy, staged. ⚠ Twenty
+ * seconds, not minutes: a late copy a restart later must land.
  */
 export function refuseTonight(): void {
-  for (const at of [Date.now(), Date.now() + 60_000]) {
-    const f = join(WIRE_ARCHIVE_OFFBOX, copyName(at));
-    if (!existsSync(f)) writeFileSync(f, 'already here');
+  const now = Date.now();
+  for (let s = 0; s < 20; s++) {
+    for (const byHand of [false, true]) {
+      const f = join(WIRE_ARCHIVE_OFFBOX, copyName(now + s * 1000, byHand));
+      if (!existsSync(f)) writeFileSync(f, 'already here');
+    }
   }
 }
 
@@ -1037,6 +1042,52 @@ export function stageLoss(collection: string, filter: Record<string, unknown>): 
   ) as number;
   console.log(`wire: staged loss — ${n} row(s) of ${collection}`);
   return n;
+}
+
+/**
+ * ⭐ Add an index by hand to the worktree's own database, as a stale one
+ * would stand on a long-lived world (live-ops drive 13, #281) — an index no
+ * schema doc declares. Refuses the live database; a world may be up (the
+ * boot that follows is what drops it).
+ */
+export function stageIndex(
+  collection: string,
+  keys: Record<string, 1 | -1>,
+  options: { name: string; unique?: boolean; partialFilterExpression?: Record<string, unknown> },
+): string {
+  const refusal = databaseRefusal();
+  if (refusal) throw new Error(refusal);
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        `console.log(JSON.stringify(await db.collection(${JSON.stringify(collection)}).createIndex(${JSON.stringify(keys)}, ${JSON.stringify(options)}))); })` +
+        '.then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });',
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`stageIndex failed: ${run.stderr.trim()}`);
+  console.log(`wire: staged index ${collection}.${options.name}`);
+  return JSON.parse(run.stdout.trim()) as string;
+}
+
+/** The names of every index on `collection` in the worktree's own database (read-only). */
+export function indexNames(collection: string): string[] {
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        `console.log(JSON.stringify((await db.collection(${JSON.stringify(collection)}).indexes()).map((i) => i.name))); })` +
+        '.then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });',
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`indexNames failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim()) as string[];
 }
 
 /**

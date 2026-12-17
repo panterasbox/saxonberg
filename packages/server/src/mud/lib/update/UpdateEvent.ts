@@ -4,9 +4,14 @@
  *
  * Three kinds of row, appended and never edited:
  *
- *   - `boot` — the server came up: how long it took (`tookMs`) and whether
+ *   - `boot` — the server came up: how long it took (`tookMs`), whether
  *     the stop before it was a crash (`crash` — the newest row before this
- *     boot was not a `stop`);
+ *     boot was not a `stop`), and the boot report's facts (live-ops D9):
+ *     the indexes it dropped (`indexesDropped`, `<collection>.<name>`), the
+ *     titles it re-granted (`titlesRegranted`, `<pack>: <extent>`), the rows
+ *     it left out and why (`rowsLeftOut`, `<pack>: <path> — held by …`) and
+ *     the packs that failed to install (`installErrors`, `<pack>: <step> —
+ *     <error>`) — each an empty list when there were none;
  *   - `stop` — the server went down on purpose: what the shutdown save
  *     captured (`saved`, `saveMs`), whether it was a planned reboot
  *     (`planned`), why (`reason`) and who asked (`by`);
@@ -48,6 +53,10 @@ export interface UpdateEventFields {
   // ── boot ──
   tookMs?: number;
   crash?: boolean;
+  indexesDropped?: string[];
+  titlesRegranted?: string[];
+  rowsLeftOut?: string[];
+  installErrors?: string[];
   // ── apply ──
   iid?: number;
   title?: string;
@@ -70,6 +79,10 @@ const OPTIONAL_FIELDS = [
   'planned',
   'tookMs',
   'crash',
+  'indexesDropped',
+  'titlesRegranted',
+  'rowsLeftOut',
+  'installErrors',
   'iid',
   'title',
   'need',
@@ -109,6 +122,10 @@ export default class UpdateEvent extends Document {
   declare planned?: boolean;
   declare tookMs?: number;
   declare crash?: boolean;
+  declare indexesDropped?: string[];
+  declare titlesRegranted?: string[];
+  declare rowsLeftOut?: string[];
+  declare installErrors?: string[];
   declare iid?: number;
   declare title?: string;
   declare need?: string;

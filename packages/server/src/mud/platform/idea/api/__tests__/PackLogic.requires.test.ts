@@ -2,8 +2,9 @@
  * The requires phase (content-packs wave 3, D4/D7): what the registries
  * grant a pack at install. Groups ensure-exist (adopt-by-name, never
  * re-owned); the maintainers group is PM-owned and empty after a
- * bootstrap install (UNSTAFFED); titles are granted / kept /
- * conflicted through `ParcelApi.grant`; the NPC-only membership fence,
+ * bootstrap install (UNSTAFFED); titles are granted / kept / re-granted
+ * (title drift, live-ops D14) / conflicted through `ParcelApi.grant`; a row
+ * extending a left-out row absent from the store fails at `sold-parent`; the NPC-only membership fence,
  * the declared-group and shipped-organization rules and coverage all fail
  * at `requires-kernel` before any write; the bounded reconcile skips a
  * row whose extent was sold; a non-bootstrap principal must hold the
@@ -220,8 +221,8 @@ describe('the requires phase — titles', () => {
     expect(rb2!.requires.titlesKept).toEqual(['/studio/lounge']);
   });
 
-  it('a foreign holder → a `title` conflict: recorded, diagnosed, the title untouched', async () => {
-    parcels.push({ extent: '/studio/lounge', owner: { kind: 'group', name: 'terminus' } });
+  it('a foreign holder who BOUGHT it → a `title` conflict: recorded, diagnosed, the title untouched', async () => {
+    parcels.push({ extent: '/studio/lounge', owner: { kind: 'group', name: 'terminus' }, bought: true });
     const root = writePack('lounge', [ROW('studio/lounge/x.yaml')], {
       manifest: { requires: { groups: [{ name: 'lounge', purpose: 'p' }], title: [{ extent: '/studio/lounge', holder: { group: 'lounge' } }] } },
     });
@@ -235,25 +236,28 @@ describe('the requires phase — titles', () => {
     expect(DiagnosticApi.record).toHaveBeenCalledWith(
       expect.objectContaining({ channel: 'pack.lounge', message: expect.stringMatching(/title conflict at \/studio\/lounge/) }),
     );
-    // The domain row itself was skipped: its extent is held by nobody in the pack's holder set.
-    expect(r!.requires.skippedSold).toEqual(['/studio/lounge/x']);
+    // The domain row itself was left out, named with who holds its extent.
+    expect(r!.requires.skippedSold).toEqual([{ path: '/studio/lounge/x', heldBy: "group 'terminus'" }]);
     expect(contentRows()).toHaveLength(0);
   });
 
-  it('a row held by a group outside the pack\'s holder set is a title conflict, and its rows are skipped as sold (no core exemption, wave 4a)', async () => {
-    parcels.push({ extent: '/stuff/thing/studio', owner: { kind: 'group', name: 'somebody-else' } });
+  it('⭐ title drift (live-ops D14, #46): a group that only ever held it by a pack\'s grant → re-granted, and no row is left out', async () => {
+    parcels.push({ extent: '/stuff/thing/studio', owner: { kind: 'group', name: 'platform-maintainers-former' } });
     const root = writePack('platform', [ROW('stuff/thing/studio/x.yaml')], {
       manifest: { requires: { title: [{ extent: '/stuff/thing/studio' }] } },
     });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
-    expect(r!.requires.titleConflicts).toEqual(['/stuff/thing/studio']);
-    expect(r!.requires).not.toHaveProperty('titlesMigrated');
-    // The holder is untouched — no transfer, whoever they are.
-    expect(parcels[0]!.owner).toEqual({ kind: 'group', name: 'somebody-else' });
-    // The row under the foreign extent is sold out from under the pack: skipped, never written.
-    expect(r!.requires.skippedSold).toEqual(['/stuff/thing/studio/x']);
-    expect(contentRows()).toHaveLength(0);
+    expect(r!.requires.titlesRegranted).toEqual(['/stuff/thing/studio']);
+    expect(r!.requires.titleConflicts).toEqual([]);
+    expect(r!.conflicts).toEqual([]);
+    expect(parcels[0]!.owner).toEqual({ kind: 'group', name: 'platform-maintainers' });
+    expect(r!.requires.skippedSold).toEqual([]);
+    expect(contentRows().map((c) => c.path)).toEqual(['/stuff/thing/studio/x']);
+    // The next install keeps it.
+    const [again] = await PackApi.install([root]);
+    expect(again!.requires.titlesKept).toEqual(['/stuff/thing/studio']);
+    expect(again!.requires.titlesRegranted).toEqual([]);
   });
 
   it('an organization maintainer must be a shipped row; its titles are granted to it; the head alone is unstaffed', async () => {
@@ -343,9 +347,50 @@ describe('the requires phase — coverage and the bounded reconcile', () => {
     });
     const [, ra] = await PackApi.install([platform, annex]);
     expect(ra!.failure).toBeNull();
-    expect(ra!.requires.skippedSold).toEqual(['/stuff/thing/gear/lot/tent']);
+    expect(ra!.requires.skippedSold).toEqual([
+      { path: '/stuff/thing/gear/lot/tent', heldBy: "player '/platform/agent/Avatar/buyer'" },
+    ]);
     expect(ra!.inserted).toEqual(['/stuff/thing/gear/hat']);
     expect(contentRows().map((c) => c.path).sort()).toEqual(['/stuff/thing/gear/hat', '/stuff/thing/x']);
+  });
+
+  it('⭐ a row that extends a left-out row absent from the store fails ITS pack\'s install, naming both (live-ops D14, #46)', async () => {
+    parcels.push({ extent: '/stuff/thing/gear/lot', owner: { kind: 'player', templatePath: '/platform/agent/Avatar/buyer' } });
+    const platform = writePack('platform', [ROW('stuff/thing/x.yaml')], { manifest: { requires: { title: [{ extent: '/stuff' }] } } });
+    const annex = writePack('generic-objects', [ROW('stuff/thing/gear/lot/tent.yaml')], {
+      dependsOn: ['platform'],
+      manifest: { requires: { title: [{ extent: '/stuff/thing/gear' }] } },
+    });
+    const world = writePack('world-seed', [{ rel: 'stuff/thing/camp/tent-pitched.yaml', data: { name: 'pitched' }, extends: '/stuff/thing/gear/lot/tent' }], {
+      dependsOn: ['platform', 'generic-objects'],
+      manifest: { requires: { title: [{ extent: '/stuff/thing/camp' }] } },
+    });
+    const [, ra, rw] = await PackApi.install([platform, annex, world]);
+    expect(ra!.failure).toBeNull();
+    expect(ra!.requires.skippedSold.map((s) => s.path)).toEqual(['/stuff/thing/gear/lot/tent']);
+    expect(rw!.failure?.step).toBe('sold-parent');
+    expect(rw!.failure?.error).toMatch(
+      /\/stuff\/thing\/camp\/tent-pitched extends \/stuff\/thing\/gear\/lot\/tent, which is left out \(its extent is held by player '\/platform\/agent\/Avatar\/buyer'\)/,
+    );
+    expect(contentRows().map((c) => c.path)).not.toContain('/stuff/thing/camp/tent-pitched');
+  });
+
+  it('a left-out parent still in the store (written before the sale) is no failure: the child resolves', async () => {
+    const platform = writePack('platform', [ROW('stuff/thing/x.yaml')], { manifest: { requires: { title: [{ extent: '/stuff' }] } } });
+    const annex = writePack('generic-objects', [ROW('stuff/thing/gear/lot/tent.yaml')], {
+      dependsOn: ['platform'],
+      manifest: { requires: { title: [{ extent: '/stuff/thing/gear' }] } },
+    });
+    const world = writePack('world-seed', [{ rel: 'stuff/thing/camp/tent-pitched.yaml', data: { name: 'pitched' }, extends: '/stuff/thing/gear/lot/tent' }], {
+      dependsOn: ['platform', 'generic-objects'],
+      manifest: { requires: { title: [{ extent: '/stuff/thing/camp' }] } },
+    });
+    await PackApi.install([platform, annex, world]);
+    // Sold after the first install: the tent row stays in the store.
+    parcels.push({ extent: '/stuff/thing/gear/lot', owner: { kind: 'player', templatePath: '/platform/agent/Avatar/buyer' } });
+    const [, ra, rw] = await PackApi.install([platform, annex, world]);
+    expect(ra!.requires.skippedSold.map((s) => s.path)).toEqual(['/stuff/thing/gear/lot/tent']);
+    expect(rw!.failure).toBeNull();
   });
 });
 

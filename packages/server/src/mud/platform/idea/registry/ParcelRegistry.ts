@@ -478,10 +478,15 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * ⭐ The installer's title seam (content-packs wave 3): apply a pack's
    * declared claim. Absent → write the row + a `grant` event → `granted`.
    * Present under the **same holder** → `kept` (no write, no event).
-   * Present under a **different holder** → `conflict` (no write; the
-   * caller records it) — whoever that holder is: there is no migration
-   * branch (wave 3's `core`-held and retired-board hand-overs were
-   * deleted in wave 4a; a pre-wave database is dropped, never migrated).
+   * Present under a **different holder**, the chain of title decides
+   * (live-ops D14, #46):
+   *   - held by a **group** whose last owner-changing event is a `grant`
+   *     (or that has no event at all) → the title only ever came from a
+   *     pack and nobody bought it: it moves to the claim's holder, with a
+   *     `grant` event `from` the old holder → `regranted`;
+   *   - anything else — a player, an organization, or a group that
+   *     received it by `transfer` or `subdivide` — is a **sale** →
+   *     `conflict` (no write; the caller records it).
    */
   @CallSecurity(ParcelApiCallers)
   public async grant(
@@ -493,7 +498,20 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     if (existing) {
       this.reindex(claim.extent, existing);
       const current = existing.getOwner();
-      if (current && (await this.sameHolder(current, claim.holder))) {
+      let outcome: "kept" | "regranted" = "kept";
+      if (current && !(await this.sameHolder(current, claim.holder))) {
+        if (!(await this.cameFromAPack(claim.extent, current))) {
+          return { outcome: "conflict", holder: current };
+        }
+        // ⭐ Title drift: a pack's holder changed, nobody bought the
+        // ground — the record follows the claim, and the chain says so.
+        existing.owner = claim.holder;
+        await existing.save();
+        await this.appendEvent("grant", claim.extent, current, claim.holder);
+        this.reindex(claim.extent, existing);
+        outcome = "regranted";
+      }
+      if (current) {
         // ⭐ A claim's water citation fills a record that has none — the
         // pack reconciles its authored content onto a row granted before
         // the citation existed. A row already citing (authored, or written
@@ -528,9 +546,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           changed = true;
         }
         if (changed) await existing.save();
-        return { outcome: "kept", holder: current };
+        return { outcome, holder: existing.getOwner() ?? claim.holder };
       }
-      return { outcome: "conflict", holder: current ?? claim.holder };
+      return { outcome: "conflict", holder: claim.holder };
     }
     const record = new ParcelRecord();
     record.extent = claim.extent;
@@ -693,6 +711,22 @@ export default class ParcelRegistry extends ParcelRegistryBase {
         `ParcelRegistry.grant: '${claim.extent}' declares a non-positive areaM2 (${claim.areaM2})`,
       );
     }
+  }
+
+  /**
+   * Did `current` hold `extent` only by a pack's grant? A **group** holder
+   * (never a player or an organization — either of those is somebody who
+   * can buy) whose last owner-changing event (`grant` · `transfer` ·
+   * `subdivide`; a `publish`/`offline` changes nobody) is a `grant`, or
+   * that has no event at all (a title written before the chain was kept).
+   */
+  private async cameFromAPack(extent: string, current: ParcelOwner): Promise<boolean> {
+    if (current.kind !== "group") return false;
+    const owning = (await ParcelEvent.findByExtent(extent)).filter(
+      (e) => e.event === "grant" || e.event === "transfer" || e.event === "subdivide",
+    );
+    const last = owning.at(-1);
+    return last === undefined || last.event === "grant";
   }
 
   /** Same principal? Kind + key; a ref-only group compares by resolved ref. */
