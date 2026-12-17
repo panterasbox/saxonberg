@@ -51,6 +51,93 @@ detailed). It started when the species build's seeds turned out to be culture cl
 - **Terminus is cosmopolitan.** It has no naming tradition of its own: its names come from everywhere.
 - **The attuned-born are not a people.** An attuned-born has their family's culture.
 
+## ⭐⭐⭐ What a culture is, and the one thing it never does (2026-12-17) **[DECIDED — the owner]**
+
+### The definition
+
+> **A culture is what a group of people learned together from living under shared conditions: the dispositions,
+> practices and words they hold in common and pass on.**
+
+Two traditions are behind it. Cultural ecology and materialism (Steward, Harris) say a culture's core (how people get a
+living, organize work and meet scarcity) is shaped by environment, technology and access to resources. Our model has
+those as real, conserved quantities. Bourdieu's *habitus* says conditions produce lasting dispositions, which is the
+name of our trait ledger.
+
+**The organizing principle is shared conditions, passed on.** A culture is *acquired*, never *joined*. That is the
+line against politics: a party or guild is joined and acts (groups and bodies model that). Politics is the contest
+over conditions; culture is what people learned from living under them.
+
+### One model, able to express both kinds
+
+The owner: *"I don't necessarily need our fictional cultures and the meta's real cultures to sit side by side. I just
+want the same model to be capable of expressing both. they aren't really the same thing. one happens whether we build
+it or not. it's more about making sure the models can keep up."*
+
+- **Fiction cultures** are designed: a homeland, its scarcities, and what follows.
+- **Community cultures** (Pantera's Box) happen whether we build them or not. The model only has to be able to
+  describe them.
+- **No hierarchy.** *Subculture* in ordinary use means a culture distinguished against a dominant one (punk, surfers),
+  not a slot in a tree. Cultures overlap and relate through optional links (*grew up within*, *broke away from*,
+  *blended from*). Nothing requires a parent.
+- **The holders differ.** A fiction culture is a character's (how they were raised in the world). A community culture
+  is a player's, on the account (who they are in Pantera's Box). The two never mix.
+- **Only people name a culture**, never the engine. Deciding that a pattern is a culture is valuing it, which belongs
+  to people under the measurement rules ([measurement.md](../../measurement.md)).
+
+### ⛔⛔ Culture has no degree, ever (the owner's Nazi test)
+
+The owner: *"if we're going to try to measure culture and we're saying there's a unified culture model then you're
+also saying we're building an engine to measure how black someone is. that's an extreme application of the mechanic
+but given the nazi test we have to account for it."* An earlier draft gave each culture a knowledge Discipline. That
+is a belonging score, and pointed at a real identity it grades authenticity. **It is struck.**
+
+1. **No culture score of any kind.** Nothing stores, derives or displays how much of a culture someone has.
+2. **What is measurable is skills, and skills belong to practices, not to cultures.** Speaking a language is a language
+   competence, curing a hide is a craft, and a greeting is an emote you know. Anyone can learn any of them. A practice
+   records where it comes from; its skills never add up to a culture.
+3. **A person connects to a culture in only two ways, neither with a degree:**
+   - **Upbringing**, a chronicle *deed*, for characters only. It gives a name, a native language and a fading starting
+     seed, then never touches anything again.
+   - **Identity**, a chronicle *claim*, for characters and players. It is free and confers nothing mechanical.
+4. **Recognition attaches to marks, never to people.** A viewer can learn *this wool is hold-woven* or *that is a hold
+   accent*. *She's hold-born* is the viewer's own belief, and it can be wrong. **The engine never computes a person's
+   culture from what they do.**
+5. **The kernel rule:** nothing in the kernel ranks, scores, gates or prices anything by a person's culture. The only
+   reads allowed are the creation-time defaults: name, native language, starting seed. Treating people differently
+   by culture lives only in an optional, non-load-bearing pack, as moral readings do
+   ([nazi-test](../../antipatterns.md)).
+6. **Real-world identity is never inferred.** Country of origin stays private and never enters culture machinery. A
+   player's community culture exists only as their claim.
+
+### The culture seed stays **[DECIDED — the owner: "keep the culture seed"]**
+
+A fiction culture may author a **starting disposition seed** on any axis (*raised in the hold → Stubborn*). It is an
+authored generalization, accepted on three conditions:
+- it fades like all evidence;
+- it is about upbringing, never blood;
+- it is fiction-only. There are no real-world cultures at the front door, and community cultures never seed.
+
+A person's starting seed is therefore their **species seed** (from the body) plus their **upbringing's culture seed**.
+
+### What it reuses, and what is unbuilt
+
+- **Ships:** the chronicle's deeds and claims, the transcript and Disciplines (for languages and crafts), emotes, and
+  the belief system's disguise.
+- **Unbuilt:**
+  - the culture row;
+  - practices as rows;
+  - identification by marks (designed in the species slate);
+  - the language system ([language-slate](../engine/language-slate.md)).
+
+### For alpha
+
+- **Eternal City is alpha's culture and is never named in the game.** It is the cosmopolitan default every alpha
+  player is raised in.
+- **The alpha cultures are the ones we mean to launch beta with**, designed now from their conditions. Each culture's
+  ambitions become requirements on systems: a water-scarce hold needs water to matter. The owner: *"that's actually how
+  we can start talking about specific requirements is satisfying those cultural ambitions."*
+- **The first is the dwarf's culture**, because it carries alpha's one language.
+
 ## Research notes (2026-12-17)
 
 What other games offer, as summarized in the conversation:
@@ -70,7 +157,7 @@ What other games offer, as summarized in the conversation:
 
 1. ✅ **Languages**, designed 2026-12-17 ([language-slate](../engine/language-slate.md) § The language system, redesigned):
    consistent words, no real-world languages yet, one language at alpha.
-2. **Culture's open questions:**
+2. **Culture's open questions** (the definition, the model and the no-degree rule are decided above):
    - who holds a culture row's pen (the lean is its homeland's locality);
    - whether alpha players default to Terminus;
    - whether the starting set is Terminus plus one per existing name bank;
