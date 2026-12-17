@@ -96,13 +96,14 @@ was quietly wrong: `GrammarApi.article` read the article off the
 
 ## 2 · The form
 
-`PresentationForm` — six values, resolved at render time beside the
-viewer.
+`PresentationForm` — seven values, resolved at render time beside the
+viewer (`acquainted` added by the species build, 2026-12).
 
 | form | shows | wanted by |
 |---|---|---|
 | `bare` | the name alone | chat, when anonymity is off |
 | `handle` | article + the short handle | chat, when anonymity is on |
+| `acquainted` | the name if the viewer knows it, else the handle (the viewer's own line: the bare name) | chat, plain post on a permitting channel |
 | `concise` | the ordinary identity | act lines, emotes — most prose |
 | `presence` | + what they are doing | the room survey |
 | `distinguishing` | + what they are wearing, + a body's **decay band** | targeting, disambiguation |
@@ -187,15 +188,26 @@ weaver is a player is not the secret; *which* player is.
    is what a disguise is for)
 2. **a proper name**, if the object can hold one — `proper`
 3. **the authored description**, in its register
-4. **the species common name** — `indefinite`
-5. `something` / `someone`
+4. **what kind of thing it is called** — the `kindPhrase(viewer?)` `@hook`
+   (null on `Stuff`); `OrganismMixin` answers the **rung read** for a
+   viewer (the deepest rung of the tree they can tell it to — *a cat*,
+   *something like a cat*, *some small animal*; race.md § *A creature is
+   named to the rung you can tell*), its species' common name with none
+5. the `unnamedPhrase()` `@hook` — `something` on `Stuff`, `someone` for a
+   person (`OrganismMixin`); an animal nothing names reads its floor
+
+⭐ Since the species build `Stuff` holds **no species word** — the two hooks
+are the whole seam, and the rung read lives on the organism (owner review:
+*"do you really intend to put this logic on every item in the game?"*).
 
 `'stranger'` skips rungs 1 and 2. ⚠ That ladder used to exist **twice** —
 here, and in `RecognitionLogic.strangerStem` as the same rungs minus two,
 kept in step by hand. The first change to touch one broke the other.
 
-⭐⭐ **Rung 5 is the `Agent`/`Thing` split, and nothing else.**
-`RecognitionLogic.obscured` asks `target.isAgent()` — one of the four
+⭐⭐ **Rung 5 is the `Agent`/`Thing` split** — with one refinement since
+2026-12-16: *someone* is a **person's** word, so an animal the viewer cannot
+make out reads its floor (*some small animal*) instead.
+`RecognitionLogic.obscured` asks the floor first, then `target.isAgent()` — one of the four
 branch predicates on `Stuff` (see
 [architecture.md § Top-level branches](../architecture.md)) — so a
 person and a cow read *"someone"*, and a plant, a beehive and a crate
@@ -213,12 +225,20 @@ branch says outright.
 ## 3 · The handle
 
 *What kind of thing this is, in one or two words, with an article.*
-`Stuff.handlePhrase()`:
+`Stuff.handlePhrase(viewer?)`:
 
 1. the handle **its author wrote** (`getAuthoredPrimaryKeyword()`)
 2. else **the role they hold** (`Employed.getPositionNoun()`)
-3. else **their species**
+3. else — **only for a viewer** — what kind of thing it is called
+   (`kindPhrase(viewer)`, the rung read)
 4. else the description stem
+5. else `unnamedPhrase()` — *someone*
+
+⭐⭐ **With no viewer there is no kind rung** (species build, 2026-12): a
+channel perceives no body, so an anonymous post is signed keyword → job →
+*someone*, never a species. The perceptual callers — `whereFor` (*on the
+shelf*) and `whichSourceOf` — pass their viewer and read the kind as that
+viewer can tell it.
 
 ⚠⚠ **Rung 1 reads the *authored* slot, and that is an anonymity
 guarantee rather than a nicety.** `getPrimaryKeyword()` always answers
@@ -230,8 +250,9 @@ A player body is `Named` (embody writes it), `Perceptible` (from
 one for a player. So the derived answer for a player called Odile is
 **`odile`**, and a handle chain reading it would sign her anonymous post
 *"an odile"* — the single fact the whole setting exists to withhold.
-`getAuthoredPrimaryKeyword()` returns `undefined` there, the chain falls
-to her species, and she posts as *"a human"*.
+`getAuthoredPrimaryKeyword()` returns `undefined` there, and the chain
+falls through — to her species until the species build, so she posted as
+*"a human"*; now, with no viewer, to *"someone"*.
 
 ⭐ Two different questions, two right answers: *what may I type to refer
 to this?* derives freely; *what does this call itself?* is only ever what
@@ -261,7 +282,7 @@ that could generate it would give every world the same portraits.
 |---|---|---|
 | `forbidden` | plain | the **name**, for everyone, hood or no hood |
 | `forbidden` | `--anon` | the **name** too — the flag is declined, and the poster is told |
-| `permitted` | plain | today's concise identity, byte-identical |
+| `permitted` | plain | `acquainted` — the name to a reader who knows the poster, the handle to one who does not; a hood does not reach a channel (G11) |
 | `permitted` | `--anon` | a short handle; no `stuff-id`, no speaker ref |
 
 Set with `chat anonymity <name> permit|forbid`, owner-only. ⭐ The one
@@ -396,7 +417,8 @@ source by its handle (`handlePhrase().bare()`), its definite phrase, and this.
 | **building one** (`phrase` · `properPhrase` · `articleFor`) | `api/grammar.ts` |
 | the recorded name (`withoutArticle`) · naming a non-Stuff entry (`name`) | `api/grammar.ts` |
 | `register` | `lib/description/Visible.ts` |
-| `presentationPhrase` · `handlePhrase` · `describeFor(viewer, form)` | `lib/stuff/Stuff.ts` |
+| `presentationPhrase` · `handlePhrase` · `describeFor(viewer, form)` · the `kindPhrase`/`unnamedPhrase` hooks | `lib/stuff/Stuff.ts` |
+| the rung read (`rungFor`, `RungRead`) and the organism's answers to the hooks | `lib/species/Organism.ts` |
 | form resolution on the wire | `api/mml.ts` |
 | the recognition face | `platform/idea/api/RecognitionLogic.ts` |
 | the occupant block | `platform/idea/api/SocialLogic.ts` |

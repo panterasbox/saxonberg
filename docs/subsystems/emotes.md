@@ -60,7 +60,7 @@ the world, it is not an emote.
 
 `SoulMixin` is **composed natively** on every `Character` (Avatar +
 NPC) and is not augment-gated. The diegetic story is that *making*
-expression is innate to a sentient being; only the ESP carrier that
+expression is innate to a person; only the ESP carrier that
 conveys it remotely is gated — a player's remote emote asks the person's
 `sendOrHold` first (the catalog-emote fallback in `CommandGiver`), and
 `Soul` sends the remote frame only from a tuned actor (an NPC never is —
@@ -198,7 +198,7 @@ variable to the template.
 against the slot map in YAML order, consuming one token per slot.
 `stuff` slots resolve through `MqlApi.resolveOne` at the declared
 scope (default `'online'`). Optional `stuff` slots skip-on-mismatch,
-so `wave happily` binds against the same grammar as `wave iffy`:
+so `;wave happily` binds against the same grammar as `;wave iffy`:
 the optional `target` slot fails to resolve "happily" as a Stuff,
 the cursor moves on, and a following `free` slot consumes the
 remainder. The last slot in YAML order is greedy if it's `free`.

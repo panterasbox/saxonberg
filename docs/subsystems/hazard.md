@@ -176,7 +176,7 @@ placer's `templatePath` when a player deployed it via `arm` (see
 `harm` row to the unified accountability ledger (`AccountabilityApi.record`,
 co-located with the `inflict` chokepoint — the producer that knows the
 consent: a snare is never agreed to), from which `crime` derives on a
-non-consenting sentient. An authored trap (`placedBy === ''`) appends
+non-consenting person. An authored trap (`placedBy === ''`) appends
 nothing — an unlucky pit is not a crime. See
 [accountability.md](./accountability.md).
 

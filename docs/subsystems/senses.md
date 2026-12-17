@@ -47,7 +47,8 @@ mouth), touch on the torso.
   nothing. Looking at YOURSELF says so (`Your sight is blurred.`);
   anyone else's wounds stay `assess`'s.
 - **The species' vision reaches perception.** `Actor.getVisionProfile()`
-  answers the species row; `VisionModality.perceiveFor` now reads
+  answers the species' `vision` profile (`senseProfile('vision')` on its
+  `Senses` capability, since the species build); `VisionModality.perceiveFor` now reads
   `scotopicMin` (below it, nothing) and `photopicMax` (above it, dazzled to
   one band under) as well as `bandShift`. ⚠ `bandShift` stays DECLARED on
   the species (B36): deriving it from an eye's aperture would need a
@@ -62,7 +63,9 @@ mouth), touch on the torso.
 - [light.md](./light.md) — vision substrate; unchanged. `look` stays
   vision-only (now expressed via the augmenter's `filter: ['vision']`).
 - [race.md](./race.md) — `BodyPlan` + `Species`. This build adds
-  `BodyPlan.getModalities()` and `Species.olfactoryProfile`.
+  `BodyPlan.getModalities()` and the species' smell profile (the
+  `olfactoryProfile` field then; the `smell` channel of the `senses` map
+  since the species build).
 - [messaging.md](./messaging.md) — the `MarkupAugmenter` pipeline.
   The new `senseStripAugmenter` slots onto `VisibleMixin.markupAugmenters`.
 - [message-rendering.md](./message-rendering.md) — MML vocabulary.
@@ -71,8 +74,8 @@ mouth), touch on the torso.
   ships without renderer / client changes.
 - [persistence.md](./persistence.md) — `Detail` rides the
   instruction-field path (`applyDetails` Phase 2);
-  `Species.olfactoryProfile` rides the scalar-default rule the same
-  way `visionProfile` does.
+  the species' sense profiles ride the scalar-default rule (one `senses`
+  map since the species build, inherited by key).
 
 ## What ships in this build
 
@@ -245,19 +248,21 @@ actor-side perception surface). `PerceptionApi.sensorium` lives
 on the API class so consumers thread through the api/ layer rather
 than importing a bare function from lib/.
 
-### `Species.olfactoryProfile`
+### The smell profile (`senses.smell`)
 
-New persistent field on `Species`, parallel to `visionProfile`. v1
-ships a single coarse `acuity` scalar:
+Shipped as `Species.olfactoryProfile`, parallel to `visionProfile`; since
+the species build both are channels of one `senses` map on the `Senses`
+capability (below). A single coarse `acuity` scalar:
 
 ```ts
 export interface OlfactoryProfile {
-  acuity: 'keen' | 'normal' | 'dull' | 'none';
+  acuity: 'keen' | 'normal' | 'dull';
 }
 ```
 
-The nose multiplies a signal by it: `keen` ×10, `normal` ×1, `dull` ×0.1, and `none`
-reads nothing. See [§ One smell](#one-smell-source-air-nose).
+The nose multiplies a signal by it: `keen` ×10, `normal` ×1, `dull` ×0.1. A kind
+that smells nothing has **no `smell` channel** (the retired `acuity: none` is a
+`lint:species-classes` sentinel). See [§ One smell](#one-smell-source-air-nose).
 
 ⭐ **All five are a kind's (species D8, W3).** A species' `senses` map
 carries a profile per channel: the hearing profile `{ thresholdDb }` (the
@@ -655,7 +660,7 @@ already composes. There is no stored emission and no smell mixin on things.
 | rot | `rotNote()`, by band | 30 · 300 · 3000 |
 | dirt | `soilOdor()`, per kind | `load × ouPerLoad` |
 | a corpse | `decayNote()`, by stage | blood 30 · decay 3000 · decay 30 |
-| a living animal | `Species.smells` | OU of one kilogram |
+| a living animal | `Physiology.smells` (the species') | OU of one kilogram |
 | a fire | `burningNotes()`: the fuel's `burning`, lit only | `× sqrt(bed kg)` |
 | the ground | the floor's material | at 100 kg |
 | ⭐ the air (D18) | each air content of an `Atmospheric` scope with its own volume: the gas row's `smells` | at `kg` = fraction × volume (m³) × the row's density |
@@ -800,8 +805,8 @@ implant does.
 The four contact-family verbs upgrade their bare forms:
 
 - Bare `smell` reads `SmellModality.smellAt`, applies the viewer's
-  `Species.olfactoryProfile.acuity` threshold (keen:1 / normal:10
-  / dull:100 / none:Infinity ppm), renders prose with source
+  `smell` profile's `acuity` threshold (keen:1 / normal:10
+  / dull:100 ppm; no `smell` channel refuses the verb), renders prose with source
   attribution.
 - Bare `listen` reads `HearingModality.soundAt`, gates on the
   listener's own hearing threshold (`hearingThresholdDb()` — its kind's,
@@ -902,8 +907,9 @@ only `__tests__/test-helpers.ts` remains under `lib/perception/modalities/`.
   full `PerceptionChannel` substrate exists. Body plans declaring
   alien sensory ports don't yet unlock anything beyond appearing in
   `getModalities()`.
-- **Per-sense Species profiles beyond `olfactoryProfile`.** No
-  `hearingProfile` / `tactileProfile` / `gustatoryProfile` yet.
+- ~~**Per-sense Species profiles beyond `olfactoryProfile`.**~~ Shipped by
+  the species build (2026-12): five channels in one `senses` map, hearing
+  and touch profiles new (above).
 - **Vitals organ-condition modulation.** Slate Wave 2.
 - **Per-channel instruments tie.** No instruments-emit-as-sense yet.
 - **Inspection-card wiring changes.** Card consumes
@@ -925,15 +931,16 @@ only `__tests__/test-helpers.ts` remains under `lib/perception/modalities/`.
 - [docs/subsystems/light.md](./light.md) — the vision substrate,
   unchanged by this build.
 - [docs/subsystems/race.md](./race.md) — BodyPlan / Species. This
-  build extends `BodyPlan.getModalities()` + adds
-  `Species.olfactoryProfile`.
+  build extends `BodyPlan.getModalities()` + adds the smell profile (now
+  the `Senses` capability's `smell` channel — race.md § *The species
+  decomposition*).
 - [docs/subsystems/messaging.md](./messaging.md) — `MarkupAugmenter`
   pipeline + `Scene` builder.
 - [docs/subsystems/message-rendering.md](./message-rendering.md) —
   MML vocabulary + the substrate that consumes augmenter output.
 - [docs/subsystems/persistence.md](./persistence.md) — `Detail`'s
-  instruction-field applier + the `Species.olfactoryProfile`
-  scalar-default round-trip.
+  instruction-field applier + the sense profiles' scalar-default
+  round-trip.
 - [docs/subsystems/command-spec.md](./command-spec.md) — author
   guide for the verb framework the new verbs follow.
 

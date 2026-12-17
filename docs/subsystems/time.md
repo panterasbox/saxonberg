@@ -551,7 +551,7 @@ Code comments:
 - `packages/server/src/mud/lib/husbandry/Producing.ts:32`, `Handling.ts:54`, `Growing.ts:148` — W3 ✅ (reworded).
 - `packages/server/src/mud/lib/ground/Improvable.ts:178–180, 454` — W3 ✅ (reworded).
 - `packages/server/src/mud/lib/metabolism/Metabolic.ts:284` — W3 ✅ (rates re-derived there).
-- `packages/server/src/mud/platform/idea/species/Species.ts:186–187` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/species/Species.ts` (then `platform/idea/species/Species.ts:186–187`; moved by the species build) — W3 ✅ (reworded).
 - `packages/content/trade-quarrying/src/place/Turbary.ts:56, 98, 114` — W3 ✅ (reworded).
 - `packages/content/transport/src/idea/FerryService.ts:92` — W3 ✅ (reworded).
 - `packages/server/src/mud/lib/calendar/CalendarEntry.ts:16`, `lib/time/WallTime.ts:8`, `lib/character/Avatar.ts:2052, 2109`, `platform/idea/api/PlayerLogic.ts:330`, `api/player.ts:158`, `lib/config/AppSettings.ts:401–405` — real.

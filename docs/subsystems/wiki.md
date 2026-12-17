@@ -997,7 +997,11 @@ Three shared substrates the wiki depends on and does not own:
 
 Criterion **39** is met both ways: `<image key>` resolution, and a
 subject-bound page surfacing its subject's own `illustration` with no
-authoring (through `<composition>`, species W7). The unapproved-asset
+authoring (through `<composition>`, species W7). ⚠ Until the species review
+(2026-12-16) the client's `MmlRenderer` had no `image` case and rendered
+the void tag as nothing — no `<image>` on any page had ever shown. It is an
+`<img>` from the media bucket now (a key that leaves the bucket is not
+fetched). The unapproved-asset
 half of 41/42 still rides media ingest.
 
 Also absent by decision: `wiki search` (a subcommand answering "not

@@ -1,16 +1,9 @@
 # Species slate — making species play differently, without ranking them
 
-> **Status: PARTIAL** — the eight axes the differences would ride are all
-> shipped (Material · Clade · BodyPlan · Species · innateMixins · faculty)
-> → [race.md](../../subsystems/race.md)
-> **Left:** every actual difference — the ectotherm · scent-based
-> recognition · cannot-metabolise-a-staple · equipment incompatibility ·
-> no speech organs (aether only) · illegible emotes · and the retrofit of
-> the seven interchangeable shipped humanoids · ⭐ the roster: two pools and a ratchet (§ *The
-> roster*, 2026-11-17) · the form/culture split · retiring the half species · renaming the three
-> Tolkien-derived binomials
+> **Status: PARTIAL** — the species decomposition (base + capabilities + classes, `lint:species-classes`), the basic kit (eight playable, half species retired, binomials renamed, four new peoples, sizes and anatomy), hearing and touch as a kind's, the species temperament, identifying a creature to a rung (marks, folk names, `known-by-sight`, natural history, `point`), no species on a channel, and the image genealogy's data half shipped (species build, !889, 2026-12) → [race.md](../../subsystems/race.md)
+> **Left:** every actual difference between peoples — the ectotherm · scent-based recognition · cannot-metabolise-a-staple · equipment incompatibility · no speech organs (aether only) · illegible emotes · the promoted eight's mechanics (two pools and a ratchet) · the form/culture split (lineage) · what a constructed person suffers · trades counting for their own kinds (G10) · marks for the trade packs' species
 > **Size:** a build
-> **Maturity:** designed · 2026-12-13 (the decomposition, the kit, identification, the image data half — ruled in one session)
+> **Maturity:** designed · 2026-12-17 (the decomposition, the kit, identification and the image data half built; the differences themselves remain)
 
 **Captured 2026-08-02**, as a tangent off the physiology slate's blood-type
 question. The prompt was direct:
@@ -298,6 +291,8 @@ in real life, so should the game."*
 
 ### ⭐ The basic kit — sixteen, and room for more **[DECIDED — the owner, 2026-12-13]**
 
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
+
 The sixteen above (eight playable, eight promoted later) are **the basic kit**, not a cap. The owner:
 *"the more the merrier. I don't mind if there's more species I just want these 16 as our basic kit
 right now."*
@@ -309,6 +304,8 @@ right now."*
 - **New rows:** lizardfolk, catfolk, centaur, and constructed people (from the tutor-bot's construct).
 
 ### ⭐⭐ Species temperament — a resting point for animals, a fading seed for persons (2026-12-13) **[DECIDED — the owner: *"this sounds right"*]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
 
 The owner: *"we talk about phenotypes having traits and we don't really have that here … individual actors would still have
 their own trait, but if I remember traits move towards an equilibrium, and maybe that equilibrium should start from wherever the
@@ -359,6 +356,8 @@ what the body makes easy — where it can.
 Ghoul and satyr are outside the kit and carry no seed; any author may add one.
 
 ### ⭐⭐⭐ Identifying a creature — a rung, from marks, perception and two kinds of knowing (2026-12-13) **[DECIDED in shape — the owner: *"yeah okay write this down. we'll want to do it with our other species work"*]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md) § *A creature is named to the rung you can tell*. Still open here: trades counting for their own kinds (G10, a `discipline` on a `FieldMark`), familiarity by culture (lineage), and splitting natural history.
 
 The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
 themselves to have some sort of recognizable property … at some rungs of the living tree species blend together. none of this
@@ -434,6 +433,8 @@ the field guide's authors). *Values* — being wrong is allowed and honest; an i
 
 ### ⭐⭐⭐ The species decomposition — capabilities, as materials did (2026-12-13) **[DECIDED in shape — the owner: *"slate it up … this needs to happen along with the other species stuff"*]**
 
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md) § *The species decomposition*. `Binding` stays the bestiary's; `Production` was already on the body.
+
 The owner: *"I'm actually wondering if that sentience thing should work as mixins on the species object … not all species are
 sentient, but this is the pattern we use for materials."*
 
@@ -494,6 +495,8 @@ The construct composes `Sentience` (harming one is a deed the tropes read, not p
 
 ### ⭐⭐ Model the image data now, build the pipeline later (2026-12-13) **[DECIDED — the owner]**
 
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
+
 The owner: *"we do want to start thinking about image assets. I agree we build the pipeline separately but I just want to make
 sure we're starting to model stuff we need for it with these architecture passes."*
 
@@ -518,6 +521,8 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 
 ### ⭐ What this build adds to the body (2026-12-13) **[DECIDED — the owner]**
 
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
+
 - **Every sense is a channel of `Senses`** — vision, hearing, smell, touch, taste (one capability since the fold). The owner: *"touch and taste in would be
   nice … we should handle all senses."* The five channels already exist ([senses.md](../../subsystems/senses.md) — `look`,
   `listen`, `smell`, `feel`, `taste`, each a channel any thing can carry a detail for); what a species lacks today is **how
@@ -537,7 +542,7 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 
 ## Reuse ledger for the plan
 
-Written with [species-plan](../../plans/species-plan.md), 2026-12-13, from a code survey (paths verified at plan time).
+Written with the species plan (retired at the species build's sweep, 2026-12-17; what shipped is [race.md](../../subsystems/race.md) § *The species decomposition*), 2026-12-13, from a code survey (paths verified at plan time). ✅ **Built** — kept as the design record.
 ⚠ Two lines of this slate's own tables are corrected here: **`Production` is not a species capability** (taps already
 live on body modules — `produces:` on a `BodyModule`, read through `Body.producers()`; no species row states
 `production`), and **the living tree is NOT yet in the data** (four kingdom `Clade` rows exist; every intermediate

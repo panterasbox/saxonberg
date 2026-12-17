@@ -60,8 +60,10 @@ evidence valid. Two ledgers, one authored signature — "instrument once."
 A pure static-method value-object (no state, no instances) — simpler than
 advancement's BKT. Per axis:
 
-- **position** = the signed Σ of `valence · decay(now − when)`, clamped to
-  `[-100, +100]` (the regard range). Sign picks the pole; magnitude is how
+- **position** = `baseline +` the signed Σ of `valence · decay(now − when)`,
+  clamped to `[-100, +100]` (the regard range). The baseline is zero for a
+  person and the kind's temperament for an animal (§ *A kind's
+  temperament*) — a resting point, not evidence: it adds no mass. Sign picks the pole; magnitude is how
   pronounced.
 - **mass** = Σ of `|valence| · decay(...)` — the accumulated evidence
   weight, which drives the **`TraitBand`** lifecycle: `unformed` →
@@ -90,14 +92,15 @@ the unwarmed (unit-test / pre-boot) path.
 ## The owner face — `DispositionedMixin`
 
 The Api OO sweep retired `TraitApi`/`TraitLogic`: the family lives ON
-`DispositionedMixin` (composed into `Character` beside `PersonaMixin`),
-P4-named per ledger — ⭐ `imprintFromTrope` (the ONE write door since
+`DispositionedMixin` (composed into **`Actor`** since the species build,
+2026-12 — every acting body, an animal included, has a character derived from
+evidence; it was `Character`'s), P4-named per ledger — ⭐ `imprintFromTrope` (the ONE write door since
 tropes build 1, gated to the trope matcher; every deed row cites its
 `trope`, `actId` and, for per-other repetition, `counterparty` — see
 [narrative.md](./narrative.md)) /
 `dispositionEntries` / `traitPositions` / `traitPosition` /
 `pronouncedTraits` / `compatibilityWith` / `regardBaselineToward` /
-`seedTraitClaims`. Writers are `SelfOnly`-gated and sealed (`@Final
+`seedTraitClaims` / `seedSpeciesTemperament`. Writers are `SelfOnly`-gated and sealed (`@Final
 @Unshadowable`); reads are ungated; callers narrow with
 `MixinApi.isDispositioned`. The estimator + mint path formerly hosted
 in the hot-reloadable `TraitLogic` singleton at `/platform/idea/api/trait`, gated
@@ -162,6 +165,43 @@ re-clone / CMS go-live: it skips if any `claim` row already exists). So
 Mara derives reserved & temperate, Remy gregarious, etc. — personality that
 came from a seeded history, not a slider. (This is the deliberate
 behavior → trait edge the demonstrator brain also establishes.)
+
+⭐ `dispositions` is `seed: true, seedWhenAbsent: true` (species build): a
+`FieldMeta` flag that makes the applier's phase 3 call `seed<Field>` at mint
+**even when the row states none**, so every NPC person gets its people's seed
+(below) whether or not its row authors a dossier. The dossier guard ignores
+`archetype: 'species'` claims.
+
+## ⭐ A kind's temperament (species build, 2026-12)
+
+A species with `Mind` carries a `temperament` — `ClaimSeed[]`, an axis and a
+signed valence (the sign is the pole, the size the weight); an unknown axis, a
+zero, a weight over 100 or an axis twice throws at the setter. What it MEANS is
+decided by the species' other capability, never a flag
+([race.md](./race.md) § *A species temperament*):
+
+- **Without `Personhood` — a resting point.** `DispositionedMixin` passes the
+  temperament as the estimator's baseline, so evidence displaces the position
+  and it decays back to the breed's leaning, not to zero. Every minded animal
+  row rests at **±30** (over `traits.pronouncedThreshold` 25, so the lean is
+  named at rest; band `unformed`; about five unit acts of fresh contrary
+  evidence take it under the line). The five fish read theirs through
+  `kind/fish`.
+- **With `Personhood` — a light seed.** The baseline is zero, and
+  `seedSpeciesTemperament()` writes the people's values once as `claim` rows,
+  `archetype: 'species'` (idempotent on that archetype), at char-gen's confirm
+  and at `BehavedMixin`'s NPC seed. Weight **±3**: below every band, heavier
+  than nothing, and a week of contrary acts outweighs it — it never prints
+  *Ambitious* on a minute-old character, and player traits stay hidden as
+  before. A per-process settled set means an Extra's copies cost one ledger
+  read. Three peoples seed nothing (ghoul, satyr, the shade).
+
+⚠ Trope evidence now reaches an animal that acts in a trope, but only when the
+ledger key names that body alone (`getDurableHandle() === getIdentityPath()`):
+generic clones share a path and would pool evidence across a herd, so the
+write is skipped for them — and for Extras, which stopped pooling too.
+`Equanimity`'s temper read keeps its person gate (an animal's temper weights
+are not designed).
 
 ## The self-view — `traits`
 

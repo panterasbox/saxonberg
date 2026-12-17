@@ -37,8 +37,11 @@ The audit of every reader (D2). Four sites changed from *not conscious* to
 | locomotion landing, blood draw, `searchRefusal`, ears clearing, `isManned`, `HaulOut.isHelpless`, the phone's `canReadAScreen` | not conscious, as shipped |
 | `CombatLogic` downed (`=== 'unconscious'`) | not downed |
 
-`Species.sleeps` (default true) says whether a kind of body sleeps; the
-construct row (`constructa/sapiens`) and the shade say false: no pressure,
+Whether a kind of body sleeps is whether its species composes the `Sleep`
+capability (species build, 2026-12 — it was the `sleeps` flag, default
+true): every `Fauna` class does; a plant, a fungus, the constructed people
+(`ConstructedPerson`) and the shade (`Spirit`) do not — absent is absent, and
+`sleeps: false` is a `lint:species-classes` sentinel. Without it: no pressure,
 `sleep` answers *"You do not sleep."*, and its time away is out of time.
 ⭐ **Only a living body sleeps**: `Vitals.doesSleep()` answers false for a
 body that is not living before it reads the species (a shade's row may not
@@ -143,7 +146,7 @@ The `sleep` reserve (`SLEEP_RESERVE_KEY`), 100 = fully slept, theme
 heat, the metabolism, Vitals, Reserved, Posed and Attended), installed by
 `Creature`'s constructor through its `installSleepReserve()` and, if
 absent, on restore by the mixin's own `onRestored` (organism-sleep D1): a player, a Cast member, an Extra, a beast, a kept animal, a draft
-animal, a head of stock. A species that says `sleeps: false` (the
+animal, a head of stock. A species without `Sleep` (the
 construct, the shade) carries it and never reads it.
 
 The stock keeps **its own clock**, off the metabolism, `SleepRegulation.reconcileSleep`
@@ -185,8 +188,9 @@ gain is multiplied by `sleepThrottle()`: 1, `sleep.wearyRecovery` 0.75,
 ## Why implicit, with a switch off
 
 **Every body whose species sleeps carries the pressure and sleeps on its
-kind's rhythm, with nothing authored per creature; a species row's
-`sleeps: false` turns it off** (decided at review of !756). Lens 2: the
+kind's rhythm, with nothing authored per creature; a species class that
+does not compose `Sleep` has none** (decided at review of !756 as a
+`sleeps: false` switch; the species build made it a capability). Lens 2: the
 ordinary case needs no authoring — a new animal is a species row, and it
 sleeps when its kind sleeps — and the bespoke case (an animal that never
 sleeps, a guard who stays up) is a row value, not code. Lens 1: when an
@@ -202,7 +206,8 @@ coming. What the hunt itself adds is open
 ## How a kind sleeps — the habit
 
 `SleepHabit` (`lib/sleep/SleepHabit.ts`, a value class) is read off the
-species row by `Species.getSleepHabit()` (null when `sleeps: false`). Its
+species by `SleepMixin.getSleepHabit()` (ask `MixinApi.hasSleep(species)`
+first; a species without `Sleep` has no habit). Its
 fields are the species' own row values, every one optional, defaulted by
 an abstract **kind** row the species `extends:` (organism-sleep D13, D21):
 
@@ -216,10 +221,12 @@ an abstract **kind** row the species `extends:` (organism-sleep D13, D21):
 | `circadianBand` | diurnal · nocturnal · crepuscular · cathemeral · aperiodic (shipped) | — |
 
 The kinds are `/stuff/idea/species/kind/{mammal, hominid, bird, fish,
-amphibian, arthropod, cetacean}` (species-and-names; rows only). A typo
+amphibian, arthropod, cetacean, insect}` (species-and-names; rows only).
+⚠ Plants used to answer `sleeps: true` with a habit; `Plant` composes no
+`Sleep` (species W0's census). A typo
 (`sleepDepth: heavy`, a negative need) throws at the setter. A bout longer
 than the need (a cross-field rule no setter can see, since `extends:` may
-hand a row one half) is refused at the read: `Species.getSleepHabit()`
+hand a row one half) is refused at the read: `getSleepHabit()`
 answers null — the kind reads as not sleeping — and records one author
 diagnostic (`error`) per cache build, never a throw on every read of every
 body of that kind. Phases (D7): diurnal active 06–18; nocturnal 18–06;

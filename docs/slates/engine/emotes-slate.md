@@ -2,12 +2,11 @@
 
 > **Status: PARTIAL** — the emote substrate shipped 2026-06 (`SoulMixin`,
 > the `Emote` row + grammar runner, `SoulCatalogue` + `SoulApi`, the
-> `expression` pack, the three dispatch paths) →
+> `expression` pack, the three dispatch paths; the dispatch reversal — the sigil decides — 2026-12-17) →
 > [emotes.md](../../subsystems/emotes.md); reactions shipped →
 > [reactions.md](../../subsystems/reactions.md)
 > ⭐ **Meaning (acts, manners, consent, witnesses):** [expressive-acts-slate](./expressive-acts-slate.md).
-> **Left:** ⭐ the dispatch reversal (no bare emote verbs; `;` = catalog,
-> `:` / bare `emote` = free-form, a miss refuses — § Reversal) · the Layer-2 client render toggle (`social.emote.render`
+> **Left:** the Layer-2 client render toggle (`social.emote.render`
 > honoured, per channel and per source) · ⭐ Layer 2b illustrated emotes and
 > the meme (an `illustration` per emote, hosted; the meme classification sets
 > the play frame; sent by verb only, never a picker; text art) · Layer 3 honorary / entitlement
