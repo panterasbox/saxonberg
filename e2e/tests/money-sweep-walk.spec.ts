@@ -24,6 +24,7 @@ const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
 const BUTTONWOOD = '/world/saxonberg/buttonwood/place/buttonwood';
 const HALL = '/world/testbed/building/place/hall';
+const VENUE = '/world/testbed/idea/venue';
 const DAY = 86_400;
 
 async function route(path: string, data: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -78,6 +79,16 @@ test('money: a coffee in coin, the purse by value, a wage in coin, the reserve i
 
   // 2 · The hall: a shift with no bank account, paid in coin.
   await toHour(9, 18);
+  // Staged (money-sweep W10, owner 2026-12-16): no house but Dave's Bar is
+  // lent an opening advance, so the hall opens on nothing — the Treasury's
+  // recorded appropriation gives it a wage to pay (supply unchanged), as the
+  // drive's step 4 does.
+  const treasurer = await openWorldAsFounder(browser, { startLocation: HALL });
+  try {
+    await sayAwaiting(treasurer.page, `treasury appropriate 50 to ${VENUE}`, /The Treasury appropriates 50 zorkmids/);
+  } finally {
+    await treasurer.close();
+  }
   const host = await openWorldAs(browser, 'money-walk-host', { startLocation: HALL });
   try {
     await sayAwaiting(host.page, 'job apply for host', /You are taken on as host at the testbed hall\./);

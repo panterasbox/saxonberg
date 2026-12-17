@@ -176,6 +176,35 @@ async function at(handle: string, place: string, opts: Record<string, unknown> =
   return s;
 }
 
+/**
+ * The identity path of the house `handle` keeps (a stall is minted at
+ * `stall rent`), read by the keeper's own wizard `eval` on a separate socket.
+ */
+async function stallOf(handle: string): Promise<string> {
+  const k = await Session.open(handle, { startLocation: SQUARE, wizard: true });
+  try {
+    const path = await evalJson<string | null>(
+      k,
+      'EmploymentApi.businessOfProprietor(self)?.getIdentityPath() ?? null',
+      '/world/terminus',
+    );
+    expect(path, `stallOf(${handle})`).toBeTruthy();
+    return path!;
+  } finally {
+    k.close();
+  }
+}
+
+/**
+ * ⭐ Staged (money-sweep W10, owner 2026-12-16): no house but Dave's Bar is
+ * lent an opening advance — a stall opens on nothing. A step that needs a
+ * stall's float gives it one by name on the house, as a ruling would; the
+ * account has no entries yet, so the next paid act takes it by the real path.
+ */
+async function floatStall(handle: string, units = 50): Promise<void> {
+  await stage(await stallOf(handle), 'setOpeningAdvance', units);
+}
+
 /** A second socket on `handle`'s account, standing at `place` (where the first stands). */
 async function second(handle: string, place: string): Promise<Session> {
   const s = await Session.open(handle, { startLocation: place });
@@ -487,6 +516,7 @@ suite('money sweep — the blocking drive', () => {
     await stage(STALLS, 'setPitches', 200);
     const stalled = await at(keeper.handle, SQUARE);
     expect((await say(stalled, 'stall rent')).text).toMatch(/You rent a stall on the square/);
+    await floatStall(keeper.handle);
     const poster = await at(keeper.handle, PLAZA);
     await hand(poster, NOTEBOOK);
     expectOk(await poster.cmd('drop notebook'));
@@ -557,6 +587,8 @@ suite('money sweep — the blocking drive', () => {
     const rented = said.filter((t) => /You rent a stall on the square/.test(t));
     note(`step 7: ${rented.length}/25 rented; others: ${JSON.stringify(said.filter((t) => !/You rent/.test(t))).slice(0, 400)}`);
     expect(rented, said.join(' | ')).toHaveLength(B2 ? 26 : 25);
+    // Each stall its float by name (W10); the first touches below stay concurrent.
+    for (const s of renters) await floatStall(s.handle);
     // Each house's first paid act opens its account on the opening advance.
     const draws = await Promise.all(renters.map((s) => s.cmd('house draw 1')));
     const drew = await Promise.all(draws.map(async (r) => squash(await r.said())));
