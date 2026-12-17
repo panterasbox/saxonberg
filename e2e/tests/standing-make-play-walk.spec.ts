@@ -69,13 +69,18 @@ async function editDraft(page: Page, path: string, edit: (text: string) => strin
   const read = await api.get(`${SERVER_URL}/api/cms/read?backend=document&path=${encodeURIComponent(path)}`);
   expect(read.ok(), await read.text()).toBe(true);
   const body = (await read.json()) as { content?: string; body?: string };
-  const before = body.content ?? body.body ?? '{}';
+  // One compact form, so an edit's pattern does not depend on how the store pretty-prints.
+  const before = JSON.stringify(JSON.parse(body.content ?? body.body ?? '{}'));
   const after = edit(before);
   expect(after, 'the edit changed the draft').not.toBe(before);
   const { token } = (await (await api.get(`${SERVER_URL}/api/cms/csrf`)).json()) as { token: string };
+  // A write names the version it read (mcp D8).
+  const { version } = (await (
+    await api.get(`${SERVER_URL}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`)
+  ).json()) as { version?: string };
   const res = await api.post(`${SERVER_URL}/api/cms/write`, {
     headers: { 'X-CMS-CSRF': token },
-    data: { backend: 'document', path, body: after },
+    data: { backend: 'document', path, body: after, version: version ?? 'new' },
   });
   expect(res.ok(), await res.text()).toBe(true);
 }
@@ -110,6 +115,8 @@ test.describe('standing — Make and Play: the walk', () => {
       await runCommand(big.page, 'standing --ledger --chamber play');
       const row = await waitFor(big.page, /(#p-\d+) +\d\d-\d\d +membership +\+10/);
       await runCommand(big.page, `standing receipt ${row[1]}`);
+      // The card lands in the right column's feed as a tab; a person opens it.
+      await big.page.getByRole('button', { name: 'a receipt' }).last().click();
       const card = big.page.getByTestId('card-receipt').last();
       await expect(card).toBeVisible();
       await expect(card).toContainText(row[1]!);
@@ -150,9 +157,9 @@ test.describe('standing — Make and Play: the walk', () => {
       await expect(onFloor).toContainText(`Walk ${tag}`);
       await onFloor.getByText(`Walk ${tag}`).click();
       const bill = big.page.getByTestId('bill-panel');
-      const labor = bill.locator('[data-testid="bill-count"][data-house="labor"]');
-      await expect(labor.first()).toBeVisible();
-      const rows = (await labor.allInnerTexts()).join('\n');
+      const houses = bill.getByTestId('bill-houses');
+      await expect(houses).toContainText('Labor House (Votes Act 4.1 — by standing and by head)');
+      const rows = (await bill.getByTestId('bill-count').allInnerTexts()).join('\n');
       expect(rows).toMatch(/Labor House \(Votes Act 4\.1 — by standing and by head\)/);
       expect(rows).toMatch(/yea [\d,]+ · nay [\d,]+ by standing · \d+–\d+ by head — fails by head/);
       expect(rows).toMatch(/recused: founder/);
