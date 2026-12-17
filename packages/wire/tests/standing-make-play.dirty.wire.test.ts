@@ -777,7 +777,8 @@ suite('standing — Make and Play: the blocking drive', () => {
     // `=` when count × rate is the line, else `→` (a bucket's rate shared among its authors, W9-5).
     expect(rc, rc).toMatch(/[\d,]+ player-buckets? touched your content × 10 (?:=|→) [\d,.]+/);
     expect(rc, rc).toMatch(/^\s*Dave's Bar +[\d,]+/m);
-    expect(rc, rc).toMatch(/^\s*The Lounge +[\d,]+/m);
+    // A place standing now is named by itself — the lounge by the game's name (review, owner 12-17).
+    expect(rc, rc).toMatch(/^\s*The Pantera's Box Lounge +[\d,]+/m);
     expect(rc, rc).toMatch(/Credited to \S+ as the author of record — from git/);
     expect(rc, rc).toMatch(/Decay: minted [\d,.]+ · worth [\d,.]+ now \(half-life 14 days\)\./);
     // The developer receipt: by clause, verified.
@@ -912,7 +913,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     expectOk(await a.cmd(`bill drop ${bill}`));
   }, 180_000);
 
-  it('step 19 [staged] — a delegate past the 10% cap: every delegation scaled down evenly (the count; the SAYING is a product gap, 19b)', async () => {
+  it('step 19 [staged] — a delegate past the 10% cap: every delegation scaled down evenly (the count; 19b, the line that says it)', async () => {
     // Four followers with standing enough that B would carry far past 10% of the house.
     for (const h of followers) await stageStanding(h, 'labor', 400);
     for (const h of followers) {
@@ -934,14 +935,55 @@ suite('standing — Make and Play: the blocking drive', () => {
   }, 300_000);
 
   /**
-   * ⚠ PRODUCT GAP (W10, recorded on the plan): the cap's excess is computed
-   * (`HouseFigures.uncounted`, per delegate) and printed nowhere — the
-   * requirements' "said on the count line" has no line on the surface. Not
-   * worded here; the owner words it.
+   * The count line SAYS the cap (owner's words, 2026-12-17): *<B> carries
+   * more than 10% of the house's standing, so each delegation <B> carries
+   * counts at N%.* — the 10% is the law's cap, N the computed scale. Then
+   * the delegation's own reads: `bill delegates` from both ends, an unknown
+   * name refused, and `bill delegate --clear` (re-delegated after, so step
+   * 22's count is unchanged).
    */
-  it.skip('step 19b — PRODUCT GAP: the count line SAYS the delegations were scaled to the cap', () => {
-    expect(lastCount).toMatch(/scaled/i);
-  });
+  it('step 19b [instant · player] — the count line says the cap; `bill delegates`, `--clear`, an unknown name', async () => {
+    const capped = new RegExp(
+      `${esc(nameOf(b))} carries more than 10% of the house's standing, so each delegation ${esc(nameOf(b))} carries counts at (\\d+)%\\.`,
+    );
+    const m = capped.exec(lastCount);
+    expect(m, lastCount).not.toBeNull();
+    const counts = Number(m![1]);
+    expect(counts, lastCount).toBeGreaterThan(0);
+    expect(counts, lastCount).toBeLessThan(100);
+    // The house line agrees with the count line: a test the count fails is said there too, never "not yet carried".
+    const t = squash(await (await b.cmd(`bill ${bill}`)).said());
+    const houseLine = /Labor House: support[^\n]*/.exec(t)?.[0] ?? '';
+    note(`19b house line: ${houseLine}`);
+    const failed = / — fails by (standing|head)/.exec(lastCount)?.[1];
+    if (failed !== undefined) expect(houseLine, t).toMatch(new RegExp(` · fails by ${failed}$`));
+    else expect(houseLine, t).not.toMatch(/fails by/);
+    expect(houseLine, t).toMatch(/quorum met/);
+
+    const f0 = members.get(followers[0]!)!;
+    const mine = await say(f0, 'bill delegates');
+    note(`19b f0 delegates: ${flat(mine.text)}`);
+    expect(mine.text, mine.text).toContain(`You follow: ${nameOf(b)} (Labor House).`);
+    const theirs = await say(b, 'bill delegates');
+    note(`19b b delegates: ${flat(theirs.text)}`);
+    expect(theirs.text, theirs.text).toMatch(new RegExp(`Following you: [^\\n]*${esc(nameOf(f0))}[^\\n]*\\(Labor House\\)\\.`));
+
+    const nobody = await say(f0, 'bill delegate nobody-by-that-name labor');
+    expectRefused(nobody.r);
+    expect(nobody.text, nobody.text).toContain("No member called 'nobody-by-that-name' sits in the Labor House.");
+
+    const cleared = await say(f0, 'bill delegate --clear labor');
+    note(`19b clear: ${flat(cleared.text)}`);
+    expect(cleared.text, cleared.text).toContain('You no longer follow anyone in the Labor House.');
+    const none = await say(f0, 'bill delegates');
+    expect(none.text, none.text).not.toContain('You follow:');
+    // Back as it was, for step 22's restart.
+    expectOk(await f0.cmd('introduce'));
+    const again = await say(f0, `bill delegate ${nameOf(b)} labor`);
+    expect(again.text, again.text).toContain(`follow ${nameOf(b)}'s.`);
+    const back = flat(await laborBlock(b));
+    expect(back, back).toMatch(new RegExp(`${esc(nameOf(b))} \\(yea\\) carries ${followers.length + 1} delegations`));
+  }, 300_000);
 
   it('step 20 [instant · player] — B tries `standing receipt` on A\'s Play line: refused', async () => {
     const r = await say(b, `standing receipt ${aPlayRef}`);

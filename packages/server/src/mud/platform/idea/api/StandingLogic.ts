@@ -62,6 +62,7 @@ import type { CapitalOutcome, LineOutcome } from '../../../lib/standing/Standing
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import Place from '../../../lib/stuff/Place';
 import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
 
@@ -2270,8 +2271,15 @@ async function seatName(body: string): Promise<string> {
   return `${leaf.charAt(0).toUpperCase()}${leaf.slice(1)}`;
 }
 
-/** A content path as a receipt names it (`Dave's Bar`, `the pint glass`), from its row; else its last word. */
+/**
+ * A content path as a receipt names it (`Dave's Bar`, `the pint glass`): a
+ * PLACE standing now by its own name (the lounge's is the game's — *The
+ * Pantera's Box Lounge* — and only the live place says so), else from its
+ * row; else its last word.
+ */
 async function pathName(path: string): Promise<string> {
+  const live = StuffApi.findByTemplatePath(path);
+  if (live instanceof Place) return live.presentationPhrase().definite();
   try {
     const named = await TemplateApi.presentationOf(path);
     if (named) return named.definite();

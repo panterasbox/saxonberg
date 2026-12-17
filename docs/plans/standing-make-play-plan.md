@@ -1672,6 +1672,43 @@ files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge
   *The Pantera's Box Lounge*). Drive re-run on a reset DB: 22 passed, 1 skipped (19b); `look` reads
   *The Pantera's Box Lounge*, the content receipt *The Lounge*.
 
+**Build decisions (review — floor lines, the restock reward, receipt names; owner 2026-12-17)**
+
+- **Build decision R-F1 — `bill delegate --clear [<house>…]` is an option on `delegate`**, not a new subcommand: `who`
+  is no longer parser-required (with `--clear` the first word is a house); without `--clear` and no name, the floor
+  answers the binder's own `shape-fall-through` (the view's usage). `FloorApi.undelegate` appends one `cleared` event
+  per house the member follows someone in (none named = every such house) and answers the houses cleared; nothing
+  followed there prints nothing (no wording for it — see the gap below).
+- **Build decision R-F2 — `bill delegates` is a read subcommand** (`FloorApi.delegations`): whom you follow grouped by
+  delegate with the houses (*Mara (Labor and Consumer Houses)*), who follows you grouped by house, the groups joined
+  by `; `. Members are named through the body's rolls (a delegation row keys an account); one on no house's roll is
+  not named. Nothing either way prints nothing.
+- **Build decision R-F3 — a chain's delegator names the member they named themselves** (`Delegations` records the
+  first hop; *Juno (through Wren)* when Juno → Wren → Mara), and **the cap line prints after its delegate's line**
+  only past the cap, the 10% from the stamped method's `delegationCap`, the scale from the even share
+  (`HouseFigures.delegates[].counts`, null under the cap so the controller decides nothing). The name is repeated,
+  never a pronoun.
+- **Build decision R-F4 — the house line says a failed test in the count line's words**: `floor-bill-house` takes
+  `failed` and prints *· fails by head* (or *standing*) in place of *· not yet carried*; the card's
+  `billHouseLine` the same. No new words.
+- **Build decision R-R1 — the restock reward is the goods at the supplier's posted prices plus the carriage**
+  (option 1): at posting, the pieces of the line's exemplar on the supplier's counter (else its cheapest piece of the
+  category by what one holds — a piece's contents count, so a bag of ten limes is ten) that cover the shortfall, at
+  the counter's `priceFor` (else a consignor's ask), plus the duty's `reward` (3). `ParLine.rewardPerUnit` is
+  retired (the lounge's keg lines and the sugar house's two lines lose it; no shim). A line the counter sells nothing
+  of is not posted; every line orders only what the till funds. ⚠ **The fare is not in it** — no code ever added
+  one (W11 posted 3 flat); the requirements' *"plus the fare"* has no implementation to keep "as before".
+- **Build decision R-R2 — the opening advance stays 170** (owner): it funds one full restock's carriage (46 × 3 =
+  138) and a day's wages (26), not the goods — a full restock from an empty rail at cost+3 is ≈ 1,146 escrowed
+  (a keg run 93, a gin run 83, at Market Street's posted prices). `bar-content.test` now pins 170 ≥ carriage +
+  wages and says so.
+- **Build decision R-R3 — option 2 is recorded** in [markets-slate](../slates/society/markets-slate.md) § *The
+  supplier paid directly* (a purchase credential on the house's account, the reward carriage only).
+- **Build decision R-N1 — a receipt names a PLACE standing now by its own phrase** (`StandingLogic.pathName`:
+  `findByTemplatePath` → a `Place` → `presentationPhrase().definite()`), else its row as before — so the content
+  receipt reads *The Pantera's Box Lounge* while the lounge is loaded. Three lines; a place not loaded keeps the
+  row's *The Lounge*.
+
 **≈ 70 agent hours to code-complete, 14 waves** (the requirements estimated ~13).
 
 ---
@@ -1904,6 +1941,11 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
 (+3 h); a sibling landing in `NarrativeLogic` or `FloorLogic` (a merge).
 
 - `master 9fec6d9886..efee4bb974`: brings the money sweep !887 (per-house opening advance, one coin `CashMixin` at ⊙0.01, `settle … any`, payroll to the roster, the contract's order D3, `PersistableApi.retire`) · 12 conflicts, the contract lapse kept on master's claim-before-move order; Dave's Bar's advance re-derived on the rebalance (1700 → 170) · drive: 22/22 green (19b skipped), 803 s, fresh DB, port 2019 · suite: re-runs at /finalize
+- `master efee4bb974..86db7d5e61`: brings the #352 hotfix (inbound commands queue per socket, never per account —
+  `ConnectionLogic`), the public-calendar design, the money-sweep retro, the go-live path audit and the mixin-order
+  measure (docs) · 1 conflict (go-live-slate's build list: this build's #7 kept, master's settings-by-path and #247
+  added to it; master's #8–#10 with #7's moved *Help read by the helped*) · drive: touched (every wire command rides
+  the inbound queue) — re-run on this merge, below · suite: re-runs at /finalize
 
 ## Drive record
 
