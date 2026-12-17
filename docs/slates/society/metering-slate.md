@@ -1,6 +1,8 @@
 # Metering slate — what Make measures, and how a unit of play is shared
 
-> **Status: OPEN** — opened 2026-12-16 (the owner: *"this is not a quick decision"*).
+> **Status: OPEN** — opened 2026-12-16 (the owner: *"this is not a quick decision"*). ⭐ The provisional meter and the
+> raw facts it reads (the play bucket in `labor_events`, kept across the wipe) shipped in build/standing (!890) →
+> [standing-ledger.md](../../subsystems/standing-ledger.md); the meter itself is still this conversation.
 > **Maturity:** seed · 2026-12-16
 > **Due:** before beta — when contributions open and the meter pays more than one person.
 > **Left:** everything below.
@@ -20,7 +22,8 @@ in terms of game theory and politics."*
 its split is invisible to everyone else. *Standing — Make and Play* ships a **provisional meter**, marked provisional on
 every receipt (as alpha standing is), and records the **raw facts** any later meter could be computed from: which acts
 touched which paths and which bound clauses, per player-bucket. The plan's working rule (each piece by how many of the
-bucket's acts touched it — presence, never counts) is the provisional one.
+bucket's acts touched it — presence, never counts) is the provisional one. ✅ *Shipped in build/standing (!890) — Standing
+Act Sched. A.4 stamps every draw line `provisional`.*
 
 ## The questions — for the conversation
 

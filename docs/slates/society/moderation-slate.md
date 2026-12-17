@@ -9,8 +9,11 @@
 > (2026-12-02) → [employment.md](../../subsystems/employment.md): ads and applications for every person-run
 > employer, the Moderators' Guild (caretaker office `guild-master`), the constable and show-moderator seats
 > hiring its members, Bobalu Smallberries Productions (`show-owner`) and its founding appropriation; the judge
-> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). Left: the Post's moderators and the
-> floor's deputies (their bodies), the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
+> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). ⭐ **The four roles' powers** (§§ 25a′–25a″)
+> SHIPPED in build/standing (!890, 2026-12-17) → [moderation.md](../../subsystems/moderation.md): the Post's seat
+> reaching its channels with Help moved to `/world/saxonberg/post/channels/help`, the show-moderator seat deleted, the
+> Sergeant at Arms and three floor-deputy seats (vacant), moderation pay as pledged Make, *Keeping the Peace* as Play.
+> Left: the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
 > stream and inviting viewers into the game for chat (Twitch two-way through `tune`, YouTube and
 > Kick read-only through the relay). Shipped substrate it rides: the Office → committee → permission
 > doctrine ([governance.md](../../subsystems/governance.md)), grants as data on a seat
@@ -1079,6 +1082,9 @@ same act cannot count twice.
 
 ### 25a′. ⭐⭐⭐ The chamber is who you work for — the four alpha roles (2026-12-16) **[DECIDED — the owner]**
 
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [moderation.md](../../subsystems/moderation.md); the thanks beat
+> (item 3) is build #8's.
+
 Supersedes § 25a's test (*who funds the seat*) and its *state vs civilian* table. The owner: *"labor is absolutely not
 determined by job. it determines by who you're working for … if you're working for the state or are supporting the game
 itself as one unit of application space that needs constant maintenance and renewed content, that's labor. if you're doing
@@ -1118,6 +1124,9 @@ chamber** stands.
    first attaches labor to the job; the second is § 25's long-term design, not alpha.
 
 ### 25a″. ⭐⭐ The four roles' powers (2026-12-16) **[DECIDED — the owner]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [moderation.md](../../subsystems/moderation.md),
+> [governance.md](../../subsystems/governance.md) (the Sergeant's `appointedBy` list).
 
 Refines § 25a′. A seat's grant is `moderates: {acts, levels}`; its reach is the realm for the realm's organization (the
 Constabulary), otherwise what its organization holds title over; the moderator's assessed band caps what they use.

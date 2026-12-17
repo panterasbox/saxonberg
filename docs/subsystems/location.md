@@ -419,9 +419,9 @@ mirrors it):**
 
 | File | Role |
 |---|---|
-| `location/Lounge.ts` | The one room template every lounge instance clones from. |
-| `location/Bar.ts` | Singleton external-neighbor shell (Dave's Bar); self-stocks crafting content via `props:` (the hospitality trade's back-bar + stations by reference, the venue's bottles `onto` it, plus the menu) and its troupe via `cast:` (Dave and the lounge cast). |
-| `thing/LoungeTerminal.ts` | The TPA node (a `TpaTerminal`, a Thing) — the pack's boot entry. |
+| `place/Lounge.ts` | The one room template every lounge instance clones from. It reads *"The <game.name> Lounge"* (*The Pantera's Box Lounge* here — [app-settings.md](./app-settings.md)'s `game.name`); unset, the row's own *"The Lounge"*. |
+| `place/Bar.ts` | Singleton external-neighbor shell (Dave's Bar); self-stocks crafting content via `props:` (the hospitality trade's back-bar + stations by reference, the venue's bottles `onto` it, plus the menu) and its troupe via `cast:` (Dave and the lounge cast). |
+| *(no class)* `thing/terminal.yaml` | The TPA node — a row extending the tpa pack's `/system/tpa/thing/kind/city-gate`; its board label is the literal *"The Lounge"*. |
 | `idea/LoungeWarren.ts` | Concrete singleton **`RoomWarren`** — the lounge *policy* (its members are rooms). The elastic *two-tier* consumers (`DormWarren`, `BuildingWarren`, `PlatWarren`) are `CirculationWarren`s whose members are themselves warrens — see [holding.md](./holding.md). |
 | `Lounge.ts` | `LoungeMixin` — lounge-room behavior + the home for future room functionality (a locality's mixin has no branch; it stays at the root, with `paths.ts`). |
 
@@ -434,8 +434,8 @@ The composition-only classes the lounge used to carry (`Menu`,
 mirroring its template namespace. The generic Warren substrate stays in
 `/lib/`.
 
-Content rows: `panterasbox-lounge/content/world/lounge/{idea/warren,location/lounge,location/bar}.yaml`
-(templates at `/world/lounge/{idea/warren,location/lounge,location/bar}`,
+Content rows: `panterasbox-lounge/content/world/lounge/{idea/warren,place/lounge,place/bar}.yaml`
+(templates at `/world/lounge/{idea/warren,place/lounge,place/bar}`,
 leaves under the `/world/lounge` FolderZone the same pack ships), plus
 the venue's stock the `Bar` self-stocks via `props:` (the four
 bottles, `bar-menu`, `dave` — venue rows; `back-bar`, `shaker`,

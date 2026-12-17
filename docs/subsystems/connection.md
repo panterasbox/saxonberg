@@ -226,7 +226,7 @@ Routes (`AuthRoutes.ts`):
 - `GET /auth/{provider}/link` + `/link/callback` — **authenticated**
   (`AuthMiddleware.requireAuth`) account linking.
 - `POST /auth/{provider}/unlink` — **authenticated** unlinking.
-- `GET /auth/status` — `{ isAuthenticated, user? }`.
+- `GET /auth/status` — `{ isAuthenticated, user?, links? }` (`links`: the asker's own `[{ provider, handle }]`).
 - `POST /auth/logout` — `req.logout()` + `req.session.destroy()`.
 
 `Backend.handleProviderAuth` (mirrored by `handleProviderLink` /

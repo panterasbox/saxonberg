@@ -1,19 +1,15 @@
 # Labor standing slate — standing is individual, labor is collaborative
 
-> **Maturity:** designed · 2026-12-16 — requirements: [standing-make-play](../../requirements/standing-make-play-requirements.md)
+> **Maturity:** built in part · 2026-12-17 — § 9c shipped in build/standing (!890) → [standing-ledger.md](../../subsystems/standing-ledger.md), [provenance.md](../../subsystems/provenance.md)
 
-> **Status: UNBUILT, and one arm ships.** `CreditRouting` routes
-> attributed engagement at a location to that content's author and into
-> the labor stock; `CreditShare.weight` is hardcoded to `1` with the
-> contributor-set model named in
-> [provenance.md](../../subsystems/provenance.md) § Deferred.
-> **Left:** ⭐ **`/studio/` in `UNRELEASED_PREFIXES`** (a one-line live
-> gap) · ⭐ **path-grained routing** (which dissolves most of the problem)
-> · the contributor set as a **declared fact** · the role × magnitude
-> vocabularies · the renewing obligation + non-redistributive lapse · the
-> six-ledger audit **join**
-> **Size:** a build (the join) — ⭐ but **two one-line-ish fixes get
-> most of it**, and the contributor set is a tail.
+> **Status: PARTIAL** — § 9c's alpha model shipped in build/standing (!890): Make as a rate per unit of play (the
+> content and code draws over the play bucket, a provisional meter), path-grained shares from git (`ProvenanceApi.sharesOf`
+> over the `AuthorshipProjection`, `git:<email>` held credit), code bound to law with clause tests (the probe), pledged
+> standing, the statutory awards (moderation pay, merit, milestones, membership) and receipts → [standing-ledger.md](../../subsystems/standing-ledger.md).
+> **Left:** the contributor set as a declared fact · the role × magnitude vocabularies · the renewing obligation and
+> non-redistributive lapse · the six-ledger audit join · binding code to law in full · the recusal threshold from
+> ratification and the backtest · pay for juries and clerks, codification and fix bounties
+> **Size:** a build (the contributor set and the join); the 9c remainders are each a tail.
 
 **Captured 2026-10-04.**
 
@@ -382,6 +378,11 @@ really not trying to get around copyright just trying to figure out where the ra
 are."*
 
 ## 9c. ⭐⭐⭐ The alpha model — one unit, split between content and law (2026-12-12) **[DECIDED in shape — the owner]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The
+> subsections below are the design record; what stayed open is in the status block and the plan's deferred seams
+> (the meter in full → [metering-slate](./metering-slate.md); executive bounties → [agreement-slate](./agreement-slate.md)).
+> `CreditRouting` and the labor tap described under *What shipped* are retired — Make is the week's draw over the play bucket.
 
 The owner, before the alpha ships the lounge, Dave's Bar, Market Street and Saxonberg — all his: *"With that content, what
 labor standing should I be entitled to? … what standing is awarded by 'the machine' and what is awarded by discretion …

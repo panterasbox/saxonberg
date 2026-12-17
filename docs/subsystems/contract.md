@@ -152,13 +152,15 @@ without this leg "deliver to the counter" could never hold).
 
 ## The lifecycle + storage
 
-States: `open → claimed → settled | breached | expired` (three
-terminals). A failed **claim** (abandon / claim expiry) breaches the
-claimant and **reopens** the gig — it does not terminate it.
+States: `open → claimed → settled | expired` (`breached` stays in the
+state type; nothing closes a contract with it). A failed **claim** reopens
+the gig — it does not terminate it — in one of two ways: `job abandon`
+**breaches** (the claimant broke their word), and a claim past its expiry
+**lapses** (running out of time is not breaking your word — standing D23).
 
 Storage is the chattel/parcel precedent: a `contracts` current-state row
 (`ContractRecord`) + an append-only `contract_events` chain
-(`ContractEvent`: `posted`/`claimed`/`fulfilled`/`breached`/
+(`ContractEvent`: `posted`/`claimed`/`fulfilled`/`breached`/`lapsed`/
 `released-back`/`settled`/`reverted`), one writer (`ContractLogic`),
 parties keyed on durable `templatePath`s (`ContractParty`, player |
 business — the `ChattelOwner` shape widened). **Money legs live only in
@@ -291,7 +293,7 @@ contract.
 
 Every touchpoint (`openGigsOn`, `claim`, `abandon`, `job fulfill`,
 `complete`, `contractById`) first runs `expireStale`: a claim past
-`claimExpiresAt` → breach + reopen; an open posting past
+`claimExpiresAt` → **lapse** + reopen (§ A lapse is not a breach); an open posting past
 `postingExpiresAt` → revert + `expired`. No sweep, no counter, no
 scheduler (the withdrawal-quota / residency precedent) — conservation
 makes laziness safe: the held stake sits in a real account `reconcile`
@@ -300,13 +302,33 @@ game-time safety-net sweep is a named deferred seam.
 
 ## Breach is felt, cheaply
 
-Breach (abandon / claim expiry) = `escrow-revert` + a durable
-`breached` row naming the claimant + an **issuer-side regard nudge**
-(`adjustRegardRegard(issuer's person, contractor,
-−contract.breachRegardPenalty)` — the issuer itself for a player, the
-proprietor for a business). Best-effort: either side not live (lazy NPC
-standup) → the nudge no-ops gracefully; the durable event row is what
-reputation consumers read later. No global reputation write.
+Breach (`job abandon` — the one producer of a `breached` row) =
+`escrow-revert` + a durable `breached` row naming the claimant +
+`released-back`. What the issuer thinks of it is a trope's reading of that
+row (*The Broken Promise* — the `break` beat; the standing build adds Play
+**debt** on it, see [standing-ledger.md](./standing-ledger.md)); the
+contract writes no regard and no reputation itself.
+
+⭐ **The claim is struck before the stake moves** (money-sweep D3): the
+claim the caller saw, and only it, is released and the gig reopened in one
+`claimRecord` turn, then the escrow reverts — so an abandon racing its own
+lapse, or two touches of one lapsed claim, move money once; the loser reads
+*you don't hold that claim*. A revert that throws puts the claim back.
+
+## A lapse is not a breach (the standing build, 2026-12)
+
+A claim past `claimExpiresAt` **lapses** (`lapseClaim`): the escrow back to
+the issuer, `lapsed` + `released-back` (each stamped with the claim's own
+act, never the reader's whose touch noticed it), the gig reopened — **no
+`breached` row, so no `break` beat and no debt.** The claimant is always
+**owed word of it**, never told on the spot: `ContractRecord.lapsesOwed`
+holds one claimant key per lapse, and `Avatar.enter` reads
+`ContractApi.owedNotices(identity)` (beside the court's and the floor's),
+words `contract-lapsed-notice` (*The run for Dave lapsed while you were
+away; the escrow went back to him. No harm done.*) and removes the mark. A
+record that will not save keeps its mark and is told again. ⭐ The deferred
+seam: a term that makes a deadline **bind** (agreement-slate) is read in
+`lapseClaim`.
 
 ## The board + the `work` verb surface
 
@@ -389,7 +411,7 @@ listed and claimable by its id.
 ## Dials
 
 `contract.claimExpiryGameHours` (48) · `contract.postingExpiryDefaultGameHours`
-(0 = never) · `contract.breachRegardPenalty` (15) — plus banking's
+(0 = never) — plus banking's
 `banking.defaultCustodianBank`.
 
 ## The credit face (economic bootstrap, 2026-09)
@@ -442,3 +464,10 @@ floor, a thing at the place that thing (a hearth's flue, a marked
 garment). `Condition.cleanHolds` reads the band (or the flue's soot) at
 turn-in; a subject already clean cannot be posted. Like `watch`, it gives
 up on intent: the engine checks the thing is clean now. See [cleanliness.md](./cleanliness.md).
+
+## History
+
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — a
+  claim's expiry lapses instead of breaching (`lapsed`, `lapsesOwed`, the
+  owed notice at sign-in); `contract.breachRegardPenalty` and the issuer's
+  regard nudge were already gone (the breach is a trope's reading).

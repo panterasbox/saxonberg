@@ -118,6 +118,7 @@ category — one module, one concept).
   | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` | `offices-act/S.5` |
   | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` | `offices-act/S.6` |
   | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
+  | `receiver-general` | Receiver-General | executive | established | `prime-minister` | `offices-act/S.8` |
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
   | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.9` |
@@ -684,3 +685,8 @@ See [archive.md](./archive.md).
   lints learned one rule for it: a directory named for any in-tree kind
   (`cmd`, `ops`, `offices`) holds documents wherever it sits, unless its
   parent is `idea`.
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — W4:
+  `appointedBy` may be a list; `OfficeRegistry.appointersNow` and the
+  vacant-office residual (every appointer an empty elected seat → the
+  Prime Minister); the Sergeant at Arms (Offices Act S.9), seated by the
+  Speakers, heading three floor deputies and holding the floor's title.

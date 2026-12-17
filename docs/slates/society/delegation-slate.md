@@ -1,17 +1,20 @@
 # Delegation slate — liquid delegation on the floor
 
-> **Status: DESIGNED** — 2026-12-16, in the *Standing — Make and Play* requirements conversation (the owner: *"we also
-> need to set up liquid delegation … before alpha"*; *"yes to all of it"*).
-> **Maturity:** designed · 2026-12-16
+> **Status: PARTIAL** — designed 2026-12-16, in the *Standing — Make and Play* requirements conversation (the owner: *"we also
+> need to set up liquid delegation … before alpha"*; *"yes to all of it"*); ⭐ the whole model below shipped in
+> build/standing (!890) — `bill delegate`/`--clear`/`bill delegates`, chains, the cap scaled evenly, Votes Act art. 5 → [floor.md](../../subsystems/floor.md)
+> **Maturity:** built · 2026-12-17
 > **Left:** bill types, so a delegation can narrow to some bills only (later — the owner)
-> **Size:** part of the alpha's standing work; sequenced with the requirements list ([standing-make-play](../../requirements/standing-make-play-requirements.md))
+> **Size:** a tail (bill types, when they exist)
 
 What was on record: [cooperative-slate](./cooperative-slate.md) (*fluid delegation* — delegate on one matter, vote directly
 on another, revoke in a keystroke; the two dangers, **super-hubs** and **coercion**; the 2026-07-31 correction —
 *delegation relieves you of attention, not of presence*); [influence.md](../../subsystems/influence.md) lists it deferred.
-Nothing in code or law.
+Nothing in code or law *(then — now Votes Act art. 5 and the floor)*.
 
 ## The model **[DECIDED — the owner]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [floor.md](../../subsystems/floor.md). Only bill types remain.
 
 **You delegate your position, never your standing.** On every bill where you hold no position of your own, your
 delegate's position is yours — weighed by **your** standing. Your own `bill support` / `oppose` / `recuse` always

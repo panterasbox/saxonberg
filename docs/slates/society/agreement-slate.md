@@ -1,6 +1,8 @@
 # Agreement slate — an exchange is two statements that match
 
-> **Status: DESIGNING** — captured 2026-12-16, in the *Standing — Make and Play* requirements conversation.
+> **Status: DESIGNING** — captured 2026-12-16, in the *Standing — Make and Play* requirements conversation. ⭐ Rule 3
+> (a missed deadline lapses — no breach, no debt; the claimant told at next sign-in) shipped in build/standing (!890)
+> → [contract.md](../../subsystems/contract.md); everything else is open.
 > **Maturity:** sketched · 2026-12-16
 > **Left:** seats and gigs on one substrate · the verbs · the invoice · counters and withdrawal · what `give` and `pay` become · NPCs as a side · how it
 > carries auctions and barter ([auction-slate](./auction-slate.md), [markets-slate](./markets-slate.md))
@@ -86,9 +88,11 @@ once the players learn one system it becomes very hard to change."*
    | a loan | repay this by then | defaulting **breaches** |
 
 2. **The trope reads the agreement, never the verb.** *The Broken Promise* already fires on the contract record's
-   `breached` event (from an abandon, an expiry, a defaulted loan). What creates debt is **what the terms call a
+   `breached` event (from an abandon, an expiry, a defaulted loan — *since build/standing, an abandon only: an expiry
+   lapses*). What creates debt is **what the terms call a
    breach**.
-3. ⭐ **A missed deadline lapses by default** — no breach, no debt. It blocks the impossible-job trap (an issuer posting
+3. ⭐ **A missed deadline lapses by default** — no breach, no debt. ✅ *Shipped in build/standing (!890) — the `lapsed`
+   contract event and the owed sign-in notice; a term that makes a deadline bind is still open.* It blocks the impossible-job trap (an issuer posting
    work nobody can finish to grind claimers' standing down). An issuer who wants a deadline to bind writes it into the
    terms, and the claimer sees it before accepting.
 4. **Nouns and verbs are designed once, for agreements** — not separately for jobs and gigs; different things get

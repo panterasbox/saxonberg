@@ -101,7 +101,7 @@ at the ask as a defect.
 | **who may vote** — the electorate | `electorate`: `account` (any account; a guest refused `poll-needs-account`) · `compact` — only an account's **Compact character**; a guest, an NPC or another character of the account is refused `floor-not-compact` (*Only your Compact character takes part in the Compact.* — floor D14) | the floor |
 | **how a ballot weighs** | `counting`: `heads` (one each — `countOf`) · `standing` — its holder's standing in a house's stock, ramped by how long it has been held (`HouseCount`, below) | the floor |
 | **how an answer is given** | `method`: `plurality` (one answer) · `ranked` — the answers in order, counted in rounds (`RankedCount`), weighing `weighs`'s roll | a Speaker election |
-| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a stored group's members (`{ kind: group, group: managed:<id> }`), weighed by `standing` (a stock's) or `heads` (one each) — § The roll | a body's house (bodies W10) |
+| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a stored group's members (`{ kind: group, group: managed:<id> }`), weighed by `standing` (a stock's) or `heads` (one each) — § The roll. A body's house no longer states it (`weighs` on the house is retired): the weighing **follows from the house's cited counting method** (`heads` → one each, else by standing; a holder roll always heads — [floor.md § How a house counts](./floor.md)) | a body's house (bodies W10; the standing build W10) |
 | **when it ends** | by an act (`poll end`, `endFor`, `closeOwned`) · **continuous** — a standing-counted vote has no end time: a position is held, changed or dropped any time and the count is always current, until its owner closes it · `closesAtS` — it ends on its own at a game second, closed on the first read at or after it (nothing is scheduled: the court's reconcile-on-read shape) | the floor |
 
 ### The count by standing (`HouseCount`, floor D10)
@@ -129,6 +129,26 @@ One house, one vote, one moment — every term the requirements':
   where a ramp ends, so each piece is solved in closed form (and checked
   against a brute-force scan in its unit test). Quorum does not move with
   time, so a vote short of one never crosses.
+
+⭐ **The method** (the standing build, Votes Act 4.1–4.5). `HouseRule` may
+carry a `method` — the house's cited counting method, stamped on the bill
+at its second as numbers (`kind`, `headFloor`, `delegationCap`): `standing`
+(4.4) is the rule above; `heads` (4.5) the same arithmetic over a roll of
+ones; the **double majority** (4.1) also needs more heads for than against
+(`headsFor`/`headsAgainst`), a head being a counted ballot whose holder's
+own unramped scalar is at least the head floor — so the head test does not
+move with time, and `nextCrossingS()` is `null` while it fails.
+`carriesByStanding()`, `carriesByHead()` and `failedBy()` say which test a
+measure failed. A rule with no method counts by standing alone (a bill
+seconded before the stamp).
+
+⭐ **A ballot may be a delegation's** (Votes Act art. 5): `via` names the
+delegate whose position it follows and `share` the part that counts — the
+cap scales every delegation one delegate carries evenly
+(`Delegations.resolve`, [floor.md § Delegation](./floor.md)). It weighs and
+is present by its share; a head is a head whatever its share. A recused
+member's ballot is left out of both tests and the quorum. Neither a
+delegation nor a recusal is a `Ballot` row.
 
 One ballot holds its holder in every house: the count is asked per stock.
 `positionsOf` names who holds what, on a **public** vote only (a secret one
@@ -279,8 +299,8 @@ the same turn.
 - **Ask an ordinary poll — the host only** (D10, G2): the body whose stream
   runs a program whose pen it holds, `StreamApi.programGate(actor) === 'ok'`.
   Decided in `VoteLogic`, never by a validator (the sheet admits two kinds of
-  opener; a later seat that names its show is one more leg there). Show
-  moderators opening polls are a later build — nothing ties a seat to a show.
+  opener). The studio's show-moderator seat was deleted (the standing
+  build) — no seat ties a person to a show, so only the host asks.
 - **Vote** — any account. **End** — whoever asked it (`opener`); an owned
   vote is its owner's (`poll-the-courts`).
 - **Ask, end or read the totals of an owned vote** — `CourtLogic` only
@@ -334,7 +354,6 @@ house by `HouseCount`. The Compact-character lock asks
 | seam | attach point | leaves as |
 |---|---|---|
 | voting from chat (`!vote 2`) | `VoteApi.vote` keyed by account | go-live-slate §§ 2, 3 |
-| a show moderator asks | the opener leg in `VoteLogic.ask` | a later build, once a seat names its show |
 | how a vote may run — the options menu (secrecy · method · threshold · quorum · recorded-vote demands · amendments) and who may choose them | the settings above, grown | separation-of-powers-slate § 7v |
 | choosing a vote's mode; a recount | `Vote.secrecy`; the kept rows and urn | separation-of-powers-slate § 7v; the court's appeals build |
 | live tallies by count | `Document` has no count; a tally reads ballot rows | api-normalization-slate Part 8 |
@@ -363,3 +382,8 @@ house by `HouseCount`. The Compact-character lock asks
   conviction store folded in and deleted; `votes`/`ballots` reset to
   `wipe-except`. W8: `houseCount` takes the floor's roll. See
   [floor.md](./floor.md).
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — W10:
+  `HouseRule.method` (standing · heads · double majority, cited from law and
+  stamped at the second), the head counts, delegated ballots by share, and
+  recusals left out of the count. A house's `weighs` retired; the vote's
+  `weighs` (`RollRef`) stays.

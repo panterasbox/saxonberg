@@ -1,93 +1,64 @@
 # Influence: the three-stock standing substrate
 
 How contribution and conduct become **governance standing**. Influence has
-three stocks — **consumer** (play), **labor** (make), and **capital**
-(fund) — three dimensions of every member, each earned and spent
-independently. This doc covers the cross-stock substrate, the **labor**
-faucet, and the **conviction** spend half. The two halves of the consumer
-stock have their own docs: [consumer.md](./consumer.md) (the
-quantity faucet + the `engagement × renown` projection) and
-[renown.md](./renown.md) (the quality measure). The labor faucet's
-authorship input lives in [provenance.md](./provenance.md).
+three stocks — **consumer** (Play), **labor** (Make) and **capital**
+(Fund) — three dimensions of every member, each earned independently and
+each weighing its own house of the legislature (the Consumer, Labor and
+Capital Houses — [floor.md](./floor.md)). This doc covers the cross-stock
+contract, Make's **draw** (the labor stock's input), **the probe** (code
+bound to law) and the **conviction** spend half. ⭐⭐ Since Standing — Make
+and Play (MR !890) **every chamber is lines of one ledger** — what each line
+is and what pays it is [standing-ledger.md](./standing-ledger.md); renown,
+the quality measure, is [renown.md](./renown.md) and no longer feeds Play;
+authorship is [provenance.md](./provenance.md).
 
-The make stock is called **labor** in prose (2026-10-31) and in code since the
-capital faucet's review (2026-12-11): the stock `'labor'`, `LaborLogic`,
-`LaborEvent`/`LaborStanding`, `labor_events`, the `labor.*` settings. ⭐ One
-standing (the same review): `InfluenceApi` is **`StandingApi`**, and
-`ConsumerApi`, `ProducerApi` and `CapitalApi` are folded into it — see
-[standing-ledger.md](./standing-ledger.md).
-
-⭐ **At go-live only two things confer standing** (the floor build, G16,
-D28): the **consumer grant** (one per account, at its first character's
-first arrival — [consumer.md](./consumer.md)) and **capital**
-(build-4's faucet). The two taps that minted consumer participation and
-labor from every command are deleted; renown and authorship keep every
-writer and reader. So the labor stock below is a mechanism with **no
-faucet**: nothing writes `producer_events` but the test harness. Each stock
-weighs a house of the legislature — the Capital, Labor and Consumer
-Houses ([floor.md](./floor.md)); conviction — how a held position weighs —
-is the vote substrate's standing count ([votes.md](./votes.md) § The
-settings).
+The code keeps the stock names: `'consumer'` is Play, `'labor'` is Make,
+`'capital'` is Fund (`STOCK_OF_CHAMBER` / `CHAMBER_OF_STOCK`). ⭐ One
+standing (2026-12-11): `InfluenceApi` is **`StandingApi`**, and
+`ConsumerApi`, `ProducerApi` and `CapitalApi` are folded into it.
 
 ## `lib/standing/` — one home
 
-The standing value objects share one directory, `lib/standing/`:
-`Band`, `InfluenceStanding`, `ConsumerEvent`/`ConsumerStanding`
-(consumer), `RenownEvent`/`RenownStanding` (renown), `LaborEvent`/
-`LaborStanding` (labor),
-plus `AuthoringEvent` and `CreditRouting` (provenance). They are **one
-system** — how contribution and conduct become standing. Named `standing`
-(not `influence`) because the value objects already *are* `*Standing`, and
-**renown is not subordinate to influence**: it has its own non-influence
-readers (NPC reactions, disguise, social), so a neutral name is correct.
-The `*Api` faces stay in `api/`; the `*Logic` singletons in `platform/idea/api/`.
-
-> **Durable identity (Phase 0, already merged).** The whole engagement
-> cluster — renown, participation, labor — banks standing on the durable
-> `templatePath` (`/platform/agent/Avatar/<playerId>`), never the ephemeral `stuffId`
-> (which is re-minted on re-clone). The id stays a live-resolution *handle*
-> for scope; only the stored aggregation *key* is the templatePath. Renown
-> and participation re-key together — the consumer projection multiplies
-> them on one key.
+The standing value objects share one directory, `lib/standing/`: `Band`,
+`InfluenceStanding`, `StandingLine` (the ledger's record), `StandingWeek`,
+`LaborEvent` (Make's raw play log), `RenownEvent`/`RenownStanding`
+(renown), `AuthoringEvent` (provenance), `AccountScoped`,
+`DerivedStandingCache`. Named `standing` (not `influence`) because **renown
+is not subordinate to influence**: it has its own non-influence readers
+(NPC reactions, disguise, social). The `*Api` faces stay in `api/`; the
+`*Logic` singletons in `platform/idea/api/`. Retired with the consumer
+stock: `ConsumerEvent`, `ConsumerStanding`, `LaborStanding`, `CreditRouting`.
 
 ## The three-stock output contract
 
-Every stock emits the same shape, read uniformly by the future
-chamber-weighting; only the `stock` tag and the faucet that produced
-`scalar` differ:
+Every stock emits the same shape:
 
-- **`InfluenceStanding`** `{subject, stock, scalar, band}` — `stock` is
-  `'consumer' | 'capital' | 'labor'`. `scalar` is the host-internal
-  magnitude (reserved for the ballot); `band` is the player-facing tier.
-- **`Band`** — a stock-agnostic qualitative tier (register D6: standing is
-  shown as a band, never a grindable number). Cutoffs from AppSettings.
-- **`StandingApi`** (`api/standing.ts`) — standing for every chamber.
-  `standingOf(subject, stock)` reads `'consumer'` from `ConsumerLogic`,
-  `'labor'` from `LaborLogic` plus the standing ledger's merit awards, and
-  `'capital'` from the standing ledger ([standing-ledger.md](./standing-ledger.md)).
-  `bandOf` reads the band.
+- **`InfluenceStanding`** `{subject, stock, scalar, band}` — `scalar` is the
+  host-internal magnitude (reserved for the ballot); `band` is the
+  player-facing tier.
+- **`Band`** — a qualitative tier (standing is shown as a band, never a
+  grindable number). Each chamber's ladder is the law's
+  (`standing.bands.play|make|fund`, Standing Act Sched. S.3); absent it,
+  every figure reads `dormant`.
+- **`StandingApi`** (`api/standing.ts`) — `standingOf(subject, stock)` and
+  `bandOf` read the ledger's fold for every stock
+  ([standing-ledger.md](./standing-ledger.md)); a test world's staged figure
+  answers first.
 
-The symmetry lives at the standing/band layer; the **asymmetry stays at the
-source** — capital is `concave($)`, not `engagement × quality`, so no shared
-formula fits. Raw logs stay per-faucet.
+The asymmetry stays at the **source**: Fund is dollars at a posted rate,
+Make is play of your work, Play is what the law pays for conduct. The fold
+is shared — Make and Play fade at one half-life, Fund never.
 
 ## ⭐ Standing levels — what a stock measures *of*
 
-> **Make** (you build) and **Fund** (you pay) are things the **person**
-> does → account-level. **Play** accrues by living in the world as one
-> particular body → per-character, and is the only standing that can
-> legitimately diverge across an account's characters.
+`STOCK_LEVEL` states it as data, and since Standing — Make and Play **every
+stock is `account`**: Play too is the account's (one vote, one Compact
+character — governance.md § The Compact character), held on the Compact
+character's lines. The `character` level remains in the vocabulary with no
+stock on it.
 
-`STOCK_LEVEL` states that as data:
-
-| stock | level |
-|---|---|
-| `consumer` (play) | `character` |
-| `producer` (make) | `account` |
-| `capital` (fund) | `account` |
-
-⚠ **Vocabulary, not arithmetic.** Declaring labor account-level says
-nothing about *how* an account's figure derives from its characters'.
+⚠ **Vocabulary, not arithmetic.** The level says where a figure is shown,
+not how an account's figure derives from its characters'.
 
 ### ⭐ `standingForHost` — the seam, and the account roll-up
 
@@ -107,9 +78,9 @@ one formula:
 
 #### The formula: **sum**
 
-The members' labor scalars are summed and the sum is banded with the
-**configured** labor cutoffs (`LaborLogic.standingForAccount`,
-which is where the thresholds already live).
+The members' lines are summed in every chamber and the sum is banded with
+that chamber's ladder from law (`StandingLogic`'s
+`standingForAccountImpl`).
 
 ⭐ **Sum, not best or mean, and the argument is the level claim itself.**
 The account is the subject, so *how a person distributes work across
@@ -122,12 +93,12 @@ spreading authorship.
 
 Two supporting facts:
 
-- the scalars are already recency-decayed **rates**, and a sum of rates
-  is a rate — consistent with *standing is a rate, not a total*;
-- double-counting is impossible by construction: appends dedupe on
-  `{author, actor, bucket}` and each character is a distinct `author`,
-  so two of one account's characters credit separately **because they
-  are separate content**.
+- each line fades from its own instant, and a sum of fading lines is
+  itself a fading figure — *standing is a rate, not a total*;
+- double-counting is impossible by construction: a clause that pays once
+  is keyed by its fact's act (`first-arrival:account:<id>`), never by the
+  holder, and a play bucket is one per account however many of its
+  characters acted in it.
 
 #### ⭐ Three answers: here, on the Compact character, unresolved
 
@@ -135,8 +106,8 @@ Two supporting facts:
 
 | answer | when | what the surfaces do |
 |---|---|---|
-| `{ at: 'here', standing }` | a character-level stock, or an account-level one on the account's **Compact character** (governance.md § The Compact character) | show the band |
-| `{ at: 'compact-character', subject }` | an account-level stock on any OTHER of the account's characters | say where it is shown: `standing` prints *Make and Fund are your account's — they are shown on <name>, your Compact character*; the owner's own `score` adds the same pointer (`ProfileDigest.accountShownOn`); the `makeStanding` live field sends `{ elsewhere: true }` and the shelf says where |
+| `{ at: 'here', standing }` | the account's **Compact character** (governance.md § The Compact character) | show the band |
+| `{ at: 'compact-character', subject }` | any OTHER of the account's characters | say where it is shown: `standing` and `score` say *Play, Make and Fund are your account's — …shown on <name>, your Compact character* (`ProfileDigest.accountShownOn`); the `makeStanding` and `playStanding` live fields send `{ elsewhere: true }` and the shelf says where; the roster carries the figures on the Compact character's entry only |
 | `{ at: 'unresolved' }` | the account could not be resolved | see below |
 
 ⭐ **The figure is shown on ONE character**, and labor done by any of the
@@ -179,17 +150,16 @@ was never the objection, which is why the retry could keep it:
    entry points run one function, so disagreement is unreachable rather
    than merely avoided.
 2. **Wrong cutoffs** — `Band.fromScalar(total)` with no argument
-   silently uses `DEFAULT_BAND_THRESHOLDS` while every real labor
-   band uses the configured ones. *Answered by placement:* the
-   arithmetic lives in `LaborLogic` beside `bandThresholds()`.
+   silently uses default thresholds while every real band uses the
+   configured ones. *Answered by placement:* the arithmetic lives beside
+   the ladder it bands with (today the ledger's logic, the ladder the
+   law's).
 3. **Silent downgrade** — it read `getUser()`, unset, and quietly fell
    back with nothing saying so. *Answered by the return type:*
    `undefined` is not a fallback, and every caller must handle it.
 
-⚠ `labor_events` is **not** re-keyed by any of this. Re-keying has a
-wrong answer available — silently dropping the history of anyone with
-more than one character — so the aggregation happens on **read**, which
-derive-on-read makes possible.
+⚠ The aggregation happens on **read**: no line is re-keyed when an
+account gains a character or re-designates its Compact character.
 
 #### The account seam
 
@@ -210,9 +180,9 @@ true.
 ## The labor stock — draw (Standing — Make and Play, W5)
 
 Make is minted at a **rate per unit of play** (Standing Act A.2–A.4): each
-**player-bucket** — `labor.bucketSeconds` (S.1, 600) of one ACCOUNT's
-activity — that touched an author's content credits that author 10 Make at
-the week's close. The aggregate this section once described (`producer`,
+**player-bucket** — `labor.bucketSeconds` (S.1) of one ACCOUNT's
+activity — that touched an author's content credits that author the content
+rate (A.2) at the week's close. The aggregate this section once described (`producer`,
 `CreditRouting`, the engagement tap) is retired; Make is lines of the one
 standing ledger ([standing-ledger.md](./standing-ledger.md)).
 
@@ -246,24 +216,29 @@ CommandGiver · ReadController · WikiReadController ──notePresence──►
   at the week's close (which also ENDS buckets opening inside the week) and
   at a graceful shutdown (`StandingApi.flushPlay`). A second flush of a kept
   bucket merges into its row (`{account, bucket}` is unique).
-- **The provisional meter** (A.4, D9): a bucket's 10 Make is split across
-  the paths its acts touched, each by how many of the bucket's acts touched
-  it. A path's part goes to `ProvenanceApi.sharesOf(path)` by weight (until
-  W7: the author of record at weight 1, or a staged set; `/home/…` credits
-  nobody), each share resolved to its holder's ACCOUNT. ⭐ A share on the
-  bucket's own account is **dropped, not redistributed** — own content earns
-  nothing. A share no account answers for credits nobody.
-- **The week's close** (D10, D11 — `StandingLogic.closeWeek`): keep the
-  week's buckets, settle final pledges, mint the merit awards pledged before
-  the close, write at most one content `draw` line per author (`rule`
-  `standing-act/A.2`, `parts` per path with buckets and players counted,
-  `meter: provisional`, `act` `draw:content:<week>:<account>`), then the
-  week's `close` line — the idempotence key: **a week closes once**. Armed
-  on the wall clock by `WorldClockRegistry.registerSystemSchedules`
-  (`StandingApi.armWeekly`, after the packs install): every ended week with
-  no `close` line is closed first, oldest first (a missed Saturday closes at
-  boot), then the next close is armed. Absent the law's week or rate,
-  nothing draws (D4).
+- **The provisional meter** (A.4, D9): a bucket's content rate (A.2) is
+  split across the paths its acts touched, each by how many of the bucket's
+  acts touched it. A path's part goes to `ProvenanceApi.sharesOf(path)` by
+  weight (git's shares for a pack row, else the author of record;
+  `/home/…` credits nobody — [provenance.md](./provenance.md)), each share
+  resolved to its holder's ACCOUNT. ⭐ A share on the bucket's own account is
+  **dropped, not redistributed** — own content earns nothing. A `git:<email>`
+  share no account has linked is **held** (a unit-less `draw` line,
+  `outcome: unlinked`, shown by `--held`); any other share no account
+  answers for credits nobody.
+- **The code draw** (A.3): per bucket, a clause of law whose **verified**
+  binding an act ran scores `weight × acts` (weight 1 where the law states
+  none); a clause's part splits across its bindings that ran by `coverage ×
+  acts`, and a binding's across its git shares
+  (`ProvenanceApi.bindingsOf`). One line per holder, act
+  `draw:code:<week>:<account>`, parts keyed by clause citation. A bucket that
+  ran no verified binding mints no code units.
+- **The week's close** writes at most one content `draw` line per author
+  (`rule` `standing-act/A.2`, `parts` per path with buckets and players
+  counted, `meter: provisional`, `act` `draw:content:<week>:<account>`) and
+  one code `draw` line (A.3) — see [standing-ledger.md § The week's
+  close](./standing-ledger.md). Absent the law's week or rate, nothing draws
+  (D4).
 - **The raw facts recompute the same line** — the close's arithmetic is a
   pure read of the week's rows (`StandingLogic.weekDraw`), so a later meter
   (the metering slate) can be run over every week kept.
@@ -272,13 +247,41 @@ CommandGiver · ReadController · WikiReadController ──notePresence──►
 
 Both taps on `CommandDispatchedEvent` are gone, but the event still fires
 and still has a listener: a settling `Ship` counts the acts aboard her. Its
-receive side stays locked — `ConsumerLogic.lockDispatchEvent` (was
-`installDispatchTap`, minus the subscription) holds the
-`restrictSubscribe` claim at boot and admits the ship — because an
-open-subscribe dispatch event would be a snooping channel on private
-commands ([consumer.md](./consumer.md)). The payload lost
-`locationTemplatePath` and `actorIdentityPath`, which only the labor tap
+receive side stays locked — `LaborLogic.lockDispatchEvent`, called by the
+boot-list singleton `LaborStandings` (kept for this alone: the lock needs
+the event registry, which stands after the Apis' declared needs), holds the
+`restrictSubscribe` claim and admits the ship — because an open-subscribe
+dispatch event would be a snooping channel on private commands. The payload
+lost `locationTemplatePath` and `actorIdentityPath`, which only the labor tap
 read.
+
+## The probe — code bound to law (Standing — Make and Play, W8)
+
+A method that enforces a clause of law says so: `@law(LawClause.X)` from
+`lib/governance/LawBinding.ts` (the `lib/governance/` decorator category —
+a binding is governance, not security). ⭐ **Inert**: the decorator only
+marks the method (`SecurityApi._markLawMethod`); no outcome depends on it.
+The call-security gate, which already intercepts every proxied call, carries
+the marks on its **policy cache entry** (`law`: method → binding, `null` for
+nearly every class, so an unmarked call pays one null check) and notes a
+marked method's binding into the running act's play record **once per act**
+— the key is `<clause>#<member>`, never a class name (the build renames
+classes at run time). A getter read is never noted. Five bindings ship:
+`money-act/2.1` (`BankingLogic.settle`), `newton-cooling/1.1`
+(`ThermalMixin.getTemperature`), `votes-act/4.1` (`FloorLogic.doubleMajority`),
+`votes-act/4.4` (`VoteLogic.houseCount`), `standing-act/B.1`
+(`ModerationLogic.finalityOf`).
+
+**Verified** means a clause test (`*.law.test.ts`, written with the `lawTest`
+helper — it fails a passing body that ran no binding of its clause) passed
+at the binding's current code and test. `pnpm gen:laws` runs them and writes
+the committed `law-verification.json` (digests of the member's source and the
+test file; `verifiedAt` the newest commit of either, by history);
+`lint:laws` recomputes the digests and fails a stale record, an edited
+binding, a `LawClause` id naming no shipped provision, or a record no code
+binds — *run `pnpm gen:laws`*. Only verified bindings earn the code draw
+above; their authors come from git ([provenance.md](./provenance.md)
+§ `bindingsOf`).
 
 ## Conviction (the spend half) → [votes.md](./votes.md)
 
@@ -299,9 +302,8 @@ its next read walk (floor D108; [floor.md](./floor.md) § Reconcile on read).
 
 ⭐ **Staged standing** (floor D31): `StandingApi.stageStandingForTest(subject,
 stock, scalar | null)` (`@TestOnly`) sets the figure `standingOf` answers
-first for that subject and stock — any stock, since capital has no faucet
-on this branch and labor none at go-live — held in a `#` static, **memory
-only, lost at a restart**. The wire harness reaches it as
+first for that subject and stock, held in a `#` static, **memory only, lost
+at a restart**. The wire harness reaches it as
 `stageStanding(handle, stock, scalar)` (`POST /auth/test-standing`).
 
 The reasoning that graduated with conviction holds unchanged: **full weight,
@@ -313,48 +315,41 @@ one** (standing decays, the ramp only builds — so conviction rewards
 patience, never absence, and every chamber is a chamber of the currently
 present). ⚠ What changed: the ramp is on the **game** clock, and there is no
 abstention (floor G6) — quorum is the standing of everyone holding support
-or oppose.
+or oppose. How each house counts (the method its body cites from law — the
+double majority, recusal, delegation) is [floor.md](./floor.md) and
+[votes.md](./votes.md).
 
 ## The `standing` self-view
 
-`platform/idea/cmd/social/people/StandingController.ts` — a zero-arg, self-only,
-read-only self-view (afforded by `PersonaMixin`, sibling to `chronicle`).
-Renders all three stocks as **bands**, keyed on the actor's durable
-`templatePath`. Bands throughout, never raw scalars (D6). Since the floor
-build (G15) the Play line is a row, *Play: the grant only*
-(`standing-play-grant`); Make is *Make: none yet* (`standing-make-none`)
-while the account's labor is zero (`InfluenceStanding.isNone()`) and
-*Make (creation): <band>.* once an office's merit award has given it some
-(floor D109). The presence-and-regard line under Play is dropped (D55 —
-with no played bucket written it told everyone they had not shown up).
-**Fund** is the capital ledger's band and alpha units (`StandingApi.fundLine`);
-`--ledger` / `--held` read the capital ledger.
+`platform/idea/cmd/social/people/StandingController.ts` (+ `standing/` for
+`receipt`, `awards`, `pledges`) — self-only, afforded by `PersonaMixin`.
+It renders `StandingApi.readout()`: Play (membership and places, debt
+beside it), Make, and Fund's band and alpha units — bands throughout, never
+raw scalars; the controller only words rows. The whole surface is
+[standing-ledger.md § The surface](./standing-ledger.md).
 
-## Tuning (AppSettings, no code defaults)
+## Tuning — the law, not the settings file
 
-- `labor.bucketSeconds` / `labor.decayHalfLife` — the labor
-  faucet's bucket width + real-time recency half-life (mirror participation).
-- `conviction.buildPeriodSeconds` — the linear conviction ramp period, in
-  game seconds (read by the floor's count).
-- `influence.bandThresholds` — **reused**, stock-agnostic band cutoffs.
+Every number is a Standing Act provision projected into a setting
+([app-settings.md](./app-settings.md)): `labor.bucketSeconds` (S.1),
+`standing.halfLifeSeconds` (S.2), `standing.bands.*` (S.3),
+`conviction.buildPeriodSeconds` (S.4), `standing.week.opens` and
+`standing.make.*` (A.1–A.4), `standing.play.*` (C.1–C.2). A key the law sets
+is refused to `config` (`set-by-law`). Retired: `participation.*`,
+`labor.decayHalfLife`; `influence.bandThresholds` stays, renown's alone.
 
-New `Collections`: `labor_events`, `labor` (`positions` retired by the
-floor build). The
-entrenched invariants (engagement-only labor formula, full-weight/no-pool,
-non-fungible, derive-don't-track / rebuildable) are **code, never keys**.
+Collections: `standing_ledger`, `labor_events` (both `reset: keep` — the raw
+facts must outlive the night). Retired: `consumer_events`, `consumer`,
+`labor` (and earlier `producer`).
 
 ## Deferred (named, not built)
 
-**Delegation** (designed 2026-12-16 — [delegation-slate](../slates/society/delegation-slate.md); unbuilt) — the ballot, the chambers and the
-two-of-three passage shipped with the floor build ([floor.md](./floor.md));
-the **capital** faucet (build-4); a **labor faucet** at all, and the **labor team / co-authorship
-split** (the weighted `CreditShare[]` vector + the richer team-sandbox +
-explicit `release` action); the **second-order engagement** quality
-enrichment (register D2); the per-Player → User franchise rollup. The
-conviction verb is the floor's `bill support|oppose|drop`. Labor weighs
-the Labor House, which has no weight at go-live (no faucet) and so no
-quorum.
-
+The full meter, recency weighting and a creator's floor
+([metering-slate](../slates/society/metering-slate.md)); binding code to law
+beyond the five probe bindings, and pay for juries and clerks
+([labor-standing-slate](../slates/society/labor-standing-slate.md) § 9c);
+field-level shares for content authored in the game (provenance-slate);
+ledger compaction. Delegation shipped with this build — [floor.md](./floor.md).
 
 ## The standing witness
 
@@ -389,22 +384,29 @@ restart re-warms the map from a collection the seeding never wrote, and
 is therefore a no-op.
 
 This is the trap that made a correctly-seeded character still read
-`dormant` through a whole live drive of the S1 build. The same holds for
-`consumer` and `producer`. `transcripts` and `disposition_events`
-are the opposite — they derive on read straight from the log, so seeded
-rows are live as soon as the fold runs.
+`dormant` through a whole live drive of the S1 build. The standing ledger
+is the same shape: its fold warms at boot, so a hand-written
+`standing_ledger` row moves nothing until `StandingApi.refoldLedger`.
+`transcripts` and `disposition_events` are the opposite — they derive on
+read straight from the log.
 
 ## Who may read it (privacy-holes, 2026-12)
 
 A person's standing answers by their **`privacy.standing`** (`private` by
-default): `ConsumerLogic.standingOf` and `LaborLogic.standingOf` ask
-`AccessApi.requireShown(subject, 'standing')`, so `StandingApi.standingOf`
-/ `bandOf` / `standingForHost` are covered by delegation. ⚠ Consumer
-standing reads `renownOf` inside, so a stranger asking for a public
-standing whose renown is private is refused `renown-kept-private`.
-`standingForAccount` is the account's characters' and the system's only.
-The raw logs (`StandingApi.eventsFor('consumer'|'labor', …)`/`RenownApi.eventsFor`)
-are fixed to the subject or the system (`standing-not-yours`); a house's roll
-reads each member's weight as the world (`StandingApi.rollOf`, `AccessApi.asWorld`),
-gated to the counts that weigh with it. See [access.md § `isReader`](./access.md).
-`6a8386634f..HEAD`.
+default): `StandingLogic.standingOf` asks `AccessApi.requireShown(subject,
+'standing')`, so `StandingApi.standingOf` / `bandOf` / `standingForHost` are
+covered by delegation. `standingForAccount` is the account's characters'
+and the system's only. A ledger line opens only for its holder's account,
+except a Make `award` line, which is the award log's
+([standing-ledger.md § The surface](./standing-ledger.md)); a house's roll
+reads each member's weight as the world (`StandingApi.rollOf`,
+`AccessApi.asWorld`), gated to the counts that weigh with it. See
+[access.md § `isReader`](./access.md).
+
+## History
+
+- **Standing — Make and Play** (MR !890, `86db7d5e61..5aa4de33a3`): the
+  consumer stock, the labor aggregate and `CreditRouting` retired — every
+  chamber is lines of the standing ledger; Make drawn per player-bucket
+  (content and code); the probe; every stock account-level; every number the
+  law's.

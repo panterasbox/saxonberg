@@ -1156,3 +1156,4 @@ towed. Fords read the BODY now (`FordExit.verdictFor`) — the flood threshold
 is retired. See [river.md](./river.md).
 
 - **2026-12-12 (eternal-city /finalize).** A cart carried on the TPA is refused before charging when it would not fit the arrival room.
+- **2026-12-17 (standing, MR !890, `86db7d5e61..5aa4de33a3`).** A restock's reward is the goods at the supplier's posted prices plus the carriage (the duty's `reward`, 3z), priced at posting; `ParLine.rewardPerUnit` is retired.

@@ -1164,8 +1164,10 @@ retired.
   (the move, the station, off shift, cover both ways), plus one content
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
   name is historical; it asserts `offShift: out` and no parking room).
-- **`restocks`** (libations) — the keeper reads the par sheet and buys
-  the shortfall; **`consigns`** — a producer's floor hand carries stock
+- **`restocks`** (libations) — the keeper reads the par sheet and posts
+  the shortfall as carriage orders; the reward is the goods at the
+  supplier's posted prices plus the carriage (the duty's `reward`, 3z;
+  [logistics.md](./logistics.md)); **`consigns`** — a producer's floor hand carries stock
   to a distributor's counter and consigns it as the business. A floor that
   also holds the house's own INPUTS names what it makes in `carries:`
   (template paths; absent, every chattel good) — the Sugar House buys raw
@@ -1555,7 +1557,9 @@ why a role fielded by a body that does not trade (a watch) states its
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
   0% loan from the treasury of what the house's OWN row names
   (`openingAdvance`, whole zorkmids; none = it opens on nothing). Only
-  Dave's Bar names one for the alpha (money-sweep W10) — see
+  Dave's Bar names one for the alpha (money-sweep W10) — 170z since the
+  zorkmid rebalance (standing W11): carriage and a day's wages, not the
+  goods, which the runner fronts — see
   [credit.md](./credit.md).
 - **`Business.getAccountPath()` and `Organization.getOrganizationPath()`
   read the IDENTITY path** (a content row's template path; a minted
@@ -1760,3 +1764,13 @@ of the narrative); `Behaved.calledToAt` + the optional brain static
 `callsAt` let the roster tick bring a `frequents` regular in on the hour.
 D6: `PersistentBusiness` → `Company`, whose cap table is a filed
 `cap-table` paper instead of a record.
+
+## History — the standing build (2026-12, MR !890)
+
+`86db7d5e61..5aa4de33a3` (build/standing): the studio's waged
+show-moderator seat was deleted and the Sergeant at Arms' floor deputies
+added (W4); the waged, members-only seat the hiring drives need moved to the
+Criers' Guild in test-fixtures; the zorkmid rebalance (W11) set Dave's
+opening advance to 170z; a restock's reward became the goods at the
+supplier's posted prices plus the carriage (`ParLine.rewardPerUnit`
+retired).

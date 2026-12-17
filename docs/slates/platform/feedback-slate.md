@@ -1,15 +1,14 @@
 # Feedback slate — votes allocate, measurements mint
 
 > **Status: UNBUILT, and it is a LOOP, not a feature.** One arm already
-> ships: `CreditRouting` routes attributed engagement at a location to
-> that content's author and into the labor influence stock
-> ([provenance.md](../../subsystems/provenance.md)).
+> ships: Make's weekly draw credits the authors of the paths a play bucket
+> touched (`ProvenanceApi.sharesOf`, path-grained since build/standing !890,
+> which retired `CreditRouting`) ([provenance.md](../../subsystems/provenance.md)).
 > **Left:** the one fixed axis (template + engagement) · the solicited
 > experience prompt at engagement termination · a template as a
 > **Subject** (the forum layer's third `grain`) · the parcel's feedback
 > menu above the commons seam · the A15 firewall (no author-keyed read) ·
-> narrowing `CreditRouting` from the zone to the path · the
-> contributor-set weight vector · the committee's composition, cadence
+> the contributor-set weight vector · the committee's composition, cadence
 > and decay (all values questions, § 10)
 > **Size:** a build, twice. The fixed axis + the Subject promotion is
 > one; the committee/allocation half is the other and belongs with

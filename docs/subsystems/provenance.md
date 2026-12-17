@@ -4,8 +4,9 @@ Who authored a content path — **derived from an append-only ledger, never
 read from a mutable stamp**. This is the **first concrete brick of the
 provenance substrate** (see
 [provenance-slate.md](../slates/platform/provenance-slate.md)); its immediate
-consumer is the labor influence stock (see [influence.md](./influence.md)),
-which routes attributed-engagement credit to a content path's author.
+consumer is Make's weekly **draw** (see [influence.md](./influence.md) § The
+labor stock), which credits a content path's authors — and a law clause's
+bound code's authors — for the play that touched them.
 
 Authorship as a ledger (not a `createdByPlayerId` field) is deliberate. A
 mutable field is **not an authority** (the author owns the `data` blob and
@@ -60,7 +61,7 @@ row.
 body is cloned from one row (`/platform/agent/PrimaryAvatar`), so every
 player wrote the **same** author. Every reader already expected an identity
 (`DiagnosticLogic.clear` and its `mine` filter, `onlineAuthor`,
-`ChattelLogic`, `CreditRouting`), so all four were quietly wrong. The switch
+`ChattelLogic`, and the since-retired `CreditRouting`), so all four were quietly wrong. The switch
 fixed them; rows written before it were wiped with `authoring_events` at
 deploy. The author is never read from
 the author-controlled `data` blob.
@@ -123,8 +124,9 @@ records a second row of its own. The writers today are `TemplateLogic`,
 `CreditRouting` is retired (standing W1). Draw (the week's Make, per
 player-bucket — [influence.md](./influence.md) § The labor stock) asks
 **`ProvenanceApi.sharesOf(path): CreditShare[]`** — `CreditShare` is
-`{ holder, weight }`, `holder` a durable identity, shares read in
-proportion to their weights:
+`{ holder, weight, commit? }`, `holder` a durable identity, shares read in
+proportion to their weights (`commit` — the projection's commit, on a share
+that came from git; a receipt's card names it):
 
 - a test world's staged set (`ProvenanceApi.stageSharesForTest`, `@TestOnly`,
   memory only; a wire drive reaches it through `POST /auth/test-shares`), else
@@ -144,8 +146,9 @@ blames every tracked `packages/content/<pack>/content/**.yaml` at HEAD —
 `git blame -M -C -w --porcelain` (moves, copies and whitespace do not move
 credit) — and writes the uncommitted
 `packages/server/.generated/authorship.json`:
-`{commit, rows: {<templatePath>: [{id, lines}]}, bindings: {}}` (bindings are
-the law probe's, W8). Shares are **surviving lines, unweighted**; deletion
+`{commit, rows: {<templatePath>: [{id, lines}]}, bindings: {…}}` — `bindings`
+is the law probe's: each `@law` binding's span blamed (`-M -w`), with its
+clause test's verdict from `law-verification.json`. Shares are **surviving lines, unweighted**; deletion
 earns nothing. A blob-keyed cache beside it re-blames only changed files.
 `--pack <id>` prints one pack's rows and who wrote them, and writes no
 projection. It runs at every update of the dev box (`deploy/dev/update.sh`)
@@ -185,17 +188,39 @@ identities include `git:<email>` for every verified email of its
 contribution links). Linking is **not claimable backward**: the line stays
 unit-less; the next week's draw credits the linked character.
 
+### `bindingsOf` — who wrote the code a clause runs (standing W8)
+
+**`ProvenanceApi.bindingsOf(clause): ClauseBinding[]`** (ungated) — one entry
+per `@law` binding of a clause of law: its key (`<clause>#<member>`), the
+`<Class>.<member>`, its `coverage`, whether a passing clause test ran it at
+its current code and test (`verified`, `verifiedAt`, `test`), and its
+`shares`, resolved exactly as a row's (`gitSharesOf`). Not folded into
+`sharesOf`: a clause is not a path, and the code draw (Standing Act A.3)
+needs the verdict beside the shares — an unverified binding earns nothing.
+The `@law` decorator, the gate that notes a binding and `lint:laws`:
+[influence.md](./influence.md) § The probe.
+
 ## Deferred (the rest of the provenance substrate)
 
-The contributor-set / co-authorship model (multiple weighted authors per
-path); the ownership hierarchy and the dependency-DAG credit graph; the
+Field-level shares for content authored in the game (a pack row's git
+shares are the multi-author case that shipped); recency weighting and a
+creator's floor (metering-slate); the ownership hierarchy and the dependency-DAG credit graph; the
 git-in-runtime VCS; the explicit `release` action + team sandbox. See
 [provenance-slate.md](../slates/platform/provenance-slate.md).
 
 ## `authorOf` is remembered (db-performance, 2026-11)
 
-The producer tap asks who authored the engaged place on every command.
+(Written for the retired producer tap, which asked on every command; today
+the week's draw and `sharesOf`'s fallback ask.)
 `ProvenanceLogic` remembers path → author: the answer is the earliest
 row, so it moves only when a path gets its first row — written by the same
 logic, which drops the entry. Bypassed inside a sandbox circle (a circle
 reads its own marked rows).
+
+## History
+
+- **Standing — Make and Play** (MR !890, `86db7d5e61..5aa4de33a3`):
+  `CreditRouting` retired for `ProvenanceApi.sharesOf`; authorship of pack
+  rows read from git (`gen:authorship`, `AuthorshipProjection`, the
+  `Mechanical:` trailer, `agents.txt`); `git:<email>` holders and the held
+  draw; `bindingsOf` for code bound to law.

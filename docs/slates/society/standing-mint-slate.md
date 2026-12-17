@@ -1,9 +1,11 @@
 # Standing mint slate — what confers standing, who says so, and why the argument never ends
 
-> **Maturity:** designed · 2026-12-16 — requirements: [standing-make-play](../../requirements/standing-make-play-requirements.md)
+> **Maturity:** designed · 2026-12-16; Parts 13–14 built 2026-12-17 in build/standing (!890) → [standing-ledger.md](../../subsystems/standing-ledger.md)
 
 > **Status: PARTIAL** — the substrate it rides shipped (chronicle deeds,
-> per-scope renown derive) → [renown.md](../../subsystems/renown.md)
+> per-scope renown derive) → [renown.md](../../subsystems/renown.md); ⭐ Play is the account's and minted by tropes
+> (Parts 13–14: Schedule C, milestones, membership, debt, the Standing Act) shipped in build/standing (!890) →
+> [standing-ledger.md](../../subsystems/standing-ledger.md), [narrative.md](../../subsystems/narrative.md)
 > **Left:** published weights as readable content · the distributional
 > impact statement · rater agencies as a player institution · disclosure
 > regulation as passable law · the audit vocation · ⭐ (2026-11-18/19, Part 11) the line between the stocks —
@@ -595,6 +597,8 @@ staff presence counts for nothing.
 
 ## Part 13 — ⭐⭐ Play is the account's, counted once per moment (2026-12-12) **[DECIDED — the owner: *"yes account-level, write it up"*]**
 
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The text below is the design record.
+
 Raised by the clock change: at 4.25× marathon players tire, and switching characters is the honest answer — and the owner
 ruled multiplay healthy (*"it allows you to experiment with your alt and makes you care more about your main"* —
 [organism-sleep-slate](../engine/organism-sleep-slate.md) § *A player's sleep at 4.25×*).
@@ -625,6 +629,8 @@ double the weight).
    other players (it would link alts).
 
 ## Part 14 — ⭐⭐⭐ Consumer standing is minted by tropes (2026-12-12) **[DECIDED in shape — the owner: *"alright this works"*]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The text below is the design record.
 
 The owner, going back to basics: *"the thesis of the compact is that the age old tension between labor and capital can now
 be resolved by measuring the consumer at scale, which we can do for the first time with full duplex real time
