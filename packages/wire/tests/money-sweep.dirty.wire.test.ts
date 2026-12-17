@@ -176,33 +176,30 @@ async function at(handle: string, place: string, opts: Record<string, unknown> =
   return s;
 }
 
-/**
- * The identity path of the house `handle` keeps (a stall is minted at
- * `stall rent`), read by the keeper's own wizard `eval` on a separate socket.
- */
-async function stallOf(handle: string): Promise<string> {
-  const k = await Session.open(handle, { startLocation: SQUARE, wizard: true });
-  try {
-    const path = await evalJson<string | null>(
-      k,
-      'EmploymentApi.businessOfProprietor(self)?.getIdentityPath() ?? null',
-      '/world/terminus',
-    );
-    expect(path, `stallOf(${handle})`).toBeTruthy();
-    return path!;
-  } finally {
-    k.close();
-  }
-}
+/** A stall house's identity path, by pitch (`MarketStalls.idsFor`'s rule — `stage` calls mutators only). */
+const stallHouse = (pitch: number): string =>
+  `/trade/shopkeeping/idea/business/stall${STALLS}/${pitch}`;
 
 /**
  * ⭐ Staged (money-sweep W10, owner 2026-12-16): no house but Dave's Bar is
- * lent an opening advance — a stall opens on nothing. A step that needs a
- * stall's float gives it one by name on the house, as a ruling would; the
- * account has no entries yet, so the next paid act takes it by the real path.
+ * lent an opening advance — a stall opens on nothing. A step that needs its
+ * stalls' float gives every let stall one by name, as a ruling would; an
+ * account with no entries takes it at its next paid act by the real path (one
+ * that already traded is untouched). A pitch nobody rents loads nothing.
+ * Returns how many stalls were floated.
  */
-async function floatStall(handle: string, units = 50): Promise<void> {
-  await stage(await stallOf(handle), 'setOpeningAdvance', units);
+async function floatStalls(units = 50, upTo = 60): Promise<number> {
+  let floated = 0;
+  for (let n = 1; n <= upTo; n++) {
+    try {
+      await stage(stallHouse(n), 'setOpeningAdvance', units);
+      floated++;
+    } catch (e) {
+      expect(String(e), String(e)).toMatch(/nothing loads at/);
+    }
+  }
+  note(`floated ${floated} stall(s)`);
+  return floated;
 }
 
 /** A second socket on `handle`'s account, standing at `place` (where the first stands). */
@@ -516,7 +513,7 @@ suite('money sweep — the blocking drive', () => {
     await stage(STALLS, 'setPitches', 200);
     const stalled = await at(keeper.handle, SQUARE);
     expect((await say(stalled, 'stall rent')).text).toMatch(/You rent a stall on the square/);
-    await floatStall(keeper.handle);
+    expect(await floatStalls()).toBeGreaterThanOrEqual(1);
     const poster = await at(keeper.handle, PLAZA);
     await hand(poster, NOTEBOOK);
     expectOk(await poster.cmd('drop notebook'));
@@ -588,7 +585,7 @@ suite('money sweep — the blocking drive', () => {
     note(`step 7: ${rented.length}/25 rented; others: ${JSON.stringify(said.filter((t) => !/You rent/.test(t))).slice(0, 400)}`);
     expect(rented, said.join(' | ')).toHaveLength(B2 ? 26 : 25);
     // Each stall its float by name (W10); the first touches below stay concurrent.
-    for (const s of renters) await floatStall(s.handle);
+    expect(await floatStalls()).toBeGreaterThanOrEqual(25);
     // Each house's first paid act opens its account on the opening advance.
     const draws = await Promise.all(renters.map((s) => s.cmd('house draw 1')));
     const drew = await Promise.all(draws.map(async (r) => squash(await r.said())));
