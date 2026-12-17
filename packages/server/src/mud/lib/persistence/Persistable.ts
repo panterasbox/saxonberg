@@ -52,7 +52,8 @@ import { Mixins } from "../mixin";
 import { MixinApi, type AnyConstructor } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { ContainmentApi } from "../../api/containment";
-import { PersistableApi } from "../../api/persistable";
+import { DiagnosticApi } from "../../api/diagnostics";
+import { SecurityApi } from "../../api/security";
 
 /** Public shape provided by PersistableMixin. */
 export interface Persistable {
@@ -150,12 +151,22 @@ export interface Persistable {
 
   /**
    * Mark this live host for revert on its next destruct — its
-   * `shouldPersist()` goes false, so the capture-on-destruct backstop (and
-   * any residency capture) writes nothing. Used by an end-lease path to tear
-   * down a live instance without re-writing the record it is about to
-   * delete. A general spine seam (not dorm code).
+   * `shouldPersist()` goes false, so no capture writes its record again.
+   * Used by an end-lease path to tear down a live instance without
+   * re-writing the record it is about to delete, by a death, and by
+   * `PersistableApi.retire` once its snapshot is taken. A general spine seam
+   * (not dorm code).
    */
   markForRevert(): void;
+
+  /**
+   * ⭐ The restore latch (money-sweep D8): called as a record is restored
+   * onto this instance, or its born-with contents seeded. Throws when it has
+   * been called before — a second restore onto a live instance clones the
+   * record's contents on top of what it holds, coin included. Nothing clears
+   * it: a host that sleeps is a new instance when it wakes.
+   */
+  latchRestore(): void;
 
   /**
    * Lay down the host's declared born-with contents (its template's
@@ -259,6 +270,9 @@ export function PersistableMixin<
     /** Set true by `markForRevert()` — folds into `shouldPersist()`. */
     protected _reverting = false;
 
+    /** Transient — set by {@link latchRestore}; this instance has been restored or seeded. */
+    protected _restored = false;
+
     /**
      * Born-with specs retained from the `props`/`cast` hydration hooks
      * (transient — NOT persisted; re-populated on every clone/restore).
@@ -338,6 +352,20 @@ export function PersistableMixin<
       return false;
     }
 
+    /** See {@link Persistable.latchRestore}. Only inside the spine's restore. */
+    latchRestore(): void {
+      SecurityApi.assertWithin('latchRestore', ['/platform/idea/api/PersistableLogic#PersistableLogic']);
+      if (this._restored) {
+        const self = this as unknown as Stuff;
+        throw new Error(
+          `PersistableMixin: '${self.getDurableHandle() ?? self.getIdentityPath() ?? self.stuffId}' ` +
+            `has already been restored — a second restore onto one instance would clone its ` +
+            `record's contents on top of what it holds. Restore a fresh instance.`,
+        );
+      }
+      this._restored = true;
+    }
+
     markForRevert(): void {
       this._reverting = true;
       for (const dependent of this.dependentPersistables()) {
@@ -372,8 +400,8 @@ export function PersistableMixin<
      * Residency veto — the persistable-host divergence. A plain
      * `Container` vetoes eviction while it holds contents (they'd be
      * lost); a persistable host does not, because its contents are
-     * captured first (the residency sweep awaits `PersistableApi.capture`
-     * before culling). So this override simply falls through to `super` —
+     * captured as it goes (the residency sweep culls it through
+     * `PersistableApi.retire`, which snapshots and destructs in one tick). So this override simply falls through to `super` —
      * letting the *other* composed vetoes still apply (a live Avatar's
      * `HasInteractive`, a `WarrenMember`) — WITHOUT re-imposing the
      * contents-count veto. `ContainerMixin.canEvict` skips its own
@@ -472,24 +500,37 @@ export function PersistableMixin<
     }
 
     /**
-     * Capture-on-destruct backstop. Fires most-derived-first (this mixin
-     * is composed outermost), i.e. BEFORE `ContainerMixin.cleanupOnDestruct`
-     * evacuates/destroys the contents — so the fire-and-forget capture sees
-     * the live tree. Durable destructs (the residency sweep, explicit
-     * logout) `await` a capture up-front; this is the non-sweep safety net,
-     * mirroring `Avatar.onDestruct`'s fire-and-forget save.
+     * ⭐ There is no capture-on-destruct backstop (money-sweep D8). A
+     * fire-and-forget capture from here could never write: it awaits before
+     * its snapshot, and by then the host is destroyed. A host leaves on its
+     * record through `PersistableApi.retire`, which snapshots and destructs
+     * in one tick. A host that still PERSISTS (it has a record and is not
+     * reverting) and is destructed any other way has left whatever changed
+     * since its last capture behind — that is a bug, so it is said loudly,
+     * naming the caller.
      */
     static cleanupOnDestruct(stuff: Stuff): void {
       if (!MixinApi.isPersistable(stuff)) return;
-      if (!stuff.shouldPersist()) return; // guest / opted-out — no record
-      const scope = stuff.getTemplatePath();
-      if (!scope) return;
-      void PersistableApi.capture(stuff).catch((err) => {
-        console.error(
-          `PersistableMixin.cleanupOnDestruct: capture failed for ${scope}`,
-          err,
-        );
-      });
+      if (!stuff.shouldPersist() || stuff.getPersistenceKey() === null) return;
+      const where = stuff.getDurableHandle() ?? stuff.getIdentityPath() ?? stuff.stuffId;
+      const caller = callerOfDestruct();
+      const message =
+        `a kept host '${where}' was destructed without being retired (caller: ${caller}) — ` +
+        `what changed since its last capture is lost; take it out with PersistableApi.retire`;
+      console.error(`PersistableMixin: ${message}`);
+      void DiagnosticApi.record({ path: where, severity: 'error', channel: 'persistence', message })
+        .catch((err: unknown) => console.error('PersistableMixin: recording the diagnostic failed:', err));
     }
+
   };
+}
+
+/**
+ * The first frame of the current stack outside the destruct machinery —
+ * who destructed a kept host without retiring it.
+ */
+function callerOfDestruct(): string {
+  const frames = (new Error().stack ?? '').split('\n').slice(1).map((l) => l.trim());
+  const machinery = /(api[\\/]stuff|api[\\/]execution-context|lib[\\/]stuff[\\/]Stuff\.ts|lib[\\/]mixin\.ts|Persistable\.ts|lib[\\/]security|api[\\/]security|api[\\/]proxy|node:internal|node_modules)/;
+  return frames.find((f) => !machinery.test(f))?.replace(/^at /, '') ?? 'unknown';
 }

@@ -12,12 +12,16 @@
  *      resolver names the same list for everyone, and the SURFACE picks
  *      the nth after `PerceptionApi.perceived`, so `2nd knife` never
  *      counts a knife you do not perceive.
- *   3. Quantity prefix: a leading positive integer or the literal
+ *   3. Quantity prefix: a leading positive number or the literal
  *      `all` followed by at least one keyword token rides on the
  *      side-channel `quantityHint` — `5 coins` → `{ rewritten: 'coins',
  *      quantityHint: { value: { kind: 'count', n: 5 }, mode: 'lenient' } }`.
  *      `all coins` → `{ rewritten: 'coins', quantityHint: { value: { kind: 'all' },
- *      mode: 'lenient' } }`.
+ *      mode: 'lenient' } }`. ⭐ The number may carry a fraction (`0.5
+ *      zorkmids`) and may stand behind a currency's sign with no noun
+ *      (`⊙0.50` → `0.50 zorkmids`): coin is named by VALUE (money-sweep
+ *      PG2), and the stack logic reads a cash count as an amount. A
+ *      fraction on anything else matches nothing, as it always did.
  *
  * The pass is **bypassed entirely** when the input contains any
  * formal-MQL signal character (`:`, `[`, `,`, `'`, `{`). This
@@ -47,6 +51,7 @@
 
 import { GrammarApi } from '../grammar';
 import { QuantityApi } from '../quantity';
+import { Currency } from '../../lib/banking/Currency';
 import type { MqlQuantityHint } from './types';
 
 /**
@@ -107,6 +112,23 @@ function isPositiveIntegerToken(tok: string): boolean {
   return /^\d+$/.test(tok);
 }
 
+/** A count token: a whole or decimal number (`50`, `0.5`). */
+function isCountToken(tok: string): boolean {
+  return /^\d+(?:\.\d+)?$/.test(tok);
+}
+
+/**
+ * ⭐ An amount behind a currency's sign (`⊙50`, `⊙0.50`) → the number and
+ * the currency's plural, so it reads as `50 zorkmids` (money-sweep PG2).
+ * Null for anything else.
+ */
+function signedAmount(tok: string): { n: string; noun: string } | null {
+  const m = /^(\D+?)(\d+(?:\.\d+)?)$/.exec(tok);
+  if (!m) return null;
+  const record = Currency.bySign(m[1]!);
+  return record ? { n: m[2]!, noun: record.plural } : null;
+}
+
 function isOrdinalToken(tok: string): boolean {
   const lower = tok.toLowerCase();
   if (GrammarApi.ORDINAL_WORDS.has(lower)) return true;
@@ -135,6 +157,13 @@ export function desugar(input: string): DesugarResult {
     i += 1;
   }
   if (i >= tokens.length) return { rewritten: input };
+
+  // A signed amount (`⊙0.50`) names its currency's coin: split it into the
+  // number and, when nothing follows, the currency's noun.
+  const signed = signedAmount(tokens[i]!);
+  if (signed) {
+    tokens.splice(i, 1, signed.n, ...(i + 1 < tokens.length ? [] : [signed.noun]));
+  }
 
   // Try quantity-prefix first. The regex on the slate spec is
   // `^(?:(\d+)|(all))\s+(\S.*)$` — a leading positive integer or the
@@ -166,8 +195,8 @@ export function desugar(input: string): DesugarResult {
       quantityClaimed = true;
       i += 2;
     }
-  } else if (isPositiveIntegerToken(tokens[i]!) && i + 1 < tokens.length) {
-    const n = Number.parseInt(tokens[i]!, 10);
+  } else if (isCountToken(tokens[i]!) && i + 1 < tokens.length) {
+    const n = Number.parseFloat(tokens[i]!);
     if (n > 0) {
       quantityHint = {
         value: { kind: 'count', n },

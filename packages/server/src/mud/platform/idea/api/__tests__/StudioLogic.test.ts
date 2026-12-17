@@ -632,13 +632,13 @@ describe('StudioLogic.createTemplate', () => {
       .mockResolvedValue('mongo-id');
 
     const out = await StudioApi.createTemplate({
-      path: '/world/parlor/my-coin',
-      classPath: '/stuff/thing/Coin',
-      data: { name: 'My Coin', denomination: 5 },
+      path: '/world/parlor/my-lantern',
+      classPath: '/stuff/thing/Lantern',
+      data: { name: 'My Lantern', lit: true },
     });
 
     expect(out.disposition).toBe('committed');
-    expect(out.path).toBe('/world/parlor/my-coin');
+    expect(out.path).toBe('/world/parlor/my-lantern');
     // ⭐ The `committed` message says WHAT THE ROW WILL DO (W7). It used
     // to be `undefined`, and the silence was the problem: the Studio's
     // create dropped the row's hydrator entirely, so it saved, reported
@@ -647,9 +647,9 @@ describe('StudioLogic.createTemplate', () => {
     // `describeFill` honestly reports nothing rather than guessing.
     expect(out.message).toBe('fills nothing');
     // The class + data were passed straight to the saveTemplate chokepoint.
-    expect(save).toHaveBeenCalledWith('/world/parlor/my-coin', {
-      class: '/stuff/thing/Coin',
-      data: { name: 'My Coin', denomination: 5 },
+    expect(save).toHaveBeenCalledWith('/world/parlor/my-lantern', {
+      class: '/stuff/thing/Lantern',
+      data: { name: 'My Lantern', lit: true },
     });
   });
 

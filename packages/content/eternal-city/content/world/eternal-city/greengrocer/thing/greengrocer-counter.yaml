@@ -1,7 +1,7 @@
 # The Greengrocer's wall of little doors — the shop's one self-service
 # counter, an automat (eternal-city-slate § 6o item 5, § 6d, § 6i).
 # Trade only; the reset sweep keeps it to par. Fruit comes by the bag
-# and the jar, because whole zorkmids force trade pack sizes (§ 6d).
+# and the jar: trade pack sizes (§ 6d).
 extends: /world/eternal-city/thing/kind/trade-counter
 data:
   shortDescription: wall of little doors

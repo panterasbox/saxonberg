@@ -32,6 +32,7 @@ import HoldingWarren from '../idea/HoldingWarren';
 import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
+import { Refusal } from '@saxonberg/server/mud/lib/errors';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { Lock } from '@saxonberg/server/mud/lib/lock/Lock';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -386,7 +387,7 @@ describe('title', () => {
     vi.spyOn(BankingApi, 'settle').mockImplementation((async (c: {
       amount: { minor: number };
     }) => {
-      if (!settleWorks) throw new Error('declined');
+      if (!settleWorks) throw new Refusal('insufficient-funds', { amount: '⊙1.00' });
       settled.push(c.amount.minor);
       return { corpoKey: null } as never;
     }) as unknown as typeof BankingApi.settle);

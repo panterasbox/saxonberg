@@ -248,10 +248,14 @@ export default class ReachWarren extends ZoneMintingMixin(LaunchableMixin(Single
       const stop = this.asStop(m);
       if (stop !== null) {
         const key = stop.getPersistenceKey();
-        await PersistableApi.capture(stop as unknown as Stuff, key ?? undefined).catch(() => undefined);
-        if (!empty) continue;
+        if (!empty) {
+          await PersistableApi.capture(stop as unknown as Stuff, key ?? undefined).catch((err: unknown) =>
+            console.warn('ReachWarren: keeping a stop failed:', err),
+          );
+          continue;
+        }
         this.forgetStop(stop);
-        this.reap(m);
+        await this.reapKept(m, key);
         continue;
       }
       if (!empty) continue;
@@ -1457,6 +1461,27 @@ export default class ReachWarren extends ZoneMintingMixin(LaunchableMixin(Single
     this._heard.delete(patch.stuffId);
     this._roaredAtS.delete(patch.stuffId);
     this.reap(patch as unknown as MemberStuff);
+  }
+
+  /**
+   * ⭐ {@link reap} for a member that keeps a record: it leaves on it,
+   * captured and destructed in one tick (money-sweep D8).
+   */
+  private async reapKept(m: MemberStuff, key: string | null): Promise<void> {
+    if (m.isDestroyed()) return;
+    const zone = m.getZone() as unknown as Stuff | null;
+    this.removeMember(m);
+    const moving = zone !== null && MixinApi.isMovingZone(zone) ? (zone as unknown as MintedZone) : null;
+    if (moving !== null) moving.removeLocation(m as unknown as Place);
+    try {
+      await PersistableApi.retire(m as unknown as Stuff, key !== null ? { key } : {});
+    } catch (err) {
+      // @quiet the spine reports a refused write itself (a diagnostic); a
+      // stop still standing is destructed, which says so loudly.
+      console.warn('ReachWarren: a stop left without its record written:', err);
+      if (!m.isDestroyed()) StuffApi.destruct(m as unknown as Stuff);
+    }
+    if (moving !== null) this.sleepCopyZone(moving);
   }
 
   /** Remove a member and its zone with it (D38). */

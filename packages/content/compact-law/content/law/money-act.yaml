@@ -150,11 +150,11 @@ articles:
     provisions:
       - id: "4.1"
         text: >-
-          Amounts are counted in hundredths. Coin comes in ones, fives and
-          twenty-fives, and weighs what its value says. A payment in coin that
-          cannot be made exactly is refused before any money moves.
+          Amounts are counted in hundredths. Coin is a single piece worth one
+          hundredth, and weighs what its value says. Coin pays any amount
+          exactly.
         enforcement: wall
-        deliberation: [Money minor units; Coinage; settle — inexact-cash]
+        deliberation: ["Money minor units; Currency.soleDenomination — one coin worth one hundredth; CashMixin.getValueMinor / getMass"]
       - id: "4.2"
         text: >-
           A member moves money only from their own account. A card may carry a

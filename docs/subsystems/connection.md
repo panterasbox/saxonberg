@@ -728,10 +728,20 @@ ws 'message' → Backend.handleWebSocketMessage(socketId, data)
 `Backend.handleWebSocketMessage` parses JSON and dispatches under
 another root frame. Bad JSON sends back an `error` frame.
 
-### ⭐ Two inbound lanes per socket
+### ⭐ Two inbound lanes per account
 
-A client's messages are **serialized per socket** so an actor's
-commands process in arrival order, never interleaved. (Without this,
+A client's messages are **serialized per account** — keyed by the
+Interactive's user id, across every socket that account holds — so an
+actor's commands process in arrival order, never interleaved, even from
+a second tab (money-sweep D2). A guest (whose `anon:` principal is per
+session) and a socket with no Interactive yet are each their own lane,
+keyed by socket id. ⚠ The cost: a command waiting on a prompt holds its
+account's lane, so a second tab waits until the prompt is answered (the
+reply itself rides the other lane). Money does not rely on this order —
+the ledger orders its own postings per currency
+([banking.md](./banking.md)). Lanes are `SerialQueue`s, which forget a
+key as soon as its last message settles, so a closed socket leaves
+nothing to clear. (Without this,
 two rapid commands that clone the same controller template would trip
 `StuffApi.clone`'s in-flight cycle guard — see
 [char-gen.md](./char-gen.md).) `Application.processUserMessage` is
@@ -751,7 +761,7 @@ interrupt, which is what a prompt is — so they keep order against each
 other while never waiting on a command. Bypassing sequencing
 altogether would have fixed the deadlock too, and would have let a
 reply interleave with an unrelated queued command; a second lane costs
-one Map and gives that up for nothing.
+one queue and gives that up for nothing.
 
 **Who owns what:** `ConnectionApi.sequenceInbound` decides *which lane*
 (module-scope state in `ConnectionLogic`, the `PromptLogic` registry

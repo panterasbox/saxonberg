@@ -335,6 +335,9 @@ export default class MarketStalls extends Stock {
     await PersistableApi.deleteAllFor(ids.key);
     const house = StuffApi.findByTemplatePath<Stuff & Business>(ids.house) ?? null;
     if (house) house.setOperatingLocations([]);
+    // Its record is gone: the counter reverts to nothing (money-sweep D8 — a
+    // kept host destructed while it still persists is reported as a loss).
+    if (MixinApi.isPersistable(counter)) counter.markForRevert();
     await StuffApi.destruct(counter as unknown as Stuff);
     // Last, so a throw above leaves the let intact rather than orphaning a
     // standing counter.

@@ -125,7 +125,7 @@ export default class AccountBalance extends Document {
    * Load all balances into the read index. Called at boot + after rebuild.
    *
    * ⚠ **Throws on a currency-less row.** Booting on an unmigrated database
-   * would run the world on money whose denomination nobody knows; failing
+   * would run the world on money whose currency nobody knows; failing
    * fast and harmlessly is the designed guard. The deploy order is
    * stop → migrate → deploy → start.
    *

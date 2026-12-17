@@ -13,12 +13,47 @@
 import { BankingControllerBase } from "../bank/BankingControllerBase";
 import type { CommandContext, CommandModel } from "../../../../../api/command";
 import { Currency, BankingApi, Money } from "../../../../../api/banking";
+import type { BootAuditReport, FullReconcileResult } from "../../../../../api/banking";
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
 
 const TOPIC = "act.deed";
 
 export default class ReserveSupplyController extends BankingControllerBase<CommandModel> {
+  /**
+   * ⭐ The balance lines (money-sweep D9, the surface's words): the live
+   * read — *In balance.*, or a surplus as the alarm it is — then what the
+   * last boot audit did. A surplus the boot audit found and the live read
+   * no longer shows is still said: it was never posted, and it is a bug.
+   */
+  private balanceLines(r: FullReconcileResult, boot: BootAuditReport | null): string[] {
+    const sign = (minor: number): string => Money.of(minor, r.currency).renderSign();
+    const fixed = (minor: number): string => Money.of(minor, r.currency).renderSignFixed();
+    const alarm = (minor: number): string =>
+      `⚠ OUT OF BALANCE: ${sign(minor)} more in the world than was ever issued. Not posted — this is a bug.`;
+    const lines: string[] = [];
+    if (r.fullyBalanced) lines.push("In balance.");
+    else if (r.surplus) lines.push(alarm(r.surplus));
+    else lines.push("  reconciliation: OUT OF BALANCE");
+    if (boot === null) return lines;
+    const when = new Date(boot.at);
+    const hhmm = `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
+    switch (boot.outcome) {
+      case "incomplete":
+        lines.push(`Last boot audit (${hhmm}): incomplete — nothing written off.`);
+        break;
+      case "surplus":
+        if (!r.surplus) lines.push(alarm(boot.surplus));
+        break;
+      default:
+        lines.push(
+          `Last boot audit (${hhmm}): ${fixed(boot.attributed.sum + boot.residual)} written off — ` +
+            `${boot.attributed.count} attributed (destroyed coin), ${fixed(boot.residual)} residual.`,
+        );
+    }
+    return lines;
+  }
+
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const blocks: string[] = [];
     for (const record of Currency.all()) {
@@ -39,7 +74,7 @@ export default class ReserveSupplyController extends BankingControllerBase<Comma
           `  in bank vaults:    ${amount(r.vaultCoin)} (backed on-ledger)\n` +
           `  held offline:      ${amount(r.snapshotCoin)}\n` +
           `  cash in existence: ${amount(r.cashInExistence)}\n` +
-          `  reconciliation: ${r.fullyBalanced ? "balanced" : "OUT OF BALANCE"}`,
+          this.balanceLines(r, BankingApi.lastBootAudit(c)).join("\n"),
       );
     }
     const body = blocks.join("\n\n");

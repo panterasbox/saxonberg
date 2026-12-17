@@ -177,7 +177,7 @@ describe('kept only while installed', () => {
   it('uninstall then reinstall starts empty', async () => {
     const p = await person();
     tallyOf(p)!.bump();
-    expect(p.uninstallApp('tally')).toBe(true);
+    expect(p.uninstallApp(p.getInstalledApps().find((at) => at.endsWith('/tally'))!)).toBe(true);
     expect(tallyOf(p)).toBeUndefined();
     await p.installApp(TALLY);
     expect(tallyOf(p)?.getCount()).toBe(0);

@@ -18,6 +18,8 @@ import {
   col,
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 /** Σ over every materialized account balance. */
@@ -34,14 +36,14 @@ describe("BankingApi — supply query + reconciliation", () => {
   it("supply = Σ mints − Σ drains", async () => {
     await BankingApi.mint("acct-a", Money.of(1000, BankingApi.compactCurrency()));
     await BankingApi.mint("acct-b", Money.of(400, BankingApi.compactCurrency()));
-    await BankingApi.drain("acct-b", Money.of(150, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-b", Money.of(150, BankingApi.compactCurrency())));
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(1250);
   });
 
   it("reconciles: supply == Σ account balances (Phase-1, no coin bridge)", async () => {
     await BankingApi.mint("acct-a", Money.of(1000, BankingApi.compactCurrency()));
     await BankingApi.mint("acct-b", Money.of(500, BankingApi.compactCurrency()), "harness");
-    await BankingApi.drain("acct-a", Money.of(200, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-a", Money.of(200, BankingApi.compactCurrency())));
     // transfers conserve, so move some between accounts via two postings is
     // a Phase-2 op; here mint/drain/float already exercise both sign changes.
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(sumBalances());
@@ -49,7 +51,7 @@ describe("BankingApi — supply query + reconciliation", () => {
 
   it("recomputeSupply rebuilds the headline from the ledger", async () => {
     await BankingApi.mint("acct-a", Money.of(900, BankingApi.compactCurrency()));
-    await BankingApi.drain("acct-a", Money.of(100, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-a", Money.of(100, BankingApi.compactCurrency())));
     const before = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
 
     // Corrupt the aggregate + drop the mirror; only the ledger is truth.

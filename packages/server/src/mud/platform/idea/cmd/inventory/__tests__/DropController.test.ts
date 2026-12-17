@@ -50,9 +50,9 @@ class Coin extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
   static fieldMeta: FieldMeta = {
     quantity: { persistent: true },
     name: { persistent: true },
-    denomination: { persistent: true, stackIdentity: true },
+    metal: { persistent: true, stackIdentity: true },
   };
-  public denomination: 'gold' | 'silver' | 'copper' = 'copper';
+  public metal: 'gold' | 'silver' | 'copper' = 'copper';
 }
 
 class Sword extends ContainableMixin(NamedMixin(Idea)) {
@@ -63,7 +63,7 @@ class Pouch extends ContainerMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'Pouch';
 }
 
-const COIN_PATH = '/obj/item/Coin';
+const COIN_PATH = '/stuff/thing/Coin'; // the zorkmid's coin row (Currency.coinRow)
 
 function stubCoinClone() {
   return vi
@@ -333,14 +333,14 @@ describe('DropController — quantity-bearing path', () => {
     const gold = makeStuffAtPath(() => {
       const c = new Coin();
       c.setName('coin');
-      c.denomination = 'gold';
+      c.metal = 'gold';
       return c;
     }, COIN_PATH);
     gold.setQuantity(2);
     const silver = makeStuffAtPath(() => {
       const c = new Coin();
       c.setName('coin');
-      c.denomination = 'silver';
+      c.metal = 'silver';
       return c;
     }, COIN_PATH);
     silver.setQuantity(2);

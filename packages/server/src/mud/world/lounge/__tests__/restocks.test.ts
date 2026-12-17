@@ -236,8 +236,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       if (path === CARD) return makeStuffAtPath(() => new PaymentCard(), path);
       const c = makeStuffAtPath(() => {
         const coin = new Coin();
-        coin.currency = 'zorkmid';
-        coin.denomination = 1;
+        coin._stampForTesting({ currency: 'zorkmid' });
         return coin;
       }, path);
       c.setMass(Quantity.of(0.008, 'kg'));

@@ -123,12 +123,17 @@ export default class SeaWarren extends ZoneMintingMixin(LaunchableMixin(Singleto
   protected async reconcile(): Promise<void> {
     for (const m of this.getMembers()) {
       const stop = [...this._stops.values()].find((st) => (st as unknown) === (m as unknown)) ?? null;
-      if (stop !== null) {
-        await PersistableApi.capture(m, stop.getPersistenceKey() ?? undefined).catch(() => undefined);
+      const occupied = this.occupantsOf(m).length > 0;
+      if (stop !== null && occupied) {
+        await PersistableApi.capture(m, stop.getPersistenceKey() ?? undefined).catch((err: unknown) =>
+          console.warn('SeaWarren: keeping a stop failed:', err),
+        );
       }
-      if (this.occupantsOf(m).length > 0) continue;
+      if (occupied) continue;
       if (stop !== null) {
         for (const [k, v] of this._stops) if (v === stop) this._stops.delete(k);
+        await this.reapKept(m, stop.getPersistenceKey());
+        continue;
       }
       this.reap(m);
     }
@@ -330,6 +335,28 @@ export default class SeaWarren extends ZoneMintingMixin(LaunchableMixin(Singleto
       { direction: name, source: ex, destinationPath: deck, media: ['water', 'vertical'] },
       (e) => e.configureSea('deck', handle),
     );
+  }
+
+  /**
+   * ⭐ {@link reap} for a stop: it leaves on its record, captured and
+   * destructed in one tick (money-sweep D8).
+   */
+  private async reapKept(m: MemberStuff, key: string | null): Promise<void> {
+    if (m.isDestroyed()) return;
+    for (const r of this._patches) if ((r as unknown) === (m as unknown)) this._patches.delete(r);
+    const zone = m.getZone() as unknown as Stuff | null;
+    this.removeMember(m);
+    const moving = zone !== null && MixinApi.isMovingZone(zone) ? (zone as unknown as MintedZone) : null;
+    if (moving !== null) moving.removeLocation(m as unknown as Place);
+    try {
+      await PersistableApi.retire(m as unknown as Stuff, key !== null ? { key } : {});
+    } catch (err) {
+      // @quiet the spine reports a refused write itself (a diagnostic); a
+      // stop still standing is destructed, which says so loudly.
+      console.warn('SeaWarren: a stop left without its record written:', err);
+      if (!m.isDestroyed()) StuffApi.destruct(m as unknown as Stuff);
+    }
+    if (moving !== null) this.sleepCopyZone(moving);
   }
 
   private reap(m: MemberStuff): void {

@@ -1,3 +1,4 @@
 facts:
   amount: text
-says: "You haven't the coin for {{ amount }}."
+  have: text
+says: "That's {{ amount }} — you have {{ have }}."

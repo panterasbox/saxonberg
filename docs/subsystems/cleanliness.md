@@ -313,7 +313,10 @@ hygienic one.
   boils with soap, competent reads the fibre, a master never shrinks it)
   and the cloth decides what that does. Ruined comes back with the house's
   posted `cover`, paid by `BankingApi.indemnify` — never to one of the
-  house's own seats (B26).
+  house's own seats (B26). ⚠ **Shut for the alpha** (money-sweep W10;
+  owner, 2026-12-16: insurance payouts off): `banking.indemnityOpen: 0`,
+  the door answers `shut` and pays nothing, and the verb says so (by the
+  nearest shipped line until its own is worded).
 - **`order bath`** / **`bathe`** — `Hygiene.bathe(spec, s)`: every part of
   the body washed, then `immerse` (bathe dressed and your clothes soak),
   then `ThermalRegulation.exchangeWithWater` (B29). A `Tub` holds water; a

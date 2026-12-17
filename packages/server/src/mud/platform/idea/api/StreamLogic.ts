@@ -99,6 +99,7 @@ import type {
   TickerPresetRow,
   TipNote,
 } from '../../../api/stream';
+import { SerialQueue } from '../../../lib/SerialQueue';
 
 type Service = 'twitch' | 'youtube' | 'kick';
 
@@ -505,16 +506,7 @@ export class StreamLogic extends ApiLogic {
     // ⚠ The store has no insert-if-absent, so one account's arrivals are
     // told one at a time in this process (D61): two characters entering at
     // once must not both find no filing and both be welcomed.
-    const key = a.userId ?? '';
-    const before = arrivalsTelling.get(key) ?? Promise.resolve();
-    const telling = before.then(() => tellArrival(a));
-    // Settled either way, then forgotten — the caller still sees the failure.
-    const forget = (): void => {
-      if (arrivalsTelling.get(key) === settled) arrivalsTelling.delete(key);
-    };
-    const settled: Promise<void> = telling.then(forget, forget);
-    arrivalsTelling.set(key, settled);
-    return telling;
+    return arrivalsTelling.run(a.userId ?? '', () => tellArrival(a));
   }
 
   /**
@@ -2412,7 +2404,7 @@ async function tellArrival(a: ArrivalNote): Promise<void> {
 }
 
 /** Each account's arrival being told now — the in-process order (D61). */
-const arrivalsTelling = new Map<string, Promise<void>>();
+const arrivalsTelling = new SerialQueue();
 
 /** Drop every cached goal count `at` falls in (and any expired) — the next read recounts. */
 function dropGoalCounts(at: number): void {

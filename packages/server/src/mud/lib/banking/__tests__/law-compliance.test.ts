@@ -2,8 +2,8 @@
  * The banking laws are observable:
  *   - Law 1 (count, don't price): no good carries a readable "worth"
  *     property — value lives transiently in Money / the ledger, never
- *     stamped on a Stuff. A coin carries a denomination (identity), not a
- *     worth; its face value is intrinsic to the currency.
+ *     stamped on a Stuff. A coin carries its currency entry (identity), not
+ *     a worth; what a piece is worth is intrinsic to the currency.
  *   - Law 2 (never tax absence): no fee / rent / decay accrues to an idle
  *     account balance or coin stack over a game-clock advance.
  */
@@ -46,21 +46,19 @@ describe("Law 1 — count, don't price (no worth on goods)", () => {
   afterEach(() => teardownBankingHarness());
   beforeEach(() => installBankingHarness());
 
-  it("a coin carries a denomination, not a readable worth property", () => {
+  it("a coin carries its currency entry, not a readable worth property", () => {
     const coin = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
     coin.setMass(Quantity.of(0.008, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coin.quantity = 10;
-    // denomination is identity; there is no worth/value/price on the good
+    coin._stampForTesting({ quantity: 10 });
+    // the entry is identity; there is no worth/value/price on the good
     expect(coin.getCurrency()).toBe("zorkmid");
-    expect(coin.getDenomination()).toBe(1);
     for (const banned of ["worth", "value", "price"]) {
       expect(banned in coin).toBe(false);
       expect(
@@ -70,11 +68,12 @@ describe("Law 1 — count, don't price (no worth on goods)", () => {
       ).not.toBe("function");
     }
     // value is a currency property, not a good property. The number on the
-    // good is the denomination's STRUCTURAL KEY: the currency validates and
-    // prices it, and a pair that does not resolve throws rather than being
-    // worth what it says.
-    expect(Currency.faceValueOf("zorkmid", 1)).toBe(100); // a face of 1 zorkmid is 100 minor (the hundredth)
-    expect(() => Currency.faceValueOf("zorkmid", 7)).toThrow();
+    // good is its entry's STRUCTURAL KEY: the currency validates and prices
+    // it, and an entry that does not resolve throws rather than being worth
+    // what it says.
+    expect(coin.getValueMinor()).toBe(10); // ten pieces, a hundredth each
+    expect(Currency.soleDenomination("zorkmid").valueMinor).toBe(1);
+    expect(() => Currency.denominationOf("zorkmid", 7)).toThrow();
   });
 });
 
@@ -93,15 +92,14 @@ describe("Law 2 — never tax absence (no idle fee / decay)", () => {
     await BankingApi.mint(acct, Money.of(1000, BankingApi.compactCurrency()));
     const coin = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
     coin.setMass(Quantity.of(0.008, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coin.quantity = 50;
+    coin._stampForTesting({ quantity: 50 });
 
     expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(1000);
 

@@ -390,7 +390,7 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
 
 ## Content, templates & vocabulary
 
-- **`lint:instanceable`** — **nothing instances `/lib/`.** Eighteen
+- **`lint:instanceable`** — **nothing instances `/lib/`.** Nineteen
   invariants over every template: no `class:` resolves under `/lib/`,
   no template path lives there, every `class:` resolves to a real
   module + export. No exemption list, by design.
@@ -443,6 +443,14 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   own on anything else is the rule the model retired. Proved red on
   `StorageNode` before it lost its mixin. The finding names the way out:
   `PersistableApi.adoptRider` for a thing that is not contained.
+
+  ⭐⭐ **19 — coin has one row, and it states no value** (money-sweep D6).
+  At most ONE row may name a class composing `CashMixin` (the currency
+  record's `coinRow`), and its effective `data` may state no `quantity`
+  or `currency`. Per class, not per subtree, so a holder of `/stuff`
+  cannot author around it; at runtime the class refuses a coin born
+  outside issuance (`coin-not-issued`) — a row saved live is stopped at
+  birth.
 
   ⚠⚠ **The migration that mattered more than either new invariant.**
   Fifteen gates selected rows by `raw.class`, each through its own local
@@ -654,7 +662,10 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   allowlist naming exactly the sites the requirements permit — the two
   rules (`reconcilePerpetualImpl`, `windowAdvanceImpl`), the recorded
   override (`overrideImpl`) and the harness seams (`issueCashImpl`,
-  `issueCash`, `mint`; a call to them from anywhere else counts). Census
+  `issueCash`, `mint`; a call to them from anywhere else counts). Since
+  the money sweep (D7) it also matches `BankingApi.override(`,
+  `BankingApi.windowAdvance(` and the two `*Impl(` calls, which minted
+  unseen before; `recordShrinkage` drains and is not a faucet. Census
   10 at W3 of the bootstrap; **0** at W6, where the gate holds.
 - **`lint:locations`** — three checks over the location vocabulary: the
   `PersistentLocation` roster and the minted `Location` roster are
@@ -2191,9 +2202,11 @@ configured**.
   15, `SpiritBottle` 15, `Crate` 12, `Bottle` 11); writing the masses is
   content work row by row, and what the gate buys is that the number
   cannot grow while nobody has time for it.
-  **Exempt:** a class that DERIVES one of the two — exactly one does,
+  **Exempt:** a class that DERIVES one of the two — two do:
   `Creature.getMass()` seeding from `species → baseMass`
-  (`lib/creature/Creature.ts:549`). ⚠ The plan named `OrganismMixin` for
+  (`lib/creature/Creature.ts:549`), and `CashMixin.getMass()`
+  (`lib/banking/Cash.ts`, money-sweep), the pieces × the currency's coin
+  weight — the Coin row states no `mass`. ⚠ The plan named `OrganismMixin` for
   that exemption and it derives nothing; the check the plan itself asked
   for came back empty, and the exemption follows the **verified**
   deriver rather than the plausible one.

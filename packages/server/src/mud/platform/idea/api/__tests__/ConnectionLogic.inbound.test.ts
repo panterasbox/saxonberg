@@ -1,7 +1,7 @@
 /**
- * ⭐ Per-socket inbound sequencing — **two lanes**.
+ * ⭐ Per-account inbound sequencing — **two lanes**.
  *
- * A socket's messages process in arrival order, so a player's commands
+ * An account's messages process in arrival order, so a player's commands
  * cannot overtake each other. That is right for commands — and it
  * **deadlocked every interactive prompt**: a command that raises a
  * prompt does not settle until the prompt is answered, so putting the
@@ -64,8 +64,16 @@ describe('ConnectionLogic — inbound sequencing lanes', () => {
       },
     );
     (backend as unknown as { application: Application }).application = app;
-    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockReturnValue(
-      {} as never,
+    // A signed-in account per socket (lanes are keyed by user id; each
+    // test's socket is its own account so a lane one test leaves parked
+    // cannot hold the next).
+    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockImplementation(
+      (socketId: string) =>
+        ({
+          getUserId: () => `user-of-${socketId}`,
+          getUser: () => ({ anonymous: false }),
+          getHolder: () => null,
+        }) as never,
     );
   });
 

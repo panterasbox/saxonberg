@@ -29,6 +29,9 @@ import { HotReloadApi } from "./hot-reload";
 import {
   PersistableLogic,
   type ShutdownCaptureReport,
+  type RetireOptions,
+  type SnapshotCensus,
+  type CensusRecord,
 } from "../platform/idea/api/PersistableLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
@@ -50,7 +53,7 @@ const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/PersistableLogic", import.meta.url),
 );
 
-export type { ShutdownCaptureReport };
+export type { ShutdownCaptureReport, RetireOptions, SnapshotCensus, CensusRecord };
 
 /** Resolve the HMR-able PersistableLogic singleton (sync). */
 function logic(): PersistableLogic {
@@ -63,6 +66,18 @@ function logic(): PersistableLogic {
       ) as typeof PersistableLogic | null) ?? PersistableLogic)(),
   );
 }
+
+/**
+ * Who takes a kept host out of the world on its record — the ways a kept
+ * host leaves, and nothing else: a body signing out, a warren taking a
+ * member or a holding down (its own teardown, a reap, a sleep — a pack's
+ * warren included), the residency sweep culling the cold tail.
+ */
+const RetireCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true }),
+  SecurityPolicies.FromModule('/lib/place/Warren#Warren', { includeSubclasses: true }),
+  SecurityPolicies.FromModule('/platform/idea/api/ResidencyLogic#ResidencyLogic'),
+);
 
 export class PersistableApi {
   /**
@@ -85,6 +100,41 @@ export class PersistableApi {
   }
 
   /**
+   * ⭐⭐ **Take a host out of the world on its record** (money-sweep D8) —
+   * the one way a kept host leaves: sign-out, the residency sweep.
+   *
+   * Warms the marshallers (the only await), then in ONE synchronous block
+   * snapshots the host and every record it owns and destructs it; then
+   * awaits the writes. Nothing can move between the snapshot and the
+   * destruct, so the record holds exactly what left. `opts.key` is the
+   * record's key, as {@link capture} takes it; `opts.unless` is asked
+   * inside the block and stands the retirement down when it answers true
+   * (a login claimed the body meanwhile). Resolves `false` when nothing was
+   * done. A write the store refuses is reported where it is written and
+   * rethrown; the host is gone, its last good record stands.
+   *
+   * Any OTHER destruct of a host that still persists writes a diagnostic
+   * naming its caller — there is no capture-on-destruct backstop.
+   */
+  @CallSecurity(RetireCallers)
+  static retire(host: Stuff, opts?: RetireOptions): Promise<boolean> {
+    ExecutionContextApi.wouldWrite(`retire ${host.stuffId}`);
+    return logic().retire(host, opts);
+  }
+
+  /**
+   * ⭐ Coin moved between `from` and `to` (the containers it left and
+   * entered): queue the captures of the hosts that keep each end — the
+   * giving host's first, the receiving host's after it, coalesced per host
+   * (money-sweep D8). A crash between them loses the coin, never doubles
+   * it. Asked by the movement primitive alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ContainmentLogic#ContainmentLogic'))
+  static captureValueMove(from: Stuff, to: Stuff): void {
+    logic().captureValueMove(from, to);
+  }
+
+  /**
    * Capture every live host that wants a shutdown capture, each asked for
    * itself — prepared a few at a time and written in batches as they are
    * ready, so a stop killed at its grace has kept every batch already
@@ -96,6 +146,18 @@ export class PersistableApi {
    */
   static captureAtShutdown(): Promise<ShutdownCaptureReport> {
     return logic().captureAtShutdown();
+  }
+
+  /**
+   * ⭐⭐ Every record, read so that the reader can PROVE it read them all
+   * (money-sweep D9, the boot audit): the scan beside the collection's own
+   * count, residency by `(scope, owner)` asked in the reader's own tick,
+   * and whether any restore, snapshot or delete moved under the read. The
+   * audit's one caller.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/BankingLogic#BankingLogic'))
+  static snapshotCensus(): Promise<SnapshotCensus> {
+    return logic().snapshotCensus();
   }
 
   /**

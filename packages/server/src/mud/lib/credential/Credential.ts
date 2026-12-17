@@ -450,6 +450,11 @@ export class LicenseCredential extends Credential {
     this._licenses.set(entry.listing, { ...entry });
   }
 
+  /** Strike the license for `listing` — a purchase claimed it and did not clear (money-sweep D3). */
+  revoke(listing: string): void {
+    this._licenses.delete(listing);
+  }
+
   /** The license bought from `listing`, or undefined. */
   get(listing: string): LicenseEntry | undefined {
     const l = this._licenses.get(listing);

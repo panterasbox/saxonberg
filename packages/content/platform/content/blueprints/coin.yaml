@@ -4,6 +4,6 @@ baseClass: Thing
 classPath: /platform/thing/Coin
 parent: things
 blessed: true
-description: 'Fungible currency: a Stackable whose stack mass scales with count (the honest cap on carried cash). Carries a denomination identity — a kind, not a bare composition.
+description: 'Fungible currency: a cash stack worth its pieces at one hundredth each, shown by value, whose mass scales with its value (the honest cap on carried cash). Carries a currency identity — a kind, not a bare composition.
 
   '

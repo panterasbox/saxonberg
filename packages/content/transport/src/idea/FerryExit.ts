@@ -36,9 +36,12 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { CommandApi } from '@saxonberg/server/mud/api/command';
+import { Refusal } from '@saxonberg/server/mud/lib/errors';
 import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
 import { Move } from '@saxonberg/server/mud/lib/locomotion/Move';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
@@ -253,6 +256,22 @@ export default class FerryExit extends Exit {
     if (cable !== null && water !== null && this.cableSpeedMps(cable, water.currentMps) < MIN_CABLE_MPS) {
       return { ok: false, gate: 'blocked', reason: 'There is no current to drive her; she hangs slack on the cable.' };
     }
+    // ⭐ No fare, no crossing — and nothing said about crossing (money-sweep
+    // review): a rider who cannot pay is refused here, before a timed
+    // crossing starts ("You walk across."), in the short-of-cash row's words.
+    // `applyTraversal` asks again at the end, because the world moves.
+    if (cable === null && this.fareMinor > 0 && this.polerFor(mover) !== mover) {
+      const fare = Money.of(this.fareMinor, BankingApi.compactCurrency());
+      if (!BankingApi.canSettle(fare)) {
+        const refusal = new Refusal('insufficient-coin', {
+          amount: fare.renderSignFixed(),
+          have: BankingApi.cashOnHand(mover).renderSignFixed(),
+        });
+        const worded = await CommandApi.wordReason(refusal.reason, refusal.facts);
+        if (worded === null) throw refusal;
+        return { ok: false, gate: 'blocked', reason: worded.line.toString() };
+      }
+    }
     return super.canTraverse(mover, mode, opts);
   }
 
@@ -285,8 +304,29 @@ export default class FerryExit extends Exit {
     }
     const poler = this.polerFor(mover);
     if (this.fareMinor > 0 && poler !== mover) {
+      // ⭐ No fare, no ride (money-sweep #278): a fare that does not settle
+      // is refused in its row's words — the short-of-cash line — and the
+      // ferry stays where she is. A defect that is not a refusal propagates.
       const sourcePath = (this.getSource() as unknown as Stuff).getTemplatePath();
-      await EmploymentApi.settleSale(sourcePath, this.fareMinor, this.fareMinor, 'a ferry fare', []).catch(() => null);
+      try {
+        const paid = await EmploymentApi.settleSale(sourcePath, this.fareMinor, this.fareMinor, 'a ferry fare', []);
+        // ⚠ `settleSale` answers null for a refused settlement as well as for
+        // a crossing nobody operates: the rider who cannot pay is the refusal
+        // (W8 drive — a rider with nothing crossed free).
+        const fare = Money.of(this.fareMinor, BankingApi.compactCurrency());
+        if (paid === null && !BankingApi.canSettle(fare)) {
+          throw new Refusal('insufficient-coin', {
+            amount: fare.renderSignFixed(),
+            have: BankingApi.cashOnHand(mover).renderSignFixed(),
+          });
+        }
+      } catch (err) {
+        if (!(err instanceof Refusal)) throw err;
+        const worded = await CommandApi.wordReason(err.reason, err.facts);
+        if (worded === null) throw err;
+        MessageApi.scene(mover).topic(worded.topic).toSelf(worded.line).send();
+        return true;
+      }
     }
     const water = await this.waterNow().catch(() => null);
     const band = MixinApi.isAdvancing(poler) ? await poler.competenceBandFor('navigation') : 'untrained';

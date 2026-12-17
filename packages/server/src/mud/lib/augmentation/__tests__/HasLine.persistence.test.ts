@@ -124,7 +124,7 @@ describe('⭐ the line rides the body\'s snapshot', () => {
   it('apps, clearance and keys come back on the next body exactly as they were', async () => {
     const first = await person();
     await first.setInstalledApps([MESSAGES, WALLET, CALENDAR]);
-    expect((await first.uninstall('calendar')).ok).toBe(true);
+    expect((await first.uninstall(first.getInstalledApps().find((at) => at.endsWith('/calendar'))!)).ok).toBe(true);
     first.ensureCredential('travel').register('/test/x/node');
     first.ensureCredential('key').addKey('dorm-12', 'pin-tumbler');
     await PersistableApi.capture(first);
@@ -158,7 +158,7 @@ describe('⭐ another body gets the line through the fork', () => {
     await body.setInstalledApps([MESSAGES, WALLET, CALENDAR]);
     const shade = makeStuffAtPath(() => new Person(), '/platform/agent/ShadeAvatar/p1');
     await PersistableApi.forkRuntimeState(body, shade);
-    await shade.uninstall('calendar');
+    await shade.uninstall(shade.getInstalledApps().find((at) => at.endsWith('/calendar'))!);
     shade.ensureCredential('key').addKey('vault', 'pin-tumbler');
     expect(body.hasApp('calendar')).toBe(true);
     expect(body.getCredential('key')?.authorize('vault', 'pin-tumbler') ?? false).toBe(false);
@@ -183,7 +183,7 @@ describe('the works', () => {
     const p = await person();
     await p.setInstalledApps([MESSAGES, CALENDAR]);
     expect(p.getWorks()).toBeNull();
-    expect((await p.uninstall('calendar')).ok).toBe(true);
+    expect((await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/calendar'))!)).ok).toBe(true);
   });
 });
 
@@ -191,7 +191,7 @@ describe('the floor', () => {
   it('a floor app cannot be uninstalled', async () => {
     const p = await person();
     await p.setInstalledApps([MESSAGES, WALLET]);
-    expect(await p.uninstall('messages')).toMatchObject({ ok: false, reason: 'app-floor' });
+    expect(await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/messages'))!)).toMatchObject({ ok: false, reason: 'app-floor' });
     expect(p.hasApp('messages')).toBe(true);
   });
 });

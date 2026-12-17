@@ -225,7 +225,7 @@ calls that set **the Schedule**: `reserve.*` (`moneyPerActiveMember`,
 four Market Street counters since alpha-places) in
 `settings/economy/reserve.yaml` — the Governor's, through `reserve set`, which
 refuses any other row; `treasury.*` (`arrivalPrincipal`,
-`noteDischargeGameDays`, `openingAdvance`) and the estate clocks
+`noteDischargeGameDays`; the opening advance is per business, `Business.openingAdvance` on its own row — money-sweep W10) and the estate clocks
 (`estate.dormantAfterDays`, `estate.escheatAfterDays`,
 `employment.absenceVacatesAfterDays`) in `settings/economy/treasury.yaml`;
 `retail.stockingElasticity`, `retail.termsMargin` in `settings/economy/retail.yaml`;

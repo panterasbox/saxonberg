@@ -71,8 +71,10 @@ subcommands:
       - name: coins
         type: object
         required: true
-        scope: "~inventory"
-        requires: StackableMixin
+        # Reachable as well as carried, so coin on the floor binds and is
+        # refused in words (`You need the coin in hand to deposit it.`).
+        scope: ["~inventory", "~reachable"]
+        requires: CashMixin
   withdraw:
     controller: /platform/idea/cmd/banking/bank/BankWithdrawController
     description: "Withdraw cash from your account (till-bounded)"

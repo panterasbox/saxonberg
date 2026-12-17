@@ -1,0 +1,6 @@
+# A withdrawal the balance (and the branch's fee) does not cover. The shipped
+# words, unchanged (money-sweep W5: a bare Error became a Refusal).
+facts:
+  amount: text
+  fee: text?
+says: "Your balance is under {{ amount }}{% if fee %} (plus a fee of {{ fee }}){% endif %}"

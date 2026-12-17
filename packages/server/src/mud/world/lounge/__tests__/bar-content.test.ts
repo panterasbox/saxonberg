@@ -11,6 +11,7 @@ import { describe, it, expect } from "vitest";
 import {
   effectiveRow,
   inheritanceIndex,
+  walkYamlFiles,
 } from '../../../../../scripts/pack-roots';
 import { readFileSync, existsSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
@@ -214,5 +215,28 @@ describe("Dave's Bar — neon adornments", () => {
       // A sign that doesn't emit wouldn't light the room.
       expect(Number(data.emittedIntensity), file).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)", () => {
+  // ⭐ Owner, 2026-12-16: "2 I want only going to dave's bar … we'll talk
+  // about each one individually." The advance is per-house DATA on the
+  // house's own row; this is the census that no second house names one
+  // until the owner rules on it by name.
+  it("only Dave's Bar's row names an `openingAdvance`, sized to a full restock plus a day's wages", () => {
+    const naming: string[] = [];
+    for (const file of walkYamlFiles(CONTENT)) {
+      if (!/\bopeningAdvance:/.test(readFileSync(file, "utf8"))) continue;
+      const row = YAML.parse(readFileSync(file, "utf8")) as Seed | null;
+      if (row?.data && "openingAdvance" in row.data) naming.push(file.slice(CONTENT.length));
+    }
+    expect(naming).toEqual(["saxonberg-lounge/content/world/lounge/idea/business.yaml"]);
+    const bar = loadLounge("idea/business.yaml");
+    // The row's comment derives it: 44 flat lines × 30 + two kegs × 120
+    // = 1560, + 104 of weekday wages → 1664, rounded up to 1700.
+    const lines = (bar.data?.parLines ?? []) as { rewardPerUnit?: number; level: number }[];
+    const restock = lines.reduce((n, l) => n + (l.rewardPerUnit ? l.level * l.rewardPerUnit : 30), 0);
+    expect(restock).toBe(1560);
+    expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(restock);
   });
 });

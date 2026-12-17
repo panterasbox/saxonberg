@@ -53,7 +53,8 @@ import type { FieldMeta } from "../mixin";
 import type { Store } from "../storage/Store";
 import { AppApi } from "../../api/app";
 import { AppSettingKeys } from "../config/AppSettings";
-import { EmploymentApi } from "../../api/employment";
+import { EmploymentApi, type BusinessStuff } from "../../api/employment";
+import { Refusal } from "../errors";
 import { BankingApi, Currency, Money } from "../../api/banking";
 import { CommandApi } from "../../api/command";
 
@@ -276,6 +277,14 @@ export default class Stock extends StockBase {
    * supplier's price plus the Schedule's `retail.termsMargin`.
    */
   public override priceFor(key: string): number | null {
+    return this.askWith(key, 0);
+  }
+
+  /**
+   * {@link priceFor} with `added` more units on the shelf than it holds — the
+   * ask the shelf WOULD post once a unit the house is buying is on it.
+   */
+  private askWith(key: string, added: number): number | null {
     const base = this.basePriceFor(key);
     const line = this.lineFor(key);
     if (base === null) {
@@ -286,7 +295,7 @@ export default class Stock extends StockBase {
     if (line?.pricing !== "stocking" || line.par <= 0) return Math.round(base * dearer);
     const e = Stock.dial(AppSettingKeys.retailStockingElasticity, 0.5);
     // Never below one zorkmid: a stocking ask floors at the smallest posted price.
-    return Math.max(BankingApi.money(1).minor, Math.round(base * dearer * (1 + e * this.scarcityOf(line))));
+    return Math.max(BankingApi.money(1).minor, Math.round(base * dearer * (1 + e * this.scarcityOf(line, added))));
   }
 
   /**
@@ -325,7 +334,7 @@ export default class Stock extends StockBase {
    * against the house's own days of supply in the store (D8), measured
    * against `retail.stockingHorizonDays`, between 0 and 1.
    */
-  private scarcityOf(line: StockLine): number {
+  private scarcityOf(line: StockLine, added = 0): number {
     const src = this.sourceOf(line);
     if (src.kind === "store") {
       const store = this.storeAt(src.store);
@@ -335,7 +344,7 @@ export default class Stock extends StockBase {
         return Math.min(1, Math.max(0, 1 - days / horizon));
       }
     }
-    return 1 - this.onHand(line.itemTemplatePath) / line.par;
+    return 1 - (this.onHand(line.itemTemplatePath) + added) / line.par;
   }
 
   /**
@@ -344,11 +353,17 @@ export default class Stock extends StockBase {
    * the terms rung's markup run backwards). Derived, never authored — so
    * when ice is short the house both asks and pays more, which is the
    * price a harvester reads. `null` for a line the house does not buy.
+   *
+   * ⭐ Read off the ask WITH the bought unit on the shelf (money-sweep #278):
+   * the price the house will sell that unit back at. Bid against the ask
+   * before it, and an empty `stocking` line paid more than it then asked —
+   * sell, buy back, repeat, and the house (and the treasury lending behind
+   * it) was pumped dry.
    */
   public bidFor(itemTemplatePath: string): number | null {
     const line = this.lineFor(itemTemplatePath);
     if (!line || line.buys !== true) return null;
-    const ask = this.priceFor(itemTemplatePath);
+    const ask = this.askWith(itemTemplatePath, 1);
     if (ask === null) return null;
     const margin = Stock.dial(AppSettingKeys.retailTermsMargin, 0.25);
     const bid = Math.floor(ask / (1 + margin));
@@ -405,13 +420,15 @@ export default class Stock extends StockBase {
    * names — the same matcher the sold-out refusal asks, so the two can
    * never disagree about a word.
    */
-  resolveBuy(keyword: string): (Stuff & Containable) | null {
+  resolveBuy(keyword: string, claimed = false): (Stuff & Containable) | null {
     // ⭐ By the one rule (naming overhaul D-C7): a good answers to its
     // keywords and to the line leaf the shelf list prints; alike goods are
-    // one choice (the first), so eleven loaves never prompt.
+    // one choice (the first), so eleven loaves never prompt. ⭐ A good whose
+    // every piece a sale in flight has claimed is not on offer (money-sweep
+    // D3) — unless `claimed`, which asks whether one WAS.
     const answer = GrammarApi.nameAmong(
       keyword,
-      this.offeredItems().map((item) => {
+      this.offeredItems().filter((item) => claimed || this.unclaimedPieces(item) > 0).map((item) => {
         const leaf = (item.getTemplatePath() ?? "").split("/").pop() ?? "";
         const words = MixinApi.isPerceptible(item) ? [...item.getKeywords()] : [];
         return { value: item, keywords: [...words, leaf, leaf.replace(/[-_]/g, " ")].map((k) => k.toLowerCase()), title: leaf };
@@ -508,7 +525,8 @@ export default class Stock extends StockBase {
     const candidate = this.resolveBuy(word);
     const listed = candidate && MixinApi.isChattel(candidate) ? this.listingFor(candidate.getChattelId()) !== null : false;
     const shelfGood = candidate && !listed ? candidate : null;
-    const listItem = listed ? candidate : shelfGood ? null : this.resolveConsigned(word);
+    // A listing a sale in flight holds gives way to another matching one (W5).
+    const listItem = listed && this.unclaimedPieces(candidate!) > 0 ? candidate : shelfGood ? null : this.resolveConsigned(word);
     const each = shelfGood && !covers ? this.priceFor(shelfGood.getTemplatePath() ?? "") : null;
     if (shelfGood && each != null) return this.refusedBroke(shelfGood, word, each * count, count);
     if (shelfGood) return this.sellShelfGood(sale, shelfGood);
@@ -521,6 +539,8 @@ export default class Stock extends StockBase {
     // description lists every line it carries, so refusing a bare shelf
     // with "isn't for sale here" contradicts what the player just read
     // (the fishing drive, live, run 2 — every new tackle line is `par: 1`).
+    // ⭐ The last one is in another buyer's hands right now (money-sweep D3).
+    if (this.resolveBuy(word, true) !== null) throw new Refusal("sold-just-now");
     if (this.carriesLine(word)) {
       return this.refused(
         Mml.compose`The shelf is bare of "${word}". It is sold here — there is just none of it today.`,
@@ -595,10 +615,22 @@ export default class Stock extends StockBase {
     // A good sold where it lies is one piece (a boat): no count over one.
     const counted = this.countRefusal(sale);
     if (counted !== null) throw counted;
-    const { buyer: giver, word } = sale;
+    const { word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
-    const paid = await this.settleHere(price, price);
+    // ⭐ Claimed before the money (money-sweep D3): one buyer, one boat.
+    if (!this.claimPieces(item)) throw new Refusal("sold-just-now");
+    try {
+      return await this.sellClaimedWhereItLies(sale, item, price);
+    } finally {
+      this.releasePieces(item);
+    }
+  }
+
+  /** {@link sellWhereItLies} once the good is claimed. */
+  private async sellClaimedWhereItLies(sale: SaleRequest, item: Stuff & Containable, price: number): Promise<SaleOutcome> {
+    const { buyer: giver, word } = sale;
+    const paid = await this.settleHere(giver, price, price);
     if (!paid) return this.refusedBroke(item, word, price);
     const owner = await this.purchaserOf(giver, paid.receipt);
     if (MixinApi.isChattel(item)) {
@@ -626,44 +658,71 @@ export default class Stock extends StockBase {
    * sells one and says nothing.
    */
   private async sellShelfGood(sale: SaleRequest, shelfGood: Stuff & Containable): Promise<SaleOutcome> {
-    const { buyer: giver, word } = sale;
     const asked = sale.count ?? 1;
     if (!Number.isInteger(asked) || asked < 1) {
       throw new RangeError(`Stock.sell: a count is a whole number of pieces, got ${String(asked)}`);
     }
     const path = shelfGood.getTemplatePath() ?? "";
     const price = this.priceFor(path);
-    if (price == null) return this.refused(Mml.compose`${Mml.thing(shelfGood)} isn't for sale.`, "not-priced", word);
-    // The pieces of this good on the shelf — never a consigned one (a
-    // listing is the consignor's and sells at their ask).
-    const pieces = this.offeredItems().filter(
+    if (price == null) return this.refused(Mml.compose`${Mml.thing(shelfGood)} isn't for sale.`, "not-priced", sale.word);
+    // The pieces of this good on the shelf no sale in flight holds — never a
+    // consigned one (a listing is the consignor's and sells at their ask).
+    const piles = this.offeredItems().filter(
       (item) =>
         item.getTemplatePath() === path &&
-        !(MixinApi.isChattel(item) && this.listingFor(item.getChattelId()) !== null),
+        !(MixinApi.isChattel(item) && this.listingFor(item.getChattelId()) !== null) &&
+        this.unclaimedPieces(item) > 0,
     );
-    const held = pieces.reduce((n, item) => n + (MixinApi.isStackable(item) ? item.getQuantity() : 1), 0);
-    const n = Math.min(asked, held);
+    // ⭐⭐ Every piece of the count is claimed before the money (money-sweep
+    // D3), with no await since the shelf was read: two buyers of the last
+    // ones — one pays and takes them, the other gets what is left (or is
+    // told it went) and pays for nothing it does not get.
+    const claims: { pile: Stuff & Containable; take: number }[] = [];
+    let wanted = asked;
+    for (const pile of piles) {
+      if (wanted <= 0) break;
+      const take = Math.min(wanted, this.unclaimedPieces(pile));
+      if (!this.claimPieces(pile, take)) continue;
+      claims.push({ pile, take });
+      wanted -= take;
+    }
+    if (claims.length === 0) throw new Refusal("sold-just-now");
+    try {
+      return await this.sellClaimedShelfGood(sale, shelfGood, price, claims);
+    } finally {
+      for (const { pile, take } of claims) this.releasePieces(pile, take);
+    }
+  }
+
+  /** {@link sellShelfGood} once its pieces are claimed. */
+  private async sellClaimedShelfGood(
+    sale: SaleRequest,
+    shelfGood: Stuff & Containable,
+    price: number,
+    claims: readonly { pile: Stuff & Containable; take: number }[],
+  ): Promise<SaleOutcome> {
+    const { buyer: giver, word } = sale;
+    const asked = sale.count ?? 1;
+    const n = claims.reduce((sum, c) => sum + c.take, 0);
     // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
-    // settle moves nothing — the heap is named as one.
+    // settle moves nothing — the heap is named as one. One posting for the
+    // whole count, its tax folded in.
     const total = price * n;
-    const paid = await this.settleHere(total, total); // the whole price is the store's taxable revenue
+    const paid = await this.settleHere(giver, total, total); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(shelfGood, word, total, n);
     const counted = n > 1 ? shelfGood.presentationPhrase().withCount(n).render() : undefined;
     const owner = await this.purchaserOf(giver, paid.receipt);
-    let left = n;
     let last: Stuff & Containable = shelfGood;
     let named = shelfGood.getPresentation();
-    for (const pile of pieces) {
-      if (left <= 0) break;
+    for (const { pile, take } of claims) {
       let item = pile;
       // ⚠⚠ A price is per PIECE, and a restocked stackable sits on the
       // shelf as one heap: handing over the heap sold thirty staves for the
       // price of one (found by the assembly drive). What was bought comes
       // off the heap.
-      if (MixinApi.isStackable(item) && item.getQuantity() > left) {
-        item = (await item.split(left)) as unknown as Stuff & Containable;
+      if (MixinApi.isStackable(item) && item.getQuantity() > take) {
+        item = (await item.split(take)) as unknown as Stuff & Containable;
       }
-      left -= MixinApi.isStackable(item) ? item.getQuantity() : 1;
       // Stamped before the hand-over, so `move` records the buyer's
       // custody (the fishing drive's restart: a bought good never placed
       // was in nobody's estate); a piece that then merges into the
@@ -683,7 +742,6 @@ export default class Stock extends StockBase {
     if (short === null) throw new Error("Stock: the 'short-shelf' row did not word");
     return { ...out, self: Mml.compose`${out.self} ${short.line}` };
   }
-
 
   /** The authored par depth for a line (by item template path). */
   parFor(itemTemplatePath: string): number {
@@ -838,11 +896,42 @@ export default class Stock extends StockBase {
     if (bid === null) return no("not-priced", "The house will not put a price on that.");
     const sellerAccount = await BankingApi.primaryAccountIdOf(who);
     if (!sellerAccount) return no("no-account", "You have no bank account to be paid into.");
+    // ⭐ Claimed before the house pays (money-sweep D3): the same good sold
+    // twice at once is bought once — the second finds it the house's.
+    const count = MixinApi.isStackable(item) ? item.getQuantity() : 1;
+    if (!this.claimPieces(item, count)) return no("not-yours", "That is not yours to sell.");
+    try {
+      return await this.buyClaimed(item, who, business, sellerAccount, bid, store);
+    } finally {
+      this.releasePieces(item, count);
+    }
+  }
+
+  /** {@link buyFrom} once the good is claimed: the house pays, then takes it. */
+  private async buyClaimed(
+    item: Stuff & Containable,
+    who: string,
+    business: BusinessStuff,
+    sellerAccount: string,
+    bid: number,
+    store: (Stuff & Store) | null,
+  ): Promise<BuyFromOutcome> {
+    const no = (reason: string, line: string): BuyFromOutcome => ({ ok: false, reason, line });
+    // Read again under the claim: a sale of this good that finished while
+    // this one awaited has made it the house's.
+    if (MixinApi.isChattel(item)) {
+      const owner = await item.chattelOwner();
+      if ((owner?.kind === "player" || owner?.kind === "organization") && owner.templatePath !== who) {
+        return no("not-yours", "That is not yours to sell.");
+      }
+    }
     let boughtTx = "";
     try {
       const houseAccount = await EmploymentApi.operatingAccountOf(business);
       boughtTx = await BankingApi.payTerms(houseAccount, sellerAccount, Money.of(bid, BankingApi.compactCurrency()), `bought: ${item.getPresentation()}`);
-    } catch {
+    } catch (err) {
+      // ⭐ Only a refusal is the house not paying (P3); a defect propagates.
+      if (!(err instanceof Refusal)) throw err;
       this._shortOfMoney = true;
       return no("house-cannot-pay", "The house cannot pay for that just now.");
     }

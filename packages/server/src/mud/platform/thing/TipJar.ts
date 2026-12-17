@@ -21,7 +21,6 @@ import { MixinApi } from '../../api/mixin';
 import type { CommandContributions } from '../../api/command';
 import type { ActOutcome, ActRefusal } from '../../lib/craft/ActPlan';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import Coin from './Coin';
 import { AccessApi } from '../../api/access';
 
 /** Why `collectBy` refused. */
@@ -80,9 +79,9 @@ export default class TipJar extends TipJarBase {
     let took = 0;
     if (MixinApi.isContainer(actor)) {
       for (const c of [...this.getContents()]) {
-        if (c instanceof Coin) {
+        if (MixinApi.isCash(c)) {
           // Counted first — a stack that meets its like merges and is gone.
-          const q = c.getQuantity();
+          const q = c.getValueMinor();
           // Onto you (owner, 2026-11-15): a hand, a pocket, the purse's
           // like — or, with nowhere for them, set down at your feet.
           ContainmentApi.move(c, actor);

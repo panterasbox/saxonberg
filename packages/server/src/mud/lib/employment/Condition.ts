@@ -22,7 +22,7 @@
  * *room* with a `restingOn` pointer — without this leg, "deliver to the
  * bar counter" could never hold).
  *
- * A pure static value-class (no instances) — the `Grade`/`Coinage` shape.
+ * A pure static value-class (no instances) — the `Grade` shape.
  */
 
 import { MixinApi } from "../../api/mixin";

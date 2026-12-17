@@ -496,6 +496,16 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect(said.join()).not.toContain("The console chimes.");
   });
 
+  it("finding 9 (the pin): a board read by someone not acting shows each fare and no money mark — never `free`", async () => {
+    const w = await seed(1);
+    const sasha = await rider("sasha", w.lounge);
+    // Nobody is acting: the reader's money is not read.
+    const board = await w.pillar.renderDepartures(sasha as never);
+    const row = board.split("\n")[1] ?? "";
+    expect(row).toMatch(/⊙1/);
+    expect(row).not.toMatch(/free|✓/);
+  });
+
   it("a console with no housing prices and narrates as before (the regression pin)", async () => {
     const w = await seed(1);
     const yard = makeStuffAtPath(() => new Location(), "/world/test/booth/yard");

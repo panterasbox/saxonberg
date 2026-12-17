@@ -1,0 +1,5 @@
+# The branch's till cannot hand the amount over in coin, though the account
+# is good for it. The shipped words, unchanged (money-sweep W5).
+facts:
+  amount: text
+says: "The branch can't cover {{ amount }} in cash right now (till low)"

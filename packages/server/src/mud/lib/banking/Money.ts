@@ -5,12 +5,12 @@
  * Money is a *transient settlement quantity* — a stance between parties at
  * the moment of a transaction and the unit the {@link LedgerEntry} records.
  * It is **never stamped on a good** as a "worth N" property (banking Law 1):
- * a coin carries a `(currency, denomination)` pair — its *identity* — and
- * how many minor units that denomination represents is intrinsic to the
- * **currency** ({@link Currency.faceValueOf}), not a value written onto the
- * object. A coin whose pair does not resolve **throws** rather than being
- * worth what it says: the good never prices itself; the currency validates
- * and prices it.
+ * a coin stack carries its currency and its entry on that currency's coin
+ * list — its *identity* — and what one piece is worth is intrinsic to the
+ * **currency** (its coin list), not a value written onto
+ * the object. A coin whose entry does not resolve **throws** rather than
+ * being worth what it says: the good never prices itself; the currency
+ * validates and prices it.
  *
  * All ledger math is integer minor units — never floats — so balances
  * reconcile exactly.
@@ -121,5 +121,10 @@ export class Money {
   /** By the currency's sign — `"⊙12"` (first-hour): where a line has no room for the word. */
   public renderSign(): string {
     return Currency.renderSign(this.minor, this.currency);
+  }
+
+  /** By the sign, always to the hundredth — `"⊙18.00"`: a purse's line. */
+  public renderSignFixed(): string {
+    return Currency.renderSign(this.minor, this.currency, true);
   }
 }

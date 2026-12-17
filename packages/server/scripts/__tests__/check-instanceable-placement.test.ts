@@ -11,6 +11,7 @@ import {
   packSrcPlacementOk,
   packBrainShapeOk,
   packLibShapeOk,
+  cashRowFindings,
 } from '../check-instanceable-placement';
 
 describe('check-instanceable-placement.tradePlacementOk', () => {
@@ -89,5 +90,29 @@ describe('check-instanceable-placement over a capability pack', () => {
     expect(packBrainShapeOk("export const brain = class {};\nexport const helper = 1;\n")).toBe(false);
     expect(packBrainShapeOk("export const brain = { label: 'x' };\n")).toBe(false);
     expect(packBrainShapeOk("export class Paces {}\n")).toBe(false);
+  });
+});
+
+describe('check-instanceable-placement invariant 19 — coin is issued, never authored (money-sweep D6)', () => {
+  const coin = { file: 'Coin.yaml', path: '/stuff/thing/Coin', data: { keywords: ['coin'] } };
+
+  it('one blank coin row passes', () => {
+    expect(cashRowFindings([coin])).toEqual([]);
+    expect(cashRowFindings([])).toEqual([]);
+  });
+
+  it('a second row naming a cash class fails, both rows reported', () => {
+    const fortune = { file: 'Fortune.yaml', path: '/stuff/thing/Fortune', data: {} };
+    const found = cashRowFindings([coin, fortune]);
+    expect(found.map((f) => f.file)).toEqual(['Coin.yaml', 'Fortune.yaml']);
+    expect(found[0]?.detail).toMatch(/ONE row/);
+  });
+
+  it('a coin row stating quantity or currency fails', () => {
+    const found = cashRowFindings([{ ...coin, data: { quantity: 500, currency: 'zorkmid' } }]);
+    expect(found.map((f) => f.detail)).toEqual([
+      expect.stringMatching(/states `quantity:`/),
+      expect.stringMatching(/states `currency:`/),
+    ]);
   });
 });

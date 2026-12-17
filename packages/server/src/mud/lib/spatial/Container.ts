@@ -797,7 +797,7 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       ctx: CaptureContext,
     ): ContainerSlice {
       const container = host as Stuff & Container;
-      // Two skips, one filter — they must produce the SINGLE ordering the
+      // Three skips, one filter — they must produce the SINGLE ordering the
       // Slotted slice indexes into, so they cannot be separate passes.
       //
       // 1. A live player avatar (HasInteractive) is a transient occupant,
@@ -817,9 +817,14 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       //
       // ⭐ A good is kept by its container, whoever holds title
       // (persistence-model D9): an owned good is captured here like any other.
+      //
+      // 3. ⭐ Coin born in a circle (money-sweep D9) is the circle's money: it
+      //    never reached the field ledger, so a record that kept it would
+      //    bring it back as field coin nobody issued.
       const contents = container.getContents().filter((item) => {
         if (MixinApi.isHasInteractive(item)) return false;
         if (MixinApi.isBehaved(item)) return false;
+        if (MixinApi.isCash(item) && item.getCircleScope() !== null) return false;
         return true;
       });
       const entries: ContentEntry[] = contents.map((item) => {
@@ -900,7 +905,13 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       // its contents: dropping them on the floor as well would be two of
       // everything once it comes back (a signed-out body, D30). A person it
       // happens to hold is nobody's contents and still steps out.
-      const dormant = MixinApi.isPersistable(host) && host.shouldPersist();
+      // ⭐ A host REVERTING to its record is dormant too (money-sweep D11): a
+      // dead body restored at a relog and reverted spilled its whole record
+      // onto the floor beside the corpse that already had it. Its record
+      // stands when it has a key; a guest (no record, never keyed) still
+      // spills what it held.
+      const dormant =
+        MixinApi.isPersistable(host) && (host.shouldPersist() || host.getPersistenceKey() !== null);
       // ⚠ Whoever stands around this host took command sources from it and from
       // everything it holds. Say so while it still knows what that is: found by a
       // census of a live heap, a bystander's stack keeping every signed-out body's
@@ -922,6 +933,11 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
             if (MixinApi.isPersistable(host) && MixinApi.isChattel(item) && item.isStamped()) {
               item.keepTitleThroughDestruct();
             }
+            // ⚠ Its coin is NOT kept here: only a retire, which has just
+            // snapshotted the record, knows the record holds it
+            // (`PersistableApi.retire` marks it). A keyed host destructed any
+            // other way — a let ended, a provisional cell forgotten — may hold
+            // coin its record never saw, so the coin posts its write-off.
             StuffApi.destruct(item);
           }
         } catch (err) {

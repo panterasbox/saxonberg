@@ -34,6 +34,8 @@ import {
   installBankingHarness,
   teardownBankingHarness,
   col,
+  asModule,
+  DOOR_CALLERS,
 } from "../../banking/__tests__/banking-test-harness";
 import { Collections } from "../../../../backend/PersistenceManager";
 import { Body, Tool, withHands } from "../../slot/__tests__/carrying-fixture";
@@ -291,15 +293,75 @@ describe("contract lifecycle", () => {
     expect(await as(courier, () => ContractApi.claim(id))).toEqual({
       ok: true,
     });
-    expect(await as(rival, () => ContractApi.claim(id))).toMatchObject({
-      ok: false,
-      reason: expect.stringMatching(/isn't open/),
+    // ⭐ Somebody holds it: refused in words (money-sweep D3).
+    await expect(as(rival, () => ContractApi.claim(id))).rejects.toMatchObject({
+      reason: "job-already-claimed",
     });
     deliver();
     expect(await as(rival, () => ContractApi.complete(id))).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/isn't your claim/),
     });
+  });
+
+  it("⭐⭐ two completes of one bounty at once: one release, one refusal, escrow never negative (money-sweep D3, drive 3)", async () => {
+    const posted = await as(issuer, () =>
+      ContractApi.post(spec({ claimMode: "open-bounty" })),
+    );
+    const id = posted.ok ? posted.contractId : "";
+    deliver();
+    const outcomes = await Promise.all([
+      as(courier, () => ContractApi.complete(id)),
+      as(rival, () => ContractApi.complete(id)),
+    ]);
+    expect(outcomes.filter((o) => o.ok)).toHaveLength(1);
+    expect(outcomes.find((o) => !o.ok)).toMatchObject({ reason: expect.stringMatching(/closed/) });
+    expect((await balanceOfKey(COURIER)) + (await balanceOfKey(RIVAL))).toBe(REWARD);
+    expect(BankingApi.escrowBalanceOf(id).minor).toBe(0);
+    const settled = (await asSystem(() => ContractApi.eventsFor(id))).filter((e) => e.event === "settled");
+    expect(settled).toHaveLength(1);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐ one claimant completing twice at once is paid once", async () => {
+    const id = await postAndClaim();
+    deliver();
+    const outcomes = await Promise.all([
+      as(courier, () => ContractApi.complete(id)),
+      as(courier, () => ContractApi.complete(id)),
+    ]);
+    expect(outcomes.filter((o) => o.ok)).toHaveLength(1);
+    expect(await balanceOfKey(COURIER)).toBe(REWARD);
+    expect(BankingApi.escrowBalanceOf(id).minor).toBe(0);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐ two claims of one gig at once: one holds it and escrows once; the other is told it is claimed", async () => {
+    const posted = await as(issuer, () => ContractApi.post(spec()));
+    const id = posted.ok ? posted.contractId : "";
+    const outcomes = await Promise.allSettled([
+      as(courier, () => ContractApi.claim(id)),
+      as(rival, () => ContractApi.claim(id)),
+    ]);
+    expect(outcomes.filter((o) => o.status === "fulfilled" && o.value.ok)).toHaveLength(1);
+    const lost = outcomes.find((o) => o.status === "rejected") as PromiseRejectedResult | undefined;
+    expect(lost?.reason).toMatchObject({ reason: "job-already-claimed" });
+    expect(BankingApi.escrowBalanceOf(id).minor).toBe(REWARD);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100 - REWARD);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐ an abandon racing its own lapse breaches once: the stake reverts once", async () => {
+    const id = await postAndClaim();
+    gameNow += 49 * HOUR;
+    await Promise.all([
+      as(courier, () => ContractApi.abandon(id)),
+      ContractApi.openGigsOn(BOARD),
+    ]);
+    expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
+    const breached = (await asSystem(() => ContractApi.eventsFor(id))).filter((e) => e.event === "breached");
+    expect(breached).toHaveLength(1);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
   it("claim expiry: lazy breach reopens, reverts escrow, records — and writes no regard in code (tropes W4)", async () => {
@@ -436,7 +498,7 @@ describe("contract lifecycle", () => {
     const posted = await as(issuer, () => ContractApi.post(spec()));
     const id = posted.ok ? posted.contractId : "";
     // Funds move away between post and claim.
-    await BankingApi.drain(issuerAcct, Money.of(90, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain(issuerAcct, Money.of(90, BankingApi.compactCurrency())));
     expect(await as(courier, () => ContractApi.claim(id))).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/no longer fund/),
@@ -485,6 +547,31 @@ describe("contract lifecycle", () => {
     });
     expect(await balanceOfKey(COURIER)).toBe(REWARD);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐ Q3: nobody claims, fulfills or completes a bounty their own house posted", async () => {
+    const BUSINESS = "/world/test/business";
+    const DAVE = "/world/test/npc/dave";
+    const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+    const biz = makeStuffAtPath(() => new BusinessEntity(), BUSINESS);
+    biz.proprietorPath = DAVE;
+    biz.banksAt = BankingApi.defaultCustodianBank();
+    const dave = withHands(makeStuffAtPath(() => new Body(), DAVE));
+    const bizAcct = await BankingApi.ensureVenueAccount(biz.getAccountPath(), BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+    await BankingApi.mint(bizAcct, Money.of(100, BankingApi.compactCurrency()));
+    const bounty = await as(dave, () => ContractApi.post(spec({ asBusiness: true, claimMode: "open-bounty" })));
+    const exclusive = await as(dave, () => ContractApi.post(spec({ asBusiness: true })));
+    const bountyId = bounty.ok ? bounty.contractId : "";
+    const exclusiveId = exclusive.ok ? exclusive.contractId : "";
+    const own = { ok: false, reason: "you can't claim your own gig" };
+    expect(await as(dave, () => ContractApi.claim(exclusiveId))).toEqual(own);
+    ContainmentApi.move(dave as never, bar);
+    deliver();
+    expect(await as(dave, () => ContractApi.fulfill(bountyId))).toEqual(own);
+    expect(await as(dave, () => ContractApi.complete(bountyId))).toEqual(own);
+    // Nothing left the house's escrow; a stranger still can.
+    expect(BankingApi.escrowBalanceOf(bountyId).minor).toBe(REWARD);
+    expect(await as(courier, () => ContractApi.complete(bountyId))).toEqual({ ok: true, paidMinor: REWARD });
   });
 
   it("an unbanked player completer is refused before the terminal flip", async () => {
