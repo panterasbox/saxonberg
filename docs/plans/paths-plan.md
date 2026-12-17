@@ -781,7 +781,7 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   `events` ledger). Surprise: every unit test that appoints at a reviewed seat now needs the kept fake
   (`lib/document/__tests__/kept-fake.ts`); the wiki-spoiler snapshot had been stale since W1.
 
-**W3 — groups by path.** *Implements D5, D6, S6. Needs Q3.* **✅ done (see the W3 commit)**
+**W3 — groups by path.** *Implements D5, D6, S6. Needs Q3.* **✅ done (0d3f4b8665)**
 1. `content/kinds/group.yaml`; `GroupLogic` and the managed provider onto documents; `GroupRegistry` routing;
    `ParcelOwner`'s `group { path }` and `office { office }`; `AccessRegistry`'s dispatch; delete `Group`,
    `GroupOwner`, `schema/groups.yaml`, every `managed:` site in Grounding.
