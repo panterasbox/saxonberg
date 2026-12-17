@@ -91,10 +91,11 @@ export interface Soul {
    */
   tellOf(subject: Stuff): TellAnswer;
   /**
-   * ⭐ Your plain post reached `readers` (species W6, D15): with
+   * ⭐ Your plain post reached `readers`, or you and they met by a join
+   * (species W6, D15; the 2026-12-16 ruling): with
    * `social.autoIntroduceChannels` on, each one who does not know you
    * learns your name, sourced `channel`. The channel calls it with the
-   * readers who ACCEPTED the line (past the mute and the ignore filters).
+   * readers its one rule admits (past the mute, ignore and block filters).
    */
   introduceOnChannel(readers: readonly Stuff[]): void;
 }
@@ -189,9 +190,10 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         type: SettingTypes.Boolean,
         default: true,
         description:
-          'When on, your first plain post on a channel introduces you to ' +
-          'each reader who does not know you yet, so they learn your name. ' +
-          'A post made with --anon never introduces you.',
+          'When on, joining a channel (or coming online in one you joined) ' +
+          'and your first plain post there introduce you to each reader ' +
+          'who does not know you yet, so they learn your name. A post made ' +
+          'with --anon never introduces you.',
       },
     ];
 

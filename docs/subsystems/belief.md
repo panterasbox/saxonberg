@@ -187,6 +187,15 @@ sighting). All triggers funnel through it.
   newcomers) and by `Mobile.autoIntroduceOnArrival` for players who set
   `social.autoIntroduce`. So you learn the bartender's name by walking in,
   and speech then renders it. See [npc-dialogue.md](./npc-dialogue.md).
+- **A channel** (species W6 + the 2026-12-16 ruling): a plain post, a
+  `chat join` (both ways) and a login (rejoining the channels you joined)
+  call `SoulMixin.introduceOnChannel`, by each introducer's
+  `social.autoIntroduceChannels`, sourced `learned: 'channel'` — never
+  over a `met` or `told` record, and a reader who ignores or blocks the
+  introducer learns nothing. A channel-only name still leaves the person a
+  stranger to the *strangers* rule (`metInPerson`). Leaving a channel
+  unlearns nothing. The rule and its costs: [chat.md](./chat.md)
+  § Introductions.
 - **Repeat-perception**: `LookController` fires `learnIdentity(actor,
   target, null)` for each perceived being on the look chokepoint (never in
   `describe`). First sight creates a null-`knownAs` stranger record; later

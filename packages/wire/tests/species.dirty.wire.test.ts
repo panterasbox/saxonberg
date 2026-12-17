@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ The species drive — the exit criterion for the species build (its
- * blocking drive, 19 steps: 1–16 with 6b, 10b and 10c; the requirements are
+ * blocking drive, 20 steps: 1–16 with 6b, 10b, 10c and 10d; the requirements are
  * docs/requirements/species-requirements.md § The drive, the staging is
  * docs/plans/species-plan.md § Test & gate strategy).
  *
@@ -173,7 +173,7 @@ async function until(probe: () => Promise<boolean>, ms = 30_000, every = 1_500):
 const frames = (s: Session): string => squash(s.allFrames().map((f) => String(f.body ?? '')).join('\n'));
 
 /**
- * ⭐ B2 — prove a checkpoint can fail: `SPECIES_B2=5,6,8,10b,10c,11,13` (or
+ * ⭐ B2 — prove a checkpoint can fail: `SPECIES_B2=5,6,8,10b,10c,10d,11,13` (or
  * `all`) breaks the thing each named step asserts, so the step must go red.
  * Never set in a real run.
  */
@@ -435,20 +435,33 @@ suite('5–9 · a creature named only as far as you can tell it', () => {
   }, 120_000);
 });
 
-/* ───────────────────────── 10–10c: channels ───────────────────────── */
+/* ───────────────────────── 10–10d: channels ───────────────────────── */
 
-suite('10–10c · a channel names no species, and introduces you by default', () => {
+suite('10–10d · a channel names no species, and introduces you by default', () => {
   const NAME = `sp${Date.now().toString(36).slice(-6)}`;
   /** The channel's path (a subject made in the poster's home), set once made. */
   let CH = NAME;
   let poster: Session;
   let reader: Session;
   let posterName = '';
+  /** 10b's second poster, with the setting off. */
+  let quiet: Session;
+  /** 10d's stranger, standing beside the reader, who joins the channel. */
+  let stranger: Session;
 
   beforeAll(async () => {
+    // ⚠ Everyone who joins later is made BEFORE the channel: a join (and a
+    // login into a joined channel) introduces both ways now, so each step
+    // stages who knows whom before its own act.
     poster = await person('poster', SHAFT_HEAD);
     reader = await person('reader', HALL);
+    quiet = await person('quiet', SHAFT_HEAD);
+    stranger = await person('stranger', HALL);
     posterName = poster.handle;
+    // The poster stays unknown through the reader's join, so 10b's post is
+    // the act that introduces them (10b turns the setting back on).
+    expectOk(await poster.cmd('settings set social.autoIntroduceChannels false'));
+    expectOk(await quiet.cmd('settings set social.autoIntroduceChannels false'));
     const made = await poster.cmd(`subject make ${NAME}`);
     expectOk(made);
     CH = /Made (\/home\/\S+)/.exec(plain(await made.said()))?.[1]?.replace(/[.,]$/, '') ?? NAME;
@@ -456,7 +469,11 @@ suite('10–10c · a channel names no species, and introduces you by default', (
     expectOk(await poster.cmd(`title readers ${CH} public`));
     expectOk(await poster.cmd(`chat on ${CH}`));
     expectOk(await poster.cmd(`chat anonymity ${CH} permit`));
+    // The stranger is tuned in by default (a public subject): tuned OUT
+    // before the reader joins, or that join would introduce them (10d's).
+    expectOk(await stranger.cmd(`chat leave ${CH}`));
     expectOk(await reader.cmd(`chat join ${CH}`));
+    expectOk(await quiet.cmd(`chat join ${CH}`));
   }, 180_000);
 
   it('10 · `--anon` as a player reads *Someone:*; as an NPC (the smith), *A smith:* [staged]', async () => {
@@ -496,17 +513,15 @@ suite('10–10c · a channel names no species, and introduces you by default', (
   }, 180_000);
 
   it('10b · a first plain post introduces the poster; the reader then knows them in a room; the setting off reads *Someone* [player]', async () => {
-    // The setting off first, with a second poster nobody knows.
-    const quiet = await person('quiet', SHAFT_HEAD);
-    expectOk(await quiet.cmd(`chat join ${CH}`));
-    expectOk(await quiet.cmd('settings set social.autoIntroduceChannels false'));
+    // The setting off first, with a second poster nobody knows (it joined
+    // with the setting off, so the join introduced nobody).
     reader.clearCaptures();
     expectOk(await quiet.cmd(`chat ${CH} Is the bar open?`));
     expect(await until(async () => /Is the bar open\?/.test(frames(reader)), 10_000)).toBe(true);
     note(`10b: setting off → ${frames(reader).slice(0, 200)}`);
     expect(frames(reader)).toMatch(/Someone\s*: Is the bar open\?/);
     // The default: on.
-    if (breaks('10b')) expectOk(await poster.cmd('settings set social.autoIntroduceChannels false'));
+    if (!breaks('10b')) expectOk(await poster.cmd('settings set social.autoIntroduceChannels true'));
     reader.clearCaptures();
     expectOk(await poster.cmd(`chat ${CH} Is the bar open?`));
     expect(await until(async () => /Is the bar open\?/.test(frames(reader)), 10_000)).toBe(true);
@@ -535,6 +550,24 @@ suite('10–10c · a channel names no species, and introduces you by default', (
     } finally {
       await reader.cmd('notify remove strangers').catch(() => undefined);
     }
+  }, 180_000);
+
+  it('10d · a stranger joins a channel the reader is tuned to; each then knows the other in a room [player]', async () => {
+    // Side by side in the hall since before the channel, and never
+    // introduced: neither reads the other's name.
+    const strangerName = stranger.handle;
+    const readerName = reader.handle;
+    const before = await read(reader, 'look');
+    note(`10d: before the join → ${before.slice(0, 400)}`);
+    expect(before).not.toMatch(new RegExp(strangerName, 'i'));
+    if (breaks('10d')) expectOk(await stranger.cmd('settings set social.autoIntroduceChannels false'));
+    expectOk(await stranger.cmd(`chat join ${CH}`));
+    const seen = await read(reader, 'look');
+    note(`10d: the reader after the join → ${seen.slice(0, 400)}`);
+    expect(seen).toMatch(new RegExp(strangerName, 'i'));
+    const back = await read(stranger, 'look');
+    note(`10d: the stranger after the join → ${back.slice(0, 400)}`);
+    expect(back).toMatch(new RegExp(readerName, 'i'));
   }, 180_000);
 });
 

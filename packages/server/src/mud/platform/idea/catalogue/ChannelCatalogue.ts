@@ -334,11 +334,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // before each reader's render, so the first line already names them.
     // `--anon` never introduces, and delivery is untouched here either
     // way: dropping a line by omission would unmask an anonymous author.
-    if (opts?.anonymous !== true && MixinApi.isSoul(speaker)) {
-      speaker.introduceOnChannel(
-        audience.filter((a) => !(MixinApi.isContacts(a) && (a.ignores(speaker) || a.blocks(speaker)))),
-      );
-    }
+    if (opts?.anonymous !== true) this.introduceTo(speaker, audience);
     const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
     const reactionScope = `channel:${channelId}`;
     // The speaker opens the line, so a handle reads with its capital
@@ -529,11 +525,17 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     return { tunedIn: sub.followed, muted: sub.mutedSurfaces.includes('open-chat') };
   }
 
-  public setSubscription(
+  /**
+   * Set a player's chat subscription. ⭐ Tuning in (`chat join`) is a
+   * JOIN: the joiner and the channel's audience introduce themselves to
+   * each other ({@link introduceJoiner}). Leaving does nothing — nobody
+   * forgets a name because somebody stopped listening.
+   */
+  public async setSubscription(
     avatar: Avatar,
     channel: Subject,
     next: Partial<ChannelSubscription>,
-  ): ChannelSubscription {
+  ): Promise<ChannelSubscription> {
     const path = channel.getPath();
     const current = subscriptionsOf(avatar, path);
     const muted = new Set(current.mutedSurfaces);
@@ -543,7 +545,68 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       followed: next.tunedIn ?? current.followed,
       mutedSurfaces: [...muted],
     });
+    if (next.tunedIn === true) await this.introduceJoiner(avatar, channel);
     return this.getSubscription(avatar, channel);
+  }
+
+  // --- Introductions (species W6, D15; the owner's 2026-12-16 ruling) ---
+
+  /**
+   * ⭐ `joiner` joins `channel`'s audience: with their own
+   * `social.autoIntroduceChannels` on, every audience member who does not
+   * know them learns their name; and each member whose own setting is on
+   * is learned by the joiner. A joiner who is not in the audience (the
+   * channel muted, or not tuned in) exchanges nothing. Sourced `channel`,
+   * no line and no event; only a MISSING name is written.
+   *
+   * The audience is the REGISTRY avatars (see {@link audienceFor}), so the
+   * joiner is found in it by identity. NPCs are not in a channel's
+   * audience, so they neither learn nor are learned here.
+   */
+  private async introduceJoiner(joiner: Stuff, channel: Subject): Promise<void> {
+    const key = joiner.getIdentityPath();
+    if (!key) return;
+    const audience = await this.audienceFor(channel);
+    const self = audience.find((a) => a.getIdentityPath() === key);
+    if (self === undefined) return;
+    this.introduceTo(self, audience);
+    for (const member of audience) {
+      if (member !== self) this.introduceTo(member, [self]);
+    }
+  }
+
+  /**
+   * ⭐ Coming online is joining again every channel `avatar` JOINED — a
+   * stored subscription that follows it (`chat join`, `subject follow`) and
+   * has not muted it — one pass per login, from the session's start.
+   *
+   * ⚠ Not the channels followed only by DEFAULT (every subject you may
+   * read): the seeded public channels (`help`, the floor) would make every
+   * person online known to every other at each login, and a name is
+   * something you learn by an act. Whether you may still read it is
+   * {@link introduceJoiner}'s audience question.
+   */
+  public async introduceOnLogin(avatar: Avatar): Promise<void> {
+    for (const path of avatar.subscribedSubjectPaths()) {
+      const stored = avatar.getSubjectSubscription(path);
+      if (stored?.followed !== true || stored.mutedSurfaces.includes('open-chat')) continue;
+      const channel = await SubjectApi.subjectAt(path);
+      if (channel !== null && channel.hasChat()) await this.introduceJoiner(avatar, channel);
+    }
+  }
+
+  /**
+   * ⭐⭐ THE rule of who learns `introducer`'s name from a channel — a post,
+   * a join and a login all ask it. Of `readers` (already the audience: may
+   * read, tuned in, not muted), one who ignores or blocks the introducer
+   * learns nothing; the introducer's own setting, the name and the
+   * already-known check are {@link Soul.introduceOnChannel}'s.
+   */
+  private introduceTo(introducer: Stuff, readers: readonly Stuff[]): void {
+    if (!MixinApi.isSoul(introducer)) return;
+    introducer.introduceOnChannel(
+      readers.filter((r) => !(MixinApi.isContacts(r) && (r.ignores(introducer) || r.blocks(introducer)))),
+    );
   }
 
   // --- Lifecycle: light / promote / anonymity -----------------------

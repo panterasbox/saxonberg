@@ -183,6 +183,40 @@ to a private channel or handle is flagged `private` on its
 `card-opened`/`card-touched`. Both are what a streamer's client redacts on
 air — the server says which; the client never guesses from a topic.
 
+## ⭐ Introductions — a post, a join, a login (species W6 + the 2026-12-16 ruling)
+
+A channel introduces people to each other by `social.autoIntroduceChannels`
+(on by default, `SoulMixin`'s): a reader who does not know you learns your
+name, sourced `learned: 'channel'` ([belief.md](./belief.md) § Recognition
+triggers). Three moments, ONE rule:
+
+- **A plain post** introduces its speaker to the audience that takes the
+  line (`--anon` never introduces).
+- **A join** (`chat join` — any `setSubscription` that tunes in)
+  introduces BOTH ways: the joiner to every audience member, by the
+  joiner's setting; each member to the joiner, by the member's own.
+- **Coming online** (`Avatar.announceSessionPresence`, a fresh login, not
+  a reconnect or a circle's return; fire-and-forget) is joining again every
+  channel you JOINED — a stored subscription that follows it and has not
+  muted it. ⚠ Not the channels followed only by default: the seeded
+  public ones (`help`, the floor) would make everybody online known to
+  everybody at every login, and a name is learned by an act.
+- **Leaving does nothing** — no name is unlearned, no line.
+
+The rule is `ChannelCatalogue.introduceTo(introducer, readers)`: the
+readers are the audience (`audienceFor` — may read, tuned in, not muted),
+less anyone who **ignores or blocks** the introducer; the introducer's
+setting, a name to give and the already-known check are
+`SoulMixin.introduceOnChannel`'s. A joiner not in the audience (muted, or
+tuned out) exchanges nothing. No visible line and no event — it is memory,
+not news. Only a MISSING name is written (`recognizes` is an in-memory read
+of a hydrated store, so the check costs nothing; each write is one
+write-through record). A join costs one `audienceFor` (one readers question
+per online avatar on a private subject, none on a public one) plus 2N
+in-memory recognition reads; a login, one per joined channel. A channel
+learning never overwrites a `met` or `told` record. NPCs are not in a
+channel's audience, so they neither learn nor are learned here.
+
 ## Verb shape and the fallthrough flag
 
 `chat` is one verb with two grammars. Management subcommands
