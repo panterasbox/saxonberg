@@ -1928,4 +1928,21 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
   (OBS / ticker lines) and `stream-arrival` 8/9 (`apps install rodney on phone`) — not standing surfaces.
   **Not run:** `capital-month.soak`, `sugar.soak`, `moderation-go-live.soak` (soak lane).
 - **No `.suite/drive-green`**: step 19 is not fully green.
+- **The three red re-runs, diagnosed (2026-12-17) — none is this branch's; no code changed.**
+  `eternal-city` (clean run 15/19; the 10/19 run lost 12a to a dialogue flake, *"Remy is busy with someone else"*,
+  and cascaded) and `economic-bootstrap` (3/14: 4a, 4b, 5 green) match **master `aff2e211bf` step for step** —
+  measured by money-sweep W9 on fresh worlds (eternal-city 15/19, the same four red: 10, 11, 12c, 12d;
+  economic-bootstrap 3/14, the same steps) and filed as #343: NPCs who are cold do not work (the farm hand at the
+  baths → economic-bootstrap 2, cascading 3, 6–12; the Market Street carter shivering → eternal-city 10, 11),
+  `put keg in truck` declined (12c, 12d follows). Step 1's *"no coin"* is a stale read: the Note IS issued and
+  disbursed on this branch (`bank_ledger`: `arrival` withdraw of 20 after the `perpetual` mint) — the test's
+  `[keyword.coin]` read is what !887 replaces with a read by value. !887 (build/money-sweep) fixes the money and
+  test-side halves and is unmerged. The branch touches none of those paths (`fends`, `hauls`, the truck, char-gen,
+  `issueNote`/`disburse`); W11's restock and ParLine changes are amounts, not posting. *"There's no job board
+  here"* is not from these files at all: it is Dave's own restock in this drive's testbed world (no board in its
+  bar), which W13-1 routes around. `front-page-sources` 9/11 is a stale drive since archive W1 (`3640522853`,
+  2026-12-06): step 5 has the founder's FIRST character assign the Archivist after step 3 made the SECOND the
+  Compact character (and so the Prime Minister); master's `appointerRefusal` already answered `office-not-appointer`
+  before the Compact-character check — the run's received reason, exactly. W4 kept that order; step 6 cascades.
+  Test-side fix for its owner: step 5–6's `office assign`/`vacate` from `founder1`.
 
