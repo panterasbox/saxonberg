@@ -6,7 +6,7 @@ descriptors and the Studio's catalogue (W1); the Moderators' Guild's ad (W2); th
 and every pack that requires a group today (W3); the app store, the formations and the trade packs' Disciplines (W4);
 the five corpo packs' marks (W5); a guild office and the Compact's three Speakers (W6); the Compact's court, the
 floor's bills and the show's polls (W7); a members-only job board in the guild's members' room (W8); one local legal
-parameter on Market Street (W9); the guild's handbook in the wiki (W10); the locality tree (W11, tentative).
+parameter on Market Street (W9); the guild's handbook in the wiki (W10); the locality tree (W11), kept by the Surveyor General.
 
 **Scope estimate:** twelve waves (W0–W11) in three stages; a blocking drive of 40 steps; packs touched — platform,
 compact-law, saxonberg, eternal-city, arcana, the five corpo packs, test-fixtures, and every pack that requires a group
@@ -181,10 +181,23 @@ unchanged**. The reuse ledger for the plan is the path audit's own table; the pl
 - A page answers at `/wiki/<ns>/<slug>`. Its id stays its identity, and old names redirect.
 - A guild may hold `/wiki/<guild>` by title as its handbook. Edit rights there follow the guild's group.
 
-### W11 — Localities as their own tree *(tentative — see Open for the owner)*
-- The locality (address) tree becomes its own branch of the document store, with each locality a node in it.
-- A place still names its address.
-- The tree has its own title and its own management, separate from the pen over `/world`.
+### W11 — The locality tree, kept by the Surveyor General *(owner: "yes to both, call it the Surveyor General")*
+- The locality (address) tree gets **its own root, `/address/…`**, each locality a node in it at its address
+  (`/address/market-street`, `/address/lounge`). A place still names its address.
+- ⚠ **Localities stay rows, not documents** — a locality acts (it settles the street lighting each night, resolves the
+  treasury that pays, carries the weather pin and the government key), and a thing that acts is a row
+  (records-as-documents). The owner's *"its own branch"* is met by the root and its title, not by the store.
+- ⭐ **A new Compact office, the Surveyor General**, holds title over `/address`. Only that seat may add, move or
+  re-bound a locality. The owner: *"one person determining the locality tree is probably a good thing to keep it
+  balanced and representative of the game's topology. something like a postmaster general but for more than just
+  the post."*
+- **Redrawing the tree is a governance act**, because a locality decides which government's law covers a place, who
+  funds its lighting and which treasury pays. So (lens 7): the **criterion** is the game's actual topology; the
+  **appeal** is to the court, like any official's act; the **entrenchment** is statute — the office is established by a
+  line in the Compact's law and appointed by the Prime Minister, as the ministers are.
+- **What it buys:** the pen over the map in one accountable seat, separate from the pen over `/world` (who builds a
+  place is not who decides which town it belongs to); the CMS shows the tree as a tree; a pack ships its localities
+  under `/address`. Today the launch world has two localities (the Lounge, Market Street) and the test fixtures 23.
 
 ## Non-goals
 
@@ -247,7 +260,7 @@ pen would let anyone edit a firm's mark. The owner ruled *"Under the owner."*
   at `/wiki/main/<species>` too.
 - **The Moderators' Guild's roll** is derived today from appointed hires on its membership seat, and the guild's body
   counts that. W3 makes `/guild/moderators/members` the roll. These must be **one roll**, not two that drift apart.
-  Recommendation in the Open list.
+  The owner ruled: the group is the roll.
 - **Every pack that requires a group by name**: platform, saxonberg, saxonberg-lounge, arcana, energy, exchange,
   residence, water, transport, tpa, ground, trade-fishing, test-fixtures, and the five corpo committees owned by the
   Registrar's office. Each moves to a path. `wiki-editors`, which holds the `/wiki` parcel, moves too.
@@ -490,7 +503,7 @@ An install log, seen by an author: `trade-x: archetype "taproom" is already ship
 | a local legal value | at the place's path, named by its key |
 | a wiki page | `/wiki/<ns>/<slug>`; the guild's namespace `/wiki/moderators-guild` |
 | a descriptor bank | `<pack root>/descriptor-banks/<name>` |
-| the locality tree | `/address/<prefix>…` (W11, tentative) |
+| the locality tree | `/address/<prefix>…`, title held by the **Surveyor General** (`/compact/offices/surveyor-general`) |
 
 ### Defaults and settings
 
@@ -513,11 +526,13 @@ An install log, seen by an author: `trade-x: archetype "taproom" is already ship
 | fill an office under a body | what the office row's `appointedBy` names within that body |
 | hold a Compact office or seat | only an account's Compact character (the `/compact` declaration) |
 | end a jury vote | the court; end a show poll: whoever asked it; ask a show poll: the show's holder |
-| set a board's rules | the pen over the place the board stands in (recommendation — Open) |
+| set a board's rules | the pen over the place the board stands in (owner ruled) |
 | post on a members-only board | members of its group; the posting fee goes to the board's holder |
 | set a local legal value | that place's enactment, within the key's bound; Market Street's is the Minister of Finance's order, because the Compact holds the ground |
 | register or edit a mark | the owner's pen |
 | edit in a guild namespace | members of the guild's roll |
+| add, move or re-bound a locality | the Surveyor General (title over `/address`); appealable to the court |
+| appoint the Surveyor General | the Prime Minister |
 
 There are no new prices. The members' board ships with no fee.
 
@@ -585,19 +600,19 @@ by the path's readers, and **no ballot ever appears**.
 
 ## Surface decisions
 
-### Is the guild's roll the group, or the hires? *(recommendation — Open 3)*
+### Is the guild's roll the group, or the hires? *(owner ruled — 3)*
 The question: today the roll is derived from appointed hires, and the slate makes the roll a group. The answer: **the
 group is the roll.** Admission through the ad is the act that adds you to the group. The authority that admits is the
 pen holder at the guild's path, the Guild Master, so the two cannot disagree. The hire stays the record of how you
 came in. The reasoning, from lens 7: one roll, one criterion, one pen. Two rolls that can drift break the body's
 count.
 
-### Who sets a board's rules? *(recommendation — Open 1)*
+### Who sets a board's rules? *(owner ruled — 1)*
 The answer: **the pen over the place the board stands in.** The guild's board in the guild's room is the guild's. A
 board in a public square is its square's holder's. The reasoning: a board is a thing in a place, and a thing in a
 place is governed by that place's title, as a door is. Lens 7 says to name the criterion, and this one already ships.
 
-### Which local value ships? *(recommendation — Open 4)*
+### Which local value ships? *(owner ruled — 4)*
 The answer: **Market Street's sales tax, 5%**, against the realm's 8%, inside a 0–15% range the Treasury and Credit
 Act declares. The reasoning: sales tax is a shipped legal parameter that the clause already cites and the shops
 already collect, at the venue. Market Street's self-service shops sell every day. A range is the bound kind the slate
@@ -747,13 +762,22 @@ Run on a freshly booted world.
 38. Alice: `wiki edit moderators-guild:handbook …` saves. Carol is refused, naming the guild. Anyone reads the page.
     — instant · player
 
+**W11 — the locality tree**
+38a. `office list` shows the **Surveyor General**, appointed by the Prime Minister. The PM: `office assign dana
+     surveyor-general`. — instant · player
+38b. Dana opens `/address` in the CMS and adds a locality, `/address/market-street/guild-row`, covering the guild
+     hall's street. `government` in the guild hall now names it. Alice (no seat) tries the same edit and is refused,
+     naming the Surveyor General. — instant · player
+38c. At night on Market Street, `look` reads the street lit as before (the locality still settles its lighting from its
+     new root). — short · player
+
 **Everything, back**
 39. In the CMS, browse `~/groups`, `/guild/moderators`, `/compact/court`, `/compact/show`, `/corpo/veshko/brands`,
     the members' board's gigs, Market Street's local value and `/wiki/moderators-guild`. Each item is shown or refused
     by its readers. — instant · player
 40. **Restart the world.** Read every one back: `cd` lands home, the two `stargazers` groups and the subject's readers,
     the guild's roll with Alice and Bob, Bob's hire, Alice as Guild Clerk, the Speaker, case 1 and its jury, the show
-    poll's totals, gig 1 claimed by Bob, Market Street's 5%, the handbook's revision, and the boot log showing any
+    poll's totals, gig 1 claimed by Bob, Market Street's 5%, the handbook's revision, Dana as Surveyor General and the new locality, and the boot log showing any
     dropped stale indexes. — short · player
 
 ### Soak drive
@@ -793,33 +817,23 @@ Run on a freshly booted world.
 - After a restart, all of the above reads back unchanged.
 - The CMS shows each new branch under its owner, gated by the path's readers.
 
-## Open for the owner
+## Owner rulings on the open items (2026-12-17)
 
-1. **Whose pen governs a job board?** A board is a thing in a place. **Recommendation:** the title over the place it
-   stands in. The guild's board is the guild's, and a board in a public square is the square's holder's, as for a
-   door.
-2. **Syntax this doc had to invent**, each following the bodies' `--in` rule or an existing option shape. Confirm or
-   correct:
-   `office list|assign|vacate … --in <body>` · `court … --in <court>` · `poll … --in <parent>` (default the show) ·
-   `house application <#> at <org>` · `treasury set <row> <value> --at <place>` · `government`'s *Local law here*
-   line as the public read of a local value · `group make <path>` · `wiki /wiki/<ns>/<slug>` as a page name.
-3. **The guild's roll: one roll.** **Recommendation:** the group at `/guild/moderators/members` *is* the roll. Admission
-   through the ad adds you to it, and the hire stays the record of how you came in. The roll is no longer derived
-   from hires.
-4. **The first local legal parameter.** **Recommendation:** Market Street's sales tax at 5%, set by the Minister of
-   Finance's order, because the Compact holds Market Street. The Treasury and Credit Act gets a bound of 0–15%. The
-   alternative is a Saxonberg value, but no Saxonberg shop sells yet.
-5. **The guild's first office.** **Recommendation:** the **Guild Clerk**, at `/guild/moderators/offices/clerk`,
-   appointed by the Guild Master, players only. It keeps the guild's rules and record. The charter would need a line
-   establishing it.
-6. **The show subject's path.** **Recommendation:** `/compact/show`, held by the Prime Minister's office (the stream is
-   the PM's), with polls asked by its holder. It moves with the show pack when that carve-out happens.
-7. **W11 — localities as their own tree: tentative, confirm before it is planned.** Your words: *"the address tree is
-   its own thing, but we may want to express that tree as its own branch in the documents collection. separate from
-   the place's pen the locality tree gets its own management."* What it costs: about **25 locality rows** move to a
-   new branch (`/address/<prefix>…`) with its own title, and about **210 address lines** in content are re-checked (a
-   place keeps naming its address). The Locality rows' own management, meaning who may add a town to the tree, is a
-   new pen to decide. If it is confirmed, it rides this build's stage 3. If not, it goes back to a slate.
+The owner took every recommendation (*"yes to both"*):
+
+1. **A job board's rules are set by the pen over the place it stands in** — as for a door.
+2. **The invented syntax stands:** `office list|assign|vacate … --in <body>` · `court … --in <court>` · `poll … --in
+   <parent>` (default the show) · `house application <#> at <org>` · `treasury set <row> <value> --at <place>` ·
+   `government`'s *Local law here* line · `group make <path>` · `wiki /wiki/<ns>/<slug>` as a page name.
+3. **One roll:** the group at `/guild/moderators/members` *is* the guild's roll; the hire is the record of how you came in.
+4. **The first local legal parameter:** Market Street's sales tax at 5%, set by the Minister of Finance's order; the
+   Treasury and Credit Act bounds it at 0–15%.
+5. **The guild's first office:** the Guild Clerk at `/guild/moderators/offices/clerk`, appointed by the Guild Master,
+   players only; the charter gains a line establishing it.
+6. **The show subject:** `/compact/show`, held by the Prime Minister's office.
+7. **W11 is in:** the locality tree under `/address`, its rows still rows, kept by a new Compact office, the
+   **Surveyor General** (appointed by the PM; the statute gains a line establishing it). The owner on the gain: *"only
+   if it's getting us something"* — what it gets is the pen over the map in one accountable seat (W11 above).
 
 ## Cross-references
 
