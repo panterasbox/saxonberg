@@ -17,7 +17,11 @@
 > (the faucet/sink statement · the census · the docket · the log digest) ·
 > the agent-session principal · the fiat-phase handover record · ⭐ **dockets** (Part 8: how a
 > player reaches each office — bugs to engineering via GitLab, typos to the content's author,
-> ideas to the legislature, complaints to the courts; one filing shape for all)
+> ideas to the legislature, complaints to the courts; one filing shape for all) ·
+> ⭐ **the Ministry of Engineering** (Part 9: one holder for the platform's code — `/lib`,
+> `/api`, the kernel's `/platform` code and the repository's merge rights — at
+> `/compact/executive/engineering`, headed by a Minister the PM seats and may dismiss;
+> Offices Act S.9; the rows and claims ride build-3's paths build)
 > **Size:** a build (the log + the tiers are Stage A and small; charters
 > and reports ride the institutions and bootstrap builds)
 
@@ -380,7 +384,7 @@ This is Part 6's *"the docket"* report given its intake.
 
 Art. V §4: *"a civil service of chartered institutions, each with a bounded mandate."* Each is a
 charter (Part 4) with its own docket, all held by the founder default at launch:
-**engineering** (bugs, the build cycle, deploys) · **order** (the mod committee, holds and
+**engineering** (bugs, the build cycle, deploys — the Ministry of Engineering, Part 9) · **order** (the mod committee, holds and
 enforcement; [moderation § 14a](./moderation-slate.md)) · **public service** (help, onboarding,
 later player volunteers like the MUD "newbie helpers") · the **central bank** and the **press
 office** (already exist) · the **treasury** (the Compact budget, where all real money goes;
@@ -390,6 +394,97 @@ office** (already exist) · the **treasury** (the Compact budget, where all real
 
 The owner: *"we'll have to deal with later after everything is figured out but probably one or two
 verbs with a buncha subcommands."*
+
+# Part 9 — The Ministry of Engineering **[DECIDED 2026-12-17 — the owner, except where marked]**
+
+> **Owner, 2026-12-17:** *"right now I've been building every line of code and content under my
+> authority as PM, but really we want a committee of people responsible for maintaining /lib/ and
+> /api/ and /backend/ etc. how we carve up all this platform code is a problem to solve later, but at
+> the very least lets treat it all as one big block that's then owned by some executive committee."*
+
+## What path addressing showed
+
+- **Title is the pen**, and an organization's title follows its appointing seat (the Ministry of
+  Trade, the Capital House, the Receivership, the Archive). A code file asks for **wizard AND title**
+  over its path ([access.md § The code-trust lockdown](../../subsystems/access.md)).
+- ⚠ **`/lib` and `/api` have no claim.** The platform pack claims `/platform`, `/world`,
+  `/compact`, `/home`, `/studio`, `/blueprints` and `/ops` for the executive, and nothing covers
+  the two kernel roots — so in the game nobody may write kernel substrate or an Api, the PM
+  included. `packages/server/src/backend`, the client, `types` and `tools` have **no path at all**.
+- ⚠⚠ **So the real pen over the platform is outside the game: merge rights on the repository's
+  master.** Under *always running, always debugged* a merge is a deploy. A committee holding title
+  over `/lib` while the merge button sits elsewhere would be theater — the out-of-game pen follows
+  the same holder, recorded the way `/ops` already records every pen outside the game.
+
+## The rulings
+
+1. **One block, one holder: the Ministry of Engineering** (`/compact/executive/engineering`), an
+   organization on the Ministry of Trade's pattern, **nested under its branch** the way the
+   legislature's are (`/compact/legislature/…`) — the owner, 2026-12-17. ⚠ The six executive
+   organizations that shipped flat (`/compact/trade`, `treasury`, `capital`, `archive`, `press`,
+   `constabulary`) are the inconsistency now; **moving them was decided 2026-12-17** (the owner: *"yes
+   move them"*) — all six go under `/compact/executive/` in build-3's paths build, one wave beside
+   the Ministry's (~138 files, ~199 refs, 3 law cites; the keys move, so it is a content reset at
+   deploy — normal before alpha, a migration after the public push). It holds the platform's code as one extent set: `/lib`,
+   `/api`, the kernel's code under `/platform`, and — as an `/ops` document — the repository's
+   maintainer roll and branch protection, which is the pen over everything with no path
+   (`backend`, client, `types`, `tools`, CI). **Packs keep their own maintainers**, as now.
+   *(invariant: one holder for the code; grain: the extent list)*
+2. **The name follows the office theme.** *Minister of Engineering* beside the Ministers of Trade
+   and Finance — not *Chief Engineer*, which is colloquial and military. ⭐ *Engineering* is the
+   operative word: the community's three channels are **#politics · #games · #engineering**, the
+   triad the design rests on, and the Ministry is the third leg made an office. *(title)*
+3. **The Prime Minister seats the Minister and may dismiss them** — `appointedBy: prime-minister`,
+   serving at the PM's pleasure like every minister. The PM leads the executive (IV.3) and answers
+   for how the law is carried out (III.6); a minister the PM cannot remove would split that.
+   *(invariant)* — *seating by the PM alone, with no confirmation, follows from the other
+   ministers' pattern; recorded as the default, not separately ruled.*
+4. **Archwizards are always plural, and the Minister of Engineering is meant to be one — but not
+   yet.** The owner, 2026-12-17: *"I may want to withhold archwizard status from the engineering
+   minister for a little while so all promotions go through me but eventually they'd probably be
+   the one making most of those calls."* So at launch the Minister holds the code's title and
+   **no** archwizard role: every wizard conferral goes through the PM. The end state is the seat
+   deriving it on every check, never stored, exactly as the PM's does — one Schedule line (S.9
+   gains *"and is an archwizard while seated"*) and one derivation, when the owner says. Not
+   built now. *(invariant: plural archwizards; grain: when the Minister's seat joins)*
+5. **The Ministry's members are appointed by the Minister**; membership is title, and code work
+   still asks the wizard credential. The credential and the seat stay separate: the wizard bar
+   ([wizard-bar-slate](./wizard-bar-slate.md)) says *may author code anywhere you hold title*,
+   the Ministry says *where*. *(invariant)*
+6. **The PM directs *what*, the Ministry owns *how*.** Priorities (the build list) are the PM's;
+   the pen is the Ministry's. When the PM must act inside the Ministry's extent without its head,
+   that is an [executive warrant](./executive-warrant-slate.md), never a standing pen.
+   *(invariant)*
+7. **Vacant at alpha, and nothing changes on day one.** With no Minister seated, the office's
+   duties rest with whoever appoints to it (Offices Act 2.3) — the PM. The difference is that the
+   pen is now **on the record as the Ministry's**, so the day a Minister is seated, it moves.
+8. **Carving the kernel is the Ministry's own business, later.** It subdivides its extent
+   (`/api/banking` to a money team, …) and organizes however it likes; the Compact asks it only the
+   committee slate's three questions (who speaks · who binds · is internal appeal exhausted —
+   [committee-slate § 2](./committee-slate.md)). Not designed now, deliberately.
+
+## The delegation ladder
+
+| phase | who holds the code's pen |
+|---|---|
+| **alpha** | the Ministry exists, unseated; the PM carries its duties, on the record |
+| **beta** (outside authors) | seat a Minister of Engineering; appoint the first wizard members; the repository's maintainer roll moves under the Ministry |
+| **later** | the Ministry subdivides the kernel into subsystem teams with their own maintainers |
+| **1.0** | the law charters the Ministry (IV.2); IV.6 keeps its members out of a second branch; the AGPL fork remains the final check ([measurement.md](../../measurement.md) tier B) |
+
+## What it owes, and where
+
+- **Law:** Offices Act **S.9** — *"The Minister of Engineering holds the platform's code, both in
+  the world and in the repository where it is kept."* (owner, 2026-12-17; the archwizard clause
+  held back per ruling 4).
+- **The rows and the code (build-3's paths build, sent 2026-12-17):** the office row and the
+  Ministry's organization row (`compact/offices/minister-of-engineering`,
+  `compact/executive/engineering`, on the Trade pair's pattern), the platform manifest's claims
+  over `/lib` and `/api` for the Ministry plus the boot entry an organization-held title needs. The
+  archwizard derivation for the Minister's seat is — ⚠ **not now** (ruling 4). ⚠ Claiming `/lib` and `/api` changes who may write kernel code in the game
+  (today: nobody) — it rides a build's verification, never a docs MR.
+- **The roll outside the game:** the repository's maintainers as an `/ops` document under the
+  Ministry — what the out-of-game pen is, who holds it, and how it moves when the seat does.
 
 # Open questions
 
