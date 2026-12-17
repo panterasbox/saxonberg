@@ -36,7 +36,7 @@ describe('Delegations', () => {
     const d = new Delegations([to('wren', 'mara')]);
     const follows = d.resolve('labor', [held('mara', 1)], NONE, ROLL, null);
     expect(follows.ballots).toContainEqual({ subject: '/p/wren', answer: 1, sinceS: 0, via: '/p/mara' });
-    expect(follows.carried).toEqual([{ delegate: '/p/mara', answer: 1, delegators: ['/p/wren'], uncounted: 0 }]);
+    expect(follows.carried).toEqual([{ delegate: '/p/mara', answer: 1, delegators: ['/p/wren'], uncounted: 0, share: 1, through: {} }]);
     const speaks = d.resolve('labor', [held('mara', 1), held('wren', 2)], NONE, ROLL, null);
     expect(speaks.ballots.filter((b) => b.subject === '/p/wren')).toEqual([held('wren', 2)]);
     expect(speaks.carried).toEqual([]);
@@ -45,7 +45,10 @@ describe('Delegations', () => {
   it('⭐ a chain follows through; conviction from the later of the position and every delegation on it', () => {
     const d = new Delegations([to('wren', 'mara', 50), to('mara', 'kes', 10)]);
     const r = d.resolve('labor', [held('kes', 2, 30)], NONE, ROLL, null);
-    expect(r.carried).toEqual([{ delegate: '/p/kes', answer: 2, delegators: ['/p/mara', '/p/wren'], uncounted: 0 }]);
+    // Wren named Mara, not Kes: the count line says *Wren (through Mara)*.
+    expect(r.carried).toEqual([
+      { delegate: '/p/kes', answer: 2, delegators: ['/p/mara', '/p/wren'], uncounted: 0, share: 1, through: { '/p/wren': '/p/mara' } },
+    ]);
     expect(r.ballots.find((b) => b.subject === '/p/wren')).toMatchObject({ answer: 2, sinceS: 50 });
     expect(r.ballots.find((b) => b.subject === '/p/mara')).toMatchObject({ answer: 2, sinceS: 30 });
   });
@@ -72,6 +75,6 @@ describe('Delegations', () => {
     const shares = r.ballots.filter((b) => b.via === '/p/ash').map((b) => b.share);
     expect(shares).toEqual([0.2, 0.2, 0.2]);
     expect(r.uncounted).toBeCloseTo(400); // 500 carried − 100
-    expect(r.carried[0]).toMatchObject({ delegate: '/p/ash', uncounted: 400 });
+    expect(r.carried[0]).toMatchObject({ delegate: '/p/ash', uncounted: 400, share: 0.2 });
   });
 });

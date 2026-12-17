@@ -3267,15 +3267,33 @@ export interface HouseFigures extends HouseNames {
    * Act`), the provision (`4.1`), its kind. Null for a bill seconded before
    * methods were stamped (by standing alone).
    */
-  method: { law: string; provision: string; kind: 'standing' | 'double-majority' | 'heads' } | null;
+  method: {
+    law: string;
+    provision: string;
+    kind: 'standing' | 'double-majority' | 'heads';
+    /** The share of the house's standing one delegate may carry, a whole percent (the law's cap) — null when none. */
+    delegationCap: number | null;
+  } | null;
   /** The heads for and against, where the method counts heads; null otherwise. */
   byHead: { yea: number; nay: number } | null;
   /** Which test the count fails now — null when it carries, or for an unstamped bill. */
   failedBy: 'standing' | 'head' | 'quorum' | null;
   /** The recused, by name, each with their measured stake (a whole percent) — null on a bill that changes nothing that pays. */
   recused: Array<{ name: string; stake: number | null }>;
-  /** Every delegate holding a position and whom they carry, by name; `uncounted` is what the cap scaled away. */
-  delegates: Array<{ name: string; side: 'support' | 'oppose'; carries: string[]; uncounted: number }>;
+  /**
+   * Every delegate holding a position and whom they carry, by name — each
+   * with the member they named themselves when their ballot came along a
+   * chain (`through`); `uncounted` is what the cap scaled away, `counts` the
+   * whole percent each delegation they carry counts at past the cap (null
+   * under it).
+   */
+  delegates: Array<{
+    name: string;
+    side: 'support' | 'oppose';
+    carries: Array<{ name: string; through: string | null }>;
+    uncounted: number;
+    counts: number | null;
+  }>;
   /** The standing carried past the delegation cap across the house, which counted for no position, whole. */
   uncounted: number;
 }

@@ -29,7 +29,7 @@ import { VoteApi } from '../../../../api/vote';
 import { Body } from '../../../../lib/governance/Body';
 import { BillLedger, type BillRecord, type SecondedEvent, type StampedMethod } from '../../../../lib/governance/BillLedger';
 import { CountingMethod, LawParameter } from '../../../../lib/governance/Law';
-import { Delegations } from '../../../../lib/governance/Delegations';
+import { Delegations, type DelegationEvent } from '../../../../lib/governance/Delegations';
 import type { HouseCount } from '../../../../lib/vote/HouseCount';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
@@ -279,9 +279,65 @@ describe('recuse and delegate — the acts (D38, D40)', () => {
       { n: 1, wipedWithAccounts: true, events: [{ kind: 'delegated', from: 'account:wren', to: 'account:juno', house: 'labor', atS: WEEK }] },
       { n: 1 },
     );
-    expect(await logic().delegate('nobody', [])).toEqual({ ok: false, reason: 'moderation-no-such-person', facts: { name: 'nobody' } });
+    expect(await logic().delegate('nobody', ['labor'])).toEqual({
+      ok: false,
+      reason: 'floor-no-such-delegate',
+      facts: { name: 'nobody', houses: 'Labor House' },
+    });
     // Never your own account.
-    expect((await logic().delegate('wren', ['labor'])).reason).toBe('moderation-no-such-person');
+    expect(await logic().delegate('wren', ['labor'])).toEqual({
+      ok: false,
+      reason: 'floor-no-such-delegate',
+      facts: { name: 'wren', houses: 'Labor House' },
+    });
+    // No one named: the view's shape.
+    expect((await logic().delegate('', ['labor'])).reason).toBe('shape-fall-through');
+  });
+
+  it('⭐ `bill delegate --clear` files one `cleared` per house followed in — none named, every one; none followed, none', async () => {
+    rigActs(billOf(METHODS));
+    const record = {
+      n: 1,
+      wipedWithAccounts: true,
+      events: [
+        { kind: 'delegated', from: 'account:wren', to: 'account:juno', house: 'labor', atS: 1 },
+        { kind: 'delegated', from: 'account:wren', to: 'account:juno', house: 'consumer', atS: 1 },
+      ],
+    };
+    vi.spyOn(proto() as never, 'delegationRecord' as never).mockImplementation((async () => record) as never);
+    vi.spyOn(proto() as never, 'delegationsOf' as never).mockImplementation((async () => new Delegations(record.events as DelegationEvent[])) as never);
+    const file = vi.spyOn(DocumentApi, 'fileInBody').mockResolvedValue('/compact/legislature/delegations/1');
+    expect(await logic().undelegate([])).toEqual({ ok: true, houses: ['Labor House', 'Consumer House'] });
+    expect(file.mock.calls[0]![2]).toEqual({
+      ...record,
+      events: [
+        ...record.events,
+        { kind: 'cleared', from: 'account:wren', house: 'labor', atS: WEEK },
+        { kind: 'cleared', from: 'account:wren', house: 'consumer', atS: WEEK },
+      ],
+    });
+    file.mockClear();
+    expect(await logic().undelegate(['capital'])).toEqual({ ok: true, houses: [] });
+    expect(file).not.toHaveBeenCalled();
+    expect((await logic().undelegate(['bogus'])) as { reason?: string }).toMatchObject({ reason: 'floor-no-such-house' });
+  });
+
+  it('⭐ `bill delegates` — whom you follow (by delegate, with the houses) and who follows you (by house)', async () => {
+    rigActs(billOf(METHODS));
+    const events: DelegationEvent[] = [
+      { kind: 'delegated', from: 'account:wren', to: 'account:juno', house: 'labor', atS: 1 },
+      { kind: 'delegated', from: 'account:wren', to: 'account:juno', house: 'consumer', atS: 1 },
+      { kind: 'delegated', from: 'account:a', to: 'account:wren', house: 'labor', atS: 1 },
+      { kind: 'delegated', from: 'account:b', to: 'account:wren', house: 'labor', atS: 1 },
+      { kind: 'delegated', from: 'account:c', to: 'account:juno', house: 'labor', atS: 1 },
+      { kind: 'delegated', from: 'account:d', to: 'account:wren', house: 'labor', atS: 1 },
+      { kind: 'cleared', from: 'account:d', house: 'labor', atS: 2 },
+    ];
+    vi.spyOn(proto() as never, 'delegationsOf' as never).mockImplementation((async () => new Delegations(events)) as never);
+    expect(await logic().delegations()).toEqual({
+      follow: [{ name: 'juno', houses: 'Labor and Consumer Houses' }],
+      following: [{ house: 'Labor House', names: ['a', 'b'] }],
+    });
   });
 
   it('⭐ the stake is a share of last week by the provisions a bill changes — none, none shown', async () => {

@@ -196,6 +196,10 @@ describe("the words", () => {
       "Capital House: support 61% · oppose 22% · quorum met (2,520 of 3,000 has taken a position; 1,000 needed) · not yet carried",
     );
     expect(billHouseLine(house({ house: "Labor" }))).toBe("Labor House: no quorum");
+    // ⭐ A count failing a test says which, in the count line's own words — never "not yet carried".
+    expect(billHouseLine({ ...capital, failedBy: "head" })).toBe(
+      "Capital House: support 61% · oppose 22% · quorum met (2,520 of 3,000 has taken a position; 1,000 needed) · fails by head",
+    );
     expect(recentLine({ n: 11, how: "lapsed-unseconded", days: 14 })).toBe("11 lapsed (no second in 14 days).");
   });
 
@@ -263,11 +267,22 @@ describe("a bill's card", () => {
       support: 340,
       oppose: 120,
       quorumMet: true,
-      method: { law: "Votes Act", provision: "4.1", kind: "double-majority" },
+      method: { law: "Votes Act", provision: "4.1", kind: "double-majority", delegationCap: 10 },
       byHead: { yea: 4, nay: 5 },
       failedBy: "head",
       recused: [{ name: "Bobalu", stake: 99 }],
-      delegates: [{ name: "Mara", side: "support", carries: ["Wren", "Juno"], uncounted: 0 }],
+      delegates: [
+        {
+          name: "Mara",
+          side: "support",
+          carries: [
+            { name: "Wren", through: null },
+            { name: "Juno", through: "Wren" },
+          ],
+          uncounted: 120,
+          counts: 71,
+        },
+      ],
     });
     render(<BillPanel n={12} subjects={[]} onSend={() => {}} onPreview={() => {}} />);
     answer("bill", { scope: "bill", bill: { ...bill, houses: [capital, labor, house({ house: "Consumer" })] } });
@@ -275,7 +290,8 @@ describe("a bill's card", () => {
       "Labor House (Votes Act 4.1 — by standing and by head)",
       "yea 340 · nay 120 by standing · 4–5 by head — fails by head",
       "recused: Bobalu (stake 99%)",
-      "Mara (yea) carries 2 delegations: Wren, Juno",
+      "Mara (yea) carries 2 delegations: Wren, Juno (through Wren)",
+      "Mara carries more than 10% of the house's standing, so each delegation Mara carries counts at 71%.",
     ]);
   });
 

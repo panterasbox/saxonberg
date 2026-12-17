@@ -194,6 +194,8 @@ export default class BillListController extends CommandController<BillListModel>
         total: this.weight(h.total),
         needed: this.weight(h.needed),
         carried: h.carries ? 1 : 0,
+        // ⭐ A test the count fails, said as its count line says it (*fails by head*).
+        ...(h.failedBy === 'standing' || h.failedBy === 'head' ? { failed: h.failedBy } : {}),
       },
     };
   }
@@ -202,7 +204,8 @@ export default class BillListController extends CommandController<BillListModel>
    * A house's count by its method (standing W10, the requirements'
    * transcript): the method cited, the tests (*by standing*, *by head*
    * where it counts heads, and which it fails), the recused with their
-   * stake, and each delegate with whom they carry.
+   * stake, each delegate with whom they carry (a chain's delegator with the
+   * member they named), and — past the cap — what each delegation counts at.
    */
   private async countLines(h: HouseFigures, method: NonNullable<HouseFigures['method']>): Promise<ReasonLine[]> {
     const lines: ReasonLine[] = [
@@ -225,7 +228,14 @@ export default class BillListController extends CommandController<BillListModel>
       lines.push({ reason: 'floor-bill-recused', facts: { names: this.joined(names, ', ') } });
     }
     for (const d of h.delegates) {
-      lines.push({ reason: 'floor-bill-delegate', facts: { name: d.name, side: d.side, count: d.carries.length, names: d.carries.join(', ') } });
+      const names = await Promise.all(
+        d.carries.map((c) => this.part('floor-bill-delegator', { name: c.name, ...(c.through !== null ? { through: c.through } : {}) })),
+      );
+      lines.push({ reason: 'floor-bill-delegate', facts: { name: d.name, side: d.side, count: d.carries.length, names: this.joined(names, ', ') } });
+      // ⭐ Past the cap (5.3): what each delegation the delegate carries counts at.
+      if (d.counts !== null && method.delegationCap !== null) {
+        lines.push({ reason: 'floor-bill-delegate-capped', facts: { name: d.name, cap: method.delegationCap, counts: d.counts } });
+      }
     }
     return lines;
   }

@@ -85,6 +85,13 @@ export interface CarriedDelegations {
   delegators: string[];
   /** The standing carried past the cap, which counted for no position. */
   uncounted: number;
+  /** What each delegation carried counts at: 1 under the cap, the even scale past it (5.3). */
+  share: number;
+  /**
+   * For a delegator whose ballot reached the delegate along a chain, the
+   * member they named themselves (identity path) — keyed by the delegator.
+   */
+  through: Record<string, string>;
 }
 
 /** What a house's count reads: the ballots that count, who carries whom, and what counted for nothing. */
@@ -143,13 +150,13 @@ export class Delegations {
     const follows = new Map<string, DelegationRow>();
     for (const r of this.rows(house)) follows.set(r.from, r);
 
-    const carriers = new Map<string, { answer: number; followers: Array<{ member: DelegationMember; sinceS: number }> }>();
+    const carriers = new Map<string, { answer: number; followers: Array<{ member: DelegationMember; sinceS: number; first: string }> }>();
     for (const member of byAccount.values()) {
       if (own.has(member.subject) || recused.has(member.subject)) continue;
       const end = this.follow(member, own, recused, byAccount, follows);
       if (end === null) continue;
       const entry = carriers.get(end.delegate.subject) ?? { answer: end.position.answer, followers: [] };
-      entry.followers.push({ member, sinceS: end.sinceS });
+      entry.followers.push({ member, sinceS: end.sinceS, first: end.first });
       carriers.set(end.delegate.subject, entry);
     }
 
@@ -168,11 +175,15 @@ export class Delegations {
       for (const f of entry.followers) {
         ballots.push({ subject: f.member.subject, answer: entry.answer, sinceS: f.sinceS, via: delegate, ...(share < 1 ? { share } : {}) });
       }
+      const through: Record<string, string> = {};
+      for (const f of entry.followers) if (f.first !== delegate) through[f.member.subject] = f.first;
       carried.push({
         delegate,
         answer: entry.answer,
         delegators: entry.followers.map((f) => f.member.subject).sort((a, b) => order.indexOf(a) - order.indexOf(b)),
         uncounted: lost,
+        share,
+        through,
       });
     }
     carried.sort((a, b) => order.indexOf(a.delegate) - order.indexOf(b.delegate));
@@ -181,8 +192,9 @@ export class Delegations {
 
   /**
    * Follow one member's chain to the first member holding a position: that
-   * member, their position and the conviction's start (the latest of the
-   * position and every delegation on the way) — or null for a cycle, a dead
+   * member, their position, the conviction's start (the latest of the
+   * position and every delegation on the way) and the member the delegator
+   * named themselves (`first`) — or null for a cycle, a dead
    * end, a delegate off the roll, or a recused delegate.
    */
   private follow(
@@ -191,10 +203,11 @@ export class Delegations {
     recused: ReadonlySet<string>,
     byAccount: ReadonlyMap<string, DelegationMember>,
     follows: ReadonlyMap<string, DelegationRow>,
-  ): { delegate: DelegationMember; position: HouseBallot; sinceS: number } | null {
+  ): { delegate: DelegationMember; position: HouseBallot; sinceS: number; first: string } | null {
     const seen = new Set<string>([from.accountKey]);
     let at = from;
     let sinceS = Number.NEGATIVE_INFINITY;
+    let first: string | null = null;
     for (;;) {
       const row = follows.get(at.accountKey);
       if (row === undefined) return null;
@@ -203,8 +216,9 @@ export class Delegations {
       seen.add(row.to);
       const next = byAccount.get(row.to);
       if (next === undefined || recused.has(next.subject)) return null;
+      first ??= next.subject;
       const position = own.get(next.subject);
-      if (position !== undefined) return { delegate: next, position, sinceS: Math.max(sinceS, position.sinceS) };
+      if (position !== undefined) return { delegate: next, position, sinceS: Math.max(sinceS, position.sinceS), first };
       at = next;
     }
   }

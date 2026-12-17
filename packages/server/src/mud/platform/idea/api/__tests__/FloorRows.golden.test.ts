@@ -105,6 +105,8 @@ const TEXT: Readonly<Record<string, string>> = {
   kind: 'double-majority',
   failed: 'head',
   kept: 'Capital and Consumer Houses',
+  // Owner, 2026-12-17 — a chain's delegator names whom they named.
+  through: 'Mara',
 };
 
 /** A text fact a branch reads: each value it is rendered with, beyond the table's. */
@@ -190,6 +192,6 @@ describe('the floor\'s words — every row with the Compact\'s facts (bodies W9 
   });
 
   it('covers every row under reasons/floor', () => {
-    expect(rowFiles().length).toBe(157); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215); standing W10: + the 7 count/ and delegation/ rows
+    expect(rowFiles().length).toBe(164); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215); standing W10: + the 7 count/ and delegation/ rows; standing review (owner 12-17): + the 7 delegation, chain and cap rows
   });
 });

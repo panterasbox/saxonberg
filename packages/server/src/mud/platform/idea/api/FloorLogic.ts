@@ -73,6 +73,8 @@ import type {
   ElectionRoundView,
   ElectionView,
   FloorAnswer,
+  FloorDelegations,
+  FloorDelegationsCleared,
   FloorDocket,
   FloorMine,
   FloorBody,
@@ -937,6 +939,8 @@ export class FloorLogic extends ApiLogic {
    */
   @CallSecurity(FloorApiCallers)
   public async delegate(who: string, houseWords: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    // No one named (`bill delegate` alone): the line did not fit the view's shape.
+    if (String(who ?? '').trim() === '') return this.no(SHAPE_FALL_THROUGH, {});
     const member = this.member();
     const body = await this.body(inBody);
     if (body.gatesDrafting()) {
@@ -963,7 +967,7 @@ export class FloorLogic extends ApiLogic {
       }),
     );
     const found = GrammarApi.nameAmong(String(who ?? '').trim(), entries);
-    if (found.kind !== 'one') return this.no('moderation-no-such-person', { name: String(who ?? '').trim() });
+    if (found.kind !== 'one') return this.no('floor-no-such-delegate', { name: String(who ?? '').trim(), houses: this.housesWords(named.houses) });
     const to = found.one;
     const accountKey = member.accountKey;
     return this.inTurn(body, async () => {
@@ -977,6 +981,69 @@ export class FloorLogic extends ApiLogic {
       this.arm(body, await this.nextDeadline(body));
       return this.yes('floor-delegated', { houses: this.housesWords(named.houses), name: await this.nameOf(to.subject) });
     });
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.undelegate} (owner, 2026-12-17; the Votes Act
+   * art. 5): end the member's delegation in each house named — every house
+   * they follow someone in, when none is — a `cleared` event per house, in
+   * the body's turn. The houses cleared, in the body's order; none when
+   * they followed nobody there.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async undelegate(houseWords: readonly string[], inBody?: string): Promise<FloorDelegationsCleared> {
+    const member = this.member();
+    const body = await this.body(inBody);
+    const named = this.housesNamed(body, houseWords);
+    if (!named.ok) return named;
+    if (member.accountKey === null) return this.no('floor-not-compact', {});
+    const accountKey = member.accountKey;
+    return this.inTurn(body, async (): Promise<FloorDelegationsCleared> => {
+      const delegations = await this.delegationsOf(body);
+      const houses = named.houses.filter((h) => delegations.of(accountKey, h.key) !== null);
+      if (houses.length === 0) return { ok: true, houses: [] };
+      const record = (await this.delegationRecord(body)) ?? { n: 1, events: [], wipedWithAccounts: true as const };
+      const atS = this.nowS();
+      const events: DelegationEvent[] = houses.map((h): DelegationEvent => ({ kind: 'cleared', from: accountKey, house: h.key, atS }));
+      await DocumentApi.fileInBody(body.getPath(), DELEGATION_KIND, { ...record, events: [...record.events, ...events] } as unknown as Record<string, unknown>, {
+        n: 1,
+      });
+      this.written(body);
+      this.arm(body, await this.nextDeadline(body));
+      return { ok: true, houses: houses.map((h) => h.name) };
+    });
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.delegations} (owner, 2026-12-17): whom the member
+   * follows, grouped by delegate with the houses, and who follows them,
+   * grouped by house — named through the body's rolls (a member on no
+   * house's roll carries nothing and is not named). Public (5.4).
+   */
+  @CallSecurity(FloorApiCallers)
+  public async delegations(inBody?: string): Promise<FloorDelegations | Refusal> {
+    const member = this.member();
+    const body = await this.body(inBody);
+    if (member.accountKey === null) return new Refusal('floor-not-compact', {});
+    await this.reconcile(body);
+    const subjects = new Map<string, string>();
+    for (const h of body.getHouses()) for (const m of await this.rollFor(body, h)) subjects.set(m.accountKey, m.subject);
+    const delegations = await this.delegationsOf(body);
+    const follow = new Map<string, House[]>();
+    const following: FloorDelegations['following'] = [];
+    for (const h of body.getHouses()) {
+      const mine = delegations.of(member.accountKey, h.key);
+      const to = mine !== null ? subjects.get(mine.to) : undefined;
+      if (to !== undefined) follow.set(to, [...(follow.get(to) ?? []), h]);
+      const names: string[] = [];
+      for (const r of delegations.rows(h.key)) {
+        const from = r.to === member.accountKey ? subjects.get(r.from) : undefined;
+        if (from !== undefined) names.push(await this.nameOf(from));
+      }
+      if (names.length > 0) following.push({ house: h.name, names });
+    }
+    const followed = await Promise.all([...follow].map(async ([to, houses]) => ({ name: await this.nameOf(to), houses: this.housesWords(houses) })));
+    return { follow: followed, following };
   }
 
   /** See {@link FloorApi.certify}. */
@@ -2340,8 +2407,15 @@ export class FloorLogic extends ApiLogic {
         delegates.push({
           name: await this.nameOf(c.delegate),
           side: c.answer === 1 ? 'support' : 'oppose',
-          carries: await Promise.all(c.delegators.map((d) => this.nameOf(d))),
+          carries: await Promise.all(
+            c.delegators.map(async (d) => {
+              const through = c.through[d];
+              return { name: await this.nameOf(d), through: through !== undefined ? await this.nameOf(through) : null };
+            }),
+          ),
           uncounted: Math.round(c.uncounted),
+          // Past the cap (5.3): the whole percent each delegation counts at; else none.
+          counts: c.share < 1 ? Math.round(c.share * 100) : null,
         });
       }
       out.push({
@@ -2356,7 +2430,15 @@ export class FloorLogic extends ApiLogic {
         quorumMet: count.quorumMet(),
         carries: count.carries(),
         certification: this.certificationView(ledger.houseAt(h.key, windows.certifyWindowS)),
-        method: method !== null ? { law: await this.lawTitleOf(method.citation), provision: method.citation.split('/').slice(1).join('/'), kind: method.kind } : null,
+        method:
+          method !== null
+            ? {
+                law: await this.lawTitleOf(method.citation),
+                provision: method.citation.split('/').slice(1).join('/'),
+                kind: method.kind,
+                delegationCap: method.delegationCap !== null ? Math.round(method.delegationCap * 100) : null,
+              }
+            : null,
         byHead: method !== null && method.kind !== 'standing' ? { yea: count.headsFor, nay: count.headsAgainst } : null,
         failedBy: method !== null ? count.failedBy() : null,
         recused,

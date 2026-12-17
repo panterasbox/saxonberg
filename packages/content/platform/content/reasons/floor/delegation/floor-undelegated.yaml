@@ -1,0 +1,6 @@
+# `bill delegate --clear [<house>…]` — one line per house cleared (owner,
+# 2026-12-17; the Votes Act art. 5).
+facts:
+  house: text
+says: "You no longer follow anyone in the {{ house }}."
+topic: system

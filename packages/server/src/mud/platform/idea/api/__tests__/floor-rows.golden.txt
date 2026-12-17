@@ -200,12 +200,20 @@ zero: Not held.
 all: Only the house's Speaker releases a hold.
 required: Only the house's Speaker releases a hold.
 zero: Only the house's Speaker releases a hold.
+## floor-bill-delegate-capped [system]
+all:      Wren carries more than 12% of the house's standing, so each delegation Wren carries counts at 12%.
+required:      Wren carries more than 12% of the house's standing, so each delegation Wren carries counts at 12%.
+zero:      Wren carries more than 0% of the house's standing, so each delegation Wren carries counts at 0%.
 ## floor-bill-delegate [system]
 all:      Wren (yea) carries 2 delegations: Wren, Ash
 required:      Wren (yea) carries 2 delegations: Wren, Ash
 zero:      Wren (yea) carries 0 delegations: Wren, Ash
 side=support:      Wren (yea) carries 2 delegations: Wren, Ash
 side=oppose:      Wren (nay) carries 2 delegations: Wren, Ash
+## floor-bill-delegator [system]
+all: Wren (through Mara)
+required: Wren
+zero: Wren (through Mara)
 ## floor-bill-method [system]
 all:   Capital House (standing-act 4.1 — by standing and by head)
 required:   Capital House (standing-act 4.1 — by standing and by head)
@@ -234,12 +242,32 @@ failed=head:      yea 1,400 · nay 300 by standing · 12–12 by head — fails 
 all: In the Labor House · Consumer House, bills where you hold no position follow Wren's.
 required: In the Labor House · Consumer House, bills where you hold no position follow Wren's.
 zero: In the Labor House · Consumer House, bills where you hold no position follow Wren's.
+## floor-delegation-in [system]
+all: Wren, Ash (Labor House · Consumer House)
+required: Wren, Ash (Labor House · Consumer House)
+zero: Wren, Ash (Labor House · Consumer House)
+## floor-delegations-follow [system]
+all: You follow: Wren, Ash.
+required: You follow: Wren, Ash.
+zero: You follow: Wren, Ash.
+## floor-delegations-following [system]
+all: Following you: Wren, Ash.
+required: Following you: Wren, Ash.
+zero: Following you: Wren, Ash.
+## floor-no-such-delegate [system]
+all: No member called 'Wren' sits in the Labor House · Consumer House.
+required: No member called 'Wren' sits in the Labor House · Consumer House.
+zero: No member called 'Wren' sits in the Labor House · Consumer House.
 ## floor-recused [system]
 all: You recuse yourself from bill 12 in the Labor House · Consumer House (your measured stake: 12%).
 You keep your position in the Capital and Consumer Houses.
 required: You recuse yourself from bill 12 in the Labor House · Consumer House.
 zero: You recuse yourself from bill 0 in the Labor House · Consumer House (your measured stake: 0%).
 You keep your position in the Capital and Consumer Houses.
+## floor-undelegated [system]
+all: You no longer follow anyone in the Capital.
+required: You no longer follow anyone in the Capital.
+zero: You no longer follow anyone in the Capital.
 ## floor-bill-diff-head [system]
 all:   Diff against standing-act:
 required:   Diff against standing-act:
@@ -253,9 +281,11 @@ all: 12  Publish every tally — version 2, filed by Wren, seconded by Ash
 required: 12  Publish every tally — version 2, filed by Wren
 zero: 0  Publish every tally — version 0, filed by Wren, seconded by Ash
 ## floor-bill-house [system]
-all:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed)
+all:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed) · fails by head
 required:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed)
-zero:   Capital House: support 0% · oppose 0% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed) · not yet carried
+zero:   Capital House: support 0% · oppose 0% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed) · fails by head
+failed=standing:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed) · fails by standing
+failed=head:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed) · fails by head
 ## floor-bill-line [system]
 all:   Wren — I will publish every count.
 required:   Wren — I will publish every count.

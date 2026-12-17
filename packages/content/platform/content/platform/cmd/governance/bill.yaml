@@ -42,7 +42,10 @@ help: |
 
   `bill delegate <who> [<house>…]` — on bills where you hold no position,
   your position follows theirs, house by house; your own position always
-  overrides.
+  overrides. `bill delegate --clear [<house>…]` ends it (every house you
+  follow someone in, when none is named).
+
+  `bill delegates` — whom you follow, and who follows you, house by house.
 
   `bill amend <n>` — a new draft from a bill on the floor; filed, it
   stands beside the bill as its next version, and needs its own second.
@@ -68,6 +71,8 @@ examples:
     note: Recuse yourself from bill 12 in the Labor House
   - cmd: bill delegate mara labor
     note: In the Labor House, bills where you hold no position follow Mara's
+  - cmd: bill delegate --clear labor
+    note: Follow nobody in the Labor House
 options:
   # ⭐ The body the command acts in (bodies D122, D137): one declaration at
   # the verb, in scope after every subcommand word as well (a subcommand's
@@ -156,15 +161,25 @@ subcommands:
     agents: refused
     controller: /platform/idea/cmd/governance/bill/BillDelegateController
     description: "On bills where you hold no position, your position follows theirs, house by house; your own position always overrides"
+    options:
+      clear:
+        type: boolean
+        field: clear
+        description: "End your delegation in the houses named (every house you follow someone in, when none is)"
     args:
+      # Not required by the parser: with `--clear` the words are houses only;
+      # without it, no name is the floor's shape refusal (the view's usage).
       - name: who
         type: string
-        required: true
+        required: false
       # The houses, as typed — none names every house of the body.
       - name: houses
         type: string
         greedy: true
         required: false
+  delegates:
+    controller: /platform/idea/cmd/governance/bill/BillDelegatesController
+    description: "Whom you follow, and who follows you, house by house"
   amend:
     controller: /platform/idea/cmd/governance/bill/BillAmendController
     description: "A new draft from a bill on the floor, filed beside it as its next version"

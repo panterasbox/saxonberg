@@ -223,7 +223,11 @@ export function billHouseLine(h: HouseFigures): string {
   return (
     `${h.houseName}: support ${h.supportShare}% · oppose ${h.opposeShare}% · quorum met ` +
     `(${weight(h.present)} of ${weight(h.total)} has taken a position; ${weight(h.needed)} needed)` +
-    (h.carries ? "" : " · not yet carried")
+    (h.failedBy === "standing" || h.failedBy === "head"
+      ? ` · fails by ${h.failedBy}`
+      : h.carries
+        ? ""
+        : " · not yet carried")
   );
 }
 
@@ -247,7 +251,13 @@ export function countLines(h: HouseFigures): string[] {
   }
   for (const d of h.delegates) {
     const n = d.carries.length;
-    lines.push(`${d.name} (${d.side === "support" ? "yea" : "nay"}) carries ${n} delegation${n === 1 ? "" : "s"}: ${d.carries.join(", ")}`);
+    const names = d.carries.map((c) => (c.through !== null ? `${c.name} (through ${c.through})` : c.name)).join(", ");
+    lines.push(`${d.name} (${d.side === "support" ? "yea" : "nay"}) carries ${n} delegation${n === 1 ? "" : "s"}: ${names}`);
+    if (d.counts !== null && m.delegationCap !== null) {
+      lines.push(
+        `${d.name} carries more than ${m.delegationCap}% of the house's standing, so each delegation ${d.name} carries counts at ${d.counts}%.`,
+      );
+    }
   }
   return lines;
 }
