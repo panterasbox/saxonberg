@@ -406,6 +406,19 @@ export class TestHarnessApi {
     );
   }
 
+  /**
+   * ⭐ The week's close, now (standing plan W3): settle the pledges that have
+   * become final and mint the merit awards pledged before now — the drive's
+   * stand-in for Saturday 10:00 Pacific until the close is scheduled (W5).
+   * Answers how many pledges it minted.
+   */
+  @TestOnly('In a test world, close the standing week with `testharness close-week`.')
+  public static stageCloseWeek(): Promise<number> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageCloseWeek', () =>
+      logic().stageCloseWeek(), { acting: { system: 'test-harness' } },
+    );
+  }
+
   /** ⭐ Take a thing out of the world by id, wherever it is (a wizard's reach into a shut pack). */
   @TestOnly('In a test world, remove a thing with `testharness vanish #<id>`.')
   public static removeThing(stuffId: string): Promise<{ removed: string }> {

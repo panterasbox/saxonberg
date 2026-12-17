@@ -890,6 +890,40 @@ literals, listed above) in W4.
   non-empty); `append` stamps `actId`, `causeId` and `gameAt`. An `act` row answers a report iff `refers` is set (the
   `--report` way in is its only writer). An automod or court seat is no beat.
 
+**Build decisions (W3)**
+
+- **Build decision W3-1 — the pledge book's rows.** B.1's bodies read as one row, `moderation` (the transcript's word;
+  B.1 has no body ceiling); a pledging body (`pledgedBy`) reads by its path's last segment (`executive`). Every
+  pledging clause in law has a row, at zero when nothing is outstanding. `standing pledges <body>` names a row by the
+  one naming rule (`GrammarApi.nameAmong` over the row's word and its bodies' last segments — `constabulary` finds
+  `moderation`); a name that finds none prints the heading and the week's mint with no rows (product gap, below).
+- **Build decision W3-2 — a seat's own `--lift` of a hold is `lifted`**, not only the court's: the requirements say *"a
+  lifted act releases its pledge"*, and otherwise a seat could hold and lift for pay. D14 named only the court.
+- **Build decision W3-3 — `finalityOf` reads the record alone, no docket.** An ended hold stands whether or not a case
+  is still open: no court decides after its hold ends (the clerk lapses it), so the answer is the same. A `lapsed`
+  court row settles `stands` too. A row the record does not hold is `pending`.
+- **Build decision W3-4 — `settled(act, outcome, beatAct?)`**: the moderation row's `actId` is the `resolve` beat's act
+  and so an `every` trope line's `act`; a lift reverses each such Play line by its credited part (`units − debtPaid`) —
+  what paid debt stays paid.
+- **Build decision W3-5 — what resolves a report**: an act taken `--report` (any act — a hold is pledged, a delete, an
+  eject or a sentence stands at once), a mode answering a report (stands — no court hears a mode), and `mod dismiss` /
+  `--false-positive` / `--release` (stand). Flags count with reports (both are queue rows). One resolution pays once —
+  a pledge or a paid line on (rule, act) blocks a second.
+- **Build decision W3-6 — absent B.3, `standing award make` is refused** `standing-award-not-seat` (D4: no code
+  ceiling). The success line is the shipped *"Awarded: …"*, unchanged (its ref is the pledge's line).
+- **Build decision W3-7 — `StandingApi.closeWeek()` lands now as the pledge half** (reconcile, then mint every merit
+  pledge made before now), gated to `TestHarnessLogic`; `testharness close-week` calls it. W5 adds the draw, the
+  `close` line, its idempotence and the schedule.
+- **Build decision W3-8 — the ledger**: `pledge` and `release` lines are the pledge book's, not `--ledger`'s; moderation
+  pay's award lines group by (provision, week) as D20 (`… moderation pay  +60  Standing Act Sched. B.1 · 3 reports
+  resolved and standing`). *"Minted this week"* is every Make `award` and `draw` line written in the standing week's
+  span, a capped line at its cut units.
+- **Build decision W3-9 — the weekly cap is the mint week's**, summed over the account's lines under the clause with
+  that `week`; absent the law's week a capped clause mints nothing (D4), and its pledge waits.
+- **Build decision W3-10 — `reverse` on an unminted pledge** writes a `release` citing it and answers in the shipped
+  reversal line (*"Reversed: −50.00 units from Wren's line #m-0012 of … (the platform reference …)."*); a minted
+  award reverses as any award.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1040,6 +1074,20 @@ The pledge book in the fold; `finalityOf`; `settled`; the `report-resolved` fact
 itself lands in W5 — until then `testharness` calls the mint directly); `standing pledges`. **Accept:** a hold's
 pledge mints when the hold ends with no case, when the case is pleaded, upheld or varied; releases when lifted; a
 dismissal pays at once; the cap at 400; an award past 2,000 is refused with what is left. Drive 9, 10, 11.
+
+> ✅ **W3 done (2026-12-16).** A report resolved from a B.1 seat pays its resolver's account 20 Make — at once when it
+> stands (a dismissal, an act with no hold), else a `pledge` by the seat's organization; `ModerationApi.finalityOf`
+> derives stands/lifted/pending from the record at the moderation clock; the court's entry calls
+> `StandingApi.settled` (mint, or release + reverse the beat's Play), and an unchallenged hold settles on the next read
+> of `standing pledges`, the holder's `--ledger` or the close — no timer. The weekly cap (400) is the mint week's. The
+> PM's merit award is a pledge by the executive, refused past 2,000 with what is left, minted by `closeWeek` (its
+> pledge half; `testharness close-week` until W5). `standing pledges [<body>]` reads the transcript's book. Build
+> decisions W3-1…10. Surprised by: no docket read is needed (an ended hold's case can only lapse), and a seat's own
+> lift had to count as lifted. ⚠ **Product gaps (minimal wording, flagged):** the singular resolution row (*"1
+> resolution awaiting its case or hold"* — the transcript gives only the plural); a `<body>` that names no row (prints
+> the heading and the mint, no rows); the award's success line does not say *pledged* (shipped line kept). ⚠ **Owed
+> (W13):** `capital-faucet.dirty.wire` expects an award on `--ledger` at once (now a pledge until the close) and a bare
+> `#\d{4}` ref (stale since W1).
 
 ### W4 — the roles' powers · ~5 h · D41, D42
 

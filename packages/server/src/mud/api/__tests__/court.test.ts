@@ -68,6 +68,8 @@ import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-se
 import type Interactive from '../../platform/idea/Interactive';
 import Login from '../../platform/idea/Login';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
+import { StandingLogic } from '../../platform/idea/api/StandingLogic';
+import { StandingApi } from '../standing';
 import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../event';
 import { Events, type CourtVerdictEvent } from '../../lib/events';
@@ -547,6 +549,58 @@ describe('the lapse — reconciled on read (D6)', () => {
     const line = log.find((r) => r.act === 'court');
     expect(line?.line).toBe('case 1 · rule 1 · a constable · lapsed');
     expect(JSON.stringify(log)).not.toMatch(/Bea|bea/);
+  });
+});
+
+describe('what a resolution earns — the record says when it is final (standing D14)', () => {
+  /** Ask as the standing ledger does — `finalityOf`'s one caller. */
+  const finality = (entries: number[]) =>
+    ExecutionContextApi.runRoot(makeStuff(() => new StandingLogic()), 'test', () => ModerationApi.finalityOf(entries), {
+      acting: { system: 'test' },
+    });
+
+  it('⭐ an act answering a report reports it resolved: a hold pledged, an eject final; the court settles the hold', async () => {
+    const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(1);
+    const settled = vi.spyOn(StandingApi, 'settled').mockResolvedValue();
+    const held = (await as(constable, () =>
+      ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '3d', rule: 1, propose: '30d', refers: 90 }),
+    )) as ActDone;
+    const out = (await as(constable, () => ModerationApi.act({ act: 'eject', subject: beaSubject, node: 'realm', refers: 91 }))) as ActDone;
+    await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '1d' }));
+    expect(fact.mock.calls.map(([f]) => f)).toEqual([
+      { kind: 'report-resolved', subject: constable.getIdentityPath(), act: `moderation:${held.entry}`, seat: REALM_ORG, final: false },
+      { kind: 'report-resolved', subject: constable.getIdentityPath(), act: `moderation:${out.entry}`, seat: REALM_ORG, final: true },
+    ]);
+    await asCourt(founder, () => ModerationApi.enterCourt(held.entry, { case: 1, court: '/compact', outcome: 'lifted', by: null, change: { lift: true } }));
+    expect(settled).toHaveBeenCalledWith(`moderation:${held.entry}`, 'lifted', undefined);
+  });
+
+  it('⭐ the five outcomes: no hold, a hold in force, a hold ended, a case closed, a lift', async () => {
+    const out = (await as(constable, () => ModerationApi.act({ act: 'eject', subject: beaSubject, node: 'realm' }))) as ActDone;
+    const plain = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: { key: 'account:cal', playerId: 'cal-1', name: 'Cal' }, node: 'realm', duration: '1d' }))) as ActDone;
+    const pleaded = await muteWithProposal();
+    const lifted = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '3d' }))) as ActDone;
+    expect(await finality([out.entry, plain.entry, pleaded.entry, lifted.entry, 999])).toEqual({
+      [out.entry]: 'stands',
+      [plain.entry]: 'pending',
+      [pleaded.entry]: 'pending',
+      [lifted.entry]: 'pending',
+      999: 'pending',
+    });
+    await asCourt(founder, () => ModerationApi.enterCourt(pleaded.entry, { case: 1, court: '/compact', outcome: 'pleaded', by: null, change: { class: 'sentence' } }));
+    await as(constable, () => ModerationApi.amend(lifted.entry, { lift: true }));
+    expect(await finality([pleaded.entry, lifted.entry, plain.entry])).toEqual({
+      [pleaded.entry]: 'stands',
+      [lifted.entry]: 'lifted',
+      [plain.entry]: 'pending',
+    });
+    // The hold ends unchallenged: it stands, with nobody having read anything.
+    await ModerationApi.setClockOffsetForTest(DAY + MIN);
+    expect((await finality([plain.entry]))[plain.entry]).toBe('stands');
+  });
+
+  it('⛔ only the standing ledger asks', async () => {
+    await expect(as(constable, async () => ModerationApi.finalityOf([1]))).rejects.toThrow(/denied/);
   });
 });
 

@@ -6,7 +6,8 @@
  * It holds, in memory, everything the ledger folds into: the units each
  * holder (a platform identity, a character's identity) has in each chamber
  * — Fund per era, Make and Play as fading sums (D21); the clauses that pay
- * once and have paid; the Compact
+ * once and have paid; the pledge book (Make promised, not yet minted —
+ * D13); the Compact
  * subject each holder answers to (derived from who has linked it — never
  * stored on a line, D2); each era's weight; the terms' state (the newest
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
@@ -44,6 +45,22 @@ interface FadingSum {
   entries: Array<[number, number]>;
 }
 
+/** One outstanding pledge (D13): Make promised by a body, not yet minted or released. */
+export interface Pledge {
+  /** The pledge line's number. */
+  n: number;
+  /** The body that pledged it (`/compact/executive`, a seat's organization). */
+  body: string;
+  holder: string;
+  /** Centi-units promised. */
+  units: number;
+  /** The provision it is pledged under, and the act behind it. */
+  rule: string;
+  act?: string;
+  /** When it was pledged (real ms). */
+  at: number;
+}
+
 /**
  * The standing ledger, folded (see the module header). A plain value the
  * singleton owns; every field is the logic's to read and move.
@@ -76,6 +93,8 @@ export class LedgerFold {
   readonly fadesFrom = new Map<number, number>();
   /** `<rule>|<act>` for every line a clause that pays once has paid (D12). */
   readonly paid = new Set<string>();
+  /** ⭐ The pledge book (D13): every pledge line with no closing `award` or `release`, by its line number. */
+  readonly pledges = new Map<number, Pledge>();
   /** Holder → the broadcast its first minted gift was given during (the deed's words, D12). */
   readonly firstMinted = new Map<string, string>();
   terms: TermsState = { state: 'draft' };
@@ -105,6 +124,7 @@ export class LedgerFold {
     this.holderOf.clear();
     this.fadesFrom.clear();
     this.paid.clear();
+    this.pledges.clear();
     this.firstMinted.clear();
     this.terms = { state: 'draft' };
     this.posts = 0;

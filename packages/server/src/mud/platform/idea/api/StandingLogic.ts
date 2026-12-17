@@ -38,12 +38,17 @@ import type {
   PlayParts,
   ChamberFigure,
   TropeMatch,
+  Settlement,
 } from '../../../api/standing';
 import { StandingWeek } from '../../../lib/standing/StandingWeek';
+import type { StandingWeekSpan } from '../../../lib/standing/StandingWeek';
+import { ModerationApi } from '../../../api/moderation';
+import type { Pledge } from '../standings/LedgerStandings';
 import type { ScheduleEntry } from '../../../lib/governance/Law';
 import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
 import { ParcelApi } from '../../../api/parcel';
+import { GrammarApi } from '../../../api/grammar';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import type { BandName } from '../../../lib/standing/Band';
 import type { CapitalOutcome, LineOutcome } from '../../../lib/standing/StandingLine';
@@ -696,6 +701,7 @@ const LEDGER_HEAD = [
 const FACT_LABEL: Readonly<Record<StandingFactKind, string>> = {
   'first-arrival': 'membership',
   'first-walk': 'found',
+  'report-resolved': 'moderation pay',
 };
 
 /** A law's title as a line cites it — *Standing Act*. */
@@ -726,7 +732,7 @@ async function columnsOf(line: StandingLine, clauses: readonly AwardClause[]): P
     const place = line.label ?? clause.getPlace() ?? '';
     return [refOf(line.n, stock), date, `${place} ${FACT_LABEL['first-walk']}`, units, `${shortTitle(clause.getRef().title)} — first walked into ${place}`];
   }
-  if (line.kind === 'award' && clause) {
+  if (line.kind === 'award' && clause && clause.getTrigger() !== 'merit') {
     const trigger = clause.getTrigger() as StandingFactKind;
     const label = FACT_LABEL[trigger] ?? clause.getRef().provision;
     const fact = trigger.replace(/-/g, ' ');
@@ -760,6 +766,8 @@ function tabulate(rows: readonly string[][]): string[] {
 function listed(l: StandingLine): boolean {
   // A line that only records a debt earns nothing: `standing` shows the debt (D19).
   if (l.kind === 'trope' && !l.units && (l.debt ?? 0) > 0) return false;
+  // A pledge and its release count toward nobody — the pledge book shows them (D13).
+  if (l.kind === 'pledge' || l.kind === 'release') return false;
   return l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw' && l.kind !== 'close';
 }
 
@@ -801,6 +809,37 @@ function tropeRows(lines: readonly StandingLine[], entries: readonly ScheduleEnt
 }
 
 /**
+ * ⭐ A holder's moderation pay, one row per (provision, week) (D20) — the
+ * group's first line names it, its units summed, its reports counted:
+ * `#m-0031  week of 12-20  moderation pay  +160  Standing Act Sched. B.1 ·
+ * 8 reports resolved and standing`.
+ */
+function payRows(lines: readonly StandingLine[], clauses: readonly AwardClause[]): Map<number, string[]> {
+  const groups = new Map<string, StandingLine[]>();
+  for (const l of lines) {
+    if (l.kind !== 'award' || clauseOf(clauses, l)?.getTrigger() !== 'report-resolved') continue;
+    const key = `${l.rule ?? ''}|${l.week ?? l.day}`;
+    groups.set(key, [...(groups.get(key) ?? []), l]);
+  }
+  const rows = new Map<number, string[]>();
+  for (const group of groups.values()) {
+    const first = group.reduce((a, b) => (b.n < a.n ? b : a));
+    const newest = group.reduce((a, b) => (b.n > a.n ? b : a));
+    const ref = clauseOf(clauses, first)!.getRef();
+    const centi = group.reduce((sum, l) => sum + (l.units ?? 0), 0);
+    const reports = `${group.length} report${group.length === 1 ? '' : 's'} resolved and standing`;
+    rows.set(newest.n, [
+      refOf(first.n, first.stock ?? 'labor'),
+      `week of ${(first.week ?? first.day).slice(5)}`,
+      FACT_LABEL['report-resolved'],
+      signedUnits(centi),
+      `${shortTitle(ref.title)} Sched. ${ref.provision} · ${reports}`,
+    ]);
+  }
+  return rows;
+}
+
+/**
  * The acting person's own lines (`standing --ledger [--chamber]`), newest
  * first, every chamber — or one; `held`, Fund's gifts that earn nothing.
  * Make and Play lines in columns; Fund's in its terms' words (D20, D22).
@@ -810,7 +849,10 @@ async function ledgerImpl(which: 'ledger' | 'held', chamberWord?: string): Promi
   if (chamberWord !== undefined && chamber === null) return refused('standing-no-chamber', { chamber: chamberWord });
   const fold = foldOrNull();
   const user = await actingAccount();
-  const lines = fold && user && active() ? await StandingLine.ofHolders(await holdersOfAccount(user)) : [];
+  const holders = fold && user && active() ? await holdersOfAccount(user) : [];
+  // A hold of yours that has ended since: its pledge settles before you read (D14).
+  if (fold && holders.length > 0) await reconcile(fold, new Set(holders));
+  const lines = holders.length > 0 ? await StandingLine.ofHolders(holders) : [];
   if (which === 'held') {
     const held = lines.filter((l) => l.kind === 'gift' && l.outcome !== 'minted');
     if (held.length === 0) return { ok: true, lines: ["Nothing held — your linked accounts' support is all counted."] };
@@ -833,8 +875,8 @@ async function ledgerImpl(which: 'ledger' | 'held', chamberWord?: string): Promi
   const catalogue = table.some((l) => l.rule !== undefined) ? await laws() : null;
   const clauses = catalogue ? await catalogue.awards() : [];
   // Trope lines fold into one row per provision and week (D20), shown where the newest falls.
-  const grouped = tropeRows(table, catalogue ? await catalogue.schedule() : []);
-  const shown = table.filter((l) => l.kind !== 'trope' || grouped.has(l.n));
+  const grouped = new Map([...tropeRows(table, catalogue ? await catalogue.schedule() : []), ...payRows(table, clauses)]);
+  const shown = table.filter((l) => (l.kind !== 'trope' && clauseOf(clauses, l)?.getTrigger() !== 'report-resolved') || grouped.has(l.n));
   const cells = await Promise.all(shown.map(async (l) => grouped.get(l.n) ?? (await columnsOf(l, clauses))));
   const rows = tabulate(cells);
   const rowOf = new Map(shown.map((l, i) => [l.n, rows[i] ?? '']));
@@ -957,6 +999,7 @@ async function factImpl(fact: StandingFact): Promise<number> {
   if (!fold || !active()) return 0;
   const clauses = await (await laws()).awards(fact.kind);
   if (clauses.length === 0) return 0;
+  if (fact.kind === 'report-resolved') return reportResolved(fold, fact, clauses);
   const who = await whoseFact(fact);
   if (!who) return 0;
   const found: string[] = [];
@@ -994,6 +1037,278 @@ async function factImpl(fact: StandingFact): Promise<number> {
   // A milestone announces once (the line is its once-ness): "You've found Dave's Bar."
   for (const place of found) await tellSelf(fact.subject, 'standing-milestone', { place });
   return wrote;
+}
+
+// ─────────────────────────── pledges and moderation pay (D13–D15) ───────────────────────────
+
+/** The standing week `at` falls in, or null — absent law, nothing that counts by the week pays (D4). */
+function weekAt(at: number): StandingWeekSpan | null {
+  return new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(at);
+}
+
+/** A whole number as a person reads it (`2,000`). */
+function countWords(n: number): string {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+/** The last segment of a body's path — the word a person types for it (`/compact/executive` → `executive`). */
+function leafOf(path: string): string {
+  return path.replace(/\/+$/, '').split('/').pop() ?? path;
+}
+
+/** The members a holder's account answers for (the holder alone when it answers to none). */
+async function membersOf(holder: string): Promise<string[]> {
+  return payingAccountOf(await accountOfCharacter(holder))?.members ?? [holder];
+}
+
+/**
+ * ⭐ Mint Make under `clause` (D14, D15): one `award` line to `holder`,
+ * cut to what the clause's weekly cap leaves in the week it mints in — a
+ * cut line says `capped` — citing the pledge it keeps, if any. Absent the
+ * law's week a capped clause mints nothing (D4). Call inside `serially`.
+ */
+async function mintUnder(
+  fold: LedgerFold,
+  clause: AwardClause | null,
+  holder: string,
+  centi: number,
+  extra: Partial<StandingLineFields> & { rule: string },
+): Promise<StandingLine | null> {
+  const at = Date.now();
+  const week = weekAt(at);
+  const cap = clause?.getCap() ?? null;
+  if (week === null && cap !== null) return null;
+  let units = centi;
+  if (cap !== null && week !== null) {
+    const members = await membersOf(holder);
+    const minted = (await StandingLine.ofHolders(members))
+      .filter((l) => l.kind === 'award' && l.rule === extra.rule && l.week === week.name)
+      .reduce((sum, l) => sum + (l.units ?? 0), 0);
+    units = Math.max(0, Math.min(centi, Math.round(cap * 100 - minted)));
+  }
+  return writeLine(fold, {
+    stock: 'labor',
+    at,
+    kind: 'award',
+    holder,
+    units,
+    ...(week !== null ? { week: week.name } : {}),
+    ...(units < centi ? { outcome: 'capped' as const } : {}),
+    ...extra,
+  });
+}
+
+/**
+ * ⭐ A report resolved from a moderation seat (D14): B.1 pays the resolver's
+ * account Make for each report resolved from a seat of its bodies — at once
+ * when the resolution stands already (a dismissal, a release, an act with
+ * no hold), else pledged by the seat's organization until the hold or its
+ * case is final. One resolution pays once. A seat no clause names pays
+ * nothing here (a private seat earns Play, through the schedule — D17).
+ */
+async function reportResolved(fold: LedgerFold, fact: StandingFact, clauses: readonly AwardClause[]): Promise<number> {
+  const { seat, act } = fact;
+  if (!seat || !act) return 0;
+  const paying = clauses.filter((c) => c.getChamber() === 'make' && c.getBodies().includes(seat) && (c.getAmount() ?? 0) > 0);
+  if (paying.length === 0) return 0;
+  const who = await whoseFact(fact);
+  if (!who) return 0;
+  return serially(async () => {
+    let n = 0;
+    for (const clause of paying) {
+      const rule = clause.getCitation();
+      const pledged = [...fold.pledges.values()].some((p) => p.rule === rule && p.act === act);
+      if (pledged || fold.paid.has(`${rule}|${act}`)) continue;
+      const centi = Math.round((clause.getAmount() ?? 0) * 100);
+      if (fact.final === true) {
+        if (await mintUnder(fold, clause, who.holder, centi, { rule, act })) n += 1;
+        continue;
+      }
+      await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'pledge', holder: who.holder, body: seat, units: centi, rule, act });
+      n += 1;
+    }
+    return n;
+  });
+}
+
+/**
+ * Close one pledge (D13): `stands` mints it under its clause (a merit
+ * award's line keeps its reason and its office); `lifted` releases it.
+ * Call inside `serially`.
+ */
+async function settleOne(fold: LedgerFold, pledge: Pledge, outcome: Settlement, clauses: readonly AwardClause[]): Promise<void> {
+  if (!fold.pledges.has(pledge.n)) return;
+  const closes = { rule: pledge.rule, cites: pledge.n, ...(pledge.act !== undefined ? { act: pledge.act } : {}) };
+  if (outcome === 'lifted') {
+    await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'release', holder: pledge.holder, body: pledge.body, ...closes });
+    return;
+  }
+  const line = await StandingLine.numbered(pledge.n);
+  await mintUnder(fold, clauses.find((c) => c.getCitation() === pledge.rule) ?? null, pledge.holder, pledge.units, {
+    ...closes,
+    ...(line?.display ? { display: line.display } : {}),
+    ...(line?.reason !== undefined ? { reason: line.reason } : {}),
+    ...(line?.by ? { by: line.by } : {}),
+  });
+}
+
+/**
+ * ⭐ Reverse the Play an act's beat paid (D17): a lifted act's *Keeping the
+ * Peace* line — every trope line keyed on the beat's act, each by a
+ * reversal citing it (what paid debt stays paid). Call inside `serially`.
+ */
+async function reversePlayOf(fold: LedgerFold, beatAct: string): Promise<void> {
+  for (const line of await StandingLine.find<StandingLine>({ kind: 'trope', stock: 'consumer', act: beatAct })) {
+    const credit = (line.units ?? 0) - (line.debtPaid ?? 0);
+    if (credit <= 0 || fold.reversedBy.has(line.n) || line.holder === undefined) continue;
+    await writeLine(fold, { stock: 'consumer', at: Date.now(), kind: 'reversal', holder: line.holder, cites: line.n, units: -credit });
+  }
+}
+
+/** ⭐ A pledged resolution came out (D14): mint or release its pledge; a lifted act's Play is reversed (D17). */
+async function settledImpl(act: string, outcome: Settlement, beatAct?: string): Promise<void> {
+  const fold = foldOrNull();
+  if (!fold || !active()) return;
+  const clauses = await (await laws()).awards();
+  await serially(async () => {
+    for (const pledge of [...fold.pledges.values()].filter((p) => p.act === act)) await settleOne(fold, pledge, outcome, clauses);
+    if (outcome === 'lifted' && beatAct) await reversePlayOf(fold, beatAct);
+  });
+}
+
+/** The moderation entry a pledge's act names (`moderation:41` → 41), or null. */
+function entryOf(act: string | undefined): number | null {
+  const m = /^moderation:(\d+)$/.exec(act ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * ⭐ Reconcile on read (D14): ask the moderation record which outstanding
+ * resolutions have become final — a hold that ended unchallenged, a case
+ * that closed — and settle them. No timer: the pledge book, the holder's
+ * ledger and the week's close each run it first. `only` narrows it to some
+ * holders (a holder's own ledger).
+ */
+async function reconcile(fold: LedgerFold, only?: ReadonlySet<string>): Promise<void> {
+  const open = [...fold.pledges.values()].filter((p) => entryOf(p.act) !== null && (!only || only.has(p.holder)));
+  if (open.length === 0) return;
+  const finality = await ModerationApi.finalityOf(open.map((p) => entryOf(p.act)!));
+  const clauses = await (await laws()).awards();
+  await serially(async () => {
+    for (const pledge of open) {
+      const outcome = finality[entryOf(pledge.act)!];
+      if (outcome === 'stands' || outcome === 'lifted') await settleOne(fold, pledge, outcome, clauses);
+    }
+  });
+}
+
+/**
+ * One group of the pledge book: the clauses that pledge for one purpose —
+ * moderation pay's bodies, or the executive's merit awards — and the word
+ * a person reads it by.
+ */
+interface PledgeGroup {
+  word: string;
+  merit: boolean;
+  rules: Set<string>;
+  bodies: string[];
+  ceiling: number | null;
+}
+
+/** The pledge book's groups, from the law (D13): B.1's bodies as `moderation`; each pledging body by its own word. */
+function pledgeGroups(clauses: readonly AwardClause[]): PledgeGroup[] {
+  const groups = new Map<string, PledgeGroup>();
+  for (const clause of clauses) {
+    const by = clause.getPledgedBy();
+    const word = by !== null ? leafOf(by) : clause.getTrigger() === 'report-resolved' ? 'moderation' : null;
+    if (word === null) continue;
+    const group = groups.get(word) ?? { word, merit: by !== null, rules: new Set<string>(), bodies: [], ceiling: null };
+    group.rules.add(clause.getCitation());
+    group.bodies.push(...(by !== null ? [by] : clause.getBodies()));
+    if (clause.getCeiling() !== null) group.ceiling = (group.ceiling ?? 0) + (clause.getCeiling() ?? 0);
+    groups.set(word, group);
+  }
+  return [...groups.values()];
+}
+
+/** Outstanding centi-units and pledges in a group. */
+function outstandingIn(fold: LedgerFold, group: PledgeGroup): { centi: number; count: number } {
+  let centi = 0;
+  let count = 0;
+  for (const p of fold.pledges.values()) {
+    if (!group.rules.has(p.rule)) continue;
+    centi += p.units;
+    count += 1;
+  }
+  return { centi, count };
+}
+
+/**
+ * ⭐ The pledge book (`standing pledges [<body>]`, D13): outstanding Make by
+ * the body that pledged it, beside its ceiling, and what was minted this
+ * week — public. Settles what has become final first (D14).
+ */
+async function pledgesImpl(body?: string): Promise<StandingAnswer> {
+  const fold = foldOrNull();
+  const clauses = fold && active() ? await (await laws()).awards() : [];
+  if (fold && active()) await reconcile(fold);
+  const all = pledgeGroups(clauses);
+  // A body is named by the one naming rule: its row's word, or a body's own (`constabulary`).
+  const named =
+    body === undefined || body.trim() === ''
+      ? null
+      : GrammarApi.nameAmong(body, all.map((g) => ({ value: g, title: g.word, keywords: [g.word, ...g.bodies.map(leafOf)] })));
+  const groups = named === null ? all : named.kind === 'one' ? [named.one] : named.kind === 'tie' ? named.tie : [];
+  const rows = groups.map((g) => {
+    const { centi, count } = fold ? outstandingIn(fold, g) : { centi: 0, count: 0 };
+    const what = g.merit
+      ? `${g.ceiling !== null ? `of a ${countWords(g.ceiling)} ceiling — ` : ''}${count} merit award${count === 1 ? '' : 's'} vesting at the week's close`
+      : `${count} resolution${count === 1 ? ' awaiting its case or hold' : 's awaiting their cases or holds'}`;
+    return { word: g.word, units: countWords(centi / 100), what };
+  });
+  const wordWidth = rows.reduce((w, r) => Math.max(w, r.word.length), 0);
+  const unitWidth = rows.reduce((w, r) => Math.max(w, r.units.length), 0);
+  const week = weekAt(Date.now());
+  let minted = 0;
+  if (week !== null && active()) {
+    const lines = await StandingLine.find<StandingLine>({
+      stock: 'labor',
+      kind: { $in: ['award', 'draw'] },
+      at: { $gte: week.startMs, $lt: week.endMs },
+    });
+    minted = lines.reduce((sum, l) => sum + (l.units ?? 0), 0);
+  }
+  return {
+    ok: true,
+    lines: [
+      'Pledged Make, outstanding',
+      ...rows.map((r) => `  ${r.word.padEnd(wordWidth)}${r.units.padStart(unitWidth + 3)}   ${r.what}`),
+      `Minted this week: ${countWords(minted / 100)}`,
+    ],
+  };
+}
+
+/**
+ * The week's close, its pledge half (D11, D15): settle what has become
+ * final, then mint every merit award pledged before now. Answers how many
+ * pledges it minted. (W5 adds the draw and the `close` line.)
+ */
+async function closeWeekImpl(): Promise<number> {
+  const fold = foldOrNull();
+  if (!fold || !active()) return 0;
+  await reconcile(fold);
+  const clauses = await (await laws()).awards();
+  const merit = new Set(clauses.filter((c) => c.getPledgedBy() !== null).map((c) => c.getCitation()));
+  const now = Date.now();
+  return serially(async () => {
+    let n = 0;
+    for (const pledge of [...fold.pledges.values()]) {
+      if (!merit.has(pledge.rule) || pledge.at > now) continue;
+      await settleOne(fold, pledge, 'stands', clauses);
+      n += 1;
+    }
+    return n;
+  });
 }
 
 // ─────────────────────────── the schedule (D17–D19) ───────────────────────────
@@ -1305,6 +1620,30 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     if (!seat) return refused('standing-reverse-not-seat');
     const by = fold.reversedBy.get(n);
     if (by !== undefined) return refused('standing-already-reversed', { line: n, by });
+    // ⭐ An unminted pledge is released, not reversed (D15): it counted toward nobody.
+    const pledge = line.kind === 'pledge' ? fold.pledges.get(n) : undefined;
+    if (line.kind === 'pledge' && !pledge) return refused('standing-not-reversible', { line: n });
+    if (pledge) {
+      await writeLine(fold, {
+        stock: line.stock ?? 'labor',
+        at: Date.now(),
+        kind: 'release',
+        holder: pledge.holder,
+        body: pledge.body,
+        cites: n,
+        rule: pledge.rule,
+        reference,
+        reason,
+        by: await handsOf(actor, seat),
+      });
+      return {
+        ok: true,
+        lines: [
+          `Reversed: ${unitWords(-pledge.units)} from ${line.display || line.holder || 'someone'}'s line ${refOf(n, line.stock ?? 'labor')} of ${line.day} (the platform reference ${reference}).`,
+          'Both lines stay on the ledger.',
+        ],
+      };
+    }
     const awarded = line.kind === 'award' || (line.kind === 'gift' && line.outcome === 'minted');
     if (!awarded || !line.units) return refused('standing-not-reversible', { line: n });
     const hands = await handsOf(actor, seat);
@@ -1361,10 +1700,13 @@ function centiOf(word: string): number | null {
 }
 
 /**
- * ⭐ An office's merit award (ruling 16): `units` of `chamber`'s standing to
- * the character `who` names, citing `reason` — one `award` line held by
- * that character's identity, reversible like any line. Fund is never awarded
- * (it is earned by support, under its terms).
+ * ⭐ An office's merit award (ruling 16, D15): `units` of `chamber`'s
+ * standing to the character `who` names, citing `reason` — **pledged** by
+ * the body the law's merit clause names (B.3: the executive), minted at the
+ * week's close, refused past that body's ceiling with what is left. Fund is
+ * never awarded (it is earned by support, under its terms). Absent the
+ * clause no body may pledge it (D4) and the award is refused as not the
+ * office's to make.
  */
 async function awardImpl(chamberWord: string, who: string, unitsWord: string, reason: string): Promise<StandingAnswer> {
   const actor = actingStuff();
@@ -1381,15 +1723,36 @@ async function awardImpl(chamberWord: string, who: string, unitsWord: string, re
   const playerId = body?.getUser()?.compactCharacterId() ?? null;
   if (!fold || !active() || !body || !playerId) return refused('standing-no-holder', { who });
   const holder = `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+  const clause = (await (await laws()).awards('merit')).find((c) => c.getChamber() === chamber && c.getPledgedBy() !== null);
+  const pledgedBy = clause?.getPledgedBy() ?? null;
+  if (!clause || pledgedBy === null) return refused('standing-award-not-seat', { chamber });
   const hands = await handsOf(actor, seat);
   return serially(async () => {
+    // ⭐ The ceiling (D13), checked inside the one writer: no body pledges past it.
+    const ceiling = clause.getCeiling();
+    if (ceiling !== null) {
+      const outstanding = [...fold.pledges.values()]
+        .filter((p) => p.body === pledgedBy)
+        .reduce((sum, p) => sum + p.units, 0);
+      if (outstanding + centi > Math.round(ceiling * 100)) {
+        const left = Math.max(0, Math.round(ceiling * 100) - outstanding);
+        return refused('standing-pledge-ceiling', {
+          body: leafOf(pledgedBy),
+          ceiling: countWords(ceiling),
+          outstanding: countWords(outstanding / 100),
+          left: countWords(Math.floor(left / 100)),
+        });
+      }
+    }
     const line = await writeLine(fold, {
       stock: STOCK_OF_CHAMBER[chamber],
       at: Date.now(),
-      kind: 'award',
+      kind: 'pledge',
       holder,
+      body: pledgedBy,
       display: body.getPresentation(),
       units: centi,
+      rule: clause.getCitation(),
       reason: reason.trim(),
       by: hands,
     });
@@ -1502,6 +1865,28 @@ function foldLine(fold: LedgerFold, line: StandingLine, h: number): void {
     case 'withdraw':
       fold.terms = { state: 'withdrawn', version: line.version ?? fold.posts, at: line.at, line: line.n };
       return;
+    // ⭐ A pledge counts toward nobody (D13): it opens a promise in the book,
+    // and a release closes one — neither moves a figure.
+    case 'pledge':
+      if (line.holder !== undefined && line.body !== undefined && line.rule !== undefined) {
+        fold.pledges.set(line.n, {
+          n: line.n,
+          body: line.body,
+          holder: line.holder,
+          units: line.units ?? 0,
+          rule: line.rule,
+          ...(line.act !== undefined ? { act: line.act } : {}),
+          at: line.at,
+        });
+      }
+      return;
+    case 'release':
+      if (line.cites !== undefined) fold.pledges.delete(line.cites);
+      return;
+    case 'award':
+      // The mint that keeps a promise closes it (D13).
+      if (line.cites !== undefined) fold.pledges.delete(line.cites);
+      break;
     case 'plus-one':
       fold.plusOne = true;
       break;
@@ -1652,6 +2037,24 @@ export class StandingLogic extends ApiLogic {
   @CallSecurity(StandingApiCallers)
   public async fact(fact: StandingFact): Promise<number> {
     return factImpl(fact);
+  }
+
+  /** See {@link StandingApi.settled}. */
+  @CallSecurity(StandingApiCallers)
+  public async settled(act: string, outcome: Settlement, beatAct?: string): Promise<void> {
+    return settledImpl(act, outcome, beatAct);
+  }
+
+  /** See {@link StandingApi.pledges}. */
+  @CallSecurity(StandingApiCallers)
+  public async pledges(body?: string): Promise<StandingAnswer> {
+    return pledgesImpl(body);
+  }
+
+  /** See {@link StandingApi.closeWeek}. */
+  @CallSecurity(StandingApiCallers)
+  public async closeWeek(): Promise<number> {
+    return closeWeekImpl();
   }
 
   /** See {@link StandingApi.tropeMatched}. */

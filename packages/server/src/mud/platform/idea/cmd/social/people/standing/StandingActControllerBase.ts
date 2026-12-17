@@ -8,7 +8,8 @@
  *   - `standing post|withdraw fund` — the switch, by the chamber's office;
  *   - `standing award make <who> <units> <reason…>` — an office's merit award;
  *   - `standing lines <who>` / `standing reverse …` — the keeping office's
- *     reading and filing.
+ *     reading and filing;
+ *   - `standing pledges [<body>]` — the pledge book, anyone's to read.
  *
  * Who may is the standing logic's decision (it asks the office that keeps the
  * chamber); these only print. See docs/subsystems/standing-ledger.md.
@@ -33,6 +34,8 @@ export type StandingActModel = CommandModel & {
   reason?: string;
   who?: string;
   units?: string;
+  /** `standing pledges <body>` — one body's row of the pledge book. */
+  body?: string;
 };
 
 export abstract class StandingActControllerBase extends CommandController<StandingActModel> {

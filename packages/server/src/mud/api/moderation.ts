@@ -418,6 +418,12 @@ export interface CourtEntry {
   change?: { lift?: true; until?: number | null; class?: SanctionClass; level?: BanLevel } | null;
 }
 
+/**
+ * Whether a resolving entry has become final (standing D14): it `stands`,
+ * it was `lifted`, or it is `pending` — a hold still in force.
+ */
+export type Finality = 'stands' | 'lifted' | 'pending';
+
 /** A court entry recorded: its entry number, and the act as it now stands. */
 export interface CourtEntered {
   entry: number;
@@ -834,6 +840,19 @@ export class ModerationApi {
   @CallSecurity(FromCourtLogic)
   public static enterCourt(entry: number, outcome: CourtEntry): Promise<CourtEntered> {
     return logic().enterCourt(entry, outcome);
+  }
+
+  /**
+   * ⭐ Whether each resolving entry has become final (standing D14) — a
+   * derived read of the record and the court's outcomes at the moderation
+   * clock: a hold that ended unchallenged, or a case pleaded, upheld,
+   * varied or lapsed, `stands`; a lifted act is `lifted`; a hold still in
+   * force is `pending`. The standing ledger's reconcile-on-read is its one
+   * reader.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static finalityOf(entries: readonly number[]): Promise<Record<number, Finality>> {
+    return logic().finalityOf(entries);
   }
 
   /** `10m` · `2h` · `7d` · `2w` → ms; `permanent`; null when it is not a length. */

@@ -547,6 +547,13 @@ export class TestHarnessLogic extends ApiLogic {
     return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
   }
 
+  /** See {@link TestHarnessApi.stageCloseWeek}: the standing week's close, its pledge half. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageCloseWeek(): Promise<number> {
+    const { StandingApi } = await import('../../../api/standing');
+    return StandingApi.closeWeek();
+  }
+
   /**
    * See {@link TestHarnessApi.stageStandingHistory}. For each of `count`
    * past players (`/platform/agent/Avatar/dbp-past-<i>`, nobody's body),

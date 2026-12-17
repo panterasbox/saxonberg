@@ -168,9 +168,14 @@ const RollReaders = SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#Vo
  * list: the engine must produce the fact. `first-arrival` is an account's
  * first character's first arrival in the world (Standing Act B.4);
  * `first-walk` a character's first walk into a place (the map's new
- * `walked` place claim — B.2's milestones, matched by path prefix).
+ * `walked` place claim — B.2's milestones, matched by path prefix);
+ * `report-resolved` a report (or flag) resolved from a moderation seat
+ * (B.1's moderation pay — pledged until the resolution stands, D14).
  */
-export type StandingFactKind = 'first-arrival' | 'first-walk';
+export type StandingFactKind = 'first-arrival' | 'first-walk' | 'report-resolved';
+
+/** How a pledged resolution came out (D14): it stands, or it was lifted. */
+export type Settlement = 'stands' | 'lifted';
 
 /**
  * ⭐ One fact the law pays for (D12): its kind and who it is about.
@@ -180,7 +185,11 @@ export type StandingFactKind = 'first-arrival' | 'first-walk';
  *    own;
  *  - `first-walk` — `subject` is the walker (an identity path) and `place`
  *    the place's path; the account is resolved here (an NPC has none — the
- *    fact pays nothing).
+ *    fact pays nothing);
+ *  - `report-resolved` — `subject` is the resolver, `seat` the organization
+ *    of the seat they resolved from, `act` the resolving entry
+ *    (`moderation:<entry>`) and `final` whether it stands at once (a
+ *    dismissal, a release, an act with no hold) — else it is pledged.
  *
  * A clause that pays once pays once per account.
  */
@@ -189,6 +198,10 @@ export interface StandingFact {
   subject: string;
   account?: string;
   place?: string;
+  /** `report-resolved` — the act behind it (`moderation:<entry>`), the resolving seat's organization, and whether it stands already. */
+  act?: string;
+  seat?: string;
+  final?: boolean;
 }
 
 /**
@@ -561,10 +574,46 @@ export class StandingApi {
     SecurityPolicies.AnyOf(
       FromTheArrivingAccount,
       SecurityPolicies.FromModule('/platform/idea/api/NavigationLogic#NavigationLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
     ),
   )
   public static async fact(fact: StandingFact): Promise<number> {
     return StandingApi.#wrote(ledgerLogic().fact(fact));
+  }
+
+  /**
+   * ⭐ A pledged resolution came out (D14): `stands` mints its pledge (under
+   * the weekly cap of the week it mints in); `lifted` releases it — and
+   * reverses any Play line the act's beat paid (`beatAct`, D17). Called by
+   * the moderation record as the court writes its outcome; a hold that
+   * simply ends is found on the next read of the pledge book, the holder's
+   * ledger or the week's close — never by a timer.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'))
+  public static async settled(act: string, outcome: Settlement, beatAct?: string): Promise<void> {
+    return StandingApi.#wrote(ledgerLogic().settled(act, outcome, beatAct));
+  }
+
+  /**
+   * ⭐ The pledge book (`standing pledges [<body>]`, D13): outstanding Make
+   * pledged, by body, beside its ceiling and this week's mint. Public — the
+   * government's promises are on the record before they are kept. Settles
+   * first whatever has become final since the last read.
+   */
+  public static async pledges(body?: string): Promise<StandingAnswer> {
+    return StandingApi.#wrote(ledgerLogic().pledges(body));
+  }
+
+  /**
+   * The week's close (D11) — so far its pledge half: settle what has become
+   * final, and mint every merit award pledged before now. W5 adds the draw
+   * and the `close` line, and the schedule that runs it; until then the test
+   * world's `testharness close-week` is its caller. Answers how many lines it
+   * wrote.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public static async closeWeek(): Promise<number> {
+    return StandingApi.#wrote(ledgerLogic().closeWeek());
   }
 
   /**
@@ -651,10 +700,12 @@ export class StandingApi {
   }
 
   /**
-   * ⭐ An office's merit award (ruling 16): `units` of `chamber`'s standing
-   * (`make`) to the character `who` names, citing `reason` — a line on the
-   * standing ledger, reversible. Asked of the office that keeps the chamber
-   * (Make: the Prime Minister), of whoever is acting.
+   * ⭐ An office's merit award (ruling 16, D15): `units` of `chamber`'s
+   * standing (`make`) to the character `who` names, citing `reason` —
+   * pledged by the body the law names (the executive) and minted at the
+   * week's close; refused past that body's ceiling, saying what is left.
+   * Asked of the office that keeps the chamber (Make: the Prime Minister),
+   * of whoever is acting. `reverse` on an unminted pledge releases it.
    */
   public static async award(chamber: string, who: string, units: string, reason: string): Promise<StandingAnswer> {
     return StandingApi.#wrote(ledgerLogic().award(chamber, who, units, reason));

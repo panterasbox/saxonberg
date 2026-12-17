@@ -18,6 +18,9 @@ import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import StandingLine from '../../lib/standing/StandingLine';
+import LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
+import { AwardClause } from '../../lib/governance/Law';
+import { StandingLogic } from '../../platform/idea/api/StandingLogic';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
 import { CapitalSplit } from '../../lib/livestream/CapitalSplit';
 import { ProseApi } from '../prose';
@@ -420,15 +423,25 @@ describe('a merit award (ruling 16)', () => {
     ] as never);
     vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, office) => office === 'prime-minister' && who === pm);
     vi.spyOn(CompactApi, 'seatWords').mockResolvedValue('the Prime Minister (Bob)');
+    // The Standing Act's merit clause (B.3): pledged by the executive, under a ceiling.
+    const merit = new AwardClause(
+      { citation: 'standing-act/B.3', provision: 'B.3', title: 'The Standing Act', version: 'v1', text: '' },
+      'merit', 'make', null, null, false, true, null, null, [], '/compact/executive', 2000,
+    );
+    vi.spyOn(LawCatalogue.prototype, 'awards').mockImplementation(async (trigger?: string) => (trigger === undefined || trigger === 'merit' ? [merit] : []));
   });
 
-  it('the Prime Minister awards Make standing: a line held by the character, added to Make', async () => {
+  it('the Prime Minister awards Make standing: pledged by the executive, minted at the week\'s close', async () => {
     const answer = await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     // ⭐ Named as the office typed it — never the account's Compact character (an alt stays unlinked).
     expect(answer.ok && answer.lines[0]).toBe(`Awarded: 5.00 units of Make standing to ${wren.getPresentation()} (#m-0002) — built the harbor survey.`);
     expect(answer.ok && answer.lines[0]).not.toContain('Wren (');
-    expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
-    // Make reads the award beside the engagement tap's figure (here none); Fund is untouched.
+    expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'pledge', body: '/compact/executive', holder: '/platform/agent/Avatar/wren', units: 500 });
+    // A pledge counts toward nobody until it mints (D13).
+    expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(0);
+    const logic = StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic());
+    await ExecutionContextApi.runRoot(StandingApi, 'test', () => logic.closeWeek(), { acting: { system: 'test' } });
+    expect(saved[1]).toMatchObject({ stock: 'labor', kind: 'award', cites: 2, units: 500, reason: 'built the harbor survey' });
     expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(5);
     expect(units('wren')).toBe(0);
   });
@@ -447,7 +460,8 @@ describe('a merit award (ruling 16)', () => {
     await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     const answer = await asPm(() => StandingApi.reverse('2', 'appeal-1', 'the survey was not hers'));
     expect(answer.ok).toBe(true);
-    expect(saved.find((l) => l.kind === 'reversal')).toMatchObject({ stock: 'labor', cites: 2, units: -500 });
+    // Not yet minted: the pledge is released (D15).
+    expect(saved.find((l) => l.kind === 'release')).toMatchObject({ stock: 'labor', cites: 2 });
   });
 
   it("only Fund has terms", async () => {

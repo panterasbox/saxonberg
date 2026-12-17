@@ -67,6 +67,22 @@ subcommands:
       - name: which
         type: string
         required: false
+  pledges:
+    controller: /platform/idea/cmd/social/people/standing/StandingPledgesController
+    description: "The pledge book: Make promised and not yet minted, by body, beside its ceiling"
+    help: |
+      The pledge book — Make the government has promised and not yet
+      minted, by the body that pledged it: moderation pay for resolutions
+      awaiting their cases or holds, and the executive's merit awards,
+      which vest at the week's close, beside the executive's ceiling. Then
+      the Make minted this week. A resolution's pay is minted once it
+      stands — a hold that ends unchallenged, a case pleaded, upheld or
+      varied; a lifted act's is released. Name a body for its row alone.
+      Anyone may read it.
+    args:
+      - name: body
+        type: string
+        required: false
   post:
     controller: /platform/idea/cmd/social/people/standing/StandingPostController
     description: "Post a chamber's drafted terms as the new version (its office)"
@@ -97,11 +113,12 @@ subcommands:
     controller: /platform/idea/cmd/social/people/standing/StandingAwardController
     description: "Award merit standing in a chamber to a character (its office)"
     help: |
-      Award a character standing in a chamber for merit, citing why: a line
-      on the standing ledger, held by that character's account, reversible
-      like any other. Make's awards are the Prime Minister's. Fund is never
-      awarded — it is earned by support, under its terms. Name a character
-      who is in the world.
+      Award a character standing in a chamber for merit, citing why. Make's
+      awards are the Prime Minister's, pledged by the executive and minted
+      at the week's close — refused past the executive's ceiling, saying
+      how much is left. Reversing an award before it mints releases it.
+      Fund is never awarded — it is earned by support, under its terms.
+      Name a character who is in the world.
     examples:
       - cmd: standing award make wren 5 built the harbor survey
         note: Five units of Make standing to Wren, for the survey

@@ -64,6 +64,7 @@ import type { Containable } from '../../../lib/spatial/Containable';
 import ModerationRegistry from '../registry/ModerationRegistry';
 import { StreamApi } from '../../../api/stream';
 import { CourtApi } from '../../../api/court';
+import { StandingApi } from '../../../api/standing';
 import { TwitchClient, TWITCH_MAX_TIMEOUT_S } from '../../../../backend/TwitchClient';
 import { Traversal } from '../../../lib/place/Traversal';
 import type {
@@ -87,6 +88,7 @@ import type {
   TuneAnswer,
   TwitchOffer,
   ExternalAsk,
+  Finality,
 } from '../../../api/moderation';
 
 const ModerationApiCallers = SecurityPolicies.FromModule('/api/moderation#ModerationApi');
@@ -1873,6 +1875,11 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     }
     filed = { number: answer.case, proposed: answer.proposed ?? '' };
   }
+  // ⭐ An act that answers a report resolves it (standing D14): a hold is
+  // pledged until it or its case is final; anything else stands at once.
+  if (row.refers !== null) {
+    await reportResolved(actor, row.n, grant.organization, !(sanction.isRestriction() && classed.class === 'hold'));
+  }
   return {
     ok: true,
     entry: row.n,
@@ -1964,6 +1971,61 @@ async function holdFactsImpl(entry: number, opts: { evidence?: boolean }): Promi
 }
 
 /**
+ * ⭐ Tell the standing ledger a report was resolved from a seat (standing
+ * D14): the law decides whether that seat's organization earns Make for it,
+ * paid at once when it stands already (`final`), else pledged.
+ */
+async function reportResolved(actor: Stuff, entry: number, organization: string, final: boolean): Promise<void> {
+  const subject = actor.getIdentityPath();
+  if (!subject) return;
+  await StandingApi.fact({ kind: 'report-resolved', subject, act: `moderation:${entry}`, seat: organization, final });
+}
+
+/**
+ * ⭐ Whether each resolving entry has become final (standing D14), derived
+ * from the record at the moderation clock — never stored:
+ *
+ *  - **stands** — a row that is no act (a dismissal, a release, a mode); an
+ *    act that held nothing (a delete, an eject) or entered a sentence; a
+ *    case over it pleaded, upheld, varied or lapsed; a hold that has ended
+ *    (no court decides a case after its hold ends — the clerk lapses it);
+ *  - **lifted** — the court lifted it, or a seat lifted the hold before it
+ *    ended;
+ *  - **pending** — a hold still in force, or an entry the record does not
+ *    hold.
+ */
+async function finalityOfImpl(entries: readonly number[]): Promise<Record<number, Finality>> {
+  requireRecord('finalityOf');
+  const out: Record<number, Finality> = {};
+  if (entries.length === 0) return out;
+  const rows = await ModerationEvent.find<ModerationEvent>({ n: { $in: [...entries] } });
+  const acts = rows.filter((r) => r.kind === 'act' && r.act !== null);
+  const sanctions = new Map((await foldActs(acts)).map((x) => [x.entry(), x]));
+  const courts = acts.length > 0
+    ? await ModerationEvent.find<ModerationEvent>({ kind: 'court', refers: { $in: acts.map((a) => a.n) } })
+    : [];
+  const at = now();
+  for (const n of entries) {
+    const row = rows.find((r) => r.n === n);
+    if (!row) {
+      out[n] = 'pending';
+      continue;
+    }
+    const sanction = sanctions.get(n);
+    if (!sanction) {
+      out[n] = 'stands';
+      continue;
+    }
+    const last = courts.filter((c) => c.refers === n).sort((a, b) => b.n - a.n)[0];
+    if (last?.court?.outcome === 'lifted' || sanction.isLifted()) out[n] = 'lifted';
+    else if (last?.court) out[n] = 'stands';
+    else if (!sanction.isRestriction() || sanction.classOf() === 'sentence') out[n] = 'stands';
+    else out[n] = sanction.isActiveAt(at) ? 'pending' : 'stands';
+  }
+  return out;
+}
+
+/**
  * ⭐ The court's entry on an act (court D2): one `court` row referring to
  * it — the court's seat, the case and the outcome, and the change (a lift,
  * a new end, a sentence's class and level) — then everything an act's
@@ -1990,6 +2052,10 @@ async function enterCourtImpl(entry: number, outcome: CourtEntry): Promise<Court
     court: { case: outcome.case, outcome: outcome.outcome },
   });
   await refreshSubject(row.subjectKey);
+  // ⭐ The court's outcome settles what the act earned (standing D14): a
+  // plea, an uphold, a variation or a lapse (the hold ended undecided) —
+  // it stands; a lift releases its pledge and reverses its beat's Play.
+  await StandingApi.settled(`moderation:${entry}`, outcome.outcome === 'lifted' ? 'lifted' : 'stands', row.actId || undefined);
   const folded = (await foldActs([row]))[0]!;
   if (change !== null && change.level === 'network' && row.subjectKey) await holdAddresses(row.subjectKey, entry);
   if (change !== null && (change.until !== undefined || change.lift || change.class !== undefined || change.level !== undefined)) {
@@ -2067,6 +2133,8 @@ async function modeActImpl(actor: Stuff, asked: ActRequest): Promise<ActAnswer> 
     slowSeconds,
   });
   await loadModes();
+  // A node's mode answering a report stands at once — no court hears a mode (standing D14).
+  if (row.refers !== null) await reportResolved(actor, row.n, grant.organization, true);
   const sanction = new Sanction(row);
   const where = await whereOf(node);
   return {
@@ -2765,6 +2833,8 @@ async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswe
     seat: { organization: seat.organization, position: seat.position, label: seat.label },
     actorPlayerId: actorIdOf(actor),
   });
+  // A dismissal, a false positive, a release: the resolution stands at once (standing D14).
+  await reportResolved(actor, done.n, seat.organization, true);
   // A released line runs again as its speaker — if they are in the world.
   const rerun = how === 'release' ? await rerunHeld(row) : false;
   return { ok: true, entry: done.n, refers: entry, resolution: how, ...(how === 'release' ? { rerun } : {}) };
@@ -3112,6 +3182,12 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public holdFacts(entry: number, opts: { evidence?: boolean }): Promise<HoldFacts | Refusal> {
     return holdFactsImpl(entry, opts);
+  }
+
+  /** See {@link ModerationApi.finalityOf}. */
+  @CallSecurity(ModerationApiCallers)
+  public finalityOf(entries: readonly number[]): Promise<Record<number, Finality>> {
+    return finalityOfImpl(entries);
   }
 
   /** See {@link ModerationApi.enterCourt}. */
