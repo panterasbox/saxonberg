@@ -39,6 +39,11 @@ until product gaps G2/G3 below are ruled** — as written they collide with a ke
   three unused inherited fields). **Q3** — a parcel may be held by an office directly. **Q4** — `audience`/`postingFee`
   on every board, open and free by default. **Q5** — `local` on every law parameter.
 - The six collections retiring (not two) and #247 already fixed are noted, no ruling needed.
+- **Build-time rulings (2026-12-17 — the owner: *"yes to all four"*):** (1) `lint:boundary-roles` `COMMONS_CEILING`
+  46 → 47 kept for `DescriptorBankCatalogue` (W1); (2) `ls` keeps printing full paths — the W0 transcript is
+  corrected; (3) `house applications` lists in the transcript's shape, ` 4. Bob — members — waiting`; (4) the
+  applied notice reads `house application <n> at <org>`. (3) and (4) land after W3 (W3 holds the hiring files).
+  Source-tree homes are out (`cd -s ~`): they wait on the repo shape (git-workflow-slate, owner).
 
 ## Product gaps (P16) as raised — all ruled above
 

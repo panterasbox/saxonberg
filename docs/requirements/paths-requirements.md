@@ -376,7 +376,7 @@ Sample output. Lines for behavior this build does not change are as the game say
 > cd
 You are in /home/oTz4c1/ (your home).
 > ls
-broadcast-log  map/  scripts/  groups/  stargazers
+/home/oTz4c1/broadcast-log  /home/oTz4c1/map/  /home/oTz4c1/scripts/  /home/oTz4c1/groups/  /home/oTz4c1/stargazers
 > cd ~/scripts
 You are in /home/oTz4c1/scripts/.
 > var HOME
