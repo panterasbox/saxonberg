@@ -129,6 +129,22 @@ A person's starting seed is therefore their **species seed** (from the body) plu
   - identification by marks (designed in the species slate);
   - the language system ([language-slate](../engine/language-slate.md)).
 
+### The pen: a Ministry of Culture, and custom cultures for local content **[DECIDED — the owner]**
+
+The owner: *"I'd almost want the culture pen to go to the Ministry of Culture or something. with maybe a way to make
+custom cultures for your own local content but there's a canonical list of game cultures the compact maintains."*
+
+- **The canonical list is the Compact's.** A **Ministry of Culture** (`/compact/executive/culture`, nested under its
+  branch like Engineering, [executive-slate](../society/executive-slate.md) Part 9) holds title over the canonical
+  cultures, the game's shared peoples. Its Minister is seated and may be dismissed by the PM, like every minister.
+- **Custom cultures for local content** live under that content's own extent, held by whoever holds the place or pack
+  (a town's own people, a pack's invented folk). The engine treats them exactly like canonical ones. Only the pen
+  differs.
+- **Community cultures** (named by players, describing players) stay with the group that named them *(not separately
+  ruled; the lean)*.
+- **Owed:** an Offices Act Schedule line for the Minister of Culture (wording for the owner), and the office row, the
+  organization row and the title claim (a build, with the other Ministry rows).
+
 ### For alpha
 
 - **Eternal City is alpha's culture and is never named in the game.** It is the cosmopolitan default every alpha
