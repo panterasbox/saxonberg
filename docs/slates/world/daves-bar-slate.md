@@ -961,3 +961,20 @@ stage of life the person is at. This assumes every species ages at the same rela
 | **the attuned-born** | 31 | 120 | 31 | young enough for the night shift, old enough to be trusted with 3am problems |
 | **the troll** | 70 | 300 | ~28 | older than everyone but the dwarf in years, a young man in troll terms; "the kid," who remembers things from before the others were born |
 | **the catfolk** | 22 | 90 | ~29 | the youngest in years, still deciding what he will be |
+
+### 4. Upbringing: five cultures behind one bar **[DECIDED — the owner, 2026-12-17]**
+
+The bar is where a player meets the game's cultures before any homeland exists ([culture-slate](./culture-slate.md)),
+so the staff are drawn from five of the six.
+
+| bartender | upbringing | why |
+|---|---|---|
+| the dwarf | the hold | a trading people; she came to the clearing house and stayed |
+| the catfolk | the river and coast | grew up on the boats and docks, where everyone has a deal going; the side hustles are a trader's habits |
+| the troll | the highland herders | long solitary seasons with the flock made a patient boy a reader; the city is his first crowd |
+| the attuned-born | the lowland farms | the field is quiet in the country and loud in the city, so **she works nights because that is when it goes quiet** |
+| the human | the Eternal City | the local: born here, works a weekday job here |
+| **Dave** | **somewhere else; lives in the Eternal City** | the owner: *"Dave is from Eternal City (but not originally) … they can have met there."* His upbringing is not yet chosen |
+
+Only the hold's language exists at alpha, so the other four speak the trade tongue. Their cultures still shape their
+names (naming patterns: § the culture slate).
