@@ -336,8 +336,15 @@ export class StandingApi {
   static readonly needs: readonly ApiNeed[] = [
     async () => {
       const fold = StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
-      // Straight to the logic: going through the Api here would wait on this need.
-      if (!fold.isWarm()) await ledgerLogic().recompute();
+      // Straight to the logic: going through the Api here would wait on this
+      // need. ⚠ In a root of this Api's own — the boot readies needs from
+      // `StuffApi.ready`'s frame, which the logic's `StandingApi` gate refuses
+      // (the W13 drive's first boot died on it).
+      if (!fold.isWarm()) {
+        await ExecutionContextApi.runRoot(StandingApi, 'standing.boot', () => ledgerLogic().recompute(), {
+          acting: { system: 'capital' },
+        });
+      }
       StandingApi.#installPlaySink();
       StandingApi.#armLoginListener();
     },
