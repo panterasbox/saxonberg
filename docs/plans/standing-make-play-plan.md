@@ -1880,6 +1880,8 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
 → ≈ 70 agent hours to the MR · risks: W6's regression finding a missed reader (+2–4 h); the proxy bench failing
 (+3 h); a sibling landing in `NarrativeLogic` or `FloorLogic` (a merge).
 
+- `master 9fec6d9886..efee4bb974`: brings the money sweep !887 (per-house opening advance, one coin `CashMixin` at ⊙0.01, `settle … any`, payroll to the roster, the contract's order D3, `PersistableApi.retire`) · 12 conflicts, the contract lapse kept on master's claim-before-move order; Dave's Bar's advance re-derived on the rebalance (1700 → 170) · drive: 22/22 green (19b skipped), 803 s, fresh DB, port 2019 · suite: re-runs at /finalize
+
 ## Drive record
 
 *(appended at build time)*
