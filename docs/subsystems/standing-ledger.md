@@ -102,7 +102,8 @@ credited part (`units − debtPaid`): what paid debt stays paid.
 ## Make — pledged, then minted
 
 Make reaches the ledger three ways: the week's **draw** ([influence.md](./influence.md) § The labor stock), **moderation
-pay** (B.1), and an office's **merit award** (B.3).
+pay** (B.1), and an office's **merit award** (B.3). The draw credits nobody for unreleased work — a path under `/home/`
+or `/studio/` (a studio is a group's home; published work earns at its released path — [provenance.md](./provenance.md)).
 
 - **Pledges.** Make that is promised before it is earned is a `pledge` line first, under a ceiling: moderation pay is
   pledged until the hold or its case is **final** (`ModerationApi.finalityOf` — the record alone: an ended hold stands, a

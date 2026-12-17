@@ -130,7 +130,8 @@ that came from git; a receipt's card names it):
 
 - a test world's staged set (`ProvenanceApi.stageSharesForTest`, `@TestOnly`,
   memory only; a wire drive reaches it through `POST /auth/test-shares`), else
-- a path under `/home/` is **unreleased** and credits nobody, else
+- a path under `/home/` or `/studio/` is **unreleased** and credits nobody (a studio is a home for a group — owner,
+  2026-12-17; work published out of one earns at the released path it lives at), else
 - ⭐ **a pack row: git's** — each identity's surviving lines in the row, from
   the projection below, else
 - the path's author of record (`authorOf`, through the memo below) at weight

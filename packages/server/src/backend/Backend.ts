@@ -461,12 +461,21 @@ export class Backend implements IBackend {
    * ⭐ The signed-in account's own outside accounts, one list for the
    * account page (`/auth/status`, standing plan D33): each link's provider
    * and handle, nothing else — never another account's.
+   *
+   * ⭐ Never an email (owner, 2026-12-17): Google knows an account by its
+   * address, so a Google link shows its name (`displayName`, else
+   * `givenName`), else nothing — the row then says just *Google*. Any
+   * other handle that is an address is dropped the same way.
    */
   public async accountLinksOf(userId: string): Promise<AccountLinkSummary[]> {
+    const shown = (l: AccountLink): string => {
+      const handle = l.provider === 'google' ? l.displayName || l.givenName : l.handle;
+      return handle.includes('@') ? '' : handle;
+    };
     return ExecutionContextApi.runRoot(
       Backend,
       'accountLinksOf',
-      async () => (await AccountLink.forUser(userId)).map((l) => ({ provider: l.provider, handle: l.handle })),
+      async () => (await AccountLink.forUser(userId)).map((l) => ({ provider: l.provider, handle: shown(l) })),
       { acting: { system: 'auth' } },
     );
   }

@@ -1723,6 +1723,12 @@ files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge
   provider name (the last login link still refused).
 - **Build decision F-5 — the restock carriage is the duty row's** (`reward:`); the brain has no figure, and a duty
   naming none posts nothing. The sugar house's row states the 3 it used to get from the code.
+- **Build decision F-7 — `/studio/` is unreleased, as `/home/` is** (owner, 2026-12-17: *"/studio/ is just /home/ but
+  for groups"*): `ProvenanceLogic.sharesOf` credits nobody under either root; published work earns at its released path,
+  with no new publish mechanism.
+- **Build decision F-8 — the account page never shows an email** (owner, 2026-12-17): `accountLinksOf` sends a Google
+  link's `displayName`, else `givenName`, else nothing (the row reads just *Google*), and drops any handle shaped like an
+  address; `/auth/status`'s `links` read it.
 - **Build decision F-6 — `whoSets` answers the law** (*"the law's — the Standing Act, S.1"*) for a key the law sets and
   delegates to no seat.
 

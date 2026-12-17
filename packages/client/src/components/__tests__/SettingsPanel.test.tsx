@@ -93,7 +93,8 @@ describe("SettingsPanel", () => {
     it("shows each linked account's handle in the same list, the sign-in site included", () => {
       useStore.setState({
         accountLinks: [
-          { provider: "google", handle: "o@example.com" },
+          // The server sends Google's name, never its address (owner, 2026-12-17).
+          { provider: "google", handle: "Olive Bobalu" },
           { provider: "twitch", handle: "ostreams" },
           { provider: "gitlab", handle: "obobalu" },
         ],
@@ -101,11 +102,18 @@ describe("SettingsPanel", () => {
       render(<SettingsPanel onSendCommand={vi.fn()} onClose={vi.fn()} />);
       expect(screen.getByTestId("linked-twitch").textContent).toBe("ostreams");
       expect(screen.getByTestId("linked-gitlab").textContent).toBe("obobalu");
-      expect(screen.getByTestId("linked-google").textContent).toContain("o@example.com");
+      expect(screen.getByTestId("linked-google").textContent).toContain("Olive Bobalu");
       expect(screen.getByTestId("linked-google").textContent).toContain("Google");
+      expect(screen.getByTestId("linked-google").textContent).not.toContain("@");
       expect(screen.queryByTestId("linked-kick")).toBeNull();
       // Linking again stays on offer (a re-consent widens a grant).
       expect(screen.getByTestId("link-gitlab").textContent).toBe("Link GitLab");
+    });
+
+    it("a Google link with no name shows just Google — never an address", () => {
+      useStore.setState({ accountLinks: [{ provider: "google", handle: "" }] });
+      render(<SettingsPanel onSendCommand={vi.fn()} onClose={vi.fn()} />);
+      expect(screen.getByTestId("linked-google").textContent).toBe("Google");
     });
 
     it("for a streamer, Link Twitch also asks for the follower read", () => {

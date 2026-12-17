@@ -145,6 +145,9 @@ async function memoAuthorOf(memo: Map<string, string | null>, path: string): Pro
   return author;
 }
 
+/** The roots whose work is unreleased and credits nobody: a home, and a studio (a group's home). */
+const UNRELEASED_ROOTS = ['/home', '/studio'] as const;
+
 /**
  * ProvenanceLogic — the hot-reloadable logic singleton behind
  * {@link ProvenanceApi}.
@@ -193,8 +196,10 @@ export class ProvenanceLogic extends ApiLogic {
   public async sharesOf(path: string): Promise<CreditShare[]> {
     const staged = this.staged.get(path);
     if (staged) return staged.map((s) => ({ ...s }));
-    // Unreleased: a home is its holder's own, and credits nobody.
-    if (path === '/home' || path.startsWith('/home/')) return [];
+    // Unreleased: a home is its holder's own, and credits nobody; a studio
+    // is a home for a group (owner, 2026-12-17) — published work earns at
+    // the released path it lives at, never here.
+    for (const root of UNRELEASED_ROOTS) if (path === root || path.startsWith(`${root}/`)) return [];
     // ⭐ A pack row: its surviving lines in git, by who wrote them (D30).
     const read = await projection();
     const rows = read.rowOf(path);

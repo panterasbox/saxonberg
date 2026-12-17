@@ -328,7 +328,7 @@ export function SettingsPanel({
           {others.map((l) => (
             <LinkRow key={`${l.provider}:${l.handle}`} data-testid={`linked-${l.provider}`}>
               <span>{SITE_NAMES[l.provider] ?? l.provider}</span>
-              <LinkedHandle>{l.handle}</LinkedHandle>
+              {l.handle !== "" && <LinkedHandle>{l.handle}</LinkedHandle>}
             </LinkRow>
           ))}
           {LINKABLE.map(({ provider, label }) => {
@@ -338,7 +338,7 @@ export function SettingsPanel({
                 <a href={hrefOf(provider)} data-testid={`link-${provider}`}>
                   {label}
                 </a>
-                {handle !== null && (
+                {handle !== null && handle !== "" && (
                   <LinkedHandle data-testid={`linked-${provider}`}>{handle}</LinkedHandle>
                 )}
               </LinkRow>

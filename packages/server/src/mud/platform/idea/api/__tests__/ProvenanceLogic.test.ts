@@ -165,6 +165,10 @@ describe('ProvenanceLogic.sharesOf (authorship from git, standing plan D30)', ()
     links();
     await seed('/test/place/sign', BOB, 1000);
     expect(await asStanding(() => ProvenanceApi.sharesOf('/home/alice/den'))).toEqual([]);
+    // A studio is a home for a group (owner, 2026-12-17): unpublished, it credits nobody either.
+    await seed('/studio/players-guild/sign', BOB, 1000);
+    expect(await asStanding(() => ProvenanceApi.sharesOf('/studio/players-guild/sign'))).toEqual([]);
+    expect(await asStanding(() => ProvenanceApi.sharesOf('/studio'))).toEqual([]);
     expect(await asStanding(() => ProvenanceApi.sharesOf('/test/place/sign'))).toEqual([{ holder: BOB, weight: 1 }]);
   });
 
