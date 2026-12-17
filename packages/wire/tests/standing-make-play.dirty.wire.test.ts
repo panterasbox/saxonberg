@@ -953,11 +953,11 @@ suite('standing — Make and Play: the blocking drive', () => {
     expect(counts, lastCount).toBeLessThan(100);
     // Each house line agrees with its count line: a test the count fails is said there too, never "not yet carried".
     const t = squash(await (await b.cmd(`bill ${bill}`)).said());
-    const counts = flat(t);
+    const whole = flat(t);
     let saidFailed = 0;
     for (const house of ['Capital', 'Labor', 'Consumer']) {
       const houseLine = new RegExp(`^${house} House: [^\\n]*$`, 'm').exec(t)?.[0] ?? '';
-      const block = new RegExp(`${house} House \\([^)]*\\) (.*?)(?= (?:Capital|Labor|Consumer) House \\(| Supporting:| Opposing:| Discussion:|$)`).exec(counts)?.[1] ?? '';
+      const block = new RegExp(`${house} House \\([^)]*\\) (.*?)(?= (?:Capital|Labor|Consumer) House \\(| Supporting:| Opposing:| Discussion:|$)`).exec(whole)?.[1] ?? '';
       const failed = / — fails by (standing|head)/.exec(block)?.[1];
       note(`19b ${house}: ${houseLine} | ${failed ?? 'passes'}`);
       if (failed !== undefined && /quorum met/.test(houseLine)) {
