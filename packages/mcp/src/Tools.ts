@@ -124,7 +124,7 @@ export class Agent {
       if (listing.entries.length === 0) return answer(['(empty)']);
       return answer(
         listing.entries.map((e) =>
-          e.kind === 'folder' ? `${e.name}/` : `${e.name}  (version ${e.version ?? '?'})`
+          e.kind === 'folder' ? `${e.name}/` : e.version === undefined ? e.name : `${e.name}  (version ${e.version})`
         )
       );
     });
@@ -276,7 +276,7 @@ const toResult = (a: ToolAnswer): CallToolResult => ({
 /** The tools' descriptions — the contract an agent reads (G7, read at review). */
 export const DESCRIPTIONS = {
   tree:
-    'List a folder in one of the game\'s trees, as the CMS shows it: a folder ends in "/", a file shows its version. ' +
+    'List a folder in one of the game\'s trees, as the CMS shows it: a folder ends in "/", a row or a document shows its version (a code file\'s comes with its read). ' +
     '`tree` is code, content or documents; `path` is a path within that tree (a content row\'s path has no extension).',
   read:
     'Read one file from a tree, with its version. A content row reads as the YAML an author writes (class:, extends:, data:). ' +

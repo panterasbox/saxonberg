@@ -9,6 +9,7 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { AccessApi } from '../../../api/access';
+import { ParcelApi } from '../../../api/parcel';
 import { HelpApi } from '../../../api/help';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { StuffApi } from '../../../api/stuff';
@@ -727,12 +728,6 @@ function composeSource(
  * durable id (the last segment of its templatePath). `'anon'` when the
  * context has no derivable identity (the draft path is a reserved seam only).
  */
-function selfIdOf(actor: Stuff | null): string {
-  const path = actor?.getTemplatePath?.() ?? '';
-  const seg = path.split('/').filter(Boolean).pop();
-  return seg || 'anon';
-}
-
 /**
  * StudioLogic — the hot-reloadable logic singleton behind
  * {@link StudioApi}.
@@ -1142,9 +1137,12 @@ export class StudioLogic extends ApiLogic {
     // the reserved draft-branch path. v1 does NOT persist — `_persistDraft`
     // is the dormant seam.
     if ((await gateSourceWrite(actor, SOURCE_ROOT_DISPLAY + targetPath)) !== null) {
-      const draftPath = `/home/${selfIdOf(actor)}/drafts/${name}.ts`;
-      result.draftPath = draftPath;
-      this._persistDraft(draftPath, source);
+      const home = ParcelApi.homePathFor(actor?.getIdentityPath());
+      if (home !== null) {
+        const draftPath = `${home}/drafts/${name}.ts`;
+        result.draftPath = draftPath;
+        this._persistDraft(draftPath, source);
+      }
     }
     return result;
   }

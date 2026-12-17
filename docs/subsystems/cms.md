@@ -88,7 +88,7 @@ to the hot-reloadable `CmsLogic` singleton at `/platform/idea/api/cms` (reached
 synchronously via `StuffApi.singletonSync`):
 
 ```
-listTree(backend, path)                     → CmsTreeListing  // immediate children, each leaf's version
+listTree(backend, path)                     → CmsTreeListing  // immediate children; a row's or a document's version (not a source file's, #342)
 read(backend, path, form?)                  → CmsReadResult   // a leaf's body + language + version
 stat(backend, path)                         → CmsStatResult   // existence/kind probe + version
 write(backend, path, body, version, form?)  → CmsWriteResult  // compare, gate, go-live; the new version
@@ -234,8 +234,11 @@ validator, so anyone may open the card.
 
 ## Versions
 
-Every read returns a **version** (`read`, `stat`, and each leaf of
-`listTree`), and every write names the version it read (the MCP build, D8).
+Every read returns a **version** (`read`, `stat`, and each row or document
+leaf of `listTree`), and every write names the version it read (the MCP build,
+D8). ⭐ A **source** listing carries no version (#342): a version is the bytes'
+fingerprint, and reading every file to list a folder made a large folder slow;
+`read` and `stat` report it, where the bytes are already in hand.
 A version is a fingerprint, never a counter: the first 12 hex of a sha256
 over the stored thing — a row's raw `class`, `extends`, `abstract` and `data`,
 a document's `{ kind, data }`, a file's bytes — in sorted-key JSON. Nothing
@@ -260,7 +263,8 @@ the stale refusal inline. It has no reload button: reopen the file.
 
 ### The YAML row form
 
-`form: 'yaml'` on `read` and `write` (content only) is the row **as an author
+`form: 'yaml'` on `read` and `write` (content only — asked of the document or
+source backend it is refused as `invalid`, 400, never silently ignored, #342) is the row **as an author
 writes it**: `class`, `extends`, `abstract` and `data`, and nothing else.
 Both forms report one version. A YAML write replaces an existing row through
 the same gate and `saveTemplate`; at the absent version it **creates** the

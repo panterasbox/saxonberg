@@ -1,7 +1,7 @@
 // DocumentLogic — the hot-reloadable logic singleton behind DocumentApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
-import { OpsPaths } from '../../../lib/paths';
+import { OpsPaths, TemplatePathPrefixes } from '../../../lib/paths';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -77,23 +77,22 @@ function actingAuthor(): Stuff | null {
 }
 
 /**
- * True when `path` lies in `actor`'s own `/home/<self>/` branch — keyed on
- * the durable-path basename, so an owner owns exactly the subtree the
- * runtime banks under their name (a player's saved scripts, a
- * future dorm's customization).
+ * True when `path` lies in `actor`'s own home branch — the home its
+ * identity owns (`ParcelApi.homePathFor`), so an owner owns exactly the
+ * subtree the runtime banks under their name (a player's saved scripts,
+ * drafts, subjects).
  *
  * Consumes the shared self-home rule via `ParcelApi.selfHomeOwnerOf` (the
  * property build generalized this base case into the `ownerOf` chain's
  * rung 2 — one `/home/<key>/` rule, kept in one place, not forked). The
  * ownership self-home yields a `player` owner at `/home/<key>`; this
- * actor owns it iff that key is the actor's own. Byte-identical to the
- * former `path.startsWith('/home/${key}/')` check.
+ * actor owns it iff that is the actor's own home.
  */
 function isOwnHomePath(actor: Stuff, path: string): boolean {
   const owner = ParcelApi.selfHomeOwnerOf(path);
   if (!owner || owner.kind !== "player") return false;
-  const key = actor.getIdentityPath()?.split("/").filter(Boolean).pop();
-  return key !== undefined && owner.templatePath === `/home/${key}`;
+  const home = ParcelApi.homePathFor(actor.getIdentityPath());
+  return home !== null && owner.templatePath === home;
 }
 
 /**
@@ -706,10 +705,7 @@ const PAPERS_DIR = 'papers';
  * name); a Business's or an Organization's is its own durable path.
  */
 function papersBranchOf(partyKey: string): string {
-  if (partyKey.startsWith('/platform/agent/Avatar/')) {
-    const key = partyKey.split('/').filter(Boolean).pop() ?? '';
-    return key ? `/home/${key}` : '';
-  }
+  if (partyKey.startsWith(TemplatePathPrefixes.avatar)) return ParcelApi.homePathFor(partyKey) ?? '';
   return partyKey;
 }
 
@@ -755,11 +751,6 @@ async function saveInstrumentImpl(
 /** The directory a player's maps live under, inside their own home. */
 const MAPS_DIR = 'map';
 
-/** The `/home/<key>` branch an identity path owns. */
-function homeBranchOf(ownerKey: string): string {
-  const key = ownerKey.split('/').filter(Boolean).pop() ?? '';
-  return key ? `/home/${key}` : '';
-}
 
 /**
  * ⚠⚠ **The map transport** — the fifth ownership bypass, and the only
@@ -781,8 +772,8 @@ async function saveMapImpl(
   localityAddress: string,
   data: Record<string, unknown>,
 ): Promise<void> {
-  const owner = homeBranchOf(ownerKey);
-  if (owner.length === 0) {
+  const owner = ParcelApi.homePathFor(ownerKey);
+  if (owner === null) {
     throw new Error('DocumentApi.saveMap: no home branch to file under');
   }
   const locality = localityAddress.replace(/^\/+|\/+$/g, '');
@@ -996,6 +987,11 @@ async function saveProgramImpl(
   return 'saved';
 }
 
+/** A player's home from their player id (the broadcast log's key). */
+function homeOfPlayerId(playerId: string): string {
+  return ParcelApi.homePathFor(`${TemplatePathPrefixes.avatar}${playerId}`) ?? '';
+}
+
 /**
  * The kinds the stream-record transport files, each with its key's shape and
  * the path and owner a key files at.
@@ -1006,8 +1002,8 @@ const STREAM_RECORD_KINDS = {
   // (broadcast D59 — a home is its member's, privacy-holes D89).
   'broadcast-log': {
     key: /^[A-Za-z0-9_-]{1,64}$/,
-    path: (key: string) => `/home/${key}/broadcast-log`,
-    owner: (key: string) => `/home/${key}`,
+    path: (key: string) => `${homeOfPlayerId(key)}/broadcast-log`,
+    owner: (key: string) => homeOfPlayerId(key),
   },
   // One per account identity, keyed on the sha256 hex of `provider:subject`.
   'stream-arrival': {
@@ -1120,8 +1116,8 @@ async function readMapsImpl(
   ownerKey: string,
   localityPrefix: string,
 ): Promise<Array<{ path: string; data: Record<string, unknown> }>> {
-  const owner = homeBranchOf(ownerKey);
-  if (owner.length === 0) return [];
+  const owner = ParcelApi.homePathFor(ownerKey);
+  if (owner === null) return [];
   const prefix = localityPrefix.replace(/^\/+|\/+$/g, '');
   const base = prefix.length > 0
     ? `${owner}/${MAPS_DIR}/${prefix}`
@@ -1727,10 +1723,10 @@ async function callUpImpl(reader: Stuff, word: string): Promise<{ path: string; 
     ),
   );
   if (release !== null) return { path: release.getPath(), title: `"${release.getHeadline()}"` };
-  const key = (reader.getIdentityPath() ?? '').split('/').filter(Boolean).pop() ?? '';
-  if (key === '') return null;
+  const home = ParcelApi.homePathFor(reader.getIdentityPath());
+  if (home === null) return null;
   const mine: Array<{ path: string; title: string }> = [];
-  for (const d of await documentsUnder(`/home/${key}/`)) {
+  for (const d of await documentsUnder(`${home}/`)) {
     if (!(await AccessApi.mayRead(d.getPath()))) continue;
     const pages = await pagesOfImpl(d.getPath());
     if (pages !== null) mine.push({ path: d.getPath(), title: pages.title });
@@ -1754,7 +1750,7 @@ async function shownOnImpl(
   const showersOwn =
     shownBy !== null &&
     home?.kind === 'player' &&
-    home.templatePath === `/home/${shownBy.split('/').filter(Boolean).pop() ?? ''}`;
+    home.templatePath === ParcelApi.homePathFor(shownBy);
   if (!showersOwn && !readsRegardless(doc, true) && !(await AccessApi.mayRead(path))) return null;
   return { doc, pages: await pagesOfImpl(path) };
 }

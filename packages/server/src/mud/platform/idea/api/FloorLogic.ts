@@ -174,8 +174,8 @@ interface Member {
   body: Avatar;
   /** Its identity path — whose standing weighs, whose name a line prints. */
   subject: string;
-  /** Its home's key (`/home/<key>`). */
-  homeKey: string;
+  /** Its home (`/home/<key>`), off its identity; empty for none. */
+  home: string;
   /** Is it its account's Compact character? */
   compact: boolean;
   /** The account's characters (player ids). */
@@ -554,7 +554,7 @@ export class FloorLogic extends ApiLogic {
     // one anywhere — and one outside your home is not yours to file.
     const path = word.startsWith('/') ? word.replace(/\/+$/, '') : this.draftPath(member, word);
     const name = path.split('/').pop() ?? word;
-    if (!path.startsWith(`/home/${member.homeKey}/`)) return this.no('floor-draft-not-yours', {});
+    if (member.home === '' || !path.startsWith(`${member.home}/`)) return this.no('floor-draft-not-yours', {});
     const doc = await DocumentApi.read(path);
     if (doc === null) return this.no('floor-no-draft', { name });
     if (doc.getKind() !== LAW_KIND) return this.no('floor-not-a-draft', { name });
@@ -2521,7 +2521,7 @@ export class FloorLogic extends ApiLogic {
     return {
       body: actor,
       subject,
-      homeKey: subject.split('/').filter(Boolean).pop() ?? '',
+      home: ParcelApi.homePathFor(subject) ?? '',
       compact,
       playerIds: user ? [...user.playerIds] : [],
       accountKey: userId !== '' ? `account:${userId}` : null,
@@ -2568,7 +2568,7 @@ export class FloorLogic extends ApiLogic {
   }
 
   private draftPath(member: Member, name: string): string {
-    return `/home/${member.homeKey}/${DRAFTS}/${name}`;
+    return `${member.home}/${DRAFTS}/${name}`;
   }
 
   /**

@@ -27,14 +27,15 @@ Two cwds, persisted on the avatar:
 - `contentCwd` — current location in the content tree
 - `sourceCwd` — current location in the source tree
 
-Default for both is `/`.
+Default for both is `/` (field initializers run before settings
+load); bare `cd` and `~` then take a person home.
 
 ## Settings keyspace (`workspace.*`)
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
 | `workspace.tree` | enum | `'content'` | Which tree workspace verbs default to. Values: `'content'` / `'source'` / `'mirror'`. Per-call `-c` / `-s` flags override. |
-| `workspace.home` | string | `/` | Canonical `$HOME` path; one value across both trees. |
+| `workspace.home` | string | `''` | Canonical `$HOME` path; one value across both trees. **Empty (the default) means your own home** — `/home/<you>`, read off your identity (`Avatar.getHomePath()`, paths D1); a shelled character with no home (not a player) gets `/`. An explicit value still wins. |
 | `workspace.editor` | string | `''` | External-editor handoff target. Declared in v1; consumed by a future `edit` verb. |
 | `workspace.pageSize` | number | `25` | Soft line cap honored by `cat` (and `ls -l`). 0 disables the cap. |
 
@@ -64,7 +65,7 @@ resolution wins over stored vars in `ShellApi.expandVariables`.
 | `$PWD` | active tree's cwd (per `workspace.tree`) |
 | `$CPWD` | content tree's cwd |
 | `$SPWD` | source tree's cwd |
-| `$HOME` | `workspace.home` setting (resolved through `resolveSetting`) |
+| `$HOME` | `getHome()` — the `workspace.home` setting when set, else your own home |
 
 ## Verbs
 
@@ -79,7 +80,7 @@ form, mutually exclusive at the call site.
 | Verb | Args | Notes |
 |---|---|---|
 | `pwd` | `-a` | Print active cwd (or both + tree-mode with `-a`). |
-| `cd` | `<path>`, `--mql`, `-c`, `-s`, `--mirror` | Validates target is a Zone template (content) or directory (source). `--mirror` (one-shot) copies active cwd to the other tree. In `workspace.tree = 'mirror'`, an unflagged `cd` updates both cwds via `setCwdAuto`. |
+| `cd` | `<path>`, `--mql`, `-c`, `-s`, `--mirror` | Bare `cd`, `~` and `~/…` start at your home. Validates the target is (content) `/`, your home, a Zone template, or a folder that holds documents — a home has no template row, so the folder test asks both stores — or (source) a directory. Prints *"You are in `<path>`/."*, with *"(your home)"* when it is. ⚠ The source tree has no `/home/<key>`, so `cd -s ~` refuses (paths W0, a product gap). `--mirror` (one-shot) copies active cwd to the other tree. In `workspace.tree = 'mirror'`, an unflagged `cd` updates both cwds via `setCwdAuto`. |
 | `ls` | `<path>?`, `--mql`, `-c`, `-s`, `-l`, `-R` | Glob-aware (`*`, `**`, `?`). Long form is one entry per line; `-R` recurses. |
 | `cat` | `<path>`, `--mql`, `-c`, `-s` | Renders template `data` (folder → "use ls"); reads files. Soft cap from `workspace.pageSize`. |
 | `grep` | `<pattern>`, `<path>?`, `-c`, `-s`, `-i`, `-r` | Line-oriented regex match. Output: `path:line: matched`. |

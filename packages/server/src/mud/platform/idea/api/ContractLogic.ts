@@ -25,6 +25,7 @@ import Locality from "../Locality";
 import { MixinApi } from "../../../api/mixin";
 import { Currency, BankingApi, Money, Account } from "../../../api/banking";
 import { PlayerApi } from "../../../api/player";
+import { ParcelApi } from "../../../api/parcel";
 import { EmploymentApi } from "../../../api/employment";
 import type { Business as BusinessShape } from "../Business";
 import { ExecutionContextApi } from "../../../api/execution-context";
@@ -1248,7 +1249,7 @@ function labelOfParty(p: ContractParty): string {
 /** The branch a party's papers file under, and the path of one instrument's paper. */
 function paperPathFor(p: ContractParty, contractId: string, leaf?: string): string {
   const branch = p.kind === "player"
-    ? `/home/${p.templatePath.split("/").filter(Boolean).pop() ?? ""}`
+    ? (ParcelApi.homePathFor(p.templatePath) ?? p.templatePath)
     : p.templatePath;
   return `${branch}/${PAPERS_DIR}/${leaf ?? contractId}`;
 }

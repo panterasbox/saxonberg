@@ -12,7 +12,7 @@
 
 import '../../test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { mkdtempSync, writeFileSync, rmSync, readdirSync, copyFileSync } from 'fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, copyFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -276,5 +276,75 @@ describe('⭐ index replacement (privacy-holes N14)', () => {
       'options conflict elsewhere',
     );
     expect(coll.dropIndex).not.toHaveBeenCalled();
+  });
+});
+
+describe('⭐ what the schema no longer declares is dropped at boot (#281)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  type Idx = { name: string; key: Record<string, unknown> };
+  /** A fake collection per name, each holding the indexes the test stages. */
+  function fakeDb(staged: Record<string, Idx[]>) {
+    const dropped: string[] = [];
+    const droppedWhole: string[] = [];
+    const collection = (name: string) => ({
+      indexes: vi.fn(async () => {
+        if (!(name in staged)) throw Object.assign(new Error('ns not found'), { code: 26 });
+        return [{ name: '_id_', key: { _id: 1 } }, ...staged[name]!];
+      }),
+      dropIndex: vi.fn(async (idx: string) => {
+        dropped.push(`${name}.${idx}`);
+      }),
+      drop: vi.fn(async () => {
+        droppedWhole.push(name);
+        return true;
+      }),
+    });
+    return { collection, dropped, droppedWhole };
+  }
+
+  function drop(pm: PersistenceManager): Promise<void> {
+    return (pm as unknown as { dropUndeclared: () => Promise<void> }).dropUndeclared();
+  }
+
+  it('⭐ an undeclared index is dropped and logged; the declared ones and `_id_` stay', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    const declared = pm.plannedIndexes().find((i) => i.collection === Collections.HolderSnapshots && 'pinned' in i.keys)!;
+    const db = fakeDb({
+      [Collections.HolderSnapshots]: [
+        { name: 'pinned_1', key: { ...declared.keys } },
+        { name: 'legacyOwner_1', key: { legacyOwner: 1 } },
+      ],
+    });
+    vi.spyOn(pm, 'getCollection').mockImplementation(((n: string) => db.collection(n)) as never);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await drop(pm);
+    expect(db.dropped).toEqual([`${Collections.HolderSnapshots}.legacyOwner_1`]);
+    expect(warn.mock.calls.join(' ')).toContain(
+      `dropped index 'legacyOwner_1' on ${Collections.HolderSnapshots} — the schema no longer declares it.`,
+    );
+  });
+
+  it('a collection on the `retired:` list is dropped whole, logged', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(schemaDirWith({}));
+    (pm as unknown as { retiredCollections: string[] }).retiredCollections = ['old_store'];
+    const db = fakeDb({});
+    vi.spyOn(pm, 'getCollection').mockImplementation(((n: string) => db.collection(n)) as never);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await drop(pm);
+    expect(db.droppedWhole).toEqual(['old_store']);
+    expect(db.dropped).toEqual([]);
+    expect(warn.mock.calls.join(' ')).toContain('dropped retired collection old_store');
+  });
+
+  it('the shipped `retired:` list loads, and a retired name that is still live is refused', () => {
+    const pm = PersistenceManager.get();
+    expect(() => pm.loadSchemaDocs(SCHEMA_DIR)).not.toThrow();
+    const dir = schemaDirWith({});
+    mkdirSync(join(dir, 'retired'));
+    writeFileSync(join(dir, 'retired', 'collections.yaml'), `retired: [${Collections.Users}]\n`, 'utf-8');
+    expect(() => pm.loadSchemaDocs(dir)).toThrow(/still a collection in the vocabulary/);
   });
 });

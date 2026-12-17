@@ -62,6 +62,7 @@ function avatarOf(p: FakePlayer): unknown {
     getIsGuest: () => p.guest === true,
     getPlayerId: () => p.key,
     getIdentityPath: () => `/platform/agent/Avatar/${p.key}`,
+    getHomePath: () => (p.guest === true ? null : `/home/${p.key}`),
     getName: () => p.name,
     getPresentation: () => p.name,
     getUser: () => p.user,

@@ -13,6 +13,7 @@ import type { FillDescription, TemplateWrite } from '../../../api/template';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { HotReloadApi } from '../../../api/hot-reload';
 import { AccessApi } from '../../../api/access';
+import { ParcelApi } from '../../../api/parcel';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ZoneApi } from '../../../api/zone';
 import { StuffApi } from '../../../api/stuff';
@@ -418,6 +419,20 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
 }
 
 /**
+ * ⭐ The YAML form is a content ROW's (mcp D14) — a document or a code
+ * file is read and written as it is stored. Asked of any other backend it
+ * is refused, never silently ignored (#342).
+ */
+function refuseRowFormOff(backend: CmsBackend, form: CmsRowForm): void {
+  if (form === 'yaml' && backend !== 'content') {
+    throw new CmsError(
+      'invalid',
+      `the YAML form is a content row's; a ${backend === 'document' ? 'document' : 'code file'} is read and written as it is stored`
+    );
+  }
+}
+
+/**
  * What is readable at `path` in the CONTENT (template) tree for `actor`
  * (content-packs wave 3): their own home, anything they hold
  * (`canAtPath(actor, 'read', path)`), or a path whose covering zone's
@@ -427,9 +442,8 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
  */
 async function canRead(actor: Stuff | null, path: string): Promise<boolean> {
   if (actor === null) return false;
-  const key = (actor.getIdentityPath?.() ?? actor.getTemplatePath?.() ?? '')
-    .split('/').filter(Boolean).pop();
-  if (key && (path === `/home/${key}` || path.startsWith(`/home/${key}/`))) return true;
+  const home = ParcelApi.homePathFor(actor.getIdentityPath());
+  if (home !== null && (path === home || path.startsWith(`${home}/`))) return true;
   if (await AccessApi.canAtPath(actor, 'read', path)) return true;
   try {
     const zone = await ZoneApi.resolveEnclosingZoneForPath(path);
@@ -603,7 +617,10 @@ export class CmsLogic extends ApiLogic {
       );
       return { backend, path, entries };
     }
-    // source — rooted at the mudlib; test folders hidden
+    // source — rooted at the mudlib; test folders hidden. ⭐ No version
+    // per file (#342): a version is the bytes' fingerprint, and reading
+    // every file to list a folder made a large folder slow. `read` and
+    // `stat` report it, where the bytes are in hand.
     const abs = sourceAbs(path);
     const dirEntries = await SourceTreeApi.list(abs);
     const entries: CmsTreeEntry[] = [];
@@ -614,9 +631,6 @@ export class CmsLogic extends ApiLogic {
         path: sourceCmsPath(ent.absolutePath),
         name: ent.name,
         kind: (ent.isDir ? 'folder' : 'leaf') as CmsNodeKind,
-        ...(ent.isDir
-          ? {}
-          : { version: versionOf(await SourceTreeApi.read(ent.absolutePath)) }),
       });
     }
     return { backend, path, entries };
@@ -629,6 +643,7 @@ export class CmsLogic extends ApiLogic {
     path: string,
     form: CmsRowForm = 'json'
   ): Promise<CmsReadResult> {
+    refuseRowFormOff(backend, form);
     agentGate(null, path);
     await gateRead(backend, path);
     if (backend === 'content') {
@@ -782,6 +797,7 @@ export class CmsLogic extends ApiLogic {
   ): Promise<CmsWriteResult> {
     // The acting principal is derived from context inside the private
     // writers (via the gate helpers), never passed by the caller.
+    refuseRowFormOff(backend, form);
     const actor = actingActor();
     agentGate(WRITE_SCOPES[backend], path);
     // ⭐ A write names the version it READ (mcp D8), so the writer must be

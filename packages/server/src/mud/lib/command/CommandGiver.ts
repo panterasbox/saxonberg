@@ -57,6 +57,7 @@ import type { Alias } from '../shell/Alias';
 import { StuffApi } from '../../api/stuff';
 import { DiagnosticApi } from '../../api/diagnostics';
 import { PlayerApi } from '../../api/player';
+import { ParcelApi } from '../../api/parcel';
 import { AccessApi } from '../../api/access';
 import type { CommandController } from './CommandController';
 import { CommandDefinition } from './CommandDefinition';
@@ -583,9 +584,9 @@ async function recordDrive(body: Stuff, compeller: Compeller, line: string): Pro
   if (MixinApi.isChattel(body)) {
     const owner = await body.chattelOwner().catch(() => null);
     if (owner?.kind === 'player') {
-      const id = owner.templatePath.slice(owner.templatePath.lastIndexOf('/') + 1);
+      const home = ParcelApi.homePathFor(owner.templatePath);
       const actorPath = (compeller.actor as Stuff | null)?.getIdentityPath() ?? null;
-      if (owner.templatePath !== actorPath) rows.push({ path: `/home/${id}` });
+      if (home !== null && owner.templatePath !== actorPath) rows.push({ path: home });
     }
   }
   for (const { path } of rows) {

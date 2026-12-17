@@ -133,13 +133,13 @@ export default class SandboxCrossingExit extends Exit {
    */
   private async authorityRefusal(mover: Stuff & Containable): Promise<string | null> {
     if (!PlayerApi.isAvatarStuff(mover)) return null; // the sync gate refuses it
-    const playerId = (mover as unknown as Avatar).getPlayerId();
+    const home = mover.getHomePath();
     const linked = this.crossing
-      ? (await this.crossing.ownerPlayerId()) === null
+      ? (await this.crossing.ownerHomePath()) === null
         ? ''
         : this.crossing.getLinkedSandboxPath()
       : '';
-    if (linked === '' || linked === `/home/${playerId}`) return null;
+    if (linked === '' || linked === home) return null;
     const moverPath = mover.getTemplatePath() ?? '';
     const owner = ParcelApi.selfHomeOwnerOf(linked);
     if (owner?.kind === 'player' && owner.templatePath === moverPath) return null;
@@ -160,10 +160,9 @@ export default class SandboxCrossingExit extends Exit {
       await SandboxApi.exit(avatar);
       return true;
     }
-    const scope = this.crossing
-      ? await this.crossing.linkForEnterer(avatar)
-      : `/home/${avatar.getPlayerId()}`;
-    await SandboxApi.enter(avatar, scope);
+    // No link → the enterer's own circle (`enter`'s default: their home).
+    const scope = this.crossing ? await this.crossing.linkForEnterer(avatar) : '';
+    await SandboxApi.enter(avatar, scope || undefined);
     return true;
   }
 }

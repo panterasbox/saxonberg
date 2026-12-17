@@ -7,6 +7,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
+import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationApi } from '../../../api/moderation';
@@ -452,24 +453,18 @@ function closedRefusal(subject: Subject): Refusal | null {
   });
 }
 
-/** The actor's own home, `/home/<key>`, or null for one who has none. */
-function homeOf(actor: Stuff): string | null {
-  const key = actor.getIdentityPath()?.split('/').filter(Boolean).pop();
-  return key ? `/home/${key}` : null;
-}
-
 /** Where `subject make <name | path>` makes it: a path as typed, a bare name in the maker's home. */
 function pathFor(actor: Stuff, nameOrPath: string): string | null {
   const typed = nameOrPath.trim();
   if (!typed) return null;
   if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : null;
-  const home = homeOf(actor);
+  const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
   return home !== null ? `${home}/${typed.replace(/\/+$/, '')}` : null;
 }
 
 /** The reply `make` words: in your home, in a private branch, or public. */
 async function madeReason(actor: Stuff, path: string): Promise<string> {
-  const home = homeOf(actor);
+  const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
   if (home !== null && path.startsWith(`${home}/`)) return 'subject-made-home';
   const readers = await AccessApi.readersOf(path);
   return readers.mode === 'public' ? 'subject-made-public' : 'subject-made-private';

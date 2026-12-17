@@ -159,10 +159,6 @@ async function sweepOrphansImpl(): Promise<string[]> {
   return [...orphaned];
 }
 
-/** The circle scope for a personal circle — the self-home parcel path. */
-function circleScopeFor(playerId: string): string {
-  return `/home/${playerId}`;
-}
 
 /** The circle entry-room template (generic prose; skinnable later). */
 const CIRCLE_FLOOR_PATH = '/platform/place/sandbox/CircleFloor';
@@ -318,7 +314,9 @@ async function enterImpl(
   if (scopeByPlayerId.has(playerId)) {
     throw new Error('SandboxApi.enter: player is already inside a circle');
   }
-  const scope = targetScope ?? circleScopeFor(playerId);
+  // A personal circle's scope is the self-home parcel path.
+  const scope = targetScope ?? actor.getHomePath();
+  if (scope === null) throw new Error('SandboxApi.enter: actor has no home (guests cannot cross)');
   const state = openSessionImpl(scope, scope, playerId);
   const entryRoom = await ensureCircle(state);
 

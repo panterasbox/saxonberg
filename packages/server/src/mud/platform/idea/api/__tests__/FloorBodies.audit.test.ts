@@ -91,7 +91,7 @@ function rigMember(body: Body): void {
   vi.spyOn(proto() as never, 'member' as never).mockImplementation((() => ({
     body: { getIdentityPath: () => WREN, getPlayerId: () => 'wren-1' },
     subject: WREN,
-    homeKey: 'wren-1',
+    home: '/home/wren-1',
     compact: true,
     playerIds: ['wren-1'],
     accountKey: 'account:wren',

@@ -202,8 +202,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     // `ParcelRecord.selfHomeOwnerOf` matches only `/home/<key>/…` —
     // something INSIDE your home — but a circle's parcel path IS
     // `/home/<key>` exactly, so without this nobody holds their own circle.
-    const key = memberKey.split('/').filter(Boolean).pop();
-    if (key !== undefined && path === `/home/${key}`) return true;
+    if (path === ParcelApi.homePathFor(memberKey)) return true;
     const owner = await ParcelApi.ownerOf(path);
     if (
       owner !== null &&
@@ -361,8 +360,8 @@ export default class AccessRegistry extends AccessRegistryBase {
         this.subjectIsOwnerMember(subject, memberKey, owner),
       ),
     );
-    const key = memberKey.split('/').filter(Boolean).pop();
-    if (key && PlayerApi.isAvatarStuff(subject)) out.add(`/home/${key}`);
+    const home = ParcelApi.homePathFor(memberKey);
+    if (home !== null && PlayerApi.isAvatarStuff(subject)) out.add(home);
     return this.withinAgentExtent([...out]).sort();
   }
 
@@ -683,8 +682,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     const subjectPath = subject.getIdentityPath();
     if (!subjectPath) return false;
     if (owner.templatePath === subjectPath) return true;
-    const key = subjectPath.split('/').filter(Boolean).pop();
-    return key !== undefined && owner.templatePath === `/home/${key}`;
+    return owner.templatePath === ParcelApi.homePathFor(subjectPath);
   }
 
   private async ensureWizardCache(): Promise<ReadonlySet<string>> {

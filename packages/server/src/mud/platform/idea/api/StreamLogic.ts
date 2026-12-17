@@ -9,6 +9,8 @@ import { MessageApi } from '../../../api/message';
 import { ModerationApi } from '../../../api/moderation';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
+import { ParcelApi } from '../../../api/parcel';
+import { TemplatePathPrefixes } from '../../../lib/paths';
 import { AppApi } from '../../../api/app';
 import { WorldClockApi } from '../../../api/worldclock';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -487,7 +489,9 @@ export class StreamLogic extends ApiLogic {
   @CallSecurity(StreamApiCallers)
   public async broadcastLog(playerId: string): Promise<BroadcastLog | null> {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(playerId)) return null;
-    const doc = await DocumentApi.read(`/home/${playerId}/${BROADCAST_LOG_LEAF}`);
+    const home = ParcelApi.homePathFor(`${TemplatePathPrefixes.avatar}${playerId}`);
+    if (home === null) return null;
+    const doc = await DocumentApi.read(`${home}/${BROADCAST_LOG_LEAF}`);
     if (!doc || doc.getKind() !== 'broadcast-log') return null;
     return BroadcastLog.fromData(doc.getData());
   }
@@ -887,7 +891,8 @@ export class StreamLogic extends ApiLogic {
     const actor = actingPlayer();
     if (!actor) return refused('program-guest', {});
     if (!PROGRAM_NAME_RE.test(name)) return refused('program-bad-name', { name });
-    const home = homeOf(actor);
+    // A player's own home branch — where their program is owned by default.
+    const home = actor.getHomePath() ?? '';
     const owner = (opts.owner ?? '').trim().replace(/\/+$/, '') || home;
     if (!(await holdsPen(actor, owner, name))) {
       return refused('program-owner-refused', { owner });
@@ -1367,12 +1372,6 @@ function actingPlayer(): Avatar | null {
   return actor;
 }
 
-/** A player's own home branch — where their program is owned by default. */
-function homeOf(actor: Avatar): string {
-  const key = actor.getIdentityPath()?.split('/').filter(Boolean).pop() ?? '';
-  return `/home/${key}`;
-}
-
 /**
  * ⭐ **Whose pen** (D11): may `actor` write under `owner`? The document
  * store's own write gate, asked of a path inside the owner's branch — it
@@ -1392,7 +1391,7 @@ async function holdsPen(actor: Avatar, owner: string, name: string): Promise<boo
  * every owner write.
  */
 function captionFor(actor: Avatar, owner: string): string {
-  if (owner === homeOf(actor)) return actor.getName() || actor.getPresentation();
+  if (owner === actor.getHomePath()) return actor.getName() || actor.getPresentation();
   return owner.split('/').filter(Boolean).pop() ?? owner;
 }
 

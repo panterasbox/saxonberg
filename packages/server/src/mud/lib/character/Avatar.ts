@@ -53,6 +53,7 @@ import { RecordApi } from "../../api/record";
 import { PersistableMixin } from "../persistence/Persistable";
 import { ForkableMixin } from "../persistence/Forkable";
 import { PersistableApi } from "../../api/persistable";
+import { ParcelApi } from "../../api/parcel";
 import { CartographerMixin } from "../place/Cartographer";
 import { HasInteractiveMixin } from "../connection/HasInteractive";
 import { ClientStateMixin } from "../connection/ClientState";
@@ -956,6 +957,20 @@ export default abstract class Avatar extends AvatarBase {
     return this.playerId
       ? Avatar.getTemplatePath(this.playerId)
       : super.getIdentityPath();
+  }
+
+  /**
+   * ⭐ Where this person's home is — `/home/<playerId>`, the branch their
+   * account's things are filed under (scripts, drafts, subjects, the
+   * broadcast log, the map). Every body of the family answers the same
+   * home, because it is read off the identity, not the vessel. A guest
+   * answers null — its identity sits in the player namespace
+   * (`…/Avatar/guest-<uuid>`) but is a throwaway, filed nowhere. NPCs are
+   * not Avatars and have no home.
+   */
+  public getHomePath(): string | null {
+    if (this.isGuest) return null;
+    return ParcelApi.homePathFor(this.getIdentityPath());
   }
 
   /**

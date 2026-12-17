@@ -486,6 +486,18 @@ export class ParcelApi {
   }
 
   /**
+   * ⭐ The home a person's identity owns — the inverse of
+   * {@link ParcelApi.selfHomeOwnerOf}, and the ONE place a home path is
+   * built: `/home/<leaf>` for an identity under the player family's
+   * namespace (`/platform/agent/Avatar/<playerId>`), else null. Homes are
+   * players' only, so an NPC, a guest or a thing has none. A body reads its
+   * own through `Avatar.getHomePath()`.
+   */
+  public static homePathFor(identityPath: string | null | undefined): string | null {
+    return logic().homePathFor(identityPath);
+  }
+
+  /**
    * HMR seam: drop the cached Registry pointer so the next call
    * re-resolves. Registry state itself is unaffected.
    * @internal

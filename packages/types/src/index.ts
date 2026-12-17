@@ -6111,7 +6111,7 @@ export interface CmsTreeEntry {
   path: string; // backend-local canonical path
   name: string; // last segment, for display
   kind: CmsNodeKind;
-  /** A leaf's version (mcp D8); absent on a folder. */
+  /** A leaf's version (mcp D8); absent on a folder, and on a source file (read it for its version, #342). */
   version?: string;
 }
 

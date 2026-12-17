@@ -26,6 +26,7 @@ import { GrammarApi } from '../grammar';
 import { MixinApi } from '../mixin';
 import { PathPatternApi } from '../path-pattern';
 import { StuffApi } from '../stuff';
+import { PlayerApi } from '../player';
 import {
   ExecutionContextApi,
   OMNI_SCOPE,
@@ -452,9 +453,9 @@ function resolveSeed(node: ChainElement, ctx: MqlContext): MqlMatch[] {
     case 'homePath': {
       // `~` / `~/x` — the asker's home branch (`cd ~/x`).
       const giver = requireGiver(ctx, "a home path ('~')");
-      const key = giver.getIdentityPath()?.split('/').filter(Boolean).pop();
-      if (!key) return [];
-      return resolveSeed({ kind: 'path', pattern: `/home/${key}${node.rest}` }, ctx);
+      const home = PlayerApi.isAvatarStuff(giver) ? giver.getHomePath() : null;
+      if (!home) return [];
+      return resolveSeed({ kind: 'path', pattern: `${home}${node.rest}` }, ctx);
     }
     case 'relation':
       throw new MqlResolveError(`'~' at the head of a query names one of YOUR relations — write it '~name'`);

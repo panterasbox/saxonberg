@@ -374,10 +374,13 @@ async function formImpl(
   // ⭐ Party chat (the floor build, N4): a subject in the leader's home,
   // `/home/<leader>/party`, chat lit, private and read by the party (its
   // roster ref — chat is a consumer of the grouping facade). It stays where
-  // it was made until the party disbands.
-  const home = founder.getIdentityPath()?.split('/').filter(Boolean).pop();
-  if (home) {
-    const chatPath = `/home/${home}/party`;
+  // it was made until the party disbands. Homes are players' only: a
+  // founder with none (an NPC) founds a party with no chat subject.
+  const home = PlayerApi.isAvatarStuff(founder) ? founder.getHomePath() : null;
+  if (home === null) {
+    console.info(`PartyLogic.form: ${founder.getIdentityPath() ?? 'a founder'} has no home; the party has no chat subject`);
+  } else {
+    const chatPath = `${home}/party`;
     await SubjectApi.makeFor(
       chatPath,
       { title: trimmed, surfaces: { 'open-chat': {} } },

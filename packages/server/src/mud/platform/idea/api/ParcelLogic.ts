@@ -15,7 +15,7 @@ import { TOMBSTONE_ROW } from "../../place/Tombstone";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 import type { Container } from "../../../lib/spatial/Container";
 import type { Containable } from "../../../lib/spatial/Containable";
-import { TemplatePaths } from "../../../lib/paths";
+import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import {
   ParcelRecord,
   type ParcelOwner,
@@ -70,6 +70,16 @@ export class ParcelLogic extends ApiLogic {
     if (reg) return reg.ownerOf(path);
     // Pure degrade: no registry → no parcels → self-home ?? untitled.
     return ParcelRecord.selfHomeOwnerOf(path);
+  }
+
+  /** See {@link ParcelApi.homePathFor}. */
+  @CallSecurity(ParcelApiCallers)
+  public homePathFor(identityPath: string | null | undefined): string | null {
+    const ns = TemplatePathPrefixes.avatar;
+    if (!identityPath?.startsWith(ns)) return null;
+    const leaf = identityPath.slice(ns.length);
+    if (leaf === "" || leaf.includes("/")) return null;
+    return `/home/${leaf}`;
   }
 
   /** See {@link ParcelApi.coveringParcelOf}. */

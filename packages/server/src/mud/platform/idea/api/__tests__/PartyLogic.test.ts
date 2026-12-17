@@ -18,6 +18,7 @@ import { Idea } from "../../../../lib/stuff/Idea";
 import { StuffApi } from "../../../../api/stuff";
 import { PartyApi, DEFAULT_FORMATION_PATH } from "../../../../api/party";
 import { SubjectApi } from "../../../../api/subject";
+import { PlayerApi } from "../../../../api/player";
 import type Subject from "../../../../lib/forum/Subject";
 import { type FormationPolicy } from "../../../../lib/combat/Formation";
 import { PartyMemberMixin } from "../../../../lib/party/PartyMember";
@@ -56,6 +57,7 @@ async function seedJoin(captain: TestMember, joiner: TestMember): Promise<void> 
 }
 
 beforeEach(() => {
+  vi.restoreAllMocks();
   // ⭐ A party is a CLONE with a minted identity now (the lineage is
   // `/platform/idea/Party`, the identity is the party's), so the store
   // has to hold the row.
@@ -153,11 +155,13 @@ describe("PartyApi — lifecycle", () => {
   });
 
   it("⭐ keeps the party's chat at /home/<leader>/party, read by the party, and closes it at disband (N4)", async () => {
+    // A player founder: the body answers its home (paths D1).
     const founder = member();
+    vi.spyOn(PlayerApi, "isAvatarStuff").mockImplementation(((s: Stuff) => s === founder) as never);
+    const chat = "/home/leader-1/party";
+    (founder as unknown as { getHomePath: () => string }).getHomePath = () => "/home/leader-1";
     const res = await founder.formParty("Vanguard", false);
     if (!res.ok) throw new Error(res.reason);
-    const home = founder.getIdentityPath()!.split("/").pop();
-    const chat = `/home/${home}/party`;
     expect(SubjectApi.makeFor).toHaveBeenCalledWith(
       chat,
       { title: "Vanguard", surfaces: { "open-chat": {} } },
@@ -168,6 +172,15 @@ describe("PartyApi — lifecycle", () => {
     const gone = await founder.disbandParty();
     expect(gone.ok).toBe(true);
     expect(SubjectApi.closeFor).toHaveBeenCalledWith(chat);
+  });
+
+  it("a founder with no home (an NPC) founds a party with no chat subject (paths D1)", async () => {
+    const founder = member();
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const res = await founder.formParty("Vanguard", false);
+    if (!res.ok) throw new Error(res.reason);
+    expect(SubjectApi.makeFor).not.toHaveBeenCalled();
+    expect(info.mock.calls.join(" ")).toContain("has no home; the party has no chat subject");
   });
 
   it("forms an ad-hoc party as an Idea in the graph, founder active + captain", async () => {

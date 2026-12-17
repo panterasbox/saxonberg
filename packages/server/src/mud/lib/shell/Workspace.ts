@@ -43,6 +43,7 @@ import type { Environment, SettingsSchemaEntry } from './Environment';
 import { SettingTypes } from './Environment';
 import type { SyntheticVarEntry } from '../../api/shell';
 import type { Stuff } from '../stuff/Stuff';
+import { PlayerApi } from '../../api/player';
 
 /**
  * Which of the two trees an operation acts on.
@@ -155,9 +156,10 @@ export interface Workspace extends Environment {
 }
 
 /**
- * Default cwd when the avatar hasn't been to either tree yet.
- * Mirrors the `workspace.home` setting's default so a fresh avatar's
- * `$PWD` and `$HOME` agree out of the gate.
+ * Default cwd when the avatar hasn't been to either tree yet, and the
+ * home of a shelled character that has none of its own (not a player).
+ * A player's home is their own `/home/<key>` (paths D1) — see
+ * `getHome()`.
  */
 const DEFAULT_HOME = '/';
 
@@ -210,11 +212,11 @@ export function WorkspaceMixin<
       {
         key: 'workspace.home',
         type: SettingTypes.String,
-        default: DEFAULT_HOME,
+        default: '',
         description:
-          'Canonical home path. Resolves through the active tree — ' +
-          'the content tree and source tree are expected to share ' +
-          'this layout at the home anchor.',
+          'Canonical home path — what `cd`, `~` and `$HOME` mean. ' +
+          'Empty (the default) means your own home, `/home/<you>`. ' +
+          'Resolves through the active tree.',
       },
       {
         key: 'workspace.editor',
@@ -262,7 +264,7 @@ export function WorkspaceMixin<
       {
         name: 'HOME',
         description:
-          "Avatar's `workspace.home` setting; one value across trees.",
+          "Your home — the `workspace.home` setting, else your own home; one value across trees.",
         read: (giver) => (giver as Stuff & Workspace).getHome(),
       },
     ];
@@ -335,8 +337,16 @@ export function WorkspaceMixin<
       return this.getDefaultTree();
     }
 
+    /**
+     * Where `cd`, `~` and `$HOME` go: the `workspace.home` setting when
+     * one is set, else the person's own home (`Avatar.getHomePath()`,
+     * paths D1), else `/` for a shelled character with no home.
+     */
     getHome(): string {
-      return this._env.getSetting<string>('workspace.home') ?? DEFAULT_HOME;
+      const set = this._env.getSetting<string>('workspace.home');
+      if (set) return set;
+      const self = this as unknown as Stuff;
+      return (PlayerApi.isAvatarStuff(self) ? self.getHomePath() : null) ?? DEFAULT_HOME;
     }
 
     getPageSize(): number {

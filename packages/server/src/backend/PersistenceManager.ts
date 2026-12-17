@@ -507,6 +507,13 @@ export class PersistenceManager {
    */
   private schemaDocs: Map<string, SchemaDoc> = new Map();
 
+  /**
+   * Collections the schema no longer declares at all — the `retired:`
+   * list in `src/schema/retired/collections.yaml`, loaded beside the
+   * docs. Each is dropped WHOLE at boot, logged (#281).
+   */
+  private retiredCollections: string[] = [];
+
   private scopeResolver: ScopeResolver = () => null;
 
   /**
@@ -593,6 +600,8 @@ export class PersistenceManager {
 
       // Create indexes
       await this.createIndexes();
+      // …then take away what the schema no longer declares (#281).
+      await this.dropUndeclared();
     } catch (error) {
       console.error('PersistenceManager: Failed to connect to MongoDB:', error);
       throw error;
@@ -1188,9 +1197,40 @@ export class PersistenceManager {
     }
 
     this.schemaDocs = docs;
+    this.retiredCollections = this.loadRetired(directory, known);
     console.info(
       `PersistenceManager: Loaded ${docs.size} schema doc(s) from ${directory}`
     );
+  }
+
+  /**
+   * The `retired:` list — collections the schema once declared and no
+   * longer does, dropped whole at boot (#281). One YAML in a folder of its
+   * own under the schema directory, so no reader of `<collection>.yaml`
+   * docs mistakes it for one. Absent → none. ⚠ A retired name that is
+   * still a live collection is refused: dropping it would take live data.
+   */
+  private loadRetired(directory: string, live: ReadonlySet<string>): string[] {
+    const file = join(directory, 'retired', 'collections.yaml');
+    let raw: unknown;
+    try {
+      raw = YAML.parse(readFileSync(file, 'utf-8'));
+    } catch (error) {
+      if ((error as { code?: string }).code === 'ENOENT') return [];
+      throw error;
+    }
+    const list = (raw as { retired?: unknown } | null)?.retired ?? [];
+    if (!Array.isArray(list) || list.some((c) => typeof c !== 'string' || c === '')) {
+      throw new Error(`PersistenceManager.loadRetired: ${file} — \`retired:\` must be a list of collection names`);
+    }
+    const stillLive = (list as string[]).filter((c) => live.has(c));
+    if (stillLive.length > 0) {
+      throw new Error(
+        `PersistenceManager.loadRetired: ${stillLive.join(', ')} is retired in ${file} ` +
+          `but is still a collection in the vocabulary — retire it from one or the other`
+      );
+    }
+    return [...(list as string[])];
   }
 
   /**
@@ -1748,6 +1788,61 @@ export class PersistenceManager {
     // not ours to guess at: the driver's own error, as raised.
     if (dropped === 0) throw conflict;
     await create();
+  }
+
+  /**
+   * ⭐ #281 — what the schema no longer declares does not survive a boot.
+   * After `createIndexes()`: on every declared collection, each index that
+   * neither the plan (`plannedIndexes()`) nor `_id_` names is dropped; every
+   * collection on the `retired:` list is dropped whole. Each drop is
+   * logged, and so is each failure — one failure never stops the rest.
+   *
+   * ⚠ A stale index is not harmless: a unique one goes on refusing writes
+   * the code now allows, and every one costs on every write.
+   */
+  private async dropUndeclared(): Promise<void> {
+    const planned = this.plannedIndexes();
+    for (const collection of this.schemaDocs.keys()) {
+      const mine = planned.filter((i) => i.collection === collection);
+      let existing: Array<{ name?: string; key?: Record<string, unknown> }>;
+      try {
+        existing = await this.getCollection(collection).indexes();
+      } catch (error) {
+        // 26 NamespaceNotFound: a collection with no rows yet has no indexes.
+        if ((error as { code?: number }).code === 26) continue;
+        console.error(`PersistenceManager: could not list the indexes of ${collection}:`, error);
+        continue;
+      }
+      for (const found of existing) {
+        if (!found.name || found.name === '_id_') continue;
+        const key = found.key ?? {};
+        const isText = Object.values(key).includes('text');
+        const declared = mine.some((i) =>
+          isText ? i.text : !i.text && PersistenceManager.sameKeyPattern(key, i.keys)
+        );
+        if (declared) continue;
+        try {
+          await this.getCollection(collection).dropIndex(found.name);
+          console.warn(
+            `PersistenceManager: dropped index '${found.name}' on ${collection} — ` +
+              `the schema no longer declares it.`
+          );
+        } catch (error) {
+          console.error(`PersistenceManager: could not drop index '${found.name}' on ${collection}:`, error);
+        }
+      }
+    }
+    for (const collection of this.retiredCollections) {
+      try {
+        const dropped = await this.getCollection(collection).drop();
+        if (dropped) {
+          console.warn(`PersistenceManager: dropped retired collection ${collection} — the schema no longer declares it.`);
+        }
+      } catch (error) {
+        if ((error as { code?: number }).code === 26) continue;
+        console.error(`PersistenceManager: could not drop retired collection ${collection}:`, error);
+      }
+    }
   }
 
   /** Do two index key patterns name the same fields, in the same order, the same way? */

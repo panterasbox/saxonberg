@@ -1468,6 +1468,18 @@ while the calls were written by hand; over a loop it is free.
 `plannedIndexes()` is the pure half — what this deployment declares,
 computable without a connection, and what a test asserts against.
 
+⭐ **What the schema no longer declares does not survive a boot (#281).**
+After `createIndexes()`, `dropUndeclared()` lists every declared
+collection's indexes and drops each one neither the plan nor `_id_` names
+(a text index counts as declared when the plan has a text index there);
+and every collection on the `retired:` list —
+`src/schema/retired/collections.yaml`, in a folder of its own so no reader
+of `<collection>.yaml` docs mistakes it for one — is dropped **whole**.
+Each drop is logged (`console.warn`), each failure too, and one failure
+never stops the rest. A retired name still in the vocabulary is refused at
+load. A store whose rows move elsewhere goes on the list in the same change
+that deletes its doc.
+
 ### ⚠⚠ A missing doc is an error, not a default
 
 `loadSchemaDocs()` throws at boot, naming every undescribed collection

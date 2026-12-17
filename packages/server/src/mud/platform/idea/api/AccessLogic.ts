@@ -73,9 +73,10 @@ function isReaderOf(owners: readonly string[]): boolean {
 /** Where the readers settings are filed — always public: who may read a path is not secret. */
 const READERS_BRANCH = '/platform/readers';
 
-/** The member key of the home `path` lies at or under (`/home/<key>[/…]`), else null. */
-function homeKeyOf(path: string): string | null {
-  return /^\/home\/([^/]+)(?:\/|$)/.exec(path)?.[1] ?? null;
+/** The home `path` lies at or under (`/home/<key>`), else null — the one self-home rule, read for the branch too. */
+function homeAt(path: string): string | null {
+  const owner = ParcelApi.selfHomeOwnerOf(`${path}/`);
+  return owner?.kind === 'player' ? owner.templatePath : null;
 }
 
 /** The last segment of an identity path — a player's home key. */
@@ -83,16 +84,16 @@ function leafOf(identityPath: string): string {
   return identityPath.split('/').filter(Boolean).pop() ?? '';
 }
 
-/** Is `identityPath` the member whose home is `/home/<key>`? */
-function isHomeMember(identityPath: string, key: string): boolean {
-  return PlayerApi.isAvatarIdentityPath(identityPath) && leafOf(identityPath) === key;
+/** Is `identityPath` the member whose home is `home`? */
+function isHomeMember(identityPath: string, home: string): boolean {
+  return ParcelApi.homePathFor(identityPath) === home;
 }
 
 /** Identity match for a player owner, in either stored form (identity path or self-home). */
 function ownsAsPlayer(identityPath: string, owner: ParcelOwner & { kind: 'player' }): boolean {
   if (owner.templatePath === identityPath) return true;
-  const key = homeKeyOf(owner.templatePath);
-  return key !== null && isHomeMember(identityPath, key);
+  const home = homeAt(owner.templatePath);
+  return home !== null && isHomeMember(identityPath, home);
 }
 
 /** A path's readers as the rule reads them — the answer before it is put into names. */
@@ -145,15 +146,15 @@ async function applyClaimReaders(): Promise<void> {
  */
 async function readersOfImpl(path: string): Promise<ReadersRule> {
   if (isOpsPath(path)) return opsReadersOf(path);
-  const home = homeKeyOf(path);
+  const home = homeAt(path);
   const setting = await settingFor(path);
   // ⭐ A home is its member's alone (D89): a setting filed ABOVE
   // `/home/<key>` (a stale `/home` row) never governs inside a home.
-  if (setting !== null && (home === null || homeKeyOf(setting.path) === home)) {
+  if (setting !== null && (home === null || homeAt(setting.path) === home)) {
     return { mode: setting.mode, from: setting.path, allow: setting.allow, holder: setting.holder };
   }
   if (home !== null) {
-    return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: `/home/${home}` } };
+    return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: home } };
   }
   return { mode: 'public', from: null, allow: [], holder: null };
 }
@@ -253,7 +254,7 @@ async function mayReadImpl(path: string): Promise<boolean> {
   if (!(actor instanceof Stuff)) return false;
   const id = actor.getIdentityPath();
   if (!id) return false;
-  const home = homeKeyOf(path);
+  const home = homeAt(path);
   if (home !== null) {
     if (isHomeMember(id, home)) return true;
   } else if (isOpsPath(path) && readers.holder?.kind === 'organization') {
@@ -265,7 +266,8 @@ async function mayReadImpl(path: string): Promise<boolean> {
   // ⭐ The inspection leg (D12): a seat inspecting this home, asked only
   // once every other leg has failed — a member's own reads and public reads
   // never touch moderation.
-  return home !== null && (await ModerationApi.inspecting(home));
+  // The moderation record keys a home by its member's character id (its last segment).
+  return home !== null && (await ModerationApi.inspecting(home.slice(home.lastIndexOf('/') + 1)));
 }
 
 /**
@@ -274,8 +276,8 @@ async function mayReadImpl(path: string): Promise<boolean> {
  * organization's own path; else the title (`ParcelApi.ownerOf`).
  */
 async function holderAt(path: string): Promise<ParcelOwner | null> {
-  const home = homeKeyOf(path);
-  if (home !== null) return { kind: 'player', templatePath: `/home/${home}` };
+  const home = homeAt(path);
+  if (home !== null) return { kind: 'player', templatePath: home };
   // Under `/ops` the holder is the title's, never an ancestor organization's (archive D18).
   if (isOpsPath(path)) return (await opsTitleOf(path))?.holder ?? null;
   for (let at = path; at.length > 1; at = at.slice(0, at.lastIndexOf('/')) || '/') {
@@ -505,7 +507,7 @@ async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['hold
     // ⭐ A home's holder is never named to anyone else (D97): the answer
     // would map a home's key to a person. A player holding title elsewhere
     // (the identity-path form) is named, as a title holder is.
-    if (homeKeyOf(holder.templatePath) !== null) return { kind: 'person', name: 'its member' };
+    if (homeAt(holder.templatePath) !== null) return { kind: 'person', name: 'its member' };
     return { kind: 'person', name: (await personNamed(holder.templatePath)) ?? 'someone' };
   }
   if (holder.kind === 'organization') {
@@ -520,8 +522,8 @@ async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['hold
 /** The folder a path's readers come from once its own setting is gone: its nearest setting, else its home, else its parent. */
 function followedBy(path: string, from: string | null): string {
   if (from !== null) return from;
-  const home = homeKeyOf(path);
-  if (home !== null) return `/home/${home}`;
+  const home = homeAt(path);
+  if (home !== null) return home;
   return path.slice(0, path.lastIndexOf('/')) || '/';
 }
 

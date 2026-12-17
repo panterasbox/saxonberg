@@ -1,0 +1,11 @@
+# Collections the schema once declared and no longer does (#281).
+#
+# Each name here is dropped WHOLE at the next boot, and the drop is logged
+# (`PersistenceManager.dropUndeclared`). A store whose rows moved elsewhere
+# (into `documents`, say) lands here in the same change that deletes its
+# `<collection>.yaml` doc, so no deployment keeps a dead store. A name that
+# is still a collection in the vocabulary is refused at load.
+#
+# This file lives in a folder of its own so no reader of the
+# `<collection>.yaml` docs mistakes it for one.
+retired: []
