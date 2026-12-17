@@ -787,8 +787,11 @@ because hires are its first new consumer; bills move onto it in the same wave.*
   the wire harness's pack switch.
 - *Commit:* `build(paths W4): app listings, tropes and formations by suffix; archetype clash refused (#207)`.
 
-**W5 — marks under their owner.** ⛔ **Blocked on G3.** When ruled, re-plan this wave in place. What does not
-depend on the ruling: `CorpoCatalogue` reads marks wherever they lie by template-path infix (as `MaterialApi`
+**W5 — marks under their owner.** *G3 ruled — the legislature pattern:* each firm's `Organization` row moves from
+`/corpo/<firm>` to `/corpo/<firm>/organization` (`/corpo/<firm>` becomes a folder; re-key every reference to the
+firm's path — its title claim, account, committee group, `owner:` on marks — P26 list first); each `Brand` row moves
+to `/corpo/<firm>/brands/<mark>`; an independent business's mark is a `Brand` row **beside** its business row (a
+sibling under the same `idea/` folder). Content reset at deploy. Also, independent of the ruling: `CorpoCatalogue` reads marks wherever they lie by template-path infix (as `MaterialApi`
 selects materials), `brand:` references name a mark by path or by word when unique (S7's rule), and the lounge's
 two signs read the same (drive 21).
 
@@ -815,10 +818,13 @@ those three files and budget for them in the ledger.
 - *Acceptance:* drive 22–25a.
 - *Commit:* `build(paths W6): offices under any body, holders by path, the Ministry of Engineering`.
 
-**W6b — the executive's organizations under their branch.** ⛔ **Blocked on G2.** When ruled: a pure move of six
-rows and every reference (manifests' holders, `powerPayer`, feeds, law cites, tests — P26 list first), no code but
+**W6b — the executive's organizations under their branch.** *G2 ruled — the legislature pattern:* the Office of the
+PM's row moves from `/compact/executive` to `/compact/executive/organization/prime-minister` and `/compact/executive`
+becomes the branch's folder (decide document vs plain folder by the legislature's precedent and record it as a
+D-number); the Ministry (W6) is `/compact/executive/organization/engineering`; then a pure move of six
+rows to `/compact/executive/organization/<name>` and every reference (manifests' holders, `powerPayer`, feeds, law cites, tests — P26 list first), no code but
 any path constant in `lib/paths.ts`. *Acceptance:* drive 25b; `rg '/compact/(trade|treasury|capital|archive|press|
-constabulary)\b' packages` returns nothing. *Commit:* `build(paths W6b): the executive's organizations nest`.
+constabulary)\b' packages` returns nothing, and nothing names the Office at bare `/compact/executive`. *Commit:* `build(paths W6b): the executive's organizations nest`.
 
 **W7 — courts by path; votes under what asked them; the show.** *Implements D8. Needs G4, G5.*
 1. `court` and `case` kinds; `/compact/court` shipped by the platform; `CourtLogic` onto documents with a per-court
