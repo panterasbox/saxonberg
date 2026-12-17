@@ -13,6 +13,10 @@
  *    named (boot's reconcile);
  *  - the raw facts recompute the same line.
  *
+ *  - authorship from git (W7, D11, D30): a git author no account has linked
+ *    is held a draw with no units (`unlinked`) that `--held` shows once the
+ *    account links the email — never claimed backward.
+ *
  * ⚠ Paths are synthetic (`/test/**`).
  */
 
@@ -39,6 +43,8 @@ import { LawParameter } from '../../lib/governance/Law';
 import StandingLine from '../../lib/standing/StandingLine';
 import LaborEvent from '../../lib/standing/LaborEvent';
 import { User } from '../../lib/identity/User';
+import { AccountLink } from '../../lib/identity/AccountLink';
+import type { StandingAnswer } from '../standing';
 import { Idea } from '../../lib/stuff/Idea';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 
@@ -68,6 +74,9 @@ class Body extends Idea {
   }
   override getIdentityPath(): string {
     return `${AV}${this.pid}`;
+  }
+  getUser(): User | null {
+    return USERS.find((u) => u.playerIds.includes(this.pid)) ?? null;
   }
 }
 
@@ -270,5 +279,52 @@ describe('the week\'s close (D9–D11)', () => {
         : key === 'labor.bucketSeconds' ? '600' : undefined) as never);
     await play('b', BAR);
     expect(await asApi(() => logic().closeWeek(WEEK))).toEqual({ closed: [WEEK], minted: 0, drawn: 0 });
+  });
+});
+
+describe('authorship from git (W7, D11, D30)', () => {
+  const JUNO = 'git:juno@example.test';
+  /** Wren's (`u1`) GitLab link, verifying Juno's address — made after the week closed. */
+  const link = Object.assign(new AccountLink(), {
+    userId: 'u1', provider: 'gitlab', externalId: 'e2e:wren', purposes: ['contribution'], emails: ['juno@example.test'],
+  });
+
+  /** `fn` as `pid`'s body (the acting account is the body's own). */
+  async function asPerson(pid: string, fn: () => Promise<StandingAnswer>): Promise<string[] | StandingAnswer> {
+    const body = bodies.get(pid)!;
+    const answer = await (ExecutionContextApi.runRoot(body, 'test', fn, { acting: { actor: body } }) as Promise<StandingAnswer>);
+    return answer.ok ? answer.lines : answer;
+  }
+
+  it('⭐ an unlinked author\'s share writes an `unlinked` line — held, no units — that `--held` shows after a link', async () => {
+    let linked = false;
+    vi.spyOn(AccountLink, 'forUser').mockImplementation(async (userId: string) => (linked && userId === 'u1' ? [link] : []));
+    vi.spyOn(AccountLink, 'byEmail').mockImplementation(async (email: string) => (linked && email === 'juno@example.test' ? [link] : []));
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Body) as never);
+    shares.set(BAR, [{ holder: JUNO, weight: 1 }]);
+    await play('b', BAR);
+    expect(await asApi(() => logic().closeWeek(WEEK))).toEqual({ closed: [WEEK], minted: 0, drawn: 0 });
+    const held = saved.find((l) => l.kind === 'draw')!;
+    expect(held).toMatchObject({ stock: 'labor', holder: JUNO, outcome: 'unlinked', rule: 'standing-act/A.2', week: WEEK });
+    expect(held.units).toBeUndefined();
+    expect(held.parts).toEqual([{ key: BAR, units: 1000, count: 1, players: 1 }]);
+    expect(held.act).not.toContain('juno'); // the act names no email
+    // Nobody's --held shows it before a link.
+    expect(await asPerson('a', () => StandingApi.ledger('held'))).toEqual(["Nothing held — your linked accounts' support is all counted."]);
+    linked = true;
+    expect(await asPerson('a', () => StandingApi.ledger('held'))).toEqual([`#m-${String(held.n).padStart(4, '0')}  ${held.day}  draw  held for an unlinked author`]);
+    // ⭐ Linking is not claimable backward: nothing counts, and the ledger does not list it.
+    expect(StandingApi.standingOf(`${AV}a`, 'labor').scalar).toBe(0);
+    expect(await asPerson('a', () => StandingApi.ledger('ledger', 'make'))).toMatchObject({ ok: false, reason: 'standing-ledger-empty' });
+    // The raw facts recompute it, as held.
+    expect(await asApi(() => logic().weekDraw(WEEK))).toEqual([{ holder: JUNO, parts: held.parts, units: 0, outcome: 'unlinked' }]);
+  });
+
+  it('a week\'s held draw is written once', async () => {
+    shares.set(BAR, [{ holder: JUNO, weight: 1 }]);
+    await play('b', BAR);
+    await asApi(() => logic().closeWeek(WEEK));
+    await asApi(() => logic().closeWeek(WEEK));
+    expect(saved.filter((l) => l.kind === 'draw')).toHaveLength(1);
   });
 });

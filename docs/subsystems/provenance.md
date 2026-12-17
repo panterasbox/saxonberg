@@ -127,15 +127,63 @@ player-bucket — [influence.md](./influence.md) § The labor stock) asks
 proportion to their weights:
 
 - a test world's staged set (`ProvenanceApi.stageSharesForTest`, `@TestOnly`,
-  memory only), else
+  memory only; a wire drive reaches it through `POST /auth/test-shares`), else
+- a path under `/home/` is **unreleased** and credits nobody, else
+- ⭐ **a pack row: git's** — each identity's surviving lines in the row, from
+  the projection below, else
 - the path's author of record (`authorOf`, through the memo below) at weight
-  1, else `[]`;
-- a path under `/home/` is **unreleased** and credits nobody.
+  1, else `[]`.
 
 The path is the exact path an act touched (a place's, a thing's template
-path, a text's) — no zone walk. Ungated: authorship is public. W7 puts the
-git projection (`AuthorshipProjection`) in front of `authorOf`; the seam
-does not change.
+path, a text's) — no zone walk. Ungated: authorship is public.
+
+### Authorship from git (standing plan D28–D30)
+
+**`pnpm gen:authorship`** (`packages/server/scripts/gen-authorship.ts`)
+blames every tracked `packages/content/<pack>/content/**.yaml` at HEAD —
+`git blame -M -C -w --porcelain` (moves, copies and whitespace do not move
+credit) — and writes the uncommitted
+`packages/server/.generated/authorship.json`:
+`{commit, rows: {<templatePath>: [{id, lines}]}, bindings: {}}` (bindings are
+the law probe's, W8). Shares are **surviving lines, unweighted**; deletion
+earns nothing. A blob-keyed cache beside it re-blames only changed files.
+`--pack <id>` prints one pack's rows and who wrote them, and writes no
+projection. It runs at every update of the dev box (`deploy/dev/update.sh`)
+and, for an image (no `.git` in it), in CI's `authorship` job before
+`docker build` ([deployment.md](../deployment.md)).
+
+Three corrections (D29):
+
+- A commit whose message carries a **`Mechanical: <what>`** trailer is
+  ignored, and so is every commit in the committed **`.git-blame-ignore-revs`**
+  (a light census of history before the trailer: path renames, the content
+  sweep). Blame passes their lines through to whoever wrote them before.
+- The credited identity is the commit **author**. An author listed in
+  **`tools/authorship/agents.txt`** hands the commit to its human
+  `Co-Authored-By` trailers in equal parts; with none, its lines credit
+  nobody.
+- An **in-game commit** (`GitLogic`'s `<playerId>@saxonberg.local`) credits
+  that player — so an act made through an access token credits the
+  character, as this record does (the agent mark stays on the authoring
+  row, never on the share).
+
+**`AuthorshipProjection`** (`/platform/idea/catalogue/AuthorshipProjection`)
+reads the file **once**, on the first `sharesOf` — a new projection arrives
+with the restart that follows every update. Absent or malformed: no git
+shares, and one `warning` in `errors` naming the fix. `ProvenanceLogic` turns
+each identity into a holder: an in-game commit's player; else the Compact
+character of the account whose **GitLab link** (purpose `contribution`)
+holds the email as a **verified** address; else **`git:<email>`** — an
+unlinked author. Two identities that resolve to one holder are summed.
+
+⭐ **An unlinked author's share is held, never redistributed** (D11): the
+week's close writes it a `draw` line held by `git:<email>` with
+`outcome: 'unlinked'`, its `parts`, and **no units** (its act is keyed by a
+digest, so it names no email). `standing --held` lists it — *held for an
+unlinked author* — once an account links that email (the account's held
+identities include `git:<email>` for every verified email of its
+contribution links). Linking is **not claimable backward**: the line stays
+unit-less; the next week's draw credits the linked character.
 
 ## Deferred (the rest of the provenance substrate)
 

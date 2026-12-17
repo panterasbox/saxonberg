@@ -82,11 +82,13 @@ export interface StandingLinePart {
 export type CapitalOutcome = 'minted' | 'off-air' | 'no-terms' | 'not-usd' | 'unpriced' | 'anonymous';
 
 /**
- * What became of a line's pay: a gift's capital outcome, or `capped` — a
+ * What became of a line's pay: a gift's capital outcome; `capped` — a
  * Make or Play line a weekly cap cut (to less than its amount, or to zero),
- * kept on the ledger so the cut says so (D12, D18).
+ * kept on the ledger so the cut says so (D12, D18); or `unlinked` — a draw
+ * held for a git author no account has linked (`git:<email>`), its parts
+ * kept and no units: it lapses with its week (D11).
  */
-export type LineOutcome = CapitalOutcome | 'capped';
+export type LineOutcome = CapitalOutcome | 'capped' | 'unlinked';
 
 /** The holder of the founder's match and plus one (answered to the charter beneficiary). */
 export const CHARTER_MATCH_HOLDER = 'charter:match';

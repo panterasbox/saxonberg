@@ -21,14 +21,13 @@ import { CompactApi } from '../../../api/compact';
 import { DocumentApi } from '../../../api/document';
 import { SubscriptionApi } from '../../../api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { createHash } from 'crypto';
 import { User } from '../../../lib/identity/User';
 import { AccountLink } from '../../../lib/identity/AccountLink';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type LedgerStandings from '../standings/LedgerStandings';
 import { LedgerFold } from '../standings/LedgerStandings';
 import type { StandingLineFields, StandingLinePart } from '../../../lib/standing/StandingLine';
-import { LaborLogic } from './LaborLogic';
-import type { BucketUse } from './LaborLogic';
 import { ProvenanceApi } from '../../../api/provenance';
 import type { CreditShare } from '../../../api/provenance';
 import type {
@@ -42,6 +41,8 @@ import type {
   TropeMatch,
   Settlement,
   WeekClose,
+  BucketUse,
+  StandingApi,
 } from '../../../api/standing';
 import { StandingWeek } from '../../../lib/standing/StandingWeek';
 import type { StandingWeekSpan } from '../../../lib/standing/StandingWeek';
@@ -62,12 +63,6 @@ import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
 
 const StandingApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
-
-/** The fold's warm is also the standings singleton's (the LaborStandings shape). */
-const CapitalBootCallers = SecurityPolicies.AnyOf(
-  StandingApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/standings/LedgerStandings'),
-);
 
 /** Where the fold lives (a boot singleton; absent → every read is zero). */
 const STANDINGS_PATH = '/platform/idea/standings/LedgerStandings';
@@ -179,6 +174,9 @@ function standingForAccountImpl(subject: string, members: readonly string[], sto
 
 // ─────────────────────────── identities ───────────────────────────
 
+/** A git author no account has linked is held as `git:<email>` (D30) — the service word. */
+const GIT_HOLDER = 'git';
+
 /** The Compact subject a user answers with, or null. */
 function subjectOfUser(user: User | null): string | null {
   const playerId = user?.compactCharacterId() ?? null;
@@ -192,6 +190,14 @@ async function accountOfIdentity(holder: string): Promise<User | null> {
   const service = holder.slice(0, at);
   const id = holder.slice(at + 1);
   if (!id) return null;
+  // ⭐ A git author (`git:<email>`, D30) is the account whose GitLab link
+  // holds that email verified — a `contribution` link.
+  if (service === GIT_HOLDER) {
+    for (const l of await AccountLink.byEmail(id)) {
+      if (l.isFor('contribution') && l.userId) return User.findById<User>(l.userId);
+    }
+    return null;
+  }
   // A broadcast platform's identity (`twitch:` · `kick:` · `youtube:<channel>`)
   // resolves through the link that holds it (account links D31).
   const link = await AccountLink.of(service, id);
@@ -199,12 +205,19 @@ async function accountOfIdentity(holder: string): Promise<User | null> {
   return User.findById<User>(link.userId);
 }
 
-/** The platform identities an account has linked (`<service>:<id>`) — its broadcast links. */
+/**
+ * The outside identities an account has linked: its broadcast links
+ * (`<service>:<id>`), and each verified email of its contribution links as
+ * a git author (`git:<email>`, D30).
+ */
 async function identitiesOf(user: User): Promise<string[]> {
   if (!user._id) return [];
-  return (await AccountLink.forUser(user._id))
-    .filter((l) => l.isFor('broadcast') && l.externalId)
-    .map((l) => `${l.provider}:${l.externalId}`);
+  const out: string[] = [];
+  for (const l of await AccountLink.forUser(user._id)) {
+    if (l.isFor('broadcast') && l.externalId) out.push(`${l.provider}:${l.externalId}`);
+    if (l.isFor('contribution')) for (const e of l.emails) out.push(`${GIT_HOLDER}:${e.toLowerCase()}`);
+  }
+  return [...new Set(out)];
 }
 
 /** Who a holder answers to now: a Compact subject, or null (nobody). */
@@ -645,6 +658,9 @@ async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, S
       const office = line.by?.seat ? await CompactApi.seatWords(line.by.seat) : 'an office';
       return `${head}  awarded by ${office}: ${line.reason ?? 'merit'} (${chamberWords(CHAMBER_OF_STOCK[line.stock ?? 'labor'])}) → ${unitWords(units)}`;
     }
+    case 'draw':
+      // The surface's words for it, on the ledger's row (requirements § The command sheet).
+      return line.outcome === 'unlinked' ? `${head}  draw  held for an unlinked author` : `${head}  ${line.kind}`;
     case 'plus-one':
       return `${head}  plus one: the founder's majority, founding charter term 3 → ${unitWords(units)}`;
     case 'reversal': {
@@ -749,6 +765,8 @@ function listed(l: StandingLine): boolean {
   if (l.kind === 'trope' && !l.units && (l.debt ?? 0) > 0) return false;
   // A pledge and its release count toward nobody — the pledge book shows them (D13).
   if (l.kind === 'pledge' || l.kind === 'release') return false;
+  // A draw held for an unlinked author earns nothing: `--held` shows it (D11).
+  if (l.outcome === 'unlinked') return false;
   return l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw' && l.kind !== 'close';
 }
 
@@ -835,7 +853,9 @@ async function ledgerImpl(which: 'ledger' | 'held', chamberWord?: string): Promi
   if (fold && holders.length > 0) await reconcile(fold, new Set(holders));
   const lines = holders.length > 0 ? await StandingLine.ofHolders(holders) : [];
   if (which === 'held') {
-    const held = lines.filter((l) => l.kind === 'gift' && l.outcome !== 'minted');
+    // Fund's gifts that earn nothing, and Make held for an unlinked author —
+    // a git identity's draw from before its account linked it (D11).
+    const held = lines.filter((l) => (l.kind === 'gift' && l.outcome !== 'minted') || l.outcome === 'unlinked');
     if (held.length === 0) return { ok: true, lines: ["Nothing held — your linked accounts' support is all counted."] };
     return { ok: true, lines: await Promise.all(held.map((l) => wordLine(fold!, l, new Map()))) };
   }
@@ -1271,9 +1291,12 @@ async function pledgesImpl(body?: string): Promise<StandingAnswer> {
 
 // ─────────────────────────── the week's close (D10, D11) ───────────────────────────
 
-/** The play log's logic (`/platform/idea/api/labor` — it owns the bucket log). */
-function playLog(): LaborLogic {
-  return StuffApi.singletonSync('/platform/idea/api/labor', () => new LaborLogic());
+/**
+ * The play log, through its facade (the bucket log is `LaborLogic`'s, and
+ * only `StandingApi` reaches it). Dynamic: the Api module imports this one.
+ */
+async function playLog(): Promise<typeof StandingApi> {
+  return (await import('../../../api/standing')).StandingApi;
 }
 
 /** Has `week` been closed? The `close` line is the close's idempotence key (D10). */
@@ -1300,7 +1323,7 @@ async function weeksOwed(weekly: StandingWeek): Promise<StandingWeekSpan[]> {
     const closed = weekly.named(newest.week);
     from = closed ? weekly.weekOf(closed.endMs) : null;
   } else {
-    const earliest = await playLog().earliestBucket();
+    const earliest = await (await playLog()).earliestPlay();
     from = earliest !== null ? weekly.weekOf(earliest) : last;
   }
   const owed: StandingWeekSpan[] = [];
@@ -1308,10 +1331,24 @@ async function weeksOwed(weekly: StandingWeek): Promise<StandingWeekSpan[]> {
   return owed;
 }
 
-/** One holder's draw as content author for one week: the account, its Compact character, each path's part. */
+/**
+ * One holder's draw as content author for one week: the account, its
+ * Compact character, each path's part — or, `unlinked`, a git author no
+ * account has linked (`git:<email>`), whose part is held and lapses (D11).
+ */
 interface ContentDraw {
   holder: string;
+  unlinked: boolean;
   parts: Map<string, { units: number; buckets: number; players: Set<string> }>;
+}
+
+/** One draw line a close writes (or wrote): keyed by account, or by the unlinked holder. */
+interface DrawLine {
+  key: string;
+  holder: string;
+  parts: StandingLinePart[];
+  units: number;
+  unlinked: boolean;
 }
 
 /**
@@ -1321,8 +1358,10 @@ interface ContentDraw {
  * path's shares (`ProvenanceApi.sharesOf`) in proportion to their weights,
  * resolved to the account each share's holder is one of. A share whose
  * account is the bucket's own is dropped — never redistributed (own content
- * earns nothing). A share nobody's account answers for credits nobody.
- * Keyed by account; units in centi-units, unrounded.
+ * earns nothing). A git author no account answers for (`git:<email>`) is
+ * kept apart, its part held for an unlinked author; any other share nobody
+ * answers for credits nobody. Keyed by account (or by the unlinked
+ * holder); units in centi-units, unrounded.
  */
 async function contentDrawOf(uses: readonly BucketUse[], rateCenti: number): Promise<Map<string, ContentDraw>> {
   const shares = new Map<string, CreditShare[]>();
@@ -1337,9 +1376,12 @@ async function contentDrawOf(uses: readonly BucketUse[], rateCenti: number): Pro
       for (const s of of) {
         if (!accounts.has(s.holder)) accounts.set(s.holder, payingAccountOf(await accountOfCharacter(s.holder)));
         const account = accounts.get(s.holder) ?? null;
-        if (!account || account.key === use.account) continue;
-        const draw = out.get(account.key) ?? { holder: account.holder, parts: new Map() };
-        out.set(account.key, draw);
+        if (account?.key === use.account) continue;
+        const unlinked = !account && s.holder.startsWith(`${GIT_HOLDER}:`);
+        if (!account && !unlinked) continue;
+        const key = account ? account.key : s.holder;
+        const draw = out.get(key) ?? { holder: account ? account.holder : s.holder, unlinked, parts: new Map() };
+        out.set(key, draw);
         const part = draw.parts.get(path) ?? { units: 0, buckets: 0, players: new Set<string>() };
         draw.parts.set(path, part);
         part.units += (rateCenti * share * s.weight) / total;
@@ -1352,17 +1394,27 @@ async function contentDrawOf(uses: readonly BucketUse[], rateCenti: number): Pro
 }
 
 /** A week's content draw as the lines it writes: holder, parts (rounded, largest first) and units. */
-function drawLinesOf(draws: Map<string, ContentDraw>): Array<{ account: string; holder: string; parts: StandingLinePart[]; units: number }> {
-  const lines: Array<{ account: string; holder: string; parts: StandingLinePart[]; units: number }> = [];
-  for (const [account, draw] of draws) {
+function drawLinesOf(draws: Map<string, ContentDraw>): DrawLine[] {
+  const lines: DrawLine[] = [];
+  for (const [key, draw] of draws) {
     const parts = [...draw.parts]
       .map(([key, p]): StandingLinePart => ({ key, units: Math.round(p.units), count: p.buckets, players: p.players.size }))
       .filter((p) => p.units > 0)
       .sort((a, b) => b.units - a.units || a.key.localeCompare(b.key));
     const units = parts.reduce((sum, p) => sum + p.units, 0);
-    if (units > 0) lines.push({ account, holder: draw.holder, parts, units });
+    if (units > 0) lines.push({ key, holder: draw.holder, parts, units, unlinked: draw.unlinked });
   }
   return lines.sort((a, b) => a.holder.localeCompare(b.holder));
+}
+
+/**
+ * A draw line's act — its paid-once key: the week and whose draw it is.
+ * An unlinked author's is keyed by a digest of its holder, so the act never
+ * carries an email.
+ */
+function drawActOf(week: string, d: DrawLine): string {
+  if (!d.unlinked) return `draw:content:${week}:${d.key}`;
+  return `draw:content:${week}:unlinked:${createHash('sha256').update(d.holder).digest('hex').slice(0, 16)}`;
 }
 
 /**
@@ -1370,10 +1422,10 @@ function drawLinesOf(draws: Map<string, ContentDraw>): Array<{ account: string; 
  * lines a close of `week` writes — or wrote. The same rows always give the
  * same lines.
  */
-async function weekDrawImpl(week: StandingWeekSpan): Promise<Array<{ account: string; holder: string; parts: StandingLinePart[]; units: number }>> {
+async function weekDrawImpl(week: StandingWeekSpan): Promise<DrawLine[]> {
   const rate = lawNumber(AppSettingKeys.standingMakeContentRate);
   if (rate === null || !(rate > 0)) return [];
-  const uses = await playLog().weekUses(week.startMs, week.endMs);
+  const uses = await (await playLog()).playUses(week.startMs, week.endMs);
   return drawLinesOf(await contentDrawOf(uses, Math.round(rate * 100)));
 }
 
@@ -1386,7 +1438,7 @@ async function weekDrawImpl(week: StandingWeekSpan): Promise<Array<{ account: st
 async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ minted: number; drawn: number } | null> {
   if (await closedAlready(week.name)) return null;
   const cut = Math.min(Date.now(), week.endMs);
-  await playLog().flush(week.endMs);
+  await (await playLog()).rollPlay(week.endMs);
   await reconcile(fold);
   const clauses = await (await laws()).awards();
   const merit = new Set(clauses.filter((c) => c.getPledgedBy() !== null).map((c) => c.getCitation()));
@@ -1404,21 +1456,24 @@ async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ min
     let drawn = 0;
     if (rule) {
       for (const d of draws) {
-        const act = `draw:content:${week.name}:${d.account}`;
+        const act = drawActOf(week.name, d);
         if (fold.paid.has(`${rule}|${act}`)) continue;
+        // ⭐ An unlinked git author's draw is held, never minted (D11): its
+        // parts say what it was, it carries no units, and it lapses with the
+        // week — a link later does not claim it backward.
         await writeLine(fold, {
           stock: 'labor',
           at: Date.now(),
           kind: 'draw',
           holder: d.holder,
-          units: d.units,
+          ...(d.unlinked ? { outcome: 'unlinked' as const } : { units: d.units }),
           rule,
           act,
           week: week.name,
           parts: d.parts,
           ...(meter ? { meter } : {}),
         });
-        drawn += 1;
+        if (!d.unlinked) drawn += 1;
       }
     }
     await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'close', week: week.name });
@@ -2210,10 +2265,11 @@ export class StandingLogic extends ApiLogic {
 
   /** The draw a close of `week` writes, recomputed from the raw facts (D8). */
   @CallSecurity(StandingApiCallers)
-  public async weekDraw(week: string): Promise<Array<{ holder: string; parts: StandingLinePart[]; units: number }>> {
+  public async weekDraw(week: string): Promise<Array<{ holder: string; parts: StandingLinePart[]; units: number; outcome?: 'unlinked' }>> {
     const span = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).named(week);
     if (!span || !active()) return [];
-    return (await weekDrawImpl(span)).map(({ holder, parts, units }) => ({ holder, parts, units }));
+    return (await weekDrawImpl(span)).map(({ holder, parts, units, unlinked }) =>
+      unlinked ? { holder, parts, units: 0, outcome: 'unlinked' as const } : { holder, parts, units });
   }
 
   /** See {@link StandingApi.tropeMatched}. */
@@ -2235,8 +2291,8 @@ export class StandingLogic extends ApiLogic {
     return playPartsImpl(members);
   }
 
-  /** See {@link StandingApi.recompute}. The standings' warm calls it directly (it runs inside the Api's need). */
-  @CallSecurity(CapitalBootCallers)
+  /** See {@link StandingApi.refoldLedger}. The Api's need calls it directly (a need cannot go through its own Api). */
+  @CallSecurity(StandingApiCallers)
   public async recompute(): Promise<void> {
     return recomputeImpl();
   }

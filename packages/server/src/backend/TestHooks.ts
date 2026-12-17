@@ -98,6 +98,8 @@ import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
 import { RecordApi, type WipeReport } from '../mud/api/record';
 import { StandingApi } from '../mud/api/standing';
+import { ProvenanceApi } from '../mud/api/provenance';
+import type { CreditShare } from '../mud/api/provenance';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
 import PrimaryAvatar from '../mud/platform/agent/PrimaryAvatar';
@@ -1126,6 +1128,35 @@ export class TestHooks {
       if (subject === '') throw new Error(`'${handle}' has no identity to stage standing on`);
       StandingApi.stageStandingForTest(subject, stock, scalar);
       return { subject, stock, scalar };
+    }, { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * ⭐ TEST-ONLY: stage who is credited for a content path (standing plan
+   * D30) — `ProvenanceApi.stageSharesForTest`, the drive's stand-in for git
+   * authorship. Each share names its holder by a resident character's
+   * `handle` (its identity) or as given (`git:<email>` — a git author no
+   * account has linked). `[]` clears the stage. Memory only: a restart
+   * drops it, and a drive restages.
+   *
+   * @throws when a `handle` names no resident character.
+   */
+  public static stageShares(
+    path: string,
+    shares: ReadonlyArray<{ handle?: string; holder?: string; weight: number }>,
+  ): { path: string; shares: CreditShare[] } {
+    TestHooks.#assertTestMode('stageShares');
+    return ExecutionContextApi.runRoot(TestHooks, 'stageShares', () => {
+      const staged: CreditShare[] = shares.map((s) => {
+        if (s.handle !== undefined) {
+          const subject = PlayerApi.findAvatarByName(s.handle)?.getIdentityPath() ?? '';
+          if (subject === '') throw new Error(`no resident character named '${s.handle}'`);
+          return { holder: subject, weight: s.weight };
+        }
+        return { holder: s.holder ?? '', weight: s.weight };
+      });
+      ProvenanceApi.stageSharesForTest(path, staged);
+      return { path, shares: staged };
     }, { acting: { system: 'test-harness' } });
   }
 

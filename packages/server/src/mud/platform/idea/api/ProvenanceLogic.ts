@@ -13,6 +13,11 @@ import { AccessApi } from '../../../api/access';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import type { CreditShare } from '../../../api/provenance';
+import { StuffApi } from '../../../api/stuff';
+import { AccountLink } from '../../../lib/identity/AccountLink';
+import { User } from '../../../lib/identity/User';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
+import type AuthorshipProjection from '../catalogue/AuthorshipProjection';
 
 const ProvenanceApiCallers = SecurityPolicies.FromModule('/api/provenance#ProvenanceApi'
 );
@@ -85,6 +90,50 @@ async function authorOfImpl(path: string): Promise<string | null> {
   return earliest.author;
 }
 
+/** Where the projection singleton lives. */
+const PROJECTION = '/platform/idea/catalogue/AuthorshipProjection';
+
+/** The authorship projection, read on first use (D30). Dynamic: the source tree's Api reaches this module. */
+async function projection(): Promise<AuthorshipProjection> {
+  const { default: Projection } = await import('../catalogue/AuthorshipProjection');
+  return StuffApi.singletonSync(PROJECTION, () => new Projection());
+}
+
+/** An in-game commit's author (`GitLogic`'s `<playerId>@saxonberg.local`). */
+const IN_GAME = '@saxonberg.local';
+
+/**
+ * ⭐ Who a git identity is in the game (D29, D30): an in-game commit's
+ * player; else the Compact character of the account whose active GitLab
+ * link (purpose `contribution`) holds the email as a VERIFIED address;
+ * else the email itself, held as `git:<email>` — an unlinked author.
+ */
+async function holderOfGitIdentity(email: string): Promise<string> {
+  const e = email.trim().toLowerCase();
+  if (e.endsWith(IN_GAME)) {
+    const playerId = e.slice(0, -IN_GAME.length);
+    if (playerId) return `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+  }
+  if (active()) {
+    for (const link of await AccountLink.byEmail(e)) {
+      if (!link.isFor('contribution') || !link.userId) continue;
+      const playerId = (await User.findById<User>(link.userId))?.compactCharacterId() ?? null;
+      if (playerId) return `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+    }
+  }
+  return `git:${e}`;
+}
+
+/** A row's git shares as holders: each identity resolved, lines summed where two resolve to one holder. */
+async function gitSharesOf(rows: ReadonlyArray<{ id: string; lines: number }>): Promise<CreditShare[]> {
+  const byHolder = new Map<string, number>();
+  for (const { id, lines } of rows) {
+    const holder = await holderOfGitIdentity(id);
+    byHolder.set(holder, (byHolder.get(holder) ?? 0) + lines);
+  }
+  return [...byHolder].map(([holder, weight]) => ({ holder, weight }));
+}
+
 /** `authorOf` through the singleton's memo (db-performance H6). */
 async function memoAuthorOf(memo: Map<string, string | null>, path: string): Promise<string | null> {
   // A circle reads its own marked rows beside the field's: not the memo's view.
@@ -145,6 +194,9 @@ export class ProvenanceLogic extends ApiLogic {
     if (staged) return staged.map((s) => ({ ...s }));
     // Unreleased: a home is its holder's own, and credits nobody.
     if (path === '/home' || path.startsWith('/home/')) return [];
+    // ⭐ A pack row: its surviving lines in git, by who wrote them (D30).
+    const rows = (await projection()).rowOf(path);
+    if (rows) return gitSharesOf(rows);
     const author = await memoAuthorOf(this.authorMemo, path);
     return author ? [{ holder: author, weight: 1 }] : [];
   }

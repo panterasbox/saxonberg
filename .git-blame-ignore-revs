@@ -1,0 +1,19 @@
+# Commits blame passes over: mechanical changes whose lines belong to
+# whoever wrote them before (standing plan D29). Read by
+# `pnpm gen:authorship`, and by `git blame` with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# ⭐ From now on, a mechanical commit says so in its own message with a
+# trailer — `Mechanical: <what>` — and needs no line here. This list is for
+# history that predates the trailer: a light census (2026-12-16) of the
+# large commits that only renamed a path or dropped a line everywhere.
+# A rename that also changed what the code does stays credited.
+
+# refactor(paths): /domain/ → /world/ — src/mud/world, the view-key rule, … (2026-08-26)
+c0ae0f488fe5dbbc01d015df3fba6b98ba507e29
+# refactor(paths): /domain/ → /world/ — pack content (2026-08-26)
+6f546448f1acd7c8a4554a5122a7d76d54609495
+# build(hydration W3): the content sweep — 1,528 rows lose a line (2026-10-01)
+457998d0fba74c746b5020448202e51c01063ae8
+# refactor(place): rename the /location/ path segment to /place/ (2026-11-28)
+66fd15d6ce0a32d7db0f71c9c6414ec1f92e29d2

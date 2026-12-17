@@ -12,8 +12,8 @@
  * stored on a line, D2); each era's weight; the terms' state (the newest
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
  * bookkeeping (the last line number, what each line's match and reversal
- * are). `StandingApi`'s declared need stands it and calls {@link warm}, which
- * folds the whole ledger — no `onCreate` (the ceiling). The login listener
+ * are). `StandingApi`'s declared need stands it and folds the whole ledger
+ * into it — no `onCreate` (the ceiling); {@link warm} folds it again. The login listener
  * the founding-supporter deed rides (D12) is the Api's.
  *
  * The fold is read synchronously — the Capital House count and `standing`
@@ -25,8 +25,6 @@ import { Idea } from '../../../lib/stuff/Idea';
 import type { Stock } from '../../../lib/standing/InfluenceStanding';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import { StuffApi } from '../../../api/stuff';
-import { StandingLogic } from '../api/StandingLogic';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
@@ -218,11 +216,15 @@ export default class LedgerStandings extends CapitalStandingsBase {
     return { ok: false, reason: 'system singleton; never culled' };
   }
 
-  /** Fold the whole ledger (idempotent). The login listener is the Api's. */
+  /**
+   * Fold the whole ledger again (idempotent), through the ledger's Api.
+   * ⚠ Never from inside `StandingApi`'s need — the Api would wait on the
+   * need it is part of; the need folds through its own logic.
+   */
   public async warm(): Promise<void> {
-    // Straight to the logic: this runs INSIDE `StandingApi`'s need, so going
-    // back through the Api would ask for the need again.
-    await StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic()).recompute();
+    // Dynamic: the Api module imports this one (its need stands it).
+    const { StandingApi } = await import('../../../api/standing');
+    await StandingApi.refoldLedger();
   }
 
   /** Has the fold read the ledger since the process started? (The need's idempotence.) */

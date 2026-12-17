@@ -1064,6 +1064,49 @@ literals, listed above) in W4.
   measurements of W0's code — they cannot be regenerated without a world run, and naming collections that no longer
   exist is what they already do for `consumer`/`producer`. Owed to W13's run.
 
+**Build decisions (W7)**
+
+- **Build decision W7-1 — a row file is keyed `/<content-relative path>`**, the installer's template-path rule
+  (`fileToTemplatePath`), for every tracked `packages/content/<pack>/content/**.yaml` at HEAD. A document shipped by
+  dir gets the same key, which no act ever notes — inert. ⚠ A wiki text (`/wiki/<ns>/<slug>`, W5-6) is not a
+  `/<rel>` key, so it falls back to `authorOf`; owed to whichever build pays wiki authorship.
+- **Build decision W7-2 — `--porcelain`, not `--line-porcelain`**: the same per-line commit header, a fraction of the
+  output. Authors and trailers come from one batched `git show -s` per 200 commits, cached (a commit never changes).
+- **Build decision W7-3 — the cache is keyed by blob id and by a digest of the ignored commits** (a change to
+  `.git-blame-ignore-revs` or a new `Mechanical:` commit drops every file's blame); `agents.txt` is applied after
+  the cache, so editing it costs nothing. Measured here: 6,345 rows, 137 s cold (8 blames at once), 0.4 s warm.
+- **Build decision W7-4 — the ignore-revs census is four commits** (the two `/domain/ → /world/` moves, the
+  hydration content sweep, the `/location/ → /place/` rename); `c9ca578cef` (the place rename, B52) stays credited —
+  it changed code as well as names. One commit already carries `Mechanical:` (`6431eda354`). The census found two
+  authors in 11,189 commits and every agent only as a `Co-Authored-By` trailer; `agents.txt` names
+  `noreply@anthropic.com`. An agent-authored commit with no human co-author credits nobody.
+- **Build decision W7-5 — `sharesOf`: staged → `/home/` (nobody) → the projection's row → `authorOf` → `[]`.** A pack
+  row's git shares win over the in-game authoring ledger. Two identities resolving to one holder are summed.
+- **Build decision W7-6 — an email resolves in `ProvenanceLogic`**, by any `contribution` link holding it verified
+  (`AccountLink.byEmail`) → that account's Compact character; an in-game commit (`<playerId>@saxonberg.local`) → that
+  player; else `git:<email>`. A linked account with no Compact character stays `git:<email>`.
+- **Build decision W7-7 — the unlinked line:** kind `draw`, holder `git:<email>`, `outcome: 'unlinked'` (a new
+  `LineOutcome`), its `parts` (what it was), **no units**; act `draw:content:<week>:unlinked:<sha256(holder)[:16]>` so
+  the act names no email; not counted in `WeekClose.drawn`; never listed by `--ledger`.
+- **Build decision W7-8 — `git:<email>` joins the held identities**: `identitiesOf(user)` adds `git:<email>` for every
+  verified email of the account's `contribution` links, and `answerOf` resolves a `git:` holder through the same
+  link. So `--held` lists a week's held draw once the account links the email, and nothing counts backward.
+- **Build decision W7-9 — the `--held` row is the ledger's generic row plus the surface's phrase:**
+  `#m-0012  2026-12-26  draw  held for an unlinked author`. No figure — see the product gap in the W7 note.
+- **Build decision W7-10 — `POST /auth/test-shares`** (`{path, shares: [{handle | holder, weight}]}`, over
+  `TestHooks.stageShares` → `ProvenanceApi.stageSharesForTest`) is drive 13's stage; the staged GitLab link is W6's
+  `test-login linked.gitlab`.
+- **Build decision W7-11 — deploy:** `deploy/dev/update.sh` runs `gen:authorship` after the types build and before
+  the restart, and a failure stops the update (loud). CI's new `authorship` job (tags; `GIT_DEPTH: 0`; the blame cache
+  on the CI cache) hands `authorship.json` to `build-image` as an artifact the build context carries in (the
+  `Dockerfile` notes it). `packages/server/.generated/` is gitignored. Nothing was deployed.
+- **Build decision W7-12 — the ESLint fixes (logic modules import only their facade):** `LedgerStandings.warm()`
+  refolds through `StandingApi.refoldLedger()` (dynamic import), and the Api's need folds through its own logic
+  (`ledgerLogic().recompute()`); `recompute`'s gate is the Api's alone. `StandingLogic` reaches the play log through
+  `StandingApi`: `rollPlay(end?)` (gate widened to `StandingLogic`), and two new statics `playUses(start, end)` and
+  `earliestPlay()`, each gated `FromModule StandingLogic`. `BucketUse` moved to `api/standing.ts`; `LaborLogic`'s
+  door narrowed to `StandingApi`.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1298,6 +1341,18 @@ a moved account signs in as itself. Drive 14, and the seven wire files of census
 `sharesOf` over it; `git:<email>` holders in the fold's `answers` and in `--held`; the staged GitLab link.
 **Accept:** the script names one identity for the lounge's rows; a staged unlinked share writes an `unlinked` line
 that `--held` shows after a link. Drive 12 (the *from git* line), 13.
+
+> ✅ **W7 done (2026-12-16).** `pnpm gen:authorship` blames every pack row through a blob cache into the uncommitted
+> `.generated/authorship.json` (`Mechanical:` commits and `.git-blame-ignore-revs` passed over; an agent author hands
+> its lines to its human co-authors); `AuthorshipProjection` reads it once; `sharesOf` resolves each email by a
+> verified GitLab link to a Compact character, else holds it as `git:<email>`, whose week's draw is an `unlinked` line
+> with no units that `--held` shows once an account links the email. Wired into `update.sh` and a CI `authorship` job
+> ahead of `build-image`. `--pack saxonberg-lounge` names one identity across 28 rows. Also fixed the three
+> `no-restricted-imports` errors (W7-12). Build decisions W7-1…12. Surprised by: the cold run is minutes, not hours
+> (137 s here). ⚠ **Product gap (not worded):** the `--held` row's figure — the surface gives *"held for an unlinked
+> author"* and no row; it prints the ledger's generic row plus that phrase, with no amount. ⚠ **Owed:** drive 12's
+> *from git* line is the receipt's (W9); drive 13 (`/auth/test-shares` + `test-login linked.gitlab`) to W13; wiki
+> texts are not in the projection (W7-1).
 
 ### W8 — the probe · ~5 h · D24–D27
 

@@ -69,7 +69,10 @@ rounds half up, `net = paid − kept`, `units = net × rate` rounded half even.
 ## The surface
 
 `standing` (the Fund line: a band bar and its alpha units), `standing --ledger`, `standing --held` — self-only, they
-read whoever is acting. `standing terms` (the same page as `GET /api/front/terms` and the front page's `?terms`), and
+read whoever is acting. `--held` lists Fund's gifts that earn nothing **and Make held for an unlinked author**: a
+week's content draw for a git author no account had linked, held by `git:<email>` with no units (outcome
+`unlinked`); it shows once the account's GitLab link verifies that email, and is never claimed backward
+([provenance.md § Authorship from git](./provenance.md)). `standing terms` (the same page as `GET /api/front/terms` and the front page's `?terms`), and
 the keeping office's `standing post fund`, `standing withdraw fund`, `standing award make …`, `standing lines <who>`,
 `standing reverse <line> <reference> <reason…>`. The ticker carries the terms' `tickerLine` while posted, only on a host whose own
 channel receives. The founding-supporter deed (*"Became a founding supporter of Pantera's Box, during The Bobalu

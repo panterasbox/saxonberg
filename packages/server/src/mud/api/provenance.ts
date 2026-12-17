@@ -43,8 +43,9 @@ export type { AuthoringEventFields };
 
 /**
  * One holder's share of a path's credit (standing plan D30): `holder` is a
- * durable identity (a character's `/platform/agent/Avatar/<playerId>`),
- * `weight` its part — shares are read in proportion to their weights.
+ * durable identity (a character's `/platform/agent/Avatar/<playerId>`, or
+ * `git:<email>` for a git author no account has linked), `weight` its part
+ * — shares are read in proportion to their weights.
  */
 export interface CreditShare {
   holder: string;
@@ -125,10 +126,14 @@ export class ProvenanceApi {
 
   /**
    * ⭐ Who is credited for a path, and in what parts (standing plan D30) —
-   * the shares draw splits a path's units by. Until authorship is read from
-   * git (W7): a staged set (a test world's), else the path's author of
-   * record (`authorOf`) at weight 1, else none. A path under `/home/` is
-   * unreleased and credits nobody. Authorship is public: ungated.
+   * the shares draw splits a path's units by. A staged set (a test
+   * world's); else, for a pack row, git's: each identity's surviving lines
+   * in the row (`pnpm gen:authorship`'s projection), an identity held by the
+   * Compact character of the account whose GitLab link verifies its email,
+   * an in-game commit by its player, and an unlinked email as
+   * `git:<email>`; else the path's author of record (`authorOf`) at weight
+   * 1; else none. A path under `/home/` is unreleased and credits nobody.
+   * Authorship is public: ungated.
    */
   public static async sharesOf(path: string): Promise<CreditShare[]> {
     return logic().sharesOf(path);

@@ -27,6 +27,7 @@
     "docs:project": "tsx scripts/project-author-surface.ts",
     "formulae": "tsx scripts/check-formulae.ts",
     "gen:schema": "tsx scripts/gen-schema.ts",
+    "gen:authorship": "tsx scripts/gen-authorship.ts",
     "rows:dump": "tsx scripts/resolved-rows.ts dump",
     "rows:diff": "tsx scripts/resolved-rows.ts diff",
     "lint:act-effort": "tsx scripts/check-act-effort.ts",

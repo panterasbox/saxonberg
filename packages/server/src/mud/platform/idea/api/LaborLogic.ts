@@ -15,14 +15,12 @@ import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import type { PlayClaim, PresenceKind, PresenceNote } from '../../../api/execution-context';
+import type { BucketUse } from '../../../api/standing';
 
 /** The boot home that claims the lock: the `LaborStandings` singleton. */
 const LaborBootCallers = SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings');
-/** The play log's doors: the standing Api (the sink, the flushes) and the ledger's close. */
-const StandingCallers = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/api/standing#StandingApi'),
-  SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'),
-);
+/** The play log's door: the standing Api (the sink, the flushes, the close's reads). */
+const StandingCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
 /** One act's facts in an open bucket: indexes into the bucket's paths and clauses. */
 interface OpenAct {
@@ -50,12 +48,6 @@ interface OpenBucket {
   row: LaborEvent | null;
 }
 
-/** One kept bucket as draw reads it: whose, and each path's part of the bucket (the parts sum to 1). */
-export interface BucketUse {
-  account: string;
-  bucket: number;
-  paths: Array<{ path: string; share: number }>;
-}
 
 /** The play log's state — the open buckets, by account; where a rolled account's next bucket may start. */
 interface PlayLog {

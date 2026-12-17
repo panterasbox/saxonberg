@@ -10,6 +10,10 @@ build/
 # via `pnpm docs`. The JSON model may later be promoted to a committed
 # build input for the in-game help system (see docs phase 3).
 packages/server/docs/api/
+# Authorship read from git (`pnpm gen:authorship`, standing plan D28): the
+# projection and its blame cache are regenerated at every update and image
+# build, never committed.
+packages/server/.generated/
 .env
 .env.local
 *.log

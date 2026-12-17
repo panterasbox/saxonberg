@@ -345,8 +345,16 @@ connections, so you merge freely and *click* deploy):
   to the pipeline's commit, ships the bundle to
   `packages/client/dist.incoming`, and runs `deploy/dev/update.sh`
   (fast-forward → stamp `SAXONBERG_BUILD_SHA`/`SAXONBERG_BUILD_AT` into
-  `.env` → `pnpm install` → build types → swap the bundle in →
-  `systemctl restart saxonberg`). No image. The stamp is what the stream
+  `.env` → `pnpm install` → build types → **`pnpm gen:authorship`** →
+  swap the bundle in → `systemctl restart saxonberg`). No image.
+  ⭐ `gen:authorship` writes `packages/server/.generated/authorship.json`
+  — who wrote each pack row, read from git, which the game reads once
+  and credits content draw by (standing plan D28; the game never runs
+  git). Uncommitted; blamed through a cache beside it, so an update
+  re-blames only the rows that changed — the first run on a fresh
+  checkout blames all ~6,400 (about two minutes on an 8-core laptop;
+  longer on the box). Absent, the game credits pack rows by the in-game
+  authoring record alone and files a warning in `errors`. The stamp is what the stream
   overlay's Saxonberg card reads as the build's date and age; unset, the
   card hides the line.
   ⛔ **The box never builds the client.** It has ~2 GiB and the game runs
@@ -355,7 +363,10 @@ connections, so you merge freely and *click* deploy):
   `update.sh` stops if no bundle was shipped rather than build one.
 - **`build-image`** (git **tags** only) — `docker build` + push the
   release image to the GitLab Container Registry, tagged `:<tag>` and
-  `:latest`. This is how you cut a **prod** release.
+  `:latest`. This is how you cut a **prod** release. ⚠ The image has no
+  `.git`, so the **`authorship`** job runs `gen:authorship` first, on a
+  full clone (`GIT_DEPTH: 0`), and hands the projection to `build-image`
+  as an artifact the build context carries in.
 - **`deploy-prod`** (git tags, needs `build-image`) — renders the prod
   env from SSM, `scp`s `deploy/prod/{docker-compose.yml,Caddyfile}` +
   `.env` to the prod box, then `docker compose pull && up -d`.

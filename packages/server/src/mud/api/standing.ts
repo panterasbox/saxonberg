@@ -192,6 +192,13 @@ export interface WeekClose {
   drawn: number;
 }
 
+/** One kept bucket as draw reads it: whose, and each path's part of the bucket (the parts sum to 1). */
+export interface BucketUse {
+  account: string;
+  bucket: number;
+  paths: Array<{ path: string; share: number }>;
+}
+
 /**
  * ⭐ One fact the law pays for (D12): its kind and who it is about.
  *
@@ -314,7 +321,8 @@ export class StandingApi {
   static readonly needs: readonly ApiNeed[] = [
     async () => {
       const fold = StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
-      if (!fold.isWarm()) await fold.warm();
+      // Straight to the logic: going through the Api here would wait on this need.
+      if (!fold.isWarm()) await ledgerLogic().recompute();
       StandingApi.#installPlaySink();
       StandingApi.#armLoginListener();
     },
@@ -709,9 +717,31 @@ export class StandingApi {
    * the next act opens a fresh bucket. The test world's `testharness
    * bucket-roll` (a drive cannot wait ten minutes for a bucket to end).
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
-  public static async rollPlay(): Promise<number> {
-    return playLog().flush(Date.now());
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+      // The week's close ends the buckets that opened in the week (D11).
+      SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'),
+    ),
+  )
+  public static async rollPlay(end?: number): Promise<number> {
+    return playLog().flush(end ?? Date.now());
+  }
+
+  /**
+   * One week's kept play through the provisional meter (D9): every bucket
+   * that opened in `[startMs, endMs)`, each as its paths' parts — what the
+   * week's close draws on, read from the raw facts alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static async playUses(startMs: number, endMs: number): Promise<BucketUse[]> {
+    return playLog().weekUses(startMs, endMs);
+  }
+
+  /** The earliest bucket kept (epoch ms), or null — the oldest week a missed close could owe (D10). */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static async earliestPlay(): Promise<number | null> {
+    return playLog().earliestBucket();
   }
 
   /**
