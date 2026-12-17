@@ -951,14 +951,22 @@ suite('standing — Make and Play: the blocking drive', () => {
     const counts = Number(m![1]);
     expect(counts, lastCount).toBeGreaterThan(0);
     expect(counts, lastCount).toBeLessThan(100);
-    // The house line agrees with the count line: a test the count fails is said there too, never "not yet carried".
+    // Each house line agrees with its count line: a test the count fails is said there too, never "not yet carried".
     const t = squash(await (await b.cmd(`bill ${bill}`)).said());
-    const houseLine = /Labor House: support[^\n]*/.exec(t)?.[0] ?? '';
-    note(`19b house line: ${houseLine}`);
-    const failed = / — fails by (standing|head)/.exec(lastCount)?.[1];
-    if (failed !== undefined) expect(houseLine, t).toMatch(new RegExp(` · fails by ${failed}$`));
-    else expect(houseLine, t).not.toMatch(/fails by/);
-    expect(houseLine, t).toMatch(/quorum met/);
+    const counts = flat(t);
+    let saidFailed = 0;
+    for (const house of ['Capital', 'Labor', 'Consumer']) {
+      const houseLine = new RegExp(`^${house} House: [^\\n]*$`, 'm').exec(t)?.[0] ?? '';
+      const block = new RegExp(`${house} House \\([^)]*\\) (.*?)(?= (?:Capital|Labor|Consumer) House \\(| Supporting:| Opposing:| Discussion:|$)`).exec(counts)?.[1] ?? '';
+      const failed = / — fails by (standing|head)/.exec(block)?.[1];
+      note(`19b ${house}: ${houseLine} | ${failed ?? 'passes'}`);
+      if (failed !== undefined && /quorum met/.test(houseLine)) {
+        expect(houseLine, t).toMatch(new RegExp(` · fails by ${failed}$`));
+        saidFailed += 1;
+      } else expect(houseLine, t).not.toMatch(/fails by/);
+    }
+    // ⚠ Not vacuous: this world has one house whose count fails a test (the Consumer House, by standing).
+    expect(saidFailed, t).toBeGreaterThan(0);
 
     const f0 = members.get(followers[0]!)!;
     const mine = await say(f0, 'bill delegates');

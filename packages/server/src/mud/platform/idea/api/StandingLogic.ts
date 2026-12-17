@@ -2278,8 +2278,10 @@ async function seatName(body: string): Promise<string> {
  * row; else its last word.
  */
 async function pathName(path: string): Promise<string> {
-  const live = StuffApi.findByTemplatePath(path);
-  if (live instanceof Place) return live.presentationPhrase().definite();
+  // ⚠ All by the path, never the singleton read: a kind's path (an exit, a glass) has many and that read throws.
+  const live = StuffApi.findAllByTemplatePath(path);
+  const place = live.length === 1 ? live[0] : undefined;
+  if (place instanceof Place) return place.presentationPhrase().definite();
   try {
     const named = await TemplateApi.presentationOf(path);
     if (named) return named.definite();
