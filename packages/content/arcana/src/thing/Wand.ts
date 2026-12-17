@@ -68,6 +68,4 @@ const WandBase = CirculatingMixin(
   ),
 );
 
-export default class Wand extends WandBase {
-  public override descriptorClass = 'wand';
-}
+export default class Wand extends WandBase {}

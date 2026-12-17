@@ -85,7 +85,7 @@ export const SUBJECT_FOLDER_CEILING = 313; // master merge (!857, 2026-12-13), m
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);
 
 /** A pack's non-document dirs, counted per pack (never merged). */
-const PACK_LOCAL_DIRS = ["settings", "subjects", "descriptor-banks", "quantity"];
+const PACK_LOCAL_DIRS = ["settings", "subjects", "quantity"];
 
 /** What a counted file is. */
 export type FileSource = "row" | "controller" | "document" | "view" | "pack-local";

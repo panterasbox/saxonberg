@@ -21,7 +21,6 @@ import { TemplatePathPrefixes } from '../../../lib/paths';
 import type { VisionModality } from '../modalities/VisionModality';
 import { RECOGNITION, IDENTIFICATION } from '../../../lib/belief/BeliefStore';
 import { Appearance } from '../../../lib/identification/Appearance';
-import { DescriptorBank } from '../../../lib/identification/DescriptorBank';
 import { MagicApi } from '../../../api/magic';
 import { PerceptionApi } from '../../../api/perception';
 
@@ -217,7 +216,9 @@ function unidentifiedLook(viewer: Stuff, target: Stuff): string | null {
   const descriptor = target.renderAppearance(generation, progress);
   if (descriptor.length === 0) return null;
 
-  const noun = target.getDescriptorClass();
+  // The bank's key (its path's leaf) is the noun: *a runed long wand*.
+  const bank = target.getDescriptorBank();
+  const noun = bank?.key ?? '';
   // `GrammarApi.articleFor` rather than a hardcoded "a": the descriptor
   // is drawn from a bank and half of them start with a vowel, so
   // "a iridescent crimson potion" is one draw away at all times.
@@ -240,7 +241,7 @@ function unidentifiedLook(viewer: Stuff, target: Stuff): string | null {
     const thenDescriptor = Appearance.descriptorFor(
       noun,
       learned,
-      DescriptorBank.cached(noun),
+      bank,
     );
     const known = target.getIdentifiedName();
     if (thenDescriptor.length > 0 && known) {

@@ -60,7 +60,7 @@
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
-import { DescriptorBank } from './DescriptorBank';
+import type { DescriptorBank } from './DescriptorBank';
 
 /** A rendered appearance plus the generation it was rendered in. */
 export interface RenderedAppearance {
@@ -255,7 +255,7 @@ export class Appearance {
   /** `(class, generation)` → rendered descriptor. See {@link descriptorFor}. */
   static #descriptorMemo = new Map<string, string>();
 
-  /** Drop the memo — `PackApi.sync` after a bank write, and a test seam. */
+  /** Drop the memo — the descriptor-bank catalogue's go-live after a bank edit, and a test seam. */
   /**
    * @internal one production caller plus the tests that white-box it — not author surface.
    */

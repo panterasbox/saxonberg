@@ -399,11 +399,11 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     expect(sp!.documents['name-bank']).toBeGreaterThan(0);
     expect(nameBankRows().some((b) => bankKey(b) === 'common')).toBe(true);
 
-    // The descriptor-bank content kind: the pools an unidentified magic
+    // The descriptor-bank document kind: the pools an unidentified magic
     // item draws its appearance from (magic-items D32). Same shape as
-    // name banks, one kind over.
+    // name banks, one kind over — six, at arcana's own path.
     const desc = results.find((r) => r.packId === 'arcana');
-    expect(desc).toBeDefined();
+    expect(desc!.documents['descriptor-bank']).toBe(6);
 
     // The template packs of wave 2: the arcane library — magic's catalog
     // (the spells, the 2 loci, the 13 items, the 3 draughts) — and the

@@ -26,7 +26,7 @@ data:
     A thin volume in grey board, the spine cracked from being opened flat
     too often. Someone has pencilled corrections in the margins.
   identifiedName: a primer of glowlight
-  descriptorClass: spellbook
+  descriptorClass: /system/arcana/descriptor-banks/spellbook
   teachesSpellPath: /stuff/idea/magic/Spell/glowlight
   comprehensionBand: untrained
   gradeBand: fine

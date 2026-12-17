@@ -67,8 +67,6 @@ export enum Collections {
   BankSupply = 'bank_supply',
   /** Per-viewer identity memory: what YOU know about who someone is. */
   Beliefs = 'beliefs',
-  /** The Studio's composition catalogue — one row per authored blueprint. */
-  Blueprints = 'blueprints',
   /** Per-instance ownership of movable things: one row per owned object. */
   Chattel = 'chattel',
   /**
@@ -99,11 +97,6 @@ export enum Collections {
    * one moderation act, and where it stands.
    */
   CourtCases = 'court_cases',
-  /**
-   * The pools an unidentified magic item draws its appearance from — one bank
-   * per item class.
-   */
-  DescriptorBanks = 'descriptor_banks',
   /** The author-diagnostics store: what broke in your content, TTL-rotated. */
   Diagnostics = 'diagnostics',
   /**

@@ -24,7 +24,7 @@ data:
   usesRemaining: 1
   censusKey: scroll
   materialTags: [vellum]
-  descriptorClass: scroll
+  descriptorClass: /system/arcana/descriptor-banks/scroll
   regionTarget: 2
   identifiedName: a scroll of remove curse
   # It visibly resolves something — the ring comes off, or it doesn't.

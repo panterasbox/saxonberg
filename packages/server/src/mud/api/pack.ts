@@ -17,7 +17,7 @@
  * - {@link PackApi.discoverPacks} — read + order the shipped pack manifests.
  *
  * Reconcile is **ownership-scoped, non-destructive, and three-way**: every
- * installed row (a `content` template, a `descriptor_banks` bank, a
+ * installed row (a `content` template, a
  * `documents` row of a declared kind) carries a `sourcePack` stamp; a run
  * only ever touches rows stamped by *that* pack; a row at one of its
  * keys that it did not stamp is refused — the packs are the only writer. A pack's referenced backing classes must resolve (the

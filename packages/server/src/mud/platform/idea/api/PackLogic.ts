@@ -16,8 +16,6 @@ import { basename, dirname, join, relative, resolve } from 'path';
 import YAML from 'yaml';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { NameBank } from '../../../lib/species/NameBank';
-import { DescriptorBank } from '../../../lib/identification/DescriptorBank';
-import { Appearance } from '../../../lib/identification/Appearance';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Collections } from '../../../lib/persistence/Collections';
@@ -121,28 +119,6 @@ interface DomainFile {
   /** ⭐ A kind: inherited, never cloned (top-level `abstract: true`). */
   abstract?: true;
   data: Record<string, unknown>;
-  /** Pack-relative file path, for diagnostics. */
-  relFile: string;
-}
-
-/**
- * One parsed `content/descriptor-banks/*.yaml` — the pool an
- * unidentified item of that class draws its appearance from. Two
- * DECORATIVE axes whose product is the bank's depth; the
- * `lint:descriptors` build check proves them disjoint from the
- * materials vocabulary. See magic-items D32.
- */
-interface DescriptorBankFile {
-  /** Bank key — the file's basename, and the item class (`potion`). */
-  key: string;
-  primary: string[];
-  secondary: string[];
-  primaryAxis: string;
-  secondaryAxis: string;
-  /** Class-level prose for an unidentified item; `{descriptor}` interpolates. */
-  unidentifiedLong: string;
-  /** Class-level examinable parts an unidentified item shows. */
-  unidentifiedDetails: Record<string, string>;
   /** Pack-relative file path, for diagnostics. */
   relFile: string;
 }
@@ -254,7 +230,7 @@ function inTreeDirNames(): ReadonlySet<string> {
 }
 
 /**
- * The dirs that are not template rows: the four non-document dirs, and
+ * The dirs that are not template rows: the three non-document dirs, and
  * every shipped kind's dir (`lib/paths.ts` `NON_TEMPLATE_DIRS` + the
  * declarations — a runtime-only kind reserves nothing).
  */
@@ -335,8 +311,6 @@ interface PackContent {
   documents: Map<string, DocumentFile[]>;
   /** Absolute path to `content/quantity/quantity-tags.yaml`, or null. */
   quantityYaml: string | null;
-  /** Parsed `content/descriptor-banks/*.yaml`, one per item class. */
-  descriptorBanks: DescriptorBankFile[];
 }
 
 // --- discovery -------------------------------------------------------------
@@ -1197,34 +1171,6 @@ function readContent(pack: ResolvedPack): PackContent {
       relFile: relative(pack.root, file),
     });
   }
-  // Descriptor banks — the retired name-bank strategy's shape, one kind over.
-  const descriptorBanks: DescriptorBankFile[] = [];
-  const dbRoot = join(pack.contentRoot, 'descriptor-banks');
-  for (const file of walkYaml(dbRoot)) {
-    const raw = readFileSync(file, 'utf-8');
-    const parsed = YAML.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error(
-        `PackApi: pack '${pack.manifest.id}': malformed descriptor bank at ${file}`,
-      );
-    }
-    const doc = parsed as Record<string, unknown>;
-    descriptorBanks.push({
-      key: basename(file).replace(/\.yaml$/, ''),
-      primary: stringArray(doc.primary),
-      secondary: stringArray(doc.secondary),
-      primaryAxis: typeof doc.primaryAxis === 'string' ? doc.primaryAxis : '',
-      secondaryAxis:
-        typeof doc.secondaryAxis === 'string' ? doc.secondaryAxis : '',
-      unidentifiedLong:
-        typeof doc.unidentifiedLong === 'string'
-          ? doc.unidentifiedLong.trim()
-          : '',
-      unidentifiedDetails: stringMap(doc.unidentifiedDetails),
-      relFile: relative(pack.root, file),
-    });
-  }
-
   // Settings — `{ settings: [{key, value}] }` per section file.
   const settings: SettingsFile[] = [];
   for (const file of walkYaml(join(pack.contentRoot, 'settings'))) {
@@ -1310,7 +1256,6 @@ function readContent(pack: ResolvedPack): PackContent {
     wiki,
     documents,
     quantityYaml: existsSync(quantityYaml) ? quantityYaml : null,
-    descriptorBanks,
   };
 }
 
@@ -1356,16 +1301,6 @@ function renderFrontmatter(front: WikiFront, body: string): string {
 function stringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter((v): v is string => typeof v === 'string');
-}
-
-/** A `key: text` block, with non-string values dropped. */
-function stringMap(value: unknown): Record<string, string> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (typeof v === 'string' && v.trim().length > 0) out[k] = v.trim();
-  }
-  return out;
 }
 
 // --- requires-kernel -------------------------------------------------------
@@ -1691,7 +1626,7 @@ async function validatePackTopics(
 // --- the per-kind strategy -------------------------------------------------
 
 /** The DB collections a shipped content kind lands in. */
-type KindName = 'domain' | 'descriptor-banks' | 'document' | 'settings' | 'subject' | 'wiki';
+type KindName = 'domain' | 'document' | 'settings' | 'subject' | 'wiki';
 
 /** The reconcile policy a kind runs under (requirements D5). */
 type KindPolicy = 'three-way' | 'merge-missing' | 'cas';
@@ -1730,7 +1665,7 @@ interface KindStrategy<F> {
   /**
    * KEY + COLLISION CLASS for a file that claims SEVERAL flat keys (a
    * settings file claims every key it carries; a subject claims its
-   * path). Takes precedence over `flatKeyOf`.
+   * path).
    */
   flatKeysOf?(f: F): string[];
   /** A pre-write gate over the kind's files (run at `gatePack`). */
@@ -1738,7 +1673,7 @@ interface KindStrategy<F> {
   /**
    * The install-record key — the file's content-root-relative path with
    * a leading slash and no `.yaml`. For the domain kind this IS the
-   * template path; for a bank it is `/descriptor-banks/<key>`. One uniform
+   * template path; for a setting it is `/settings/<section>`. One uniform
    * address for every kind (`pack diff <id> <path>`).
    */
   recordKeyOf(f: F): string;
@@ -1752,12 +1687,6 @@ interface KindStrategy<F> {
   canonicalBody(rowOrFile: Record<string, unknown>): string;
   /** The human label for the refusal message. */
   noun: string;
-  /**
-   * KEY + COLLISION CLASS — set for kinds whose keys form a flat
-   * namespace across the install set (the banks). Absent for the
-   * path-addressed domain kind.
-   */
-  flatKeyOf?(f: F): string;
   /** The YAML body `--export` writes back to the workspace file. */
   exportBody(row: Record<string, unknown>): Record<string, unknown>;
   /** Archive a row (archive-never-reap kinds only). */
@@ -1829,62 +1758,6 @@ const domainStrategy: KindStrategy<DomainFile> = {
     out.data = r.data ?? {};
     return out;
   },
-};
-
-/** The row shape PackLogic writes for a descriptor bank (a flat `Document` + stamp). */
-interface DescriptorBankRow extends Record<string, unknown> {
-  _id?: string;
-  key: string;
-  primary: string[];
-  secondary: string[];
-  primaryAxis: string;
-  secondaryAxis: string;
-  unidentifiedLong: string;
-  unidentifiedDetails: Record<string, string>;
-  sourcePack: string;
-}
-
-/**
- * Descriptor banks — a flat-keyed bank kind, into
- * `descriptor_banks`, keyed on the file basename (= the item class). A
- * much hotter read path: appearance renders on every look at every
- * unidentified item, so the cache a write drops matters more here.
- */
-const descriptorBankStrategy: KindStrategy<DescriptorBankFile> = {
-  kind: 'descriptor-banks',
-  collection: Collections.DescriptorBanks,
-  noun: 'descriptor bank',
-  recordKeyOf: (f) => `/descriptor-banks/${f.key}`,
-  recordKeyOfRow: (r) => `/descriptor-banks/${String(r.key)}`,
-  dbKeyQuery: (f) => ({ key: f.key }),
-  rowOf: (f, packId): DescriptorBankRow => ({
-    key: f.key,
-    primary: f.primary,
-    secondary: f.secondary,
-    primaryAxis: f.primaryAxis,
-    secondaryAxis: f.secondaryAxis,
-    unidentifiedLong: f.unidentifiedLong,
-    unidentifiedDetails: f.unidentifiedDetails,
-    sourcePack: packId,
-  }),
-  canonicalBody: (r) =>
-    canonical({
-      primary: r.primary ?? [],
-      secondary: r.secondary ?? [],
-      primaryAxis: r.primaryAxis ?? '',
-      secondaryAxis: r.secondaryAxis ?? '',
-      unidentifiedLong: r.unidentifiedLong ?? '',
-      unidentifiedDetails: r.unidentifiedDetails ?? {},
-    }),
-  flatKeyOf: (f) => f.key,
-  exportBody: (r) => ({
-    primaryAxis: r.primaryAxis ?? '',
-    secondaryAxis: r.secondaryAxis ?? '',
-    primary: r.primary ?? [],
-    secondary: r.secondary ?? [],
-    unidentifiedLong: r.unidentifiedLong ?? '',
-    unidentifiedDetails: r.unidentifiedDetails ?? {},
-  }),
 };
 
 /** The record key of a document row: its path with the pack root stripped (command views: identity). */
@@ -2376,7 +2249,7 @@ type StampedRow = Record<string, unknown> & { _id?: string; sourcePack?: string 
  * per (pack, kind). Across an install that is the boot's largest
  * remaining cost: twenty-five packs times eight document kinds is two
  * hundred queries against one collection of a few hundred rows, plus a
- * per-pack read of `content`, `forum_subjects`, `descriptor_banks` and
+ * per-pack read of `content`, `forum_subjects` and
  * the settings singleton.
  *
  * Inside a window, the `sourcePack` term moves from the query to a
@@ -2810,10 +2683,6 @@ async function applyKindPlan<F>(
 function kindsOf(content: PackContent): Array<KindPlanInput<unknown>> {
   const out: Array<KindPlanInput<unknown>> = [
     { strategy: domainStrategy as KindStrategy<unknown>, files: content.domain },
-    {
-      strategy: descriptorBankStrategy as KindStrategy<unknown>,
-      files: content.descriptorBanks,
-    },
     { strategy: settingsStrategy as KindStrategy<unknown>, files: content.settings },
     { strategy: subjectStrategy(content.subjects) as KindStrategy<unknown>, files: content.subjects },
     { strategy: wikiStrategy as KindStrategy<unknown>, files: content.wiki },
@@ -2836,7 +2705,6 @@ function emptyContent(root: string): PackContent {
     domain: [],
     documents: new Map(activeDocumentKinds().map((k) => [k.getName(), []])),
     quantityYaml: null,
-    descriptorBanks: [],
     settings: [],
     subjects: [],
     wiki: [],
@@ -2851,9 +2719,6 @@ interface KindPlanInput<F> {
 /** The strategy a record key belongs to, by its prefix. */
 function strategyForKey(key: string, content: PackContent): KindStrategy<unknown> {
   const root = content.root;
-  if (key.startsWith('/descriptor-banks/')) {
-    return descriptorBankStrategy as KindStrategy<unknown>;
-  }
   if (key.startsWith('/settings/')) return settingsStrategy as KindStrategy<unknown>;
   if (key.startsWith('/wiki/')) return wikiStrategy as KindStrategy<unknown>;
   if (key.startsWith('/subjects/')) {
@@ -2972,8 +2837,8 @@ function kindDeclarerFailures(packs: ReadPack[]): Map<string, PackFailure> {
 
 /**
  * The install-set uniqueness check (A17.2): every kind with a flat key
- * namespace (the banks — later kinds plug in by giving their strategy a
- * `flatKeyOf`) must see each key claimed once across the whole install
+ * namespace (settings keys, subjects, wiki pages, unique document kinds —
+ * a kind plugs in by giving its strategy `flatKeysOf`) must see each key claimed once across the whole install
  * set. A second claimant marks the CLAIMING pack failed, naming the
  * kind, the key, and both `(packId, relFile)` pairs. Never first-wins,
  * never silent. Returns the failures by packId; runs before any write.
@@ -2981,12 +2846,12 @@ function kindDeclarerFailures(packs: ReadPack[]): Map<string, PackFailure> {
 function flatKeyFailures(packs: ReadPack[]): Map<string, PackFailure> {
   const failures = new Map<string, PackFailure>();
   for (const k of kindsOf(emptyContent('/'))) {
-    if (!k.strategy.flatKeyOf && !k.strategy.flatKeysOf) continue;
+    if (!k.strategy.flatKeysOf) continue;
     const seen = new Map<string, { packId: string; relFile: string }>();
     for (const rp of packs) {
       const files = filesOfKind(rp.content, k.strategy);
       for (const f of files) {
-        const keys = k.strategy.flatKeysOf?.(f) ?? [k.strategy.flatKeyOf!(f)];
+        const keys = k.strategy.flatKeysOf!(f);
         const relFile = (f as { relFile: string }).relFile;
         for (const key of keys) {
         const first = seen.get(key);
@@ -3070,8 +2935,6 @@ function filesOfKind(content: PackContent, strategy: KindStrategy<unknown>): unk
   switch (strategy.kind) {
     case 'domain':
       return content.domain;
-    case 'descriptor-banks':
-      return content.descriptorBanks;
     case 'document':
       return content.documents.get(strategy.documentKind!) ?? [];
     case 'settings':
@@ -3812,36 +3675,6 @@ async function reconcilePack(
     }
   }
 
-  const db = perKind.get('descriptor-banks')!;
-  const descriptorBanks =
-    db.changes.inserted.length + db.changes.updated.length;
-  if (descriptorBanks + db.changes.deleted.length > 0) {
-    // Two caches: the bank rows themselves, and the memoized rendered
-    // descriptor per (class, generation). Both would otherwise serve the
-    // pre-edit pool until reboot.
-    DescriptorBank.clearCache();
-    Appearance.clearMemo();
-  }
-  // Warm the SYNC read path. Appearance renders inside `getPresentation`
-  // and inside the merge ripple's `canMergeWith`, neither of which can
-  // await a query — so banks are primed once here and read from cache
-  // thereafter, exactly as the spell catalogue is.
-  if (content.descriptorBanks.length > 0) {
-    DescriptorBank.primeCache(
-      content.descriptorBanks.map((f) => {
-        const bank = new DescriptorBank();
-        bank.key = f.key;
-        bank.primary = f.primary;
-        bank.secondary = f.secondary;
-        bank.primaryAxis = f.primaryAxis;
-        bank.secondaryAxis = f.secondaryAxis;
-        bank.unidentifiedLong = f.unidentifiedLong;
-        bank.unidentifiedDetails = f.unidentifiedDetails;
-        return bank;
-      }),
-    );
-  }
-
   if (content.quantityYaml) {
     const q = opts.rehydrate
       ? QuantityApi.reloadTagTables(content.quantityYaml)
@@ -4273,10 +4106,6 @@ export class PackLogic extends ApiLogic {
       r.updated.push(path);
       if (strategy.kind === 'domain') r.reapplied = await rehydrate([path], []);
       else if (strategy.documentKind) await invalidateDocumentKind(strategy.documentKind);
-      else {
-        DescriptorBank.clearCache();
-        Appearance.clearMemo();
-      }
       return r;
     }
 

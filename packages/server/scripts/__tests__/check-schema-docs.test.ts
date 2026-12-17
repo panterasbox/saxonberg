@@ -289,6 +289,8 @@ describe('the real tree', () => {
     // build (W1) folded `positions` into `votes`/`ballots`.
     // 52 since the floor build's W2 dropped `forum_subjects`, `forum_boards` and `channels`.
     // 53 since the capital faucet added `capital_ledger` (master merge).
-    expect(Object.values(Collections).length).toBe(53);
+    // 51 since paths W1 retired `descriptor_banks` (a document kind now) and
+    // `blueprints` (derived in memory).
+    expect(Object.values(Collections).length).toBe(51);
   });
 });

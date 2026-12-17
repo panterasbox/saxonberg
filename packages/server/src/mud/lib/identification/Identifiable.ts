@@ -28,7 +28,8 @@ import type { DetailMap } from '../description/Detailed';
 import { SecurityApi } from '../../api/security';
 import { GrammarApi } from '../../api/grammar';
 import { Appearance } from './Appearance';
-import { DescriptorBank } from './DescriptorBank';
+import type { DescriptorBank } from './DescriptorBank';
+import { MagicApi } from '../../api/magic';
 
 export interface Identifiable {
   /** The true type name revealed on identification ("a potion of healing"). */
@@ -36,12 +37,20 @@ export interface Identifiable {
   setIdentifiedName(value: string): void;
 
   /**
-   * Which {@link DescriptorBank} this item draws its unidentified look
-   * from (`potion`, `wand`, `ring`, …). Empty = no derived appearance;
-   * the item falls back to its authored short description.
+   * The PATH of the {@link DescriptorBank} this item draws its
+   * unidentified look from (`/system/arcana/descriptor-banks/wand`). Empty
+   * = no derived appearance; the item falls back to its authored short
+   * description.
    */
   getDescriptorClass(): string;
-  setDescriptorClass(value: string): void;
+  /**
+   * The row's and the restore's door: names the bank and reads it, so the
+   * sync render finds it resident. A path no bank document backs throws.
+   */
+  setDescriptorClass(value: string): Promise<void>;
+
+  /** The bank this item cites, when it is resident; `null` otherwise. */
+  getDescriptorBank(): DescriptorBank | null;
 
   /**
    * **Does using this teach you what it was?**
@@ -79,7 +88,8 @@ export interface Identifiable {
    *
    * Sync by construction: this renders inside `getPresentation` and
    * inside the merge ripple's `canMergeWith`, neither of which can
-   * await. Banks are warmed at boot and read from the cache.
+   * await. The bank is read when the item names it (`setDescriptorClass`)
+   * and found resident here.
    */
   renderAppearance(generation: number, progress: number): string;
 
@@ -133,7 +143,7 @@ export function IdentifiableMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** The true type name revealed on identification. */
     public identifiedName: string = '';
 
-    /** Which descriptor bank to draw the unidentified look from. */
+    /** The path of the descriptor bank to draw the unidentified look from. */
     public descriptorClass: string = '';
 
     /**
@@ -166,8 +176,15 @@ export function IdentifiableMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.descriptorClass;
     }
 
-    setDescriptorClass(value: string): void {
+    setDescriptorClass(value: string): Promise<void> {
       this.descriptorClass = typeof value === 'string' ? value : '';
+      if (this.descriptorClass.length === 0) return Promise.resolve();
+      return MagicApi.descriptorBanks().ensure(this.descriptorClass).then(() => undefined);
+    }
+
+    getDescriptorBank(): DescriptorBank | null {
+      if (this.descriptorClass.length === 0) return null;
+      return MagicApi.descriptorBanks().peek(this.descriptorClass);
     }
 
     getTurnoverSeed(): string {
@@ -183,11 +200,10 @@ export function IdentifiableMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     renderAppearance(generation: number, progress: number): string {
-      if (this.descriptorClass.length === 0) return '';
-      const bank = DescriptorBank.cached(this.descriptorClass);
+      const bank = this.getDescriptorBank();
       if (!bank) return '';
       return Appearance.renderFor(
-        this.descriptorClass,
+        bank.key,
         generation,
         progress,
         this.getTurnoverSeed(),
@@ -196,9 +212,7 @@ export function IdentifiableMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     renderUnidentifiedLong(generation: number, progress: number): string {
-      if (this.descriptorClass.length === 0) return '';
-      const bank = DescriptorBank.cached(this.descriptorClass);
-      const prose = bank?.unidentifiedLong ?? '';
+      const prose = this.getDescriptorBank()?.unidentifiedLong ?? '';
       if (prose.length === 0) return '';
       // Literal substitution rather than a Liquid template: this renders
       // inside `getMarkupLong`, which is sync, and `ProseApi.compile` is
@@ -246,8 +260,7 @@ export function IdentifiableMixin<TBase extends MixinConstructor>(Base: TBase) {
       ) {
         return null;
       }
-      const generic = DescriptorBank.cached(this.descriptorClass)
-        ?.unidentifiedDetails;
+      const generic = this.getDescriptorBank()?.unidentifiedDetails;
       const out: DetailMap = new Map();
       for (const [key, text] of Object.entries(generic ?? {})) {
         if (typeof text !== 'string' || text.length === 0) continue;

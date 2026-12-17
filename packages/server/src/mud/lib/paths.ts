@@ -277,7 +277,7 @@ export const ReservedTemplatePrefixes = ["/platform/idea/api/"] as const;
 
 /**
  * The `content/` subdirs that are NOT the template kind and are not
- * document kinds either: settings, subjects, descriptor banks, quantity.
+ * document kinds either: settings, subjects, quantity.
  * ⭐ Every shipped document kind's dir is reserved by its DECLARATION
  * (`<root>/kinds/<kind>`'s `shipped.dir`) — the installer unions the two; a
  * runtime-only kind reserves nothing. Every OTHER top-level `content/` dir
@@ -287,6 +287,5 @@ export const ReservedTemplatePrefixes = ["/platform/idea/api/"] as const;
 export const NON_TEMPLATE_DIRS: ReadonlySet<string> = new Set([
   "settings",
   "subjects",
-  "descriptor-banks",
   "quantity",
 ]);

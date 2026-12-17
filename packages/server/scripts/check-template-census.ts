@@ -1174,6 +1174,9 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // ⭐ A durable row's history (decomposition D3, D5) — each stay's `in`
   // is a decay-environment document; a rowless one fails the clone at mint.
   history: 'decay-environments',
+  // An identifiable item's descriptor bank (`/system/arcana/descriptor-banks/wand`,
+  // paths W1) — a rowless one fails the cite, and the item shows no look.
+  descriptorClass: 'descriptor-banks',
 };
 
 /** Every document path a pack ships under `contentDir`: its root + the dir + the file. */

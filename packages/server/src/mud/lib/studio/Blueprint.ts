@@ -3,16 +3,16 @@
  * base + effective mixin set, named and (optionally) blessed for the CMS
  * Studio composer's class picker.
  *
- * NOT a Stuff and NOT a template. A blueprint is reference data in two
- * layers: the DERIVED skeleton — a {@link Document} per backing class in the
- * `blueprints` collection (a cache `BlueprintCatalogue.rebuild()` regenerates
- * at every boot) — and the CURATED overlay — `documents` rows of
- * `kind: 'blueprint'` the `platform` content pack ships (and an author
- * publishes at `/blueprints/<id>`), whose source of truth is the document.
- * `warm()` blesses a derived row in place from its curated document by
- * signature, or holds a pure-composition curated blueprint in memory. It
- * carries no lifecycle or behavior beyond answering questions about its own
- * fields.
+ * NOT a Stuff, NOT a template and NOT stored. A blueprint is reference data
+ * in two layers, both held in memory by `BlueprintCatalogue`: the DERIVED
+ * skeleton — one per backing class, derived from the classes the template
+ * rows name at the catalogue's first use — and the CURATED overlay —
+ * `documents` rows of `kind: 'blueprint'` the `platform` content pack ships
+ * (and an author publishes at `/blueprints/<id>`), whose source of truth is
+ * the document. `warm()` blesses a derived blueprint from its curated
+ * document by signature, or holds a pure-composition curated blueprint
+ * beside them. It carries no lifecycle or behavior beyond answering
+ * questions about its own fields.
  *
  * Two kinds:
  *   - `composition` — a pure mixin-over-base composition (no custom
@@ -24,10 +24,10 @@
  *     NOT a recomposable particle set (behavior lives in the class).
  *
  * Storage shape:
- *   - `blueprintId` — durable id, stable across rename. Unique-indexed. The
- *     catalogue's primary key.
+ *   - `blueprintId` — durable id, stable across rename. The catalogue's
+ *     primary key.
  *   - `signature` — the structural signature `<baseClass>|<sorted-mixins>`.
- *     Unique-indexed. The **dedup key**: two authors composing the same
+ *     The **dedup key**: two authors composing the same
  *     particles collide to one blueprint. See {@link Blueprint.signatureOf}.
  *   - `name` — a mutable display label. NEVER a key.
  *   - `baseClass` / `mixinNames` — the structural composition.
@@ -37,13 +37,10 @@
  *   - `description` — optional author-facing note.
  */
 
-import { Document } from '../persistence/Document';
 import type { CommandContributions } from '../../api/command';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import type { BlueprintKind } from '@saxonberg/types';
-import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
-import { Collections } from '../persistence/Collections';
 
 /** The curated document shape (`data` of a `kind: 'blueprint'` row). A type alias, not an interface, so it is assignable to the store's `Record<string, unknown>` data. */
 export type CuratedBlueprintData = {
@@ -58,25 +55,11 @@ export type CuratedBlueprintData = {
   description?: string;
 };
 
-export class Blueprint extends Document {
-  static collectionName = Collections.Blueprints;
-  static fieldMeta: FieldMeta = {
-    blueprintId: { persistent: true },
-    signature: { persistent: true },
-    name: { persistent: true },
-    baseClass: { persistent: true },
-    mixinNames: { persistent: true },
-    kind: { persistent: true },
-    classPath: { persistent: true },
-    parent: { persistent: true },
-    blessed: { persistent: true },
-    description: { persistent: true },
-  };
-
-  /** Durable id; unique-indexed. Stable across rename. */
+export class Blueprint {
+  /** Durable id. Stable across rename. */
   blueprintId: string = '';
 
-  /** Structural signature `<baseClass>|<sorted-mixins>`; unique-indexed. */
+  /** Structural signature `<baseClass>|<sorted-mixins>`; the dedup key. */
   signature: string = '';
 
   /** Mutable display label (never a key). */

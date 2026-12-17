@@ -23,7 +23,7 @@ data:
   censusKey: amulet
   materialTags: [brass, leather]
   regionTarget: 1
-  descriptorClass: amulet
+  descriptorClass: /system/arcana/descriptor-banks/amulet
   identifiedName: an amulet of glowlight
   # A light you wear announces itself.
   selfIdentifying: true

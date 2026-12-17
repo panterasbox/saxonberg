@@ -36,7 +36,7 @@ import { BulkableApi } from '../../../../../api/bulk';
 import { MessageApi } from '../../../../../api/message';
 import { IdentifiableMixin } from '../../../../../lib/identification/Identifiable';
 import { Appearance } from '../../../../../lib/identification/Appearance';
-import { DescriptorBank } from '../../../../../lib/identification/DescriptorBank';
+import { MagicApi } from '../../../../../api/magic';
 import { WorldClockApi } from '../../../../../api/worldclock';
 import '../../../registry/WorldClockRegistry';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
@@ -427,6 +427,9 @@ describe('Bulk verbs — pour clamp / mismatch / drain; spill', () => {
   });
 });
 
+/** A potion bank, cited by path as a row cites arcana's. */
+const POTION_BANK = '/system/arcana/descriptor-banks/potion';
+
 describe('Bulk verbs — drink prose, and the two article rules', () => {
   let actor: Stuff;
   let loc: Stuff;
@@ -434,15 +437,13 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
   beforeEach(() => {
     ShadowApi._clearAllForTesting();
     StuffApi.clearAll();
-    DescriptorBank.clearCache();
     Appearance.clearMemo();
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 100000);
-    const bank = new DescriptorBank();
-    bank.key = 'potion';
-    bank.primary = ['crimson'];
-    bank.secondary = ['iridescent'];
-    DescriptorBank.primeCache([bank]);
+    MagicApi.descriptorBanks().remember(
+      POTION_BANK,
+      MagicApi.descriptorBanks().parse({ primary: ['crimson'], secondary: ['iridescent'] }, POTION_BANK),
+    );
     loc = makeStuff(() => new Place()) as unknown as Stuff;
     floorIn(loc);
     actor = makeStuff(() => new TestActor()) as unknown as Stuff;
@@ -453,7 +454,6 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     WorldClockApi._resetForTesting();
-    DescriptorBank.clearCache();
     Appearance.clearMemo();
   });
 
@@ -463,7 +463,7 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
       const m = new IdentifiableMaterial();
       m.setName('veiling draught');
       m.setKeywords(['draught']);
-      m.setDescriptorClass('potion');
+      void m.setDescriptorClass(POTION_BANK);
       m.setIdentifiedName('a veiling draught');
       return m;
     }, '/stuff/idea/material/potion/drink-test') as unknown as Material;

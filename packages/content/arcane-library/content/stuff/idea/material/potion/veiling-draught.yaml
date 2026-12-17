@@ -53,7 +53,7 @@ data:
   # ── identification (D24/D26) ──
   # Identity rides the MATERIAL, so one identification covers every
   # flask of this draught.
-  descriptorClass: potion
+  descriptorClass: /system/arcana/descriptor-banks/potion
   identifiedName: a veiling draught
   # ⚠ NOT self-identifying. The features blur and the name slides off —
   # to WATCHERS. The drinker feels almost nothing, which is exactly the

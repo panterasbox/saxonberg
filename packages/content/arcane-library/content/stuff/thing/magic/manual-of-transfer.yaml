@@ -19,7 +19,7 @@ data:
     of it is tables. The margins carry three different hands arguing
     about brass.
   identifiedName: a manual of transfer
-  descriptorClass: spellbook
+  descriptorClass: /system/arcana/descriptor-banks/spellbook
   teachesSpellPath: /stuff/idea/magic/Spell/transfer
   comprehensionBand: untrained
   markText: >-

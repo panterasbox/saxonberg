@@ -3,18 +3,19 @@
  *
  * Lives at `/platform/idea/catalogue/BlueprintCatalogue` (the singleton-in-`obj/` convention,
  * sibling to `RecipeCatalogue` / `SoulCatalogue`). Two layers feed it
- * (content-packs wave 2, D10):
+ * (content-packs wave 2, D10), and BOTH live in memory — nothing is stored
+ * but the curated documents (paths W1: the `blueprints` cache collection
+ * retired, the audit's *delete — derivable*):
  *
- *   - the **derived skeleton** — one `concrete` {@link Blueprint} Document
- *     per distinct backing `class` across the templates collection, in
- *     `blueprints`. A CACHE: {@link rebuild} regenerates it at every boot
- *     (dedup on signature, drift-safe on id, orphans reaped);
+ *   - the **derived skeleton** — one `concrete` {@link Blueprint} per
+ *     distinct backing `class` across the template rows, derived at the
+ *     catalogue's first use (dedup on signature) and again at every
+ *     go-live;
  *   - the **curated overlay** — `documents {kind: 'blueprint'}` rows the
  *     `platform` pack ships (and `publishBlueprint` writes at
- *     `/blueprints/<id>`). {@link warm} blesses a derived row IN PLACE from
- *     its curated document by signature (a cache write, idempotent), or
- *     holds a pure-composition curated blueprint in memory — the document
- *     is its source of truth, never a `blueprints` row.
+ *     `/blueprints/<id>`). {@link warm} blesses a derived blueprint from
+ *     its curated document by signature, or holds a pure-composition
+ *     curated blueprint beside them — the document is its source of truth.
  *
  * Read-only reference surface (blueprints are public composition metadata,
  * like recipes/topics), so methods are ungated — the `RecipeCatalogue`
@@ -91,7 +92,7 @@ export default class BlueprintCatalogue extends BlueprintCatalogueBase {
   }
 
   /**
-   * Fold a just-persisted blueprint into the live cache + signature index
+   * Fold a just-published blueprint into the live cache + signature index
    * (a `publishBlueprint` maintenance hook, so a fresh publish is visible
    * without a full re-warm).
    */
@@ -105,29 +106,7 @@ export default class BlueprintCatalogue extends BlueprintCatalogueBase {
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {
-    await this.rebuild();
     await this.warm();
-  }
-
-  /**
-   * Regenerate the derived skeleton: one `concrete` blueprint per distinct
-   * backing class (deduped on signature, never colliding on a drifted
-   * id), and reap derived rows whose class no longer resolves. Runs at
-   * every boot before `warm` — the `blueprints` collection is a cache.
-   */
-  public async rebuild(): Promise<{ inserted: number; reaped: number }> {
-    const existing = await Blueprint.find<Blueprint>({});
-    const bySignature = new Map<string, Blueprint>();
-    const byId = new Set<string>();
-    for (const bp of existing) {
-      const sig = bp.getSignature();
-      if (sig) bySignature.set(sig, bp);
-      if (bp.blueprintId) byId.add(bp.blueprintId);
-    }
-    const unresolvable: string[] = [];
-    const inserted = await deriveSkeleton(bySignature, byId, unresolvable);
-    const reaped = await reapOrphans(existing, unresolvable);
-    return { inserted, reaped };
   }
 
   /** ⭐ The blueprint kind's service: an edit goes live by a full re-warm from both layers. */
@@ -136,11 +115,12 @@ export default class BlueprintCatalogue extends BlueprintCatalogueBase {
   }
 
   /**
-   * (Re)build the cache + signature index from the derived `blueprints`
-   * rows AND the curated `documents {kind: 'blueprint'}` overlay.
+   * (Re)build the cache + signature index: derive the skeleton from the
+   * template rows' classes, then lay the curated
+   * `documents {kind: 'blueprint'}` overlay over it.
    */
   public async warm(): Promise<void> {
-    const derived = await Blueprint.find<Blueprint>({});
+    const derived = await deriveSkeleton();
     const cache = new Map<string, Blueprint>();
     const bySignature = new Map<string, string>();
     const index = (bp: Blueprint): void => {
@@ -175,19 +155,13 @@ export default class BlueprintCatalogue extends BlueprintCatalogueBase {
         drifted.mixinNames = mixinNames;
       }
       if (target) {
-        // Bless the derived row in place, once (a cache write; fires only
-        // on an un-blessed or drifted row).
-        const before = JSON.stringify(curatedView(target));
+        // Bless the derived blueprint from its curated document.
         applyCurated(target, entry);
-        if (JSON.stringify(curatedView(target)) !== before || target !== derivedRow) {
-          await target.save();
-        }
         index(target);
         continue;
       }
-      // No class produced this composition: an in-memory curated
-      // blueprint whose source of truth is the document (never saved
-      // to `blueprints`).
+      // No class produced this composition: a curated blueprint whose
+      // source of truth is the document.
       const bp = new Blueprint();
       bp.blueprintId = entry.blueprintId;
       bp.signature = signature;
@@ -218,18 +192,6 @@ export default class BlueprintCatalogue extends BlueprintCatalogueBase {
         'use forceDestruct (admin-gated) if you really mean it',
     };
   }
-}
-
-/** The curated-facing fields of a row (what a bless compares/changes). */
-function curatedView(bp: Blueprint): Record<string, unknown> {
-  return {
-    name: bp.name,
-    kind: bp.kind,
-    classPath: bp.classPath,
-    parent: bp.parent,
-    description: bp.description,
-    blessed: bp.blessed,
-  };
 }
 
 /** Attach a curated entry's identity to a blueprint (derived or in-memory). */
@@ -274,14 +236,12 @@ async function curatedParts(
 
 /**
  * The derived skeleton: one `concrete` blueprint per distinct backing
- * `class` path, deduped on the introspected signature. Class paths that
- * fail to resolve are collected (never fatal) and reported once.
+ * `class` path, deduped on the introspected signature (the first class the
+ * template store lists keeps it). Class paths that fail to resolve are skipped and
+ * reported once — the domain rows that name them are never touched
+ * (CMS-authored templates share that collection).
  */
-async function deriveSkeleton(
-  bySignature: Map<string, Blueprint>,
-  byId: Set<string>,
-  unresolvable: string[],
-): Promise<number> {
+async function deriveSkeleton(): Promise<Blueprint[]> {
   let classPaths: string[];
   try {
     classPaths = await TemplateApi.distinctClasses();
@@ -289,9 +249,12 @@ async function deriveSkeleton(
     console.warn(
       `BlueprintCatalogue: could not enumerate template classes: ${(err as Error).message}`,
     );
-    return 0;
+    return [];
   }
-  let inserted = 0;
+  const out: Blueprint[] = [];
+  const signatures = new Set<string>();
+  const ids = new Set<string>();
+  const unresolvable: string[] = [];
   for (const classPath of classPaths) {
     let ctor: AnyConstructor;
     try {
@@ -301,12 +264,9 @@ async function deriveSkeleton(
       continue;
     }
     const signature = Blueprint.signatureOf(ctor);
-    if (bySignature.has(signature)) continue; // dedup on signature
+    if (signatures.has(signature)) continue; // dedup on signature
     const id = derivedId(classPath);
-    // A blueprint already holds this id under a *different* signature
-    // (the class's structure drifted). Skip rather than collide on the
-    // unique `blueprintId` index — the curated overlay owns accuracy.
-    if (byId.has(id)) continue;
+    if (ids.has(id)) continue;
     const bp = new Blueprint();
     bp.blueprintId = id;
     bp.signature = signature;
@@ -316,55 +276,22 @@ async function deriveSkeleton(
     bp.classPath = classPath;
     bp.blessed = false;
     bp.name = classPath.split('/').filter(Boolean).pop() ?? classPath;
-    await bp.save();
-    bySignature.set(signature, bp);
-    byId.add(id);
-    inserted++;
+    out.push(bp);
+    signatures.add(signature);
+    ids.add(id);
   }
-  return inserted;
-}
-
-/**
- * ⭐ **Drop derived blueprints whose backing class no longer resolves.**
- * Only DERIVED, un-blessed rows — regenerable by construction. A blessed
- * row is authored content and is never touched here. The orphan template
- * rows that CAUSED this are logged with the exact `deleteMany`, never
- * deleted (CMS-authored templates share that collection).
- */
-async function reapOrphans(existing: Blueprint[], unresolvable: string[]): Promise<number> {
-  const orphanClasses: string[] = [...unresolvable];
-  let reaped = 0;
-  for (const bp of existing) {
-    if (bp.kind !== 'concrete' || !bp.classPath || bp.blessed) continue;
-    try {
-      await StuffApi.loadClassByPath(bp.classPath);
-      continue;
-    } catch {
-      orphanClasses.push(bp.classPath);
-    }
-    try {
-      await bp.delete();
-      reaped++;
-    } catch (err) {
-      console.warn(
-        `BlueprintCatalogue: could not drop orphan ${bp.classPath}: ${(err as Error).message}`,
-      );
-    }
-  }
-  if (orphanClasses.length > 0) {
-    const list = [...new Set(orphanClasses)];
+  if (unresolvable.length > 0) {
     console.info(
-      `BlueprintCatalogue: ${list.length} domain row(s) name a class that ` +
-        `no longer resolves. The blueprints are re-derivable and have ` +
-        `been dropped; the domain rows are NOT touched (CMS-authored ` +
-        `templates share this collection). To remove them:\n` +
-        `  db.domain.deleteMany({ class: { $in: ${JSON.stringify(list)} } })`,
+      `BlueprintCatalogue: ${unresolvable.length} domain row class(es) ` +
+        `no longer resolve and have no blueprint. The domain rows are NOT ` +
+        `touched (CMS-authored templates share this collection). To remove them:\n` +
+        `  db.domain.deleteMany({ class: { $in: ${JSON.stringify(unresolvable)} } })`,
     );
   }
-  return reaped;
+  return out;
 }
 
-/** Deterministic, unique id for a derived skeleton row (stable re-runs). */
+/** Deterministic, unique id for a derived skeleton blueprint (stable across boots). */
 function derivedId(classPath: string): string {
   return 'bp-' + classPath.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }

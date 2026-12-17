@@ -632,8 +632,9 @@ one-word tell, visible in every singleton's `onCreate`:
 | `warm()` · `warmCache()` · `boot()` | **the collection is the truth**, memory is the cache | keep |
 | `rebuild()` | **the collection is the cache** | it should not exist |
 
-⭐ Swept across all 39 singletons: **`BlueprintCatalogue` is the only one
-that calls `rebuild()`.** `MaterialCatalogue`, `RecipeCatalogue`,
+⭐ Swept across all 39 singletons: **`BlueprintCatalogue` was the only one
+that called `rebuild()`** — and the paths build (W1) deleted it and its
+collection: the catalogue derives its skeleton in memory at first use. `MaterialCatalogue`, `RecipeCatalogue`,
 `SoulCatalogue`, `ChannelCatalogue`, `SubjectCatalogue`,
 `ArchetypeCatalogue`, `HelpCatalogue`, `FermentProfileCatalogue` and the
 rest all **warm** — they load, and their collections are real state.
@@ -642,8 +643,8 @@ rest all **warm** — they load, and their collections are real state.
 
 | collection | disposition | evidence |
 |---|---|---|
-| ⭐⭐⭐ **`blueprints`** | **delete — derivable** | the only `rebuild()` in the tree; `Blueprint.find()` appears **twice**, both inside `BlueprintCatalogue.rebuild()`; the class says *"A CACHE: `rebuild` regenerates it at every boot"* |
-| ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** | ⚠ **a documented inconsistency** (below) |
+| ⭐⭐⭐ **`blueprints`** | **delete — derivable** — ✅ **done (paths W1)** | the only `rebuild()` in the tree; `Blueprint.find()` appeared **twice**, both inside `BlueprintCatalogue.rebuild()`. Now `warm()` derives the skeleton in memory and `Blueprint` is a plain value — nothing is stored but the curated `blueprint` documents |
+| ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** — ✅ **done (paths W1)** | the `descriptor-bank` kind (`kinds/craft/descriptor-bank.yaml`), at `<pack root>/descriptor-banks/<class>`, served per path by `DescriptorBankCatalogue` (`MagicApi.descriptorBanks()`) |
 | ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
 | ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |
@@ -653,9 +654,9 @@ rest all **warm** — they load, and their collections are real state.
 **Ceiling: 48 → 45.** Modest, and the point is less the count than that
 two of the three are **bugs**.
 
-### ⚠ The two defects
+### ⚠ The two defects (both closed by the paths build, W1)
 
-**`blueprints` is a cache that persists.** 147 rows survive a restart and
+**`blueprints` was a cache that persisted.** 147 rows survive a restart and
 are then immediately discarded and re-derived by the only code that reads
 them. ⭐ It is **not** a duplicate of the `blueprint` document kind — the
 two hold disjoint populations by design (147 machine-minted
@@ -664,9 +665,11 @@ two hold disjoint populations by design (147 machine-minted
 ⚠ The seam to prove before removing it: `rebuild()` reads the previous
 generation for *drift-safe on id* and the signature dedup — `derivedId()`
 is deterministic, so that stability may already come from the function
-rather than the stored rows.
+rather than the stored rows. ✅ It did: the in-memory derive keeps every
+id (`derivedId(classPath)`), and the dedup is the first class the template
+store lists, as a fresh world's first boot always did.
 
-**`descriptor_banks` should be a kind, by its own class comment:**
+**`descriptor_banks` should have been a kind, by its own class comment:**
 
 > *"The **`NameBank` shape verbatim**, and for the same reasons: these are
 > bulk authored **content**, not code, so they live as plain-JSON
@@ -677,6 +680,11 @@ rather than the stored rows.
 `PackLogic` parses `content/descriptor-banks/*.yaml` right beside the
 kinds that land in `documents`, then routes these into a collection.
 Same shape, same installer, same stated reasons, different store.
+✅ Now a kind: the installer branch, the collection and the static cache
+are gone. An item cites its bank by PATH (`descriptorClass:
+/system/arcana/descriptor-banks/wand`) and the cite reads it, so the sync
+render finds it resident; the bank's KEY — the noun and the draw's seed —
+is the path's leaf, which is why a wand looks exactly as it did.
 
 ### ⭐⭐ The register transport — a shape, not a name
 

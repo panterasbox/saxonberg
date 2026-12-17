@@ -106,7 +106,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.BankLedger]: { verb: 'wipe' },
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
-  [Collections.Blueprints]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
@@ -123,10 +122,6 @@ export const RESET_DISPOSITIONS: Readonly<
     because:
       'a nightly reset must never lose a case, a plea, a statement, a ' +
       'verdict or a lapse; the record is the realm\'s, not the day\'s',
-  },
-  [Collections.DescriptorBanks]: {
-    verb: 'keep',
-    because: 'pack-installed unidentified-appearance pools',
   },
   [Collections.Diagnostics]: { verb: 'wipe' },
   [Collections.DispositionEvents]: { verb: 'wipe' },

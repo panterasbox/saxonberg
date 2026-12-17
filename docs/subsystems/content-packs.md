@@ -96,10 +96,9 @@ own rows into the platform pack was the same act at scale).
 
 The same rule names every row in the install record — the **record
 key**: the content-root-relative path with a leading slash and no
-extension. For the template kind that *is* the template path; for a
-descriptor bank it is `/descriptor-banks/<key>`; for a document kind
+extension. For the template kind that *is* the template path; for a document kind
 `/<contentDir>/<name>` (`/emotes/grin`, `/msh/martini`,
-`/name-banks/common`); for a settings section `/settings/<section>`; for
+`/name-banks/common`, `/descriptor-banks/wand`); for a settings section `/settings/<section>`; for
 a subject `/subjects/<name>`; for a wiki page `/wiki/<ns>/<slug>`; for a
 command view its document path (`/platform/cmd/perception/look`). One uniform
 address for every kind (`pack diff <id> <path>`).
@@ -269,9 +268,8 @@ which a path-prefix notion of ownership could not:
 
 | Subdir | Kind | Backend |
 |---|---|---|
-| every `content/**/*.yaml` **outside the kind dirs below** | **domain** (the template kind) | reconciled into the `content` collection (stamped). Wave 3 widened the walk from the two enumerated roots (`obj/`, `domain/`) to *everything that is not another kind's directory*: a pack ships a row at the path its file mirrors, wherever in the tree that path lives — `content/corpo/aevex.yaml` → `/corpo/aevex`, `content/home.yaml` → `/home`, `content/wiki/main.yaml` → `/wiki/main` (the namespace ZONE rows; the wiki *pages* beside them are `.md`, a different extension, read by the wiki kind). The non-template dirs are **enumerated by kind** (`nonTemplateDirs()`: `settings`, `subjects`, `descriptor-banks`, `quantity`, and every declared kind's `shipped.dir`), never guessed. `cmd/` is skipped at **any** depth — a command view has no `class:` and is the command-view document kind |
+| every `content/**/*.yaml` **outside the kind dirs below** | **domain** (the template kind) | reconciled into the `content` collection (stamped). Wave 3 widened the walk from the two enumerated roots (`obj/`, `domain/`) to *everything that is not another kind's directory*: a pack ships a row at the path its file mirrors, wherever in the tree that path lives — `content/corpo/aevex.yaml` → `/corpo/aevex`, `content/home.yaml` → `/home`, `content/wiki/main.yaml` → `/wiki/main` (the namespace ZONE rows; the wiki *pages* beside them are `.md`, a different extension, read by the wiki kind). The non-template dirs are **enumerated by kind** (`nonTemplateDirs()`: `settings`, `subjects`, `quantity`, and every declared kind's `shipped.dir`), never guessed. `cmd/` is skipped at **any** depth — a command view has no `class:` and is the command-view document kind |
 | `content/quantity/quantity-tags.yaml` | **quantity** | loaded into the in-memory tag table via `QuantityApi.loadTagTables(path)` |
-| `content/descriptor-banks/<key>.yaml` | **descriptor-banks** | reconciled into `descriptor_banks` (stamped), keyed on the basename = the item class; the appearance caches drop on change |
 | `content/<contentDir>/<name>.<ext>` per **declared kind** (`<root>/kinds/<kind>.yaml`, its `shipped` trait) — `emotes/*.yaml`, `recipes/*.yaml`, `name-banks/*.yaml`, `blueprints/*.yaml`, `aromas/**/*.yaml`, the metadata families (`dirt/`, `pump-mechanisms/`, `joints/`, `forms/`, `operations/`, `concepts/`, `formations/`, `placements/`, `shapes/`, `reasons/` (failure-model: a refusal's words — a pack names its own by `<root>/reasons/<code>` with no kernel change), `topics/`, and since load-on-use round two `cleansers/`, `fabrics/`, `maturation-profiles/`, `fraction-schedules/`, `dyestuffs/` — each file IS the data, no `class:`/`data:` wrapper; [document-store.md](./document-store.md)), `archetypes/*.yaml` (the venue archetype — libations D11: `{ label, industry, capabilities: [{ key, needs, default? }] }`, `needs` one of `tool`/`heatK`/`bulkSource`/`surface`/`seating`/`coldStorage`; validated by `Archetype.fromData`, warmed into `ArchetypeCatalogue`; an archetype then describes and materializes **itself** — `archetype.describe()` is the effective floor (the authored residue + the rows derived from the industry's recipes) and `archetype.materialize()` is the derived test venue (a `PersistentLocation` + each default binding). ⭐ **There is no `ArchetypeApi`**: the first cut shipped one whose every caller was a test, while the two production paths — this validator and the go-live re-warm — reached the value-object and the catalogue directly. A `checklist(venue)` reporting surface was deleted with it: D11 said *no runtime enforcement*, and nothing read it), `msh/*.msh`, `cmd/**/*.yaml` (+ every template tree's own `<tree>/**/cmd/*.yaml` — `world/…/cmd/`, `trade/…/cmd/`) | **document** (one strategy per declared kind) | reconciled into `documents` (stamped) at `root + key` — each kind's own declaration ([document-store.md](./document-store.md) § *Kinds are declared*); a `.yaml` file's object is `data`, an `.msh` file is `data: { source }`; the row's `keys` card is derived on the way in (`StoredDocument.cardOf`); ⭐ no kind carries a second name — an emote's verb, a recipe's or archetype's word, a blueprint's id is the path's LEAF, and the files carry no key line; per-kind read validation (what the retired seeders validated) |
 | `content/settings/<section>.yaml` | **settings** | merged into the `app_settings` singleton (**merge-missing**, below) |
 | `content/subjects/<name>.yaml` | **subject** | a `subject` document at the `path:` the file names (`name` → its title, `description`, `board` / `ordered` / `channel` → its surfaces), stamped — the floor build, D20; a vanished file closes its subject (**archive-never-reap**) |
@@ -325,9 +323,11 @@ bookkeeping.
 > the reconcile deletes them and inserts the new paths on the next
 > boot. `PackLogic.readContent` reads the subdir names.
 
-**Descriptor banks** are the one remaining *side-collection* kind — a
-flat `Document` keyed on the item class in `descriptor_banks`; the
-appearance caches drop on change. Name banks were the first such kind
+**Descriptor banks** were the last *side-collection* kind — a flat
+`Document` keyed on the item class in `descriptor_banks` — until paths W1
+made them the `descriptor-bank` document kind (the same
+`content/descriptor-banks/<class>.yaml` files, at
+`<root>/descriptor-banks/<class>`). Name banks were the first such kind
 and now ride the `name-bank` document kind (the same
 `content/name-banks/<key>.yaml` files, read as `data: {key, given,
 surname, style?}`; the species-and-names pack needed no file change).
@@ -336,7 +336,7 @@ surname, style?}`; the species-and-names pack needed no file change).
 
 | Policy | Kinds | What it does |
 |---|---|---|
-| **three-way** (default) | domain, descriptor-banks, every document kind, subject | the A10.4 matrix below; a vanished file deletes a clean row (subjects: archives it) |
+| **three-way** (default) | domain, every document kind, subject | the A10.4 matrix below; a vanished file deletes a clean row (subjects: archives it) |
 | **merge-missing** | settings | a key the `app_settings` singleton lacks is merged in (`merged`); a key the operator tuned with `config` is **kept — never a conflict**; a vanished file keeps every value and drops its baseline. The baseline is the file body, so `pack diff` shows the pack's default against the operator's value |
 | **cas** (compare-and-swap) | wiki | a page is created or edited **through `WikiRegistry` as the pack** (`asInstaller: <packId>` — the revision author is `pack:<id>`, the namespace protection walk is skipped); an edit carries the baseline's page `rev` as the CAS token, and a page somebody edited since is a **`wiki-cas` conflict** the registry throws — recorded with the baseline / live / pack hashes, one diagnostic; `pack diff` renders the live page; `resolve --take-pack` edits over the CURRENT rev (the history keeps both); a vanished file **keeps** the page. A page that pre-dates its record (a seeder-made one) adopts with the live `rev` in the baseline — no edit submitted |
 
@@ -894,8 +894,8 @@ A pack's plan needs the rows THAT pack stamped, and the natural query
 says exactly that: `{ sourcePack, ...stampedQuery }`, one round trip per
 (pack, kind). On the shipped world that is **thirty-one packs times
 eight document kinds = 248 queries** against a collection of a few
-hundred rows, plus a per-pack read of `content`, `forum_subjects` and
-`descriptor_banks`. With the template cache in
+hundred rows, plus a per-pack read of `content` and `forum_subjects`
+(and, until paths W1, `descriptor_banks`). With the template cache in
 ([persistence.md](./persistence.md)), it was the largest remaining cost
 of a boot.
 
@@ -1698,7 +1698,8 @@ closed `DocumentKinds` vocabulary; the three per-kind collections
 (merge-missing), `subject` (archive-never-reap), `wiki` (CAS submit as
 the pack) and `command-view` (store-first with a counted disk fallback
 and the wizard code-naming gate) kinds; `BlueprintCatalogue.rebuild()`
-with the curated overlay as documents; `AccessApi.canAtPath` as the
+with the curated overlay as documents (the `rebuild()` and its cache
+collection retired at paths W1 — the skeleton derives in memory); `AccessApi.canAtPath` as the
 document store's gate; `lint:test-content`; `mud/cmd` moved into the
 platform pack; ten new packs and seven seeders retired.
 
