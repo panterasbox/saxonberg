@@ -1995,6 +1995,19 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
   (OBS / ticker lines) and `stream-arrival` 8/9 (`apps install rodney on phone`) — not standing surfaces.
   **Not run:** `capital-month.soak`, `sugar.soak`, `moderation-go-live.soak` (soak lane).
 - **No `.suite/drive-green`**: step 19 is not fully green.
+- **Review — the floor lines, the restock reward, receipt names (2026-12-17, after the `efee4bb974..86db7d5e61`
+  merge; `WIRE_PORT=2019`, a dropped database before every run).** Four runs. Run 1: 20/23 — the content receipt
+  died on `StuffApi.findByTemplatePath` (a singleton read; a kind's path such as an exit row has hundreds — fixed:
+  `findAllByTemplatePath`, one and a `Place`), and 19b's house-line check read the Consumer House's count as
+  Labor's (test-side, fixed: each house against its own block). Run 2: the test file did not transform (a
+  shadowed name; fixed). Run 3: 22/23 — step 6's broken word wrote no debt line at all (the ledger has none for A;
+  nothing in this batch touches the abandon path, and run 1 and run 4 wrote it on the same code) — intermittent,
+  not diagnosed here. **Run 4: 23/23 — all 22 steps and 19b green** (794 s with the boot): the cap line (*… carries
+  more than 10% of the house's standing, so each delegation … carries counts at 19%.*), `bill delegates` both ways,
+  `--clear`, the unknown name, the Consumer House's line *· fails by standing* matching its count, and the content
+  receipt naming *The Pantera's Box Lounge*. **Walk 3/3** (Chromium, 50 s, test world on 2010 + vite 5173).
+  test:near beside it: 9,659 passed, 2 failed — `mql-subscription.wake-matrix` (a 10 s `waitFor` on thirty room
+  cards; red alone too, on a box at load 8+; no file of this batch is near it — not proved on the merge base).
 - **The three red re-runs, diagnosed (2026-12-17) — none is this branch's; no code changed.**
   `eternal-city` (clean run 15/19; the 10/19 run lost 12a to a dialogue flake, *"Remy is busy with someone else"*,
   and cascaded) and `economic-bootstrap` (3/14: 4a, 4b, 5 green) match **master `aff2e211bf` step for step** —
