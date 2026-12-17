@@ -161,6 +161,44 @@ export const AppSettingKeys = {
    */
   convictionBuildPeriodSeconds: "conviction.buildPeriodSeconds",
   /**
+   * ⭐ The Standing Act's numbers (the standing build, D4–D5) — every one
+   * SET BY LAW: the settings row holds the law's projection
+   * (`AppApi.projectLaw`), no settings file seeds them, and `config`
+   * refuses them (`set-by-law`). Absent law, the reader skips (D4).
+   *
+   * The week (Schedule A.1): JSON `{day, hour, zone}` — the zoned weekday
+   * and hour a standing week opens.
+   */
+  standingWeekOpens: "standing.week.opens",
+  /** Draw as content author (A.2): Make per player-bucket that touched the author's content. */
+  standingMakeContentRate: "standing.make.contentRate",
+  /** Draw as developer (A.3): Make per player-bucket that ran a verified clause, by weight. */
+  standingMakeCodeRate: "standing.make.codeRate",
+  /** The meter's name (A.4), stamped on every draw line — `provisional` at alpha. */
+  standingMakeMeter: "standing.make.meter",
+  /** Play's weekly cap across every scheduled trope (C.1). */
+  standingPlayWeeklyCap: "standing.play.weeklyCap",
+  /** The most debt an account may carry (C.2). */
+  standingPlayDebtCeiling: "standing.play.debtCeiling",
+  /** The half-life of Make and Play, in REAL seconds (S.2). */
+  standingHalfLifeSeconds: "standing.halfLifeSeconds",
+  /** Play's band ladder (S.3): JSON `[{name, min}]`. */
+  standingBandsPlay: "standing.bands.play",
+  /** Make's band ladder (S.3): JSON `[{name, min}]`. */
+  standingBandsMake: "standing.bands.make",
+  /** Fund's band ladder (S.3): JSON `[{name, min}]`. */
+  standingBandsFund: "standing.bands.fund",
+  /**
+   * The head floor (Votes Act 4.2): the standing a ballot's account needs
+   * to count as a head under the double majority — set by law.
+   */
+  votesLaborHeadFloor: "votes.labor.headFloor",
+  /**
+   * The delegation cap (Votes Act S.1): the share of a house's standing one
+   * delegate may carry before every delegation is scaled down — set by law.
+   */
+  votesDelegationCap: "votes.delegation.cap",
+  /**
    * The legislature (floor D10; requirements Questions 3 — placeholders
    * until the Rules of the Floor are law). `carryShare`: a house carries a
    * bill when support exceeds oppose AND reaches this share of the house's
@@ -3019,6 +3057,18 @@ export const AppSettingTiers: Readonly<
   laborDecayHalfLife: "B",
   influenceBandThresholds: "B",
   convictionBuildPeriodSeconds: "B",
+  standingWeekOpens: "B",
+  standingMakeContentRate: "B",
+  standingMakeCodeRate: "B",
+  standingMakeMeter: "B",
+  standingPlayWeeklyCap: "B",
+  standingPlayDebtCeiling: "B",
+  standingHalfLifeSeconds: "B",
+  standingBandsPlay: "B",
+  standingBandsMake: "B",
+  standingBandsFund: "B",
+  votesLaborHeadFloor: "B",
+  votesDelegationCap: "B",
   legislatureCarryShare: "B",
   legislatureQuorumShare: "B",
   legislatureSecondLapseSeconds: "B",

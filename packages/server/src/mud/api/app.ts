@@ -31,6 +31,8 @@ import { AppLogic } from "../platform/idea/api/AppLogic";
 import type { SettingTier } from "../lib/config/AppSettings";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from "../lib/security/decorators";
+import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 
 /**
  * What {@link AppApi.setSetting} answers: the value it replaced, or a
@@ -51,9 +53,45 @@ export type SettingWrite =
    * The value is not one the key takes (archive D15) — a reason row,
    * `config-bad-value`, worded over `facts`.
    */
-  | { ok: false; reason: "config-bad-value"; facts: { key: string } };
+  | { ok: false; reason: "config-bad-value"; facts: { key: string } }
+  /**
+   * ⭐ The key is the law's (standing plan D3): a law of the Compact sets
+   * it and delegates the dial to no seat, so it changes only by a new
+   * version of that law — a reason row, `set-by-law`, worded over `facts`
+   * (*"labor.bucketSeconds is set by law — the Standing Act, S.1. Amend the
+   * law to change it."*).
+   */
+  | {
+      ok: false;
+      reason: "set-by-law";
+      facts: {
+        key: string;
+        /** `<leaf>/<id>` — `standing-act/S.1`. */
+        citation: string;
+        /** The law's title as a sentence says it — `the Standing Act`. */
+        title: string;
+        /** The provision's id — `S.1`. */
+        provision: string;
+      };
+    };
+
+/** What {@link AppApi.projectLaw} did: the keys it wrote, and how many the law sets. */
+export interface LawProjection {
+  projected: string[];
+  laws: number;
+}
 
 const LOGIC_PATH = "/platform/idea/api/app";
+
+/**
+ * Who projects the law (standing plan D2): the pack installer, after an
+ * install or a sync, and the floor, after an enactment — the writers of
+ * the Compact's laws root.
+ */
+const LawWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/platform/idea/api/PackLogic#PackLogic"),
+  SecurityPolicies.FromModule("/platform/idea/api/FloorLogic#FloorLogic"),
+);
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/AppLogic", import.meta.url)
 );
@@ -167,6 +205,27 @@ export class AppApi {
    */
   static seatFor(key: string): string | null {
     return logic().seatFor(key);
+  }
+
+  /**
+   * The provision of the Compact's law that sets `key` (`standing-act/S.1`),
+   * or `null` for a key no law sets — `whoSets`'s third answer: a key the
+   * law sets is no seat's (standing plan D3).
+   */
+  static lawFor(key: string): Promise<string | null> {
+    return logic().lawFor(key);
+  }
+
+  /**
+   * ⭐ Project the Compact's law into the settings row (standing plan D2):
+   * every parameter a law of the Compact sets is written as its value, a
+   * delegated dial only where the row lacks it. Run by the pack installer
+   * after every install and sync, and by the floor after an enactment;
+   * a body's own laws project nothing (P29).
+   */
+  @CallSecurity(LawWriters)
+  static projectLaw(): Promise<LawProjection> {
+    return logic().projectLaw();
   }
 
   /**

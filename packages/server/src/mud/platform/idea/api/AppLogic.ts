@@ -15,7 +15,10 @@ import {
 } from '../../../lib/config/AppSettings';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { SettingWrite } from '../../../api/app';
+import type { LawProjection, SettingWrite } from '../../../api/app';
+import { StuffApi } from '../../../api/stuff';
+import type LawCatalogue from '../catalogue/LawCatalogue';
+import type { LawParameter } from '../../../lib/governance/Law';
 
 /** The Prime Minister's seat — Tier B's setter (wizard-axis D12). */
 const PRIME_MINISTER = 'prime-minister';
@@ -25,6 +28,41 @@ const GOVERNOR = 'central-bank-governor';
 const RESERVE_PREFIX = 'reserve.';
 
 const AppApiCallers = SecurityPolicies.FromModule('/api/app#AppApi');
+
+/** Where the law-as-provisions reader stands (standing plan N2). */
+const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
+
+/**
+ * The one reader of law (D1), stood up on first use. Imported on use: AppApi
+ * loads at boot ahead of the document layer the catalogue stands on (the
+ * `CompactApi` precedent below — a static import is a module cycle).
+ */
+async function laws(): Promise<LawCatalogue> {
+  const { default: Catalogue } = await import('../catalogue/LawCatalogue');
+  return StuffApi.singletonSync(LAW_CATALOGUE, () => new Catalogue());
+}
+
+/**
+ * The law's title as a sentence says it: *the Standing Act* — a leading
+ * article lowercased, any other title as written.
+ */
+function titleInSentence(title: string): string {
+  return title.replace(/^The\s/, 'the ');
+}
+
+/** The `set-by-law` refusal for a key `param` sets (D3). */
+function setByLaw(param: LawParameter): SettingWrite {
+  return {
+    ok: false,
+    reason: 'set-by-law',
+    facts: {
+      key: param.getKey(),
+      citation: param.getCitation(),
+      title: titleInSentence(param.getTitle()),
+      provision: param.getProvision(),
+    },
+  };
+}
 
 /**
  * The keys whose value has a shape (archive D15): a whole number within
@@ -111,8 +149,46 @@ export class AppLogic extends ApiLogic {
     return AppSettings.getCached().getValues();
   }
 
+  /** See {@link AppApi.lawFor}. */
+  @CallSecurity(AppApiCallers)
+  public async lawFor(key: string): Promise<string | null> {
+    return (await (await laws()).parameter(key))?.getCitation() ?? null;
+  }
+
   /**
-   * See {@link AppApi.setSetting}. ⭐ The tier rule lives HERE, on the
+   * See {@link AppApi.projectLaw}. ⭐ The law is the record of truth and the
+   * settings row its projection (D2): every parameter the Compact's law
+   * sets is written into the row, then the cache is the row. A DELEGATED
+   * dial (`setBy`) is written only where the row lacks it — the seat's
+   * order stands (law → recorded order → projection, constitution VI.1).
+   * The index is forgotten first: this is the go-live of every write of
+   * the Compact's laws root (the installer, the floor's enactment).
+   */
+  @CallSecurity(AppApiCallers)
+  public async projectLaw(): Promise<LawProjection> {
+    const catalogue = await laws();
+    catalogue.forget();
+    const params = await catalogue.parameters();
+    if (params.length === 0) return { projected: [], laws: 0 };
+    const row = await AppSettings.warm();
+    const projected: string[] = [];
+    for (const p of params) {
+      const now = row.getValue(p.getKey());
+      if (p.isDelegated() && now !== undefined) continue;
+      if (now === p.getSetting()) continue;
+      row.setValue(p.getKey(), p.getSetting());
+      projected.push(p.getKey());
+    }
+    if (projected.length > 0) await row.save();
+    return { projected, laws: params.length };
+  }
+
+  /**
+   * See {@link AppApi.setSetting}. ⭐ The law refuses first (D3): a key a
+   * law of the Compact sets changes only by a new version of that law, so
+   * `config`, `treasury set` and `reserve set` all answer `set-by-law`,
+   * naming the provision — unless the law delegates the dial (`setBy`),
+   * when the seat's own rule below decides. ⭐ Then the tier rule, on the
    * write (controller-liquidity D9): the key must be `seat`'s to set and
    * the acting principal — derived from the dispatched context, never
    * passed, so it cannot be spoofed — must hold `seat`. Every refusal
@@ -124,6 +200,8 @@ export class AppLogic extends ApiLogic {
     value: string,
     seat: string = PRIME_MINISTER
   ): Promise<SettingWrite> {
+    const law = await (await laws()).parameter(key);
+    if (law !== null && !law.isDelegated()) return setByLaw(law);
     const tier = tierIndex().get(key) ?? 'B';
     const setters = tier.startsWith('C:')
       ? [tier.slice(2)]

@@ -767,6 +767,52 @@ literals, listed above) in W4.
 - **D44 — the rename has no shim.** `C/saxonberg-lounge` → `C/panterasbox-lounge` (`git mv`), the pack id, the
   workspace package name, the lockfile; `/world/lounge` stays.
 
+**Build decisions (W0)**
+
+- **Build decision W0-1 — the `law` kind stays uncatalogued.** A catalogued kind is served whatever its branch's
+  readers (`DocumentLogic.readsRegardless`), and a member's private floor draft is a `law` document — declaring
+  `catalogued.by` would have opened every draft by exact path. `LawCatalogue` is stood up by `AppLogic`; its index is
+  forgotten by `AppApi.projectLaw`, which every writer of `/compact/law` calls (the installer's `install` and `sync`,
+  `FloorLogic`'s enactment). The index reads `/compact/law` by path range (`DocumentApi.list`), never a `{kind}`
+  scan — the install read window allows one read per kind. A malformed law is skipped with a `DiagnosticApi` row
+  naming its citation (D1). A projection with no law (a platform-only install) writes and warms nothing.
+- **Build decision W0-2 — what SETS a key.** A parameter sets its key when its instrument is in force (not `model`,
+  `repealed`, `superseded`, `suspended`), the provision carries no `repealed:` and no `state` beginning `uncodified`,
+  and its value is not `null`. That keeps the Court Act's `unset` jury tenure, Moderation S.11's `TBD` and the Model
+  Guild Charter out — `config court.juryTenure` still works.
+- **Build decision W0-3 — a value written with its unit projects its magnitude** (`247 K` → `247`, `55°` → `55`,
+  `0.5 m/s` → `0.5`); a word glued to a number (`1d`) is a value of its own; lists and maps project as JSON. Measured:
+  with this rule every one of the ~330 shipped parameters already equals its seeded setting, except Moderation S.10.
+- **Build decision W0-4 — Moderation S.10 rewritten with full keys** (v1): the law's bounds map used short keys
+  (`flood.burst`) where the setting and `tune` read `moderation.automod.flood.burst`; projecting the law would have
+  broken `tune`.
+- **Build decision W0-5 — a delegated dial (`setBy`, with or without `range`) is not refused by `set-by-law`.** The
+  seat's own tier rule decides, so `treasury set`/`reserve set` keep their shipped dials; the projection writes a
+  delegated key only where the row lacks it (the seat's order stands). `setBy` is not resolved to an office — the
+  tier table already names the seat.
+- **Build decision W0-6 — ranges parse, the range CHECK is not built** (per-key ranges, `null` = none, word ends
+  `[close, far]` all parse). Its refusal line is not on the surface — **product gap, returned** (see the W0 note).
+- **Build decision W0-7 — the Compact's root is the constant `/compact/law`**, held equal to `legislature.yaml`'s
+  `laws:` by a test; a body's own laws (`/guild/moderators/rules`) are never read for parameters, awards or the
+  schedule (P29).
+- **Build decision W0-8 — the Standing Act's ids** (v1): 0.1, 1.1–1.4, 4.1, S.5 repealed (text kept); new 0.3,
+  1.6–1.10, 2.3, 4.2; **A.1–A.4** (`standing.week.opens`, `standing.make.contentRate` 10, `standing.make.codeRate` 3,
+  `standing.make.meter` provisional); **B.1** moderation pay (`bodies`: the Constabulary and the Sergeant at Arms'
+  organization), **B.2** the three milestones (`at`: `/world/lounge/place/bar`, `/world/eternal-city`,
+  `/world/saxonberg` — W2 may refine the match), **B.3** the merit award (`pledgedBy /compact/executive`, ceiling
+  2,000), **B.4** membership (10, once, `fades: false`); **C.1** `standing.play.weeklyCap` 35, **C.2**
+  `standing.play.debtCeiling` 35, **C.3–C.9** the entries (C.3 the Word Kept, C.7 Keeping the Peace — the transcript's
+  numbers); **S.1** `labor.bucketSeconds` only, **S.2** `standing.halfLifeSeconds`, **S.3** the three ladders in the
+  settings' `[{name,min}]` shape. Every Schedule C entry `pays: every` (the requirements give amount and cap only);
+  no `version` pin yet — W2 pins.
+- **Build decision W0-9 — the Votes Act** (v1): 4.1 (double majority, `counting`), 4.2, 4.3 (recusal; the 20 %
+  threshold a parameter `votes.recusal.threshold`, marked uncodified in part — it binds from ratification, so it
+  projects nothing), 4.4 (by standing), 4.5 (by head), article 5 (delegation, scaled evenly — R-E2), S.1
+  `votes.delegation.cap` 0.1. Offices Act S.9 (v1) with `legislature.floorDeputySeats` 3 (R-G1).
+- **Build decision W0-10 — `AppApi.lawFor` is async** (`Promise<string | null>`): the index loads on use (P7).
+- **Build decision W0-11 — `LawCatalogue` declares no `boundaryRole`**: nothing sandboxed reads it in W0, and the
+  commons ceiling stays 46.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -851,6 +897,15 @@ wave moved. Estimates are agent hours **with no measured basis**.
 `law.yaml` documents `award`, `trope`, `counting`, `weight`; the Standing Act rewritten; the Votes Act's 4.1–4.5 and
 article 5; Offices Act S.9; `AppSettingKeys` for the new keys. **Accept:** both parameter shapes project; `config set
 labor.bucketSeconds 300` refused citing `standing-act/S.1`; a guild's law moves nothing. Drive 15.
+
+> ✅ **W0 done (2026-12-16).** `Law.ts`, `LawCatalogue.ts`, `AppApi.projectLaw`/`lawFor`, the `set-by-law` refusal and
+> its row, projection after every install, sync and enactment; the three statutes and `law.yaml`'s typed blocks
+> (Build decisions W0-1…11). Surprised by: the `law` kind cannot be catalogued (drafts), shipped values carry units and
+> placeholders, and S.10's keys did not match the setting. ⚠ **Product gap:** the range check's refusal line is not on
+> the surface — not built. ⚠ **Owed (W5 or W13):** five wire files stage law-set dials through `config`
+> (`economic-bootstrap`, `agent-rows-content`, `sugar.soak`, `moderation-go-live`, `moderation-go-live.soak` —
+> `employment.*`, `estate.*`, `moderation.automod.breaker.*`, `moderation.default.network`, `moderation.holdBackstop`)
+> and will now be refused; they need a test-world staging path (a `testharness` subcommand, beside W5's tools).
 
 ### W1 — one ledger for three chambers · ~6 h · D12 (shape), D20–D22
 

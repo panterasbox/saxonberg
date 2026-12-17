@@ -11,7 +11,7 @@
 title: The Moderation Act
 instrument: structural
 status: draft
-version: v0
+version: v1
 enactment:
   process: founding
   body: the founder
@@ -345,6 +345,6 @@ articles:
       - { id: S.7, text: "The new-account period is {moderation.automod.newAccount.window}, with {moderation.automod.newAccount.burst} lines at once and {moderation.automod.newAccount.perMinute} a minute.", parameter: { key: [moderation.automod.newAccount.window, moderation.automod.newAccount.burst, moderation.automod.newAccount.perMinute], value: [1h, 3, 4] } }
       - { id: S.8, text: "Breaker: {moderation.automod.breaker.nodePerMinute} lines or {moderation.automod.breaker.newAccountsPerMinute} new-period accounts a minute; the breaker mode is {moderation.automod.breaker.mode}.", parameter: { key: [moderation.automod.breaker.nodePerMinute, moderation.automod.breaker.newAccountsPerMinute, moderation.automod.breaker.mode], value: [60, 20, slow] } }
       - { id: S.9, text: "The filter flags after {moderation.automod.hostFilterFlags} refusals within {moderation.automod.window}.", parameter: { key: moderation.automod.hostFilterFlags, value: 3 } }
-      - { id: S.10, text: "The bounds for 5.6: {moderation.automod.bounds}.", parameter: { key: moderation.automod.bounds, value: { flood.burst: [1, 50], flood.perMinute: [1, 120], newAccount.burst: [1, 20], newAccount.perMinute: [1, 60], repeats: [2, 20], breaker.nodePerMinute: [5, 1000], breaker.newAccountsPerMinute: [2, 500], hostFilterFlags: [1, 20] } } }
+      - { id: S.10, text: "The bounds for 5.6: {moderation.automod.bounds}.", parameter: { key: moderation.automod.bounds, value: { moderation.automod.flood.burst: [1, 50], moderation.automod.flood.perMinute: [1, 120], moderation.automod.newAccount.burst: [1, 20], moderation.automod.newAccount.perMinute: [1, 60], moderation.automod.repeats: [2, 20], moderation.automod.breaker.nodePerMinute: [5, 1000], moderation.automod.breaker.newAccountsPerMinute: [2, 500], moderation.automod.hostFilterFlags: [1, 20] } } }
       - { id: S.11, text: "The longest private confinement: {moderation.privateConfinementLimit}.", parameter: { key: moderation.privateConfinementLimit, value: TBD }, state: uncodified }
       - { id: S.12, text: "The inspection default: {moderation.default.inspect}.", parameter: { key: moderation.default.inspect, value: 1d } }

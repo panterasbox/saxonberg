@@ -1797,6 +1797,10 @@ export class FloorLogic extends ApiLogic {
         const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
         if (second !== undefined) await VoteApi.closeOwned(second.vote);
         await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
+        // ⭐ The law's numbers go live with the law (standing plan D2); a
+        // body's own laws project nothing (P29 — the catalogue reads only
+        // the Compact's root).
+        await AppApi.projectLaw();
         await this.crawl(body, `floor:enacted:${bill.n}`, 'floor-crawl-enacted', {
           n: bill.n,
           how: e.how,
