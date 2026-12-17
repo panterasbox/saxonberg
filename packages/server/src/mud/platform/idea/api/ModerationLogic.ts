@@ -51,8 +51,7 @@ import { HostFilter } from '../../../lib/moderation/HostFilter';
 import { TokenBucket } from '../../../lib/moderation/TokenBucket';
 import { readFileSync } from 'fs';
 import { User } from '../../../lib/identity/User';
-import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../lib/identity/KickProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 import AccountAddress, { type AccountAddressKind } from '../../../lib/moderation/AccountAddress';
 import { PersistedRecord } from '../../../lib/persistence/PersistedRecord';
 import ChronicleEntry from '../../../lib/chronicle/ChronicleEntry';
@@ -2474,16 +2473,9 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
     const twitch = /^twitch:/i.test(typed);
     const login = external[2]!.toLowerCase();
     if (!PersistApi.isConnected()) return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
-    const profiles =
-      twitch
-        ? await TwitchProfile.find<TwitchProfile>({ login })
-        : await KickProfile.find<KickProfile>({ slug: login });
-    const profileId = profiles[0]?._id ?? '';
-    if (profileId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
-    const users = await User.find<User>(
-      twitch ? { twitchProfileId: profileId } : { kickProfileId: profileId },
-    );
-    const user = users[0];
+    const [link] = await AccountLink.byHandle(twitch ? 'twitch' : 'kick', login);
+    if (!link?.userId) return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
+    const user = await User.findById<User>(link.userId);
     const userId = user?._id ?? '';
     if (!user || userId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     return {
@@ -2948,25 +2940,22 @@ async function twitchIdOf(subject: ModerationSubject | null): Promise<string | n
   if (subject.key.startsWith('twitch:')) return subject.key.slice('twitch:'.length);
   const userId = userIdOf(subject.key);
   if (userId === null || !PersistApi.isConnected()) return null;
-  const user = await User.findById<User>(userId);
-  if (!user?.twitchProfileId) return null;
-  const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
-  return profile?.twitchUserId || null;
+  const [link] = await AccountLink.forUser(userId, 'twitch');
+  return link?.externalId || null;
 }
 
 /**
- * The acting seat's own linked Twitch profile, or null. Read off the
- * STORED account, never the body's copy: a body keeps the `User` it entered
- * with, so a Twitch account linked since (a reauth, a sign-in that linked
- * it) was invisible until the body was evicted — found by the W10 drive.
+ * The acting seat's own Twitch link, or null. Read from the STORE, never
+ * the body's copy: a body keeps the `User` it entered with, and a Twitch
+ * account linked since (a reauth, a sign-in that linked it) must count at
+ * once — found by the W10 drive. A link names its account, so the store's
+ * answer is always current.
  */
-async function twitchProfileOf(actor: Stuff): Promise<TwitchProfile | null> {
+async function twitchProfileOf(actor: Stuff): Promise<AccountLink | null> {
   if (!PlayerApi.isAvatarStuff(actor) || !PersistApi.isConnected()) return null;
   const userId = actor.getUser()?._id;
   if (!userId) return null;
-  const profileId = (await User.findById<User>(String(userId)))?.twitchProfileId;
-  if (!profileId) return null;
-  return (await TwitchProfile.findById<TwitchProfile>(profileId)) ?? null;
+  return (await AccountLink.forUser(String(userId), 'twitch'))[0] ?? null;
 }
 
 /**
@@ -3007,7 +2996,7 @@ async function twitchPlan(
   const targetId = await twitchIdOf(subject);
   if (targetId === null) return null;
   const profile = await twitchProfileOf(actor);
-  if (profile === null || !profile.twitchUserId) return null;
+  if (profile === null || !profile.externalId) return null;
   const channel = await twitchChannelOf(node);
   if (channel === null) return null;
   let token: string;
@@ -3019,12 +3008,12 @@ async function twitchPlan(
     console.warn('[moderation] also on Twitch: no usable token', err);
     return null;
   }
-  const cacheKey = `${profile.twitchUserId}|${channel.id}`;
+  const cacheKey = `${profile.externalId}|${channel.id}`;
   const maxAge = Number(settingOr(AppSettingKeys.moderationTwitchModCacheS, '300')) * SECOND;
   let mod = registry().twitchMod(cacheKey, now(), Number.isFinite(maxAge) ? maxAge : 300 * SECOND);
   if (mod === undefined) {
     const said = await TwitchClient.get().moderates(
-      profile.twitchUserId,
+      profile.externalId,
       { id: channel.id, ...(channel.login ? { login: channel.login } : {}) },
       token,
     );
@@ -3036,7 +3025,7 @@ async function twitchPlan(
   return {
     channel: mod || channel.login || channel.id,
     broadcasterId: channel.id,
-    moderatorId: profile.twitchUserId,
+    moderatorId: profile.externalId,
     targetId,
     token,
   };

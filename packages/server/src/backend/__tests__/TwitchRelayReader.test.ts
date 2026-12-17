@@ -10,7 +10,7 @@ import '../../test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { TwitchRelayReader } from '../TwitchRelayReader';
 import { TwitchClient } from '../TwitchClient';
-import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
+import { AccountLink } from '../../mud/lib/identity/AccountLink';
 import { StreamApi } from '../../mud/api/stream';
 import { ExecutionContextApi } from '../../mud/api/execution-context';
 
@@ -117,7 +117,7 @@ describe('TwitchRelayReader — the three chat notifications', () => {
     vi.useFakeTimers();
     const was = process.env.TWITCH_READER_USER_ID;
     process.env.TWITCH_READER_USER_ID = 'reader-1';
-    vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockResolvedValue({} as TwitchProfile);
+    vi.spyOn(AccountLink, 'of').mockResolvedValue({} as AccountLink);
     const client = TwitchClient.get();
     vi.spyOn(client, 'tokenFor').mockResolvedValue('reader-tok');
     const types: string[] = [];

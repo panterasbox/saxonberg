@@ -68,7 +68,7 @@ import { ParcelApi } from '../parcel';
 import { StandingApi } from '../standing';
 import { SubjectApi } from '../subject';
 import StreamRelay from '../../platform/idea/StreamRelay';
-import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { User as UserDoc } from '../../lib/identity/User';
 import { TwitchClient } from '../../../backend/TwitchClient';
 // @ts-expect-error ⛔ No Api returns an address: the row's class is not
@@ -1417,10 +1417,12 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
     const relay = makeStuffAtPath(() => new StreamRelay(), '/platform/idea/StreamRelay');
     relay.addTuned('bea-1', 'twitch', 'b-1', 'bobalu');
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
-    vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) =>
-      (id === 'c-linked' ? ({ _id: 'tp-linked' } as TwitchProfile) : null));
-    vi.spyOn(UserDoc, 'find').mockImplementation((async (q: Record<string, unknown>) =>
-      (q.twitchProfileId === 'tp-linked' ? [{ _id: 'iffy' }] : [])) as never);
+    // `c-linked`'s Twitch link names the account `iffy` (D31).
+    vi.spyOn(AccountLink, 'of').mockImplementation(async (provider: string, id: string) =>
+      (provider === 'twitch' && id === 'c-linked' ? Object.assign(new AccountLink(), { userId: 'iffy' }) : null));
+    const findUser = UserDoc.findById.bind(UserDoc);
+    vi.spyOn(UserDoc, 'findById').mockImplementation((async (id: string) =>
+      (id === 'iffy' ? { _id: 'iffy' } : findUser(id))) as never);
     const say = (id: string, login: string, text: string, messageId: string) =>
       StreamApi.dispatchInbound('twitch', { channelKey: 'b-1', senderUserId: id, senderLogin: login, senderDisplay: login, text, messageId });
     const said = () => relay.historyFor('twitch', 'b-1').map((f) => (f.payload as { text?: string } | undefined)?.text);
@@ -1450,7 +1452,7 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
   });
 
   it('an unheard, unlinked login names nobody', async () => {
-    vi.spyOn(TwitchProfile, 'find').mockResolvedValue([] as never);
+    vi.spyOn(AccountLink, 'find').mockResolvedValue([] as never);
     const r = await as(founder, () => ModerationApi.act({ act: 'mute', who: 'twitch:neverseen', node: CHAN, duration: '10m' }));
     expect(r).toBeInstanceOf(Refusal);
     expect((r as Refusal).reason).toBe('moderation-no-such-person');
@@ -1516,11 +1518,13 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
       mod = 'bobalu';
       vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s === founder) as never);
       // ⭐ The body's copy of the account predates the link (W10's drive):
-      // the seat's Twitch is read off the STORED account.
+      // the seat's Twitch is read from the STORE — the link that names the
+      // account (D31).
       (founder as unknown as { getUser: () => unknown }).getUser = () => ({ _id: 'u-founder' });
-      vi.spyOn(UserDoc, 'findById').mockImplementation((async (id: string) =>
-        id === 'u-founder' ? { twitchProfileId: 'tp-founder' } : { twitchProfileId: 'tp-linked' }) as never);
-      vi.spyOn(TwitchProfile, 'findById').mockResolvedValue({ twitchUserId: 'mod-1' } as never);
+      vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+        q.provider === 'twitch' && typeof q.userId === 'string'
+          ? [Object.assign(new AccountLink(), { userId: q.userId, provider: 'twitch', externalId: 'mod-1' })]
+          : []) as never);
       vi.spyOn(TwitchClient, 'get').mockReturnValue({
         tokenFor: async () => 'mod-tok',
         moderates: async () => mod,
@@ -1556,7 +1560,7 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
       expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: 'relay:twitch:b-2' }))).toBeNull();
       mod = 'bobalu';
       // An account with no linked Twitch has no Twitch id.
-      vi.spyOn(UserDoc, 'findById').mockResolvedValue({ twitchProfileId: undefined } as never);
+      vi.spyOn(AccountLink, 'find').mockResolvedValue([] as never);
       expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject, node: CHAN }))).toBeNull();
       // A seat with no linked Twitch is never offered.
       expect(await as(constable, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: CHAN }))).toBeNull();

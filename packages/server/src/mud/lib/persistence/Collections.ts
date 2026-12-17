@@ -34,6 +34,11 @@ export enum Collections {
    */
   AccountAddresses = 'account_addresses',
   /**
+   * One row per outside account a person has linked — Google, Twitch, Kick,
+   * YouTube, GitLab — and the tokens each purpose needs.
+   */
+  AccountLinks = 'account_links',
+  /**
    * The unified harm-consent ledger: who did what to whom, with blame left
    * underived.
    */
@@ -115,8 +120,6 @@ export enum Collections {
   ForumEvents = 'forum_events',
   /** One row per (entry, voter) — the vote, and the enforcement of one vote. */
   ForumVotes = 'forum_votes',
-  /** The Google OAuth profile behind an account, stored apart from it. */
-  GoogleProfiles = 'google_profiles',
   /**
    * Named sets of people — the axis groups, the packs' bodies, and everything
    * in between.
@@ -132,11 +135,6 @@ export enum Collections {
    * captured.
    */
   HolderSnapshots = 'holder_snapshots',
-  /**
-   * The Kick OAuth profile behind an account, and the KickProfile provider's
-   * store.
-   */
-  KickProfiles = 'kick_profiles',
   /**
    * The play buckets: one row per account per bucket of real time, holding the
    * raw facts of what its acts touched — the input draw is computed from.
@@ -196,8 +194,6 @@ export enum Collections {
    * actually attempted.
    */
   Transcripts = 'transcripts',
-  /** The Twitch OAuth profile behind an account, and the relay's token store. */
-  TwitchProfiles = 'twitch_profiles',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
   /**

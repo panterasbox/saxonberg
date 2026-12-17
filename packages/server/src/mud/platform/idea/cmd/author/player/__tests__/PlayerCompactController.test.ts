@@ -30,6 +30,7 @@ import { CommandApi, type CommandContext, type CommandModel } from '../../../../
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
 import Place from '../../../../../../lib/stuff/Place';
 import { User } from '../../../../../../lib/identity/User';
+import { AccountLink } from '../../../../../../lib/identity/AccountLink';
 import { OfficeHolder } from '../../../../../../lib/governance/OfficeHolder';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../../../../api/execution-context';
@@ -176,6 +177,9 @@ let textSpy: ReturnType<typeof vi.fn>;
 let entered: ReturnType<typeof vi.fn>;
 
 beforeEach(async () => {
+  // No account here has an outside account linked (D31): the ledger's
+  // re-answer reads the account's links and finds none.
+  vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
   installStore();
   CompactApi._resetOfficeRegistryRefForReload();
   StuffApi.clearAll();

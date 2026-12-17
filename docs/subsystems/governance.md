@@ -193,12 +193,12 @@ regulated form of an executive override is the warrant
 ([executive-warrant-slate](../slates/society/executive-warrant-slate.md)).
 
 The founder's account is recognized by **external credential**, resolved
-through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
+through the Google or Twitch `AccountLink` that names the account
 ([identity](../../packages/server/src/mud/lib/identity/)):
 
 - `FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE` (env, read at
   `OfficeRegistry.onCreate`). Both normalized lowercased for
-  comparison; the Twitch handle matches the lowercased `TwitchProfile.login`
+  comparison; the Twitch handle matches the Twitch link's lowercased `handle`
   case-insensitively. ⛔ The env values are the **recognizer only** — never
   a label. `founderLabel` was deleted (front-page-sources D9): no email or
   handle is printed by `office list`, a group roster or the front page.

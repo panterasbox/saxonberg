@@ -4419,22 +4419,13 @@ export const PRONOUN_LABELS: Record<Pronouns, string> = {
 };
 
 /**
- * User account (persistent).
- * Represents an authenticated user account linked to OAuth provider.
+ * User account (persistent). It holds no provider keys: every outside
+ * account behind it is an `account_links` row that names it (account
+ * links, standing plan D31).
  */
 export interface User {
   /** MongoDB ObjectId */
   _id?: string;
-  /**
-   * Associated Google profile ID. Optional: a Twitch-origin account may
-   * carry only `twitchProfileId`. An at-least-one-provider invariant
-   * holds across the provider FK fields.
-   */
-  googleProfileId?: string;
-  /** Associated Twitch profile ID (the credential-bearing provider). */
-  twitchProfileId?: string;
-  /** Associated Kick profile ID (the third co-equal provider FK). */
-  kickProfileId?: string;
   /** Account creation timestamp */
   createdAt: Date;
   /** Last updated timestamp */
@@ -4457,115 +4448,48 @@ export interface AlternateName {
   value: string;
 }
 
-/**
- * Google OAuth profile data (persistent).
- */
-export interface GoogleProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Google profile ID (unique) */
-  googleId: string;
-  /** Email address */
-  email: string;
-  /** Display name from Google */
-  displayName: string;
-  /** Given name (first name) */
-  givenName?: string;
-  /** Family name (last name) */
-  familyName?: string;
-  /** Profile photo URL */
-  photoUrl?: string;
-  /** Profile data from Google */
-  rawProfile: Record<string, unknown>;
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
-/**
- * Twitch OAuth profile data (persistent), credential-bearing. Mirrors
- * {@link GoogleProfile} for identity, plus the OAuth tokens the chat
- * relay later spends. The token fields are **encrypted at rest** by an
- * `EncryptedStringMarshaller` and transparently decrypted on read; the
- * plaintext lives only in memory and on the wire to/from the marshaller.
- */
-export interface TwitchProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Twitch user id (unique, stable identifier from Helix). */
-  twitchUserId: string;
-  /** Twitch login (lowercased handle). */
-  login: string;
-  /** Display name from Twitch. */
-  displayName: string;
-  /** Email address (when the `user:read:email` scope was granted). */
-  email?: string;
-  /** Raw Helix identity payload (for future use). */
-  rawProfile: Record<string, unknown>;
-  /** OAuth access token (encrypted at rest). */
-  accessToken: string;
-  /** OAuth refresh token (encrypted at rest). */
-  refreshToken: string;
-  /** Access-token expiry as epoch ms. */
-  expiresAt: number;
-  /** Granted OAuth scopes. */
-  scopes: string[];
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
-/**
- * Kick OAuth profile data (persistent), credential-bearing. The
- * {@link TwitchProfile} shape on the third provider: identity + the OAuth
- * tokens (encrypted at rest), plus the owner's channel (`slug` +
- * `broadcasterUserId`) that character-form `tune` and the reverse
- * speaker-link resolve through. A user with no Kick channel links fine
- * with an empty `slug`.
- */
-export interface KickProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Kick user id (unique, stable identifier). */
-  kickUserId: string;
-  /** Kick channel slug (lowercased; empty when the user has no channel). */
-  slug: string;
-  /** Display name from Kick. */
-  displayName: string;
-  /** Email address (when granted). */
-  email?: string;
-  /** Kick broadcaster user id (empty when the user has no channel). */
-  broadcasterUserId: string;
-  /** Raw identity payload (for future use). */
-  rawProfile: Record<string, unknown>;
-  /** OAuth access token (encrypted at rest). */
-  accessToken: string;
-  /** OAuth refresh token (encrypted at rest). */
-  refreshToken: string;
-  /** Access-token expiry as epoch ms. */
-  expiresAt: number;
-  /** Granted OAuth scopes. */
-  scopes: string[];
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
 // ============================================================================
 // Authentication Types
 // ============================================================================
 
 /**
- * The login providers the auth spine is parameterized over — co-equal:
- * every provider gets the full login + link flow (one unified interface,
- * never a link-only tier). Adding a provider is a procedure argument, not
- * a code fork. YouTube grows `GoogleProfile` (it's Google OAuth), not a
- * fourth value.
+ * The sites a person may SIGN IN through — each a bespoke strategy, and
+ * each also linkable. Every other linkable site (YouTube, GitLab) is a
+ * `provider` document's key, never a value here: a link names its site by
+ * that key (account links, standing plan D32).
  */
 export type AuthProvider = 'google' | 'twitch' | 'kick';
+
+/**
+ * One outside account linked to the signed-in account, as the account page
+ * lists it (`/auth/status`'s `links`): the site's key and the handle the
+ * site knows the account by.
+ */
+export interface AccountLinkSummary {
+  provider: string;
+  handle: string;
+}
+
+/**
+ * The identity a GENERIC OAuth strategy reads off a `provider` row's
+ * userinfo endpoint (GitLab first): the stable id, the handle, the names,
+ * the verified emails, and the grant. The bespoke strategies' profiles
+ * (Google, Twitch, Kick) are read into the same link fields by the auth
+ * spine.
+ */
+export interface PassportLinkIdentity {
+  id: string;
+  handle: string;
+  displayName: string;
+  profileUrl?: string;
+  avatarUrl?: string;
+  /** Addresses the site says are verified. */
+  emails: string[];
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+  scopes: string[];
+}
 
 /**
  * Session user data stored in express-session.
@@ -4597,7 +4521,7 @@ export interface PassportTwitchProfile {
 /**
  * {@link PassportTwitchProfile} plus the OAuth credentials harvested in
  * the verify callback. This is what the find-or-create / link paths
- * persist into a `TwitchProfile`.
+ * persist into the account's Twitch link.
  */
 export interface PassportTwitchProfileWithTokens extends PassportTwitchProfile {
   accessToken: string;
@@ -4624,7 +4548,7 @@ export interface PassportKickProfile {
 /**
  * {@link PassportKickProfile} plus the OAuth credentials harvested in
  * the verify callback — what the find-or-create / link paths persist
- * into a `KickProfile`.
+ * into the account's Kick link.
  */
 export interface PassportKickProfileWithTokens extends PassportKickProfile {
   accessToken: string;
@@ -5942,6 +5866,12 @@ export interface AuthStatusResponse {
    * is loaded for the session.
    */
   isWizard?: boolean;
+  /**
+   * ⭐ The signed-in account's own outside accounts, one list (account
+   * links, standing plan D33) — the account page shows each beside its
+   * *Link* action. Absent when signed out; only ever the asker's own.
+   */
+  links?: AccountLinkSummary[];
   user?: {
     id: string;
     email: string;

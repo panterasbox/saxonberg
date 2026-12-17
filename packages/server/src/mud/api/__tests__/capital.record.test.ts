@@ -30,7 +30,7 @@ import { ProseApi } from '../prose';
 import { Mml } from '../mml';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import { User } from '../../lib/identity/User';
-import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { readFileSync } from 'fs';
@@ -57,8 +57,6 @@ function userRow(id: string): User {
   u._id = id;
   u.playerIds = [users[id]!];
   (u as unknown as { compactCharacterId: () => string }).compactCharacterId = () => users[id]!;
-  const twitch = [...links].find(([, owner]) => owner === id)?.[0];
-  if (twitch) u.twitchProfileId = `tp-${twitch}`;
   return u;
 }
 
@@ -145,14 +143,13 @@ beforeEach(async () => {
     const m = /^\/compact\/capital\/splits\/(\w+)$/.exec(path);
     return m ? ({ getData: () => splitRow(m[1]!) } as never) : null;
   }) as never);
-  vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) => (links.has(id) ? ({ _id: `tp-${id}` } as TwitchProfile) : null));
-  vi.spyOn(User, 'find').mockImplementation((async (q: Record<string, unknown>) => {
-    const tw = String(q['twitchProfileId'] ?? '').replace(/^tp-/, '');
-    const id = links.get(tw);
-    return id ? [userRow(id)] : [];
-  }) as never);
+  // An account answers for the Twitch identities its links hold (D31).
+  vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+    [...links]
+      .map(([externalId, userId]) =>
+        Object.assign(new AccountLink(), { userId, provider: 'twitch', externalId, purposes: ['login', 'broadcast'] }))
+      .filter((l) => Object.entries(q).every(([k, v]) => (l as unknown as Record<string, unknown>)[k] === v))) as never);
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => (users[id] ? userRow(id) : null)) as never);
-  vi.spyOn(TwitchProfile, 'findById').mockImplementation((async (id: string) => ({ _id: id, twitchUserId: id.replace(/^tp-/, '') })) as never);
   vi.spyOn(StandingLine, 'ofHolders').mockImplementation(async (holders) =>
     saved.filter((l) => l.holder !== undefined && holders.includes(l.holder)).sort((a, b) => b.n - a.n));
   vi.spyOn(StandingLine, 'numbered').mockImplementation(async (n) => saved.find((l) => l.n === n) ?? null);
@@ -401,7 +398,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
   });
 
   it("finds an unlinked giver by the name they gave under", async () => {
-    vi.spyOn(TwitchProfile, 'find').mockResolvedValue([]);
+    vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
     vi.spyOn(StandingLine, 'ofDisplay').mockImplementation(async (service, name) =>
       saved.filter((l) => l.source?.service === service && l.display?.toLowerCase() === name.toLowerCase()));
     await fromStream({ supporterId: '555', supporterDisplay: 'BlueHeron_TV' });

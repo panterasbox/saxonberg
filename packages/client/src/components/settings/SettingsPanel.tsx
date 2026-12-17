@@ -78,12 +78,47 @@ const SectionTitle = styled.h3`
   color: ${tokens.color.fgMuted};
 `;
 
-/** The three platform links, one to a line. */
+/** The account's links, one to a line. */
 const LinkList = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${tokens.space.xs};
 `;
+
+/** One site: its *Link* action, and the handle when the account is linked. */
+const LinkRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: ${tokens.space.sm};
+  font-size: ${tokens.font.small};
+`;
+
+const LinkedHandle = styled.span`
+  color: ${tokens.color.fgMuted};
+  font-family: ${tokens.font.mono};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+/**
+ * The sites a person may link from this page, in order, each with its
+ * *Link* label — the three streaming platforms and GitLab (account links,
+ * standing plan W6). The server owns every OAuth round trip; these are
+ * plain links.
+ */
+const LINKABLE: ReadonlyArray<{ provider: string; label: string }> = [
+  { provider: "youtube", label: "Link YouTube" },
+  { provider: "twitch", label: "Link Twitch" },
+  { provider: "kick", label: "Link Kick" },
+  { provider: "gitlab", label: "Link GitLab" },
+];
+
+/** A linked site the page offers no *Link* for (the sign-in sites), by its name. */
+const SITE_NAMES: Readonly<Record<string, string>> = {
+  google: "Google",
+};
 
 const Placeholder = styled.div`
   color: ${tokens.color.fgMuted};
@@ -203,6 +238,17 @@ export function SettingsPanel({
   // state (`rodney` ran this session) — whose Link Twitch asks for the
   // follower read too.
   const isStreamer = useStore((st) => st.clientState["stream.state"] != null);
+  const links = useStore((st) => st.accountLinks);
+  const handleOf = (provider: string): string | null =>
+    links.find((l) => l.provider === provider)?.handle ?? null;
+  const hrefOf = (provider: string): string => {
+    if (provider === "youtube") return `${SERVER_URL}/auth/google/youtube`;
+    if (provider === "twitch" && isStreamer) {
+      return `${SERVER_URL}/auth/twitch/link?scope=${TWITCH_SCOPE_READ_FOLLOWERS}`;
+    }
+    return `${SERVER_URL}/auth/${provider}/link`;
+  };
+  const others = links.filter((l) => !LINKABLE.some((x) => x.provider === l.provider));
   const [varName, setVarName] = useState("");
   const [varValue, setVarValue] = useState("");
 
@@ -264,35 +310,40 @@ export function SettingsPanel({
         UI returns when there is something for it to drive.
       */}
       {/*
-        ⭐ The three links (broadcast D10), shown to EVERY account: link
-        a platform account and the realm knows your name when you support a
-        show there — a full alert naming your character instead of the
-        basic one. Link YouTube is also the streamer's `youtube.readonly`
-        step-up (broadcast-ready D12: the overlay finds your own live
-        broadcast without the search quota). For a streamer — whoever holds
-        the stream controls' state — Link Twitch also asks Twitch for the
-        follower read, so the crawl can tell a new follow. Plain links: the
+        ⭐ The account's links, ONE list (account links, standing plan W6):
+        every outside account the account has linked shows here with the
+        handle the site knows it by, beside the *Link* action for each site
+        this page links. Shown to EVERY account: link a platform account and
+        the realm knows your name when you support a show there (broadcast
+        D10); Link YouTube is also the streamer's `youtube.readonly` step-up
+        (broadcast-ready D12); for a streamer — whoever holds the stream
+        controls' state — Link Twitch also asks Twitch for the follower
+        read. Link GitLab is the contribution link: its verified emails map
+        your git authorship to your Compact character. Plain links: the
         server owns every OAuth round trip.
       */}
       <Section>
-        <SectionTitle>Streaming</SectionTitle>
+        <SectionTitle>Account links</SectionTitle>
         <LinkList>
-          <a href={`${SERVER_URL}/auth/google/youtube`} data-testid="link-youtube">
-            Link YouTube
-          </a>
-          <a
-            href={
-              isStreamer
-                ? `${SERVER_URL}/auth/twitch/link?scope=${TWITCH_SCOPE_READ_FOLLOWERS}`
-                : `${SERVER_URL}/auth/twitch/link`
-            }
-            data-testid="link-twitch"
-          >
-            Link Twitch
-          </a>
-          <a href={`${SERVER_URL}/auth/kick/link`} data-testid="link-kick">
-            Link Kick
-          </a>
+          {others.map((l) => (
+            <LinkRow key={`${l.provider}:${l.handle}`} data-testid={`linked-${l.provider}`}>
+              <span>{SITE_NAMES[l.provider] ?? l.provider}</span>
+              <LinkedHandle>{l.handle}</LinkedHandle>
+            </LinkRow>
+          ))}
+          {LINKABLE.map(({ provider, label }) => {
+            const handle = handleOf(provider);
+            return (
+              <LinkRow key={provider}>
+                <a href={hrefOf(provider)} data-testid={`link-${provider}`}>
+                  {label}
+                </a>
+                {handle !== null && (
+                  <LinkedHandle data-testid={`linked-${provider}`}>{handle}</LinkedHandle>
+                )}
+              </LinkRow>
+            );
+          })}
         </LinkList>
       </Section>
 

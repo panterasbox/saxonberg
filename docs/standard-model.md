@@ -244,7 +244,7 @@ Under `Persistable`:
 
 - **`Template`** — abstract CMS template; **`ZoneTemplate`** /
   **`LeafTemplate`** are the concrete kinds.
-- **`User`**, **`GoogleProfile`** — auth records.
+- **`User`**, **`AccountLink`** — auth records.
 
 ### The traits (interfaces), by subsystem
 

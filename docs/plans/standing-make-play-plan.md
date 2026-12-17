@@ -1017,6 +1017,53 @@ literals, listed above) in W4.
   reads Make. ⚠ Its login-screen claim reads the database side only; that a roster giver opens no bucket is the unit
   test's.
 
+**Build decisions (W6)**
+
+- **Build decision W6-1 — one grant per link, flat on the row** (`accessToken` · `refreshToken` · `expiresAt` ·
+  `scopes`), not D31's `grants` map per purpose: the field marshaller seals a string field, a provider issues one
+  token per OAuth grant (Twitch's login and broadcast share it), and a sealed map would want a new marshaller.
+  Verified emails are a top-level `emails` (indexed), not `grants.contribution.emails`.
+- **Build decision W6-2 — `proof` and `status` are not fields yet.** Only OAuth proof is built and nothing writes
+  `needs-reauth` or `revoked` (R-D5); each arrives with the feature that writes it. Unlink deletes the row.
+- **Build decision W6-3 — a link also carries `givenName` and `channelId`** beyond D31's list: `Login`'s name
+  suggester reads Google's given name, and Kick's broadcaster id is not its user id.
+- **Build decision W6-4 — a re-sign-in never narrows a grant** (`AccountLink.takeGrant`): a new token replaces the
+  stored one only when it carries every stored scope; otherwise the stored tokens stay. Merging scope lists onto a
+  narrower token (D31's words) would have lied about what the token can do.
+- **Build decision W6-5 — the provider rows live at `/platform/providers/<key>`** (`content/platform/providers/`,
+  `shipped: { in-tree: providers }`), under the platform pack's `/platform` claim — not a new `/providers` root.
+  No `oauth` block on Google, Twitch, Kick or YouTube (their code is bespoke or a step-up); GitLab's is the generic
+  strategy's whole configuration, including the verified-emails endpoint (`confirmed_at`).
+- **Build decision W6-6 — `purposes` are open words** (`ProviderCatalogue.parse` takes any slug list): a closed
+  `LINK_PURPOSES` list was a new content-facing kernel vocabulary (`lint:closed-vocabularies`); the code reads
+  `login`, `broadcast`, `contribution` through the `LinkPurpose` type, and a word nothing reads is carried.
+- **Build decision W6-7 — the catalogue is read through `ConnectionApi.provider(key)` / `providers()`** (connection.md
+  owns the auth spine) forwarding to `ConnectionLogic`; `services/` reads it through `Backend.linkProviders()` under a
+  root of its own. `ProviderCatalogue` declares no `boundaryRole` (nothing sandboxed reads it; `lint:boundary-roles`).
+- **Build decision W6-8 — the generic strategies register after the bespoke ones, asynchronously** (R6): the server
+  is built after `AppBootstrap`, so the rows are readable; `PassportConfig.configureGeneric` reads them and registers
+  `<key>-link` for each row with an `oauth` block and `<KEY>_CLIENT_ID` / `_SECRET` / `_CALLBACK_URL`. A request
+  before that, or for a site with no strategy, redirects `?link=unavailable` (`PassportConfig.isLinkable`). Generic
+  routes are `/auth/:provider/link[/callback]`, registered after the three bespoke sites' own.
+- **Build decision W6-9 — what reads which purpose:** sign-in resolves any link; arrival keys hash the `login` links;
+  standing's held identities (`accountOfIdentity`, `identitiesOf`) are the `broadcast` links; the at-least-one rule
+  refuses unlinking the last `login` link. A provider no document names refuses the sign-in (no fallback purposes).
+- **Build decision W6-10 — the YouTube step-up with no channel stores nothing** (`?youtube=no-channel`): a YouTube
+  link is keyed by its channel, and with none there is nothing to broadcast from. A channel another account holds is
+  refused `not-linked`. The client renders none of these codes (unchanged).
+- **Build decision W6-11 — the account page** (`SettingsPanel`, section **Account links**): the four *Link* actions
+  (YouTube, Twitch, Kick, GitLab) in that order, each followed by the handle the account is linked as; a linked
+  sign-in site with no *Link* action here (Google) shows as its name and handle. The client keeps the four labels and
+  routes; `/auth/status`'s `links` (`provider`, `handle` — the asker's own only) fills the handles at boot.
+- **Build decision W6-12 — the staged GitLab link is `test-login linked: { gitlab: <verified email> }`**: a
+  contribution link holding that email (handle = its local part), as GitLab's own would — drive step 14's "OAuth
+  staged". No test route fakes the OAuth round trip.
+- **Build decision W6-13 — the field-meta golden is hand-edited, not regenerated**: `check-field-meta --snapshot` /
+  `--verify` refuse on 14 extractor gaps already in the tree; the three profile entries became `AccountLink`'s and
+  `User` lost its three keys. ⚠ The two wire baselines (`db-performance`, `audience-writes`) are RECORDED
+  measurements of W0's code — they cannot be regenerated without a world run, and naming collections that no longer
+  exist is what they already do for `consumer`/`producer`. Owed to W13's run.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1231,6 +1278,19 @@ removed; the wire types; `/auth/status`; `SettingsPanel.tsx` as one list with *L
 `TestAuthRoutes`, `TestHarnessLogic`, the two scripts; the golden fixture and the two wire baselines regenerated;
 `move-account-links.ts`. **Accept:** the 22 unit files green over links; a Twitch re-login keeps a streamer's scopes;
 a moved account signs in as itself. Drive 14, and the seven wire files of census 3 re-run once.
+
+> ✅ **W6 done (2026-12-16).** One `account_links` collection (`AccountLink`) replaces the three profile collections
+> and `User`'s three keys; login resolves `(provider, externalId)` → link → account for Google, Twitch, Kick and any
+> generic provider. Five `provider` documents at `/platform/providers/` (`ProviderCatalogue`, read through
+> `ConnectionApi`); GitLab is a row and no code (generic `<key>-link` strategy, verified emails). YouTube is its own
+> link. A re-sign-in never narrows a grant. `/auth/status` carries the account's own links; the account page's
+> **Account links** is one list with *Link GitLab*. Every census reader moved (StreamLogic, StandingLogic,
+> ModerationLogic, PlayerLogic, HasInteractive, Login, the Twitch backend, the harness, both scripts). No migration
+> (R-D1). Build decisions W6-1…13. Surprised by: D31's per-purpose `grants` cannot be sealed by a field marshaller,
+> and merging scopes onto a narrower token would lie — the grant is replaced only by a wider one. ⚠ **Owed (W13):**
+> the seven census-3 wire files and drive step 14 are not run; the two wire baselines are W0's recorded measurements
+> (not regenerable without a world run); CLAUDE.md's auth-flow line still names
+> `GoogleProfile` — an index file, left to the sweep.
 
 ### W7 — authorship from git · ~5 h · D28–D30
 

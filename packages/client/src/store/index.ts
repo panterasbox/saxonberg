@@ -16,6 +16,7 @@
 
 import { create } from "zustand";
 import type {
+  AccountLinkSummary,
   AuthState,
   ReleaseRow,
   CharGenRosterEntry,
@@ -360,6 +361,13 @@ interface StoreState
    */
   configuredProviders: string[] | null;
   setConfiguredProviders: (providers: string[] | null) => void;
+  /**
+   * ⭐ The signed-in account's own outside accounts (`/auth/status`'s
+   * `links`, account links D33): the account page lists each beside its
+   * *Link* action. Empty when signed out or none are linked.
+   */
+  accountLinks: AccountLinkSummary[];
+  setAccountLinks: (links: AccountLinkSummary[]) => void;
   /**
    * Facts the server reports about itself, for the front door.
    *
@@ -1235,6 +1243,9 @@ export const useStore = create<StoreState>((set, get) => ({
   configuredProviders: null,
   setConfiguredProviders: (providers) =>
     set({ configuredProviders: providers }),
+
+  accountLinks: [],
+  setAccountLinks: (links) => set({ accountLinks: links }),
 
   serverFacts: {},
   setServerFacts: (facts) => set({ serverFacts: facts }),

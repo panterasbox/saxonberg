@@ -42,8 +42,8 @@ try {
   console.log(`fixture-rows ${await db.collection(Collections.Content).countDocuments({ sourcePack: "test-fixtures" })}`);
   console.log(
     `test-characters ${await db
-      .collection(Collections.GoogleProfiles)
-      .countDocuments({ displayName: /^wire-/, email: /@e2e\.local$/i })}`,
+      .collection(Collections.AccountLinks)
+      .countDocuments({ provider: "google", displayName: /^wire-/, handle: /@e2e\.local$/i })}`,
   );
 } finally {
   await client.close();

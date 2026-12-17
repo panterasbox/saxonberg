@@ -1,0 +1,4 @@
+# Kick — a way to sign in, and a broadcast platform. Its sign-in is bespoke
+# code (OAuth 2.1 with PKCE, and the owner-channel fetch).
+name: Kick
+purposes: [login, broadcast]

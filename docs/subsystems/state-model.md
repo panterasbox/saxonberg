@@ -60,8 +60,9 @@ participate in the Stuff filesystem.
 It is **not** in the Stuff hierarchy at all. `User extends Document` —
 a plain MongoDB-backed record with no `stuffId`, no registry
 membership, no proxy, and no lifecycle. Construction is a plain
-`new User()`; loading via `User.findById(...)`. Lookup by Mongo `_id`
-or `googleProfileId` via the inherited `find`/`findById` statics. It's
+`new User()`; loading via `User.findById(...)`. Lookup by Mongo `_id` via
+the inherited `find`/`findById` statics; a sign-in finds its account
+through the `AccountLink` that names it (connection.md). It's
 value-like: two `findById` calls for the same id return distinct
 instances.
 
@@ -74,11 +75,11 @@ in detail.
 class User extends Document {
   static collectionName = 'users';
   static fieldMeta: FieldMeta = {
-    googleProfileId: { persistent: true },
     playerIds: { persistent: true },
+    compactPlayerId: { persistent: true },
   };
-  googleProfileId: string = '';
   playerIds: string[] = [];
+  compactPlayerId?: string;
 }
 ```
 
@@ -229,7 +230,7 @@ Folder/leaf invariant on `domain`: Zone templates may have descendants;
 non-Zone templates may not. Enforced by `DomainHook` against the PM
 chokepoint. See [templates.md § TemplateApi & the Folder/Leaf Invariant](./templates.md#templateapi--the-folderleaf-invariant).
 
-`users` and `google_profiles` stay as their own collections — they're
+`users` and `account_links` stay as their own collections — they're
 `Document` records, not templates. Their lifecycle (plain `new` to
 construct, `findById`/`find` to load, `save`/`delete` for the DB
 round-trip) is independent of the template/clone pipeline.
@@ -273,7 +274,7 @@ exist on every Stuff regardless of mixins.
   now (`PlayerApi.registerAvatar(this)`).
 - **Avatar destroy/cleanup**: still unregisters with `PlayerApi`, still
   drops all `interactives`.
-- **Auth flow**: Google OAuth → User/GoogleProfile find-or-create
+- **Auth flow**: an OAuth sign-in → `AccountLink` → User find-or-create
   unchanged. The only diff is "Player creation" → "Avatar template
   creation".
 - **Hydrator opt-in**: `hydratorClass` is opt-in. Templates that omit
@@ -323,7 +324,7 @@ contents the same way. Still out of scope for v1:
   → onDestruct witness → cleanupOnDestruct walk → shadow detach
   → destroy → unregister
 - [persistence.md](./persistence.md) — the `Document` track for
-  auth/meta records (User, GoogleProfile); around-save/delete hooks
+  auth/meta records (User, AccountLink); around-save/delete hooks
 - [call-security.md](./call-security.md) — `templatePath` stamping
   feeds `FromTemplate` policies; `Stuff.destroy` decorator stack
 - [antipatterns.md § Per-Field Invariants](../antipatterns.md#per-field-invariants-belong-on-setters-not-in-normalize-hooks)

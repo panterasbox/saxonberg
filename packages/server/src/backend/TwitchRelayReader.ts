@@ -31,7 +31,7 @@ import {
   ExecutionContextApi,
   OMNI_SCOPE,
 } from '../mud/api/execution-context';
-import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { AccountLink } from '../mud/lib/identity/AccountLink';
 import type { NormalizedInbound, NormalizedSupport } from '../mud/api/stream';
 
 const DEBOUNCE_MS = 1500;
@@ -183,7 +183,7 @@ export class TwitchRelayReader {
    */
   public async followersOf(
     broadcasterId: string,
-    profile: TwitchProfile
+    profile: AccountLink
   ): Promise<Array<{ id: string; login: string; name: string }> | null> {
     try {
       const token = await TwitchClient.get().tokenFor(profile);
@@ -224,14 +224,14 @@ export class TwitchRelayReader {
   /** Stateless Helix Send Chat Message as the poster. */
   public async send(opts: {
     broadcasterId: string;
-    profile: TwitchProfile;
+    profile: AccountLink;
     text: string;
   }): Promise<{ ok: boolean; messageId?: string; error?: string }> {
     try {
       const token = await TwitchClient.get().tokenFor(opts.profile);
       return await TwitchClient.get().sendChatMessage({
         broadcasterId: opts.broadcasterId,
-        senderId: opts.profile.twitchUserId,
+        senderId: opts.profile.externalId,
         token,
         text: opts.text,
       });
@@ -310,7 +310,7 @@ export class TwitchRelayReader {
   private async readerToken(): Promise<string | null> {
     const id = readerUserId();
     if (!id) return null;
-    const profile = await TwitchProfile.findByTwitchUserId(id);
+    const profile = await AccountLink.of('twitch', id);
     if (!profile) return null;
     return TwitchClient.get().tokenFor(profile);
   }

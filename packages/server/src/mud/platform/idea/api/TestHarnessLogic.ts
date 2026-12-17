@@ -40,7 +40,7 @@ import { Money } from '../../../lib/banking/Money';
 import { Collections } from '../../../lib/persistence/Collections';
 import { Group } from '../../../lib/social/Group';
 import { User } from '../../../lib/identity/User';
-import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 import { Refusal } from '../../../lib/errors';
 import { PersistedRecord } from '../../../lib/persistence/PersistedRecord';
 import type { ContentEntry, MixinSlice } from '../../../lib/persistence/PersistenceSlice';
@@ -1410,12 +1410,12 @@ export class TestHarnessLogic extends ApiLogic {
 
   /**
    * See {@link TestHarnessApi.purgeTestLitter}: remove what wire runs left
-   * in this world (test-world-lifecycle D4). Test litter is a profile whose
-   * handle starts `wire-` AND whose email ends `@e2e.local` — never a named
+   * in this world (test-world-lifecycle D4). Test litter is a Google link whose
+   * name starts `wire-` AND whose email ends `@e2e.local` — never a named
    * survivor. Each owner removes its own: the seats, offices and business
    * appointments are vacated, every balance is retired to the reserve (D10),
    * a scaffold title goes back to its claim, the body and what it carries are
-   * destructed, then the per-player rows and the profile go. The append-only
+   * destructed, then the per-player rows, the account and its links go. The append-only
    * ledgers are never touched. Then the scaffold: strays in its places
    * (anything not an authored prop, cast member or connected body) are
    * destructed, and the balances its rows hold are retired.
@@ -1426,8 +1426,8 @@ export class TestHarnessLogic extends ApiLogic {
       characters: 0, things: 0, seats: 0, offices: 0, appointments: 0,
       accounts: 0, sunkMinor: 0, titles: 0, documents: 0, skipped: [],
     };
-    const profiles = (await GoogleProfile.find<GoogleProfile>({})).filter(
-      (p) => !NEVER_PURGE.has(p.displayName) && WIRE_HANDLE.test(p.displayName) && TEST_EMAIL.test(p.email),
+    const profiles = (await AccountLink.find<AccountLink>({ provider: 'google' })).filter(
+      (p) => !NEVER_PURGE.has(p.displayName) && WIRE_HANDLE.test(p.displayName) && TEST_EMAIL.test(p.handle),
     );
     const connected = new Set(PlayerApi.connectedAvatars().map((a) => a.getIdentityPath()));
     const roster = await CompactApi.officeRoster();
@@ -1438,10 +1438,10 @@ export class TestHarnessLogic extends ApiLogic {
     // end-of-run purge past the harness's 300 s request (the indifference
     // drive's first pass). Select · seats · titles · bodies · one quiet
     // wait · keyed deletes.
-    const doomed: Array<{ profile: GoogleProfile; users: User[]; ids: Array<{ user: User; pid: string; key: string }> }> = [];
-    const allUsers = await User.find<User>({ googleProfileId: { $in: profiles.map((p) => String(p._id)) } });
+    const doomed: Array<{ profile: AccountLink; users: User[]; ids: Array<{ user: User; pid: string; key: string }> }> = [];
     for (const profile of profiles) {
-      const users = allUsers.filter((u) => u.googleProfileId === String(profile._id));
+      const owner = profile.userId ? await User.findById<User>(profile.userId) : null;
+      const users = owner ? [owner] : [];
       const ids = users.flatMap((u) => u.playerIds.map((pid) => ({ user: u, pid, key: `/platform/agent/Avatar/${pid}` })));
       if (ids.some((i) => connected.has(i.key))) {
         report.skipped.push(`${profile.displayName} (connected)`);
@@ -1510,7 +1510,8 @@ export class TestHarnessLogic extends ApiLogic {
     }
     for (const { profile, users } of doomed) {
       for (const u of users) if (u._id) await PersistApi.delete(Collections.Users, String(u._id));
-      if (profile._id) await PersistApi.delete(Collections.GoogleProfiles, String(profile._id));
+      // Every outside account the test account linked goes with it.
+      await PersistApi.deleteMany(Collections.AccountLinks, { userId: profile.userId });
       report.characters++;
     }
     await this.resetKeptCompactCharacters(connected);
@@ -1529,12 +1530,12 @@ export class TestHarnessLogic extends ApiLogic {
    * own account pointer is not (the seats read the row).
    */
   private async resetKeptCompactCharacters(connected: Set<string | null>): Promise<void> {
-    const kept = (await GoogleProfile.find<GoogleProfile>({})).filter(
-      (p) => NEVER_PURGE.has(p.displayName) && TEST_EMAIL.test(p.email),
+    const kept = (await AccountLink.find<AccountLink>({ provider: 'google' })).filter(
+      (p) => NEVER_PURGE.has(p.displayName) && TEST_EMAIL.test(p.handle),
     );
-    if (kept.length === 0) return;
-    const users = await User.find<User>({ googleProfileId: { $in: kept.map((p) => String(p._id)) } });
-    for (const user of users) {
+    for (const link of kept) {
+      const user = link.userId ? await User.findById<User>(link.userId) : null;
+      if (!user) continue;
       const first = user.playerIds[0];
       if (first === undefined || user.compactCharacterId() === first) continue;
       if (user.playerIds.some((pid) => connected.has(`/platform/agent/Avatar/${pid}`))) continue;

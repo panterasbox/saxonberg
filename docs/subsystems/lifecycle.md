@@ -556,7 +556,7 @@ this section used to pose:
 - **Visibility / safety** — ships in **observe mode** (logs candidates,
   culls nothing) until an operator flips `residency.mode` to `enforce`.
 
-(Auth/CMS records — `User`, `Template`, `GoogleProfile` — remain
+(Auth/CMS records — `User`, `Template`, `AccountLink` — remain
 `Document`s, **not** Stuff, so they are never registered and outside
 residency's scope entirely.)
 

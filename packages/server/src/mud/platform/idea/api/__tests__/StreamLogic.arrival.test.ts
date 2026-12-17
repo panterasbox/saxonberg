@@ -20,9 +20,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { CommandApi } from '../../../../api/command';
 import { AccessApi } from '../../../../api/access';
 import { User } from '../../../../lib/identity/User';
-import { GoogleProfile } from '../../../../lib/identity/GoogleProfile';
-import { TwitchProfile } from '../../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../../lib/identity/KickProfile';
+import { AccountLink } from '../../../../lib/identity/AccountLink';
 import { PlayerApi } from '../../../../api/player';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
@@ -59,7 +57,8 @@ let phase: string;
 let showZone: string;
 /** Runs once inside the next save (a read racing the arrival's write). */
 let afterSave: (() => Promise<void>) | null = null;
-let users: Record<string, { googleProfileId?: string; twitchProfileId?: string; kickProfileId?: string }>;
+/** Each account's sign-in links, by provider: the site's id. */
+let users: Record<string, { google?: string; twitch?: string; kick?: string }>;
 
 const arrivals = () => [...store.values()].filter((d) => d.kind === 'stream-arrival');
 
@@ -74,10 +73,10 @@ beforeEach(() => {
   showZone = 'America/Los_Angeles';
   afterSave = null;
   users = {
-    u1: { googleProfileId: 'g1' },
-    u2: { googleProfileId: 'g1', twitchProfileId: 't1' },
-    u3: { googleProfileId: 'g3', twitchProfileId: 't3' },
-    u4: { googleProfileId: 'g4' },
+    u1: { google: 'google-g1' },
+    u2: { google: 'google-g1', twitch: 'twitch-t1' },
+    u3: { google: 'google-g3', twitch: 'twitch-t3' },
+    u4: { google: 'google-g4' },
   };
   const pm = PersistenceManager.get();
   vi.spyOn(pm, 'isConnected').mockReturnValue(true);
@@ -93,9 +92,11 @@ beforeEach(() => {
   spySaveMany(pm);
   vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
   vi.spyOn(User, 'findById').mockImplementation(async (id: string) => (users[id] ?? null) as never);
-  vi.spyOn(GoogleProfile, 'findById').mockImplementation(async (id: string) => ({ googleId: `google-${id}` }) as never);
-  vi.spyOn(TwitchProfile, 'findById').mockImplementation(async (id: string) => ({ twitchUserId: `twitch-${id}` }) as never);
-  vi.spyOn(KickProfile, 'findById').mockImplementation(async () => null as never);
+  // An account's links (D31): one per sign-in provider it holds.
+  vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+    Object.entries(users[String(q.userId)] ?? {}).map(([provider, externalId]) =>
+      Object.assign(new AccountLink(), { userId: q.userId, provider, externalId, purposes: ['login'] }),
+    )) as never);
   vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code: string, facts: Readonly<Record<string, unknown>>) =>
     ({ line: { toString: () => `${code}:${String(facts.name)}${facts.stream ? ' (stream)' : ''}` }, topic: 'system' }) as never,
   );

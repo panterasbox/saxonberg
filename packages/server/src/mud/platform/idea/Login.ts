@@ -44,7 +44,7 @@ import { ClientStateMixin } from "../../lib/connection/ClientState";
 import { SaxonbergClientMixin } from "../../lib/connection/SaxonbergClient";
 import { SensorMixin } from "../../lib/message/Sensor";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
-import { GoogleProfile } from "../../lib/identity/GoogleProfile";
+import { AccountLink } from "../../lib/identity/AccountLink";
 import Avatar, { type ArrivalWatching } from "../../lib/character/Avatar";
 import { Refusal } from "../../lib/errors";
 import type { CommandContributions } from "../../api/command";
@@ -789,9 +789,9 @@ export default class Login extends LoginBase {
     accountName?: string;
   }> {
     try {
-      const user = this.interactive.getUser();
-      if (!user.googleProfileId) return {};
-      const profile = await GoogleProfile.findById(user.googleProfileId);
+      const userId = this.interactive.getUser()._id;
+      if (!userId) return {};
+      const [profile] = await AccountLink.forUser(userId, "google");
       const given = profile?.givenName;
       const display = profile?.displayName;
       return {

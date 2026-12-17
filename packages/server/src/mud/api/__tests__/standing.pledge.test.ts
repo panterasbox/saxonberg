@@ -38,6 +38,7 @@ import { AwardClause } from '../../lib/governance/Law';
 import StandingLine from '../../lib/standing/StandingLine';
 import LaborEvent from '../../lib/standing/LaborEvent';
 import { User } from '../../lib/identity/User';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -94,6 +95,9 @@ function matches(line: StandingLine, q: Record<string, unknown>): boolean {
 }
 
 beforeEach(async () => {
+  // No account here has an outside account linked (D31): the ledger's
+  // re-answer reads the account's links and finds none.
+  vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
   StuffApi.clearAll();
   saved = [];
   finality = {};

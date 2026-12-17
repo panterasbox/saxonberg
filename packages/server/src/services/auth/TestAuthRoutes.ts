@@ -260,6 +260,9 @@ export class TestAuthRoutes {
       const v = linkedRaw[k];
       if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v)) linked[k] = v;
     }
+    // A GitLab link by its verified email (standing plan drive step 14).
+    const gitlab = linkedRaw.gitlab;
+    if (typeof gitlab === 'string' && /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,128}$/.test(gitlab)) linked.gitlab = gitlab;
 
     // ⭐ A second character (front-page-sources W7): how many the account
     // has, and which one this login's options apply to and plays.

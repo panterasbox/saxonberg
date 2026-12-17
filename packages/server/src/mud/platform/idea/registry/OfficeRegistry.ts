@@ -26,7 +26,7 @@
  *     Prime Minister's seat** — until an election certifies a holder (a
  *     row). The founder's account is recognized by the deploy credential
  *     (`FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE`, resolved
- *     through `User` ↔ `GoogleProfile`/`TwitchProfile`) and the seat goes
+ *     through the Google or Twitch `AccountLink` that holds it) and the seat goes
  *     to that account's **Compact character**. Nothing else in the engine
  *     asks who the founder is: every other authority asks an office. The
  *     credential is the RECOGNIZER only: it is never a label (no email or

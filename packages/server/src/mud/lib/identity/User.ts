@@ -1,8 +1,9 @@
 /**
  * User - Persistent user account
  *
- * Auth-layer record linked to an OAuth provider. Owns one or more
- * character slots via `playerIds`. Lives in MongoDB `users` collection.
+ * Auth-layer record. Owns one or more character slots via `playerIds`.
+ * Lives in MongoDB `users` collection. The outside accounts behind it are
+ * `AccountLink` rows that name it — the account holds none of them.
  *
  * User is a Document — plain persisted state, NOT a Stuff. It is not
  * registered with `StuffApi`, not proxy-wrapped, and has no lifecycle.
@@ -11,7 +12,7 @@
  */
 
 import { Document } from '../persistence/Document';
-import type { AuthProvider, User as IUser } from '@saxonberg/types';
+import type { User as IUser } from '@saxonberg/types';
 import type { FieldMeta } from '../mixin';
 import { Collections } from '../persistence/Collections';
 import { AVATAR_IDENTITY_PREFIX } from '../character/Estate';
@@ -38,32 +39,9 @@ export class User extends Document implements IUser {
    * Persistent fields copied to/from the MongoDB document.
    */
   static fieldMeta: FieldMeta = {
-    googleProfileId: { persistent: true },
-    twitchProfileId: { persistent: true },
-    kickProfileId: { persistent: true },
     playerIds: { persistent: true },
     compactPlayerId: { persistent: true },
   };
-
-  /**
-   * Map a provider to its FK field name — the single source of truth
-   * for the computed-key access the provider-parameterized spine uses
-   * (`User.find({ [User.profileFieldFor(provider)]: id })`) and the
-   * at-least-one invariant. Explicit fields, not a generic
-   * `identities[]` map (premature at N=3).
-   */
-  public static profileFieldFor(
-    provider: AuthProvider
-  ): 'googleProfileId' | 'twitchProfileId' | 'kickProfileId' {
-    switch (provider) {
-      case 'google':
-        return 'googleProfileId';
-      case 'twitch':
-        return 'twitchProfileId';
-      case 'kick':
-        return 'kickProfileId';
-    }
-  }
 
   /**
    * Runtime-only marker: this is an anonymous (guest) session with no
@@ -73,24 +51,6 @@ export class User extends Document implements IUser {
    * instead of loading a roster.
    */
   anonymous: boolean = false;
-
-  /**
-   * Associated Google profile ID (MongoDB _id of the GoogleProfile doc).
-   * Optional: a Twitch-origin account may carry only `twitchProfileId`.
-   */
-  googleProfileId?: string;
-
-  /**
-   * Associated Twitch profile ID (MongoDB _id of the TwitchProfile doc).
-   * Optional: a Google-origin account may carry only `googleProfileId`.
-   */
-  twitchProfileId?: string;
-
-  /**
-   * Associated Kick profile ID (MongoDB _id of the KickProfile doc).
-   * Optional — the third co-equal provider FK.
-   */
-  kickProfileId?: string;
 
   /**
    * IDs of this user's character slots. Each corresponds to an Avatar
@@ -158,19 +118,5 @@ export class User extends Document implements IUser {
       );
     }
     this.compactPlayerId = playerId;
-  }
-
-  /**
-   * The at-least-one-provider invariant predicate — true iff the
-   * account is reachable through at least one login provider. Lives on
-   * the data object; the link/unlink paths defend the invariant by
-   * checking it.
-   */
-  public hasAnyProvider(): boolean {
-    return !!(
-      this.googleProfileId ||
-      this.twitchProfileId ||
-      this.kickProfileId
-    );
   }
 }

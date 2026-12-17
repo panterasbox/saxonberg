@@ -5,7 +5,7 @@
  * The decided seam for bearer-credential secrecy: `Document.toDocument`
  * / `fromDocument` already run `fieldMarshallers` natively, so a field
  * declared with this marshaller's templatePath (e.g.
- * `TwitchProfile.accessToken` / `refreshToken`) round-trips through
+ * `AccountLink.accessToken` / `refreshToken`) round-trips through
  * `toStored` on write and `fromStored` on read. Plaintext lives only in
  * memory; Mongo only ever sees the `EncryptedEnvelope`.
  *

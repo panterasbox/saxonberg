@@ -237,7 +237,7 @@ const REPO_ROOT = join(MUD, '../../../..');
  * light walk + `Light.add` — a value-object factory/lookup, the category
  * this file's own doctrine admits, not world logic wanting a `*Logic`.
  */
-export const LIB_STATICS_CEILING = 333; // floor W1: −1 — ConvictionTally's statics went with the conviction store; HouseCount and RankedCount are built by constructors. master's ceiling: front-page-sources W4's −1 left with demand (D21r). load-on-use W4: MaturationProfile.byKey/cultureForStrain/forMaterial and FractionSchedule.byKey/forMaterial went to the catalogues. Was 338 (W3)
+export const LIB_STATICS_CEILING = 328; // standing W6: −2 — TwitchProfile.findByTwitchUserId and KickProfile.findByKickUserId left with the profile classes; AccountLink's four finders are login machinery, class-level @internal as User's are (no rise to escape: 332 ≤ 333 counted); the slack the census held is taken in. floor W1: −1 — ConvictionTally's statics went with the conviction store; HouseCount and RankedCount are built by constructors. master's ceiling: front-page-sources W4's −1 left with demand (D21r). load-on-use W4: MaturationProfile.byKey/cultureForStrain/forMaterial and FractionSchedule.byKey/forMaterial went to the catalogues. Was 338 (W3)
 
 const STATIC =
   /^\s*(?:public\s+)?static\s+(?:async\s+)?(?!readonly\b|get\b|set\b|_)([a-zA-Z]\w*)\s*[(<]/;

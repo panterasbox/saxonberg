@@ -37,6 +37,7 @@ import LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AwardClause, ScheduleEntry } from '../../lib/governance/Law';
 import StandingLine from '../../lib/standing/StandingLine';
 import { User } from '../../lib/identity/User';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 
@@ -96,6 +97,9 @@ const match = (m: Partial<TropeMatch> & Pick<TropeMatch, 'key' | 'binding'>): Pr
 const play = (subject = A): number => StandingApi.standingOf(subject, 'consumer').scalar;
 
 beforeEach(async () => {
+  // No account here has an outside account linked (D31): the ledger's
+  // re-answer reads the account's links and finds none.
+  vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
   StuffApi.clearAll();
   saved = [];
   told = [];

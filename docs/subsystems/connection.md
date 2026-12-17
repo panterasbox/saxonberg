@@ -26,9 +26,7 @@ this is the operational summary.
 | Class | Layer | Persisted? | Lifetime |
 |---|---|---|---|
 | `User` | auth identity | yes (`users` collection) | account |
-| `GoogleProfile` | OAuth cache (identity only) | yes (`google_profiles`) | account |
-| `TwitchProfile` | OAuth cache + **credentials** | yes (`twitch_profiles`) | per provider link |
-| `KickProfile` | OAuth cache + **credentials** (+ the owner's channel slug/broadcaster id) | yes (`kick_profiles`) | per provider link |
+| `AccountLink` | one outside account (Google, Twitch, Kick, YouTube, GitLab): identity + **credentials** where a purpose needs them | yes (`account_links`) | per link |
 | `Avatar` | ⭐ **abstract** family root (`lib/character/Avatar.ts`) — a human's handle in the world | n/a; nothing instances it | — |
 | `PrimaryAvatar` | the **body of record** — the one you play | minted identity path (`/platform/agent/Avatar/<playerId>`), snapshot-backed — no per-player template row | from first connection until explicit destruct |
 | `ShadeAvatar` | the body you wear while dead | no — the arc lives on the identity | death → `passage` |
@@ -41,30 +39,60 @@ characters does this user own?" list (`User.ts`). Each id is a
 character slot; the matching identity path is `/platform/agent/Avatar/<playerId>`
 (minted, snapshot-backed — no per-player template row).
 
-**Providers are co-equal** — every provider gets the full login + link
-flow (one unified interface, never a link-only tier). `User` carries
-three optional FK fields — `googleProfileId?`, `twitchProfileId?`, and
-`kickProfileId?` — with an **at-least-one** invariant
-(`User.hasAnyProvider()`, all three counted). A login through any
-provider resolves to the same `User`; an authenticated user can **link**
-the others and **unlink** any (but not their last one). The spine is
-provider-parameterized — `User.profileFieldFor(provider)` is the single
-source of truth for the FK field name — rather than a generic
-`identities[]` map (premature at N=3). `GoogleProfile` stores **identity
-only** (login mints a session and discards the token); `TwitchProfile`
-and `KickProfile` additionally persist OAuth **access/refresh tokens**
-because the game calls the platform *as the user* for the life of the
-link — those token fields are **encrypted at rest** via the
-`EncryptedStringMarshaller` (see
-[§ Phase 1](#phase-1-http-auth--user-creation) and
-[persistence.md](./persistence.md)). `KickProfile` also captures the
-owner's **channel** (`slug` + `broadcasterUserId`, best-effort at
-auth/link time) — the fields the streaming relay's character-form
-resolve and reverse speaker-link read (see
-[streaming.md](./streaming.md)). The Kick strategies are the Twitch
-transcription with one mechanical delta: **PKCE S256** (`{ state: true,
-pkce: true }` on the generic `passport-oauth2` strategy; names `'kick'`
-/ `'kick-link'`, routes `/auth/kick[/link]`).
+⭐ **Account links — one record per outside account** (standing plan
+D31–D33). `User` holds **no** provider keys: every outside account
+behind an account is an `AccountLink` row in `account_links` that names
+its account (`userId`), keyed `(provider, externalId)` — unique, which
+*is* the rule that two accounts may never claim one identity. Login
+resolves `(provider, externalId)` → link → `User.findById(userId)`, the
+same way for every provider. A link carries the site's `handle` (a
+Twitch login, a Kick slug, a GitLab username, a Google email — lower-
+cased where the site matches without case), `displayName`, `givenName`
+(Google's, the name suggester's seed), `avatarUrl` (Google's photo is a
+portrait's fallback), the **verified** `emails` only, `channelId`
+(Kick's broadcaster id), its `purposes`, and **one grant** —
+`accessToken`/`refreshToken` (encrypted at rest by the
+`EncryptedStringMarshaller`; every write goes through the Document),
+`expiresAt`, `scopes`. A link no purpose needs a token for keeps them
+empty. Reads are the Document statics `AccountLink.of(provider,
+externalId)`, `forUser(userId, provider?)`, `byHandle(provider,
+handle)`, `byEmail(email, provider?)`.
+
+**Which sites exist is data** — a `provider` document each at
+`/platform/providers/<key>` (the platform pack's
+`content/platform/providers/`), served by `ProviderCatalogue` and read
+through `ConnectionApi.provider(key)` / `providers()`: its `name`, its
+`purposes` (`login` · `broadcast` · `contribution`, copied onto a link
+when it is made — and what the rest of the game reads: the arrival keys
+read the `login` links, standing and the stream the `broadcast` ones,
+git authorship the `contribution` ones), and — for a site that speaks
+standard OAuth — an `oauth` block that is the **generic strategy's whole
+configuration** (`authorize`, `token`, `userinfo`, `scope`, the `id` and
+`handle` fields of the userinfo answer, and an optional verified-emails
+endpoint). Five rows ship: Google (`login`), Twitch and Kick (`login`,
+`broadcast`), YouTube (`broadcast`) and **GitLab** (`contribution`, the
+first provider that is a row and no code). Google, Twitch and Kick keep
+bespoke strategies (Google's library; Twitch's Helix profile; Kick's
+PKCE S256 + owner-channel fetch); a row with an `oauth` block gets a
+generic `<key>-link` strategy registered by `PassportConfig` once the
+packs are installed, gated on `<KEY>_CLIENT_ID` / `_SECRET` /
+`_CALLBACK_URL` — link only (no generic site is a way to sign in), at
+`/auth/<key>/link[/callback]`.
+
+**YouTube is its own link** — the `youtube.readonly` step-up on the
+account's own Google sign-in (`/auth/google/youtube`) writes a
+`provider: youtube` link keyed by the channel it authorizes, holding the
+offline refresh token; `youtube:<channel>` standing holders resolve like
+every other.
+
+An authenticated user can **link** more outside accounts and **unlink**
+any — but never the last one that signs in (a `login` link). ⚠ **A
+re-sign-in never narrows a grant**: `AccountLink.takeGrant` keeps the
+stored tokens when the new ones carry fewer scopes, so a streamer's
+plain Twitch sign-in (identity scope only) does not cost the chat and
+follower scopes a re-consent granted. `/auth/status` carries the
+signed-in account's own links (`links: [{ provider, handle }]`) — the
+account page lists them as one list (client-shell.md).
 
 **`Avatar`** is what walks around the world. Composes
 `HasInteractiveMixin` so it can carry zero, one, or many connected
@@ -103,8 +131,8 @@ Provider OAuth ──▶ /auth/{provider}/callback
                           │   (runRoot frame)
                           ▼
               Application.findOrCreateUserFromProvider(provider, …)
-                  ├─ findOrCreateProfile(provider)  (google_profiles | twitch_profiles | kick_profiles)
-                  └─ findOrCreateUser(provider, …)  (users)
+                  ├─ AccountLink.of(provider, externalId)  (account_links)
+                  └─ known → refresh the link · unknown → a new User + its link
                        └─ a user with an empty roster; no character is
                           minted here (char-gen does it, at `embody
                           confirm`)
@@ -214,43 +242,33 @@ const userId = await ExecutionContextApi.runRoot(
 done(null, { id: userId, authProvider: provider });
 ```
 
-`Application.findOrCreateUserFromProvider(provider, profile)` runs two
-upserts:
-
-1. **`findOrCreateProfile(provider, profile)`** — upserts the right
-   collection by provider (`google_profiles` keyed on `googleId` /
-   `twitch_profiles` keyed on `twitchUserId` / `kick_profiles` keyed on
-   `kickUserId`). The Twitch and Kick paths route through the Document's
-   `save()` so the `EncryptedStringMarshaller` encrypts the token
-   fields — plaintext tokens never reach Mongo.
-
-2. **`findOrCreateUser(provider, profileId)`** — resolves via the
-   computed key `User.find({ [User.profileFieldFor(provider)]: id })`.
-   If new, constructs a `User` via `await StuffApi.create(() => new
-   User())`, sets the right `*ProfileId`, saves, then calls
-   the character-mint path when applicable (test-auth provisioning uses
-   `Application.createDefaultCharacter` — a seed-overlay clone that
-   captures a first persistence-spine snapshot and destructs the
-   transient instance; NO per-player template row) and pushes the new
-   `playerId` onto `user.playerIds`. In production, characters are
-   minted by char-gen's `commit`, not at account creation.
+`Application.findOrCreateUserFromProvider(provider, profile)` reads the
+provider's profile into the one link shape, then resolves
+`AccountLink.of(provider, externalId)`. A link whose account exists is
+**refreshed** (names, verified emails, and its grant — never narrowed)
+and saved through the Document, so the marshaller encrypts the tokens;
+its account is the answer. Otherwise a **new account** is made (a
+network ban refuses it first — moderation D7) with an empty roster, and
+the link — new, carrying its provider row's `purposes`, or the old one
+whose account was gone — is given to it. A provider no `provider`
+document names refuses the sign-in. In production, characters are
+minted by char-gen's `commit`, never at account creation.
 
 **Linking & unlinking.** `Application.linkProvider(userId, provider,
-profile)` upserts the profile, then: attaches it if unowned
-(`linked`); no-ops if already on this user (`already-linked`); or
-**refuses** if owned by a *different* user (`collision` — no merge).
-`Application.unlinkProvider(userId, provider)` clears the FK and
-**deletes the orphaned Profile Document** (removing the stored encrypted
-tokens), but **refuses removing the user's only provider**
-(`only-provider`, defending the at-least-one invariant) and no-ops when
-not linked. Both are data-integrity operations on the persistence layer,
-not the route handler.
+profile)` resolves the identity's link **before** any write: unlinked
+→ a new link to this account (`linked`); already this account's → its
+names and grant are refreshed, never narrowed (`already-linked` — the
+re-consent path); another account's → **refused**, nothing written
+(`collision` — no merge). `Application.unlinkProvider(userId, provider)`
+**deletes the link** (its tokens and profile data with it), refuses
+removing the account's last **sign-in** link (`only-provider`), and
+no-ops when not linked. Both are data-integrity operations on the
+persistence layer, not the route handler.
 
-**Token refresh.** `TwitchProfile.applyRefreshedToken(...)` is the
-`RefreshingAuthProvider.onRefresh` write-back target: it re-`save()`s the
-rotated tokens, which re-encrypts them through the marshaller. (The relay
-that *spends* the tokens is a downstream build; this build only stores
-them and proves the write-back.)
+**Token refresh.** `AccountLink.applyRefreshedToken(...)` is the
+refresh's write-back target: it writes **only the grant's own fields**,
+keyed on `(provider, externalId)` — never the whole row from a possibly
+stale read — re-encrypting the rotated tokens through the marshaller.
 
 ⚠⚠ **`createDefaultAvatarTemplate` does not exist.** This paragraph
 described it as the live signup path until 2026-10-01 and it is gone
@@ -270,7 +288,7 @@ scheme that needed it was deleted.
 
 Passport serializes `{ id: userId }` into the session
 (`PassportConfig.ts § serializeUser`). At this point the persistent state is
-done: `users`, `google_profiles`, `domain` (template) all written.
+done: `users` and `account_links` written.
 **No runtime objects exist yet.**
 
 ## Phase 2: WebSocket Upgrade
@@ -1198,7 +1216,7 @@ refused (`done(null, false)` → `/?auth=failure`). See
 - [call-security.md](./call-security.md) — `ExecutionContextApi.runRoot`,
   `FrameKind`, policy taxonomy
 - [persistence.md](./persistence.md) — the `Document` track that
-  `User`, `GoogleProfile`, and `TwitchProfile` ride on; the
+  `User` and `AccountLink` ride on; the
   `EncryptedStringMarshaller` (token fields encrypted at rest) rides the
   `fieldMeta`'s marshaller entries seam there
 - [broadcast-patronage-track.md](../tracks/broadcast-patronage-track.md)
@@ -1249,6 +1267,11 @@ refused (`done(null, false)` → `/?auth=failure`). See
   provider-side token revocation, name-refraction, YouTube as a
   linkable/login provider. Seeding slate:
   [auth-providers-slate.md](../slates/platform/auth-providers-slate.md).
+  ⭐ **Superseded in shape by account links (standing W6, 2026-12-16):**
+  the three profile collections and `User`'s three keys became one
+  `account_links` collection over a `provider` catalogue; YouTube became
+  its own link; GitLab joined as a row with no code
+  ([account-links-slate.md](../slates/platform/account-links-slate.md)).
 
 - **Disconnect teardown moved onto `Interactive` (forums build,
   2026-06).** The per-Interactive substrate teardown (cancel MQL + forum

@@ -73,6 +73,7 @@ export const COLLECTION_POLICIES: Readonly<
   Record<Collections, CollectionPolicy>
 > = {
   [Collections.AccountAddresses]: { verb: 'refuse' },
+  [Collections.AccountLinks]: { verb: 'refuse' },
   [Collections.AccountabilityEvents]: { verb: 'pass', mark: true },
   [Collections.AppSettings]: { verb: 'refuse' },
   [Collections.ArchiveEvents]: { verb: 'refuse' },
@@ -97,11 +98,9 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.ForumEntries]: { verb: 'refuse' },
   [Collections.ForumEvents]: { verb: 'refuse' },
   [Collections.ForumVotes]: { verb: 'refuse' },
-  [Collections.GoogleProfiles]: { verb: 'refuse' },
   [Collections.Groups]: { verb: 'refuse' },
   [Collections.Hires]: { verb: 'refuse' },
   [Collections.HolderSnapshots]: { verb: 'pass' },
-  [Collections.KickProfiles]: { verb: 'refuse' },
   [Collections.LaborEvents]: { verb: 'refuse' },
   [Collections.LocationGraph]: { verb: 'pass' },
   [Collections.MediaAssets]: { verb: 'refuse' },
@@ -116,7 +115,6 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.RenownEvents]: { verb: 'stamp' },
   [Collections.StandingLedger]: { verb: 'refuse' },
   [Collections.Transcripts]: { verb: 'stamp' },
-  [Collections.TwitchProfiles]: { verb: 'refuse' },
   [Collections.Users]: { verb: 'refuse' },
   [Collections.Votes]: { verb: 'refuse' },
   [Collections.Wiki]: { verb: 'pass' },

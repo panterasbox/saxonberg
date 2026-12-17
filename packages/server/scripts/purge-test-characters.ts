@@ -19,12 +19,14 @@
  *
  * ## The safety rule
  *
- * A profile is purgeable **only if both** hold:
+ * An account is purgeable through its **Google link** (`account_links`,
+ * `provider: google` — the test-auth seam signs in through Google) **only
+ * if both** hold:
  *
  *   1. its `displayName` starts with `e2e-` — the shape
  *      `helpers.uniqueHandle()` mints, which no human handle takes; and
- *   2. its `email` ends `@e2e.local` — the synthetic domain the
- *      test-auth seam issues.
+ *   2. its `handle` (the Google email) ends `@e2e.local` — the synthetic
+ *      domain the test-auth seam issues.
  *
  * ⚠⚠ **`founder` is the reason both conditions are needed.** The e2e
  * config points `FOUNDER_GOOGLE_EMAIL` at `founder@e2e.local`, which
@@ -64,7 +66,7 @@
 
 import 'dotenv/config';
 import { readFileSync, existsSync } from 'node:fs';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
 import { Collections } from '../src/mud/lib/persistence/Collections';
 
 /** The handle shape `helpers.uniqueHandle()` mints. */
@@ -124,8 +126,9 @@ function parseArgs(argv: string[]): Args {
 
 interface ProfileRow {
   _id: unknown;
+  userId?: string;
   displayName?: string;
-  email?: string;
+  handle?: string;
   createdAt?: string | Date;
 }
 
@@ -133,7 +136,7 @@ interface ProfileRow {
 function isPurgeable(p: ProfileRow): boolean {
   const name = p.displayName ?? '';
   if (NEVER_PURGE.has(name)) return false;
-  return E2E_HANDLE.test(name) && E2E_EMAIL.test(p.email ?? '');
+  return E2E_HANDLE.test(name) && E2E_EMAIL.test(p.handle ?? '');
 }
 
 async function main(): Promise<void> {
@@ -164,8 +167,8 @@ async function main(): Promise<void> {
 
   try {
     const all = (await db
-      .collection(Collections.GoogleProfiles)
-      .find({})
+      .collection(Collections.AccountLinks)
+      .find({ provider: 'google' })
       .toArray()) as unknown as ProfileRow[];
 
     const wanted = new Set(args.handles);
@@ -205,15 +208,15 @@ async function main(): Promise<void> {
       return;
     }
 
-    // ⚠ `users.googleProfileId` holds the STRING form of the profile's
-    // ObjectId `_id`. Joining on the raw value silently matches nothing
-    // — it resolved zero users on the first hand-run of this purge, and
-    // applying that would have deleted the profiles while orphaning
-    // every avatar body they owned.
-    const profileIds = selected.map((p) => String(p._id));
+    // ⚠ A link's `userId` is the STRING form of the account's ObjectId
+    // `_id`. Joining on the raw value silently matches nothing — the same
+    // join resolved zero users on the first hand-run of this purge, and
+    // applying that would have deleted the links while orphaning every
+    // avatar body they owned.
+    const userIds = selected.map((p) => String(p.userId ?? ''));
     const users = await db
       .collection(Collections.Users)
-      .find({ googleProfileId: { $in: profileIds } })
+      .find({ _id: { $in: userIds.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id)) } })
       .toArray();
 
     const playerIds = new Set<string>();
@@ -236,7 +239,7 @@ async function main(): Promise<void> {
     };
 
     console.log(
-      `purge-test-characters: ${doomed.profiles} profile(s), ` +
+      `purge-test-characters: ${doomed.profiles} Google link(s), ` +
         `${doomed.users} user(s), ${doomed.avatarRows} avatar row(s), ` +
         `${doomed.snapshots} snapshot(s)`,
     );
@@ -255,9 +258,10 @@ async function main(): Promise<void> {
     await db
       .collection(Collections.Users)
       .deleteMany({ _id: { $in: users.map((u) => u._id) } });
+    // Every link the purged accounts held — Google's and any other.
     await db
-      .collection(Collections.GoogleProfiles)
-      .deleteMany({ _id: { $in: selected.map((p) => p._id) } as never });
+      .collection(Collections.AccountLinks)
+      .deleteMany({ userId: { $in: userIds } });
 
     console.log('purge-test-characters: done.');
   } finally {

@@ -1139,7 +1139,7 @@ WeakSet lookup. The error message lists the five branches and
 points readers here.
 
 > **Not a branch: `Document`.** Plain MongoDB-backed records (`User`,
-> `GoogleProfile`, `Template`) extend `Document` (`lib/persistence/`),
+> `AccountLink`, `Template`) extend `Document` (`lib/persistence/`),
 > which is **not** in the Stuff hierarchy at all — no proxy, no
 > registry, no lifecycle. A `Document` is value-like persisted state; a
 > `Stuff` is an identity-like live entity *hydrated from* a Document.
@@ -1163,7 +1163,7 @@ points readers here.
   `instanceof Vessel` still identifies the vessel role (it is still a
   distinct class).
 - **Persisted records are NOT a branch.** Auth/CMS records (`User`,
-  `GoogleProfile`, `Template`) are plain `Document`s, outside the Stuff
+  `AccountLink`, `Template`) are plain `Document`s, outside the Stuff
   hierarchy entirely — they only need to persist, not to participate in
   the world's method/event/shadow/perception machinery, so they don't
   pay the proxy/registry/lifecycle cost. (An earlier design made them a
@@ -1219,7 +1219,7 @@ across the bulk subsystem and is filed, not done.
 | `Agent` | `Stuff` | Subclasses (Character → Avatar) layer on Mobile / Container / Containable / Sensor / Vocal / etc. |
 | `Shadow` | `Stuff` (abstract) | Framework-internal — not in-world Stuff. See [call-security.md](./subsystems/call-security.md). |
 
-Persisted records (`User`, `GoogleProfile`, `TwitchProfile`, `KickProfile`, `Template`,
+Persisted records (`User`, `AccountLink`, `Template`,
 and the forums-build records `Subject` / `Board` / `Entry` / `Vote` /
 `ForumEvent`) are **not** Stuff — they extend the standalone `Document`
 base (`lib/persistence/`), loaded via `findById` / `find` rather than the

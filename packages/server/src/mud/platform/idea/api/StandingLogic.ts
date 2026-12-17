@@ -22,9 +22,7 @@ import { DocumentApi } from '../../../api/document';
 import { SubscriptionApi } from '../../../api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { User } from '../../../lib/identity/User';
-import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../lib/identity/KickProfile';
-import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type LedgerStandings from '../standings/LedgerStandings';
 import { LedgerFold } from '../standings/LedgerStandings';
@@ -194,41 +192,19 @@ async function accountOfIdentity(holder: string): Promise<User | null> {
   const service = holder.slice(0, at);
   const id = holder.slice(at + 1);
   if (!id) return null;
-  if (service === 'twitch') {
-    const profile = await TwitchProfile.findByTwitchUserId(id);
-    if (!profile?._id) return null;
-    return (await User.find<User>({ twitchProfileId: profile._id }))[0] ?? null;
-  }
-  if (service === 'kick') {
-    const profile = await KickProfile.findByKickUserId(id);
-    if (!profile?._id) return null;
-    return (await User.find<User>({ kickProfileId: profile._id }))[0] ?? null;
-  }
-  if (service === 'youtube') {
-    const profile = (await GoogleProfile.find<GoogleProfile>({ youtubeChannelId: id }))[0];
-    if (!profile?._id) return null;
-    return (await User.find<User>({ googleProfileId: profile._id }))[0] ?? null;
-  }
-  return null;
+  // A broadcast platform's identity (`twitch:` · `kick:` · `youtube:<channel>`)
+  // resolves through the link that holds it (account links D31).
+  const link = await AccountLink.of(service, id);
+  if (!link?.userId || !link.isFor('broadcast')) return null;
+  return User.findById<User>(link.userId);
 }
 
-/** The platform identities an account has linked (`<service>:<id>`). */
+/** The platform identities an account has linked (`<service>:<id>`) — its broadcast links. */
 async function identitiesOf(user: User): Promise<string[]> {
-  const out: string[] = [];
-  const links = { twitch: user.twitchProfileId, kick: user.kickProfileId, google: user.googleProfileId };
-  if (links.twitch) {
-    const p = await TwitchProfile.findById<TwitchProfile>(links.twitch);
-    if (p?.twitchUserId) out.push(`twitch:${p.twitchUserId}`);
-  }
-  if (links.kick) {
-    const p = await KickProfile.findById<KickProfile>(links.kick);
-    if (p?.kickUserId) out.push(`kick:${p.kickUserId}`);
-  }
-  if (links.google) {
-    const p = await GoogleProfile.findById<GoogleProfile>(links.google);
-    if (p?.youtubeChannelId) out.push(`youtube:${p.youtubeChannelId}`);
-  }
-  return out;
+  if (!user._id) return [];
+  return (await AccountLink.forUser(user._id))
+    .filter((l) => l.isFor('broadcast') && l.externalId)
+    .map((l) => `${l.provider}:${l.externalId}`);
 }
 
 /** Who a holder answers to now: a Compact subject, or null (nobody). */
@@ -1957,10 +1933,8 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: St
     // The platform's own profile for that name — its id is what a line keys
     // on. (Which ACCOUNT holds it stays private: only the id is read.)
     const linked: string[] = [];
-    if (service === 'twitch') {
-      for (const p of await TwitchProfile.find<TwitchProfile>({ login: name })) if (p.twitchUserId) linked.push(`twitch:${p.twitchUserId}`);
-    } else if (service === 'kick') {
-      for (const p of await KickProfile.find<KickProfile>({ slug: name })) if (p.kickUserId) linked.push(`kick:${p.kickUserId}`);
+    if (service === 'twitch' || service === 'kick') {
+      for (const l of await AccountLink.byHandle(service, name)) linked.push(`${service}:${l.externalId}`);
     }
     const byName = await StandingLine.ofDisplay(service, name);
     if (linked.length === 0 && byName.length === 0) return null;

@@ -73,6 +73,7 @@ export const RESET_DISPOSITIONS: Readonly<
       'a network ban outlives the day; wiping the addresses would quietly ' +
       'lift every one of them',
   },
+  [Collections.AccountLinks]: { verb: 'wipe' },
   [Collections.AccountabilityEvents]: { verb: 'wipe' },
   [Collections.AppSettings]: {
     verb: 'keep',
@@ -149,7 +150,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
-  [Collections.GoogleProfiles]: { verb: 'wipe' },
   [Collections.Groups]: { verb: 'wipe' },
   [Collections.Hires]: {
     verb: 'keep',
@@ -159,7 +159,6 @@ export const RESET_DISPOSITIONS: Readonly<
       'the realm\'s, not the day\'s',
   },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
-  [Collections.KickProfiles]: { verb: 'wipe' },
   [Collections.LaborEvents]: {
     verb: 'keep',
     because:
@@ -211,7 +210,6 @@ export const RESET_DISPOSITIONS: Readonly<
       '(the alpha terms), so the nightly wipe and the ledger never touch',
   },
   [Collections.Transcripts]: { verb: 'wipe' },
-  [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },
   [Collections.Votes]: {
     verb: 'wipe-except',

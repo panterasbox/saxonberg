@@ -8,7 +8,7 @@
  * behavior end-to-end, and the Compact's refusals (archive D5): an
  * elected seat, a giver who is not the appointer, the two-hands rule. The
  * Prime Minister giver is seated through the deploy credential (a `User` +
- * `TwitchProfile` matching the env handle).
+ * a Twitch `AccountLink` matching the env handle).
  */
 
 import "../../../../../../test-bootstrap";
@@ -131,12 +131,15 @@ const FOUNDER_PID = 'founder';
 
 /** Seed the founder: a User owning FOUNDER_PID linked to a matching Twitch. */
 function seedFounder(): void {
-  const tid = seedDoc('twitch_profiles', {
-    twitchUserId: 't-founder',
-    login: FOUNDER_LOGIN,
+  const uid = seedDoc('users', { playerIds: [FOUNDER_PID] });
+  seedDoc('account_links', {
+    userId: uid,
+    provider: 'twitch',
+    externalId: 't-founder',
+    handle: FOUNDER_LOGIN,
     displayName: FOUNDER_HANDLE,
+    purposes: ['login', 'broadcast'],
   });
-  seedDoc('users', { playerIds: [FOUNDER_PID], twitchProfileId: tid });
 }
 
 function stubCommand(verb: string): CommandDefinition {
@@ -189,7 +192,7 @@ describe('office (assign / vacate / list controllers)', () => {
     prevTwitch = process.env[TWITCH_ENV];
     process.env[TWITCH_ENV] = FOUNDER_HANDLE;
     installStore();
-    // TwitchProfile.find preloads its token marshallers — no-op resolver.
+    // AccountLink.find preloads its token marshallers — no-op resolver.
     Document.setMarshallerResolver(
       () => undefined,
       async () => undefined,

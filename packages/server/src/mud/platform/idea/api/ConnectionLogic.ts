@@ -17,6 +17,14 @@ import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { ScheduleApi } from '../../../api/schedule';
 import type { Mml } from '../../../api/mml';
+import { StuffApi } from '../../../api/stuff';
+import ProviderCatalogue from '../catalogue/ProviderCatalogue';
+import type { LinkProvider } from '../../../lib/identity/LinkProvider';
+
+/** The `provider` documents' catalogue (account links, standing plan D32). */
+function providerCatalogue(): ProviderCatalogue {
+  return StuffApi.singletonSync('/platform/idea/catalogue/ProviderCatalogue', () => new ProviderCatalogue());
+}
 
 /** How long a session's end notice has on the wire before its socket closes. */
 const SESSION_END_GRACE_MS = 500;
@@ -149,6 +157,18 @@ export class ConnectionLogic extends ApiLogic {
   public clearInboundSequencing(socketId: string): void {
     orderedChains.delete(socketId);
     outOfBandChains.delete(socketId);
+  }
+
+  /** See {@link ConnectionApi.provider}. */
+  @CallSecurity(ConnectionApiCallers)
+  public provider(key: string): Promise<LinkProvider | null> {
+    return providerCatalogue().byKey(key);
+  }
+
+  /** See {@link ConnectionApi.providers}. */
+  @CallSecurity(ConnectionApiCallers)
+  public providers(): Promise<LinkProvider[]> {
+    return providerCatalogue().all();
   }
 
   /** See {@link ConnectionApi.originOf}. */

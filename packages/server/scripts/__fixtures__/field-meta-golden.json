@@ -1767,55 +1767,21 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/lib/identity/GoogleProfile.ts",
+    "file": "packages/server/src/mud/lib/identity/AccountLink.ts",
     "index": 0,
-    "className": "GoogleProfile",
+    "className": "AccountLink",
     "persistentFields": [
-      "googleId",
-      "email",
+      "userId",
+      "provider",
+      "externalId",
+      "handle",
       "displayName",
       "givenName",
-      "familyName",
-      "photoUrl",
-      "rawProfile"
-    ],
-    "fieldMarshallers": {},
-    "instructionFields": [],
-    "stackIdentityFields": []
-  },
-  {
-    "file": "packages/server/src/mud/lib/identity/KickProfile.ts",
-    "index": 0,
-    "className": "KickProfile",
-    "persistentFields": [
-      "kickUserId",
-      "slug",
-      "displayName",
-      "email",
-      "broadcasterUserId",
-      "rawProfile",
-      "accessToken",
-      "refreshToken",
-      "expiresAt",
-      "scopes"
-    ],
-    "fieldMarshallers": {
-      "accessToken": "EncryptedStringMarshaller.templatePath",
-      "refreshToken": "EncryptedStringMarshaller.templatePath"
-    },
-    "instructionFields": [],
-    "stackIdentityFields": []
-  },
-  {
-    "file": "packages/server/src/mud/lib/identity/TwitchProfile.ts",
-    "index": 0,
-    "className": "TwitchProfile",
-    "persistentFields": [
-      "twitchUserId",
-      "login",
-      "displayName",
-      "email",
-      "rawProfile",
+      "profileUrl",
+      "avatarUrl",
+      "emails",
+      "channelId",
+      "purposes",
       "accessToken",
       "refreshToken",
       "expiresAt",
@@ -1833,9 +1799,6 @@
     "index": 0,
     "className": "User",
     "persistentFields": [
-      "googleProfileId",
-      "twitchProfileId",
-      "kickProfileId",
       "playerIds"
     ],
     "fieldMarshallers": {},

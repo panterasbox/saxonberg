@@ -559,7 +559,7 @@ SESSION_SECRET           # ⚠ also keys secret, changeable ballots (votes.md):
                          #   rotating it during an open vote lets each account
                          #   cast once more — rotate only with no vote open
 TOKEN_ENC_KEY            # 32-byte key for encrypting OAuth tokens at rest
-                         #   (TwitchProfile access/refresh). Generate with
+                         #   (an AccountLink's access/refresh). Generate with
                          #   `openssl rand -base64 32`. Validated lazily on
                          #   first Twitch token round-trip, so it's only
                          #   required where Twitch login/link is exercised.
@@ -575,6 +575,12 @@ KICK_WEBHOOK_URL         # the public webhook URL for Kick chat delivery —
                          #   (Caddy already terminates TLS for it). Local
                          #   dev: leave unset → transport-dormant, no
                          #   tunnel needed.
+GITLAB_CLIENT_ID         # Link GitLab (account links; a link, never a
+GITLAB_CLIENT_SECRET     #   sign-in) — the generic strategy is skipped if
+GITLAB_CALLBACK_URL      #   any GITLAB_* is absent; e.g.
+                         #   https://mud.panterasbox.com/auth/gitlab/link/callback.
+                         #   Any `provider` row with an `oauth` block reads
+                         #   <KEY>_CLIENT_ID / _SECRET / _CALLBACK_URL alike.
 ```
 
 Moderation (see [moderation.md](./subsystems/moderation.md)):
