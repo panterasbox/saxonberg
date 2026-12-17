@@ -477,6 +477,9 @@ suite('money sweep — the blocking drive', () => {
   }, 600_000);
 
   it('step 5 [instant · player] — payroll off the roster and over the wage, the own bounty, a dead holder\'s card: refused', async () => {
+    // ⚠ Step 4 left the clock past 10:00, so this is a day's jump; on a world
+    // four steps in it settles for ~14 minutes (the finalize drive, run 3,
+    // timed out at 15 with every assertion held) — the budget is 30.
     await advanceToHour(10);
     // The payer keeps the hall's house (its committee's seat holder is its proprietor).
     const boss = await at(uniqueHandle('ms-payer'), HALL, { committees: [TESTBED] });
@@ -536,7 +539,7 @@ suite('money sweep — the blocking drive', () => {
     // `house-authority.test.ts` (the card declines for anyone who does not
     // buy for the house; death unlinks it).
     await inBalance('step 5');
-  }, 900_000);
+  }, 1_800_000);
 
   it('step 6 [instant · player] — a cash TPA fare with a forced posting failure: no coin burned, no τ drawn, refused in words', async () => {
     const rider = await at(uniqueHandle('ms-fail'), HALL);
