@@ -155,6 +155,23 @@ unchanged**. The reuse ledger for the plan is the path audit's own table; the pl
   `/compact` and to nothing else. A guild office may be held by any of your characters.
 - An office changing hands anywhere is still one global announcement.
 
+- ⭐ **The Ministry of Engineering — one holder for the platform's code** *(owner, 2026-12-17, executive-slate Part 9;
+  Offices Act S.9: "The Minister of Engineering holds the platform's code, both in the world and in the repository
+  where it is kept.")* Sent to this build by the master session:
+  - a new office, the **Minister of Engineering**, in the executive branch, seated and dismissed by the Prime Minister,
+    established by Offices Act S.9;
+  - its organization, **the Ministry of Engineering** at `/compact/executive/engineering` — nested under its branch,
+    as the legislature's are (the owner's call) — appointed by the Minister, no seats filled at launch;
+  - the Ministry **holds title over `/lib` and `/api`**, which today nobody holds, so nobody in the game may write
+    kernel code. Code work still asks the wizard credential as well: the Ministry says *where*, the wizard bar *who
+    may author code at all*;
+  - **vacant at alpha**: with no Minister seated, the office's duties rest with the PM (Offices Act 2.3), so on day one
+    the PM may write there — now **on the record as the Ministry's** pen;
+  - the repository's **maintainer roll** as an `/ops` document held by the Ministry — the pen over everything with no
+    in-game path (the backend, the client, types, tools, CI). Rows only; nothing touches GitLab;
+  - ⛔ **not** an archwizard while seated (the owner holds that back: every wizard promotion goes through the PM for
+    now).
+
 ### W7 — Courts by path, votes under what asked them *(after the standing build)*
 - The Compact's court is a document at `/compact/court`. Its cases are at `/compact/court/cases/<n>`, **numbered per
   court**.
@@ -744,6 +761,12 @@ Run on a freshly booted world.
 24. Bob, a member but not the Guild Master: `office assign bob clerk --in moderators` is refused. — instant · player
 25. Run a Speaker election on the Capital House to its seating (staged clock). `office list` and `chamber` both show
     the Speaker, and the crawl carries one elected line. — staged · staged
+25a. `office list` shows the **Minister of Engineering**, vacant, appointed by the Prime Minister. `title` on `/lib`
+     and on `/api` names **the Ministry of Engineering** as holder. Dana (a wizard, no seat) saves an edit to a `/lib`
+     file in the CMS and is **refused**, naming the Ministry; Pat (the PM, carrying the vacant seat's duties) saves the
+     same edit. The `/ops` maintainer roll reads in the CMS, held by the Ministry. Pat seats Dana Minister: `office
+     assign dana minister-of-engineering`; Dana's edit now saves, and `wizard` lists Dana as **no** archwizard.
+     — instant · player
 
 **W7 — courts and votes**
 26. A Constabulary seat mutes Carol with `--propose 7d`. Carol: `court contest 1 …`. `court` lists case 1 at the
