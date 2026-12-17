@@ -105,7 +105,7 @@ is a belonging score, and pointed at a real identity it grades authenticity. **I
 5. **The kernel rule:** nothing in the kernel ranks, scores, gates or prices anything by a person's culture. The only
    reads allowed are the creation-time defaults: name, native language, starting seed. Treating people differently
    by culture lives only in an optional, non-load-bearing pack, as moral readings do
-   ([nazi-test](../../antipatterns.md)).
+   ([antipatterns/universal.md](../../antipatterns/universal.md), the Nazi test).
 6. **Real-world identity is never inferred.** Country of origin stays private and never enters culture machinery. A
    player's community culture exists only as their claim.
 
