@@ -864,21 +864,39 @@ reads one; `job apply <#|title> [--for <job>]…` checks every ticked job
 `job application` and `job withdraw` are the applicant's side. One
 application per ad at a time.
 
-**The `hires` collection** (`lib/employment/Hire.ts`; schema
-`src/schema/hires.yaml`) holds **one row per ticked job**, every row of
-one filing sharing its number `n`. The row is exactly what that job's
-authority may read — another employer's job is structurally absent — and a
-whole-row save means two employers deciding one filing never write the
-same row. A direct appointment to a reviewed or guild-hired seat writes a
-row too (`ad: null`, born `appointed`), so every seat a person's decision
-filled has a durable record an absent holder still appears in.
-`endEmploymentImpl` stamps `endedAt` on it.
+**Hires are kept under their organization** (paths D7, W2): one `hire`
+document per filing per organization at **`<org>/hires/<n>`**, numbered
+**per organization** by the kept transport's one sequencer
+([document-store.md § The kept transport](./document-store.md)) — an ad
+whose jobs are at two houses files two hires, each numbered by its own
+house, and `job apply` says each: *Your application 4 to the Moderators'
+Guild is filed. The guild master will read it.* A hire holds the shared
+answers once and one **seat** per ticked job (`position`, the authority at
+filing and its key, `state`, the decision's fields, its own supplements,
+`toldApplicant`). The employment logic is its only keeper. **Only two people
+read one:** the applicant and the organization's appointing authority — the
+keeper files its readers with it (private, the applicant allowed), the
+organization reads it by its seat, never its people, and `title readers`
+refuses its path (`readers-kept-record`). ⭐ **The organization's turn**
+(a `SerialQueue` keyed by its path) serializes filing and deciding: the
+one-waiting-per-ad check and the write share it, so two applications to one
+ad at one moment cannot both pass (#195). A direct appointment to a
+reviewed or guild-hired seat files a hire too (no `ad`, born `appointed`),
+so every seat a person's decision filled has a durable record an absent
+holder still appears in. `endEmploymentImpl` stamps `endedAt` on its seat.
+The `hires` collection and `lib/employment/Hire.ts` are retired.
 
 **Deciding** — `house applications [at <organization>]`, `house
-application <#>`, `house decline <#> [--for <job>] [--note …]` and `house
-appoint`. The gate is always live (`holdsAuthority` on the loaded
-organization); `authorityKey` on the row is only how the bare list finds
-candidates. `appoint` now asks `requires` too (`requirementRefusal`, shared
+application <#> [at <organization>]`, `house decline <#> [at
+<organization>] [--for <job>] [--note …]` and `house appoint`. The number
+is the organization's: `at` names the house (a path, a trailing part of one
+— `GrammarApi.pathAmong`, the floor's `--in` rule — or its name) when two
+the reader appoints for keep one of that number
+(`hiring-application-ambiguous`; a word naming none, `hiring-no-such-house`).
+`job withdraw <#>` refuses the same way when two of your own share a number
+(`hiring-application-yours-ambiguous`). The gate is always live
+(`holdsAuthority` on the loaded organization); a seat's `authorityKey` (the
+hire's `awaiting` card) is only how the bare list finds candidates. `appoint` now asks `requires` too (`requirementRefusal`, shared
 with `considerApplicant`) and returns a verdict. Notices: an authority
 online is told as an application lands; an applicant online is told of a
 decision; whoever was not is told once at sign-in
@@ -896,7 +914,7 @@ seat says `membership: true` — it is not a shift. Every other seat keeps the
 absence rule.
 
 **The roster** — `house roster at <organization>` (a path or a name). For
-a membership seat it lists the members from the appointed `hires` rows
+a membership seat it lists the members from the appointed hire seats
 still open (an absent member is still one), each with *since* and the
 *wants* of every choose-any-of answer, unioned with live holders who have no
 row. Read by the organization's authority, a seat holder, or the authority
@@ -906,7 +924,7 @@ guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
 
 ⭐ **The durable seat roll — `EmploymentApi.rollOf(organization, seat)`**
 (bodies W10, D127): the people of the roster's members as identity paths
-— the appointed, un-ended `hires` rows at the seat, unioned with live
+— the appointed, un-ended hire seats at the seat, unioned with live
 holders who have no row. The roster, the front page's *members* and a
 body's roll (`VoteApi.rollOf`, [votes.md](./votes.md)) all stand on it,
 so they agree; gated to the vote substrate.
@@ -922,7 +940,7 @@ office as caretaker; `realm: ooc`; the claim members-only) and its ad
 operating the set and the green room on B Street, `banksAt: goodkin`) and its
 show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving one is a `hires` reset at deploy (the
+(and the company's account) — moving one is a content reset at deploy (the
 guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
 bodies R4; alpha-places moved the studio from the commons, and its account
 starts empty).

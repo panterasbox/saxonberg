@@ -274,6 +274,8 @@ subcommands:
       with `--for <position>` (repeat it), or you are asked which. Then the
       ad's questions, and each ticked job's own — each asked once. Cancel
       any question and nothing is filed. One application per ad at a time.
+      You are told its number — the house's own: each house numbers the
+      applications it keeps, so an ad for jobs at two houses files two.
 
       Every employer run by a person **reviews**: your application waits
       until they appoint you or decline, and you hear back here (`job
@@ -338,8 +340,8 @@ subcommands:
     description: Your applications and where each stands
     controller: /platform/idea/cmd/work/JobApplicationController
     help: |
-      Your applications: the number of each, the ad it went through, and each
-      job you ticked with where it stands — *waiting*, *appointed*,
+      Your applications: the number of each (the house's own), the ad it
+      went through, and each job you ticked with where it stands — *waiting*, *appointed*,
       *declined* (with the employer's note, if they wrote one) or
       *withdrawn*.
     examples:

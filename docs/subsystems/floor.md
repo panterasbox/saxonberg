@@ -45,7 +45,7 @@ bill's discussion and the house's room are subjects
 | `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
 | `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
 | `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules of the vote substrate ([votes.md](./votes.md)): one house's count of a standing-counted vote, its next crossing and its certification walk; the rounds of a weighted ranked count. |
-| the books | `DocumentApi.fileInBody` (`filed: body`) | A body's books (bodies D132): the `bill` and `election` documents filed at paths derived from the body's own path, owned by the body document's owner (*a member files; the body keeps the book* — [document-store.md](./document-store.md)). `FloorRegister` and its two rows are retired. |
+| the books | `DocumentApi.fileKept` (`filed: kept`) | A body's books (bodies D132; paths W2): the `bill` and `election` documents kept at paths derived from the body's own path — `<body>/bills/<n>`, `<body>/elections/<house>/<n>` — numbered by the kept transport's one sequencer inside the folder's turn (after a wipe, 1 again), owned by the title holder of the body's path (*a member files; the body keeps the book* — [document-store.md § The kept transport](./document-store.md)). `FloorRegister`, `fileInBody` and `highestNumber` are retired. |
 | `FloorSource` | `platform/idea/source/FloorSource.ts` | The Govern screen's subscription source (§ The Govern screen). |
 | views | `content/platform/cmd/governance/{bill,chamber,election}.yaml` | One word each, `category: governance`; controllers in `platform/idea/cmd/governance/{bill,chamber,election}/`. Afforded on `CitizenMixin` (every played body). |
 | reason rows | `content/reasons/floor/{bill,docket,chamber,pm,election,election/lines,told}/` + six at the folder's root | Every line the floor says (§ The words). |
@@ -140,7 +140,7 @@ authority decides admissions (G-B3) **and** holds the pen over
 authority, and a membership seat is not staff (D149, R1). Members read
 the books (the claim's private readers admit the organization's people);
 nobody off the roll does, but the bare `chamber --in moderators` count is
-public (R2). Nobody at all edits a filed bill (`filed: body`, its
+public (R2). Nobody at all edits a filed bill (`filed: kept`, its
 ledger).
 
 **Line for line**, the guild's surface is the Compact's with its names
@@ -152,8 +152,8 @@ and enacted under its own path beside a Compact bill of the same number,
 and the restart.
 
 ⚠ **The deploy** (R4): the row moved from `/stuff/idea/Organization/the-moderators-guild`,
-and `hires` (kept across resets) keys membership by the organization's
-path — a `content` reset and a `hires` reset, no migration.
+and the guild's hires (kept across resets, at `<org>/hires/<n>` since paths
+W2) sit under the organization's path — a `content` reset, no migration.
 
 ## Bills
 

@@ -78,6 +78,7 @@ import {
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { ParcelOwner } from '../../lib/parcel/ParcelRecord';
 import { TestHarnessApi } from '../test-harness';
+import { installKeptFake } from '../../lib/document/__tests__/kept-fake';
 
 /* ── the box ─────────────────────────────────────────────────────── */
 
@@ -271,6 +272,8 @@ describe('⭐⭐ the cold-box walk', () => {
   let prevGoogle: string | undefined;
 
   beforeEach(async () => {
+    // A direct appointment files a hire (paths D7): kept in memory, its readers recorded.
+    installKeptFake();
     prevGoogle = process.env.FOUNDER_GOOGLE_EMAIL;
     process.env.FOUNDER_GOOGLE_EMAIL = FOUNDER_EMAIL;
     installStore();

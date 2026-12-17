@@ -75,7 +75,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     await answer(page, 'Anything else', 'no');
     await answer(page, '18 or over', 'yes');
     await answer(page, 'Off-platform handles', '');
-    await expect.poll(() => transcript(page), { timeout: 15_000 }).toContain("Applied to join the Moderators' Guild");
+    await expect.poll(() => transcript(page), { timeout: 15_000 }).toContain("to the Moderators' Guild is filed");
     const { state } = await mintSession({ handle: 'founder', withCharacter: true, startLocation: '/world/lounge/place/bar' });
     const founder = await enterWorld(browser, state);
     try {

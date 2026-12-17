@@ -1,0 +1,33 @@
+# A hire — one application to one organization, and each seat it fills
+# (paths D7; hiring D1). One document per filing per organization, at
+# <org>/hires/<n>, numbered per organization by the one sequencer
+# (`DocumentApi.fileKept`): an ad whose jobs are at two organizations files
+# two hires, each numbered by its own organization. A direct appointment
+# (nobody applied) files one born appointed, `ad` absent.
+#
+# Kept by the employment logic alone (`filed: kept`). Its readers are the
+# hire's own setting, filed with it: the applicant, and the organization's
+# appointing authority — never the organization's other people, and never
+# widened by its holder (a kept record's readers are its keeper's).
+#
+# `seats` is one entry per ticked job: `{ position, authority, state,
+# decidedAt?, decidedBy?, note?, endedAt?, supplement, toldApplicant }`,
+# `state` one of waiting · appointed · declined · withdrawn. `answers` are
+# the ad's shared questions, answered once. `awaiting` is the card's
+# source: the authority key of every seat still waiting, so the jobs a
+# person appoints for are found by one indexed read. `toldAuthority` names
+# who has been told of it (the once-each notice). Times are game seconds.
+title: Hire
+traits:
+  filed: kept
+fields:
+  n: { type: number, required: true, index: n }
+  ad: { type: string }
+  adTitle: { type: string }
+  applicant: { type: string, required: true, index: applicant }
+  applicantName: { type: string }
+  filedAt: { type: number, required: true }
+  answers: { type: list, required: true }
+  seats: { type: list, required: true }
+  awaiting: { type: list, index: awaiting }
+  toldAuthority: { type: list }

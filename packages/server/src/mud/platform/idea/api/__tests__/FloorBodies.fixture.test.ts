@@ -12,7 +12,8 @@
  *   defect the floor refuses to act in — the audit: a body at `/home/<x>`
  *   declaring `laws: /compact/law` causes no write outside `/home/<x>`, and
  *   the enactment refuses it a second time;
- * - `fileInBody`: the path derived, and every wrong door refused;
+ * - `fileKept` (paths S3, S4): the path derived, the number taken in the
+ *   folder's turn, and every wrong door refused;
  * - ⭐ risk C/D152: every public read refuses a non-reader with the store's
  *   own line and serves a reader; every member act refuses someone off the
  *   roll with `floor-not-on-roll`; the books are read as the world, so a
@@ -202,7 +203,7 @@ describe('⭐ risk A — a body acts only in its own title (D126, D133)', () => 
   });
 });
 
-describe('the books — DocumentApi.fileInBody (D132) and the enactment pin (D133)', () => {
+describe('the books — DocumentApi.fileKept (D132; paths D3) and the enactment pin (D133)', () => {
   let rows: Record<string, unknown>[];
 
   beforeEach(() => {
@@ -226,23 +227,52 @@ describe('the books — DocumentApi.fileInBody (D132) and the enactment pin (D13
   const asFloor = <T>(fn: () => Promise<T>): Promise<T> =>
     ExecutionContextApi.runRoot(makeStuff(() => new FloorLogic()), 'test', fn, { acting: { system: 'test' } });
 
-  it('refuses any caller but the floor, and the plain save of a bill', async () => {
-    await expect((async () => DocumentApi.fileInBody('/world/testbed/assembly', 'bill', {}, { n: 1 }))()).rejects.toThrow(/denied/);
+  it('refuses any caller but the kind\'s keeper, and the plain save of a bill', async () => {
+    await expect((async () => DocumentApi.fileKept('bill', '/world/testbed/assembly', {}, { n: 1 }))()).rejects.toThrow(/denied/);
+    // ⭐ The floor keeps bills and elections — not a hire, whose keeper is the employment logic.
+    await expect(asFloor(async () => DocumentApi.fileKept('hire', '/world/testbed/idea/assembly', {}, { n: 'next' }))).rejects.toThrow(/denied/);
+    await expect(asFloor(async () => DocumentApi.readKept('hire', '/world/testbed/idea/assembly/hires/1'))).rejects.toThrow(/denied/);
     await expect(DocumentApi.save('/world/testbed/assembly/bills/1', 'bill', {})).rejects.toMatchObject({ reason: expect.any(String) });
   });
 
-  it('refuses a path with no body, a kind not filed: body, a house the body does not declare, a bad number', async () => {
-    await expect(asFloor(() => DocumentApi.fileInBody('/nowhere', 'bill', {}, { n: 1 }))).rejects.toThrow(/holds no body/);
-    rows.push({ path: '/world/testbed/assembly', kind: 'body', owner: '', data: { houses: [{ key: 'members' }] } });
-    await expect(asFloor(() => DocumentApi.fileInBody('/world/testbed/assembly', 'subject', {}, { n: 1 }))).rejects.toThrow(
-      /not a body-filed kind/,
+  it('refuses a kind not filed: kept, a segment that is not one, a bad number, a named record with a number', async () => {
+    const parent = '/world/testbed/assembly';
+    await expect(asFloor(async () => DocumentApi.fileKept('subject', parent, {}, { n: 1 }))).rejects.toThrow(/denied/);
+    await expect(asFloor(() => DocumentApi.fileKept('election', parent, {}, { n: 1, house: 'Capital/x' }))).rejects.toThrow(
+      /not one segment/,
     );
-    await expect(asFloor(() => DocumentApi.fileInBody('/world/testbed/assembly', 'election', {}, { n: 1, house: 'capital' }))).rejects.toThrow(
-      /not a house of the body/,
+    await expect(asFloor(() => DocumentApi.fileKept('bill', parent, {}, { n: 0 }))).rejects.toThrow(/not a record number/);
+    await expect(asFloor(() => DocumentApi.fileKept('bill', parent, {}, { n: 1, leaf: 'x' }))).rejects.toThrow(/takes no number/);
+  });
+
+  it('⭐ derives the path and takes the next number inside the folder\'s turn — two at one moment never share one (S4)', async () => {
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'organization', templatePath: ORG });
+    const parent = '/world/testbed/assembly';
+    const bill = (title: string): Record<string, unknown> => ({
+      title,
+      target: `${parent}/rules/x`,
+      author: WREN,
+      filedAtS: 0,
+      versions: [],
+      events: [],
+    });
+    const [a, b] = await Promise.all([
+      asFloor(() => DocumentApi.fileKept('bill', parent, bill('a'), { n: 'next' })),
+      asFloor(() => DocumentApi.fileKept('bill', parent, bill('b'), { n: 'next' })),
+    ]);
+    expect([a.n, b.n].sort()).toEqual([1, 2]);
+    expect(rows.map((r) => r.path).sort()).toEqual([`${parent}/bills/1`, `${parent}/bills/2`]);
+    // A numbered record carries its number; the owner stamped is the title holder.
+    expect(rows.find((r) => r.path === a.path)).toMatchObject({ owner: ORG, data: { n: a.n } });
+    // A house is a folder of its own, numbered on its own.
+    const election = await asFloor(() =>
+      DocumentApi.fileKept('election', parent, { house: 'members', events: [] }, { n: 'next', house: 'members' }),
     );
-    await expect(asFloor(() => DocumentApi.fileInBody('/world/testbed/assembly', 'bill', {}, { n: 0 }))).rejects.toThrow(
-      /not a record number/,
-    );
+    expect(election).toEqual({ path: `${parent}/elections/members/1`, n: 1 });
+    // Filed again at its number — and after the nightly reset empties the folder, 1 again.
+    expect(await asFloor(() => DocumentApi.fileKept('bill', parent, bill('a'), { n: a.n! }))).toEqual({ path: a.path, n: a.n });
+    rows.length = 0;
+    expect((await asFloor(() => DocumentApi.fileKept('bill', parent, bill('c'), { n: 'next' }))).n).toBe(1);
   });
 
   it('⭐ the enactment refuses a target outside its body\'s laws, and laws its holder does not hold', async () => {

@@ -28,7 +28,7 @@
 import type { NameAnswer } from './grammar';
 import { Stuff as StuffBase } from '../lib/stuff/Stuff';
 import type { Stuff } from '../lib/stuff/Stuff';
-import Hire from '../lib/employment/Hire';
+import { StoredDocument } from '../lib/document/StoredDocument';
 import { MixinApi } from './mixin';
 import { ExecutionContextApi } from './execution-context';
 import { ProxyApi } from './proxy';
@@ -168,8 +168,16 @@ const OrganizationDecidingOn = SecurityPolicies.FromMixin(Mixins.Organization, {
     if (ExecutionContextApi.actingSystem() !== null || isActing(person)) return true;
     if (MixinApi.isEmployed(person) && caller.seatsOf(person).length > 0) return true;
     const who = person.getIdentityPath();
-    if (who && (await Hire.find<Hire>({ applicant: who, organization: caller.getOrganizationPath(), state: 'waiting' })).length > 0) {
-      return true;
+    // An application waiting here: a hire under the organization's path
+    // (paths D7) with a seat still waiting — read raw, as the gate must.
+    if (who) {
+      const hires = `${caller.getOrganizationPath()}/hires/`;
+      const mine = await StoredDocument.find<StoredDocument>({
+        kind: 'hire',
+        'keys.applicant': who,
+        path: { $gte: hires, $lt: `${hires}\uffff` },
+      });
+      if (mine.some((d) => ((d.getData().awaiting ?? []) as unknown[]).length > 0)) return true;
     }
     const actor = ExecutionContextApi.getActor();
     return actor instanceof StuffBase && (await caller.hasProprietor(actor));
@@ -321,9 +329,11 @@ export class EmploymentApi {
    * ⭐⭐ File the acting person's application through `ad` for `jobs`
    * (words, as {@link considerAd} reads them), with one answer per
    * question the ad asks of those jobs, in order. Re-asks `considerAd`,
-   * checks every answer, writes one `hires` row per job (one number for
-   * the filing), and tells each job's appointing authority who is signed
-   * in. Returns the application number.
+   * checks every answer, files one `hire` per organization the jobs are at
+   * (`<org>/hires/<n>`, each numbered by its own organization — paths D7)
+   * inside those organizations' turns (#195), and tells each job's
+   * appointing authority who is signed in. Returns each application's
+   * number, its organization and who reads it.
    */
   public static fileApplication(filing: {
     ad: string;
@@ -365,19 +375,26 @@ export class EmploymentApi {
    * ⭐ Application `n` as the acting person may read it: the reader's jobs
    * on it and where each stands, the shared answers and the reader's jobs'
    * supplements. One with none of the reader's jobs on it refuses exactly
-   * as one that does not exist (`hiring-not-yours`).
+   * as one that does not exist (`hiring-not-yours`). The number is the
+   * organization's (paths D7): `at` names the organization — a path, a
+   * trailing part of one, or its name — when more than one the reader
+   * appoints for keeps an application `n` (`hiring-application-ambiguous`);
+   * a word naming none of them refuses (`hiring-no-such-house`).
    */
-  public static applicationFor(n: string): Promise<ApplicationRead | AnyActRefusal> {
-    return logic().applicationFor(n);
+  public static applicationFor(n: string, at?: string): Promise<ApplicationRead | AnyActRefusal> {
+    return logic().applicationFor(n, at);
   }
 
   /**
    * ⭐ Decline application `n`'s waiting jobs that the acting person
    * appoints for — or one of them (`position`) — with an optional `note`
    * the applicant reads. The applicant is told at once if signed in, else
-   * at their next sign-in.
+   * at their next sign-in. `at` as {@link applicationFor}'s.
    */
-  public static decline(n: string, how: { position?: string; note?: string }): Promise<Declined | AnyActRefusal> {
+  public static decline(
+    n: string,
+    how: { position?: string; note?: string; at?: string },
+  ): Promise<Declined | AnyActRefusal> {
     return logic().decline(n, how);
   }
 

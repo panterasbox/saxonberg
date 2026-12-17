@@ -16,7 +16,8 @@ import { MixinApi } from '../../../api/mixin';
 import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
-import Hire from '../../../lib/employment/Hire';
+import type { StoredDocument } from '../../../lib/document/StoredDocument';
+import { SerialQueue } from '../../../lib/SerialQueue';
 import type { OpeningVia } from '../../../lib/employment/Opening';
 import type { Question } from '../../../lib/employment/Question';
 import type { HiringMode } from '../../../lib/employment/Position';
@@ -356,6 +357,165 @@ function authorityKeyOf(ref: PrincipalRef | null): string {
     case 'body-seat':
       return `body-seat:${ref.body}/${ref.house}`;
   }
+}
+
+/* ───────────────── hires — kept under their organization (paths D7) ───────────────── */
+
+/** The kind a hire is kept as: `<org>/hires/<n>`, numbered per organization. */
+const HIRE_KIND = 'hire';
+
+/** Where one ticked job stands. */
+type HireState = 'waiting' | 'appointed' | 'declined' | 'withdrawn';
+
+/** One seat of a hire — one ticked job, and where it stands (what a `hires` row was). */
+interface HireSeat {
+  position: string;
+  /** Who appointed for the job at filing, and that as one string (the waiting list's key, D4). */
+  authority: PrincipalRef | null;
+  authorityKey: string;
+  state: HireState;
+  decidedAt: number | null;
+  decidedBy: string | null;
+  note: string | null;
+  endedAt: number | null;
+  /** This job's own questions, answered — beside the hire's shared `answers`. */
+  supplement: AnsweredQuestion[];
+  toldApplicant: boolean;
+}
+
+/** A hire document's data (`content/kinds/hire.yaml`). */
+interface HireData {
+  n: number;
+  /** The ad it was filed through — absent for a direct appointment. */
+  ad?: string;
+  adTitle: string;
+  applicant: string;
+  applicantName: string;
+  filedAt: number;
+  answers: AnsweredQuestion[];
+  seats: HireSeat[];
+  /** The card's source: the authority key of every seat still waiting. */
+  awaiting: string[];
+  toldAuthority: string[];
+}
+
+/** A hire as read: its path, the organization that keeps it, its data. */
+interface KeptHire {
+  path: string;
+  organization: string;
+  data: HireData;
+}
+
+/** One seat flattened with its hire — the unit every read and decision walks. */
+interface HireRow {
+  hire: KeptHire;
+  seat: HireSeat;
+}
+
+/**
+ * The writes to each organization's hires, in turn (paths D7, #195): a
+ * filing's check and its write, a decision's read and its write, share the
+ * organization's turn — so two applications to one ad at one moment cannot
+ * both pass the one-waiting check. ⚠ Never entered from inside itself for
+ * the same organization (SerialQueue's rule): only the public acts take it.
+ */
+const hireTurns = new SerialQueue();
+
+/** Run `step` holding every organization's turn in `organizations` (sorted, so two acts never wait on each other). */
+function inHireTurns<T>(organizations: readonly string[], step: () => Promise<T>): Promise<T> {
+  const [first, ...rest] = [...new Set(organizations)].sort();
+  if (first === undefined) return step();
+  return hireTurns.run(first, () => inHireTurns(rest, step));
+}
+
+/** The organization a hire is kept under — its path less `/hires/<n>`. */
+function hireOrganizationOf(path: string): string {
+  return path.replace(/\/hires\/\d+$/, '');
+}
+
+/** A stored hire, read. */
+function keptHireOf(doc: StoredDocument): KeptHire {
+  return { path: doc.getPath(), organization: hireOrganizationOf(doc.getPath()), data: doc.getData() as unknown as HireData };
+}
+
+/** Every seat of `hires`, flattened with its hire. */
+function rowsOf(hires: readonly KeptHire[]): HireRow[] {
+  return hires.flatMap((hire) => hire.data.seats.map((seat) => ({ hire, seat })));
+}
+
+/** A person's hires (every organization), oldest first. */
+async function hiresOfApplicant(identityPath: string): Promise<KeptHire[]> {
+  if (identityPath === '') return [];
+  return (await DocumentApi.findKept(HIRE_KIND, 'applicant', { eq: identityPath }))
+    .map(keptHireOf)
+    .sort((a, b) => a.data.filedAt - b.data.filedAt || a.path.localeCompare(b.path));
+}
+
+/** An organization's hires, lowest number first. */
+async function hiresOfOrganization(organizationPath: string): Promise<KeptHire[]> {
+  return (await DocumentApi.listKept(HIRE_KIND, `${organizationPath}/hires`))
+    .map(keptHireOf)
+    .filter((h) => h.organization === organizationPath)
+    .sort((a, b) => a.data.n - b.data.n);
+}
+
+/** One hire by its path, read as its keeper — null when there is none. */
+async function hireAt(path: string): Promise<KeptHire | null> {
+  const doc = await DocumentApi.readKept(HIRE_KIND, path);
+  return doc === null ? null : keptHireOf(doc);
+}
+
+/** The card's source, from the seats: the authority key of each seat still waiting. */
+function awaitingOf(seats: readonly HireSeat[]): string[] {
+  return [...new Set(seats.filter((s) => s.state === 'waiting' && s.authorityKey !== '').map((s) => s.authorityKey))];
+}
+
+/** File `hire` again at its number (inside its organization's turn). */
+async function saveHire(hire: KeptHire): Promise<void> {
+  hire.data.awaiting = awaitingOf(hire.data.seats);
+  await DocumentApi.fileKept(HIRE_KIND, hire.organization, hire.data as unknown as Record<string, unknown>, {
+    n: hire.data.n,
+  });
+}
+
+/**
+ * File a new hire under `organizationPath` (inside its turn): the next
+ * number there, from the one sequencer, then its readers — private to the
+ * applicant and the organization's appointing authority (D7: a kept
+ * record's readers are its keeper's). Answers the number.
+ */
+async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'awaiting'>): Promise<number> {
+  const filed = await DocumentApi.fileKept(
+    HIRE_KIND,
+    organizationPath,
+    { ...data, awaiting: awaitingOf(data.seats) } as unknown as Record<string, unknown>,
+    { n: 'next' },
+  );
+  const n = filed.n ?? 0;
+  await AccessApi.setReadersFor(filed.path, { mode: 'private', allow: data.applicant });
+  return n;
+}
+
+/**
+ * Change one hire in its organization's turn — re-read inside it, `change`
+ * applied to the fresh copy, filed again when it says so. For the told
+ * flags, written after the act that made the news.
+ */
+async function amendHire(path: string, change: (hire: KeptHire) => boolean): Promise<void> {
+  await hireTurns.run(hireOrganizationOf(path), async () => {
+    const fresh = await hireAt(path);
+    if (fresh !== null && change(fresh)) await saveHire(fresh);
+  });
+}
+
+/**
+ * ⭐ Where a seat stands, in the applicant's words: *waiting*,
+ * *appointed*, *withdrawn*, or *declined* — with the employer's note in
+ * quotes when one was written.
+ */
+function stateWords(seat: HireSeat): string {
+  if (seat.state === 'declined' && seat.note) return `declined — "${seat.note}"`;
+  return seat.state;
 }
 
 /** The guild's own ad, by title — the first of its membership seat's ads that lists the seat back. */
@@ -1045,11 +1205,18 @@ async function stampEndedImpl(actor: Stuff, organizationPath: string): Promise<v
   const who = actor.getIdentityPath() ?? '';
   if (!PlayerApi.isAvatarIdentityPath(who)) return;
   const at = WorldClockApi.getNow().rawValue();
-  for (const row of await Hire.find<Hire>({ applicant: who, organization: organizationPath, state: 'appointed' })) {
-    if (row.endedAt !== null && row.endedAt !== undefined) continue;
-    row.endedAt = at;
-    await row.save();
-  }
+  await hireTurns.run(organizationPath, async () => {
+    for (const hire of await hiresOfApplicant(who)) {
+      if (hire.organization !== organizationPath) continue;
+      let ended = false;
+      for (const seat of hire.data.seats) {
+        if (seat.state !== 'appointed' || (seat.endedAt !== null && seat.endedAt !== undefined)) continue;
+        seat.endedAt = at;
+        ended = true;
+      }
+      if (ended) await saveHire(hire);
+    }
+  });
 }
 
 /**
@@ -1278,11 +1445,12 @@ export interface AdConsidered {
 /** A filed application (`fileApplication`). */
 export interface ApplicationFiled {
   ok: true;
-  n: number;
-  /** The guilds applied to join, by name. */
-  joins: readonly string[];
-  /** The other jobs, as `{ noun, organizationLabel }`. */
-  jobs: readonly { noun: string; organizationLabel: string }[];
+  /**
+   * One application per organization the filing reached (paths D7): its
+   * number there — the organization's own — the organization by name, and
+   * who reads it.
+   */
+  filed: readonly { n: number; organizationLabel: string; reviewer: ReviewerWords }[];
 }
 
 /** One of your applications (`applicationsMine`). */
@@ -2806,43 +2974,50 @@ export class EmploymentLogic extends ApiLogic {
     if (mode !== 'reviewed' && mode !== 'members') return [];
     const organizationPath = organization.getOrganizationPath();
     const at = WorldClockApi.getNow().rawValue();
-    const waiting = await Hire.find<Hire>({
-      applicant: who,
-      organization: organizationPath,
-      position: positionKey,
-      state: 'waiting',
+    return inHireTurns([organizationPath], async () => {
+      const closed: number[] = [];
+      for (const hire of await hiresOfApplicant(who)) {
+        if (hire.organization !== organizationPath) continue;
+        const waiting = hire.data.seats.filter((s) => s.position === positionKey && s.state === 'waiting');
+        if (waiting.length === 0) continue;
+        for (const seat of waiting) {
+          seat.state = 'appointed';
+          seat.decidedAt = at;
+          seat.decidedBy = by || null;
+          seat.toldApplicant = told;
+        }
+        await saveHire(hire);
+        closed.push(hire.data.n);
+      }
+      if (closed.length > 0) return closed;
+      // ⭐ A direct appointment files a hire too (D1, paths D7): every seat a
+      // person's decision filled has a durable record an absent holder
+      // appears in — born appointed, no ad.
+      const authority = organization.getAppointingAuthority();
+      await fileHire(organizationPath, {
+        adTitle: '',
+        applicant: who,
+        applicantName: personName(actor),
+        filedAt: at,
+        answers: [],
+        seats: [
+          {
+            position: positionKey,
+            authority,
+            authorityKey: authorityKeyOf(authority),
+            state: 'appointed',
+            decidedAt: at,
+            decidedBy: by || null,
+            note: null,
+            endedAt: null,
+            supplement: [],
+            toldApplicant: told,
+          },
+        ],
+        toldAuthority: [],
+      });
+      return [];
     });
-    for (const row of waiting) {
-      row.state = 'appointed';
-      row.decidedAt = at;
-      row.decidedBy = by || null;
-      row.toldApplicant = told;
-      await row.save();
-    }
-    if (waiting.length > 0) return [...new Set(waiting.map((r) => r.n))];
-    // ⭐ A direct appointment writes a row too (D1): every seat a person's
-    // decision filled has a durable record an absent holder appears in.
-    const authority = organization.getAppointingAuthority();
-    const row = new Hire();
-    Object.assign(row, {
-      n: await this.claimHire(),
-      ad: null,
-      adTitle: '',
-      applicant: who,
-      applicantName: personName(actor),
-      organization: organizationPath,
-      position: positionKey,
-      authority,
-      authorityKey: authorityKeyOf(authority),
-      state: 'appointed',
-      filedAt: at,
-      decidedAt: at,
-      decidedBy: by || null,
-      toldApplicant: told,
-      toldAuthority: [],
-    });
-    await row.save();
-    return [];
   }
 
   /** See {@link EmploymentApi.fire}. */
@@ -3309,8 +3484,10 @@ export class EmploymentLogic extends ApiLogic {
       return { ok: false, reason: 'hiring-not-employable', facts: {} };
     }
     // ⭐ One application per ad at a time.
-    const waiting = await Hire.find<Hire>({ applicant: who, ad: adPath, state: 'waiting' }, { limit: 1 });
-    if (waiting[0]) return { ok: false, reason: 'hiring-already-applied', facts: { ad: title } };
+    const waiting = (await hiresOfApplicant(who)).some(
+      (h) => h.data.ad === adPath && h.data.seats.some((seat) => seat.state === 'waiting'),
+    );
+    if (waiting) return { ok: false, reason: 'hiring-already-applied', facts: { ad: title } };
 
     const labels = this.jobChoices(listing.jobs);
     let chosen: AdListingJob[];
@@ -3400,6 +3577,25 @@ export class EmploymentLogic extends ApiLogic {
     answers: readonly string[];
   }): Promise<ApplicationFiled | AnyActRefusal> {
     const applicant = requireApplicant('fileApplication');
+    // ⭐ #195 (paths D7): the re-check and the write share every employing
+    // organization's turn, so two filings at one moment — two connections,
+    // one ad — cannot both pass the one-waiting-per-ad check.
+    const listing = await this.listingOf(filing.ad);
+    const organizations = (listing?.jobs ?? []).map((j) => j.organizationPath);
+    const filed = await inHireTurns(organizations, () => this.fileWithin(applicant, filing));
+    if (!filed.ok) return filed;
+    await this.tellAuthorities(applicant, filed.hires, filed.adTitle);
+    return { ok: true, filed: filed.applications };
+  }
+
+  /** The filing itself, inside the organizations' turns: re-asked, checked, one hire per organization. */
+  private async fileWithin(
+    applicant: Stuff,
+    filing: { ad: string; jobs: readonly string[]; answers: readonly string[] },
+  ): Promise<
+    | { ok: true; hires: KeptHire[]; adTitle: string; applications: ApplicationFiled['filed'] }
+    | AnyActRefusal
+  > {
     // ⭐ Re-asked at filing: the questions took time, and the seat may have
     // filled, or the applicant applied from another body meanwhile.
     const considered = await this.considerFor(applicant, filing.ad, filing.jobs);
@@ -3408,8 +3604,10 @@ export class EmploymentLogic extends ApiLogic {
       throw new Error('EmploymentApi.fileApplication: an application names the jobs it is for');
     }
     const listing = (await this.listingOf(filing.ad))!;
-    const seats = considered.jobs.map((j) => j.position);
-    const checked = listing.ad.validate(filing.answers, seats);
+    const checked = listing.ad.validate(
+      filing.answers,
+      considered.jobs.map((j) => j.position),
+    );
     if (!checked.ok) {
       return {
         ok: false,
@@ -3422,137 +3620,116 @@ export class EmploymentLogic extends ApiLogic {
         },
       };
     }
-    // The shared questions' answers go on every row; a job's own
-    // supplements on that job's row only (a question asked once answers
+    // The shared questions' answers go on the hire once; a job's own
+    // supplements on that job's seat only (a question asked once answers
     // every ticked job that asks it).
     const shared = new Set(listing.ad.questions.map((q) => q.ask));
     const answers = checked.answers.filter((a) => shared.has(a.ask));
     const who = applicant.getIdentityPath() ?? '';
     const name = personName(applicant);
     const at = WorldClockApi.getNow().rawValue();
-    const n = await this.claimHire();
-    const rows: Hire[] = [];
+    // ⭐ One hire per organization, each numbered by its own (paths D7).
+    const byOrganization = new Map<string, AdListingJob[]>();
     for (const job of considered.jobs) {
-      const organization = await organizationAt(job.organizationPath);
+      byOrganization.set(job.organizationPath, [...(byOrganization.get(job.organizationPath) ?? []), job]);
+    }
+    const hires: KeptHire[] = [];
+    const applications: { n: number; organizationLabel: string; reviewer: ReviewerWords }[] = [];
+    for (const [organizationPath, jobs] of byOrganization) {
+      const organization = await organizationAt(organizationPath);
       const authority =
         organization !== null && MixinApi.isOrganization(organization) ? organization.getAppointingAuthority() : null;
-      const own = new Set(job.position.questions.map((q) => q.ask));
-      const row = new Hire();
-      Object.assign(row, {
-        n,
+      const data: Omit<HireData, 'n' | 'awaiting'> = {
         ad: filing.ad,
         adTitle: considered.title,
         applicant: who,
         applicantName: name,
-        organization: job.organizationPath,
-        position: job.position.key,
-        authority,
-        authorityKey: authorityKeyOf(authority),
-        state: 'waiting',
         filedAt: at,
         answers,
-        supplement: checked.answers.filter((a) => own.has(a.ask) && !shared.has(a.ask)),
+        seats: jobs.map((job) => {
+          const own = new Set(job.position.questions.map((q) => q.ask));
+          return {
+            position: job.position.key,
+            authority,
+            authorityKey: authorityKeyOf(authority),
+            state: 'waiting' as const,
+            decidedAt: null,
+            decidedBy: null,
+            note: null,
+            endedAt: null,
+            supplement: checked.answers.filter((a) => own.has(a.ask) && !shared.has(a.ask)),
+            toldApplicant: false,
+          };
+        }),
         toldAuthority: [],
-      });
-      await row.save();
-      this.rememberWaiting(row);
-      rows.push(row);
+      };
+      const n = await fileHire(organizationPath, data);
+      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, awaiting: awaitingOf(data.seats) } });
+      applications.push({ n, organizationLabel: jobs[0]!.organizationLabel, reviewer: jobs[0]!.reviewer });
     }
-    await this.tellAuthorities(applicant, rows, considered.title);
-    const joins: string[] = [];
-    const jobs: { noun: string; organizationLabel: string }[] = [];
-    for (const job of considered.jobs) {
-      if (job.position.membership) joins.push(job.organizationLabel);
-      else jobs.push({ noun: nounOf(job.position), organizationLabel: job.organizationLabel });
-    }
-    return { ok: true, n, joins, jobs };
+    return { ok: true, hires, adTitle: considered.title, applications };
   }
 
   /**
-   * ⭐ D5's live half: each ticked job's appointing authorities who are
-   * signed in are told at once, and the row remembers it — so the sign-in
-   * notice (W3) never tells them twice. Addressed to each holder: no event,
-   * no broadcast (P17).
+   * ⭐ D5's live half: each hire's appointing authorities who are signed in
+   * are told at once, and the hire remembers it — so the sign-in notice
+   * never tells them twice. Addressed to each holder: no event, no
+   * broadcast (P17). Run after the filing's turn (it files the told flag in
+   * the hire's own turn).
    */
-  private async tellAuthorities(applicant: Stuff, rows: readonly Hire[], adTitle: string): Promise<void> {
-    const name = rows[0]?.applicantName ?? personName(applicant);
-    const n = rows[0]?.n ?? 0;
-    for (const body of PlayerApi.connectedAvatars()) {
-      const stuff = body as unknown as Stuff;
-      if (stuff === applicant) continue;
-      const who = stuff.getIdentityPath() ?? '';
-      const mine: Hire[] = [];
-      for (const row of rows) {
-        if (row.authority !== null && (await holdsAuthorityImpl(stuff, row.authority))) mine.push(row);
-      }
-      if (mine.length === 0) continue;
-      const jobs: { noun: string; organizationLabel: string }[] = [];
-      for (const row of mine) jobs.push(await this.jobWords(row));
-      const worded = await CommandApi.wordReason('hiring-applied-notice', {
-        who: name,
-        ad: adTitle,
-        jobs: jobsInWords(jobs, false),
-        n,
-      });
-      if (worded !== null) MessageApi.scene(stuff).topic(worded.topic).toSelf(worded.line).send();
-      for (const row of mine) {
-        if (!row.toldAuthority.includes(who)) {
-          row.toldAuthority = [...row.toldAuthority, who];
-          await row.save();
+  private async tellAuthorities(applicant: Stuff, hires: readonly KeptHire[], adTitle: string): Promise<void> {
+    for (const hire of hires) {
+      for (const body of PlayerApi.connectedAvatars()) {
+        const stuff = body as unknown as Stuff;
+        if (stuff === applicant) continue;
+        const who = stuff.getIdentityPath() ?? '';
+        const mine: HireRow[] = [];
+        for (const row of rowsOf([hire])) {
+          if (row.seat.authority !== null && (await holdsAuthorityImpl(stuff, row.seat.authority))) mine.push(row);
         }
+        if (mine.length === 0) continue;
+        const jobs: { noun: string; organizationLabel: string }[] = [];
+        for (const row of mine) jobs.push(await this.jobWords(row));
+        const worded = await CommandApi.wordReason('hiring-applied-notice', {
+          who: hire.data.applicantName,
+          ad: adTitle,
+          jobs: jobsInWords(jobs, false),
+          n: hire.data.n,
+        });
+        if (worded !== null) MessageApi.scene(stuff).topic(worded.topic).toSelf(worded.line).send();
+        await amendHire(hire.path, (fresh) => {
+          if (fresh.data.toldAuthority.includes(who)) return false;
+          fresh.data.toldAuthority = [...fresh.data.toldAuthority, who];
+          return true;
+        });
       }
     }
   }
 
-  /** A row's job in words, its employer loaded by path at the act. */
-  private async jobWords(row: Hire): Promise<{ noun: string; organizationLabel: string }> {
-    const organization = await organizationAt(row.organization);
+  /** A seat's job in words, its employer loaded by path at the act. */
+  private async jobWords(row: HireRow): Promise<{ noun: string; organizationLabel: string }> {
+    const organization = await organizationAt(row.hire.organization);
     if (organization === null || !MixinApi.isOrganization(organization)) {
-      return { noun: row.position, organizationLabel: row.organization };
+      return { noun: row.seat.position, organizationLabel: row.hire.organization };
     }
-    const position = organization.getPosition(row.position);
+    const position = organization.getPosition(row.seat.position);
     return {
-      noun: position ? nounOf(position) : row.position,
+      noun: position ? nounOf(position) : row.seat.position,
       organizationLabel: EmploymentApi.organizationLabel(organization),
     };
-  }
-
-  /**
-   * ⭐ The application counter (D1, `ModerationLogic.append`'s shape):
-   * seeded from the top row on first use, then claimed synchronously, so
-   * two filings in one moment never share a number. A memo, never a warm —
-   * a reload re-seeds from the record.
-   */
-  private hireTop: number | null = null;
-
-  private async claimHire(): Promise<number> {
-    if (this.hireTop === null) {
-      const top = await Hire.find<Hire>({}, { sort: { n: -1 }, limit: 1 });
-      if (this.hireTop === null) this.hireTop = top[0]?.n ?? 0;
-    }
-    this.hireTop += 1;
-    return this.hireTop;
   }
 
   /** See {@link EmploymentApi.applicationsMine}. */
   @CallSecurity(EmploymentApiCallers)
   public async applicationsMine(): Promise<readonly ApplicationLine[]> {
     const who = requireApplicant('applicationsMine').getIdentityPath() ?? '';
-    if (who === '') return [];
-    // ⭐ Only the reader's own rows — the query is the privacy.
-    const rows = await Hire.find<Hire>({ applicant: who }, { sort: { n: 1, _id: 1 } });
+    // ⭐ Only the reader's own hires — the query is the privacy.
     const out: ApplicationLine[] = [];
-    for (const row of rows) {
-      if (row.ad === null) continue; // a direct appointment is no application
-      let line = out.find((l) => l.n === row.n);
-      if (!line) {
-        line = { n: row.n, adTitle: row.adTitle, jobs: [] };
-        out.push(line);
-      }
-      (line.jobs as { noun: string; organizationLabel: string; state: string }[]).push({
-        ...(await this.jobWords(row)),
-        state: row.stateWords(),
-      });
+    for (const hire of await hiresOfApplicant(who)) {
+      if (hire.data.ad === undefined) continue; // a direct appointment is no application
+      const jobs: { noun: string; organizationLabel: string; state: string }[] = [];
+      for (const row of rowsOf([hire])) jobs.push({ ...(await this.jobWords(row)), state: stateWords(row.seat) });
+      out.push({ n: hire.data.n, adTitle: hire.data.adTitle, jobs });
     }
     return out;
   }
@@ -3562,42 +3739,56 @@ export class EmploymentLogic extends ApiLogic {
   public async withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
     const applicant = requireApplicant('withdraw');
     const who = applicant.getIdentityPath() ?? '';
-    let rows = who === '' ? [] : await Hire.find<Hire>({ applicant: who, state: 'waiting' }, { sort: { n: 1, _id: 1 } });
+    const organizations = (await hiresOfApplicant(who)).map((h) => h.organization);
+    return inHireTurns(organizations, () => this.withdrawWithin(who, which));
+  }
+
+  /** The withdrawal itself, inside the applicant's organizations' turns (re-read there). */
+  private async withdrawWithin(who: string, which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
+    let rows = rowsOf(await hiresOfApplicant(who)).filter((r) => r.hire.data.ad !== undefined && r.seat.state === 'waiting');
     const asked = (which.application ?? '').trim();
     if (asked !== '') {
       if (/^\d+$/.test(asked)) {
-        rows = rows.filter((r) => r.n === Number(asked));
+        rows = rows.filter((r) => r.hire.data.n === Number(asked));
       } else {
-        // An application named by its ad's title, among your own waiting ones.
-        const byN = [...new Map(rows.map((r) => [r.n, r])).values()];
+        // An application named by its ad's title, among your own waiting
+        // ones — one waiting application per ad, so an ad names one filing.
+        const byAd = [...new Map(rows.map((r) => [r.hire.data.ad ?? '', r])).values()];
         const named = GrammarApi.nameAmong(
           asked,
-          byN.map((r) => ({ value: r.n, keywords: [r.adTitle.toLowerCase()], title: r.adTitle })),
+          byAd.map((r) => ({ value: r.hire.data.ad ?? '', keywords: [r.hire.data.adTitle.toLowerCase()], title: r.hire.data.adTitle })),
         );
         if (named.kind === 'tie') {
           // ⭐ A tie refuses, numbered — never every tied application
           // withdrawn at once (the `job apply` tie's row and shape).
           const ads: string[] = [];
-          for (const n of named.tie) {
-            const jobs: string[] = [];
-            for (const r of rows.filter((x) => x.n === n)) {
-              const words = await this.jobWords(r);
-              jobs.push(`${words.noun} at ${words.organizationLabel}`);
+          for (const ad of named.tie) {
+            for (const path of [...new Set(rows.filter((x) => x.hire.data.ad === ad).map((x) => x.hire.path))]) {
+              const mine = rows.filter((x) => x.hire.path === path);
+              const jobs: string[] = [];
+              for (const r of mine) {
+                const words = await this.jobWords(r);
+                jobs.push(`${words.noun} at ${words.organizationLabel}`);
+              }
+              ads.push(`${String(mine[0]!.hire.data.n)}  ${mine[0]!.hire.data.adTitle} — ${jobs.join(', ')}`);
             }
-            ads.push(`${String(n)}  ${byN.find((r) => r.n === n)?.adTitle ?? ''} — ${jobs.join(', ')}`);
           }
           return { ok: false, reason: 'hiring-ad-ambiguous', facts: { what: asked, ads: ads.join('; ') } };
         }
-        rows = rows.filter((r) => named.kind === 'one' && r.n === named.one);
+        rows = rows.filter((r) => named.kind === 'one' && r.hire.data.ad === named.one);
       }
     }
     const position = (which.position ?? '').trim();
     if (position !== '') {
-      const kept: Hire[] = [];
+      const kept: HireRow[] = [];
       for (const row of rows) {
         const words = await this.jobWords(row);
         const named = GrammarApi.nameAmong(position, [
-          { value: row, keywords: [row.position, row.position.replace(/-/g, ' '), words.noun.toLowerCase()], title: words.noun },
+          {
+            value: row,
+            keywords: [row.seat.position, row.seat.position.replace(/-/g, ' '), words.noun.toLowerCase()],
+            title: words.noun,
+          },
         ]);
         if (named.kind === 'one') kept.push(row);
       }
@@ -3607,137 +3798,176 @@ export class EmploymentLogic extends ApiLogic {
       const what = [asked, position].filter((w) => w !== '').join(' ');
       return { ok: false, reason: 'hiring-nothing-waiting', facts: what === '' ? {} : { what } };
     }
+    // ⭐ The number is the organization's (paths D7): two of your
+    // applications may share it — refused, each named, never both.
+    const hires = [...new Set(rows.map((r) => r.hire.path))];
+    if (/^\d+$/.test(asked) && hires.length > 1) {
+      const applications: string[] = [];
+      for (const path of hires) {
+        const row = rows.find((r) => r.hire.path === path)!;
+        applications.push(`${asked} at ${(await this.jobWords(row)).organizationLabel} (through ${row.hire.data.adTitle})`);
+      }
+      return { ok: false, reason: 'hiring-application-yours-ambiguous', facts: { n: asked, applications: applications.join('; ') } };
+    }
     const at = WorldClockApi.getNow().rawValue();
     const withdrawn: { n: number; adTitle: string; jobs: { noun: string; organizationLabel: string }[] }[] = [];
+    const touched = new Map<string, KeptHire>();
     for (const row of rows) {
-      row.state = 'withdrawn';
-      row.decidedAt = at;
-      row.decidedBy = who;
-      await row.save();
-      let entry = withdrawn.find((w) => w.n === row.n);
+      row.seat.state = 'withdrawn';
+      row.seat.decidedAt = at;
+      row.seat.decidedBy = who;
+      touched.set(row.hire.path, row.hire);
+      let entry = withdrawn.find((w) => w.n === row.hire.data.n && w.adTitle === row.hire.data.adTitle);
       if (!entry) {
-        entry = { n: row.n, adTitle: row.adTitle, jobs: [] };
+        entry = { n: row.hire.data.n, adTitle: row.hire.data.adTitle, jobs: [] };
         withdrawn.push(entry);
       }
       entry.jobs.push(await this.jobWords(row));
     }
+    for (const hire of touched.values()) await saveHire(hire);
     return { ok: true, withdrawn };
   }
 
   /* ─────────────────── the authority's side (W3) ─────────────────── */
 
   /**
-   * ⭐ D4's memo: every distinct `authorityKey` a waiting row carries, with
-   * the authority it names — filled by ONE query on first use and kept by
-   * this singleton's own writes (the `employeeRosters` shape: a memo, never
-   * a warm, no boot entry). ⚠ A key whose last waiting row was decided
-   * stays until a reload: it costs one authority check and finds nothing.
-   */
-  private waitingKeys: Map<string, PrincipalRef> | null = null;
-
-  private async waitingAuthorities(): Promise<Map<string, PrincipalRef>> {
-    if (this.waitingKeys === null) {
-      const keys = new Map<string, PrincipalRef>();
-      for (const row of await Hire.find<Hire>({ state: 'waiting' })) {
-        if (row.authority !== null && row.authorityKey !== '') keys.set(row.authorityKey, row.authority);
-      }
-      if (this.waitingKeys === null) this.waitingKeys = keys;
-    }
-    return this.waitingKeys;
-  }
-
-  /** A waiting row was written: its key joins the memo (if the memo is filled). */
-  private rememberWaiting(row: Hire): void {
-    if (row.authority !== null && row.authorityKey !== '') this.waitingKeys?.set(row.authorityKey, row.authority);
-  }
-
-  /**
    * ⭐⭐ **The gate, always live** (D4): of `rows`, the ones whose job the
    * `reader` appoints for NOW — `holdsAuthority(reader,
    * organization.getAppointingAuthority())` on each loaded organization,
-   * asked once per organization. A row's stored authority finds
-   * candidates; it never admits one. A direct appointment's row (no ad) is
-   * no application and is never read here.
+   * asked once per organization. A seat's stored authority finds
+   * candidates; it never admits one. A direct appointment (no ad) is no
+   * application and is never read here.
    */
-  private async rowsReaderAppoints(reader: Stuff, rows: readonly Hire[]): Promise<Hire[]> {
+  private async rowsReaderAppoints(reader: Stuff, rows: readonly HireRow[]): Promise<HireRow[]> {
     const verdicts = new Map<string, boolean>();
-    const out: Hire[] = [];
+    const out: HireRow[] = [];
     for (const row of rows) {
-      if (row.ad === null) continue;
-      let allowed = verdicts.get(row.organization);
+      if (row.hire.data.ad === undefined) continue;
+      let allowed = verdicts.get(row.hire.organization);
       if (allowed === undefined) {
-        const organization = await organizationAt(row.organization);
+        const organization = await organizationAt(row.hire.organization);
         allowed =
           organization !== null &&
           MixinApi.isOrganization(organization) &&
           (await holdsAuthorityImpl(reader, organization.getAppointingAuthority()));
-        verdicts.set(row.organization, allowed);
+        verdicts.set(row.hire.organization, allowed);
       }
       if (allowed) out.push(row);
     }
     return out;
   }
 
-  /** The waiting rows `reader` appoints for — by organization (`at`), or every key they hold (D4). */
-  private async waitingFor(reader: Stuff, organizationPath?: string): Promise<Hire[]> {
-    let candidates: Hire[];
+  /**
+   * The waiting seats `reader` appoints for — by organization (`at`), or
+   * every authority they hold among the hires still awaiting one (D4: one
+   * indexed read of the `awaiting` card, each distinct authority asked once).
+   */
+  private async waitingFor(reader: Stuff, organizationPath?: string): Promise<HireRow[]> {
+    let candidates: HireRow[];
     if (organizationPath !== undefined && organizationPath !== '') {
-      // ⭐ By organization: a row whose authority was re-authored since
+      // ⭐ By organization: a seat whose authority was re-authored since
       // filing is still reachable here.
-      candidates = await Hire.find<Hire>({ organization: organizationPath, state: 'waiting' }, { sort: { n: 1, _id: 1 } });
+      candidates = rowsOf(await hiresOfOrganization(organizationPath)).filter((r) => r.seat.state === 'waiting');
     } else {
+      const awaiting = rowsOf((await DocumentApi.findKept(HIRE_KIND, 'awaiting', { min: '' })).map(keptHireOf)).filter(
+        (r) => r.seat.state === 'waiting',
+      );
+      const held = new Map<string, boolean>();
       candidates = [];
-      for (const [key, ref] of await this.waitingAuthorities()) {
-        if (!(await holdsAuthorityImpl(reader, ref))) continue;
-        candidates.push(...(await Hire.find<Hire>({ authorityKey: key, state: 'waiting' }, { sort: { n: 1, _id: 1 } })));
+      for (const row of awaiting) {
+        let holds = held.get(row.seat.authorityKey);
+        if (holds === undefined) {
+          holds = row.seat.authority !== null && (await holdsAuthorityImpl(reader, row.seat.authority));
+          held.set(row.seat.authorityKey, holds);
+        }
+        if (holds) candidates.push(row);
       }
     }
     return this.rowsReaderAppoints(reader, candidates);
+  }
+
+  /** The rows grouped by their hire, in order: organization label, then number. */
+  private async byHire(rows: readonly HireRow[]): Promise<HireRow[][]> {
+    const groups = new Map<string, HireRow[]>();
+    for (const row of rows) groups.set(row.hire.path, [...(groups.get(row.hire.path) ?? []), row]);
+    return [...groups.values()].sort(
+      (a, b) => a[0]!.hire.organization.localeCompare(b[0]!.hire.organization) || a[0]!.hire.data.n - b[0]!.hire.data.n,
+    );
   }
 
   /** See {@link EmploymentApi.applicationsAwaiting}. */
   @CallSecurity(EmploymentApiCallers)
   public async applicationsAwaiting(organizationPath?: string): Promise<readonly WaitingApplication[]> {
     const reader = requireApplicant('applicationsAwaiting');
-    const rows = await this.waitingFor(reader, organizationPath);
     const now = WorldClockApi.getNow().rawValue();
-    const byN = new Map<number, Hire[]>();
-    for (const row of rows) byN.set(row.n, [...(byN.get(row.n) ?? []), row]);
     const out: WaitingApplication[] = [];
-    for (const n of [...byN.keys()].sort((a, b) => a - b)) {
-      const mine = byN.get(n)!;
-      const first = mine[0]!;
+    for (const mine of await this.byHire(await this.waitingFor(reader, organizationPath))) {
+      const first = mine[0]!.hire;
       const jobs: { noun: string; organizationLabel: string }[] = [];
       for (const row of mine) jobs.push(await this.jobWords(row));
-      out.push({ n, applicantName: first.applicantName, adTitle: first.adTitle, jobs, ago: agoWords(first.filedAt, now) });
+      out.push({
+        n: first.data.n,
+        applicantName: first.data.applicantName,
+        adTitle: first.data.adTitle,
+        jobs,
+        ago: agoWords(first.data.filedAt, now),
+      });
     }
     return out;
   }
 
-  /** The rows of application `asked` whose jobs `reader` appoints for (any state). */
-  private async applicationRowsFor(reader: Stuff, asked: string): Promise<{ n: number; rows: Hire[] }> {
+  /**
+   * The one hire application `asked` names that `reader` appoints for, and
+   * its rows they appoint for (any state) — `at` naming the organization
+   * when more than one keeps an application of that number (paths D7: the
+   * number is the organization's). The word is a path, or found among those
+   * organizations by a trailing part of the path (`GrammarApi.pathAmong`,
+   * the floor's `--in` rule), else by name.
+   */
+  private async applicationRowsFor(
+    reader: Stuff,
+    asked: string,
+    at?: string,
+  ): Promise<{ ok: true; hire: KeptHire; rows: HireRow[] } | AnyActRefusal> {
     const typed = asked.trim();
-    const n = /^\d+$/.test(typed) ? Number(typed) : NaN;
-    if (!Number.isFinite(n)) return { n: NaN, rows: [] };
-    const all = await Hire.find<Hire>({ n });
-    return { n, rows: await this.rowsReaderAppoints(reader, all) };
+    const notYours: AnyActRefusal = { ok: false, reason: 'hiring-not-yours', facts: { n: typed } };
+    if (!/^\d+$/.test(typed)) return notYours;
+    const all = (await DocumentApi.findKept(HIRE_KIND, 'n', { eq: Number(typed) })).map(keptHireOf);
+    const mine = await this.rowsReaderAppoints(reader, rowsOf(all));
+    // ⭐ None of the reader's: its existence is not theirs, whatever `at` says.
+    if (mine.length === 0) return notYours;
+    let organizations = [...new Set(mine.map((r) => r.hire.organization))].sort();
+    const word = (at ?? '').trim();
+    if (word !== '') {
+      let named = GrammarApi.pathAmong(word, organizations);
+      if (named.kind === 'none' && !word.startsWith('/')) named = EmploymentApi.organizationNamed(word, organizations);
+      if (named.kind === 'none') return { ok: false, reason: 'hiring-no-such-house', facts: { what: word, n: typed } };
+      organizations = named.kind === 'one' ? [named.one] : [...named.tie];
+    }
+    if (organizations.length > 1) {
+      const houses: string[] = [];
+      for (const path of organizations) houses.push((await this.jobWords(mine.find((r) => r.hire.organization === path)!)).organizationLabel);
+      return { ok: false, reason: 'hiring-application-ambiguous', facts: { n: typed, houses: GrammarApi.joinList(houses) } };
+    }
+    const rows = mine.filter((r) => r.hire.organization === organizations[0]);
+    return { ok: true, hire: rows[0]!.hire, rows };
   }
 
   /** See {@link EmploymentApi.applicationFor}. */
   @CallSecurity(EmploymentApiCallers)
-  public async applicationFor(asked: string): Promise<ApplicationRead | AnyActRefusal> {
+  public async applicationFor(asked: string, at?: string): Promise<ApplicationRead | AnyActRefusal> {
     const reader = requireApplicant('applicationFor');
-    const { n, rows } = await this.applicationRowsFor(reader, asked);
     // ⭐ An application with none of the reader's jobs on it reads exactly
     // as one that does not exist: its existence is not the reader's.
-    if (rows.length === 0) return { ok: false, reason: 'hiring-not-yours', facts: { n: asked.trim() } };
-    const first = rows[0]!;
+    const found = await this.applicationRowsFor(reader, asked, at);
+    if (!found.ok) return found;
+    const { hire, rows } = found;
     const jobs: { noun: string; organizationLabel: string; state: string }[] = [];
-    const answers: AnsweredQuestion[] = [...first.answers];
+    const answers: AnsweredQuestion[] = [...hire.data.answers];
     const asks = new Set(answers.map((a) => a.ask));
     for (const row of rows) {
-      jobs.push({ ...(await this.jobWords(row)), state: row.stateWords() });
-      for (const a of row.supplement) {
+      jobs.push({ ...(await this.jobWords(row)), state: stateWords(row.seat) });
+      for (const a of row.seat.supplement) {
         if (asks.has(a.ask)) continue;
         asks.add(a.ask);
         answers.push(a);
@@ -3745,10 +3975,10 @@ export class EmploymentLogic extends ApiLogic {
     }
     return {
       ok: true,
-      n,
-      applicantName: first.applicantName,
-      adTitle: first.adTitle,
-      ago: agoWords(first.filedAt, WorldClockApi.getNow().rawValue()),
+      n: hire.data.n,
+      applicantName: hire.data.applicantName,
+      adTitle: hire.data.adTitle,
+      ago: agoWords(hire.data.filedAt, WorldClockApi.getNow().rawValue()),
       jobs,
       answers,
     };
@@ -3756,11 +3986,31 @@ export class EmploymentLogic extends ApiLogic {
 
   /** See {@link EmploymentApi.decline}. */
   @CallSecurity(EmploymentApiCallers)
-  public async decline(asked: string, how: { position?: string; note?: string }): Promise<Declined | AnyActRefusal> {
+  public async decline(
+    asked: string,
+    how: { position?: string; note?: string; at?: string },
+  ): Promise<Declined | AnyActRefusal> {
     const reader = requireApplicant('decline');
-    const { rows } = await this.applicationRowsFor(reader, asked);
-    if (rows.length === 0) return { ok: false, reason: 'hiring-not-yours', facts: { n: asked.trim() } };
-    let chosen = rows;
+    const found = await this.applicationRowsFor(reader, asked, how.at);
+    if (!found.ok) return found;
+    // The decision and its write share the organization's turn, the hire
+    // re-read inside it (paths D7).
+    return inHireTurns([found.hire.organization], async () => {
+      const fresh = await hireAt(found.hire.path);
+      if (fresh === null) return { ok: false, reason: 'hiring-not-yours', facts: { n: asked.trim() } };
+      const keys = new Set(found.rows.map((r) => r.seat.position));
+      return this.declineWithin(reader, asked, rowsOf([fresh]).filter((r) => keys.has(r.seat.position)), how);
+    });
+  }
+
+  /** The decline itself, on the rows the reader appoints for, inside the organization's turn. */
+  private async declineWithin(
+    reader: Stuff,
+    asked: string,
+    rows: readonly HireRow[],
+    how: { position?: string; note?: string },
+  ): Promise<Declined | AnyActRefusal> {
+    let chosen = [...rows];
     const position = (how.position ?? '').trim();
     if (position !== '') {
       chosen = [];
@@ -3769,7 +4019,7 @@ export class EmploymentLogic extends ApiLogic {
         const w = await this.jobWords(row);
         words.push(w);
         const named = GrammarApi.nameAmong(position, [
-          { value: row, keywords: [row.position, row.position.replace(/-/g, ' '), w.noun.toLowerCase()], title: w.noun },
+          { value: row, keywords: [row.seat.position, row.seat.position.replace(/-/g, ' '), w.noun.toLowerCase()], title: w.noun },
         ]);
         if (named.kind === 'one') chosen.push(row);
       }
@@ -3777,11 +4027,11 @@ export class EmploymentLogic extends ApiLogic {
         return {
           ok: false,
           reason: 'hiring-no-such-job',
-          facts: { what: position, ad: rows[0]!.adTitle, jobs: GrammarApi.joinList(words.map((w) => w.noun)) },
+          facts: { what: position, ad: rows[0]?.hire.data.adTitle ?? '', jobs: GrammarApi.joinList(words.map((w) => w.noun)) },
         };
       }
     }
-    const waiting = chosen.filter((r) => r.state === 'waiting');
+    const waiting = chosen.filter((r) => r.seat.state === 'waiting');
     if (waiting.length === 0) {
       return {
         ok: false,
@@ -3789,35 +4039,35 @@ export class EmploymentLogic extends ApiLogic {
         facts: { n: asked.trim(), ...(position !== '' ? { what: position } : {}) },
       };
     }
+    const hire = waiting[0]!.hire;
     const at = WorldClockApi.getNow().rawValue();
     const note = (how.note ?? '').trim();
     const by = reader.getIdentityPath() ?? '';
-    const applicant = waiting[0]!.applicant;
-    const body = liveBodyOf(applicant);
+    const body = liveBodyOf(hire.data.applicant);
     const jobs: { noun: string; organizationLabel: string }[] = [];
     for (const row of waiting) jobs.push(await this.jobWords(row));
     if (body !== null) {
       const worded = await CommandApi.wordReason('hiring-declined-notice', {
-        ad: waiting[0]!.adTitle,
+        ad: hire.data.adTitle,
         jobs: jobsInWords(jobs),
         ...(note !== '' ? { note } : {}),
       });
       if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
     }
     for (const row of waiting) {
-      row.state = 'declined';
-      row.decidedAt = at;
-      row.decidedBy = by || null;
-      row.note = note !== '' ? note : null;
-      row.toldApplicant = body !== null;
-      await row.save();
+      row.seat.state = 'declined';
+      row.seat.decidedAt = at;
+      row.seat.decidedBy = by || null;
+      row.seat.note = note !== '' ? note : null;
+      row.seat.toldApplicant = body !== null;
     }
-    return { ok: true, applicantName: waiting[0]!.applicantName, jobs };
+    await saveHire(hire);
+    return { ok: true, applicantName: hire.data.applicantName, jobs };
   }
 
   /**
-   * See {@link EmploymentApi.owedHiringNotices}. ⭐ Once each, persisted on
-   * the row (D5): the applicant's decided jobs not yet told (an appointment,
+   * See {@link EmploymentApi.owedHiringNotices}. ⭐ Once each, filed on the
+   * hire (D5): the applicant's decided seats not yet told (an appointment,
    * an admission, a decline with its note), then ONE count of the
    * applications waiting on jobs this person appoints for that they have
    * not been told of. Reading marks them told.
@@ -3832,21 +4082,21 @@ export class EmploymentLogic extends ApiLogic {
     };
 
     // The applicant's side: decided, not yet told.
-    const owed = (await Hire.find<Hire>({ applicant: identityPath, toldApplicant: false }, { sort: { n: 1, _id: 1 } })).filter(
-      (r) => r.state === 'appointed' || r.state === 'declined',
+    const owed = rowsOf(await hiresOfApplicant(identityPath)).filter(
+      (r) => !r.seat.toldApplicant && (r.seat.state === 'appointed' || r.seat.state === 'declined'),
     );
-    const declines = new Map<string, Hire[]>();
+    const declines = new Map<string, HireRow[]>();
     for (const row of owed) {
-      if (row.state === 'declined') {
-        const key = `${String(row.n)}\u0000${row.note ?? ''}`;
+      if (row.seat.state === 'declined') {
+        const key = `${row.hire.path}\u0000${row.seat.note ?? ''}`;
         declines.set(key, [...(declines.get(key) ?? []), row]);
         continue;
       }
       // ⭐ An appointment that has since ended is history, not news.
-      if (row.endedAt === null || row.endedAt === undefined) {
-        const organization = await organizationAt(row.organization);
+      if (row.seat.endedAt === null || row.seat.endedAt === undefined) {
+        const organization = await organizationAt(row.hire.organization);
         const seat =
-          organization !== null && MixinApi.isOrganization(organization) ? organization.getPosition(row.position) : undefined;
+          organization !== null && MixinApi.isOrganization(organization) ? organization.getPosition(row.seat.position) : undefined;
         const words = await this.jobWords(row);
         await say(
           seat?.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
@@ -3859,27 +4109,38 @@ export class EmploymentLogic extends ApiLogic {
     for (const rows of declines.values()) {
       const jobs: { noun: string; organizationLabel: string }[] = [];
       for (const row of rows) jobs.push(await this.jobWords(row));
-      const note = rows[0]!.note ?? '';
+      const note = rows[0]!.seat.note ?? '';
       await say('hiring-declined-notice', {
-        ad: rows[0]!.adTitle,
+        ad: rows[0]!.hire.data.adTitle,
         jobs: jobsInWords(jobs),
         ...(note !== '' ? { note } : {}),
       });
     }
-    for (const row of owed) {
-      row.toldApplicant = true;
-      await row.save();
+    for (const path of new Set(owed.map((r) => r.hire.path))) {
+      const told = new Set(owed.filter((r) => r.hire.path === path).map((r) => r.seat.position));
+      await amendHire(path, (fresh) => {
+        let changed = false;
+        for (const seat of fresh.data.seats) {
+          if (!told.has(seat.position) || seat.toldApplicant) continue;
+          seat.toldApplicant = true;
+          changed = true;
+        }
+        return changed;
+      });
     }
 
     // The authority's side: one count of what waits on their jobs, untold.
     const body = StuffApi.findByIdentityPath<Stuff>(identityPath).find((b) => !b.isDestroyed());
     if (body !== undefined) {
-      const untold = (await this.waitingFor(body)).filter((r) => !r.toldAuthority.includes(identityPath));
-      const count = new Set(untold.map((r) => r.n)).size;
-      if (count > 0) await say('hiring-waiting-notice', { count });
-      for (const row of untold) {
-        row.toldAuthority = [...row.toldAuthority, identityPath];
-        await row.save();
+      const untold = (await this.waitingFor(body)).filter((r) => !r.hire.data.toldAuthority.includes(identityPath));
+      const hires = new Set(untold.map((r) => r.hire.path));
+      if (hires.size > 0) await say('hiring-waiting-notice', { count: hires.size });
+      for (const path of hires) {
+        await amendHire(path, (fresh) => {
+          if (fresh.data.toldAuthority.includes(identityPath)) return false;
+          fresh.data.toldAuthority = [...fresh.data.toldAuthority, identityPath];
+          return true;
+        });
       }
     }
     return out;
@@ -3960,7 +4221,7 @@ export class EmploymentLogic extends ApiLogic {
     if (organization === null || !MixinApi.isOrganization(organization)) return [];
     if (organization.getPosition(positionKey) === undefined) return [];
     const held = await this.seatHolders(organization as unknown as OrganizationStuff, positionKey);
-    return [...held.rows.map((r) => r.applicant), ...held.live];
+    return [...held.rows.map((r) => r.hire.data.applicant), ...held.live];
   }
 
   /**
@@ -3970,17 +4231,16 @@ export class EmploymentLogic extends ApiLogic {
    * and the live holders who have no row (holders from before the record),
    * by identity path.
    */
-  private async seatHolders(organization: OrganizationStuff, positionKey: string): Promise<{ rows: Hire[]; live: string[] }> {
+  private async seatHolders(organization: OrganizationStuff, positionKey: string): Promise<{ rows: HireRow[]; live: string[] }> {
     const path = organization.getOrganizationPath();
-    const found = await Hire.find<Hire>(
-      { organization: path, position: positionKey, state: 'appointed', endedAt: null },
-      { sort: { decidedAt: 1 } },
-    );
+    const found = rowsOf(await hiresOfOrganization(path))
+      .filter((r) => r.seat.position === positionKey && r.seat.state === 'appointed' && (r.seat.endedAt ?? null) === null)
+      .sort((a, b) => (a.seat.decidedAt ?? 0) - (b.seat.decidedAt ?? 0));
     const seen = new Set<string>();
-    const rows: Hire[] = [];
+    const rows: HireRow[] = [];
     for (const row of found) {
-      if (seen.has(row.applicant)) continue;
-      seen.add(row.applicant);
+      if (seen.has(row.hire.data.applicant)) continue;
+      seen.add(row.hire.data.applicant);
       rows.push(row);
     }
     const live = organization.holdersOf(positionKey).filter((key) => !seen.has(key));
@@ -3999,13 +4259,13 @@ export class EmploymentLogic extends ApiLogic {
     const out: RosterMember[] = [];
     for (const row of held.rows) {
       const wants: string[] = [];
-      for (const a of [...row.answers, ...row.supplement]) {
+      for (const a of [...row.hire.data.answers, ...row.seat.supplement]) {
         if (a.kind !== 'any-of') continue;
         for (const w of a.answer.split(',').map((x) => x.trim())) if (w !== '' && !wants.includes(w)) wants.push(w);
       }
       out.push({
-        name: row.applicantName,
-        since: sinceWords(row.decidedAt ?? row.filedAt, now),
+        name: row.hire.data.applicantName,
+        since: sinceWords(row.seat.decidedAt ?? row.hire.data.filedAt, now),
         wants: wants.length > 0 ? wants.join(', ') : null,
       });
     }

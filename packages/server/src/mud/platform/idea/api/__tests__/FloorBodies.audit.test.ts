@@ -117,6 +117,12 @@ function rigStore(docs: Record<string, { kind: string; data?: Record<string, unk
   vi.spyOn(proto() as never, 'refile' as never).mockImplementation((async (_b: Body, bill: BillRecord) => {
     filed.push(bill);
   }) as never);
+  // A new bill is numbered by the kept transport (paths D3): recorded the same way.
+  vi.spyOn(DocumentApi, 'fileKept').mockImplementation((async (_kind: string, _parent: string, data: Record<string, unknown>) => {
+    const n = filed.length + 1;
+    filed.push({ ...(data as unknown as BillRecord), n });
+    return { path: `${_parent}/bills/${String(n)}`, n };
+  }) as never);
   vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
   vi.spyOn(SubjectApi, 'makeFor').mockResolvedValue(undefined as never);
   return filed;

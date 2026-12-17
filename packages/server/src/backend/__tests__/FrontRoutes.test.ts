@@ -40,6 +40,7 @@ import { withSaveMany } from "../../mud/lib/persistence/__tests__/pm-fake";
 import { Document } from "../../mud/lib/persistence/Document";
 import { makeStuffAtPath } from "../../mud/lib/security/__tests__/test-setup";
 import type { StoredDocument } from "../../mud/lib/document/StoredDocument";
+import { installKeptFake, type KeptFake } from "../../mud/lib/document/__tests__/kept-fake";
 import type { Stuff } from "../../mud/lib/stuff/Stuff";
 
 const SHOW: FrontShow = {
@@ -351,6 +352,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
   let store: Map<string, Doc[]>;
   let ads: Record<string, Record<string, unknown>>;
   let founder: Person;
+  let kept: KeptFake;
 
   const col = (c: string): Doc[] => {
     if (!store.has(c)) store.set(c, []);
@@ -408,6 +410,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
       withSaveMany({ save, find, findById, delete: vi.fn(), isConnected: () => true }) as unknown as PersistenceManager,
     );
     Document.setMarshallerResolver(() => undefined, async () => undefined);
+    kept = installKeptFake();
 
     ads = {
       [GUILD_AD]: {
@@ -507,7 +510,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     await file(marisol, ["show moderator", "OBSIDIAN-ANSWER", ""]);
     await file(thaddeus, ["constable", "TANGERINE-ANSWER", ""]);
     await file(ondine, ["constable", "VERMILION-ANSWER", ""]);
-    const n = (who: string): string => String(col("hires").find((r) => r.applicantName === who)!.n);
+    const n = (who: string): string => String(kept.rows().find((r) => r.applicantName === who)!.n);
     expect(await as(founder, () => EmploymentApi.decline(n("Marisol"), { note: "NOTE-CORAL-DECLINE" }))).toMatchObject({ ok: true });
     const guild = StuffApi.findByTemplatePath(GUILD) as unknown as OrganizationRow;
     const constabulary = StuffApi.findByTemplatePath(CONSTABULARY) as unknown as OrganizationRow;

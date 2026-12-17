@@ -180,6 +180,37 @@ const SUBJECT_WRITE_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/Su
 const ENACTMENT_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic');
 
 /**
+ * ⭐⭐ **Who keeps each kept kind** (paths D3) — closed: each `filed: kept`
+ * kind names the ONE engine module that files and reads it. The engine's
+ * keepers of record kinds (code that ships with its logic), never things
+ * the world creates: a second court, guild or board adds no entry.
+ */
+const KEPT_KEEPERS: Readonly<Record<string, string>> = {
+  bill: '/platform/idea/api/FloorLogic#FloorLogic',
+  election: '/platform/idea/api/FloorLogic#FloorLogic',
+  hire: '/platform/idea/api/EmploymentLogic#EmploymentLogic',
+  case: '/platform/idea/api/CourtLogic#CourtLogic',
+  vote: '/platform/idea/api/VoteLogic#VoteLogic',
+  group: '/platform/idea/api/GroupLogic#GroupLogic',
+  gig: '/platform/idea/api/ContractLogic#ContractLogic',
+  'local-law': '/platform/idea/api/AppLogic#AppLogic',
+};
+
+/**
+ * The kept doors' gate: the caller is the keeper of the kind it names
+ * (every kept static takes the kind first). Checked at the Api face, where
+ * the calling module is known — inside the logic every caller is this Api.
+ */
+const KEPT_CALLERS = SecurityPolicies.AnyOf(
+  ...Object.entries(KEPT_KEEPERS).map(([kind, keeper]) =>
+    SecurityPolicies.AllOf(
+      SecurityPolicies.FromModule(keeper),
+      SecurityPolicies.Custom((_caller, _target, _method, args) => args?.[0] === kind, `KeptKind(${kind})`),
+    ),
+  ),
+);
+
+/**
  * A screen reading what it shows — the display itself, for itself
  * (`saveBerth`'s relational shape): the reader is the person who showed it,
  * fixed at `show`, so another's code cannot make a screen read for it.
@@ -409,23 +440,52 @@ export class DocumentApi {
   }
 
   /**
-   * ⚠⚠ **A body's books** (bodies plan B8, D132) — file (or file again)
-   * record `n` of a `filed: body` kind (`bill`, `election`) in the body at
-   * `bodyPath`. The path is DERIVED, never passed: `<body>/<kind>s/<n>`, or
-   * `<body>/<kind>s/<house>/<n>` for a record kept by house, the house a key
-   * of the body's own declaration. The body must have its `body` document;
-   * the owner stamped is that document's. The kind's `ledger` refuses any
-   * change but growth. A member files, the body keeps it; the plain `save`
-   * refuses the kind (`document-filed`). Gated to the floor's logic.
+   * ⚠⚠ **File a kept record** (paths S3, D3) — a record its keeper keeps
+   * under its owner's path: a body's bill or election, an organization's
+   * hire. The kind must be declared `filed: kept`, and ONLY that kind's
+   * keeper module may call ({@link KEPT_KEEPERS}). The path is DERIVED,
+   * never passed: `<parent>/<folder>[/<house>]/<n>` for a numbered record
+   * (`folder` defaults to `<kind>s`, `house` a sub-folder), or
+   * `<parent>/<leaf>` for a named one. `n: 'next'` takes the next number
+   * under the folder from the one sequencer — inside the folder's turn, so
+   * two filings in one moment never share a number; a number files the
+   * record again there. A numbered record carries its number as `n`. The
+   * owner stamped is the title holder of `parentPath`; the kind's `ledger`
+   * refuses any change but growth; the plain `save` refuses the kind.
+   * Answers the path and the number (null for a named record).
    */
-  @CallSecurity(ENACTMENT_CALLERS)
-  static fileInBody(
-    bodyPath: string,
+  @CallSecurity(KEPT_CALLERS)
+  static fileKept(
     kind: string,
+    parentPath: string,
     data: Record<string, unknown>,
-    where: { n: number; house?: string },
-  ): Promise<string> {
-    return logic().fileInBody(bodyPath, kind, data, where);
+    where: { folder?: string; n?: 'next' | number; leaf?: string; house?: string },
+  ): Promise<{ path: string; n: number | null }> {
+    return logic().fileKept(kind, parentPath, data, where);
+  }
+
+  /**
+   * ⚠ **Read a kept record as its keeper** (paths S3) — the record of
+   * `kind` at `path`, whoever is reading; null when there is none or the
+   * path holds another kind. Not `read`: `read` asks the viewer's readers,
+   * this asks nothing and admits only the kind's keeper, who projects what
+   * the viewer may see.
+   */
+  @CallSecurity(KEPT_CALLERS)
+  static readKept(kind: string, path: string): Promise<StoredDocument | null> {
+    return logic().readKept(kind, path);
+  }
+
+  /** ⚠ **Every kept record of `kind` under `parentPath`**, as its keeper reads them (see {@link readKept}). */
+  @CallSecurity(KEPT_CALLERS)
+  static listKept(kind: string, parentPath: string): Promise<StoredDocument[]> {
+    return logic().listKept(kind, parentPath);
+  }
+
+  /** ⚠ **The kept records of `kind` found by one card key** (`findByKey`'s query), as their keeper reads them. */
+  @CallSecurity(KEPT_CALLERS)
+  static findKept(kind: string, key: string, q: DocumentKeyQuery): Promise<StoredDocument[]> {
+    return logic().findKept(kind, key, q);
   }
 
   /**

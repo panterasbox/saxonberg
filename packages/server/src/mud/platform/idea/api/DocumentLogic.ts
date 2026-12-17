@@ -1192,44 +1192,111 @@ async function saveToRegisterImpl(
   await writeDocument({ kind: kind, path, owner: owner, data: data, by: 'register' });
 }
 
-/** The kind a body that legislates is declared as (bodies plan B1). */
-const BODY_KIND = 'body';
+/** One path segment a kept record's folder, house or leaf may be. */
+const KEPT_SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
 
 /**
- * ⚠⚠ **A body's books** (bodies D132) — everything it refuses, it refuses
- * structurally: the body is a `body` document at `bodyPath`; the kind is
- * one declared `filed: body`; the path is derived from the body's own path,
- * the kind and the number (and a house the body itself declares); the
- * owner is the body document's. Nothing the caller passes can aim the write
- * outside the body's own branch.
+ * The writes under each kept folder, in turn — the one sequencer's lock
+ * (paths D3, S4): a number is taken from the store INSIDE the folder's
+ * turn and the record written before the turn ends, so two filings in one
+ * moment never share a number, and a folder the nightly reset emptied
+ * numbers from 1 again (nothing is remembered between turns).
  */
-async function fileInBodyImpl(
-  bodyPath: string,
+const keptFolders = new SerialQueue();
+
+/** The highest record number filed directly under `folder` — 0 for none. */
+async function highestKeptUnder(folder: string): Promise<number> {
+  let top = 0;
+  for (const doc of await documentsUnder(folder)) {
+    const leaf = doc.getPath().slice(folder.length + 1);
+    if (/^\d+$/.test(leaf)) top = Math.max(top, Number(leaf));
+  }
+  return top;
+}
+
+/** The stamp a kept record carries: the title holder of the path it is kept under. */
+async function keptOwnerOf(parentPath: string): Promise<string> {
+  const holder = await ParcelApi.ownerOf(parentPath);
+  if (holder === null) return parentPath;
+  return holder.kind === 'group' ? holderKeyOf(holder) : holder.templatePath;
+}
+
+/** `kind` declared `filed: kept`, or a thrown defect naming the door. */
+function keptKind(act: string, kind: string): DocumentKind {
+  const declared = kindNamed(kind);
+  if (declared?.filedBy() !== 'kept') throw new Error(`DocumentApi.${act}: ${kind} is not a kept kind (filed: kept)`);
+  return declared;
+}
+
+/**
+ * ⚠⚠ **The kept transport** (paths D3, S3) — a record its keeper keeps
+ * under its owner's path. Every refusal is structural: the kind must be
+ * declared `filed: kept` (and the Api face admits only that kind's keeper
+ * module); the path is DERIVED from `parentPath`, the kind and `where` —
+ * `<parent>/<folder>[/<house>]/<n>` for a numbered record (`folder`
+ * defaults to `<kind>s`), `<parent>/<leaf>` for a named one — never passed
+ * whole; the owner stamped is the title holder of `parentPath`. With
+ * `n: 'next'` the record takes the next number under its folder from the
+ * ONE sequencer (inside the folder's turn); with a number it is filed again
+ * at that number (the kind's `ledger` refuses anything but growth). A
+ * numbered record carries its own number as `n`.
+ */
+async function fileKeptImpl(
   kind: string,
+  parentPath: string,
   data: Record<string, unknown>,
-  where: { n: number; house?: string },
-): Promise<string> {
-  const body = await StoredDocument.findByPath(bodyPath);
-  if (body === null || body.getKind() !== BODY_KIND) {
-    throw new Error(`DocumentApi.fileInBody: ${bodyPath} holds no body`);
+  where: { folder?: string; n?: 'next' | number; leaf?: string; house?: string },
+): Promise<{ path: string; n: number | null }> {
+  keptKind('fileKept', kind);
+  const parent = barePath(parentPath);
+  if (!parent.startsWith('/') || parent === '/') {
+    throw new Error(`DocumentApi.fileKept: '${parentPath}' is not a path a record is kept under`);
   }
-  if (kindNamed(kind)?.filedBy() !== 'body') {
-    throw new Error(`DocumentApi.fileInBody: ${kind} is not a body-filed kind (filed: body)`);
-  }
-  if (!Number.isInteger(where.n) || where.n < 1) {
-    throw new Error(`DocumentApi.fileInBody: ${String(where.n)} is not a record number`);
-  }
-  let folder = `${bodyPath}/${kind}s`;
-  if (where.house !== undefined) {
-    const houses = (body.getData().houses ?? []) as Array<{ key?: unknown }>;
-    if (!/^[a-z]+$/.test(where.house) || !houses.some((h) => h.key === where.house)) {
-      throw new Error(`DocumentApi.fileInBody: '${where.house}' is not a house of the body ${bodyPath}`);
+  for (const segment of [where.folder, where.leaf, where.house]) {
+    if (segment !== undefined && !KEPT_SEGMENT.test(segment)) {
+      throw new Error(`DocumentApi.fileKept: '${segment}' is not one segment of a path`);
     }
-    folder = `${folder}/${where.house}`;
   }
-  const path = `${folder}/${where.n}`;
-  await writeDocument({ kind, path, owner: body.getOwner(), data, by: 'body' });
-  return path;
+  const owner = await keptOwnerOf(parent);
+  if (where.leaf !== undefined) {
+    if (where.n !== undefined || where.folder !== undefined || where.house !== undefined) {
+      throw new Error('DocumentApi.fileKept: a named record takes no number, folder or house');
+    }
+    const path = `${parent}/${where.leaf}`;
+    await keptFolders.run(path, () => writeDocument({ kind, path, owner, data, by: 'kept' }));
+    return { path, n: null };
+  }
+  const n = where.n;
+  if (n === undefined || (n !== 'next' && (!Number.isInteger(n) || n < 1))) {
+    throw new Error(`DocumentApi.fileKept: ${String(n)} is not a record number`);
+  }
+  const folder = [parent, where.folder ?? `${kind}s`, ...(where.house !== undefined ? [where.house] : [])].join('/');
+  return keptFolders.run(folder, async () => {
+    const number = n === 'next' ? (await highestKeptUnder(folder)) + 1 : n;
+    const path = `${folder}/${number}`;
+    await writeDocument({ kind, path, owner, data: { ...data, n: number }, by: 'kept' });
+    return { path, n: number };
+  });
+}
+
+/** See {@link DocumentApi.readKept}: the record at `path`, whoever is reading — null when none, or another kind. */
+async function readKeptImpl(kind: string, path: string): Promise<StoredDocument | null> {
+  keptKind('readKept', kind);
+  const doc = await StoredDocument.findByPath(barePath(path));
+  return doc !== null && doc.getKind() === kind ? doc : null;
+}
+
+/** See {@link DocumentApi.listKept}: every record of `kind` under `parentPath`, whoever is reading. */
+async function listKeptImpl(kind: string, parentPath: string): Promise<StoredDocument[]> {
+  keptKind('listKept', kind);
+  const parent = barePath(parentPath);
+  return (await documentsUnder(parent)).filter((d) => d.getKind() === kind && d.getPath() !== parent);
+}
+
+/** See {@link DocumentApi.findKept}: the records of `kind` found by one card key, whoever is reading. */
+async function findKeptImpl(kind: string, key: string, q: DocumentKeyQuery): Promise<StoredDocument[]> {
+  keptKind('findKept', kind);
+  return findByKeyImpl(kind, key, q);
 }
 
 /** Where every path's readers setting is filed — outside the branch it governs (D2). */
@@ -1305,6 +1372,9 @@ async function saveSubjectForImpl(path: string, data: Record<string, unknown>): 
     existing,
   });
 }
+
+/** The kind a body that legislates is declared as (bodies plan B1). */
+const BODY_KIND = 'body';
 
 /**
  * ⭐ The body a bill was filed in (`<body>/bills/<n>`), its name and its
@@ -1889,15 +1959,33 @@ export class DocumentLogic extends ApiLogic {
     return enactLawImpl(billPath, kind);
   }
 
-  /** See {@link DocumentApi.fileInBody}. */
+  /** See {@link DocumentApi.fileKept}. Rails in `fileKeptImpl`. */
   @CallSecurity(DocumentApiCallers)
-  public async fileInBody(
-    bodyPath: string,
+  public async fileKept(
     kind: string,
+    parentPath: string,
     data: Record<string, unknown>,
-    where: { n: number; house?: string },
-  ): Promise<string> {
-    return fileInBodyImpl(bodyPath, kind, data, where);
+    where: { folder?: string; n?: 'next' | number; leaf?: string; house?: string },
+  ): Promise<{ path: string; n: number | null }> {
+    return fileKeptImpl(kind, parentPath, data, where);
+  }
+
+  /** See {@link DocumentApi.readKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async readKept(kind: string, path: string): Promise<StoredDocument | null> {
+    return readKeptImpl(kind, path);
+  }
+
+  /** See {@link DocumentApi.listKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async listKept(kind: string, parentPath: string): Promise<StoredDocument[]> {
+    return listKeptImpl(kind, parentPath);
+  }
+
+  /** See {@link DocumentApi.findKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async findKept(kind: string, key: string, q: DocumentKeyQuery): Promise<StoredDocument[]> {
+    return findKeptImpl(kind, key, q);
   }
 
   /** See {@link DocumentApi.saveSubjectFor}. */

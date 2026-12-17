@@ -31,6 +31,7 @@ import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installRecordTestDb } from '../../persistence/__tests__/record-test-db';
 import type { Stuff } from '../../stuff/Stuff';
 import type { Employed } from '../../employment/Employed';
+import { installKeptFake } from '../../document/__tests__/kept-fake';
 
 const PRESS = '/compact/press';
 const GROUP_REF = 'managed:g-core';
@@ -77,6 +78,7 @@ function stubTitle(): void {
 
 describe('the publishing entitlement', () => {
   beforeEach(() => {
+    installKeptFake(); // an appointment files a hire (paths D7)
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
     CompactApi._resetOfficeRegistryRefForReload();
@@ -177,6 +179,7 @@ describe('the publishing entitlement', () => {
 
 describe('PublisherMixin', () => {
   beforeEach(() => {
+    installKeptFake(); // an appointment files a hire (paths D7)
     StuffApi.clearAll();
   });
 

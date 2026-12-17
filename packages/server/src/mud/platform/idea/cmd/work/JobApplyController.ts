@@ -99,18 +99,13 @@ export default class JobApplyController extends JobControllerBase<ApplyModel> {
 
     const filed = await EmploymentApi.fileApplication({ ad: adPath, jobs: ticked, answers });
     if (!filed.ok) return this.refuse(context, filed);
-    const parts = [
-      ...filed.joins.map((guild) => `to join ${guild}`),
-      ...JobApplyController.byEmployer(filed.jobs).map(([label, nouns]) => `for ${GrammarApi.joinList(nouns)} at ${label}`),
-    ];
-    MessageApi.scene(context.commandGiver)
-      .topic(TOPIC)
-      .toSelf(
-        Mml.text(
-          `Applied ${parts.join(' and ')}. You'll hear back here — \`job application\` shows where it stands.`,
-        ),
-      )
-      .send();
+    // ⭐ One line per house (paths D7): its number is the house's own.
+    const lines = filed.filed.map(
+      (a) =>
+        `Your application ${String(a.n)} to ${a.organizationLabel} is filed. ` +
+        `${GrammarApi.cap(a.reviewer)} will read it.`,
+    );
+    MessageApi.scene(context.commandGiver).topic(TOPIC).toSelf(Mml.text(lines.join('\n'))).send();
   }
 
   /**

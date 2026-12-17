@@ -148,13 +148,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumVotes]: { verb: 'wipe' },
   [Collections.GoogleProfiles]: { verb: 'wipe' },
   [Collections.Groups]: { verb: 'wipe' },
-  [Collections.Hires]: {
-    verb: 'keep',
-    because:
-      'a nightly reset must never lose an application, an outcome, a ' +
-      'decline\'s note or the record of who was appointed; the record is ' +
-      'the realm\'s, not the day\'s',
-  },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
   [Collections.Labor]: { verb: 'wipe' },

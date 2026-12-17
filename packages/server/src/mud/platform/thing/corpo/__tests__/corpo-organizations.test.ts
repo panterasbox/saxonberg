@@ -46,6 +46,7 @@ import type { ParcelOwner } from '../../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { installRecordTestDb } from '../../../../lib/persistence/__tests__/record-test-db';
+import { installKeptFake } from '../../../../lib/document/__tests__/kept-fake';
 
 const SEEDS = fileURLToPath(new URL('../../../../../../../content/test-fixtures/content/', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../../../../../content/', import.meta.url));
@@ -233,6 +234,7 @@ function stand<T extends Stuff>(make: () => T, path: string, seed: Seed): T {
 
 describe('⭐ the authority actually separates the company from the city', () => {
   beforeEach(() => {
+    installKeptFake(); // an appointment files a hire (paths D7)
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
     CompactApi._resetOfficeRegistryRefForReload();

@@ -196,8 +196,9 @@ interface Member {
  * ⭐ Stateless but for one write chain and one wake (D2, D11): every write
  * that reads a bill and files it again runs in one turn, the bill re-read
  * inside it, so two acts on one bill never file over each other — and a
- * new bill's number is the highest filed plus one, read inside the same
- * turn (after a wipe it starts again at 1).
+ * new bill's number is the kept transport's (paths D3: the highest filed
+ * plus one, taken inside the folder's own turn — after a wipe it starts
+ * again at 1).
  *
  * ⭐⭐ Reconcile on read (D11): every call first appends what the game clock
  * has made due — crossings, certifications, enactment by silence, the
@@ -588,9 +589,9 @@ export class FloorLogic extends ApiLogic {
     if (!target.ok) return target;
     const amendsPath = marker === null ? null : target.path;
     return this.inTurn(body, async () => {
-      const n = (await this.highestNumber(body)) + 1;
-      const record: BillRecord = {
-        n,
+      // ⭐ paths W2 (D3): the number is the kept transport's — the one
+      // sequencer takes it under `<body>/bills` as the bill is filed.
+      const draft: Omit<BillRecord, 'n'> = {
         title,
         target: target.path,
         ...(amendsPath !== null ? { amends: amendsPath } : {}),
@@ -600,7 +601,10 @@ export class FloorLogic extends ApiLogic {
         events: [],
         wipedWithAccounts: true,
       };
-      await this.refile(body, record);
+      const filed = await DocumentApi.fileKept(BILL_KIND, body.getPath(), draft as unknown as Record<string, unknown>, { n: 'next' });
+      this.written(body);
+      const n = filed.n ?? 0;
+      const record: BillRecord = { ...draft, n };
       // ⭐ D24: its discussion — the ordered forum lit, under the law it
       // amends (or the floor), dying with the bill at the nightly reset.
       await SubjectApi.makeFor(await this.subjectPathOf(body, record), {
@@ -1453,10 +1457,14 @@ export class FloorLogic extends ApiLogic {
   private async openOrNewElection(body: Body, house: House): Promise<ElectionRecord> {
     const open = await this.openElection(body, house);
     if (open !== null) return open;
-    const n = (await this.electionsFiled(body, house)).reduce((top, r) => Math.max(top, r.n), 0) + 1;
-    const record: ElectionRecord = { house: house.key, n, events: [], wipedWithAccounts: true };
-    await this.fileElection(body, record);
-    return record;
+    // ⭐ paths W2 (D3): numbered per house by the kept transport's sequencer.
+    const draft: Omit<ElectionRecord, 'n'> = { house: house.key, events: [], wipedWithAccounts: true };
+    const filed = await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), draft as unknown as Record<string, unknown>, {
+      n: 'next',
+      house: body.houseOf(house.key).key,
+    });
+    this.written(body);
+    return { ...draft, n: filed.n ?? 0 };
   }
 
   private async electionNumbered(body: Body, house: House, n: number): Promise<ElectionRecord> {
@@ -1473,7 +1481,8 @@ export class FloorLogic extends ApiLogic {
 
   /** File an election in the body's books (`<body>/elections/<house>/<n>`, D132). */
   private async fileElection(body: Body, record: ElectionRecord): Promise<void> {
-    await DocumentApi.fileInBody(body.getPath(), ELECTION_KIND, record as unknown as Record<string, unknown>, {
+    // paths W2: filed again at its number through the kept transport (D3).
+    await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), record as unknown as Record<string, unknown>, {
       n: record.n,
       house: body.houseOf(record.house).key,
     });
@@ -1977,18 +1986,14 @@ export class FloorLogic extends ApiLogic {
       .sort((a, b) => a.n - b.n);
   }
 
-  /** The highest number filed — 0 for none (after a wipe, the next bill is 1 again). */
-  private async highestNumber(body: Body): Promise<number> {
-    return (await this.allBills(body)).reduce((top, b) => Math.max(top, b.n), 0);
-  }
-
   /**
    * File a bill in the body's books (`<body>/bills/<n>`, D132) — first, or
    * again when only its growing lists changed (the kind's ledger refuses
    * anything else).
    */
   private async refile(body: Body, bill: BillRecord): Promise<void> {
-    await DocumentApi.fileInBody(body.getPath(), BILL_KIND, bill as unknown as Record<string, unknown>, { n: bill.n });
+    // paths W2: filed again at its number through the kept transport (D3).
+    await DocumentApi.fileKept(BILL_KIND, body.getPath(), bill as unknown as Record<string, unknown>, { n: bill.n });
     this.written(body);
   }
 

@@ -375,7 +375,7 @@ suite("the floor — the second body: the Moderators' Guild's government", () =>
     const n = /(\d+) Moderators' Guild — by the Moderators' Guild/.exec(ads.text)?.[1];
     expect(n, ads.text).toBeTruthy();
     const applied = await applyWith(m[4]!, `job apply ${n}`, APPLICANT_ANSWERS);
-    expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
+    expect(applied.text, applied.text).toContain("to the Moderators' Guild is filed.");
     // G-B3: the caretaker no longer admits; the Guild Master does.
     const caretaker = await say(k, `house appoint ${mh[4]} to member at ${GUILD}`);
     expect(reasonOf(caretaker.r), caretaker.text).not.toBeNull();

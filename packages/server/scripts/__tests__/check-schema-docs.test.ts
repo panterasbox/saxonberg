@@ -291,6 +291,7 @@ describe('the real tree', () => {
     // 53 since the capital faucet added `capital_ledger` (master merge).
     // 51 since paths W1 retired `descriptor_banks` (a document kind now) and
     // `blueprints` (derived in memory).
-    expect(Object.values(Collections).length).toBe(51);
+    // 50 since paths W2 retired `hires` (a `hire` document under its organization).
+    expect(Object.values(Collections).length).toBe(50);
   });
 });

@@ -65,12 +65,10 @@
  *     by playing. Who may READ a case's name or private evidence is the
  *     court's projection (court.md, G3/G4); a ballot's voter is a salted hash
  *     no Api returns, and ballots are deleted when the poll ends (D8).
- * **Hiring (2026-12-01).**
- *   - `Hire.*` — level 0. An out-of-fiction record (`hires`: an application
- *     or an appointment); nothing in it is discovered by playing, so there is
- *     no spoiler to tag. Who may READ a row is a privacy question answered
- *     by the authority gate on every read (employment.md, hiring D4), and the
- *     front page's projection carries no name, answer or number (D15).
+ * **Hiring (2026-12-01; paths W2, 2026-12-17).**
+ *   - `Hire.*` — retired with the `hires` collection: a hire is a `hire`
+ *     document at `<org>/hires/<n>` (paths D7), not a record class, so it
+ *     has no fields here.
  * **Moderation go-live (2026-11-30).**
  *   - `ModerationEvent.*` and `AccountAddress.*` — level 0. Both are
  *     out-of-fiction records (`moderation_events`, `account_addresses`);

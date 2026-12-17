@@ -38,6 +38,7 @@ import type { AnyActRefusal } from '../../craft/ActPlan';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { CommandApi } from '../../../api/command';
 import { Mml } from '../../../api/mml';
+import { installKeptFake, type KeptFake } from '../../document/__tests__/kept-fake';
 import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -247,9 +248,12 @@ function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string
   return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
 }
 
+let kept: KeptFake;
+
 beforeEach(() => {
   StuffApi.clearAll();
   installStore();
+  kept = installKeptFake();
   standUp();
   told.length = 0;
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
@@ -290,7 +294,7 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-const rows = (): Doc[] => col('hires');
+const rows = (): Doc[] => kept.rows();
 const refused = (r: { ok: boolean }): AnyActRefusal => {
   expect(r.ok).toBe(false);
   return r as AnyActRefusal;
@@ -359,6 +363,28 @@ describe('two employers on one filing — each sees and decides only its own (D1
     expect(await as(founder, () => EmploymentApi.applicationsAwaiting(OTHER))).toEqual([]);
     const both = await as(shopkeeper, () => EmploymentApi.applicationsAwaiting(OTHER));
     expect(both.map((a) => a.jobs.map((j) => j.organizationLabel))).toEqual([['the testbed tannery']]);
+  });
+
+  it('⭐ paths D7: each house numbers its own — two of one number, the house named with `at`', async () => {
+    other.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
+    await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
+    expect(worded(await as(shopkeeper, () => EmploymentApi.applicationFor('1')))).toBe(
+      'More than one house you appoint for has an application 1: the testbed chandlery and the testbed tannery. Name one with `at <house>`.',
+    );
+    // A trailing part of the path, or the house's name.
+    const byPath = await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'test-tannery'));
+    expect(byPath.ok && byPath.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    const byName = await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'chandlery'));
+    expect(byName.ok && byName.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed chandlery']);
+    expect(worded(await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'bakery')))).toBe(
+      'No house called bakery has an application 1 for you.',
+    );
+    const d = await as(shopkeeper, () => EmploymentApi.decline('1', { at: 'tannery' }));
+    expect(d.ok && d.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    expect(rows().map((r) => `${String(r.position)}@${String(r.organization)}:${String(r.state)}`)).toEqual([
+      `runner@${SHOP}:waiting`,
+      `hand@${OTHER}:declined`,
+    ]);
   });
 
   it('`house application` shows the shared answers and the reader\'s own supplements, never another job\'s', async () => {
@@ -634,20 +660,14 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
   });
 
   it('⭐ a member who is signed out is still on it — the record, not a live body', async () => {
-    col('hires').push({
-      _id: 'gone',
+    kept.putHire(GUILD, {
       n: 9,
       ad: GUILD_AD,
       applicant: '/platform/agent/Avatar/gone',
       applicantName: 'Gone',
-      organization: GUILD,
-      position: 'member',
-      state: 'appointed',
       filedAt: 0,
-      decidedAt: 0,
-      endedAt: null,
       answers: [{ ask: 'What would you like to do?', answer: 'the floor', kind: 'any-of' }],
-      supplement: [],
+      seats: [{ position: 'member', state: 'appointed', decidedAt: 0, endedAt: null, supplement: [] }],
     });
     expect(guild.holdersOf('member')).toEqual([]);
     const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));

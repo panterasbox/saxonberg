@@ -340,7 +340,7 @@ async function guildAd(s: Session): Promise<string> {
 async function joinGuild(s: Session, where: string): Promise<void> {
   const applied = await applyWith(s, `job apply ${await guildAd(s)}`, GUILD_ANSWERS);
   expectOk(applied.r);
-  expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
+  expect(applied.text, applied.text).toContain("to the Moderators' Guild is filed.");
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
   const admitted = await say(founder, `house appoint ${nameOf(s)} to member at moderators`);

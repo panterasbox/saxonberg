@@ -19,7 +19,7 @@ import { NamedMixin } from '../../description/Named';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';
 import { Question } from '../Question';
-import Hire from '../Hire';
+import { installKeptFake, type KeptFake } from '../../document/__tests__/kept-fake';
 import OrganizationRow from '../../../platform/idea/Organization';
 import BusinessEntity from '../../../platform/idea/Business';
 import { StuffApi } from '../../../api/stuff';
@@ -246,9 +246,12 @@ function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string
   return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
 }
 
+let kept: KeptFake;
+
 beforeEach(() => {
   StuffApi.clearAll();
   installStore();
+  kept = installKeptFake();
   standUp();
   told.length = 0;
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
@@ -286,7 +289,7 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-const rows = (): Doc[] => col('hires');
+const rows = (): Doc[] => kept.rows();
 const refused = (r: { ok: boolean }): AnyActRefusal => {
   expect(r.ok).toBe(false);
   return r as AnyActRefusal;
@@ -473,14 +476,10 @@ const file = (who: Person, ad: string, jobs: string[], answers: string[]) =>
 describe('fileApplication — one row per ticked job, one number (D1)', () => {
   it('⭐ writes a row per job with the answer TEXT beside its question; supplements on their own job only', async () => {
     const filed = (await file(bea, SHOP_HANDS, ['hand', 'porter'], ['I like rope', '', 'y'])) as ApplicationFiled;
+    // ⭐ One application to the house, numbered by the house (paths D7).
     expect(filed).toEqual({
       ok: true,
-      n: 1,
-      joins: [],
-      jobs: [
-        { noun: 'hand', organizationLabel: 'the testbed chandlery' },
-        { noun: 'porter', organizationLabel: 'the testbed chandlery' },
-      ],
+      filed: [{ n: 1, organizationLabel: 'the testbed chandlery', reviewer: 'the owner' }],
     });
     const [hand, porter] = rows();
     expect(hand).toMatchObject({
@@ -509,8 +508,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
 
   it("⭐ a guild's any-of answer is kept as the choices named; the filing joins the guild", async () => {
     const filed = (await file(iffy, GUILD_AD, [], ['Constable, show moderator', 'yes', ''])) as ApplicationFiled;
-    expect(filed.joins).toEqual(["the Moderators' Guild"]);
-    expect(filed.jobs).toEqual([]);
+    expect(filed.filed).toEqual([{ n: 1, organizationLabel: "the Moderators' Guild", reviewer: 'the guild master' }]);
     expect(rows()[0]).toMatchObject({
       authorityKey: 'office:guild-master',
       answers: [
@@ -521,15 +519,31 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     });
   });
 
-  it('a second filing takes the next number', async () => {
+  it('⭐ each house numbers its own: a filing for jobs at two houses is two applications (paths D7)', async () => {
     await file(bea, SHOP_HANDS, ['hand'], ['x', '']);
     const second = (await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays'])) as ApplicationFiled;
-    expect(second.n).toBe(2);
+    expect(second.filed.map((a) => `${String(a.n)} ${a.organizationLabel}`)).toEqual([
+      '2 the testbed chandlery',
+      '1 the testbed tannery',
+    ]);
     expect(rows().map((r) => `${String(r.n)}:${String(r.organization)}#${String(r.position)}`)).toEqual([
       `1:${SHOP}#hand`,
       `2:${SHOP}#runner`,
-      `2:${OTHER}#hand`,
+      `1:${OTHER}#hand`,
     ]);
+    // Kept at <org>/hires/<n>, private to the applicant (the authority reads by its seat).
+    expect([...kept.docs.keys()]).toEqual([`${SHOP}/hires/1`, `${SHOP}/hires/2`, `${OTHER}/hires/1`]);
+    expect(kept.readers.get(`${OTHER}/hires/1`)).toEqual({ mode: 'private', allow: '/platform/agent/Avatar/bea' });
+  });
+
+  it('⭐ #195: the same application twice at one moment — only one is filed', async () => {
+    const [a, b] = await Promise.all([
+      file(iffy, GUILD_AD, [], ['constable', 'yes', '']),
+      file(iffy, GUILD_AD, [], ['constable', 'yes', '']),
+    ]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    expect(refused(a.ok ? b : a).reason).toBe('hiring-already-applied');
+    expect(rows()).toHaveLength(1);
   });
 
   it('⭐ an answer that is not one keeps nothing: refused by its row, no row written', async () => {
@@ -578,12 +592,14 @@ describe("applicationsMine and withdraw — the applicant's own rows only", () =
     const mine = await as(bea, () => EmploymentApi.applicationsMine());
     expect(mine).toEqual([
       {
-        n: 2,
+        n: 1,
         adTitle: 'Market Street hands',
-        jobs: [
-          { noun: 'runner', organizationLabel: 'the testbed chandlery', state: 'waiting' },
-          { noun: 'hand', organizationLabel: 'the testbed tannery', state: 'waiting' },
-        ],
+        jobs: [{ noun: 'runner', organizationLabel: 'the testbed chandlery', state: 'waiting' }],
+      },
+      {
+        n: 1,
+        adTitle: 'Market Street hands',
+        jobs: [{ noun: 'hand', organizationLabel: 'the testbed tannery', state: 'waiting' }],
       },
     ]);
     expect((await as(iffy, () => EmploymentApi.applicationsMine())).map((a) => a.n)).toEqual([1]);
@@ -591,10 +607,9 @@ describe("applicationsMine and withdraw — the applicant's own rows only", () =
 
   it("a declined job shows the employer's note", async () => {
     await file(bea, SHOP_HANDS, ['hand'], ['x', '']);
-    const row = (await Hire.find<Hire>({ n: 1 }))[0]!;
-    row.state = 'declined';
-    row.note = 'Come back in spring.';
-    await row.save();
+    const seat = (kept.docs.get(`${SHOP}/hires/1`)!.data.seats as Doc[])[0]!;
+    seat.state = 'declined';
+    seat.note = 'Come back in spring.';
     const mine = await as(bea, () => EmploymentApi.applicationsMine());
     expect(mine[0]!.jobs[0]!.state).toBe('declined — "Come back in spring."');
   });
@@ -631,7 +646,21 @@ describe("applicationsMine and withdraw — the applicant's own rows only", () =
       reason: 'hiring-ad-ambiguous',
       facts: {
         what: "moderators' guild",
-        ads: "1  Moderators' Guild — porter at the testbed chandlery; 2  Moderators' Guild — member at the Moderators' Guild",
+        ads: "1  Moderators' Guild — porter at the testbed chandlery; 1  Moderators' Guild — member at the Moderators' Guild",
+      },
+    });
+    expect(rows().map((x) => x.state)).toEqual(['waiting', 'waiting']);
+  });
+
+  it('⭐ two of your applications share a number (each house numbers its own): refused, each named — neither withdrawn', async () => {
+    await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
+    expect(refused(await as(bea, () => EmploymentApi.withdraw({ application: '1' })))).toEqual({
+      ok: false,
+      reason: 'hiring-application-yours-ambiguous',
+      facts: {
+        n: '1',
+        applications:
+          '1 at the testbed chandlery (through Market Street hands); 1 at the testbed tannery (through Market Street hands)',
       },
     });
     expect(rows().map((x) => x.state)).toEqual(['waiting', 'waiting']);
@@ -702,7 +731,8 @@ describe('`job apply` — the questions, asked, and the application filed', () =
     ]);
     expect(r.lines).toEqual([
       "Applying for: member (the Moderators' Guild).",
-      "Applied to join the Moderators' Guild. You'll hear back here — `job application` shows where it stands.",
+      // The transcript's line (paths D7): the number is the guild's own.
+      "Your application 1 to the Moderators' Guild is filed. The guild master will read it.",
     ]);
     expect(rows()[0]!.answers).toEqual([
       { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },
@@ -723,7 +753,7 @@ describe('`job apply` — the questions, asked, and the application filed', () =
     expect(r.invalid).toEqual(['Name at least one of the jobs.', 'Answer yes or no.']);
     expect(r.lines).toEqual([
       'Applying for: hand and porter (the testbed chandlery).',
-      "Applied for hand and porter at the testbed chandlery. You'll hear back here — `job application` shows where it stands.",
+      'Your application 1 to the testbed chandlery is filed. The owner will read it.',
     ]);
     expect(rows().map((x) => `${String(x.position)}:${JSON.stringify(x.supplement)}`)).toEqual([
       'hand:[]',
@@ -736,7 +766,7 @@ describe('`job apply` — the questions, asked, and the application filed', () =
     expect(r.asked).toEqual(['Which days can you work?']);
     expect(r.lines).toEqual([
       'Applying for: runner (the testbed chandlery); hand (the testbed tannery).',
-      "Applied for runner at the testbed chandlery and for hand at the testbed tannery. You'll hear back here — `job application` shows where it stands.",
+      'Your application 1 to the testbed chandlery is filed. The owner will read it.\nYour application 1 to the testbed tannery is filed. The owner will read it.',
     ]);
   });
 

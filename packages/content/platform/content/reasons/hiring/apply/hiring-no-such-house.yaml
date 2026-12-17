@@ -1,0 +1,8 @@
+# `house application <#> at <house>` / `house decline <#> at <house>` where
+# the word names no house you appoint for with an application of that
+# number (paths D7). Worded by the build (G10).
+facts:
+  what: text
+  n: text
+says: "No house called {{ what }} has an application {{ n }} for you."
+topic: shell.error

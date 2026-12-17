@@ -159,6 +159,19 @@ async function readersOfImpl(path: string): Promise<ReadersRule> {
   return { mode: 'public', from: null, allow: [], holder: null };
 }
 
+/* ─────────────── a kept record — read by its seat (paths D7) ─────────────── */
+
+/**
+ * ⭐ Does `path` hold a KEPT record (a kind declared `filed: kept` — a
+ * hire)? Its readers are its keeper's (P23): the keeper files them with
+ * the record, nobody widens them afterwards, and an organization that holds
+ * it reads it by its SEAT — the appointing authority — never by its people.
+ */
+async function holdsKeptRecord(path: string): Promise<boolean> {
+  const doc = await StoredDocument.findByPath(path);
+  return doc !== null && DocumentApi.kinds().byName(doc.getKind())?.filedBy() === 'kept';
+}
+
 /* ─────────────────── `/ops` — read by its seat (archive D18) ─────────────────── */
 
 /** Is `path` at or under `/ops` — a pen outside the game? */
@@ -257,7 +270,12 @@ async function mayReadImpl(path: string): Promise<boolean> {
   const home = homeAt(path);
   if (home !== null) {
     if (isHomeMember(id, home)) return true;
-  } else if (isOpsPath(path) && readers.holder?.kind === 'organization') {
+  } else if (
+    readers.holder?.kind === 'organization' &&
+    (isOpsPath(path) || (readers.from !== null && (await holdsKeptRecord(readers.from))))
+  ) {
+    // `/ops` (archive D18) and a kept record's own setting (paths D7): the
+    // organization's seat reads, never its staff.
     if (await seatHolds(actor, readers.holder)) return true;
   } else if (readers.holder !== null && (await holderReads(actor, id, readers.holder))) {
     return true;
@@ -431,6 +449,11 @@ async function setReadersImpl(
   if (!byMaker && (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder, path)))) {
     return new Refusal('title-not-held', { path });
   }
+  // ⭐ A kept record's readers are its keeper's (paths D7, P23): its holder
+  // may not widen or clear them; the keeper's own setting starts from
+  // nobody, never from what the folder above lets in.
+  const kept = await holdsKeptRecord(path);
+  if (kept && !byMaker) return new Refusal('readers-kept-record', { path });
   let followed: ReadersRule | null = null;
   if (change.inherit === true) {
     await reg.storeReadersSetting(path, null);
@@ -443,7 +466,7 @@ async function setReadersImpl(
   // more reader keeps the ones its parent already let in.
   const current = await readersOfImpl(path);
   const mode = change.mode ?? current.mode;
-  const allow = [...current.allow];
+  const allow = kept ? [] : [...current.allow];
   let allowed: string | null = null;
   let denied: string | null = null;
   if (change.allow !== undefined) {

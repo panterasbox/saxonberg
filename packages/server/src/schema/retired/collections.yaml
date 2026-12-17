@@ -11,3 +11,4 @@
 retired:
   - descriptor_banks   # paths W1 — banks are `descriptor-bank` documents
   - blueprints         # paths W1 — the Studio derives them in memory
+  - hires              # paths W2 — a hire is a `hire` document at `<org>/hires/<n>`

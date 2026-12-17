@@ -125,15 +125,54 @@ body, whatever its path's readers), `shipped: { dir: bodies, at: path }`.
 Everything the body does is derived from its path, never declared.
 
 ⭐ **`bill` and `election` — a body's books** (the floor build, 2026-12;
-bodies D132). Both are **`filed: body`**, written only through
-`DocumentApi.fileInBody(bodyPath, kind, data, { n, house? })` (*a member
-files; the body keeps the book*), gated to the floor's logic: the body
-must have its `body` document, the kind must be declared `filed: body`,
-the path is **derived** — `<body>/<kind>s/<n>`, or `<body>/<kind>s/<house>/<n>`
-for a house the body itself declares — and the owner stamped is the body
-document's. Nothing the caller passes can aim the write outside the body's
-branch. (Until bodies W10 they were `filed: register`, written by a
-`FloorRegister` row per book; the register and its rows are retired.)
+bodies D132; the kept transport since paths W2). Both are **`filed:
+kept`**, written only through the kept transport (below) by their keeper,
+the floor's logic: the path is **derived** — `<body>/<kind>s/<n>`, or
+`<body>/<kind>s/<house>/<n>` for a record kept by house — the number taken
+by the one sequencer, and the owner stamped is the title holder of the
+body's path. Nothing the caller passes can aim the write outside the body's
+branch. (Until bodies W10 they were `filed: register`; until paths W2,
+`filed: body` through `DocumentApi.fileInBody`, retired.)
+
+⭐⭐ **The kept transport — `filed: kept`** (paths S3, S4, D3). A record its
+keeper keeps under its owner's path: a body's `bill` and `election`, an
+organization's `hire`. Four doors on `DocumentApi`, each gated to **the
+keeper of the kind it names** — a closed map in `api/document.ts`
+(`KEPT_KEEPERS`: `bill`/`election` → the floor's logic, `hire` → the
+employment logic, and the court, vote, group, gig and local-law keepers for
+the kinds the later paths waves bring), checked at the Api face where the
+calling module is known:
+
+- `fileKept(kind, parentPath, data, { folder?, n?, leaf?, house? })` — the
+  path derived: `<parent>/<folder ?? kind+'s'>[/<house>]/<n>` for a
+  numbered record, `<parent>/<leaf>` for a named one. `n: 'next'` takes the
+  next number under the folder from **the one sequencer**: inside the
+  folder's turn (a `SerialQueue` keyed by the folder) it reads the highest
+  numeric leaf there and writes the record before the turn ends — so two
+  filings at one moment never share a number, nothing is remembered between
+  turns, and a folder the nightly reset emptied numbers from 1 again. A
+  number files the record again at that number (the kind's `ledger` refuses
+  anything but growth). A numbered record carries its number as `n`.
+  Answers `{ path, n }`.
+- `readKept(kind, path)` · `listKept(kind, parentPath)` · `findKept(kind,
+  key, q)` — the keeper reads its own records **whoever is reading**, then
+  projects what the viewer may see. Not `read`/`list`/`findByKey`, which ask
+  the viewer's readers.
+
+⭐ **A kept record's readers are its keeper's** (P23). A keeper that files
+private records files their readers with them (the employment logic,
+through `AccessApi.setReadersFor`): the setting starts from **nobody**,
+never from what the folder above lets in; an organization that holds the
+record reads it **by its seat** (its appointing authority — the `/ops`
+rule), never by its people; and `title readers` on the record's path
+refuses (`readers-kept-record`) — its holder can neither widen nor clear
+it. A setting above it never reaches it (nearest setting wins).
+
+- **`hire`** at `<org>/hires/<n>` (paths D7; [employment.md](./employment.md))
+  — one application to one organization and each seat it fills, numbered
+  per organization; read by the applicant and the organization's appointing
+  authority alone. Card keys `n`, `applicant`, `awaiting` (the authority
+  key of every seat still waiting). Replaces the `hires` collection.
 
 - **`bill`** at `<body>/bills/<n>` — `titled: { field: title
   }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
@@ -645,6 +684,7 @@ rest all **warm** — they load, and their collections are real state.
 |---|---|---|
 | ⭐⭐⭐ **`blueprints`** | **delete — derivable** — ✅ **done (paths W1)** | the only `rebuild()` in the tree; `Blueprint.find()` appeared **twice**, both inside `BlueprintCatalogue.rebuild()`. Now `warm()` derives the skeleton in memory and `Blueprint` is a plain value — nothing is stored but the curated `blueprint` documents |
 | ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** — ✅ **done (paths W1)** | the `descriptor-bank` kind (`kinds/craft/descriptor-bank.yaml`), at `<pack root>/descriptor-banks/<class>`, served per path by `DescriptorBankCatalogue` (`MagicApi.descriptorBanks()`) |
+| ⭐⭐ **`hires`** | **move — a record under its owner** — ✅ **done (paths W2)** | the `hire` kind (`filed: kept`), at `<org>/hires/<n>`, numbered per organization by the kept transport's sequencer; read by the applicant and the appointing authority alone (§ The kept transport) |
 | ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
 | ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |

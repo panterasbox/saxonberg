@@ -210,13 +210,24 @@ subcommands:
       Read application <#>: who applied, through which ad, the jobs of
       yours they ticked and where each stands, the answers to the shared
       questions and to your jobs' own. Never another employer's job.
+
+      The number is the house's own — each house numbers its applications.
+      When two houses you appoint for each have one of that number, name the
+      house: `house application 4 at moderators`.
     examples:
     - cmd: house application 3
       note: Read application 3
+    - cmd: house application 4 at moderators
+      note: The Moderators' Guild's application 4
     args:
     - name: application
       type: string
       required: true
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
   decline:
     description: Decline an application's jobs at your employers
     controller: /platform/idea/cmd/banking/house/HouseDeclineController
@@ -224,7 +235,9 @@ subcommands:
       Decline application <#> for the jobs of yours on it, or one of them
       with `--for <position>`. `--note <text>` is a note the applicant
       reads; without one they are told only that it was declined. A
-      decline is not a sanction — they may apply again.
+      decline is not a sanction — they may apply again. `at <house>` names
+      the house when two you appoint for each have an application of that
+      number.
     examples:
     - cmd: house decline 4 --note "Come back when you've moderated somewhere for a few months."
       note: Decline with a note
@@ -236,6 +249,11 @@ subcommands:
     - name: application
       type: string
       required: true
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
     options:
       for:
         type: string
