@@ -129,7 +129,7 @@ A person's starting seed is therefore their **species seed** (from the body) plu
   - identification by marks (designed in the species slate);
   - the language system ([language-slate](../engine/language-slate.md)).
 
-### The pen: a Ministry of Culture, and custom cultures for local content **[DECIDED — the owner]**
+### The pen: a Minister of Culture whose job is editorial, and custom cultures for local content **[DECIDED — the owner]**
 
 The owner: *"I'd almost want the culture pen to go to the Ministry of Culture or something. with maybe a way to make
 custom cultures for your own local content but there's a canonical list of game cultures the compact maintains."*
@@ -137,6 +137,16 @@ custom cultures for your own local content but there's a canonical list of game 
 - **The canonical list is the Compact's.** A **Ministry of Culture** (`/compact/executive/culture`, nested under its
   branch like Engineering, [executive-slate](../society/executive-slate.md) Part 9) holds title over the canonical
   cultures, the game's shared peoples. Its Minister is seated and may be dismissed by the PM, like every minister.
+- ⭐ **The job is editorial, and the law says so.** The owner found the office ominous (*"I dunno what exactly the
+  culture minister would do. it sounds a little ominous"*), then kept it: *"it sounds like we still want a culture
+  minister you just need to document in law that the job is editorial."* The Ministry **describes** the world's
+  peoples, keeps them coherent across packs, decides when a people becomes canonical, and settles two claims to one
+  people. It never **prescribes** how a person must be, and (per the no-degree rule above) nothing it writes can rank,
+  score or gate anyone.
+- **The office heads a committee** (the owner: *"I want all these offices to be committees, as the game grows its not
+  a one man job. but it's also about accountability which is what the office is for. and then they can assemble their
+  own deputies."*). The Minister answers for the list and appoints their own deputies. Recorded as a rule for every
+  office in [executive-slate](../society/executive-slate.md) Part 9.
 - **Custom cultures for local content** live under that content's own extent, held by whoever holds the place or pack
   (a town's own people, a pack's invented folk). The engine treats them exactly like canonical ones. Only the pen
   differs.

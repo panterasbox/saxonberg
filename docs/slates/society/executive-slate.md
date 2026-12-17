@@ -463,6 +463,23 @@ verbs with a buncha subcommands."*
    committee slate's three questions (who speaks · who binds · is internal appeal exhausted —
    [committee-slate § 2](./committee-slate.md)). Not designed now, deliberately.
 
+## ⭐⭐ Every office heads a committee (2026-12-17) **[DECIDED — the owner]**
+
+> *"I want all these offices to be committees, as the game grows its not a one man job. but it's also about
+> accountability which is what the office is for. and then they can assemble their own deputies. the soul should work
+> that way too."*
+
+- **The office is accountability; the committee is the work.** One holder answers for the office's acts. The
+  committee does the work, and its members are deputies the holder appoints and dismisses.
+- **This is the shipped organization shape.** An organization whose appointing authority is the office, and whose
+  positions are its deputies. The Ministry of Trade already has it (a clerk position, unfilled), and so will
+  Engineering and Culture.
+- **The soul committee converts.** Today it is a group owned by the PM's office, declared in the platform pack and
+  holding `/expression`. It becomes an office heading a committee like every other. *(The office's name is not yet
+  chosen.)*
+- **Owed:** a general provision in the Offices Act (wording for the owner), and the soul committee's conversion (a
+  build).
+
 ## The delegation ladder
 
 | phase | who holds the code's pen |
