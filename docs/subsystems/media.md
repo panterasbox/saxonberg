@@ -88,7 +88,7 @@ path of the node whose own `illustration` holds the key (the thing's row).
 
 ⭐ **`rung`** rides beside it (`StuffDetailRecord.rung`, a per-viewer
 `OrganismMixin` descriptor): for a creature with no picture of its own,
-`{ folkName, node, page? }` — the rung `Stuff.rungFor(viewer)` reads, and
+`{ folkName, node, page? }` — the rung `OrganismMixin.rungFor(viewer)` reads, and
 the wiki page the chip opens. ⭐ **G14: the nearest rung at or above the
 read that has a page**, found through `WikiApi.pageAbout` (a synchronous
 read of the wiki registry's template-subject index); with none anywhere

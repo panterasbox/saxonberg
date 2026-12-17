@@ -14,7 +14,8 @@ import { StuffApi } from '../../../api/stuff';
 import { WikiApi } from '../../../api/wiki';
 import { GrammarApi } from '../../../api/grammar';
 import type { SubscribableFieldDescriptor } from '../../../api/subscription';
-import type { RungRead, Stuff } from '../../stuff/Stuff';
+import type { Stuff } from '../../stuff/Stuff';
+import type { RungRead } from '../Organism';
 
 const Body = OrganismMixin(Idea);
 const rung = (Body as unknown as { subscribableFields: SubscribableFieldDescriptor[] }).subscribableFields.find(
@@ -47,6 +48,7 @@ const viewer = {} as never;
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.spyOn(MixinApi, 'isOrganism').mockReturnValue(true as never);
   vi.spyOn(MixinApi, 'isVisible').mockReturnValue(true as never);
   vi.spyOn(MixinApi, 'isFieldMarked').mockReturnValue(true as never);
   vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((path: string) => ({

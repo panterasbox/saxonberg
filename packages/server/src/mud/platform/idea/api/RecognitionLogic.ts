@@ -9,11 +9,11 @@ import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import type { Sensor } from '../../../lib/message/Sensor';
 import type { Perception } from '../../../lib/perception/Perception';
 import { MixinApi } from '../../../api/mixin';
-import type { RefKind, RungRead, Telling } from '../../../lib/stuff/Stuff';
+import type { RefKind } from '../../../lib/stuff/Stuff';
 import type Species from '../../../lib/species/Species';
 import type { FieldMark } from '../../../lib/species/FieldMark';
 import type { TreeNode } from '../../../lib/species/FieldMarked';
-import type { Organism } from '../../../lib/species/Organism';
+import type { Organism, RungRead, Telling } from '../../../lib/species/Organism';
 import type { NounPhrase } from '../../../lib/description/NounPhrase';
 import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
 import { AccessApi } from '../../../api/access';
@@ -1276,7 +1276,7 @@ export class RecognitionLogic extends ApiLogic {
   }
 
   /**
-   * The `rungOf` face (species W5, D12; `Stuff.rungFor`) — same aperture as `describe`:
+   * The `rungOf` face (species W5, D12; `OrganismMixin.rungFor`) — same aperture as `describe`:
    * naming a kind reads the far object's body and the light it stands in.
    */
   public rungOf(viewer: Stuff, target: Stuff): RungRead | null {

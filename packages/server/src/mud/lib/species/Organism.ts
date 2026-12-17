@@ -48,6 +48,10 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
+import { Stuff as StuffBase } from '../stuff/Stuff';
+import { GrammarApi } from '../../api/grammar';
+import type { NounPhrase } from '../description/NounPhrase';
+import type { FieldMark } from './FieldMark';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
 import type Species from './Species';
@@ -59,6 +63,82 @@ import { AccessApi } from '../../api/access';
 import { WikiApi } from '../../api/wiki';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import type { RungChip } from '@saxonberg/types';
+
+/**
+ * ⭐ **How far one viewer can tell what kind of living thing this is**
+ * (species W5, plan D12) — the rung of the living tree the read stopped at.
+ * Worked out by the recognition face for one call; it is not kept.
+ *
+ * - `node` — the path of the species or rung it names (the kingdom at the
+ *   floor; the WRONG species when `mistaken`).
+ * - `folkName` — the words for it, article and all: *a lambret*,
+ *   *something like a cat*, *some small animal*. `phrase` is the same as a
+ *   `NounPhrase`, so a sentence can take its definite or bare form.
+ * - `marks` — the node's marks this viewer perceived now.
+ * - `how` — `familiar` (known by sight or by encounters), `skill` (read by
+ *   the natural-history band a mark asks — an exercise), `told` (a belief
+ *   somebody gave them, true or not), `floor` (nothing resolved).
+ * - `mistaken` — the read named a species the viewer knows that this only
+ *   resembles. The fiction never says so; it is here for the tests and the
+ *   tools.
+ */
+export interface RungRead {
+  node: string;
+  folkName: string;
+  phrase: NounPhrase;
+  marks: readonly FieldMark[];
+  how: 'familiar' | 'skill' | 'told' | 'floor';
+  mistaken: boolean;
+}
+
+/**
+ * ⭐ What a teller says a living thing (not a person) IS when they point it
+ * out (species W6, `SoulMixin.tellOf`) — worked out by the recognition face
+ * at the teller's own read: its `name` if it has one, its kind at the rung
+ * the teller can tell (a plant by its common name), and `said`, the line
+ * aloud (*That's Pilot — he's a lambret.*). `believedKind` is the node the
+ * listeners are told; `null` at the floor (*some small animal* is no kind).
+ */
+export interface Telling {
+  name: string | null;
+  said: string;
+  believedKind: string | null;
+}
+
+/**
+ * ⭐ The recognition face's living-thing half (species W5/W6), declared
+ * HERE — beside the organism that asks it — onto the one face the Stuff
+ * base registers (`BootstrapManager.installFrameworkWiring`, the
+ * registry-class-handoff that keeps `RecognitionLogic` out of the base's
+ * import graph). The base declares what any thing needs (describe,
+ * keywords, the render frame); this module adds what only a body is read
+ * by, so `Stuff` names no species and no cast reaches these members.
+ */
+declare module '../stuff/Stuff' {
+  interface RecognitionFace {
+    /**
+     * ⭐ The rung of the living tree `viewer` can tell `target` to (species
+     * W5, D12) — `null` for a thing that is not alive, a viewer who cannot
+     * perceive, or a tree whose kingdom names nothing (a plant, a fungus, a
+     * construct read as their kind, as before).
+     */
+    rungOf(viewer: Stuff, target: Stuff): RungRead | null;
+    /** Read what the rung read needs that loads on use (the realm's list) — a look's preload. */
+    warmRungRead(): Promise<void>;
+    /**
+     * ⭐ What `teller` says `subject` is when pointing it out (species W6) —
+     * `null` for a person (told by name, not by this), a thing that is not
+     * alive, or one the teller has nothing to say of.
+     */
+    tellingOf(teller: Stuff, subject: Stuff): Telling | null;
+  }
+}
+
+/**
+ * What a body is called when nothing names it. `RecognitionLogic.obscured`
+ * has always answered `someone` for a body and `something` for a thing.
+ */
+const UNNAMED_BODY = 'someone';
 
 /** The part whose loss before maturity makes a male neutered (D8). */
 const NEUTERING_PART = 'gonads';
@@ -83,6 +163,15 @@ export interface Organism {
    * calf that grows up answers to its adult name with nothing re-stamped.
    */
   getCommonNames(): readonly string[];
+  /**
+   * ⭐ The rung of the living tree `viewer` can tell this to (species W5,
+   * D12): the node, its folk name, the marks perceived and how it was
+   * known — `null` when this is not read by its kind (a plant, a viewer
+   * who cannot perceive). What the naming ladder's kind rung
+   * (`kindPhrase`) names a body by is this read's words; the client's
+   * species chip needs the node as well.
+   */
+  rungFor(viewer: Stuff): RungRead | null;
   /**
    * The species row this body CITES — whether or not that row is
    * resident (`getSpecies()` answers only for a resident one). A body
@@ -205,6 +294,7 @@ const MAX_PAGE_WALK = 32;
  * with none anywhere above, it carries no page and opens nothing.
  */
 function rungChipOf(stuff: Stuff, viewer: Stuff): RungChip | undefined {
+  if (!MixinApi.isOrganism(stuff)) return undefined;
   if (MixinApi.isVisible(stuff) && stuff.getIllustration()) return undefined;
   const read = stuff.rungFor(viewer);
   if (!read) return undefined;
@@ -230,7 +320,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * ⭐ The card's species chip (species D18, G14) — `rung`, for a body
      * with no picture of its own: the rung this viewer reads it at
-     * (`Stuff.rungFor`) and the wiki page the chip opens. Per viewer, and
+     * (`rungFor`) and the wiki page the chip opens. Per viewer, and
      * a sight field: what you cannot see you cannot place.
      */
     static subscribableFields: SubscribableFieldDescriptor[] = [
@@ -351,6 +441,31 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public getCommonNames(): readonly string[] {
       return this.getSpecies()?.getCommonNames(this.getVariant()) ?? [];
+    }
+
+    public rungFor(viewer: Stuff): RungRead | null {
+      return StuffBase._recognitionFace()?.rungOf(viewer, this as unknown as Stuff) ?? null;
+    }
+
+    /**
+     * ⭐ The naming ladder's kind rung for a body (the `Stuff.kindPhrase`
+     * hook): with a `viewer`, the rung of the tree that viewer can tell it
+     * to (*a troll*, *something like a cat*); with none (a log, a
+     * snapshot) — or a read that names nothing — its species' common name.
+     * (The face directly — not `this.rungFor`, one gate fewer per name.)
+     */
+    public kindPhrase(viewer?: Stuff): NounPhrase | null {
+      const read = viewer !== undefined
+        ? (StuffBase._recognitionFace()?.rungOf(viewer, this as unknown as Stuff) ?? null)
+        : null;
+      if (read) return read.phrase;
+      const common = this.getCommonNames()[0];
+      return common ? GrammarApi.phrase(common, 'indefinite') : null;
+    }
+
+    /** A body nothing names is `someone` (the `Stuff.unnamedPhrase` hook). */
+    public unnamedPhrase(): NounPhrase {
+      return GrammarApi.properPhrase(UNNAMED_BODY);
     }
 
     public getSpeciesPath(): string | null {

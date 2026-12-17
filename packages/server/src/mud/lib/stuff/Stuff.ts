@@ -52,7 +52,6 @@ import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { ShadowChangedEvent } from '../events/ShadowChangedEvent';
 import type { VetoResult } from '../errors';
 import type Exit from '../boundary/Exit';
-import type { FieldMark } from '../species/FieldMark';
 import type Place from './Place';
 
 /**
@@ -80,14 +79,6 @@ export interface DestroyedObjectMetadata {
  * returns a string, so call sites never write `??` ceremony.
  */
 const DEFAULT_PRESENTATION = 'something';
-
-/**
- * The same fallback for an organism that has neither a name, a
- * description nor a species common name. `RecognitionLogic.obscured` has
- * always answered `someone` for a body and `something` for a thing;
- * bringing it here is what lets one ladder serve both views.
- */
-const DEFAULT_UNKNOWN_ORGANISM = 'someone';
 
 /**
  * Which rungs of the identity ladder a reader is entitled to.
@@ -139,47 +130,6 @@ export interface EvictionContext {
 export type RefKind = 'player' | 'npc' | 'thing';
 
 /**
- * ⭐ **How far one viewer can tell what kind of living thing this is**
- * (species W5, plan D12) — the rung of the living tree the read stopped at.
- * Worked out by the recognition face for one call; it is not kept.
- *
- * - `node` — the path of the species or rung it names (the kingdom at the
- *   floor; the WRONG species when `mistaken`).
- * - `folkName` — the words for it, article and all: *a lambret*,
- *   *something like a cat*, *some small animal*. `phrase` is the same as a
- *   `NounPhrase`, so a sentence can take its definite or bare form.
- * - `marks` — the node's marks this viewer perceived now.
- * - `how` — `familiar` (known by sight or by encounters), `skill` (read by
- *   the natural-history band a mark asks — an exercise), `told` (a belief
- *   somebody gave them, true or not), `floor` (nothing resolved).
- * - `mistaken` — the read named a species the viewer knows that this only
- *   resembles. The fiction never says so; it is here for the tests and the
- *   tools.
- */
-export interface RungRead {
-  node: string;
-  folkName: string;
-  phrase: NounPhrase;
-  marks: readonly FieldMark[];
-  how: 'familiar' | 'skill' | 'told' | 'floor';
-  mistaken: boolean;
-}
-
-/**
- * ⭐ What a teller says a living thing (not a person) IS when they point it
- * out (species W6, `SoulMixin.tellOf`) — worked out by the recognition face
- * at the teller's own read: its `name` if it has one, its kind at the rung
- * the teller can tell (a plant by its common name), and `said`, the line
- * aloud (*That's Pilot — he's a lambret.*). `believedKind` is the node the
- * listeners are told; `null` at the floor (*some small animal* is no kind).
- */
-export interface Telling {
-  name: string | null;
-  said: string;
-  believedKind: string | null;
-}
-
-/**
  * The recognition engine's face — registered by
  * `BootstrapManager.installFrameworkWiring` (the registry-class-handoff
  * pattern: `RecognitionLogic` extends `Idea` extends `Stuff`, so a
@@ -211,26 +161,13 @@ export interface RecognitionFace {
   kindOf(viewer: Stuff | undefined, target: Stuff): RefKind;
   knowsTrueType(viewer: Stuff, target: Stuff): boolean;
   /**
-   * ⭐ The rung of the living tree `viewer` can tell `target` to (species
-   * W5, D12) — `null` for a thing that is not alive, a viewer who cannot
-   * perceive, or a tree whose kingdom names nothing (a plant, a fungus, a
-   * construct read as their kind, as before).
-   */
-  rungOf(viewer: Stuff, target: Stuff): RungRead | null;
-  /** Read what the rung read needs that loads on use (the realm's list) — a look's preload. */
-  warmRungRead(): Promise<void>;
-  /**
-   * ⭐ What `teller` says `subject` is when pointing it out (species W6) —
-   * `null` for a person (told by name, not by this), a thing that is not
-   * alive, or one the teller has nothing to say of.
-   */
-  tellingOf(teller: Stuff, subject: Stuff): Telling | null;
-  /**
    * ⭐ Open (`enterFrame`) and close (`leaveFrame`) one FRAME — the render
    * of one message for one viewer (`Mml.toString(viewer)`). Nothing writes
-   * while a sentence renders, so within a frame the rung read answers once
-   * per target however many forms ask (the look bench). Paired; nested
-   * calls for the same viewer go one deeper.
+   * while a sentence renders, so within a frame a read the face works out
+   * for a target answers once however many forms ask (the look bench).
+   * Paired; nested calls for the same viewer go one deeper. Here and not
+   * behind a capability because any render opens one: the render does not
+   * know what it will name.
    */
   enterFrame(viewer: Stuff): void;
   leaveFrame(viewer: Stuff): void;
@@ -380,17 +317,6 @@ export abstract class Stuff {
   }
 
   /**
-   * ⭐ The rung of the living tree `viewer` can tell this to (species W5,
-   * D12): the node, its folk name, the marks perceived and how it was
-   * known — `null` when this is not a living thing read by its kind. What
-   * {@link describeFor} names a creature by is this read's words; the
-   * client's species chip needs the node as well.
-   */
-  rungFor(viewer: Stuff): RungRead | null {
-    return Stuff._recognitionFace()?.rungOf(viewer, this) ?? null;
-  }
-
-  /**
    * ⭐ How this reads as a CHIP for `viewer` — the clickable name a list
    * line shows (`look`'s "Here" and "You also see", a live room card): its
    * {@link describeFor} and the keyword a click sends. One rule for every
@@ -478,17 +404,15 @@ export abstract class Stuff {
    *      `RecognitionLogic`; this layer is viewer-blind.
    *   2. **a proper name**, if the object can hold one. `proper`.
    *   3. **the authored description**, in its authored register.
-   *   4. **what kind of living thing it is**, for an organism: with a
-   *      `viewer`, the rung of the tree that viewer can tell it to
-   *      ({@link rungFor} — *a troll*, *something like a cat*); with none
-   *      (a log, a snapshot), the species common name. `indefinite`.
-   *   5. `something` / `someone`.
+   *   4. **what kind of thing it is called** — {@link kindPhrase}, for
+   *      `viewer` when one is looking.
+   *   5. {@link unnamedPhrase} — `something`.
    *
    * @param view `'own'` is the whole chain. ⭐ `'stranger'` skips rungs
    * 1 and 2 — the name and the disguise — which is exactly what being a
    * stranger means and exactly what `RecognitionLogic` used to do in a
    * second, separately-maintained copy of this ladder.
-   * @param viewer who is looking — rung 4 is theirs (species W5, D12).
+   * @param viewer who is looking — rung 4 is theirs.
    */
   presentationPhrase(view: PresentationView = 'own', viewer?: Stuff): NounPhrase {
     const phrase = this.identityPhrase(view, viewer);
@@ -523,16 +447,16 @@ export abstract class Stuff {
    *
    *   1. the handle its author wrote
    *   2. else the role they hold
-   *   3. else — only for a `viewer` who can see it — what kind of living
-   *      thing it is, at the rung that viewer can tell (species W5, D12)
+   *   3. else — only for a `viewer` — what kind of thing it is called
+   *      ({@link kindPhrase})
    *   4. else the description stem
-   *   5. else `someone` / `something`
+   *   5. else {@link unnamedPhrase}
    *
-   * ⭐⭐ **With no viewer there is no rung 3** (species-slate, *no species on
-   * a channel*): a channel perceives no body, so it cannot name one — the
-   * anonymous post is signed keyword → job → *someone*. A sentence about
+   * ⭐⭐ **With no viewer there is no rung 3**: a channel perceives no
+   * body, so it cannot name its kind — the anonymous post is signed
+   * keyword → job → *someone*. A sentence about
    * something a viewer is LOOKING AT (where a thing sits, whose verbs these
-   * are) passes the viewer, and reads the kind at their rung.
+   * are) passes the viewer, and reads the kind as they can tell it.
    */
   handlePhrase(viewer?: Stuff): NounPhrase {
     // 1 — the word its author chose. ⭐ `getPrimaryKeyword()` is only
@@ -553,12 +477,10 @@ export abstract class Stuff {
       const noun = this.getPositionNoun();
       if (noun) return GrammarApi.phrase(noun, 'indefinite');
     }
-    // 3 — what they are, to the one looking (species W5).
-    if (viewer !== undefined && MixinApi.isOrganism(this)) {
-      const read = this.rungFor(viewer);
-      if (read) return read.phrase;
-      const common = this.getCommonNames()[0];
-      if (common) return GrammarApi.phrase(common, 'indefinite');
+    // 3 — what they are, to the one looking.
+    if (viewer !== undefined) {
+      const kind = this.kindPhrase(viewer);
+      if (kind) return kind;
     }
     // 4 — the description, which for a portrait row is too long for a
     // chat line. That is why rung 1 exists and why the sweep authored a
@@ -567,9 +489,7 @@ export abstract class Stuff {
       const short = this.getShortDescription();
       if (short) return GrammarApi.phrase(short, this.getRegister());
     }
-    return GrammarApi.properPhrase(
-      MixinApi.isOrganism(this) ? DEFAULT_UNKNOWN_ORGANISM : DEFAULT_PRESENTATION,
-    );
+    return this.unnamedPhrase();
   }
 
   /** The rung ladder, without the count. See {@link presentationPhrase}. */
@@ -590,15 +510,28 @@ export abstract class Stuff {
       const short = this.getShortDescription();
       if (short) return GrammarApi.phrase(short, this.getRegister());
     }
-    if (MixinApi.isOrganism(this)) {
-      // ⭐ Rung 4 is the viewer's (species W5, D12): what they can tell it to.
-      // (The face directly — not `this.rungFor`, one gate fewer per name.)
-      const read = viewer !== undefined ? (Stuff._recognitionFace()?.rungOf(viewer, this) ?? null) : null;
-      if (read) return read.phrase;
-      const common = this.getCommonNames()[0];
-      if (common) return GrammarApi.phrase(common, 'indefinite');
-      return GrammarApi.properPhrase(DEFAULT_UNKNOWN_ORGANISM);
-    }
+    return this.kindPhrase(viewer) ?? this.unnamedPhrase();
+  }
+
+  /**
+   * ⭐ **What kind of thing this is called** — the naming ladder's kind
+   * rung ({@link presentationPhrase} rung 4, {@link handlePhrase} rung 3),
+   * as `viewer` can tell it when one is looking. `null` — no kind word —
+   * for a thing with nothing to add to its description.
+   *
+   * @hook Override to say what kind of thing your host is called.
+   */
+  public kindPhrase(_viewer?: Stuff): NounPhrase | null {
+    return null;
+  }
+
+  /**
+   * ⭐ **What this is called when nothing names it** — the last rung of
+   * both ladders: `something`.
+   *
+   * @hook Override for a host that is somebody (`someone`).
+   */
+  public unnamedPhrase(): NounPhrase {
     return GrammarApi.properPhrase(DEFAULT_PRESENTATION);
   }
 
