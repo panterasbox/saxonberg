@@ -33,11 +33,16 @@
  */
 
 import { createHash } from 'crypto';
-import { readFile } from 'fs/promises';
+import { readFileSync } from 'fs';
+import { mkdir, readFile, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 import { EventApi } from './event';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Events, type ReloadEvent } from '../lib/events';
 
 /**
@@ -60,6 +65,16 @@ interface Blueprint {
 interface BlueprintEntry {
   current: Blueprint;
   previous: Blueprint | null;
+}
+
+/** What {@link HotReloadApi.reloadSet} did: the generation and its files. */
+export interface ReloadSetReport {
+  /** The generation number every file of the set was imported under (`?hmr=G`). */
+  generation: number;
+  /** The set's absolute paths, each now the registry's `current`. */
+  reloaded: string[];
+  /** Wall time from the first import to the commit, in ms. */
+  tookMs: number;
 }
 
 export class HotReloadApi {
@@ -103,6 +118,90 @@ export class HotReloadApi {
     return promise;
   }
 
+
+  /**
+   * ⭐ Reload a SET of files together (live-ops D17): a changed file and
+   * every file that imports it. One generation `G`; every file of the set
+   * is imported as `<url>?hmr=G`, and the loader hook's `resolve` points
+   * each import between two files of the set at the generation's fresh
+   * copy — so a leaf re-evaluated here is composed from the NEW mixin, not
+   * the cached one `reload` would hand it. An import that leaves the set
+   * lands on the standing module, so shared state stays shared. ESM
+   * evaluates dependencies first; cycles evaluate as at boot.
+   *
+   * **All or nothing.** The registry is touched only after every import
+   * has resolved: then each file's class exports become its `current` (the
+   * old `current` its `previous`) in one synchronous pass, and one
+   * `ModuleReloaded` is emitted per file. A throw anywhere — a syntax
+   * error, a top-level throw, a `@Final` violation at stamping — commits
+   * nothing, emits `ModuleReloadFailed` for the file whose import threw,
+   * and rethrows; the half-evaluated generation is unreferenced.
+   *
+   * What gets the new code: everything that resolves a class at use
+   * (`StuffApi.clone`, the logic factories, brains). Every standing object
+   * keeps its old prototype chain until the next restart.
+   *
+   * Which files make a set, and whether a set may reload at all, is
+   * `ImportGraph`'s answer — this method trusts its caller. ⚠ Only under
+   * the real loader hook (`preload.js`): Vitest runs no hook, so there
+   * every file re-evaluates against cached imports, as `reload` does.
+   *
+   * Gated to the follower's system root (`'update'`) — the surface has no
+   * verb for it — plus the sandbox guard `reload` carries.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('update'))
+  public static async reloadSet(paths: readonly string[]): Promise<ReloadSetReport> {
+    SecurityApi.assertFieldMutation({}, 'HotReloadApi.reloadSet');
+    const set = [...new Set(paths)];
+    const started = Date.now();
+    const generation = ++this.#counter;
+    const sources = new Map<string, string>();
+    for (const path of set) sources.set(path, await readFile(path, 'utf8'));
+    const dir = join(tmpdir(), `saxonberg-hmr-${process.pid}`);
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, `${generation}.json`),
+      JSON.stringify(set.map((path) => pathToFileURL(path).href)),
+    );
+
+    const loaded = new Map<string, Blueprint>();
+    for (const path of set) {
+      try {
+        const module = (await import(
+          `${pathToFileURL(path).href}?hmr=${generation}`
+        )) as Record<string, unknown>;
+        loaded.set(path, {
+          exports: this.#extractClassLikeExports(module),
+          versionId: this.#computeVersionId(sources.get(path)!),
+        });
+      } catch (err) {
+        this.#emitFailure(path, err);
+        throw err;
+      }
+    }
+
+    // The commit: one synchronous pass, so no clone sees half a set.
+    const committed: { path: string; entry: BlueprintEntry }[] = [];
+    for (const [path, blueprint] of loaded) {
+      const prior = this.#registry.get(path);
+      const entry: BlueprintEntry = {
+        current: blueprint,
+        previous: prior ? prior.current : null,
+      };
+      this.#registry.set(path, entry);
+      this.#frozenPaths.delete(path);
+      committed.push({ path, entry });
+    }
+    for (const { path, entry } of committed) {
+      this.#emit(Events.ModuleReloaded, {
+        path,
+        versionId: entry.current.versionId,
+        previousVersionId: entry.previous?.versionId ?? null,
+        exports: Object.keys(entry.current.exports),
+      });
+    }
+    return { generation, reloaded: set, tookMs: Date.now() - started };
+  }
 
   /**
    * Swap `current` and `previous` for `path`. Throws when there is no
@@ -217,6 +316,27 @@ export class HotReloadApi {
   }
 
   /**
+   * Is the blueprint registered for `path` the file as it is on disk now
+   * — its `versionId` the hash of the file's bytes? `false` for a path
+   * never loaded through this registry (nothing is read for it). `pack
+   * sync`'s code tail asks it so it never re-evaluates, singly and against
+   * stale imports, a class a set reload has just swapped.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isCurrent(path: string): boolean {
+    const entry = this.#registry.get(path);
+    if (!entry) return false;
+    let source: string;
+    try {
+      source = readFileSync(path, 'utf8');
+    } catch {
+      // @quiet the file is gone: what is registered is not what is on disk.
+      return false;
+    }
+    return entry.current.versionId === this.#computeVersionId(source);
+  }
+
+  /**
    * Whether `path` was explicitly `unload`'d and not yet repopulated
    * by a subsequent `reload`. `StuffApi.clone` uses this to choose
    * between throwing (frozen) and lazy-reloading (never-seen).
@@ -276,22 +396,7 @@ export class HotReloadApi {
         versionId,
       };
     } catch (err) {
-      const reason = err && typeof err === 'object' && 'message' in err
-        ? (err as { message: unknown }).message
-        : String(err);
-      const stack = err && typeof err === 'object' && 'stack' in err
-        ? (err as { stack?: unknown }).stack
-        : undefined;
-      this.#emit(Events.ModuleReloadFailed, {
-        path,
-        versionId: null,
-        previousVersionId: this.#registry.get(path)?.current.versionId ?? null,
-        exports: [],
-        error: {
-          message: typeof reason === 'string' ? reason : String(reason),
-          stack: typeof stack === 'string' ? stack : undefined,
-        },
-      });
+      this.#emitFailure(path, err);
       throw err;
     }
 
@@ -308,6 +413,26 @@ export class HotReloadApi {
       versionId: blueprint.versionId,
       previousVersionId: next.previous?.versionId ?? null,
       exports: Object.keys(blueprint.exports),
+    });
+  }
+
+  /** `ModuleReloadFailed` for the file whose import threw; the registry is untouched. */
+  static #emitFailure(path: string, err: unknown): void {
+    const reason = err && typeof err === 'object' && 'message' in err
+      ? (err as { message: unknown }).message
+      : String(err);
+    const stack = err && typeof err === 'object' && 'stack' in err
+      ? (err as { stack?: unknown }).stack
+      : undefined;
+    this.#emit(Events.ModuleReloadFailed, {
+      path,
+      versionId: null,
+      previousVersionId: this.#registry.get(path)?.current.versionId ?? null,
+      exports: [],
+      error: {
+        message: typeof reason === 'string' ? reason : String(reason),
+        stack: typeof stack === 'string' ? stack : undefined,
+      },
     });
   }
 

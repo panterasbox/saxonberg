@@ -3705,9 +3705,14 @@ async function reconcilePack(
   // the same `HotReloadApi.reload` a `reload <path>` runs — BEFORE the
   // rows re-hydrate, so a re-hydrated clone gets the new class. At boot
   // nothing is loaded yet: the record simply remembers what is on disk.
+  // ⭐ A file already current (`HotReloadApi.isCurrent`) is skipped: a set
+  // reload (live-ops D17) has swapped it together with its importers, and
+  // a single reload now would re-evaluate it against stale imports.
   if (pack.srcRoot && opts.rehydrate) {
     for (const rel of staleCodeOf(pack, prior?.codeVersions)) {
-      await HotReloadApi.reload(join(pack.srcRoot, rel));
+      const file = join(pack.srcRoot, rel);
+      if (HotReloadApi.isCurrent(file)) continue;
+      await HotReloadApi.reload(file);
       result.codeReloaded.push(rel);
     }
   }

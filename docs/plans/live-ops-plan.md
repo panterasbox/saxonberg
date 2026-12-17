@@ -867,7 +867,19 @@ notice (D20's client half); `help`'s first line (the bare-help controller under 
 card's wording. **Decisions:** D16, D20. **Acceptance:** drive 2 and the client half of 6; the e2e walk (below), at
 desktop and phone widths. **Commit:** `feat(client): the version on every surface; a reboot says it is a reboot`.
 
-### W5 — dependent reload
+### W5 — dependent reload ✅ done (2026-12-16)
+
+> **Done.** `ImportGraph` (constructor-built, no statics; reproduces W0's census — Mould 5, Hob 3, Furniture 4,
+> Maturing 14, Containable 932); `loader-hook.js` `resolve`; `HotReloadApi.reloadSet` (`SystemRootOf('update')`) and
+> `isCurrent` (`Public`, reads only a registered path); `pack sync`'s tail skips a current file; `#normaliseUrl`
+> drops `?…`. Decided: `dependentsOf` never returns the given files; check 4 exempts `extends …Error|Refusal`;
+> `testharness reload-set` scans the source itself (`TestHarnessLogic.reloadSetOf`, refusing > 40 dependents or a
+> reach into api/backend/services) and plants the `update` root from `TestHarnessApi` — W6's follower owns the
+> production scan. Surprises: `StuffApi.clone`/`loadClassByPath` asked the registry by the class NAME only, and a
+> row-backing class is a `default` export (Mould is) — so no reload of one ever reached a clone; both now fall back
+> to `default` (the wire step found it). Cold boot A/B, one session, load 4–6 (not quiet): with `resolve` 184.2 ·
+> 184.5 s, without 154.5 · 180.5 s — inside the run-to-run spread (B alone varies 17 %), no cost readable.
+
 
 `lib/update/ImportGraph.ts` (the scan's rules as pure functions over source text; `dependentsOf`; the stateful and
 `instanceof` checks); `loader-hook.js`'s `resolve`; `HotReloadApi.reloadSet` and `isCurrent`; `PackLogic`'s code tail

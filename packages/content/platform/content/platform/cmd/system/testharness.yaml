@@ -92,6 +92,11 @@ help: |
   history, appended through the three ledgers; run it twice and nothing
   doubles.
 
+  `testharness reload-set <path>` reloads a source file (absolute, or
+  relative to the repository) together with every file that imports it,
+  as the box will when it follows master: what is made next gets the new
+  code, what already stands keeps the old.
+
   The same rules as the wire harness's routes — one implementation
   (TestHarnessApi) behind both.
 examples:
@@ -382,6 +387,13 @@ subcommands:
       - name: op
         type: string
         required: false
+  reload-set:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessReloadSetController
+    description: "Reload a source file with every file that imports it, as the box's follower will: `reload-set <path>`"
+    args:
+      - name: op
+        type: string
+        required: true
   vanish:
     controller: /platform/idea/cmd/system/testharness/TestHarnessRemoveController
     description: "Take a thing out of the world by id, wherever it is: `vanish #<id>`"

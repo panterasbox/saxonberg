@@ -13,6 +13,10 @@
  *     register('./services/loader/loader-hook.js', import.meta.url);
  *     // ...all subsequent game-code imports happen here.
  *
+ * It also RESOLVES: `resolve` below re-points an import inside a
+ * dependent reload's set at that set's fresh copy (live-ops D17;
+ * `HotReloadApi.reloadSet`). Untouched for every other import.
+ *
  * Plain JS by necessity: `module.register()` only accepts a JS module
  * URL — the registration URL is loaded BEFORE the loader chain it's
  * extending is fully active, so tsx can't transpile a TS hook for us.
@@ -23,7 +27,77 @@
  * through unchanged.
  */
 
+import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { transformSource, shouldTransform } from './transform.js';
+
+/**
+ * The directory `HotReloadApi.reloadSet` writes a generation's list to:
+ * `<tmpdir>/saxonberg-hmr-<pid>/<G>.json`. The hook runs in a worker
+ * thread of the same process, so `process.pid` names the same directory.
+ */
+const HMR_DIR = join(tmpdir(), `saxonberg-hmr-${process.pid}`);
+
+/** A generation's file URLs (no query), read once and cached. */
+const generations = new Map();
+
+/** The query a reload stamps on a module URL: `?hmr=<G>`. */
+const HMR_QUERY = /[?&]hmr=(\d+)/;
+
+/**
+ * Generation `g`'s set, as plain file URLs. A generation with no list —
+ * the single-file `HotReloadApi.reload`, which shares the counter — is the
+ * empty set, so its imports resolve exactly as before.
+ *
+ * @param {string} g
+ * @returns {Set<string>}
+ */
+function generationSet(g) {
+  let set = generations.get(g);
+  if (set === undefined) {
+    try {
+      set = new Set(JSON.parse(readFileSync(join(HMR_DIR, `${g}.json`), 'utf8')));
+    } catch {
+      // @quiet no list: the single-file reload's generation, which re-points nothing.
+      set = new Set();
+    }
+    generations.set(g, set);
+  }
+  return set;
+}
+
+/**
+ * ⭐ Re-point an import inside a reload set (live-ops D17). Returns
+ * `nextResolve`'s answer UNTOUCHED unless the importer's URL carries
+ * `?hmr=G` and the resolved file is in generation `G`'s list — then the
+ * answer gains `?hmr=G`, so the import lands on the generation's fresh
+ * copy (evaluated once: the module cache keys on the URL). An import that
+ * leaves the set lands on the standing module, so shared state stays
+ * shared. Every module load in the process passes through here, so the
+ * common path is one regex test on the parent URL.
+ *
+ * Registered after `tsx`'s hooks, so it runs first and `nextResolve` is
+ * `tsx`'s (TS extension resolution included).
+ *
+ * @param {string} specifier
+ * @param {{ parentURL?: string }} context
+ * @param {(specifier: string, context: object) => Promise<{ url: string }>} nextResolve
+ * @returns {Promise<{ url: string }>}
+ */
+export async function resolve(specifier, context, nextResolve) {
+  const resolved = await nextResolve(specifier, context);
+  const parent = context.parentURL;
+  if (parent === undefined) return resolved;
+  const m = HMR_QUERY.exec(parent);
+  if (m === null) return resolved;
+  const g = m[1];
+  const q = resolved.url.indexOf('?');
+  const base = q >= 0 ? resolved.url.slice(0, q) : resolved.url;
+  if (!generationSet(g).has(base)) return resolved;
+  return { ...resolved, url: `${base}?hmr=${g}` };
+}
 
 /**
  * Node calls this after our hook is registered. Chain through to the

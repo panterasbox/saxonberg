@@ -11,7 +11,7 @@
 
 import type { ArchiveAct } from './archive';
 import { StuffApi } from './stuff';
-import { HotReloadApi } from './hot-reload';
+import { HotReloadApi, type ReloadSetReport } from './hot-reload';
 import { SecurityApi } from './security';
 import { PersistApi } from './persist';
 import { ExecutionContextApi } from './execution-context';
@@ -404,6 +404,21 @@ export class TestHarnessApi {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'stageArchiveNight', () =>
       logic().stageArchiveNight(daysAhead), { acting: { system: 'test-harness' } },
     );
+  }
+
+  /**
+   * ⭐ Reload one source file together with every file that imports it
+   * (live-ops W5, D17) — the follower's own act, staged: the set is read
+   * by an `ImportGraph` over the source as it is now, and handed to
+   * `HotReloadApi.reloadSet` under the `update` system root that gate
+   * names. New objects get the new code; standing ones keep the old.
+   */
+  @TestOnly('In a test world, reload a file with its importers with `testharness reload-set <path>`.')
+  public static async stageReloadSet(path: string): Promise<ReloadSetReport> {
+    const set = await logic().reloadSetOf(path);
+    return ExecutionContextApi.runRoot(null, 'system:update', () => HotReloadApi.reloadSet(set), {
+      acting: { system: 'update' },
+    });
   }
 
   /** ⭐ Take a thing out of the world by id, wherever it is (a wizard's reach into a shut pack). */

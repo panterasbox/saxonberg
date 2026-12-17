@@ -7,6 +7,10 @@
 // reachable at all. See docs/testing.md § The soak lane.
 
 import type { ArchiveAct } from '../../../api/archive';
+import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
+import { isAbsolute, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
+import { ImportGraph } from '../../../lib/update/ImportGraph';
 import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
@@ -546,6 +550,58 @@ export class TestHarnessLogic extends ApiLogic {
     }
     const { ArchiveApi } = await import('../../../api/archive');
     return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
+  }
+
+  /**
+   * See {@link TestHarnessApi.stageReloadSet}: the reload set of one source
+   * file — the file and every file that imports it, by an
+   * {@link ImportGraph} over the kernel's `src/` and every pack's `src/`
+   * read now. `path` is absolute or relative to the repository. ⛔ Refuses
+   * a set that reaches an Api, backend or services file (none of them is
+   * reloadable) or more than 40 dependents (the bound D17 names) — a test
+   * world's tool, not the follower's classifier.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async reloadSetOf(path: string): Promise<string[]> {
+    const mudRoot = fileURLToPath(new URL('../../..', import.meta.url)).replace(/\/$/, '');
+    const serverSrc = resolve(mudRoot, '..');
+    const repo = resolve(serverSrc, '../../..');
+    const file = isAbsolute(path) ? path : resolve(repo, path);
+    const sources = new Map<string, string>();
+    const walk = (dir: string): void => {
+      for (const name of readdirSync(dir)) {
+        if (name === '__tests__' || name === 'node_modules') continue;
+        const at = join(dir, name);
+        if (statSync(at).isDirectory()) walk(at);
+        else if (/\.(ts|js|mjs)$/.test(name) && !name.endsWith('.d.ts') && !name.includes('.test.')) {
+          sources.set(at, readFileSync(at, 'utf8'));
+        }
+      }
+    };
+    walk(serverSrc);
+    const packages = new Map<string, string>();
+    const contentDir = join(repo, 'packages', 'content');
+    for (const pack of readdirSync(contentDir)) {
+      const dir = join(contentDir, pack);
+      if (!existsSync(join(dir, 'src')) || !existsSync(join(dir, 'package.json'))) continue;
+      walk(join(dir, 'src'));
+      const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { name?: string };
+      if (manifest.name) packages.set(manifest.name, dir);
+    }
+    if (!sources.has(file)) {
+      throw new Error(`testharness reload-set: ${path} is not a source file of the server or a pack`);
+    }
+    const graph = new ImportGraph(sources, { mudRoot, packages });
+    const dependents = graph.dependentsOf([file]);
+    if (dependents.size > 40) {
+      throw new Error(`testharness reload-set: ${path} reaches ${dependents.size} files (40 at most)`);
+    }
+    const set = [file, ...dependents];
+    const unreloadable = set.filter((f) => /\/mud\/api\/|\/src\/backend\/|\/src\/services\//.test(f));
+    if (unreloadable.length > 0) {
+      throw new Error(`testharness reload-set: ${path} reaches ${unreloadable.map((f) => f.slice(repo.length + 1)).join(', ')}`);
+    }
+    return set;
   }
 
   /**
