@@ -26,6 +26,7 @@ import { ContainmentApi } from '../../../../api/containment';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
 import { Mml } from '../../../../api/mml';
+import { StackableApi } from '../../../../api/stackable';
 
 interface GiveModel extends CommandModel {
   item: MqlOneResult;
@@ -75,6 +76,44 @@ export default class GiveController extends CommandController<GiveModel> {
       );
     }
 
+    // ⭐ An amount of a stack (`give 50 zorkmids to iffy`): the stack logic
+    // splits off what was named — coin by VALUE (money-sweep PG2) — and the
+    // split-off is what is given. Without a quantity the whole thing goes.
+    const quantity = model.item.quantity;
+    if (quantity && MixinApi.isStackable(item)) {
+      const result = await StackableApi.applyQuantity(
+        [item],
+        quantity,
+        async (operand) => {
+          const refused = await this.giveOne(giver, recipient, operand, model.lend === true, context);
+          return refused === null ? { ok: true, payload: operand } : { ok: false, reason: refused };
+        },
+        { field: 'item', query: model.item.raw },
+      );
+      for (const note of result.notes) context.note(note);
+      if (result.notes.some((n) => n.kind === 'empty-result')) {
+        MessageApi.scene(giver)
+          .topic('sense.survey')
+          .toSelf(Mml.compose`You don't have any '${model.item.raw}'.`)
+          .send();
+      }
+      return;
+    }
+    await this.giveOne(giver, recipient, item, model.lend === true, context);
+  }
+
+  /**
+   * Hand `item` to `recipient`, with every gate. Null when given; else the
+   * refusal's reason — it stayed where it was, and the refusal has been told.
+   */
+  private async giveOne(
+    giver: Stuff,
+    recipient: Stuff & Container,
+    item: Stuff,
+    lend: boolean,
+    context: CommandContext,
+  ): Promise<string | null> {
+
     // ⭐ A HANDED thing is taken (owner, 2026-11-15): a body that carries
     // takes anything — onto them, into a bag they carry, or, with nowhere
     // for it, down at their feet with the routing's line (honest; nothing
@@ -82,9 +121,9 @@ export default class GiveController extends CommandController<GiveModel> {
     // it: the recipient's own answer, read dry by `move`'s own read BEFORE
     // anything leaves the giver's hand, so a refused give keeps the thing
     // exactly where it was.
-    if (ContainmentApi.arrivalRefusal(item as Stuff & Containable, recipient as Stuff & Container) !== null) {
+    if (ContainmentApi.arrivalRefusal(item as Stuff & Containable, recipient) !== null) {
       this.keptWords(giver, recipient, item, context);
-      return;
+      return 'recipient-cannot-carry';
     }
     // **Leaving your inventory means leaving your body first** — the
     // same release gate `remove`/`unwield`/`drop` run. Without it this
@@ -106,7 +145,7 @@ export default class GiveController extends CommandController<GiveModel> {
           reason: 'cursed-will-not-release',
           detail: `${item.getPresentation()} refuses release`,
         });
-        return;
+        return 'cursed-will-not-release';
       }
     }
 
@@ -125,11 +164,12 @@ export default class GiveController extends CommandController<GiveModel> {
       .topic('sense.survey')
       .toSelf(Mml.compose`${Mml.actor(giver)} gives you ${Mml.thing(item)}.`)
       .send();
-    ContainmentApi.move(item as Stuff & Containable, recipient as Stuff & Container);
+    ContainmentApi.move(item as Stuff & Containable, recipient);
     // ⭐ A gift (tropes D7): the good decides whether its title follows it.
     if (MixinApi.isChattel(item)) {
-      await item.handedOver(giver, recipient, { lend: model.lend === true });
+      await item.handedOver(giver, recipient, { lend });
     }
+    return null;
   }
 
   /** The recipient does not carry, and the giver keeps it. */

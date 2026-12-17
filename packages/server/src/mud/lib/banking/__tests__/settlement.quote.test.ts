@@ -59,15 +59,14 @@ async function fundedPayer(
 function coinsIn(holder: Stuff, qty: number): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
   c.setMass(Quantity.of(0.01, "kg"));
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test
   // building a starting stack writes the field, it does not mint.
-  c.quantity = qty;
+  c._stampForTesting({ quantity: qty * 100 }); // `qty` zorkmids, in hundredth pieces (D5)
   ContainmentApi.move(c, holder as never);
   return c;
 }
@@ -84,8 +83,7 @@ function stubCoinClone(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
     c.setMass(Quantity.of(0.01, "kg"));
@@ -132,27 +130,36 @@ describe("quoteSettle — what settle would take, asked first", () => {
   it("a funded card quotes the credential leg for the exact amount, and settle takes it", async () => {
     const { who, accountId } = await fundedPayer("/platform/agent/Avatar/alice", 1000);
     const amount = Money.of(250, BankingApi.compactCurrency());
-    const quote = await asOwner(who, () => BankingApi.quoteSettle(amount));
+    const quote = await asOwner(who, () => BankingApi.quoteSettle(who, amount));
     expect(quote).toEqual({ by: "credential", pays: amount });
     expect(await payLikeAFare(who, amount)).toBe("credential");
     expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(750);
   });
 
-  it("short on the card with coin in hand quotes the cash leg, rounded to whole zorkmids", async () => {
+  it("short on the card with coin in hand quotes the cash leg, exactly", async () => {
     stubCoinClone();
     const { who } = await fundedPayer("/platform/agent/Avatar/alice", 10);
     coinsIn(who, 50);
     const amount = BankingApi.money(12);
-    const quote = await asOwner(who, () => BankingApi.quoteSettle(amount));
+    const quote = await asOwner(who, () => BankingApi.quoteSettle(who, amount));
     expect(quote?.by).toBe("cash");
     expect(quote?.pays.minor).toBe(amount.minor);
     expect(await payLikeAFare(who, amount)).toBe("cash");
   });
 
+  it("⭐ #260: another person's purse is private — a quote for a player who is not acting is null", async () => {
+    const { who } = await fundedPayer("/platform/agent/Avatar/alice", 1000);
+    const { who: bob } = await fundedPayer("/platform/agent/Avatar/bob", 10);
+    const amount = Money.of(250, BankingApi.compactCurrency());
+    // Bob reads a board priced for Alice: nothing of Alice's is read.
+    expect(await asOwner(bob, () => BankingApi.quoteSettle(who, amount))).toBeNull();
+    expect((await asOwner(who, () => BankingApi.quoteSettle(who, amount)))?.by).toBe("credential");
+  });
+
   it("neither enough on the card nor in coin quotes null, and settle clears nothing", async () => {
     const { who } = await fundedPayer("/platform/agent/Avatar/alice", 10);
     const amount = BankingApi.money(12);
-    expect(await asOwner(who, () => BankingApi.quoteSettle(amount))).toBeNull();
+    expect(await asOwner(who, () => BankingApi.quoteSettle(who, amount))).toBeNull();
     expect(await asOwner(who, async () => BankingApi.canSettle(amount))).toBe(false);
     expect(await payLikeAFare(who, amount)).toBeNull();
   });
@@ -165,7 +172,7 @@ describe("quoteSettle — what settle would take, asked first", () => {
     cred.setSpendCap(1);
     coinsIn(who, 50);
     const amount = BankingApi.money(12);
-    expect((await asOwner(who, () => BankingApi.quoteSettle(amount)))?.by).toBe("cash");
+    expect((await asOwner(who, () => BankingApi.quoteSettle(who, amount)))?.by).toBe("cash");
     expect(await payLikeAFare(who, amount)).toBe("cash");
   });
 

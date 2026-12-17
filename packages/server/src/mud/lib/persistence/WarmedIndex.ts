@@ -34,7 +34,7 @@
  * `SupplyAggregate` SUMS duplicate rows rather than taking the last (the
  * figure is the money supply, and last-wins silently dropped money);
  * `AccountBalance` THROWS on a currency-less row rather than running the
- * world on money whose denomination nobody knows; the standings join a
+ * world on money whose currency nobody knows; the standings join a
  * composite `subject|scope` key. Folding those into one loop would be
  * folding away the three things worth reading.
  *

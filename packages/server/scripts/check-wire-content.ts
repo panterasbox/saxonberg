@@ -136,7 +136,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // Bar, Market Street and Saxonberg), its moderation steps act in the Post's
 // Help and the watch-house, and its prices are the bar's — nothing the
 // scaffold can stand for. Its runs and its floor stand in the testbed.
-export const WIRE_CONTENT_CEILING = 134;
+// → 136 (master merge, money sweep): base 133, standing W13 +1, money-sweep +2
+// (test-only, auto-approved on both sides):
+// money-sweep (2026-12-16): +2, test-only — money-sweep.dirty and money-month.soak drive step 1 as a PLAYER at the launch world's Buttonwood (live saxonberg content, not a placeholder locality); the testbed has no menu counter.
+export const WIRE_CONTENT_CEILING = 136;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -507,6 +507,18 @@ export class TestHarnessApi {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'forceDocument', () => logic().forceDocument(path, kind, data), { acting: { system: 'test-harness' } });
   }
 
+  /**
+   * ⭐ Write a `holder_snapshots` record AS GIVEN (money-sweep D9) — the
+   * staged twin of a record the boot audit must not trust: a real record's
+   * state under a second, non-resident key (the doubled snapshot, a
+   * surplus), or a malformed state (the unreadable read). Upserts on
+   * `(scope, owner)`.
+   */
+  @TestOnly('In a test world, stage a record with the wire harness\u2019s forceSnapshot() (POST /auth/test-force-snapshot).')
+  public static forceSnapshot(scope: string, owner: string, state: unknown): Promise<{ scope: string; owner: string }> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'forceSnapshot', () => logic().forceSnapshot(scope, owner, state), { acting: { system: 'test-harness' } });
+  }
+
   /** The pin on the Locality covering `scope`, if any. */
   @TestOnly('In a test world, read the pin with `testharness weather`.')
   public static weatherPinAt(scope: string): Promise<WeatherPinReport> {

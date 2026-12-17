@@ -39,7 +39,17 @@ import { Freshness } from "../material/Freshness";
 import type { Chattel } from "../chattel/Chattel";
 import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
 import { AccessApi } from "../../api/access";
-import { ContentError } from "../errors";
+import { ContractApi } from "../../api/contract";
+import { ContentError, Refusal } from "../errors";
+import { DiagnosticApi } from "../../api/diagnostics";
+import type { BusinessStuff } from "../../api/employment";
+
+/** {@link ConsignmentShelfMixin}'s supplier-terms payer: the house operating the counter, and its account. */
+interface TermsPayer {
+  business: BusinessStuff;
+  account: string;
+  venuePath: string;
+}
 
 /** Why `consignBy` refused — each a gate of the shelf's, in order. */
 export type ConsignRefusal =
@@ -151,6 +161,49 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     public listingCapOverride: number | null = null;
 
     /**
+     * ⭐ Pieces claimed by a sale in flight, by the good's `stuffId`
+     * (money-sweep D3). Runtime: a claim lives exactly as long as the sale
+     * that made it.
+     */
+    private _claimedPieces: Map<string, number> = new Map();
+
+    /** The pieces of `item` no sale in flight has claimed — a heap's count, else one. */
+    protected unclaimedPieces(item: Stuff): number {
+      const pieces = MixinApi.isStackable(item) ? item.getQuantity() : 1;
+      return pieces - (this._claimedPieces.get(item.stuffId) ?? 0);
+    }
+
+    /**
+     * ⭐⭐ Claim before the money (money-sweep D3): `count` pieces of `item`
+     * are set aside for one sale, synchronously, so a second buyer of the
+     * last one is told so before either pays. False: not that many are left.
+     */
+    protected claimPieces(item: Stuff, count = 1): boolean {
+      if (count <= 0 || this.unclaimedPieces(item) < count) return false;
+      this._claimedPieces.set(item.stuffId, (this._claimedPieces.get(item.stuffId) ?? 0) + count);
+      return true;
+    }
+
+    /**
+     * ⭐ A good a sale in flight has claimed (any of its pieces) is not
+     * handed back: the buyer's money is on its way, and the good is theirs
+     * the moment it lands (money-sweep finalize — a consignor reclaiming
+     * mid-sale took the good the buyer was paying for).
+     *
+     * @hook overrides the custody base's yes.
+     */
+    public releases(item: Stuff): ActRefusal<"sold-just-now"> | null {
+      return (this._claimedPieces.get(item.stuffId) ?? 0) > 0 ? { ok: false, reason: "sold-just-now" } : null;
+    }
+
+    /** The sale that claimed `count` pieces of `item` is over — committed or refused. */
+    protected releasePieces(item: Stuff, count = 1): void {
+      const left = (this._claimedPieces.get(item.stuffId) ?? 0) - count;
+      if (left > 0) this._claimedPieces.set(item.stuffId, left);
+      else this._claimedPieces.delete(item.stuffId);
+    }
+
+    /**
      * ⭐ The counter sells to the TRADE only (eternal-city D1): a buyer
      * whose wallet routes from a house's account is served; a person on
      * their own money or coin is refused with the row's `skin.tradeOnly`
@@ -202,12 +255,13 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * broke line (a null here), never served on coin (D2).
      */
     protected async settleHere(
+      buyer: Stuff,
       amountMinor: number,
       taxableMinor: number,
       splits: RemittanceSplit[] = [],
     ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
       if (this.tradeOnly) {
-        const quote = await BankingApi.quoteSettle(Money.of(amountMinor, BankingApi.compactCurrency()));
+        const quote = await BankingApi.quoteSettle(buyer, Money.of(amountMinor, BankingApi.compactCurrency()));
         if (quote?.by !== "credential") return null;
       }
       const venuePath = (this as unknown as Stuff).getIdentityPath();
@@ -263,7 +317,11 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public resolveConsigned(keyword: string): (Stuff & Containable) | null {
-      return this.resolveHeld(keyword);
+      // ⭐ A listing a sale in flight has claimed is not the one a second
+      // buyer means when another matches their word (money-sweep W5): they
+      // get the other. Only with none left do they find the claimed one —
+      // and are told it just sold.
+      return this.resolveHeld(keyword, (item) => this.unclaimedPieces(item) > 0);
     }
 
     /* ──────────────── the offer protocol (`buy`) ──────────────── */
@@ -392,11 +450,28 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ A listed good is one piece: a count over one is refused in words.
       const counted = this.countRefusal(sale);
       if (counted !== null) throw counted;
-      const giver = sale.buyer;
       const listing = MixinApi.isChattel(item) ? this.listingFor(item.getChattelId()) : null;
       if (!listing) {
         return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "no-listing", sale.word);
       }
+      // ⭐ The listing is claimed before the money (money-sweep D3), with no
+      // await since it was found: two buyers of one listing, one sale.
+      const count = MixinApi.isStackable(item) ? item.getQuantity() : 1;
+      if (!this.claimPieces(item, count)) throw new Refusal("sold-just-now");
+      try {
+        return await this.sellClaimedListing(sale, item, listing);
+      } finally {
+        this.releasePieces(item, count);
+      }
+    }
+
+    /** {@link sellListing} once the listing is claimed. */
+    private async sellClaimedListing(
+      sale: SaleRequest,
+      item: Stuff & Containable,
+      listing: ConsignmentListing,
+    ): Promise<SaleOutcome> {
+      const giver = sale.buyer;
       // Pay the authoritative current owner (the consignor — the stamp never
       // moved during consignment); refuse if they've since closed their account.
       // Only a `player` owner names a payable account; a good resolving to a
@@ -427,11 +502,20 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         // shop then pays the supplier what it is owed — a second, conserving
         // post, kind `payment`, category `terms` (the shop's P&L reads it as
         // cogs, the supplier's as sales; the ladder's rung-1 gate counts it).
-        // Two posts, one command — the `remitDemoTax` precedent.
+        // Two posts, one command.
+        // ⭐ Who pays the supplier is decided BEFORE the buyer is charged
+        // (money-sweep finalize): a counter with no house to owe the debt
+        // cannot take the buyer's money for it.
+        const house = listing.askMinor > 0 ? await this.termsPayer(venuePath) : null;
+        if (listing.askMinor > 0 && !house) {
+          return this.refused(Mml.compose`${Mml.thing(item)} can't be sold right now.`, "no-operator", sale.word);
+        }
         charged = termsAsk;
-        paid = await this.settleHere(termsAsk, termsAsk);
+        paid = await this.settleHere(giver, termsAsk, termsAsk);
         if (!paid) return this.refusedBroke(item, sale.word, termsAsk);
-        await this.settleTerms(venuePath, consignorPrimary, listing.askMinor, item);
+        if (house) {
+          await this.settleTerms(house, consignorPrimary, consignorKey, owner?.kind === "organization" ? "organization" : "player", listing.askMinor, item);
+        }
       } else {
         const ask = listing.askMinor;
         charged = ask;
@@ -448,6 +532,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
               ]
             : [];
         paid = await this.settleHere(
+          giver,
           ask,
           commission, // only the commission is the store's taxable revenue
           splits,
@@ -474,29 +559,73 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * house's own balance and the floor; a shop that cannot cover what it
      * owes keeps the debt on its book (`house book` lists it) rather than
      * failing the sale that funds it.
+     *
+     * ⭐ The debt is WRITTEN (money-sweep #278): a payment the house's account
+     * refuses becomes an arrears row — the house the debtor, the supplier the
+     * creditor, the counter the origin — which `house book` lists among what
+     * the house owes. It used to be logged and forgotten. A defect that is
+     * not a refusal propagates.
      */
     private async settleTerms(
-      venuePath: string | null,
+      house: TermsPayer,
       supplierAccountId: string,
+      supplierKey: string,
+      supplierKind: "player" | "organization",
       owedMinor: number,
       item: Stuff,
     ): Promise<void> {
-      if (!venuePath || owedMinor <= 0) return;
-      const business = await EmploymentApi.ensureOperatorAt(venuePath);
-      if (!business) return;
+      const { business, account, venuePath } = house;
       try {
-        const account = await EmploymentApi.operatingAccountOf(business);
         await BankingApi.payTerms(
           account,
           supplierAccountId,
           Money.of(owedMinor, BankingApi.compactCurrency()),
           `terms: ${item.getPresentation()}`,
         );
+        return;
       } catch (err) {
-        console.warn(
-          `ConsignmentShelf: the house could not pay its supplier's terms — ${String(err instanceof Error ? err.message : err)}`,
-        );
+        // ⭐ The buyer has paid: whatever stops the supplier's payment, the
+        // debt is written, never thrown back at a sale that took the money
+        // (money-sweep finalize). A defect that is not a refusal is said
+        // loudly as well.
+        if (!(err instanceof Refusal)) {
+          await DiagnosticApi.record({
+            path: venuePath,
+            severity: "error",
+            message: `supplier-terms payment failed after the sale (written as arrears): ${String(err)}`,
+            stack: err instanceof Error ? (err.stack ?? null) : null,
+          });
+        }
       }
+      try {
+        await ContractApi.writeArrears({
+          debtorKey: business.getAccountPath(),
+          debtorKind: "business",
+          creditorKey: supplierKey,
+          creditorKind: supplierKind,
+          origin: venuePath,
+          amountMinor: owedMinor,
+        });
+      } catch (err) {
+        await DiagnosticApi.record({
+          path: venuePath,
+          severity: "error",
+          message: `supplier-terms arrears of ${owedMinor} to ${supplierKey} could not be written after the sale: ${String(err)}`,
+          stack: err instanceof Error ? (err.stack ?? null) : null,
+        });
+      }
+    }
+
+    /**
+     * The house that pays this counter's supplier, and the account it pays
+     * from — asked before the buyer is charged. `null`: nobody operates the
+     * counter, so nobody can owe the supplier.
+     */
+    private async termsPayer(venuePath: string | null): Promise<TermsPayer | null> {
+      if (!venuePath) return null;
+      const business = await EmploymentApi.ensureOperatorAt(venuePath);
+      if (!business) return null;
+      return { business, account: await EmploymentApi.operatingAccountOf(business), venuePath };
     }
 
     private commissionRate(): number {

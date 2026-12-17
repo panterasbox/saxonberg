@@ -607,8 +607,7 @@ export abstract class CirculationWarren extends Warren {
         continue;
       }
       if (this.occupantsOf(holding).length === 0) {
-        await this.captureHoldingForDormancy(key, holding);
-        this.teardownHolding(key, holding);
+        await this.sleepHolding(key, holding);
       }
     }
 
@@ -679,17 +678,30 @@ export abstract class CirculationWarren extends Warren {
   // ── shared internals ────────────────────────────────────────────
 
   /**
-   * The dormancy capture: the holding captures itself. A programme-shaped
-   * holding captures WHOLE because its rooms that keep a record are its
-   * `dependentPersistables` (D16's sleeps-and-wakes-whole; the
-   * duck-typed `captureAll` is retired).
+   * The dormancy: an empty holding leaves on its record. A
+   * programme-shaped holding is taken WHOLE because its rooms that keep a
+   * record are its `dependentPersistables` (D16's sleeps-and-wakes-whole;
+   * the duck-typed `captureAll` is retired). Somebody arriving while the
+   * record is readied stands the sleep down.
    */
-  protected async captureHoldingForDormancy(
-    key: string,
-    holding: MemberStuff,
-  ): Promise<void> {
-    if (MixinApi.isPersistable(holding)) {
-      await PersistableApi.capture(holding, key); // no-op if markForRevert
+  protected async sleepHolding(key: string, holding: MemberStuff): Promise<void> {
+    if (!MixinApi.isPersistable(holding) || !holding.shouldPersist()) {
+      this.teardownHolding(key, holding);
+      return;
+    }
+    // ⭐ A kept holding sleeps on its record — snapshotted and destructed in
+    // one tick (money-sweep D8), so the coin it holds is kept by the record
+    // and not written off. A programme's rooms are its dependents: taken in
+    // the same block, torn down by its own destruct witness.
+    this.removeMember(holding);
+    try {
+      await PersistableApi.retire(holding as unknown as Stuff, {
+        key,
+        unless: () => this.occupantsOf(holding).length > 0,
+      });
+    } finally {
+      if (holding.isDestroyed()) this._holdingsByKey.delete(key);
+      else this.addMember(holding);
     }
   }
 

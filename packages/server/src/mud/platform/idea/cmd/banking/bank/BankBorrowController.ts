@@ -47,6 +47,8 @@ export default class BankBorrowController extends BankControllerBase {
     });
     this.creditFinance(giver);
     if (!result.ok) {
+      // ⭐ The window shut (money-sweep W10): its row words it.
+      if (result.reason === "window-shut") return this.refuse(context, result);
       const why =
         result.reason === "ladder-gate"
           ? `${bank.getBank()} refuses: ${result.detail}.`

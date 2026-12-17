@@ -7,7 +7,7 @@
  * - **`rates`** — kind row → whole zorkmids a day (`{ …/canoe: 3 }`); a kind
  *   with no rate is not let here. Authored.
  * - ⭐ **One record of a hire: the boat's**. `rent` puts
- *   her on hire (`HirableMixin.hireTo`) and her hire names this book as the
+ *   her on hire (`HirableMixin.hireOut`) and her hire names this book as the
  *   one that let her; the book writes nothing. Its page reads who has which
  *   boat, and until when, OFF THE BOATS: the live boats of the kinds its own
  *   `rates` name whose hire names this book (`hiresOut`). That follows the

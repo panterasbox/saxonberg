@@ -46,6 +46,7 @@ import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
 import { MixinApi } from '../../api/mixin';
 import { NavigationApi } from '../../api/navigation';
+import { PersistableApi } from '../../api/persistable';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 
 /** Host-side hub topology for one member: the direction host→member. */
@@ -562,14 +563,14 @@ export abstract class Warren extends RelatingMixin(Idea) {
     for (const m of this.getMembers()) {
       if (m === host) continue;
       try {
-        StuffApi.destruct(m as unknown as Stuff);
+        this.takeDown(m);
       } catch (err) {
         console.error(`Warren.teardown: failed to destruct ${m.stuffId}`, err);
       }
     }
     if (host && !host.isDestroyed()) {
       try {
-        StuffApi.destruct(host as unknown as Stuff);
+        this.takeDown(host);
       } catch (err) {
         console.error(`Warren.teardown: failed to destruct host ${host.stuffId}`, err);
       }
@@ -581,6 +582,23 @@ export abstract class Warren extends RelatingMixin(Idea) {
     // graph reconstitutes from its boot root (which re-registers), so drop
     // them too rather than re-seat into a stale host on the next stand-up.
     this._fixturePaths.clear();
+  }
+
+  /**
+   * ⭐ One member out of the world (money-sweep W7): a KEPT member — it
+   * persists, under a key — leaves on its record (`PersistableApi.retire`,
+   * snapshot and destruct before it returns: a teardown is synchronous);
+   * any other is destructed. A kept room destructed bare left whatever
+   * changed since its last capture behind, and said so.
+   */
+  private takeDown(m: MemberStuff): void {
+    if (MixinApi.isPersistable(m) && m.shouldPersist() && m.getPersistenceKey() !== null) {
+      void PersistableApi.retire(m as unknown as Stuff, { now: true }).catch((err: unknown) =>
+        console.error(`Warren.teardown: the record of ${m.stuffId} was not written`, err),
+      );
+      return;
+    }
+    StuffApi.destruct(m as unknown as Stuff);
   }
 
   /**

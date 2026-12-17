@@ -162,6 +162,10 @@ export class BankTransaction {
         }
         break;
       case "deposit":
+        // ⭐ A sale paid in coin carries its own tax (money-sweep W4, #278):
+        // the seller's account → a treasury, real to real, in the deposit's
+        // own transaction — never a second posting that could half-fail.
+        if (leg.category === "tax" && !fromSentinel && !toSentinel) break;
         if (leg.from !== Account.CASH_BRIDGE || toSentinel) {
           throw new Error(
             `BankTransaction: a 'deposit' leg must be the cash bridge → a ` +
@@ -170,6 +174,11 @@ export class BankTransaction {
         }
         break;
       case "withdraw":
+        // ⭐ A withdrawal carries its own fee (money-sweep finalize): the
+        // customer's account → the branch and the corpo, real to real, in
+        // the withdrawal's own transaction — charged with the coin, never
+        // after it is handed over.
+        if (leg.category === "fee" && !fromSentinel && !toSentinel) break;
         if (leg.to !== Account.CASH_BRIDGE || fromSentinel) {
           throw new Error(
             `BankTransaction: a 'withdraw' leg must be a real account → the ` +

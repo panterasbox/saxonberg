@@ -338,9 +338,6 @@ export class Backend implements IBackend {
 
     // Remove from registry
     this.socketsBySocketId.delete(socketId);
-    // Drop the socket's inbound lanes with it, or a closed socket's
-    // chain heads keep the last handler's promise alive forever.
-    ConnectionApi.clearInboundSequencing(socketId);
 
     // Notify Application of disconnection. Root frame on the boundary.
     if (this.application) {

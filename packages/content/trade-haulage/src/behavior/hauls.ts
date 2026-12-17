@@ -128,6 +128,12 @@ interface Gate {
 
 type Carter = Stuff & Mobile & Containable & Container & CommandGiver;
 
+/** The brain's own walk (`ctx.goTo`): to a place on foot; true once there. */
+type OnFoot = (place: string) => Promise<boolean>;
+
+/** The transport pack's vehicle marker — what affords `journey`. */
+const VEHICULAR_MIXIN = 'VehicularMixin';
+
 export const brain = class {
   static label = 'hauls';
   static kind: TaskKind = 'work';
@@ -185,7 +191,7 @@ export const brain = class {
       // not a default. It used to fall back to `'city'`, which made
       // every carter in the realm a city carter whatever road it was
       // standing on; absent, the vehicle's mode decides the ways.
-      await cover(carter, gig, String(ctx.config.lane ?? ''), gates);
+      await cover(carter, gig, String(ctx.config.lane ?? ''), gates, ctx.goTo);
     }
     // Back to the yard. In a `finally`-shaped position for the same
     // reason `consigns` re-takes home: a beat that died mid-route must
@@ -194,7 +200,7 @@ export const brain = class {
       // ⚠ No lane named: the home leg used to hard-code `'city'`,
       // which was only ever right because every carter happened to
       // live on it. The vehicle's mode decides the ways now.
-      await travel(carter, home.getTemplatePath() ?? '', '', gates);
+      await travel(carter, home.getTemplatePath() ?? '', '', gates, ctx.goTo);
     }
   }
 } satisfies BrainStatics;
@@ -205,6 +211,7 @@ async function cover(
   gig: ContractRecord,
   lane: string,
   gates: readonly Gate[],
+  walk: OnFoot,
 ): Promise<void> {
   const destination = gig.clause?.condition.destinationPath ?? '';
   if (destination === '') return;
@@ -214,7 +221,7 @@ async function cover(
   if (!target) return;
 
   // 1 · To the origin.
-  if (!(await travel(carter, gig.origin, lane, gates))) return;
+  if (!(await travel(carter, gig.origin, lane, gates, walk))) return;
 
   // 2 · Pick the consignment up. ⚠⚠ `get 1 <kw>`, never a bare
   // `get <kw>`: `get` binds GREEDILY, and a floor holding many crates
@@ -255,7 +262,7 @@ async function cover(
 
   // 3 · Carry it. The same `Journey` a player drives — no second
   // movement implementation anywhere (AC14/AC5).
-  if (!(await travel(carter, target.room, lane, gates))) return;
+  if (!(await travel(carter, target.room, lane, gates, walk))) return;
 
   // 4 · Put it down where it was wanted, and turn the gig in. The
   // completion pays the escrow to the carter's employer and announces
@@ -302,14 +309,15 @@ async function travel(
   carter: Carter,
   path: string,
   lane: string,
-  gates: readonly Gate[] = [],
+  gates: readonly Gate[],
+  walk: OnFoot,
 ): Promise<boolean> {
-  if (await journey(carter, path, lane)) return true;
+  if (await journey(carter, path, lane, walk)) return true;
   // ⭐ No road: a TPA leg, if the house named one (eternal-city D15).
   const here = carter.getContainer()?.getTemplatePath() ?? '';
   const gate = gates.find((g) => within(here, g.from) && within(path, g.to));
   if (!gate) return false;
-  if (!(await journey(carter, gate.at, lane))) return false;
+  if (!(await journey(carter, gate.at, lane, walk))) return false;
   if (gate.enter !== '') {
     await carter.forceCommand(`go ${CommandLineApi.word(gate.enter)}`);
   }
@@ -319,14 +327,30 @@ async function travel(
   const landed = carter.getContainer();
   if (landed && MixinApi.isExitable(landed)) await carter.forceCommand('go out');
   if (within(carter.getContainer()?.getTemplatePath() ?? '', gate.from)) return false;
-  return journey(carter, path, lane);
+  return journey(carter, path, lane, walk);
 }
 
-/** One `journey`; true when it arrived. */
-async function journey(carter: Carter, path: string, lane: string): Promise<boolean> {
+/**
+ * One `journey`; true when it arrived.
+ *
+ * ⭐ **On foot when there is nothing to drive** (money-sweep W9). `journey`
+ * is a VEHICLE's verb — a wagon, a dray or a barge affords it to whoever
+ * stands beside it or rides in it — so a carter with no vehicle in reach
+ * (Market Street Carriers' carter: the street has no road for a wagon)
+ * was told *unknown verb* and never left the Trade Court, and the bar's
+ * orders were never covered. He walks instead, a `go` at a time over a
+ * planned route (`ctx.goTo`, the walk every walking brain shares). A
+ * carter WITH a vehicle still journeys, and blocked still means blocked:
+ * he does not abandon the wagon to walk around a road that is not there.
+ */
+async function journey(carter: Carter, path: string, lane: string, walk: OnFoot): Promise<boolean> {
   if (path === '') return false;
   const here = carter.getContainer()?.getTemplatePath() ?? '';
   if (here === path) return true;
+  if (!hasVehicle(carter)) {
+    await walk(path);
+    return carter.getContainer()?.getTemplatePath() === path;
+  }
 
   // ⭐⭐ **The verb plans; the brain does not pre-check.** This used to
   // call `LaneCatalogue.planRoute` and THROW THE RESULT AWAY — a
@@ -345,6 +369,18 @@ async function journey(carter: Carter, path: string, lane: string): Promise<bool
     lane.length > 0 ? `journey to ${path} via ${lane}` : `journey to ${path}`;
   await carter.forceCommand(command);
   return carter.getContainer()?.getTemplatePath() === path;
+}
+
+/**
+ * A vehicle in reach — one he rides in, or one standing beside him: what
+ * affords `journey`. By the transport pack's marker string (the shipped
+ * pack-to-pack narrowing), so this brain still imports nothing of it.
+ */
+function hasVehicle(carter: Carter): boolean {
+  const where = carter.getContainer();
+  if (!where) return false;
+  if (MixinApi.isActive(where, VEHICULAR_MIXIN)) return true;
+  return where.getContents().some((s) => MixinApi.isActive(s as Stuff, VEHICULAR_MIXIN));
 }
 
 /** Whether `path` is the extent `extent` or under it. */

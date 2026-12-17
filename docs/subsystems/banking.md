@@ -23,11 +23,14 @@ standing** shape (renown / participation / labor) with one hard addition:
 
 Money exists in two domains, joined only at the bank:
 
-- **Cash** — `Coin`, a physical `Stackable` `Thing` carrying per-coin
-  **mass**. Off the *governed* ledger: a hand-to-hand handover changes
-  *location*, not *total supply*. Self-limiting by mass (a `Coin` stack's
-  `getMass()` is per-coin × quantity, read by the shipped `LoadBearing`
-  gauge — the cap on cash is honest physics, not a rule).
+- **Cash** — `Coin`, a physical `Stackable` `Thing` composing **`CashMixin`**
+  (`lib/banking/Cash.ts`, `Mixins.Cash`, narrowed by `MixinApi.isCash`): one
+  coin worth one hundredth (⊙0.01), weighing 0.02 g. Off the *governed*
+  ledger: a hand-to-hand handover changes *location*, not *total supply*.
+  Self-limiting by mass (a stack's `getMass()` is quantity × the piece's
+  `massKg`, read by the shipped `LoadBearing` gauge — ⊙500 weighs 1 kg; the
+  cap on cash is honest physics, not a rule, and a brake on large cash
+  deals the owner kept on purpose).
 - **Account balances** — weightless minor-unit balances **derived from an
   append-only ledger** (`bank_ledger`), materialized in a warm cache
   (`bank_accounts`), behind the gated `BankingApi` / `BankingLogic` pair.
@@ -58,8 +61,8 @@ scarcity of metal.
 ### Currency — the record, and the one place it lives
 
 `lib/banking/Currency.ts` is a **registry** (not a data Idea + catalogue)
-holding every currency-intrinsic fact: the denomination table, the render
-vocabulary, and the issuer.
+holding every currency-intrinsic fact: the list of pieces, the render
+vocabulary, the issuer and the one row its coin is cloned from.
 
 ```ts
 interface CurrencyRecord {
@@ -70,7 +73,8 @@ interface CurrencyRecord {
   issuer: string;         // the institution that mints it
   governorOffice: string; // whose holder may mint it
   minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
-  denominations: readonly { value: number; massKg: number; label?: string }[];
+  denominations: readonly { valueMinor: number; massKg: number; label?: string }[];
+  coinRow: string;        // '/stuff/thing/Coin' — the ONE row coin clones from
 }
 ```
 
@@ -79,17 +83,34 @@ interface CurrencyRecord {
 the one currency (its own unnamed subunit), never a rate to another. An
 **authored or typed amount is whole zorkmids** and converts once, at its
 reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
-already holds minor. A coin's `denomination` stays its face in whole units
-(`faceValueOf` answers in minor). `Money.render()` shows a fraction only
+already holds minor. `Money.render()` shows a fraction only
 when there is one — *3 zorkmids*, *2.06 zorkmids*; `Money.renderSign()`
 (`Currency.renderSign`) writes the same amount by the record's `sign` —
 *⊙12*, *⊙0.37* — for a board's fare column and `score`'s money line, the
-one rendering both use (first-hour D21). **Cash is whole
-zorkmids**: a cash total rounds to the nearest one (`Coinage.cashTotal`), a
-card pays exact; nothing below a hundredth is ever stored.
+one rendering both use (first-hour D21); `renderSignFixed()` keeps the
+`.00` for the lines that show it (*⊙18.00*). Nothing below a hundredth is
+ever stored.
 
-A registry because `Currency.faceValueOf` sits on the hot path of
-`Coin.getMass()` and the scope-walk keyword getter and **throws** rather
+⭐⭐ **One coin, at the ledger's unit** (money-sweep D5, owner ruling Q1). The
+zorkmid's list is ONE piece, `{ valueMinor: 1, massKg: 0.00002 }`, so coin
+pays **any amount exactly**: there is no change to make, no rounding and no
+largest-first payout. A purse is one stack per currency, **shown and named
+by its value** — `a purse of coin (⊙18.00)`; `give 50 zorkmids to iffy`,
+`⊙0.50` or `0.5 zorkmids` name an amount in every verb that takes coin, and
+nobody types a piece count (the binder reads a decimal or `⊙`-signed count,
+`StackableLogic.applyQuantity` converts it to pieces). Money Act 4.1:
+*"Amounts are counted in hundredths. Coin is a single piece worth one
+hundredth, and weighs what its value says. Coin pays any amount exactly."*
+⭐ **The list stays a list** so a second piece is a list entry, a decision
+the polity can make: `CashMixin` keeps a sealed, birth-only `denomination`
+(a `valueMinor`, stack identity), and `Currency.soleDenomination(currency)`
+**throws when the list holds more than one** — the single place a second
+piece fails loudly until change-making is built. The design it would bring
+back is recorded: change made by breaking the payer's coin at payment,
+value-neutral, the broken piece marked accounted (→ currency-slate).
+
+A registry because a coin's mass and value are read from it on the hot path
+(`getMass()`, the scope-walk keyword getter) and it **throws** rather
 than guessing — a catalogue warmed asynchronously from `domain` would
 resolve nothing in every test that skips the clone pipeline. It is also why
 the test-only fixture currency can never reach a live collection: currency
@@ -107,13 +128,10 @@ crudest honest form (a mint is Compact-level, never a locality's own call).
 > the reserves drain — and it belongs to that offer, not to the money.
 > A test asserts the record's shape carries no such field.
 
-**Denomination identity is `(currency, faceValue)`** — structural, not an
-authored name. `zorkmid` is the only authored money noun; a coin presents as
-*"a 25-zorkmid piece"*, derived. The optional `label` is for an issuer that
-wants named coins (a corpo scrip will; the Compact does not). The retired
-`sovereign` / `crown` names had never been seen by a player: one coin
-template, and `issueCash` restamped only the denomination, so every coin read
-*"a credit coin"* and answered to `credit`.
+**A piece's identity is `(currency, valueMinor)`** — structural, not an
+authored name. `zorkmid` is the only authored money noun. The optional
+`label` is for an issuer that wants named coins (a corpo scrip will; the
+Compact does not).
 
 **Which currency?** `banking.compactCurrency` (an AppSetting, read only
 through `BankingApi.compactCurrency()`) names the one the Compact transacts in. That
@@ -186,6 +204,41 @@ from nowhere) **throws** — a programmatic conservation breach (the
 crafting/containment discipline: contract violations are exceptions, not
 boolean flags). The throw is pure (runs before persistence, DB or not).
 
+⭐⭐ **Postings are ordered, per currency** (money-sweep D1). The whole of a
+posting — the floor read, the rows, each account's find-or-create, the
+supply bump — runs as one section of a `SerialQueue` keyed by the posting's
+currency (`postings` in `BankingLogic`), so two postings of one currency
+never interleave: the floor reads a cache nobody is mid-way through
+changing, a first touch creates exactly one row, and the cache is the
+ledger's replay. In process, not a Mongo `$inc` — the world is one process
+and this is the single writer. A caller that must read and post as one
+step (the perpetual rule's check-then-mint, an escrow account's first hold)
+opens the section itself and calls `postWithin`, which never re-enters the
+queue. ⚠ A section is innermost: it never awaits another queue. A posting
+the floor refuses throws `Refusal('insufficient-funds')` — a lost race
+reads like any short balance. Proved by
+`lib/banking/__tests__/conservation.property.test.ts`, which runs seeded
+sequences and racing batches of operations over the real ledger and checks
+after every step, independently of the audit, that value moved only by a
+declared mint or drain.
+
+⭐⭐ **State flips before money moves** (money-sweep D3). Ordering postings
+does not order the decision to post, so every paid act is **claim → move
+money → commit, or release on a refusal**. A live object (a shelf, a
+listing, a shift, a boat, a license) is claimed synchronously — check and
+flip with no `await` between; a stored record (`ContractRecord`, a power
+ledger row) is re-read, checked, flipped and saved in a `SerialQueue`
+keyed by its id, and the section ends before money moves. The second
+arrival meets the flipped state and gets that state's own refusal — or one
+of the three claim rows (`reasons/claims/`): `sold-just-now` (*"Someone
+else just bought the last one."*), `job-already-claimed`,
+`shift-already-settled`. A money refusal after a claim releases it and
+passes through unchanged; a throw that is not a `Refusal` propagates. One
+connection's commands were already ordered; since the money sweep they are
+ordered **per account** (`ConnectionLogic.sequenceInbound` keys by
+`getUserId()`), so two tabs on one account never run at once — see
+[connection.md](./connection.md).
+
 The **sentinels** (`lib/banking/Account.ts`) are non-account counterparties
 with no balance row: `Account.ISSUANCE` (mint source / drain sink — the only
 counterparty that moves supply) and `Account.CASH_BRIDGE` (deposit source /
@@ -196,8 +249,8 @@ holdings.
 The headline supply is kept O(1) by `SupplyAggregate` (`bank_supply`, a
 single rebuildable row) and reconstructable by a full ledger scan
 (`recomputeSupply`). The reconciliation invariant —
-`supply == Σ account balances + Σ circulating coins` — is the conservation
-audit (the coin term lands with the cash bridge in Phase 2+).
+`supply == Σ account balances + Σ circulating coin` — is the conservation
+audit, run by `reserve supply` and once at every boot (§ The boot audit).
 
 ## Custodial bank ops (Phase 2)
 
@@ -207,7 +260,7 @@ fixture** (`BankCounter` = `BankMixin(ContainerMixin(Thing))`) *inside* the
 branch Location — NOT on the Location, because a Location's own
 `commandContributions` don't reach its occupants (only sibling *contents*
 feed the `environment` bucket; the `Menu` precedent). The counter's contents
-*are* the cash vault; `getTillLiquidity()` = Σ vault coin face-values.
+*are* the cash vault; `getTillLiquidity()` = Σ vault coin value.
 
 - **Affiliation** rides a plain `corpoKey` resolved on read via `CorpoApi`
   (a bank is *affiliated to* a corpo, not a branded product). `openAccount`
@@ -228,9 +281,14 @@ feed the `environment` bucket; the `Menu` precedent). The counter's contents
   first account an owner opens is their **primary**. Multi-account is
   native (per `{owner, bank}` — one account per institution, an account
   at each bank if you want).
-- **deposit** moves the coin into the vault and credits the balance 1:1
-  (`deposit` row, supply-neutral cash bridge). **withdraw** debits and hands
-  out coin (split from the vault), bounded by **both** the balance (solvency)
+- **deposit** takes an amount off the depositor's stack and credits the
+  balance 1:1 (`deposit` row, supply-neutral cash bridge) — *"You deposit
+  ⊙5.00 in coin."* It refuses coin of another currency (`foreign-coin`,
+  *"That isn't zorkmid coin; the bank takes zorkmids."*) and coin not in
+  the depositor's hands (`coin-not-in-hand`); the coin arg `requires:
+  [Cash]`. **withdraw** debits and hands out coin from the vault (the coin
+  arrives or the debit does not post — § Conversions), bounded by **both**
+  the balance (solvency)
   and the **till** (physical cash, AC#13 — a CB mint to a balance with no
   backing coin is what lets the till bind). **transfer** moves balance→balance
   (conserving), only from your *own* account (anti-spoof; actor from context).
@@ -264,18 +322,28 @@ every transaction kind and every method (the method is a *parameter*, the
 thing owed is a `Charge` (`amount + payee + reason`, **presented** vs
 **stated**); mechanism is polymorphic underneath. A cash settlement refused
 before any leg posts throws `SettleRefused` with a closed `reason`
-(`insufficient-coin` · `inexact-cash` · `needs-payee` · `cannot-hold-coin` ·
-`splits-exceed` · `no-payer`), so a caller switches on the reason, never on
-the sentence (controller-liquidity W7c, C46 — `tip`'s fallback):
+(`insufficient-coin` · `needs-payee` · `cannot-hold-coin` ·
+`splits-exceed` · `no-payer` · `insufficient-funds`), so a caller switches on
+the reason, never on the sentence (controller-liquidity W7c, C46 — `tip`'s
+fallback). `insufficient-coin` is the one short-of-cash line everywhere —
+fares, hires, sales: *"That's ⊙2.00 — you have ⊙1.00."*
 
-- **cash** → coin handover off the governed ledger (coins split from the
-  payer to `charge.payeeContainer`; no account touched; supply unchanged).
+- **cash** → coin handover off the governed ledger (the exact amount split
+  off the payer's stack to `charge.payeeContainer`; no account touched;
+  supply unchanged).
 - **credential** → an on-ledger `payment` posting routed through the
   credential's account (with optional **remittance splits** — a cut to a
   third-party account alongside the main leg: payer −X, payee +(X−Σsplits),
   each split +its cut; conservation holds across all legs). `--from <corpo>`
   routes one payment from a specific linked account without disturbing the
   active setting. Returns a `SettlementReceipt` the scene reads.
+- **any** (`{ kind: 'any' }`, money-sweep W4) → the primitive picks the leg
+  itself — the credential if it would clear, else cash — by the same read
+  `quoteSettle` makes (`clearingLeg`). It replaced three caller-side
+  *credential, else cash* ladders (the shop sale, the priced offer, the
+  TPA fare, and `PlatBook`'s) that swallowed every error from the card
+  attempt: a card posting that throws after it posted is no longer followed
+  by a cash charge, and a throw that is not a `Refusal` propagates.
 
 The **credential** is now a `payment` **record** held in a
 `CredentialWalletMixin` holder (the unified credential substrate — see
@@ -320,10 +388,12 @@ reissue).
 A price shown must be the amount that will be taken, so three reads answer
 `settle`'s questions without acting:
 
-- **`BankingApi.quoteSettle(amount, reader?)`** (async) — which leg would
-  clear and what it would take: `{ by: 'credential', pays }` exactly, else
-  `{ by: 'cash', pays }` in whole zorkmids, else `null`. The same
-  preconditions `settle` checks, a frozen holder included; the TPA's board,
+- **`BankingApi.quoteSettle(payer, amount, reader?)`** (async) — which leg
+  would clear for `payer` and what it would take: `{ by: 'credential', pays }`
+  else `{ by: 'cash', pays }`, both exact, else `null`. ⭐ Another person's
+  money is private (#260): a player `payer` who is not the person acting is
+  never read — the answer is `null`. The same preconditions `settle`
+  checks, a frozen holder included; the TPA's board,
   its gate and its ticket window all ask it
   ([fasttravel.md](./fasttravel.md)).
 - **`canSettle(amount, reader?)`** stays synchronous for its callers and
@@ -354,12 +424,15 @@ A price shown must be the amount that will be taken, so three reads answer
   boundary) from the **Business account**, skipping the proprietor's unpaid
   cover — see [employment.md](./employment.md). **No employer-solvency
   check** — the venue runs its P&L red by design (subsidy covers). `house
-  payroll <worker> <amount>` (gated on the venue SEAT — see
-  [employment.md](./employment.md); no longer `requiresWizard`) stays the manual override, resolving the venue's account
-  via the covering Business (`EmploymentApi.businessAt`), now redundant for
-  the normal loop.
-- **Demo sales tax** — `BankingApi.remitDemoTax(sellerAccount, saleAmount)`:
-  a **seller-collected** `tax`/`tax` posting seller → placeholder treasury at
+  payroll <worker> <amount>` (gated on the venue SEAT) pays a rostered
+  worker the arrears the house owes them and no more
+  (`EmploymentApi.payroll`, money-sweep Q3 — see
+  [employment.md](./employment.md)); a worker with no account is paid in
+  coin.
+- **Demo sales tax** — ⭐ **legs of the sale's own posting** (money-sweep W4,
+  #278): a `Charge` carrying `taxableMinor` (and `taxAt`, the venue) posts its
+  tax in the SAME transaction id as the sale — no second posting to
+  half-fail. A **seller-collected** `tax` leg seller → treasury at
   the authored rate (`banking.salesTaxRate`, a Tier C dial the Minister of
   Finance sets with `treasury set`, on the record — app-settings.md
   § The tiers), so the tax shows in
@@ -369,9 +442,9 @@ A price shown must be the amount that will be taken, so three reads answer
   (see [retail.md](./retail.md)) is a second split consumer: one `settle`
   routes the ask's remainder to the consignor's primary account (a
   `consignment` `PnlCategory` leg) while the store keeps the commission as
-  its taxable revenue (`remitDemoTax` on the commission only) — the store
+  its taxable revenue (`taxableMinor` = the commission only) — the store
   fronts no coin, conservation holds.
-  - ⭐ **The local share** (energy build): `remitDemoTax` now splits a
+  - ⭐ **The local share** (energy build): the tax legs split a
     `banking.localTaxShare` fraction of the tax to the sale's **covering
     locality's own treasury** (resolved by address), so a town's budget fills
     from its own trade rather than only a realm-wide placeholder — the funding
@@ -426,10 +499,13 @@ A price shown must be the amount that will be taken, so three reads answer
   unlinkAccount` — if it was active, active falls to the first remaining
   linked account or `''`); `issueCard(accountId, capMinor, holder?)` now
   takes the holder the card is dealt into (the house card at hire).
-  Settlement is untouched: it never checked that the payer owns the
-  routing account, which is exactly why a linked business account is
-  spendable through the ordinary `buy` — the seat check lives at the
-  link (`wallet use house`), not in the payer path.
+  A linked business account is spendable through the ordinary `buy` — the
+  seat check lives at the link (`wallet use house`). ⭐ **A house card works
+  only for its holder** (money-sweep Q3): `settle` and `clearingLeg` decline
+  a card on a house's account unless the presenter `buysFor` that house
+  (`houseCardDeclines`, derived at the payment — no field on the
+  credential), and death unlinks it (`ConditionLogic.releaseHouseLinks`).
+  A personal card is untouched.
 
 ## Reporting consumers + the bar loop (Phase 5)
 
@@ -453,22 +529,32 @@ two consumers are derive-on-read with no backfill:
     ⚠⚠ **Two accounting subtleties, both found by driving, both easy to get
     backwards:**
 
-    1. **Vault float is REPORTED but NOT ADDED.** `seedFloat` mints coin into
-       the till *and* credits the branch's own operating account 1:1 against
-       it, so the float is **already on the ledger** as that balance. Adding
-       `vaultCoin` to the identity double-counts it by exactly the float —
-       the original `reconcile`'s `continue` on vault cash was **load-bearing
-       accounting, not an oversight.**
-    2. **`snapshotCoin` counts only NON-RESIDENT holders.** A snapshot is a
-       *copy* of state that may also be live; if the holder's avatar is still
-       materialized, `liveCoinOf` already counted those coins and counting the
-       record too doubles them.
+    1. **Vault coin is REPORTED but NOT ADDED.** Every coin in a vault got
+       there by a deposit (the depositor's balance backs it) or by a **till
+       float** — a `transfer` from the branch's account (or its corpo's
+       treasury) to the branch's **till account** `till:<bankPath>` (the
+       `corpo:` precedent), with the coin issued into the vault against it
+       (money-sweep D9). Either way the vault is **already on the ledger**;
+       adding `vaultCoin` double-counts it. (The float used to be a
+       `withdraw` leg, which took the money off the ledger and made every
+       float read as a shortfall.)
+    2. **`snapshotCoin` counts only NON-RESIDENT records.** A snapshot is a
+       *copy* of state that may also be live; if its host is standing,
+       `liveCoinOf` already counted those coins. Residency is the record's
+       own **`(scope, owner)`** — one live dorm room does not hide its
+       siblings' coin. A coin in a record is an entry whose captured state
+       carries the `CashMixin` slice, valued from that entry's own fields
+       only; coin directly in a bank's state is vault and not counted;
+       circle-born coin is neither captured nor counted.
 
     The snapshot term is the one the audit genuinely was missing — it is
     where a logged-out player's cash lives, and nothing on the ledger
     corresponds to it.
   - `reserve supply` (governor-gated) renders one block per registered
-    currency from the **complete** read.
+    currency from the **complete** read — *In balance.*, or the surplus
+    alarm (*⚠ OUT OF BALANCE: ⊙40 more in the world than was ever issued.
+    Not posted — this is a bug.*, `FullReconcileResult.surplus`) — then the
+    last boot audit's line (below).
 - **The account statement** (player-facing) — `bank statement [count]`, a
   `bank` subcommand beside `balance` (`BankStatementController`): a derive-on-read scan of the
   caller's own ledger at the branch they're standing in (`entriesFor(accountId)`
@@ -478,11 +564,117 @@ two consumers are derive-on-read with no backfill:
   the append-only ledger makes it a pure read; the P&L's ledger-scan sibling
   turned toward the account holder rather than the venue owner.
 
-**Cash genesis** — `issueCash(into, amount, category?)` is the CB physical-cash
-faucet: a `mint` issuance → cash bridge (supply grows, no account touched) plus
-a `Coin` stack cloned into the world. The only ways coin enters circulation are
-`issueCash` and a `withdraw`; both keep `reconcile` balanced. The optional P&L
-`category` tags the mint (e.g. the char-gen **onboarding coin** → `onboarding`).
+**Cash genesis** — coin enters circulation only through the reserve's
+conversions: `disburse` (a balance paid out as coin — the Arrival Note, an
+unbanked wage), a `withdraw`, a till float, and the test-only
+`issueCash(into, amount, category?)` (a `mint` → cash bridge plus a stack).
+All keep `reconcile` balanced. See § Only the reserve makes coin.
+
+### ⭐⭐ Only the reserve makes coin (money-sweep D6, D7)
+
+- **Birth.** `CashMixin.onCreate` asks `SecurityApi.assertWithin('coin',
+  [BankingLogic, StackableLogic, PersistableLogic])` — issuance, a split,
+  a restore — and otherwise throws `Refusal('coin-not-issued')`: *"Coin is
+  issued by the reserve, not authored or cloned."* That refuses the `clone`
+  verb, a `props:` line, a recipe output and the test hand-off alike
+  (`TestHooks.handCharacter` routes coin through `issueCash`).
+- **The seal.** `quantity`, `currency` and `denomination` are instance
+  accessors held in a closure on the `CashMixin` instance (not on
+  `Stackable` — a pile of ore keeps its plain field) whose setters throw
+  unless a gated method is running: `setQuantity`, and the write-once,
+  `assertWithin`-gated, row-checked `setCurrency` / `setDenomination`
+  (`CurrencyRecord.coinRow` — a coin at any other row is refused its
+  currency, so enumerating live coin by that row is complete by
+  construction). All three are `birthOnly`, so a go-live on the Coin row
+  never revalues a live stack.
+- **The row.** The canonical row (`/stuff/thing/Coin`) states no
+  `quantity` or `mass`; `lint:instanceable` lets exactly one row name a
+  class composing `Cash` and refuses `quantity`/`currency` on it. "Coin in
+  this chest" is a float the reserve issues, never an authored stack.
+- **The doors** are gated where they are called and the seat checked where
+  the money moves:
+
+  | door | who may call | in the logic |
+  |---|---|---|
+  | `mint`, `issueCash` | `@TestOnly` (no production caller) | `assertNotFromEval` |
+  | `override` | `ReserveOverrideController` | the Governor's seat; `assertNotFromEval` |
+  | `retire` | `ReserveRetireController`, the test harness | the same seat check; `assertNotFromEval` |
+  | `windowAdvance`, `windowRepay` | `ContractLogic` | `assertNotFromEval` |
+  | `drain` | the energy pack's `PowerLedger` | `assertNotFromEval` |
+  | `payTerms` | `Stock`, `ConsignmentShelf`, `PowerLedger`, a `Behaved` agent (the ash round) | — |
+  | `disburse` | `ContractLogic`, `EmploymentLogic` | — |
+  | `recordShrinkage` | `FromMixin(Cash)` | — |
+  | `bootAudit` | `SystemRootOf('boot')` | — |
+
+  None is reachable from `eval`. Every `reserve.*` setting written by
+  either office (the Governor's `reserve set`, the PM's `config set`) is
+  recorded as a deed by `AppLogic.setSetting` itself.
+
+### ⭐⭐ Conversions are whole or nothing (money-sweep D4)
+
+A coin↔ledger conversion changes the coin in one synchronous block and the
+ledger in one posting; one stack per currency means there is no change to
+make.
+
+- **Coin → ledger** (a cash settle with no till, a deposit): take the coin
+  first (`setQuantity(q − n)`, or zero then destruct for the whole stack),
+  then post; a failed posting puts the quantity back in the tick it is
+  caught, or re-issues into the holder when the stack is gone.
+- **Ledger → coin** (`disburse`, `withdraw`, a till float, the wage in
+  coin, the Arrival Note): a zero, blank receiving stack is placed in the
+  receiver BEFORE the posting (worth and weighing nothing), the posting
+  runs, then the quantity is raised. A receiver that cannot hold a stack
+  refuses (`cannot-hold-coin`) before the ledger moves.
+- **Coin → coin** (payer to a till, vault to hand): one stack lowered and
+  the other raised in one block, the destination prepared first; vault
+  removals go through the till window.
+- `StackableLogic.split` re-checks its source after the clone resolves and
+  destroys the empty split-off if the source no longer covers `n`.
+
+⭐ **The write-off where coin dies.** `CashMixin.onDestruct` is the ONE
+posting site for destroyed coin (money-sweep slate rule 4): it enqueues
+`BankingApi.recordShrinkage(currency, valueMinor, where)` — a `drain`,
+`CASH_BRIDGE → ISSUANCE`, category **`shrinkage`** — unless the coin is
+already accounted. The accounted mark is the quantity itself: every path
+that accounted for a coin (a banking burn, a merge's absorbed stack) set it
+to zero through the gated setter first. A coin also posts nothing when its
+keeping host is being destructed with its record standing (dormancy,
+`keepValueThroughDestruct`), when it was born in a circle scope, or when it
+has no currency. A crash before the posting lands shows in the boot audit's
+residual.
+
+### ⭐⭐ The boot audit (money-sweep D9)
+
+`BankingApi.bootAudit()` runs once per boot in `AppBootstrap` (under
+`runAsSystem('boot')`, after the spawn sweep, before the roster pass and the
+listener), per currency inside its posting section:
+
+1. **Rebuild** balances and supply from the ledger — a repair of a copy,
+   never a write-up; a difference is logged.
+2. **Read every term and prove it** (`PersistableApi.snapshotCensus()`):
+   the scan visits as many records as the collection counts, every coin
+   entry resolves a currency and a number, no ledger row lacks a currency,
+   and no restore is in flight, begun, or has written since the scan
+   (residency is answered in the reader's own tick, so live coin and
+   residency describe one instant). Any failure → **`incomplete`**, nothing
+   posted.
+3. **Compare.** Supply above reality → one `drain`, `CASH_BRIDGE →
+   ISSUANCE`, category **`write-off`**, memo `boot audit` (the residual).
+   Reality above supply → **`surplus`**: an error in the log and in
+   `reserve supply`, **never posted**.
+4. **Report.** `lastBootAudit(currency)` holds the time, the residual, and
+   the attributed tier — the count and sum of `shrinkage` rows since the
+   previous `write-off`. `reserve supply` prints it: *Last boot audit
+   (06:00): ⊙14.00 written off — 3 attributed (destroyed coin), ⊙0.25
+   residual.* or *Last boot audit (06:00): incomplete — nothing written
+   off.*
+
+Write-offs automatic, write-ups never, fail closed, two tiers. A throw in
+the audit is recorded `incomplete` and never stops the boot;
+`bootAudit({ dryRun })` posts, repairs and records nothing (the property
+test's per-step read). ⚠ It fails closed on ANY restore in flight. The two
+categories are what a keep rule will select when money stops being wiped
+(every money collection is `reset: wipe` today).
 
 **Transit-fare consumer (the TPA).** The fast-travel fare is the **first wired
 consumer of `settle`'s remittance-split seam** (see
@@ -491,7 +683,7 @@ consumer of `settle`'s remittance-split seam** (see
 network fee to the `fasttravel.tpaAccount`, conserved, refused on short funds.
 It also drives the **on-ledger cash bridge**: a cash `settle` with no
 `payeeContainer` (a global TPA account has no local till) **banks the coin
-instantly** — the coin is consumed (`drainCoins`) and the equal value posted
+instantly** — the coin is taken, whole or nothing, and the equal value posted
 `cash bridge → payee (+ splits)` as a `deposit`, supply-neutral — so a cash
 fare splits identically to a credential fare (D12).
 
@@ -500,16 +692,16 @@ tab + settle) → the bar's ledger accrues sales/wages → it runs red → the C
 mints subsidy to cover it → the P&L shows the deficit; `reconcile` holds
 throughout. The drink purchase is wired live: `OrderController`, after
 crafting, settles a **presented Charge** at the Menu's authored `priceFor`
-(silent pay from the credential's active account) and the bar `remitDemoTax`;
+(the leg chosen by `settle`'s `any` kind, its tax in the same posting);
 an unpriced recipe is served free (backward-compatible). The bar's P&L
 account is **lazily ensured** (`ensureVenueAccount`, owner = the venue's
 durable path) on first order/pnl/payroll — no boot seeder.
 
 **Law compliance** — Law 1: no good carries a readable worth. ⚠ A coin's
-`denomination` is a **number** (its face value in minor units) — read that
-as the denomination's *structural key within its currency*, not as an
-assertion of worth: the good does not price itself, the **currency**
-validates and prices it (`Currency.faceValueOf`), and a
+`denomination` is a **number** (a piece's `valueMinor`) — read that as the
+piece's *structural key within its currency*, not as an assertion of worth:
+the good does not price itself, the **currency** validates and prices it
+(`Currency.denominationOf`, read by `CashMixin.getValueMinor()`), and a
 `(currency, denomination)` pair that does not resolve **throws** rather than
 being worth what it says. Law
 2: banking installs **no** scheduled recompute touching balances/coin (the
@@ -519,12 +711,15 @@ over a game-clock advance.
 ## Module layout
 
 `lib/banking/` (the new subsystem folder):
-- `Currency.ts` — **the currency record + registry**: denominations (face
-  value ⊕ per-coin mass ⊕ optional label), render vocabulary, issuer +
-  governing office. ⚠ No rate, no cross-currency reference, permanently.
+- `Currency.ts` — **the currency record + registry**: the list of pieces
+  (`valueMinor` ⊕ `massKg` ⊕ optional label — one entry), the coin row,
+  render vocabulary, issuer + governing office; `soleDenomination` /
+  `denominationOf` / `bySign`. ⚠ No rate, no cross-currency reference,
+  permanently.
+- `Cash.ts` — `CashMixin`: conserved bearer value (currency, the sealed
+  quantity and piece, the birth check, value and mass, the destruct
+  write-off). One host today (`Coin`); scrip is the second.
 - `Money.ts` — the amount value-object (minor units + a required currency).
-- `Coinage.ts` — the make-change **algebra** only (`dispense` / `planSpend`);
-  it holds **no currency data**, reading the table off the record.
 - `Account.ts` — the account-id vocabulary (sentinels, CB account, classify
   / mint helpers as statics).
 - `Transaction.ts` — `BankTransaction`, the pure conservation rule
@@ -540,7 +735,8 @@ over a game-clock advance.
 - `SupplyAggregate.ts` — the supply headline, **one row per currency**
   (`bank_supply`, unique index on `currency`).
 
-`obj/Coin.ts` — the physical cash object (`StackableMixin(Good)`); a
+`platform/thing/Coin.ts` — the physical cash object
+(`CashMixin(StackableMixin(Good))`); a
 concrete content object beside `Flask`/`AirTank` (memory: *obj vs lib Stuff
 placement*).
 
@@ -619,8 +815,8 @@ The plan flagged 6 open implementation choices; settled as reached:
 
 The currency build added three more:
 
-7. **Registry over data-Idea + catalogue** for `Currency` — `faceValueOf` is
-   on the hot path of `Coin.getMass()` and the scope-walk keyword getter and
+7. **Registry over data-Idea + catalogue** for `Currency` — it is read on
+   the hot path of `Coin.getMass()` and the scope-walk keyword getter and
    now *throws*, so an async-warmed catalogue would resolve nothing in every
    test that skips the clone pipeline; and the test-only fixture currency
    must never reach a live collection, which a registry gives by
@@ -633,23 +829,20 @@ The currency build added three more:
    single-currency, so `(bank, currency)` is the identity. It keeps the
    scalar `balance` and its warmed cache untouched, where a multi-currency
    wallet would have rewritten every read site.
-10. **The `setQuantity` gate lives on `Coin`, not on `StackableMixin`** — a
+10. **The value gate lives on `CashMixin`, not on `StackableMixin`** — a
    glob is not necessarily money, and gating the mixin gates every pile of
-   ore in the world. `Coin` is the value-bearing glob (and scrip will be a
-   `Coin`), so it inherits. A general *value-bearing* marker is the
-   money-integrity slate's own cycle.
-11. **The clone pipeline is on the gate's allow-list.** A `Hydrator` applies
-   a template's (or a snapshot's) `quantity` through the two-phase
-   `set<Field>` dispatch, so hydration is how a coin stack comes into
-   existence at all — for a fresh clone *and* for a logged-out player's cash
-   restoring from `holder_snapshots`. Reconstituting a stack that already
-   exists is not minting. ⚠ The consequence, accepted knowingly: a template
-   authored with `data.quantity: 1000000` clones into a fortune. That is a
-   **content** surface (`class`/`hydratorClass` are wizard-gated), and it is
-   enumerated in the money-integrity slate.
-12. ⚠⚠ **Vault float is reported, never added, to the conservation
-   identity** — it is already on the ledger as the branch's own balance
-   (`seedFloat` mints the coin *and* credits the account 1:1). The original
+   ore in the world. `CashMixin` is the value-bearing marker (money-sweep,
+   the money-integrity slate's question 2); `Coin` composes it and scrip
+   will too.
+11. **The applier writes a restore's `quantity` through the gated setter,
+   and the birth check stands in front of it** (money-sweep D6). A
+   snapshot's coin is reconstituted, not minted, so `PersistableLogic` is
+   among the modules a coin may be born in; a row can no longer clone a
+   fortune, because a coin born from a row or a clone is refused before
+   the applier runs.
+12. ⚠⚠ **Vault coin is reported, never added, to the conservation
+   identity** — it is already on the ledger, as depositors' balances or the
+   branch's till account (a float is a `transfer` to `till:<bankPath>`). The original
    `reconcile`'s skip of vault cash was correct accounting that the currency
    build briefly "fixed" into a double-count. **Before adding any term to a
    conservation identity, ask what already represents it.** The same hazard
@@ -678,7 +871,7 @@ custodian at mint. The mechanism is undesigned, so the lines stay and
 
 ---
 
-## The Attendant + Goodkin cycle (Terms · quota · royalty · coinage · re-home)
+## The Attendant + Goodkin cycle (Terms · quota · royalty · re-home)
 
 Additions from the Attendant-substrate cycle. See
 [attendant.md](./attendant.md) for the storefront-attention substrate the
@@ -687,18 +880,11 @@ Goodkin bank runs.
 - **The tab is gone.** The soft-credit `TabMixin` (skippable, redundant with
   pay-per-drink) was removed — **zero credit anywhere** until credit is designed
   for real.
-- **Coinage — 1 / 5 / 25 (`lib/banking/Coinage.ts`).** The civic credit mints in
-  three denominations (`credit`/`crown`/`sovereign`); a coin's **per-coin mass is
-  derived from its denomination** (`Coin.getMass` → `Coinage.perCoinMass`,
-  currency-intrinsic like face value, robust across clone/split/merge). Two
-  make-change routines: `dispense` (largest-first, for mint/withdraw) and
-  `planSpend` (bounded exact-selection, for cash payment). `issueCash` /
-  `moveCoins` / `drainCoins` / `cashOnHand` / `withdraw` and the cash settlement
-  path are value/denomination-aware; withdrawal + cash payment **refuse
-  gracefully before any ledger leg** when exact change is impossible
-  (till-can't-make-change / **exact-cash-or-card**). Wealth is now physical — a
-  fortune is too heavy to carry (the mass cap), so it must go on the weightless
-  ledger.
+- **Wealth is physical.** A coin's mass is currency-intrinsic (the piece's
+  `massKg` × quantity), so a fortune is too heavy to carry and belongs on
+  the weightless ledger. (The cycle's three-piece coinage and its
+  make-change routines were retired by the money sweep: one piece at the
+  ledger's unit, § Currency.)
 - **Terms (`lib/banking/Terms.ts`).** A per-bank fee/minimum schedule authored on
   `BankMixin` (`data.terms`), read at each verb. Every fee is a **conserved leg**
   (customer → the branch operating account), with a corpo **royalty** split off
@@ -929,8 +1115,10 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
   `escheat` — and the categories `window · perpetual · override · retire · advance ·
   repayment · interest · terms · appropriation · escheat · unclaimed ·
   recovery · arrival · opening`. A `mint` is now ONLY the two rules'
-  (`reconcilePerpetual`, `windowAdvance`), the recorded `override`, and the
-  coinage bridge; `lint:no-authored-faucet` holds every other site at zero.
+  (`reconcilePerpetual`, `windowAdvance`) and the recorded `override`
+  (`mint` and `issueCash` are test-only); `lint:no-authored-faucet` holds
+  every other site at zero. The two drains a coin's loss posts are the
+  categories `shrinkage` and `write-off` (§ The boot audit).
 - ⭐ **THE FLOOR**: `postTransaction` projects each real account's net
   against its cached balance before it writes — no leg drives an account
   negative, anywhere. `payWage` refuses a wage the employer cannot cover;
@@ -945,8 +1133,10 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
   gone. ⭐ A branch may still stock its till from its OWN reserves
   (water supply, `floatTillImpl`): on a withdrawal the till cannot meet, it
   draws the shortfall — rounded up to `banking.tillFloatQuantum`, the
-  central bank governor's dial — by `disburse` from the branch's own
-  account, then its corpo's treasury. Supply-neutral; a branch with no
+  central bank governor's dial — as a `transfer` from the branch's own
+  account, then its corpo's treasury, to the branch's till account
+  `till:<bankPath>`, with the coin issued into the vault against it.
+  Supply-neutral and identity-neutral; a branch with no
   reserves still refuses (AC#13). `reserve override` is ledger money with no
   coin behind it — the case the till is designed to refuse; a walk wanting
   cash arrives a character with the Arrival Note (`/auth/test-arrive`).

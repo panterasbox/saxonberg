@@ -718,6 +718,42 @@ export class SecurityApi {
   }
 
   /**
+   * ⭐ The positive twin of {@link assertNotFromEval}: `op` may only happen
+   * **inside** one of `moduleIds` — some frame on the call stack (any
+   * depth, across awaits) has a target whose class is stamped with one of
+   * them (`/platform/idea/api/BankingLogic#BankingLogic`). Refuses with
+   * `orElse()` when given — the refusal the caller's own surface words —
+   * else a `SecurityError` naming the op and the modules.
+   *
+   * ⚠ It checks the STACK, not the immediate caller: that is the
+   * mistake-level boundary (a row, a clone, a stray write), not a defence
+   * against a hostile wizard (money-sweep D6).
+   */
+  public static assertWithin(
+    op: string,
+    moduleIds: readonly string[],
+    orElse?: () => Error
+  ): void {
+    for (const frame of ExecutionContextApi.getCallStack()) {
+      const t = frame.target;
+      if (t === null || t === undefined) continue;
+      const cls =
+        typeof t === 'function'
+          ? t
+          : typeof t === 'object'
+            ? ((t as { constructor?: object }).constructor ?? null)
+            : null;
+      const id = ModuleApi.lookup(cls);
+      if (id !== null && moduleIds.includes(id)) return;
+    }
+    if (orElse) throw orElse();
+    throw new SecurityError(
+      `\`${op}\` may only happen inside ${moduleIds.join(', ')}`,
+      { methodName: op, policyName: 'Within' }
+    );
+  }
+
+  /**
    * Wrap every own static method on `cls` without touching the
    * class-default policy. Used by `@CallSecurity` (class form) which
    * sets its own policy first via `_setClassDefaultPolicy` and then

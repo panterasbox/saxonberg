@@ -23,20 +23,29 @@ export default class AppsInstallController extends AppsControllerBase {
     if (answer.kind === 'none') return this.refuse(context, await line.unknownApp(typed));
     const path = await this.named(context, answer, 'app', typed);
     if (path === null) return;
-    const quote = await line.quoteInstall(path);
-    if (!quote.ok) return this.refuse(context, quote);
+    const first = await line.quoteInstall(path);
+    if (!first.ok) return this.refuse(context, first);
+    let quote: InstallQuote = first;
     const name = line.nameOf(path);
     if (quote.already) return this.say(context, `${name} is already on your line.`);
-    if (quote.due !== null && model.yes !== true) {
-      const yes = await this.confirm(context, this.priceLine(name, quote));
-      if (yes !== true) {
-        return this.refuse(context, { ok: false, reason: 'app-declined', facts: { app: name } });
+    // ⭐ The price said yes to is the price paid (#191): when it moved
+    // between the question and the purchase, the line buys nothing and the
+    // new price is asked again.
+    for (;;) {
+      if (quote.due !== null && model.yes !== true) {
+        const yes = await this.confirm(context, this.priceLine(name, quote));
+        if (yes !== true) {
+          return this.refuse(context, { ok: false, reason: 'app-declined', facts: { app: name } });
+        }
       }
+      const done = await line.install(path, quote.due);
+      if (done.ok) {
+        // Named now it runs: the app's own name (*Calendar*), not its key.
+        return this.say(context, this.doneLine(done.app.getAppName(), quote));
+      }
+      if (done.moved === undefined) return this.refuse(context, done);
+      quote = done.moved;
     }
-    const done = await line.install(path);
-    if (!done.ok) return this.refuse(context, done);
-    // Named now it runs: the app's own name (*Calendar*), not its key.
-    this.say(context, this.doneLine(done.app.getAppName(), quote));
   }
 
   /** *Buy Notes for 10z, yours to keep?* — the question a price due asks. */

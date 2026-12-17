@@ -1,5 +1,5 @@
 # The Treasury and Credit Act — received law written by the founder, in force
-# since the code implemented it (salesTaxMinor, remitDemoTaxImpl, treasury
+# since the code implemented it (salesTaxMinor, salesTaxLegs, treasury
 # appropriate, ContractLogic.issueLoan / reconcileLoansImpl / repossess,
 # issueNote, openingAdvance, payHouseWageImpl / writeArrears). Institution-
 # first: who taxes, who spends, who lends, what a borrower can rely on, then
@@ -36,7 +36,7 @@ articles:
           A locality that keeps a treasury of its own receives its share of the
           tax raised within it.
         enforcement: wall
-        deliberation: [remitDemoTaxImpl; banking.localTaxShare]
+        deliberation: [salesTaxLegs; banking.localTaxShare]
       - id: "0.3"
         text: >-
           Only a chartered bank that posts Terms lends. It holds each loan it
@@ -76,7 +76,7 @@ articles:
           Of the tax raised in a locality that keeps a treasury, the share in
           the Schedule goes to that treasury, and the rest to the polity's.
         enforcement: wall
-        deliberation: [remitDemoTaxImpl]
+        deliberation: [salesTaxLegs]
   - id: "2"
     title: Spending
     provisions:

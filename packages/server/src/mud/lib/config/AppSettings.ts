@@ -366,6 +366,12 @@ export const AppSettingKeys = {
    */
   bankingDefaultCustodianBank: "banking.defaultCustodianBank",
   /**
+   * Banking — does a house pay its posted **cover** for a thing it ruined
+   * (1) or not (0)? The indemnity is shut for the alpha (money-sweep W10;
+   * owner, 2026-12-16: insurance payouts off). Unset reads shut.
+   */
+  bankingIndemnityOpen: "banking.indemnityOpen",
+  /**
    * Banking — the round sum a branch orders into its till from its own
    * reserves when a withdrawal finds the till short (whole zorkmids; the reader converts to minor). The
    * float is supply-neutral (a `disburse` from the branch's or its corpo's
@@ -389,6 +395,13 @@ export const AppSettingKeys = {
   reserveWindowRatePerYear: "reserve.windowRatePerYear",
   /** Reserve — the window **haircut** (a fraction): the advance is `(1 − h) × principal`. */
   reserveHaircut: "reserve.haircut",
+  /**
+   * Reserve — is the **window** open (1) or shut (0)? Shut, a chartered
+   * bank is refused inventory finance (rung 1) and the window advances
+   * nothing (money-sweep W10; owner, 2026-12-16: bank credit off for the
+   * alpha). Unset reads shut.
+   */
+  reserveWindowOpen: "reserve.windowOpen",
   /** Reserve — the ladder's rung-1 gate: completed supplier terms required (N). */
   reserveLadderTermsRequired: "reserve.ladder.termsRequired",
   /** Reserve — the ladder's rung-2 gate: inventory loans repaid required (M). */
@@ -429,8 +442,6 @@ export const AppSettingKeys = {
   treasuryArrivalPrincipal: "treasury.arrivalPrincipal",
   /** Treasury — the Note's discharge without a wage, in game-days active. */
   treasuryNoteDischargeGameDays: "treasury.noteDischargeGameDays",
-  /** Treasury — the standing facility: a business's opening advance (whole zorkmids; the reader converts to minor), a 0% loan from the treasury. */
-  treasuryOpeningAdvance: "treasury.openingAdvance",
   /** Press — game hours between two printings of the price index (the Gazette's edition window). */
   pressIndexEditionGameHours: "press.indexEditionGameHours",
   /** Estate — real days of absence after which a member is dormant (frozen, vacant, closed, asleep). */
@@ -3075,9 +3086,11 @@ export const AppSettingTiers: Readonly<
   bankingTillFloatQuantum: "C:central-bank-governor",
   bankingCorpoRoyaltyRate: "C:minister-of-finance",
   bankingDefaultCustodianBank: "B",
+  bankingIndemnityOpen: "C:minister-of-finance",
   reserveMoneyPerActiveMember: "B",
   reserveWindowRatePerYear: "B",
   reserveHaircut: "B",
+  reserveWindowOpen: "C:central-bank-governor",
   reserveLadderTermsRequired: "B",
   reserveLadderLoansRequired: "B",
   reserveLadderWorkingCapitalCap: "B",
@@ -3090,7 +3103,6 @@ export const AppSettingTiers: Readonly<
   retailTermsMargin: "B",
   treasuryArrivalPrincipal: "C:minister-of-finance",
   treasuryNoteDischargeGameDays: "B",
-  treasuryOpeningAdvance: "C:minister-of-finance",
   pressIndexEditionGameHours: "B",
   estateDormantAfterDays: "B",
   estateEscheatAfterDays: "B",

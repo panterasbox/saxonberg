@@ -11,6 +11,19 @@ import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import { StuffApi } from '../../../api/stuff';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { BankingApi, Money } from '../../../api/banking';
+import { CraftingApi } from '../../../api/crafting';
+import { EmploymentApi } from '../../../api/employment';
+import { Refusal } from '../../../lib/errors';
+import { Idea } from '../../../lib/stuff/Idea';
+import { ContainerMixin } from '../../../lib/spatial/Container';
+import { ContainableMixin } from '../../../lib/spatial/Containable';
+import type { Stuff } from '../../../lib/stuff/Stuff';
+
+/** A customer with hands to be given a drink, or a drink to be given. */
+class Patron extends ContainerMixin(ContainableMixin(Idea)) {
+  static _mixinName = 'MenuTestPatron';
+}
 
 let store: Record<string, Record<string, unknown>[]>;
 
@@ -64,5 +77,40 @@ describe('Menu.resolveOrder', () => {
     const menu = makeStuff(() => new Menu());
     menu.setOfferedRecipes(['martini', 'daiquiri']);
     expect(await menu.resolveOrder('mai-tai')).toBeNull();
+  });
+});
+
+describe('⭐ #312 — no money, no drink', () => {
+  function priced(): Menu {
+    const menu = makeStuff(() => new Menu());
+    menu.setOfferedRecipes(['martini']);
+    menu.setPrice('martini', 2);
+    return menu;
+  }
+  const patron = (): Stuff => makeStuff(() => new Patron()) as unknown as Stuff;
+  const ask = (by: Stuff) => ({ by, phrase: 'martini', key: 'martini', subject: null, location: null });
+
+  it('a customer who cannot pay is refused in the short-of-cash words, before anything is made', async () => {
+    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
+    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(100, 'zorkmid'));
+    const craft = vi.spyOn(CraftingApi, 'craft');
+    const refused = await priced().orderPlanFor(ask(patron()) as never).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(Refusal);
+    expect(refused).toMatchObject({ reason: 'insufficient-coin', facts: { amount: '⊙2.00', have: '⊙1.00' } });
+    expect(craft).not.toHaveBeenCalled();
+  });
+
+  it('a settlement that fails at the till serves nothing: the drink is poured away and the refusal stands', async () => {
+    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(true);
+    const drink = makeStuff(() => new Patron());
+    vi.spyOn(CraftingApi, 'craft').mockResolvedValue({ ok: true, output: drink } as never);
+    vi.spyOn(EmploymentApi, 'settleSale').mockRejectedValue(new Refusal('insufficient-coin', { amount: '⊙2.00', have: '⊙1.00' }));
+    const destruct = vi.spyOn(StuffApi, 'destruct');
+    const by = patron();
+    const plan = await priced().orderPlanFor(ask(by) as never);
+    if (!plan.ok) throw new Error('no plan');
+    await expect(plan.onComplete()).rejects.toMatchObject({ reason: 'insufficient-coin' });
+    expect(destruct).toHaveBeenCalledWith(drink);
+    expect((by as unknown as { getContents(): Stuff[] }).getContents()).not.toContain(drink);
   });
 });

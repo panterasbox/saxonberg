@@ -23,6 +23,7 @@ import { EmploymentApi, type BusinessStuff } from "../../api/employment";
 import { MixinApi } from "../../api/mixin";
 import { Money } from "../banking/Money";
 import { Currency } from "../banking/Currency";
+import { Refusal } from "../errors";
 
 /**
  * ⭐ `order`, asked of the board that prices it (controllers-are-io D11): the
@@ -376,20 +377,22 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
         presented: true,
         payeeAccountId: venueAccount,
         category: "sales",
+        // ⭐ The whole fee is the house's taxable revenue, and its tax rides
+        // the fee's own posting (money-sweep W4, #278) — one transaction id.
+        taxableMinor: price,
+        taxAt: venue,
       };
       const splits = await EmploymentApi.flowSplitsFor(business, price);
       if (splits.length > 0) charge.splits = splits;
+      // ⭐ The settlement chooses the leg, once (money-sweep W4): a fee that
+      // does not clear is not paid and moved nothing; a defect propagates.
       let receipt;
       try {
-        receipt = await BankingApi.settle(charge, { kind: "credential" });
-      } catch {
-        try {
-          receipt = await BankingApi.settle(charge, { kind: "cash" });
-        } catch {
-          return { paid: false, note: null };
-        }
+        receipt = await BankingApi.settle(charge, { kind: "any" });
+      } catch (err) {
+        if (err instanceof Refusal) return { paid: false, note: null };
+        throw err;
       }
-      await BankingApi.remitDemoTax(venueAccount, money, venue ?? undefined);
       return {
         paid: true,
         note: receipt.corpoKey

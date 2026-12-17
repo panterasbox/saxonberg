@@ -143,3 +143,39 @@ describe('employment shift-wage settlement', () => {
     expect(await balanceOf(MARA)).toBe(0);
   });
 });
+
+describe('the arrears are claimed before the wage moves (money-sweep D3)', () => {
+  beforeEach(() => {
+    installBankingHarness();
+    setGameClock(8 * HOUR);
+  });
+  afterEach(() => {
+    teardownBankingHarness();
+  });
+
+  it('⭐ two settlements for one worker at once pay what is owed ONCE', async () => {
+    const biz = seedBusiness();
+    const mara = makeStuffAtPath(() => new Person(), MARA);
+    await asOwner(mara, () => BankingApi.openAccount('goodkin', '', BankingApi.compactCurrency()));
+    await fundHouse(biz, 500);
+    biz.addPayrollArrear({ workerKey: MARA, amountMinor: 1000, at: 0 });
+    await Promise.all([
+      EmploymentApi.settleShiftWage(biz, MARA, shift(0)), // 8h × 12 = 9600
+      EmploymentApi.settleShiftWage(biz, MARA, shift(4 * HOUR)), // 4h × 12 = 4800
+    ]);
+    expect(await balanceOf(MARA)).toBe(9600 + 4800 + 1000);
+    expect(biz.arrearsOwedTo(MARA)).toBeNull();
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it('⚠ a wage the house cannot pay puts the arrears back as they were, and adds the new one', async () => {
+    const biz = seedBusiness();
+    const mara = makeStuffAtPath(() => new Person(), MARA);
+    await asOwner(mara, () => BankingApi.openAccount('goodkin', '', BankingApi.compactCurrency()));
+    biz.addPayrollArrear({ workerKey: MARA, amountMinor: 1000, at: 3 });
+    vi.spyOn(BankingApi, 'branchOf').mockReturnValue(null as never);
+    await EmploymentApi.settleShiftWage(biz, MARA, shift(0));
+    expect(await balanceOf(MARA)).toBe(0);
+    expect(biz.arrearsOwedTo(MARA)).toEqual({ amountMinor: 1000 + 9600, oldestAtS: 3 });
+  });
+});

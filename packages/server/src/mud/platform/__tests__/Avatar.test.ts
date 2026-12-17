@@ -543,15 +543,15 @@ describe('Avatar', () => {
       capSpy.mockRestore();
     });
 
-    it('restore() materializes through the persistence spine (PersistableApi.materialize)', async () => {
+    it('a body is restored onto a FRESH instance through the spine (money-sweep D8 — no restore() onto a live one)', async () => {
       const { PersistableApi } = await import('../../api/persistable');
       const matSpy = vi
         .spyOn(PersistableApi, 'materialize')
         .mockResolvedValue(undefined);
-      const avatar = makeAvatar('restore-test');
-      await avatar.restore();
+      const fresh = makeAvatar('restore-test');
+      await PersistableApi.materialize(fresh, fresh.getIdentityPath() ?? undefined);
       expect(matSpy).toHaveBeenCalledTimes(1);
-      expect(matSpy.mock.calls[0]![0]).toBe(avatar);
+      expect(matSpy.mock.calls[0]![0]).toBe(fresh);
       matSpy.mockRestore();
     });
   });

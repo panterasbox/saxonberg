@@ -45,9 +45,9 @@ class Coin extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
   static fieldMeta: FieldMeta = {
     quantity: { persistent: true },
     name: { persistent: true },
-    denomination: { persistent: true, stackIdentity: true },
+    metal: { persistent: true, stackIdentity: true },
   };
-  public denomination: 'gold' | 'silver' | 'copper' = 'copper';
+  public metal: 'gold' | 'silver' | 'copper' = 'copper';
 }
 
 class Sword extends ContainableMixin(NamedMixin(Idea)) {
@@ -59,7 +59,14 @@ class Rack extends ContainerMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'Rack';
 }
 
-const COIN_PATH = '/obj/item/Coin';
+/** A rack that keeps what is in it — the bank's till's shape (money-sweep review). */
+class SecuredRack extends Rack {
+  public canRemoveContainable(): { ok: false; reason: string } {
+    return { ok: false, reason: 'The till is secured — withdraw through the teller.' };
+  }
+}
+
+const COIN_PATH = '/stuff/thing/Coin'; // the zorkmid's coin row (Currency.coinRow)
 
 function stubCoinClone() {
   return vi
@@ -226,6 +233,32 @@ describe('GetController — bareword path (no quantity)', () => {
     // Not immovable — only unpocketable. The remodel still lands.
     ContainmentApi.move(bench, other);
     expect(bench.getContainer()).toBe(other);
+  });
+
+  // ⭐ money-sweep review: `get zorkmids` in a bank reached the till's coin,
+  // and its veto came out as "Something went wrong".
+  it('refuses what its container keeps, in the container\'s own words — never a throw', async () => {
+    const loc = makeStuff(() => new Place());
+    const giver = makeStuff(() => new TestGiver());
+    ContainmentApi.move(giver, loc);
+    const till = makeStuff(() => new SecuredRack());
+    ContainmentApi.move(till, loc);
+    const sword = makeStuff(() => {
+      const s = new Sword();
+      s.setName('sword');
+      return s;
+    });
+    ContainmentApi.move(sword, till);
+
+    const controller = makeStuff(() => new GetController());
+    const ctx = makeContext(giver, loc);
+    await TestHarnessApi.actAs(ctx.commandGiver, () => controller.execute(makeModel(makeResult([sword], 'sword')), ctx));
+    expect(sword.getContainer()).toBe(till);
+    // Refused through the `refused-by-container` row, which says the
+    // container's own sentence.
+    const refused = ctx.getNotes().find((n) => (n as { reason?: string }).reason === 'refused-by-container');
+    expect(refused).toBeDefined();
+    expect(JSON.stringify(refused)).toContain('The till is secured — withdraw through the teller.');
   });
 
   // ⭐ `get crock from kiln`: only what is in the named source is taken.

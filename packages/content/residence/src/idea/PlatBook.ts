@@ -24,6 +24,7 @@ import { Money } from "@saxonberg/server/mud/lib/banking/Money";
 import { Lock } from "@saxonberg/server/mud/lib/lock/Lock";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import type { VetoResult } from "@saxonberg/server/mud/lib/errors";
+import { Refusal } from "@saxonberg/server/mud/lib/errors";
 import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import { Ascent, type AscentRefusal } from "../lib/Ascent";
 import PlatWarren from "./PlatWarren";
@@ -350,16 +351,14 @@ export default class PlatBook extends PlatBookBase {
       payeeAccountId: account,
       category: "sales",
     };
+    // ⭐ The settlement chooses the leg, once (money-sweep W4); a sale that
+    // does not clear moved nothing, and a defect propagates as it is.
     try {
-      await BankingApi.settle(charge, { kind: "credential" });
+      await BankingApi.settle(charge, { kind: "any" });
       return true;
-    } catch {
-      try {
-        await BankingApi.settle(charge, { kind: "cash" });
-        return true;
-      } catch {
-        return false;
-      }
+    } catch (err) {
+      if (err instanceof Refusal) return false;
+      throw err;
     }
   }
 

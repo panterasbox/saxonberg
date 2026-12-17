@@ -41,6 +41,15 @@ describe('check-no-authored-faucet', () => {
     expect(codeSitesOf('EmbodyController.ts', embody)).toHaveLength(1);
   });
 
+  it('⭐ the override and the window are faucets too (money-sweep D7): only their listed callers pass', () => {
+    const stray = 'export default class GiftController {\n  async execute(): Promise<void> {\n    await BankingApi.override(acct, amount, "a gift");\n    await BankingApi.windowAdvance(acct, amount, "c1");\n  }\n}';
+    expect(codeSitesOf('GiftController.ts', stray).map((s) => s.line)).toEqual([3, 4]);
+    const impl = 'async function payoutImpl(): Promise<void> {\n  await overrideImpl(a, m, "r");\n  await windowAdvanceImpl(a, m, "c");\n}';
+    expect(codeSitesOf('BankingLogic.ts', impl)).toHaveLength(2);
+    const ctrl = 'export default class ReserveOverrideController {\n  async execute(): Promise<void> {\n    await BankingApi.override(account, money, reason);\n  }\n}';
+    expect(codeSitesOf('ReserveOverrideController.ts', ctrl)).toEqual([]);
+  });
+
   it('a DEFINITION line is not a call; a comment is not a site', () => {
     const src = 'async function issueCashImpl(): Promise<void> {\n  // postTransaction("mint" — the comment\n}';
     expect(codeSitesOf('BankingLogic.ts', src)).toEqual([]);

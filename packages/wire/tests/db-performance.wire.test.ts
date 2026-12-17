@@ -65,6 +65,7 @@ import {
   PLAZA,
   BANK_BUSINESS,
   ROPE,
+  owe,
 } from '../src/harness';
 import type { CrowdRecord, TimedStop } from '../src/harness';
 
@@ -536,7 +537,8 @@ suite('7 — nothing a check decided changed', () => {
     // A draw past the balance: the banking chokepoint's refusal (W5 caches
     // the account reads in front of it; the decision must not move).
     const r = await checker.cmd('bank withdraw 100000');
-    const reason = r.notes.find((n) => n.kind === 'controller-rejected') as { reason?: string } | undefined;
+    // ⭐ A worded refusal since money-sweep W5 (`withdraw-over-balance`).
+    const reason = r.notes.find((n) => n.kind === 'refused' || n.kind === 'controller-rejected') as { reason?: string } | undefined;
     decided('payment refused', `${r.status} ${reason?.reason ?? '-'} ${(await r.said()).slice(0, 240)}`);
   }, 180_000);
 
@@ -642,6 +644,9 @@ suite('7 — nothing a check decided changed', () => {
           }));
           // The house appoints and pays each — the payroll and the venue's
           // account, one paid act per worker.
+          // ⭐ money-sweep Q3: payroll pays only what the house owes, so each
+          // wage stands on the book first (staging, untimed).
+          for (const w of workers) await owe(HOUSE, w, 5);
           for (const n of names) {
             await timed(op, `house appoint "${n}" to teller at ${HOUSE}`);
             await timed(op, `house payroll "${n}" 5`, paid);

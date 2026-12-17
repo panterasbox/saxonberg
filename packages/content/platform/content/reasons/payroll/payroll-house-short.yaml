@@ -1,0 +1,9 @@
+# `house payroll` the house cannot meet and no working-capital line covers
+# (money-sweep finalize: the shipped words, moved onto a row). The wage
+# stays on the book as arrears.
+facts:
+  held: text
+  worker: text
+  owed: text
+  why: text
+says: "Payroll refused: the house holds {{ held }} and owes {{ worker }} {{ owed }}; no working-capital line — {{ why }}. The wage stands on the book."

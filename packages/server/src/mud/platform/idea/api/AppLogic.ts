@@ -240,6 +240,14 @@ export class AppLogic extends ApiLogic {
    * the acting principal — derived from the dispatched context, never
    * passed, so it cannot be spoofed — must hold `seat`. Every refusal
    * comes before the write.
+   *
+   * ⭐ **A seat's dial is set on the record** (money-sweep D7): every
+   * `reserve.*` write and every Tier C write lands in the officer's
+   * chronicle as a DEED — *"As Governor of the Central Bank, set
+   * `reserve.moneyPerActiveMember` to 40; it was 30."* — written HERE, by
+   * the write, so the Prime Minister's `config set reserve.*` leaves the
+   * same line as the Governor's `reserve set` (it left none while the deed
+   * was the verb's).
    */
   @CallSecurity(AppApiCallers)
   public async setSetting(
@@ -279,6 +287,16 @@ export class AppLogic extends ApiLogic {
     const before = row.getValue(key) ?? '';
     row.setValue(key, value);
     await row.save();
+    if (tier.startsWith('C:') || key.startsWith(RESERVE_PREFIX)) {
+      const { MixinApi } = await import('../../../api/mixin');
+      if (MixinApi.isPersona(actor)) {
+        const office = (await CompactApi.office(seat))?.getDisplayName() ?? seat;
+        await actor.recordDeed({
+          text: `As ${office}, set \`${key}\` to ${value}; it was ${before || 'unset'}.`,
+          tags: ['governance', tier.startsWith('C:') ? 'tier-c' : 'reserve', key],
+        });
+      }
+    }
     return { ok: true, before };
   }
 }

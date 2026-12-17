@@ -336,7 +336,7 @@ the landing keeps it, whoever now holds title
 sold one at a restart.
 
 ⭐ **A hire is custody, never title.** `rent` puts a house boat in the
-hirer's hands for a term (`HirableMixin.hireTo`); her stamp stays the
+hirer's hands for a term (`HirableMixin.hireOut`); her stamp stays the
 house's, and the hire ends when she is put down where she was let from.
 It is consignment's split the other way round: custody leaves the owner
 and the title stays put.

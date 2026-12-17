@@ -5,12 +5,15 @@
  * CUSTODY — never her title: whose she is stays the house's, and the hire
  * says only who has her and until when.
  *
- * - **`hireTo(who, untilS, home, letter)`** records the hire — who has her,
- *   the world second she is due back, the landing she is let from, and the
- *   hire book that let her. ⭐ It is the ONLY record of the hire (harbors
- *   review 2): the hire book keeps no copy, and reads which of its boats are
- *   out past their day off the boats themselves (`hiredFrom`). Gated to
- *   `rent`.
+ * - **`hireOut(who, days, book)`** is the whole let (P5 — `rent` only says
+ *   what it answers): every refusal before any money moves, then the hire is
+ *   CLAIMED — recorded on her — before the day's money is settled, and
+ *   struck again if it does not clear (money-sweep D3), so two hirers of one
+ *   boat pay once. The record says who has her, the world second she is due
+ *   back, the landing she is let from, and the hire book that let her. ⭐ It
+ *   is the ONLY record of the hire (harbors review 2): the hire book keeps no
+ *   copy, and reads which of its boats are out past their day off the boats
+ *   themselves (`hiredFrom`). Gated to `rent`.
  * - **The hire ends when she is home** (`endHire`): put down on the landing
  *   she was let from, by whatever means — paddled in, carried round. The
  *   composer calls it from its own `onMoved`; there is no `return` verb.
@@ -24,9 +27,18 @@
 
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
+import type HireBook from "../../platform/thing/HireBook";
+import type { SaleOutcome } from "./ForSale";
 import { CallSecurity } from "../security/decorators";
 import { SecurityPolicies } from "../security/SecurityPolicies";
 import { SecurityApi } from "../../api/security";
+import { MixinApi } from "../../api/mixin";
+import { EmploymentApi } from "../../api/employment";
+import { WorldClockApi } from "../../api/worldclock";
+import { Mml } from "../../api/mml";
+
+/** A world day, seconds — what a hire is let by. */
+const DAY_S = 86_400;
 
 /** One hire, as the thing let keeps it (persisted with her). */
 export interface HireRecord {
@@ -45,8 +57,11 @@ export interface HireRecord {
 }
 
 export interface Hirable {
-  /** ⭐ Let her to `who` until `untilS`, from `home`, by the hire book `letter`. Gated to `rent`. */
-  hireTo(who: Stuff, untilS: number, home: string, letter: string): HireRecord;
+  /**
+   * ⭐ Let her to `who` for `days` whole days from `book` — refused before
+   * any money moves, the hire claimed before it settles. Gated to `rent`.
+   */
+  hireOut(who: Stuff, days: number, book: HireBook | null): Promise<SaleOutcome>;
   /** Who has her on hire (an identity path), or `null`. */
   hiredBy(): string | null;
   /** The hirer's name as it was when she was let, or `null`. */
@@ -75,14 +90,68 @@ export function HirableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     public hire: HireRecord | null = null;
 
     @CallSecurity(SecurityPolicies.FromModule("/platform/idea/cmd/retail/RentController"))
-    public hireTo(who: Stuff, untilS: number, home: string, letter: string): HireRecord {
-      if (this.hire !== null) throw new Error("HirableMixin.hireTo: she is out on hire already");
+    public async hireOut(who: Stuff, days: number, book: HireBook | null): Promise<SaleOutcome> {
+      const self = this as unknown as Stuff;
+      const no = (line: Mml, reason: string): SaleOutcome => ({
+        ok: false,
+        line,
+        note: { kind: "controller-rejected", reason, detail: reason },
+      });
+      const kind = self.getTemplatePath() ?? "";
+      const rate = book?.rateFor(kind) ?? null;
+      if (book === null || rate === null) return no(Mml.compose`Nobody here lets ${Mml.thing(self)} by the day.`, "not-let");
+      // The house is brought current first, as `buy` does: a closed one lets nothing.
+      const venue = book.getIdentityPath() ?? "";
+      const house = await EmploymentApi.ensureOperatorAt(venue);
+      if (house !== null && MixinApi.isBusiness(house) && house.isClosed()) {
+        return no(Mml.compose`There's nobody keeping the boats just now.`, "unattended");
+      }
+      // ⭐ She is let from where she lies — the book's own landing.
+      const room = MixinApi.isContainable(book) ? book.getContainer() : null;
+      const lies = MixinApi.isContainable(self) ? self.getContainer() : null;
+      if (room === null || lies !== room) {
+        return no(Mml.compose`${Mml.thing(self)} is not lying here to be let.`, "not-here");
+      }
+      if (this.hire !== null) return no(Mml.compose`${Mml.thing(self)} is out on hire already.`, "out-on-hire");
+      // ⭐ Only the house's own boats are let: a boat somebody bought and
+      // left on the shingle is theirs, not the shed's.
+      const owner = MixinApi.isChattel(self) ? self.stampedOwner() : null;
+      const housePath = house?.getIdentityPath() ?? null;
+      if (owner !== null && (owner.kind === "player" || owner.kind === "organization") && owner.templatePath !== housePath) {
+        return no(Mml.compose`${Mml.thing(self)} is not the house's to let.`, "not-the-houses");
+      }
       const by = who.getIdentityPath() ?? "";
-      if (by === "") throw new Error("HirableMixin.hireTo: a hirer has an identity");
-      if (!Number.isFinite(untilS)) throw new Error("HirableMixin.hireTo: a hire ends at a time");
-      if (home === "" || letter === "") throw new Error("HirableMixin.hireTo: a hire is let from somewhere, by someone");
-      this.hire = { id: SecurityApi.uuid(), by, byName: who.getPresentation(), untilS, home, letter };
-      return { ...this.hire };
+      if (by === "") throw new Error("HirableMixin.hireOut: a hirer has an identity");
+      const home = room.getDurableHandle() ?? room.getTemplatePath() ?? "";
+      if (home === "" || venue === "") throw new Error("HirableMixin.hireOut: a hire is let from somewhere, by someone");
+      // ⭐⭐ Claimed before the money (money-sweep D3), with no await since
+      // she was found free: a second hirer finds her out on hire already.
+      const record: HireRecord = {
+        id: SecurityApi.uuid(),
+        by,
+        byName: who.getPresentation(),
+        untilS: WorldClockApi.getNow().rawValue() + days * DAY_S,
+        home,
+        letter: venue,
+      };
+      this.hire = record;
+      let paid: Awaited<ReturnType<typeof EmploymentApi.settleSale>>;
+      try {
+        paid = await EmploymentApi.settleSale(venue, rate * days, rate * days, "a boat's hire");
+      } catch (err) {
+        if (this.hire?.id === record.id) this.hire = null;
+        throw err;
+      }
+      if (!paid) {
+        if (this.hire?.id === record.id) this.hire = null;
+        return no(Mml.compose`You can't cover the hire just now.`, "insufficient-funds");
+      }
+      const span = days === 1 ? "a day" : `${days} days`;
+      return {
+        ok: true,
+        self: Mml.compose`You hire ${Mml.thing(self)} for ${span}. ${paid.tail} She is yours to take out; put her back down here at ${Mml.thing(room)} and the hire is done.`,
+        peers: Mml.compose`${Mml.actor(who)} hires ${Mml.thing(self)}.`,
+      };
     }
 
     public hiredBy(): string | null {
