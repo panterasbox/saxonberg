@@ -10,6 +10,7 @@
 // See docs/testing.md § The soak lane.
 
 import type { ArchiveAct } from './archive';
+import type { WeekClose } from './standing';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
@@ -407,15 +408,41 @@ export class TestHarnessApi {
   }
 
   /**
-   * ⭐ The week's close, now (standing plan W3): settle the pledges that have
-   * become final and mint the merit awards pledged before now — the drive's
-   * stand-in for Saturday 10:00 Pacific until the close is scheduled (W5).
-   * Answers how many pledges it minted.
+   * ⭐ The standing week's close, now (standing plan D10, D11): the current
+   * week closes as Saturday 10:00 Pacific closes it — open buckets kept,
+   * final pledges settled, merit awards minted, each author's draw line and
+   * the week's `close` line written. A week closes once: a second close of
+   * it does nothing.
    */
   @TestOnly('In a test world, close the standing week with `testharness close-week`.')
-  public static stageCloseWeek(): Promise<number> {
+  public static stageCloseWeek(): Promise<WeekClose> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'stageCloseWeek', () =>
       logic().stageCloseWeek(), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Roll every open play bucket now (standing plan D8): each is kept as
+   * its row and ends where it stands, so the next act opens a fresh one — a
+   * drive's stand-in for ten minutes of play. Answers how many it kept.
+   */
+  @TestOnly('In a test world, roll the play buckets with `testharness bucket-roll`.')
+  public static stageBucketRoll(): Promise<number> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageBucketRoll', () =>
+      logic().stageBucketRoll(), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Set a setting directly — a law-set dial included (standing plan W0's
+   * owed staging path): `config` refuses a key the Compact's law sets, so a
+   * drive that needs a short window (an absence, a moderation clock) stages
+   * it here. Answers the value it replaced.
+   */
+  @TestOnly('In a test world, stage a setting with `testharness setting <key> <value>`.')
+  public static stageSetting(key: string, value: string): Promise<{ before: string }> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageSetting', () =>
+      logic().stageSetting(key, value), { acting: { system: 'test-harness' } },
     );
   }
 

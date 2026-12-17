@@ -55,6 +55,24 @@ export class StandingWeek {
     if (opening.startMs() > nowMs) opening = opening.plusDays(-7).atTime(at);
     return { name: opening.on, startMs: opening.startMs(), endMs: opening.plusDays(7).atTime(at).startMs() };
   }
+
+  /**
+   * The week named `name` (its opening date, `2026-12-19`), or null — no
+   * law, a name that is not a date, or a date the week does not open on.
+   */
+  named(name: string): StandingWeekSpan | null {
+    const o = this._opening;
+    if (o === null || !/^\d{4}-\d{2}-\d{2}$/.test(name)) return null;
+    const opening = new WallTime(name, `${String(o.hour).padStart(2, '0')}:00`, o.zone);
+    if (opening.problem() !== null) return null;
+    const week = this.weekOf(opening.startMs());
+    return week?.name === name ? week : null;
+  }
+
+  /** The week before `week` (the week that ended as it opened), or null. */
+  before(week: StandingWeekSpan): StandingWeekSpan | null {
+    return this.weekOf(week.startMs - 1);
+  }
 }
 
 /** The opening a projected value names, or null. */

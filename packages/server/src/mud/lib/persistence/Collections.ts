@@ -138,8 +138,8 @@ export enum Collections {
    */
   KickProfiles = 'kick_profiles',
   /**
-   * The append-only attributed-engagement log: whose work someone else spent
-   * time on.
+   * The play buckets: one row per account per bucket of real time, holding the
+   * raw facts of what its acts touched — the input draw is computed from.
    */
   LaborEvents = 'labor_events',
   /** The world's shape: one row per PLACE and the exits leading out of it. */

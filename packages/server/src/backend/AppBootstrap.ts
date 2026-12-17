@@ -31,6 +31,7 @@ import { MixinApi } from '../mud/api/mixin';
 import { PersistableApi } from '../mud/api/persistable';
 import { DiagnosticApi } from '../mud/api/diagnostics';
 import { RecordApi } from '../mud/api/record';
+import { StandingApi } from '../mud/api/standing';
 import { ResidencyApi } from '../mud/api/residency';
 import { EmploymentApi } from '../mud/api/employment';
 import { Document } from '../mud/lib/persistence/Document';
@@ -297,6 +298,14 @@ export class AppBootstrap {
       await RecordApi.flush();
     } catch (err) {
       console.error('AppBootstrap: record-layer flush failed:', err);
+    }
+    try {
+      // Keep the open play buckets (standing plan D8): the minutes of play
+      // since each bucket opened are draw's raw facts, and a stop would
+      // drop them.
+      await StandingApi.flushPlay();
+    } catch (err) {
+      console.error('AppBootstrap: play-bucket flush failed:', err);
     }
     // The world's persistable singletons — venue rooms, stock counters —
     // capture at establish and at the residency sweep; a stop between two

@@ -220,6 +220,16 @@ export class AppLogic extends ApiLogic {
     return { projected, laws: params.length };
   }
 
+  /** See {@link AppApi.stageSetting} — the test world's write: no law, no seat. */
+  @CallSecurity(AppApiCallers)
+  public async stageSetting(key: string, value: string): Promise<{ before: string }> {
+    const row = AppSettings.getCached();
+    const before = row.getValue(key) ?? '';
+    row.setValue(key, value);
+    await row.save();
+    return { before };
+  }
+
   /**
    * See {@link AppApi.setSetting}. ⭐ The law refuses first (D3): a key a
    * law of the Compact sets changes only by a new version of that law, so

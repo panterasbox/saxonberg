@@ -207,53 +207,66 @@ invent a subsystem concept nothing else needs. The guard is confined to
 one method so there is exactly one place to change if that stops being
 true.
 
-## The labor stock (the make faucet — switched off)
+## The labor stock — draw (Standing — Make and Play, W5)
 
-An author was to earn labor standing from **engagement their released
-content draws** — others spending time with what they built. ⚠ **The
-faucet is off** (floor D28): `LaborLogic.installEngagementTap` and its
-arming call are deleted, so no dispatch writes a row. `StandingApi.append('labor', …)`
-stays (the test harness stages history through it), `CreditRouting` stays
-with no production caller (authorship's reader for labor credit, for when
-labor has a faucet), and the log, the aggregate and the formula below are
-unchanged — the shape a future faucet writes into.
+Make is minted at a **rate per unit of play** (Standing Act A.2–A.4): each
+**player-bucket** — `labor.bucketSeconds` (S.1, 600) of one ACCOUNT's
+activity — that touched an author's content credits that author 10 Make at
+the week's close. The aggregate this section once described (`producer`,
+`CreditRouting`, the engagement tap) is retired; Make is lines of the one
+standing ledger ([standing-ledger.md](./standing-ledger.md)).
 
 ```
-CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► producer ─► InfluenceStanding
-   (shared, receive-gated)   (author + released gate)  (append log)    (rebuildable)  ('labor')
+CommandGiver ──markRootPlayed──► the root frame (a genuine player command)
+CommandGiver · ReadController · WikiReadController ──notePresence──►
+  ExecutionContextApi ──root sink (StandingApi's)──► LaborLogic: the account's open bucket
+    ──flush (roll · sign-out · the week's close · shutdown)──► labor_events (raw facts, reset: keep)
+      ──the week's close──► the provisional meter ──► ProvenanceApi.sharesOf ──► `draw` lines
 ```
 
-- **`LaborEvent`** (`labor_events`) — the append-only log, one row per
-  attributed-engagement bucket. Fields: `author` (the credited author's
-  durable `templatePath` — the **routing key**), `actor` (the engaging
-  PERSON's identity path — ⚠ the lineage until db-performance W1, which
-  made every player one actor and the A≠P exclusion never fire),
-  `zonePath`, `weight` (default 1), `bucket`
-  (`floor(realAt/bucketMs)`), `kind: 'engagement'`, `at`/`realAt`. Append is
-  find-or-skip on **`{author, actor, bucket}`** — one player engaging one
-  author's content credits that author **once per bucket** (anti-inflation).
-- **`LaborStanding`** (`producer`) — the rebuildable per-author
-  aggregate (subject = author, `scope = '*'`): the recency-decayed,
-  weight-scaled attributed-bucket count. Drop it, replay the log, get
-  identical standings. Its pass re-scores only the authors whose rows
-  changed and its decay is applied at read — participation's shape
-  (consumer.md § The pass scores who changed).
-- **`StandingApi`** (`api/standing.ts`) → **`LaborLogic`**
-  (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/labor`): `append('labor', …)` /
-  `recompute('labor')` / `laborOf(authorId)` / `standingOf(authorId, 'labor')` /
-  `eventsFor('labor', …)`. Gated `FromModule('/api/standing#StandingApi')`.
-- **Formula is engagement-only** — the decayed, weighted attributed-bucket
-  scalar, **no `× regard`** (an author earns from *draw*, not from being
-  liked), so `LaborLogic` reads no `RenownApi`. **Real-time** decay (the
-  participation divergence — production standing measures *current* draw).
-- The credit routing — *who* gets credited and the released-content gate —
-  is `CreditRouting`, in [provenance.md](./provenance.md). The faucet
-  (*how much*) is built once; v1 routes a single owner, the deferred team
-  split returns a weighted vector behind the same `CreditShare[]` seam.
-
-The per-Player → User rollup (the franchise-gate sum, the Sybil anchor) is
-**not stored** — production doesn't dilute under a sum, so banking stays
-per-Player; the rollup is a deferred franchise-gate read.
+- **The presence record** — `ExecutionContextApi.markRootPlayed()` marks a
+  root when the command is recognized and came from a real player's
+  connection (the condition `CommandDispatchedEvent` fires on); a
+  continuation carries the mark (`ContinuationClaim.played`).
+  `notePresence(kind, key)` notes a place, a thing, a text or a clause into
+  the act's record — handed out once per marked root by the installed sink
+  (`StandingApi`'s need installs it; it runs as `StandingApi`, so the play
+  log's gate sees its own door). Unmarked roots, an NPC acting inside a
+  player's root and a system's work note nothing — the cost there is one
+  frame walk.
+- **What is noted** (D7): the giver's place and every bound Stuff argument
+  (`CommandGiver`, at `_executeOne`, by template path); a read thing
+  (`ReadController`, as a text) and a wiki page (`WikiReadController`,
+  `/wiki/<namespace>/<slug>`); a law-bound clause (the probe, W8).
+- **The open bucket** (`LaborLogic`, per account, in memory): on the bucket
+  grid; two characters of one account are one bucket. Kept as one
+  `LaborEvent` row — `{account, bucket (opening ms), seconds, actors, paths,
+  clauses, acts: [{place, things, texts, clauses}]}`, the act lists indexes
+  into `paths` — when it rolls, when a character of the account signs out,
+  at the week's close (which also ENDS buckets opening inside the week) and
+  at a graceful shutdown (`StandingApi.flushPlay`). A second flush of a kept
+  bucket merges into its row (`{account, bucket}` is unique).
+- **The provisional meter** (A.4, D9): a bucket's 10 Make is split across
+  the paths its acts touched, each by how many of the bucket's acts touched
+  it. A path's part goes to `ProvenanceApi.sharesOf(path)` by weight (until
+  W7: the author of record at weight 1, or a staged set; `/home/…` credits
+  nobody), each share resolved to its holder's ACCOUNT. ⭐ A share on the
+  bucket's own account is **dropped, not redistributed** — own content earns
+  nothing. A share no account answers for credits nobody.
+- **The week's close** (D10, D11 — `StandingLogic.closeWeek`): keep the
+  week's buckets, settle final pledges, mint the merit awards pledged before
+  the close, write at most one content `draw` line per author (`rule`
+  `standing-act/A.2`, `parts` per path with buckets and players counted,
+  `meter: provisional`, `act` `draw:content:<week>:<account>`), then the
+  week's `close` line — the idempotence key: **a week closes once**. Armed
+  on the wall clock by `WorldClockRegistry.registerSystemSchedules`
+  (`StandingApi.armWeekly`, after the packs install): every ended week with
+  no `close` line is closed first, oldest first (a missed Saturday closes at
+  boot), then the next close is armed. Absent the law's week or rate,
+  nothing draws (D4).
+- **The raw facts recompute the same line** — the close's arithmetic is a
+  pure read of the week's rows (`StandingLogic.weekDraw`), so a later meter
+  (the metering slate) can be run over every week kept.
 
 ### The dispatch event keeps its lock (floor D35)
 

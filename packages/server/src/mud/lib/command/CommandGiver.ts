@@ -27,7 +27,7 @@
  */
 
 import type { MixinConstructor } from '../mixin';
-import type { Stuff } from '../stuff/Stuff';
+import { Stuff } from '../stuff/Stuff';
 import type { Parser } from '../../api/command';
 import {
   SettingTypes,
@@ -439,7 +439,10 @@ function runDetachedBody(
   // The access token's mark rides along (the MCP build, D4): the detached
   // body is the same act, arrived the same way.
   const agent = ExecutionContextApi.getActingAgent();
+  // A detached body is the same act: a player's play stays theirs (standing plan D6).
+  const played = ExecutionContextApi.captureContinuation()?.played != null;
   void ExecutionContextApi.runRoot(ctx.commandGiver, 'executeAsyncBody', () => {
+    if (played) ExecutionContextApi.markRootPlayed();
     ExecutionContextApi.tagCurrentFrame(FrameKind.Command);
     ExecutionContextApi.updateCurrentFrameMetadata({
       commandContext: ctx,
@@ -448,6 +451,24 @@ function runDetachedBody(
     });
     return fn();
   }, { acting: agent !== null ? { actor: ctx.commandGiver, agent } : { actor: ctx.commandGiver } });
+}
+
+/**
+ * ⭐ What a bound command touched, noted as play (standing plan D7): the
+ * place it ran in and each Stuff it bound, by template path. Nothing is
+ * recorded unless the root is a genuine player command's — the note is a
+ * frame walk and nothing more on any other.
+ */
+function notePlay(context: CommandContext, model: CommandModel): void {
+  const place = context.location;
+  if (place) ExecutionContextApi.notePresence('place', place.getTemplatePath() ?? '');
+  for (const value of Object.values(model)) {
+    // A bound object arrives as itself, or as the binder's result (`stuff`: one, or the list).
+    const bound = value instanceof Stuff || value === null || typeof value !== 'object' ? value : (value as { stuff?: unknown }).stuff;
+    for (const v of Array.isArray(bound) ? bound : [bound]) {
+      if (v instanceof Stuff) ExecutionContextApi.notePresence('thing', v.getTemplatePath() ?? '');
+    }
+  }
 }
 
 /** Bucket of a recency-stack entry — categorical metadata, not ordering. */
@@ -1369,6 +1390,9 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // dm / char-gen — so an open-subscribe broadcast would be a snooping
       // side-channel); see `LaborLogic.lockDispatchEvent`.
       if (args.verb !== undefined && args.originInteractiveId !== undefined) {
+        // ⭐ The same condition marks the root as play (standing plan D6):
+        // what this command touches is noted into the giver's bucket.
+        ExecutionContextApi.markRootPlayed();
         EventApi.fire(
           new CommandDispatchedEvent({
             subjectId: giverAsStuff.stuffId,
@@ -2084,6 +2108,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
         });
         return;
       }
+      notePlay(context, model);
       // Async: spawn the controller body detached (a fresh root frame,
       // NOT awaited) so the giver's input chain frees at accept-time.
       // The detached run owns firing the single (late) dispatch-response

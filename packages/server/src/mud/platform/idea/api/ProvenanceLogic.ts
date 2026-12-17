@@ -12,6 +12,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { AccessApi } from '../../../api/access';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
+import type { CreditShare } from '../../../api/provenance';
 
 const ProvenanceApiCallers = SecurityPolicies.FromModule('/api/provenance#ProvenanceApi'
 );
@@ -84,6 +85,16 @@ async function authorOfImpl(path: string): Promise<string | null> {
   return earliest.author;
 }
 
+/** `authorOf` through the singleton's memo (db-performance H6). */
+async function memoAuthorOf(memo: Map<string, string | null>, path: string): Promise<string | null> {
+  // A circle reads its own marked rows beside the field's: not the memo's view.
+  if (ExecutionContextApi.getCircleScope() !== null) return authorOfImpl(path);
+  if (memo.has(path)) return memo.get(path) ?? null;
+  const author = await authorOfImpl(path);
+  if (active()) memo.set(path, author);
+  return author;
+}
+
 /**
  * ProvenanceLogic — the hot-reloadable logic singleton behind
  * {@link ProvenanceApi}.
@@ -121,12 +132,29 @@ export class ProvenanceLogic extends ApiLogic {
   /** See {@link ProvenanceApi.authorOf}. */
   @CallSecurity(ProvenanceApiCallers)
   public async authorOf(path: string): Promise<string | null> {
-    // A circle reads its own marked rows beside the field's: not the memo's view.
-    if (ExecutionContextApi.getCircleScope() !== null) return authorOfImpl(path);
-    if (this.authorMemo.has(path)) return this.authorMemo.get(path) ?? null;
-    const author = await authorOfImpl(path);
-    if (active()) this.authorMemo.set(path, author);
-    return author;
+    return memoAuthorOf(this.authorMemo, path);
+  }
+
+  /** A test world's staged shares (`ProvenanceApi.stageSharesForTest`), by path. Memory only. */
+  private staged = new Map<string, CreditShare[]>();
+
+  /** See {@link ProvenanceApi.sharesOf}. */
+  @CallSecurity(ProvenanceApiCallers)
+  public async sharesOf(path: string): Promise<CreditShare[]> {
+    const staged = this.staged.get(path);
+    if (staged) return staged.map((s) => ({ ...s }));
+    // Unreleased: a home is its holder's own, and credits nobody.
+    if (path === '/home' || path.startsWith('/home/')) return [];
+    const author = await memoAuthorOf(this.authorMemo, path);
+    return author ? [{ holder: author, weight: 1 }] : [];
+  }
+
+  /** See {@link ProvenanceApi.stageSharesForTest}. */
+  @CallSecurity(ProvenanceApiCallers)
+  public stageShares(path: string, shares: CreditShare[]): void {
+    const kept = shares.filter((s) => s.holder && Number.isFinite(s.weight) && s.weight > 0);
+    if (kept.length === 0) this.staged.delete(path);
+    else this.staged.set(path, kept.map((s) => ({ ...s })));
   }
 
   /** See {@link ProvenanceApi.eventsFor}. */

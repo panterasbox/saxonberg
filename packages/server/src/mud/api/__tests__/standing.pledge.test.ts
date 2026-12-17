@@ -36,6 +36,7 @@ import { StandingLogic } from '../../platform/idea/api/StandingLogic';
 import LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AwardClause } from '../../lib/governance/Law';
 import StandingLine from '../../lib/standing/StandingLine';
+import LaborEvent from '../../lib/standing/LaborEvent';
 import { User } from '../../lib/identity/User';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -116,6 +117,8 @@ beforeEach(async () => {
   vi.spyOn(LawCatalogue.prototype, 'awards').mockImplementation(async (trigger?: string) =>
     [MOD_PAY, MERIT].filter((c) => trigger === undefined || c.getTrigger() === trigger));
   vi.spyOn(LawCatalogue.prototype, 'schedule').mockResolvedValue([]);
+  vi.spyOn(LawCatalogue.prototype, 'parameter').mockResolvedValue(null);
+  vi.spyOn(LaborEvent, 'find').mockResolvedValue([]);
   vi.spyOn(ModerationApi, 'finalityOf').mockImplementation(async (entries) =>
     Object.fromEntries(entries.map((n) => [n, finality[n] ?? 'pending'])));
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => USERS.find((u) => String(u._id) === id) ?? null) as never);
@@ -232,10 +235,13 @@ describe('the merit award (B.3, D15)', () => {
       "  executive   50   of a 2,000 ceiling — 1 merit award vesting at the week's close",
       'Minted this week: 0',
     ]);
-    expect(await asApi(() => logic().closeWeek())).toBe(1);
+    // The current week, closed now (W5 — the harness's close); no play kept, so no draw.
+    expect(await asApi(() => logic().closeWeek('2026-12-19'))).toEqual({ closed: ['2026-12-19'], minted: 1, drawn: 0 });
     expect(saved[1]).toMatchObject({ kind: 'award', cites: 1, holder: A, units: 5000, display: 'Wren', reason: 'surveyed the harbor' });
+    expect(saved[2]).toMatchObject({ kind: 'close', week: '2026-12-19' });
     expect(make()).toBeCloseTo(50, 9);
-    expect(await asApi(() => logic().closeWeek())).toBe(0);
+    // A week closes once.
+    expect(await asApi(() => logic().closeWeek('2026-12-19'))).toEqual({ closed: [], minted: 0, drawn: 0 });
   });
 
   it('reversing an unminted award releases it; the room comes back', async () => {

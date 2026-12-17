@@ -46,8 +46,16 @@ help: |
   reads it — game time is `clock-advance`.
 
   `testharness close-week` closes the standing week now, as Saturday 10:00
-  Pacific will: pledges whose resolutions have become final settle, and
-  every merit award pledged before now is minted.
+  Pacific will: the open play buckets are kept, pledges whose resolutions
+  have become final settle, every merit award pledged before now is minted,
+  and each author's draw line is written. A week closes once.
+  `testharness bucket-roll` rolls every open play bucket now — kept, and
+  ended where it stands — so the next act opens a fresh one.
+
+  `testharness setting <key> <value>` sets a setting directly — a dial the
+  Compact's law sets included, which `config` refuses — so a drive can
+  stage a short window. A pack install or an enactment projects the law's
+  value back.
 
   `testharness gravity <m/s²>` sets the gravity of the place you stand in
   (or `--at <place>`) — `0` for none, `clear` to inherit again. What is
@@ -121,6 +129,8 @@ examples:
     note: Puncture the wolf's left eye
   - cmd: testharness daylight-pin 0.35
     note: Hold a winter's day
+  - cmd: testharness setting employment.unpaidStandGameDays 0.5
+    note: Stage a law-set dial short
 validators:
   - /lib/command/validators/requiresTestWorld
 options:
@@ -381,7 +391,20 @@ subcommands:
         required: false
   close-week:
     controller: /platform/idea/cmd/system/testharness/TestHarnessCloseWeekController
-    description: "Close the standing week now: settle final pledges and mint the merit awards pledged before now"
+    description: "Close the standing week now: keep the buckets, settle final pledges, mint the merit awards, write the draw"
+  bucket-roll:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBucketRollController
+    description: "Roll every open play bucket now: keep it and end it, so the next act opens a fresh one"
+  setting:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSettingController
+    description: "Set a setting directly, a law-set dial included: `setting <key> <value>`"
+    args:
+      - name: op
+        type: string
+        required: true
+      - name: value
+        type: string
+        required: true
   archive-night:
     controller: /platform/idea/cmd/system/testharness/TestHarnessArchiveNightController
     description: "Run the archive's night now — one copy, on the box and off it: `archive-night [days-ahead]`"

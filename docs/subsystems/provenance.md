@@ -118,28 +118,24 @@ the Studio and the in-game verbs all reach it, and the Studio no longer
 records a second row of its own. The writers today are `TemplateLogic`,
 `DocumentLogic`, `SourceTreeLogic` and `eval`'s singleton path.
 
-## CreditRouting — the labor faucet's routing input
+## `sharesOf` — who draw credits for a path (standing plan D30)
 
-`lib/standing/CreditRouting.ts` resolves **who gets labor credit** for an
-engagement at a location, Layer-1 (authorship) → Layer-2 (faucet):
+`CreditRouting` is retired (standing W1). Draw (the week's Make, per
+player-bucket — [influence.md](./influence.md) § The labor stock) asks
+**`ProvenanceApi.sharesOf(path): CreditShare[]`** — `CreditShare` is
+`{ holder, weight }`, `holder` a durable identity, shares read in
+proportion to their weights:
 
-- **`CreditShare`** `{ author, weight }` — one author's share; `author` is a
-  durable `templatePath`, `weight` is the fraction (v1 always 1; the
-  team-split seam).
-- **`CreditRouting.resolve(locationTemplatePath): CreditShare[]`** — resolve
-  the covering zone (`ZoneApi.resolveZoneForPath`) → its template path →
-  `ProvenanceApi.authorOf` → `[{author, weight: 1}]`, or `[]` when there is
-  no covering zone, no recorded author, or the content is unreleased.
-- **The released-content gate** (`CreditRouting.isReleased`) — only a
-  player's personal homedir (`/home/…`) is unreleased; **`/platform/… + /stuff/…` (released
-  core content) and `/world/…` both earn**. Zero new infra (a path prefix);
-  the richer team-sandbox + explicit `release` action is deferred with the
-  team split.
+- a test world's staged set (`ProvenanceApi.stageSharesForTest`, `@TestOnly`,
+  memory only), else
+- the path's author of record (`authorOf`, through the memo below) at weight
+  1, else `[]`;
+- a path under `/home/` is **unreleased** and credits nobody.
 
-`resolve` is pure routing over the gated `ZoneApi` + `ProvenanceApi`; v1
-returns a single owner, the deferred team split returns a weighted vector
-behind the same `CreditShare[]` seam, so the labor faucet is built once
-and untouched.
+The path is the exact path an act touched (a place's, a thing's template
+path, a text's) — no zone walk. Ungated: authorship is public. W7 puts the
+git projection (`AuthorshipProjection`) in front of `authorOf`; the seam
+does not change.
 
 ## Deferred (the rest of the provenance substrate)
 

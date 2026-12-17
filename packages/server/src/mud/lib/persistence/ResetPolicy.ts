@@ -160,7 +160,13 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
-  [Collections.LaborEvents]: { verb: 'wipe' },
+  [Collections.LaborEvents]: {
+    verb: 'keep',
+    because:
+      'the raw facts draw is recomputed from must outlive the night ' +
+      '(standing plan D8): a week\'s close reads the whole week, and any ' +
+      'later meter reads every week',
+  },
   [Collections.LocationGraph]: {
     verb: 'keep',
     because:

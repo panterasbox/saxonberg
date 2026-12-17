@@ -28,6 +28,9 @@
  */
 
 import { StandingLogic } from '../platform/idea/api/StandingLogic';
+import { LaborLogic } from '../platform/idea/api/LaborLogic';
+import { ScheduleApi } from './schedule';
+import type { ScheduleHandle } from './schedule';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
@@ -178,6 +181,18 @@ export type StandingFactKind = 'first-arrival' | 'first-walk' | 'report-resolved
 export type Settlement = 'stands' | 'lifted';
 
 /**
+ * What a week's close did (D10, D11): the weeks it closed (each by its
+ * opening date), the merit awards it minted and the draw lines it wrote.
+ * Nothing closed — every list empty: the week was closed already, or no
+ * law names a week.
+ */
+export interface WeekClose {
+  closed: string[];
+  minted: number;
+  drawn: number;
+}
+
+/**
  * ⭐ One fact the law pays for (D12): its kind and who it is about.
  *
  *  - `first-arrival` — `subject` is the account's Compact character and
@@ -285,6 +300,11 @@ function ledgerLogic(): StandingLogic {
   return singleton('/platform/idea/api/standing', '../platform/idea/api/StandingLogic', 'StandingLogic', StandingLogic);
 }
 
+/** The play log's logic (`/platform/idea/api/labor`): the open buckets and the week's raw facts. */
+function playLog(): LaborLogic {
+  return singleton('/platform/idea/api/labor', '../platform/idea/api/LaborLogic', 'LaborLogic', LaborLogic);
+}
+
 export class StandingApi {
   /**
    * ⭐ The fold stands at boot (P7): every capital read is synchronous —
@@ -295,12 +315,24 @@ export class StandingApi {
     async () => {
       const fold = StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
       if (!fold.isWarm()) await fold.warm();
+      StandingApi.#installPlaySink();
       StandingApi.#armLoginListener();
     },
   ];
 
+  /**
+   * ⭐ The root sink (standing plan D6): a genuine player command's noted
+   * play goes to its account's open bucket. Installed by this Api's need —
+   * the sink runs as this Api, so the play log's gate sees its own door.
+   */
+  static #installPlaySink(): void {
+    ExecutionContextApi.installRootSink(StandingApi, (play) => playLog().played(play));
+  }
+
   /** The login subscription (D4, D12) — held so arming twice is a no-op. */
   static #loginSub: Subscription<{ playerId: string; userId: string }> | null = null;
+  /** The sign-out subscription (D8: a sign-out keeps the account's bucket). */
+  static #logoutSub: Subscription<{ playerId: string }> | null = null;
 
   /**
    * Arm the login listener: every login re-answers the account's holders and
@@ -325,6 +357,19 @@ export class StandingApi {
     } catch (err) {
       // @quiet only a world with no event bus (a unit test that boots none); logged loudly
       console.error('StandingApi: the login listener could not be armed', err);
+    }
+    if (StandingApi.#logoutSub) return;
+    try {
+      StandingApi.#logoutSub = EventApi.on<{ playerId: string }>(Events.PlayerLoggedOut, (p) => {
+        void Promise.resolve(
+          ExecutionContextApi.runRoot(StandingApi, 'standing.signout', () => playLog().signedOut(`${TemplatePathPrefixes.avatar}${p.playerId}`), {
+            acting: { system: 'standing' },
+          }),
+        ).catch((err) => console.error('StandingApi: a signed-out bucket was not kept', err));
+      });
+    } catch (err) {
+      // @quiet only a world with no event bus (a unit test that boots none); logged loudly
+      console.error('StandingApi: the sign-out listener could not be armed', err);
     }
   }
 
@@ -605,15 +650,68 @@ export class StandingApi {
   }
 
   /**
-   * The week's close (D11) — so far its pledge half: settle what has become
-   * final, and mint every merit award pledged before now. W5 adds the draw
-   * and the `close` line, and the schedule that runs it; until then the test
-   * world's `testharness close-week` is its caller. Answers how many lines it
-   * wrote.
+   * ⭐ The week's close (D10, D11): keep the week's open buckets, settle what
+   * has become final, mint every merit award pledged before the close, write
+   * each author's draw line (Standing Act A.2, the provisional meter) and the
+   * week's `close` line — once per week, ever. `week` (an opening date)
+   * closes that week now, ended or not; with none, every ended week a close
+   * still owes, oldest first. The test world's `testharness close-week` and
+   * the world clock's boot reconcile; the week's own schedule is
+   * {@link armWeekly}'s.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+      SecurityPolicies.FromModule('/platform/idea/registry/WorldClockRegistry'),
+    ),
+  )
+  public static async closeWeek(week?: string): Promise<WeekClose> {
+    return StandingApi.#wrote(ledgerLogic().closeWeek(week));
+  }
+
+  /**
+   * ⭐ Arm the week's close (D10): first close every ended week a close
+   * still owes (a missed Saturday closes at boot), then arm the next one
+   * for a second past the week's end — each close re-arms the next. Absent
+   * the law's week, look again in an hour. The world clock's system
+   * schedules' alone (after the packs install, so the law is read).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WorldClockRegistry'))
+  public static async armWeekly(): Promise<void> {
+    await StandingApi.#wrote(ledgerLogic().closeWeek());
+    StandingApi.#arm();
+  }
+
+  /** The armed close — on the Api, which is never hot-reloaded, so a logic reload never leaves two. */
+  static #weekly: ScheduleHandle | null = null;
+
+  static #arm(): void {
+    if (StandingApi.#weekly) ScheduleApi.cancel(StandingApi.#weekly);
+    const ms = ledgerLogic().msToClose() ?? 3_600_000;
+    StandingApi.#weekly = ScheduleApi.schedule(ms, () => {
+      StandingApi.#weekly = null;
+      StandingApi.#wrote(ledgerLogic().closeWeek())
+        .catch((err: unknown) => console.error('[standing] the week did not close', err))
+        .finally(() => StandingApi.#arm());
+    });
+  }
+
+  /**
+   * Keep every open play bucket now (D8) — a graceful shutdown's, so the
+   * last minutes of play are not lost. Changes no bucket's span.
+   */
+  public static async flushPlay(): Promise<number> {
+    return playLog().flush();
+  }
+
+  /**
+   * Roll every open play bucket now: keep it, and end it where it stands —
+   * the next act opens a fresh bucket. The test world's `testharness
+   * bucket-roll` (a drive cannot wait ten minutes for a bucket to end).
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
-  public static async closeWeek(): Promise<number> {
-    return StandingApi.#wrote(ledgerLogic().closeWeek());
+  public static async rollPlay(): Promise<number> {
+    return playLog().flush(Date.now());
   }
 
   /**

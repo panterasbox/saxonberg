@@ -34,6 +34,14 @@
  * Goodkin branch: they are not comparable with a reading here, and want
  * re-recording (`DBP_RECORD=1`, the timed half on a quiet box). Its
  * decision WORDS (step 7) name nothing of the place and stand.
+ *
+ * ⭐ Standing — Make and Play (W5): the participation log is gone. A player's
+ * acts are kept in memory as the account's open PLAY BUCKET and written as
+ * one `labor_events` row of raw facts when it rolls, at a sign-out, at the
+ * week's close and at shutdown — so acting costs the database nothing per
+ * command, and Make is minted only at the week's close (draw). Steps 2 and
+ * 4 measure that: no `labor_events` op while acting, one row on a roll, no
+ * Make before the close, a login screen keeps nothing.
  */
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
@@ -91,8 +99,10 @@ const GOOD = ROPE;
 const RAG = '/stuff/thing/rag';
 /** The office `reserve override` asks for (`requiresGovernor`). */
 const GOVERNOR = 'central-bank-governor';
-/** The three scoring services' collections: what an idle world must not touch. */
-const SCORING = /^\S+ (consumer|consumer_events|renown|renown_events|producer|labor_events)$/;
+/** The standing services' collections: what an idle world must not touch. */
+const SCORING = /^\S+ (renown|renown_events|labor_events|standing_ledger)$/;
+/** The play bucket's own ops — a flush finds and writes one row. */
+const BUCKET_OPS = /^(find|save) labor_events$/;
 /** One scheduled scoring pass, and a margin. */
 const PASS_MS = 65_000;
 
@@ -131,7 +141,8 @@ const sumWhere = (ops: Record<string, number>, re: RegExp): number =>
  * is its ops per command typed in the working phase.
  */
 const PATHS: Record<string, RegExp> = {
-  'H1 taps dedup': /^find (consumer_events|labor_events)$/,
+  // ⭐ W5: the play bucket — kept in memory, written on a flush; per command, nothing.
+  'H1 taps dedup': BUCKET_OPS,
   'H2 accounts and ledger': /^find (bank_accounts|bank_ledger)$/,
   'H3 competence bands': /^find transcripts$/,
   'H4 chattel place and stamp': /^(find|save|saveMany) (chattel|chattel_events)$/,
@@ -283,20 +294,19 @@ async function evalSelf(s: Session, expr: string): Promise<string> {
   if (!m) throw new Error(`eval returned no DBP[…]: ${JSON.stringify((await r.said()).slice(0, 400))}`);
   return m[1]!;
 }
-/** The participation figure `s`'s person reads under — what every reader asks. */
-async function participationOf(s: Session): Promise<number> {
-  return Number(await evalSelf(s, 'StandingApi.participationOf(self.getIdentityPath())'));
+/** The Make figure `s`'s person reads under — draw mints it only at the week's close. */
+async function makeOf(s: Session): Promise<number> {
+  return Number(await evalSelf(s, "StandingApi.standingOf(self.getIdentityPath(), 'labor').scalar"));
 }
 /**
- * The play band `s`'s person reads under, and `standing`'s presence line.
- * ⭐ `standing` prints no band since the floor build (G15: *Play: the grant
- * only*), so the band is read where the roster reads it.
+ * The play band `s`'s person reads under (where the roster reads it), and
+ * `standing`'s Make line.
  */
-async function standingOf(s: Session): Promise<{ band: string; presence: string; prose: string }> {
+async function standingOf(s: Session): Promise<{ band: string; make: string; prose: string }> {
   const prose = await s.prose('standing');
   return {
     band: String(await evalSelf(s, "StandingApi.bandOf(self.getIdentityPath(), 'consumer').name")),
-    presence: /You (have not yet shown up|show up and take part)/.exec(prose)?.[0] ?? '?',
+    make: /^Make\s+.*$/m.exec(prose)?.[0]?.trim() ?? '?',
     prose,
   };
 }
@@ -307,7 +317,7 @@ beforeAll(async () => {
 }, 240_000);
 
 afterAll(async () => {
-  await founder?.cmd('config participation.bucketSeconds 600').catch(() => undefined);
+  await founder?.cmd('testharness setting labor.bucketSeconds 600').catch(() => undefined);
   founder?.close();
   op?.close();
 });
@@ -359,7 +369,7 @@ suite('2 — a long-lived, quiet world', () => {
     // "No round trips beyond a constant" (the requirement): the passes
     // write nothing, and what is left does not scale with the 200 — a
     // whole-history pass was ~600 ops a service a minute.
-    const passWrites = sumWhere(ops, /^(save|saveMany) (consumer|renown|producer)$/);
+    const passWrites = sumWhere(ops, /^(save|saveMany) (renown|standing_ledger|labor_events)$/);
     claim(
       '2a idle scoring is constant',
       passWrites === 0 && measured.idleScoringOps <= 10,
@@ -367,9 +377,10 @@ suite('2 — a long-lived, quiet world', () => {
     );
   }, 600_000);
 
-  it('2b — one player acts across a pass: a pass stays cheap, and acting mints no participation (floor D28)', async () => {
+  it('2b — one player acts across a pass: a pass stays cheap; the play bucket costs nothing per command and one row on a roll; acting mints no Make', async () => {
     const p = await standIn(ROOM, 'dbp-one', { wizard: true, committees: [TESTBED] });
     try {
+      const makeBefore = await makeOf(p);
       const a = await stats();
       await p.cmd('say good evening');
       await sleep(PASS_MS / 2);
@@ -384,15 +395,25 @@ suite('2 — a long-lived, quiet world', () => {
       measured.actingScoringByOp = Object.fromEntries(Object.entries(ops).filter(([k]) => SCORING.test(k)));
       say(`2b: one player, three lines, ~two passes → scoring ops ${measured.actingScoringOps} ${JSON.stringify(measured.actingScoringByOp)}`);
       // The PASSES' cost, not the acts': a player's own appends
-      // (`save *_events`, the dedup reads) are what acting is.
-      const passOps = sumWhere(ops, /^(saveMany|save) (consumer|renown|producer)$|^find (consumer|renown|producer)$/) +
-        sumWhere(ops, /^find (consumer_events|renown_events|labor_events)$/);
+      // (`save *_events`) are what acting is.
+      const passOps = sumWhere(ops, /^(saveMany|save) (renown|standing_ledger)$|^find (renown|standing_ledger)$/) +
+        sumWhere(ops, /^find renown_events$/);
       claim('2b one act costs a few scoring ops', passOps <= 12, `${passOps} pass ops of ${measured.actingScoringOps} scoring ops (≤ 12)`);
+      // ⭐ The bucket is memory until a flush: three lines, no bucket op.
+      const bucketWhileActing = sumWhere(ops, BUCKET_OPS);
+      claim('2b acting keeps the bucket in memory', bucketWhileActing === 0, `${bucketWhileActing} labor_events ops while acting`);
+      // A roll keeps it: one row, found (to merge) and written.
+      const c = await stats();
+      const rolled = await p.prose('testharness bucket-roll');
+      const d = await stats();
+      const bucketOnRoll = sumWhere(opsBetween(c, d), BUCKET_OPS);
+      say(`2b: ${rolled.trim()} → labor_events ops ${bucketOnRoll}`);
+      claim('2b a roll keeps the bucket as one row', /Rolled: [1-9]/.test(rolled) && bucketOnRoll >= 1 && bucketOnRoll <= 4, `"${rolled.trim()}", ${bucketOnRoll} ops`);
       const st = await standingOf(p);
-      const fig = await participationOf(p);
-      say(`2b: standing "${st.presence}", play ${st.band}; participation by person ${fig.toFixed(3)}`);
-      // ⭐ The dispatch tap is gone (floor D28): acting writes no bucket.
-      claim('2b acting mints no participation', fig === 0 && /not yet shown up/.test(st.presence), `participation ${fig}, "${st.presence}"`);
+      const make = await makeOf(p);
+      say(`2b: standing "${st.make}", play ${st.band}; Make by person ${make.toFixed(3)} (was ${makeBefore.toFixed(3)})`);
+      // ⭐ Draw mints at the week's close, never on an act.
+      claim('2b acting mints no Make', make === makeBefore, `Make ${makeBefore} → ${make}, "${st.make}"`);
     } finally {
       p.close();
     }
@@ -408,29 +429,31 @@ suite('4 — each person’s own standing, across death', () => {
   beforeAll(async () => {
     a = await standIn(ROOM, 'dbp-alice', { wizard: true, committees: [TESTBED] });
     b = await standIn(ROOM, 'dbp-bram', { wizard: true, committees: [TESTBED] });
-    // A consumer-ledger row is one per person per bucket: short buckets, so
-    // a death inside the step shows (db-performance D13). Restored in afterAll.
-    expect(await founder.prose('config participation.bucketSeconds 2')).toMatch(/participation\.bucketSeconds/);
+    // A play bucket is one per ACCOUNT per bucket: short buckets, so a death
+    // inside the step spans several (db-performance D13). The bucket is a
+    // law-set dial (Standing Act S.1), so the test world stages it.
+    // Restored in afterAll.
+    expect(await founder.prose('testharness setting labor.bucketSeconds 2')).toMatch(/Staged: labor\.bucketSeconds/);
   }, 240_000);
 
   afterAll(async () => {
-    await founder.cmd('config participation.bucketSeconds 600');
+    await founder.cmd('testharness setting labor.bucketSeconds 600');
     a?.close();
     b?.close();
   });
 
-  it('4 — two players act, die and act as a shade: no participation is minted; the roster reads the person', async () => {
+  it('4 — two players act, die and act as a shade: no Make is minted by acting; the roster reads the person', async () => {
     for (let i = 0; i < 5; i++) {
       await a.cmd(`say the first life, line ${i}`);
       await sleep(3_000);
     }
     await b.cmd('say I was only listening');
     await sleep(PASS_MS);
-    const aLiving = await participationOf(a);
-    const bLiving = await participationOf(b);
+    const aLiving = await makeOf(a);
+    const bLiving = await makeOf(b);
     const aStand = await standingOf(a);
-    say(`4: alive — A ${aLiving.toFixed(3)} (${aStand.presence}, ${aStand.band}), B ${bLiving.toFixed(3)}`);
-    // ⭐ Acting mints no participation (floor D28) — alive or as a shade.
+    say(`4: alive — A ${aLiving.toFixed(3)} (${aStand.make}, ${aStand.band}), B ${bLiving.toFixed(3)}`);
+    // ⭐ Acting mints no Make (draw is the week's close's) — alive or as a shade.
     claim('4 acting alive mints nothing', aLiving === 0 && bLiving === 0, `A ${aLiving}, B ${bLiving}`);
 
     // Death: the body's own method through the eval receiver; the scheduler
@@ -449,9 +472,9 @@ suite('4 — each person’s own standing, across death', () => {
       await sleep(3_000);
     }
     await sleep(PASS_MS);
-    const aShade = await participationOf(a);
+    const aShade = await makeOf(a);
     const aShadeStand = await standingOf(a);
-    say(`4: as a shade — A ${aShade.toFixed(3)} (${aShadeStand.presence}, ${aShadeStand.band})`);
+    say(`4: as a shade — A ${aShade.toFixed(3)} (${aShadeStand.make}, ${aShadeStand.band})`);
     claim('4 acting as a shade mints nothing', aShade === 0, `living ${aLiving} → shade ${aShade}`);
 
     // The roster reads the person: logged out, A's band on the roster is
@@ -476,9 +499,13 @@ suite('4 — each person’s own standing, across death', () => {
       for (let i = 0; i < 3; i++) await parked.cmd('cockpit').catch(() => undefined);
       await sleep(1_000);
       const after = await stats();
-      const appended = sumWhere(opsBetween(before, after), /^(find|save) consumer_events$/);
-      say(`4: three commands at the roster → consumer-ledger ops ${appended}`);
-      claim('4 a login screen earns nothing', appended === 0, `${appended} consumer-ledger ops from a login screen`);
+      // A login screen is nobody's play (no account's body acts): it writes
+      // no bucket. ⚠ A bucket is memory until a flush, so this reads the
+      // database's side only; that a roster giver opens no bucket at all is
+      // the play log's unit test (LaborLogic: a body with no account).
+      const appended = sumWhere(opsBetween(before, after), BUCKET_OPS);
+      say(`4: three commands at the roster → play-bucket ops ${appended}`);
+      claim('4 a login screen earns nothing', appended === 0, `${appended} play-bucket ops from a login screen`);
     } finally {
       parked.close();
     }

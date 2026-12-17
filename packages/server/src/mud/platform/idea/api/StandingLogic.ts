@@ -28,7 +28,11 @@ import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type LedgerStandings from '../standings/LedgerStandings';
 import { LedgerFold } from '../standings/LedgerStandings';
-import type { StandingLineFields } from '../../../lib/standing/StandingLine';
+import type { StandingLineFields, StandingLinePart } from '../../../lib/standing/StandingLine';
+import { LaborLogic } from './LaborLogic';
+import type { BucketUse } from './LaborLogic';
+import { ProvenanceApi } from '../../../api/provenance';
+import type { CreditShare } from '../../../api/provenance';
 import type {
   StandingAnswer,
   FundGift,
@@ -39,6 +43,7 @@ import type {
   ChamberFigure,
   TropeMatch,
   Settlement,
+  WeekClose,
 } from '../../../api/standing';
 import { StandingWeek } from '../../../lib/standing/StandingWeek';
 import type { StandingWeekSpan } from '../../../lib/standing/StandingWeek';
@@ -1288,27 +1293,193 @@ async function pledgesImpl(body?: string): Promise<StandingAnswer> {
   };
 }
 
+// ─────────────────────────── the week's close (D10, D11) ───────────────────────────
+
+/** The play log's logic (`/platform/idea/api/labor` — it owns the bucket log). */
+function playLog(): LaborLogic {
+  return StuffApi.singletonSync('/platform/idea/api/labor', () => new LaborLogic());
+}
+
+/** Has `week` been closed? The `close` line is the close's idempotence key (D10). */
+async function closedAlready(week: string): Promise<boolean> {
+  return (await StandingLine.find<StandingLine>({ kind: 'close', week }, { limit: 1 })).length > 0;
+}
+
+/** Most weeks one reconcile will catch up (a decade): past it, the oldest are left for the next. */
+const CATCH_UP_WEEKS = 520;
+
 /**
- * The week's close, its pledge half (D11, D15): settle what has become
- * final, then mint every merit award pledged before now. Answers how many
- * pledges it minted. (W5 adds the draw and the `close` line.)
+ * The ended weeks a close still owes, oldest first (D10): from the week
+ * after the newest close — or, when nothing was ever closed, the week of
+ * the oldest bucket kept — to the week that ended last. A world with
+ * neither owes the last week alone.
  */
-async function closeWeekImpl(): Promise<number> {
-  const fold = foldOrNull();
-  if (!fold || !active()) return 0;
+async function weeksOwed(weekly: StandingWeek): Promise<StandingWeekSpan[]> {
+  const current = weekly.weekOf(Date.now());
+  const last = current ? weekly.before(current) : null;
+  if (!last) return [];
+  const newest = (await StandingLine.find<StandingLine>({ kind: 'close' }, { sort: { at: -1 }, limit: 1 }))[0];
+  let from: StandingWeekSpan | null;
+  if (newest?.week) {
+    const closed = weekly.named(newest.week);
+    from = closed ? weekly.weekOf(closed.endMs) : null;
+  } else {
+    const earliest = await playLog().earliestBucket();
+    from = earliest !== null ? weekly.weekOf(earliest) : last;
+  }
+  const owed: StandingWeekSpan[] = [];
+  for (let w = from; w && w.startMs <= last.startMs && owed.length < CATCH_UP_WEEKS; w = weekly.weekOf(w.endMs)) owed.push(w);
+  return owed;
+}
+
+/** One holder's draw as content author for one week: the account, its Compact character, each path's part. */
+interface ContentDraw {
+  holder: string;
+  parts: Map<string, { units: number; buckets: number; players: Set<string> }>;
+}
+
+/**
+ * ⭐ Draw as content author over a week's buckets (Standing Act A.2, D9,
+ * D11): each bucket mints the content rate, split across the paths its
+ * acts touched by the provisional meter; each path's part goes to the
+ * path's shares (`ProvenanceApi.sharesOf`) in proportion to their weights,
+ * resolved to the account each share's holder is one of. A share whose
+ * account is the bucket's own is dropped — never redistributed (own content
+ * earns nothing). A share nobody's account answers for credits nobody.
+ * Keyed by account; units in centi-units, unrounded.
+ */
+async function contentDrawOf(uses: readonly BucketUse[], rateCenti: number): Promise<Map<string, ContentDraw>> {
+  const shares = new Map<string, CreditShare[]>();
+  const accounts = new Map<string, PayingAccount | null>();
+  const out = new Map<string, ContentDraw>();
+  for (const use of uses) {
+    for (const { path, share } of use.paths) {
+      let of = shares.get(path);
+      if (!of) shares.set(path, (of = await ProvenanceApi.sharesOf(path)));
+      const total = of.reduce((sum, s) => sum + s.weight, 0);
+      if (!(total > 0)) continue;
+      for (const s of of) {
+        if (!accounts.has(s.holder)) accounts.set(s.holder, payingAccountOf(await accountOfCharacter(s.holder)));
+        const account = accounts.get(s.holder) ?? null;
+        if (!account || account.key === use.account) continue;
+        const draw = out.get(account.key) ?? { holder: account.holder, parts: new Map() };
+        out.set(account.key, draw);
+        const part = draw.parts.get(path) ?? { units: 0, buckets: 0, players: new Set<string>() };
+        draw.parts.set(path, part);
+        part.units += (rateCenti * share * s.weight) / total;
+        part.buckets += 1;
+        part.players.add(use.account);
+      }
+    }
+  }
+  return out;
+}
+
+/** A week's content draw as the lines it writes: holder, parts (rounded, largest first) and units. */
+function drawLinesOf(draws: Map<string, ContentDraw>): Array<{ account: string; holder: string; parts: StandingLinePart[]; units: number }> {
+  const lines: Array<{ account: string; holder: string; parts: StandingLinePart[]; units: number }> = [];
+  for (const [account, draw] of draws) {
+    const parts = [...draw.parts]
+      .map(([key, p]): StandingLinePart => ({ key, units: Math.round(p.units), count: p.buckets, players: p.players.size }))
+      .filter((p) => p.units > 0)
+      .sort((a, b) => b.units - a.units || a.key.localeCompare(b.key));
+    const units = parts.reduce((sum, p) => sum + p.units, 0);
+    if (units > 0) lines.push({ account, holder: draw.holder, parts, units });
+  }
+  return lines.sort((a, b) => a.holder.localeCompare(b.holder));
+}
+
+/**
+ * ⭐ A week's content draw, recomputed from the raw facts alone (D8): the
+ * lines a close of `week` writes — or wrote. The same rows always give the
+ * same lines.
+ */
+async function weekDrawImpl(week: StandingWeekSpan): Promise<Array<{ account: string; holder: string; parts: StandingLinePart[]; units: number }>> {
+  const rate = lawNumber(AppSettingKeys.standingMakeContentRate);
+  if (rate === null || !(rate > 0)) return [];
+  const uses = await playLog().weekUses(week.startMs, week.endMs);
+  return drawLinesOf(await contentDrawOf(uses, Math.round(rate * 100)));
+}
+
+/**
+ * Close one week (D11): keep every open bucket that opened in it, settle
+ * what has become final, then — inside the one writer, and only if no
+ * `close` line names the week yet — mint every merit award pledged before
+ * the close, write each author's draw line, and write the `close` line.
+ */
+async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ minted: number; drawn: number } | null> {
+  if (await closedAlready(week.name)) return null;
+  const cut = Math.min(Date.now(), week.endMs);
+  await playLog().flush(week.endMs);
   await reconcile(fold);
   const clauses = await (await laws()).awards();
   const merit = new Set(clauses.filter((c) => c.getPledgedBy() !== null).map((c) => c.getCitation()));
-  const now = Date.now();
+  const draws = await weekDrawImpl(week);
+  const rule = (await (await laws()).parameter(AppSettingKeys.standingMakeContentRate))?.getCitation();
+  const meter = lawSetting(AppSettingKeys.standingMakeMeter);
   return serially(async () => {
-    let n = 0;
+    if (await closedAlready(week.name)) return null;
+    let minted = 0;
     for (const pledge of [...fold.pledges.values()]) {
-      if (!merit.has(pledge.rule) || pledge.at > now) continue;
+      if (!merit.has(pledge.rule) || pledge.at > cut) continue;
       await settleOne(fold, pledge, 'stands', clauses);
-      n += 1;
+      minted += 1;
     }
-    return n;
+    let drawn = 0;
+    if (rule) {
+      for (const d of draws) {
+        const act = `draw:content:${week.name}:${d.account}`;
+        if (fold.paid.has(`${rule}|${act}`)) continue;
+        await writeLine(fold, {
+          stock: 'labor',
+          at: Date.now(),
+          kind: 'draw',
+          holder: d.holder,
+          units: d.units,
+          rule,
+          act,
+          week: week.name,
+          parts: d.parts,
+          ...(meter ? { meter } : {}),
+        });
+        drawn += 1;
+      }
+    }
+    await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'close', week: week.name });
+    return { minted, drawn };
   });
+}
+
+/**
+ * ⭐ The week's close (D10, D11): `week` names one week (its opening date)
+ * to close now, ended or not — a test world's close; with none, every
+ * ended week a close still owes, oldest first — the schedule's and boot's.
+ * A week closes once. Absent the law's week — nothing (D4).
+ */
+async function closeWeekImpl(week?: string): Promise<WeekClose> {
+  const none: WeekClose = { closed: [], minted: 0, drawn: 0 };
+  const fold = foldOrNull();
+  if (!fold || !active()) return none;
+  const weekly = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens));
+  if (!weekly.isDefined()) return none;
+  const named = week !== undefined ? weekly.named(week) : null;
+  if (week !== undefined && !named) return none;
+  const weeks = named ? [named] : await weeksOwed(weekly);
+  const out: WeekClose = { closed: [], minted: 0, drawn: 0 };
+  for (const w of weeks) {
+    const done = await closeOne(fold, w);
+    if (!done) continue;
+    out.closed.push(w.name);
+    out.minted += done.minted;
+    out.drawn += done.drawn;
+  }
+  return out;
+}
+
+/** How long until the current week closes (ms; a second past its end), or null — absent law. */
+function msToCloseImpl(): number | null {
+  const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(Date.now());
+  return week ? Math.max(1000, week.endMs - Date.now() + 1000) : null;
 }
 
 // ─────────────────────────── the schedule (D17–D19) ───────────────────────────
@@ -2053,8 +2224,22 @@ export class StandingLogic extends ApiLogic {
 
   /** See {@link StandingApi.closeWeek}. */
   @CallSecurity(StandingApiCallers)
-  public async closeWeek(): Promise<number> {
-    return closeWeekImpl();
+  public async closeWeek(week?: string): Promise<WeekClose> {
+    return closeWeekImpl(week);
+  }
+
+  /** See {@link StandingApi.armWeekly} — how long until the week closes. */
+  @CallSecurity(StandingApiCallers)
+  public msToClose(): number | null {
+    return msToCloseImpl();
+  }
+
+  /** The draw a close of `week` writes, recomputed from the raw facts (D8). */
+  @CallSecurity(StandingApiCallers)
+  public async weekDraw(week: string): Promise<Array<{ holder: string; parts: StandingLinePart[]; units: number }>> {
+    const span = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).named(week);
+    if (!span || !active()) return [];
+    return (await weekDrawImpl(span)).map(({ holder, parts, units }) => ({ holder, parts, units }));
   }
 
   /** See {@link StandingApi.tropeMatched}. */

@@ -137,9 +137,9 @@ afterAll(async () => {
   if (startLocationBefore) await founder.cmd(`config defaultStartLocation ${startLocationBefore}`);
   // The estate clocks and the edition window, back to the shipped Schedule.
   await founder.cmd('config press.indexEditionGameHours 6');
-  await founder.cmd('config estate.dormantAfterDays 30');
-  await founder.cmd('config estate.escheatAfterDays 180');
-  await founder.cmd('config employment.absenceVacatesAfterDays 14');
+  await founder.cmd('testharness setting estate.dormantAfterDays 30');
+  await founder.cmd('testharness setting estate.escheatAfterDays 180');
+  await founder.cmd('testharness setting employment.absenceVacatesAfterDays 14');
   a?.close();
   wizard?.close();
   founder?.close();
@@ -469,8 +469,8 @@ describe('10. a player goes dormant', () => {
     expect(before).toMatch(/^\d+$/);
     // The clocks, shortened to seconds; the newcomer logs out — the
     // capture on the way out is the row the clocks read.
-    expectOk(await founder.cmd(`config estate.dormantAfterDays ${SECONDS_IN_DAYS(3)}`));
-    expectOk(await founder.cmd(`config employment.absenceVacatesAfterDays ${SECONDS_IN_DAYS(3)}`));
+    expectOk(await founder.cmd(`testharness setting estate.dormantAfterDays ${SECONDS_IN_DAYS(3)}`));
+    expectOk(await founder.cmd(`testharness setting employment.absenceVacatesAfterDays ${SECONDS_IN_DAYS(3)}`));
     a.close();
     await sleep(8_000);
     // The stall: the operator brought current on a customer's approach
@@ -488,7 +488,7 @@ describe('10. a player goes dormant', () => {
     // claim is that the freeze took nothing.
     expect(balanceOf(await a.prose('bank'))).toBe(before);
     expect(await founder.prose('house roster')).not.toMatch(new RegExp(`teller: ${aName}`));
-    expectOk(await founder.cmd(`config employment.absenceVacatesAfterDays 14`));
+    expectOk(await founder.cmd(`testharness setting employment.absenceVacatesAfterDays 14`));
   }, 120_000);
 });
 
@@ -499,7 +499,7 @@ describe('11. a player escheats', () => {
     expect(heldBefore).toBeGreaterThan(0);
     const book0 = await founder.prose('treasury');
     const unclaimed = (s: string) => Number(s.match(/unclaimed[^\d]*(\d+)/i)?.[1] ?? NaN);
-    expectOk(await founder.cmd(`config estate.escheatAfterDays ${SECONDS_IN_DAYS(3)}`));
+    expectOk(await founder.cmd(`testharness setting estate.escheatAfterDays ${SECONDS_IN_DAYS(3)}`));
     a.close();
     await sleep(8_000);
     // The next touch: a customer approaches the stall — the operator is
@@ -511,8 +511,8 @@ describe('11. a player escheats', () => {
     // The unclaimed row is the last act of the passing; wait for it.
     expect(await until(async () => unclaimed(await founder.prose('treasury')) >= unclaimed(book0) + heldBefore, 60_000)).toBe(true);
     // The return: the treasury pays what it held; the balance is theirs again.
-    expectOk(await founder.cmd(`config estate.escheatAfterDays 180`));
-    expectOk(await founder.cmd(`config estate.dormantAfterDays 30`));
+    expectOk(await founder.cmd(`testharness setting estate.escheatAfterDays 180`));
+    expectOk(await founder.cmd(`testharness setting estate.dormantAfterDays 30`));
     a = await Session.open(aHandle, { startLocation: HALL });
     expect(await until(async () => Number((await a.prose('bank')).match(/balance is (\d+)/)?.[1] ?? 0) >= heldBefore, 30_000)).toBe(true);
     expect(await a.prose('wallet')).not.toMatch(/unclaimed/);

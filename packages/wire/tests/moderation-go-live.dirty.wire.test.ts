@@ -289,7 +289,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     for (const n of live) await founder?.cmd(`mod mute --entry ${n} --lift`).catch(() => undefined);
     // The dials this run tuned or configured go back (W6).
     for (const dial of tuned) await founder?.cmd(`mod dial ${dial} --to setting`).catch(() => undefined);
-    for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
+    for (const [key, value] of configured) await founder?.cmd(`testharness setting ${key} ${value}`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
     overlay?.close();
     for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
@@ -1053,8 +1053,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       ['moderation.automod.breaker.mode', 'slow'],
     ] as const;
     for (const [key, value] of shipped) configured.set(key, value);
-    // The Prime Minister lowers the line rate the breaker trips on.
-    expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 5'));
+    // The line rate the breaker trips on, lowered — a dial the Moderation
+    // Act sets, so `config` refuses it; the test world stages it.
+    expectOk(await founder.cmd('testharness setting moderation.automod.breaker.nodePerMinute 5'));
     const crowd: Session[] = [];
     try {
       for (let i = 0; i < 6; i++) {
@@ -1081,9 +1082,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       expectOk((await say(founder, `mod dismiss ${flagNo}`)).r);
 
       // Configured so: emote-only, tripped by first-hour accounts arriving.
-      expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 60'));
-      expectOk(await founder.cmd('config moderation.automod.breaker.newAccountsPerMinute 2'));
-      expectOk(await founder.cmd('config moderation.automod.breaker.mode emote-only'));
+      expectOk(await founder.cmd('testharness setting moderation.automod.breaker.nodePerMinute 60'));
+      expectOk(await founder.cmd('testharness setting moderation.automod.breaker.newAccountsPerMinute 2'));
+      expectOk(await founder.cmd('testharness setting moderation.automod.breaker.mode emote-only'));
       for (let i = 0; i < 3; i++) {
         const s = await Session.open(uniqueHandle(`mgl-raid${i}`), { startLocation: PLAZA });
         await s.cmd('chat join help');
@@ -1108,7 +1109,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       note(`22 green: slow mode ${modeNo} (flag ${flagNo}) and emote-only ${mode2} (flag ${flag2}) tripped and ended, both in the log`);
     } finally {
       for (const s of crowd) if (s.isOpen()) s.close();
-      for (const [key, value] of shipped) await founder.cmd(`config ${key} ${value}`).catch(() => undefined);
+      for (const [key, value] of shipped) await founder.cmd(`testharness setting ${key} ${value}`).catch(() => undefined);
     }
   }, 240_000);
   it('step 23 [instant · staged] — a game mute on the linked Twitch user: their `tune` post is refused', async () => {

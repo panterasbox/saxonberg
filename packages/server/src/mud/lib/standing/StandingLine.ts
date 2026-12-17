@@ -21,10 +21,13 @@
  *     office's merit award (no `rule`; its reason);
  *   - `post` / `withdraw` — the Receiver-General's two acts on the terms; the
  *     newest of them is the terms' state (posting is the switch, D8);
- *   - `draw` · `trope` · `pledge` · `release` · `close` — the week's draw, a
- *     scheduled trope's pay or debt, a promise of Make before it mints and
- *     its release, and the week's close (written by the waves that build
- *     them; the shape is the ledger's).
+ *   - `draw` — an author's Make for the week's play of their content
+ *     (Standing Act A.2): `parts` per path, the `meter` it was computed
+ *     under, one per author per week;
+ *   - `trope` · `pledge` · `release` — a scheduled trope's pay or debt, a
+ *     promise of Make before it mints and its release;
+ *   - `close` — the week's close (`week`, no holder, no units): written
+ *     last, once per week — the close's idempotence key.
  *
  * ⭐ Make and Play fade at the Standing Act's half-life from the line's own
  * `at`; a line with `fades: false` (membership) and every Fund line never
@@ -71,6 +74,8 @@ export interface StandingLinePart {
   units: number;
   /** How many (buckets, acts, matches) it counts. */
   count?: number;
+  /** How many players' buckets it counts (a draw's part — accounts, never named). */
+  players?: number;
 }
 
 /** What a gift became. Only `minted` carries units. */
@@ -181,12 +186,14 @@ export interface StandingLineFields {
   debtPaid?: number;
   /** `false` — never fades (membership); absent — fades as its chamber does. */
   fades?: boolean;
+  /** The meter a draw was computed under (Standing Act A.4 — `provisional` at alpha). */
+  meter?: string;
 }
 
 const PERSISTENT_FIELDS = [
   'stock', 'n', 'day', 'at', 'kind', 'holder', 'display', 'source', 'money', 'split', 'broadcast', 'terms', 'era',
   'units', 'outcome', 'cites', 'reference', 'reason', 'words', 'label', 'by', 'edition', 'version', 'rate',
-  'rule', 'act', 'week', 'body', 'parts', 'debt', 'debtPaid', 'fades',
+  'rule', 'act', 'week', 'body', 'parts', 'debt', 'debtPaid', 'fades', 'meter',
 ] as const;
 
 /**
@@ -233,6 +240,7 @@ export default class StandingLine extends Document {
   declare debt?: number;
   declare debtPaid?: number;
   declare fades?: boolean;
+  declare meter?: string;
 
   /** A new line, unsaved. Absent fields stay absent. */
   static of(fields: StandingLineFields): StandingLine {

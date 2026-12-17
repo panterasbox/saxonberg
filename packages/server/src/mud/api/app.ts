@@ -207,6 +207,17 @@ export class AppApi {
   }
 
   /**
+   * TEST WORLD: set `key` to `value` directly — past the law (a law-set
+   * dial included) and past the seat rule. The test harness's alone
+   * (`testharness setting`): a drive stages a short dial (an absence
+   * window, a moderation clock) that no seat may set in a played world.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  static async stageSetting(key: string, value: string): Promise<{ before: string }> {
+    return logic().stageSetting(key, value);
+  }
+
+  /**
    * A key's entrenchment tier (measurement.md § Layer 3, wizard-axis D9):
    * `B` (the Prime Minister's `config`) or `C:<office>` (a political dial
    * set through that seat's own verb). An unregistered key — the open

@@ -1,92 +1,71 @@
 /**
- * LaborEvent — one row of the append-only labor signal log, one
- * document per *attributed-engagement bucket* in the dedicated
- * `labor_events` collection.
+ * LaborEvent — one **play bucket**: an account's activity over one bucket
+ * of real time (Standing Act S.1, `labor.bucketSeconds`), kept as the RAW
+ * FACTS draw is computed from (standing plan D8). One document per
+ * (account, bucket) in the `labor_events` collection.
  *
- * A plain `Document` (not Stuff): the row IS the signal. This is the MAKE
- * faucet's substrate. ⚠ Since standing plan W1 no standing is scored from
- * it — every chamber is lines of the standing ledger — and W5 reshapes it
- * into the play bucket's raw facts.
- * Production standing measures *current draw on an author's released
- * content*: when a player engages (issues a recognized command) inside a
- * zone whose covering content an author is credited for, that author earns
- * an attributed-engagement bucket.
+ * ⭐ **Raw facts, never a score.** A row holds which acts touched which
+ * paths — the place each act ran in, the things it bound, the texts it
+ * read, the clauses it ran — and nothing the meter decided. The week's draw
+ * (Standing Act A.2–A.4) is computed from these rows at the week's close,
+ * so any later meter can be recomputed from them (the metering slate's
+ * open question). That is why the collection is kept across the nightly
+ * wipe (`reset: keep`).
  *
- * **Dumb store, smart consumer** (the renown / consumer precedent).
- * The row stores the RAW attributed-bucket fact — no score, no decay. The
- * value-function is applied at recompute (`LaborLogic`), so re-legislating
- * decay re-scores history without rewriting a row.
+ * ⭐ **The account, never the character.** Two characters of one account in
+ * one bucket are one row: a unit of play is the person's, and a second
+ * body does not make a second bucket. `actors` names the characters that
+ * acted in it (identity paths).
  *
- * **Routing key is the author** (`author`, a durable `templatePath` resolved
- * via the append-only authoring ledger — never a mutable stamp), not the
- * engaging player. `actor` (the engaging player's `templatePath`, same id
- * space) is retained for the `author ≠ actor` self-credit exclusion and the
- * `{author, actor, bucket}` dedup — one player engaging one author's content
- * is credited to that author once per bucket (anti-inflation). `weight`
- * (default 1) is forward-compatible with the deferred team / co-authorship
- * split (a weighted credit vector) — it needs no migration.
+ * The act lists index into `paths` (and `clauses`) so a path touched by
+ * every act is stored once. No act id, no time inside the bucket, no
+ * argument text — counts by path, clause and bucket only.
+ *
+ * A plain `Document` (not Stuff): the row IS the record. Written by
+ * `LaborLogic` alone (the open bucket's flushes: the roll, a sign-out, the
+ * week's close, a graceful shutdown).
  */
 
 import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
 
-/**
- * Provenance of a labor signal. Open vocabulary; `engagement` (a
- * recognized player command inside attributed content) is the v1 kind.
- */
-export type LaborEventKind = 'engagement';
-
-/**
- * The fields a caller supplies to append one labor signal — the
- * `StandingApi.append` call shape. `author` + `actor` are required; `weight`
- * defaults to 1, `kind` to `engagement`, `at` to the game-time witness,
- * `realAt` to the wall clock (the bucket is derived from `realAt` by the
- * `LaborLogic` append seam).
- */
-export interface LaborEventFields {
-  /** Durable id of the credited author (the routing key — a `templatePath`). */
-  author: string;
-  /** Durable id of the engaging player (`templatePath`; for A≠P + dedup). */
-  actor: string;
-  /** The engaged zone's template path (provenance / audit). */
-  zonePath?: string;
-  /** Credit weight (default 1; the co-authorship-split seam). */
-  weight?: number;
-  kind?: LaborEventKind;
-  /** Game-time SECONDS witness (parity only). */
-  at?: number;
-  /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */
-  realAt?: number;
+/** One act within a bucket: indexes into the row's `paths` and `clauses`. */
+export interface LaborAct {
+  /** The place the act ran in (its template path's index), if any. */
+  place?: number;
+  /** The things the act bound (indexes into `paths`). */
+  things: number[];
+  /** The texts the act read (indexes into `paths`). */
+  texts: number[];
+  /** The bound clauses the act ran (indexes into `clauses`). */
+  clauses: number[];
 }
 
 export default class LaborEvent extends Document {
   static collectionName = Collections.LaborEvents;
   static fieldMeta: FieldMeta = {
-    author: { persistent: true },
-    actor: { persistent: true },
-    zonePath: { persistent: true },
-    weight: { persistent: true },
+    account: { persistent: true },
     bucket: { persistent: true },
-    kind: { persistent: true },
-    at: { persistent: true },
-    realAt: { persistent: true },
+    seconds: { persistent: true },
+    actors: { persistent: true },
+    paths: { persistent: true },
+    clauses: { persistent: true },
+    acts: { persistent: true },
   };
 
-  /** Durable author id (the routing key) — indexed. */
-  author = '';
-  /** Durable engaging-player id (A≠P + dedup). */
-  actor = '';
-  /** The engaged zone's template path. */
-  zonePath = '';
-  /** Credit weight (default 1) — the team-split seam. */
-  weight = 1;
-  /** The real-time bucket key (`floor(realAt / bucketMs)`) — the dedup key. */
+  /** The account (`account:<id>`) — one row per account per bucket. */
+  account = '';
+  /** The bucket's opening instant, epoch ms (the week it falls in is read from it). */
   bucket = 0;
-  /** Signal provenance; `engagement` is the v1 kind. */
-  kind: LaborEventKind = 'engagement';
-  /** Game-time SECONDS witness — parity / correlation only. */
-  at = 0;
-  /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */
-  realAt = 0;
+  /** The bucket's length in seconds when it was kept (S.1 at the time). */
+  seconds = 0;
+  /** The account's characters that acted in it (identity paths). */
+  actors: string[] = [];
+  /** Every path an act touched, each once. */
+  paths: string[] = [];
+  /** Every bound clause an act ran, each once (citations). */
+  clauses: string[] = [];
+  /** Each act's facts. */
+  acts: LaborAct[] = [];
 }

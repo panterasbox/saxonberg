@@ -21,6 +21,9 @@ import StandingLine from '../../lib/standing/StandingLine';
 import LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AwardClause } from '../../lib/governance/Law';
 import { StandingLogic } from '../../platform/idea/api/StandingLogic';
+import LaborEvent from '../../lib/standing/LaborEvent';
+import { StandingWeek } from '../../lib/standing/StandingWeek';
+import { AppApi } from '../app';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
 import { CapitalSplit } from '../../lib/livestream/CapitalSplit';
 import { ProseApi } from '../prose';
@@ -440,7 +443,15 @@ describe('a merit award (ruling 16)', () => {
     // A pledge counts toward nobody until it mints (D13).
     expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(0);
     const logic = StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic());
-    await ExecutionContextApi.runRoot(StandingApi, 'test', () => logic.closeWeek(), { acting: { system: 'test' } });
+    // The week's close (W5): the current week, closed now — no play kept, so no draw.
+    const opens = JSON.stringify({ day: 'saturday', hour: 10, zone: 'America/Los_Angeles' });
+    vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) => (key === 'standing.week.opens' ? opens : undefined)) as never);
+    vi.spyOn(StandingLine, 'find').mockImplementation((async (q: { kind?: string; week?: string }) =>
+      saved.filter((l) => l.kind === q.kind && (q.week === undefined || l.week === q.week))) as never);
+    vi.spyOn(LaborEvent, 'find').mockResolvedValue([]);
+    vi.spyOn(LawCatalogue.prototype, 'parameter').mockResolvedValue(null);
+    const week = new StandingWeek(opens).weekOf(Date.now())!.name;
+    await ExecutionContextApi.runRoot(StandingApi, 'test', () => logic.closeWeek(week), { acting: { system: 'test' } });
     expect(saved[1]).toMatchObject({ stock: 'labor', kind: 'award', cites: 2, units: 500, reason: 'built the harbor survey' });
     expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(5);
     expect(units('wren')).toBe(0);

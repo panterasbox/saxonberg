@@ -966,6 +966,57 @@ literals, listed above) in W4.
   *constable, the Post, the floor*); the studio's wiki page loses *Who works here*; the guild's page names the
   Sergeant at Arms among its employers.
 
+**Build decisions (W5)**
+
+- **Build decision W5-1 — no root-exit hook; the record is handed out on the act's FIRST note.** Roots share no exit
+  seam (`runRoot` is a hot no-catch primitive; a detached body and every continuation plant their own root), so the
+  sink is asked once per marked frame for the act's note (cached in a module-private `WeakMap` — the record is a
+  capability, never frame metadata) and each note goes straight into the account's open bucket. A continuation is
+  the same act: its notes merge into the act by its id while the bucket is open.
+- **Build decision W5-2 — `StandingApi`'s declared need installs the sink**, not `BootstrapManager` (a backend class
+  is no recognized caller of a gated static). `installRootSink(owner, sink)` is file-gated to `api/standing.ts`; the
+  sink runs in a frame whose target is its owner, so `LaborLogic.played`'s `FromModule StandingApi` gate admits it.
+- **Build decision W5-3 — play is the giver's only while they are the one acting.** The walk from the top finds the
+  mark; a frame naming somebody else acting first (an NPC's `runAsSelf` turn, an NPC's forced Command frame, a system)
+  means nothing is noted. `markRootPlayed()` is the D6 marking site's static (a frame mutator; not in the surface
+  table), called where `CommandDispatchedEvent` fires and re-planted on a detached body's root.
+  `ContinuationClaim.played` carries it; `ScheduleApi` drops it when the act is severed or a system is named.
+- **Build decision W5-4 — the bucket is on the grid, keyed by its opening instant (ms), its length stored per row
+  (`seconds`).** A sign-out or a restart does not make a second bucket in the same slot — the next flush finds the kept
+  row and merges (`{account, bucket}` unique) — so signing out and in cannot multiply buckets. Only a test-world roll
+  or the week's close ENDS a bucket early; the next then opens where it ended.
+- **Build decision W5-5 — the row:** `account, bucket, seconds, actors, paths, clauses, acts[{place?, things, texts,
+  clauses}]` (indexes). The plan's `actor` is `actors` (two characters, one row); no act id, no instant, no text.
+- **Build decision W5-6 — what a read notes:** `ReadController` notes the read thing's template path as a `text` (a
+  read has no document path; the authored text is the row's); `WikiReadController` notes `/wiki/<namespace>/<slug>`.
+  Within one act a path counts once, whatever kinds noted it.
+- **Build decision W5-7 — `closeWeek(week?)` answers `WeekClose {closed, minted, drawn}`.** A named week (the harness:
+  the current one) closes now, ended or not; none → every ended week owed since the newest `close` line (or since the
+  oldest bucket, or the last ended week alone), oldest first, at most 520. Merit pledges mint when made before
+  `min(now, the week's end)`. A week with a `close` line is never closed again (checked before and inside the writer).
+- **Build decision W5-8 — a draw line:** holder the account's Compact character; `rule` A.2's citation; `act`
+  `draw:content:<week>:<account>` (the paid-once key); `week`; `parts` `{key, units, count (buckets), players}` largest
+  first; `meter` — a new `StandingLine` field, the A.4 stamp. `StandingLinePart` gains `players`. Parts are rounded to
+  centi-units and the line is their sum. `StandingLogic.weekDraw(week)` recomputes it from the rows alone.
+- **Build decision W5-9 — `sharesOf(path)`:** staged → `authorOf` at weight 1 → `[]`; `/home/…` credits nobody; the
+  exact path an act touched, no zone walk. A share's holder resolves to its account; a share on the bucket's own
+  account is dropped, never redistributed; a share nobody's account answers for credits nobody (W7 adds `git:<email>`).
+- **Build decision W5-10 — the schedule:** `StandingApi.armWeekly()` (gated `WorldClockRegistry`), 60 game-seconds after
+  `registerSystemSchedules` (the week is law, read after the packs install): close every owed week, then arm the next
+  close a second past the week's end on the wall clock; each close re-arms; absent law, look again in an hour.
+- **Build decision W5-11 — the flushes' doors:** `StandingApi.flushPlay()` (ungated — keeping a bucket changes no
+  span; `AppBootstrap.shutdown` calls it); `rollPlay()` gated to `TestHarnessLogic` (an early roll multiplies
+  buckets, so no author may call it); the sign-out flush rides `PlayerLoggedOut`, armed beside the login listener.
+- **Build decision W5-12 — `testharness setting <key> <value>`** over `AppApi.stageSetting` (gated `TestHarnessLogic`;
+  no law check, no seat). Six wire files switched — `agent-rows` too, which the W0 note missed. ⚠ A projection (an
+  install, an enactment) writes the law's value back.
+- **Build decision W5-13 — the dispatch lock** already moved to `LaborLogic` in W1 (W1-1); nothing more to move.
+- **Build decision W5-14 — `db-performance.wire` reworked onto the raw facts (written, not run):** the scoring set is
+  renown + `labor_events` + `standing_ledger`; H1 is the bucket's `find|save labor_events`; 2b claims no bucket op
+  while acting, one row on `testharness bucket-roll`, no Make from acting; step 4 stages `labor.bucketSeconds` and
+  reads Make. ⚠ Its login-screen claim reads the database side only; that a roster giver opens no bucket is the unit
+  test's.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1159,6 +1210,18 @@ indexes `{bucket}`, `{account, bucket}` unique); the accumulator and its four fl
 armed and reconciled; `testharness close-week`, `bucket-roll`; the dispatch lock moved. Shares from the authoring
 ledger and staged shares only. **Accept:** the split arithmetic; own content excluded; two characters, one row; a week
 closes once; a missed week closes at boot; the raw facts recompute the same line. Drive 12 (content line).
+
+> ✅ **W5 done (2026-12-16).** A genuine player command marks its root; `CommandGiver` (place, bound things),
+> `ReadController` and `WikiReadController` (texts) note what each act touched into the ACCOUNT's open bucket, kept as
+> one `labor_events` row of raw facts (`reset: keep`) on a roll, a sign-out, the week's close and shutdown. The week's
+> close (`closeWeek`, armed on the wall clock, missed weeks first at boot) writes each author's content `draw` line by
+> the provisional meter over `ProvenanceApi.sharesOf` (own content dropped) and the `close` line — once per week.
+> `testharness bucket-roll`, `close-week` (now the whole close) and `setting` (the W0-owed staging path; six wire files
+> switched); `db-performance.wire` reworked. Build decisions W5-1…14. Surprised by: there is no root-exit seam, so the
+> record is the bucket's from the first note; an NPC acting inside a player's root had to be ruled out by the walk.
+> ⚠ **Product gap (not worded):** a `draw` line's `standing --ledger` row is not in the transcript (only its receipt,
+> W9) — it prints the generic `#m-…  <date>  draw  +N` row W1's ledger gives any unworded kind. ⚠ **Owed (W13):** the
+> six switched wire files and `db-performance.wire` are written, not run; drive 12's content line.
 
 ### W6 — account links · ~8 h · D31–D34
 

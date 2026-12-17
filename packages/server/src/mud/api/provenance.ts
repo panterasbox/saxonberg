@@ -33,13 +33,23 @@ import type AuthoringEvent from '../lib/standing/AuthoringEvent';
 import type { AuthoringEventFields } from '../lib/standing/AuthoringEvent';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { ProvenanceLogic } from '../platform/idea/api/ProvenanceLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
 export type { AuthoringEventFields };
+
+/**
+ * One holder's share of a path's credit (standing plan D30): `holder` is a
+ * durable identity (a character's `/platform/agent/Avatar/<playerId>`),
+ * `weight` its part — shares are read in proportion to their weights.
+ */
+export interface CreditShare {
+  holder: string;
+  weight: number;
+}
 
 const LOGIC_PATH = '/platform/idea/api/provenance';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -111,6 +121,27 @@ export class ProvenanceApi {
    */
   public static async authorOf(path: string): Promise<string | null> {
     return logic().authorOf(path);
+  }
+
+  /**
+   * ⭐ Who is credited for a path, and in what parts (standing plan D30) —
+   * the shares draw splits a path's units by. Until authorship is read from
+   * git (W7): a staged set (a test world's), else the path's author of
+   * record (`authorOf`) at weight 1, else none. A path under `/home/` is
+   * unreleased and credits nobody. Authorship is public: ungated.
+   */
+  public static async sharesOf(path: string): Promise<CreditShare[]> {
+    return logic().sharesOf(path);
+  }
+
+  /**
+   * TEST-ONLY: stage the shares {@link sharesOf} answers for `path` (`[]`
+   * clears the stage) — the drive's stand-in for git authorship and for a
+   * second author. Memory only; a restart drops it.
+   */
+  @TestOnly('Credit is read from authorship: in a test world, stage shares with `ProvenanceApi.stageSharesForTest`.')
+  public static stageSharesForTest(path: string, shares: CreditShare[]): void {
+    logic().stageShares(path, shares);
   }
 
   /**

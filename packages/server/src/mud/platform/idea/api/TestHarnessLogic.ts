@@ -7,6 +7,7 @@
 // reachable at all. See docs/testing.md § The soak lane.
 
 import type { ArchiveAct } from '../../../api/archive';
+import type { WeekClose } from '../../../api/standing';
 import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
@@ -547,11 +548,31 @@ export class TestHarnessLogic extends ApiLogic {
     return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
   }
 
-  /** See {@link TestHarnessApi.stageCloseWeek}: the standing week's close, its pledge half. */
+  /** See {@link TestHarnessApi.stageCloseWeek}: the current standing week, closed now. */
   @CallSecurity(TestHarnessApiCallers)
-  public async stageCloseWeek(): Promise<number> {
+  public async stageCloseWeek(): Promise<WeekClose> {
     const { StandingApi } = await import('../../../api/standing');
-    return StandingApi.closeWeek();
+    const { AppApi } = await import('../../../api/app');
+    const { AppSettingKeys } = await import('../../../lib/config/AppSettings');
+    const { StandingWeek } = await import('../../../lib/standing/StandingWeek');
+    const week = new StandingWeek(AppApi.setting(AppSettingKeys.standingWeekOpens) ?? null).weekOf(Date.now());
+    if (!week) throw new Error('testharness close-week: no law names the standing week (Standing Act A.1)');
+    return StandingApi.closeWeek(week.name);
+  }
+
+  /** See {@link TestHarnessApi.stageBucketRoll}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageBucketRoll(): Promise<number> {
+    const { StandingApi } = await import('../../../api/standing');
+    return StandingApi.rollPlay();
+  }
+
+  /** See {@link TestHarnessApi.stageSetting}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageSetting(key: string, value: string): Promise<{ before: string }> {
+    if (!/^[A-Za-z][\w.-]*$/.test(key)) throw new Error(`testharness setting: '${key}' is not a setting key`);
+    const { AppApi } = await import('../../../api/app');
+    return AppApi.stageSetting(key, value);
   }
 
   /**
