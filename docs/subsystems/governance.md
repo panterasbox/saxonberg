@@ -121,7 +121,7 @@ category — one module, one concept).
   | `receiver-general` | Receiver-General | executive | established | `prime-minister` | `offices-act/S.8` |
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
-  | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.9` |
+  | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.10` |
 
   ⭐ **`appointedBy` may be a list** (the standing build, W4 — owner ruling
   R-G1): the Sergeant at Arms is seated by *the Speakers*, any one of whom
@@ -688,5 +688,5 @@ See [archive.md](./archive.md).
 - **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — W4:
   `appointedBy` may be a list; `OfficeRegistry.appointersNow` and the
   vacant-office residual (every appointer an empty elected seat → the
-  Prime Minister); the Sergeant at Arms (Offices Act S.9), seated by the
+  Prime Minister); the Sergeant at Arms (Offices Act S.10), seated by the
   Speakers, heading three floor deputies and holding the floor's title.

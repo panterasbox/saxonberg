@@ -85,7 +85,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
 
   it("⭐ the Sergeant at Arms (standing D42, R-G1): seated by the Speakers; three floor-deputy seats from the guild, delete · mute · eject at the character level; the legislature holds the floor's channels through it", () => {
     const office = yamlAt('platform/content/compact/offices/sergeant-at-arms.yaml');
-    expect(office).toMatchObject({ branch: 'legislative', createdBy: 'offices-act/S.9' });
+    expect(office).toMatchObject({ branch: 'legislative', createdBy: 'offices-act/S.10' });
     expect(office.appointedBy).toEqual(['speaker-capital-house', 'speaker-labor-house', 'speaker-consumer-house']);
     const row = yamlAt('platform/content/compact/legislature/organization/sergeant-at-arms.yaml');
     expect((row.data as Record<string, unknown>).appointingAuthority).toEqual({ kind: 'office', office: 'sergeant-at-arms' });

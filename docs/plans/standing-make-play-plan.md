@@ -567,7 +567,7 @@ literals, listed above) in W4.
   ceiling); **Schedule S** (periods, the half-life, per-chamber bands). *Votes Act*: 4.1–4.3 codified, each with its
   `counting:` block; a by-standing provision (**4.4**) and a by-heads provision (**4.5**) for the houses that cite
   them; a new **article 5, Delegation** (the model; the cap as a schedule parameter `votes.delegation.cap`). *Offices
-  Act*: **S.9**, the Sergeant at Arms. The moderators' guild charter loses its show-moderator mention. The
+  Act*: **S.10** (renumbered from S.9 at the 12-17 master merge — master took S.9 for the Minister of Engineering), the Sergeant at Arms. The moderators' guild charter loses its show-moderator mention. The
   constitution's clarification is recorded in the Standing Act's deliberation as owed.
 
 **Recording play**
@@ -757,7 +757,7 @@ literals, listed above) in W4.
 - **D42 — the studio and the Sergeant.** The `show-moderator` position and its citations are deleted; the wire steps
   that prove a waged, members-only seat (`hiring` step 15, `alpha-places` step 10, `hiring-walk`) move to a
   test-fixtures business with the same shape. The office row `sergeant-at-arms` (`branch: legislative`, `createdBy:
-  offices-act/S.9`) and an organization row `C/platform/content/compact/legislature/organization/sergeant-at-arms.yaml`
+  offices-act/S.10`) and an organization row `C/platform/content/compact/legislature/organization/sergeant-at-arms.yaml`
   with a `floor-deputy` position (`requires: {member: /guild/moderators}`, `wageRate: 0`) are added, vacant; the
   guild's `hiredBy` gains it; B.1 names the organization. ⚠ Four values on those rows are not in the requirements —
   R-G1.
@@ -808,7 +808,7 @@ literals, listed above) in W4.
 - **Build decision W0-9 — the Votes Act** (v1): 4.1 (double majority, `counting`), 4.2, 4.3 (recusal; the 20 %
   threshold a parameter `votes.recusal.threshold`, marked uncodified in part — it binds from ratification, so it
   projects nothing), 4.4 (by standing), 4.5 (by head), article 5 (delegation, scaled evenly — R-E2), S.1
-  `votes.delegation.cap` 0.1. Offices Act S.9 (v1) with `legislature.floorDeputySeats` 3 (R-G1).
+  `votes.delegation.cap` 0.1. Offices Act S.10 (v1) with `legislature.floorDeputySeats` 3 (R-G1).
 - **Build decision W0-10 — `AppApi.lawFor` is async** (`Promise<string | null>`): the index loads on use (P7).
 - **Build decision W0-11 — `LawCatalogue` declares no `boundaryRole`**: nothing sandboxed reads it in W0, and the
   commons ceiling stays 46.
@@ -947,7 +947,7 @@ literals, listed above) in W4.
   override (`EmploymentLogic.isProprietorOf`), so the pen is the Sergeant's — the Speakers' while vacant, the Prime
   Minister's only while there are none. ⚠ Floor deputies are staff of the title holder, so they hold the pen at
   `/compact/legislature/floor` (lighting, closing, making subjects) as the Post's moderators do at the Post's.
-- **Build decision W4-5 — the floor-deputy headcount is the row's `3`, held equal to Offices Act S.9's
+- **Build decision W4-5 — the floor-deputy headcount is the row's `3`, held equal to Offices Act S.10's
   `legislature.floorDeputySeats` by a test** (`LawCatalogue.test`) — a `Position.headcount` read from a setting is a
   kernel seam this wave does not need. The noun is `floor-deputy` (`lint:presentation`: one word).
 - **Build decision W4-6 — the waged, members-only seat moves to a staged PAIR in test-fixtures**: the Criers' Guild
@@ -1352,7 +1352,7 @@ wave moved. Estimates are agent hours **with no measured basis**.
 
 `Law.ts`, `LawCatalogue.ts`; `AppLogic.projectLaw`, the `set-by-law` refusal, the range check; `AppApi.lawFor`;
 `law.yaml` documents `award`, `trope`, `counting`, `weight`; the Standing Act rewritten; the Votes Act's 4.1–4.5 and
-article 5; Offices Act S.9; `AppSettingKeys` for the new keys. **Accept:** both parameter shapes project; `config set
+article 5; Offices Act S.10; `AppSettingKeys` for the new keys. **Accept:** both parameter shapes project; `config set
 labor.bucketSeconds 300` refused citing `standing-act/S.1`; a guild's law moves nothing. Drive 15.
 
 > ✅ **W0 done (2026-12-16).** `Law.ts`, `LawCatalogue.ts`, `AppApi.projectLaw`/`lawFor`, the `set-by-law` refusal and
@@ -1946,6 +1946,12 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
   measure (docs) · 1 conflict (go-live-slate's build list: this build's #7 kept, master's settings-by-path and #247
   added to it; master's #8–#10 with #7's moved *Help read by the helped*) · drive: touched (every wire command rides
   the inbound queue) — re-run on this merge, below · suite: re-runs at /finalize
+- `master 86db7d5e61..3461139770`: brings the Ministry of Engineering (Offices Act S.9) and the decision to move the six
+  flat executive organizations under `/compact/executive/` (design only — the move rides build-3's paths build) · 1 conflict
+  (`offices-act.yaml`: master took S.9, so the Sergeant at Arms is renumbered **S.10** — the office row's `createdBy`, the
+  organization row comment, the LawCatalogue/OfficeRegistry/moderators-guild tests and the subsystem docs follow);
+  `gen:laws` 5/5 unchanged · no path moved yet, so this branch's `/compact/constabulary`·`/compact/treasury` references
+  stay and go with the paths build's sweep · drive: re-run at the finalize fix batch · suite: re-runs at /finalize
 
 ## Drive record
 

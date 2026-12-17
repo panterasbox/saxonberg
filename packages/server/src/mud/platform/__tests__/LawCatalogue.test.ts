@@ -175,13 +175,13 @@ describe("LawCatalogue.parse", () => {
     expect(methods.get("votes-act/4.5")?.getKind()).toBe("heads");
   });
 
-  it("⭐ the Sergeant at Arms' floor-deputy seats are Offices Act S.9's (standing D42, R-G1)", () => {
+  it("⭐ the Sergeant at Arms' floor-deputy seats are Offices Act S.10's (standing D42, R-G1)", () => {
     const oa = shippedLaws().find((l) => l.path.endsWith("/offices-act"))!;
     const seats = cat()
       .parse(oa.data, oa.path)
       .getParameters()
       .find((x) => x.getKey() === "legislature.floorDeputySeats")!;
-    expect(seats.getCitation()).toBe("offices-act/S.9");
+    expect(seats.getCitation()).toBe("offices-act/S.10");
     const row = YAML.parse(
       readFileSync(`${CONTENT}platform/content/compact/legislature/organization/sergeant-at-arms.yaml`, "utf8"),
     ) as { data: { positions: Array<{ key: string; headcount: number }> } };

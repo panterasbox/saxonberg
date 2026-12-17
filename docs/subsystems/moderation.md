@@ -55,7 +55,7 @@ W4) — the chamber is who you work for:
 | role | seat | grant | reach | earns |
 |---|---|---|---|---|
 | the Constabulary | `constable` (5), the High Constable ex officio | delete · mute · eject · ban · inspect, every level | the realm — every place, channel and relay, the stream's relayed chat included | Make (moderation pay, Standing Act B.1) |
-| the Sergeant at Arms | `floor-deputy` (3, Offices Act S.9) at `/compact/legislature/organization/sergeant-at-arms`; the office seated by the Speakers (the Prime Minister while there are none) | delete · mute · eject, character level | the floor's channels — `/compact/legislature/floor`, which the legislature holds through this organization | Make (B.1 names the organization) |
+| the Sergeant at Arms | `floor-deputy` (3, Offices Act S.10) at `/compact/legislature/organization/sergeant-at-arms`; the office seated by the Speakers (the Prime Minister while there are none) | delete · mute · eject, character level | the floor's channels — `/compact/legislature/floor`, which the legislature holds through this organization | Make (B.1 names the organization) |
 | the Saxonberg Post | `moderator` (2) | delete · mute · eject, character level | the Post's channels (`/world/saxonberg/post/channels`, Help at `…/channels/help`) — and, by the same rule, its two rooms | Play (*Keeping the Peace*, Schedule C.7) |
 | Pantera's Box Studios | **none** — the show-moderator seats were deleted; the stream is the constables' | — | — | — |
 

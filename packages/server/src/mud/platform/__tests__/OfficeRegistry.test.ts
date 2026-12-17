@@ -248,10 +248,10 @@ describe('OfficeRegistry', () => {
     expect(office('speaker-labor-house').getBranch()).toBe('legislative');
     // The law's owed rename (floor Q6): the Labor House, key and name.
     expect(office('speaker-labor-house').getDisplayName()).toBe('Speaker of the Labor House');
-    // ⭐ The Sergeant at Arms (Offices Act S.9; standing R-G1): the
+    // ⭐ The Sergeant at Arms (Offices Act S.10; standing R-G1): the
     // legislature's officer, seated by the Speakers.
     expect(office('sergeant-at-arms').getBranch()).toBe('legislative');
-    expect(office('sergeant-at-arms').getCreatedBy()).toBe('offices-act/S.9');
+    expect(office('sergeant-at-arms').getCreatedBy()).toBe('offices-act/S.10');
     expect(office('sergeant-at-arms').getAppointedBy()).toEqual([
       'speaker-capital-house',
       'speaker-labor-house',

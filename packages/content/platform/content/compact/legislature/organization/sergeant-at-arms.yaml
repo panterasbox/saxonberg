@@ -6,7 +6,7 @@
 # the deputies follow the seat; while it is vacant its duties rest with the
 # Speakers, and with the Prime Minister while there are none.
 #
-# ⭐ The floor deputies (Offices Act S.9 — `legislature.floorDeputySeats`
+# ⭐ The floor deputies (Offices Act S.10 — `legislature.floorDeputySeats`
 # seats): hired from the Moderators' Guild, members only (the guild's
 # `hiredBy` names this seat back; `lint:openings` holds the pair). Each may
 # delete a character's line and mute or eject a character, reaching the

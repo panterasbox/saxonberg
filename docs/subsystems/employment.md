@@ -917,7 +917,7 @@ members' room on B Street by title (alpha-places D23); headed by a
 office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
 (headcount 5, `hiring: members`); the Saxonberg Post's moderator (headcount
-2); the Sergeant at Arms' floor deputy (headcount 3, Offices Act S.9 —
+2); the Sergeant at Arms' floor deputy (headcount 3, Offices Act S.10 —
 `/compact/legislature/organization/sergeant-at-arms`). All unpaid. ⭐ The
 standing build (W4, D42) **deleted Pantera's Box Studios' show-moderator
 seat** — the stream is moderated by ordinary constables (moderation-slate
