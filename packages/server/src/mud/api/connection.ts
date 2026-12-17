@@ -62,10 +62,10 @@ export class ConnectionApi {
    * Run one inbound message from `socketId` in its lane, on a fresh
    * root frame carrying the socket's circle scope.
    *
-   * **Two lanes, per account.** Ordinary messages process in arrival
-   * order across every socket of one account (a guest, or a socket
-   * before login, is its own lane), so a player's commands cannot
-   * overtake each other even from a second tab. A lane forgets itself
+   * **Two lanes, per socket.** Ordinary messages process in arrival
+   * order per socket, so a connection's commands cannot overtake each
+   * other — never per account (#352: a parked command on a dead socket
+   * held the account's lane forever). A lane forgets itself
    * when its last message settles, so a closed socket leaves nothing. A prompt reply
    * (`prompt-response` / `prompt-cancel`) rides a second lane: it is
    * addressed by `promptId` rather than by position — an interrupt,

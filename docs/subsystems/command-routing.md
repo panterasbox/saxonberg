@@ -1429,13 +1429,12 @@ programmatic-contract violations.
 
 By default `_executeOne` **awaits** the controller, so the giver's
 `executeCommand` promise resolves only when the body finishes. Since
-`Backend.processUserMessage` chains each account's messages behind that
-same account's previous one, across every socket it holds (the ordered
-lane, keyed by user id; a guest or a socket before login is its own lane —
+`Backend.processUserMessage` chains each socket's messages behind that
+socket's previous one (the ordered lane, keyed by socket —
 `ConnectionApi.sequenceInbound`; prompt replies ride a second lane, see
 [connection.md](./connection.md)), a long controller
-blocks *that giver's* next command until it completes — but never
-another player's: the chain is per-account, and Node's event loop
+blocks *that connection's* next command until it completes — but never
+another player's, nor another tab's: the chain is per-socket, and Node's event loop
 interleaves everyone else the moment the body `await`s. **Sync is
 per-giver, never global.**
 
