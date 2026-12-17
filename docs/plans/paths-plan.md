@@ -725,7 +725,7 @@ vitest + the lints named. `pnpm gen:schema` runs in any wave that touches `packa
   `ParcelRecord.ts`; a unit test stages an undeclared index and sees it dropped and logged.
 - *Commit:* `build(paths W0): one home — getHomePath, cd ~, the CMS listing, stale indexes dropped`.
 
-**W1 — descriptor banks as documents; the blueprint cache deleted.** *Implements S2.*
+**W1 — descriptor banks as documents; the blueprint cache deleted.** *Implements S2.* **✅ done (41f0aa8041)**
 1. `content/kinds/craft/descriptor-bank.yaml` (platform); `DescriptorBankCatalogue`; `RecognitionLogic` and the
    other readers (verify `Identifiable`, `Appearance`) read through the catalogue; arcana's six files ship as the
    kind at `/system/arcana/descriptor-banks/<name>` (verify arcana's root in its `pack.yaml`).
@@ -736,6 +736,13 @@ vitest + the lints named. `pnpm gen:schema` runs in any wave that touches `packa
 - *Acceptance:* drive 6, 7; `lint:descriptors`, `lint:schema`, `lint:document-kinds`; a wire test that the wand's
   look is byte-identical before and after for a seeded wand.
 - *Commit:* `build(paths W1): descriptor banks are documents; the blueprint cache is gone`.
+- *Note (W1):* an item now cites its bank by PATH (`descriptorClass: /system/arcana/descriptor-banks/<class>`;
+  the wand's moved off a `Wand.ts` initializer onto the wand KIND row) and the setter `ensure`s it, so the sync
+  render finds it resident; the bank's key — noun and draw seed — is the path's leaf, so looks are unchanged
+  (unit test `DescriptorBankDocument.test.ts`, not a wire test: no world boots in W1). The catalogue's `forget`
+  re-reads resident banks (a dropped one would blank every look until re-cited). Surprise: the new catalogue is
+  `commons`, so `COMMONS_CEILING` rose 46 → 47 (caller audit in the gate) — for the lead to confirm. Retired
+  collections for `retired:`: `descriptor_banks`, `blueprints`.
 
 **W2 — the kept transport; hires under their organization.** *Implements D2, D3, D7. The transport lands here
 because hires are its first new consumer; bills move onto it in the same wave.*
