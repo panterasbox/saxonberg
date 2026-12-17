@@ -225,7 +225,7 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
   // about each one individually." The advance is per-house DATA on the
   // house's own row; this is the census that no second house names one
   // until the owner rules on it by name.
-  it("only Dave's Bar's row names an `openingAdvance`, sized to a full restock plus a day's wages", () => {
+  it("only Dave's Bar's row names an `openingAdvance`, sized to a full restock's carriage plus a day's wages", () => {
     const naming: string[] = [];
     for (const file of walkYamlFiles(CONTENT)) {
       if (!/\bopeningAdvance:/.test(readFileSync(file, "utf8"))) continue;
@@ -234,12 +234,15 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
     }
     expect(naming).toEqual(["panterasbox-lounge/content/world/lounge/idea/business.yaml"]);
     const bar = loadLounge("idea/business.yaml");
-    // The row's comment derives it: 44 flat lines × 3 + two kegs × 3
-    // = 138, + 26 of weekday wages → 164, rounded up to 170 (the standing
-    // build's zorkmid rebalance: the duty's `reward: 3`, kegs 0.05/L).
-    const lines = (bar.data?.parLines ?? []) as { rewardPerUnit?: number; level: number }[];
-    const restock = lines.reduce((n, l) => n + (l.rewardPerUnit ? l.level * l.rewardPerUnit : 3), 0);
-    expect(restock).toBeCloseTo(138, 6);
-    expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(restock);
+    // The row's comment derives it: 46 lines × the duty's 3z carriage = 138,
+    // + 26 of weekday wages → 164, rounded up to 170. ⚠ The goods a hauler
+    // fronts are reimbursed on top (owner, 2026-12-17), so a full restock
+    // from an empty rail is far more than the advance — the keeper orders
+    // only what the till funds; the owner kept 170.
+    const lines = (bar.data?.parLines ?? []) as { level: number }[];
+    const carriage = lines.length * 3;
+    expect(carriage).toBe(138);
+    expect(bar.data?.openingAdvance).toBe(170);
+    expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(carriage + 26);
   });
 });

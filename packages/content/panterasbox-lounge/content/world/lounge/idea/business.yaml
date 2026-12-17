@@ -146,14 +146,14 @@ data:
             # brain at all.
             board: /trade/haulage/thing/works-board
             bench: /trade/haulage/thing/receiving-bench
+            # ⭐ The carriage, 3 a run. The reward is the goods at the
+            # supplier's posted prices PLUS this (owner, 2026-12-17): the
+            # hauler buys at the supplier and is reimbursed on delivery, so
+            # the supplier is still paid and the consignors still see their
+            # resale. That makes this the labor market's SECOND rung — the
+            # producer leg needs no capital at all, and this one needs
+            # enough to front a load.
             reward: 3
-            # ⚠ Rebalanced to 3 a run; it no longer covers the goods a
-            # line costs at the supplier — open with the owner.
-            # ⚠ Goods PLUS carriage: the hauler buys at the supplier and
-            # is reimbursed on delivery, so the supplier is still paid and
-            # the consignors still see their resale. That makes this the
-            # labor market's SECOND rung — the producer leg needs no capital
-            # at all, and this one needs enough to front a load.
 
   # The roster — the single source of truth for who tends and when. The
   # schedules are lifted verbatim from what each NPC's `shifts` brain read
@@ -236,18 +236,20 @@ data:
   # zorkmids. Every other house names none and opens on nothing until the
   # owner rules on it by name.
   #
-  # Sized from the bar's own books, below: ONE FULL RESTOCK from an empty
-  # rail plus a day's wages.
-  #  - the restock: Mara's `restocks` beat posts one carriage bounty per
-  #    short par line — 44 flat lines at the duty's `reward: 3` = 132, and
-  #    the two kegs by the litre, 60 L × 0.05 = 3 each = 6 → 138 escrowed
-  #    when the rail is empty, as a fresh realm boots it;
+  # Sized from the bar's own books, below: ONE FULL RESTOCK'S CARRIAGE from
+  # an empty rail plus a day's wages.
+  #  - the carriage: Mara's `restocks` beat posts one bounty per short par
+  #    line — 46 lines at the duty's `reward: 3` = 138;
   #  - the margin: a weekday's bartender wages, 26 rostered hours × 1 =
   #    26 (Dave and the head-bartender seat draw none).
   # 138 + 26 = 164, rounded up → 170 (the standing build's zorkmid
-  # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour). When
-  # it runs out, and the law behind it, are a later MR's
-  # (money-integrity-slate).
+  # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour).
+  # ⚠ Each bounty also reimburses the goods at Market Street's posted
+  # prices (owner, 2026-12-17) — about 1,150 escrowed for a full restock
+  # from an empty rail (a keg run 93, a gin run 83) — so the keeper orders
+  # only what the till funds, and the rail fills as the bar sells. The
+  # owner kept 170. When it runs out, and the law behind it, are a later
+  # MR's (money-integrity-slate).
   openingAdvance: 170
   operatingLocations:
     - /world/lounge/place/bar
@@ -295,10 +297,6 @@ data:
   #
   # ⭐ Every line names its supplier's import row as its `exemplar`
   # (eternal-city plan D19), so an empty rail can still order.
-  # ⭐ The kegs (G12): paid by the litre. `rewardPerUnit` is whole
-  # zorkmids a litre, so 0.05/L is 1z a 20 L keg (the standing build's
-  # rebalance). ⚠ The reward is goods PLUS carriage (above), and 1z no
-  # longer covers the 30z keg the carter fronts — open with the owner.
   parLines:
     - { category: gin, unit: L, level: 6, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/spirit-bottle/gin }
     - { category: vodka, unit: L, level: 6, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/spirit-bottle/vodka }
@@ -315,8 +313,8 @@ data:
     - { category: red, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/red-wine }
     - { category: white, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/white-wine }
     - { category: sparkling, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/sparkling-wine }
-    - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/ale-keg, rewardPerUnit: 0.05 }
-    - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/lager-keg, rewardPerUnit: 0.05 }
+    - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/ale-keg }
+    - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/lager-keg }
     - { category: soda-water, unit: L, level: 6, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/soda-water }
     - { category: tonic, unit: L, level: 6, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/tonic }
     - { category: ginger-beer, unit: L, level: 4, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/ginger-beer }

@@ -53,6 +53,17 @@
  * producer leg needs no capital at all, and this one needs enough to
  * front a load.
  *
+ * ⭐⭐ **The reward is the goods at the supplier's posted prices plus the
+ * carriage** (owner, 2026-12-17), computed at posting time from the par
+ * sheet and the supplier's counter — nothing authored per line. The goods
+ * are the pieces of the line's exemplar on the counter (else its cheapest
+ * piece of the category, by what one piece holds) that cover the
+ * shortfall, at the counter's price; the carriage is `reward`. A line the
+ * counter sells nothing of has no price and is not posted: nobody could
+ * buy it there. ⚠ Paying the supplier directly (a purchase credential on
+ * the house's account, the reward carriage only) is the agreement slate's,
+ * deferred from standing !890.
+ *
  * Not presence-gated and not ambient: the back loop runs unwatched, on
  * the authored cadence.
  *
@@ -63,11 +74,10 @@
  * the bin, a block of ice goes IN the cold box and the box is shut again);
  * `batch` caps
  * the orders per beat (default 12); `board` the works board she posts
- * to, `bench` the receiving bench orders land on, and `reward` what the
- * house pays for one delivered line — **goods plus carriage**, because
- * the hauler fronts the purchase. The supplier is never config: it comes
- * from each par line — and so may the price: a line with `rewardPerUnit`
- * is paid by the unit and ordered only as far as the house can fund it.
+ * to, `bench` the receiving bench orders land on, and `reward` the
+ * carriage the house pays for one delivered line, on top of the goods the
+ * hauler fronts. The supplier is never config: it comes from each par
+ * line, and every line is ordered only as far as the house can fund it.
  */
 
 import { MixinApi } from '../../api/mixin';
@@ -82,6 +92,8 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Mobile } from '../spatial/Mobile';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
+import { CategoryMeasure } from '../employment/CategoryMeasure';
+import type { ParLine } from '../employment/ParLine';
 import type { BrainContext, BrainStatics } from './brain';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { TaskKind } from './Urgency';
@@ -93,9 +105,9 @@ const UNIT_WORD: Record<string, string> = { L: 'litres', kg: 'kilos', count: 'pi
 
 const DEFAULT_BATCH = 12;
 /**
- * ⭐ What the house pays for one delivered line — **goods plus
- * carriage**, because the hauler fronts the purchase at the supplier
- * and is reimbursed on delivery. Authored per venue; this is the floor.
+ * ⭐ The carriage the house pays for one delivered line, on top of the
+ * goods at the supplier's posted prices (the hauler fronts the purchase
+ * and is reimbursed on delivery). Authored per venue; this is the floor.
  */
 const DEFAULT_REWARD = 3;
 
@@ -276,7 +288,7 @@ async function businessHere(
  * supplier across the sea that nobody has visited is not loaded, and a
  * registry read alone would never order from it at all.
  */
-async function counterRoomOf(supplierPath: string): Promise<(Stuff & Container) | null> {
+async function counterOf(supplierPath: string): Promise<{ room: Stuff & Container; counter: Stuff & Container } | null> {
   const supplier = await StuffApi.singleton(supplierPath).catch(() => null);
   if (!supplier || !MixinApi.isBusiness(supplier)) return null;
   for (const locPath of supplier.getOperatingLocations()) {
@@ -289,12 +301,55 @@ async function counterRoomOf(supplierPath: string): Promise<(Stuff & Container) 
       ? await StuffApi.singleton(locPath).catch(() => null)
       : StuffApi.findByTemplatePath(locPath);
     if (!loc || !MixinApi.isContainer(loc)) continue;
-    const hasCounter = (loc.getContents() as Stuff[]).some((c) =>
+    const counter = (loc.getContents() as Stuff[]).find((c) =>
       MixinApi.isConsignmentShelf(c),
     );
-    if (hasCounter) return loc as Stuff & Container;
+    if (counter && MixinApi.isContainer(counter)) return { room: loc as Stuff & Container, counter };
   }
   return null;
+}
+
+/**
+ * ⭐ One piece of a line as the supplier's counter sells it now: its posted
+ * price (minor) and how much of the line one piece holds — the exemplar's
+ * piece first (the proprietor's choice of *which* gin), else the piece of
+ * the category that is cheapest by what it holds. Null when the counter
+ * sells nothing of the line: nobody could buy it there.
+ */
+function pieceAt(counter: Stuff & Container, line: ParLine): { priceMinor: number; holds: number } | null {
+  let best: { priceMinor: number; holds: number; exemplar: boolean } | null = null;
+  for (const item of counter.getContents() as Stuff[]) {
+    const holds = pieceHolds(item, line);
+    if (holds <= 0) continue;
+    const priceMinor = postedPrice(counter, item);
+    if (priceMinor === null || priceMinor <= 0) continue;
+    const exemplar = line.exemplar !== '' && item.getTemplatePath() === line.exemplar;
+    const better =
+      best === null ||
+      (exemplar && !best.exemplar) ||
+      (exemplar === best.exemplar && priceMinor / holds < best.priceMinor / best.holds);
+    if (better) best = { priceMinor, holds, exemplar };
+  }
+  return best === null ? null : { priceMinor: best.priceMinor, holds: best.holds };
+}
+
+/**
+ * How much of the line one piece on the counter holds — itself, and what is
+ * in it (a bag of ten limes is ten limes; the bag is paper), by the same
+ * measure the sheet sums.
+ */
+function pieceHolds(item: Stuff, line: ParLine): number {
+  let holds = CategoryMeasure.contribution(item, line.category, line.unit);
+  if (MixinApi.isContainer(item)) for (const inner of item.getContents() as Stuff[]) holds += pieceHolds(inner, line);
+  return Math.round(holds * 1000) / 1000;
+}
+
+/** What the counter asks for a piece on it: its posted price for the kind, else a consignor's ask. */
+function postedPrice(counter: Stuff & Container, item: Stuff): number | null {
+  const posted = MixinApi.isPricedOffer(counter) ? counter.priceFor(item.getTemplatePath() ?? '') : null;
+  if (posted !== null) return posted;
+  if (!MixinApi.isConsignmentShelf(counter) || !MixinApi.isChattel(item)) return null;
+  return counter.listingFor(item.getChattelId())?.askMinor ?? null;
 }
 
 /** The primary keyword of the live instance of `templatePath` in `room`. */
@@ -402,17 +457,18 @@ async function order(
   let budget = opts.batch;
   let traded = false;
   const pending = await pendingKinds(opts.boardPath, opts.benchPath);
-  // ⭐ What the house can still escrow this beat (sugar W6): a line priced
-  // per unit orders only as much as this pays for — a house with fifty
-  // in the till asks for three blocks, not eight it cannot pay for, and
-  // a refused posting would have ordered nothing at all.
-  // Read on the first such line only: a flat-priced house never asks.
+  // ⭐ What the house can still escrow this beat (sugar W6): a line orders
+  // only as much as this pays for — a house with fifty in the till asks
+  // for three blocks, not eight it cannot pay for, and a refused posting
+  // would have ordered nothing at all. Read on the first line posted.
   let funds: number | null = null;
+  const unitMinor = BankingApi.money(1).minor;
+  const carriageMinor = BankingApi.money(opts.reward).minor;
   for (const [supplierPath, lines] of bySupplier) {
     if (budget <= 0) break;
-    const counterRoom = await counterRoomOf(supplierPath);
-    if (!counterRoom) continue;
-    const fromPath = counterRoom.getTemplatePath() ?? '';
+    const at = await counterOf(supplierPath);
+    if (!at) continue;
+    const fromPath = at.room.getTemplatePath() ?? '';
     if (fromPath === '') continue;
 
     for (const line of lines) {
@@ -460,23 +516,26 @@ async function order(
        */
       let shortfall = Math.round(line.shortfall * 1000) / 1000;
       if (line.line.unit === 'count') shortfall = Math.ceil(shortfall);
-      let reward = opts.reward;
-      const perUnit = line.line.rewardPerUnit;
-      if (perUnit > 0) {
-        funds ??= BankingApi.balanceOf(
-          await EmploymentApi.operatingAccountOf(business),
-        ).minor;
-        // `rewardPerUnit` and the typed reward are whole zorkmids; the
-        // house's funds are minor (D14).
-        shortfall = Math.min(shortfall, Math.floor(funds / BankingApi.money(perUnit).minor));
+      // ⭐⭐ The reward: the pieces that cover the shortfall at the
+      // supplier's posted price, plus the carriage (owner, 2026-12-17).
+      const piece = pieceAt(at.counter, line.line);
+      if (piece === null) continue;
+      funds ??= BankingApi.balanceOf(
+        await EmploymentApi.operatingAccountOf(business),
+      ).minor;
+      // Pieces to front, to the thousandth (a 0.75 L bottle's 6 L is 8, never 9).
+      const wanted = Math.ceil(Math.round((shortfall / piece.holds) * 1000) / 1000);
+      const affordable = Math.floor((funds - carriageMinor) / piece.priceMinor);
+      const pieces = Math.min(wanted, affordable);
+      if (pieces <= 0) continue;
+      if (pieces < wanted) {
+        // Only what the house can fund: the shortfall those pieces cover.
+        shortfall = Math.round(pieces * piece.holds * 1000) / 1000;
+        if (line.line.unit === 'count') shortfall = Math.floor(shortfall);
         if (shortfall <= 0) continue;
-        // In minor, so a hundredths rate (0.05/L) multiplies exactly:
-        // 60 × 0.05 in floating point is 3.0000000000000004, which ceils to 4.
-        const unitMinor = BankingApi.money(1).minor;
-        reward = Math.ceil(
-          Math.round(shortfall * BankingApi.money(perUnit).minor) / unitMinor,
-        );
       }
+      // Whole zorkmids, in minor so a fractional price multiplies exactly.
+      const reward = Math.ceil((pieces * piece.priceMinor + carriageMinor) / unitMinor);
       const phrase =
         byKind
           ? `supply ${shortfall} ${naming}`
@@ -485,7 +544,7 @@ async function order(
         `job post ${phrase} to ${opts.benchPath} for ${reward} ` +
           `--bounty --business --from ${fromPath}`,
       );
-      if (funds !== null) funds -= BankingApi.money(reward).minor;
+      funds -= BankingApi.money(reward).minor;
       pending.add(key);
       budget -= 1;
     }
