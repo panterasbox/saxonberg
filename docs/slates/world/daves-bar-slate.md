@@ -914,3 +914,31 @@ closes, who doubles on the busy night, and who is sitting at the end of the rail
 - ⚠ **A code change for a build:** `coveredBy: proprietor` today means *"cover whenever nobody holding the seat is on
   shift"*, which made Dave the clipboard's holder 14–6 every day. The ruling needs *"cover only a rostered slot whose
   holder is absent."* The bartending cover already behaves this way.
+
+### 2. Who they are: species and gender **[DECIDED — the owner, 2026-12-17]**
+
+The owner started the cast over: *"I'm gonna start completely over."* The old names (Mara, Remy, Sloane, Augie) are
+retired. Each bartender is called by species until named.
+
+| bartender | species (temperament seed, proposed) | gender | role |
+|---|---|---|---|
+| the dwarf | dwarf (Stubborn · Diligent · Fair) | woman | **head bartender; does the inventory** |
+| the catfolk | catfolk (Curious · Fickle · Bold) | man | |
+| the attuned-born | attuned-born (Compassionate · Shy) | woman | the attuned one, chosen *"to show off how the aether works"* |
+| the human | human (no lean) | woman | the second human, besides Dave |
+| the troll | troll (Patient · Calm · Trusting) | man | |
+
+- The gnome was dropped for the attuned-born.
+- The temperament seeds are proposals, waiting to be written into the species slate.
+
+**The attuned-born, worked out with the owner** (aether-devices § 12.1 and § 12.4 already answered it):
+- **Nobody runs apps in their head, and phones don't either.** Software runs at the Exchange's works, and a device is a
+  window onto your line. An attuned-born is a window they were born with: no device, no battery, no brand, nothing to
+  lose. They still need an Exchange account.
+- **What being native adds is feeling the field.** They feel its strength by place (nodes, dead spots), the volume of
+  traffic around them, and silence where an author has shut the field off. They never feel content.
+- **They cannot turn it off.** Busy places wear on their composure (equanimity). Silence unnerves them. Where a realm
+  powers devices down at its border, they still hear.
+- ⚠ **Open, the owner's to decide:** whether they can feel that one particular person keeps receiving messages (a vague
+  read, same room only, never the sender), or only a room's overall traffic.
+- ⚠ **Gap:** the senses vocabulary has no channel that perceives the aether field.
