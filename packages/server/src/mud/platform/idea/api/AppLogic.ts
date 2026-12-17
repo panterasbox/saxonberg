@@ -50,6 +50,43 @@ function titleInSentence(title: string): string {
   return title.replace(/^The\s/, 'the ');
 }
 
+/**
+ * ⭐ Is `value` inside the range the law gives a delegated dial (owner,
+ * 2026-12-16 — the W0 product gap ruled)? Numeric ends: a number from low to
+ * high, inclusive. Word ends (`[close, far]`, an ordered vocabulary the law
+ * does not spell out): a word — the vocabulary's order is its reader's, so
+ * only a value that is no word at all is outside. No range: anything.
+ */
+function insideLawRange(param: LawParameter, value: string): boolean {
+  const range = param.getRange();
+  if (range === null) return true;
+  const v = value.trim();
+  const [low, high] = range;
+  if (typeof low === 'number' && typeof high === 'number') {
+    if (v === '' || !Number.isFinite(Number(v))) return false;
+    const n = Number(v);
+    return n >= low && n <= high;
+  }
+  return v !== '' && !Number.isFinite(Number(v));
+}
+
+/** The `law-range` refusal: the dial is the seat's, but only inside the law's range. */
+function outsideLawRange(param: LawParameter): SettingWrite {
+  const [low, high] = param.getRange() ?? ['', ''];
+  return {
+    ok: false,
+    reason: 'law-range',
+    facts: {
+      key: param.getKey(),
+      low: String(low),
+      high: String(high),
+      citation: param.getCitation(),
+      title: titleInSentence(param.getTitle()),
+      provision: param.getProvision(),
+    },
+  };
+}
+
 /** The `set-by-law` refusal for a key `param` sets (D3). */
 function setByLaw(param: LawParameter): SettingWrite {
   return {
@@ -224,6 +261,9 @@ export class AppLogic extends ApiLogic {
     if (!actor || !(await CompactApi.holdsOffice(actor, seat))) {
       return { ok: false, reason: 'not-seated', tier, whoSets: seat };
     }
+    // A delegated dial moves only inside the law's range (law.yaml: "refused
+    // outside the range"), checked once the seat is known to be the setter.
+    if (law !== null && !insideLawRange(law, value)) return outsideLawRange(law);
     if (!valueFits(key, value)) return { ok: false, reason: 'config-bad-value', facts: { key } };
     const row = AppSettings.getCached();
     const before = row.getValue(key) ?? '';

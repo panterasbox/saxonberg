@@ -90,7 +90,7 @@ export abstract class BankingControllerBase<
     const wrote = await AppApi.setSetting(row, value, seat);
     // A row the law sets and delegates to no seat is the law's (standing
     // plan D3): refused naming the provision, as `config` refuses it.
-    if (!wrote.ok && wrote.reason === "set-by-law") return this.refuse(context, wrote);
+    if (!wrote.ok && (wrote.reason === "set-by-law" || wrote.reason === "law-range")) return this.refuse(context, wrote);
     if (!wrote.ok) {
       const detail =
         wrote.reason === "wrong-seat"

@@ -195,7 +195,7 @@ describe("the law made live — projection and the config refusal", () => {
     await AppSettings.warm();
     stored = [
       ...shippedLaws().map((l) => doc(l.path, l.data)),
-      doc("/compact/law/test-dials", law([{ id: "S", provisions: [{ id: "S.1", text: "", parameter: { key: "d.dial", value: 0.5, setBy: "the Prime Minister" } }, { id: "S.2", text: "", parameter: { key: "d.fresh", value: 0.5, setBy: "the Prime Minister" } }] }])),
+      doc("/compact/law/test-dials", law([{ id: "S", provisions: [{ id: "S.1", text: "", parameter: { key: "d.dial", value: 0.5, setBy: "the Prime Minister" } }, { id: "S.2", text: "", parameter: { key: "d.fresh", value: 0.5, setBy: "the Prime Minister" } }, { id: "S.3", text: "", parameter: { key: ["r.dial", "w.dial"], value: [0.5, "far"], range: [[0.25, 1], ["close", "far"]], setBy: "the Prime Minister" } }] }])),
       // A guild's own law: the same key, and one of its own — neither moves anything (P29).
       doc("/guild/moderators/rules/dues", law([{ id: "1", provisions: [{ id: "1.1", text: "", parameter: { key: "labor.bucketSeconds", value: 1 } }, { id: "1.2", text: "", parameter: { key: "guild.only", value: 7 } }] }])),
     ];
@@ -273,5 +273,48 @@ describe("the law made live — projection and the config refusal", () => {
     vi.spyOn(ExecutionContextApi, "getActingAuthor").mockReturnValue({} as never);
     expect(await AppApi.setSetting("d.dial", "0.9")).toMatchObject({ ok: true });
     expect(await AppApi.setSetting("guild.only", "8")).toMatchObject({ ok: true });
+  });
+
+  it("⭐ a delegated dial moves only inside its law's range, refused naming the ends and the provision", async () => {
+    vi.spyOn(CompactApi, "holdsOffice").mockResolvedValue(true as never);
+    vi.spyOn(ExecutionContextApi, "getActingAuthor").mockReturnValue({} as never);
+    const facts = (key: string, low: string, high: string) => ({
+      ok: false,
+      reason: "law-range",
+      facts: { key, low, high, citation: "test-dials/S.3", title: "the Test Act", provision: "S.3" },
+    });
+    expect(await AppApi.setSetting("r.dial", "2")).toEqual(facts("r.dial", "0.25", "1"));
+    expect(await AppApi.setSetting("r.dial", "0.2")).toEqual(facts("r.dial", "0.25", "1"));
+    expect(await AppApi.setSetting("r.dial", "lots")).toEqual(facts("r.dial", "0.25", "1"));
+    expect(await AppApi.setSetting("w.dial", "3")).toEqual(facts("w.dial", "close", "far"));
+    expect(AppApi.setting("r.dial")).toBe("");
+    expect(await AppApi.setSetting("r.dial", "1")).toMatchObject({ ok: true });
+    expect(await AppApi.setSetting("r.dial", "0.25")).toMatchObject({ ok: true });
+    expect(await AppApi.setSetting("w.dial", "near")).toMatchObject({ ok: true });
+
+    // `config` words it by its row — the owner's line, exactly.
+    const said: string[] = [];
+    vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, f: Record<string, unknown>) => {
+      const root = `${CONTENT}platform/content/reasons/`;
+      const rel = (readdirSync(root, { recursive: true }) as string[]).find((x) => x.endsWith(`/${code}.yaml`));
+      if (!rel) return null;
+      const row = YAML.parse(readFileSync(root + rel, "utf8")) as { says: string; topic: string };
+      const line = row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(f[k] ?? ""));
+      said.push(line);
+      return { line: Mml.text(line), topic: row.topic };
+    }) as never);
+    const ctx = {
+      commandGiver: {} as never,
+      note: vi.fn(),
+      refuse: (r: { reason: string; facts: Record<string, unknown> }) => void CommandApi.wordReason(r.reason, r.facts),
+    } as unknown as CommandContext;
+    const ctrl = makeStuff(() => new ConfigSetController());
+    await TestHarnessApi.actAs(ctx.commandGiver, () => ctrl.execute({ key: "r.dial", value: "5" } as never, ctx));
+    await TestHarnessApi.actAs(ctx.commandGiver, () => ctrl.execute({ key: "w.dial", value: "9" } as never, ctx));
+    expect(said).toEqual([
+      "r.dial must be between 0.25 and 1 — the Test Act, S.3.",
+      "w.dial must be between close and far — the Test Act, S.3.",
+    ]);
+    expect(AppApi.setting("r.dial")).toBe("0.25");
   });
 });

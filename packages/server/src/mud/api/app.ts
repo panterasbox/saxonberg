@@ -73,6 +73,23 @@ export type SettingWrite =
         /** The provision's id — `S.1`. */
         provision: string;
       };
+    }
+  /**
+   * ⭐ A delegated dial set outside the range its law gives it — a reason
+   * row, `law-range` (*"<key> must be between <low> and <high> — the Money
+   * Act, S.n."*), the ends as the law writes them.
+   */
+  | {
+      ok: false;
+      reason: "law-range";
+      facts: {
+        key: string;
+        low: string;
+        high: string;
+        citation: string;
+        title: string;
+        provision: string;
+      };
     };
 
 /** What {@link AppApi.projectLaw} did: the keys it wrote, and how many the law sets. */

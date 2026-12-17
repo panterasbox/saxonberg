@@ -44,7 +44,7 @@ export default class ConfigSetController extends ConfigControllerBase {
     if (!wrote.ok && wrote.reason === "config-bad-value") return this.refuse(context, wrote);
     // A key the law sets is refused naming its provision (`set-by-law`,
     // standing plan D3) — it changes only by a new version of the law.
-    if (!wrote.ok && wrote.reason === "set-by-law") return this.refuse(context, wrote);
+    if (!wrote.ok && (wrote.reason === "set-by-law" || wrote.reason === "law-range")) return this.refuse(context, wrote);
     if (!wrote.ok) {
       const detail =
         wrote.reason === "wrong-seat"

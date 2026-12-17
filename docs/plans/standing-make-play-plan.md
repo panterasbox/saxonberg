@@ -906,6 +906,11 @@ labor.bucketSeconds 300` refused citing `standing-act/S.1`; a guild's law moves 
 > (`economic-bootstrap`, `agent-rows-content`, `sugar.soak`, `moderation-go-live`, `moderation-go-live.soak` —
 > `employment.*`, `estate.*`, `moderation.automod.breaker.*`, `moderation.default.network`, `moderation.holdBackstop`)
 > and will now be refused; they need a test-world staging path (a `testharness` subcommand, beside W5's tools).
+> ✅ **W0b (2026-12-16) — the range check, the owner's ruling on the gap.** A seat setting a delegated dial outside
+> its law's `range` is refused by `AppLogic.setSetting` (`law-range`): *"<key> must be between <A> and <B> — <the law's
+> title>, <provision>."*, the ends as the law writes them. Numeric ends bound a number, inclusive; word ends
+> (`[close, far]`) admit any word — the vocabulary's order is its reader's, so only a non-word is outside. One-sided
+> ranges are not parsed yet (none ships; `LawCatalogue.parse` was mid-edit by W1).
 
 ### W1 — one ledger for three chambers · ~6 h · D12 (shape), D20–D22
 
