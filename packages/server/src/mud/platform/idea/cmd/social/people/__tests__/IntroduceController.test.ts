@@ -34,6 +34,7 @@ import { CommandDefinition } from '../../../../../../lib/command/CommandDefiniti
 import {
   makeStuff,
   makeStuffAtPath,
+  asModule,
 } from '../../../../../../lib/security/__tests__/test-setup';
 import type { MqlOneResult } from '../../../../../../api/mql';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
@@ -171,8 +172,8 @@ describe('IntroduceController', () => {
     ContainmentApi.move(watcher, room);
     ContainmentApi.move(subject, room);
 
-    watcher.learnIdentityOf(subject, null);
-    watcher.learnIdentityOf(subject, null);
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => watcher.learnIdentityOf(subject, null));
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => watcher.learnIdentityOf(subject, null));
 
     expect(watcher.recallRealm(RECOGNITION).size).toBe(1);
     const rec = watcher.recall(RECOGNITION, subject.getTemplatePath()!);
@@ -205,7 +206,7 @@ describe('IntroduceController', () => {
     ContainmentApi.move(listener, room);
 
     // Listener has seen Mara around (stranger record) before the intro.
-    listener.learnIdentityOf(mara, null);
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => listener.learnIdentityOf(mara, null));
     expect(listener.recall(RECOGNITION, mara.getTemplatePath()!)?.knownAs).toBeNull();
 
     const controller = makeStuff(() => new IntroduceController());

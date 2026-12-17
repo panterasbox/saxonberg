@@ -19,7 +19,9 @@
  * itself (`BeliefStoreMixin`).
  */
 
-import type { MixinConstructor } from '../mixin';
+import type { FieldMeta, MixinConstructor } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Stuff as StuffBase, type Stuff } from '../stuff/Stuff';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
@@ -66,9 +68,20 @@ export interface Acquaintance {
    * (species W6, D15; the 2026-12-16 ruling): with
    * `social.autoIntroduceChannels` on, each one who does not know you
    * learns your name, sourced `channel`. The channel calls it with the
-   * readers its one rule admits (past the mute, ignore and block filters).
+   * readers its one rule admits (past the mute, ignore and block filters;
+   * on a join, both ways). `onlyIfShownOn` (a join or a login on a channel
+   * that permits anonymity): introduce only if you have posted PLAINLY on
+   * that channel — shown your name there (the owner's 2026-12-17 ruling).
    */
-  introduceOnChannel(readers: readonly Stuff[]): void;
+  introduceOnChannel(readers: readonly Stuff[], opts?: { onlyIfShownOn?: string }): void;
+  /**
+   * ⭐ Your line was signed with your name on the channel at `channelPath`
+   * (a plain post — never `--anon`). Written by the channel's fan-out
+   * alone; read by {@link introduceOnChannel}'s `onlyIfShownOn`.
+   */
+  notePostedPlainly(channelPath: string): void;
+  /** Have you posted plainly on the channel at `channelPath`? */
+  hasPostedPlainly(channelPath: string): boolean;
 }
 
 /** What `introduceOther` answers. */
@@ -82,7 +95,7 @@ export type PointAnswer =
   | ActRefusal<'point-not-known' | 'point-a-person', { subject: Stuff }>;
 
 export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class AcquaintanceMixin extends Base implements Acquaintance {
+  class AcquaintanceMixin extends Base implements Acquaintance {
     static _mixinName = 'AcquaintanceMixin';
 
     static settings: SettingsSchemaEntry[] = [
@@ -104,9 +117,24 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
           'When on, joining a channel (or coming online in one you joined) ' +
           'and your first plain post there introduce you to each reader ' +
           'who does not know you yet, so they learn your name. A post made ' +
-          'with --anon never introduces you.',
+          'with --anon never introduces you; on a channel that allows ' +
+          'anonymous posts, joining and coming online introduce only people ' +
+          'who have posted there under their name. Nobody is introduced ' +
+          'across an ignore or a block, either way.',
       },
     ];
+
+    /**
+     * The channel paths this person has posted plainly on — persisted with
+     * the person. ⚠ Not a field of the channel subscription: a STORED
+     * subscription is what makes a channel one you joined
+     * (`ChannelCatalogue.introduceOnLogin`), and a post is not a join.
+     */
+    static fieldMeta: FieldMeta = {
+      _postedPlainlyOn: { persistent: true, runtimeState: true },
+    };
+
+    _postedPlainlyOn: string[] = [];
 
     static commandContributions: CommandContributions = {
       // `introduce` is for a person, `point` its twin for a creature
@@ -187,8 +215,9 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { ok: true, facts: undefined };
     }
 
-    introduceOnChannel(readers: readonly Stuff[]): void {
+    introduceOnChannel(readers: readonly Stuff[], opts?: { onlyIfShownOn?: string }): void {
       const actor = this as unknown as Stuff;
+      if (opts?.onlyIfShownOn !== undefined && !this.hasPostedPlainly(opts.onlyIfShownOn)) return;
       if (ShellApi.resolveSetting<boolean>(actor, 'social.autoIntroduceChannels') !== true) return;
       const name = MixinApi.isNamed(actor) ? actor.getName() || null : null;
       if (!name) return;
@@ -199,5 +228,15 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
         reader.learnIdentityOf(actor, name, { learned: 'channel' });
       }
     }
-  };
+
+    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+    notePostedPlainly(channelPath: string): void {
+      if (!this._postedPlainlyOn.includes(channelPath)) this._postedPlainlyOn.push(channelPath);
+    }
+
+    hasPostedPlainly(channelPath: string): boolean {
+      return this._postedPlainlyOn.includes(channelPath);
+    }
+  }
+  return AcquaintanceMixin;
 }

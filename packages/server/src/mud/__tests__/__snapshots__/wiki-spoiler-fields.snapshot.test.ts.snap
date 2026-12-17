@@ -39,6 +39,7 @@ AccountabilityEvent.victimFor = 0
 AccountabilityEvent.witnesses = 0
 AcidityMixin.corrosiveTo = 1 (name 0)
 AcidityMixin.ph = 1 (name 0)
+AcquaintanceMixin._postedPlainlyOn = 0
 AddressableMixin._address = 0
 AdornableMixin.adornments = 0
 AdornableMixin.fixtureSlots = 0

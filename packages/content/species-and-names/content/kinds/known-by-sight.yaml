@@ -3,9 +3,11 @@
 # rung. Who knows a kind by sight is the KNOWER's culture's fact, not the
 # kind's, so it is a document and not a flag on each species: a second
 # culture (lineage) ships its own list. Read by path on first use (the rung
-# read; no catalogue, no boot entry); nothing writes one at runtime.
+# read; no boot entry). Served by the recognition logic, whose `forget` reads
+# an edited list again — and whose failed read is retried, never kept.
 title: Known by sight
 traits:
   shipped: { dir: known-by-sight }
+  catalogued: { by: /platform/idea/api/recognition }
 fields:
   knows: { type: list, required: true }

@@ -21,7 +21,7 @@ import { ContainmentApi } from '../../../../../../api/containment';
 import { StuffApi } from '../../../../../../api/stuff';
 import { RecordApi } from '../../../../../../api/record';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
-import { makeStuff, makeStuffAtPath } from '../../../../../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, asModule } from '../../../../../../lib/security/__tests__/test-setup';
 import { BLOCKED_LIST } from '../../../../../../lib/social/Contacts';
 import type { MessageFrame } from '@saxonberg/types';
 
@@ -107,7 +107,7 @@ describe('dm to someone who blocks you', () => {
     const calB = avatar('cal', 'Cal', square);
     calB.addContact({ kind: 'avatar', playerId: 'bea', label: 'friends', source: 'self', addedAt: 0 });
     const bea = avatar('bea', 'Bea', parlor);
-    calB.learnIdentityOf(bea, 'Bea');
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => calB.learnIdentityOf(bea, 'Bea'));
     bea.addContact({ kind: 'avatar', playerId: 'cal', label: BLOCKED_LIST, source: 'self', addedAt: 0 });
     // The binder finds her — it is the controller that answers.
     const found = await CommandApi.resolveModel({ target: 'bea', message: 'hello' }, context(calB, square));
@@ -124,7 +124,7 @@ describe('dm to someone who blocks you', () => {
     const cal = avatar('cal', 'Cal', square);
     cal.addContact({ kind: 'avatar', playerId: 'bea', label: 'friends', source: 'self', addedAt: 0 });
     const bea = avatar('bea', 'Bea', parlor);
-    cal.learnIdentityOf(bea, 'Bea');
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => cal.learnIdentityOf(bea, 'Bea'));
     bea.addContact({ kind: 'avatar', playerId: 'cal', label: BLOCKED_LIST, source: 'self', addedAt: 0 });
     const ctx = context(cal, square);
     const bound = await CommandApi.resolveModel({ target: 'bea', message: 'hello' }, ctx);

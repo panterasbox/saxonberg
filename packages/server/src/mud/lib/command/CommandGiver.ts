@@ -303,9 +303,10 @@ const detachedContexts = new WeakSet<CommandContext>();
 const ASKED = new WeakSet<CommandContext>();
 
 /**
- * The `emote` view — what a bare (`smile`) or sigil (`;grins`) emote asks
- * whether an agent may run it (the MCP build, D16): neither has a view of
- * its own, so both answer as `emote` does.
+ * The `emote` view — what a catalog emote (`;grins`) asks whether an agent
+ * may run it (the MCP build, D16): it has no view of its own, so it answers
+ * as `emote` does. (A bare word is never an emote since the sigil reversal;
+ * `:` free-form IS the `emote` verb, its own view.)
  */
 const EMOTE_VIEW = 'platform/cmd/social/speech/emote.yaml';
 

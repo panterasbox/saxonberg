@@ -3,7 +3,9 @@
 // the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
-import { Unshadowable } from '../../../lib/security/decorators';
+import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { Mixins } from '../../../lib/mixin';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import type { Sensor } from '../../../lib/message/Sensor';
@@ -573,7 +575,7 @@ function recognitionOf(viewer: Stuff | undefined, target: Stuff, baseline: strin
 function creatureCore(viewer: Stuff, target: Stuff): string | null {
   const told = toldOf(viewer, target);
   // The gates are passed and the told name read: straight to the walk.
-  const read = told?.read ?? (MixinApi.isOrganism(target) ? walkOnce(viewer, target) : null);
+  const read = !MixinApi.isOrganism(target) ? null : told !== null ? toldRead(viewer, target, told.read) : walkOnce(viewer, target);
   if (read === null) return null;
   const name = told?.name ?? (MixinApi.isNamed(target) ? target.getName() : '');
   if (name) return `${name}, ${read.folkName}`;
@@ -643,32 +645,53 @@ const SIZE_WORDS: ReadonlyArray<{ below: number; word: string | null }> = [
 let knownBySight: ReadonlySet<string> | null = null;
 /** The read in flight, so a cold burst starts one. */
 let knownBySightLoad: Promise<void> | null = null;
+/** After a failed read, no new read before this (ms since the epoch). */
+let knownBySightRetryAt = 0;
+/** The failure is said once (`errors`), not at every look. */
+let knownBySightReported = false;
+
+/** How long a failed read waits before the next use tries again. */
+const KNOWN_BY_SIGHT_RETRY_MS = 60_000;
 
 /**
- * Read the realm's list, once. A missing list is an authored error said
- * once (`errors`), and the read goes on with what each viewer learned.
+ * Read the realm's list, once. ⭐ A FAILED read is never kept: the read goes
+ * on with what each viewer learned (an empty list) and the next use after a
+ * short wait tries again, so a list that was missing at boot is known as
+ * soon as it lands. The failure is an authored error said once (`errors`);
+ * a write of the list ({@link RecognitionLogic.forget}) clears it all.
  */
 function warmKnownBySight(): Promise<void> {
   if (knownBySight !== null) return Promise.resolve();
   if (knownBySightLoad !== null) return knownBySightLoad;
-  // The realm's common knowledge is a public read (a path with no readers
-  // setting is public), so whoever is acting reads it — no elevation.
+  if (Date.now() < knownBySightRetryAt) return Promise.resolve();
+  // The realm's common knowledge is a catalogued kind: served to the game
+  // whatever its readers, so whoever is acting reads it — no elevation.
   knownBySightLoad = DocumentApi.read(KNOWN_BY_SIGHT_PATH)
     .then((doc) => {
       const knows = doc?.getData().knows;
       if (!Array.isArray(knows)) throw new Error('no list of rungs (knows:) at the path');
       knownBySight = new Set(knows.filter((k): k is string => typeof k === 'string'));
+      knownBySightReported = false;
     })
     .catch((err: unknown) => {
-      knownBySight = new Set();
+      knownBySightRetryAt = Date.now() + KNOWN_BY_SIGHT_RETRY_MS;
+      if (knownBySightReported) return;
+      knownBySightReported = true;
       void import('../../../api/diagnostics').then(({ DiagnosticApi }) => DiagnosticApi.record({
         path: KNOWN_BY_SIGHT_PATH,
         severity: 'error',
         message: `The realm's known-by-sight list could not be read: ${String(err)}`,
-      })).catch(() => {});
+      })).catch((e: unknown) => console.error('identification: the known-by-sight diagnostic was not recorded', e));
     })
     .finally(() => { knownBySightLoad = null; });
   return knownBySightLoad;
+}
+
+/** Drop what was read (or failed): the next use reads the list again. */
+function forgetKnownBySight(): void {
+  knownBySight = null;
+  knownBySightRetryAt = 0;
+  knownBySightReported = false;
 }
 
 /** The list, or empty while it is cold (and the read is started). */
@@ -816,6 +839,9 @@ function readOf(node: Node, phrase: NounPhrase, marks: readonly FieldMark[], how
 /**
  * ⭐ A record somebody gave this viewer — *that's Pilot, he's a lambret* —
  * names the kind ahead of anything they can tell (D12 step 2), true or not.
+ * A told RUNG (*that's something like a cat*) is a floor under the read,
+ * not a ceiling: the listener reads at least that rung, and deeper when
+ * their own read resolves a kind under it ({@link toldRead}).
  */
 function toldOf(viewer: Stuff, target: Stuff): { name: string | null; read: RungRead } | null {
   if (!MixinApi.isBeliefStore(viewer)) return null;
@@ -824,9 +850,23 @@ function toldOf(viewer: Stuff, target: Stuff): { name: string | null; read: Rung
   const record = viewer.recall(RECOGNITION, referent);
   const kind = record?.payload.believedKind;
   if (!record || typeof kind !== 'string') return null;
-  const species = speciesAt(kind);
-  if (species === null || species.phrase === null) return null;
-  return { name: record.knownAs, read: readOf(species, species.phrase, [], 'told') };
+  const node = nodeAt(kind);
+  if (node === null || node.phrase === null || node.rank === 'kingdom') return null;
+  return { name: record.knownAs, read: readOf(node, node.phrase, [], 'told') };
+}
+
+/**
+ * What a told kind makes `viewer` read: a told species as told; a told
+ * rung, unless the viewer's own read already names a node UNDER it (a
+ * novice told *something like a cat* still sees the lambret).
+ */
+function toldRead(viewer: Stuff, target: Stuff & Organism, told: RungRead): RungRead {
+  const node = nodeAt(told.node);
+  if (node === null || isSpecies(node)) return told;
+  const own = walkOnce(viewer, target);
+  const ownNode = own === null || own.how === 'floor' ? null : nodeAt(own.node);
+  if (ownNode !== null && ownNode !== node && chainOf(ownNode).includes(node)) return own!;
+  return told;
 }
 
 /**
@@ -982,7 +1022,7 @@ function rungReadImpl(viewer: Stuff, target: Stuff, gatePassed = false): RungRea
   }
   // A person is never told a kind (W6 writes `believedKind` for creatures).
   const told = MixinApi.isPersona(target) ? null : toldOf(viewer, target);
-  return told?.read ?? walkOnce(viewer, target);
+  return told !== null ? toldRead(viewer, target, told.read) : walkOnce(viewer, target);
 }
 
 /**
@@ -1244,6 +1284,12 @@ function recognizesImpl(viewer: Stuff, subject: Stuff): boolean {
  *
  * @internal
  */
+/** The document store and the installer — the callers of a kind's service. */
+const DocumentServiceCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
+);
+
 @Unshadowable
 export class RecognitionLogic extends ApiLogic {
   /**
@@ -1314,14 +1360,31 @@ export class RecognitionLogic extends ApiLogic {
     return warmKnownBySight();
   }
 
-  /** The `enterFrame` face — see {@link RecognitionFace.enterFrame}. */
-  public enterFrame(viewer: Stuff): void {
+  /**
+   * The `inFrame` face — see {@link RecognitionFace.inFrame}. ⚠ Not gated
+   * by caller: the one caller is a render (`Mml.toString`), an instance of
+   * a value class that opens no call frame, so no policy can name it.
+   * What makes the door safe is its SHAPE — the frame closes when `render`
+   * returns or throws, so no caller can leave one open (a stale read for
+   * every later render) the way a bare enter could.
+   */
+  public inFrame<T>(viewer: Stuff, render: () => T): T {
     enterFrameImpl(viewer);
+    try {
+      return render();
+    } finally {
+      leaveFrameImpl(viewer);
+    }
   }
 
-  /** The `leaveFrame` face — see {@link RecognitionFace.enterFrame}. */
-  public leaveFrame(viewer: Stuff): void {
-    leaveFrameImpl(viewer);
+  /**
+   * ⭐ The known-by-sight kind's service (its declaration's
+   * `catalogued.by`): a written or deleted realm list is read again on its
+   * next use, and a failed read is retried at once.
+   */
+  @CallSecurity(DocumentServiceCallers)
+  public forget(_paths?: readonly string[]): void {
+    forgetKnownBySight();
   }
 
   /**
@@ -1332,7 +1395,15 @@ export class RecognitionLogic extends ApiLogic {
     return SecurityApi.projectAcross(teller, subject, () => tellingImpl(teller, subject), this);
   }
 
-  /** The `tellAround` face — see {@link RecognitionFace.tellAround}. */
+  /**
+   * The `tellAround` face — see {@link RecognitionFace.tellAround}. ⭐ A
+   * telling is the teller's own act (`introduce`, `point`): only an
+   * acquaintance telling as ITSELF writes a `told` record, so no script
+   * can forge who told what to whom.
+   */
+  @CallSecurity(
+    SecurityPolicies.AllOf(SecurityPolicies.FromMixin(Mixins.Acquaintance), SecurityPolicies.SelfSubject(0)),
+  )
   public tellAround(
     teller: Stuff,
     subject: Stuff,

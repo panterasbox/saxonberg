@@ -30,7 +30,7 @@ import { OrganismMixin } from '../../lib/species/Organism';
 import { EnvironmentMixin } from '../../lib/shell/Environment';
 import { PerceptibleMixin } from '../../lib/description/Perceptible';
 import Subject from '../../lib/forum/Subject';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, asModule } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
 import { SubjectApi } from '../../api/subject';
@@ -66,6 +66,8 @@ class Person extends AcquaintanceMixin(
 class Smith extends PerceptibleMixin(Person) {}
 
 const LOUNGE = new Subject('/home/p1/lounge', { title: 'lounge', surfaces: { 'open-chat': {} } });
+/** A channel that FORBIDS anonymity — every line names its speaker, so a join introduces as built. */
+const HALL = new Subject('/home/p1/hall', { title: 'hall', surfaces: { 'open-chat': { anonymity: 'forbidden' } } });
 
 let everyone: Avatar[];
 let readers: Set<string>;
@@ -127,7 +129,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     bobalu.setSetting('social.autoIntroduceChannels', false, bobalu);
-    iffy.learnIdentityOf(bobalu, 'Bobalu');
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => iffy.learnIdentityOf(bobalu, 'Bobalu'));
     await channels.postToChannel(bobalu, LOUNGE, 'hello');
     expect(lastLine(iffy)).toBe('[lounge] Bobalu: hello');
   });
@@ -195,7 +197,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    iffy.learnIdentityOf(bobalu, 'Bobalu');
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => iffy.learnIdentityOf(bobalu, 'Bobalu'));
     iffy.forgetField(RECOGNITION, bobalu.getIdentityPath()!, 'knownAs');
     await channels.postToChannel(bobalu, LOUNGE, 'hello');
     expect(iffy.recall(RECOGNITION, bobalu.getIdentityPath()!)?.payload.learned).toBe('met');
@@ -211,7 +213,7 @@ describe('⭐ a channel-only name is still a stranger to `notify` (metInPerson)'
     expect(iffy.recognizes(bobalu)).toBe(true);
     expect(iffy.metInPerson(bobalu)).toBe(false);
     // Iffy introduces herself in Bobalu's presence: he now holds a meeting of her.
-    bobalu.learnIdentityOf(iffy, 'Iffy');
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => bobalu.learnIdentityOf(iffy, 'Iffy'));
     expect(iffy.metInPerson(bobalu)).toBe(true);
   });
 
@@ -221,7 +223,7 @@ describe('⭐ a channel-only name is still a stranger to `notify` (metInPerson)'
     const iffy = person('p2', 'Iffy');
     const mara = person('p3', 'Mara');
     await channels.postToChannel(bobalu, LOUNGE, 'hello');
-    iffy.learnIdentityOf(bobalu, 'Bobalu'); // he introduced himself in a room
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => iffy.learnIdentityOf(bobalu, 'Bobalu')); // he introduced himself in a room
     expect(iffy.metInPerson(bobalu)).toBe(true);
     expect(mara.metInPerson(bobalu)).toBe(false);
     vi.spyOn(mara, 'keepsContact').mockImplementation((s: Stuff) => s === bobalu);
@@ -240,7 +242,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     expect(bobalu.recognizes(iffy)).toBe(true);
     expect(iffy.recognizes(bobalu)).toBe(true);
     expect(bobalu.recall(RECOGNITION, iffy.getIdentityPath()!)?.payload.learned).toBe('channel');
@@ -252,33 +254,62 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     iffy.setSetting('social.autoIntroduceChannels', false, iffy);
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     expect(bobalu.recognizes(iffy)).toBe(false); // the joiner's setting is off
     expect(iffy.recognizes(bobalu)).toBe(true); // the member's is on
   });
 
-  it('a member who ignores or blocks the joiner learns nothing from them — and the joiner still learns the member', async () => {
+  it('⭐⭐ a member who ignores or blocks the joiner learns nothing from them — and is not pushed to the joiner either', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const mara = person('p3', 'Mara');
+    const quill = person('p4', 'Quill');
+    const iffy = person('p2', 'Iffy');
+    vi.spyOn(bobalu, 'ignores').mockImplementation((s: Stuff) => s === iffy);
+    vi.spyOn(mara, 'blocks').mockImplementation((s: Stuff) => s === iffy);
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
+    expect(bobalu.recognizes(iffy)).toBe(false);
+    expect(mara.recognizes(iffy)).toBe(false);
+    expect(iffy.recognizes(bobalu)).toBe(false);
+    expect(iffy.recognizes(mara)).toBe(false);
+    // Nobody else is held back by it.
+    expect(iffy.recognizes(quill)).toBe(true);
+    expect(quill.recognizes(iffy)).toBe(true);
+  });
+
+  it('⭐⭐ a joiner who ignores or blocks a member learns nothing from them — and is not pushed to them', async () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const mara = person('p3', 'Mara');
     const iffy = person('p2', 'Iffy');
-    vi.spyOn(bobalu, 'ignores').mockImplementation((s: Stuff) => s === iffy);
-    vi.spyOn(mara, 'blocks').mockImplementation((s: Stuff) => s === iffy);
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    vi.spyOn(iffy, 'ignores').mockImplementation((s: Stuff) => s === bobalu);
+    vi.spyOn(iffy, 'blocks').mockImplementation((s: Stuff) => s === mara);
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
+    expect(iffy.recognizes(bobalu)).toBe(false);
     expect(bobalu.recognizes(iffy)).toBe(false);
+    expect(iffy.recognizes(mara)).toBe(false);
     expect(mara.recognizes(iffy)).toBe(false);
-    expect(iffy.recognizes(bobalu)).toBe(true);
-    expect(iffy.recognizes(mara)).toBe(true);
   });
 
-  it('a joiner who ignores a member learns nothing from them', async () => {
+  it('⭐ coming online crosses no block either way', async () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    vi.spyOn(iffy, 'ignores').mockImplementation((s: Stuff) => s === bobalu);
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === HALL.getPath() ? HALL : null));
+    vi.spyOn(bobalu, 'blocks').mockImplementation((s: Stuff) => s === iffy);
+    iffy.setSubjectSubscription(HALL.getPath(), { followed: true, mutedSurfaces: [] });
+    await channels.introduceOnLogin(iffy);
+    expect(bobalu.recognizes(iffy)).toBe(false);
     expect(iffy.recognizes(bobalu)).toBe(false);
-    expect(bobalu.recognizes(iffy)).toBe(true);
+  });
+
+  it('a post still reaches a blocking reader — the post path is unchanged', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    vi.spyOn(bobalu, 'blocks').mockImplementation((s: Stuff) => s === iffy);
+    await channels.postToChannel(bobalu, HALL, 'hello');
+    expect(lastLine(iffy)).toBe('[hall] Bobalu: hello');
   });
 
   it('a muted member learns nothing, and is learned by nobody; a muted joiner exchanges nothing', async () => {
@@ -286,13 +317,13 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const bobalu = person('p1', 'Bobalu');
     const mara = person('p3', 'Mara');
     const iffy = person('p2', 'Iffy');
-    await channels.setSubscription(mara, LOUNGE, { muted: true });
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(mara, HALL, { muted: true });
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     expect(mara.recognizes(iffy)).toBe(false);
     expect(iffy.recognizes(mara)).toBe(false);
     const quiet = person('p4', 'Quill');
-    await channels.setSubscription(quiet, LOUNGE, { muted: true });
-    await channels.setSubscription(quiet, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(quiet, HALL, { muted: true });
+    await channels.setSubscription(quiet, HALL, { tunedIn: true });
     expect(bobalu.recognizes(quiet)).toBe(false);
     expect(quiet.recognizes(bobalu)).toBe(false);
   });
@@ -301,8 +332,8 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    bobalu.learnIdentityOf(iffy, 'Iffy');
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => bobalu.learnIdentityOf(iffy, 'Iffy'));
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     expect(bobalu.recall(RECOGNITION, iffy.getIdentityPath()!)?.payload.learned).toBe('met');
   });
 
@@ -310,13 +341,13 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    bobalu.learnIdentityOf(iffy, 'Iffy');
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => bobalu.learnIdentityOf(iffy, 'Iffy'));
     const bobaluLearns = vi.spyOn(bobalu, 'learnIdentityOf');
     const iffyLearns = vi.spyOn(iffy, 'learnIdentityOf');
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     expect(bobaluLearns).not.toHaveBeenCalled();
     expect(iffyLearns).toHaveBeenCalledTimes(1);
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     expect(iffyLearns).toHaveBeenCalledTimes(1);
   });
 
@@ -324,9 +355,9 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
     const mara = person('p3', 'Mara');
-    await channels.setSubscription(iffy, LOUNGE, { tunedIn: false });
+    await channels.setSubscription(iffy, HALL, { tunedIn: false });
     expect(bobalu.recognizes(iffy)).toBe(true);
     expect(iffy.recognizes(bobalu)).toBe(true);
     expect(mara.recognizes(iffy)).toBe(false);
@@ -337,8 +368,8 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === LOUNGE.getPath() ? LOUNGE : null));
-    iffy.setSubjectSubscription(LOUNGE.getPath(), { followed: true, mutedSurfaces: [] });
+    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === HALL.getPath() ? HALL : null));
+    iffy.setSubjectSubscription(HALL.getPath(), { followed: true, mutedSurfaces: [] });
     await channels.introduceOnLogin(iffy);
     expect(bobalu.recognizes(iffy)).toBe(true);
     expect(iffy.recognizes(bobalu)).toBe(true);
@@ -348,15 +379,87 @@ describe('⭐ joining a channel introduces, both ways', () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
-    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === LOUNGE.getPath() ? LOUNGE : null));
+    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === HALL.getPath() ? HALL : null));
     await channels.introduceOnLogin(iffy); // the default: never joined
     expect(bobalu.recognizes(iffy)).toBe(false);
-    iffy.setSubjectSubscription(LOUNGE.getPath(), { followed: false, mutedSurfaces: [] });
+    iffy.setSubjectSubscription(HALL.getPath(), { followed: false, mutedSurfaces: [] });
     await channels.introduceOnLogin(iffy);
     expect(bobalu.recognizes(iffy)).toBe(false);
-    iffy.setSubjectSubscription(LOUNGE.getPath(), { followed: true, mutedSurfaces: ['open-chat'] });
+    iffy.setSubjectSubscription(HALL.getPath(), { followed: true, mutedSurfaces: ['open-chat'] });
     await channels.introduceOnLogin(iffy);
     expect(bobalu.recognizes(iffy)).toBe(false);
     expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+});
+
+/**
+ * ⭐⭐ On a channel that PERMITS anonymity, a join or a login introduces
+ * only people who have posted plainly there (the owner's 2026-12-17
+ * ruling: *join intros only after a plain post*) — they have shown their
+ * name on it. A participant who has only ever posted `--anon` is named to
+ * nobody by a join.
+ */
+describe('⭐ an anonymous-permitting channel introduces on a join only who has posted plainly', () => {
+  it('an anon-only participant is never named on a join, and a silent joiner is named to nobody', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    await channels.postToChannel(bobalu, LOUNGE, 'psst', { anonymous: true });
+    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    expect(iffy.recognizes(bobalu)).toBe(false);
+    expect(bobalu.recognizes(iffy)).toBe(false);
+  });
+
+  it('⭐ after one plain post, a join names them — both ways once each has posted plainly', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    await channels.postToChannel(bobalu, LOUNGE, 'evening');
+    const iffy = person('p2', 'Iffy');
+    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    expect(iffy.recognizes(bobalu)).toBe(true);
+    expect(bobalu.recognizes(iffy)).toBe(false); // Iffy has shown no name here yet
+    const mara = person('p3', 'Mara');
+    await channels.postToChannel(iffy, LOUNGE, 'hi', { anonymous: true });
+    await channels.setSubscription(iffy, LOUNGE, { tunedIn: true });
+    expect(mara.recognizes(iffy)).toBe(false);
+  });
+
+  it('⭐ coming online names only who has posted plainly there', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const mara = person('p3', 'Mara');
+    const iffy = person('p2', 'Iffy');
+    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === LOUNGE.getPath() ? LOUNGE : null));
+    await channels.postToChannel(mara, LOUNGE, 'hello all');
+    iffy.setSubjectSubscription(LOUNGE.getPath(), { followed: true, mutedSurfaces: [] });
+    await channels.introduceOnLogin(iffy);
+    expect(iffy.recognizes(mara)).toBe(true);
+    expect(iffy.recognizes(bobalu)).toBe(false);
+    expect(bobalu.recognizes(iffy)).toBe(false);
+  });
+
+  it('a forbidding channel introduces on a join as built — no plain post needed', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    await channels.setSubscription(iffy, HALL, { tunedIn: true });
+    expect(iffy.recognizes(bobalu)).toBe(true);
+    expect(bobalu.recognizes(iffy)).toBe(true);
+  });
+
+  it('a plain post is remembered on the speaker, an `--anon` one is not', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    await channels.postToChannel(bobalu, LOUNGE, 'psst', { anonymous: true });
+    expect(bobalu.hasPostedPlainly(LOUNGE.getPath())).toBe(false);
+    await channels.postToChannel(bobalu, LOUNGE, 'it was me');
+    expect(bobalu.hasPostedPlainly(LOUNGE.getPath())).toBe(true);
+    expect(bobalu.getSubjectSubscription(LOUNGE.getPath())).toBeUndefined(); // a post is not a join
+  });
+
+  it('⭐ only the channel writes it — a script cannot claim a plain post', () => {
+    const bobalu = person('p1', 'Bobalu');
+    expect(() => bobalu.notePostedPlainly(LOUNGE.getPath())).toThrow();
+    expect(bobalu.hasPostedPlainly(LOUNGE.getPath())).toBe(false);
   });
 });

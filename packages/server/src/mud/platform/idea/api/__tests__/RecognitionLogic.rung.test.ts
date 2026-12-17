@@ -31,7 +31,7 @@ import { VisionModality } from '../../modalities/VisionModality';
 import Clade from '../../species/Clade';
 import AnimalKind from '../../species/Animal';
 import { FieldMark } from '../../../../lib/species/FieldMark';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, asModule } from '../../../../lib/security/__tests__/test-setup';
 import { buildModality } from '../../../../lib/perception/modalities/__tests__/test-helpers';
 import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { CompetenceBandName } from '../../../../lib/advancement/CompetenceBand';
@@ -290,14 +290,14 @@ describe('what is remembered', () => {
     const beast = body('/obj/ringtail', ringtail);
     const v = viewer();
     expect(beast.describeFor(v)).toBe('something like a cat');
-    await v.noteSeen([beast]);
-    await v.noteSeen([beast]); // the same day counts once
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast])); // the same day counts once
     expect(v.recall(IDENTIFICATION, P.ringtail)?.payload.encounters).toBe(1);
     WorldClockApi.advance('1 day');
-    await v.noteSeen([beast]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
     expect(beast.describeFor(v)).toBe('something like a cat');
     WorldClockApi.advance('1 day');
-    await v.noteSeen([beast]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
     expect(v.recall(IDENTIFICATION, P.ringtail)?.payload.encounters).toBe(3);
     expect(beast.describeFor(v)).toBe('a ringtail');
     expect(v.learnedBeliefs().some((r) => r.referent === P.ringtail)).toBe(true);
@@ -307,7 +307,7 @@ describe('what is remembered', () => {
     light = 'dim';
     const beast = body('/obj/ringtail', ringtail);
     const v = viewer();
-    await v.noteSeen([beast]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
     expect(v.recall(IDENTIFICATION, P.ringtail)).toBeNull();
   });
 
@@ -315,8 +315,8 @@ describe('what is remembered', () => {
     const beast = body('/obj/lambret', lambret);
     const v = viewer('novice');
     const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
-    await v.noteSeen([beast]);
-    await v.noteSeen([beast]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
     expect(spy).toHaveBeenCalledTimes(1);
     const [exercise, result] = spy.mock.calls[0]!;
     expect(exercise.lines[0]).toEqual({ discipline: 'natural-history', difficulty: 'easy' });
@@ -328,15 +328,15 @@ describe('what is remembered', () => {
     const v = viewer();
     expect(beast.describeFor(v)).toBe('something like a cat');
     const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
-    await v.noteSeen([beast]);
-    await v.noteSeen([beast]); // still once a game day per kind
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast])); // still once a game day per kind
     expect(spy).toHaveBeenCalledTimes(1);
     const [exercise, result] = spy.mock.calls[0]!;
     expect(exercise.lines[0]).toEqual({ discipline: 'natural-history', difficulty: 'trivial' });
     expect(exercise.definition).toBe(P.lambret);
     expect(result.outcome).toBe('success');
     WorldClockApi.advance('1 day');
-    await v.noteSeen([beast]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([beast]));
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
@@ -345,7 +345,7 @@ describe('what is remembered', () => {
     const v = viewer();
     expect(lancelet.rungFor(v)?.how).toBe('floor');
     const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
-    await v.noteSeen([lancelet]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([lancelet]));
     expect(v.recall(IDENTIFICATION, `${SP}/lancelet`)?.payload.encounters).toBe(1);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0]![0].lines[0]).toEqual({ discipline: 'natural-history', difficulty: 'trivial' });
@@ -354,7 +354,7 @@ describe('what is remembered', () => {
   it('a familiar kind exercises nothing', async () => {
     const v = viewer('expert');
     const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
-    await v.noteSeen([body('/obj/cat', cat)]);
+    await asModule('/platform/idea/api/PerceptionLogic#PerceptionLogic', () => v.noteSeen([body('/obj/cat', cat)]));
     expect(spy).not.toHaveBeenCalled();
   });
 });

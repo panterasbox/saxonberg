@@ -174,6 +174,24 @@ describe('a people\'s temperament is a light SEED that fades', () => {
     expect(rows.map((r) => [r.disposition, r.valence]).sort()).toEqual([['curiosity', SEED], ['patience', SEED]]);
   });
 
+  it('⭐ a failed write does not settle it: the next mint writes the seed', async () => {
+    const b = body(kind(() => new Person(), [{ disposition: 'patience', valence: SEED }]));
+    const write = vi.spyOn(b, 'seedTraitClaims').mockRejectedValueOnce(new Error('the store blinked'));
+    await expect(withRootContext(b, 'seed', () => b.seedSpeciesTemperament())).rejects.toThrow('the store blinked');
+    await withRootContext(b, 'seed', () => b.seedSpeciesTemperament());
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(await b.dispositionEntries()).toHaveLength(1);
+  });
+
+  it('two mints at once read and write the seed once', async () => {
+    const b = body(kind(() => new Person(), [{ disposition: 'patience', valence: SEED }]));
+    await Promise.all([
+      withRootContext(b, 'seed', () => b.seedSpeciesTemperament()),
+      withRootContext(b, 'seed', () => b.seedSpeciesTemperament()),
+    ]);
+    expect(await b.dispositionEntries()).toHaveLength(1);
+  });
+
   it('has no resting point: the seed decays toward zero', async () => {
     const b = body(kind(() => new Person(), [{ disposition: 'ambition', valence: SEED }]));
     await withRootContext(b, 'seed', () => b.seedSpeciesTemperament());

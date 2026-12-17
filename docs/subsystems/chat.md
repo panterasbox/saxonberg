@@ -207,7 +207,29 @@ The rule is `ChannelCatalogue.introduceTo(introducer, readers)`: the
 readers are the audience (`audienceFor` — may read, tuned in, not muted),
 less anyone who **ignores or blocks** the introducer; the introducer's
 setting, a name to give and the already-known check are
-`AcquaintanceMixin.introduceOnChannel`'s. A joiner not in the audience (muted, or
+`AcquaintanceMixin.introduceOnChannel`'s.
+
+⭐⭐ **A join and a login push a name; a post is read** — so they keep two
+rules a post does not need (the owner's 2026-12-17 rulings,
+`introduceJoiner`):
+
+- **No introduction crosses an ignore or a block in EITHER direction.** If
+  a member ignores or blocks the joiner, neither learns the other from the
+  join — the member's name is not pushed to the person they shut out. A
+  post is unchanged: its readers receive the line, and only a reader who
+  ignores or blocks the speaker learns nothing.
+- **On a channel that permits anonymity, a join or a login introduces only
+  people who have posted PLAINLY there** — they have shown their name on
+  it. A participant who has only ever posted `--anon`, or never posted, is
+  named to nobody by a join; their first plain post introduces them as
+  any post does, and from then on a join names them too. A forbidding
+  channel names every speaker anyway, so it introduces on a join as
+  before. The fact is the introducer's own (`AcquaintanceMixin` —
+  `notePostedPlainly` / `hasPostedPlainly`, persisted with the person and
+  written only by the channel's fan-out; `introduceOnChannel`'s
+  `onlyIfShownOn` asks it); ⚠ NOT a field of the subscription record,
+  because a STORED record is what makes a channel one you joined, and a
+  post is not a join. A joiner not in the audience (muted, or
 tuned out) exchanges nothing. No visible line and no event — it is memory,
 not news. Only a MISSING name is written (`recognizes` is an in-memory read
 of a hydrated store, so the check costs nothing; each write is one

@@ -1172,11 +1172,9 @@ export class Mml {
       if (face !== null) {
         const outer = framing;
         framing = viewer;
-        face.enterFrame(viewer);
         try {
-          return this.render(viewer);
+          return face.inFrame(viewer, () => this.render(viewer));
         } finally {
-          face.leaveFrame(viewer);
           framing = outer;
         }
       }

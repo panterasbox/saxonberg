@@ -3484,7 +3484,7 @@ function moraleFor(
     session,
     {
       lethal: session.getTerms().isLethalAuthorized(),
-      sentient: isPersonBody(self),
+      person: isPersonBody(self),
       foes: Math.max(1, foes.length),
       alliesDown,
       foeBand,

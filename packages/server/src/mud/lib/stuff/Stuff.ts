@@ -161,16 +161,16 @@ export interface RecognitionFace {
   kindOf(viewer: Stuff | undefined, target: Stuff): RefKind;
   knowsTrueType(viewer: Stuff, target: Stuff): boolean;
   /**
-   * ⭐ Open (`enterFrame`) and close (`leaveFrame`) one FRAME — the render
-   * of one message for one viewer (`Mml.toString(viewer)`). Nothing writes
-   * while a sentence renders, so within a frame a read the face works out
-   * for a target answers once however many forms ask (the look bench).
-   * Paired; nested calls for the same viewer go one deeper. Here and not
-   * behind a capability because any render opens one: the render does not
-   * know what it will name.
+   * ⭐ Run `render` inside one FRAME — the render of one message for one
+   * viewer (`Mml.toString(viewer)`). Nothing writes while a sentence
+   * renders, so within a frame a read the face works out for a target
+   * answers once however many forms ask (the look bench). Nested calls for
+   * the same viewer go one deeper; the frame closes when `render` returns
+   * or throws, so none is ever left open. Here and not behind a capability
+   * because any render opens one: the render does not know what it will
+   * name.
    */
-  enterFrame(viewer: Stuff): void;
-  leaveFrame(viewer: Stuff): void;
+  inFrame<T>(viewer: Stuff, render: () => T): T;
 }
 
 export abstract class Stuff {

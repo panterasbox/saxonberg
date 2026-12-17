@@ -335,6 +335,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // `--anon` never introduces, and delivery is untouched here either
     // way: dropping a line by omission would unmask an anonymous author.
     if (opts?.anonymous !== true) this.introduceTo(speaker, audience);
+    // ⭐ A line signed with the name shows it on this channel: from now on
+    // a join or a login here may introduce the speaker (the owner's
+    // 2026-12-17 ruling; {@link introduceJoiner}).
+    if (!anonymous && MixinApi.isAcquaintance(speaker)) speaker.notePostedPlainly(channelId);
     const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
     const reactionScope = `channel:${channelId}`;
     // The speaker opens the line, so a handle reads with its capital
@@ -559,6 +563,17 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * channel muted, or not tuned in) exchanges nothing. Sourced `channel`,
    * no line and no event; only a MISSING name is written.
    *
+   * ⭐⭐ Two rules a post does not need (the owner's 2026-12-17 rulings),
+   * because here there is no line — the name is pushed, not read:
+   *   - no introduction crosses an ignore or a block in EITHER direction:
+   *     if a member ignores or blocks the joiner, neither learns the other
+   *     from the join;
+   *   - on a channel that permits anonymity, only a person who has posted
+   *     PLAINLY there is introduced (they have shown their name on it); a
+   *     participant who has only ever posted `--anon` is named to nobody.
+   *     A forbidding channel names everyone anyway, so it introduces as is.
+   *     (The fact is the introducer's — `AcquaintanceMixin.hasPostedPlainly`.)
+   *
    * The audience is the REGISTRY avatars (see {@link audienceFor}), so the
    * joiner is found in it by identity. NPCs are not in a channel's
    * audience, so they neither learn nor are learned here.
@@ -569,9 +584,11 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const audience = await this.audienceFor(channel);
     const self = audience.find((a) => a.getIdentityPath() === key);
     if (self === undefined) return;
-    this.introduceTo(self, audience);
+    const shownOn = channel.permitsAnonymity() ? channel.getPath() : undefined;
+    const apart = (a: Stuff, b: Stuff): boolean => this.shuns(a, b) || this.shuns(b, a);
+    this.introduceTo(self, audience.filter((m) => !apart(self, m)), shownOn);
     for (const member of audience) {
-      if (member !== self) this.introduceTo(member, [self]);
+      if (member !== self && !apart(self, member)) this.introduceTo(member, [self], shownOn);
     }
   }
 
@@ -599,14 +616,19 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * ⭐⭐ THE rule of who learns `introducer`'s name from a channel — a post,
    * a join and a login all ask it. Of `readers` (already the audience: may
    * read, tuned in, not muted), one who ignores or blocks the introducer
-   * learns nothing; the introducer's own setting, the name and the
-   * already-known check are {@link Acquaintance.introduceOnChannel}'s.
+   * learns nothing (a join drops the reverse too — {@link introduceJoiner});
+   * the introducer's own setting, the name and the already-known check are
+   * {@link Acquaintance.introduceOnChannel}'s.
    */
-  private introduceTo(introducer: Stuff, readers: readonly Stuff[]): void {
+  private introduceTo(introducer: Stuff, readers: readonly Stuff[], onlyIfShownOn?: string): void {
     if (!MixinApi.isAcquaintance(introducer)) return;
-    introducer.introduceOnChannel(
-      readers.filter((r) => !(MixinApi.isContacts(r) && (r.ignores(introducer) || r.blocks(introducer)))),
-    );
+    const admitted = readers.filter((r) => !this.shuns(r, introducer));
+    introducer.introduceOnChannel(admitted, onlyIfShownOn === undefined ? undefined : { onlyIfShownOn });
+  }
+
+  /** Does `who` ignore or block `other`? */
+  private shuns(who: Stuff, other: Stuff): boolean {
+    return MixinApi.isContacts(who) && (who.ignores(other) || who.blocks(other));
   }
 
   // --- Lifecycle: light / promote / anonymity -----------------------

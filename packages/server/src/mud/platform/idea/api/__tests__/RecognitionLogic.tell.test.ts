@@ -34,7 +34,8 @@ import { VisionModality } from '../../modalities/VisionModality';
 import Clade from '../../species/Clade';
 import AnimalKind from '../../species/Animal';
 import PlantKind from '../../species/Plant';
-import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { DiagnosticApi } from '../../../../api/diagnostics';
 import { buildModality } from '../../../../lib/perception/modalities/__tests__/test-helpers';
 import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { CompetenceBandName } from '../../../../lib/advancement/CompetenceBand';
@@ -301,5 +302,116 @@ describe('nothing to tell', () => {
     vi.spyOn(MixinApi, 'isPersona').mockImplementation((s: Stuff) => s === stranger);
     const { bobalu } = bar(stranger);
     expect(bobalu.introduceOther(stranger)).toMatchObject({ ok: false, reason: 'introduce-not-known' });
+  });
+});
+
+/**
+ * ⭐ A told RUNG teaches (species finalize, audit 6): *that's something like
+ * a cat* is a floor under the listener's read, never dropped — and never a
+ * ceiling over a read of their own that goes deeper.
+ */
+describe('a told rung', () => {
+  /** `blind` cannot make out detail — the marks every rung here asks. */
+  function dim(blind: Stuff): void {
+    vi.spyOn(VisionModality.prototype, 'canSee').mockImplementation(
+      (viewer: Stuff, _target: Stuff, detail?: string) => !(viewer === blind && detail === 'detail'),
+    );
+  }
+
+  it('⭐ a listener who read the floor now reads the told rung', () => {
+    const beast = creature();
+    const { bobalu, iffy } = bar(beast, 'untrained');
+    dim(iffy);
+    expect(beast.describeFor(iffy)).toBe('some small animal');
+    bobalu.pointOut(beast);
+    expect(iffy.recall(RECOGNITION, beast.getIdentityPath()!)?.payload.believedKind).toBe(P.procyonidae);
+    expect(beast.describeFor(iffy)).toBe('something like a cat');
+    expect(beast.rungFor(iffy)?.node).toBe(P.procyonidae);
+  });
+
+  it('a listener whose own read goes deeper keeps it', () => {
+    const beast = creature();
+    const { bobalu } = bar(beast, 'untrained');
+    const mara = person('Mara', 'novice');
+    ContainmentApi.move(mara, bobalu.getContainer() as never);
+    bobalu.pointOut(beast);
+    expect(mara.recall(RECOGNITION, beast.getIdentityPath()!)?.payload.believedKind).toBe(P.procyonidae);
+    expect(beast.describeFor(mara)).toBe('a lambret');
+  });
+});
+
+/**
+ * ⭐ The belief writers are gated (species finalize, audit 4): what a record
+ * says beside the name — how it was learned, who told it, what kind — is
+ * evidence, and no script may forge it.
+ */
+describe('the belief writers are gated', () => {
+  it('⭐ a script cannot write a told record', () => {
+    const pilot = creature('Pilot', 'male');
+    const { bobalu, iffy } = bar(pilot);
+    expect(() => iffy.learnIdentityOf(pilot, 'Rex', { learned: 'told', toldBy: bobalu, believedKind: P.lambret })).toThrow();
+    expect(iffy.recall(RECOGNITION, pilot.getIdentityPath()!)).toBeNull();
+  });
+
+  it('⭐ a script cannot tell around for somebody else', () => {
+    const pilot = creature('Pilot', 'male');
+    const { bobalu } = bar(pilot);
+    expect(() =>
+      Stuff._recognitionFace()!.tellAround(bobalu, pilot, { name: 'Rex', believedKind: P.lambret }, true),
+    ).toThrow();
+  });
+
+  it('⭐ a script cannot claim a sighting', () => {
+    const beast = creature();
+    const { iffy } = bar(beast);
+    expect(() => iffy.noteSeen([beast])).toThrow();
+    expect(iffy.recall(IDENTIFICATION, P.lambret)).toBeNull();
+  });
+});
+
+/**
+ * ⭐ The realm's known-by-sight list (species finalize, audit 5): a FAILED
+ * read is never kept — said once, retried after a short wait — and a write
+ * of the list (the kind's service `forget`) reads it again.
+ */
+describe("the realm's known-by-sight list", () => {
+  const LIST = { getData: () => ({ knows: [P.mammalia, P.procyonidae] }) } as never;
+  const asStore = <T,>(fn: () => T): T => asModule('/platform/idea/api/DocumentLogic#DocumentLogic', fn);
+
+  it('⭐ a failed read is not kept: said once, retried after the wait, forgotten on a write', async () => {
+    const face = Stuff._recognitionFace() as unknown as { forget(): void; warmRungRead(): Promise<void> };
+    const beast = creature();
+    const { iffy } = bar(beast);
+    const said = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const read = vi.spyOn(DocumentApi, 'read').mockRejectedValue(new Error('not there yet'));
+    asStore(() => face.forget());
+    await face.warmRungRead();
+    expect(beast.describeFor(iffy)).toBe('some small animal');
+    await face.warmRungRead(); // inside the wait: no second read
+    expect(read).toHaveBeenCalledTimes(1);
+    now += 61_000;
+    await face.warmRungRead(); // after it: read again, failing again — said once
+    expect(read).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(said).toHaveBeenCalledTimes(1));
+    read.mockResolvedValue(LIST);
+    now += 61_000;
+    await face.warmRungRead();
+    expect(beast.describeFor(iffy)).toBe('something like a cat');
+    // A write of the list reads it again at once.
+    read.mockResolvedValue({ getData: () => ({ knows: [P.mammalia] }) } as never);
+    asStore(() => face.forget());
+    await face.warmRungRead();
+    expect(read).toHaveBeenCalledTimes(4);
+    expect(beast.describeFor(iffy)).toBe('a mammal');
+    read.mockResolvedValue(LIST);
+    asStore(() => face.forget());
+    await face.warmRungRead();
+  });
+
+  it('only the document store may make it forget', () => {
+    const face = Stuff._recognitionFace() as unknown as { forget(): void };
+    expect(() => face.forget()).toThrow();
   });
 });

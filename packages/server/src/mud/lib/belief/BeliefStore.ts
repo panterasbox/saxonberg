@@ -248,6 +248,26 @@ export interface BeliefPayload {
  */
 export type LearnedHow = 'met' | 'told' | 'channel';
 
+/** The perception logic singleton's module — the look that teaches. */
+const PERCEPTION_LOGIC = '/platform/idea/api/PerceptionLogic#PerceptionLogic';
+
+/**
+ * Who may write a recognition record (species finalize) — see
+ * {@link BeliefStore.learnIdentityOf}.
+ */
+const LEARN_IDENTITY_WRITERS = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromMixin(Mixins.Acquaintance),
+      SecurityPolicies.FromMixin(Mixins.Bonded),
+    ),
+    SecurityPolicies.SelfSubject(0),
+  ),
+  SecurityPolicies.FromModule('/platform/idea/api/RecognitionLogic#RecognitionLogic'),
+  SecurityPolicies.FromModule(PERCEPTION_LOGIC),
+);
+
 /** What {@link BeliefStore.learnIdentityOf} is told beside the name (species W6). */
 export interface LearnIdentityOptions {
   /** How the name was learned. Absent: `met` (face to face). */
@@ -897,15 +917,21 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * Learn (or overwrite) who `subject` IS to this viewer (was
      * `RecognitionApi.learnIdentity` — the OO sweep). `name = null`
-     * records a sighting without a name. Sealed; ungated (P5 parity —
-     * the writers span introduce, dialogue auto-introduce and content
-     * effects, principals no FromX policy can enumerate).
+     * records a sighting without a name. Sealed, and ⭐ gated to its
+     * writers (species finalize): what it is told beside the name —
+     * `learned`, `toldBy`, `believedKind` — is evidence, so no script may
+     * write it. The viewer itself (a sighting); a subject making ITSELF
+     * known (`AcquaintanceMixin` — an introduction, a channel's; a kept
+     * animal named before witnesses, `BondedMixin`); and the two logic
+     * singletons that tell and observe (recognition's `tellAround`,
+     * perception's `observe`).
      *
      * ⭐ species W6: a NAME carries how it was learned (`opts.learned`,
      * `met` by default) and, when told, who told it; a told kind rides
      * beside it. A channel learning never overwrites a meeting — one post
      * read must not undo having met somebody.
      */
+    @CallSecurity(LEARN_IDENTITY_WRITERS)
     @Final
     @Unshadowable
     public learnIdentityOf(subject: Stuff, name: string | null, opts?: LearnIdentityOptions): void {
@@ -955,7 +981,8 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
     }
 
-    /** See {@link BeliefStore.noteSeen}. */
+    /** See {@link BeliefStore.noteSeen}. ⭐ Gated to the look that sees (perception's `observe`). */
+    @CallSecurity(SecurityPolicies.FromModule(PERCEPTION_LOGIC))
     @Final
     @Unshadowable
     public async noteSeen(targets: readonly Stuff[]): Promise<void> {

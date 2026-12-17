@@ -1,9 +1,11 @@
 /**
  * TestHarnessCompetenceController — `testharness competence <body>
- * <discipline> <band>` — stage a body's band in one Discipline as `claim`
- * evidence, the rows a dossier writes (species W5: the staged natural
- * historian who names a lambret untold). IO only; the logic judges the
- * body, the Discipline and the band (over {@link TestHarnessControllerBase}).
+ * <discipline> <band>` — stage a body's band in one Discipline as deeds:
+ * the run of exercises that band asks, recorded through the exercise door
+ * and appended to what the body has (species W5: the staged natural
+ * historian who names a lambret untold; only a dossier writes `claim`
+ * rows). IO only; the logic judges the body, the Discipline and the band
+ * (over {@link TestHarnessControllerBase}).
  */
 
 import type { CommandContext } from '../../../../../api/command';

@@ -133,6 +133,9 @@ export const SPECIES_SEED_ARCHETYPE = 'species';
  */
 const SPECIES_SEED_SETTLED = new Set<string>();
 
+/** A seed being written now, by identity — a concurrent mint waits on it. */
+const SPECIES_SEED_IN_FLIGHT = new Map<string, Promise<void>>();
+
 /* ────────── the estimator + mint path (module-private) ────────── */
 
 /** Persistence is a no-op unless Mongo is connected (tests, pre-boot). */
@@ -486,12 +489,22 @@ export function DispositionedMixin<TBase extends MixinConstructor>(
       if (!temperament.length || !active()) return;
       const ownerId = ownerKey(this as unknown as Stuff);
       if (!ownerId || SPECIES_SEED_SETTLED.has(ownerId)) return;
-      SPECIES_SEED_SETTLED.add(ownerId);
-      const existing = await this.dispositionEntries();
-      if (existing.some((e) => e.kind === 'claim' && e.archetype === SPECIES_SEED_ARCHETYPE)) return;
-      await this.seedTraitClaims(
-        temperament.map((s) => ({ ...s, archetype: SPECIES_SEED_ARCHETYPE })),
-      );
+      // Two copies minting at once share one read and one write.
+      const inFlight = SPECIES_SEED_IN_FLIGHT.get(ownerId);
+      if (inFlight !== undefined) return inFlight;
+      const seeding = (async () => {
+        const existing = await this.dispositionEntries();
+        if (!existing.some((e) => e.kind === 'claim' && e.archetype === SPECIES_SEED_ARCHETYPE)) {
+          await this.seedTraitClaims(
+            temperament.map((s) => ({ ...s, archetype: SPECIES_SEED_ARCHETYPE })),
+          );
+        }
+        // ⭐ Settled only once the seed is WRITTEN (or found written): a
+        // failed write leaves it unsettled, so the next mint tries again.
+        SPECIES_SEED_SETTLED.add(ownerId);
+      })().finally(() => SPECIES_SEED_IN_FLIGHT.delete(ownerId));
+      SPECIES_SEED_IN_FLIGHT.set(ownerId, seeding);
+      return seeding;
     }
   }
   return DispositionedMixin;

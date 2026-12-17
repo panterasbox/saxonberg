@@ -82,7 +82,7 @@ the dumb store.
 > `kindFor`) now lives on the **`Stuff` base**
 > (every thing can be asked what a viewer calls it; the no-face fallback
 > is `getPresentation()`), forwarding to a **registered recognition
-> face** — the ungated `RecognitionLogic` singleton at
+> face** — the `RecognitionLogic` singleton at
 > `/platform/idea/api/recognition`, wired by
 > `BootstrapManager.installFrameworkWiring` via
 > `Stuff._registerRecognitionFace` (a lazy resolver, so the root `Stuff`
@@ -168,6 +168,19 @@ can't diverge.
 single identity-learning sink (non-null name = introduction; null = a bare
 sighting). All triggers funnel through it.
 
+⭐ **It is gated to its writers** (species finalize): what a record says
+beside the name — `learned`, `toldBy`, `believedKind` — is evidence, and
+no script may forge it. The policy admits the viewer itself (a sighting in
+`learnSurroundings`); a subject making ITSELF known (`FromMixin`
+`AcquaintanceMixin` or `BondedMixin`, with `SelfSubject(0)` — an
+introduction, a channel's, a kept animal named before witnesses); and the
+two logic singletons that tell and observe (`RecognitionLogic`'s
+`tellAround`, `PerceptionLogic`'s `observe`). `noteSeen` is gated to
+`PerceptionLogic` alone, and the recognition face's `tellAround` to an
+acquaintance telling as itself (`AllOf(FromMixin(AcquaintanceMixin),
+SelfSubject(0))`). A test writes a record as the logic would:
+`asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', …)`.
+
 - **`introduce`** (`cmd/social/introduce.yaml` +
   `IntroduceController`): a social act, afforded by `AcquaintanceMixin` (on every
   Character; *making yourself, others and what you know known to
@@ -191,7 +204,12 @@ sighting). All triggers funnel through it.
   some kind of lizard."*, *"That's Pilot."*), and every PERSON who
   perceives the teller holds a `told` record sourced to them
   (`learnIdentityOf(… { learned: 'told', toldBy, believedKind })`), true or
-  not — an animal with a belief store hears it and learns nothing. The
+  not — an animal with a belief store hears it and learns nothing. ⭐ A
+  told RUNG (*"That's something like a cat."*) teaches too: it is a floor
+  under the listener's read, never dropped — a listener who could make out
+  only *some small animal* now reads the told rung — and never a ceiling:
+  one whose own read resolves a kind under it keeps their own. A told
+  species is read as told (D12 step 2). The
   subject binds only a body that perceives (`requires: SensorMixin` — *the
   rose isn't a creature*); nothing to tell refuses `point-not-known`.
 - **Auto-introduce** (the dialogue build's ambient trigger): the shared
@@ -208,7 +226,9 @@ sighting). All triggers funnel through it.
   call `AcquaintanceMixin.introduceOnChannel`, by each introducer's
   `social.autoIntroduceChannels`, sourced `learned: 'channel'` — never
   over a `met` or `told` record, and a reader who ignores or blocks the
-  introducer learns nothing. A channel-only name still leaves the person a
+  introducer learns nothing (a join or a login crosses no ignore or block
+  in EITHER direction, and on a channel that permits anonymity introduces
+  only people who have posted plainly there). A channel-only name still leaves the person a
   stranger to the *strangers* rule (`metInPerson`). Leaving a channel
   unlearns nothing. The rule and its costs: [chat.md](./chat.md)
   § Introductions.
