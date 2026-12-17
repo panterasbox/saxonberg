@@ -19,7 +19,7 @@
  * Where it stands: the testbed (`/world/testbed`) wherever the scaffold has
  * the feature; the Buttonwood (`saxonberg`, the launch world's coffee house)
  * for step 1's coffee; Nesbit's ferry on the reference world's estuary
- * (`test-fixtures`) for step 16's fare; Dave's Bar (`saxonberg-lounge`) for
+ * (`test-fixtures`) for step 16's fare; Dave's Bar (`panterasbox-lounge`) for
  * the tip jar.
  *
  * ⚠ Not driven over the wire, said so (unit-tested where the plan put them):

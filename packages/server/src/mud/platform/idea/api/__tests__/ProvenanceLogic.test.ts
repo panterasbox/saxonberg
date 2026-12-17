@@ -17,7 +17,9 @@ import AuthoringEvent from '../../../../lib/standing/AuthoringEvent';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
-import { asSystem } from '../../../../lib/security/__tests__/test-setup';
+import { asSystem, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { Idea } from '../../../../lib/stuff/Idea';
 import { SourceTreeApi } from '../../../../api/source-tree';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import { AccountLink } from '../../../../lib/identity/AccountLink';
@@ -65,6 +67,12 @@ afterEach(() => {
 });
 
 const PATH = '/world/lounge/painting';
+
+/** The standing ledger asking — the one caller `sharesOf`/`bindingsOf` admit. */
+function asStanding<T>(fn: () => Promise<T>): Promise<T> {
+  const standing = makeStuffAtPath(() => new Idea(), '/platform/idea/api/standing');
+  return ExecutionContextApi.runRoot(standing, 'test', fn, { acting: { system: 'test' } }) as Promise<T>;
+}
 const ALICE = '/platform/agent/Avatar/alice';
 const BOB = '/platform/agent/Avatar/bob';
 
@@ -145,7 +153,7 @@ describe('ProvenanceLogic.sharesOf (authorship from git, standing plan D30)', ()
     links();
     await seed(PATH, ALICE, 1000); // the authoring ledger does not override git
     // Each git share carries the commit the projection was read at (a receipt's card names it, W9).
-    expect(await ProvenanceApi.sharesOf(PATH)).toEqual([
+    expect(await asStanding(() => ProvenanceApi.sharesOf(PATH))).toEqual([
       { holder: WREN, weight: 4, commit: 'abc123' },
       { holder: '/platform/agent/Avatar/p9', weight: 1, commit: 'abc123' },
       { holder: 'git:pell@example.test', weight: 2, commit: 'abc123' },
@@ -156,8 +164,8 @@ describe('ProvenanceLogic.sharesOf (authorship from git, standing plan D30)', ()
     vi.spyOn(SourceTreeApi, 'readJsonResource').mockReturnValue(projectionFile as never);
     links();
     await seed('/test/place/sign', BOB, 1000);
-    expect(await ProvenanceApi.sharesOf('/home/alice/den')).toEqual([]);
-    expect(await ProvenanceApi.sharesOf('/test/place/sign')).toEqual([{ holder: BOB, weight: 1 }]);
+    expect(await asStanding(() => ProvenanceApi.sharesOf('/home/alice/den'))).toEqual([]);
+    expect(await asStanding(() => ProvenanceApi.sharesOf('/test/place/sign'))).toEqual([{ holder: BOB, weight: 1 }]);
   });
 
   it('⚠ no projection on this box: the authoring ledger alone, and a diagnostic says so', async () => {
@@ -166,7 +174,7 @@ describe('ProvenanceLogic.sharesOf (authorship from git, standing plan D30)', ()
     });
     const said = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
     await seed(PATH, ALICE, 1000);
-    expect(await ProvenanceApi.sharesOf(PATH)).toEqual([{ holder: ALICE, weight: 1 }]);
+    expect(await asStanding(() => ProvenanceApi.sharesOf(PATH))).toEqual([{ holder: ALICE, weight: 1 }]);
     await vi.waitFor(() => expect(said).toHaveBeenCalledTimes(1));
     expect(said.mock.calls[0]![0]).toMatchObject({ path: '/platform/idea/catalogue/AuthorshipProjection', severity: 'warning' });
   });
@@ -174,6 +182,6 @@ describe('ProvenanceLogic.sharesOf (authorship from git, standing plan D30)', ()
   it('a staged set comes first (a test world\'s)', async () => {
     vi.spyOn(SourceTreeApi, 'readJsonResource').mockReturnValue(projectionFile as never);
     ProvenanceApi.stageSharesForTest(PATH, [{ holder: 'git:juno@example.test', weight: 1 }]);
-    expect(await ProvenanceApi.sharesOf(PATH)).toEqual([{ holder: 'git:juno@example.test', weight: 1 }]);
+    expect(await asStanding(() => ProvenanceApi.sharesOf(PATH))).toEqual([{ holder: 'git:juno@example.test', weight: 1 }]);
   });
 });

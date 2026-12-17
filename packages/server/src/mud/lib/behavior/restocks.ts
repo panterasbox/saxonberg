@@ -76,7 +76,7 @@
  * the orders per beat (default 12); `board` the works board she posts
  * to, `bench` the receiving bench orders land on, and `reward` the
  * carriage the house pays for one delivered line, on top of the goods the
- * hauler fronts. The supplier is never config: it comes from each par
+ * hauler fronts — the row's own figure; with none she posts nothing. The supplier is never config: it comes from each par
  * line, and every line is ordered only as far as the house can fund it.
  */
 
@@ -104,12 +104,6 @@ import { CommandLineApi } from '../../api/command-line';
 const UNIT_WORD: Record<string, string> = { L: 'litres', kg: 'kilos', count: 'pieces' };
 
 const DEFAULT_BATCH = 12;
-/**
- * ⭐ The carriage the house pays for one delivered line, on top of the
- * goods at the supplier's posted prices (the hauler fronts the purchase
- * and is reimbursed on delivery). Authored per venue; this is the floor.
- */
-const DEFAULT_REWARD = 3;
 
 type Keeper = Stuff & Mobile & Containable & Container & CommandGiver;
 
@@ -199,15 +193,13 @@ export const brain = class {
     // ⭐⭐ **Order the shortfall; do not go and get it.** One posting per
     // short line, bounded by `batch`, funded by the house, landing on
     // the receiving bench.
+    // ⭐ The carriage is the row's (`reward`): the code has no figure of its
+    // own, so a duty that names none posts nothing, as one with no board.
     const boardPath = ctx.config.board;
     const benchPath = ctx.config.bench;
-    if (typeof boardPath === 'string' && typeof benchPath === 'string') {
-      await order(keeper, business, bySupplier, {
-        boardPath,
-        benchPath,
-        reward: positiveInt(ctx.config.reward, DEFAULT_REWARD),
-        batch,
-      });
+    const reward = positiveInt(ctx.config.reward, 0);
+    if (typeof boardPath === 'string' && typeof benchPath === 'string' && reward > 0) {
+      await order(keeper, business, bySupplier, { boardPath, benchPath, reward, batch });
     }
 
     // ⭐ **Receive.** Anything a hauler put on the bench is the bar's

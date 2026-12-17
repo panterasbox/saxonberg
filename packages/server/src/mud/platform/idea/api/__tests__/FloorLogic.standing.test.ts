@@ -357,7 +357,7 @@ describe('recuse and delegate — the acts (D38, D40)', () => {
   });
 });
 
-describe('`hold` ends a recusal (D38)', () => {
+describe('`hold` ends a recusal, `drop` does not (D38, the Votes Act 4.3)', () => {
   it('the same answer again is not refused while recused, and files an end', async () => {
     const bill = billOf(METHODS, [{ kind: 'recused', by: who('wren'), houses: ['labor'], atS: 5 }]);
     vi.spyOn(proto() as never, 'member' as never).mockImplementation((() => ({
@@ -382,5 +382,30 @@ describe('`hold` ends a recusal (D38)', () => {
     expect(await logic().hold('12', 'support')).toEqual({ ok: true, reason: 'floor-supported', facts: { n: 12 } });
     expect(cast).not.toHaveBeenCalled();
     expect(append.mock.calls[0]![2]).toEqual([{ kind: 'recused', by: who('wren'), houses: [], atS: WEEK }]);
+  });
+
+  it('⭐ `drop` holds no position, so a recusal stands (the Votes Act 4.3); with nothing to drop it is refused', async () => {
+    const bill = billOf(METHODS, [{ kind: 'recused', by: who('wren'), houses: ['labor'], atS: 5 }]);
+    vi.spyOn(proto() as never, 'member' as never).mockImplementation((() => ({
+      body: { getIdentityPath: () => who('wren') },
+      subject: who('wren'),
+      homeKey: 'wren-1',
+      compact: true,
+      playerIds: ['wren-1'],
+      accountKey: 'account:wren',
+    })) as never);
+    vi.spyOn(proto() as never, 'body' as never).mockImplementation((async () => COMPACT) as never);
+    vi.spyOn(proto() as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
+    vi.spyOn(proto() as never, 'onFloorTyped' as never).mockImplementation((async () => ({ kind: 'on-the-floor', n: 12, vote: 9 })) as never);
+    vi.spyOn(proto() as never, 'billNumbered' as never).mockImplementation((async () => bill) as never);
+    vi.spyOn(proto() as never, 'written' as never).mockImplementation((() => {}) as never);
+    vi.spyOn(proto() as never, 'arm' as never).mockImplementation((() => {}) as never);
+    vi.spyOn(proto() as never, 'nextDeadline' as never).mockImplementation((async () => null) as never);
+    const append = vi.spyOn(proto() as never, 'append' as never).mockImplementation((async () => bill) as never);
+    vi.spyOn(VoteApi, 'drop').mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect(await logic().drop('12')).toEqual({ ok: true, reason: 'floor-dropped', facts: { n: 12 } });
+    expect(append).not.toHaveBeenCalled();
+    expect((await logic().drop('12')).reason).toBe('floor-no-position');
+    expect(append).not.toHaveBeenCalled();
   });
 });

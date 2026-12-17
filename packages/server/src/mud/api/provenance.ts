@@ -157,8 +157,11 @@ export class ProvenanceApi {
    * an in-game commit by its player, and an unlinked email as
    * `git:<email>`; else the path's author of record (`authorOf`) at weight
    * 1; else none. A path under `/home/` is unreleased and credits nobody.
-   * Authorship is public: ungated.
+   * ⚠ Gated to the standing ledger: a share names its holder raw (an
+   * identity path, `git:<email>`), and the ledger alone words it for a
+   * reader (`nameOfHolder`).
    */
+  @CallSecurity(SecurityPolicies.FromTemplate('/platform/idea/api/standing'))
   public static async sharesOf(path: string): Promise<CreditShare[]> {
     return logic().sharesOf(path);
   }
@@ -168,8 +171,9 @@ export class ProvenanceApi {
    * it (standing plan D28–D30): each binding from `pnpm gen:authorship`'s
    * projection, its git identities resolved as {@link sharesOf} resolves a
    * row's. Empty when the clause is bound nowhere or the box has no
-   * projection. Authorship is public: ungated.
+   * projection. ⚠ Gated to the standing ledger, as {@link sharesOf} is.
    */
+  @CallSecurity(SecurityPolicies.FromTemplate('/platform/idea/api/standing'))
   public static async bindingsOf(clause: string): Promise<ClauseBinding[]> {
     return logic().bindingsOf(clause);
   }

@@ -748,7 +748,9 @@ export class FloorLogic extends ApiLogic {
     if (outside !== null) return outside;
     const answer = side === 'support' ? 1 : 2;
     const held = (await VoteApi.positionsOf(onFloor.vote)).find((p) => p.subject === member.subject);
-    // ⭐ D38: holding a position ends a recusal — the same answer again included.
+    // ⭐ D38, the Votes Act 4.3: holding a position again ends the recusal
+    // — a position is held in every house at once, so in every house it
+    // names; the same answer again included.
     const recused = await this.isRecused(body, onFloor.n, member.subject);
     if (held?.answer === answer && !recused) {
       return this.no(side === 'support' ? 'floor-already-support' : 'floor-already-oppose', { n: onFloor.n });
@@ -778,11 +780,10 @@ export class FloorLogic extends ApiLogic {
     if (onFloor.kind === 'refused') return onFloor.answer;
     const refused = await this.admission(body, member, null);
     if (refused !== null) return refused;
-    // ⭐ D38: `bill drop` also ends a recusal (the requirements' sheet).
-    const recused = await this.isRecused(body, onFloor.n, member.subject);
+    // ⭐ The Votes Act 4.3: only holding a position again in a house ends a
+    // recusal there — dropping one holds none, so a recusal stands (W10-5).
     const dropped = await VoteApi.drop(onFloor.vote);
-    if (!dropped && !recused) return this.no('floor-no-position', { n: onFloor.n });
-    if (recused) await this.endRecusal(body, onFloor.n, member.subject);
+    if (!dropped) return this.no('floor-no-position', { n: onFloor.n });
     this.written(body);
     this.arm(body, await this.nextDeadline(body));
     return this.yes('floor-dropped', { n: onFloor.n });

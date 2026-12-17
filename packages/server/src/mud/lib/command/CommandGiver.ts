@@ -46,6 +46,7 @@ import {
 } from '../../api/command';
 import { PerceptionApi } from '../../api/perception';
 import { MqlApi } from '../../api/mql';
+import type { MqlManyResult, MqlOneResult } from '../../api/mql';
 import { MessageApi } from '../../api/message';
 import { PromptApi, PromptCancelledError } from '../../api/prompt';
 import type { EnvelopeTemplate } from '@saxonberg/types';
@@ -459,13 +460,15 @@ function runDetachedBody(
  * recorded unless the root is a genuine player command's — the note is a
  * frame walk and nothing more on any other.
  */
-function notePlay(context: CommandContext, model: CommandModel): void {
+function notePlay(context: CommandContext, model: CommandModel, command: CommandDefinition): void {
   const place = context.location;
   if (place) ExecutionContextApi.notePresence('place', place.getTemplatePath() ?? '');
-  for (const value of Object.values(model)) {
-    // A bound object arrives as itself, or as the binder's result (`stuff`: one, or the list).
-    const bound = value instanceof Stuff || value === null || typeof value !== 'object' ? value : (value as { stuff?: unknown }).stuff;
-    for (const v of Array.isArray(bound) ? bound : [bound]) {
+  for (const name of command.getObjectFieldNames(model.subcommand)) {
+    // An object slot binds the thing itself, or the binder's result (`stuff`: one, or the list) — the view's own type says so.
+    const value = model[name] as Stuff | MqlOneResult | MqlManyResult | undefined;
+    if (value === undefined) continue;
+    const bound = value instanceof Stuff ? [value] : Array.isArray(value.stuff) ? value.stuff : [value.stuff];
+    for (const v of bound) {
       if (v instanceof Stuff) ExecutionContextApi.notePresence('thing', v.getTemplatePath() ?? '');
     }
   }
@@ -2108,7 +2111,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
         });
         return;
       }
-      notePlay(context, model);
+      notePlay(context, model, command);
       // Async: spawn the controller body detached (a fresh root frame,
       // NOT awaited) so the giver's input chain frees at accept-time.
       // The detached run owns firing the single (late) dispatch-response

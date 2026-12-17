@@ -12,8 +12,7 @@ description: "The legislature's bills: the docket, one bill, a draft, filing, a 
 help: |
   Bills are how the Compact's law changes. Every member sits in all three
   houses — the Capital House, the Labor House and the Consumer House — and
-  a position on a bill weighs your standing in each, growing the longer
-  you hold it.
+  each house counts a position on a bill by the method its law sets.
 
   `bill` — the docket: the bills seeking a second, the bills on the floor
   (each house's stand), the bills passed and awaiting the Prime Minister,
@@ -38,7 +37,7 @@ help: |
 
   `bill recuse <n> [<house>…]` — no position in those houses (all three
   when none named); counted toward neither test; shown as recused with
-  your stake. `bill drop <n>` clears it.
+  your stake. Holding a position again ends it.
 
   `bill delegate <who> [<house>…]` — on bills where you hold no position,
   your position follows theirs, house by house; your own position always
@@ -147,7 +146,7 @@ subcommands:
   recuse:
     agents: refused
     controller: /platform/idea/cmd/governance/bill/BillRecuseController
-    description: "No position in those houses (all three when none named); counted toward neither test; shown as recused with your stake; `bill drop <n>` clears it"
+    description: "No position in those houses (all three when none named); counted toward neither test; shown as recused with your stake; holding a position again ends it"
     args:
       - name: which
         type: string

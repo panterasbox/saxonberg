@@ -1957,7 +1957,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
       return {
         ok: true,
         lines: [
-          `Reversed: ${unitWords(-pledge.units)} from ${line.display || line.holder || 'someone'}'s line ${refOf(n, line.stock ?? 'labor')} of ${line.day} (the platform reference ${reference}).`,
+          `Reversed: ${unitWords(-pledge.units)} from ${line.display || (await nameOfHolder(fold, line.holder, undefined))}'s line ${refOf(n, line.stock ?? 'labor')} of ${line.day} (the platform reference ${reference}).`,
           'Both lines stay on the ledger.',
         ],
       };
@@ -1998,8 +1998,9 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
         by: hands,
       });
     }
-    // As the ledger lists the holder (the name they gave under) — never the character behind a platform handle.
-    const who = line.display || line.holder || 'someone';
+    // As the ledger lists the holder (the name they gave under) — never the
+    // character behind a platform handle, and never a raw identity or id.
+    const who = line.display || (await nameOfHolder(fold, line.holder, undefined));
     const service = SERVICE_WORDS[line.source?.service ?? ''] ?? line.source?.service ?? 'the platform';
     return {
       ok: true,

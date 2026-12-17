@@ -1223,8 +1223,10 @@ literals, listed above) in W4.
 - **Build decision W10-4 — the stamp carries numbers, not keys** (`{citation, version, kind, headFloor,
   delegationCap}`), so a bill keeps the head floor and cap it opened under, not only the method's name.
 - **Build decision W10-5 — recusal is `recused {by, houses, atS}`, the latest per member wins**; a second recusal
-  unions its houses; `hold` (the same answer included — it is no longer refused while recused) and `drop` (even with no
-  position) file one with no houses. A recusal applies to an unstamped bill too — it is the member's own act; the head
+  unions its houses; `hold` (the same answer included — it is no longer refused while recused) files one with no houses
+  (a position is held in every house at once). ⚠ Revised at the finalize fix batch: `drop` no longer ends a recusal —
+  the Votes Act 4.3 says only holding a position again in that house does, and the code follows the law (`bill`'s
+  help says so). A recusal applies to an unstamped bill too — it is the member's own act; the head
   test and delegation need the stamp (D37).
 - **Build decision W10-6 — the delegation record is kind `delegation`** (`filed: body`, a growth-only ledger of
   `delegated`/`cleared` events, `wipedWithAccounts: true`) filed through `DocumentApi.fileInBody` at
@@ -1708,6 +1710,21 @@ files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge
   `findByTemplatePath` → a `Place` → `presentationPhrase().definite()`), else its row as before — so the content
   receipt reads *The Pantera's Box Lounge* while the lounge is loaded. Three lines; a place not loaded keeps the
   row's *The Lounge*.
+- **Build decision F-1 (finalize fix batch) — a report pays its resolver once**: only the report's FIRST answer (the
+  lowest-numbered act, mode or resolution referring to it) tells the ledger; a report the resolver filed pays nothing.
+  The fact keeps the resolving entry's number as its act, because finality (a hold, its case) is that entry's.
+- **Build decision F-2 — a lift found on read reverses the act's Play** as the court's word does: `reconcile` reads the
+  lifted entries' `actId` off the moderation record and runs `reversePlayOf`.
+- **Build decision F-3 — an access-token act is never marked played** (`markRootPlayed` asks `getActingAgent()`), so it
+  notes no presence and no clause; a law clause is counted noted for its root only once `notePresence` recorded it.
+- **Build decision F-4 — `ProvenanceApi.sharesOf`/`bindingsOf` are gated to the standing ledger**
+  (`FromTemplate('/platform/idea/api/standing')`); `flushPlay` to the shutdown root (`SystemRootOf('shutdown')`, run by
+  `AppBootstrap.shutdown` through `runAsSystem`); unlinking is one route, `POST /auth/:provider/unlink`, for every
+  provider name (the last login link still refused).
+- **Build decision F-5 — the restock carriage is the duty row's** (`reward:`); the brain has no figure, and a duty
+  naming none posts nothing. The sugar house's row states the 3 it used to get from the code.
+- **Build decision F-6 — `whoSets` answers the law** (*"the law's — the Standing Act, S.1"*) for a key the law sets and
+  delegates to no seat.
 
 **≈ 70 agent hours to code-complete, 14 waves** (the requirements estimated ~13).
 

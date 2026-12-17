@@ -1,7 +1,7 @@
 /**
  * StandingApi — standing, for every chamber (the owner, 2026-12-11: *"standing
- * is standing"*). Renamed from `InfluenceApi`; `ConsumerApi`, `ProducerApi`
- * and `CapitalApi` were folded in.
+ * is standing"*). Renamed from `InfluenceApi`, with the producer and
+ * capital Apis folded in.
  *
  * Three things live here, and only here:
  *
@@ -71,9 +71,9 @@ export type { Stock, ReceiptFrame };
  * person does, shown on the account's Compact character. `character` stays
  * in the vocabulary for a stock that is one body's own — none today.
  *
- * ⚠ This is **vocabulary, not arithmetic.** Declaring that producer is
- * account-level says nothing about how an account's figure is derived
- * from its characters' — that is an open design question (see
+ * An account's figure is never summed from its characters': each line is
+ * written once, to the account (its holder answers to the account's
+ * Compact character), and a body reads it there (see
  * {@link StandingApi.standingForHost}).
  */
 export type StandingLevel = 'account' | 'character';
@@ -739,8 +739,10 @@ export class StandingApi {
 
   /**
    * Keep every open play bucket now (D8) — a graceful shutdown's, so the
-   * last minutes of play are not lost. Changes no bucket's span.
+   * last minutes of play are not lost. Changes no bucket's span. Gated to
+   * the shutdown root: the one caller is `AppBootstrap.shutdown`.
    */
+  @CallSecurity(SecurityPolicies.SystemRootOf('shutdown'))
   public static async flushPlay(): Promise<number> {
     return playLog().flush();
   }

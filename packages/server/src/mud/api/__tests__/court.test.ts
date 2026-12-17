@@ -566,6 +566,8 @@ describe('what a resolution earns — the record says when it is final (standing
   it('⭐ an act answering a report reports it resolved: a hold pledged, an eject final; the court settles the hold', async () => {
     const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(1);
     const settled = vi.spyOn(StandingApi, 'settled').mockResolvedValue();
+    // The two reports the acts answer (someone else filed them — a resolver's own report pays nothing).
+    for (const n of [90, 91]) col('moderation_events').push({ _id: `report-${n}`, n, kind: 'report', node: 'realm', actorPlayerId: 'reporter-1' });
     const held = (await as(constable, () =>
       ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '3d', rule: 1, propose: '30d', refers: 90 }),
     )) as ActDone;

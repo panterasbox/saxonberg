@@ -180,9 +180,7 @@ export class AuthRoutes {
 
     // ---- Unlinking (authenticated POST, no OAuth) -------------------
 
-    AuthRoutes.setupUnlinkRoute(app, 'google');
-    AuthRoutes.setupUnlinkRoute(app, 'twitch');
-    AuthRoutes.setupUnlinkRoute(app, 'kick');
+    AuthRoutes.setupUnlinkRoute(app);
 
     // Check authentication status
     app.get('/auth/status', async (req: Request, res: Response) => {
@@ -561,16 +559,25 @@ export class AuthRoutes {
   }
 
   /**
-   * Wire `POST /auth/{provider}/unlink` for one provider. Behind
-   * `requireAuthApi` (JSON 401 if unauthenticated). Deletes the account's
-   * link to that provider (its tokens with it). `only-provider` returns 409 with the
-   * invariant message; the others return 200.
+   * Wire `POST /auth/{provider}/unlink` for every provider an account can
+   * hold a link to — the bespoke three and every row (gitlab, youtube, …),
+   * by the link's own provider name, so a site no longer configured can
+   * still be let go. Behind `requireAuthApi` (JSON 401 if
+   * unauthenticated). Deletes the account's link to that provider (its
+   * tokens with it); a provider it holds no link to is `not-linked`.
+   * `only-provider` (the account's last way to sign in) returns 409 with
+   * the invariant message; the others return 200.
    */
-  private static setupUnlinkRoute(app: Express, provider: AuthProvider): void {
+  private static setupUnlinkRoute(app: Express): void {
     app.post(
-      `/auth/${provider}/unlink`,
+      '/auth/:provider/unlink',
       AuthMiddleware.requireAuthApi,
       (req: Request, res: Response) => {
+        const provider = String(req.params.provider ?? '');
+        if (!/^[a-z][a-z0-9-]{0,31}$/.test(provider)) {
+          res.status(404).json({ error: 'No such provider' });
+          return;
+        }
         const userId = (req.user as { id: string }).id;
         Backend.get().handleProviderUnlink(
           provider,

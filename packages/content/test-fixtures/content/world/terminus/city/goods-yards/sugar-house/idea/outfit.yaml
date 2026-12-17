@@ -41,6 +41,8 @@ data:
             shelf: /stuff/thing/fixture/fitting/table
             board: /trade/haulage/thing/works-board
             bench: /trade/haulage/thing/receiving-bench
+            # The carriage, 3 a run — the duty states it; the brain has none of its own.
+            reward: 3
     - key: hand
       hiring: on-the-spot
       noun: hand

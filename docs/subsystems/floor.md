@@ -213,7 +213,9 @@ standing week's units under the provisions this version changes against
 the law it amends (`StandingApi.stakes`, gated to `FloorLogic`; a version
 that changes no paying provision shows no stake). The latest recusal per
 member wins and a second one unions its houses; `bill hold` (the same
-answer included) and `bill drop` file one with no houses, ending it. A
+answer included) files one with no houses, ending it — a position is held
+in every house at once. `bill drop` holds no position, so it ends nothing
+(Votes Act 4.3: only holding a position again does). A
 recusal applies to an unstamped bill too. Voluntary today — the 20 %
 threshold (`votes.recusal.threshold`) binds from ratification and projects
 nothing. A recused Prime Minister wrote no ballot, so keeps the veto.

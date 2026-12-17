@@ -165,7 +165,7 @@ powers; the zorkmid rebalance; Pantera's Box Lounge.
 
 | command | what |
 |---|---|
-| **`bill recuse <n> [<house>…]`** | no position in those houses (all three when none named); counted toward neither test; shown as recused with your stake; `bill drop <n>` clears it |
+| **`bill recuse <n> [<house>…]`** | no position in those houses (all three when none named); counted toward neither test; shown as recused with your stake; ~~`bill drop <n>` clears it~~ holding a position again ends it (Votes Act 4.3 — revised at the finalize fix batch) |
 | **`bill delegate <who> [<house>…] [--in <body>]`** | on bills where you hold no position, your position follows theirs, house by house; your own position always overrides |
 | **`bill delegate --clear [<house>…]`** | end it |
 | **`bill delegates`** | whom you follow, and who follows you |

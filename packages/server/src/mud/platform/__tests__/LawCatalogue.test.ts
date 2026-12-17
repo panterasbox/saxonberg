@@ -281,6 +281,12 @@ describe("the law made live — projection and the config refusal", () => {
     expect(said).toEqual(["labor.bucketSeconds is set by law — the Standing Act, S.1. Amend the law to change it."]);
   });
 
+  it("⭐ whoSets answers the law for a key the law sets — never the Prime Minister's config", async () => {
+    await project();
+    expect(await AppApi.whoSets("labor.bucketSeconds")).toBe("the law's — the Standing Act, S.1");
+    expect(await AppApi.whoSets("an.open.key")).toBe("the Prime Minister's — `config`");
+  });
+
   it("a delegated dial is the seat's to set; a key no law sets is the open namespace", async () => {
     vi.spyOn(CompactApi, "holdsOffice").mockResolvedValue(true as never);
     vi.spyOn(ExecutionContextApi, "getActingAuthor").mockReturnValue({} as never);

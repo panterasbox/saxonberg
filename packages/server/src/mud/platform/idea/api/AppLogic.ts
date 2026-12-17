@@ -160,6 +160,9 @@ export class AppLogic extends ApiLogic {
   /** See {@link AppApi.whoSets}. */
   @CallSecurity(AppApiCallers)
   public async whoSets(key: string): Promise<string> {
+    // ⭐ A key the law sets and delegates to no seat is the law's (D3).
+    const law = await (await laws()).parameter(key);
+    if (law !== null && !law.isDelegated()) return `the law's — ${titleInSentence(law.getTitle())}, ${law.getProvision()}`;
     const tier = tierIndex().get(key) ?? 'B';
     if (tier === 'B') return "the Prime Minister's — `config`";
     const { CompactApi } = await import('../../../api/compact');

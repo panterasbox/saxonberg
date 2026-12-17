@@ -525,6 +525,22 @@ export class CommandDefinition {
   }
 
   /**
+   * The model fields this view binds to OBJECTS (`object` / `objects`
+   * slots) under `subcommand` — positionals, options in scope and payload
+   * — by field name: what a bound command touched (standing plan D7).
+   */
+  getObjectFieldNames(subcommand?: string): string[] {
+    const out: string[] = [];
+    const objectTyped = (type: string | undefined): boolean => type === 'object' || type === 'objects';
+    const args = subcommand !== undefined ? [...this.args, ...(this.subcommands[subcommand]?.args ?? [])] : this.args;
+    for (const a of args) if (objectTyped(a.type)) out.push(a.name);
+    for (const opts of [subcommand !== undefined ? this.getOptions(subcommand) : this.verbOptions, this.payload]) {
+      for (const def of Object.values(opts)) if (objectTyped(def.type)) out.push(def.field ?? optionFieldName(opts, def));
+    }
+    return out;
+  }
+
+  /**
    * Every mixin name a slot of this view `requires:` — positional args,
    * verb options, payload, and every subcommand's args and options — with
    * an alternation (`PumpableMixin|PumpSourceMixin`) and an all-of list

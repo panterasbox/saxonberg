@@ -313,7 +313,7 @@ export class AppBootstrap {
       // Keep the open play buckets (standing plan D8): the minutes of play
       // since each bucket opened are draw's raw facts, and a stop would
       // drop them.
-      await StandingApi.flushPlay();
+      await ExecutionContextApi.runAsSystem('shutdown', () => StandingApi.flushPlay());
     } catch (err) {
       console.error('AppBootstrap: play-bucket flush failed:', err);
     }
