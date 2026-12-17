@@ -920,16 +920,17 @@ closes, who doubles on the busy night, and who is sitting at the end of the rail
 The owner started the cast over: *"I'm gonna start completely over."* The old names (Mara, Remy, Sloane, Augie) are
 retired. Each bartender is called by species until named.
 
-| bartender | species (temperament seed, proposed) | gender | role |
+| bartender | species (temperament seed, from the species build) | gender | role |
 |---|---|---|---|
-| the dwarf | dwarf (Stubborn · Diligent · Fair) | woman | **head bartender; does the inventory** |
-| the catfolk | catfolk (Curious · Fickle · Bold) | man | |
-| the attuned-born | attuned-born (Compassionate · Shy) | woman | the attuned one, chosen *"to show off how the aether works"* |
-| the human | human (no lean) | woman | the second human, besides Dave |
-| the troll | troll (Patient · Calm · Trusting) | man | |
+| the dwarf | dwarf (Stubborn · Candid) | woman | **head bartender; does the inventory** |
+| the catfolk | catfolk (Curious · Aloof) | man | |
+| the attuned-born | attuned-born (Curious · Idealistic) | woman | the attuned one, chosen *"to show off how the aether works"* |
+| the human | human (Ambitious) | woman | the second human, besides Dave |
+| the troll | troll (Patient · Stubborn) | man | |
 
 - The gnome was dropped for the attuned-born.
-- The temperament seeds are proposals, waiting to be written into the species slate.
+- The temperament seeds are the species build's (build-1, `build/species`), which authors every species' seed at
+  valence 3. A bartender's own traits sit on top of the seed.
 
 **The attuned-born, worked out with the owner** (aether-devices § 12.1 and § 12.4 already answered it):
 - **Nobody runs apps in their head, and phones don't either.** Software runs at the Exchange's works, and a device is a
@@ -946,3 +947,17 @@ retired. Each bartender is called by species until named.
   other weekday obligations, maybe even another job. the weekend day shift is really its own little bubble in terms of
   people that frequent that shift."* She works the Saturday and Sunday opens, and those regulars know her and nobody
   else.
+
+### 3. Ages **[DECIDED — the owner, 2026-12-17]**
+
+Each age is scaled by the species' maximum lifespan (from the species build) into a **human-equivalent**, meaning the
+stage of life the person is at. This assumes every species ages at the same relative pace.
+
+| | age | lifespan max | human-equivalent | the point |
+|---|---|---|---|---|
+| **Dave** (human) | 62 | 120 | 62 | easing out; already slowly winding down (above) |
+| **the dwarf** | 150 | 400 | ~45 | in her prime; has tended bar longer than Dave has been alive, and he still treats her like the help |
+| **the human** | 41 | 120 | 41 | about 20 years behind bars; the weekday job and life are why she is only here on weekends |
+| **the attuned-born** | 31 | 120 | 31 | young enough for the night shift, old enough to be trusted with 3am problems |
+| **the troll** | 70 | 300 | ~28 | older than everyone but the dwarf in years, a young man in troll terms; "the kid," who remembers things from before the others were born |
+| **the catfolk** | 22 | 90 | ~29 | the youngest in years, still deciding what he will be |
