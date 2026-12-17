@@ -36,6 +36,7 @@ import { ModerationApi } from "../../api/moderation";
 import { EmploymentApi } from "../../api/employment";
 import { CourtApi } from "../../api/court";
 import { FloorApi } from '../../api/floor';
+import { ContractApi } from '../../api/contract';
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -1234,6 +1235,18 @@ export default abstract class Avatar extends AvatarBase {
             return [];
           });
     for (const notice of floor) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
+    // ⭐ A claim that lapsed while you were away (standing D23, R-G2), the
+    // court's told-once shape: the escrow went back, no harm done.
+    const lapses =
+      this.isGuest || identity === null
+        ? []
+        : await ContractApi.owedNotices(identity).catch((err: unknown) => {
+            console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
+            return [];
+          });
+    for (const notice of lapses) {
       MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
     // Whatever waited while you were gone (aether-devices D8).

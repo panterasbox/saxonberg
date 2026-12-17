@@ -63,7 +63,8 @@ function matches(
   d: Record<string, unknown>,
   q: Record<string, unknown>
 ): boolean {
-  return Object.entries(q).every(([k, v]) => d[k] === v);
+  // Mongo's array membership: `{ field: x }` matches a row whose `field` is an array holding x.
+  return Object.entries(q).every(([k, v]) => d[k] === v || (Array.isArray(d[k]) && !Array.isArray(v) && (d[k] as unknown[]).includes(v)));
 }
 
 /** Install the fake PM + reset the banking warm caches + a fixed clock. */

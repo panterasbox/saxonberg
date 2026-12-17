@@ -11,6 +11,11 @@
  *      `requires:`, not in a `package.json` dependency. The roster is a
  *      community's reading; a load-bearing pack that needed it would put
  *      a moral opinion in the water (the Nazi test, tropes slate § 3.10).
+ *   4. ⭐ Every law's schedule entry (`trope: { key, roster, version }`,
+ *      standing plan N13) names a trope its roster ships and pins that
+ *      trope's CURRENT digest — so a trope edited in the repo is adopted
+ *      by the law in the same change. (In a world, an edit the floor has
+ *      not adopted simply pays nothing; here the shipped pair must agree.)
  *
  *   tsx scripts/check-tropes.ts --lint
  */
@@ -26,8 +31,27 @@ const REPO_ROOT = join(MUD, '../../../..');
 const ROSTER = 'morality-commons';
 
 const problems: string[] = [];
+/** `<roster pack>|<key>` → the trope's digest, for rule 4. */
+const digests = new Map<string, string>();
 const parseTrope = TropeCatalogue.prototype.parse;
 const parseBeat = BeatCatalogue.prototype.parse;
+
+/** The pack a content file sits in (`packages/content/<pack>/…`). */
+function packOf(file: string): string {
+  return relative(CONTENT, file).split(/[\\/]/)[0] ?? '';
+}
+
+/** Every `trope:` schedule entry under a parsed law document, wherever it sits. */
+function scheduleEntries(node: unknown, out: Array<Record<string, unknown>> = []): Array<Record<string, unknown>> {
+  if (Array.isArray(node)) for (const n of node) scheduleEntries(n, out);
+  else if (node !== null && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      if (k === 'trope' && v !== null && typeof v === 'object' && !Array.isArray(v)) out.push(v as Record<string, unknown>);
+      else scheduleEntries(v, out);
+    }
+  }
+  return out;
+}
 
 /** Each pack's documents of one shipped dir: `<pack>/content/<dir>/*.yaml`. */
 function docsOf(dir: string): Array<{ file: string; path: string; root: string }> {
@@ -57,6 +81,7 @@ for (const b of docsOf('beats')) {
 for (const t of docsOf('tropes')) {
   try {
     const trope = parseTrope.call(Object.create(TropeCatalogue.prototype), YAML.parse(readFileSync(t.file, 'utf8')), t.path);
+    digests.set(`${packOf(t.file)}|${trope.key}`, trope.digest());
     // A step on a beat the kernel does not detect must be a beat some pack ships.
     for (const step of trope.plot) {
       if (!Object.prototype.hasOwnProperty.call(DETECTED_BEATS, step.beat) && !shippedBeats.has(step.beat)) {
@@ -89,10 +114,28 @@ for (const pack of readdirSync(CONTENT)) {
   }
 }
 
+// 4. Every schedule entry pins its trope's current digest.
+let pinned = 0;
+for (const l of docsOf('law')) {
+  for (const entry of scheduleEntries(YAML.parse(readFileSync(l.file, 'utf8')))) {
+    const key = String(entry.key ?? '');
+    const roster = String(entry.roster ?? '');
+    const digest = digests.get(`${roster}|${key}`);
+    const where = relative(REPO_ROOT, l.file);
+    if (digest === undefined) {
+      problems.push(`${where}: schedules '${key}', which ${roster || 'no roster'} does not ship`);
+    } else if (entry.version !== digest) {
+      problems.push(`${where}: '${key}' pins version ${String(entry.version ?? '(none)')}, but the trope reads ${digest} — adopt the edit in the law`);
+    } else {
+      pinned += 1;
+    }
+  }
+}
+
 if (problems.length > 0) {
   console.error(`check-tropes: ✗ ${problems.length} problem(s):\n`);
   for (const p of problems) console.error(`  ✗ ${p}`);
-  console.error("\n⭐ A trope or beat row must read as the installer reads it; an `assert` must name a shipped beat;\n  and the roster is a community's reading — nothing may require it.");
+  console.error("\n⭐ A trope or beat row must read as the installer reads it; an `assert` must name a shipped beat;\n  the roster is a community's reading — nothing may require it; and a law's schedule pins the digest of the trope it adopts.");
   process.exit(1);
 }
-console.log(`check-tropes: ✔ ${docsOf('tropes').length} tropes and ${shippedBeats.size} beats parse; every assert names a beat; nothing depends on ${ROSTER}.`);
+console.log(`check-tropes: ✔ ${docsOf('tropes').length} tropes and ${shippedBeats.size} beats parse; every assert names a beat; nothing depends on ${ROSTER}; ${pinned} schedule entries pin their trope's digest.`);

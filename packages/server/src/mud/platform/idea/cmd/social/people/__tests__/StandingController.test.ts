@@ -91,9 +91,10 @@ const NEWCOMER: StandingReadout = {
     { chamber: 'make', band: 'dormant', units: 0, figures: 'Make   dormant    0' },
     { chamber: 'fund', band: 'dormant', units: 0, figures: 'Fund   dormant    0' },
   ],
-  play: { membership: 10, places: 2 },
+  play: { membership: 10, places: 2, debt: 0 },
   shownOn: 'Wren',
 };
+const NEWCOMER_PLAY = NEWCOMER.at === 'here' ? NEWCOMER.chambers : [];
 
 describe('StandingController render (the requirements\' transcript)', () => {
   it('⭐ the logic lays the figures out in the transcript\'s columns', async () => {
@@ -118,8 +119,13 @@ describe('StandingController render (the requirements\' transcript)', () => {
   });
 
   it('membership alone: the places clause is not said', async () => {
-    const body = await run({ ...NEWCOMER, chambers: [{ chamber: 'play', band: 'emerging', units: 10, figures: 'Play   emerging  10' }, ...NEWCOMER.chambers.slice(1)], play: { membership: 10, places: 0 } });
+    const body = await run({ at: 'here', shownOn: 'Wren', chambers: [{ chamber: 'play', band: 'emerging', units: 10, figures: 'Play   emerging  10' }, ...NEWCOMER_PLAY.slice(1)], play: { membership: 10, places: 0, debt: 0 } });
     expect(body.split('\n')[0]).toBe('Play   emerging  10   — you hold 10 by membership.');
+  });
+
+  it('⭐ a debt outstanding: the Play line says it, and how it clears (the transcript)', async () => {
+    const body = await run({ at: 'here', shownOn: 'Wren', chambers: [{ chamber: 'play', band: 'emerging', units: 15, figures: 'Play   emerging  15' }, ...NEWCOMER_PLAY.slice(1)], play: { membership: 10, places: 5, debt: 3 } });
+    expect(body.split('\n')[0]).toBe('Play   emerging  15   debt 3 — clears as you earn, or fades on its own.');
   });
 
   it('on another of the account\'s characters: only where they are shown', async () => {

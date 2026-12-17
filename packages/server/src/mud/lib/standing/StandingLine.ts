@@ -76,6 +76,13 @@ export interface StandingLinePart {
 /** What a gift became. Only `minted` carries units. */
 export type CapitalOutcome = 'minted' | 'off-air' | 'no-terms' | 'not-usd' | 'unpriced' | 'anonymous';
 
+/**
+ * What became of a line's pay: a gift's capital outcome, or `capped` — a
+ * Make or Play line a weekly cap cut (to less than its amount, or to zero),
+ * kept on the ledger so the cut says so (D12, D18).
+ */
+export type LineOutcome = CapitalOutcome | 'capped';
+
 /** The holder of the founder's match and plus one (answered to the charter beneficiary). */
 export const CHARTER_MATCH_HOLDER = 'charter:match';
 
@@ -145,7 +152,7 @@ export interface StandingLineFields {
   era?: string;
   /** Centi-units, signed. */
   units?: number;
-  outcome?: CapitalOutcome;
+  outcome?: LineOutcome;
   /** The line a reversal or a match cites. */
   cites?: number;
   reference?: string;
@@ -208,7 +215,7 @@ export default class StandingLine extends Document {
   declare terms?: { version: number; rate: number };
   declare era?: string;
   declare units?: number;
-  declare outcome?: CapitalOutcome;
+  declare outcome?: LineOutcome;
   declare cites?: number;
   declare reference?: string;
   declare reason?: string;

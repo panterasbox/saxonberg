@@ -18,6 +18,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NavigationApi } from '../../../../api/navigation';
 import { DocumentApi } from '../../../../api/document';
 import { StuffApi } from '../../../../api/stuff';
+import { StandingApi } from '../../../../api/standing';
+import { StandingLogic } from '../StandingLogic';
 import type { MapClaim, MapDocument } from '../../../../lib/place/MapClaim';
 
 const VIEWER = '/platform/agent/Avatar/mapper';
@@ -57,6 +59,29 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('⭐ a first walk is a fact the law pays for (standing D12, B.2)', () => {
+  it('a NEW `walked` place claim reports the place; a bump, or a place only seen, reports nothing', async () => {
+    const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(0);
+    const BAR = '/test/lounge/place/bar';
+    await NavigationApi.recordPlace(VIEWER, LOCALITY, [claim({ label: BAR })]); // seen, not walked
+    expect(fact).not.toHaveBeenCalled();
+    await NavigationApi.recordPlace(VIEWER, LOCALITY, [claim({ label: BAR, channel: 'walked' })]);
+    expect(fact).toHaveBeenCalledTimes(1);
+    expect(fact).toHaveBeenCalledWith({ kind: 'first-walk', subject: VIEWER, place: BAR });
+    // Out and in again: the same claim bumps — no second report.
+    await NavigationApi.recordPlace(VIEWER, LOCALITY, [claim({ label: BAR, channel: 'walked', firstSeen: 900, lastSeen: 900 })]);
+    expect(fact).toHaveBeenCalledTimes(1);
+  });
+
+  it('the map\'s writer passes the fact\'s gate (NavigationLogic is a named caller)', async () => {
+    const reached = vi.spyOn(StandingLogic.prototype, 'fact').mockResolvedValue(0);
+    const warn = vi.spyOn(console, 'warn');
+    await NavigationApi.recordPlace(VIEWER, LOCALITY, [claim({ label: '/test/lounge/place/bar', channel: 'walked' })]);
+    expect(reached).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('first walk'), expect.anything());
+  });
 });
 
 describe('the first observation', () => {

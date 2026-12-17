@@ -29,9 +29,24 @@ import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type LedgerStandings from '../standings/LedgerStandings';
 import { LedgerFold } from '../standings/LedgerStandings';
 import type { StandingLineFields } from '../../../lib/standing/StandingLine';
-import type { StandingAnswer, FundGift, TermsPage, StandingFact, StandingFactKind, PlayParts, ChamberFigure } from '../../../api/standing';
+import type {
+  StandingAnswer,
+  FundGift,
+  TermsPage,
+  StandingFact,
+  StandingFactKind,
+  PlayParts,
+  ChamberFigure,
+  TropeMatch,
+} from '../../../api/standing';
+import { StandingWeek } from '../../../lib/standing/StandingWeek';
+import type { ScheduleEntry } from '../../../lib/governance/Law';
+import { MessageApi } from '../../../api/message';
+import { CommandApi } from '../../../api/command';
+import { ParcelApi } from '../../../api/parcel';
+import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import type { BandName } from '../../../lib/standing/Band';
-import type { CapitalOutcome } from '../../../lib/standing/StandingLine';
+import type { CapitalOutcome, LineOutcome } from '../../../lib/standing/StandingLine';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
@@ -628,7 +643,7 @@ async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, S
   switch (line.kind) {
     case 'gift': {
       if (line.outcome !== 'minted') {
-        return `${head}  ${line.label ?? 'support'} — ${HELD_WHY[line.outcome ?? 'unpriced']}: support, earns no standing`;
+        return `${head}  ${line.label ?? 'support'} — ${HELD_WHY[(line.outcome ?? 'unpriced') as Exclude<CapitalOutcome, 'minted'>]}: support, earns no standing`;
       }
       const show = line.broadcast?.title ? `${line.broadcast.title} · ` : '';
       const rate = line.terms ? rateWords(line.terms.rate) : '1';
@@ -680,6 +695,7 @@ const LEDGER_HEAD = [
 /** What each fact the law pays for is called on a line (the requirements' names). */
 const FACT_LABEL: Readonly<Record<StandingFactKind, string>> = {
   'first-arrival': 'membership',
+  'first-walk': 'found',
 };
 
 /** A law's title as a line cites it — *Standing Act*. */
@@ -705,6 +721,11 @@ async function columnsOf(line: StandingLine, clauses: readonly AwardClause[]): P
   const date = line.day.slice(5);
   const units = signedUnits(line.units ?? 0);
   const clause = clauseOf(clauses, line);
+  if (line.kind === 'award' && clause?.getTrigger() === 'first-walk') {
+    // A milestone (B.2): "Dave's Bar found · Standing Act — first walked into Dave's Bar".
+    const place = line.label ?? clause.getPlace() ?? '';
+    return [refOf(line.n, stock), date, `${place} ${FACT_LABEL['first-walk']}`, units, `${shortTitle(clause.getRef().title)} — first walked into ${place}`];
+  }
   if (line.kind === 'award' && clause) {
     const trigger = clause.getTrigger() as StandingFactKind;
     const label = FACT_LABEL[trigger] ?? clause.getRef().provision;
@@ -737,7 +758,46 @@ function tabulate(rows: readonly string[][]): string[] {
 
 /** Is the line one a ledger lists (not a terms act; a gift only when minted)? */
 function listed(l: StandingLine): boolean {
+  // A line that only records a debt earns nothing: `standing` shows the debt (D19).
+  if (l.kind === 'trope' && !l.units && (l.debt ?? 0) > 0) return false;
   return l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw' && l.kind !== 'close';
+}
+
+/** A trope's title as a ledger names it: *the Word Kept*, *Keeping the Peace*. */
+function tropeLabel(title: string): string {
+  return title.replace(/^The\s+/, 'the ');
+}
+
+/**
+ * ⭐ A holder's trope lines, one row per (provision, week) (D20): the
+ * group's first line names it, its units summed, its matches counted —
+ * `#p-1184  week of 12-20  the Word Kept  +3  Schedule C.3 · 1 match`.
+ * Never which act, never with whom (the receipt's rule: counts by week).
+ */
+function tropeRows(lines: readonly StandingLine[], entries: readonly ScheduleEntry[]): Map<number, string[]> {
+  const groups = new Map<string, StandingLine[]>();
+  for (const l of lines) {
+    if (l.kind !== 'trope') continue;
+    const key = `${l.rule ?? ''}|${l.week ?? ''}`;
+    groups.set(key, [...(groups.get(key) ?? []), l]);
+  }
+  const rows = new Map<number, string[]>();
+  for (const group of groups.values()) {
+    const first = group.reduce((a, b) => (b.n < a.n ? b : a));
+    const newest = group.reduce((a, b) => (b.n > a.n ? b : a));
+    const entry = entries.find((e) => e.getCitation() === first.rule);
+    const provision = entry ? `Schedule ${entry.getRef().provision}` : (first.rule ?? '');
+    const centi = group.reduce((sum, l) => sum + (l.units ?? 0), 0);
+    const matches = `${group.length} match${group.length === 1 ? '' : 'es'}`;
+    rows.set(newest.n, [
+      refOf(first.n, first.stock ?? 'consumer'),
+      `week of ${(first.week ?? first.day).slice(5)}`,
+      tropeLabel(first.label ?? ''),
+      signedUnits(centi),
+      `${provision} · ${matches}`,
+    ]);
+  }
+  return rows;
 }
 
 /**
@@ -770,51 +830,306 @@ async function ledgerImpl(which: 'ledger' | 'held', chamberWord?: string): Promi
   const byN = new Map(cited.filter((l): l is StandingLine => l !== null).map((l) => [l.n, l]));
   // Make and Play in columns (one table), Fund in its own words — kept in order, newest first.
   const table = counted.filter((l) => (l.stock ?? 'capital') !== 'capital');
-  const clauses = table.some((l) => l.rule !== undefined) ? await (await laws()).awards() : [];
-  const rows = tabulate(await Promise.all(table.map((l) => columnsOf(l, clauses))));
-  const rowOf = new Map(table.map((l, i) => [l.n, rows[i] ?? '']));
+  const catalogue = table.some((l) => l.rule !== undefined) ? await laws() : null;
+  const clauses = catalogue ? await catalogue.awards() : [];
+  // Trope lines fold into one row per provision and week (D20), shown where the newest falls.
+  const grouped = tropeRows(table, catalogue ? await catalogue.schedule() : []);
+  const shown = table.filter((l) => l.kind !== 'trope' || grouped.has(l.n));
+  const cells = await Promise.all(shown.map(async (l) => grouped.get(l.n) ?? (await columnsOf(l, clauses))));
+  const rows = tabulate(cells);
+  const rowOf = new Map(shown.map((l, i) => [l.n, rows[i] ?? '']));
+  const hidden = new Set(table.filter((l) => !rowOf.has(l.n)).map((l) => l.n));
   const out: string[] = chamber === 'fund' ? [...LEDGER_HEAD] : [];
-  for (const l of counted) out.push(rowOf.get(l.n) ?? (await wordLine(fold!, l, byN)));
+  for (const l of counted) {
+    if (hidden.has(l.n)) continue;
+    out.push(rowOf.get(l.n) ?? (await wordLine(fold!, l, byN)));
+  }
   return { ok: true, lines: out };
 }
 
 // ─────────────────────────── facts the law pays for (D12) ───────────────────────────
 
+// ─────────────────────────── accounts, debt, telling (D18, D19) ───────────────────────────
+
+/** An account as a payment reads it: its key, its Compact character, every character's identity. */
+interface PayingAccount {
+  key: string;
+  holder: string;
+  members: string[];
+}
+
+/** A user as a paying account, or null (anonymous, or no Compact character to hold the line). */
+function payingAccountOf(user: User | null): PayingAccount | null {
+  if (!user || user.anonymous || !user._id) return null;
+  const holder = subjectOfUser(user);
+  if (!holder) return null;
+  const members = (user.playerIds ?? []).map((id) => `${AVATAR_IDENTITY_PREFIX}${id}`);
+  if (!members.includes(holder)) members.push(holder);
+  return { key: `account:${String(user._id)}`, holder, members };
+}
+
+/** The account a played character belongs to, or null — an NPC, a guest, nobody. */
+async function accountOfCharacter(identity: string): Promise<User | null> {
+  if (!identity.startsWith(AVATAR_IDENTITY_PREFIX)) return null;
+  const playerId = identity.slice(AVATAR_IDENTITY_PREFIX.length);
+  if (!playerId) return null;
+  const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  if (live) return live.anonymous ? null : live;
+  return (await User.find<User>({ playerIds: playerId }))[0] ?? null;
+}
+
+/**
+ * The account a party to a match answers to: a played character's own, an
+ * institution's through its proprietor (D18), else null — an NPC, an
+ * unowned house, nobody loaded.
+ */
+async function accountOfParty(identity: string): Promise<User | null> {
+  const own = await accountOfCharacter(identity);
+  if (own) return own;
+  const body = StuffApi.findByIdentityPath(identity)[0] ?? StuffApi.findByTemplatePath(identity) ?? null;
+  if (!body || !MixinApi.isOrganization(body)) return null;
+  const proprietor = body.getProprietor();
+  return proprietor ? accountOfCharacter(proprietor) : null;
+}
+
+/** An account's outstanding Play debt now (centi-units, decayed), over every character it holds lines on. */
+function debtNowOf(fold: LedgerFold, members: readonly string[]): number {
+  const now = Date.now();
+  const h = halfLifeS();
+  return members.reduce((sum, m) => sum + fold.debtOf(m, now, h), 0);
+}
+
+/** A law number this build reads (D4: absent law — null, and the pass it gates does not run). */
+function lawNumber(key: string): number | null {
+  const raw = lawSetting(key);
+  if (raw === null || raw === '') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Tell a character a line the law's pay produced — only a body in the world
+ * hears it (P17: the person it is about, never a broadcast). A row that is
+ * not shipped says nothing (a telling the surface does not give is not
+ * invented here).
+ */
+async function tellSelf(identity: string, reason: string, facts: Record<string, string | number>): Promise<void> {
+  const body = StuffApi.findByIdentityPath(identity)[0];
+  if (!body || !MixinApi.isSensor(body)) return;
+  const worded = await CommandApi.wordReason(reason, facts);
+  if (worded === null) return;
+  MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+}
+
+/** Is `path` the place `at` names, or inside it (a milestone's prefix, by whole segments)? */
+function within(path: string, at: string): boolean {
+  const root = at.length > 1 ? at.replace(/\/+$/, '') : at;
+  return path === root || path.startsWith(`${root}/`);
+}
+
+// ─────────────────────────── facts the law pays for (D12) ───────────────────────────
+
+/** Who a fact pays: its account, resolved — the arriving body names its own; a walker is looked up. */
+async function whoseFact(fact: StandingFact): Promise<PayingAccount | null> {
+  if (fact.kind === 'first-arrival') {
+    if (!fact.account?.startsWith('account:')) return null;
+    // The arriving body named its own account and Compact character (the gate checked both).
+    const user = await User.findById<User>(fact.account.slice('account:'.length));
+    const members = payingAccountOf(user)?.members ?? [fact.subject];
+    return { key: fact.account, holder: fact.subject, members };
+  }
+  return payingAccountOf(await accountOfCharacter(fact.subject));
+}
+
 /**
  * ⭐ A fact the law pays for (D12): every award clause whose trigger is the
  * fact's kind writes one `award` line — its `rule` the clause, its `act` the
- * fact — held by `subject` (the account's Compact character). A clause that
- * pays `once` pays once per act, ever (the fold's paid set, checked inside
- * the one writer); a `fades: false` clause's line never fades. Absent law —
- * nothing is paid (D4). Answers how many lines it wrote.
+ * fact — held by the account's Compact character. A clause that pays `once`
+ * pays once per act, ever (the fold's paid set, checked inside the one
+ * writer); a milestone's act names its place too (B.2's three clauses share
+ * one citation). A `fades: false` clause's line never fades; any other Play
+ * line pays the account's debt first (D19). A milestone is announced, once,
+ * to the walker (`standing-milestone`). Absent law — nothing is paid (D4).
+ * Answers how many lines it wrote.
  */
 async function factImpl(fact: StandingFact): Promise<number> {
   const fold = foldOrNull();
   if (!fold || !active()) return 0;
   const clauses = await (await laws()).awards(fact.kind);
   if (clauses.length === 0) return 0;
-  const act = `${fact.kind}:${fact.account}`;
-  return serially(async () => {
-    let wrote = 0;
+  const who = await whoseFact(fact);
+  if (!who) return 0;
+  const found: string[] = [];
+  const wrote = await serially(async () => {
+    let n = 0;
     for (const clause of clauses) {
       const amount = clause.getAmount();
       const chamber = chamberOf(clause.getChamber());
       if (amount === null || !(amount > 0) || chamber === null || chamber === 'fund') continue;
+      const at = clause.getAt();
+      if (at !== null && !(fact.place && within(fact.place, at))) continue;
+      if (at === null && fact.kind === 'first-walk') continue;
+      const act = at === null ? `${fact.kind}:${who.key}` : `${fact.kind}:${who.key}@${at}`;
       if (clause.isOnce() && fold.paid.has(`${clause.getCitation()}|${act}`)) continue;
+      const centi = Math.round(amount * 100);
+      const debtPaid = chamber === 'play' && clause.fades() ? Math.min(centi, Math.round(debtNowOf(fold, who.members))) : 0;
+      const place = clause.getPlace();
       await writeLine(fold, {
         stock: STOCK_OF_CHAMBER[chamber],
         at: Date.now(),
         kind: 'award',
-        holder: fact.subject,
-        units: Math.round(amount * 100),
+        holder: who.holder,
+        units: centi,
         rule: clause.getCitation(),
         act,
+        ...(place !== null ? { label: place } : {}),
+        ...(debtPaid > 0 ? { debtPaid } : {}),
         ...(clause.fades() ? {} : { fades: false }),
       });
-      wrote += 1;
+      if (fact.kind === 'first-walk' && place !== null) found.push(place);
+      n += 1;
     }
-    return wrote;
+    return n;
   });
+  // A milestone announces once (the line is its once-ness): "You've found Dave's Bar."
+  for (const place of found) await tellSelf(fact.subject, 'standing-milestone', { place });
+  return wrote;
+}
+
+// ─────────────────────────── the schedule (D17–D19) ───────────────────────────
+
+/**
+ * ⭐ One act, one chamber, and not your own space (D17): a match that
+ * carries a `seat` an award clause pays Make for (`report-resolved`) earned
+ * Make, so it earns no Play; nor does a resolution at a node whose path the
+ * resolver's own account holds title to.
+ */
+async function earnedElsewhere(m: TropeMatch, payer: PayingAccount, makeSeats: ReadonlySet<string>): Promise<boolean> {
+  const seat = m.params.seat;
+  if (typeof seat === 'string' && makeSeats.has(seat)) return true;
+  const key = m.params.node;
+  if (typeof key !== 'string') return false;
+  let node: ModerationNode;
+  try {
+    node = new ModerationNode(key);
+  } catch {
+    // @quiet a node a row wrote that is not a node key names no path, so no title to hold
+    return false;
+  }
+  const path = node.target();
+  if ((node.kind() !== 'place' && node.kind() !== 'channel') || !path.startsWith('/')) return false;
+  const owner = await ParcelApi.ownerOf(path);
+  return owner?.kind === 'player' && payer.members.includes(owner.templatePath);
+}
+
+/** The once-keys of a schedule entry (D18): `every` by the act, `once` per account, `once-per-other` per pair. */
+function scheduleAct(entry: ScheduleEntry, m: TropeMatch, payer: PayingAccount, other: string): string | undefined {
+  switch (entry.getPays()) {
+    case 'once':
+      return `once:${payer.key}`;
+    case 'once-per-other':
+      return `once:${payer.key}|${other}`;
+    default:
+      return m.actId || undefined;
+  }
+}
+
+/**
+ * ⭐ A trope matched (D18, D19): each Schedule C entry for the trope whose
+ * pinned version is the trope's digest pays the filler of its role — a
+ * played character of an account — when every other role resolves to a
+ * DIFFERENT account (an institution to its proprietor; nobody → nothing).
+ * `units = amount × factor`, cut to what the entry's weekly cap and the
+ * all-tropes cap leave (a cut line says `capped`), paying any debt first. A
+ * debt entry records `amount × factor`, cut to what the ceiling leaves, and
+ * tells the chooser once. One `trope` line per match.
+ */
+async function tropeMatchedImpl(m: TropeMatch): Promise<number> {
+  const fold = foldOrNull();
+  if (!fold || !active()) return 0;
+  const catalogue = await laws();
+  const entries = (await catalogue.schedule(m.key)).filter((e) => e.getVersion() !== null && e.getVersion() === m.digest);
+  if (entries.length === 0) return 0;
+  const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(Date.now());
+  if (week === null) return 0;
+  const makeSeats = new Set((await catalogue.awards('report-resolved')).flatMap((c) => [...c.getBodies()]));
+  const debts: Array<{ identity: string; other: string; debt: number }> = [];
+  const wrote = await serially(async () => {
+    let n = 0;
+    for (const entry of entries) {
+      const chooser = m.binding[entry.getRole()];
+      if (!chooser) continue;
+      const payer = payingAccountOf(await accountOfCharacter(chooser));
+      if (!payer) continue;
+      // Every other party is another account's — one account's characters pay each other nothing.
+      const others: string[] = [];
+      let fair = true;
+      for (const [role, id] of Object.entries(m.binding)) {
+        if (role === entry.getRole()) continue;
+        const account = await accountOfParty(id);
+        if (!account?._id || payer.key === `account:${String(account._id)}`) {
+          fair = false;
+          break;
+        }
+        others.push(`account:${String(account._id)}`);
+      }
+      if (!fair || (await earnedElsewhere(m, payer, makeSeats))) continue;
+      const act = scheduleAct(entry, m, payer, others.join(','));
+      if (act !== undefined && fold.paid.has(`${entry.getCitation()}|${act}`)) continue;
+      const full = Math.round(entry.getAmount() * m.factor * 100);
+      const owed = debtNowOf(fold, payer.members);
+      const base = {
+        stock: 'consumer' as const,
+        at: Date.now(),
+        kind: 'trope' as const,
+        holder: payer.holder,
+        rule: entry.getCitation(),
+        ...(act !== undefined ? { act } : {}),
+        week: week.name,
+        label: m.title,
+      };
+      if (entry.isDebt()) {
+        const ceiling = lawNumber(AppSettingKeys.standingPlayDebtCeiling);
+        if (ceiling === null) continue;
+        const debt = Math.max(0, Math.min(full, Math.round(ceiling * 100 - owed)));
+        const outcome: LineOutcome | undefined = debt < full ? 'capped' : undefined;
+        await writeLine(fold, { ...base, units: 0, debt, ...(outcome ? { outcome } : {}) });
+        if (debt > 0) debts.push({ identity: chooser, other: Object.values(m.binding).find((id) => id !== chooser) ?? '', debt: owed + debt });
+        n += 1;
+        continue;
+      }
+      const weekly = lawNumber(AppSettingKeys.standingPlayWeeklyCap);
+      if (weekly === null) continue;
+      const thisWeek = (await StandingLine.ofHolders(payer.members)).filter(
+        (l) => l.kind === 'trope' && l.stock === 'consumer' && l.week === week.name,
+      );
+      const sum = (lines: readonly StandingLine[]): number => lines.reduce((t, l) => t + (l.units ?? 0), 0);
+      const entryCap = entry.getCap();
+      const room = Math.min(
+        weekly * 100 - sum(thisWeek),
+        entryCap === null ? Number.POSITIVE_INFINITY : entryCap * 100 - sum(thisWeek.filter((l) => l.rule === entry.getCitation())),
+      );
+      const units = Math.max(0, Math.min(full, Math.round(room)));
+      const debtPaid = Math.min(units, Math.round(owed));
+      await writeLine(fold, {
+        ...base,
+        units,
+        ...(units < full ? { outcome: 'capped' as const } : {}),
+        ...(debtPaid > 0 ? { debtPaid } : {}),
+      });
+      n += 1;
+    }
+    return n;
+  });
+  // ⭐ A debt is said once, as it is recorded; a payment never is (D19, Lens 3a).
+  for (const d of debts) {
+    const other = StuffApi.findByIdentityPath(d.other)[0] ?? StuffApi.findByTemplatePath(d.other) ?? null;
+    await tellSelf(d.identity, `standing-debt-${m.beat}`, {
+      counterparty: other?.getPresentation() ?? 'someone',
+      debt: Math.round(unitsOf(d.debt)),
+    });
+  }
+  return wrote;
 }
 
 /**
@@ -823,7 +1138,7 @@ async function factImpl(fact: StandingFact): Promise<number> {
  * decays it (D21). Read off the account's own lines.
  */
 async function playPartsImpl(members: readonly string[]): Promise<PlayParts> {
-  if (!active() || members.length === 0) return { membership: 0, places: 0 };
+  if (!active() || members.length === 0) return { membership: 0, places: 0, debt: 0 };
   const clauses = await (await laws()).awards();
   const triggerOf = new Map(clauses.map((c) => [c.getCitation(), c.getTrigger()]));
   const now = Date.now();
@@ -833,12 +1148,15 @@ async function playPartsImpl(members: readonly string[]): Promise<PlayParts> {
   let places = 0;
   for (const l of lines) {
     const trigger = l.rule !== undefined ? triggerOf.get(l.rule) : undefined;
-    const centi = l.units ?? 0;
+    // What paid a debt was not credited (D19).
+    const centi = (l.units ?? 0) - (l.debtPaid ?? 0);
     const worth = l.fades === false || !Number.isFinite(h) ? centi : centi * Math.pow(2, -(now - l.at) / 1000 / h);
     if (trigger === 'first-arrival') membership += worth;
     else if (trigger === 'first-walk') places += worth;
   }
-  return { membership: Math.round(unitsOf(membership)), places: Math.round(unitsOf(places)) };
+  const fold = foldOrNull();
+  const debt = fold ? Math.round(unitsOf(debtNowOf(fold, members))) : 0;
+  return { membership: Math.round(unitsOf(membership)), places: Math.round(unitsOf(places)), debt };
 }
 
 /** A chamber as `standing` names it. */
@@ -1200,7 +1518,13 @@ function foldLine(fold: LedgerFold, line: StandingLine, h: number): void {
       break;
   }
   if (line.rule !== undefined && line.act !== undefined) fold.paid.add(`${line.rule}|${line.act}`);
-  if (line.holder !== undefined && line.units !== undefined && line.units !== 0) {
+  // ⭐ Debt (D19): recorded by a debt line, paid by an earning line's `debtPaid`,
+  // each fading from its own line's instant; what paid a debt is not credited.
+  if (line.holder !== undefined && ((line.debt ?? 0) > 0 || (line.debtPaid ?? 0) > 0)) {
+    fold.addDebt(line.holder, line.at, (line.debt ?? 0) - (line.debtPaid ?? 0), h);
+  }
+  const credit = (line.units ?? 0) - (line.debtPaid ?? 0);
+  if (line.holder !== undefined && line.units !== undefined && credit !== 0) {
     const stock = line.stock ?? 'capital';
     const from =
       line.kind === 'reversal'
@@ -1209,10 +1533,10 @@ function foldLine(fold: LedgerFold, line: StandingLine, h: number): void {
           ? line.at
           : undefined;
     if (from !== undefined) {
-      fold.addFading(stock, line.holder, from, line.units, h);
+      fold.addFading(stock, line.holder, from, credit, h);
       fold.fadesFrom.set(line.n, from);
     } else {
-      fold.add(stock, line.holder, line.era ?? '', line.units);
+      fold.add(stock, line.holder, line.era ?? '', credit);
     }
     fold.holderOf.set(line.n, line.holder);
   }
@@ -1328,6 +1652,12 @@ export class StandingLogic extends ApiLogic {
   @CallSecurity(StandingApiCallers)
   public async fact(fact: StandingFact): Promise<number> {
     return factImpl(fact);
+  }
+
+  /** See {@link StandingApi.tropeMatched}. */
+  @CallSecurity(StandingApiCallers)
+  public async tropeMatched(match: TropeMatch): Promise<number> {
+    return tropeMatchedImpl(match);
   }
 
   /** See {@link StandingApi.readout} — the three figures laid out in columns. */

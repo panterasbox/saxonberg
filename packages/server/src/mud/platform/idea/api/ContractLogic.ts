@@ -59,6 +59,8 @@ import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
 import { AccessApi } from "../../../api/access";
 import { GrammarApi } from "../../../api/grammar";
+import { CommandApi } from "../../../api/command";
+import type { Mml } from "../../../api/mml";
 import { EARTH_LIKE } from "../../../lib/time/CelestialProfile";
 import type { Bank } from "../../../lib/banking/Bank";
 import type { Container } from "../../../lib/spatial/Container";
@@ -446,21 +448,18 @@ function issuerPersonOf(record: ContractRecord): Stuff | null {
 }
 
 /**
- * The shared breach path (abandon / claim expiry): revert the escrow to
- * the issuer, record `breached` (naming the claimant) + `released-back`,
- * land the issuer-side regard nudge, clear the claim, reopen the gig.
- * The zero-balance escrow row stays — the id is reused by the next
- * claim's hold (rows scale with open contracts either way).
+ * The breach path (`job abandon` — the one way a claimed job breaks your
+ * word): revert the escrow to the issuer, record `breached` (naming the
+ * claimant) + `released-back`, clear the claim, reopen the gig. What the
+ * issuer thinks of it is a trope's reading of the `breached` row. The
+ * zero-balance escrow row stays — the id is reused by the next claim's
+ * hold (rows scale with open contracts either way).
  */
 async function breachClaim(
   record: ContractRecord,
   reason: string,
-  lapsed = false,
 ): Promise<void> {
   const claimant = record.claimant;
-  // ⭐ A lapse is the end of the claim's own act (tropes D5) — read from the
-  // contract's events, never the reader whose touch noticed it.
-  const claimedAct = lapsed ? await claimActOf(record) : undefined;
   let txId = "";
   if (BankingApi.escrowBalanceOf(record.contractId).minor > 0) {
     txId = await BankingApi.escrowRevert(
@@ -474,7 +473,6 @@ async function breachClaim(
     counterparty: record.issuer.templatePath,
     txId,
     memo: reason,
-    ...(claimedAct ? { actId: claimedAct.actId, causeId: claimedAct.causeId } : {}),
   });
   // What the issuer thinks of it is a trope's reading of the `breached`
   // row (tropes W4 — *The Broken Promise*).
@@ -483,10 +481,71 @@ async function breachClaim(
   record.claimExpiresAt = 0;
   record.state = "open";
   await saveRecord(record);
-  await appendEvent(record.contractId, "released-back", {
+  await appendEvent(record.contractId, "released-back", { actor: claimant });
+}
+
+/**
+ * ⭐ A missed deadline LAPSES (standing D23): the escrow back to the issuer,
+ * `lapsed` + `released-back`, the gig reopened — no `breached` row, so no
+ * `break` beat and no debt (running out of time is not breaking your word).
+ * The claimant is owed word of it at their next sign-in (R-G2); the record
+ * carries it either way. ⭐ The deferred seam: a term that makes a deadline
+ * bind (the agreements build) is read here.
+ */
+async function lapseClaim(record: ContractRecord): Promise<void> {
+  const claimant = record.claimant;
+  // A lapse is the end of the claim's own act (tropes D5) — read from the
+  // contract's events, never the reader whose touch noticed it.
+  const claimedAct = await claimActOf(record);
+  let txId = "";
+  if (BankingApi.escrowBalanceOf(record.contractId).minor > 0) {
+    txId = await BankingApi.escrowRevert(
+      record.contractId,
+      record.issuerAccountId,
+      Money.of(record.rewardMinor, BankingApi.compactCurrency()),
+    );
+  }
+  const act = claimedAct ? { actId: claimedAct.actId, causeId: claimedAct.causeId } : {};
+  await appendEvent(record.contractId, "lapsed", {
     actor: claimant,
-    ...(claimedAct ? { actId: claimedAct.actId, causeId: claimedAct.causeId } : {}),
+    counterparty: record.issuer.templatePath,
+    txId,
+    memo: "claim lapsed",
+    ...act,
   });
+  record.claimant = "";
+  record.claimedAt = 0;
+  record.claimExpiresAt = 0;
+  record.state = "open";
+  if (claimant) record.lapsesOwed = [...(record.lapsesOwed ?? []), claimant];
+  await saveRecord(record);
+  await appendEvent(record.contractId, "released-back", { actor: claimant, ...act });
+}
+
+/**
+ * The lapses owed to `identityPath` (R-G2), each worded and then marked told
+ * (removed from its record). A record that will not save keeps its mark and
+ * is told again at the next sign-in.
+ */
+async function owedNoticesImpl(identityPath: string): Promise<Mml[]> {
+  if (!identityPath || !PersistApi.isConnected()) return [];
+  const out: Mml[] = [];
+  for (const record of await ContractRecord.find<ContractRecord>({ lapsesOwed: identityPath })) {
+    const issuer = issuerPersonOf(record) ?? StuffApi.findByTemplatePath(record.issuer.templatePath) ?? null;
+    const worded = await CommandApi.wordReason("contract-lapsed-notice", {
+      issuer: issuer?.getPresentation() ?? "someone",
+      them: issuer ? GrammarApi.pronoun(issuer, "obj") : "them",
+    });
+    if (worded === null) continue;
+    const owed = [...(record.lapsesOwed ?? [])];
+    for (let i = owed.indexOf(identityPath); i >= 0; i = owed.indexOf(identityPath)) {
+      out.push(worded.line);
+      owed.splice(i, 1);
+    }
+    record.lapsesOwed = owed;
+    await saveRecord(record);
+  }
+  return out;
 }
 
 /** The act of the claim now standing — its latest `claimed` event's (tropes D5). */
@@ -502,7 +561,7 @@ async function claimActOf(
 
 /**
  * Lazy expiry (observe-first — no sweep): a claim past its expiry
- * breaches the claimant and reopens; an open posting past its lifetime
+ * lapses (no breach — standing D23) and reopens; an open posting past its lifetime
  * reverts any held escrow to the issuer and expires. Every touchpoint
  * runs this before acting. Returns the (possibly transitioned) record.
  */
@@ -513,7 +572,7 @@ async function expireStale(record: ContractRecord): Promise<ContractRecord> {
     record.claimExpiresAt > 0 &&
     now >= record.claimExpiresAt
   ) {
-    await breachClaim(record, "claim expired", true);
+    await lapseClaim(record);
   }
   if (
     record.state === "open" &&
@@ -2141,6 +2200,12 @@ export class ContractLogic extends ApiLogic {
   @CallSecurity(ContractApiCallers)
   public async abandon(contractId: string): Promise<AbandonResult> {
     return abandonImpl(contractId);
+  }
+
+  /** See {@link ContractApi.owedNotices}. */
+  @CallSecurity(ContractApiCallers)
+  public async owedNotices(identityPath: string): Promise<Mml[]> {
+    return owedNoticesImpl(identityPath);
   }
 
   /** See {@link ContractApi.fulfill}. */

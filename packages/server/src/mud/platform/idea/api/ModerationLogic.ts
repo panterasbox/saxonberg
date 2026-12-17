@@ -18,6 +18,7 @@ import { EXITED_STATUSES } from '../../../lib/employment/Employment';
 import { ParcelApi } from '../../../api/parcel';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { WorldClockApi } from '../../../api/worldclock';
 import { SecurityApi } from '../../../api/security';
 import { ReactionApi } from '../../../api/reaction';
 import { ChatApi } from '../../../api/chat';
@@ -436,6 +437,12 @@ async function append(fields: Omit<ModerationEventFields, 'n' | 'at'> & { at?: n
   Object.assign(row, { evidence: [], ...fields });
   row.n = registry().claimEntry();
   row.at = fields.at ?? now();
+  // ⭐ The record is a beat source (standing D16): every row carries its act
+  // and the game's clock, as every other beat source's writer stamps them.
+  const act = ExecutionContextApi.getCurrentAct();
+  row.actId = act?.actId ?? '';
+  row.causeId = act?.causeId ?? null;
+  row.gameAt = WorldClockApi.getNow().rawValue();
   await row.save();
   return row;
 }

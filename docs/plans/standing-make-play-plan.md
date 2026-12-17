@@ -847,6 +847,49 @@ literals, listed above) in W4.
   `standing.halfLifeSeconds`); `labor.bucketSeconds` stays (S.1). `StandingApi.rollOf` reads each account's roll-up
   (a staged figure first).
 
+**Build decisions (W2)**
+
+- **Build decision W2-1 — a milestone's `act` names its place** (`first-walk:account:<id>@/world/lounge/place/bar`):
+  B.2's three clauses share one citation, so the W1-2 key alone would have paid only the first place. A milestone
+  line carries the place's name in `label`; the ledger reads it (`Dave's Bar found · Standing Act — first walked into
+  Dave's Bar`). The prefix matches whole segments (`/world/lounge/place/barn` is not the bar).
+- **Build decision W2-2 — `CompactApi.sameAccount` is not built** (P12/B1): every party to a match is resolved to its
+  account by `StandingLogic` anyway (to key the caps and find the Compact character), so "same account" is a compare
+  of two keys it already holds. An institution resolves through `Organization.getProprietor()` on the live body; an
+  unloaded or unowned one is nobody (pays nothing).
+- **Build decision W2-3 — `StandingWeek` lands in W2, not W5**: Schedule C's weekly caps need the week. A value class
+  over `WallTime` built from the projected `standing.week.opens`; absent law → no week → the schedule pays nothing
+  (D4). A trope line carries `week`.
+- **Build decision W2-4 — a trope line's `units` is the gross pay; `debtPaid` is the part that paid debt** and the
+  fold credits `units − debtPaid`. Debt is its own fading sum per holder (`LedgerFold.debts`), `+debt − debtPaid`, each
+  from its own line's instant. Any fading Play line pays debt first — a milestone too; membership never (`fades:
+  false`). Debt does not reduce the Play figure (*"never shrinks your voice"*); `standing` shows it beside Play
+  (`PlayParts.debt` — read through `readout`, not a separate `debtOf` static).
+- **Build decision W2-5 — "caps cut and say so" = the line says so**: a match cut by a weekly cap (the entry's or
+  C.1's) writes its line with the cut units — zero past the cap — and `outcome: 'capped'` (`LineOutcome`, also on a
+  debt cut by the ceiling). Wording a capped line is the receipt's (W9); the ledger row sums and counts matches.
+- **Build decision W2-6 — a trope's pays-once keys**: `every` → the beat's act (one act pays one match once);
+  `once` → `once:<account>`; `once-per-other` → `once:<account>|<other accounts>`. All shipped entries are `every`.
+- **Build decision W2-7 — the digest** is FNV-1a + a murmur mix (`Seeded`) over canonical (key-sorted) JSON of cast,
+  plot and repeat — 16 hex digits; writes and telling do not move it. Schedule C's seven entries pin it;
+  `lint:tropes` rule 4 fails a pin that is not its trope's current digest (or a trope no roster ships).
+- **Build decision W2-8 — the debt is told by a row named for the closing BEAT** (`standing-debt-<beat>`): the
+  surface gives only the broken word's line, so `standing-debt-break` ships and a debt on any other beat (the
+  Slight) is recorded and told nothing — the kernel names no trope. `debt` in the line is what the account owes after
+  it.
+- **Build decision W2-9 — D17's two checks are generic over the match's params**: a `seat` an award clause with
+  trigger `report-resolved` names pays no Play; a `node` (`place:` or a path `channel:`) whose title the resolver's
+  account holds (`ParcelApi.ownerOf`, a player owner among its characters) pays no Play. The `resolve` beat carries
+  `node` beside `entry` and `seat` for the second check (no reporter, no subject).
+- **Build decision W2-10 — the lapse notice is always owed, never said on the spot**: `ContractRecord.lapsesOwed`
+  holds one claimant key per lapse; `Avatar.enter` reads `ContractApi.owedNotices(identity)` (gated as the floor's —
+  the citizen asking for itself), words `contract-lapsed-notice` and removes the mark. A lapse found while the claimant
+  is in the world is told at their next sign-in too (the surface gives no present-tense line — product gap, below).
+  "The run for <issuer>" is the surface's word for every gig.
+- **Build decision W2-11 — ModerationEvent's beat is read on save only** (`afterSave` when `occurrences()` is
+  non-empty); `append` stamps `actId`, `causeId` and `gameAt`. An `act` row answers a report iff `refers` is set (the
+  `--report` way in is its only writer). An automod or court seat is no beat.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -975,6 +1018,20 @@ prefix; `reasons/standing/standing-milestone.yaml`); `CompactApi.sameAccount`; `
 and the `lapsed` event. **Accept:** same account pays nothing; an NPC counterparty pays nothing; caps cut and say so;
 debt is paid first and never touches membership; an edited trope stops paying; a constable's resolution fires the beat
 and pays no Play; an expired claim writes no `breached` row. Drive 2–7, 8 (after W4).
+
+> ✅ **W2 done (2026-12-16).** A new `walked` place claim reports `first-walk`; B.2 pays once per account by path
+> prefix and says *"You've found Dave's Bar."* once. `fire` hands every match to `StandingApi.tropeMatched`: Schedule C
+> pays only the adopted digest, only between two accounts (an institution through its proprietor; an NPC pays
+> nothing), cut by the entry's and C.1's weekly caps (`capped` on the line); debt is recorded to the C.2 ceiling, said
+> once (`standing-debt-break`), paid first by later Play, shown on `standing`'s Play line; the ledger groups trope lines
+> by provision and week. The moderation record is the sixth beat source (`resolve`, vocabulary v2); *Keeping the Peace*
+> ships; a seat B.1 pays Make for, or the resolver's own place, pays no Play. A missed deadline LAPSES (`lapsed`, no
+> `breached`, no beat) and the claimant is told at the next sign-in. Build decisions W2-1…11. Surprised by: B.2's three
+> clauses share a citation (the once-key needed the place), and the week had to land before W5 for the caps.
+> ⚠ **Product gaps (not worded):** a debt on any beat but `break` (the Slight) has no line — recorded silently; a
+> pure debt line has no `--ledger` wording — not listed; a lapse found while the claimant is present has no
+> present-tense line — owed to the next sign-in like any other. ⚠ **Not built here:** `CompactApi.sameAccount`
+> (W2-2). Drive 8's Post half waits on W4 (the Post's grant and Help's move).
 
 ### W3 — pledges and moderation pay · ~5 h · D13–D15
 

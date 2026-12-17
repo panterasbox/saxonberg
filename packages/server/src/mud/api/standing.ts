@@ -166,25 +166,58 @@ const RollReaders = SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#Vo
 /**
  * The facts the law pays for (D12) — the engine's own vocabulary, a closed
  * list: the engine must produce the fact. `first-arrival` is an account's
- * first character's first arrival in the world (Standing Act B.4).
+ * first character's first arrival in the world (Standing Act B.4);
+ * `first-walk` a character's first walk into a place (the map's new
+ * `walked` place claim — B.2's milestones, matched by path prefix).
  */
-export type StandingFactKind = 'first-arrival';
+export type StandingFactKind = 'first-arrival' | 'first-walk';
 
 /**
- * ⭐ One fact the law pays for (D12): its kind, the Compact subject the line
- * is held by, and the account it is the account's (`account:<userId>`) —
- * a clause that pays once pays once per account.
+ * ⭐ One fact the law pays for (D12): its kind and who it is about.
+ *
+ *  - `first-arrival` — `subject` is the account's Compact character and
+ *    `account` the account (`account:<userId>`): the arriving body names its
+ *    own;
+ *  - `first-walk` — `subject` is the walker (an identity path) and `place`
+ *    the place's path; the account is resolved here (an NPC has none — the
+ *    fact pays nothing).
+ *
+ * A clause that pays once pays once per account.
  */
 export interface StandingFact {
   kind: StandingFactKind;
   subject: string;
-  account: string;
+  account?: string;
+  place?: string;
 }
 
-/** What an account's Play is made of, now, in whole units: its membership, and what its milestones still count. */
+/**
+ * ⭐ One trope match the law's schedule may pay (D18) — the fourth write of
+ * the matcher's `fire`, handed over as plain data: the trope, its digest
+ * (the version the schedule must have adopted), its closing beat, who filled
+ * each cast role, the closing beat's params, the repetition factor, the act
+ * and when (game seconds).
+ */
+export interface TropeMatch {
+  key: string;
+  title: string;
+  digest: string;
+  beat: string;
+  binding: Readonly<Record<string, string>>;
+  params: Readonly<Record<string, string | number | boolean>>;
+  factor: number;
+  actId: string;
+  at: number;
+}
+
+/**
+ * What an account's Play is made of, now, in whole units: its membership,
+ * what its milestones still count, and its outstanding debt (D19).
+ */
 export interface PlayParts {
   membership: number;
   places: number;
+  debt: number;
 }
 
 /** One chamber's figure, as `standing` prints it — `figures` its laid-out columns (`Play   emerging  12`). */
@@ -217,7 +250,12 @@ const FromTheArrivingAccount = SecurityPolicies.AllOf(
   SecurityPolicies.Custom((caller, _target, _method, args) => {
     const own = (caller as Avatar).getAccountSubjects();
     const fact = args?.[0] as StandingFact | undefined;
-    return own?.compact !== undefined && own.compact.subject === fact?.subject && own.subject === fact?.account;
+    return (
+      fact?.kind === 'first-arrival' &&
+      own?.compact !== undefined &&
+      own.compact.subject === fact.subject &&
+      own.subject === fact.account
+    );
   }, 'TheFactIsItsOwnAccounts'),
 );
 
@@ -516,11 +554,32 @@ export class StandingApi {
    * account, never fading) on an account's first arrival. Answers how many
    * lines it wrote (0 — paid already, or no law pays it).
    *
-   * Gated to the arriving body, for its own account (`Avatar.recordFirstArrival`).
+   * Gated to the arriving body, for its own account (`Avatar.recordFirstArrival`),
+   * and to the map's one writer for a first walk (`NavigationLogic`).
    */
-  @CallSecurity(FromTheArrivingAccount)
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      FromTheArrivingAccount,
+      SecurityPolicies.FromModule('/platform/idea/api/NavigationLogic#NavigationLogic'),
+    ),
+  )
   public static async fact(fact: StandingFact): Promise<number> {
     return StandingApi.#wrote(ledgerLogic().fact(fact));
+  }
+
+  /**
+   * ⭐ A trope matched (D18): the law's Schedule C pays its chooser for it,
+   * or records a debt — only an entry whose pinned version is the trope's
+   * digest; only between two accounts (one account's characters pay each
+   * other nothing, and an NPC counterparty pays nothing); cut to the
+   * entry's and the schedule's weekly caps. A debt is told once; a payment
+   * never is. Answers how many lines it wrote.
+   *
+   * Gated to the matcher (`NarrativeLogic.fire`).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/NarrativeLogic#NarrativeLogic'))
+  public static async tropeMatched(match: TropeMatch): Promise<number> {
+    return StandingApi.#wrote(ledgerLogic().tropeMatched(match));
   }
 
   /* ─── the standing ledger ─── */

@@ -253,13 +253,13 @@ articles:
     provisions:
       - { id: C.1, text: "All the tropes below pay an account at most {standing.play.weeklyCap} Play a week.", parameter: { key: standing.play.weeklyCap, value: 35 } }
       - { id: C.2, text: "An account's outstanding debt never passes {standing.play.debtCeiling}.", parameter: { key: standing.play.debtCeiling, value: 35 } }
-      - { id: C.3, text: "The Word Kept pays its promiser {amount} each match, at most {cap} a week.", trope: { key: the-word-kept, roster: morality-commons, role: promiser, pays: every, amount: 3, cap: 15 } }
-      - { id: C.4, text: "Tending the Stranger pays its helper {amount} each match, at most {cap} a week.", trope: { key: tending-the-stranger, roster: morality-commons, role: helper, pays: every, amount: 3, cap: 12 } }
-      - { id: C.5, text: "Seeing It Through pays its worker {amount} each match, at most {cap} a week.", trope: { key: seeing-it-through, roster: morality-commons, role: worker, pays: every, amount: 2, cap: 6 } }
-      - { id: C.6, text: "Making an Acquaintance pays its teller {amount} each match, at most {cap} a week.", trope: { key: making-an-acquaintance, roster: morality-commons, role: teller, pays: every, amount: 1, cap: 5 } }
-      - { id: C.7, text: "Keeping the Peace pays its resolver {amount} each match, at most {cap} a week.", trope: { key: keeping-the-peace, roster: morality-commons, role: resolver, pays: every, amount: 3, cap: 15 } }
-      - { id: C.8, text: "The Broken Promise records a debt of {amount} against its promiser.", trope: { key: the-broken-promise, roster: morality-commons, role: promiser, pays: every, amount: 3, debt: true } }
-      - { id: C.9, text: "The Slight records a debt of {amount} against its speaker.", trope: { key: the-slight, roster: morality-commons, role: speaker, pays: every, amount: 1, debt: true } }
+      - { id: C.3, text: "The Word Kept pays its promiser {amount} each match, at most {cap} a week.", trope: { key: the-word-kept, roster: morality-commons, role: promiser, pays: every, amount: 3, cap: 15, version: 945d7cfbaa7da68d } }
+      - { id: C.4, text: "Tending the Stranger pays its helper {amount} each match, at most {cap} a week.", trope: { key: tending-the-stranger, roster: morality-commons, role: helper, pays: every, amount: 3, cap: 12, version: 1133340318f1edb5 } }
+      - { id: C.5, text: "Seeing It Through pays its worker {amount} each match, at most {cap} a week.", trope: { key: seeing-it-through, roster: morality-commons, role: worker, pays: every, amount: 2, cap: 6, version: 7d0657850d3b1995 } }
+      - { id: C.6, text: "Making an Acquaintance pays its teller {amount} each match, at most {cap} a week.", trope: { key: making-an-acquaintance, roster: morality-commons, role: teller, pays: every, amount: 1, cap: 5, version: 2ece9b30d98205c6 } }
+      - { id: C.7, text: "Keeping the Peace pays its resolver {amount} each match, at most {cap} a week.", trope: { key: keeping-the-peace, roster: morality-commons, role: resolver, pays: every, amount: 3, cap: 15, version: fd8437d5e4f473db } }
+      - { id: C.8, text: "The Broken Promise records a debt of {amount} against its promiser.", trope: { key: the-broken-promise, roster: morality-commons, role: promiser, pays: every, amount: 3, debt: true, version: d3b1deb8f536ee29 } }
+      - { id: C.9, text: "The Slight records a debt of {amount} against its speaker.", trope: { key: the-slight, roster: morality-commons, role: speaker, pays: every, amount: 1, debt: true, version: 7ffc628c020ee341 } }
   - id: S
     title: Schedule S
     provisions:

@@ -58,6 +58,8 @@ export class LedgerFold {
   readonly units = new Map<string, Map<string, number>>();
   /** `<stock>|<holder>` → the fading sum. */
   readonly fading = new Map<string, FadingSum>();
+  /** Holder → its Play debt, a fading sum of debts recorded less debts paid (D19). */
+  readonly debts = new Map<string, FadingSum>();
   /** The origin every fading sum is kept against (real ms). */
   origin = Date.now();
   /** Holder → the Compact subject it answers to (null: nobody). */
@@ -94,6 +96,7 @@ export class LedgerFold {
   clear(): void {
     this.units.clear();
     this.fading.clear();
+    this.debts.clear();
     this.origin = Date.now();
     this.answers.clear();
     this.eraWeight.clear();
@@ -122,9 +125,26 @@ export class LedgerFold {
 
   /** Add `centi` units to `holder` in `stock`, fading from `at` (real ms) at half-life `h` seconds. */
   addFading(stock: Stock, holder: string, at: number, centi: number, h: number): void {
-    const key = `${stock}|${holder}`;
-    let f = this.fading.get(key);
-    if (!f) this.fading.set(key, (f = { sum: 0, h, entries: [] }));
+    this.addTo(this.fading, `${stock}|${holder}`, at, centi, h);
+  }
+
+  /** Add `centi` to `holder`'s Play debt (a payment is negative), fading from `at` (D19). */
+  addDebt(holder: string, at: number, centi: number, h: number): void {
+    this.addTo(this.debts, holder, at, centi, h);
+  }
+
+  /** A holder's Play debt at `now` (centi-units), decayed — never below zero. */
+  debtOf(holder: string, now: number, h: number): number {
+    const f = this.debts.get(holder);
+    if (!f) return 0;
+    if (f.h !== h) this.resum(f, h);
+    return Math.max(0, f.sum / LedgerFold.grow(now - this.origin, h));
+  }
+
+  /** One entry into a fading sum kept against the origin. */
+  private addTo(sums: Map<string, FadingSum>, key: string, at: number, centi: number, h: number): void {
+    let f = sums.get(key);
+    if (!f) sums.set(key, (f = { sum: 0, h, entries: [] }));
     if (f.h !== h) this.resum(f, h);
     f.entries.push([at, centi]);
     f.sum += centi * LedgerFold.grow(at - this.origin, h);
