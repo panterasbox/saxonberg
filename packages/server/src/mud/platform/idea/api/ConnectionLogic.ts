@@ -47,18 +47,17 @@ const ConnectionCallers = SecurityPolicies.AnyOf(
 
 
 /**
- * ⭐ **Per-account inbound sequencing** — two lanes, and the reason
+ * ⭐ **Per-socket inbound sequencing** — two lanes, and the reason
  * there are two.
  *
- * Messages from one ACCOUNT process in **arrival order**, across every
- * socket it holds, so a player's commands cannot overtake each other —
- * not even from a second tab (money-sweep D2). A lane is keyed by the
- * Interactive's user id; before a socket has an Interactive, and for an
- * anonymous guest (whose principal is per session), by the socket id.
- * ⚠ The cost: a command waiting on a prompt holds its account's lane,
- * so a second tab waits until the prompt is answered (the reply itself
- * rides the other lane). Money does not rely on this order — the ledger
- * orders its own postings (D1). That is the `ordered` lane, and
+ * Messages from one SOCKET process in **arrival order**, so a player's
+ * commands on a connection cannot overtake each other. ⛔ **Never per
+ * account** (#352, reverting money-sweep D2): a lane shared by every
+ * socket of an account is held by whatever its oldest command awaits — a
+ * prompt on a socket that died, a restart's reconnect — and every new
+ * socket of that account then waits forever behind it. Money does not rely
+ * on this order: the ledger orders its own postings (D1) and a state flips
+ * before money moves (D3). That is the `ordered` lane, and
  * it serializes by awaiting the previous handler in full.
  *
  * ⚠ A command that raises a prompt does not settle until the prompt is
@@ -93,11 +92,8 @@ const ConnectionCallers = SecurityPolicies.AnyOf(
 const orderedLanes = new SerialQueue();
 const outOfBandLanes = new SerialQueue();
 
-/** The lane key for a socket: its account, else the socket itself (see above). */
+/** The lane key: the socket itself — never its account (#352; see above). */
 function laneKeyFor(socketId: string): string {
-  const interactive = ConnectionManager.get().getInteractive(socketId);
-  const userId = interactive?.getUserId();
-  if (interactive && userId && !interactive.getUser().anonymous) return `user:${userId}`;
   return `socket:${socketId}`;
 }
 

@@ -746,16 +746,14 @@ ws 'message' → Backend.handleWebSocketMessage(socketId, data)
 `Backend.handleWebSocketMessage` parses JSON and dispatches under
 another root frame. Bad JSON sends back an `error` frame.
 
-### ⭐ Two inbound lanes per account
+### ⭐ Two inbound lanes per socket
 
-A client's messages are **serialized per account** — keyed by the
-Interactive's user id, across every socket that account holds — so an
-actor's commands process in arrival order, never interleaved, even from
-a second tab (money-sweep D2). A guest (whose `anon:` principal is per
-session) and a socket with no Interactive yet are each their own lane,
-keyed by socket id. ⚠ The cost: a command waiting on a prompt holds its
-account's lane, so a second tab waits until the prompt is answered (the
-reply itself rides the other lane). Money does not rely on this order —
+A client's messages are **serialized per socket**, so a connection's
+commands process in arrival order, never interleaved. ⛔ **Never per
+account** (#352): money-sweep D2 keyed the lane by user id for a while,
+and a command parked on a socket that died (a prompt nobody answers, a
+restart's reconnect) then held the account's lane, so every new socket of
+that account waited forever. Money does not rely on this order —
 the ledger orders its own postings per currency
 ([banking.md](./banking.md)). Lanes are `SerialQueue`s, which forget a
 key as soon as its last message settles, so a closed socket leaves
