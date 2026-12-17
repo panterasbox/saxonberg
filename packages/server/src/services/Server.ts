@@ -40,7 +40,9 @@ import { ConnectionApi } from '../mud/api/connection';
 import { StuffApi } from '../mud/api/stuff';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { PersistApi } from '../mud/api/persist';
-import { AppApi } from '../mud/api/app';
+import { AppApi, type StopRequest } from '../mud/api/app';
+import type { PlannedStop } from '../backend/Backend';
+import { MaintenanceListener } from './MaintenanceListener';
 
 /**
  * Server - Main application server.
@@ -74,12 +76,26 @@ export class Server {
     // Cross-link Backend and Application
     this.backend.initialize(this.application);
     this.application.initialize(this.backend);
+
+    // ⭐ How this process stops, for the reboot's zero (live-ops D10).
+    this.backend.onStopRequested((stop) => void this.stopAndExit(stop));
   }
+
+  /** The one stop in flight, once begun — a second request joins it. */
+  private stopping: Promise<void> | null = null;
 
   /**
    * Setup all middleware.
    */
   private setupMiddleware(): void {
+    // ⭐ From the reboot's zero until the process exits, every page is the
+    // maintenance page (live-ops D16); `/healthz` says the world is stopping.
+    this.app.use((req, res, next) => {
+      const zero = AppApi.scheduledReboot()?.zero ?? null;
+      if (zero === null || req.method !== 'GET' || req.path === '/healthz') return next();
+      MaintenanceListener.respond(res, { since: zero.since, estimateMs: zero.estimateMs, phase: '' }, '');
+    });
+
     // Behind a TLS-terminating reverse proxy (Caddy → http://localhost:2010),
     // trust the first proxy hop so Express honors X-Forwarded-Proto. Without
     // this, req.secure is false on the proxied connection and
@@ -201,8 +217,13 @@ export class Server {
     // Liveness probe — always available, independent of whether the
     // client bundle is being served. Used by the container health check
     // and the reverse proxy.
+    // ⭐ `world` (live-ops D11): `open`, or `stopping` from the reboot's zero
+    // (then 503, so a deploy polling for `open` waits). `booting` is the
+    // maintenance listener's, before this server listens.
     this.app.get('/healthz', (req, res) => {
-      res.json({ status: 'ok', uptime: process.uptime() });
+      const stopping = AppApi.scheduledReboot()?.zero != null;
+      const world = stopping ? 'stopping' : AppApi.isWorldOpen() ? 'open' : 'booting';
+      res.status(stopping ? 503 : 200).json({ status: stopping ? 'stopping' : 'ok', uptime: process.uptime(), world });
     });
 
     // Server stats (for development)
@@ -326,16 +347,26 @@ export class Server {
   }
 
   /**
-   * Stop the server gracefully.
+   * Stop the server gracefully. With `stop` (the reboot's zero, D10 step 5):
+   * the maintenance page is written first, then the clock, the flush and the
+   * save run to completion **with sockets still open**, and the `stop` row
+   * says why and who asked; then the sockets close, then the HTTP server.
    */
-  public async stop(): Promise<void> {
+  public async stop(stop: PlannedStop | null = null): Promise<void> {
     console.info('Server: Shutting down gracefully...');
 
     try {
+      if (stop !== null) {
+        const zero = AppApi.scheduledReboot()?.zero ?? null;
+        MaintenanceListener.writeState(
+          { since: stop.since, estimateMs: zero?.estimateMs ?? null, phase: AppApi.version().phase },
+          '',
+        );
+      }
       // Backend-layer graceful teardown (persists world-clock state,
       // etc.) before transport shuts down. Engine concerns live behind
       // AppBootstrap, not in this transport class.
-      await AppBootstrap.shutdown();
+      await AppBootstrap.shutdown(stop);
 
       // Close WebSocket connections
       this.backend.closeAllConnections();
@@ -362,18 +393,23 @@ export class Server {
    * Setup graceful shutdown handlers.
    */
   public setupShutdownHandlers(): void {
-    // Handle SIGTERM (e.g., from Kubernetes, Docker)
-    process.on('SIGTERM', async () => {
-      console.info('Server: SIGTERM received');
-      await this.stop();
-      process.exit(0);
+    // ⭐ SIGTERM (systemd, Docker, the harness, `tsx watch`) enters the ONE
+    // stop sequence (live-ops D10). ARMED (`SAXONBERG_PLANNED_STOP=1`, the
+    // box's unit file) it starts the in-game countdown — ten minutes unless
+    // the deploy's request file names a shorter one — and the process stays
+    // up until zero; unarmed, zero comes at once, as a stop always has. A
+    // repeated signal (systemd, pnpm and tsx may each deliver one) joins the
+    // stop already planned; it never starts a second.
+    const armed = process.env.SAXONBERG_PLANNED_STOP === '1';
+    process.on('SIGTERM', () => {
+      console.info(`Server: SIGTERM received${armed ? ' (armed: the in-game countdown runs first)' : ''}`);
+      this.planStop(armed ? Server.readStopRequest() : { inMs: 0, planned: false });
     });
 
-    // Handle SIGINT (Ctrl+C)
-    process.on('SIGINT', async () => {
+    // SIGINT (Ctrl+C) stays immediate.
+    process.on('SIGINT', () => {
       console.info('Server: SIGINT received');
-      await this.stop();
-      process.exit(0);
+      this.planStop({ inMs: 0, planned: false });
     });
 
     // Handle uncaught exceptions
@@ -389,6 +425,49 @@ export class Server {
     });
 
     console.info('Server: Shutdown handlers configured');
+  }
+
+  /** Hand a signalled stop to the world's countdown; if that cannot run, stop now. */
+  private planStop(request: StopRequest): void {
+    try {
+      AppApi.planStop(request);
+    } catch (err) {
+      console.error('Server: the planned stop could not start; stopping now:', err);
+      void this.stopAndExit(null);
+    }
+  }
+
+  /**
+   * The deploy's request (`<var>/stop-request.json`: `inMs`, `reason`),
+   * consumed once — never under a minute; with none, the box's default.
+   */
+  private static readStopRequest(): StopRequest {
+    const file = path.join(MaintenanceListener.varDir(), 'stop-request.json');
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as { inMs?: unknown; reason?: unknown };
+      fs.rmSync(file, { force: true });
+      return {
+        planned: true,
+        ...(typeof raw.inMs === 'number' && raw.inMs > 0 ? { inMs: Math.max(60_000, raw.inMs) } : {}),
+        ...(typeof raw.reason === 'string' && raw.reason.trim() ? { reason: raw.reason.trim() } : {}),
+      };
+    } catch {
+      // No request file (a service stop, a machine reboot): the box's default countdown.
+      return { planned: true };
+    }
+  }
+
+  /** Stop once (the reboot's zero, or a stop that could not count down) and exit. */
+  private stopAndExit(stop: PlannedStop | null): Promise<void> {
+    if (this.stopping) return this.stopping;
+    this.stopping = this.stop(stop).then(
+      () => process.exit(0),
+      (err: unknown) => {
+        console.error('Server: the stop failed:', err);
+        process.exit(1);
+      },
+    );
+    return this.stopping;
   }
 
   /**

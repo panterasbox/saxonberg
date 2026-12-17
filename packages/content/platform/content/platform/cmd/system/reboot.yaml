@@ -1,0 +1,58 @@
+verbs: [reboot]
+category: system
+# ⭐ The shutdown procedure for every planned stop (live-ops; named by the
+# owner 2026-12-16): an update, box maintenance, a restart to make a *new
+# things only* fix take everywhere. One controller per subcommand; bare
+# `reboot` READS and is anyone's. The seat is the WRITE's (`AppApi.
+# scheduleReboot` refuses `reboot-not-pm`), so the view carries no
+# validator — `requiresPrimeMinister`'s sentence is `config`'s. No
+# `agents:` key: an agent may schedule a reboot (ruling 8).
+controller: /platform/idea/cmd/system/reboot/RebootShowController
+description: "The scheduled reboot, if any — and the Prime Minister's in / at / cancel"
+help: |
+  Bare `reboot` says when the world next reboots, and why — or that no
+  reboot is scheduled. Anyone can ask.
+
+  The Prime Minister schedules a reboot: `reboot in 10m` (the duration
+  names its unit — `10m`, `1h`; at least a minute) or `reboot at 3:00`
+  (a clock time, Pacific — today) or `reboot at quiet` (the quiet hour,
+  `reboot.quietHour`, 5 a.m. by default). `--reason` says why, and every
+  player sees it. A second reboot replaces the first, and every player
+  sees it move. `reboot cancel` calls it off.
+
+  Every connected player is warned at 10, 5 and 1 minutes; someone who
+  logs in during the countdown is told at once; and in the last minute,
+  starting a long act warns that it will stop at the reboot. At zero the
+  world saves everything and goes down; where everyone stands and what
+  they carry are kept. `update` shows the version the world is running.
+examples:
+  - cmd: reboot in 10m --reason "the floor opens"
+    note: Schedule a reboot in ten minutes, saying why
+  - cmd: reboot at quiet
+    note: Move the reboot to the quiet hour
+  - cmd: reboot cancel
+    note: Call the reboot off
+validators: []
+options:
+  reason:
+    type: string
+    field: reason
+    description: "Why — every player sees it with the countdown"
+subcommands:
+  in:
+    controller: /platform/idea/cmd/system/reboot/RebootInController
+    description: "Schedule a reboot this long from now (at least 1m) — the Prime Minister's"
+    args:
+      - name: duration
+        type: duration
+        required: true
+  at:
+    controller: /platform/idea/cmd/system/reboot/RebootAtController
+    description: "Schedule a reboot at a clock time, Pacific (3:00), or `quiet` — the Prime Minister's"
+    args:
+      - name: time
+        type: string
+        required: true
+  cancel:
+    controller: /platform/idea/cmd/system/reboot/RebootCancelController
+    description: "Call off the scheduled reboot — the Prime Minister's"

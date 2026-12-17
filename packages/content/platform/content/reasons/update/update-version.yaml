@@ -1,0 +1,8 @@
+# `update`'s first line: the running build and when it went live (Pacific).
+# Omitted entirely when there is no build to name.
+facts:
+  version: text
+  build: text
+  since: text
+says: "{{ version }} — build {{ build }}{% if since != '' %}, live since {{ since }}{% endif %}."
+topic: shell.result

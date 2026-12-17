@@ -3015,6 +3015,8 @@ export const SUBSCRIPTION_SOURCES = {
   which: '/platform/idea/source/WhichSource',
   /** ⭐ The legislature as the Govern screen shows it — one change per scope (floor S16). */
   floor: '/platform/idea/source/FloorSource',
+  /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone (live-ops S5). */
+  build: '/platform/idea/source/BuildSource',
 } as const;
 
 /**
@@ -3027,6 +3029,7 @@ export const SUBSCRIPTION_SOURCES = {
 export const SESSION_SUBSCRIPTIONS = {
   clientState: 'session:client-state',
   pressFeed: 'session:press-feed',
+  build: 'session:build',
 } as const;
 
 /**
@@ -4091,6 +4094,25 @@ export interface StreamBuild {
   at: string;
   /** The version in its short form: `2026.51 · alpha`. */
   version: string;
+}
+
+/**
+ * ⭐ The running build and any scheduled reboot, the same for every session
+ * (live-ops S5): `BuildSource`'s answer — its snapshot rides
+ * `connection-established.build`, a change replaces key `build` whole.
+ */
+export interface BuildState {
+  /** The running build, or null when there is none to name. */
+  build: StreamBuild | null;
+  /** The scheduled reboot: when (epoch ms) and why (empty when no reason was given). */
+  reboot: { at: number; reason: string } | null;
+  /**
+   * The world is stopping: since when (epoch ms, the countdown's zero) and
+   * the measured estimate of the reboot (ms), or null when no reboot has
+   * been measured. Past twice the estimate the client says it is taking
+   * longer than usual (D16).
+   */
+  rebooting: { since: number; estimateMs: number | null } | null;
 }
 
 /**
@@ -5429,6 +5451,13 @@ export interface ConnectionEstablishedPayload {
    * when nothing is published.
    */
   releaseWindow: ReleaseRow[];
+  /**
+   * ⭐ The running build and any scheduled reboot (live-ops S5) — the
+   * `BuildSource` subscription's snapshot; its changes ride
+   * `subscription-delta` under `SESSION_SUBSCRIPTIONS.build`. Absent from
+   * a server that predates it.
+   */
+  build?: BuildState;
   /**
    * ⭐⭐ **The record layer's backfill — the frames the server retained
    * for this player, oldest→newest.**

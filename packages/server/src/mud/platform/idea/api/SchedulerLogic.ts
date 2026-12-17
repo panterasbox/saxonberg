@@ -142,6 +142,12 @@ export class SchedulerLogic extends ApiLogic {
     resolveRegistry().cancelAll(actor);
   }
 
+  /** See {@link SchedulerApi.cancelForRestart}. */
+  @CallSecurity(SchedulerApiCallers)
+  public cancelForRestart(): number {
+    return resolveRegistry().cancelForRestart();
+  }
+
   /** See {@link SchedulerApi.cancelByType}. */
   @CallSecurity(SchedulerApiCallers)
   public cancelByType(actor: Stuff & Engaged, type: string): void {

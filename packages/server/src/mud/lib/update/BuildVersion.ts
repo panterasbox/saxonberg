@@ -25,8 +25,13 @@
 
 import { WallTime } from '../time/WallTime';
 
-/** The one zone the version's week is told in (D3; the instance's zone as a setting is deferred). */
-const VERSION_ZONE = 'America/Los_Angeles';
+/**
+ * The one zone the version's week — and every clock time the live-ops
+ * surface prints (*live since*, *5:00 a.m. Pacific*) — is told in (D3; the
+ * instance's zone as a setting is deferred).
+ */
+export const PACIFIC_ZONE = 'America/Los_Angeles';
+const VERSION_ZONE = PACIFIC_ZONE;
 
 const DAY_MS = 86_400_000;
 

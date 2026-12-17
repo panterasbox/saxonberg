@@ -38,6 +38,18 @@ import type { AccessToken, TokenScope } from '../mud/lib/identity/AccessToken';
 import type { ConnectOptions } from './Application';
 
 /**
+ * A stop on its way (live-ops D10): whether it was planned (a countdown ran
+ * — the PM's `reboot`, or an armed signal), why, who asked (an identity
+ * path, or `box`), and its zero (epoch ms) — the `stop` row's facts.
+ */
+export interface PlannedStop {
+  planned: boolean;
+  reason: string;
+  by: string;
+  since: number;
+}
+
+/**
  * Backend - Singleton for I/O operations.
  */
 export class Backend implements IBackend {
@@ -88,6 +100,32 @@ export class Backend implements IBackend {
    */
   public initialize(application: Application): void {
     this.application = application;
+  }
+
+  /**
+   * The process's own stop, as the transport registered it (`Server`): the
+   * save to completion, the sockets, the exit. Null until a server listens
+   * (a script, a test).
+   */
+  private stopHandler: ((stop: PlannedStop) => void) | null = null;
+
+  /** `Server` registers how this process stops (live-ops D10, step 5). */
+  public onStopRequested(handler: (stop: PlannedStop) => void): void {
+    this.stopHandler = handler;
+  }
+
+  /**
+   * ⭐ **The world has reached zero — stop the process** (live-ops D10): the
+   * clock, the flush, the save with sockets still open, the `stop` row, the
+   * page, the sockets, the exit. Called by the reboot's zero (`AppLogic`),
+   * once. With no server registered there is nothing to stop; it says so.
+   */
+  public requestStop(stop: PlannedStop): void {
+    if (this.stopHandler === null) {
+      console.warn('Backend: a stop was requested, but no server is registered to stop');
+      return;
+    }
+    this.stopHandler(stop);
   }
 
   /**

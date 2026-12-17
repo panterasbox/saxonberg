@@ -24,6 +24,7 @@ import { Refusal } from '../../mud/lib/errors';
 import type { AccessToken, AgentMark } from '../../mud/lib/identity/AccessToken';
 import { CommandLineApi } from '../../mud/api/command-line';
 import { BroadcastFeed } from '../BroadcastFeed';
+import { AppApi } from '../../mud/api/app';
 
 export const handleCommand: InboundHandler = async (ctx, message) => {
   const { interactive, backend, application, socketId } = ctx;
@@ -39,6 +40,14 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
       type: 'error',
       payload: { message: 'No active character' },
     });
+    return;
+  }
+
+  // ⭐ From the reboot's zero a command is answered with the closing line
+  // and not run (live-ops D10, step 2): the world is closed and saving.
+  const zero = AppApi.scheduledReboot()?.zero ?? null;
+  if (zero !== null) {
+    await refuseOnConnection(ctx, new Refusal('reboot-now', { estimate: zero.estimate }));
     return;
   }
 

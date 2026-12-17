@@ -30,6 +30,8 @@ import type {
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Engaged, EngagementSlot } from '../lib/activity/Engaged';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SchedulerLogic } from '../platform/idea/api/SchedulerLogic';
@@ -227,6 +229,22 @@ export class SchedulerApi {
 
   public static cancelByType(actor: Stuff & Engaged, type: string): void {
     logic().cancelByType(actor, type);
+  }
+
+  /**
+   * ⭐ **The world is stopping for a reboot** (live-ops D10, D12): end, with
+   * the reason `restart`, every engagement whose actor has a live
+   * connection — each says its own abort line, so a person mid-act hears it
+   * stop before their connection closes. Every other engagement is left
+   * exactly as a stop leaves it: a craft's `Voyage`, an NPC's beat, a
+   * thing's re-armed act re-establish themselves at boot, and an abort
+   * would clear what they re-arm from. Returns how many were ended.
+   *
+   * Only the reboot's zero calls it (`AppLogic`).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/AppLogic#AppLogic'))
+  public static cancelForRestart(): number {
+    return logic().cancelForRestart();
   }
 
   /**

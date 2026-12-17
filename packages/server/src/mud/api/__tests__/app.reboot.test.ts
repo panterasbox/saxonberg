@@ -1,0 +1,214 @@
+/**
+ * The reboot (live-ops W3): `AppApi.scheduleReboot` / `cancelReboot` /
+ * `scheduledReboot` / `planStop` over `AppLogic`'s countdown — the seat is
+ * the write's, the refusals, the marks at 10 · 5 · 1, the move, the
+ * box's countdown and its idempotence, and the zero sequence in order.
+ *
+ * Lines are rows (`reasons/reboot/`): `CommandApi.wordReason` is stubbed to
+ * echo the code and its facts, so each assertion reads which row said what.
+ * The backend's stop is a spy; the timers are fake.
+ *
+ * ⚠ The reboot's state lives on `AppApi` for the process (D2) and reaching
+ * zero is once only, so the zero case runs last.
+ */
+
+import "../../../test-bootstrap";
+import { spySaveMany } from "../../lib/persistence/__tests__/pm-fake";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from "vitest";
+import { AppApi } from "../app";
+import { CompactApi } from "../compact";
+import { CommandApi } from "../command";
+import { ConnectionApi } from "../connection";
+import { SchedulerApi } from "../scheduler";
+import { SubscriptionApi } from "../subscription";
+import { ExecutionContextApi } from "../execution-context";
+import { Mml } from "../mml";
+import { AppSettings, AppSettingKeys } from "../../lib/config/AppSettings";
+import { PersistenceManager } from "../../../backend/PersistenceManager";
+import { Backend } from "../../../backend/Backend";
+import { SecurityError } from "../../lib/security/errors";
+
+/** A connection that records what it was told. */
+function connection(holder: unknown) {
+  const told: string[] = [];
+  return {
+    told,
+    interactive: {
+      getHolder: () => holder,
+      sendMessage: (f: { body: string }) => told.push(f.body),
+    },
+  };
+}
+
+const pm = { getIdentityPath: () => "/platform/agent/Avatar/pm", getTemplatePath: () => "/platform/agent/Avatar" };
+const other = { getIdentityPath: () => "/platform/agent/Avatar/b", getTemplatePath: () => "/platform/agent/Avatar" };
+
+describe("the reboot", () => {
+  let rows: Record<string, unknown>[] = [];
+  let seated = true;
+  let pmConn: ReturnType<typeof connection>;
+  let otherConn: ReturnType<typeof connection>;
+  let stops: unknown[];
+  let pokes: number;
+  let connected = 2;
+
+  beforeAll(async () => {
+    // 12:00 Pacific on a Wednesday.
+    vi.useFakeTimers({ now: Date.parse("2026-12-16T20:00:00Z"), toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const p = PersistenceManager.get();
+    vi.spyOn(p, "save").mockResolvedValue("id" as never);
+    spySaveMany(p);
+    vi.spyOn(p, "find").mockImplementation(async () => rows as never);
+    rows = [{ _id: "r", values: { [AppSettingKeys.rebootQuietHour]: "5" } }];
+    AppSettings._resetForTesting();
+    await AppSettings.warm();
+    rows = [];
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    AppSettings._resetForTesting();
+  });
+
+  beforeEach(() => {
+    pmConn = connection(pm);
+    otherConn = connection(other);
+    stops = [];
+    pokes = 0;
+    vi.spyOn(CompactApi, "holdsOffice").mockImplementation((async () => seated) as never);
+    vi.spyOn(ExecutionContextApi, "getActingAuthor").mockReturnValue(pm as never);
+    vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, facts: Record<string, unknown>) => ({
+      line: Mml.text(`${code} ${Object.entries(facts).map(([k, v]) => `${k}=${String(v)}`).join(';')}`),
+      topic: "session.notice",
+    })) as never);
+    vi.spyOn(ConnectionApi, "getAllInteractives").mockImplementation(
+      () => [pmConn.interactive, otherConn.interactive] as never,
+    );
+    vi.spyOn(ConnectionApi, "getConnectionCount").mockImplementation(() => connected);
+    vi.spyOn(SubscriptionApi, "poke").mockImplementation(() => {
+      pokes++;
+    });
+    vi.spyOn(Backend.get(), "requestStop").mockImplementation((s) => {
+      stops.push(s);
+    });
+  });
+
+  it("only the Prime Minister schedules one — the write decides", async () => {
+    seated = false;
+    const a = await AppApi.scheduleReboot({ kind: "in", seconds: 600 });
+    seated = true;
+    expect(a).toEqual({ ok: false, reason: "reboot-not-pm" });
+    expect(AppApi.scheduledReboot()).toBeNull();
+  });
+
+  it("refuses under a minute, a time that has passed, and a time that is not one", async () => {
+    expect(await AppApi.scheduleReboot({ kind: "in", seconds: 30 })).toEqual({ ok: false, reason: "reboot-too-soon" });
+    expect(await AppApi.scheduleReboot({ kind: "at", time: "3:00" })).toEqual({ ok: false, reason: "reboot-passed" });
+    expect(await AppApi.scheduleReboot({ kind: "at", time: "25:00" })).toEqual({
+      ok: false,
+      reason: "bad-time",
+      facts: { value: "25:00" },
+    });
+    expect(await AppApi.cancelReboot()).toEqual({ ok: false, reason: "reboot-none" });
+  });
+
+  it("schedules: the PM is answered, everyone else gets the first line with the reason, then the marks", async () => {
+    const a = await AppApi.scheduleReboot({ kind: "in", seconds: 600 }, "the floor opens");
+    expect(a.ok).toBe(true);
+    if (!a.ok) return;
+    expect(a.line.toString()).toContain('reboot-scheduled left=10 minutes;took=');
+    expect(pmConn.told).toEqual([]);
+    expect(otherConn.told).toEqual(['reboot-in left=10 minutes;why=the floor opens']);
+    expect(pokes).toBeGreaterThan(0);
+    const r = AppApi.scheduledReboot()!;
+    expect(r).toMatchObject({ reason: "the floor opens", by: "/platform/agent/Avatar/pm", counting: true, zero: null });
+
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(otherConn.told.at(-1)).toBe('reboot-in left=5 minutes;why=');
+    expect(pmConn.told.at(-1)).toBe('reboot-in left=5 minutes;why=');
+    expect(AppApi.scheduledReboot()!.left).toBe("5 minutes");
+  });
+
+  it("a second reboot replaces the first, and everyone sees it move", async () => {
+    const a = await AppApi.scheduleReboot({ kind: "at", time: "quiet" }, "the floor opens");
+    expect(a.ok).toBe(true);
+    if (!a.ok) return;
+    // 05:00 Pacific tomorrow (today's has passed).
+    expect(a.line.toString()).toContain('reboot-moves at=5:00 a.m.;why=the floor opens');
+    expect(otherConn.told).toEqual(['reboot-moves at=5:00 a.m.;why=the floor opens']);
+    expect(pmConn.told).toEqual([]);
+    const r = AppApi.scheduledReboot()!;
+    expect(r.at).toBe(Date.parse("2026-12-17T13:00:00Z"));
+    expect(r.counting).toBe(false);
+    // The old marks are gone: the next ten minutes say nothing.
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(otherConn.told).toHaveLength(1);
+  });
+
+  it("called off: the PM is answered, and those who were told are told", async () => {
+    const a = await AppApi.cancelReboot();
+    expect(a.ok).toBe(true);
+    expect(AppApi.scheduledReboot()).toBeNull();
+    // The moved reboot was far off and never counting: nobody was told it was coming.
+    expect(otherConn.told).toEqual([]);
+    await AppApi.scheduleReboot({ kind: "in", seconds: 120 });
+    otherConn.told.length = 0;
+    await AppApi.cancelReboot();
+    expect(otherConn.told).toEqual(["reboot-called-off "]);
+  });
+
+  it("cancelForRestart is the reboot's own: nothing else may call it", () => {
+    expect(() => SchedulerApi.cancelForRestart()).toThrow(SecurityError);
+  });
+
+  it("⭐ the box's countdown: ten minutes, a later signal ignored, a sooner one moves it, then zero in order", async () => {
+    // The last planned reboot measured: zero at stop.at, open at boot.at + tookMs.
+    rows = [
+      { _id: "b", kind: "boot", at: Date.now() - 1_000_000, tookMs: 200_000, sha: "", version: "" },
+      { _id: "s", kind: "stop", at: Date.now() - 1_040_000, planned: true, sha: "", version: "" },
+    ];
+    const order: string[] = [];
+    // Called through: the gate admits the reboot's own zero (AppLogic).
+    const acts = vi.spyOn(SchedulerApi, "cancelForRestart");
+    acts.mockImplementation(function (this: unknown) {
+      order.push("acts");
+      acts.mockRestore();
+      const ended = SchedulerApi.cancelForRestart();
+      return ended;
+    });
+    const close = vi.spyOn(AppApi, "closeWorld").mockImplementation(() => {
+      order.push("closed");
+    });
+    vi.spyOn(Backend.get(), "requestStop").mockImplementation((s) => {
+      order.push("stop");
+      stops.push(s);
+    });
+
+    AppApi.planStop({});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(AppApi.scheduledReboot()).toMatchObject({ by: "box", left: "10 minutes" });
+    expect(otherConn.told).toEqual(['reboot-in left=10 minutes;why=']);
+
+    AppApi.planStop({ inMs: 20 * 60_000 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(AppApi.scheduledReboot()!.left).toBe("10 minutes");
+
+    AppApi.planStop({ inMs: 2 * 60_000, reason: "deploy" });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(AppApi.scheduledReboot()).toMatchObject({ reason: "deploy", left: "2 minutes" });
+    expect(otherConn.told.at(-1)).toMatch(/^reboot-moves/);
+
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    expect(order).toEqual(["closed", "acts", "stop"]);
+    expect(otherConn.told.at(-1)).toBe('reboot-now estimate=4 minutes');
+    expect(stops).toEqual([{ planned: true, reason: "deploy", by: "box", since: expect.any(Number) }]);
+    expect(AppApi.scheduledReboot()!.zero).toMatchObject({ estimateMs: 240_000, estimate: "4 minutes" });
+
+    // Every later signal joins the stop already at zero.
+    AppApi.planStop({ inMs: 0, planned: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(stops).toHaveLength(1);
+    close.mockRestore();
+  });
+});

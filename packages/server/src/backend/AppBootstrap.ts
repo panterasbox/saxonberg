@@ -39,6 +39,7 @@ import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
 import type { Marshaller } from '../mud/lib/persistence/Marshaller';
 import UpdateEvent from '../mud/lib/update/UpdateEvent';
+import type { PlannedStop } from './Backend';
 // Registers the live `online`/`world` provider so MQL queries against
 // admin-tier seeds reflect connected interactives. Imported here (off
 // the eager command/MqlApi chain) to avoid the `ConnectionApi →
@@ -348,7 +349,7 @@ export class AppBootstrap {
    * Invoked from `Server.stop()`; kept here (not in `services/`) so
    * transport code stays free of engine concerns.
    */
-  public static async shutdown(): Promise<void> {
+  public static async shutdown(stop: PlannedStop | null = null): Promise<void> {
     try {
       await WorldClockApi.shutdown();
     } catch (err) {
@@ -387,18 +388,23 @@ export class AppBootstrap {
       `AppBootstrap: shutdown captured ${r.captured} persistable host(s) in ${r.ms} ms (${r.failed} failed)`,
     );
     // ⭐ The stop on the box's ledger (live-ops S3): the next boot reads it
-    // and knows this was not a crash. `planned` is false until the reboot
-    // countdown exists (W3) — a signal stop is not a warned one.
+    // and knows this was not a crash. A planned stop (a countdown ran — the
+    // PM's `reboot`, or an armed signal) says why and who asked, and its
+    // `at` is its ZERO, so the next boot's `at + tookMs` less it is the
+    // reboot's measured span — the next estimate (D16). An unwarned stop is
+    // `planned: false`, at the moment it was written.
     try {
       const version = AppApi.version();
       await new UpdateEvent().fill({
         kind: 'stop',
-        at: Date.now(),
+        at: stop?.planned ? stop.since : Date.now(),
         sha: version.sha,
         version: version.stamp(),
+        ...(stop?.reason ? { reason: stop.reason } : {}),
+        ...(stop?.by ? { by: stop.by } : {}),
         saved: r.captured,
         saveMs: r.ms,
-        planned: false,
+        planned: stop?.planned ?? false,
       }).save();
     } catch (err) {
       console.error('AppBootstrap: the stop row was not written (the next boot will read a crash):', err);

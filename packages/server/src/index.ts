@@ -22,6 +22,7 @@ import 'dotenv/config';
 import { AppBootstrap } from './backend/AppBootstrap';
 import { ConsoleTap } from './backend/ConsoleTap';
 import { Server } from './services/Server';
+import { MaintenanceListener } from './services/MaintenanceListener';
 
 /**
  * Main server initialization function.
@@ -73,14 +74,20 @@ export async function main() {
       process.exit(1);
     }
 
+    // ⭐ The port is held from process start (live-ops D16): every request
+    // meets the maintenance page, `/healthz` says `booting`, until the
+    // world is open and the server below takes the port.
+    const port = parseInt(process.env.PORT || '2010', 10);
+    const maintenance = MaintenanceListener.start(port);
+
     await AppBootstrap.run({
       mongoUri: process.env.MONGODB_URI!,
       dbName: process.env.MONGODB_DATABASE || 'saxonberg',
     });
 
-    const port = parseInt(process.env.PORT || '2010', 10);
     const server = new Server(port);
     server.setupShutdownHandlers();
+    await maintenance.close();
     await server.start();
 
     console.info('\n' + '='.repeat(60));

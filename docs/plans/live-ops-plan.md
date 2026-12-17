@@ -868,7 +868,7 @@ the box, `atOf` reading both grains, hand-made copies pruned under their own cou
 drive 13, 14, 16; `PackLogic.requires.test.ts` re-read and extended; the archive wire test re-run.
 **Commit:** `fix(boot): undeclared indexes dropped and named, title drift re-granted, copies never share a name`.
 
-### W3 — the reboot
+### W3 — the reboot ✅ done (2026-12-16)
 
 `AppApi`/`AppLogic`: schedule, cancel, the countdown, `planStop`, the zero sequence; `SchedulerRegistry`: `restart`,
 `cancelForRestart`, the last-minute warning; `Avatar.enter`'s line; `Server`: armed SIGTERM, `/healthz`'s `world`,
@@ -878,6 +878,49 @@ controller (version, *live since*, the schedule); the reason rows. **Decisions:*
 move, the three refusals, the 10-minute box countdown).
 **Acceptance:** drive 1, 3, 4, 5, 6 (server half), 6b (SIGTERM with `SAXONBERG_PLANNED_STOP=1`); the maritime restart
 test by name; `test:near`. **Commit:** `feat(live-ops): reboot — the countdown, the save that finishes, the page`.
+
+✅ **Done (2026-12-16).** As planned, with these decisions the plan did not make:
+**(1)** One door for both stops: an unarmed SIGTERM (and SIGINT) is `planStop({ inMs: 0, planned: false })` — zero at
+once, the same sequence (world closed, connected acts told `restart`, the closing line, the save, a `planned: false`
+row); armed, the request file's `inMs` (clamped ≥ 1 min where `Server` reads it) or ten minutes. Idempotent: at zero
+every later signal is ignored; a running countdown that ends sooner stands; a sooner request moves it (*The reboot
+moves to …*). **(2)** "Starts at its first mark" read as: the countdown announces at `T − 10 min`, or at once (with the
+time left) when scheduled sooner; the first line carries the reason, later marks do not; the PM's own connections get
+their command's answer instead of the broadcast; `reboot cancel` is told only to those who were told. **(3)** `at
+<time>` is today in Pacific (no rollover — a past time is *That time has passed.*); `at quiet` is the next quiet hour.
+**(4)** Every line is a row (`reasons/reboot/*`, `reasons/update/update-version`) except the scheduler's last-minute
+warning, which must land before the act's own `onStart` lines and so is worded in code. `ScheduledReboot` carries the
+time left in words (`left`) and, at zero, the estimate in words — the read is synchronous, rows are not.
+**(5)** D16 refined: W1's `tookMs` is process start → open, so a planned `stop` row's `at` is now its ZERO, and the
+estimate is the newest boot after a planned stop, `boot.at + tookMs − stop.at` (null → no *Back in about*).
+**(6)** `Backend.requestStop(stop)` calls the handler `Server` registers (`onStopRequested`); `PlannedStop` is
+`{ planned, reason, by, since }`. **(7)** `MaintenanceListener` is always on (`index.ts`); its `/healthz` is `503
+{ world: 'booting' }`, so the wire harness, e2e and `update.sh` still wait for a real `200`. From zero `Server`
+answers every GET with the page and `/healthz` `503 { world: 'stopping' }`. The page's estimate clause is computed in
+the browser from `since` + `estimateMs`, so the static `maintenance.html` for Caddy reads the same; its version line
+is the checkout's `HEAD` read at boot (omitted in the old process, which cannot know what comes back). `<var>` is
+`$SAXONBERG_ROOT/var` (the unit already sets it), else the checkout's; `/var/` is gitignored. **(8)** The wire
+harness: a state root per port (`.wire/root-<port>`), `restartWorld({ armed })`, `requestStop`, `signalWorld`,
+`worldGone`. **(9)** ⚠ Ratchet: `lint:subcommand-words` 61 → 62 for `reboot cancel` beside the flat `cancel` — a
+sheet word, a different act; recorded at the ceiling as the earlier sheet words were — **for the owner to confirm**.
+**(10)** Two `@quiet` catches in `AppLogic` (the stop goes on whatever fails in telling people). **(11)** `update` and
+`reboot` are afforded on `Avatar`'s `self` list (innate, guests included) — the plan named no host, and a view
+afforded nowhere is an unknown verb (the drive found it). **(12)** The long act the drive uses is a `search` the PM
+lengthens (`config concealment.searchSeconds 3600`) — a sustained conversation needs someone who will talk. **(13)** A bare
+`reboot in` answers the binder's `shape-fall-through` with the VIEW's usage (*reboot <in|at|cancel> [args...]*), not
+a per-subcommand one — the binder's behavior, unchanged. Measured (two runs, local, loaded box): zero → process gone 67–108 ms;
+the save 2.3–3.8 s for 157 hosts; zero → world open 114–220 s. The drive stands in the scaffold (`HALL`), not the
+bar (`lint:wire-content`).
+
+⭐ **What W8's unit file must do** (W0: no December stop saved — pnpm's wrapper ended on SIGTERM and systemd then
+killed the cgroup, or the 30 s timeout did): **`ExecStart` runs node itself as the main PID** — no `pnpm` wrapper and
+no `tsx` CLI parent (each forwards and then exits, and node heard SIGTERM 2–3 times); e.g. `node --import tsx
+src/preload.js` in `packages/server`, keeping tsx's loader registered before `preload.js`'s hook (W0 probe 2's order).
+**`KillMode=mixed`** (SIGTERM to the main process only; the cgroup is SIGKILLed only when the stop times out).
+**`Environment=SAXONBERG_PLANNED_STOP=1`**. **`TimeoutStopSec=1800`** — a ten-minute countdown, the save (≈ 300 s
+measured, #197) and room. `Restart=always`, `TimeoutStartSec=900` (D11). Caddy's `handle_errors` serves
+`/srv/saxonberg/var/maintenance.html`; `update.sh --in <d>` writes `var/stop-request.json` (`{ inMs, reason }`)
+before `systemctl restart`.
 
 ### W4 — the client
 

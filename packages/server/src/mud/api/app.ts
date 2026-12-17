@@ -34,6 +34,8 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { BuildVersion } from '../lib/update/BuildVersion';
+import type { Mml } from './mml';
+import type { ScheduleHandle } from './schedule';
 
 /**
  * What {@link AppApi.setSetting} answers: the value it replaced, or a
@@ -55,6 +57,79 @@ export type SettingWrite =
    * `config-bad-value`, worded over `facts`.
    */
   | { ok: false; reason: "config-bad-value"; facts: { key: string } };
+
+/**
+ * ⭐ The scheduled reboot, as anyone may read it (live-ops D10): when, why,
+ * who asked, whether the countdown has begun (the last ten minutes), the
+ * time left in words, and — once it has reached zero — when the world
+ * stopped and the measured estimate of how long it is down.
+ */
+export interface ScheduledReboot {
+  /** When the world reboots (epoch ms). */
+  at: number;
+  /** Why, as the scheduler gave it; empty when no reason was given. */
+  reason: string;
+  /** Who asked: the Prime Minister's identity path, or `box` (a stop from the box). */
+  by: string;
+  /** Inside the countdown (ten minutes or less to go)? */
+  counting: boolean;
+  /** The time left in words, as of now — *9 minutes*, *40 seconds*, *14 hours*. */
+  left: string;
+  /**
+   * At zero: since when (epoch ms), the estimate (ms, or null unmeasured)
+   * and the estimate in words (*4 minutes*; empty when unmeasured).
+   */
+  zero: { since: number; estimateMs: number | null; estimate: string } | null;
+}
+
+/** When a reboot is asked for: in some seconds, or at a clock time (Pacific, `3:00`) or `quiet`. */
+export type RebootWhen = { kind: "in"; seconds: number } | { kind: "at"; time: string };
+
+/**
+ * What {@link AppApi.scheduleReboot} and {@link AppApi.cancelReboot} answer:
+ * the reboot now scheduled (or `null`, called off) and the scheduler's own
+ * line, or a refusal worded by its row — `reboot-not-pm` (only the Prime
+ * Minister schedules one), `reboot-too-soon` (under a minute),
+ * `reboot-passed` (that time has passed), `reboot-none` (nothing to call
+ * off), `bad-time` (not a time of day).
+ */
+export type RebootAnswer =
+  | { ok: true; line: Mml; reboot: ScheduledReboot | null }
+  | { ok: false; reason: "reboot-not-pm" | "reboot-too-soon" | "reboot-passed" | "reboot-none"; facts?: undefined }
+  | { ok: false; reason: "bad-time"; facts: { value: string } };
+
+/** What `update` reads (live-ops W3; the Prime Minister's merge lists come with the follower, W6). */
+export interface UpdateStatus {
+  /** The running build (the null build when there is none to name). */
+  version: BuildVersion;
+  /** When it went live — *Sat 19 Dec 18:02* (Pacific) — or empty when unknown. */
+  liveSince: string;
+  /** The scheduled reboot, or null. */
+  reboot: ScheduledReboot | null;
+}
+
+/** A stop the box asked for (`SIGTERM` on an armed process; the deploy's request file). */
+export interface StopRequest {
+  /** How long the countdown runs (ms); 0 stops at once. Default ten minutes. */
+  inMs?: number;
+  /** Why, when the request says. */
+  reason?: string;
+  /** Planned (a warned stop)? Default true; an unarmed signal stop is not. */
+  planned?: boolean;
+}
+
+/**
+ * The reboot's state, held by `AppApi` (D2) so a reload of `AppLogic` keeps
+ * it; only `AppLogic` reads or changes it.
+ */
+export interface RebootState {
+  scheduled: { at: number; reason: string; by: string; planned: boolean } | null;
+  /** Has a line of this countdown gone out yet (the first carries the reason)? */
+  announced: boolean;
+  /** The marks and the zero, armed. */
+  handles: ScheduleHandle[];
+  zero: { since: number; estimateMs: number | null } | null;
+}
 
 const LOGIC_PATH = "/platform/idea/api/app";
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -146,6 +221,65 @@ export class AppApi {
   @CallSecurity(SecurityPolicies.SystemRootOf('boot', 'update'))
   static recordVersion(version: BuildVersion): void {
     AppApi.#version = version;
+    AppApi.#liveSince = Date.now();
+  }
+
+  /** When the recorded build went live (epoch ms), or null before the boot records one. */
+  static #liveSince: number | null = null;
+
+  /** ⭐ The reboot's state (D2): beside `#worldOpen`, so a reload of `AppLogic` keeps it. */
+  static #reboot: RebootState = { scheduled: null, announced: false, handles: [], zero: null };
+
+  /**
+   * ⭐ **The scheduled reboot**, or null: when, why, who asked, the time
+   * left in words, and — at zero — the estimate. A read, the same for a guest
+   * (`reboot`, the login line, the scheduler's last-minute warning).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static scheduledReboot(): ScheduledReboot | null {
+    return logic().scheduledReboot(AppApi.#reboot);
+  }
+
+  /**
+   * ⭐ **Schedule a reboot** (`reboot in` / `reboot at`) — or move the one
+   * scheduled: the second replaces the first and every connection is told
+   * it moved. Public by design, and the write decides the seat: the acting
+   * author must hold the Prime Minister's office (`reboot-not-pm`), the
+   * `setSetting` shape. No argument names an actor.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static scheduleReboot(when: RebootWhen, reason?: string): Promise<RebootAnswer> {
+    return logic().scheduleReboot(AppApi.#reboot, when, reason ?? "");
+  }
+
+  /** ⭐ **Call off the scheduled reboot** (`reboot cancel`) — the Prime Minister's, as above. */
+  @CallSecurity(SecurityPolicies.Public)
+  static cancelReboot(): Promise<RebootAnswer> {
+    return logic().cancelReboot(AppApi.#reboot);
+  }
+
+  /**
+   * ⭐ What `update` reads: the running version, when it went live, and the
+   * scheduled reboot. Public; the Prime Minister's merge lists join it with
+   * the follower (W6), decided here and never in the controller.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static updateStatus(): Promise<UpdateStatus> {
+    return logic().updateStatus(AppApi.#reboot, AppApi.version(), AppApi.#liveSince);
+  }
+
+  /**
+   * ⭐ **The box's door to the same countdown** (D10): a stop the process was
+   * signalled to make. Armed, it runs the countdown (ten minutes unless the
+   * request names a shorter one; at once with nobody connected); unarmed,
+   * `inMs: 0` runs the zero sequence at once. A second request while one is
+   * counting is ignored unless it is sooner; one at zero is always ignored.
+   * Only the empty-stack process boundary (`Server`'s signal handler) may
+   * call it — nothing in the world can.
+   */
+  @CallSecurity(SecurityPolicies.SystemRoot)
+  static planStop(request?: StopRequest): void {
+    logic().planStop(AppApi.#reboot, request ?? {});
   }
 
   private constructor() {}

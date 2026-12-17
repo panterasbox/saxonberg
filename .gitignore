@@ -65,3 +65,6 @@ tools/__pycache__/
 # a share is a secret its holder keeps off the box, never in git.
 *.share
 *.share.new
+
+# The box's runtime state (live-ops): the maintenance page and the deploy's stop request.
+/var/

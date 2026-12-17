@@ -44,6 +44,7 @@ import {
   WIRE_PORT,
   WIRE_LOG,
   WIRE_STOP_GRACE,
+  WIRE_STATE_ROOT,
   type TimedStop,
 } from '../runner/boot';
 import { dirname, join, resolve } from 'path';
@@ -882,10 +883,41 @@ export async function stopWorld(opts: { graceMs?: number } = {}): Promise<TimedS
  * ⛔ A drive never carries its own copy — `lint:wire-content` refuses a test
  * file that imports the runner's boot or stop, or names the preflight.
  */
-export async function restartWorld(opts: { graceMs?: number } = {}): Promise<TimedStop | null> {
+export async function restartWorld(opts: { graceMs?: number; armed?: boolean } = {}): Promise<TimedStop | null> {
   const stop = await stopWorld(opts);
-  process.env.WIRE_SERVER_URL = await bootOwnedWorld();
+  process.env.WIRE_SERVER_URL = await bootOwnedWorld({ armed: opts.armed === true });
   return stop;
+}
+
+/* ──────────────────────── a stop from the box (live-ops) ──────────────────────── */
+
+/**
+ * ⭐ Write the deploy's stop request (`<root>/var/stop-request.json`), as
+ * `deploy/dev/update.sh --in <duration>` does: the next SIGTERM to an ARMED
+ * world counts down `inMs` (never under a minute) and says `reason`.
+ */
+export function requestStop(req: { inMs: number; reason?: string }): void {
+  writeFileSync(join(WIRE_STATE_ROOT, 'var', 'stop-request.json'), JSON.stringify(req));
+}
+
+/** Signal the world on the wire port as the box would (`systemctl stop`): SIGTERM, by default. */
+export function signalWorld(signal: NodeJS.Signals = 'SIGTERM'): void {
+  const pid = listenerPid();
+  if (pid === null) throw new Error(`signalWorld: nothing listens on ${WIRE_PORT}`);
+  process.kill(pid, signal);
+}
+
+/**
+ * Wait for the world on the wire port to go — a reboot's zero ends the
+ * process by itself. Resolves with how long it took; throws past `timeoutMs`.
+ */
+export async function worldGone(timeoutMs: number): Promise<number> {
+  const t0 = Date.now();
+  while (listenerPid() !== null) {
+    if (Date.now() - t0 > timeoutMs) throw new Error(`worldGone: the world on ${WIRE_PORT} still listens after ${timeoutMs} ms`);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return Date.now() - t0;
 }
 
 /* ──────────────────────── a long-lived world ──────────────────────── */
