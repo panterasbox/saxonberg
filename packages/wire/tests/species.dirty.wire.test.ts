@@ -1,8 +1,8 @@
 /**
  * ⭐⭐ The species drive — the exit criterion for the species build (its
- * blocking drive, 20 steps: 1–16 with 6b, 10b, 10c and 10d; the requirements are
- * docs/requirements/species-requirements.md § The drive, the staging is
- * docs/plans/species-plan.md § Test & gate strategy).
+ * blocking drive, 20 steps: 1–16 with 6b, 10b, 10c and 10d — MR !889; what
+ * it proves is described in docs/subsystems/race.md § Species and the
+ * subsystem docs it names).
  *
  * A species is the kind of body a thing has, and it carries only what is
  * true of it. This drive walks what a person meets of that: char-gen's

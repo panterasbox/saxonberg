@@ -46,6 +46,12 @@
  *     there, chat.md). Chat participation the person did in the open, not
  *     anything discovered by playing; who may read it is a privacy
  *     question, and no reader but the channel's introduction asks it.
+ *   - `MediaAsset.depicts` · `recipe` · `recipeParent` (species W7) — level 0,
+ *     their siblings' level (`prompt`, `model`): a generation record's
+ *     provenance, out of the fiction. `depicts` names the node an image
+ *     shows, but an image is shown only where its subject is already named —
+ *     a body's OWN portrait, or the species page — and the rung chip, which
+ *     is where a creature's kind is withheld, never carries it.
  *
  * **Privacy holes W6 (2026-12-05).**
  *   - `Ballot.slip` · `Ballot.urn` · `Ballot.rev` and `Vote.secrecy` (which
