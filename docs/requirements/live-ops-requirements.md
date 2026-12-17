@@ -574,6 +574,13 @@ Light: no new place, so n/a. Restart: step 6.
    reboot; when what they hold passes a limit set from the box's memory, the next merge that would reload waits for a
    reboot instead: *"Needs a reboot: !902 — the server needs fresh memory."*
 
+11. **A change to how the server is built** (2026-12-16, after W6): files the box never runs (`packages/mcp/**`, the
+   `Dockerfile`, a pack's test config) are *nothing to apply*; a file that changes how the server compiles or starts
+   (`tsconfig*.json` and their like) needs a reboot: *"Needs a reboot: !905 — changes how the server is built."*
+12. **`update`'s summary lines stay as approved** (2026-12-16): *Live since the last reboot: …* · *New things only (live;
+   standing objects keep the old code until a reboot): …* · *Waiting for a reboot: …* read first; the PM's per-merge
+   lines follow them, and a per-merge line says *new things get it* (the code cannot know the noun from an MR title).
+
 ## Cross-references
 
 - Seeds: [releases-slate](../slates/platform/releases-slate.md) § 0–5;
