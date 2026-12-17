@@ -323,7 +323,7 @@ describe('authorship from git (W7, D11, D30)', () => {
     // Nobody's --held shows it before a link.
     expect(await asPerson('a', () => StandingApi.ledger('held'))).toEqual(["Nothing held — your linked accounts' support is all counted."]);
     linked = true;
-    expect(await asPerson('a', () => StandingApi.ledger('held'))).toEqual([`#m-${String(held.n).padStart(4, '0')}  ${held.day}  draw  held for an unlinked author`]);
+    expect(await asPerson('a', () => StandingApi.ledger('held'))).toEqual([`#m-${String(held.n).padStart(4, '0')}  week of 12-19  draw as content author  held for an unlinked author`]);
     // ⭐ Linking is not claimable backward: nothing counts, and the ledger does not list it.
     expect(StandingApi.standingOf(`${AV}a`, 'labor').scalar).toBe(0);
     expect(await asPerson('a', () => StandingApi.ledger('ledger', 'make'))).toMatchObject({ ok: false, reason: 'standing-ledger-empty' });

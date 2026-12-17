@@ -70,6 +70,8 @@ interface LawIndex {
   schedule: ScheduleEntry[];
   methods: Map<string, CountingMethod>;
   weights: Map<string, number>;
+  /** Each law's title by its citation key (`money-act` → `The Money Act`). */
+  titles: Map<string, string>;
 }
 
 export default class LawCatalogue extends DocumentCatalogue<Law> {
@@ -113,6 +115,16 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
   /** The weight a provision gives a clause bound to it, or null. */
   public async weight(citation: string): Promise<number | null> {
     return (await this.index()).weights.get(citation) ?? null;
+  }
+
+  /**
+   * The title of the law a citation is in (`money-act/2.1` → `The Money
+   * Act`), or null when no law of the Compact has that key — how a receipt
+   * names a clause it paid for (standing plan W9).
+   */
+  public async titleOf(citation: string): Promise<string | null> {
+    const leaf = citation.split('/')[0] ?? '';
+    return (await this.index()).titles.get(leaf) ?? null;
   }
 
   /** Forget what was read — and the index with it (the go-live of a law's write). */
@@ -339,7 +351,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     const docs = (await DocumentApi.list(COMPACT_LAWS))
       .filter((d) => d.getKind() === this.kind && typeof d.getPath() === 'string' && d.getPath().startsWith(`${COMPACT_LAWS}/`))
       .sort((a, b) => a.getPath().localeCompare(b.getPath()));
-    const out: LawIndex = { parameters: new Map(), awards: [], schedule: [], methods: new Map(), weights: new Map() };
+    const out: LawIndex = { parameters: new Map(), awards: [], schedule: [], methods: new Map(), weights: new Map(), titles: new Map() };
     for (const doc of docs) {
       let law: Law;
       try {
@@ -354,6 +366,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
         });
         continue;
       }
+      out.titles.set(law.getLeaf(), law.getTitle());
       for (const p of law.getParameters()) {
         const first = out.parameters.get(p.getKey());
         if (first) {

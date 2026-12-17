@@ -144,10 +144,11 @@ describe('ProvenanceLogic.sharesOf (authorship from git, standing plan D30)', ()
     vi.spyOn(SourceTreeApi, 'readJsonResource').mockReturnValue(projectionFile as never);
     links();
     await seed(PATH, ALICE, 1000); // the authoring ledger does not override git
+    // Each git share carries the commit the projection was read at (a receipt's card names it, W9).
     expect(await ProvenanceApi.sharesOf(PATH)).toEqual([
-      { holder: WREN, weight: 4 },
-      { holder: '/platform/agent/Avatar/p9', weight: 1 },
-      { holder: 'git:pell@example.test', weight: 2 },
+      { holder: WREN, weight: 4, commit: 'abc123' },
+      { holder: '/platform/agent/Avatar/p9', weight: 1, commit: 'abc123' },
+      { holder: 'git:pell@example.test', weight: 2, commit: 'abc123' },
     ]);
   });
 

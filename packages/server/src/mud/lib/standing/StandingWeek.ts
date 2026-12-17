@@ -69,6 +69,19 @@ export class StandingWeek {
     return week?.name === name ? week : null;
   }
 
+  /**
+   * The week a calendar date falls in (`2026-12-22` → the week of
+   * 2026-12-19), read at noon in the law's zone — or null: no law, or not a
+   * date. The award log's `--week` (standing plan W9).
+   */
+  containing(date: string): StandingWeekSpan | null {
+    const o = this._opening;
+    if (o === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const noon = new WallTime(date, '12:00', o.zone);
+    if (noon.problem() !== null) return null;
+    return this.weekOf(noon.startMs());
+  }
+
   /** The week before `week` (the week that ended as it opened), or null. */
   before(week: StandingWeekSpan): StandingWeekSpan | null {
     return this.weekOf(week.startMs - 1);

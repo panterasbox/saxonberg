@@ -1,6 +1,9 @@
 verbs: [standing]
 category: social
 controller: /platform/idea/cmd/social/people/StandingController
+# `standing receipt` opens a line as a card (standing plan W9); `opens_card`
+# is verb-level, so it licenses every subcommand — only `receipt` opens one.
+opens_card: receipt
 description: "See where you stand in all three chambers; read your lines and a chamber's terms; a chamber's office keeps its ledger"
 help: |
   `standing` reads back your account's standing in the cooperative's three
@@ -30,6 +33,11 @@ help: |
   `--chamber make|fund|play` for one. `standing --held` lists the gifts
   under your linked accounts that earn nothing — given off air, before
   terms were posted, or not in US dollars.
+
+  `standing receipt <#line>` opens one of your lines — its parts, the acts
+  behind them, and its arithmetic — as a card; a Make award line is
+  anyone's to open. `standing awards` reads the award log: every Make
+  award of the week, who received it and why.
 
   `standing terms make|fund|play` reads a chamber's terms: Fund's posted
   capital terms (the same page as panterasbox.com/terms), or the law's own
@@ -83,6 +91,43 @@ subcommands:
       - name: body
         type: string
         required: false
+  receipt:
+    controller: /platform/idea/cmd/social/people/standing/StandingReceiptController
+    description: "Open one standing line: its parts, the acts behind them and its arithmetic"
+    help: |
+      Open one line of the standing ledger by its id (from `standing
+      --ledger`): where it came from, the provision it was paid under, the
+      acts behind it — counted, never named or dated — and its arithmetic:
+      the rate, the weekly cap, debt paid first, any reversal, and what it
+      is worth now as it fades. A draw names the places and things played
+      and the meter it was counted by; its card names the commits its git
+      credit was read at. Your own lines open for you alone, and Play lines
+      for nobody else; a Make award line is on the award log, so anyone may
+      open it.
+    examples:
+      - cmd: standing receipt #m-0007
+        note: Open your draw as content author for the week
+    args:
+      - name: line
+        type: string
+        required: true
+  awards:
+    controller: /platform/idea/cmd/social/people/standing/StandingAwardsController
+    description: "The award log: every Make award of the week — provision, act, recipient, amount"
+    help: |
+      The award log — every Make award line minted in a standing week:
+      moderation pay, one row per recipient with the reports it paid for,
+      and each merit award with its reason and the office that made it,
+      each citing its provision. The current week, or the week a date falls
+      in with `--week`. Anyone may read it.
+    examples:
+      - cmd: standing awards --week 2026-12-19
+        note: The award log for the week of 12-19
+    options:
+      week:
+        type: string
+        field: week
+        description: "The week a date (YYYY-MM-DD) falls in"
   post:
     controller: /platform/idea/cmd/social/people/standing/StandingPostController
     description: "Post a chamber's drafted terms as the new version (its office)"

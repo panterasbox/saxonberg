@@ -59,8 +59,9 @@ import { AccessApi } from './access';
 import { User } from '../lib/identity/User';
 import { TemplatePathPrefixes } from '../lib/paths';
 import type Avatar from '../lib/character/Avatar';
+import type { ReceiptFrame } from '@saxonberg/types';
 
-export type { Stock };
+export type { Stock, ReceiptFrame };
 
 /**
  * Which *level* a stock measures at.
@@ -124,6 +125,15 @@ export interface FundGift {
 /** What a Receiver-General act answers: its reply lines, or a refusal its reason row words. */
 export type StandingAnswer =
   | { ok: true; lines: string[] }
+  | { ok: false; reason: string; facts: RefusalFacts };
+
+/**
+ * One line opened (`standing receipt <#line>`, standing plan W9): the
+ * receipt — what the transcript prints and the card shows — or a refusal
+ * its reason row words.
+ */
+export type ReceiptAnswer =
+  | { ok: true; receipt: ReceiptFrame }
   | { ok: false; reason: string; facts: RefusalFacts };
 
 /**
@@ -820,6 +830,29 @@ export class StandingApi {
    */
   public static async ledger(which: 'ledger' | 'held', chamber?: string): Promise<StandingAnswer> {
     return ledgerLogic().ledger(which, chamber);
+  }
+
+  /**
+   * ⭐ One line opened as a receipt (`standing receipt <#line>`, standing
+   * plan W9): its parts, the acts behind them as counts, and its
+   * arithmetic — decay, caps, debt, reversals, the meter — and the commits
+   * its git credit was read at. A Make award line is public (the award
+   * log's); any other line opens only for the account that holds it — a
+   * Play line never for anyone else. Never names another player; carries no
+   * identity path. Asked of whoever is acting.
+   */
+  public static async receipt(line: string): Promise<ReceiptAnswer> {
+    return ledgerLogic().receipt(line);
+  }
+
+  /**
+   * ⭐ The award log (`standing awards [--week <date>]`, standing plan W9):
+   * every Make award line minted in a standing week — provision, act,
+   * recipient, amount — the current week, or the one `week` (a date) falls
+   * in. Public: the government spending.
+   */
+  public static async awards(week?: string): Promise<StandingAnswer> {
+    return ledgerLogic().awards(week);
   }
 
   /**

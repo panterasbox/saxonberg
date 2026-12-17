@@ -1264,7 +1264,9 @@ export type CardId =
   /** ⭐ The stream controls (broadcast-ready D10) — opened by bare `stream`. */
   | "stream"
   /** ⭐ What you can type here, and what gives each verb (the which build). */
-  | "which";
+  | "which"
+  /** ⭐ One standing line opened — its parts, its acts, its arithmetic (standing plan W9). */
+  | "receipt";
 
 /** Every {@link CardId}. The server validates against this; the client picks from it. */
 export const CARD_IDS: readonly CardId[] = [
@@ -1284,6 +1286,7 @@ export const CARD_IDS: readonly CardId[] = [
   "map",
   "stream",
   "which",
+  "receipt",
 ];
 
 /**
@@ -1484,7 +1487,30 @@ export type CardPayload =
   | { kind: 'survey'; survey: SurveyFrame }
   | { kind: 'terminal'; filter: TerminalFilter; barId: string; primary: boolean }
   /** ⭐ The `which` answer (the which build); kept current by `WhichSource` while live. */
-  | { kind: 'which'; answer: WhichAnswer };
+  | { kind: 'which'; answer: WhichAnswer }
+  /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
+  | { kind: 'receipt'; receipt: ReceiptFrame };
+
+/**
+ * ⭐ One standing line opened as a receipt (`standing receipt <#line>`,
+ * standing plan W9): the line's heading, then its parts, the acts behind
+ * them (as counts) and its arithmetic — decay, caps, debt, reversals — as
+ * the transcript prints them; and the git commits its credit was read at,
+ * which only the card names.
+ *
+ * ⚠ Counts only: a receipt never names another player, never says when one
+ * act happened, and carries no identity path — not even the holder's.
+ */
+export interface ReceiptFrame {
+  /** The line as the ledger prints its id (`#m-0007`). */
+  ref: string;
+  /** `Draw as content author, week of 12-19 · provisional (alpha meter)`. */
+  heading: string;
+  /** The body, line by line, indented as printed. */
+  lines: string[];
+  /** The commits the line's credit was read at (git's), newest first; empty when none. */
+  commits: string[];
+}
 
 /**
  * ⭐ A way's whole state, in one word (boundary build, 2026-11): `open` —

@@ -50,6 +50,8 @@ export type { AuthoringEventFields };
 export interface CreditShare {
   holder: string;
   weight: number;
+  /** The commit git's credit was read at, when the share came from git (a receipt's card names it). */
+  commit?: string;
 }
 
 /**

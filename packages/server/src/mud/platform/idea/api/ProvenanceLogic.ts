@@ -125,13 +125,14 @@ async function holderOfGitIdentity(email: string): Promise<string> {
 }
 
 /** A row's git shares as holders: each identity resolved, lines summed where two resolve to one holder. */
-async function gitSharesOf(rows: ReadonlyArray<{ id: string; lines: number }>): Promise<CreditShare[]> {
+async function gitSharesOf(rows: ReadonlyArray<{ id: string; lines: number }>, commit: string | null): Promise<CreditShare[]> {
   const byHolder = new Map<string, number>();
   for (const { id, lines } of rows) {
     const holder = await holderOfGitIdentity(id);
     byHolder.set(holder, (byHolder.get(holder) ?? 0) + lines);
   }
-  return [...byHolder].map(([holder, weight]) => ({ holder, weight }));
+  // The commit the projection was read at rides each share: a receipt names it (standing plan W9).
+  return [...byHolder].map(([holder, weight]) => (commit ? { holder, weight, commit } : { holder, weight }));
 }
 
 /** `authorOf` through the singleton's memo (db-performance H6). */
@@ -195,8 +196,9 @@ export class ProvenanceLogic extends ApiLogic {
     // Unreleased: a home is its holder's own, and credits nobody.
     if (path === '/home' || path.startsWith('/home/')) return [];
     // ⭐ A pack row: its surviving lines in git, by who wrote them (D30).
-    const rows = (await projection()).rowOf(path);
-    if (rows) return gitSharesOf(rows);
+    const read = await projection();
+    const rows = read.rowOf(path);
+    if (rows) return gitSharesOf(rows, read.commit());
     const author = await memoAuthorOf(this.authorMemo, path);
     return author ? [{ holder: author, weight: 1 }] : [];
   }
@@ -205,8 +207,9 @@ export class ProvenanceLogic extends ApiLogic {
   @CallSecurity(ProvenanceApiCallers)
   public async bindingsOf(clause: string): Promise<ClauseBinding[]> {
     const out: ClauseBinding[] = [];
-    for (const b of (await projection()).bindingsOf(clause)) {
-      out.push({ ...b, shares: await gitSharesOf(b.shares) });
+    const read = await projection();
+    for (const b of read.bindingsOf(clause)) {
+      out.push({ ...b, shares: await gitSharesOf(b.shares, read.commit()) });
     }
     return out;
   }

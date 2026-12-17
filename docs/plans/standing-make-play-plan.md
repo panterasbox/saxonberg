@@ -1155,6 +1155,50 @@ literals, listed above) in W4.
   `test-bootstrap` began registering `beforeAll`/`beforeEach` at its module tail — the vitest stub now runs those two
   setup hooks once instead of refusing them.
 
+**Build decisions (W9)**
+
+- **Build decision W9-1 — a receipt's heading is the line's own ledger row** (Make and Play: `columnsOf`, a group's
+  `tropeRows`/`payRows` row; Fund: its `wordLine`); a draw's is the transcript's (*Draw as content author, week of 12-19
+  · provisional (alpha meter)*). No heading vocabulary is new.
+- **Build decision W9-2 — who opens what:** a Make `award` line is public (the award log's — moderation pay, merit
+  awards); any other line opens only for the account that holds it. A Play line is refused `standing-receipt-not-yours`
+  (the transcript's line); any other private line `standing-not-yours` (the shipped privacy row). A public receipt names
+  nobody: *the Constabulary seat* where its holder reads *your*.
+- **Build decision W9-3 — a receipt groups as `--ledger` does (D20):** a trope or moderation-pay line opens its
+  (provision, week) group across the holder's account, whichever member's number is asked.
+- **Build decision W9-4 — moderation pay's award line carries `body`** (the seat's organization) — minted at once and
+  minted from a pledge — so the receipt names the seat (`D` fields table: `body` is no longer pledge-only). A line from
+  before names none and reads *N reports resolved and standing* (the ledger's words).
+- **Build decision W9-5 — a draw's bucket count is read from the raw facts** (`playUses` over the line's week): the
+  buckets that touched a part's path (content) or ran a binding of a part's clause (code). `=` when count × rate is the
+  line, else the ledger's own `→` (a bucket shares its rate with other authors and paths). The rate is the law's now —
+  a draw line keeps none.
+- **Build decision W9-6 — content parts:** a path with a `/place/` segment, or a `/wiki/` text, is its own row, named by
+  its row (`TemplateApi.presentationOf`) else its leaf; every other path folds into *the things used*, naming two and
+  `…`.
+- **Build decision W9-7 — the commits:** `CreditShare.commit` — the projection's commit rides every git share
+  (`ProvenanceLogic.gitSharesOf`); the developer receipt adds each verified binding's `verifiedAt`. The card lists them
+  (`ReceiptFrame.commits`); the prose says *commits on the line's card*. ⚠ The projection records no per-row commit
+  list, so a content line's card names the commit its credit was READ at, not the commits that wrote it — owed to
+  `gen:authorship` if the owner wants the latter.
+- **Build decision W9-8 — `LawCatalogue.titleOf(citation)`** names a clause's law on the developer receipt (*Money Act
+  2.1*). A provision has no heading, so the transcript's *§ sale conserves* is not derivable (gap below).
+- **Build decision W9-9 — the award log:** the current standing week by default; `--week <date>` the week the date falls
+  in (`StandingWeek.containing`, or the opening date itself). Make `award` lines by `at` within the week; moderation pay
+  one row per recipient (the Compact character's public name), a merit award one row per line (the name the office
+  typed, its reason, `seatWords`); the provision cited on the first row under it; an empty week prints its heading
+  (the W3-1 precedent). Reversals are not netted out of the log.
+- **Build decision W9-10 — the ledger's draw rows:** `#m-0007  week of 12-19  draw as content author  +12720  Standing
+  Act Sched. A.2` (the requirements' names, B.1's citation form); `--held`'s `… week of 12-19  draw as content author
+  held for an unlinked author`, still no figure (W7's gap).
+- **Build decision W9-11 — the `receipt` card:** payload `receipt` (`ReceiptFrame` in `@saxonberg/types` — ref,
+  heading, lines, commits; no path of any kind), unpinned, static, stacking (not a singleton). `standing.yaml` declares
+  `opens_card: receipt` (verb-level); the controller opens the card before the frame and marks the frame `carded`.
+  `StandingAnswer`'s refusal half is now the logic's `refused` type, shared with `ReceiptAnswer`.
+- **Build decision W9-12 — `lint:template-scans` was red at HEAD (`b7f4627a3e`, W8):** `scripts/check-laws.ts` parses
+  content YAML without the row reader; it reads `law` documents, not template rows, so it joins `NON_ROW_READERS`
+  (`DOCS("law")`). And `CreditShare.commit` moved `ProvenanceLogic.test`'s exact expectation (updated).
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1429,6 +1473,19 @@ test passes and names its binding; an edited binding fails `lint:laws`; an unver
 git mark with its commits; a Play receipt shows the trope's name and provision, never its telling; counts only);
 `awards`; the controllers; the `receipt` card; reason rows. **Accept:** a Play receipt opened by another account is
 refused; no receipt payload carries an identity path but the holder's. Drive 12, 20.
+
+> ✅ **W9 done (2026-12-16).** `standing receipt <#line>` (`StandingApi.receipt` → `receiptImpl`) and `standing awards
+> [--week <date>]` (`awardsImpl`), two controllers, the `receipt` card (`ReceiptFrame`, client `ReceiptBody`), two
+> reason rows under `reasons/standing/receipt/`; the ledger's draw rows and `--held`'s in the surface's words. A
+> receipt's heading is the line's own ledger row, so the only new words are the arithmetic's. Build decisions
+> W9-1…11. Surprised by: moderation pay's split (*5 holds ended unchallenged, 2 pleaded, 1 dismissal*) is not on the
+> ledger — it is the moderation record's, per entry; and the projection keeps no commit per row. ⚠ **Product gaps (not
+> worded beyond the minimum):** the split above; *your* vs *the* seat for a public reader; the arithmetic's own
+> phrasings (`N × 20 = 160`, `10 − 3 debt = 7`, `debt 3`, `era alpha · weight 1`, `; 140 under the weekly cap`); the
+> heading-only receipts of membership, milestones, merit awards, Fund, pledges and releases; `standing-no-line`'s
+> *capital line* for a missing Make/Play number; `standing-awards-no-week`'s words; *§ sale conserves* (no provision
+> heading exists); a Make/Play row's units unseparated (`+12720`, as every row). ⚠ **Owed (W13):** drive 12's receipts
+> and 20's refusal on the running game.
 
 ### W10 — the floor · ~8 h · D35–D40
 
