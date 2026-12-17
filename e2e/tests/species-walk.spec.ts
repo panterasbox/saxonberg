@@ -1,6 +1,6 @@
 import { test, expect, request } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { openWorldAs, runCommand } from './helpers';
+import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
 
 /**
  * ⭐⭐ **The species build's browser walk** — the blocking drive's
@@ -114,7 +114,8 @@ test.describe('species — walked', () => {
   });
 
   test('⭐ 2–4 · 6b — the bar: a people, an everyday cat, Pilot told, a label', async ({ browser }) => {
-    const wiz = await openWorldAs(browser, 'sp-walk-wiz', { startLocation: BAR, wizard: true, committees: [LOUNGE], ...WIDE });
+    // The founder stages (a kind under any root clones by the realm's titles).
+    const wiz = await openWorldAsFounder(browser, { startLocation: BAR, committees: [LOUNGE] });
     const me = await openWorldAs(browser, 'sp-walk-new', { startLocation: BAR, ...WIDE });
     try {
       // 2–3: who you are, and the dwarf's page.
@@ -131,7 +132,7 @@ test.describe('species — walked', () => {
       console.log(`walk 3: wiki dwarf → ${dwarf.replace(/\s+/g, ' ').slice(0, 160)}`);
       // 4: an everyday animal, named outright.
       await sayAwaiting(wiz.page, 'clone /stuff/agent/cat --here', /cloned/);
-      const room = await lookFor(me.page, '', /\ba cat\b/i);
+      const room = await lookFor(me.page, '', /(?<!like )\b(a|an) (\w+ )?cat\b/i);
       expect(room).not.toMatch(/something like a cat/);
       console.log('walk 4: the room names a cat outright');
       // 6b: Pilot, unknown to the newcomer, until somebody who knows tells them.
@@ -159,13 +160,15 @@ test.describe('species — walked', () => {
     const poster = await openWorldAs(browser, 'sp-walk-post', { startLocation: SHAFT_HEAD, ...WIDE });
     const reader = await openWorldAs(browser, 'sp-walk-read', { startLocation: BAR, ...WIDE });
     try {
-      await sayAwaiting(poster.page, `subject make ${ch}`, /./);
-      await sayAwaiting(poster.page, `chat on ${ch}`, /./);
-      await sayAwaiting(poster.page, `chat anonymity ${ch} permit`, /./);
-      await sayAwaiting(reader.page, `chat join ${ch}`, /./);
-      await runCommand(poster.page, `chat ${ch} Is the bar open?`);
+      const made = await sayAwaiting(poster.page, `subject make ${ch}`, /Made \/home\/\S+/);
+      const path = /Made (\/home\/\S+)/.exec(made)![1]!.replace(/[.,—]+$/, '');
+      await sayAwaiting(poster.page, `title readers ${path} public`, /./);
+      await sayAwaiting(poster.page, `chat on ${path}`, /./);
+      await sayAwaiting(poster.page, `chat anonymity ${path} permit`, /./);
+      await sayAwaiting(reader.page, `chat join ${path}`, /./);
+      await runCommand(poster.page, `chat ${path} Is the bar open?`);
       const name = poster.handle;
-      await hears(reader.page, new RegExp(`${name}: Is the bar open\\?`, 'i'));
+      await hears(reader.page, new RegExp(`${name}\\s*: Is the bar open\\?`, 'i'));
       console.log(`walk 10b: the reader saw "${name}: Is the bar open?"`);
     } finally {
       await poster.close();
@@ -174,9 +177,10 @@ test.describe('species — walked', () => {
   });
 
   test('⭐ 15 — the porter’s card: no picture, a troll chip, and the chip opens the troll page', async ({ browser }) => {
-    const me = await openWorldAs(browser, 'sp-walk-card', { startLocation: SHAFT_HEAD, committees: [TESTBED], ...WIDE });
+    const me = await openWorldAs(browser, 'sp-walk-card', { startLocation: SHAFT_HEAD, wizard: true, committees: [TESTBED], ...WIDE });
     try {
       const { page } = me;
+      // The porter keeps no seat and wanders the testbed; he is usually here.
       await lookFor(page, 'porter', /Hobb|porter|troll/i);
       const chip = page.getByTestId('species-chip').last();
       await expect(chip).toBeVisible({ timeout: 20_000 });

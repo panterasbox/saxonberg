@@ -959,7 +959,53 @@ The rulings, binding on the build (the questions as raised follow, for the recor
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive** (`packages/wire/tests/species.dirty.wire.test.ts`), final fresh-database run (run 6, 16:41–16:49, 8 min 16 s including a 159 s boot and the restart): **16 of 19 green** — 1, 2, 3, 4, 5, 6, 6b, 7, 8, 10b, 10c, 11, 12, 14 (14a, 14d), 15, 16. Step 13 was re-run on its own afterwards and is green (the person half; see below). **Red: 9 and 10 (the NPC half).** Steps 3, 14b and 14c: 3 is the walk's bar station plus the orc/dwarf pages here; 14b and 14c are the trade packs' own drives (`fishing.dirty`, `dairy.dirty`), the plan's named staging — neither re-run here. 14c passed in run 2 before the move.
+
+**The drive stands in the scaffold only** (`lint:wire-content` held at 133, coordinator ruling). Moved: Katie → Hobb the testbed porter (the same troll row); Augie and Mara → the walk; the lounge cat → the plaza's cat; Pilot → the testbed hall; the weaver → Hedda the smith (`force`).
+
+**What it found:**
+- ✅ **Fixed (`e6070d7c76`)** — every char-gen confirm failed with a controller-error. `seedSpeciesTemperament` was gated to `EmbodyController`, but the caller is the `EmbodyConfirmController` subclass.
+- ⚠ **Step 9 — a design gap, not fixed (P16).** `noteSeen` exercises natural history only when the read is `how: 'skill'`. Every unfamiliar kind's marks are `skill: novice`, so an untrained viewer never reads one by skill, and natural history never starts by play. Familiar kinds exercise nothing. A newcomer's `competence` stays empty after any number of looks. This needs a ruling: an untrained mark rung, or count the attempt.
+- ⚠ **Step 10 — the NPC half is unproven.** `force hedda "chat <path> --anon …"` answers ok, but no line reaches the reader. `force hedda say hello` produces no frame either, and nothing is recorded in diagnostics. The player half (`[ch] Someone : …`, no species) is green.
+- ⚠ **Step 13 — the wolf is not culled, and master behaves the same.** The cull is `handleDown` (`CombatLogic.ts` ~3907), reached only by a poise-contest down. A beast downed by its wounds (`checkVitalsResolution` ~3976–4006) ends at incapacitation. W1 only renamed the predicate there (`safeIsSentient` → `isPersonBody`); the merge-base diff shows nothing else. In every staging, the wolf went down by wounds (bled white, bones broken) or won. Recorded, not asserted. The person half is asserted: an ordinary fight ends with the stand-in down and alive. Under `--lethal` the winning blow defeats and the separate coup then kills (run 6) — the two-stage death, unchanged.
+- ⚠ **Step 16 restart crash — not this branch.** In run 2 the restart failed to boot: `ThermalMixin.setThermalClockStamp: expected a finite number >= 0, got -23.681` on `/world/terminus/city/counting-houses/cash-and-carry`, after a game-clock advance (`advanceToHour`) earlier in the run. Runs 4–6 do no clock advance and restart cleanly. This branch touches nothing in Thermal.ts, the world clock, persistence or ContainmentLogic (merge-base diff).
+- ⚠ **`smell` answers went-wrong in some rooms.** Seen in the testbed hall and anything one hop from it, and in the yard after the fight: *"the smell fold wrote while the world was held still: a field change fired"*, a `bulkMaterial` change during the held-still walk. The shaft foot and the works read clean. The branch's smell changes are read-only; cause not found. Step 14d smells at the shaft foot.
+- ⚠ `very-dim`: the room lists no creature, and `look cat` names Pilot *someone*. Step 8 uses `dim`, where the room reads *Pilot, some small animal*.
+- `competence` lists `natural-history` by its key, not its label. Every Discipline is shown that way (G: `competence` unchanged).
+- `stay` on an unbonded farm dog: *"a rough-coated collie looks at you."* — accepted as the dog answering.
+- `testharness vanish` is refused (`test-refused`) for the founder on a cloned cat.
+- Noise: `ManagedGroupProvider: change listener threw … reading 'catch'` from `TestHooks.#seatOnCommittees` on every committee seat.
+
+**B2** (`SPECIES_B2=all SPECIES_NO_RESTART=1`, kept world): all seven went red for the broken thing:
+- 5: the newcomer, staged as a naturalist, reads *a lambret*.
+- 6: with no telling, the reader still sees *something like a cat*.
+- 8: with no dim light, no floor.
+- 10b: with the setting off, the reader sees *Someone*.
+- 10c: with no introduction back, the poster stays hidden.
+- 11: at 15 dB the human hears too.
+- 13: killed after the down.
+
+**Runs:**
+
+| run | DB | what it found | time |
+|---|---|---|---|
+| 1 | kept | step 2: char-gen confirm broken; clone permissions; `-t` filter skipped names with `*` | — |
+| 2 | fresh | confirm fixed; bar-cat prompt cascade; restart thermal crash | ~25 min |
+| 3 | fresh | the wolf bleeds out (attrition path) | stopped |
+| 4 | fresh | scaffold move; smell; force tokenizing; 8's bystander was told | ~12 min |
+| 5 | fresh | eval reach (troll re-homed to the hall); 8 → `dim` | 11.5 min |
+| 6 | fresh | **16/19** | 8 min 16 s |
+
+**Walk** (`e2e/tests/species-walk.spec.ts`; vite on 5173 against the world on 2014). Run once, then the two red stations again: **3 of 4 stations green.**
+- Green:
+  - 1: the picker shows the eight and no half species.
+  - 2–4 + 6b: `look me` → *a human*; `wiki dwarf` → *Homo robustus*; a thin cat named outright; Pilot *something like a cat* until the founder's `introduce pilot` (*"That's Pilot — he's a lambret."*), then *Pilot, a lambret*; the label → *rose*.
+  - 10b: `[ch] <poster> : Is the bar open?`.
+- Station 15:
+  - Green: the porter's card has no picture and a **troll** chip, and the chip opens the troll page.
+  - ⚠ Red: **the troll page shows no portrait.** There is no `<img>` at all; the page opens with the heading, the property line and the table. A W7 finding (`<composition>` should open with the subject's own illustration) — not fixed.
+
+**Soak drive** (`species.soak.dirty.wire.test.ts`, S1 + S3): it typechecks but has not been run. Its span jumps (30 days, then three days) are the soak lane's.
 
 ## Time to merge (updated 18:47)
 
