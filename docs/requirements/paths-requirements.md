@@ -161,6 +161,24 @@ unchanged**. The reuse ledger for the plan is the path audit's own table; the pl
 - The jury is a vote under its case. A bill's vote is under the bill, and an election is under its body. Votes are
   **numbered per parent**. Ballots stay secret and can never be reached by path.
 - **The show has a subject** *(owner ruled: "Make a show subject")*. The PM's show polls live under it.
+- ⭐ **The show is a program of the Office of the Prime Minister** *(owner, 2026-12-17: "we need to talk about an
+  actual org for the show if it's gonna be an arm of the executive. it's something like a communications office that
+  broadcasts weekly content hosted by the acting PM"; then ruled "Office of the PM" · "Landlord only" · "Office
+  appropriation")*:
+  - the executive's communications office (`/compact/executive`, the Office of the Prime Minister — already its
+    Communications Director and Press Secretary) **runs the show**; its subject is `/compact/executive/show`, held by
+    the office, so the show follows the seat as the homepage slot does — **the host is whoever holds the PM seat**;
+  - the **show moderator seats move to the office** (still hired from the Moderators' Guild, members only — the guild's
+    `member` seat names the office back), paid **out of the office's own appropriation by law** from the treasury: a
+    public show paid by public money, so the conflict the founding appropriation had to declare is gone. The crew jar's
+    tips settle to the office;
+  - **Pantera's Box Studios stays the owner's private company and the landlord**: it keeps title over the set and the
+    green room on B Street and **leases them to the office** (the shipped `lease`, a parcel grant), so the office
+    operates them; ⚠ rent-free at launch, so no public money reaches the owner's company (a disclosed default the
+    legislature may change). The studio's founding appropriation (500z) is **repealed**, its unspent remainder
+    recovered to the treasury;
+  - **a press office is not a newsroom** still holds (press.md): the office speaks for the PM; the show never
+    adjudicates and promotes nothing personal.
 - `court`, `poll` and their acts take `--in <court | parent>` where more than one could be meant.
 
 ### W8 — Gigs under their board *(after the standing build)*
@@ -235,7 +253,7 @@ court, a second board, a second town's tax and a second handbook are each a docu
 
 | pack | ships |
 |---|---|
-| platform | the show subject (`/compact/show`) and the Compact's court document (`/compact/court`); its own groups at paths |
+| platform | the show subject (`/compact/executive/show`) and the Compact's court document (`/compact/court`); its own groups at paths |
 | compact-law | the sales-tax clause's bound (a range); the `/compact` declaration of the one-Compact-character rule |
 | saxonberg | the guild's roll (`/guild/moderators/members`), the guild's appointed office, the members-only board in the members' room, the guild's wiki namespace and its first handbook page |
 | eternal-city | Market Street's local sales tax |
@@ -497,7 +515,7 @@ An install log, seen by an author: `trade-x: archetype "taproom" is already ship
 | the guild's office | `/guild/moderators/offices/clerk`, titled **Guild Clerk** |
 | the court | `/compact/court`; a case `/compact/court/cases/<n>`; its jury `…/cases/<n>/jury` |
 | a bill's vote | `<body>/bills/<n>/vote` |
-| the show | `/compact/show`, titled **The Show**; its polls `/compact/show/polls/<n>` |
+| the show | `/compact/executive/show`, titled **The Show**; its polls `/compact/executive/show/polls/<n>` |
 | a gig | `<board>/gigs/<n>` |
 | the members' board | in `/world/saxonberg/guild-hall/place/members-room`, titled **the members' board** |
 | a local legal value | at the place's path, named by its key |
@@ -594,7 +612,7 @@ Each one is content that later agents will copy, so each has a story and a decid
 ### The screen
 
 There is no new client screen. **The CMS tree** shows the new branches under their owners. It shows `~/groups`,
-`/guild/moderators/{members, hires, offices}`, `/compact/court/cases/…/jury`, `/compact/show/polls`,
+`/guild/moderators/{members, hires, offices}`, `/compact/court/cases/…/jury`, `/compact/executive/show/polls`,
 `/corpo/<firm>/brands`, `<board>/gigs`, the descriptor banks and `/wiki/<ns>/<slug>`. Each is readable or refused
 by the path's readers, and **no ballot ever appears**.
 
@@ -735,9 +753,15 @@ Run on a freshly booted world.
 28. File and second a bill (`bill draft`, `bill file`, `bill second`). Its vote is under
     `/compact/legislature/bills/<n>/vote` in the CMS. — instant · player
 29. Pat: `poll ask "What should we build next week?" harbor mill bridge`. It is the show's poll 1 at
-    `/compact/show/polls/1`. Alice: `poll vote 1 2`. `poll` lists the show's poll and the jury, each with its owner.
+    `/compact/executive/show/polls/1`. Alice: `poll vote 1 2`. `poll` lists the show's poll and the jury, each with its owner.
     — instant · player
 30. `court case 1 --in nowhere` — *There is no court called nowhere.* — instant · player
+30a. The show's org: `house roster` at the Office of the Prime Minister lists the Communications Director, the Press
+     Secretary and three **show moderator** seats (members of the guild only); Pat (the PM) appoints Alice show moderator.
+     `title` on the studio's set names **Pantera's Box Studios** as holder and the office as **lessee**; Alice clocks on
+     and `clock off` pays her wage **from the office's account**. Bob tips the crew jar in the green room and the tip
+     settles to the office's pool. The law shows the studio's appropriation repealed and the office's appropriation in
+     force. — instant · player (the seats) · staged (the appropriation's balance)
 
 **W8 — gigs**
 31. Light: Alice walks to the guild hall's members' room by day and at night, and `look`s. The members' board is seen
@@ -772,7 +796,7 @@ Run on a freshly booted world.
      new root). — short · player
 
 **Everything, back**
-39. In the CMS, browse `~/groups`, `/guild/moderators`, `/compact/court`, `/compact/show`, `/corpo/veshko/brands`,
+39. In the CMS, browse `~/groups`, `/guild/moderators`, `/compact/court`, `/compact/executive/show`, `/corpo/veshko/brands`,
     the members' board's gigs, Market Street's local value and `/wiki/moderators-guild`. Each item is shown or refused
     by its readers. — instant · player
 40. **Restart the world.** Read every one back: `cd` lands home, the two `stargazers` groups and the subject's readers,
@@ -830,7 +854,9 @@ The owner took every recommendation (*"yes to both"*):
    Treasury and Credit Act bounds it at 0–15%.
 5. **The guild's first office:** the Guild Clerk at `/guild/moderators/offices/clerk`, appointed by the Guild Master,
    players only; the charter gains a line establishing it.
-6. **The show subject:** `/compact/show`, held by the Prime Minister's office.
+6. **The show subject:** `/compact/executive/show`, held by the Office of the Prime Minister, which runs the show (W7):
+   its moderators are the office's, paid by its appropriation; Pantera's Box Studios is the landlord only (a rent-free
+   lease of the set and green room); the studio's 500z appropriation is repealed.
 7. **W11 is in:** the locality tree under `/address`, its rows still rows, kept by a new Compact office, the
    **Surveyor General** (appointed by the PM; the statute gains a line establishing it). The owner on the gain: *"only
    if it's getting us something"* — what it gets is the pen over the map in one accountable seat (W11 above).
