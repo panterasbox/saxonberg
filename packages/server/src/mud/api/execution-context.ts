@@ -1013,12 +1013,18 @@ export class ExecutionContextApi {
    * Called by the one site that knows — `CommandGiverMixin`, where the
    * command is recognized and came from a real player's connection (the
    * condition `CommandDispatchedEvent` fires on). A continuation carries
-   * the mark. Framework only — the frame-mutator allowlist.
+   * the mark. An act that arrived through an access token (an agent's —
+   * {@link getActingAgent}) is never marked. Framework only — the
+   * frame-mutator allowlist.
    */
   public static markRootPlayed(): void {
     _assertFrameMutatorAllowed('markRootPlayed');
     const node = _als.getStore();
     if (!node) return;
+    // ⭐ Players stay players (standing plan, the finalize audit): an act that
+    // arrived through an access token is an agent's, never play — it notes
+    // no presence and no law clause.
+    if (ExecutionContextApi.getActingAgent() !== null) return;
     const actor = ExecutionContextApi.#actorBearer()?.actor ?? null;
     if (actor === null) return;
     const root = node.root.frame;
@@ -1031,13 +1037,14 @@ export class ExecutionContextApi {
    * text's path, or a bound clause (standing plan D7). Recorded only under
    * a genuine player command (or its continuation) and only while that
    * player is the one acting; anywhere else it does nothing. The noting
-   * sites only (D7) — gated by file, as the frame mutators are.
+   * sites only (D7) — gated by file, as the frame mutators are. Answers
+   * whether the note was recorded.
    */
-  public static notePresence(kind: PresenceKind, key: string): void {
+  public static notePresence(kind: PresenceKind, key: string): boolean {
     const sink = _rootSink;
-    if (sink === null || !key) return;
+    if (sink === null || !key) return false;
     const play = _playFrame();
-    if (play === null) return;
+    if (play === null) return false;
     _assertCallerIn(_presenceNoterAllowlist, 'notePresence');
     let note = _notes.get(play.frame);
     if (note === undefined) {
@@ -1047,7 +1054,9 @@ export class ExecutionContextApi {
       note = _pushFrame(node?.frame.target ?? null, sink.owner, 'played', undefined, () => sink.sink(claim), node) ?? null;
       _notes.set(play.frame, note);
     }
-    if (note !== null) note(kind, key);
+    if (note === null) return false;
+    note(kind, key);
+    return true;
   }
 
   /**

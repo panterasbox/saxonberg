@@ -23,7 +23,9 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StandingApi } from '../standing';
+import { AccessToken } from '../../lib/identity/AccessToken';
 import { ExecutionContextApi } from '../execution-context';
+import { SecurityApi } from '../security';
 import { PersistApi } from '../persist';
 import { StuffApi } from '../stuff';
 import { AppApi } from '../app';
@@ -212,6 +214,42 @@ describe('the play bucket (D6–D8)', () => {
     }, { acting: { actor: body } });
     expect(await asApi(() => labor().flush())).toBe(0);
     expect(rows).toHaveLength(0);
+  });
+
+  it('⭐ players stay players: a command that arrived through an access token notes no play and no law clause', async () => {
+    const body = bodies.get('b')!;
+    const now0 = Date.now();
+    const agent = new AccessToken('f'.repeat(64), {
+      playerId: 'b', userId: 'u-1', name: 'laptop', scopes: ['run'], extent: null,
+      issuedAt: now0, expiresAt: now0 + 86_400_000, lastUsedAt: null, revokedAt: null,
+    }).toMark();
+    await ExecutionContextApi.runRoot(body, 'executeCommand', () => {
+      ExecutionContextApi.markRootPlayed();
+      ExecutionContextApi.notePresence('place', BAR);
+      ExecutionContextApi.notePresence('clause', 'money-act/2.1#settle');
+    }, { acting: { actor: body, agent } });
+    expect(await asApi(() => labor().flush())).toBe(0);
+    expect(rows).toHaveLength(0);
+  });
+
+  it('⭐ a clause first run in a system frame nested in a player\'s root still notes the player\'s own run', async () => {
+    class Bound extends Idea {
+      public run(): number {
+        return 1;
+      }
+    }
+    SecurityApi._markLawMethod(Bound, 'run', 'money-act/2.1#settle');
+    const bound = makeStuffAtPath(() => new Bound(), '/test/idea/bound');
+    const body = bodies.get('b')!;
+    await ExecutionContextApi.runRoot(body, 'executeCommand', () => {
+      ExecutionContextApi.markRootPlayed();
+      ExecutionContextApi.notePresence('place', BAR);
+      ExecutionContextApi.runAsSystem('sweep', () => bound.run());
+      bound.run();
+    }, { acting: { actor: body } });
+    await asApi(() => labor().flush());
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.acts[0]!.clauses).toHaveLength(1);
   });
 
   it('a bucket rolls when its time is up; a second flush of a kept bucket merges into its row', async () => {

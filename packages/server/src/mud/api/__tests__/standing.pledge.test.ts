@@ -21,6 +21,7 @@ import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StandingApi } from '../standing';
 import type { StandingFact } from '../standing';
+import ModerationEvent from '../../lib/moderation/ModerationEvent';
 import { ModerationApi } from '../moderation';
 import type { Finality } from '../moderation';
 import { CompactApi } from '../compact';
@@ -198,6 +199,20 @@ describe('moderation pay (B.1, D14)', () => {
     // Settled once: a second word changes nothing.
     await asApi(() => logic().settled('moderation:12', 'stands'));
     expect(saved).toHaveLength(6);
+  });
+
+  it('⭐ a lift found on read releases the pledge AND reverses the beat\'s Play, as the court\'s word does', async () => {
+    await resolved(13, false);
+    saved.push(StandingLine.of({ stock: 'consumer', n: 2, day: '2026-12-21', at: now, kind: 'trope', holder: B, units: 300, rule: 'standing-act/C.7', act: 'beat-13' }));
+    await asApi(() => standings.warm());
+    vi.spyOn(ModerationEvent, 'find').mockResolvedValue([Object.assign(new ModerationEvent(), { n: 13, actId: 'beat-13' })] as never);
+    finality[13] = 'lifted';
+    await book();
+    expect(saved.slice(2).map((l) => [l.kind, l.cites, l.units])).toEqual([
+      ['release', 1, undefined],
+      ['reversal', 2, -300],
+    ]);
+    expect(StandingApi.standingOf(B, 'consumer').scalar).toBeCloseTo(0, 9);
   });
 
   it('⭐ the weekly cap (400) applies in the week of the mint, and the cut says so', async () => {

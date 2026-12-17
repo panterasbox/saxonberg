@@ -57,6 +57,7 @@ import { CommandApi } from '../../../api/command';
 import { ParcelApi } from '../../../api/parcel';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import ModerationEvent from '../../../lib/moderation/ModerationEvent';
 import type { BandName } from '../../../lib/standing/Band';
 import type { CapitalOutcome, LineOutcome } from '../../../lib/standing/StandingLine';
 import { Stuff } from '../../../lib/stuff/Stuff';
@@ -1205,12 +1206,25 @@ function entryOf(act: string | undefined): number | null {
 async function reconcile(fold: LedgerFold, only?: ReadonlySet<string>): Promise<void> {
   const open = [...fold.pledges.values()].filter((p) => entryOf(p.act) !== null && (!only || only.has(p.holder)));
   if (open.length === 0) return;
-  const finality = await ModerationApi.finalityOf(open.map((p) => entryOf(p.act)!));
+  const entries = open.map((p) => entryOf(p.act)!);
+  const finality = await ModerationApi.finalityOf(entries);
   const clauses = await (await laws()).awards();
+  // ⭐ A lift found on read reverses the act's Play as the court's does
+  // (D17): the beat's act is the moderation row's own.
+  const lifted = entries.filter((n) => finality[n] === 'lifted');
+  const beatActs = new Map<number, string>();
+  if (lifted.length > 0) {
+    for (const row of await ModerationEvent.find<ModerationEvent>({ n: { $in: lifted } })) {
+      if (row.actId) beatActs.set(row.n, row.actId);
+    }
+  }
   await serially(async () => {
     for (const pledge of open) {
-      const outcome = finality[entryOf(pledge.act)!];
+      const n = entryOf(pledge.act)!;
+      const outcome = finality[n];
       if (outcome === 'stands' || outcome === 'lifted') await settleOne(fold, pledge, outcome, clauses);
+      const beatAct = beatActs.get(n);
+      if (outcome === 'lifted' && beatAct) await reversePlayOf(fold, beatAct);
     }
   });
 }

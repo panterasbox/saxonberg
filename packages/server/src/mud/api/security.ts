@@ -520,18 +520,21 @@ export class SecurityApi {
   /**
    * ⭐ A marked call ran (standing plan D24): note its binding for the
    * act's play record — once per root (`node`'s; `undefined` re-reads the
-   * store). `notePresence` keeps it only under a genuine player command.
+   * store), counted once only when it was recorded. `notePresence` keeps it only under a genuine player command.
    */
   static #noteLaw(binding: string, node: FrameToken | null | undefined): void {
     const at = node === undefined ? ExecutionContextApi._dispatchContext() : node;
+    let noted: Set<string> | undefined;
     if (at !== null) {
       const root = at.root.frame;
-      let noted = SecurityApi.#lawNoted.get(root);
+      noted = SecurityApi.#lawNoted.get(root);
       if (noted === undefined) SecurityApi.#lawNoted.set(root, (noted = new Set()));
       if (noted.has(binding)) return;
-      noted.add(binding);
     }
-    ExecutionContextApi.notePresence('clause', binding);
+    // Marked noted only once it is recorded: a first run inside an NPC's or
+    // the system's frame, nested in a player's root, notes nothing and must
+    // not hide the player's own run of the clause.
+    if (ExecutionContextApi.notePresence('clause', binding)) noted?.add(binding);
   }
 
   /** The prototype-chain walk {@link SecurityApi.resolveCallPolicy} caches. */

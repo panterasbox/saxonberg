@@ -1882,7 +1882,7 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   // ⭐ An act that answers a report resolves it (standing D14): a hold is
   // pledged until it or its case is final; anything else stands at once.
   if (row.refers !== null) {
-    await reportResolved(actor, row.n, grant.organization, !(sanction.isRestriction() && classed.class === 'hold'));
+    await reportResolved(actor, row, grant.organization, !(sanction.isRestriction() && classed.class === 'hold'));
   }
   return {
     ok: true,
@@ -1978,11 +1978,27 @@ async function holdFactsImpl(entry: number, opts: { evidence?: boolean }): Promi
  * ⭐ Tell the standing ledger a report was resolved from a seat (standing
  * D14): the law decides whether that seat's organization earns Make for it,
  * paid at once when it stands already (`final`), else pledged.
+ *
+ * ⭐ A report pays ONCE: only its first answer — the lowest-numbered act,
+ * mode or resolution that refers to it — is a resolution the ledger hears;
+ * a later act citing the same report pays nothing. A report the resolver
+ * filed themselves pays nothing either. The fact keeps the resolving
+ * entry's number as its act, because the resolution's finality (a hold, its
+ * case) is that entry's, not the report's.
  */
-async function reportResolved(actor: Stuff, entry: number, organization: string, final: boolean): Promise<void> {
+async function reportResolved(actor: Stuff, row: ModerationEvent, organization: string, final: boolean): Promise<void> {
   const subject = actor.getIdentityPath();
-  if (!subject) return;
-  await StandingApi.fact({ kind: 'report-resolved', subject, act: `moderation:${entry}`, seat: organization, final });
+  if (!subject || row.refers === null || row.refers === undefined) return;
+  const report = await entryRow(row.refers);
+  if (report === null || (report.kind !== 'report' && report.kind !== 'flag')) return;
+  if (report.actorPlayerId && report.actorPlayerId === row.actorPlayerId) return;
+  const earlier = await ModerationEvent.find<ModerationEvent>({
+    kind: { $in: ['act', 'mode', 'resolve'] },
+    refers: report.n,
+    n: { $lt: row.n },
+  });
+  if (earlier.length > 0) return;
+  await StandingApi.fact({ kind: 'report-resolved', subject, act: `moderation:${row.n}`, seat: organization, final });
 }
 
 /**
@@ -2164,7 +2180,7 @@ async function modeActImpl(actor: Stuff, asked: ActRequest): Promise<ActAnswer> 
   });
   await loadModes();
   // A node's mode answering a report stands at once — no court hears a mode (standing D14).
-  if (row.refers !== null) await reportResolved(actor, row.n, grant.organization, true);
+  if (row.refers !== null) await reportResolved(actor, row, grant.organization, true);
   const sanction = new Sanction(row);
   const where = await whereOf(node);
   return {
@@ -2857,7 +2873,7 @@ async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswe
     actorPlayerId: actorIdOf(actor),
   });
   // A dismissal, a false positive, a release: the resolution stands at once (standing D14).
-  await reportResolved(actor, done.n, seat.organization, true);
+  await reportResolved(actor, done, seat.organization, true);
   // A released line runs again as its speaker — if they are in the world.
   const rerun = how === 'release' ? await rerunHeld(row) : false;
   return { ok: true, entry: done.n, refers: entry, resolution: how, ...(how === 'release' ? { rerun } : {}) };

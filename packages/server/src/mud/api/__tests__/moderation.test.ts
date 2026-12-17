@@ -1095,6 +1095,23 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect((notAReport as Refusal).reason).toBe('moderation-no-such-entry');
   });
 
+  it('⭐ a report pays its resolver once: a second act citing it, or a report the resolver filed, tells the ledger nothing', async () => {
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([]);
+    vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: vi.fn(() => 0) } as never);
+    const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(0);
+    const filed = await beaReports();
+    await as(founder, () => ModerationApi.act({ act: 'mute', report: filed.entry, duration: '10m', rule: 2 }));
+    expect(fact).toHaveBeenCalledTimes(1);
+    await as(founder, () => ModerationApi.act({ act: 'delete', report: filed.entry }));
+    expect(fact).toHaveBeenCalledTimes(1);
+    // A report the founder filed, answered by the founder: no pay.
+    const acted = col('moderation_events').find((r) => r.kind === 'act' && r.refers === filed.entry)!;
+    const reported = col('moderation_events').find((r) => r.n === filed.entry)!;
+    col('moderation_events').push({ ...reported, _id: 'own-report', n: 9000, actorPlayerId: acted.actorPlayerId });
+    expect(await as(founder, () => ModerationApi.resolve(9000, 'dismiss'))).toMatchObject({ ok: true, refers: 9000 });
+    expect(fact).toHaveBeenCalledTimes(1);
+  });
+
   it('delete --report removes the line the report names', async () => {
     vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([]);
     vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: vi.fn(() => 0) } as never);
