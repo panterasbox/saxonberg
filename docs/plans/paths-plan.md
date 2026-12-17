@@ -712,7 +712,7 @@ vitest + the lints named. `pnpm gen:schema` runs in any wave that touches `packa
 
 ### Stage 1
 
-**W0 — one home; the CMS; stale indexes; authorship.** *Implements D1, D4. Needs Q1.*
+**W0 — one home; the CMS; stale indexes; authorship.** *Implements D1, D4. Needs Q1.* **✅ done (415a008f92)**
 1. `ParcelRecord.homePathFor`; `Avatar.getHomePath`; replace every site in Grounding W0; delete both `homeOf()` and
    `AccessLogic.homeKeyOf`.
 2. `Workspace.getHome` and the setting's default; `CdController` loses its folder test to the trees.
@@ -724,6 +724,13 @@ vitest + the lints named. `pnpm gen:schema` runs in any wave that touches `packa
 - *Acceptance:* drive 1–5; `rg '/home/\$\{' packages/server/src --glob '!**/__tests__/**'` returns only
   `ParcelRecord.ts`; a unit test stages an undeclared index and sees it dropped and logged.
 - *Commit:* `build(paths W0): one home — getHomePath, cd ~, the CMS listing, stale indexes dropped`.
+- *Note (W0):* `homePathFor` landed on **`ParcelApi` → `ParcelLogic`**, not as a `ParcelRecord` static — a static
+  there rose `lint:lib-statics` (332 → 334, the lint's own rule: author-callable → an Api), so the rg acceptance
+  returns `ParcelRecord.ts` + `ParcelLogic.ts` (the rule's two halves). `cd` prints the transcript's *"You are in
+  …/ (your home)."*; the folder test asks a Zone template **or** `DocumentApi.foldersUnder(parent)` **or** your home.
+  ⚠ `cd -s ~` (drive step 2) cannot land — the source tree has no `/home/<key>` (Risks): a product gap. #247 is a unit
+  test over the CMS's REST shape (`tagActingAuthor`), not a wire test; the `retired:` list is
+  `src/schema/retired/collections.yaml` (its own folder, so no `<collection>.yaml` reader mistakes it for a doc).
 
 **W1 — descriptor banks as documents; the blueprint cache deleted.** *Implements S2.* **✅ done (41f0aa8041)**
 1. `content/kinds/craft/descriptor-bank.yaml` (platform); `DescriptorBankCatalogue`; `RecognitionLogic` and the
