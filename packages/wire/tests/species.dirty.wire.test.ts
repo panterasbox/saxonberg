@@ -148,11 +148,12 @@ async function cloneHere(s: Session, path: string): Promise<string> {
 }
 
 /**
- * Clone `path` into `where` as the founder (who holds the realm's titles, so
- * a kind minted under any root clones), placed on the floor there; its id.
+ * Clone `path` into `where` as the founder, seated on the testbed committee
+ * (clone asks the KIND's own title, and the testbed's rows are the testbed's —
+ * the founder alone holds none of them), placed on the floor there; its id.
  */
 async function cloneAt(where: string, path: string): Promise<string> {
-  const founder = await Session.open('founder', { startLocation: where, wizard: true });
+  const founder = await Session.open('founder', { startLocation: where, wizard: true, committees: [TESTBED] });
   try {
     return await cloneHere(founder, path);
   } finally {
@@ -464,6 +465,8 @@ suite('10–10d · a channel names no species, and introduces you by default', (
   let quiet: Session;
   /** 10d's stranger, standing beside the reader, who joins the channel. */
   let stranger: Session;
+  /** 10d's second participant beside the reader, who has only posted `--anon`. */
+  let masked: Session;
 
   beforeAll(async () => {
     // ⚠ Everyone who joins later is made BEFORE the channel: a join (and a
@@ -473,6 +476,7 @@ suite('10–10d · a channel names no species, and introduces you by default', (
     reader = await person('reader', HALL);
     quiet = await person('quiet', SHAFT_HEAD);
     stranger = await person('stranger', HALL);
+    masked = await person('masked', HALL);
     posterName = poster.handle;
     // The poster stays unknown through the reader's join, so 10b's post is
     // the act that introduces them (10b turns the setting back on).
@@ -485,9 +489,20 @@ suite('10–10d · a channel names no species, and introduces you by default', (
     expectOk(await poster.cmd(`title readers ${CH} public`));
     expectOk(await poster.cmd(`chat on ${CH}`));
     expectOk(await poster.cmd(`chat anonymity ${CH} permit`));
-    // The stranger is tuned in by default (a public subject): tuned OUT
-    // before the reader joins, or that join would introduce them (10d's).
+    // ⭐ 10d's two, before the reader is in the audience: on a channel that
+    // permits anonymity a join introduces only somebody who has posted
+    // PLAINLY there (the 2026-12-17 ruling) — the stranger has, the masked
+    // participant only `--anon`. The reader is tuned in by default (a public
+    // subject), so it tunes OUT first or the plain post would introduce the
+    // stranger itself; then both tune out, so the reader's own join
+    // introduces neither (10d's joins are the act).
+    expectOk(await reader.cmd(`chat leave ${CH}`));
+    expectOk(await stranger.cmd(`chat join ${CH}`));
+    expectOk(await stranger.cmd(`chat ${CH} Evening, all.`));
+    expectOk(await masked.cmd(`chat join ${CH}`));
+    expectOk(await masked.cmd(`chat ${CH} --anon Evening.`));
     expectOk(await stranger.cmd(`chat leave ${CH}`));
+    expectOk(await masked.cmd(`chat leave ${CH}`));
     expectOk(await reader.cmd(`chat join ${CH}`));
     expectOk(await quiet.cmd(`chat join ${CH}`));
   }, 180_000);
@@ -568,22 +583,26 @@ suite('10–10d · a channel names no species, and introduces you by default', (
     }
   }, 180_000);
 
-  it('10d · a stranger joins a channel the reader is tuned to; each then knows the other in a room [player]', async () => {
+  it('10d · a stranger who has posted plainly joins a channel the reader is tuned to; the reader then knows them in a room, and one who only posted --anon stays unnamed [player]', async () => {
     // Side by side in the hall since before the channel, and never
-    // introduced: neither reads the other's name.
+    // introduced: the reader reads neither name.
     const strangerName = stranger.handle;
-    const readerName = reader.handle;
+    const maskedName = masked.handle;
     const before = await read(reader, 'look');
     note(`10d: before the join → ${before.slice(0, 400)}`);
     expect(before).not.toMatch(new RegExp(strangerName, 'i'));
+    expect(before).not.toMatch(new RegExp(maskedName, 'i'));
     if (breaks('10d')) expectOk(await stranger.cmd('settings set social.autoIntroduceChannels false'));
     expectOk(await stranger.cmd(`chat join ${CH}`));
     const seen = await read(reader, 'look');
     note(`10d: the reader after the join → ${seen.slice(0, 400)}`);
     expect(seen).toMatch(new RegExp(strangerName, 'i'));
-    const back = await read(stranger, 'look');
-    note(`10d: the stranger after the join → ${back.slice(0, 400)}`);
-    expect(back).toMatch(new RegExp(readerName, 'i'));
+    // The rule's other side: a participant shown on the channel only as
+    // *Someone* is named to nobody by joining.
+    expectOk(await masked.cmd(`chat join ${CH}`));
+    const after = await read(reader, 'look');
+    note(`10d: the reader after the masked join → ${after.slice(0, 400)}`);
+    expect(after).not.toMatch(new RegExp(maskedName, 'i'));
   }, 180_000);
 });
 
