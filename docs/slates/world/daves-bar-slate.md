@@ -979,3 +979,19 @@ so the staff are drawn from five of the six.
 ⚠ Each is **one particular** culture, never the culture of a species or trade (culture-slate § There is no "the
 dwarf culture"). Only her hold's language exists at alpha, so the other four speak the trade tongue. Their cultures still shape their
 names (naming patterns: § the culture slate).
+
+### 5. Names, provisional **[the owner: "the names are fine for now, I'm gonna revisit them"]**
+
+Each culture and its naming pattern is in the culture slate (§ the culture toolkit).
+
+| bartender | name | culture | the pattern |
+|---|---|---|---|
+| the dwarf | **Hilka Ninthall** | Ninefold Hold (fiercely Traditional · Proprietary) | her family cut the ninth hall |
+| the catfolk | **Jory Merrow** | Gullwater (Open · Communal) | the family boat, the *Merrow* |
+| the troll | **Ambrose Ennick** | the Fellmarch (Insular · Egalitarian) | his mother, Ennick |
+| the attuned-born | **Wren Harrowtide** | Harrowdown (Hierarchical · Mundane) | born at harrowing time |
+| the human | **Bev Castellane** | the Eternal City (Open · Innovative) | a city name |
+
+- Each is a particular culture, never the culture of a species.
+- Harrowdown is wary of the arcane, so a girl who felt the aether did not fit. That is why she left, and why the city's
+  quiet night shift suits her.
