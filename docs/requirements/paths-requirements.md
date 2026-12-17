@@ -172,6 +172,17 @@ unchanged**. The reuse ledger for the plan is the path audit's own table; the pl
   - ⛔ **not** an archwizard while seated (the owner holds that back: every wizard promotion goes through the PM for
     now).
 
+### W6b — The executive's organizations nested under their branch *(owner, 2026-12-17: "yes move them" — executive-slate Part 9, ruling 1)*
+- The six executive organizations that shipped flat move under `/compact/executive/`, the way the legislature's sit
+  under `/compact/legislature/…` and the Ministry of Engineering under `/compact/executive/engineering`:
+  `/compact/trade` → `/compact/executive/trade`, and likewise `treasury`, `capital`, `archive`, `press`,
+  `constabulary`.
+- Nothing a person types changes; every path a person or author reads does (`title`, the CMS, a release's publisher,
+  a law's citation). Their accounts, employment records and title grants are keyed on the path, so **a content reset
+  at deploy** (accepted by the owner; before alpha this is the normal path, after the public push it would be a
+  migration).
+- Rides W6's stage (after the standing build), beside the Ministry.
+
 ### W7 — Courts by path, votes under what asked them *(after the standing build)*
 - The Compact's court is a document at `/compact/court`. Its cases are at `/compact/court/cases/<n>`, **numbered per
   court**.
@@ -767,6 +778,9 @@ Run on a freshly booted world.
      same edit. The `/ops` maintainer roll reads in the CMS, held by the Ministry. Pat seats Dana Minister: `office
      assign dana minister-of-engineering`; Dana's edit now saves, and `wizard` lists Dana as **no** archwizard.
      — instant · player
+25b. `title` on the Ministry of Trade, the treasury, the reserve's capital office, the archive, the press office and the
+     Constabulary each name a path under `/compact/executive/`; nothing answers at the old flat paths. A treasury
+     appropriation, a press release and a Constabulary mute all still work. — instant · player
 
 **W7 — courts and votes**
 26. A Constabulary seat mutes Carol with `--propose 7d`. Carol: `court contest 1 …`. `court` lists case 1 at the
