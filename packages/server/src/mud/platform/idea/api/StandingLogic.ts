@@ -2527,8 +2527,8 @@ async function receiptImpl(lineWord: string): Promise<ReceiptAnswer> {
  */
 /**
  * ⭐ The stake (standing plan D39; the Votes Act 4.3): each subject's share
- * of the units paid under `citations` in the last closed week — a ledger
- * sum by `rule`, each line counted for the Compact subject its holder
+ * of the units paid under `citations` in the last closed week (the newest
+ * `close` line's) — a ledger sum by `rule` over the lines naming that week, each line counted for the Compact subject its holder
  * answers to. A whole share of nothing is 0. Lines that pay nobody yet
  * (`pledge`, `release`) are not paid.
  */
@@ -2538,13 +2538,18 @@ async function stakesImpl(citations: readonly string[], subjects: readonly strin
   const fold = foldOrNull();
   if (citations.length === 0 || !fold || !active()) return out;
   const weekly = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens));
+  // ⚠ The last CLOSED week is the newest `close` line's (W13 drive): the
+  // close runs a second past the week's end, so its draw lines are dated
+  // in the NEXT calendar week — a line belongs to the week it names
+  // (`week`), and only a line naming none is placed by when it was written.
+  const newest = (await StandingLine.find<StandingLine>({ kind: 'close' }, { sort: { at: -1 }, limit: 1 }))[0];
   const current = weekly.weekOf(Date.now());
-  const last = current ? weekly.before(current) : null;
+  const last = (newest?.week ? weekly.named(newest.week) : null) ?? (current ? weekly.before(current) : null);
   if (!last) return out;
   const lines = await StandingLine.find<StandingLine>({
     rule: { $in: [...citations] },
     kind: { $nin: ['pledge', 'release'] },
-    at: { $gte: last.startMs, $lt: last.endMs },
+    $or: [{ week: last.name }, { week: { $exists: false }, at: { $gte: last.startMs, $lt: last.endMs } }],
   });
   let total = 0;
   const by = new Map<string, number>();
