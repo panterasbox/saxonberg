@@ -942,3 +942,7 @@ retired. Each bartender is called by species until named.
 - ⚠ **Open, the owner's to decide:** whether they can feel that one particular person keeps receiving messages (a vague
   read, same room only, never the sender), or only a room's overall traffic.
 - ⚠ **Gap:** the senses vocabulary has no channel that perceives the aether field.
+- **The human is the weekend pro, not a new hire** (the owner, 2026-12-17): *"an experienced bartender but who has
+  other weekday obligations, maybe even another job. the weekend day shift is really its own little bubble in terms of
+  people that frequent that shift."* She works the Saturday and Sunday opens, and those regulars know her and nobody
+  else.
