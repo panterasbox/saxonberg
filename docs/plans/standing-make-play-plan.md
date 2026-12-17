@@ -1621,6 +1621,34 @@ files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge
 `packages/wire/tests/standing-make-play.dirty.wire.test.ts` (22 steps); `e2e/tests/standing-make-play-walk.spec.ts`
 (the receipt card, the bill's house rows, the account page's list); `standing-make-play.soak.dirty.wire.test.ts`.
 
+> ✅ **W13 done (2026-12-17).** The blocking drive (one `it` per step, 22 + `19b` skipped as the gap below), the soak
+> drive (S1 a real week's close inside a wait window, S2 the half-life across runs by a seed file, S3 a hold ending on
+> its own — written, not run) and the walk (3 stations). **Drive 21/22** on the final source (`79ec85e67a`+, run 7:
+> 22 passed, 1 skipped); **walk 3/3**. Four product defects found and fixed, plus the stale assertions of the drives earlier waves edited (the Drive record). Build decisions
+> W13-1…6. Surprised by: **the world had not booted since W7** — every wave after W6 was verified by unit tests alone,
+> and the first boot died on the fold's need; and a reason row's fact kind (`string`) passes `lint:reason-rows` and
+> the unit suite and stops the platform pack from installing. ⚠ **Product gap (stopped, not worded):** step 19's
+> *"said on the count line"* — the cap's scaling is counted (proved by the numbers) and printed nowhere (W10's gap).
+> ⚠ **Found, not this build's (proof in the Drive record):** a restart that dies on a negative thermal clock stamp;
+> `test-capital-count` refused by `AccessApi.asWorld`'s gate; eternal-city's and economic-bootstrap's newcomer money.
+
+**Build decisions (W13)**
+
+- **Build decision W13-1 — "Dave's run" is a run B posts on the testbed's board** (steps 4–7): the bar's own restock
+  gig is posted by an NPC keeper with a merchant's purchase riding it, and step 5 needs an alt on the POSTER's
+  account. Schedule C's rule under test (two accounts; one account pays nothing) is the same.
+- **Build decision W13-2 — `config labor.bucketSeconds 300`**, not the transcript's `config set …` (a shape error on
+  the shipped verb); the refusal line is the transcript's.
+- **Build decision W13-3 — step 6 asserts "paid first" by the figures, not "debt 0"**: a second word kept to the same
+  poster in a week earns the trope's repetition factor (D18's `amount × factor`, 2.1 not 3), so the debt shrinks and
+  Play stays put; step 7 asserts no NEW debt (what step 6 left, fading).
+- **Build decision W13-4 — step 10's lift is the court's** (`court decide <n> lift` by a juror-aged PM): a contested
+  hold is before the court and its seat may not lift it (*"Entry 6 is before the court"*).
+- **Build decision W13-5 — step 19 asserts the scaling by its numbers** (yea below the unscaled sum, above B's own),
+  and `19b` (the line that SAYS it) is `it.skip`, named a product gap.
+- **Build decision W13-6 — `lint:wire-content` 133 → 134** (test-only): the drive's milestones, Help and prices are
+  the alpha's places; its runs and floor stand in the testbed.
+
 **≈ 70 agent hours to code-complete, 14 waves** (the requirements estimated ~13).
 
 ---
@@ -1863,3 +1891,41 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
   test passes and names its binding (`law-verification.json`); each was made to fail once — a binding edited
   (`lint:laws`: *the binding changed since its test last passed*) and a decorator removed (the clause test: *ran none
   of its bindings*).
+
+- **W13 — the drive (2026-12-17, `packages/wire/tests/standing-make-play.dirty.wire.test.ts`, `WIRE_PORT=2019`, a
+  dropped database before every full run).** Seven full runs; **21/22 requirement steps green** on the final source
+  (run 7: 22 tests passed, 19b skipped — 464 s with the boot; the drive alone ≈ 7 min). Step 19 is partial: the cap's
+  scaling is proved by the count (yea 1,468 against an unscaled 2,800), the *saying* is the W10 product gap.
+  **Walk 3/3** (`e2e/tests/standing-make-play-walk.spec.ts`, Chromium, 16 s): account links one list with *Link
+  GitLab*, the receipt card, the bill card's Labor House rows.
+- **Defects found and fixed:** (1) the world did not boot — `StandingApi`'s need called the logic's `recompute` from
+  `StuffApi.ready`'s frame, which W7's gate refuses (`d6a14dac6b`); (2) `look` read *"the Pantera's Box Lounge"* — the
+  row was `register: definite` (AC 12; two wiki guides too) (`459fa45e99`); (3) every recusal's stake read 0% — the
+  close writes its lines a second into the NEXT calendar week, and the stake summed the calendar's previous one
+  (`85e1791be0`); (4) the reversal refusals printed bare numbers
+  (*"Line #7 … by #26"*) where the ledger prints `#f-0007` (`8861156ae1`), whose row then used fact kind `string`
+  and stopped the platform pack installing — caught by the next boot (`a51d81c603`); test-side:
+  harness: `lint:wire-content` and the drives earlier waves edited but never ran (`79ec85e67a`, `2f0d2df9d4`).
+- **B2 — every checkpoint made to fail.** Two broken runs: lounge `register: definite` (step 1 red), Dave's Bar
+  milestone 2 → 3 (step 2), the Word Kept 3 → 1 (step 4), Keeping the Peace 3 → 2 (step 8), B.1 20 → 21 (step 9),
+  the merit ceiling 2000 → 1900 (step 11), `authorship.json` removed (step 12, and 14's credit), the Votes Act 4.1
+  method → by standing (step 16), a pint 3 → 4 (step 21); 15 (terms), 17 (stake) and 20 went red with them.
+  ⚠ A milestone's `once: false` could NOT make step 2's *"out and in again — nothing"* red: a milestone fires on a
+  NEW `walked` claim, so the flag is structurally redundant there. Steps 5, 13, 18, 22 were not broken on purpose
+  (5 and 22 compare figures before/after; 13 and 18 assert sentences the product composes from the staged state).
+- **Other wire files re-run (each alone, on a dropped database):** green — `agent-rows` 11/11,
+  `agent-rows-content` 6/6, `db-performance` 9/9 (+3 skipped; 2b's bound fixed: a roll keeps every open bucket),
+  `moderation-go-live` 24/24, `alpha-places` 12/12, `hiring` 19/19, `privacy-holes` 14/14, `court` 18/18 (each of
+  the last three after test-side fixes committed here). **Red, not this build's:** `capital-faucet` 14/15 — step 12's
+  `/auth/test-capital-count` is refused by `AccessApi.asWorld`'s ApiOnly gate (neither `TestHooks.capitalCount` nor
+  `access.ts` is touched by this branch, which is 0 behind master); `front-page-sources` 9/11 — steps 5–6: the
+  founder's FIRST character is not the PM once the Compact character moved (W4 kept the appointer predicate's
+  semantics; the ordering assertion predates it); `floor-bodies` 12/13 and the first batch — a restart dies in boot on
+  `ThermalMixin.setThermalClockStamp: … got -19.38` (a cash-and-carry's stored stamp ahead of the restored world
+  clock; nothing thermal or clock is touched by this branch); `eternal-city` 10/19 and `economic-bootstrap` 3/14 —
+  a newcomer with no account cannot pay, the bar keeper's restock posts *"There's no job board here"*, and Dave's
+  run's flakes (unproven as pre-existing: W11 changed the restock's numbers, not its posting); `broadcast` 20/22
+  (OBS / ticker lines) and `stream-arrival` 8/9 (`apps install rodney on phone`) — not standing surfaces.
+  **Not run:** `capital-month.soak`, `sugar.soak`, `moderation-go-live.soak` (soak lane).
+- **No `.suite/drive-green`**: step 19 is not fully green.
+
