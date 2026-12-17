@@ -1604,6 +1604,42 @@ so it has nothing to resume.
   `intentionalDisconnect` so `onclose` skips auto-reconnect — the caller
   drives the phase itself.
 
+### ⭐ A reboot says it is a reboot (live-ops W4)
+
+`BuildSource`'s answer (`BuildState`: the build, a scheduled reboot, and
+from its zero `rebooting` with `since` + the measured `estimateMs`) rides
+`connection-established.build` and the `session:build` subscription into
+the store's `buildState`, which a drop does **not** clear. Every word is
+in `services/reboot.ts`; the surfaces are `frame/BuildSpot.tsx`.
+
+- **Reboot mode is entered only on the server's announcement** — a close
+  while `buildState.rebooting` is set. Then the machine retries every
+  3 s and never gives up; a blip or a crash keeps the backoff and its
+  give-up.
+- The banner (`ReconnectBanner`, no button), the dropped row, the command
+  bar's placeholder and the top-bar indicator read *Rebooting — back in
+  about 4 minutes* (`since + estimateMs − now`, rounded up, never 0), or
+  *Rebooting* with no measured reboot, and past **twice** the estimate
+  *Saxonberg is taking longer than usual to come back.* — never
+  *Reconnecting…*.
+- **The first `connection-established` after it** prints *The world is
+  back. Saxonberg 2026.51 · alpha.* — unless the box serves a client build
+  (`BuildState.client`) other than the bundle's own (`VITE_BUILD_SHA`):
+  then the page reloads itself, leaving a `sessionStorage` note so the new
+  page prints the line.
+- **A newer client outside a reboot** is offered once per served build:
+  *A newer Saxonberg is ready — refresh when convenient.* Never forced. An
+  unstamped bundle (a dev server) never claims one.
+- **The version**: the status bar's right end (`2026.51 · alpha`, the
+  tooltip *Saxonberg 2026.51 · alpha — build 4c758d6, 19 Dec.* through the
+  one tooltip; *Reboot in 5 min* in the same spot during a countdown); on
+  the phone the pull-down's version line and the countdown as a banner
+  across the top of the mobile bar; the front page's footer
+  (`/auth/status` `build`); `help`'s first line.
+- **The front door's twin notice** (D20): `resetPolicy` only while the wipe
+  is armed, else `kept` — *Your characters and what they own are kept.* in
+  the same slot; with neither (booting), nothing.
+
 ## The honest-state primitives
 
 `components/ui/Figure.tsx` + `UnbuiltGround.tsx` — the shared primitives

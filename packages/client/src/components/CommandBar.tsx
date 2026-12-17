@@ -51,6 +51,7 @@ import {
 import { tokens } from './ui/tokens';
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
+import { useRebootLine } from "./frame/BuildSpot";
 
 interface CommandBarProps {
   /**
@@ -581,6 +582,9 @@ export function CommandBar({
   // commands can't be sent and are never queued, so a stale command
   // can't fire into a freshly-resumed world.
   const offline = useStore((s) => s.connection.link !== 'connected');
+  // ⭐ Down because the world is rebooting (live-ops W4): the placeholder
+  // reads the reboot line, never "reconnecting".
+  const rebootLine = useRebootLine();
 
   const activeEntry: PromptEntry | undefined =
     activeSlot === BASE_SLOT
@@ -1097,7 +1101,7 @@ export function CommandBar({
             disabled={offline}
             placeholder={
               offline
-                ? 'Disconnected — reconnecting…'
+                ? rebootLine ?? 'Disconnected — reconnecting…'
                 : promptMode
                 ? activeEntry && activeEntry.kind === 'text'
                   ? activeEntry.placeholder ?? 'Type your answer...'

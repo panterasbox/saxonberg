@@ -68,3 +68,49 @@ describe("the reset notice", () => {
     expect(notice.textContent).toMatch(/published news survives/i);
   });
 });
+
+/*
+ * ⭐ live-ops D20: the front door says what is true of THIS box. While the
+ * wipe is armed the server sends its policy; otherwise it sends `kept`, and
+ * the same slot says the opposite sentence. Each is asserted ABSENT in the
+ * other state, and with neither fact (still booting) both are absent.
+ */
+describe("the kept notice (live-ops D20)", () => {
+  const KEPT = "Your characters and what they own are kept.";
+
+  it("says what is kept when the server reports the wipe is not armed — and no reset notice", () => {
+    useStore.setState({ serverFacts: { kept: true } });
+    render(<StartScreen />);
+    expect(screen.getByTestId("kept-notice").textContent).toBe(KEPT);
+    expect(screen.queryByTestId("reset-notice")).toBeNull();
+    expect(document.body.textContent ?? "").not.toMatch(/resets nightly/i);
+  });
+
+  it("is absent while a wipe is armed", () => {
+    useStore.setState({ serverFacts: { resetPolicy: "The world resets nightly" } });
+    render(<StartScreen />);
+    expect(screen.queryByTestId("kept-notice")).toBeNull();
+    expect(document.body.textContent ?? "").not.toContain(KEPT);
+  });
+
+  it("says neither with neither fact", () => {
+    useStore.setState({ serverFacts: {} });
+    render(<StartScreen />);
+    expect(screen.queryByTestId("kept-notice")).toBeNull();
+    expect(screen.queryByTestId("reset-notice")).toBeNull();
+  });
+});
+
+describe("the footer's version line (live-ops)", () => {
+  it("shows the running build when the server names one, and nothing otherwise", () => {
+    useStore.setState({
+      serverFacts: { build: { sha: "4c758d6aa", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha" } },
+    });
+    const { unmount } = render(<StartScreen />);
+    expect(screen.getByTestId("footer-version").textContent).toBe("Saxonberg 2026.51 · alpha");
+    unmount();
+    useStore.setState({ serverFacts: {} });
+    render(<StartScreen />);
+    expect(screen.queryByTestId("footer-version")).toBeNull();
+  });
+});

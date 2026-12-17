@@ -922,7 +922,20 @@ measured, #197) and room. `Restart=always`, `TimeoutStartSec=900` (D11). Caddy's
 `/srv/saxonberg/var/maintenance.html`; `update.sh --in <d>` writes `var/stop-request.json` (`{ inMs, reason }`)
 before `systemctl restart`.
 
-### W4 — the client
+### W4 — the client ✅ done (2026-12-16)
+
+> **Done.** Words in `client/services/reboot.ts`, surfaces in `frame/BuildSpot.tsx` (`VersionSpot`, `RebootBanner`,
+> `PullDownVersion`, `useRebootLine`); the store's `buildState` (not cleared on a drop); reboot mode in
+> `websocket.ts` (3 s, no give-up, entered only on `rebooting`); the self-refresh leaves a `sessionStorage` note so
+> the reloaded page prints *The world is back.*; the notice once per served build. Decided: **`BuildState.client`**
+> (optional) is the client build field D15 implied but W3's type lacked — **nobody fills it yet**: reading
+> `dist/build.json` and poking `BuildSource` after a bundle swap is W8's (D15); until then neither the refresh nor
+> the notice can fire. **D20's server half done here** (`AuthRoutes`: `resetPolicy` only while `world.reset.mode` is
+> `enforce` with a policy, else `kept: true`; armed-without-policy is `kept`, as the warden refuses to arm) — W8 need
+> not. The reset notice stays (rendered only while a wipe is armed, per D20) rather than being deleted. The top-bar
+> indicator reads *Rebooting…* too (the requirements' *never "Reconnecting…"*). Rodney's Saxonberg card reads
+> *Saxonberg 2026.51 · alpha* in place of *build of Dec 19 · yesterday*. Surprise: a mock socket's `close()` fires no
+> `onclose`, so a test's `disconnect()` leaked `intentionalDisconnect` into the next test.
 
 `websocket.ts`: reboot mode (on the closing state, retry on a fixed short interval with no give-up; past twice the
 estimate the banner reads *Saxonberg is taking longer than usual to come back.* and keeps retrying), the

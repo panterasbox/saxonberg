@@ -204,10 +204,17 @@ export class AuthRoutes {
         /* world not up — omit rather than claim zero */
       }
       try {
+        // ⭐ What is true of this box (live-ops D20): the reset policy only
+        // while the wipe is ARMED — the warden's own *armed together or not
+        // at all* — and otherwise that what members own is kept. Disarming
+        // the wipe (`config world.reset.mode off`) changes the sentence in
+        // the same act. ⚠ Neither is sent if the settings cannot be read:
+        // the client then says nothing, never a reassuring default.
+        const armed = AppApi.setting(AppSettingKeys.worldResetMode) === 'enforce';
         const policy = AppApi.setting(AppSettingKeys.worldResetPolicy);
-        // ⚠ Absent ⇒ omitted ⇒ the client says nothing about resets.
-        // Never default this to a reassuring string.
-        if (policy) response.resetPolicy = policy;
+        // (Armed with no policy the warden refuses to arm: kept.)
+        if (armed && policy) response.resetPolicy = policy;
+        else response.kept = true;
       } catch {
         /* same */
       }

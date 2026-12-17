@@ -49,6 +49,7 @@ import { tokens, Icon } from "../ui";
 import { KindMark } from "../cards/KindMark";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
+import { VersionSpot } from "./BuildSpot";
 
 /** A card key as a command argument: quoted when it has a space or a quote. */
 function quoteKey(key: string): string {
@@ -235,6 +236,9 @@ export function StatusBar({ onCommandClick, onCommandPreview }: StatusBarProps =
           })}
         </Tray>
       ) : null}
+      {/* ⭐ The version at the right end; a countdown in the same spot
+          while a reboot is scheduled (live-ops W4). */}
+      <VersionSpot />
     </Bar>
   );
 }

@@ -217,14 +217,6 @@ function Panel({
   );
 }
 
-/** "Built 3 days ago" — how old the thing on screen is. */
-function buildAge(at: number): string {
-  const days = Math.floor((Date.now() - at) / 86_400_000);
-  const date = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const age = days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
-  return `build of ${date} · ${age}`;
-}
-
 /**
  * The Saxonberg card. ⭐ The hook is that the viewer can use the thing they
  * are watching — it is not a streamer's tool — and the brand is restated,
@@ -238,7 +230,7 @@ function JoinPanel({ show }: { show: Show }) {
     show.playersOnline === null
       ? null
       : `${show.playersOnline} ${show.playersOnline === 1 ? 'player' : 'players'} in the world now`;
-  const facts = [count, show.build && buildAge(show.build.at)].filter(Boolean).join(' · ');
+  const facts = [count, show.build && `Saxonberg ${show.build.version}`].filter(Boolean).join(' · ');
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 32 }}>

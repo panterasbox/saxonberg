@@ -66,6 +66,7 @@ import {
 import { ViewsMenu } from "../ViewsMenu";
 import { ShelfPullDown } from "./ShelfPullDown";
 import { DroppedRow } from "./DroppedRow";
+import { RebootBanner } from "./BuildSpot";
 
 const Bar = styled.header`
   display: flex;
@@ -240,6 +241,9 @@ export const MobileFrame: React.FC<MobileFrameProps> = ({
 
   return (
     <Bar data-testid="mobile-bar">
+      {/* ⭐ The countdown, across the top (live-ops W4): the phone has no
+          status bar to carry it. */}
+      <RebootBanner />
       {/*
        * ⭐ A dropped socket claims the ENTIRE first row. On a phone you
        * are usually not looking, so the bar must not understate it —

@@ -19,6 +19,11 @@
  *     job or script implemented a wipe — and three design documents went
  *     on to reason *from* it. A claim about whether the player's own
  *     work survives the night is the most expensive kind to get wrong.
+ *     ⭐ Its twin (live-ops D20): when the server reports the wipe is NOT
+ *     armed (`kept`), the same slot says *"Your characters and what they
+ *     own are kept."* — and with neither fact (still booting), nothing;
+ *   - the footer's version line (*Saxonberg 2026.51 · alpha*) renders
+ *     only when the server names its build.
  *
  * ⚠ Nothing on it is **awaited**: the sign-in and guest controls paint
  * whether `/api/front` and the press reads load, are empty, or are gone.
@@ -104,6 +109,7 @@ import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
 import { capitalHouseLine } from "./govern/floorWords";
+import { versionLine } from "../services/reboot";
 
 const Glyph = styled.svg`
   flex: none;
@@ -558,6 +564,10 @@ export const StartScreen: React.FC = () => {
                       else — characters, standing, what you built — starts over.
                       It means you can try anything.
                     </PresenceRule>
+                  ) : facts.kept ? (
+                    <PresenceRule data-testid="kept-notice">
+                      Your characters and what they own are kept.
+                    </PresenceRule>
                   ) : null}
                   {import.meta.env.DEV && <DevLogin />}
                 </SignInPanel>
@@ -609,6 +619,10 @@ export const StartScreen: React.FC = () => {
           <a href="/?terms" data-testid="footer-terms">
             Capital terms
           </a>
+          {/* ⭐ The running build (live-ops): only when the server names one. */}
+          {facts.build ? (
+            <span data-testid="footer-version">{versionLine(facts.build)}</span>
+          ) : null}
           {/* ⭐ Operator-set (front-page-sources D29): each only when its
               front.* setting holds an https: URL — never a placeholder. */}
           {links?.discord ? (

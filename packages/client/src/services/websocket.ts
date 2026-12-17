@@ -61,6 +61,22 @@ import {
 } from "@saxonberg/types";
 import { nanoid } from "nanoid";
 import { useStore, type PromptEntry, type StuffMetadata } from "../store/index";
+import type { BuildState } from "@saxonberg/types";
+import {
+  BUNDLE_BUILD,
+  NEWER_CLIENT_LINE,
+  REBOOT_RETRY_MS,
+  backLine,
+  isRebooting,
+  newerClient,
+} from "./reboot";
+
+/**
+ * The tab's note to its next page that it reloaded because the world came
+ * back from a reboot with a newer client — so the new page can say *The
+ * world is back.* (live-ops W4). Session-scoped: it never outlives the tab.
+ */
+const BACK_KEY = "saxonberg.rebootBack";
 
 interface OutboundClientMessage {
   type: string;
@@ -205,6 +221,26 @@ class WebSocketClient {
    * The three frozen guard files still pass unmodified.
    */
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * ⭐ Reboot mode (live-ops W4): set on a close that follows the server's
+   * zero — `BuildSource` said the world is rebooting (`rebooting`), which
+   * rides with the closing line. While it holds, the machine retries on a
+   * fixed short interval ({@link REBOOT_RETRY_MS}) and never gives up, and
+   * the first `connection-established` after it is "the world is back".
+   * ⚠ Entered ONLY on that announcement: a network blip or a crash keeps
+   * the backoff and its give-up.
+   */
+  private rebootMode = false;
+
+  /** This bundle's own build — a field so a test can name one. */
+  private bundleBuild: string | undefined = BUNDLE_BUILD;
+
+  /**
+   * The served client build the *newer Saxonberg* notice was given for —
+   * once per build per page, never again (teach once, never nag).
+   */
+  private noticedClient: string | null = null;
 
   constructor() {
     this.registerBuiltinHandlers();
@@ -384,6 +420,10 @@ class WebSocketClient {
           return;
         }
 
+        // ⭐ Down because the world announced its reboot: retry short and
+        // never give up (live-ops W4). Anything else keeps the backoff.
+        this.rebootMode = isRebooting(useStore.getState().buildState);
+
         // Retrying — `reconnecting` keeps the cockpit up and input
         // gated while the backoff loop runs.
         useStore.getState().setDisconnected(undefined, "reconnecting");
@@ -466,6 +506,7 @@ class WebSocketClient {
    */
   public disconnect(): void {
     this.intentionalDisconnect = true;
+    this.rebootMode = false;
     this.stopHeartbeat();
     // An armed backoff would reconnect a session the caller just ended.
     if (this.reconnectTimer !== null) {
@@ -764,7 +805,21 @@ class WebSocketClient {
     payload: ConnectionEstablishedPayload,
   ): void {
     console.info("WebSocketClient: Connection established:", payload);
+    // ⭐ The first connection after a reboot (or the page a reboot's
+    // self-refresh loaded) — read before the store forgets it.
+    const afterReboot = this.rebootMode || this.takeBackNote();
+    this.rebootMode = false;
     useStore.getState().setConnected(payload);
+    const build = payload.build ?? null;
+    if (afterReboot && newerClient(build, this.bundleBuild) !== null) {
+      // The player was already waiting: a newer client loads by itself,
+      // and the next page says the world is back.
+      this.leaveBackNote();
+      this.reloadPage();
+      return;
+    }
+    if (afterReboot) this.appendNotice(backLine(build));
+    this.applyBuildState(build);
     // ⚠ Here, not on the socket's `onopen`: this is the frame that says
     // the connection is USABLE, and it is the same seam `connectedAt`
     // is stamped from. Pinging a socket the server has not finished
@@ -1284,6 +1339,12 @@ class WebSocketClient {
       }
       return;
     }
+    if (env.subscriptionId === SESSION_SUBSCRIPTIONS.build) {
+      for (const change of env.changes) {
+        if (change.op !== "remove") this.applyBuildState(change.fields as BuildState);
+      }
+      return;
+    }
     if (env.subscriptionId === SESSION_SUBSCRIPTIONS.pressFeed) {
       for (const change of env.changes) {
         if (change.op === "remove") store.applyReleaseRemove(change.key);
@@ -1373,6 +1434,20 @@ class WebSocketClient {
   }
 
   private attemptReconnect(): void {
+    if (this.rebootMode) {
+      // ⭐ The world is rebooting: a fixed short retry and no give-up —
+      // the banner reads the estimate, then *taking longer than usual*,
+      // and the machine keeps trying (live-ops W4).
+      this.reconnectAttempts++;
+      useStore
+        .getState()
+        .setDisconnected(undefined, "reconnecting", Date.now() + REBOOT_RETRY_MS);
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
+        this.connect(this.url);
+      }, REBOOT_RETRY_MS);
+      return;
+    }
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
       console.error("WebSocketClient: Max reconnection attempts reached");
       // Give up → `dropped`. For an authed non-guest this surfaces the
@@ -1409,6 +1484,53 @@ class WebSocketClient {
 
   public isConnected(): boolean {
     return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+  }
+
+  /**
+   * `BuildSource`'s answer lands: the store takes it whole, and — once per
+   * served build — a client older than the one the box serves is told it
+   * may refresh. Never forced: a hot reload interrupts nobody.
+   */
+  private applyBuildState(state: BuildState | null): void {
+    useStore.getState().setBuildState(state);
+    const served = newerClient(state, this.bundleBuild);
+    if (served === null || served === this.noticedClient) return;
+    this.noticedClient = served;
+    this.appendNotice(NEWER_CLIENT_LINE);
+  }
+
+  /** A line the client itself says, in the scroll with the countdown lines. */
+  private appendNotice(text: string): void {
+    useStore.getState().appendFrame({
+      id: `build-${nanoid()}`,
+      topic: "session.notice",
+      body: text,
+      timestamp: Date.now(),
+    });
+  }
+
+  private leaveBackNote(): void {
+    try {
+      window.sessionStorage.setItem(BACK_KEY, "1");
+    } catch {
+      /* storage refused — the new page just does not say it */
+    }
+  }
+
+  /** Whether the previous page left the note; reading it removes it. */
+  private takeBackNote(): boolean {
+    try {
+      const had = window.sessionStorage.getItem(BACK_KEY) !== null;
+      if (had) window.sessionStorage.removeItem(BACK_KEY);
+      return had;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The self-refresh — a method so a test can watch it rather than reload. */
+  private reloadPage(): void {
+    window.location.reload();
   }
 }
 

@@ -4113,6 +4113,13 @@ export interface BuildState {
    * longer than usual (D16).
    */
   rebooting: { since: number; estimateMs: number | null } | null;
+  /**
+   * The client build the box serves (live-ops D15: `dist/build.json`'s
+   * `sha`), or absent when the box serves no stamped bundle. A client
+   * whose own bundle (`VITE_BUILD_SHA`) differs offers a refresh once,
+   * and after a reboot refreshes itself (W4).
+   */
+  client?: string;
 }
 
 /**
@@ -5956,6 +5963,13 @@ export interface AuthStatusResponse {
    * resetting or it is not rendered.
    */
   resetPolicy?: string;
+  /**
+   * ⭐ The box keeps what its members own (live-ops D20): sent instead of
+   * `resetPolicy` whenever the nightly wipe is not armed (`world.reset.mode`
+   * is not `enforce`). The front door then says *"Your characters and what
+   * they own are kept."* — and absent both, it says nothing.
+   */
+  kept?: true;
   /**
    * The build that is running (live-ops): the version line the front page's
    * footer shows (`Saxonberg 2026.51 · alpha`). Absent when there is no

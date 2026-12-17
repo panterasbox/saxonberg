@@ -40,6 +40,7 @@ import {
   type ShelfRow,
 } from "./Shelf";
 import { ShelfScreen } from "./ShelfScreen";
+import { PullDownVersion } from "./BuildSpot";
 
 const Sheet = styled.div`
   position: absolute;
@@ -103,6 +104,11 @@ const FooterButton = styled.button`
   cursor: pointer;
 `;
 
+const VersionRow = styled.div`
+  margin-top: ${tokens.space.sm};
+  text-align: center;
+`;
+
 interface ShelfPullDownProps {
   /** Close the pull-down (the grab toggles it too). */
   onClose: () => void;
@@ -158,6 +164,10 @@ export const ShelfPullDown: React.FC<ShelfPullDownProps> = ({
             Close
           </FooterButton>
         </Footer>
+        {/* ⭐ The phone has no status bar: the version lives here (live-ops W4). */}
+        <VersionRow>
+          <PullDownVersion />
+        </VersionRow>
       </Sheet>
       {choosing ? (
         <ShelfScreen
