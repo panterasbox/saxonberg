@@ -416,11 +416,17 @@ wedged the instance until a reboot ~22 hours later.
   effect at the next reboot.
 - `deploy-dev`, `deploy-dev-ship` and `deploy-prod` are **gone**.
 
-**The weekly notes** are drafted with `tools/release-notes <YYYY.WW>`
-(merges from git, lineage from each MR through `glab`, the week's reboots
-from the box's `/auth/status`) into `docs/releases/<YYYY.WW>.md`; the press
-officer edits them and posts with `press post … --kind changelog --as
-/compact/press`. It also deletes the week's `deploy/needs/*.yaml` raises.
+**The weekly notes** are drafted **on the box** (live-ops ruling 13) with
+`tools/release-notes <YYYY.WW> --out /tmp/notes.md` (merges from git, lineage
+from each MR through `glab`, and the deploy ledger — `update_events`, read with
+the box's own `.env`: the week's reboots, each crash named by when the world
+came back and what it was running, and how each merge reached the world). The
+draft goes to stdout or `--out`, never into the checkout (a file there is a live
+edit the follower would hold). The Office of the Prime Minister's communications
+staff edit it and post with `press post … --kind changelog --as
+/compact/executive`, so it reaches the front page and the press room both. The
+repository's copy (`docs/releases/<YYYY.WW>.md`) is committed from a worktree,
+where `--remove-needs` also deletes the week's `deploy/needs/*.yaml` raises.
 
 ⚠⚠ **What the live database owes** (2026-12-11, the data-capacity deploy).
 The live database is the only one that lives across builds: every worktree's

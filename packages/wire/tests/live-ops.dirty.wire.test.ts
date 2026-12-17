@@ -53,8 +53,9 @@
  * then the box swaps it in, every connection is told once, and a refresh
  * shows it; a merge that touches nothing of the client fetches nothing
  * (9b). The week's draft (`tools/release-notes`, against this worktree's
- * history) lists every merge; the press officer posts it as a changelog and
- * it shows in the press room and on the front page (17). The box's own
+ * history and this world's deploy ledger, as the box drafts it — ruling 13)
+ * lists every merge and names each crash; posted as the Office of the Prime
+ * Minister it shows in the press room and on the front page (17). The box's own
  * `deploy/dev/update.sh`, restarting into a world that cannot boot (a
  * poisoned `MONGODB_URI`), fails within its bound and prints the boot's
  * tail (15).
@@ -934,14 +935,16 @@ function pacificWeek(iso: string): string {
 }
 
 suite('live ops — W8: the notes', () => {
-  it("17 · the week's draft lists every merge with its lineage; the press officer posts it, and it shows in the press room (the front page: a product gap)", async () => {
+  it("17 · the week's draft, drafted from the deploy ledger, lists every merge with its lineage and names each crash; posted as the Office of the PM it shows in the press room and on the front page", async () => {
     const PM = await Session.open(uniqueHandle('lo-pm8'), { offices: ['prime-minister'], startLocation: HALL });
     // The week of the build that runs — the version every surface names.
     const week = /Saxonberg (\d{4}\.\d{2})/.exec(await said(await PM.cmd('update')))?.[1] ?? '';
     expect(week).toMatch(/^\d{4}\.\d{2}$/);
 
+    // Drafted where the box drafts it (ruling 13): against this world's own
+    // ledger — the database the server's .env names.
     const out = join(CLIENT_ROOT, '..', `notes-${week}.md`);
-    const run = spawnSync(join(REPO, 'tools', 'release-notes'), [week, '--ref', 'HEAD', '--no-box', '--no-glab', '--keep-needs', '--out', out], {
+    const run = spawnSync(join(REPO, 'tools', 'release-notes'), [week, '--ref', 'HEAD', '--no-glab', '--out', out], {
       encoding: 'utf8',
       env: { ...process.env, NODE_OPTIONS: '' },
     });
@@ -959,28 +962,33 @@ suite('live ops — W8: the notes', () => {
     }
     const headline = `Saxonberg ${week} — the week's changes`;
     expect(draft.split('\n')[0]).toBe(`# ${headline}`);
+    expect(draft).toContain('--as /compact/executive');
 
-    // The press officer (the PM appoints, and may hold it) posts the draft's lines.
-    expectOk(await PM.cmd('house appoint me to communications-director at /compact/press'));
+    // The ledger's week: every boot counted, each crash named by when the world came back.
+    const boots = ledger().filter((r) => r.kind === 'boot' && pacificWeek(new Date(r.at).toISOString()) === week);
+    expect(boots.length, 'this drive rebooted the world this week').toBeGreaterThan(1);
+    const crashes = boots.filter((r) => r.crash === true);
+    const planned = boots.length - crashes.length;
+    expect(draft).toContain(`The world rebooted ${planned === 1 ? 'once' : `${planned} times`} this week`);
+    expect(draft.split('\n').filter((l) => l.startsWith('• A crash: back ')).length, 'each crash, named').toBe(crashes.length);
+
+    // The Office's communications director (the PM appoints, and may hold it) posts the draft's lines.
+    expectOk(await PM.cmd('house appoint me to communications-director at /compact/executive'));
     const lines = draft
       .split('\n')
       .filter((l) => l.startsWith('• '))
       .slice(0, 4)
       .map((l) => l.slice(2).replace(/"/g, "'"))
       .join(' · ');
-    expectOk(await PM.cmd(`press post "${headline}" --body "${lines}" --kind changelog --as /compact/press`));
+    expectOk(await PM.cmd(`press post "${headline}" --body "${lines}" --kind changelog --as /compact/executive`));
 
     // The press room: anyone in the game reads it on the ticker.
     const reader = await Session.open(uniqueHandle('lo-r8'), { startLocation: HALL });
     expect(plain(await reader.prose('press')), 'the press room').toContain(headline);
     reader.close();
-    // ⚠ PRODUCT GAP (W8, reported): the requirements say the notes also show
-    // "on the front page", but the front door speaks as the Office of the
-    // Prime Minister alone (front-page-sources D14, `press.frontPage`) and
-    // a release `--as /compact/press` is kept off it. Until the owner rules,
-    // the drive asserts what is true: it is NOT on the anonymous front door.
-    const front = (await (await fetch(`${SERVER_URL()}/api/press/releases`)).json()) as Array<{ headline: string }>;
-    expect(front.map((r) => r.headline), 'the front door (one voice, D14)').not.toContain(headline);
+    // The front page: the anonymous press room speaks as the Office (D14), so it is there too.
+    const front = (await (await fetch(`${SERVER_URL()}/api/press/releases`)).json()) as Array<{ headline: string; kind?: string }>;
+    expect(front.map((r) => r.headline), 'the front page').toContain(headline);
     PM.close();
   }, 300_000);
 });
