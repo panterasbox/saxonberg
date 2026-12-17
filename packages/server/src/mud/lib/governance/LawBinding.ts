@@ -39,6 +39,8 @@ export const LawClause = {
   MoneyConserved: 'money-act/2.1',
   /** Newton's law of cooling 1.1 — a body's temperature moves toward its surroundings'. */
   NewtonCooling: 'newton-cooling/1.1',
+  /** The Votes Act 4.1 — the double majority: yea outweighs nay by standing AND outnumbers it by head. */
+  DoubleMajority: 'votes-act/4.1',
   /** The Votes Act 4.4 — by standing: yea outweighs nay by the house's standing. */
   ByStanding: 'votes-act/4.4',
   /** The Standing Act B.1 — moderation pay is pledged until the hold or its case is final. */

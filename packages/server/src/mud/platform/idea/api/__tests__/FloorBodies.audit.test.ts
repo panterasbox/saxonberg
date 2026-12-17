@@ -62,7 +62,7 @@ function fixture(patch: Record<string, unknown> = {}, path = ASSEMBLY): Body {
 }
 
 /** A house seating the Capital House's Speaker — what a rogue body declares. */
-const SPEAKER_HOUSE = { key: 'members', roll: { stock: 'capital' }, seat: { office: 'speaker-capital-house', title: 'Speaker' } };
+const SPEAKER_HOUSE = { key: 'members', roll: { stock: 'capital' }, counts: 'votes-act/4.4', seat: { office: 'speaker-capital-house', title: 'Speaker' } };
 
 const speaker = (electedIn: string | null) =>
   new Office('speaker-capital-house', 'Speaker of the Capital House', 'legislative', 'constituted', [], 'constitution/III.5', [], electedIn);

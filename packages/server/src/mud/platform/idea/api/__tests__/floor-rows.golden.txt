@@ -200,6 +200,46 @@ zero: Not held.
 all: Only the house's Speaker releases a hold.
 required: Only the house's Speaker releases a hold.
 zero: Only the house's Speaker releases a hold.
+## floor-bill-delegate [system]
+all:      Wren (yea) carries 2 delegations: Wren, Ash
+required:      Wren (yea) carries 2 delegations: Wren, Ash
+zero:      Wren (yea) carries 0 delegations: Wren, Ash
+side=support:      Wren (yea) carries 2 delegations: Wren, Ash
+side=oppose:      Wren (nay) carries 2 delegations: Wren, Ash
+## floor-bill-method [system]
+all:   Capital House (standing-act 4.1 — by standing and by head)
+required:   Capital House (standing-act 4.1 — by standing and by head)
+zero:   Capital House (standing-act 4.1 — by standing and by head)
+kind=standing:   Capital House (standing-act 4.1 — by standing)
+kind=double-majority:   Capital House (standing-act 4.1 — by standing and by head)
+kind=heads:   Capital House (standing-act 4.1 — by head)
+## floor-bill-recused-one [system]
+all: Wren (stake 12%)
+required: Wren
+zero: Wren (stake 0%)
+## floor-bill-recused [system]
+all:      recused: Wren, Ash
+required:      recused: Wren, Ash
+zero:      recused: Wren, Ash
+## floor-bill-tests [system]
+all:      yea 1,400 · nay 300 by standing · 12–12 by head — fails by head
+required:      yea 1,400 · nay 300 by standing · – by head
+zero:      yea 1,400 · nay 300 by standing · 0–0 by head — fails by head
+kind=standing:      yea 1,400 · nay 300 by standing — fails by head
+kind=double-majority:      yea 1,400 · nay 300 by standing · 12–12 by head — fails by head
+kind=heads:      12–12 by head — fails by head
+failed=standing:      yea 1,400 · nay 300 by standing · 12–12 by head — fails by standing
+failed=head:      yea 1,400 · nay 300 by standing · 12–12 by head — fails by head
+## floor-delegated [system]
+all: In the Labor House · Consumer House, bills where you hold no position follow Wren's.
+required: In the Labor House · Consumer House, bills where you hold no position follow Wren's.
+zero: In the Labor House · Consumer House, bills where you hold no position follow Wren's.
+## floor-recused [system]
+all: You recuse yourself from bill 12 in the Labor House · Consumer House (your measured stake: 12%).
+You keep your position in the Capital and Consumer Houses.
+required: You recuse yourself from bill 12 in the Labor House · Consumer House.
+zero: You recuse yourself from bill 0 in the Labor House · Consumer House (your measured stake: 0%).
+You keep your position in the Capital and Consumer Houses.
 ## floor-bill-diff-head [system]
 all:   Diff against standing-act:
 required:   Diff against standing-act:

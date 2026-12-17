@@ -1,4 +1,12 @@
 /**
+ * The Votes Act 4.1 — the double majority (standing W10): a house passes a
+ * measure only when yea outweighs nay by its standing AND outnumbers it by
+ * head. What the world does: one heavy member for, five lighter ones over
+ * the head floor against — yea by standing, nay by head — fails, and the
+ * count says by head; the same ballots counted by standing alone carry.
+ * Bound on the floor's `doubleMajority`, the count a house citing 4.1 is
+ * counted by.
+ *
  * The Votes Act 4.4 — by standing: a house passes a measure when, among
  * the ballots cast, yea outweighs nay by the house's standing (standing
  * W8, a clause test). What the world does: one member heavy in standing
@@ -32,6 +40,7 @@ import type { User } from '../../lib/identity/User';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { lawTest } from '../../lib/governance/__tests__/law-test';
 import { LawClause } from '../../lib/governance/LawBinding';
+import { HouseCount, type HouseBallot, type HouseMember, type HouseRule } from '../../lib/vote/HouseCount';
 
 const AVATAR = '/platform/agent/Avatar/';
 const WEEK = 7 * 86_400;
@@ -119,5 +128,23 @@ describe('the Votes Act 4.4 — by standing', () => {
     const other = await count(fails);
     expect(other).toMatchObject({ support: 600, oppose: 900 });
     expect(other.carries()).toBe(false); // two yeas do not outweigh one nay
+  });
+
+  lawTest(LawClause.DoubleMajority, 'yea by standing, nay by head: fails, and says which', async (play) => {
+    const juno = member('juno', 3400);
+    const floor = makeStuff(() => new FloorLogic()) as unknown as {
+      doubleMajority(ballots: readonly HouseBallot[], roll: readonly HouseMember[], rule: HouseRule): HouseCount;
+    };
+    const labor: HouseMember[] = [{ subject: 'juno', scalar: 3400 }, ...['a', 'b', 'c', 'd', 'e'].map((subject) => ({ subject, scalar: 240 }))];
+    const ballots: HouseBallot[] = [
+      { subject: 'juno', answer: 1, sinceS: 0 },
+      ...['a', 'b', 'c', 'd', 'e'].map((subject) => ({ subject, answer: 2, sinceS: 0 })),
+    ];
+    const rule: HouseRule = { ...RULE, atS: WEEK, method: { kind: 'double-majority', headFloor: 100 } };
+    const count = await play.as(juno, () => floor.doubleMajority(ballots, labor, rule), floor);
+    expect(count).toMatchObject({ support: 3400, oppose: 1200, headsFor: 1, headsAgainst: 5 });
+    expect(count.carries()).toBe(false); // yea by standing, nay by head
+    expect(count.failedBy()).toBe('head');
+    expect(new HouseCount(ballots, labor, { ...RULE, atS: WEEK }).carries()).toBe(true); // by standing alone
   });
 });

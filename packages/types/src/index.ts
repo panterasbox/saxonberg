@@ -3261,6 +3261,23 @@ export interface HouseFigures extends HouseNames {
   carries: boolean;
   /** Where its certification stands for the version on the floor. */
   certification: HouseCertificationView;
+  /**
+   * ⭐ The method the house counts this bill by, as stamped at its second
+   * (standing W10, D35–D37) — the law's title as a line cites it (`Votes
+   * Act`), the provision (`4.1`), its kind. Null for a bill seconded before
+   * methods were stamped (by standing alone).
+   */
+  method: { law: string; provision: string; kind: 'standing' | 'double-majority' | 'heads' } | null;
+  /** The heads for and against, where the method counts heads; null otherwise. */
+  byHead: { yea: number; nay: number } | null;
+  /** Which test the count fails now — null when it carries, or for an unstamped bill. */
+  failedBy: 'standing' | 'head' | 'quorum' | null;
+  /** The recused, by name, each with their measured stake (a whole percent) — null on a bill that changes nothing that pays. */
+  recused: Array<{ name: string; stake: number | null }>;
+  /** Every delegate holding a position and whom they carry, by name; `uncounted` is what the cap scaled away. */
+  delegates: Array<{ name: string; side: 'support' | 'oppose'; carries: string[]; uncounted: number }>;
+  /** The standing carried past the delegation cap across the house, which counted for no position, whole. */
+  uncounted: number;
 }
 
 /**

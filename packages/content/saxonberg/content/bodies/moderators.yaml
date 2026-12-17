@@ -25,4 +25,5 @@ rule:
 houses:
   - key: members
     roll: { position: member }
+    counts: votes-act/4.5
     seat: { title: Guild Master, name: Guild Master of the Moderators' Guild }

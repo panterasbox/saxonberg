@@ -1,6 +1,6 @@
 /**
  * Body — *a body that legislates*, read from its `body` document (bodies
- * plan B2, D119): its houses (whose roll each counts, how a member weighs,
+ * plan B2, D119): its houses (whose roll each counts, the method it counts by,
  * its seat), how many houses pass a bill, its executive and its attester,
  * where its laws live, its rule, and its names.
  *
@@ -34,9 +34,6 @@ const COMPACT_ROOT = '/compact';
  */
 export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; position: string } | { kind: 'group' };
 
-/** How a member of a house weighs: by their standing in its stock, or one each. */
-export type BodyWeighs = 'standing' | 'heads';
-
 /**
  * A house's seat (bodies plan D129), with its title as a line names it
  * (`Speaker`, `Guild Master`):
@@ -49,7 +46,10 @@ export type BodyWeighs = 'standing' | 'heads';
  */
 export type BodySeat = { kind: 'office'; office: string; title: string } | { kind: 'kept'; title: string; name: string };
 
-/** One house: its key (the word a command types), its names, its roll, its weighing, its seat. */
+/**
+ * One house: its key (the word a command types), its names, its roll, the
+ * counting method it cites (standing W10, D35), its seat.
+ */
 export interface BodyHouse {
   key: string;
   /** `Capital House` — a house that is the whole body is the body's own name. */
@@ -57,7 +57,13 @@ export interface BodyHouse {
   /** `Capital`. */
   short: string;
   roll: BodyRoll;
-  weighs: BodyWeighs;
+  /**
+   * ⭐ The provision of law that says how it counts — `votes-act/4.1` (the
+   * double majority), `4.4` (by standing), `4.5` (by head). How a member
+   * weighs follows from it: a method by head counts the roll one each.
+   * Resolved, and checked against the roll, when the floor reads the body.
+   */
+  counts: string;
   seat: BodySeat;
 }
 

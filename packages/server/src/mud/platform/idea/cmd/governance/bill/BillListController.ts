@@ -151,6 +151,8 @@ export default class BillListController extends CommandController<BillListModel>
         const parts = await Promise.all(short.map((h) => this.part('floor-bill-no-quorum', { houseName: h.houseName })));
         lines.push({ reason: 'floor-bill-quorumless', facts: { houses: this.joined(parts, ' · ') } });
       }
+      // ⭐ Standing W10: each house's method, cited, its tests, its recused and its delegates.
+      for (const h of bill.houses) if (h.method !== null) lines.push(...(await this.countLines(h, h.method)));
     }
     if (bill.pm !== null) lines.push(this.primeMinisterLine(bill.pm, bill.executive));
     for (const [side, positions] of [['support', bill.supporting], ['oppose', bill.opposing]] as const) {
@@ -194,6 +196,38 @@ export default class BillListController extends CommandController<BillListModel>
         carried: h.carries ? 1 : 0,
       },
     };
+  }
+
+  /**
+   * A house's count by its method (standing W10, the requirements'
+   * transcript): the method cited, the tests (*by standing*, *by head*
+   * where it counts heads, and which it fails), the recused with their
+   * stake, and each delegate with whom they carry.
+   */
+  private async countLines(h: HouseFigures, method: NonNullable<HouseFigures['method']>): Promise<ReasonLine[]> {
+    const lines: ReasonLine[] = [
+      { reason: 'floor-bill-method', facts: { houseName: h.houseName, law: method.law, provision: method.provision, kind: method.kind } },
+      {
+        reason: 'floor-bill-tests',
+        facts: {
+          kind: method.kind,
+          supportWeight: this.weight(h.support),
+          opposeWeight: this.weight(h.oppose),
+          ...(h.byHead !== null ? { headsFor: h.byHead.yea, headsAgainst: h.byHead.nay } : {}),
+          ...(h.failedBy === 'standing' || h.failedBy === 'head' ? { failed: h.failedBy } : {}),
+        },
+      },
+    ];
+    if (h.recused.length > 0) {
+      const names = await Promise.all(
+        h.recused.map((r) => this.part('floor-bill-recused-one', { name: r.name, ...(r.stake !== null ? { stake: r.stake } : {}) })),
+      );
+      lines.push({ reason: 'floor-bill-recused', facts: { names: this.joined(names, ', ') } });
+    }
+    for (const d of h.delegates) {
+      lines.push({ reason: 'floor-bill-delegate', facts: { name: d.name, side: d.side, count: d.carries.length, names: d.carries.join(', ') } });
+    }
+    return lines;
   }
 
   /** The executive's line (by its office's name): the window open, or what they did — or silence. */

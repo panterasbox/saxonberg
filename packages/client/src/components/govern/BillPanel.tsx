@@ -21,6 +21,7 @@ import {
   billHead,
   billHouseLine,
   cmd,
+  countLines,
   discussionName,
   positionLine,
   primeMinisterLine,
@@ -130,6 +131,13 @@ function BillBody({
               {billHouseLine(h)}
             </Line>
           ))}
+          {bill.houses.map((h) =>
+            countLines(h).map((line, i) => (
+              <Line key={`${h.house}-count-${i}`} data-testid="bill-count" data-house={h.house}>
+                {line}
+              </Line>
+            )),
+          )}
           {bill.pm !== null ? <Line>{primeMinisterLine(bill.pm, bill.executive ?? "")}</Line> : null}
         </Section>
       ) : null}

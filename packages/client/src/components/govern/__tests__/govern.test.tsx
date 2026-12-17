@@ -79,6 +79,12 @@ const house = (h: Partial<HouseFigures> & Pick<HouseFigures, "house">): HouseFig
   quorumMet: false,
   carries: false,
   certification: { kind: "counting" },
+  method: null,
+  byHead: null,
+  failedBy: null,
+  recused: [],
+  delegates: [],
+  uncounted: 0,
   ...h,
 });
 
@@ -249,6 +255,34 @@ describe("a bill's card", () => {
     expect(screen.queryByRole("button", { name: "second" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "support" }));
     expect(send).toHaveBeenCalledWith("bill support 12");
+  });
+
+  it("⭐ standing W10: a house's method, both tests, the recused with their stake, each delegate (the transcript)", () => {
+    const labor = house({
+      house: "Labor",
+      support: 340,
+      oppose: 120,
+      quorumMet: true,
+      method: { law: "Votes Act", provision: "4.1", kind: "double-majority" },
+      byHead: { yea: 4, nay: 5 },
+      failedBy: "head",
+      recused: [{ name: "Bobalu", stake: 99 }],
+      delegates: [{ name: "Mara", side: "support", carries: ["Wren", "Juno"], uncounted: 0 }],
+    });
+    render(<BillPanel n={12} subjects={[]} onSend={() => {}} onPreview={() => {}} />);
+    answer("bill", { scope: "bill", bill: { ...bill, houses: [capital, labor, house({ house: "Consumer" })] } });
+    expect(screen.getAllByTestId("bill-count").map((l) => l.textContent)).toEqual([
+      "Labor House (Votes Act 4.1 — by standing and by head)",
+      "yea 340 · nay 120 by standing · 4–5 by head — fails by head",
+      "recused: Bobalu (stake 99%)",
+      "Mara (yea) carries 2 delegations: Wren, Juno",
+    ]);
+  });
+
+  it("an unstamped bill shows no method lines — it counts as before", () => {
+    render(<BillPanel n={12} subjects={[]} onSend={() => {}} onPreview={() => {}} />);
+    answer("bill", { scope: "bill", bill });
+    expect(screen.queryAllByTestId("bill-count")).toEqual([]);
   });
 
   it("⭐ the viewer's own position is marked — theirs alone, from `mine` (owner, 2026-12-11)", () => {

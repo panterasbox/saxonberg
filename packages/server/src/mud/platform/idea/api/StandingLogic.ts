@@ -2501,6 +2501,42 @@ async function receiptImpl(lineWord: string): Promise<ReceiptAnswer> {
  * them (the name an office typed), else by their Compact character's public
  * name; nothing else of theirs.
  */
+/**
+ * ⭐ The stake (standing plan D39; the Votes Act 4.3): each subject's share
+ * of the units paid under `citations` in the last closed week — a ledger
+ * sum by `rule`, each line counted for the Compact subject its holder
+ * answers to. A whole share of nothing is 0. Lines that pay nobody yet
+ * (`pledge`, `release`) are not paid.
+ */
+async function stakesImpl(citations: readonly string[], subjects: readonly string[]): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  for (const s of subjects) out[s] = 0;
+  const fold = foldOrNull();
+  if (citations.length === 0 || !fold || !active()) return out;
+  const weekly = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens));
+  const current = weekly.weekOf(Date.now());
+  const last = current ? weekly.before(current) : null;
+  if (!last) return out;
+  const lines = await StandingLine.find<StandingLine>({
+    rule: { $in: [...citations] },
+    kind: { $nin: ['pledge', 'release'] },
+    at: { $gte: last.startMs, $lt: last.endMs },
+  });
+  let total = 0;
+  const by = new Map<string, number>();
+  for (const l of lines) {
+    const units = l.units ?? 0;
+    total += units;
+    if (l.holder === undefined) continue;
+    if (!fold.answers.has(l.holder)) fold.answers.set(l.holder, await answerOf(l.holder));
+    const subject = fold.answers.get(l.holder);
+    if (subject) by.set(subject, (by.get(subject) ?? 0) + units);
+  }
+  if (total <= 0) return out;
+  for (const s of subjects) out[s] = Math.max(0, (by.get(s) ?? 0) / total);
+  return out;
+}
+
 async function awardsImpl(weekWord?: string): Promise<StandingAnswer> {
   const weekly = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens));
   const word = weekWord?.trim();
@@ -2854,6 +2890,12 @@ export class StandingLogic extends ApiLogic {
   @CallSecurity(StandingApiCallers)
   public async awards(week?: string): Promise<StandingAnswer> {
     return awardsImpl(week);
+  }
+
+  /** See {@link StandingApi.stakes}. */
+  @CallSecurity(StandingApiCallers)
+  public async stakes(citations: readonly string[], subjects: readonly string[]): Promise<Record<string, number>> {
+    return stakesImpl(citations, subjects);
   }
 
   /** See {@link StandingApi.reverse}. */

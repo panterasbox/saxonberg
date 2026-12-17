@@ -673,6 +673,17 @@ export class StandingApi {
   }
 
   /**
+   * ⭐ The measured stake (standing W10, D39; the Votes Act 4.3): each
+   * subject's share, 0 to 1, of the units paid under these provisions in
+   * the last closed week — what a bill that changes what pays someone shows
+   * beside a recused ballot. The floor's alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'))
+  public static async stakes(citations: readonly string[], subjects: readonly string[]): Promise<Record<string, number>> {
+    return ledgerLogic().stakes(citations, subjects);
+  }
+
+  /**
    * ⭐ The week's close (D10, D11): keep the week's open buckets, settle what
    * has become final, mint every merit award pledged before the close, write
    * each author's draw line (Standing Act A.2, the provisional meter) and the

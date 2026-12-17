@@ -1199,6 +1199,49 @@ literals, listed above) in W4.
   content YAML without the row reader; it reads `law` documents, not template rows, so it joins `NON_ROW_READERS`
   (`DOCS("law")`). And `CreditShare.commit` moved `ProvenanceLogic.test`'s exact expectation (updated).
 
+
+**Build decisions (W10)**
+
+- **Build decision W10-1 — `counts:` is checked in two places.** `BodyCatalogue.parse` (synchronous) requires a
+  `<leaf>/<id>` citation on every house and refuses the retired `weighs`; the floor resolves it when it reads the body
+  (`FloorLogic.bindMethods`, beside `bindTitle`) — the body's own laws root by the citation's leaf first, then the
+  Compact's `LawCatalogue` — and refuses, as a defect said aloud, a citation that names no counting method or a method
+  by standing over a seat's or a group's roll. Not a boot diagnostic: no body is read at boot (P7).
+- **Build decision W10-2 — the head floor and the cap are the numbers the DEFINING law sets** (`getSetting()`, a body's
+  own law first, then the Compact's); a key no law sets is a defect (D4: no code default).
+- **Build decision W10-3 — a roll's weighing follows from the method**: `heads` (4.5) weighs one each, anything else by
+  standing; a holder roll is always heads (`bindTitle`). `BodyHouse.weighs` and `BodyWeighs` are gone (C2).
+- **Build decision W10-4 — the stamp carries numbers, not keys** (`{citation, version, kind, headFloor,
+  delegationCap}`), so a bill keeps the head floor and cap it opened under, not only the method's name.
+- **Build decision W10-5 — recusal is `recused {by, houses, atS}`, the latest per member wins**; a second recusal
+  unions its houses; `hold` (the same answer included — it is no longer refused while recused) and `drop` (even with no
+  position) file one with no houses. A recusal applies to an unstamped bill too — it is the member's own act; the head
+  test and delegation need the stamp (D37).
+- **Build decision W10-6 — the delegation record is kind `delegation`** (`filed: body`, a growth-only ledger of
+  `delegated`/`cleared` events, `wipedWithAccounts: true`) filed through `DocumentApi.fileInBody` at
+  `<body>/delegations/1` — singular because the body's books pluralize the folder; no kernel change to `fileInBody`.
+- **Build decision W10-7 — rows key accounts (`account:<id>`); the resolver maps them through each house's roll**, so a
+  delegate off that roll is a dead end; a followed ballot ramps from the latest of the position and every delegation on
+  its chain (R-E2 for chains); past the cap every delegation a delegate carries gets the same `share` (R-E2).
+- **Build decision W10-8 — the delegate is named among the named houses' roll members** (never the member's own
+  account) by `GrammarApi.nameAmong`.
+- **Build decision W10-9 — the Votes Act 4.1 is bound on `FloorLogic.doubleMajority`**, a private member the floor's
+  count calls only for a house counted by 4.1 (`HouseCount` is not proxied); its clause test sits beside 4.4's in
+  `votes-act.law.test.ts` and calls it through the proxy; `law-verification.json` regenerated (5 of 5 verified).
+- **Build decision W10-10 — the stake is `StandingApi.stakes(citations, subjects)`** (gated `FloorLogic`; B1: no
+  existing read sums the ledger by `rule` over a week), each subject's share of the last closed week's units under the
+  provisions a bill's version changes against the law it amends (compared provision by provision; one carrying
+  `award`, `trope`, `weight` or a `standing.make.*` parameter, before or after). No paying provision changed → no
+  stake shown.
+- **Build decision W10-11 — veto's second rule reads the version on the floor** (a delegation of the Prime Minister's
+  that yields a position in any house), after the window check; `everCast` still answers for their own ballots.
+- **Build decision W10-12 — the count lines print after the houses' own lines**, one block per house of a stamped bill
+  (method · tests · recused · delegates); a failed quorum is left to the shipped quorumless line. New rows live in
+  `reasons/floor/count/` and `reasons/floor/delegation/` (`bill/` was at the folder cap); the floor golden gains 7 rows,
+  additions only.
+- **Build decision W10-13 — `bill delegate` is `agents: refused` as well as `recuse`** (the plan named only `recuse`):
+  a delegation yields positions on bills, the act D16's table refuses an agent (`agents-views.test` updated).
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1496,6 +1539,21 @@ and their rows; `HouseFigures` (`method`, `byHead`, `failedBy`, `recused`, `dele
 ballot counts in neither test and keeps the veto; a delegation follows until the member speaks; a chain follows
 through; a cycle counts nothing; the cap's excess counts for no position and is said; the guild's house unchanged; an
 unstamped bill counts as before. Drive 16–19.
+
+> ✅ **W10 done (2026-12-16).** Every house cites its method (`counts:` on the legislature, the guild and the test
+> assembly; `weighs` retired) and the floor binds it from law at each read; a bill is stamped with its houses' methods
+> at its second; `HouseCount` gains the method, the head test (4.1, `headsFor`/`headsAgainst`, `failedBy`) and a
+> ballot's `share`/`via`; `Delegations` (value class) resolves own positions, recusals, liquid chains, cycles and the
+> even cap; `bill recuse` and `bill delegate` with the transcript's lines; `veto` refused by a delegated position;
+> `HouseFigures` widened and `bill <n>` / the bill card print the method, both tests, the recused with their stake and
+> each delegate. Build decisions W10-1…12. Surprised by: the parse cannot resolve a citation (the law loads on use),
+> and `bill/`'s reason folder was full. ⚠ **Product gaps (stopped, not worded):** `bill delegate --clear` (no line —
+> not in the view; a delegation can be replaced or overridden per bill, not ended), `bill delegates` (no wording — not
+> in the view; `FloorApi` carries no statics for either), the cap's excess on the count line (drive 19 — computed as
+> `HouseFigures.uncounted` and per delegate, printed nowhere), how a chain reads on the count line (the carrier lists
+> every delegator; no *through* wording), and the refusal for an unknown or own delegate name (the shipped
+> `moderation-no-such-person` row is reused, *"No one called 'x' can be found to act on."*). ⚠ **Owed (W13):** drive
+> 16–19 and `floor.dirty.wire`'s guild steps re-run once.
 
 ### W11 — the zorkmid rebalance · ~2 h · D43
 

@@ -196,6 +196,26 @@ export class FloorApi {
     return logic().drop(which, inBody);
   }
 
+  /**
+   * ⭐ Recuse from a bill on the floor in some of the body's houses (all,
+   * when none is named) — the Votes Act 4.3: the member's ballot counts in
+   * neither test and toward no quorum there, and the count lists it with
+   * their measured stake. Holding a position again, or dropping it, ends it.
+   */
+  public static recuse(which: string, houses: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().recuse(which, houses, inBody);
+  }
+
+  /**
+   * ⭐ Delegate the member's position in some of the body's houses (all,
+   * when none is named) to another member, by name — the Votes Act art. 5:
+   * on every bill where they hold no position, their ballot follows the
+   * delegate's, weighing their own standing. Public; never for an election.
+   */
+  public static delegate(who: string, houses: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().delegate(who, houses, inBody);
+  }
+
   /** A new draft from a bill on the floor, to be filed beside it as its next version (G9). */
   public static amend(which: string, inBody?: string): Promise<FloorAnswer> {
     return logic().amend(which, inBody);

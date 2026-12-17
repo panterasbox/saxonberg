@@ -100,6 +100,11 @@ const TEXT: Readonly<Record<string, string>> = {
   side: 'support',
   stage: 'lapsed',
   how: 'signed',
+  // Standing W10 — a house's method, its tests, recusal and delegation.
+  provision: '4.1',
+  kind: 'double-majority',
+  failed: 'head',
+  kept: 'Capital and Consumer Houses',
 };
 
 /** A text fact a branch reads: each value it is rendered with, beyond the table's. */
@@ -107,6 +112,8 @@ const BRANCHES: Readonly<Record<string, readonly string[]>> = {
   how: ['signed', 'silence', 'overridden', 'passed'],
   side: ['support', 'oppose'],
   stage: ['lapsed', 'enacted'],
+  kind: ['standing', 'double-majority', 'heads'],
+  failed: ['standing', 'head'],
 };
 
 /** A number fact's value (any other is 12). */
@@ -183,6 +190,6 @@ describe('the floor\'s words — every row with the Compact\'s facts (bodies W9 
   });
 
   it('covers every row under reasons/floor', () => {
-    expect(rowFiles().length).toBe(150); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215)
+    expect(rowFiles().length).toBe(157); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215); standing W10: + the 7 count/ and delegation/ rows
   });
 });

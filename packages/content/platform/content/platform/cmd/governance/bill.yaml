@@ -36,6 +36,14 @@ help: |
   `bill support <n>` · `bill oppose <n>` · `bill drop <n>` — hold your
   position, or drop it, in every house at once.
 
+  `bill recuse <n> [<house>…]` — no position in those houses (all three
+  when none named); counted toward neither test; shown as recused with
+  your stake. `bill drop <n>` clears it.
+
+  `bill delegate <who> [<house>…]` — on bills where you hold no position,
+  your position follows theirs, house by house; your own position always
+  overrides.
+
   `bill amend <n>` — a new draft from a bill on the floor; filed, it
   stands beside the bill as its next version, and needs its own second.
   Positions do not carry from one version to the next.
@@ -56,6 +64,10 @@ examples:
     note: Bill 12 in full — its text, its diff, each house's count, who stands where
   - cmd: bill draft "Consumer standing from tips" --amends standing-act
     note: Draft a bill from the Standing Act's text
+  - cmd: bill recuse 12 labor
+    note: Recuse yourself from bill 12 in the Labor House
+  - cmd: bill delegate mara labor
+    note: In the Labor House, bills where you hold no position follow Mara's
 options:
   # ⭐ The body the command acts in (bodies D122, D137): one declaration at
   # the verb, in scope after every subcommand word as well (a subcommand's
@@ -127,6 +139,32 @@ subcommands:
       - name: which
         type: string
         required: true
+  recuse:
+    agents: refused
+    controller: /platform/idea/cmd/governance/bill/BillRecuseController
+    description: "No position in those houses (all three when none named); counted toward neither test; shown as recused with your stake; `bill drop <n>` clears it"
+    args:
+      - name: which
+        type: string
+        required: true
+      # The houses, as typed — none names every house of the body.
+      - name: houses
+        type: string
+        greedy: true
+        required: false
+  delegate:
+    agents: refused
+    controller: /platform/idea/cmd/governance/bill/BillDelegateController
+    description: "On bills where you hold no position, your position follows theirs, house by house; your own position always overrides"
+    args:
+      - name: who
+        type: string
+        required: true
+      # The houses, as typed — none names every house of the body.
+      - name: houses
+        type: string
+        greedy: true
+        required: false
   amend:
     controller: /platform/idea/cmd/governance/bill/BillAmendController
     description: "A new draft from a bill on the floor, filed beside it as its next version"
