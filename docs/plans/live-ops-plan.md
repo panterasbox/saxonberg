@@ -1045,6 +1045,17 @@ line of D4 and of the requirements' table. **Commit:** `feat(live-ops): the box 
 **Acceptance:** drive 9, 9c; unit tests over a kept room, a carried good, a locker in a plain room, an unloaded
 player's record. **Commit:** `feat(packs): a sync never destroys what somebody keeps`.
 
+### Rulings 11–12 ✅ done (2026-12-16)
+
+> **Done.** `DeployNeed`: what the box never runs (`packages/mcp/**`, `Dockerfile`, `.dockerignore`, any
+> `vitest*.config.*`, a pack's `wire/**`, `typedoc.json`, `.env.example`, lint/format/spelling config, `.githooks/**`,
+> `LICENSE`) is nothing to apply; any `tsconfig*.json` outside client/types is restart, table kind `build`, ordered
+> after `dependency` and before `core` — row `update-needs-build`. `update` prints the three summary rows
+> (`update-live-since` · `update-new-things` · `update-waiting`) first, each only when non-empty, PM only (the
+> transcript shows them under *The PM, with work waiting*; they ride `follow`, which is the seat's). Decided: the
+> *Waiting for a reboot* list names the merge that needs one, without the transcript's *— needs …* tail (the per-merge
+> *Needs a reboot* line says why; the merges held behind it keep *Waiting behind*). Ratchets flat.
+
 ### W8 — the box and CI
 
 `deploy/dev/prepare.sh`, `update.sh`, `saxonberg.service`, `Caddyfile`; the follower's bundle fetch and swap (D15);

@@ -13,7 +13,7 @@
  *
  * | path | need |
  * |---|---|
- * | `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `.claude/**`, `**\/__tests__/**`, `packages/server/scripts/**` | live, nothing to apply |
+ * | `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `packages/mcp/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore`, `.claude/**`, `.githooks/**`, `**\/__tests__/**`, a pack's `wire/**`, `packages/server/scripts/**`, any `vitest*.config.*`, `typedoc.json`, `.env.example`, the repo's lint/format/spelling config, `LICENSE` | live, nothing to apply — the box never runs them (ruling 11) |
  * | `packages/content/<pack>/pack.yaml` | restart — a pack's manifest (added or removed: a new pack) |
  * | any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | restart — a new dependency |
  * | `packages/content/<pack>/content/**` | content (that pack) |
@@ -22,6 +22,7 @@
  * | `packages/server/src/schema/**` | restart — a schema change |
  * | `src/backend/**`, `src/services/**`, `src/index.ts`, `src/preload.js`, `src/mud/api/**` | restart — the server's core |
  * | any other source file under `src/mud/**` or a pack's `src/**` | by its RELOAD SET (below) |
+ * | any `tsconfig*.json` | restart — how the server is built (ruling 11: it changes how the server compiles or starts) |
  * | anything else | restart — the server's core (fail closed) |
  *
  * ⭐ The reload set (D17) is the merge's changed source files and every
@@ -66,7 +67,7 @@ export type DeployNeedWord = (typeof DEPLOY_NEEDS)[number];
 export type DeployCause = 'size' | 'reach' | 'state' | 'table' | 'raised' | 'memory';
 
 /** The change's kind when the table reads a file as restart outright (ruling 9's clauses). */
-export type DeployTableKind = 'core' | 'pack' | 'schema' | 'dependency' | 'manifest';
+export type DeployTableKind = 'core' | 'pack' | 'schema' | 'dependency' | 'manifest' | 'build';
 
 /** One file a merge changed: its repo-relative path and git's status letter (`A` · `M` · `D` · `R` · `C` · `T`). */
 export interface ChangedFile {
@@ -100,20 +101,40 @@ type FileReading =
 
 const rank = (need: DeployNeedWord): number => DEPLOY_NEEDS.indexOf(need);
 
-/** Out of the running world: nothing to apply (D4's last-but-one row). */
+/**
+ * Out of the running world: nothing to apply (D4's first row; ruling 11 —
+ * a file the box never runs: another program, the image recipe, a test
+ * runner's or a linter's config).
+ */
 const NOTHING_TO_APPLY: readonly RegExp[] = [
   /^docs\//,
   /\.md$/,
   /^e2e\//,
   /^packages\/wire\//,
   /^packages\/rodney\//,
+  /^packages\/mcp\//,
   /^tools\//,
   /^deploy\//,
   /^\.gitlab-ci\.yml$/,
+  /^Dockerfile$/,
+  /^\.dockerignore$/,
   /^\.claude\//,
+  /^\.githooks\//,
+  /^\.demo-tmp\//,
   /(^|\/)__tests__\//,
+  /^packages\/content\/[^/]+\/wire\//,
   /^packages\/server\/scripts\//,
+  /(^|\/)vitest[^/]*\.config\.[cm]?[jt]s$/,
+  /(^|\/)typedoc\.json$/,
+  /(^|\/)\.env\.example$/,
+  /^\.(?:eslintrc|prettierrc)[^/]*$/,
+  /^\.(?:gitignore|prettierignore|eslintignore)$/,
+  /^cspell\.json$/,
+  /^LICENSE$/,
 ];
+
+/** How the server compiles or starts (ruling 11): restart, *changes how the server is built*. */
+const BUILD_CONFIG: readonly RegExp[] = [/(^|\/)tsconfig[^/]*\.json$/];
 
 /** The server's core: an Api, the backend, the transport, the entry and the loader (D4). */
 const CORE: readonly RegExp[] = [
@@ -279,6 +300,7 @@ export class DeployNeed {
     if (source && !p.endsWith('.d.ts')) {
       return { kind: 'source', abs: `${repoRoot.replace(/\/$/, '')}/${p}`, deleted: file.status === 'D' };
     }
+    if (BUILD_CONFIG.some((re) => re.test(p))) return { kind: 'restart', table: 'build' };
     // Fail closed: what the table does not name reads as restart.
     return { kind: 'restart', table: 'core' };
   }
@@ -293,6 +315,6 @@ export class DeployNeed {
 
   /** Which table kind names a merge that has several: the change's kind before the core. */
   static #tableOrder(kind: DeployTableKind): number {
-    return ['pack', 'manifest', 'schema', 'dependency', 'core'].indexOf(kind);
+    return ['pack', 'manifest', 'schema', 'dependency', 'build', 'core'].indexOf(kind);
   }
 }

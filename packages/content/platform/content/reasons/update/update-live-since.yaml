@@ -1,0 +1,6 @@
+# The Prime Minister's `update`, read first (ruling 12): every merge applied
+# in place since the last reboot whose code is live for everything.
+facts:
+  merges: text
+says: "Live since the last reboot: {{ merges }}."
+topic: shell.result

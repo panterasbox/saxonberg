@@ -100,7 +100,25 @@ describe('DeployNeed — D4, line by line', () => {
     ['the skills', ['.claude/skills/build/SKILL.md'], 'live', null, null],
     ['a test', [`${S}/lib/lamp/__tests__/Lit.test.ts`], 'live', null, null],
     ["the server's scripts", ['packages/server/scripts/check-lib-statics.ts'], 'live', null, null],
-    ['anything else', ['tsconfig.base.json'], 'restart', 'table', 'core'],
+    // ruling 11: what the box never runs is nothing to apply …
+    ['the MCP program', ['packages/mcp/src/Tools.ts'], 'live', null, null],
+    ["the MCP program's manifest", ['packages/mcp/package.json'], 'live', null, null],
+    ['the Dockerfile', ['Dockerfile'], 'live', null, null],
+    ['the docker ignore list', ['.dockerignore'], 'live', null, null],
+    ["a pack's test config", ['packages/content/trade-glass/vitest.config.ts'], 'live', null, null],
+    ["the server's gym config", ['packages/server/vitest.gym.config.ts'], 'live', null, null],
+    ["a pack's wire test", ['packages/content/trade-glass/wire/scaffold.wire.test.ts'], 'live', null, null],
+    ['the doc generator', ['packages/server/typedoc.json'], 'live', null, null],
+    ['the env example', ['packages/server/.env.example'], 'live', null, null],
+    ['the lint config', ['.eslintrc.js'], 'live', null, null],
+    ['the spelling list', ['cspell.json'], 'live', null, null],
+    ['the hooks', ['.githooks/pre-commit'], 'live', null, null],
+    // … and how the server compiles or starts needs a reboot
+    ['the base tsconfig', ['tsconfig.base.json'], 'restart', 'table', 'build'],
+    ["the server's tsconfig", ['packages/server/tsconfig.json'], 'restart', 'table', 'build'],
+    ["a pack's tsconfig", ['packages/content/trade-glass/tsconfig.json'], 'restart', 'table', 'build'],
+    ["the client's tsconfig stays the client's", ['packages/client/tsconfig.json'], 'client', null, null],
+    ['anything else', ['README'], 'restart', 'table', 'core'],
     ['a data file beside the source', [`${S}/lib/lamp/colors.yaml`], 'restart', 'table', 'core'],
   ];
   for (const [what, files, word, cause, kind] of rows) {
@@ -142,6 +160,13 @@ describe('DeployNeed — D4, line by line', () => {
     expect([n.need, n.cause, n.tableKind]).toEqual(['restart', 'table', 'manifest']);
     expect(n.reloadSet).toEqual([]);
   });
+
+  it('how the server is built names the change before the core, after a dependency', () => {
+    const build = need(['packages/server/src/backend/Backend.ts', 'tsconfig.base.json']);
+    expect([build.need, build.cause, build.tableKind]).toEqual(['restart', 'table', 'build']);
+    const dep = need(['tsconfig.base.json', 'pnpm-lock.yaml']);
+    expect(dep.tableKind).toBe('dependency');
+  });
 });
 
 describe('DeployNeed — the requirements\' table', () => {
@@ -165,7 +190,9 @@ describe('DeployNeed — the requirements\' table', () => {
     ["a pack's rows", ['packages/content/trade-glass/content/trade/glass/thing/cup.yaml'], 'content'],
     ["a pack's own code", ['packages/content/trade-glass/src/thing/Lantern.ts'], 'new things only'],
     ["a pack's manifest", ['packages/content/trade-glass/pack.yaml'], 'restart'],
-    ['anything the table does not name', ['Dockerfile'], 'restart'],
+    ['anything the table does not name', ['README'], 'restart'],
+    ['what the box never runs (ruling 11)', ['Dockerfile', 'packages/mcp/src/main.ts'], 'live'],
+    ['how the server is built (ruling 11)', ['tsconfig.base.json'], 'restart'],
   ];
   for (const [what, files, word] of rows) {
     it(`${what} → ${word}`, () => {

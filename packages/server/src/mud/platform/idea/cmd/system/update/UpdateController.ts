@@ -4,8 +4,10 @@
  * reads. The Prime Minister also reads what the box's follower knows
  * (W6) — what the last reboot applied, what went live since, and what waits
  * and why — which `AppApi.updateStatus` includes for the seat alone: the
- * lists' presence is decided there, never here. Every line is a row's
- * (`reasons/update/`).
+ * lists' presence is decided there, never here. The three summary lines
+ * read first (ruling 12) — live since the last reboot · new things only ·
+ * waiting for a reboot, each only when it names a merge — and the
+ * per-merge lines follow. Every line is a row's (`reasons/update/`).
  */
 
 import type { CommandContext } from '../../../../../api/command';
@@ -32,6 +34,7 @@ export default class UpdateController extends RebootControllerBase {
 
   /** The Prime Minister's lines, in the transcript's order. */
   private async followLines(context: CommandContext, f: FollowStatus): Promise<void> {
+    await this.summaryLines(context, f);
     if (f.refusal !== null) await this.line(context, 'update-cannot-follow', { why: f.refusal });
     if (f.appliedAtReboot.length > 0) {
       await this.line(context, 'update-applied-at-reboot', { merges: f.appliedAtReboot.map((m) => this.mergeWords(m)).join(', ') });
@@ -69,6 +72,16 @@ export default class UpdateController extends RebootControllerBase {
         kept: `${k.kept} ${k.kept === 1 ? 'is' : 'are'}`,
       });
     }
+  }
+
+  /** Ruling 12's three summary lines, each only when it names a merge. */
+  private async summaryLines(context: CommandContext, f: FollowStatus): Promise<void> {
+    const words = (ms: readonly MergeLine[]): string => ms.map((m) => this.mergeWords(m)).join(', ');
+    const live = f.live.filter((m) => m.need !== 'new things only');
+    const newThings = f.live.filter((m) => m.need === 'new things only');
+    if (live.length > 0) await this.line(context, 'update-live-since', { merges: words(live) });
+    if (newThings.length > 0) await this.line(context, 'update-new-things', { merges: words(newThings) });
+    if (f.needsReboot !== null) await this.line(context, 'update-waiting', { merges: words([f.needsReboot]) });
   }
 
   /** *!889* — or the short sha of a commit no MR carried. */
