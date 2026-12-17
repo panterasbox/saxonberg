@@ -481,13 +481,13 @@ afterAll(async () => {
 }, 300_000);
 
 suite('standing — Make and Play: the blocking drive', () => {
-  it('step 1 [instant · player] — A arrives: `look` reads Pantera\'s Box Lounge (lit); `standing` shows Play 10 by membership, on A\'s Compact character', async () => {
+  it('step 1 [instant · player] — A arrives: `look` reads The Pantera\'s Box Lounge (lit); `standing` shows Play 10 by membership, on A\'s Compact character', async () => {
     a = await newcomer('smp-a');
     const look = (await say(a, 'look')).text;
     note(`1 look: ${flat(look).slice(0, 120)}`);
     // The name as the requirements give it: no article (AC 12).
-    expect(look, look).toMatch(/^Pantera's Box Lounge$/m);
-    expect(look, look).not.toMatch(/the Pantera's Box Lounge/i);
+    expect(look, look).toMatch(/^The Pantera's Box Lounge$/m);
+    expect(look, look).not.toMatch(/the The|The The/);
     expect(look, 'the lounge is lit').not.toMatch(/too dark|pitch black|can't see/i);
     const standing = (await say(a, 'standing')).text;
     note(`1 standing: ${flat(standing)}`);
@@ -777,7 +777,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     // `=` when count × rate is the line, else `→` (a bucket's rate shared among its authors, W9-5).
     expect(rc, rc).toMatch(/[\d,]+ player-buckets? touched your content × 10 (?:=|→) [\d,.]+/);
     expect(rc, rc).toMatch(/^\s*Dave's Bar +[\d,]+/m);
-    expect(rc, rc).toMatch(/^\s*Pantera's Box Lounge +[\d,]+/m);
+    expect(rc, rc).toMatch(/^\s*The Lounge +[\d,]+/m);
     expect(rc, rc).toMatch(/Credited to \S+ as the author of record — from git/);
     expect(rc, rc).toMatch(/Decay: minted [\d,.]+ · worth [\d,.]+ now \(half-life 14 days\)\./);
     // The developer receipt: by clause, verified.

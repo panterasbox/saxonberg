@@ -839,6 +839,17 @@ export const AppSettingKeys = {
   frontPrivacyUrl: "front.privacyUrl",
 
   /**
+   * ⭐ The game's own name — Saxonberg is the PLATFORM, and a deployment
+   * runs a game that needs a name of its own ("Pantera's Box"). Shipped by
+   * the deployment's world pack (here `panterasbox-lounge`), read where the
+   * fiction names the game: the lounge reads "The <game.name> Lounge"
+   * (`Lounge.getShortDescription`). Empty means unnamed, and a reader
+   * falls back to the plain noun. Tier B, beside the front page's keys: a
+   * fact about the deployment, set by whoever ships it, not by law.
+   */
+  gameName: "game.name",
+
+  /**
    * Kick relay (read-only, webhook transport) dials. `replayWindowSec` is
    * the accept window around a webhook delivery's signed timestamp;
    * `dedupTtlSec`/`dedupMaxSize` bound the message-id idempotency ring
@@ -3175,6 +3186,7 @@ export const AppSettingTiers: Readonly<
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
   frontPrivacyUrl: "B",
+  gameName: "B",
   kickReplayWindowSec: "B",
   kickDedupTtlSec: "B",
   kickDedupMaxSize: "B",

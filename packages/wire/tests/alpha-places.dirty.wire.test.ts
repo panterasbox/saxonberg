@@ -402,7 +402,7 @@ async function davesTicket(s: Session): Promise<void> {
   note(`dave: ${handed.slice(0, 200)}`);
   expect(handed, handed).toContain("On the house. Don't get lost.");
   const inv = (await say(s, 'inventory')).text;
-  expect(inv, inv).toMatch(/TPA ticket \(Pantera's Box Lounge → Market Street\)/);
+  expect(inv, inv).toMatch(/TPA ticket \(The Lounge → Market Street\)/);
 }
 
 /** The founder appoints `s` (standing with them) to `seat` at `house`. */
@@ -566,7 +566,7 @@ suite('alpha places — the booth and the jump', () => {
     expect(admitted, told).toBeGreaterThanOrEqual(0);
     expect(told.indexOf(GUILD_TICKET), told).toBeGreaterThan(admitted);
     const inv = (await say(ana, 'inventory')).text;
-    expect(inv, inv).toMatch(/TPA ticket \(Pantera's Box Lounge → Saxonberg\)/);
+    expect(inv, inv).toMatch(/TPA ticket \(The Lounge → Saxonberg\)/);
     await walk(ana, 'south');
     const board = (await say(ana, 'tpa')).text;
     expect(board, board).toMatch(/Saxonberg free ✓ ticket/);
@@ -790,7 +790,7 @@ suite('alpha places — a restart', () => {
     expect(await looks(s)).toMatch(/TPA booth/);
     await walk(s, 'booth');
     const fromMarket = (await say(s, 'tpa')).text;
-    expect(fromMarket, fromMarket).toMatch(/Pantera's Box Lounge|lounge/i);
+    expect(fromMarket, fromMarket).toMatch(/The Lounge|lounge/i);
     await walk(s, 'out');
     s = await at(viewer, SQUARE);
     expect(await looks(s)).toMatch(/TPA booth/);

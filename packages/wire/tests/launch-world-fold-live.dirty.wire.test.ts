@@ -72,7 +72,7 @@ suite('the live world: the lounge and the bar, and nothing placeholder', () => {
   });
 
   it('step 4 — a new player arrives in the lounge and walks to the bar', async () => {
-    expect(squash(await p.prose('look'))).toMatch(/Pantera's Box Lounge/);
+    expect(squash(await p.prose('look'))).toMatch(/The Pantera's Box Lounge/);
     const go = await p.cmd('go north');
     expect(go.status).toBe('ok');
     expect(squash(await p.prose('look'))).toMatch(/Dave's Bar/i);

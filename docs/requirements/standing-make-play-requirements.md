@@ -86,7 +86,7 @@ powers; the zorkmid rebalance; Pantera's Box Lounge.
   delete/mute/eject at the character level, reaching the floor's channels, which the legislature now holds title to; all
   vacant).
 - **A missed deadline lapses** — a contract whose deadline passes ends without a breach unless its terms say otherwise.
-- **Zorkmids balanced against the bar** and **the lounge is Pantera's Box Lounge**.
+- **Zorkmids balanced against the bar** and **the lounge is The <game.name> Lounge** (*The Pantera's Box Lounge* here; owner, review 12-17 — the area, the board and the house rules say *the Lounge*).
 
 ## Non-goals
 
@@ -191,7 +191,7 @@ signed in.
 
 ```
 > look
-Pantera's Box Lounge
+The Pantera's Box Lounge
 …
 > north
 Dave's Bar
@@ -256,7 +256,7 @@ Minted this week: 3,940
 Draw as content author, week of 12-20 · provisional (alpha meter)
   1,272 player-buckets touched your content × 10 = 12,720
     Dave's Bar            7,540   754 buckets · 31 players
-    Pantera's Box Lounge  3,620
+    The Lounge            3,620
     Market Street         1,120
     the things used          440   (the pint glass, the tea sack, …)
   Credited to Bobalu as the author of record — from git (commits on the line's card).
@@ -324,7 +324,7 @@ writes down."*
 *Make* · *Play* · *Fund* · **draw as content author** · **draw as developer** · **moderation pay** · **merit award** ·
 **pledge** · **the pledge book** · **the ceiling** · **membership** (Play's floor) · **debt** · **milestone** (*"You've
 found …"*) · **receipt** · **the award log** · **Schedule C** · *Keeping the Peace* · **recuse** · **delegate** ·
-**Pantera's Box Lounge** · **`panterasbox-lounge`** · **account links**.
+**The <game.name> Lounge** · **`panterasbox-lounge`** · **account links**.
 
 ### Defaults — every number is the law's (starting values, received law)
 
@@ -477,7 +477,7 @@ character O, linked to GitLab (staged).
 
 | # | step | pace | how |
 |---|---|---|---|
-| 1 | A arrives; `look` reads **Pantera's Box Lounge**; `standing` shows Play 10 | instant | player |
+| 1 | A arrives; `look` reads **The Pantera's Box Lounge**; `standing` shows Play 10 | instant | player |
 | 2 | A walks into Dave's Bar — *"You've found Dave's Bar."* once; out and in again — nothing | instant | player |
 | 3 | A reaches Market Street — its milestone; `standing --ledger --chamber play` shows three lines | instant | player |
 | 4 | A claims and completes Dave's run — *the Word Kept* line, nothing announced | short | player |
@@ -526,7 +526,7 @@ character O, linked to GitLab (staged).
 9. Account links are one list on the account page; a GitLab link credits git authorship to the Compact character.
 10. Nobody is told anything when a repeated good deed pays.
 11. After a restart, every line, pledge, debt, delegation and milestone is as it was.
-12. The lounge is *Pantera's Box Lounge* everywhere a player reads it, and the bar's prices are the owner's.
+12. The lounge place is *The <game.name> Lounge* (here *The Pantera's Box Lounge*) where a player reads the room, and the bar's prices are the owner's.
 
 ## For the owner
 

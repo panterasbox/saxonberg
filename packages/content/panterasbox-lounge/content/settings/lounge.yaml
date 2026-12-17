@@ -15,3 +15,8 @@ settings:
   # installs first, and the lounge always precedes test-fixtures).
   - key: fasttravel.bornWithNodes
     value: /world/lounge/thing/terminal
+  # The game's own name (Saxonberg is the platform; this deployment's game
+  # is Pantera's Box). The lounge reads "The <game.name> Lounge" from it.
+  # The deployment's world pack ships it, as it ships the landing.
+  - key: game.name
+    value: Pantera's Box

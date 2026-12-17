@@ -17,7 +17,7 @@ related:
 - `go north` — through the way north. Most of the time `north` on its own works too.
 - `go door`, `go gate` — a way can be named by what it is, not only by its direction.
 
-From Pantera's Box Lounge, `north` takes you into Dave's Bar, and `south` brings you back.
+From the Lounge, `north` takes you into Dave's Bar, and `south` brings you back.
 
 ## Your map {#your-map}
 

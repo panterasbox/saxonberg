@@ -1649,6 +1649,29 @@ files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge
 - **Build decision W13-6 — `lint:wire-content` 133 → 134** (test-only): the drive's milestones, Help and prices are
   the alpha's places; its runs and floor stand in the testbed.
 
+**Build decisions (review — the lounge is "The <game.name> Lounge", owner 12-17)**
+
+- **Build decision R-L1 — `game.name` is a Tier B app setting** (`AppSettingKeys.gameName`), beside the front page's
+  `front.*` keys: a fact about the deployment, set by whoever ships it through `config`, not by law. The deployment's
+  world pack ships the value (`panterasbox-lounge`'s `settings/lounge.yaml`: *Pantera's Box*), as it ships the landing.
+- **Build decision R-L2 — the lounge PLACE: an override.** `Lounge.getShortDescription()` (the kernel's existing
+  `/world/lounge/place/Lounge` class — no pack `src/` was needed) returns *"The <game.name> Lounge"* off
+  `AppApi.setting`, else the row's own `shortDescription`, now *The Lounge*. Register stays `proper`, so no article is
+  added (`look` prints *The Pantera's Box Lounge*, never *the The*). ⚠ Readers that name a place from its ROW
+  (`TemplateApi.presentationOf` — the content receipt, `Login.storedPlaceName` when the room is not standing) read
+  *The Lounge*; the receipt line is *The Lounge*.
+- **Build decision R-L3 — the Locality's `name`: literal *The Lounge*.** The override would need a lounge-only subclass
+  of the kernel's `Locality` (a data Idea) for one row; the area is not the place.
+- **Build decision R-L4 — the terminal's `boardLabel`: literal *The Lounge*.** TPA reform P6 retired the
+  `LoungeTerminal` subclass (*a bespoke string is authored content, not a class*), and the location-graph projection
+  reads the row's `boardLabel` directly, which no override reaches. Tickets read *The Lounge → Market Street*.
+- **Build decision R-L5 — the house rules' title: literal *House Rules of the Lounge and Dave's Bar*.** A law is a
+  document; there is no class to override.
+- **Build decision R-L6 — the override reads the warmed settings cache**, so a unit test that names the lounge's
+  description stubs `AppApi.setting` (`LoungeWarren.test.ts` proves both branches: empty → the row's text, set →
+  *The Pantera's Box Lounge*). Drive re-run on a reset DB: 22 passed, 1 skipped (19b); `look` reads
+  *The Pantera's Box Lounge*, the content receipt *The Lounge*.
+
 **≈ 70 agent hours to code-complete, 14 waves** (the requirements estimated ~13).
 
 ---

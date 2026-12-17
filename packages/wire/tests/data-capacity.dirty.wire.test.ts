@@ -240,7 +240,7 @@ suite('data and capacity — the blocking drive', () => {
     }
     const fresh = await Session.open(`dc-look-${Date.now().toString(36)}`);
     try {
-      expect(await say(fresh, 'look')).toContain("Pantera's Box Lounge");
+      expect(await say(fresh, 'look')).toContain("The Pantera's Box Lounge");
     } finally {
       fresh.close();
     }
