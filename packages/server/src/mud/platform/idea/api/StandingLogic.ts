@@ -1920,10 +1920,12 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     const seat = await keeps(CHAMBER_OF_STOCK[line.stock ?? 'capital']);
     if (!seat) return refused('standing-reverse-not-seat');
     const by = fold.reversedBy.get(n);
-    if (by !== undefined) return refused('standing-already-reversed', { line: n, by });
+    // The refs as the ledger prints them (`#f-0007`), never the bare number (W13 drive).
+    const stock = line.stock ?? 'capital';
+    if (by !== undefined) return refused('standing-already-reversed', { line: refOf(n, stock), by: refOf(by, stock) });
     // ⭐ An unminted pledge is released, not reversed (D15): it counted toward nobody.
     const pledge = line.kind === 'pledge' ? fold.pledges.get(n) : undefined;
-    if (line.kind === 'pledge' && !pledge) return refused('standing-not-reversible', { line: n });
+    if (line.kind === 'pledge' && !pledge) return refused('standing-not-reversible', { line: refOf(n, stock) });
     if (pledge) {
       await writeLine(fold, {
         stock: line.stock ?? 'labor',
@@ -1946,7 +1948,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
       };
     }
     const awarded = line.kind === 'award' || (line.kind === 'gift' && line.outcome === 'minted');
-    if (!awarded || !line.units) return refused('standing-not-reversible', { line: n });
+    if (!awarded || !line.units) return refused('standing-not-reversible', { line: refOf(n, line.stock ?? 'capital') });
     const hands = await handsOf(actor, seat);
     const at = Date.now();
     const reversal = await writeLine(fold, {

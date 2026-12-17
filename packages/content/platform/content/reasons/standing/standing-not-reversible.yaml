@@ -2,6 +2,6 @@
 # match, or a gift that earned nothing: only a minted gift or an award is
 # reversed (a gift's match is reversed with it).
 facts:
-  line: number
-says: "Line #{{ line }} carries no standing to reverse."
+  line: string
+says: "Line {{ line }} carries no standing to reverse."
 topic: shell.error

@@ -368,7 +368,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     expect(await asSeat(() => StandingApi.reverse('2', 'x', 'again'))).toEqual({
       ok: false,
       reason: 'standing-already-reversed',
-      facts: { line: 2, by: 5 },
+      facts: { line: '#f-0002', by: '#f-0005' },
     });
   });
 
