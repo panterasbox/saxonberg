@@ -1,67 +1,95 @@
 #!/usr/bin/env bash
-# On-box updater for the dev/native instance. Fast-forward to the deployed
-# commit, refresh deps, swap in the client bundle CI built, and
-# cold-restart the service.
+# The operator's one command on the box (live-ops D11): restart the server
+# THROUGH the in-game countdown, then wait for the world to answer.
 #
-# Run as the `saxonberg` user (the service owner). The systemctl restart
-# needs a sudoers rule allowing it without a password, e.g.:
+#   deploy/dev/update.sh                      # the box's 10-minute countdown
+#   deploy/dev/update.sh --in 2m              # a shorter one (never under a minute)
+#   deploy/dev/update.sh --in 5m --reason "the new reserve"
+#
+# There is nothing to deploy by hand any more: the box follows master by
+# itself, and every start runs `deploy/dev/prepare.sh` (fast-forward,
+# install, types, the client bundle) — so a restart IS the deploy of
+# everything waiting for one. In the game the Prime Minister's `reboot`
+# does the same; this is the box's door to it, for an operator at a shell.
+#
+#   1. `--in`/`--reason` write `<root>/var/stop-request.json`, which the
+#      server reads at the SIGTERM (unarmed it stops at once; the unit file
+#      arms it with SAXONBERG_PLANNED_STOP=1);
+#   2. `systemctl restart saxonberg` — it returns once the countdown, the
+#      save and the new start have run (TimeoutStopSec covers them);
+#   3. poll /healthz until it answers `world: open`, for ten minutes (a
+#      cold boot on the box measured ~8); past that, fail and print the
+#      boot's tail (#47).
+#
+# Run as the `saxonberg` user. The restart needs a sudoers rule:
 #   saxonberg ALL=(root) NOPASSWD: /usr/bin/systemctl restart saxonberg
 #
-# `--ff-only` is deliberate: once authoring edits the tree live (GitApi),
-# this refuses to clobber local work and surfaces the conflict instead.
-# A cold restart drops the in-memory world + live connections; in-game
-# `reload` is the warm path for individual blueprints (no restart).
-#
-# ⛔ This box never builds the client. It has ~2 GiB RAM and the game is
-# running beside the build: on 2026-11-01 `vite build` with a 2 GB heap
-# spilled into swap, thrashed for two hours, and wedged the instance until
-# a reboot ~22 hours later. CI builds the bundle (the runner has the
-# memory) and ships it to packages/client/dist.incoming before running
-# this script; a missing bundle stops the deploy rather than building here.
+# Overrides (the drive's; the box sets none): SAXONBERG_UPDATE_RESTART (the
+# restart command), SAXONBERG_UPDATE_LOGS (the command that prints the
+# tail), SAXONBERG_HEALTH_URL, SAXONBERG_UPDATE_WAIT_S.
 set -euo pipefail
 ROOT="${SAXONBERG_ROOT:-/srv/saxonberg}"
-cd "$ROOT"
 
-# The commit CI built the bundle from; a hand run with no DEPLOY_SHA takes
-# whatever origin has for the checked-out branch.
-UPSTREAM='@{upstream}'
-TARGET="${DEPLOY_SHA:-$UPSTREAM}"
-echo "==> fast-forward to $TARGET"
-git fetch --quiet origin
-git merge --ff-only "$TARGET"
+IN=""
+REASON=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --in) IN="${2:-}"; shift 2 ;;
+    --reason) REASON="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    *) echo "update: unknown argument $1 (usage: update.sh [--in <90s|5m|1h>] [--reason <text>])" >&2; exit 2 ;;
+  esac
+done
 
-# ⭐ The running build's identity (broadcast-ready D7): the overlay's
-# Saxonberg card shows the deployed commit's date and age. CI scp's a
-# fresh `.env` before this runs, so append; strip any previous stamp
-# first so a hand re-run stays idempotent.
-echo "==> stamp the build"
-ENV_FILE="$ROOT/.env"
-if [ -f "$ENV_FILE" ]; then
-  sed -i '/^SAXONBERG_BUILD_SHA=/d; /^SAXONBERG_BUILD_AT=/d' "$ENV_FILE"
-  {
-    echo "SAXONBERG_BUILD_SHA=$(git rev-parse --short HEAD)"
-    echo "SAXONBERG_BUILD_AT=$(git show -s --format=%cI HEAD)"
-  } >> "$ENV_FILE"
+if [ -n "$IN" ] || [ -n "$REASON" ]; then
+  MS=""
+  if [ -n "$IN" ]; then
+    if [[ "$IN" =~ ^([0-9]+)(s|m|h)?$ ]]; then
+      n="${BASH_REMATCH[1]}"
+      case "${BASH_REMATCH[2]:-m}" in
+        s) MS=$((n * 1000)) ;;
+        m) MS=$((n * 60000)) ;;
+        h) MS=$((n * 3600000)) ;;
+      esac
+    else
+      echo "update: --in takes a duration like 90s, 5m or 1h" >&2
+      exit 2
+    fi
+    if [ "$MS" -lt 60000 ]; then
+      echo "update: A reboot needs at least a minute." >&2
+      exit 2
+    fi
+  fi
+  mkdir -p "$ROOT/var"
+  node -e '
+    const [file, ms, reason] = process.argv.slice(1);
+    const req = { reason: reason || "deploy" };
+    if (ms) req.inMs = Number(ms);
+    require("fs").writeFileSync(file, JSON.stringify(req));
+  ' "$ROOT/var/stop-request.json" "$MS" "$REASON"
+  echo "==> stop request: ${IN:-ten minutes}${REASON:+ — $REASON}"
 fi
 
-echo "==> pnpm install --frozen-lockfile"
-pnpm install --frozen-lockfile
+RESTART="${SAXONBERG_UPDATE_RESTART:-sudo systemctl restart saxonberg}"
+LOGS="${SAXONBERG_UPDATE_LOGS:-journalctl -u saxonberg -n 80 --no-pager}"
+HEALTH="${SAXONBERG_HEALTH_URL:-http://localhost:${PORT:-2010}/healthz}"
+WAIT_S="${SAXONBERG_UPDATE_WAIT_S:-600}"
 
-echo "==> build types"
-pnpm --filter @saxonberg/types build
+echo "==> restart (the countdown runs in the game first)"
+bash -c "$RESTART"
 
-echo "==> client bundle (built in CI)"
-CLIENT="packages/client"
-if [ ! -f "$CLIENT/dist.incoming/index.html" ]; then
-  echo "!! no client bundle at $CLIENT/dist.incoming — CI ships it;" >&2
-  echo "!! this box never builds the client (see the header)." >&2
-  exit 1
-fi
-rm -rf "$CLIENT/dist.previous"
-if [ -d "$CLIENT/dist" ]; then mv "$CLIENT/dist" "$CLIENT/dist.previous"; fi
-mv "$CLIENT/dist.incoming" "$CLIENT/dist"
-
-echo "==> restart saxonberg"
-sudo systemctl restart saxonberg
-
-echo "==> done"
+echo "==> waiting for the world (up to ${WAIT_S}s)"
+start=$(date +%s)
+while :; do
+  body="$(curl -fsS --max-time 5 "$HEALTH" 2>/dev/null || true)"
+  if printf '%s' "$body" | grep -q '"world":"open"'; then
+    echo "==> the world is open ($(( $(date +%s) - start ))s)"
+    exit 0
+  fi
+  if [ $(( $(date +%s) - start )) -ge "$WAIT_S" ]; then
+    echo "!! the world did not open within ${WAIT_S}s — the boot's tail:" >&2
+    bash -c "$LOGS" >&2 || true
+    exit 1
+  fi
+  sleep 5
+done

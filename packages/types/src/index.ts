@@ -5977,6 +5977,11 @@ export interface AuthStatusResponse {
    */
   build?: StreamBuild;
   /**
+   * The running build's release tag, `2026.51.N` (live-ops D18, D21): what
+   * CI's Friday `tag-release` job tags that commit with. No client shows it.
+   */
+  tag?: string;
+  /**
    * The login providers this server has configured (env-gated strategy
    * registration). Drives start-screen button *enablement* only — the
    * OAuth routes independently guard-and-redirect when a provider is

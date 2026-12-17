@@ -169,12 +169,13 @@ context and hold no authz beyond their entry gate.
 ## Redeploy durability
 
 `publish` pushes to GitLab immediately, so a redeploy reconstitutes every
-published edit: `deploy/dev/update.sh`'s `git pull --ff-only` runs on the
-box's checked-out branch (its `--ff-only` was chosen to anticipate `GitApi`
-— it refuses to clobber unpushed local work rather than lose it). After a
-`publish`, local and remote `authoring` are in sync, so the pull is a clean
-fast-forward. The migration details (box checkout, the `deploy-dev`
-CI-rule change, `GITLAB_PUSH_TOKEN` provisioning) live in
+published edit: the box's fast-forward (the follower's `advanceTo`, and
+`deploy/dev/prepare.sh`'s `git merge --ff-only` at each start) refuses to
+clobber unpushed local work rather than lose it — the follower holds a merge
+whose file is dirty and names it in `update`. After a `publish`, local and
+remote `authoring` are in sync, so the next fast-forward is clean. The
+migration details (box checkout, the unit's `SAXONBERG_FOLLOW`,
+`GITLAB_PUSH_TOKEN` provisioning) live in
 [deployment.md](../deployment.md).
 
 ## Deferrals

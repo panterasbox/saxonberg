@@ -907,6 +907,61 @@ export function signalWorld(signal: NodeJS.Signals = 'SIGTERM'): void {
   process.kill(pid, signal);
 }
 
+/** What {@link deployIntoBrokenBoot} saw: `update.sh`'s exit, how long it took, and what it printed. */
+export interface DeployRun {
+  code: number | null;
+  ms: number;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * ⭐ The box's deploy, run against a world that cannot boot (live-ops drive
+ * 15): `deploy/dev/update.sh` itself, with its three box commands pointed at
+ * the wire port — the restart starts a server on that port with a POISONED
+ * `MONGODB_URI` (logging to its own file), the tail is that file's last
+ * lines, the health probe is this port's `/healthz` — and its wait bounded
+ * at `waitS`. Stop the world first; whatever the poisoned start left on the
+ * port is killed before this returns, so `restartWorld()` boots cleanly.
+ */
+export async function deployIntoBrokenBoot(opts: { waitS: number }): Promise<DeployRun> {
+  if (listenerPid() !== null) throw new Error(`deployIntoBrokenBoot: something listens on ${WIRE_PORT} — stopWorld() first`);
+  const log = join(WIRE_STATE_ROOT, 'broken-boot.log');
+  mkdirSync(WIRE_STATE_ROOT, { recursive: true });
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key === 'VITEST' || key.startsWith('VITEST_')) delete env[key];
+  }
+  delete env.NODE_OPTIONS;
+  const restart =
+    `cd ${JSON.stringify(SERVER_PACKAGE)} && ` +
+    `PORT=${WIRE_PORT} AUTH_MODE=test SAXONBERG_TEST_WORLD=1 SAXONBERG_ROOT=${JSON.stringify(WIRE_STATE_ROOT)} ` +
+    `MONGODB_URI=not-a-mongodb-uri setsid node --import tsx src/preload.js > ${JSON.stringify(log)} 2>&1 < /dev/null &`;
+  const t0 = Date.now();
+  const run = spawnSync('bash', [join(REPO_ROOT, 'deploy', 'dev', 'update.sh')], {
+    env: {
+      ...env,
+      SAXONBERG_ROOT: WIRE_STATE_ROOT,
+      SAXONBERG_UPDATE_RESTART: restart,
+      SAXONBERG_UPDATE_LOGS: `tail -n 80 ${JSON.stringify(log)}`,
+      SAXONBERG_HEALTH_URL: `http://localhost:${WIRE_PORT}/healthz`,
+      SAXONBERG_UPDATE_WAIT_S: String(opts.waitS),
+    },
+    encoding: 'utf8',
+    timeout: (opts.waitS + 120) * 1000,
+  });
+  const ms = Date.now() - t0;
+  const pid = listenerPid();
+  if (pid !== null) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // gone between the read and the kill: nothing to reap
+    }
+  }
+  return { code: run.status, ms, stdout: run.stdout ?? '', stderr: run.stderr ?? '' };
+}
+
 /**
  * Wait for the world on the wire port to go — a reboot's zero ends the
  * process by itself. Resolves with how long it took; throws past `timeoutMs`.

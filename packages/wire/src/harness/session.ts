@@ -624,6 +624,15 @@ export class Session extends GameConnection {
   }
 
   /**
+   * The running build that rode the last connection frame (live-ops S5):
+   * the version, any scheduled reboot, and the client bundle the box serves.
+   */
+  connectionBuild(): { client?: string; build: { sha: string } | null } | null {
+    const payload = this.established?.payload as { build?: { client?: string; build: { sha: string } | null } } | undefined;
+    return payload?.build ?? null;
+  }
+
+  /**
    * The record layer's backfill that rode the last connection frame — the
    * frames the server remembers delivering to this player, oldest first.
    */

@@ -221,7 +221,11 @@ export class AuthRoutes {
       try {
         // The running build (live-ops): absent when there is none to name.
         const v = AppApi.version();
-        if (v.isKnown()) response.build = { sha: v.sha, at: v.at, version: v.short() };
+        if (v.isKnown()) {
+          response.build = { sha: v.sha, at: v.at, version: v.short() };
+          // The Friday release's tag for this build (D21's `tag-release` reads it).
+          response.tag = v.tag();
+        }
       } catch {
         /* same */
       }

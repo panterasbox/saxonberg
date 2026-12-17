@@ -119,13 +119,21 @@ export class Backend implements IBackend {
    * clock, the flush, the save with sockets still open, the `stop` row, the
    * page, the sockets, the exit. Called by the reboot's zero (`AppLogic`),
    * once. With no server registered there is nothing to stop; it says so.
+   *
+   * ⚠ The stop runs at the process boundary — a root of its own — never
+   * inside the caller's frames: the zero arrives from inside `AppLogic`,
+   * and the clock's `WorldClockApi.shutdown` admits only a root caller
+   * (`SystemRoot`). Run in the caller's stack it was refused at every
+   * stop, and the clock came back from its last periodic save (found by
+   * live-ops W8's image run).
    */
   public requestStop(stop: PlannedStop): void {
-    if (this.stopHandler === null) {
+    const handler = this.stopHandler;
+    if (handler === null) {
       console.warn('Backend: a stop was requested, but no server is registered to stop');
       return;
     }
-    this.stopHandler(stop);
+    ExecutionContextApi.runRoot(null, 'system:stop', () => handler(stop), { acting: { system: 'stop' } });
   }
 
   /**

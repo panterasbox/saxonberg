@@ -26,6 +26,15 @@
  *     further until the ref moves or the world reboots. Disk and memory
  *     agree at every step, which is what makes the next reload honest.
  *
+ * ⭐ The client (D15): a merge that changes the client is applied only
+ * once CI's bundle for it can be fetched — until then the follower stops at
+ * it and looks again next time. The bundle is unpacked beside the served
+ * one and swapped in (`dist` → `dist.previous`, `dist.incoming` → `dist`)
+ * after the merge's code is live; the build read then names the new client
+ * (`dist/build.json`) and `BuildSource` tells every connection. A box that
+ * serves no client (`CLIENT_DIST` unset — a local or wire world) fetches
+ * nothing.
+ *
  * ⭐ Memory (ruling 10): the heap held since the first look after a cold
  * boot is handed to the classifier, which holds every reloading merge for a
  * reboot past `DeployNeed.MEMORY_LIMIT_MB`.
@@ -34,8 +43,11 @@
  * live, as it does at a cold boot under `tsx` (D7).
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
+import { execFile } from 'child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { join } from 'path';
+import { promisify } from 'util';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { AppApi, type FollowStatus, type MergeLine } from '../mud/api/app';
@@ -59,6 +71,18 @@ const REPO_ROOT = fileURLToPath(new URL('../../../..', import.meta.url)).replace
 const DEFAULT_INTERVAL_S = 300;
 
 const MB = 1024 * 1024;
+
+/**
+ * Where CI's client bundles are (D15): the project's generic package
+ * registry, one package `client` per commit, read anonymously (W0 check 6).
+ * `SAXONBERG_CLIENT_BUNDLES` overrides it — a `file://` root for the drive.
+ */
+const DEFAULT_BUNDLES = 'https://gitlab.com/api/v4/projects/panterasbox%2Fsaxonberg/packages/generic/client';
+
+/** The bundle's file name under its commit (`.gitlab-ci.yml`'s `build-client`, `prepare.sh`). */
+const BUNDLE_FILE = 'client-dist.tgz';
+
+const run = promisify(execFile);
 
 /** The kernel's and every pack's source, as the import graph reads it. */
 export interface SourceScan {
@@ -118,6 +142,8 @@ export class MasterFollower {
   private readonly recorded = new Set<string>();
   /** What each applied content merge's syncs held or left waiting (W7) — read again at `status`. */
   private contentNotes: ContentNote[] = [];
+  /** Merges already logged as waiting for their client bundle — one line each, not one a look. */
+  private readonly bundleAwaited = new Set<string>();
 
   private constructor() {}
 
@@ -139,7 +165,8 @@ export class MasterFollower {
   public async build(): Promise<BuildVersion> {
     const head = (await GitApi.head()) ?? MasterFollower.imageStamp();
     const phase = AppApi.setting(AppSettingKeys.versionPhase);
-    const bare = new BuildVersion(head ? { ...head, phase, restartsThisWeek: 0 } : null);
+    const client = MasterFollower.servedClient();
+    const bare = new BuildVersion(head ? { ...head, phase, restartsThisWeek: 0, ...(client ? { client } : {}) } : null);
     let version = bare;
     if (bare.isKnown()) {
       const earlier = await UpdateEvent.find<UpdateEvent>({
@@ -147,7 +174,13 @@ export class MasterFollower {
         version: { $regex: `^${bare.weekName().replace('.', '\\.')}\\+` },
         at: { $lt: MasterFollower.processStartedAt() },
       });
-      version = new BuildVersion({ sha: bare.sha, at: bare.at, phase, restartsThisWeek: earlier.length });
+      version = new BuildVersion({
+        sha: bare.sha,
+        at: bare.at,
+        phase,
+        restartsThisWeek: earlier.length,
+        ...(client ? { client } : {}),
+      });
     }
     AppApi.recordVersion(version);
     return version;
@@ -354,6 +387,18 @@ export class MasterFollower {
         continue;
       }
 
+      // The client's bundle (D5, D15): fetched BEFORE the advance, so a merge
+      // whose bundle CI has not published yet stops here, and the next look
+      // tries again — the merges behind it go with it then.
+      const bundle = need.client ? await MasterFollower.stageBundle(merge.sha) : 'none';
+      if (bundle === 'missing') {
+        if (!this.bundleAwaited.has(merge.sha)) {
+          this.bundleAwaited.add(merge.sha);
+          console.info(`MasterFollower: ${MasterFollower.words(line)} waits for its client bundle; the next look tries again`);
+        }
+        break;
+      }
+
       // ── apply (D7) ──
       await GitApi.advanceTo(merge.sha);
       let reloaded = 0;
@@ -364,6 +409,7 @@ export class MasterFollower {
         }
       } catch (err) {
         // The registry is untouched (all or nothing): the old code still runs.
+        if (bundle === 'staged') MasterFollower.dropStagedBundle();
         await GitApi.rewindTo(head);
         const error = err instanceof Error ? err.message : String(err);
         console.error(`MasterFollower: ${MasterFollower.words(line)} failed to load; the old code is still running:`, err);
@@ -374,6 +420,7 @@ export class MasterFollower {
         continue;
       }
       const after = await this.afterReload(need);
+      if (bundle === 'staged') MasterFollower.swapBundle();
       head = merge.sha;
       sources = tree;
       await this.build();
@@ -522,6 +569,100 @@ export class MasterFollower {
   /** *!893 lamps*, for the log. */
   private static words(line: MergeLine): string {
     return line.iid !== null ? `!${line.iid} ${line.title}`.trim() : `${line.sha.slice(0, 7)} ${line.title}`.trim();
+  }
+
+  /* ───────────────────────────── the client (D15) ───────────────────────────── */
+
+  /** The served client bundle's directory (`CLIENT_DIST`), or null when this server serves none. */
+  private static clientDist(): string | null {
+    const dist = (process.env.CLIENT_DIST ?? '').trim().replace(/\/$/, '');
+    return dist && existsSync(dist) ? dist : null;
+  }
+
+  /** A bundle's own stamp (`build.json`'s `sha`), or empty when it has none. */
+  private static bundleSha(dir: string): string {
+    const file = join(dir, 'build.json');
+    if (!existsSync(file)) return '';
+    try {
+      const sha = (JSON.parse(readFileSync(file, 'utf8')) as { sha?: unknown }).sha;
+      return typeof sha === 'string' ? sha.trim() : '';
+    } catch (err) {
+      console.error(`MasterFollower: ${file} does not read:`, err);
+      return '';
+    }
+  }
+
+  /** ⭐ The client bundle the box serves now (D15), or empty — what `BuildSource` carries as `client`. */
+  private static servedClient(): string {
+    const dist = MasterFollower.clientDist();
+    return dist === null ? '' : MasterFollower.bundleSha(dist);
+  }
+
+  /**
+   * Fetch CI's bundle for `sha` and unpack it beside the served one
+   * (`<dist>.incoming`), verified by its own `build.json`. `none` when this
+   * server serves no client; `missing` when the bundle cannot be had yet
+   * (not published, unreachable, or not the commit it claims).
+   */
+  private static async stageBundle(sha: string): Promise<'none' | 'staged' | 'missing'> {
+    const dist = MasterFollower.clientDist();
+    if (dist === null) return 'none';
+    const root = ((process.env.SAXONBERG_CLIENT_BUNDLES ?? '').trim() || DEFAULT_BUNDLES).replace(/\/$/, '');
+    const url = `${root}/${sha}/${BUNDLE_FILE}`;
+    const incoming = `${dist}.incoming`;
+    const work = mkdtempSync(join(tmpdir(), 'saxonberg-bundle-'));
+    try {
+      let tgz = join(work, BUNDLE_FILE);
+      if (url.startsWith('file:')) {
+        tgz = fileURLToPath(url);
+        if (!existsSync(tgz)) return 'missing';
+      } else {
+        const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+        if (!res.ok) return 'missing';
+        writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
+      }
+      rmSync(incoming, { recursive: true, force: true });
+      mkdirSync(incoming, { recursive: true });
+      await run('tar', ['-xzf', tgz, '-C', incoming]);
+      const stamped = MasterFollower.bundleSha(incoming);
+      if (stamped !== sha || !existsSync(join(incoming, 'index.html'))) {
+        console.error(`MasterFollower: the bundle at ${url} is not ${sha.slice(0, 7)}'s (its build.json says ${stamped || 'nothing'})`);
+        rmSync(incoming, { recursive: true, force: true });
+        return 'missing';
+      }
+      return 'staged';
+    } catch (err) {
+      console.error(`MasterFollower: the client bundle at ${url} could not be fetched:`, err);
+      rmSync(incoming, { recursive: true, force: true });
+      return 'missing';
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }
+
+  /**
+   * ⭐ Swap the staged bundle in: `dist` → `dist.previous`, `dist.incoming`
+   * → `dist`. The static server reads per request, so it serves the new
+   * client at once. The previous bundle's hashed assets are carried over
+   * (never overwriting), so a page still open on the old client can load
+   * the chunks it has not loaded yet until its player refreshes.
+   */
+  private static swapBundle(): void {
+    const dist = MasterFollower.clientDist();
+    if (dist === null) return;
+    const previous = `${dist}.previous`;
+    rmSync(previous, { recursive: true, force: true });
+    renameSync(dist, previous);
+    renameSync(`${dist}.incoming`, dist);
+    const oldAssets = join(previous, 'assets');
+    if (existsSync(oldAssets)) cpSync(oldAssets, join(dist, 'assets'), { recursive: true, force: false });
+    console.info(`MasterFollower: serving client ${MasterFollower.bundleSha(dist).slice(0, 7)} (the previous at ${previous})`);
+  }
+
+  /** A merge that staged a bundle failed to load: the bundle goes with it. */
+  private static dropStagedBundle(): void {
+    const dist = MasterFollower.clientDist();
+    if (dist !== null) rmSync(`${dist}.incoming`, { recursive: true, force: true });
   }
 
   /** The Docker image's stamp (no checkout there), or null. */

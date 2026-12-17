@@ -64,6 +64,14 @@ describe('BuildVersion — its forms', () => {
     expect(v.withPhase('alpha')).toBe(v);
   });
 
+  it('carries the served client bundle through a phase change (D15), and none when none is served', () => {
+    const served = new BuildVersion({ sha: SHA, at: '2026-12-16T18:02:00-08:00', phase: 'alpha', restartsThisWeek: 4, client: ' abc123 ' });
+    expect(served.client).toBe('abc123');
+    expect(served.withPhase('beta').client).toBe('abc123');
+    expect(v.client).toBe('');
+    expect(BuildVersion.NONE.client).toBe('');
+  });
+
   it('omits the phase when none is set', () => {
     expect(at('2026-12-16T18:02:00-08:00', 0, '').label()).toBe('Saxonberg 2026.51');
   });

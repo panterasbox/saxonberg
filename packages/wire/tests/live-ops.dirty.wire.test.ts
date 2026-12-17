@@ -48,12 +48,25 @@
  * ground: B keeps it, the merge is listed as waiting on what people keep,
  * and the one on the ground is gone (9c).
  *
+ * W8 — the box and CI: a client merge waits until CI's bundle for it can be
+ * fetched (a `file://` bundle root stands in for the package registry),
+ * then the box swaps it in, every connection is told once, and a refresh
+ * shows it; a merge that touches nothing of the client fetches nothing
+ * (9b). The week's draft (`tools/release-notes`, against this worktree's
+ * history) lists every merge; the press officer posts it as a changelog and
+ * it shows in the press room and on the front page (17). The box's own
+ * `deploy/dev/update.sh`, restarting into a world that cannot boot (a
+ * poisoned `MONGODB_URI`), fails within its bound and prints the boot's
+ * tail (15).
+ *
  * Run (after `reset:db`): `WIRE_BOOT=1 WIRE_PORT=<port> WIRE_BOOT_TIMEOUT=2400000
  * npx vitest run tests/live-ops.dirty.wire.test.ts`.
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFileSync, writeFileSync } from 'fs';
+import { execFileSync, spawnSync } from 'child_process';
+import { join } from 'path';
 import { fileURLToPath } from 'url';
 import {
   declareFile,
@@ -90,6 +103,9 @@ import {
   textAtHead,
   dropLiveEdit,
   PLAZA,
+  publishClientBundle,
+  CLIENT_ROOT,
+  deployIntoBrokenBoot,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
@@ -816,4 +832,171 @@ suite('live ops — W7: a sync never destroys what somebody keeps', () => {
     expect(status).toContain(`${TOKEN('mug')} — deleted-vs-kept: 1 in somebody's keeping`);
     expect(status).toContain(`${TOKEN('cup')} — both-changed`);
   }, 300_000);
+});
+
+/* ───────────────────────── W8 — the box and CI ───────────────────────── */
+
+/** A client file a staged merge changes (a comment — the bundle is CI's stand-in). */
+const CLIENT_FILE = 'packages/client/src/services/reboot.ts';
+/** A file no build serves, for a merge that touches nothing of the client. */
+const NOTE_9B = 'packages/wire/fixtures/follow-drive-9b.txt';
+/** The client the world serves before the drive's merge. */
+const FIRST_CLIENT = 'drive-client-first';
+
+type BuildDelta = { subscriptionId: string; changes: Array<{ fields?: { client?: string } }> };
+
+suite('live ops — W8: the client builds itself and the box serves it', () => {
+  let A: Session;
+  let B: Session;
+
+  beforeAll(async () => {
+    await startFollowing({ intervalS: 3, client: { sha: FIRST_CLIENT, marker: 'the first client' } });
+    A = await Session.open(uniqueHandle('lo-a8'), { startLocation: HALL });
+    B = await Session.open(uniqueHandle('lo-b8'), { startLocation: HALL });
+  }, 2_400_000);
+
+  afterAll(() => {
+    stopFollowing([NOTE_9B]);
+    for (const s of [A, B]) s?.close();
+  });
+
+  /** The page a browser loading the site gets. */
+  async function servedPage(): Promise<string> {
+    const res = await fetch(`${SERVER_URL()}/`, { signal: AbortSignal.timeout(5_000) });
+    expect(res.status).toBe(200);
+    return res.text();
+  }
+
+  /** The build deltas `s` has been sent that name a client. */
+  const clientDeltas = (s: Session): string[] =>
+    s
+      .envelopesOf<BuildDelta>('subscription-delta')
+      .filter((e) => e.subscriptionId === 'session:build')
+      .map((e) => e.changes[0]?.fields?.client ?? '')
+      .filter((c) => c !== '');
+
+  it('9b · a client merge: it waits for its bundle, then the box serves it, both clients are told once, a refresh shows it; a merge that does not touch the client fetches nothing', async () => {
+    // Both connections came in knowing the client the box serves.
+    expect(A.connectionBuild()?.client).toBe(FIRST_CLIENT);
+    expect(B.connectionBuild()?.client).toBe(FIRST_CLIENT);
+    expect(await servedPage()).toContain('the first client');
+    A.clearCaptures();
+    B.clearCaptures();
+
+    // A merge that touches the client lands — and CI has not published its bundle yet.
+    const merge = stageMerge({
+      iid: 9720,
+      title: 'the client says so',
+      changes: [{ path: CLIENT_FILE, text: `${textAtHead(CLIENT_FILE)}\n// drive 9b\n` }],
+    });
+    await new Promise((r) => setTimeout(r, 12_000)); // four looks
+    expect(followedHead(), 'the box does not pass a merge whose bundle it cannot fetch').not.toBe(merge);
+    expect(clientDeltas(A)).toEqual([]);
+
+    // CI's build-client publishes it: the next look applies the merge and swaps the bundle in.
+    publishClientBundle(merge, 'the second client');
+    const took = await headReaches(merge, LOOK_MS);
+    console.log(`live-ops W8: !9720 reached HEAD ${took} ms after its bundle was published`);
+    const deadline = Date.now() + 30_000;
+    while ((clientDeltas(A).length === 0 || clientDeltas(B).length === 0) && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    // Each connection is told the box now serves a newer client — exactly once.
+    expect(clientDeltas(A)).toEqual([merge]);
+    expect(clientDeltas(B)).toEqual([merge]);
+    expect(await servedPage(), 'a refresh shows the new client').toContain('the second client');
+    expect(storedRows('update_events', { kind: 'apply', iid: 9720 })).toEqual(
+      expect.arrayContaining([expect.objectContaining({ outcome: 'applied', need: 'client', sha: merge })]),
+    );
+
+    // A merge that touches nothing of the client: no bundle exists for it, and it applies anyway.
+    const plainMerge = stageMerge({ iid: 9721, title: 'a note', changes: [{ path: NOTE_9B, text: 'nothing of the client\n' }] });
+    await headReaches(plainMerge, LOOK_MS);
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(await servedPage(), 'the served client is unchanged').toContain('the second client');
+    // Its version delta still names the same client — no second notice.
+    expect(new Set(clientDeltas(A))).toEqual(new Set([merge]));
+    const late = await Session.open(uniqueHandle('lo-c8'), { startLocation: HALL });
+    expect(late.connectionBuild()?.client, 'a new connection comes in knowing the new client').toBe(merge);
+    late.close();
+  }, 600_000);
+});
+
+/** The ISO week of an instant, told in Pacific time (the version's week, D3): `2026.51`. */
+function pacificWeek(iso: string): string {
+  const civil = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(iso));
+  const [y, m, d] = civil.split('-').map(Number) as [number, number, number];
+  const day = Date.UTC(y, m - 1, d);
+  const thursday = day + (3 - ((new Date(day).getUTCDay() + 6) % 7)) * 86_400_000;
+  const year = new Date(thursday).getUTCFullYear();
+  const week = Math.floor((thursday - Date.UTC(year, 0, 1)) / (7 * 86_400_000)) + 1;
+  return `${year}.${String(week).padStart(2, '0')}`;
+}
+
+suite('live ops — W8: the notes', () => {
+  it("17 · the week's draft lists every merge with its lineage; the press officer posts it, and it shows in the press room (the front page: a product gap)", async () => {
+    const PM = await Session.open(uniqueHandle('lo-pm8'), { offices: ['prime-minister'], startLocation: HALL });
+    // The week of the build that runs — the version every surface names.
+    const week = /Saxonberg (\d{4}\.\d{2})/.exec(await said(await PM.cmd('update')))?.[1] ?? '';
+    expect(week).toMatch(/^\d{4}\.\d{2}$/);
+
+    const out = join(CLIENT_ROOT, '..', `notes-${week}.md`);
+    const run = spawnSync(join(REPO, 'tools', 'release-notes'), [week, '--ref', 'HEAD', '--no-box', '--no-glab', '--keep-needs', '--out', out], {
+      encoding: 'utf8',
+      env: { ...process.env, NODE_OPTIONS: '' },
+    });
+    expect(run.status, run.stderr).toBe(0);
+    const draft = readFileSync(out, 'utf8');
+    // Every first-parent commit of the week, by its MR number (or its sha), in the draft.
+    const week_ = execFileSync('git', ['log', '--first-parent', '-n', '300', '--format=%H%x1f%cI%x1f%B%x1e', 'HEAD'], { cwd: REPO, encoding: 'utf8' })
+      .split('\x1e')
+      .map((r) => r.replace(/^\n/, '').split('\x1f'))
+      .filter(([sha, at]) => sha && at && pacificWeek(at) === week);
+    expect(week_.length, 'the week has merges to list').toBeGreaterThan(0);
+    for (const [sha, , body] of week_) {
+      const iid = /See merge request [\w./-]+!(\d+)/.exec(body ?? '')?.[1];
+      expect(draft, `the draft names ${iid ? `!${iid}` : sha!.slice(0, 7)}`).toContain(iid ? `(!${iid}` : `(${sha!.slice(0, 7)}`);
+    }
+    const headline = `Saxonberg ${week} — the week's changes`;
+    expect(draft.split('\n')[0]).toBe(`# ${headline}`);
+
+    // The press officer (the PM appoints, and may hold it) posts the draft's lines.
+    expectOk(await PM.cmd('house appoint me to communications-director at /compact/press'));
+    const lines = draft
+      .split('\n')
+      .filter((l) => l.startsWith('• '))
+      .slice(0, 4)
+      .map((l) => l.slice(2).replace(/"/g, "'"))
+      .join(' · ');
+    expectOk(await PM.cmd(`press post "${headline}" --body "${lines}" --kind changelog --as /compact/press`));
+
+    // The press room: anyone in the game reads it on the ticker.
+    const reader = await Session.open(uniqueHandle('lo-r8'), { startLocation: HALL });
+    expect(plain(await reader.prose('press')), 'the press room').toContain(headline);
+    reader.close();
+    // ⚠ PRODUCT GAP (W8, reported): the requirements say the notes also show
+    // "on the front page", but the front door speaks as the Office of the
+    // Prime Minister alone (front-page-sources D14, `press.frontPage`) and
+    // a release `--as /compact/press` is kept off it. Until the owner rules,
+    // the drive asserts what is true: it is NOT on the anonymous front door.
+    const front = (await (await fetch(`${SERVER_URL()}/api/press/releases`)).json()) as Array<{ headline: string }>;
+    expect(front.map((r) => r.headline), 'the front door (one voice, D14)').not.toContain(headline);
+    PM.close();
+  }, 300_000);
+});
+
+suite('live ops — W8: a deploy that cannot boot', () => {
+  it("15 · a world that cannot boot: the deploy fails within its bound and shows the boot's tail", async () => {
+    await stopWorld();
+    const run = await deployIntoBrokenBoot({ waitS: 60 });
+    console.log(`live-ops W8: update.sh gave up after ${run.ms} ms (exit ${run.code})`);
+    expect(run.code, run.stdout + run.stderr).toBe(1);
+    expect(run.ms, 'within its bound (60 s, a poll and the tail)').toBeLessThan(90_000);
+    expect(run.ms).toBeGreaterThanOrEqual(60_000);
+    expect(run.stderr).toMatch(/the world did not open within 60s — the boot's tail:/);
+    // The tail is the boot's own: the poisoned setting's failure is in it.
+    expect(run.stderr).toMatch(/MongoParseError|Invalid scheme|mongodb/i);
+    // The world comes back for whatever runs next.
+    await restartWorld();
+  }, 1_200_000);
 });

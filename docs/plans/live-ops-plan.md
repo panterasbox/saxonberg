@@ -1056,7 +1056,49 @@ player's record. **Commit:** `feat(packs): a sync never destroys what somebody k
 > *Waiting for a reboot* list names the merge that needs one, without the transcript's *— needs …* tail (the per-merge
 > *Needs a reboot* line says why; the merges held behind it keep *Waiting behind*). Ratchets flat.
 
-### W8 — the box and CI
+### W8 — the box and CI ✅ done (2026-12-16)
+
+> **Done.** `deploy/dev/prepare.sh` (ff to `$SAXONBERG_FOLLOW`, install, types, the bundle by D15's key — a failed ff
+> or fetch boots what is there and says so; install/types failing fails the start), `update.sh` (`--in`/`--reason` →
+> `var/stop-request.json`, `systemctl restart`, `/healthz` until `world: open` for 600 s, else the journal's tail; the
+> box commands are env-overridable for the drive), `run-server.sh` (`exec node --import tsx src/preload.js`), the
+> unit (W3's note in full, `SAXONBERG_FOLLOW=origin/master`, the kill switch in its header), Caddy `handle_errors`
+> (502/503/504 → `var/maintenance.html`; checked in a caddy:2 container against a dead upstream: 502 + the page).
+> **Decisions:** **(1)** the client build id rides the value the follower already records — `BuildVersion.client`,
+> read from `CLIENT_DIST/build.json` at every build read; `BuildSource` sends it (no new Api static, no B1 item).
+> **(2)** a client merge whose bundle cannot be fetched stops the look before `advanceTo` with a log line and **no
+> row and no `update` line** (none on the surface; it usually clears in one look). **(3)** the swap carries the old
+> bundle's hashed `assets/` over (never overwriting) — the client is code-split, and an open page would 404 its next
+> chunk. **(4)** `/auth/status` gains `tag` (`2026.51.N`; `AuthStatusResponse.tag`) — D21 reads it and nothing served
+> it. **(5)** `tag-release` is `deploy/tag-release.sh` (`node:22`, `RELEASE_TOKEN`; idempotent when the tag already
+> names that sha). **(6)** Dockerfile: a manifests stage copies every workspace `package.json` (79 projects install),
+> the stamp `ARG`s → env + `dist/build.json`, `CMD node --import tsx src/preload.js`, `SAXONBERG_ROOT=/app`,
+> healthcheck start-period 600 s. **(7)** CI: `.not-schedule` keeps `pages`/`docs-mirror`/`write-env` off the Friday
+> schedule; `build-client` requires `CI_PIPELINE_SOURCE == push` (a schedule evaluates `changes` true).
+> ⚠ **Found and fixed (a W3 defect):** every stop through the countdown's zero ran `Server.stop` inside `AppLogic`'s
+> frames, so `WorldClockApi.shutdown` (`SystemRoot`) was REFUSED at every stop (the image's log, and a wire log) — the
+> clock came back from its last periodic save. `Backend.requestStop` now runs the handler under a root of its own.
+> ⚠ **Product gaps (P16):** **(a)** drive 17 says the notes show *on the front page*, but the front door speaks as
+> the Office of the PM alone (front-page-sources D14) and `--as /compact/press` is kept off it — the drive asserts
+> the press room (`press`) and that it is absent from `/api/press/releases`, pending a ruling. **(b)** D21/D18's
+> "the week's crash boots from the box's public read": no public read of `update_events` exists — `release-notes`
+> takes the week's reboots from `/auth/status`'s tag and names no crashes.
+> **CI validated:** the CI Lint API on the branch's file — valid, no warnings; its master-push simulation:
+> `build-client(build) pages(manual) docs-mirror write-env(manual)`. A tag or schedule cannot be simulated by the API
+> (no tag exists; the lint's dry run is a push), so the rules were evaluated locally for each context: **default-branch
+> push, client change** — `pages(manual) docs-mirror build-client write-env(manual)`; **server-only** — `pages(manual)
+> docs-mirror write-env(manual)`; **tag `2026.51.0`** — `build-image`; **schedule** — `tag-release`; **MR** —
+> `gate(manual) lint test test-gym wire build e2e`. No deploy job in any. `glab ci lint` 1.36 fails on a rate-limiter
+> bug; the API through `glab api` works. **Docker:** `docker build .` green (118 s cold, 61 s warm); the image against
+> a throwaway `mongo:7` reaches *world open* + listening (≈100 s fresh, 57 s second boot), serves its client,
+> `/auth/status` names `2026.51 · alpha` and tag `2026.51.2`; `docker stop` saves (1.6 s); `DRY_RUN=1` tag-release
+> against it: *would tag 2026.51.2 at 5ed884a*; against the live box (old code): fails closed. **Drive:** 9b green
+> (!9720 reached HEAD 2.0 s after its bundle was published, having waited four looks for it), 15 green (`update.sh`
+> gave up at 64.8 s, exit 1, the boot's tail with the poisoned URI's error), 17 green (as amended above).
+> Surprise: two drive attempts died at boot to an outside SIGTERM/SIGKILL (not OOM; something on the box reaps
+> Saxonberg processes under load); and a sibling switched the worktree back to its branch mid-follow-drive (the
+> follower would have moved the BRANCH) — the drive was killed and re-run.
+
 
 `deploy/dev/prepare.sh`, `update.sh`, `saxonberg.service`, `Caddyfile`; the follower's bundle fetch and swap (D15);
 `.gitlab-ci.yml`: `build-client` (default branch, `changes:` `packages/client/**/*`, `packages/types/**/*`; build with

@@ -45,6 +45,12 @@ export interface BuildVersionFields {
   phase: string;
   /** The `boot` rows of this build's week before this process's, `.N` (D18). */
   restartsThisWeek: number;
+  /**
+   * The client bundle the box serves (D15: its `build.json`'s `sha`), when
+   * it serves a stamped one — the build a connected client compares its own
+   * against to offer a refresh once.
+   */
+  client?: string;
 }
 
 export class BuildVersion {
@@ -59,6 +65,8 @@ export class BuildVersion {
   public readonly sha: string;
   public readonly at: string;
   public readonly restartsThisWeek: number;
+  /** The served client bundle's sha (D15), or empty when the box serves no stamped bundle. */
+  public readonly client: string;
 
   constructor(fields: BuildVersionFields | null) {
     const atMs = fields ? Date.parse(fields.at) : NaN;
@@ -69,6 +77,7 @@ export class BuildVersion {
       this.sha = '';
       this.at = '';
       this.restartsThisWeek = 0;
+      this.client = '';
       return;
     }
     const [year, week] = isoWeekOf(new WallTime('', '', VERSION_ZONE).dateAt(atMs));
@@ -78,6 +87,7 @@ export class BuildVersion {
     this.sha = fields.sha.trim();
     this.at = fields.at;
     this.restartsThisWeek = Math.max(0, Math.floor(fields.restartsThisWeek));
+    this.client = fields.client?.trim() ?? '';
   }
 
   /** Is there a build to name? False on the null build. */
@@ -119,7 +129,13 @@ export class BuildVersion {
   /** The same build under another phase label (the setting moved). */
   withPhase(phase: string): BuildVersion {
     if (!this.isKnown() || phase.trim() === this.phase) return this;
-    return new BuildVersion({ sha: this.sha, at: this.at, phase, restartsThisWeek: this.restartsThisWeek });
+    return new BuildVersion({
+      sha: this.sha,
+      at: this.at,
+      phase,
+      restartsThisWeek: this.restartsThisWeek,
+      ...(this.client ? { client: this.client } : {}),
+    });
   }
 }
 

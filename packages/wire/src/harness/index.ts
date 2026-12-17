@@ -67,6 +67,7 @@ export {
   stopWorld,
   requestStop,
   signalWorld,
+  deployIntoBrokenBoot,
   worldGone,
   purgeLitter,
   forceReset,
@@ -101,5 +102,7 @@ export {
   textAtHead,
   dropLiveEdit,
   FOLLOW_REF,
+  publishClientBundle,
+  CLIENT_ROOT,
 } from './follow';
 export type { StagedMerge, StagedChange } from './follow';

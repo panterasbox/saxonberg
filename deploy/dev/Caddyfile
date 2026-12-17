@@ -12,7 +12,24 @@
 # here and gets its own auto-issued cert (listing both names in one site
 # block does that), but because the app advertises the mud callback,
 # login initiated on the .net alias lands back on mud.panterasbox.com.
+#
+# ⭐ The seconds between two processes (live-ops D16): while nothing listens
+# on 2010 the proxy fails (502/503/504), and Caddy answers with the
+# maintenance page the stopping server wrote at its zero —
+# /srv/saxonberg/var/maintenance.html, the same page the server itself
+# serves before and after. It refreshes itself. The `caddy` user must be
+# able to read /srv/saxonberg/var (see docs/deployment.md's runbook).
 mud.panterasbox.com, dev.saxonberg.panterasbox.net {
 	encode zstd gzip
 	reverse_proxy localhost:2010
+
+	handle_errors {
+		@down expression `{err.status_code} in [502, 503, 504]`
+		handle @down {
+			root * /srv/saxonberg/var
+			rewrite * /maintenance.html
+			header Cache-Control "no-store"
+			file_server
+		}
+	}
 }

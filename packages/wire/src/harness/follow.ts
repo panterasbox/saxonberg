@@ -13,7 +13,11 @@
  *   - {@link moveFollowTo} moves the ref (back) to a commit — how a drive
  *     takes a merge it staged off the followed branch again;
  *   - {@link stopFollowing} switches the worktree back to its branch and
- *     drops the ref.
+ *     drops the ref;
+ *   - ⭐ with `client: true` (live-ops W8, drive 9b) the world also SERVES a
+ *     client — a stamped stand-in bundle under this port's root — and
+ *     fetches bundles from a `file://` root there, where
+ *     {@link publishClientBundle} plays CI's `build-client`.
  *
  * ⚠ A crashed drive leaves the worktree DETACHED on a drive commit. The
  * harness prints the one line that recovers it on any exit while
@@ -21,11 +25,43 @@
  */
 
 import { execFileSync } from 'child_process';
-import { mkdtempSync, rmSync } from 'fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { restartWorld } from './world';
+import { WIRE_STATE_ROOT } from '../runner/boot';
+
+/** The served client and CI's bundle store, for a world that serves one (drive 9b). */
+export const CLIENT_ROOT = join(WIRE_STATE_ROOT, 'client');
+const CLIENT_DIST_DIR = join(CLIENT_ROOT, 'dist');
+const CLIENT_BUNDLES_DIR = join(CLIENT_ROOT, 'bundles');
+
+/** A stand-in client: an `index.html` that says `marker`, stamped `sha` (`build.json`). */
+function writeStandInClient(dir: string, sha: string, marker: string): void {
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(join(dir, 'assets'), { recursive: true });
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><title>Saxonberg</title><p>${marker}</p>\n`);
+  writeFileSync(join(dir, 'assets', `${marker.replace(/\W+/g, '-')}.js`), `// ${marker}\n`);
+  writeFileSync(join(dir, 'build.json'), JSON.stringify({ sha, at: new Date().toISOString() }));
+}
+
+/**
+ * ⭐ Play CI's `build-client` for commit `sha`: a stand-in bundle whose page
+ * says `marker`, packed as `client-dist.tgz` under `<bundles>/<sha>/` — the
+ * file the following world fetches on its next look.
+ */
+export function publishClientBundle(sha: string, marker: string): void {
+  const dir = mkdtempSync(join(tmpdir(), 'client-bundle-'));
+  try {
+    writeStandInClient(dir, sha, marker);
+    const out = join(CLIENT_BUNDLES_DIR, sha);
+    mkdirSync(out, { recursive: true });
+    execFileSync('tar', ['-czf', join(out, 'client-dist.tgz'), '-C', dir, '.']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 
@@ -84,7 +120,7 @@ export function followRefTip(): string {
  * restart the world following it, a look every `intervalS` seconds.
  * Returns the commit it started from.
  */
-export async function startFollowing(opts: { intervalS?: number } = {}): Promise<string> {
+export async function startFollowing(opts: { intervalS?: number; client?: { sha: string; marker: string } } = {}): Promise<string> {
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
   if (branch === 'HEAD') throw new Error('follow harness: the worktree is already detached — switch to its branch first');
   const head = followedHead();
@@ -95,6 +131,13 @@ export async function startFollowing(opts: { intervalS?: number } = {}): Promise
     git(['update-ref', FOLLOW_REF, head]);
     process.env.SAXONBERG_FOLLOW = FOLLOW_REF;
     process.env.SAXONBERG_FOLLOW_INTERVAL_S = String(opts.intervalS ?? 3);
+    if (opts.client) {
+      rmSync(CLIENT_ROOT, { recursive: true, force: true });
+      writeStandInClient(CLIENT_DIST_DIR, opts.client.sha, opts.client.marker);
+      mkdirSync(CLIENT_BUNDLES_DIR, { recursive: true });
+      process.env.CLIENT_DIST = CLIENT_DIST_DIR;
+      process.env.SAXONBERG_CLIENT_BUNDLES = `file://${CLIENT_BUNDLES_DIR}`;
+    }
     await restartWorld();
   } catch (err) {
     console.error(recoveryLine());
@@ -185,6 +228,9 @@ export function stopFollowing(restore: string[] = []): void {
   }
   delete process.env.SAXONBERG_FOLLOW;
   delete process.env.SAXONBERG_FOLLOW_INTERVAL_S;
+  // A world that served a client keeps serving it until its next restart.
+  delete process.env.CLIENT_DIST;
+  delete process.env.SAXONBERG_CLIENT_BUNDLES;
   followingFrom = null;
   process.removeListener('exit', onExit);
 }

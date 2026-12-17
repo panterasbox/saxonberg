@@ -6,7 +6,8 @@
  * The answer is one {@link BuildState}: the build (*2026.51 · alpha*, its
  * sha and date), the scheduled reboot (when, why) and — from the reboot's
  * zero — that the world is rebooting, since when, and the measured
- * estimate. A change replaces key `build` whole. The reboot's own changes
+ * estimate; and the client bundle the box serves (D15), which the follower
+ * re-reads after it swaps one in. A change replaces key `build` whole. The reboot's own changes
  * are the poke (`AppLogic`: scheduled, moved, called off, zero), and the
  * answer is everyone's, so the poke names no holder. The countdown itself
  * is the client's arithmetic on `reboot.at`; nothing pokes per second.
@@ -73,6 +74,9 @@ export default class BuildSource extends SubscriptionSourceMixin(Idea) {
       build: v.isKnown() ? { sha: v.sha, at: v.at, version: v.short() } : null,
       reboot: reboot === null ? null : { at: reboot.at, reason: reboot.reason },
       rebooting: reboot?.zero ? { since: reboot.zero.since, estimateMs: reboot.zero.estimateMs } : null,
+      // The client bundle the box serves (D15) — a connected client older
+      // than it offers a refresh once; absent when nothing stamped is served.
+      ...(v.client ? { client: v.client } : {}),
     };
   }
 }
