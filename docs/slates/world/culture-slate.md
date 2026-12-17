@@ -68,7 +68,8 @@ What other games offer, as summarized in the conversation:
 
 ## The conversation queue (the owner: *"we're stacking up topics … I dont want to lose any of them"*)
 
-1. **Languages**, designed before anything (the owner: *"we'll want to design languages before anything"*).
+1. ✅ **Languages**, designed 2026-12-17 ([language-slate](../engine/language-slate.md) § The language system, redesigned):
+   consistent words, no real-world languages yet, one language at alpha.
 2. **Culture's open questions:**
    - who holds a culture row's pen (the lean is its homeland's locality);
    - whether alpha players default to Terminus;

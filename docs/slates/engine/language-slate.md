@@ -46,6 +46,39 @@
 > serve speaking/listening or low-proficiency entrants. The substrate stands on its own diegetic merits; that argument does
 > not.
 
+## ⭐⭐ The language system, redesigned (2026-12-17) **[DECIDED — the owner, except where marked]**
+
+Out of the culture conversation ([culture-slate](../world/culture-slate.md)). The owner: *"originally I rejected
+[languages] as absurd in a text game but now I'm thinking we probably want some kind of language system"*, and *"we'll
+want to design languages before anything."* This section supersedes the layers below where they disagree: binary
+proficiency, species defaults, and the one-line wrapper.
+
+1. **A shared trade tongue.** Terminus's language. Every character knows it fully, the game is written in it, and
+   nothing ever requires another language. It is the never-stranded rule applied to speech.
+2. **⭐ Consistent words** (the owner: *"consistent words"*). A language is a row with a phonology and a lexicon. An
+   unknown word becomes that language's word for it, the same every time ("ale" is always *brakk*), so a listener can
+   work vocabulary out from context. *(Lens 1.)*
+3. **Comprehension by word frequency.** Proficiency is a Discipline with competence bands. A beginner hears the most
+   common words, and fluency leaves only rare ones garbled. This is the real order of acquisition.
+4. **Learning by exposure.** Hearing a language you partly follow raises competence. Study (a book, a tutor) and
+   speaking speed it up.
+5. **Speaking is a choice; learners code-switch.** An option on the existing verb, `say --in <language>`. Words you
+   know come out in the language, words you don't stay in the trade tongue, and every listener sees what they
+   understand. DMs and channels work the same way.
+6. **Your native language comes from your culture**, never your species. Alpha players are Terminus-raised and speak
+   only the trade tongue *(pending the culture slate's ruling)*.
+7. **Writing is separate from speech.** A script is its own thing, and reading needs both the language and the script.
+   The shipped `markScript` axis is this split.
+8. **Names come from the language.** A culture's naming draws on its language's sounds and lexicon.
+
+- **No real-world languages yet** (the owner: *"no real languages yet"*).
+- **One language at alpha** (the owner: *"one language at alpha"*), built fully to prove the system: the one the bar's
+  dwarf speaks. The rest are defined later.
+- **The economy:** tutors, translators and phrasebooks are real work. **The pen:** a language's lexicon is held by
+  whoever holds its culture.
+
+---
+
 Working slate for the language substrate — how the game models
 distinct languages, how NPCs speak them, how written content is
 gated by them, and how player proficiency mediates comprehension.
