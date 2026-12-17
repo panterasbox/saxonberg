@@ -14,6 +14,8 @@ packages/server/docs/api/
 # projection and its blame cache are regenerated at every update and image
 # build, never committed.
 packages/server/.generated/
+# The clause tests' scratch record (pnpm gen:laws; standing W8).
+packages/server/.law/
 .env
 .env.local
 *.log

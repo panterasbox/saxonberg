@@ -388,6 +388,9 @@ const _frameMutatorAllowlist: ReadonlyArray<RegExp> = [
   // singleton's BODY is engine code, not content.
   /\/mud\/platform\/idea\/api\/SandboxLogic\.(ts|js)$/,
   /\.test\.(ts|js)$/,                            // tests need the seam — they can't fake production identity
+  // The clause-test helper (standing W8): runs a clause test's acts as a
+  // player's command would. A test file, never shipped.
+  /\/mud\/lib\/governance\/__tests__\/law-test\.(ts|js)$/,
 ];
 
 const _allowlistCache: Map<string, boolean> = new Map();
@@ -552,10 +555,12 @@ const _presenceNoterAllowlist: ReadonlyArray<RegExp> = [
   /\.test\.(ts|js)$/,
 ];
 
-/** Who may install the root sink: the standing ledger's Api (its declared need), and tests. */
+/** Who may install the root sink: the standing ledger's Api (its declared need), tests and the clause-test helper. */
 const _rootSinkInstallerAllowlist: ReadonlyArray<RegExp> = [
   /\/mud\/api\/standing\.(ts|js)$/,
   /\.test\.(ts|js)$/,
+  // The clause-test helper (standing W8) keeps the bindings a clause test ran.
+  /\/mud\/lib\/governance\/__tests__\/law-test\.(ts|js)$/,
 ];
 
 const _presenceCache: Map<string, boolean> = new Map();

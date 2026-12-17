@@ -198,7 +198,9 @@ async function flushOne(b: OpenBucket): Promise<void> {
  * ⭐ The provisional meter (Standing Act A.4, standing plan D9) over one
  * kept bucket: each path's part of the bucket is how many of its acts
  * touched it, over the sum of every path's count. A bucket whose acts
- * touched nothing has no parts. Pure — the same rows give the same parts.
+ * touched nothing has no parts. And each act's bindings of law, as it ran
+ * them (draw as developer weighs them). Pure — the same rows give the same
+ * parts.
  */
 function usesOf(row: LaborEvent): BucketUse {
   const counts = new Map<number, number>();
@@ -215,7 +217,13 @@ function usesOf(row: LaborEvent): BucketUse {
       if (path) paths.push({ path, share: n / total });
     }
   }
-  return { account: row.account, bucket: row.bucket, paths };
+  // Each act's bindings of law, by key — what draw as developer reads (D9).
+  const runs: string[][] = [];
+  for (const act of row.acts ?? []) {
+    const ran = (act.clauses ?? []).map((i) => row.clauses?.[i]).filter((k): k is string => !!k);
+    if (ran.length > 0) runs.push([...new Set(ran)]);
+  }
+  return { account: row.account, bucket: row.bucket, paths, runs };
 }
 
 /**
@@ -311,7 +319,7 @@ export class LaborLogic extends ApiLogic {
   public async weekUses(startMs: number, endMs: number): Promise<BucketUse[]> {
     if (!PersistApi.isConnected()) return [];
     const rows = await LaborEvent.find<LaborEvent>({ bucket: { $gte: startMs, $lt: endMs } }, { sort: { bucket: 1 } });
-    return rows.map(usesOf).filter((u) => u.paths.length > 0);
+    return rows.map(usesOf).filter((u) => u.paths.length > 0 || u.runs.length > 0);
   }
 
   /** The earliest bucket kept (epoch ms), or null — the oldest week a missed close could owe. */

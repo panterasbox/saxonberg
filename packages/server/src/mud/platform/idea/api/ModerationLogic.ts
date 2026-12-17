@@ -3,6 +3,7 @@
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
+import { law, LawClause } from '../../../lib/governance/LawBinding';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { Refusal } from '../../../lib/errors';
@@ -3176,8 +3177,12 @@ export class ModerationLogic extends ApiLogic {
     return holdFactsImpl(entry, opts);
   }
 
-  /** See {@link ModerationApi.finalityOf}. */
+  /**
+   * See {@link ModerationApi.finalityOf} — when a resolution under a hold is
+   * final (the Standing Act B.1, bound).
+   */
   @CallSecurity(ModerationApiCallers)
+  @law(LawClause.PledgedUntilFinal)
   public finalityOf(entries: readonly number[]): Promise<Record<number, Finality>> {
     return finalityOfImpl(entries);
   }

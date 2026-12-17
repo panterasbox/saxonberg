@@ -12,6 +12,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync
 import { dirname, join } from 'path';
 import { tmpdir } from 'os';
 import { generateAuthorship } from '../gen-authorship';
+import { bindingsIn, lawClauses, sha256 } from '../law-bindings';
 
 let repo: string;
 
@@ -123,5 +124,38 @@ describe('gen:authorship', () => {
     expect(JSON.parse(readFileSync(out, 'utf-8')).rows['/stuff/thing/cup']).toEqual([{ id: 'pell@example.test', lines: 1 }]);
     const one = await generateAuthorship({ repo, cache, packs: ['other'] });
     expect(Object.keys(one.file.rows)).toEqual(['/stuff/thing/cup']);
+  });
+
+  it('⭐ the bindings pass (W8): a binding blamed over its member, verified only at its current code and test', async () => {
+    const LAW = 'packages/server/src/mud/lib/governance/LawBinding.ts';
+    const BANK = 'packages/server/src/mud/Bank.ts';
+    const TEST = 'packages/server/src/mud/__tests__/money.law.test.ts';
+    const RECORD = 'packages/server/src/schema/law-verification.json';
+    const lawText = "export const LawClause = { MoneyConserved: 'money-act/2.1' } as const;\n";
+    const bank = (body: string): string => `class Bank {\n  @law(LawClause.MoneyConserved)\n  public settle(): number {\n${body}\n  }\n}\n`;
+    const testText = "lawTest(LawClause.MoneyConserved, 'conserves', async () => {});\n";
+    write(LAW, lawText);
+    write(BANK, bank('    return 1;'));
+    write(TEST, testText);
+    commit('wren@example.test', 'the bank');
+    write(BANK, bank('    const x = 1;\n    return x;'));
+    const pellsLine = commit('pell@example.test', 'one more line');
+    const [site] = bindingsIn(join(repo, BANK), bank('    const x = 1;\n    return x;'), lawClauses(lawText), [], repo);
+    const record = (digest: string) => ({
+      bindings: [{ clause: 'money-act/2.1', binding: 'money-act/2.1#settle', module: BANK, member: 'Bank.settle', test: `${TEST} › conserves`, testFile: TEST, bindingDigest: digest, testDigest: sha256(testText) }],
+    });
+    write(RECORD, JSON.stringify(record(site!.digest)));
+    commit('wren@example.test', 'verified');
+    const [credit] = (await generateAuthorship({ repo })).file.bindings['money-act/2.1']!;
+    expect(credit).toEqual({
+      binding: 'money-act/2.1#settle', module: BANK, member: 'Bank.settle', coverage: null, credits: null,
+      verified: true, verifiedAt: pellsLine, test: `${TEST} › conserves`,
+      shares: [{ id: 'wren@example.test', lines: 3 }, { id: 'pell@example.test', lines: 2 }],
+    });
+    // A record at a stale digest verifies nothing.
+    write(RECORD, JSON.stringify(record('stale')));
+    commit('wren@example.test', 'stale');
+    const [stale] = (await generateAuthorship({ repo })).file.bindings['money-act/2.1']!;
+    expect(stale).toMatchObject({ verified: false, verifiedAt: null, test: null });
   });
 });

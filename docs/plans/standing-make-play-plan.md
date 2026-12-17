@@ -1107,6 +1107,54 @@ literals, listed above) in W4.
   `earliestPlay()`, each gated `FromModule StandingLogic`. `BucketUse` moved to `api/standing.ts`; `LaborLogic`'s
   door narrowed to `StandingApi`.
 
+**Build decisions (W8)**
+
+- **Build decision W8-1 — the noted key is `<clause>#<member>`, never the class name.** The build renames classes at
+  run time (`ThermalMixin2`, `_VoteLogic` — esbuild de-duplication and the decorator transform), so a key built from
+  `constructor.name` never matched the static read. One clause's bindings are told apart by member name, which
+  `lint:laws` checks; `law-verification.json` and the projection still carry `<Class>.<member>` for people.
+- **Build decision W8-2 — the flag rides the policy cache entry.** Each class's cache entry gains `law` (method →
+  binding, folded from the chain once per generation, `null` for nearly every class), so an unmarked call pays one
+  null check; `_markLawMethod` bumps the generation. A mark holds only while the marked method is the one the
+  instance runs — a closer override (marked or not) binds nothing it does not declare; a static's mark is its
+  defining class's. A getter read is never noted.
+- **Build decision W8-3 — one note per binding per root.** The gate keeps a `WeakMap<root frame, Set<binding>>`, so a
+  loop over a bound method costs one `notePresence` per act (the slate's *flat list per execution*) and its stack
+  check once; the bucket's act set dedups again.
+- **Build decision W8-4 — the four bindings (two swapped, D27):** `money-act/2.1` on `BankingLogic.settle` (the
+  conservation chokepoint `postTransaction` is a module function the proxy never sees; `settle` is the primitive a
+  sale runs through); `newton-cooling/1.1` on `ThermalMixin.getTemperature` (the law's own deliberation names it);
+  **`votes-act/4.4`** (by standing) on `VoteLogic.houseCount` — the double majority (4.1) is not counted until W10, so
+  its test cannot pass here; W10 binds 4.1 where it counts heads; **`standing-act/B.1`** on `ModerationLogic.finalityOf`
+  — no Moderation Act provision says when a hold is final, B.1 is the clause that read enforces.
+- **Build decision W8-5 — `lawTest` lives at `lib/governance/__tests__/law-test.ts`** and runs a test's acts through
+  `play.as(actor, fn, via?)`: a marked root with the player acting (`via` the caller a gate wants — the floor's logic,
+  the standing ledger). It installs its own root sink, keeps the clause notes, and fails a passing body that ran no
+  binding of its clause. Two narrow allowlist lines (frame mutators, root-sink installer) name that one test file.
+- **Build decision W8-6 — `.law/run.jsonl`, not `run.json`**: each passing clause test appends one line from its own
+  worker (`SAXONBERG_LAW_RUN`); `gen:laws` reads and deletes it. `packages/server/.law/` is gitignored.
+- **Build decision W8-7 — the digests:** `bindingDigest` = sha256 of the member's source text, decorators included
+  (its doc comment is outside the span); `testDigest` = sha256 of the whole test file. `lint:laws` recomputes both;
+  a binding, its test, a stale record or a record no code binds all fail with *run `pnpm gen:laws`*.
+- **Build decision W8-8 — the bindings pass reads HEAD**, as the rows pass does: `LawBinding.ts`, every file `git grep`
+  finds `@law(` in, and the test file, each by `git show HEAD:`; a binding is blamed with `-M -w` over its span (the
+  ignore-revs apply); `verifiedAt` is the newest, **by history** (`rev-list --topo-order`, not the clock), of the
+  span's commits and the test's last commit. An unverified binding is written with `verified: false`, no `test`.
+- **Build decision W8-9 — `ProvenanceApi.bindingsOf(clause)` → `ClauseBinding[]`** (ungated — authorship is public), over
+  `AuthorshipProjection.bindingsOf`; its git identities resolve exactly as a row's (`gitSharesOf`). Not folded into
+  `sharesOf(path)`: a clause is not a path, and the reader needs the verdict beside the shares.
+- **Build decision W8-10 — the code draw (A.3):** `BucketUse` gains `runs` (each act's bindings). Per bucket: only
+  bindings the projection calls verified count; a clause's score is `weight × acts that ran a verified binding of it`,
+  **weight 1 where its law states none** (the slate's default — no shipped provision carries `weight:` yet); a
+  clause's part splits across its bindings that ran by `coverage (default 1) × acts`, and a binding's across its
+  shares by lines (`DrawCredit`, shared with the content draw: own account dropped, `git:` held, else nobody). One
+  line per holder, `rule` A.3's citation, act `draw:code:<week>:<account>`, parts keyed by clause citation, the A.4
+  meter stamp. A bucket that ran no verified binding mints no code units; absent A.3's rate, no code lines (D4).
+- **Build decision W8-11 — the bench is `bench-gate`, not `pnpm bench`**: `pnpm bench` runs the whole suite (refused
+  in a wave); `scripts/bench-gate-preload.js` measures one proxied call layer by layer. It had been broken since
+  `test-bootstrap` began registering `beforeAll`/`beforeEach` at its module tail — the vitest stub now runs those two
+  setup hooks once instead of refusing them.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1361,6 +1409,19 @@ that `--held` shows after a link. Drive 12 (the *from git* line), 13.
 CLAUDE.md's category row. ⚠ Bench the proxy before and after (`pnpm bench`, the ±6 % floor). **Accept:** each clause
 test passes and names its binding; an edited binding fails `lint:laws`; an unverified clause mints nothing. Drive 12
 (the developer line).
+
+> ✅ **W8 done (2026-12-16).** `@law(LawClause.X)` (`lib/governance/LawBinding.ts`, inert, imports `SecurityApi` alone)
+> marks a method; the gate folds the marks into its policy cache entry and notes a bound call's `<clause>#<member>` once
+> per act into the play bucket. Four clause tests (`lawTest`) — the Money Act 2.1 on `BankingLogic.settle`, Newton 1.1
+> on `ThermalMixin.getTemperature`, the Votes Act **4.4** on `VoteLogic.houseCount`, the Standing Act **B.1** on
+> `ModerationLogic.finalityOf` (two swaps, W8-4); `pnpm gen:laws` writes `law-verification.json`; `lint:laws` fails an
+> edited binding or test; `gen:authorship` blames each binding into the projection with its verdict;
+> `closeWeek` writes the developer line by clause weight, and an unverified clause mints nothing. CLAUDE.md's
+> category row. Build decisions W8-1…11. Surprised by: the run-time class name is the bundler's (`_VoteLogic`), so the
+> key is the member's; and the four forwarding members are a few lines each — blame over a member span credits
+> whoever wrote the forwarder, not the rule it forwards to (`settleImpl`, `postTransaction`): a finding for the probe.
+> ⚠ **Owed (W9):** the developer receipt's wording; **(W13)** drive 12's developer line (the projection must carry
+> verified bindings — a box runs `gen:authorship` after `gen:laws`' record is committed).
 
 ### W9 — receipts and the award log · ~4 h
 
@@ -1630,3 +1691,11 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
 ## Drive record
 
 *(appended at build time)*
+
+- **W8 — the probe's candidates (D27).** Kept: `money-act/2.1` (on `BankingLogic.settle`) and `newton-cooling/1.1` (on
+  `ThermalMixin.getTemperature`). **Swapped:** `votes-act/4.1` → `votes-act/4.4` (the double majority is W10's; its
+  test could not pass at W8 — W10 should add a 4.1 binding where heads are counted, and its clause test); a
+  `moderation/<id>` provision → `standing-act/B.1` (no Moderation Act provision says when a hold is final). Each clause
+  test passes and names its binding (`law-verification.json`); each was made to fail once — a binding edited
+  (`lint:laws`: *the binding changed since its test last passed*) and a decorator removed (the clause test: *ran none
+  of its bindings*).

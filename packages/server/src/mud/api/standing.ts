@@ -192,11 +192,16 @@ export interface WeekClose {
   drawn: number;
 }
 
-/** One kept bucket as draw reads it: whose, and each path's part of the bucket (the parts sum to 1). */
+/**
+ * One kept bucket as draw reads it: whose, each path's part of the bucket
+ * (the parts sum to 1), and each act's bindings of law (`<clause>#<member>`)
+ * — the acts that ran none are left out.
+ */
 export interface BucketUse {
   account: string;
   bucket: number;
   paths: Array<{ path: string; share: number }>;
+  runs: string[][];
 }
 
 /**

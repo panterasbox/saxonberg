@@ -42,10 +42,15 @@
  * commits drops every file's blame (it moves credit in unchanged files).
  * The agent list is applied after the cache, so editing it costs nothing.
  *
- * ## The bindings
+ * ## The bindings (W8, D28)
  *
- * `bindings` (a law clause's code, blamed over its member's span) is the
- * probe's — W8. Written empty here.
+ * `bindings` — per clause of law, the code bound to it (`@law`, read at
+ * HEAD by `law-bindings.ts`): each binding's member blamed over its span
+ * (decorators included), credited as a row's lines are; `verified` when
+ * the committed `src/schema/law-verification.json` (`pnpm gen:laws`)
+ * records a passing test of its clause at the binding's and the test's
+ * current digests; `verifiedAt` the last commit to touch the binding or
+ * its test. An unverified binding is written too — the game pays none.
  *
  * Usage:
  *   pnpm gen:authorship                  # write the projection
@@ -58,6 +63,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { cpus, tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { bindingsIn, isVerified, lawClauses, readVerification, type LawBindingSite } from './law-bindings';
 
 /** One identity's surviving lines in a row. */
 export interface AuthorshipShare {
@@ -71,8 +77,27 @@ export interface AuthorshipFile {
   commit: string;
   /** Template path → its identities, most lines first. */
   rows: Record<string, AuthorshipShare[]>;
-  /** A law clause's code → its credits (the probe's, W8). */
-  bindings: Record<string, unknown[]>;
+  /** A clause's citation → the code bound to it, and who wrote it (W8). */
+  bindings: Record<string, BindingCredit[]>;
+}
+
+/** One binding of a clause, as the projection carries it. */
+export interface BindingCredit {
+  /** The key the gate notes: `<clause>#<member>`. */
+  binding: string;
+  module: string;
+  /** `<Class>.<member>`. */
+  member: string;
+  coverage: number | null;
+  credits: 'code' | 'data' | null;
+  /** A passing test of its clause ran it, at its current code and test. */
+  verified: boolean;
+  /** The last commit to touch the binding or its test (null when unverified). */
+  verifiedAt: string | null;
+  /** The clause test that verified it (null when unverified). */
+  test: string | null;
+  /** Each identity's surviving lines in the member. */
+  shares: AuthorshipShare[];
 }
 
 export interface GenAuthorshipOptions {
@@ -204,6 +229,85 @@ function readCache(file: string | undefined): CacheFile {
   }
 }
 
+/**
+ * ⭐ The bindings pass (W8, D28): every `@law` binding at HEAD, blamed over
+ * its member's span, with its verdict from the committed verification
+ * record. Keyed by clause citation.
+ */
+async function bindingsPass(
+  repo: string,
+  ignoreFile: string,
+  commits: CacheFile['commits'],
+  agents: ReadonlySet<string>,
+): Promise<Record<string, BindingCredit[]>> {
+  const show = async (path: string): Promise<string | null> => {
+    try {
+      return await git(repo, ['show', `HEAD:${path}`]);
+    } catch {
+      // Not at HEAD: a binding or test that is not committed credits nothing yet.
+      return null;
+    }
+  };
+  const clauseText = await show('packages/server/src/mud/lib/governance/LawBinding.ts');
+  if (clauseText === null) return {};
+  const clauses = lawClauses(clauseText);
+  let listed = '';
+  try {
+    listed = await git(repo, ['grep', '-l', '-F', '@law(', 'HEAD', '--', 'packages/server/src/mud', 'packages/content']);
+  } catch {
+    // `git grep` exits 1 when nothing matches: no bindings at HEAD.
+    return {};
+  }
+  const sites: LawBindingSite[] = [];
+  for (const raw of listed.split('\n')) {
+    const path = raw.replace(/^HEAD:/, '').trim();
+    if (!path.endsWith('.ts') || path.includes('/__tests__/')) continue;
+    const text = await show(path);
+    if (text !== null) sites.push(...bindingsIn(join(repo, path), text, clauses, [], repo));
+  }
+  const records = new Map(readVerification(join(repo, 'packages/server/src/schema/law-verification.json')).bindings.map((r) => [r.binding, r]));
+  const out: Record<string, BindingCredit[]> = {};
+  for (const site of sites.sort((a, b) => a.binding.localeCompare(b.binding))) {
+    const blame = {
+      commits: countBlame(
+        await git(repo, ['blame', '-M', '-w', '--porcelain', '--ignore-revs-file', ignoreFile, '-L', `${site.start},${site.end}`, 'HEAD', '--', site.module]),
+      ),
+    };
+    await readCommits(repo, Object.keys(blame.commits).filter((sha) => !commits[sha]), commits);
+    const lines = new Map<string, number>();
+    for (const [sha, n] of Object.entries(blame.commits)) {
+      const c = commits[sha];
+      if (!c) continue;
+      for (const { id, part } of creditsOf(c, agents)) lines.set(id, (lines.get(id) ?? 0) + n * part);
+    }
+    const record = records.get(site.binding);
+    const testText = record ? await show(record.testFile) : null;
+    const verified = isVerified(site, record, testText);
+    let verifiedAt: string | null = null;
+    if (verified && record) {
+      // The newest of the commits the binding's lines and its test last came from, by history (not clock).
+      const testSha = (await git(repo, ['log', '-1', '--format=%H', 'HEAD', '--', record.testFile])).trim();
+      const candidates = [...Object.keys(blame.commits), ...(testSha ? [testSha] : [])];
+      verifiedAt = (await git(repo, ['rev-list', '-1', '--topo-order', ...candidates])).trim() || null;
+    }
+    (out[site.clause] ??= []).push({
+      binding: site.binding,
+      module: site.module,
+      member: site.member,
+      coverage: site.coverage,
+      credits: site.credits,
+      verified,
+      verifiedAt,
+      test: verified && record ? record.test : null,
+      shares: [...lines]
+        .map(([id, n]) => ({ id, lines: Math.round(n * 100) / 100 }))
+        .filter((x) => x.lines > 0)
+        .sort((a, b) => b.lines - a.lines || a.id.localeCompare(b.id)),
+    });
+  }
+  return out;
+}
+
 /** ⭐ Read authorship of every pack row from git, through the cache. */
 export async function generateAuthorship(opts: GenAuthorshipOptions): Promise<GenAuthorshipResult> {
   const { repo } = opts;
@@ -233,11 +337,15 @@ export async function generateAuthorship(opts: GenAuthorshipOptions): Promise<Ge
   const ignoreFile = join(tmpdir(), `authorship-ignore-${process.pid}-${Date.now()}`);
   writeFileSync(ignoreFile, revs.join('\n') + '\n');
   const stale = rowFiles.filter((f) => cache.files[f.path]?.blob !== f.blob);
+  const agents = emailList(join(repo, 'tools', 'authorship', 'agents.txt'));
+  let bindings: Record<string, BindingCredit[]> = {};
   try {
     await pool(stale, opts.concurrency ?? Math.min(8, cpus().length), async (f) => {
       const out = await git(repo, ['blame', '-M', '-C', '-w', '--porcelain', '--ignore-revs-file', ignoreFile, 'HEAD', '--', f.path]);
       cache.files[f.path] = { blob: f.blob, commits: countBlame(out) };
     });
+    // The bindings: a whole projection's, never one pack's.
+    if (!packs) bindings = await bindingsPass(repo, ignoreFile, cache.commits, agents);
   } finally {
     rmSync(ignoreFile, { force: true });
   }
@@ -246,7 +354,6 @@ export async function generateAuthorship(opts: GenAuthorshipOptions): Promise<Ge
   for (const f of rowFiles) for (const sha of Object.keys(cache.files[f.path]?.commits ?? {})) wanted.add(sha);
   await readCommits(repo, [...wanted].filter((sha) => !cache.commits[sha]), cache.commits);
 
-  const agents = emailList(join(repo, 'tools', 'authorship', 'agents.txt'));
   const rows: Record<string, AuthorshipShare[]> = {};
   for (const f of rowFiles) {
     const lines = new Map<string, number>();
@@ -278,7 +385,7 @@ export async function generateAuthorship(opts: GenAuthorshipOptions): Promise<Ge
     writeFileSync(opts.cache, JSON.stringify(cache));
   }
 
-  const file: AuthorshipFile = { commit, rows, bindings: {} };
+  const file: AuthorshipFile = { commit, rows, bindings };
   if (opts.out) {
     mkdirSync(dirname(opts.out), { recursive: true });
     writeFileSync(opts.out, JSON.stringify(file, null, 1) + '\n');
@@ -312,6 +419,8 @@ async function main(): Promise<void> {
     for (const [id, n] of [...ids].sort((a, b) => b[1] - a[1])) console.log(`  ${id}  ${Math.round(n)} line(s)`);
   } else {
     console.log(`gen:authorship: ${rows} row(s) at ${file.commit.slice(0, 10)} → .generated/authorship.json`);
+    const all = Object.values(file.bindings).flat();
+    console.log(`gen:authorship: ${all.length} law binding(s), ${all.filter((b) => b.verified).length} verified.`);
   }
   console.log(`gen:authorship: ${blamed} file(s) blamed, ${cached} from the cache, ${seconds}s.`);
 }

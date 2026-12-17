@@ -12,7 +12,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { AccessApi } from '../../../api/access';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
-import type { CreditShare } from '../../../api/provenance';
+import type { ClauseBinding, CreditShare } from '../../../api/provenance';
 import { StuffApi } from '../../../api/stuff';
 import { AccountLink } from '../../../lib/identity/AccountLink';
 import { User } from '../../../lib/identity/User';
@@ -199,6 +199,16 @@ export class ProvenanceLogic extends ApiLogic {
     if (rows) return gitSharesOf(rows);
     const author = await memoAuthorOf(this.authorMemo, path);
     return author ? [{ holder: author, weight: 1 }] : [];
+  }
+
+  /** See {@link ProvenanceApi.bindingsOf}. */
+  @CallSecurity(ProvenanceApiCallers)
+  public async bindingsOf(clause: string): Promise<ClauseBinding[]> {
+    const out: ClauseBinding[] = [];
+    for (const b of (await projection()).bindingsOf(clause)) {
+      out.push({ ...b, shares: await gitSharesOf(b.shares) });
+    }
+    return out;
   }
 
   /** See {@link ProvenanceApi.stageSharesForTest}. */

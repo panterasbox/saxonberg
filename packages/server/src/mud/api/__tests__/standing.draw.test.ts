@@ -34,7 +34,7 @@ import { ModerationApi } from '../moderation';
 import { MixinApi } from '../mixin';
 import { AccessApi } from '../access';
 import { ProvenanceApi } from '../provenance';
-import type { CreditShare } from '../provenance';
+import type { ClauseBinding, CreditShare } from '../provenance';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import { StandingLogic } from '../../platform/idea/api/StandingLogic';
 import { LaborLogic } from '../../platform/idea/api/LaborLogic';
@@ -93,11 +93,17 @@ const asApi = <T>(fn: () => T | Promise<T>): Promise<T> =>
 
 /** A genuine player command by `pid`'s body, touching `paths` (place first). */
 async function play(pid: string, place: string, ...things: string[]): Promise<void> {
+  await playRunning(pid, [], place, ...things);
+}
+
+/** The same, and the act ran `bindings` of law (`<clause>#<member>`) — as the gate notes a bound call. */
+async function playRunning(pid: string, bindings: string[], place: string, ...things: string[]): Promise<void> {
   const body = bodies.get(pid)!;
   await ExecutionContextApi.runRoot(body, 'executeCommand', () => {
     ExecutionContextApi.markRootPlayed();
     ExecutionContextApi.notePresence('place', place);
     for (const t of things) ExecutionContextApi.notePresence('thing', t);
+    for (const b of bindings) ExecutionContextApi.notePresence('clause', b);
   }, { acting: { actor: body } });
 }
 
@@ -145,12 +151,17 @@ beforeEach(async () => {
     if (key === 'standing.halfLifeSeconds') return String(14 * 86_400);
     if (key === 'standing.week.opens') return JSON.stringify({ day: 'saturday', hour: 10, zone: 'America/Los_Angeles' });
     if (key === 'standing.make.contentRate') return '10';
+    if (key === 'standing.make.codeRate') return '3';
     if (key === 'standing.make.meter') return 'provisional';
     if (key === 'labor.bucketSeconds') return '600';
     return undefined;
   }) as never);
   const rate = new LawParameter('standing.make.contentRate', 10, '10', { citation: 'standing-act/A.2', provision: 'A.2', title: 'The Standing Act', version: 'v1', text: '' }, null, null);
-  vi.spyOn(LawCatalogue.prototype, 'parameter').mockImplementation(async (key: string) => (key === 'standing.make.contentRate' ? rate : null));
+  const codeRate = new LawParameter('standing.make.codeRate', 3, '3', { citation: 'standing-act/A.3', provision: 'A.3', title: 'The Standing Act', version: 'v1', text: '' }, null, null);
+  vi.spyOn(LawCatalogue.prototype, 'parameter').mockImplementation(async (key: string) =>
+    key === 'standing.make.contentRate' ? rate : key === 'standing.make.codeRate' ? codeRate : null);
+  vi.spyOn(LawCatalogue.prototype, 'weight').mockResolvedValue(null);
+  vi.spyOn(ProvenanceApi, 'bindingsOf').mockResolvedValue([]);
   vi.spyOn(LawCatalogue.prototype, 'awards').mockResolvedValue([]);
   vi.spyOn(LawCatalogue.prototype, 'schedule').mockResolvedValue([]);
   vi.spyOn(ModerationApi, 'finalityOf').mockResolvedValue({});
@@ -326,5 +337,68 @@ describe('authorship from git (W7, D11, D30)', () => {
     await asApi(() => logic().closeWeek(WEEK));
     await asApi(() => logic().closeWeek(WEEK));
     expect(saved.filter((l) => l.kind === 'draw')).toHaveLength(1);
+  });
+});
+
+describe('draw as developer (W8, D9, D11)', () => {
+  const SETTLE = 'money-act/2.1#settle';
+  const COUNT = 'votes-act/4.4#houseCount';
+  const COOL = 'newton-cooling/1.1#getTemperature';
+  /** A binding of `clause`, written by `holders` (one line each). */
+  const bound = (binding: string, verified: boolean, ...holders: string[]): ClauseBinding => ({
+    binding, member: binding.split('#')[1]!, coverage: null, verified, verifiedAt: verified ? 'c0ffee' : null, test: null,
+    shares: holders.map((holder) => ({ holder, weight: 1 })),
+  });
+  let bindings: Map<string, ClauseBinding[]>;
+
+  beforeEach(() => {
+    bindings = new Map([
+      ['money-act/2.1', [bound(SETTLE, true, `${AV}a`)]],
+      ['votes-act/4.4', [bound(COUNT, true, `${AV}a`, `${AV}c`)]],
+      ['newton-cooling/1.1', [bound(COOL, false, `${AV}a`)]], // its clause test never ran it
+    ]);
+    vi.mocked(ProvenanceApi.bindingsOf).mockImplementation(async (clause: string) => bindings.get(clause) ?? []);
+  });
+
+  it('⭐ an author who is also the developer gets two lines: content by path, code by clause', async () => {
+    await playRunning('b', [SETTLE], BAR, GLASS);
+    await playRunning('b', [SETTLE, COOL], BAR);
+    expect(await asApi(() => logic().closeWeek(WEEK))).toEqual({ closed: [WEEK], minted: 0, drawn: 2 });
+    const [content, code] = saved.filter((l) => l.kind === 'draw');
+    expect(content).toMatchObject({ holder: `${AV}a`, rule: 'standing-act/A.2', act: `draw:content:${WEEK}:account:u1`, units: 1000 });
+    // 3 for the bucket, all of it the verified clause's: the unverified one mints nothing.
+    expect(code).toMatchObject({ stock: 'labor', holder: `${AV}a`, rule: 'standing-act/A.3', act: `draw:code:${WEEK}:account:u1`, units: 300, meter: 'provisional' });
+    expect(code!.parts).toEqual([{ key: 'money-act/2.1', units: 300, count: 1, players: 1 }]);
+  });
+
+  it('⭐ a bucket that ran no verified clause mints no code units', async () => {
+    await playRunning('b', [COOL], BAR);
+    await asApi(() => logic().closeWeek(WEEK));
+    expect(saved.filter((l) => l.kind === 'draw').map((l) => l.rule)).toEqual(['standing-act/A.2']);
+  });
+
+  it('the rate splits across the clauses by weight × the acts that ran each, then a binding by who wrote it; own code earns nothing', async () => {
+    vi.mocked(LawCatalogue.prototype.weight).mockImplementation(async (c: string) => (c === 'votes-act/4.4' ? 2 : null));
+    // Pell: the sale in one act, the count in another → scores 1 and 2 → 100 and 200 centi;
+    // the count is Wren's and Iffy's, half each.
+    await playRunning('b', [SETTLE], BAR);
+    await playRunning('b', [COUNT], BAR);
+    // Iffy's own bucket: the count she half wrote — her half is dropped, Wren's half is Wren's.
+    await playRunning('c', [COUNT], LOUNGE);
+    await asApi(() => logic().closeWeek(WEEK));
+    const code = saved.filter((l) => l.rule === 'standing-act/A.3');
+    const wren = code.find((l) => l.holder === `${AV}a`)!;
+    const iffy = code.find((l) => l.holder === `${AV}c`)!;
+    expect(wren.parts).toEqual([
+      { key: 'votes-act/4.4', units: 250, count: 2, players: 2 },
+      { key: 'money-act/2.1', units: 100, count: 1, players: 1 },
+    ]);
+    expect(wren.units).toBe(350);
+    expect(iffy).toMatchObject({ units: 100, parts: [{ key: 'votes-act/4.4', units: 100, count: 1, players: 1 }] });
+    // The raw facts recompute the same lines.
+    const again = await asApi(() => logic().weekDraw(WEEK));
+    expect(again.filter((d) => d.parts.some((p) => p.key.includes('-act/')))).toEqual(
+      code.map((l) => ({ holder: l.holder, parts: l.parts, units: l.units })),
+    );
   });
 });

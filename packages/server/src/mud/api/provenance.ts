@@ -52,6 +52,28 @@ export interface CreditShare {
   weight: number;
 }
 
+/**
+ * ⭐ One binding of a clause of law (standing plan D24–D30): the code bound
+ * to it (`@law`), whether a passing test of its clause ran it at its
+ * current code and test (`verified` — an unverified binding earns
+ * nothing), the commit that verification stands at, and who wrote the
+ * bound member, as shares resolved like a row's.
+ */
+export interface ClauseBinding {
+  /** The key the gate notes: `<clause>#<member>`. */
+  binding: string;
+  /** `<Class>.<member>`. */
+  member: string;
+  /** Its part of the clause beside the clause's other bindings (null: equal). */
+  coverage: number | null;
+  verified: boolean;
+  /** The last commit to touch the binding or its clause test, when verified. */
+  verifiedAt: string | null;
+  /** The clause test that verified it. */
+  test: string | null;
+  shares: CreditShare[];
+}
+
 const LOGIC_PATH = '/platform/idea/api/provenance';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/ProvenanceLogic', import.meta.url)
@@ -137,6 +159,17 @@ export class ProvenanceApi {
    */
   public static async sharesOf(path: string): Promise<CreditShare[]> {
     return logic().sharesOf(path);
+  }
+
+  /**
+   * ⭐ The code bound to a clause of law (`money-act/2.1`), and who wrote
+   * it (standing plan D28–D30): each binding from `pnpm gen:authorship`'s
+   * projection, its git identities resolved as {@link sharesOf} resolves a
+   * row's. Empty when the clause is bound nowhere or the box has no
+   * projection. Authorship is public: ungated.
+   */
+  public static async bindingsOf(clause: string): Promise<ClauseBinding[]> {
+    return logic().bindingsOf(clause);
   }
 
   /**

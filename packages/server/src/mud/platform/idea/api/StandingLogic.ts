@@ -29,7 +29,7 @@ import type LedgerStandings from '../standings/LedgerStandings';
 import { LedgerFold } from '../standings/LedgerStandings';
 import type { StandingLineFields, StandingLinePart } from '../../../lib/standing/StandingLine';
 import { ProvenanceApi } from '../../../api/provenance';
-import type { CreditShare } from '../../../api/provenance';
+import type { ClauseBinding, CreditShare } from '../../../api/provenance';
 import type {
   StandingAnswer,
   FundGift,
@@ -1332,9 +1332,10 @@ async function weeksOwed(weekly: StandingWeek): Promise<StandingWeekSpan[]> {
 }
 
 /**
- * One holder's draw as content author for one week: the account, its
- * Compact character, each path's part — or, `unlinked`, a git author no
- * account has linked (`git:<email>`), whose part is held and lapses (D11).
+ * One holder's draw for one week, as content author or as developer: the
+ * account's Compact character and each part (a path's, or a clause's) —
+ * or, `unlinked`, a git author no account has linked (`git:<email>`), whose
+ * part is held and lapses (D11).
  */
 interface ContentDraw {
   holder: string;
@@ -1342,8 +1343,12 @@ interface ContentDraw {
   parts: Map<string, { units: number; buckets: number; players: Set<string> }>;
 }
 
+/** Which of an author's two draw lines (A.2 content, A.3 code). */
+type DrawKind = 'content' | 'code';
+
 /** One draw line a close writes (or wrote): keyed by account, or by the unlinked holder. */
 interface DrawLine {
+  kind: DrawKind;
   key: string;
   holder: string;
   parts: StandingLinePart[];
@@ -1365,36 +1370,105 @@ interface DrawLine {
  */
 async function contentDrawOf(uses: readonly BucketUse[], rateCenti: number): Promise<Map<string, ContentDraw>> {
   const shares = new Map<string, CreditShare[]>();
-  const accounts = new Map<string, PayingAccount | null>();
-  const out = new Map<string, ContentDraw>();
+  const credit = new DrawCredit();
   for (const use of uses) {
     for (const { path, share } of use.paths) {
       let of = shares.get(path);
       if (!of) shares.set(path, (of = await ProvenanceApi.sharesOf(path)));
-      const total = of.reduce((sum, s) => sum + s.weight, 0);
-      if (!(total > 0)) continue;
-      for (const s of of) {
-        if (!accounts.has(s.holder)) accounts.set(s.holder, payingAccountOf(await accountOfCharacter(s.holder)));
-        const account = accounts.get(s.holder) ?? null;
-        if (account?.key === use.account) continue;
-        const unlinked = !account && s.holder.startsWith(`${GIT_HOLDER}:`);
-        if (!account && !unlinked) continue;
-        const key = account ? account.key : s.holder;
-        const draw = out.get(key) ?? { holder: account ? account.holder : s.holder, unlinked, parts: new Map() };
-        out.set(key, draw);
-        const part = draw.parts.get(path) ?? { units: 0, buckets: 0, players: new Set<string>() };
-        draw.parts.set(path, part);
-        part.units += (rateCenti * share * s.weight) / total;
-        part.buckets += 1;
-        part.players.add(use.account);
-      }
+      await credit.split(use.account, path, rateCenti * share, of);
     }
   }
-  return out;
+  return credit.out;
 }
 
-/** A week's content draw as the lines it writes: holder, parts (rounded, largest first) and units. */
-function drawLinesOf(draws: Map<string, ContentDraw>): DrawLine[] {
+/**
+ * The holders a week's draw credits, by account (or unlinked holder): one
+ * part's units split across its shares by weight. A share on the bucket's
+ * own account is dropped — never redistributed (own work earns nothing); a
+ * git author no account answers for is held apart; any other share nobody
+ * answers for credits nobody.
+ */
+class DrawCredit {
+  public readonly out = new Map<string, ContentDraw>();
+  private readonly accounts = new Map<string, PayingAccount | null>();
+
+  /** Credit `centi` of the bucket `account` played, for `partKey`, to `shares`. */
+  public async split(account: string, partKey: string, centi: number, shares: readonly CreditShare[]): Promise<void> {
+    const total = shares.reduce((sum, s) => sum + s.weight, 0);
+    if (!(total > 0) || !(centi > 0)) return;
+    for (const s of shares) {
+      if (!this.accounts.has(s.holder)) this.accounts.set(s.holder, payingAccountOf(await accountOfCharacter(s.holder)));
+      const payee = this.accounts.get(s.holder) ?? null;
+      if (payee?.key === account) continue;
+      const unlinked = !payee && s.holder.startsWith(`${GIT_HOLDER}:`);
+      if (!payee && !unlinked) continue;
+      const key = payee ? payee.key : s.holder;
+      const draw = this.out.get(key) ?? { holder: payee ? payee.holder : s.holder, unlinked, parts: new Map() };
+      this.out.set(key, draw);
+      const part = draw.parts.get(partKey) ?? { units: 0, buckets: 0, players: new Set<string>() };
+      draw.parts.set(partKey, part);
+      part.units += (centi * s.weight) / total;
+      part.buckets += 1;
+      part.players.add(account);
+    }
+  }
+}
+
+/**
+ * ⭐ Draw as developer over a week's buckets (Standing Act A.3, D9): each
+ * bucket that ran a VERIFIED binding of law mints the code rate, split
+ * across the clauses it ran by `weight × the acts that ran each` (a
+ * clause's weight is its law's `weight:`, 1 when the law states none —
+ * labor-standing slate § 9c); a clause's part across its bindings that ran,
+ * by `coverage × acts`; a binding's part across who wrote it, by surviving
+ * lines (`ProvenanceApi.bindingsOf`). A binding no passing test of its
+ * clause ran mints nothing, and a bucket that ran no verified binding mints
+ * no code units at all. Parts are keyed by clause citation.
+ */
+async function codeDrawOf(uses: readonly BucketUse[], rateCenti: number): Promise<Map<string, ContentDraw>> {
+  const verified = new Map<string, Map<string, ClauseBinding>>();
+  const weights = new Map<string, number>();
+  const credit = new DrawCredit();
+  const bound = async (clause: string): Promise<Map<string, ClauseBinding>> => {
+    let of = verified.get(clause);
+    if (!of) {
+      of = new Map((await ProvenanceApi.bindingsOf(clause)).filter((b) => b.verified).map((b) => [b.binding, b]));
+      verified.set(clause, of);
+    }
+    return of;
+  };
+  for (const use of uses) {
+    const clauseActs = new Map<string, number>();
+    const bindingActs = new Map<string, number>();
+    for (const act of use.runs) {
+      const clauses = new Set<string>();
+      for (const key of act) {
+        const clause = key.slice(0, Math.max(0, key.indexOf('#')));
+        if (!clause || !(await bound(clause)).has(key)) continue;
+        bindingActs.set(key, (bindingActs.get(key) ?? 0) + 1);
+        clauses.add(clause);
+      }
+      for (const c of clauses) clauseActs.set(c, (clauseActs.get(c) ?? 0) + 1);
+    }
+    if (clauseActs.size === 0) continue;
+    for (const c of clauseActs.keys()) {
+      if (!weights.has(c)) weights.set(c, (await (await laws()).weight(c)) ?? 1);
+    }
+    const score = (c: string): number => (weights.get(c) ?? 1) * (clauseActs.get(c) ?? 0);
+    const total = [...clauseActs.keys()].reduce((sum, c) => sum + score(c), 0);
+    for (const c of clauseActs.keys()) {
+      const clauseCenti = (rateCenti * score(c)) / total;
+      const ran = [...(await bound(c)).values()].filter((b) => bindingActs.has(b.binding));
+      const part = (b: ClauseBinding): number => (b.coverage ?? 1) * (bindingActs.get(b.binding) ?? 0);
+      const parts = ran.reduce((sum, b) => sum + part(b), 0);
+      for (const b of ran) await credit.split(use.account, c, (clauseCenti * part(b)) / parts, b.shares);
+    }
+  }
+  return credit.out;
+}
+
+/** A week's draw of one kind as the lines it writes: holder, parts (rounded, largest first) and units. */
+function drawLinesOf(kind: DrawKind, draws: Map<string, ContentDraw>): DrawLine[] {
   const lines: DrawLine[] = [];
   for (const [key, draw] of draws) {
     const parts = [...draw.parts]
@@ -1402,7 +1476,7 @@ function drawLinesOf(draws: Map<string, ContentDraw>): DrawLine[] {
       .filter((p) => p.units > 0)
       .sort((a, b) => b.units - a.units || a.key.localeCompare(b.key));
     const units = parts.reduce((sum, p) => sum + p.units, 0);
-    if (units > 0) lines.push({ key, holder: draw.holder, parts, units, unlinked: draw.unlinked });
+    if (units > 0) lines.push({ kind, key, holder: draw.holder, parts, units, unlinked: draw.unlinked });
   }
   return lines.sort((a, b) => a.holder.localeCompare(b.holder));
 }
@@ -1413,27 +1487,37 @@ function drawLinesOf(draws: Map<string, ContentDraw>): DrawLine[] {
  * carries an email.
  */
 function drawActOf(week: string, d: DrawLine): string {
-  if (!d.unlinked) return `draw:content:${week}:${d.key}`;
-  return `draw:content:${week}:unlinked:${createHash('sha256').update(d.holder).digest('hex').slice(0, 16)}`;
+  if (!d.unlinked) return `draw:${d.kind}:${week}:${d.key}`;
+  return `draw:${d.kind}:${week}:unlinked:${createHash('sha256').update(d.holder).digest('hex').slice(0, 16)}`;
 }
 
 /**
- * ⭐ A week's content draw, recomputed from the raw facts alone (D8): the
- * lines a close of `week` writes — or wrote. The same rows always give the
- * same lines.
+ * ⭐ A week's draw, recomputed from the raw facts alone (D8): the lines a
+ * close of `week` writes — or wrote — as content author (A.2) and as
+ * developer (A.3), each under its own rate (absent rate → no lines of that
+ * kind, D4). The same rows and the same projection always give the same
+ * lines.
  */
 async function weekDrawImpl(week: StandingWeekSpan): Promise<DrawLine[]> {
-  const rate = lawNumber(AppSettingKeys.standingMakeContentRate);
-  if (rate === null || !(rate > 0)) return [];
+  const content = lawNumber(AppSettingKeys.standingMakeContentRate);
+  const code = lawNumber(AppSettingKeys.standingMakeCodeRate);
+  const hasContent = content !== null && content > 0;
+  const hasCode = code !== null && code > 0;
+  if (!hasContent && !hasCode) return [];
   const uses = await (await playLog()).playUses(week.startMs, week.endMs);
-  return drawLinesOf(await contentDrawOf(uses, Math.round(rate * 100)));
+  return [
+    ...(hasContent ? drawLinesOf('content', await contentDrawOf(uses, Math.round(content * 100))) : []),
+    ...(hasCode ? drawLinesOf('code', await codeDrawOf(uses, Math.round(code * 100))) : []),
+  ];
 }
 
 /**
  * Close one week (D11): keep every open bucket that opened in it, settle
  * what has become final, then — inside the one writer, and only if no
  * `close` line names the week yet — mint every merit award pledged before
- * the close, write each author's draw line, and write the `close` line.
+ * the close, write each author's draw lines (as content author under A.2,
+ * as developer under A.3 — two lines for one who is both), and write the
+ * `close` line.
  */
 async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ minted: number; drawn: number } | null> {
   if (await closedAlready(week.name)) return null;
@@ -1443,7 +1527,10 @@ async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ min
   const clauses = await (await laws()).awards();
   const merit = new Set(clauses.filter((c) => c.getPledgedBy() !== null).map((c) => c.getCitation()));
   const draws = await weekDrawImpl(week);
-  const rule = (await (await laws()).parameter(AppSettingKeys.standingMakeContentRate))?.getCitation();
+  const rules: Record<DrawKind, string | undefined> = {
+    content: (await (await laws()).parameter(AppSettingKeys.standingMakeContentRate))?.getCitation(),
+    code: (await (await laws()).parameter(AppSettingKeys.standingMakeCodeRate))?.getCitation(),
+  };
   const meter = lawSetting(AppSettingKeys.standingMakeMeter);
   return serially(async () => {
     if (await closedAlready(week.name)) return null;
@@ -1454,8 +1541,9 @@ async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ min
       minted += 1;
     }
     let drawn = 0;
-    if (rule) {
-      for (const d of draws) {
+    for (const d of draws) {
+      const rule = rules[d.kind];
+      if (rule) {
         const act = drawActOf(week.name, d);
         if (fold.paid.has(`${rule}|${act}`)) continue;
         // ⭐ An unlinked git author's draw is held, never minted (D11): its

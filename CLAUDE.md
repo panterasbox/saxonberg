@@ -752,6 +752,7 @@ create free-floating helper modules.
 | Command YAML | `packages/content/platform/content/platform/cmd/<category>/[<sub-area>/]` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
 | Hook | `platform/idea/hooks/` | `PascalCaseHook.ts` | PM `aroundSave` / `aroundDelete` hooks. |
 | Decorator | `lib/security/` | `decorators.ts` / `PascalCase.ts` | Decorator factories (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`, `ShadowSecurity`, `RequiresActive`). A decorator is a function by nature — these files are the only home where `export function` is the *concept*, not a stray helper. |
+| Law decorator | `lib/governance/` | `LawBinding.ts` | A decorator that binds code to the clause of law it enforces (`@law(LawClause.X)`, the typed `LawClause` ids beside it) — inert, imports `SecurityApi` alone, the gate notes a bound call for draw (`lint:laws`). Not a security concern, so not `lib/security/` (owner sign-off; standing W8). |
 
 "Pure helper functions that don't need security" is NOT a reason to
 dodge the Api pattern — Apis hold static utility methods perfectly
