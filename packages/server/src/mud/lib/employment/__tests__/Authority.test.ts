@@ -125,7 +125,7 @@ class EmployedHost extends EmployedMixin(Idea) {
 
 const ORG = '/compact/press';
 const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
-const GROUP_REF = 'managed:g-core';
+const GROUP_REF = '/test/groups/core';
 const FOUNDER_EMAIL = 'founder@example.com';
 
 function makeAvatar(playerId: string): Avatar {
@@ -155,13 +155,8 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'commons',
-      ref: GROUP_REF,
+      path: GROUP_REF,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }

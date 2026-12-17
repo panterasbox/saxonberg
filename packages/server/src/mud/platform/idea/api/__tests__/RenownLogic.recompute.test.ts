@@ -131,18 +131,18 @@ describe('RenownLogic.recompute', () => {
       subject: S,
       source: R,
       signal: { emote: 'cheer' },
-      groups: ['managed:g1'],
+      groups: ['/test/groups/g1'],
     });
     await RenownApi.append({
       subject: S,
       source: R,
       signal: { emote: 'boo' },
-      groups: ['managed:g2'],
+      groups: ['/test/groups/g2'],
     });
     await RenownApi.recompute({ full: true });
     expect(asSystem(() => RenownApi.renownOf(S, null))).toBe(0); // +1 + -1, Compact-wide
-    expect(asSystem(() => RenownApi.renownOf(S, 'managed:g1'))).toBe(1); // esteemed by the guild
-    expect(asSystem(() => RenownApi.renownOf(S, 'managed:g2'))).toBe(-1); // notorious in g2
+    expect(asSystem(() => RenownApi.renownOf(S, '/test/groups/g1'))).toBe(1); // esteemed by the guild
+    expect(asSystem(() => RenownApi.renownOf(S, '/test/groups/g2'))).toBe(-1); // notorious in g2
   });
 
   it('AC#4 re-valuing the emote re-scores; the log stays byte-identical', async () => {
@@ -162,11 +162,11 @@ describe('RenownLogic.recompute', () => {
   });
 
   it('AC#5 dropping the aggregate + replaying the log reproduces standings', async () => {
-    await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' }, groups: ['managed:g1'] });
+    await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' }, groups: ['/test/groups/g1'] });
     await RenownApi.append({ subject: S, source: R, signal: { emote: 'cheer' } });
     await RenownApi.recompute({ full: true });
     const before = asSystem(() => RenownApi.renownOf(S));
-    const beforeG1 = asSystem(() => RenownApi.renownOf(S, 'managed:g1'));
+    const beforeG1 = asSystem(() => RenownApi.renownOf(S, '/test/groups/g1'));
 
     // Drop the materialized aggregate entirely.
     stores.get('renown')?.clear();
@@ -176,7 +176,7 @@ describe('RenownLogic.recompute', () => {
     // Replay the log.
     await RenownApi.recompute({ full: true });
     expect(asSystem(() => RenownApi.renownOf(S))).toBe(before);
-    expect(asSystem(() => RenownApi.renownOf(S, 'managed:g1'))).toBe(beforeG1);
+    expect(asSystem(() => RenownApi.renownOf(S, '/test/groups/g1'))).toBe(beforeG1);
   });
 
   it('reception standing is log-saturated (1st message ≫ 1000th)', async () => {

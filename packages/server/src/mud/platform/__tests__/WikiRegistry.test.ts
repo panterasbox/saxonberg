@@ -756,41 +756,6 @@ describe('WikiNamespaceZone', () => {
   });
 });
 
-describe('bootstrap', () => {
-  it('mints exactly ONE group — moderators are its owner role', async () => {
-    const minted: string[] = [];
-    const provider = {
-      findByName: vi.fn().mockResolvedValue(null),
-    };
-    vi.spyOn(GroupApi, 'registry').mockResolvedValue({
-      managed: () => provider,
-    } as never);
-    const pm = (await import('../../../backend/PersistenceManager'))
-      .PersistenceManager.get();
-    vi.mocked(pm.save).mockImplementation(async (_c, doc) => {
-      if (typeof doc.name === 'string') minted.push(doc.name);
-      return 'gid';
-    });
-    await raw().onCreate();
-    expect(minted).toEqual(['wiki-editors']);
-  });
-
-  it('is idempotent — an existing group is left alone', async () => {
-    const provider = {
-      findByName: vi.fn().mockResolvedValue({ _id: 'g1', name: 'wiki-editors' }),
-    };
-    vi.spyOn(GroupApi, 'registry').mockResolvedValue({
-      managed: () => provider,
-    } as never);
-    const pm = (await import('../../../backend/PersistenceManager'))
-      .PersistenceManager.get();
-    const saveSpy = vi.mocked(pm.save);
-    saveSpy.mockClear();
-    await raw().onCreate();
-    expect(saveSpy).not.toHaveBeenCalled();
-  });
-});
-
 describe('revision queries', () => {
   it('latestPublished skips a trailing draft', async () => {
     const page = await create('oak', { body: 'published' });

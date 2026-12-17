@@ -558,13 +558,11 @@ async function committeeOfImpl(path: string): Promise<CommitteeView | null> {
     };
   }
   if (owner.kind !== "group") return null;
-  const groupRef = await ParcelApi.resolveOwnerRef(owner);
-  if (!groupRef) return null;
   const parcel = await ParcelApi.coveringParcelOf(path);
   return {
     kind: "group",
-    name: owner.name ?? GroupApi.parseRef(groupRef).id,
-    groupRef,
+    name: owner.path.slice(owner.path.lastIndexOf("/") + 1),
+    groupRef: owner.path,
     subdivisionPath: parcel?.getExtent() ?? "",
   };
 }

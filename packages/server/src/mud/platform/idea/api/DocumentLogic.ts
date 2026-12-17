@@ -1218,7 +1218,7 @@ async function highestKeptUnder(folder: string): Promise<number> {
 async function keptOwnerOf(parentPath: string): Promise<string> {
   const holder = await ParcelApi.ownerOf(parentPath);
   if (holder === null) return parentPath;
-  return holder.kind === 'group' ? holderKeyOf(holder) : holder.templatePath;
+  return holder.kind === 'player' || holder.kind === 'organization' ? holder.templatePath : holderKeyOf(holder);
 }
 
 /** `kind` declared `filed: kept`, or a thrown defect naming the door. */
@@ -1402,7 +1402,8 @@ async function lawsOfBillImpl(billPath: string): Promise<{ name: string; laws: s
 
 /** A titleholder as one comparable value. */
 function holderKeyOf(owner: ParcelOwner): string {
-  return owner.kind === 'group' ? `group:${owner.ref ?? ''}:${owner.name ?? ''}` : `${owner.kind}:${owner.templatePath}`;
+  if (owner.kind === 'group') return `group:${owner.path}`;
+  return owner.kind === 'office' ? `office:${owner.office}` : `${owner.kind}:${owner.templatePath}`;
 }
 
 /**

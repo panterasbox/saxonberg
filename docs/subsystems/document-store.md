@@ -174,6 +174,14 @@ it. A setting above it never reaches it (nearest setting wins).
   authority alone. Card keys `n`, `applicant`, `awaiting` (the authority
   key of every seat still waiting). Replaces the `hires` collection.
 
+- **`group`** at any path its maker holds (paths D5; [grouping.md](./grouping.md))
+  — a roll: `members` (identity paths), `admins` (absent, not empty),
+  `title`, `purpose`; card keys `members` and `admins`. Named, not
+  numbered (`fileKept(…, { leaf })`), written only by `GroupLogic` — every
+  act asks the pen at its path first; deleted by the plain `delete`, whose
+  gate is the pen. Its roster shows to the path's readers and its own
+  people. Replaces the `groups` collection.
+
 - **`bill`** at `<body>/bills/<n>` — `titled: { field: title
   }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
   fields `n`, `title`, `target`, `amends?`, `author` (an identity path,
@@ -685,6 +693,7 @@ rest all **warm** — they load, and their collections are real state.
 | ⭐⭐⭐ **`blueprints`** | **delete — derivable** — ✅ **done (paths W1)** | the only `rebuild()` in the tree; `Blueprint.find()` appeared **twice**, both inside `BlueprintCatalogue.rebuild()`. Now `warm()` derives the skeleton in memory and `Blueprint` is a plain value — nothing is stored but the curated `blueprint` documents |
 | ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** — ✅ **done (paths W1)** | the `descriptor-bank` kind (`kinds/craft/descriptor-bank.yaml`), at `<pack root>/descriptor-banks/<class>`, served per path by `DescriptorBankCatalogue` (`MagicApi.descriptorBanks()`) |
 | ⭐⭐ **`hires`** | **move — a record under its owner** — ✅ **done (paths W2)** | the `hire` kind (`filed: kept`), at `<org>/hires/<n>`, numbered per organization by the kept transport's sequencer; read by the applicant and the appointing authority alone (§ The kept transport) |
+| ⭐⭐ **`groups`** | **move — a record at its holder's path** — ✅ **done (paths W3)** | the `group` kind (`filed: kept`), at `~/groups/<name>`, `<pack root>/groups/<name>`, `/guild/moderators/members`…; its owner is the pen at its path (no stored owner, no owner role); `managed:<id>` refs are gone — a group ref is its path |
 | ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
 | ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |

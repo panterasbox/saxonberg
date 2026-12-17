@@ -83,7 +83,7 @@ beforeEach(() => {
   }) as unknown as PersistenceManager);
   vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({
     kind: 'group',
-    name: 'terminus',
+    path: '/test/groups/terminus',
   });
 
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);

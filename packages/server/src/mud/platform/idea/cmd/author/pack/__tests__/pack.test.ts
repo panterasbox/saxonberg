@@ -184,15 +184,15 @@ describe('pack — one controller per subcommand', () => {
   it('provision <packId> → PackApi.provision; prints maintainers, groups and titles', async () => {
     const provision = vi.spyOn(PackApi, 'provision').mockResolvedValue({
       packId: 'world-seed',
-      maintainers: { group: 'world-seed-maintainers', staffed: false, members: [] },
-      groups: [{ name: 'duncan-hall', members: 1 }],
+      maintainers: { group: '/world-seed/groups/maintainers', staffed: false, members: [] },
+      groups: [{ path: '/studio/eternal/duncan-hall/groups/staff', members: 1 }],
       titles: [{ extent: '/studio/eternal/duncan-hall', holder: "group 'duncan-hall'", outcome: 'held' }],
     });
     await run({ subcommand: 'provision', packId: 'world-seed' });
     expect(provision).toHaveBeenCalledWith('world-seed');
     const out = told.join('\n');
     expect(out).toContain('UNSTAFFED');
-    expect(out).toContain('duncan-hall (1 member(s))');
+    expect(out).toContain('/studio/eternal/duncan-hall/groups/staff (1 member(s))');
     expect(out).toContain("/studio/eternal/duncan-hall — group 'duncan-hall' [held]");
     await run({ subcommand: 'provision' });
     rejected('pack-required');

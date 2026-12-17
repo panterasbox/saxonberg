@@ -151,7 +151,7 @@ function seedParcel(extent: string, landUse: string | null): void {
     _id: `seed-${++idCounter}`,
     extent,
     zonePath: extent,
-    owner: { kind: 'group', name: 'hinkley-hills' },
+    owner: { kind: 'group', path: '/world/terminus/groups/hinkley-hills' },
     parentParcel: null,
     grants: [],
     allowance: null,

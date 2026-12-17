@@ -148,7 +148,7 @@ suite('9–11 · ⭐ the new part — anonymity is a channel setting', () => {
     // A cohort you were added to BY NAME has no anonymity to grant —
     // which is a reason to ignore the flag, not to refuse the message.
     const result = await bar.cmd('chat dm-nonesuch --anon hello');
-    expect(plain(await result.said())).toMatch(/shows who is speaking|No channel|No subject you can read/i);
+    expect(plain(await result.said())).toMatch(/shows who is speaking|No channel|There is no subject called/i);
   });
 });
 

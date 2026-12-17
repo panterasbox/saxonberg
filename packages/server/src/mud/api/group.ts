@@ -1,5 +1,6 @@
 /**
- * GroupApi — thin facade over the GroupRegistry singleton.
+ * GroupApi — the grouping facade: a group kept at a path (paths D5 — the
+ * pen at the path is its owner), and the providers' groups by ref.
  *
  * Stable caller-facing surface for chat's audience computation, the
  * group-DM-to-channel promotion path, and future consumers
@@ -16,16 +17,23 @@ import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type {
   GroupRef,
+  GroupRole,
   GroupChangeHandle,
   GroupChangeListener,
 } from '../lib/social/GroupProvider';
-import type { GroupRole, Group, GroupOwner } from '../lib/social/Group';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type GroupRegistry from '../platform/idea/registry/GroupRegistry';
-import { GroupLogic } from '../platform/idea/api/GroupLogic';
+import {
+  GroupLogic,
+  type GroupAct,
+  type GroupHeld,
+  type GroupListing,
+} from '../platform/idea/api/GroupLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+
+export type { GroupAct, GroupHeld, GroupListing };
 
 const LOGIC_PATH = '/platform/idea/api/group';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -44,20 +52,73 @@ function logic(): GroupLogic {
   );
 }
 
+/**
+ * Who writes a group's roll without the `group` verb: the content
+ * installer (a pack's authored members, `pack staff`), the access registry
+ * (the wizard and archwizard axis groups, through `wizard grant|revoke`) and
+ * the employment logic (admission through a guild's ad adds the member to
+ * its roll, paths D7) and the wire harness's purge.
+ */
+const ROLL_WRITERS = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
+  SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'),
+  SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+  // The wire harness's purge takes a run's characters off every roll.
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+);
+
+/** Who files a group the verb did not make: the installer and the access registry's axis groups. */
+const GROUP_MAKERS = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
+  SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'),
+);
+
 export class GroupApi {
+  /**
+   * The members of the group `ref` names who are in the world. A ref that
+   * starts `/` is a group at that path (paths D5); any other is a
+   * provider's (`mql:` · `contacts:` · `party:`).
+   */
   static async membersOf(ref: GroupRef): Promise<Stuff[]> {
     return logic().membersOf(ref);
   }
 
-  static async roleOf(
-    playerId: string,
-    ref: GroupRef
-  ): Promise<GroupRole | null> {
-    return logic().roleOf(playerId, ref);
+  /**
+   * ⭐ Everyone on the group at `path` — identity paths, in the world or
+   * not. The durable roll a vote counts and a report sizes; empty for no
+   * group there.
+   */
+  static async rollOf(path: string): Promise<string[]> {
+    return logic().rollOf(path);
   }
 
-  static async isMember(playerId: string, ref: GroupRef): Promise<boolean> {
-    return logic().isMember(playerId, ref);
+  /** `memberKey`'s role in the group `ref` names: `admin` · `member` (a party's captain answers `owner`) · null. */
+  static async roleOf(
+    memberKey: string,
+    ref: GroupRef
+  ): Promise<GroupRole | null> {
+    return logic().roleOf(memberKey, ref);
+  }
+
+  /** Is `memberKey` (an identity path) on the group `ref` names? */
+  static async isMember(memberKey: string, ref: GroupRef): Promise<boolean> {
+    return logic().isMember(memberKey, ref);
+  }
+
+  /**
+   * What a line calls the group at `path` — its title (`the Moderators'
+   * Guild`), else its path's leaf. Who is on it is not told.
+   */
+  static async nameOf(path: string): Promise<string> {
+    return logic().nameOf(path);
+  }
+
+  /**
+   * Every group kept at a path whose roster lists one of `keys` (a person's
+   * characters, for the account-wide match — paths D5), by path, each once.
+   */
+  static async groupsOf(keys: readonly string[]): Promise<GroupListing[]> {
+    return logic().groupsOf(keys);
   }
 
   static async onMembershipChange(
@@ -68,9 +129,9 @@ export class GroupApi {
   }
 
   /**
-   * Parse a `GroupRef` into `{ source, id }`. The source is the
-   * segment before the first colon; the id is everything after.
-   * Pure string parse — no registry access.
+   * Parse a `GroupRef` into `{ source, id }`: a path is `{ source: '/',
+   * id: <the path> }`; anything else is split at its first colon. Pure
+   * string parse — no registry access.
    */
   static parseRef(ref: GroupRef): { source: string; id: string } {
     return logic().parseRef(ref);
@@ -86,43 +147,110 @@ export class GroupApi {
   }
 
   /**
-   * Does `actor` own `group`? A plain owner matches the actor's
-   * templatePath; an `office:<key>` owner resolves through
-   * `CompactApi.holdsOffice` on read (the vacancy rule included), so a
-   * seat handoff transfers the group with no data migration. The one
-   * ownership resolution — every owner gate routes through it.
+   * Find-or-file the group at `path` (the installer's `requires.groups`
+   * seam, and the access registry's axis groups). An existing group is
+   * FOUND and never changed; a missing one is filed empty, with `init`'s
+   * title and purpose. Who holds it is title over its path, granted by the
+   * caller — never this. Returns the ref (the path) and whether it was made.
    */
-  static async ownsGroup(actor: Stuff, group: Group): Promise<boolean> {
-    return logic().ownsGroup(actor, group);
-  }
-
-  /**
-   * Find-or-mint a managed group by name (content-packs wave 3 — the
-   * installer's `requires.groups` seam). An existing name is FOUND and
-   * never re-owned (adopt-by-name); a missing one is minted with `owner`.
-   * Never touches members. Returns the ref and whether it was created.
-   */
+  @CallSecurity(GROUP_MAKERS)
   static async ensureGroup(
-    name: string,
-    owner: GroupOwner,
+    path: string,
+    init: { title?: string; purpose?: string } = {},
   ): Promise<{ ref: GroupRef; created: boolean }> {
-    return logic().ensureGroup(name, owner);
+    return logic().ensureGroup(path, init);
   }
 
   /**
-   * Ensure `memberKey` (an identity path) holds `role` in the group at
-   * `ref` — the `group add` write shape (add + save + fireChange), reached
-   * only from the content installer (a pack's authored NPC memberships
-   * under its own claims, and `pack staff`). Idempotent: false when the
-   * member was already present. Gated to `PackLogic`'s caller chain.
+   * Ensure `memberKey` (an identity path) is on the group at `path` — as an
+   * `admin` too when asked. Idempotent: false when nothing changed.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'))
+  @CallSecurity(ROLL_WRITERS)
   static async ensureMember(
-    ref: GroupRef,
+    path: string,
     memberKey: string,
-    role: GroupRole,
+    role: 'admin' | 'member',
   ): Promise<boolean> {
-    return logic().ensureMember(ref, memberKey, role);
+    return logic().ensureMember(path, memberKey, role);
+  }
+
+  /** Take `memberKey` off the group at `path`. False when they were not on it. */
+  @CallSecurity(ROLL_WRITERS)
+  static async dropMember(path: string, memberKey: string): Promise<boolean> {
+    return logic().dropMember(path, memberKey);
+  }
+
+  /**
+   * TEST-ONLY: put `memberKey` on the group at `path` (filing it when
+   * absent) — the write `group add` makes, for the wire harness's
+   * `wizard` / `committees:` login options, which stage a seat before any
+   * pen holder is in the world (wizard-axis D13).
+   */
+  @TestOnly('Put a player on a group with `group add <group> <person>` as whoever holds its pen.')
+  static async ensureMemberForTest(path: string, memberKey: string, role: 'admin' | 'member'): Promise<boolean> {
+    await logic().ensureGroup(path, {});
+    return logic().ensureMember(path, memberKey, role);
+  }
+
+  /* ── the `group` verb: the acting person from the context, the pen asked at the act ── */
+
+  /**
+   * The group a person typed — a path (`~/…` is their home), or the
+   * shortest trailing part that names one of theirs (a bare name is their
+   * own `~/groups/<name>` first). Refused by its row when none or several.
+   */
+  static async named(typed: string): Promise<GroupAct<{ path: string }>> {
+    return logic().named(typed);
+  }
+
+  /**
+   * Make a group: a bare name at `~/groups/<name>`, or a path where the
+   * acting person holds the pen. Its maker is its first member; its holder is
+   * whoever holds the pen there.
+   */
+  static async make(typed: string): Promise<GroupAct<{ path: string; shown: string }>> {
+    return logic().make(typed);
+  }
+
+  /** Put `person` on the group at `path` — the pen's, or an admin's, to do. Players only. */
+  static async add(path: string, person: Stuff): Promise<GroupAct<{ person: string; group: string }>> {
+    return logic().add(path, person);
+  }
+
+  /** Take the member a person typed off the group at `path` — the pen's, or an admin's, to do. */
+  static async remove(path: string, typedMember: string): Promise<GroupAct<{ person: string; group: string }>> {
+    return logic().remove(path, typedMember);
+  }
+
+  /** Make a member an `admin` or a plain `member` — the pen's alone. `owner` is refused: the pen is the owner. */
+  static async setRole(
+    path: string,
+    typedMember: string,
+    role: string,
+  ): Promise<GroupAct<{ person: string; group: string; role: string }>> {
+    return logic().setRole(path, typedMember, role);
+  }
+
+  /** The roster of the group at `path`, for whoever may read it: the path's readers and the group's own people. */
+  static async roster(
+    path: string,
+  ): Promise<GroupAct<{ shown: string; name: string; members: string[]; admins: string[] }>> {
+    return logic().roster(path);
+  }
+
+  /** Disband the group at `path` — the pen's to do. */
+  static async disband(path: string): Promise<GroupAct<{ shown: string }>> {
+    return logic().disband(path);
+  }
+
+  /** Move the group at `path` to the sibling `newName` — the pen's to do at both ends. */
+  static async rename(path: string, newName: string): Promise<GroupAct<{ from: string; to: string }>> {
+    return logic().rename(path, newName);
+  }
+
+  /** The groups the acting person is on, an admin of, or holds at their home — by path, with their role. */
+  static async mine(): Promise<GroupHeld[]> {
+    return logic().mine();
   }
 }
 

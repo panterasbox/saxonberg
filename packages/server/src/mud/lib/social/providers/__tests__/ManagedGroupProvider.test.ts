@@ -1,83 +1,46 @@
 /**
- * Tests for `ManagedGroupProvider.findByName` — the by-name lookup
- * helper used by the AccessRegistry's bootstrap seeding to find
- * well-known groups (`'lounge'`, `'lounge'`, `'wizards'`) without
- * threading their `_id`s.
+ * `ManagedGroupProvider` — the change listeners of the groups kept at paths
+ * (paths D5): a listener hears its own group's changes and no other's, a
+ * cancelled one hears nothing, and one that throws is logged and never
+ * stops the others (#265's catch).
  */
 
-import "../../../../../test-bootstrap";
-import { withSaveMany } from '../../../persistence/__tests__/pm-fake';
-import { EXIT_KIND_TEST_ROWS } from '../../../../../mud/lib/security/__tests__/test-setup';
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import '../../../../../test-bootstrap';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { ManagedGroupProvider } from '../ManagedGroupProvider';
-import { Group } from '../../Group';
-import { PersistenceManager, Collections } from '../../../../../backend/PersistenceManager';
 
-interface Doc extends Record<string, unknown> {
-  _id?: string;
-  name?: string;
-}
+afterEach(() => vi.restoreAllMocks());
 
-function installInMemoryStore(initial: Doc[] = []): Doc[] {
-  // ⭐ Every exit is a clone of a kind row and every boundary's anchor
-  // pair is a clone too, so a store with no rows cannot build one.
-  const store: Doc[] = [...(EXIT_KIND_TEST_ROWS as unknown as Doc[]), ...initial].map(
-    (d, i) => ({ ...d, _id: String(i + 1) }),
-  );
-
-  const save = vi.fn(async (_collection: string, doc: Doc) => {
-    const copy = { ...doc };
-    if (copy._id) {
-      const idx = store.findIndex((d) => d._id === copy._id);
-      if (idx >= 0) store[idx] = copy;
-      else store.push(copy);
-      return copy._id!;
-    }
-    copy._id = String(store.length + 1);
-    store.push(copy);
-    return copy._id;
+describe('ManagedGroupProvider', () => {
+  it('tells only the listeners of the group that changed', () => {
+    const p = new ManagedGroupProvider();
+    const a = vi.fn();
+    const b = vi.fn();
+    p.onChange('/home/a/groups/x', a);
+    p.onChange('/home/a/groups/y', b);
+    p.fireChange('/home/a/groups/x');
+    expect(a).toHaveBeenCalledTimes(1);
+    expect(b).not.toHaveBeenCalled();
   });
 
-  const find = vi.fn(async (collection: string, query: Record<string, unknown>) => {
-    if (collection !== Collections.Groups) return [];
-    if (typeof query.name === 'string') {
-      return store.filter((d) => d.name === query.name);
-    }
-    return store.slice();
+  it('a cancelled listener hears nothing', () => {
+    const p = new ManagedGroupProvider();
+    const a = vi.fn();
+    p.onChange('/g', a).cancel();
+    p.fireChange('/g');
+    expect(a).not.toHaveBeenCalled();
   });
 
-  vi.spyOn(PersistenceManager, 'get').mockReturnValue(withSaveMany({
-    save,
-    find,
-  }) as unknown as PersistenceManager);
-
-  return store;
-}
-
-describe('ManagedGroupProvider.findByName', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('returns null when no group matches', async () => {
-    installInMemoryStore([]);
-    const provider = new ManagedGroupProvider();
-    expect(await provider.findByName('nonexistent')).toBeNull();
-  });
-
-  it('returns the group when one matches', async () => {
-    installInMemoryStore([
-      {
-        name: 'lounge',
-        owner: { kind: 'system' },
-        memberIds: [],
-        memberRoles: [],
-      },
-    ]);
-    const provider = new ManagedGroupProvider();
-    const found = await provider.findByName('lounge');
-    expect(found).not.toBeNull();
-    expect(found).toBeInstanceOf(Group);
-    expect(found!.name).toBe('lounge');
+  it('a listener that throws is logged and the others still hear', () => {
+    const p = new ManagedGroupProvider();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const after = vi.fn();
+    p.onChange('/g', () => {
+      throw new Error('boom');
+    });
+    p.onChange('/g', after);
+    p.fireChange('/g');
+    expect(after).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith('ManagedGroupProvider: change listener threw:', expect.any(Error));
   });
 });

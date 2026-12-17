@@ -484,8 +484,8 @@ describe('⭐ every roll through one door — VoteApi.rollOf (bodies W10, D124, 
     expect(roll.map((m) => m.scalar)).toEqual([1, 1]);
   });
 
-  it('a group roll reads a stored group only; a holder roll that claims standing is a defect', async () => {
-    await expect(asFloor(null, () => VoteApi.rollOf({ source: { kind: 'group', group: 'party:7' }, weighs: 'heads' }))).rejects.toThrow(/not a stored group/);
+  it('a group roll reads a group kept at a path only; a holder roll that claims standing is a defect', async () => {
+    await expect(asFloor(null, () => VoteApi.rollOf({ source: { kind: 'group', group: 'party:7' }, weighs: 'heads' }))).rejects.toThrow(/not a group kept at a path/);
     await expect(asFloor(null, () => VoteApi.rollOf({ ...seat, weighs: 'standing' }))).rejects.toThrow(/by heads/);
   });
 

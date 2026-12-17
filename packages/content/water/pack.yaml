@@ -14,8 +14,8 @@ description: >-
   the Kestrel alone belongs to Terminus.
 requires:
   groups:
-    - name: water
+    - path: /system/water/groups/water
       purpose: the water pack's own body — the watershed's works
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/water, holder: { group: water } }
+    - { extent: /system/water, holder: { group: /system/water/groups/water } }

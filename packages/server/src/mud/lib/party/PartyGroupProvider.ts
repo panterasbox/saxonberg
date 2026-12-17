@@ -4,7 +4,7 @@
  * / contacts providers are the other three). This is how party chat and
  * the grouping facade read party membership without the party ever
  * minting a managed `Group`: a `party:<path>` `GroupRef` flows through
- * `GroupApi` exactly like `managed:<id>`, but the members come from the
+ * `GroupApi` exactly like a group's path, but the members come from the
  * `Party` Idea, not a `groups` row.
  *
  * Stateless: the party id in a `party:<path>` ref IS the party Idea's
@@ -21,7 +21,7 @@ import type {
   GroupChangeHandle,
   GroupChangeListener,
 } from "../social/GroupProvider";
-import type { GroupRole } from "../social/Group";
+import type { GroupRole } from "../social/GroupProvider";
 import { StuffApi } from "../../api/stuff";
 import { PlayerApi } from "../../api/player";
 import { Party } from "../../platform/idea/Party";

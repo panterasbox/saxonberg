@@ -6,7 +6,7 @@
  *
  * 1. the before number: the lounge bench on master's code, a committed baseline;
  * 2. a speaker's reception counts each listener once per game day;
- * 3. renown within a shared party and a shared managed group;
+ * 3. renown within a shared party and a shared group (kept at the maker's ~/groups);
  * 4. recall by part of a word and by every word, owner-only;
  * 5. a moderator's removal reaches every listener's recall;
  * 6. a restart reads recall and standing back, and the day's window holds;
@@ -341,7 +341,7 @@ suite('audience-shaped writes — the blocking drive', () => {
     }
   }, 600_000);
 
-  it('step 3 [short · staged] — renown within a shared party and a shared managed group is above zero; a stranger records no group', async () => {
+  it('step 3 [short · staged] — renown within a shared party and a shared group (kept at the maker's ~/groups) is above zero; a stranger records no group', async () => {
     const p = await enter(uniqueHandle('aw-p'));
     const q = await enter(uniqueHandle('aw-q'));
     const r = await enter(uniqueHandle('aw-r'));
@@ -366,19 +366,19 @@ suite('audience-shaped writes — the blocking drive', () => {
     );
     const groupsOf = (who: Player): string[] => (rows.find((row) => row.source === who.id)?.groups as string[] | undefined) ?? ['(no row)'];
     expect(groupsOf(q).some((g) => g.startsWith('party:')), `Q's row: ${JSON.stringify(groupsOf(q))}`).toBe(true);
-    expect(groupsOf(r).some((g) => g.startsWith('managed:')), `R's row: ${JSON.stringify(groupsOf(r))}`).toBe(true);
+    expect(groupsOf(r).some((g) => g.startsWith('/home/')), `R's row: ${JSON.stringify(groupsOf(r))}`).toBe(true);
     expect(groupsOf(x), "the stranger's row").toEqual([]);
 
     // The pass (every 60 real seconds) folds them into standing by scope.
     const standing = await until(
       () => storedRows('renown', { subject: p.id }),
-      (v) => v.some((row) => String(row.scope).startsWith('party:')) && v.some((row) => String(row.scope).startsWith('managed:')),
+      (v) => v.some((row) => String(row.scope).startsWith('party:')) && v.some((row) => String(row.scope).startsWith('/home/')),
       150_000,
     );
     const scoped = (prefix: string): number => Number(standing.find((row) => String(row.scope).startsWith(prefix))?.value ?? 0);
     expect(scoped('party:'), "P's renown within the party").toBeGreaterThan(0);
-    expect(scoped('managed:'), "P's renown within the guild").toBeGreaterThan(0);
-    note(`step 3: party ${scoped('party:').toFixed(3)}, guild ${scoped('managed:').toFixed(3)}; the stranger's reception names no group`);
+    expect(scoped('/home/'), "P's renown within the guild").toBeGreaterThan(0);
+    note(`step 3: party ${scoped('party:').toFixed(3)}, guild ${scoped('/home/').toFixed(3)}; the stranger's reception names no group`);
     for (const who of [p, q, r, x]) who.s.close();
   }, 600_000);
 

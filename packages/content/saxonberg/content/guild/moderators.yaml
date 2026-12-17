@@ -55,6 +55,9 @@ data:
       label: a member of the guild
       wageRate: 0
       membership: true
+      # ⭐ The roll (paths D7): admission adds the member to this group, the
+      # one the guild's house counts — the hire records how they came in.
+      roll: /guild/moderators/members
       hiring: reviewed
       ads: [/world/saxonberg/ads/moderators-guild]
       hiredBy:

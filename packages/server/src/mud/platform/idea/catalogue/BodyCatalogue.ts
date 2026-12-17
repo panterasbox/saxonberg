@@ -108,18 +108,18 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
 
   /**
    * A house's roll (D126): exactly one of `{ stock }`, `{ position: <key> }`
-   * (a seat of the organization holding the body's path) or `{ group: true }`
-   * (the group holding it). That the holder is of the kind the roll needs is
+   * (a seat of the organization holding the body's path) or `{ group: <path> }`
+   * (the group kept at that path, under the body's own). That the holder is of the kind the roll needs is
    * asked where title is known — when the floor reads the body.
    */
   private roll(raw: unknown, where: string, bad: (why: string) => never): BodyRoll {
-    const form = `${where}: roll must be one of { stock: ${Object.keys(CHAMBER_OF_STOCK).join(' | ')} }, { position: <seat key> }, { group: true }`;
+    const form = `${where}: roll must be one of { stock: ${Object.keys(CHAMBER_OF_STOCK).join(' | ')} }, { position: <seat key> }, { group: <a group path under the body> }`;
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad(form);
     const r = raw as Record<string, unknown>;
     if (Object.keys(r).length !== 1) return bad(form);
     if (typeof r.stock === 'string' && r.stock in CHAMBER_OF_STOCK) return { kind: 'stock', stock: r.stock as Stock };
     if (typeof r.position === 'string' && SLUG.test(r.position)) return { kind: 'position', position: r.position };
-    if (r.group === true) return { kind: 'group' };
+    if (typeof r.group === 'string' && r.group.startsWith('/')) return { kind: 'group', group: r.group };
     return bad(form);
   }
 

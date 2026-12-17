@@ -85,7 +85,7 @@ import { installKeptFake } from '../../lib/document/__tests__/kept-fake';
 const PRESS = '/compact/press';
 const PRESS_FEED = '/compact/press/feed';
 const DIRECTOR = 'communications-director';
-const CORE_GROUP = 'managed:g-compact-holders';
+const CORE_GROUP = '/test/groups/compact-holders';
 const FOUNDER_EMAIL = 'founder@example.com';
 
 interface Doc extends Record<string, unknown> {
@@ -170,13 +170,8 @@ function installEmptyCoreTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'compact-holders',
-      ref: CORE_GROUP,
+      path: CORE_GROUP,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
   vi.spyOn(GroupApi, 'isMember').mockResolvedValue(false);

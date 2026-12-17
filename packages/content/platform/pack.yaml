@@ -15,17 +15,22 @@ maintainers: { organization: /compact/executive }
 
 requires:
   groups:
-    # The encyclopedia's ONE managed group: `editors` is membership, the
-    # `moderators` rung is the owner role. Ships EMPTY — the `anyone` floor
-    # on /wiki is a zone field, not a group. Found by name on a world that
-    # already has it.
-    - name: wiki-editors
-      purpose: the encyclopedia's editors (members) and moderators (owner role)
+    # The encyclopedia's ONE group (paths D5): its members are the editors;
+    # its moderators are whoever holds the pen at the group's own path (the
+    # executive, its maintainers — the owner role is retired). Ships EMPTY —
+    # the `anyone` floor on /wiki is a zone field, not a group. Found at its
+    # path on a world that already has it. (The wizard and archwizard axis
+    # groups beside it, `/platform/groups/{wizards,archwizards}`, are the
+    # access registry's and are not declared here.)
+    - path: /platform/groups/wiki-editors
+      purpose: the encyclopedia's editors (members); its moderators hold the pen at its path
     # The soul committee — holds the emote extent (D2b; the `expression`
-    # pack claims /expression for it). PM-owned: the seat appoints.
-    - name: soul
+    # pack claims /expression for it). A Compact committee, at
+    # /compact/committees/ (paths D6); its pen is the Prime Minister's
+    # office: the seat appoints.
+    - path: /compact/committees/soul
       purpose: the soul committee — holds the emote extent
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   # There is no implicit root claim: every extent the platform holds is
   # listed. Every one is held by the executive unless said otherwise.
   title:
@@ -46,7 +51,7 @@ requires:
     # every premises under this parcel is billed to `/compact/treasury`
     # (`powerPayer`, inherited down the walk — energy.md § who pays).
     - { extent: /world/saxonberg, powerPayer: /compact/treasury }
-    - { extent: /wiki, holder: { group: wiki-editors } }   # kept — the same holder as before
+    - { extent: /wiki, holder: { group: /platform/groups/wiki-editors } }   # kept — the same holder as before
     # /ops — the platform's operations: every pen outside the game (an
     # account, a key, a bucket) as a titled document, held by the Prime
     # Minister's seat like every unheld claim (archive D17). Read only by

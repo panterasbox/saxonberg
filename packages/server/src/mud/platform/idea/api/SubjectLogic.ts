@@ -141,7 +141,11 @@ export class SubjectLogic extends ApiLogic {
     const filtered = ModerationApi.hostFilterRefusal(leaf);
     if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts ?? {} };
     await DocumentApi.save(path, SUBJECT_KIND, { title: leaf, surfaces: {} });
-    return { ok: true, reason: await madeReason(actor, path), facts: { path }, path };
+    const reason = await madeReason(actor, path);
+    // ⭐ Your home's subject as you read it — `~/stargazers` (paths W3's transcript).
+    const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
+    const shown = reason === 'subject-made-home' && home !== null ? `~${path.slice(home.length)}` : path;
+    return { ok: true, reason, facts: { path: shown }, path };
   }
 
   /** See {@link SubjectApi.light}. */

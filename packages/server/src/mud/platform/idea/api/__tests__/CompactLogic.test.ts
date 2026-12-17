@@ -29,7 +29,7 @@ import {
 
 /** The committee's channel: a subject at `/compact/committees/<name>` (floor G2). */
 const CHANNEL = "/compact/committees/terminus";
-const GROUP_REF = "managed:g-terminus";
+const GROUP_REF = "/test/groups/terminus";
 
 function makeAvatar(playerId: string): Avatar {
   const av = makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${playerId}`);
@@ -43,18 +43,12 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, "ownerOf").mockImplementation(
     async (path: string): Promise<ParcelOwner | null> => {
       if (path.startsWith("/world/terminus")) {
-        return { kind: "group", name: "terminus", ref: GROUP_REF };
+        return { kind: "group", path: GROUP_REF };
       }
       if (path.startsWith("/home/alice")) {
         return { kind: "player", templatePath: "/home/alice" };
       }
       return null;
-    }
-  );
-  vi.spyOn(ParcelApi, "resolveOwnerRef").mockImplementation(
-    async (owner: ParcelOwner) => {
-      if (owner.kind !== "group") return null;
-      return owner.ref ?? `managed:g-${owner.name}`;
     }
   );
   vi.spyOn(ParcelApi, "coveringParcelOf").mockImplementation(

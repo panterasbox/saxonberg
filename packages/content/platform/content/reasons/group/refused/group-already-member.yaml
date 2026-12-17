@@ -1,0 +1,6 @@
+# `group add` naming someone already on it (paths D5; worded by the build, G10).
+topic: shell.error
+facts:
+  person: text
+  group: text
+says: "{{ person }} is already a member of {{ group }}."

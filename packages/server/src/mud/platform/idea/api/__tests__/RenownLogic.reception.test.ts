@@ -293,23 +293,23 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
   };
 
   it('two players in one managed group listed by playerId: the managed ref', async () => {
-    const g = { ref: 'managed:g1', name: 'Wrens', memberIds: ['p-spk', 'p-lis'] };
+    const g = { ref: '/test/groups/g1', name: 'Wrens', memberIds: ['p-spk', 'p-lis'] };
     body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [g] });
     body({ stuffId: 's-lis', identity: LIS, playerId: 'p-lis', groups: [g] });
     await bootRenown();
     utterance('c1', 's-lis');
     await flush();
-    expect(await groupsOf(LIS)).toEqual(['managed:g1']);
+    expect(await groupsOf(LIS)).toEqual(['/test/groups/g1']);
   });
 
   it('listed by identity path: the managed ref too', async () => {
-    const g = { ref: 'managed:g2', name: 'Guild', memberIds: [SPK, LIS] };
+    const g = { ref: '/test/groups/g2', name: 'Guild', memberIds: [SPK, LIS] };
     body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [g] });
     body({ stuffId: 's-lis', identity: LIS, playerId: 'p-lis', groups: [g] });
     await bootRenown();
     utterance('c1', 's-lis');
     await flush();
-    expect(await groupsOf(LIS)).toEqual(['managed:g2']);
+    expect(await groupsOf(LIS)).toEqual(['/test/groups/g2']);
   });
 
   it('two members of one active party: the party ref', async () => {
@@ -334,8 +334,8 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
   });
 
   it('no shared group: none', async () => {
-    body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [{ ref: 'managed:g3', name: 'A', memberIds: ['p-spk'] }] });
-    body({ stuffId: 's-lis', identity: LIS, playerId: 'p-lis', groups: [{ ref: 'managed:g4', name: 'B', memberIds: ['p-lis'] }] });
+    body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [{ ref: '/test/groups/g3', name: 'A', memberIds: ['p-spk'] }] });
+    body({ stuffId: 's-lis', identity: LIS, playerId: 'p-lis', groups: [{ ref: '/test/groups/g4', name: 'B', memberIds: ['p-lis'] }] });
     await bootRenown();
     utterance('c1', 's-lis');
     await flush();
@@ -344,16 +344,16 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
 
   it("an NPC listener in a player's group: the ref, read from the player's side", async () => {
     const NPC = '/test/somewhere/agent/remy';
-    body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [{ ref: 'managed:g5', name: 'Staff', memberIds: ['p-spk', NPC] }] });
+    body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [{ ref: '/test/groups/g5', name: 'Staff', memberIds: ['p-spk', NPC] }] });
     body({ stuffId: 's-npc', identity: NPC });
     await bootRenown();
     utterance('c1', 's-npc');
     await flush();
-    expect(await groupsOf(NPC)).toEqual(['managed:g5']);
+    expect(await groupsOf(NPC)).toEqual(['/test/groups/g5']);
   });
 
   it('a reaction takes the same path', async () => {
-    const g = { ref: 'managed:g6', name: 'Wrens', memberIds: ['p-spk', 'p-lis'] };
+    const g = { ref: '/test/groups/g6', name: 'Wrens', memberIds: ['p-spk', 'p-lis'] };
     body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [g] });
     body({ stuffId: 's-lis', identity: LIS, playerId: 'p-lis', groups: [g] });
     await bootRenown();
@@ -363,7 +363,7 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
       }),
     );
     await flush();
-    expect(await groupsOf(LIS)).toEqual(['managed:g6']);
+    expect(await groupsOf(LIS)).toEqual(['/test/groups/g6']);
   });
 
   it('no group lookup reaches the database', async () => {

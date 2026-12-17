@@ -1,0 +1,6 @@
+# A group's name that cannot be one segment of a path (paths D5; worded
+# by the build, G10).
+topic: shell.error
+facts:
+  name: text
+says: "A group's name is lower-case letters, digits and hyphens — {{ name }} is not one."

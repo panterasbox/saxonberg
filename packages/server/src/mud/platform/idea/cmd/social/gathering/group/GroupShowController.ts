@@ -1,23 +1,25 @@
 /**
- * GroupShowController — `group show <name>`: the roster and who owns it (over {@link GroupControllerBase}).
+ * GroupShowController — `group show <group>`: its roster, to the path's
+ * readers and the group's own people (over {@link GroupControllerBase}).
  */
 
 import type { CommandContext } from '../../../../../../api/command';
-import { Mml } from '../../../../../../api/mml';
-import { Group } from '../../../../../../lib/social/Group';
+import { GroupApi } from '../../../../../../api/group';
+import { GrammarApi } from '../../../../../../api/grammar';
+import type { ReasonLine } from '../../../../../../lib/command/CommandController';
 import { GroupControllerBase, type GroupModel } from './GroupControllerBase';
 
 export default class GroupShowController extends GroupControllerBase {
   async execute(model: GroupModel, context: CommandContext): Promise<void> {
-    if (!this.avatarOf(context)) return;
-    const name = (model.name ?? '').trim();
-    if (!name) return this.fail(context, 'group name required', 'name-required');
-    const g = await this.findGroupByName(name);
-    if (!g) return this.fail(context, `No group '${name}'.`, 'no-such-group');
-    const lines = [`Group '${name}' (owner: ${await this.describeOwner(g)}):`];
-    for (let i = 0; i < g.memberIds.length; i++) {
-      lines.push(`  ${g.memberIds[i]}  [${g.memberRoles[i]}]`);
-    }
-    this.send(context, Mml.fromMarkup(`\n${lines.join('\n')}\n`));
+    const path = await this.groupNamed(context, model.name);
+    if (path === null) return;
+    const roster = await GroupApi.roster(path);
+    if (!roster.ok) return this.refuse(context, roster);
+    const { shown, name, members, admins } = roster.facts;
+    const lines: ReasonLine[] = [
+      { reason: 'group-shown', facts: { path: shown, name, count: members.length, members: GrammarApi.joinList(members) } },
+    ];
+    if (admins.length > 0) lines.push({ reason: 'group-shown-admins', facts: { admins: GrammarApi.joinList(admins) } });
+    return this.sayRows(context, lines);
   }
 }

@@ -44,6 +44,7 @@ import { CompactApi } from '../../../api/compact';
 import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
+import { GroupApi } from '../../../api/group';
 import { PersistableApi } from '../../../api/persistable';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -2924,6 +2925,14 @@ export class EmploymentLogic extends ApiLogic {
     if (hired === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
     const membership = position?.membership === true;
     const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
+    // ⭐ One roll (paths D7): admission to a membership seat that names its
+    // roll puts the member on that group — the group the guild's house
+    // counts. The hire above is the record of how they came in.
+    const roll = membership ? position?.roll : undefined;
+    const member = actor.getIdentityPath() ?? '';
+    if (roll !== undefined && PlayerApi.isAvatarIdentityPath(member)) {
+      await GroupApi.ensureMember(roll, member, 'member');
+    }
     // What the seat's issuers handed over, told AFTER the admission notice
     // (G-W11a) — to the holder's live body; an absent holder finds it in
     // hand, so their body is captured now with the paper in it (a resident

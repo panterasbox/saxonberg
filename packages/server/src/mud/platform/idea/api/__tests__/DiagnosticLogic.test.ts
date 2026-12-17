@@ -227,15 +227,13 @@ describe('DiagnosticApi.list', () => {
     await DiagnosticApi.record({ path: null, channel: 'pack.lounge', message: 'conflict' });
     vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue([]);
     vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({
-      maintainers: { group: 'lounge' },
+      maintainers: { group: '/test/groups/lounge' },
       staffed: true,
       fallback: { organization: '/compact/executive' },
     });
-    const registry = { managed: () => ({ findByName: async () => ({ _id: 'g-lounge' }) }) };
-    vi.spyOn(GroupApi, 'registry').mockResolvedValue(registry as never);
     const member = vi.spyOn(GroupApi, 'isMember').mockResolvedValue(true);
     expect((await DiagnosticApi.list({ source: 'runtime' })).map((r) => r.channel)).toEqual(['pack.lounge']);
-    expect(member).toHaveBeenCalledWith('/platform/agent/Avatar/alice', 'managed:g-lounge');
+    expect(member).toHaveBeenCalledWith('/platform/agent/Avatar/alice', '/test/groups/lounge');
     member.mockResolvedValue(false);
     expect(await DiagnosticApi.list({ source: 'runtime' })).toEqual([]);
   });

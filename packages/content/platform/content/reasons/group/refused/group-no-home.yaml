@@ -1,0 +1,4 @@
+# `group make <name>` by someone with no home to keep it in (paths D5;
+# worded by the build, G10).
+topic: shell.error
+says: "You have no home to keep a group in. Give a path where you hold the pen."

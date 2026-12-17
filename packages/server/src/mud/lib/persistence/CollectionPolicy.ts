@@ -98,7 +98,6 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.ForumEvents]: { verb: 'refuse' },
   [Collections.ForumVotes]: { verb: 'refuse' },
   [Collections.GoogleProfiles]: { verb: 'refuse' },
-  [Collections.Groups]: { verb: 'refuse' },
   [Collections.HolderSnapshots]: { verb: 'pass' },
   [Collections.KickProfiles]: { verb: 'refuse' },
   [Collections.Labor]: { verb: 'shadow', mode: 'skip' },

@@ -1,0 +1,7 @@
+# `group add <group> <person>` (paths D5) — the requirements' transcript:
+# "Bob is now a member of stargazers." · "Alice is now a member of the
+# Moderators' Guild." `group` is the group's title, else its leaf.
+facts:
+  person: text
+  group: text
+says: "{{ person }} is now a member of {{ group }}."

@@ -9,8 +9,10 @@ caring which source is on the other end of the wire.
 
 The three v1 sources are:
 
-- **Managed groups** — player-created, persistent `Group` Documents
-  with explicit member rosters and roles.
+- **Groups kept at paths** — a `group` document at a path under whoever
+  it belongs to (paths W3, D5): `~/groups/stargazers` is yours because your
+  home is; `/guild/moderators/members` is the guild's. **The pen at the
+  path is the owner** — there is no stored owner and no owner role.
 - **MQL queries** — read-time evaluations of an MQL query string;
   the membership IS whatever the query resolves to right now.
 - **Per-Avatar contacts** — a named list stored on the owning
@@ -25,14 +27,14 @@ membership* — and registers `party:<path>` so combat, chat, and any other
 unchanged. The provider is stateless: the id in a `party:<path>` ref is
 the `Party` Idea's own `templatePath`.
 
-These are not the same shape under the hood (one is a Document, one
-is a query string, one is mixin state on Avatar). The grouping
+These are not the same shape under the hood (one is a document at a
+path, one is a query string, one is mixin state on Avatar). The grouping
 substrate is what lets `GroupApi.membersOf` return a
 `Promise<Stuff[]>` from any of them without the caller branching.
 
 Chat is the first non-trivial **consumer** of the substrate: a
 player-created `Channel` carries a `groupRef` pointing at its
-membership source (a managed Group today; potentially an MQL group
+membership source (a group's path today; potentially an MQL group
 or contacts list tomorrow), and the chat audience walk routes
 through `GroupApi.membersOf(groupRef)`. See [chat.md](./chat.md).
 The reason for the indirection — chat consumes the facade rather
@@ -47,35 +49,37 @@ same surface without changes.
 
 ## The `GroupRef` shape
 
-A `GroupRef` is a typed string `source:id`. The first colon separates
-the provider's source key from the id; the id portion is provider-
-specific and is treated as opaque by the registry.
+A `GroupRef` is either a group's **absolute path** — a `group` document
+kept there — or a typed string `source:id`, whose first colon separates
+the provider's source key from its opaque id. `managed:` is gone, not
+aliased (paths D5).
 
 ```ts
 export type GroupRef = string;
-
-export function parseGroupRef(ref: GroupRef): { source: string; id: string };
+GroupApi.parseRef(ref): { source: string; id: string }; // a path → { source: '/', id: <path> }
 ```
-
-The three v1 shapes:
 
 | Source     | Ref                                       | Id portion                       |
 |------------|-------------------------------------------|----------------------------------|
-| `managed`  | `managed:<groupDocumentId>`               | Mongo `_id` of a `Group` doc     |
+| a path     | `/guild/moderators/members`               | the path itself                  |
 | `mql`      | `mql:<query>`                             | the MQL query string             |
 | `contacts` | `contacts:<ownerPlayerId>:<label>`        | `ownerPlayerId` then label       |
+| `party`    | `party:<path>`                            | the party Idea's path            |
 
-The MQL case is the reason `parseGroupRef` splits on the first colon
-only: a query like `mql:species:khazadicus and online` legitimately
-contains further colons. The `contacts` provider does its own split
-on the id portion to peel off the owner before treating the rest as
-the label.
+The MQL case is the reason the parse splits on the first colon only: a
+query like `mql:species:khazadicus and online` legitimately contains
+further colons. The `contacts` provider does its own split on the id
+portion to peel off the owner before treating the rest as the label.
 
 ⭐ **A `GroupRef` is a stored key, never a typed word** (naming overhaul
 D-B9). Players name a group as a relation of theirs — `~friends`,
 `~fighter-guild`, `~party` — and the holder answering the name supplies
-the ref (`Relating.groupRefOf`). `notify` refuses a typed ref with that
-spelling.
+the ref (`Relating.groupRefOf`). `notify` refuses a typed `source:` ref.
+⭐ The `group` verb and the `--allow` / `--group` options name a group kept
+at a path **by its path or the shortest trailing part that names one of
+yours** (`GroupApi.named`): your own `~/groups/<word>` first, then
+`GrammarApi.pathAmong` over the groups you are on, trusted with, or hold
+at your home; a tie is refused naming the paths.
 
 ## The provider contract
 
@@ -114,88 +118,62 @@ provider fires it after every membership mutation. The handle's
 feed (the MQL case) return a no-op handle and document the
 limitation.
 
-Writable providers add `add` / `remove` / `setRole` / `create` /
-`destroy` on top of the read contract. In v1, only the managed
-provider is writable, and those mutations happen through the
-provider's owning Document (`Group.addMember(...)` then
-`group.save()`), not through dedicated `GroupProvider` methods —
-the contract reserves the slot but v1 routes writes through the
-`group` verbs and the Document directly.
+No provider is writable. A group kept at a path is written by
+`GroupLogic` alone, through the kept transport (below).
 
 ## `GroupRegistry` and `GroupApi`
 
-The registry is a singleton Idea at `/platform/idea/registry/GroupRegistry`, composed
-with `onCreate`. Its `onCreate` instantiates the
-three v1 providers and indexes them by source. It follows the
-**catalogue / registry naming convention**: registries hold *code*
-(in this case, provider implementations); catalogues hold *data*.
+The registry is a singleton Idea at `/platform/idea/registry/GroupRegistry`.
+Its `onCreate` instantiates the `mql` and `contacts` providers (the party
+build registers `party` at its boot) and indexes them by source, and holds
+`ManagedGroupProvider` — since paths W3 only the **change listeners** of
+the groups kept at paths. It follows the **catalogue / registry naming
+convention**: registries hold *code*; catalogues hold *data*.
 
-```ts
-class GroupRegistry extends Idea {
-  private providers: Map<string, GroupProvider> = new Map();
+⭐ **A path ref is never read here.** `GroupLogic` is the keeper of the
+`group` kind — `DocumentApi.readKept` admits only the kind's keeper module
+(paths D3) — so `GroupApi.membersOf` / `roleOf` / `isMember` route a ref
+that starts `/` to `GroupLogic`'s own read, and every other ref to the
+registry's provider by its prefix. `GroupRegistry.membersOf(<a path>)`
+throws (*read it through GroupApi*); `onMembershipChange` routes a path to
+`ManagedGroupProvider.onChange`.
 
-  public override async onCreate(_context?: unknown): Promise<void> {
-    const managed = new ManagedGroupProvider();
-    const mql = new MqlGroupProvider();
-    const contacts = new ContactsGroupProvider();
-    this.providers.set(managed.source, managed);
-    // …
-  }
+`GroupApi` is the caller-facing facade:
 
-  public async membersOf(ref: GroupRef): Promise<Stuff[]> {
-    const { source, id } = parseGroupRef(ref);
-    const provider = this.providers.get(source);
-    if (!provider) throw new Error(`no provider for source '${source}'`);
-    return provider.members(id);
-  }
-}
-```
+- **reads** — `membersOf(ref)` (in the world), `rollOf(path)` (every member
+  key, a vote's and a report's), `roleOf`, `isMember`, `nameOf(path)` (its
+  title, else its leaf), `groupsOf(keys)` (the groups listing any of a
+  person's character keys), `onMembershipChange`, `parseRef`, `registry()`;
+- **the code's writes** — `ensureGroup(path, { title, purpose })` (gated to
+  `PackLogic` and `AccessRegistry`), `ensureMember` / `dropMember` (gated to
+  `PackLogic`, `AccessRegistry`, `EmploymentLogic` and the wire harness's
+  purge), `ensureMemberForTest` (`@TestOnly`);
+- **the verb's acts** — `named`, `make`, `add`, `remove`, `setRole`,
+  `roster`, `disband`, `rename`, `mine`: the actor taken from the execution
+  context, the pen asked at the act, each answering `{ ok, facts }` or a
+  refusal by its row.
 
-`GroupApi` is the thin caller-facing facade: `membersOf`, `roleOf`,
-`isMember`, `onMembershipChange`, plus a `registry()` escape hatch
-for the controllers that need to fire change notifications after
-their own mutations. The Api caches a reference to the registry
-Stuff on first lookup; all state lives on the registry singleton,
-not on the Api. The class ends with
-`SecurityApi.decorateApiClass(GroupApi)` so every external call
-threads through the security gate.
-
-`GroupRegistry.canDestruct()` vetoes destruction — it's a system
-singleton; the `forceDestruct` escape hatch is the only way to
-take it down.
+The class ends with `SecurityApi.decorateApiClass(GroupApi)`.
+`GroupRegistry.canDestruct()` vetoes destruction.
 
 ## The four providers
 
-### Managed (`source: 'managed'`)
+### Groups kept at paths (a ref that starts `/`)
 
-Writable, persistent. Membership lives in `Group` Documents in
-`Collections.Groups`. Members and roles are stored as two
-index-aligned parallel arrays — `memberIds: string[]` and
-`memberRoles: ('owner'|'admin'|'member')[]` — over the marshalled-Map
-alternative. The shape honors the persistence rule's preference for
-scalars and arrays of scalars, and makes Mongo queries like
-`{ memberIds: someId }` trivial.
+A `group` document (the platform kind `content/kinds/group.yaml`,
+`filed: kept`, kept by `GroupLogic`): `members` (identity paths), `admins`
+(absent, not empty — people the pen holder trusted to add and remove),
+`title` (what a line calls it: *the Moderators' Guild*), `purpose`. Card
+keys `members` and `admins` find a person's groups in one indexed read.
+Filed through `DocumentApi.fileKept(kind, <parent>, data, { leaf })`;
+deleted through the plain `DocumentApi.delete`, whose gate is the pen.
+Every write runs in the group's own turn (a `SerialQueue` per path), and
+announces itself through `ManagedGroupProvider.fireChange(path)` and a
+refresh of each touched member's resident groups.
 
-`members(id)` loads the Group by `_id`, then materializes each
-playerId through `PlayerApi.findAvatarByPlayerId`. The materialization
-is an **online filter** — offline members materialize to nothing.
-
-The provider also exposes a by-name lookup:
-
-```ts
-async findByName(name: string): Promise<Group | null>;
-```
-
-`name` is unique-indexed at the collection level, so the result is a
-single Group or `null`. Used by `AccessRegistry`'s bootstrap seeding
-and developer-cache warm path to find well-known groups (`'lounge'`,
-`'wizards'`) without threading their `_id`s — see
-[access.md](./access.md).
-
-The provider holds a `Map<id, Set<listener>>` for change notifications.
-The `fireChange(id)` method is called by the `group` controllers after every
-CRUD mutation (`make` / `delete` / `rename` / `add` / `remove` /
-`role`).
+`members(ref)` materializes each key through `findByTemplatePath` — an
+**online filter**: an absent member materializes to nothing. `rollOf(path)`
+is the whole roll, present or not.
 
 ### MQL (`source: 'mql'`)
 
@@ -249,143 +227,86 @@ graph with no separate store to keep in sync. See
 resolution); this facade entry is the whole of what grouping needs to
 know.
 
-## The `Group` Document
+## The pen is the owner (paths D5)
 
-The managed provider's persistent shape:
+There is no owner field and no owner role (`GroupOwner` and the `Group`
+class are deleted). **Whoever holds the pen at the group's path —
+`AccessApi.canAtPath(actor, 'write-document', path)` — holds the group**:
+makes, deletes, renames it, grants and revokes `admin`, adds and removes.
+An `admins` entry adds and removes members, nothing else. The pen is asked
+at every act, never read from the document. Handing the path hands the
+group with nothing rewritten.
 
-```ts
-export class Group extends Document {
-  static collectionName = 'groups';
-  static fieldMeta: FieldMeta = {
-    name: { persistent: true },
-    owner: { persistent: true },
-    memberIds: { persistent: true },
-    memberRoles: { persistent: true },
-  };
+- `~/groups/<name>` is its maker's by the home rule; its maker is its first
+  member.
+- A pack's group gets title over **its own path** granted to its holder
+  (paths D6 — [content-packs.md](./content-packs.md)), so the lounge's roll
+  at `/world/lounge/groups/lounge` is not changed by the lounge group's own
+  members though they hold `/world/lounge` around it.
+- A group-held EXTENT's mutation authority (`canMutateZone`, a wiki
+  namespace's moderators) is the pen at the group's own path, one level
+  deep: a group path held by a group grants that group's members, never a
+  further step ([access.md](./access.md)).
 
-  name: string = '';
-  owner: GroupOwner = { kind: 'system' };   // a typed principal — see below
-  memberIds: string[] = [];
-  memberRoles: GroupRole[] = [];
+Roles project as `admin` · `member` (a party still answers `owner` for its
+captain). ⭐ **The roster** shows to the path's readers **and the group's
+own members and admins** — so a guild member reads the guild's roll though
+the guild's books are its seats'.
 
-  addMember(id: string, role: GroupRole = 'member'): boolean;
-  removeMember(id: string): boolean;
-  setMemberRole(id: string, role: GroupRole): boolean;
-  roleOf(id: string): GroupRole | null;
-  isMember(id: string): boolean;
-}
-```
+⭐ **The account-wide match** (D5): a roll lists one character's identity
+path; `Contacts.refreshGroups` asks `GroupApi.groupsOf` with every character
+of the account (`getUser().playerIds`), so either character holds the group
+resident. Renown's group scope reads those resident groups in memory.
 
-The methods are the only external mutation surface — direct writes
-to `memberIds` or `memberRoles` bypass the invariant that keeps the
-two arrays index-aligned. `addMember` rejects duplicate ids;
-`setMemberRole` rejects unknown role tags; both throw on invalid
-role vocabulary rather than silently coercing.
+⭐⭐ **P29 — what the pen must not reach.** A group is now a document anyone
+with the pen authors, so what was the Compact's is fenced at the act:
 
-The role vocabulary is the coarse common set: `'owner' | 'admin' |
-'member'`. Source systems wanting richer hierarchies model them
-internally — the facade returns the coarse role.
+- the **axis groups** `/platform/groups/{wizards,archwizards}` refuse every
+  `group` act (`group-kept-by-code`) whoever holds `/platform` — only
+  `wizard grant|revoke` and the deploy seed (`AccessRegistry`) change them;
+- a **body's roll** counts only a group kept under the body's own path
+  (`FloorLogic` refuses another at the read);
+- a **pack's group** lies under its root or a root it claims, and a title
+  or a group holder names a group a pack in its chain declares.
 
-⭐ **A player's groups are held resident.** `Contacts.refreshGroups()`
-reads the managed groups listing the player (by identity path or
-`playerId`) at `Avatar.enter`, and each group's change hook keeps
-`residentGroups()` current. Renown's group scope reads those in memory —
-either side's resident groups that list the other — rather than querying
-`groups` once per listener (audience-writes D6; the old
-`GroupApi.sharedManagedGroups` is retired). An NPC holds no resident
-groups, so two NPCs share no managed group in renown's eyes.
-
-## The owner — a typed principal
-
-`Group.owner` is a **`GroupOwner`**, the `ParcelOwner` shape one
-collection over:
-
-```ts
-export type GroupOwner =
-  | { kind: 'system' }                          // seeded structure — owned by nobody
-  | { kind: 'player'; templatePath: string }    // the creator (an Avatar)
-  | { kind: 'office'; office: string };         // a government OFFICE (slate A25)
-```
-
-Constructed through `Group.systemOwner()` / `playerOwner(path)` /
-`officeOwner(key)`; authored in a content pack's `requires.groups`
-(`GroupApi.ensureGroup`, adopt-by-name — [content-packs.md](./content-packs.md))
-as `system`, `{ office: <key> }`, or `{ player: <templatePath> }`. A stored
-`owner` is always the typed shape; `Group.ownerFromStored` (the readers'
-one entry) refuses anything else rather than reading it as something it
-is not.
-
-Ownership resolves **on read**, through the one ownership resolution —
-**`GroupApi.ownsGroup(actor, group)`** (Api → `GroupLogic` →
-`GroupRegistry.ownsGroup`; state stays on the registry singleton, the
-Api stays thin) — dispatching on `kind`:
-
-- `system` → nobody;
-- `player` → `templatePath === actor.getTemplatePath()`;
-- `office` → `CompactApi.holdsOffice(actor, office)`, which already
-  encodes the vacancy rule (*absence of a handoff row = a vacant seat,
-  whose duties rest with the office that appoints it* — the Prime
-  Minister for an executive seat, nobody for an elected one) and fails
-  closed with no registry. **Never** a stamped player id. An empty office
-  key fails closed.
-
-Consequence: handing the seat (`office assign`) hands every group the
-office owns, with **no data migration** — the Group row is never
-rewritten. The `group` controllers' four ownership gates (`delete`, `rename`,
-`role` owner-only; `add`, `remove` owner-or-admin) route through it, and
-`group show` renders an office owner as
-`the office of prime-minister (held by <holder>)`.
-`ManagedGroupProvider.roleOf` is deliberately untouched — roster roles
-stay roster-based; ownership is a resolution, not a row. First user: the
-platform's `soul` committee, PM-owned
-([content-packs.md](./content-packs.md); the wave-2 `pack-installers`
-committee it debuted on was folded into the executive in wave 3).
+#265: the change listener calls `refreshGroups` on the host through one
+bound reference that is a promise in every case
+(`Promise.resolve().then(() => host.refreshGroups())`) and awaits nothing it
+does not own — a host answering through the proxy with no promise no longer
+throws inside the provider.
 
 ## The `group` verb suite
 
-The `group` controllers are the player-facing surface for the managed
-provider. The YAML lives at `content/platform/cmd/social/gathering/group.yaml`, and
-each subcommand names its own controller — `Group<Sub>Controller` over
-`GroupControllerBase` (the Avatar narrowing, `findGroupByName`,
-`ownerOrAdmin`, `describeOwner`; bare `group` is `GroupListController` —
-controllers-are-io D9):
+`content/platform/cmd/social/gathering/group.yaml`; each subcommand its own
+controller over `GroupControllerBase` (which only names the group through
+`GroupApi.named`). Input and output only: one `GroupApi` act, then its row.
 
 ```
-group make <name>
-group delete <name>
-group rename <old> <new>
-group add <name> <target>
-group remove <name> <playerId>
-group role <name> <playerId> <owner|admin|member>
-group show <name>
-group list
+group make <name>           → ~/groups/<name>; group make <path> where you hold the pen
+group add <group> <person>  → <group> a path or its shortest suffix — the pen or an admin
+group remove <group> <person>
+group role <group> <person> admin|member   (owner is refused: the pen is the owner)
+group rename <group> <new>  → the group moves to a sibling path; nothing retargets
+group delete <group>
+group show <group>          → the roster, to the path's readers and its own people
+group list                  → your groups by path, each with your role (holder · admin · member)
 ```
 
-Every mutation that touches a Group fires
-`GroupRegistry.managed().fireChange(g._id)` so subscribed consumers
-update. The verbs gate on ownership (`delete`, `rename`, `role`) or
-owner-or-admin (`add`, `remove`) by reading the Group's role of the
-acting Avatar's playerId.
+Every line is a row under `content/reasons/group/` (refusals in
+`group/refused/`); the transcript's lines verbatim (*You made the group
+~/groups/stargazers. You hold it.* · *Alice is now a member of the
+Moderators' Guild.* · *You do not hold the pen at …* · *A group has no
+owner role: it is held by whoever holds …*). A person added must be a
+player (`group-players-only`).
 
 The suite is **exposed via composition on `ContactsMixin`**, which
 declares `commandContributions.self = ['social/contacts.yaml', 'social/group.yaml']`.
-ContactsMixin composes on every Avatar; the `group` verbs ride along
-because both are personal-list management verbs an animate
-being uses to organize who-they-know. NPCs that compose
-`ContactsMixin` in their own content gain both verbs uniformly.
 
-The verb surface is **for managed groups only**. There is no
-`group make mql:...`, no contacts-creating subcommand, no
-channel-creating subcommand. The other sources are consumed
-through their own paths: MQL queries are typed at call sites,
-contacts are managed through `contacts add` / `contacts remove`,
-channels are a subject's chat (`subject make`, `chat on`, `chat
-promote`). `group list` lists the caller's managed Groups; the other
-sources are introspected through their owning subsystem's verbs.
-
-A subject mints no group (the floor build, 2026-12): who reads it is its
-path's readers, which may *allow* any group reference — so `group list`
-has nothing to hide.
+**The guild's roll** (paths D7): `/guild/moderators/members`, required by
+the saxonberg pack and held by the guild's organization; the guild's
+house counts `roll: { group: /guild/moderators/members }`, and admission
+through the ad adds the member to it (the membership seat names it:
+`roll:` on the position). The hire is the record of how they came in.
 
 ## Future directions
 
@@ -399,7 +320,7 @@ grouping substrate's shape stays legible to future builds:
   natural Layer 2 evolution.
 
 - **Nested / composite groups.** A "group of groups" — a faction of
-  guilds, all my sections, the union of two managed teams. Defers
+  guilds, all my sections, the union of two teams. Defers
   until a consumer actually needs it. The facade is the right place
   to compose; concrete providers stay flat.
 
@@ -418,7 +339,7 @@ supplies membership and the coarse role; recognition layers
 viewer-dependent semantics on top.
 
 A group can additionally BE a **committee** — the meta-layer role a
-managed group plays when it holds parcel title over a subdivision
+group plays when it holds parcel title over a subdivision
 (derived, never flagged: [access.md](./access.md) § The committee;
 reads on `CompactApi`). Committee chat channels bind the committee
 group's ref like any bound channel — the substrate is unchanged.

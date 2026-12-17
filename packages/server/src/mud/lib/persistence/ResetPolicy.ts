@@ -147,7 +147,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumEvents]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
   [Collections.GoogleProfiles]: { verb: 'wipe' },
-  [Collections.Groups]: { verb: 'wipe' },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
   [Collections.Labor]: { verb: 'wipe' },

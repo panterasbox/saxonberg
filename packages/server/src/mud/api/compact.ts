@@ -56,9 +56,9 @@ export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult, OfficeVac
 export type CommitteeView =
   | {
       kind: "group";
-      /** The managed group's name (or its ref id when unnamed). */
+      /** The group's name — its path's leaf. */
       name: string;
-      /** The committee group's ref — the chat/audience join. */
+      /** The committee group's ref — its path (paths D5), the chat/audience join. */
       groupRef: GroupRef;
       /** The covering parcel's extent (`''` for the state default). */
       subdivisionPath: string;

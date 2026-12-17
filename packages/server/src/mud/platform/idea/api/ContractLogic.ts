@@ -2278,7 +2278,7 @@ async function repossess(loan: ContractRecord): Promise<void> {
   for (const item of [...shelf.getContents()]) {
     if (!MixinApi.isChattel(item)) continue;
     const owner = await item.chattelOwner();
-    if (!owner || owner.kind === "group" || owner.templatePath !== loan.issuer.templatePath) continue;
+    if (!owner || owner.kind === "group" || owner.kind === "office" || owner.templatePath !== loan.issuer.templatePath) continue;
     // A bound title never moves (aether-devices D10); it stays where it is.
     if (item.isTitleBound()) continue;
     // Taken under the loan's security terms (tropes D7).

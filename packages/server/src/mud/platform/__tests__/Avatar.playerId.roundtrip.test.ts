@@ -95,7 +95,7 @@ describe('⭐⭐ one playerId, one identity thread', () => {
     installStore();
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({
       kind: 'group',
-      name: 'lounge',
+      path: '/test/groups/lounge',
     });
     makeStuffAtPath(
       () => new TemplateApplier(),

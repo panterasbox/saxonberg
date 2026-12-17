@@ -7,11 +7,13 @@
  * dispatches `membersOf(ref)` etc. by stripping the `source:` prefix
  * and routing to the matching provider.
  *
- * Providers are registered at `onCreate` time — the three v1
- * shapes (managed, mql, contacts) instantiate together. New providers
- * (future) register through `register(provider)`. Chat is a CONSUMER
- * of this registry (channel.groupRef points at a managed Group),
- * not a provider — see `ChannelCatalogue` for the bookkeeping.
+ * Providers are registered at `onCreate` time — `mql` and `contacts`;
+ * `party` registers itself at its boot. A ref that starts `/` is a group
+ * KEPT at that path (paths D5): `GroupLogic` reads it (the kept transport
+ * admits only its keeper), and this registry holds only its change
+ * listeners (`ManagedGroupProvider`) — so a path ref read HERE is a defect.
+ * Chat is a CONSUMER of this registry, not a provider — see
+ * `ChannelCatalogue` for the bookkeeping.
  *
  * Not a persisted record. Seed YAML is `{ class: /platform/idea/registry/GroupRegistry,
  * data: {} }`.
@@ -20,13 +22,11 @@
 import { Idea } from '../../../lib/stuff/Idea';
 import type { GroupProvider, GroupRef, GroupChangeHandle, GroupChangeListener } from '../../../lib/social/GroupProvider';
 import { GroupApi } from '../../../api/group';
-import { CompactApi } from '../../../api/compact';
-import { Group } from '../../../lib/social/Group';
 import { ManagedGroupProvider } from '../../../lib/social/providers/ManagedGroupProvider';
 import { MqlGroupProvider } from '../../../lib/social/providers/MqlGroupProvider';
 import { ContactsGroupProvider } from '../../../lib/social/providers/ContactsGroupProvider';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { GroupRole } from '../../../lib/social/Group';
+import type { GroupRole } from '../../../lib/social/GroupProvider';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
@@ -65,7 +65,6 @@ export default class GroupRegistry extends GroupRegistryBase {
     const managed = new ManagedGroupProvider();
     const mql = new MqlGroupProvider();
     const contacts = new ContactsGroupProvider();
-    this.providers.set(managed.source, managed);
     this.providers.set(mql.source, mql);
     this.providers.set(contacts.source, contacts);
     this.managedRef = managed;
@@ -77,6 +76,7 @@ export default class GroupRegistry extends GroupRegistryBase {
   }
 
   public async membersOf(ref: GroupRef): Promise<Stuff[]> {
+    this.refusePath(ref);
     const { source, id } = GroupApi.parseRef(ref);
     const provider = this.providers.get(source);
     if (!provider) {
@@ -89,6 +89,7 @@ export default class GroupRegistry extends GroupRegistryBase {
     playerId: string,
     ref: GroupRef,
   ): Promise<GroupRole | null> {
+    this.refusePath(ref);
     const { source, id } = GroupApi.parseRef(ref);
     const provider = this.providers.get(source);
     if (!provider) return null;
@@ -99,6 +100,7 @@ export default class GroupRegistry extends GroupRegistryBase {
     playerId: string,
     ref: GroupRef,
   ): Promise<boolean> {
+    this.refusePath(ref);
     const { source, id } = GroupApi.parseRef(ref);
     const provider = this.providers.get(source);
     if (!provider) return false;
@@ -110,6 +112,7 @@ export default class GroupRegistry extends GroupRegistryBase {
     ref: GroupRef,
     cb: GroupChangeListener,
   ): GroupChangeHandle {
+    if (ref.startsWith('/')) return this.managed().onChange(ref, cb);
     const { source, id } = GroupApi.parseRef(ref);
     const provider = this.providers.get(source);
     if (!provider || !provider.onChange) {
@@ -118,32 +121,14 @@ export default class GroupRegistry extends GroupRegistryBase {
     return provider.onChange(id, cb);
   }
 
-  /**
-   * Does `actor` own `group`? The ONE ownership resolution, by the
-   * owner's kind:
-   *  - `system` — nobody;
-   *  - `player` — the actor's templatePath;
-   *  - `office` — `CompactApi.holdsOffice`, which already encodes the
-   *    vacancy rule (a vacant appointed seat's duties rest with the office
-   *    named by its `appointedBy`) and fails closed with no registry. Never a stamped
-   *    player id.
-   * Roster roles are untouched — ownership is a resolution, not a row.
-   */
-  public async ownsGroup(actor: Stuff, group: Group): Promise<boolean> {
-    const owner = Group.ownerFromStored(group.owner);
-    switch (owner.kind) {
-      case 'system':
-        return false;
-      case 'player': {
-        const path = actor.getIdentityPath();
-        return !!path && owner.templatePath === path;
-      }
-      case 'office':
-        return owner.office.length > 0 && CompactApi.holdsOffice(actor, owner.office);
+  /** A group kept at a path is `GroupLogic`'s to read — never a provider's. */
+  private refusePath(ref: GroupRef): void {
+    if (ref.startsWith('/')) {
+      throw new Error(`GroupRegistry: '${ref}' is a group kept at a path — read it through GroupApi`);
     }
   }
 
-  /** Internal — managed-provider reference for the controller-side write surface. */
+  /** Internal — the listeners of the groups kept at paths (`GroupLogic` announces through it). */
   public managed(): ManagedGroupProvider {
     if (!this.managedRef) {
       throw new Error('GroupRegistry: not yet initialized');

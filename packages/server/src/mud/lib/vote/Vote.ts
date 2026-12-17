@@ -80,8 +80,8 @@ export type VoteMethod = 'plurality' | 'ranked';
  *   standing in the stock (a house of the Compact's legislature);
  * - `{ kind: 'position', organization, position }` — the holders of an
  *   organization's seat, on the durable record (`EmploymentApi.rollOf`);
- * - `{ kind: 'group', group }` — the members of a stored group (a
- *   `managed:` reference).
+ * - `{ kind: 'group', group }` — the members of the group kept at the
+ *   path `group` (paths D5).
  *
  * `weighs` is `standing` (a stock roll's default: each member's scalar) or
  * `heads` (one each). The roll is read by `VoteLogic.rollOf`, and nowhere

@@ -27,12 +27,13 @@ const COMPACT_ROOT = '/compact';
 /**
  * Whose roll a house counts (bodies plan D126): one of the engine's three
  * stocks (`{ stock }`), a seat of the organization that holds the body's
- * path (`{ position }`), or the members of the group that holds it
- * (`{ group: true }`). ⚠ A holder roll is always **the path holder's own**:
- * a body cannot name somebody else's organization or group, so it cannot
- * weigh by a roll its holder does not keep.
+ * path (`{ position }`), or the group kept at a path UNDER the body's own
+ * (`{ group: <path> }`, paths D5 — the Moderators' Guild's house counts
+ * `/guild/moderators/members`). ⚠ A roll is always **the body's own**: a
+ * body cannot name somebody else's organization or a group kept outside
+ * its path, so it cannot weigh by a roll its holder does not keep (P29).
  */
-export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; position: string } | { kind: 'group' };
+export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; position: string } | { kind: 'group'; group: string };
 
 /** How a member of a house weighs: by their standing in its stock, or one each. */
 export type BodyWeighs = 'standing' | 'heads';

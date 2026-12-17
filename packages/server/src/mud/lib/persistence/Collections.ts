@@ -118,11 +118,6 @@ export enum Collections {
   /** The Google OAuth profile behind an account, stored apart from it. */
   GoogleProfiles = 'google_profiles',
   /**
-   * Named sets of people — the axis groups, the packs' bodies, and everything
-   * in between.
-   */
-  Groups = 'groups',
-  /**
    * The self-persistence spine's records — a live host's runtime state,
    * captured.
    */

@@ -1,0 +1,6 @@
+# `group rename <group> <new name>` — the group moves to a sibling path
+# (paths D5; worded by the build, G10). What named the old path still does.
+facts:
+  from: text
+  to: text
+says: "The group {{ from }} is now {{ to }}. Anything that named {{ from }} still names it."

@@ -1,124 +1,236 @@
 /**
- * `GroupApi.ensureGroup` / `ensureMember` — the content installer's group
- * seams (content-packs wave 3). `ensureGroup` mints once and FINDS on the
- * second call (adopt-by-name, never re-owned); `ensureMember` is
- * idempotent and fires the provider change; it is refused from any caller
- * outside the installer's chain.
+ * Groups kept at paths (paths W3, D5): the installer's and the code's seams
+ * (`ensureGroup` / `ensureMember` / `dropMember`, gated) and the `group`
+ * verb's acts — the pen at the path asked at every act, an admin adding
+ * and removing, `owner` refused by its word whoever asks, a roster read by
+ * the path's readers and the group's own people, a bare name meaning your
+ * own `~/groups/<name>` first, and the axis groups the pen never changes.
+ *
+ * The kept transport is the in-memory fake (`installKeptFake`); title is a
+ * stub of `AccessApi.canAtPath` per test.
  */
 
-import "../../../../../test-bootstrap";
-import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import GroupRegistry from "../../registry/GroupRegistry";
-import { GroupApi } from "../../../../api/group";
-import { StuffApi } from "../../../../api/stuff";
-import { Group } from "../../../../lib/social/Group";
-import { SecurityError } from "../../../../lib/security/errors";
-import { ProxyApi } from "../../../../api/proxy";
-import { GroupLogic } from "../GroupLogic";
-import { ManagedGroupProvider } from "../../../../lib/social/providers/ManagedGroupProvider";
-import type { Stuff } from "../../../../lib/stuff/Stuff";
-import { PersistenceManager } from "../../../../../backend/PersistenceManager";
-import { makeStuffAtPath } from "../../../../lib/security/__tests__/test-setup";
+import '../../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import GroupRegistry from '../../registry/GroupRegistry';
+import { GroupApi } from '../../../../api/group';
+import { StuffApi } from '../../../../api/stuff';
+import { AccessApi } from '../../../../api/access';
+import { PlayerApi } from '../../../../api/player';
+import { DocumentApi } from '../../../../api/document';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { SecurityError } from '../../../../lib/security/errors';
+import { ProxyApi } from '../../../../api/proxy';
+import { GroupLogic } from '../GroupLogic';
+import { ManagedGroupProvider } from '../../../../lib/social/providers/ManagedGroupProvider';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import Thing from '../../../thing/Thing';
+import { makeStuffAtPath, stampIdentityPathForTest } from '../../../../lib/security/__tests__/test-setup';
+import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
 
-type Doc = Record<string, unknown> & { _id?: string };
+const ALICE = '/platform/agent/Avatar/alice';
+const BOB = '/platform/agent/Avatar/bob';
+const CAROL = '/platform/agent/Avatar/carol';
+const ROLL = '/guild/moderators/members';
 
-let store: Doc[];
+let kept: KeptFake;
+let acting: Stuff | null;
+/** Who holds the pen at which paths (the canAtPath stub). */
+let pens: Map<string, Set<string>>;
 
-function installStore(): void {
-  store = [];
-  let seq = 0;
-  vi.spyOn(PersistenceManager, "get").mockReturnValue(withSaveMany({
-    save: vi.fn(async (_c: string, doc: Doc) => {
-      const id = doc._id ?? `g-${++seq}`;
-      const i = store.findIndex((d) => d._id === id);
-      if (i >= 0) store[i] = { ...doc, _id: id };
-      else store.push({ ...doc, _id: id });
-      return id;
-    }),
-    find: vi.fn(async (_c: string, q: Doc) =>
-      store.filter((d) => Object.entries(q).every(([k, v]) => d[k] === v)),
-    ),
-    findById: vi.fn(async (_c: string, id: string) => store.find((d) => d._id === id) ?? null),
-    isConnected: () => true,
-  }) as unknown as PersistenceManager);
+function person(key: string): Stuff {
+  const s = makeStuffAtPath(() => new Thing(), `/test/people/${key.slice(key.lastIndexOf('/') + 1)}`);
+  stampIdentityPathForTest(s, key);
+  return s;
+}
+
+function as(who: Stuff | null): void {
+  acting = who;
+}
+
+function holds(key: string, path: string): void {
+  const set = pens.get(path) ?? new Set<string>();
+  set.add(key);
+  pens.set(path, set);
 }
 
 async function boot(): Promise<GroupRegistry> {
-  const reg = makeStuffAtPath(() => new GroupRegistry(), "/platform/idea/registry/GroupRegistry");
+  const reg = makeStuffAtPath(() => new GroupRegistry(), '/platform/idea/registry/GroupRegistry');
   await reg.onCreate();
   return reg;
 }
 
-/**
- * The raw (ungated) GroupLogic singleton — the installer-only gate lives
- * on `GroupApi.ensureMember`, so the positive path is exercised on the
- * logic beneath it (the `WikiRegistry.test` `raw()` idiom); the negative
- * path is asserted through the Api.
- */
+/** The raw (ungated) logic — the installer gate is on the Api (the `WikiRegistry.test` idiom). */
 function rawLogic(): GroupLogic {
-  const logic = StuffApi.singletonSync("/platform/idea/api/group", () => new GroupLogic());
+  const logic = StuffApi.singletonSync('/platform/idea/api/group', () => new GroupLogic());
   return ProxyApi.unwrap(logic as unknown as Stuff) as unknown as GroupLogic;
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   StuffApi.clearAll();
-  installStore();
+  kept = installKeptFake();
+  acting = null;
+  pens = new Map();
+  vi.spyOn(ExecutionContextApi, 'getActor').mockImplementation(() => acting);
+  vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (who, _action, path) => {
+    const key = (who as Stuff | null)?.getIdentityPath() ?? '';
+    // A home is its member's (rung 2), as the registry answers it.
+    if (path.startsWith(`/home/${key.slice(key.lastIndexOf('/') + 1)}/`)) return true;
+    for (const [p, set] of pens) if ((path === p || path.startsWith(`${p}/`)) && set.has(key)) return true;
+    return false;
+  });
+  vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(false);
+  vi.spyOn(DocumentApi, 'read').mockImplementation(async (path) => {
+    const d = kept.docs.get(path);
+    return d ? ({ getPath: () => path, getKind: () => d.kind, getData: () => d.data } as never) : null;
+  });
+  vi.spyOn(DocumentApi, 'delete').mockImplementation(async (path) => kept.docs.delete(path));
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
+  vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id) => id.charAt(0).toUpperCase() + id.slice(1));
+  await boot();
 });
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
 });
 
-describe("GroupApi.ensureGroup", () => {
-  it("mints once with the given owner, then finds by name without re-owning", async () => {
-    await boot();
-    const first = await GroupApi.ensureGroup("soul", { kind: "office", office: "prime-minister" });
-    expect(first.created).toBe(true);
-    expect(first.ref).toMatch(/^managed:/);
-    const second = await GroupApi.ensureGroup("soul", { kind: "system" });
-    expect(second).toEqual({ ref: first.ref, created: false });
-    const rows = await Group.find<Group>({ name: "soul" });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.owner).toEqual({ kind: "office", office: "prime-minister" });
-    expect(rows[0]!.memberIds).toEqual([]);
+describe('GroupApi.ensureGroup / ensureMember — the installer seams', () => {
+  it('files a group once at its path, then finds it unchanged', async () => {
+    const logic = rawLogic();
+    expect(await logic.ensureGroup(ROLL, { title: "the Moderators' Guild" })).toEqual({ ref: ROLL, created: true });
+    expect(await logic.ensureGroup(ROLL, { title: 'something else' })).toEqual({ ref: ROLL, created: false });
+    expect(kept.docs.get(ROLL)?.data).toEqual({ members: [], title: "the Moderators' Guild" });
   });
 
-  it("refuses an empty name", async () => {
-    await boot();
-    await expect(GroupApi.ensureGroup("  ", { kind: "system" })).rejects.toThrow(/needs a name/);
+  it('refuses a ref that is not a group path', async () => {
+    await expect(rawLogic().ensureGroup('wardens', {})).rejects.toThrow(/not a group's path/);
+  });
+
+  it('ensureMember is refused from a caller outside the installer, the access registry and employment', () => {
+    expect(() => GroupApi.ensureMember(ROLL, ALICE, 'member')).toThrow(SecurityError);
+  });
+
+  it('adds once, announces once, and reads back by path', async () => {
+    const logic = rawLogic();
+    await logic.ensureGroup(ROLL, {});
+    const fire = vi.spyOn(ManagedGroupProvider.prototype, 'fireChange');
+    expect(await logic.ensureMember(ROLL, ALICE, 'member')).toBe(true);
+    expect(await logic.ensureMember(ROLL, ALICE, 'member')).toBe(false);
+    expect(fire).toHaveBeenCalledTimes(1);
+    expect(fire).toHaveBeenCalledWith(ROLL);
+    expect(await GroupApi.isMember(ALICE, ROLL)).toBe(true);
+    expect(await GroupApi.roleOf(ALICE, ROLL)).toBe('member');
+    expect(await GroupApi.rollOf(ROLL)).toEqual([ALICE]);
+    expect(await logic.dropMember(ROLL, ALICE)).toBe(true);
+    expect(await GroupApi.rollOf(ROLL)).toEqual([]);
+  });
+
+  it('a provider ref is the registry\'s, a path ref never is', async () => {
+    const reg = StuffApi.findByTemplatePath<GroupRegistry>('/platform/idea/registry/GroupRegistry')!;
+    await expect(reg.membersOf(ROLL)).rejects.toThrow(/read it through GroupApi/);
+    expect(GroupApi.parseRef(ROLL)).toEqual({ source: '/', id: ROLL });
+    expect(GroupApi.parseRef('mql:species:x')).toEqual({ source: 'mql', id: 'species:x' });
   });
 });
 
-describe("GroupApi.ensureMember", () => {
-  it("is refused from a non-installer caller", async () => {
-    await boot();
-    const { ref } = await GroupApi.ensureGroup("duncan-hall", { kind: "system" });
-    // The gate throws synchronously at the Api boundary.
-    expect(() =>
-      GroupApi.ensureMember(ref, "/studio/eternal/duncan-hall/npc/katie", "member"),
-    ).toThrow(SecurityError);
+describe('the `group` verb — the pen at the path is the owner', () => {
+  it('make keeps a bare name at your home, you its first member; a path needs the pen', async () => {
+    const alice = person(ALICE);
+    as(alice);
+    const made = await GroupApi.make('stargazers');
+    expect(made).toEqual({ ok: true, facts: { path: '/home/alice/groups/stargazers', shown: '~/groups/stargazers' } });
+    expect(kept.docs.get('/home/alice/groups/stargazers')?.data).toEqual({ members: [ALICE] });
+    expect(await GroupApi.make('stargazers')).toEqual({ ok: false, reason: 'group-exists', facts: { path: '~/groups/stargazers' } });
+    expect(await GroupApi.make('/guild/moderators/members')).toEqual({
+      ok: false,
+      reason: 'group-no-pen',
+      facts: { path: '/guild/moderators/members' },
+    });
+    expect((await GroupApi.make('Star Gazers')).ok).toBe(false);
   });
 
-  it("adds once, fires the change, and is a no-op the second time", async () => {
-    await boot();
-    const { ref } = await GroupApi.ensureGroup("duncan-hall", { kind: "system" });
-    // The logic's registry ref is module-cached across tests, so spy on
-    // the provider class rather than one registry's instance.
-    const fire = vi.spyOn(ManagedGroupProvider.prototype, "fireChange");
-    const added = await rawLogic().ensureMember(ref, "/studio/eternal/duncan-hall/npc/katie", "member");
-    expect(added).toBe(true);
-    expect(fire).toHaveBeenCalledTimes(1);
-    const again = await rawLogic().ensureMember(ref, "/studio/eternal/duncan-hall/npc/katie", "member");
-    expect(again).toBe(false);
-    expect(fire).toHaveBeenCalledTimes(1);
-    expect(await GroupApi.isMember("/studio/eternal/duncan-hall/npc/katie", ref)).toBe(true);
-    expect(await GroupApi.roleOf("/studio/eternal/duncan-hall/npc/katie", ref)).toBe("member");
+  it('two players each make their own stargazers — names are not realm-unique', async () => {
+    as(person(ALICE));
+    expect((await GroupApi.make('stargazers')).ok).toBe(true);
+    as(person(BOB));
+    expect((await GroupApi.make('stargazers')).ok).toBe(true);
+    expect([...kept.docs.keys()].filter((p) => p.endsWith('/stargazers'))).toEqual([
+      '/home/alice/groups/stargazers',
+      '/home/bob/groups/stargazers',
+    ]);
+    // Each names their own by the bare word (the home first), and lists it by path.
+    expect(await GroupApi.named('stargazers')).toEqual({ ok: true, facts: { path: '/home/bob/groups/stargazers' } });
+    expect((await GroupApi.mine()).map((g) => [g.shown, g.role])).toEqual([['~/groups/stargazers', 'holder']]);
   });
 
-  it("false for an unknown group; throws for a non-managed ref", async () => {
-    await boot();
-    expect(await rawLogic().ensureMember("managed:nope", "/x", "member")).toBe(false);
-    await expect(rawLogic().ensureMember("adhoc:1", "/x", "member")).rejects.toThrow(/not a managed group/);
+  it('the guild roll: the pen adds, a member is refused naming the pen, owner is refused naming the holder', async () => {
+    await rawLogic().ensureGroup(ROLL, { title: "the Moderators' Guild" });
+    const wren = person('/platform/agent/Avatar/wren');
+    holds('/platform/agent/Avatar/wren', ROLL);
+    const alice = person(ALICE);
+    const bob = person(BOB);
+    as(wren);
+    expect(await GroupApi.add(ROLL, alice)).toEqual({
+      ok: true,
+      facts: { person: 'Alice', group: "the Moderators' Guild" },
+    });
+    as(alice);
+    // Alice names it by a trailing part — it is one of hers now.
+    expect(await GroupApi.named('moderators/members')).toEqual({ ok: true, facts: { path: ROLL } });
+    expect(await GroupApi.add(ROLL, bob)).toEqual({ ok: false, reason: 'group-no-pen', facts: { path: ROLL } });
+    expect(await GroupApi.setRole(ROLL, 'alice', 'owner')).toEqual({
+      ok: false,
+      reason: 'group-no-owner-role',
+      facts: { path: ROLL },
+    });
+    // Only the pen grants trust; an admin may then add.
+    expect((await GroupApi.setRole(ROLL, 'alice', 'admin')).ok).toBe(false);
+    as(wren);
+    expect((await GroupApi.setRole(ROLL, 'alice', 'admin')).ok).toBe(true);
+    as(alice);
+    expect((await GroupApi.add(ROLL, bob)).ok).toBe(true);
+    expect(await GroupApi.rollOf(ROLL)).toEqual([ALICE, BOB]);
+  });
+
+  it('a roster shows to the path\'s readers and the group\'s own people — not to a stranger', async () => {
+    await rawLogic().ensureGroup(ROLL, {});
+    await rawLogic().ensureMember(ROLL, ALICE, 'member');
+    as(person(CAROL));
+    expect(await GroupApi.roster(ROLL)).toEqual({ ok: false, reason: 'group-roll-private', facts: { path: ROLL } });
+    as(person(ALICE));
+    const shown = await GroupApi.roster(ROLL);
+    expect(shown.ok && shown.facts.members).toEqual(['Alice']);
+  });
+
+  it('remove and rename are the pen\'s; a renamed group moves to a sibling path', async () => {
+    const alice = person(ALICE);
+    as(alice);
+    await GroupApi.make('stargazers');
+    await GroupApi.add('/home/alice/groups/stargazers', person(BOB));
+    expect(await GroupApi.remove('/home/alice/groups/stargazers', 'bob')).toEqual({
+      ok: true,
+      facts: { person: 'Bob', group: 'stargazers' },
+    });
+    expect(await GroupApi.rename('/home/alice/groups/stargazers', 'skywatch')).toEqual({
+      ok: true,
+      facts: { from: '~/groups/stargazers', to: '~/groups/skywatch' },
+    });
+    expect(kept.docs.has('/home/alice/groups/stargazers')).toBe(false);
+    expect(kept.docs.has('/home/alice/groups/skywatch')).toBe(true);
+    expect((await GroupApi.disband('/home/alice/groups/skywatch')).ok).toBe(true);
+    expect(kept.docs.size).toBe(0);
+  });
+
+  it('P29 — the axis groups refuse the verb whoever holds their pen', async () => {
+    await rawLogic().ensureGroup('/platform/groups/wizards', {});
+    const exec = person('/platform/agent/Avatar/exec');
+    holds('/platform/agent/Avatar/exec', '/platform');
+    as(exec);
+    expect(await GroupApi.add('/platform/groups/wizards', exec)).toEqual({
+      ok: false,
+      reason: 'group-kept-by-code',
+      facts: { path: '/platform/groups/wizards' },
+    });
+    expect(await GroupApi.rollOf('/platform/groups/wizards')).toEqual([]);
   });
 });

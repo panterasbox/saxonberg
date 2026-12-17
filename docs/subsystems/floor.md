@@ -122,7 +122,7 @@ B Street and the members' room name it by title, and the path survived the move.
 
 | the body | the guild's |
 |---|---|
-| houses | one — `members`, `roll: { position: member }` (the guild's membership seat), by heads; its name the body's (*The Moderators' Guild*) |
+| houses | one — `members`, `roll: { group: /guild/moderators/members }` (paths D7: the roll IS the group, kept by the guild's pen; admission through the ad adds to it), by heads; its name the body's (*The Moderators' Guild*). ⭐ A body counts only a group kept under its own path (P29) |
 | seat | `{ title: Guild Master, name: Guild Master of the Moderators' Guild }` — kept by the body: its holder is the latest `seated` event of its elections |
 | passes | 1 — no executive, no veto: the count's certification enacts (`1 passed — enacted.`, `Passed by the Moderators' Guild, ‹date›; enacted.`) |
 | attests | the Clerk of the Courts |

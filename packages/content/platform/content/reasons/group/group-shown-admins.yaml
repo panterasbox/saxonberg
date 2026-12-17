@@ -1,0 +1,5 @@
+# `group show <group>` — who the pen holder trusted to add and remove
+# (paths D5; worded by the build, G10).
+facts:
+  admins: text
+says: "Trusted to add and remove: {{ admins }}."

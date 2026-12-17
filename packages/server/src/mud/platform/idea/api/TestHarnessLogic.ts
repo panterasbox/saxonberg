@@ -38,7 +38,6 @@ import { GroupApi } from '../../../api/group';
 import { ParcelApi } from '../../../api/parcel';
 import { Money } from '../../../lib/banking/Money';
 import { Collections } from '../../../lib/persistence/Collections';
-import { Group } from '../../../lib/social/Group';
 import { User } from '../../../lib/identity/User';
 import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { Refusal } from '../../../lib/errors';
@@ -112,8 +111,8 @@ const FIXTURE_PACK = 'test-fixtures';
 const SCAFFOLD_ROOT = '/world/testbed';
 /** The fixture pack's title claims, longest first: an extent goes back to the group that claims it. */
 const SCAFFOLD_CLAIMS: ReadonlyArray<{ extent: string; group: string }> = [
-  { extent: '/world/testbed/annex', group: 'testbed-annex' },
-  { extent: '/world/testbed', group: 'testbed' },
+  { extent: '/world/testbed/annex', group: '/world/terminus/groups/testbed-annex' },
+  { extent: '/world/testbed', group: '/world/terminus/groups/testbed' },
 ];
 /** Per-player rows, by the key each is filed under. */
 const PER_PLAYER_ROWS: ReadonlyArray<{ collection: string; key: string }> = [
@@ -1429,7 +1428,6 @@ export class TestHarnessLogic extends ApiLogic {
     );
     const connected = new Set(PlayerApi.connectedAvatars().map((a) => a.getIdentityPath()));
     const roster = await CompactApi.officeRoster();
-    const groups = await GroupApi.registry();
 
     // ⭐ In PHASES, never per character: one wire run leaves ~300 of them,
     // and a per-character quiet wait, group query and title walk took the
@@ -1460,17 +1458,9 @@ export class TestHarnessLogic extends ApiLogic {
     }
     // Group member rows (committee seats), one query for every identity.
     if (keys.size > 0) {
-      for (const group of await Group.find<Group>({ memberIds: { $in: [...keys] } })) {
-        let changed = false;
-        for (const key of keys) {
-          if (group.removeMember(key)) {
-            report.seats++;
-            changed = true;
-          }
-        }
-        if (changed) {
-          await group.save();
-          if (group._id) groups.managed().fireChange(String(group._id));
+      for (const group of await GroupApi.groupsOf([...keys])) {
+        for (const key of group.members) {
+          if (keys.has(key) && (await GroupApi.dropMember(group.path, key))) report.seats++;
         }
       }
     }
@@ -1482,7 +1472,7 @@ export class TestHarnessLogic extends ApiLogic {
         report.skipped.push(`a test character holds ${extent}, outside the scaffold`);
         continue;
       }
-      await ParcelApi.transfer(extent, { kind: 'group', name: claim.group });
+      await ParcelApi.transfer(extent, { kind: 'group', path: claim.group });
       report.titles++;
     }
     // The bodies: loaded so each owner can act on them, then destructed.

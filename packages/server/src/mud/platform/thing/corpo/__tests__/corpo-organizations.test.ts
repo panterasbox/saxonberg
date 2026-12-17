@@ -65,7 +65,7 @@ interface Manifest {
   maintainers?: unknown;
   requires?: {
     title?: Array<Record<string, unknown>>;
-    groups?: Array<{ name: string; owner?: unknown; members?: unknown[] }>;
+    groups?: Array<{ path: string; holder?: unknown; members?: unknown[] }>;
   };
   boot?: Array<{ template: string; role: string }>;
 }
@@ -121,19 +121,19 @@ describe('the five corpo organizations, as authored', () => {
     });
   });
 
-  it.each(KEYS)('%s: the `<key>-committee` group holds the branch, owned by the Registrar; the org is the show', (key) => {
+  it.each(KEYS)('%s: the committee group at /corpo/<key>/groups/committee holds the branch, its pen the Registrar\'s; the org is the show', (key) => {
     const m = readManifest(key);
     expect(m.root).toBe(`/corpo/${key}`);
     // The pack's own chart still maintains the PACK (diagnostics).
     expect(m.maintainers).toEqual({ organization: `/corpo/${key}` });
-    const group = m.requires?.groups?.find((g) => g.name === `${key}-committee`);
-    expect(group, `${key}-committee is not declared`).toBeDefined();
-    expect(group!.owner).toEqual({ office: 'registrar-of-corporations' });
+    const group = m.requires?.groups?.find((g) => g.path === `/corpo/${key}/groups/committee`);
+    expect(group, `/corpo/${key}/groups/committee is not declared`).toBeDefined();
+    expect(group!.holder).toEqual({ office: 'registrar-of-corporations' });
     // ⚠ Players only: a title-holding group enrols no NPC row.
     expect(group!.members ?? []).toEqual([]);
     const claim = m.requires?.title?.find((t) => t.extent === `/corpo/${key}`);
     expect(claim, `/corpo/${key} is not claimed`).toBeDefined();
-    expect(claim!.holder).toEqual({ group: `${key}-committee` });
+    expect(claim!.holder).toEqual({ group: `/corpo/${key}/groups/committee` });
     // ⭐ NOT booted (the scan sweep): appoint, title checks and the chain
     // walk resolve the organization at the act — a relation, not a resident.
     expect(m.boot?.some((b) => b.template === `/corpo/${key}`) ?? false).toBe(false);
@@ -189,9 +189,9 @@ describe('the Goodkin branch, now that its parent exists', () => {
 
 /* ───────────────────────── at runtime ───────────────────────── */
 
-const TERMINUS_REF = 'managed:g-terminus';
+const TERMINUS_REF = '/test/groups/terminus';
 
-const GOODKIN_COMMITTEE_REF = 'managed:g-goodkin-committee';
+const GOODKIN_COMMITTEE_REF = '/test/groups/goodkin-committee';
 
 /**
  * Title fixture mirroring the pack manifests for the two branches. ⭐
@@ -204,17 +204,13 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (path: string): Promise<ParcelOwner | null> => {
       if (path.startsWith('/corpo/goodkin')) {
-        return { kind: 'group', name: 'goodkin-committee', ref: GOODKIN_COMMITTEE_REF };
+        return { kind: 'group', path: GOODKIN_COMMITTEE_REF };
       }
       if (path.startsWith('/world/terminus')) {
-        return { kind: 'group', name: 'terminus', ref: TERMINUS_REF };
+        return { kind: 'group', path: TERMINUS_REF };
       }
       return null;
     },
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (o: ParcelOwner) =>
-      o.kind === 'group' ? (o.ref ?? `managed:g-${o.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }

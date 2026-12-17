@@ -34,7 +34,7 @@ import type { Employed } from '../../employment/Employed';
 import { installKeptFake } from '../../document/__tests__/kept-fake';
 
 const PRESS = '/compact/press';
-const GROUP_REF = 'managed:g-core';
+const GROUP_REF = '/test/groups/core';
 const DIRECTOR = 'communications-director';
 const CLERK = 'filing-clerk';
 
@@ -65,13 +65,8 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'compact-holders',
-      ref: GROUP_REF,
+      path: GROUP_REF,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }

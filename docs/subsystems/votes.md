@@ -101,7 +101,7 @@ at the ask as a defect.
 | **who may vote** — the electorate | `electorate`: `account` (any account; a guest refused `poll-needs-account`) · `compact` — only an account's **Compact character**; a guest, an NPC or another character of the account is refused `floor-not-compact` (*Only your Compact character takes part in the Compact.* — floor D14) | the floor |
 | **how a ballot weighs** | `counting`: `heads` (one each — `countOf`) · `standing` — its holder's standing in a house's stock, ramped by how long it has been held (`HouseCount`, below) | the floor |
 | **how an answer is given** | `method`: `plurality` (one answer) · `ranked` — the answers in order, counted in rounds (`RankedCount`), weighing `weighs`'s roll | a Speaker election |
-| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a stored group's members (`{ kind: group, group: managed:<id> }`), weighed by `standing` (a stock's) or `heads` (one each) — § The roll | a body's house (bodies W10) |
+| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a group's members (`{ kind: group, group: <its path> }`, paths D5), weighed by `standing` (a stock's) or `heads` (one each) — § The roll | a body's house (bodies W10) |
 | **when it ends** | by an act (`poll end`, `endFor`, `closeOwned`) · **continuous** — a standing-counted vote has no end time: a position is held, changed or dropped any time and the count is always current, until its owner closes it · `closesAtS` — it ends on its own at a game second, closed on the first read at or after it (nothing is scheduled: the court's reconcile-on-read shape) | the floor |
 
 ### The count by standing (`HouseCount`, floor D10)
@@ -149,7 +149,7 @@ its kind:
 - a **seat**'s holders, on the durable record (`EmploymentApi.rollOf` — the
   un-ended appointments at the seat, unioned with live holders who have no
   record): a member signed out is still on it;
-- a stored **group**'s members (`managed:` only — any other provider keeps
+- a **group**'s members (a group kept at a path, `GroupApi.rollOf` — any other provider keeps
   no durable membership, and is refused as a defect).
 
 A holder roll is people, and a vote keeps one ballot per account: each

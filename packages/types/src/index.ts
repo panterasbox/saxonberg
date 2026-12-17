@@ -519,7 +519,7 @@ export type ReleaseFeedFrame =
  * writes go back through the `notify` verb.
  *
  * - `groupRef` is the canonical ref the verb addresses (`contacts:<pid>:
- *   <label>`, `managed:<id>`, `mql:<q>`, or the bare `everyone-else` /
+ *   <label>`, a group's path, `mql:<q>`, or the bare `everyone-else` /
  *   `strangers` pseudo-subjects).
  * - `label` is the human-friendly display name (a contacts ref's bare
  *   label, else the ref itself) — display only; commands address

@@ -87,14 +87,11 @@ describe("AccessApi.canAtPath", () => {
     const alice = makeAvatar("alice");
     vi.spyOn(ParcelApi, "ownerOf").mockImplementation(async (path: string) =>
       path.startsWith("/world/mine/")
-        ? ({ kind: "group", name: "mine" } as never)
-        : ({ kind: "group", name: "theirs" } as never),
-    );
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockImplementation(
-      async (o) => `managed:${String((o as { name?: string }).name)}`,
+        ? ({ kind: "group", path: "/test/groups/mine" } as never)
+        : ({ kind: "group", path: "/test/groups/theirs" } as never),
     );
     vi.spyOn(GroupApi, "isMember").mockImplementation(
-      async (_key: string, ref: string) => ref === "managed:mine",
+      async (_key: string, ref: string) => ref === "/test/groups/mine",
     );
     expect(await AccessApi.canAtPath(alice, "write-document", "/world/mine/x")).toBe(true);
     expect(await AccessApi.canAtPath(alice, "write-document", "/world/theirs/x")).toBe(false);
@@ -136,8 +133,7 @@ describe("AccessApi.canAtPath", () => {
   it("through an access token, a title outside the token's extent answers no (the MCP build, D5)", async () => {
     await bootRegistry();
     const alice = makeAvatar("alice");
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", name: "mine" } as never);
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockResolvedValue("managed:mine");
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/test/groups/mine" } as never);
     vi.spyOn(GroupApi, "isMember").mockResolvedValue(true);
     // By hand, the title answers yes on both paths.
     expect(await AccessApi.canAtPath(alice, "write-document", "/world/mine/x")).toBe(true);

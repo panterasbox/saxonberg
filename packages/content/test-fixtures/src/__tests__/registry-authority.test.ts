@@ -24,7 +24,7 @@ import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord'
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 const REGISTRY = '/world/terminus/city/registry/business';
-const TERMINUS_REF = 'managed:g-terminus';
+const TERMINUS_REF = '/test/groups/terminus';
 
 /** The Registry Business exactly as its seed authors it. */
 function seededRegistry(): BusinessEntity {
@@ -49,12 +49,8 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (path: string): Promise<ParcelOwner | null> =>
       path.startsWith('/world/terminus/city/registry')
-        ? { kind: 'group', name: 'terminus', ref: TERMINUS_REF }
+        ? { kind: 'group', path: TERMINUS_REF }
         : null,
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (o: ParcelOwner) =>
-      o.kind === 'group' ? (o.ref ?? `managed:g-${o.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }

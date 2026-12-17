@@ -22,7 +22,6 @@ import { MixinApi } from '../../../api/mixin';
 import { GrammarApi } from '../../../api/grammar';
 import { Mixins } from '../../../lib/mixin';
 import { Template } from '../../../lib/stuff/Template';
-import { Group } from '../../../lib/social/Group';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
@@ -230,14 +229,30 @@ async function holderReads(actor: Stuff, identityPath: string, holder: ParcelOwn
     const org = await organizationAt(holder.templatePath);
     return org !== null && (await org.opensBooksTo(actor));
   }
-  const ref = await ParcelApi.resolveOwnerRef(holder);
-  return ref !== null && (await GroupApi.isMember(identityPath, ref));
+  if (holder.kind === 'office') return holdsOfficeOf(actor, holder.office);
+  return GroupApi.isMember(identityPath, holder.path);
+}
+
+/** Does `actor` hold the office `office` (the vacancy rule included)? Fails closed. */
+async function holdsOfficeOf(actor: Stuff, office: string): Promise<boolean> {
+  // Lazy: the compact Api reaches access at load.
+  const { CompactApi } = await import('../../../api/compact');
+  try {
+    return await CompactApi.holdsOffice(actor, office);
+  } catch {
+    return false;
+  }
+}
+
+/** Is an allow entry a person (an Avatar's identity path) rather than a group? */
+function isPersonEntry(entry: string): boolean {
+  return PlayerApi.isAvatarIdentityPath(entry);
 }
 
 /** Is `identityPath` named by an `allow` entry — itself, or a group it belongs to? */
 async function allowAdmits(identityPath: string, allow: readonly string[]): Promise<boolean> {
   for (const entry of allow) {
-    if (entry.startsWith('/')) {
+    if (isPersonEntry(entry)) {
       if (entry === identityPath) return true;
     } else if (await GroupApi.isMember(identityPath, entry)) {
       return true;
@@ -330,8 +345,11 @@ async function holderOrRefusal(path: string): Promise<ParcelOwner | null | Refus
 
 /**
  * May `actor` set the readers `holder` holds (D2)? The member (for a home,
- * nobody else); an organization's proprietor; a group's owner or admins; a
- * player who holds it. No wizard leg, and no leg for the `/home` root.
+ * nobody else); an organization's proprietor; an office's holder; for a
+ * group, whoever holds the pen at the GROUP's own path (paths D5 — never
+ * the roll's own members; a group path held by another group, that group's
+ * members); a player who
+ * holds it. No wizard leg, and no leg for the `/home` root.
  */
 async function maySetReaders(
   actor: Stuff,
@@ -347,13 +365,15 @@ async function maySetReaders(
     const org = await organizationAt(holder.templatePath);
     return org !== null && (await org.hasProprietor(actor));
   }
-  const ref = await ParcelApi.resolveOwnerRef(holder);
-  if (ref === null) return false;
-  const role = await GroupApi.roleOf(identityPath, ref);
-  return role === 'owner' || role === 'admin';
+  if (holder.kind === 'office') return holdsOfficeOf(actor, holder.office);
+  const pen = await ParcelApi.ownerOf(holder.path);
+  if (pen === null) return false;
+  // One level deep, as `canMutateZone` reads it: never a roll's own members.
+  if (pen.kind === 'group') return pen.path !== holder.path && GroupApi.isMember(identityPath, pen.path);
+  return maySetReaders(actor, identityPath, pen, holder.path);
 }
 
-/** The shape of a group reference: `<source>:<id>`. */
+/** The shape of a provider's group reference: `<source>:<id>`. */
 const GROUP_REF = /^[a-z][a-z-]*:\S+$/;
 
 /** Does the grouping facade resolve `ref` — a provider for its source answers its members? */
@@ -368,20 +388,25 @@ async function groupRefResolves(ref: string): Promise<boolean> {
   }
 }
 
-/** A managed group by name, as its ref — or null. */
+/**
+ * A group kept at a path, named by the person setting readers — a path (`~/…`
+ * their home) or the shortest trailing part naming one of theirs
+ * (`GroupApi.named`, paths D5). Null when none.
+ */
 async function groupRefNamed(word: string): Promise<string | null> {
-  const group = await (await GroupApi.registry()).managed().findByName(word);
-  return group?._id ? `managed:${group._id}` : null;
+  const named = await GroupApi.named(word);
+  return named.ok ? named.facts.path : null;
 }
 
 /**
  * What `--allow <word>` stores (D2): a person in the world, by their identity
- * path; else a group by name, by its ref; else null (nobody by that name).
+ * path; else a group by path or suffix, by its path; else null (nobody by
+ * that name).
  */
 async function allowEntryFor(word: string): Promise<string | null> {
-  // ⭐ Generalized (floor D22): a person's identity path, or any group
-  // reference the grouping facade resolves (`party:`, `guild:`, `contacts:`,
-  // `mql:`, `managed:`), is stored as it is given.
+  // ⭐ Generalized (floor D22): a person's identity path, or any provider's
+  // group reference the grouping facade resolves (`party:`, `contacts:`,
+  // `mql:`), is stored as it is given.
   if (PlayerApi.isAvatarIdentityPath(word)) return word;
   if (GROUP_REF.test(word) && (await groupRefResolves(word))) return word;
   const person = PlayerApi.findAvatarByName(word);
@@ -392,7 +417,7 @@ async function allowEntryFor(word: string): Promise<string | null> {
 
 /**
  * The index of the `allow` entry whose name answers `word` (D2, the
- * `Group.memberByName` precedent): a person in the world, a group by name,
+ * group roster's member-by-name precedent): a person in the world, a group by path or suffix,
  * or an absent person by their last recorded name — so an absent person can
  * still be taken off. -1 when nothing answers.
  */
@@ -506,17 +531,22 @@ async function personNamed(identityPath: string): Promise<string | null> {
   return PlayerApi.storedNameOf(key);
 }
 
-/** A group by its ref: a managed group's own name, else null. */
-async function groupNamed(ref: string): Promise<string | null> {
-  const { source, id } = GroupApi.parseRef(ref);
-  if (source !== 'managed') return null;
-  const group = await Group.findById<Group>(id);
-  return group?.name || null;
+/**
+ * A group by its ref, as a line names it: a group kept at a path is `the
+ * group <path>` — `~/…` under the asker's own home (the requirements'
+ * transcript: *the group ~/groups/stargazers*); a provider's group, null.
+ */
+function groupNamed(ref: string): string | null {
+  if (!ref.startsWith('/')) return null;
+  const actor = ExecutionContextApi.getActor();
+  const home = ParcelApi.homePathFor(actor instanceof Stuff ? actor.getIdentityPath() : null);
+  const shown = home !== null && ref.startsWith(`${home}/`) ? `~${ref.slice(home.length)}` : ref;
+  return `the group ${shown}`;
 }
 
 /** One allow entry by name — a person's or a group's; `someone` for one whose record is gone (D43). */
 async function entryNamed(entry: string): Promise<string> {
-  const name = entry.startsWith('/') ? await personNamed(entry) : await groupNamed(entry);
+  const name = isPersonEntry(entry) ? await personNamed(entry) : groupNamed(entry);
   return name ?? 'someone';
 }
 
@@ -537,9 +567,11 @@ async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['hold
     const org = await organizationAt(holder.templatePath);
     return { kind: 'organization', name: org === null ? holder.templatePath : org.getName() || org.getPresentation() };
   }
-  const ref = holder.ref ?? (await ParcelApi.resolveOwnerRef(holder));
-  const name = (ref !== null ? await groupNamed(ref) : null) ?? holder.name ?? '';
-  return { kind: 'group', name: name || 'its group' };
+  if (holder.kind === 'office') {
+    const { CompactApi } = await import('../../../api/compact');
+    return { kind: 'person', name: await CompactApi.seatWords(holder.office) };
+  }
+  return { kind: 'group', name: await GroupApi.nameOf(holder.path) };
 }
 
 /** The folder a path's readers come from once its own setting is gone: its nearest setting, else its home, else its parent. */

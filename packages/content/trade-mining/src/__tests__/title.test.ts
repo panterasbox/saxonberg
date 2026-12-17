@@ -172,7 +172,7 @@ describe('⚠⚠ a staked claim is owned by a PERSON, not by a lineage', () => {
    * is which string the person arm got.
    */
   function personKey(owner: ParcelOwner | undefined): string | undefined {
-    return owner && owner.kind !== 'group' ? owner.templatePath : undefined;
+    return owner && (owner.kind === 'player' || owner.kind === 'organization') ? owner.templatePath : undefined;
   }
 
   /** An avatar that shares the ONE player lineage, with its own identity. */

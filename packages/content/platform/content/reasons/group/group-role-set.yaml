@@ -1,0 +1,7 @@
+# `group role <group> <person> admin|member` (paths D5; worded by the build,
+# G10): an admin may add and remove members; a member just belongs.
+facts:
+  person: text
+  group: text
+  role: text
+says: "{% if role == 'admin' %}{{ person }} may now add and remove members of {{ group }}.{% else %}{{ person }} is a plain member of {{ group }} now.{% endif %}"

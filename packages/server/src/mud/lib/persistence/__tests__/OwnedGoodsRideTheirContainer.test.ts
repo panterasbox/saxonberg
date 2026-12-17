@@ -70,7 +70,7 @@ beforeEach(() => {
   vi.spyOn(PersistenceManager, 'get').mockReturnValue(
     withSaveMany({ isConnected: () => true, save, find, findById: vi.fn(), delete: vi.fn() }) as unknown as PersistenceManager,
   );
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'g' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/g' });
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
     makeStuffAtPath(() => new Cup(), path)) as unknown as typeof StuffApi.clone);
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);

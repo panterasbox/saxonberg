@@ -1,0 +1,7 @@
+# `group show` by someone who may not read the group's path and is not on
+# it (paths requirements § What others see: a roster shows to the path's
+# readers; worded by the build, G10).
+topic: shell.error
+facts:
+  path: text
+says: "The roll at {{ path }} is private to its readers and its members."

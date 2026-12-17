@@ -102,7 +102,7 @@ can't live in a settings keyspace, so the rule list is its own store.
 
 Policy attaches to a **`GroupRef`** (grouping.md), not a bare contacts
 label. The `GroupApi` facade already unifies three group kinds behind
-one ref shape — **managed** (`managed:fighter-guild`), **MQL**
+one ref shape — **a group kept at a path** (`/home/<you>/groups/fighter-guild`), **MQL**
 (`mql:…`), and **contacts** (`contacts:<pid>:<label>`) — so "notify me of
 all Fighter Guild logins" is the *same* mechanism as "boost my friends."
 ⭐ **At the verb boundary a subject is a relation of yours, never a ref**
@@ -111,7 +111,7 @@ all Fighter Guild logins" is the *same* mechanism as "boost my friends."
 group it stands for (`Relating.groupRefOf` — a contact list answers
 `contacts:<me>:<label>`, a resident group its managed ref), and THAT is
 what the rule stores; matching (`matchesRule`, `ruleFor`) is unchanged.
-A typed `contacts:` / `managed:` / `mql:` / `party:` ref, a bare word, and
+A typed `contacts:` / `mql:` / `party:` ref, a bare word, and
 a built-in relation (`~peers` is no durable group) are refused with the
 relation spelling. The settings card's projection carries each rule's
 typed `subject` beside its `groupRef`, and the card's commands use the
@@ -330,7 +330,7 @@ viewer's rules to its members or to third parties.
 
 | Ref kind | Display subject | Notification subject |
 |---|---|---|
-| `contacts:` / `managed:` | yes | yes (cheap roster lookup) |
+| `contacts:` / a group's path | yes | yes (cheap roster lookup) |
 | `mql:` | yes (once per render) | **no** (excluded — too costly per login) |
 
 ## The `notify` verb

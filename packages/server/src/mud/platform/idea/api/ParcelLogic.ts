@@ -25,7 +25,6 @@ import {
 } from "../../../lib/parcel/ParcelRecord";
 import type { LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
-import type { GroupRef } from "../../../lib/social/GroupProvider";
 import type ParcelRegistry from "../registry/ParcelRegistry";
 import type { PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
 
@@ -122,13 +121,6 @@ export class ParcelLogic extends ApiLogic {
       );
     }
     return reg.parcelsOnWaterSource(sourcePath);
-  }
-
-  /** See {@link ParcelApi.resolveOwnerRef}. */
-  @CallSecurity(ParcelApiCallers)
-  public async resolveOwnerRef(owner: ParcelOwner): Promise<GroupRef | null> {
-    const reg = lookupRegistry();
-    return reg ? reg.resolveOwnerRef(owner) : null;
   }
 
   /** See {@link ParcelApi.extentsHeldBy}. */
@@ -444,8 +436,8 @@ export class ParcelLogic extends ApiLogic {
   private static holderName(record: ParcelRecord): string {
     const owner = record.getOwner();
     if (!owner) return 'nobody';
-    if (owner.kind === 'group') return owner.name ?? 'a group';
-    const path = owner.templatePath ?? '';
+    if (owner.kind === 'office') return owner.office.replace(/[-_]/g, ' ');
+    const path = owner.kind === 'group' ? owner.path : owner.templatePath;
     const leaf = path.split('/').filter(Boolean).pop() ?? 'somebody';
     return leaf.replace(/[-_]/g, ' ');
   }

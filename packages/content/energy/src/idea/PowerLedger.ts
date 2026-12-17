@@ -1694,7 +1694,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   }
 
   /** The key an arrears row names its debtor by — the holder's path. */
-  private static debtorKeyOf(owner: Exclude<ParcelOwner, { kind: 'group' }>): string {
+  private static debtorKeyOf(owner: Extract<ParcelOwner, { templatePath: string }>): string {
     return owner.templatePath;
   }
 
@@ -1762,7 +1762,9 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       case 'organization':
         return `${owner.kind}:${owner.templatePath}`;
       case 'group':
-        return `group:${owner.ref ?? owner.name ?? ''}`;
+        return `group:${owner.path}`;
+      case 'office':
+        return `office:${owner.office}`;
     }
   }
 
@@ -1871,7 +1873,9 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         };
       }
       case 'group':
-        return { ok: false, why: `is held by the group '${owner.ref ?? owner.name ?? ''}', which has no account` };
+        return { ok: false, why: `is held by the group '${owner.path}', which has no account` };
+      case 'office':
+        return { ok: false, why: `is held by the office '${owner.office}', which has no account` };
     }
   }
 

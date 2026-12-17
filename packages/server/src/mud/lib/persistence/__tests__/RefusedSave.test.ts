@@ -53,7 +53,7 @@ beforeEach(() => {
   vi.spyOn(PersistenceManager, 'get').mockReturnValue(
     withSaveMany({ isConnected: () => true, save, find, findById: vi.fn(), delete: vi.fn() }) as unknown as PersistenceManager,
   );
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'g' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/g' });
   vi.spyOn(DiagnosticApi, 'record').mockImplementation(async (d) => {
     diagnosed.push(d as { channel?: string; path: string });
   });

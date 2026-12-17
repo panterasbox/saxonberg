@@ -272,7 +272,7 @@ describe("composeOccupants — social.verbosity modulation", () => {
 describe("composeOccupants — boosted lift + color", () => {
   it("a boosted friend is full-named with its color attribute at every tier", async () => {
     const v = makeViewer();
-    v.setNotifyRule("managed:vip", {
+    v.setNotifyRule("/test/groups/vip", {
       boostInDense: true,
       color: "teal",
       nameRendering: "name",
@@ -281,7 +281,7 @@ describe("composeOccupants — boosted lift + color", () => {
       const friend = makeOccupant({
         display: "Gimli",
         recognized: true,
-        groups: new Set(["managed:vip"]),
+        groups: new Set(["/test/groups/vip"]),
       });
       const strangers = Array.from({ length: 4 }, (_, i) => makeDwarf(i));
       const out = (

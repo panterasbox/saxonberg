@@ -33,23 +33,21 @@
  * value taking the **stricter** of the two so a page can be tightened
  * and never loosened.
  *
- * Bootstrap mints exactly **one** group, `wiki-editors`; moderators are
- * its `'owner'`-role members. A second group would need
- * `GroupApi.isMember` in a controller, which the antipatterns table
- * forbids — and the substrate already distinguishes the two roles, so
- * a second group would be inventing a distinction that exists.
+ * The platform pack requires exactly **one** group,
+ * `/platform/groups/wiki-editors`, which holds `/wiki`: its members are the
+ * editors, and the moderators are whoever holds the pen at the GROUP's own
+ * path (paths D5 — the owner role is retired; title decides,
+ * `AccessApi.canMutateZone`).
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { AccessApi } from '../../../api/access';
-import { GroupApi } from '../../../api/group';
 import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
-import { Group } from '../../../lib/social/Group';
 import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -124,8 +122,6 @@ export const DEFAULT_NAMESPACE = 'main';
 /** The namespace reusable markup fragments live in (S1). */
 export const SNIPPET_NAMESPACE = 'snippet';
 
-/** The one managed group; moderators are its `'owner'`-role members. */
-const EDITORS_GROUP = 'wiki-editors';
 
 /**
  * What a guest is told. Names the axis (identity, not permission) and
@@ -169,10 +165,6 @@ export class WikiConflict extends Error {
 export default class WikiRegistry extends WikiRegistryBase {
   /** Cached namespace-zone singletons, keyed by namespace. */
   private zoneCache = new Map<string, WikiNamespaceZone | null>();
-
-  public override async onCreate(_context?: unknown): Promise<void> {
-    await this.seedEditorsGroup();
-  }
 
   // ── Reads (ungated: the renderer resolves links + snippets) ──
 
@@ -1086,21 +1078,4 @@ export default class WikiRegistry extends WikiRegistryBase {
     await rev.save();
     return rev;
   }
-
-  /**
-   * Mint `wiki-editors` if absent — idempotent, the `AccessRegistry`
-   * seeding shape. ONE group: moderators are its `'owner'`-role
-   * members, because the substrate already distinguishes the roles.
-   */
-  private async seedEditorsGroup(): Promise<void> {
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    const existing = await provider.findByName(EDITORS_GROUP);
-    if (existing) return;
-    const g = new Group();
-    g.name = EDITORS_GROUP;
-    g.owner = Group.systemOwner();
-    await g.save();
-  }
-
 }

@@ -25,7 +25,6 @@ import { CommandApi } from '../../../../../api/command';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
-import { Group } from '../../../../../lib/social/Group';
 import type { ParcelOwner } from '../../../../../lib/parcel/ParcelRecord';
 import ReasonCatalogue from '../../../catalogue/ReasonCatalogue';
 import { Mml } from '../../../../../api/mml';
@@ -189,21 +188,19 @@ beforeEach(async () => {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (path: string): Promise<ParcelOwner | null> =>
     path.startsWith('/test/general-store')
       ? { kind: 'organization', templatePath: '/test/general-store/business' }
-      : path.startsWith('/guilds/lantern')
-        ? { kind: 'group', name: 'lantern' }
-        : null,
+      : path === '/test/groups/lantern'
+        ? { kind: 'player', templatePath: olga.getIdentityPath()! }
+        : path.startsWith('/guilds/lantern')
+          ? { kind: 'group', path: '/test/groups/lantern' }
+          : null,
   );
+  vi.spyOn(GroupApi, 'nameOf').mockImplementation(async (path: string) =>
+    path === '/test/groups/lantern' ? 'Lantern Guild' : path.slice(path.lastIndexOf('/') + 1));
   const singleton = StuffApi.singleton.bind(StuffApi);
   vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
     path === '/test/general-store/business' ? org : singleton(path)) as never);
   const isOrganization = MixinApi.isOrganization.bind(MixinApi);
   vi.spyOn(MixinApi, 'isOrganization').mockImplementation(((s: unknown) => s === org || isOrganization(s as never)) as never);
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(async (o) =>
-    o.kind === 'group' && o.name === 'lantern' ? 'managed:lantern' : null,
-  );
-  vi.spyOn(GroupApi, 'roleOf').mockImplementation(async (id: string) => (id === olga.getIdentityPath() ? 'owner' : null));
-  vi.spyOn(Group, 'findById').mockImplementation((async (id: string) =>
-    id === 'lantern' ? ({ name: 'Lantern Guild' } as Group) : null) as never);
 });
 
 afterEach(() => {
@@ -245,7 +242,9 @@ describe('the transcript — a proprietor closing their books, and letting one o
     expect(await title(pat, `title readers ${papers} private`)).toBe(
       `${papers} and everything in it can now be read only by the general store's proprietor and staff.`,
     );
-    expect(await title(pat, `title readers ${papers} --allow Wren`)).toBe(`Wren can now read ${papers}.`);
+    expect(await title(pat, `title readers ${papers} --allow Wren`)).toBe(
+      `${papers} can now be read by: the general store's proprietor and staff, Wren.`,
+    );
     expect(await title(pat, `title readers ${papers}`)).toBe(
       `Readers of ${papers}: private — the general store's proprietor and staff, and Wren.`,
     );

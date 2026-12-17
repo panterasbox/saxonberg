@@ -1,0 +1,6 @@
+# A group act only the pen at the group's path may do (paths D5) — the
+# requirements' transcript, verbatim.
+topic: shell.error
+facts:
+  path: text
+says: "You do not hold the pen at {{ path }}."

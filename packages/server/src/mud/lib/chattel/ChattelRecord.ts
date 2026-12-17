@@ -20,7 +20,6 @@
 
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
-import type { GroupRef } from "../social/GroupProvider";
 import type { FieldMeta } from "../mixin";
 
 /**
@@ -28,18 +27,19 @@ import type { FieldMeta } from "../mixin";
  * deliberately NOT an import — `lib/chattel` does not depend on
  * `lib/parcel`; structural typing makes a `ParcelOwner` assignable here).
  *
- * **Only the `player` arm is ever *stamped*.** The `group` arm exists so
+ * **Only the `player` arm is ever *stamped*.** The `group` and `office` arms exist so
  * that `ownerOf`'s **parcel rung** — an unstamped good whose template path
  * falls under a parcel extent resolves to that parcel's owner, and a
- * parcel may be group-held — is expressible as a *resolved* answer. No
+ * parcel may be group- or office-held — is expressible as a *resolved* answer. No
  * stored `chattel` row ever carries it, so the persisted schema is
  * untouched (the widening this docstring anticipated in v1 is read-side
  * only). See `ChattelLogic.ownerOf`.
  */
 export type ChattelOwner =
-  | { kind: "group"; name?: string; ref?: GroupRef }
+  | { kind: "group"; path: string }
   | { kind: "player"; templatePath: string }
-  | { kind: "organization"; templatePath: string };
+  | { kind: "organization"; templatePath: string }
+  | { kind: "office"; office: string };
 
 export class ChattelRecord extends Document {
   static collectionName = Collections.Chattel;

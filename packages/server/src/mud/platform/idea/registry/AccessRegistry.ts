@@ -40,8 +40,6 @@ import { MixinApi } from '../../../api/mixin';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { Collections } from '../../../lib/persistence/Collections';
 import { Template } from '../../../lib/stuff/Template';
-import { Group } from '../../../lib/social/Group';
-import type { GroupRef } from '../../../lib/social/GroupProvider';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { Zone } from '../../../lib/zone/Zone';
@@ -61,6 +59,15 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
  * nothing.
  */
 const PRIME_MINISTER = 'prime-minister';
+
+/**
+ * ⭐ The two axis groups (paths D5, P29): documents at paths like any
+ * group, but who is on them confers code trust — so only this registry
+ * writes them (`wizard grant|revoke`, the deploy seed), and `GroupLogic`
+ * refuses the `group` verb on these two paths whoever holds the pen.
+ */
+const WIZARDS_GROUP = '/platform/groups/wizards';
+const ARCHWIZARDS_GROUP = '/platform/groups/archwizards';
 
 const AccessRegistryBase = Idea;
 
@@ -113,14 +120,12 @@ export default class AccessRegistry extends AccessRegistryBase {
    */
   static boundaryRole: BoundaryRole = 'infrastructure';
 
-  private cachedWizardsRef: GroupRef | null = null;
-  /** Set of member keys (templatePaths) in `'wizards'` — warmed lazily, invalidated
-   *  via the managed provider's onChange callback. */
+  /** Set of member keys (identity paths) on the wizards group — warmed lazily, invalidated
+   *  by its change listener. */
   private cachedWizardPlayerIds: ReadonlySet<string> | null = null;
   /** Cancellation handle for the wizard onChange subscription. */
   private wizardCacheCancel: (() => void) | null = null;
-  private cachedArchwizardsRef: GroupRef | null = null;
-  /** Set of member keys (templatePaths) in `'archwizards'` — the wizard-conferral axis.
+  /** Set of member keys (identity paths) on the archwizards group — the wizard-conferral axis.
    *  Archwizards run `wizard grant/revoke`. Warmed lazily, invalidated
    *  via the managed provider's onChange callback. Mirrors the wizard
    *  cache exactly. */
@@ -442,8 +447,8 @@ export default class AccessRegistry extends AccessRegistryBase {
    * group. Reachable only through `AccessApi.setWizardMembership`, which
    * carries the `FromModule(WizardGrantController | WizardRevokeController)` policy — the archwizard
    * authorization itself is enforced by the verb's `requiresArchwizard`
-   * validator, not here. Fires `managed().fireChange` so the lazy wizard
-   * cache invalidates. Returns true iff membership changed.
+   * validator, not here. The group's change listener and the dropped
+   * cache invalidate the lazy wizard cache. Returns true iff membership changed.
    */
   @CallSecurity(AccessApiCallers)
   public async setWizardMembership(
@@ -452,22 +457,14 @@ export default class AccessRegistry extends AccessRegistryBase {
   ): Promise<boolean> {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    const wizards = await provider.findByName('wizards');
-    if (!wizards || !wizards._id) return false;
-    // Store the member key (templatePath), not the bare playerId — the
-    // `wizard grant <playerId>` verb + the env seed both speak account ids;
-    // membership keys uniformly on `/platform/agent/Avatar/<playerId>`.
+    // The member key is the identity path (`/platform/agent/Avatar/<playerId>`)
+    // — the `wizard grant <playerId>` verb and the env seed speak account ids.
     const memberKey = Avatar.getTemplatePath(id);
+    await GroupApi.ensureGroup(WIZARDS_GROUP, { title: 'the wizards', purpose: 'who may author TypeScript' });
     const changed = makeWizard
-      ? wizards.addMember(memberKey, 'member')
-      : wizards.removeMember(memberKey);
-    if (changed) {
-      await wizards.save();
-      provider.fireChange(wizards._id);
-      this.cachedWizardPlayerIds = null;
-    }
+      ? await GroupApi.ensureMember(WIZARDS_GROUP, memberKey, 'member')
+      : await GroupApi.dropMember(WIZARDS_GROUP, memberKey);
+    if (changed) this.cachedWizardPlayerIds = null;
     return changed;
   }
 
@@ -565,9 +562,10 @@ export default class AccessRegistry extends AccessRegistryBase {
 
   /**
    * Does `subject` hold (or belong to the group holding) `owner`? A
-   * `player` owner is an identity match; a `group` owner resolves to a
-   * ref (mint-or-find by name, via `ParcelApi`) and checks membership.
-   * The `can()` (content-access) dispatch.
+   * `player` owner is an identity match; a `group` owner is the group at
+   * its path (paths D5) and asks membership; an `office` owner its holder
+   * (paths Q3), the vacancy rule included. The `can()` (content-access)
+   * dispatch.
    */
   private async subjectIsOwnerMember(
     subject: Stuff,
@@ -578,15 +576,17 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (owner.kind === 'organization') {
       return this.subjectHoldsOrganization(subject, owner);
     }
-    const ref = await ParcelApi.resolveOwnerRef(owner);
-    if (!ref) return false;
-    return GroupApi.isMember(playerId, ref);
+    if (owner.kind === 'office') return this.subjectHoldsOffice(subject, owner.office);
+    return GroupApi.isMember(playerId, owner.path);
   }
 
   /**
    * Does `subject` hold `owner` with mutation authority? A `player` owner
-   * is an identity match; a `group` owner requires the `'owner'` role.
-   * The `canMutateZone()` dispatch.
+   * is an identity match; an organization its staff and head; an office its
+   * holder. A `group` owner's authority is the PEN AT THE GROUP'S OWN PATH
+   * (paths D5 — the owner role is retired): whoever holds that path, asked
+   * one level deep — a group path held by ANOTHER group is that group's
+   * members' pen, and a roll never holds its own. The `canMutateZone()` dispatch.
    */
   private async subjectHasOwnerRole(
     subject: Stuff,
@@ -599,9 +599,24 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (owner.kind === 'organization') {
       return this.subjectHoldsOrganization(subject, owner);
     }
-    const ref = await ParcelApi.resolveOwnerRef(owner);
-    if (!ref) return false;
-    return (await GroupApi.roleOf(playerId, ref)) === 'owner';
+    if (owner.kind === 'office') return this.subjectHoldsOffice(subject, owner.office);
+    const pen = await ParcelApi.ownerOf(owner.path);
+    if (pen === null) return false;
+    // One level deep: a group path held by a group is that group's members'
+    // pen (the maintainers group's), and never its own roll's.
+    if (pen.kind === 'group') return pen.path !== owner.path && GroupApi.isMember(playerId, pen.path);
+    return this.subjectHasOwnerRole(subject, playerId, pen);
+  }
+
+  /** Does `subject` hold the office `office` (the vacancy rule included)? Fails CLOSED. */
+  private async subjectHoldsOffice(subject: Stuff, office: string): Promise<boolean> {
+    try {
+      return await CompactApi.holdsOffice(subject, office);
+    } catch {
+      // A governance substrate that is not up must not turn a plain "no"
+      // into a throw at a security gate.
+      return false;
+    }
   }
 
   /**
@@ -687,41 +702,25 @@ export default class AccessRegistry extends AccessRegistryBase {
 
   private async ensureWizardCache(): Promise<ReadonlySet<string>> {
     if (this.cachedWizardPlayerIds) return this.cachedWizardPlayerIds;
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    const wiz = await provider.findByName('wizards');
-    if (!wiz || !wiz._id) {
-      this.cachedWizardPlayerIds = new Set();
-      return this.cachedWizardPlayerIds;
-    }
-    this.cachedWizardsRef = `managed:${wiz._id}`;
-    const cache = new Set(wiz.memberIds);
+    const cache: ReadonlySet<string> = new Set(await GroupApi.rollOf(WIZARDS_GROUP));
     this.cachedWizardPlayerIds = cache;
     this.wizardCacheCancel?.();
-    const handle = provider.onChange?.(wiz._id, () => {
+    const handle = await GroupApi.onMembershipChange(WIZARDS_GROUP, () => {
       this.cachedWizardPlayerIds = null;
     });
-    this.wizardCacheCancel = handle?.cancel ?? null;
+    this.wizardCacheCancel = handle.cancel;
     return cache;
   }
 
   private async ensureArchwizardCache(): Promise<ReadonlySet<string>> {
     if (this.cachedArchwizardPlayerIds) return this.cachedArchwizardPlayerIds;
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    const arch = await provider.findByName('archwizards');
-    if (!arch || !arch._id) {
-      this.cachedArchwizardPlayerIds = new Set();
-      return this.cachedArchwizardPlayerIds;
-    }
-    this.cachedArchwizardsRef = `managed:${arch._id}`;
-    const cache = new Set(arch.memberIds);
+    const cache: ReadonlySet<string> = new Set(await GroupApi.rollOf(ARCHWIZARDS_GROUP));
     this.cachedArchwizardPlayerIds = cache;
     this.archwizardCacheCancel?.();
-    const handle = provider.onChange?.(arch._id, () => {
+    const handle = await GroupApi.onMembershipChange(ARCHWIZARDS_GROUP, () => {
       this.cachedArchwizardPlayerIds = null;
     });
-    this.archwizardCacheCancel = handle?.cancel ?? null;
+    this.archwizardCacheCancel = handle.cancel;
     return cache;
   }
 
@@ -735,10 +734,8 @@ export default class AccessRegistry extends AccessRegistryBase {
    * titles and pack groups the reset also wipes are re-granted by
    * `PackApi.reprovision`, which `RecordApi.wipe` runs right after this.)
    *
-   * ⚠ The cached refs are dropped FIRST. They hold `managed:<_id>`
-   * strings pointing at rows the wipe just deleted; re-seeding without
-   * clearing them mints new groups that nothing ever consults, which
-   * reads exactly like the feature working.
+   * ⚠ The cached rolls are dropped FIRST: they hold the members of
+   * documents the wipe just deleted.
    *
    * ⚠ This restores the GROUPS, not anyone's membership of them.
    * `WIZARD_PLAYER_IDS` names character ids, and a wipe takes the
@@ -747,8 +744,6 @@ export default class AccessRegistry extends AccessRegistryBase {
    */
   @CallSecurity(AccessApiCallers)
   public async reseedSystemGroups(): Promise<void> {
-    this.cachedWizardsRef = null;
-    this.cachedArchwizardsRef = null;
     this.cachedWizardPlayerIds = null;
     this.cachedArchwizardPlayerIds = null;
     await this.onCreate();
@@ -757,19 +752,7 @@ export default class AccessRegistry extends AccessRegistryBase {
   // ── Seeding (idempotent; called from onCreate) ──
 
   private async seedWizardsGroup(): Promise<void> {
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    let wizards = await provider.findByName('wizards');
-    if (!wizards) {
-      const g = new Group();
-      g.name = 'wizards';
-      g.owner = Group.systemOwner();
-      await g.save();
-      wizards = g;
-    }
-    if (!wizards._id) return;
-    this.cachedWizardsRef = `managed:${wizards._id}`;
-
+    await GroupApi.ensureGroup(WIZARDS_GROUP, { title: 'the wizards', purpose: 'who may author TypeScript' });
     // Seed membership from WIZARD_PLAYER_IDS (comma-separated Avatar
     // playerIds) — deploy-time config, read
     // straight from the env so there's no boot-ordering dependency on
@@ -777,52 +760,29 @@ export default class AccessRegistry extends AccessRegistryBase {
     // merge-missing philosophy of the lounge/core seeding; drop a
     // member via `wizard revoke`. Runs before any `isWizard` read, so the
     // lazy member cache picks the seeded ids up on first use.
-    const ids = (process.env.WIZARD_PLAYER_IDS ?? '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    let changed = false;
-    for (const id of ids) {
-      if (wizards.addMember(Avatar.getTemplatePath(id))) changed = true;
-    }
-    if (changed) {
-      await wizards.save();
-      // Drop the (possibly already-warmed) member cache so the next
-      // isWizard read reflects the freshly-seeded members.
+    if (await this.seedMembers(WIZARDS_GROUP, process.env.WIZARD_PLAYER_IDS)) {
       this.cachedWizardPlayerIds = null;
     }
   }
 
   private async seedArchwizardsGroup(): Promise<void> {
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    let archwizards = await provider.findByName('archwizards');
-    if (!archwizards) {
-      const g = new Group();
-      g.name = 'archwizards';
-      g.owner = Group.systemOwner();
-      await g.save();
-      archwizards = g;
-    }
-    if (!archwizards._id) return;
-    this.cachedArchwizardsRef = `managed:${archwizards._id}`;
-
+    await GroupApi.ensureGroup(ARCHWIZARDS_GROUP, { title: 'the archwizards', purpose: 'who confers the wizard axis' });
     // Seed membership from ARCHWIZARD_PLAYER_IDS (comma-separated Avatar
     // playerIds) — the operator/root floor that owns wizard conferral.
     // Additive + idempotent (never removes), mirroring the wizard
     // env seed. Runs before any `isArchwizard` read.
-    const ids = (process.env.ARCHWIZARD_PLAYER_IDS ?? '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    let changed = false;
-    for (const id of ids) {
-      if (archwizards.addMember(Avatar.getTemplatePath(id))) changed = true;
-    }
-    if (changed) {
-      await archwizards.save();
+    if (await this.seedMembers(ARCHWIZARDS_GROUP, process.env.ARCHWIZARD_PLAYER_IDS)) {
       this.cachedArchwizardPlayerIds = null;
     }
+  }
+
+  /** Put each comma-separated playerId of `ids` on the group at `path`; true when any was added. */
+  private async seedMembers(path: string, ids: string | undefined): Promise<boolean> {
+    let changed = false;
+    for (const id of (ids ?? '').split(',').map((s) => s.trim()).filter((s) => s.length > 0)) {
+      if (await GroupApi.ensureMember(path, Avatar.getTemplatePath(id), 'member')) changed = true;
+    }
+    return changed;
   }
 
   public override onDestruct(): void {

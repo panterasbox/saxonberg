@@ -110,14 +110,14 @@ id: saxonberg-lounge      # the sourcePack stamp value; stable
 version: 0.2.0            # reserved release label — nothing reads/enforces it
 description: …
 root: /world/lounge      # the DOCUMENT root (optional; defaults to /<id>; must start with /)
-maintainers: lounge       # a group name, { group: <name> } or { organization: </path> };
-                          # default `<id>-maintainers`
+maintainers: /world/lounge/groups/lounge   # a group's path, { group: </path> } or { organization: </path> };
+                          # default `<root>/groups/maintainers`
 requires:                 # what the rows need — see § The requires phase
   groups:
-    - { name: lounge, purpose: the lounge team }
+    - { path: /world/lounge/groups/lounge, purpose: the lounge team }
   title:
-    - { extent: /stuff/idea/lounge,    holder: { group: lounge } }
-    - { extent: /world/lounge, holder: { group: lounge } }
+    - { extent: /stuff/idea/lounge,    holder: { group: /world/lounge/groups/lounge } }
+    - { extent: /world/lounge, holder: { group: /world/lounge/groups/lounge } }
 boot:                     # which rows are eager, and why — see § The boot union
   - { template: /world/lounge/thing/terminal, role: producer, reason: "…" }
 ```
@@ -1334,11 +1334,19 @@ defined who reviews packs would review itself.
 
 ## The shipped packs
 
+⭐ **Group names in this table are leaves** (paths D6): each group is kept
+at its path — `<pack root>/groups/<name>` (`arcana` is
+`/system/arcana/groups/arcana`; `testbed` is `/world/terminus/groups/testbed`),
+a corpo's committee at `/corpo/<firm>/groups/committee`, `soul` at
+`/compact/committees/soul`, the guild's roll at `/guild/moderators/members`
+— and *PM-owned* means its own path's pen is the Prime Minister's office.
+A default maintainers group is `<root>/groups/maintainers`.
+
 | Pack | `dependsOn` | Maintainers | Claims (`requires.title`) | Groups | `boot` |
 |---|---|---|---|---|---|
-| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`, `/ops`; `/ops/archive/share-archivist` → organization `/compact/archive`; `/wiki` → group `wiki-editors` | `wiki-editors`; `soul` (PM-owned — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/catalogue/BlueprintCatalogue`, `/platform/idea/catalogue/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
+| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`, `/ops`; `/ops/archive/share-archivist` → organization `/compact/archive`; `/wiki` → group `/platform/groups/wiki-editors` | `/platform/groups/wiki-editors`; `/compact/committees/soul` (its pen the PM's office — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/catalogue/BlueprintCatalogue`, `/platform/idea/catalogue/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
 | **test-fixtures** (⚠ TEST-ONLY — `testOnly: true`; the wire suite's scaffold, test-world-lifecycle 2026-11, and since launch-world-fold 2026-12-11 the **reference world**: Terminus and every placeholder locality — eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds, world-seed — folded in at their old paths; root `/world/terminus`) | platform, trade-shopkeeping, and the union of the folded packs' dependencies | `testbed` | `/world/testbed` → group `testbed`; `/world/testbed/annex` → group `testbed-annex` (the one title a drive may take; the purge hands it back); plus every claim the folded packs made (`/world/terminus` → group `terminus`, the localities under it) | `testbed`, `testbed-annex`, and the folded packs' groups | the folded packs' entries (the testbed's Businesses stand up on use off `operatingLocations`) |
-| **base-library** | platform | `base-library-maintainers` (default) | — (rides `/obj`) | — | — |
+| **base-library** | platform | `/base-library/groups/maintainers` (default) | — (rides `/obj`) | — | — |
 | **species-and-names** | platform | default | — (rides `/obj`) | — | — |
 | **arcana** (CAPABILITY — magic's substrate) | platform | default | `/system/arcana` → group `arcana` (PM-owned): `src/` ships Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion, PotionMaterial and the five casting controllers; rows: the 18 `magic-*` disciplines, the five controller templates, the five views, `settings/magic.yaml`, the six descriptor banks | `arcana` | — |
 | **arcane-library** (CAPABILITY — magic's catalog) | platform, arcana | default | — (rides `/stuff`): the 12 spells, the 13 items at `/stuff/thing/magic/` (wands, scrolls, books, a conduit, the bench, three potions, a ring, an amulet), the two loci `glowlight-mote`/`spark-locus` whose classes `src/` ships, the three draughts | — | — |
@@ -1615,8 +1623,8 @@ a manifest declares which, so the script still says).
   `lib/command/validators/requiresPackInstaller.ts` — its gate (title
   over `/compact/executive`).
 - `mud/platform/idea/registry/ParcelRegistry.ts` — `grant` (the three outcomes);
-  `mud/api/group.ts` — `ensureGroup` /
-  `ensureMember`.
+  `mud/api/group.ts` — `ensureGroup(path, init)` /
+  `ensureMember(path, key, role)`.
 - `backend/BootstrapManager.ts` — `run()` over `PackApi.bootManifest()`.
 - `mud/platform/idea/api/CommandLogic.ts` — the store-only rule (`servedFromStore`)
   + the offline read over `PackApi.contentRoots()`.

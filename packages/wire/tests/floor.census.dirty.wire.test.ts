@@ -277,8 +277,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     const path = `/home/${bea.playerId}/${name}`;
     const made = await say(bea, `subject make ${name}`);
     expectOk(made.r);
-    expect(made.text, made.text).toContain(`Made ${path} — private, like your home;`);
-    expect(made.text, made.text).toContain('opens it.');
+    expect(made.text, made.text).toContain(`You made the subject ~/${name}. It is private, like your home.`);
 
     const noPen = await say(bea, `subject make /compact/census-${name}`);
     expect(reasonOf(noPen.r), JSON.stringify(noPen.r.notes)).toBe('subject-no-pen');
@@ -296,7 +295,7 @@ suite('the floor census — the vote substrate (W1)', () => {
 
     expectOk((await say(bea, `forum on ${name}`)).r);
     const outside = await say(cal, `forum post ${path} from outside`);
-    expect(outside.text, outside.text).toContain(`No subject you can read is called ${path}.`);
+    expect(outside.text, outside.text).toContain(`There is no subject called ${path}.`);
     expectOk((await say(bea, `title readers ${path} public`)).r);
 
     const title = `census thread ${name}`;
@@ -350,7 +349,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     expectOk(lit.r);
     expect(lit.text, lit.text).toContain(`Attached chat to '${path}'.`);
     const shut = await say(cal, `chat join ${path}`);
-    expect(shut.text, shut.text).toContain(`No subject you can read is called ${path}.`);
+    expect(shut.text, shut.text).toContain(`There is no subject called ${path}.`);
     cal.clearCaptures();
     expectOk((await say(dee, `chat ${name} only dee may hear this`)).r);
     await cal.listen(800).catch(() => '');
@@ -390,7 +389,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     );
     expectOk((await say(bea, `chat join ${grp}`)).r);
     const stranger = await say(founder, `chat join ${grp}`);
-    expect(stranger.text, stranger.text).toContain(`No subject you can read is called ${grp}.`);
+    expect(stranger.text, stranger.text).toContain(`There is no subject called ${grp}.`);
     record.push(`C-b2 green: ${path} lit, private then public, history, anonymity, mute; ${handle} promoted to ${grp}`);
   }, 240_000);
 
@@ -460,7 +459,7 @@ suite('the floor census — the vote substrate (W1)', () => {
       const history = await say(member, `chat history ${chan}`);
       expect(history.text, history.text).toContain(line);
       const stranger = await say(cal, `chat join ${chan}`);
-      expect(stranger.text, stranger.text).toContain(`No subject you can read is called ${chan}.`);
+      expect(stranger.text, stranger.text).toContain(`There is no subject called ${chan}.`);
       record.push(`C-b6 green: ${chan} made and read by a member; refused to a stranger`);
     } finally {
       member.close();

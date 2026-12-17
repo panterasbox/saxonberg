@@ -10,6 +10,7 @@ import { Refusal } from '../../../lib/errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistApi } from '../../../api/persist';
 import { PlayerApi } from '../../../api/player';
+import { GroupApi } from '../../../api/group';
 import { MixinApi } from '../../../api/mixin';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { StreamApi } from '../../../api/stream';
@@ -25,7 +26,6 @@ import { HouseCount } from '../../../lib/vote/HouseCount';
 import { RankedCount } from '../../../lib/vote/RankedCount';
 import { EmploymentApi } from '../../../api/employment';
 import { User } from '../../../lib/identity/User';
-import { Group } from '../../../lib/social/Group';
 import type {
   HouseRuleShares,
   OwnedVoteSpec,
@@ -457,8 +457,8 @@ export class VoteLogic extends ApiLogic {
    * - a **stock**'s roll is the standing's (`StandingApi.rollOf`, which
    *   this alone reads);
    * - a **seat**'s holders on the durable record (`EmploymentApi.rollOf`);
-   * - a stored **group**'s members (a `managed:` reference; any other
-   *   provider's group keeps no durable membership, so it is a defect).
+   * - a **group**'s members — the group kept at a path (paths D5; any
+   *   other provider's group keeps no durable membership, so it is a defect).
    *
    * A holder roll is people, and a vote keeps one ballot per account: each
    * member's account is found by their character (`User` by `playerIds`,
@@ -499,12 +499,10 @@ export class VoteLogic extends ApiLogic {
     return out;
   }
 
-  /** A stored group's members, by their keys (identity paths) — a `managed:` reference only (D126). */
+  /** A group's members, by their keys (identity paths) — a group kept at a path only (D126, paths D5). */
   private async groupMembers(ref: string): Promise<string[]> {
-    const id = /^managed:(.+)$/.exec(ref)?.[1];
-    if (id === undefined) throw new Error(`VoteApi.rollOf: '${ref}' is not a stored group — only a managed group keeps its members`);
-    const group = await Group.findById<Group>(id);
-    return group === null ? [] : [...group.memberIds];
+    if (!ref.startsWith('/')) throw new Error(`VoteApi.rollOf: '${ref}' is not a group kept at a path — only one keeps its members`);
+    return GroupApi.rollOf(ref);
   }
 
   /**

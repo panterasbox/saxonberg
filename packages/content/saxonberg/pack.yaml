@@ -10,11 +10,20 @@ description: >-
   Prime Minister's office, and three fenced lots. The extent itself is
   platform's (the Office of the PM); each premises is a title extent
   under it, held by the office whose pen it is.
-maintainers: saxonberg
+maintainers: /world/saxonberg/groups/saxonberg
 requires:
   groups:
-    - name: saxonberg
+    - path: /world/saxonberg/groups/saxonberg
       purpose: the Saxonberg city team
+    # ⭐ The Moderators' Guild's ROLL (paths D7, the owner's ruling: the
+    # group is the roll): who is a member. Its house counts it (the body at
+    # /guild/moderators), and admission through the guild's ad adds to it.
+    # Held by the guild's organization, so only the guild's pen — the Guild
+    # Master, or the caretaker while the seat is vacant — changes it.
+    - path: /guild/moderators/members
+      title: "the Moderators' Guild"
+      purpose: the Moderators' Guild's roll — its members
+      holder: { organization: /guild/moderators }
   # ⭐ Pens are title (alpha-places D24): each premises is an extent of its
   # own under `/world/saxonberg` — which is the platform's line (the Office
   # of the Prime Minister) and is NOT re-declared here — held by the office

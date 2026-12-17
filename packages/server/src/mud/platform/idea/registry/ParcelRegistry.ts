@@ -1,7 +1,7 @@
 /**
  * ParcelRegistry — singleton Idea holding the **real-property title**
  * substrate: the `PathTrie<ParcelRecord>` coverage index over parcel
- * `extents`, the mint-or-find group-ref resolution, and the title
+ * `extents`, and the title
  * mutations (subdivide / transfer). Lives at `/platform/idea/registry/ParcelRegistry`,
  * sibling to `AccessRegistry` / `AddressRegistry` / `OfficeRegistry`.
  *
@@ -32,10 +32,7 @@ import { SecurityApi } from '../../../api/security';
 import { CallSecurity } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { PathTrie } from "../../../lib/collections/PathTrie";
-import { GroupApi } from "../../../api/group";
 import { ExecutionContextApi } from "../../../api/execution-context";
-import { Group } from "../../../lib/social/Group";
-import type { GroupRef } from "../../../lib/social/GroupProvider";
 import {
   ParcelRecord,
   type ParcelOwner,
@@ -79,10 +76,6 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * nearest-parcel-bearing-ancestor query the hierarchy walk needs.
    */
   private coverage = new PathTrie<ParcelRecord>();
-
-  /** name → resolved `managed:<id>` ref (mint-or-find), warmed lazily.
-   *  The data-driven group resolution moved here from `AccessRegistry`. */
-  private cachedGroupRefs = new Map<string, GroupRef>();
 
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.rebuildIndex();
@@ -256,17 +249,6 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     const owner = covering?.getOwner() ?? null;
     if (owner) return owner;
     return ParcelRecord.selfHomeOwnerOf(path);
-  }
-
-  /**
-   * Resolve a `group`-kind owner to a real `managed:<id>` ref — an
-   * explicit `ref` wins; else mint-or-find the managed group by `name`
-   * (the resolution moved out of `AccessRegistry.resolveOwnerGroupName`).
-   * Returns null for a `player`-kind owner or an unresolvable group.
-   */
-  @CallSecurity(ParcelApiCallers)
-  public async resolveOwnerRef(owner: ParcelOwner): Promise<GroupRef | null> {
-    return this.resolveRefImpl(owner);
   }
 
   /**
@@ -592,7 +574,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       value ? 'publish' : 'offline',
       extent,
       holder,
-      holder ?? { kind: 'group', name: '' },
+      holder ?? { kind: 'group', path: '' },
     );
     this.reindex(extent, record);
     return record;
@@ -669,12 +651,17 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     if (!holder || typeof holder.kind !== "string") {
       throw new Error(`ParcelRegistry.grant: '${claim.extent}' needs a typed holder`);
     }
-    if (holder.kind === "group" && !holder.name && !holder.ref) {
+    if (holder.kind === "group" && !holder.path.startsWith("/")) {
       throw new Error(
-        `ParcelRegistry.grant: group holder of '${claim.extent}' needs a name or ref`,
+        `ParcelRegistry.grant: group holder of '${claim.extent}' needs the group's path`,
       );
     }
-    if (holder.kind !== "group" && !holder.templatePath) {
+    if (holder.kind === "office" && !holder.office) {
+      throw new Error(
+        `ParcelRegistry.grant: office holder of '${claim.extent}' needs the office`,
+      );
+    }
+    if ((holder.kind === "player" || holder.kind === "organization") && !holder.templatePath) {
       throw new Error(
         `ParcelRegistry.grant: ${holder.kind} holder of '${claim.extent}' needs a templatePath`,
       );
@@ -695,21 +682,14 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     }
   }
 
-  /** Same principal? Kind + key; a ref-only group compares by resolved ref. */
+  /** Same principal? Kind + key. */
   private async sameHolder(a: ParcelOwner, b: ParcelOwner): Promise<boolean> {
-    if (a.kind !== b.kind) return false;
-    if (a.kind !== "group" || b.kind !== "group") {
-      return (a as { templatePath: string }).templatePath ===
-        (b as { templatePath: string }).templatePath;
-    }
-    if (a.name && b.name) return a.name === b.name;
-    const refA = await this.resolveRefImpl(a);
-    const refB = await this.resolveRefImpl(b);
-    return refA !== null && refA === refB;
+    return this.ownerKeyOf(a) === this.ownerKeyOf(b);
   }
 
   private static describeHolder(owner: ParcelOwner): string {
-    if (owner.kind === "group") return `group '${owner.name ?? owner.ref ?? "?"}'`;
+    if (owner.kind === "group") return `group '${owner.path}'`;
+    if (owner.kind === "office") return `office '${owner.office}'`;
     return `${owner.kind} '${owner.templatePath}'`;
   }
 
@@ -903,13 +883,6 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     this.indexRecord(record);
   }
 
-  private async resolveRefImpl(owner: ParcelOwner): Promise<GroupRef | null> {
-    if (owner.kind !== "group") return null;
-    if (owner.ref) return owner.ref;
-    if (owner.name) return this.resolveGroupByName(owner.name);
-    return null;
-  }
-
   /**
    * The area already taken by `parentExtent`'s children, excluding
    * `exceptExtent` (so re-subdividing an existing child is not counted
@@ -1008,24 +981,6 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     return actor?.getTemplatePath() ?? "";
   }
 
-  private async resolveGroupByName(name: string): Promise<GroupRef | null> {
-    const cached = this.cachedGroupRefs.get(name);
-    if (cached) return cached;
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    let group = await provider.findByName(name);
-    if (!group) {
-      group = new Group();
-      group.name = name;
-      group.owner = Group.systemOwner();
-      await group.save();
-    }
-    if (!group._id) return null;
-    const ref: GroupRef = `managed:${group._id}`;
-    this.cachedGroupRefs.set(name, ref);
-    return ref;
-  }
-
   private async rebuildIndex(): Promise<void> {
     this.coverage.clear();
     this.byOwner.clear();
@@ -1064,7 +1019,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       case "organization":
         return `${owner.kind}:${owner.templatePath}`;
       case "group":
-        return `group:${owner.ref ?? owner.name ?? ""}`;
+        return `group:${owner.path}`;
+      case "office":
+        return `office:${owner.office}`;
     }
   }
 

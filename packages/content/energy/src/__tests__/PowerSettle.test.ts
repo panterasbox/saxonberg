@@ -90,7 +90,7 @@ const ALICE_ACCT = 'acct:alice';
 const BOB_ACCT = 'acct:bob';
 const POWER_ACCT = 'acct:power';
 
-const terminus: ParcelOwner = { kind: 'group', name: 'terminus' };
+const terminus: ParcelOwner = { kind: 'group', path: '/world/terminus/groups/terminus' };
 const alice: ParcelOwner = { kind: 'player', templatePath: ALICE };
 const bob: ParcelOwner = { kind: 'player', templatePath: BOB };
 
@@ -477,7 +477,7 @@ describe('⭐ per trunk: sources and the intertie', () => {
 
 describe('⭐ the standing rule — a holder with no account', () => {
   it('⚠ a group across a pen records a diagnostic, and nothing posts', async () => {
-    holders[STORE] = { kind: 'group', name: 'mayfield' };
+    holders[STORE] = { kind: 'group', path: '/test/groups/mayfield' };
     const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue();
     const l = ledger();
     utility();
@@ -485,7 +485,7 @@ describe('⭐ the standing rule — a holder with no account', () => {
     await l.settleIfDue(MIDNIGHT);
     expect(await memos(POWER_ACCT)).toEqual([]);
     expect(record).toHaveBeenCalledWith(
-      expect.objectContaining({ path: STORE, channel: 'content-error', message: expect.stringMatching(/group 'mayfield'.*no account/) }),
+      expect.objectContaining({ path: STORE, channel: 'content-error', message: expect.stringMatching(/group '\/test\/groups\/mayfield'.*no account/) }),
     );
   });
 });

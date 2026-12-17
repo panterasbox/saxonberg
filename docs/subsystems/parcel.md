@@ -104,15 +104,22 @@ dispatches on its kind:
 
 ```ts
 type ParcelOwner =
-  | { kind: 'group'; name?: string; ref?: GroupRef }  // a managed group
+  | { kind: 'group'; path: string }                   // the group kept at a path
   | { kind: 'player'; templatePath: string }          // an individual
-  | { kind: 'organization'; templatePath: string };   // an Organization host
+  | { kind: 'organization'; templatePath: string }    // an Organization host
+  | { kind: 'office'; office: string };               // whoever holds an office
 ```
 
-- **`group`** — `ref` (an explicit `managed:<id>`) wins when present;
-  otherwise `name` is resolved mint-or-find by the registry (so a
-  manifest's `'lounge'`/`'terminus'` holder maps to a runtime ref without
-  the pack knowing the group id).
+- **`group`** — the group kept at `path` (paths D5): its members hold the
+  title (`can`), and the pen at the GROUP's own path changes who they are
+  and mutates what the title covers (`canMutateZone`). A manifest names it
+  by path (`holder: { group: /world/lounge/groups/lounge }`); there is no
+  name-to-ref resolution and nothing is minted by a title.
+- **`office`** (paths Q3, S6) — whoever holds the office, the vacancy rule
+  included (`CompactApi.holdsOffice`, failing closed). Handing the seat
+  hands the parcel with nothing rewritten. It absorbed the retired
+  `GroupOwner`'s office kind: a pack group's `holder: { office }` is title
+  over the group's own path held by the office (content-packs.md).
 - **`player`** — keyed on the durable `templatePath` (a self-home owner
   `/home/<key>`, or a title transferred directly to an Avatar).
 - **`organization`** (content-packs wave 3) — keyed on the organization's
@@ -284,9 +291,9 @@ singleton at `/platform/idea/registry/ParcelRegistry`, sibling to `AccessRegistr
 `AddressRegistry` / `OfficeRegistry`) holds the durable state: a
 `PathTrie<ParcelRecord>` **coverage index** keyed on `extent` (the
 `AddressRegistry` precedent — extents are path-shaped and longest-prefix is
-exactly the nearest-parcel-bearing-ancestor query the hierarchy needs), plus
-the mint-or-find group-ref resolution that **moved here out of
-`AccessRegistry`**. `onCreate` rebuilds the index idempotently from the
+exactly the nearest-parcel-bearing-ancestor query the hierarchy needs). (The
+mint-or-find group-ref resolution once here is retired with paths W3: a
+group holder IS its path.) `onCreate` rebuilds the index idempotently from the
 `parcels` collection.
 
 Every public method carries
@@ -435,10 +442,9 @@ state registry:
 | `platform/idea/api/ParcelLogic.ts` — `ParcelLogic` | `@internal` logic singleton at `/platform/idea/api/parcel`; gated `FromModule('/api/parcel#ParcelApi')`; resolves the Registry and **degrades gracefully** (no registry → the pure `self-home ?? state` rungs, so `AccessApi.can` stays byte-identical). |
 | `obj/ParcelRegistry.ts` — `ParcelRegistry` | The state home + real logic. |
 
-Surface: `ownerOf` / `coveringParcelOf` / `resolveOwnerRef` (group owner →
-ref) / `groupOwnerRefs` (the author-scope input) / `subdivide` / `transfer` /
+Surface: `ownerOf` / `coveringParcelOf` / `subdivide` / `transfer` /
 `rebuildCoverageIndex` / `selfHomeOwnerOf` (pure). Internal self-calls route
-through ungated private impls (`coveringImpl` / `resolveRefImpl`) — an
+through ungated private impls (`coveringImpl`) — an
 intra-singleton call through a gated public method resolves the caller to the
 Registry itself, outside the allowlist (the `OfficeRegistry` lesson).
 
@@ -448,14 +454,16 @@ Access-*decision* logic stays in the access layer; title *storage* moved to
 parcels. See [access.md](./access.md) for the consumer side. In brief:
 
 - **`can`** — resolves `owner = ParcelApi.ownerOf(zoneOf(resource).path)`,
-  then dispatches: a **group** owner resolves to a ref
-  (`ParcelApi.resolveOwnerRef`) → `GroupApi.isMember`; a **player** owner is
+  then dispatches: a **group** owner → `GroupApi.isMember(key, owner.path)`;
+  an **office** owner → its holder; a **player** owner is
   an identity match (the Avatar's own `templatePath`, or its `/home/<key>`
   self-home form); an **organization** owner is staff-or-authority (above).
   A `null` owner denies.
-- **`canMutateZone`** — same substitution; a group owner keeps the `'owner'`-
-  role requirement, a player owner is an identity match, an organization
-  owner the same staff-or-authority test.
+- **`canMutateZone`** — same substitution; a group owner asks the pen at
+  the group's own path (paths D5: the owner role is retired — one level
+  deep, a roll never holding its own pen), an office its holder, a player
+  owner is an identity match, an organization owner the same
+  staff-or-authority test.
 - **`heldExtents(subject)`** — the inverse read: every extent whose
   holder admits the subject through the same dispatch, plus the self-home
   root — what `broadcast`, `teleport`, `find` and the CMS tree scope to.

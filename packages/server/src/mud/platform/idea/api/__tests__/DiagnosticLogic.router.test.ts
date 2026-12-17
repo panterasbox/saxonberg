@@ -54,12 +54,11 @@ describe('the diagnostic router', () => {
   it('a staffed pack channel → the maintainers group\'s online members', async () => {
     const a = makeAvatar('a');
     const b = makeAvatar('b');
-    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: 'lounge' }, staffed: true, fallback: { organization: '/compact/executive' } });
-    vi.spyOn(GroupApi, 'registry').mockResolvedValue({ managed: () => ({ findByName: async () => ({ _id: 'g1' }) }) } as never);
+    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: '/test/groups/g1' }, staffed: true, fallback: { organization: '/compact/executive' } });
     const members = vi.spyOn(GroupApi, 'membersOf').mockResolvedValue([a, b]);
     if (!listener) return; // the router was registered by an earlier singleton; the path is covered below
     await fire({ channel: 'pack.lounge' });
-    expect(members).toHaveBeenCalledWith('managed:g1');
+    expect(members).toHaveBeenCalledWith('/test/groups/g1');
     expect(pushed.sort()).toEqual(['/platform/agent/Avatar/a', '/platform/agent/Avatar/b']);
   });
 

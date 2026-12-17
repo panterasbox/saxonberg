@@ -1,0 +1,7 @@
+# `group show <group>` — its roster (paths D5; worded by the build, G10).
+facts:
+  path: text
+  name: text
+  count: number
+  members: text
+says: "{{ name }} ({{ path }}): {% if count == 0 %}nobody is on it yet.{% else %}{{ members }}.{% endif %}"

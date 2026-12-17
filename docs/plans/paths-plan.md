@@ -781,7 +781,7 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   `events` ledger). Surprise: every unit test that appoints at a reviewed seat now needs the kept fake
   (`lib/document/__tests__/kept-fake.ts`); the wiki-spoiler snapshot had been stale since W1.
 
-**W3 — groups by path.** *Implements D5, D6, S6. Needs Q3.*
+**W3 — groups by path.** *Implements D5, D6, S6. Needs Q3.* **✅ done (see the W3 commit)**
 1. `content/kinds/group.yaml`; `GroupLogic` and the managed provider onto documents; `GroupRegistry` routing;
    `ParcelOwner`'s `group { path }` and `office { office }`; `AccessRegistry`'s dispatch; delete `Group`,
    `GroupOwner`, `schema/groups.yaml`, every `managed:` site in Grounding.
@@ -800,6 +800,17 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
 - *Acceptance:* drive 8–13, 17; `lint:untitled`, `lint:person-keys`, `lint:committees-are-players`; no `managed:`
   in `packages/` outside history docs.
 - *Commit:* `build(paths W3): a group is a document at a path; the pen is its owner (#265)`.
+- *Note (W3):* the controllers needed an Api to write through, so `GroupApi` GAINED statics (plan said none): the
+  verb's acts `named/make/add/remove/setRole/roster/disband/rename/mine` (actor from context, pen asked at the act),
+  `rollOf`, `nameOf`, `groupsOf`, `dropMember`, `ensureMemberForTest` (`@TestOnly`); `ownsGroup` and
+  `ParcelApi.resolveOwnerRef` deleted. A path ref is read by `GroupLogic` itself (readKept admits only the keeper);
+  `ManagedGroupProvider` is the listener table only. Decided: the maker is the group's first member (renown, `~name`);
+  a roster shows to the path's readers AND the group's own people (drive 13 — the guild's books are its seats');
+  a bare name means your own `~/groups/<name>` first; group-path grants come after one precondition pass and are not
+  themselves asked (statically fenced); `canMutateZone` on a group-held extent = the pen at the group's path, one
+  level (a roll never holds its own pen); a membership `Position` gains `roll:` (the guild's). Also took the
+  transcript's two subject lines (`subject-made-home`, `subject-not-found`) and the `--allow` line. Surprise: W2's
+  `fileHire → setReadersFor` breaks test-fixtures' `stall.test.ts` (no access registry in that suite) — not fixed here.
 
 **W4 — words a pack ships.** *Implements S7.*
 1. Drop `unique: true` from the three kinds; `PackLogic`'s install-set check and `DocumentLogic.ts:496` follow the

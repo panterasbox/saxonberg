@@ -292,6 +292,7 @@ describe('the real tree', () => {
     // 51 since paths W1 retired `descriptor_banks` (a document kind now) and
     // `blueprints` (derived in memory).
     // 50 since paths W2 retired `hires` (a `hire` document under its organization).
-    expect(Object.values(Collections).length).toBe(50);
+    // 49 since paths W3 retired `groups` (a `group` document at its path).
+    expect(Object.values(Collections).length).toBe(49);
   });
 });

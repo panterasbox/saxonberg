@@ -8,7 +8,7 @@
  * "study-group" / "ignore" — just a string field on each entry).
  *
  * NOT for: persistent group membership independent of any one Avatar
- * (use the managed provider via `Group` Document); query-driven
+ * (a `group` document at a path, through `GroupApi`); query-driven
  * membership (use the MQL provider); anything multi-character that
  * would need to be visible across the owner's siblings.
  *
@@ -42,7 +42,6 @@ import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
-import { Group } from './Group';
 import type { GroupChangeHandle } from './GroupProvider';
 
 /**
@@ -82,7 +81,7 @@ export interface ContactEntryNpc {
 
 export type ContactEntry = ContactEntryAvatar | ContactEntryNpc;
 
-/** One managed group as you hold it: its ref, its name and who is in it. */
+/** One group kept at a path that you are on: its ref (the path), its name (the path's leaf) and who is in it. */
 export interface ResidentGroup {
   ref: string;
   name: string;
@@ -364,20 +363,35 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
     public async refreshGroups(): Promise<void> {
       const self = this as unknown as Stuff;
       const identity = self.getIdentityPath() ?? '';
-      const playerId = identity.split('/').filter(Boolean).pop() ?? '';
       if (identity === '') return;
-      const rows = await Group.find<Group>({ memberIds: { $in: [identity, playerId] } });
-      this._groups = rows
-        .filter((g) => g._id !== undefined)
-        .map((g) => ({ ref: `managed:${g._id}`, name: g.name, memberIds: [...g.memberIds] }));
-      for (const h of this._groupHandles) h.cancel();
+      // ⭐ The account-wide match (paths D5): a group lists one character's
+      // identity path, and either character of the account is on it — the
+      // keys asked are each character's, from the account's own playerIds.
+      const keys = [identity];
+      if (PlayerApi.isAvatarStuff(self)) {
+        for (const id of self.getUser()?.playerIds ?? []) keys.push(`${AVATAR_IDENTITY_ROOT}/${id}`);
+      }
       // Lazy: the Api reaches this mixin's host; a static import cycles.
       const { GroupApi } = await import('../../api/group');
+      const rows = await GroupApi.groupsOf([...new Set(keys)]);
+      this._groups = rows.map((g) => ({
+        ref: g.path,
+        name: g.path.slice(g.path.lastIndexOf('/') + 1),
+        memberIds: [...g.members],
+      }));
+      for (const h of this._groupHandles) h.cancel();
+      // ⭐⭐ #265: the listener calls `refreshGroups` on the HOST through one
+      // bound reference that is a promise in every case — a method that
+      // answers through the proxy (a destroyed host's, a shadow's) may
+      // return anything, and `.catch` on `undefined` was the crash. It
+      // awaits nothing it does not own: the refresh is fired and forgotten.
+      const host = self as unknown as Contacts;
+      const refresh = (): Promise<void> => Promise.resolve().then(() => host.refreshGroups());
       const handles = await Promise.all(
         this._groups.map((g) =>
-          GroupApi.onMembershipChange(g.ref as never, () => {
+          GroupApi.onMembershipChange(g.ref, () => {
             if (this._groupsClosed) return;
-            void this.refreshGroups().catch((err: unknown) =>
+            void refresh().catch((err: unknown) =>
               console.warn(`ContactsMixin: could not re-read groups for ${identity}`, err),
             );
           }),
@@ -425,8 +439,7 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       const group = this._groups.find((g) => g.name === name);
       if (group !== undefined) {
-        const ids = group.memberIds.map((id) => (id.startsWith('/') ? id : `${AVATAR_IDENTITY_ROOT}/${id}`));
-        sets.push({ name, meaning: `your group "${name}"`, members: residentOf(ids) });
+        sets.push({ name, meaning: `your group "${name}"`, members: residentOf(group.memberIds) });
       }
       return [...sets, ...below];
     }

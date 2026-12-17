@@ -27,6 +27,10 @@ import { SecurityError } from "../../lib/security/errors";
 import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { Document } from "../../lib/persistence/Document";
 import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
+import { installKeptFake } from "../../lib/document/__tests__/kept-fake";
+
+const WIZARDS = "/platform/groups/wizards";
+const ARCHWIZARDS = "/platform/groups/archwizards";
 
 interface Doc extends Record<string, unknown> {
   _id?: string;
@@ -39,6 +43,7 @@ interface Doc extends Record<string, unknown> {
 }
 
 function installInMemoryStore(initial: Doc[] = []): Doc[] {
+  installKeptFake();
   // ⭐ Every exit is a clone of a kind row and every boundary's anchor
   // pair is a clone too, so a store with no rows cannot build one.
   const store: Doc[] = [...(EXIT_KIND_TEST_ROWS as unknown as Doc[]), ...initial].map(
@@ -171,12 +176,7 @@ describe("AccessRegistry — wizard axis", () => {
     await bootRegistry();
 
     // Add a member to the freshly-minted (empty) wizards group.
-    const reg = await GroupApi.registry();
-    const wizards = await reg.managed().findByName("wizards");
-    expect(wizards).not.toBeNull();
-    wizards!.addMember("/platform/agent/Avatar/alice");
-    await wizards!.save();
-    if (wizards!._id) reg.managed().fireChange(wizards!._id);
+    await GroupApi.ensureMemberForTest(WIZARDS, "/platform/agent/Avatar/alice", "member");
 
     const alice = makeAvatar("alice");
     const bob = makeAvatar("bob");
@@ -188,19 +188,14 @@ describe("AccessRegistry — wizard axis", () => {
     process.env[ENV_KEY] = " p1 , p2 ,, ";
     installInMemoryStore();
     await bootRegistry();
-
-    const reg = await GroupApi.registry();
-    let wizards = await reg.managed().findByName("wizards");
-    expect(wizards!.memberIds.sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
+    expect((await GroupApi.rollOf(WIZARDS)).sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
 
     // A second boot against the already-seeded group is a no-op (no
     // duplicates, members intact).
     AccessApi._resetRegistryRefForReload();
     StuffApi.clearAll();
     await bootRegistry();
-    const reg2 = await GroupApi.registry();
-    wizards = await reg2.managed().findByName("wizards");
-    expect(wizards!.memberIds.sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
+    expect((await GroupApi.rollOf(WIZARDS)).sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
   });
 });
 
@@ -233,12 +228,7 @@ describe("AccessRegistry — archwizard axis + wizard conferral", () => {
     installInMemoryStore();
     await bootRegistry();
 
-    const reg = await GroupApi.registry();
-    const arch = await reg.managed().findByName("archwizards");
-    expect(arch).not.toBeNull();
-    arch!.addMember("/platform/agent/Avatar/boss");
-    await arch!.save();
-    if (arch!._id) reg.managed().fireChange(arch!._id);
+    await GroupApi.ensureMemberForTest(ARCHWIZARDS, "/platform/agent/Avatar/boss", "member");
 
     expect(await AccessApi.isArchwizard(makeAvatar("boss"))).toBe(true);
     expect(await AccessApi.isArchwizard(makeAvatar("rando"))).toBe(false);
@@ -248,15 +238,8 @@ describe("AccessRegistry — archwizard axis + wizard conferral", () => {
     installInMemoryStore();
     await bootRegistry();
 
-    const reg = await GroupApi.registry();
-    const arch = await reg.managed().findByName("archwizards");
-    arch!.addMember("/platform/agent/Avatar/boss");
-    await arch!.save();
-    if (arch!._id) reg.managed().fireChange(arch!._id);
-    const wiz = await reg.managed().findByName("wizards");
-    wiz!.addMember("/platform/agent/Avatar/plain");
-    await wiz!.save();
-    if (wiz!._id) reg.managed().fireChange(wiz!._id);
+    await GroupApi.ensureMemberForTest(ARCHWIZARDS, "/platform/agent/Avatar/boss", "member");
+    await GroupApi.ensureMemberForTest(WIZARDS, "/platform/agent/Avatar/plain", "member");
 
     // boss is in `archwizards` only — and is a wizard by derivation.
     expect(await AccessApi.isWizard(makeAvatar("boss"))).toBe(true);
@@ -269,10 +252,7 @@ describe("AccessRegistry — archwizard axis + wizard conferral", () => {
     process.env[ARCH_ENV] = "boss1, boss2";
     installInMemoryStore();
     await bootRegistry();
-
-    const reg = await GroupApi.registry();
-    const arch = await reg.managed().findByName("archwizards");
-    expect(arch!.memberIds.sort()).toEqual(["/platform/agent/Avatar/boss1", "/platform/agent/Avatar/boss2"]);
+    expect((await GroupApi.rollOf(ARCHWIZARDS)).sort()).toEqual(["/platform/agent/Avatar/boss1", "/platform/agent/Avatar/boss2"]);
   });
 
   it("setWizardMembership is narrow-entry gated (rejects a caller other than the wizard grant/revoke controllers)", () => {
@@ -292,11 +272,7 @@ describe("AccessRegistry — archwizard axis + wizard conferral", () => {
 
     // The mechanism setWizardMembership relies on: mutate the group +
     // fireChange → the lazy wizard cache invalidates.
-    const reg = await GroupApi.registry();
-    const wizards = await reg.managed().findByName("wizards");
-    wizards!.addMember("/platform/agent/Avatar/alice");
-    await wizards!.save();
-    reg.managed().fireChange(wizards!._id!);
+    await GroupApi.ensureMemberForTest(WIZARDS, "/platform/agent/Avatar/alice", "member");
 
     expect(await AccessApi.isWizard(alice)).toBe(true);
   });
@@ -390,11 +366,7 @@ describe("the Prime Minister backstop", () => {
     // ordinary wizard nothing.
     installInMemoryStore();
     await bootRegistry();
-    const reg = await GroupApi.registry();
-    const wizards = await reg.managed().findByName("wizards");
-    wizards!.addMember("/platform/agent/Avatar/plain");
-    await wizards!.save();
-    if (wizards!._id) reg.managed().fireChange(wizards!._id);
+    await GroupApi.ensureMemberForTest(WIZARDS, "/platform/agent/Avatar/plain", "member");
 
     const holdsOffice = vi.spyOn(CompactApi, "holdsOffice");
     const plain = makeAvatar("plain");

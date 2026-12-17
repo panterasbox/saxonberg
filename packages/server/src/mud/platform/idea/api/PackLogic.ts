@@ -48,7 +48,6 @@ import { MixinApi } from '../../../api/mixin';
 import { LandUses } from '../../../lib/parcel/LandUse';
 import { POWER_BANDS } from '../../../lib/parcel/PowerBand';
 import type { ParcelOwner, TitleClaim } from '../../../lib/parcel/ParcelRecord';
-import type { GroupRole } from '../../../lib/social/Group';
 import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
 import type ArchetypeCatalogue from '../catalogue/ArchetypeCatalogue';
 import { Archetype } from '../../../lib/archetype/Archetype';
@@ -384,11 +383,19 @@ const MANIFEST_KEYS: ReadonlySet<string> = new Set([
   'id', 'version', 'description', 'root', 'requires', 'boot', 'maintainers', 'testOnly',
 ]);
 const BOOT_ROLES: ReadonlySet<string> = new Set(['sync-read', 'producer']);
-const GROUP_ROLES: ReadonlySet<string> = new Set(['owner', 'admin', 'member']);
+const GROUP_ROLES: ReadonlySet<string> = new Set(['admin', 'member']);
 
-/** The default maintainers group for a pack that names none. */
-function defaultMaintainers(id: string): PackMaintainers {
-  return { group: `${id}-maintainers` };
+/** A group's leaf — the segment a path ends in (paths D5). */
+const GROUP_LEAF = /^[a-z0-9][a-z0-9-]*$/;
+
+/** The default maintainers group for a pack that names none: `<root>/groups/maintainers` (paths D6). */
+function defaultMaintainers(root: string): PackMaintainers {
+  return { group: `${root}/groups/maintainers` };
+}
+
+/** Is `v` a group's absolute path? */
+function isGroupPath(v: unknown): v is string {
+  return isAbsolutePath(v) && GROUP_LEAF.test(v.slice(v.lastIndexOf('/') + 1));
 }
 
 function isAbsolutePath(v: unknown): v is string {
@@ -413,33 +420,54 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
     throw new Error(`PackApi: manifest at ${file} has a malformed 'requires.groups' (want a list)`);
   }
   for (const g of groups as Array<Record<string, unknown>>) {
-    if (!g || typeof g.name !== 'string' || g.name.length === 0) {
-      throw new Error(`PackApi: manifest at ${file}: every requires.groups entry needs a 'name'`);
+    if (!g || !isGroupPath(g.path)) {
+      throw new Error(
+        `PackApi: manifest at ${file}: every requires.groups entry needs an absolute 'path' ` +
+          `(paths D6: a group is named by its path — '<root>/groups/<name>')`,
+      );
+    }
+    for (const k of Object.keys(g)) {
+      if (!['path', 'purpose', 'title', 'holder', 'members'].includes(k)) {
+        throw new Error(`PackApi: manifest at ${file}: group '${g.path}' has an unknown key '${k}' (known: path, purpose, title, holder, members)`);
+      }
     }
     if (typeof g.purpose !== 'string' || g.purpose.trim().length === 0) {
-      throw new Error(`PackApi: manifest at ${file}: group '${g.name}' needs a 'purpose'`);
+      throw new Error(`PackApi: manifest at ${file}: group '${g.path}' needs a 'purpose'`);
     }
-    const entry: RequiredGroup = { name: g.name, purpose: g.purpose.trim() };
-    if (g.owner !== undefined) {
-      const o = g.owner as Record<string, unknown> | null;
-      if (!o || typeof o !== 'object' || typeof o.office !== 'string' || o.office.length === 0) {
-        throw new Error(`PackApi: manifest at ${file}: group '${g.name}' owner must be { office: <key> }`);
+    const entry: RequiredGroup = { path: g.path, purpose: g.purpose.trim() };
+    if (g.title !== undefined) {
+      if (typeof g.title !== 'string' || g.title.trim() === '') {
+        throw new Error(`PackApi: manifest at ${file}: group '${g.path}' title must be text`);
       }
-      entry.owner = { office: o.office };
+      entry.title = g.title.trim();
+    }
+    if (g.holder !== undefined) {
+      const h = g.holder as Record<string, unknown> | null;
+      if (h && typeof h === 'object' && Object.keys(h).length === 1 && typeof h.office === 'string' && h.office.length > 0) {
+        entry.holder = { kind: 'office', office: h.office };
+      } else if (h && typeof h === 'object' && Object.keys(h).length === 1 && isAbsolutePath(h.organization)) {
+        entry.holder = { kind: 'organization', templatePath: h.organization };
+      } else if (h && typeof h === 'object' && Object.keys(h).length === 1 && isGroupPath(h.group)) {
+        entry.holder = { kind: 'group', path: h.group };
+      } else {
+        throw new Error(
+          `PackApi: manifest at ${file}: group '${g.path}' holder must be { office: <key> }, { organization: </path> } or { group: </path> }`,
+        );
+      }
     }
     if (g.members !== undefined) {
       if (!Array.isArray(g.members)) {
-        throw new Error(`PackApi: manifest at ${file}: group '${g.name}' members must be a list`);
+        throw new Error(`PackApi: manifest at ${file}: group '${g.path}' members must be a list`);
       }
       entry.members = (g.members as Array<Record<string, unknown>>).map((mm) => {
         if (!mm || typeof mm.id !== 'string' || mm.id.length === 0) {
-          throw new Error(`PackApi: manifest at ${file}: group '${g.name}' has a member without an 'id'`);
+          throw new Error(`PackApi: manifest at ${file}: group '${g.path}' has a member without an 'id'`);
         }
         if (mm.role !== undefined && !(typeof mm.role === 'string' && GROUP_ROLES.has(mm.role))) {
-          throw new Error(`PackApi: manifest at ${file}: member '${mm.id}' of '${g.name}' has an unknown role`);
+          throw new Error(`PackApi: manifest at ${file}: member '${mm.id}' of '${g.path}' has an unknown role (admin or member)`);
         }
-        const member: { id: string; role?: GroupRole } = { id: mm.id };
-        if (mm.role !== undefined) member.role = mm.role as GroupRole;
+        const member: { id: string; role?: 'admin' | 'member' } = { id: mm.id };
+        if (mm.role !== undefined) member.role = mm.role as 'admin' | 'member';
         return member;
       });
     }
@@ -456,13 +484,13 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
     const entry: RequiredTitle = { extent: t.extent };
     if (t.holder !== undefined) {
       const h = t.holder as Record<string, unknown> | null;
-      if (h && typeof h === 'object' && typeof h.group === 'string' && h.group.length > 0) {
+      if (h && typeof h === 'object' && isGroupPath(h.group)) {
         entry.holder = { group: h.group };
       } else if (h && typeof h === 'object' && isAbsolutePath(h.organization)) {
         entry.holder = { organization: h.organization };
       } else {
         throw new Error(
-          `PackApi: manifest at ${file}: title '${t.extent}' holder must be { group: <name> } or { organization: </path> }`,
+          `PackApi: manifest at ${file}: title '${t.extent}' holder must be { group: </path> } or { organization: </path> }`,
         );
       }
     }
@@ -600,13 +628,13 @@ function readBoot(m: Record<string, unknown>, file: string): PackBootEntry[] {
   });
 }
 
-function readMaintainers(m: Record<string, unknown>, id: string, file: string): PackMaintainers {
-  if (m.maintainers === undefined) return defaultMaintainers(id);
+function readMaintainers(m: Record<string, unknown>, root: string, file: string): PackMaintainers {
+  if (m.maintainers === undefined) return defaultMaintainers(root);
   const v = m.maintainers;
-  if (typeof v === 'string' && v.length > 0) return { group: v };
+  if (isGroupPath(v)) return { group: v };
   if (v && typeof v === 'object' && !Array.isArray(v)) {
     const o = v as Record<string, unknown>;
-    if (typeof o.group === 'string' && o.group.length > 0 && o.organization === undefined) {
+    if (isGroupPath(o.group) && o.organization === undefined) {
       return { group: o.group };
     }
     if (isAbsolutePath(o.organization) && o.group === undefined) {
@@ -614,7 +642,7 @@ function readMaintainers(m: Record<string, unknown>, id: string, file: string): 
     }
   }
   throw new Error(
-    `PackApi: manifest at ${file} has a malformed 'maintainers' (want a group name, { group: <name> } or { organization: </path> })`,
+    `PackApi: manifest at ${file} has a malformed 'maintainers' (want a group's path, { group: </path> } or { organization: </path> })`,
   );
 }
 
@@ -662,7 +690,7 @@ function readManifest(root: string): PackManifest {
     root: docRoot,
     requires: readRequires(m, file),
     boot: readBoot(m, file),
-    maintainers: readMaintainers(m, m.id, file),
+    maintainers: readMaintainers(m, docRoot, file),
     testOnly: m.testOnly === true,
   };
 }
@@ -2019,21 +2047,6 @@ async function submitWiki(
   }
 }
 
-/** A managed group's name from its `managed:<id>` ref, or '' (open / unknown). */
-async function managedGroupNameOf(ref: string): Promise<string> {
-  if (!ref) return '';
-  try {
-    const { source, id } = GroupApi.parseRef(ref);
-    if (source !== 'managed') return ref;
-    // ⚠ By id through findById — a `{_id}` query with a string never
-    // matches a real ObjectId.
-    const row = (await PersistApi.findById(Collections.Groups, id)) as { name?: string } | null;
-    return row?.name ?? ref;
-  } catch {
-    return ref;
-  }
-}
-
 // --- the subject kind (the floor build, D20) --------------------------------
 
 /** The `subject` declaration, read off disk like every other (it is not `shipped`). */
@@ -2168,7 +2181,7 @@ function freshRecord(pack: ResolvedPack): StoredRecord {
     sideEffects: { kinds: [] },
     requires: { groups: [], title: [] },
     boot: [],
-    maintainers: defaultMaintainers(pack.manifest.id),
+    maintainers: defaultMaintainers(pack.manifest.root),
     rung: rungOf(pack),
     codeVersions: {},
   };
@@ -3132,26 +3145,41 @@ function underExtent(path: string, extent: string): boolean {
 /** The typed holder a manifest's maintainers / a title holder resolves to. */
 function holderOfMaintainers(m: PackMaintainers): ParcelOwner {
   return 'group' in m
-    ? { kind: 'group', name: m.group }
+    ? { kind: 'group', path: m.group }
     : { kind: 'organization', templatePath: m.organization };
 }
 
 function holderOfTitle(t: RequiredTitle, maintainers: PackMaintainers): ParcelOwner {
   if (!t.holder) return holderOfMaintainers(maintainers);
   return 'group' in t.holder
-    ? { kind: 'group', name: t.holder.group }
+    ? { kind: 'group', path: t.holder.group }
     : { kind: 'organization', templatePath: t.holder.organization };
 }
 
-/** A comparable key for a holder (a ref-only group keys on its ref). */
+/**
+ * Who holds the pen over a required group's OWN path (paths D6): its
+ * declared holder; absent, the pack's maintainers — and the maintainers
+ * group itself (or a group whose maintainers are a group, so the roll
+ * would hold its own pen) the Prime Minister's office, as the maintainers
+ * group always was.
+ */
+function holderOfGroup(g: RequiredGroup, maintainers: PackMaintainers): ParcelOwner {
+  if (g.holder !== undefined) return g.holder;
+  if ('organization' in maintainers) return { kind: 'organization', templatePath: maintainers.organization };
+  return { kind: 'office', office: PRIME_MINISTER };
+}
+
+/** A comparable key for a holder. */
 function holderKey(owner: ParcelOwner): string {
-  if (owner.kind === 'group') return `group:${owner.name ?? owner.ref ?? ''}`;
+  if (owner.kind === 'group') return `group:${owner.path}`;
+  if (owner.kind === 'office') return `office:${owner.office}`;
   return `${owner.kind}:${owner.templatePath}`;
 }
 
 function describeHolder(owner: ParcelOwner | null): string {
   if (owner === null) return 'nobody';
-  if (owner.kind === 'group') return `group '${owner.name ?? owner.ref ?? '?'}'`;
+  if (owner.kind === 'group') return `group '${owner.path}'`;
+  if (owner.kind === 'office') return `office '${owner.office}'`;
   return `${owner.kind} '${owner.templatePath}'`;
 }
 
@@ -3216,7 +3244,9 @@ function shippedPathsOf(content: PackContent, titleRoots: readonly string[]): st
 /**
  * The static half of the requires phase, run at `gatePack` (step
  * `requires-kernel`, before any write):
- *  - a `{group}` title holder is declared by this pack or a host;
+ *  - a required group lies under the pack's root or a root it claims (D6),
+ *    and a `{group}` holder (of a title, a group, the maintainers) is a
+ *    group this pack or a host declares;
  *  - an `{organization}` holder / maintainer is a row this pack or a host
  *    ships;
  *  - the NPC-only membership fence: every `members[].id` is a template
@@ -3234,7 +3264,9 @@ function gateRequires(
   const manifest = rp.pack.manifest;
   const hosts = hostChainOf(manifest, installSet);
   const declaredGroups = new Set<string>();
-  for (const m of hosts) for (const g of m.requires.groups) declaredGroups.add(g.name);
+  for (const m of hosts) for (const g of m.requires.groups) declaredGroups.add(g.path);
+  // Every pack's own maintainers group is filed by its install (the default included).
+  for (const m of hosts) if ('group' in m.maintainers) declaredGroups.add(m.maintainers.group);
   const shippedRows = new Set<string>();
   for (const m of hosts) for (const path of shippedByPack.get(m.id) ?? []) shippedRows.add(path);
 
@@ -3248,6 +3280,26 @@ function gateRequires(
   };
   if ('organization' in manifest.maintainers) {
     requireShippedOrganization(manifest.maintainers.organization, 'its maintainers');
+  }
+  // ⭐ P29 (paths D6): a group lies under the pack's root or a root it
+  // claims — a pack cannot file a roll inside somebody else's namespace.
+  const roots = [manifest.root, ...manifest.requires.title.map((t) => t.extent)];
+  for (const g of manifest.requires.groups) {
+    if (!roots.some((r) => underExtent(g.path, r))) {
+      throw new Error(
+        `PackApi: pack '${manifest.id}' requires the group '${g.path}', which is under neither its root ` +
+          `(${manifest.root}) nor a root it claims`,
+      );
+    }
+    if (g.holder?.kind === 'group' && !declaredGroups.has(g.holder.path)) {
+      throw new Error(
+        `PackApi: pack '${manifest.id}' gives the group '${g.path}' to the group '${g.holder.path}', ` +
+          `which neither it nor a dependsOn pack declares under requires.groups`,
+      );
+    }
+    if (g.holder?.kind === 'organization') {
+      requireShippedOrganization(g.holder.templatePath, `the holder of the group '${g.path}'`);
+    }
   }
   for (const t of manifest.requires.title) {
     if (!t.holder) continue;
@@ -3269,13 +3321,13 @@ function gateRequires(
     for (const m of g.members ?? []) {
       if (!ownRows.has(m.id)) {
         throw new Error(
-          `PackApi: pack '${manifest.id}' authors member '${m.id}' of group '${g.name}', ` +
+          `PackApi: pack '${manifest.id}' authors member '${m.id}' of group '${g.path}', ` +
             `but a pack may only enrol NPC rows it ships (the id is not a template in this pack)`,
         );
       }
       if (!ownExtents.some((e) => underExtent(m.id, e))) {
         throw new Error(
-          `PackApi: pack '${manifest.id}' authors member '${m.id}' of group '${g.name}', ` +
+          `PackApi: pack '${manifest.id}' authors member '${m.id}' of group '${g.path}', ` +
             `but the row is outside every extent the pack itself claims`,
         );
       }
@@ -3341,6 +3393,9 @@ async function ensureOrganizationsResident(manifest: PackManifest): Promise<void
   for (const t of manifest.requires.title) {
     if (t.holder && 'organization' in t.holder) paths.add(t.holder.organization);
   }
+  for (const g of manifest.requires.groups) {
+    if (g.holder?.kind === 'organization') paths.add(g.holder.templatePath);
+  }
   for (const path of paths) {
     if (StuffApi.findAllByTemplatePath(path).length > 0) continue;
     await StuffApi.singleton(path);
@@ -3349,11 +3404,7 @@ async function ensureOrganizationsResident(manifest: PackManifest): Promise<void
 
 /** Is anyone actually holding this maintainer? */
 async function isStaffed(m: PackMaintainers): Promise<boolean> {
-  if ('group' in m) {
-    const reg = await GroupApi.registry();
-    const g = await reg.managed().findByName(m.group);
-    return (g?.memberIds.length ?? 0) > 0;
-  }
+  if ('group' in m) return (await GroupApi.rollOf(m.group)).length > 0;
   const org = StuffApi.findByTemplatePath(m.organization);
   if (!org || !MixinApi.isOrganization(org)) return false;
   // The head alone does not count — an office with no staff is unstaffed.
@@ -3384,49 +3435,56 @@ async function applyRequiresFor(
   const packId = manifest.id;
   const out = result.requires;
 
-  // 1. Groups — the maintainers group first (PM-owned), then the declared ones.
-  const refs = new Map<string, string>();
-  const ensure = async (name: string, owner: Parameters<typeof GroupApi.ensureGroup>[1]): Promise<string> => {
-    const { ref, created } = await GroupApi.ensureGroup(name, owner);
-    (created ? out.groupsCreated : out.groupsFound).push(name);
-    refs.set(name, ref);
-    return ref;
-  };
-  if ('group' in manifest.maintainers) {
-    await ensure(manifest.maintainers.group, { kind: 'office', office: PRIME_MINISTER });
+  // 0. The precondition, before any write (bootstrap is exempt): a person
+  // installing or syncing must hold every extent the pack claims. A group's
+  // own path is not asked — it lies under the pack's root or a root it
+  // claims (the gate), and its pen only ever goes to the declared holder.
+  if (record.principal !== 'bootstrap') {
+    const actor = actingPrincipal();
+    for (const t of manifest.requires.title) {
+      const admitted = actor ? await AccessApi.canAtPath(actor as never, 'write-template', t.extent) : false;
+      if (!admitted) {
+        throw new PackStepError(
+          'requires-kernel',
+          `PackApi: pack '${packId}' claims '${t.extent}', which ${record.principal} does not hold`,
+        );
+      }
+    }
   }
+
+  // 1. Groups — the declared ones, then the maintainers group (paths
+  // D6): each filed at its path, and the pen over its OWN path granted to
+  // its holder — so the roll is never changed by whoever holds the extent
+  // around it (the lounge group holds `/world/lounge`, which contains it).
+  const filed = new Set<string>();
+  const ensure = async (path: string, init: { title?: string; purpose?: string }, holder: ParcelOwner): Promise<void> => {
+    if (filed.has(path)) return;
+    filed.add(path);
+    const { created } = await GroupApi.ensureGroup(path, init);
+    (created ? out.groupsCreated : out.groupsFound).push(path);
+    await grantClaim(record, out, { extent: path, holder });
+  };
   for (const g of manifest.requires.groups) {
-    if (refs.has(g.name)) continue;
-    await ensure(g.name, g.owner ? { kind: 'office', office: g.owner.office } : { kind: 'system' });
+    const init: { title?: string; purpose?: string } = { purpose: g.purpose };
+    if (g.title !== undefined) init.title = g.title;
+    await ensure(g.path, init, holderOfGroup(g, manifest.maintainers));
+  }
+  if ('group' in manifest.maintainers) {
+    await ensure(manifest.maintainers.group, { purpose: `the maintainers of the ${packId} pack` }, { kind: 'office', office: PRIME_MINISTER });
   }
 
   // 2. Memberships — NPC rows under the pack's own claims (fenced at the gate).
   for (const g of manifest.requires.groups) {
-    const ref = refs.get(g.name);
-    if (!ref) continue;
     for (const m of g.members ?? []) {
-      if (await GroupApi.ensureMember(ref, m.id, m.role ?? 'member')) {
-        out.membersAdded.push(`${g.name}:${m.id}`);
+      if (await GroupApi.ensureMember(g.path, m.id, m.role ?? 'member')) {
+        out.membersAdded.push(`${g.path}:${m.id}`);
       }
     }
   }
 
   // 3. Titles.
-  const principal = record.principal;
   for (const t of manifest.requires.title) {
     const holder = holderOfTitle(t, manifest.maintainers);
-    if (principal !== 'bootstrap') {
-      const actor = actingPrincipal();
-      const admitted = actor
-        ? await AccessApi.canAtPath(actor as never, 'write-template', t.extent)
-        : false;
-      if (!admitted) {
-        throw new PackStepError(
-          'requires-kernel',
-          `PackApi: pack '${packId}' claims '${t.extent}', which ${principal} does not hold`,
-        );
-      }
-    }
     const claim: TitleClaim = { extent: t.extent, holder };
     if (t.parentParcel !== undefined) claim.parentParcel = t.parentParcel;
     if (t.landUse !== undefined) claim.landUse = t.landUse as TitleClaim['landUse'];
@@ -3438,25 +3496,38 @@ async function applyRequiresFor(
     if (t.powerOrder !== undefined) claim.powerOrder = [...t.powerOrder];
     if (t.demandResponse !== undefined) claim.demandResponse = t.demandResponse;
     if (t.powerPayer !== undefined) claim.powerPayer = t.powerPayer;
-    const r = await ParcelApi.grant(claim);
-    switch (r.outcome) {
-      case 'granted': out.titlesGranted.push(t.extent); break;
-      case 'kept': out.titlesKept.push(t.extent); break;
-      case 'conflict':
-        out.titleConflicts.push(t.extent);
-        record.conflicts.push({
-          path: t.extent,
-          kind: 'title',
-          detectedAt: record.appliedAt,
-          baselineHash: '',
-          dbHash: describeHolder(r.holder),
-          packHash: describeHolder(holder),
-          reason: 'title',
-        });
-        break;
-    }
+    await grantClaim(record, out, claim);
   }
 
+}
+
+/**
+ * Grant one claim of the requires phase — a title, or the pen over a
+ * required group's own path — recording what the registry did with it.
+ * (Who may claim was asked before any write.)
+ */
+async function grantClaim(
+  record: StoredRecord,
+  out: PackRequiresResult,
+  claim: TitleClaim,
+): Promise<void> {
+  const r = await ParcelApi.grant(claim);
+  switch (r.outcome) {
+    case 'granted': out.titlesGranted.push(claim.extent); break;
+    case 'kept': out.titlesKept.push(claim.extent); break;
+    case 'conflict':
+      out.titleConflicts.push(claim.extent);
+      record.conflicts.push({
+        path: claim.extent,
+        kind: 'title',
+        detectedAt: record.appliedAt,
+        baselineHash: '',
+        dbHash: describeHolder(r.holder),
+        packHash: describeHolder(claim.holder),
+        reason: 'title',
+      });
+      break;
+  }
 }
 
 /**
@@ -3499,13 +3570,7 @@ function soldPredicateFor(
     const covering = await ParcelApi.coveringParcelOf(path);
     const owner = covering?.getOwner() ?? null;
     if (!owner) return false;
-    if (holders.has(holderKey(owner))) return false;
-    // A ref-only group owner: compare by its resolved name too.
-    if (owner.kind === 'group' && !owner.name && owner.ref) {
-      const name = await managedGroupNameOf(owner.ref);
-      if (holders.has(`group:${name}`)) return false;
-    }
-    return true;
+    return !holders.has(holderKey(owner));
   };
 }
 
@@ -4141,13 +4206,10 @@ export class PackLogic extends ApiLogic {
   public async provision(packId: string): Promise<PackProvisionReport> {
     const record = await loadRecord(packId);
     if (!record) throw new Error(`PackApi: no install record for pack '${packId}'`);
-    const m = record.maintainers ?? defaultMaintainers(packId);
-    const reg = await GroupApi.registry();
-    const membersOfGroup = async (name: string): Promise<string[]> =>
-      (await reg.managed().findByName(name))?.memberIds ?? [];
+    const m = record.maintainers ?? defaultMaintainers(`/${packId}`);
     const groups: PackProvisionReport['groups'] = [];
     for (const g of record.requires?.groups ?? []) {
-      groups.push({ name: g.name, members: (await membersOfGroup(g.name)).length });
+      groups.push({ path: g.path, members: (await GroupApi.rollOf(g.path)).length });
     }
     const titles: PackProvisionReport['titles'] = [];
     for (const t of record.requires?.title ?? []) {
@@ -4158,7 +4220,7 @@ export class PackLogic extends ApiLogic {
       const outcome = !held || owner === null ? 'unheld' : holderKey(owner) === holderKey(wanted) ? 'held' : 'conflict';
       titles.push({ extent: t.extent, holder: describeHolder(owner), outcome });
     }
-    const members = 'group' in m ? await membersOfGroup(m.group) : [];
+    const members = 'group' in m ? await GroupApi.rollOf(m.group) : [];
     return {
       packId,
       maintainers: {
@@ -4176,15 +4238,15 @@ export class PackLogic extends ApiLogic {
   public async staff(packId: string, memberPath: string): Promise<boolean> {
     const record = await loadRecord(packId);
     if (!record) throw new Error(`PackApi: no install record for pack '${packId}'`);
-    const m = record.maintainers ?? defaultMaintainers(packId);
+    const m = record.maintainers ?? defaultMaintainers(`/${packId}`);
     if ('organization' in m) {
       throw new Error(
         `PackApi: pack '${packId}' is maintained by organization '${m.organization}' — ` +
           `house appoint through the organization, not the pack`,
       );
     }
-    const { ref } = await GroupApi.ensureGroup(m.group, { kind: 'office', office: PRIME_MINISTER });
-    return GroupApi.ensureMember(ref, memberPath, 'member');
+    await GroupApi.ensureGroup(m.group, { purpose: `the maintainers of the ${packId} pack` });
+    return GroupApi.ensureMember(m.group, memberPath, 'member');
   }
 
   /** See {@link PackApi.reprovision}. */
@@ -4202,7 +4264,7 @@ export class PackLogic extends ApiLogic {
         requires: record.requires ?? { groups: [], title: [] },
         boot: record.boot ?? [],
         testOnly: false,
-        maintainers: record.maintainers ?? defaultMaintainers(record.packId),
+        maintainers: record.maintainers ?? defaultMaintainers(`/${record.packId}`),
       };
       const result = emptyResult(record.packId);
       const principal = record.principal;

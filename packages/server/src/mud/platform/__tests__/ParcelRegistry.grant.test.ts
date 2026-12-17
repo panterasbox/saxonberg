@@ -122,8 +122,8 @@ describe("ParcelApi.grant", () => {
 
   it("carries landUse / areaM2 / parentParcel through", async () => {
     await boot();
-    await ParcelApi.grant({ extent: "/studio/hills", holder: { kind: "group", name: "hills" }, landUse: "residential", areaM2: 240000 });
-    const r = await ParcelApi.grant({ extent: "/studio/hills/lot-1", holder: { kind: "group", name: "hills" }, parentParcel: "/studio/hills", landUse: "residential", areaM2: 1000 });
+    await ParcelApi.grant({ extent: "/studio/hills", holder: { kind: "group", path: "/test/groups/hills" }, landUse: "residential", areaM2: 240000 });
+    const r = await ParcelApi.grant({ extent: "/studio/hills/lot-1", holder: { kind: "group", path: "/test/groups/hills" }, parentParcel: "/studio/hills", landUse: "residential", areaM2: 1000 });
     expect(r.outcome).toBe("granted");
     const lot = await ParcelRecord.findByExtent("/studio/hills/lot-1");
     expect(lot?.getParentParcel()).toBe("/studio/hills");
@@ -132,9 +132,9 @@ describe("ParcelApi.grant", () => {
   });
 
   it("the same holder → kept: no write, no event", async () => {
-    seedParcel("/wiki", { kind: "group", name: "wiki-editors" });
+    seedParcel("/wiki", { kind: "group", path: "/platform/groups/wiki-editors" });
     await boot();
-    const r = await ParcelApi.grant({ extent: "/wiki", holder: { kind: "group", name: "wiki-editors" } });
+    const r = await ParcelApi.grant({ extent: "/wiki", holder: { kind: "group", path: "/platform/groups/wiki-editors" } });
     expect(r.outcome).toBe("kept");
     expect(await ParcelEvent.findByExtent("/wiki")).toHaveLength(0);
     expect(col("parcels")).toHaveLength(1);
@@ -147,30 +147,30 @@ describe("ParcelApi.grant", () => {
   });
 
   it("a foreign holder → conflict: row untouched, no event, the current holder reported", async () => {
-    seedParcel("/studio/lounge", { kind: "group", name: "lounge" });
+    seedParcel("/studio/lounge", { kind: "group", path: "/test/groups/lounge" });
     await boot();
-    const r = await ParcelApi.grant({ extent: "/studio/lounge", holder: { kind: "group", name: "terminus" } });
-    expect(r).toEqual({ outcome: "conflict", holder: { kind: "group", name: "lounge" } });
-    expect(await ParcelApi.ownerOf("/studio/lounge/bar")).toEqual({ kind: "group", name: "lounge" });
+    const r = await ParcelApi.grant({ extent: "/studio/lounge", holder: { kind: "group", path: "/test/groups/terminus" } });
+    expect(r).toEqual({ outcome: "conflict", holder: { kind: "group", path: "/test/groups/lounge" } });
+    expect(await ParcelApi.ownerOf("/studio/lounge/bar")).toEqual({ kind: "group", path: "/test/groups/lounge" });
     expect(await ParcelEvent.findByExtent("/studio/lounge")).toHaveLength(0);
   });
 
   it("a row held by a different group — a retired board, the old state default — is a conflict: no write, no event (no migration branch)", async () => {
-    seedParcel("/corpo/goodkin", { kind: "group", name: "goodkin" });
-    seedParcel("/studio", { kind: "group", name: "somebody" });
+    seedParcel("/corpo/goodkin", { kind: "group", path: "/test/groups/goodkin" });
+    seedParcel("/studio", { kind: "group", path: "/test/groups/somebody" });
     await boot();
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const GOODKIN: ParcelOwner = { kind: "organization", templatePath: "/corpo/goodkin" };
     expect(await ParcelApi.grant({ extent: "/corpo/goodkin", holder: GOODKIN })).toEqual({
       outcome: "conflict",
-      holder: { kind: "group", name: "goodkin" },
+      holder: { kind: "group", path: "/test/groups/goodkin" },
     });
     expect(await ParcelApi.grant({ extent: "/studio", holder: EXECUTIVE })).toEqual({
       outcome: "conflict",
-      holder: { kind: "group", name: "somebody" },
+      holder: { kind: "group", path: "/test/groups/somebody" },
     });
-    expect(await ParcelApi.ownerOf("/corpo/goodkin/x")).toEqual({ kind: "group", name: "goodkin" });
-    expect(await ParcelApi.ownerOf("/studio/x")).toEqual({ kind: "group", name: "somebody" });
+    expect(await ParcelApi.ownerOf("/corpo/goodkin/x")).toEqual({ kind: "group", path: "/test/groups/goodkin" });
+    expect(await ParcelApi.ownerOf("/studio/x")).toEqual({ kind: "group", path: "/test/groups/somebody" });
     expect(await ParcelEvent.findByExtent("/corpo/goodkin")).toHaveLength(0);
     expect(await ParcelEvent.findByExtent("/studio")).toHaveLength(0);
     expect(info).not.toHaveBeenCalledWith(expect.stringMatching(/migrated/));
@@ -179,14 +179,14 @@ describe("ParcelApi.grant", () => {
   it("malformed claims throw: unknown landUse, non-positive area, no holder key", async () => {
     await boot();
     await expect(
-      ParcelApi.grant({ extent: "/x", holder: { kind: "group", name: "g" }, landUse: "spaceport" as never }),
+      ParcelApi.grant({ extent: "/x", holder: { kind: "group", path: "/test/groups/g" }, landUse: "spaceport" as never }),
     ).rejects.toThrow(/unknown landUse/);
     await expect(
-      ParcelApi.grant({ extent: "/x", holder: { kind: "group", name: "g" }, areaM2: 0 }),
+      ParcelApi.grant({ extent: "/x", holder: { kind: "group", path: "/test/groups/g" }, areaM2: 0 }),
     ).rejects.toThrow(/non-positive/);
     await expect(
-      ParcelApi.grant({ extent: "/x", holder: { kind: "group" } }),
-    ).rejects.toThrow(/needs a name or ref/);
+      ParcelApi.grant({ extent: "/x", holder: { kind: "group", path: "lounge" } }),
+    ).rejects.toThrow(/needs the group's path/);
     expect(col("parcels")).toHaveLength(0);
   });
 

@@ -2442,11 +2442,13 @@ export class FloorLogic extends ApiLogic {
         }
         refs.set(h.key, { source: { kind: 'position', organization: holder.templatePath, position: roll.position }, weighs: h.weighs });
       } else {
-        const ref = holder?.kind === 'group' ? await ParcelApi.resolveOwnerRef(holder) : null;
-        if (ref === null || ref === undefined || !ref.startsWith('managed:')) {
-          throw new Error(`FloorLogic: the body ${path} counts its holder group's roll, but no stored group holds its path`);
+        // ⭐ P29 (paths W3): a body counts only a group kept UNDER its own
+        // path — a group anyone else holds the pen of would let them pack
+        // the roll.
+        if (!roll.group.startsWith(`${path}/`)) {
+          throw new Error(`FloorLogic: the body ${path} counts the group ${roll.group}, which is not kept under its path`);
         }
-        refs.set(h.key, { source: { kind: 'group', group: ref }, weighs: h.weighs });
+        refs.set(h.key, { source: { kind: 'group', group: roll.group }, weighs: h.weighs });
       }
     }
     this.floorOf(body).refs = refs;
@@ -2454,7 +2456,8 @@ export class FloorLogic extends ApiLogic {
 
   /** A titleholder as one comparable string. */
   private holderKey(owner: ParcelOwner): string {
-    return owner.kind === 'group' ? `group:${owner.ref ?? ''}:${owner.name ?? ''}` : `${owner.kind}:${owner.templatePath}`;
+    if (owner.kind === 'group') return `group:${owner.path}`;
+    return owner.kind === 'office' ? `office:${owner.office}` : `${owner.kind}:${owner.templatePath}`;
   }
 
   /**

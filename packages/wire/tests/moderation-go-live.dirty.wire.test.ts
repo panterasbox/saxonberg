@@ -343,7 +343,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Neither retired name answers a join.
     for (const gone of ['global', 'chat']) {
       const join = await say(founder, `chat join ${gone}`, 300);
-      expect(join.text, join.text).toMatch(new RegExp(`No subject you can read is called ${gone}`, 'i'));
+      expect(join.text, join.text).toMatch(new RegExp(`There is no subject called ${gone}`, 'i'));
     }
     note('3 green: `chat list` shows Help; Global and Chat are gone and refuse a join (the restart is step 24)');
   }, 60_000);

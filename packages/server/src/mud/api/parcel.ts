@@ -9,7 +9,7 @@
  * the parcel subsystem. This Api is the only legitimate path — the
  * narrow-entry pattern (one state home, one calling surface).
  *
- * `AccessApi` consults `ownerOf`/`resolveOwnerRef`/`extentsHeldBy` for
+ * `AccessApi` consults `ownerOf`/`extentsHeldBy` for
  * ownership resolution (access-*decision* logic stays in the access
  * layer); the `subdivide`/`transfer` verbs mint titles; `DocumentLogic`
  * consumes the pure {@link ParcelApi.selfHomeOwnerOf} (the shared
@@ -26,7 +26,6 @@ import {
 import { LandUses } from "../lib/parcel/LandUse";
 import type { LandUse, CultivationScale } from "../lib/parcel/LandUse";
 import type { PowerBand } from "../lib/parcel/PowerBand";
-import type { GroupRef } from "../lib/social/GroupProvider";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 
@@ -137,17 +136,6 @@ export class ParcelApi {
    */
   public static coveringParcelOfSync(path: string): ParcelRecord | null {
     return logic().coveringParcelOf(path);
-  }
-
-  /**
-   * Resolve a `group`-kind owner to a real `managed:<id>` ref (explicit
-   * ref wins; else mint-or-find by name). Null for a `player` owner. The
-   * data-driven group resolution that moved out of `AccessRegistry`.
-   */
-  public static async resolveOwnerRef(
-    owner: ParcelOwner,
-  ): Promise<GroupRef | null> {
-    return logic().resolveOwnerRef(owner);
   }
 
   /**
