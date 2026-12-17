@@ -163,7 +163,7 @@ describe('DmController', () => {
   it('refuses naming the fix when Messages is uninstalled; reinstall sends', async () => {
     const alice = await withMessages('Alice');
     const bob = await withMessages('Bob');
-    alice.uninstallApp('messages');
+    alice.uninstallApp(App.MESSAGES_PATH);
 
     const ctx = await dm(alice, bob);
     expect(heard(bob)).toBe(false);

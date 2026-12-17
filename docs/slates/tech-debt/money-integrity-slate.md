@@ -1,6 +1,13 @@
 # Money-integrity slate — follow the money, end to end
 
-> **Status: PARTIAL** — ⭐ **pass 1 (the census) DONE 2026-12-11**: eleven findings filed as `money-audit` issues
+> **Status: PARTIAL** — ⭐⭐ **the money sweep (MR !887, 2026-12-16) built passes 2 and 3**: every posting
+> ordered, one coin issued only by the reserve, whole-or-nothing conversions, the single write-off site, the boot audit
+> (four rules), the conservation property test → [banking.md](../../subsystems/banking.md). ⭐ **Left — the next MR:
+> the money LAW** (owner, 2026-12-16): a legal model for every faucet (the alpha runs the Arrival Note, the perpetual
+> and appropriations; the opening advance goes to Dave's Bar only, by name on its row; the window and the indemnity
+> are shut by data); what happens when Dave's Bar's ⊙1700 runs out; Treasury Credit Act 3.2 and S.3 still promise
+> every house an advance; the sandbox cash crossing (§ D); shrinkage in the reset keep set when money stops wiping.
+> ⭐ **Pass 1 (the census) DONE 2026-12-11**: eleven findings filed as `money-audit` issues
 > #269–#279 (§ Pass 1). Findings 1 and 2 shipped with the currency build
 > (2026-08-05): the `Coin.setQuantity` gate and the complete
 > `fullReconcile` (snapshot coin, non-resident only; vault float reported

@@ -37,7 +37,6 @@ import type { VetoResult } from "../errors";
 import { Money } from "./Money";
 import { Terms } from "./Terms";
 import type { TermsData } from "./Terms";
-import { Currency } from "./Currency";
 import { StuffApi } from "../../api/stuff";
 import type { Stackable } from "../stuff/Stackable";
 // eslint-disable-next-line no-restricted-imports -- the F4 branch face: a bank's deposit()/withdraw() forward into the banking logic singleton exactly as the api/banking facade does (the Combustible/Energized precedent)
@@ -60,8 +59,12 @@ const FromBankingApi = SecurityPolicies.AnyOf(
 /** Public shape added by BankMixin. */
 export interface Bank {
   // The branch face (F4) — forwards into BankingLogic.
-  /** Deposit a coin stack: coin → vault, balance credited 1:1. */
-  deposit(coinStack: Stuff & Stackable): Promise<void>;
+  /**
+   * Deposit coin: coin → vault, balance credited 1:1. `units` names an
+   * amount in the coin's own currency units (`bank deposit 5 zorkmids`);
+   * absent, the whole stack. Refuses foreign coin and coin not in hand.
+   */
+  deposit(coinStack: Stuff & Stackable, units?: number): Promise<void>;
   /** Withdraw cash: balance → coin, bounded by the till. */
   withdraw(amount: Money): Promise<void>;
 
@@ -87,24 +90,6 @@ export interface Bank {
   /** Close the vault-disbursement window. */
   _endDisbursing(): void;
 }
-
-/** Coin-shaped duck type — avoids a lib→obj import of the Coin class. */
-interface CashLike {
-  getCurrency(): string;
-  /** Face value in minor units — the denomination's identity. */
-  getDenomination(): number;
-  getQuantity(): number;
-}
-
-function isCashLike(stuff: unknown): stuff is CashLike {
-  const s = stuff as Partial<CashLike>;
-  return (
-    typeof s?.getCurrency === "function" &&
-    typeof s?.getDenomination === "function" &&
-    MixinApi.isStackable(stuff as Stuff)
-  );
-}
-
 
 export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   class BankMixin extends Base implements Bank {
@@ -178,7 +163,7 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     public getTillLiquidity(): Money {
       let total = 0;
       for (const item of (this as unknown as Stuff & Container).getContents()) {
-        if (isCashLike(item)) total += Currency.stackValue(item.getCurrency(), item.getDenomination(), item.getQuantity());
+        if (MixinApi.isCash(item)) total += item.getValueMinor();
       }
       return Money.of(total, BankingApi.compactCurrency());
     }
@@ -210,7 +195,7 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     public canRemoveContainable(thing: Stuff & Containable): VetoResult {
       if (this._disbursing) return { ok: true };
-      if (isCashLike(thing)) {
+      if (MixinApi.isCash(thing)) {
         return {
           ok: false,
           reason: "The till is secured — withdraw through the teller.",
@@ -227,8 +212,8 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      */
     @Final
     @Unshadowable
-    public deposit(coinStack: Stuff & Stackable): Promise<void> {
-      return bankBankingLogic().deposit(this as unknown as Stuff & Bank, coinStack);
+    public deposit(coinStack: Stuff & Stackable, units?: number): Promise<void> {
+      return bankBankingLogic().deposit(this as unknown as Stuff & Bank, coinStack, units);
     }
 
     /** Withdraw cash: balance → coin, bounded by the till. Sealed. */

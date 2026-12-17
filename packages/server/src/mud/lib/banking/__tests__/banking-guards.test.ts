@@ -62,14 +62,13 @@ function makeAvatar(path: string): TestAvatar {
 function makeCoinsIn(holder: Stuff, qty: number): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test
   // building a starting stack writes the field, it does not mint.
-  c.quantity = qty;
+  c._stampForTesting({ quantity: qty * 100 }); // `qty` zorkmids, in hundredth pieces (D5)
   ContainmentApi.move(c, holder as never);
   return c;
 }
@@ -93,8 +92,7 @@ function stubCoinClone(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
     return makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
   }) as unknown as typeof StuffApi.clone);
@@ -120,6 +118,9 @@ describe("Till security — vault coin leaves only via the banking verbs", () =>
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -152,6 +153,9 @@ describe("Withdrawal quota — the common-pool till guard", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -207,6 +211,9 @@ describe("Fees + corpo royalty — conserved, split to the treasury", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();

@@ -40,6 +40,7 @@ import {
   describeStop,
   databaseRefusal,
   listenerPid,
+  killWorldNow,
   stopWorldWithin,
   WIRE_PORT,
   WIRE_LOG,
@@ -886,6 +887,58 @@ export async function restartWorld(opts: { graceMs?: number } = {}): Promise<Tim
   const stop = await stopWorld(opts);
   process.env.WIRE_SERVER_URL = await bootOwnedWorld();
   return stop;
+}
+
+/**
+ * ⭐ Kill the owned world with NO shutdown save (money-sweep D9) — a crash,
+ * the staged twin of a power cut: SIGKILL, never a SIGTERM first
+ * (`restartWorld({ graceMs: 0 })` sends a SIGTERM an instant ahead of its
+ * kill, which lets the shutdown sweep start). The world is left stopped;
+ * {@link restartWorld} boots it again. Refused unless the world is a test
+ * world this run owns.
+ */
+export async function killWorld(): Promise<TimedStop> {
+  if (!isOwnedTestWorld()) throw new Error(`killWorld: ${SERVER_URL()} is not a test world this run owns`);
+  const stop = await killWorldNow();
+  console.log(describeStop(stop));
+  return stop;
+}
+
+/**
+ * ⭐ Write a `holder_snapshots` record as given (money-sweep D9): a real
+ * record's state under a second, non-resident `owner` (the doubled snapshot
+ * — the boot audit must alarm), or a malformed `state` (the unreadable read —
+ * it must post nothing). Only in a world this run owns.
+ */
+export async function forceSnapshot(scope: string, owner: string, state: unknown): Promise<void> {
+  const res = await postTestRoute('/auth/test-force-snapshot', { scope, owner, state });
+  if (!res.ok) throw new Error(`forceSnapshot('${scope}', '${owner}') failed (${res.status}): ${await res.text()}`);
+}
+
+/**
+ * ⭐ Stand a wage the house OWES `worker` on its book, `units` whole zorkmids
+ * (money-sweep Q3): `house payroll` pays only someone on the roster and only
+ * up to the arrears standing for them, so a drive that pays a wage by hand
+ * stands the debt first — as a shift the house could not pay would have.
+ * `house` is a path or `#<id>` (a minted house has only an id). The arrear
+ * is keyed by the worker's identity, `/platform/agent/Avatar/<playerId>`.
+ */
+export async function owe(house: string, worker: Session, units: number): Promise<void> {
+  // A character made through char-gen (`Session.embody`) never played by id:
+  // its roster names it (a second socket parked at the roster, closed again).
+  let playerId = worker.playerId;
+  if (!playerId) {
+    const { Session: SessionClass } = await import('./session');
+    const parked = await SessionClass.openAtRoster(worker.handle);
+    parked.session.close();
+    playerId = parked.playerId;
+  }
+  const at = await worldClockNow();
+  await stage(house, 'addPayrollArrear', {
+    workerKey: `/platform/agent/Avatar/${playerId}`,
+    amountMinor: Math.round(units * 100),
+    at,
+  });
 }
 
 /* ──────────────────────── a long-lived world ──────────────────────── */

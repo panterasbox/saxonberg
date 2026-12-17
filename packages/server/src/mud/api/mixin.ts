@@ -273,6 +273,7 @@ import type { Hauler } from '../lib/slot/Hauler';
 import type { Spawner } from '../lib/stuff/Spawner';
 import type { Spawned } from '../lib/stuff/Spawned';
 import type { Stackable } from '../lib/stuff/Stackable';
+import type { Cash } from '../lib/banking/Cash';
 import type { Chattel } from '../lib/chattel/Chattel';
 import type { MadeFrom } from '../lib/chattel/MadeFrom';
 import type { Estate } from '../lib/chattel/Estate';
@@ -2443,6 +2444,11 @@ export class MixinApi {
 
   public static isStackable(obj: Stuff): obj is Stuff & Stackable {
     return this.hasMixin(obj, Mixins.Stackable);
+  }
+
+  /** ⭐ A stack that is money (`CashMixin`) — coin; never a duck type. */
+  public static isCash(obj: Stuff): obj is Stuff & Stackable & Cash {
+    return this.hasMixin(obj, Mixins.Cash);
   }
 
   /**

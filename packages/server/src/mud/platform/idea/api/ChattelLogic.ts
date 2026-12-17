@@ -37,6 +37,7 @@ import type { ChattelBasis } from "../../../lib/chattel/ChattelEvent";
 import type ChattelRegistry from "../registry/ChattelRegistry";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { ContentsTitle } from "../../../lib/chattel/ContentsTitle";
+import { SerialQueue } from "../../../lib/SerialQueue";
 
 const REGISTRY_PATH = TemplatePaths.chattelRegistry;
 
@@ -203,20 +204,11 @@ export class ChattelLogic extends ApiLogic {
     // fires this without awaiting), and two in flight would let the second
     // see the first's place field before the first had written the
     // registry and the estate — and skip as "unchanged".
-    const key = item.stuffId;
-    const prior = this.custodyQueue.get(key) ?? Promise.resolve();
-    const next = prior
-      .catch(() => undefined)
-      .then(() => this.followCustodyOnce(item, arrival));
-    this.custodyQueue.set(key, next);
-    void next.finally(() => {
-      if (this.custodyQueue.get(key) === next) this.custodyQueue.delete(key);
-    }).catch(() => undefined);
-    return next;
+    return this.custody.run(item.stuffId, () => this.followCustodyOnce(item, arrival));
   }
 
   /** Records in flight, by good — see {@link followCustody}. */
-  private custodyQueue = new Map<string, Promise<void>>();
+  private custody = new SerialQueue();
 
   private async followCustodyOnce(
     item: Stuff,
@@ -233,7 +225,12 @@ export class ChattelLogic extends ApiLogic {
     // — a shop's stock, a room's props — is never retitled by being moved,
     // so taking it stays theft.
     if (arrival?.fresh && !good.getChattelId() && !isFungibleStack(item)) {
-      const owner = this.derivedTitle(item, arrival.to);
+      // ⭐ A blank coin stack is a conversion's receiving stack (money-sweep
+      // D4): the PAYER is acting, never its owner — a tip dropped in a jar
+      // was titled to the tipper, who was then told it lay unkept (review).
+      // Only the hands it lands in title it.
+      const receiving = MixinApi.isCash(item) && item.getValueMinor() === 0;
+      const owner = receiving ? this.handsTitle(arrival.to) : this.derivedTitle(item, arrival.to);
       if (owner) {
         const reg = lookupRegistry();
         if (reg) await reg.stamp(this.ensureId(good, reg), owner);
@@ -252,8 +249,13 @@ export class ChattelLogic extends ApiLogic {
    */
   private async teachKept(good: Stuff & Chattel): Promise<void> {
     if (!MixinApi.isContainable(good)) return;
+    // ⭐ A blank coin stack is a conversion's receiving stack (money-sweep
+    // D4: moved in at zero, then raised) — nobody set it down, and the
+    // depositor was told "a purse of coin (⊙0.00)" lies unkept (W8 drive).
+    if (MixinApi.isCash(good) && good.getValueMinor() === 0) return;
     const at = good.getContainer();
-    if (at === null || at.isAgent() || !MixinApi.isContainer(at) || at.isKept()) return;
+    // (`== null`: a destroyed good answers `undefined` — the purge's destructs.)
+    if (at == null || at.isAgent() || !MixinApi.isContainer(at) || at.isKept()) return;
     const owner = good.stampedOwner();
     // ⭐ Who is ACTING in the fiction, never the labor-plane author (tropes D4).
     const acting = ExecutionContextApi.getActor();
@@ -310,9 +312,8 @@ export class ChattelLogic extends ApiLogic {
     // the mule, and the next restart lost the saddle). Such a good stays
     // untitled and rides the body's own record, or falls to the acting
     // person below.
-    if (to !== null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to))) {
-      return ownerKeyOf(to);
-    }
+    const hands = this.handsTitle(to);
+    if (hands) return hands;
     if (ExecutionContextApi.getCommandStack().length > 0) {
       // ⭐ Who is ACTING — a forced NPC's make is the NPC's (tropes D4).
       const acting = ExecutionContextApi.getActor();
@@ -327,6 +328,11 @@ export class ChattelLogic extends ApiLogic {
       if (maker) return { kind: "player", templatePath: maker };
     }
     return null;
+  }
+
+  /** Rung 2 of {@link derivedTitle}: a person's hands (an estate, an organization) title what lands in them. */
+  private handsTitle(to: Stuff | null): ChattelOwner | null {
+    return to !== null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to)) ? ownerKeyOf(to) : null;
   }
 
   /**

@@ -33,6 +33,7 @@ import { DiagnosticApi } from '../mud/api/diagnostics';
 import { RecordApi } from '../mud/api/record';
 import { ResidencyApi } from '../mud/api/residency';
 import { EmploymentApi } from '../mud/api/employment';
+import { BankingApi } from '../mud/api/banking';
 import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
@@ -242,6 +243,15 @@ export class AppBootstrap {
       `ResidencyApi: boot spawn sweep — ${spawned.placed} placed, ` +
         `${spawned.declined} region(s) at target of ${spawned.regions}`,
     );
+
+    // ⭐⭐ The boot audit (money-sweep D9) — ONCE, after the warm, the pack
+    // reconcile and the residency pin roll (the manifest), and before the
+    // listener opens: the moment every snapshot the world will stand up at
+    // boot has stood, and no person can act. A shortfall is written off on
+    // the record; a surplus and an incomplete read post nothing and say so
+    // (`reserve supply`, and the log). Before the roster pass, whose wages
+    // move coin while it reads.
+    await ExecutionContextApi.runAsSystem('boot', () => BankingApi.bootAudit());
 
     // The IMMEDIATE employment roster pass — on-shift state must be
     // correct at boot. A deliberate POST-MANIFEST sequencer line (not a

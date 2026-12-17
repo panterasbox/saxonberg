@@ -212,7 +212,15 @@ const ByEmployingOrganization = SecurityPolicies.AnyOf(
  * already on*, *this house does not work out of this room*.
  */
 export type ClockResult =
-  | { ok: true; organizationPath: string; positionKey: string }
+  | {
+      ok: true;
+      organizationPath: string;
+      positionKey: string;
+      /** ⭐ A wage paid into the worker's hands in coin — no account (Q2). */
+      paidInCoinMinor?: number;
+      /** A wage that landed in the worker's account. */
+      settledMinor?: number;
+    }
   | {
       ok: false;
       reason:

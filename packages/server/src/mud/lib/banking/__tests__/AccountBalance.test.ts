@@ -14,6 +14,8 @@ import {
   col,
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 const A = "acct-a";
@@ -26,7 +28,7 @@ describe("AccountBalance — rebuild from log", () => {
   it("cached balance equals the replay-from-log balance", async () => {
     await BankingApi.mint(A, Money.of(1000, BankingApi.compactCurrency()));
     await BankingApi.mint(B, Money.of(250, BankingApi.compactCurrency()));
-    await BankingApi.drain(A, Money.of(100, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain(A, Money.of(100, BankingApi.compactCurrency())));
 
     expect(BankingApi.balanceOf(A).minor).toBe(900);
     expect(BankingApi.balanceOf(B).minor).toBe(250);
@@ -39,7 +41,7 @@ describe("AccountBalance — rebuild from log", () => {
 
   it("dropping the materialized collection + cache and replaying reproduces it", async () => {
     await BankingApi.mint(A, Money.of(777, BankingApi.compactCurrency()));
-    await BankingApi.drain(A, Money.of(77, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain(A, Money.of(77, BankingApi.compactCurrency())));
     const before = BankingApi.balanceOf(A).minor;
 
     // Drop the materialized rows + warm cache: only the ledger survives.

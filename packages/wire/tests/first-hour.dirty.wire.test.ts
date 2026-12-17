@@ -226,7 +226,7 @@ suite('first hour — score and the TPA', () => {
     expect(parts, board).toBeTruthy();
     const [, total, ...p] = parts!.map(Number);
     const sum = p.reduce((a, b) => a + b, 0);
-    // Coin rounds to whole zorkmids; a card pays exact — the parts sum to the price.
+    // Coin and card both pay exact (one coin at the hundredth) — the parts sum to the price.
     expect(Math.abs(sum - total!)).toBeLessThan(1);
   }, 180_000);
 

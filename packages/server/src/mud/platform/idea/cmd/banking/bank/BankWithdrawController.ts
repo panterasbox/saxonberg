@@ -10,6 +10,7 @@ import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../../lib/banking/Bank";
+import { Refusal } from "../../../../../lib/errors";
 
 export default class BankWithdrawController extends BankControllerBase {
   protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
@@ -23,6 +24,8 @@ export default class BankWithdrawController extends BankControllerBase {
     try {
       await bank.withdraw(BankingApi.money(units));
     } catch (err) {
+      // A refusal is worded by its row; anything else is the logic's message.
+      if (err instanceof Refusal) return this.refuse(context, err);
       return this.declineScene(context, "withdraw-refused", err);
     }
     MessageApi.scene(giver)

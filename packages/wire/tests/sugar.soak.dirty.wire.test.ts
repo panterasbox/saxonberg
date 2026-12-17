@@ -415,8 +415,8 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage A, the Terminus sugar 
     const wiz = await Session.open('founder', { startLocation: PANTRY });
     try {
       // A house whose account has never opened opens on nothing, with no
-      // line it has earned: its first wage is refused onto the book.
-      expectOk(await wiz.cmd('treasury set treasury.openingAdvance 0'));
+      // line it has earned: its first wage is refused onto the book. (No
+      // house but Dave's Bar names an opening advance — money-sweep W10.)
       expectOk(await wiz.cmd('config employment.unpaidStandGameDays 0.5'));
     } finally {
       wiz.close();
@@ -451,9 +451,8 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage A, the Terminus sugar 
       watcher.close();
       const wiz2 = await Session.open('founder', { startLocation: PANTRY });
       try {
-        await wiz2.cmd('treasury set treasury.openingAdvance 50');
         // ⚠⚠ A LONG stand for the rest of the drive, and why: in an idle
-        // world no house earns its wages (a 50 float against a day's pay),
+        // world no house earns its wages (no float at all — money-sweep W10),
         // so with the seed's three days the island's miller walks off before
         // the estate has boiled its first block, and every later checkpoint
         // would test the payroll, not the sugar. Step 1 proved the walk-off;

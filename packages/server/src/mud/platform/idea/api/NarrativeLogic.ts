@@ -42,6 +42,7 @@ import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrati
 import type { Document } from '../../../lib/persistence/Document';
 import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../../lib/narrative/Trope';
 import TropeCatalogue from '../catalogue/TropeCatalogue';
+import { SerialQueue } from '../../../lib/SerialQueue';
 
 const NarrativeApiCallers = SecurityPolicies.FromModule('/api/narrative#NarrativeApi');
 
@@ -361,23 +362,13 @@ export class NarrativeLogic extends ApiLogic {
    * world-wide line made every NPC's work a delay on a player's telling).
    * Transient: a restart loses only the queue, never a row.
    */
-  private matching = new Map<string, Promise<void>>();
+  private matching = new SerialQueue();
 
   /** Queue each occurrence behind its chooser's earlier beats; resolves when all are read. */
   private async match(occurrences: readonly BeatOccurrence[]): Promise<void> {
-    await Promise.all(occurrences.map((occ) => this.queueFor(Object.values(occ.roles)[0] ?? '', occ)));
-  }
-
-  private queueFor(chooser: string, occ: BeatOccurrence): Promise<void> {
-    const run = (this.matching.get(chooser) ?? Promise.resolve()).then(() => this.matchNow([occ]));
-    // The last in line clears its key, so the map holds only people mid-reading.
-    const tail: Promise<void> = run
-      .catch(() => undefined)
-      .then(() => {
-        if (this.matching.get(chooser) === tail) this.matching.delete(chooser);
-      });
-    this.matching.set(chooser, tail);
-    return run;
+    await Promise.all(
+      occurrences.map((occ) => this.matching.run(Object.values(occ.roles)[0] ?? '', () => this.matchNow([occ]))),
+    );
   }
 
   /** Match each occurrence against the tropes that close on its beat. */

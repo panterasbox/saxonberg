@@ -259,9 +259,13 @@ suite('the Exchange — scaffold', () => {
     // in the same settlement (the testbed works carries an opening loan).
     const riders = (await creditorsPaidBy(A.handle)) - ridersBefore;
     console.log('5 legs: publisher', after.publisher - before.publisher, '· its creditors', riders);
-    expect(after.publisher - before.publisher + riders, "the publisher's 8, its creditors' share included").toBe(8);
-    expect(after.exchange - before.exchange, 'the Exchange').toBe(1);
-    expect(after.maker - before.maker, 'the phone\'s maker').toBe(1);
+    // ⚠ #229: the legs are ledger rows, in hundredths (⊙8.00 = 800).
+    // ⭐ At the ledger's unit (#229): the Exchange's cut is ⊙1 + 15% of ⊙10
+    // = ⊙2.50 (it floored to whole zorkmids, ⊙2, before money counted
+    // hundredths), half of it the maker's royalty — so ⊙7.50 · ⊙1.25 · ⊙1.25.
+    expect(after.publisher - before.publisher + riders, "the publisher's 7.50, its creditors' share included").toBe(750);
+    expect(after.exchange - before.exchange, 'the Exchange').toBe(125);
+    expect(after.maker - before.maker, 'the phone\'s maker').toBe(125);
     // The license is kept: uninstall and reinstall cost nothing.
     expect(await say(A, 'apps uninstall notes')).toMatch(/You uninstall Notes/);
     expect(await say(A, 'apps install testbed-notes')).toMatch(/You install Notes — free\./);
@@ -279,6 +283,8 @@ suite('the Exchange — scaffold', () => {
     // Empty the account into B's (opened here), then stage the term's end.
     B.close();
     B = await Session.open(B.handle, { startLocation: BANK });
+    // ⚠ A re-login is a fresh body with a fresh id: read it again.
+    bId = await idOf(B, 'me');
     await say(B, 'bank open');
     console.log('6 transfer:', await say(A, `bank transfer 80 to #${bId}`));
     expect(await balanceOf(A)).toBe(0);
@@ -291,7 +297,7 @@ suite('the Exchange — scaffold', () => {
     await fundedAccount(A.handle, 20, 'wire: the Exchange — renewal');
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You renew Plus for 10z/);
     const after = await legs(A.handle);
-    expect(after.maker - before.maker, 'royalty twice: the purchase and the renewal').toBe(2);
+    expect(after.maker - before.maker, 'royalty twice: the purchase and the renewal (hundredths)').toBe(250);
     expect(await say(A, 'power')).not.toMatch(/lapsed/);
   }, 300_000);
 

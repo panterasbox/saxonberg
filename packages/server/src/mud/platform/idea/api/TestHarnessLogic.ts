@@ -1215,6 +1215,19 @@ export class TestHarnessLogic extends ApiLogic {
     return { path, kind };
   }
 
+  /** See {@link TestHarnessApi.forceSnapshot}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async forceSnapshot(scope: string, owner: string, state: unknown): Promise<{ scope: string; owner: string }> {
+    const record = (await PersistedRecord.findByScopeAndOwner(scope, owner)) ?? new PersistedRecord();
+    record.scope = scope;
+    record.owner = owner;
+    // As given — a malformed state is the point of the unreadable stage.
+    record.state = state as Record<string, MixinSlice>;
+    record.writtenAt = Date.now();
+    await record.save();
+    return { scope, owner };
+  }
+
   /**
    * A body by handle (organism-biology D16): `#<stuffId>` for one live
    * instance, a `/`-path for a template's live instance, else a resident

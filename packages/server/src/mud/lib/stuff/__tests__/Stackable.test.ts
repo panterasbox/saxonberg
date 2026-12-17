@@ -27,11 +27,11 @@ class Coin extends StackableMixin(Idea) {
   static fieldMeta: FieldMeta = {
     quantity: { persistent: true },
     tarnished: { persistent: true, stackIdentity: true },
-    denomination: { persistent: true, stackIdentity: true },
+    metal: { persistent: true, stackIdentity: true },
   };
 
   public tarnished: boolean = false;
-  public denomination: 'gold' | 'silver' | 'copper' = 'copper';
+  public metal: 'gold' | 'silver' | 'copper' = 'copper';
 }
 
 class Arrow extends StackableMixin(Idea) {
@@ -109,9 +109,9 @@ describe('StackableMixin', () => {
       const a = makeStuffAtPath(() => new Coin(), '/obj/item/Coin');
       const b = makeStuffAtPath(() => new Coin(), '/obj/item/Coin');
       a.tarnished = false;
-      a.denomination = 'gold';
+      a.metal = 'gold';
       b.tarnished = false;
-      b.denomination = 'gold';
+      b.metal = 'gold';
       expect(a.canMergeWith(b)).toBe(true);
       // Symmetric.
       expect(b.canMergeWith(a)).toBe(true);
@@ -126,8 +126,8 @@ describe('StackableMixin', () => {
     it('false when a stack-identity field differs', () => {
       const a = makeStuffAtPath(() => new Coin(), '/obj/item/Coin');
       const b = makeStuffAtPath(() => new Coin(), '/obj/item/Coin');
-      a.denomination = 'gold';
-      b.denomination = 'silver';
+      a.metal = 'gold';
+      b.metal = 'silver';
       expect(a.canMergeWith(b)).toBe(false);
     });
 

@@ -6,7 +6,7 @@
  */
 
 import "../../../../../../test-bootstrap";
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import GiveController from '../GiveController';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
@@ -27,7 +27,9 @@ import {
   type ModelData,
 } from '../../../../../api/command';
 import type { MqlOneResult } from '../../../../../api/mql';
-import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
+import Coin from '../../../../thing/Coin';
+import { MixinApi } from '../../../../../api/mixin';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 class TestGiver extends SensorMixin(
@@ -194,5 +196,44 @@ describe('GiveController', () => {
     ).toBe(true);
     // Item stayed in giver's inventory.
     expect(apple.getContainer()).toBe(giver);
+  });
+
+  it('⭐ give 50 zorkmids: coin is named by VALUE — ⊙50 changes hands (PG2)', async () => {
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
+    try {
+      const loc = makeStuff(() => new Place());
+      const giver = makeStuff(() => new TestGiver());
+      ContainmentApi.move(giver, loc);
+      const iffy = makeStuff(() => {
+        const a = new TestRecipient();
+        a.setName('iffy');
+        return a;
+      });
+      ContainmentApi.move(iffy, loc);
+      const purse = makeStuffAtPath(() => {
+        const c = new Coin();
+        c._stampForTesting({ currency: 'zorkmid' });
+        return c;
+      }, '/stuff/thing/Coin');
+      purse._stampForTesting({ quantity: 10_000 }); // ⊙100 — raw fixture state (setQuantity is gated)
+      ContainmentApi.move(purse, giver);
+
+      const controller = makeStuff(() => new GiveController());
+      const item: MqlOneResult = {
+        stuff: purse,
+        raw: '50 zorkmids',
+        quantity: { value: { kind: 'count', n: 50 }, mode: 'lenient' },
+      };
+      await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(makeModel(item, one(iffy, 'iffy', 'to')), ctx$)))(makeContext(giver, loc));
+
+      const valueIn = (holder: Stuff): number =>
+        [...(holder as unknown as { getContents(): Stuff[] }).getContents()]
+          .reduce((n, c) => n + (MixinApi.isCash(c) ? c.getValueMinor() : 0), 0);
+      expect(valueIn(iffy)).toBe(5000);
+      expect(valueIn(giver)).toBe(5000);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

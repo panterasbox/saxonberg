@@ -273,7 +273,7 @@ suite('Market Street, in the live world', () => {
     expect(app).toMatch(/install Goodkin/i);
     expect((await say(p, 'bank open')).said).toMatch(/open an account with Goodkin/i);
     // Staged: coin in hand (a fresh character has no money — the drive record).
-    await hand(p, '/stuff/thing/Coin', { currency: 'zorkmid', denomination: 1, quantity: 20 });
+    await hand(p, '/stuff/thing/Coin', { currency: 'zorkmid', quantity: 2000 });
     const { said: put } = await say(p, 'bank deposit coins');
     note('8', `deposit: ${put.slice(0, 160)}`);
     expect(put).not.toMatch(/don't|can't|nothing/i);
@@ -458,6 +458,11 @@ suite('Market Street, in the live world', () => {
     await rest(p);
     await toHour(8);
     await rest(stager);
+    // ⭐ The house's money is the REAL path (money-sweep W10): the bar's own
+    // row names the Treasury's opening advance (1700 — one full restock
+    // from an empty rail plus a day's wages), lent when its account first
+    // opens. W9 staged an appropriation here because every house then
+    // opened on a fifty float; nothing is staged now.
     // ⚠ Staged by PATH, not `eval … --on mara` (fix round): the first run's
     // `--on mara` found nobody at 08:00 though Mara was live and acting —
     // her own beat posted (the server log) while the stager's reach-scoped
@@ -478,9 +483,14 @@ suite('Market Street, in the live world', () => {
       const { r, said } = await say(p, w);
       expect(r.status, `${w}: ${said.slice(0, 200)}`).toBe('ok');
     }
-    const { said: jobs } = await say(p, 'look works');
+    // ⚠ The board's dockets are read with bare `job` (money-sweep W9): a
+    // board's `look` is its authored description and has never listed
+    // gigs — `look works` could not have shown "supply" on any world.
+    const { said: jobs } = await say(p, 'job');
     note('10', `board: ${jobs.slice(0, 240)}`);
-    expect(jobs).toMatch(/supply/i);
+    // A posted supply order reads "deliver gin to the receiving bench — 30
+    // zorkmids (open bounty …)": the listing's verb is `deliver`.
+    expect(jobs).toMatch(/deliver .+ to the receiving bench/i);
     // Past the gig's window, the carter covers what no player took.
     await advanceWorldClock('7 hours');
     await rest(p);
@@ -498,21 +508,49 @@ suite('Market Street, in the live world', () => {
   }, 300_000);
 
   it('step 12c — hitch the hand truck, carry a keg from the merchant to the freight console, teleport home: one place each', async () => {
-    // The newcomer registers the freight console on foot first (the pass rule).
+    // The newcomer registers the freight console on foot first (the pass rule)
+    // — and WITHOUT the truck (money-sweep W9): the street's corner console
+    // stands in a booth, and a booth takes walkers only (tpa-booth
+    // integration test); a truck ridden into it could not be dragged out
+    // ("You can't drag the cart that way" — the first W9 run). So: out on
+    // foot, register the Trade Court, home from its freight console, and
+    // only then hitch and ride the freight console both ways.
+    for (const w of ['go south', 'teleport market']) {
+      const step = await say(p, w);
+      expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
+    }
+    if (/TPA booth/.test((await say(p, 'look')).said)) await say(p, 'go out');
+    for (const w of ['go east', 'go east', 'go south']) {
+      const step = await say(p, w);
+      expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
+    }
+    expect((await say(p, 'tpa register')).said).toMatch(/Your pass (records|already has) The Trade Court/);
+    for (const w of ['teleport lounge', 'go north']) {
+      const step = await say(p, w);
+      expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
+    }
+    // ⚠ Hands free first (money-sweep W9): step 7's tonic is still in hand,
+    // and a hitch takes both — the drive's own leftover, set down. The
+    // check below now also names that refusal: it read *"That takes both
+    // hands"* as a hitch and rode out without the truck.
+    if (/tonic/i.test((await say(p, 'inventory')).said)) await say(p, 'drop tonic');
     const { said: hitched } = await say(p, 'hitch truck');
     note('12c', `hitch: ${hitched.slice(0, 120)}`);
-    expect(hitched).not.toMatch(/can't|don't/i);
+    expect(hitched).not.toMatch(/can't|don't|takes both hands/i);
     expect((await say(p, 'go south')).r.status).toBe('ok');
     const { said: out } = await say(p, 'tpa');
     note('12c', `lounge board with the truck: ${out.slice(0, 200)}`);
-    const { r: rode, said: rodeSaid } = await say(p, 'teleport market');
+    const { r: rode, said: rodeSaid } = await say(p, 'teleport "trade court"');
     note('12c', `out with the truck: ${rodeSaid.slice(0, 200)}`);
-    expect(rode.status, rodeSaid).not.toBe('error');
-    if (/TPA booth/.test((await say(p, 'look')).said)) await say(p, 'go out');
-    for (const w of ['go east', 'go east', 'go south']) expect((await say(p, w)).r.status, w).toBe('ok');
-    expect((await say(p, 'tpa register')).said).toMatch(/Your pass (records|already has) The Trade Court/);
-    for (const w of ['go north', 'go north']) expect((await say(p, w)).r.status, w).toBe('ok');
+    expect(rode.status, rodeSaid).toBe('ok');
+    for (const w of ['go north', 'go north']) {
+      const step = await say(p, w);
+      expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
+    }
     expect((await say(p, 'wallet use house')).said).toMatch(/Dave's Bar/);
+    // The keg's money is the house's own (money-sweep W10): the opening
+    // advance covers a full restock with a margin, and the keg is bought
+    // out of the margin — nothing staged.
     const { r: bought, said: keg } = await say(p, 'buy ale');
     note('12c', `keg: ${keg.slice(0, 160)}`);
     expect(bought.status, keg).toBe('ok');

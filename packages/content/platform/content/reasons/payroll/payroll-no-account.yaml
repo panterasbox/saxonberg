@@ -1,0 +1,5 @@
+# `house payroll` to a worker with no account to pay into (money-sweep
+# finalize: the shipped words, moved onto a row).
+facts:
+  worker: text
+says: "{{ worker }} has no account to be paid into."

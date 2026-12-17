@@ -120,11 +120,11 @@ describe('AetherHostMixin installed list (aether-devices D2)', () => {
       },
     );
     const a = await h.installApp(A);
-    expect(h.uninstallApp('alpha')).toBe(true);
+    expect(h.uninstallApp(h.getInstalledApps().find((at) => at.endsWith('/alpha'))!)).toBe(true);
     expect(h.hasApp('alpha')).toBe(false);
     expect(h.getHostedApps()).not.toContain(a);
     expect(a.isDestroyed()).toBe(true);
-    expect(h.uninstallApp('alpha')).toBe(false);
+    expect(h.uninstallApp(h.getInstalledApps().find((at) => at.endsWith('/alpha'))!)).toBe(false);
     clone.mockRestore();
   });
 

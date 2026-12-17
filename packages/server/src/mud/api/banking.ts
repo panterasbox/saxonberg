@@ -13,9 +13,23 @@
  * This Api is a thin forwarding shell: the logic lives in the
  * hot-reloadable {@link BankingLogic} singleton at `/platform/idea/api/banking`,
  * reached synchronously via `StuffApi.singletonSync`. `dest /platform/idea/api/banking`
- * reloads it. The central-bank mint/drain/float ops are gated at the
- * *verb* layer on the Governor's seat (`requiresGovernor`), not here; this
- * surface is the mechanism, the verbs are the policy.
+ * reloads it.
+ *
+ * ⭐⭐ **The reserve's doors name their callers** (money-sweep D7): each
+ * door that makes or unmakes money is gated HERE to the code that calls it
+ * (the table below), and the logic checks the Governor's seat where the
+ * money moves and refuses `eval`. `mint` and `issueCash` have no
+ * production caller at all, so they exist only in a test world.
+ *
+ * | door | callers |
+ * |---|---|
+ * | `mint`, `issueCash` | `@TestOnly` |
+ * | `override` | `ReserveOverrideController` |
+ * | `retire` | `ReserveRetireController`, `TestHarnessLogic` |
+ * | `windowAdvance`, `windowRepay` | `ContractLogic` |
+ * | `drain` | the energy pack's `PowerLedger` |
+ * | `payTerms` | a shelf/stock (`ConsignmentShelfMixin`), `PowerLedger`, a brain's agent (the potash ash round) |
+ * | `disburse` | `ContractLogic`, `EmploymentLogic` |
  */
 
 import { Money } from "../lib/banking/Money";
@@ -34,6 +48,7 @@ import type {
   ProfitAndLoss,
   ReconcileResult,
   FullReconcileResult,
+  BootAuditReport,
   EscrowHoldResult,
 } from "../lib/banking/LedgerEntry";
 import type { Container } from "../lib/spatial/Container";
@@ -50,7 +65,7 @@ import type {
 } from "../lib/banking/Charge";
 import { type SettleRefusalReason } from "../lib/banking/Charge";
 import type AccountBalance from "../lib/banking/AccountBalance";
-import type { Stuff } from "../lib/stuff/Stuff";
+import { Stuff } from "../lib/stuff/Stuff";
 import type { Stackable } from "../lib/stuff/Stackable";
 import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
@@ -58,8 +73,9 @@ import { BankingLogic } from "../platform/idea/api/BankingLogic";
 import type { PerpetualReconcile, ReserveDashboard, PriceIndex } from "../platform/idea/api/BankingLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
 import { AppApi } from './app';
 import { AppSettingKeys } from '../lib/config/AppSettings';
 
@@ -74,6 +90,8 @@ export type {
   LedgerEntryFields,
   ProfitAndLoss,
   ReconcileResult,
+  FullReconcileResult,
+  BootAuditReport,
   EscrowHoldResult,
   LedgerLeg,
   Charge,
@@ -89,6 +107,41 @@ const LOGIC_PATH = "/platform/idea/api/banking";
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/BankingLogic", import.meta.url),
 );
+
+/* ── The reserve's door gates (money-sweep D7) ── */
+const FromContractLogic = SecurityPolicies.FromModule("/platform/idea/api/ContractLogic#ContractLogic");
+const FromPowerLedger = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
+const OverrideCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveOverrideController");
+const RetireCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveRetireController"),
+  SecurityPolicies.FromModule("/platform/idea/api/TestHarnessLogic#TestHarnessLogic"),
+);
+const PayTermsCallers = SecurityPolicies.AnyOf(
+  // A shop's counter or a consignment shelf paying its supplier (a `Stock`
+  // composes the shelf).
+  SecurityPolicies.FromMixin(Mixins.ConsignmentShelf),
+  FromPowerLedger,
+  // ⚠ The potash ash round: a brain runs as its agent (`runAsSelf`), so the
+  // caller a gate sees is the NPC, never the brain module — and an NPC pays
+  // only from its OWN account (the round's hand buys with his own coin), never
+  // from an account somebody else holds.
+  SecurityPolicies.FromMixin(Mixins.Behaved, {
+    where: async (caller, _target, _method, args) => {
+      const payer = args[0];
+      if (typeof payer !== "string" || !(caller instanceof Stuff)) return false;
+      const self = caller.getIdentityPath();
+      return self !== null && (await BankingApi.ownerKeyOf(payer)) === self;
+    },
+  }),
+);
+const DisburseCallers = SecurityPolicies.AnyOf(
+  FromContractLogic,
+  SecurityPolicies.FromModule("/platform/idea/api/EmploymentLogic#EmploymentLogic"),
+);
+/** A coin about itself: the write-off's one caller is `CashMixin.onDestruct` (D7). */
+const FromCash = SecurityPolicies.FromMixin(Mixins.Cash);
+const NO_MINT =
+  "Nothing in the game mints by hand: the reserve's issuance is the Arrival Note, a withdrawal, a wage — `reserve override` is the Governor's.";
 
 /** Resolve the HMR-able BankingLogic singleton (sync). */
 function logic(): BankingLogic {
@@ -118,7 +171,7 @@ export type IndemnifyResult =
   | { ok: true }
   | {
       ok: false;
-      reason: "self-dealing" | "house-short" | "no-account" | "nothing-owed" | "no-persistence";
+      reason: "self-dealing" | "house-short" | "no-account" | "nothing-owed" | "no-persistence" | "cover-shut";
     };
 
 /**
@@ -138,7 +191,12 @@ export type DrawResult =
  */
 export type BankAnswer =
   | { ok: true; bank: string; counter: (Stuff & Bank) | null }
-  | { ok: false; reason: "no-bank-here" | "bank-which" | "bank-unknown"; facts: Record<string, string> };
+  | {
+      ok: false;
+      /** `no-bank-here` · `bank-which` · `bank-unknown`, or the bank app's own refusal (its works, its license — #191). */
+      reason: string;
+      facts: Record<string, string>;
+    };
 
 export class BankingApi {
   /**
@@ -147,6 +205,7 @@ export class BankingApi {
    * target. Developer-gated at the verb layer; the actor is the
    * context-derived author, never a parameter.
    */
+  @TestOnly(NO_MINT)
   public static async mint(
     toAccountId: string,
     amount: Money,
@@ -163,6 +222,7 @@ export class BankingApi {
    * reads under (`utility` for a power utility's imports — power-utility
    * D11); `other` by default, as it always posted.
    */
+  @CallSecurity(FromPowerLedger)
   public static async drain(
     fromAccountId: string,
     amount: Money,
@@ -170,6 +230,20 @@ export class BankingApi {
     category: PnlCategory = "other",
   ): Promise<void> {
     return logic().drain(fromAccountId, amount, memo, category);
+  }
+
+  /**
+   * ⭐ The write-off where coin dies (money-sweep D4): one `drain` from the
+   * cash bridge to issuance, category `shrinkage` — the attributed tier of
+   * the write-off. Its ONE caller is a coin destroyed with value
+   * (`CashMixin.onDestruct`), which is synchronous, so the posting is
+   * enqueued in the ledger's order and not awaited; a failure to post is
+   * logged, and the boot audit's residual covers a posting that never lands.
+   * Not `drain`: destroyed coin has no account.
+   */
+  @CallSecurity(FromCash)
+  public static recordShrinkage(currency: string, minor: number, where: string): void {
+    logic().recordShrinkage(currency, minor, where);
   }
 
   /**
@@ -221,6 +295,7 @@ export class BankingApi {
    * store`) that each side reads with its own prefix
    * (`LedgerEntry.memoFor`).
    */
+  @CallSecurity(PayTermsCallers)
   public static async payTerms(
     shopAccountId: string,
     supplierAccountId: string,
@@ -254,8 +329,10 @@ export class BankingApi {
    * ⭐ The window — lane one: a chartered bank presents secured paper and
    * receives `amount` (the principal already cut by the haircut) as a
    * `mint` into its account, category `window`, memo the contract. The
-   * contract face is the only caller.
+   * contract face is the only caller. ⚠ Throws while the window is shut
+   * (`reserve.windowOpen` 0 — the alpha's setting); the loan refuses first.
    */
+  @CallSecurity(FromContractLogic)
   public static async windowAdvance(
     bankAccountId: string,
     amount: Money,
@@ -264,12 +341,18 @@ export class BankingApi {
     return logic().windowAdvance(bankAccountId, amount, contractId);
   }
 
-  /** The window's reversal: the bank repays the reserve and the money is extinguished (a `drain`). */
+  /**
+   * The window's reversal: the bank repays the reserve and the money is
+   * extinguished (a `drain`) — as much of `amount` as the bank's account
+   * holds. Returns the minor units drained; the rest is the caller's to
+   * keep on its record (money-sweep Q4).
+   */
+  @CallSecurity(FromContractLogic)
   public static async windowRepay(
     bankAccountId: string,
     amount: Money,
     contractId: string,
-  ): Promise<void> {
+  ): Promise<number> {
     return logic().windowRepay(bankAccountId, amount, contractId);
   }
 
@@ -278,6 +361,7 @@ export class BankingApi {
    * left: `amount` into `toAccountId`, category `override`, memo the
    * reason, actor the officer from context. Refuses an empty reason.
    */
+  @CallSecurity(OverrideCallers)
   public static async override(
     toAccountId: string,
     amount: Money,
@@ -293,6 +377,7 @@ export class BankingApi {
    * falls by it. Refuses an empty reason; throws `Refusal('retire-over-balance')`
    * — posting nothing — when the account holds less than `amount`.
    */
+  @CallSecurity(RetireCallers)
   public static async retire(
     fromAccountId: string,
     amount: Money,
@@ -324,9 +409,11 @@ export class BankingApi {
   /**
    * Cash genesis as a WITHDRAWAL: a `withdraw` leg from `accountId` to the
    * cash bridge plus the coin into `into`. Supply-neutral, floor-checked.
-   * The Arrival Note's principal and a branch's till float ride this;
+   * The Arrival Note's principal and an unbanked wage ride this (a till's
+   * float is a transfer to the branch's till account — money-sweep D9);
    * {@link issueCash} — the mint — survives for the test harness only.
    */
+  @CallSecurity(DisburseCallers)
   public static async disburse(
     accountId: string,
     into: Stuff & Container,
@@ -599,15 +686,17 @@ export class BankingApi {
   }
 
   /**
-   * ⭐ Which leg settling `amount` would clear by, and what it would take
-   * (first-hour W0): `{ by: 'credential', pays }` exactly, else
-   * `{ by: 'cash', pays }` in whole zorkmids, else null. `reader` is the
+   * ⭐ Which leg `payer` settling `amount` would clear by, and what it would
+   * take (first-hour W0): `{ by: 'credential', pays }` exactly, else
+   * `{ by: 'cash', pays }`, else null. ⭐ Another person's money is private
+   * (#260): a player `payer` who is not the person acting is never read —
+   * the answer is null, as for nobody who could pay. `reader` is the
    * terminal the credential would be shown to, as on a `Charge`. The same
    * preconditions `settle` checks, the frozen holder included — read
    * without acting, so a price can be shown as the amount it will take.
    */
-  public static quoteSettle(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-    return logic().quoteSettle(amount, reader);
+  public static quoteSettle(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+    return logic().quoteSettle(payer, amount, reader);
   }
 
   /**
@@ -648,8 +737,9 @@ export class BankingApi {
    * ⭐ A house pays a customer for what it ruined (cleanliness D26) — the
    * laundress's posted cover; named generically so a warranty or an
    * insurer inherits it. Refused, in a reason, when the payee holds a seat
-   * at the paying house (self-dealing), the house is short, or the payee
-   * has no account.
+   * at the paying house (self-dealing), the house is short, the payee
+   * has no account, or the indemnity is shut (`banking.indemnityOpen`, 0
+   * for the alpha — `shut`).
    */
   public static async indemnify(req: IndemnifyRequest): Promise<IndemnifyResult> {
     return logic().indemnify(req);
@@ -790,32 +880,13 @@ export class BankingApi {
     return logic().profitAndLoss(accountId);
   }
 
-  /**
-   * Remit the demo sales tax on a sale from the seller's account at the
-   * authored, inert rate — seller-collected, so it shows in the seller's P&L
-   * as a `tax` line. Returns the total tax remitted (zero when the rate is
-   * absent). The retail loop calls this at point of sale.
-   *
-   * ⭐ `at` (the venue fixture) lets the tax **split**: when the sale's
-   * covering locality holds its own treasury, `banking.localTaxShare` of the
-   * tax lands there and the remainder in the realm treasury (two `tax` legs);
-   * with no `at`, or a locality with no treasury of its own, the whole tax
-   * goes to the realm (one leg, as before). Conserving either way.
-   */
-  public static async remitDemoTax(
-    sellerAccountId: string,
-    saleAmount: Money,
-    at?: Stuff,
-  ): Promise<Money> {
-    return logic().remitDemoTax(sellerAccountId, saleAmount, at);
-  }
-
   /* ──────────────── reporting consumers ──────────────── */
 
   /**
    * Mint physical cash into `into` — the central-bank cash faucet (the
    * genesis of circulating coin; supply grows). Returns the coin stack.
    */
+  @TestOnly(NO_MINT)
   public static async issueCash(
     into: Stuff & Container,
     amount: Money,
@@ -844,6 +915,31 @@ export class BankingApi {
     currency: string
   ): Promise<FullReconcileResult> {
     return logic().fullReconcile(currency);
+  }
+
+  /**
+   * ⭐⭐ **The boot audit** (money-sweep D9) — once per boot, after the
+   * world has read every snapshot and before the listener opens: per
+   * currency, rebuild the balances and supply from the ledger, PROVE every
+   * term was read, then write a shortfall off (one `drain` from the cash
+   * bridge, category `write-off`) or alarm on a surplus (never posted). An
+   * incomplete read posts nothing. `dryRun` posts, repairs and records
+   * nothing — a read of the identity.
+   *
+   * Gated to the boot root: the one caller is `AppBootstrap`.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf("boot"))
+  public static async bootAudit(opts?: { dryRun?: boolean }): Promise<BootAuditReport[]> {
+    return logic().bootAudit(opts);
+  }
+
+  /**
+   * The last boot audit of `currency` — when it ran, what it wrote off
+   * (the residual), the attributed tier since the previous write-off, or
+   * why it was incomplete or found a surplus. Null until the audit has run.
+   */
+  public static lastBootAudit(currency: string): BootAuditReport | null {
+    return logic().lastBootAudit(currency);
   }
 
   /**

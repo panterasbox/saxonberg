@@ -131,7 +131,7 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // `/world/lounge/place/Bar.ts` with its own bytes (and names the substation's
 // file as one its character holds no title over); every content step
 // stands in the annex.
-export const WIRE_CONTENT_CEILING = 133;
+export const WIRE_CONTENT_CEILING = 135; // money-sweep (2026-12-16): +2, test-only — money-sweep.dirty and money-month.soak drive step 1 as a PLAYER at the launch world's Buttonwood (live saxonberg content, not a placeholder locality); the testbed has no menu counter.
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

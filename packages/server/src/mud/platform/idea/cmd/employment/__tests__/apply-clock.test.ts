@@ -45,6 +45,12 @@ import {
   withRootContext,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { BankingApi } from '../../../../../api/banking';
+import { PlayerApi } from '../../../../../api/player';
+import { MixinApi } from '../../../../../api/mixin';
+import Coin from '../../../../thing/Coin';
+import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { installBankingHarness, teardownBankingHarness } from '../../../../../lib/banking/__tests__/banking-test-harness';
 
 const SHOP = '/stuff/test/apply/place/shop';
 const YARD = '/stuff/test/apply/place/yard';
@@ -149,7 +155,9 @@ function seat(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-beforeEach(() => {
+beforeEach(() => buildWorld());
+
+function buildWorld(): void {
   // A named seat may also be one that hires from a guild anywhere (hiring
   // W2): that read finds no out-of-fiction ad in this suite's world.
   vi.spyOn(DocumentApi, 'findByKey').mockResolvedValue([]);
@@ -175,7 +183,7 @@ beforeEach(() => {
     return a;
   }, ALICE);
   ContainmentApi.move(alice as never, shop as never);
-});
+}
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -359,6 +367,22 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
     expect(alice.isOnShift()).toBe(true); // the shift is NOT lost
   });
 
+  it('⭐⭐ clock off racing the roster tick: the shift ends once — the late one is told it is settled (money-sweep D3, drive 4)', async () => {
+    await clock('on');
+    const real = StuffApi.singleton.bind(StuffApi);
+    // The tick's off-turn lands while `clock off` awaits its house: it ends
+    // (and pays) the shift first.
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) => {
+      const got = await real(path);
+      if (path === BIZ && alice.isOnShift()) biz.endShift(alice as never);
+      return got;
+    }) as never);
+    // ⭐ No second settlement: this house authors no bank, so a clock off
+    // that reached the wage would throw /authors no banksAt/ instead.
+    await expect(clock('off')).rejects.toMatchObject({ reason: 'shift-already-settled' });
+    expect(alice.isOnShift()).toBe(false);
+  });
+
   it('⭐⭐ leaving the world ends the shift — a body away is not paid for the absence (the payroll gap)', async () => {
     // Live, before the fix: clocked on, logged out for two game days, back
     // and `clock off` — paid 72 hours for a few minutes in the world.
@@ -470,5 +494,43 @@ describe('⭐ clock — a house with no premises clocks on anywhere (hiring D11)
     expect(reasons(c)).toEqual(['ambiguous-house']);
     expect(said).toMatch(/Remote Productions/);
     expect(said).toMatch(/Other Productions/);
+  });
+});
+
+describe('⭐ Q2 — clock off with no account: the wage is paid in coin, and said so (money-sweep W5, drive 4)', () => {
+  beforeEach(async () => {
+    installV1QuantityMarshallers();
+    installBankingHarness();
+    buildWorld();
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as never);
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(
+      ((s: Stuff | null | undefined) => s?.getTemplatePath?.() === ALICE) as never,
+    );
+    biz.banksAt = BankingApi.defaultCustodianBank();
+    await BankingApi.mint(await EmploymentApi.operatingAccountOf(biz), BankingApi.money(100), 'harness');
+    await apply();
+    said = '';
+  });
+  afterEach(() => teardownBankingHarness());
+
+  it("You clock off at Tolley's yard. Your wage, ⊙8, is paid to you in coin.", async () => {
+    const t0 = WorldClockApi.getNow().rawValue();
+    await clock('on');
+    vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({ rawValue: () => t0 + 2 * 3600 } as never);
+    said = '';
+    const off = await clock('off');
+    expect(reasons(off)).toEqual([]);
+    expect(said.trim()).toBe("You clock off at Tolley's yard. Your wage, ⊙8, is paid to you in coin.");
+    const coin = alice.getContents().filter((c) => MixinApi.isCash(c));
+    expect(coin.reduce((n, c) => n + (MixinApi.isCash(c) ? c.getValueMinor() : 0), 0)).toBe(800);
+  });
+
+  it('…and never says the wage settled when nothing did', async () => {
+    biz.positions = [seat({ wageRate: 0 })] as never;
+    await clock('on');
+    said = '';
+    await clock('off');
+    expect(said.trim()).toBe("You clock off at Tolley's yard.");
   });
 });

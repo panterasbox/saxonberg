@@ -55,7 +55,7 @@ import { Currency, BankingApi, Money } from "@saxonberg/server/mud/api/banking";
 import type { Charge } from "@saxonberg/server/mud/api/banking";
 import { AccessApi } from "@saxonberg/server/mud/api/access";
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
-import { ContentError } from "@saxonberg/server/mud/lib/errors";
+import { ContentError, Refusal } from "@saxonberg/server/mud/lib/errors";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
@@ -743,11 +743,17 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const whole = rows.find((r) => r.quote.blocked?.whole)?.quote.blocked ?? null;
       if (whole?.board) lines.push(whole.board);
       const width = Math.max(...rows.map((r) => r.label.length), 0);
+      // ⭐ The board prices only for its reader (#260): someone reading it who
+      // is not the person acting sees the fares and no money mark — no ✓, no
+      // "can't cover it" — because another person's money is private and
+      // `quoteSettle` will not read it.
+      const forReader = (ExecutionContextApi.getActor() as Stuff | null)?.stuffId === viewer.stuffId;
       for (const { label, quote, route } of rows) {
         const fare = this.fareWord(quote);
         const b = quote.blocked;
+        const moneyMark = b === null || b.reason === "fare-declined";
         const mark =
-          whole !== null || (!pass && quote.by !== "ticket")
+          (!forReader && moneyMark) || whole !== null || (!pass && quote.by !== "ticket")
             ? ""
             : b === null
               ? quote.by === "ticket" ? "✓ ticket" : "✓"
@@ -937,7 +943,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // A ticket is the rider's place; a cart's place is paid at boarding.
       const owed = this.owedOn(price, by);
       if (owed === 0) return quote(null, 0);
-      const settles = await BankingApi.quoteSettle(Money.of(owed, BankingApi.compactCurrency()), node);
+      const settles = await BankingApi.quoteSettle(traveller, Money.of(owed, BankingApi.compactCurrency()), node);
       if (settles === null) return block("fare-declined", "you can't cover the fare", "you can't cover it");
       return quote(null, settles.pays.minor);
     }
@@ -972,7 +978,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // over; discarded if the money does not clear.
       const { ticket, stop, gate } = await this.printTicket(here, ref);
       if (p.total > 0) {
-        const q = await BankingApi.quoteSettle(amount, at);
+        const q = await BankingApi.quoteSettle(buyer, amount, at);
         const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
         const declined = q === null ? true : (await this.settleFare(p.gate, p.network, p.arrival, p.mana, dest, at)) !== null;
         if (declined || q === null) {
@@ -1235,15 +1241,28 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         }
       }
 
-      // Paid routes settle the fare BEFORE travelling — the quote already
-      // said it would clear (first-hour D9), so the mana is never drawn for
-      // a fare that cannot be paid. A ticket was paid at the sale.
-      // ⭐ Every place that is not on a ticket pays here (#283).
+      // Paid routes settle the fare BEFORE travelling. A ticket was paid at
+      // the sale. ⭐ Every place that is not on a ticket pays here (#283).
+      // ⭐⭐ The mana drawn above is the ride's CLAIM (money-sweep #278, D3):
+      // a fare that does not clear gives the τ back to the gate before it
+      // refuses — the gate's store, never the rider, keeps nothing it was not
+      // paid for. (The draw comes first because a draw cannot be paid back
+      // and a fare cannot be un-drawn: τ can be returned, money taken for a
+      // ride that will not run could not.)
       const paid = quote.by === "ticket" ? quote.price.places.slice(1) : quote.price.places;
       if (this.owedOn(quote.price, quote.by) > 0) {
         const part = (k: "gate" | "network" | "arrival" | "mana"): number => paid.reduce((n, pl) => n + pl[k], 0);
-        const declined = await this.settleFare(part("gate"), part("network"), part("arrival"), part("mana"), destNode, node);
-        if (declined) return declined;
+        let declined: TravelRideOutcome | null;
+        try {
+          declined = await this.settleFare(part("gate"), part("network"), part("arrival"), part("mana"), destNode, node);
+        } catch (err) {
+          if (gate) gate.receiveCharge(costTau);
+          throw err;
+        }
+        if (declined) {
+          if (gate) gate.receiveCharge(costTau);
+          return declined;
+        }
       }
 
       // ⭐ Boarding on a ticket (D20): one ticket leaves the stack, and the
@@ -1438,24 +1457,18 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         // build, D5): this terminal for a ride, the window for a sale.
         reader,
       };
-      // Credential first, then cash — a coin-holder rides too, and the split
-      // holds either way (cash crosses the bridge). The credential attempt
-      // swallows every error (no wallet, insufficient credential balance, …) and
-      // falls through to cash; the terminal cash failure is what surfaces to the
-      // player. A genuine banking fault (bad account, conservation) therefore
-      // reads as "you can't cover the fare" — acceptable at demo scale, matching
-      // the OrderController settle precedent.
+      // ⭐ The settlement chooses the leg, once (money-sweep W4): the
+      // credential when it would clear, else coin — a coin-holder rides too,
+      // and the split holds either way (cash crosses the bridge). A fare
+      // that does not clear is declined and moved nothing; a card posting
+      // that threw after it posted is never charged again in coin. A fault
+      // that is not a refusal is a defect and propagates as it is.
       try {
-        await BankingApi.settle(charge, { kind: "credential" });
+        await BankingApi.settle(charge, { kind: "any" });
         return null;
-      } catch {
-        /* fall through to cash */
-      }
-      try {
-        await BankingApi.settle(charge, { kind: "cash" });
-        return null;
-      } catch {
-        return nil("you can't cover the fare", "fare-declined");
+      } catch (err) {
+        if (err instanceof Refusal) return nil("you can't cover the fare", "fare-declined");
+        throw err;
       }
       }
 

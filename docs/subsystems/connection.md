@@ -730,8 +730,16 @@ another root frame. Bad JSON sends back an `error` frame.
 
 ### ⭐ Two inbound lanes per socket
 
-A client's messages are **serialized per socket** so an actor's
-commands process in arrival order, never interleaved. (Without this,
+A client's messages are **serialized per socket**, so a connection's
+commands process in arrival order, never interleaved. ⛔ **Never per
+account** (#352): money-sweep D2 keyed the lane by user id for a while,
+and a command parked on a socket that died (a prompt nobody answers, a
+restart's reconnect) then held the account's lane, so every new socket of
+that account waited forever. Money does not rely on this order —
+the ledger orders its own postings per currency
+([banking.md](./banking.md)). Lanes are `SerialQueue`s, which forget a
+key as soon as its last message settles, so a closed socket leaves
+nothing to clear. (Without this,
 two rapid commands that clone the same controller template would trip
 `StuffApi.clone`'s in-flight cycle guard — see
 [char-gen.md](./char-gen.md).) `Application.processUserMessage` is
@@ -751,7 +759,7 @@ interrupt, which is what a prompt is — so they keep order against each
 other while never waiting on a command. Bypassing sequencing
 altogether would have fixed the deadlock too, and would have let a
 reply interleave with an unrelated queued command; a second lane costs
-one Map and gives that up for nothing.
+one queue and gives that up for nothing.
 
 **Who owns what:** `ConnectionApi.sequenceInbound` decides *which lane*
 (module-scope state in `ConnectionLogic`, the `PromptLogic` registry

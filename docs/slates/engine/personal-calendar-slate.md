@@ -199,6 +199,37 @@ has no `forkSlice_` — so a **shade** and a circle's **wire body** see an empty
 Whether it should, and whether a shade's or wire body's entries come back (nothing forked merges
 back today), is this slate's question. The owner, 2026-11-29: *"note O2 on the slate"*.
 
+## ⭐⭐ The public calendar — elections and the show (2026-12-13) **[DECIDED — the owner: *"real time for civic deadlines, write it up"*]**
+
+The owner asked for real calendar events for the upcoming elections and the stream schedule (go-live build list #9).
+
+**What already ships** ([calendar.md](../../subsystems/calendar.md)): one calendar held by anything — a player, a publishing
+organization (the Office's, at `/compact/executive/calendar`), a program (the show) — with weekly-repeating wall entries, and the
+front page's *Coming up* merging the Office's and the show's. **The stream schedule is done in code** — one weekly wall entry on the
+program (`calendar add 2027-01-09 10:00 "The Bobalu Show" --zone America/Los_Angeles --every week --as <the program's path>`); a
+break is the weeks before its start. Setting it is the owner's.
+
+**What is missing:** elections reach no calendar (the floor keeps an election as a document, its vote closing in game seconds), and a
+player cannot follow a public calendar.
+
+1. **Elections appear on their body's calendar automatically** — while an election runs, its phases (standing opens · the vote
+   opens · the vote closes) are entries on **that body's** calendar, **derived on read from the floor's election documents**, never
+   copied, so they cannot drift. The Compact's on the Compact's; a guild's on the guild's.
+2. ⭐⭐ **Civic deadlines are set in real time.** The owner's ruling. At 4.25×, with the clock stopping whenever the server is down,
+   *"closes in two game days"* is no date a person can plan around — and real people must be able to plan to vote. **When an
+   election opens, its closing is fixed as a real date and time** (a wall instant), and the same holds for every deadline a member
+   must meet in person on the floor. The fiction's own clock stays the fiction's. ⚠ **This changes the floor** ([floor.md](../../subsystems/floor.md)
+   — `Vote.closesAtS` and a ballot's `sinceS` are game seconds today): its civic windows move to wall time.
+3. **Players follow public calendars** — `calendar follow <path>` / `calendar unfollow <path>`; a followed calendar's entries are
+   **merged into your view, read-only, never copied**. ⭐ **Everyone follows the Compact's calendar and the featured show by
+   default.** `calendar` and the phone's day-ahead show them beside your own.
+4. **No new reminders** — wall entries never ping (calendar.md: no wall-clock scheduler, and none may be added). An election's
+   reminders are the front page, the phone's day-ahead, and the floor's own notices.
+5. **Where it shows** — the front page's *Coming up* (ships), the phone, the Govern screen's election panel.
+
+**Build:** list #9 — the derived election entries, `follow` with its defaults, the merged view; the floor's civic windows in wall
+time with it (or as a floor follow-up).
+
 ## Cross-references
 
 - [clinical-medicine-requirements](../../requirements/clinical-medicine-requirements.md)

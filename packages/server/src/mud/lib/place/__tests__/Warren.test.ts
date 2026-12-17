@@ -6,7 +6,7 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach  } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { type Attachment } from '../Warren';
 import { RoomWarren } from '../RoomWarren';
 import { WarrenMemberMixin } from '../WarrenMember';
@@ -21,8 +21,12 @@ import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { MixinApi } from '../../../api/mixin';
 import { makeStuff,
+  makeStuffAtPath,
   seedKernelContentStore,
 } from '../../security/__tests__/test-setup';
+import { PersistableMixin } from '../../persistence/Persistable';
+import { PersistenceManager } from '../../../../backend/PersistenceManager';
+import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 
 // ── Test fixtures ────────────────────────────────────────────────
 
@@ -249,5 +253,57 @@ describe('Warren base mechanism', () => {
     expect((host as Stuff).isDestroyed()).toBe(true);
     expect((s1 as Stuff).isDestroyed()).toBe(true);
     expect(warren.getMembers()).toHaveLength(0);
+  });
+});
+
+// ── money-sweep W7: a kept member leaves on its record ───────────
+
+class KeptRoom extends PersistableMixin(ExitableMixin(WarrenMemberMixin(Place))) {}
+
+class KeptWarren extends TestOverflowWarren {
+  private _units = 0;
+  protected override async createMember(): Promise<Stuff & Container> {
+    const room = makeStuffAtPath(() => new KeptRoom(), '/test/kept-room');
+    this._units += 1;
+    room.setPersistenceKey(`unit-${this._units}`);
+    return room as unknown as Stuff & Container;
+  }
+}
+
+describe('Warren.teardown — kept members are retired, not dropped (money-sweep W7)', () => {
+  const saved: Array<Record<string, unknown>> = [];
+  beforeEach(() => {
+    seedKernelContentStore();
+    saved.length = 0;
+    const pm = PersistenceManager.get();
+    const find = pm.find.bind(pm);
+    const save = pm.save.bind(pm);
+    vi.spyOn(pm, 'isConnected').mockReturnValue(true);
+    vi.spyOn(pm, 'find').mockImplementation(async (c, q, o) =>
+      c === 'holder_snapshots' ? [] : find(c, q, o),
+    );
+    vi.spyOn(pm, 'save').mockImplementation(async (c: string, doc: Record<string, unknown>) => {
+      if (c !== 'holder_snapshots') return save(c, doc);
+      saved.push(doc);
+      return `id-${saved.length}`;
+    });
+    spySaveMany(pm);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('⭐ each kept room is snapshotted as it is destructed, and no lost-change diagnostic fires', async () => {
+    const errors = vi.spyOn(console, 'error');
+    const warren = makeStuff(() => new KeptWarren());
+    const host = await warren.getHost();
+    const sat = await warren.spawn();
+
+    warren.teardown();
+    // Synchronous: the rooms are gone before teardown returns…
+    expect(host.isDestroyed()).toBe(true);
+    expect(sat.isDestroyed()).toBe(true);
+    // …and each left on its record (the writes follow).
+    for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+    expect(saved.map((d) => d.owner).sort()).toEqual(['unit-1', 'unit-2']);
+    expect(errors.mock.calls.some((c) => String(c[0]).includes('without being retired'))).toBe(false);
   });
 });

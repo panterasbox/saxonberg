@@ -43,6 +43,8 @@ import { AppSettingKeys } from '../config/AppSettings';
 import { Money } from '../banking/Money';
 import { Refusal, type RefusalFacts } from '../errors';
 import { SecurityError } from '../security/errors';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { AetherHost } from './AetherHost';
 import type { CredentialByKind, CredentialWallet } from '../credential/CredentialWallet';
 import type { CredentialKind, LicenseState, SerializedCredential } from '../credential/Credential';
@@ -52,6 +54,18 @@ import type { AppWorks } from './AppWorks';
 import { LineReach, type BlockedCarrier } from './LineReach';
 import type { StoreApp, LicenseKind } from '../../platform/idea/AppStore';
 import App from '../../platform/idea/App';
+
+/**
+ * ⭐ Who may change what a person's line runs and holds (#191) — a
+ * participant contract: the person themself (their own commands reach here
+ * through their own body: renewal at the next command, the fork merge), the
+ * `apps` verbs, and the system root. Never anyone else holding a reference.
+ */
+const LineWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.SystemRoot,
+  SecurityPolicies.FromModule('/platform/idea/cmd/device/Apps*Controller'),
+);
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
 function keyOf(path: string): string {
@@ -115,9 +129,21 @@ export interface LineRefusal {
   readonly ok: false;
   readonly reason: string;
   readonly facts: RefusalFacts;
+  /** Never set on a refusal: {@link PriceMoved}'s mark. */
+  readonly moved?: undefined;
 }
 
 /** A refusal answered by the line. */
+/**
+ * The price moved between the prompt and the purchase (#191): nothing was
+ * bought, and `moved` is the new quote, to be asked again. Not a refusal —
+ * nobody is told it; the question is put again.
+ */
+export interface PriceMoved {
+  readonly ok: false;
+  readonly moved: InstallQuote;
+}
+
 function refused(reason: string, facts: RefusalFacts): LineRefusal {
   return { ok: false, reason, facts };
 }
@@ -162,8 +188,14 @@ export interface HasLine extends AetherHost, CredentialWallet {
   storeView(): Promise<StoreView>;
   licenseStates(): { listing: string; kind: 'owned' | 'subscription'; state: LicenseState }[];
   quoteInstall(path: string): Promise<InstallQuote | LineRefusal>;
-  install(path: string): Promise<InstallDone | LineRefusal>;
-  uninstall(key: string): Promise<UninstallDone | LineRefusal>;
+  /**
+   * Install the app at `path`. With `confirmed` — the due a person said yes
+   * to (`null`: free) — an install whose price has moved since buys nothing
+   * and answers {@link PriceMoved} with the new quote, to be asked again.
+   */
+  install(path: string, confirmed?: Money | null): Promise<InstallDone | LineRefusal | PriceMoved>;
+  /** Uninstall the app at `path` (its full row path). */
+  uninstall(path: string): Promise<UninstallDone | LineRefusal>;
   unknownApp(typed: string): Promise<LineRefusal>;
   nameOf(path: string): string;
   hasRenewalDue(): boolean;
@@ -203,7 +235,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     /** The works found at `openLine` (`exchange.worksPath`), or `null`. Runtime. */
     private _works: (Stuff & AppWorks) | null = null;
 
-    /** Subscriptions already tried at their current term's end — one attempt each. Runtime. */
+    /** Subscriptions already tried at their current term's end — one attempt (and one word) each. Runtime. */
     private _renewalTried: Set<string> = new Set();
 
     /* ── the line, and how it reaches you ── */
@@ -235,6 +267,17 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     getWorks(): (Stuff & AppWorks) | null {
       return this._works !== null && !this._works.isDestroyed() ? this._works : null;
+    }
+
+    /**
+     * ⭐ The works, FOUND AGAIN where money is about to move (#191): the
+     * reference kept at `openLine` goes stale when the Exchange is reloaded or
+     * replaced, and a priced install, a renewal or "the works are down" must
+     * answer to the works as they stand now, not as they stood at login.
+     */
+    private async currentWorks(): Promise<(Stuff & AppWorks) | null> {
+      this._works = await this.findWorks();
+      return this._works;
     }
 
     lineReach(reader: Stuff | null = null): LineReach {
@@ -335,6 +378,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       return slice;
     }
 
+    @CallSecurity(LineWriters)
     mergeSlice_Line(slice: unknown): Promise<void> | void {
       if (typeof slice !== 'object' || slice === null) return;
       const s = slice as Partial<LineSlice>;
@@ -504,7 +548,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const { BankingApi } = await import('../../api/banking');
       const due = BankingApi.money(listing!.price);
       if (this.cannotSpend()) return refused('shade-cannot-spend', { app: this.nameOf(path), price: `${listing!.price}z` });
-      if (this.getWorks() === null) return refused('no-exchange', { app: this.nameOf(path) });
+      if ((await this.currentWorks()) === null) return refused('no-exchange', { app: this.nameOf(path) });
       if (!BankingApi.canSettle(due)) {
         return refused('app-unaffordable', { app: this.nameOf(path), price: `${listing!.price}z` });
       }
@@ -524,33 +568,28 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     /**
      * Sell the license `listing` costs now, through the Exchange (the
-     * publisher's leg, its cut, the makers' royalty — one charge), then
-     * grant it. Returns a `Refusal` when the sale cannot clear — raised
-     * BEFORE anything posts (the settlement posts all its legs or none).
-     * ⚠ Anything thrown after posting propagates as it is: it is never
-     * re-worded into "nothing was charged".
+     * publisher's leg, its cut, the makers' royalty — one charge). Returns a
+     * `Refusal` when the sale cannot clear — raised BEFORE anything posts
+     * (the settlement posts all its legs or none). ⚠ Anything thrown after
+     * posting propagates as it is: it is never re-worded into "nothing was
+     * charged".
      *
-     * @nothing the sale cleared and the license is granted.
+     * ⭐⭐ The license is CLAIMED before the sale (money-sweep D3): granted
+     * first, with no await since it was read, so a second purchase of the
+     * same term running meanwhile finds it held and charges nothing; a sale
+     * that is refused puts the license back as it was.
+     *
+     * @nothing the license is held — bought by this call, or already.
      */
     private async buy(listing: StoreApp): Promise<Refusal | null> {
-      const works = this.getWorks();
+      const works = await this.currentWorks();
       if (works === null) return new Refusal('no-exchange', { app: this.nameOf(listing.path) });
       if (!this.canBeCharged()) return new Refusal('app-unaffordable', { app: this.nameOf(listing.path), price: `${listing.price}z` });
       const { BankingApi } = await import('../../api/banking');
       const price = BankingApi.money(listing.price);
-      try {
-        await works.sell({
-          listing: listing.key,
-          price,
-          publisher: listing.publisher,
-          makers: this.lineReach(null).makers(),
-          reason: `app: ${this.nameOf(listing.path)}`,
-        });
-      } catch (err) {
-        if (err instanceof Refusal) return err;
-        throw err;
-      }
       const licenses = this.ensureCredential('license');
+      if (licenses.stateOf(listing.key, this.nowS()) === 'held') return null;
+      const prior = licenses.get(listing.key);
       if (listing.license === 'subscription') {
         licenses.grant({
           listing: listing.key,
@@ -561,6 +600,25 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       } else {
         licenses.grant({ listing: listing.key, app: listing.path, kind: 'owned' });
       }
+      const putBack = (): void => {
+        if (prior) licenses.grant(prior);
+        else licenses.revoke(listing.key);
+      };
+      try {
+        await works.sell({
+          listing: listing.key,
+          price,
+          publisher: listing.publisher,
+          makers: this.lineReach(null).makers(),
+          reason: `app: ${this.nameOf(listing.path)}`,
+        });
+      } catch (err) {
+        if (err instanceof Refusal) {
+          putBack();
+          return err;
+        }
+        throw err;
+      }
       return null;
     }
 
@@ -570,9 +628,16 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
      * (`app-unaffordable`); one that does is captured at once — a license
      * never trails the ledger.
      */
-    async install(path: string): Promise<InstallDone | LineRefusal> {
+    @CallSecurity(LineWriters)
+    async install(path: string, confirmed?: Money | null): Promise<InstallDone | LineRefusal | PriceMoved> {
       const quote = await this.quoteInstall(path);
       if (!quote.ok) return quote;
+      // ⭐ The price said yes to is the price paid (#191): a listing whose
+      // price moved since the prompt is not bought — the caller asks again.
+      if (confirmed !== undefined && (quote.due?.minor ?? 0) !== (confirmed?.minor ?? 0)) {
+        const moved: PriceMoved = { ok: false, moved: quote };
+        return moved;
+      }
       if (quote.due !== null && quote.listing !== null) {
         // A sale that does not clear (no account linked, too little in it,
         // another's act, no carrier) has moved nothing, and says so.
@@ -589,12 +654,13 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     }
 
     /**
-     * Uninstall the app keyed `key`. Refuses an app on the floor (`app-floor`,
-     * the app's own `floor`) and one not installed (`not-installed`).
+     * Uninstall the app at `path` — its full row path (#191: a leaf two roots
+     * share names two apps). Refuses an app on the floor (`app-floor`, the
+     * app's own `floor`) and one not installed (`not-installed`).
      */
-    async uninstall(key: string): Promise<UninstallDone | LineRefusal> {
-      const path = this.getInstalledApps().find((p) => keyOf(p) === key);
-      if (path === undefined) return refused('not-installed', { app: key });
+    @CallSecurity(LineWriters)
+    async uninstall(path: string): Promise<UninstallDone | LineRefusal> {
+      if (!this.getInstalledApps().includes(path)) return refused('not-installed', { app: keyOf(path) });
       const name = this.nameOf(path);
       const running = this.getHostedApps().find((a) => a.getTemplatePath() === path);
       if (running instanceof App && running.isFloorApp()) return refused('app-floor', { app: name });
@@ -604,7 +670,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         const refusal = await running.releaseForUninstall();
         if (refusal) return refused(refusal.reason, refusal.facts);
       }
-      this.uninstallApp(key);
+      this.uninstallApp(path);
       // What the app kept rode this person's record: save now, so a restart
       // does not hand the uninstalled app back.
       await PersistableApi.captureHostOf(this as unknown as Stuff);
@@ -645,6 +711,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
      * and tells the person; failure leaves it lapsed. A shade makes no
      * attempt (R8): its subscription reads lapsed until it has a body.
      */
+    @CallSecurity(LineWriters)
     async renewDue(): Promise<void> {
       if (this.cannotSpend()) return;
       // Only by the person's own act, with their line shown (no renewal at
@@ -652,22 +719,23 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       // attempted at their next command.
       if (!this.canBeCharged()) return;
       const due = this.dueUntried();
-      if (due.length === 0 || this.getWorks() === null) return;
-      // ⚠ Marked tried BEFORE the first await: two overlapping calls never
-      // buy the same term twice.
+      if (due.length === 0 || (await this.currentWorks()) === null) return;
+      // Marked tried at once: a renewal that does not clear is tried ONCE a
+      // term and said once, never at every command after. (Two overlapping
+      // purchases of one term are the license claim's to stop — `buy`.)
       for (const { mark } of due) this._renewalTried.add(mark);
-      let changed = false;
       for (const { listing } of due) {
         const row = (await this.listings()).find((l) => l.key === listing);
         if (!row || row.license !== 'subscription') continue;
         if ((await this.buy(row)) === null) {
-          changed = true;
+          // ⭐ Captured at once (money-sweep W4): a renewal paid is never a
+          // license a restart could lose while the next one is tried.
+          await PersistableApi.captureHostOf(this as unknown as Stuff);
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription renewed: ${row.price}z for ${row.termDays} days.`);
         } else {
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${listing}\` renews it.`);
         }
       }
-      if (changed) await PersistableApi.captureHostOf(this as unknown as Stuff);
     }
 
     /**

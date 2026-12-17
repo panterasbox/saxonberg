@@ -43,6 +43,7 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
+import { Mixins } from "../lib/mixin";
 
 export type {
   IssueLoanSpec,
@@ -63,6 +64,14 @@ const LOGIC_PATH = "/platform/idea/api/contract";
  * A string, never an import: the kernel imports no pack.
  */
 const FromTheUtilitySettle = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
+/**
+ * Arrears are written by the utility's settle and by a shop that could not
+ * pay its supplier's terms (money-sweep #278) — the debtor's own book.
+ */
+const ArrearsWriters = SecurityPolicies.AnyOf(
+  FromTheUtilitySettle,
+  SecurityPolicies.FromMixin(Mixins.ConsignmentShelf),
+);
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/ContractLogic", import.meta.url),
 );
@@ -306,13 +315,13 @@ export class ContractApi {
   }
 
   /**
-   * ⭐ Write ARREARS (power-utility D12): a utility bill the debtor's
-   * account could not cover — issuer the debtor, holder the utility,
+   * ⭐ Write ARREARS (power-utility D12): a utility bill — or a shop's
+   * supplier terms (money-sweep #278) — the debtor's account could not cover — issuer the debtor, holder the utility,
    * `origin` the premises extent; no rate, security or default horizon,
    * never a repayment share. An unpaid day adds to the open row for that
    * premises. Clearing is {@link recordRepayment}. Returns the row id.
    */
-  @CallSecurity(FromTheUtilitySettle)
+  @CallSecurity(ArrearsWriters)
   public static async writeArrears(spec: ArrearsSpec): Promise<string | null> {
     return logic().writeArrears(spec);
   }

@@ -68,3 +68,10 @@ settings:
 
   - key: banking.defaultCustodianBank
     value: goodkin
+
+  # ⭐ The tariff indemnity — a house paying its posted `cover` for a thing
+  # it ruined (cleanliness D26). SHUT for the alpha (money-sweep W10; owner,
+  # 2026-12-16: "6 off"): the house pays nothing and says so. 1 opens it.
+  # The Minister of Finance's to open, by name, when the law says how.
+  - key: banking.indemnityOpen
+    value: "0"

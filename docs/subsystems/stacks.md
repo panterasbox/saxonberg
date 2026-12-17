@@ -1,10 +1,12 @@
 # Stacks subsystem — fungible quantity
 
 The stack subsystem models "a quantity of indistinguishable units" as
-a single Stuff with an integer `quantity` field. A 30-coin stack is
+a single Stuff with an integer `quantity` field. A 30-arrow stack is
 one Stuff, not 30 sibling Stuffs; the framework treats it as 30
-units at the contract surface (`drop 5 coins`, `30 coins are
-here`) while persisting one row.
+units at the contract surface (`drop 5 arrows`, `30 arrows are
+here`) while persisting one row. (Coin is a stack too, but it is named
+and shown by its value — `give 50 zorkmids`, `a purse of coin (⊙18.00)`;
+see the cash note under Defaults.)
 
 Pieces:
 
@@ -19,7 +21,7 @@ Pieces:
   and the `applyQuantity` workhorse used by every quantity-bearing
   controller.
 - **`Stuff.getPresentation()`** — count-aware display naming
-  (`"30 coins"`); pluralization defers to `GrammarApi.pluralize`.
+  (`"30 arrows"`); pluralization defers to `GrammarApi.pluralize`.
   The count is an affix on the universal self-presentation render,
   not a Stackable-owned method, because presentation is every
   Stuff's concern.
@@ -31,7 +33,7 @@ Pieces:
   destination for a mergeable sibling and absorbs the arrival.
 - **MQL touchpoints** — `MqlOneResult` / `MqlManyResult` carry an
   optional `quantity: MqlQuantity`; formal `:{N}` / `:{*}` parses to
-  a `QuantityNode`; natural-language `5 coins` / `all coins` rides
+  a `QuantityNode`; natural-language `5 arrows` / `all arrows` rides
   on desugar's side-channel hint.
 
 This file is the operational reference. The continuous-matter sibling
@@ -69,21 +71,21 @@ A class declares a (possibly empty) subset of its `fieldMeta`'s persistent entri
 that defines stack identity:
 
 ```ts
-class Coin extends StackableMixin(Good) {
+class Bead extends StackableMixin(Good) {   // illustrative
   static fieldMeta: FieldMeta = {
     tarnished: { persistent: true },
-    denomination: { persistent: true },
+    color: { persistent: true },
     lastTouchedAt: { persistent: true },
   };
   static fieldMeta: FieldMeta = {
     tarnished: { stackIdentity: true },
-    denomination: { stackIdentity: true },
+    color: { stackIdentity: true },
   };
   // ...
 }
 ```
 
-Two stacks of `Coin` merge iff:
+Two stacks of `Bead` merge iff:
 
 1. Same template path (`stuff.getTemplatePath()`).
 2. Neither side has shadows.
@@ -122,17 +124,26 @@ binding re-validates against the new chain).
 
 - `stackIdentityFields = []` is legal and means *every* instance of
   this stack is mergeable with every other (strict template-fungibility).
-- Coin-with-fields above behaves more carefully — only same-denomination
+- Bead-with-fields above behaves more carefully — only same-color
   same-tarnish stacks merge.
 
-> ⚠⚠ **The shipped `obj/Coin` keys on `['currency', 'denomination']`, and
-> the currency half is load-bearing.** Denomination identity is
-> `(currency, faceValue)`, so without the currency in the key two issuers'
-> like-valued coins would **merge into one stack — creating money by a
-> merge**, with no ledger row and no error. Stack identity is the defence
-> here, not a rule someone remembers. Any future value-bearing stack (scrip,
-> a bearer token) inherits the same obligation. See
-> [banking.md](./banking.md).
+> ⚠⚠ **The shipped `Coin` keys on `['currency', 'denomination']` (both on
+> `CashMixin`), and the currency half is load-bearing.** A piece's identity
+> is `(currency, valueMinor)`, so without the currency in the key two
+> issuers' like-valued coins would **merge into one stack — creating money
+> by a merge**, with no ledger row and no error. Stack identity is the
+> defence here, not a rule someone remembers. Any future value-bearing
+> stack (scrip, a bearer token) composes `CashMixin` and inherits the same
+> obligation. See [banking.md](./banking.md).
+>
+> ⭐ **A cash stack is sealed** (money-sweep D6): `CashMixin` replaces
+> `quantity`, `currency` and `denomination` on the coin instance with
+> accessors whose setters throw unless a gated method runs, and refuses a
+> coin born outside issuance, a split or a restore (`coin-not-issued`). A
+> plain stack (ore, beads) keeps its plain field. A cash stack is counted,
+> shown and named by **value** (`a purse of coin (⊙18.00)`, `give 50
+> zorkmids`); `applyQuantity` converts a typed amount of coin to pieces and
+> refuses an over-count of carried coin with `insufficient-coin`.
 
 ### Facts a pile compares beyond its identity fields
 
@@ -165,6 +176,12 @@ source.split(n): Promise<Stuff & Stackable>
   - Copies every value in `source.constructor.stackIdentityFields`
     onto the splitoff via the public method surface (`getX` / `setX`
     if present, falling back to direct property access).
+  - ⭐ **Re-checks the source after the clone resolves** (money-sweep D4):
+    a concurrent split may have taken it below `n` meanwhile, and two
+    splits of one stack must not both succeed — that drove a coin stack
+    negative. If the source no longer covers `n` the empty split-off is
+    destroyed and the split refuses (when exactly `n` is left, the source
+    itself is returned, as the whole-stack short circuit).
   - Sets `splitoff.setQuantity(n)`; `source.setQuantity(M - n)`.
   - The per-field copy goes through `StuffApi.copyField` — a general
     Stuff-to-Stuff inter-stuff-contract primitive (`getX` / `setX`
@@ -345,8 +362,8 @@ respects host-side `getPluralForm()` overrides for irregulars
 (`"mouse"` → `"mice"`).
 
 ```
-1-stack coin   → "coin"
-30-stack coin  → "30 coins"
+1-stack arrow  → "arrow"
+30-stack arrow → "30 arrows"
 3-stack mouse  → "3 mice"        (Mouse declares getPluralForm)
 non-stackable rock → "rock"
 ```
@@ -402,20 +419,20 @@ objects`.
 To compose Stackable on a host:
 
 ```ts
-class Coin extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
-  static _mixinName = 'Coin';
+class Bead extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
+  static _mixinName = 'Bead';
   static fieldMeta: FieldMeta = {
     quantity: { persistent: true },
     name: { persistent: true },
-    denomination: { persistent: true },
+    color: { persistent: true },
     tarnished: { persistent: true },
   };
   static fieldMeta: FieldMeta = {
-    denomination: { stackIdentity: true },
+    color: { stackIdentity: true },
     tarnished: { stackIdentity: true },
   };
 
-  public denomination: 'gold' | 'silver' | 'copper' = 'copper';
+  public color: 'red' | 'blue' | 'green' = 'red';
   public tarnished: boolean = false;
 }
 ```
@@ -423,17 +440,19 @@ class Coin extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
 Then in the template:
 
 ```yaml
-# /stuff/thing/Coin/seed.yaml
-path:  /stuff/thing/Coin
-class: /lib/glob/Coin   # illustrative — Coin is a test fixture; the
-                        # shipped substrate is the StackableMixin in
-                        # lib/stuff/Stackable.ts (no lib/glob/ dir)
+# /stuff/thing/Bead/seed.yaml
+path:  /stuff/thing/Bead
+class: /lib/glob/Bead   # illustrative — the shipped substrate is the
+                        # StackableMixin in lib/stuff/Stackable.ts
+                        # (no lib/glob/ dir)
 data:
-  keywords: [coin, gold]
+  keywords: [bead, glass]
   quantity: 1      # default; clone-time override is common
 ```
 
-Clone-time `data.quantity: 50` produces a 50-stack.
+Clone-time `data.quantity: 50` produces a 50-stack. ⚠ Not for coin: a row
+composing `CashMixin` may state no `quantity` (`lint:instanceable`), and a
+coin is born only by issuance ([banking.md](./banking.md)).
 
 ### Verb-side wiring
 
@@ -499,11 +518,11 @@ Trade-offs and deferred work documented for future maintainers:
   is consistent. Subscribers that want to react specifically to
   splits hook `onSplit` on the source instead of trying to observe
   the transient.
-- **MQL `coin:[5]` indexes the match set, not units within a stack.**
-  Stacks are single Stuffs, so `coin:[5]` against a 30-stack
+- **MQL `arrow:[5]` indexes the match set, not units within a stack.**
+  Stacks are single Stuffs, so `arrow:[5]` against a 30-stack
   produces nothing (there's only one match in the set). Players
-  don't have an ordinal intuition for "the 5th coin in a pile";
-  `5 coins` / `coin:{5}` are the supported shapes for "five units
+  don't have an ordinal intuition for "the 5th arrow in a pile";
+  `5 arrows` / `arrow:{5}` are the supported shapes for "five units
   from the pile." Documented in [mql-grammar.md](../mql-grammar.md).
 - **`getMass()` — one unit or the pile?** (size-and-carrying finalize,
   2026-11-16.) The convention is inconsistent across `Stackable` hosts:

@@ -772,6 +772,26 @@ export class TestAuthRoutes {
         });
     });
 
+    // ⭐ A holder-snapshot record written as given (money-sweep D9): a
+    // doubled record or an unreadable one, for the boot audit to meet.
+    app.post('/auth/test-force-snapshot', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = req.body as { scope?: unknown; owner?: unknown; state?: unknown } | undefined;
+      if (typeof body?.scope !== 'string' || body.scope === '' || typeof body.owner !== 'string' || body.owner === '' || !('state' in body)) {
+        res.status(400).json({ error: 'test-force-snapshot wants {scope, owner, state}' });
+        return;
+      }
+      TestHooks.forceSnapshot(body.scope, body.owner, body.state)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-force-snapshot failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
     // ⭐ A test character arrives as a newcomer does — the Arrival Note's
     // coin in hand (a walk's real cash, where `reserve override` is only
     // ledger money the till rightly refuses to pay out).

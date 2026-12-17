@@ -12,10 +12,10 @@
  * `Currency._registerForTesting` (which calls `SecurityApi.assertTestOnly`),
  * it lives in a `__tests__/` file no production module imports, and the
  * registry is code rather than a collection — so there is no persistence path
- * by which it could reach `domain` or any live database. Its denomination set
- * is deliberately NOT 1/5/25, and one denomination carries a `label`, so every
- * derived behaviour is exercised against a shape the zorkmid's constants
- * cannot accidentally satisfy.
+ * by which it could reach `domain` or any live database. Its coin is
+ * deliberately NOT the zorkmid's (another weight, a `label`, a scale of 1),
+ * so every derived behavior is exercised against a shape the zorkmid's
+ * constants cannot accidentally satisfy.
  */
 
 import "../../../../test-bootstrap";
@@ -29,6 +29,8 @@ import { Account } from "../Account";
 import {
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 const ZM = "zorkmid";
@@ -42,10 +44,8 @@ const TEST_RECORD: CurrencyRecord = {
   issuer: "test-mint",
   governorOffice: "test-mint-governor",
   minorPerUnit: 1,
-  denominations: [
-    { value: 10, massKg: 0.005, label: "chit" },
-    { value: 1, massKg: 0.001 },
-  ],
+  denominations: [{ valueMinor: 1, massKg: 0.001, label: "chit" }],
+  coinRow: "/stuff/thing/Coin",
 };
 
 /** Point the whole world at the fixture currency. */
@@ -92,7 +92,7 @@ describe("⭐⭐ acceptance — the substrate does not know the zorkmid", () => 
     expect(BankingApi.moneySupply(ZM).minor).toBe(0);
 
     // ── drain ───────────────────────────────────────────────────────────
-    await BankingApi.drain("acct-b", tc(50), "sink");
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-b", tc(50), "sink"));
     expect(BankingApi.moneySupply(TEST_CURRENCY).minor).toBe(1200);
     expect(BankingApi.moneySupply(ZM).minor).toBe(0);
 
@@ -113,15 +113,10 @@ describe("⭐⭐ acceptance — the substrate does not know the zorkmid", () => 
   it("renders and denominates off the fixture record, never the zorkmid", () => {
     expect(Money.of(1, TEST_CURRENCY).render()).toBe("1 testcoin");
     expect(Money.of(7, TEST_CURRENCY).render()).toBe("7 testcoins");
-    // The labelled denomination, and the derived one — neither is
-    // zorkmid-shaped.
-    expect(Currency.describeDenomination(TEST_CURRENCY, 10)).toBe("chit");
-    expect(Currency.describeDenomination(TEST_CURRENCY, 1)).toBe(
-      "1-testcoin piece"
-    );
-    // The fixture has no 5 and no 25 — the zorkmid's constants cannot be
-    // satisfying these by accident.
-    expect(() => Currency.faceValueOf(TEST_CURRENCY, 25)).toThrow();
+    expect(Money.of(7, TEST_CURRENCY).renderSignFixed()).toBe("T7");
+    // The fixture's own coin, never the zorkmid's.
+    expect(Currency.soleDenomination(TEST_CURRENCY).massKg).toBe(0.001);
+    expect(() => Currency.denominationOf(TEST_CURRENCY, 25)).toThrow();
   });
 });
 
@@ -189,7 +184,7 @@ describe("⚠⚠ a ledger leg may never cross currencies — permanent", () => {
     await BankingApi.mint("t1", Money.of(300, TEST_CURRENCY), "seed");
     await BankingApi.mint("z2", Money.of(100, ZM), "more");
     await BankingApi.mint("t2", Money.of(50, TEST_CURRENCY), "more");
-    await BankingApi.drain("z2", Money.of(25, ZM), "sink");
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("z2", Money.of(25, ZM), "sink"));
 
     expect(BankingApi.moneySupply(ZM).minor).toBe(575);
     expect(BankingApi.moneySupply(TEST_CURRENCY).minor).toBe(350);
@@ -228,7 +223,7 @@ describe("conservation is per-currency in the supply store", () => {
   it("keeps one supply row per currency and rebuilds both from the ledger", async () => {
     await BankingApi.mint("z1", Money.of(200, ZM), "seed");
     await BankingApi.mint("t1", Money.of(80, TEST_CURRENCY), "seed");
-    await BankingApi.drain("z1", Money.of(30, ZM), "sink");
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("z1", Money.of(30, ZM), "sink"));
 
     await BankingApi.recomputeSupply();
 
@@ -238,7 +233,7 @@ describe("conservation is per-currency in the supply store", () => {
 
   it("issuance sentinels are currency-agnostic", () => {
     // The sentinels are shared across currencies by design — they are not
-    // accounts, so they carry no denomination of their own.
+    // accounts, so they carry no currency of their own.
     expect(Account.isSentinel(Account.ISSUANCE)).toBe(true);
     expect(Account.isSentinel(Account.CASH_BRIDGE)).toBe(true);
   });

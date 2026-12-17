@@ -1,0 +1,6 @@
+# `house payroll` for more than the house owes the worker (money-sweep Q3,
+# PG4a): a bonus is for whoever appointed the payer. The transcript's words.
+facts:
+  worker: text
+  owed: text
+says: "{{ worker }} is owed {{ owed }}; paying more is for whoever appointed you."

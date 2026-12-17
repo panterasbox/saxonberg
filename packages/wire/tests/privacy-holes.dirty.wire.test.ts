@@ -85,6 +85,7 @@ import {
   TESTBED,
   BANK_BUSINESS,
   VENUE,
+  owe,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
@@ -504,6 +505,8 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
       return Math.round(Number(held) * 100) / 100;
     };
     const before = await balance();
+    // ⭐ money-sweep Q3: payroll pays only what the house owes — stand it.
+    await owe(BANK_BUSINESS, b, 5);
     const paid = await say(p, `house payroll ${bName} 5`);
     expectOk(paid.r);
     expect(paid.text, paid.text).toMatch(/You pay .* a wage of 5 zorkmids/);

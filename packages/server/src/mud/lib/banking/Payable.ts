@@ -86,6 +86,12 @@ export function PayableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       return;
     }
 
+    /**
+     * Bills a payment in flight has claimed, by the holder's key
+     * (money-sweep D3). Runtime: a claim lives as long as its payment.
+     */
+    private _payingBills: Set<string> = new Set();
+
     public async payBillsBy(payer: Stuff, statedMinor: number | null): Promise<PayBillsAnswer> {
       if (statedMinor !== null) return { ok: false, reason: 'amount-at-payable' };
       const bills = (await this.billsFor(payer)).filter((b) => b.amountMinor > 0);
@@ -93,13 +99,25 @@ export function PayableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       const paid: PaidBill[] = [];
       for (let i = 0; i < bills.length; i++) {
         const bill = bills[i]!;
-        const settled = await EmploymentApi.settleSale(bill.to, bill.amountMinor, 0, bill.reason);
-        if (settled === null) {
-          return { ok: false, reason: 'bill-unpaid', facts: { paid, stuck: bill, owed: bills.slice(i) } };
+        // ⭐⭐ Claimed before the money (money-sweep D3): a bill another
+        // payment is settling is theirs; one that has been paid since this
+        // list was read is read again under the claim and is gone.
+        if (this._payingBills.has(bill.key)) continue;
+        this._payingBills.add(bill.key);
+        try {
+          const still = (await this.billsFor(payer)).find((b) => b.key === bill.key && b.amountMinor > 0);
+          if (still === undefined) continue;
+          const settled = await EmploymentApi.settleSale(still.to, still.amountMinor, 0, still.reason);
+          if (settled === null) {
+            return { ok: false, reason: 'bill-unpaid', facts: { paid, stuck: still, owed: [still, ...bills.slice(i + 1)] } };
+          }
+          await this.onPaid(still, payer);
+          paid.push({ bill: still, tail: settled.tail });
+        } finally {
+          this._payingBills.delete(bill.key);
         }
-        await this.onPaid(bill, payer);
-        paid.push({ bill, tail: settled.tail });
       }
+      if (paid.length === 0) return { ok: false, reason: 'nothing-owed' };
       return { ok: true, facts: { paid } };
     }
   };

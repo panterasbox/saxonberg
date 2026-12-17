@@ -224,12 +224,15 @@ export default class ColumnWarren extends ColumnWarrenBase {
       if (this.occupantsOf(m).length > 0) continue;
       const band = m as unknown as Band;
       const key = this.keyOf(band.getSurfacePath(), band.getBand());
-      await PersistableApi.capture(m, key);
       const surface = band.getSurface();
-      if (surface !== null && surface.bandsNow().includes(band.getBand())) continue;
+      if (surface !== null && surface.bandsNow().includes(band.getBand())) {
+        await PersistableApi.capture(m, key);
+        continue;
+      }
       this._bands.delete(key);
       this.removeMember(m);
-      StuffApi.destruct(m);
+      // ⭐ Captured and destructed in one tick (money-sweep D8).
+      await PersistableApi.retire(m, { key });
     }
   }
 }
