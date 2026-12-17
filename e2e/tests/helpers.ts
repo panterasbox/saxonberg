@@ -94,7 +94,7 @@ export async function mintSession(
     /** A broadcaster: a program named for the handle, created and run by the character (stream arrival A2). */
     streamer?: boolean;
     /** Synthetic linked carrier accounts (stream arrival A-12). */
-    linked?: { twitch?: string; kick?: string; youtube?: string };
+    linked?: { twitch?: string; kick?: string; youtube?: string; gitlab?: string };
     /** How many characters the account has (front-page-sources W7). */
     characters?: number;
     /** How old the account is, in seconds — the jury pool is account tenure (archive D14). */
@@ -263,7 +263,7 @@ export async function openWorldAs(
     /** A broadcaster: a program named for the handle, created and run (stream arrival A2). */
     streamer?: boolean;
     /** Synthetic linked carrier accounts (stream arrival A-12). */
-    linked?: { twitch?: string; kick?: string; youtube?: string };
+    linked?: { twitch?: string; kick?: string; youtube?: string; gitlab?: string };
     /** Reuse a handle already minted by `mintSession` (the seat-then-enter
      *  flow: a character must EXIST before the founder can seat it). */
     handle?: string;
