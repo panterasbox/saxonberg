@@ -581,6 +581,11 @@ Light: no new place, so n/a. Restart: step 6.
    standing objects keep the old code until a reboot): …* · *Waiting for a reboot: …* read first; the PM's per-merge
    lines follow them, and a per-merge line says *new things get it* (the code cannot know the noun from an MR title).
 
+13. **The weekly notes** (2026-12-17, after W8): published as the **Office of the PM**, so they reach the front page
+   and the press room both; **drafted on the box itself**, which reads the deploy ledger and names each crash —
+   nothing new becomes public. Ratchets confirmed: `lint:subcommand-words` 61→62 (`reboot cancel`),
+   `lint:reason-rows` 961→962 (`deleted-vs-kept`).
+
 ## Cross-references
 
 - Seeds: [releases-slate](../slates/platform/releases-slate.md) § 0–5;
