@@ -91,7 +91,7 @@ export interface Bank {
 /** Coin-shaped duck type — avoids a lib→obj import of the Coin class. */
 interface CashLike {
   getCurrency(): string;
-  /** Face value in minor units — the denomination's identity. */
+  /** Face value in whole units — the denomination's identity. */
   getDenomination(): number;
   getQuantity(): number;
 }

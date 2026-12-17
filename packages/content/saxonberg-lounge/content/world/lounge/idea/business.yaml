@@ -23,9 +23,9 @@ data:
   appointingAuthority:
     kind: entity
     path: /world/lounge/agent/dave
-  # The one position v1. `wageRate` is minor units per game-hour on shift
-  # (a tuning placeholder — an 8h shift ~ 32, a modest labor line against
-  # the deliberately-red P&L). `fulfills:` is the on-shift capability
+  # The one position v1. `wageRate` is whole zorkmids per game-hour on
+  # shift — 1, so an 8h shift earns 8z, enough to drink off shift at 3 a
+  # pint. `fulfills:` is the on-shift capability
   # grant: while on shift and standing somewhere this house operates, the
   # holder is who an `order` for one of these disciplines is served by.
   # ⭐ Every drinkable row in the realm — hospitality's 25, bottling's,
@@ -44,7 +44,7 @@ data:
     - key: bartender
       noun: bartender
       label: tending bar
-      wageRate: 4
+      wageRate: 1
       fulfills: [bartending]
       # ⭐ What the room's roll-call says of whoever is on: "Remy, behind
       # the bar" — set when the shift begins, cleared when it ends.
@@ -146,7 +146,9 @@ data:
             # brain at all.
             board: /trade/haulage/thing/works-board
             bench: /trade/haulage/thing/receiving-bench
-            reward: 30
+            reward: 3
+            # ⚠ Rebalanced to 3 a run; it no longer covers the goods a
+            # line costs at the supplier — open with the owner.
             # ⚠ Goods PLUS carriage: the hauler buys at the supplier and
             # is reimbursed on delivery, so the supplier is still paid and
             # the consignors still see their resale. That makes this the
@@ -272,9 +274,10 @@ data:
   #
   # ⭐ Every line names its supplier's import row as its `exemplar`
   # (eternal-city plan D19), so an empty rail can still order.
-  # ⭐ The kegs (G12): the house pays the carter goods plus both fares.
-  # `rewardPerUnit` is whole zorkmids a litre, so 2/L is 40z a 20 L keg —
-  # the nearest whole rate that covers the ruled 35z (30z keg + fares).
+  # ⭐ The kegs (G12): paid by the litre. `rewardPerUnit` is whole
+  # zorkmids a litre, so 0.05/L is 1z a 20 L keg (the standing build's
+  # rebalance). ⚠ The reward is goods PLUS carriage (above), and 1z no
+  # longer covers the 30z keg the carter fronts — open with the owner.
   parLines:
     - { category: gin, unit: L, level: 6, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/spirit-bottle/gin }
     - { category: vodka, unit: L, level: 6, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/spirit-bottle/vodka }
@@ -291,8 +294,8 @@ data:
     - { category: red, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/red-wine }
     - { category: white, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/white-wine }
     - { category: sparkling, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/sparkling-wine }
-    - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/ale-keg, rewardPerUnit: 2 }
-    - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/lager-keg, rewardPerUnit: 2 }
+    - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/ale-keg, rewardPerUnit: 0.05 }
+    - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/lager-keg, rewardPerUnit: 0.05 }
     - { category: soda-water, unit: L, level: 6, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/soda-water }
     - { category: tonic, unit: L, level: 6, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/tonic }
     - { category: ginger-beer, unit: L, level: 4, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/ginger-beer }

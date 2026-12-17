@@ -31,7 +31,7 @@ settings:
   # on their Arrival Note — `treasury.arrivalPrincipal`, advanced from the
   # treasury's account against a promise, not minted as a grant.
 
-  # Banking — the per-account cash-withdrawal cap per game-day (minor units),
+  # Banking — the per-account cash-withdrawal cap per game-day (whole zorkmids),
   # the common-pool till guard. Derive-on-read over the ledger (no counter);
   # per-account, never collective. Generous in v1 — a 20-coin newcomer never
   # nears it. The Circle cap is the recognized-standing perk (a higher quota).
@@ -60,7 +60,7 @@ settings:
   # banks at its authored banksAt, a worker at the payer's bank, escrow at
   # the issuer's. Only the state (treasury) banks at the CB. v1: goodkin
   # (the bank that wants the newcomer).
-  # Banking — the round sum (minor units) a branch draws into its till from
+  # Banking — the round sum (whole zorkmids) a branch draws into its till from
   # its own reserves (its account, then its corpo's treasury) when a
   # withdrawal finds the till short. Supply-neutral; never a mint.
   - key: banking.tillFloatQuantum

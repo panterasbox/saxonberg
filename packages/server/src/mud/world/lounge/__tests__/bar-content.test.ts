@@ -128,17 +128,19 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
       bin: "/trade/hospitality/thing/ice-bin",
       board: "/trade/haulage/thing/works-board",
       bench: "/trade/haulage/thing/receiving-bench",
-      reward: 30,
+      reward: 3,
     });
   });
 
-  it("the menu offers every one of the 24 libation lines, each priced", () => {
+  it("the menu offers every one of the 26 libation lines, each priced — 3z a drink, 1z a coffee or soft drink (standing W11)", () => {
     const menu = loadLounge("thing/bar-menu.yaml").data ?? {};
     // Offered by PATH; priced by the recipe's word (the path's leaf).
     const offered = (menu.offeredRecipes as string[]).map((p) => p.slice(p.lastIndexOf("/") + 1));
     const prices = menu.prices as Record<string, number>;
-    expect(offered.length).toBeGreaterThanOrEqual(24);
-    for (const id of offered) expect(prices[id], id).toBeGreaterThan(0);
+    expect(offered.length).toBe(26);
+    for (const id of offered) {
+      expect(prices[id], id).toBe(id === "coffee" || id === "soft-drink" ? 1 : 3);
+    }
     for (const id of ["martini", "mojito", "gin-tonic", "pint", "glass-of-red", "soft-drink", "coffee"]) {
       expect(offered).toContain(id);
     }

@@ -74,7 +74,9 @@ export default class ShelfConsignController extends HeldGoodsControllerBase<Cons
       return;
     }
 
-    const ask = Number.parseInt(model.ask ?? "", 10);
+    // Whole zorkmids, kept to the hundredth (`--ask 2.5`); the ledger
+    // stores nothing finer, so a finer ask is rounded to it.
+    const ask = Number(Number(model.ask ?? "").toFixed(2));
     if (!Number.isFinite(ask) || ask <= 0) {
       this.reject(giver, context, Mml.compose`Name an asking price — \`--ask <coin>\`.`, {
         kind: "controller-rejected",

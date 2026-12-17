@@ -1,7 +1,7 @@
 # Coin — the one physical cash object, cloned per cash issuance / withdrawal.
 #
 # A BLANK SHELL by design. `issueCash` stamps `currency` and `denomination`
-# (the face value in minor units) on every dispensed stack, and the
+# (the face value in whole zorkmids) on every dispensed stack, and the
 # presentation DERIVES from that pair — "a 25-zorkmid piece" — so no coin
 # name is authored anywhere and a second issuer's coins render correctly the
 # moment its currency record exists.

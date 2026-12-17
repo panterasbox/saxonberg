@@ -126,7 +126,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
     expect(body.executive).toBeUndefined();
     expect(body.crawl).toBeUndefined();
     expect(body.houses).toEqual([
-      { key: 'members', roll: { position: 'member' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
+      { key: 'members', counts: 'votes-act/4.5', roll: { position: 'member' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
     ]);
     // Every rule number its own, at the placeholders' values (G-B4) — out of `config`'s reach.
     expect(Object.keys(body.rule as Record<string, unknown>).sort()).toEqual([

@@ -22,7 +22,7 @@ data:
       # is not a player job. Reviewed, and no ad names the seat, so there
       # is nothing to apply through; the state appoints.
       hiring: reviewed
-      wageRate: 5
+      wageRate: 1.25
       duties:
         - brain: /trade/haulage/behavior/hauls
           trigger: candidate

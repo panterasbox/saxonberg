@@ -1241,6 +1241,16 @@ literals, listed above) in W4.
   additions only.
 - **Build decision W10-13 — `bill delegate` is `agents: refused` as well as `recuse`** (the plan named only `recuse`):
   a delegation yields positions on bills, the act D16's table refuses an agent (`agents-views.test` updated).
+- **Build decision W11-1 — the ask readers keep the hundredth.** `cellars`, `consigns`, `farms` and `delves` read an
+  authored ask through a local `positiveAmount` (rounded to 0.01, never floored); `shelf consign --ask` parses a
+  decimal (`Number(…).toFixed(2)`) where it took `parseInt` — so `--ask 2.5` lists at 2.5, not 2. The refusal line
+  is unchanged; the controller's decision-token count is unchanged (489).
+- **Build decision W11-2 — a per-unit reward keeps the hundredth and multiplies in minor.** `ParLine.fromData`
+  accepted only an integer `rewardPerUnit` — a 0.05 keg line would have read 0 and been paid the flat run reward;
+  it keeps the hundredth now. And `restocks` multiplies in minor: `60 × 0.05` is `3.0000000000000004` in floating
+  point and ceiled to 4; the keg line posts 3 (unit test added).
+- **Build decision W11-3 — the drilling `Bailer`'s fallback seat follows the outfit row** (wage 4 → 1), and
+  `Bank.ts`'s `CashLike` comment (a 13th stale *"minor units"*) is corrected; test-fixture wages are left alone.
 
 ---
 
@@ -1561,6 +1571,17 @@ The table's rows; the five defaults; `REFERENCE_WAGE`; the twelve stale comments
 treasury.yaml:6,19, reserve.yaml:15,44}`, lounge `business.yaml:26`, `bar-menu.yaml:39` and its *"24 lines"* at :8,
 `generic-objects` `Coin.yaml:4`, `farms.ts:43`, `consigns.ts:58`; the studio's comment went with its seat);
 `bar-content.test.ts:131`, `Tariff.labour.test.ts`. Drive 21.
+
+> ✅ **W11 done (2026-12-16).** The bar's 26 lines at 3z (coffee and soft drink 1z), the bartender 1z/h, the restock
+> run 3, keg carriage 0.05/L, the state carter 1.25, the roustabout 1, `REFERENCE_WAGE` 1.5; the five defaults
+> (restocks 3, cellars 2.5, farms 1.25, delves 2, consigns 2.5); the twelve comments plus `Bank.ts`. Build decisions
+> W11-1…3. ⚠ **Product gap (applied as written, flagged):** the restock reward is **goods plus carriage** (the hauler
+> fronts the purchase and is reimbursed by it), so 3z a run and 0.05/L no longer cover the goods — a 20 L keg is 30z
+> at the merchant and now pays 1z; a 6 L gin line is ~80z of bottles for 3z. The bar's restock is a loss for any
+> hauler until the owner rules whether the reward becomes carriage only. Surprised by: `shelf consign` floored a
+> fractional ask, so the planned 2.5 defaults would have listed at 2, and `ParLine` dropped a fractional per-unit
+> rate. W10's `moderators-guild.test.ts` (saxonberg pack) was red at HEAD — the guild's house gained `counts:` — and
+> is corrected here (test only).
 
 ### W12 — Pantera's Box Lounge · ~2 h · D44
 

@@ -626,6 +626,25 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe(200);
   });
 
+  it('⭐ a HUNDREDTHS rate multiplies exactly — 60 L at 0.05 is 3, never 4 (standing W11)', async () => {
+    // 60 × 0.05 in floating point is 3.0000000000000004; a ceil over that
+    // posted 4. The keg lines' carriage is 0.05 a litre.
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    barBiz.setParLine({
+      category: 'gin',
+      level: 60,
+      unit: 'L',
+      supplier: DISTRIBUTION,
+      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
+      rewardPerUnit: 0.05,
+    });
+    ginBottle();
+    const lines = installDispatcher();
+    await restocks.act(brainCtx());
+    const post = lines.find((l) => l.startsWith('job post'));
+    expect(post, JSON.stringify(lines)).toMatch(/ for 3 --bounty/);
+  });
+
   it('⭐ a house that cannot fund ONE unit posts nothing rather than a refused order', async () => {
     await BankingApi.mint(barAccount, BankingApi.money(5), "harness");
     barBiz.setParLine({

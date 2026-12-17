@@ -53,11 +53,11 @@ describe('Tariff.labourIndexFor', () => {
     expect(t.labourIndexFor(body as unknown as Stuff)).toBeCloseTo(1, 5);
   });
 
-  it('⭐⭐ a wage-6 body with a half-lost capacity pays 1.5× (wage × shortfall)', () => {
+  it('⭐⭐ a wage-1.5 body with a half-lost capacity pays 1.5× (wage × shortfall)', () => {
     const t = tariff();
-    // A controlled body: employed at wage 6, half its worst capacity gone.
+    // A controlled body: employed at wage 1.5 (the reference), half its worst capacity gone.
     const fakeOrg = {
-      getPosition: () => ({ wageRate: 6 }),
+      getPosition: () => ({ wageRate: 1.5 }),
     };
     const body = {
       getEmployments: () => [
@@ -71,7 +71,7 @@ describe('Tariff.labourIndexFor', () => {
     vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(
       fakeOrg as never,
     );
-    // 1 + LABOUR_INDEX(1) × (6/6) × (1 − 0.5) = 1.5
+    // 1 + LABOUR_INDEX(1) × (1.5/1.5) × (1 − 0.5) = 1.5
     expect(t.labourIndexFor(body)).toBeCloseTo(1.5, 5);
   });
 });

@@ -5,8 +5,8 @@ data:
   shortDescription: chalkboard menu
   keywords: [board, menu, chalkboard]
   longDescription: A chalkboard propped behind the bar, cocktails listed in a tidy hand.
-  # The 24 lines of the libations menu (slate Part 9): the hospitality
-  # trade's 21 cocktails + coffee, and the pint / glass-of-wine / soft-drink
+  # The 26 lines of the libations menu (slate Part 9): the hospitality
+  # trade's 20 cocktails + coffee, and the pint / glass-of-wine / soft-drink
   # lines each serving trade ships with its stub. Every one consumes real
   # matter off the rail the keeper bought.
   offeredRecipes:
@@ -36,34 +36,35 @@ data:
     - /trade/winemaking/recipes/glass-of-white
     - /trade/winemaking/recipes/glass-of-sparkling
     - /trade/bottling/recipes/soft-drink
-  # Authored flat prices (minor units / credits) — the bartender's
-  # willingness. Ordering a priced drink settles a presented Charge from the
-  # patron's credential to the bar's account (banking); unpriced drinks are
-  # served free. The bar's P&L wants these against cost of goods.
+  # Authored flat prices (whole zorkmids) — the bartender's
+  # willingness: every spirit drink, pint and glass of wine 3, a soft drink
+  # or a coffee 1. Ordering a priced drink settles a presented Charge from
+  # the patron's credential to the bar's account (banking); unpriced drinks
+  # are served free. The bar's P&L wants these against cost of goods.
   prices:
-    martini: 12
-    gin-tonic: 9
-    negroni: 12
-    tom-collins: 10
-    gimlet: 10
-    vodka-soda: 8
-    moscow-mule: 10
-    cosmopolitan: 11
-    screwdriver: 8
-    old-fashioned: 12
-    whiskey-sour: 11
-    manhattan: 12
-    whiskey-ginger: 9
-    daiquiri: 10
-    mojito: 11
-    dark-and-stormy: 10
-    cuba-libre: 8
-    margarita: 11
-    paloma: 10
-    aperol-spritz: 10
-    coffee: 3
-    pint: 5
-    glass-of-red: 7
-    glass-of-white: 7
-    glass-of-sparkling: 9
-    soft-drink: 3
+    martini: 3
+    gin-tonic: 3
+    negroni: 3
+    tom-collins: 3
+    gimlet: 3
+    vodka-soda: 3
+    moscow-mule: 3
+    cosmopolitan: 3
+    screwdriver: 3
+    old-fashioned: 3
+    whiskey-sour: 3
+    manhattan: 3
+    whiskey-ginger: 3
+    daiquiri: 3
+    mojito: 3
+    dark-and-stormy: 3
+    cuba-libre: 3
+    margarita: 3
+    paloma: 3
+    aperol-spritz: 3
+    coffee: 1
+    pint: 3
+    glass-of-red: 3
+    glass-of-white: 3
+    glass-of-sparkling: 3
+    soft-drink: 1

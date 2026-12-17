@@ -121,7 +121,7 @@ interface DistillsConfig {
   compounds?: string[];
 }
 
-const DEFAULT_ASK = 10;
+const DEFAULT_ASK = 2.5;
 const DEFAULT_BUY_EVERY = 6;
 const DEFAULT_BUY_COUNT = 2;
 const DEFAULT_INPUT_MIN = 6;
@@ -136,6 +136,17 @@ function str(v: unknown, fallback = ''): string {
 function positiveInt(v: unknown, fallback: number): number {
   const n = typeof v === 'number' ? Math.floor(v) : NaN;
   return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+/**
+ * An authored amount of whole zorkmids, kept to the hundredth (`2.5` is an
+ * ask; flooring it would sell at 2). A non-positive or absent value takes
+ * the fallback.
+ */
+function positiveAmount(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0
+    ? Math.round(v * 100) / 100
+    : fallback;
 }
 
 /** The floor's fermenting vats (category `vat` — never the bottles). */
@@ -185,12 +196,12 @@ function keywordOf(s: Stuff): string | null {
 /** The ask for a filled vessel, by its held material's keyword. */
 function askFor(config: Record<string, unknown>, vessel: Stuff): number {
   const asks = (config.asks ?? {}) as Record<string, number>;
-  const fallback = positiveInt(config.defaultAsk, DEFAULT_ASK);
+  const fallback = positiveAmount(config.defaultAsk, DEFAULT_ASK);
   if (!MixinApi.isBulkable(vessel)) return fallback;
   const held = vessel.getBulkMaterial('interior');
   const kw = held?.getPrimaryKeyword() ?? held?.getName() ?? '';
   const ask = asks[kw];
-  return typeof ask === 'number' && ask > 0 ? ask : fallback;
+  return positiveAmount(ask, fallback);
 }
 
 export const brain = class {

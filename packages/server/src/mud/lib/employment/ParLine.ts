@@ -82,7 +82,8 @@ export class ParLine {
       unit,
       String(data.supplier ?? ''),
       String(data.exemplar ?? ''),
-      Number.isInteger(perUnit) && perUnit > 0 ? perUnit : 0,
+      // Whole zorkmids, kept to the hundredth (a keg's carriage is 0.05/L).
+      Number.isFinite(perUnit) && perUnit > 0 ? Math.round(perUnit * 100) / 100 : 0,
     );
   }
 

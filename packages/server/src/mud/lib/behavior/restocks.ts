@@ -97,7 +97,7 @@ const DEFAULT_BATCH = 12;
  * carriage**, because the hauler fronts the purchase at the supplier
  * and is reimbursed on delivery. Authored per venue; this is the floor.
  */
-const DEFAULT_REWARD = 24;
+const DEFAULT_REWARD = 3;
 
 type Keeper = Stuff & Mobile & Containable & Container & CommandGiver;
 
@@ -470,7 +470,12 @@ async function order(
         // house's funds are minor (D14).
         shortfall = Math.min(shortfall, Math.floor(funds / BankingApi.money(perUnit).minor));
         if (shortfall <= 0) continue;
-        reward = Math.ceil(shortfall * perUnit);
+        // In minor, so a hundredths rate (0.05/L) multiplies exactly:
+        // 60 × 0.05 in floating point is 3.0000000000000004, which ceils to 4.
+        const unitMinor = BankingApi.money(1).minor;
+        reward = Math.ceil(
+          Math.round(shortfall * BankingApi.money(perUnit).minor) / unitMinor,
+        );
       }
       const phrase =
         byKind
