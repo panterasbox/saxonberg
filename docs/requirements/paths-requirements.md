@@ -718,8 +718,8 @@ Run on a freshly booted world.
 
 **W0 — home**
 1. Alice signs in and types `cd`, then `pwd`. She is in her own home, not `/`. — instant · player
-2. `var HOME` and `cd ~/scripts` resolve to her home and its scripts folder. `cd -s ~` lands her home in the source
-   tree view. — instant · player
+2. `var HOME` and `cd ~/scripts` resolve to her home and its scripts folder. (`cd -s ~` is out: source-tree homes wait on the repo shape —
+   git-workflow-slate, owner 2026-12-17.) — instant · player
 3. Alice makes a subject (`subject make diary`) and a bill draft (`bill draft "A test"`). `ls ~` lists both under her
    home. — instant · player
 4. In the CMS, browse a large source folder. It lists promptly without reading every file. A `form=yaml` request on
