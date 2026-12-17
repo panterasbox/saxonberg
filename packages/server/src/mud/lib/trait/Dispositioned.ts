@@ -471,6 +471,10 @@ export function DispositionedMixin<TBase extends MixinConstructor>(
       SecurityPolicies.AnyOf(
         SecurityPolicies.SelfOnly,
         SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/EmbodyController'),
+        // ⚠ `commit` is EmbodyController's, but the instance running it is
+        // the confirm subclass, whose module is the caller the gate reads
+        // (species W8: the drive found every char-gen confirm refused).
+        SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/EmbodyConfirmController'),
       ),
     )
     @Final
