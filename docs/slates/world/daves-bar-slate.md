@@ -969,12 +969,13 @@ so the staff are drawn from five of the six.
 
 | bartender | upbringing | why |
 |---|---|---|
-| the dwarf | the hold | a trading people; she came to the clearing house and stayed |
-| the catfolk | the river and coast | grew up on the boats and docks, where everyone has a deal going; the side hustles are a trader's habits |
-| the troll | the highland herders | long solitary seasons with the flock made a patient boy a reader; the city is his first crowd |
-| the attuned-born | the lowland farms | the field is quiet in the country and loud in the city, so **she works nights because that is when it goes quiet** |
+| the dwarf | her hold (one hold among many; name to choose) | a trading people; she came to the clearing house and stayed |
+| the catfolk | a river-and-coast town | grew up on the boats and docks, where everyone has a deal going; the side hustles are a trader's habits |
+| the troll | a highland herding people | long solitary seasons with the flock made a patient boy a reader; the city is his first crowd |
+| the attuned-born | a lowland farming country | the field is quiet in the country and loud in the city, so **she works nights because that is when it goes quiet** |
 | the human | the Eternal City | the local: born here, works a weekday job here |
 | **Dave** | **somewhere else; lives in the Eternal City** | the owner: *"Dave is from Eternal City (but not originally) … they can have met there."* His upbringing is not yet chosen |
 
-Only the hold's language exists at alpha, so the other four speak the trade tongue. Their cultures still shape their
+⚠ Each is **one particular** culture, never the culture of a species or trade (culture-slate § There is no "the
+dwarf culture"). Only her hold's language exists at alpha, so the other four speak the trade tongue. Their cultures still shape their
 names (naming patterns: § the culture slate).

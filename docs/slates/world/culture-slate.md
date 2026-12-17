@@ -111,7 +111,7 @@ is a belonging score, and pointed at a real identity it grades authenticity. **I
 
 ### The culture seed stays **[DECIDED — the owner: "keep the culture seed"]**
 
-A fiction culture may author a **starting disposition seed** on any axis (*raised in the hold → Stubborn*). It is an
+A fiction culture may author a **starting disposition seed** on any axis (*raised in her hold → Stubborn*). It is an
 authored generalization, accepted on three conditions:
 - it fades like all evidence;
 - it is about upbringing, never blood;
@@ -179,7 +179,7 @@ miners aren't just a cliche."*
 **The chain:** an economic need → a resource site → a trade practiced there for generations → a people shaped by those
 conditions → a culture. It is this slate's definition applied to the settlement model (Terminus is the clearing house;
 the realm is von Thünen's rings; site-driven towns; [settlement-model.md](../../settlement-model.md) § 8). A culture is
-the supply map with people in it. It is not the species: the hold is mostly dwarves, not only dwarves.
+the supply map with people in it. It is not the species.
 
 **Scoping beta content works outward from the economy.** What does Terminus need that it cannot make? Where does each
 need come from? Which trades work that site? Which culture formed there, and what does it carry? Each culture's
@@ -198,19 +198,39 @@ bounties for someone else to come along and give their take on how those systems
   harness shit now along with the rest of terminus"*). Nothing for beta builds on them. If a homeland is ever built,
   it is a fresh look.
 
-**A first sketch of beta's cultures, one per economic role** *(the owner: "I like this"; the grain is not separately
-ruled)*:
+**A first sketch of the conditions beta's economy creates** *(the owner: "I like this"; ⚠ reframed the same day, below:
+these are kinds of conditions, not the cultures)*:
 
-| culture | homeland and its conditions | its trades | mostly |
+| kind of conditions | the land | its trades | example people |
 |---|---|---|---|
-| the hold | underground, ore-rich, food-poor | mining, smelting, smithing, quarrying | dwarves, gnomes |
-| the highland herders | high pasture, cold, sparse | ranching, dairying, tanning, textiles | orcs, centaurs, humans |
-| the woods | forest | forestry, carpentry, charcoal, potash | elves, humans, halflings |
-| the river and coast | water | fishing, boats, cordage, diving | lizardfolk, humans, catfolk |
-| the lowland farms | the near ring, good soil | farming, milling, brewing, baking | halflings, humans, ogres |
+| a hold | underground, ore-rich, food-poor | mining, smelting, smithing, quarrying | dwarves, gnomes |
+| highland herding | high pasture, cold, sparse | ranching, dairying, tanning, textiles | orcs, centaurs, humans |
+| woodland | forest | forestry, carpentry, charcoal, potash | elves, humans, halflings |
+| river and coast | water | fishing, boats, cordage, diving | lizardfolk, humans, catfolk |
+| lowland farming | the near ring, good soil | farming, milling, brewing, baking | halflings, humans, ogres |
 | the Eternal City *(never named)* | the clearing house | shopkeeping, banking, printing, hospitality, the university | everyone |
 
-### The hold, the first culture **[the owner: "all of this is fine"]**
+### ⛔ There is no "the dwarf culture": cultures are content, and there are many **[the owner, 2026-12-17]**
+
+> *"I think you're hanging way too much on these cultures you've drawn up. there's not one Dwarf homeland in the game.
+> there's content and that content can be xenophobic or xenophilic and neither is more valuable than the other. the
+> dwarf homeland for our head bartender is* a *dwarf homeland but it's not* the *dwarf homeland."*
+
+- **A culture is a particular people in a particular place**, authored as content. Every hold, valley, coast town and
+  quarter of the city may have its own.
+- **The economy creates kinds of conditions, not cultures.** The table above lists *kinds of conditions* the economy
+  creates. Any number of cultures may form under each, each different.
+- **A culture's people are its own content.** One hold may be all dwarves and wary of outsiders; another may be a
+  crossroads of every people. **Neither is more valuable, and neither is the default.** The table's "example people"
+  are examples, never the rule.
+- **No culture is named for a species** (*dwarvish*, *elvish*), and no species has a home culture. A species only says
+  what a body is.
+- **Each bartender's upbringing is one particular culture** with a name of its own (to choose). It is never "the" culture
+  of their species or trade.
+
+### The head bartender's hold, the first culture designed **[the owner: "all of this is fine"]**
+
+*One hold among many, not the dwarves' culture.*
 
 Underground and long-lived. **Scarce:** daylight and lamp oil, farmland, space (every room is cut), timber and fuel.
 **Abundant:** stone, ore, metal, a constant temperature, safety, and time (about 400-year lives).
@@ -222,7 +242,7 @@ Underground and long-lived. **Scarce:** daylight and lamp oil, farmland, space (
 - **Dress:** wool and leather in earth tones; wealth worn as metal (clasps, braid rings, heirloom buckles).
 - **Food:** preserved and traded for: cheese, cured meat, dark-grown mushrooms, beer from bought grain.
 - **Language:** hard consonants that carry in tunnels. It is alpha's one language.
-- **Names:** a personal name plus the hall the family cut. A surname is a place in the hold.
+- **Names:** a personal name plus the hall the family cut. A surname is a place in her hold.
 
 ## Research notes (2026-12-17)
 
