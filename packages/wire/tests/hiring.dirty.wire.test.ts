@@ -758,13 +758,13 @@ suite('hiring — an ad, an application (W2)', () => {
       // (she holds other seats — the guilds' and the Constabulary's).
       iffy!.close();
       iffy = await Session.open(handle, { startLocation: MARKET });
-      const on = await say(iffy, `clock on at ${NEWSROOM}`);
+      const on = await say(iffy, `clock on at newsroom`);
       expectOk(on.r);
       expect(on.text, on.text).toContain('You clock on at the testbed newsroom. 1 zorkmid a game-hour.');
       // Two game-hours, Iffy connected throughout (signing out ends the shift).
       await advanceWorldClock('2 hours');
       expect(iffy.isOpen()).toBe(true);
-      const off = await say(iffy, `clock off at ${NEWSROOM}`);
+      const off = await say(iffy, `clock off at newsroom`);
       expectOk(off.r);
       expect(off.text, off.text).toContain('You clock off at the testbed newsroom. The wage settles to your account');
       const after = await balance();
@@ -860,9 +860,9 @@ suite('hiring — an ad, an application (W2)', () => {
       const newsroom = await say(founder, `house roster at ${NEWSROOM}`);
       expect(newsroom.text, newsroom.text).toMatch(new RegExp(named(iffy), 'i'));
       // The crier's seat still clocks on, from anywhere.
-      const on = await say(iffy, `clock on at ${NEWSROOM}`);
+      const on = await say(iffy, `clock on at newsroom`);
       expect(on.text, on.text).toContain('You clock on at the testbed newsroom.');
-      expectOk(await iffy.cmd(`clock off at ${NEWSROOM}`));
+      expectOk(await iffy.cmd(`clock off at newsroom`));
       note(`step 17: after a restart — Dee's application ${deeApp!} with its answers, the founder's waiting count, Bea's decided jobs and her note, Iffy's membership and both seats all read back`);
     }, 2_400_000); // stop (a shutdown save takes 170–205 s; WIRE_STOP_GRACE) + a cold boot (867–1,620 s under load)
   });
@@ -932,7 +932,7 @@ suite('hiring — an ad, an application (W2)', () => {
       ]) {
         if (word) expect(text.toLowerCase(), `the front page names ${word}`).not.toContain(word.toLowerCase());
       }
-      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5 and the company ${company!.filled} of 3 (paid by the hour), Shop hands under ALSO HIRING; no participant named`);
+      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5, the Post and the Sergeant at Arms (unpaid), Shop hands under ALSO HIRING; no participant named`);
     }, 120_000);
 
     it("step 19 [instant · player] — the link's session half: `job ad <path>` signed in, from anywhere; a path naming nothing refused; the full guild's box absent", async () => {

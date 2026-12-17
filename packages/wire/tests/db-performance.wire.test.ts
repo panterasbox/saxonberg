@@ -408,7 +408,11 @@ suite('2 — a long-lived, quiet world', () => {
       const d = await stats();
       const bucketOnRoll = sumWhere(opsBetween(c, d), BUCKET_OPS);
       say(`2b: ${rolled.trim()} → labor_events ops ${bucketOnRoll}`);
-      claim('2b a roll keeps the bucket as one row', /Rolled: [1-9]/.test(rolled) && bucketOnRoll >= 1 && bucketOnRoll <= 4, `"${rolled.trim()}", ${bucketOnRoll} ops`);
+      // ⚠ A roll keeps EVERY open bucket in the world (anyone else acting —
+      // another drive's player in a shared world — has one too): one find
+      // and one write per bucket kept, never more (W13's run: 3 kept, 6 ops).
+      const kept = Number(/Rolled: (\d+)/.exec(rolled)?.[1] ?? '0');
+      claim('2b a roll keeps the bucket as one row', kept >= 1 && bucketOnRoll >= 1 && bucketOnRoll <= 2 * kept + 2, `"${rolled.trim()}", ${bucketOnRoll} ops`);
       const st = await standingOf(p);
       const make = await makeOf(p);
       say(`2b: standing "${st.make}", play ${st.band}; Make by person ${make.toFixed(3)} (was ${makeBefore.toFixed(3)})`);

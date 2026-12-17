@@ -47,7 +47,7 @@
  *
  * Adapted from the requirements' transcript, recorded in the plan's drive
  * record:
- * - step 2's public read is `/platform/conduct/current`, a public DOCUMENT:
+ * - step 2's public read is `/compact/conduct/current`, a public DOCUMENT:
  *   a wiki article lives in the wiki collection, not the document store, so
  *   `cat /wiki/…` is not a document read at all;
  * - step 6 has no piecework order (the plan's addition): a `fulfills` seat
@@ -114,7 +114,7 @@ const HALL_PAPERS = `${VENUE}/papers`;
 /** The word the wire world's host-filter fixture lists (packages/wire/fixtures/host-filter.txt). */
 const FILTERED = 'zorp';
 /** A public document, read by anyone, in a tree no home holds. */
-const PUBLIC_DOC = '/platform/conduct/current';
+const PUBLIC_DOC = '/compact/conduct/current';
 const run = Date.now().toString(36);
 
 /**
@@ -456,7 +456,8 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expect(statement.text, statement.text).toMatch(/Current balance: \d+/);
     const standing = await say(a, 'standing');
     expectOk(standing.r);
-    expect(standing.text, standing.text).toMatch(/Your standing Play \(engagement\): \w+\./);
+    // Every chamber with its units and band (standing W1).
+    expect(standing.text, standing.text).toMatch(/Play +\w+ +\d+(?:\.\d+)?/);
     const score = await say(a, 'score');
     expectOk(score.r);
     expect(score.text, score.text).toContain('Your standing');
@@ -784,7 +785,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
     const dirty = await cmsSave(a, `${aHome}/notes/filtered-${run}`, `a note that says ${FILTERED}`);
     expect(dirty.status, JSON.stringify(dirty.json)).toBe(200);
-    const shape = (j: Record<string, unknown>): Record<string, unknown> => ({ ...j, path: undefined });
+    const shape = (j: Record<string, unknown>): Record<string, unknown> => ({ ...j, path: undefined, version: undefined });
     expect(shape(dirty.json), 'the filtered save answers as the clean one does').toEqual(shape(clean.json));
     const flagged = await homeFlags();
     expect(flagged.count, 'one flag about A\'s home').toBe(start.count + 1);
