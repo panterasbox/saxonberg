@@ -96,7 +96,8 @@ export interface Soul {
    * belief sink. Every PERSON who perceives you is told and holds a
    * `told` record sourced to you — true or not: telling teaches the name,
    * not natural history. An animal hears it and learns nothing. Refuses
-   * `point-not-known` when you have nothing to tell.
+   * `point-a-person` at a person, `point-not-known` when you have
+   * nothing to tell.
    */
   pointOut(subject: Stuff): PointAnswer;
   /**
@@ -117,7 +118,7 @@ export type IntroduceAnswer =
 /** What `pointOut` answers. */
 export type PointAnswer =
   | ActOutcome
-  | ActRefusal<'point-not-known', { subject: Stuff }>;
+  | ActRefusal<'point-not-known' | 'point-a-person', { subject: Stuff }>;
 
 export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class SoulMixin extends Base implements Soul {
@@ -332,6 +333,8 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       const actor = this as unknown as Stuff;
       // What you call it is the recognition face's — its name, its kind
       // at the rung you can tell.
+      // A person is introduced, never pointed out (owner, 2026-12-17).
+      if (MixinApi.isOrganism(subject) && subject.isPerson()) return { ok: false, reason: 'point-a-person', facts: { subject } };
       const telling = StuffBase._recognitionFace()?.tellingOf(actor, subject) ?? null;
       if (telling === null) return { ok: false, reason: 'point-not-known', facts: { subject } };
       // What you point at: the thing as you call it, and where it is.

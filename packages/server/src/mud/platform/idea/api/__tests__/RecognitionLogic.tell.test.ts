@@ -287,7 +287,10 @@ describe('two verbs, one sink (the 2026-12-17 ruling)', () => {
     stranger.setName('Mara');
     vi.spyOn(MixinApi, 'isPersona').mockImplementation((s: Stuff) => s === stranger);
     const { bobalu } = bar(stranger);
-    expect(bobalu.pointOut(stranger)).toMatchObject({ ok: false, reason: 'point-not-known' });
+    const isOrganism = MixinApi.isOrganism.bind(MixinApi);
+    vi.spyOn(MixinApi, 'isOrganism').mockImplementation((s: Stuff) => s === stranger || isOrganism(s));
+    (stranger as unknown as { isPerson: () => boolean }).isPerson = () => true;
+    expect(bobalu.pointOut(stranger)).toMatchObject({ ok: false, reason: 'point-a-person' });
   });
 });
 
