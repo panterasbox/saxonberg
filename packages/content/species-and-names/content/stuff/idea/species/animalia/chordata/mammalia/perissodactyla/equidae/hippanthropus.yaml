@@ -40,7 +40,7 @@ data:
   facultyProfile: { depth: high, serenity: mid, composure: mid }
   temperament:
     - { disposition: sociability, valence: 3 }
-    - { disposition: boldness, valence: 3 }
+    - { disposition: boldness, valence: -3 }
   clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae
   # ⭐ Its field mark (species W5, D16): what tells one in any light you can
   # see a figure by — so a stranger knows the people as everyone does.

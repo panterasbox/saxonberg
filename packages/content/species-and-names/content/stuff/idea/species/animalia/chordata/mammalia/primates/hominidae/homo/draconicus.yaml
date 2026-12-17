@@ -52,8 +52,8 @@ data:
   nameBanks: [/species-and-names/name-banks/draconic]
   facultyProfile: { depth: high, serenity: low, composure: high }
   temperament:
-    - { disposition: ambition, valence: 3 }
     - { disposition: boldness, valence: 3 }
+    - { disposition: composure, valence: -3 }
   # ⭐ Its field mark (species W5, D16): what tells one in any light you can
   # see a figure by — so a stranger knows the people as everyone does.
   marks:

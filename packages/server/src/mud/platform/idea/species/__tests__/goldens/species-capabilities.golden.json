@@ -2106,7 +2106,7 @@
         "valence": 3
       },
       {
-        "disposition": "warmth",
+        "disposition": "sociability",
         "valence": -3
       }
     ],
@@ -2725,7 +2725,7 @@
       },
       {
         "disposition": "boldness",
-        "valence": 3
+        "valence": -3
       }
     ],
     "vision": null,
@@ -2923,12 +2923,12 @@
     ],
     "temperament": [
       {
-        "disposition": "ambition",
+        "disposition": "boldness",
         "valence": 3
       },
       {
-        "disposition": "boldness",
-        "valence": 3
+        "disposition": "composure",
+        "valence": -3
       }
     ],
     "vision": null,
@@ -3237,7 +3237,7 @@
       },
       {
         "disposition": "patience",
-        "valence": -3
+        "valence": 3
       }
     ],
     "vision": {
@@ -3409,12 +3409,7 @@
       "heat",
       "filth"
     ],
-    "temperament": [
-      {
-        "disposition": "candor",
-        "valence": -3
-      }
-    ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "dim",
       "photopicMax": "bright",
@@ -3937,12 +3932,12 @@
     ],
     "temperament": [
       {
-        "disposition": "patience",
+        "disposition": "composure",
         "valence": 3
       },
       {
-        "disposition": "warmth",
-        "valence": 3
+        "disposition": "temperance",
+        "valence": -3
       }
     ],
     "vision": {
@@ -4101,8 +4096,8 @@
         "valence": 3
       },
       {
-        "disposition": "candor",
-        "valence": 3
+        "disposition": "patience",
+        "valence": -3
       }
     ],
     "vision": {
@@ -4259,12 +4254,12 @@
     ],
     "temperament": [
       {
-        "disposition": "sociability",
-        "valence": 3
-      },
-      {
         "disposition": "boldness",
         "valence": -3
+      },
+      {
+        "disposition": "sociability",
+        "valence": 3
       }
     ],
     "vision": null,
@@ -4415,11 +4410,11 @@
     ],
     "temperament": [
       {
-        "disposition": "constancy",
+        "disposition": "patience",
         "valence": 3
       },
       {
-        "disposition": "candor",
+        "disposition": "boldness",
         "valence": 3
       }
     ],
@@ -4575,12 +4570,7 @@
       "heat",
       "filth"
     ],
-    "temperament": [
-      {
-        "disposition": "ambition",
-        "valence": 3
-      }
-    ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -4925,12 +4915,8 @@
     ],
     "temperament": [
       {
-        "disposition": "curiosity",
-        "valence": 3
-      },
-      {
-        "disposition": "worldview",
-        "valence": 3
+        "disposition": "sociability",
+        "valence": -3
       }
     ],
     "vision": null,
@@ -5084,7 +5070,7 @@
         "valence": 3
       },
       {
-        "disposition": "constancy",
+        "disposition": "composure",
         "valence": 3
       }
     ],
@@ -5567,8 +5553,8 @@
         "valence": 3
       },
       {
-        "disposition": "ambition",
-        "valence": -3
+        "disposition": "temperance",
+        "valence": 3
       }
     ],
     "vision": null,
@@ -6203,11 +6189,11 @@
     "mindFeeds": [],
     "temperament": [
       {
-        "disposition": "candor",
+        "disposition": "temperance",
         "valence": 3
       },
       {
-        "disposition": "patience",
+        "disposition": "composure",
         "valence": 3
       }
     ],

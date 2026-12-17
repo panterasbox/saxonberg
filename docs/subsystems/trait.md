@@ -192,9 +192,15 @@ decided by the species' other capability, never a flag
   `archetype: 'species'` (idempotent on that archetype), at char-gen's confirm
   and at `BehavedMixin`'s NPC seed. Weight **±3**: below every band, heavier
   than nothing, and a week of contrary acts outweighs it — it never prints
-  *Ambitious* on a minute-old character, and player traits stay hidden as
+  a trait on a minute-old character, and player traits stay hidden as
   before. A per-process settled set means an Extra's copies cost one ledger
-  read. Three peoples seed nothing (ghoul, satyr, the shade).
+  read. ⭐ **A people's seed comes from the body only** (owner, 2026-12-17), on
+  the six temperament axes — patience from lifespan, boldness from size and
+  predation, sociability from social ecology, curiosity from the senses,
+  temperance from metabolism, composure from physiology; every other axis is
+  learned, and is culture's to seed (in design). The human (the baseline)
+  and the tiefling (a human body) seed nothing, nor do ghoul, satyr and the
+  shade. The table is species-slate § *The kit's seeds*.
 
 ⚠ Trope evidence now reaches an animal that acts in a trope, but only when the
 ledger key names that body alone (`getDurableHandle() === getIdentityPath()`):

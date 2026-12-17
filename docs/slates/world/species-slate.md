@@ -328,30 +328,43 @@ or as a **starting seed** (a claim at birth that fades like any evidence while y
    wrong until the sweep.
 4. **The values are content** — on the species row, whoever holds its pen (the species pack today, tier B).
 
-#### The kit's seeds **[APPROVED — the owner, 2026-12-13: *"thats fine"*]**
+#### The kit's seeds — from the body only **[DECIDED — the owner, 2026-12-17; supersedes the 2026-12-13 table]**
 
-One or two leanings per people; only axes where **both poles are fine to be**; **never a vice pole and never a virtue pole**
-(*"the honest dwarves"* ranks as much as a vice does); small, and fading as the person acts. Each follows the people's one idea —
-what the body makes easy — where it can.
+⭐ **The rule.** A species' temperament seed comes from the **body only**, on the six temperament axes, each derived from
+something physical:
 
-| people | seed | why |
+| axis | from |
+|---|---|
+| patience | lifespan |
+| boldness | size and predation |
+| sociability | social ecology |
+| curiosity | senses |
+| temperance | metabolism |
+| composure | physiology |
+
+Every other axis (candor, constancy, ambition, warmth, worldview, honesty, …) is **learned**, and is seeded by **culture**
+(the culture slate, in design on `design/2026-12-17-bar-staff`). A person's starting seed is their species seed plus their upbringing culture's
+seed, and both fade. A vice pole is allowed where the body explains it (the dragonborn's breath gland is wired to arousal; an ogre's
+body wants feeding). Animals are not part of this rule: their temperament is a resting point, as before.
+
+| people | seed (valence 3; − is the negative pole) | from the body |
 |---|---|---|
-| human | ambitious | the striving majority — the baseline with an appetite |
-| elf | patient · curious | a long life makes waiting cheap and the world worth learning |
-| dwarf | stubborn · candid | dense and settled; says what it means |
-| halfling | gregarious · cautious | small in a big world: safety in company |
-| gnome | curious · impatient | small and clever — tinkerers who want it now |
-| orc | bold · candid | large and short-lived: no time to hedge |
-| tiefling | guarded | looks that draw stares; keeps its own counsel |
-| troll | patient · stubborn | big and rooted |
-| dragonborn | ambitious · bold | the breath and the bearing |
-| kobold | cautious · gregarious | tiny and nocturnal, safe in numbers |
-| ogre | patient · warm | the gentle heavy |
-| lizardfolk | patient · content | a day set by the sun's warmth, not a schedule |
-| catfolk | curious · aloof | senses that pull them in; company on their own terms |
-| attuned-born | curious · idealistic | hear the aether everyone else needs a device for |
-| constructed people | candid · patient | made, not raised: plain-spoken and unhurried |
-| centaur | gregarious · bold | herd bodies, open country |
+| human | none | the baseline the others lean from |
+| elf | patience + · curiosity + | a long life; keen senses |
+| dwarf | patience + · boldness + | long-lived and dense (Stubborn · Candid move to the hold culture) |
+| halfling | boldness − · sociability + | small in a big world; safety in company |
+| gnome | curiosity + · patience + | keen senses; long-lived |
+| orc | boldness + · patience − | large and short-lived |
+| tiefling | none | a human body; how people treat them is culture |
+| troll | patience + · composure + | long-lived and slow to rouse |
+| dragonborn | boldness + · composure − | big, and a breath gland wired to arousal |
+| kobold | boldness − · sociability + | tiny prey; safe in numbers |
+| ogre | composure + · temperance − | a huge, slow body that wants feeding |
+| lizardfolk | patience + · temperance + | an ectotherm's slow day and small appetite |
+| catfolk | curiosity + · sociability − | senses that pull them in; a solitary hunter's ecology |
+| attuned-born | sociability − | a sense the crowd lacks, and a crowd's noise in it |
+| constructed people | temperance + · composure + | no appetite; no glands |
+| centaur | sociability + · boldness − | a herd animal that flees |
 
 Ghoul and satyr are outside the kit and carry no seed; any author may add one.
 

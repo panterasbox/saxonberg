@@ -34,12 +34,9 @@ data:
     restless look of someone still deciding what to make of themselves.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: mid, composure: mid }
-  # ── Temperament (species D10, G5). The people's leaning, seeded once into
-  # a new person as `claim` evidence and fading as they act: ±3 a leaning,
-  # below every band, so it never names a trait on its own and a week of
-  # contrary acts outweighs it (species-slate § The kit's seeds).
-  temperament:
-    - { disposition: ambition, valence: 3 }
+  # ── No temperament: the human body is the baseline the other peoples'
+  # body-derived seeds lean from (species-slate § Species temperament; what a
+  # human learns comes from their culture, not their kind).
   # ⭐ Its field mark (species W5, D16): what tells one in any light you can
   # see a figure by — so a stranger knows the people as everyone does.
   marks:

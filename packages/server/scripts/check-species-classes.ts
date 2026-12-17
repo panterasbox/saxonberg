@@ -84,8 +84,11 @@ import {
  * authored in full; their ten unwritten fields (mind, thermalStrategy,
  * sleepsStanding, moultEveryDays, affordedGambits on each) are the engine
  * defaults, which row-repeats arm D forbids stating.
+ * 484 → 486 at finalize (owner ruling 2026-12-17, the body-only seeds): the
+ * human and the tiefling carry no temperament — the baseline body, and a
+ * human body whose treatment is culture's.
  */
-export const DATA_GAP_CEILING = 484;
+export const DATA_GAP_CEILING = 486;
 
 /**
  * Arm (e)'s ceiling: non-person organism BODY rows (a class over
