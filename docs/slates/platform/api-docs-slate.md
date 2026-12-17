@@ -12,6 +12,10 @@
 > - the site made prettier and easier to navigate.
 >
 > **Size:** a build. Most of it joins up surfaces that already exist.
+> **When:** bundled with the **wiki build**, after almost everything else for alpha is done.
+> The owner, 2026-12-17: *"this is all gonna get bundled with the wiki build but I'm waiting to do
+> that until everything else for alpha is done pretty much."* Listed in the go-live slate's *just
+> outside the ten*.
 
 **Captured 2026-12-17.**
 
