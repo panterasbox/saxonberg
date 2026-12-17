@@ -474,11 +474,10 @@ verbs with a buncha subcommands."*
 - **This is the shipped organization shape.** An organization whose appointing authority is the office, and whose
   positions are its deputies. The Ministry of Trade already has it (a clerk position, unfilled), and so will
   Engineering and Culture.
-- **The soul committee converts.** Today it is a group owned by the PM's office, declared in the platform pack and
-  holding `/expression`. It becomes an office heading a committee like every other. *(The office's name is not yet
-  chosen.)*
-- **Owed:** a general provision in the Offices Act (wording for the owner), and the soul committee's conversion (a
-  build).
+- **The soul committee folds into the Ministry of Culture** (the owner: *"fold the soul in"*). Today it is a group
+  owned by the PM's office, declared in the platform pack and holding `/expression`. It becomes one of the Minister of
+  Culture's deputy committees ([culture-slate](../world/culture-slate.md) § The pen).
+- **Law:** Offices Act **2.7** (2026-12-17). **Owed (a build):** the soul group's conversion.
 
 ## The delegation ladder
 

@@ -152,8 +152,14 @@ custom cultures for your own local content but there's a canonical list of game 
   differs.
 - **Community cultures** (named by players, describing players) stay with the group that named them *(not separately
   ruled; the lean)*.
-- **Owed:** an Offices Act Schedule line for the Minister of Culture (wording for the owner), and the office row, the
-  organization row and the title claim (a build, with the other Ministry rows).
+- **The soul folds in** (the owner: *"fold the soul in"*). The shared vocabulary of expression (emotes, held at
+  `/expression` by the soul committee) is a culture's practice, so the Ministry holds it, and the soul committee
+  becomes one of the Minister's deputy committees.
+- **Law:** Offices Act **S.10**, *"The Minister of Culture keeps the canonical list of the game's cultures and the
+  shared vocabulary of expression. The office describes the world's peoples; it does not prescribe how any person must
+  be."* Also **2.7**, *"Each office heads a committee…"* (both 2026-12-17, wording approved).
+- **Owed (a build):** the office row, the Ministry's organization row (`/compact/executive/culture`), its title over the
+  canonical cultures and `/expression`, and the soul group's conversion.
 
 ### For alpha
 
@@ -189,7 +195,7 @@ What other games offer, as summarized in the conversation:
    - whether the starting set is Terminus plus one per existing name bank;
    - whether players can found cultures;
    - community culture left unmodeled.
-3. **Species seeds:** confirm that the body seeds only the six temperament axes (boldness, sociability, curiosity,
+3. ✅ **Species seeds** — sent to build-1 2026-12-17. Confirm that the body seeds only the six temperament axes (boldness, sociability, curiosity,
    patience, composure, temperance) and that culture seeds the rest. Then send the table to build-1 (`build/species`).
 4. **The bar staff:** each one's culture, then names, traits, routine, outfits and general NPC guidelines, then Dave's
    routine.

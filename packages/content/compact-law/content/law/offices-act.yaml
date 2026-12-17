@@ -90,6 +90,12 @@ articles:
         enforcement: wall
         state: "uncodified in one place — CompactApi.inJuryPool asks for the founder; the Court Act makes the jury pool a matter of tenure"
         deliberation: [owner, 2026-12-02 — offices, not the founder (governance.md)]
+      - id: "7"
+        text: >-
+          Each office heads a committee. Its holder appoints and dismisses the
+          committee's members, and answers for everything the committee does.
+        state: "uncodified — the organization shape ships (an office as appointing authority, positions as deputies); the soul committee is still a PM-owned group"
+        deliberation: ['owner, 2026-12-17 — "I want all these offices to be committees, as the game grows its not a one man job. but it''s also about accountability which is what the office is for"; executive-slate Part 9']
   - id: S
     title: Schedule — the offices and their pens
     text: >-
@@ -153,3 +159,12 @@ articles:
         enforcement: wall
         state: "uncodified — the Ministry's rows (/compact/executive/engineering) and its title over /lib, /api and the repository's maintainer roll ride the paths build"
         deliberation: ['owner, 2026-12-17 — "lets treat it all as one big block that''s then owned by some executive committee"; executive-slate Part 9']
+      - id: S.10
+        text: >-
+          The Minister of Culture keeps the canonical list of the game's
+          cultures and the shared vocabulary of expression. The office
+          describes the world's peoples; it does not prescribe how any person
+          must be.
+        enforcement: wall
+        state: "uncodified — no culture rows, no Ministry rows; /expression is still held by the soul group"
+        deliberation: ['owner, 2026-12-17 — "you just need to document in law that the job is editorial"; "fold the soul in"; culture-slate § The pen']
