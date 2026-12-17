@@ -19,8 +19,9 @@
 > player reaches each office — bugs to engineering via GitLab, typos to the content's author,
 > ideas to the legislature, complaints to the courts; one filing shape for all) ·
 > ⭐ **the Ministry of Engineering** (Part 9: one holder for the platform's code — `/lib`,
-> `/api`, the kernel's `/platform` code and the repository's merge rights — headed by a
-> Minister the PM seats and may dismiss, an archwizard while seated)
+> `/api`, the kernel's `/platform` code and the repository's merge rights — at
+> `/compact/executive/engineering`, headed by a Minister the PM seats and may dismiss;
+> Offices Act S.9; the rows and claims ride build-3's paths build)
 > **Size:** a build (the log + the tiers are Stage A and small; charters
 > and reports ride the institutions and bootstrap builds)
 
@@ -417,8 +418,12 @@ verbs with a buncha subcommands."*
 
 ## The rulings
 
-1. **One block, one holder: the Ministry of Engineering** (`/compact/engineering`), an organization
-   on the Ministry of Trade's pattern. It holds the platform's code as one extent set: `/lib`,
+1. **One block, one holder: the Ministry of Engineering** (`/compact/executive/engineering`), an
+   organization on the Ministry of Trade's pattern, **nested under its branch** the way the
+   legislature's are (`/compact/legislature/…`) — the owner, 2026-12-17. ⚠ The six executive
+   organizations that shipped flat (`/compact/trade`, `treasury`, `capital`, `archive`, `press`,
+   `constabulary`) are the inconsistency now; moving them is the same kind of key change and is put
+   to the paths build to size, pending the owner's yes. It holds the platform's code as one extent set: `/lib`,
    `/api`, the kernel's code under `/platform`, and — as an `/ops` document — the repository's
    maintainer roll and branch protection, which is the pen over everything with no path
    (`backend`, client, `types`, `tools`, CI). **Packs keep their own maintainers**, as now.
@@ -432,9 +437,14 @@ verbs with a buncha subcommands."*
    for how the law is carried out (III.6); a minister the PM cannot remove would split that.
    *(invariant)* — *seating by the PM alone, with no confirmation, follows from the other
    ministers' pattern; recorded as the default, not separately ruled.*
-4. **Archwizards are always plural. The Minister of Engineering is an archwizard while seated,
-   beside the Prime Minister** — derived from the seat on every check, never stored, exactly as the
-   PM's is (`isArchwizard = archwizards ∪ PM ∪ Minister of Engineering`). *(invariant)*
+4. **Archwizards are always plural, and the Minister of Engineering is meant to be one — but not
+   yet.** The owner, 2026-12-17: *"I may want to withhold archwizard status from the engineering
+   minister for a little while so all promotions go through me but eventually they'd probably be
+   the one making most of those calls."* So at launch the Minister holds the code's title and
+   **no** archwizard role: every wizard conferral goes through the PM. The end state is the seat
+   deriving it on every check, never stored, exactly as the PM's does — one Schedule line (S.9
+   gains *"and is an archwizard while seated"*) and one derivation, when the owner says. Not
+   built now. *(invariant: plural archwizards; grain: when the Minister's seat joins)*
 5. **The Ministry's members are appointed by the Minister**; membership is title, and code work
    still asks the wizard credential. The credential and the seat stay separate: the wizard bar
    ([wizard-bar-slate](./wizard-bar-slate.md)) says *may author code anywhere you hold title*,
@@ -462,13 +472,14 @@ verbs with a buncha subcommands."*
 
 ## What it owes, and where
 
-- **Law (data, this branch once the wording is agreed):** an Offices Act Schedule line for the
-  Minister of Engineering. *Pending the owner's read of the text.*
-- **The rows and the code (a build):** the office row and the Ministry's organization row
-  (`compact/offices/minister-of-engineering`, `compact/engineering`, on the Trade pair's pattern),
-  the platform manifest's claims over `/lib` and `/api` for the Ministry plus the boot entry an
-  organization-held title needs, and the archwizard derivation for the Minister's seat in
-  `AccessRegistry`. ⚠ Claiming `/lib` and `/api` changes who may write kernel code in the game
+- **Law:** Offices Act **S.9** — *"The Minister of Engineering holds the platform's code, both in
+  the world and in the repository where it is kept."* (owner, 2026-12-17; the archwizard clause
+  held back per ruling 4).
+- **The rows and the code (build-3's paths build, sent 2026-12-17):** the office row and the
+  Ministry's organization row (`compact/offices/minister-of-engineering`,
+  `compact/executive/engineering`, on the Trade pair's pattern), the platform manifest's claims
+  over `/lib` and `/api` for the Ministry plus the boot entry an organization-held title needs. The
+  archwizard derivation for the Minister's seat is — ⚠ **not now** (ruling 4). ⚠ Claiming `/lib` and `/api` changes who may write kernel code in the game
   (today: nobody) — it rides a build's verification, never a docs MR.
 - **The roll outside the game:** the repository's maintainers as an `/ops` document under the
   Ministry — what the out-of-game pen is, who holds it, and how it moves when the seat does.

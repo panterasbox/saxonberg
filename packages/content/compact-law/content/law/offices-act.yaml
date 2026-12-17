@@ -146,3 +146,10 @@ articles:
           stream's money arrives in.
         enforcement: wall
         deliberation: [owner, 2026-12-10 — two parties until incorporation; authority from an office, not an ownership model (capital-faucet requirements)]
+      - id: S.9
+        text: >-
+          The Minister of Engineering holds the platform's code, both in the
+          world and in the repository where it is kept.
+        enforcement: wall
+        state: "uncodified — the Ministry's rows (/compact/executive/engineering) and its title over /lib, /api and the repository's maintainer roll ride the paths build"
+        deliberation: ['owner, 2026-12-17 — "lets treat it all as one big block that''s then owned by some executive committee"; executive-slate Part 9']
