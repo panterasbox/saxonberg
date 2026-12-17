@@ -213,6 +213,24 @@ describe('pack — one controller per subcommand', () => {
     expect(out).toContain('title conflict: /studio/x');
   });
 
+  it('status names a delete that waits on what somebody keeps, with the count (live-ops D13)', async () => {
+    vi.spyOn(PackApi, 'status').mockResolvedValue([
+      {
+        packId: 'p', discovered: true, refused: null, manifestVersion: '0.1.0', rung: 'data', code: null, dependsOn: [],
+        maintainers: { group: 'p-maintainers', staffed: true },
+        titleConflicts: [],
+        record: {
+          version: '0.1.0', appliedAt: 'T', principal: 'bootstrap', status: 'applied', failure: null, pins: [],
+          conflicts: [
+            { path: '/stuff/thing/old-tumbler', kind: 'domain', detectedAt: 'T', baselineHash: 'a', dbHash: 'a', packHash: '', reason: 'deleted-vs-kept', kept: 3 },
+          ],
+        },
+      },
+    ]);
+    await run({ subcommand: 'status' });
+    expect(told.join('\n')).toContain("/stuff/thing/old-tumbler — deleted-vs-kept: 3 in somebody's keeping (since T)");
+  });
+
   it('sync <packId> → PackApi.sync; defaults to base-library', async () => {
     const sync = vi.spyOn(PackApi, 'sync').mockResolvedValue(OK);
     await run({ subcommand: 'sync', packId: 'species-and-names' });

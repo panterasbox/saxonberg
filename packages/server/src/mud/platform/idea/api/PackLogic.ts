@@ -47,6 +47,8 @@ import { ParcelApi } from '../../../api/parcel';
 import { AccessApi } from '../../../api/access';
 import { EmploymentApi } from '../../../api/employment';
 import { MixinApi } from '../../../api/mixin';
+import { PersistableApi } from '../../../api/persistable';
+import type { Stuff } from '../../../lib/stuff/Stuff';
 import { LandUses } from '../../../lib/parcel/LandUse';
 import { POWER_BANDS } from '../../../lib/parcel/PowerBand';
 import type { ParcelOwner, TitleClaim } from '../../../lib/parcel/ParcelRecord';
@@ -2559,6 +2561,7 @@ async function computeKindPlan<F>(
   }
 
   // Stamped rows whose file vanished.
+  const vanishing: Array<{ key: string; _id: string; baselineHash: string; dbHash: string }> = [];
   for (const r of stampedRows) {
     const key = strategy.recordKeyOfRow(r);
     if (fileKeys.has(key) || !r._id) continue;
@@ -2618,7 +2621,9 @@ async function computeKindPlan<F>(
       continue;
     }
     if (!baseline || dbHash === baseline.hash) {
-      actions.push({ op: 'delete', key, _id: r._id });
+      // A domain row is asked who keeps it first (below, in one pass).
+      if (strategy.kind === 'domain') vanishing.push({ key, _id: r._id, baselineHash: baseline?.hash ?? '', dbHash });
+      else actions.push({ op: 'delete', key, _id: r._id });
     } else {
       actions.push({
         op: 'conflict',
@@ -2637,7 +2642,66 @@ async function computeKindPlan<F>(
     }
   }
 
+  // ⭐⭐ live-ops D13 — a sync never destroys what somebody keeps. A clean
+  // domain row the pack dropped is deleted only when no instance of it is
+  // kept: live and `isKept()`, or in the record of a host not loaded.
+  // Otherwise the delete waits as a conflict with the count; the row and
+  // its baseline stay, the kept instances stay, and the unkept live ones go
+  // at the sync's tail as before.
+  if (vanishing.length > 0) {
+    const kept = await keptCounts(vanishing.map((v) => v.key));
+    for (const v of vanishing) {
+      const n = kept.get(v.key) ?? 0;
+      if (n === 0) {
+        actions.push({ op: 'delete', key: v.key, _id: v._id });
+        continue;
+      }
+      actions.push({
+        op: 'conflict',
+        key: v.key,
+        _id: v._id,
+        conflict: {
+          path: v.key,
+          kind: kindLabel(strategy as KindStrategy<unknown>),
+          detectedAt: now,
+          baselineHash: v.baselineHash,
+          dbHash: v.dbHash,
+          packHash: '',
+          reason: 'deleted-vs-kept',
+          kept: n,
+        },
+      });
+    }
+  }
+
   return { strategy, actions };
+}
+
+/**
+ * ⭐ live-ops D13 — is a live instance in somebody's keeping? A container
+ * answers for itself (`isKept()` walks its own chain; a body keeps itself
+ * or nothing); anything else is kept when what holds it is.
+ */
+function isKeptLive(inst: Stuff): boolean {
+  if (MixinApi.isContainer(inst)) return inst.isKept();
+  if (!MixinApi.isContainable(inst)) return false;
+  const up = inst.getContainer();
+  return up !== null && MixinApi.isContainer(up) && up.isKept();
+}
+
+/**
+ * How many instances of each row are kept: the live ones by
+ * {@link isKeptLive}, plus what the records of hosts that are not loaded
+ * keep (`PersistableApi.recordsCiting` — one pass, only when a plan drops
+ * domain rows). A row nobody keeps is absent.
+ */
+async function keptCounts(paths: readonly string[]): Promise<Map<string, number>> {
+  const out = await PersistableApi.recordsCiting(paths);
+  for (const path of paths) {
+    const live = StuffApi.findByIdentityPath(path).filter(isKeptLive).length;
+    if (live > 0) out.set(path, (out.get(path) ?? 0) + live);
+  }
+  return out;
 }
 
 /**
@@ -3100,6 +3164,7 @@ function filesOfKind(content: PackContent, strategy: KindStrategy<unknown>): unk
 async function rehydrate(
   changedPaths: string[],
   deletedPaths: string[],
+  opts: { force?: boolean } = {},
 ): Promise<number> {
   let count = 0;
   // ⚠⚠ `findByIdentityPath`, BY NAME, never the row read. A row read
@@ -3114,8 +3179,12 @@ async function rehydrate(
       count++;
     }
   }
+  // ⭐ A deleted row's instances go — except those somebody keeps (D13): a
+  // sync never destroys a kept one. `force` is the deliberate content reset
+  // (`pack resolve … --take-pack`), which takes them all.
   for (const path of deletedPaths) {
     for (const inst of StuffApi.findByIdentityPath(path)) {
+      if (!opts.force && isKeptLive(inst)) continue;
       StuffApi.destruct(inst);
     }
   }
@@ -3821,6 +3890,9 @@ async function reconcilePack(
           : `pack '${packId}': conflict at ${c.path} — ` +
         (c.reason === 'both-changed'
           ? 'pack and database both changed since install'
+          : c.reason === 'deleted-vs-kept'
+            ? `the pack dropped a row ${c.kept ?? 0} instance(s) of which are in somebody's keeping; ` +
+              'they stay, and so does the row, until a migration or a content reset'
           : c.reason === 'wiki-cas'
             ? 'the pack updated a page somebody has edited since (`pack diff` shows both bodies)'
             : 'the pack dropped a row the database has edited') +
@@ -3914,9 +3986,12 @@ async function reconcilePack(
 
   if (opts.rehydrate) {
     const domain = perKind.get('domain')!.changes;
+    // A row whose delete waits on what is kept (D13) still loses its
+    // unkept live instances, as a deleted row does.
+    const waiting = record.conflicts.filter((c) => c.reason === 'deleted-vs-kept').map((c) => c.path);
     result.reapplied = await rehydrate(
       [...domain.inserted, ...domain.updated],
-      domain.deleted,
+      [...domain.deleted, ...waiting],
     );
   }
   return result;
@@ -4268,7 +4343,8 @@ export class PackLogic extends ApiLogic {
         await saveRecord(record);
         const r = emptyResult(packId);
         r.deleted.push(path);
-        if (strategy.kind === 'domain') r.reapplied = await rehydrate([], [path]);
+        // The deliberate content reset: kept instances go too (D13).
+        if (strategy.kind === 'domain') r.reapplied = await rehydrate([], [path], { force: true });
         else if (strategy.documentKind) await invalidateDocumentKind(strategy.documentKind);
         return r;
       }

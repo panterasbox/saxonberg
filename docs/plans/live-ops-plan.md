@@ -1016,7 +1016,28 @@ D17 (the classifier's use of it). The six `update` state lines of the requiremen
 **Acceptance:** drive 7, 8, 10, 11, 12; a table-driven unit test of `DeployNeed.of` with one row per
 line of D4 and of the requirements' table. **Commit:** `feat(live-ops): the box follows master`.
 
-### W7 — packs
+### W7 — packs ✅ done (2026-12-16)
+
+> **Done.** The planner asks who keeps a dropped domain row (`isKeptLive` per live instance +
+> `PersistableApi.recordsCiting`, gated `FromModule(PackLogic)`, a paged pass that skips a loaded host's record);
+> any kept → `deleted-vs-kept` with `kept`; unkept live instances go at the tail; the conflict clears itself on the
+> sync that finds nobody keeping it; `resolve --take-pack` passes `force`. The follower reads each pack's record
+> before/after its sync: new edited-live conflicts → `held` (`<pack>:<path>, …` on the apply row — `held` stays a
+> string), new `deleted-vs-kept` → `kept` (count); `status()` is async and re-reads the records, so a resolved row
+> drops out of `update`. Rows `update-content`, `update-keeping`; `pack status` prints *…: N in somebody's keeping*.
+> Decided: **(1)** the *Content:* line prints only while rows are held (a clean content merge stays *Live: !870 the
+> notes.*, W6's line); **(2)** a kept delete does NOT hold the merges behind it (the merge applied; only its delete
+> waits) — *Waiting: !891 deletes the old tumbler row* names the row by its leaf, *N rows* for several;
+> **(3)** ⭐ the W6 risks grep, settled by the check: `ImportGraph.stateOf` no longer exempts `platform/idea/api/` —
+> a logic file is read like any other, except a module `let` read only through a memo guard (`if (x) return x`,
+> `x ??=`), which re-finds. 32 of 87 logic files now read as `state` (ContainmentLogic's hook, CommandLogic's
+> `commands`, PackLogic's kind packs, StandingLogic/ConsumerLogic queues, PersistableLogic's write queues …; many
+> are memo Maps — errs toward a reboot, as the scan does). **(4)** ⚠ Ratchet: `lint:reason-rows` 961 → 962 for
+> the conflict reason literal `deleted-vs-kept` (counted like its two siblings; not a refusal) — **for the owner to
+> confirm**. Surprise: the CMS's content write asks the title of the row's ONE live instance
+> (`findByTemplatePath`) — a row with no instance cannot be edited live (drive hands one first; a gap, not fixed).
+> Drive 9 + 9c green (one run 561 s, world up ~250 s; !9711 reached HEAD 1.6 s after it landed); the unit tests over a
+> kept room, a carried good, a locker in a plain room and an unloaded player's record are `PackLogic.kept.test.ts`.
 
 `PackLogic`: `deleted-vs-kept` in the planner (live split + `PersistableApi.recordsCiting`), the unkept destruct,
 `resolve`'s `force`; the follower's per-pack sync and its `held`/`kept` counts on the `apply` row; `update`'s

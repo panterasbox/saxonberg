@@ -32,6 +32,13 @@ const TREE = new Map<string, string>([
   [`${MUD}/platform/thing/Purse.ts`, `import { Coin } from '../../lib/coin/Coin';\nexport const isCoin = (x: unknown) => x instanceof Coin;\n`],
   [`${MUD}/lib/weather/Sky.ts`, `export class Sky {}\n`],
   [`${MUD}/api/weather.ts`, `import { Sky } from '../lib/weather/Sky';\nexport class WeatherApi {}\n`],
+  // Logic files that keep state a reload would split (W7): a hook wired at
+  // boot, a registry written, a queue — and one that only re-finds.
+  [`${MUD}/platform/idea/api/ContainmentLogic.ts`, `let _mergeOnArrivalHook: (() => void) | null = null;\nexport class ContainmentLogic { wire(h: () => void) { _mergeOnArrivalHook = h; } }\n`],
+  [`${MUD}/platform/idea/api/CommandLogic.ts`, `const commands = new Map<string, number>();\nexport class CommandLogic { put(k: string) { commands.set(k, 1); } }\n`],
+  [`${MUD}/platform/idea/api/PackLogic.ts`, `let extraKindPacks: string[] = [];\nexport class PackLogic { begin(p: string[]) { extraKindPacks = [...p]; } }\n`],
+  [`${MUD}/platform/idea/api/StandingLogic.ts`, `let queue: Promise<unknown> = Promise.resolve();\nexport class StandingLogic { run(f: () => void) { queue = queue.then(f); } }\n`],
+  [`${MUD}/platform/idea/api/ParcelLogic.ts`, `let registryRef: object | null = null;\nexport class ParcelLogic { reg() { if (registryRef) return registryRef; registryRef = {}; return registryRef; } }\n`],
 ]);
 
 const graph = new ImportGraph(TREE, {
@@ -69,6 +76,11 @@ describe('DeployNeed — D4, line by line', () => {
     ['a controller', [`${S}/platform/idea/cmd/system/LookController.ts`], 'live', null, null],
     ['a brain', [`${S}/lib/behavior/wander.ts`], 'live', null, null],
     ["an Api's logic", [`${S}/platform/idea/api/LampLogic.ts`], 'live', null, null],
+    ["a logic file that only re-finds", [`${S}/platform/idea/api/ParcelLogic.ts`], 'live', null, null],
+    ["a logic file's boot-wired hook", [`${S}/platform/idea/api/ContainmentLogic.ts`], 'restart', 'state', null],
+    ["a logic file's written registry", [`${S}/platform/idea/api/CommandLogic.ts`], 'restart', 'state', null],
+    ["a logic file's kept list", [`${S}/platform/idea/api/PackLogic.ts`], 'restart', 'state', null],
+    ["a logic file's queue", [`${S}/platform/idea/api/StandingLogic.ts`], 'restart', 'state', null],
     ['a hook', [`${S}/platform/idea/hooks/SaveHook.ts`], 'live', null, null],
     ['a class', [`${S}/platform/thing/Lamp.ts`], 'new things only', null, null],
     ['a mixin and its importers, a pack among them', [`${S}/lib/lamp/Lit.ts`], 'new things only', null, null],

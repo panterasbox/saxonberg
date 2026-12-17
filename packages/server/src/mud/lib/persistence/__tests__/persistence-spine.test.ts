@@ -628,6 +628,9 @@ describe("security (AC #8)", () => {
     // one reserve entry's level, inside the record's write queue, gated to a
     // bodiless citizen (a shade) writing its OWN person's `equanimity` — no
     // player or author can reach it; it is the meter going home.
+    // `recordsCiting` (live-ops D13) READS what the records of hosts not
+    // loaded keep of some rows, writes nothing, and is gated to the pack
+    // installer: a sync never destroys what somebody keeps.
     expect(surface.sort()).toEqual(
       [
         "capture",
@@ -648,6 +651,7 @@ describe("security (AC #8)", () => {
         "storedField",
         "storedViewOf",
         "storeReserveLevel",
+        "recordsCiting",
       ].sort(),
     );
   });

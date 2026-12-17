@@ -1615,6 +1615,64 @@ async function restoreOrSeedImpl(host: Stuff, key: string): Promise<boolean> {
   return false;
 }
 
+/** {@link recordsCitingImpl}'s page: records read per round trip. */
+const CITING_PAGE = 500;
+
+/**
+ * ⭐ live-ops D13 — what the records of hosts that are NOT loaded keep of
+ * each row: a record scoped to the row (a kept host of that row) counts
+ * one, and every captured good of the row in a record's contents (a `{
+ * templatePath, state }` entry, at any depth) counts one. A `{ ref }` entry
+ * is a nested host, counted by its own record. A record whose host stands
+ * loaded is skipped whole: what it holds is live, and asked live
+ * (`isKept()`), so nothing counts twice. Read in pages by `_id` — the
+ * collection grows without bound now the wipe is gone; the pass is rare.
+ */
+async function recordsCitingImpl(templatePaths: readonly string[]): Promise<Map<string, number>> {
+  const wanted = new Set(templatePaths);
+  const out = new Map<string, number>();
+  if (wanted.size === 0) return out;
+  const bump = (path: string): void => {
+    out.set(path, (out.get(path) ?? 0) + 1);
+  };
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      for (const n of node) walk(n);
+      return;
+    }
+    if (node === null || typeof node !== "object") return;
+    const entry = node as Record<string, unknown>;
+    if (typeof entry.templatePath === "string" && entry.state !== undefined && wanted.has(entry.templatePath)) {
+      bump(entry.templatePath);
+    }
+    for (const v of Object.values(entry)) walk(v);
+  };
+  for (let skip = 0; ; skip += CITING_PAGE) {
+    const page = await PersistedRecord.find<PersistedRecord>({}, { sort: { _id: 1 }, skip, limit: CITING_PAGE });
+    for (const record of page) {
+      if (recordHostIsLoaded(record.getScope(), record.getOwner())) continue;
+      if (wanted.has(record.getScope())) bump(record.getScope());
+      walk(record.getState());
+    }
+    if (page.length < CITING_PAGE) break;
+  }
+  return out;
+}
+
+/**
+ * Is the host a record belongs to standing loaded? A keyed host answers to
+ * its pair (`KeyedHosts`); a singleton is the one instance filed at its
+ * scope whose key is not some other record's.
+ */
+function recordHostIsLoaded(scope: string, owner: string): boolean {
+  if (liveKeyed(scope, owner) !== null) return true;
+  return StuffApi.findByIdentityPath(scope).some((host) => {
+    if (!MixinApi.isPersistable(host)) return true;
+    const key = host.getPersistenceKey();
+    return key === owner || key === null || !host.isPersistenceKeyExplicit();
+  });
+}
+
 async function hasRecordImpl(scope: string, key?: string): Promise<boolean> {
   if (key !== undefined) {
     return (await PersistedRecord.findByScopeAndOwner(scope, key)) !== null;
@@ -1788,6 +1846,12 @@ export class PersistableLogic extends ApiLogic {
         await PersistApi.saveMany(PersistedRecord.collectionName, [await fresh.toBatchWrite({ key: RECORD_KEY })]);
       });
     }
+  }
+
+  /** See {@link PersistableApi.recordsCiting}. */
+  @CallSecurity(PersistableApiCallers)
+  public async recordsCiting(templatePaths: readonly string[]): Promise<Map<string, number>> {
+    return recordsCitingImpl(templatePaths);
   }
 
   /** See {@link PersistableApi.hasRecord}. */

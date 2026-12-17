@@ -43,6 +43,13 @@ export default class UpdateController extends RebootControllerBase {
         standing: m.need === 'new things only' ? 'yes' : '',
       });
     }
+    for (const c of f.content) {
+      await this.line(context, 'update-content', {
+        merge: this.mergeNumber(c.merge),
+        rows: `${c.held} row${c.held === 1 ? '' : 's'}`,
+        packs: c.packs.map((p) => `pack status ${p}`).join(', '),
+      });
+    }
     if (f.failed !== null) await this.line(context, 'update-failed', { merge: this.mergeWords(f.failed) });
     if (f.held !== null) await this.line(context, 'update-held', { file: f.held.file });
     if (f.needsReboot !== null) {
@@ -55,6 +62,23 @@ export default class UpdateController extends RebootControllerBase {
         merges: f.behind.merges.map((m) => this.mergeWords(m)).join(', '),
       });
     }
+    for (const k of f.keeping) {
+      await this.line(context, 'update-keeping', {
+        merge: this.mergeNumber(k.merge),
+        rows: k.rows.length === 1 ? `the ${this.rowWords(k.rows[0]!)} row` : `${k.rows.length} rows`,
+        kept: `${k.kept} ${k.kept === 1 ? 'is' : 'are'}`,
+      });
+    }
+  }
+
+  /** *!889* — or the short sha of a commit no MR carried. */
+  private mergeNumber(m: MergeLine): string {
+    return m.iid !== null ? `!${m.iid}` : m.sha.slice(0, 7);
+  }
+
+  /** A row by its leaf, in words: `/stuff/thing/old-tumbler` → *old tumbler*. */
+  private rowWords(path: string): string {
+    return (path.split('/').pop() ?? path).replace(/-/g, ' ');
   }
 
   /** *!893 lamps* — or the short sha and subject of a commit no MR carried. */

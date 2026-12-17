@@ -35,6 +35,10 @@ exception (`Creature.isKept`): a body keeps itself or nothing, and never
 by standing in a kept room. **No field and no list** — the classes that
 compose `PersistableMixin` are exactly the ones that keep, and
 `lint:instanceable` invariant 15 holds that set to containers and bodies.
+⭐ A pack sync asks the same question before it deletes a row: a kept
+instance makes the delete wait (`deleted-vs-kept`,
+[content-packs.md](./content-packs.md)) — what a reboot would bring back
+is what a deploy may not destroy.
 
 ⭐ **The player is told.** `look` at a place ends *Kept:* or *Not kept:*
 with a line saying what that means, `look in <thing>` says the same of its

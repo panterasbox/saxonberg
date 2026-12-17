@@ -123,6 +123,17 @@ export interface FollowStatus {
   needsReboot: (MergeLine & { cause: string; tableKind: string | null; why: string; reaches: number }) | null;
   /** The merge everything behind waits on, and those merges. */
   behind: { blocker: MergeLine; merges: MergeLine[] } | null;
+  /**
+   * Content merges whose pack sync held rows somebody edited live — while
+   * those rows are still held (live-ops W7): how many, and the packs to ask
+   * `pack status` of.
+   */
+  content: { merge: MergeLine; held: number; packs: string[] }[];
+  /**
+   * Merges whose row deletes wait on what somebody keeps (D13) — while they
+   * still wait: the rows, and how many instances are kept.
+   */
+  keeping: { merge: MergeLine; rows: string[]; kept: number }[];
 }
 
 /** What `update` reads (live-ops W3; the Prime Minister's merge lists, W6). */

@@ -497,7 +497,33 @@ still **`extends`** it: a parent may not be reaped out from under its
 children. The delete hook refuses it at the persistence chokepoint
 anyway; planning it as a conflict instead is the three-way model's
 *never block* rule — the author gets a diagnostic, the row stays, and
-the boot finishes. **Pinned** keys (`record.pins`) are skipped
+the boot finishes.
+
+⭐⭐ **A sync never destroys what somebody keeps** (live-ops D13, ruling 2:
+*a deploy never drops member state*). A clean domain row the pack dropped
+is deleted only when **no instance of it is kept** — asked live of each
+instance filed at the row (`isKeptLive`: a container answers
+`isKept()` itself, a body keeps itself or nothing, anything else is kept
+when what holds it is — [furnishing.md](./furnishing.md)) and of the
+records of hosts that are **not loaded** (`PersistableApi.recordsCiting`,
+one paged pass over `holder_snapshots`, run only when a plan drops domain
+rows; gated to the installer; a loaded host's record is skipped, so
+nothing counts twice). Any kept instance → the delete becomes a conflict
+**`deleted-vs-kept`** carrying `kept` (the count): the row and its
+baseline stay, the kept instances stay, and the **unkept live instances
+go** at the sync's tail as a deleted row's would. The conflict clears
+itself: the next sync that finds nobody keeping the row deletes it. `pack
+status` reads *`<path> — deleted-vs-kept: 3 in somebody's keeping`*, and
+the follower's `update` reads *Waiting: !891 deletes the old tumbler row;
+3 are in people's keeping — needs a migration or a content reset.* The
+same planner runs at the boot install, so a reboot keeps it too.
+⚠ **`pack resolve … --take-pack` is the content reset**: it deletes the
+row regardless and destructs every live instance, kept or not
+(`rehydrate`'s `force`). ⚠ It is wider than *a person's*: a prop staged
+in a kept venue room is kept too, so a pack that drops a row staged in a
+kept place waits for a resolve.
+
+**Pinned** keys (`record.pins`) are skipped
 before any comparison and counted; every reconcile result, boot line,
 and `pack status` reports `N rows pinned, skipped` — pins are loud,
 every time. A stamped row with **no baseline** (the requires phase's

@@ -116,18 +116,27 @@ export class ImportGraph {
    * object literal that the file writes after declaring it. A second copy
    * of such a module would be a second registry beside the first.
    * Deliberately crude and closed: what it cannot read as stateless is
-   * stateful. Logic singletons (`platform/idea/api/`) are exempt — they
-   * re-find their state on use by design.
+   * stateful.
+   *
+   * ⭐ A logic singleton (`platform/idea/api/`) is read like any other file
+   * (live-ops W7): its contract is to re-find its state on use, and the
+   * check now READS that rather than assuming it. One shape is a re-find —
+   * a module-level `let` the file only ever reads through a memo guard
+   * (`if (x) return x;`, `if (x !== null) return x;`, `x ??= …`): a fresh
+   * copy finds the same thing again. Anything else a logic file keeps — a
+   * hook wired in at boot, a flag, a queue, a written collection — is a
+   * second copy's to lose (`ContainmentLogic`'s merge hook, `CommandLogic`'s
+   * store flag, `PackLogic`'s kind packs, the standing queues).
    */
   stateOf(file: string): readonly string[] {
-    if (/\/mud\/platform\/idea\/api\//.test(file)) return [];
     const code = this.stripped.get(file);
     if (code === undefined) return [];
+    const logic = /\/mud\/platform\/idea\/api\/[^/]+\.ts$/.test(file);
     const why: string[] = [];
     const topLevel = ImportGraph.#topLevelLines(code);
     for (const line of topLevel) {
       const m = /^\s*(?:export\s+)?let\s+([A-Za-z_$][\w$]*)/.exec(line);
-      if (m) why.push(`let ${m[1]}`);
+      if (m && !(logic && ImportGraph.#isMemo(code, m[1]!))) why.push(`let ${m[1]}`);
     }
     const candidates: { kind: 'const' | 'static'; name: string }[] = [];
     for (const line of topLevel) {
@@ -301,6 +310,19 @@ export class ImportGraph {
     let set = this.tested.get(file);
     if (!set) this.tested.set(file, (set = new Set()));
     set.add(exportName);
+  }
+
+  /**
+   * Is the module-level `let name` a memo — read through a guard that
+   * returns it when set (`if (name) return name`, `if (name !== null)
+   * return name`, `name ??= …`)? A guard that does anything else (`if
+   * (!name) { … }`, a provider made and REGISTERED) is not one.
+   */
+  static #isMemo(code: string, name: string): boolean {
+    const n = ImportGraph.#escape(name);
+    return new RegExp(
+      `if\\s*\\(\\s*${n}\\s*(?:!==?\\s*(?:null|undefined)\\s*)?\\)\\s*return\\s+${n}\\b|(?<![\\w$.])${n}\\s*\\?\\?=`,
+    ).test(code);
   }
 
   /** The lines at brace depth 0 (rough: braces in strings count). */

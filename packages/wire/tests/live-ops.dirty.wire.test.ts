@@ -41,6 +41,13 @@
  * merge behind it waits behind it (8); an Api's surface and a widely
  * imported mixin each need a reboot, and say why (10).
  *
+ * W7 — packs (the follow harness again): a row's words land and `look`
+ * reads them, and only that pack syncs (9); a row an author edited live is
+ * held when master changes it, and the PM's `update` names it; a row the
+ * pack deletes with one instance in B's hands and one on the plaza's
+ * ground: B keeps it, the merge is listed as waiting on what people keep,
+ * and the one on the ground is gone (9c).
+ *
  * Run (after `reset:db`): `WIRE_BOOT=1 WIRE_PORT=<port> WIRE_BOOT_TIMEOUT=2400000
  * npx vitest run tests/live-ops.dirty.wire.test.ts`.
  */
@@ -82,13 +89,15 @@ import {
   headReaches,
   textAtHead,
   dropLiveEdit,
+  PLAZA,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   'writes boot and stop rows to update_events, which a reset keeps; W2 re-keys the archive and writes ' +
   'archive_events rows, which a reset never takes; W3 seats a Prime Minister and reboots the world; W6 ' +
-  'follows staged merges, which reload code into the running world';
+  'follows staged merges, which reload code into the running world; W7 lands drive rows in test-fixtures, ' +
+  'edits one live and leaves one waiting on what a player keeps';
 
 declareFile({
   file: 'live-ops.dirty.wire.test.ts',
@@ -668,4 +677,143 @@ suite('live ops — W6: the box follows master', () => {
     expect(applyRow(9706)).toMatchObject({ outcome: 'waiting', need: 'restart', cause: 'raised' });
     moveFollowTo(base);
   }, 600_000);
+});
+
+/* ─────────────────────────────── W7 — packs ─────────────────────────────── */
+
+/** The drive's three rows, landed by the first staged merge (test-fixtures, under the testbed). */
+const DRIVE_ROWS = 'packages/content/test-fixtures/content/world/testbed/thing/drive';
+const TOKEN = (name: string): string => `/world/testbed/thing/drive/token-${name}`;
+const tokenRow = (name: string, words: string): string =>
+  [
+    `# A drive's token (live-ops W7) — staged on the followed branch only.`,
+    'class: /platform/thing/Good',
+    'data:',
+    `  shortDescription: token ${name}`,
+    `  keywords: [token, ${name}]`,
+    `  longDescription: ${words}`,
+    '  _materialPath: /stuff/idea/material/wood/oak',
+    '  mass: 0.1',
+    '',
+  ].join('\n');
+
+suite('live ops — W7: a sync never destroys what somebody keeps', () => {
+  let PM: Session;
+  let B: Session;
+  let W: Session;
+
+  beforeAll(async () => {
+    await startFollowing({ intervalS: 3 });
+    PM = await Session.open(uniqueHandle('lo-pm7'), { offices: ['prime-minister'], startLocation: HALL });
+    B = await Session.open(uniqueHandle('lo-b7'), { startLocation: PLAZA });
+    W = await standIn(PLAZA, 'lo-w7', { wizard: true, committees: [TESTBED] });
+  }, 2_400_000);
+
+  afterAll(() => {
+    stopFollowing();
+    for (const s of [PM, B, W]) s?.close();
+  });
+
+  async function pmSays(re: RegExp, ms = LOOK_MS): Promise<string> {
+    const deadline = Date.now() + ms;
+    for (;;) {
+      const out = await said(await PM.cmd('update'));
+      if (re.test(out)) return out;
+      if (Date.now() > deadline) throw new Error(`the PM's update never said ${re} — it said:\n${out}`);
+      await new Promise((r) => setTimeout(r, 2_000));
+    }
+  }
+
+  /** A command's own answer, with any earlier prose drained first. */
+  async function fresh(s: Session, line: string): Promise<string> {
+    await s.drainProse();
+    return said(await s.cmd(line));
+  }
+
+  const applyRow = (iid: number): Row | undefined =>
+    (storedRows('update_events', { kind: 'apply', iid }) as Row[]).sort((a, b) => a.at - b.at).at(-1);
+  const appliedAt = (packId: string): string =>
+    String((storedRows('pack_installs', { packId })[0] as { appliedAt?: string } | undefined)?.appliedAt ?? '');
+
+  /** Edit a row live through the CMS — the REST surface an author saves a row with. */
+  async function editLive(s: Session, path: string, words: string): Promise<void> {
+    const base = SERVER_URL();
+    const headers = { cookie: s.cookie };
+    const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+    const read = (await (
+      await fetch(`${base}/api/cms/read?backend=content&path=${encodeURIComponent(path)}`, { headers })
+    ).json()) as { content?: string; body?: string; version?: string };
+    const row = JSON.parse(read.content ?? read.body ?? '{}') as Record<string, unknown>;
+    const data = (row.data ?? row) as Record<string, unknown>;
+    data.longDescription = words;
+    const res = await fetch(`${base}/api/cms/write`, {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
+      body: JSON.stringify({ backend: 'content', path, body: JSON.stringify(row), version: read.version }),
+    });
+    expect(res.status, `the CMS took the row: ${await res.clone().text()}`).toBe(200);
+  }
+
+  it("9 · a row's words land: the live instance reads them, and only that pack syncs", async () => {
+    const rows = stageMerge({
+      iid: 9710,
+      title: 'drive tokens',
+      changes: ['note', 'cup', 'mug'].map((n) => ({ path: `${DRIVE_ROWS}/token-${n}.yaml`, text: tokenRow(n, `A plain ${n}.`) })),
+    });
+    await headReaches(rows, LOOK_MS);
+    await pmSays(/^Live: !9710 drive tokens\.$/m);
+
+    await hand(PM, TOKEN('note'));
+    expect(await said(await PM.cmd('look note'))).toMatch(/A plain note\./);
+    const platformAt = appliedAt('platform');
+    const fixturesAt = appliedAt('test-fixtures');
+    const words = stageMerge({
+      iid: 9711,
+      title: "the note's words",
+      changes: [{ path: `${DRIVE_ROWS}/token-note.yaml`, text: tokenRow('note', 'A slip of card that says the box followed master.') }],
+    });
+    const took = await headReaches(words, LOOK_MS);
+    console.log(`live-ops W7: !9711 reached HEAD ${took} ms after it landed`);
+    await pmSays(/^Live: !9711 the note's words\.$/m);
+    expect(await said(await PM.cmd('look note'))).toMatch(/A slip of card that says the box followed master\./);
+    expect(appliedAt('test-fixtures'), 'the pack whose rows changed synced').not.toBe(fixturesAt);
+    expect(appliedAt('platform'), 'no other pack synced').toBe(platformAt);
+    expect(applyRow(9711)).toMatchObject({ outcome: 'applied', need: 'content' });
+  }, 300_000);
+
+  it('9c · a row edited live is held, and named; a deleted row B keeps waits, and the one nobody keeps is gone', async () => {
+    // An author edits the cup live (the CMS asks the title of the cup in
+    // their hands); then master changes it too.
+    await hand(W, TOKEN('cup'));
+    await editLive(W, TOKEN('cup'), 'A cup an author changed on the box.');
+    const held = stageMerge({
+      iid: 9712,
+      title: 'the cup changes',
+      changes: [{ path: `${DRIVE_ROWS}/token-cup.yaml`, text: tokenRow('cup', 'A cup as master has it.') }],
+    });
+    await headReaches(held, LOOK_MS);
+    await pmSays(/^Content: !9712 applied; 1 row held — edited live \(pack status test-fixtures\)\.$/m);
+    expect(applyRow(9712)).toMatchObject({ outcome: 'applied', held: `test-fixtures:${TOKEN('cup')}` });
+    expect(await fresh(W, 'look cup'), 'the live edit stands').toMatch(/A cup an author changed on the box\./);
+
+    // A mug in B's hands, and one on the plaza's ground, which keeps nothing.
+    await hand(B, TOKEN('mug'));
+    await hand(W, TOKEN('mug'));
+    expectOk(await W.cmd('drop mug'));
+    // B looks: W has just looked at the cup, and a bare look after it reads the cup again.
+    const plaza = await fresh(B, 'look');
+    expect(plaza, 'the plaza keeps nothing').toMatch(/Not kept/);
+    expect(plaza, 'the mug is on the ground').toMatch(/token mug/);
+
+    const gone = stageMerge({ iid: 9713, title: 'the mug goes', changes: [{ path: `${DRIVE_ROWS}/token-mug.yaml`, text: null }] });
+    await headReaches(gone, LOOK_MS);
+    await pmSays(/^Waiting: !9713 deletes the token mug row; 1 is in people's keeping — needs a migration or a content reset\.$/m);
+    expect(applyRow(9713)).toMatchObject({ outcome: 'applied', kept: 1 });
+    expect(await fresh(B, 'inventory'), 'B keeps it').toMatch(/token mug/);
+    expect(await fresh(B, 'look'), 'the one nobody kept is gone').not.toMatch(/token mug/);
+    expect(storedRows('content', { path: TOKEN('mug') }), 'the row stays while it is kept').toHaveLength(1);
+    const status = await fresh(PM, 'pack status test-fixtures');
+    expect(status).toContain(`${TOKEN('mug')} — deleted-vs-kept: 1 in somebody's keeping`);
+    expect(status).toContain(`${TOKEN('cup')} — both-changed`);
+  }, 300_000);
 });

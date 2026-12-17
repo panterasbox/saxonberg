@@ -321,7 +321,7 @@ export class AppLogic extends ApiLogic {
     let follow: UpdateStatus['follow'] = null;
     if ((await this.seatedPrimeMinister()) !== null) {
       const { MasterFollower } = await import('../../../../backend/MasterFollower');
-      follow = MasterFollower.get().status();
+      follow = await MasterFollower.get().status();
     }
     return {
       version,

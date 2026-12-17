@@ -247,12 +247,20 @@ export interface PackConflict {
     | 'deleted-vs-edited'
     | 'deleted-vs-extended'
     | 'wiki-cas'
-    | 'title';
+    | 'title'
+    | 'deleted-vs-kept';
   /**
    * A human sentence the reason alone cannot carry — today, which rows
    * still extend a parent the pack wanted to reap.
    */
   detail?: string;
+  /**
+   * ⭐ `deleted-vs-kept` only (live-ops D13): how many instances of the row
+   * the pack deleted are in somebody's keeping — live and kept
+   * (`isKept()`), or in the record of a host that is not loaded. Absent
+   * on every other conflict.
+   */
+  kept?: number;
 }
 
 /**

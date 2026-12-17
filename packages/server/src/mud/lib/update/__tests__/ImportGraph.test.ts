@@ -5,6 +5,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
 import { ImportGraph } from '../ImportGraph';
 
 const MUD = '/repo/packages/server/src/mud';
@@ -45,6 +47,16 @@ const TREE = new Map<string, string>([
   [`${MUD}/api/foo-bar.ts`, `import { FooBarLogic } from '../platform/idea/api/FooBarLogic';\nimport { Other } from '../platform/idea/api/OtherLogic';\n`],
   [`${MUD}/platform/idea/api/FooBarLogic.ts`, `let cached = null;\nexport class FooBarLogic {}\n`],
   [`${MUD}/platform/idea/api/OtherLogic.ts`, `export class Other {}\n`],
+  // A logic file that only re-finds (a memo guard, both spellings), and one
+  // that keeps a hook wired in at boot.
+  [
+    `${MUD}/platform/idea/api/MemoLogic.ts`,
+    `let registryRef: object | null = null;\nlet engine: object | null = null;\nfunction reg() { if (registryRef) return registryRef; registryRef = {}; return registryRef; }\nfunction eng() { return engine ??= {}; }\nexport class MemoLogic { a() { return [reg(), eng()]; } }\n`,
+  ],
+  [
+    `${MUD}/platform/idea/api/HookLogic.ts`,
+    `let hook: (() => void) | null = null;\nexport class HookLogic { wire(h: () => void) { hook = h; } fire() { if (!hook) return; hook(); } }\n`,
+  ],
   // State: a module-level let; a const Map written later; a static Map written;
   // a const array never written (stateless).
   [`${MUD}/lib/s/Counter.ts`, `let n = 0;\nexport function bump() { n++; }\n`],
@@ -133,9 +145,22 @@ describe('ImportGraph — D17 check 3, state of its own', () => {
     expect(graph.stateOf(`${MUD}/lib/s/StaticReg.ts`)).toEqual(['static #all written']);
   });
 
-  it('reads a constant table never written as stateless, and exempts a logic file', () => {
+  it('reads a constant table never written as stateless', () => {
     expect(graph.stateOf(`${MUD}/lib/s/Table.ts`)).toEqual([]);
-    expect(graph.stateOf(`${MUD}/platform/idea/api/FooBarLogic.ts`)).toEqual([]);
+  });
+
+  it('⭐ reads a logic file too (W7): a memo re-finds; anything else it keeps is state', () => {
+    expect(graph.stateOf(`${MUD}/platform/idea/api/MemoLogic.ts`)).toEqual([]);
+    expect(graph.stateOf(`${MUD}/platform/idea/api/HookLogic.ts`)).toEqual(['let hook']);
+    expect(graph.stateOf(`${MUD}/platform/idea/api/FooBarLogic.ts`)).toEqual(['let cached']);
+  });
+
+  it('⭐ the real logic singletons that keep state read as state', () => {
+    const files = ['ContainmentLogic', 'CommandLogic', 'PackLogic', 'StandingLogic', 'ConsumerLogic'].map((n) =>
+      fileURLToPath(new URL(`../../../platform/idea/api/${n}.ts`, import.meta.url)),
+    );
+    const real = new ImportGraph(new Map(files.map((f) => [f, readFileSync(f, 'utf8')])), { mudRoot: MUD, packages: new Map() });
+    for (const f of files) expect(real.stateOf(f), f).not.toEqual([]);
   });
 });
 

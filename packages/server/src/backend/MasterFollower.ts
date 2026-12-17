@@ -43,7 +43,7 @@ import { GitApi, type FollowedMerge } from '../mud/api/git';
 import { HotReloadApi } from '../mud/api/hot-reload';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { StuffApi } from '../mud/api/stuff';
-import { PackApi } from '../mud/api/pack';
+import { PackApi, type PackConflict } from '../mud/api/pack';
 import { SubscriptionApi } from '../mud/api/subscription';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import { BuildVersion } from '../mud/lib/update/BuildVersion';
@@ -67,6 +67,26 @@ export interface SourceScan {
   layout: SourceLayout;
   repoRoot: string;
 }
+
+/** A row of a pack, as a sync's conflict names it. */
+interface RowAt {
+  pack: string;
+  path: string;
+}
+
+/** What one applied merge's syncs held, and the deletes they left waiting on what is kept. */
+interface ContentNote {
+  merge: MergeLine;
+  held: RowAt[];
+  keeping: RowAt[];
+}
+
+/** The conflicts that are a row somebody edited live, held against the pack. */
+const EDITED_LIVE: ReadonlySet<PackConflict['reason']> = new Set<PackConflict['reason']>([
+  'both-changed',
+  'deleted-vs-edited',
+  'wiki-cas',
+]);
 
 /** The follower's picture of what waits, rebuilt at every look. */
 interface Waiting {
@@ -96,6 +116,8 @@ export class MasterFollower {
   private stoppedAt: string | null = null;
   /** `<sha>:<outcome>` already on the ledger this process — a waiting merge is written once. */
   private readonly recorded = new Set<string>();
+  /** What each applied content merge's syncs held or left waiting (W7) — read again at `status`. */
+  private contentNotes: ContentNote[] = [];
 
   private constructor() {}
 
@@ -156,8 +178,13 @@ export class MasterFollower {
     console.info(`MasterFollower: following ${ref} — a look every ${Math.round(intervalMs / 1000)} s`);
   }
 
-  /** What the follower knows, as the Prime Minister reads it in `update`. */
-  public status(): FollowStatus {
+  /**
+   * What the follower knows, as the Prime Minister reads it in `update`.
+   * The content lines are read again from the packs' records each time: a
+   * row resolved since (`pack resolve`, a sync that found nobody keeping
+   * it any more) drops out of them.
+   */
+  public async status(): Promise<FollowStatus> {
     if (this.ref === null) {
       return {
         ref: null,
@@ -168,15 +195,56 @@ export class MasterFollower {
         held: null,
         needsReboot: null,
         behind: null,
+        content: [],
+        keeping: [],
       };
     }
+    const { content, keeping } = await this.contentLines();
     return {
       ref: this.ref,
       refusal: this.refusal,
       appliedAtReboot: [...this.appliedAtReboot],
       live: [...this.live],
       ...this.waiting,
+      content,
+      keeping,
     };
+  }
+
+  /** The notes as they stand now: each held row still held, each waiting delete still waiting. */
+  private async contentLines(): Promise<Pick<FollowStatus, 'content' | 'keeping'>> {
+    const open = new Map<string, Map<string, PackConflict>>();
+    const conflictsOf = async (pack: string): Promise<Map<string, PackConflict>> => {
+      let byPath = open.get(pack);
+      if (byPath === undefined) {
+        const [report] = await PackApi.status(pack);
+        byPath = new Map((report?.record?.conflicts ?? []).map((c) => [c.path, c]));
+        open.set(pack, byPath);
+      }
+      return byPath;
+    };
+    const content: FollowStatus['content'] = [];
+    const keeping: FollowStatus['keeping'] = [];
+    for (const note of this.contentNotes) {
+      const held: RowAt[] = [];
+      for (const r of note.held) {
+        const c = (await conflictsOf(r.pack)).get(r.path);
+        if (c !== undefined && EDITED_LIVE.has(c.reason)) held.push(r);
+      }
+      if (held.length > 0) {
+        content.push({ merge: note.merge, held: held.length, packs: [...new Set(held.map((r) => r.pack))] });
+      }
+      const rows: string[] = [];
+      let kept = 0;
+      for (const r of note.keeping) {
+        const c = (await conflictsOf(r.pack)).get(r.path);
+        if (c === undefined || c.reason !== 'deleted-vs-kept') continue;
+        rows.push(r.path);
+        kept += c.kept ?? 0;
+      }
+      if (rows.length > 0) keeping.push({ merge: note.merge, rows, kept });
+    }
+    return { content, keeping };
   }
 
   /**
@@ -305,15 +373,21 @@ export class MasterFollower {
         await this.recordOnce(merge, 'failed', need, { error: error.slice(0, 500) });
         continue;
       }
-      const error = await this.afterReload(need);
+      const after = await this.afterReload(need);
       head = merge.sha;
       sources = tree;
       await this.build();
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.build, null);
       this.live.push({ ...line, need: need.need, reloaded });
+      if (after.held.length + after.keeping.length > 0) {
+        this.contentNotes.push({ merge: line, held: after.held, keeping: after.keeping.map(({ pack, path }) => ({ pack, path })) });
+      }
+      const kept = after.keeping.reduce((n, r) => n + r.kept, 0);
       await this.recordOnce(merge, 'applied', need, {
         reloaded,
-        ...(error ? { error } : {}),
+        ...(after.held.length > 0 ? { held: after.held.map((r) => `${r.pack}:${r.path}`).join(', ').slice(0, 500) } : {}),
+        ...(kept > 0 ? { kept } : {}),
+        ...(after.error ? { error: after.error } : {}),
       });
       console.info(
         `MasterFollower: ${MasterFollower.words(line)} is live (${need.need}` +
@@ -328,8 +402,14 @@ export class MasterFollower {
    * the hook manifest once if a hook is in it, and sync every pack whose
    * rows the merge changed — and only those. A failure here is named on the
    * row; the code is already live.
+   *
+   * ⭐ Each sync's own word on what it would not do (W7): the rows it held
+   * because somebody edited them live (a conflict the sync opened), and the
+   * rows whose delete waits on what somebody keeps (D13) — read off the
+   * pack's record before and after, so a conflict already open is not this
+   * merge's.
    */
-  private async afterReload(need: DeployNeed): Promise<string | null> {
+  private async afterReload(need: DeployNeed): Promise<{ error: string | null; held: RowAt[]; keeping: (RowAt & { kept: number })[] }> {
     const problems: string[] = [];
     for (const file of need.reloadSet) {
       const logic = /\/mud\/platform\/idea\/api\/([A-Za-z]+)Logic\.ts$/.exec(file);
@@ -341,14 +421,24 @@ export class MasterFollower {
     if (need.reloadSet.some((f) => /\/mud\/platform\/idea\/hooks\//.test(f))) {
       await HotReloadApi.reloadHookManifest();
     }
+    const held: RowAt[] = [];
+    const keeping: (RowAt & { kept: number })[] = [];
+    const openOf = async (pack: string): Promise<PackConflict[]> =>
+      (await PackApi.status(pack))[0]?.record?.conflicts ?? [];
     for (const pack of need.packs) {
       try {
+        const before = new Set((await openOf(pack)).map((c) => `${c.path}\u0000${c.reason}`));
         await PackApi.sync(pack);
+        for (const c of await openOf(pack)) {
+          if (before.has(`${c.path}\u0000${c.reason}`)) continue;
+          if (EDITED_LIVE.has(c.reason)) held.push({ pack, path: c.path });
+          else if (c.reason === 'deleted-vs-kept') keeping.push({ pack, path: c.path, kept: c.kept ?? 0 });
+        }
       } catch (err) {
         problems.push(`${pack}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
-    return problems.length > 0 ? problems.join('; ').slice(0, 500) : null;
+    return { error: problems.length > 0 ? problems.join('; ').slice(0, 500) : null, held, keeping };
   }
 
   /** Append an `apply` row once per merge and outcome in this process. */
@@ -356,7 +446,7 @@ export class MasterFollower {
     merge: FollowedMerge,
     outcome: 'applied' | 'waiting' | 'held' | 'failed',
     need: DeployNeed,
-    extra: { reloaded?: number; reaches?: number; held?: string; error?: string },
+    extra: { reloaded?: number; reaches?: number; held?: string; kept?: number; error?: string },
   ): Promise<void> {
     const key = `${merge.sha}:${outcome}`;
     if (this.recorded.has(key)) return;
