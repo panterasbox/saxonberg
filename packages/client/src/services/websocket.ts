@@ -807,11 +807,15 @@ class WebSocketClient {
     console.info("WebSocketClient: Connection established:", payload);
     // ⭐ The first connection after a reboot (or the page a reboot's
     // self-refresh loaded) — read before the store forgets it.
-    const afterReboot = this.rebootMode || this.takeBackNote();
+    const rebooted = this.rebootMode;
+    const afterReboot = this.takeBackNote() || rebooted;
     this.rebootMode = false;
     useStore.getState().setConnected(payload);
     const build = payload.build ?? null;
-    if (afterReboot && newerClient(build, this.bundleBuild) !== null) {
+    // ⚠ Only from reboot mode, never from the page the refresh loaded: a
+    // page that still is not the served build (a cached bundle, a dev
+    // server) would otherwise reload itself forever (the walk found it).
+    if (rebooted && newerClient(build, this.bundleBuild) !== null) {
       // The player was already waiting: a newer client loads by itself,
       // and the next page says the world is back.
       this.leaveBackNote();

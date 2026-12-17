@@ -179,6 +179,20 @@ describe("coming back", () => {
     expect(notices()).toEqual([]);
   });
 
+  it("⚠ a refreshed page that is still not the served client never refreshes again", () => {
+    useStore.getState().setBuildState(ZERO);
+    openThenClose();
+    p().ws = new MockWebSocket();
+    p().handleConnectionEstablished(established({ ...UP, client: "bbb" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    // The new page loaded the old bundle again (a cached page, a dev server).
+    useStore.setState({ frames: [] });
+    p().handleConnectionEstablished(established({ ...UP, client: "bbb" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(notices()).toEqual(["The world is back. Saxonberg 2026.51 · alpha.", NEWER_CLIENT_LINE]);
+  });
+
   it("⚠ an ordinary reconnect is not a reboot: no line, no refresh", () => {
     useStore.getState().setBuildState(UP);
     openThenClose();
