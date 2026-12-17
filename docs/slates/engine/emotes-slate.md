@@ -187,7 +187,7 @@ trusting a denylist.
 
 *Shipped: `emote.yaml` → `EmoteController`; `:` / `;` prefixes via `detectEmotePrefix` in `msh`, falling back to free-form on a catalog miss → [emotes.md § Dispatch paths](../../subsystems/emotes.md) (b), (c).*
 
-### ⭐⭐⭐ Reversal: emotes leave the verb space; the sigil decides **[DECIDED 2026-11-08 — the owner]** — UNBUILT
+### ⭐⭐⭐ Reversal: emotes leave the verb space; the sigil decides **[DECIDED 2026-11-08 — the owner]** — BUILT 2026-12-17 (species build, MR !889) → [emotes.md § Dispatch paths](../../subsystems/emotes.md)
 
 The owner: *"I'm reconsidering … the whole emotes as their own verbs thing. I just think
 it's gonna create a little too much confusion with our actual active verb space."* And

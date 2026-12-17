@@ -1,0 +1,7 @@
+# `point <creature>` with nothing to tell (species W6, the 2026-12-17
+# ruling): a creature you can neither name nor tell the kind of, or a
+# person (who is introduced, never pointed out). Introduce's words.
+facts:
+  subject: thing
+says: "You don't know {{ subject }} well enough to point them out."
+topic: act.deed

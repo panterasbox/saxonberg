@@ -8,7 +8,8 @@
  * true of it. This drive walks what a person meets of that: char-gen's
  * eight, a troll's body, the lounge's orc and dwarf, an everyday animal
  * named outright, a rare one (the lambret) named only as far as the viewer
- * can tell it — told, taught, unlit — and the telling passed on; the label;
+ * can tell it — told, taught, unlit — and the telling passed on (`point`,
+ * never `introduce`: that is for people); the label;
  * the channel that never names a species and introduces you by default; the
  * strangers rule a channel introduction does not lift; an elf's ears; a
  * construct that neither sleeps nor tastes; the cull and the defeat; the
@@ -342,7 +343,7 @@ suite('5–9 · a creature named only as far as you can tell it', () => {
     told = await person('told', HALL);
     toldHandle = told.handle;
     expect(await read(told, 'look cat')).toMatch(/something like a cat/);
-    const said = breaks('6') ? '"That\'s Pilot — he\'s a lambret."' : await read(teller, 'introduce cat');
+    const said = breaks('6') ? '"That\'s Pilot — he\'s a lambret."' : await read(teller, 'point cat');
     note(`6: the teller → ${said}`);
     expect(said).toMatch(/"That's Pilot — he's a lambret\."/);
     const after = await read(told, 'look cat');
@@ -351,22 +352,37 @@ suite('5–9 · a creature named only as far as you can tell it', () => {
     teller.close();
   }, 180_000);
 
-  it('6b · the told player tells a second newcomer, who reads *Pilot, a lambret*; a label reads for a third [player]', async () => {
+  it('6b · the told player points the cat out to a second newcomer, who reads *Pilot, a lambret*; a label reads for a third [player]', async () => {
     const second = await person('second', HALL);
     expect(await read(second, 'look cat')).toMatch(/something like a cat/);
+    // The second gives their name, so the told player can address them.
+    expectOk(await second.cmd('introduce'));
     second.clearCaptures();
-    const said = await read(told, 'introduce cat');
-    note(`6b: introduce cat → ${said}`);
+    const said = await read(told, `point cat --to ${second.handle}`);
+    note(`6b: point cat --to ${second.handle} → ${said}`);
     expect(said).toMatch(/You point to .*"That's Pilot — he's a lambret\."/);
     expect(await until(async () => /That's Pilot — he's a lambret/.test(frames(second)), 10_000)).toBe(true);
     note(`6b: the second heard → ${frames(second).slice(0, 300)}`);
     const now = await read(second, 'look cat');
     expect(now).toMatch(/Pilot, a lambret/);
+    // ⭐ Introducing is for people (the 2026-12-17 ruling): a creature is pointed out.
+    const notCat = await read(told, 'introduce cat');
+    note(`6b: introduce cat → ${notCat}`);
+    expect(notCat).toMatch(/isn't a person/);
+    // The `;point` emote is the catalog's word, not the verb: the sigil decides.
+    second.clearCaptures();
+    const pointed = await read(told, `;point ${second.handle}`);
+    note(`6b: ;point ${second.handle} → ${pointed}`);
+    expect(pointed).toMatch(/You point at /);
+    expect(await until(async () => /points at you\./.test(frames(second)), 10_000)).toBe(true);
     // The label: a juniper (staged), labelled *rose* by the told player; a third reads the label.
     await cloneAt(HALL, JUNIPER);
     const labelled = await read(told, 'label bush rose');
     note(`6b: label bush rose → ${labelled}`);
     expect(labelled).toMatch(/rose/);
+    const notRose = await read(told, 'introduce rose');
+    note(`6b: introduce rose → ${notRose}`);
+    expect(notRose).toMatch(/isn't a person/);
     const third = await person('third', HALL);
     const seen = await read(third, 'look rose');
     note(`6b: a third, look rose → ${seen.slice(0, 200)}`);

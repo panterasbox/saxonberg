@@ -12,7 +12,7 @@ import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
  *    page says *Homo robustus*;
  * 4. an everyday animal (a cat, staged) is named outright;
  * 6b. Pilot the lambret reads *something like a cat* to a newcomer until a
- *    player who knows tells them (`introduce cat`); a juniper labelled *rose*
+ *    player who knows points it out (`point pilot`); a juniper labelled *rose*
  *    reads *rose*;
  * 10b. a plain channel post names its poster to a reader who never met them;
  * 15. the porter's card shows no picture and a **troll** chip, and the chip
@@ -139,7 +139,7 @@ test.describe('species — walked', () => {
       await sayAwaiting(wiz.page, 'clone /stuff/agent/pilot --here', /cloned/);
       await lookFor(me.page, 'pilot', /Pilot, something like a cat/);
       await sayAwaiting(wiz.page, 'testharness competence me natural-history competent', /natural-history/);
-      const told = await sayAwaiting(wiz.page, 'introduce pilot', /That's Pilot — he's a lambret\./);
+      const told = await sayAwaiting(wiz.page, 'point pilot', /That's Pilot — he's a lambret\./);
       console.log(`walk 6b: the teller → ${told.trim().slice(0, 160)}`);
       await hears(me.page, /That's Pilot — he's a lambret\./);
       const now = await lookFor(me.page, 'pilot', /Pilot, a lambret/);

@@ -202,7 +202,7 @@ pattern, not a new surface.
 | `OrganismMixin` (every organism) | `isPerson(): boolean` | N4 |
 | `FieldMarkedMixin` (Species base, Clade) | `getFolkName()`, `getMarks()`, setters | N5 |
 | `BeliefStoreMixin` (Character, KeptAnimal) | `learnIdentityOf(subject, name, opts?: { learned, toldBy, believedKind })`; `metInPerson(subject)` | one sink, widened; the *strangers* rule asks `metInPerson` |
-| `SoulMixin` (Character) | `introduceOnChannel(readers)`; `tellOf(subject)` (what this body believes a living thing is, said aloud) | the mixin decides; `IntroduceController` stays IO |
+| `SoulMixin` (Character) | `introduceOnChannel(readers)`; `introduceOther(person)`; `pointOut(creature)` (what this body believes a creature is, said aloud — the 2026-12-17 ruling) | the mixin decides; `IntroduceController` / `PointController` stay IO |
 | `DispositionedMixin` (**moves to `Actor`**, P2 flag F1) | `seedSpeciesTemperament()` | N14 |
 | `LabelledMixin` (**widens to every Thing**, P2 flag F2) | none | the verb is unchanged |
 | `Stuff` | `rungFor(viewer): RungRead` beside `describeFor` (forwards to the face) | the client chip and the page link need the rung, not only its words |
@@ -259,7 +259,7 @@ species rung of `handlePhrase` · rows `semiorcus`, `semieldarinus`, and `mk-iv`
 
 | sheet row | view · controller | change |
 |---|---|---|
-| `introduce <creature or plant>` | `cmd/social/people/introduce.yaml` · `IntroduceController` | the `subject` arg's `requires:` widens from `class:Agent` to any organism the actor can perceive; the controller calls `actor.tellOf(subject)` or `introduceSelf` and renders; **nothing decided in the controller** |
+| `point <creature>` (ruled 2026-12-17; was `introduce <creature or plant>`) | `cmd/perception/point.yaml` · `PointController` | the `subject` arg `requires: SensorMixin`; the controller calls `actor.pointOut(subject)` and renders; `introduce` stays `class:Agent`; **nothing decided in the controller** |
 | `label <plant or thing> <text>` | `cmd/inventory/label.yaml` · `LabelController` | view unchanged; the arg's mixin requirement is met by every Thing (F2) |
 | `look`, the room list | `LookController` (the perceive chokepoint) | after rendering, one call `actor.noteSeen(targets)` on `BeliefStoreMixin` (encounters, the exercise); naming itself is `describeFor`'s |
 | `listen` · `feel` · `taste` | `ListenController`, `FeelController`, `TasteController` | each asks the body (`hearingThresholdDb()`, `touchAcuity()`, the palate read) which asks its species' `Senses`; a body whose kind lacks the channel refuses with a reason row (`taste` on a constructed body) |
@@ -721,6 +721,12 @@ familiarity setting is read once; the viewer's encounters stay fresh. Outside a 
 In a frame every group is at or under the merge-base (the memo also dedups recognition the merge-base repeated per
 form). ⚠ Outside a frame (chips, keyword matching call `describeFor` one at a time) animals stay ≈ +40–65 % and
 unfamiliar creatures ≈ 6× — the look-alike scan resolves the realm's ~90 paths per read; a finding, not fixed.
+⭐ **Owner rulings 2026-12-17 (review):** (A) `introduce` is people only again (`requires: class:Agent`;
+`SoulMixin.introduceOther`, which refuses an animal `introduce-not-a-person`); (B) telling what a creature is, is the new
+innate verb `point <creature> [--to <person>]` (perception; `SoulMixin.pointOut`, subject `requires: SensorMixin` — *the
+rose isn't a creature*; only persons learn; refusal `point-not-known`) — two verbs, one `told` sink; (C) the emote
+reversal built (emotes-slate): `;word` = catalog only, `:text`/`emote text` = free-form, a bare word is never an emote, a
+`;` miss refuses `emote-unknown`; (D) a `;point` emote row in the expression pack.
 
 **W7 — the image's data and the client** (D18). `MediaAsset` fields + `ImageRecipe`; the backfill; the projection;
 `InspectionBody.tsx` — own portrait, or none and a chip (`rungFor`'s folk name) that sends `wiki <slug>`; the wiki pages
@@ -999,7 +1005,7 @@ The rulings, binding on the build (the questions as raised follow, for the recor
 **Walk** (`e2e/tests/species-walk.spec.ts`; vite on 5173 against the world on 2014). Run once, then the two red stations again: **3 of 4 stations green.**
 - Green:
   - 1: the picker shows the eight and no half species.
-  - 2–4 + 6b: `look me` → *a human*; `wiki dwarf` → *Homo robustus*; a thin cat named outright; Pilot *something like a cat* until the founder's `introduce pilot` (*"That's Pilot — he's a lambret."*), then *Pilot, a lambret*; the label → *rose*.
+  - 2–4 + 6b: `look me` → *a human*; `wiki dwarf` → *Homo robustus*; a thin cat named outright; Pilot *something like a cat* until the founder's `point pilot` (*"That's Pilot — he's a lambret."*), then *Pilot, a lambret*; the label → *rose*.
   - 10b: `[ch] <poster> : Is the bar open?`.
 - Station 15:
   - Green: the porter's card has no picture and a **troll** chip, and the chip opens the troll page.

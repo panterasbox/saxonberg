@@ -1224,6 +1224,8 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
    * right kind of thing" tells nobody who to go and find.
    */
   OrganismMixin: "{} isn't a body you can measure",
+  // Only a creature's body perceives (`Actor` composes it): `point`'s subject.
+  SensorMixin: "{} isn't a creature",
   BehavedMixin: "{} has nothing to say",
   CastMixin: "{} is a role, not a person",
   PosturedMixin: "you can't change posture on {}",

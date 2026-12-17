@@ -34,6 +34,7 @@ import { Appearance } from '../../../lib/identification/Appearance';
 import { DescriptorBank } from '../../../lib/identification/DescriptorBank';
 import { MagicApi } from '../../../api/magic';
 import { PerceptionApi } from '../../../api/perception';
+import { MessageApi } from '../../../api/message';
 
 
 
@@ -1030,7 +1031,7 @@ function pronounIs(subject: Stuff): string {
 }
 
 /**
- * ⭐ What `teller` says a living thing is (species W6, D15; `SoulMixin.tellOf`):
+ * ⭐ What `teller` says a living thing is (species W6, D15; `SoulMixin.pointOut`):
  * its name is public (G1); its kind is what the TELLER can tell it to — the
  * rung read, or for a tree the read does not reach (a plant) its common
  * name. The floor (*some small animal*) is no kind. A person is not told
@@ -1324,11 +1325,31 @@ export class RecognitionLogic extends ApiLogic {
   }
 
   /**
-   * The `tellingOf` face (species W6; `SoulMixin.tellOf`) — what this
+   * The `tellingOf` face (species W6; `SoulMixin.pointOut`) — what this
    * teller calls a living thing aloud. Same aperture as `rungOf`.
    */
   public tellingOf(teller: Stuff, subject: Stuff): Telling | null {
     return SecurityApi.projectAcross(teller, subject, () => tellingImpl(teller, subject), this);
+  }
+
+  /** The `tellAround` face — see {@link RecognitionFace.tellAround}. */
+  public tellAround(
+    teller: Stuff,
+    subject: Stuff,
+    told: { name: string | null; believedKind: string | null },
+    personsOnly: boolean,
+  ): void {
+    const env = MixinApi.isContainable(teller) ? teller.getContainer() : null;
+    for (const listener of env ? MessageApi.getSensors(env) : []) {
+      if (listener.stuffId === subject.stuffId || listener.stuffId === teller.stuffId) continue;
+      if (!MixinApi.isBeliefStore(listener)) continue;
+      if (personsOnly && !MixinApi.isPersona(listener) && MixinApi.isOrganism(listener) && !listener.isPerson()) continue;
+      listener.learnIdentityOf(subject, told.name, {
+        learned: 'told',
+        toldBy: teller,
+        ...(told.believedKind ? { believedKind: told.believedKind } : {}),
+      });
+    }
   }
 
   /** The `floorOf` face — see {@link RecognitionFace.floorOf}. */

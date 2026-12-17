@@ -142,7 +142,7 @@ clean sweep. Coverage:
 - `smoke.spec.ts` — authenticated visitor lands in the cockpit; a `look`
   round-trips and renders the spawn room.
 - `chargen.spec.ts` — the full new-player creation flow → spawn.
-- `commands.spec.ts` — `say` / `smile` / `inventory` / movement / parse
+- `commands.spec.ts` — `say` / `;smile` / `inventory` / movement / parse
   errors.
 - `comms.spec.ts` — `whisper` (self-loop), `shout`, freeform `emote`.
 - `selfview.spec.ts` — the `score` / `standing` / `chronicle` / `traits`

@@ -12,11 +12,12 @@
  * You can introduce yourself by speech, sign, or gesture; the scene
  * routes by perception, so the controller doesn't gate on speech.
  *
- * ⭐ **IO only** (species W6): yourself is `SoulMixin.introduceSelf`;
- * anyone or anything else — a person you know, a creature, a plant — is
- * `SoulMixin.tellOf`, which says what you believe it is and writes each
- * listener's `told` record through the one `learnIdentityOf` sink. The
- * controller binds, calls one of the two, and renders a refusal.
+ * ⭐ **IO only**: yourself is `SoulMixin.introduceSelf`; a person you
+ * know is `SoulMixin.introduceOther`, which writes each listener's `told`
+ * record through the one `learnIdentityOf` sink. The controller binds,
+ * calls one of the two, and renders a refusal. ⭐ People only (the
+ * 2026-12-17 ruling): who someone IS is social; what a creature is is
+ * knowledge, and that is `point`.
  *
  * Constraints honored:
  *  - **No content hook in the messaging substrate.** The body owns the
@@ -37,7 +38,7 @@ import type { MqlOneResult } from '../../../../../api/mql';
 import { Refusal } from '../../../../../lib/errors';
 
 interface IntroduceModel extends CommandModel {
-  /** Positional: who or what to introduce. Omit ⇒ self. */
+  /** Positional: who to introduce. Omit ⇒ self. */
   subject?: MqlOneResult;
   /** `--to <target>`: the addressed audience (room still hears). */
   audience?: MqlOneResult;
@@ -54,7 +55,7 @@ export default class IntroduceController extends CommandController<IntroduceMode
     if (subject === null || subject.stuffId === actor.stuffId) {
       if (!actor.introduceSelf()) return this.refuse(context, new Refusal('introduce-no-name', {}));
     } else {
-      const answer = actor.tellOf(subject);
+      const answer = actor.introduceOther(subject);
       if (!answer.ok) return this.refuse(context, answer);
     }
 

@@ -172,12 +172,27 @@ sighting). All triggers funnel through it.
   `IntroduceController`): a social act, afforded by `SoulMixin` (on every
   Character), **NOT** `VocalMixin` — you can introduce yourself by speech,
   sign, or gesture, so it's modality-neutral and routes by perception, not
-  earshot. `introduce` (self) or `introduce <subject>` (third-party —
-  requires the actor already recognize the subject). The controller emits
-  a public scene line on `act.deed` and, over the same
-  recipient set (`MessageApi.getSensors(env)`), writes each recipient's
-  record. **No content hook in the messaging substrate** — the controller
-  owns the write.
+  earshot. `introduce` (self, `introduceSelf`) or `introduce <person>`
+  (third-party, `introduceOther` — requires the actor already know the
+  person's name; ⭐ **people only**: an animal is refused
+  `introduce-not-a-person`, even one whose name you know). The body emits
+  a public scene line on `act.deed` and, over the same recipient set
+  (`MessageApi.getSensors(env)`), writes each recipient's record.
+  **No content hook in the messaging substrate** — the body owns the
+  write.
+- ⭐ **`point <creature>`** (`cmd/perception/point.yaml` +
+  `PointController`; species W6, D15, the 2026-12-17 ruling): telling
+  what a creature IS. Introducing a person (who someone is) is social;
+  telling what a creature is, is knowledge — **two verbs, one sink.**
+  `SoulMixin.pointOut` says aloud what the teller believes (the recognition
+  face's `tellingOf`: its name if it has one, its kind at the teller's rung
+  — *"That's Pilot — he's a lambret."*, *"That's a lambret."*, *"That's
+  some kind of lizard."*, *"That's Pilot."*), and every PERSON who
+  perceives the teller holds a `told` record sourced to them
+  (`learnIdentityOf(… { learned: 'told', toldBy, believedKind })`), true or
+  not — an animal with a belief store hears it and learns nothing. The
+  subject binds only a body that perceives (`requires: SensorMixin` — *the
+  rose isn't a creature*); nothing to tell refuses `point-not-known`.
 - **Auto-introduce** (the dialogue build's ambient trigger): the shared
   `SoulMixin.introduceSelf()` runs the same introduce act (scene +
   `learnIdentity` to all in range), gated by

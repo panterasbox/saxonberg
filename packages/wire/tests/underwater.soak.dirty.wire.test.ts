@@ -305,7 +305,7 @@ suite('A · the water place', () => {
     expect(said).toMatch(/bubbles|nobody hears/i);
     // ⚠ Listen FIRST: `listen` drops what arrived before it started.
     const sees = buddy.listen(3_000);
-    expectOk(await diver.cmd('smile'));
+    expectOk(await diver.cmd(';smile'));
     expect(squash(await sees)).toMatch(/smile/i);
     const sit = await diver.cmd('sit');
     expectRefused(sit);

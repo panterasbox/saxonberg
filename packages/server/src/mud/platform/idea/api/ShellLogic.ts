@@ -16,6 +16,7 @@ import {
 import { MixinApi, type AnyConstructor } from "../../../api/mixin";
 import { Mml } from "../../../api/mml";
 import { MudlogApi } from "../../../api/mudlog";
+import msh, { detectEmotePrefix } from "../../../lib/command/parsers/msh";
 import type { SyntheticVarEntry } from "../../../api/shell";
 import type { FormFactor } from "@saxonberg/types";
 
@@ -332,6 +333,13 @@ function buildResultParsed(
     }
     synthSource = step.bodyText + userTailSlice;
   }
+  // ⭐ A body that leads with an emote sigil parses as a typed line does
+  // (msh), so `alias wave ;wave` is the catalog emote (the emote reversal:
+  // muscle memory is the player's own alias).
+  if (detectEmotePrefix(synthSource)) {
+    const typed = msh.parse(synthSource).parsed;
+    if (typed) return typed;
+  }
   // Re-tokenize the synthesized source — fixes up pos/raw cleanly.
   const reparsed = CommandLineApi.parsePipeline(synthSource);
   return reparsed.commands[0]!;
@@ -357,6 +365,8 @@ function expandRecursive(
     return parsed;
   }
 
+  // A `;word` line names the catalog emote; an alias never shadows it.
+  if (parsed.emotePrefixed) return parsed;
   const entry = giver.getAlias(parsed.verb);
   if (!entry) return parsed;
 

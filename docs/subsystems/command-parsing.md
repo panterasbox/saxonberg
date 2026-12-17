@@ -216,7 +216,7 @@ interface ParsedCommand {
   rawTokens: RawToken[];   // verb at index 0 as kind:'word'
   source: string;          // slice of original input this command came from
   start: number;           // byte offset in original input
-  emotePrefixed?: boolean;
+  emotePrefixed?: boolean; // a `;word` catalog emote (emotes.md § Dispatch paths)
   scope?: string;          // `source::verb` — see below
 }
 

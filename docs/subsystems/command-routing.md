@@ -817,9 +817,9 @@ line, and **before validators, binding and the controller**, it asks
 `ExecutionContextApi.getActingAgent()` is set: the view's (or the
 subcommand's) `agents: refused` refuses `agent-refused` (`{ verb }`). It
 reads the **mark on the root**, not the connection, so the bound and script
-paths (`_dispatchBound`) ask it too, and the bare and sigil emote branch in
-`_runChain` asks the `emote` view's answer (a bare emote names its own
-word). See [access-tokens.md](./access-tokens.md) and
+paths (`_dispatchBound`) ask it too, and the `;word` catalog-emote branch
+(`_runCatalogEmote`, taken before any verb is matched) asks the `emote`
+view's answer (it names the emote's own word); a `:text` line IS `emote`. See [access-tokens.md](./access-tokens.md) and
 [command-spec.md § `agents:`](./command-spec.md).
 
 ## Stage 2 — Parsing

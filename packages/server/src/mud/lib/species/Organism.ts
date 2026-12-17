@@ -93,7 +93,7 @@ export interface RungRead {
 
 /**
  * ⭐ What a teller says a living thing (not a person) IS when they point it
- * out (species W6, `SoulMixin.tellOf`) — worked out by the recognition face
+ * out (species W6, `SoulMixin.pointOut`) — worked out by the recognition face
  * at the teller's own read: its `name` if it has one, its kind at the rung
  * the teller can tell (a plant by its common name), and `said`, the line
  * aloud (*That's Pilot — he's a lambret.*). `believedKind` is the node the
@@ -131,6 +131,19 @@ declare module '../stuff/Stuff' {
      * alive, or one the teller has nothing to say of.
      */
     tellingOf(teller: Stuff, subject: Stuff): Telling | null;
+    /**
+     * ⭐ The one belief sink behind both tellings (`introduce <person>`,
+     * `point <creature>` — the 2026-12-17 ruling): everyone who perceives
+     * `teller`, but the subject, holds a `told` record of `subject` sourced
+     * to the teller — true or not. `personsOnly` (a point) passes over an
+     * animal: a creature that hears what a lambret is learns nothing.
+     */
+    tellAround(
+      teller: Stuff,
+      subject: Stuff,
+      told: { name: string | null; believedKind: string | null },
+      personsOnly: boolean,
+    ): void;
     /**
      * ⭐ The floor a living thing that is NOT a person reads at when its
      * kind cannot be told (D12 step 5, G15) — its kingdom's folk name,

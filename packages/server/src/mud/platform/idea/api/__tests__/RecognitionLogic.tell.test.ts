@@ -1,9 +1,11 @@
 /**
- * ⭐⭐ Telling (species W6, D15; G8, G9): `introduce <creature or plant>` says
- * aloud what the TELLER believes it is — its name if it has one, its kind at
- * the teller's rung — and everyone who perceives the teller holds a `told`
- * record sourced to them, true or not. Telling teaches the name, not natural
- * history. A label replaces a plant's name for everyone.
+ * ⭐⭐ Telling (species W6, D15; G8, G9; the 2026-12-17 ruling): `point
+ * <creature>` (`SoulMixin.pointOut`) says aloud what the TELLER believes it
+ * is — its name if it has one, its kind at the teller's rung — and every
+ * person who perceives the teller holds a `told` record sourced to them,
+ * true or not. Telling teaches the name, not natural history. `introduce`
+ * is for people (`introduceOther`) and refuses an animal. A label replaces
+ * a plant's name for everyone.
  */
 
 import '../../../../../test-bootstrap';
@@ -58,6 +60,9 @@ class Person extends SoulMixin(
     this.frames.push(frame);
   }
 }
+
+/** An animal that perceives and remembers — it hears a point, and learns nothing. */
+class Listening extends BeliefStoreMixin(PerceptionMixin(SensorMixin(OrganismMixin(ContainableMixin(Agent))))) {}
 
 /** A living body that is nobody — an animal. */
 class Creature extends PerceptibleMixin(VisibleMixin(OrganismMixin(NamedMixin(ContainableMixin(Agent))))) {}
@@ -167,7 +172,7 @@ describe('telling a creature (G8)', () => {
     const { bobalu, iffy } = bar(pilot);
     expect(pilot.describeFor(iffy)).toBe('Pilot, something like a cat');
 
-    expect(bobalu.tellOf(pilot)).toEqual({ ok: true, facts: undefined });
+    expect(bobalu.pointOut(pilot)).toEqual({ ok: true, facts: undefined });
 
     expect(text(bobalu).join('\n')).toContain('You point to the cat. "That\'s Pilot — he\'s a lambret."');
     expect(text(iffy).join('\n')).toContain('Bobalu points to the cat. "That\'s Pilot — he\'s a lambret."');
@@ -180,7 +185,7 @@ describe('telling a creature (G8)', () => {
   it('an unnamed creature: *That\'s a lambret.*', () => {
     const beast = creature();
     const { bobalu, iffy } = bar(beast);
-    bobalu.tellOf(beast);
+    bobalu.pointOut(beast);
     expect(text(iffy).join('\n')).toContain('Bobalu points to the cat. "That\'s a lambret."');
     expect(beast.describeFor(iffy)).toBe('a lambret');
   });
@@ -188,7 +193,7 @@ describe('telling a creature (G8)', () => {
   it('a teller who reads only the rung says so: *That\'s something like a cat.*', () => {
     const beast = creature();
     const { bobalu } = bar(beast, 'untrained');
-    bobalu.tellOf(beast);
+    bobalu.pointOut(beast);
     expect(text(bobalu).join('\n')).toContain('"That\'s something like a cat."');
   });
 
@@ -196,7 +201,7 @@ describe('telling a creature (G8)', () => {
     const beast = creature();
     const { bobalu, iffy } = bar(beast);
     const exercise = vi.spyOn(iffy, 'recordExercise');
-    bobalu.tellOf(beast);
+    bobalu.pointOut(beast);
     expect(iffy.recall(IDENTIFICATION, P.lambret)).toBeNull();
     expect(exercise).not.toHaveBeenCalled();
   });
@@ -208,14 +213,14 @@ describe('telling a creature (G8)', () => {
       node: `${SP}/ringtail`, folkName: 'a ringtail', phrase: { render: () => 'a ringtail' } as never,
       marks: [], how: 'familiar', mistaken: true,
     });
-    bobalu.tellOf(beast);
+    bobalu.pointOut(beast);
     expect(iffy.recall(RECOGNITION, beast.getIdentityPath()!)?.payload.believedKind).toBe(`${SP}/ringtail`);
   });
 
   it('⭐ a told record survives a restart (read back)', () => {
     const pilot = creature('Pilot', 'male');
     const { bobalu, iffy } = bar(pilot);
-    bobalu.tellOf(pilot);
+    bobalu.pointOut(pilot);
     const saved = iffy.learnedBeliefs().filter((r) => r.realm === RECOGNITION);
     expect(saved).toHaveLength(1);
     const after = person('Iffy');
@@ -237,10 +242,10 @@ describe('telling a plant, and marking it (G8, G9)', () => {
     return b;
   }
 
-  it('⭐ introduce on a plant: *That\'s a rose.*', () => {
+  it('⭐ the telling of a plant (the model; `point` binds creatures only): *That\'s a rose.*', () => {
     const b = bush();
     const { bobalu, iffy } = bar(b);
-    expect(bobalu.tellOf(b).ok).toBe(true);
+    expect(bobalu.pointOut(b).ok).toBe(true);
     expect(text(iffy).join('\n')).toContain('Bobalu points to the bush. "That\'s a rose."');
     expect(iffy.recall(RECOGNITION, b.getIdentityPath()!)?.payload).toMatchObject({ learned: 'told', believedKind: P.rose });
   });
@@ -259,12 +264,39 @@ describe('telling a plant, and marking it (G8, G9)', () => {
   });
 });
 
+describe('two verbs, one sink (the 2026-12-17 ruling)', () => {
+  it('⭐ an animal that hears a point learns nothing; a person does', () => {
+    const pilot = creature('Pilot', 'male');
+    const { room, bobalu, iffy } = bar(pilot);
+    const dog = makeStuffAtPath(() => new Listening(), `/obj/dog-${n++}`);
+    dog.setSpecies(lambret);
+    ContainmentApi.move(dog, room);
+    expect(bobalu.pointOut(pilot).ok).toBe(true);
+    expect(iffy.recall(RECOGNITION, pilot.getIdentityPath()!)?.knownAs).toBe('Pilot');
+    expect(dog.recall(RECOGNITION, pilot.getIdentityPath()!)).toBeNull();
+  });
+
+  it('⭐ introduce refuses an animal — even one whose name you know', () => {
+    const pilot = creature('Pilot', 'male');
+    const { bobalu } = bar(pilot);
+    expect(bobalu.introduceOther(pilot)).toMatchObject({ ok: false, reason: 'introduce-not-a-person' });
+  });
+
+  it('point refuses a person: who someone is, you introduce', () => {
+    const stranger = makeStuffAtPath(() => new Person(), '/v/someone');
+    stranger.setName('Mara');
+    vi.spyOn(MixinApi, 'isPersona').mockImplementation((s: Stuff) => s === stranger);
+    const { bobalu } = bar(stranger);
+    expect(bobalu.pointOut(stranger)).toMatchObject({ ok: false, reason: 'point-not-known' });
+  });
+});
+
 describe('nothing to tell', () => {
   it('refuses a person whose name you do not know', () => {
     const stranger = makeStuffAtPath(() => new Person(), '/v/stranger');
     stranger.setName('Mara');
     vi.spyOn(MixinApi, 'isPersona').mockImplementation((s: Stuff) => s === stranger);
     const { bobalu } = bar(stranger);
-    expect(bobalu.tellOf(stranger)).toMatchObject({ ok: false, reason: 'introduce-not-known' });
+    expect(bobalu.introduceOther(stranger)).toMatchObject({ ok: false, reason: 'introduce-not-known' });
   });
 });

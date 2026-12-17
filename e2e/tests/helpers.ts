@@ -313,7 +313,7 @@ export async function runCommand(page: Page, cmd: string): Promise<void> {
  * dropped while the WebSocket session is still settling, so a single
  * send is racy. Safe for idempotent commands (`look`, `inventory`) and
  * for commands whose effect or echo is stable under a duplicate send
- * (`say`, `smile`, a one-way `north`): once the locator is visible the
+ * (`say`, `;smile`, a one-way `north`): once the locator is visible the
  * retry stops, so a successful first send never sends twice.
  */
 export async function sendUntil(

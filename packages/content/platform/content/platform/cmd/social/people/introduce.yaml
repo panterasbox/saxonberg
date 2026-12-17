@@ -8,10 +8,6 @@ help: |
   once introduced, they learn and remember your name. Name a subject
   to introduce someone else you already know instead of yourself.
 
-  Name an animal or a plant and you tell everyone around you what you
-  believe it is — its name if it has one, and its kind as far as you
-  can tell it. They take your word for it, right or wrong.
-
   The whole room hears an introduction and everyone present learns
   the name. Add `--to <person>` to address it to one individual —
   it's still public, but framed as spoken to them.
@@ -32,6 +28,5 @@ args:
     type: object
     required: false
     scope: "~reachable"
-    # ⭐ Any living thing (species W6): a person, a creature, a plant.
-    requires: OrganismMixin
+    requires: class:Agent
     onExcess: prompt

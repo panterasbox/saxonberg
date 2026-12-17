@@ -82,14 +82,23 @@ export interface Soul {
    */
   introduceSelf(): boolean;
   /**
-   * ⭐ Say aloud what this body BELIEVES `subject` is (species W6, D15) —
-   * a person by the name you know them by; a creature by its name if it
-   * has one and its kind at the rung you can tell it to; a plant by its
-   * kind. Everyone who perceives you is told, and holds a `told` record
-   * sourced to you — true or not: telling teaches the name, not natural
-   * history. Refuses `introduce-not-known` when you have nothing to tell.
+   * ⭐ Introduce somebody else — a person, by the name you know them by
+   * (`introduce <person>`). Everyone who perceives you is told, and holds
+   * a `told` record sourced to you. Refuses `introduce-not-known` when you
+   * do not know their name, `introduce-not-a-person` for an animal.
    */
-  tellOf(subject: Stuff): TellAnswer;
+  introduceOther(subject: Stuff): IntroduceAnswer;
+  /**
+   * ⭐ Point a creature out and say what you BELIEVE it is (`point`;
+   * species W6, D15, the 2026-12-17 ruling) — its name if it has one and
+   * its kind at the rung you can tell it to. Introducing a person is
+   * social; telling what a creature is is knowledge: two verbs, one
+   * belief sink. Every PERSON who perceives you is told and holds a
+   * `told` record sourced to you — true or not: telling teaches the name,
+   * not natural history. An animal hears it and learns nothing. Refuses
+   * `point-not-known` when you have nothing to tell.
+   */
+  pointOut(subject: Stuff): PointAnswer;
   /**
    * ⭐ Your plain post reached `readers`, or you and they met by a join
    * (species W6, D15; the 2026-12-16 ruling): with
@@ -100,10 +109,15 @@ export interface Soul {
   introduceOnChannel(readers: readonly Stuff[]): void;
 }
 
-/** What `tellOf` answers. */
-export type TellAnswer =
+/** What `introduceOther` answers. */
+export type IntroduceAnswer =
   | ActOutcome
-  | ActRefusal<'introduce-not-known', { subject: Stuff }>;
+  | ActRefusal<'introduce-not-known' | 'introduce-not-a-person', { subject: Stuff }>;
+
+/** What `pointOut` answers. */
+export type PointAnswer =
+  | ActOutcome
+  | ActRefusal<'point-not-known', { subject: Stuff }>;
 
 export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class SoulMixin extends Base implements Soul {
@@ -200,9 +214,15 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
     static commandContributions: CommandContributions = {
       // `introduce` rides Soul (social expression on every Character),
       // NOT Vocal — you can introduce yourself by sign, gesture, or any
-      // modality the audience perceives, not only speech. `react` rides
-      // Soul too: a reaction dispatches an emote, so it requires Soul.
-      self: ['platform/cmd/social/speech/emote.yaml', 'platform/cmd/social/people/introduce.yaml', 'platform/cmd/social/speech/react.yaml'],
+      // modality the audience perceives, not only speech. `point` is its
+      // twin for a creature (telling what it is). `react` rides Soul too:
+      // a reaction dispatches an emote, so it requires Soul.
+      self: [
+        'platform/cmd/social/speech/emote.yaml',
+        'platform/cmd/social/people/introduce.yaml',
+        'platform/cmd/perception/point.yaml',
+        'platform/cmd/social/speech/react.yaml',
+      ],
       peers: [],
       environment: [],
     };
@@ -287,49 +307,42 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       return true;
     }
 
-    tellOf(subject: Stuff): TellAnswer {
+    introduceOther(subject: Stuff): IntroduceAnswer {
       const actor = this as unknown as Stuff;
-      const notKnown: TellAnswer = { ok: false, reason: 'introduce-not-known', facts: { subject } };
-      let told: { name: string | null; believedKind: string | null };
-      if (MixinApi.isPersona(subject)) {
-        // A person: the name you know them by — you can only vouch for that.
-        // ⚠ Keyed on the PERSON (`getIdentityPath()`), as the belief store
-        // writes it — every player shares one lineage.
-        const name = MixinApi.isBeliefStore(actor) ? actor.knownNameOf(subject.getIdentityPath() ?? '') : null;
-        if (!name) return notKnown;
-        MessageApi.scene(actor)
-          .topic('act.deed')
-          .toSelf(Mml.compose`You introduce ${Mml.actor(subject)} as ${name}.`)
-          .toPeers(Mml.compose`${Mml.actor(actor)} introduces ${Mml.actor(subject)} as ${name}.`)
-          .send();
-        told = { name, believedKind: null };
-      } else {
-        // A living thing: what you call it is the recognition face's —
-        // its name, its kind at the rung you can tell, a plant's common name.
-        const telling = StuffBase._recognitionFace()?.tellingOf(actor, subject) ?? null;
-        if (telling === null) return notKnown;
-        // What you point at: the thing as you call it, and where it is.
-        const where = MixinApi.isContainable(subject) && subject.getPlacement() !== null ? ` ${subject.whereFor(actor)}` : '';
-        const it = `${subject.handlePhrase(actor).definite()}${where}`;
-        MessageApi.scene(actor)
-          .topic('act.deed')
-          .toSelf(Mml.compose`You point to ${it}. ${Mml.speech(telling.said)}`)
-          .toPeers(Mml.compose`${Mml.actor(actor)} points to ${it}. ${Mml.speech(telling.said)}`)
-          .send();
-        told = telling;
+      // ⭐ People only: an animal is pointed out, never introduced (the
+      // 2026-12-17 ruling) — even one whose name you know.
+      if (!MixinApi.isPersona(subject) && MixinApi.isOrganism(subject) && !subject.isPerson()) {
+        return { ok: false, reason: 'introduce-not-a-person', facts: { subject } };
       }
-      // Everyone who perceives you, but the subject, is told — `told`,
-      // sourced to you, true or not.
-      const env = MixinApi.isContainable(actor) ? actor.getContainer() : null;
-      for (const listener of env ? MessageApi.getSensors(env) : []) {
-        if (listener.stuffId === subject.stuffId || listener.stuffId === actor.stuffId) continue;
-        if (!MixinApi.isBeliefStore(listener)) continue;
-        listener.learnIdentityOf(subject, told.name, {
-          learned: 'told',
-          toldBy: actor,
-          ...(told.believedKind ? { believedKind: told.believedKind } : {}),
-        });
-      }
+      // The name you know them by — you can only vouch for that.
+      // ⚠ Keyed on the PERSON (`getIdentityPath()`), as the belief store
+      // writes it — every player shares one lineage.
+      const name = MixinApi.isBeliefStore(actor) ? actor.knownNameOf(subject.getIdentityPath() ?? '') : null;
+      if (!name) return { ok: false, reason: 'introduce-not-known', facts: { subject } };
+      MessageApi.scene(actor)
+        .topic('act.deed')
+        .toSelf(Mml.compose`You introduce ${Mml.actor(subject)} as ${name}.`)
+        .toPeers(Mml.compose`${Mml.actor(actor)} introduces ${Mml.actor(subject)} as ${name}.`)
+        .send();
+      StuffBase._recognitionFace()?.tellAround(actor, subject, { name, believedKind: null }, false);
+      return { ok: true, facts: undefined };
+    }
+
+    pointOut(subject: Stuff): PointAnswer {
+      const actor = this as unknown as Stuff;
+      // What you call it is the recognition face's — its name, its kind
+      // at the rung you can tell.
+      const telling = StuffBase._recognitionFace()?.tellingOf(actor, subject) ?? null;
+      if (telling === null) return { ok: false, reason: 'point-not-known', facts: { subject } };
+      // What you point at: the thing as you call it, and where it is.
+      const where = MixinApi.isContainable(subject) && subject.getPlacement() !== null ? ` ${subject.whereFor(actor)}` : '';
+      const it = `${subject.handlePhrase(actor).definite()}${where}`;
+      MessageApi.scene(actor)
+        .topic('act.deed')
+        .toSelf(Mml.compose`You point to ${it}. ${Mml.speech(telling.said)}`)
+        .toPeers(Mml.compose`${Mml.actor(actor)} points to ${it}. ${Mml.speech(telling.said)}`)
+        .send();
+      StuffBase._recognitionFace()?.tellAround(actor, subject, telling, true);
       return { ok: true, facts: undefined };
     }
 

@@ -876,7 +876,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Control from elsewhere: Cal's emote reaches Bea across the world.
     expectOk(await cal.cmd(EXITS.plaza.approach));
     bea.clearCaptures();
-    expectOk(await cal.cmd(`hug ${beaId}`));
+    expectOk(await cal.cmd(`;hug ${beaId}`));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'act.emote'), 'a remote hug arrives before any block').toMatch(/hugs you/);
 
@@ -887,8 +887,8 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     // A remote emote: exactly what an emote at nobody does; nothing reaches her.
     bea.clearCaptures();
-    const hugNobody = await say(cal, `hug ${nobody}`);
-    const hugBea = await say(cal, `hug ${beaId}`);
+    const hugNobody = await say(cal, `;hug ${nobody}`);
+    const hugBea = await say(cal, `;hug ${beaId}`);
     expect(hugBea.text, 'the emote at Bea reads as one at nobody').toBe(hugNobody.text);
     expect(JSON.stringify(hugBea.r.notes)).toBe(JSON.stringify(hugNobody.r.notes));
     await bea.listen(1_000).catch(() => '');
