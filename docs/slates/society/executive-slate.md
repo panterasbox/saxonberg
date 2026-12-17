@@ -422,8 +422,10 @@ verbs with a buncha subcommands."*
    organization on the Ministry of Trade's pattern, **nested under its branch** the way the
    legislature's are (`/compact/legislature/…`) — the owner, 2026-12-17. ⚠ The six executive
    organizations that shipped flat (`/compact/trade`, `treasury`, `capital`, `archive`, `press`,
-   `constabulary`) are the inconsistency now; moving them is the same kind of key change and is put
-   to the paths build to size, pending the owner's yes. It holds the platform's code as one extent set: `/lib`,
+   `constabulary`) are the inconsistency now; **moving them was decided 2026-12-17** (the owner: *"yes
+   move them"*) — all six go under `/compact/executive/` in build-3's paths build, one wave beside
+   the Ministry's (~138 files, ~199 refs, 3 law cites; the keys move, so it is a content reset at
+   deploy — normal before alpha, a migration after the public push). It holds the platform's code as one extent set: `/lib`,
    `/api`, the kernel's code under `/platform`, and — as an `/ops` document — the repository's
    maintainer roll and branch protection, which is the pen over everything with no path
    (`backend`, client, `types`, `tools`, CI). **Packs keep their own maintainers**, as now.
