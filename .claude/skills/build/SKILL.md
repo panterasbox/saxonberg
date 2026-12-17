@@ -217,6 +217,13 @@ rules did not hold* 5). So every delegated brief includes, inline:
    command doctrine; a persistence change gets the persistence rules).
 5. **What to check before reporting** — the lint family, and that a red gate is its own work, never "pre-existing"
    without proof.
+6. ⭐ **The proof that a red is "not ours" is fresh-to-fresh** (money sweep !887, 2026-12-16): a wire file is the
+   branch's regression only when it is green on a **fresh master world** and red on a **fresh branch world** — one
+   file per world, `reset:db` before each. A census (many files back to back in one world, the clock pushed on by
+   days) proves nothing either way; the money sweep's census called a branch regression "not ours" and two master
+   failures the branch's. Ask the soak lane for master's run.
+7. **A wait loop brackets its `pgrep -f` pattern** (`pgrep -f '[t]ypescript/bin/tsc'`): an unbracketed pattern
+   matches its own shell and the loop never ends — five such loops ran for days on one build.
 
 ### ⭐ Fix, fix, fix — then verify (2026-11-30)
 
