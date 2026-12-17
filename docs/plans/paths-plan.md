@@ -11,7 +11,36 @@ until product gaps G2/G3 below are ruled** — as written they collide with a ke
 
 ---
 
-## ⛔ Product gaps (P16) — the owner rules; the plan decides none of them
+## ✅ Owner rulings on the gaps and host questions (2026-12-17 — the owner: *"yes take all of them"*)
+
+- **G1** — no CMS author line; #247 is proved at the record (and the diagnostics *mine* lens). Drive step 5 asserts the record.
+- **G2 + G3 — the legislature pattern** (`/compact/legislature` is a document; its organizations at
+  `/compact/legislature/organization/<name>`):
+  - **the executive:** the Office of the PM's row moves to `/compact/executive/organization/prime-minister`;
+    `/compact/executive` becomes the branch's folder (a document, as the legislature's body is, or a plain folder —
+    the plan's call, D-numbered); the Ministry is `/compact/executive/organization/engineering`, and the six move to
+    `/compact/executive/organization/{trade, treasury, capital, archive, press, constabulary}`. The show subject stays
+    `/compact/executive/show` (a document);
+  - **firms:** a firm's row moves to `/corpo/<firm>/organization`; its marks are `Brand` rows at
+    `/corpo/<firm>/brands/<mark>`; its groups `/corpo/<firm>/groups/…`. An independent business's mark sits **beside**
+    its business row (a sibling, not a child).
+- **G4** — a bill's vote at `<body>/bills/<n>/votes/<version>`; an election's at `<body>/elections/<n>/vote`.
+- **G5** — the studio's same **500z** moves to the Office's appropriation (repeal + re-appropriation; no new money); the
+  show moderator's wage stays **1z an hour**; the lease is **rent-free with no end date**.
+- **G6** — the Surveyor General's Offices Act line, the guild charter's Guild Clerk line and the `/compact`
+  one-Compact-character declaration are **drafted during the build and shown to the owner word by word before they land**
+  (constitution-language rule: one provision at a time).
+- **G7** — the maintainer roll at **`/ops/maintainers`**, holding only the owner, by public handle.
+- **G8** — wiki pages are **read-only** in the CMS for now.
+- **G9** — drive step 38b adds a **B Street** locality under `/address/saxonberg/…` (the guild hall is in Saxonberg).
+- **G10** — the build words each unworded refusal in house style (reason rows) and **lists every one in the MR** for the
+  owner's review.
+- **Q1** — `getHomePath()` on `Avatar` (players; NPCs have no `/home`). **Q2** — `Locality` becomes a `Zone` (accept the
+  three unused inherited fields). **Q3** — a parcel may be held by an office directly. **Q4** — `audience`/`postingFee`
+  on every board, open and free by default. **Q5** — `local` on every law parameter.
+- The six collections retiring (not two) and #247 already fixed are noted, no ruling needed.
+
+## Product gaps (P16) as raised — all ruled above
 
 Each is something a person or author perceives that the requirements' surface names without settling, or a place
 where the surface as written cannot be built. **Blocking** gaps stop the wave named; the rest are needed before the

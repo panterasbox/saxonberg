@@ -160,7 +160,7 @@ unchanged**. The reuse ledger for the plan is the path audit's own table; the pl
   where it is kept.")* Sent to this build by the master session:
   - a new office, the **Minister of Engineering**, in the executive branch, seated and dismissed by the Prime Minister,
     established by Offices Act S.9;
-  - its organization, **the Ministry of Engineering** at `/compact/executive/engineering` — nested under its branch,
+  - its organization, **the Ministry of Engineering** at `/compact/executive/organization/engineering` — nested under its branch,
     as the legislature's are (the owner's call) — appointed by the Minister, no seats filled at launch;
   - the Ministry **holds title over `/lib` and `/api`**, which today nobody holds, so nobody in the game may write
     kernel code. Code work still asks the wizard credential as well: the Ministry says *where*, the wizard bar *who
@@ -173,9 +173,10 @@ unchanged**. The reuse ledger for the plan is the path audit's own table; the pl
     now).
 
 ### W6b — The executive's organizations nested under their branch *(owner, 2026-12-17: "yes move them" — executive-slate Part 9, ruling 1)*
-- The six executive organizations that shipped flat move under `/compact/executive/`, the way the legislature's sit
-  under `/compact/legislature/…` and the Ministry of Engineering under `/compact/executive/engineering`:
-  `/compact/trade` → `/compact/executive/trade`, and likewise `treasury`, `capital`, `archive`, `press`,
+- The six executive organizations that shipped flat move under `/compact/executive/organization/`, the way the
+  legislature's sit under `/compact/legislature/organization/…` (owner ruled, plan G2: the legislature pattern — the
+  Office of the PM itself moves to `/compact/executive/organization/prime-minister`, the Ministry is
+  `/compact/executive/organization/engineering`): `/compact/trade` → `/compact/executive/organization/trade`, and likewise `treasury`, `capital`, `archive`, `press`,
   `constabulary`.
 - Nothing a person types changes; every path a person or author reads does (`title`, the CMS, a release's publisher,
   a law's citation). Their accounts, employment records and title grants are keyed on the path, so **a content reset
@@ -826,8 +827,8 @@ Run on a freshly booted world.
 **W11 — the locality tree**
 38a. `office list` shows the **Surveyor General**, appointed by the Prime Minister. The PM: `office assign dana
      surveyor-general`. — instant · player
-38b. Dana opens `/address` in the CMS and adds a locality, `/address/market-street/guild-row`, covering the guild
-     hall's street. `government` in the guild hall now names it. Alice (no seat) tries the same edit and is refused,
+38b. Dana opens `/address` in the CMS and adds a locality, `/address/saxonberg/b-street`, covering B Street
+     (the guild hall's street). `government` in the guild hall now names it. Alice (no seat) tries the same edit and is refused,
      naming the Surveyor General. — instant · player
 38c. At night on Market Street, `look` reads the street lit as before (the locality still settles its lighting from its
      new root). — short · player
@@ -897,6 +898,21 @@ The owner took every recommendation (*"yes to both"*):
 7. **W11 is in:** the locality tree under `/address`, its rows still rows, kept by a new Compact office, the
    **Surveyor General** (appointed by the PM; the statute gains a line establishing it). The owner on the gain: *"only
    if it's getting us something"* — what it gets is the pen over the map in one accountable seat (W11 above).
+
+## Owner rulings at plan time (2026-12-17 — *"yes take all of them"*)
+
+The plan's product gaps, ruled; the full list is in the plan's *Owner rulings* section:
+- **The legislature pattern for paths under an owner:** the executive's organizations at
+  `/compact/executive/organization/<name>` (the Office of the PM at `…/prime-minister`, the Ministry at
+  `…/engineering`); a firm's own row at `/corpo/<firm>/organization`, its marks at `/corpo/<firm>/brands/<mark>`; an
+  independent's mark beside its business.
+- A bill's vote at `<body>/bills/<n>/votes/<version>`; an election's at `<body>/elections/<n>/vote`.
+- The show: the studio's 500z re-appropriated to the Office (no new money); 1z an hour; a rent-free lease with no end.
+- The three new law lines are drafted in the build and shown to the owner word by word before they land.
+- `/ops/maintainers` holds only the owner, by public handle. Wiki pages are read-only in the CMS.
+- Drive step 38b adds a B Street locality under `/address/saxonberg/…`.
+- Unworded refusals: the build words them as reason rows and lists them all in the MR for review.
+- No CMS author line; #247 proved at the record.
 
 ## Cross-references
 
