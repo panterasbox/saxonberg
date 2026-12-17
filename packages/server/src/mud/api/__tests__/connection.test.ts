@@ -119,7 +119,7 @@ describe('ConnectionLogic singleton encapsulation', () => {
   });
 });
 
-describe('ConnectionApi.sequenceInbound — one lane per account (money-sweep D2)', () => {
+describe('ConnectionApi.sequenceInbound — one lane per socket, never per account (#352)', () => {
   /** An Interactive for `socketId` whose user is `userId` (anonymous when asked). */
   function interactiveFor(socketId: string, userId: string, anonymous = false): Interactive {
     const user = new User();
@@ -165,12 +165,18 @@ describe('ConnectionApi.sequenceInbound — one lane per account (money-sweep D2
     StuffApi.clearAll();
   });
 
-  it('⭐ two frames from two sockets of ONE user run in arrival order', async () => {
+  it('⭐ a second socket of ONE user never waits behind the first (#352)', async () => {
     const one = interactiveFor('tab-1', 'user-1');
     const two = interactiveFor('tab-2', 'user-1');
     const bySocket = new Map([['tab-1', one], ['tab-2', two]]);
     vi.spyOn(ConnectionManager.get(), 'getInteractive').mockImplementation((s: string) => bySocket.get(s));
-    expect(await race('tab-1', 'tab-2')).toEqual(['tab-1:start', 'tab-1:end', 'tab-2']);
+    // tab-1's command is parked (a prompt nobody answers, a socket that
+    // died): tab-2 still runs.
+    expect(await race('tab-1', 'tab-2')).toEqual(['tab-1:start', 'tab-2', 'tab-1:end']);
+  });
+
+  it('two frames from ONE socket run in arrival order', async () => {
+    expect(await race('tab-1', 'tab-1')).toEqual(['tab-1:start', 'tab-1:end', 'tab-1']);
   });
 
   it('two users never wait on each other', async () => {

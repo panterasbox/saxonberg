@@ -156,8 +156,8 @@ no-op, but *changing* species clears the now-stale downstream picks
 
 Because field-sets are commands and commands from one giver can arrive
 back-to-back, the substrate is order-free and idempotent. The pipeline
-also depends on **per-account inbound serialization** (`ConnectionApi.sequenceInbound`):
-one account's messages process in arrival order across its sockets, never interleaved.
+also depends on **per-socket inbound serialization** (`ConnectionApi.sequenceInbound`):
+one connection's messages process in arrival order, never interleaved.
 Without it, two concurrent `embody` commands would each clone the one
 `EmbodyController` template and the second would trip
 `StuffApi.clone`'s in-flight cycle guard. See
