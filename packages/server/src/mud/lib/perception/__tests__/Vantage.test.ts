@@ -1,3 +1,4 @@
+import '../../../../test-bootstrap';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Vantage } from '../Vantage';
 import { GeoPosition, M_PER_NM } from '../../expanse/GeoPosition';
