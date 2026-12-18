@@ -621,7 +621,7 @@ page. Then the real commission with the owner.
 | phase | started | ended | note |
 |---|---|---|---|
 | plan | 2026-12-17 | | gaps G1–G9, flags F1–F4 to the owner |
-| W0 | | | |
+| W0 | 2026-12-17 20:50 | | build started; master 6e2afa7f11 merged (test-only soak fix) |
 | W1 | | | |
 | W2 | | | |
 | W3 | | | |
