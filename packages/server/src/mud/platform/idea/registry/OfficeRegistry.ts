@@ -468,9 +468,13 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     const bodyPath = office.getBodyPath();
     const out: Appointer[] = [];
     let body: Body | null | undefined;
+    // The body's own offices, from the catalogue (a reader who may not read
+    // the body's private path still reads its offices — the roll of offices is
+    // public); never a guessed path, which a private path refuses to read.
+    let siblings = catalogue().resident().filter((o) => o.getBodyPath() === bodyPath);
+    if (office.getAppointedBy().some((k) => !siblings.some((o) => o.getKey() === k))) siblings = await everyOffice(bodyPath);
     for (const key of office.getAppointedBy()) {
-      // `<body>/offices/<key>` — `officeAt` admits only a well-formed office path.
-      const appointer = await officeAt(`${bodyPath === '/' ? '' : bodyPath}/offices/${key}`);
+      const appointer = siblings.find((o) => o.getKey() === key) ?? null;
       if (appointer) {
         out.push({ kind: 'office', ref: appointer.getPath(), office: appointer });
         continue;

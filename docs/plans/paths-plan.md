@@ -11,6 +11,24 @@ until product gaps G2/G3 below are ruled** — as written they collide with a ke
 
 ---
 
+## ⚖ Law lines awaiting the owner's word (G6 — shown word by word before they land)
+
+Each is drafted in its law file as its own commit (`law(paths): DRAFT — …`) and lands only on the owner's word.
+
+1. **The Moderators' Guild charter, 1.8 — the Guild Clerk** (W6, commit `96ef17dbc3`), in
+   `packages/content/compact-law/content/law/moderators-guild-charter.yaml`:
+
+   > **8** The Guild Master appoints a Guild Clerk, and may vacate the office. Any of a player's characters may hold it.
+
+   The office row cites it (`createdBy: moderators-guild-charter/8`, `/guild/moderators/offices/clerk`).
+2. **The `/compact` one-Compact-character declaration — no new provision.** The rule is already law: Offices Act
+   **2.2** (*"Only an account's Compact character may hold an office. A refusal to seat another character never
+   reveals which characters belong to the account."*), and 1 defines an office as a seat of the Compact. The
+   declaration document at `/compact` (`kind: polity`) cites `offices-act/2.2`; nothing in the law's text changes.
+   (W6 updated two census annotations only — 2.2's `deliberation` and S.9's `state`, which said *uncodified*.)
+
+---
+
 ## ✅ Owner rulings on the gaps and host questions (2026-12-17 — the owner: *"yes take all of them"*)
 
 - **G1** — no CMS author line; #247 is proved at the record (and the diagnostics *mine* lens). Drive step 5 asserts the record.
@@ -627,6 +645,28 @@ reads its path instead.
   with no authoring). The CMS and `cd` show the folder from its descendants (W0's folder test). A firm that later
   needs to declare something at its path gets a kind then.
 
+- **D20 — `/compact/executive` is a plain folder, and the PM's row moved in W6.** *Question:* the Ministry's row at
+  `/compact/executive/organization/engineering` cannot be saved while the Office of the PM's row is the leaf at
+  `/compact/executive` (`TemplateLogic.validateFolderLeafSave`), and W6b was to move that row. *Choice:* W6 moves the
+  PM's row to `/compact/executive/organization/prime-minister` (46 files re-keyed; the standing pledge body
+  `pledgedBy: /compact/executive` — a pledge's KEY and its word *executive*, not the row — is left as the branch's path)
+  and `/compact/executive` is a **plain folder** (D19's reason: the branch declares nothing at its own path; the show
+  subject is a document beneath it). W6b keeps the six. *Reason:* the lead's brief (*"if the folder/leaf invariant blocks
+  it, do the PM-row move here"*); one move, no interim path for the Ministry.
+- **D21 — the `/compact` declaration is a `polity` document.** *Question:* D10 reads the one-Compact-character rule
+  "from a declaration document at `/compact`" and names no kind. *Choice:* a new kind `polity`
+  (`content/kinds/polity.yaml`; `holders: compact-character | any`, `cites`), shipped `{ dir: polities, at: path }`, one
+  document at `/compact` citing Offices Act 2.2. Asked ONCE (`CompactLogic.seatRefusal`), at every seating — an
+  appointment, an election's, the harness's — by the nearest polity at or above the seat's path. It is also what
+  `office … --in` names the Compact by (`--in` resolves among `body` and `polity` documents). *Reason:* P10 (metadata
+  read by path is a document with a kind); lens 2 — a realm's polity declares its own rule with no code.
+- **D22 — a body's office waits for its own appointer.** *Question:* who carries a guild office's duties while its
+  appointer (the Guild Master) is vacant. *Choice:* nobody — the Prime Minister's fallback (Offices Act 2.3) applies
+  only to offices under `/compact`; a guild office with its seat vacant cannot be filled until the seat is. *Reason:*
+  D10's P29 (*a body's office can seat nobody into another body's office*). ⚠ The charter's 1.2 gives a vacant Guild
+  Master's duties to the guild's caretaker (the Clerk of the Courts); whether that reaches the Guild Clerk's seating is
+  an open line for the owner.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -936,6 +976,19 @@ those three files and budget for them in the ledger.
    roll (G7). No archwizard derivation.
 - *Acceptance:* drive 22–25a.
 - *Commit:* `build(paths W6): offices under any body, holders by path, the Ministry of Engineering`.
+- **✅ done (a42ec18db4 + the drive's fix, see the drive record; law draft 96ef17dbc3)** — *Note (W6):* offices are named by a REFERENCE (a path, or a key that
+  names the Compact's), results by path; `office_holders.path`; `appointedBy` resolves `<body>/offices/<key>` else the
+  body's house seat. D9 as built: `BodySeat` is ONE shape `{ title, name, office }`, always kept; the Speaker office
+  rows KEEP `electedIn` (it is the lock: the registry reads a Speaker's holder only from the body its row names, which
+  made `seatElected`'s second D213 throw structural — its test retired). `seatElected(body, house, player, …)` is the
+  Compact's one check + the one `OfficeChanged` emitter for every seat (FloorLogic's own emitter deleted). New kind
+  `polity` (D21), PM row moved (D20), vacancy fallback to the PM under `/compact` only (D22). The source-write refusal
+  names the organization holding the path. `pen` gains `roll`. ⚠ `lint:folders` subject folders 288 → 289:
+  `/compact/executive` is now a folder whose only child is `organization/` — exactly `/compact/legislature`'s shape,
+  already counted; NOT raised (lead/owner to rule; W6b adds nothing more). ⚠ Gaps: no verb shows a path's holder
+  (drive 25a's *"`title` on /lib names the Ministry"* is proved through the refusal); no verb lists archwizards (25a's
+  *"`wizard` lists Dana as no archwizard"* is `wizard grant` refused); the owner's GitLab handle is in no content — the
+  roll ships `Bobalu_Smallberries` (the shipped Twitch handle).
 
 ⚠ *Carried from W3c:* an organization's word is its path leaf (W3b's applied notice, W3c's `house applications` row,
 `at <org>`). Since W5 a firm's leaf is `organization`, and W6b keeps that for the executive's PM row. Fix in this stage: an
@@ -1308,4 +1361,27 @@ before the first roster line: CPU flat at 1:29 for 9 min, nothing listening. Kil
 logging added locally, not committed) came up normally and the drive passed. Not reproduced — a boot-order wait
 somewhere in the boot entries after `LocationGraphRegistry` (`WorldClockRegistry` … `/world/lounge/idea/business`),
 worth watching at the next drive.
+
+### Drive record — Stage 2, W6 (steps 1–25a, 17a–b)
+
+**2026-12-18**, `packages/wire/tests/paths.dirty.wire.test.ts`, a fresh world each run (`reset:db`, `WIRE_BOOT=1
+WIRE_PORT=2023 WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash`), torn down by the runner. Three runs; the
+third **28/28 green** (wall 3 min 15 s, tests 78 s). Boots came up normally (no hang).
+- Run 1 (at a42ec18db4): 26/28. Step 24 found a defect — Bob (off the guild's roll) was refused `document-read-denied`
+  because resolving the Guild Clerk's appointer READ a guessed sibling path under the guild's private branch; fixed:
+  appointers resolve among the body's catalogued offices (the roll of offices is public). Step 25: see below.
+- Step 11 now stages **Wren as the Guild Master** (`forceDocument` of the house's seated election record — every
+  body seat is that record, D9), not the Clerk of the Courts' caretaker seat. Steps 11–17 green on it.
+- Step 23: Wren-alt seated as Guild Clerk is proved by the crawl (*"… Second as Guild Clerk."*); the assign line shows
+  her by the presentation Wren sees, which reads her main's name — a presentation quirk, not W6's.
+- ⚠ Step 25 is a SUBSTITUTION: run to its seating (stand, close, 1 h 40 m of clock), the Capital House's closing count
+  stayed *"support 1% · not carried"* and `chamber` reads the Capital House **members 0 · quorum 0 of 0** even with
+  `stageStanding(capital)` at 9 000 000 — the staged capital never reaches the house's roll in this world (a
+  standing-merge question for the lead; the floor drive's own staging is in its world). So the Speaker's SEATING is
+  staged (the house's election record, seated); `office list` and `chamber` both name her. The crawl's elected line is
+  `seatElected`'s, proved at the unit (FloorBodies.fixture), not on the wire.
+- Step 25a: `title`'s holder and `wizard`'s list do not exist as verbs — the Ministry is named by Dana's refused save
+  (*"you hold no title over /server/src/mud/lib/command/command.schema.json — it is held by the Ministry of
+  Engineering"*, 403), and "no archwizard" is `wizard grant` refused. The `/lib` file is a non-code file saved
+  unchanged (title alone decides; no HMR).
 

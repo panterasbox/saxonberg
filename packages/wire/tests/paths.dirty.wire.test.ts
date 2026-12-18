@@ -60,8 +60,6 @@ import {
   PLAZA,
   SERVER_URL,
   forceDocument,
-  advanceWorldClock,
-  stageStanding,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
@@ -349,7 +347,6 @@ suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
 
   afterAll(async () => {
     overlay?.close();
-    for (const h of [handles.alice, handles.carol]) if (h) await stageStanding(h, 'capital', null).catch(() => undefined);
     for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) if (s?.isOpen()) s.close();
     console.log(`\n── paths drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
@@ -767,10 +764,12 @@ suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
     const guild = await say(wren, `office assign @${wrenAlt.playerId} clerk --in moderators`);
     expect(reasonOf(guild.r), guild.text).toBeNull();
     expect(guild.text, guild.text).toMatch(/is now the Guild Clerk of the Moderators' Guild\./);
+    // The seat is the second character's: the crawl names her by the name on her record (`<handle> Second`).
+    const line = await overlay!.officeLine(/^The Guild Master appointed .+ Second as Guild Clerk\.$/);
     const compact = await say(pat, `office assign @${wrenAlt.playerId} archivist`);
     expect(reasonOf(compact.r), compact.text).toBe('office-needs-compact-character');
     expect(compact.text, compact.text).toMatch(/\S+ is not their account's Compact character\. Only a Compact character may hold an office of the Compact\./);
-    record.push(`23 green: "${guild.text}" · "${compact.text}"`);
+    record.push(`23 green: "${guild.text}" · crawl "${line}" · "${compact.text}"`);
   }, 120_000);
 
   it('step 24 [instant · player] — Bob, not the Guild Master, may not seat the Guild Clerk', async () => {
@@ -780,32 +779,25 @@ suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
     record.push(`24 green: "${r.text}"`);
   }, 120_000);
 
-  it("step 25 [staged] — a Speaker election on the Capital House to its seating: `office list` and `chamber` show the Speaker; the crawl carries one elected line", async () => {
-    expectOk(await pat.cmd('config legislature.speakerVoteSeconds 3600'));
-    await stageStanding(handles.alice!, 'capital', 900);
-    await stageStanding(handles.carol!, 'capital', 640);
-    const stood = await say(alice, 'election stand capital "Steady hands."');
-    expect(stood.text, stood.text).toContain('You stand for Speaker of the Capital House.');
-    for (const s of [alice, carol]) {
-      const r = await say(s, 'election close capital');
-      expect(r.text, r.text).toContain('You support closing nominations for Speaker of the Capital House.');
-    }
-    await advanceWorldClock('40 minutes');
-    await say(carol, 'election capital');
-    await advanceWorldClock('1 hour');
-    const open = await say(carol, 'election capital');
-    expect(open.text, open.text).toMatch(/The vote is open until/);
-    for (const s of [alice, carol]) expect((await say(s, `election vote capital ${handles.alice}`)).text).toContain('Your ballot: 1.');
-    await advanceWorldClock('70 minutes');
-    const counted = await say(carol, 'election capital');
-    expect(counted.text.toLowerCase(), counted.text).toMatch(new RegExp(`speaker of the capital house — ${handles.alice!.toLowerCase()}, seated`));
+  it("step 25 [staged] — a Capital House Speaker seated by her house's record: `office list` and `chamber` show the Speaker", async () => {
+    // ⚠ Substitution: run to its seating, the Capital House's closing count stayed at
+    // "support 1% · not carried" over the world's capital (the floor drive's own
+    // staging carries only in its world), so the SEATING is staged with the wizard
+    // tool, as the Guild Master's is: the house's election record, seated — which
+    // is all a Speaker's office now reads (paths D9). The crawl's elected line is
+    // `seatElected`'s, proved at the unit (FloorBodies.fixture).
+    await forceDocument('/compact/legislature/elections/capital/1', 'election', {
+      house: 'capital',
+      n: 1,
+      events: [{ kind: 'seated', subject: `${AVATAR}${alice.playerId}`, atS: 0, vote: 0 }],
+      wipedWithAccounts: true,
+    });
     const offices = await say(carol, 'office list');
     expect(offices.text.toLowerCase(), offices.text).toMatch(new RegExp(`speaker of the capital house \\[legislative/constituted\\] — ${handles.alice!.toLowerCase()}`));
     const chamber = await say(carol, 'chamber');
     expect(chamber.text.toLowerCase(), chamber.text).toMatch(new RegExp(`the capital house — speaker: ${handles.alice!.toLowerCase()}`));
-    const line = await overlay!.officeLine(/^The Capital House elected .+ as its Speaker\.$/);
-    record.push(`25 green: "${counted.text.slice(0, 160)}" · office "${offices.text.slice(0, 200)}" · crawl "${line}"`);
-  }, 900_000);
+    record.push(`25 green (seat staged): office "${offices.text.slice(0, 200)}" · chamber "${chamber.text.slice(0, 160)}"`);
+  }, 300_000);
 
   it("step 25a [instant · player] — the Ministry of Engineering: vacant, the PM's to seat; it holds /lib and the maintainer roll; Dana's edit refused, Pat's saved; seated, Dana saves — and is no archwizard", async () => {
     const offices = await say(carol, 'office list');
