@@ -44,6 +44,15 @@ until product gaps G2/G3 below are ruled** — as written they collide with a ke
   corrected; (3) `house applications` lists in the transcript's shape, ` 4. Bob — members — waiting`; (4) the
   applied notice reads `house application <n> at <org>`. (3) and (4) land after W3 (W3 holds the hiring files).
   Source-tree homes are out (`cd -s ~`): they wait on the repo shape (git-workflow-slate, owner).
+- **Rulings after Stage 1 (2026-12-17 — the owner: *"these are all fine"* / *"yes this is right"*):**
+  (1+2) **one guild list, the roll**: membership IS the group `/guild/moderators/members`; the membership position
+  keeps no roster of its own — its holders are read from the group; admission adds to the group (the hire stays the
+  record of how you came in); quitting or `group remove` takes you off; hiring from the guild reads the group — fix
+  wave W3c, before Stage 2. (3) the Terminus charter's lines 0.1/0.2 name the group by path — drafted and shown to the
+  owner word by word before landing. (4) `house applications` adds the organization only when the list spans more
+  than one (` 4. Bob — member — waiting — moderators`). (5) W5's `lint:folders` rule (a plural family folder counts as
+  its family; 313 → 301) kept. (6) a government's mark (the Terminus city flag) stays in the commons; a slate line.
+  (7) marks are public to read; editing stays with the firm's pen.
 
 ## Product gaps (P16) as raised — all ruled above
 
