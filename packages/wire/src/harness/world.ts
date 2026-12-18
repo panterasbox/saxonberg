@@ -710,6 +710,9 @@ export async function askVoteForTest(
   return ((await res.json()) as { vote: number }).vote;
 }
 
+/** The show's subject — where the test world's staged polls are asked (paths D8), so `poll vote <#>` names them bare. */
+const SHOW_POLLS = '/compact/executive/show/polls';
+
 /**
  * ⭐ **Stage a character's standing** (floor D31) in one stock — `consumer`,
  * `capital` or `producer` — at `scalar`, or clear it with `null`: what every
@@ -729,9 +732,14 @@ export async function stageStanding(
   if (!res.ok) throw new Error(`stageStanding(${handle}, ${stock}, ${scalar}) failed (${res.status}): ${await res.text()}`);
 }
 
-/** ⭐ Every row the ballot store holds for `vote`, exactly as stored (privacy-holes). */
-export async function storedBallotsForTest(vote: number): Promise<Record<string, unknown>[]> {
-  const res = await postTestRoute('/auth/test-ballots', { vote });
+/**
+ * ⭐ Every row the ballot store holds for `vote`, exactly as stored
+ * (privacy-holes) — a vote's path, or the number of a poll staged under the
+ * show ({@link askVoteForTest}).
+ */
+export async function storedBallotsForTest(vote: number | string): Promise<Record<string, unknown>[]> {
+  const path = typeof vote === 'number' ? `${SHOW_POLLS}/${vote}` : vote;
+  const res = await postTestRoute('/auth/test-ballots', { vote: path });
   if (!res.ok) throw new Error(`storedBallotsForTest(${vote}) failed (${res.status}): ${await res.text()}`);
   return ((await res.json()) as { rows: Record<string, unknown>[] }).rows;
 }

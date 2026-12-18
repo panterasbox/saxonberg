@@ -543,7 +543,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     for (const [x, answer] of [[a, 1], [b, 2], [c, 1]] as const) {
       const voted = await say(x, `poll vote ${changeable} ${answer}`);
       expectOk(voted.r);
-      expect(voted.text, voted.text).toContain(`Voted on poll ${changeable}. You can change it until it closes.`);
+      expect(voted.text, voted.text).toContain(`in the show's poll ${changeable}.`);
     }
     expectOk((await say(a, `poll vote ${changeable} 2`)).r); // A changes: yes 1 · no 2.
     const open = await storedBallots(changeable);

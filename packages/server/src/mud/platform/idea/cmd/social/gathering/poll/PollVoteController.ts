@@ -14,12 +14,13 @@ import { CommandController } from '../../../../../../lib/command/CommandControll
 interface PollVoteModel extends CommandModel {
   poll?: string;
   answer?: string;
+  in?: string;
 }
 
 export default class PollVoteController extends CommandController<PollVoteModel> {
   async execute(model: PollVoteModel, context: CommandContext): Promise<void> {
-    const voted = await VoteApi.vote(model.poll ?? '', model.answer ?? '');
+    const voted = await VoteApi.vote(model.poll ?? '', model.answer ?? '', model.in);
     if (voted instanceof Refusal) return this.refuse(context, voted);
-    return this.sayRows(context, [{ reason: 'poll-voted', facts: { poll: voted.poll } }]);
+    return this.sayRows(context, [{ reason: 'poll-voted', facts: { poll: voted.poll, owner: voted.owner, answer: voted.answer } }]);
   }
 }

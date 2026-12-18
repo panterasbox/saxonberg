@@ -1105,20 +1105,23 @@ export class TestHooks {
    * character acting (its opener, so its `poll end` closes it) — the
    * privacy-holes drive's staging of the modes no command offers yet.
    * `VoteApi.askForTest` is a `@TestOnly` static, which `eval` (rightly)
-   * never binds; this is the harness's door to it. Its number.
+   * never binds; this is the harness's door to it. Its number under the
+   * show (what `poll vote <#>` types) and its path (what the ballot read
+   * takes — paths D8: ballots are keyed by the vote's path).
    */
   public static async askVoteForTest(
     handle: string,
     question: string,
     answers: readonly string[],
     secrecy: VoteSecrecy,
-  ): Promise<{ vote: number }> {
+  ): Promise<{ vote: number; path: string }> {
     TestHooks.#assertTestMode('askVoteForTest');
     const avatar = PlayerApi.findAvatarByName(handle);
     if (!avatar) throw new Error(`no resident character named '${handle}'`);
     return ExecutionContextApi.runRoot(avatar, 'askVoteForTest', async () => {
       ExecutionContextApi.tagActingAuthor(avatar);
-      return { vote: await VoteApi.askForTest(question, answers, secrecy) };
+      const path = await VoteApi.askForTest(question, answers, secrecy);
+      return { vote: Number(path.split('/').pop()), path };
     }, { acting: { actor: avatar } });
   }
 
@@ -1181,7 +1184,7 @@ export class TestHooks {
    * stored (`VoteApi.storedBallotsForTest`) — the drive's read that each
    * secrecy mode keeps its promise where it is stored. Read as the harness.
    */
-  public static async storedBallotsForTest(vote: number): Promise<{ rows: Record<string, unknown>[] }> {
+  public static async storedBallotsForTest(vote: string): Promise<{ rows: Record<string, unknown>[] }> {
     TestHooks.#assertTestMode('storedBallotsForTest');
     return ExecutionContextApi.runRoot(TestHooks, 'storedBallotsForTest', async () => ({
       rows: await VoteApi.storedBallotsForTest(vote),

@@ -49,6 +49,7 @@ import { Collections } from '../../lib/persistence/Collections';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { installRecordTestDb, type RecordTestDb } from '../../lib/persistence/__tests__/record-test-db';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
+import { installKeptFake, type KeptFake } from '../../lib/document/__tests__/kept-fake';
 import { FloorLogic } from '../../platform/idea/api/FloorLogic';
 import type { User } from '../../lib/identity/User';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -111,7 +112,7 @@ const stockRoll = (stock: 'consumer' | 'capital' | 'labor'): RollRef => ({ sourc
 const BILL: OwnedVoteSpec = {
   question: 'Bill 12, version 1',
   answers: ['support', 'oppose'],
-  about: 'floor:bill:12:1',
+  where: { under: '/test/body/bills/12', as: { folder: 'votes', n: 1 } },
   secrecy: 'public',
   counting: 'standing',
   electorate: 'compact',
@@ -121,7 +122,7 @@ const BILL: OwnedVoteSpec = {
 const election = (closesAtS: number): OwnedVoteSpec => ({
   question: 'Speaker of the Capital House',
   answers: ['Wren', 'Ash', 'Moss'],
-  about: 'floor:election:capital:1',
+  where: { under: '/test/body/elections/capital/1', as: { leaf: 'vote' } },
   secrecy: 'secret-changeable',
   counting: 'standing',
   electorate: 'compact',
@@ -132,12 +133,19 @@ const election = (closesAtS: number): OwnedVoteSpec => ({
 });
 
 const ballots = (): Array<Record<string, unknown>> => db.all(Collections.Ballots);
-const votes = (): Array<Record<string, unknown>> => db.all(Collections.Votes);
+/** The kept votes (paths D8) — each one's path beside its document's data, oldest first. */
+let kept: KeptFake;
+const votes = (): Array<Record<string, unknown>> =>
+  [...kept.docs]
+    .filter(([, d]) => d.kind === 'vote')
+    .map(([path, d]): Record<string, unknown> => ({ path, ...d.data }))
+    .sort((a, b) => Number(a.openedAt) - Number(b.openedAt));
 const reasonOf = (r: unknown): string | null => (r instanceof Refusal ? r.reason : null);
 
 beforeEach(() => {
   vi.restoreAllMocks();
   db = installRecordTestDb();
+  kept = installKeptFake();
   db.reset();
   Document.setMarshallerResolver(() => undefined, async () => undefined);
   vi.stubEnv('SESSION_SECRET', 'vote-owned-test-secret');
@@ -165,7 +173,7 @@ afterEach(() => {
 describe("a bill version's vote — public, standing-counted, Compact-only (D6, D10, D14)", () => {
   it('⭐ a position is stored with its holder and the game second it was taken; the same answer keeps it, a change restarts it', async () => {
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
-    expect(votes()[0]).toMatchObject({ n, counting: 'standing', electorate: 'compact', secrecy: 'public', wipedWithAccounts: true });
+    expect(votes()[0]).toMatchObject({ path: n, n: 1, parent: '/test/body/bills/12', counting: 'standing', electorate: 'compact', secrecy: 'public', wipedWithAccounts: true });
     expect(votes()[0]).not.toHaveProperty('method');
     expect(votes()[0]).not.toHaveProperty('closesAtS');
 
@@ -219,7 +227,7 @@ describe("a bill version's vote — public, standing-counted, Compact-only (D6, 
   it('⭐ drop keeps the row answerless: it counts nothing, the lock lets go, and everCast stays true (G8, D16)', async () => {
     stage('dee', 'capital', 100);
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
-    const other = await asFloor(null, () => VoteApi.askOwned({ ...BILL, about: 'floor:bill:13:1' }));
+    const other = await asFloor(null, () => VoteApi.askOwned({ ...BILL, where: { under: '/test/body/bills/13', as: { folder: 'votes', n: 1 } } }));
     expect(await asFloor(dee, () => VoteApi.drop(n))).toBe(false);
     await asFloor(dee, () => VoteApi.cast(n, 1));
     const asCompact = <T>(fn: () => Promise<T>): Promise<T> => {
@@ -253,8 +261,8 @@ describe("a bill version's vote — public, standing-counted, Compact-only (D6, 
   it('only the floor asks, casts and counts; only the Compact logic asks the lock', async () => {
     const asDee = <T>(fn: () => Promise<T>): Promise<T> => (async () => ExecutionContextApi.runRoot(dee, 'test', fn, { acting: { actor: dee } }))();
     await expect(asDee(() => VoteApi.askOwned(BILL))).rejects.toThrow(/denied/);
-    await expect(asDee(() => VoteApi.cast(1, 1))).rejects.toThrow(/denied/);
-    await expect(asDee(() => VoteApi.ownRanking(1))).rejects.toThrow(/denied/);
+    await expect(asDee(() => VoteApi.cast('/test/body/bills/12/votes/1', 1))).rejects.toThrow(/denied/);
+    await expect(asDee(() => VoteApi.ownRanking('/test/body/bills/12/votes/1'))).rejects.toThrow(/denied/);
     await expect((async () => asFloor(null, () => VoteApi.holdsOpenPosition('account:dee')))()).rejects.toThrow(/denied/);
   });
 });
@@ -264,18 +272,21 @@ describe('the poll surfaces never see a floor vote', () => {
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
     const as = <T>(fn: () => Promise<T>): Promise<T> => ExecutionContextApi.runRoot(dee, 'test', fn, { acting: { actor: dee } });
     expect(await as(() => VoteApi.list())).toEqual([]);
-    expect(reasonOf(await as(() => VoteApi.one(String(n))))).toBe('poll-no-such-poll');
-    expect(reasonOf(await as(() => VoteApi.vote(String(n), '1')))).toBe('poll-no-such-poll');
-    expect(reasonOf(await as(() => VoteApi.end(String(n))))).toBe('poll-no-such-poll');
+    // Its number under its bill is 1 — and the poll surfaces see no vote there at all (paths D8).
+    expect(n).toBe('/test/body/bills/12/votes/1');
+    expect(reasonOf(await as(() => VoteApi.one('1')))).toBe('poll-no-such-poll');
+    expect(reasonOf(await as(() => VoteApi.vote('1', '1')))).toBe('poll-no-such-poll');
+    expect(reasonOf(await as(() => VoteApi.end('1')))).toBe('poll-no-such-poll');
+    expect(reasonOf(await as(() => VoteApi.vote('1', '1', 'bills/12')))).toBe('poll-no-such-parent');
   });
 
   it("the court's jury is asked as before — through askOwned, hidden, secret and changeable, no legislature field", async () => {
     const court = makeStuff(() => new CourtLogic());
-    const n = await ExecutionContextApi.runRoot(court, 'test', () => VoteApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 'court:case:7'), {
+    const n = await ExecutionContextApi.runRoot(court, 'test', () => VoteApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], { under: '/test/court/cases/7', as: { leaf: 'jury' } }), {
       acting: { system: 'test' },
     });
-    expect(votes()[0]).toMatchObject({ n, about: 'court:case:7', tallyWhileOpen: false, secrecy: 'secret-changeable', opener: null, host: null });
-    for (const f of ['counting', 'electorate', 'method', 'weighs', 'closesAtS', 'rounds', 'wipedWithAccounts']) {
+    expect(votes()[0]).toMatchObject({ path: n, n: 1, parent: '/test/court/cases/7', owned: true, electorate: 'account', tallyWhileOpen: false, secrecy: 'secret-changeable', opener: null, host: null });
+    for (const f of ['counting', 'method', 'weighs', 'closesAtS', 'rounds', 'wipedWithAccounts']) {
       expect(votes()[0]).not.toHaveProperty(f);
     }
   });
@@ -316,7 +327,7 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
     const tie = await asFloor(null, () => VoteApi.askOwned(election(nowS + DAY)));
     await asFloor(dee, () => VoteApi.cast(tie, [1]));
     await asFloor(cal, () => VoteApi.cast(tie, [2]));
-    const empty = await asFloor(null, () => VoteApi.askOwned({ ...election(nowS + DAY), about: 'floor:election:capital:2' }));
+    const empty = await asFloor(null, () => VoteApi.askOwned({ ...election(nowS + DAY), where: { under: '/test/body/elections/capital/2', as: { leaf: 'vote' } } }));
     nowS += DAY;
     expect(await asFloor(null, () => VoteApi.rankedResult(tie))).toMatchObject({ winner: null, tied: [1, 2] });
     expect(await asFloor(null, () => VoteApi.rankedResult(empty))).toMatchObject({ rounds: [], rankings: [], winner: null, tied: [] });
@@ -344,6 +355,7 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
         fc.array(fc.integer({ min: 1, max: 999 }), { minLength: 3, maxLength: 3 }),
         async (casts, scalars) => {
           db.reset();
+          kept.docs.clear();
           for (const id of ['dee', 'cal', 'bea']) account(id, '1');
           ['dee', 'cal', 'bea'].forEach((who, i) => stage(who, 'capital', scalars[i]!));
           const n = await asFloor(null, () => VoteApi.askOwned(election(nowS + DAY)));
@@ -505,13 +517,13 @@ describe("⭐ C-a4's vote half — the nightly wipe (D32)", () => {
     RecordApi._clearAllForTesting();
   });
 
-  async function seedVotes(): Promise<{ bill: number; jury: number; poll: number }> {
+  async function seedVotes(): Promise<{ bill: string; jury: string; poll: string }> {
     const court = makeStuff(() => new CourtLogic());
-    const jury = await ExecutionContextApi.runRoot(court, 'test', () => VoteApi.askFor('Case 7?', ['uphold', 'lift'], 'court:case:7'), {
+    const jury = await ExecutionContextApi.runRoot(court, 'test', () => VoteApi.askFor('Case 7?', ['uphold', 'lift'], { under: '/test/court/cases/7', as: { leaf: 'jury' } }), {
       acting: { system: 'test' },
     });
     const poll = await ExecutionContextApi.runRoot(dee, 'test', () => VoteApi.askForTest('Best?', ['a', 'b'], 'public'), { acting: { actor: dee } });
-    await ExecutionContextApi.runRoot(cal, 'test', () => VoteApi.vote(String(poll), '1'), { acting: { actor: cal } });
+    await ExecutionContextApi.runRoot(cal, 'test', () => VoteApi.vote(poll.split('/').pop() ?? '', '1'), { acting: { actor: cal } });
     const bill = await asFloor(null, () => VoteApi.askOwned(BILL));
     await asFloor(dee, () => VoteApi.cast(bill, 1));
     await asFloor(cal, () => VoteApi.cast(bill, 2));
@@ -522,21 +534,22 @@ describe("⭐ C-a4's vote half — the nightly wipe (D32)", () => {
   it('a poll, a jury and their ballots survive; a marked vote and its ballots — held and dropped — do not', async () => {
     const { bill, jury, poll } = await seedVotes();
     expect(ballots().filter((b) => b.vote === bill)).toHaveLength(2);
+    // ⭐ paths D8: the votes are documents — `documents` resets `wipe-except
+    // { data.wipedWithAccounts: null }`, so exactly the marked one goes.
+    expect(votes().filter((v) => v.wipedWithAccounts === true).map((v) => v.path)).toEqual([bill]);
+    expect(votes().filter((v) => v.wipedWithAccounts === undefined).map((v) => v.path).sort()).toEqual([jury, poll].sort());
     await RecordApi.wipe({ dryRun: false });
-    expect(votes().map((v) => v.n).sort()).toEqual([jury, poll].sort());
     expect(ballots().map((b) => b.vote)).toEqual([poll]);
   });
 
   it('a dry run counts the same rows the enforced run removes, and removes none', async () => {
     await seedVotes();
-    const before = [votes().length, ballots().length];
+    const before = ballots().length;
     const dry = await RecordApi.wipe({ dryRun: true });
-    expect([votes().length, ballots().length]).toEqual(before);
+    expect(ballots().length).toEqual(before);
     const line = (r: typeof dry, c: string): number => r.lines.find((l) => l.collection === c)?.count ?? -2;
-    expect(line(dry, Collections.Votes)).toBe(1);
     expect(line(dry, Collections.Ballots)).toBe(2);
     const enforced = await RecordApi.wipe({ dryRun: false });
-    expect(line(enforced, Collections.Votes)).toBe(1);
     expect(line(enforced, Collections.Ballots)).toBe(2);
   });
 });

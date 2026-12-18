@@ -688,6 +688,52 @@ reads its path instead.
   the `/compact/…/capital` title extent included. *Reason:* the plan's *"pure move"*; lens 5 (the same shape answers
   the same reads); `lint:folders` stays at 289 (a sibling namespace would have added subject folders).
 
+- **D26 — an election's votes under the election (G4 as built).** *Question:* G4 names one vote per election
+  (`<body>/elections/<n>/vote`), but an election opens a ranked vote per round (a runoff, a reopening) and a separate
+  closing count. *Choice:* under the election's own path (`<body>/elections/<house>/<n>`): the ranked vote at `vote`,
+  then `vote-<k>`; the closing count at `closing`, then `closing-<k>`. A named vote is asked ONCE — a second ask at the
+  same leaf is a thrown defect, never an overwrite. *Reason:* G4's path for the first; the bill's `votes/<version>` is
+  the nearest pattern (one vote per thing that re-opens it, numbered by what re-opens it).
+- **D27 — `Case` and `Vote` survive as named value objects over their kept documents.** *Question:* the plan retires
+  both classes; W2 replaced `Hire` with an interface. *Choice:* the Mongo `Document` base, the collection and the
+  counter go; each class stays a value object built from its document (`new Case(path, data)`, `toData()`), keeping
+  its reads (`isOpen`, `seatWords`, `getSecrecy`, `isDue`). *Reason:* the reads are the record's own (P13); an
+  interface would scatter the same getters into two logic singletons. Not new substrate (B1): the same file, one
+  concept, no statics added (`lint:lib-statics` 327 → 327).
+- **D28 — `poll ask` asks under the show, by the show's pen.** *Question:* D8's *"the poll act asks the subject's pen"*
+  with `--in` on every act. *Choice:* `poll ask` asks only under `/compact/executive/show` and is gated by
+  `AccessApi.canAtPath(actor, 'write-document', show)` — the Office of the PM's, so the host is whoever holds the PM
+  seat (the program gate retires from polls). `--in` is a verb-level option, so `poll ask … --in` is REFUSED
+  (`poll-asked-under-show`), never ignored. *Reason:* requirements (the show follows the seat); asking under another
+  subject would be a new class of asker — a product gap, not invented.
+- **D29 — a vote's owner and `--in` words derive from its path.** *Choice:* a jury (kept at `<court>/cases/<n>/jury`)
+  is *case n at the court* (its court's leaf), `--in cases/<n>`; any other vote *the <parent's leaf>* (*the show*).
+  `--in` resolves by `pathAmong` over the parents of the votes the poll surfaces see, open or closed (so `poll <#>`
+  reads a closed one). *Reason:* the transcript's words (*Case 1 at the court*, *the show*, `--in cases/1`); the
+  bodies' rule (P12).
+- **D30 — a case's readers, and its card keys.** *Choice:* at filing, `setReadersFor(case, { private, allow: the
+  accused CHARACTER's identity path })` (the character the act fell on; a guest's case allows nobody); the court's
+  holder reads as holder. Card keys are named as their fields (`filedOn` = `<matter>:<entry>`, `respondentKey`,
+  `moderator`, `state`) — the kept fake and the store then agree. `AccessApi.setReadersFor`'s gate gains `CourtLogic`.
+  *Reason:* D7's mechanism, as the requirements ask.
+- **D31 — what standing changed of the show ruling (⚠ for the owner).** (1) The three **show-moderator seats are
+  superseded** by standing W4 **D42** (*the stream is moderated by constables*; the studio's seat was deleted) — not
+  re-created. (2) **The lease is not built**: the shipped use-grant (`ParcelApi.grantUse`) is a residence tenancy door
+  whose holder is a player and whose one caller is `LettingWarren`; no manifest shape or verb grants an ORGANIZATION a
+  lease — a product gap (new substrate). Pantera's Box Studios keeps title and operates the set and green room. (3)
+  **The crew jar stays the studio's**: a jar's house is the `Business` operating its room, and the Office of the PM is
+  an `Organization` (no premises, no operating account) — it cannot keep a jar without the lease and a class change.
+  (4) **No appropriation to repeal**: `packages/content/compact-law` holds no studio appropriation (grep at W7, after
+  standing) — no law draft. What applies and is built: the show subject at `/compact/executive/show`, *The Show*,
+  held by the Office through `/compact`.
+- **D32 — the docket line keeps the court build's shape (⚠ wording gap).** The W7 transcript's ` 1. a player — mute —
+  Harassment (Moderation Act 3.2) — 7d proposed — filed — hold ends in 3d` is a different docket shape and a rule
+  citation no system produces; W7's change is the numbering, so the shipped line stays (`  1  a player  muted in …,
+  rule 2 · proposed 7 days   filed   hold ends in 3 days`). The poll list drops its *Open polls:* head (the
+  transcript's two lines name their owners).
+- **D33 — the crawl keys a poll by its parent.** Two parents now share *poll 1*: `StreamLogic`'s ticker matches a
+  poll on the overlay by (jury, number, question) and keys it `court:<cases/n>` / `poll:<parent>:<n>`.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1044,6 +1090,18 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
 - *Acceptance:* drive 26–30a; a test that no path under any vote lists or reads a ballot (`ls`, `find`, the CMS
   tree, `DocumentApi.list`, MQL's path seed); a test that a stranger's `cat` of a case path is refused.
 - *Commit:* `build(paths W7): the court and its cases at paths; votes under their parents; the show is the Office's`.
+- **✅ done (see the commit `build(paths W7): …`)** — *Note (W7):* cases are `case` documents at `<court>/cases/<n>`
+  (the court a `court` document at `/compact/court`), filed private to the court's holder and the accused (D30), read
+  by everyone else only through `CourtLogic`'s projection; the court's turn is per court. Votes are `vote` documents
+  under what asked them, numbered per parent, every asker passing `VoteWhere { under, as }` (jury `<case>/jury`, bill
+  `votes/<version>`, election `vote`/`closing` + `-<k>` — D26, show `polls/<n>`); ballots stay in `ballots`, keyed by
+  the vote's PATH. `court_cases` and `votes` retired (`retired/collections.yaml`), `caseTop`/`voteTop`/`about` gone;
+  `Case`/`Vote` kept as value objects (D27). `poll ask` asks only under the show by its pen (D28 — the program gate
+  retires from polls). ⚠ Standing superseded most of the show ruling (D31): no show-moderator seats (D42), no lease
+  (no shipped lease grants an organization — gap), the crew jar stays the studio's, no appropriation exists to
+  repeal (no law draft). Surprise: a shipped document's file must be named for its path's leaf
+  (`courts/court.yaml`) — a wrong name fails the whole platform pack. Wire files edited for the new words, NOT run:
+  `court.dirty`, `floor.census.dirty`, `broadcast.dirty`, `privacy-holes.dirty`, `moderation-go-live.dirty`.
 
 **W8 — gigs under their board.** *Implements D11, D12. Needs Q4.*
 1. `gig` kind; `ContractLogic` files and follows the paper; per-board numbers; `job claim|complete|abandon <#>`.
@@ -1437,3 +1495,25 @@ third **29/29 green** (wall 3 min 19 s, tests 106 s; boot ≈ 90 s each, no hang
   the authority to appoint anyone at veshko"* — `mustHoldAppointingAuthority` refuses not-found and not-yours in one
   line, so the wire cannot tell the firm's word resolved. D24's both-ways resolution is proved at the unit
   (`hiring-decide.test.ts`, a firm at `/corpo/test-tannery/organization` and the guild).
+
+### Drive record — Stage 2, W7 (steps 1–30a, 17a–b)
+
+**2026-12-18**, the same command (`reset:db`, `WIRE_BOOT=1 WIRE_PORT=2023 WIRE_EXTRA_PACKS=…`). Three runs; the third
+**35/35 green** (wall 3 min 37 s, tests 125 s). Run 1: 31/35 — the drive's own mute lacked `--realm`
+(`moderation-needs-node`). Run 2: a boot hang (the log stopped after the roster tick; no answer in 30 min) — killed by
+its timeout, retried once with a 10-min cap.
+- **26** — *"Asked the court for 7 days … case 1"*; Carol contests; `court` lists case 1 contested; Pat (the court's
+  holder) and Carol read `/compact/court/cases/1` (200); Bob's CMS read 403 *"you do not hold /compact/court/cases/1,
+  and it is not public"*, his `cat` *"You hold no title over /compact/court/cases/1, and it is not public."*
+- **27** — *"Case 1 at the Compact's court (/compact/court/cases/1) — <carol>, muted in the realm …"*, the jury line;
+  *"You voted for "uphold" in case 1 at the court's poll 1."*; the jury reads at `…/cases/1/jury`; no ballot by the
+  CMS tree (179 bytes: the jury only), `ls` (the jury; under it *(empty)*), `find …/jury/**` (*No matches*), a read
+  under the jury (refused).
+- **28** — bill 1 filed and seconded; its vote at `/compact/legislature/bills/1/votes/1` (G4).
+- **29** — the show's poll 1 at `/compact/executive/show/polls/1`; *"You voted for "mill" in the show's poll 1."*;
+  `poll` lists *"Case 1 at the court — poll 1 (advisory jury): tallies hidden until close"* and *"The show — poll 1:
+  "What should we build next week?" harbor 0 · mill 1 · bridge 0"* (oldest first — the jury opened before the poll).
+- **30** — *"There is no court called nowhere."*; `--in /compact/court` reads case 1.
+- **30a (what applies)** — the subject reads *The Show*; Carol `poll ask` → *"Only the host of a show asks a poll."*;
+  `poll ask … --in` → *"A poll is asked under the show. Ask it without --in."* Superseded / not built (D31): the
+  show-moderator seats, the lease, the crew jar's settlement, the appropriation.

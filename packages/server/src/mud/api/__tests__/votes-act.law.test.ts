@@ -35,6 +35,7 @@ import { Document } from '../../lib/persistence/Document';
 import { Collections } from '../../lib/persistence/Collections';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { installRecordTestDb, type RecordTestDb } from '../../lib/persistence/__tests__/record-test-db';
+import { installKeptFake } from '../../lib/document/__tests__/kept-fake';
 import { FloorLogic } from '../../platform/idea/api/FloorLogic';
 import type { User } from '../../lib/identity/User';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -79,7 +80,7 @@ const roll: RollRef = { source: { kind: 'stock', stock: 'capital' }, weighs: 'st
 const bill = (n: number): OwnedVoteSpec => ({
   question: `Bill ${n}, version 1`,
   answers: ['support', 'oppose'],
-  about: `floor:bill:${n}:1`,
+  where: { under: `/test/body/bills/${n}`, as: { folder: 'votes', n: 1 } },
   secrecy: 'public',
   counting: 'standing',
   electorate: 'compact',
@@ -91,6 +92,7 @@ describe('the Votes Act 4.4 — by standing', () => {
     vi.restoreAllMocks();
     db = installRecordTestDb();
     db.reset();
+    installKeptFake();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
     vi.stubEnv('SESSION_SECRET', 'votes-act-law-test-secret');
     PersistApi._resetEncryptionKeyForTest();
@@ -121,7 +123,7 @@ describe('the Votes Act 4.4 — by standing', () => {
     nowS += WEEK; // every position has built to its full weight
 
     const floor = makeStuff(() => new FloorLogic());
-    const count = (n: number) => play.as(juno, () => VoteApi.houseCount(n, roll, RULE), floor);
+    const count = (n: string) => play.as(juno, () => VoteApi.houseCount(n, roll, RULE), floor);
     const one = await count(passes);
     expect(one).toMatchObject({ total: 1500, support: 900, oppose: 600 });
     expect(one.carries()).toBe(true); // one yea outweighs two nays

@@ -116,12 +116,6 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ContractEvents]: { verb: 'wipe' },
   [Collections.Contracts]: { verb: 'wipe' },
-  [Collections.CourtCases]: {
-    verb: 'keep',
-    because:
-      'a nightly reset must never lose a case, a plea, a statement, a ' +
-      'verdict or a lapse; the record is the realm\'s, not the day\'s',
-  },
   [Collections.Diagnostics]: { verb: 'wipe' },
   [Collections.DispositionEvents]: { verb: 'wipe' },
   [Collections.Documents]: {
@@ -198,18 +192,6 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.Transcripts]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },
-  [Collections.Votes]: {
-    verb: 'wipe-except',
-    keep: {
-      wipedWithAccounts: null
-    },
-    because:
-      'a nightly reset must never lose a poll or a jury, its ballots or ' +
-      'its totals — a jury\'s advice stands beside a verdict; the record ' +
-      'is the realm\'s, not the day\'s. A legislature\'s vote (a bill\'s, an ' +
-      'election\'s) carries `wipedWithAccounts` and goes with the accounts ' +
-      'whose standing weighed it (floor G18, D32)',
-  },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },
   [Collections.WorldState]: {

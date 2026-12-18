@@ -1173,7 +1173,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
     // The contested case reads back as it was: contested, its statement on the record.
     const afterCase = await say(founder, `court case ${doorCase}`);
-    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} — .+\\. Contested\\.`));
+    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} at .+ — .+\\. Contested\\.`));
     expect(afterCase.text, afterCase.text).toContain('"it was a quote"');
 
     // Global and Chat stay retired across a second boot.

@@ -19,3 +19,5 @@ retired:
   - google_profiles    # standing W6 — one `account_links` record for every outside account
   - twitch_profiles    # standing W6 — the same
   - kick_profiles      # standing W6 — the same
+  - court_cases        # paths W7 — a case is a `case` document at `<court>/cases/<n>`
+  - votes              # paths W7 — a vote is a `vote` document under what asked it

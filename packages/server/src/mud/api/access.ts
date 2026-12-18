@@ -328,12 +328,15 @@ export class AccessApi {
    * it only for the path it has just written, and the employment logic,
    * which calls it only for a hire it has just filed (paths D7: private,
    * the applicant allowed — a kept record's setting starts from nobody, and
-   * its holder may not change it). A path that is not one throws.
+   * its holder may not change it), and the court logic, for a case it has
+   * just filed (paths W7: private, the accused allowed). A path that is not
+   * one throws.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
       SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
     ),
   )
   public static async setReadersFor(path: string, change: ReadersChange): Promise<void> {

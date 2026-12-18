@@ -1,0 +1,49 @@
+# A vote — a question put to a vote, its answers, and — once it ends — its
+# totals (votes.md; paths D8, S5). One substrate for every vote, each kept
+# UNDER WHAT ASKED IT and numbered per parent:
+#
+# - a court's advisory jury at <case>/jury (/compact/court/cases/<n>/jury);
+# - a show's poll at <subject>/polls/<n> (/compact/executive/show/polls/<n>);
+# - a bill version's vote at <body>/bills/<n>/votes/<version> (G4);
+# - an election's at <body>/elections/<n>/vote (G4) — its later rounds at
+#   vote-<k>, its closing vote at closing (closing-<k>).
+#
+# Kept by the vote logic alone (`filed: kept`), asked only by the parent's
+# keeper (the court, the floor, the poll act under the subject's pen). `n`
+# is its number under its parent (a named vote is 1); `parent` is the path
+# it lies under; `open` is true exactly while it takes ballots.
+#
+# ⭐⭐ NEVER A BALLOT. The ballots are the `ballots` collection's, keyed by
+# this document's PATH, and no path anywhere leads to one: `ls`, `find`, the
+# CMS tree and MQL see the question, its answers and its totals after the
+# close — nothing a voter wrote.
+#
+# `electorate` — who may cast: `account` (any account) or `compact` (an
+# account's Compact character). `counting`, `method`, `weighs`, `closesAtS`,
+# `rounds` and `wipedWithAccounts` are the legislature's and left off every
+# poll and jury; `wipedWithAccounts: true` sends a vote with the accounts at
+# the nightly reset (floor G18, D32), every other vote is kept.
+title: Vote
+traits:
+  filed: kept
+fields:
+  n: { type: number, required: true }
+  parent: { type: string, required: true, index: parent }
+  open: { type: boolean, required: true, index: open }
+  question: { type: string, required: true }
+  answers: { type: list, required: true }
+  owned: { type: boolean }
+  tallyWhileOpen: { type: boolean }
+  secrecy: { type: string, required: true }
+  opener: { type: string }
+  host: { type: string }
+  openedAt: { type: number, required: true }
+  closedAt: { type: number }
+  totals: { type: list }
+  electorate: { type: string, required: true }
+  counting: { type: string }
+  method: { type: string }
+  weighs: { type: map }
+  closesAtS: { type: number }
+  rounds: { type: list }
+  wipedWithAccounts: { type: boolean }

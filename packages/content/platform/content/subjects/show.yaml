@@ -1,0 +1,11 @@
+# ⭐ The show (paths W7) — a program of the Office of the Prime Minister,
+# the executive's communications office: held by the Office through
+# /compact (the platform's maintainers), so the show follows the seat as
+# the homepage slot does — the host is whoever holds the PM seat. Its polls
+# are kept under it (/compact/executive/show/polls/<n>): `poll ask` asks
+# here, and a bare `poll vote <#>` names this subject's own number.
+path: /compact/executive/show
+name: The Show
+description: The Prime Minister's weekly show — its polls, and the talk around them.
+board: true
+channel: true

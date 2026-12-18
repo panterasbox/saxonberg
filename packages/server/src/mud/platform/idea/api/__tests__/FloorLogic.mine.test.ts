@@ -89,11 +89,11 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
   })) as never);
   vi.spyOn(ElectionLedger.prototype, 'phase').mockImplementation(function (this: ElectionLedger) {
     const house = (this as unknown as { record: { house: string } }).record.house;
-    return (house === 'labor' ? { kind: 'voting', vote: 7 } : { kind: 'nominations' }) as never;
+    return (house === 'labor' ? { kind: 'voting', vote: '/v/7' } : { kind: 'nominations' }) as never;
   });
   vi.spyOn(ElectionLedger.prototype, 'opening').mockImplementation((() => ({ candidates: [WREN, ASH] })) as never);
   vi.spyOn(proto as never, 'nameOf' as never).mockImplementation((async (s: string) => (s === WREN ? 'Wren' : 'Ash')) as never);
-  const own = vi.spyOn(VoteApi, 'ownRanking').mockImplementation(async (n) => (n === 7 ? [2, 1] : null));
+  const own = vi.spyOn(VoteApi, 'ownRanking').mockImplementation(async (n) => (n === '/v/7' ? [2, 1] : null));
   const seats = opts.seats ?? [];
   const holds = vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, key) => who === (body as never) && seats.includes(key));
   // ⭐ A Speaker's seat is the body's own (paths D9): held by its election's record, read by identity.
@@ -116,7 +116,7 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
       executive: false,
     });
     // Asked only of the vote in its voting phase, on a vacant seat.
-    expect(own.mock.calls).toEqual([[7]]);
+    expect(own.mock.calls).toEqual([['/v/7']]);
   });
 
   it('the seats, as the law asks them', async () => {

@@ -35,8 +35,9 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 
 | Piece | Where | Role |
 |---|---|---|
-| `Case` | `lib/court/Case.ts`, collection `court_cases` | The record: one row per case (below). A record class, the `Hire` category. |
-| `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `owedNotices`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). Writes take one court-wide turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
+| `court` document | `/compact/court` (platform `content/courts/compact.yaml`, kind `court`) | ⭐ The court declared at its path (paths W7) — its `name` (*the Compact's court*). `--in <court>` names one by the bodies' rule; absent, the Compact's. |
+| `Case` | `lib/court/Case.ts` over the `case` document at `<court>/cases/<n>` | The record: one kept document per case (below), numbered per court by the one sequencer. A named value object read and filed only by `CourtLogic` (`DocumentApi.fileKept`/`readKept`/`listKept`/`findKept`). |
+| `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `owedNotices`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). The reads and the accused's and jury's acts take `inCourt` (`--in`). Writes take the court's own turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
 | `ModerationApi.holdFacts` · `.enterCourt` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |
 | `court` view | `content/platform/cmd/civics/court.yaml` | Bare (the docket) + `case`, `plead`, `contest`, `decide`; five controllers in `platform/idea/cmd/civics/`. Afforded on `CitizenMixin` (every played body — a citizen of the Compact; moved off `Persona` at review, 2026-12-04, with `office`, `committee`, `mod`, `conduct` and `government`) **and on `Login`'s allowlist** (an account ban pleads or contests from the sign-in screen — no subcommand carries `requiresAvatar`). |
 | `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold), nor on `inspect` (not proposable). |
@@ -47,27 +48,33 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 
 ## The record
 
-`court_cases` (schema doc `src/schema/court_cases.yaml`; `sandbox: refuse`,
-`reset: keep` — the record is the realm's, not the day's). Every field is
-written on every row:
+⭐ **A case is a `case` document kept under its court** (paths W7) —
+`/compact/court/cases/<n>`, numbered **per court** by the kept transport's
+one sequencer; the `court_cases` collection is retired. It carries no
+`wipedWithAccounts`, so the documents' nightly reset keeps it (the record is
+the realm's, not the day's). ⭐ **Its readers are its own**, filed with it:
+private to the court's holder and the accused (D7's mechanism, as a hire's)
+— a stranger's `cat` or CMS read of the path is refused, and everybody else
+reads a case **only through the court's projection** below (`court`, `court
+case`). Every field is written on every case:
 
 | field | says |
 |---|---|
-| `n` | the case number people type (`court case 7`); unique, increasing — the counter is the logic's own field, seeded lazily from the top row (as `claimHire`) |
-| `court` | the jurisdiction path — `/compact` |
-| `matter` · `entry` | what the case is about: a `moderation` entry number. `(matter, entry)` is unique — **one case per entry** |
+| `n` | the case number people type (`court case 7`) — the court's own, from the path |
+| `court` | the court that keeps it — derived from the path (`/compact/court`) |
+| `matter` · `entry` · `filedOn` | what the case is about: a `moderation` entry number; `filedOn` (`moderation:<entry>`) is the card key the court finds it by — **one case per entry** |
 | `respondentKey` · `respondentPlayerId` · `handle` | the accused: the account the act fell on (`account:<userId>` as moderation writes it), the character it was aimed at, and that character's name |
 | `moderator` · `seat` · `rule` | who filed (moderation's `actorPlayerId`), the seat, the rule cited |
 | `proposal` | `{ span: ms \| 'permanent', level }` — null for a contested plain hold |
 | `filedBy` · `filedAt` | `moderator` or `accused`; when |
 | `state` | `filed` · `contested` · `pleaded` · `decided` · `lapsed` |
-| `statement` · `contestedAt` · `poll` | the accused's statement, when, the advisory jury's poll number |
+| `statement` · `contestedAt` · `poll` | the accused's statement, when, the advisory jury's vote — its path, `<case>/jury` |
 | `verdict` · `closedAt` | `{ outcome: upheld \| lifted \| varied, span, by, at, advice }`; when the case closed |
 | `evidence` | the lines the act cited, **copied at filing** (the act row stores only a line's id) |
 | `toldFiled` · `toldOutcome` · `toldModerator[]` · `toldJury[]` | the once-each notices (§ Told once) |
 
-Indexes: `n` (unique), `(matter, entry)` (unique), `state` (the docket and
-the lapse), `respondentKey` and `moderator` (the notices owed at sign-in).
+Card keys: `filedOn` (one case per entry), `state` (the docket and the
+lapse), `respondentKey` and `moderator` (the notices owed at sign-in).
 ⚠ **Times are moderation-clock ms** (`ModerationApi.now()`), because a hold's
 end is — `testharness sanction-clock` moves both.
 
@@ -181,14 +188,17 @@ with the true end. A timer would not survive a restart or see the test clock.
 
 ⭐ **One court write at a time** (the finalize audit): a filing, a plea, a
 contest, a verdict, the court's answer to a seat's amendment and the lapse
-each take one court-wide in-process turn (a promise chain on the logic
-singleton), and each re-reads its case inside it — so two acts on one case in
+each take their court's in-process turn (paths W7: a per-court
+`SerialQueue` on the logic singleton; the case's number is the kept
+transport's sequencer's, inside the same turn), and each re-reads its case
+inside it — so two acts on one case in
 one moment cannot both pass a check the other's write makes false (a plea and
 a contest: one enters, the other reads *was pleaded*), and two reads never
 both lapse one case.
 
 **The jury's poll** opens at a contest (`VoteApi.askFor`, *Case 7 — uphold,
-lift, or vary?*, `about` the case's key `court:case:7`, its tally hidden while
+lift, or vary?*, kept **under the case** at `<case>/jury` — poll 1 there,
+reached with `poll vote 1 <answer> --in cases/7` — its tally hidden while
 open) and closes at the verdict or the lapse (`VoteApi.endFor`);
 its totals are the **advice** recorded beside the verdict. It advises; it does
 not bind (a binding jury waits on Art. VI §5).
@@ -235,7 +245,7 @@ repeated at every sign-in while a sanction stands.
 
 The case's outcome is the `court` row in the moderation log's own cursor
 (`case 7 · rule 1 · a constable · varied` — by seat, **never the accused**).
-**The reversal rate** is derived on read from `court_cases` (D12):
+**The reversal rate** is derived on read from every court's cases (D12):
 per seat label, *acts taken to court* (every case on its acts, any state)
 and *reversed or changed* (decided `lifted` or `varied`).
 `CourtApi.reversalRates()` → `SeatRate { seat, taken, reversed }`, busiest

@@ -103,7 +103,7 @@ function rigLaw(): void {
 
 /** A bill on the floor: version 1 seconded with these methods (or none), its vote 9. */
 function billOf(methods?: Record<string, StampedMethod>, more: BillRecord['events'] = []): BillRecord {
-  const second: SecondedEvent = { kind: 'seconded', version: 1, by: who('ash'), atS: 0, vote: 9, ...(methods ? { methods } : {}) };
+  const second: SecondedEvent = { kind: 'seconded', version: 1, by: who('ash'), atS: 0, vote: '/v/9', ...(methods ? { methods } : {}) };
   return {
     n: 12,
     title: 'Tune the meter',

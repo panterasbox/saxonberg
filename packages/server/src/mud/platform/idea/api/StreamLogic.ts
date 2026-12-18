@@ -2474,15 +2474,18 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   if (terms !== null) standing.push({ key: 'terms', source: 'terms', text: terms });
   // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
   // and the juries when it holds the court — never every host's.
-  const onAir = new Set((await VoteApi.onAir(playerId)).map((p) => p.poll));
+  // A poll is numbered under its parent (paths D8): the show's poll 1 and a
+  // case's jury (poll 1 under the case) are told apart by what they are.
+  const aired = (p: { jury: boolean; poll: number; question: string }): string => `${String(p.jury)}|${p.poll}|${p.question}`;
+  const onAir = new Set((await VoteApi.onAir(playerId)).map(aired));
   for (const poll of onAir.size > 0 ? await VoteApi.list() : []) {
-    if (poll.state !== 'open' || !onAir.has(poll.poll)) continue;
+    if (poll.state !== 'open' || !onAir.has(aired(poll))) continue;
     if (poll.jury && poll.case !== null) {
       const text = await wordLine('ticker-court', { case: poll.case, poll: poll.poll });
-      if (text !== null) standing.push({ key: `court:${poll.poll}`, source: 'court', text });
+      if (text !== null) standing.push({ key: `court:${poll.in}`, source: 'court', text });
     } else if (!poll.jury) {
       const text = await wordLine('ticker-poll', { poll: poll.poll, question: poll.question });
-      if (text !== null) standing.push({ key: `poll:${poll.poll}`, source: 'polls', text });
+      if (text !== null) standing.push({ key: `poll:${poll.in}:${poll.poll}`, source: 'polls', text });
     }
   }
   const door = place ? await wordLine('ticker-door', { place: place.name }) : null;

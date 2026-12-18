@@ -294,7 +294,9 @@ describe('the real tree', () => {
     // `kick_profiles` into one `account_links`.
     // paths W1 retired `descriptor_banks` (a document kind now) and
     // `blueprints` (derived in memory); W2 `hires` (a `hire` document under
-    // its organization); W3 `groups` (a `group` document at its path).
-    expect(Object.values(Collections).length).toBe(44);
+    // its organization); W3 `groups` (a `group` document at its path); W7
+    // `court_cases` (a `case` document under its court) and `votes` (a `vote`
+    // document under what asked it).
+    expect(Object.values(Collections).length).toBe(42);
   });
 });

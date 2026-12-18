@@ -1,6 +1,9 @@
-# A vote taken (`poll vote`) — the requirements' transcript:
-# "Voted on poll 3. You can change it until it closes."
+# A vote taken (`poll vote`) — the paths transcript (W7):
+# 'You voted for "mill" in the show's poll 1.' `owner` is whose poll it is
+# (`the show`, `case 1 at the court`); the number is that parent's own.
 facts:
   poll: number
-says: "Voted on poll {{ poll }}. You can change it until it closes."
+  owner: text
+  answer: text
+says: "You voted for \"{{ answer }}\" in {{ owner }}'s poll {{ poll }}."
 topic: system

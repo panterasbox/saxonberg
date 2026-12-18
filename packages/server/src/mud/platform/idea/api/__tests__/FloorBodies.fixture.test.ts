@@ -365,7 +365,7 @@ describe('⭐ risk B — the seat is read from inside a floor write, without wai
     const seated: ElectionRecord = {
       house: 'members',
       n: 1,
-      events: [{ kind: 'seated', subject: WREN, atS: 10, vote: 3 }],
+      events: [{ kind: 'seated', subject: WREN, atS: 10, vote: '/v/3' }],
       wipedWithAccounts: true,
     };
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue({ ensure: async () => body } as never);
@@ -425,21 +425,21 @@ describe('the body\'s own rule and seat', () => {
     vi.spyOn(VoteApi, 'rankedResult').mockResolvedValue({ winner: 1, tied: [], rounds: [], rankings: [] } as never);
     const proxy = StuffApi.createSync(() => new FloorLogic());
     const raw = (proxy as never as Record<symbol, FloorLogic>)[ProxyApi.RAW_TARGET]! as unknown as {
-      countVote(body: Body, house: unknown, record: ElectionRecord, vote: number, atS: number): Promise<void>;
+      countVote(body: Body, house: unknown, record: ElectionRecord, vote: string, atS: number): Promise<void>;
     };
     const record: ElectionRecord = {
       house: 'members',
       n: 1,
-      events: [{ kind: 'vote-opened', vote: 3, atS: 5, closesAtS: 9, candidates: [WREN] }],
+      events: [{ kind: 'vote-opened', vote: '/v/3', atS: 5, closesAtS: 9, candidates: [WREN] }],
       wipedWithAccounts: true,
     };
-    await raw.countVote(body, body.getHouses()[0], record, 3, 9);
+    await raw.countVote(body, body.getHouses()[0], record, '/v/3', 9);
     expect(seated).toHaveBeenCalledWith('/world/testbed/assembly', 'members', 'wren-1', 'Testbed Assembly', 'Chair', 'Chair of the Testbed Assembly');
-    expect(appended).toContainEqual({ kind: 'seated', subject: WREN, atS: 9, vote: 3 });
+    expect(appended).toContainEqual({ kind: 'seated', subject: WREN, atS: 9, vote: '/v/3' });
     // Refused by the polity over the body (a Compact body's winner who is not a Compact character): nominations reopen.
     appended.length = 0;
     seated.mockResolvedValue({ ok: false, reason: 'office-needs-compact-character', facts: { name: 'Wren' } });
-    await raw.countVote(body, body.getHouses()[0], { ...record, events: [...record.events] }, 3, 9);
+    await raw.countVote(body, body.getHouses()[0], { ...record, events: [...record.events] }, '/v/3', 9);
     expect(appended).toContainEqual({ kind: 'reopened', atS: 9, why: 'winner-ineligible', subject: WREN });
   });
 });

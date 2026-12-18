@@ -25,6 +25,11 @@
  *   in `office list` and `chamber`; the Ministry of Engineering holds `/lib`
  *   and the maintainer roll, the Prime Minister carrying its duties until
  *   she seats a Minister (who is no archwizard).
+ * - **W7, steps 26–30a** — a case at /compact/court/cases/1, private to the
+ *   court's holder and the accused; its jury poll 1 under it, cast with
+ *   `--in cases/1`, and no ballot anywhere in the tree; a bill's vote under
+ *   the bill; the show's poll 1 under /compact/executive/show, listed with
+ *   its owner; `--in nowhere` refused; the show held by the Office.
  *
  * Cast: Alice, Bob and Carol (new players); Wren STAGED AS THE GUILD MASTER
  * (since W6: a wizard tool, `forceDocument`, files the seating on the guild
@@ -324,7 +329,7 @@ async function guildCount(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-suite('paths — the blocking drive (steps 1–25b, 17a–b)', () => {
+suite('paths — the blocking drive (steps 1–30a, 17a–b)', () => {
   beforeAll(async () => {
     for (const who of ['alice', 'bob', 'carol', 'wren', 'pat', 'dana']) handles[who] = uniqueHandle(`paths-${who}`);
     alice = await Session.open(handles.alice!, { startLocation: PLAZA });
@@ -906,5 +911,148 @@ suite('paths — the blocking drive (steps 1–25b, 17a–b)', () => {
       `25b green: ${seen.join(' · ')} · "${appropriated.text.slice(0, 120)}" · "${released.text.slice(0, 120)}" · "${muted.text.slice(0, 160)}" · ${words.join(' · ')}`,
     );
   }, 300_000);
+
+
+  // ── W7 — the court and its cases at paths; votes under their parents; the show ──
+
+  let caseN = 0;
+  it("step 26 [instant · player] — a Constabulary seat mutes Carol with --propose 7d; Carol contests case 1; `court` lists it; it is /compact/court/cases/1, refused to a stranger's cat and CMS read", async () => {
+    const act = await say(alice, `mod mute ${handles.carol} --realm --for 3d --rule 2 --propose 7d`, 1_000);
+    expect(reasonOf(act.r), act.text).toBeNull();
+    const m = /Asked the court for [^:]+: case (\d+)\./.exec(act.text);
+    expect(m, act.text).not.toBeNull();
+    caseN = Number(m![1]);
+    // ⭐ Numbered per court — the Compact's court's first case on a fresh world.
+    expect(caseN, act.text).toBe(1);
+    const contested = await say(carol, `court contest ${caseN} it was a quote, read the line before it`);
+    expect(reasonOf(contested.r), contested.text).toBeNull();
+    expect(contested.text, contested.text).toContain(`the court will decide case ${caseN}.`);
+    const docket = await say(bob, 'court');
+    expect(docket.text, docket.text).toMatch(/The court — \d+ open cases?/);
+    expect(docket.text, docket.text).toMatch(new RegExp(`\\b${caseN} ${handles.carol} muted in .+, rule 2 · proposed 7 days contested`, 'i'));
+    const CASE = `/compact/court/cases/${caseN}`;
+    // The court's holder reads it (Pat, for the Office of the Prime Minister); the accused reads her own.
+    const pats = await read(pat, 'document', CASE);
+    expect(pats.status, pats.text.slice(0, 300)).toBe(200);
+    expect(pats.data.state, JSON.stringify(pats.data).slice(0, 300)).toBe('contested');
+    const carols = await read(carol, 'document', CASE);
+    expect(carols.status, carols.text.slice(0, 300)).toBe(200);
+    // ⭐ A stranger: refused by `cat` and by the CMS read — the court's projection is the only public read.
+    const bobsCms = await read(bob, 'document', CASE);
+    expect(bobsCms.status, bobsCms.text).not.toBe(200);
+    const bobsCat = await say(bob, `cat ${CASE}`);
+    expect(bobsCat.text, bobsCat.text).not.toContain('it was a quote');
+    expect(bobsCat.text, bobsCat.text).not.toContain('respondentKey');
+    record.push(
+      `26 green: "${act.text.slice(0, 160)}" · "${contested.text}" · docket "${docket.text.slice(0, 200)}" · Pat ${pats.status}, Carol ${carols.status}, Bob CMS ${bobsCms.status} "${bobsCms.text.slice(0, 120)}", Bob cat "${bobsCat.text.slice(0, 120)}"`,
+    );
+  }, 180_000);
+
+  it("step 27 [instant · player] — `court case 1` names the jury as poll 1 under the case; `poll vote 1 1 --in cases/1` casts; the jury is …/cases/1/jury in the CMS and no ballot is anywhere in the tree", async () => {
+    const CASE = `/compact/court/cases/${caseN}`;
+    const view = await say(bob, `court case ${caseN}`);
+    expect(view.text, view.text).toContain(`Case ${caseN} at the Compact's court (${CASE}) — ${handles.carol}`);
+    expect(view.text, view.text).toContain(
+      `The advisory jury: poll 1 under this case — \`poll vote 1 <answer> --in cases/${caseN}\`.`,
+    );
+    const voted = await say(bob, `poll vote 1 1 --in cases/${caseN}`);
+    expect(reasonOf(voted.r), voted.text).toBeNull();
+    expect(voted.text, voted.text).toContain(`You voted for "uphold" in case ${caseN} at the court's poll 1.`);
+    const voted2 = await say(alice, `poll vote 1 2 --in cases/${caseN}`);
+    expect(reasonOf(voted2.r), voted2.text).toBeNull();
+    const JURY = `${CASE}/jury`;
+    const jury = await read(pat, 'document', JURY);
+    expect(jury.status, jury.text.slice(0, 300)).toBe(200);
+    expect(jury.data.question, JSON.stringify(jury.data)).toBe(`Case ${caseN} — uphold, lift, or vary?`);
+    // ⭐⭐ No ballot is anywhere: the case's subtree holds the case and its jury — nothing a voter wrote —
+    // by the CMS tree (DocumentApi.list), by `ls`, and by the MQL path seed (`find`).
+    const NEEDLES = ['ballot', 'slip', 'voter', 'account:'];
+    const tree = await cmsGet(pat, '/api/cms/tree', { backend: 'document', path: CASE });
+    expect(tree.status, tree.text.slice(0, 300)).toBe(200);
+    expect(tree.text, tree.text.slice(0, 600)).toContain(JURY);
+    for (const n of NEEDLES) expect(tree.text.toLowerCase(), `tree: ${n}`).not.toContain(n);
+    const juryTree = await cmsGet(pat, '/api/cms/tree', { backend: 'document', path: JURY });
+    for (const n of NEEDLES) expect(juryTree.text.toLowerCase(), `jury tree: ${n}`).not.toContain(n);
+    for (const n of NEEDLES) expect(JSON.stringify(jury.data).toLowerCase(), `jury doc: ${n}`).not.toContain(n);
+    const ls = await say(pat, `ls ${CASE}`);
+    for (const n of NEEDLES) expect(ls.text.toLowerCase(), `ls: ${n} — ${ls.text}`).not.toContain(n);
+    const lsJury = await say(pat, `ls ${JURY}`);
+    for (const n of NEEDLES) expect(lsJury.text.toLowerCase(), `ls jury: ${n} — ${lsJury.text}`).not.toContain(n);
+    const found = await say(pat, `find ${JURY}/**`);
+    for (const n of NEEDLES) expect(found.text.toLowerCase(), `find: ${n} — ${found.text}`).not.toContain(n);
+    const docs = await read(pat, 'document', `${JURY}/ballots`);
+    expect(docs.status, docs.text.slice(0, 200)).not.toBe(200);
+    record.push(
+      `27 green: "${view.text.slice(0, 260)}" · "${voted.text}" · jury ${jury.status} "${String(jury.data.question)}" · tree ${tree.status} (${tree.text.length} bytes, no ballot) · ls "${ls.text.slice(0, 160)}" · ls jury "${lsJury.text.slice(0, 120)}" · find "${found.text.slice(0, 120)}"`,
+    );
+  }, 180_000);
+
+  it("step 28 [instant · player] — a bill filed and seconded: its vote is kept under the bill, /compact/legislature/bills/<n>/votes/1 (G4)", async () => {
+    await stageStanding(handles.pat!, 'capital', 500);
+    const drafted = await say(alice, 'bill draft "The paths bill"');
+    const dm = /Drafted (\/home\/\S+\/bills\/([a-z0-9-]+))\./.exec(drafted.text);
+    expect(dm, drafted.text).not.toBeNull();
+    const wrote = await write(alice, 'document', dm![1]!, {
+      title: 'The paths bill',
+      instrument: 'directive',
+      status: 'draft',
+      version: 'v0',
+      enactment: { process: 'enacted', body: 'the legislature', when: '' },
+      articles: [{ id: '1', title: 'Votes', provisions: [{ id: '1.1', text: 'A vote is kept under what asked it.' }] }],
+    });
+    expect(wrote.status, wrote.text).toBe(200);
+    const filed = await say(alice, `bill file ${dm![2]}`);
+    const n = /Filed bill (\d+)/.exec(filed.text)?.[1];
+    expect(n, filed.text).toBeTruthy();
+    const seconded = await say(pat, `bill second ${n}`);
+    expect(seconded.text, seconded.text).toContain(`Seconded bill ${n}.`);
+    const VOTE = `/compact/legislature/bills/${n}/votes/1`;
+    const vote = await read(pat, 'document', VOTE);
+    expect(vote.status, vote.text.slice(0, 300)).toBe(200);
+    expect(vote.data, JSON.stringify(vote.data).slice(0, 300)).toMatchObject({ parent: `/compact/legislature/bills/${n}`, n: 1, counting: 'standing' });
+    record.push(`28 green: "${filed.text.slice(0, 120)}" · "${seconded.text.slice(0, 120)}" · ${VOTE} ${vote.status} ${JSON.stringify(vote.data).slice(0, 200)}`);
+  }, 180_000);
+
+  it("step 29 [instant · player] — Pat asks the show's poll 1 at /compact/executive/show/polls/1; Alice: `poll vote 1 2`; `poll` lists the show's poll and the jury, each with its owner", async () => {
+    const asked = await say(pat, 'poll ask "What should we build next week?" harbor mill bridge');
+    expect(reasonOf(asked.r), asked.text).toBeNull();
+    expect(asked.text, asked.text).toContain('Poll 1 is open: What should we build next week? — 1 harbor · 2 mill · 3 bridge.');
+    const POLL = '/compact/executive/show/polls/1';
+    const doc = await read(pat, 'document', POLL);
+    expect(doc.status, doc.text.slice(0, 300)).toBe(200);
+    expect(doc.data, JSON.stringify(doc.data).slice(0, 300)).toMatchObject({ parent: '/compact/executive/show', n: 1, question: 'What should we build next week?' });
+    const voted = await say(alice, 'poll vote 1 2');
+    expect(voted.text, voted.text).toContain(`You voted for "mill" in the show's poll 1.`);
+    const listed = await say(bob, 'poll');
+    expect(listed.text, listed.text).toContain('The show — poll 1: "What should we build next week?" harbor 0 · mill 1 · bridge 0');
+    expect(listed.text, listed.text).toContain(`Case ${caseN} at the court — poll 1 (advisory jury): tallies hidden until close`);
+    record.push(`29 green: "${asked.text}" · ${POLL} ${doc.status} · "${voted.text}" · poll "${listed.text}"`);
+  }, 120_000);
+
+  it("step 30 [instant · player] — `court case 1 --in nowhere`: There is no court called nowhere.", async () => {
+    const r = await say(bob, `court case ${caseN} --in nowhere`);
+    expect(reasonOf(r.r), r.text).toBe('court-no-such-court');
+    expect(r.text, r.text).toContain('There is no court called nowhere.');
+    const named = await say(bob, `court case ${caseN} --in /compact/court`);
+    expect(named.text, named.text).toContain(`Case ${caseN} at the Compact's court`);
+    record.push(`30 green: "${r.text}" · --in /compact/court "${named.text.slice(0, 80)}"`);
+  }, 60_000);
+
+  it("step 30a [instant · player] — what still applies after standing (D42): the show is a subject at /compact/executive/show, titled The Show, held by the Office of the PM — the PM asks its polls, a stranger may not", async () => {
+    const show = await read(pat, 'document', '/compact/executive/show');
+    expect(show.status, show.text.slice(0, 300)).toBe(200);
+    expect(show.data.title, JSON.stringify(show.data).slice(0, 300)).toBe('The Show');
+    // The pen is the Office's (through /compact, the platform's maintainers): Pat asked in step 29; Carol may not.
+    const refused = await say(carol, 'poll ask "Who?" me you');
+    expect(reasonOf(refused.r), refused.text).toBe('poll-not-host');
+    expect(refused.text, refused.text).toContain('Only the host of a show asks a poll.');
+    const elsewhere = await say(pat, 'poll ask "Where?" here there --in cases/1');
+    expect(reasonOf(elsewhere.r), elsewhere.text).toBe('poll-asked-under-show');
+    // ⚠ Superseded or unbuilt (recorded in the plan, W7): the three show-moderator seats (standing D42 —
+    // the stream is the constables'), the lease of the set and green room to the Office (no shipped lease
+    // grants an organization), the crew jar settling to the Office (the Office keeps no premises), and the
+    // appropriation repeal (the studio has no appropriation in law).
+    record.push(`30a green (what applies): show ${show.status} "${String(show.data.title)}" · Carol "${refused.text}" · --in "${elsewhere.text}"`);
+  }, 60_000);
 
 });

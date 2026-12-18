@@ -694,7 +694,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
 
     expectOk(await accused.cmd(`court contest ${caseN} it was a quote`));
     const view = await said(founder, `court case ${caseN}`);
-    const poll = Number(/Advisory jury: poll (\d+), open/.exec(view)?.[1] ?? 0);
+    const poll = Number(/The advisory jury: poll (\d+) under this case/.exec(view)?.[1] ?? 0);
     expect(poll, view).toBeGreaterThan(0);
 
     const listing = await said(host, 'rodney ticker');

@@ -175,7 +175,7 @@ interface FloorState {
    */
   rolls: Map<string, readonly RollMember[]>;
   /** D102: each open vote's positions as read since the last walk or write — a write forgets them. */
-  positions: Map<number, Promise<VotePosition[]>>;
+  positions: Map<string, Promise<VotePosition[]>>;
   /** Each holder-roll house's roll as the vote substrate reads it (D125, D126) — bound at the body's read. */
   refs: Map<string, RollRef>;
   /** ⭐ Each house's counting method as its law reads now (standing W10, D35) — bound at the body's read. */
@@ -714,7 +714,8 @@ export class FloorLogic extends ApiLogic {
       const vote = await VoteApi.askOwned({
         question: `Bill ${bill.n}, version ${version}: ${bill.title}`,
         answers: ['support', 'oppose'],
-        about: `floor:${body.getPath()}:bill:${bill.n}:${version}`,
+        // ⭐ paths G4: a bill's vote is kept under the bill, one per version.
+        where: { under: body.billPath(bill.n), as: { folder: 'votes', n: version } },
         secrecy: 'public',
         counting: 'standing',
         electorate: body.electorate(),
@@ -1265,7 +1266,11 @@ export class FloorLogic extends ApiLogic {
         vote = await VoteApi.askOwned({
           question: `Close nominations for ${seatName}`,
           answers: ['close', 'keep'],
-          about: `floor:${body.getPath()}:election:${house.key}:${record.n}:closing:${record.events.filter((e) => e.kind === 'closing-opened').length + 1}`,
+          // ⭐ paths G4 (D26): under the election — `closing`, then `closing-<k>` for a later round.
+          where: {
+            under: body.electionPath(house.key, record.n),
+            as: { leaf: this.voteLeaf('closing', record.events.filter((e) => e.kind === 'closing-opened').length + 1) },
+          },
           secrecy: 'public',
           counting: 'standing',
           electorate: body.electorate(),
@@ -1426,7 +1431,8 @@ export class FloorLogic extends ApiLogic {
     const vote = await VoteApi.askOwned({
       question: await this.seatNameOf(house),
       answers: [...candidates],
-      about: `floor:${body.getPath()}:election:${house.key}:${record.n}:vote:${k}`,
+      // ⭐ paths G4 (D26): the election's vote under it — `vote`, then `vote-<k>` for a runoff or a reopening.
+      where: { under: body.electionPath(house.key, record.n), as: { leaf: this.voteLeaf('vote', k) } },
       secrecy: 'secret-changeable',
       method: 'ranked',
       counting: 'standing',
@@ -1438,12 +1444,17 @@ export class FloorLogic extends ApiLogic {
     await this.appendElection(body, record, [{ kind, vote, atS, closesAtS, candidates: [...candidates] }]);
   }
 
+  /** An election's `k`-th vote of one sort, as kept under it: `vote`, `vote-2`, … (paths D26). */
+  private voteLeaf(sort: 'vote' | 'closing', k: number): string {
+    return k <= 1 ? sort : `${sort}-${k}`;
+  }
+
   /**
    * Count a vote whose window has ended (G5 — `VoteApi` weighs it at its
    * close and keeps only its rounds): the winner seated, a tie run off
    * among the tied, nobody voting reopens nominations.
    */
-  private async countVote(body: Body, house: House, record: ElectionRecord, vote: number, atS: number): Promise<void> {
+  private async countVote(body: Body, house: House, record: ElectionRecord, vote: string, atS: number): Promise<void> {
     const result = await VoteApi.rankedResult(vote);
     if (result === null) throw new Error(`FloorLogic: vote ${vote} is still open past its close`);
     const opening = new ElectionLedger(record).opening(vote);
@@ -1886,7 +1897,7 @@ export class FloorLogic extends ApiLogic {
    * house's roll as this walk read them, counted at this moment — the
    * count `VoteApi.houseCount` makes, with nothing read twice.
    */
-  private async countOf(body: Body, vote: number, house: House, rule: HouseRuleShares, counting?: BillCounting): Promise<HouseCount> {
+  private async countOf(body: Body, vote: string, house: House, rule: HouseRuleShares, counting?: BillCounting): Promise<HouseCount> {
     return (await this.tally(body, vote, house, rule, counting)).count;
   }
 
@@ -1898,7 +1909,7 @@ export class FloorLogic extends ApiLogic {
    * head test (4.1). Without `counting` (a closing count, an election) the
    * plain count by standing — an election never follows a delegation (5.4).
    */
-  private async tally(body: Body, vote: number, house: House, rule: HouseRuleShares, counting?: BillCounting): Promise<HouseTally> {
+  private async tally(body: Body, vote: string, house: House, rule: HouseRuleShares, counting?: BillCounting): Promise<HouseTally> {
     const [positions, roll] = await Promise.all([this.positionsFor(body, vote), this.rollFor(body, house)]);
     const method = counting?.methods?.[house.key] ?? null;
     const full: HouseRule = {
@@ -1964,7 +1975,7 @@ export class FloorLogic extends ApiLogic {
   }
 
   /** Who holds which answer on `vote`, as this walk read it (D102) — one read per vote until a write. */
-  private positionsFor(body: Body, vote: number): Promise<VotePosition[]> {
+  private positionsFor(body: Body, vote: string): Promise<VotePosition[]> {
     const positions = this.floorOf(body).positions;
     let kept = positions.get(vote);
     if (kept === undefined) {
@@ -2210,7 +2221,7 @@ export class FloorLogic extends ApiLogic {
   private async onFloorTyped(
     body: Body,
     which: string,
-  ): Promise<{ kind: 'on-the-floor'; n: number; vote: number } | { kind: 'refused'; answer: FloorAnswer }> {
+  ): Promise<{ kind: 'on-the-floor'; n: number; vote: string } | { kind: 'refused'; answer: FloorAnswer }> {
     const bill = await this.billTyped(body, which);
     if (bill instanceof Refusal) return { kind: 'refused', answer: this.no(bill.reason, bill.facts) };
     const state = this.stateOf(body, bill);
@@ -2424,7 +2435,7 @@ export class FloorLogic extends ApiLogic {
   }
 
   /** Each house's count of `vote` by its key, its ballots as they stand (the ledger moves it in time). */
-  private async countsOf(body: Body, vote: number, counting: BillCounting): Promise<Map<string, HouseCount>> {
+  private async countsOf(body: Body, vote: string, counting: BillCounting): Promise<Map<string, HouseCount>> {
     const rule = this.rule(body);
     const out = new Map<string, HouseCount>();
     for (const [key, count] of await Promise.all(

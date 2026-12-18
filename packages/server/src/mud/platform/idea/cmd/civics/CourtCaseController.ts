@@ -15,17 +15,20 @@ import { CommandController, type ReasonLine } from '../../../../lib/command/Comm
 
 interface CaseModel extends CommandModel {
   case?: string;
+  in?: string;
 }
 
 export default class CourtCaseController extends CommandController<CaseModel> {
   async execute(model: CaseModel, context: CommandContext): Promise<void> {
-    const view = await CourtApi.caseOf(model.case ?? '');
+    const view = await CourtApi.caseOf(model.case ?? '', model.in);
     if (view instanceof Refusal) return this.refuse(context, view);
     const lines: ReasonLine[] = [
       {
         reason: 'court-case',
         facts: {
           case: view.case,
+          court: view.court,
+          path: view.path,
           who: view.who,
           what: view.what,
           rule: view.rule,
@@ -50,7 +53,10 @@ export default class CourtCaseController extends CommandController<CaseModel> {
       lines.push({ reason: 'court-case-statement', facts: { who: view.who, statement: view.statement } });
     }
     if (view.poll !== null) {
-      lines.push({ reason: 'court-case-jury', facts: { poll: view.poll, ...(view.advice !== null ? { advice: view.advice } : {}) } });
+      lines.push({
+        reason: 'court-case-jury',
+        facts: { poll: view.poll, in: view.pollIn ?? '', ...(view.advice !== null ? { advice: view.advice } : {}) },
+      });
     }
     return this.sayRows(context, lines);
   }

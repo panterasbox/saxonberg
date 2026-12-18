@@ -8,19 +8,26 @@ category: social
 controller: /platform/idea/cmd/social/gathering/poll/PollListController
 description: "Polls: the open ones, one poll, and asking, voting in and ending one"
 help: |
-  A **poll** is a question with two to six answers. Any account votes,
+  A **poll** is a question with two to six answers, kept under what asked
+  it and numbered there: the show's polls under the show
+  (`/compact/executive/show/polls/<n>`), a court case's advisory jury under
+  the case (`/compact/court/cases/<n>/jury`). Every act here takes
+  `--in <parent>` — the parent's path, or the last part of it (`show`,
+  `cases/1`) — and without it names the show. Any account votes,
   once: voting again — from any of your characters — replaces your vote
   until the poll closes. The ballot is secret: only totals are ever
   recorded, and nobody sees who voted what, the host included.
 
-  The host of a show asks an ordinary poll; its tallies are live while it
+  The show's host — whoever holds the Prime Minister's seat, whose office
+  runs the show — asks an ordinary poll; its tallies are live while it
   is open, and whoever asked it ends it. The court asks an **advisory
   jury** on every contested case (`court`): its answers are *uphold*,
   *lift* and *vary*, its tallies are hidden until it closes, and it ends
   when the case is decided.
 
-  `poll` — the open polls: each one's number, its question, and its
-  tallies (or *tallies hidden until close* for an advisory jury).
+  `poll` — the open polls: whose each one is (*The show*, *Case 1 at the
+  court*), its number there, its question, and its tallies (or *tallies
+  hidden until close* for an advisory jury).
 
   `poll <#>` — one poll, open or closed: its question and its answers,
   and the totals once it is closed.
@@ -30,8 +37,17 @@ examples:
   - cmd: poll 4
     note: Poll 4 — its answers, and its totals once it is closed
   - cmd: poll vote 4 2
-    note: Vote for answer 2 of poll 4
+    note: Vote for answer 2 of the show's poll 4
+  - cmd: poll vote 1 2 --in cases/1
+    note: Vote for answer 2 of the advisory jury on case 1
 fallthrough: true
+options:
+  # ⭐ The parent (paths D8): one declaration at the verb, in scope after
+  # every subcommand word (`poll vote 1 2 --in cases/1`).
+  in:
+    type: string
+    field: in
+    description: "What the poll is kept under — its path, or the last part of it (default: the show)"
 args:
   - name: poll
     type: string
@@ -43,7 +59,8 @@ subcommands:
     help: |
       `poll ask "<question>" <answer> <answer>…` opens an ordinary poll:
       the question in quotes, then two to six answers, one word each — or
-      a phrase in quotes. Only the host of a show asks a poll. Its tallies
+      a phrase in quotes. It is asked under the show (the Office of the
+      Prime Minister's) — only who holds the show asks one. Its tallies
       are live while it is open; `poll end` ends it.
     examples:
       - cmd: poll ask "What should we build next week?" harbor mill bridge
@@ -63,7 +80,8 @@ subcommands:
       - /lib/command/validators/requiresAvatar
     description: "Vote on an open poll: its number, then your answer's number"
     help: |
-      `poll vote <#> <answer#>` votes on poll `<#>`. One vote per account:
+      `poll vote <#> <answer#>` votes on poll `<#>` — the show's own number,
+      or with `--in <parent>` the number under that parent. One vote per account:
       voting again — from any of your characters — replaces it until the
       poll closes. A poll needs an account; a guest cannot vote.
     examples:

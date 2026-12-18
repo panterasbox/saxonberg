@@ -90,11 +90,6 @@ export enum Collections {
   ContractEvents = 'contract_events',
   /** Work-contract current state: one row per gig, from posting to settlement. */
   Contracts = 'contracts',
-  /**
-   * The realm's court: one row per case — one question put to the court about
-   * one moderation act, and where it stands.
-   */
-  CourtCases = 'court_cases',
   /** The author-diagnostics store: what broke in your content, TTL-rotated. */
   Diagnostics = 'diagnostics',
   /**
@@ -179,11 +174,6 @@ export enum Collections {
   Transcripts = 'transcripts',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
-  /**
-   * Votes: one row per question put to a vote — the question, its answers, and
-   * its totals once it ends.
-   */
-  Votes = 'votes',
   /** The encyclopedia's current page state — one row per article. */
   Wiki = 'wiki',
   /**
