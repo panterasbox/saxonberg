@@ -577,7 +577,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([founder, bea] as never);
     await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
     const toFounder = told.filter((t) => t.to === founder).map((t) => t.line);
-    expect(toFounder).toEqual(["Iffy applied through Moderators' Guild: member. (`house application 1`)"]);
+    expect(toFounder).toEqual(["Iffy applied through Moderators' Guild: member. (`house application 1 at test-guild`)"]);
     expect(told.filter((t) => t.to === bea)).toEqual([]);
     expect(rows()[0]!.toldAuthority).toEqual(['/platform/agent/Avatar/founder']);
   });

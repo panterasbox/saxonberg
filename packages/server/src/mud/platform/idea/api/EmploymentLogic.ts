@@ -3704,6 +3704,9 @@ export class EmploymentLogic extends ApiLogic {
           ad: adTitle,
           jobs: jobsInWords(jobs, false),
           n: hire.data.n,
+          // ⭐ The word `house application … at` takes (owner ruling 4): the
+          // organization's row key, the leaf of its path.
+          at: hire.organization.slice(hire.organization.lastIndexOf('/') + 1),
         });
         if (worded !== null) MessageApi.scene(stuff).topic(worded.topic).toSelf(worded.line).send();
         await amendHire(hire.path, (fresh) => {

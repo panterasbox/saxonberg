@@ -76,6 +76,21 @@ describe('DocumentApi.delete', () => {
   });
 });
 
+// ⭐ paths W3b: a kept record goes only by its keeper — the pen at the path is not enough.
+describe('a kept record refuses the plain delete', () => {
+  it("a hire under the actor's own home is refused, and nothing is deleted", async () => {
+    rows.push({ _id: '4', path: '/home/test/hires/1', owner: '/home/test', kind: 'hire', data: { n: 1 } });
+    await expect(runAs(() => DocumentApi.delete('/home/test/hires/1'))).rejects.toMatchObject({ reason: 'document-kept' });
+    expect(deleted).toEqual([]);
+  });
+
+  it('the kept door admits only the kind\'s keeper', async () => {
+    rows.push({ _id: '4', path: '/home/test/hires/1', owner: '/home/test', kind: 'hire', data: { n: 1 } });
+    await expect(runAs(async () => DocumentApi.deleteKept('hire', '/home/test/hires/1'))).rejects.toThrow(/denied/);
+    expect(deleted).toEqual([]);
+  });
+});
+
 // ⭐ D16: a CMS edit reaches the cache — the value class forgets the path.
 describe('the CMS edit reaches the cache', () => {
   it('a delete drops the edited path from its kind\'s cache; a save does too', async () => {

@@ -1,6 +1,6 @@
 /**
  * `installKeptFake()` — an in-memory stand-in for the kept transport
- * (`DocumentApi.fileKept`/`readKept`/`listKept`/`findKept`, paths D3) and
+ * (`DocumentApi.fileKept`/`readKept`/`deleteKept`/`listKept`/`findKept`, paths D3) and
  * the readers a keeper files with a record (`AccessApi.setReadersFor`), for
  * the suites that drive a keeper (the hiring suites) without a store. The
  * transport itself — the sequencer, the path, the gate — is proven against
@@ -63,6 +63,10 @@ export function installKeptFake(): KeptFake {
   vi.spyOn(DocumentApi, 'readKept').mockImplementation(async (kind, path) => {
     const d = docs.get(path);
     return d && d.kind === kind ? docOf(path, kind, copy(d.data)) : null;
+  });
+  vi.spyOn(DocumentApi, 'deleteKept').mockImplementation(async (kind, path) => {
+    const d = docs.get(path);
+    return d !== undefined && d.kind === kind && docs.delete(path);
   });
   vi.spyOn(DocumentApi, 'listKept').mockImplementation(async (kind, parentPath) =>
     [...docs]

@@ -476,6 +476,18 @@ export class DocumentApi {
     return logic().readKept(kind, path);
   }
 
+  /**
+   * ⚠⚠ **Delete a kept record as its keeper** (paths S3) — the record of
+   * `kind` at `path`; false when there is none or the path holds another
+   * kind. The plain {@link delete} refuses a kept kind (`document-kept`), so
+   * a hire, a bill or a group goes only when its keeper strikes it — never
+   * because somebody holds the pen at the path.
+   */
+  @CallSecurity(KEPT_CALLERS)
+  static deleteKept(kind: string, path: string): Promise<boolean> {
+    return logic().deleteKept(kind, path);
+  }
+
   /** ⚠ **Every kept record of `kind` under `parentPath`**, as its keeper reads them (see {@link readKept}). */
   @CallSecurity(KEPT_CALLERS)
   static listKept(kind: string, parentPath: string): Promise<StoredDocument[]> {
@@ -828,7 +840,9 @@ export class DocumentApi {
   /**
    * Delete the document at `path`. The same mutation gate as `save`
    * (self-home, else the ownership stack); no provenance row — a
-   * deletion is not authorship. Returns whether a row existed.
+   * deletion is not authorship. Refuses a kept kind (`document-kept`) —
+   * that goes by its keeper's {@link deleteKept}. Returns whether a row
+   * existed.
    */
   static delete(path: string): Promise<boolean> {
     return logic().delete(path);

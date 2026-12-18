@@ -84,7 +84,8 @@ beforeEach(async () => {
     const d = kept.docs.get(path);
     return d ? ({ getPath: () => path, getKind: () => d.kind, getData: () => d.data } as never) : null;
   });
-  vi.spyOn(DocumentApi, 'delete').mockImplementation(async (path) => kept.docs.delete(path));
+  // A group is kept: it goes by its keeper's `deleteKept` (the fake's), never the plain delete.
+  vi.spyOn(DocumentApi, 'delete').mockRejectedValue(new Error('a kept record is not deleted by the pen'));
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
   vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id) => id.charAt(0).toUpperCase() + id.slice(1));
   await boot();

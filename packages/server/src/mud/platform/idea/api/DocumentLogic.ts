@@ -1299,6 +1299,22 @@ async function findKeptImpl(kind: string, key: string, q: DocumentKeyQuery): Pro
   return findByKeyImpl(kind, key, q);
 }
 
+/**
+ * See {@link DocumentApi.deleteKept}: the record of `kind` at `path` is
+ * deleted by its keeper alone — false when there is none, or the path holds
+ * another kind. No mutation gate: the keeper has already decided (the plain
+ * `delete` refuses a kept kind, so whoever holds the path cannot).
+ */
+async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
+  keptKind('deleteKept', kind);
+  const at = barePath(path);
+  const doc = await StoredDocument.findByPath(at);
+  if (doc === null || doc.getKind() !== kind) return false;
+  await keptFolders.run(at, () => doc.delete());
+  await catalogueForImpl(kind)?.forget([at]);
+  return true;
+}
+
 /** Where every path's readers setting is filed — outside the branch it governs (D2). */
 const READERS_BRANCH = '/platform/readers';
 
@@ -1524,6 +1540,9 @@ async function deleteImpl(path: string): Promise<boolean> {
   const doc = await StoredDocument.findByPath(path);
   if (!doc) return false;
   const kind = doc.kind;
+  // ⭐ A kept record goes only by its keeper (`deleteKept`) — the pen at the
+  // path is not enough to strike somebody's hire, a bill or a group.
+  if (kindNamed(kind)?.filedBy() === 'kept') throw new Refusal('document-kept', { path, kind });
   if (kind === DocumentKind.BOOTSTRAP_NAME) await vetDeclarationDelete(path);
   await doc.delete();
   await catalogueForImpl(kind)?.forget([path]);
@@ -1975,6 +1994,12 @@ export class DocumentLogic extends ApiLogic {
   @CallSecurity(DocumentApiCallers)
   public async readKept(kind: string, path: string): Promise<StoredDocument | null> {
     return readKeptImpl(kind, path);
+  }
+
+  /** See {@link DocumentApi.deleteKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async deleteKept(kind: string, path: string): Promise<boolean> {
+    return deleteKeptImpl(kind, path);
   }
 
   /** See {@link DocumentApi.listKept}. */

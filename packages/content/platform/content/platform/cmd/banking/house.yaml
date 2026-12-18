@@ -181,10 +181,11 @@ subcommands:
     description: What applications wait on the jobs you appoint for
     controller: /platform/idea/cmd/banking/house/HouseApplicationsController
     help: |
-      The applications waiting on jobs you appoint for: the number of each,
-      who applied, the ad it came through, the jobs of yours they ticked,
-      and when. Only your jobs — an application for several employers'
-      jobs shows you yours and nothing of the others'.
+      The applications waiting on jobs you appoint for, one a line: the
+      organization's own number for it, who applied, the jobs of yours
+      they ticked, and where it stands. Only your jobs — an application
+      for several employers' jobs shows you yours and nothing of the
+      others'.
 
       `house applications at <organization>` reads one organization's.
 

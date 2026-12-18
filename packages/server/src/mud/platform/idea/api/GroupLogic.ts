@@ -519,7 +519,7 @@ export class GroupLogic extends ApiLogic {
     if (!(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
     const before = await readGroup(path);
     if (before === null) return refused('group-not-found', { word: shownFor(path) });
-    await groupTurns.run(path, () => DocumentApi.delete(path));
+    await groupTurns.run(path, () => DocumentApi.deleteKept(GROUP_KIND, path));
     await this.announce(path, before.members);
     return { ok: true, facts: { shown: shownFor(path) } };
   }
@@ -540,7 +540,7 @@ export class GroupLogic extends ApiLogic {
     if (data === null) return refused('group-not-found', { word: shownFor(path) });
     if ((await DocumentApi.read(to)) !== null) return refused('group-exists', { path: shownFor(to) });
     await groupTurns.run(to, () => writeGroup(to, data));
-    await groupTurns.run(path, () => DocumentApi.delete(path));
+    await groupTurns.run(path, () => DocumentApi.deleteKept(GROUP_KIND, path));
     await this.announce(path, data.members);
     return { ok: true, facts: { from: shownFor(path), to: shownFor(to) } };
   }

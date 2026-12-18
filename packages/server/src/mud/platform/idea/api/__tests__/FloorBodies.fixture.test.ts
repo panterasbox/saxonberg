@@ -232,6 +232,7 @@ describe('the books — DocumentApi.fileKept (D132; paths D3) and the enactment 
     // ⭐ The floor keeps bills and elections — not a hire, whose keeper is the employment logic.
     await expect(asFloor(async () => DocumentApi.fileKept('hire', '/world/testbed/idea/assembly', {}, { n: 'next' }))).rejects.toThrow(/denied/);
     await expect(asFloor(async () => DocumentApi.readKept('hire', '/world/testbed/idea/assembly/hires/1'))).rejects.toThrow(/denied/);
+    await expect(asFloor(async () => DocumentApi.deleteKept('hire', '/world/testbed/idea/assembly/hires/1'))).rejects.toThrow(/denied/);
     await expect(DocumentApi.save('/world/testbed/assembly/bills/1', 'bill', {})).rejects.toMatchObject({ reason: expect.any(String) });
   });
 
@@ -273,6 +274,14 @@ describe('the books — DocumentApi.fileKept (D132; paths D3) and the enactment 
     expect(await asFloor(() => DocumentApi.fileKept('bill', parent, bill('a'), { n: a.n! }))).toEqual({ path: a.path, n: a.n });
     rows.length = 0;
     expect((await asFloor(() => DocumentApi.fileKept('bill', parent, bill('c'), { n: 'next' }))).n).toBe(1);
+  });
+
+  it('⭐ the keeper strikes its own record by the kept door; another kind at the path is not its to strike (W3b)', async () => {
+    const parent = '/world/testbed/assembly';
+    rows.push({ _id: 'b1', path: `${parent}/bills/1`, kind: 'bill', owner: ORG, data: { n: 1 } });
+    expect(await asFloor(() => DocumentApi.deleteKept('election', `${parent}/bills/1`))).toBe(false);
+    expect(await asFloor(() => DocumentApi.deleteKept('bill', `${parent}/bills/1`))).toBe(true);
+    expect(await asFloor(() => DocumentApi.deleteKept('bill', `${parent}/bills/2`))).toBe(false);
   });
 
   it('⭐ the enactment refuses a target outside its body\'s laws, and laws its holder does not hold', async () => {

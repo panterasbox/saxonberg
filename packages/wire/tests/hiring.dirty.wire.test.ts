@@ -360,7 +360,7 @@ suite('hiring — an ad, an application (W2)', () => {
     // W3: and it is gone from the founder's `house applications` (the
     // tannery's hand is the founder's job) — absent, not merely unlisted.
     const list = await say(founder, 'house applications');
-    expect(list.text, list.text).not.toMatch(new RegExp(`(^| )${appNo!} ${named(cal)}, through`, 'i'));
+    expect(list.text, list.text).not.toMatch(new RegExp(` ${appNo!}\\. ${named(cal)} — `, 'i'));
     // paths D7: the number is the tannery's own — named with `at`.
     const read = await say(founder, `house application ${appNo!} at tannery`);
     expect(read.text, read.text).toContain('For: hand at the testbed tannery (withdrawn)');
@@ -389,7 +389,7 @@ suite('hiring — an ad, an application (W2)', () => {
     // ⭐ The shopkeeper: the chandlery's runner, and NOTHING of the tannery.
     const shopList = await say(shopkeeper, 'house applications');
     expect(shopList.text, shopList.text).toMatch(
-      new RegExp(`${app!} ${named(bea)}, through Market Street hands — runner at the testbed chandlery, `, 'i'),
+      new RegExp(` ${app!}\\. ${named(bea)} — runner — waiting`, 'i'),
     );
     const shopRead = await say(shopkeeper, `house application ${app!} at chandlery`);
     expect(shopRead.text, shopRead.text).toMatch(new RegExp(`Application ${app!} — ${named(bea)}, through Market Street hands, `, 'i'));
@@ -554,12 +554,12 @@ suite('hiring — an ad, an application (W2)', () => {
       const { iffyApp, founderHeard } = guildRun;
       expect(iffyApp, 'W4 step 2 sets the application number').not.toBe('');
       expect(founderHeard, founderHeard).toMatch(
-        new RegExp(`${named(iffy!)} applied through Moderators' Guild: member\\. \\(\`house application ${iffyApp}\`\\)`, 'i'),
+        new RegExp(`${named(iffy!)} applied through Moderators' Guild: member\\. \\(\`house application ${iffyApp} at moderators\`\\)`, 'i'),
       );
       const list = await say(founder, 'house applications');
       expect(list.text, list.text).toContain('Applications waiting for you:');
       expect(list.text, list.text).toMatch(
-        new RegExp(`${iffyApp} ${named(iffy!)}, through Moderators' Guild — member at the Moderators' Guild, `, 'i'),
+        new RegExp(` ${iffyApp}\\. ${named(iffy!)} — member — waiting`, 'i'),
       );
       const read = await say(founder, `house application ${iffyApp} at moderators`);
       expect(read.text, read.text).toMatch(new RegExp(`Application ${iffyApp} — ${named(iffy!)}, through Moderators' Guild, `, 'i'));
@@ -603,7 +603,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(mine.text, mine.text).toContain(`${iffyApp} Moderators' Guild — member at the Moderators' Guild: appointed`);
       // It has left the founder's list.
       const list = await say(founder, 'house applications');
-      expect(list.text, list.text).not.toMatch(new RegExp(`(^| )${iffyApp} ${named(iffy!)}, through`, 'i'));
+      expect(list.text, list.text).not.toMatch(new RegExp(` ${iffyApp}\\. ${named(iffy!)} — `, 'i'));
       // ⭐ Admission hires nowhere: Iffy holds no other seat — the
       // Constabulary's chart (the founder is its High Constable) has no Iffy.
       const chart = await say(founder, `house roster at ${CONSTABULARY}`);
@@ -662,7 +662,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(applied.r);
       expect(applied.text, applied.text).toContain("to the Moderators' Guild is filed.");
       const list = await say(founder, 'house applications');
-      const app = new RegExp(`(\\d+) ${named(bea)}, through Moderators' Guild — member`, 'i').exec(list.text)?.[1];
+      const app = new RegExp(` (\\d+)\\. ${named(bea)} — member`, 'i').exec(list.text)?.[1];
       expect(app, list.text).toBeDefined();
 
       // Bea signs out; the founder declines with the transcript's note.

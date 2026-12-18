@@ -136,7 +136,7 @@ branch. (Until bodies W10 they were `filed: register`; until paths W2,
 
 ⭐⭐ **The kept transport — `filed: kept`** (paths S3, S4, D3). A record its
 keeper keeps under its owner's path: a body's `bill` and `election`, an
-organization's `hire`. Four doors on `DocumentApi`, each gated to **the
+organization's `hire`. Five doors on `DocumentApi`, each gated to **the
 keeper of the kind it names** — a closed map in `api/document.ts`
 (`KEPT_KEEPERS`: `bill`/`election` → the floor's logic, `hire` → the
 employment logic, and the court, vote, group, gig and local-law keepers for
@@ -158,6 +158,12 @@ calling module is known:
   key, q)` — the keeper reads its own records **whoever is reading**, then
   projects what the viewer may see. Not `read`/`list`/`findByKey`, which ask
   the viewer's readers.
+- `deleteKept(kind, path)` — the keeper strikes its own record (a group's
+  `disband` and `rename`); false when there is none or the path holds
+  another kind. ⭐ **The plain `delete` refuses a kept kind**
+  (`document-kept`, paths W3b): holding the pen at a path is not enough to
+  strike somebody's hire, a bill or a group, exactly as the plain `save`
+  refuses to write one.
 
 ⭐ **A kept record's readers are its keeper's** (P23). A keeper that files
 private records files their readers with them (the employment logic,
