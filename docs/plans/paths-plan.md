@@ -908,6 +908,25 @@ conflict here; resolve by re-applying W2's edit to standing's version); `VoteLog
 ⚠ Stage 1's W2 and W3 edit `FloorLogic`, `VoteLogic` and `PackLogic`, which standing also edits: expect conflicts in
 those three files and budget for them in the ledger.
 
+**Stage 2 checkpoint — verified (2026-12-18, at the merge of master `53dcb43324`):**
+- ✔ `Office.appointedBy` is `readonly string[]` (`lib/governance/Office.ts`).
+- ✔ `OfficeRegistry` (`platform/idea/registry/OfficeRegistry.ts`) has `holderOf`, `holdsOffice`, `appointersNow`,
+  `officesOf` (by playerId), `office`, `offices`, `roster`, `assign`, `vacate`, keyed `officeKey`.
+- ✔ Sergeant at Arms: the office row `compact/offices/sergeant-at-arms.yaml` and its organization
+  `compact/legislature/organization/sergeant-at-arms.yaml` (platform pack; Offices Act S.10, the floor deputy seat).
+- ✔ `AppApi.lawFor(key)` / `AppApi.projectLaw()`; `LawCatalogue` at `platform/idea/catalogue/`.
+- ✔ `LawParameter` — in `lib/governance/Law.ts` (not its own file) — with `getRange`, `isDelegated`, `getSetBy`.
+- ✔ `set-by-law` / `law-range` reason rows (`platform/reasons/command/`); `ConfigSetController` is at
+  `cmd/system/config/ConfigSetController.ts` and refuses both through `this.refuse`.
+- ✔ `ContractLogic`'s breach path (`job abandon` → revert escrow, `breached` row); `ContractRecord.lapsesOwed`.
+- ✔ `FloorLogic` +585/−30 (delegation, counting methods, recusal); `VoteLogic` +5; `Body.ts` +18 (house `weighs` →
+  `counts:`). ⚠ **Differs:** standing's `delegation` kind was `filed: body` through `fileInBody`, which W2 deleted — moved
+  at the merge onto the kept transport (`delegation` → FloorLogic in `KEPT_KEEPERS`, `fileKept(…, { n: 1 })`, same path
+  `<body>/delegations/1`). A holder roll always counts `heads` (standing), so the guild's group roll carries no
+  `weighs`; the guild body states `counts: votes-act/4.5` beside W3's `roll: { group: /guild/moderators/members }`.
+- ⚠ For W7: the show-moderator seat is **gone** (standing W4 D42 — the stream is moderated by constables); W7 step 3's
+  "the Office's row gains the three show-moderator seats" has nothing to move — re-read G5 against standing before W7.
+
 **W6 — office holders by path; the Ministry of Engineering.** *Implements D9, D10, D17. Needs G2, G6, G7.*
 1. `office_holders` re-keyed; `OfficeCatalogue` under any body; `office … --in`; `appointedBy` within the body;
    the `/compact` declaration and its one check; Speakers as kept seats; `OfficeChanged` for every body.
@@ -968,6 +987,17 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
 **Checkpoint (before W10):** merge master; impact line. Assumed from species, re-verified: `WikiRegistry`'s
 template-subject index keyed `<ns>:<slug>` (+77 lines), `api/wiki.ts` changes, about thirty species pages in
 `main`, comment-only changes in `GroupProvider.ts` (which W3 has rewritten — take W3's).
+
+**Stage 3 checkpoint — verified (2026-12-18, at the same merge — species landed before standing):**
+- ✗ **Differs:** `WikiRegistry`'s template-subject index is keyed by the **template path** (`subject.ref`), and its
+  value is `{ id, ref }` where `ref` is the slug in `main` and the handle `<ns>:<slug>` elsewhere — not keyed
+  `<ns>:<slug>`. Warmed in `onCreate` (W3 had already deleted the old `seedEditorsGroup` there; kept deleted).
+- ✔ `api/wiki.ts` +23 — new `WikiApi.pageAbout(path)` over the index.
+- ✔ ~30 species/clade pages in `main` (`packages/content/*/content/wiki/main/`).
+- ✔ `GroupProvider.ts` — W3's version kept; species' only change (`khazadicus` → `robustus` in the MQL example) carried.
+- ⚠ For W10: master (standing finalize) already ships `wiki/guide/moderators-handbook.md` in the **wiki-starter** pack
+  (`guide` namespace) and `wiki/main/moderators-guild.md` in saxonberg — W10's "first handbook page" must move/adopt
+  that page, not write a second one.
 
 **W10 — the wiki by path; guild namespaces.** *Implements D14, D18. Needs G8.* The parser; the redirect report;
 the saxonberg pack's namespace row, title claim and first handbook page; the CMS listing. *Acceptance:* drive 37,
@@ -1167,6 +1197,13 @@ Read first, in this order:
 | blocking drive (40 steps + 25a/b, 30a, 38a–c) · walk | all waves | — | no basis |
 | `lint:family` · suite | — | — | this build's first runs |
 
+**Impact (2026-12-18):** `master 3461139770..53dcb43324: brings standing (!890 — one standing ledger, Play/Make,
+pledges, account_links, offices keyed by appointedBy[], the law live: LawCatalogue/LawParameter/projectLaw, the floor's
+counting methods + delegation + recusal, Help → the Post, panterasbox-lounge) and species (!889 — the wiki's
+template-subject index, species pages) · 20 conflicts, merge 1ba7bff289 · drive: Stage 1 re-driven in full on a fresh
+world, 23/23 green · suite: at /finalize`. Cost: ≈ 75 min wall (test:near 44 min of it — mid-merge it targets 1,534
+files; one boot hung, see the drive record).
+
 → No estimate yet: nothing in this build has been timed. Risks that add time: G2/G3 rulings arriving late (W5, W6,
 W6b re-planned in place); standing's conflicts; #207's diagnosis; the P29 fences if the audit finds a reach the plan
 missed.
@@ -1260,4 +1297,15 @@ with them as dependents.
 Every other step as the first drive. *Not driven:* an employer appointing a `group add`-only member to a guild-hired
 seat — covered by `hiring-roll.test.ts` (`requires.member` reads the group); no tool seats the employer's authority on
 a fresh world cheaply.
+
+### Drive record — Stage 1 re-drive after the standing/species merge (steps 1–21, 17a–b)
+
+**2026-12-18**, `packages/wire/tests/paths.dirty.wire.test.ts` at **9a3922c63e** (merge 1ba7bff289 + the Vantage test
+fix), a fresh world (`reset:db`, `WIRE_BOOT=1 WIRE_PORT=2023 WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash`),
+torn down by the runner. **23/23 green**, every step as the re-drive after W3c. Wall 3 min 36 s (tests 65 s).
+⚠ The FIRST boot attempt (same tree, load ≈ 30 from two sibling lanes) **hung** after `LocationGraphRegistry` and
+before the first roster line: CPU flat at 1:29 for 9 min, nothing listening. Killed; the second boot (per-entry
+logging added locally, not committed) came up normally and the drive passed. Not reproduced — a boot-order wait
+somewhere in the boot entries after `LocationGraphRegistry` (`WorldClockRegistry` … `/world/lounge/idea/business`),
+worth watching at the next drive.
 
