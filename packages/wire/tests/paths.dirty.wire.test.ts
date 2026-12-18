@@ -1509,6 +1509,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
 
   it('step 38c [short · player] — at night on Market Street the lampposts read burning: the locality settles its lighting from /address/market-street', async () => {
     const t0 = Date.now();
+    for (const s of [alice, bob, carol, pat, dana]) await nourish(s); // fed before the night (run 7: Carol, dehydration)
     await advanceToHour(22);
     const took = Math.round((Date.now() - t0) / 1000);
     carol = await reopen(carol, handles.carol!, CORNER);
