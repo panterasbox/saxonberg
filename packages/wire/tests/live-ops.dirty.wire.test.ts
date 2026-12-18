@@ -544,7 +544,7 @@ suite('live ops — W3: the reboot', () => {
     A.close();
     B.close();
     await restartWorld();
-  }, 2_400_000);
+  }, 3_600_000); // three boots; a boot on a loaded box measured 15–25 min (W9)
 });
 
 /* ───────────────────────── W6 — following master ───────────────────────── */
@@ -1010,5 +1010,5 @@ suite('live ops — W8: a deploy that cannot boot', () => {
     expect(run.stderr).toMatch(/MongoParseError|Invalid scheme|mongodb/i);
     // The world comes back for whatever runs next.
     await restartWorld();
-  }, 1_200_000);
+  }, 2_400_000); // the bound, then a full boot on a loaded box (W9)
 });
