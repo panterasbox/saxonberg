@@ -1201,6 +1201,9 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     bob = await Session.open(handles.bob!, { startLocation: GUILD_HALL });
     const seen: string[] = [];
     for (const hour of [12, 22]) {
+      // Fed before EACH night's jump: once a body is dying of thirst a
+      // later meal does not save it (run 8 lost Carol at the end of 38c).
+      for (const s of [alice, bob, carol, pat, dana]) await nourish(s);
       const t0 = Date.now();
       await advanceToHour(hour);
       seen.push(`(advance to ${hour}:00 took ${Math.round((Date.now() - t0) / 1000)} s)`);
