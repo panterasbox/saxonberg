@@ -107,6 +107,7 @@ import {
   fundedAccount,
   restartWorld,
   isOwnedTestWorld,
+  nourish,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
@@ -1174,6 +1175,14 @@ suite('paths — the blocking drive (steps 1–40)', () => {
   it("step 31 [instant · player] — Alice in the members' room by day and at night: the members' board is seen in the room's light", async () => {
     // Money for her posting first (a login elsewhere re-homes her).
     await fundedAccount(handles.alice!, 40, 'paths drive step 32');
+    // ⚠ Staging (the full drive's lesson): Bob has stood on the open plaza since
+    // step 25b, and the advance to noon can run a whole night — a body left out
+    // in it is not conscious by morning ("not conscious enough", the `go back`
+    // validator). He and Wren wait out the night indoors, at the guild hall.
+    wren.close();
+    wren = await Session.open(handles.wren!, { startLocation: GUILD_HALL, characters: 2, character: 0 });
+    bob.close();
+    bob = await Session.open(handles.bob!, { startLocation: GUILD_HALL });
     const seen: string[] = [];
     for (const hour of [12, 22]) {
       const t0 = Date.now();
@@ -1183,17 +1192,17 @@ suite('paths — the blocking drive (steps 1–40)', () => {
         // Staging for step 33, by DAY (a person is named by sight: at night
         // the plaza hides him): Bob quit the guild at 17b; the Guild Master,
         // standing with him, puts him back on the roll.
-        wren.close();
-        wren = await Session.open(handles.wren!, { startLocation: GUILD_HALL, characters: 2, character: 0 });
-        bob.close();
-        bob = await Session.open(handles.bob!, { startLocation: GUILD_HALL });
+        // (They spent the night at the guild hall — above.) A night's jump
+        // outruns a body's meals as it does a player's.
+        await nourish(bob);
         await say(wren, 'wake');
         const woke = await say(bob, 'wake');
         const where = await say(bob, 'look');
+        const body = await say(bob, 'assess me');
         expectOk((await say(wren, `group add ${ROLL} ${handles.bob}`)).r);
         // A member again, he walks through the members' door (17a's way in).
         const went = await say(bob, 'go back');
-        expect(went.r.status, `wake "${woke.text}" · look "${where.text.slice(0, 200)}" · go back "${went.text}"`).toBe('ok');
+        expect(went.r.status, `wake "${woke.text}" · look "${where.text.slice(0, 200)}" · go back "${went.text}" · assess "${body.text.slice(0, 300)}"`).toBe('ok');
       }
       alice.close();
       alice = await Session.open(handles.alice!, { startLocation: MEMBERS_ROOM });
@@ -1415,6 +1424,10 @@ suite('paths — the blocking drive (steps 1–40)', () => {
   // ── W11 — the locality tree under /address ─────────────────────────────
 
   it('step 38a [instant · player] — `office list` shows the Surveyor General, appointed by the Prime Minister; the PM seats Dana', async () => {
+    // ⚠ Staging (the full drive's lesson): step 31 left the clock at 22:00, and
+    // `office assign` names a person by sight — in the unlit guild hall at night
+    // Dana is nobody Pat can see (`no-target`). The appointment happens by day.
+    await advanceToHour(12);
     pat = await reopen(pat, handles.pat!, GUILD_HALL);
     dana = await reopen(dana, handles.dana!, GUILD_HALL);
     alice = await reopen(alice, handles.alice!, GUILD_HALL);
@@ -1497,9 +1510,17 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     ];
     const seen: string[] = [];
     for (const [what, reader, backend, path, child] of BROWSE) {
-      const tree = await cmsGet(reader, '/api/cms/tree', { backend, path });
-      expect(tree.status, `${what}: ${tree.text.slice(0, 300)}`).toBe(200);
-      expect(tree.text, `${what}: ${tree.text.slice(0, 600)}`).toContain(child);
+      // The tree lists one level: browse down from the path to the child's
+      // folder, each level listing the next (the court's case is a folder down).
+      let tree = await cmsGet(reader, '/api/cms/tree', { backend, path });
+      for (let at = path; ; ) {
+        expect(tree.status, `${what} at ${at}: ${tree.text.slice(0, 300)}`).toBe(200);
+        const next = child.slice(0, child.indexOf('/', at.length + 1) === -1 ? child.length : child.indexOf('/', at.length + 1));
+        expect(tree.text, `${what} at ${at}: ${tree.text.slice(0, 600)}`).toContain(next);
+        if (next === child) break;
+        at = next;
+        tree = await cmsGet(reader, '/api/cms/tree', { backend, path: at });
+      }
       // A stranger's browse of the same path, recorded (a folder's name is never private; its documents may be).
       const stranger = reader === carol ? dana : carol;
       const theirs = await cmsGet(stranger, '/api/cms/tree', { backend, path });
