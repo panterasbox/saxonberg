@@ -50,9 +50,25 @@ async function ev<T = unknown>(expr: string): Promise<T> {
   return JSON.parse(JSON.parse(m![1]!) as string) as T;
 }
 
+/**
+ * A living cat in the plaza, by id. The soak world is shared and dirty: the cast cat
+ * may have died or wandered off in an earlier drive (#360), so one is cloned here when
+ * the plaza has none. `testharness trait cat` then reaches the one cat in the room.
+ */
+let catId = '';
+async function ensureCat(): Promise<void> {
+  catId = await ev<string>(
+    `(StuffApi.findByTemplatePath('${PLAZA}').getContents().find(t => t.getTemplatePath() === '${CAT}' && t.isAlive()) ?? { getId: () => '' }).getId()`,
+  );
+  if (catId) return;
+  const said = await (await wiz.cmd(`clone ${CAT} --here`)).said();
+  catId = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1] ?? '';
+  expect(catId, said).toBeTruthy();
+}
+
 /** The cat's position on the axis, brought current. */
 const catAt = async (): Promise<number> =>
-  (await ev<{ position: number }>(`await StuffApi.findByTemplatePath('${CAT}').traitPosition('${AXIS}')`)).position;
+  (await ev<{ position: number }>(`await StuffApi.findById('${catId}').traitPosition('${AXIS}')`)).position;
 
 beforeAll(async () => {
   wiz = await standIn(PLAZA, 'sps-wiz', { wizard: true, committees: [TESTBED] });
@@ -65,6 +81,7 @@ afterAll(() => {
 
 suite('S1 · an animal returns to its breed’s temperament', () => {
   it('a contrary lean staged on the cat fades back toward its resting point over a month', async () => {
+    await ensureCat();
     const rest = await catAt();
     log(`S1: at rest ${rest}`);
     expect((await wiz.cmd(`testharness trait cat ${AXIS} -60`)).status).toBe('ok');
