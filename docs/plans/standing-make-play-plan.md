@@ -2055,3 +2055,6 @@ rows for last); the GitLab OAuth application's credentials are staged in the dri
   before the Compact-character check — the run's received reason, exactly. W4 kept that order; step 6 cascades.
   Test-side fix for its owner: step 5–6's `office assign`/`vacate` from `founder1`.
 
+- **Finalize fix batch (2026-12-17, `81a1538cd9`, `WIRE_PORT=2019`, a dropped database).** One run: **22/22 requirement
+  steps green** (23 tests incl. 19b, 9 min 19 s with the boot). **Walk 3/3** (one spec, 1.5 min). The restock fare ruling
+  (reward + the TPA round trip) is NOT in this run — returned to the orchestrator as a design gap.
