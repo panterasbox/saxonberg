@@ -1519,7 +1519,16 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     for (const s of [alice, bob, carol, pat, dana]) await nourish(s); // fed before the night (run 7: Carol, dehydration)
     await advanceToHour(22);
     const took = Math.round((Date.now() - t0) / 1000);
-    carol = await reopen(carol, handles.carol!, CORNER);
+    // ⚠ Staging (the full drive's lesson): from here on the stranger is a
+    // FRESH one. Carol, fed before every jump and indoors since 38a, was found
+    // dead of thirst at the end of this jump in four runs out of four (runs
+    // 7, 8, 10, 11 — the guild hall in run 11), and the steps after this one
+    // only need somebody who is no member of anything. Reported, not fixed:
+    // it is the body's model under three game days of jumped clock, not paths.
+    if (carol.isOpen()) carol.close();
+    handles.carol = uniqueHandle('paths-erin');
+    carol = await Session.open(handles.carol, { startLocation: CORNER });
+    expectOk(await carol.cmd('introduce'));
     const look = await say(carol, 'look');
     expect(look.text, look.text).not.toMatch(/pitch dark|too dark to see/i);
     const lamps = await say(carol, 'look lampposts');
