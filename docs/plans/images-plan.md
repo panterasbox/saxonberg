@@ -653,7 +653,7 @@ page. Then the real commission with the owner.
 | plan | 2026-12-17 | | gaps G1–G9, flags F1–F4 to the owner |
 | W0 | 2026-12-17 20:50 | 2026-12-17 21:30 | build started; master 6e2afa7f11 merged (test-only soak fix); pens as rows, `illustrate pens` |
 | W1 | 2026-12-17 21:27 | 2026-12-17 22:26 | the record, the label, the offline tool out |
-| W2 | 2026-12-17 22:26 | 2026-12-17 23:55 | commission, drafts, approve, spend on placeholders |
+| W2 | 2026-12-17 22:26 | 2026-12-17 23:19 | commission, drafts, approve, spend on placeholders |
 | W3 | | | |
 | W4 | | | |
 | W5 — drive, walk | | | |
