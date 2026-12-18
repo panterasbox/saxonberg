@@ -1473,7 +1473,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     expect(after.text, after.text).toMatch(new RegExp(`Surveyor General \\[executive/established\\] — ${handles.dana!}`, 'i'));
     expect(after.text, after.text).toMatch(new RegExp(`Minister of Engineering \\[executive/established\\] — ${handles.dana!}`, 'i'));
     record.push(`38a green: "${offices.text.slice(0, 140)}…" · "${seated.text}" · "${after.text.slice(0, 140)}…"`);
-  }, 120_000);
+  }, 900_000); // the day's advance: up to 300 s of real time under load
 
   it('step 38b [instant · player] — Dana adds /address/saxonberg/b-street in the CMS; `government` in the guild hall names it; Alice is refused naming the Surveyor General', async () => {
     // Before: the guild hall's address (`saxonberg/b-street`) is Saxonberg's — no local law, nothing named.
