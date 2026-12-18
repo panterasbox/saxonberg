@@ -1,5 +1,6 @@
 # The label — every image's provenance, shown (2026-12-12)
 
+> **Maturity:** designed · 2026-12-17 — requirements: [images-requirements](../../requirements/images-requirements.md)
 > **Status:** DECIDED in shape — the owner, 2026-12-12: *"this is great and I absolutely want this shit for alpha"*.
 > Supersedes the *one house style* in [media.md](../../subsystems/media.md) § Generation (2026-12-11). Built for the alpha —
 > [go-live-slate](./go-live-slate.md) § *The build queue*.
@@ -248,8 +249,9 @@ Outbound clients already live in `backend/` (`TwitchClient`, `KickClient`, `Yout
 | **`backend/ImageClient.ts`** | a backend client | the provider call; ⭐ **the provider key lives in backend config (SSM)**, out of reach of the mudlib and `eval` |
 | **`backend/MediaStore.ts`** | the archive's pattern | writes the bucket with media-only credentials |
 
-⚠ The two backend clients reach the mudlib by **injected dependencies** — a recognized category of sanctioned exception, which
-CLAUDE.md requires the owner to sign off; the build asks and records it.
+⭐ **No exception needed** (2026-12-17): a logic singleton may import `backend/` (CLAUDE.md § Go Through the API Layer — only `api/**`
+and `platform/idea/api/**` import outside `src/mud/`), exactly as `ArchiveLogic` imports `ArchiveStore` and `KeyShares`. The key stays
+in the backend client.
 
 ### The lifecycle — a job with a record, never blocking an act
 
