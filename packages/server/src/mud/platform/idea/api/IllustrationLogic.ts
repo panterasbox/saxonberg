@@ -77,18 +77,6 @@ export class IllustrationLogic extends ApiLogic {
     return StuffApi.singletonSync('/platform/idea/catalogue/IllustrationCatalogue', () => new IllustrationCatalogue());
   }
 
-  /** See {@link IllustrationApi.needs}: read every pen, once. */
-  @CallSecurity(IllustrationApiCallers)
-  public standPens(): Promise<void> {
-    return this.catalogue().ensureAll();
-  }
-
-  /** See {@link IllustrationApi.needs}: read every image, once. */
-  @CallSecurity(IllustrationApiCallers)
-  public standImages(): Promise<void> {
-    return this.images().ensureAll();
-  }
-
   /** See {@link IllustrationApi.pens}. */
   @CallSecurity(IllustrationApiCallers)
   public pens(): readonly Pen[] {
@@ -137,7 +125,8 @@ export class IllustrationLogic extends ApiLogic {
     const hung = images.hungOn(path);
     const drafts = images.depicting(path);
     const phrase = await this.phraseOf(path);
-    const title = hung?.getTitle() ?? drafts[0]?.getTitle() ?? phrase?.bare() ?? leafOf(path);
+    const called = await this.commonNameOf(path);
+    const title = hung?.getTitle() ?? drafts[0]?.getTitle() ?? called ?? phrase?.bare() ?? leafOf(path);
     const label: IllustrationLabel = {
       subject: path,
       title,
@@ -188,12 +177,22 @@ export class IllustrationLogic extends ApiLogic {
       ];
       return label;
     }
-    const named = sentenceStart(phrase ? definiteOf(phrase) : title);
+    const named = sentenceStart(called ? `the ${called}` : phrase ? definiteOf(phrase) : title);
     const shown = await this.shownAs(path, live);
     if (shown) {
       label.shownAs = { node: shown.getDepicts(), title: shown.getTitle(), key: shown.getKey(), attribution: shown.attribution() };
       label.lineage = [...this.lineageOf(shown), this.linkOf(shown)];
-      label.lines.push(`${named} has no image of its own; shown as: ${shown.getTitle()} (${shown.attribution()}).`);
+      // ⭐ Two heads (requirements § The transcript): a subject that may have
+      // an image of its own and has none YET (*Pilot — no image of his own
+      // yet*), and one that never will — a role (*The porter has no image of
+      // its own*). The subject says which, as a commission asks it.
+      const answer = live && MixinApi.isVisible(live) ? live.illustrationSubject() : null;
+      const shownAs = `shown as: ${shown.getTitle()} (${shown.attribution()}).`;
+      label.lines.push(
+        answer?.ok
+          ? `${named} — no image of ${this.possessiveOf(live!)} own yet; ${shownAs}`
+          : `${named} has no image of its own; ${shownAs}`,
+      );
     } else {
       label.lines.push(`${named} has no image, and nothing it comes from has one.`);
     }
@@ -223,7 +222,11 @@ export class IllustrationLogic extends ApiLogic {
     for (const subject of [...subjects].sort()) {
       const hung = images.hungOn(subject);
       const title =
-        hung?.getTitle() ?? images.depicting(subject)[0]?.getTitle() ?? (await this.phraseOf(subject))?.bare() ?? leafOf(subject);
+        hung?.getTitle() ??
+        images.depicting(subject)[0]?.getTitle() ??
+        (await this.commonNameOf(subject)) ??
+        (await this.phraseOf(subject))?.bare() ??
+        leafOf(subject);
       entries.push({
         path: subject,
         title,
@@ -341,6 +344,8 @@ export class IllustrationLogic extends ApiLogic {
    * token is asked FIRST (images D15): without the `illustrate` scope, or
    * with `path` outside its extent, it is refused the same way by REST and
    * by `run` — and a token whose holder left the seat meets the seat check.
+   *
+   * @nothing `null` is no refusal: the act may proceed.
    */
   private async mayNot(path: string): Promise<AnyActRefusal | null> {
     const { AccessApi } = await import('../../../api/access');
@@ -555,7 +560,7 @@ export class IllustrationLogic extends ApiLogic {
     const { DocumentApi } = await this.doors();
     await this.images().ensureAll();
     const drafts = this.images().depicting(path);
-    const title = drafts[0]?.getTitle() ?? (await this.phraseOf(path))?.bare() ?? leafOf(path);
+    const title = drafts[0]?.getTitle() ?? (await this.commonNameOf(path)) ?? (await this.phraseOf(path))?.bare() ?? leafOf(path);
     const chosen = drafts.find((d) => d.getDraft() === number);
     if (!chosen) {
       const numbers = drafts.map((d) => d.getDraft());
@@ -600,7 +605,7 @@ export class IllustrationLogic extends ApiLogic {
       const whose = phrase ? phrase.withRegister(phrase.register === 'proper' ? 'proper' : 'definite').possessive() : `${title}'s`;
       const lines = [`${sentenceStart(whose)} image is now draft ${number}.`];
       if (before && before.getDraft() !== number) {
-        const their = specimen ? GrammarApi.possessive(specimen.stuff) : 'its';
+        const their = specimen ? this.possessiveOf(specimen.stuff) : 'its';
         lines[0] += ` Draft ${before.getDraft()} is kept in ${their} history.`;
       }
       return { ok: true, lines };
@@ -692,6 +697,31 @@ export class IllustrationLogic extends ApiLogic {
   /** What the subject at `path` is called, read off its row (`extends:` resolved); null with no row. */
   private async phraseOf(path: string): Promise<NounPhrase | null> {
     return path.startsWith('/') ? TemplateApi.presentationOf(path) : null;
+  }
+
+  /**
+   * ⭐ What a kind is called — its row's first common name (*wolf*, *bee*),
+   * never its Latin leaf or a hidden-kind phrase (*something*): a species
+   * is shown and drawn under the name people call it (the set: *troll · no
+   * image of its own*). Null for a row with none.
+   */
+  private async commonNameOf(path: string): Promise<string | null> {
+    if (!path.startsWith('/')) return null;
+    const row = await Template.findByPath(path);
+    const names = (row?.data as { commonNames?: unknown } | undefined)?.commonNames;
+    return Array.isArray(names) && typeof names[0] === 'string' && names[0].trim() !== '' ? names[0].trim() : null;
+  }
+
+  /**
+   * *his* / *her* / *its* — a gendered body's own pronoun, else an
+   * organism's sex (Pilot, a male lambret: *kept in his history*) — the
+   * rule `RecognitionLogic` tells a creature by; `GrammarApi.possessive`
+   * reads only the first.
+   */
+  private possessiveOf(stuff: Stuff): string {
+    if (MixinApi.isGendered(stuff) || !MixinApi.isOrganism(stuff)) return GrammarApi.possessive(stuff);
+    const sex = stuff.getSex();
+    return sex === 'male' ? 'his' : sex === 'female' ? 'her' : GrammarApi.possessive(stuff);
   }
 
   /** One draft as the label lists it. */
