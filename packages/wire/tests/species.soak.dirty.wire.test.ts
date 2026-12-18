@@ -58,7 +58,7 @@ async function ev<T = unknown>(expr: string): Promise<T> {
 let catId = '';
 async function ensureCat(): Promise<void> {
   catId = await ev<string>(
-    `(StuffApi.findByTemplatePath('${PLAZA}').getContents().find(t => t.getTemplatePath() === '${CAT}' && MixinApi.isOrganism(t) && t.isAlive()) ?? { getId: () => '' }).getId()`,
+    `(StuffApi.findByTemplatePath('${PLAZA}').getContents().find(t => t.getTemplatePath() === '${CAT}' && MixinApi.isOrganism(t) && t.isAlive()) ?? { stuffId: '' }).stuffId`,
   );
   if (catId) return;
   const said = await (await wiz.cmd(`clone ${CAT} --here`)).said();
