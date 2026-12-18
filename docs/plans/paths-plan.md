@@ -835,6 +835,21 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   the fake gains `deleteKept`. Rulings (3)/(4): `house applications` rows read ` 4. Bob — member — waiting` (the
   position's noun, so the guild reads `member`; head line kept); the applied notice ends `house application <n> at
   <org-key>` (the org path's leaf, which `at`'s name resolver takes).
+- **W3c ✅ (c224385e33)** — *one guild list* (rulings 1+2 after Stage 1): a seat that names its `roll:` keeps NO `Employment`
+  record — admission through the ad writes the group (and the hire, the record of how you came in); every holder read
+  answers from the group: `Organization.seatsOf` (now async — the person's seats), `EmploymentApi.rollOf`/the roster
+  (`seatHolders` lists the group, each decorated by their latest appointed hire if any), `requires.member` (hiring from
+  the guild), `opensBooksTo`, `mayReadRoster`, the TPA issuer, the score glance (`Employed.getMemberships()` — the
+  groups you are on, each mapped to the nearest organization ABOVE the group's path naming it as a roll). The sync
+  holder read skips a roll seat by construction. `job quit <guild>` (and the fire/quit funnel) drops you from the
+  group; `group remove` is the same one list. The members' door names `{ group: /guild/moderators/members }` — a new
+  `AccessRecord` entry shape (its documented attach point) read off the body's resident groups, sync. Per-member
+  record needed: none — the shipped `member` seat has `wageRate: 0`, no shifts, no grants, no keys; only `issuedBy`
+  (the TPA ticket), which still fires at admission. Also: `house applications` rows end ` — <org leaf>` when the list
+  spans several organizations; **marks are public to read** as a rule of the KIND (`CmsLogic.canRead`: a row whose
+  class is `Brand`, wherever it lies — no readers setting, the firm's folder stays its pen's); the reviewer words are
+  *the Guild Master*; `ls` marks folders with `/`; the *felling axe .* space was the wire harness's `plain()` (a tag
+  becomes a space), not the game — fixed in the drive's `squash`.
 
 **W4 — words a pack ships.** *Implements S7.* **✅ done (85b01ae5e7)**
 1. Drop `unique: true` from the three kinds; `PackLogic`'s install-set check and `DocumentLogic.ts:496` follow the
@@ -1220,3 +1235,24 @@ with them as dependents.
 - `/corpo/<firm>` is private, so a stranger can no longer read a mark in the CMS (it was a public commons row before
   W5) — consistent with *readable or refused by the path's readers*; flagged in case the marks should be public.
 - `fit felling-axe` prints *felling axe .* (a stray space before the period).
+
+### Drive record — Stage 1 re-drive after W3c (steps 1–21, 17a–b)
+
+**2026-12-17**, `packages/wire/tests/paths.dirty.wire.test.ts` at **c224385e33**, a fresh world (`reset:db`, owned boot on
+`WIRE_PORT=2023` with `WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash`, load ≈ 20), torn down by the runner.
+**23/23 green.** Wall: reset + boot + steps 4 min 54 s.
+
+| step | result | what changed it read |
+|---|---|---|
+| 3 | green | `ls ~` → *…/bills/ …/diary …/map/ …/scripts/* — folders end in `/` (the W0 transcript) |
+| 16 | green | * 2. <bob> — member — waiting* — one organization, so no organization word |
+| 17 | green | admission writes the group: the roll lists Alice and Bob; the house 1 → 2 |
+| 17a | green | **new** — Alice, on the roll by `group add` alone (no hire): `house roster` lists her beside Bob (*The Moderators' Guild — 2 members*); the members' door (`{ group: /guild/moderators/members }`) opens for her and refuses Carol |
+| 17b | green | **new** — Bob `job quit moderators` → *You quit the Moderators' Guild.*; off the roll, off the roster, the house 2 → 1 |
+| 20 | green | *You fit the parts together into a felling axe.* — exact (the space was the harness's `plain()`; `squash` now drops a space before punctuation) |
+| 21 | green | the mark reads for Alice too (200 — marks public to read); her edit refused 403 |
+
+Every other step as the first drive. *Not driven:* an employer appointing a `group add`-only member to a guild-hired
+seat — covered by `hiring-roll.test.ts` (`requires.member` reads the group); no tool seats the employer's authority on
+a fresh world cheaply.
+
