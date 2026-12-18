@@ -1090,7 +1090,7 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
 - *Acceptance:* drive 26–30a; a test that no path under any vote lists or reads a ballot (`ls`, `find`, the CMS
   tree, `DocumentApi.list`, MQL's path seed); a test that a stranger's `cat` of a case path is refused.
 - *Commit:* `build(paths W7): the court and its cases at paths; votes under their parents; the show is the Office's`.
-- **✅ done (see the commit `build(paths W7): …`)** — *Note (W7):* cases are `case` documents at `<court>/cases/<n>`
+- **✅ done (680973ee48)** — *Note (W7):* cases are `case` documents at `<court>/cases/<n>`
   (the court a `court` document at `/compact/court`), filed private to the court's holder and the accused (D30), read
   by everyone else only through `CourtLogic`'s projection; the court's turn is per court. Votes are `vote` documents
   under what asked them, numbered per parent, every asker passing `VoteWhere { under, as }` (jury `<case>/jury`, bill
