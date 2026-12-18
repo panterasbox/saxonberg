@@ -34,6 +34,14 @@ Each is drafted in its law file as its own commit (`law(paths): DRAFT — …`) 
 
    S.1's own text is unchanged; its clause gained only declaration fields (`range: [[0, 0.15], null]`, `local: [range,
    null]` — the wave commit), as every ranged dial in the code declares its range without stating it in the text.
+4. **The Offices Act, S.11 — the Surveyor General** (W11, commit `8c16415fa9`), in
+   `packages/content/compact-law/content/law/offices-act.yaml`:
+
+   > **S.11** The Surveyor General holds the locality tree, and alone adds, moves or redraws a locality, according to the realm's actual topology.
+
+   The office row cites it (`createdBy: offices-act/S.11`, `/compact/offices/surveyor-general`; appointed by the Prime
+   Minister under 2.3, its duties hers while vacant); the platform manifest gives the seat title over `/address`. The
+   appeal to the court is not restated — any official's act is appealable.
 
 ---
 
@@ -1238,6 +1246,31 @@ that ships one (P26 list first); `/address` and its claim; the Surveyor General 
 path. *Acceptance:* drive 38a–38c; `lint:data-ideas`, `lint:instanceable`, `lint:content-refs`; street lighting
 settles on Market Street in a staged night. *Commit:* `build(paths W11): the locality tree under /address, kept by
 the Surveyor General`.
+- **✅ done (01c564ded1 + the drive's fix cf2828bc6f; law draft 8c16415fa9)** — *Note (W11):* `Locality extends Zone`
+  and drops its own `name` (Zone's) and `_address`/`setAddress`: **its address is its path below `/address`**, derived
+  (D15). 29 rows moved in four packs to `<pack>/content/address/<address>.yaml` (test-fixtures 25, lounge, eternal-city,
+  saxonberg); the `/platform/idea/Locality` folder row retired; `/address` a platform FolderZone. P26 list: 87 files /
+  182 hits, ~30 tests rebuilt localities at `/address/<a>` (helpers that took a path AND an address now take the
+  address). Q2's "three inherited fields" no longer exist on `Zone` (moved to `SpatialZone`/`WireZone`), so a locality
+  inherits `name` only. **D60 — the title holder by KEY:** `{ office: surveyor-general }` (every manifest names an
+  office by key; D15 wrote the path form), so a title claim's holder now parses into a typed `ParcelOwner` like a
+  group's (four `in` probes went: duck 429 → 425). **D61 — `government` names a locality only on its *Local law here*
+  line** (nothing else on the surface does): drive 38b sets B Street's rate (`treasury set … --at saxonberg/b-street`)
+  and reads *(B Street)* in the guild hall — ⚠ product gap: bare `government` never names the covering locality.
+  **D62 — places name their address:** B Street and the guild hall `_address: saxonberg/b-street` (Saxonberg covers
+  them until a locality is drawn there); ⚠ the members' room is W8's file — the lead adds the same line at the fold.
+  **D63 — a CMS content refusal names the holder** (` — it is held by the Surveyor General (Dana)`, W6's shape; a seat,
+  group or organization, never a person) on the write gates AND the content read gate (Alice cannot read `/address` —
+  content rows read by holders only — so her edit meets the read gate first). Not a reason row (a `CmsError`, D58).
+  **D64 — a write under `/address` re-reads the index** (`DomainHook`, resident index only; `rebuildCoverageIndex`), so
+  a new locality covers its ground at once. **D65 — `resolvePlace` asks the exact address before the pointing walk**
+  (the drive's fix: MQL threw a parse error on `saxonberg/b-street`). **D66 — `pair/arid` and `pair/wet` sit under a
+  `/address/pair` folder with no row** (allowed: a missing ancestor is no leaf). **D67 — one root:**
+  `TemplatePathRosters.locality` retired for `TemplatePathPrefixes.address`; the water pack's catalogue walks `/address`
+  (it walked `/stuff/idea/Locality` alone — now sees Terminus's rows, none of which declares a reach). Market Street's
+  5% moved with it (`/address/market-street/banking.salesTaxRate`); W9's tax tests green. Ratchets: duck 429 → 425,
+  subject folders 289 → 288 (`/stuff/idea/Locality/terminus` went), wire-content 138 → 139 (test-only: the drive is
+  its own file, `paths-w11.dirty`, until the lead's fold).
 
 **After W11:** the blocking drive in full (steps 39, 40 last), the browser walk
 (`e2e/tests/paths-walk.spec.ts`: home in the CMS tree, a group's refusal, a hire's refusal, the court's case, the
@@ -1635,3 +1668,18 @@ it was killed and retried once with a 10-min cap.
 |---|---|---|
 | 37 | green | `wiki /wiki/main/oak` = `wiki oak` = *Oak (main:oak, rev 1)* · *Renamed 'oak' to 'oak-tree'. The old name still resolves.* · `wiki oak` → *Oak (main:oak-tree, rev 1 — redirected from 'oak')* · 37a (D18) `wiki /wiki/main/dwarf` → *Dwarf (main:dwarf, rev 1)* |
 | 38 | green | Alice (on the roll by Wren's `group add`): *Saved revision 2 of moderators-guild:handbook.* · Carol: *Only members of the Moderators' Guild may edit moderators-guild:handbook.* (`wiki-denied`) · Carol reads `wiki /wiki/moderators-guild/handbook` at rev 2 · CMS: tree 200 lists the page, read 200 (the source), write 403 *…is a wiki page, read-only here: `wiki edit` writes it* |
+
+### Drive record — Stage 3, W11 (steps 38a–38c)
+
+Fresh world (`reset:db`), `WIRE_PORT=2047`, `tests/paths-w11.dirty.wire.test.ts`, 2026-12-18 08:02–08:04 (boot ≈ 100 s,
+steps 23 s). First drive red at 38b (`treasury set … --at saxonberg/b-street` → controller-error, MQL parse error on the
+slash) — fixed in cf2828bc6f with the read refusal's holder words; then all three green:
+- 38a green: `office list` — *Surveyor General [executive/established] — vacant · duties with the Prime Minister*; Pat:
+  *… is now the Surveyor General, appointed by the Prime Minister.*
+- 38b green: CMS tree `/address` 200 (lists `/address/saxonberg`, `/address/market-street`); Dana's create of
+  `/address/saxonberg/b-street` 200; *B Street's sales tax is now 6% (the realm's is 8%; the Compact allows 0–15%). On
+  the record.*; `government` in the guild hall: *No government claims this ground. Local law here: sales tax 6% (B
+  Street) — the realm's is 8%.*; Alice 403 *you do not hold /address/saxonberg/b-street, and it is not public — it is
+  held by the Surveyor General (Dana)*.
+- 38c green (advance to 22:00, 8 s): `look lampposts` on Market Street's corner — *The lamps are burning, …*.
+
