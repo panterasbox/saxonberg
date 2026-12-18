@@ -1077,7 +1077,9 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
     await fundedAccount(handles.alice!, 40, 'paths drive step 32');
     const seen: string[] = [];
     for (const hour of [12, 22]) {
+      const t0 = Date.now();
       await advanceToHour(hour);
+      seen.push(`(advance to ${hour}:00 took ${Math.round((Date.now() - t0) / 1000)} s)`);
       alice.close();
       alice = await Session.open(handles.alice!, { startLocation: MEMBERS_ROOM });
       const look = await say(alice, 'look');
@@ -1086,7 +1088,9 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
       seen.push(`${hour}:00 "${look.text.slice(0, 160)}"`);
     }
     record.push(`31 green: ${seen.join(' · ')}`);
-  }, 300_000);
+    // ⚠ Two clock advances (up to a game day each) settle the whole world:
+    // 283 s on a quiet box, over 300 s under the soak lane's load.
+  }, 900_000);
 
   it("step 32 [instant · player] — Alice: `job post watch the members room for 2 hours for 10` binds as gig 1 on the members' board (#221)", async () => {
     const posted = await say(alice, 'job post watch the members room for 2 hours for 10');
@@ -1116,10 +1120,19 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
     const claim = await say(carol, 'job claim 1');
     expect(reasonOf(claim.r), claim.text).toBe('job-board-members-only');
     expect(claim.text, claim.text).toContain(MEMBERS_ONLY);
-    // Bob quit the guild at 17b: the Guild Master puts him back on the roll.
+    // Bob quit the guild at 17b: the Guild Master, standing with him (`group
+    // add` names a person in the room or a contact), puts him back on the roll.
+    wren.close();
+    wren = await Session.open(handles.wren!, { startLocation: PLAZA, characters: 2, character: 0 });
+    bob.close();
+    bob = await Session.open(handles.bob!, { startLocation: PLAZA });
+    // Both slept through the absence (the sleep build): a sleeper is no peer to name.
+    await say(wren, 'wake');
+    await say(bob, 'wake');
     expectOk((await say(wren, `group add ${ROLL} ${handles.bob}`)).r);
     bob.close();
     bob = await Session.open(handles.bob!, { startLocation: MEMBERS_ROOM });
+    await say(bob, 'wake'); // slept through the absence (the sleep build)
     const listed = await say(bob, 'job');
     expect(listed.text, listed.text).toMatch(/\[1\] watch/);
     const taken = await say(bob, 'job claim 1');

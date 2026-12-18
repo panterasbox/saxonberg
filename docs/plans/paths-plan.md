@@ -1166,6 +1166,14 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
 - *Acceptance:* drive 31–34; ⚠ light — step 31 looks at the board by day and at night; if the room has no light at
   night the board's row needs none of its own but the room does (check the room row).
 - *Commit:* `build(paths W8): gigs under their board; a board's rules; watch … for … for (#221)`.
+- **✅ done (f55a602148 + the drive's fix)** — *Note (W8):* `gig` kind (kept, `<board>/gigs/<n>`), filed at post in a
+  per-board turn and re-filed after every `claimRecord` flip; `n`/`path` on the contract row; escrow untouched. A gig is
+  named by its board's number (and by its paper's path from any board — the haulage carter, D44). `JobBoard`
+  `audience`/`postingFee` + `canUse`/`useRefusal`/`getHolder` (D40, D45); the fee is held and released through the
+  contract's escrow to the holder of the PLACE the board stands in (D41). #221 by a greedy `reward` phrase and the last
+  `for` (D43). The members' board ships in the members' room, the guild titled over its row. Surprises: D12's premise
+  (a board's row under its place's extent) holds for no shipped row; the transcript's *(held in escrow)* is false for an
+  exclusive gig (D42); `job claim`'s hex ids were parsed by 7 wire files and one pack brain (all moved to numbers).
 
 **W9 — legal parameters read at a place.** *Implements D13. Needs Q5.*
 1. `LawParameter.getLocal`; the clause's `local:`/`range:` on Treasury and Credit Act S.1 (`local: range`,
