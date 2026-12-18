@@ -49,7 +49,7 @@ An unknown trait or parameter is an error, never ignored:
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `access-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `access-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body`, `illustration` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -645,7 +645,7 @@ rest all **warm** — they load, and their collections are real state.
 | ⭐⭐⭐ **`blueprints`** | **delete — derivable** | the only `rebuild()` in the tree; `Blueprint.find()` appears **twice**, both inside `BlueprintCatalogue.rebuild()`; the class says *"A CACHE: `rebuild` regenerates it at every boot"* |
 | ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** | ⚠ **a documented inconsistency** (below) |
 | ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
-| ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
+| ⭐ `media_assets` | move — ✅ **done** (images W1, 2026-12-17: the `illustration` kind; the collection is deleted) | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |
 | ⚠ `pack_installs` | **leave** | circular: it is the *installer's* ledger, and documents are what the installer writes |
 | ❌ the rest | leave | real state, or criterion 2 |
@@ -814,6 +814,13 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   own list is a key read on `playerId` through the private
   implementation. `wipedWithAccounts` takes it in the nightly reset with
   its account. See [access-tokens.md](./access-tokens.md).
+- ⚠⚠ `DocumentApi.fileIllustration(id, data)` — the `illustration`
+  transport (images W1): an image at `/platform/illustrations/<id>`,
+  find-or-create through the one funnel, gated to `IllustrationLogic`
+  alone, the kind pinned. Packs also ship `illustration` documents (the
+  labels of the images already shown), written by the installer like a
+  shipped `release`; what hangs on a node is the latest hanging among the
+  documents that depict it ([media.md](./media.md)).
 - The other filing transports — `saveAsBusiness`, `saveInstrument`,
   `saveMap`, `saveStreamToken`, `saveProgram`, `freezeEdition` — each the
   one writer of the kinds declared `filed:` by its name. `saveProgram`

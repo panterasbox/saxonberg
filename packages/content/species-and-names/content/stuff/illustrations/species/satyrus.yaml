@@ -1,0 +1,38 @@
+# The satyr plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: satyr
+key: species/satyrus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult satyr
+    description: A lithe, sun-browned figure with a wild crown of curls, small curving
+      horns, and the shaggy, cloven-hoofed legs of a goat below the waist, carrying
+      an easy, appetite-forward warmth that pulls a room toward the nearest cup.
+    size: About 1.7 m tall; shaggy cloven-hoofed goat legs below the waist.
+  marks:
+  - 'clothing: a loose open-collared sunflower-yellow linen shirt; frayed CUT-OFF
+    denim shorts (the legs are a goat''s); NO SHOES — the species'' own cloven hooves
+    on shaggy goat legs'
+  - 'backdrop: a hillside vineyard terrace above a small stone amphitheater. WHEEL:
+    a great wooden wine press turned by a wheel, baskets of grapes, a warm late
+    afternoon'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

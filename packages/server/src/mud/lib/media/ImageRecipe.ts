@@ -2,14 +2,14 @@
  * ImageRecipe — ⭐ **what made an image, as data** (species build, plan N15;
  * image-provenance-slate § 9).
  *
- * The parts a generator composes a prompt from, kept on the asset's
- * `MediaAsset` record rather than flattened into a prompt string:
+ * The parts a generator composes a prompt from, kept on the image's
+ * `illustration` document rather than flattened into a prompt string:
  *
  * | part | what it is |
  * |---|---|
  * | `subjectFacts` | the subject as the model states it — description, body, size (`key → words`) |
  * | `marks` | the individual's own distinguishing marks (a notched ear, the scene it stands in) |
- * | `pen` | the style the image was drawn in — a pen row's path once pens are rows, the style's words until then |
+ * | `pen` | the style the image was drawn in, as a recipe states it — an image's own pen is its document's `pen` |
  * | `references` | the parent asset keys it was drawn FROM (the kind's plate) |
  * | `model` · `size` · `quality` | the generation settings |
  *
@@ -26,11 +26,11 @@
  * winning; `marks` and `references` accumulate, the farthest ancestor's
  * first, a repeat dropped.
  *
- * Built by `MediaAsset.setRecipe` from stored or authored data; an unknown
+ * Built by `IllustrationCatalogue.parse` from stored or authored data; an unknown
  * part or a wrong type throws (P3 — a record error, never a part that is
  * silently dropped). A value object: nothing inherits it. **No prompt is
- * composed here** — composing one from a recipe is the pipeline's (go-live
- * #5).
+ * composed here yet** — composing one from a recipe and a pen is the
+ * images build's commission (go-live #5).
  */
 
 /** A recipe as it is stored and authored — every part optional. */

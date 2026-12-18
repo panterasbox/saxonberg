@@ -147,6 +147,15 @@ const ACCESS_TOKEN_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
 );
 
 /**
+ * ⚠⚠ **The illustration transport's gate** — the illustration logic and
+ * nothing else (images plan, P23). What hangs on a subject is what this
+ * door filed; whoever can file one can hang any picture on anything.
+ */
+const ILLUSTRATION_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
+  "/platform/idea/api/IllustrationLogic#IllustrationLogic",
+);
+
+/**
  * ⚠⚠ **The berth transport — the ship herself, writing her own line, and
  * nothing else**. A landing's roll of the ships lying
  * at it is the landing's, but each line on it is one ship's word about
@@ -697,6 +706,17 @@ export class DocumentApi {
   @CallSecurity(READERS_TRANSPORT_CALLERS)
   static deleteReaders(path: string): Promise<boolean> {
     return logic().deleteReaders(path);
+  }
+
+  /**
+   * ⚠⚠ File an image at `/platform/illustrations/<id>` (images plan D1,
+   * D6) — find-or-create, gated to `IllustrationLogic`, the path pinned to
+   * a slug under the branch, the kind pinned to `illustration`, through the
+   * one write funnel (its shape, its meaning, its growing `hangings`).
+   */
+  @CallSecurity(ILLUSTRATION_TRANSPORT_CALLERS)
+  static fileIllustration(id: string, data: Record<string, unknown>): Promise<void> {
+    return logic().fileIllustration(id, data);
   }
 
   /**

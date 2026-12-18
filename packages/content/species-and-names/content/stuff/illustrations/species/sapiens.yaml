@@ -1,0 +1,38 @@
+# The human plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: human
+key: species/sapiens.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult human
+    description: A person of ordinary build, neither tall nor short, with the alert,
+      restless look of someone still deciding what to make of themselves.
+    size: About 1.75 m tall.
+  marks:
+  - 'clothing: a faded chambray work shirt with the sleeves rolled to the elbow;
+    very dark indigo raw-denim jeans; navy 1960s canvas high-top sneakers with white
+    rubber toe caps'
+  - 'backdrop: BROAD STONE STEPS rising behind the figure toward the great bronze
+    doors of a monumental civic hall, half university, half seat of government,
+    a domed open-air rotunda and curving colonnade beside a still lagoon off to
+    one side. ENGINE: a few streamlined zeppelins drift high in a sunlit sky'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

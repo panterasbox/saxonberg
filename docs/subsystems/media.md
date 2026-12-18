@@ -10,27 +10,32 @@ ourselves, a provenance record); the client does the rendering.
 Two flavors, one umbrella:
 
 - **Hosted assets we produce** — generated illustrations, hosted in S3,
-  referenced by a bucket-relative key, and tracked (`MediaAsset`).
+  referenced by a bucket-relative key, and recorded as `illustration`
+  documents (their labels).
 - **External sources we embed** — Twitch, third-party video, lesson
   media. Carried by provider + id/URL, no provenance. *Not yet built*;
   the subsystem is named for the umbrella so they have a home.
 
-## The reference: `Visible.illustration`
+## The reference: what hangs on a node (images W1)
 
-An illustration is a *visual description*, so it lives on
+An illustration is a *visual description*, so it is read on
 `VisibleMixin` (`lib/description/Visible.ts`) next to
-`shortDescription` / `longDescription` — a nullable, key-valued property:
+`shortDescription` / `longDescription`:
 
 ```ts
-getIllustration(): string | null
-setIllustration(value: string | null): void   // setter invariant: "" → null, strips leading slash
+getIllustration(): string | null   // IllustrationApi.hungKey(this.getTemplatePath())
 ```
 
-The value is a **bucket-relative key** (`location/duncan-hall-lobby.png`),
-never a URL. The server stays bucket/CDN-agnostic; the bucket can move
-without touching content. `Species` composes `Visible`, so a *kind*
-carries its portrait the same way an instance does (the char-gen race
-picker reads `species.getIllustration()`).
+⭐ **The row carries nothing** (images plan D2). An image is an
+`illustration` document (below) that `depicts` a node; what hangs on the
+node is the **latest hanging** among the documents that depict it. The
+read is synchronous — the image catalogue is `IllustrationApi`'s need,
+stood at boot — and one map lookup. The value is a **bucket-relative
+key** (`location/duncan-hall-lobby.png`), never a URL. `Species`
+composes `Visible`, so a *kind* answers its plate the same way an
+instance does (the char-gen race picker reads
+`species.getIllustration()`). The authored `illustration:` row key is
+retired (`lint:instanceable` invariant 20).
 
 ⭐⭐ **An illustration is a thing's OWN** (species D18;
 [image-provenance-slate](../slates/platform/image-provenance-slate.md)
@@ -51,7 +56,7 @@ in `@saxonberg/types`), persistent and authorable, validated by its
 setter (an unknown shape throws). `getIllustrationShape()` answers the
 field, else the **branch default** off the host's own branch predicates:
 a place (`isPlace()`) is `wide`, an agent (`isAgent()`) is `tall`,
-anything else `square`. No `MediaAsset` change — the generator is not
+anything else `square`. No record change — the generator is not
 asked for a shape.
 
 ## ⭐ A player's own mark: `PersonaMixin.avatarImage`
@@ -125,46 +130,27 @@ only for a subject card that carries no segments and is not drilled,
 which no shipped path produces — but it is the one place left that
 breaks the no-crop rule.
 
-## Provenance: the `MediaAsset` Document
+## The record: the `illustration` document (images W1)
 
-`lib/media/MediaAsset.ts` — a plain `Document` (collection `media_assets`),
-**not a Stuff and not on the render path**. The game shows a picture from
-the key on the content; this is a parallel record *about* the asset,
-joined by the same key. Written by the generation pipeline; read only by
-authoring / staleness tooling — the runtime render never touches it.
+`content/platform/content/kinds/media/illustration.yaml` — one image of
+one subject and its **label** (image-provenance-slate § 3): `title`,
+`key`, `depicts`, `draft` (its number on the subject), `status`, the
+`pen` and its `grade`/`author` as drawn, `model`/`size`/`quality`,
+`costUsd`, the `commissioner` (words beside an identity path), the
+`statement`, the `recipe` (`ImageRecipe`), `recipeParent`, the `prompt`
+as sent, `at`, and `hangings` (append-only — a `ledger: { grows }`
+field). Served whole by `IllustrationCatalogue` (`lib/media/Illustration.ts`
+is the value). A pack ships one under any `illustrations/` directory — the
+fourteen species plates, the lambret, the bar, the lounge and the Duncan
+Hall lobby ship this way; the engine files a commissioned one at
+`/platform/illustrations/<id>` through `DocumentApi.fileIllustration`
+(`filed: illustration`). It replaces the retired `MediaAsset` /
+`media_assets` collection (document-store.md's audit verdict).
 
-It earns its place once you need to *manage* the library rather than show
-one image: `sourceContentHash` (sha256 of the model-derived prompt) makes
-drift detectable when the model an image was rendered from changes;
-`styleVersion` lets a style-bible bump sweep "regenerate everything older
-than vN"; `prompt` + `model` + `size`/`quality` make a regenerate
-deterministic.
-
-⭐ **What it depicts and what made it** (species D18): `depicts` — the
-node whose own `illustration` holds the key; `recipe` — an `ImageRecipe`
-(`lib/media/ImageRecipe.ts`: `subjectFacts` · `marks` · `pen` ·
-`references` · `model` · `size` · `quality`, each optional, validated by
-`setRecipe`, stored as its plain data — no marshaller); `recipeParent` —
-the key of the asset whose recipe it extends (empty on a root, a species
-plate). ⭐ **A recipe extends its parent's as a row extends its parent**:
-`ImageRecipe.resolve(chain)` folds the parents (nearest first) at read —
-scalars nearest-wins, `subjectFacts` key by key, `marks` and `references`
-accumulated ancestor-first — and the stored record is never flattened.
-Nothing composes a prompt from a recipe yet (go-live #5). `media_assets`
-is `reset: keep`, so the three fields land on existing rows only when the
-backfill runs.
-
-**The backfill.** `src/tools/recipes/species-2026-12-12.json` holds the
-fourteen species plates of 2026-12-12, each recipe reconstructed from the
-generator that made it (the bucket's `recipes/2026-12-13/`
-`generator-scripts.tgz` — gen8, gen9, gen10 — over the rows they read);
-the troll's equals the prompt recorded in `set2-prompts.json`.
-`ILLUSTRATE_SKIP_IMAGE=1` writes a listed key's recipe and `depicts` from
-it, and otherwise records what the harness asks. ⚠ The elf, dwarf and
-halfling keys were renamed (`longaevus` · `robustus` · `parvus`) while
-the bucket's objects still carry the old names (`eldarinus` ·
-`khazadicus` · `periannath`) — those three plates 404 until the objects
-are copied.
+`illustrate <thing>` prints a subject's label; `illustrate --set <path>`
+lists every subject under a path, captioned. The archived sets (the June
+watercolors other than the lobby, the 2026-12-11 Deco set) were dropped,
+not labelled (owner, 2026-12-17).
 
 ## Generation: model-driven
 
@@ -209,17 +195,11 @@ bodyplan + material). The image is a render of the standard-model.
 - **Serving**: S3 bucket `panterasbox-media` (us-west-2, public-read).
   Content stores the key; the client builds the URL.
 
-### The pipeline (offline tooling)
+### The pipeline
 
-Not part of the server runtime. `packages/server/src/tools/illustrate.ts`
-(via `illustrate-preload.js`, which registers the call-security loader
-hook first) boots the engine against an isolated scratch DB
-(`<db>_media`), resolves a content Stuff, builds the model-derived prompt,
-generates, uploads to the content's own key via the `aws` CLI (keeping the
-AWS SDK out of the server deps), and upserts the `MediaAsset` record.
-`ILLUSTRATE_SKIP_IMAGE=1` does a record-only backfill. `tools/imagegen/`
-holds the earlier static (seed-reading) harness. Generated PNGs live only
-in S3 — never in git (`tools/imagegen/samples/` is gitignored).
+The offline tool (`src/tools/illustrate.ts`) and `tools/imagegen/` are
+retired (images W1). Images are commissioned through the running game —
+see the images plan until the build's sweep moves it here.
 
 ## Char-gen integration
 
@@ -244,7 +224,7 @@ illustration }`) — the dossier from `SpeciesApi`, the illustration from
   every generated image. Trigger: only if generated cohesion visibly
   drifts at library scale.
 - **Staleness audit** — a tool that recomputes a content item's
-  `sourceContentHash` and flags images whose model drifted.
+  subject facts (`illustrationSubject()`) against an image's recipe and flags drift.
 - **External embeds** — Twitch / third-party video as `Embed` reference
   value-types + an embeddable mixin (the second flavor above).
 - **CloudFront + custom domain**; **in-CMS on-demand generation + a quota

@@ -26,6 +26,7 @@ import { CommandApi } from '../../../api/command';
 import { MixinApi } from '../../../api/mixin';
 import { ShellApi } from '../../../api/shell';
 import { StuffApi } from '../../../api/stuff';
+import { IllustrationApi } from '../../../api/illustration';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { makeStuff } from '../../security/__tests__/test-setup';
@@ -191,22 +192,29 @@ describe('⭐ the subject\'s own picture and what it is (species D18)', () => {
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Oak as never);
   });
 
-  it('renders the illustration the subject\'s OWN row states', async () => {
+  it('renders the image hung on the subject\'s OWN node (images D2)', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/species/troll', '/platform/idea/species/Person', { illustration: 'species/trollius.png' }),
+      template('/stuff/idea/species/troll', '/platform/idea/species/Person', {}),
+    );
+    vi.spyOn(IllustrationApi, 'hungKey').mockImplementation((p) =>
+      p === '/stuff/idea/species/troll' ? 'species/trollius.png' : null,
     );
     const nodes = await composition.render({ kind: 'template', of: '/stuff/idea/species/troll' }, [], ctx);
     expect(nodes[0]).toEqual({ kind: 'tag', tag: 'image', attrs: { key: 'species/trollius.png' }, children: [] });
   });
 
-  it('⛔ never one it inherits by `extends:` — an inherited image is not its own', async () => {
+  it('⛔ never one hung on a row it `extends:` — an inherited image is not its own', async () => {
     const inherited = {
       path: '/stuff/idea/species/pilot',
       class: '/platform/idea/species/Domesticate',
-      data: { illustration: 'species/lambret.png' },
+      chain: ['/stuff/idea/species/lambret'],
+      data: {},
       own: { data: {} },
     } as unknown as Template;
     vi.spyOn(Template, 'findByPath').mockResolvedValue(inherited);
+    vi.spyOn(IllustrationApi, 'hungKey').mockImplementation((p) =>
+      p === '/stuff/idea/species/lambret' ? 'species/lambret.png' : null,
+    );
     const out = await panel({ kind: 'template', of: '/stuff/idea/species/pilot' });
     expect(out).not.toContain('"tag":"image"');
   });

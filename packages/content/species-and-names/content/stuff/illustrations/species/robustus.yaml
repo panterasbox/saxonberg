@@ -1,0 +1,37 @@
+# The dwarf plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: dwarf
+key: species/robustus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult dwarf
+    description: A short, broad-shouldered figure, thick through the chest and deep-rooted
+      in stance, with the weathered, stone-patient look of someone bred to the dark
+      and the deep.
+    size: About 1.35 m tall.
+  marks:
+  - 'clothing: a ribbed charcoal fisherman''s sweater; deep indigo selvedge jeans
+    with thick cuffs; brown canvas sneakers with suede toes'
+  - 'backdrop: the vast carved stone portal of a hall cut into a mountainside, great
+    bronze gears set in the rock. WHEEL: a huge waterwheel turns beside a millrace
+    spilling from the cliff, a crisp bright morning'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

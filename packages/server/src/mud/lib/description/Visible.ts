@@ -34,6 +34,7 @@ import {
 import { PerceptionApi } from '../../api/perception';
 import { NounPhrase, REGISTERS, type Register } from './NounPhrase';
 import { GrammarApi } from '../../api/grammar';
+import { IllustrationApi } from '../../api/illustration';
 import type { SenseChannel } from './Perceiver';
 import { SENSE_CHANNELS } from './Perceiver';
 
@@ -79,16 +80,18 @@ export interface Visible {
   getLongDescription(): string;
   setLongDescription(value: string): void;
   /**
-   * Bucket-relative media key for this thing's illustration, or `null`.
-   * The picture is a visual description, so it rides the same Visible
-   * surface as the prose; the client prepends its configured media base
-   * URL. ⭐ Only this thing's OWN picture — a member never borrows its
-   * species' (image-provenance-slate § 9: an inherited image is never
-   * presented as the thing's own). A body with none shows none, and the
+   * Bucket-relative media key of the image hung on this thing's node, or
+   * `null`. The picture is a visual description, so it rides the same
+   * Visible surface as the prose; the client prepends its configured media
+   * base URL. ⭐ The row carries nothing (images plan D2): what hangs is the
+   * latest hanging among the `illustration` documents that depict this
+   * thing's template path — `IllustrationApi.hungKey`. Only this thing's
+   * OWN picture — a member never borrows its species' (image-provenance-
+   * slate § 9), and a row that `extends:` an illustrated row inherits none,
+   * because nothing is on the row. A body with none shows none, and the
    * client names the rung it reads at instead (`OrganismMixin`'s `rung`).
    */
   getIllustration(): string | null;
-  setIllustration(value: string | null): void;
   /**
    * The illustration's declared shape — `wide` (16:9), `tall` (4:5) or
    * `square` (1:1). Authored, else the branch default: a place is wide, an
@@ -184,7 +187,6 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
       shortDescription: { persistent: true, authorable: true },
       register: { persistent: true, authorable: true },
       longDescription: { persistent: true, authorable: true },
-      illustration: { persistent: true, authorable: true },
       illustrationShape: { persistent: true, authorable: true },
       frightens: { persistent: true, authorable: true },
     };
@@ -251,9 +253,9 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
         // it reacts to ShadowChangedEvent too (a future disguise shadow
         // can override the portrait). `undefined` when unset → projectFields
         // omits it. ⭐ `{ key, depicts }`, never the key alone (species D18):
-        // `depicts` is the node whose own `illustration` holds the key —
-        // this thing's row. There is no fallback to a species' picture; a
-        // body with none projects none.
+        // `depicts` is the node the image hangs on — this thing's row.
+        // There is no fallback to a species' picture; a body with none
+        // projects none.
         name: 'illustration',
         sense: 'vision',
         read: (stuff) => {
@@ -286,8 +288,6 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected register: Register = 'indefinite';
     /** Detailed examine text. */
     protected longDescription: string = '';
-    /** Bucket-relative media key for this thing's illustration. */
-    protected illustration: string | null = null;
     /** The authored illustration shape; `null` = the branch default. */
     protected illustrationShape: IllustrationShape | null = null;
     /** Whether this sight frightens (mind D9a); `null` for nearly everything. */
@@ -357,7 +357,8 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     getIllustration(): string | null {
-      return this.illustration;
+      const path = (this as unknown as Stuff).getTemplatePath();
+      return path ? IllustrationApi.hungKey(path) : null;
     }
 
     getIllustrationShape(): IllustrationShape {
@@ -380,19 +381,6 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
         'illustrationShape',
         this.illustrationShape,
         value,
-      );
-    }
-
-    setIllustration(value: string | null): void {
-      // Invariant on the setter: a bucket-relative media key. Blank → null;
-      // strip any leading slash so the client joins base + key cleanly.
-      const key =
-        value && value.trim() ? value.trim().replace(/^\/+/, '') : null;
-      this.illustration = SubscriptionApi.fireFieldChange(
-        this,
-        'illustration',
-        this.illustration,
-        key,
       );
     }
 

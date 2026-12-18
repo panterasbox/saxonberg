@@ -1954,6 +1954,62 @@ export interface IllustrationRef {
 }
 
 /**
+ * ⭐ One draft of a subject as its label lists it (images plan): its
+ * number, its key, where it stands, and the words of its line.
+ */
+export interface IllustrationDraft {
+  draft: number;
+  key: string;
+  status: 'pending' | 'ready' | 'failed';
+  /** Whether it is the image hung on the subject now. */
+  hung: boolean;
+  /** *school of Art Deco · gpt-image-2.6 · 2026-12-20 · $0.19*, or what became of it. */
+  line: string;
+}
+
+/**
+ * ⭐ An image's label — its wall text (image-provenance-slate § 3): the
+ * eight parts for a subject with an image hung, else what it is shown as.
+ * `lines` is the terminal's rendering of the same label.
+ */
+export interface IllustrationLabel {
+  /** The path of the subject. */
+  subject: string;
+  title: string;
+  /** The key hung on the subject, or null. */
+  key: string | null;
+  /** With none of its own: the nearest node it comes from that has one. */
+  shownAs: { node: string; title: string; key: string; attribution: string } | null;
+  attribution: string | null;
+  medium: string | null;
+  commissionedBy: string | null;
+  statement: string | null;
+  /** The chain the recipe extends (*the lambret plate ▸ Pilot*) and what was drawn from it. */
+  recipe: { chain: string[]; text: string } | null;
+  drafts: IllustrationDraft[];
+  history: string | null;
+  exhibitedAt: string[];
+  lines: string[];
+}
+
+/** One subject in a set (`illustrate --set <path>`): its caption, or none of its own. */
+export interface IllustrationSetEntry {
+  path: string;
+  title: string;
+  /** The key hung on it, or null. */
+  key: string | null;
+  /** *after John James Audubon · 2026-12-13*; null with no image of its own. */
+  caption: string | null;
+}
+
+/** Every subject under a path, captioned — and the terminal's rendering of it. */
+export interface IllustrationSet {
+  path: string;
+  entries: IllustrationSetEntry[];
+  lines: string[];
+}
+
+/**
  * ⭐ The rung a viewer reads a creature at, as the card's chip (species
  * D18, G14): the rung's words as the viewer would say them (*troll*,
  * *something like a cat*), the tree node, and the wiki page the chip opens

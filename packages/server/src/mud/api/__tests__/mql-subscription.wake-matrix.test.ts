@@ -125,7 +125,6 @@ const MUTATIONS: Record<string, (t: Box, w: { place: Place; desk: Desk }) => voi
   },
   shortDescription: (t) => t.setShortDescription('a battered box'),
   longDescription: (t) => t.setLongDescription('It has seen better days.'),
-  illustration: (t) => t.setIllustration('/media/box.png'),
   illustrationShape: (t) => t.setIllustrationShape('square'),
   placement: (t, w) => ContainmentApi.move(t, w.desk, Placements.ON),
   contents: async (t) => {
@@ -137,6 +136,7 @@ const MUTATIONS: Record<string, (t: Box, w: { place: Place; desk: Desk }) => voi
 
 /** Fields with no mutation scripted here, and why (a new field must be added to one list). */
 const RESIDUAL: Record<string, string> = {
+  illustration: 'hung by an `illustration` document, not a field on the row (images W1); the approve act wakes it (W2)',
   quantity: 'Stackable; its fire (`setQuantity` → quantity) is covered by the stack suites',
   holds: 'static — never changes on a thing',
   details: 'Detailed; authored, no runtime mutation site fires it',

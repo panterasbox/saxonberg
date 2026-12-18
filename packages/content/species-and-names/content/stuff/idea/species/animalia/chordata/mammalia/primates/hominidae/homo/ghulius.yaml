@@ -9,7 +9,6 @@
 # and docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/ghulius.png
   binomial: Homo ghulius
   commonNames: ["ghoul"]
   # ── Size (species W2): lean and tall-ish — girth √(62/1.78) = 5.90,

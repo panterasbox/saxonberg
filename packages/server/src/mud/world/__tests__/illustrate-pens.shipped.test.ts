@@ -1,23 +1,25 @@
 /**
  * `illustrate pens` (images plan W0): the pens, one line each — name,
  * attribution, what it draws — read off the SHIPPED pen rows, in the
- * requirements' transcript's words and order.
+ * requirements' transcript's words and order. A test of shipped content, so
+ * it lives with the world's tests (lint:test-content).
  */
 
-import '../../../../../../../test-bootstrap';
+import '../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
-import IllustratePensController from '../IllustratePensController';
-import PenCatalogue from '../../../../catalogue/PenCatalogue';
-import { MessageApi } from '../../../../../../api/message';
-import { StuffApi } from '../../../../../../api/stuff';
-import { Idea } from '../../../../../../lib/stuff/Idea';
-import { makeStuff, makeStuffAtPath } from '../../../../../../lib/security/__tests__/test-setup';
-import { TestHarnessApi } from '../../../../../../api/test-harness';
-import type { CommandContext } from '../../../../../../api/command';
+import IllustratePensController from '../../platform/idea/cmd/author/illustrate/IllustratePensController';
+import PenCatalogue from '../../platform/idea/catalogue/PenCatalogue';
+import IllustrationCatalogue from '../../platform/idea/catalogue/IllustrationCatalogue';
+import { MessageApi } from '../../api/message';
+import { StuffApi } from '../../api/stuff';
+import { Idea } from '../../lib/stuff/Idea';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { TestHarnessApi } from '../../api/test-harness';
+import type { CommandContext } from '../../api/command';
 
-const CONTENT = new URL('../../../../../../../../../content/', import.meta.url);
+const CONTENT = new URL('../../../../../content/', import.meta.url);
 
 /** Every shipped pen row: its file, and the path it lands at. */
 const SHIPPED: Array<[file: string, path: string]> = [
@@ -43,6 +45,7 @@ beforeEach(() => {
   }
   // The rows are resident as the boot's read leaves them; no store here.
   vi.spyOn(PenCatalogue.prototype, 'ensureAll').mockResolvedValue();
+  vi.spyOn(IllustrationCatalogue.prototype, 'ensureAll').mockResolvedValue();
   told = [];
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};

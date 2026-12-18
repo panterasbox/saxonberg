@@ -1,0 +1,37 @@
+# The ghoul plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: ghoul
+key: species/ghulius.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult ghoul
+    description: A lean, ash-pale figure, grey-skinned and cool to the touch, with
+      a still, unhurried gravity and a flat, reading gaze that misses nothing; plainly
+      a person, for all that strangers flinch from the deathly pallor as though
+      from the dead themselves.
+    size: About 1.75 m tall.
+  marks:
+  - 'clothing: a buttoned charcoal cardigan; black denim jeans; black canvas high-top
+    sneakers'
+  - 'backdrop: the quiet stone steps of a hall of records at twilight. SIGNAL: telegraph
+    wires and a slim radio mast against a cool blue-violet dusk'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

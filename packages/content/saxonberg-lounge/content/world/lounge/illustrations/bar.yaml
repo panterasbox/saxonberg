@@ -1,0 +1,22 @@
+# Dave's Bar — the dim pass (the owner: "bars have the lights dimmed
+# usually in my experience") (images plan W1; image-provenance-slate § 8): drawn 2026-12-12 in a
+# design session for the Prime Minister's office, before the engine could
+# commission. No prompt or recipe was recorded for it.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: Dave's Bar
+key: location/bar.png
+depicts: /world/lounge/place/bar
+draft: 1
+status: ready
+pen: engraving
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1536x1024
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

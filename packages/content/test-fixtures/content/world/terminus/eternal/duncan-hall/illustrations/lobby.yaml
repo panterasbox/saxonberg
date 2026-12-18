@@ -1,0 +1,23 @@
+# The Duncan Hall lobby (images plan W1): the first plate, drawn 2026-06-10
+# by the retired offline tool (gpt-image-1, its storybook watercolor style,
+# quality medium) — the one watercolor still shown. No prompt or recipe was
+# kept for it. ⚠ The date is the day; the hour is not recorded (noon UTC
+# stands for it).
+title: Duncan Hall lobby
+key: location/duncan-hall-lobby.png
+depicts: /world/terminus/eternal/duncan-hall/place/lobby
+draft: 1
+status: ready
+pen: watercolor
+grade: school of
+author: children's storybook watercolor
+model: gpt-image-1
+size: 1536x1024
+quality: medium
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+at: 1781092800000
+hangings:
+- at: 1781092800000
+  by: Bobalu Smallberries

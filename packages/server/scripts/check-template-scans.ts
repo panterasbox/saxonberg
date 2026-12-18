@@ -73,6 +73,7 @@ export const ALLOWLIST: AllowEntry[] = [
   { file: "packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts", count: 1, reads: "tooling", reason: TOOL },
   { file: "packages/server/src/mud/platform/idea/api/CmsLogic.ts", count: 1, reads: "tooling", reason: TOOL },
   { file: "packages/server/src/mud/platform/idea/api/SandboxLogic.ts", count: 1, reads: "tooling", reason: TOOL },
+  { file: "packages/server/src/mud/platform/idea/api/IllustrationLogic.ts", count: 1, reads: "tooling", reason: "`illustrate --set <path>` — the image set an author reads (every subject under a path, captioned), out of the fiction — " + TOOL },
   { file: "packages/server/src/mud/lib/wiki/components/composition.ts", count: 1, reads: "tooling", reason: "the wiki composition page — " + TOOL },
   // ── the installer ──
   { file: "packages/server/src/mud/platform/idea/api/TemplateLogic.ts", count: 1, reads: "tooling", reason: "the template installer — its one descendant read (`_descendantsOf`), shared by the folder/leaf validators and the mv/rm writes that moved here from the shell (controller-liquidity W3)" },

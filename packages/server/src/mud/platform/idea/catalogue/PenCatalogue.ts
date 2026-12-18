@@ -17,6 +17,7 @@
 
 import type { StuffKind } from '@saxonberg/types';
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import {
   Pen,
   PEN_GRADES,
@@ -42,9 +43,8 @@ export interface DefaultPen {
 }
 
 export default class PenCatalogue extends DocumentCatalogue<Pen> {
-  // ⚠ No `boundaryRole` yet: declaring `commons` (as every document
-  // family's catalogue does) raises lint:boundary-roles' ceiling, which is
-  // the owner's to approve — until then it fails closed into `place`.
+  /** A reference catalogue everyone reads (pens and image labels are public; no parcel holds title to one). */
+  static boundaryRole: BoundaryRole = 'commons';
 
   protected readonly kind = 'illustration-pen';
 

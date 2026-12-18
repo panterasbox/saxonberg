@@ -1,0 +1,38 @@
+# The lambret plate (images plan G3 — the owner: ship the approved Audubon
+# lambret as content): the field-guide plate drawn 2026-12-13 in a design
+# session for the Prime Minister's office (image-provenance-slate § 9),
+# before the engine could commission; the prompt as sent. Its object is
+# uploaded to the bucket at deploy (the MR's deploy notes).
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: lambret
+key: species/lambret.png
+depicts: /stuff/idea/species/lambret
+draft: 1
+status: ready
+pen: audubon
+grade: after
+author: John James Audubon
+model: gpt-image-2.6-sunburst
+size: 1024x1024
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+prompt: >-
+  A natural-history plate after John James Audubon: a lifelike hand-colored engraving
+  of the animal at life size, rich watercolor, the setting drawn simply around it,
+  the specimen precise and alive. No text, labels or lettering. Full bleed.
+
+
+  THE SUBJECT: a lambret — an invented creature built exactly like a real ringtail
+  (Bassariscus astutus): cat-sized, slender, with a small fox-like face, very large
+  dark luminous eyes ringed in pale fur, round ears, soft grey-buff fur, nimble
+  clever paws, and a long bushy tail banded with alternating black and white rings.
+  The magic: its TAIL RINGS GLOW softly from within with warm golden mana light,
+  a gentle ripple of light running down the rings. Friendly, curious, tame, alert,
+  not cute-cartoonish, never threatening. It sits on the stone lip of a small spring
+  pool in a cellar, a few old casks behind, faint mist over the water, a curl of
+  orange peel by its paws.
+at: 1797163200000
+hangings:
+- at: 1797163200000
+  by: Bobalu Smallberries

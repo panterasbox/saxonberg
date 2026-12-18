@@ -1,0 +1,37 @@
+# The sensitive plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: sensitive
+key: species/sensitivus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult sensitive
+    description: A person of ordinary build whose gaze carries a faint, listening
+      stillness — as though half their attention rides a channel no one else can
+      hear.
+    size: About 1.75 m tall.
+  marks:
+  - 'clothing: a cream knit polo shirt; medium indigo jeans; sky-blue canvas low-top
+    sneakers'
+  - 'backdrop: a plaza before a broadcast hall crowned by a tall lattice tower.
+    SIGNAL: the tower''s antennae hum, faint ribbons of aurora-like aether light
+    in a deep blue evening sky'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

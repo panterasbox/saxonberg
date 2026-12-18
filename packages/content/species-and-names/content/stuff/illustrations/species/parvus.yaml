@@ -1,0 +1,36 @@
+# The halfling plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: halfling
+key: species/parvus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult halfling
+    description: A small, soft-cheeked figure barely waist-high to a tall folk,
+      with quick bright eyes, nimble bare feet, and the easy, well-fed comfort of
+      someone never far from a warm hearth.
+    size: About 1.05 m tall.
+  marks:
+  - 'clothing: a cozy cream cable-knit sweater; faded mid-blue jeans rolled at the
+    shin; BAREFOOT — the species'' own large, nimble bare feet, no shoes'
+  - 'backdrop: a village green before a round-doored civic hall, hedgerows and flower
+    boxes. DRAFT: a pony cart of apples rolls along the lane, a soft golden afternoon'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

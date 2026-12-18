@@ -1,0 +1,37 @@
+# The orc plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: orc
+key: species/orcus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult orc
+    description: A broad, heavy-shouldered figure well over the common height, green-grey
+      of skin with a jutting jaw and prominent tusks, fierce-eyed and restless,
+      with a keen nose that reads a room before the eyes do.
+    size: About 1.92 m tall.
+  marks:
+  - 'clothing: a heavy red-and-black plaid flannel overshirt; black denim jeans;
+    olive canvas high-top sneakers'
+  - 'backdrop: a broad covered market arcade at dusk, lanterns lit, crates and awnings.
+    DRAFT: a team of great draft horses hauls a laden wagon past under an amber
+    sunset'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries

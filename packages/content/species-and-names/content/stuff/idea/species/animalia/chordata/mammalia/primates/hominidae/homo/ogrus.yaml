@@ -4,7 +4,6 @@
 # not a species law. See docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/ogrus.png
   binomial: Homo ogrus
   commonNames: ["ogre"]
   # ── Size (species W2): two heads above the tallest in the room —

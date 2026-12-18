@@ -1,0 +1,37 @@
+# The kobold plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: kobold
+key: species/koboldus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult kobold
+    description: A small, scaled figure barely up to the waist, draconic about the
+      snout and quick on its feet, with bright dark-adapted eyes and a wary, deferent
+      watchfulness that keeps to the edges of a room.
+    size: 'Small: barely waist-high to a human, about 0.9 m tall.'
+  marks:
+  - 'clothing: a many-pocketed canvas utility smock; rolled light-wash jeans; small
+    green canvas low-top sneakers'
+  - 'backdrop: the lantern-lit stone mouth of an underground civic archive, mine-cart
+    rails leading in. ENGINE: a little steam mine engine waits on the rails, a deep
+    night sky full of stars'
+at: 1797076800000
+hangings:
+- at: 1797076800000
+  by: Bobalu Smallberries
