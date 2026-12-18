@@ -34,7 +34,7 @@ import type { TipSpec } from './tooltip/useTip';
 import { thingTip, termTip } from '../services/tooltipSource';
 import { commandDoc, detailDoc, wayDoc } from './doc/docs';
 import type { TooltipDoc } from '@saxonberg/types';
-import { mediaUrl } from '../config';
+import { Illustration } from './doc/Illustration';
 
 /**
  * Friendly color names → palette tokens, so authored prose can write
@@ -424,13 +424,19 @@ const ArticleTable = styled.table`
 /**
  * A wiki article's picture (`<image key="…"/>` — the wiki's `image`
  * component and `<composition>`'s subject portrait). The key is
- * bucket-relative; the media base URL is the client's.
+ * bucket-relative; the media base URL is the client's. The figure is as
+ * wide as its picture (at most 320px), so the line wraps under it.
  */
+const ArticleFigure = styled(Illustration)`
+  width: fit-content;
+  max-width: min(100%, 320px);
+  margin: 0.4em 0;
+`;
+
 const ArticleImage = styled.img`
   display: block;
-  max-width: min(100%, 320px);
+  max-width: 100%;
   height: auto;
-  margin: 0.4em 0;
   border-radius: ${tokens.radius.sm};
 `;
 
@@ -639,7 +645,19 @@ function renderNode(
       // out of the bucket is not fetched (the server refuses it too).
       const imageKey = node.attrs.key ?? '';
       if (!imageKey || imageKey.includes('..') || imageKey.includes('://')) return null;
-      return <ArticleImage key={key} src={mediaUrl(imageKey)} alt={node.attrs.alt ?? ''} loading="lazy" />;
+      // ⭐ The one figure (images D13): its line beneath, and — the wiki
+      // is read where a command can be typed — a click that opens its label
+      // once the line names what it depicts.
+      return (
+        <ArticleFigure
+          key={key}
+          img={ArticleImage}
+          imageKey={imageKey}
+          alt={node.attrs.alt ?? ''}
+          loading="lazy"
+          onSendCommand={ctx.onCommandClick}
+        />
+      );
     }
     case 'table':
       return (

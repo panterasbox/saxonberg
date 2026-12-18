@@ -24,6 +24,9 @@ import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { findDocuments } from '../../lib/document/__tests__/document-query';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { WikiApi } from '../../api/wiki';
+import { Refusal } from '../../lib/errors';
+import EmbodyController from '../idea/cmd/charactergen/EmbodyController';
 
 const images = (): IllustrationCatalogue =>
   StuffApi.singletonSync('/platform/idea/catalogue/IllustrationCatalogue', () => new IllustrationCatalogue());
@@ -156,6 +159,58 @@ describe('the label (slate § 3)', () => {
       '  History: draft 2 hung 2026-12-13; draft 1 hung 2026-12-12 (draft 3 not chosen).',
       "  Exhibited at: Dave's Bar's card.",
     ]);
+  });
+
+  it('⭐ a plate made before the engine says so, and hangs on its wiki page and in the picker (owner, 12-18)', async () => {
+    const LAMBRET = '/test/species/lambret';
+    vi.spyOn(TemplateApi, 'presentationOf').mockImplementation(async (p: string) =>
+      p === LAMBRET ? GrammarApi.phrase('lambret', 'definite') : null,
+    );
+    vi.spyOn(WikiApi, 'pageAbout').mockImplementation((p: string) => (p === LAMBRET ? 'lambret' : null));
+    vi.spyOn(EmbodyController, 'loadConfig').mockReturnValue({
+      species: [{ key: 'lambret', path: LAMBRET, label: 'Lambret' }],
+      startingOutfit: [],
+      startingKit: [],
+    } as unknown as ReturnType<typeof EmbodyController.loadConfig>);
+    keep('/x/illustrations/lambret', {
+      ...DOC,
+      title: 'lambret',
+      key: 'species/lambret.png',
+      depicts: LAMBRET,
+      pen: 'audubon',
+      grade: 'after',
+      author: 'John James Audubon',
+      madeOutsideBefore: '2026-12-17',
+    });
+    const label = await IllustrationApi.labelOf(LAMBRET);
+    expect(label.madeOutside).toBe('Made outside the engine, before 2026-12-17.');
+    expect(label.lines[2]).toBe('  Medium: gpt-image-2.6, 2026');
+    expect(label.lines[3]).toBe('  Made outside the engine, before 2026-12-17.');
+    expect(label.lines).toContain("  Exhibited at: the lambret's card; its wiki page; the char-gen picker.");
+    expect(label.exhibited.map((e) => e.where)).toEqual(['card', 'wiki', 'picker']);
+  });
+
+  it('an image the engine drew prints no made-outside line, and a species not in the picker lists no picker', async () => {
+    keep('/x/illustrations/one', DOC);
+    vi.spyOn(WikiApi, 'pageAbout').mockReturnValue(null);
+    const label = await IllustrationApi.labelOf(BAR);
+    expect(label.madeOutside).toBeNull();
+    expect(label.lines.some((l) => l.includes('Made outside'))).toBe(false);
+    expect(label.exhibitedAt).toEqual(["Dave's Bar's card"]);
+  });
+
+  it('refuses a madeOutsideBefore that is not a day', () => {
+    expect(() => images().parse({ ...DOC, madeOutsideBefore: 'last week' }, '/x/illustrations/bad')).toThrow(/a day/);
+  });
+
+  it('⭐ a word that names nothing here and is not a path: "You don\'t see any kinkade here." (owner, 12-18)', async () => {
+    const refused = await IllustrationApi.labelOf('kinkade').then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(refused).toBeInstanceOf(Refusal);
+    expect((refused as Refusal).reason).toBe('not-here');
+    expect((refused as Refusal).facts).toEqual({ name: 'kinkade' });
   });
 
   it('says a subject with none, and nothing it comes from with one, has none', async () => {

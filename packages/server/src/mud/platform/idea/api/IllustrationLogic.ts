@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   IllustrationDraft,
   IllustrationLabel,
+  IllustrationLink,
   IllustrationSet,
   IllustrationSetEntry,
   IllustrationSpend,
@@ -27,6 +28,7 @@ import type { Pen, PenGrade } from '../../../lib/media/Pen';
 import type { Illustration } from '../../../lib/media/Illustration';
 import { ImageRecipe, type ImageRecipeData } from '../../../lib/media/ImageRecipe';
 import type { AnyActRefusal } from '../../../lib/craft/ActPlan';
+import { Refusal } from '../../../lib/errors';
 import { ExecutionContextApi, OMNI_SCOPE } from '../../../api/execution-context';
 import { GrammarApi } from '../../../api/grammar';
 import { Mml } from '../../../api/mml';
@@ -126,6 +128,9 @@ export class IllustrationLogic extends ApiLogic {
   /** See {@link IllustrationApi.labelOf}. */
   @CallSecurity(IllustrationApiCallers)
   public async labelOf(path: string): Promise<IllustrationLabel> {
+    // ⭐ A word that named nothing in reach and is not a path
+    // (`illustrate kinkade`): nothing here by that name (owner, 12-18).
+    if (!path.startsWith('/')) throw new Refusal('not-here', { name: path.trim() });
     const live: Stuff | null = StuffApi.findByTemplatePath<Stuff>(path) ?? null;
     const images = this.images();
     const hung = images.hungOn(path);
@@ -145,6 +150,13 @@ export class IllustrationLogic extends ApiLogic {
       drafts: drafts.map((d) => this.draftOf(d, hung)),
       history: null,
       exhibitedAt: [],
+      exhibited: [],
+      madeOutside: null,
+      lineage: [],
+      later: [],
+      kind: live ? live.stuffKind() : null,
+      shape: live && MixinApi.isVisible(live) ? live.getIllustrationShape() : null,
+      commission: await this.commissionHint(path, live),
       lines: [],
     };
     if (hung) {
@@ -155,11 +167,18 @@ export class IllustrationLogic extends ApiLogic {
       label.statement = hung.getStatement() ?? this.penStatement(pen, path, live);
       label.recipe = this.recipeOf(hung, title, pen);
       label.history = this.historyOf(drafts);
-      label.exhibitedAt = this.exhibitedAt(path, live, phrase, title);
+      label.exhibited = await this.exhibitedAt(path, live, phrase, title);
+      label.exhibitedAt = label.exhibited.map((e) => e.name);
+      label.madeOutside = hung.madeOutside();
+      label.lineage = this.lineageOf(hung);
+      label.later = this.images()
+        .drawnFrom(hung.getKey())
+        .map((i) => this.linkOf(i));
       label.lines = [
         title,
         `  ${label.attribution}`,
         `  Medium: ${label.medium}`,
+        ...(label.madeOutside ? [`  ${label.madeOutside}`] : []),
         `  Commissioned by: ${label.commissionedBy}`,
         ...(label.statement ? [`  "${label.statement}"`] : []),
         `  Recipe: ${label.recipe.chain.join(' ▸ ')} — ${label.recipe.text}`,
@@ -172,6 +191,7 @@ export class IllustrationLogic extends ApiLogic {
     const shown = await this.shownAs(path, live);
     if (shown) {
       label.shownAs = { node: shown.getDepicts(), title: shown.getTitle(), key: shown.getKey(), attribution: shown.attribution() };
+      label.lineage = [...this.lineageOf(shown), this.linkOf(shown)];
       label.lines.push(`${named} has no image of its own; shown as: ${shown.getTitle()} (${shown.attribution()}).`);
     } else {
       label.lines.push(`${named} has no image, and nothing it comes from has one.`);
@@ -182,6 +202,7 @@ export class IllustrationLogic extends ApiLogic {
       // chain and the parts it states — its marks, its pen — not the prompt.
       const latest = drafts[drafts.length - 1]!;
       label.recipe = this.recipeOf(latest, title, this.catalogue().byKey(latest.getPen()), false);
+      if (!shown) label.lineage = this.lineageOf(latest);
       label.lines.push(`Recipe: ${label.recipe.chain.join(' ▸ ')} — ${label.recipe.text}`);
     }
     return label;
@@ -744,12 +765,28 @@ export class IllustrationLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ Exhibited at (D17), derived on read: the subject's own card, then
-   * the place each live instance stands in. No row is searched for who
-   * cites it.
+   * ⭐ Exhibited at (D17), derived on read: the subject's own card; a
+   * subject with a wiki page of its own, that page; a people (a species
+   * the char-gen picker offers), the picker; then the place each live
+   * instance stands in. No row is searched for who cites it.
    */
-  private exhibitedAt(path: string, live: Stuff | null, phrase: NounPhrase | null, title: string): string[] {
-    const card = `${phrase ? possessiveOf(phrase) : `${title}'s`} card`;
+  private async exhibitedAt(
+    path: string,
+    live: Stuff | null,
+    phrase: NounPhrase | null,
+    title: string,
+  ): Promise<IllustrationLabel['exhibited']> {
+    const out: IllustrationLabel['exhibited'] = [
+      { where: 'card', name: `${phrase ? possessiveOf(phrase) : `${title}'s`} card` },
+    ];
+    const [{ WikiApi }, { default: EmbodyController }] = await Promise.all([
+      import('../../../api/wiki'),
+      import('../cmd/charactergen/EmbodyController'),
+    ]);
+    if (WikiApi.pageAbout(path)) out.push({ where: 'wiki', name: 'its wiki page' });
+    if (EmbodyController.loadConfig().species.some((s) => s.path === path)) {
+      out.push({ where: 'picker', name: 'the char-gen picker' });
+    }
     const places = new Set<string>();
     const instances = new Set<Stuff>(StuffApi.findAllByTemplatePath<Stuff>(path));
     if (live) instances.add(live);
@@ -758,7 +795,45 @@ export class IllustrationLogic extends ApiLogic {
       const place = instance.getEnclosingPlace();
       if (place && (place as Stuff) !== (instance as Stuff)) places.add(place.getPresentation());
     }
-    return [card, ...[...places].sort()];
+    for (const name of [...places].sort()) out.push({ where: 'place', name });
+    return out;
+  }
+
+  /** One image as a lineage strip links to it. */
+  private linkOf(image: Illustration): IllustrationLink {
+    return { title: image.getTitle(), key: image.getKey(), depicts: image.getDepicts() };
+  }
+
+  /** The plates `image` was drawn from, farthest first (its recipe's parents). */
+  private lineageOf(image: Illustration): IllustrationLink[] {
+    const out: IllustrationLink[] = [];
+    const seen = new Set<string>([image.getKey()]);
+    for (let key = image.getRecipeParent(); key && !seen.has(key) && seen.size < MAX_WALK; ) {
+      seen.add(key);
+      const parent = this.images().byKey(key);
+      if (!parent) break;
+      out.unshift(this.linkOf(parent));
+      key = parent.getRecipeParent();
+    }
+    return out;
+  }
+
+  /**
+   * ⭐ The card's commission form, as a HINT (D14): the pens in use and the
+   * subject's default, only for a reader in the seat that commissions.
+   * Who may is still asked at the act — the form's buttons send commands.
+   */
+  private async commissionHint(path: string, live: Stuff | null): Promise<IllustrationLabel['commission']> {
+    const actor = this.actor();
+    if (!actor) return null;
+    const { CompactApi } = await this.doors();
+    if (!(await CompactApi.holdsOffice(actor, PRIME_MINISTER))) return null;
+    const pens = this.catalogue()
+      .pens()
+      .filter((p) => !p.isRetired())
+      .map((p) => ({ key: p.getKey(), name: p.getName() }));
+    const chosen = this.catalogue().defaultFor(path, live ? live.stuffKind() : null);
+    return { pens, pen: chosen?.pen.getKey() ?? null };
   }
 
   /**

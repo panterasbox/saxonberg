@@ -94,6 +94,12 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
     }
     const hangings = data.hangings ?? [];
     if (!Array.isArray(hangings)) bad('hangings must list { at, by }');
+    // ⭐ An image made before the engine drew any (the lambret plate): the
+    // day before which it was made, outside the engine — a day, never a guess.
+    const outside = data.madeOutsideBefore instanceof Date ? data.madeOutsideBefore.toISOString().slice(0, 10) : data.madeOutsideBefore;
+    if (outside !== undefined && outside !== null && (typeof outside !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(outside))) {
+      bad('madeOutsideBefore must be a day, YYYY-MM-DD');
+    }
     return new Illustration(path, {
       title: text('title', true)!,
       key,
@@ -114,6 +120,7 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
       prompt: text('prompt', false),
       at: number('at', true)!,
       failure: text('failure', false),
+      madeOutsideBefore: typeof outside === 'string' ? outside : null,
       hangings: (hangings as unknown[]).map((h, i) => this.parseHanging(h, `${path} hangings[${i}]`)),
     });
   }
@@ -240,6 +247,13 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
   /** The image whose media key is `key`, or null. */
   public byKey(key: string): Illustration | null {
     return this.indexed().byKey.get(key) ?? null;
+  }
+
+  /** ⭐ The images hung now whose recipe extends the image `key` — its *later portraits*, by subject. */
+  public drawnFrom(key: string): Illustration[] {
+    return [...this.indexed().hung.values()]
+      .filter((i) => i.getRecipeParent() === key)
+      .sort((a, b) => a.getDepicts().localeCompare(b.getDepicts()));
   }
 
   /** Every node at or under `prefix` that has an image, in path order. */

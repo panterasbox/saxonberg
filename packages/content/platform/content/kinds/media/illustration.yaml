@@ -58,5 +58,9 @@ fields:
   # When it was drawn (real ms).
   at: { type: number, required: true }
   failure: { type: string }
+  # A picture made OUTSIDE the engine (a design session, before it could
+  # commission): the day before which it was made, YYYY-MM-DD. Its label
+  # says so; absent on everything the engine drew.
+  madeOutsideBefore: { type: string }
   # [{ at, by }] — each time it was hung, and by whom; append-only.
   hangings: { type: list }

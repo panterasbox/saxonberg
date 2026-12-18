@@ -10,6 +10,9 @@ verbs: [illustrate]
 category: author
 controller: /platform/idea/cmd/author/illustrate/IllustrateController
 fallthrough: true
+# The label and the set open a card each (images plan D14); the card's
+# buttons send `illustrate commission …` / `illustrate approve …`.
+opens_card: [illustration, illustration-set]
 description: "Images: their labels, the pens they are drawn in"
 help: |
   Every image in the game has a label — who drew it, after whom, and why.

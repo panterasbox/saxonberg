@@ -99,6 +99,12 @@ export interface IllustrationFields {
   prompt: string | null;
   at: number;
   failure: string | null;
+  /**
+   * The day (`YYYY-MM-DD`) before which an image was made OUTSIDE the
+   * engine — a shipped picture drawn in a design session before the engine
+   * could commission (the lambret plate); null for everything the engine drew.
+   */
+  madeOutsideBefore: string | null;
   hangings: readonly IllustrationHanging[];
 }
 
@@ -223,6 +229,11 @@ export class Illustration {
 
   getFailure(): string | null {
     return this.f.failure;
+  }
+
+  /** *Made outside the engine, before 2026-12-17.* — the label's line for an image the engine did not draw; null otherwise. */
+  madeOutside(): string | null {
+    return this.f.madeOutsideBefore === null ? null : `Made outside the engine, before ${this.f.madeOutsideBefore}.`;
   }
 
   /** Every time it was hung, oldest first. */

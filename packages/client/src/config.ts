@@ -49,7 +49,15 @@ export const MEDIA_BASE_URL = (
   import.meta.env.VITE_MEDIA_BASE_URL || MEDIA_BASE_URL_DEFAULT
 ).replace(/\/?$/, '/');
 
-/** Resolve a bucket-relative media key to a full URL. */
+/**
+ * Resolve a bucket-relative media key to a full URL.
+ *
+ * ⭐ A `local/` key is a placeholder draft (images plan D4, D7): a box
+ * without the media credentials keeps no bytes, and the SERVER renders the
+ * stand-in from its record at `/media/local/<id>.svg`.
+ */
 export function mediaUrl(key: string): string {
-  return MEDIA_BASE_URL + key.replace(/^\/+/, '');
+  const bare = key.replace(/^\/+/, '');
+  if (bare.startsWith('local/')) return `${SERVER_URL}/media/${bare}`;
+  return MEDIA_BASE_URL + bare;
 }

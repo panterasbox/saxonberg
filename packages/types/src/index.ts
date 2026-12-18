@@ -1264,7 +1264,11 @@ export type CardId =
   /** ⭐ The stream controls (broadcast-ready D10) — opened by bare `stream`. */
   | "stream"
   /** ⭐ What you can type here, and what gives each verb (the which build). */
-  | "which";
+  | "which"
+  /** ⭐ An image's label, drafts and history (`illustrate <thing>`, images D14). */
+  | "illustration"
+  /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`). */
+  | "illustration-set";
 
 /** Every {@link CardId}. The server validates against this; the client picks from it. */
 export const CARD_IDS: readonly CardId[] = [
@@ -1284,6 +1288,8 @@ export const CARD_IDS: readonly CardId[] = [
   "map",
   "stream",
   "which",
+  "illustration",
+  "illustration-set",
 ];
 
 /**
@@ -1484,7 +1490,11 @@ export type CardPayload =
   | { kind: 'survey'; survey: SurveyFrame }
   | { kind: 'terminal'; filter: TerminalFilter; barId: string; primary: boolean }
   /** ⭐ The `which` answer (the which build); kept current by `WhichSource` while live. */
-  | { kind: 'which'; answer: WhichAnswer };
+  | { kind: 'which'; answer: WhichAnswer }
+  /** ⭐ `illustrate <thing>` — the label the terminal printed, as data (images D14). */
+  | { kind: 'illustration'; label: IllustrationLabel }
+  /** ⭐ `illustrate --set <path>` — every subject under it, captioned. */
+  | { kind: 'illustrationSet'; set: IllustrationSet };
 
 /**
  * ⭐ A way's whole state, in one word (boundary build, 2026-11): `open` —
@@ -1989,7 +1999,38 @@ export interface IllustrationLabel {
   drafts: IllustrationDraft[];
   history: string | null;
   exhibitedAt: string[];
+  /**
+   * The same places as {@link exhibitedAt}, by what each is — so the card's
+   * *in context* can show the draft as it would hang there.
+   */
+  exhibited: Array<{ where: 'card' | 'wiki' | 'picker' | 'place'; name: string }>;
+  /** *Made outside the engine, before 2026-12-17.* — an image the engine did not draw; else null. */
+  madeOutside: string | null;
+  /**
+   * ⭐ The lineage strip: the plates the subject's image (or, with none, its
+   * latest draft) was drawn from, farthest first — and the images since
+   * drawn from the subject's own (*later portraits*).
+   */
+  lineage: IllustrationLink[];
+  later: IllustrationLink[];
+  /** What the subject is and the shape it is shown at, where a live one says (else null). */
+  kind: StuffKind | null;
+  shape: IllustrationShape | null;
+  /**
+   * ⭐ A HINT for the card (images plan D14): present only when the reader
+   * holds the seat that commissions — the pens in use and the subject's
+   * default. Who may is still asked at the act; the card's buttons send
+   * commands.
+   */
+  commission: { pens: Array<{ key: string; name: string }>; pen: string | null } | null;
   lines: string[];
+}
+
+/** One image a lineage strip links to — its subject's title, its key, the node it depicts. */
+export interface IllustrationLink {
+  title: string;
+  key: string;
+  depicts: string;
 }
 
 /**
@@ -2111,7 +2152,8 @@ export interface TooltipDoc {
   facts?: TooltipFact[];
   /** MML — carries identity links and term links. */
   prose?: string;
-  image?: { key: string; shape?: IllustrationShape };
+  /** The thing's own picture; `depicts` is the node it is of, which its click opens the label of. */
+  image?: { key: string; shape?: IllustrationShape; depicts?: string };
   spoilers?: TooltipSpoiler[];
   /** The footer hint — what a click does. */
   hint?: string;

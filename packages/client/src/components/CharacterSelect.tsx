@@ -39,7 +39,7 @@ import { useStore } from "../store/index";
 import { arrivalWatching, watchSuffix } from "../services/arrival";
 import { signOut } from "../services/auth";
 import { useIsCompact } from "../lib/style/useIsCompact";
-import { mediaUrl } from "../config";
+import { Illustration, IllustrationLine } from "./doc/Illustration";
 import { tokens } from "./ui/tokens";
 import {
   Screen as FrontScreen,
@@ -332,6 +332,7 @@ const Portrait = styled.div`
   font-size: ${tokens.font.small};
   color: ${tokens.color.fgMuted};
 
+  figure,
   img {
     width: 100%;
     height: 100%;
@@ -565,7 +566,10 @@ function CharacterPortrait({
   return (
     <Portrait data-testid={`${scope}-portrait-${entry.playerId}`}>
       {entry.portrait ? (
-        <img src={mediaUrl(entry.portrait)} alt="" />
+        // ⭐ The species plate, through the one figure (images D13); its
+        // line is set in the detail beside it (G7 — no click: no command
+        // line on this screen).
+        <Illustration imageKey={entry.portrait} line={false} />
       ) : (
         initials(entry.name)
       )}
@@ -781,6 +785,7 @@ function CharacterDetail({
           <em>{entry.binomial ?? entry.species}</em>
           {entry.description ? ` · ${entry.description}` : ""}
         </Subhead>
+        <IllustrationLine imageKey={entry.portrait} />
         </div>
       </DetailHead>
 

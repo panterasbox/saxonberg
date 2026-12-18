@@ -33,6 +33,8 @@ prompt: >-
   pool in a cellar, a few old casks behind, faint mist over the water, a curl of
   orange peel by its paws.
 at: 1797163200000
+# The owner (2026-12-18): its label says it was made outside the engine.
+madeOutsideBefore: "2026-12-17"
 hangings:
 - at: 1797163200000
   by: Bobalu Smallberries
