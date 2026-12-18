@@ -66,9 +66,12 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          Every taxable sale pays the sales tax in the Schedule, collected from
-          the seller. On a sale by consignment, only the shop's commission is
-          taxed. A creditor's share of a sale is taken after the tax.
+          Every taxable sale pays the sales tax in force where it is made,
+          collected from the seller: the rate the place sets within the
+          Schedule's range, else the Schedule's. The Minister of Finance sets
+          the rate of a place the Compact governs. On a sale by consignment,
+          only the shop's commission is taxed. A creditor's share of a sale is
+          taken after the tax.
         enforcement: wall
         deliberation: [salesTaxMinor; consignment settle]
       - id: "1.2"
