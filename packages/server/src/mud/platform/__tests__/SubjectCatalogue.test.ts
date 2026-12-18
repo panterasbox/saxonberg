@@ -31,6 +31,7 @@ import type Avatar from '../../lib/character/Avatar';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { PlayerApi } from '../../api/player';
 import { ForumsLogic } from '../idea/api/ForumsLogic';
 import type Subject from '../../lib/forum/Subject';
 
@@ -42,11 +43,19 @@ function subjectAt(path: string): Promise<Subject | null> {
 }
 
 
-class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {}
+/** A body with a home — `getHomePath` is the Avatar's (paths W0), so `make` asks it of a person. */
+class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
+  public home = '';
+  public getHomePath(): string {
+    return this.home;
+  }
+}
 
 /** A person whose home is `/home/<key>`. */
 function person(key: string): Avatar & Stuff {
-  return makeStuffAtPath(() => new FakeAvatar(), `/platform/agent/Avatar/${key}`) as unknown as Avatar & Stuff;
+  const avatar = makeStuffAtPath(() => new FakeAvatar(), `/platform/agent/Avatar/${key}`);
+  avatar.home = `/home/${key}`;
+  return avatar as unknown as Avatar & Stuff;
 }
 
 let kit: ForumKit;
@@ -54,6 +63,8 @@ let kit: ForumKit;
 beforeEach(() => {
   StuffApi.clearAll();
   kit = installForumKit();
+  // The kit's actors are not avatars; this suite's people are — a bare name lands in a HOME (W0).
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: Stuff) => s instanceof FakeAvatar) as never);
   vi.spyOn(ModerationApi, 'hostFilterRefusal').mockReturnValue(null);
 });
 
@@ -72,7 +83,8 @@ describe('SubjectApi.make (D18)', () => {
     expect(answer).toEqual({
       ok: true,
       reason: 'subject-made-home',
-      facts: { path: '/home/wren/stargazers' },
+      // ⭐ Your home's subject as you read it (paths W3's transcript: "You made the subject ~/stargazers.").
+      facts: { path: '~/stargazers' },
       path: '/home/wren/stargazers',
     });
     const made = await subjectAt('/home/wren/stargazers');
