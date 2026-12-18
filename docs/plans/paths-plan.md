@@ -852,13 +852,24 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   shipped `clock` app, and no harness extra-pack switch — the clash fixtures live in unit tests (a clashing archetype
   in test-fixtures would fail that whole pack in every test world).
 
-**W5 — marks under their owner.** *G3 ruled — the legislature pattern:* each firm's `Organization` row moves from
+**W5 — marks under their owner.** **✅ done (22759178f0)** *G3 ruled — the legislature pattern:* each firm's `Organization` row moves from
 `/corpo/<firm>` to `/corpo/<firm>/organization` (`/corpo/<firm>` becomes a folder; re-key every reference to the
 firm's path — its title claim, account, committee group, `owner:` on marks — P26 list first); each `Brand` row moves
 to `/corpo/<firm>/brands/<mark>`; an independent business's mark is a `Brand` row **beside** its business row (a
 sibling under the same `idea/` folder). Content reset at deploy. Also, independent of the ruling: `CorpoCatalogue` reads marks wherever they lie by template-path infix (as `MaterialApi`
 selects materials), `brand:` references name a mark by path or by word when unique (S7's rule), and the lounge's
 two signs read the same (drive 21).
+- *Note (W5):* `/corpo/<firm>` is a plain folder (D19); the org row, `brands/` and `groups/committee` sit under it and
+  the unchanged claim on `/corpo/<firm>` is the pen over all three (`ParcelRegistry.grant.test` asserts a mark path).
+  Marks are found by **class** (`Template.findByClass`), not an infix — an independent's mark beside its business
+  shares no folder with a firm's; keyed by path, `key` is the leaf (`Brand.key` retired), owner = the firm folder else
+  the row's `owner:`; the ~25 `brand:` words resolve unchanged (`pathAmong`). Per row: 13 firm marks → `brands/`;
+  Crowsfoot (no owner) and Greywater (a corpo with no firm folder) beside their businesses in `test-fixtures`;
+  ⚠ `flag-terminus-city` (a polity's mark) stays at `/stuff/idea/corpo/Brand/` — no ruled home (gap). `lint:folders`
+  learned that a plural family folder is the family's (`brands/`), which also reclassified 17 existing plural folders →
+  subject ceiling 313 → 301 (lead to confirm the rule). P26 list: 131 grep lines → 24 files changed by meaning
+  (parcel/extent citers of `/corpo/<firm>` stay). Fixed Ship.register (kept fake). Pre-existing reds left:
+  `SubjectCatalogue.test` ×2 (`subject-made-home` vs `subject-no-pen`, W3's area).
 
 ### Stage 2 — after `origin/build/standing` merges
 
