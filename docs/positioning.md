@@ -41,6 +41,19 @@ The owner, settling what the instance at mud.panterasbox.com is. Three names, th
 | **Saxonberg** | the **platform**, the product, and the community's one focus: finishing it to a 1.0. Also the name of the capital inside the world, named for the platform it seats. | **what we're building, and where you play** — as important as Pantera's Box, maybe more so now |
 | **Bobalu Smallberries** | the owner's personal brand and pen name for the games they write, and the host of the show (Twitch and YouTube; *Bobalu* on Kick) | **the founder's voice, and the show** |
 
+⭐⭐ **Refined 2026-12-16 — the owner:** *"Pantera's Box Studios is the trade name of Bobalu Smallberries' broadcasting
+outfit. Bobalu Smallberries is the founder of Pantera's Box. Pantera's Box is a livestreaming community and a game studio
+which publishes the open-source project Saxonberg. Pantera's Box is the running alpha of Saxonberg, an implementation of
+the platform."*
+
+| name | is |
+|---|---|
+| **Pantera's Box** | a livestreaming community **and a game studio** — it **publishes** the open-source project Saxonberg, and **is the running alpha** (Pantera's Box's implementation of the platform) |
+| **Saxonberg** | the open-source platform Pantera's Box publishes |
+| **Bobalu Smallberries** | the founder of Pantera's Box; the show's host |
+| **Pantera's Box Studios** | **the trade name of Bobalu Smallberries' broadcasting outfit** — a private business, the founder's own (it supersedes *Bobalu Smallberries Productions*) |
+| **Pantera's Box Lounge** | the lounge, where every new player arrives |
+
 ⭐ **mud.panterasbox.com is Pantera's Box's instance of Saxonberg**, and the platform's public face
 until there are other instances (federation). The address is the community's, not the product's, on
 purpose. *"If Saxonberg fails it's not the end for Pantera's Box … for me it's about the community

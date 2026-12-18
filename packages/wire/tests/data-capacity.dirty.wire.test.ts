@@ -50,7 +50,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'data-capacity.dirty.wire.test.ts',
-  packs: ['platform', 'saxonberg-lounge', 'test-fixtures', 'trade-distilling', 'trade-bottling', 'trade-farming', 'trade-ceramics', ],
+  packs: ['platform', 'panterasbox-lounge', 'test-fixtures', 'trade-distilling', 'trade-bottling', 'trade-farming', 'trade-ceramics', ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -240,7 +240,7 @@ suite('data and capacity — the blocking drive', () => {
     }
     const fresh = await Session.open(`dc-look-${Date.now().toString(36)}`);
     try {
-      expect(await say(fresh, 'look')).toContain("Pantera's Box Lounge");
+      expect(await say(fresh, 'look')).toContain("The Pantera's Box Lounge");
     } finally {
       fresh.close();
     }

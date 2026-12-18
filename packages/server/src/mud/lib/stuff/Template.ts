@@ -14,7 +14,7 @@
  * A row with data gets its data; that is the rule now.
  *
  * Template is a `Document`, not a `Stuff` — like `User` and
- * `GoogleProfile`, it's a record, not a game-world entity (it is the data
+ * `AccountLink`, it's a record, not a game-world entity (it is the data
  * a game-world Stuff is *cloned from*, never a live entity itself). CRUD
  * goes through the inherited `save`/`delete`/`findById`/`find` surface
  * plus the `findByPath` / `findDescendants` helpers below.

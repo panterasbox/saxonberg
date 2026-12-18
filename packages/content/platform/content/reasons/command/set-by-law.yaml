@@ -1,0 +1,13 @@
+# `config <key> <value>` (and `treasury set` / `reserve set`) on a key a
+# law of the Compact sets and delegates to no seat (standing plan D3): the
+# law is the record of truth and the settings row its projection, so the
+# key changes only by a new version of the law. The requirements'
+# transcript: "labor.bucketSeconds is set by law — the Standing Act, S.1.
+# Amend the law to change it."
+facts:
+  key: text
+  citation: text
+  title: text
+  provision: text
+says: "{{ key }} is set by law — {{ title }}, {{ provision }}. Amend the law to change it."
+topic: shell.error

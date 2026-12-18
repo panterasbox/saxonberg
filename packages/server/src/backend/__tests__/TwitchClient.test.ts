@@ -12,7 +12,7 @@ import {
   type TwitchSocket,
   type TwitchTransport,
 } from '../TwitchClient';
-import type { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
+import type { AccountLink } from '../../mud/lib/identity/AccountLink';
 
 class MockSocket implements TwitchSocket {
   public closed = false;
@@ -175,7 +175,7 @@ describe('TwitchClient', () => {
       applyRefreshedToken: vi.fn(async (t: unknown) => {
         applied.push(t);
       }),
-    } as unknown as TwitchProfile;
+    } as unknown as AccountLink;
 
     fetchMock.mockResolvedValueOnce(
       okJson({
@@ -203,7 +203,7 @@ describe('TwitchClient', () => {
       expiresAt: Date.now() + 3_600_000,
       scopes: [],
       applyRefreshedToken: vi.fn(),
-    } as unknown as TwitchProfile;
+    } as unknown as AccountLink;
     const tok = await client.tokenFor(profile);
     expect(tok).toBe('live');
     expect(fetchMock).not.toHaveBeenCalled();

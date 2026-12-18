@@ -15,7 +15,7 @@
  * **Receive-gated.** This event's payload is a per-subject activity signal
  * that fires on *private* commands too (inventory / settings / whisper / dm
  * / char-gen), so its subscribe side stays locked via
- * `EventApi.restrictSubscribe` (`ConsumerLogic.lockDispatchEvent`, floor
+ * `EventApi.restrictSubscribe` (`LaborLogic.lockDispatchEvent`, floor
  * D35) — no other subscriber may watch it (snoop prevention). Emit stays
  * open; only the blessed listener can hear it.
  *

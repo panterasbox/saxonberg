@@ -50,6 +50,15 @@ pnpm install --frozen-lockfile
 echo "==> build types"
 pnpm --filter @saxonberg/types build
 
+# ⭐ Authorship from git (standing plan D28): the running game reads who
+# wrote each pack row from a projection this box generates — the game
+# never runs git. Blamed through a cache in packages/server/.generated/,
+# so an update re-blames only the rows that changed (the first run on a
+# fresh checkout blames every row: minutes, not seconds). Before the
+# restart, so the restarted server reads this commit's projection.
+echo "==> authorship from git"
+pnpm --filter @saxonberg/server gen:authorship
+
 echo "==> client bundle (built in CI)"
 CLIENT="packages/client"
 if [ ! -f "$CLIENT/dist.incoming/index.html" ]; then

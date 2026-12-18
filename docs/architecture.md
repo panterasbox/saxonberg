@@ -417,8 +417,11 @@ exceptions — they're how those categories are spelled:
    is the marker the lint keys on).
 2. **Decorators** — the factories in `lib/security/decorators.ts`
    (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`,
-   `ShadowSecurity`) and `lib/security/RequiresActive.ts`. A decorator is
-   a function by nature; these two files are the decorator homes.
+   `ShadowSecurity`) and `lib/security/RequiresActive.ts`, plus `law` in
+   `lib/governance/LawBinding.ts` (the owner-signed-off governance
+   decorator: code bound to the clause of law it enforces — inert, not a
+   security concern). A decorator is a function by nature; these three
+   files are the decorator homes.
 3. **Sealed-subdir pipeline internals** — `api/mql/**` and `api/mml/**`
    are an Api's private impl package: only the parent face (`api/mql.ts`
    / `api/mml.ts`) may import them (a separate `no-restricted-imports`
@@ -445,15 +448,15 @@ set. Two kinds are recognized:
 - **Logic-singleton sibling cross-imports** (`no-restricted-imports`) — two
   logic singletons in one subsystem that must reference each other's class
   *identity* for a framework allowlist, which the facade can't broker.
-  Today: `platform/idea/api/ConsumerLogic.ts` ↔ `platform/idea/api/ProducerLogic.ts` (the
-  class identities feed `EventApi.restrictSubscribe`'s subscriber
-  allowlist for the shared `CommandDispatchedEvent` consumer/producer
-  tap; cycle-safe). Each opts out with
+  Today: none — the one pair (`ConsumerLogic` ↔ `ProducerLogic`, the
+  shared `CommandDispatchedEvent` tap's subscriber allowlist) retired with
+  the taps; the dispatch lock is `LaborLogic`'s alone (Standing — Make and
+  Play). A new one opts out with
   `eslint-disable-next-line no-restricted-imports -- <reason>`.
 
 **Enforcement.** ESLint rules (`.eslintrc.js`): `api/*.ts` bans exported
 functions / function-consts; `lib/**/*.ts` bans the same, exempting
-`*Mixin` factories by name and the two decorator files by path; a
+`*Mixin` factories by name and the three decorator files by path; a
 `no-restricted-imports` rule forbids importing `platform/idea/api/*Logic`
 singletons anywhere except each logic's own `api/*.ts` facade (and
 `__tests__`, which white-box logic internals). All opt out only via an
@@ -637,9 +640,9 @@ Examples: `StuffApi`, `ConnectionApi`, `MixinApi`, `MessageApi`,
 `RenownApi`, `ForumsApi`, `SubjectApi` (the latter two each forwarding
 to a `ForumsLogic` / `SubjectLogic` logic singleton; see
 [forums.md](./subsystems/forums.md)), `StandingApi` (standing for every
-chamber — the reads, the earning sources `ConsumerLogic` (Play — see
-[consumer.md](./subsystems/consumer.md)) and `LaborLogic` (Make),
-and the standing ledger's `StandingLogic` — see
+chamber — the reads, the play log's `LaborLogic` (Make's raw input),
+and the standing ledger's `StandingLogic`, which every chamber's lines
+are written by since Standing — Make and Play retired `ConsumerLogic` — see
 [standing-ledger.md](./subsystems/standing-ledger.md)), `ProvenanceApi` (→
 `ProvenanceLogic`; the authorship ledger) — see
 [influence.md](./subsystems/influence.md) and
@@ -1139,7 +1142,7 @@ WeakSet lookup. The error message lists the five branches and
 points readers here.
 
 > **Not a branch: `Document`.** Plain MongoDB-backed records (`User`,
-> `GoogleProfile`, `Template`) extend `Document` (`lib/persistence/`),
+> `AccountLink`, `Template`) extend `Document` (`lib/persistence/`),
 > which is **not** in the Stuff hierarchy at all — no proxy, no
 > registry, no lifecycle. A `Document` is value-like persisted state; a
 > `Stuff` is an identity-like live entity *hydrated from* a Document.
@@ -1163,7 +1166,7 @@ points readers here.
   `instanceof Vessel` still identifies the vessel role (it is still a
   distinct class).
 - **Persisted records are NOT a branch.** Auth/CMS records (`User`,
-  `GoogleProfile`, `Template`) are plain `Document`s, outside the Stuff
+  `AccountLink`, `Template`) are plain `Document`s, outside the Stuff
   hierarchy entirely — they only need to persist, not to participate in
   the world's method/event/shadow/perception machinery, so they don't
   pay the proxy/registry/lifecycle cost. (An earlier design made them a
@@ -1219,7 +1222,7 @@ across the bulk subsystem and is filed, not done.
 | `Agent` | `Stuff` | Subclasses (Character → Avatar) layer on Mobile / Container / Containable / Sensor / Vocal / etc. |
 | `Shadow` | `Stuff` (abstract) | Framework-internal — not in-world Stuff. See [call-security.md](./subsystems/call-security.md). |
 
-Persisted records (`User`, `GoogleProfile`, `TwitchProfile`, `KickProfile`, `Template`,
+Persisted records (`User`, `AccountLink`, `Template`,
 and the forums-build records `Subject` / `Board` / `Entry` / `Vote` /
 `ForumEvent`) are **not** Stuff — they extend the standalone `Document`
 base (`lib/persistence/`), loaded via `findById` / `find` rather than the
@@ -1476,6 +1479,12 @@ registry) lives in `lib/mixin.ts`.
 | `lib/husbandry/` | `OfferEngagement` *(a `DurativeActivity`, not a mixin)* | the `approach` rung of an offer: the offerer's `hands` for `APPROACH_MS`; at completion the animal decides on the world as it is then. The `SearchActivity` shape. |
 | `lib/errors.ts` | `Refusal` · `Unavailable` · `ContentError` (classes, not mixins) | ⭐⭐ **the one thrown failure family** (failure-model, 2026-11): a `Refusal` is *the act was refused* — a reason code (its row's address) and facts — and words, notes and handles exactly like a returned `{ ok: false, reason, facts }`; `Unavailable` is *try again* (a `Refusal`, also recorded); `ContentError` is *a content row is wrong* (never catchable; the row's title holder is told). Anything else thrown is a bug. Every guarded root hands what it caught to `CommandApi.reportFailure`. See [response-envelope.md](./subsystems/response-envelope.md). |
 | `lib/command/` | `Reason` (value class) | **one reason an act can be refused** — a `reason` document (`<pack root>/reasons/<code>.yaml`: `facts` + a Liquid `says`) served by `ReasonCatalogue` (`/platform/idea/catalogue/ReasonCatalogue`, reached as `CommandApi.reasons()`); a bare code is the platform's, a path any pack's. Worded at emit; a script handles it by code (`try … on <reason>`). |
+| `lib/governance/` | `Law` (value class, + `LawParameter` · `AwardClause` · `ScheduleEntry` · `CountingMethod`) | **a `law` document read as provisions** — the parameters a law sets, its award clauses, its schedule entries (a trope pinned by digest), its counting methods, clause weights. Built by `LawCatalogue.parse` (`platform/idea/catalogue/LawCatalogue`), which reads the Compact's `/compact/law` for parameters, awards and the schedule, and resolves a body's counting method in that body's own laws root first. See [app-settings.md](./subsystems/app-settings.md) + [standing-ledger.md](./subsystems/standing-ledger.md). |
+| `lib/governance/` | `law` decorator + `LawClause` ids (`LawBinding.ts`) | ⭐ **code bound to law** — `@law(LawClause.X)` marks a method as a binding of a clause; inert (no outcome reads it); the call-security gate notes a marked method once per act for the code draw. Imports nothing but `SecurityApi` (`lint:laws`). See [influence.md § The probe](./subsystems/influence.md). |
+| `lib/governance/` | `Delegations` (value class) | one body's delegation record read at one moment: who follows whom per house, and — given a house's positions, recusals and roll — the ballots that count, scaled evenly past the cap. Pure; built by `FloorLogic`. See [floor.md](./subsystems/floor.md). |
+| `lib/standing/` | `StandingWeek` (value class) | a real-time week opening at a zoned weekday and hour (Standing Act A.1), named by its opening date — over `WallTime`. The week's close, Schedule C's caps and the award log read it. See [standing-ledger.md](./subsystems/standing-ledger.md). |
+| `lib/identity/` | `AccountLink` (a `Document`, not Stuff) | **one outside account linked to a user** (`account_links`, replacing the three per-provider profile records and `User`'s three foreign keys): provider, external id, handle, purposes, one grant, verified emails. Its sites are `provider` documents served by `ProviderCatalogue` (`platform/idea/catalogue/`). See [connection.md](./subsystems/connection.md). |
+| `platform/idea/catalogue/` | `AuthorshipProjection` (an Idea serving a generated file) | reads `packages/server/.generated/authorship.json` (`pnpm gen:authorship` — git blame of pack rows and law bindings) once, behind `ProvenanceApi.sharesOf` / `bindingsOf`. Replaced `CreditRouting`. See [provenance.md](./subsystems/provenance.md). |
 | `lib/document/` | `DocumentCatalogue<T>` (base class, not a mixin) | ⭐ **the singleton that serves one document kind** — an `Idea` that `ensure`s / `need`s / `peek`s / `forget`s the value objects its kind's documents parse into, resident by construction (a per-path citing setter returns the load, or the Api's `static needs` stands the kind at boot; a cold sync read throws `DocumentNotResidentError`). One per family at `/platform/idea/<X>Catalogue`, reached through its domain Api (`CraftingApi.joints()`, `ContainmentApi.placements()`, `PerceptionApi.aromas()` …), never a lib static; `DocumentKinds` names each kind's `catalogue:` and `DocumentApi.catalogueFor(kind)` finds it for the go-live. See [document-store.md](./subsystems/document-store.md). |
 | `lib/document/` | `RegistrarMixin` | **a body that keeps a book about somebody else** — declares `registerPrefix` / `registerOwner` / `registerKind`, and `DocumentApi.saveToRegister` derives all three. The generic shape behind *you file; you do not hold the pen*; replaced a pinned `saveHerd` that hardcoded a pack's namespace in the kernel. ⭐ Safe by an invariant rather than an allowlist: **the owner must be a prefix of the register's own template path**, so a register keeps its own book and nobody else's. See [document-store.md](./subsystems/document-store.md). |
 | `lib/husbandry/` | `PlantableMixin` | **the capability `plant` needs** — `growsIntoPath`, the `/trade/farming/thing/plant/…` template this thing mints when put in the ground. Extracted from the `Seed` CLASS: `PlantController` refused with `seed instanceof Seed`, which pinned planting to one content class and read against the project's own grain (`instanceof` is for top-level types, not ordinary content). A cutting, a tuber, a bulb and a runner all have a thing-they-grow-into and none should inherit a class whose doc commits to "bought at a store, discrete, never a stack". Composed by `Seed`. No Api. See [husbandry.md](./subsystems/husbandry.md). |

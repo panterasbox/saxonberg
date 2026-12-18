@@ -113,10 +113,11 @@ export class IllustrationApi {
 
   /**
    * The line an image carries wherever it is shown — *school of Art Deco ·
-   * gpt-image-2.6, 2026* — or null for a key with no record. A key is one
-   * image, so its line never changes.
+   * gpt-image-2.6, 2026* — with the node it `depicts` (so a site that knows
+   * only the key, a wiki image, can open its card), or null for a key with
+   * no record. A key is one image, so its line never changes.
    */
-  static lineOf(key: string): string | null {
+  static lineOf(key: string): { line: string; depicts: string } | null {
     return logic().lineOf(key);
   }
 

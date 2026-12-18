@@ -42,7 +42,7 @@ export class OfficeHolder extends Document {
 
   /**
    * Find the holder row for an office, or null when nobody is seated in
-   * it (no row). Mirrors `GoogleProfile.findByGoogleId`.
+   * it (no row). Mirrors `AccountLink.of`.
    */
   public static async findByOfficeKey(
     officeKey: string,

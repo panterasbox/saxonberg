@@ -12,7 +12,9 @@
  *  4. check the cast (person / animal / institution / a stranger);
  *  5. diminish by the trope's own past trait rows (D17); write through the
  *     three existing doors, citing trope and act (D18); keep the telling in
- *     the chronicle, said aloud only when it runs against the grain (D19).
+ *     the chronicle, said aloud only when it runs against the grain (D19);
+ *  6. hand the match to the law's schedule (`StandingApi.tropeMatched`,
+ *     standing D18) — Play or a debt, only where the law adopted the trope.
  *
  * A failure inside never breaks the act that fired it: it is recorded
  * through `DiagnosticApi`.
@@ -31,6 +33,7 @@ import { ScheduleApi } from '../../../api/schedule';
 import { WorldClockApi } from '../../../api/worldclock';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { PersistApi } from '../../../api/persist';
+import { StandingApi } from '../../../api/standing';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import TranscriptEntry from '../../../lib/advancement/TranscriptEntry';
 import { ContractEvent } from '../../../lib/employment/ContractEvent';
@@ -285,6 +288,20 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
   }
 
   if (trope.telling) await tell(trope, binding, close, perOther, againstGrain);
+  // ⭐ The fourth write, declared in law (standing D18): the Standing Act's
+  // Schedule C may pay the chooser Play for this match, or record a debt —
+  // only for the version of the trope it adopted (its digest).
+  await StandingApi.tropeMatched({
+    key: trope.key,
+    title: trope.title,
+    digest: trope.digest(),
+    beat: close.beat,
+    binding,
+    params: close.params,
+    factor,
+    actId: close.actId,
+    at: close.at,
+  });
   // ⭐ Acting against your own lean sits badly (mind D9), by how settled the
   // lean is (review 7): a defined one crossed is a start, an entrenched one a
   // fright — symmetric by design (the story is "this isn't like you", not

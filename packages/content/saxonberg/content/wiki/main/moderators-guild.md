@@ -19,7 +19,7 @@ related:
 
 A private guild of moderators, and the usual way into the work. The bodies
 that need moderators hire them from its roster: the Constabulary, the
-Saxonberg Post and [[main:panteras-box-studios|Pantera's Box Studios]]. The
+Saxonberg Post and the Sergeant at Arms. The
 guild itself pays nothing. Between jobs a member is still a member, and
 being away never ends it. Its charter's first article says it plainly: the
 guild is a way into moderating, never the only one.

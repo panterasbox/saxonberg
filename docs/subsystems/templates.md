@@ -7,14 +7,14 @@ proxy wrapping, and a post-registration hook — the same plumbing every
 game-world object goes through.
 
 This is one of two persistence tracks. Auth/meta records (User,
-GoogleProfile) extend `Document` and live as plain MongoDB documents;
+AccountLink) extend `Document` and live as plain MongoDB documents;
 those are covered in [persistence.md](./persistence.md). Templates cover
 everything in the game world.
 
 ## The Template Class
 
 Templates are modelled as a `Document` subclass — like `User` and
-`GoogleProfile`, a Template is a record (plain persisted data, **not** a
+`AccountLink`, a Template is a record (plain persisted data, **not** a
 Stuff), not a game-world entity. It is the data a game-world Stuff is
 *cloned from*, never a live entity itself. `Template` itself is
 **abstract**; concrete subclasses (`ZoneTemplate`, `LeafTemplate`) are
@@ -288,7 +288,7 @@ difference and nothing else.
    known placeholder in that count.
 5. **Copy the structure of the reference rows, never their values.** The
    bar's five staff,
-   `packages/content/saxonberg-lounge/content/world/lounge/agent/`, are
+   `packages/content/panterasbox-lounge/content/world/lounge/agent/`, are
    the rows to read first.
 6. **A place starts from how it is built, or from its building.** A
    place row extends a **construction kind** — an abstract row in the

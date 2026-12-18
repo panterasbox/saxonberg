@@ -1,0 +1,10 @@
+# Owed at the next sign-in to a claimant whose claim ran past its deadline
+# (standing D23, R-G2 — the court's owed-notice shape): a lapse, never a
+# breach — no debt. The requirements' words: "The run for Dave lapsed while
+# you were away; the escrow went back to him. No harm done." `issuer` is who
+# posted the job; `them` their object pronoun.
+facts:
+  issuer: text
+  them: text
+says: "The run for {{ issuer }} lapsed while you were away; the escrow went back to {{ them }}. No harm done."
+topic: session.notice

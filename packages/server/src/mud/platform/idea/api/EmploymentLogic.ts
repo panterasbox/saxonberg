@@ -497,9 +497,13 @@ async function isProprietorOfImpl(
   // ⭐ An organization an ELECTED seat heads is its house's, not the
   // executive's (floor D25, P23): the Prime Minister appoints no Speaker,
   // so the override does not reach the Capital House's namespace — its pen
-  // follows the seat and nothing else.
-  if (authority?.kind === 'office' && (await CompactApi.office(authority.office))?.getAppointedBy() === null) {
-    return false;
+  // follows the seat and nothing else. So too a LEGISLATIVE seat (the
+  // Sergeant at Arms, seated by the Speakers — standing plan R-G1): the
+  // Prime Minister holds it only while there are no Speakers, by the
+  // vacancy walk above, never by this override.
+  if (authority?.kind === 'office') {
+    const office = await CompactApi.office(authority.office);
+    if (office?.isElected() === true || office?.getBranch() === 'legislative') return false;
   }
   // ⭐ D150: an organization a body's own seat heads is that body's, as one
   // an elected office heads is its house's — while vacant its caretaker

@@ -12,6 +12,10 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi, Money } from "../../../api/banking";
 import { ContractApi } from "../../../api/contract";
+import { CommandApi } from "../../../api/command";
+import { StuffApi } from "../../../api/stuff";
+import { Mml } from "../../../api/mml";
+import { ContractLogic } from "../../../platform/idea/api/ContractLogic";
 import type { GigSpec } from "../../../api/contract";
 import { WorldClockApi } from "../../../api/worldclock";
 import { ExecutionContextApi } from "../../../api/execution-context";
@@ -351,7 +355,7 @@ describe("contract lifecycle", () => {
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
-  it("⭐ an abandon racing its own lapse breaches once: the stake reverts once", async () => {
+  it("⭐ an abandon racing its own lapse ends the claim once: the stake reverts once", async () => {
     const id = await postAndClaim();
     gameNow += 49 * HOUR;
     await Promise.all([
@@ -359,12 +363,15 @@ describe("contract lifecycle", () => {
       ContractApi.openGigsOn(BOARD),
     ]);
     expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
-    const breached = (await asSystem(() => ContractApi.eventsFor(id))).filter((e) => e.event === "breached");
-    expect(breached).toHaveLength(1);
+    // Standing D23: whichever touch wins, the claim ends ONCE — a breach or a lapse, never both.
+    const ended = (await asSystem(() => ContractApi.eventsFor(id))).filter(
+      (e) => e.event === "breached" || e.event === "lapsed",
+    );
+    expect(ended).toHaveLength(1);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
-  it("claim expiry: lazy breach reopens, reverts escrow, records — and writes no regard in code (tropes W4)", async () => {
+  it("⭐ claim expiry LAPSES (standing D23): reopens, reverts escrow, no `breached` row — and the claimant is owed word of it", async () => {
     const id = await postAndClaim();
     expect(issuer.regardFor(courier)).toBe(0);
     gameNow += 49 * HOUR; // past the 48h default
@@ -375,11 +382,26 @@ describe("contract lifecycle", () => {
     expect(asSystem(() => BankingApi.balanceOf(issuerAcct)).minor).toBe(100);
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(0);
     const events = (await asSystem(() => ContractApi.eventsFor(id))).map((e) => e.event);
-    expect(events).toContain("breached");
+    // A missed deadline is no broken word: no `breached` row, so no `break` beat and no debt.
+    expect(events).not.toContain("breached");
+    expect(events).toContain("lapsed");
     expect(events).toContain("released-back");
-    // What the issuer thinks is *The Broken Promise*'s reading — a roster's, not this code's.
     expect(issuer.regardFor(courier)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+    // R-G2: the claimant is owed the notice at their next sign-in, once.
+    expect((await asSystem(() => ContractApi.contractById(id)))?.lapsesOwed).toEqual([COURIER]);
+    const logic = StuffApi.singletonSync("/platform/idea/api/contract", () => new ContractLogic());
+    const wordReason = vi.spyOn(CommandApi, "wordReason").mockImplementation(async (code, facts) => ({
+      line: Mml.text(`${code}:${String(facts.issuer)}`),
+      topic: "session.notice",
+    }));
+    const told = await ExecutionContextApi.runRoot(ContractApi, "test", () => logic.owedNotices(COURIER), {
+      acting: { system: "test" },
+    });
+    expect(told).toHaveLength(1);
+    expect(wordReason).toHaveBeenCalledWith("contract-lapsed-notice", expect.objectContaining({ issuer: expect.any(String) }));
+    expect((await asSystem(() => ContractApi.contractById(id)))?.lapsesOwed).toEqual([]);
+    expect(await ExecutionContextApi.runRoot(ContractApi, "test", () => logic.owedNotices(COURIER), { acting: { system: "test" } })).toHaveLength(0);
   });
 
   it("abandon: same breach consequences, then a re-claim can succeed", async () => {

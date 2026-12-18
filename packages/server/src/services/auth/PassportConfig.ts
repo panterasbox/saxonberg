@@ -14,6 +14,15 @@
  *     store) and the identity fetch against `/public/v1/users` (+ a
  *     best-effort owner-channel fetch for slug/broadcasterUserId).
  *
+ *   - ⭐ Any other `provider` document with an `oauth` block (GitLab the
+ *     first — account links, standing plan D32): a GENERIC link strategy,
+ *     `<key>-link`, configured wholly from the row, gated on
+ *     `<KEY>_CLIENT_ID` / `_SECRET` / `_CALLBACK_URL`. Link only — no such
+ *     site is a way to sign in. The rows are read once the packs are
+ *     installed (the server is built after `AppBootstrap`), so the generic
+ *     strategies register a moment after the bespoke ones; a request
+ *     before that redirects `unavailable`, as for an unconfigured site.
+ *
  * Login strategies mint a session via `Backend.handleProviderAuth`; the
  * `*-link` strategies attach to the *current* user via
  * `Backend.handleProviderLink` and never mint a session. Separate
@@ -28,8 +37,10 @@ import type { Request } from 'express';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as OAuth2Strategy } from 'passport-oauth2';
 import type { Backend } from '../../backend/Backend';
+import type { LinkProviderOAuth } from '../../mud/lib/identity/LinkProvider';
 import type {
   AuthProvider,
+  PassportLinkIdentity,
   PassportGoogleProfile,
   PassportTwitchProfile,
   PassportTwitchProfileWithTokens,
@@ -68,6 +79,13 @@ export const KICK_IDENTITY_SCOPE = ['user:read', 'channel:read'];
  */
 export class PassportConfig {
   private backend: Backend;
+
+  /**
+   * The generic sites whose `<key>-link` strategy is registered — filled as
+   * each registers (D32). A process-lifetime slot behind
+   * {@link isLinkable}, read by the link routes' guard.
+   */
+  static #generic = new Set<string>();
 
   /**
    * Constructor.
@@ -112,6 +130,15 @@ export class PassportConfig {
   }
 
   /**
+   * Whether `<provider>-link` is registered on this server: one of the
+   * three bespoke sites with its credentials, or a generic site whose row
+   * and credentials were found (D32). The link routes guard on it.
+   */
+  public static isLinkable(provider: string): boolean {
+    return (PassportConfig.configuredProviders() as string[]).includes(provider) || PassportConfig.#generic.has(provider);
+  }
+
+  /**
    * The signing-in client's address: the first `X-Forwarded-For` hop when
    * the proxy set one (production behind Caddy), else the socket's — the
    * rule `WebSocketService` reads a connection's address by.
@@ -142,6 +169,114 @@ export class PassportConfig {
     this.configureGoogle();
     this.configureTwitch();
     this.configureKick();
+    void this.configureGeneric();
+  }
+
+  /**
+   * ⭐ A generic link strategy for every `provider` row with an `oauth`
+   * block whose credentials are in the environment (D32). Configured
+   * wholly from the row: no site-specific code. A row that cannot be read
+   * leaves its site unlinkable and says so; the bespoke sites are
+   * unaffected.
+   */
+  private async configureGeneric(): Promise<void> {
+    let rows: Awaited<ReturnType<Backend['linkProviders']>>;
+    try {
+      rows = await this.backend.linkProviders();
+    } catch (error) {
+      console.error('PassportConfig: the provider documents could not be read — no generic link strategy:', error);
+      return;
+    }
+    for (const row of rows) {
+      const oauth = row.getOAuth();
+      if (!oauth) continue;
+      const key = row.getKey();
+      const env = key.toUpperCase().replace(/-/g, '_');
+      const clientID = process.env[`${env}_CLIENT_ID`];
+      const clientSecret = process.env[`${env}_CLIENT_SECRET`];
+      const callbackURL = process.env[`${env}_CALLBACK_URL`];
+      if (!clientID || !clientSecret || !callbackURL) {
+        console.warn(`PassportConfig: ${env}_* not configured — the ${row.getName()} link strategy skipped.`);
+        continue;
+      }
+      passport.use(
+        `${key}-link`,
+        new OAuth2Strategy(
+          { authorizationURL: oauth.authorize, tokenURL: oauth.token, clientID, clientSecret, callbackURL, state: true },
+          async (
+            accessToken: string,
+            refreshToken: string,
+            params: TwitchTokenParams,
+            _profile: unknown,
+            done: (error: unknown, profile?: PassportLinkIdentity) => void
+          ) => {
+            try {
+              done(null, await this.buildLinkIdentity(oauth, accessToken, refreshToken, params));
+            } catch (error) {
+              done(error);
+            }
+          }
+        )
+      );
+      PassportConfig.#generic.add(key);
+      console.info(`PassportConfig: Configured the ${row.getName()} link strategy`);
+    }
+  }
+
+  /**
+   * Read a generic site's userinfo (and, when its row names one, its
+   * verified-emails endpoint) with the token just granted, into the one
+   * identity shape every link is written from. Tokens are never logged.
+   */
+  private async buildLinkIdentity(
+    oauth: LinkProviderOAuth,
+    accessToken: string,
+    refreshToken: string,
+    params: TwitchTokenParams
+  ): Promise<PassportLinkIdentity> {
+    const headers = { Authorization: `Bearer ${accessToken}` };
+    const res = await fetch(oauth.userinfo, { headers });
+    if (!res.ok) throw new Error(`PassportConfig: ${oauth.userinfo} failed (${res.status})`);
+    const user = (await res.json()) as Record<string, unknown>;
+    const id = PassportConfig.fieldOf(user, oauth.id);
+    if (!id) throw new Error(`PassportConfig: ${oauth.userinfo} returned no '${oauth.id}'`);
+    const emails: string[] = [];
+    if (oauth.emails) {
+      const er = await fetch(oauth.emails.url, { headers });
+      if (!er.ok) throw new Error(`PassportConfig: ${oauth.emails.url} failed (${er.status})`);
+      const list = (await er.json()) as unknown;
+      for (const entry of Array.isArray(list) ? list : []) {
+        if (entry === null || typeof entry !== 'object') continue;
+        const row = entry as Record<string, unknown>;
+        const address = PassportConfig.fieldOf(row, oauth.emails.field);
+        if (address && PassportConfig.fieldOf(row, oauth.emails.verifiedBy)) emails.push(address);
+      }
+    }
+    const expiresIn = typeof params.expires_in === 'number' ? params.expires_in : 0;
+    const granted = this.normalizeScopes(params.scope);
+    return {
+      id,
+      handle: PassportConfig.fieldOf(user, oauth.handle) ?? id,
+      displayName: (oauth.name ? PassportConfig.fieldOf(user, oauth.name) : null) ?? '',
+      profileUrl: (oauth.profileUrl ? PassportConfig.fieldOf(user, oauth.profileUrl) : null) ?? undefined,
+      avatarUrl: (oauth.avatarUrl ? PassportConfig.fieldOf(user, oauth.avatarUrl) : null) ?? undefined,
+      emails,
+      accessToken,
+      refreshToken,
+      expiresAt: expiresIn > 0 ? Date.now() + expiresIn * 1000 : 0,
+      scopes: granted.length > 0 ? granted : [...oauth.scope],
+    };
+  }
+
+  /** A string or number at a dotted path (`data.id`) of a JSON answer, as a string; null when absent. */
+  private static fieldOf(json: Record<string, unknown>, path: string): string | null {
+    let at: unknown = json;
+    for (const part of path.split('.')) {
+      if (at === null || typeof at !== 'object') return null;
+      at = (at as Record<string, unknown>)[part];
+    }
+    if (typeof at === 'number') return String(at);
+    return typeof at === 'string' && at !== '' ? at : null;
   }
 
   /**
@@ -340,7 +475,7 @@ export class PassportConfig {
 
     // Re-auth strategy → re-consents the *current* user for an EXPANDED
     // scope set (e.g. adding `user:write:chat`), writing the broadened
-    // token back to their existing TwitchProfile. Its own callback URL;
+    // token back to their existing Twitch link. Its own callback URL;
     // the route supplies the (incremental) scope per request and binds the
     // result to the current user via handleProviderLink — the same upsert
     // the link flow uses. `force_verify` makes Twitch always show the

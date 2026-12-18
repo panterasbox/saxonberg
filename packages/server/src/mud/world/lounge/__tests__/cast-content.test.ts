@@ -26,10 +26,10 @@ import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../../../lib/employment/Venu
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 
 const NPC_DIR = fileURLToPath(
-  new URL('../../../../../../content/saxonberg-lounge/content/world/lounge/agent/', import.meta.url)
+  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/agent/', import.meta.url)
 );
 const PLACE_DIR = fileURLToPath(
-  new URL('../../../../../../content/saxonberg-lounge/content/world/lounge/place/', import.meta.url)
+  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/place/', import.meta.url)
 );
 const BAR_YAML = `${PLACE_DIR}bar.yaml`;
 const AGENT_PREFIX = '/world/lounge/agent/';

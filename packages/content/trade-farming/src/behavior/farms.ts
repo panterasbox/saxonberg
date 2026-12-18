@@ -40,8 +40,8 @@
  * string, from: string } }` — `home` the grove/fields room (template
  * path), `shelf` the market stall (template path; `''` disables the
  * market leg), `water` where the can is filled (the room's template path
- * and the source's keyword; default a standpipe at home), `ask` minor
- * units by the produce's primary keyword, `batch`
+ * and the source's keyword; default a standpipe at home), `ask` whole
+ * zorkmids by the produce's primary keyword, `batch`
  * picks/consigns per beat (default 6), `waterAt`/`feedAt` the fractions
  * below which the ground gets tended (defaults 0.5 / 0.35),
  * `drawEvery` beats between draws (default 12, 0 disables),
@@ -70,7 +70,7 @@ import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/C
 import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 
 const DEFAULT_BATCH = 6;
-const DEFAULT_ASK = 5;
+const DEFAULT_ASK = 1.25;
 const DEFAULT_WATER_AT = 0.5;
 const DEFAULT_FEED_AT = 0.35;
 const DEFAULT_DRAW_EVERY = 12;
@@ -389,10 +389,10 @@ function askFor(config: Record<string, unknown>, good: Stuff): number {
   if (table && typeof table === 'object' && key) {
     const v = (table as Record<string, unknown>)[key];
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
-      return Math.floor(v);
+      return positiveAmount(v, 0);
     }
   }
-  return positiveInt(config.defaultAsk, DEFAULT_ASK);
+  return positiveAmount(config.defaultAsk, DEFAULT_ASK);
 }
 
 /** `retail.consignment.listingCap` — the global dial (0 = none). */
@@ -409,6 +409,17 @@ function listingCap(): number {
 function positiveInt(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) && v > 0
     ? Math.floor(v)
+    : fallback;
+}
+
+/**
+ * An authored amount of whole zorkmids, kept to the hundredth (`1.25` is an
+ * ask; flooring it would sell at 1). A non-positive or absent value takes
+ * the fallback.
+ */
+function positiveAmount(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0
+    ? Math.round(v * 100) / 100
     : fallback;
 }
 

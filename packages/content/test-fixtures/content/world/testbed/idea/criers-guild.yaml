@@ -1,0 +1,24 @@
+# The Criers' Guild (standing build W4, D42) — a staged guild whose one
+# employer pays by the hour, so a drive can prove a WAGED, members-only seat:
+# appointed from the guild, clocked on and paid. The alpha's only such seat
+# was Pantera's Box Studios' show moderator, deleted with the stream given
+# to the constables (moderation-slate § 25a″ item 2); this pair carries its
+# shape. No ad: nobody applies, the Registrar of Corporations (by default
+# the Prime Minister) appoints members directly, and the front page shows no
+# box for it. ⚠ TEST-ONLY.
+class: /platform/idea/Organization
+data:
+  name: "the Criers' Guild"
+  description: a staged guild of criers
+  appointingAuthority:
+    kind: office
+    office: registrar-of-corporations
+  positions:
+    - key: member
+      noun: member
+      label: a member of the guild
+      wageRate: 0
+      membership: true
+      hiring: reviewed
+      hiredBy:
+        - { organization: /world/testbed/idea/newsroom, position: crier }

@@ -43,7 +43,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'instrumentation.dirty.wire.test.ts',
   packs: [
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'generic-objects',
     'ground',

@@ -1,0 +1,11 @@
+# Agent identities (standing plan D29): a commit AUTHORED by one of these
+# addresses credits its human `Co-Authored-By` trailers instead, in equal
+# parts — an agent earns nothing, and the people it worked for earn its
+# lines. With no human co-author, the commit's lines credit nobody.
+#
+# One email a line; `#` starts a comment. Read by `pnpm gen:authorship`.
+# The census (2026-12-16): every commit so far is authored by a person,
+# and every agent appears only as a co-author trailer — this list is what
+# keeps that true when an agent commits under its own name.
+
+noreply@anthropic.com

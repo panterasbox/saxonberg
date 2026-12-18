@@ -462,7 +462,8 @@ for every jar.
 The store's brokerage layer over real ownership. With the stamp,
 consignment needs no bespoke ownership pointer:
 
-- **`shelf consign <thing> --ask <coin>`** moves **custody** to the shop's
+- **`shelf consign <thing> --ask <coin>`** (zorkmids to the hundredth — `--ask 2.5` lists at
+  2.5, standing W11) moves **custody** to the shop's
   `ConsignmentShelf` while your **owner-stamp stays put**. A
   `ConsignmentListing` (`{ listingId, itemChattelId, consignorKey,
   askMinor }`) is a brokerage record — ask price + payout target — **not**

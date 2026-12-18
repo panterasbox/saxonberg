@@ -1,0 +1,10 @@
+# `bill <n>` — a delegate past the cap: what each delegation they carry
+# counts at (the Votes Act 5.3; owner, 2026-12-17). `cap` is the law's cap,
+# `counts` the computed scale, both whole percents. The name is repeated,
+# never a pronoun.
+facts:
+  name: text
+  cap: number
+  counts: number
+says: "     {{ name }} carries more than {{ cap }}% of the house's standing, so each delegation {{ name }} carries counts at {{ counts }}%."
+topic: system

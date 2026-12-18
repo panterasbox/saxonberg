@@ -45,7 +45,7 @@ export const DIRTY_REASON = 'needs a world whose packs omit every test-only pack
 
 declareFile({
   file: import.meta.url,
-  packs: ['platform', 'saxonberg-lounge', 'tpa', 'eternal-city', 'trade-haulage', 'energy', 'corpo-goodkin'],
+  packs: ['platform', 'panterasbox-lounge', 'tpa', 'eternal-city', 'trade-haulage', 'energy', 'corpo-goodkin'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -175,7 +175,7 @@ afterAll(() => {
 suite('Market Street, in the live world', () => {
   it('step 1 — the lounge terminal lists Market Street; a new player is born with the lounge', async () => {
     const { said: look } = await say(p, 'look');
-    expect(look).toMatch(/Pantera's Box Lounge/);
+    expect(look).toMatch(/The Pantera's Box Lounge/);
     const { said: board } = await say(p, 'tpa');
     note('1', board.slice(0, 240));
     expect(board).toMatch(/Market Street/);
@@ -222,7 +222,7 @@ suite('Market Street, in the live world', () => {
     note('12a', `dave: ${handed.slice(0, 240)}`);
     expect(handed).toMatch(/On the house\. Don't get lost\./);
     const { said: inv } = await say(p, 'inventory');
-    expect(inv, 'the ticket is in the newcomer\'s hands').toMatch(/TPA ticket \(The Pantera's Box Lounge → Market Street\)/);
+    expect(inv, 'the ticket is in the newcomer\'s hands').toMatch(/TPA ticket \(The Lounge → Market Street\)/);
     const listed = (await evalRead<string[]>(`(await DocumentApi.read('${RUNNERS}'))?.getData().subjects ?? []`)) ?? [];
     note('12a', `runners' list ${listedBefore.length} → ${listed.length}`);
     expect(listed.length, 'the runners\' list names the newcomer').toBe(listedBefore.length + 1);
@@ -239,7 +239,7 @@ suite('Market Street, in the live world', () => {
   }, 300_000);
 
   it('step 12b + 2 — the newcomer rides out on the ticket (consumed at boarding), Market Street registers, they arrive at the corner', async () => {
-    expect((await say(p, 'go south')).said).toMatch(/Pantera's Box Lounge/);
+    expect((await say(p, 'go south')).said).toMatch(/The Pantera's Box Lounge/);
     const { said: board } = await say(p, 'tpa');
     expect(board, 'the board shows the ride on the ticket').toMatch(/Market Street free ✓ ticket/);
     const { r, said: rode } = await say(p, 'teleport market');
@@ -402,11 +402,11 @@ suite('Market Street, in the live world', () => {
     const before = await balance(p);
     const { said: board } = await say(p, 'tpa');
     note('9', board.slice(0, 200));
-    expect(board).toMatch(/The Pantera's Box Lounge ⊙1 ✓/);
+    expect(board).toMatch(/The Lounge ⊙1 ✓/);
     const { r, said } = await say(p, 'teleport lounge');
     note('9', said.slice(0, 200));
     expect(r.status, said).toBe('ok');
-    expect((await say(p, 'look')).said).toMatch(/Pantera's Box Lounge/);
+    expect((await say(p, 'look')).said).toMatch(/The Pantera's Box Lounge/);
     expect(await balance(p)).toBe(before - 1);
     const { said: home } = await say(p, 'tpa');
     expect(home, 'Market Street is on the rider\'s pass').toMatch(/Market Street free ✓/);
@@ -459,7 +459,7 @@ suite('Market Street, in the live world', () => {
     await toHour(8);
     await rest(stager);
     // ⭐ The house's money is the REAL path (money-sweep W10): the bar's own
-    // row names the Treasury's opening advance (1700 — one full restock
+    // row names the Treasury's opening advance (170 — one full restock
     // from an empty rail plus a day's wages), lent when its account first
     // opens. W9 staged an appropriation here because every house then
     // opened on a fifty float; nothing is staged now.
@@ -564,7 +564,7 @@ suite('Market Street, in the live world', () => {
     note('12c', `home: ${said.slice(0, 200)}`);
     expect(r.status, said).toBe('ok');
     const { said: home } = await say(p, 'look');
-    expect(home).toMatch(/Pantera's Box Lounge/);
+    expect(home).toMatch(/The Pantera's Box Lounge/);
     expect(home, 'the truck arrived with its hauler').toMatch(/hand truck/);
   }, 600_000);
 

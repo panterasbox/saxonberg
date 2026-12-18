@@ -8,6 +8,6 @@ import { StandingActControllerBase, type StandingActModel } from './StandingActC
 
 export default class StandingAwardController extends StandingActControllerBase {
   async execute(model: StandingActModel, context: CommandContext): Promise<void> {
-    this.answer(context, await StandingApi.award(model.chamber ?? '', model.who ?? '', model.units ?? '', model.reason ?? ''));
+    this.answer(context, await StandingApi.award(model.which ?? '', model.who ?? '', model.units ?? '', model.reason ?? ''));
   }
 }

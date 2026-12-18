@@ -4,7 +4,7 @@
  * Encapsulates the three pieces every Twitch integration needs: an
  * EventSub websocket *session* (welcome → session_id → keepalive →
  * reconnect), Helix REST calls (subscription create/delete, Send Chat
- * Message), and token resolution from a `TwitchProfile` (decrypt →
+ * Message), and token resolution from a Twitch `AccountLink` (decrypt →
  * refresh-if-expired → write-back). It is **event-type-parameterized** and
  * carries no chat-relay assumption: `createSubscription` takes the EventSub
  * `type`, so the Phase-4 payment-intake build can subscribe
@@ -12,7 +12,7 @@
  * session.
  *
  * Layer: backend/ infrastructure, modeled on `BroadcastFeed` (singleton,
- * lazy boot, reconnect/backoff). It reaches mud/ only for `TwitchProfile`
+ * lazy boot, reconnect/backoff). It reaches mud/ only for `AccountLink`
  * (a Document) — never the relay surface. Tokens are read via the profile
  * load path (auto-decrypted) and never logged.
  *
@@ -22,7 +22,7 @@
  */
 
 import { WebSocket } from 'ws';
-import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { AccountLink } from '../mud/lib/identity/AccountLink';
 
 const EVENTSUB_WS_URL = 'wss://eventsub.wss.twitch.tv/ws';
 const HELIX_EVENTSUB_URL = 'https://api.twitch.tv/helix/eventsub/subscriptions';
@@ -594,7 +594,7 @@ export class TwitchClient {
    * Resolve a usable access token for a profile, refreshing (and writing
    * back) if it is at/near expiry. Callers always get a live token.
    */
-  public async tokenFor(profile: TwitchProfile): Promise<string> {
+  public async tokenFor(profile: AccountLink): Promise<string> {
     const skewMs = 60_000;
     if (profile.accessToken && profile.expiresAt > Date.now() + skewMs) {
       return profile.accessToken;

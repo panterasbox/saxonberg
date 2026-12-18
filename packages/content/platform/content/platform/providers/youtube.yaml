@@ -1,0 +1,5 @@
+# YouTube — a broadcast platform, never a way to sign in. The link is a
+# step-up on the account's own Google sign-in (`youtube.readonly`, an
+# offline token), keyed by the YouTube channel it authorizes.
+name: YouTube
+purposes: [broadcast]

@@ -55,7 +55,7 @@ declareFile({
     'generic-objects',
     'expression',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'water',
     'trade-tanning',
     'trade-milling',

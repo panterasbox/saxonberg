@@ -38,8 +38,8 @@ asked per person (`AccessApi.mayReadAs`) — a public subject's chat reaches
 everyone tuned in, a private one only its readers.
 
 - **a subject's chat** — made with `subject make` and lit with `chat on`
-  (the pen at the path). Help is the platform pack's subject at
-  `/platform/help`; a party's chat is `/home/<leader>/party` (read by the
+  (the pen at the path). Help is the Saxonberg Post's subject at
+  `/world/saxonberg/post/channels/help`; a party's chat is `/home/<leader>/party` (read by the
   party, closed when it disbands); a committee's is
   `/compact/committees/<name>` (read by the committee's group).
   The Capital House's room `/compact/legislature/capital` lights a chat
@@ -313,9 +313,17 @@ promotion.
 
 ## The standing channel — Help
 
-Help is the platform pack's subject at `/platform/help`
-(`content/subjects/help.yaml`: `path`, `name`, `description`, `channel:
-true`), written by `PackLogic`'s subject strategy as a `subject` document.
+Help is the **Saxonberg Post's** — the saxonberg pack's subject at
+`/world/saxonberg/post/channels/help` (`content/subjects/help.yaml`: `path`,
+`name`, `description`, `channel: true`), written by `PackLogic`'s subject
+strategy as a `subject` document. ⭐ It moved off the platform's path in the
+standing build (W4, D41; moderation-slate § 25a′ item 3): Help is a private
+paper's section, citizens helping each other as the front line, so
+viewpoint neutrality no longer binds it (the conduct floor still does). The
+Post holds title to `/world/saxonberg/post/channels`, so its moderators
+reach Help and nothing past it ([moderation.md](./moderation.md) § The
+seat); its readers are that path's — public. The word `help` still names it
+(its last segment).
 A vanished file closes its subject; nothing is deleted. Global and Chat
 were retired by the moderation go-live build.
 

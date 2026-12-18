@@ -25,6 +25,8 @@ import Room from '../../../platform/place/Room';
 import { WarrenMemberMixin } from '../../../lib/place/WarrenMember';
 import { LoungeMixin } from '../Lounge';
 import type { FieldMeta } from '../../../lib/mixin';
+import { AppApi } from '../../../api/app';
+import { AppSettingKeys } from '../../../lib/config/AppSettings';
 
 // ⭐ `PerceptibleMixin` — a room is addressable by keyword. ⚠ Composed
 // per class because `Place` does NOT carry it (only
@@ -35,6 +37,21 @@ const LoungeBase = LoungeMixin(WarrenMemberMixin(Room));
 
 export default class Lounge extends LoungeBase {
   static fieldMeta: FieldMeta = {};
+
+  /**
+   * ⭐ The lounge is named for the GAME, not the platform: "The <game.name>
+   * Lounge", read live off the `game.name` app setting (Saxonberg is the
+   * platform; a deployment names its game — here "Pantera's Box"). Every
+   * reader of the room's name — `look`'s title, `presentationPhrase`, the
+   * map — asks this method, so the setting reaches them all; an operator's
+   * `config` reaches the room with no content edit. "The" is part of the
+   * name (the row's register is `proper`, so no article is added).
+   * Unset or empty, the row's own `shortDescription` ("The Lounge") stands.
+   */
+  override getShortDescription(): string {
+    const game = AppApi.setting(AppSettingKeys.gameName).trim();
+    return game ? `The ${game} Lounge` : super.getShortDescription();
+  }
 
   // onCreate inherited: `Location.onCreate` wires the inverse exit
   // pointers. onDestruct inherited: ExitableMixin (exit teardown) → Place

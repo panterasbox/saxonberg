@@ -121,8 +121,9 @@ export class IllustrationLogic extends ApiLogic {
 
   /** See {@link IllustrationApi.lineOf}. */
   @CallSecurity(IllustrationApiCallers)
-  public lineOf(key: string): string | null {
-    return this.images().byKey(key)?.line() ?? null;
+  public lineOf(key: string): { line: string; depicts: string } | null {
+    const image = this.images().byKey(key);
+    return image ? { line: image.line(), depicts: image.getDepicts() } : null;
   }
 
   /** See {@link IllustrationApi.labelOf}. */

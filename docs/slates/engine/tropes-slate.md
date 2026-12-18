@@ -292,6 +292,14 @@ so where a beat does spend, its *cost* (N3) is read from three resources:
 - **Every beat carries its price:** what was spent, of which resource, against what means, with what
   attention.
 
+⭐ **Intensity, for standing — an option, not built (2026-12-16, the owner musing on *"major and minor versions of one
+trope … or some kind of intensity dial at runtime"*).** Both already exist: a beat's **degree** read by separate tropes
+(*the Small* and *the Great Courtesy*), and every occurrence's **price** — the amount and its share of what the chooser held.
+A Play schedule entry *could* pay by **intensity band** (a gift that cost the giver a real share of what they had pays more
+than a token from a rich player — the widow's mite). For: it rewards sacrifice and stops pocket change buying Play.
+Against: a harder schedule to read, and a lever to argue over. **The alpha schedule pays flat amounts**; intensity bands are
+the Consumer House's to adopt later, from data already recorded.
+
 ### 3.9 The labor plane mints nothing
 
 Out-of-fiction labor — authoring, worldcrafting, governance — is the labor plane (provenance,
@@ -534,6 +542,9 @@ and asserted beats content ships (`confess · slight · honor`). A trope using o
 **Deliberately not:**
 - ⛔ **No trope for moderation acts** (a hold, a ban, a report) — writing character for enforcing is the *reward actions,
   breeds zeal* problem moderation-slate § 25 rules out; moderators' character comes from how they treat people.
+  ⚠ *Narrowed 2026-12-16:* **Keeping the Peace** (standing-mint-slate Part 14) reads a private seat's resolved report
+  and writes **no trait** — standing only, paid whatever the outcome (attention, never severity). The ban on writing
+  character for enforcing stands.
 - ⛔ **No trope that scales with how much you tip** — tipping already runs through *The Gift* (`give`), whose repeat rule
   (per receiver per window, with falloff) matches tipping's *the act, not the amount* (tipping-slate § 3).
 

@@ -249,6 +249,6 @@ export default class Bailer extends Tool {
     } catch (err) {
       console.error('Bailer: the outfit seed did not resolve', err);
     }
-    return [{ key: 'roustabout', title: 'roustabout', wageRate: 4, headcount: CREW_PLACES }];
+    return [{ key: 'roustabout', title: 'roustabout', wageRate: 1, headcount: CREW_PLACES }];
   }
 }

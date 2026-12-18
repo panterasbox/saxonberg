@@ -124,7 +124,8 @@ export type CardPayloadKind =
   | 'terminal'
   | 'which'
   | 'illustration'
-  | 'illustrationSet';
+  | 'illustrationSet'
+  | 'receipt';
 
 /** Everything the server needs to open one named card. */
 export interface CardDefinition {
@@ -493,6 +494,23 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     pinnedByDefault: false,
     live: false,
     command: 'illustrate --set <path>',
+  },
+
+  /**
+   * ⭐ **One standing line opened** (standing plan W9; the requirements'
+   * *the receipt is a card*): its parts, the acts behind them as counts,
+   * its arithmetic, and the commits its git credit was read at — which only
+   * the card names. A reading, not an instrument: unpinned, static (the
+   * line never changes; its worth now is re-read by asking again). The
+   * feed stacks it like any reading, so two lines are two cards. Goes to
+   * the asking connection (P30).
+   */
+  receipt: {
+    label: 'a receipt',
+    source: { kind: 'payload', producer: 'receipt' },
+    pinnedByDefault: false,
+    live: false,
+    command: 'standing receipt <subject>',
   },
 };
 

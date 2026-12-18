@@ -57,7 +57,7 @@ declareFile({
     'base-library',
     'generic-objects',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'trade-ranching',
     'trade-cooking',
     'trade-baking',

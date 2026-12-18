@@ -839,7 +839,7 @@ they want tonight**:
 
 ## Cross-references
 
-- The rows: `packages/content/saxonberg-lounge/content/world/lounge/agent/*.yaml`,
+- The rows: `packages/content/panterasbox-lounge/content/world/lounge/agent/*.yaml`,
   `idea/business.yaml`, `place/bar.yaml`, `place/office.yaml`.
 - Slates: daves-bar-slate (the original design), lounge-slate (§ Keeping order
   at Dave's Bar, 2026-11-28), bar-audition-slate, cast-archetype-slate,

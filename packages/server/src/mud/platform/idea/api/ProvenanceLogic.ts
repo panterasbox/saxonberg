@@ -12,6 +12,12 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { AccessApi } from '../../../api/access';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
+import type { ClauseBinding, CreditShare } from '../../../api/provenance';
+import { StuffApi } from '../../../api/stuff';
+import { AccountLink } from '../../../lib/identity/AccountLink';
+import { User } from '../../../lib/identity/User';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
+import type AuthorshipProjection from '../catalogue/AuthorshipProjection';
 
 const ProvenanceApiCallers = SecurityPolicies.FromModule('/api/provenance#ProvenanceApi'
 );
@@ -84,6 +90,64 @@ async function authorOfImpl(path: string): Promise<string | null> {
   return earliest.author;
 }
 
+/** Where the projection singleton lives. */
+const PROJECTION = '/platform/idea/catalogue/AuthorshipProjection';
+
+/** The authorship projection, read on first use (D30). Dynamic: the source tree's Api reaches this module. */
+async function projection(): Promise<AuthorshipProjection> {
+  const { default: Projection } = await import('../catalogue/AuthorshipProjection');
+  return StuffApi.singletonSync(PROJECTION, () => new Projection());
+}
+
+/** An in-game commit's author (`GitLogic`'s `<playerId>@saxonberg.local`). */
+const IN_GAME = '@saxonberg.local';
+
+/**
+ * ⭐ Who a git identity is in the game (D29, D30): an in-game commit's
+ * player; else the Compact character of the account whose active GitLab
+ * link (purpose `contribution`) holds the email as a VERIFIED address;
+ * else the email itself, held as `git:<email>` — an unlinked author.
+ */
+async function holderOfGitIdentity(email: string): Promise<string> {
+  const e = email.trim().toLowerCase();
+  if (e.endsWith(IN_GAME)) {
+    const playerId = e.slice(0, -IN_GAME.length);
+    if (playerId) return `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+  }
+  if (active()) {
+    for (const link of await AccountLink.byEmail(e)) {
+      if (!link.isFor('contribution') || !link.userId) continue;
+      const playerId = (await User.findById<User>(link.userId))?.compactCharacterId() ?? null;
+      if (playerId) return `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+    }
+  }
+  return `git:${e}`;
+}
+
+/** A row's git shares as holders: each identity resolved, lines summed where two resolve to one holder. */
+async function gitSharesOf(rows: ReadonlyArray<{ id: string; lines: number }>, commit: string | null): Promise<CreditShare[]> {
+  const byHolder = new Map<string, number>();
+  for (const { id, lines } of rows) {
+    const holder = await holderOfGitIdentity(id);
+    byHolder.set(holder, (byHolder.get(holder) ?? 0) + lines);
+  }
+  // The commit the projection was read at rides each share: a receipt names it (standing plan W9).
+  return [...byHolder].map(([holder, weight]) => (commit ? { holder, weight, commit } : { holder, weight }));
+}
+
+/** `authorOf` through the singleton's memo (db-performance H6). */
+async function memoAuthorOf(memo: Map<string, string | null>, path: string): Promise<string | null> {
+  // A circle reads its own marked rows beside the field's: not the memo's view.
+  if (ExecutionContextApi.getCircleScope() !== null) return authorOfImpl(path);
+  if (memo.has(path)) return memo.get(path) ?? null;
+  const author = await authorOfImpl(path);
+  if (active()) memo.set(path, author);
+  return author;
+}
+
+/** The roots whose work is unreleased and credits nobody: a home, and a studio (a group's home). */
+const UNRELEASED_ROOTS = ['/home', '/studio'] as const;
+
 /**
  * ProvenanceLogic — the hot-reloadable logic singleton behind
  * {@link ProvenanceApi}.
@@ -121,12 +185,46 @@ export class ProvenanceLogic extends ApiLogic {
   /** See {@link ProvenanceApi.authorOf}. */
   @CallSecurity(ProvenanceApiCallers)
   public async authorOf(path: string): Promise<string | null> {
-    // A circle reads its own marked rows beside the field's: not the memo's view.
-    if (ExecutionContextApi.getCircleScope() !== null) return authorOfImpl(path);
-    if (this.authorMemo.has(path)) return this.authorMemo.get(path) ?? null;
-    const author = await authorOfImpl(path);
-    if (active()) this.authorMemo.set(path, author);
-    return author;
+    return memoAuthorOf(this.authorMemo, path);
+  }
+
+  /** A test world's staged shares (`ProvenanceApi.stageSharesForTest`), by path. Memory only. */
+  private staged = new Map<string, CreditShare[]>();
+
+  /** See {@link ProvenanceApi.sharesOf}. */
+  @CallSecurity(ProvenanceApiCallers)
+  public async sharesOf(path: string): Promise<CreditShare[]> {
+    const staged = this.staged.get(path);
+    if (staged) return staged.map((s) => ({ ...s }));
+    // Unreleased: a home is its holder's own, and credits nobody; a studio
+    // is a home for a group (owner, 2026-12-17) — published work earns at
+    // the released path it lives at, never here.
+    for (const root of UNRELEASED_ROOTS) if (path === root || path.startsWith(`${root}/`)) return [];
+    // ⭐ A pack row: its surviving lines in git, by who wrote them (D30).
+    const read = await projection();
+    const rows = read.rowOf(path);
+    if (rows) return gitSharesOf(rows, read.commit());
+    const author = await memoAuthorOf(this.authorMemo, path);
+    return author ? [{ holder: author, weight: 1 }] : [];
+  }
+
+  /** See {@link ProvenanceApi.bindingsOf}. */
+  @CallSecurity(ProvenanceApiCallers)
+  public async bindingsOf(clause: string): Promise<ClauseBinding[]> {
+    const out: ClauseBinding[] = [];
+    const read = await projection();
+    for (const b of read.bindingsOf(clause)) {
+      out.push({ ...b, shares: await gitSharesOf(b.shares, read.commit()) });
+    }
+    return out;
+  }
+
+  /** See {@link ProvenanceApi.stageSharesForTest}. */
+  @CallSecurity(ProvenanceApiCallers)
+  public stageShares(path: string, shares: CreditShare[]): void {
+    const kept = shares.filter((s) => s.holder && Number.isFinite(s.weight) && s.weight > 0);
+    if (kept.length === 0) this.staged.delete(path);
+    else this.staged.set(path, kept.map((s) => ({ ...s })));
   }
 
   /** See {@link ProvenanceApi.eventsFor}. */

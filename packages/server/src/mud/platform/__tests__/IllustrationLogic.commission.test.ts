@@ -236,7 +236,7 @@ describe('the commission (D6, D10, D11)', () => {
     expect(one!.medium()).toBe('placeholder — no image is drawn on this box');
     expect(one!.getCommissioner()).toEqual({ identity: '/platform/agent/Avatar/pm', name: 'Bobalu Smallberries', office: 'Prime Minister' });
     expect(two!.getDraft()).toBe(2);
-    expect(IllustrationApi.lineOf(one!.getKey())).toBe('original · placeholder — no image is drawn on this box');
+    expect(IllustrationApi.lineOf(one!.getKey())?.line).toBe('original · placeholder — no image is drawn on this box');
     await vi.waitFor(() => expect(notices).toContain('Drafts 1 and 2 of barstool are ready. illustrate barstool to see them.'));
     // Not hung until approved.
     expect(IllustrationApi.hungKey(STOOL)).toBeNull();

@@ -129,7 +129,7 @@ describe('what hangs on a node (D2, D5)', () => {
 
   it('answers the line by key, and nothing for a key with no record', () => {
     keep('/x/illustrations/one', DOC);
-    expect(IllustrationApi.lineOf('location/bar.png')).toBe('school of Art Deco · gpt-image-2.6, 2026');
+    expect(IllustrationApi.lineOf('location/bar.png')?.line).toBe('school of Art Deco · gpt-image-2.6, 2026');
     expect(IllustrationApi.lineOf('location/nowhere.png')).toBeNull();
   });
 });

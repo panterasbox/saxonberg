@@ -1568,7 +1568,7 @@ host):
    `resolveSetting` returns `''` on an Avatar with it unset, `undefined`
    on a Login — both fall through), else
 2. the connected account's Google photo (`Interactive.getUser()` →
-   `googleProfileId` → `GoogleProfile.photoUrl`), else
+   the account's Google link's `avatarUrl`), else
 3. `''` — the empty sentinel; the client renders a generated initials
    placeholder.
 

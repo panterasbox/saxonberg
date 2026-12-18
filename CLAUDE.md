@@ -222,14 +222,14 @@ behavior. Read the relevant doc before editing in its area.
   - [stealth.md](./docs/subsystems/stealth.md) — actor-face of concealment: HidingMixin, motion degrades, ambush, the `wary` brain, TrapKit, the stealth Discipline
   - [accountability.md](./docs/subsystems/accountability.md) — unified harm-consent ledger: `accountability_events`, derive-on-read blame, producers-not-chokepoint
   - [chronicle.md](./docs/subsystems/chronicle.md) — append-only identity ledger: deed vs claim, three singularity patterns, the `chronicle` verb
-  - [consumer.md](./docs/subsystems/consumer.md) — the consumer stock (was participation): `consumer_events`, the grant, real-time decay, the engagement×renown projection
+  - [consumer.md](./docs/subsystems/consumer.md) — [retired → standing-ledger.md] the consumer stock; Play is lines on the standing ledger now
   - [advancement.md](./docs/subsystems/advancement.md) — growth measurement: Discipline catalog, Transcript, derive-on-read Competence bands, conferrals
   - [trait.md](./docs/subsystems/trait.md) — the personality layer: 19 opposed pairs, `disposition_events`, derive-on-read TraitPosition, regard baseline
   - [narrative.md](./docs/subsystems/narrative.md) — acts, beats and tropes: who is acting on every root (`acting`), the act id on every ledger, the exercise record, the versioned beat vocabulary, the trope matcher, the optional roster (`morality-commons`); ⭐ the kernel holds no moral opinion
   - [renown.md](./docs/subsystems/renown.md) — measured standing: `renown_events` → RenownStanding, reaction + reception signals, per-scope derive
-  - [influence.md](./docs/subsystems/influence.md) — the three-stock contract: StandingApi (was InfluenceApi), the labor stock, the account roll-up seam, conviction hold/flip/tally
-  - [standing-ledger.md](./docs/subsystems/standing-ledger.md) — one standing: `StandingApi`, the append-only standing ledger every chamber's awards are lines of, each chamber kept by its office (Fund the Receiver-General, Make the PM), Fund's alpha terms and the support intake that values a gift
-  - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, CreditRouting
+  - [influence.md](./docs/subsystems/influence.md) — the three-chamber contract: StandingApi (was InfluenceApi), the play bucket (`labor_events`), the account roll-up seam, conviction hold/flip/tally
+  - [standing-ledger.md](./docs/subsystems/standing-ledger.md) — one standing: `StandingApi`, the append-only standing ledger every chamber's awards are lines of, each chamber kept by its office (Fund the Receiver-General, Make the PM), Make's draw and pledges, Play's milestones · tropes · debt, every number from law, receipts and the award log
+  - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, `sharesOf` over the git authorship projection
   - [crafting.md](./docs/subsystems/crafting.md) — craft-resolve, Grade/Tool/Durable/Crafted mixins, Recipe docs, the by-hand manual build, Dave's Bar
   - [assembly.md](./docs/subsystems/assembly.md) — a made thing that KEEPS its parts: ⭐ transformation destroys identity, assembly preserves it; the bill on the kind + the parts record on the instance, `Joint` rows (reversibility decides `salvage`), localized wear and `repair`, the one verb `fit`, the families it composes on (no bill = one piece) and part state on the line, the wood column (`rive`/`saw`/`carve`, seasoning, the grain carry) and the compartment
   - [decay.md](./docs/subsystems/decay.md) — rust · rot · mold · frost · fade as AUTHORED per-part marks (a condition ceiling, lost metal, a failing band) or DERIVED ONCE at mint from a history of `decay-environment` stays — no clock; `DegradationMixin` on the material, `brush` as a protocol each host answers, `analyze soundness`
@@ -752,6 +752,7 @@ create free-floating helper modules.
 | Command YAML | `packages/content/platform/content/platform/cmd/<category>/[<sub-area>/]` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
 | Hook | `platform/idea/hooks/` | `PascalCaseHook.ts` | PM `aroundSave` / `aroundDelete` hooks. |
 | Decorator | `lib/security/` | `decorators.ts` / `PascalCase.ts` | Decorator factories (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`, `ShadowSecurity`, `RequiresActive`). A decorator is a function by nature — these files are the only home where `export function` is the *concept*, not a stray helper. |
+| Law decorator | `lib/governance/` | `LawBinding.ts` | A decorator that binds code to the clause of law it enforces (`@law(LawClause.X)`, the typed `LawClause` ids beside it) — inert, imports `SecurityApi` alone, the gate notes a bound call for draw (`lint:laws`). Not a security concern, so not `lib/security/` (owner sign-off; standing W8). |
 
 "Pure helper functions that don't need security" is NOT a reason to
 dodge the Api pattern — Apis hold static utility methods perfectly
@@ -1292,9 +1293,9 @@ Some specific reminders worth keeping in front of mind:
 ## Authentication Flow (Brief)
 
 Google OAuth2 via Passport. Sequence: `/auth/google` → Google →
-`/auth/google/callback` → `Backend.handleAuthenticationSuccess` →
-`Application.findOrCreateUserFromGoogle` (creates/updates
-`GoogleProfile`, `User`; characters are minted at enroll — identity path `/platform/agent/Avatar/<playerId>` with NO per-player template row, snapshot-backed via the persistence spine)
+`/auth/google/callback` → the passport verify (`Backend`) →
+`Application.findOrCreateUserFromProvider` (creates/updates
+`User` + its `account_links` row — one record for every outside account; characters are minted at enroll — identity path `/platform/agent/Avatar/<playerId>` with NO per-player template row, snapshot-backed via the persistence spine)
 → session cookie → client redirected with `auth=success`. WebSocket
 upgrade reuses the express-session middleware.
 

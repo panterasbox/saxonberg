@@ -62,8 +62,8 @@ saxonberg players to have on their phones that's made just for interacting with 
 
 - **Not Rodney.** Rodney is the *streamer's* app (the desk, the log, the crawl). This one is the **viewer's**: a player
   installs it on their in-game phone to take part in one streamer's show.
-- **What it shows:** the stream's **chat subject** (moderated by the streamer's own crew — the show-moderator seat,
-  employment.md); the **question queue** the crew curates (the show rundown's chat beats and Mailbag pull from it,
+- **What it shows:** the stream's **chat subject** (moderated by constables — the show-moderator seat was deleted by build/standing !890,
+  moderation-slate § 25a″); the **question queue** the crew curates (the show rundown's chat beats and Mailbag pull from it,
   [shows/README](../../shows/README.md) § Chat during prepared segments); whatever else proves useful on stream.
 - **Deliberately not general-purpose.** Polls, votes and anything the polity uses stay in the engine
   ([votes.md](../../subsystems/votes.md)); this app is one show's UI.

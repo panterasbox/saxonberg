@@ -55,8 +55,8 @@
  * config: `{ stock: string, shelf: string, ask: Record<string, number>,
  * defaultAsk?: number, batch?: number, carries?: string[] }` — `stock` the outfit's own
  * `Stock` (template path), `shelf` the host counter (template path,
- * materialized on demand), `ask` minor units by census key, `defaultAsk`
- * for a good whose key the table lacks (default 10), `batch` goods per
+ * materialized on demand), `ask` whole zorkmids by census key, `defaultAsk`
+ * for a good whose key the table lacks (default 2.5), `batch` goods per
  * beat (default 6), `carries` the template paths the hand takes up (absent:
  * every chattel good on the floor). ⭐ A floor that also holds the house's
  * own INPUTS — the Sugar House buys raw sugar by the block to refine —
@@ -91,7 +91,7 @@ import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 
 
 const DEFAULT_BATCH = 6;
-const DEFAULT_ASK = 10;
+const DEFAULT_ASK = 2.5;
 
 type Hand = Stuff & Mobile & Containable & Container & CommandGiver;
 
@@ -378,9 +378,9 @@ function askFor(config: Record<string, unknown>, good: Stuff): number {
   const key = MixinApi.isCirculating(good) ? good.getCensusKey() : '';
   if (table && typeof table === 'object' && key) {
     const v = (table as Record<string, unknown>)[key];
-    if (typeof v === 'number' && Number.isFinite(v) && v > 0) return Math.floor(v);
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) return positiveAmount(v, 0);
   }
-  return positiveInt(config.defaultAsk, DEFAULT_ASK);
+  return positiveAmount(config.defaultAsk, DEFAULT_ASK);
 }
 
 /** `retail.consignment.listingCap` — the shelf's per-consignor guard (0 = none). */
@@ -396,4 +396,15 @@ function listingCap(): number {
 
 function positiveInt(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : fallback;
+}
+
+/**
+ * An authored amount of whole zorkmids, kept to the hundredth (`2.5` is an
+ * ask; flooring it would sell at 2). A non-positive or absent value takes
+ * the fallback.
+ */
+function positiveAmount(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0
+    ? Math.round(v * 100) / 100
+    : fallback;
 }

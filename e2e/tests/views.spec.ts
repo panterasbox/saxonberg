@@ -49,7 +49,7 @@ test('the view chooser retargets the primary terminal; ⋯ opens the view editor
 
 /**
  * The chat mode's rail is the subject TREE (the floor build, D18, W3): the
- * subjects a viewer may read, by path — Help at `/platform/help`, and each
+ * subjects a viewer may read, by path — Help at `/world/saxonberg/post/channels/help`, and each
  * law's subject under the floor. A law's subject opens its board over the
  * terminal; Help points the primary terminal at its chat.
  */
@@ -70,12 +70,12 @@ test('the chat mode shows Help and a law’s board, by path', async ({ browser }
     await expect(page.getByTestId('subject-path')).toContainText('/compact/legislature/floor/standing-act');
     await expect(page.getByTestId('focal-slot')).toContainText(/No threads yet|No proposal yet/);
 
-    const help = rail.locator('[data-subject="/platform/help"]');
+    const help = rail.locator('[data-subject="/world/saxonberg/post/channels/help"]');
     await expect(help).toBeVisible();
     await help.click();
     // The primary terminal now shows Help's channel: the view chooser names it
     // by path (the reply itself is filtered out of a channel view).
-    await expect(page.getByTestId('view-chooser').getByRole('button', { name: '#/platform/help' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('view-chooser').getByRole('button', { name: '#/world/saxonberg/post/channels/help' })).toBeVisible({ timeout: 20_000 });
   } finally {
     await close();
   }

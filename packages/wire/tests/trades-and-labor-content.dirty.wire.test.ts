@@ -24,7 +24,7 @@ declareFile({
     'trade-shopkeeping',
     'trade-hospitality',
     'trade-haulage',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
   ],
   dirtyReason: DIRTY_REASON,
 });

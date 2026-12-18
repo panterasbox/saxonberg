@@ -38,7 +38,7 @@ const house = (key: string, short: string) => ({
   name: `${short} House`,
   short,
   roll: { kind: 'stock' as const, stock: key as 'capital' | 'labor' | 'consumer' },
-  weighs: 'standing' as const,
+  counts: 'votes-act/4.4',
   seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
 });
 const COMPACT = new Body('/compact/legislature', {
@@ -139,7 +139,7 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
     name: "Moderators' Guild",
     short: "Moderators' Guild",
     roll: { kind: 'position' as const, position: 'member' },
-    weighs: 'heads' as const,
+    counts: 'votes-act/4.5',
     seat: { kind: 'kept' as const, title: 'Guild Master', name: "Guild Master of the Moderators' Guild" },
   };
   const guild = (path: string, name: string) =>

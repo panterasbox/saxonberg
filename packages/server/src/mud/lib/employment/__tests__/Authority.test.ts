@@ -98,7 +98,11 @@ function installInMemoryStore(): void {
       }
       const keys = Object.keys(query);
       if (keys.length === 0) return arr.slice();
-      return arr.filter((d) => keys.every((k) => d[k] === query[k]));
+      // An array field holds a scalar query's value as Mongo matches it
+      // (a link's `emails`).
+      return arr.filter((d) =>
+        keys.every((k) => (Array.isArray(d[k]) && !Array.isArray(query[k]) ? (d[k] as unknown[]).includes(query[k]) : d[k] === query[k])),
+      );
     },
   );
   vi.spyOn(PersistenceManager, 'get').mockReturnValue(withSaveMany({
@@ -134,10 +138,17 @@ function makeAvatar(playerId: string): Avatar {
   return av;
 }
 
-/** Seed a User owning `playerId`, linked to a Google profile with `email`. */
+/** Seed a User owning `playerId`, with a Google link whose verified email is `email`. */
 function seedGoogleUser(playerId: string, email: string): void {
-  const gid = seedDoc('google_profiles', { googleId: `g-${playerId}`, email });
-  seedDoc('users', { playerIds: [playerId], googleProfileId: gid });
+  const uid = seedDoc('users', { playerIds: [playerId] });
+  seedDoc('account_links', {
+    userId: uid,
+    provider: 'google',
+    externalId: `g-${playerId}`,
+    handle: email,
+    emails: [email],
+    purposes: ['login'],
+  });
 }
 
 async function bootOfficeRegistry(): Promise<OfficeRegistry> {

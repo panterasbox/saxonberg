@@ -20,7 +20,7 @@ export const DIRTY_REASON =
 declareFile({
   file: import.meta.url,
   packs: [
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'transport',
     'generic-objects',

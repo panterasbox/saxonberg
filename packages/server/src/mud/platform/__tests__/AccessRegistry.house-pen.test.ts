@@ -107,7 +107,13 @@ let speaker: Avatar | null;
 
 /** An office row as `CompactApi.office` answers it: the Speaker's is elected (no appointer). */
 function officeRow(key: string): Office {
-  return { getKey: () => key, getAppointedBy: () => (key === "speaker-capital-house" ? null : "prime-minister") } as unknown as Office;
+  const appointedBy = key === "speaker-capital-house" ? [] : ["prime-minister"];
+  return {
+    getKey: () => key,
+    getAppointedBy: () => appointedBy,
+    isElected: () => appointedBy.length === 0,
+    getBranch: () => (key === "speaker-capital-house" ? "legislative" : "executive"),
+  } as unknown as Office;
 }
 
 beforeEach(async () => {

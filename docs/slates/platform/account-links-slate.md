@@ -1,12 +1,13 @@
 # Account links — one record for every outside account a person links
 
-> **Status: DESIGNED** (2026-12-11, with the owner — *"add patreon, show me the architecture"*, then *"yes to both,
-> write the slate"*) · UNBUILT.
-> **Left:** requirements and a build — the `account_links` collection, the provider catalogue, the generic OAuth and
-> claim proofs, the one-time migration off the three profile collections, the per-character display, the new
-> providers. § Open lists what is undecided.
-> **Size:** a build. It supersedes the *shape* of [auth-providers-slate](auth-providers-slate.md) (whose remaining
-> residue — account merge, provider-side revocation, YouTube login — lands here).
+> **Status: PARTIAL** — designed 2026-12-11 with the owner (*"add patreon, show me the architecture"*, then *"yes to
+> both, write the slate"*); ⭐ the core shipped in build/standing (!890): the `account_links` collection replacing the
+> three profile collections and `User`'s foreign keys, `provider` documents + `ProviderCatalogue`, generic OAuth
+> (GitLab a row with no code), the `login` · `broadcast` · `contribution` purposes, the one list on the account page →
+> [connection.md](../../subsystems/connection.md). No migration (accounts are wiped at deploy — the owner, 12-16).
+> **Left:** claim proofs · the per-character display · the presence and support purposes (Patreon) · unlink's hashed
+> ban ids · `status` (needs-reauth, revoked) · a GitLab sign-in button · § Open
+> **Size:** a build
 
 ## Why
 
@@ -44,6 +45,9 @@ login or broadcast through those sites.
 
 ## 2. One collection — `account_links` **[DECIDED]**
 
+> ✅ **Shipped in build/standing (!890)** — without `proof`, `status` or `display` (each arrives with the feature that
+> writes it), and with one grant per link flat on the row rather than a map per purpose → [connection.md](../../subsystems/connection.md).
+
 ```
 account_links
   userId        → users            the account it belongs to
@@ -67,6 +71,9 @@ account_links
   scopes asks for them on the same row; `needs-reauth` is the state while it waits.
 
 ## 3. Providers are data — a catalogue row each **[DECIDED]**
+
+> ✅ **Shipped in build/standing (!890)** — as `provider` DOCUMENTS at `/platform/providers/<key>`, not Idea rows at
+> `/platform/idea/provider/…` as sketched below (P10); purposes are open words.
 
 ```yaml
 # /platform/idea/provider/patreon
@@ -118,6 +125,9 @@ it earns is the **Receiver-General's posted terms** — the ledger records it ei
   purpose, and how to remove it.
 
 ## 6. The move
+
+> ⛔ **Dropped (owner, 2026-12-16)** — no migration: `users` and the profile collections are `reset: wipe`, and
+> deployment.md forbids migration code; the deploy drops the old collections.
 
 Accounts are not wiped nightly, so this is the rare case that earns a **one-time migration**: three profile
 collections into `account_links`, the foreign keys off `users`, the schema docs and `Collections` regenerated

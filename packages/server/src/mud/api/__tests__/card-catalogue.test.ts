@@ -22,9 +22,10 @@ import {
 
 describe('the card catalogue', () => {
   // + the image's label and the set (images D14).
-  it('ships exactly eighteen cards, and the list and the map agree', () => {
-    expect(CARD_IDS.length).toBe(18);
-    expect(Object.keys(CARDS).length).toBe(18);
+  it('ships exactly nineteen cards, and the list and the map agree', () => {
+    expect(CARD_IDS.length).toBe(19);
+    expect(Object.keys(CARDS).length).toBe(19);
+    // + the `receipt` (standing plan W9).
     expect([...CARD_IDS].sort()).toEqual(Object.keys(CARDS).sort());
   });
 
@@ -61,7 +62,8 @@ describe('the card catalogue', () => {
     // The stock sheet is a pinned instrument (B40): pinned and live.
     expect(pinnedAndLive).toEqual(['stock']);
     // + `illustration-set` (a reading, like `who`).
-    expect(unpinnedAndStatic.length).toBe(5);
+    // + the `receipt` (standing plan W9): a reading — unpinned, static.
+    expect(unpinnedAndStatic.length).toBe(6);
     const unpinnedAndLive = CARD_IDS.filter(
       (id) => !CARDS[id].pinnedByDefault && CARDS[id].live,
     );
@@ -113,8 +115,8 @@ describe('the card catalogue', () => {
       if (src.kind === 'payload') producers.push(src.producer);
     }
     // The navigator left the payload tier (navigation-server D1): its body is a subscription.
-    expect(producers.length).toBe(9);
-    expect(new Set(producers).size).toBe(9);
+    expect(producers.length).toBe(10);
+    expect(new Set(producers).size).toBe(10);
   });
 
   it('exactly one row takes a subject, and it resolves behind the gate', () => {
@@ -186,7 +188,7 @@ describe('the card catalogue', () => {
         `${retired} should have been retired`,
       ).toBe(false);
     }
-    // …and the union really is the eighteen we expect, by name.
+    // …and the union really is the nineteen we expect, by name.
     expect([...CARD_IDS].sort()).toEqual(
       (
         [
@@ -199,6 +201,8 @@ describe('the card catalogue', () => {
           'map',
           'news',
           'prompt',
+          // ⭐ One standing line opened (standing plan W9).
+          'receipt',
           'settings',
           'stock',
           // ⭐ The stream controls (broadcast-ready D10).

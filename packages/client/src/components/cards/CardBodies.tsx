@@ -49,6 +49,7 @@ import type {
   CompositionEntry,
   HelpTopic,
   PresenceStatus,
+  ReceiptFrame,
   ReleaseRow,
   RosterRow,
   StuffDetailRecord,
@@ -1318,6 +1319,8 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
       return <HelpTopicBody topic={payload.topic} />;
     case 'survey':
       return <SurveyBody survey={payload.survey} />;
+    case 'receipt':
+      return <ReceiptBody receipt={payload.receipt} />;
     case 'which':
       return (
         <WhichBody
@@ -1410,6 +1413,28 @@ function SurveyBody({ survey }: { survey: SurveyFrame }): React.ReactElement {
         </>
       ) : null}
       {survey.note ? <Prose>{survey.note}</Prose> : null}
+    </div>
+  );
+}
+
+/**
+ * ⭐ **A receipt** (standing plan W9) — one standing line opened: its
+ * heading, then its parts, acts and arithmetic exactly as the transcript
+ * printed them (the producer laid them out in columns, so they keep their
+ * lines), and the commits its git credit was read at — which only the card
+ * names.
+ */
+function ReceiptBody({ receipt }: { receipt: ReceiptFrame }): React.ReactElement {
+  return (
+    <div data-testid="card-receipt">
+      <Label>{receipt.ref}</Label>
+      <PreformattedMml>{[receipt.heading, ...receipt.lines].join("\n")}</PreformattedMml>
+      {receipt.commits.length > 0 ? (
+        <>
+          <Label>Commits</Label>
+          <PreformattedMml data-testid="receipt-commits">{receipt.commits.join("\n")}</PreformattedMml>
+        </>
+      ) : null}
     </div>
   );
 }

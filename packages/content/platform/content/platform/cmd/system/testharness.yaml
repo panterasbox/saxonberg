@@ -45,6 +45,18 @@ help: |
   may write the setting it keeps (the Prime Minister's). Only moderation
   reads it — game time is `clock-advance`.
 
+  `testharness close-week` closes the standing week now, as Saturday 10:00
+  Pacific will: the open play buckets are kept, pledges whose resolutions
+  have become final settle, every merit award pledged before now is minted,
+  and each author's draw line is written. A week closes once.
+  `testharness bucket-roll` rolls every open play bucket now — kept, and
+  ended where it stands — so the next act opens a fresh one.
+
+  `testharness setting <key> <value>` sets a setting directly — a dial the
+  Compact's law sets included, which `config` refuses — so a drive can
+  stage a short window. A pack install or an enactment projects the law's
+  value back.
+
   `testharness gravity <m/s²>` sets the gravity of the place you stand in
   (or `--at <place>`) — `0` for none, `clear` to inherit again. What is
   no longer pressed into an open container leaves it at once.
@@ -130,6 +142,8 @@ examples:
     note: Puncture the wolf's left eye
   - cmd: testharness daylight-pin 0.35
     note: Hold a winter's day
+  - cmd: testharness setting employment.unpaidStandGameDays 0.5
+    note: Stage a law-set dial short
   - cmd: testharness sound 5 dropped pin
     note: A sound an elf hears and a human does not
   - cmd: testharness competence me natural-history novice
@@ -170,27 +184,27 @@ subcommands:
         type: string
         required: true
   weather:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessWeatherController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessWeatherController
     description: "Read the pin and the weather (`weather-pin <kind>` / `weather-unpin` change it)"
   weather-pin:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessWeatherPinController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessWeatherPinController
     description: "Hold the weather at clear, overcast, rain, storm, fog or snow (`--alive` lets it vary)"
     args:
       - name: value
         type: string
         required: false
   weather-unpin:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessWeatherUnpinController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessWeatherUnpinController
     description: "Release the pin"
   air-pin:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessAirPinController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessAirPinController
     description: "Hold the outdoor air at a temperature: `air-pin <kelvin>` (the sky clear unless a kind is pinned)"
     args:
       - name: value
         type: string
         required: false
   air-unpin:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessAirUnpinController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessAirUnpinController
     description: "Release the air pin (a kind pin stays)"
   ship:
     controller: /platform/idea/cmd/system/testharness/TestHarnessShipController
@@ -207,7 +221,7 @@ subcommands:
         required: false
         greedy: true
   gravity:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessGravityController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessGravityController
     description: "Set the gravity here (or `--at`): m/s², 0 for none, `clear` to inherit"
     args:
       - name: value
@@ -229,7 +243,7 @@ subcommands:
         type: string
         required: false
   sound:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessSoundController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessSoundController
     description: "Make a sound in the room you stand in: `sound <dB> <words>` — each hearer it reaches hears it at or above its own threshold"
     args:
       - name: amount
@@ -255,7 +269,7 @@ subcommands:
         type: string
         required: true
   light:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessLightController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessLightController
     description: "Hold the light in the room you stand in at a band: `light <band>` (dim, very-dim, …) — `light clear` lets it go"
     args:
       - name: value
@@ -304,7 +318,7 @@ subcommands:
         type: string
         required: true
   soil:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessSoilController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessSoilController
     description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path; 0 cleans it off"
     args:
       - name: target
@@ -380,7 +394,7 @@ subcommands:
         required: true
         values: [exsanguination, asphyxiation, electrocution, hypothermia, thirst]
   soil-moisture:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessSoilMoistureController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessSoilMoistureController
     description: "Set a pot's soil moisture to a fraction of what it holds: `soil-moisture <pot> <0-1>`"
     args:
       - name: target
@@ -401,14 +415,14 @@ subcommands:
         scope: ["reachable", "online"]
         requires: OrganismMixin
   daylight-pin:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessDaylightPinController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessDaylightPinController
     description: "Hold the length of the day at a fraction of the rotation, everywhere: `daylight-pin <fraction>`"
     args:
       - name: amount
         type: string
         required: true
   daylight-unpin:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessDaylightUnpinController
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessDaylightUnpinController
     description: "Release the daylength pin"
   species:
     controller: /platform/idea/cmd/system/testharness/TestHarnessSpeciesController
@@ -427,6 +441,22 @@ subcommands:
       - name: op
         type: string
         required: false
+  close-week:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessCloseWeekController
+    description: "Close the standing week now: keep the buckets, settle final pledges, mint the merit awards, write the draw"
+  bucket-roll:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBucketRollController
+    description: "Roll every open play bucket now: keep it and end it, so the next act opens a fresh one"
+  setting:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSettingController
+    description: "Set a setting directly, a law-set dial included: `setting <key> <value>`"
+    args:
+      - name: op
+        type: string
+        required: true
+      - name: value
+        type: string
+        required: true
   archive-night:
     controller: /platform/idea/cmd/system/testharness/TestHarnessArchiveNightController
     description: "Run the archive's night now — one copy, on the box and off it: `archive-night [days-ahead]`"

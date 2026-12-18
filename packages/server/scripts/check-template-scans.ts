@@ -226,6 +226,7 @@ export const NON_ROW_READERS: ReadonlyArray<{ file: string; reason: string }> = 
   { file: "check-placement-words.ts", reason: DOCS("placement") },
   { file: "check-reason-rows.ts", reason: DOCS("reason") },
   { file: "check-tropes.ts", reason: DOCS("trope") },
+  { file: "check-laws.ts", reason: DOCS("law") },
 ];
 
 /**

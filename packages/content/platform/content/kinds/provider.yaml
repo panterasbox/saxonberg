@@ -1,0 +1,37 @@
+# An outside site a person may link an account from (account links,
+# standing plan D32): Google, Twitch, Kick, YouTube, GitLab. Which sites
+# exist is data, so a new one is a row — and, when it speaks standard
+# OAuth with a userinfo endpoint, a row and nothing else.
+#
+# `purposes` says what a link of this site is FOR, and so what the game
+# reads it for: `login` (a way to sign in), `broadcast` (going live,
+# reading chat), `contribution` (who wrote this code). A link copies them
+# when it is made.
+#
+# `oauth` is the generic strategy's whole configuration — endpoints, the
+# scopes it asks for, where the stable id sits in the userinfo answer, and
+# an optional endpoint listing the account's VERIFIED emails. A row without
+# one is a site whose sign-in is bespoke code (Google's library, Twitch's
+# Helix profile, Kick's PKCE) or a step-up on another site's (YouTube on
+# Google's). The credentials are never here: `<KEY>_CLIENT_ID`,
+# `<KEY>_CLIENT_SECRET` and `<KEY>_CALLBACK_URL` in the environment.
+#
+# Every link is proved by OAuth (the site vouches); a claim proof — a code
+# the person posts on a site with no sign-in — is not built, and its field
+# arrives with it.
+#
+# Shipped in-tree: any file under a directory named `providers` lands at
+# its content-relative path (`content/platform/providers/gitlab.yaml` →
+# `/platform/providers/gitlab`); the leaf is the provider's key.
+title: Provider
+traits:
+  shipped: { in-tree: providers }
+  catalogued: { by: /platform/idea/catalogue/ProviderCatalogue, load: whole }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  # login · broadcast · contribution
+  purposes: { type: list, required: true }
+  # authorize, token, userinfo, scope, id, handle, name, profileUrl,
+  # avatarUrl, emails — see ProviderCatalogue.parse.
+  oauth: { type: map }

@@ -51,7 +51,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'identity.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'saxonberg-lounge', ],
+  packs: ['test-fixtures', 'panterasbox-lounge', ],
   dirtyReason: DIRTY_REASON,
 });
 

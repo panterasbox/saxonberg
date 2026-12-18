@@ -512,8 +512,8 @@ store's own write gate, `DocumentApi.mayWrite`** (own `/home/<key>/`
 first, else `AccessApi.canAtPath`) asked of `<owner>/programs/<name>`.
 
 A **feed is proven at attach**, never typed: `program channel <name>
-<carrier>` reads the attacher's OWN linked account — `TwitchProfile.login`,
-`KickProfile.slug`, or `GoogleProfile.youtubeChannelId` after *Link
+<carrier>` reads the attacher's OWN linked account — the Twitch link's
+login, the Kick link's slug, or the YouTube link's channel after *Link
 YouTube* — and records who proved it. A program with no feed is still a
 program.
 

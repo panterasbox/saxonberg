@@ -70,6 +70,7 @@ export const CARD_LABEL: Readonly<Record<CardId, string>> = {
   which: "what you can type here",
   illustration: "an image and its label",
   "illustration-set": "a set of images",
+  receipt: "a receipt",
 };
 
 /**

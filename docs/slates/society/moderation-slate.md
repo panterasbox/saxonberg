@@ -9,8 +9,11 @@
 > (2026-12-02) → [employment.md](../../subsystems/employment.md): ads and applications for every person-run
 > employer, the Moderators' Guild (caretaker office `guild-master`), the constable and show-moderator seats
 > hiring its members, Bobalu Smallberries Productions (`show-owner`) and its founding appropriation; the judge
-> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). Left: the Post's moderators and the
-> floor's deputies (their bodies), the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
+> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). ⭐ **The four roles' powers** (§§ 25a′–25a″)
+> SHIPPED in build/standing (!890, 2026-12-17) → [moderation.md](../../subsystems/moderation.md): the Post's seat
+> reaching its channels with Help moved to `/world/saxonberg/post/channels/help`, the show-moderator seat deleted, the
+> Sergeant at Arms and three floor-deputy seats (vacant), moderation pay as pledged Make, *Keeping the Peace* as Play.
+> Left: the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
 > stream and inviting viewers into the game for chat (Twitch two-way through `tune`, YouTube and
 > Kick read-only through the relay). Shipped substrate it rides: the Office → committee → permission
 > doctrine ([governance.md](../../subsystems/governance.md)), grants as data on a seat
@@ -877,7 +880,7 @@ unable to keep its tone.
 
 | the Compact's | why |
 |---|---|
-| **Help** | a service — *nobody is ever stranded* is the Compact's promise — ⭐ **moderated by the Post** as one of the public channels it stewards (2026-11-29, saxonberg-city-slate § 8i), content-neutrally |
+| ~~**Help**~~ | ⚠ **moved off this list 2026-12-16** (§ 25a′): Help is the Post's — a private section, citizens helping each other as the front line |
 | **the gazette** | its own announcements: enactments, notices, rulings (the Federal Register) |
 | **the floor, and a Subject per bill on the floor** | deliberation — public forums by nature; a bill's Subject is archived when the bill is enacted or lapses |
 
@@ -1077,6 +1080,76 @@ I'd say both get paid in consumer but I dont like the idea of double dipping for
 The same person may earn both over time from **different** acts (a constable who also gives blood); only the
 same act cannot count twice.
 
+### 25a′. ⭐⭐⭐ The chamber is who you work for — the four alpha roles (2026-12-16) **[DECIDED — the owner]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [moderation.md](../../subsystems/moderation.md); the thanks beat
+> (item 3) is build #8's.
+
+Supersedes § 25a's test (*who funds the seat*) and its *state vs civilian* table. The owner: *"labor is absolutely not
+determined by job. it determines by who you're working for … if you're working for the state or are supporting the game
+itself as one unit of application space that needs constant maintenance and renewed content, that's labor. if you're doing
+something for private interests, it's consumer. you can't attach it to a job because jobs span interests."* **One act, one
+chamber** stands.
+
+| alpha role | moderates | works for | earns |
+|---|---|---|---|
+| **the Constabulary** | conduct in every place — the lounge, the bar, Market Street, anywhere | the state | **labor** |
+| **the Sergeant at Arms** | the floor | the state | **labor** |
+| **the Saxonberg Post** | the public chat and forums — its own sections, **Help included** | the Post, a private paper | **consumer** |
+| **Pantera's Box Studios** | the PM's stream chat Subject, plus Twitch and YouTube | the executive while the owner holds the PM's seat; the owner as a citizen after | **labor**, then **consumer** |
+
+1. **Places are not moderated by their authors.** Conduct anywhere is the Constabulary's, uniformly — the owner: *"expecting
+   every content author to moderate their conduct in their own content extent is dumb. we want people to specialize in
+   modding and we want it done uniformly across content domains"* — the kind of thing taxes would fund.
+2. ⭐ **The Post is WaPo, not the BBC** — a private paper; no public mandate, no arm's-length grant, no monopoly to defend.
+   A public mandate would make every channel it opens state work. Rivals compete on equal footing (journalism-slate
+   § *Not a monopoly*).
+3. ⭐ **Help stays the Post's** — the owner: *"if you move Help to public you're basically saying you rely on the state for
+   getting out of a jam, keeping it private means citizens are supposed to help each other at least as the front line."*
+   Help leaves the Compact's list of public forums (§ 24), so viewpoint neutrality no longer binds it; the conduct floor
+   still does. *Nobody is ever stranded* rests on the DM and the Constabulary, not on the state running Help. ⭐ Help is
+   read by the helped: the asker's thanks is a beat a trope pays (standing-mint-slate Part 14, *the thanks beat* — ships with
+   build #8, Forums and chat); the Post earns zorkmids from sponsors for running it well.
+4. **Private moderation reaches consumer standing through a trope** — *Keeping the Peace* (standing-mint-slate Part 14
+   § *The alpha schedule*): consumer stays minted on conduct only.
+5. ⭐ **Pantera's Box Studios is the founder's own** — the trade name of Bobalu Smallberries' broadcasting outfit, a
+   private business (positioning.md § Part 0a; it supersedes § 25d's *Bobalu Smallberries Productions*). **While the owner
+   holds the PM's seat the stream is the office's**: its chat Subject sits at the office's path and its moderator seats are
+   the office's — labor, paid by an appropriation; the studio is what broadcasts it. **The day he leaves the seat:** the
+   homepage slot, the office's Subject and its seats stay with the office; **the studio, and the Twitch and YouTube
+   channels, go with him**; his continuing stream gets a Subject at his own path under the studio, off the homepage; each
+   moderator chooses a seat — the studio's pay zorkmids from its own payroll and earn consumer (*Keeping the Peace*);
+   nothing is reversed — each act was logged under its seat.
+6. **Set aside:** labor by reach (any space above the reach threshold) and the Clerk's public-moderator assignments — the
+   first attaches labor to the job; the second is § 25's long-term design, not alpha.
+
+### 25a″. ⭐⭐ The four roles' powers (2026-12-16) **[DECIDED — the owner]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [moderation.md](../../subsystems/moderation.md),
+> [governance.md](../../subsystems/governance.md) (the Sergeant's `appointedBy` list).
+
+Refines § 25a′. A seat's grant is `moderates: {acts, levels}`; its reach is the realm for the realm's organization (the
+Constabulary), otherwise what its organization holds title over; the moderator's assessed band caps what they use.
+
+1. **The Saxonberg Post** — its moderator seat is granted **delete, mute and eject, at the character level** (account and
+   network stay the Constabulary's), reaching **the Post's channels, Help included**. ⚠ **Help and the public channels
+   move under the Post's path** — a key move, before the public push.
+2. ⭐ **The stream is moderated by ordinary constables** — the owner: *"if we give them labor standing they should work for
+   the executive … just use regular constables for it, get rid of the entire position."* The studio's `show-moderator`
+   seats are **deleted**; the Constabulary's realm-wide reach already covers the office's stream channel and the relayed
+   Twitch and YouTube chat. Pantera's Box Studios holds no moderation seats. Supersedes § 25a′ item 5's moderator
+   choices and § 25d's show moderators, their wage and their tip pool: if the owner leaves the PM's seat, conduct on his
+   own stream is still the Constabulary's, as conduct everywhere is.
+3. **The Sergeant at Arms** — an office of the legislature that **hires moderators from the guild for the floor** (the
+   floor deputies). The office and its deputy seats exist now and stand **vacant**, to be filled by drafting one of the
+   guild's moderators, as the other seats are. ⭐ *Values (2026-12-16):* seated by **the Speakers** (the PM while there are none,
+   the vacant-office rule); **3** floor-deputy seats; **delete, mute and eject at the character level**; reaching **the
+   floor's channels**, whose title moves from the executive's `/compact` claim to the legislature.
+4. **The Constabulary** — unchanged.
+
+So at alpha, **Make** goes to constables (the realm, the stream included) and floor deputies when seated; **Play**
+(*Keeping the Peace*) goes to the Post's moderators.
+
 ### 25b. ⭐⭐⭐ Moderators at launch — light on process (2026-11-29) **[DECIDED — the owner]**
 
 The owner, on a proposal to make the pool a self-declared, derived list nobody holds: *"if it's who gets to
@@ -1142,6 +1215,9 @@ standing … there's no labor standing earned. they're not working for the game 
 - ✅ **Where the company's zorkmids come from** — closed the same day, § 25d.
 
 ### 25d. ⭐⭐ Bobalu Smallberries Productions (2026-11-29) **[DECIDED — the owner]**
+
+> ⚠ **Renamed 2026-12-16:** the company is **Pantera's Box Studios**, the trade name of the founder's broadcasting outfit
+> (§ 25a′ item 5). While he is PM, the homepage stream's moderator seats are the office's, not the studio's.
 
 1. **A Business owned by the owner's character** — its appointing authority — operating the studio on Market
    Street ([eternal-city-slate](../world/eternal-city-slate.md) § 6l): the show *reports to the owner directly*

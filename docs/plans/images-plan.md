@@ -510,6 +510,15 @@ Each ends at a pushed commit with `pnpm test:near`, the touched packs' vitest an
   command), the card bodies from fixtures, `card-birth-path.test.ts` lists the two new kinds, `noNativeTitle` holds.
 - **Commit:** `feat(images): W3 — the label line, the illustration card and the set`.
 
+- **✅ W3 done (c21e16a6d0).** One `Illustration` figure across eight sites, the line fetched by key, the click only where a
+  command line exists (character select puts the line in its detail panel; the 44 px roster row has none). Payload cards
+  `illustration` (pinned) and `illustration-set`. The label gained `exhibited`, `madeOutside`, `lineage`/`later`, `kind`/`shape`
+  and a seat-only `commission` hint (pens + default pen) in place of `mayCommission`. The owner's three lines (12-18): wiki page
+  and picker under *Exhibited at*; `madeOutsideBefore` on the lambret's document; `not-here` (*You don't see any X here.*).
+  Surprises: no reason row had the not-here wording; `illustration-set` is the first hyphenated card id. Open → done at the
+  merge: `lineOf` answers `{ line, depicts }`, so a wiki image (key only) is clickable. ⚠ The set's no-image entry is a dashed
+  box, not the species chip (`IllustrationSetEntry` carries no shown-as) — for the owner.
+
 ### W4 — the MCP
 - **Goal:** the PM commissions through a token. Implements D15.
 - **Files:** `lib/identity/AccessToken.ts` (`illustrate` in `TOKEN_SCOPES`, its refusal code), `AccessTokenLogic`
@@ -518,6 +527,12 @@ Each ends at a pushed commit with `pnpm test:near`, the touched packs' vitest an
 - **Acceptance:** a non-PM is refused the scope at issue; a token without it is refused at `commission` by REST **and**
   by `run`; a PM token commissions and reads the label; refusals arrive in the server's reason words.
 - **Commit:** `feat(images): W4 — the illustrate scope and the MCP tool`.
+
+- **✅ W4 done (42355e8afc).** `illustrate` scope (seat-checked at issue, re-read at the act), `agentRefusal('illustrate', path)`
+  first in `mayNot`, six routes via `NetworkBoundary`, MCP tool `illustrate`. Decided: a GET needs `read` at the door (the
+  drive's PM token is `read,illustrate`); a session POST needs the CMS CSRF; the scope refusal is one whole line, never
+  prefixed. Surprise: `env -u NODE_OPTIONS` drops tsc's heap cap (it ran out of memory). ⚠ access-tokens.md still says five
+  scopes and five tools — the finalize sweep.
 
 ### W5 — the drive and the walk
 - **Goal:** the exit criterion. `packages/wire/tests/images.dirty.wire.test.ts` (the sixteen steps) and
@@ -654,8 +669,8 @@ page. Then the real commission with the owner.
 | W0 | 2026-12-17 20:50 | 2026-12-17 21:30 | build started; master 6e2afa7f11 merged (test-only soak fix); pens as rows, `illustrate pens` |
 | W1 | 2026-12-17 21:27 | 2026-12-17 22:26 | the record, the label, the offline tool out |
 | W2 | 2026-12-17 22:26 | 2026-12-17 23:19 | commission, drafts, approve, spend on placeholders |
-| W3 | | | |
-| W4 | | | |
+| W3 | 12-18 00:00 | 00:43 | parallel with W4 |
+| W4 | 12-18 00:04 | 00:40 | parallel with W3 |
 | W5 — drive, walk | | | |
 | suite + MR | | | |
 | review | | | |

@@ -53,7 +53,7 @@ describe('the shipped images', () => {
     }
     expect(IllustrationApi.hungKey('/world/lounge/place/bar')).toBe('location/bar.png');
     expect(IllustrationApi.hungKey('/stuff/idea/species/lambret')).toBe('species/lambret.png');
-    expect(IllustrationApi.lineOf('species/sapiens.png')).toBe('school of Art Deco · gpt-image-2.6, 2026');
-    expect(IllustrationApi.lineOf('location/duncan-hall-lobby.png')).toBe("school of children's storybook watercolor · gpt-image-1, 2026");
+    expect(IllustrationApi.lineOf('species/sapiens.png')?.line).toBe('school of Art Deco · gpt-image-2.6, 2026');
+    expect(IllustrationApi.lineOf('location/duncan-hall-lobby.png')?.line).toBe("school of children's storybook watercolor · gpt-image-1, 2026");
   });
 });

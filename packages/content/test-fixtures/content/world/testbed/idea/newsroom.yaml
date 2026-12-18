@@ -1,0 +1,19 @@
+# The testbed newsroom (standing build W4, D42) — the Criers' Guild's one
+# employer: three waged seats, members only. Office-appointed (the Prime
+# Minister's, banking at Goodkin — the platform kind). No premises, so a
+# crier clocks on from anywhere (hiring D11); the wage is the seat's rate
+# times the game-hours clocked on, out of the newsroom's own account (a
+# drive funds it by `treasury appropriate`). ⚠ TEST-ONLY.
+extends: /platform/idea/kind/office-appointed
+data:
+  name: "the testbed newsroom"
+  positions:
+    # `wageRate` is zorkmids per game-hour on shift — 1z an hour.
+    - key: crier
+      noun: crier
+      label: crying the news
+      wageRate: 1
+      headcount: 3
+      hiring: members
+      requires:
+        member: /world/testbed/idea/criers-guild

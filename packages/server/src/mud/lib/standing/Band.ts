@@ -16,13 +16,21 @@
  * default ordering is the pre-boot / test fallback.
  */
 
-/** The ordered band vocabulary, lowest to highest. */
+/**
+ * The band vocabulary, lowest to highest: *dormant* and eight words (the
+ * Standing Act's Schedule S.3 gives each chamber its own ladder over them).
+ * Renown keeps the five it was built with (`DEFAULT_BAND_THRESHOLDS`).
+ */
 export type BandName =
   | 'dormant'
   | 'nascent'
+  | 'emerging'
   | 'familiar'
+  | 'regular'
   | 'established'
-  | 'pillar';
+  | 'prominent'
+  | 'pillar'
+  | 'luminary';
 
 /** A single tier cutoff: the band a scalar `≥ min` (and `< the next min`) lands in. */
 export interface BandThreshold {

@@ -24,6 +24,10 @@ export const CONTRACT_EVENT_KINDS = [
   "fulfilled",
   "breached",
   "released-back",
+  // ⭐ A claim's deadline passed with the work undone (standing D23): the
+  // claim ends without fault — the escrow back, the gig reopened. No beat:
+  // running out of time is not breaking your word.
+  "lapsed",
   "settled",
   "reverted",
   // The economic bootstrap's credit events (D1): money legs still live

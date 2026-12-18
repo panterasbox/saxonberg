@@ -24,8 +24,8 @@ const CONTENT = new URL('../../../../../content/', import.meta.url);
 /** Every shipped pen row: its file, and the path it lands at. */
 const SHIPPED: Array<[file: string, path: string]> = [
   ['platform/content/platform/pens/plain.yaml', '/platform/pens/plain'],
-  ['saxonberg-lounge/content/world/lounge/pens/engraving.yaml', '/world/lounge/pens/engraving'],
-  ['saxonberg-lounge/content/world/lounge/pens/poster.yaml', '/world/lounge/pens/poster'],
+  ['panterasbox-lounge/content/world/lounge/pens/engraving.yaml', '/world/lounge/pens/engraving'],
+  ['panterasbox-lounge/content/world/lounge/pens/poster.yaml', '/world/lounge/pens/poster'],
   ['saxonberg/content/world/saxonberg/pens/beaux-arts.yaml', '/world/saxonberg/pens/beaux-arts'],
   ['species-and-names/content/stuff/pens/audubon.yaml', '/stuff/pens/audubon'],
   ['species-and-names/content/stuff/pens/portrait.yaml', '/stuff/pens/portrait'],

@@ -1,0 +1,11 @@
+key: keeping-the-peace
+title: Keeping the Peace
+reference: ours
+# Someone answered a report from their seat — private service, read by the
+# same law (standing plan D16; the schedule's Play is its only write). It
+# names the resolver alone: never the reporter, never the one reported.
+cast:
+  resolver: { is: person }
+plot:
+  - beat: resolve
+    roles: { resolver: resolver }

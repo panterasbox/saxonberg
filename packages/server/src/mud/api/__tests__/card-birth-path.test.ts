@@ -199,6 +199,8 @@ describe('a card is born on the server, or not at all', () => {
         'mud/platform/idea/cmd/shell/WhichController.ts:open',
         'mud/platform/idea/cmd/shell/WhichRelationsController.ts:open',
         'mud/platform/idea/cmd/social/people/WhoController.ts:open',
+        // ⭐ standing plan W9: `standing receipt <#line>` opens one line as a card.
+        'mud/platform/idea/cmd/social/people/standing/StandingReceiptController.ts:open',
         // ⭐ broadcast-ready D10: bare `rodney` (was `stream`) opens the controls card.
         'mud/platform/idea/cmd/stream/rodney/RodneyController.ts:open',
         'mud/platform/idea/cmd/system/git/GitStatusController.ts:open',
@@ -261,6 +263,8 @@ describe('a card is born on the server, or not at all', () => {
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
         'map',
         'news',
+        // ⭐ One standing line opened (standing plan W9).
+        'receipt',
         'settings',
         'stock',
         // ⭐ The stream controls (broadcast-ready D10).

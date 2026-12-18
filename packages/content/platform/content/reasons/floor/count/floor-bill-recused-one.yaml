@@ -1,0 +1,7 @@
+# `bill <n>` — one recused ballot: the member, and their measured stake on
+# a bill that changes what pays someone (the requirements' transcript).
+facts:
+  name: text
+  stake: number?
+says: "{{ name }}{% if stake != nil %} (stake {{ stake }}%){% endif %}"
+topic: system

@@ -1,0 +1,6 @@
+# `bill delegates` — who follows you, grouped by house (owner, 2026-12-17:
+# *Following you: Wren, Juno (Labor House).*).
+facts:
+  names: text
+says: "Following you: {{ names }}."
+topic: system

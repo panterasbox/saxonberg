@@ -39,7 +39,7 @@ import { StuffApi } from '../../api/stuff';
 import type { PresenceStatus } from '@saxonberg/types';
 // eslint-disable-next-line no-restricted-imports -- the F2 object face: a session holder's presenceStatus() forwards into the presence logic singleton exactly as the api/social facade does (the Combustible/Energized precedent)
 import { PresenceLogic } from '../../platform/idea/api/PresenceLogic';
-import { GoogleProfile } from '../identity/GoogleProfile';
+import { AccountLink } from '../identity/AccountLink';
 
 
 /**
@@ -211,12 +211,10 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
       // 2. The connected account's Google photo. Any interactive will
       //    do — they all belong to the same user.
       for (const interactive of this.interactives) {
-        const googleProfileId = interactive.getUser().googleProfileId;
-        if (!googleProfileId) continue;
-        const profile = await GoogleProfile.findById<GoogleProfile>(
-          googleProfileId,
-        );
-        if (profile?.photoUrl) return profile.photoUrl;
+        const userId = interactive.getUser()._id;
+        if (!userId) continue;
+        const [google] = await AccountLink.forUser(userId, 'google');
+        if (google?.avatarUrl) return google.avatarUrl;
         break;
       }
 

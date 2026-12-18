@@ -38,7 +38,7 @@ const yamlAt = (rel: string): Record<string, unknown> =>
 const PACK_OF: Array<[string, string]> = [
   ["/world/eternal-city", "eternal-city"],
   ["/world/saxonberg", "saxonberg"],
-  ["/world/lounge", "saxonberg-lounge"],
+  ["/world/lounge", "panterasbox-lounge"],
   ["/system/tpa", "tpa"],
 ];
 const rowAt = (path: string): Record<string, unknown> => {
@@ -71,7 +71,7 @@ describe("⚠ the W11 risk — both agencies' hops are free", () => {
         const full = join(dir, e);
         return statSync(full).isDirectory() ? yamls(full) : e.endsWith(".yaml") ? [full] : [];
       });
-    for (const pack of ["saxonberg", "saxonberg-lounge", "eternal-city"]) {
+    for (const pack of ["saxonberg", "panterasbox-lounge", "eternal-city"]) {
       for (const file of yamls(join(contentRoot, pack, "content", "world"))) {
         expect(readFileSync(file, "utf8"), file).not.toMatch(/^\s*elevation\w*:/m);
       }
@@ -116,7 +116,7 @@ describe("the agencies, as shipped", () => {
 
   it("Dave's Bar's agency: lounge → Market Street, to its runners' list", () => {
     const path = `${TpaPaths.agencies}${BAR}`;
-    const grant = new AgencyGrant(path, yamlAt(`saxonberg-lounge/content${path}.yaml`));
+    const grant = new AgencyGrant(path, yamlAt(`panterasbox-lounge/content${path}.yaml`));
     expect([grant.from, grant.stops, grant.seat, grant.list]).toEqual([
       LOUNGE,
       [MARKET_STREET],

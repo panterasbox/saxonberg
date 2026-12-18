@@ -64,7 +64,7 @@ route: `docs/antipatterns.md § A test-only capability added to the
 BACKEND` ends its ladder with *put it in the harness, not in three
 layers of production code*. The harness decides *when*; the server
 script owns *how*, because the collection vocabulary and the
-`users`↔`google_profiles` join are its schema. `e2e/` gains no database
+`users`↔`account_links` join are its schema. `e2e/` gains no database
 dependency.
 
 Run it by hand when a world needs clearing:
