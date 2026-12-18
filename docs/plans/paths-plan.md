@@ -26,6 +26,14 @@ Each is drafted in its law file as its own commit (`law(paths): DRAFT — …`) 
    reveals which characters belong to the account."*), and 1 defines an office as a seat of the Compact. The
    declaration document at `/compact` (`kind: polity`) cites `offices-act/2.2`; nothing in the law's text changes.
    (W6 updated two census annotations only — 2.2's `deliberation` and S.9's `state`, which said *uncodified*.)
+3. **The Treasury and Credit Act, 1.1 — the sales tax in force where the sale is made** (W9, commit `f801c971cb`), in
+   `packages/content/compact-law/content/law/treasury-credit-act.yaml`. 1.1 said every sale pays *"the sales tax in
+   the Schedule"*, which a place's own rate contradicts. Drafted:
+
+   > **1.1** Every taxable sale pays the sales tax in force where it is made, collected from the seller: the rate the place sets within the Schedule's range, else the Schedule's. The Minister of Finance sets the rate of a place the Compact governs. On a sale by consignment, only the shop's commission is taxed. A creditor's share of a sale is taken after the tax.
+
+   S.1's own text is unchanged; its clause gained only declaration fields (`range: [[0, 0.15], null]`, `local: [range,
+   null]` — the wave commit), as every ranged dial in the code declares its range without stating it in the text.
 
 ---
 
@@ -1160,6 +1168,30 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
 - *Acceptance:* drive 35, 36; a unit test of the walk (nearest wins; none → root; a non-local key ignores a stray
   document) and of each bound kind.
 - *Commit:* `build(paths W9): a legal parameter is read at a place; Market Street's sales tax`.
+- **✅ done (7adb65f08f + the drive's fix cde371e93b; law draft f801c971cb)** — *Note (W9):* ⭐ **D32 — the place is a
+  LOCALITY.** A local value is a `local-law` document at `<locality path>/<key>`; a sale is read at the locality
+  covering its venue (`AddressApi.resolveLocalityFor`, the split's own read); `--at` takes a locality's name or address
+  (`AddressApi.resolvePlace`, which answers the locality — *the place that claims that address* is the locality the
+  registry indexes by it), a path, or `here` (a place path resolves to its covering locality). Reason: the transcript
+  names the place by the locality (*Market Street*), the locality tree decides whose law covers ground (W11), and no
+  index maps an address back to a `/world` zone. W11's move to `/address/…` makes the path walk the coverage chain;
+  today localities nest by path only where their rows do, and W11 moves the shipped document with its locality.
+  **D33 — the ground is JURISDICTION, not title** (lens 7): a locality row has no title holder, so `setAt` admits the
+  seat where no government of its own covers the place (`GovernmentApi.governmentChainAt` empty — the Compact's) and
+  refuses `local-law-own-enactment` otherwise. **D34 — `local:` per key** (`[range, null]`, like `range`); `local:
+  range` needs a range; `tighten-only` = no higher than the value in force above the place. **D35 — `setAt(key,
+  place, value, seat?)`** copies `setSetting` exactly: no `@CallSecurity` (the class default — the realm setter's
+  own), the seat argument names the verb's seat, the actor from the execution context; `config --at` passes the Prime
+  Minister and is refused `local-set-by` before the place or the person is read. **D36 — words:** a parameter's name is
+  its provision's text before `{key}` (*sales tax*); a key ending `Rate`/`Share`/`Fraction` reads as a percent; success
+  and line wording are rows (`local-law-set`, `local-law-here`). **D37 — a key with no `local` refuses
+  `local-law-not-local`, not `set-by-law`** (lens 3a: *"Amend the law to change it"* is false for a dial the Minister
+  moves). Beyond S8: `AppApi.localLawAt(placePath)` — `government` must name WHERE a value is set, which `settingAt`
+  cannot answer (B1, reported). `KEPT_LEAF` lets a named kept leaf be a settings key. ⚠ Surprise: an option one
+  shape of a verb does not declare is a BIND error that ends the shape chain — `--at` is declared on all three
+  `config` views (the list and show shapes ignore it). ⚠ `lint:wire-content` 137 → 138 (test-only): W9's drive is its
+  own file until the lead folds it into `paths.dirty` (then 137 again). Reason rows worded (G10): `local-law-not-local`,
+  `local-law-no-place`, `local-law-own-enactment`, `local-law-not-seated`, `local-law-tighten`.
 
 ### Stage 3 — after `origin/build/species` merges
 
@@ -1556,3 +1588,19 @@ its timeout, retried once with a 10-min cap.
 - **30a (what applies)** — the subject reads *The Show*; Carol `poll ask` → *"Only the host of a show asks a poll."*;
   `poll ask … --in` → *"A poll is asked under the show. Ask it without --in."* Superseded / not built (D31): the
   show-moderator seats, the lease, the crew jar's settlement, the appropriation.
+
+### Drive record — Stage 2, W9 (steps 35–36)
+
+**2026-12-18**, `packages/wire/tests/paths-w9.dirty.wire.test.ts` at **cde371e93b**, a fresh world (`reset:db`, owned
+boot on `WIRE_PORT=2039`, no extra packs), torn down by the runner. **2/2 green.** Wall: reset + boot + steps 2 min 4 s
+(load ≈ 13). The first run (at 7adb65f08f) was red on both: `config … --at` was a bind error on `config.yaml` (fixed:
+`--at` on every shape), and the drive compared the tax in zorkmids against ledger minor units (fixed in the drive).
+
+| step | result | what it read |
+|---|---|---|
+| 35 | green | *Market Street's sales tax is now 5% (the realm's is 8%; the Compact allows 0–15%). On the record.* · *The Compact allows a sales tax between 0% and 15%.* · *The sales tax is set by the Minister of Finance (Treasury and Credit Act, S.1): `treasury set`.* · the `local-law` document at `/stuff/idea/Locality/terminus/market-street/banking.salesTaxRate` = `0.05`; the realm's row still `0.08` |
+| 36 | green | Alice (staged as Dave's Bar's buyer — every Market Street counter is trade only) buys six coffees: one transaction, `sales` 3600 and `tax` 180 = 5% (the realm's 8% would be 288), from the grocer to the treasury · `government` on Market Street: *No government claims this ground. Local law here: sales tax 5% (Market Street) — the realm's is 8%.* · in Saxonberg Square: *No government claims this ground.* and no local-law line |
+
+⚠ Step 36's lounge half (*"she buys at the lounge, and that tax line is 8%"*) is not driven: nothing in the lounge
+sells over 12 zorkmids in one sale, where 5% and 8% floor alike. The realm rate away from Market Street is proved at
+the unit (`reporting.test.ts`: the same sale with no venue pays 8%) and by the square's absent line.
