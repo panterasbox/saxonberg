@@ -10,10 +10,10 @@ data:
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   name: Augie
-  keywords: [augie, old, easy-handed, half-orc]
+  keywords: [augie, old, easy-handed, orc]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/semiorcus
-  shortDescription: old, easy-handed half-orc
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus
+  shortDescription: old, easy-handed orc
   longDescription: |
     Broad-shouldered and grey at the temples, with a tusked, weathered
     grin and hands like worn saddle-leather. He pours like the bar is an

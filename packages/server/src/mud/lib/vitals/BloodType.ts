@@ -12,7 +12,7 @@
  * ⭐ **The system, not the species (D3).** Compatibility is a thing of the
  * blood, not of the taxon: a species declares (`Species.bloodGroups.
  * system`) which *blood system* it shares, and two bodies are ABO-comparable
- * iff their systems match — so a sapiens and a khazadicus who share the
+ * iff their systems match — so a sapiens and a robustus who share the
  * `hominid` system can cross-transfuse, while two elves of the `fae` system
  * who mismatch ABO cannot. A species that declares no system is its own
  * system (its own path), which is the flat per-species behaviour every

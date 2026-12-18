@@ -25,7 +25,6 @@ import type { EngagementSlot } from "../activity/Engaged";
 import type { BrainContext, BrainStatics } from "./brain";
 import { CombatApi } from "../../api/combat";
 import { PartyApi } from "../../api/party";
-import { SpeciesApi } from "../../api/species";
 import type { Combatant } from '../combat/Combatant';
 import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
@@ -82,8 +81,8 @@ export const brain = class {
     // engine models the stakes; the choice stays theirs.
     const morale = host.moraleBand();
     if (morale === "breaking") {
-      const sentientFoe = foes.some((c) => SpeciesApi.isSentient(c));
-      if (sentientFoe) {
+      const personFoe = foes.some((c) => MixinApi.isOrganism(c) && c.isPerson());
+      if (personFoe) {
         // Somebody who can take a surrender is present. Under terms that
         // stop at a yield (or worse), give it up.
         if (host.yieldFight()) return;

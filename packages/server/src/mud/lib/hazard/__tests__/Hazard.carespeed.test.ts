@@ -33,7 +33,7 @@ import Hazard from '../../../platform/thing/Hazard';
 import { HazardDelivery, type HazardDeliveryOptions } from '../HazardDelivery';
 import { MobileMixin } from '../../spatial/Mobile';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Place from '../../stuff/Place';
 import { MessageApi } from '../../../api/message';

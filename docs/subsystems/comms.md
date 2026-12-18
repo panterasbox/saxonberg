@@ -219,7 +219,7 @@ positionally instead.
 
 The general rule comms follows: **free-prose-tail verbs direct via
 `--to`; structured-tail verbs direct positionally** (`say --to iffy
-…` vs the emote `smile iffy`).
+…` vs the emote `;smile iffy`).
 
 Directed speech is **public but addressed** — the room still hears,
 and the target gets its own target-frame. `vocalEmit` renders three

@@ -39,7 +39,6 @@ import { VoyagingMixin } from '../../lib/expanse/Voyaging';
 import { MovingMixin } from '../../lib/expanse/Moving';
 import { StuffApi } from '../../api/stuff';
 import { AccountabilityApi } from '../../api/accountability';
-import { SpeciesApi } from '../../api/species';
 import { MixinApi } from '../../api/mixin';
 import { WorldClockApi } from '../../api/worldclock';
 import { DocumentApi } from '../../api/document';
@@ -2385,7 +2384,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
         initiator: master,
         opponent: who.getIdentityPath() ?? '',
         consented: false,
-        sentient: SpeciesApi.isSentient(who),
+        person: MixinApi.isOrganism(who) && who.isPerson(),
       });
     }
     this.leaveThem();

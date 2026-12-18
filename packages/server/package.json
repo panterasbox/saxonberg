@@ -111,6 +111,7 @@
     "lint:light-sources": "tsx scripts/check-light-sources.ts",
     "lint:aromas": "tsx scripts/check-aromas.ts",
     "lint:material-classes": "tsx scripts/check-material-classes.ts",
+    "lint:species-classes": "tsx scripts/check-species-classes.ts",
     "lint:closed-vocabularies": "tsx scripts/check-closed-vocabularies.ts",
     "lint:lib-statics": "tsx scripts/check-lib-statics.ts --lint",
     "lint:reconcile-chains": "tsx scripts/check-reconcile-chains.ts --lint",

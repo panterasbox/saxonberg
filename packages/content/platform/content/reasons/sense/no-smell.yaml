@@ -1,0 +1,5 @@
+# A body whose KIND has no sense of smell (species D8) — a construct, a
+# shade. The same words the organ gate (`requiresSmell`) says.
+facts: {}
+says: "You have no sense of smell."
+topic: act.deed

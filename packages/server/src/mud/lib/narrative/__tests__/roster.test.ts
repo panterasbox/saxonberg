@@ -21,6 +21,10 @@ import { DocumentApi } from '../../../api/document';
 import { NarrativeApi } from '../../../api/narrative';
 import { ExecutionContextApi, FrameKind } from '../../../api/execution-context';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { TemplatePaths } from '../../paths';
+
+/** A player: the `PrimaryAvatar` row, its own minted identity (D17). */
+const ROW = TemplatePaths.primaryAvatar;
 
 const ROSTER = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/morality-commons/content');
 const read = (dir: string): Array<{ path: string; data: Record<string, unknown> }> =>
@@ -92,7 +96,7 @@ describe('the commons roster', () => {
 
   it('*Seeing It Through* — a hard failure, then the same work finished: patience and diligence', async () => {
     const P = '/platform/agent/Avatar/wren';
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     const gather = Exercise.from('/trade/glass/thing/gather', { discipline: 'glasswork', difficulty: 'hard' })!;
     await asAct('cmd-fail', wren, () => wren.recordExercise(gather, { outcome: 'failure' }));
     await settle();
@@ -107,7 +111,7 @@ describe('the commons roster', () => {
 
   it('*Walking Off the Job* — work walked away from costs patience and diligence', async () => {
     const P = '/platform/agent/Avatar/pip';
-    const pip = makeStuffAtPath(() => new Person(), P, P);
+    const pip = makeStuffAtPath(() => new Person(), ROW, P);
     const draw = Exercise.from('/trade/medicine/operations/bleed', { discipline: 'nursing' })!;
     await asAct('cmd-go', pip, () => pip.recordExercise(draw, { outcome: 'failure', ending: 'abandoned' }));
     await settle();

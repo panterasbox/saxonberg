@@ -21,7 +21,17 @@
  * so each family is named for its ledger): `imprintSignature` /
  * `imprintDeed` / `dispositionEntries` / `traitPositions` /
  * `traitPosition` / `pronouncedTraits` / `compatibilityWith` /
- * `regardBaselineToward` / `seedTraitClaims`.
+ * `regardBaselineToward` / `seedTraitClaims` / `seedSpeciesTemperament`.
+ *
+ * ⭐⭐ **On every acting body** (species F1, D10) — composed on `Actor`, so a
+ * wolf has a character derived from evidence as a person does. Where it
+ * starts or rests is its kind's `Mind.temperament`, read through the body's
+ * species, and what that leaning MEANS falls out of the second capability
+ * with no flag: a kind with a mind and **no** `Personhood` is the
+ * {@link TraitPosition} baseline (the breed's resting point — evidence decays
+ * back to it); a **people's** is written once as `claim` rows stamped
+ * `archetype: 'species'` ({@link Dispositioned.seedSpeciesTemperament}) and
+ * fades like any evidence.
  */
 
 import type { MixinConstructor } from '../mixin';
@@ -43,6 +53,7 @@ import { PersistApi } from '../../api/persist';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
+import type Species from '../species/Species';
 import {
   CallSecurity,
   Final,
@@ -102,7 +113,28 @@ export interface Dispositioned {
   compatibilityWith(other: Stuff): Promise<number>;
   regardBaselineToward(subject: Stuff): Promise<number>;
   seedTraitClaims(seeds: ClaimSeed[]): Promise<void>;
+  /**
+   * Write this person's people's temperament into the ledger — once
+   * (idempotent on the `species` archetype). A no-op for a body whose kind
+   * is not a people (it rests at its kind's instead) or states no leaning.
+   */
+  seedSpeciesTemperament(): Promise<void>;
 }
+
+/** The archetype a people's temperament seed is stamped with (D10). */
+export const SPECIES_SEED_ARCHETYPE = 'species';
+
+/**
+ * The identities whose people's seed this process has already settled
+ * (written, or found written). An Extra row's copies share one identity,
+ * so each new copy's mint costs no second ledger read. A cache — losing it
+ * (a reload) costs one read, never a second write: the ledger's own
+ * archetype guard stays the idempotence.
+ */
+const SPECIES_SEED_SETTLED = new Set<string>();
+
+/** A seed being written now, by identity — a concurrent mint waits on it. */
+const SPECIES_SEED_IN_FLIGHT = new Map<string, Promise<void>>();
 
 /* ────────── the estimator + mint path (module-private) ────────── */
 
@@ -198,6 +230,22 @@ async function imprintImpl(
   await buildAndSave(ownerId, fields);
 }
 
+/** The body's kind, when it is an organism citing a resident species. */
+function kindOf(owner: Stuff): Species | null {
+  return MixinApi.isOrganism(owner) ? owner.getSpecies() : null;
+}
+
+/**
+ * ⭐ The resting point (D10): a kind with a mind and NO personhood holds
+ * its members' traits to its temperament. A person's is empty — a people's
+ * leaning is a fading seed, never a floor.
+ */
+function restingPointOf(owner: Stuff): ReadonlyMap<string, number> {
+  const kind = kindOf(owner);
+  if (!MixinApi.hasMind(kind) || MixinApi.hasPersonhood(kind)) return new Map();
+  return new Map(kind.getTemperament().map((s) => [s.disposition, s.valence]));
+}
+
 function toEvidence(rows: readonly DispositionEntry[]): DispositionEvidence[] {
   return rows.map((r) => ({
     disposition: r.disposition,
@@ -208,20 +256,23 @@ function toEvidence(rows: readonly DispositionEntry[]): DispositionEvidence[] {
 
 /** Derive every evidenced axis for an owner (sorted by axis key). */
 async function positionsForImpl(owner: Stuff): Promise<AxisEstimate[]> {
-  if (!active()) return [];
-  const ownerId = ownerKey(owner);
-  if (!ownerId) return [];
-  const rows = await DispositionEntry.find({ owner: ownerId });
+  const rest = restingPointOf(owner);
+  const ownerId = active() ? ownerKey(owner) : null;
+  const rows = ownerId ? await DispositionEntry.find({ owner: ownerId }) : [];
   return TraitPosition.derive(
     toEvidence(rows),
     WorldClockApi.getNow().rawValue(),
     loadDials(),
+    rest,
   );
 }
 
-/** The neutral floor estimate for an axis with no evidence. */
-function floorEstimate(disposition: string): AxisEstimate {
-  return { disposition, position: 0, mass: 0, band: TraitBand.FLOOR };
+/**
+ * The estimate for an axis with no evidence: the kind's resting point, or
+ * the neutral floor. A baseline is not evidence, so the band stays unformed.
+ */
+function floorEstimate(disposition: string, rest: ReadonlyMap<string, number>): AxisEstimate {
+  return { disposition, position: rest.get(disposition) ?? 0, mass: 0, band: TraitBand.FLOOR };
 }
 
 /**
@@ -329,16 +380,18 @@ export function DispositionedMixin<TBase extends MixinConstructor>(
      * owner key, or a connection.
      */
     public async traitPosition(disposition: string): Promise<AxisEstimate> {
-      if (!active()) return floorEstimate(disposition);
+      const rest = restingPointOf(this as unknown as Stuff);
+      if (!active()) return floorEstimate(disposition, rest);
       const ownerId = ownerKey(this as unknown as Stuff);
-      if (!ownerId) return floorEstimate(disposition);
+      if (!ownerId) return floorEstimate(disposition, rest);
       const rows = await DispositionEntry.find({ owner: ownerId, disposition });
-      if (!rows.length) return floorEstimate(disposition);
+      if (!rows.length) return floorEstimate(disposition, rest);
       return TraitPosition.deriveAxis(
         disposition,
         toEvidence(rows),
         WorldClockApi.getNow().rawValue(),
         loadDials(),
+        rest.get(disposition) ?? 0,
       );
     }
 
@@ -403,6 +456,55 @@ export function DispositionedMixin<TBase extends MixinConstructor>(
           archetype: seed.archetype,
         });
       }
+    }
+
+    /**
+     * ⭐ A people's temperament, seeded into a new person (species D10, G5).
+     * Called where a person's other claims are seeded — char-gen's commit
+     * and `BehavedMixin`'s NPC seed. Idempotent on the `species` archetype:
+     * a second call (a re-clone, a replayed commit) writes nothing. Only a
+     * kind with a mind AND personhood seeds; any other kind's temperament
+     * is the resting point the estimator starts from, never a row.
+     *
+     * The seed is deliberately light (G5): each leaning is a few acts'
+     * worth, below every band — it never names a trait on its own, and a
+     * week of contrary acts outweighs it.
+     */
+    @CallSecurity(
+      SecurityPolicies.AnyOf(
+        SecurityPolicies.SelfOnly,
+        SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/EmbodyController'),
+        // ⚠ `commit` is EmbodyController's, but the instance running it is
+        // the confirm subclass, whose module is the caller the gate reads
+        // (species W8: the drive found every char-gen confirm refused).
+        SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/EmbodyConfirmController'),
+      ),
+    )
+    @Final
+    @Unshadowable
+    public async seedSpeciesTemperament(): Promise<void> {
+      const kind = kindOf(this as unknown as Stuff);
+      if (!MixinApi.hasMind(kind) || !MixinApi.hasPersonhood(kind)) return;
+      const temperament = kind.getTemperament();
+      if (!temperament.length || !active()) return;
+      const ownerId = ownerKey(this as unknown as Stuff);
+      if (!ownerId || SPECIES_SEED_SETTLED.has(ownerId)) return;
+      // Two copies minting at once share one read and one write.
+      const inFlight = SPECIES_SEED_IN_FLIGHT.get(ownerId);
+      if (inFlight !== undefined) return inFlight;
+      const seeding = (async () => {
+        const existing = await this.dispositionEntries();
+        if (!existing.some((e) => e.kind === 'claim' && e.archetype === SPECIES_SEED_ARCHETYPE)) {
+          await this.seedTraitClaims(
+            temperament.map((s) => ({ ...s, archetype: SPECIES_SEED_ARCHETYPE })),
+          );
+        }
+        // ⭐ Settled only once the seed is WRITTEN (or found written): a
+        // failed write leaves it unsettled, so the next mint tries again.
+        SPECIES_SEED_SETTLED.add(ownerId);
+      })().finally(() => SPECIES_SEED_IN_FLIGHT.delete(ownerId));
+      SPECIES_SEED_IN_FLIGHT.set(ownerId, seeding);
+      return seeding;
     }
   }
   return DispositionedMixin;

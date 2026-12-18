@@ -13,7 +13,8 @@
  * NOT a router; the controllers / router branches decide where the
  * frames go.
  *
- * NOT for: speech (use `VocalMixin`); aether comms (use `AetherMixin`);
+ * NOT for: introductions and pointing out (use `AcquaintanceMixin`);
+ * speech (use `VocalMixin`); aether comms (use `AetherMixin`);
  * sensorium gating (the `'emotive-esp'` modality stamp + the shipped
  * `SensorMixin.filterMessage` do that automatically — implantless
  * recipients drop the frame).
@@ -70,15 +71,6 @@ export interface Soul {
    * aether.
    */
   sharesPlaceWith(other: Stuff): boolean;
-  /**
-   * Introduce yourself to everyone in range — a modality-neutral social
-   * act (the shared core behind the `introduce` verb, the NPC
-   * `introduces` brain, and the player auto-introduce hook). Emits the
-   * introduction scene and writes each in-range perceiver's recognition
-   * of you (`learnIdentity`). Returns false (no-op) if you have no proper
-   * name to give.
-   */
-  introduceSelf(): boolean;
 }
 
 export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -151,24 +143,16 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
           'Client-side count at which the reaction sample collapses ' +
           'behind a single expandable summary.',
       },
-      {
-        key: 'social.autoIntroduce',
-        type: SettingTypes.Boolean,
-        default: false,
-        description:
-          'When on, you introduce yourself automatically as you arrive ' +
-          'somewhere new, so the people there learn your name. Social ' +
-          'NPCs (e.g. most bartenders) have this intrinsically via an ' +
-          '`introduces` behavior instead of this setting.',
-      },
     ];
 
     static commandContributions: CommandContributions = {
-      // `introduce` rides Soul (social expression on every Character),
-      // NOT Vocal — you can introduce yourself by sign, gesture, or any
-      // modality the audience perceives, not only speech. `react` rides
-      // Soul too: a reaction dispatches an emote, so it requires Soul.
-      self: ['platform/cmd/social/speech/emote.yaml', 'platform/cmd/social/people/introduce.yaml', 'platform/cmd/social/speech/react.yaml'],
+      // `react` rides Soul: a reaction dispatches an emote, so it
+      // requires Soul. (Introductions and pointing out are
+      // `AcquaintanceMixin`'s.)
+      self: [
+        'platform/cmd/social/speech/emote.yaml',
+        'platform/cmd/social/speech/react.yaml',
+      ],
       peers: [],
       environment: [],
     };
@@ -224,33 +208,6 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       const out: EmoteBodies = { self: selfBody, peer: peerBody };
       if (target) out.target = peerBody;
       return out;
-    }
-
-    introduceSelf(): boolean {
-      const actor = this as unknown as Stuff;
-      const name = MixinApi.isNamed(actor) ? actor.getName() || null : null;
-      if (!name) return false;
-      // Modality-neutral (sign / gesture / speech) — same topic the
-      // `introduce` verb uses; peers render the actor by their CURRENT
-      // perception ("a tall stranger introduces themselves as Mara"),
-      // upgraded by the learnIdentity below for next time.
-      MessageApi.scene(actor)
-        .topic('act.deed')
-        .toSelf(Mml.compose`You introduce yourself as ${name}.`)
-        .toPeers(
-          Mml.compose`${Mml.actor(actor)} introduces themselves as ${name}.`,
-        )
-        .send();
-      const env = MixinApi.isContainable(actor) ? actor.getContainer() : null;
-      if (env) {
-        for (const listener of MessageApi.getSensors(env)) {
-          if (listener.stuffId === actor.stuffId) continue;
-          if (MixinApi.isBeliefStore(listener)) {
-            listener.learnIdentityOf(actor, name);
-          }
-        }
-      }
-      return true;
     }
 
     emote(emote: Emote, opts?: EmoteOptions): void {

@@ -7,7 +7,8 @@
 
 import { Creature } from '../../creature/Creature';
 import { CarryingMixin } from '../../slot/Carrying';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Good from '../../stuff/Good';
 import { Vessel } from '../../stuff/Vessel';
@@ -69,6 +70,8 @@ export function sensingBearer(baseMass = 70): SensingCreature {
 export function bearerOf<T extends Creature>(
   factory: () => T,
   baseMass = 70,
+  /** The bearer's kind — an animal body by default (species W1). */
+  kind: () => Species = () => new Fauna(),
 ): T {
   const n = planSeq++;
   const plan = makeStuff(() => new BodyPlan());
@@ -107,7 +110,7 @@ export function bearerOf<T extends Creature>(
   ]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-bearer-${n}`);
 
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(kind);
   species.setBodyPlan(plan);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/bearer-${n}`);
 

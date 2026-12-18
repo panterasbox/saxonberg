@@ -55,6 +55,10 @@ class Viewer extends SensorMixin(NotifyPolicyMixin(Idea)) {
   recognizes(_subject: unknown): boolean {
     return true;
   }
+  // The *strangers* rule's question (species W6).
+  metInPerson(_subject: unknown): boolean {
+    return true;
+  }
 
   public received: MessageFrame[] = [];
   public connected = true;
@@ -152,7 +156,7 @@ beforeEach(async () => {
     salientFeaturesOf: () => "the actor",
     perceivedKeywords: () => [],
     kindOf: () => "npc" as const,
-    knowsTrueType: () => false,
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, tellAround: () => {}, floorOf: () => null, inFrame: <T,>(_v: unknown, render: () => T): T => render(),
   }));
 
   await makeRegistry();
@@ -238,8 +242,8 @@ describe("SocialLogic presence relay", () => {
     const v = makeViewer("v1");
     // The ONLY non-silent match is an MQL ref → excluded → falls to
     // everyone-else (silent) → no frame.
-    v.setNotifyRule("mql:species:khazadicus", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|mql:species:khazadicus`);
+    v.setNotifyRule("mql:species:robustus", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|mql:species:robustus`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });

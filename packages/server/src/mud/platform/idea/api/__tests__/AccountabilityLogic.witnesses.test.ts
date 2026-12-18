@@ -72,7 +72,7 @@ describe('the harm ledger records who saw it (tropes D8)', () => {
           victim: P('victim'),
           killer: P('killer'),
           consented: false,
-          sentient: true,
+          person: true,
         }),
       ), { acting: { boundary: 'test' } });
     await new Promise((r) => setTimeout(r, 5));
@@ -90,7 +90,7 @@ describe('the harm ledger records who saw it (tropes D8)', () => {
       victim: P('victim'),
       killer: '',
       consented: false,
-      sentient: true,
+      person: true,
     });
     await new Promise((r) => setTimeout(r, 5));
     const row = [...store.values()].find((r) => r.sessionId === 's2')!;

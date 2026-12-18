@@ -25,7 +25,7 @@ import {
 } from '../Visible';
 import { DetailedMixin } from '../Detailed';
 import Good from '../../stuff/Good';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import type { SenseChannel } from '../Perceiver';

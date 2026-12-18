@@ -40,6 +40,8 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { PerceptionApi } from '../../../api/perception';
 import { CelestialApi } from '../../../api/celestial';
 import { Traversal } from '../../../lib/place/Traversal';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Leg } from '../../../lib/place/Traversal';
 
 
@@ -131,6 +133,22 @@ export class VisionModality extends Modality {
   private steadyLight: Map<string, Light> | null = null;
 
   /**
+   * ⛔ The test world's light pins (species W5, `testharness light`): a
+   * place → the band every viewer there reads, whatever its lamps and sky
+   * give — so a drive can put out the lights without finding every lamp.
+   * Transient; reached only by the test harness.
+   */
+  private pinnedBands = new Map<string, LightBand>();
+
+  /** Pin (or, with `null`, release) the band read in `place`. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public pinBand(place: Stuff & Container, band: LightBand | null): void {
+    const id = (place as unknown as Stuff).stuffId;
+    if (band === null) this.pinnedBands.delete(id);
+    else this.pinnedBands.set(id, band);
+  }
+
+  /**
    * ⭐⭐ **How bright this place gets**: the same walk with the sky
    * evaluated at its DAILY PEAK instead of at this minute. See
    * {@link Modality.peakSignalAt} for why — a consumer asking how good
@@ -179,8 +197,9 @@ export class VisionModality extends Modality {
     loc: Stuff & Container,
     signal: Light,
   ): VisionPercept {
-    const lux = signal.intensity.rawValue();
-    const raw = Light.bandFor(lux);
+    const pinned = this.pinnedBands.get((loc as unknown as Stuff).stuffId);
+    const lux = pinned === 'pitch-black' ? 0 : pinned !== undefined ? Math.max(signal.intensity.rawValue(), 1) : signal.intensity.rawValue();
+    const raw = pinned ?? Light.bandFor(lux);
     const profile = this.viewerVisionProfile(viewer);
     // ⚠⚠ A band shift cannot MANUFACTURE photons. `applyBandShift` is
     // index arithmetic on the lux tag table, so a `bandShift: +1` species

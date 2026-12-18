@@ -1,15 +1,9 @@
 # Species slate — making species play differently, without ranking them
 
-> **Status: PARTIAL** — the eight axes the differences would ride are all
-> shipped (Material · Clade · BodyPlan · Species · innateMixins · faculty)
-> → [race.md](../../subsystems/race.md)
-> **Left:** every actual difference — the ectotherm · scent-based
-> recognition · cannot-metabolise-a-staple · equipment incompatibility ·
-> no speech organs (aether only) · illegible emotes · and the retrofit of
-> the seven interchangeable shipped humanoids · ⭐ the roster: two pools and a ratchet (§ *The
-> roster*, 2026-11-17) · the form/culture split · retiring the half species · renaming the three
-> Tolkien-derived binomials
+> **Status: PARTIAL** — the species decomposition (base + capabilities + classes, `lint:species-classes`), the basic kit (eight playable, half species retired, binomials renamed, four new peoples, sizes and anatomy), hearing and touch as a kind's, the species temperament, identifying a creature to a rung (marks, folk names, `known-by-sight`, natural history, `point`), no species on a channel, and the image genealogy's data half shipped (species build, !889, 2026-12) → [race.md](../../subsystems/race.md)
+> **Left:** every actual difference between peoples — the ectotherm · scent-based recognition · cannot-metabolise-a-staple · equipment incompatibility · no speech organs (aether only) · illegible emotes · the promoted eight's mechanics (two pools and a ratchet) · the form/culture split (lineage) · what a constructed person suffers · trades counting for their own kinds (G10) · marks for the trade packs' species
 > **Size:** a build
+> **Maturity:** designed · 2026-12-17 (the decomposition, the kit, identification and the image data half built; the differences themselves remain)
 
 **Captured 2026-08-02**, as a tangent off the physiology slate's blood-type
 question. The prompt was direct:
@@ -41,7 +35,7 @@ dossier), [physiology-slate](../engine/physiology-slate.md) (the worked example)
 
 ## The governing rules
 
-> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ-without-ranking)
+> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ--diversity-not-fairness)
 > — difference that costs vs. difference that ranks · incomparability ·
 > the quality criterion · interdependence · prejudice lives in the beholder.
 
@@ -161,7 +155,7 @@ anyone being written as unfriendly.**
 
 ## ⚠ What to refuse
 
-> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ-without-ranking)
+> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ--diversity-not-fairness)
 > (the refusal table + *a synergy is a tendency, a class is a prerequisite*).
 
 ## ⭐⭐⭐ The roster — two pools, a ratchet, and form apart from culture **[DECIDED in shape — the owner, 2026-11-17]**
@@ -189,7 +183,7 @@ needed their species first.
   there, because some species are just 'cool', and how do you measure that? Also we have a wide range
   of trades and not all of them call for the same kind of specialization. Players may find synergies
   that even we haven't anticipated."* ⚠ This revisits the graduated rule *"without ranking"*
-  ([race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ-without-ranking));
+  ([race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ--diversity-not-fairness));
   reconcile it at the build.
 - **Mass gives real advantages.** *"A certain body mass will probably give some species a real
   advantage over others, at least for some tasks that require strength or reach."* Already the plan:
@@ -295,7 +289,23 @@ in real life, so should the game."*
   started). The place-names slate waits on the second
   ([place-names-slate](./place-names-slate.md)).
 
+### ⭐ The basic kit — sixteen, and room for more **[DECIDED — the owner, 2026-12-13]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
+
+The sixteen above (eight playable, eight promoted later) are **the basic kit**, not a cap. The owner:
+*"the more the merrier. I don't mind if there's more species I just want these 16 as our basic kit
+right now."*
+
+- **Ghoul and satyr stay** as NPC-only species outside the kit — Dr. Vance stays a ghoul, the satyr
+  stays bar texture. Any author may add more.
+- **Half-elf and half-orc retire.** Dragonborn leaves the playable list for the promotion ladder;
+  troll joins it.
+- **New rows:** lizardfolk, catfolk, centaur, and constructed people (from the tutor-bot's construct).
+
 ### ⭐⭐ Species temperament — a resting point for animals, a fading seed for persons (2026-12-13) **[DECIDED — the owner: *"this sounds right"*]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
 
 The owner: *"we talk about phenotypes having traits and we don't really have that here … individual actors would still have
 their own trait, but if I remember traits move towards an equilibrium, and maybe that equilibrium should start from wherever the
@@ -318,7 +328,49 @@ or as a **starting seed** (a claim at birth that fades like any evidence while y
    wrong until the sweep.
 4. **The values are content** — on the species row, whoever holds its pen (the species pack today, tier B).
 
+#### The kit's seeds — from the body only **[DECIDED — the owner, 2026-12-17; supersedes the 2026-12-13 table]**
+
+⭐ **The rule.** A species' temperament seed comes from the **body only**, on the six temperament axes, each derived from
+something physical:
+
+| axis | from |
+|---|---|
+| patience | lifespan |
+| boldness | size and predation |
+| sociability | social ecology |
+| curiosity | senses |
+| temperance | metabolism |
+| composure | physiology |
+
+Every other axis (candor, constancy, ambition, warmth, worldview, honesty, …) is **learned**, and is seeded by **culture**
+(the culture slate, in design on `design/2026-12-17-bar-staff`). A person's starting seed is their species seed plus their upbringing culture's
+seed, and both fade. A vice pole is allowed where the body explains it (the dragonborn's breath gland is wired to arousal; an ogre's
+body wants feeding). Animals are not part of this rule: their temperament is a resting point, as before.
+
+| people | seed (valence 3; − is the negative pole) | from the body |
+|---|---|---|
+| human | none | the baseline the others lean from |
+| elf | patience + · curiosity + | a long life; keen senses |
+| dwarf | patience + · boldness + | long-lived and dense (Stubborn · Candid move to the hold culture) |
+| halfling | boldness − · sociability + | small in a big world; safety in company |
+| gnome | curiosity + · patience + | keen senses; long-lived |
+| orc | boldness + · patience − | large and short-lived |
+| tiefling | none | a human body; how people treat them is culture |
+| troll | patience + · composure + | long-lived and slow to rouse |
+| dragonborn | boldness + · composure − | big, and a breath gland wired to arousal |
+| kobold | boldness − · sociability + | tiny prey; safe in numbers |
+| ogre | composure + · temperance − | a huge, slow body that wants feeding |
+| lizardfolk | patience + · temperance + | an ectotherm's slow day and small appetite |
+| catfolk | curiosity + · sociability − | senses that pull them in; a solitary hunter's ecology |
+| attuned-born | sociability − | a sense the crowd lacks, and a crowd's noise in it |
+| constructed people | temperance + · composure + | no appetite; no glands |
+| centaur | sociability + · boldness − | a herd animal that flees |
+
+Ghoul and satyr are outside the kit and carry no seed; any author may add one.
+
 ### ⭐⭐⭐ Identifying a creature — a rung, from marks, perception and two kinds of knowing (2026-12-13) **[DECIDED in shape — the owner: *"yeah okay write this down. we'll want to do it with our other species work"*]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md) § *A creature is named to the rung you can tell*. Still open here: trades counting for their own kinds (G10, a `discipline` on a `FieldMark`), familiarity by culture (lineage), and splitting natural history.
 
 The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
 themselves to have some sort of recognizable property … at some rungs of the living tree species blend together. none of this
@@ -357,7 +409,9 @@ true species to everyone ([presentation.md](../../subsystems/presentation.md)). 
    - **grown by encounters** — meet enough of a kind and you know it;
    - ⭐ **passed on by telling** — Dave says *"that's Pilot — he's a lambret"*, and now you know (the `tell` beat is in the narrative
      vocabulary — [narrative.md](../../subsystems/narrative.md)). Rare creatures become known in a community because someone who
-     knew said so: how real folk knowledge spreads.
+     knew said so: how real folk knowledge spreads. ⭐ **A player tells with `introduce <creature or plant>`** — sharing what they *believe*, sourced to
+     them, never their Discipline; **`label`** marks a plant or thing with a sign anyone reads (the owner, 2026-12-13: *"yeah
+     extend introduce, label for plants and things"*).
 7. **You get better and worse** — competence grows by identifying and fades with disuse (derive-on-read, as all competence); ⭐ **and
    you can be wrong**: an overconfident identification is a **false belief** (`believedName`), never a die roll — identification is
    epistemic ([uncertainty.md](../../uncertainty.md)).
@@ -381,15 +435,18 @@ the field guide's authors). *Values* — being wrong is allowed and honest; an i
 *Governance* — ⚠ a doctrine conflict, below.
 
 **Open:**
-1. ⚠ **Presentation doctrine** — `bare` and `handle` consult no perception gate (anonymity is declarative, disguise perceptual). A
-   viewer-relative species name is perceptual, so it belongs on the perceptual forms; **what an anonymous chat handle names** (*"a
-   troll says…"*) — the truth, or the viewer's rung — needs its own ruling.
-2. **One Discipline or several** — the lean above.
+1. ~~⚠ **Presentation doctrine**~~ → **no species on a channel** (the owner, 2026-12-13: *"go with 3, no species on a
+   channel"*). The perceptual forms (someone you can see) name the **viewer's rung**; the `handle` (an anonymous message on a
+   channel) stays declarative and **drops species from its chain** — authored keyword → job → *someone*. A channel perceives no
+   body, so it cannot name one (lens 1). Moderation does not read the handle, so nothing there changes.
+2. ~~**One Discipline or several**~~ → **one, natural history, for now; split by branch later** (the owner, 2026-12-13: *"one discipline for now, split later"*).
 3. **Each species' field marks** — written with the species work (the launch roster, sizes, missing anatomy).
 
 **Built with the other species work** (the roster switch with the new char-gen designs — § *The roster*).
 
 ### ⭐⭐⭐ The species decomposition — capabilities, as materials did (2026-12-13) **[DECIDED in shape — the owner: *"slate it up … this needs to happen along with the other species stuff"*]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md) § *The species decomposition*. `Binding` stays the bestiary's; `Production` was already on the body.
 
 The owner: *"I'm actually wondering if that sentience thing should work as mixins on the species object … not all species are
 sentient, but this is the pattern we use for materials."*
@@ -408,8 +465,9 @@ capabilities, never classes** (`lint:material-classes`). `Species` today is the 
 |---|---|---|
 | ⭐ **`Sentience`** — it can suffer | *(missing)* | welfare: what harm means to it; what cruelty, the clean kill and game law read ([bestiary-slate](./bestiary-slate.md) § 1) |
 | ⭐ **`Personhood`** — you can bargain with it | the `sentient: true` flag | name banks, the faculty profile, Compact eligibility, terms, consent, blame |
-| ⭐ **`Temperament`** — its trait baseline | *(new — § Species temperament)* | the baseline; **how it applies falls out** — with `Personhood` a fading seed, without it a resting point. No flag |
-| **`Vision`**, **`Olfaction`**, later `Hearing`, `Touch`, `Taste` | `visionProfile`, `olfactoryProfile` | each sense's profile |
+| ⭐ **`Mind`** — it has a mind | *(missing — the meter reads `sentient`)* | what the equanimity meter needs: whether fear and calm happen in it at all ([mind-slate](../engine/mind-slate.md)). Its own capability, not folded into `Sentience` (the owner, 2026-12-13: *"make Mind its own capability"*) — a wolf has one, a peace lily does not |
+| ~~`Temperament`~~ → a field of **`Mind`** (consolidated below) | *(new — § Species temperament)* | where a kind's traits start or rest; with `Personhood` a fading seed, without it a resting point |
+| **`Senses`** — one capability, five channels (vision · hearing · smell · touch · taste; consolidated below) | `visionProfile`, `olfactoryProfile`, `palate` | each present channel's profile; absent is absent |
 | **`Scent`** — what its body smells of | race.md § *What a kind of body smells of* | the smell it gives off |
 | **`Sleep`** | the sleep fields; the construct's `sleeps: false` | absent is absent — a construct has none |
 | **`Handling`** | the pets' dials on `Species` ([pets.md](../../subsystems/pets.md)) | handling range, biddability |
@@ -417,8 +475,20 @@ capabilities, never classes** (`lint:material-classes`). `Species` today is the 
 | **`Habitat`** | the water needs | what it needs of a place |
 | **`Binding`** — what pays for its magic | *(new — the bestiary's rule, § 18a)* | the lambret's spring, the troll's food |
 
+⭐ **Consolidated to twelve (the owner, 2026-12-13: *"yeah fold them, 12 is fine"*)** — the owner asked why species and the
+agent needed different trait mixins: *"should there just be one mixin for traits."* So:
+- **One trait mixin**, on the individual body (the evidence ledger). **`Temperament` is not a capability** — where a kind's
+  traits start or rest is a field of **`Mind`** (only a thing with a mind has a temperament); Personhood decides resting point or
+  fading seed.
+- **One `Senses`** — the five channels (vision · hearing · smell · touch · taste) are one vocabulary already; a body lists the
+  channels it has, absent is absent.
+- **`Scent` folds into `Physiology`** — what a body smells of is a fact about the body.
+
+The twelve: Personhood · Sentience · Mind · Senses · Sleep · Tractability · Habitat · Physiology · Phenology ·
+NaturalWeapons · Gait · field marks (on every rung of the tree).
+
 **Species classes say what the creature is** — kingdom-level (`Animal`, `Plant`, `Fungus`, `Construct`) and a **people** class
-composing `Personhood`, `Sentience` and `Temperament`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
+composing `Personhood`, `Sentience` and `Mind`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
 
 - ⭐ **The rename dissolves.** There is no flag to rename — two capabilities were folded into one boolean. A tiger composes
   `Sentience` without `Personhood`; every people composes both.
@@ -436,13 +506,95 @@ don't suffer it. suffering for them is something else"*). So `Sentience` is not 
 - ⚠ **what a construct suffers instead is undesigned** — the owner's *"something else"*. Named here, not invented.
 The construct composes `Sentience` (harming one is a deed the tropes read, not property damage alone) with its own suffering sources.
 
+### ⭐⭐ Model the image data now, build the pipeline later (2026-12-13) **[DECIDED — the owner]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
+
+The owner: *"we do want to start thinking about image assets. I agree we build the pipeline separately but I just want to make
+sure we're starting to model stuff we need for it with these architecture passes."*
+
+The species build rewrites every species row, and the image genealogy
+([image-provenance-slate](../platform/image-provenance-slate.md) § 9) hangs off exactly those rows. So the species work carries
+the genealogy's **data half**:
+
+- **`MediaAsset` gains `depicts`, a structured recipe, and the recipe's parent** — a recipe extends its parent like a row does
+  (subject facts · marks · pen · references · model settings); until pens are rows, the pen is a field on the recipe.
+- **The subject's facts are a read on the thing** — a species answers with its body, read off its capabilities.
+- **The projection carries `{ key, depicts }`** — an inherited image is never shown as the thing's own (an Extra: no picture, a
+  species chip).
+- **The shipped portraits get their recipes** in the new shape, from the preserved scripts (`recipes/2026-12-13/`); the new kit
+  species are painted as before and recorded the same way.
+
+**The pipeline stays its own build** (go-live #5): commission and approve through the engine, the provider key, the media store,
+pens as a document kind, the CMS card and set, the label shown.
+
+**Char-gen's lineage is not in this work** — the parents, the household, the gallery (the owner: *"we're not doing lineage
+yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can recognize, by familiarity and by the Discipline
+(§ *Identifying a creature*); the owner: *"that was also part of the species work … there's a discipline element to that too."*
+
+### ⭐ What this build adds to the body (2026-12-13) **[DECIDED — the owner]**
+
+✅ **Built** by the species build (!889, 2026-12) — [race.md](../../subsystems/race.md).
+
+- **Every sense is a channel of `Senses`** — vision, hearing, smell, touch, taste (one capability since the fold). The owner: *"touch and taste in would be
+  nice … we should handle all senses."* The five channels already exist ([senses.md](../../subsystems/senses.md) — `look`,
+  `listen`, `smell`, `feel`, `taste`, each a channel any thing can carry a detail for); what a species lacks today is **how
+  well its kind perceives on each**. taste absorbs today's `palate`; touch is new (how fine, how much cold, heat and pain it
+  registers — a construct registers damage without suffering it, § *A constructed person suffers*).
+- **Sizes for the six** that fall back to the human's.
+- **The anatomy the marks point at** — tails, horns, hooves, scales — so field marks and portraits read the body, not a guess.
+- **The promoted eight get rows now and their mechanics at promotion** — the breath gland, the ectotherm, night vision, the
+  construct's body — each when that people becomes playable.
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
-2. **The binomial renames** for elf, dwarf and halfling.
-3. **The playable seam:** what char-gen reads to know a species is playable, and how a promotion
-   happens (a row change).
-4. **Reconciling race.md's "without ranking"** with the owner's asymmetry.
+2. ~~**The binomial renames**~~ → elf **_Homo longaevus_** (was *eldarinus*), dwarf **_Homo robustus_** (was *khazadicus*), halfling **_Homo parvus_** (was *periannath*) — named for the body's one idea, never for where a people lives (that is culture). The owner, 2026-12-13: *"go with longaevus, robustus, parvus."*
+3. ~~**The playable seam**~~ → **the char-gen list stays the seam** — the `species:` list in char-gen's roster file (today kernel config beside the starting outfit, not a settings document — the survey corrected this); a promotion is one line there, decided by whoever holds that file (the executive, the PM at alpha). A species row carries no playable mark: the kit is one curated decision with one holder. The owner, 2026-12-13: *"keep the list."*
+4. ~~**Reconciling race.md's "without ranking"**~~ → rewritten as **diversity, not fairness** (race.md § *Why species differ*; the owner, 2026-12-13: *"yeah rewrite it that way"*): difference comes from the physics, never a modifier; a species may be better at a task and pays elsewhere; refused — an authored bonus, personality as biology, a reputation stat, a task closed to a species its body could do.
+
+## Reuse ledger for the plan
+
+Written with the species plan (retired at the species build's sweep, 2026-12-17; what shipped is [race.md](../../subsystems/race.md) § *The species decomposition*), 2026-12-13, from a code survey (paths verified at plan time). ✅ **Built** — kept as the design record.
+⚠ Two lines of this slate's own tables are corrected here: **`Production` is not a species capability** (taps already
+live on body modules — `produces:` on a `BodyModule`, read through `Body.producers()`; no species row states
+`production`), and **the living tree is NOT yet in the data** (four kingdom `Clade` rows exist; every intermediate
+Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
+
+| concept | what does it today | this build |
+|---|---|---|
+| a kind of body, as a singleton Idea a body cites | `platform/idea/species/Species.ts` — one class, ~45 fields | **decompose**: the base moves to `lib/species/Species`, capabilities beside it, classes in `platform/idea/species/` |
+| capability = a noun mixin + `MixinApi.has<X>`; class = what it is; absent is absent | the material decomposition — `lib/material/*`, `platform/idea/material/*`, `lint:material-classes` arms a–d | **reuse the pattern whole**, gate included (`lint:species-classes`) |
+| family defaults rows inherit | the abstract kind rows (`/stuff/idea/species/kind/*`, `extends:`) | **reuse**; a kind names its class, a row may name a subclass |
+| "is it a person" | `Species.sentient` + `SpeciesApi.isSentient` (11 callers, fails closed) | **replace** with `Personhood`; the flag and the static are deleted |
+| "does it have a mind" | `Species.mind` (`MindFeed[] \| null`, the `none` sentinel), `EquanimityMixin.hasMind` | **move** to `Mind` (`feeds`); `none` goes — a mindless kind's class composes no `Mind` |
+| "can it suffer" | nothing | **genuinely new** — `Sentience` (searched: sentien · suffer · welfare · cruel · pain) |
+| how a kind sleeps | `sleeps` + five sleep fields + `circadianBand` → `SleepHabit` | **move** to `Sleep`; `sleeps: false` goes |
+| sight · smell · taste | `visionProfile` (`Actor.getVisionProfile`) · `olfactoryProfile` (`Olfactory`, `Bonded`) · `palate` (`Palate`) | **move** to `Vision` · `Olfaction` · `Taste` |
+| hearing | one constant, `Sound.DEFAULT_HEARING_THRESHOLD_DB` (two readers) | **generalize**: the constant becomes the fallback of the hearing channel's profile in `Senses` |
+| touch | `TouchModality` / `Touch` bands; nothing about the feeler | **genuinely new** profile — the touch channel in `Senses` (searched: touch · tactile · feel · acuity) |
+| what a body smells of | `Species.smells` (`SmellModality`) | **move** to `Scent` |
+| the pets' dials | `handlingRange`, `biddability`, `feedingStyle` (`Handling`, `Bonded`, `HerdRegistry`) | **move** to `Handling` |
+| what it needs of a water | `habitat`, `habitatByStage`, `fitIn`, `toleranceIn` | **move** to `Habitat` |
+| what you take from it on its schedule | `produces:` on body modules (`Producing`) | **nothing** — already off the species |
+| what pays for its magic | `Species.pays` (no row states it; `lint:scaling` + the dossier read it) | **left on the base**; `Binding` is the bestiary's, not this build's |
+| a kind's own movement word | `movementVerbs` (alpha-places !870, in flight) | **place** on `Gait` when it merges |
+| a trait baseline | none; position decays to zero (`TraitPosition`), seeds are `claim` rows with `archetype` (`DispositionedMixin.seedTraitClaims`, `BehavedMixin.dispositions`) | **reuse** claim seeding for persons (`archetype: species`); **generalize** the estimator with a baseline for animals |
+| the tree's rungs | `Clade` (a `Zone` singleton; kingdoms only) and `Species.kingdom` (a path) | **generalize**: `Clade` gains a parent and the ranks below kingdom; `kingdom` becomes `clade` (the nearest rung) |
+| a name a viewer holds, possibly false | the belief store's `IDENTIFICATION` realm (`typeKnown`, `believedName`), `RECOGNITION` (`knownAs`) | **reuse** both; records gain how the name was learned |
+| what a viewer calls a thing | `Stuff.describeFor` → `RecognitionLogic` (`recognitionOf` → `renderForm`); `Stuff.presentationPhrase` rung 4 (the species) | **generalize** rung 4 to the viewer's rung; no second naming path |
+| the anonymous handle | `Stuff.handlePhrase()` (keyword → job → species → stem) | **cut** the species rung |
+| telling | `introduce` (`IntroduceController`, `SoulMixin.introduceSelf`, `BeliefStoreMixin.learnIdentityOf`), `social.autoIntroduce`, `Mobile.autoIntroduceOnArrival`, the `introduces` brain | **extend** to any living subject and to channels; one sink |
+| marking | `label` + `LabelledMixin` (Garment, `Plant`, arcana's items) | **widen** the host |
+| knowing creatures as a skill | Disciplines (`horticulture`, `stockmanship`), `AdvancementMixin`, derive-on-read bands | **reuse** — one new row, `natural-history` |
+| the reading that competence deepens | instrumentation's ladder (*competence resolves detail, never access*) | **reuse the rule**; identification is the eye rung of it |
+| an image's record | `MediaAsset` (`media_assets`: key, prompt, model, …), `tools/illustrate.ts` (`ILLUSTRATE_SKIP_IMAGE=1` backfill) | **extend** with `depicts`, a recipe and its parent |
+| an image on the wire | `StuffDetailRecord.illustration` (a key) via `DETAIL_FIELDS` | **extend** to `{ key, depicts }` |
+| the playable list | `config/char-gen.yaml` `species:` (`EmbodyController.loadConfig`) | **reuse** (the seam, per the owner) |
+| staging a state | `testharness` (`species`, `trait`, `mind`, `daylight-pin`, `clock-advance`) | **reuse**; one subcommand owed (a competence band) |
+
+**Genuinely new, in short:** `Sentience`, the hearing and touch profiles in `Senses`, the temperament field of `Mind`, field marks and folk
+names on the tree's rungs, the rung read itself, the known-by-sight list, `depicts` and the recipe.
 
 ## Open questions (for requirements)
 

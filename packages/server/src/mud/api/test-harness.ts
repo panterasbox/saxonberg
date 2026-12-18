@@ -36,6 +36,9 @@ import {
   type StandingHistoryReport,
   type PurgeReport,
   type MindReport,
+  type SoundReport,
+  type CompetenceReport,
+  type LightPinReport,
   type ReserveReport,
   type TraitReport,
   type DyingReport,
@@ -62,6 +65,9 @@ export type {
   StandingHistoryReport,
   PurgeReport,
   MindReport,
+  SoundReport,
+  CompetenceReport,
+  LightPinReport,
   ReserveReport,
   TraitReport,
   DyingReport,
@@ -266,6 +272,19 @@ export class TestHarnessApi {
   }
 
   /**
+   * ⭐ Make a sound of a chosen level beside a body (species W3): one sound
+   * event at `db`, heard by each hearer it reaches at or above that hearer's
+   * own threshold — an elf hears what a human does not. `body` as
+   * {@link bodyReport}'s; it is the sound's source and is not told.
+   */
+  @TestOnly('In a test world, make a sound with `testharness sound <dB> <words>`.')
+  public static emitSound(body: string, db: number, words: string): Promise<SoundReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'emitSound', () =>
+      logic().emitSound(body, db, words), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
    * ⭐ Stage a mind (mind W1): set its equanimity to a word's middle or a
    * percent, or — with no level — report it. `body` as {@link bodyReport}'s.
    */
@@ -273,6 +292,31 @@ export class TestHarnessApi {
   public static setMind(body: string, level: string | null): Promise<MindReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'setMind', () =>
       logic().setMind(body, level), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Stage a body's band in one Discipline (species W5): `claim` evidence
+   * at the run the band asks, as a dossier writes it at mint — the staged
+   * natural historian who names what a newcomer cannot. `body` as
+   * {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, stage a band with `testharness competence <body> <discipline> <band>`.')
+  public static stageCompetence(body: string, discipline: string, band: string): Promise<CompetenceReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageCompetence', () =>
+      logic().stageCompetence(body, discipline, band), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Pin the light band of the place a body stands in (species W5) —
+   * `null` releases it. Every viewer there reads that band; the lamps and
+   * the sky are untouched. `body` as {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, pin a place\'s light with `testharness light <band>`.')
+  public static pinLight(body: string, band: string | null): Promise<LightPinReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'pinLight', () =>
+      logic().pinLight(body, band), { acting: { system: 'test-harness' } },
     );
   }
 

@@ -12,10 +12,10 @@
 #
 # The path is the commons' because a silkworm is a fact about the world;
 # the file ships with the trade that rears it (the honeybee's precedent).
-extends: /stuff/idea/species/kind/animal
+extends: /stuff/idea/species/kind/insect
 data:
   # An insect holds no body heat of its own (idea-rows D10: physiology is
-  # the species'). It extends the animal kind, not the arthropod one,
+  # the species'). It extends the insect kind (an animal), not the arthropod one,
   # because it does not rest standing in half-hour torpors.
   thermalStrategy: ectotherm
   smells: [{ aroma: /base-library/aromas/living/animal/silkworm, strength: 10 }]
@@ -47,6 +47,3 @@ data:
   longDescription: >-
     A fat, pale grey caterpillar as long as a finger, its head rising and
     falling over a mulberry leaf with a sound like a page turning.
-  # ⭐ No mind (mind D2): a colony's worker and a reared silkworm feel no
-  # equanimity of their own, though they inherit the animal kind.
-  mind: none

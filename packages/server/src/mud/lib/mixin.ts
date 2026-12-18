@@ -106,6 +106,16 @@ export interface FieldMetaEntry {
   seed?: true;
 
   /**
+   * ⭐ **Phase 3 runs at mint even when the row states nothing** (species
+   * W4): `seed<Field>` is called with the host's own value of the field
+   * (its class initializer). For a seed whose history is partly what the
+   * host IS rather than only what its row says — a person's people's
+   * temperament rides `dispositions` this way, so every NPC person gets
+   * its seed whether or not the row authors a dossier. Requires `seed`.
+   */
+  seedWhenAbsent?: true;
+
+  /**
    * ⭐⭐ **Applied when the instance is MINTED, never pushed by go-live.**
    *
    * The hazard this names is value-bearing authored state. A row authors
@@ -444,6 +454,23 @@ export const Mixins = {
   Perception: 'PerceptionMixin',
   Tangible: 'TangibleMixin',
   Organism: 'OrganismMixin',
+  // ⭐ The species capabilities (species build, plan N2) — what a kind of
+  // body HAS, composed by the species classes; a consumer asks
+  // `MixinApi.has<X>(species)`, never the class (`lint:species-classes`).
+  Personhood: 'PersonhoodMixin',
+  Sentience: 'SentienceMixin',
+  Mind: 'MindMixin',
+  Senses: 'SensesMixin',
+  Sleep: 'SleepMixin',
+  Tractability: 'TractabilityMixin',
+  Habitat: 'HabitatMixin',
+  Physiology: 'PhysiologyMixin',
+  Phenology: 'PhenologyMixin',
+  NaturalWeapons: 'NaturalWeaponsMixin',
+  Gait: 'GaitMixin',
+  // ⭐ The twelfth: what of a node of the living tree a sense can read —
+  // composed by the species base and `Clade` (species W5, plan N5).
+  FieldMarked: 'FieldMarkedMixin',
   Vitals: 'VitalsMixin',
   // Dirt by kind on the layer an act reached — garments, bodies (per
   // part), floors, panes, pots. No clock: only an act soils (cleanliness).
@@ -615,6 +642,8 @@ export const Mixins = {
   Addressable: 'AddressableMixin',
   SkyExposed: 'SkyExposedMixin',
   Soul: 'SoulMixin',
+  // Introductions and pointing out (species review, 2026-12-17).
+  Acquaintance: 'AcquaintanceMixin',
   Contacts: 'ContactsMixin',
   NotifyPolicy: 'NotifyPolicyMixin',
   // What others may see about a person (privacy-holes D8).
@@ -1200,6 +1229,8 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
    * right kind of thing" tells nobody who to go and find.
    */
   OrganismMixin: "{} isn't a body you can measure",
+  // Only a creature's body perceives (`Actor` composes it): `point`'s subject.
+  SensorMixin: "{} isn't a creature",
   BehavedMixin: "{} has nothing to say",
   CastMixin: "{} is a role, not a person",
   PosturedMixin: "you can't change posture on {}",

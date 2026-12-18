@@ -8,7 +8,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ProducingMixin } from '../../husbandry/Producing';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import StructuralTissue from '../../../platform/idea/material/StructuralTissue';
 import { StuffApi } from '../../../api/stuff';

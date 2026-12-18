@@ -1,0 +1,5 @@
+# A body whose KIND has no sense of touch (species D8) — a shade. The same
+# words the organ gate (`requiresTouch`) says.
+facts: {}
+says: "You can't feel anything."
+topic: act.deed

@@ -10,12 +10,19 @@
  * without rewriting a row.
  *
  * For one axis:
- *   - **position** = signed Σ of `valence · decay(now − when)`, clamped to
+ *   - **position** = `baseline +` signed Σ of `valence · decay(now − when)`, clamped to
  *     `[-POSITION_LIMIT, +POSITION_LIMIT]` (the regard range, so
  *     compatibility maps cleanly). The sign picks the pole; the magnitude
  *     is how pronounced.
  *   - **mass** = Σ of `|valence| · decay(...)` — the accumulated evidence
  *     weight; drives the {@link TraitBand} lifecycle.
+ *
+ * ⭐ **The baseline is where the derivation starts** (species D10): the
+ * resting point a kind without personhood holds its members to. Evidence
+ * moves the position off it and decays back TO it, never to zero. It is
+ * not evidence, so it adds no mass — a placid breed is placid without
+ * having formed anything. `0` (the default) is the person's case: a
+ * people's leaning is a seeded claim row instead, and fades.
  *
  * **Entrenchment resists drift, emergently** (the resolved A3 decision):
  * because position is the *raw clamped sum*, an entrenched axis whose
@@ -87,15 +94,17 @@ export interface AxisEstimate {
 export class TraitPosition {
   /**
    * Fold one axis's evidence (already filtered to a single axis) into a
-   * current estimate. Empty evidence yields the neutral floor.
+   * current estimate. Empty evidence yields the baseline (the neutral
+   * floor when there is none).
    */
   public static deriveAxis(
     disposition: string,
     evidence: readonly DispositionEvidence[],
     now: number,
-    dials: TraitDials = DEFAULT_TRAIT_DIALS
+    dials: TraitDials = DEFAULT_TRAIT_DIALS,
+    baseline: number = 0
   ): AxisEstimate {
-    let sum = 0;
+    let sum = baseline;
     let mass = 0;
     for (const e of evidence) {
       const age = now - (e.when ?? now);
@@ -108,15 +117,18 @@ export class TraitPosition {
   }
 
   /**
-   * Derive every axis the evidence touches, sorted by axis key. Axes with
-   * no evidence are absent — the neutral/unformed floor is implicit.
+   * Derive every axis the evidence or a baseline touches, sorted by axis
+   * key. Axes with neither are absent — the neutral/unformed floor is
+   * implicit.
    */
   public static derive(
     evidence: readonly DispositionEvidence[],
     now: number,
-    dials: TraitDials = DEFAULT_TRAIT_DIALS
+    dials: TraitDials = DEFAULT_TRAIT_DIALS,
+    baselines: ReadonlyMap<string, number> = new Map()
   ): AxisEstimate[] {
     const byAxis = new Map<string, DispositionEvidence[]>();
+    for (const axis of baselines.keys()) byAxis.set(axis, []);
     for (const e of evidence) {
       const bucket = byAxis.get(e.disposition) ?? [];
       bucket.push(e);
@@ -125,7 +137,7 @@ export class TraitPosition {
     return [...byAxis.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([disposition, rows]) =>
-        TraitPosition.deriveAxis(disposition, rows, now, dials)
+        TraitPosition.deriveAxis(disposition, rows, now, dials, baselines.get(disposition) ?? 0)
       );
   }
 

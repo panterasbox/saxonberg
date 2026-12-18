@@ -2,6 +2,7 @@
 # confluence below the tide's reach, the wharf. Wants salt, wants slow
 # water, and is not there in winter.
 extends: /stuff/idea/species/kind/fish
+class: /platform/idea/species/AquaticAnimal
 data:
   smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 30 }]
   binomial: Chelon labrosus

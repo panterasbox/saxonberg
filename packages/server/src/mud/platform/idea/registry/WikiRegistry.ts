@@ -170,8 +170,19 @@ export default class WikiRegistry extends WikiRegistryBase {
   /** Cached namespace-zone singletons, keyed by namespace. */
   private zoneCache = new Map<string, WikiNamespaceZone | null>();
 
+  /**
+   * ⭐ The template-subject index (species D18, G14): a template path →
+   * the reference `wiki <ref>` opens its canonical article by, and the
+   * page's id. `null` until warmed. Kept current by every write below
+   * that can move a page's subject, slug or liveness, so the synchronous
+   * reader ({@link templatePageRef}) never queries.
+   */
+  private subjectIndex: Map<string, { id: string; ref: string }> | null = null;
+  private subjectIndexLoading: Promise<void> | null = null;
+
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.seedEditorsGroup();
+    await this.warmSubjectIndex().catch(reportColdIndex);
   }
 
   // ── Reads (ungated: the renderer resolves links + snippets) ──
@@ -221,6 +232,52 @@ export default class WikiRegistry extends WikiRegistryBase {
       'subject.ref': subject.ref,
     } as Record<string, unknown>);
     return rows.find((p) => !p.isDeleted()) ?? null;
+  }
+
+  /**
+   * ⭐ The reference `wiki <ref>` opens the canonical article about the
+   * template at `path` by — the bare slug in the default namespace,
+   * `<namespace>:<slug>` elsewhere — or `null` when no live page is about
+   * it. **Synchronous**, for a projection (the creature card's chip, G14):
+   * it reads the index this registry keeps, and a cold index answers
+   * `null` while it warms (it is warmed when the registry is stood).
+   */
+  public templatePageRef(path: string): string | null {
+    if (this.subjectIndex === null) {
+      void this.warmSubjectIndex().catch(reportColdIndex);
+      return null;
+    }
+    return this.subjectIndex.get(path)?.ref ?? null;
+  }
+
+  /** Load the template-subject index, once; a failed read leaves it cold and rejects. */
+  private warmSubjectIndex(): Promise<void> {
+    this.subjectIndexLoading ??= (async () => {
+      try {
+        const rows = await WikiPage.find<WikiPage>({
+          'subject.kind': 'template',
+        } as Record<string, unknown>);
+        const index = new Map<string, { id: string; ref: string }>();
+        for (const page of rows) {
+          const entry = indexEntryOf(page);
+          if (entry && !index.has(entry.path)) index.set(entry.path, entry.value);
+        }
+        this.subjectIndex = index;
+      } finally {
+        this.subjectIndexLoading = null;
+      }
+    })();
+    return this.subjectIndexLoading;
+  }
+
+  /** Re-index one page after a write (`gone` — it was purged). */
+  private reindexSubject(page: WikiPage, gone = false): void {
+    const index = this.subjectIndex;
+    if (index === null) return;
+    const id = page._id ?? '';
+    for (const [path, value] of index) if (value.id === id) index.delete(path);
+    const entry = gone ? null : indexEntryOf(page);
+    if (entry && !index.has(entry.path)) index.set(entry.path, entry.value);
   }
 
   /**
@@ -662,6 +719,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     page.createdBy = author;
     page.updatedBy = author;
     await page.save();
+    this.reindexSubject(page);
     await this.appendRevision(page, 'create', input.summary ?? '', true, null, undefined, author);
     return page;
   }
@@ -805,6 +863,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (old && !page.aliases.includes(old)) page.aliases.push(old);
     page.updatedBy = this.actorKey();
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -815,6 +874,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     page.deletedAt = Date.now();
     page.deletedBy = this.actorKey();
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -825,6 +885,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     page.deletedAt = null;
     page.deletedBy = null;
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -848,6 +909,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     const pageId = page._id ?? '';
     const removed = await WikiRevision.deleteForPage(pageId);
     await page.delete();
+    this.reindexSubject(page, true);
     // The tombstone. It carries no body — the body is what had to go —
     // and it is why `purge` is auditable rather than merely possible.
     const tomb = new WikiRevision();
@@ -897,6 +959,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (patch.spoilerLevel !== undefined) page.spoilerLevel = patch.spoilerLevel;
     page.updatedBy = this.actorKey();
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -1103,4 +1166,18 @@ export default class WikiRegistry extends WikiRegistryBase {
     await g.save();
   }
 
+}
+
+/** A template-subject index that would not load stays cold (the chip shows no link) — said, never swallowed. */
+function reportColdIndex(err: unknown): void {
+  console.error('wiki: the template-subject index could not be read', err);
+}
+
+/** A page's entry in the template-subject index, or `null` when it is not one. */
+function indexEntryOf(page: WikiPage): { path: string; value: { id: string; ref: string } } | null {
+  const subject = page.getSubject();
+  if (page.isDeleted() || subject?.kind !== 'template' || !subject.ref) return null;
+  const ns = page.getNamespace();
+  const ref = ns === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
+  return { path: subject.ref, value: { id: page._id ?? '', ref } };
 }

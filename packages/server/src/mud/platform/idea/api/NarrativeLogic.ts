@@ -243,6 +243,11 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
       const w = trait;
       const body = bodyOf(binding[w.to] ?? '');
       if (!body || !MixinApi.isDispositioned(body)) continue;
+      // ⭐ Only a body whose ledger key names it ALONE (species F1): a
+      // generic clone — a herd's head, an Extra — shares its row's
+      // identity, so its evidence would pool across every copy. Skipped.
+      const own = body.getDurableHandle();
+      if (own === null || own !== body.getIdentityPath()) continue;
       const valence = w.valence * factor;
       const position = await body.traitPosition(w.trait);
       if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) {

@@ -15,7 +15,7 @@ import requiresTaste from '../requiresTaste';
 import { Idea } from '../../../stuff/Idea';
 import Good from '../../../stuff/Good';
 import { OrganismMixin } from '../../../species/Organism';
-import Species from '../../../../platform/idea/species/Species';
+import Species from '../../../species/Species';
 import BodyPlan from '../../../../platform/idea/species/BodyPlan';
 import type { SenseChannel } from '../../../description/Perceiver';
 import {

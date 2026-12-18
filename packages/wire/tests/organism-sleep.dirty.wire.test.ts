@@ -71,7 +71,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-const CONSTRUCT = '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv';
+const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';
 const WHALE = '/trade/fishing/agent/sperm-whale';
 /** A mild night (the testbed's own air runs 5–12 °C): nobody here goes for the fire. */
 const MILD_K = 293;

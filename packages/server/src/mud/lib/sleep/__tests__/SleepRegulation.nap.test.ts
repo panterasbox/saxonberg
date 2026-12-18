@@ -23,7 +23,8 @@ import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { Creature } from '../../creature/Creature';
 import { NPC } from '../../npc/NPC';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import Condition from '../../../platform/idea/Condition';
 import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
@@ -126,7 +127,7 @@ describe('a nap — `sleep --for` (one-clock W5)', () => {
   });
 
   function species(): Species {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new Fauna());
     s.setCircadianBand('diurnal');
     s.setSleepNeed(8);
     s.setSleepBout(8);

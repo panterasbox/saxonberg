@@ -61,7 +61,7 @@ import { AppApi } from '@saxonberg/server/mud/api/app';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import { LarvalClock, AGE_END_DD, MOULT_SHARE } from './LarvalClock';
 
 export const REARING_MIXIN = 'RearingMixin';

@@ -2,12 +2,11 @@
 
 > **Status: PARTIAL** — the emote substrate shipped 2026-06 (`SoulMixin`,
 > the `Emote` row + grammar runner, `SoulCatalogue` + `SoulApi`, the
-> `expression` pack, the three dispatch paths) →
+> `expression` pack, the three dispatch paths; the dispatch reversal — the sigil decides — 2026-12-17) →
 > [emotes.md](../../subsystems/emotes.md); reactions shipped →
 > [reactions.md](../../subsystems/reactions.md)
 > ⭐ **Meaning (acts, manners, consent, witnesses):** [expressive-acts-slate](./expressive-acts-slate.md).
-> **Left:** ⭐ the dispatch reversal (no bare emote verbs; `;` = catalog,
-> `:` / bare `emote` = free-form, a miss refuses — § Reversal) · the Layer-2 client render toggle (`social.emote.render`
+> **Left:** the Layer-2 client render toggle (`social.emote.render`
 > honoured, per channel and per source) · ⭐ Layer 2b illustrated emotes and
 > the meme (an `illustration` per emote, hosted; the meme classification sets
 > the play frame; sent by verb only, never a picker; text art) · Layer 3 honorary / entitlement
@@ -187,7 +186,7 @@ trusting a denylist.
 
 *Shipped: `emote.yaml` → `EmoteController`; `:` / `;` prefixes via `detectEmotePrefix` in `msh`, falling back to free-form on a catalog miss → [emotes.md § Dispatch paths](../../subsystems/emotes.md) (b), (c).*
 
-### ⭐⭐⭐ Reversal: emotes leave the verb space; the sigil decides **[DECIDED 2026-11-08 — the owner]** — UNBUILT
+### ⭐⭐⭐ Reversal: emotes leave the verb space; the sigil decides **[DECIDED 2026-11-08 — the owner]** — BUILT 2026-12-17 (species build, MR !889) → [emotes.md § Dispatch paths](../../subsystems/emotes.md)
 
 The owner: *"I'm reconsidering … the whole emotes as their own verbs thing. I just think
 it's gonna create a little too much confusion with our actual active verb space."* And

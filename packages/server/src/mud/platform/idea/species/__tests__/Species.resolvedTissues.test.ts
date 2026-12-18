@@ -17,7 +17,7 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
-import Species from '../Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../BodyPlan';
 import { StuffApi } from '../../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';

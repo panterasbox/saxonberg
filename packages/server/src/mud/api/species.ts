@@ -21,7 +21,7 @@
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Organism } from '../lib/species/Organism';
 import type Clade from '../platform/idea/species/Clade';
-import type Species from '../platform/idea/species/Species';
+import type Species from '../lib/species/Species';
 import type { SpeciesDossier } from '@saxonberg/types';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
@@ -63,17 +63,10 @@ export class SpeciesApi {
   }
 
   /**
-   * Walk the species' template-path ancestors and return the first
-   * Clade whose `rank === 'kingdom'`. Returns `null` if no kingdom
-   * Clade is found in the chain (which means the species template was
-   * authored outside the canonical taxonomy, or no Clade at that rank
-   * is currently registered as a singleton).
-   *
-   * Walks the species' templatePath ancestors via
-   * `Template.ancestorPaths` and looks each one up via
-   * `findByTemplatePath`. Avoids needing a `parentClade` chain on the
-   * Clade class itself — kingdom-membership is a property of the
-   * template-tree position.
+   * The kingdom a body's species sits under: its `clade` rung's chain
+   * climbed by `parent` to the Clade whose `rank === 'kingdom'` (species
+   * D11). `null` when the species names no rung or the chain is not
+   * resident. The folder a species row sits in decides nothing.
    */
   public static getKingdom(o: Stuff & Organism): Clade | null {
     return logic().getKingdom(o);
@@ -114,24 +107,6 @@ export class SpeciesApi {
    */
   public static isAnimate(o: Stuff): boolean {
     return logic().isAnimate(o);
-  }
-
-  /**
-   * Sentient iff the Organism's species declares itself a self-aware
-   * moral person (`Species.isSentient`) — a beast is animate but not
-   * sentient; a rock is neither. Orthogonal to {@link isAnimate}.
-   *
-   * The load-bearing consumer is combat's three-case severity keying:
-   * killing a non-sentient target is a cull (the winning blow finishes
-   * it, no consent/blame), while a sentient target is only *defeated* by
-   * it — death is the separate, interruptible coup, and the attack
-   * carries consent + blame. Non-Organism Stuff is never sentient.
-   *
-   * ⭐ Fails CLOSED: a body citing a species whose row is not resident
-   * answers sentient (the scan sweep).
-   */
-  public static isSentient(o: Stuff): boolean {
-    return logic().isSentient(o);
   }
 
   /**

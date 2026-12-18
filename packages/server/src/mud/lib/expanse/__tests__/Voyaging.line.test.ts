@@ -18,7 +18,6 @@ import { MessageApi } from '../../../api/message';
 import { PersistableApi } from '../../../api/persistable';
 import { MixinApi } from '../../../api/mixin';
 import { AccountabilityApi } from '../../../api/accountability';
-import { SpeciesApi } from '../../../api/species';
 import { Quantity } from '../../quantity';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
@@ -257,7 +256,6 @@ describe('a ship on a river (river D18)', () => {
     vi.spyOn(MixinApi, 'isOrganism').mockReturnValue(false);
     vi.spyOn(MixinApi, 'isContainable').mockImplementation(((x: unknown) => x === swimmer) as never);
     vi.spyOn(MixinApi, 'isWaterPlace').mockReturnValue(true as never);
-    vi.spyOn(SpeciesApi, 'isSentient').mockReturnValue(true);
     (swimmer as unknown as { getContainer(): unknown }).getContainer = () => ({ depthNow: () => 3 });
     const rows: unknown[] = [];
     vi.spyOn(AccountabilityApi, 'record').mockImplementation((r) => void rows.push(r));

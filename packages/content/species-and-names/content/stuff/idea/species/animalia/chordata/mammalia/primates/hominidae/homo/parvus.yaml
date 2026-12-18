@@ -1,0 +1,44 @@
+# Homo parvus — fantasy halfling. Same biped anatomy as sapiens,
+# scaled small; vision and lifespan stay close to human (~150 years).
+# Quick, comfortable, fond of a good meal and a warm hole.
+extends: /stuff/idea/species/kind/hominid
+data:
+  illustration: species/parvus.png
+  binomial: Homo parvus
+  commonNames: ["halfling"]
+  # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
+  # would inherit. ⭐ The fiction — *small, fond of a good meal* — FALLS OUT of the
+  # arithmetic rather than being asserted: girth = √(mass/stature)
+  # = 6.02 against the human's 6.32, so this one is near-human girth at 60% of the height, which is exactly what separates a halfling from a gnome.
+  # ⚠ Paid for, deliberately: mass drives carry capacity, basal
+  # drain, thermal mass and the mass-scaled fist alike. Do not
+  # 'balance' the cost away — incomparability is the point.
+  adultMass: 38
+  stature: 1.05
+  vitalProfile:
+    coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
+    heartRate: { baseline: 70, survivableMin: 30, survivableMax: 220 }
+    respiratoryRate: { baseline: 16, survivableMin: 6, survivableMax: 40 }
+    bloodPressureSystolic: { baseline: 120, survivableMin: 70, survivableMax: 200 }
+    bloodPressureDiastolic: { baseline: 80, survivableMin: 40, survivableMax: 130 }
+    spo2: { baseline: 98, survivableMin: 70, survivableMax: 100 }
+    bloodVolume: { baseline: 5, survivableMin: 3.2, survivableMax: 5 }
+  # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
+  bloodGroups:
+    alleles: { A: 0.25, B: 0.15, O: 0.6 }
+    system: hominid
+  lifespanMax: 150
+  circadianBand: diurnal
+  longDescription: >-
+    A small, soft-cheeked figure barely waist-high to a tall folk, with
+    quick bright eyes, nimble bare feet, and the easy, well-fed comfort
+    of someone never far from a warm hearth.
+  nameBanks: [/species-and-names/name-banks/halfling]
+  facultyProfile: { depth: low, serenity: mid, composure: high }
+  temperament:
+    - { disposition: boldness, valence: -3 }
+    - { disposition: sociability, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: halfling-figure, words: "child-high with a grown face and bare broad feet", detail: figure }

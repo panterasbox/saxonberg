@@ -647,6 +647,29 @@ book (`bank book`, `house book`), `wallet beneficiary`. The credit seam is
 narrowed by `isAdvancing`); the NPC path credits nobody. See
 [credit.md](./credit.md).
 
+## `natural-history` (the species build, 2026-12)
+
+`/platform/idea/Discipline/knowledge/natural-history` (ISCED-F 0511,
+the knowledge kind) — **telling a living thing by its marks**. It is what
+GENERALIZES where familiarity cannot: a `FieldMark`'s `skill` is the band
+that reads it unaided, so a practised eye names a creature it has never met
+([race.md](./race.md) § *A creature is named to the rung you can tell*).
+One Discipline for now; botany, zoology and mycology `specialize` it when a
+trade needs the depth.
+
+**It grows by looking, and counts the attempt** (owner ruling 2026-12-16).
+`BeliefStoreMixin.noteSeen` — run in `PerceptionApi.observe`, never in a
+controller — exercises it once per kind per game day for every kind seen at
+`detail` that the viewer does not know by sight, **named or not**: at the
+resolving mark's band when the read went by skill, at `trivial` (the
+untrained grade) otherwise. Without the second half an untrained viewer
+could never start it — every unfamiliar kind's marks ask `novice`. A kind
+known by sight exercises nothing. `competence` shows it in the standard
+form once earned (G7 — no new sentence, no per-band note), and like every
+Discipline it **never fades on a clock** (G12).
+
+Staged by `testharness competence <body> natural-history <band>`.
+
 ## Disciplines the trade packs seeded
 
 The [trade-roster](../slates/trades/trade-roster-slate.md) gap report

@@ -23,7 +23,6 @@ import { SchedulerApi } from "../../../api/scheduler";
 import { ScheduleApi } from "../../../api/schedule";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
-import { SpeciesApi } from "../../../api/species";
 import { PartyApi } from "../../../api/party";
 import { PerceptionApi } from "../../../api/perception";
 import { ContainmentApi } from "../../../api/containment";
@@ -340,7 +339,7 @@ export class CombatLogic extends ApiLogic {
     const liveFoes = session
       .getStates()
       .filter((st) => !st.down && st.combatant !== actor);
-    if (liveFoes.length > 0 && !liveFoes.some((st) => safeIsSentient(st.combatant))) {
+    if (liveFoes.length > 0 && !liveFoes.some((st) => isPersonBody(st.combatant))) {
       CombatNarration.narrateYieldRefused(actor);
       return false;
     }
@@ -617,7 +616,8 @@ function naturalProfileConfig(): NaturalProfileConfig {
  */
 function naturalAttacksFor(actor: Stuff): readonly NaturalAttackSpec[] {
   if (MixinApi.isOrganism(actor)) {
-    const attacks = actor.getSpecies()?.getNaturalAttacks();
+    const species = actor.getSpecies();
+    const attacks = MixinApi.hasNaturalWeapons(species) ? species.getNaturalAttacks() : undefined;
     if (attacks && attacks.length > 0) return attacks;
   }
   if (MixinApi.isCombatant(actor)) {
@@ -688,9 +688,8 @@ function actorStrikeProfile(
  */
 function speciesAffords(actor: Stuff, gambitKey: string): boolean {
   if (!MixinApi.isOrganism(actor)) return false;
-  return (
-    actor.getSpecies()?.getAffordedGambits().includes(gambitKey) ?? false
-  );
+  const species = actor.getSpecies();
+  return MixinApi.hasNaturalWeapons(species) && species.getAffordedGambits().includes(gambitKey);
 }
 
 /** A natural-attack defender (a beast's claws — no weapon profile) keeps the
@@ -1161,12 +1160,12 @@ function openSessionImpl(
   const aState = deriveState(initiator);
   aState.side = safeSideOf(initiator);
   aState.competenceBand = bandFromOpts(initiator, opts);
-  if (safeIsSentient(initiator)) aState.contestBand = aState.competenceBand;
+  if (isPersonBody(initiator)) aState.contestBand = aState.competenceBand;
   aState.deliberateTarget = defender;
   const bState = deriveState(defender);
   bState.side = safeSideOf(defender);
   bState.competenceBand = bandFromOpts(defender, opts);
-  if (safeIsSentient(defender)) bState.contestBand = bState.competenceBand;
+  if (isPersonBody(defender)) bState.contestBand = bState.competenceBand;
   // Ambush — surprise DENIES the opening poise contest: an unaware defender
   // (struck from concealment they didn't perceive) starts broken/open,
   // arming the aggressor's free first exchange. Erode from full poise at
@@ -1254,7 +1253,7 @@ function joinImpl(
   const state = deriveState(joiner);
   state.side = safeSideOf(joiner);
   state.competenceBand = bandFromOpts(joiner, opts);
-  if (safeIsSentient(joiner)) state.contestBand = state.competenceBand;
+  if (isPersonBody(joiner)) state.contestBand = state.competenceBand;
   state.deliberateTarget = target;
   const hold = session.addParticipant(state);
   if (!SchedulerApi.start(hold).ok) {
@@ -1364,7 +1363,7 @@ function deriveState(combatant: Stuff & Engaged): CombatantState {
     // profile config lives; a sentient's is overwritten with the
     // snapshotted competence band by the caller (`bandFromOpts`).
     moraleSeen: null,
-    contestBand: safeIsSentient(combatant)
+    contestBand: isPersonBody(combatant)
       ? CompetenceBand.FLOOR
       : CompetenceBand.bandFor(
           NaturalAttack.difficultyFor(actorStrikeProfile(combatant)),
@@ -3485,7 +3484,7 @@ function moraleFor(
     session,
     {
       lethal: session.getTerms().isLethalAuthorized(),
-      sentient: safeIsSentient(self),
+      person: isPersonBody(self),
       foes: Math.max(1, foes.length),
       alliesDown,
       foeBand,
@@ -3524,7 +3523,7 @@ function onlookersOf(session: CombatSession, self: Stuff): number {
   for (const occ of room.getContents()) {
     if ((occ as Stuff) === self) continue;
     if (session.getState(occ as Stuff)) continue; // in the fight, not at it
-    if (!safeIsSentient(occ as Stuff)) continue;
+    if (!isPersonBody(occ as Stuff)) continue;
     // ⚠ `isDead()`, NOT `isAlive()`. `lifecycleState` defaults to the
     // empty string, so an unhydrated or unauthored body reads
     // not-*alive* while being perfectly present — `Organism.isLivingBody`
@@ -3906,7 +3905,7 @@ function handleDown(
     return;
   }
 
-  if (!safeIsSentient(victim)) {
+  if (!isPersonBody(victim)) {
     // The cull — a beast is finished by the winning blow.
     killImpl(victim, "slain", buildDeathRow(session, attacker, victim));
     endWith(session, "death", victim, attacker);
@@ -3999,7 +3998,7 @@ function checkVitalsResolution(session: CombatSession): void {
       if (
         killer &&
         termsFor(session, killer, s.combatant).isLethalAuthorized() &&
-        safeIsSentient(s.combatant)
+        isPersonBody(s.combatant)
       ) {
         beginCoup(session, killer, s.combatant);
       } else if (killer) {
@@ -5025,7 +5024,7 @@ function mayDeliverToImpl(
   for (const victim of splash) {
     if (victim === primary || victim === thrower) continue;
     // Non-sentients never gate — a thrown flask may soak the furniture.
-    if (!safeIsSentient(victim)) continue;
+    if (!isPersonBody(victim)) continue;
     const edge =
       graph?.edgeBetween(thrower, victim) ?? graph?.edgeBetween(victim, thrower);
     if (edge?.terms.consented === true) continue;
@@ -5034,20 +5033,19 @@ function mayDeliverToImpl(
   return { ok: true };
 }
 
-/** Sentience read, tolerant of a species not yet resolved. */
-function safeIsSentient(s: Stuff): boolean {
-  try {
-    return SpeciesApi.isSentient(s);
-  } catch {
-    return false;
-  }
+/**
+ * Is this combatant a PERSON (species D5)? The body answers, failing closed
+ * on a species it cites that is not resident; a non-organism is not.
+ */
+function isPersonBody(s: Stuff): boolean {
+  return MixinApi.isOrganism(s) && s.isPerson();
 }
 
 /** A death is unlawful — a crime — when a sentient person is killed under
  * lethal terms they did not consent to. */
 function isCrime(terms: CombatTerms, victim: Stuff): boolean {
   return (
-    terms.lethality === "lethal" && !terms.consented && safeIsSentient(victim)
+    terms.lethality === "lethal" && !terms.consented && isPersonBody(victim)
   );
 }
 
@@ -5082,7 +5080,7 @@ function recordEnding(
     lethality: terms.lethality,
     stopCondition: terms.stopCondition,
     consented: terms.consented,
-    sentient: safeIsSentient(other),
+    person: isPersonBody(other),
   });
 }
 
@@ -5094,7 +5092,7 @@ function recordOpening(
   defender: Stuff,
   terms: CombatTerms,
 ): void {
-  const sentient = safeIsSentient(defender);
+  const person = isPersonBody(defender);
   const initiatorId = durableIdOf(initiator);
   const opponentId = durableIdOf(defender);
   // Neither party is attributable → no opening row and no crime marker.
@@ -5110,10 +5108,10 @@ function recordOpening(
     lethality: terms.lethality,
     stopCondition: terms.stopCondition,
     consented: terms.consented,
-    sentient,
+    person,
   };
   noteAttribution({ ...base, kind: "opened" });
-  if (terms.lethality === "lethal" && sentient && !terms.consented) {
+  if (terms.lethality === "lethal" && person && !terms.consented) {
     noteAttribution({ ...base, kind: "violated" });
   }
 }
@@ -5162,7 +5160,7 @@ function buildDeathRow(
     lethality: terms.lethality,
     stopCondition: terms.stopCondition,
     consented: terms.consented,
-    sentient: safeIsSentient(victim),
+    person: isPersonBody(victim),
     formationPath,
     killerRole: safeRoleOf(killer),
     directedBy,

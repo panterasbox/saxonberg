@@ -48,3 +48,7 @@ data:
     A rangy grey wolf, all wire and hunger, its coat matted with the burrs
     of the deep wood. It moves low and certain, the way a thing moves when
     it has never once been the prey.
+  temperament:
+    - { disposition: boldness, valence: 30 }
+    - { disposition: sociability, valence: 30 }
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae

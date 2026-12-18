@@ -105,7 +105,7 @@ function template(
   classPath: string,
   data: Record<string, unknown> = {},
 ): Template {
-  return { path, class: classPath, data } as unknown as Template;
+  return { path, class: classPath, data, own: { data } } as unknown as Template;
 }
 
 beforeEach(() => {
@@ -183,6 +183,53 @@ describe('⭐ the template panel — what is this thing made of (12)', () => {
   it('infers the kind from a `/`-rooted reference', async () => {
     const out = await panel({ of: '/stuff/idea/material/oak' });
     expect(out).toContain('density');
+  });
+});
+
+describe('⭐ the subject\'s own picture and what it is (species D18)', () => {
+  beforeEach(() => {
+    vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Oak as never);
+  });
+
+  it('renders the illustration the subject\'s OWN row states', async () => {
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(
+      template('/stuff/idea/species/troll', '/platform/idea/species/Person', { illustration: 'species/trollius.png' }),
+    );
+    const nodes = await composition.render({ kind: 'template', of: '/stuff/idea/species/troll' }, [], ctx);
+    expect(nodes[0]).toEqual({ kind: 'tag', tag: 'image', attrs: { key: 'species/trollius.png' }, children: [] });
+  });
+
+  it('⛔ never one it inherits by `extends:` — an inherited image is not its own', async () => {
+    const inherited = {
+      path: '/stuff/idea/species/pilot',
+      class: '/platform/idea/species/Domesticate',
+      data: { illustration: 'species/lambret.png' },
+      own: { data: {} },
+    } as unknown as Template;
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(inherited);
+    const out = await panel({ kind: 'template', of: '/stuff/idea/species/pilot' });
+    expect(out).not.toContain('"tag":"image"');
+  });
+
+  it('says what the subject is — only the lines true of it', async () => {
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(
+      template('/stuff/idea/species/lambret', '/platform/idea/species/Domesticate'),
+    );
+    const real = MixinApi.hasMixin.bind(MixinApi);
+    vi.spyOn(MixinApi, 'hasMixin').mockImplementation(((c: never, name: string) =>
+      name === 'MindMixin' || name === 'SentienceMixin' ? true : real(c, name as never)) as never);
+    const out = await panel({ kind: 'template', of: '/stuff/idea/species/lambret' });
+    expect(out).toContain('has a mind · can suffer');
+    expect(out).not.toContain('a person');
+  });
+
+  it('a thing that is none of the three says none of them', async () => {
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(
+      template('/stuff/idea/material/oak', '/stuff/idea/material/Oak', OAK_DATA),
+    );
+    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    expect(out).not.toContain('has a mind');
+    expect(out).not.toContain('"tag":"image"');
   });
 });
 

@@ -10,7 +10,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import Livestock from '../agent/Livestock';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 let seq = 0;

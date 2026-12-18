@@ -29,7 +29,7 @@ import { MixinApi } from '../../api/mixin';
 import { PerceptionApi } from '../../api/perception';
 import { ContainmentApi } from '../../api/containment';
 import { MessageApi } from '../../api/message';
-import type { Soul } from '../social/Soul';
+import type { Acquaintance } from '../social/Acquaintance';
 import { Mml } from '../../api/mml';
 import { CommandApi, type CommandContributions } from '../../api/command';
 import type { DefaultAliasEntry } from '../shell/Alias';
@@ -616,7 +616,7 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      * (`social.autoIntroduce`) names themselves to a room that doesn't
      * already know them; any present opted-in occupant likewise
      * introduces to the newcomer. Real recognition via
-     * `SoulMixin.introduceSelf`. Best-effort — never breaks movement.
+     * `AcquaintanceMixin.introduceSelf`. Best-effort — never breaks movement.
      */
     autoIntroduceOnArrival(): void {
       const self = this as unknown as Stuff;
@@ -626,8 +626,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         (o) => o.stuffId !== self.stuffId,
       );
       if (others.length === 0) return;
-      const wants = (s: Stuff): s is Stuff & Soul =>
-        MixinApi.isSoul(s) &&
+      const wants = (s: Stuff): s is Stuff & Acquaintance =>
+        MixinApi.isAcquaintance(s) &&
         ShellApi.resolveSetting<boolean>(s, 'social.autoIntroduce') === true;
       try {
         // Mover introduces to the room (if anyone here doesn't know them).

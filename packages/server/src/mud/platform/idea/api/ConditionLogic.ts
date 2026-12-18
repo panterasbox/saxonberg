@@ -27,7 +27,6 @@ import { PersistableApi } from '../../../api/persistable';
 import { PlayerApi } from '../../../api/player';
 import { BankingApi } from '../../../api/banking';
 import { AccountabilityApi } from '../../../api/accountability';
-import { SpeciesApi } from '../../../api/species';
 import { SecurityApi } from '../../../api/security';
 import AccountabilityEvent, {
   type AccountabilityFields,
@@ -386,7 +385,7 @@ function shockWitnesses(dead: Stuff, killer: string | null): void {
   if (!MixinApi.isContainable(dead)) return;
   const place = dead.getContainer();
   if (!place || !MixinApi.isContainer(place)) return;
-  const person = MixinApi.isOrganism(dead) && (dead.getSpecies()?.isSentient() ?? false);
+  const person = MixinApi.isOrganism(dead) && dead.isPerson();
   const closeAt = dial(AppSettingKeys.mindCompanionRegard, 50);
   for (const w of place.getContents()) {
     if (w === dead || !MixinApi.isEquanimity(w)) continue;
@@ -1436,7 +1435,7 @@ function environmentalRow(host: Stuff): AccountabilityFields {
     killerFor: AccountabilityEvent.NOBODY,
     victimFor: AccountabilityEvent.partyForOf(host),
     consented: false,
-    sentient: SpeciesApi.isSentient(host),
+    person: MixinApi.isOrganism(host) && host.isPerson(),
   };
 }
 

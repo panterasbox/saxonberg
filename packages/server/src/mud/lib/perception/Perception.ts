@@ -44,6 +44,27 @@ import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import type { LightBand, VisibilityDetail, VisionProfile } from './Light';
+import { Sound } from './Sound';
+import type { SenseChannel } from '../description/Perceiver';
+import type { TouchAcuity } from '../species/Senses';
+
+/** A sense a verb asks for by name — `listen`, `smell`, `feel`, `taste`. */
+export type VerbSense = Exclude<SenseChannel, 'vision'>;
+
+/**
+ * May this body use a sense at all (species D8)? A refusal names its reason
+ * row (`reasons/sense/<reason>.yaml`): the body's KIND has no such channel.
+ * Whether its organ works is a separate gate (the verb's `requires*`
+ * validator over the body plan's sensorium).
+ */
+export type SenseAnswer =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: 'no-hearing' | 'no-smell' | 'no-touch' | 'no-taste';
+      facts: Record<string, string>;
+    };
+
 
 /**
  * Public shape provided by PerceptionMixin. Each seam returns the
@@ -80,6 +101,23 @@ export interface Perception {
    * shadow that reads the species template's vision parameters.
    */
   getVisionProfile(): VisionProfile | null;
+
+  /**
+   * The quietest level, dB, a sound may arrive at and be heard (species
+   * D8). Identity default: the human threshold
+   * (`Sound.DEFAULT_HEARING_THRESHOLD_DB`); a body reads its kind's
+   * hearing profile. Read by `listen` and by every audible arrival.
+   */
+  hearingThresholdDb(): number;
+
+  /** How fine this body's touch resolves (species D8). Identity default: `normal`. */
+  touchAcuity(): TouchAcuity;
+
+  /**
+   * May this body use `sense` at all — does its kind have the channel
+   * (species D8)? Identity default: yes.
+   */
+  senseAnswer(sense: VerbSense): SenseAnswer;
 }
 
 export function PerceptionMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -116,6 +154,21 @@ export function PerceptionMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     getVisionProfile(): VisionProfile | null {
       return null;
+    }
+
+    /** Identity default — the human threshold. A body reads its kind's. */
+    hearingThresholdDb(): number {
+      return Sound.DEFAULT_HEARING_THRESHOLD_DB;
+    }
+
+    /** Identity default — a human hand. A body reads its kind's. */
+    touchAcuity(): TouchAcuity {
+      return 'normal';
+    }
+
+    /** Identity default — every channel. A body answers for its kind. */
+    senseAnswer(_sense: VerbSense): SenseAnswer {
+      return { ok: true };
     }
   };
 }

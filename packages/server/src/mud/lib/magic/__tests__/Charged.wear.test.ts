@@ -25,7 +25,8 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { MessageApi } from '../../../api/message';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import Locale from '../../../platform/place/Locale';
 import { Template } from '../../stuff/Template';
 import { Character } from '../../character/Character';
@@ -95,10 +96,9 @@ async function installCatalogue(): Promise<void> {
 
 function makeWearer(): Wearer {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/wear-${n}`);
   const w = makeStuff(() => new Wearer());
   w.setSpecies(species);

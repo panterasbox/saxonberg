@@ -26,7 +26,7 @@ import Colony from '../thing/Colony';
 import HiveBox from '../thing/HiveBox';
 import Smoker from '../thing/Smoker';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';

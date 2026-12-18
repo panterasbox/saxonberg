@@ -65,12 +65,12 @@ import { MixinApi } from '../../api/mixin';
 import type { SoilSpec } from '../cleanliness/SoilSpec';
 import { TemplatePaths } from '../paths';
 import type { Stuff } from '../stuff/Stuff';
-import type Species from '../../platform/idea/species/Species';
+import type Species from '../species/Species';
 import type {
   TapSpec,
   TapClosedReason,
   TapWindowSpec,
-} from '../../platform/idea/species/Species';
+} from '../species/Species';
 import { CelestialApi } from '../../api/celestial';
 import { WeatherApi } from '../../api/weather';
 import { BiomeApi } from '../../api/biome';

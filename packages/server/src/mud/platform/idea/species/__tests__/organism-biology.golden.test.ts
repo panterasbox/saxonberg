@@ -29,7 +29,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from '
 import { fileURLToPath } from 'url';
 import { join } from 'path';
 import { parse } from 'yaml';
-import Species from '../Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../BodyPlan';
 import { StuffApi } from '../../../../api/stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
@@ -96,7 +96,8 @@ function contentIndex(): Map<string, Row> {
   return out;
 }
 
-const SPECIES_CLASS = '/platform/idea/species/Species';
+/** A species class — every class that extends the base (species W1). */
+const SPECIES_CLASS = /^\/platform\/idea\/species\/(Insect|Animal|Domesticate|AquaticAnimal|Person|ConstructedPerson|Spirit|Plant|Fungus)$/;
 
 interface Golden {
   plans: Record<string, unknown>;
@@ -172,7 +173,7 @@ function computeGolden(): Golden {
   const species = [...index.entries()]
     .map(([p, r]) => [p, effective(r)] as [string, Row])
     // ⭐ A kind is not a species (idea-rows): `kind/fish` states a plan now.
-    .filter(([, r]) => r.class === SPECIES_CLASS && (r as { abstract?: boolean }).abstract !== true && (r.data ?? {})._bodyPlanPath !== undefined);
+    .filter(([, r]) => SPECIES_CLASS.test(r.class ?? '') && (r as { abstract?: boolean }).abstract !== true && (r.data ?? {})._bodyPlanPath !== undefined);
   const planPaths = new Set<string>();
   for (const [, r] of species) {
     const p = r.data?._bodyPlanPath;

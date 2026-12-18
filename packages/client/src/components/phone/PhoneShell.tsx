@@ -201,7 +201,8 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   const here = live.find((c) => c.role === "here");
   const tray = live.filter((c) => c.minimized);
 
-  // Suggestions while typing: @names, #channels, :emotes.
+  // Suggestions while typing: @names, #channels, ;emotes (the catalog's
+  // words wear their sigil — a bare word is never an emote).
   const roster = useStore((s) => s.roster);
   const emotes = useStore((s) => s.emoteCatalogue);
   // #channels: the ones you have actually heard on, from the frames — by
@@ -226,8 +227,11 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
           .filter((h) => h.startsWith(word.toLowerCase()))
           .slice(0, 6);
       }
-      if (word.startsWith(":") && word.length > 1) {
-        return [...emotes.keys()].filter((v) => v.startsWith(word.slice(1))).slice(0, 6);
+      if (word.startsWith(";") && word.length > 1) {
+        return [...emotes.keys()]
+          .filter((v) => v.startsWith(word.slice(1)))
+          .map((v) => `;${v}`)
+          .slice(0, 6);
       }
       return [];
     },

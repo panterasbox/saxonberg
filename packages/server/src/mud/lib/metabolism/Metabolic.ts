@@ -59,7 +59,6 @@ import { BlendLabel } from './BlendLabel';
 import { DissolvedToxins } from './DissolvedToxins';
 import { AccountabilityApi } from '../../api/accountability';
 import AccountabilityEvent from '../accountability/AccountabilityEvent';
-import { SpeciesApi } from '../../api/species';
 import { MaterialApi } from '../../api/material';
 import { CraftingApi } from '../../api/crafting';
 import { AppApi } from '../../api/app';
@@ -1944,12 +1943,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       // path) and read as though the two were different keys.
       const victimId = AccountabilityEvent.partyIdOf(self);
       if (!victimId || victimId === maker) return;
-      let sentient = false;
-      try {
-        sentient = SpeciesApi.isSentient(self);
-      } catch {
-        sentient = false;
-      }
+      const person = MixinApi.isOrganism(self) && self.isPerson();
       AccountabilityApi.record({
         kind: 'harm',
         sessionId: sessionIdFor(self.stuffId),
@@ -1961,7 +1955,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         // payload, not a live Stuff to ask.
         victimFor: AccountabilityEvent.partyForOf(self),
         consented: false,
-        sentient,
+        person,
       });
     }
 

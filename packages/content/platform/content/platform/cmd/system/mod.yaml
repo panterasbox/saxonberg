@@ -206,8 +206,8 @@ subcommands:
       `--propose`, a hold is just a hold.
 
       **Lighter.** `--emote-only` holds them to emotes instead: catalog
-      emotes still work (`wave`, `dance`), and a manner must be a word from
-      the manner vocabulary (`dance happily` works; `dance` with any other
+      emotes still work (`;wave`, `;dance`), and a manner must be a word from
+      the manner vocabulary (`;dance happily` works; `;dance` with any other
       words is refused). Everything they would type — speech, channel posts,
       DMs, free-form `emote`, forum posts — is refused. Same targeting, same
       lengths, same record.

@@ -5,58 +5,59 @@
  * `parsed` result so the dispatcher runs the full match → assemble
  * → resolve → execute pipeline.
  *
- * One pre-tokenization hook lives here: `:`/`;` emote-prefix
- * detection. A message whose first non-whitespace char is `:` or `;`
- * AND whose next char begins a verb word (alpha / underscore — NOT
- * whitespace, NOT punctuation) is dispatched as an emote. The sigil
- * is stripped and the resulting `ParsedCommand` carries
- * `emotePrefixed: true` so the router can fall back to free-form
- * emote on a catalog miss.
+ * One pre-tokenization hook lives here: the emote sigils (the
+ * 2026-11-08 reversal, emotes-slate § "Reversal: emotes leave the verb
+ * space; the sigil decides"). One meaning per sigil, no guessing:
  *
- * The prefix is shorthand for `wave iffy` / `emote ...` — the
- * primary use case is in channel context (`chat foo ;wave iffy`),
- * which is handled by `ChatPostController` rather than at the top
- * level; the top-level prefix still works for muscle memory.
+ * - `;word …` (and `emote ;word …`) names a CATALOG emote. The sigil is
+ *   stripped and the `ParsedCommand` carries `emotePrefixed: true`; the
+ *   router dispatches it as an emote before any verb is matched, and a
+ *   miss refuses — never a silent fall to free text.
+ * - `:text` (and `emote :text`) is FREE-FORM, word for word: it parses
+ *   as `emote text`.
  *
- * `chat foo :)` and similar ASCII-smiley patterns are NOT
- * mis-dispatched: the detection requires the next char to begin a
- * verb word.
+ * A bare word is never an emote: `smile` is whatever the verb space says.
+ * The sigil must be followed by a word character (alpha / underscore), so
+ * `:)` and `: hi` are not emotes.
  */
 
 import { CommandLineApi } from '../../../api/command-line';
-import type { Parser, ParseResult } from '../../../api/command';
+import type { Parser, ParserContext, ParseResult } from '../../../api/command';
+
+/** A sigil line: an optional `emote `, then `;` or `:` before a word. */
+const SIGIL_LINE = /^\s*(?:emote\s+)?([:;])(?=[A-Za-z_])/;
 
 /**
- * True when `s` starts with `:` or `;` followed by a verb-starting
- * character. Whitespace, punctuation, or end-of-input after the
- * sigil all reject the dispatch.
+ * True when `s` is an emote sigil line — `;word`, `:text`, or either
+ * after `emote `. Whitespace, punctuation, or end-of-input after the
+ * sigil all reject it.
  */
 // eslint-disable-next-line no-restricted-syntax -- documented exception: test-only export (white-box parser test); the msh Parser below uses it internally. See architecture.md § sanctioned-exception registry.
 export function detectEmotePrefix(s: string): boolean {
-  const trimmed = s.replace(/^[\s]+/, '');
-  if (trimmed.length < 2) return false;
-  const first = trimmed.charAt(0);
-  if (first !== ':' && first !== ';') return false;
-  const second = trimmed.charAt(1);
-  return /[A-Za-z_]/.test(second);
+  return SIGIL_LINE.test(s);
 }
 
 /**
- * Strip a leading `:`/`;` sigil from a message that has already been
- * detected as emote-prefixed. Returns the message with the sigil
- * removed (along with any leading whitespace before it).
+ * The command a sigil line stands for: `;wave iffy` → `wave iffy` (a
+ * catalog emote, flagged by the parser); `:grins.` → `emote grins.` (free
+ * form). Anything else comes back unchanged.
  */
 // eslint-disable-next-line no-restricted-syntax -- documented exception: test-only export (white-box parser test); the msh Parser below uses it internally. See architecture.md § sanctioned-exception registry.
 export function stripEmotePrefix(s: string): string {
-  return s.replace(/^[\s]*[:;]/, '');
+  const m = SIGIL_LINE.exec(s);
+  if (!m) return s;
+  const rest = s.slice(m[0].length);
+  return m[1] === ':' ? `emote ${rest}` : rest;
 }
 
-const msh: Parser = {
+// `satisfies`, not a `Parser` annotation: msh is synchronous and reads no
+// context, so a caller re-parsing a line (an alias body) calls it directly.
+const msh = {
   name: 'msh',
 
-  parse(text, _context): ParseResult {
-    const prefixed = detectEmotePrefix(text);
-    const cleaned = prefixed ? stripEmotePrefix(text) : text;
+  parse(text: string, _context?: ParserContext): ParseResult {
+    const catalog = SIGIL_LINE.exec(text)?.[1] === ';';
+    const cleaned = stripEmotePrefix(text);
 
     let pipeline;
     try {
@@ -71,11 +72,11 @@ const msh: Parser = {
     if (!parsed || !parsed.verb) {
       return { error: 'No command entered' };
     }
-    if (prefixed) {
+    if (catalog) {
       parsed.emotePrefixed = true;
     }
     return { parsed };
   },
-};
+} satisfies Parser;
 
 export default msh;

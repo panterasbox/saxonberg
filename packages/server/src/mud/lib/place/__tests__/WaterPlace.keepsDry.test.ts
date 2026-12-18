@@ -16,7 +16,7 @@ import Good from '../../stuff/Good';
 import Wood from '../../../platform/idea/material/Wood';
 import type Material from '../../material/Material';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { WetMixin } from '../../wetness/Wet';
 import { ContainableMixin } from '../../spatial/Containable';

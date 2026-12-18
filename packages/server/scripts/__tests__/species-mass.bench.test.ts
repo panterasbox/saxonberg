@@ -40,7 +40,7 @@ import {
 } from "../../src/mud/lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../src/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { Character } from "../../src/mud/lib/character/Character";
-import Species from "../../src/mud/platform/idea/species/Species";
+import Species from "../../src/mud/lib/species/Species";
 import BodyPlan from "../../src/mud/platform/idea/species/BodyPlan";
 import { NaturalAttack } from "../../src/mud/lib/combat/NaturalAttack";
 import { StuffApi } from "../../src/mud/api/stuff";
@@ -72,7 +72,7 @@ function readData(file: string): Record<string, unknown> {
   return doc.data ?? {};
 }
 
-/** The ten playable species, read off the char-gen roster, not a list here. */
+/** The playable species, read off the char-gen roster, not a list here. */
 function playable(): Authored[] {
   const roster = YAML.parse(readFileSync(CHARGEN, "utf-8")) as {
     species?: Array<{ key: string; path: string }>;
@@ -82,7 +82,7 @@ function playable(): Authored[] {
     const data = readData(join(HOMO, `${leaf}.yaml`));
     return {
       key: entry.key,
-      baseMass: Number(data.baseMass ?? 0),
+      baseMass: Number(data.adultMass ?? 0),
       stature: Number(data.stature ?? 0),
     };
   });
@@ -192,8 +192,8 @@ describe("shipped species — the size table through the real readers", () => {
     // The one balance cliff the size table could have walked off:
     // `combat.natural.largeBodyMassKg` is 150, and above it a hint-less
     // natural attack stops being the neutral quadruple and starts
-    // deriving an effective-limb profile — i.e. ogre reach. The
-    // dragonborn is the closest at 125, deliberately.
+    // deriving an effective-limb profile — i.e. ogre reach. The troll
+    // is the closest at 145 (species W2), deliberately.
     let i = 0;
     for (const row of playable()) {
       const species = speciesOf(row, `-lb-${i++}`);

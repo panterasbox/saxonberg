@@ -15,7 +15,8 @@ import { standShippedConditions } from '../../vitals/__tests__/conditions';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import { Character } from '../../character/Character';
 import { Quantity } from '../../quantity';
@@ -31,12 +32,11 @@ let seq = 0;
 
 function makeCaster(caster = true): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   if (caster) {
     species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
     species.setInnateMixins(['CasterMixin']);
   }
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/mana-potion-${n}`);
   const c = makeStuff(() => new TestCharacter());
   c.setSpecies(species);

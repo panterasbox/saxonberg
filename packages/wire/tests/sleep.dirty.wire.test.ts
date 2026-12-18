@@ -58,7 +58,7 @@ const HEADSET = '/stuff/thing/gear/headset';
 const MAIL = '/stuff/thing/armor/mail-hauberk';
 const BEDROLL = '/stuff/thing/gear/bedroll';
 const NIGHTSHIRT = '/stuff/thing/clothes/nightshirt';
-const CONSTRUCT = '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv';
+const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';
 
 let wiz: Session;
 const opened: Session[] = [];
@@ -502,7 +502,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     const kit = await person('kit', HALL);
     const sp = await say(wiz, `testharness species ${kit.handle} ${CONSTRUCT}`);
     log('18', sp);
-    expect(sp).toMatch(/mk-iv|tutor/i);
+    expect(sp).toMatch(/constructa|constructed|tutor/i);
     await hours(18, kit.s);
     expect((await row(kit.s)).sleepiness).toBeUndefined();
     expect(await say(kit.s, 'sleep')).toMatch(/You do not sleep\./);

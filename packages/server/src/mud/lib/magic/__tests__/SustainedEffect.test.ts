@@ -10,7 +10,7 @@ import "../../../../test-bootstrap";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Character } from "../../character/Character";
-import Species from "../../../platform/idea/species/Species";
+import Species from "../../species/Species";
 import Good from "../../stuff/Good";
 import { LightSourceMixin } from "../../perception/LightSource";
 import { StuffApi } from "../../../api/stuff";

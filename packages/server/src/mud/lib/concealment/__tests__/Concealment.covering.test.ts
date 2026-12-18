@@ -24,7 +24,7 @@ import { ContainableMixin } from '../../spatial/Containable';
 import Good from '../../stuff/Good';
 import { Construction } from '../../material/Construction';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { StuffApi } from '../../../api/stuff';
 import {

@@ -57,10 +57,9 @@ export interface Command {
   /** Ordered argument list. */
   args: Arg[];
   /**
-   * True when the source statement led with a `;` / `:` emote sigil
-   * (line-start of the first statement only). Carried so the
-   * interpreter can route a catalog miss to free-form emote exactly as
-   * `msh` does. Absent for ordinary commands.
+   * True when the source statement named a catalog emote by its `;`
+   * sigil (line-start of the first statement only), exactly as `msh`
+   * flags it. Absent for ordinary commands.
    */
   emotePrefixed?: boolean;
 }

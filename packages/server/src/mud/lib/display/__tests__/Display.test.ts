@@ -47,7 +47,7 @@ import { NamedMixin } from '../../description/Named';
 import { OrganismMixin } from '../../species/Organism';
 import { ContainerMixin } from '../../spatial/Container';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import AetherImplant from '../../../platform/thing/AetherImplant';
 import type { FieldMeta } from '../../mixin';
 import type { Stuff } from '../../stuff/Stuff';

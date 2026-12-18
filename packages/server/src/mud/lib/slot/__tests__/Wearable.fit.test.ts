@@ -17,7 +17,7 @@ import Good from '../../stuff/Good';
 import Fiber from '../../../platform/idea/material/Fiber';
 import { Construction } from '../../material/Construction';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { Quantity } from '../../quantity';
 import { StuffApi } from '../../../api/stuff';

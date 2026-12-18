@@ -13,7 +13,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect } from 'vitest';
 import { HazardDelivery } from '../HazardDelivery';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import {
   makeStuff,

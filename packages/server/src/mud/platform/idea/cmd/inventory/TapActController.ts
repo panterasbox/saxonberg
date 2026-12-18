@@ -48,7 +48,7 @@ import type {
   TapPlan,
   TapRefusal,
 } from '../../../../lib/husbandry/Producing';
-import type { TapClosedReason } from '../../../../platform/idea/species/Species';
+import type { TapClosedReason } from '../../../../lib/species/Species';
 import { MixinApi } from '../../../../api/mixin';
 import { Mml } from '../../../../api/mml';
 

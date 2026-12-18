@@ -44,7 +44,7 @@ import type SeaWarren from './SeaWarren';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
-import type { WaterState } from '@saxonberg/server/mud/platform/idea/species/Species';
+import type { WaterState } from '@saxonberg/server/mud/lib/species/Habitat';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';

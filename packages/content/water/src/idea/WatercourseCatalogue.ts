@@ -106,10 +106,7 @@ import Watercourse, {
   type WatercourseChemistry,
   type WatercourseSite,
 } from './Watercourse';
-import {
-  WATER_PARAMETERS,
-  type WaterState,
-} from '@saxonberg/server/mud/platform/idea/species/Species';
+import { WATER_PARAMETERS, type WaterState } from '@saxonberg/server/mud/lib/species/Habitat';
 
 /**
  * The catalogue singleton's own template path. Its row ships with this

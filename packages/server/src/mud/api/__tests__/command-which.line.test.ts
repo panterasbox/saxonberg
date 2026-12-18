@@ -20,7 +20,7 @@ import { HasLineMixin } from '../../lib/augmentation/HasLine';
 import { AetherHostMixin } from '../../lib/augmentation/AetherHost';
 import { CredentialWalletMixin } from '../../lib/credential/CredentialWallet';
 import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import Location from '../../lib/place/Location';
 import Good from '../../platform/thing/Good';

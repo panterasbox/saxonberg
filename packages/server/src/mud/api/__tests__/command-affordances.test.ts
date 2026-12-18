@@ -37,7 +37,7 @@ import { OrganismMixin } from '../../lib/species/Organism';
 import { SplittableMixin } from '../../lib/ground/Splittable';
 import { ContainmentApi } from '../containment';
 import Clade from '../../platform/idea/species/Clade';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import { StuffApi } from '../stuff';
 import {
@@ -70,7 +70,7 @@ function animalSpecies(): Species {
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
   stampTemplatePathForTest(s, `/stuff/idea/species/animalia/aff-${seq}`);
-  s.setKingdom('/stuff/idea/species/animalia');
+  s.setClade('/stuff/idea/species/animalia');
   s.setBodyPlan(plan);
   return s;
 }

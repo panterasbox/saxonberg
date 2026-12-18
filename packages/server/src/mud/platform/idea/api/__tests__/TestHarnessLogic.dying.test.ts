@@ -13,7 +13,7 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../../../lib/creature/Creature';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import Good from '../../../../lib/stuff/Good';
 import { ContainerMixin } from '../../../../lib/spatial/Container';

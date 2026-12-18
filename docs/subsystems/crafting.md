@@ -839,7 +839,7 @@ the present on-shift maker.
   these follow `order`.
 - **`butcher`** (trade-cooking) — take a dead animal apart. Gated
   on a reachable `constructionForm: 'bladed'` implement, refused on a
-  sentient corpse, and the cuts carry the carcass's AGE (see
+  person's corpse, and the cuts carry the carcass's AGE (see
   [spoilage.md](./spoilage.md)).
 
 ⭐⭐ **One verb, one station, and the class name predicts its surface.** The

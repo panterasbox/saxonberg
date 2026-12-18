@@ -6,6 +6,7 @@ extends: /world/testbed/agent/unseated-dressed
 data:
   name: Hobb
   pronouns: he
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius
   keywords: [hobb, porter, ragged, person]
   shortDescription: ragged porter
   longDescription: |

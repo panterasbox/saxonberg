@@ -130,6 +130,12 @@ hooves, horns; hearing, touch and taste; a body's own smell).
 
 ## 9. ⭐⭐⭐ The kind and the individual — the image genealogy (2026-12-13) **[DECIDED — the owner: *"yeah let's get this written down"*]**
 
+✅ **The data half is built** (species build, !889, 2026-12): `MediaAsset.depicts` · `recipe` (`ImageRecipe`, resolved
+parent-first, never flattened) · `recipeParent`; the projection `{ key, depicts }`; no species fallback — a creature with no
+picture of its own shows a chip to the nearest rung with a wiki page; the fourteen species plates backfilled. See
+[media.md](../../subsystems/media.md). **Still open here:** prompt composition from a recipe, the pen rows, individuals'
+portraits drawn from their species plate, commissioning (go-live #5).
+
 Raised by Dave's lambret: the owner wants **two portraits** — one for the species (*not* Deco) and one for **Pilot** himself (Deco,
 since he comes with the bar's pack) — *"but we need the portraitures to stay consistent so the species and Pilot match. this
 applies to pretty much all NPCs in the game."* Tested: Pilot painted in Deco **from the Audubon species plate as a reference image**

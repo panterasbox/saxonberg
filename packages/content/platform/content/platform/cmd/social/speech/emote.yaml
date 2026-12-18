@@ -6,12 +6,13 @@ description: "Free-form emote — perform any expressive act in your own prose"
 help: |
   Perform an action in your own words. Whatever you type is shown to
   the room prefixed with your name, so `emote grins and tips a hat`
-  reads to others as "Bob grins and tips a hat." Reach for it when no
-  built-in social verb captures what you want to express.
+  reads to others as "Bob grins and tips a hat." `:grins and tips a
+  hat` is the same thing, shorter.
 
-  This is the free-form escape hatch. For the curated, grammar-aware
-  emotes (with targets and emoji), use the `soul` verbs like `;wave`
-  or `nod` directly.
+  The emote catalog's words wear a `;`: `;wave`, `;bow iffy`, `;smile
+  evilly` (or `emote ;wave`). A bare `wave` is not an emote — if you
+  want it to be, `alias wave ;wave`. `soul search <word>` finds an
+  emote, and `soul list` shows them all.
 validators:
   - /lib/command/validators/requiresAnimate
   # Out cold, you say nothing (found by the underwater browser walk).

@@ -66,7 +66,8 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { CirculationWarren } from '@saxonberg/server/mud/lib/place/CirculationWarren';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
-import Species, { FEEDER_KINDS } from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import { FEEDER_KINDS } from '@saxonberg/server/mud/lib/species/Tractability';
 import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
 import Field from '@saxonberg/content-trade-farming/src/thing/Field';
 // ⚠ A cycle (the book imports the register), safe because the book is
@@ -756,7 +757,7 @@ export default class HerdRegistry extends RegistrarMixin(Idea) {
       const now = this.nowSeconds() ?? herd.founded;
       const meanAge = herd.foundingMeanAgeDays + Math.max(0, (now - herd.founded) / SECONDS_PER_GAME_DAY);
       const each = species?.dryMatterIntakeKgPerDay(meanAge) ?? 0;
-      const kinds = (species?.getFeedingStyles() ?? []).filter((k) =>
+      const kinds = ((MixinApi.hasTractability(species) ? species.getFeedingStyles() : null) ?? []).filter((k) =>
         (FEEDER_KINDS as readonly string[]).includes(k),
       );
       to.setGrazer(herdId, {

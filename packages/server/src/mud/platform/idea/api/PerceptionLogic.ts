@@ -7,7 +7,7 @@ import { NavigationApi } from '../../../api/navigation';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Slotted } from '../../../lib/slot/Slotted';
 import type { Attired } from '../../../lib/slot/Attired';
@@ -300,6 +300,9 @@ export class PerceptionLogic extends ApiLogic {
       MixinApi.isAdvancing(actor)
         ? actor.warmCompetenceDigest().catch(() => undefined)
         : Promise.resolve(),
+      // ⭐ What everyone knows by sight (species W5): the rung read is sync,
+      // so the realm's list must stand before the first look names anyone.
+      Stuff._recognitionFace()?.warmRungRead().catch(() => undefined) ?? Promise.resolve(),
     ]);
     awarenessBandCache.set(actor.stuffId, band);
   }
@@ -1457,6 +1460,10 @@ async function observePlace(
     : MixinApi.isPerceiver(viewer)
       ? viewer.learnSurroundings(place, seen)
       : [];
+  // ⭐ What the living things in view taught the viewer (species W5, D14):
+  // an encounter with each kind seen closely, natural history exercised on
+  // one told apart by its marks. Nothing in the dark.
+  if (!dark && MixinApi.isBeliefStore(viewer)) await viewer.noteSeen(seen);
   // Passive hints (honest fog): the full contents + every exit (hidden
   // ones included), narrowed to the close-but-unperceived. Nothing is
   // nearly seen in a place too dark to describe.
@@ -1485,6 +1492,8 @@ async function observeThing(viewer: Stuff, target: Stuff): Promise<Observation> 
   // coalescing stranger-record write the room listing makes).
   if (MixinApi.isOrganism(target) && MixinApi.isBeliefStore(viewer)) {
     viewer.learnIdentityOf(target, null);
+    // ⭐ …and what its kind taught them (species W5, D14).
+    await viewer.noteSeen([target]);
   }
   if (!MixinApi.isContainer(target)) return emptyObservation();
   // What it visibly holds is read FIRST: the close look below may turn

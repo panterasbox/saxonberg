@@ -53,14 +53,14 @@ next producer reintroducing it.
 
 Four row **kinds** (the closed `AccountabilityKind` vocabulary):
 
-- `opened` — a fight began: initiator, opponent, terms, consent, sentience.
+- `opened` — a fight began: initiator, opponent, terms, consent, personhood (the row field `person`; `sentient` until the species build, 2026-12 — the collection wipes).
 - `violated` — the crime marker: lethal terms **imposed** on a
-  non-consenting sentient (a standalone signal a future bounty consumer
+  non-consenting person (a standalone signal a future bounty consumer
   reads).
 - `death` — a combatant was killed: victim, killer, and the terms in force.
 - `harm` — a non-combat harm landed (a sprung player-trap): actor, victim,
   consent (non-consented by default — a snare is never agreed to),
-  sentience. This is the one field-level addition; the combat-specific
+  personhood. This is the one field-level addition; the combat-specific
   `lethality`/`stopCondition` are **optional** (harmless defaults on a
   `harm` row).
 
@@ -71,9 +71,9 @@ replays a victim's rows, takes the **earliest terminal row** (`death` or
 `harm` — the `ProvenanceApi.authorOf` earliest-row rule), and computes
 `crime` by branching on that row's `kind`:
 
-- `death` → `lethality === 'lethal' && !consented && sentient` — the
+- `death` → `lethality === 'lethal' && !consented && person` — the
   **unchanged** combat rule (this is why the migration is byte-identical).
-- `harm` → `!consented && sentient` — harm to a non-consenting sentient
+- `harm` → `!consented && person` — harm to a non-consenting person
   (there is no "lethal terms" concept for a snare).
 
 Re-legislating what counts as a crime re-scores history without rewriting a
@@ -119,8 +119,8 @@ is what makes this two fields rather than a parallel ledger:
 | the subject is | `killer`/`victim` carries | `killerFor`/`victimFor` |
 |---|---|---|
 | **`Cast`** — a person who also belongs to something | the person | the institution |
-| **sentient `Extra`** — a role | the role's own row | the institution, the only attribution it has |
-| **non-sentient `Extra`** — a wolf | the row path (*"a wolf"* is the honest unit) | `NOBODY` |
+| **person `Extra`** — a role | the role's own row | the institution, the only attribution it has |
+| **an animal** — a wolf | the row path (*"a wolf"* is the honest unit) | `NOBODY` |
 
 ⭐⭐ **And the two are gated differently. That asymmetry is the design.**
 `killerFor` is **crime-gated**, exactly like `commandResponsible` —
@@ -157,7 +157,7 @@ The gated pair (`api/accountability.ts` forwarding shell +
   was a claim nobody in the game could check; `chronicle <a body of
   people>` is the reader ([chronicle.md](./chronicle.md)).
 
-Actor / consent / sentience ride in the row fields (durable **identity**
+Actor / consent / personhood ride in the row fields (durable **identity**
 paths), set by the **producer that knows them** — never inferred in the
 ledger.
 

@@ -11,7 +11,9 @@ import { CommandApi } from '../command';
 import { CommandDefinition } from '../../lib/command/CommandDefinition';
 import Good from '../../lib/stuff/Good';
 import { TurnableMixin } from '../../lib/craft/Turnable';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { OrganismMixin } from '../../lib/species/Organism';
+import Species from '../../lib/species/Species';
 import type { MixinConstructor } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
@@ -52,11 +54,17 @@ function GatedTurnMixin<T extends MixinConstructor<Stuff>>(Base: T) {
 }
 class GatedTurner extends GatedTurnMixin(Good) {}
 /** The same mixin, conferred: a thing that answers while it is buffed counts. */
-class ConferredTurner extends GatedTurnMixin(Good) {
-  /** Conferred through the species leg (the one innate mechanism). */
-  public getSpecies(): { getInnateMixins(): readonly string[] } {
-    return { getInnateMixins: () => ['GatedTurnTestMixin'] };
-  }
+class ConferredTurner extends OrganismMixin(GatedTurnMixin(Good)) {}
+/** Conferred through the species leg (the one innate mechanism): a real species row. */
+function conferredTurner(): ConferredTurner {
+  const t = makeStuff(() => new ConferredTurner());
+  makeStuffAtPath(() => {
+    const s = new Species();
+    s.setInnateMixins(['GatedTurnTestMixin']);
+    return s;
+  }, '/stuff/idea/species/_test/gated-turner');
+  t._speciesPath = '/stuff/idea/species/_test/gated-turner';
+  return t;
 }
 
 beforeAll(async () => {
@@ -81,7 +89,7 @@ describe('requires: affords', () => {
 
   it('⭐ conferred, it offers it', async () => {
     const check = await slotCheck('[affords]');
-    expect(check(makeStuff(() => new ConferredTurner()))).toBeUndefined();
+    expect(check(conferredTurner())).toBeUndefined();
   });
 
   it('it stands BESIDE a mixin (an AND-term)', async () => {

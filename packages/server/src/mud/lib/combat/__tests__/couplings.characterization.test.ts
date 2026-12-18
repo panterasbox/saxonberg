@@ -42,7 +42,7 @@ import {
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { Idea } from '../../stuff/Idea';
 import { Character } from '../../character/Character';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Weapon from '../../../platform/thing/equipment/Weapon';
 import Garment from '../../../platform/thing/equipment/Garment';

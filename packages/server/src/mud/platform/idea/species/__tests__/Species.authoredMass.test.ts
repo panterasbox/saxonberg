@@ -108,7 +108,7 @@ describe('every animal species arrives at a real mass', () => {
     for (const raw of rows) {
       const row = { ...raw, doc: effective(raw) };
       const cls = typeof row.doc.class === 'string' ? row.doc.class : '';
-      if (cls !== '/platform/idea/species/Species') continue;
+      if (!/^\/platform\/idea\/species\/(Insect|Animal|Domesticate|AquaticAnimal|Person|ConstructedPerson|Spirit|Plant|Fungus)$/.test(cls)) continue;
       // Only ANIMALS have a whole-organism liveweight to state.
       if (!row.path.includes('/species/animalia/')) continue;
       const data = dataOf(row);
