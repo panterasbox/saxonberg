@@ -6,6 +6,11 @@ export interface TestLinkedAccounts {
   kick?: string;
   /** A YouTube channel id (`UC…`), as the step-up writes it. */
   youtube?: string;
+  /**
+   * A GitLab identity's VERIFIED email (standing plan drive step 14, the
+   * OAuth staged): a contribution link holding it, as GitLab's link would.
+   */
+  gitlab?: string;
 }
 
 /**
@@ -85,15 +90,16 @@ import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { WorldClockApi } from '../mud/api/worldclock';
 import { User } from '../mud/lib/identity/User';
-import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { ConnectionApi } from '../mud/api/connection';
+import { AccountLink } from '../mud/lib/identity/AccountLink';
 import { TwitchStaging } from './TwitchStaging';
 import { PlatformStaging } from './PlatformStaging';
-import { KickProfile } from '../mud/lib/identity/KickProfile';
-import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
 import { RecordApi, type WipeReport } from '../mud/api/record';
 import { StandingApi } from '../mud/api/standing';
+import { ProvenanceApi } from '../mud/api/provenance';
+import type { CreditShare } from '../mud/api/provenance';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
 import PrimaryAvatar from '../mud/platform/agent/PrimaryAvatar';
@@ -115,6 +121,9 @@ import { AccessApi } from '../mud/api/access';
 import { CompactApi } from '../mud/api/compact';
 import { StuffApi } from '../mud/api/stuff';
 import { MixinApi } from '../mud/api/mixin';
+import { BankingApi } from '../mud/api/banking';
+import { Currency } from '../mud/lib/banking/Currency';
+import { Money } from '../mud/lib/banking/Money';
 import type { Stuff } from '../mud/lib/stuff/Stuff';
 import { ContainmentApi } from '../mud/api/containment';
 import { ContractApi } from '../mud/api/contract';
@@ -321,45 +330,57 @@ export class TestHooks {
   }
 
   /**
-   * TEST-ONLY: link synthetic carrier accounts to the user — a Twitch login,
-   * a Kick slug, a stepped-up YouTube channel id — exactly the stored fields
-   * the feed proof reads (stream arrival D13). Idempotent per handle.
+   * TEST-ONLY: link synthetic outside accounts to the user — a Twitch login,
+   * a Kick slug, a stepped-up YouTube channel id, a GitLab verified email —
+   * as `AccountLink` rows holding exactly the stored fields their readers
+   * read (stream arrival D13; standing plan D31). Idempotent per handle: a
+   * link is keyed `e2e:<handle>` (YouTube by its channel), as a real one is
+   * keyed by the site's id.
    */
   static async #linkAccounts(
     userId: string,
     handle: string,
     linked: TestLinkedAccounts
   ): Promise<void> {
-    if (!linked.twitch && !linked.kick && !linked.youtube) return;
-    const user = await User.findById(userId);
-    if (!user) return;
+    if (!linked.twitch && !linked.kick && !linked.youtube && !linked.gitlab) return;
     const safe = handle.replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'default';
+    const stage = async (
+      provider: string,
+      externalId: string,
+      fields: Partial<Pick<AccountLink, 'handle' | 'displayName' | 'emails' | 'refreshToken' | 'scopes'>>,
+    ): Promise<void> => {
+      const link = (await AccountLink.of(provider, externalId)) ?? new AccountLink();
+      const row = await ConnectionApi.provider(provider);
+      if (!row) throw new Error(`TestHooks: no provider document names '${provider}'`);
+      link.userId = userId;
+      link.provider = provider;
+      link.externalId = externalId;
+      link.purposes = [...row.getPurposes()];
+      Object.assign(link, fields);
+      await link.save();
+    };
     if (linked.twitch) {
-      const p =
-        (await TwitchProfile.findByTwitchUserId(`e2e:${safe}`)) ?? new TwitchProfile();
-      p.twitchUserId = `e2e:${safe}`;
-      p.login = linked.twitch.toLowerCase();
-      p.displayName = linked.twitch;
-      await p.save();
-      user.twitchProfileId = p._id;
+      await stage('twitch', `e2e:${safe}`, { handle: linked.twitch.toLowerCase(), displayName: linked.twitch });
     }
     if (linked.kick) {
-      const p = (await KickProfile.findByKickUserId(`e2e:${safe}`)) ?? new KickProfile();
-      p.kickUserId = `e2e:${safe}`;
-      p.slug = linked.kick.toLowerCase();
-      p.displayName = linked.kick;
-      await p.save();
-      user.kickProfileId = p._id;
+      await stage('kick', `e2e:${safe}`, { handle: linked.kick.toLowerCase(), displayName: linked.kick });
     }
-    if (linked.youtube && user.googleProfileId) {
-      const p = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
-      if (p) {
-        p.youtubeRefreshToken = 'e2e-stepped-up';
-        p.youtubeChannelId = linked.youtube;
-        await p.save();
-      }
+    if (linked.youtube) {
+      await stage('youtube', linked.youtube, {
+        handle: linked.youtube,
+        displayName: handle,
+        refreshToken: 'e2e-stepped-up',
+        scopes: ['https://www.googleapis.com/auth/youtube.readonly'],
+      });
     }
-    await user.save();
+    if (linked.gitlab) {
+      const email = linked.gitlab.trim().toLowerCase();
+      await stage('gitlab', `e2e:${safe}`, {
+        handle: email.slice(0, email.indexOf('@')),
+        displayName: handle,
+        emails: [email],
+      });
+    }
     // As a real link does (capital-faucet D4): the ledger re-answers the account.
     await StandingApi.accountChanged(userId);
   }
@@ -908,6 +929,12 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'forceDocument', () => TestHarnessApi.forceDocument(path, kind, data), { acting: { system: 'test-harness' } });
   }
 
+  /** TEST-ONLY: write a holder-snapshot record as given — a doubled or an unreadable one (money-sweep D9). */
+  public static async forceSnapshot(scope: string, owner: string, state: unknown): Promise<{ scope: string; owner: string }> {
+    TestHooks.#assertTestMode('forceSnapshot');
+    return TestHarnessApi.forceSnapshot(scope, owner, state);
+  }
+
   /** TEST-ONLY: game-seconds now. The read half of {@link advanceClock}. */
   public static clockNow(): number {
     TestHooks.#assertTestMode('clockNow');
@@ -1114,6 +1141,35 @@ export class TestHooks {
   }
 
   /**
+   * ⭐ TEST-ONLY: stage who is credited for a content path (standing plan
+   * D30) — `ProvenanceApi.stageSharesForTest`, the drive's stand-in for git
+   * authorship. Each share names its holder by a resident character's
+   * `handle` (its identity) or as given (`git:<email>` — a git author no
+   * account has linked). `[]` clears the stage. Memory only: a restart
+   * drops it, and a drive restages.
+   *
+   * @throws when a `handle` names no resident character.
+   */
+  public static stageShares(
+    path: string,
+    shares: ReadonlyArray<{ handle?: string; holder?: string; weight: number }>,
+  ): { path: string; shares: CreditShare[] } {
+    TestHooks.#assertTestMode('stageShares');
+    return ExecutionContextApi.runRoot(TestHooks, 'stageShares', () => {
+      const staged: CreditShare[] = shares.map((s) => {
+        if (s.handle !== undefined) {
+          const subject = PlayerApi.findAvatarByName(s.handle)?.getIdentityPath() ?? '';
+          if (subject === '') throw new Error(`no resident character named '${s.handle}'`);
+          return { holder: subject, weight: s.weight };
+        }
+        return { holder: s.holder ?? '', weight: s.weight };
+      });
+      ProvenanceApi.stageSharesForTest(path, staged);
+      return { path, shares: staged };
+    }, { acting: { system: 'test-harness' } });
+  }
+
+  /**
    * ⭐ TEST-ONLY: every row the ballot store holds for one vote, exactly as
    * stored (`VoteApi.storedBallotsForTest`) — the drive's read that each
    * secrecy mode keeps its promise where it is stored. Read as the harness.
@@ -1140,6 +1196,12 @@ export class TestHooks {
    * `dataOverlay`): a lump of ore whose grade the face stamps at `hew`
    * is handed with one, or the smelt finds no metal in it (run 31).
    *
+   * ⭐ **Coin is issued, never cloned** (money-sweep D6): a currency's coin
+   * row is handed through the reserve's issuance — `data` names the
+   * `currency` (default: the Compact's) and the `quantity` of pieces, and
+   * nothing else — so the supply line moves by what was handed, exactly as
+   * any other issue would.
+   *
    * @returns the thing's stuff id
    */
   public static async handCharacter(
@@ -1156,6 +1218,21 @@ export class TestHooks {
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
       if (!MixinApi.isContainer(body)) throw new Error(`'${handle}' cannot hold anything`);
+      const issued = Currency.all().find((c) => c.coinRow === templatePath);
+      if (issued) {
+        const { currency = BankingApi.compactCurrency(), quantity = 1, ...rest } = (data ?? {}) as {
+          currency?: string;
+          quantity?: number;
+        } & Record<string, unknown>;
+        if (Object.keys(rest).length > 0) {
+          throw new Error(
+            `coin is handed by currency and quantity only — not ${Object.keys(rest).join(', ')}`
+          );
+        }
+        const minor = quantity * Currency.soleDenomination(currency).valueMinor;
+        const coin = await BankingApi.issueCash(body, Money.of(minor, currency), 'float');
+        return coin.stuffId;
+      }
       const thing = await StuffApi.clone<Stuff>(
         templatePath,
         undefined,

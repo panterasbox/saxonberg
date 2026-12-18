@@ -352,8 +352,19 @@ the docs are reachable without a GitLab login.
   in-game countdown; at zero the server saves everyone and exits; systemd
   (`Restart=always`) starts it again through `deploy/dev/prepare.sh`, which
   fast-forwards to `origin/master`, runs `pnpm install --frozen-lockfile`,
-  builds `@saxonberg/types` and fetches the client bundle — so everything that
-  was waiting goes live. A `systemctl stop` stays stopped.
+  builds `@saxonberg/types`, fetches the client bundle and runs
+  **`pnpm gen:authorship`** — so everything that was waiting goes live. A
+  `systemctl stop` stays stopped.
+- ⭐ **`gen:authorship`** writes `packages/server/.generated/authorship.json`
+  — who wrote each pack row, read from git, which the game reads once and
+  credits content draw by (standing plan D28; the game never runs git).
+  Uncommitted; blamed through a cache beside it, so a start re-blames only the
+  rows that changed — the first run on a fresh checkout blames all ~6,400
+  (about two minutes on an 8-core laptop; longer on the box, so the runbook
+  runs it once by hand before the first start, inside `TimeoutStartSec`'s
+  margin). A merge applied live is credited from the next start's projection.
+  Absent or failed, the start goes on: the game credits pack rows by the
+  in-game authoring record alone and files a warning in `errors`.
 - **At a shell**, `deploy/dev/update.sh [--in 2m] [--reason …]` is the same
   reboot from the box's side: it writes `var/stop-request.json`, runs
   `systemctl restart saxonberg` (the armed SIGTERM runs the countdown —
@@ -408,7 +419,10 @@ wedged the instance until a reboot ~22 hours later.
 - **`build-image`** (stage `build`) — on a release tag (`^\d{4}\.\d{2}\.\d+$`)
   only: `docker build` with the stamp as build args
   (`SAXONBERG_BUILD_SHA`/`_AT` — the image has no checkout) and push
-  `:<tag>` + `:latest` to the Container Registry. This is the **self-hoster's
+  `:<tag>` + `:latest` to the Container Registry. ⚠ The image has no `.git`,
+  so the **`authorship`** job runs `gen:authorship` first on the same tag, on a
+  full clone (`GIT_DEPTH: 0`), and hands the projection to `build-image` as an
+  artifact the build context carries in. This is the **self-hoster's
   image** — `deploy/prod/docker-compose.yml` is the example that runs it. Our
   box never runs it.
 - **`write-env`** (stage `config`, manual, master) — `materialize-env.sh dev`
@@ -459,7 +473,23 @@ deploy is by hand, on the owner's word. Afterwards a deploy is `reboot`.
 5. **The whole-database reset** every merged build since 2026-12-11 owes (the
    owner's standing pre-alpha ruling, and the owner's word for the deploy):
    drop `saxonberg_demo` (Atlas UI, or `mongosh "$MONGODB_URI" --eval
-   'db.getSiblingDB("saxonberg_demo").dropDatabase()'`).
+   'db.getSiblingDB("saxonberg_demo").dropDatabase()'`). It also covers what
+   the builds merged beside this one owe: the money sweep (!887), species
+   (!889) and standing (!890) each need a content reset, and standing dropped
+   collections (`consumer`, `consumer_events`, `labor`, `google_profiles`,
+   `twitch_profiles`, `kick_profiles` — `account_links` replaces the three
+   profile collections). A whole drop handles all of it; nothing else to run.
+   **The species plates:** species (!889) renamed three keys while the media
+   bucket's objects keep the old names, so those three plates 404 until
+   copied (`panterasbox-media`, us-west-2):
+   `aws s3 cp s3://panterasbox-media/species/eldarinus.png
+   s3://panterasbox-media/species/longaevus.png` · `khazadicus.png` →
+   `robustus.png` · `periannath.png` → `parvus.png` (keep the originals; the
+   [media](./subsystems/media.md) note closes when this is done).
+   **Authorship once by hand:** `pnpm install --frozen-lockfile && pnpm
+   gen:authorship` — the first run blames every pack row (minutes on the
+   box), and a start that does it inside `prepare.sh` spends that out of
+   `TimeoutStartSec`'s 15 minutes.
 6. `sudo systemctl start saxonberg` — `prepare.sh` installs, builds the types and
    fetches the client bundle (if CI has not built one since this merge, it
    says so and keeps the bundle on disk). Watch
@@ -640,7 +670,7 @@ SESSION_SECRET           # ⚠ also keys secret, changeable ballots (votes.md):
                          #   rotating it during an open vote lets each account
                          #   cast once more — rotate only with no vote open
 TOKEN_ENC_KEY            # 32-byte key for encrypting OAuth tokens at rest
-                         #   (TwitchProfile access/refresh). Generate with
+                         #   (an AccountLink's access/refresh). Generate with
                          #   `openssl rand -base64 32`. Validated lazily on
                          #   first Twitch token round-trip, so it's only
                          #   required where Twitch login/link is exercised.
@@ -656,6 +686,12 @@ KICK_WEBHOOK_URL         # the public webhook URL for Kick chat delivery —
                          #   (Caddy already terminates TLS for it). Local
                          #   dev: leave unset → transport-dormant, no
                          #   tunnel needed.
+GITLAB_CLIENT_ID         # Link GitLab (account links; a link, never a
+GITLAB_CLIENT_SECRET     #   sign-in) — the generic strategy is skipped if
+GITLAB_CALLBACK_URL      #   any GITLAB_* is absent; e.g.
+                         #   https://mud.panterasbox.com/auth/gitlab/link/callback.
+                         #   Any `provider` row with an `oauth` block reads
+                         #   <KEY>_CLIENT_ID / _SECRET / _CALLBACK_URL alike.
 ```
 
 Moderation (see [moderation.md](./subsystems/moderation.md)):

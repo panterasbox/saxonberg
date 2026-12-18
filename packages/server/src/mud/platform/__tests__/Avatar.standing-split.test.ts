@@ -4,9 +4,9 @@
  * Three things are pinned here, and they are pinned separately on
  * purpose:
  *
- *   1. **The level declaration** — `STOCK_LEVEL` says producer/capital
- *      are account-level and consumer per-character. Vocabulary, not
- *      arithmetic; it would still be true under a different formula.
+ *   1. **The level declaration** — `STOCK_LEVEL` says every chamber is
+ *      account-level (standing plan W1 — Play joined Make and Fund).
+ *      Vocabulary, not arithmetic.
  *   2. **The seam** — `StandingApi.standingForHost` is the one read
  *      every in-world surface goes through, and
  *      `standingForAccount` is the roster's entry point to the same
@@ -28,7 +28,7 @@
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rememberDisciplines } from '../../lib/advancement/__tests__/discipline-fixtures';
 import Avatar from '../agent/PrimaryAvatar';
 import { User } from '../../lib/identity/User';
@@ -47,9 +47,11 @@ import { StandingApi, STOCK_LEVEL } from '../../api/standing';
 import RenownStanding, {
   COMPACT_WIDE,
 } from '../../lib/standing/RenownStanding';
-import LaborStanding, {
-  PRODUCER_WIDE,
-} from '../../lib/standing/LaborStanding';
+import StandingLine from '../../lib/standing/StandingLine';
+import LedgerStandings from '../idea/standings/LedgerStandings';
+import { PersistApi } from '../../api/persist';
+import { DocumentApi } from '../../api/document';
+import { CompactApi } from '../../api/compact';
 
 /**
  * Read a subscribable field as some viewer.
@@ -108,24 +110,48 @@ describe('standing splits by level', () => {
     stampTemplatePathForTest(bob, Avatar.getTemplatePath('bob'));
     bob.setPlayerId('bob');
     bob.setUser(user);
+
+    // Make is lines of the standing ledger (standing plan W1): a seeded
+    // figure is one award line per character, folded.
+    seeded = new Map();
+    vi.spyOn(StandingLine, 'all').mockImplementation(async () =>
+      [...seeded].map(([holder, units], i) =>
+        StandingLine.of({ n: i + 1, day: '2026-12-21', at: 1, kind: 'award', stock: 'labor', holder, units: units * 100 }),
+      ),
+    );
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
+    vi.spyOn(CompactApi, 'charterBeneficiary').mockResolvedValue(null);
+    standings = makeStuff(() => new LedgerStandings()) as LedgerStandings;
+    stampTemplatePathForTest(standings, '/platform/idea/standings/LedgerStandings');
+    await fold();
   });
+
+  /** Fold the seeded ledger (connected only while it reads — the digest's fold reads nothing). */
+  async function fold(): Promise<void> {
+    const connected = vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
+    await asSystem(() => standings.warm());
+    connected.mockRestore();
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  let seeded: Map<string, number>;
+  let standings: LedgerStandings;
 
   /*
    * The level declaration — vocabulary only. This is the part of
    * criterion 16 that can be asserted without inventing arithmetic.
    */
-  it('declares make and fund as account-level, play as per-character', () => {
+  it('declares every chamber account-level (W1)', () => {
     expect(STOCK_LEVEL.labor).toBe('account');
     expect(STOCK_LEVEL.capital).toBe('account');
-    expect(STOCK_LEVEL.consumer).toBe('character');
+    expect(STOCK_LEVEL.consumer).toBe('account');
   });
 
-  /** Seed a character's producer scalar directly into the warmed cache. */
-  function seedProducer(host: Avatar, scalar: number): void {
-    LaborStanding._putForTesting(
-      LaborStanding.key(host.getTemplatePath()!, PRODUCER_WIDE),
-      scalar,
-    );
+  /** Seed a character's Make as one ledger line, and fold the ledger again. */
+  async function seedProducer(host: Avatar, scalar: number): Promise<void> {
+    seeded.set(host.getTemplatePath()!, scalar);
+    await fold();
   }
 
   /*
@@ -134,9 +160,9 @@ describe('standing splits by level', () => {
    * to aggregate would be a visible, intentional edit rather than
    * something that quietly began happening. This is that edit.
    */
-  it('sums the account characters into one make standing', () => {
-    seedProducer(alice, 3);
-    seedProducer(bob, 4);
+  it('sums the account characters into one make standing', async () => {
+    await seedProducer(alice, 3);
+    await seedProducer(bob, 4);
 
     const viaSeam = as(alice, () => here(alice));
     expect(viaSeam?.scalar).toBe(7);
@@ -151,9 +177,9 @@ describe('standing splits by level', () => {
     });
   });
 
-  it('moves to the character the account designates, and the figure is unchanged', () => {
-    seedProducer(alice, 3);
-    seedProducer(bob, 4);
+  it('moves to the character the account designates, and the figure is unchanged', async () => {
+    await seedProducer(alice, 3);
+    await seedProducer(bob, 4);
     alice.getUser()!.setCompactCharacter('bob');
     expect(as(bob, () => here(bob))?.scalar).toBe(7);
     expect(as(alice, () => StandingApi.standingForHost(alice as unknown as Stuff, 'labor')).at).toBe(
@@ -167,8 +193,9 @@ describe('standing splits by level', () => {
     );
   });
 
-  it('a character-level stock is always shown here, on any body', () => {
-    expect(as(bob, () => StandingApi.standingForHost(bob as unknown as Stuff, 'consumer')).at).toBe('here');
+  it('Play is the account\'s too: shown on the Compact character only (W1)', () => {
+    expect(as(bob, () => StandingApi.standingForHost(bob as unknown as Stuff, 'consumer')).at).toBe('compact-character');
+    expect(as(alice, () => StandingApi.standingForHost(alice as unknown as Stuff, 'consumer')).at).toBe('here');
   });
 
   /*
@@ -186,9 +213,9 @@ describe('standing splits by level', () => {
    * "optimising" the roster path into its own arithmetic, and the
    * screens it breaks are the two nobody diffs against each other.
    */
-  it('agrees between the host seam and the account entry point', () => {
-    seedProducer(alice, 3);
-    seedProducer(bob, 4);
+  it('agrees between the host seam and the account entry point', async () => {
+    await seedProducer(alice, 3);
+    await seedProducer(bob, 4);
 
     // What the roster computes: no host, only the account's subjects —
     // exactly what `Login.accountFigures` has in hand. The roster is
@@ -214,9 +241,9 @@ describe('standing splits by level', () => {
    * not only the one it is shown on — and a character of another account
    * is refused (privacy-holes D71: `requireReader` over the members).
    */
-  it("reads the account's roll-up from any of its characters, never another account's", () => {
-    seedProducer(alice, 3);
-    seedProducer(bob, 4);
+  it("reads the account's roll-up from any of its characters, never another account's", async () => {
+    await seedProducer(alice, 3);
+    await seedProducer(bob, 4);
     const subjects = alice.getAccountSubjects()!;
     const roll = () =>
       StandingApi.standingForAccount(subjects.subject, subjects.members, 'labor');
@@ -238,13 +265,13 @@ describe('standing splits by level', () => {
    * not move their figure. Max and mean both penalise minting a second
    * character, which would make the level claim incoherent.
    */
-  it('is unchanged by how the work is split across characters', () => {
-    seedProducer(alice, 7);
-    seedProducer(bob, 0);
+  it('is unchanged by how the work is split across characters', async () => {
+    await seedProducer(alice, 7);
+    await seedProducer(bob, 0);
     const together = as(alice, () => here(alice))!.scalar;
 
-    seedProducer(alice, 3);
-    seedProducer(bob, 4);
+    await seedProducer(alice, 3);
+    await seedProducer(bob, 4);
     const split = as(alice, () => here(alice))!.scalar;
 
     expect(split).toBe(together);
@@ -257,9 +284,9 @@ describe('standing splits by level', () => {
    * configured ones. The roll-up must band through the same cutoffs a
    * single-character read does.
    */
-  it('bands the sum through the same cutoffs a single read uses', () => {
-    seedProducer(alice, 5);
-    seedProducer(bob, 0);
+  it('bands the sum through the same cutoffs a single read uses', async () => {
+    await seedProducer(alice, 5);
+    await seedProducer(bob, 0);
     const rolled = as(alice, () => here(alice));
     const single = as(alice, () =>
       StandingApi.standingOf(alice.getTemplatePath()!, 'labor'),
@@ -287,21 +314,15 @@ describe('standing splits by level', () => {
   });
 
   /*
-   * Half two, and the one that makes half one mean something: PLAY is
-   * per-character, so the two are computed against different subjects.
-   * If `makeStanding` had simply become a constant, this would still
-   * distinguish it from `playStanding`.
+   * ⭐ Play is the account's (standing plan W1), read through the same seam
+   * as Make: a band on the Compact character, `elsewhere` on the others.
+   * Renown stays per-character.
    */
-  it('keeps play standing keyed per character, not per account', () => {
-    // The play descriptor reads against the CHARACTER's own subject.
-    // Different template paths ⇒ different subjects ⇒ independently
-    // derivable figures, which is exactly what make standing gave up.
-    expect(alice.getTemplatePath()).not.toBe(bob.getTemplatePath());
-
+  it('reads play standing as the account\'s, renown per character', () => {
     const aPlay = as(alice, () => readField('playStanding', alice as unknown as Stuff));
     const bPlay = as(bob, () => readField('playStanding', bob as unknown as Stuff));
-    expect(aPlay).toBeDefined();
-    expect(bPlay).toBeDefined();
+    expect(aPlay).toEqual({ band: as(alice, () => here(alice, 'consumer'))!.band.name });
+    expect(bPlay).toEqual({ elsewhere: true });
 
     // Renown stays per-character too — the other half of the split.
     // ⚠ It has to be MEASURED to read at all: an unmaterialized scope
@@ -344,17 +365,16 @@ describe('standing splits by level', () => {
   });
 
   /*
-   * ⚠ Play must keep answering for an accountless body — the
-   * `undefined` path is scoped to ACCOUNT-level stocks only, and a
-   * character-level read has nothing to resolve.
+   * ⚠ Play is account-level now (W1): a body with no account has no Play
+   * to show either — unresolved, never a per-character figure.
    */
-  it('still answers play standing for a body with no account', () => {
+  it('yields no play standing for a body with no account', () => {
     const loner = makeStuff(() => new Avatar()) as Avatar;
     stampTemplatePathForTest(loner, Avatar.getTemplatePath('loner2'));
     loner.setPlayerId('loner2');
     expect(
       as(loner, () => StandingApi.standingForHost(loner as unknown as Stuff, 'consumer')).at,
-    ).toBe('here');
+    ).toBe('unresolved');
   });
 
   /*

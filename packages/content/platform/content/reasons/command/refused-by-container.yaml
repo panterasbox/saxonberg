@@ -1,0 +1,7 @@
+# What it lies in keeps it, said in the container's own words (a bank's till:
+# its coin leaves only through the teller). `put` and `get` share the code;
+# the container supplies the sentence (money-sweep review).
+facts:
+  said: text
+says: "{{ said }}"
+topic: sense.survey

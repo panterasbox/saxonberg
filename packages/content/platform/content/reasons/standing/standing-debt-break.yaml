@@ -1,0 +1,9 @@
+# A debt Schedule C records on a broken word (the `break` beat — the Broken
+# Promise), said once as it is recorded (the requirements' transcript): "You
+# broke your word to Dave. Your Play standing carries a debt of 3; what you
+# earn next pays it first." `debt` is what the account owes now, in units.
+facts:
+  counterparty: text
+  debt: number
+says: "You broke your word to {{ counterparty }}. Your Play standing carries a debt of {{ debt }}; what you earn next pays it first."
+topic: self.standing

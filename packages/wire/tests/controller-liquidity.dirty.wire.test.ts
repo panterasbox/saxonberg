@@ -66,7 +66,7 @@ function PACKS(): string[] {
   return [
     'platform',
     'generic-objects',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'residence',
     'transport',

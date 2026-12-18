@@ -109,47 +109,14 @@ export const AppSettingKeys = {
   renownReceptionWindowS: "renown.receptionWindowS",
 
   /**
-   * Participation — the consumer-influence QUANTITY axis (the sibling of
-   * renown's quality axis). The engine ships the active-bucket mechanism;
-   * these are the tunable dials. The entrenched invariants (the
-   * `engagement × renown` form, the `max(0, renown)` clamp, derive-don't-
-   * track) are CODE, never keys. See docs/subsystems/consumer.md.
-   */
-  /**
-   * Participation — the active-bucket width in REAL seconds. A member is
-   * credited once per bucket in which they take a recognized action
-   * (anti-AFK: idle buckets score nothing; anti-spam: a burst credits one).
-   */
-  participationBucketSeconds: "participation.bucketSeconds",
-  /**
-   * Participation — the recency-decay half-life in REAL seconds (the
-   * divergence from renown's game-time decay: participation measures a
-   * human showing up). "Present and contributing *now*."
-   */
-  participationDecayHalfLife: "participation.decayHalfLife",
-  /**
-   * Producer — the third influence stock, the MAKE faucet (the sibling of
-   * the consumer PLAY faucet). The engine ships the attributed-engagement
-   * mechanism; these are the tunable dials. The entrenched invariants
-   * (engagement-only formula — no `× regard`, derive-don't-track, the
-   * released-content gate) are CODE, never keys. See
-   * docs/subsystems/consumer.md.
-   */
-  /**
-   * Producer — the attributed-engagement bucket width in REAL seconds. An
-   * author is credited once per `{author, actor, bucket}` (anti-inflation:
-   * one player engaging one author's content can't pad a bucket).
+   * The play bucket — the width, in REAL seconds, of one player's activity
+   * that draw counts once (Standing Act S.1; set by law).
    */
   laborBucketSeconds: "labor.bucketSeconds",
   /**
-   * Producer — the recency-decay half-life in REAL seconds (real-time, the
-   * participation divergence: production standing measures *current* draw).
-   */
-  laborDecayHalfLife: "labor.decayHalfLife",
-  /**
-   * Influence — JSON `[{name, min}]` band cutoffs mapping the influence
-   * scalar to its qualitative tier (display-only; register D6). Stock-
-   * agnostic — the same bands serve every stock.
+   * Renown's band cutoffs — JSON `[{name, min}]` mapping a renown scalar to
+   * its tier. The chambers band on their own ladders (Standing Act S.3,
+   * `standing.bands.*`); this key is renown's alone.
    */
   influenceBandThresholds: "influence.bandThresholds",
   /**
@@ -160,6 +127,44 @@ export const AppSettingKeys = {
    * (`VoteApi.houseCount` takes it as an argument).
    */
   convictionBuildPeriodSeconds: "conviction.buildPeriodSeconds",
+  /**
+   * ⭐ The Standing Act's numbers (the standing build, D4–D5) — every one
+   * SET BY LAW: the settings row holds the law's projection
+   * (`AppApi.projectLaw`), no settings file seeds them, and `config`
+   * refuses them (`set-by-law`). Absent law, the reader skips (D4).
+   *
+   * The week (Schedule A.1): JSON `{day, hour, zone}` — the zoned weekday
+   * and hour a standing week opens.
+   */
+  standingWeekOpens: "standing.week.opens",
+  /** Draw as content author (A.2): Make per player-bucket that touched the author's content. */
+  standingMakeContentRate: "standing.make.contentRate",
+  /** Draw as developer (A.3): Make per player-bucket that ran a verified clause, by weight. */
+  standingMakeCodeRate: "standing.make.codeRate",
+  /** The meter's name (A.4), stamped on every draw line — `provisional` at alpha. */
+  standingMakeMeter: "standing.make.meter",
+  /** Play's weekly cap across every scheduled trope (C.1). */
+  standingPlayWeeklyCap: "standing.play.weeklyCap",
+  /** The most debt an account may carry (C.2). */
+  standingPlayDebtCeiling: "standing.play.debtCeiling",
+  /** The half-life of Make and Play, in REAL seconds (S.2). */
+  standingHalfLifeSeconds: "standing.halfLifeSeconds",
+  /** Play's band ladder (S.3): JSON `[{name, min}]`. */
+  standingBandsPlay: "standing.bands.play",
+  /** Make's band ladder (S.3): JSON `[{name, min}]`. */
+  standingBandsMake: "standing.bands.make",
+  /** Fund's band ladder (S.3): JSON `[{name, min}]`. */
+  standingBandsFund: "standing.bands.fund",
+  /**
+   * The head floor (Votes Act 4.2): the standing a ballot's account needs
+   * to count as a head under the double majority — set by law.
+   */
+  votesLaborHeadFloor: "votes.labor.headFloor",
+  /**
+   * The delegation cap (Votes Act S.1): the share of a house's standing one
+   * delegate may carry before every delegation is scaled down — set by law.
+   */
+  votesDelegationCap: "votes.delegation.cap",
   /**
    * The legislature (floor D10; requirements Questions 3 — placeholders
    * until the Rules of the Floor are law). `carryShare`: a house carries a
@@ -361,6 +366,12 @@ export const AppSettingKeys = {
    */
   bankingDefaultCustodianBank: "banking.defaultCustodianBank",
   /**
+   * Banking — does a house pay its posted **cover** for a thing it ruined
+   * (1) or not (0)? The indemnity is shut for the alpha (money-sweep W10;
+   * owner, 2026-12-16: insurance payouts off). Unset reads shut.
+   */
+  bankingIndemnityOpen: "banking.indemnityOpen",
+  /**
    * Banking — the round sum a branch orders into its till from its own
    * reserves when a withdrawal finds the till short (whole zorkmids; the reader converts to minor). The
    * float is supply-neutral (a `disburse` from the branch's or its corpo's
@@ -384,6 +395,13 @@ export const AppSettingKeys = {
   reserveWindowRatePerYear: "reserve.windowRatePerYear",
   /** Reserve — the window **haircut** (a fraction): the advance is `(1 − h) × principal`. */
   reserveHaircut: "reserve.haircut",
+  /**
+   * Reserve — is the **window** open (1) or shut (0)? Shut, a chartered
+   * bank is refused inventory finance (rung 1) and the window advances
+   * nothing (money-sweep W10; owner, 2026-12-16: bank credit off for the
+   * alpha). Unset reads shut.
+   */
+  reserveWindowOpen: "reserve.windowOpen",
   /** Reserve — the ladder's rung-1 gate: completed supplier terms required (N). */
   reserveLadderTermsRequired: "reserve.ladder.termsRequired",
   /** Reserve — the ladder's rung-2 gate: inventory loans repaid required (M). */
@@ -424,8 +442,6 @@ export const AppSettingKeys = {
   treasuryArrivalPrincipal: "treasury.arrivalPrincipal",
   /** Treasury — the Note's discharge without a wage, in game-days active. */
   treasuryNoteDischargeGameDays: "treasury.noteDischargeGameDays",
-  /** Treasury — the standing facility: a business's opening advance (whole zorkmids; the reader converts to minor), a 0% loan from the treasury. */
-  treasuryOpeningAdvance: "treasury.openingAdvance",
   /** Press — game hours between two printings of the price index (the Gazette's edition window). */
   pressIndexEditionGameHours: "press.indexEditionGameHours",
   /** Estate — real days of absence after which a member is dormant (frozen, vacant, closed, asleep). */
@@ -553,7 +569,7 @@ export const AppSettingKeys = {
    * `BORN_WITH_TRAVEL_NODES` in `lib/credential/`, three `/world/**`
    * paths hard-coded into the kernel — which of a realm's stops are
    * universally reachable is a REALM decision, and the paths are
-   * authored in a realm pack (`saxonberg-lounge`'s settings name the
+   * authored in a realm pack (`panterasbox-lounge`'s settings name the
    * lounge terminal). The seeded literal is empty, so a kernel
    * with no teleport pack has an empty floor and is *correct*.
    */
@@ -821,6 +837,17 @@ export const AppSettingKeys = {
   frontDiscordUrl: "front.discordUrl",
   frontPublicRecordUrl: "front.publicRecordUrl",
   frontPrivacyUrl: "front.privacyUrl",
+
+  /**
+   * ⭐ The game's own name — Saxonberg is the PLATFORM, and a deployment
+   * runs a game that needs a name of its own ("Pantera's Box"). Shipped by
+   * the deployment's world pack (here `panterasbox-lounge`), read where the
+   * fiction names the game: the lounge reads "The <game.name> Lounge"
+   * (`Lounge.getShortDescription`). Empty means unnamed, and a reader
+   * falls back to the plain noun. Tier B, beside the front page's keys: a
+   * fact about the deployment, set by whoever ships it, not by law.
+   */
+  gameName: "game.name",
 
   /**
    * Kick relay (read-only, webhook transport) dials. `replayWindowSec` is
@@ -1309,6 +1336,12 @@ export const AppSettingKeys = {
    * reference and add nothing.
    */
   detectionWatchWeight: "detection.watchWeight",
+  /**
+   * Identification — how many GAME DAYS a viewer must see a kind closely
+   * before they know it by sight (species W5, D14; G4: three). Encounters
+   * count once a game day, so a long stare is one. Read with a fallback.
+   */
+  identificationFamiliarAfter: "identification.familiarAfter",
   /**
    * Detection — the active-attention bonus a broad `search` folds into
    * effective perception (on top of the passive baseline). A rank-0 seeker
@@ -3023,12 +3056,21 @@ export const AppSettingTiers: Readonly<
   renownQualityWeight: "B",
   renownReceptionValence: "B",
   renownReceptionWindowS: "B",
-  participationBucketSeconds: "B",
-  participationDecayHalfLife: "B",
   laborBucketSeconds: "B",
-  laborDecayHalfLife: "B",
   influenceBandThresholds: "B",
   convictionBuildPeriodSeconds: "B",
+  standingWeekOpens: "B",
+  standingMakeContentRate: "B",
+  standingMakeCodeRate: "B",
+  standingMakeMeter: "B",
+  standingPlayWeeklyCap: "B",
+  standingPlayDebtCeiling: "B",
+  standingHalfLifeSeconds: "B",
+  standingBandsPlay: "B",
+  standingBandsMake: "B",
+  standingBandsFund: "B",
+  votesLaborHeadFloor: "B",
+  votesDelegationCap: "B",
   legislatureCarryShare: "B",
   legislatureQuorumShare: "B",
   legislatureSecondLapseSeconds: "B",
@@ -3071,9 +3113,11 @@ export const AppSettingTiers: Readonly<
   bankingTillFloatQuantum: "C:central-bank-governor",
   bankingCorpoRoyaltyRate: "C:minister-of-finance",
   bankingDefaultCustodianBank: "B",
+  bankingIndemnityOpen: "C:minister-of-finance",
   reserveMoneyPerActiveMember: "B",
   reserveWindowRatePerYear: "B",
   reserveHaircut: "B",
+  reserveWindowOpen: "C:central-bank-governor",
   reserveLadderTermsRequired: "B",
   reserveLadderLoansRequired: "B",
   reserveLadderWorkingCapitalCap: "B",
@@ -3086,7 +3130,6 @@ export const AppSettingTiers: Readonly<
   retailTermsMargin: "B",
   treasuryArrivalPrincipal: "C:minister-of-finance",
   treasuryNoteDischargeGameDays: "B",
-  treasuryOpeningAdvance: "C:minister-of-finance",
   pressIndexEditionGameHours: "B",
   estateDormantAfterDays: "B",
   estateEscheatAfterDays: "B",
@@ -3159,6 +3202,7 @@ export const AppSettingTiers: Readonly<
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
   frontPrivacyUrl: "B",
+  gameName: "B",
   kickReplayWindowSec: "B",
   kickDedupTtlSec: "B",
   kickDedupMaxSize: "B",
@@ -3310,6 +3354,7 @@ export const AppSettingTiers: Readonly<
   concealmentPassiveBaseline: "B",
   detectionCapacityPerBand: "B",
   detectionWatchWeight: "B",
+  identificationFamiliarAfter: "B",
   concealmentSearchBonus: "B",
   concealmentSearchDepthBonus: "B",
   concealmentSearchSeconds: "B",

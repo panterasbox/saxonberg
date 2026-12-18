@@ -27,6 +27,7 @@ import { CommandApi, type CommandContext } from '../../../../../api/command';
 import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { ExecutionContextApi } from '../../../../../api/execution-context';
+import { MessageApi } from '../../../../../api/message';
 import { Quantity } from '../../../../../lib/quantity';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import {
@@ -99,13 +100,13 @@ async function asGiver<T>(giver: Stuff, fn: () => Promise<T>): Promise<T> {
   });
 }
 
-/** Total coin quantity held directly by `holder`. */
+/** Total coin held directly by `holder`, in whole zorkmids (one coin = a hundredth). */
 function coinIn(holder: Stuff): number {
   let n = 0;
   for (const c of (holder as Stuff & Container).getContents()) {
-    if (c instanceof Coin) n += c.getQuantity();
+    if (c instanceof Coin) n += c.getValueMinor();
   }
-  return n;
+  return n / 100;
 }
 
 /** Stub clone so partial coin-stack splits work without a domain collection. */
@@ -113,8 +114,7 @@ function stubCoinClone(): void {
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
     c.setMass(Quantity.of(0.01, 'kg'));
@@ -156,15 +156,14 @@ describe('tips — the tip jar', () => {
     // At `/stuff/thing/Coin` so StackableApi.split can clone a sibling stack.
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, '/stuff/thing/Coin');
     coins.setMass(Quantity.of(0.01, 'kg'));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coins.quantity = qty;
+    coins._stampForTesting({ quantity: qty * 100 }); // `qty` zorkmids, in hundredth pieces
     ContainmentApi.move(coins, holder as never);
   }
 
@@ -209,6 +208,29 @@ describe('tips — the tip jar', () => {
     expect(coinIn(bartender)).toBe(7);
   });
 
+  it('⭐ #278: the collect line counts VALUE — the message matches the coin taken', async () => {
+    const { loc, patron, bartender, jar } = scene();
+    giveCoin(patron, 100);
+    await asGiver(patron, () =>
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new TipController()).execute({ amount: '7' } as never, ctx$)))(makeContext(patron, loc, 'tip')),
+    );
+    const said: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation((() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (m: unknown) => (said.push(String(m)), b);
+      b.toPeers = () => b;
+      b.send = () => undefined;
+      return b;
+    }) as never);
+    await asGiver(bartender, () =>
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new CollectController()).execute({} as never, ctx$)))(makeContext(bartender, loc, 'collect')),
+    );
+    expect(coinIn(jar)).toBe(0);
+    expect(coinIn(bartender)).toBe(7);
+    expect(said.join('\n')).toMatch(/You scoop 7 zorkmids out of the tip jar\./);
+  });
+
   it('an off-shift actor cannot collect', async () => {
     const { loc, patron, jar } = scene();
     giveCoin(patron, 20);
@@ -237,7 +259,7 @@ describe('tips — the tip jar', () => {
     expect(TestHarnessApi.actAs(bartender, () => jar.collectBy(bartender))).toEqual({ ok: false, reason: 'not-on-shift' });
     expect(coinIn(jar)).toBe(6);
     bartender.onShiftAt = '/test/house/bar';
-    expect(TestHarnessApi.actAs(bartender, () => jar.collectBy(bartender))).toEqual({ ok: true, facts: { took: 6 } });
+    expect(TestHarnessApi.actAs(bartender, () => jar.collectBy(bartender))).toEqual({ ok: true, facts: { took: 600 } });
   });
 
   it('⭐ a jar no house keeps is nobody\'s to empty (fail closed)', async () => {

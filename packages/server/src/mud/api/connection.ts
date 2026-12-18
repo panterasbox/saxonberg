@@ -18,6 +18,7 @@ import type Interactive from '../platform/idea/Interactive';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { HasInteractive } from '../lib/connection/HasInteractive';
 import type { Mml } from './mml';
+import type { LinkProvider } from '../lib/identity/LinkProvider';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { ConnectionLogic } from '../platform/idea/api/ConnectionLogic';
@@ -62,8 +63,11 @@ export class ConnectionApi {
    * Run one inbound message from `socketId` in its lane, on a fresh
    * root frame carrying the socket's circle scope.
    *
-   * **Two lanes.** Ordinary messages process in arrival order, so a
-   * player's commands cannot overtake each other. A prompt reply
+   * **Two lanes, per socket.** Ordinary messages process in arrival
+   * order per socket, so a connection's commands cannot overtake each
+   * other — never per account (#352: a parked command on a dead socket
+   * held the account's lane forever). A lane forgets itself
+   * when its last message settles, so a closed socket leaves nothing. A prompt reply
    * (`prompt-response` / `prompt-cancel`) rides a second lane: it is
    * addressed by `promptId` rather than by position — an interrupt,
    * which is what a prompt is — and a command awaiting a prompt cannot
@@ -90,11 +94,6 @@ export class ConnectionApi {
     run: () => Promise<void>,
   ): void {
     logic().sequenceInbound(socketId, messageType, run);
-  }
-
-  /** Drop a closed socket's lanes. Called on disconnect. */
-  public static clearInboundSequencing(socketId: string): void {
-    logic().clearInboundSequencing(socketId);
   }
 
   /**
@@ -142,6 +141,20 @@ export class ConnectionApi {
   // Those are privileged operations that only Application/Backend should perform.
 
 
+
+  /**
+   * ⭐ The outside site keyed `key` — a `provider` document (account links,
+   * standing plan D32): its name, what a link of it is for, and a generic
+   * OAuth site's configuration. Null for a key no row names.
+   */
+  public static provider(key: string): Promise<LinkProvider | null> {
+    return logic().provider(key);
+  }
+
+  /** Every outside site a person may link an account from. */
+  public static providers(): Promise<LinkProvider[]> {
+    return logic().providers();
+  }
 
   /**
    * The connecting player's origin, by playerId. Returns **country only**

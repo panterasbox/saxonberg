@@ -17,10 +17,19 @@ import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { ScheduleApi } from '../../../api/schedule';
 import type { Mml } from '../../../api/mml';
+import { StuffApi } from '../../../api/stuff';
+import ProviderCatalogue from '../catalogue/ProviderCatalogue';
+import type { LinkProvider } from '../../../lib/identity/LinkProvider';
+
+/** The `provider` documents' catalogue (account links, standing plan D32). */
+function providerCatalogue(): ProviderCatalogue {
+  return StuffApi.singletonSync('/platform/idea/catalogue/ProviderCatalogue', () => new ProviderCatalogue());
+}
 
 /** How long a session's end notice has on the wire before its socket closes. */
 const SESSION_END_GRACE_MS = 500;
 import type { ConnectionOrigin } from '../../../api/connection';
+import { SerialQueue } from '../../../lib/SerialQueue';
 
 const ConnectionApiCallers = SecurityPolicies.FromModule('/api/connection#ConnectionApi'
 );
@@ -41,8 +50,14 @@ const ConnectionCallers = SecurityPolicies.AnyOf(
  * ⭐ **Per-socket inbound sequencing** — two lanes, and the reason
  * there are two.
  *
- * Messages from one socket process in **arrival order**, so a player's
- * commands cannot overtake each other. That is the `ordered` lane, and
+ * Messages from one SOCKET process in **arrival order**, so a player's
+ * commands on a connection cannot overtake each other. ⛔ **Never per
+ * account** (#352, reverting money-sweep D2): a lane shared by every
+ * socket of an account is held by whatever its oldest command awaits — a
+ * prompt on a socket that died, a restart's reconnect — and every new
+ * socket of that account then waits forever behind it. Money does not rely
+ * on this order: the ledger orders its own postings (D1) and a state flips
+ * before money moves (D3). That is the `ordered` lane, and
  * it serializes by awaiting the previous handler in full.
  *
  * ⚠ A command that raises a prompt does not settle until the prompt is
@@ -74,8 +89,13 @@ const ConnectionCallers = SecurityPolicies.AnyOf(
  * obeying rather than widening: the transport is where an inbound turn
  * genuinely begins, so that is where its root frame belongs.
  */
-const orderedChains = new Map<string, Promise<void>>();
-const outOfBandChains = new Map<string, Promise<void>>();
+const orderedLanes = new SerialQueue();
+const outOfBandLanes = new SerialQueue();
+
+/** The lane key: the socket itself — never its account (#352; see above). */
+function laneKeyFor(socketId: string): string {
+  return `socket:${socketId}`;
+}
 
 /**
  * Message types that ride the out-of-band lane.
@@ -129,26 +149,26 @@ export class ConnectionLogic extends ApiLogic {
     messageType: string,
     run: () => Promise<void>,
   ): void {
-    const outOfBand = OUT_OF_BAND_INBOUND.has(messageType);
-    const chains = outOfBand ? outOfBandChains : orderedChains;
-    const prior = chains.get(socketId) ?? Promise.resolve();
-    const next = prior
-      .then(() => run())
-      .catch((error: unknown) => {
-        console.error(
-          `ConnectionLogic: inbound '${messageType}' error for socket ` +
-            `${socketId}:`,
-          error,
-        );
-      });
-    chains.set(socketId, next);
+    const lanes = OUT_OF_BAND_INBOUND.has(messageType) ? outOfBandLanes : orderedLanes;
+    lanes.run(laneKeyFor(socketId), run).catch((error: unknown) => {
+      console.error(
+        `ConnectionLogic: inbound '${messageType}' error for socket ` +
+          `${socketId}:`,
+        error,
+      );
+    });
   }
 
-  /** See {@link ConnectionApi.clearInboundSequencing}. */
+  /** See {@link ConnectionApi.provider}. */
   @CallSecurity(ConnectionApiCallers)
-  public clearInboundSequencing(socketId: string): void {
-    orderedChains.delete(socketId);
-    outOfBandChains.delete(socketId);
+  public provider(key: string): Promise<LinkProvider | null> {
+    return providerCatalogue().byKey(key);
+  }
+
+  /** See {@link ConnectionApi.providers}. */
+  @CallSecurity(ConnectionApiCallers)
+  public providers(): Promise<LinkProvider[]> {
+    return providerCatalogue().all();
   }
 
   /** See {@link ConnectionApi.originOf}. */

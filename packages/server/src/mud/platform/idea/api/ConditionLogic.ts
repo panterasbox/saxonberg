@@ -25,8 +25,8 @@ import { Mml } from '../../../api/mml';
 import { SandboxApi } from '../../../api/sandbox';
 import { PersistableApi } from '../../../api/persistable';
 import { PlayerApi } from '../../../api/player';
+import { BankingApi } from '../../../api/banking';
 import { AccountabilityApi } from '../../../api/accountability';
-import { SpeciesApi } from '../../../api/species';
 import { SecurityApi } from '../../../api/security';
 import AccountabilityEvent, {
   type AccountabilityFields,
@@ -385,7 +385,7 @@ function shockWitnesses(dead: Stuff, killer: string | null): void {
   if (!MixinApi.isContainable(dead)) return;
   const place = dead.getContainer();
   if (!place || !MixinApi.isContainer(place)) return;
-  const person = MixinApi.isOrganism(dead) && (dead.getSpecies()?.isSentient() ?? false);
+  const person = MixinApi.isOrganism(dead) && dead.isPerson();
   const closeAt = dial(AppSettingKeys.mindCompanionRegard, 50);
   for (const w of place.getContents()) {
     if (w === dead || !MixinApi.isEquanimity(w)) continue;
@@ -587,6 +587,11 @@ async function dieImpl(
 
     // ── async tail ──────────────────────────────────────────────────
     await recordDeathDeed(host, cause);
+    // ⭐ A house's account leaves the body's wallet at death, as it does on
+    // leaving the seat (money-sweep Q3): the card the corpse keeps pays
+    // nothing — and the rule at the till refuses it anyway, to anyone but
+    // somebody who buys for the house.
+    if (!host.isDestroyed()) await releaseHouseLinks(host);
     if (player) {
       await divideBody(player, cause, attribution === undefined);
       return;
@@ -607,6 +612,19 @@ async function dieImpl(
     await StuffApi.destruct(host);
   } finally {
     dying.delete(host.stuffId);
+  }
+}
+
+/**
+ * Take every house account the dying body buys for out of its wallet (Q3).
+ * Its seats are untouched — what a death does to a job is the employer's to
+ * read — only the money authority the card carried goes.
+ */
+async function releaseHouseLinks(host: Stuff): Promise<void> {
+  if (!MixinApi.isEmployed(host)) return;
+  for (const house of await host.buysFor()) {
+    const account = await BankingApi.primaryAccountIdOf(house.getAccountPath());
+    if (account && !host.isDestroyed()) BankingApi.unlinkAccount(host, account);
   }
 }
 
@@ -652,9 +670,12 @@ function playerBodyOf(host: Stuff): PlayerBody | null {
  *       deliberately never a dead lifecycle on the body;
  *   (d) drain the body to a clean baseline. The avatar is NEVER flipped to
  *       `dead`: that state on a persisted body is the bricking defect;
+ *   (f) mint the corpse and hand it the gear — BEFORE the save (money-sweep
+ *       D11): a snapshot taken while the body still carried the gear put it
+ *       in the record as well as on the corpse, and every dead relog and the
+ *       return stood a second copy of everything — coin included — up;
  *   (e) capture BEFORE anything is destructed, so the snapshot records a
- *       clean body plus the arc;
- *   (f) only then mint the corpse and hand it the gear;
+ *       clean, empty body plus the arc;
  *   (g) revert-and-destruct the old body BEFORE any new one registers —
  *       `PlayerApi` warns-and-returns on a taken slot and `byTemplatePath`
  *       throws on two live objects at one path;
@@ -712,25 +733,30 @@ async function divideBody(
   for (const condition of [...body.getConditions()]) body.relieve(condition);
   body.setCauseOfDeath(null);
 
-  // (e)
-  try {
-    await avatar.save();
-  } catch {
-    // A snapshot failure must not strand a player mid-transition.
-  }
-  // ⚠ Across that await another hand may have taken the body — a login
+  // (f) — the gear goes to the corpse before the body is saved (D11).
+  await mintCorpseFrom(body, material, cause, nowS);
+  // ⚠ Across every await another hand may have taken the body — a login
   // re-homing the character replaces it — and every question asked of a
   // destroyed Stuff answers `undefined` (the corpse's keyword spread threw
   // on it and took the world down). The rest of this death belongs to
   // whoever took it.
   if (body.isDestroyed()) return;
 
-  // (f)
-  await mintCorpseFrom(body, material, cause, nowS);
+  // (e) — the drained, empty body and its arc.
+  try {
+    await avatar.save();
+  } catch {
+    // A snapshot failure must not strand a player mid-transition.
+  }
+  if (body.isDestroyed()) return;
 
   // (g/h) — mint the shade from the drained body BEFORE destructing it,
   // so the shell fork has something to read.
   const shade = held.length > 0 ? await mintShadeFrom(avatar) : null;
+  if (body.isDestroyed()) {
+    if (shade) StuffApi.destruct(shade);
+    return;
+  }
 
   avatar.markForRevert();
   PlayerApi.unregisterAvatar(avatar as unknown as never);
@@ -1409,7 +1435,7 @@ function environmentalRow(host: Stuff): AccountabilityFields {
     killerFor: AccountabilityEvent.NOBODY,
     victimFor: AccountabilityEvent.partyForOf(host),
     consented: false,
-    sentient: SpeciesApi.isSentient(host),
+    person: MixinApi.isOrganism(host) && host.isPerson(),
   };
 }
 

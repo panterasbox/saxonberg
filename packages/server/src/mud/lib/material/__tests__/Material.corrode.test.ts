@@ -15,7 +15,7 @@ import Acid from '../../../platform/idea/material/Acid';
 import Water from '../../../platform/idea/material/Water';
 import { MixinApi } from '../../../api/mixin';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import {
   makeStuff,

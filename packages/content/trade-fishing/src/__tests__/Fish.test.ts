@@ -9,7 +9,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import Flesh from '@saxonberg/server/mud/platform/idea/material/Flesh';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';

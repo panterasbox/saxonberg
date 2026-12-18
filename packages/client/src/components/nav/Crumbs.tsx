@@ -73,7 +73,7 @@ export function Crumbs(props: CrumbsProps): React.ReactElement | null {
   // (owner, review: "am I in the bar or the lounge?"). On one line with a
   // `›` the room read as the next step of a route you had walked; it is
   // not — it is the innermost part of an address. A room named for its
-  // area (the lounge, in The Lounge) still shows both: they are two things.
+  // area (the lounge room, in the Lounge) still shows both: they are two things.
   return (
     <Root aria-label="where you are" data-testid="nav-crumbs">
       {shown.length > 0 ? (

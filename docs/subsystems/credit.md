@@ -54,6 +54,14 @@ FLOOR](./banking.md).
 
 ## The ladder
 
+⚠ **The window is SHUT for the alpha** (money-sweep W10; owner,
+2026-12-16: bank credit off) — `reserve.windowOpen: 0`. Rung 1 is the
+rung the window funds, so `bank borrow … --for stock` is refused
+`shut` before any gate is read (worded, until its own line is,
+by the no-rate line), and `BankingApi.windowAdvance` throws if reached.
+The mechanism below is intact; the Governor opens it with `reserve set
+reserve.windowOpen 1`.
+
 A **shop** climbs it; a **person** climbs it the moment they keep a shop
 (a rented stall is one). Every gate is a **read of the borrower's own
 ledger** — nobody judges.
@@ -79,7 +87,12 @@ sold; the shop asks eight zorkmids* — and `shelf reclaim` lets the supplier's
 hand take an unpaid crate back off a shop's counter: rung 0's
 repossession is a query over who owns it. `house book` lists the terms
 payable per supplier (Σ over unsold terms listings): nothing is owed
-until sale.
+until sale. ⭐ A supplier payment the shop's account cannot cover is
+**written as arrears** to the supplier (`ContractApi.writeArrears`) and
+shows in `house book` — the debt never vanishes (money-sweep #278). A
+`buys` line's bid is taken from the ask **with the unit already in
+stock** (`Stock.bidFor`), so selling a unit and buying it straight back
+can never turn a profit.
 
 ### Rung 1 reads the purchase history
 
@@ -99,11 +112,19 @@ Every settlement to a borrower's account carries its creditors' splits —
 `ContractApi.repaymentSplitsFor` appends them to the `Charge` inside the
 same conserving transaction, `repaymentShare` of the inflow (the bank's
 own Terms, clamped by `reserve.repaymentShareMin/Max`) — and the row
-accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
+(read, checked and saved in the `contracts` `SerialQueue`, so two
+repayments never both read one balance) accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
 game-year is about 85 real days — a real quarter — at the shipped
 4.25×; a quoted rate says so, `Terms.describeRatePerGameYear`). No due date, ever: the
 row settles when the balance clears, the lien releases, the window is
-repaid pro rata.
+repaid pro rata. ⭐ **Window money is extinguished, never stranded**
+(money-sweep Q4): a repayment's window share is drained from the lending
+bank's account as far as it holds it (`windowRepay` returns what it
+drained), and whatever the bank could not cover goes back on the row — the
+bank's debt to the reserve, drained by the next repayment that reaches
+it. Nothing is forgiven and nothing is created. A loan's money moves before
+its row is written: an advance that fails returns the window's mint and
+writes nothing, so a loan that did not advance is on nobody's book.
 
 ### Default is revealed, never scheduled
 
@@ -112,7 +133,11 @@ A loan whose borrower has had **no inflows for
 the moment anyone reads it (`ContractApi.reconcileLoans`): the row flips
 to `breached`, the creditor's rule acts — every good on the pledged
 counter the borrower owns goes to the lender's own counter — and the
-window advance behind it is written off. The reserve's **default rate**
+window advance behind it is **drained against the lending bank's
+account** as far as it covers it (`drainWindowOnDefault`), the remainder
+standing on the row as the bank's debt to the reserve, drained as money
+reaches the bank (every repayment to a breached row carries its whole
+remainder). The reserve's **default rate**
 (`reserve` prints it) is the inflation dial the Governor watches:
 window paper that defaulted over window paper advanced.
 
@@ -163,7 +188,9 @@ principal `treasury.arrivalPrincipal`, **rate none**, discharge on the
 first wage or after `treasury.noteDischargeGameDays` active, secured by
 the balance it funded and **nothing else** — no recourse beyond the
 security, no labor ever owed), disburses the principal into their hands
-as coin (`disburse` — a withdrawal from the treasury, not a mint), and
+as coin (`disburse` — a withdrawal from the treasury, not a mint; the
+coin is in hand before the record is saved, and a claim per member in the
+`contracts` queue means two asks at once issue one note), and
 files the paper at `/home/<key>/papers/arrival-note` where `cat` reads
 it in **words**, no digits. `wallet` lists it beside the balance. The
 first wage (`EmploymentApi.payHouseWage` → `ContractApi.onWageLanded`)
@@ -176,11 +203,17 @@ which is the same twenty zorkmids with a different sentence attached, and
 the sentence is the point: *no labor is ever owed*.
 
 The **standing facility** is the Note's sibling for a house: a business's
-first operating account is advanced `treasury.openingAdvance` at no rate
-(a `loan` row, `rung: opening`), repaid as a share of inflows. ⭐ It is a
-**float, not capital** — fifty, less than one restocking beat — so
-inventory is financed where the ladder puts it. At two thousand no shop
-in the world ever borrowed and the ladder was theater.
+first operating account is advanced **what its own row names**
+(`Business.openingAdvance`, whole zorkmids) at no rate (a `loan` row,
+`rung: opening`), repaid as a share of inflows. ⭐⭐ **Per house, by name
+(money-sweep W10; owner, 2026-12-16):** there is no global dial — a row
+that names none opens on nothing, and each house that gets one is an
+owner ruling somebody can point at. For the alpha only **Dave's Bar**
+names one: 1700, one full restock from an empty rail (its keeper's
+carriage bounties, 1560) plus a weekday's wages (104), derived on the row.
+What happens when it runs out, and the law behind it, are a later MR's.
+(It used to be a global `treasury.openingAdvance` of fifty for every
+house — a float sized to push shops onto the ladder, which is now shut.)
 
 ⚠ **Once, however many ask at once.** A house's account is opened by
 whoever touches it first — a wage at shift end, the keeper's order — and
@@ -366,9 +399,9 @@ refuse), the stamp cleared, and a scene that says the treasury paid.
 
 `reserve.*` — `moneyPerActiveMember`, `windowRatePerYear`, `haircut`,
 `ladder.termsRequired`, `ladder.loansRequired`, `ladder.workingCapitalCap`,
-`repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket` (the
-Governor's, via `reserve set` — and only these). `treasury.*` —
-`arrivalPrincipal`, `noteDischargeGameDays`, `openingAdvance`.
+`repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket`,
+`windowOpen` (the Governor's, via `reserve set` — and only these).
+`treasury.*` — `arrivalPrincipal`, `noteDischargeGameDays`.
 `estate.dormantAfterDays`, `estate.escheatAfterDays`,
 `employment.absenceVacatesAfterDays`. `retail.stockingElasticity`,
 `retail.termsMargin`. `press.indexEditionGameHours`. Every one lives in
@@ -380,8 +413,9 @@ by `AppApi.setting` with a code floor that equals the shipped value.
 - `lint:committees-are-players` (ceiling 0) — no NPC on a committee; a
   committee is title holders, players only, by arithmetic.
 - `lint:no-authored-faucet` (ceiling 0) — no `mint` outside
-  `BankingLogic`'s two rules, the recorded override and the coinage
-  bridge; the retired stipend key stays refused by name.
+  `BankingLogic`'s two rules and the recorded override (it matches
+  `BankingApi.override(` and `windowAdvance(` too); the retired stipend
+  key stays refused by name.
 
 ## The Discipline
 

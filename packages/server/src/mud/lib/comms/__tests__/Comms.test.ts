@@ -10,7 +10,7 @@ import "../../../../test-bootstrap";
 import { setFlatSenses } from '../../species/__tests__/flat-body';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../api/stuff';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';
@@ -170,7 +170,7 @@ describe('CommsMixin (on the person)', () => {
     const line = await openLineOf(alice);
     expect(implantOf(alice as unknown as AttunedActor).getManifestsAs()).toBe('known');
     expect(alice.sendOrHold('dm bob hi')).toBeNull();
-    expect(line.uninstallApp('messages')).toBe(true);
+    expect(line.uninstallApp(line.getInstalledApps().find((at) => at.endsWith('/messages'))!)).toBe(true);
     expect(alice.sendOrHold('dm bob hi')?.reason).toBe('aether-no-messages');
     await line.installApp(App.MESSAGES_PATH);
     expect(alice.sendOrHold('dm bob hi')).toBeNull();

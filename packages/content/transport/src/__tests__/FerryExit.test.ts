@@ -11,8 +11,11 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { CommandApi } from '@saxonberg/server/mud/api/command';
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import FerryExit from '../idea/FerryExit';
+import { Refusal } from '@saxonberg/server/mud/lib/errors';
 import FerryService from '../idea/FerryService';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
@@ -134,7 +137,7 @@ describe('FerryExit (river D31)', () => {
   });
 
   it('⭐⭐ the ferryman on shift poles: he holds her bow up and she lands at the far landing; the fare is his house’s', async () => {
-    const sale = vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue(null);
+    const sale = vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue({ tail: ' (2 zorkmids)', receipt: {} } as never);
     const ferryman = person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' });
     contents = [ferry, ferryman];
     const me = person('me');
@@ -143,6 +146,68 @@ describe('FerryExit (river D31)', () => {
     expect(sale).toHaveBeenCalledWith('/here', 2, 2, 'a ferry fare', []);
     expect(moves).toContainEqual(['ferry', '/there']);
     expect(moves).toContainEqual(['nesbit', '/there']);
+  });
+
+  it('⭐⭐ #278: a fare that does not settle is no ride — refused in the short-of-cash words, and nobody moves', async () => {
+    vi.spyOn(EmploymentApi, 'settleSale').mockRejectedValue(new Refusal('insufficient-coin', { amount: '⊙0.02', have: '⊙0.00' }));
+    const said: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation((() => {
+      const c = { topic: () => c, toSelf: (m: unknown) => (said.push(String(m)), c), send: () => undefined };
+      return c;
+    }) as never);
+    // The row words it (the content's `insufficient-coin`, PG4e).
+    const worded = vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (_code: string, f: Record<string, string>) =>
+      ({ line: `That's ${f.amount} — you have ${f.have}.`, topic: 'act.deed' })) as never);
+    const ferryman = person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' });
+    contents = [ferry, ferryman];
+    const handled = await exitFor().applyTraversal(person('me') as never);
+    expect(handled).toBe(true); // handled: the crossing ends here
+    expect(moves).toEqual([]);
+    expect(worded).toHaveBeenCalledWith('insufficient-coin', { amount: '⊙0.02', have: '⊙0.00' });
+    expect(said).toEqual(["That's ⊙0.02 — you have ⊙0.00."]);
+  });
+
+  it('⭐ W8: a settlement REFUSED inside `settleSale` (it answers null) is no ride either — the rider who cannot pay is told', async () => {
+    // The real `settleSale` swallows a Refusal into null (a house that takes
+    // no payment answers null too): the rider who cannot cover it is the refusal.
+    vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue(null);
+    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
+    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(0, BankingApi.compactCurrency()));
+    const said: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation((() => {
+      const c = { topic: () => c, toSelf: (m: unknown) => (said.push(String(m)), c), send: () => undefined };
+      return c;
+    }) as never);
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (_code: string, f: Record<string, string>) =>
+      ({ line: `That's ${f.amount} — you have ${f.have}.`, topic: 'act.deed' })) as never);
+    contents = [ferry, person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' })];
+    const handled = await exitFor().applyTraversal(person('me') as never);
+    expect(handled).toBe(true);
+    expect(moves).toEqual([]);
+    expect(said).toEqual(["That's ⊙0.02 — you have ⊙0.00."]);
+  });
+
+  it('⭐ review: a rider who cannot pay is refused at the GATE — before a timed crossing says "You walk across."', async () => {
+    const canPay = vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
+    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(0, BankingApi.compactCurrency()));
+    const worded = vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (_code: string, f: Record<string, string>) =>
+      ({ line: `That's ${f.amount} — you have ${f.have}.`, topic: 'act.deed' })) as never);
+    contents = [ferry, person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' })];
+    const g = await exitFor().canTraverse(person('me') as never);
+    expect(g).toMatchObject({ ok: false, gate: 'blocked', reason: "That's ⊙0.02 — you have ⊙0.00." });
+    expect(worded).toHaveBeenCalledWith('insufficient-coin', { amount: '⊙0.02', have: '⊙0.00' });
+    // Who poles her themselves pays nobody, so nothing is asked.
+    contents = [ferry];
+    canPay.mockClear();
+    expect((await exitFor().canTraverse(person('me') as never)).ok).toBe(true);
+    expect(canPay).not.toHaveBeenCalled();
+  });
+
+  it('…and a defect in the fare is not swallowed into a free ride', async () => {
+    vi.spyOn(EmploymentApi, 'settleSale').mockRejectedValue(new Error('the ledger is down'));
+    contents = [ferry, person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' })];
+    await expect(exitFor().applyTraversal(person('me') as never)).rejects.toThrow(/ledger is down/);
+    expect(moves).toEqual([]);
   });
 
   it('⭐ a hand who does not angle her lands downstream of the landing, with the ferry', async () => {

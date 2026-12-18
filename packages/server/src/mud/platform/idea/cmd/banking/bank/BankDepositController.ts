@@ -1,6 +1,6 @@
 /**
- * BankDepositController — `bank deposit <coins>`: a coin stack across the
- * counter into the giver's account.
+ * BankDepositController — `bank deposit <coins>`: coin across the counter
+ * into the giver's account.
  */
 
 import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
@@ -8,8 +8,8 @@ import type { CommandContext } from "../../../../../api/command";
 import { MessageApi } from "../../../../../api/message";
 import { MixinApi } from "../../../../../api/mixin";
 import { Mml } from "../../../../../api/mml";
-import type { Stuff } from "../../../../../lib/stuff/Stuff";
-import type { Bank } from "../../../../../lib/banking/Bank";
+import { Refusal } from "../../../../../lib/errors";
+import { BankingApi } from "../../../../../api/banking";
 
 export default class BankDepositController extends BankControllerBase {
   protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
@@ -25,27 +25,28 @@ export default class BankDepositController extends BankControllerBase {
       context.note({ kind: "empty-result", field: "coins", query: model.coins?.raw ?? "" });
       return;
     }
-    // ⚠⚠ Read the stack's NAME AS TEXT before banking it. `deposit()`
-    // CONSUMES the stack, and `Mml.thing()` holds the Stuff and resolves
-    // it at RENDER time — so by the time the scene renders, it is naming
-    // a destructed object, its presentation comes back undefined, and
-    // MML's `escape()` throws "Cannot read properties of undefined
-    // (reading 'replace')". The player saw `controller-error` on a
-    // deposit that had ALREADY MOVED THEIR MONEY — the worst shape this
-    // failure could take, and there was no other way to bank coin.
-    //
-    // A plain string is the right carrier here: a clickable ref to a
-    // Stuff that no longer exists is worth nothing anyway. Found by
-    // driving the world; the unit suite banks without rendering.
-    const deposited = coins.getPresentation();
+    // ⭐ An amount (`bank deposit 5 zorkmids`): coin is named by VALUE
+    // (money-sweep PG2), and the bank takes that much off the stack in one
+    // step — whole or nothing, never a stack split in two on a refusal.
+    const value = model.coins?.quantity?.value;
+    const units = value?.kind === "count" ? value.n : undefined;
+    // ⚠⚠ Read the stack's NAME AS TEXT before banking it: `deposit()` may
+    // CONSUME the stack, and `Mml.thing()` would resolve a destructed object
+    // at render time (a `controller-error` on a deposit that had already
+    // moved the money — found by driving the world). A clickable ref to a
+    // Stuff that no longer exists is worth nothing anyway.
+    const deposited = units === undefined ? coins.getPresentation() : null;
     try {
-      await bank.deposit(coins);
+      await bank.deposit(coins, units);
     } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
       return this.declineScene(context, "deposit-failed", err, "coins");
     }
+    // An amount reads as the coin lines do (`You pay ⊙2.00 in coin.`).
+    const what = deposited ?? `${BankingApi.money(units ?? 0).renderSignFixed()} in coin`;
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(this.voiced(at, Mml.compose`You deposit ${deposited}.`))
+      .toSelf(this.voiced(at, Mml.compose`You deposit ${what}.`))
       .toPeers(Mml.compose`${Mml.actor(giver)} makes a deposit.`)
       .send();
   }

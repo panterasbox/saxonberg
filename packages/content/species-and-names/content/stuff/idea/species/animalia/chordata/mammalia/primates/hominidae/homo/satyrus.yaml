@@ -7,6 +7,20 @@ data:
   illustration: species/satyrus.png
   binomial: Homo satyrus
   commonNames: ["satyr"]
+  # ── Size (species W2): lithe — girth √(63/1.7) = 6.09, a shade
+  # slighter than the human.
+  adultMass: 63
+  stature: 1.7
+  # ⭐ The body its portrait shows (species W2): small horns, and a goat's
+  # shaggy legs that stand on hooves.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.left.foot.hoof], at: body.leg.left.foot }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.right.foot.hoof], at: body.leg.right.foot }
+    integument:
+      body.leg.left: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.03, loft: 0.85 } }
+      body.leg.right: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.03, loft: 0.85 } }
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
     heartRate: { baseline: 72, survivableMin: 30, survivableMax: 220 }
@@ -21,12 +35,13 @@ data:
     system: fae
   lifespanMax: 200
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: 0
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: 0
+    smell:
+      acuity: keen
   longDescription: >-
     A lithe, sun-browned figure with a wild crown of curls, small curving
     horns, and the shaggy, cloven-hoofed legs of a goat below the waist,
@@ -34,3 +49,7 @@ data:
     nearest cup.
   nameBanks: [/species-and-names/name-banks/sylvan]
   facultyProfile: { depth: mid, serenity: high, composure: low }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: satyr-figure, words: "horned, with shaggy goat legs ending in hooves", detail: figure }

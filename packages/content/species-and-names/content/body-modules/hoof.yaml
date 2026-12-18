@@ -1,0 +1,8 @@
+# hoof — a body module (species W2): the keratin capsule a hoofed foot
+# stands on, hung from the foot. Its outside IS the capsule.
+parts:
+- key: ''
+  tissues:
+  - {tissue: /stuff/idea/material/tissue/keratin, weight: 0.002}
+integument:
+  skin: {material: /stuff/idea/material/tissue/keratin}

@@ -460,12 +460,14 @@ describe("work verbs", () => {
       ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id } as never, ctx$)))(ctx(courier)),
     );
     const rivalCtx = ctx(poster);
-    await asGiver(poster, () =>
-      TestHarnessApi.actAs(rivalCtx.commandGiver, () => job().execute({ subcommand: "claim", id } as never, rivalCtx)),
-    );
-    expect(rivalCtx.note).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: "contract-refused" }),
-    );
+    // ⭐ A claimed job refuses the second claimant with its own row
+    // (money-sweep D3: the state flips under the per-contract queue, and the
+    // lost claim throws `Refusal`, which the dispatcher words).
+    await expect(
+      asGiver(poster, () =>
+        TestHarnessApi.actAs(rivalCtx.commandGiver, () => job().execute({ subcommand: "claim", id } as never, rivalCtx)),
+      ),
+    ).rejects.toMatchObject({ reason: "job-already-claimed" });
   });
 
   it("fulfill at the destination seals; abandon reverts + reopens", async () => {

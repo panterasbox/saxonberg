@@ -1,0 +1,7 @@
+# `bill delegate <who>` — nobody of that name on the houses' rolls, or the
+# member's own name (owner, 2026-12-17).
+facts:
+  name: text
+  houses: text
+says: "No member called '{{ name }}' sits in the {{ houses }}."
+topic: system

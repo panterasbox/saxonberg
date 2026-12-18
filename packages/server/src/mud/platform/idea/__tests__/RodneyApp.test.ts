@@ -229,17 +229,17 @@ describe('G2 — uninstalling on air is refused', () => {
     const p = await person();
     const rodney = rodneyOf(p)!;
     rodney.startStream(null);
-    const refused = await p.uninstall('rodney');
+    const refused = await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/rodney'))!);
     expect(refused).toMatchObject({ ok: false, reason: 'app-on-air' });
     if (refused.ok) throw new Error('unreachable');
     expect(wordRow(refused.reason, refused.facts)).toBe("You're on air — `rodney end` first.");
     for (const step of [() => rodney.goLive(), () => rodney.endStream()]) {
       step();
-      expect(await p.uninstall('rodney')).toMatchObject({ ok: false, reason: 'app-on-air' });
+      expect(await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/rodney'))!)).toMatchObject({ ok: false, reason: 'app-on-air' });
     }
     expect(p.hasApp('rodney')).toBe(true);
     rodney.goOffline();
-    expect(await p.uninstall('rodney')).toEqual({ ok: true, name: 'rodney' });
+    expect(await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/rodney'))!)).toEqual({ ok: true, name: 'rodney' });
     expect(p.hasApp('rodney')).toBe(false);
   });
 });
@@ -287,7 +287,7 @@ describe('G3 — uninstalling forgets everything the app kept', () => {
     rodney.setStreamTokenHash('overlay', overlay);
     rodney.setStreamTokenHash('control', control);
     as(TICKER_VERB, () => rodney.steerTicker('put', { text: 'waits for next time' }));
-    expect((await p.uninstall('rodney')).ok).toBe(true);
+    expect((await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/rodney'))!)).ok).toBe(true);
     // Both tokens revoked — and nothing else deleted (the program document stays).
     expect(deleted.sort()).toEqual([overlay, control]);
     expect((hostState().AetherHostMixin as AppsSlice).apps).toBeUndefined();
@@ -307,7 +307,7 @@ describe('G3 — uninstalling forgets everything the app kept', () => {
     })) as never);
     const p = await person();
     rodneyOf(p)!.setStreamTokenHash('overlay', 'c'.repeat(64));
-    expect((await p.uninstall('rodney')).ok).toBe(true);
+    expect((await p.uninstall(p.getInstalledApps().find((at) => at.endsWith('/rodney'))!)).ok).toBe(true);
     expect(deleted).toEqual([]);
   });
 

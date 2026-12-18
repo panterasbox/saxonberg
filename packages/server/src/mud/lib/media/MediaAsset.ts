@@ -13,13 +13,23 @@
  * style-bible bump sweep "regenerate everything older than vN", and
  * `prompt` + `model` + `size`/`quality` make a regenerate deterministic.
  *
- * All fields are scalars per the persistence rule (no value-objects, so no
- * marshaller is wired). `createdAt` (from Document) is the generation time.
+ * ⭐ **An image says what it depicts and what made it** (species build,
+ * D18; image-provenance-slate § 9): `depicts` is the one node of the tree
+ * whose own `illustration` holds this key; `recipe` is the
+ * {@link ImageRecipe} the image was generated from, stating only its own
+ * parts; `recipeParent` is the key of the asset whose recipe it extends
+ * (empty on a root — a species plate). The chain is resolved at read
+ * (`ImageRecipe.resolve`), never flattened into the record.
+ *
+ * Every other field is a scalar. The recipe is stored as its plain data
+ * form — no marshaller is wired; {@link getRecipe} builds the value.
+ * `createdAt` (from Document) is the generation time.
  */
 
 import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
+import { ImageRecipe, type ImageRecipeData } from './ImageRecipe';
 
 export type MediaAssetStatus = 'draft' | 'approved';
 
@@ -37,6 +47,9 @@ export class MediaAsset extends Document {
     width: { persistent: true },
     height: { persistent: true },
     status: { persistent: true },
+    depicts: { persistent: true },
+    recipe: { persistent: true },
+    recipeParent: { persistent: true },
   };
 
   /** Bucket-relative S3 key — the join to `Visible.illustration`. */
@@ -68,4 +81,28 @@ export class MediaAsset extends Document {
 
   /** Authoring gate; `draft` until reviewed/approved. */
   status: MediaAssetStatus = 'draft';
+
+  /** The path of the node whose own `illustration` holds {@link key}. */
+  depicts: string = '';
+
+  /** The recipe's stored data — what {@link setRecipe} validated; `null` before one is recorded. */
+  recipe: ImageRecipeData | null = null;
+
+  /** The key of the asset whose recipe this one extends; empty on a root. */
+  recipeParent: string = '';
+
+  /** What made this image, or `null` when no recipe was recorded. */
+  getRecipe(): ImageRecipe | null {
+    return this.recipe === null ? null : new ImageRecipe(this.recipe, `MediaAsset '${this.key}'`);
+  }
+
+  /** Record what made this image. ⚠ A malformed recipe throws here, never at a later read. */
+  setRecipe(value: ImageRecipe | ImageRecipeData | null): void {
+    if (value === null) {
+      this.recipe = null;
+      return;
+    }
+    const recipe = value instanceof ImageRecipe ? value : new ImageRecipe(value, `MediaAsset '${this.key}'`);
+    this.recipe = recipe.toData();
+  }
 }

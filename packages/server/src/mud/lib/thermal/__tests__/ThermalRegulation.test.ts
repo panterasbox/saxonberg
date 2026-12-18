@@ -14,7 +14,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Creature } from "../../creature/Creature";
-import Species from "../../../platform/idea/species/Species";
+import Species from "../../species/Species";
 import BodyPlan from "../../../platform/idea/species/BodyPlan";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -26,6 +26,7 @@ import {
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
+import Fauna from '../../species/Fauna';
 
 let clockS = 0;
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
@@ -58,7 +59,7 @@ function ectothermSpecies(): Species {
     return b;
   }, `/stuff/idea/species/BodyPlan/_reg/ecto-${speciesCounter}`) as unknown as BodyPlan;
   const sp = makeStuffAtPath(() => {
-    const s = new Species();
+    const s = new Fauna();
     s.setBodyPlan(bp);
     // ⭐ Physiology is the species' (idea-rows D10), not the plan's.
     s.setThermalStrategy("ectotherm");

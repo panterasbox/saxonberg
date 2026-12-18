@@ -18,6 +18,7 @@ import { ContainmentApi } from "../../../api/containment";
 import { StuffApi } from "../../../api/stuff";
 import { EmploymentApi } from "../../../api/employment";
 import { BankingApi } from "../../../api/banking";
+import { Refusal } from "../../../lib/errors";
 import {
   makeStuff,
   stampTemplatePathForTest,
@@ -114,17 +115,19 @@ describe("Tariff — collecting", () => {
     expect(out.paid).toBe(false);
   });
 
-  it("⚠ no funds → on the house, never a throw", async () => {
+  it("⚠ no funds (a refusal) → on the house, never a throw; a defect is not a refusal and propagates", async () => {
     const { tariff } = slate();
     vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(
       {} as never,
     );
     vi.spyOn(EmploymentApi, "operatingAccountOf").mockResolvedValue("acct-1");
     vi.spyOn(EmploymentApi, "flowSplitsFor").mockResolvedValue([]);
-    vi.spyOn(BankingApi, "settle").mockRejectedValue(new Error("skint"));
+    const settle = vi.spyOn(BankingApi, "settle").mockRejectedValue(new Refusal("insufficient-funds", { amount: "⊙2.00" }));
     const out = await tariff.collect("treatment", "a treatment");
     expect(out.paid).toBe(false);
     expect(out.note).toBeNull();
+    settle.mockRejectedValue(new Error("the ledger is down"));
+    await expect(tariff.collect("treatment", "a treatment")).rejects.toThrow(/ledger is down/);
   });
 
   it("⭐ settles into the operating business's account and reports it", async () => {
@@ -137,14 +140,16 @@ describe("Tariff — collecting", () => {
     const settle = vi
       .spyOn(BankingApi, "settle")
       .mockResolvedValue({ method: "credential" } as never);
-    vi.spyOn(BankingApi, "remitDemoTax").mockResolvedValue(undefined as never);
 
     const out = await tariff.collect("treatment", "a treatment");
     expect(out.paid).toBe(true);
     expect(out.note).toBeTruthy();
     // Income keys on the BUSINESS account — the same account shift wages
     // come out of, so the P&L reflects both sides.
-    const charge = settle.mock.calls[0]![0] as { payeeAccountId: string };
+    const charge = settle.mock.calls[0]![0] as { payeeAccountId: string; taxableMinor?: number; amount: { minor: number } };
     expect(charge.payeeAccountId).toBe("acct-1");
+    // ⭐ The fee's tax rides its own posting (money-sweep W4): the whole fee is the taxable base.
+    expect(charge.taxableMinor).toBe(charge.amount.minor);
+    expect(settle.mock.calls[0]![1]).toEqual({ kind: "any" });
   });
 });

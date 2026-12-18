@@ -123,7 +123,7 @@ describe('SchemaDoc.parse', () => {
   it('derives the enum key from the collection name', () => {
     expect(SchemaDoc.enumKey('bank_ledger')).toBe('BankLedger');
     expect(SchemaDoc.enumKey('wiki')).toBe('Wiki');
-    expect(SchemaDoc.enumKey('google_profiles')).toBe('GoogleProfiles');
+    expect(SchemaDoc.enumKey('account_links')).toBe('AccountLinks');
   });
 
   // ── Rejections: one fixture per way a doc can be wrong ──────────────

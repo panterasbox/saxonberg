@@ -198,22 +198,23 @@ const composes = (classPath: string, mixin: string): boolean =>
 const isCastClass = (classPath: string): boolean =>
   composes(classPath, 'CastMixin');
 
-/* ─────────────────────────── sentience ────────────────────────────── */
+/* ─────────────────────────── personhood ───────────────────────────── */
+
+const PERSON_SOURCES = packSources();
+const PERSON_CACHE = new Map<string, boolean>();
+let PERSON_INDEX: InheritanceIndex | undefined;
 
 /**
- * Whether a species path resolves sentient. Walks the path upward like
- * the runtime clade chain does, so a species that inherits the flag from
- * an ancestor row still reads as sentient here.
+ * Whether a species path is a PERSON's kind — its class (inherited through
+ * its kinds) composes Personhood (species W1; this read the retired
+ * `sentient` flag up the path until then). An unknown path is no person.
  */
-function isSentientSpecies(speciesPath: string, rows: Map<string, Row>): boolean {
-  let path: string | null = speciesPath;
-  while (path && path.length > 1) {
-    const row = rows.get(path);
-    if (row && row.data.sentient === true) return true;
-    if (row && row.data.sentient === false) return false;
-    path = path.slice(0, path.lastIndexOf('/'));
-  }
-  return false;
+function isSentientSpecies(speciesPath: string): boolean {
+  const index = (PERSON_INDEX ??= inheritanceIndex());
+  const row = index.rows.get(speciesPath);
+  if (!row) return false;
+  const cls = effectiveDoc(row.file, row.raw, index).class;
+  return typeof cls === 'string' && composesMixin(cls, 'PersonhoodMixin', PERSON_SOURCES, PERSON_CACHE);
 }
 
 /* ─────────────────────────── the gate ─────────────────────────────── */
@@ -313,7 +314,6 @@ export const isOrganismRow = (row: Row): boolean =>
 function main(): void {
   const report = process.argv.includes('--report');
   const rows = contentRows();
-  const byPath = new Map(rows.map((r) => [r.path, r]));
   const counts = instantiations(rows);
   const assignees = businessRosterAssignees(rows);
   const failures: string[] = [];
@@ -362,7 +362,7 @@ function main(): void {
         : '';
     const species =
       typeof row.data._speciesPath === 'string' ? row.data._speciesPath : '';
-    const sentient = species ? isSentientSpecies(species, byPath) : false;
+    const sentient = species ? isSentientSpecies(species) : false;
     const where = row.file;
 
     if (report) {

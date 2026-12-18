@@ -1,0 +1,10 @@
+# `bill recuse <n> [<house>…]` (the requirements' transcript; the Votes Act
+# 4.3) — the stake only on a bill that changes what pays someone, the second
+# line only while the member keeps a position in other houses.
+facts:
+  n: number
+  houses: text
+  stake: number?
+  kept: text?
+says: "You recuse yourself from bill {{ n }} in the {{ houses }}{% if stake != nil %} (your measured stake: {{ stake }}%){% endif %}.{% if kept %}\nYou keep your position in the {{ kept }}.{% endif %}"
+topic: system

@@ -108,7 +108,7 @@ const MUD_ROOT = fileURLToPath(new URL('../src/mud/', import.meta.url));
  * validates against the list and ask whether a pack could ever need a word
  * in it. If it could, the answer is rows — not a bigger number here.
  */
-export const CLOSED_VOCABULARY_CEILING = 3;
+export const CLOSED_VOCABULARY_CEILING = 4; // species W5 (owner ruling 2026-12-16): +1, `COMPETENCE_BANDS` — caller audit: refused in two places, a field mark's `skill` (`lib/species/FieldMark.ts`, P3: a typo'd band on a row throws) and `testharness competence`'s band (`TestHarnessLogic.stageCompetence`). Both name a rung of the estimator's own five-band ladder (`Competence.forTheta` reads it positionally); a pack cannot need a sixth band, only marks that ask an existing one.
 
 /**
  * The vocabularies counted above that have somewhere to go, each with the slate

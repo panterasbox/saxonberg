@@ -32,8 +32,10 @@ import { MixinApi } from '../mud/api/mixin';
 import { PersistableApi } from '../mud/api/persistable';
 import { DiagnosticApi } from '../mud/api/diagnostics';
 import { RecordApi } from '../mud/api/record';
+import { StandingApi } from '../mud/api/standing';
 import { ResidencyApi } from '../mud/api/residency';
 import { EmploymentApi } from '../mud/api/employment';
+import { BankingApi } from '../mud/api/banking';
 import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
@@ -262,6 +264,15 @@ export class AppBootstrap {
         `${spawned.declined} region(s) at target of ${spawned.regions}`,
     );
 
+    // ⭐⭐ The boot audit (money-sweep D9) — ONCE, after the warm, the pack
+    // reconcile and the residency pin roll (the manifest), and before the
+    // listener opens: the moment every snapshot the world will stand up at
+    // boot has stood, and no person can act. A shortfall is written off on
+    // the record; a surplus and an incomplete read post nothing and say so
+    // (`reserve supply`, and the log). Before the roster pass, whose wages
+    // move coin while it reads.
+    await ExecutionContextApi.runAsSystem('boot', () => BankingApi.bootAudit());
+
     // The IMMEDIATE employment roster pass — on-shift state must be
     // correct at boot. A deliberate POST-MANIFEST sequencer line (not a
     // boot entry, P2): the Businesses it walks are other packs' manifest
@@ -371,6 +382,14 @@ export class AppBootstrap {
       await RecordApi.flush();
     } catch (err) {
       console.error('AppBootstrap: record-layer flush failed:', err);
+    }
+    try {
+      // Keep the open play buckets (standing plan D8): the minutes of play
+      // since each bucket opened are draw's raw facts, and a stop would
+      // drop them.
+      await ExecutionContextApi.runAsSystem('shutdown', () => StandingApi.flushPlay());
+    } catch (err) {
+      console.error('AppBootstrap: play-bucket flush failed:', err);
     }
     // The world's persistable singletons — venue rooms, stock counters —
     // capture at establish and at the residency sweep; a stop between two

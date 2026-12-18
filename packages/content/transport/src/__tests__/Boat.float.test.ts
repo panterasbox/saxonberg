@@ -145,7 +145,7 @@ describe('Boat — the hire (harbors P18)', () => {
   it('⭐ the hire ends when she is put down on the landing she was let from — anywhere else, she is still out', () => {
     const boat = rowboat();
     vi.spyOn(MixinApi, 'isWaterPlace').mockReturnValue(false);
-    // The hire is laid as `rent` leaves it (hireTo is gated to RentController;
+    // The hire is laid as `rent` leaves it (`hireOut` is gated to RentController;
     // the hydrator's own field is the seam — the kernel suite pins the act).
     (boat as unknown as { hire: unknown }).hire = { id: 'h1', by: '/platform/agent/Avatar/ann', byName: 'Ann', untilS: 2 * 86_400, home: '/test/put-in', letter: '/test/counter' };
     expect(boat.isHired()).toBe(true);

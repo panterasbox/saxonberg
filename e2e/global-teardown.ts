@@ -16,7 +16,7 @@ import { resolve } from 'node:path';
  * ends its ladder with *put it in the harness, not in three layers of
  * production code* — so there is no `/auth/test-purge` route. But the
  * DB schema (the collection vocabulary, the string-vs-ObjectId join
- * between `users` and `google_profiles`) belongs to the server package,
+ * between `users` and `account_links`) belongs to the server package,
  * and duplicating it here would be a second copy to drift. So the
  * harness owns *when* to clean up and the server script owns *how*,
  * and `e2e/` gains no database dependency.

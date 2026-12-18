@@ -25,8 +25,8 @@ import type {
   PassportGoogleProfile,
   PassportTwitchProfileWithTokens,
   PassportKickProfileWithTokens,
+  PassportLinkIdentity,
 } from '@saxonberg/types';
-import { PersistenceManager, Collections } from './PersistenceManager';
 import { ConnectionManager } from './ConnectionManager';
 import { BroadcastFeed } from './BroadcastFeed';
 import type Interactive from '../mud/platform/idea/Interactive';
@@ -35,9 +35,8 @@ import { ReactionApi } from '../mud/api/reaction';
 import { StandingApi } from '../mud/api/standing';
 import { User } from '../mud/lib/identity/User';
 import type { AccessToken } from '../mud/lib/identity/AccessToken';
-import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
-import { KickProfile } from '../mud/lib/identity/KickProfile';
-import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
+import { AccountLink, type LinkGrant } from '../mud/lib/identity/AccountLink';
+import { ConnectionApi } from '../mud/api/connection';
 import { YoutubeClient } from './YoutubeClient';
 import { StuffApi } from '../mud/api/stuff';
 import { PlayerApi } from '../mud/api/player';
@@ -93,7 +92,8 @@ const TOKEN_INBOUND: ReadonlySet<string> = new Set(['command', 'prompt-response'
 export type ProviderProfile =
   | PassportGoogleProfile
   | PassportTwitchProfileWithTokens
-  | PassportKickProfileWithTokens;
+  | PassportKickProfileWithTokens
+  | PassportLinkIdentity;
 
 /**
  * Outcome of {@link Application.linkProvider}. `collision` carries the
@@ -457,10 +457,13 @@ export class Application {
   }
 
   /**
-   * Find or create User + provider profile from an OAuth profile. The
-   * provider-parameterized spine: adding a provider is this argument,
-   * not a code fork. For new users, the roster starts empty (char-gen
-   * owns character creation). Returns the User's id.
+   * Find or create the account behind an outside sign-in. ⭐ Login resolves
+   * `(provider, externalId)` → its `AccountLink` → the link's account, the
+   * same way for every provider (standing plan D31). A known link is
+   * refreshed (names, emails, and its grant — never narrowed); an unknown
+   * one mints an account and the link that names it. For new users, the
+   * roster starts empty (char-gen owns character creation). Returns the
+   * User's id.
    */
   public async findOrCreateUserFromProvider(
     provider: AuthProvider,
@@ -468,9 +471,35 @@ export class Application {
     clientIp?: string
   ): Promise<string> {
     try {
-      const profileId = await this.findOrCreateProfile(provider, profile);
-      const userId = await this.findOrCreateUser(provider, profileId, clientIp);
-      return userId;
+      const identity = Application.identityOf(provider, profile);
+      const link = await AccountLink.of(provider, identity.externalId);
+      const owner = link ? await User.findById<User>(link.userId) : null;
+      if (link && owner?._id) {
+        Application.refreshLink(link, identity);
+        await link.save();
+        console.debug(`Application: Found existing User ${owner._id}`);
+        return owner._id;
+      }
+
+      // ⭐ A network ban refuses a NEW account from the address it holds
+      // (moderation D7); an existing account is never asked (above). The
+      // refusal is thrown — the sign-in fails and no account is made.
+      const refused = await ModerationApi.signupRefusal(clientIp);
+      if (refused) throw refused;
+
+      const user = new User();
+      await user.save();
+      console.info(`Application: Created new User ${user._id}`);
+      await ModerationApi.noteAddress(user._id!, 'signup', clientIp);
+      await this.writeLink(link ?? (await Application.newLink(provider, identity)), user._id!, identity);
+
+      // Char-gen owns character creation now: signup mints ZERO avatars.
+      // A new user starts with an empty roster (`playerIds: []`); on first
+      // login the empty roster routes them into char-gen (the `embody`
+      // flow), which forks the per-character template at commit. The
+      // provider's name survives on the link only as the seed for the
+      // name suggester. See docs/plans/char-gen-plan.md (A1).
+      return user._id!;
     } catch (error) {
       console.error(
         'Application: Error in findOrCreateUserFromProvider:',
@@ -492,161 +521,88 @@ export class Application {
   }
 
   /**
-   * Upsert the provider profile and return its id. Google goes through
-   * raw PM saves (login-only, no secrets). Twitch and Kick route through
-   * their Documents so the `EncryptedStringMarshaller` runs and the
-   * OAuth tokens never reach Mongo in plaintext.
+   * ⭐ One provider's profile read into the fields every link carries. The
+   * three bespoke strategies hand their own shapes; every other provider
+   * comes through the generic strategy already in this shape. Only
+   * addresses the site verified become `emails`.
    */
-  private async findOrCreateProfile(
-    provider: AuthProvider,
-    profile: ProviderProfile
-  ): Promise<string> {
+  private static identityOf(provider: string, profile: ProviderProfile): LinkIdentity {
+    if (provider === 'google') {
+      const g = profile as PassportGoogleProfile;
+      const emails = (g.emails ?? []).filter((e) => e.verified === true).map((e) => e.value.trim().toLowerCase());
+      return {
+        externalId: g.id,
+        handle: (g.emails?.[0]?.value ?? '').trim().toLowerCase(),
+        displayName: g.displayName ?? '',
+        givenName: g.name?.givenName ?? '',
+        avatarUrl: g.photos?.[0]?.value ?? '',
+        emails,
+      };
+    }
     if (provider === 'twitch') {
-      return this.findOrCreateTwitchProfile(
-        profile as PassportTwitchProfileWithTokens
-      );
+      const t = profile as PassportTwitchProfileWithTokens;
+      return {
+        externalId: t.id,
+        handle: t.login.toLowerCase(),
+        displayName: t.displayName,
+        // Helix answers only a verified address.
+        emails: t.email ? [t.email.trim().toLowerCase()] : [],
+        grant: { accessToken: t.accessToken, refreshToken: t.refreshToken, expiresAt: t.expiresAt, scopes: t.scopes },
+      };
     }
     if (provider === 'kick') {
-      return this.findOrCreateKickProfile(
-        profile as PassportKickProfileWithTokens
-      );
+      const k = profile as PassportKickProfileWithTokens;
+      return {
+        externalId: k.id,
+        handle: k.slug.toLowerCase(),
+        displayName: k.displayName,
+        channelId: k.broadcasterUserId,
+        emails: [],
+        grant: { accessToken: k.accessToken, refreshToken: k.refreshToken, expiresAt: k.expiresAt, scopes: k.scopes },
+      };
     }
-    return this.findOrCreateGoogleProfile(profile as PassportGoogleProfile);
-  }
-
-  private async findOrCreateGoogleProfile(
-    profile: PassportGoogleProfile
-  ): Promise<string> {
-    const existing = await PersistenceManager.get().find(
-      Collections.GoogleProfiles,
-      { googleId: profile.id }
-    );
-
-    const fields = {
-      googleId: profile.id,
-      email: profile.emails?.[0]?.value || '',
-      displayName: profile.displayName,
-      givenName: profile.name?.givenName,
-      familyName: profile.name?.familyName,
-      photoUrl: profile.photos?.[0]?.value,
-      rawProfile: profile._json,
-      updatedAt: new Date(),
+    const o = profile as PassportLinkIdentity;
+    return {
+      externalId: o.id,
+      handle: o.handle.trim().toLowerCase(),
+      displayName: o.displayName,
+      profileUrl: o.profileUrl ?? '',
+      avatarUrl: o.avatarUrl ?? '',
+      emails: o.emails.map((e) => e.trim().toLowerCase()),
+      grant: { accessToken: o.accessToken, refreshToken: o.refreshToken, expiresAt: o.expiresAt, scopes: o.scopes },
     };
-
-    if (existing.length === 0) {
-      const id = await PersistenceManager.get().save(Collections.GoogleProfiles, {
-        ...fields,
-        createdAt: new Date(),
-      });
-      console.info(`Application: Created new GoogleProfile ${id}`);
-      return id;
-    }
-
-    const first = existing[0]!;
-    const id = first._id as string;
-    await PersistenceManager.get().save(Collections.GoogleProfiles, {
-      ...fields,
-      _id: id,
-      createdAt: first.createdAt,
-    });
-    console.debug(`Application: Updated GoogleProfile ${id}`);
-    return id;
   }
 
-  /**
-   * Upsert a `TwitchProfile`. Routes through the Document (not a raw PM
-   * save) so the token fields run through `EncryptedStringMarshaller` —
-   * the access/refresh tokens are written ciphertext-at-rest.
-   */
-  private async findOrCreateTwitchProfile(
-    profile: PassportTwitchProfileWithTokens
-  ): Promise<string> {
-    const existing = await TwitchProfile.findByTwitchUserId(profile.id);
-    const doc = existing ?? new TwitchProfile();
-
-    doc.twitchUserId = profile.id;
-    doc.login = profile.login;
-    doc.displayName = profile.displayName;
-    doc.email = profile.email;
-    doc.rawProfile = profile._json;
-    doc.accessToken = profile.accessToken;
-    doc.refreshToken = profile.refreshToken;
-    doc.expiresAt = profile.expiresAt;
-    doc.scopes = profile.scopes;
-
-    await doc.save();
-    if (existing) {
-      console.debug(`Application: Updated TwitchProfile ${doc._id}`);
-    } else {
-      console.info(`Application: Created new TwitchProfile ${doc._id}`);
-    }
-    return doc._id!;
+  /** A new link for `provider`, carrying its row's purposes; throws when no row names it. */
+  private static async newLink(provider: string, identity: LinkIdentity): Promise<AccountLink> {
+    const row = await ConnectionApi.provider(provider);
+    if (!row) throw new Error(`Application: no provider document names '${provider}'`);
+    const link = new AccountLink();
+    link.provider = provider;
+    link.externalId = identity.externalId;
+    link.purposes = [...row.getPurposes()];
+    return link;
   }
 
-  /**
-   * Upsert a `KickProfile`. The `findOrCreateTwitchProfile` transcription:
-   * routes through the Document (not a raw PM save) so the token fields
-   * run through `EncryptedStringMarshaller` — ciphertext-at-rest.
-   */
-  private async findOrCreateKickProfile(
-    profile: PassportKickProfileWithTokens
-  ): Promise<string> {
-    const existing = await KickProfile.findByKickUserId(profile.id);
-    const doc = existing ?? new KickProfile();
-
-    doc.kickUserId = profile.id;
-    doc.slug = profile.slug.toLowerCase();
-    doc.displayName = profile.displayName;
-    doc.email = profile.email;
-    doc.broadcasterUserId = profile.broadcasterUserId;
-    doc.rawProfile = profile._json;
-    doc.accessToken = profile.accessToken;
-    doc.refreshToken = profile.refreshToken;
-    doc.expiresAt = profile.expiresAt;
-    doc.scopes = profile.scopes;
-
-    await doc.save();
-    if (existing) {
-      console.debug(`Application: Updated KickProfile ${doc._id}`);
-    } else {
-      console.info(`Application: Created new KickProfile ${doc._id}`);
-    }
-    return doc._id!;
+  /** Refresh a link's names, emails and grant from a fresh sign-in. Does not save. */
+  private static refreshLink(link: AccountLink, identity: LinkIdentity): void {
+    link.handle = identity.handle;
+    link.displayName = identity.displayName;
+    if (identity.givenName !== undefined) link.givenName = identity.givenName;
+    if (identity.profileUrl !== undefined) link.profileUrl = identity.profileUrl;
+    if (identity.avatarUrl !== undefined) link.avatarUrl = identity.avatarUrl;
+    if (identity.channelId !== undefined) link.channelId = identity.channelId;
+    link.emails = identity.emails;
+    // ⚠ Never narrowed: a plain sign-in keeps a streamer's chat scopes.
+    if (identity.grant) link.takeGrant(identity.grant);
   }
 
-  private async findOrCreateUser(
-    provider: AuthProvider,
-    profileId: string,
-    clientIp?: string
-  ): Promise<string> {
-    const field = User.profileFieldFor(provider);
-    const existing = await User.find({ [field]: profileId });
-
-    if (existing.length > 0) {
-      const user = existing[0]!;
-      console.debug(`Application: Found existing User ${user._id}`);
-      return user._id!;
-    }
-
-    // ⭐ A network ban refuses a NEW account from the address it holds
-    // (moderation D7); an existing account is never asked (above). The
-    // refusal is thrown — the sign-in fails and no account is made.
-    const refused = await ModerationApi.signupRefusal(clientIp);
-    if (refused) throw refused;
-
-    const user = new User();
-    user[field] = profileId;
-    await user.save();
-    console.info(`Application: Created new User ${user._id}`);
-    await ModerationApi.noteAddress(user._id!, 'signup', clientIp);
-
-    // Char-gen owns character creation now: signup mints ZERO avatars.
-    // A new user starts with an empty roster (`playerIds: []`); on first
-    // login the empty roster routes them into char-gen (the `embody`
-    // flow), which forks the per-character template at commit. The
-    // provider profile name survives on the User/Profile only as the
-    // seed for the name suggester. See docs/plans/char-gen-plan.md (A1).
-    return user._id!;
+  /** Give `link` to `userId`, refreshed from `identity`, and save it through the Document. */
+  private async writeLink(link: AccountLink, userId: string, identity: LinkIdentity): Promise<void> {
+    link.userId = userId;
+    Application.refreshLink(link, identity);
+    await link.save();
+    console.info(`Application: ${link.toString()} → User ${userId}`);
   }
 
   /**
@@ -672,36 +628,6 @@ export class Application {
   }
 
   /**
-   * Resolve the persisted profile id for a provider identity **without**
-   * creating or mutating it — used by {@link linkProvider} so the
-   * collision check runs before any upsert. Returns null if no profile
-   * exists for that identity yet.
-   */
-  private async findProfileIdByIdentity(
-    provider: AuthProvider,
-    profile: ProviderProfile
-  ): Promise<string | null> {
-    if (provider === 'twitch') {
-      const existing = await TwitchProfile.findByTwitchUserId(
-        (profile as PassportTwitchProfileWithTokens).id
-      );
-      return existing?._id ?? null;
-    }
-    if (provider === 'kick') {
-      const existing = await KickProfile.findByKickUserId(
-        (profile as PassportKickProfileWithTokens).id
-      );
-      return existing?._id ?? null;
-    }
-    const existing = await PersistenceManager.get().find(
-      Collections.GoogleProfiles,
-      { googleId: (profile as PassportGoogleProfile).id }
-    );
-    const first = existing[0];
-    return first ? (first._id as string) : null;
-  }
-
-  /**
    * ⭐ An account's links changed: the capital ledger re-answers the
    * platform identities it names (capital-faucet D4) — a held gift attaches
    * the moment its account is linked, and an unlinked one detaches. A
@@ -716,115 +642,98 @@ export class Application {
   }
 
   /**
-   * ⭐ The YouTube step-up's write (broadcast-ready D12): the refresh
-   * token (encrypted at rest) and the channel it authorizes, onto the
-   * user's OWN linked `GoogleProfile`. Refuses a grant from any other
-   * Google identity (`not-linked`) and a grant with no offline token.
+   * ⭐ The YouTube step-up (broadcast-ready D12), now its own link
+   * (`provider: youtube`, keyed by the channel it authorizes, purpose
+   * `broadcast` — standing plan D31): the offline refresh token, encrypted
+   * at rest. The grant must come from the user's OWN linked Google
+   * identity (`not-linked` otherwise), carry an offline token
+   * (`no-token`), and authorize a YouTube channel (`no-channel` — with
+   * none there is nothing to broadcast from). A channel another account
+   * holds is that account's (`not-linked`).
    */
   public async storeYoutubeStepUp(
     userId: string,
     googleId: string,
     refreshToken: string,
-  ): Promise<'success' | 'not-linked' | 'no-token'> {
-    const user = await User.findById(userId);
-    if (!user?.googleProfileId) return 'not-linked';
-    const profile = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
-    if (!profile || profile.googleId !== googleId) return 'not-linked';
+  ): Promise<'success' | 'not-linked' | 'no-token' | 'no-channel'> {
+    const google = await AccountLink.of('google', googleId);
+    if (!google || google.userId !== userId) return 'not-linked';
     if (!refreshToken) return 'no-token';
-    profile.youtubeRefreshToken = refreshToken;
     const access = await YoutubeClient.get().userToken(refreshToken);
-    profile.youtubeChannelId = (access ? await YoutubeClient.get().myChannelId(access) : null) ?? '';
-    await profile.save();
+    const channelId = (access ? await YoutubeClient.get().myChannelId(access) : null) ?? '';
+    if (!channelId) return 'no-channel';
+    const existing = await AccountLink.of('youtube', channelId);
+    if (existing && existing.userId !== userId) return 'not-linked';
+    const identity: LinkIdentity = {
+      externalId: channelId,
+      handle: channelId,
+      displayName: google.displayName,
+      emails: [],
+      grant: { accessToken: '', refreshToken, expiresAt: 0, scopes: [YOUTUBE_READONLY_SCOPE] },
+    };
+    await this.writeLink(existing ?? (await Application.newLink('youtube', identity)), userId, identity);
     await this.capitalAccountChanged(userId);
     console.info(`Application: YouTube step-up stored for user ${userId}`);
     return 'success';
   }
 
   /**
-   * Attach a provider profile to an existing `User` (authenticated link
-   * flow). Data-integrity logic lives here, not in a route handler:
-   *   - profile unowned        → attach          → `linked`
-   *   - profile already on user → no-op           → `already-linked`
-   *   - profile owned elsewhere → refuse, no write → `collision`
-   * No merge: a collision is refused with a clear message.
+   * Attach an outside account to an existing `User` (the authenticated
+   * link flow). Data-integrity logic lives here, not in a route handler:
+   *   - identity unlinked        → link           → `linked`
+   *   - linked to this user      → refresh it     → `already-linked`
+   *   - linked to another user   → refuse, no write → `collision`
+   * No merge: a collision is refused with a clear message. A re-link by
+   * its own account writes a broadened grant back (a re-consent), and
+   * never a narrower one.
    */
   public async linkProvider(
     userId: string,
-    provider: AuthProvider,
+    provider: string,
     profile: ProviderProfile
   ): Promise<LinkResult> {
-    const field = User.profileFieldFor(provider);
-
-    // Resolve the EXISTING profile by provider identity and check
-    // ownership *before* any upsert, so a collision never overwrites
-    // another user's profile or tokens (the requirement's "no merge, no
-    // data mutation").
-    const existingProfileId = await this.findProfileIdByIdentity(
-      provider,
-      profile
-    );
-    if (existingProfileId) {
-      const owners = await User.find({ [field]: existingProfileId });
-      const owner = owners[0];
-      if (owner && owner._id !== userId) {
-        return {
-          status: 'collision',
-          message: 'That account is already linked to another login.',
-        };
-      }
+    const identity = Application.identityOf(provider, profile);
+    // Resolve the EXISTING link by identity and check ownership *before*
+    // any write, so a collision never overwrites another user's names or
+    // tokens (the requirement's "no merge, no data mutation").
+    const existing = await AccountLink.of(provider, identity.externalId);
+    if (existing && existing.userId !== userId && (await User.findById<User>(existing.userId))) {
+      return {
+        status: 'collision',
+        message: 'That account is already linked to another login.',
+      };
     }
-
-    // Safe to upsert: the profile is unowned or already this user's.
-    const profileId = await this.findOrCreateProfile(provider, profile);
-    const user = await User.findById(userId);
-    if (!user) {
+    if (!(await User.findById<User>(userId))) {
       throw new Error(`Application.linkProvider: no user ${userId}`);
     }
-    if (user[field] === profileId) {
-      return { status: 'already-linked' };
-    }
-
-    user[field] = profileId;
-    await user.save();
+    const already = existing?.userId === userId;
+    await this.writeLink(existing ?? (await Application.newLink(provider, identity)), userId, identity);
+    if (already) return { status: 'already-linked' };
     await this.capitalAccountChanged(userId);
-    console.info(
-      `Application: Linked ${provider} profile ${profileId} to User ${userId}`
-    );
+    console.info(`Application: Linked ${provider} ${identity.externalId} to User ${userId}`);
     return { status: 'linked' };
   }
 
   /**
-   * Detach a provider from an existing `User` and delete the orphaned
-   * profile (with its stored tokens). The collision-refuse rule
-   * guarantees single ownership, so deletion is safe.
-   *   - not linked              → no-op           → `not-linked`
-   *   - removal would orphan    → refuse           → `only-provider`
-   *   - otherwise clear + delete                   → `unlinked`
+   * Detach an outside account from an existing `User`, deleting its link
+   * (and with it the stored tokens and profile data).
+   *   - not linked                         → no-op   → `not-linked`
+   *   - removal would leave no way to sign in → refuse → `only-provider`
+   *   - otherwise delete                              → `unlinked`
    */
   public async unlinkProvider(
     userId: string,
-    provider: AuthProvider
+    provider: string
   ): Promise<UnlinkResult> {
-    const user = await User.findById(userId);
-    if (!user) {
+    if (!(await User.findById<User>(userId))) {
       throw new Error(`Application.unlinkProvider: no user ${userId}`);
     }
-    const field = User.profileFieldFor(provider);
-    const profileId = user[field];
+    const links = await AccountLink.forUser(userId);
+    const doomed = links.filter((l) => l.provider === provider);
+    if (doomed.length === 0) return { status: 'not-linked' };
 
-    if (!profileId) {
-      return { status: 'not-linked' };
-    }
-
-    // At-least-one invariant: refuse to remove the sole provider (all
-    // provider FKs counted — every provider is a co-equal login vector).
-    const providerFields = [
-      'googleProfileId',
-      'twitchProfileId',
-      'kickProfileId',
-    ] as const;
-    const others = providerFields.filter((f) => f !== field);
-    if (!others.some((f) => user[f])) {
+    // At-least-one invariant: refuse to remove the last way to sign in.
+    if (doomed.some((l) => l.isFor('login')) && !links.some((l) => l.provider !== provider && l.isFor('login'))) {
       return {
         status: 'only-provider',
         message:
@@ -832,25 +741,28 @@ export class Application {
       };
     }
 
-    user[field] = undefined;
-    await user.save();
-
-    // Delete the orphaned Profile Document (removes the stored tokens).
-    if (provider === 'twitch') {
-      const doc = await TwitchProfile.findById(profileId);
-      if (doc) await doc.delete();
-    } else if (provider === 'kick') {
-      const doc = await KickProfile.findById(profileId);
-      if (doc) await doc.delete();
-    } else {
-      const doc = await GoogleProfile.findById(profileId);
-      if (doc) await doc.delete();
-    }
+    for (const link of doomed) await link.delete();
     await this.capitalAccountChanged(userId);
-
-    console.info(
-      `Application: Unlinked ${provider} profile ${profileId} from User ${userId}`
-    );
+    console.info(`Application: Unlinked ${provider} from User ${userId}`);
     return { status: 'unlinked' };
   }
+}
+
+/** The `youtube.readonly` scope the step-up grants. */
+const YOUTUBE_READONLY_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
+
+/**
+ * One sign-in's identity, read into the fields every `AccountLink` carries
+ * — whichever strategy produced it. A field left undefined is not refreshed.
+ */
+interface LinkIdentity {
+  externalId: string;
+  handle: string;
+  displayName: string;
+  givenName?: string;
+  profileUrl?: string;
+  avatarUrl?: string;
+  channelId?: string;
+  emails: string[];
+  grant?: LinkGrant;
 }

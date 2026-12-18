@@ -21,7 +21,7 @@
  *
  * ⚠ **And the index is never authoritative.** Every one of these
  * collections is itself a derived cache over an append-only log
- * (`bank_ledger`, `renown_events`, `consumer_events`): dropping the
+ * (`bank_ledger`, `renown_events`): dropping the
  * collection and replaying the log reproduces it exactly. This index is
  * therefore a cache over a cache, and that is why a cold read returning
  * the neutral value is correct rather than alarming.
@@ -34,7 +34,7 @@
  * `SupplyAggregate` SUMS duplicate rows rather than taking the last (the
  * figure is the money supply, and last-wins silently dropped money);
  * `AccountBalance` THROWS on a currency-less row rather than running the
- * world on money whose denomination nobody knows; the standings join a
+ * world on money whose currency nobody knows; the standings join a
  * composite `subject|scope` key. Folding those into one loop would be
  * folding away the three things worth reading.
  *

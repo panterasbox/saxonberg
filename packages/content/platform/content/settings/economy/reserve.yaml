@@ -12,15 +12,14 @@
 # rendered with a game-year's real span beside them wherever a player
 # reads them (computed from the world's rate, never written out).
 settings:
-  # Lane two — the perpetual: money per active member (minor units). The
+  # Lane two — the perpetual: money per active member (whole zorkmids). The
   # reserve buys the state's perpetual up to this × the active member
   # count, into the treasury's account, and never redeems. The one
   # denominator that scales with the player base. ⚠ Sized against the
-  # standing facility: at launch every NPC house opens on the treasury's
-  # advance (`treasury.openingAdvance`), so with a handful of members this
-  # row is what decides how many houses can open at all — the treasury
-  # refuses an advance it cannot cover, and a house then opens on nothing
-  # until the membership grows. The Governor's to tune.
+  # standing facility: a house whose own row names an `openingAdvance`
+  # (Dave's Bar alone, for the alpha — money-sweep W10) is lent it from the
+  # treasury, which refuses an advance it cannot cover; the house then
+  # opens on nothing until the membership grows. The Governor's to tune.
   - key: reserve.moneyPerActiveMember
     value: "10000"
 
@@ -34,6 +33,13 @@ settings:
   - key: reserve.haircut
     value: "0.20"
 
+  # ⭐ The window itself: open (1) or shut (0). SHUT for the alpha
+  # (money-sweep W10; owner, 2026-12-16: "5 off") — a chartered bank is
+  # refused inventory finance (rung 1, the only rung the window funds) and
+  # the window advances nothing. The Governor's to open (`reserve set`).
+  - key: reserve.windowOpen
+    value: "0"
+
   # The ladder's gates — each a NUMBER OF LEDGER EVENTS a refusal names.
   # Rung 1 (inventory finance): N completed supplier terms, no repossession.
   - key: reserve.ladder.termsRequired
@@ -41,7 +47,7 @@ settings:
   # Rung 2 (working capital): M inventory loans repaid, none defaulted.
   - key: reserve.ladder.loansRequired
     value: "2"
-  # The rung-2 line's cap per borrower (minor units), from the bank's own
+  # The rung-2 line's cap per borrower (whole zorkmids), from the bank's own
   # capital — unsecured lending bounded by what the bank has earned.
   - key: reserve.ladder.workingCapitalCap
     value: "5000"

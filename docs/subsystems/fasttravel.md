@@ -301,7 +301,11 @@ The keyword is matched **locally** against this node's routes, never
 through MQL. Then `quoteRide` decides ([The board, the quote and the
 ticket](#the-board-the-quote-and-the-ticket)), and `ride` acts on its
 answer: **the mana leg** (below) → fare settlement (a pass ride; a ticket
-was paid at the sale) → the ticket handed over, if it rides on one →
+was paid at the sale) — ⭐ the τ drawn is the ride's **claim** (money-sweep
+D3): a fare that is declined or throws gives the τ back to the gate
+(`receiveCharge`) before the ride refuses, so the gate keeps nothing it was
+not paid for. The draw comes first because τ can be returned and money
+taken for a ride that will not run could not → the ticket handed over, if it rides on one →
 `Mobile.teleport` to the destination's `getArrivalRoom()`, **worded by
 the ride** (the first jump's `cause.self` — see [The jump's words](#the-jumps-words)) →
 the stop recorded, if it rode on a ticket.
@@ -392,7 +396,7 @@ refuses with *that stop isn't on your pass yet — reach it once on foot and
 **Born-with floor:** every credential is born registered for the nodes
 the **authored** `fasttravel.bornWithNodes` names — **the lounge terminal
 alone** (fast-travel-slate § Ticket agencies item 5, the owner 2026-12-12;
-the saxonberg-lounge pack ships the value). The documented exception to
+the panterasbox-lounge pack ships the value). The documented exception to
 "reach-before-travel": the lounge has no foot path to the rest of the
 world, so the free return to Dave's Bar works even for a fresh player who
 never registered it. Every other stop is reached on a **ticket** — Dave's
@@ -408,7 +412,7 @@ The floor is preserved across hydration (the `TravelCredential` record's
 paths in the kernel, which is exactly what the pack cut exists to
 remove. *Which* stops every traveler is born knowing is a realm decision,
 so the value lives in the realm pack that owns the front door
-(`saxonberg-lounge`'s `settings/lounge.yaml`); the code fallback is
+(`panterasbox-lounge`'s `settings/lounge.yaml`); the code fallback is
 **empty**, so a kernel with no teleport pack has an empty floor and is
 correct rather than born registered for stops that do not exist.
 
@@ -433,7 +437,8 @@ the gate would actually do, and money can buy the first visit.
   `noteRideCost`) · and, by pass only, the fare through
   `BankingApi.quoteSettle` ([banking.md](./banking.md)). It answers
   `{ price, pays, by: 'pass' | 'ticket', powered, blocked }`; `pays` is
-  what the leg will take (exact by credential, whole zorkmids by coin).
+  what the leg will take — exact either way (one coin is ⊙0.01, so a fare
+  priced in hundredths is paid exactly in cash).
 - **`ride` calls the same quote**, returns its `blocked` words when there
   are any, then acts — so the board and the gate cannot disagree. Only
   the ride notes its cost on the gate (the amber light is the ride's;
@@ -448,7 +453,11 @@ and why in words (*not yet — reach it once on foot, or ride on a ticket*;
 *you can't cover it*). A reason that is the whole terminal's (arrivals
 only, out of service, dark) is said once under the title instead; a
 reader with no pass gets the no-pass line there and no marks but
-*✓ ticket*. Under the
+*✓ ticket*. ⭐ **The board prices only for its reader** (money-sweep,
+#260): a board shown to someone other than the person acting (a screen, a
+companion's `look`) shows each fare and no money mark — no ✓, no *you
+can't cover it* — because another person's money is private and
+`quoteSettle` will not read it. Under the
 rows: the power line, one parts line for every priced stop (*gate ·
 network · arrival · mana* — the owner's 11-29 ruling, *one total with
 the breakdown, so gouging is visible*), and *Ride with `teleport
@@ -716,8 +725,14 @@ unioning the chain. If that ever changes, the fix is `zap.yaml` growing
 
 A route carries an author-set **`fee`** (`TravelRoute.fee`, minor units;
 `0` = free — the lounge↔terminus hops stay free). A paid ride **settles the
-fare before travelling** (the node's own `settleFare`; the quote already said it would clear); insufficient
-funds **refuses the ride** (no partial charge, traveller not moved). The
+fare before travelling** (the node's own `settleFare`, by `settle`'s `any`
+kind — the leg is chosen inside the primitive, so a card that throws after
+posting is never followed by a cash charge; the quote already said it
+would clear); insufficient funds **refuses the ride** in the
+`insufficient-coin` row's words (*"That's ⊙2.00 — you have ⊙1.00."*) — no
+partial charge, no τ kept, traveller not moved. A cash fare with no
+local till takes the coin whole or not at all (a failed posting puts it
+back). The
 fare **splits the operating budgets** over banking's remittance-split seam
 (the first wired consumer), and **conserves** — a fare *moves* money, only
 the CB mints:

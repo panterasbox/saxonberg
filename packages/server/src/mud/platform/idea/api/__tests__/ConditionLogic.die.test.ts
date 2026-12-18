@@ -343,7 +343,7 @@ describe('ConditionApi.die — one transition', () => {
       killer: '/platform/agent/Avatar/mara',
       lethality: 'lethal',
       consented: false,
-      sentient: true,
+      person: true,
     };
 
     await ConditionApi.die(c, 'slain', { accountability: supplied });
@@ -365,7 +365,7 @@ describe('ConditionApi.die — one transition', () => {
       killer: '/platform/agent/Avatar/rat',
       lethality: 'lethal',
       consented: false,
-      sentient: true,
+      person: true,
     };
     c.beginDying('exsanguination', 120, supplied);
 

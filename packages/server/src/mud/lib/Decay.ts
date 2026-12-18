@@ -3,8 +3,8 @@
  * actually uses.**
  *
  * One family, written six times across three tiers before this file:
- * `decayWeight` character-for-character identical in `ConsumerLogic`,
- * `LaborLogic` and `RenownLogic`; `decayFactor` in `TraitPosition`
+ * `decayWeight` character-for-character identical in the consumer and
+ * labor logics (both retired since) and `RenownLogic`; `decayFactor` in `TraitPosition`
  * computing the same thing **in base 2**; and Newton's cooling as a bare
  * expression inside a method in both `Thermal` and `ThermalRegulation`,
  * where no index could see it at all.

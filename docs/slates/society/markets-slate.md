@@ -62,8 +62,9 @@ need is a market), [vocations.md](../../vocations.md) (criterion 4:
   hand at 4/h after two gigs, the tailor at 6/h for the competent, the
   campus farm at 2/h, the Hesper's lookout at 3/h, a drilling crew);
   everything else is rostered to NPCs with no headcount. Supply gigs
-  from the `restocks` brain pay 24–48, but the hauler fronts the
-  purchase.
+  from the `restocks` brain pay the goods at the supplier's posted
+  prices plus 3z carriage (standing !890, owner 2026-12-17): the hauler
+  fronts the purchase and is reimbursed on delivery.
 - **Nobody buys from players.** Consign and wait (15% commission), or
   sell on supplier terms and wait. NPC buying for its own coin is
   deferred behind retail S2.
@@ -120,11 +121,35 @@ posting, so nobody can promise money they do not have.
   delivery comes out of the hauler. The reward should be **a fee plus
   the supplier's price at delivery**, the price part capped by the
   escrow (or the poster escrows a margin).
+
+### The supplier paid directly — a purchase credential (deferred from standing !890)
+
+The option the owner set aside on 2026-12-17 (*"option 1"* shipped: the runner
+fronts the goods and is reimbursed). The other: **Dave pays the supplier
+directly.** The runner carries a **purchase credential on Dave's account** — a
+`credential.md` payment kind scoped to one supplier and one order — buys with it
+at the counter, and the reward is **carriage only**. It removes the capital a
+runner needs to take the job (the restock becomes the first rung again, as the
+porter gig in [logistics.md](../../subsystems/logistics.md) § *there is no
+wholesale purchase* wants) and the price-rise risk above, at the cost of a
+credential that can be misused for the order's span. Deferred to whichever build
+gives a business a way to lend its account for one purchase.
 - **Employment can be gig-shaped too: piecework.** Pay per drink served
   ties the wage to Dave's revenue. employment.md already has piecework
   and share-of-flow, and no venue uses it. Bartending on piecework is in
   effect a standing gig. Hourly wages come later, when a business has
   revenue to cover them.
+
+### The runner's fare in the restock reward (deferred from standing !890)
+
+Owner ruling 12-17: the restock reward should be the goods at the supplier's posted prices + 3z carriage **+ the
+round-trip TPA fare**. Not built in !890: the `restocks` duty is kernel code and the fare quote
+(`FastTravel.priceRide`, the ticket window) is the `tpa` pack's — the kernel may not reach into a pack, the kernel's
+`TravelNode` protocol has no fare method, and nothing answers "which gate serves this place". Options: (a) a fare
+method on `TravelNode` implemented by `tpa`, plus a kernel lookup for the gate serving a place; (b) the same method
+with the duty row naming its gate. Either needs a rule for which of the gate's routes serves the supplier. Until
+then the runner pays the fare out of the 3z. Fold with *the supplier paid directly* above — both are the same
+question of who pays for the errand's costs.
 
 ## ⭐⭐ Dealing — a bid on a line, not a kind of business
 

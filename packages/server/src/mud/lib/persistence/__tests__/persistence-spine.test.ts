@@ -628,12 +628,21 @@ describe("security (AC #8)", () => {
     // one reserve entry's level, inside the record's write queue, gated to a
     // bodiless citizen (a shade) writing its OWN person's `equanimity` — no
     // player or author can reach it; it is the meter going home.
+    // `retire` (money-sweep D8) is a capture whose snapshot shares a tick with
+    // the host's destruct — the same gated writer, no raw write.
+    // `captureValueMove` (D8) queues captures of the two hosts coin moved
+    // between; gated to the movement primitive.
+    // `snapshotCensus` (D9) READS every record for the boot audit's proof —
+    // writes nothing, gated to BankingLogic.
     // `recordsCiting` (live-ops D13) READS what the records of hosts not
     // loaded keep of some rows, writes nothing, and is gated to the pack
     // installer: a sync never destroys what somebody keeps.
     expect(surface.sort()).toEqual(
       [
         "capture",
+        "retire",
+        "captureValueMove",
+        "snapshotCensus",
         "captureAtShutdown",
         "captureHostOf",
         "placeIdOf",

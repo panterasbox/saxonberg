@@ -11,7 +11,7 @@
  * Live game-world entities stay Stuff and are *hydrated from* a Document
  * (data in, entity out); a Stuff is never itself a row. Document is for
  * everything that only needs to persist: auth/meta records (`User`,
- * `GoogleProfile`) and CMS assets (`Template`).
+ * `AccountLink`) and CMS assets (`Template`).
  *
  * Subclasses must declare:
  *   - `static collectionName` — always a {@link Collections} member,
@@ -35,19 +35,19 @@
  * class User extends Document {
  *   static collectionName = Collections.Users;
  *   static fieldMeta: FieldMeta = {
- *     googleProfileId: { persistent: true },
+ *     compactPlayerId: { persistent: true },
  *     playerIds: { persistent: true },
  *   };
- *   googleProfileId = '';
+ *   compactPlayerId = '';
  *   playerIds: string[] = [];
  * }
  *
  * const user = new User();
- * user.googleProfileId = '...';
+ * user.compactPlayerId = '...';
  * await user.save();
  *
  * const found = await User.findById(id);
- * const matches = await User.find({ googleProfileId: 'xyz' });
+ * const matches = await User.find({ compactPlayerId: 'xyz' });
  * ```
  *
  * Marshaller resolution (for the rare marshalled field) is provided via an

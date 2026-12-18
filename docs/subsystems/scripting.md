@@ -330,7 +330,7 @@ did not even work: the transcript was written under the shared lineage
 
 ## Authored demo content (P10)
 
-The **`saxonberg-lounge` content pack** (`packages/content/saxonberg-lounge/
+The **`panterasbox-lounge` content pack** (`packages/content/panterasbox-lounge/
 content/msh/`) holds the authored exemplars — all **content** over general
 substrate, **no bar-specific engine class**:
 
@@ -467,7 +467,7 @@ late envelope when the script settles. `--sync` is accepted and strips.
 | Api façade | `api/script.ts` |
 | Logic singleton (`/platform/idea/api/script`) | `platform/idea/api/ScriptLogic.ts` |
 | `do` verb | `platform/idea/cmd/shell/DoController.ts` + `cmd/shell/do.yaml` |
-| Authored demo scripts | `packages/content/saxonberg-lounge/content/msh/*.msh` (the `msh` document kind, [content-packs.md](./content-packs.md)) |
+| Authored demo scripts | `packages/content/panterasbox-lounge/content/msh/*.msh` (the `msh` document kind, [content-packs.md](./content-packs.md)) |
 
 ## `ScriptApi.mintEvalScratch`
 

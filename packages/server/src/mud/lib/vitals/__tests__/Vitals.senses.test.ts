@@ -12,7 +12,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Character } from '../../character/Character';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { PerceptionApi } from '../../../api/perception';
 import { VisionModality } from '../../../platform/idea/modalities/VisionModality';
@@ -44,9 +45,9 @@ function withEyes(watchDeg: number, profile?: { bandShift: number }): Body {
     { key: 'body.head.eye.right', parent: 'body.head', severable: true, serves: ['vision'], tissues: [{ tissuePath: FLESH, share: 0.01 }], senses: [{ modality: 'vision', watchDeg }] },
   ]);
   const species = makeStuffAtPath(() => {
-    const s = new Species();
+    const s = new Fauna();
     s.setBodyPlan(plan);
-    if (profile) s.setVisionProfile({ scotopicMin: 'pitch-black', photopicMax: 'blinding', bandShift: profile.bandShift });
+    if (profile) s.setSenses({ vision: { scotopicMin: 'pitch-black', photopicMax: 'blinding', bandShift: profile.bandShift } });
     return s;
   }, `/stuff/idea/species/_test/eyes-${id}`);
   const b = makeStuff(() => new Body());
@@ -119,7 +120,7 @@ describe('the eyes are parts', () => {
     expect(new Set([plain, dark, dim]).size).toBe(3); // a shift either way is one band either way
     // A floor above the light: nothing.
     const floored = withEyes(190);
-    floored.getSpecies()!.setVisionProfile({ scotopicMin: 'dim', photopicMax: 'blinding', bandShift: 0 });
+    (floored.getSpecies() as Fauna).setSenses({ vision: { scotopicMin: 'dim', photopicMax: 'blinding', bandShift: 0 } });
     expect(vision.perceiveFor(floored, room, signal).band).toBe('pitch-black');
   });
 });

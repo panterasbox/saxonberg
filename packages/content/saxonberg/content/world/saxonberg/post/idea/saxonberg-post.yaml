@@ -10,10 +10,14 @@
 # - Its MODERATORS are hired from the Moderators' Guild: two seats, members
 #   only, named back in the guild's `hiredBy` (hiring D8 — a pair counts
 #   only when both rows agree; `lint:openings` holds it). The guild is at
-#   its B Street path from W7. The seat carries NO `moderates:` grant: who
-#   moderates what is not this build's (D28). Its holders are who the back
-#   room's door admits (D12).
-# - It operates its two rooms on the Square, which it holds by title (D24).
+#   its B Street path from W7. ⭐ The seat may delete a character's line and
+#   mute or eject a character (moderation-slate § 25a″ item 1; account and
+#   network are the Constabulary's), reaching what the Post holds title
+#   over — its channels, Help included (standing plan D41). A private
+#   paper's work: a resolution earns Play (*Keeping the Peace*), never
+#   Make. Its holders are who the back room's door admits (D12).
+# - It operates its two rooms on the Square, which it holds by title (D24),
+#   and holds its channels at `/world/saxonberg/post/channels`.
 extends: /platform/idea/kind/office-appointed
 data:
   name: the Saxonberg Post
@@ -32,6 +36,9 @@ data:
       hiring: members
       requires:
         member: /guild/moderators
+      moderates:
+        acts: [delete, mute, eject]
+        levels: [character]
   operatingLocations:
     - /world/saxonberg/post/place/post
     - /world/saxonberg/post/place/post-back-room

@@ -21,7 +21,7 @@ import YAML from 'yaml';
 
 const VENUE = fileURLToPath(
   new URL(
-    '../../../../../../content/saxonberg-lounge/content/world/lounge/',
+    '../../../../../../content/panterasbox-lounge/content/world/lounge/',
     import.meta.url,
   ),
 );

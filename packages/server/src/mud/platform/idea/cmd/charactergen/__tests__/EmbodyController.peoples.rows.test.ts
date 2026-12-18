@@ -18,8 +18,12 @@ describe('every people offers male, female and intersex', () => {
   const peoples = (parse(readFileSync(CONFIG, 'utf8')) as { species: { path: string }[] }).species;
   const idx = inheritanceIndex();
 
-  it('char-gen offers peoples', () => {
-    expect(peoples.length).toBeGreaterThanOrEqual(10);
+  // ⭐ species W2 (D17): the basic kit's eight playable peoples — the half
+  // species retired, dragonborn waits on the promotion ladder, troll joins.
+  it('char-gen offers the eight playable peoples', () => {
+    expect((peoples as { key?: string }[]).map((p) => p.key)).toEqual([
+      'human', 'elf', 'dwarf', 'halfling', 'gnome', 'orc', 'tiefling', 'troll',
+    ]);
   });
 
   for (const { path } of peoples) {

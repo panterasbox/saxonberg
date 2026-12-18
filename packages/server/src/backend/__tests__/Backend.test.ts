@@ -9,6 +9,7 @@
 import { Refusal } from '../../mud/lib/errors';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Backend } from '../Backend';
+import { AccountLink } from '../../mud/lib/identity/AccountLink';
 import { Application } from '../Application';
 import type { PassportGoogleProfile } from '@saxonberg/types';
 
@@ -383,5 +384,28 @@ describe('Backend', () => {
       // Registry is cleared regardless of per-socket throw.
       expect(backend.getConnectionCount()).toBe(0);
     });
+  });
+});
+
+describe('Backend.accountLinksOf — never an email (owner, 2026-12-17)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("shows a Google link by its name, else nothing; an address-shaped handle is dropped", async () => {
+    const link = (provider: string, handle: string, displayName = '', givenName = ''): AccountLink =>
+      Object.assign(new AccountLink(), { provider, handle, displayName, givenName });
+    vi.spyOn(AccountLink, 'forUser').mockResolvedValue([
+      link('google', 'o@example.com', 'Olive Bobalu'),
+      link('google', 'p@example.com', '', 'Pell'),
+      link('google', 'q@example.com'),
+      link('gitlab', 'obobalu'),
+      link('kick', 'odd@example.com'),
+    ]);
+    expect(await Backend.get().accountLinksOf('u-1')).toEqual([
+      { provider: 'google', handle: 'Olive Bobalu' },
+      { provider: 'google', handle: 'Pell' },
+      { provider: 'google', handle: '' },
+      { provider: 'gitlab', handle: 'obobalu' },
+      { provider: 'kick', handle: '' },
+    ]);
   });
 });

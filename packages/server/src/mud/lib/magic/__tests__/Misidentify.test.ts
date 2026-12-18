@@ -39,7 +39,8 @@ import Scroll from '../../../../../../content/arcana/src/thing/Scroll';
 import Good from '../../stuff/Good';
 import { IdentifiableMixin } from '../../identification/Identifiable';
 import Locale from '../../../platform/place/Locale';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import { Character } from '../../character/Character';
 import { Template } from '../../stuff/Template';
 import { IDENTIFICATION } from '../../belief/BeliefStore';
@@ -103,10 +104,9 @@ async function installCatalogue(): Promise<void> {
 
 function makeActor(): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/mi-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);

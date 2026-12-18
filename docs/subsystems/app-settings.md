@@ -63,7 +63,9 @@ settings:
 ```ts
 AppApi.setting(key): string              // sync cached read; values[key] ?? ""
 AppApi.settings(): Record<string,string> // the whole bag, for the listing
-AppApi.setSetting(key, value): Promise    // write + persist + refresh cache
+AppApi.setSetting(key, value, seat?): Promise<SettingWrite> // law check, seat check, write + persist + refresh cache
+AppApi.lawFor(key): Promise<string|null> // the provision that sets the key
+AppApi.projectLaw(): Promise<LawProjection> // the law's values into the row (installer, floor)
 ```
 
 - **Reads are synchronous** off the warmed cache — the evacuation path in
@@ -225,7 +227,7 @@ calls that set **the Schedule**: `reserve.*` (`moneyPerActiveMember`,
 four Market Street counters since alpha-places) in
 `settings/economy/reserve.yaml` — the Governor's, through `reserve set`, which
 refuses any other row; `treasury.*` (`arrivalPrincipal`,
-`noteDischargeGameDays`, `openingAdvance`) and the estate clocks
+`noteDischargeGameDays`; the opening advance is per business, `Business.openingAdvance` on its own row — money-sweep W10) and the estate clocks
 (`estate.dormantAfterDays`, `estate.escheatAfterDays`,
 `employment.absenceVacatesAfterDays`) in `settings/economy/treasury.yaml`;
 `retail.stockingElasticity`, `retail.termsMargin` in `settings/economy/retail.yaml`;
@@ -263,6 +265,42 @@ independence clause in code. A Tier C set lands in the officer's
 `B`, written by the Governor's `reserve set`, though they are arguably the
 reserve's mandate (Tier C) — an open the owner may decide.
 
+`game.name` (`AppSettingKeys.gameName`, Tier B) is the deployment's game
+name — Saxonberg is the platform; this deployment's game is *Pantera's
+Box*. The deployment's world pack ships it (`panterasbox-lounge`'s
+`settings/lounge.yaml`), and the fiction reads it where it names the game:
+the lounge says *"The <game.name> Lounge"* (`Lounge.getShortDescription`);
+unset, the row's own *"The Lounge"* stands.
+
+## The law sets some keys (standing build, 2026-12)
+
+⭐ **The law is the record of truth; the settings row is its projection.**
+A `parameter:` provision of a Compact law in force names a key and a value
+(`LawCatalogue`, over the `law` documents at `/compact/law`), and
+`AppApi.projectLaw()` writes every such value into the row. Its callers are
+the writers of that root — the pack installer (after `install` and `sync`)
+and the floor (after an enactment) — so a law change is a content change and
+its numbers go live with it. What counts as *setting* a key: an instrument in
+force (not `model`, `repealed`, `superseded`, `suspended`), a provision with
+no `repealed:` and no `uncodified` state, and a non-null value. A value
+written with its unit projects its magnitude (`247 K` → `247`); lists and
+maps project as JSON. With no law installed (a platform-only world) nothing
+is projected and the YAML values stand.
+
+`AppApi.setSetting(key, value, seat)` asks the law **first**:
+
+| the key | answer |
+|---|---|
+| set by a law, no `setBy` | refused **`set-by-law`** — *"labor.bucketSeconds is set by law — the Standing Act, S.1. Amend the law to change it."* `config`, `treasury set` and `reserve set` all answer it |
+| set by a law that delegates the dial (`setBy`, optionally `range`) | the tier rule below decides who may set it; then a value outside the law's `range` is refused **`law-range`** (*"<key> must be between <low> and <high> — the Money Act, S.n."*). A projection writes a delegated key only where the row lacks it — the seat's order stands |
+| no law | the tier rule alone, as before |
+
+`AppApi.lawFor(key)` (async — the index loads on use) answers the citing
+provision (`standing-act/S.1`) or `null` (`whoSets` still answers by tier
+alone). The test world's write skips both checks: `AppApi.stageSetting`,
+gated to the test harness, behind `testharness setting <key> <value>` — and
+a later projection writes the law's value back.
+
 ## Deferred
 
 A richer typed schema (per-setting value types, validation, migration — à
@@ -285,3 +323,8 @@ vocabulary folded into `AppSettings.ts`), `loadOrSeed` became the cache-only
 (2026-08-25) retired the seeder: the values became the `platform` pack's
 `settings` content kind, split by key prefix, merge-missing through the
 installer.
+
+The standing build (`86db7d5e61..5aa4de33a3`, build/standing, MR !890) made
+the law live: `LawCatalogue`, `AppApi.projectLaw`/`lawFor`, the `set-by-law`
+and `law-range` refusals ahead of the tier rule, `AppApi.stageSetting` behind
+`testharness setting`, and the `game.name` key.

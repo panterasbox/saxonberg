@@ -1,0 +1,13 @@
+# A seat sets a dial the law delegates to it (`setBy`) outside the range
+# the law gives it — `config`, `treasury set`, `reserve set` (owner,
+# 2026-12-16). The ends are the law's, as written: "<key> must be between
+# <A> and <B> — the Money Act, S.n."
+facts:
+  key: text
+  low: text
+  high: text
+  citation: text
+  title: text
+  provision: text
+says: "{{ key }} must be between {{ low }} and {{ high }} — {{ title }}, {{ provision }}."
+topic: shell.error

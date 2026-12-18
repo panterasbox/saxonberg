@@ -1,0 +1,5 @@
+# Twitch — a way to sign in, and a broadcast platform: the stream reads a
+# streamer's channel and chat through the grant a link holds. Its sign-in
+# is bespoke code (the Helix profile fetch).
+name: Twitch
+purposes: [login, broadcast]

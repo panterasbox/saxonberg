@@ -7,7 +7,7 @@
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConnectionApi } from '../connection';
 import { ConnectionLogic } from '../../platform/idea/api/ConnectionLogic';
 import { SecurityError } from '../../lib/security/errors';
@@ -17,6 +17,7 @@ import { User } from '../../lib/identity/User';
 import { StuffApi } from '../stuff';
 import { PlayerApi } from '../player';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { ConnectionManager } from '../../../backend/ConnectionManager';
 
 function makeUser(): User {
   return new User();
@@ -115,5 +116,81 @@ describe('ConnectionLogic singleton encapsulation', () => {
     // The test module is not `mud/api/connection#ConnectionApi`, so the
     // FromModule gate on the logic's own methods denies the call.
     expect(() => logic!.getConnectionCount()).toThrow(SecurityError);
+  });
+});
+
+describe('ConnectionApi.sequenceInbound — one lane per socket, never per account (#352)', () => {
+  /** An Interactive for `socketId` whose user is `userId` (anonymous when asked). */
+  function interactiveFor(socketId: string, userId: string, anonymous = false): Interactive {
+    const user = new User();
+    user._id = userId;
+    user.anonymous = anonymous;
+    return makeStuff(() => new Interactive(socketId, `${socketId}-session`, user));
+  }
+
+  function deferred(): { promise: Promise<void>; resolve: () => void } {
+    let resolve!: () => void;
+    const promise = new Promise<void>((r) => {
+      resolve = r;
+    });
+    return { promise, resolve };
+  }
+
+  /** Two frames from `a` then `b`; the first parks until released. Returns the run order. */
+  async function race(a: string, b: string): Promise<string[]> {
+    const gate = deferred();
+    const order: string[] = [];
+    const aDone = deferred();
+    const bDone = deferred();
+    ConnectionApi.sequenceInbound(a, 'command', async () => {
+      order.push(`${a}:start`);
+      await gate.promise;
+      order.push(`${a}:end`);
+      aDone.resolve();
+    });
+    ConnectionApi.sequenceInbound(b, 'command', async () => {
+      order.push(b);
+      bDone.resolve();
+    });
+    // Give the second lane every chance to run early.
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    gate.resolve();
+    await Promise.all([aDone.promise, bDone.promise]);
+    return order;
+  }
+
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  it('⭐ a second socket of ONE user never waits behind the first (#352)', async () => {
+    const one = interactiveFor('tab-1', 'user-1');
+    const two = interactiveFor('tab-2', 'user-1');
+    const bySocket = new Map([['tab-1', one], ['tab-2', two]]);
+    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockImplementation((s: string) => bySocket.get(s));
+    // tab-1's command is parked (a prompt nobody answers, a socket that
+    // died): tab-2 still runs.
+    expect(await race('tab-1', 'tab-2')).toEqual(['tab-1:start', 'tab-2', 'tab-1:end']);
+  });
+
+  it('two frames from ONE socket run in arrival order', async () => {
+    expect(await race('tab-1', 'tab-1')).toEqual(['tab-1:start', 'tab-1:end', 'tab-1']);
+  });
+
+  it('two users never wait on each other', async () => {
+    const one = interactiveFor('s-a', 'user-a');
+    const two = interactiveFor('s-b', 'user-b');
+    const bySocket = new Map([['s-a', one], ['s-b', two]]);
+    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockImplementation((s: string) => bySocket.get(s));
+    expect(await race('s-a', 's-b')).toEqual(['s-a:start', 's-b', 's-a:end']);
+  });
+
+  it('an anonymous guest, and a socket with no Interactive yet, is its own lane', async () => {
+    const guest = interactiveFor('g-1', 'anon:x', true);
+    const bySocket = new Map([['g-1', guest]]);
+    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockImplementation((s: string) => bySocket.get(s));
+    expect(await race('g-1', 'pre-login')).toEqual(['g-1:start', 'pre-login', 'g-1:end']);
   });
 });

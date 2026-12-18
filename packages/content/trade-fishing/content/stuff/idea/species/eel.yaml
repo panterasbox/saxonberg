@@ -2,6 +2,7 @@
 # on the ebb. Tolerates warmth, mud and thin air; will not sit in a cold
 # fast upland reach, which is why the moor's mere holds none.
 extends: /stuff/idea/species/kind/fish
+class: /platform/idea/species/AquaticAnimal
 data:
   smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 30 }]
   binomial: Anguilla anguilla

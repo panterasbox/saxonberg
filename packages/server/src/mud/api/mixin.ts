@@ -198,6 +198,19 @@ import type { Solidity } from '../lib/material/Solidity';
 import type { Porosity } from '../lib/material/Porosity';
 import type { Degradation } from '../lib/material/Degradation';
 import type { Edibility } from '../lib/material/Edibility';
+import type { Personhood } from '../lib/species/Personhood';
+import type { Sentience } from '../lib/species/Sentience';
+import type { Mind } from '../lib/species/Mind';
+import type { Senses } from '../lib/species/Senses';
+import type { Sleep } from '../lib/species/Sleep';
+import type { Tractability } from '../lib/species/Tractability';
+import type { HabitatCapability } from '../lib/species/Habitat';
+import type { Physiology } from '../lib/species/Physiology';
+import type { Phenology } from '../lib/species/Phenology';
+import type { NaturalWeapons } from '../lib/species/NaturalWeapons';
+import type { Gait } from '../lib/species/Gait';
+import type { FieldMarked } from '../lib/species/FieldMarked';
+import type Species from '../lib/species/Species';
 import type { Toxicity } from '../lib/material/Toxicity';
 import type { Extraction } from '../lib/material/Extraction';
 import type { Perishability } from '../lib/material/Perishability';
@@ -260,6 +273,7 @@ import type { Hauler } from '../lib/slot/Hauler';
 import type { Spawner } from '../lib/stuff/Spawner';
 import type { Spawned } from '../lib/stuff/Spawned';
 import type { Stackable } from '../lib/stuff/Stackable';
+import type { Cash } from '../lib/banking/Cash';
 import type { Chattel } from '../lib/chattel/Chattel';
 import type { MadeFrom } from '../lib/chattel/MadeFrom';
 import type { Estate } from '../lib/chattel/Estate';
@@ -277,6 +291,7 @@ import type { NotifyPolicy } from '../lib/social/NotifyPolicy';
 import type { Privacy } from '../lib/social/Privacy';
 import type { SubjectSubscriber } from '../lib/forum/SubjectSubscriber';
 import type { Soul } from '../lib/social/Soul';
+import type { Acquaintance } from '../lib/social/Acquaintance';
 import type { WarrenMember } from '../lib/place/WarrenMember';
 import type { BeliefStore } from '../lib/belief/BeliefStore';
 import type { Cartographer } from '../lib/place/Cartographer';
@@ -1477,6 +1492,10 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.Soul);
   }
 
+  public static isAcquaintance(obj: Stuff): obj is Stuff & Acquaintance {
+    return this.hasMixin(obj, Mixins.Acquaintance);
+  }
+
   public static isWorkspace(obj: Stuff): obj is Stuff & Workspace {
     return this.hasMixin(obj, Mixins.Workspace);
   }
@@ -1635,6 +1654,70 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.Organism);
   }
 
+
+  // ── The species capabilities (species build, plan N2) ──
+  // Each takes the species a caller holds (or `null` — a body with no
+  // species, or a cold one) and answers false for an absent capability.
+
+  /** A people's kind: the law's rules about persons apply to its members. */
+  public static hasPersonhood(obj: Stuff | null | undefined): obj is Species & Personhood {
+    return this.hasMixin(obj as Stuff, Mixins.Personhood);
+  }
+
+  /** A kind that can suffer (a marker). */
+  public static hasSentience(obj: Stuff | null | undefined): obj is Species & Sentience {
+    return this.hasMixin(obj as Stuff, Mixins.Sentience);
+  }
+
+  /** A kind with a mind, and what feeds it. */
+  public static hasMind(obj: Stuff | null | undefined): obj is Species & Mind {
+    return this.hasMixin(obj as Stuff, Mixins.Mind);
+  }
+
+  /** A kind that perceives — its channels and their profiles. */
+  public static hasSenses(obj: Stuff | null | undefined): obj is Species & Senses {
+    return this.hasMixin(obj as Stuff, Mixins.Senses);
+  }
+
+  /** A kind that sleeps, and how. */
+  public static hasSleep(obj: Stuff | null | undefined): obj is Species & Sleep {
+    return this.hasMixin(obj as Stuff, Mixins.Sleep);
+  }
+
+  /** A kind that can be handled, asked and fed. */
+  public static hasTractability(obj: Stuff | null | undefined): obj is Species & Tractability {
+    return this.hasMixin(obj as Stuff, Mixins.Tractability);
+  }
+
+  /** A kind that lives in a water. */
+  public static hasHabitat(obj: Stuff | null | undefined): obj is Species & HabitatCapability {
+    return this.hasMixin(obj as Stuff, Mixins.Habitat);
+  }
+
+  /** A kind whose living body runs — vitals, blood, temperature, moult, scent. */
+  public static hasPhysiology(obj: Stuff | null | undefined): obj is Species & Physiology {
+    return this.hasMixin(obj as Stuff, Mixins.Physiology);
+  }
+
+  /** A kind on a schedule — breeding season and conditions. */
+  public static hasPhenology(obj: Stuff | null | undefined): obj is Species & Phenology {
+    return this.hasMixin(obj as Stuff, Mixins.Phenology);
+  }
+
+  /** A kind that fights with its body. */
+  public static hasNaturalWeapons(obj: Stuff | null | undefined): obj is Species & NaturalWeapons {
+    return this.hasMixin(obj as Stuff, Mixins.NaturalWeapons);
+  }
+
+  /** A kind that moves in its own way — its word for a mode (*slithers*). */
+  public static hasGait(obj: Stuff | null | undefined): obj is Species & Gait {
+    return this.hasMixin(obj as Stuff, Mixins.Gait);
+  }
+
+  /** A node of the living tree — a species or a rung (species W5, N5). */
+  public static isFieldMarked(obj: Stuff | null | undefined): obj is Stuff & FieldMarked {
+    return this.hasMixin(obj as Stuff, Mixins.FieldMarked);
+  }
 
   public static isVitals(obj: Stuff): obj is Stuff & Vitals {
     return this.hasMixin(obj, Mixins.Vitals);
@@ -2361,6 +2444,11 @@ export class MixinApi {
 
   public static isStackable(obj: Stuff): obj is Stuff & Stackable {
     return this.hasMixin(obj, Mixins.Stackable);
+  }
+
+  /** ⭐ A stack that is money (`CashMixin`) — coin; never a duck type. */
+  public static isCash(obj: Stuff): obj is Stuff & Stackable & Cash {
+    return this.hasMixin(obj, Mixins.Cash);
   }
 
   /**
@@ -3320,22 +3408,13 @@ function collectAugmentConferralNames(stuff: Stuff): Set<string> {
     for (const c of carried) askAugment(c);
   }
   // Intrinsic (innate) conferral: union the actor's species
-  // `innateMixins`, the mirror of `AugmentMixin.confers()`. Reached by
-  // the same structural-shape lookup as `getAllOccupants` to avoid an
-  // import cycle through Species. A born-attuned species confers
-  // `AetherMixin` with no implant. Hot-path cost is one `getSpecies()`
-  // templatePath lookup, run only when a gated mixin is hit.
-  const speciesHost = stuff as unknown as {
-    getSpecies?: () => { getInnateMixins?: () => readonly string[] } | null;
-  };
-  if (typeof speciesHost.getSpecies === 'function') {
-    let innate: readonly string[] | undefined;
-    try {
-      innate = speciesHost.getSpecies()?.getInnateMixins?.();
-    } catch {
-      innate = undefined;
-    }
-    if (innate) for (const name of innate) out.add(name);
+  // `innateMixins`, the mirror of `AugmentMixin.confers()`. A born-attuned
+  // species confers `AetherMixin` with no implant. Hot-path cost is one
+  // `getSpecies()` templatePath lookup, run only when a gated mixin is hit.
+  // ⭐ Narrowed by the Organism predicate and read off the species base
+  // (species W1, P4: this was a structural duck-type).
+  if (MixinApi.isOrganism(stuff)) {
+    for (const name of stuff.getSpecies()?.getInnateMixins() ?? []) out.add(name);
   }
   return out;
 }

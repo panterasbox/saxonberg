@@ -161,14 +161,14 @@ export default class ScoreController extends CommandController<ScoreModel> {
       lines.push(Mml.strong('Your standing').toString());
       const d = card.digest;
       if (d.influence) {
-        // ⚠ `make` is OPTIONAL — it is account-level, and an account
+        // ⚠ `play` and `make` are OPTIONAL — account-level, and an account
         // that cannot be resolved yields no figure rather than the
         // per-character one. Interpolating it directly printed
         // `Make: undefined` into player-visible prose, which the type
         // system happily allows inside a template literal. Absent means
         // the segment is omitted; it never becomes a word.
         const parts = [
-          `Play: ${d.influence.play}`,
+          ...(d.influence.play ? [`Play: ${d.influence.play}`] : []),
           ...(d.influence.make ? [`Make: ${d.influence.make}`] : []),
           `Renown: ${d.renown ?? 'dormant'}`,
         ];
@@ -177,7 +177,7 @@ export default class ScoreController extends CommandController<ScoreModel> {
       if (d.accountShownOn) {
         lines.push(
           Mml.escape(
-            `Make and Fund are your account's — they are shown on ${d.accountShownOn}, your Compact character.`
+            `Play, Make and Fund are your account's — they are shown on ${d.accountShownOn}, your Compact character.`
           )
         );
       }

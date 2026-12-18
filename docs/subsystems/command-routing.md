@@ -817,9 +817,9 @@ line, and **before validators, binding and the controller**, it asks
 `ExecutionContextApi.getActingAgent()` is set: the view's (or the
 subcommand's) `agents: refused` refuses `agent-refused` (`{ verb }`). It
 reads the **mark on the root**, not the connection, so the bound and script
-paths (`_dispatchBound`) ask it too, and the bare and sigil emote branch in
-`_runChain` asks the `emote` view's answer (a bare emote names its own
-word). See [access-tokens.md](./access-tokens.md) and
+paths (`_dispatchBound`) ask it too, and the `;word` catalog-emote branch
+(`_runCatalogEmote`, taken before any verb is matched) asks the `emote`
+view's answer (it names the emote's own word); a `:text` line IS `emote`. See [access-tokens.md](./access-tokens.md) and
 [command-spec.md § `agents:`](./command-spec.md).
 
 ## Stage 2 — Parsing
@@ -1430,11 +1430,11 @@ programmatic-contract violations.
 By default `_executeOne` **awaits** the controller, so the giver's
 `executeCommand` promise resolves only when the body finishes. Since
 `Backend.processUserMessage` chains each socket's messages behind that
-same socket's previous one (the ordered lane —
+socket's previous one (the ordered lane, keyed by socket —
 `ConnectionApi.sequenceInbound`; prompt replies ride a second lane, see
 [connection.md](./connection.md)), a long controller
-blocks *that giver's* next command until it completes — but never
-another player's: the chain is per-socket, and Node's event loop
+blocks *that connection's* next command until it completes — but never
+another player's, nor another tab's: the chain is per-socket, and Node's event loop
 interleaves everyone else the moment the body `await`s. **Sync is
 per-giver, never global.**
 

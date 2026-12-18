@@ -92,7 +92,9 @@ afterAll(async () => {
 
 suite('step 2 — an author reads what will fill a row in', () => {
   it('⭐⭐ `cat` names the keys that APPLY, and the birth-only one', async () => {
-    const said = (await say(wiz, 'cat /stuff/thing/Coin')).toLowerCase();
+    // A stack row that authors its starting count — an arrow bundle. (The
+    // coin row states no value at all since money-sweep D6: coin is issued.)
+    const said = (await say(wiz, 'cat /stuff/thing/arms/arrow')).toLowerCase();
     // ⚠ The assertion that can fail, and the one worth the whole line.
     // Before this build `cat` printed the author's keys plus a
     // `hydratorClass:` line — a strategy name with one value
@@ -102,8 +104,8 @@ suite('step 2 — an author reads what will fill a row in', () => {
     expect(said).toContain('quantity');
     // ⭐⭐ And `quantity` is marked, because that mark is the money fix:
     // a row's authored count is right for a stack being MINTED and
-    // catastrophic for a live one. Going live on this row used to reset
-    // every coin stack in the world to one.
+    // catastrophic for a live one. Going live on the coin row used to
+    // reset every coin stack in the world to one.
     expect(said).toMatch(/quantity \(birth-only\)/);
     // The retired field is gone from the surface entirely.
     expect(said).not.toContain('hydratorclass');

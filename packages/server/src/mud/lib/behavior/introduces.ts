@@ -9,7 +9,7 @@
  * secretive NPC simply omits this brain.
  *
  * Real recognition, not a name bypass: it routes through
- * `SoulMixin.introduceSelf` → the listener's `learnIdentityOf`, the same
+ * `AcquaintanceMixin.introduceSelf` → the listener's `learnIdentityOf`, the same
  * path the `introduce` verb uses. Claims `attention` (held briefly via a
  * BehaviorBeat) like `greets`.
  *
@@ -33,7 +33,7 @@ export const brain = class {
     const arriver = ctx.perceived?.subject;
     if (!arriver) return;
     const host = ctx.host;
-    if (!MixinApi.isSoul(host)) return;
+    if (!MixinApi.isAcquaintance(host)) return;
     // Don't re-introduce to someone who already knows us.
     if (MixinApi.isBeliefStore(arriver) && arriver.recognizes(host)) return;
     host.introduceSelf();

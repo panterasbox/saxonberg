@@ -10,7 +10,7 @@ import "../../../test-bootstrap";
 import { setFlatSenses } from '../../lib/species/__tests__/flat-body';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import Avatar from "../agent/PrimaryAvatar";
-import Species from "../idea/species/Species";
+import Species from "../../lib/species/Species";
 import BodyPlan from "../idea/species/BodyPlan";
 import AetherImplant from "../thing/AetherImplant";
 import App from "../idea/App";

@@ -1,5 +1,5 @@
 /**
- * ⭐ Species.habitat and `fitIn` — **the one law every RGO shares**
+ * ⭐ HabitatMixin.habitat and `fitIn` — **the one law every RGO shares**
  * (fishing D4/D22): each authored tolerance is a factor in `0..1`, and
  * the fit is the MINIMUM of them, which is what lets the read NAME the
  * limiter. The tests pin the law, not any species: a product would
@@ -9,7 +9,8 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Species, { WATER_PARAMETERS, type WaterState } from '../Species';
+import AquaticAnimal from '../AquaticAnimal';
+import { WATER_PARAMETERS, type WaterState } from '../../../../lib/species/Habitat';
 import { StuffApi } from '../../../../api/stuff';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 
@@ -19,8 +20,8 @@ function water(over: Partial<WaterState> = {}): WaterState {
   return { ...base, temperatureK: 283, oxygenMgL: 9, currentMps: 0.5, pH: 7, ...over };
 }
 
-function trout(): Species {
-  const s = makeStuff(() => new Species());
+function trout(): AquaticAnimal {
+  const s = makeStuff(() => new AquaticAnimal());
   s.setHabitat({
     tolerances: {
       temperatureK: { min: 275, max: 288, margin: 4 },
@@ -39,7 +40,7 @@ afterEach(() => StuffApi.clearAll());
 
 describe('setHabitat', () => {
   it('round-trips, clamping the fight rating and the abundance', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     s.setHabitat({ tolerances: {}, role: 'bait', abundance: -3, fightRating: 4 });
     expect(s.getHabitat()).toEqual({ tolerances: {}, role: 'bait', abundance: 0, fightRating: 1 });
     s.setHabitat(null);
@@ -47,7 +48,7 @@ describe('setHabitat', () => {
   });
 
   it('⭐ feedsAt — where in the column it feeds — rides the habitat; absent is anywhere; an unknown layer is refused (fishing B8)', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     s.setHabitat({ tolerances: {}, role: 'forage', abundance: 1, fightRating: 0, feedsAt: 'bottom' });
     expect(s.getHabitat()?.feedsAt).toBe('bottom');
     s.setHabitat({ tolerances: {}, role: 'forage', abundance: 1, fightRating: 0 });
@@ -58,7 +59,7 @@ describe('setHabitat', () => {
   });
 
   it('⚠ refuses an unknown parameter word rather than dropping it', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     expect(() =>
       s.setHabitat({
         tolerances: { temprature: { max: 1 } } as never,
@@ -70,7 +71,7 @@ describe('setHabitat', () => {
   });
 
   it('⚠ refuses an unknown role', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     expect(() =>
       s.setHabitat({ tolerances: {}, role: 'king' as never, abundance: 1, fightRating: 0 }),
     ).toThrow(/not a habitat role/);
@@ -79,7 +80,7 @@ describe('setHabitat', () => {
 
 describe('fitIn — Liebig\'s minimum', () => {
   it('a null habitat is fit 0: not in any water', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     expect(s.fitIn(water())).toEqual({ fit: 0, limiting: null });
   });
 
@@ -104,7 +105,7 @@ describe('fitIn — Liebig\'s minimum', () => {
 
   it('beyond the margin the factor is 0; with no margin the bound is a cliff', () => {
     expect(trout().fitIn(water({ temperatureK: 300 })).fit).toBe(0);
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     s.setHabitat({ tolerances: { salinityPpt: { max: 2 } }, role: 'forage', abundance: 1, fightRating: 0 });
     expect(s.fitIn(water({ salinityPpt: 2 })).fit).toBe(1);
     expect(s.fitIn(water({ salinityPpt: 2.01 }))).toEqual({ fit: 0, limiting: 'salinityPpt' });
@@ -117,7 +118,7 @@ describe('fitIn — Liebig\'s minimum', () => {
   });
 
   it('a season out of the authored window is 0, and says so', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     s.setHabitat({ tolerances: {}, seasons: ['spring', 'summer'], role: 'apex', abundance: 2, fightRating: 1 });
     expect(s.fitIn(water(), 'winter')).toEqual({ fit: 0, limiting: 'season' });
     expect(s.fitIn(water(), 'summer')).toEqual({ fit: 1, limiting: null });
@@ -126,7 +127,7 @@ describe('fitIn — Liebig\'s minimum', () => {
   });
 
   it('a toxin is a max with a margin — a dose response, no second shape', () => {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new AquaticAnimal());
     s.setHabitat({ tolerances: { ammoniaMgL: { max: 0.02, margin: 0.5 } }, role: 'forage', abundance: 1, fightRating: 0 });
     expect(s.fitIn(water({ ammoniaMgL: 0.27 })).fit).toBeCloseTo(0.5, 6);
   });

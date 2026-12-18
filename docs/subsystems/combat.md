@@ -190,7 +190,7 @@ question the poise band answers:
 - how outnumbered you are, and whether your side is going down;
 - the best-off live foe's band — losing to somebody untouched is worse
   than trading with somebody reeling;
-- ⭐ **the terms.** Lethal terms lower a *sentient's* break point, because
+- ⭐ **the terms.** Lethal terms lower a *person's* break point, because
   dying is worse than losing and a person knows it. **A beast does not
   read terms at all**;
 - ⭐⭐ **who is standing there watching** — see below.
@@ -244,7 +244,7 @@ gate** — a hidden watcher still counts, because concealment hides you
 from a `look` rather than from the room, and the alternative is a
 per-combatant perception sweep every beat of every fight.
 
-⚠ A beast does not care who is looking — the same `sentient` gate that
+⚠ A beast does not care who is looking — the same person gate that
 covers the terms. Corpses do not watch; **a shade does**. And the other
 *fighters* are never onlookers: they are the fight, and being outnumbered
 is already paid for.
@@ -280,17 +280,19 @@ the same shape — nothing to type, and the room decides.
 ### ⭐ A beast does not take a yield
 
 `yieldFight` is **refused with prose** when every live foe is
-non-sentient. Surrender is a contract and one of the parties has to be
+not a person. Surrender is a contract and one of the parties has to be
 able to hold up their end; a wolf that accepted one would be a lie the
 player would notice the moment it kept eating them. The non-fighter's
 exits against an animal are the honest ones — back down (which it
 ignores), run, or somebody intervening.
 
-⚠ `Species.sentient` defaults **false**, correctly (a new huntable animal
-should be one row). Before this build nothing in combat read it on the
-yield path, so a test fixture with a bare `Species` was quietly a beast —
-which is why `makeFighter` in `CombatLogic.test.ts` now defaults its
-species to sentient and the cull's beast opts out explicitly.
+⚠ Personhood is a capability a species class composes (`Person`,
+`ConstructedPerson`, `Spirit` — species build, 2026-12; it was the
+`Species.sentient` flag, default false), so a new huntable animal is still
+one row. Before this build nothing in combat read it on the yield path, so a
+test fixture with a bare `Species` was quietly a beast — which is why
+`makeFighter` in `CombatLogic.test.ts` defaults its species to a person and
+the cull's beast opts out explicitly.
 
 ### ⚠⚠ Two pre-existing defects the wound work measured
 
@@ -671,7 +673,7 @@ here on `WieldableMixin` (arming yourself is a combat prerequisite;
 via the char-gen `startLocation` override, no inbound exit wired — content-
 area standup stays clean). Pick up + wield the dropped steel dagger, `attack
 wolf --lethal`, and the poise/gambit fight runs to a lethal resolution
-(non-sentient → no consent, no blame; the cull). This is the "reachable in a
+(not a person → no consent, no blame; the cull). This is the "reachable in a
 demonstrator context" acceptance, live in shipped content.
 
 ## `CombatApi` / `CombatLogic`
@@ -692,19 +694,27 @@ max-beats.
 Build 1 makes a fight *happen*; build 2 makes it *matter*. The exchange
 engine is unchanged — build 2 hangs consequence off the resolution seams.
 
-### `isSentient` — the person / beast axis
+### `isPerson` — the person / beast axis
 
-`SpeciesApi.isSentient(o)` (the `isAnimate` twin) reads a `sentient` flag on
-`Species` (default false; the whole `homo` genus + the tutor-bot construct
-are `sentient: true`, wolf / frog / plant are not). It is the key to the
-**three-case** severity of a defeat (`CombatLogic.handleDown`):
+A body's `OrganismMixin.isPerson()` (`isPersonBody` in `CombatLogic`) answers
+whether its species composes `Personhood` — the peoples, the constructed
+people and the shade are persons; the wolf, the frog and a plant are not —
+and **fails closed** (a body citing a cold species is a person). It was
+`SpeciesApi.isSentient` over a `sentient` flag until the species build
+(2026-12; [race.md](./race.md) § *The species decomposition*). It is the key
+to the **three-case** severity of a defeat (`CombatLogic.handleDown`):
 
-- **non-sentient + lethal** → the **cull**: the winning blow finishes the
+- **not a person + lethal** → the **cull**: the winning blow finishes the
   beast (stage 2 skipped), no consent, no blame (build 1, unchanged);
-- **sentient + lethal** → the fight resolves at `incapacitation` (the poise
+- **person + lethal** → the fight resolves at `incapacitation` (the poise
   contest only *defeats*); the kill is the separate **coup** (below);
-- **sentient + non-lethal** (or an unauthorized finish) → `incapacitation`,
+- **person + non-lethal** (or an unauthorized finish) → `incapacitation`,
   nobody dies.
+
+⚠ The cull is reached only by a poise-contest down. A beast downed by its
+**wounds** (`checkVitalsResolution`) ends at incapacitation, not the cull —
+the species drive staged a wolf that bled white or had its bones broken in
+every run, and master behaves the same.
 
 ### Two-stage death — the coup
 
@@ -724,7 +734,7 @@ start and completion, so dragging the victim clear also spares them.
 
 The coup follows **incapacitation, however it was reached** — both the
 poise-contest down (`handleDown`) *and* a bleed-to-unconscious by attrition
-(`checkVitalsResolution`) begin it for a sentient loser under lethal terms.
+(`checkVitalsResolution`) begin it for a person loser under lethal terms.
 (The attrition path was the common outcome in the live demo — the
 defender-advantage from build 1 means a straight fight usually ends by
 accumulated wounds rather than a clean poise break — so wiring the coup to
@@ -753,11 +763,11 @@ ids are `templatePath`s). Combat never stamps a "murderer" flag; it records
 the objective facts and **derives** culpability on read. Combat's three
 writers, no others: `opened` (initiator + terms + consent + sentience, at
 `openSession`), `violated` (the standalone crime marker, written at
-initiation when lethal terms are *imposed* on a non-consenting sentient),
+initiation when lethal terms are *imposed* on a non-consenting person),
 and `death` (victim + killer + the terms in force) — each now delegating to
 `AccountabilityApi.record`. The pure reader `deriveBlame(rows)` takes the
 **earliest** terminal row (the `ProvenanceApi.authorOf` rule) and returns
-the killer plus `crime` — for a `death` row, **true iff a sentient was
+the killer plus `crime` — for a `death` row, **true iff a person was
 killed under lethal terms they did not consent to**. Surfaced by
 `CombatApi.blameFor(victimId)` / `attributionFor(sessionId)`, both thin
 delegations to `AccountabilityApi`. Re-legislating what counts as a crime
@@ -820,7 +830,7 @@ state (poise / flags / armed / condition). Bands, never numbers.
 
 `attack` **the gentleman out of the fog who works with a knife** (the
 crossroads bounty the board already names): `/world/newbie-wilds/agent/
-duelist` — a sentient human whose standing terms are lethal, waiting in the
+duelist` — a human whose standing terms are lethal, waiting in the
 **fog hollow** (`/world/newbie-wilds/crossroads/hollow`, one step west of
 the treeline). He takes up a knife from the duelling-stone via the new
 `arms` brain (`lib/behavior/arms.ts` — wield the nearest reachable weapon;
@@ -829,7 +839,7 @@ agree silently (a consented duel) → win the poise fight → he is **defeated,
 not killed** → the coup **telegraphs** → you let it land (a *lawful* kill —
 chronicle deed, a small regard cost) **or** `intervene` to spare him. The
 **crime** leg is reachable without extra content: `attack` any
-non-consenting sentient (a townsperson) `--lethal` → the `violated` marker →
+non-consenting person (a townsperson) `--lethal` → the `violated` marker →
 `blameFor` returns `crime: true`.
 
 ## Cycle 2 — multi-party (the threat graph + the party seam)
@@ -1196,7 +1206,7 @@ Named at their sites; nothing inherited:
   the `Actor` rung in 2026-09); `Weapon` gained
   `balanceFactor`; `act.combat` joined `REACTABLE_TOPICS`.
 - **Cycle 1, build 2** (`feature/combat-consequence`) — consequence &
-  progression: `isSentient` (a `Species` flag + the three-case defeat),
+  progression: `isSentient` (a `Species` flag, now `isPerson` + the three-case defeat),
   the two-stage **coup** (`Coup` `DurativeActivity` + the `intervene`
   verb + `combat-intervened`), the derive-on-read **blame ledger**
   (`CombatAttributionEvent` in `combat_attribution_events` +

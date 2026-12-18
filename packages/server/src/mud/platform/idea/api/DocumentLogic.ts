@@ -47,6 +47,7 @@ import {
 import type { ServesDocuments } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
+import { SerialQueue } from "../../../lib/SerialQueue";
 
 /** The kind a publishing organization's calendar is filed as (W8 C1a). */
 const CALENDAR_DOCUMENT_KIND = "calendar";
@@ -1066,7 +1067,7 @@ function handlesOf(doc: StoredDocument | null): string[] {
  * quay in one tick each read-modify-write the same document, and the second
  * must read the first's line. A cache of in-flight promises, never state.
  */
-const berthWrites = new Map<string, Promise<void>>();
+const berthWrites = new SerialQueue();
 
 /**
  * ⚠⚠ **The berth transport** — a ship's own line on a landing's roll.
@@ -1099,14 +1100,7 @@ async function saveBerthImpl(ship: Stuff & Berthed, landingPath: string): Promis
       existing: doc,
     });
   };
-  const prior = berthWrites.get(path) ?? Promise.resolve();
-  const mine = prior.catch(() => undefined).then(write);
-  berthWrites.set(path, mine);
-  try {
-    await mine;
-  } finally {
-    if (berthWrites.get(path) === mine) berthWrites.delete(path);
-  }
+  await berthWrites.run(path, write);
 }
 
 /** A landing's roll, read. */

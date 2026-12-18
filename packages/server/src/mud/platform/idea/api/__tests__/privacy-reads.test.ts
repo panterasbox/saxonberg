@@ -91,7 +91,6 @@ beforeEach(async () => {
   const current = AppApi.setting.bind(AppApi);
   vi.spyOn(AppApi, "setting").mockImplementation((k: string) =>
     ({
-      [AppSettingKeys.treasuryOpeningAdvance]: "500",
       [AppSettingKeys.reserveMoneyPerActiveMember]: "1000",
       [AppSettingKeys.treasuryArrivalPrincipal]: "20",
       [AppSettingKeys.treasuryNoteDischargeGameDays]: "30",
@@ -117,6 +116,8 @@ async function shop(): Promise<{ biz: BusinessEntity; account: string }> {
     b.positions = [];
     b.operatingLocations = [];
     b.banksAt = BankingApi.defaultCustodianBank();
+    // The house's own row names its advance (money-sweep W10).
+    b.setOpeningAdvance(500);
     return b;
   }, SHOP);
   // The seat leg is `opensBooksTo` (privacy-holes W0 proves its legs);
@@ -179,8 +180,7 @@ describe("contracts and instruments (D6)", () => {
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
       makeStuffAtPath(() => {
         const coin = new Coin();
-        coin.currency = "zorkmid";
-        coin.denomination = 1;
+        coin._stampForTesting({ currency: "zorkmid" });
         return coin;
       }, path)) as unknown as typeof StuffApi.clone);
     const issued = await as(ann, () => ContractApi.issueNote(ANN));
@@ -215,16 +215,10 @@ describe("the standing logs (D6)", () => {
   beforeEach(async () => {
     const now = Date.now();
     await RenownApi.append({ subject: ANN, source: BOB, kind: "reception" });
-    await StandingApi.append('consumer', { subject: ANN, kind: "command", realAt: now, at: 1 });
-    await StandingApi.append('labor', { author: ANN, actor: BOB, realAt: now });
   });
 
-  it("renown, consumer and labor events: the subject and the system read; anyone else is refused", async () => {
-    const reads: Array<() => Promise<readonly unknown[]>> = [
-      () => RenownApi.eventsFor(ANN),
-      () => StandingApi.eventsFor('consumer', ANN),
-      () => StandingApi.eventsFor('labor', ANN),
-    ];
+  it("renown events: the subject and the system read; anyone else is refused", async () => {
+    const reads: Array<() => Promise<readonly unknown[]>> = [() => RenownApi.eventsFor(ANN)];
     for (const read of reads) {
       expect((await as(ann, read)).length).toBe(1);
       expect((await asSystem(read)).length).toBe(1);

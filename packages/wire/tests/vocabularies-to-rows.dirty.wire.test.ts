@@ -160,7 +160,7 @@ suite('smell and taste', () => {
       await evalOn(keen, 'me', `return (await StuffApi.singleton("${ORCUS}"), this._speciesPath = "${ORCUS}")`);
       // A faint smell, staged at the distance a person loses it.
       await hand(person, '/trade/distilling/thing/spirit-bottle/whiskey');
-      expect(await evalOn(keen, 'me', 'return this.getSpecies().getOlfactoryProfile().acuity')).toMatch(/keen/);
+      expect(await evalOn(keen, 'me', 'return this.getSpecies().senseProfile("smell").acuity')).toMatch(/keen/);
       // ⚠ The strength is the word BEFORE "of oak": compare that, or the check
       // compares a phrase with itself (it once did, and passed by luck).
       const strength = async (s: Session) =>

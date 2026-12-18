@@ -9,9 +9,14 @@
 #   2. pnpm install --frozen-lockfile;
 #   3. build @saxonberg/types (the server imports its dist);
 #   4. fetch CI's client bundle for this checkout, if the one served is
-#      not it (D15) — this box never builds the client.
+#      not it (D15) — this box never builds the client;
+#   5. authorship from git (standing plan D28): `gen:authorship` writes the
+#      projection the game reads for who wrote each pack row — the game
+#      never runs git. Blamed through a cache, so a start re-blames only
+#      the rows that changed. A merge applied live is credited from the
+#      next start's projection.
 #
-# Steps 1 and 4 never keep the world down: a fast-forward git refuses (a
+# Steps 1, 4 and 5 never keep the world down: a fast-forward git refuses (a
 # live edit in the way, a diverged checkout) boots the checkout as it
 # stands, and a bundle that cannot be had leaves the served one in place —
 # each says so in the journal. Steps 2 and 3 failing fail the start: the
@@ -83,3 +88,7 @@ else
     echo "prepare: the client bundle for ${KEY:0:7} could not be had ($URL) — the bundle already served stays" >&2
   fi
 fi
+
+# ── 5. authorship from git (standing plan D28) ──
+pnpm --filter @saxonberg/server gen:authorship \
+  || echo "prepare: gen:authorship failed — pack rows are credited by the in-game authoring record alone until the next start" >&2

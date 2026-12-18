@@ -723,7 +723,9 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
 
 ## The candidates — owned, authored and scoped, but keyed another way
 
-1. ⭐⭐ **Forum subjects, with their boards and channels** — ✅ *designed 2026-12-12: [forums-full-slate](../platform/forums-full-slate.md)
+1. ⭐⭐ **Forum subjects, with their boards and channels** — ✅✅ ***BUILT* by the floor build (merged 2026-12-14)**: `forum_subjects`,
+   `forum_boards` and `channels` are dropped; a subject is a `subject` document at a path, the path's title holder its keeper, its
+   readers the path's ([forums.md](../../subsystems/forums.md) § *The Subject layer*). *Designed 2026-12-12: [forums-full-slate](../platform/forums-full-slate.md)
    § 6.* (`forum_subjects`, `forum_boards`, `channels`) — flat global titles
    and handles today. As documents at paths, a guild's subjects live **under the guild's path**, its pen decides who may
    make and moderate them, and moderation by reach reads the extent directly — what bodies just did for legislatures.
@@ -731,7 +733,8 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    pen govern who may change its membership**.
 3. ⭐ **Court cases** — ✅ *designed 2026-12-12: [courts-slate](../society/courts-slate.md) § *Courts by path*.* (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
-4. **Office holders** — ✅ *designed 2026-12-12: § *Office holders by path*, below.* (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
+4. **Office holders** — ✅ *designed 2026-12-12: § *Office holders by path*, below;* the floor build (merged 2026-12-14) did the
+   bodies' elected seats (the Guild Master) — **the Compact's Speakers and offices under any body are still to do**. (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
    half (§ *The handle audit*, finding 1).
 5. ⭐⭐ **Settings, by path, inherited** — ✅ *designed 2026-12-12, legal parameters only:
    [legal-code-slate](../society/legal-code-slate.md) § *Settings by path*.* (`app_settings`, one flat knob board) — the prison slate already ruled the custody
@@ -771,7 +774,8 @@ path is the **holder** — `office_holders`, sparse, a missing row a vacant seat
 
 ### The small ones (2026-12-12) **[DECIDED — the owner: *"do the small ones too"*]**
 
-1. **Gig contracts under their board** — a gig lives at `<board>/gigs/<n>`, numbered per board
+1. ⚠ ***Superseded 2026-12-16** ([agreement-slate](../society/agreement-slate.md) § *The opening, the board, the surface*): an
+   opening lives at its **poster's** path, `<poster>/jobs/<n>`; a board only lists it.* **Gig contracts under their board** — a gig lives at `<board>/gigs/<n>`, numbered per board
    ([contract.md](../../subsystems/contract.md) — the `JobBoard` is already a thing in a place, and its template path is
    already the pool's key). **The board's pen sets its rules**: members-only (its audience a group by path —
    [groups-by-path-slate](../platform/groups-by-path-slate.md)), a posting fee. Escrow and the `contract_events` ledger are

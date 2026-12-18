@@ -6,9 +6,11 @@
 # law is the record. Who holds a seat is the `office_holders` collection,
 # never this row.
 #
-# `appointedBy` names the office that seats this one, whose holder also
-# carries its duties while it is vacant; absent, the seat is elected —
-# nobody appoints it, and vacant it has no duties.
+# `appointedBy` names the office that seats this one — or a list of them,
+# any one of whose holders may (the Sergeant at Arms, seated by the
+# Speakers) — and they carry its duties while it is vacant, the Prime
+# Minister while none of them can; absent, the seat is elected — nobody
+# appoints it, and vacant it has no duties.
 #
 # Shipped in-tree: any file under a directory named `offices` lands at its
 # content-relative path (`content/compact/offices/archivist.yaml` →
@@ -24,7 +26,8 @@ fields:
   branch: { type: string, required: true }
   # constituted · established · statute
   origin: { type: string, required: true }
-  appointedBy: { type: string }
+  # An office key, or a list of them (`OfficeCatalogue.parse` checks which).
+  appointedBy: { type: any }
   createdBy: { type: string, required: true }
   # The standing chambers whose ledger the seat keeps (fund · make · play):
   # it posts their terms, files and reverses their awards, lists their lines.

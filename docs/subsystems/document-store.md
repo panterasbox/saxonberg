@@ -1024,7 +1024,7 @@ to `DocumentApi`:
 - resolve-by-path → `DocumentApi.read(path)`, take `data.source` when
   `kind === 'msh'`, parse + cache.
 
-The kind is **`msh`** — the language's name. The `saxonberg-lounge`
+The kind is **`msh`** — the language's name. The `panterasbox-lounge`
 pack ships them as `content/msh/*.msh`.
 
 The generic store deliberately does **not** keep an AST cache (an AST is

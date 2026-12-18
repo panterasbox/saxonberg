@@ -34,6 +34,10 @@ requires:
     # The Saxonberg Post — its two rooms are its own (§ 8g item 2).
     - { extent: /world/saxonberg/post/place/post, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/post/idea/saxonberg-post }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     - { extent: /world/saxonberg/post/place/post-back-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/post/idea/saxonberg-post }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
+    # ⭐ The Post's channels (standing plan D41; moderation-slate § 25a″
+    # item 1): Help and whatever sections it opens — not a place, so no
+    # land use and no power. Its moderators reach every channel under it.
+    - { extent: /world/saxonberg/post/channels, holder: { organization: /world/saxonberg/post/idea/saxonberg-post } }
     # The Central Bank — the city's building (the bank is not a body that
     # holds title); what it guards is the Governor's.
     - { extent: /world/saxonberg/central-bank/place/central-bank, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }

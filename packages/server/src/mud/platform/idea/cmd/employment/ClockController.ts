@@ -24,6 +24,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
 import { EmploymentApi } from '../../../../api/employment';
 import { GrammarApi } from '../../../../api/grammar';
+import { BankingApi, Money } from '../../../../api/banking';
 import type { ClockResult } from '../../../../lib/employment/Employed';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 
@@ -97,20 +98,34 @@ export default class ClockController extends CommandController<ClockModel> {
       const handed = seat ? await giver.takeSeatKeys(seat.keys) : 0;
       const keys =
         handed === 0 ? '' : handed === 1 ? ' You are handed the key that goes with it.' : ' You are handed the keys that go with it.';
+      // A wage owed you while you were away, paid in coin as you clock on (PG6).
+      const owedInCoin = result.paidInCoinMinor !== undefined ? ` ${ClockController.inCoin(result.paidInCoinMinor)}` : '';
       MessageApi.scene(giver)
         .topic(TOPIC)
-        .toSelf(Mml.compose`You clock on at ${name}.${rate}${grant}${keys}`)
+        .toSelf(Mml.compose`You clock on at ${name}.${rate}${grant}${keys}${owedInCoin}`)
         .toPeers(Mml.compose`${Mml.actor(giver)} starts a shift.`)
         .send();
       return;
     }
+    // ⭐ Say what the wage DID (money-sweep Q2): paid in coin into your
+    // hands, landed in your account, or nothing settled — never "settles"
+    // when it didn't.
+    const line =
+      result.paidInCoinMinor !== undefined
+        ? Mml.compose`You clock off at ${name}. ${ClockController.inCoin(result.paidInCoinMinor)}`
+        : result.settledMinor !== undefined
+          ? Mml.compose`You clock off at ${name}. The wage settles to your account — \`bank\` reads it.`
+          : Mml.compose`You clock off at ${name}.`;
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(
-        Mml.compose`You clock off at ${name}. The wage settles to your account — \`bank\` reads it.`,
-      )
+      .toSelf(line)
       .toPeers(Mml.compose`${Mml.actor(giver)} finishes a shift.`)
       .send();
+  }
+
+  /** *Your wage, ⊙6, is paid to you in coin.* — the transcript's line (Q2). */
+  private static inCoin(minor: number): string {
+    return `Your wage, ${Money.of(minor, BankingApi.compactCurrency()).renderSign()}, is paid to you in coin.`;
   }
 
   /** Every refusal names something the player can go and change. */

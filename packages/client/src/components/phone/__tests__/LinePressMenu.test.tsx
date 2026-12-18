@@ -16,7 +16,7 @@ const said: Frame = {
   topic: "speech.channel",
   body: "[Help] Ada: hi",
   timestamp: 1,
-  channelId: "/platform/help",
+  channelId: "/test/help",
   channelName: "Help",
   frameId: 12,
   speaker: { stuffId: "ada-1", displayName: "Ada Vask" },

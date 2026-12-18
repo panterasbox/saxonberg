@@ -805,15 +805,26 @@ browser until the live drive found it. See
   lens 6 names a failure. A recorded lean (`livelihood-slate` §5.4:
   *voluntary clock-in, employer-bounded*). `clockOff` settles the wage
   through the roster tick's own off-transition, invoked by the holder.
+  ⭐ **The shift is claimed before the wage moves** (money-sweep D3): `clock
+  off`, the roster tick and `leaveShifts` each check and end the shift with
+  no await between, then settle off the captured record, so `clock off`
+  racing the tick pays one wage and the loser is refused
+  `shift-already-settled` (*"That shift is already settled."*); a throw
+  while settling puts the shift back.
+  ⭐ **A worker with no account is paid in coin** (money-sweep Q2): at
+  `clock off` the wage is `disburse`d into their hands — *"You clock off at
+  Dave's Bar. Your wage, ⊙6, is paid to you in coin."* One who is not
+  there to take it (the roster tick ended the shift) is OWED it: the wage
+  goes on the arrears book (`house book`) and is paid in coin at their next
+  `clock on` or `clock off`. A wage is never dropped.
   ⚠ A rostered NPC is untouched: the tick iterates assignments and an
   applicant has none.
 - ⭐ **A house with no premises clocks on anywhere** (hiring D11). The
   candidates are the houses operating the room, plus the actor's employers
   that are Businesses with an empty `operatingLocations` (each loaded off
   the actor's own record). Two candidates still refuse `ambiguous-house`,
-  and `clock on at <house>` answers it. ⚠ Pantera's Box Studios operates the
-  set and the green room on B Street (alpha-places), but its show-moderator
-  seat fulfils nothing, so its holders still clock on from wherever they are.
+  and `clock on at <house>` answers it. (The staged testbed newsroom —
+  test-fixtures, standing W4 — is the drive's premises-less waged seat.)
 
 ## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
 
@@ -905,15 +916,16 @@ members' room on B Street by title (alpha-places D23); headed by a
 `body-seat`, its body's elected Guild Master with the Clerk of the Courts'
 office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
-(headcount 5, `hiring: members`); Pantera's Box Studios
-(`/world/saxonberg/studio/idea/panteras-box-studios`, headed by its owner's account,
-operating the set and the green room on B Street, `banksAt: goodkin`) and its
-show moderator (headcount 3,
-`hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving one is a `hires` reset at deploy (the
-guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
-bodies R4; alpha-places moved the studio from the commons, and its account
-starts empty).
+(headcount 5, `hiring: members`); the Saxonberg Post's moderator (headcount
+2); the Sergeant at Arms' floor deputy (headcount 3, Offices Act S.10 —
+`/compact/legislature/organization/sergeant-at-arms`). All unpaid. ⭐ The
+standing build (W4, D42) **deleted Pantera's Box Studios' show-moderator
+seat** — the stream is moderated by ordinary constables (moderation-slate
+§ 25a″ item 2) — so the alpha has no waged guild seat; the drives prove one
+on the staged Criers' Guild and its testbed newsroom (`crier`, 1z a
+game-hour, test-fixtures). ⚠ The guild's path keys employment records —
+moving it is a `hires` reset at deploy (its move from
+`/stuff/idea/Organization/the-moderators-guild` was one, bodies R4).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
@@ -930,18 +942,16 @@ the settlement unit, as *completion* is the gig's). Rides the roster tick's
 off-transition, so there is no separate wage schedule; a deliberate
 clock-out is an early off-transition → pays the partial; a paused clock
 accrues nothing. `settleShiftWage` **skips the proprietor's own cover**
-(no self-wage) and pays from `business.getAccountPath()` via
-`BankingApi.ensureVenueAccount` + `payWage`. `house payroll` stays the
-operator override (a one-off bonus), now redundant for the normal loop.
+(no self-wage) and pays from `business.getAccountPath()` through
+`payHouseWage`. `house payroll` pays arrears by hand (below).
 
 `OrderController` income **and** `HouseController` pnl/payroll re-key to the
 Business account (`EmploymentApi.businessAt(location)?.getAccountPath()`), so
 income and wages roll up into one deficit P&L.
 
-**Worker-account guard.** `settleShiftWageImpl` provisions the worker's
-account if absent (`ensureVenueAccount(employeeKey, employeeKey, '')`) before
-`payWage` — NPC workers never opened one, and `payWage` throws without it.
-Additive + general; closes the same gap in the bar loop.
+**Worker-account guard.** `ensurePayableWorker` opens an NPC worker's
+account at the employer's bank on first pay; a player with none is paid in
+coin or owed (above).
 
 **Second employment consumer — the Terminus city budget.** Terminus's
 **municipal city-budget `Business`** (proprietor-absent, `/world/terminus/
@@ -1154,8 +1164,10 @@ retired.
   (the move, the station, off shift, cover both ways), plus one content
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
   name is historical; it asserts `offShift: out` and no parking room).
-- **`restocks`** (libations) — the keeper reads the par sheet and buys
-  the shortfall; **`consigns`** — a producer's floor hand carries stock
+- **`restocks`** (libations) — the keeper reads the par sheet and posts
+  the shortfall as carriage orders; the reward is the goods at the
+  supplier's posted prices plus the carriage (the duty's `reward`, 3z;
+  [logistics.md](./logistics.md)); **`consigns`** — a producer's floor hand carries stock
   to a distributor's counter and consigns it as the business. A floor that
   also holds the house's own INPUTS names what it makes in `carries:`
   (template paths; absent, every chattel good) — the Sugar House buys raw
@@ -1206,7 +1218,10 @@ and settlement never checks that the payer *owns* the routing account
   position has `purchases: true` and the holder is not an Avatar
   (`issueHouseCardImpl`, idempotent, `UNCAPPED` — seat authority, not a
   number). Same credential kind, same `wallet use house`, same `buy`.
-  Players get nothing minted.
+  Players get nothing minted. ⭐ **The card works only for its holder**
+  (money-sweep Q3): a card on a house's account pays only when the
+  presenter `buysFor` that house, so a card picked up off a counter or a
+  corpse pays for nobody; death and leaving unlink it.
 - ⭐ **`issuedBy`** (alpha-places W11) — what a seat may ask an **issuer**
   to hand its holder on hiring: `issuedBy: [<path>, …]` on the
   `Position`, named beside `hiredBy` (a list of `/`-rooted paths; a
@@ -1326,7 +1341,9 @@ Tips are **physical cash**, two routes, never the bar's P&L:
   recorded on the *server's* ledger, the bar account untouched. The patron
   is never blocked; the cash/EFT choice is the anonymous-vs-recorded story.
 - **`collect`** — the on-shift bartender scoops the whole jar into their
-  holdings, gated on `Employed.isFulfilling()` (on-shift-aware). Per-shift
+  holdings, gated on `Employed.isFulfilling()` (on-shift-aware); the line
+  names the jar's VALUE (it reported pieces as hundredths once coin became
+  one piece at the ledger's unit). Per-shift
   attribution falls out — whoever's on shift empties it. NPC auto-collect at
   shift-end is a deferred beat.
 - **`tipRecipientFor(patron)`** — the present on-shift server (the
@@ -1433,15 +1450,17 @@ refused), and every account touchpoint routes through
 `EmploymentApi.settleSale(venuePath, amount, taxable, reason, splits?)`**
 — the one path `buy` and `order` both run (it stands the operator up,
 resolves the account, appends the venue's share-of-flow splits + any the
-caller carries, settles credential→cash, and remits the demo tax on the
-taxable slice); it replaced a hand-rolled copy in each retail controller
+caller carries, and settles by `settle`'s `any` kind with the demo tax on
+the taxable slice as legs of the SAME posting — one sale, one transaction
+id; a throw that is not a `Refusal` propagates rather than reading as "on
+the house"); it replaced a hand-rolled copy in each retail controller
 (retail.md). Worker payability is
 **payer-derived** (`ensurePayableWorker`): an NPC with no account gets
 one opened at the employer's bank ("your first account opens where
 your first money comes from"); a **player is never silently signed
-up** — an unbanked player's shift wage is skipped with a warning, a
-piecework settle refuses, a flow-split doesn't fire, until they open
-their own account at a branch. See [banking.md](./banking.md) § Every
+up** — an unbanked player's shift wage is paid in coin or owed (§ `clock
+on` / `clock off`), a piecework settle refuses, a flow-split doesn't fire,
+until they open their own account at a branch. See [banking.md](./banking.md) § Every
 account names a real custodian.
 
 The gig half of the work system (clauses, escrow, the job board, the
@@ -1517,14 +1536,31 @@ why a role fielded by a body that does not trade (a watch) states its
 
 - **`EmploymentApi.payHouseWage(business, workerKey, amount, category?,
   memo?)`** is the one seam a house pays a wage through (the roster tick,
-  `house payroll`): arrears first; a rung-2 working-capital draw where the
+  `clock`, `house payroll`): arrears first — **claimed** off the book before
+  the money moves and put back if it does not land, so two settlements for
+  one worker never pay them twice; a rung-2 working-capital draw where the
   house's ledger has earned one; else the wage is REFUSED, recorded on
   `Business.payrollArrears` with the worker as creditor by name, and the
   proprietor told. A landed wage discharges the worker's Arrival Note.
+- ⭐ **`house payroll <worker> <amount>` is bounded** (money-sweep Q3,
+  `EmploymentApi.payroll`): only someone on the house's roster
+  (`payroll-not-on-roster` — *"Iffy doesn't work here."*), and only up to
+  the wages the house owes them in arrears (`payroll-over-owed` — *"Iffy is
+  owed ⊙6.00; paying more is for whoever appointed you."*). An open
+  shift's accrual is not counted (paying it would double the shift's own
+  settlement). A worker with no account is paid in coin. And nobody who
+  holds a seat at a house, or keeps it, may claim, fulfill or complete a
+  bounty that house posted (`opensBooksTo` — the house would be paying its
+  own; [contract.md](./contract.md)).
   `Business.charter: [bank]` marks the one chartered lender.
 - **The opening advance**: `operatingAccountOf` asks
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
-  0% loan of `treasury.openingAdvance` (a FLOAT, fifty) from the treasury.
+  0% loan from the treasury of what the house's OWN row names
+  (`openingAdvance`, whole zorkmids; none = it opens on nothing). Only
+  Dave's Bar names one for the alpha (money-sweep W10) — 170z since the
+  zorkmid rebalance (standing W11): carriage and a day's wages, not the
+  goods, which the runner fronts — see
+  [credit.md](./credit.md).
 - **`Business.getAccountPath()` and `Organization.getOrganizationPath()`
   read the IDENTITY path** (a content row's template path; a minted
   business's own — the rented stall), and the employment-record write
@@ -1728,3 +1764,13 @@ of the narrative); `Behaved.calledToAt` + the optional brain static
 `callsAt` let the roster tick bring a `frequents` regular in on the hour.
 D6: `PersistentBusiness` → `Company`, whose cap table is a filed
 `cap-table` paper instead of a record.
+
+## History — the standing build (2026-12, MR !890)
+
+`86db7d5e61..5aa4de33a3` (build/standing): the studio's waged
+show-moderator seat was deleted and the Sergeant at Arms' floor deputies
+added (W4); the waged, members-only seat the hiring drives need moved to the
+Criers' Guild in test-fixtures; the zorkmid rebalance (W11) set Dave's
+opening advance to 170z; a restock's reward became the goods at the
+supplier's posted prices plus the carriage (`ParLine.rewardPerUnit`
+retired).

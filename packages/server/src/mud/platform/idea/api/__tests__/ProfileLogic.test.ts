@@ -122,7 +122,7 @@ function stubSubstrate(recognized: boolean): void {
     salientFeaturesOf: () => 'a tall human woman',
     perceivedKeywords: () => [],
     kindOf: () => 'npc' as const,
-    knowsTrueType: () => false,
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, tellAround: () => {}, floorOf: () => null, inFrame: <T,>(_v: unknown, render: () => T): T => render(),
   }));
   // Standing — empty / dormant without a DB; the composer must still
   // surface renown + competence outward.

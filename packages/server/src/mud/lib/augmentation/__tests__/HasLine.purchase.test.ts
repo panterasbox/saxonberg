@@ -148,7 +148,7 @@ describe('installing is buying', () => {
   it('owned: uninstall keeps the license, so reinstalling is free', async () => {
     const { line } = await person('d');
     await line.install(NOTES);
-    expect((await line.uninstall('notes')).ok).toBe(true);
+    expect((await line.uninstall(line.getInstalledApps().find((at) => at.endsWith('/notes'))!)).ok).toBe(true);
     const quote = await line.quoteInstall(NOTES);
     expect(quote.ok && quote.due).toBeNull();
     expect((await line.install(NOTES)).ok).toBe(true);
@@ -268,5 +268,56 @@ describe('⭐ money moves only by the buyer\'s own act, and is never misreported
     now += 31 * DAY;
     await Promise.all([me.renewDue(), me.renewDue()]);
     expect(exchange!.sales).toHaveLength(4);
+  });
+});
+
+describe('⭐ #191 — the line answers to its own', () => {
+  it("another Stuff holding a reference cannot change a person's apps or line", async () => {
+    const { line } = await person('g1');
+    const stranger = makeStuff(() => new Exchange());
+    const asStranger = <T>(fn: () => T): T =>
+      ExecutionContextApi.runRoot(stranger, 'hasline.test', fn, { acting: { system: 'test' } });
+    expect(() => asStranger(() => line.install(NOTES))).toThrow(/denied install/);
+    expect(() => asStranger(() => line.installApp(NOTES))).toThrow(/denied installApp/);
+    expect(() => asStranger(() => line.setInstalledApps([]))).toThrow(/denied setInstalledApps/);
+    expect(() => asStranger(() => line.uninstallApp(NOTES))).toThrow(/denied uninstallApp/);
+    expect(() => asStranger(() => line.renewDue())).toThrow(/denied renewDue/);
+    expect(line.hasApp('notes')).toBe(false);
+  });
+
+  it('uninstall names the app by its FULL path — a leaf two roots share is two apps', async () => {
+    const { line } = await person('g2');
+    const other = '/test/elsewhere/app/notes';
+    await line.installApp(NOTES);
+    await line.installApp(other);
+    expect((await line.uninstall(other)).ok).toBe(true);
+    expect(line.getInstalledApps()).toEqual([NOTES]);
+  });
+
+  it('the price said yes to is the price paid: moved since the prompt, nothing is bought and the new quote comes back', async () => {
+    const { line } = await person('g3');
+    const asked = await line.quoteInstall(NOTES);
+    if (!asked.ok) throw new Error('no quote');
+    STORE[0] = { ...STORE[0]!, price: 15 };
+    try {
+      const moved = await line.install(NOTES, asked.due);
+      expect(moved).toMatchObject({ ok: false, moved: { ok: true } });
+      expect(exchange!.sales).toHaveLength(0);
+      expect(line.hasApp('notes')).toBe(false);
+      const again = moved.ok ? null : moved.moved;
+      expect(again?.due?.minor).toBe(1500);
+      expect((await line.install(NOTES, BankingApi.money(15))).ok).toBe(true);
+      expect(exchange!.sales[0]?.price.minor).toBe(1500);
+    } finally {
+      STORE[0] = { ...STORE[0]!, price: 10 };
+    }
+  });
+
+  it('the works are found again where money moves — a replaced Exchange is the one that sells', async () => {
+    const { line } = await person('g4');
+    const replaced = makeStuff(() => new Exchange());
+    exchange = replaced;
+    expect((await line.install(NOTES)).ok).toBe(true);
+    expect(replaced.sales).toHaveLength(1);
   });
 });

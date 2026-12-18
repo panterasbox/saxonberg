@@ -156,8 +156,8 @@ no-op, but *changing* species clears the now-stale downstream picks
 
 Because field-sets are commands and commands from one giver can arrive
 back-to-back, the substrate is order-free and idempotent. The pipeline
-also depends on **per-socket inbound serialization** (`Backend.ts`): a
-single client's messages process in arrival order, never interleaved.
+also depends on **per-socket inbound serialization** (`ConnectionApi.sequenceInbound`):
+one connection's messages process in arrival order, never interleaved.
 Without it, two concurrent `embody` commands would each clone the one
 `EmbodyController` template and the second would trip
 `StuffApi.clone`'s in-flight cycle guard. See
@@ -369,6 +369,12 @@ nouns, and its reveal table carries an explicit `Species` row whose
 lifespan, circadian band, vision, scent, reproduction, sentience"* —
 is almost exactly the dossier's **Biology** section.
 
+✅ **Species pages shipped (the species build, 2026-12):** a wiki page per
+people of the kit and per folk-named rung, each the subject's
+`<composition>` (its own portrait, *has a mind · can suffer · a person*, its
+values) — [wiki.md](./wiki.md). The dossier itself still has one caller; the
+paragraph below is the state before.
+
 **Built: no.** `SpeciesApi.buildDossier` has exactly **one caller**,
 `EmbodyController`. No verb reads it, nothing bridges it to the wiki, and
 the seeded wiki content is lore / snippet / guide / main — **no species
@@ -457,6 +463,12 @@ sequence, in order:
    the FIRST snapshot — the moment the character becomes durable).
 4. **Set sex** on the live avatar (species-constrained, so applied after
    the species is in place to avoid hydration-order coupling).
+4a. **Seed the people's temperament** — `seedSpeciesTemperament()`, a
+   light ±3 `claim` seed per the species' `Mind.temperament`, written once
+   ([trait.md](./trait.md) § *A kind's temperament*). ⚠ Its gate admits
+   `EmbodyConfirmController` as well as `EmbodyController`: `commit()` runs
+   on the confirm subclass, whose module is the caller the gate reads — the
+   drive found every confirm refused until it did.
 5. **Dress in the one plain starting outfit** (`startingOutfit` in
    `char-gen.yaml`; the same for a player and a guest — stream arrival
    removed the aspiration's themed outfits) — best-effort: each
@@ -488,11 +500,16 @@ the standard `shortDescription`/`longDescription` surface — the old
 `defaultDescription` was subsumed — and carries an `illustration` key,
 the kind's portrait). char-gen reads:
 
+- ⭐ **The roster is `config/char-gen.yaml`'s `species:` list — eight
+  entries** (species build, 2026-12): human, elf, dwarf, halfling, gnome,
+  orc, tiefling, troll. The half species and dragonborn left it; the other
+  ten peoples have rows and no place in the picker until promoted
+  ([race.md](./race.md) § roster).
 - `commonNames` — the roster keys/labels (`'human'`, `'elf'`, …).
 - `sexDeterminationSystem` — non-empty ⇒ the species is sexed ⇒ the
   `sex` field applies and offers male/female.
-- `nameBanks` — the paths of one or more `name-bank` documents that
-  feed the name suggester (`/species-and-names/name-banks/common`).
+- `nameBanks` (the `Personhood` capability's) — the paths of one or more
+  `name-bank` documents that feed the name suggester (`/species-and-names/name-banks/common`).
 - `illustration` — the bucket-relative key for the species portrait,
   surfaced on `CharGenOption.image` (the 3:4 detail-card slot). The client
   resolves it via `MEDIA_BASE_URL`; see [media.md](./media.md).

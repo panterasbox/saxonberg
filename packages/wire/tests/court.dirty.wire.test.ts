@@ -767,7 +767,8 @@ suite('the court — the blocking drive, steps 1–17', () => {
 
     cal = await Session.open(calName, { accountAgeS: 86_400 });
     await cal.listen(1_500).catch(() => '');
-    const atSignIn = heard(cal);
+    // What entering said (before the harness's first probe) AND what came after it.
+    const atSignIn = `${squash(cal.arrival())} ${heard(cal)}`;
     const filed = `A moderator asked the court to make your hold a sentence: case ${pleaCase} — banned from`;
     expect(atSignIn, atSignIn).toContain(filed);
     expect(atSignIn.split(filed).length - 1, 'told once').toBe(1);
@@ -1146,7 +1147,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     eve = await Session.open(eveName, { accountAgeS: 86_400 });
     await eve.listen(1_500).catch(() => '');
     const owed = `A moderator asked the court to make your hold a sentence: case ${owedCase} — muted in`;
-    const atSignIn = heard(eve);
+    const atSignIn = `${squash(eve.arrival())} ${heard(eve)}`;
     expect(atSignIn, atSignIn).toContain(owed);
     expect(atSignIn.split(owed).length - 1, 'told once').toBe(1);
     eve.close();

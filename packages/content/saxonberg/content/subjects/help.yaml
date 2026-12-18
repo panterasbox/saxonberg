@@ -1,0 +1,8 @@
+# Help — the Saxonberg Post's (moderation-slate § 25a′ item 3): a private
+# section, citizens helping each other as the front line. It sits under the
+# Post's channels extent (this pack's claim), so the Post's moderators reach
+# it (Moderation Act 1.1) and its readers are that path's — public.
+path: /world/saxonberg/post/channels/help
+name: Help
+description: Questions and answers for new players.
+channel: true

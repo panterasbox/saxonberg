@@ -76,7 +76,7 @@ requirements; `?` marks a real question.
   `moderation_events`, `accountability_events`, `authoring_events`, `disposition_events`, `contract_events`,
   `chattel_events`, `parcel_events`, `forum_events`, `transcripts`?, `court_cases`?, `ballots`?
 - **Fold:** `renown`, `consumer`, `producer`, `bank_accounts` (balances), `bank_supply`, `location_graph`.
-- **State:** `users`, `google_profiles`, `twitch_profiles`, `kick_profiles`, `holder_snapshots`, `office_holders`,
+- **State:** `users`, `account_links` (was the three profile collections, until build/standing !890), `holder_snapshots`, `office_holders`,
   `parcels`, `groups`, `positions`, `contracts`, `chattel`, `app_settings`, `world_state`, `beliefs`, `hires`,
   `account_addresses`, `votes`?, forum boards/subjects/entries?
 - **Content:** pack-installed rows in `content` and `documents`, `pack_installs`, `blueprints`?, `wiki`?

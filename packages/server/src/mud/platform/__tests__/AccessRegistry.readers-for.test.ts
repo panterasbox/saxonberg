@@ -179,7 +179,7 @@ describe("mayReadAs — the read rule, asked for somebody not acting", () => {
     await asSubjectLogic(() => AccessApi.setReadersFor(CHAT, { allow: PARTY }));
     expect(await asSubjectLogic(() => AccessApi.mayReadAs(ben, CHAT))).toBe(true);
     expect(await asSubjectLogic(() => AccessApi.mayReadAs(cal, CHAT))).toBe(false);
-    expect(await asSubjectLogic(() => AccessApi.mayReadAs(cal, "/platform/help"))).toBe(true);
+    expect(await asSubjectLogic(() => AccessApi.mayReadAs(cal, "/test/help"))).toBe(true);
   });
 
   it("⭐ D219: is refused to anyone but its callers — it would name a private subject's readers", async () => {

@@ -5,6 +5,7 @@
 import type { CommandContext } from '../../../../../api/command';
 import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
+import { ExecutionContextApi } from '../../../../../api/execution-context';
 import { WikiPage } from '../../../../../lib/wiki/WikiPage';
 import { TOPIC, WikiControllerBase, type WikiModel } from './WikiControllerBase';
 
@@ -25,6 +26,8 @@ export default class WikiReadController extends WikiControllerBase {
       return;
     }
     const { page, viaAlias } = hit;
+    // ⭐ A page read is written content touched (standing plan D7): its path in the wiki tree.
+    ExecutionContextApi.notePresence('text', `${page.getZonePath()}/${page.getNames()[0] ?? ''}`);
     const rendered = await this.render(page, model);
     const header = viaAlias
       ? `${page.getTitle()}  (via '${WikiPage.normalizeName(ref)}' → ${page.getHandle()})`

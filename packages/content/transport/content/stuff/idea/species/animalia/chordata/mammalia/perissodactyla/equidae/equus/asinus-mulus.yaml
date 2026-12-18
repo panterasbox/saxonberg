@@ -3,6 +3,7 @@
 # panniers), bears what its own body bears (the burden model, never an
 # authored load), and is LED on a rope tied to its halter.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 3
   sleepBout: 0.25
@@ -27,3 +28,8 @@ data:
   lifespanMax: 35
   circadianBand: diurnal
   diet: herbivore
+  temperament:
+    - { disposition: boldness, valence: -30 }
+    - { disposition: constancy, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae

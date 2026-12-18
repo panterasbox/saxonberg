@@ -83,6 +83,7 @@ import {
 import { Currency } from "../../../lib/banking/Currency";
 import { UNCAPPED } from '../../../lib/credential/Credential';
 import { AccessApi } from '../../../api/access';
+import { Refusal } from '../../../lib/errors';
 
 /** One game-hour in game-seconds — the roster tick cadence. */
 const ONE_GAME_HOUR_S = 3_600;
@@ -496,9 +497,13 @@ async function isProprietorOfImpl(
   // ⭐ An organization an ELECTED seat heads is its house's, not the
   // executive's (floor D25, P23): the Prime Minister appoints no Speaker,
   // so the override does not reach the Capital House's namespace — its pen
-  // follows the seat and nothing else.
-  if (authority?.kind === 'office' && (await CompactApi.office(authority.office))?.getAppointedBy() === null) {
-    return false;
+  // follows the seat and nothing else. So too a LEGISLATIVE seat (the
+  // Sergeant at Arms, seated by the Speakers — standing plan R-G1): the
+  // Prime Minister holds it only while there are no Speakers, by the
+  // vacancy walk above, never by this override.
+  if (authority?.kind === 'office') {
+    const office = await CompactApi.office(authority.office);
+    if (office?.isElected() === true || office?.getBranch() === 'legislative') return false;
   }
   // ⭐ D150: an organization a body's own seat heads is that body's, as one
   // an elected office heads is its house's — while vacant its caretaker
@@ -1809,7 +1814,14 @@ async function operatingAccountOfImpl(
 }
 
 export type WagePayment =
-  | { ok: true; paidMinor: number; drewMinor: number; discharged: string[] }
+  | {
+      ok: true;
+      paidMinor: number;
+      drewMinor: number;
+      discharged: string[];
+      /** ⭐ Paid into the worker's hands in coin (no account to bank it — Q2). */
+      inCoin: boolean;
+    }
   | { ok: false; reason: 'insufficient-funds' | 'no-account'; detail: string };
 
 /**
@@ -1830,14 +1842,117 @@ async function payHouseWageImpl(
   amountMinor: number,
   category: PnlCategoryArg = 'wages',
   memo = 'wage',
+  opts: WageOptions = {},
 ): Promise<WagePayment> {
   const account = await operatingAccountOfImpl(business);
-  if (!(await ensurePayableWorker(workerKey, business))) {
+  // ⭐⭐ A worker with no account is paid in COIN into their hands
+  // (money-sweep Q2) — when they are there to take it. One who is not is
+  // OWED it (PG6): the wage goes on the book as an arrear, paid in coin at
+  // their next `clock on` or `clock off`. Never dropped, never "settled".
+  const banked = await ensurePayableWorker(workerKey, business);
+  const coinTo = banked ? null : (opts.coinTo ?? null);
+  if (!banked && coinTo === null) {
+    if (amountMinor > 0) {
+      business.addPayrollArrear({ workerKey, amountMinor, at: WorldClockApi.getNow().rawValue() });
+    }
     return { ok: false, reason: 'no-account', detail: workerKey };
   }
-  const arrearsOwed = business.arrearsOwedTo(workerKey)?.amountMinor ?? 0;
+  // ⭐ The arrears are CLAIMED before the wage moves (money-sweep D3): taken
+  // off the book synchronously, so a second settlement for this worker
+  // running meanwhile cannot pay them again; put back as they were when
+  // this payment does not land. `house payroll` claims only as much as it
+  // pays (Q3): the rest stays owed.
+  const claimed = business.getPayrollArrears().filter((a) => a.workerKey === workerKey);
+  const owedTotal = claimed.reduce((sum, a) => sum + a.amountMinor, 0);
+  const arrearsOwed = business.settlePayrollArrears(
+    workerKey,
+    opts.arrearsUpTo === undefined ? owedTotal : Math.min(owedTotal, opts.arrearsUpTo),
+  );
+  let restored = false;
+  const restoreArrears = (): void => {
+    if (restored) return;
+    restored = true;
+    if (arrearsOwed === owedTotal) {
+      for (const a of claimed) business.addPayrollArrear(a);
+    } else if (arrearsOwed > 0) {
+      const oldest = Math.min(...claimed.map((a) => a.at));
+      business.addPayrollArrear({ workerKey, amountMinor: arrearsOwed, at: oldest });
+    }
+  };
+  try {
+    return await payClaimedWage(business, account, workerKey, amountMinor, arrearsOwed, restoreArrears, category, memo, coinTo);
+  } catch (err) {
+    restoreArrears();
+    throw err;
+  }
+}
+
+/** How {@link payHouseWageImpl} may pay — set by the caller that knows. */
+interface WageOptions {
+  /**
+   * The worker's own body, present to take a wage in coin when they have no
+   * account (Q2). Absent: an unbanked worker is owed it (PG6).
+   */
+  coinTo?: (Stuff & Container) | null;
+  /** Claim at most this much of the worker's arrears (`house payroll`, Q3). */
+  arrearsUpTo?: number;
+}
+
+/**
+ * ⭐⭐ `house payroll` (money-sweep Q3): the house pays only someone on its
+ * roster, and only up to what it owes them — the wages on its book in
+ * arrears. Paying more than is owed is a bonus, and a bonus is for whoever
+ * appointed the payer, not the payer's own say-so. Only whoever keeps the
+ * house pays from it. Refusals THROW, worded by their rows: `not-keeper`,
+ * `payroll-not-on-roster`, `payroll-over-owed`.
+ */
+async function payrollImpl(
+  business: BusinessStuff,
+  worker: Stuff,
+  amountMinor: number,
+): Promise<WagePayment> {
+  // ⭐ Whoever pays from the house keeps it — its staff or its proprietor
+  // (P5: the house decides, not the verb that asked). A member's seat reads
+  // the books and writes nothing.
+  const payer: unknown = ExecutionContextApi.getActor();
+  const keeps =
+    payer instanceof Stuff &&
+    (business.employsAsStaff(payer) || (await business.hasProprietor(payer)));
+  if (!keeps) throw new Refusal('not-keeper', { window: business });
+  const workerKey = worker.getIdentityPath() ?? '';
+  const name = worker.getPresentation();
+  const owed = business.arrearsOwedTo(workerKey)?.amountMinor ?? 0;
+  const onRoster =
+    business.employs(worker) ||
+    business.getRosterAssignments().some((a) => a.assignee === workerKey);
+  if (!onRoster && owed <= 0) throw new Refusal('payroll-not-on-roster', { worker: name });
+  if (amountMinor > owed) {
+    throw new Refusal('payroll-over-owed', {
+      worker: name,
+      owed: Money.of(owed, BankingApi.compactCurrency()).renderSignFixed(),
+    });
+  }
+  return payHouseWageImpl(business, workerKey, 0, 'wages', 'wage', {
+    arrearsUpTo: amountMinor,
+    coinTo: MixinApi.isContainer(worker) ? worker : null,
+  });
+}
+
+/** {@link payHouseWageImpl}'s money half — the arrears already claimed off the book. */
+async function payClaimedWage(
+  business: BusinessStuff,
+  account: string,
+  workerKey: string,
+  amountMinor: number,
+  arrearsOwed: number,
+  restoreArrears: () => void,
+  category: PnlCategoryArg,
+  memo: string,
+  coinTo: (Stuff & Container) | null,
+): Promise<WagePayment> {
   const due = amountMinor + arrearsOwed;
   const currency = BankingApi.compactCurrency();
+  if (due <= 0) return { ok: true, paidMinor: 0, drewMinor: 0, discharged: [], inCoin: coinTo !== null };
   let drewMinor = 0;
   let held = BankingApi.balanceOf(account).minor;
   if (held < due) {
@@ -1854,17 +1969,27 @@ async function payHouseWageImpl(
         drewMinor = drawn.advanced;
         held = BankingApi.balanceOf(account).minor;
       } else {
+        restoreArrears();
         await refuseWage(business, workerKey, amountMinor, held, due, drawn.detail);
         return { ok: false, reason: 'insufficient-funds', detail: drawn.detail };
       }
     }
     if (held < due) {
+      restoreArrears();
       await refuseWage(business, workerKey, amountMinor, held, due, 'no bank to draw on');
       return { ok: false, reason: 'insufficient-funds', detail: 'no bank to draw on' };
     }
   }
-  await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo);
-  if (arrearsOwed > 0) business.settlePayrollArrears(workerKey, arrearsOwed);
+  if (coinTo !== null) {
+    // The wage in coin, whole or nothing (D4): the house's account to the
+    // worker's hands in one conversion.
+    await BankingApi.disburse(account, coinTo, Money.of(due, currency), category === 'piecework' ? 'piecework' : 'wages');
+  } else {
+    await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo);
+  }
+  // ⭐ A wage in coin is a wage that landed (Treasury Credit Act 3.1:
+  // "forgiven when the character's first wage lands") — the Note discharges
+  // on either path (money-sweep W9; W5 had skipped it for coin).
   const discharged = await ContractApi.onWageLanded(workerKey);
   if (discharged.length > 0) {
     const worker = StuffApi.findByTemplatePath(workerKey);
@@ -1877,7 +2002,7 @@ async function payHouseWageImpl(
         .send();
     }
   }
-  return { ok: true, paidMinor: due, drewMinor, discharged };
+  return { ok: true, paidMinor: due, drewMinor, discharged, inCoin: coinTo !== null };
 }
 
 /** Record an unpaid wage as an arrear and tell the proprietor, if resident. */
@@ -1890,7 +2015,11 @@ async function refuseWage(
   why: string,
 ): Promise<void> {
   // The arrear is the NEW wage only — what was already owed stays owed.
-  business.addPayrollArrear({ workerKey, amountMinor, at: WorldClockApi.getNow().rawValue() });
+  // (`house payroll` pays arrears alone — a new wage of 0, which is no
+  // arrear: the book read "Iffy: 0 zorkmids" in the W8 drive.)
+  if (amountMinor > 0) {
+    business.addPayrollArrear({ workerKey, amountMinor, at: WorldClockApi.getNow().rawValue() });
+  }
   const currency = BankingApi.compactCurrency();
   const worker = StuffApi.findByTemplatePath(workerKey);
   const who = worker?.getPresentation() ?? workerKey;
@@ -1953,34 +2082,35 @@ async function settleShiftWageImpl(
   employeeKey: string,
   employment: Employment,
   offTimeRaw: number,
-  opts: { tell?: boolean } = {},
-): Promise<void> {
+  opts: { tell?: boolean; coinTo?: (Stuff & Container) | null } = {},
+): Promise<WagePayment | null> {
   const onSince = employment.onShiftSince;
-  if (onSince == null) return; // never actually on shift
-  if (!employeeKey) return;
+  if (onSince == null) return null; // never actually on shift
+  if (!employeeKey) return null;
   // Unpaid cover: the proprietor tending their own bar draws no wage.
-  if (employeeKey === business.getProprietor()) return;
+  if (employeeKey === business.getProprietor()) return null;
 
   const position = business.getPosition(employment.positionKey);
-  if (!position || position.wageRate <= 0) return;
+  if (!position || position.wageRate <= 0) return null;
   // A non-time basis accrues no shift wage (piecework pays per attributed
   // settlement, share-of-flow at the revenue split). With no authored
   // non-time Position, behavior is byte-identical to before.
-  if (position.basis() !== 'time') return;
+  if (position.basis() !== 'time') return null;
 
   const gameHours = (offTimeRaw - onSince) / ONE_GAME_HOUR_S;
-  if (gameHours <= 0) return;
+  if (gameHours <= 0) return null;
   // The authored wage is whole zorkmids an hour; the accrual is exact to the
   // hundredth (money's unit, D14).
   const amount = Math.round(BankingApi.money(position.wageRate).minor * gameHours);
-  if (amount <= 0) return;
+  if (amount <= 0) return null;
 
   // Payer-derived payability: an NPC worker (the terminal clerk, the bar
   // cast) gets an account opened at the employer's own bank; a player who
-  // hasn't opened one forfeits until they do (never silently signed up).
+  // hasn't opened one is paid in coin when present (`coinTo`, Q2), else is
+  // owed it on the book (PG6) — never silently signed up.
   // The one way a house pays (D18): arrears first, a working-capital draw
   // where earned, else a refusal on the book.
-  const paid = await payHouseWageImpl(business, employeeKey, amount);
+  const paid = await payHouseWageImpl(business, employeeKey, amount, 'wages', 'wage', { coinTo: opts.coinTo ?? null });
   // ⭐ A refused wage is a FACT the payroll reports; what to do about it is
   // the worker's decision (sugar D10) — a person is told, a hand past what
   // they will stand walks off. Both shift ends (the roster tick and
@@ -2011,11 +2141,12 @@ async function settleShiftWageImpl(
     }
   }
   if (!paid.ok && paid.reason === 'no-account') {
-    console.warn(
-      `EmploymentLogic: ${employeeKey} has no account to be paid into ` +
-        `(players open their own at a branch) — shift wage skipped`,
+    console.info(
+      `EmploymentLogic: ${employeeKey} has no account and was not there to be paid in coin — ` +
+        `the wage stands on ${business.getTemplatePath() ?? '?'}'s book, paid at their next clock on or off`,
     );
   }
+  return paid;
 }
 
 /**
@@ -2489,8 +2620,11 @@ export class EmploymentLogic extends ApiLogic {
       } else if (desired === 'off-shift' && currentlyOn) {
         this.shiftStations.delete(roundKey);
         this.parkedOff.add(roundKey);
-        // Settle off the captured record (has `onShiftSince`) at this
-        // tick's instant, before the synchronous clear below — no race.
+        // ⭐ Claimed, then paid (money-sweep D3): the shift ends first —
+        // synchronously, so a `clock off` awaiting elsewhere finds it
+        // settled — and the wage settles off the captured record (it still
+        // carries `onShiftSince`) at this tick's instant.
+        business.endShift(employed);
         void settleShiftWageImpl(
           business,
           assignment.assignee,
@@ -2499,7 +2633,6 @@ export class EmploymentLogic extends ApiLogic {
         ).catch((err) =>
           console.error('EmploymentLogic: shift-wage settle failed', err),
         );
-        business.endShift(employed);
         void moveForShift(business, assignment, actor, false);
       }
     }
@@ -2813,26 +2946,48 @@ export class EmploymentLogic extends ApiLogic {
     }
     const onShift = employment.status === 'on-shift';
     const nowRaw = WorldClockApi.getNow().rawValue();
+    const key = actor.getIdentityPath() ?? '';
+    // ⭐ The worker's own hands, for a wage in coin (Q2, PG6).
+    const coinTo = MixinApi.isContainer(actor) ? actor : null;
+    let wage: WagePayment | null = null;
     if (direction === 'on') {
       if (onShift) return { ok: false, reason: 'already-on-shift' };
       business.beginShift(actor as EmployedActor, nowRaw);
+      // ⭐ An unbanked worker owed a wage they were not there for is paid
+      // it in coin as they clock on (PG6). A banked one's arrears are paid
+      // at the next settlement, as always.
+      if ((business.arrearsOwedTo(key)?.amountMinor ?? 0) > 0 && (await BankingApi.primaryAccountIdOf(key)) === null) {
+        wage = await payHouseWageImpl(business, key, 0, 'wages', 'wage', { coinTo });
+      }
     } else {
       if (!onShift) return { ok: false, reason: 'not-on-shift' };
-      // Settle off the captured record (it still carries `onShiftSince`)
-      // before the clear — the roster tick's own off-transition, invoked
-      // by the holder instead of by the clock.
-      await settleShiftWageImpl(
-        business,
-        actor.getIdentityPath() ?? '',
-        employment,
-        nowRaw,
-      );
+      // ⭐⭐ The shift is CLAIMED before the wage moves (money-sweep D3): the
+      // record was read before the awaits above, so the roster tick may have
+      // ended — and paid — this shift since. Checked and ended with no await
+      // between, then settled off the captured record (it still carries
+      // `onShiftSince`): one shift, one wage.
+      if (!(actor as EmployedActor).isOnShiftFor(employment.organizationPath)) {
+        throw new Refusal('shift-already-settled');
+      }
       business.endShift(actor as EmployedActor);
+      try {
+        wage = await settleShiftWageImpl(business, key, employment, nowRaw, { coinTo });
+      } catch (err) {
+        // The wage did not move: the shift stands as it was (the hours
+        // stood are real — a defect must not swallow them).
+        business.beginShift(actor as EmployedActor, employment.onShiftSince ?? nowRaw);
+        throw err;
+      }
     }
     return {
       ok: true,
       organizationPath: employment.organizationPath,
       positionKey: employment.positionKey,
+      ...(wage?.ok && wage.paidMinor > 0
+        ? wage.inCoin
+          ? { paidInCoinMinor: wage.paidMinor }
+          : { settledMinor: wage.paidMinor }
+        : {}),
     };
   }
 
@@ -2864,14 +3019,21 @@ export class EmploymentLogic extends ApiLogic {
     for (const employment of open) {
       const business = await StuffApi.singleton(employment.organizationPath).catch(() => null);
       if (!business || !MixinApi.isBusiness(business)) continue;
-      // ⚠ The shift ends whether or not the wage could settle: a shift left
-      // open is exactly what a later `clock off` paid the whole absence for.
+      // ⭐ Claimed, then paid (money-sweep D3): a shift the roster tick or a
+      // `clock off` ended while this awaited is theirs, already paid. The
+      // shift ends whether or not the wage could settle: a shift left open
+      // is exactly what a later `clock off` paid the whole absence for.
+      if (!actor.isDestroyed()) {
+        // The shift's own state, re-read after the await (a state check, not
+        // a permission: `isOnShiftFor` is the staff-claim predicate).
+        if (!actor.getEmployment(employment.organizationPath)?.isOnShift()) continue;
+        business.endShift(actor as EmployedActor);
+      }
       try {
         await settleShiftWageImpl(business, key, employment, nowRaw, { tell: false });
       } catch (err) {
         console.warn(`EmploymentLogic: the leaving wage for ${key} did not settle: ${String(err instanceof Error ? err.message : err)}`);
       }
-      if (!actor.isDestroyed()) business.endShift(actor as EmployedActor);
     }
   }
 
@@ -4158,6 +4320,12 @@ export class EmploymentLogic extends ApiLogic {
     return payHouseWageImpl(business, workerKey, amountMinor, category, memo);
   }
 
+  /** See {@link EmploymentApi.payroll}. */
+  @CallSecurity(EmploymentApiCallers)
+  public payroll(business: BusinessStuff, worker: Stuff, amountMinor: number): Promise<WagePayment> {
+    return payrollImpl(business, worker, amountMinor);
+  }
+
   /** See {@link EmploymentApi.vacate}. */
   @CallSecurity(EmploymentApiCallers)
   public vacate(actor: Stuff): Promise<string[]> {
@@ -4182,7 +4350,7 @@ export class EmploymentLogic extends ApiLogic {
       employeeKey,
       employment,
       WorldClockApi.getNow().rawValue(),
-    );
+    ).then(() => undefined);
   }
 
   /** See {@link EmploymentApi.settleSale}. */
@@ -4217,30 +4385,22 @@ export class EmploymentLogic extends ApiLogic {
       payeeAccountId: account,
       category: 'sales',
       splits: splits.length > 0 ? splits : undefined,
-      // The tax remitted below comes out of what the house keeps (#128).
+      // ⭐ The tax rides the sale's own posting (money-sweep W4, #278): one
+      // transaction id carries the sale and its tax leg, split to the
+      // sale's covering locality where it keeps a treasury (energy D12).
       taxableMinor,
+      taxAt: StuffApi.findByTemplatePath(venuePath) ?? null,
     };
-    // Credential first, then cash — a coin-holder pays with coin; the float
-    // is the last resort (no funds → the venue floats it).
+    // ⭐ The settlement chooses the leg (money-sweep W4): the credential when
+    // it would clear, else coin — once, before anything posts. A sale that
+    // does not clear is refused (null) and has moved nothing; anything that
+    // is not a refusal is a defect and propagates as it is.
     let receipt: SettlementReceipt;
     try {
-      receipt = await BankingApi.settle(charge, { kind: 'credential' });
-    } catch {
-      try {
-        receipt = await BankingApi.settle(charge, { kind: 'cash' });
-      } catch {
-        return null;
-      }
-    }
-    if (taxableMinor > 0) {
-      // ⭐ Pass the venue fixture so the tax splits to the sale's covering
-      // locality (energy build D12) — its budget fills from real trade.
-      const venueFixture = StuffApi.findByTemplatePath(venuePath) ?? undefined;
-      await BankingApi.remitDemoTax(
-        account,
-        Money.of(taxableMinor, currency),
-        venueFixture,
-      );
+      receipt = await BankingApi.settle(charge, { kind: 'any' });
+    } catch (err) {
+      if (err instanceof Refusal) return null;
+      throw err;
     }
     const rendered = Money.of(amountMinor, currency).render();
     const tail = receipt.corpoKey

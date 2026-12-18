@@ -33,10 +33,11 @@
  * ⚠ Not staged here, said so: piecework (no scaffold or shipped seat pays by
  * the piece over a verb a drive can reach in a blocking step), an EFT tip
  * (needs a `fulfills` seat on shift beside the patron — the bar's, which this
- * drive leaves to the bar's own drives), the cash-rounding of a FRACTIONAL
- * cash charge (no fractional charge a drive reaches settles in coin), the
- * local share of a sales tax (the testbed holds no locality treasury). Their
- * arithmetic is unit-tested (`Coinage.cashTotal`, `BankingLogic` tax split).
+ * drive leaves to the bar's own drives), a FRACTIONAL cash charge (coin pays
+ * it exactly since money-sweep D5; no fractional charge a drive reaches
+ * settles in coin), the local share of a sales tax (the testbed holds no
+ * locality treasury). Their arithmetic is unit-tested (`settlement.test`,
+ * `BankingLogic` tax split).
  *
  * `.dirty.`: it mints accounts, rents a stall on the Terminus square, issues
  * Arrival Notes, charters and berths the Hesper, rides the TPA, crosses the
@@ -64,6 +65,8 @@ import {
   HALL,
   SHOP,
   realMsFor,
+  owe,
+  stage,
 } from '../src/harness';
 
 
@@ -142,6 +145,27 @@ async function raw(s: Session, text: string): Promise<string> {
   return plain(await (await s.cmd(text)).said());
 }
 
+/**
+ * The house `keeper` is proprietor of, by its identity path — staging (a
+ * minted house has no row path of its own), read by the keeper's own `eval`
+ * (a test session may hold the wizard axis; its own body is in its reach).
+ */
+async function stallOf(keeper: string): Promise<string> {
+  const k = await Session.open(keeper, { startLocation: SQUARE, wizard: true });
+  try {
+    const said = await raw(
+      k,
+      `eval --parcel /world/terminus JSON.stringify(EmploymentApi.businessOfProprietor(self)?.getIdentityPath() ?? null)`,
+    );
+    const m = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m.exec(said);
+    const path = m ? (JSON.parse(JSON.parse(m[1]!) as string) as string | null) : null;
+    if (!path) throw new Error(`stallOf(${keeper}): eval said ${said.slice(-300)}`);
+    return path;
+  } finally {
+    k.close();
+  }
+}
+
 /** Sign out and let the sign-out land before anything else happens. */
 async function leave(s: Session): Promise<void> {
   s.close();
@@ -209,7 +233,7 @@ suite.skip('the hundredth', () => {
 
   // ── 2 ───────────────────────────────────────────────────────────────────
   // pace: instant · staged (`arrive` is char-gen's `embody confirm` act)
-  it('step 2 — the Arrival Note is twenty zorkmids; a new house opens on the opening advance of 50', async () => {
+  it('step 2 — the Arrival Note is twenty zorkmids; a new house opens on nothing, and on its own advance once it names one', async () => {
     let s = await at(KEEPER, BANK);
     await arrive(s);
     const wallet = await say(s, 'wallet');
@@ -227,8 +251,16 @@ suite.skip('the hundredth', () => {
     log('stall rent', rented);
     expect(rented).toMatch(/You rent a stall on the square/);
     expect(await say(s, 'bank')).toMatch(/^Your balance is 15 zorkmids\.$/);
-    // The house's first paid act opens its account — on the Treasury's
-    // standing advance (`treasury.openingAdvance: 50`).
+    // The house's first paid act opens its account — on NOTHING (money-sweep
+    // W10): only Dave's Bar's row names a Treasury opening advance, and a
+    // stall's house names none, so the first draw is refused.
+    const refused = await say(s, 'house draw 1');
+    log('house draw 1 (no advance)', refused);
+    expect(refused).toMatch(/The business can't cover that draw\./);
+    // ⭐ Staged: the stall's own advance, as an owner ruling by name would
+    // set it on the house — the account still has no entries, so the next
+    // paid act takes it through the real path.
+    await stage(await stallOf(KEEPER), 'setOpeningAdvance', 50);
     const drew = await say(s, 'house draw 1');
     log('house draw 1', drew);
     expect(drew).toMatch(/^You draw 1 zorkmid from the business into your own account/);
@@ -368,6 +400,9 @@ suite.skip('the hundredth', () => {
     const s = await at(KEEPER, SQUARE);
     const w = await at(WORKER, SQUARE);
     expect(await say(s, 'house draw 2')).toMatch(/^You draw 2 zorkmids from the business into your own account/);
+    // ⭐ money-sweep Q3: `house payroll` pays only what the house owes, so the
+    // wage stands on the stall's book first (a minted house: found by id).
+    await owe(await stallOf(KEEPER), w, 3);
     const paid = await say(s, `house payroll ${WORKER} 3`);
     log('payroll', paid);
     expect(paid).toMatch(/^You pay .* a wage of 3 zorkmids\.$/);

@@ -285,6 +285,33 @@ describe('subject binding (5, 6)', () => {
   });
 });
 
+describe('⭐ the template-subject index — the chip\'s synchronous read (species G14)', () => {
+  const OAK = '/stuff/idea/material/oak';
+
+  it('warms from the store, then follows a rename and a delete with no query', async () => {
+    await create('oak', { subject: { kind: 'template', ref: OAK } });
+    // Cold: it answers nothing and warms.
+    expect(registry.templatePageRef(OAK)).toBeNull();
+    await vi.waitFor(() => expect(registry.templatePageRef(OAK)).toBe('oak'));
+    pinAccess({ avatar: true, editor: true, moderator: true });
+    const page = (await registry.articleFor({ kind: 'template', ref: OAK }))!;
+    await asActor(() => raw().movePage(page, 'quercus'));
+    expect(registry.templatePageRef(OAK)).toBe('quercus');
+    await asActor(() => raw().deletePage(page));
+    expect(registry.templatePageRef(OAK)).toBeNull();
+    await asActor(() => raw().undeletePage(page));
+    expect(registry.templatePageRef(OAK)).toBe('quercus');
+  });
+
+  it('a page outside the default namespace is opened by its handle; a free page is no article', async () => {
+    await create('oak', { namespace: 'guide', subject: { kind: 'template', ref: OAK } });
+    await create('lore-of-oaks');
+    registry.templatePageRef(OAK);
+    await vi.waitFor(() => expect(registry.templatePageRef(OAK)).toBe('guide:oak'));
+    expect(registry.templatePageRef('/stuff/idea/material/pine')).toBeNull();
+  });
+});
+
 describe('⭐ no game model is touched (7)', () => {
   it('adds NO mixin — `DocumentedMixin` was withdrawn in D7', () => {
     // The asserted negative. Documentability is a property of a

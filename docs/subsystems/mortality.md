@@ -441,7 +441,7 @@ own stages; spoilage reads it as an *input*. Nothing fuses them, and
 
 ⚠⚠ **And a corpse's species must be WARMED before it is asked anything.**
 A `Species` Idea is not resident at boot, and `SpeciesApi.isSentient`
-answers **false** for one that is not — so the "you cannot butcher a
+(now `OrganismMixin.isPerson()`, which fails closed) answered **false** for one that is not — so the "you cannot butcher a
 person" gate failed *open* on any corpse whose species nobody had touched
 yet. The live drive is what found it. `ButcherController` calls
 `SpeciesApi.preloadAnatomy` first and refuses outright on a species it
@@ -539,9 +539,23 @@ step:
 2. **take the material slices** — draining is what destroys them;
 3. **record the arc on the identity** — never a dead lifecycle on the body;
 4. **drain to a clean baseline** — the avatar is *never* flipped to `dead`;
-5. **capture** — before anything is destructed;
-6. **mint the corpse**, hand it the gear;
-7. **revert-and-destruct the old body** — before any new one registers,
+5. **mint the corpse**, hand it the gear — BEFORE the save (money-sweep
+   D11): a snapshot taken while the body still carried the gear put it in the
+   record as well, and every dead relog and the return stood a second copy of
+   everything (coin included) back up. ⭐ **The corpse holds the purse; the
+   shade does not.** Coin goes to the corpse with the rest of the gear — a
+   purse in a hand is carried over; coin loose on the body, or handed to a
+   corpse with no free hand, is set down beside it (and still exists once).
+   The house cards the body held are unlinked here
+   (`ConditionLogic.releaseHouseLinks`, money-sweep Q3), so a dead holder's
+   card pays for nobody;
+6. **capture** — the drained, empty body and its arc, before anything is
+   destructed; the destroyed-body check follows every await;
+7. **revert-and-destruct the old body** — a reverting host with a record is
+   **dormant** (money-sweep D11): its contents are destroyed with it, never
+   spilled into the room, and coin among them posts no write-off (the record
+   holds it). A dead relog takes the same path, so logging in twice while
+   dead stands up no second purse. Then, before any new one registers,
    since `PlayerApi` warns-and-returns on a taken slot and `byTemplatePath`
    throws on two live objects at one path;
 8. **only now** may the shade take the slot and the sockets — and it is
@@ -560,7 +574,7 @@ step:
    connection attached.
 
 **Accepted risk:** between (3) and (8) the drained body is briefly alive at
-baseline and still holds its Interactives. Per-socket command
+baseline and still holds its Interactives. Per-account command
 serialization makes an interleaved command unlikely and harmless (a healthy
 body doing an ordinary thing). Closing it fully would need a socket-parking
 step.
@@ -915,7 +929,8 @@ accounts, chattel and parcel titles all come back with you.
 > what is intended; the vessel's quality is the open design →
 > [mortal-vessel-slate](../slates/engine/mortal-vessel-slate.md) § *The vessel is not clean*.
 
-Lost by design — this is the stake, not a leak: **gear** (to the corpse),
+Lost by design — this is the stake, not a leak: **gear and coin** (to the
+corpse — exactly the value carried exists afterwards, on the corpse),
 **vitals and wounds** (reset — that *is* rebirth), **location,
 engagements, posture, combat state**.
 

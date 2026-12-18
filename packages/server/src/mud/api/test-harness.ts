@@ -10,6 +10,7 @@
 // See docs/testing.md § The soak lane.
 
 import type { ArchiveAct } from './archive';
+import type { WeekClose } from './standing';
 import { StuffApi } from './stuff';
 import { HotReloadApi, type ReloadSetReport } from './hot-reload';
 import { SecurityApi } from './security';
@@ -35,6 +36,9 @@ import {
   type StandingHistoryReport,
   type PurgeReport,
   type MindReport,
+  type SoundReport,
+  type CompetenceReport,
+  type LightPinReport,
   type ReserveReport,
   type TraitReport,
   type DyingReport,
@@ -61,6 +65,9 @@ export type {
   StandingHistoryReport,
   PurgeReport,
   MindReport,
+  SoundReport,
+  CompetenceReport,
+  LightPinReport,
   ReserveReport,
   TraitReport,
   DyingReport,
@@ -265,6 +272,19 @@ export class TestHarnessApi {
   }
 
   /**
+   * ⭐ Make a sound of a chosen level beside a body (species W3): one sound
+   * event at `db`, heard by each hearer it reaches at or above that hearer's
+   * own threshold — an elf hears what a human does not. `body` as
+   * {@link bodyReport}'s; it is the sound's source and is not told.
+   */
+  @TestOnly('In a test world, make a sound with `testharness sound <dB> <words>`.')
+  public static emitSound(body: string, db: number, words: string): Promise<SoundReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'emitSound', () =>
+      logic().emitSound(body, db, words), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
    * ⭐ Stage a mind (mind W1): set its equanimity to a word's middle or a
    * percent, or — with no level — report it. `body` as {@link bodyReport}'s.
    */
@@ -272,6 +292,31 @@ export class TestHarnessApi {
   public static setMind(body: string, level: string | null): Promise<MindReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'setMind', () =>
       logic().setMind(body, level), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Stage a body's band in one Discipline (species W5): `claim` evidence
+   * at the run the band asks, as a dossier writes it at mint — the staged
+   * natural historian who names what a newcomer cannot. `body` as
+   * {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, stage a band with `testharness competence <body> <discipline> <band>`.')
+  public static stageCompetence(body: string, discipline: string, band: string): Promise<CompetenceReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageCompetence', () =>
+      logic().stageCompetence(body, discipline, band), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Pin the light band of the place a body stands in (species W5) —
+   * `null` releases it. Every viewer there reads that band; the lamps and
+   * the sky are untouched. `body` as {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, pin a place\'s light with `testharness light <band>`.')
+  public static pinLight(body: string, band: string | null): Promise<LightPinReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'pinLight', () =>
+      logic().pinLight(body, band), { acting: { system: 'test-harness' } },
     );
   }
 
@@ -436,6 +481,45 @@ export class TestHarnessApi {
     );
   }
 
+  /**
+   * ⭐ The standing week's close, now (standing plan D10, D11): the current
+   * week closes as Saturday 10:00 Pacific closes it — open buckets kept,
+   * final pledges settled, merit awards minted, each author's draw line and
+   * the week's `close` line written. A week closes once: a second close of
+   * it does nothing.
+   */
+  @TestOnly('In a test world, close the standing week with `testharness close-week`.')
+  public static stageCloseWeek(): Promise<WeekClose> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageCloseWeek', () =>
+      logic().stageCloseWeek(), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Roll every open play bucket now (standing plan D8): each is kept as
+   * its row and ends where it stands, so the next act opens a fresh one — a
+   * drive's stand-in for ten minutes of play. Answers how many it kept.
+   */
+  @TestOnly('In a test world, roll the play buckets with `testharness bucket-roll`.')
+  public static stageBucketRoll(): Promise<number> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageBucketRoll', () =>
+      logic().stageBucketRoll(), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Set a setting directly — a law-set dial included (standing plan W0's
+   * owed staging path): `config` refuses a key the Compact's law sets, so a
+   * drive that needs a short window (an absence, a moderation clock) stages
+   * it here. Answers the value it replaced.
+   */
+  @TestOnly('In a test world, stage a setting with `testharness setting <key> <value>`.')
+  public static stageSetting(key: string, value: string): Promise<{ before: string }> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageSetting', () =>
+      logic().stageSetting(key, value), { acting: { system: 'test-harness' } },
+    );
+  }
+
   /** ⭐ Take a thing out of the world by id, wherever it is (a wizard's reach into a shut pack). */
   @TestOnly('In a test world, remove a thing with `testharness vanish #<id>`.')
   public static removeThing(stuffId: string): Promise<{ removed: string }> {
@@ -495,6 +579,18 @@ export class TestHarnessApi {
   @TestOnly('In a test world, force a bad row with the wire harness\u2019s forceDocument() (POST /auth/test-force-document).')
   public static forceDocument(path: string, kind: string, data: Record<string, unknown>): Promise<{ path: string; kind: string }> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'forceDocument', () => logic().forceDocument(path, kind, data), { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * ⭐ Write a `holder_snapshots` record AS GIVEN (money-sweep D9) — the
+   * staged twin of a record the boot audit must not trust: a real record's
+   * state under a second, non-resident key (the doubled snapshot, a
+   * surplus), or a malformed state (the unreadable read). Upserts on
+   * `(scope, owner)`.
+   */
+  @TestOnly('In a test world, stage a record with the wire harness\u2019s forceSnapshot() (POST /auth/test-force-snapshot).')
+  public static forceSnapshot(scope: string, owner: string, state: unknown): Promise<{ scope: string; owner: string }> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'forceSnapshot', () => logic().forceSnapshot(scope, owner, state), { acting: { system: 'test-harness' } });
   }
 
   /** The pin on the Locality covering `scope`, if any. */

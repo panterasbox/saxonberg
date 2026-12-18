@@ -10,7 +10,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import Condition from '../../../platform/idea/Condition';
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
@@ -48,7 +49,7 @@ function declaring(from: object, name: string): object {
 function sleeperANightBehind(): Avatar {
   const a = makeStuff(() => new Avatar());
   (a as unknown as { playerId: string }).playerId = `settle-${seq}`;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Fauna());
   stampTemplatePathForTest(species, `/stuff/idea/species/test/settle-${seq++}`);
   a.setSpecies(species);
   a.setLifecycleState('alive');

@@ -20,3 +20,6 @@ data:
   lifespanMax: 1
   circadianBand: cathemeral
   diet: detritivore
+  temperament:
+    - { disposition: boldness, valence: -30 }
+    - { disposition: sociability, valence: -30 }

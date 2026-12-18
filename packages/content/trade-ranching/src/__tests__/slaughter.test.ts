@@ -28,7 +28,9 @@ import SlaughterController from '../idea/cmd/ranching/SlaughterController';
 import HerdRegistry, { type HerdRecord } from '../idea/HerdRegistry';
 import Livestock from '../agent/Livestock';
 import WorkingAnimal from '../agent/WorkingAnimal';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import Person from '@saxonberg/server/mud/platform/idea/species/Person';
+import Domesticate from '@saxonberg/server/mud/platform/idea/species/Domesticate';
 import Corpse from '@saxonberg/server/mud/platform/thing/Corpse';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { SpeciesApi } from '@saxonberg/server/mud/api/species';
@@ -144,9 +146,8 @@ const HERD: HerdRecord = {
 
 /** The sheep — a dressed yield, five lines. */
 function sheepSpecies(): Species {
-  const s = makeStuffAtPath(() => new Species(), SHEEP_PATH) as Species;
+  const s = makeStuffAtPath(() => new Domesticate(), SHEEP_PATH) as Species;
   s.setCommonNames(['sheep', 'ewe', 'ram']);
-  s.setSentient(false);
   setFlatCarcass(s, [
     { cut: '/stuff/thing/items/stew-meat', share: 0.4 },
     { cut: '/trade/ranching/thing/hide', share: 0.08, unconditioned: true },
@@ -156,9 +157,8 @@ function sheepSpecies(): Species {
 
 /** A species with no body at all — nothing comes off, which IS the refusal. */
 function dogSpecies(): Species {
-  const s = makeStuffAtPath(() => new Species(), DOG_PATH) as Species;
+  const s = makeStuffAtPath(() => new Domesticate(), DOG_PATH) as Species;
   s.setCommonNames(['dog', 'collie']);
-  s.setSentient(false);
   return s;
 }
 
@@ -438,12 +438,11 @@ describe('the three refusals do not read alike', () => {
     expect(corpses).toHaveLength(0);
   });
 
-  it('⚠ a SENTIENT species is refused before anything else is read', async () => {
+  it('⚠ a PERSON\'s species is refused before anything else is read', async () => {
     const person = makeStuffAtPath(
-      () => new Species(),
+      () => new Person(),
       '/stuff/idea/species/_test/person',
     ) as Species;
-    person.setSentient(true);
     // ⭐ Authors a yield, so the refusal cannot be the empty-yield one.
     setFlatCarcass(person, [{ cut: '/stuff/thing/items/stew-meat', share: 0.4 }]);
     const somebody = await head('/stuff/idea/species/_test/person');

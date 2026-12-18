@@ -1,0 +1,6 @@
+# `point <a person>` (species review, the owner's wording 2026-12-17): who
+# someone is, you introduce — `point` tells what a creature is.
+facts:
+  subject: thing
+says: "{{ subject }} is a person — `introduce` {{ subject | pronoun: 'obj' | default: 'them' }} instead."
+topic: act.deed

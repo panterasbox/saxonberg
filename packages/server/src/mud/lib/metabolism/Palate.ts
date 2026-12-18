@@ -364,7 +364,8 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
     private speciesPalate(): PalateProfile | null {
       const self = this as unknown as Stuff;
-      return MixinApi.isOrganism(self) ? (self.getSpecies()?.getPalate() ?? null) : null;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      return MixinApi.hasSenses(species) ? species.senseProfile('taste') : null;
     }
 
     /** The species' curve for a taste or an aroma (a path), else the taste's, else the aroma's own. */

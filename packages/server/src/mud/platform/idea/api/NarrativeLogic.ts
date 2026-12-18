@@ -12,7 +12,9 @@
  *  4. check the cast (person / animal / institution / a stranger);
  *  5. diminish by the trope's own past trait rows (D17); write through the
  *     three existing doors, citing trope and act (D18); keep the telling in
- *     the chronicle, said aloud only when it runs against the grain (D19).
+ *     the chronicle, said aloud only when it runs against the grain (D19);
+ *  6. hand the match to the law's schedule (`StandingApi.tropeMatched`,
+ *     standing D18) — Play or a debt, only where the law adopted the trope.
  *
  * A failure inside never breaks the act that fired it: it is recorded
  * through `DiagnosticApi`.
@@ -31,6 +33,7 @@ import { ScheduleApi } from '../../../api/schedule';
 import { WorldClockApi } from '../../../api/worldclock';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { PersistApi } from '../../../api/persist';
+import { StandingApi } from '../../../api/standing';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import TranscriptEntry from '../../../lib/advancement/TranscriptEntry';
 import { ContractEvent } from '../../../lib/employment/ContractEvent';
@@ -42,6 +45,7 @@ import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrati
 import type { Document } from '../../../lib/persistence/Document';
 import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../../lib/narrative/Trope';
 import TropeCatalogue from '../catalogue/TropeCatalogue';
+import { SerialQueue } from '../../../lib/SerialQueue';
 
 const NarrativeApiCallers = SecurityPolicies.FromModule('/api/narrative#NarrativeApi');
 
@@ -239,6 +243,11 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
       const w = trait;
       const body = bodyOf(binding[w.to] ?? '');
       if (!body || !MixinApi.isDispositioned(body)) continue;
+      // ⭐ Only a body whose ledger key names it ALONE (species F1): a
+      // generic clone — a herd's head, an Extra — shares its row's
+      // identity, so its evidence would pool across every copy. Skipped.
+      const own = body.getDurableHandle();
+      if (own === null || own !== body.getIdentityPath()) continue;
       const valence = w.valence * factor;
       const position = await body.traitPosition(w.trait);
       if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) {
@@ -279,6 +288,20 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
   }
 
   if (trope.telling) await tell(trope, binding, close, perOther, againstGrain);
+  // ⭐ The fourth write, declared in law (standing D18): the Standing Act's
+  // Schedule C may pay the chooser Play for this match, or record a debt —
+  // only for the version of the trope it adopted (its digest).
+  await StandingApi.tropeMatched({
+    key: trope.key,
+    title: trope.title,
+    digest: trope.digest(),
+    beat: close.beat,
+    binding,
+    params: close.params,
+    factor,
+    actId: close.actId,
+    at: close.at,
+  });
   // ⭐ Acting against your own lean sits badly (mind D9), by how settled the
   // lean is (review 7): a defined one crossed is a start, an entrenched one a
   // fright — symmetric by design (the story is "this isn't like you", not
@@ -356,23 +379,13 @@ export class NarrativeLogic extends ApiLogic {
    * world-wide line made every NPC's work a delay on a player's telling).
    * Transient: a restart loses only the queue, never a row.
    */
-  private matching = new Map<string, Promise<void>>();
+  private matching = new SerialQueue();
 
   /** Queue each occurrence behind its chooser's earlier beats; resolves when all are read. */
   private async match(occurrences: readonly BeatOccurrence[]): Promise<void> {
-    await Promise.all(occurrences.map((occ) => this.queueFor(Object.values(occ.roles)[0] ?? '', occ)));
-  }
-
-  private queueFor(chooser: string, occ: BeatOccurrence): Promise<void> {
-    const run = (this.matching.get(chooser) ?? Promise.resolve()).then(() => this.matchNow([occ]));
-    // The last in line clears its key, so the map holds only people mid-reading.
-    const tail: Promise<void> = run
-      .catch(() => undefined)
-      .then(() => {
-        if (this.matching.get(chooser) === tail) this.matching.delete(chooser);
-      });
-    this.matching.set(chooser, tail);
-    return run;
+    await Promise.all(
+      occurrences.map((occ) => this.matching.run(Object.values(occ.roles)[0] ?? '', () => this.matchNow([occ]))),
+    );
   }
 
   /** Match each occurrence against the tropes that close on its beat. */

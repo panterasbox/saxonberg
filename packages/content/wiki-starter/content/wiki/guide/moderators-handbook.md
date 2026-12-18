@@ -19,10 +19,11 @@ month** (read it when you're hired). It assumes you've read [[guide:new-here|New
 **You keep conversations and places usable**, for one jurisdiction at a time, under its policy. Most of the work is
 quiet: watching, a word to someone, a report. Acting is the smaller part.
 
-- **You join the Moderators' Guild**, and a jurisdiction hires you from it — the Constabulary, the Saxonberg Post, the
-  stream's crew, the Compact's floor. Your seat says where your ground is and what you may do there.
-- **What you're paid** is the jurisdiction's: some seats pay zorkmids while you're clocked on; some are volunteer and
-  earn standing for the work. The guild pays nothing.
+- **You join the Moderators' Guild**, and a jurisdiction hires you from it — the Constabulary, the Saxonberg Post (its
+  Help channel), the Compact's floor (the Sergeant at Arms' deputies). Your seat says where your ground is and what you may do there.
+- **What you're paid** is the jurisdiction's: some seats pay zorkmids while you're clocked on; some are volunteer. A
+  Constabulary or floor seat also earns **Make** for each report it resolves, paid once the resolution stands (see
+  [[guide:standing|Standing]]). The guild pays nothing.
 - **You must be 18 or over.** You'll see harassment and worse.
 - **You keep a record.** Every act you take is in the public log under your seat, and anyone you hold can contest it
   in the court, where the jury pool decides. Your seat's reversal rate is public. That protects you as much as anyone.

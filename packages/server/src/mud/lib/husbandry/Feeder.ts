@@ -43,7 +43,7 @@ import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { Quantity } from '../quantity';
 import type { MarkupAugmenter } from '../../api/mml';
-import type { FeederKind } from '../../platform/idea/species/Species';
+import type { FeederKind } from '../species/Tractability';
 
 /**
  * What a keeper sees. ⚠ Deliberately not *"the cat has not been fed"* —

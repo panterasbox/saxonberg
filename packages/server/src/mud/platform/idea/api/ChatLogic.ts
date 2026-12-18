@@ -137,6 +137,18 @@ export class ChatLogic extends ApiLogic {
     return (await requireCatalogue()).setSubscription(avatar, channel, next);
   }
 
+  /**
+   * The person coming online joins again every channel they joined —
+   * the both-way introductions ({@link ChannelCatalogue.introduceOnLogin}).
+   * Reached only through the actor face ({@link SubjectSubscriber.introduceOnChannels}).
+   */
+  @CallSecurity(ChatActorCallers)
+  public async introduceOnLogin(
+    avatar: Parameters<ChannelCatalogue['introduceOnLogin']>[0]
+  ): Promise<void> {
+    return (await requireCatalogue()).introduceOnLogin(avatar);
+  }
+
   /** See {@link ChatApi.promoteAdHoc}. */
   @CallSecurity(ChatApiCallers)
   public async promoteAdHoc(

@@ -22,7 +22,7 @@ declareFile({
   packs: [
     'test-fixtures',
     'generic-objects',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'trade-fuel',
   ],
   dirtyReason: DIRTY_REASON,

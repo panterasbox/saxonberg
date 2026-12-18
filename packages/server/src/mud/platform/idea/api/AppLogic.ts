@@ -16,6 +16,7 @@ import {
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type {
+  LawProjection,
   SettingWrite,
   RebootAnswer,
   RebootState,
@@ -32,6 +33,9 @@ import { SecurityApi } from '../../../api/security';
 import { ProxyApi } from '../../../api/proxy';
 import { Mml } from '../../../api/mml';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { StuffApi } from '../../../api/stuff';
+import type LawCatalogue from '../catalogue/LawCatalogue';
+import type { LawParameter } from '../../../lib/governance/Law';
 
 /** The Prime Minister's seat — Tier B's setter (wizard-axis D12). */
 const PRIME_MINISTER = 'prime-minister';
@@ -41,6 +45,78 @@ const GOVERNOR = 'central-bank-governor';
 const RESERVE_PREFIX = 'reserve.';
 
 const AppApiCallers = SecurityPolicies.FromModule('/api/app#AppApi');
+
+/** Where the law-as-provisions reader stands (standing plan N2). */
+const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
+
+/**
+ * The one reader of law (D1), stood up on first use. Imported on use: AppApi
+ * loads at boot ahead of the document layer the catalogue stands on (the
+ * `CompactApi` precedent below — a static import is a module cycle).
+ */
+async function laws(): Promise<LawCatalogue> {
+  const { default: Catalogue } = await import('../catalogue/LawCatalogue');
+  return StuffApi.singletonSync(LAW_CATALOGUE, () => new Catalogue());
+}
+
+/**
+ * The law's title as a sentence says it: *the Standing Act* — a leading
+ * article lowercased, any other title as written.
+ */
+function titleInSentence(title: string): string {
+  return title.replace(/^The\s/, 'the ');
+}
+
+/**
+ * ⭐ Is `value` inside the range the law gives a delegated dial (owner,
+ * 2026-12-16 — the W0 product gap ruled)? Numeric ends: a number from low to
+ * high, inclusive. Word ends (`[close, far]`, an ordered vocabulary the law
+ * does not spell out): a word — the vocabulary's order is its reader's, so
+ * only a value that is no word at all is outside. No range: anything.
+ */
+function insideLawRange(param: LawParameter, value: string): boolean {
+  const range = param.getRange();
+  if (range === null) return true;
+  const v = value.trim();
+  const [low, high] = range;
+  if (typeof low === 'number' && typeof high === 'number') {
+    if (v === '' || !Number.isFinite(Number(v))) return false;
+    const n = Number(v);
+    return n >= low && n <= high;
+  }
+  return v !== '' && !Number.isFinite(Number(v));
+}
+
+/** The `law-range` refusal: the dial is the seat's, but only inside the law's range. */
+function outsideLawRange(param: LawParameter): SettingWrite {
+  const [low, high] = param.getRange() ?? ['', ''];
+  return {
+    ok: false,
+    reason: 'law-range',
+    facts: {
+      key: param.getKey(),
+      low: String(low),
+      high: String(high),
+      citation: param.getCitation(),
+      title: titleInSentence(param.getTitle()),
+      provision: param.getProvision(),
+    },
+  };
+}
+
+/** The `set-by-law` refusal for a key `param` sets (D3). */
+function setByLaw(param: LawParameter): SettingWrite {
+  return {
+    ok: false,
+    reason: 'set-by-law',
+    facts: {
+      key: param.getKey(),
+      citation: param.getCitation(),
+      title: titleInSentence(param.getTitle()),
+      provision: param.getProvision(),
+    },
+  };
+}
 
 /**
  * The keys whose value has a shape (archive D15): a whole number within
@@ -176,6 +252,9 @@ export class AppLogic extends ApiLogic {
   /** See {@link AppApi.whoSets}. */
   @CallSecurity(AppApiCallers)
   public async whoSets(key: string): Promise<string> {
+    // ⭐ A key the law sets and delegates to no seat is the law's (D3).
+    const law = await (await laws()).parameter(key);
+    if (law !== null && !law.isDelegated()) return `the law's — ${titleInSentence(law.getTitle())}, ${law.getProvision()}`;
     const tier = tierIndex().get(key) ?? 'B';
     if (tier === 'B') return "the Prime Minister's — `config`";
     const { CompactApi } = await import('../../../api/compact');
@@ -212,12 +291,68 @@ export class AppLogic extends ApiLogic {
     return AppSettings.getCached().getValues();
   }
 
+  /** See {@link AppApi.lawFor}. */
+  @CallSecurity(AppApiCallers)
+  public async lawFor(key: string): Promise<string | null> {
+    return (await (await laws()).parameter(key))?.getCitation() ?? null;
+  }
+
   /**
-   * See {@link AppApi.setSetting}. ⭐ The tier rule lives HERE, on the
+   * See {@link AppApi.projectLaw}. ⭐ The law is the record of truth and the
+   * settings row its projection (D2): every parameter the Compact's law
+   * sets is written into the row, then the cache is the row. A DELEGATED
+   * dial (`setBy`) is written only where the row lacks it — the seat's
+   * order stands (law → recorded order → projection, constitution VI.1).
+   * The index is forgotten first: this is the go-live of every write of
+   * the Compact's laws root (the installer, the floor's enactment).
+   */
+  @CallSecurity(AppApiCallers)
+  public async projectLaw(): Promise<LawProjection> {
+    const catalogue = await laws();
+    catalogue.forget();
+    const params = await catalogue.parameters();
+    if (params.length === 0) return { projected: [], laws: 0 };
+    const row = await AppSettings.warm();
+    const projected: string[] = [];
+    for (const p of params) {
+      const now = row.getValue(p.getKey());
+      if (p.isDelegated() && now !== undefined) continue;
+      if (now === p.getSetting()) continue;
+      row.setValue(p.getKey(), p.getSetting());
+      projected.push(p.getKey());
+    }
+    if (projected.length > 0) await row.save();
+    return { projected, laws: params.length };
+  }
+
+  /** See {@link AppApi.stageSetting} — the test world's write: no law, no seat. */
+  @CallSecurity(AppApiCallers)
+  public async stageSetting(key: string, value: string): Promise<{ before: string }> {
+    const row = AppSettings.getCached();
+    const before = row.getValue(key) ?? '';
+    row.setValue(key, value);
+    await row.save();
+    return { before };
+  }
+
+  /**
+   * See {@link AppApi.setSetting}. ⭐ The law refuses first (D3): a key a
+   * law of the Compact sets changes only by a new version of that law, so
+   * `config`, `treasury set` and `reserve set` all answer `set-by-law`,
+   * naming the provision — unless the law delegates the dial (`setBy`),
+   * when the seat's own rule below decides. ⭐ Then the tier rule, on the
    * write (controller-liquidity D9): the key must be `seat`'s to set and
    * the acting principal — derived from the dispatched context, never
    * passed, so it cannot be spoofed — must hold `seat`. Every refusal
    * comes before the write.
+   *
+   * ⭐ **A seat's dial is set on the record** (money-sweep D7): every
+   * `reserve.*` write and every Tier C write lands in the officer's
+   * chronicle as a DEED — *"As Governor of the Central Bank, set
+   * `reserve.moneyPerActiveMember` to 40; it was 30."* — written HERE, by
+   * the write, so the Prime Minister's `config set reserve.*` leaves the
+   * same line as the Governor's `reserve set` (it left none while the deed
+   * was the verb's).
    */
   @CallSecurity(AppApiCallers)
   public async setSetting(
@@ -225,6 +360,8 @@ export class AppLogic extends ApiLogic {
     value: string,
     seat: string = PRIME_MINISTER
   ): Promise<SettingWrite> {
+    const law = await (await laws()).parameter(key);
+    if (law !== null && !law.isDelegated()) return setByLaw(law);
     const tier = tierIndex().get(key) ?? 'B';
     const setters = tier.startsWith('C:')
       ? [tier.slice(2)]
@@ -247,11 +384,24 @@ export class AppLogic extends ApiLogic {
     if (!actor || !(await CompactApi.holdsOffice(actor, seat))) {
       return { ok: false, reason: 'not-seated', tier, whoSets: seat };
     }
+    // A delegated dial moves only inside the law's range (law.yaml: "refused
+    // outside the range"), checked once the seat is known to be the setter.
+    if (law !== null && !insideLawRange(law, value)) return outsideLawRange(law);
     if (!valueFits(key, value)) return { ok: false, reason: 'config-bad-value', facts: { key } };
     const row = AppSettings.getCached();
     const before = row.getValue(key) ?? '';
     row.setValue(key, value);
     await row.save();
+    if (tier.startsWith('C:') || key.startsWith(RESERVE_PREFIX)) {
+      const { MixinApi } = await import('../../../api/mixin');
+      if (MixinApi.isPersona(actor)) {
+        const office = (await CompactApi.office(seat))?.getDisplayName() ?? seat;
+        await actor.recordDeed({
+          text: `As ${office}, set \`${key}\` to ${value}; it was ${before || 'unset'}.`,
+          tags: ['governance', tier.startsWith('C:') ? 'tier-c' : 'reserve', key],
+        });
+      }
+    }
     return { ok: true, before };
   }
 

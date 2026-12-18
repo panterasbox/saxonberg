@@ -81,14 +81,6 @@ export interface DestroyedObjectMetadata {
 const DEFAULT_PRESENTATION = 'something';
 
 /**
- * The same fallback for an organism that has neither a name, a
- * description nor a species common name. `RecognitionLogic.obscured` has
- * always answered `someone` for a body and `something` for a thing;
- * bringing it here is what lets one ladder serve both views.
- */
-const DEFAULT_UNKNOWN_ORGANISM = 'someone';
-
-/**
  * Which rungs of the identity ladder a reader is entitled to.
  * `'stranger'` skips the name and the disguise; see
  * {@link Stuff.presentationPhrase}.
@@ -168,6 +160,17 @@ export interface RecognitionFace {
   perceivedKeywords(viewer: Stuff, target: Stuff): string[];
   kindOf(viewer: Stuff | undefined, target: Stuff): RefKind;
   knowsTrueType(viewer: Stuff, target: Stuff): boolean;
+  /**
+   * ⭐ Run `render` inside one FRAME — the render of one message for one
+   * viewer (`Mml.toString(viewer)`). Nothing writes while a sentence
+   * renders, so within a frame a read the face works out for a target
+   * answers once however many forms ask (the look bench). Nested calls for
+   * the same viewer go one deeper; the frame closes when `render` returns
+   * or throws, so none is ever left open. Here and not behind a capability
+   * because any render opens one: the render does not know what it will
+   * name.
+   */
+  inFrame<T>(viewer: Stuff, render: () => T): T;
 }
 
 export abstract class Stuff {
@@ -401,16 +404,18 @@ export abstract class Stuff {
    *      `RecognitionLogic`; this layer is viewer-blind.
    *   2. **a proper name**, if the object can hold one. `proper`.
    *   3. **the authored description**, in its authored register.
-   *   4. **the species common name**, for an organism. `indefinite`.
-   *   5. `something` / `someone`.
+   *   4. **what kind of thing it is called** — {@link kindPhrase}, for
+   *      `viewer` when one is looking.
+   *   5. {@link unnamedPhrase} — `something`.
    *
    * @param view `'own'` is the whole chain. ⭐ `'stranger'` skips rungs
    * 1 and 2 — the name and the disguise — which is exactly what being a
    * stranger means and exactly what `RecognitionLogic` used to do in a
    * second, separately-maintained copy of this ladder.
+   * @param viewer who is looking — rung 4 is theirs.
    */
-  presentationPhrase(view: PresentationView = 'own'): NounPhrase {
-    const phrase = this.identityPhrase(view);
+  presentationPhrase(view: PresentationView = 'own', viewer?: Stuff): NounPhrase {
+    const phrase = this.identityPhrase(view, viewer);
     // A count other than 1 wins over the register: a stack of two apples
     // is called "2 apples", and no article belongs in front of it.
     if (MixinApi.isStackable(this)) {
@@ -442,11 +447,18 @@ export abstract class Stuff {
    *
    *   1. the handle its author wrote
    *   2. else the role they hold
-   *   3. else their species
+   *   3. else — only for a `viewer` — what kind of thing it is called
+   *      ({@link kindPhrase})
    *   4. else the description stem
-   *   5. else `someone` / `something`
+   *   5. else {@link unnamedPhrase}
+   *
+   * ⭐⭐ **With no viewer there is no rung 3**: a channel perceives no
+   * body, so it cannot name its kind — the anonymous post is signed
+   * keyword → job → *someone*. A sentence about
+   * something a viewer is LOOKING AT (where a thing sits, whose verbs these
+   * are) passes the viewer, and reads the kind as they can tell it.
    */
-  handlePhrase(): NounPhrase {
+  handlePhrase(viewer?: Stuff): NounPhrase {
     // 1 — the word its author chose. ⭐ `getPrimaryKeyword()` is only
     // ever that now: `keywords[0]`, or whatever the author pinned. It
     // used to fall back to a DERIVED pool that folded in the host's own
@@ -465,10 +477,10 @@ export abstract class Stuff {
       const noun = this.getPositionNoun();
       if (noun) return GrammarApi.phrase(noun, 'indefinite');
     }
-    // 3 — what they are.
-    if (MixinApi.isOrganism(this)) {
-      const common = this.getCommonNames()[0];
-      if (common) return GrammarApi.phrase(common, 'indefinite');
+    // 3 — what they are, to the one looking.
+    if (viewer !== undefined) {
+      const kind = this.kindPhrase(viewer);
+      if (kind) return kind;
     }
     // 4 — the description, which for a portrait row is too long for a
     // chat line. That is why rung 1 exists and why the sweep authored a
@@ -477,13 +489,11 @@ export abstract class Stuff {
       const short = this.getShortDescription();
       if (short) return GrammarApi.phrase(short, this.getRegister());
     }
-    return GrammarApi.properPhrase(
-      MixinApi.isOrganism(this) ? DEFAULT_UNKNOWN_ORGANISM : DEFAULT_PRESENTATION,
-    );
+    return this.unnamedPhrase();
   }
 
   /** The rung ladder, without the count. See {@link presentationPhrase}. */
-  private identityPhrase(view: PresentationView): NounPhrase {
+  private identityPhrase(view: PresentationView, viewer?: Stuff): NounPhrase {
     if (view === 'own') {
       if (MixinApi.isDisguisable(this)) {
         const disguise = this.getDisguise();
@@ -500,11 +510,28 @@ export abstract class Stuff {
       const short = this.getShortDescription();
       if (short) return GrammarApi.phrase(short, this.getRegister());
     }
-    if (MixinApi.isOrganism(this)) {
-      const common = this.getCommonNames()[0];
-      if (common) return GrammarApi.phrase(common, 'indefinite');
-      return GrammarApi.properPhrase(DEFAULT_UNKNOWN_ORGANISM);
-    }
+    return this.kindPhrase(viewer) ?? this.unnamedPhrase();
+  }
+
+  /**
+   * ⭐ **What kind of thing this is called** — the naming ladder's kind
+   * rung ({@link presentationPhrase} rung 4, {@link handlePhrase} rung 3),
+   * as `viewer` can tell it when one is looking. `null` — no kind word —
+   * for a thing with nothing to add to its description.
+   *
+   * @hook Override to say what kind of thing your host is called.
+   */
+  public kindPhrase(_viewer?: Stuff): NounPhrase | null {
+    return null;
+  }
+
+  /**
+   * ⭐ **What this is called when nothing names it** — the last rung of
+   * both ladders: `something`.
+   *
+   * @hook Override for a host that is somebody (`someone`).
+   */
+  public unnamedPhrase(): NounPhrase {
     return GrammarApi.properPhrase(DEFAULT_PRESENTATION);
   }
 

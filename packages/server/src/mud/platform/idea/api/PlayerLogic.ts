@@ -7,8 +7,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import Avatar from '../../../lib/character/Avatar';
 import { User } from '../../../lib/identity/User';
-import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
-import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 
 /** The lazily-imported Avatar class's static surface this logic uses. */
 interface AvatarClassRef {
@@ -324,21 +323,15 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.accountOfLogin}. Google first, then Twitch; the first account found. */
   @CallSecurity(PlayerApiCallers)
   public async accountOfLogin(login: { twitch?: string | null; google?: string | null }): Promise<User | null> {
-    const google = login.google?.trim().toLowerCase();
-    if (google) {
-      for (const profile of await GoogleProfile.find<GoogleProfile>({ email: google })) {
-        if (!profile._id) continue;
-        const [user] = await User.find<User>({ googleProfileId: String(profile._id) });
-        if (user) return user;
-      }
-    }
-    const twitch = login.twitch?.trim().toLowerCase();
-    if (twitch) {
-      for (const profile of await TwitchProfile.find<TwitchProfile>({ login: twitch })) {
-        if (!profile._id) continue;
-        const [user] = await User.find<User>({ twitchProfileId: String(profile._id) });
-        if (user) return user;
-      }
+    // A Google sign-in by its verified email, then a Twitch one by its login
+    // — each through the link that holds it (account links D31).
+    const links = [
+      ...(login.google?.trim() ? await AccountLink.byEmail(login.google, 'google') : []),
+      ...(login.twitch?.trim() ? await AccountLink.byHandle('twitch', login.twitch) : []),
+    ];
+    for (const link of links) {
+      const user = link.userId ? await User.findById<User>(link.userId) : null;
+      if (user) return user;
     }
     return null;
   }

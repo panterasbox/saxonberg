@@ -1,6 +1,5 @@
-# LaborStandings — the singleton whose onCreate warms the
-# producer aggregate read-cache and arms the attributed-engagement tap +
-# the real-time recompute schedule (the self-warming shape; eager via
-# this pack's boot list, not an AppBootstrap sequencer line).
+# LaborStandings — the singleton whose onCreate claims the command-dispatch
+# event's receive lock (floor D35); the self-warming shape, eager via this
+# pack's boot list. The aggregates it once warmed are retired (standing W1).
 class: /platform/idea/standings/LaborStandings
 data: {}

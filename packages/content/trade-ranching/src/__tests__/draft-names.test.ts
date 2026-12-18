@@ -12,7 +12,7 @@ import { readFileSync } from 'fs';
 import { parse } from 'yaml';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import Livestock from '../agent/Livestock';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';

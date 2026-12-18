@@ -267,7 +267,7 @@ never bites because the star-to-host doorways are ordinary **cardinal**
 exits, never semantic labels (see
 [zone.md § Cardinal-only-intra-zone exit invariant](../../subsystems/zone.md#cardinal-only-intra-zone-exit-invariant)
 and the "every location plots" doctrine at
-`packages/content/saxonberg-lounge/content/world/lounge.yaml`). Q4:
+`packages/content/panterasbox-lounge/content/world/lounge.yaml`). Q4:
 shipped (`queueMicrotask` coalescing on `notifyPopulationChange`) and
 documented at
 [location.md § Concurrency](../../subsystems/location.md#concurrency).

@@ -8,6 +8,6 @@ import { StandingActControllerBase, type StandingActModel } from './StandingActC
 
 export default class StandingPostController extends StandingActControllerBase {
   async execute(model: StandingActModel, context: CommandContext): Promise<void> {
-    this.answer(context, await StandingApi.post(model.chamber ?? ''));
+    this.answer(context, await StandingApi.post(model.which ?? ''));
   }
 }

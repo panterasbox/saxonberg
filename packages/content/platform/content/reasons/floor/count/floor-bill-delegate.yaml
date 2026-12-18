@@ -1,0 +1,9 @@
+# `bill <n>` — a delegate and whom they carry (the requirements' transcript:
+# *Mara (yea) carries 5 delegations: Wren, Juno, …*).
+facts:
+  name: text
+  side: text
+  count: number
+  names: text
+says: "     {{ name }} ({% if side == 'support' %}yea{% else %}nay{% endif %}) carries {{ count }} delegation{% if count != 1 %}s{% endif %}: {{ names }}"
+topic: system

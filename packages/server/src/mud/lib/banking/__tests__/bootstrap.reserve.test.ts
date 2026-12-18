@@ -15,6 +15,7 @@ import { BankingApi } from "../../../api/banking";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
 import { PlayerApi } from "../../../api/player";
+import { CompactApi } from "../../../api/compact";
 import { Money } from "../Money";
 import { Account } from "../Account";
 import { ExecutionContextApi } from "../../../api/execution-context";
@@ -31,6 +32,8 @@ import {
 import {
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 const DAVE = "/platform/agent/Avatar/dave";
@@ -64,25 +67,23 @@ describe("the floor (D3)", () => {
   afterEach(() => teardownBankingHarness());
 
   it("⭐ refuses a posting that would take a real account below zero — whole, at the chokepoint, cache untouched", async () => {
-    // The demo tax has NO upstream solvency check (it runs after a sale
-    // landed) — so it reaches the chokepoint, and the chokepoint refuses.
-    withRows({ [AppSettingKeys.bankingSalesTaxRate]: "0.5" });
+    // Supplier terms have NO upstream solvency check (the shop pays what it
+    // owes) — so they reach the chokepoint, and the chokepoint refuses.
+    const terms = (from: string, n: number): Promise<string> =>
+      asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms(from, "acct-supplier", zm(n), "terms"));
     await BankingApi.mint("acct-seller", zm(10), "harness");
-    await expect(
-      BankingApi.remitDemoTax("acct-seller", zm(40)),
-    ).rejects.toThrow(/below zero/);
+    await expect(terms("acct-seller", 40)).rejects.toMatchObject({ reason: "insufficient-funds" });
     expect(asSystem(() => BankingApi.balanceOf("acct-seller")).minor).toBe(10);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // Within its means, it posts.
-    await BankingApi.remitDemoTax("acct-seller", zm(20));
+    await terms("acct-seller", 10);
     expect(asSystem(() => BankingApi.balanceOf("acct-seller")).minor).toBe(0);
   });
 
   it("an account the ledger has never seen holds nothing — it cannot pay", async () => {
-    withRows({ [AppSettingKeys.bankingSalesTaxRate]: "0.5" });
     await expect(
-      BankingApi.remitDemoTax("acct-ghost", zm(40)),
-    ).rejects.toThrow(/below zero/);
+      asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms("acct-ghost", "acct-supplier", zm(40), "terms")),
+    ).rejects.toMatchObject({ reason: "insufficient-funds" });
   });
 
   it("⭐ a wage the employer cannot cover is REFUSED, never paid into the red", async () => {
@@ -128,8 +129,7 @@ describe("disburse — cash genesis is a withdrawal (D9)", () => {
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
       makeStuffAtPath(() => {
         const coin = new Coin();
-        coin.currency = "zorkmid";
-        coin.denomination = 1;
+        coin._stampForTesting({ currency: "zorkmid" });
         return coin;
       }, path)) as unknown as typeof StuffApi.clone);
   });
@@ -140,12 +140,12 @@ describe("disburse — cash genesis is a withdrawal (D9)", () => {
     await BankingApi.mint("acct-t", zm(4000), "harness");
     const supply = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const hands = makeStuffAtPath(() => new Hands(), "/test/hands");
-    const coin = await BankingApi.disburse("acct-t", hands, zm(2500), "arrival");
+    const coin = await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.disburse("acct-t", hands, zm(2500), "arrival"));
     expect(coin).toBeDefined();
     expect(asSystem(() => BankingApi.balanceOf("acct-t")).minor).toBe(1500);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
-    await expect(BankingApi.disburse("acct-t", hands, zm(1600), "arrival")).rejects.toThrow(/holds less than/);
+    await expect(asModule(DOOR_CALLERS.contractLogic, () => BankingApi.disburse("acct-t", hands, zm(1600), "arrival"))).rejects.toThrow(/holds less than/);
   });
 });
 
@@ -236,13 +236,26 @@ describe("appropriate (D9)", () => {
   });
 });
 
+/**
+ * The Governor, acting (money-sweep D7): the reserve's hand-typed doors
+ * check the seat where the money moves, so the officer is the acting
+ * author and holds the office.
+ */
+function seatGovernor(seated = true): void {
+  vi.spyOn(ExecutionContextApi, "getActingAuthor").mockReturnValue({ name: "the governor" });
+  vi.spyOn(CompactApi, "holdsOffice").mockResolvedValue(seated);
+}
+
 describe("the override (D9)", () => {
-  beforeEach(() => installBankingHarness());
+  beforeEach(() => {
+    installBankingHarness();
+    seatGovernor();
+  });
   afterEach(() => teardownBankingHarness());
 
   it("mints on the record with a reason; refuses without one", async () => {
-    await expect(BankingApi.override("acct-x", zm(5), "   ")).rejects.toThrow(/reason/);
-    await BankingApi.override("acct-x", zm(5), "the bar froze on a bug");
+    await expect(asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(5), "   "))).rejects.toThrow(/reason/);
+    await asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(5), "the bar froze on a bug"));
     const rows = await asSystem(() => BankingApi.entriesFor("acct-x"));
     const row = rows.find((r) => r.kind === "mint");
     expect(row?.category).toBe("override");
@@ -250,18 +263,39 @@ describe("the override (D9)", () => {
     const d = await BankingApi.reserveDashboard(BankingApi.compactCurrency());
     expect(d.overridesOutstanding).toBe(5);
   });
+
+  it("⭐ checks the seat where the money moves, and names its caller (money-sweep D7)", async () => {
+    // Off the seat: refused at the logic, nothing posts.
+    vi.mocked(CompactApi.holdsOffice).mockResolvedValue(false);
+    await expect(
+      asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(5), "a gift")),
+    ).rejects.toThrow(/only the Governor/);
+    // Nobody acting: refused (the override is a person's act).
+    vi.mocked(ExecutionContextApi.getActingAuthor).mockReturnValue(null);
+    vi.mocked(CompactApi.holdsOffice).mockResolvedValue(true);
+    await expect(
+      asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(5), "a gift")),
+    ).rejects.toThrow(/only the Governor/);
+    // Seated, but from anywhere but the override verb: the door's gate.
+    vi.mocked(ExecutionContextApi.getActingAuthor).mockReturnValue({ name: "the governor" });
+    expect(() => BankingApi.override("acct-x", zm(5), "a gift")).toThrow(/denied/);
+    expect(await asSystem(() => BankingApi.entriesFor("acct-x"))).toEqual([]);
+  });
 });
 
 describe("the retirement — the override's inverse (test-world-lifecycle D10)", () => {
-  beforeEach(() => installBankingHarness());
+  beforeEach(() => {
+    installBankingHarness();
+    seatGovernor();
+  });
   afterEach(() => teardownBankingHarness());
 
   it("drains on the record with a reason: the balance and the supply fall by the amount, one ledger row", async () => {
     const currency = BankingApi.compactCurrency();
-    await BankingApi.override("acct-x", zm(50), "staging");
+    await asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(50), "staging"));
     const before = BankingApi.moneySupply(currency).minor;
     const rowsBefore = (await asSystem(() => BankingApi.entriesFor("acct-x"))).length;
-    await BankingApi.retire("acct-x", zm(20), "a test run's mint, returned");
+    await asModule(DOOR_CALLERS.retireController, () => BankingApi.retire("acct-x", zm(20), "a test run's mint, returned"));
     expect(asSystem(() => BankingApi.balanceOf("acct-x")).minor).toBe(30);
     expect(BankingApi.moneySupply(currency).minor).toBe(before - 20);
     const rows = await asSystem(() => BankingApi.entriesFor("acct-x"));
@@ -275,10 +309,10 @@ describe("the retirement — the override's inverse (test-world-lifecycle D10)",
   });
 
   it("⛔ refuses more than the account holds, and posts nothing", async () => {
-    await BankingApi.override("acct-x", zm(5), "staging");
+    await asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(5), "staging"));
     const supply = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const rows = (await asSystem(() => BankingApi.entriesFor("acct-x"))).length;
-    await expect(BankingApi.retire("acct-x", zm(6), "too much")).rejects.toMatchObject({
+    await expect(asModule(DOOR_CALLERS.retireController, () => BankingApi.retire("acct-x", zm(6), "too much"))).rejects.toMatchObject({
       name: "Refusal",
       reason: "retire-over-balance",
     });
@@ -288,12 +322,12 @@ describe("the retirement — the override's inverse (test-world-lifecycle D10)",
   });
 
   it("refuses an account that holds nothing, and an empty reason", async () => {
-    await expect(BankingApi.retire("acct-nobody", zm(1), "why")).rejects.toMatchObject({
+    await expect(asModule(DOOR_CALLERS.retireController, () => BankingApi.retire("acct-nobody", zm(1), "why"))).rejects.toMatchObject({
       reason: "retire-over-balance",
     });
-    await BankingApi.override("acct-x", zm(5), "staging");
-    await expect(BankingApi.retire("acct-x", zm(1), "  ")).rejects.toThrow(/reason/);
-    await expect(BankingApi.retire("acct-x", zm(0), "nothing")).rejects.toMatchObject({ reason: "reserve-bad-amount" });
+    await asModule(DOOR_CALLERS.overrideController, () => BankingApi.override("acct-x", zm(5), "staging"));
+    await expect(asModule(DOOR_CALLERS.retireController, () => BankingApi.retire("acct-x", zm(1), "  "))).rejects.toThrow(/reason/);
+    await expect(asModule(DOOR_CALLERS.retireController, () => BankingApi.retire("acct-x", zm(0), "nothing"))).rejects.toMatchObject({ reason: "reserve-bad-amount" });
   });
 });
 

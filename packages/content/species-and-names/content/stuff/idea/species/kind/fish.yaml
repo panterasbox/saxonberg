@@ -12,5 +12,14 @@ data:
   _bodyPlanPath: /stuff/idea/species/BodyPlan/fish
   _defaultMaterialPath: /stuff/idea/material/food/meat/fish-flesh
   thermalStrategy: ectotherm
-  olfactoryProfile: {"acuity": "dull"}
+  senses:
+    smell: {acuity: dull}
   circadianBand: "crepuscular"
+  # ── Temperament (species D10): where every fish's traits REST — wary of
+  # a shadow on the water. ±30 a leaning: over the pronounced line (25), so
+  # the breed's lean is named at rest; evidence moves a fish off it and it
+  # decays back. A baseline is not evidence: the band stays unformed.
+  temperament:
+    - { disposition: boldness, valence: -30 }
+  # ⭐ Its rung of the living tree (species W5, D11) — a row names a nearer one.
+  clade: /stuff/idea/species/animalia/chordata/actinopterygii

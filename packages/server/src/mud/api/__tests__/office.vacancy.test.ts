@@ -95,8 +95,8 @@ describe('the vacancy rule (archive D3)', () => {
     installStore();
     CompactApi._resetOfficeRegistryRefForReload();
     StuffApi.clearAll();
-    seed('twitch_profiles', { _id: 't1', twitchUserId: 't1', login: 'pm_handle', displayName: 'pm_handle' });
-    seed('users', { playerIds: ['pm'], twitchProfileId: 't1' });
+    seed('users', { _id: 'u-pm', playerIds: ['pm'] });
+    seed('account_links', { userId: 'u-pm', provider: 'twitch', externalId: 't1', handle: 'pm_handle', purposes: ['login', 'broadcast'] });
     seed('users', { playerIds: ['wren'] });
     seed('users', { playerIds: ['bea'] });
     const reg = makeStuffAtPath(() => new OfficeRegistry(), '/platform/idea/registry/OfficeRegistry');

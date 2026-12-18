@@ -7,7 +7,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
 import Cut from '../../../platform/thing/Cut';
 import Muscle from '../../../platform/idea/material/Muscle';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Material from '../../material/Material';
 import { Texture } from '../Texture';

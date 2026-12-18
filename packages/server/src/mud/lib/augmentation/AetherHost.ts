@@ -53,7 +53,8 @@ import type {
 } from '../persistence/PersistenceSlice';
 import { CommandApi } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
-import { Final, Unshadowable } from '../security/decorators';
+import { CallSecurity, Final, Unshadowable } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { AetherHosted } from './AetherHosted';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 
@@ -104,8 +105,11 @@ export interface AetherHost {
    * Throws when no row stands at `path` (P3: a content defect, loudly).
    */
   installApp(path: string): Promise<Stuff & AetherHosted>;
-  /** Uninstall the app whose key is `key`. Returns whether it was installed. */
-  uninstallApp(key: string): boolean;
+  /**
+   * Uninstall the app at `path` — its FULL row path (#191: two apps with one
+   * leaf under different roots are two apps). Returns whether it was installed.
+   */
+  uninstallApp(path: string): boolean;
   /** Is the app keyed `key` installed? (Reads the record.) */
   hasApp(key: string): boolean;
 
@@ -131,6 +135,20 @@ function appKeyOf(path: string): string {
   const i = path.lastIndexOf('/');
   return i < 0 ? path : path.slice(i + 1);
 }
+
+/**
+ * ⭐ Who may change the apps a host runs (#191) — a participant contract,
+ * never "anyone holding a reference": the host itself (its own install,
+ * uninstall, fork merge and reconcile), the clone pipeline and the restore
+ * that stand its list up from a row or a record, and the system root.
+ */
+const AppListWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.SystemRoot,
+  SecurityPolicies.FromModule('/platform/idea/TemplateApplier', { includeSubclasses: true }),
+  SecurityPolicies.FromTemplate('/platform/idea/TemplateApplier'),
+  SecurityPolicies.FromModule('/platform/idea/api/PersistableLogic#PersistableLogic'),
+);
 
 export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
   class AetherHostMixin extends RelatingMixin(Base) implements AetherHost {
@@ -249,6 +267,7 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.installedApps;
     }
 
+    @CallSecurity(AppListWriters)
     async setInstalledApps(paths: readonly string[]): Promise<void> {
       const wanted = [...new Set(paths)];
       // Remove what is running and no longer listed…
@@ -261,6 +280,7 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       for (const path of wanted) await this.installApp(path);
     }
 
+    @CallSecurity(AppListWriters)
     async installApp(path: string): Promise<Stuff & AetherHosted> {
       const running = this._hostedApps.find((u) => u.getTemplatePath() === path);
       if (!this.installedApps.includes(path)) this.installedApps.push(path);
@@ -270,11 +290,9 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       return app;
     }
 
-    uninstallApp(key: string): boolean {
-      const path = this.installedApps.find(
-        (p) => appKeyOf(p) === key,
-      );
-      if (path === undefined) return false;
+    @CallSecurity(AppListWriters)
+    uninstallApp(path: string): boolean {
+      if (!this.installedApps.includes(path)) return false;
       this.installedApps = this.installedApps.filter((p) => p !== path);
       for (const app of [...this._hostedApps]) {
         if (app.getTemplatePath() === path) this.unhostApp(app);

@@ -68,12 +68,13 @@ import type { WashMethod } from '../../lib/cleanliness/WashPolicy';
 /**
  * ⭐ **The labour index dials** (D13). `LABOUR_INDEX` is how strongly a
  * treatment's price bends with the customer's wage × the harm's shortfall;
- * `REFERENCE_WAGE` is the wage that reads as "1×" (a typical clinic wage).
+ * `REFERENCE_WAGE` is the wage that reads as "1×" (a typical clinic wage,
+ * whole zorkmids a game-hour).
  * So a wage-`REFERENCE_WAGE` body with a fully-lost capacity pays `2× base`,
  * and an unhurt or unemployed body pays base.
  */
 const LABOUR_INDEX = 1;
-const REFERENCE_WAGE = 6;
+const REFERENCE_WAGE = 1.5;
 
 /**
  * ⭐ **The closed vocabulary of what a priced key can DO.** Kernel-owned

@@ -6,7 +6,7 @@ import Weapon from '../../../platform/thing/equipment/Weapon';
 import Material from '../../material/Material';
 import Metal from '../../material/Metal';
 import Good from '../../stuff/Good';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { Creature } from '../../creature/Creature';
 import { Construction } from '../../material/Construction';

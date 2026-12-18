@@ -1,0 +1,10 @@
+# `standing award make` past the pledging body's ceiling (Standing Act B.3 —
+# the requirements' refusal): "That would take the executive's pledges past
+# its ceiling (2,000; 50 outstanding). Award 1,950 or less."
+facts:
+  body: text
+  ceiling: text
+  outstanding: text
+  left: text
+says: "That would take the {{ body }}'s pledges past its ceiling ({{ ceiling }}; {{ outstanding }} outstanding). Award {{ left }} or less."
+topic: shell.error

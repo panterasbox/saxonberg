@@ -6,6 +6,13 @@
  * `behaviors[].brain` path resolves to a real brain module — the same
  * `StuffApi.resolveExport` check the CMS save-gate runs, so a typo'd
  * brain path in content is caught here rather than silently at spawn.
+ *
+ * ⭐ **The cast is who the lounge's rooms place** — the files named by a
+ * place's `cast:` list — not every row in the agent folder. Pilot (Dave's
+ * lambret, species W5) sits beside the cast but no room casts him until
+ * go-live #4; he is an animal, so the archetype rule (which is about
+ * PEOPLE) does not apply to him — the last test covers him on his own
+ * terms.
  */
 
 import "../../../../test-bootstrap";
@@ -19,11 +26,13 @@ import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../../../lib/employment/Venu
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 
 const NPC_DIR = fileURLToPath(
-  new URL('../../../../../../content/saxonberg-lounge/content/world/lounge/agent/', import.meta.url)
+  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/agent/', import.meta.url)
 );
-const BAR_YAML = fileURLToPath(
-  new URL('../../../../../../content/saxonberg-lounge/content/world/lounge/place/bar.yaml', import.meta.url)
+const PLACE_DIR = fileURLToPath(
+  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/place/', import.meta.url)
 );
+const BAR_YAML = `${PLACE_DIR}bar.yaml`;
+const AGENT_PREFIX = '/world/lounge/agent/';
 
 interface Spec {
   brain: string;
@@ -35,8 +44,27 @@ interface CastDoc {
   data: { name?: string; _speciesPath?: string; behaviors?: Spec[] };
 }
 
+/** Every row path a lounge place names under `cast:`. */
+function castPaths(): string[] {
+  const paths = new Set<string>();
+  for (const f of readdirSync(PLACE_DIR).filter((n) => n.endsWith('.yaml'))) {
+    const doc = YAML.parse(readFileSync(`${PLACE_DIR}${f}`, 'utf8')) as {
+      data?: { cast?: string[] };
+    };
+    for (const p of doc.data?.cast ?? []) paths.add(p);
+  }
+  return [...paths];
+}
+/** The cast's row files — who the rooms place, not the whole folder. */
 function castFiles(): string[] {
-  return readdirSync(NPC_DIR).filter((f) => f.endsWith('.yaml'));
+  return castPaths()
+    .filter((p) => p.startsWith(AGENT_PREFIX))
+    .map((p) => `${p.slice(AGENT_PREFIX.length)}.yaml`);
+}
+/** Rows in the agent folder that no room casts. */
+function uncastFiles(): string[] {
+  const cast = new Set(castFiles());
+  return readdirSync(NPC_DIR).filter((f) => f.endsWith('.yaml') && !cast.has(f));
 }
 function load(file: string): CastDoc {
   return YAML.parse(readFileSync(`${NPC_DIR}${file}`, 'utf8')) as CastDoc;
@@ -48,6 +76,11 @@ describe("Dave's Bar cast seeds", () => {
       .map((f) => load(f).data.name)
       .sort();
     expect(names).toEqual(['Augie', 'Dave', 'Mara', 'Remy', 'Sloane']);
+  });
+
+  it('every place-cast row exists in the agent folder', () => {
+    const present = new Set(readdirSync(NPC_DIR));
+    for (const f of castFiles()) expect(present.has(f), f).toBe(true);
   });
 
   it('every cast member uses a shared archetype class (no bespoke per-NPC subclass)', () => {
@@ -128,6 +161,23 @@ describe("Dave's Bar cast seeds", () => {
     };
     walk(doc.data.behaviors);
     expect(hires).toBe(2);
+  });
+
+  it("⭐ a row beside the cast that no room casts is an animal, not an uncast person — Pilot", async () => {
+    // The archetype rule above is for PEOPLE (`Cast` / `Extra`). A kept
+    // animal is neither rung — it is the `KeptAnimal` body, and it is
+    // placed later (go-live #4) rather than cast now. A PERSON row left
+    // out of every `cast:` list would be a lost cast member; this catches it.
+    const uncast = uncastFiles();
+    expect(uncast).toEqual(['pilot.yaml']);
+    for (const f of uncast) {
+      const doc = load(f);
+      expect(doc.class, f).toBe('/platform/agent/KeptAnimal');
+      // Any brain it names still resolves (it names none of its own today).
+      for (const spec of doc.data.behaviors ?? []) {
+        expect(await StuffApi.resolveExport(spec.brain, 'brain'), `${f}: ${spec.brain}`).not.toBeNull();
+      }
+    }
   });
 
   it('the bar casts the five cast templates (its `cast:` list)', () => {

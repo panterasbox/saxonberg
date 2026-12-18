@@ -787,6 +787,19 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       },
       { tag: 'archive:late-copy', system: 'archive' },
     );
+    // ⭐ The standing week's close (standing plan D10): on the WALL clock,
+    // Saturday 10:00 Pacific by the Standing Act — after the packs install
+    // (the week is the law's), so on the same short delay: a missed week
+    // closes first, then the next close is armed; each close arms the next.
+    this.after(
+      Quantity.of(60, 's'),
+      () => {
+        import('../../../api/standing')
+          .then(({ StandingApi }) => StandingApi.armWeekly())
+          .catch((err: unknown) => console.error('[standing] the week\'s close could not be armed', err));
+      },
+      { tag: 'standing:week-close', system: 'standing' },
+    );
   }
 
   /**

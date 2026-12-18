@@ -38,6 +38,7 @@
 import { DiagnosticApi } from "../../api/diagnostics";
 import { ExecutionContextApi } from '../../api/execution-context';
 import { Final, Unshadowable } from '../security/decorators';
+import { law, LawClause } from '../governance/LawBinding';
 import type { Burner } from '../fire/Burner';
 import type Material from '../material/Material';
 import type { BulkAffordance, BulkPayload } from '../bulk/Bulkable';
@@ -900,6 +901,8 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     // ---------- the lazy reads (SYNC) ----------
 
+    /** The closed-form cooling step, read lazily (Newton's law of cooling 1.1, bound). */
+    @law(LawClause.NewtonCooling)
     public getTemperature(): Quantity<"K"> {
       // ⭐ Inside the room's reading (crowded-rooms D9) nothing is stamped:
       // the body answers off its banked curve, read forward — a cooling pot

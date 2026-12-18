@@ -60,7 +60,7 @@ the world, it is not an emote.
 
 `SoulMixin` is **composed natively** on every `Character` (Avatar +
 NPC) and is not augment-gated. The diegetic story is that *making*
-expression is innate to a sentient being; only the ESP carrier that
+expression is innate to a person; only the ESP carrier that
 conveys it remotely is gated — a player's remote emote asks the person's
 `sendOrHold` first (the catalog-emote fallback in `CommandGiver`), and
 `Soul` sends the remote frame only from a tuned actor (an NPC never is —
@@ -198,7 +198,7 @@ variable to the template.
 against the slot map in YAML order, consuming one token per slot.
 `stuff` slots resolve through `MqlApi.resolveOne` at the declared
 scope (default `'online'`). Optional `stuff` slots skip-on-mismatch,
-so `wave happily` binds against the same grammar as `wave iffy`:
+so `;wave happily` binds against the same grammar as `;wave iffy`:
 the optional `target` slot fails to resolve "happily" as a Stuff,
 the cursor moves on, and a following `free` slot consumes the
 remainder. The last slot in YAML order is greedy if it's `free`.
@@ -286,12 +286,14 @@ computation lives at the dispatch site.
 schema. The server always emits both shapes; the client picks per
 setting.
 
-`SoulMixin` further owns `introduceSelf()` — the shared, modality-neutral
-introduce act (the introduce scene + `learnIdentity` to all in range)
-that the `introduce` verb, the `introduces` NPC brain, and the player
-auto-introduce hook all route through — plus the `social.autoIntroduce`
-setting (default off) that opts a player into introducing on arrival. See
-[npc-dialogue.md](./npc-dialogue.md) and [belief.md](./belief.md).
+⭐ **Soul is emotes only** (owner, 2026-12-17). Introductions and
+pointing out — `introduceSelf`, `introduceOther`, `pointOut`,
+`introduceOnChannel`, the `introduce`/`point` verbs and the
+`social.autoIntroduce` / `social.autoIntroduceChannels` settings — are
+`AcquaintanceMixin`'s (`lib/social/Acquaintance.ts`, on every
+`Character`): *making yourself, others and what you know known to
+others.* See [belief.md](./belief.md) and
+[npc-dialogue.md](./npc-dialogue.md).
 
 ## `SoulCatalogue` + `SoulApi`
 
@@ -345,35 +347,53 @@ thin-wraps it for the stable caller-facing surface.
 
 ## Dispatch paths
 
-Three distinct dispatch paths, each entering the rendering surface
-at a different door:
+⭐⭐⭐ **Emotes are not verbs; the sigil decides** (the reversal, decided
+2026-11-08 and built 2026-12-17 — emotes-slate § "Reversal"). Every
+catalog word used to compete with real commands for its name (`bow` vs
+posture, `point`, `spin`), and a typo'd command silently became an
+emote. Now there is one meaning per sigil and no guessing:
 
-**(a) Bare-verb router catalog (`wave iffy`).** Unknown verbs are
-the catalog's main entry point. In `CommandGiver._runChain`, when
-the affordance verb-match list (`getAffordances()` filtered by verb)
-comes back empty, the router checks `MixinApi.isSoul(speaker)` and consults
-`SoulApi.resolve(parsed.verb)` before emitting `unknown-verb`. On
-a hit, the router binds slots via `EmoteGrammarRunner.bind`, calls
-`speaker.emote(emote, { target, fills })` inline, and returns —
-**no controller, no synthesized command model, no YAML view**.
+| you type | you get |
+|---|---|
+| `;pbride` · `emote ;pbride` · `;pbride iffy` · `;smile evilly` | the **catalog** emote (slots bind as always) |
+| `:is taking it easy.` · `emote is taking it easy.` · `emote :is taking it easy.` | **free-form**, word for word |
+| `emote pbride is my favorite emote` | free-form — *Bobalu pbride is my favorite emote.* |
+| `;pbridee` (a miss) | refused, reason row `emote-unknown`: *No emote `pbridee` — `soul search pbridee`?* — never a silent fall to free text |
+| `smile` (bare) | whatever the verb space says — usually `unknown-verb` |
 
-**(b) Emote-prefix dispatch (`:wave iffy` / `;wave iffy`).** The
-`msh` parser (`lib/command/parsers/msh.ts`) has a single
-pre-tokenization hook: `detectEmotePrefix` matches a leading `:`
-or `;` followed by a verb-starting char (letter or underscore).
-ASCII smileys like `chat foo :)` are *not* mis-dispatched because
-the second char must begin a verb word. When the prefix matches,
-the parser strips the sigil and stamps `parsed.emotePrefixed =
-true`. The router branch in (a) then tries the catalog first; on a
-**miss** with the prefix flag set, the router falls back to
-`speaker.emoteFree(parsed.source.trim())` — `;waves at iffy.`
-becomes a free-form emote when "waves" isn't a catalog verb.
+**The parser (`lib/command/parsers/msh.ts`).** One pre-tokenization
+hook: `detectEmotePrefix` matches an optional `emote `, then `;` or `:`
+followed by a word-starting char (letter or underscore) — so `chat foo
+:)` and `emote ;)` are not emotes. `stripEmotePrefix` turns `;word …`
+into `word …` (msh stamps `parsed.emotePrefixed = true`) and `:text`
+into `emote text` (unflagged — it IS the `emote` verb, with its
+validators and its `agents: refused`). The `script` parser hands any
+sigil line to msh before lexing, so `emote ;wave` is never two
+statements. An alias body that leads with a sigil parses the same way
+(`alias smile ;smile` is the muscle-memory answer; no default alias set
+ships, since one would bring the collision back), and an alias never
+shadows a `;word` line.
 
-**(c) Free-form `emote <text>` verb.** A normal YAML verb
+**(a) Catalog emote (`;wave iffy`).** `CommandGiver._runChain` routes a
+flagged line to `_runCatalogEmote` **before any verb is matched** —
+`;point` is the emote though `point` is a verb. It asks the `emote`
+view's agent refusal, `SoulApi.resolve(parsed.verb)` (a miss refuses
+`emote-unknown`), binds slots via `EmoteGrammarRunner.bind`, asks the
+sender's tuner for a target elsewhere (held, never silent), and calls
+`speaker.emote(emote, { target, fills })` — **no controller, no
+synthesized command model, no YAML view**.
+
+**(b) Free-form `emote <text>` / `:text`.** A normal YAML verb
 (`emote.yaml`) dispatches to `EmoteController`, which checks for
 `SoulMixin` composition and calls `speaker.emoteFree(model.body)`.
-The controller exists *only* for this case; the bare and prefixed
-paths run inline in the router.
+
+`react` and an NPC's `emote()` call never used the bare word and are
+unchanged. ⚠ A sigil line is recognized at the start of a typed line
+only: inside a multi-statement script a statement is bound against the
+verb space, and an emote there is `emote …`. ⚠ `chat` parses neither
+sigil yet (a leading sigil is posted as literal text) — the
+channel/remote-audience path adopts this grammar when it ships
+(§ What's deferred).
 
 ## The `soul` authoring suite
 

@@ -108,7 +108,7 @@ export class StreamerTarget {
     }
     if (wantYoutube) {
       // An `@`-prefixed / MQL-seed token with `--youtube` is a character
-      // reference on YouTube — deferred (GoogleProfile stores no channel).
+      // reference on YouTube — deferred (Character→YouTube is a non-goal).
       if (raw.startsWith('@')) {
         return { form: 'reject', reason: 'character-youtube' };
       }

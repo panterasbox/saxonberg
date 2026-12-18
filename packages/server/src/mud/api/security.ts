@@ -108,6 +108,17 @@ type ClassKey = (abstract new (...args: any[]) => unknown) & {
 };
 
 /**
+ * One class's resolved-policy cache entry: its generation, each method's
+ * policy as first resolved, and the class chain's `@law` marks (method →
+ * binding), null when it carries none (nearly every class).
+ */
+interface InstancePolicyEntry {
+  gen: number;
+  byMethod: Map<string, SecurityPolicy>;
+  law: Map<string, string> | null;
+}
+
+/**
  * The body a withheld `@TestOnly` member is replaced with: a function
  * that only throws, flagged so the withhold pass and the static-wrap
  * pass both recognise their own work.
@@ -252,10 +263,7 @@ export class SecurityApi {
    * dispatched invalidates the whole cache instead of lingering as a
    * stale allow.
    */
-  static #policyCache: WeakMap<
-    ClassKey,
-    { gen: number; byMethod: Map<string, SecurityPolicy> }
-  > = new WeakMap();
+  static #policyCache: WeakMap<ClassKey, InstancePolicyEntry> = new WeakMap();
 
   /** Resolved-policy cache, static side — same contract, keyed by class. */
   static #staticPolicyCache: WeakMap<
@@ -269,6 +277,25 @@ export class SecurityApi {
    * never leave a stale policy in front of a stricter one.
    */
   static #policyGeneration = 0;
+
+  /**
+   * ⭐ Per-method `@law` marks (standing plan D24): method name → the
+   * binding it is (`<clause>#<member>`). Written once per method by
+   * the `law` decorator (`lib/governance/LawBinding.ts`) and read by the
+   * gate alone — folded into each class's cache entry, so a call pays one
+   * null check unless its class carries a mark. Inert: a mark changes no
+   * outcome; a marked call only notes, for the act's play record, that
+   * the clause's code ran.
+   */
+  static #lawMethods: WeakMap<ClassKey, Map<string, string>> = new WeakMap();
+
+  /**
+   * The bindings already noted under each root (one note per binding per
+   * act — a loop calling the method a thousand times is one execution's
+   * need, labor-standing slate § Share derivation). Weakly keyed by the
+   * root frame, so a finished act's entry goes with it.
+   */
+  static #lawNoted: WeakMap<object, Set<string>> = new WeakMap();
 
   /** Per-method @Unshadowable. */
   static #methodUnshadowable: WeakMap<ClassKey, Set<string>> = new WeakMap();
@@ -362,6 +389,31 @@ export class SecurityApi {
     methods.add(methodName);
   }
 
+  /**
+   * Stamp a method as a binding of a law clause (`@law`, standing plan
+   * D24): `binding` is `<clause>#<member>`. Write-once — a second,
+   * different mark on the same method throws (a binding is one clause).
+   * Bumps the policy generation, so every cached entry re-reads its
+   * marks. @internal
+   */
+  public static _markLawMethod(cls: object, methodName: string, binding: string): void {
+    const k = cls as ClassKey;
+    let map = SecurityApi.#lawMethods.get(k);
+    if (!map) {
+      map = new Map();
+      SecurityApi.#lawMethods.set(k, map);
+    }
+    const had = map.get(methodName);
+    if (had !== undefined && had !== binding) {
+      throw new SecurityError(`@law: ${methodName} is already bound to ${had} — a method binds one clause`, {
+        methodName,
+        policyName: 'Law',
+      });
+    }
+    map.set(methodName, binding);
+    SecurityApi.#policyGeneration++;
+  }
+
   /** Stamp a per-method @ShadowSecurity spec. @internal */
   public static _setShadowSecurity(
     cls: object,
@@ -394,21 +446,95 @@ export class SecurityApi {
     instance: object,
     methodName: string
   ): SecurityPolicy {
-    const ctor = (instance as { constructor?: ClassKey }).constructor;
-    if (ctor === undefined) {
+    const entry = SecurityApi.#entryOf(instance);
+    if (entry === null) {
       // Null-prototype object — nothing to key on; resolve the long way.
       return SecurityApi.#resolveCallPolicyUncached(instance, methodName);
     }
+    return SecurityApi.#policyIn(entry, instance, methodName);
+  }
+
+  /**
+   * The instance's class's cache entry (current generation), or null for
+   * a null-prototype object. A fresh entry folds in the class chain's
+   * `@law` marks once — closest class wins, as a policy does.
+   */
+  static #entryOf(instance: object): InstancePolicyEntry | null {
+    const ctor = (instance as { constructor?: ClassKey }).constructor;
+    if (ctor === undefined) return null;
     let entry = SecurityApi.#policyCache.get(ctor);
     if (entry === undefined || entry.gen !== SecurityApi.#policyGeneration) {
-      entry = { gen: SecurityApi.#policyGeneration, byMethod: new Map() };
+      entry = { gen: SecurityApi.#policyGeneration, byMethod: new Map(), law: SecurityApi.#lawOfChain(instance) };
       SecurityApi.#policyCache.set(ctor, entry);
     }
+    return entry;
+  }
+
+  /** `methodName`'s policy through `entry`'s memo. */
+  static #policyIn(entry: InstancePolicyEntry, instance: object, methodName: string): SecurityPolicy {
     const hit = entry.byMethod.get(methodName);
     if (hit !== undefined) return hit;
     const resolved = SecurityApi.#resolveCallPolicyUncached(instance, methodName);
     entry.byMethod.set(methodName, resolved);
     return resolved;
+  }
+
+  /**
+   * The `@law` marks the instance's methods carry, or null when there are
+   * none. A mark holds only while the marked method is the one the
+   * instance runs — an override closer in the chain (marked or not) is
+   * different code, and binds nothing it does not declare itself.
+   */
+  static #lawOfChain(instance: object): Map<string, string> | null {
+    let out: Map<string, string> | null = null;
+    const closer: object[] = [];
+    let proto: unknown = Object.getPrototypeOf(instance);
+    while (proto && proto !== Object.prototype) {
+      const marks = SecurityApi.#lawMethods.get((proto as { constructor: ClassKey }).constructor);
+      if (marks) {
+        for (const [name, binding] of marks) {
+          if (closer.some((p) => Object.prototype.hasOwnProperty.call(p, name))) continue;
+          (out ??= new Map()).set(name, binding);
+        }
+      }
+      closer.push(proto as object);
+      proto = Object.getPrototypeOf(proto);
+    }
+    return out;
+  }
+
+  /** A static's `@law` mark along its class chain, or null. */
+  static #staticLawOf(cls: ClassKey, methodName: string): string | null {
+    let current: ClassKey | null = cls;
+    while (current) {
+      // The class that defines the static the call runs decides (an override binds only what it declares).
+      if (Object.prototype.hasOwnProperty.call(current, methodName)) {
+        return SecurityApi.#lawMethods.get(current)?.get(methodName) ?? null;
+      }
+      current = Object.getPrototypeOf(current) as ClassKey | null;
+      if (current === Function.prototype || current === null) break;
+    }
+    return null;
+  }
+
+  /**
+   * ⭐ A marked call ran (standing plan D24): note its binding for the
+   * act's play record — once per root (`node`'s; `undefined` re-reads the
+   * store), counted once only when it was recorded. `notePresence` keeps it only under a genuine player command.
+   */
+  static #noteLaw(binding: string, node: FrameToken | null | undefined): void {
+    const at = node === undefined ? ExecutionContextApi._dispatchContext() : node;
+    let noted: Set<string> | undefined;
+    if (at !== null) {
+      const root = at.root.frame;
+      noted = SecurityApi.#lawNoted.get(root);
+      if (noted === undefined) SecurityApi.#lawNoted.set(root, (noted = new Set()));
+      if (noted.has(binding)) return;
+    }
+    // Marked noted only once it is recorded: a first run inside an NPC's or
+    // the system's frame, nested in a player's root, notes nothing and must
+    // not hide the player's own run of the clause.
+    if (ExecutionContextApi.notePresence('clause', binding)) noted?.add(binding);
   }
 
   /** The prototype-chain walk {@link SecurityApi.resolveCallPolicy} caches. */
@@ -595,6 +721,42 @@ export class SecurityApi {
   }
 
   /**
+   * ⭐ The positive twin of {@link assertNotFromEval}: `op` may only happen
+   * **inside** one of `moduleIds` — some frame on the call stack (any
+   * depth, across awaits) has a target whose class is stamped with one of
+   * them (`/platform/idea/api/BankingLogic#BankingLogic`). Refuses with
+   * `orElse()` when given — the refusal the caller's own surface words —
+   * else a `SecurityError` naming the op and the modules.
+   *
+   * ⚠ It checks the STACK, not the immediate caller: that is the
+   * mistake-level boundary (a row, a clone, a stray write), not a defence
+   * against a hostile wizard (money-sweep D6).
+   */
+  public static assertWithin(
+    op: string,
+    moduleIds: readonly string[],
+    orElse?: () => Error
+  ): void {
+    for (const frame of ExecutionContextApi.getCallStack()) {
+      const t = frame.target;
+      if (t === null || t === undefined) continue;
+      const cls =
+        typeof t === 'function'
+          ? t
+          : typeof t === 'object'
+            ? ((t as { constructor?: object }).constructor ?? null)
+            : null;
+      const id = ModuleApi.lookup(cls);
+      if (id !== null && moduleIds.includes(id)) return;
+    }
+    if (orElse) throw orElse();
+    throw new SecurityError(
+      `\`${op}\` may only happen inside ${moduleIds.join(', ')}`,
+      { methodName: op, policyName: 'Within' }
+    );
+  }
+
+  /**
    * Wrap every own static method on `cls` without touching the
    * class-default policy. Used by `@CallSecurity` (class form) which
    * sets its own policy first via `_setClassDefaultPolicy` and then
@@ -667,25 +829,31 @@ export class SecurityApi {
     // costs a `defineProperty(fn, "name")` under the tsx runtime.
     let memoGen = -1;
     let memo: SecurityPolicy | null = null;
+    // The static's `@law` binding, re-read with the policy (D24).
+    let memoLaw: string | null = null;
     const wrapped = function (this: unknown, ...args: unknown[]): unknown {
       let policy = memo;
       if (policy === null || memoGen !== SecurityApi.#policyGeneration) {
         policy = memo = SecurityApi.resolveStaticCallPolicy(cls, methodName);
+        memoLaw = SecurityApi.#staticLawOf(cls, methodName);
         memoGen = SecurityApi.#policyGeneration;
       }
       // One store read per static call: the caller, and the push's parent.
       const node = ExecutionContextApi._dispatchContext();
       const caller = node === null ? null : node.frame.target;
       const allowed = policy.allows(caller, cls, methodName, args);
+      const law = memoLaw;
       if (allowed instanceof Promise) {
         return allowed.then((ok) => {
           if (!ok) SecurityApi.#denyStatic(cls, methodName, policy);
+          if (law !== null) SecurityApi.#noteLaw(law, undefined);
           return SecurityApi.#pushFrame()(caller, cls, methodName, undefined, () =>
             body.apply(this, args)
           );
         });
       }
       if (!allowed) SecurityApi.#denyStatic(cls, methodName, policy);
+      if (law !== null) SecurityApi.#noteLaw(law, node);
       return SecurityApi.#pushFrame()(
         caller,
         cls,
@@ -1698,8 +1866,13 @@ export class SecurityApi {
       }
     }
 
-    // 2. entry policy
-    const policy = SecurityApi.resolveCallPolicy(ctx.target, ctx.prop);
+    // 2. entry policy — and, off the same cache entry, the method's `@law`
+    // binding (D24): one null check for every class that carries no mark.
+    const entry = SecurityApi.#entryOf(ctx.target);
+    const policy = entry === null
+      ? SecurityApi.#resolveCallPolicyUncached(ctx.target, ctx.prop)
+      : SecurityApi.#policyIn(entry, ctx.target, ctx.prop);
+    const law = entry === null || entry.law === null || ctx.isGetter ? undefined : entry.law.get(ctx.prop);
     const caller = node === null ? null : node.frame.target;
     const allowedOrPromise = policy.allows(caller, ctx.proxy, ctx.prop, ctx.args);
 
@@ -1711,10 +1884,12 @@ export class SecurityApi {
       // by AsyncLocalStorage's own guarantee).
       return allowedOrPromise.then((ok) => {
         if (!ok) SecurityApi.#deny(ctx, policy);
+        if (law !== undefined) SecurityApi.#noteLaw(law, undefined);
         return SecurityApi.#proceed(ctx, caller, shadowGate, next, undefined);
       });
     }
     if (!allowedOrPromise) SecurityApi.#deny(ctx, policy);
+    if (law !== undefined) SecurityApi.#noteLaw(law, node);
     return SecurityApi.#proceed(ctx, caller, shadowGate, next, node);
   };
 

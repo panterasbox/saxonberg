@@ -28,6 +28,8 @@ import ChattelRegistry from "../../../registry/ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
+import { ContractApi } from "../../../../../api/contract";
+import { DiagnosticApi } from "../../../../../api/diagnostics";
 import { Currency, BankingApi } from "../../../../../api/banking";
 import { ContainmentApi } from "../../../../../api/containment";
 import { StuffApi } from "../../../../../api/stuff";
@@ -120,8 +122,7 @@ function stubClones(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
     c.setMass(Quantity.of(0.008, "kg"));
@@ -670,5 +671,119 @@ describe("Consignment — sell loop over real ownership", () => {
     expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(200); // the margin
     expect(counter.listingFor(torch.getChattelId())).toBeNull();
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  describe("money-sweep finalize — a terms sale and a reclaim mid-sale", () => {
+    const STOCK = "/test/consignment/thing/terms-counter";
+    function termsCounter(loc: Place): Stock {
+      const counter = makeStuffAtPath(() => {
+        const s = new Stock();
+        s.stockLines = [];
+        s.prices = {};
+        s.attendDurationMs = 0;
+        s.staffingPolicy = "self-service";
+        s.serverPositionKeys = [];
+        s.setPurchasing("terms");
+        return s;
+      }, STOCK);
+      ContainmentApi.move(counter as never, loc as never);
+      return counter;
+    }
+    async function consignAt(alice: TestGiver, loc: Place, counter: Stuff, torch: Stuff): Promise<void> {
+      const c = ctx(alice, loc, counter as never, "consign");
+      await asOwner(alice, () =>
+        TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new ShelfConsignController()).execute(
+          { thing: { stuff: torch as never, raw: "torch" }, ask: "8", shelf: { stuff: counter as never, raw: "counter" } },
+          c,
+        )),
+      );
+    }
+    async function buyAt(bob: TestGiver, loc: Place, counter: Stuff): Promise<void> {
+      await asOwner(bob, () =>
+        ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new BuyController()).execute({ thing: "torch", counter: { stuff: counter as never, raw: "counter" } }, ctx$)))(ctx(bob, loc, counter as never, "buy")),
+      );
+    }
+
+    it("finding 5: a terms counter nobody operates refuses BEFORE the buyer is charged", async () => {
+      const loc = makeStuff(() => new Place());
+      const counter = termsCounter(loc);
+      const alice = await fundedAvatar("/platform/agent/Avatar/alice", 0);
+      ContainmentApi.move(alice as never, loc as never);
+      const torch = ownedTorch(alice);
+      await asOwner(alice, () => torch.stampChattel(alice));
+      await consignAt(alice, loc, counter, torch);
+      expect(torch.getContainer()).toBe(counter);
+
+      const bob = await fundedAvatar("/platform/agent/Avatar/bob", 100);
+      ContainmentApi.move(bob as never, loc as never);
+      const bobAcct = (await BankingApi.primaryAccountIdOf("/platform/agent/Avatar/bob"))!;
+      vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(null);
+      await buyAt(bob, loc, counter);
+      expect(asSystem(() => BankingApi.balanceOf(bobAcct)).minor).toBe(10_000);
+      expect(torch.getContainer()).toBe(counter);
+    });
+
+    it("finding 5: a supplier payment that fails after the buyer paid is written as arrears — never thrown", async () => {
+      const loc = makeStuff(() => new Place());
+      const counter = termsCounter(loc);
+      const biz = makeStuffAtPath(() => new BusinessEntity(), "/test/consignment/idea/shop");
+      biz.proprietorPath = "";
+      biz.positions = [];
+      biz.operatingLocations = [STOCK];
+      biz.banksAt = "goodkin";
+      await EmploymentApi.operatingAccountOf(biz);
+      const alice = await fundedAvatar("/platform/agent/Avatar/alice", 0);
+      ContainmentApi.move(alice as never, loc as never);
+      const torch = ownedTorch(alice);
+      await asOwner(alice, () => torch.stampChattel(alice));
+      await consignAt(alice, loc, counter, torch);
+
+      const bob = await fundedAvatar("/platform/agent/Avatar/bob", 100);
+      ContainmentApi.move(bob as never, loc as never);
+      vi.spyOn(BankingApi, "payTerms").mockRejectedValue(new Error("the ledger is unreachable"));
+      const arrears = vi.spyOn(ContractApi, "writeArrears").mockResolvedValue(undefined as never);
+      vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined as never);
+      await buyAt(bob, loc, counter);
+      expect(torch.getContainer()).toBe(bob);
+      expect(arrears).toHaveBeenCalledWith(expect.objectContaining({ creditorKey: "/platform/agent/Avatar/alice", amountMinor: 800 }));
+    });
+
+    it("finding 5: a consignor cannot reclaim a good a sale in flight has claimed", async () => {
+      const loc = makeStuff(() => new Place());
+      const shelf = makeStuffAtPath(() => new ConsignmentShelf(), SHELF);
+      ContainmentApi.move(shelf as never, loc as never);
+      const alice = await fundedAvatar("/platform/agent/Avatar/alice", 0);
+      ContainmentApi.move(alice as never, loc as never);
+      const torch = ownedTorch(alice);
+      await asOwner(alice, () => torch.stampChattel(alice));
+      await consignAt(alice, loc, shelf, torch);
+      const bob = await fundedAvatar("/platform/agent/Avatar/bob", 100);
+      ContainmentApi.move(bob as never, loc as never);
+      const store = makeStuffAtPath(() => new BusinessEntity(), "/world/terminus/city/general-store/business");
+      store.proprietorPath = "";
+      store.positions = [];
+      store.operatingLocations = [SHELF];
+      store.banksAt = "goodkin"; // literal: an earlier test replaced the cached settings
+      await EmploymentApi.operatingAccountOf(store);
+
+      // Bob's payment stalls in flight; Alice reclaims meanwhile.
+      let release!: () => void;
+      const gate = new Promise<void>((r) => (release = r));
+      const settleSale = EmploymentApi.settleSale.bind(EmploymentApi);
+      vi.spyOn(EmploymentApi, "settleSale").mockImplementationOnce((async (...args: Parameters<typeof EmploymentApi.settleSale>) => {
+        await gate;
+        return settleSale(...args);
+      }) as never);
+      const buying = buyAt(bob, loc, shelf);
+      await new Promise((r) => setTimeout(r, 20));
+      const reclaimCtx = ctx(alice, loc, shelf, "reclaim");
+      await asOwner(alice, () =>
+        TestHarnessApi.actAs(reclaimCtx.commandGiver, () => makeStuff(() => new ShelfReclaimController()).execute({ thing: "torch", shelf: { stuff: shelf as never, raw: "shelf" } }, reclaimCtx)),
+      );
+      expect(torch.getContainer()).toBe(shelf);
+      release();
+      await buying;
+      expect(torch.getContainer()).toBe(bob);
+    });
   });
 });

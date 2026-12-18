@@ -1,16 +1,19 @@
 /**
- * LedgerStandings — the self-warming home of the capital standing fold
- * (capital-faucet D3): the fourth `*Standings` singleton, stood at boot as
- * `StandingApi`'s declared need.
+ * LedgerStandings — the self-warming home of the standing ledger's fold
+ * (capital-faucet D3; one ledger for three chambers, standing plan W1),
+ * stood at boot as `StandingApi`'s declared need.
  *
- * It holds, in memory, everything the capital ledger folds into: the units
- * each holder (a platform identity) has earned, per era; the Compact
+ * It holds, in memory, everything the ledger folds into: the units each
+ * holder (a platform identity, a character's identity) has in each chamber
+ * — Fund per era, Make and Play as fading sums (D21); the clauses that pay
+ * once and have paid; the pledge book (Make promised, not yet minted —
+ * D13); the Compact
  * subject each holder answers to (derived from who has linked it — never
  * stored on a line, D2); each era's weight; the terms' state (the newest
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
  * bookkeeping (the last line number, what each line's match and reversal
- * are). `StandingApi`'s declared need stands it and calls {@link warm}, which
- * folds the whole ledger — no `onCreate` (the ceiling). The login listener
+ * are). `StandingApi`'s declared need stands it and folds the whole ledger
+ * into it — no `onCreate` (the ceiling); {@link warm} folds it again. The login listener
  * the founding-supporter deed rides (D12) is the Api's.
  *
  * The fold is read synchronously — the Capital House count and `standing`
@@ -22,8 +25,6 @@ import { Idea } from '../../../lib/stuff/Idea';
 import type { Stock } from '../../../lib/standing/InfluenceStanding';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import { StuffApi } from '../../../api/stuff';
-import { StandingLogic } from '../api/StandingLogic';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
@@ -33,13 +34,49 @@ export type TermsState =
   | { state: 'posted'; version: number; rate: number; era: string; at: number; edition: string; line: number }
   | { state: 'withdrawn'; version: number; at: number; line: number };
 
+/** One holder's fading standing in one chamber (D21): the sum kept against a fixed origin. */
+interface FadingSum {
+  /** Σ centi × 2^((at − origin)/H), at the half-life `h` it was summed under. */
+  sum: number;
+  h: number;
+  /** Each line's own instant and centi-units — kept so a changed half-life refolds. */
+  entries: Array<[number, number]>;
+}
+
+/** One outstanding pledge (D13): Make promised by a body, not yet minted or released. */
+export interface Pledge {
+  /** The pledge line's number. */
+  n: number;
+  /** The body that pledged it (`/compact/executive`, a seat's organization). */
+  body: string;
+  holder: string;
+  /** Centi-units promised. */
+  units: number;
+  /** The provision it is pledged under, and the act behind it. */
+  rule: string;
+  act?: string;
+  /** When it was pledged (real ms). */
+  at: number;
+}
+
 /**
- * The capital ledger, folded (see the module header). A plain value the
+ * The standing ledger, folded (see the module header). A plain value the
  * singleton owns; every field is the logic's to read and move.
+ *
+ * ⭐ Make and Play fade (standing plan D21): a holder's fading units are kept
+ * as one sum against a fixed origin, `Σ units × 2^((at − T0)/H)`, so a read
+ * at `now` is one multiplication — `sum × 2^(−(now − T0)/H)` — and stays
+ * synchronous. Fund and a line written `fades: false` (membership) never fade.
  */
 export class LedgerFold {
-  /** `<stock>|<holder>` → era → centi-units. */
+  /** `<stock>|<holder>` → era → centi-units that never fade (Fund; membership). */
   readonly units = new Map<string, Map<string, number>>();
+  /** `<stock>|<holder>` → the fading sum. */
+  readonly fading = new Map<string, FadingSum>();
+  /** Holder → its Play debt, a fading sum of debts recorded less debts paid (D19). */
+  readonly debts = new Map<string, FadingSum>();
+  /** The origin every fading sum is kept against (real ms). */
+  origin = Date.now();
   /** Holder → the Compact subject it answers to (null: nobody). */
   readonly answers = new Map<string, string | null>();
   /** Era → weight (absent → 1 until a row says otherwise). */
@@ -50,6 +87,12 @@ export class LedgerFold {
   readonly reversedBy = new Map<number, number>();
   /** A line → its holder, for every line that carries units. */
   readonly holderOf = new Map<number, string>();
+  /** A fading line → its instant (a reversal fades from the line it reverses). */
+  readonly fadesFrom = new Map<number, number>();
+  /** `<rule>|<act>` for every line a clause that pays once has paid (D12). */
+  readonly paid = new Set<string>();
+  /** ⭐ The pledge book (D13): every pledge line with no closing `award` or `release`, by its line number. */
+  readonly pledges = new Map<number, Pledge>();
   /** Holder → the broadcast its first minted gift was given during (the deed's words, D12). */
   readonly firstMinted = new Map<string, string>();
   terms: TermsState = { state: 'draft' };
@@ -69,11 +112,17 @@ export class LedgerFold {
   /** Forget everything (a recompute starts here). */
   clear(): void {
     this.units.clear();
+    this.fading.clear();
+    this.debts.clear();
+    this.origin = Date.now();
     this.answers.clear();
     this.eraWeight.clear();
     this.matchOf.clear();
     this.reversedBy.clear();
     this.holderOf.clear();
+    this.fadesFrom.clear();
+    this.paid.clear();
+    this.pledges.clear();
     this.firstMinted.clear();
     this.terms = { state: 'draft' };
     this.posts = 0;
@@ -84,7 +133,7 @@ export class LedgerFold {
     this.zone = null;
   }
 
-  /** Add `centi` units to `holder` in `stock`'s chamber, in `era` ('' — none, weight 1). */
+  /** Add `centi` never-fading units to `holder` in `stock`'s chamber, in `era` ('' — none, weight 1). */
   add(stock: Stock, holder: string, era: string, centi: number): void {
     const key = `${stock}|${holder}`;
     let byEra = this.units.get(key);
@@ -92,18 +141,62 @@ export class LedgerFold {
     byEra.set(era, (byEra.get(era) ?? 0) + centi);
   }
 
-  /** A holder's weighted units in `stock` (centi-units × era weight). */
-  weighted(stock: Stock, holder: string): number {
+  /** Add `centi` units to `holder` in `stock`, fading from `at` (real ms) at half-life `h` seconds. */
+  addFading(stock: Stock, holder: string, at: number, centi: number, h: number): void {
+    this.addTo(this.fading, `${stock}|${holder}`, at, centi, h);
+  }
+
+  /** Add `centi` to `holder`'s Play debt (a payment is negative), fading from `at` (D19). */
+  addDebt(holder: string, at: number, centi: number, h: number): void {
+    this.addTo(this.debts, holder, at, centi, h);
+  }
+
+  /** A holder's Play debt at `now` (centi-units), decayed — never below zero. */
+  debtOf(holder: string, now: number, h: number): number {
+    const f = this.debts.get(holder);
+    if (!f) return 0;
+    if (f.h !== h) this.resum(f, h);
+    return Math.max(0, f.sum / LedgerFold.grow(now - this.origin, h));
+  }
+
+  /** One entry into a fading sum kept against the origin. */
+  private addTo(sums: Map<string, FadingSum>, key: string, at: number, centi: number, h: number): void {
+    let f = sums.get(key);
+    if (!f) sums.set(key, (f = { sum: 0, h, entries: [] }));
+    if (f.h !== h) this.resum(f, h);
+    f.entries.push([at, centi]);
+    f.sum += centi * LedgerFold.grow(at - this.origin, h);
+  }
+
+  /** A holder's weighted units in `stock` at `now` (centi-units): never-fading × era weight, plus the fading sum decayed. */
+  weighted(stock: Stock, holder: string, now: number, h: number): number {
     let total = 0;
     for (const [era, centi] of this.units.get(`${stock}|${holder}`) ?? []) total += centi * (this.eraWeight.get(era) ?? 1);
+    const f = this.fading.get(`${stock}|${holder}`);
+    if (f) {
+      if (f.h !== h) this.resum(f, h);
+      total += f.sum / LedgerFold.grow(now - this.origin, h);
+    }
     return total;
   }
 
-  /** A subject's weighted units in `stock`, over every holder that answers to it. */
-  weightedForSubject(subject: string, stock: Stock): number {
+  /** A subject's weighted units in `stock` at `now`, over every holder that answers to it. */
+  weightedForSubject(subject: string, stock: Stock, now: number, h: number): number {
     let total = 0;
-    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder);
+    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder, now, h);
     return total;
+  }
+
+  /** Re-sum a fading sum under a new half-life (the law changed it). */
+  private resum(f: FadingSum, h: number): void {
+    f.h = h;
+    f.sum = 0;
+    for (const [at, centi] of f.entries) f.sum += centi * LedgerFold.grow(at - this.origin, h);
+  }
+
+  /** 2^(Δms / H): what a unit written Δ after the origin counts against it (H = ∞ — never fades). */
+  private static grow(deltaMs: number, h: number): number {
+    return Number.isFinite(h) && h > 0 ? Math.pow(2, deltaMs / 1000 / h) : 1;
   }
 }
 
@@ -123,11 +216,15 @@ export default class LedgerStandings extends CapitalStandingsBase {
     return { ok: false, reason: 'system singleton; never culled' };
   }
 
-  /** Fold the whole ledger (idempotent). The login listener is the Api's. */
+  /**
+   * Fold the whole ledger again (idempotent), through the ledger's Api.
+   * ⚠ Never from inside `StandingApi`'s need — the Api would wait on the
+   * need it is part of; the need folds through its own logic.
+   */
   public async warm(): Promise<void> {
-    // Straight to the logic: this runs INSIDE `StandingApi`'s need, so going
-    // back through the Api would ask for the need again.
-    await StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic()).recompute();
+    // Dynamic: the Api module imports this one (its need stands it).
+    const { StandingApi } = await import('../../../api/standing');
+    await StandingApi.refoldLedger();
   }
 
   /** Has the fold read the ledger since the process started? (The need's idempotence.) */

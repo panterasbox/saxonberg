@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import requiresAnimate from '../../lib/command/validators/requiresAnimate';
 import { CommandApi, type CommandContext } from '../command';
 import { StuffApi } from '../stuff';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import Clade from '../../platform/idea/species/Clade';
 import { Character } from '../../lib/character/Character';
 import { Idea } from '../../lib/stuff/Idea';
@@ -52,7 +52,7 @@ function setupAnimaliaCharacter(): TestCharacter {
     makeStuff(() => new Species()),
     '/stuff/idea/species/animalia/.../sapiens'
   );
-  sapiens.setKingdom('/stuff/idea/species/animalia');
+  sapiens.setClade('/stuff/idea/species/animalia');
   const character = makeStuff(() => new TestCharacter());
   character.setSpecies(sapiens);
   character.setLifecycleState('alive');
@@ -111,7 +111,7 @@ describe('requiresAnimate validator', () => {
     animalia.setName('Animalia');
     animalia.setRank('kingdom');
     const shade = withTemplatePath(makeStuff(() => new Species()), '/stuff/idea/species/shade');
-    shade.setKingdom(kingdom);
+    shade.setClade(kingdom);
     const character = makeStuff(() => new TestCharacter());
     character.setSpecies(shade);
     character.setLifecycleState('undead');
@@ -121,7 +121,8 @@ describe('requiresAnimate validator', () => {
   it('⭐⭐ a shade at its shipped path is animate — it may open a door', () => {
     const idx = inheritanceIndex();
     const row = effectiveRow('/stuff/idea/species/shade', idx.rows, idx.rules);
-    const kingdom = (row.data as { kingdom?: string }).kingdom ?? null;
+    // species W5: the shade names its rung (`clade`) — the kingdom itself.
+    const kingdom = (row.data as { clade?: string }).clade ?? null;
     expect(kingdom).toBe('/stuff/idea/species/animalia');
     expect(requiresAnimate(makeContext(shippedShade(kingdom)))).toBeUndefined();
   });

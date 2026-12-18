@@ -53,7 +53,7 @@ describe('BloodType', () => {
   it('⭐ compatibility crosses species that share a system (D3)', () => {
     // Two bodies of DIFFERENT species but the SAME declared blood system
     // (e.g. a human and a dwarf, both `hominid`): a sapiens O gives to a
-    // khazadicus AB — the BloodType keys on the system, not the taxon.
+    // robustus AB — the BloodType keys on the system, not the taxon.
     const sapiensO = new BloodType('hominid', 'O');
     const dwarfAB = new BloodType('hominid', 'AB');
     expect(sapiensO.isCompatibleDonorFor(dwarfAB)).toBe(true);

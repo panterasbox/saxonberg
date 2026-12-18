@@ -25,6 +25,11 @@ purpose: |
   Receiver-General stores the holder's name as it was beside the id (the
   `archive_events` precedent).
 
+  A week's draw for a git author no account has linked is held by
+  `git:<email>` with outcome `unlinked`, its parts and no units (standing
+  plan D11): `standing --held` shows it once an account links the email; it
+  is never claimed backward.
+
   ⚠ Out of the fiction: nothing in the world reads this record but the
   standing it folds into.
 invariants:

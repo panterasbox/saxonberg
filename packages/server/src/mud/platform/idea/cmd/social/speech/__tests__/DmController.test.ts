@@ -19,7 +19,7 @@ import {
   type CommandModel,
 } from '../../../../../../api/command';
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
-import Species from '../../../../species/Species';
+import Species from '../../../../../../lib/species/Species';
 import BodyPlan from '../../../../species/BodyPlan';
 import { OrganismMixin } from '../../../../../../lib/species/Organism';
 import { AetherMixin } from '../../../../../../lib/message/Aether';
@@ -163,7 +163,7 @@ describe('DmController', () => {
   it('refuses naming the fix when Messages is uninstalled; reinstall sends', async () => {
     const alice = await withMessages('Alice');
     const bob = await withMessages('Bob');
-    alice.uninstallApp('messages');
+    alice.uninstallApp(App.MESSAGES_PATH);
 
     const ctx = await dm(alice, bob);
     expect(heard(bob)).toBe(false);

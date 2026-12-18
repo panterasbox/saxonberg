@@ -39,7 +39,7 @@ import { Reserve, type Reserved } from '../reserve/Reserved';
 import { TemplatePaths, TemplatePathPrefixes } from '../paths';
 import type { CoupledConsumer } from '../metabolism/Metabolic';
 import type { Stuff } from '../stuff/Stuff';
-import type Species from '../../platform/idea/species/Species';
+import type Species from '../species/Species';
 import type { ActiveCondition } from '../../platform/idea/Condition';
 import { Faculty, type FacultyBand, type FacultyProfile } from './Faculty';
 import { Final, Unshadowable } from '../security/decorators';
@@ -222,7 +222,8 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public getCasterProfile(): FacultyProfile | null {
       const host = this as unknown as CasterHost;
-      return host.getSpecies()?.getFacultyProfile() ?? null;
+      const species = host.getSpecies();
+      return MixinApi.hasPersonhood(species) ? species.getFacultyProfile() : null;
     }
 
     public installArcaneReserve(): void {

@@ -1,0 +1,8 @@
+# `bill <n>` — one delegation a delegate carries: the delegator, and the
+# member they named when it came along a chain (owner, 2026-12-17:
+# *Juno (through Mara)*).
+facts:
+  name: text
+  through: text?
+says: "{{ name }}{% if through %} (through {{ through }}){% endif %}"
+topic: system

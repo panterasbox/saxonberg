@@ -54,7 +54,7 @@ import { afterAll } from 'vitest';
 declareFile({
   file: 'geography.wire.test.ts',
   packs: [
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'generic-objects',
     'transport',

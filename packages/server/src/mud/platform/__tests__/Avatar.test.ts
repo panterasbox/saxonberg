@@ -543,15 +543,15 @@ describe('Avatar', () => {
       capSpy.mockRestore();
     });
 
-    it('restore() materializes through the persistence spine (PersistableApi.materialize)', async () => {
+    it('a body is restored onto a FRESH instance through the spine (money-sweep D8 — no restore() onto a live one)', async () => {
       const { PersistableApi } = await import('../../api/persistable');
       const matSpy = vi
         .spyOn(PersistableApi, 'materialize')
         .mockResolvedValue(undefined);
-      const avatar = makeAvatar('restore-test');
-      await avatar.restore();
+      const fresh = makeAvatar('restore-test');
+      await PersistableApi.materialize(fresh, fresh.getIdentityPath() ?? undefined);
       expect(matSpy).toHaveBeenCalledTimes(1);
-      expect(matSpy.mock.calls[0]![0]).toBe(avatar);
+      expect(matSpy.mock.calls[0]![0]).toBe(fresh);
       matSpy.mockRestore();
     });
   });
@@ -715,7 +715,7 @@ describe('Avatar', () => {
       };
     }
 
-    it('reads the starting location from getContainer() and does not call into StuffApi.singleton', async () => {
+    it('reads the starting location from getContainer() and resolves no place through StuffApi.singleton', async () => {
       const { StuffApi } = await import('../../api/stuff');
       const { MessageApi } = await import('../../api/message');
       const { EventApi } = await import('../../api/event');
@@ -759,8 +759,13 @@ describe('Avatar', () => {
       // enter() is pure ceremony — no template-resolution calls
       // and no teleport. Container placement and default-loadout
       // install run during clone (applyContainer + onCreate)
-      // before enter ever fires.
-      expect(singletonSpy).not.toHaveBeenCalled();
+      // before enter ever fires. The one singleton a fresh login reaches
+      // is the channel catalogue — the login's channel introductions
+      // (species: coming online is joining every channel you are tuned
+      // into), never a place.
+      expect(
+        singletonSpy.mock.calls.map((c) => c[0]),
+      ).toEqual(['/platform/idea/catalogue/ChannelCatalogue']);
       expect(teleportSpy).not.toHaveBeenCalled();
       expect(startSpy).toHaveBeenCalledTimes(1);
     });

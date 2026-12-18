@@ -1,0 +1,33 @@
+# The Sergeant at Arms — the organization through which the Sergeant's seat
+# heads the floor deputies and the legislature holds title to the floor's
+# channels, `/compact/legislature/floor` (this pack's claim; standing plan
+# D42, owner ruling R-G1 — the title moved from the executive's `/compact`
+# claim). Its appointing authority is the Sergeant's office, so the pen and
+# the deputies follow the seat; while it is vacant its duties rest with the
+# Speakers, and with the Prime Minister while there are none.
+#
+# ⭐ The floor deputies (Offices Act S.10 — `legislature.floorDeputySeats`
+# seats): hired from the Moderators' Guild, members only (the guild's
+# `hiredBy` names this seat back; `lint:openings` holds the pair). Each may
+# delete a character's line and mute or eject a character, reaching the
+# channels under the floor (Moderation Act 1.1). The state's work: a
+# resolution earns Make as moderation pay (Standing Act B.1 names this
+# organization). All three seats stand vacant.
+class: /platform/idea/Organization
+data:
+  name: "the Sergeant at Arms"
+  appointingAuthority:
+    kind: office
+    office: sergeant-at-arms
+  positions:
+    - key: floor-deputy
+      noun: floor-deputy
+      label: keeping order on the floor
+      wageRate: 0
+      headcount: 3
+      hiring: members
+      requires:
+        member: /guild/moderators
+      moderates:
+        acts: [delete, mute, eject]
+        levels: [character]

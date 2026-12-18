@@ -101,7 +101,7 @@ every business that a player could ever plausibly hold becomes
 
 Small per row, but it touches: `rejection` (×4), `hearthworks`,
 `terminus` (general store, counting-houses, market, registry),
-`saxonberg-lounge`, `eternal-university`, and every trade pack's producer
+`panterasbox-lounge`, `eternal-university`, and every trade pack's producer
 outfit.
 
 ⚠ **A business that should NOT be sellable is then a positive

@@ -60,7 +60,6 @@ import { WearableMixin } from '../../../lib/slot/Wearable';
 import { AssembledMixin } from '../../../lib/craft/Assembled';
 import { SoilableMixin } from '../../../lib/cleanliness/Soilable';
 import type { WashCleanser, WashOutcome, WashSpec } from '../../../lib/cleanliness/Soilable';
-import { LabelledMixin } from '../../../lib/description/Labelled';
 import { TearableMixin, type TearOutcome } from '../../../lib/material/Tearable';
 import { ContainmentApi } from '../../../api/containment';
 import type Material from '../../../lib/material/Material';
@@ -97,13 +96,13 @@ import { MaterialApi } from '../../../api/material';
 // just inside it — the `Pack` order (W9, D-W9-13): what is in a pocket is
 // the garment's contents, and every garment may have a pocket (the row's
 // choice), so every garment is a Container with no inside of its own.
-const GarmentBase = PlacingMixin(ContainerMixin(TearableMixin(LabelledMixin(SoilableMixin(WearableMixin(
+const GarmentBase = PlacingMixin(ContainerMixin(TearableMixin(SoilableMixin(WearableMixin(
   SlottableMixin(
     AssembledMixin(
       CraftedMixin(DurableMixin(ConstructedMixin(DyedMixin(Good)))),
     ),
   ),
-))))));
+)))));
 
 /** The commons' clean rag a torn garment becomes. */
 const RAG_TEMPLATE = '/stuff/thing/rag';

@@ -1,7 +1,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { OrganismMixin } from '../Organism';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../Species';
 import { Idea } from '../../stuff/Idea';
 import Good from '../../stuff/Good';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';

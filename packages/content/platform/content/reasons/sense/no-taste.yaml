@@ -1,0 +1,6 @@
+# A body whose KIND has no sense of taste (species D8) — a construct. The
+# same words the organ gate (`requiresTaste`) says to a body whose mouth
+# cannot taste.
+facts: {}
+says: "You have no sense of taste."
+topic: act.deed

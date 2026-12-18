@@ -32,7 +32,7 @@ declareFile({
     'platform',
     'test-fixtures',
     'trade-medicine',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'morality-commons',
     'generic-objects',
     'species-and-names',

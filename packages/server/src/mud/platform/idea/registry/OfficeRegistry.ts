@@ -19,13 +19,14 @@
  *   - **Occupancy is sparse handoffs.** `office_holders` stores one row
  *     per seated office. A seat with no row is **vacant**, and what that
  *     means is the seat's kind (`Office.getAppointedBy`): an appointed
- *     seat's duties rest with the holder of the office that seats it; an
+ *     seat's duties rest with the holders of the offices that seat it (the
+ *     Prime Minister's while none of them can — `appointersNow`); an
  *     elected seat has none. `assign` upserts the row, `vacate` deletes it.
  *   - ⭐ **One rule, and only one, names the founder: the founder holds the
  *     Prime Minister's seat** — until an election certifies a holder (a
  *     row). The founder's account is recognized by the deploy credential
  *     (`FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE`, resolved
- *     through `User` ↔ `GoogleProfile`/`TwitchProfile`) and the seat goes
+ *     through the Google or Twitch `AccountLink` that holds it) and the seat goes
  *     to that account's **Compact character**. Nothing else in the engine
  *     asks who the founder is: every other authority asks an office. The
  *     credential is the RECOGNIZER only: it is never a label (no email or
@@ -171,9 +172,10 @@ export default class OfficeRegistry extends OfficeRegistryBase {
 
   /**
    * May `playerId` exercise `officeKey`? Its holder may; while the seat is
-   * vacant, whoever may exercise the office that seats it (an elected
-   * seat's vacancy has no duties, so nobody). A seat already walked ends
-   * the walk — `appointedBy` should never cycle, and this makes sure of it.
+   * vacant, whoever may exercise an office that carries its duties (see
+   * {@link appointersNow}; an elected seat's vacancy has none, so nobody). A
+   * seat already walked ends that branch — `appointedBy` should never
+   * cycle, and this makes sure of it.
    */
   @CallSecurity(OfficeApiCallers)
   public async holdsOffice(
@@ -183,14 +185,35 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
     const walked = new Set<string>();
-    for (let key: string | null = officeKey; key !== null && !walked.has(key); ) {
+    const queue = [officeKey];
+    while (queue.length > 0) {
+      const key = queue.shift()!;
+      if (walked.has(key)) continue;
       walked.add(key);
-      const held = await this.resolveHolder(key);
-      if (held.kind === 'unknown') return false;
-      if (held.kind === 'seated') return held.holderPlayerId === id;
-      key = held.dutiesWith;
+      const office = await officeAt(key);
+      if (!office) continue;
+      const holder = await this.seatedHolder(office);
+      if (holder !== null) {
+        if (holder === id) return true;
+        continue;
+      }
+      queue.push(...(await this.bearersOf(office)));
     }
     return false;
+  }
+
+  /**
+   * ⭐ The offices whose holders may seat `officeKey` NOW — and so carry its
+   * duties while it is vacant: each office its row's `appointedBy` names
+   * that is seated or is itself appointed (its duties go on up), and the
+   * Prime Minister's while none of them can — the vacant-office rule (the
+   * Sergeant at Arms, seated by the Speakers: standing plan R-G1). Empty for
+   * an elected seat or an unknown key.
+   */
+  @CallSecurity(OfficeApiCallers)
+  public async appointersNow(officeKey: string): Promise<string[]> {
+    const office = await officeAt(officeKey);
+    return office ? this.bearersOf(office) : [];
   }
 
   /**
@@ -319,15 +342,30 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     const office = await officeAt(officeKey);
     if (!office) return { kind: 'unknown', officeKey };
     const key = office.getKey();
+    const holder = await this.seatedHolder(office);
+    if (holder !== null) return { kind: 'seated', officeKey: key, holderPlayerId: holder };
+    return { kind: 'vacant', officeKey: key, dutiesWith: (await this.bearersOf(office))[0] ?? null };
+  }
+
+  /** Who sits in `office` — its row's holder, or the Prime Minister's by rule — or null. */
+  private async seatedHolder(office: Office): Promise<string | null> {
+    const key = office.getKey();
     const row = await OfficeHolder.findByOfficeKey(key);
-    if (row && row.holderId.length > 0) {
-      return { kind: 'seated', officeKey: key, holderPlayerId: row.holderId };
+    if (row && row.holderId.length > 0) return row.holderId;
+    return key === PRIME_MINISTER ? this.founderSeatHolder() : null;
+  }
+
+  /** See {@link appointersNow} — read one level down, so a cycle cannot loop. */
+  private async bearersOf(office: Office): Promise<string[]> {
+    const appointers = office.getAppointedBy();
+    if (appointers.length === 0) return [];
+    const able: string[] = [];
+    for (const k of appointers) {
+      const appointer = await officeAt(k);
+      if (appointer && (!appointer.isElected() || (await this.seatedHolder(appointer)) !== null)) able.push(k);
     }
-    if (key === PRIME_MINISTER) {
-      const byRule = await this.founderSeatHolder();
-      if (byRule !== null) return { kind: 'seated', officeKey: key, holderPlayerId: byRule };
-    }
-    return { kind: 'vacant', officeKey: key, dutiesWith: office.getAppointedBy() };
+    if (able.length > 0) return able;
+    return office.getKey() === PRIME_MINISTER ? [] : [PRIME_MINISTER];
   }
 
   /**

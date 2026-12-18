@@ -300,12 +300,18 @@ export function figureFor(
   }
   switch (row.id) {
     case "play": {
-      const band = figures?.playStanding?.band;
-      return band === undefined
-        ? { state: "empty", reason: "not resolved for this session" }
-        : // A band floor (`dormant`) is a real derivation, not an
-          // absence — the server measured and this is the answer.
-          { state: "live", value: band };
+      const play = figures?.playStanding;
+      if (play === undefined) {
+        return { state: "empty", reason: "not resolved for this session" };
+      }
+      // ⭐ Play is the account's too (standing W1): on any body but the
+      // Compact character this says where, never a number.
+      if ("elsewhere" in play) {
+        return { state: "empty", reason: "your account's Play is shown on your Compact character" };
+      }
+      // A band floor (`dormant`) is a real derivation, not an absence —
+      // the server measured and this is the answer.
+      return { state: "live", value: play.band };
     }
     case "make": {
       const make = figures?.makeStanding;

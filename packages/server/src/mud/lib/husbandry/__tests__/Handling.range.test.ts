@@ -15,7 +15,8 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { HandlingMixin } from '../Handling';
 import { OrganismMixin } from '../../species/Organism';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Domesticate from '../../../platform/idea/species/Domesticate';
 import Good from '../../stuff/Good';
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
@@ -26,12 +27,12 @@ class Beast extends HandlingMixin(OrganismMixin(Good)) {}
 class Inanimate extends HandlingMixin(Good) {}
 
 let seq = 0;
-function speciesWith(range: { floor: number; ceiling: number } | null): Species {
+function speciesWith(range: { floor: number; ceiling: number } | null): Domesticate {
   seq += 1;
   const sp = makeStuffAtPath(
-    () => new Species(),
+    () => new Domesticate(),
     `/stuff/idea/species/_test/range-${seq}`,
-  ) as Species;
+  ) as Domesticate;
   sp.setHandlingRange(range);
   return sp;
 }

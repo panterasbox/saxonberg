@@ -267,6 +267,25 @@ describe('desugar', () => {
     });
   });
 
+  describe('⭐ coin is named by value (money-sweep PG2)', () => {
+    it('reads a decimal amount as a count', () => {
+      const out = desugar('0.5 zorkmids');
+      expect(out.rewritten).toBe('zorkmids');
+      expect(out.quantityHint).toEqual({ value: { kind: 'count', n: 0.5 }, mode: 'lenient' });
+    });
+
+    it("reads a signed amount with no noun as the currency's coin", () => {
+      const out = desugar('⊙0.50');
+      expect(out.rewritten).toBe('zorkmids');
+      expect(out.quantityHint).toEqual({ value: { kind: 'count', n: 0.5 }, mode: 'lenient' });
+      expect(desugar('⊙50').quantityHint?.value).toEqual({ kind: 'count', n: 50 });
+    });
+
+    it('keeps a whole count as it always was', () => {
+      expect(desugar('50 zorkmids').quantityHint?.value).toEqual({ kind: 'count', n: 50 });
+    });
+  });
+
   describe('edge cases', () => {
     it('returns empty input unchanged', () => {
       expect(rewrittenOf('')).toBe('');

@@ -1,12 +1,13 @@
 /**
  * ⭐⭐ A signed-out body leaves the world; a linkdead one stays where it stands
- * (owner, controllers-are-io D30). Save, then destruct, and every way that
- * order can go wrong: a refused save (it never keeps the body), a login racing it, a body something is
- * still holding here, several tabs, and the goods it carried.
+ * (owner, controllers-are-io D30). It leaves through `PersistableApi.retire` —
+ * snapshot and destruct in one tick (money-sweep D8) — and every way that can
+ * go wrong: a refused save (it never keeps the body), a login racing it, a
+ * body something is still holding here, several tabs, and the goods it carried.
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import Avatar from "../agent/PrimaryAvatar";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
 import { StuffApi } from "../../api/stuff";
@@ -25,6 +26,20 @@ class OfferedGoods extends Goods {
   static commandContributions = { peers: ["platform/cmd/perception/look.yaml"] };
 }
 
+/**
+ * The spine's retire, stood in for: it asks `unless` inside its block (as the
+ * real one does after its only await), then destructs. `gate` is that await.
+ */
+function stubRetire(gate: () => Promise<void> = async () => undefined, order?: string[]): void {
+  vi.spyOn(PersistableApi, "retire").mockImplementation(async (host, opts) => {
+    await gate();
+    if (host.isDestroyed() || (opts?.unless !== undefined && opts.unless())) return false;
+    order?.push("snapshot");
+    StuffApi.destruct(host);
+    return true;
+  });
+}
+
 function body(id: string): Avatar {
   const a = makeStuff(() => new Avatar());
   (a as unknown as { playerId: string }).playerId = id;
@@ -38,23 +53,25 @@ const signOut = async (a: Avatar): Promise<void> => {
   await settle();
 };
 
+beforeEach(() => {
+  stubRetire();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
 describe("signing out", () => {
-  it("saves, THEN destructs", async () => {
-    const a = body("so-order");
+  it("leaves through retire: the snapshot, THEN the destruct, in one tick (money-sweep D8)", async () => {
     const order: string[] = [];
-    vi.spyOn(a, "save").mockImplementation(async () => {
-      order.push("save");
-    });
+    stubRetire(async () => undefined, order);
+    const a = body("so-order");
     const destruct = vi.spyOn(StuffApi, "destruct").mockImplementation(() => {
       order.push("destruct");
     });
     await signOut(a);
-    expect(order).toEqual(["save", "destruct"]);
+    expect(PersistableApi.retire).toHaveBeenCalledWith(a, expect.anything());
+    expect(order).toEqual(["snapshot", "destruct"]);
     expect(destruct).toHaveBeenCalledTimes(1);
   });
 
@@ -64,12 +81,10 @@ describe("signing out", () => {
     vi.spyOn(a, "leaveShifts").mockImplementation(async () => {
       order.push("leave shifts");
     });
-    vi.spyOn(a, "save").mockImplementation(async () => {
-      order.push("save");
-    });
+    stubRetire(async () => undefined, order);
     vi.spyOn(StuffApi, "destruct").mockImplementation(() => undefined);
     await signOut(a);
-    expect(order).toEqual(["leave shifts", "save"]);
+    expect(order).toEqual(["leave shifts", "snapshot"]);
   });
 
   it("a bare drop stays, linkdead, with its session open", async () => {
@@ -84,20 +99,21 @@ describe("signing out", () => {
 
   it("⭐ a refused save never keeps the body — the last good record stands, the body leaves (persistence-model D10)", async () => {
     const a = body("so-fail");
-    const save = vi.spyOn(a, "save").mockRejectedValueOnce(new Error("mongo down"));
-    const destruct = vi.spyOn(StuffApi, "destruct").mockImplementation(() => undefined);
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // The destruct has happened in the block; the write after it is refused.
+    const retire = vi.spyOn(PersistableApi, "retire").mockImplementation(async (host) => {
+      StuffApi.destruct(host);
+      throw new Error("mongo down");
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await signOut(a);
-    expect(save).toHaveBeenCalledTimes(1);
-    expect(destruct).toHaveBeenCalledTimes(1);
+    expect(retire).toHaveBeenCalledTimes(1);
+    expect(a.isDestroyed()).toBe(true);
   });
 
-  it("a login that lands during the save wins", async () => {
-    const a = body("so-race");
+  it("a login that lands before the snapshot wins", async () => {
     let finish: () => void = () => undefined;
-    vi.spyOn(a, "save").mockImplementation(
-      () => new Promise<void>((r) => { finish = r; }),
-    );
+    stubRetire(() => new Promise<void>((r) => { finish = r; }));
+    const a = body("so-race");
     const destruct = vi.spyOn(StuffApi, "destruct");
     a.setLeaveIntent(true);
     a.onLinkdead();

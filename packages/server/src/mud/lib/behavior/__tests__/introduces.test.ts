@@ -1,7 +1,7 @@
 /**
  * introduces brain — arrival-witness auto-introduce. Introduces the host
  * to a newcomer who doesn't yet recognize it; skips when they already do
- * or when the host can't introduce (not Soul). `MixinApi.isSoul` and
+ * or when the host can't introduce (not Acquaintance). `MixinApi.isAcquaintance` and
  * the arriver's own `recognizes` is stubbed; `introduceSelf` is spied.
  */
 
@@ -38,7 +38,7 @@ describe("introduces brain", () => {
 
   it("introduces to a newcomer who doesn't yet recognize the host", () => {
     const host = { introduceSelf: vi.fn() };
-    vi.spyOn(MixinApi, "isSoul").mockReturnValue(true);
+    vi.spyOn(MixinApi, "isAcquaintance").mockReturnValue(true);
     vi.spyOn(MixinApi, "isBeliefStore").mockReturnValue(true);
     introduces.act(ctx(host, { stuffId: "a", recognizes: () => false }));
     expect(host.introduceSelf).toHaveBeenCalledTimes(1);
@@ -46,7 +46,7 @@ describe("introduces brain", () => {
 
   it("skips when the newcomer already recognizes the host", () => {
     const host = { introduceSelf: vi.fn() };
-    vi.spyOn(MixinApi, "isSoul").mockReturnValue(true);
+    vi.spyOn(MixinApi, "isAcquaintance").mockReturnValue(true);
     vi.spyOn(MixinApi, "isBeliefStore").mockReturnValue(true);
     introduces.act(ctx(host, { stuffId: "a", recognizes: () => true }));
     expect(host.introduceSelf).not.toHaveBeenCalled();
@@ -54,14 +54,14 @@ describe("introduces brain", () => {
 
   it("no-ops with no arriver", () => {
     const host = { introduceSelf: vi.fn() };
-    vi.spyOn(MixinApi, "isSoul").mockReturnValue(true);
+    vi.spyOn(MixinApi, "isAcquaintance").mockReturnValue(true);
     introduces.act(ctx(host, undefined));
     expect(host.introduceSelf).not.toHaveBeenCalled();
   });
 
   it("no-ops when the host can't introduce (not Soul)", () => {
     const host = { introduceSelf: vi.fn() };
-    vi.spyOn(MixinApi, "isSoul").mockReturnValue(false);
+    vi.spyOn(MixinApi, "isAcquaintance").mockReturnValue(false);
     introduces.act(ctx(host, { stuffId: "a" }));
     expect(host.introduceSelf).not.toHaveBeenCalled();
   });

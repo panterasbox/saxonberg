@@ -128,6 +128,7 @@ describe('D122 — naming a body: its path, or a trailing part of it', () => {
       },
     } as never);
     vi.spyOn(proto as never, 'bindTitle' as never).mockImplementation((async () => {}) as never);
+    vi.spyOn(proto as never, 'bindMethods' as never).mockImplementation((async () => {}) as never);
     return { ensured };
   }
 

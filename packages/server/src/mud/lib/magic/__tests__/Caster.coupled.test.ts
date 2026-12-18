@@ -37,7 +37,8 @@ import Spell from '../../../platform/idea/magic/Spell';
 import Wand from '../../../../../../content/arcana/src/thing/Wand';
 import { Template } from '../../stuff/Template';
 import { Character } from '../../character/Character';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import Locale from '../../../platform/place/Locale';
 import { Quantity } from '../../quantity';
 import { Postures } from '../../slot/Postured';
@@ -100,10 +101,9 @@ async function installCatalogue(): Promise<void> {
 
 function makeCaster(): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   // Hands to hold the charged item (size and carrying W8).
   species.setBodyPlan(handsSpecies().species.getBodyPlan()!);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/coupled-${n}`);
@@ -208,8 +208,7 @@ describe('AC10 — mana recovery spends satiation and hydration', () => {
 
   it('a NON-caster declares no mana consumer and is entirely unaffected', () => {
     const n = seq++;
-    const species = makeStuff(() => new Species());
-    species.setSentient(true); // no faculty profile, no innate mixin
+    const species = makeStuff(() => new Person()); // no faculty profile, no innate mixin
     stampTemplatePathForTest(species, `/stuff/idea/species/test/mundane-${n}`);
     const mundane = makeStuff(() => new TestCharacter());
     mundane.setSpecies(species);

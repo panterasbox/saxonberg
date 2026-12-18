@@ -213,7 +213,7 @@ you'd read. The vessel is claimed (first clean, empty one) and stamped with
 `maker/grade/recipe/craftedAt` (`CraftingLogic.ts:3003-3008`).
 
 ⚠ Dave's Bar par sheet: `ale`/`lager` lines carry **no exemplar**, "nothing in the realm for
-an order to deliver" (`saxonberg-lounge/.../idea/business.yaml:155-165`). So a lounge pint of
+an order to deliver" (`panterasbox-lounge/.../idea/business.yaml:155-165`). So a lounge pint of
 ale needs a keg from outside the restock loop.
 
 ### c. `look pint`
@@ -487,7 +487,7 @@ What's on it:
   (`trade-hospitality/.../place/bar.yaml`; the lounge replaces the tablet with its own row
   via `as: tablet`);
 - the bottles Mara buys against the par sheet. The rail **boots empty**
-  (`saxonberg-lounge/.../place/bar.yaml` header). A full par is about 8 gin, 8 vodka,
+  (`panterasbox-lounge/.../place/bar.yaml` header). A full par is about 8 gin, 8 vodka,
   8 whiskey, 4 + 4 rum, 4 tequila, 2 each of the liqueurs and vermouths, 4 + 4 + 4 wine… — 50+
   bottles.
 
@@ -676,7 +676,7 @@ fiction.
 
 ---
 
-## 5. Volk neon sign — `packages/content/saxonberg-lounge/content/world/lounge/thing/neon-veshko.yaml`
+## 5. Volk neon sign — `packages/content/panterasbox-lounge/content/world/lounge/thing/neon-veshko.yaml`
 
 ### a. Chain and mixins
 
@@ -772,7 +772,7 @@ when held. Tangible's `throw` isn't reached because fixtures aren't walked as pe
 
 ---
 
-## 6. House tablet — `packages/content/saxonberg-lounge/content/world/lounge/thing/house-tablet.yaml` (and the trade row)
+## 6. House tablet — `packages/content/panterasbox-lounge/content/world/lounge/thing/house-tablet.yaml` (and the trade row)
 
 ### a. Chain and mixins
 

@@ -27,6 +27,8 @@ import { ProxyApi } from '../../../api/proxy';
 import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { ModuleApi } from '../../../api/module';
+import { Idea } from '../../stuff/Idea';
 import {
   installStore,
   type Doc,
@@ -70,6 +72,21 @@ export function makeStuff<T extends Stuff>(factory: () => T): T {
  */
 export function withRootContext<T>(target: unknown, method: string, fn: () => T): T {
   return ExecutionContextApi.runRoot(target, method, fn, { acting: { boundary: 'test' } });
+}
+
+/**
+ * ⭐ Run `fn` as a caller from `moduleId` — a stand-in class stamped with that
+ * module id (the `vote.owned.test` precedent), so a door gated
+ * `FromModule(moduleId)` admits the test without the gate being weakened
+ * (money-sweep D7: `BankingApi.drain` is the energy pack's `PowerLedger`'s).
+ * Nobody acts in it (a system root).
+ */
+export function asModule<T>(moduleId: string, fn: () => T): T {
+  class ModuleCaller extends Idea {}
+  ModuleApi._stampForTest(ModuleCaller, moduleId);
+  return ExecutionContextApi.runRoot(makeStuff(() => new ModuleCaller()), 'test', fn, {
+    acting: { system: 'test' },
+  });
 }
 
 /**

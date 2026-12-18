@@ -47,7 +47,7 @@ function room(path: string): Room {
 }
 
 let said: string[];
-let world: { carter: Carter; stockOnCounter: number; teleports: boolean };
+let world: { carter: Carter; stockOnCounter: number; teleports: boolean; vehicle: boolean };
 
 function stuffOf(t: Thing): unknown {
   return {
@@ -126,6 +126,12 @@ const GATES = [
 function ctx() {
   return {
     host: carterStuff,
+    // The brain's walk (BrainMoves.goTo): on foot, a road only within an extent.
+    goTo: async (place: string) => {
+      said.push(`walk to ${place}`);
+      if (extentOf(place) === extentOf(world.carter.room.path)) moveCarter(place);
+      return world.carter.room.path === place;
+    },
     state: {},
     config: { boards: ['/board'], gates: GATES },
     trigger: { source: 'cadence', raw: 'candidate' },
@@ -162,7 +168,9 @@ beforeEach(() => {
   const counter: Thing = { path: COUNTER, keywords: ['tube'], container: rooms.get(SHOP)!, contents: [] };
   counter.contents!.push({ path: GIN, keywords: ['gin', 'bottle'], litres: 0.75, container: counter });
   rooms.get(SHOP)!.contents.push(counter);
-  world = { carter: { room: rooms.get(COURT)!, inv: [] }, stockOnCounter: 10, teleports: true };
+  world = { carter: { room: rooms.get(COURT)!, inv: [] }, stockOnCounter: 10, teleports: true, vehicle: true };
+  // A vehicle beside him affords `journey` (the transport pack's marker).
+  vi.spyOn(MixinApi, 'isActive').mockImplementation(((_s: unknown, name: string) => name === 'VehicularMixin' && world.vehicle) as never);
 
   vi.spyOn(MixinApi, 'isMobile').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isCommandGiver').mockReturnValue(true);
@@ -222,6 +230,17 @@ describe('hauls — the gate leg and the bought order (eternal-city D15)', () =>
     await brain.act(ctx());
     expect(said.filter((c) => c === 'buy gin')).toHaveLength(2);
     expect(rooms.get(BAR)!.contents.filter((t) => t.path === GIN)).toHaveLength(1);
+  });
+
+  it('⭐ with nothing to drive he WALKS the same legs — never `journey`, a verb only a vehicle affords (money-sweep W9)', async () => {
+    world.vehicle = false;
+    vi.spyOn(ContractApi, 'openGigsOn').mockResolvedValue([gig(0.75)] as never);
+    await brain.act(ctx());
+    expect(said.some((c) => c.startsWith('journey'))).toBe(false);
+    expect(said).toEqual(expect.arrayContaining([`walk to ${SHOP}`, `walk to ${COURT}`, 'teleport lounge', `walk to ${BAR}`]));
+    expect(said.indexOf('job complete abcdef12')).toBeGreaterThan(said.indexOf('put gin on bench'));
+    expect(said.indexOf('put gin on bench')).toBeGreaterThan(-1);
+    expect(world.carter.room.path).toBe(COURT);
   });
 
   it('a gate whose ride does not happen leaves him where he was', async () => {

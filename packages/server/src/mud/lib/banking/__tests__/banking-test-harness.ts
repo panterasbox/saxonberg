@@ -19,6 +19,7 @@ import { WorldClockApi } from "../../../api/worldclock";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
+import { asModule } from "../../security/__tests__/test-setup";
 
 let stores: Map<string, Map<string, Record<string, unknown>>>;
 let idCounter = 0;
@@ -63,7 +64,8 @@ function matches(
   d: Record<string, unknown>,
   q: Record<string, unknown>
 ): boolean {
-  return Object.entries(q).every(([k, v]) => d[k] === v);
+  // Mongo's array membership: `{ field: x }` matches a row whose `field` is an array holding x.
+  return Object.entries(q).every(([k, v]) => d[k] === v || (Array.isArray(d[k]) && !Array.isArray(v) && (d[k] as unknown[]).includes(v)));
 }
 
 /** Install the fake PM + reset the banking warm caches + a fixed clock. */
@@ -94,6 +96,10 @@ export function installBankingHarness(): void {
     }
   );
   spySaveMany(pm);
+  // The boot audit counts the records apart from its scan (money-sweep D9).
+  vi.spyOn(pm, "distinct").mockImplementation(
+    async (c: string, field: string) => [...new Set([...col(c).values()].map((d) => d[field]))] as never
+  );
   vi.spyOn(pm, "delete").mockImplementation(async (c: string, id: string) => {
     col(c).delete(id);
   });
@@ -135,3 +141,14 @@ export function teardownBankingHarness(): void {
   SupplyAggregate._resetForTesting();
   StuffApi.clearAll();
 }
+
+
+export { asModule };
+
+/** The modules the reserve's doors name (money-sweep D7), for {@link asModule}. */
+export const DOOR_CALLERS = {
+  powerLedger: "/system/energy/idea/PowerLedger",
+  contractLogic: "/platform/idea/api/ContractLogic#ContractLogic",
+  overrideController: "/platform/idea/cmd/banking/reserve/ReserveOverrideController",
+  retireController: "/platform/idea/cmd/banking/reserve/ReserveRetireController",
+} as const;

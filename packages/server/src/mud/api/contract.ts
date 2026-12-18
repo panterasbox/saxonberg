@@ -39,6 +39,9 @@ import type {
   ClaimMode,
 } from "../lib/employment/ContractRecord";
 import type { ContractEvent } from "../lib/employment/ContractEvent";
+import type { Mml } from "./mml";
+import { Mixins } from "../lib/mixin";
+import { MixinApi } from "./mixin";
 import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { CallSecurity } from "../lib/security/decorators";
@@ -63,6 +66,14 @@ const LOGIC_PATH = "/platform/idea/api/contract";
  * A string, never an import: the kernel imports no pack.
  */
 const FromTheUtilitySettle = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
+/**
+ * Arrears are written by the utility's settle and by a shop that could not
+ * pay its supplier's terms (money-sweep #278) — the debtor's own book.
+ */
+const ArrearsWriters = SecurityPolicies.AnyOf(
+  FromTheUtilitySettle,
+  SecurityPolicies.FromMixin(Mixins.ConsignmentShelf),
+);
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/ContractLogic", import.meta.url),
 );
@@ -159,6 +170,24 @@ export class ContractApi {
 
   public static async abandon(contractId: string): Promise<AbandonResult> {
     return logic().abandon(contractId);
+  }
+
+  /**
+   * ⭐ The lapses owed to a claimant (standing D23, R-G2 — the court's
+   * owed-notice shape): each claim of theirs that ran past its deadline
+   * while they were away, worded once and marked told. Read at the door
+   * (`Avatar.enter`) for the arriving body's own identity.
+   */
+  @CallSecurity(
+    SecurityPolicies.FromMixin(Mixins.Citizen, {
+      where: (caller, _target, _method, args) => {
+        const body = caller as Stuff;
+        return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
+      },
+    }),
+  )
+  public static async owedNotices(identityPath: string): Promise<Mml[]> {
+    return logic().owedNotices(identityPath);
   }
 
   /**
@@ -306,13 +335,13 @@ export class ContractApi {
   }
 
   /**
-   * ⭐ Write ARREARS (power-utility D12): a utility bill the debtor's
-   * account could not cover — issuer the debtor, holder the utility,
+   * ⭐ Write ARREARS (power-utility D12): a utility bill — or a shop's
+   * supplier terms (money-sweep #278) — the debtor's account could not cover — issuer the debtor, holder the utility,
    * `origin` the premises extent; no rate, security or default horizon,
    * never a repayment share. An unpaid day adds to the open row for that
    * premises. Clearing is {@link recordRepayment}. Returns the row id.
    */
-  @CallSecurity(FromTheUtilitySettle)
+  @CallSecurity(ArrearsWriters)
   public static async writeArrears(spec: ArrearsSpec): Promise<string | null> {
     return logic().writeArrears(spec);
   }

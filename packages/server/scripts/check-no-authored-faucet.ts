@@ -27,7 +27,9 @@
  *       (tests excluded) that posts a `mint` or issues coin —
  *       `postTransaction("mint"`, `BankingApi.mint(`, `BankingApi.float(`,
  *       `issueCash(` / `issueCashImpl(` as a CALL, `seedFloatImpl(` as a
- *       call — attributed to its enclosing function, minus the allowlist.
+ *       call, and (money-sweep D7) `BankingApi.override(` /
+ *       `BankingApi.windowAdvance(` / `overrideImpl(` / `windowAdvanceImpl(`
+ *       as calls — attributed to its enclosing function, minus the allowlist.
  *
  * The allowlist is `file#function`, and it names exactly the sites the
  * requirements permit: the two rules (`reconcilePerpetualImpl`, the
@@ -74,6 +76,12 @@ export const FAUCET_ALLOWLIST: ReadonlySet<string> = new Set([
   "BankingLogic.ts#issueCashImpl",
   "BankingLogic.ts#issueCash",
   "BankingLogic.ts#mint",
+  // money-sweep D7 — the two doors' bodies, and each door's ONE caller
+  // (the Api gates the same caller at runtime).
+  "BankingLogic.ts#override",
+  "BankingLogic.ts#windowAdvance",
+  "ReserveOverrideController.ts#execute",
+  "ContractLogic.ts#issueLoanImpl",
 ]);
 
 export interface FaucetSite {
@@ -92,6 +100,12 @@ const CODE_PATTERNS: ReadonlyArray<RegExp> = [
   /(?<!function\s)(?<!async\s)\bissueCashImpl\(/,
   /\bBankingApi\.issueCash\(/,
   /(?<!function\s)(?<!async\s)\bseedFloatImpl\(/,
+  // ⭐ money-sweep D7: the override and the window are mints too, and a
+  // call to either from anywhere unlisted is a faucet nobody chose.
+  /\bBankingApi\.override\(/,
+  /\bBankingApi\.windowAdvance\(/,
+  /(?<!function\s)(?<!async\s)\boverrideImpl\(/,
+  /(?<!function\s)(?<!async\s)\bwindowAdvanceImpl\(/,
 ];
 
 /** The name of the function or method whose body contains `lineIndex` (nearest declaration above). */

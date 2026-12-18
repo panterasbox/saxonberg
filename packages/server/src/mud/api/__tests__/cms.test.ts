@@ -387,6 +387,9 @@ describe('CmsApi — content backend', () => {
   it('write denied by can() throws CmsError(denied)', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
     vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(false);
+    // A row with no single live instance is answered by the row's own
+    // title (money-sweep W8: a kind's row, e.g. coin) — deny that too.
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
     await expect(
       writeAt('content', '/cmstest/alpha', JSON.stringify({ hp: 1 }))
     ).rejects.toBeInstanceOf(CmsError);
@@ -719,12 +722,16 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     const renamed = `class: ${ZONE_CLASS}\ndata:\n  hp: 1\n`;
     vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
     vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(false);
+    // A row with no single live instance is titled by the row's own path
+    // (money-sweep W8) — deny that too.
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
     await expect(
       CmsApi.write('content', '/vtest/row', renamed, version, 'yaml')
     ).rejects.toMatchObject({ code: 'denied' });
     expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(LEAF_CLASS);
     // With title, the class is the author's to name.
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
     await CmsApi.write('content', '/vtest/row', renamed, version, 'yaml');
     expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(ZONE_CLASS);
   });

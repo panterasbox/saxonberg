@@ -336,12 +336,42 @@ build-client:
         - packages/client/**/*
         - packages/types/**/*
 
+# ⭐ Authorship from git (standing plan D28): the image carries no `.git`,
+# so the projection the game reads is generated here, from a full clone
+# (blame needs the whole history), and handed to `build-image` as an
+# artifact that `docker build`'s context picks up. The blame cache rides
+# the CI cache, so a release re-blames only the rows that changed.
+authorship:
+  extends: .node
+  stage: build
+  variables:
+    GIT_DEPTH: '0'
+  cache:
+    - key:
+        files:
+          - pnpm-lock.yaml
+      paths:
+        - .pnpm-store
+    - key: authorship-blame
+      paths:
+        - packages/server/.generated/authorship-cache.json
+  script:
+    - pnpm --filter @saxonberg/server gen:authorship
+  artifacts:
+    paths:
+      - packages/server/.generated/authorship.json
+    expire_in: 1 day
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^[0-9]{4}\.[0-9]{2}\.[0-9]+$/'
+
 # The self-hoster's image (live-ops ruling 5): built on a release tag only
 # (`2026.51.N`, which tag-release creates), stamped with the tagged commit
 # so the image names its version with no checkout inside it. Our own box
 # never runs it.
 build-image:
   stage: build
+  needs:
+    - authorship
   image: docker:27
   services:
     - docker:27-dind

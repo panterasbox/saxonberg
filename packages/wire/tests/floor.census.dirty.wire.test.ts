@@ -25,7 +25,7 @@
  *   - **C-b2** — `subject make`, `chat on`, join, post (a second player
  *     hears it only after `title readers <path> public`), history,
  *     anonymity, mute; `chat promote` of a group DM (its members read it);
- *   - **C-b3** — a new player posts on Help (`/platform/help`) and a
+ *   - **C-b3** — a new player posts on Help (`/world/saxonberg/post/channels/help`) and a
  *     moderator's act names it (`--in help`);
  *   - **C-b4** — `forum read standing-act` resolves the law's board at
  *     `/compact/legislature/floor/standing-act`;
@@ -409,7 +409,7 @@ suite('the floor census — the vote substrate (W1)', () => {
       liveMutes.push(Number(/Entry (\d+):/.exec(act.text)?.[1]));
       const refused = await say(fresh, 'chat help still here');
       expect(reasonOf(refused.r)).toBe('moderation-muted');
-      record.push('C-b3 green: a newcomer posted on /platform/help; the constable\'s mute named Help');
+      record.push('C-b3 green: a newcomer posted on Help (the Post\'s channel since standing W4); the constable\'s mute named Help');
     } finally {
       fresh.close();
     }

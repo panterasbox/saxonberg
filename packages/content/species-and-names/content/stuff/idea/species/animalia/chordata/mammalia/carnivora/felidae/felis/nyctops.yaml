@@ -1,0 +1,52 @@
+# Felis nyctops — catfolk (species W2; the binomial ruled G19): a furred,
+# tailed people, filed with the cats because that is the body. A person on
+# the biped plan. Promoted later (species-slate § The roster): its one idea
+# is the senses — night vision and scent — which arrive with the
+# promotion. This row ships the body only. No portrait yet (G13).
+extends: /stuff/idea/species/kind/hominid
+data:
+  binomial: Felis nyctops
+  commonNames: ["catfolk"]
+  # ── Size (species W2): lithe — girth √(58/1.72) = 5.81.
+  adultMass: 58
+  stature: 1.72
+  # ⭐ The body (species W2): a short coat of fur over all of it, and a tail.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso }
+    integument:
+      body.torso: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+      body.head: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+      body.arm.left: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+      body.arm.right: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+      body.leg.left: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+      body.leg.right: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+      body.tail: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.008, loft: 0.8 } }
+  vitalProfile:
+    coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
+    heartRate: { baseline: 80, survivableMin: 35, survivableMax: 230 }
+    respiratoryRate: { baseline: 18, survivableMin: 6, survivableMax: 44 }
+    bloodPressureSystolic: { baseline: 120, survivableMin: 70, survivableMax: 200 }
+    bloodPressureDiastolic: { baseline: 80, survivableMin: 40, survivableMax: 130 }
+    spo2: { baseline: 98, survivableMin: 70, survivableMax: 100 }
+    bloodVolume: { baseline: 4.2, survivableMin: 2.7, survivableMax: 4.2 }
+  # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
+  bloodGroups:
+    alleles: { A: 0.4, B: 0.35, O: 0.25 }
+  lifespanMax: 90
+  circadianBand: crepuscular
+  longDescription: >-
+    A lithe, light-footed figure in a short coat of tawny fur, with a
+    cat's broad-cheeked face, tall ears that turn to every sound, and a
+    tail that says rather more than its owner does.
+  # No bank of its own yet (the lineage build): the sylvan, blended with the common.
+  nameBanks: [/species-and-names/name-banks/sylvan, /species-and-names/name-banks/common]
+  facultyProfile: { depth: mid, serenity: mid, composure: high }
+  temperament:
+    - { disposition: curiosity, valence: 3 }
+    - { disposition: sociability, valence: -3 }
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: catfolk-figure, words: "a furred upright body with a cat's head and tail", detail: figure }

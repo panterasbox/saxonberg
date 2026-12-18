@@ -10,3 +10,8 @@ settings:
   # about +2.3 and spots a `subtle` hide a wolf (250°, +1) misses.
   - key: detection.watchWeight
     value: "6"
+
+  # Identification (species W5, G4): a kind is known by sight after this
+  # many game days on which you saw one closely.
+  - key: identification.familiarAfter
+    value: "3"

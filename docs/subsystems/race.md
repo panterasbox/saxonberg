@@ -9,9 +9,11 @@ biologically. It splits cleanly into:
   (Animalia, Plantae, Fungi, Constructa).
 - **BodyPlan** — the *anatomical layout* (unified `slots: SlotSpec[]`, locomotion modes,
   sensory ports) shared across many species.
-- **Species** — the *biological capability* attached to membership
-  in a species (binomial, lifespan, vision profile, sex-determination
-  system, reproductive mode).
+- **Species** — a kind of body: a base every species has (binomial,
+  lifespan, body plan, sex-determination system, reproductive mode) plus
+  the **capabilities** its **class** composes (personhood, a mind, the
+  senses, sleep, …) — the material pattern, § *The species
+  decomposition*.
 - **OrganismMixin** — runtime composition that says "this Stuff is a
   member of a Species."
 - **SexedMixin** — biological sex (orthogonal to `GenderedMixin`).
@@ -386,30 +388,41 @@ folder/leaf invariant. `ZoneApi.isSpatialZoneClass` returns false
 `Stuff.zone` reads `null` rather than pointing at its kingdom —
 kingdoms aren't spatial.
 
-A Clade has a `name`, a `rank` (`'kingdom'` … `'species'`), and a
-runtime-only `Set<Species>` of members. Members are populated as
-Species singletons load.
+A Clade has a `name`, a `rank` (`'kingdom'` … `'species'`), a runtime-only
+`Set<Species>` of members (populated as Species singletons load) and, since
+the species build (2026-12, D11), a **`parent`** — the rung above it, by path,
+a constituent (it loads with the Clade, so the chain up to the kingdom is
+resident whenever a species is). The four kingdoms have no parent. A Clade
+also composes `FieldMarkedMixin` (its **folk name** and **marks**, § *A
+creature is named to the rung you can tell*) and `VisibleMixin` (a rung's
+plate).
 
-**Sub-clade hierarchy is encoded in the template path itself**
-(`/stuff/idea/species/animalia/chordata/mammalia/.../sapiens`). Each path
-segment between the kingdom and the species leaf is a candidate
-sub-clade; v1 ships only the four kingdom-rank Clades. ⭐ Since idea-rows
-(2026-12) the folder **decides nothing**: a species' kingdom is its
-`kingdom` field, stated by its family kind (`kind/animal`, `kind/plant`,
-`kind/fungus`) and inherited, so a species filed outside the folders (the
-shade, the cat, the seven fish) is an animal all the same. The folders stay
-as the classification's names (the dossier's Classification row reads
-them).
+⭐ **The tree is the `parent` chain, never the folder.** A species names its
+nearest rung in `clade:` — a kingdom by default, stated by the family kinds
+(`kind/animate` · `kind/plant` · `kind/fungus`) and inherited; a family or
+genus where a row names one (the cat under `felidae`, the lambret under
+`procyonidae`). `Species.getKingdom()` walks `clade` → `parent` to the
+`rank: kingdom` rung. The folders stay as the classification's names (the
+dossier's Classification row reads them) and decide nothing, so a species
+filed outside them (the shade, the cat, the seven fish) sits in the tree all
+the same.
 
-The four v1 kingdoms:
+Rungs are authored only where something reads them (D16): the four
+kingdoms, the hominid rung, and the rungs between a kingdom and the
+everyday animals, the wolf, the lambret and the ringtail — ~20 rows in
+`species-and-names` at their Linnaean paths. A trade's species cites them by
+path.
 
-- `/stuff/idea/species/animalia` — Animalia
+The four kingdoms:
+
+- `/stuff/idea/species/animalia` — Animalia (*an animal*)
 - `/stuff/idea/species/plantae` — Plantae
-- `/stuff/idea/species/fungi` — Fungi (no v1 species)
+- `/stuff/idea/species/fungi` — Fungi
 - `/stuff/idea/species/constructa` — Constructa
 
-Per-Clade defaults (e.g. "all Hominidae default to body plan X") are
-deferred until a sub-clade lands and earns the inheritance machinery.
+⚠ A Clade is a **taxon**, never a bundle of defaults: a cat `extends:` the
+mammal **kind** (sleep hours, the five senses) and sits under the felid
+**rung**; neither tree stands in for the other (species plan C5).
 
 ---
 
@@ -519,27 +532,38 @@ sessile plan is the stand-in for organisms with no agency anatomy
 
 ## Species — capability
 
-`Species` is a singleton `Idea`. Carries:
+> ⭐⭐ **Decomposed 2026-12 (the species build, MR !889).** A species has exactly the
+> capabilities its kind of body has — the material decomposition's pattern (§ *Material
+> substrate*), copied whole. The base carries only what a plant, a fungus, an animal and a
+> construct can each state; everything else is a **capability** a **class** composes. History:
+> § *History* below; the design: [species-slate](../slates/world/species-slate.md) § *The
+> species decomposition*.
 
-- `binomial`, `commonNames`
+`Species` (`lib/species/Species.ts`) is a singleton `Idea`,
+`SingletonMixin(FieldMarkedMixin(VisibleMixin(Idea)))`. **Nothing instances
+the base** — no row names it (`lint:instanceable`); every species row's class
+is one in `platform/idea/species/`. The base carries:
+
+- `binomial`, `commonNames`, `variants`, `development`
 - `shortDescription`, `longDescription` (from `VisibleMixin`) — the
   species' generic appearance, themed per species; subsumed the former
   `defaultDescription`
-- `nameBanks` — the paths of `name-bank` documents that feed the char-gen name suggester
-  (`suggestName`/`rerollName`). See [char-gen.md](./char-gen.md).
-- `_bodyPlanPath`, `kingdom`, `_defaultMaterialPath` — cross-references to
-  BodyPlan, the kingdom Clade, Material. ⭐ `kingdom` is stated by the family
-  kinds (`kind/animal` · `kind/plant` · `kind/fungus`), never by a species
-  row; `isAnimate` reads it (idea-rows D8)
+- `folkName`, `marks` (from `FieldMarkedMixin`) — what a sense can read
+  of this node of the tree; § *A creature is named to the rung you can tell*
+- `_bodyPlanPath`, `clade`, `_defaultMaterialPath` — cross-references to
+  BodyPlan, the species' nearest rung (`Clade`), Material. ⭐ `clade` is a
+  kingdom by default, stated by the family kinds (`kind/animate` ·
+  `kind/plant` · `kind/fungus`); `getKingdom()` walks its parents and
+  `isAnimate` reads that (it replaced `kingdom`, species D11)
+- `body` — how this kind's body differs from its plan (`body:` deltas over
+  the body-module catalogue: a tail, horns, hooves, scales)
 - **`adultMass` (kg) + `stature` (m)** — the size pair, each `0` =
   *inherit the plan*. See § *Size* below. (`adultMass` absorbed the species'
   old `baseMass`, idea-rows D9; `baseMass` is the body plan's word.)
-- `thermalStrategy` — `endotherm` (default) or `ectotherm`; physiology, so
-  the species' (it was the body plan's — idea-rows D10)
 - `lifecycleStates` — the species' valid set
   (e.g. `['alive', 'dead', 'undead']`)
 - `sexDeterminationSystem`, `reproductiveMode`
-- `lifespanMin`, `lifespanMax`
+- `lifespanMin`, `lifespanMax`, `ageCurve`
 - ⭐⭐ `adultMass` — **what a grown one weighs, in kg**, and the number
   the body plan cannot give. `BodyPlan.baseMass` is a body-SHAPE default:
   every quadruped shares it, so it cannot tell a cow from a collie.
@@ -559,69 +583,177 @@ sessile plan is the stand-in for organisms with no agency anatomy
   arrive at a real mass by some route.
 - `circadianBand` — `diurnal · nocturnal · crepuscular · cathemeral ·
   aperiodic`: when the kind is active, read by the sleep pressure's drain
-  and by the rule that puts a body to sleep (`SleepHabit.phaseAt`).
-- ⭐ **How a kind sleeps** (organism-sleep, 2026-12) — `sleeps` (default
-  true; the construct and the shade say false), `sleepNeed` (hours a day),
-  `sleepBout` (hours one sleep lasts), `sleepsStanding`, `sleepDepth`
-  (`light` · `deep`) and `cover` (the words of what it beds down in),
-  read together through `Species.getSleepHabit()` → a `SleepHabit` value
-  (null when it does not sleep). Every one is optional and inherited: an
-  animal species row `extends:` one of seven abstract **kind** rows,
-  `/stuff/idea/species/kind/{mammal, hominid, bird, fish, amphibian,
-  arthropod, cetacean}`, which state the class defaults (`abstract: true`
-  rows of the `Species` class — no new class, no clade tier: a kind is
-  not under a kingdom folder and no body's `_speciesPath` names one). ⭐
-  Since idea-rows, mammal, bird, fish, amphibian and arthropod extend
-  `kind/animal`, which states the **kingdom**, the lifecycle, flesh and the
-  XY sex system; `kind/plant` and `kind/fungus` state theirs (D8). A species then states only what is
-  its own (the wolf: `sleepDepth: deep`, `cover: [bracken, den]`). A typo
-  throws at the setter. What the values mean, and the rule they feed:
-  [sleep.md § How a kind sleeps](./sleep.md).
-- `diet` (DietApi-deferred)
-- `visionProfile` — flat 3-scalar record consumed by `VisionModality`
-- **the combat vocabulary** (`@authorable`, the combat-hooks build):
-  `naturalAttacks` — a `NaturalAttackSpec[]` list (bite/claw/tail; per-
-  attack delivery channel + optional mass/length/reach profile hints,
-  rotated deterministically by beat; hint-less profiles derive from
-  `Species.getBaseMass()` (own, else the plan's), exactly neutral below
-  `combat.natural.largeBodyMassKg` so seeded bodies are byte-preserved,
-  "an ogre punches at ogre reach" above it) — and `affordedGambits` —
-  existing gambit keys a species affords bodily (a tail affords `sweep`;
-  bogus keys inert). See
-  [combat-hooks.md](./combat-hooks.md) § the species vocabulary. (The
-  legacy single `CombatantMixin.naturalAttackChannel` remains as the
-  byte-preserving fallback. A `shock`-innate species' creature class
-  composes `EnergizedMixin` **directly** — `innateMixins` conferral is
-  activation-gated and not a reliable carrier for the narrowing.)
+  and by the rule that puts a body to sleep (`SleepHabit.phaseAt`). On the
+  base because plants state it.
+- `pays`, `diet` (DietApi-deferred), `innateMixins` — the gated mixins a
+  member is born with (read typed by `MixinApi`, no longer duck-typed)
 
-The roster (`/stuff/idea/species/...`). The char-gen Wave 1 build expanded the
-`homo` genus to seven playable humanoid species; the species-expansion
-pass added **three more playable** (gnome, half-elf, orc) and **five
-NPC-first** casts (troll, ghoul, ogre, kobold, satyr). The species are
-now installed from the `@saxonberg/content-species-and-names` content
-pack (`content/lib/species/**`), not the kernel seed tree — see
-[content-packs.md](./content-packs.md).
+### ⭐⭐ The species decomposition — capabilities and classes
+
+**Capabilities** live in `lib/species/`, each a noun mixin with a `Mixins`
+constant and a `MixinApi.has<X>(species)` predicate:
+
+| capability | what composing it says | fields |
+|---|---|---|
+| `Personhood` | *one of these is a person* — the law's rules about persons apply (terms and consent, the crime rule, defeat not cull, never slaughtered or butchered, no death of old age). ⛔ Not a moral grade. | `nameBanks` (+ `suggestName`/`rerollName`), `facultyProfile` |
+| `Sentience` | *one of these can suffer* — a **marker**, no field (`Edibility`'s precedent). Read by the species page. | — |
+| `Mind` | *it has a mind* | `mind` (the body states that feed it — `[]` for a construct or a shade), `temperament` (§ *A species temperament*) |
+| `Senses` | *what it perceives, channel by channel* | `senses` — a map `vision · hearing · smell · touch · taste` → profile; a channel is present by being a key, an empty profile is the human default, absent is absent per channel; the map inherits **by key** ([senses.md](./senses.md)) |
+| `Sleep` | *it sleeps* | `sleepNeed`, `sleepBout`, `sleepsStanding`, `sleepDepth`, `cover` → `getSleepHabit()` ([sleep.md](./sleep.md)) |
+| `Tractability` | *it can be handled, asked and fed* (the kind's dials; `lib/husbandry/Handling` is the body's state) | `handlingRange`, `biddability`, `feedingStyle` |
+| `Habitat` | *it lives in a water* | `habitat`, `habitatByStage` (§ *Habitat*) |
+| `Physiology` | *a living body that runs* | `vitalProfile`, blood (`bloodGroups`), `thermalStrategy`, `moultEveryDays`, `smells` (what a living body of it gives off) |
+| `Phenology` | *a body on a schedule* | `breeding`, `phenology` |
+| `NaturalWeapons` | *it fights with its body* | `naturalAttacks`, `affordedGambits` |
+| `Gait` | *it moves in its own way* | `movementVerbs` (`{ walk: slithers }`) |
+| `FieldMarked` (the twelfth; on the base and `Clade`) | *this node can be told by something* | `folkName`, `marks` |
+
+**Classes** say what the creature is, each header naming what it composes:
+
+| class | composes | rows |
+|---|---|---|
+| `Fauna` (abstract, `lib/species/`) | Senses, Sleep, Physiology, Phenology, NaturalWeapons, Gait | — |
+| `Insect` | Fauna + Tractability | bee, silkworm (`kind/insect`) |
+| `Animal` | Fauna + Mind, Sentience | the wolf, the cricket, every wild kind; the six mind feeds are its initializer |
+| `Domesticate` | Animal + Tractability | cat, dog, horses, cattle, goat, sheep, hen, hog, canary, the lambret |
+| `AquaticAnimal` | Animal + Habitat, Tractability | the fish, the shore crab, the whale, the bullfrog |
+| `Person` | Animal + Personhood | the peoples (`kind/hominid`) |
+| `ConstructedPerson` | base + Personhood, Sentience, Mind, Senses (vision, hearing, touch), Gait | the constructed people |
+| `Spirit` | base + Personhood, Sentience, Mind, Senses (vision, hearing) | the shade (`kind/animate`, not sapiens) |
+| `Plant`, `Fungus` | the base, no capability | every crop, tree, herb; the yeasts, the mushroom |
+
+The kind rows name the class (`kind/animate` → `Animal` with the kingdom,
+the lifecycle, flesh and XY; `kind/animal` extends it adding the five sense
+channels; `kind/hominid` → `Person`; `kind/insect` → `Insect`); a row may
+name a subclass of its kind's.
+
+⛔ **Consumers ask capabilities, never classes**: `MixinApi.hasSleep(species)`
+before reading a sleep habit, never whether it is an `Animal`, and never sort
+species by folder. ⛔ **Absent is absent**: no row authors `sleeps: false`,
+`mind: none`, `sentient: false` or a sense channel set to `none` — a kind
+without the capability does not compose it. The retired flags: `sentient`
+(→ `Personhood`; every reader meant personhood, none meant suffering),
+`sleeps` (→ `Sleep`), `mind: none` (→ `Mind`), `kingdom` (→ `clade`),
+`visionProfile` / `olfactoryProfile` / `palate` (→ the `senses` map).
+
+⭐ **A body answers `isPerson()`** (`OrganismMixin`): `hasPersonhood` of its
+species, and **true when the body cites a species that is not resident** (fail
+closed — § *The species loads WITH the body*). A consumer holding a body asks
+the body; one holding a species asks `MixinApi.hasPersonhood(species)`.
+`SpeciesApi.isSentient` is deleted; `AccountabilityEvent.sentient` is
+`person`.
+
+**`lint:species-classes`** (the `lint:material-classes` shape, five arms):
+(a) no production import of a species class except to extend it and no
+`/idea/species/<folder>/` prefix sorting — 0; (b) no row key its class does not
+declare — 0; (c) no authored not-applicable sentinel — 0 (an empty profile on a
+present channel, `hearing: {}`, is not one); (d) composed-but-unauthored
+capability fields — a ratchet (484 at merge; the base's own mixins are derived
+out of the count); (e) non-person body rows whose `shortDescription` names their
+species — a ratchet (25), falling only as rows are reworded.
+
+### ⭐ A species temperament
+
+`Mind.temperament` is the leanings a kind's members start or rest at, in the
+shipped `ClaimSeed` shape (an axis and a signed valence). What it **means**
+falls out of the other capability, never a flag: a kind **without**
+`Personhood` *rests* there (each body's trait position decays back to it — every
+minded animal row, ±30, a breed's leaning named at rest); a people's is a light
+**seed** (±3) written once as `claim` rows into a new person's ledger, fading like
+any evidence. See [trait.md](./trait.md) § *A kind's temperament*.
+
+### ⭐⭐ A creature is named to the rung you can tell
+
+What a viewer calls a creature is the **deepest rung of the tree they can tell
+it to**, worked per viewer inside `describeFor` (the rung read,
+`OrganismMixin.rungFor(viewer)` → `RecognitionLogic`; the naming ladder's
+`kindPhrase` hook). In order:
+
+1. the existing gates — no viewer; cannot perceive → its floor (*some small
+   animal*, never *someone* for an animal); masked → baseline;
+2. **told wins** — a recognition record whose `believedKind` names a kind
+   (true or not);
+3. walk species → clade → parent, **deepest first**, and stop at the first
+   node the viewer perceives one of the node's **own** marks of now (its
+   `sense`, for vision its `detail` against the light; a node with no marks is
+   its look, vision at `detail`) **and** either knows (the realm's
+   `known-by-sight` list, or three encounters on different game days —
+   `identification.familiarAfter`) or has the natural-history band the mark
+   asks (`FieldMark.skill`);
+4. **mistaken**, derivably — stopped above the species at rung A, and the
+   viewer knows exactly one species under A whose every checkable mark the
+   target shows: it names that one;
+5. the floor — the kingdom's folk name, with a size word by mass (**tiny** <
+   1 kg · **small** < 20 kg · none to 200 kg · **large** to 1 t · **huge**
+   beyond).
+
+A rung with no folk name is passed over; a tree whose kingdom names no folk
+name (plants, fungi, constructs) is not read (named as before). A named animal
+reads `Name, <rung>` (*Pilot, something like a cat*) — names stay public
+([pets.md](./pets.md)). A person's authored description still outranks the
+species word, and an authored description on an animal shows as written (G1b;
+`lint:species-classes` (e) counts the leaks). The read is memoized per **frame**
+(one message rendered for one viewer).
+
+`known-by-sight` is a document kind (`/stuff/kinds/known-by-sight`); the realm's
+row (`/species-and-names/known-by-sight/realm`) lists every animal and crop with
+a species row plus the eighteen peoples. A culture's own list is lineage's.
+What `look` writes (`BeliefStoreMixin.noteSeen`, run in `PerceptionApi.observe`):
+an encounter per kind seen at `detail`, and — for a kind the viewer does not
+know by sight — one `natural-history` exercise (the mark's band when read by
+skill, `trivial` otherwise), at most once a game day per kind
+([advancement.md](./advancement.md)). Telling is `point <creature>` (a
+`told` record with `believedKind`); see [belief.md](./belief.md). Marking
+is `label`: `LabelledMixin` composes on every Thing (it was garments, plants
+and five arcana classes), and **a label replaces the name** — a labelled
+bush reads *rose* (G9).
+
+The projection carries the read to the client: a body with no illustration of
+its own projects a `rung` descriptor (`{ folkName, node, page? }`), and the card
+shows a chip that opens the nearest wiki page at or above the rung
+([media.md](./media.md), [wiki.md](./wiki.md)).
+
+The roster (`/stuff/idea/species/...`), installed from the
+`@saxonberg/content-species-and-names` content pack — see
+[content-packs.md](./content-packs.md). ⭐ **Eighteen peoples, eight
+playable** (species build, 2026-12): the playable list is
+`config/char-gen.yaml`'s roster — human, elf, dwarf, halfling, gnome, orc,
+tiefling, troll ([char-gen.md](./char-gen.md)). The half species are retired
+(`semiorcus`, `semieldarinus` — no hybrids as species rows); the elf, dwarf and
+halfling binomials were renamed off Tolkien's words (*longaevus*, *robustus*,
+*parvus*); the tutor-bot folded into the constructed people. The other ten —
+ghoul, ogre, kobold, satyr, sensitivus (the attuned-born), dragonborn,
+lizardfolk, catfolk, centaur, the constructed people — have rows, sizes and
+anatomy and **no mechanics of their own** until promoted
+([species-slate](../slates/world/species-slate.md) § *Two pools and a
+ratchet*).
+
+The combat vocabulary (`naturalAttacks`, `affordedGambits`) is now
+`NaturalWeapons`'; its meaning is unchanged —
+[combat-hooks.md](./combat-hooks.md) § the species vocabulary.
 
 | Path | Body plan | Kingdom | Notes |
 |---|---|---|---|
 | `animalia/.../homo/sapiens` | biped | Animalia | Human reference. |
-| `animalia/.../homo/khazadicus` | biped | Animalia | Dwarf — scotopic-shifted vision, 400-yr lifespan. |
-| `animalia/.../homo/draconicus` | biped | Animalia | Dragonborn (char-gen). |
-| `animalia/.../homo/eldarinus` | biped | Animalia | Elf (char-gen). |
-| `animalia/.../homo/infernalis` | biped | Animalia | Tiefling (char-gen). |
-| `animalia/.../homo/periannath` | biped | Animalia | Halfling (char-gen). |
-| `animalia/.../homo/semiorcus` | biped | Animalia | Half-orc (char-gen). |
+| `animalia/.../homo/robustus` | biped | Animalia | Dwarf (char-gen) — scotopic-shifted vision, 400-yr lifespan. |
+| `animalia/.../homo/draconicus` | biped | Animalia | Dragonborn (promoted later) — scales and a tail. |
+| `animalia/.../homo/longaevus` | biped | Animalia | Elf (char-gen). |
+| `animalia/.../homo/infernalis` | biped | Animalia | Tiefling (char-gen) — horns and a tail. |
+| `animalia/.../homo/parvus` | biped | Animalia | Halfling (char-gen). |
 | `animalia/.../homo/gnomus` | biped | Animalia | Gnome (char-gen) — small/wiry tinker-folk, low-light, ~350-yr; `gnomish` names. |
-| `animalia/.../homo/semieldarinus` | biped | Animalia | Half-elf (char-gen) — mild low-light, ~180-yr; `elvish`+`common` names. |
 | `animalia/.../homo/orcus` | biped | Animalia | Orc (char-gen) — broad, keen-nosed, short-lived ~60-yr; `orcish` names. |
-| `animalia/.../homo/trollius` | biped | Animalia | Troll (NPC-first) — big/rooted, sun-shy low-light, ~300-yr; the "brute" framing is slander, not biology. Katie's cast. |
+| `animalia/.../homo/trollius` | biped | Animalia | Troll (char-gen; 145 kg, 2.2 m) — big/rooted, sun-shy low-light, ~300-yr; the "brute" framing is slander, not biology. Katie's cast. |
 | `animalia/.../homo/ghulius` | biped | Animalia | Ghoul (NPC-first) — living people, runs cool, keen nose, `lifecycleStates: alive/dead` (the undead framing is slander). Dr. Vance's cast. |
 | `animalia/.../homo/ogrus` | biped | Animalia | Ogre (NPC-first) — enormous, slow, gentle heavy; the "dumb brute" framing is persona, not law. |
-| `animalia/.../homo/koboldus` | biped | Animalia | Kobold (NPC-first) — small, scaled, draconic-kin, nocturnal, runs cool. |
-| `animalia/.../homo/satyrus` | biped | Animalia | Satyr (NPC-first) — pastoral hedonist/reveler (bar texture), ~200-yr; `sylvan` names. |
+| `animalia/.../homo/koboldus` | biped | Animalia | Kobold (NPC-first) — small (18 kg, 0.9 m), scaled and tailed, draconic-kin, nocturnal, runs cool. |
+| `animalia/.../homo/satyrus` | biped | Animalia | Satyr (NPC-first) — pastoral hedonist/reveler (bar texture), ~200-yr; horns, hooves and shaggy legs; `sylvan` names. |
+| `animalia/.../sauridae/saurus/apricus` | biped | Animalia | Lizardfolk (promoted later) — scales and a heavy tail; the ectotherm arrives with the promotion. |
+| `animalia/.../felidae/felis/nyctops` | biped | Animalia | Catfolk (promoted later) — fur and a tail; night vision and scent arrive with the promotion. |
+| `animalia/.../equidae/hippanthropus` | biped (its own plan at promotion) | Animalia | Centaur (promoted later) — hooves and a tail, a horse's mass. |
 | `animalia/.../lithobates/catesbeianus` | quadruped | Animalia | American bullfrog — non-mammal entry. |
+| `ringtail` · `lambret` (species root, `clade:` procyonidae) | quadruped | Animalia | *Bassariscus* and its glowing domestic cousin — the pair the *mistaken* read is demonstrated on; both read *something like a cat* to a stranger. Pilot (the lounge's) is a lambret. |
 | `plantae/.../spathiphyllum/wallisii` | sessile | Plantae | Peace lily; monoecious. |
-| `constructa/metallica/tutor-bot/mk-iv` | biped | Constructa | Robot — `lifecycleStates: powered/unpowered/destroyed`, `sexDeterminationSystem: 'none'`. |
+| `constructa/constructa/sapiens` | biped | Constructa | The constructed people (the tutor-bot folded in) — `lifecycleStates: powered/unpowered/destroyed`, `sexDeterminationSystem: 'none'`; sees, hears, feels; no sleep. |
 
 ### Why the roster is cast by persona
 
@@ -654,41 +786,39 @@ swerve before it goes predictable. Source: `species-expansion-slate`.
 
 ### What a kind of body smells of, and how it tastes
 
-`Species.smells` is what a living body of this kind gives off ([senses.md](./senses.md#one-smell-source-air-nose)):
-OU of one kilogram, null on plants. `Species.palate` is optional: `spread` multiplies how far
+`Physiology.smells` is what a living body of this kind gives off ([senses.md](./senses.md#one-smell-source-air-nose)):
+OU of one kilogram; a plant composes no `Physiology` and gives off none. The palate is the `taste`
+channel's profile in the `senses` map (it was `Species.palate`): `spread` multiplies how far
 apart its people are born, and `curves` gives any word its own hedonic curve, which is how a
 realm authors a species with different tastes ([metabolism.md](./metabolism.md)).
 
-### Why species differ without ranking
+### Why species differ — diversity, not fairness
 
-The rule every species difference is judged by — the one the size pair
-(*paid for*), the no-lifespan-clock decision and the *worse-than-a-real-
-weapon* natural attack already obey: **difference that COSTS is
-character; difference that RANKS is essentialism.** Correlation was
-never the hazard; hierarchy is. The defence against essentialism is
-therefore not sameness but **incomparability** — *can work underwater*
-and *can work in the cold* cannot be ranked against each other, so the
-design leans harder into difference, not softer, provided the
-differences share no scale. The quality criterion: **a good species
-difference changes WHERE YOU CAN GO and WHO YOU NEED — never how hard
-you hit** (*possible-not-optimal*, applied to species); the best ones
-create interdependence — a reason to need someone not like you — and
-some make you need your own kind, and a world with both has real
-communities *and* real cosmopolitanism, which is what stops either
-being the message. Prejudice lives in the beholder: regard is
-per-viewer, so bigotry is authored into specific NPCs and localities
-and is a fact about the bigot; **a species with a low-reputation stat
-would be the game asserting the prejudice is warranted.** Refuse, for
-the same reason: stat modifiers (one scale, therefore a ranking);
-culture as biology (*naturally greedy / warlike* — the genuinely racist
-note); ⭐ a species being BEST at a job (*if a species is optimal for a
-role, species becomes class* — the moment a guild wants a particular
-species, the thing argued against has been built; a SYNERGY is a
-tendency, a CLASS is a prerequisite — water-breathers over-represented
-among divers is fine, a job a non-ideal species *cannot* do is not);
-and long lifespans as a player mechanic (§ *DECIDED — curves without
-lifespans*). Source: `species-slate` § The governing rules · § What to
-refuse.
+⭐ **Rewritten 2026-12-13** (the owner: *"yeah rewrite it that way"*), reconciling the earlier *"without ranking"* rule with
+the owner's 2026-11-17 direction: *"I'm okay with some asymmetry … I don't really care if some are 'worse' than others"*, and
+*"a certain body mass will probably give some species a real advantage … for tasks that require strength or reach."*
+
+**Difference comes from the physics, never from a modifier.** A species differs only by its body — mass, organs, senses,
+metabolism, what it can breathe — and the world's physics turns that body into consequences. So **a species can be better at a
+task** (a troll lifts more, a catfolk sees in the dark) because the body is better at it, **and pays for it elsewhere** (the troll
+eats more, fits worse, pays a higher fare). Nobody balances them: **diversity, not fairness.**
+
+The best differences still create interdependence — a reason to need someone not like you — and some make you need your own kind;
+a world with both has real communities *and* real cosmopolitanism. Prejudice lives in the beholder: regard is per-viewer, so
+bigotry is authored into specific NPCs and localities and is a fact about the bigot.
+
+**Still refused:**
+- **an authored bonus** — a stat modifier is one scale, therefore a ranking;
+- **personality as biology** (*naturally greedy / warlike*) — temperament is a fading seed for persons, never a law
+  ([species-slate](../slates/world/species-slate.md) § *Species temperament*);
+- **a reputation stat** — it would be the game asserting the prejudice is warranted;
+- ⭐ **a task closed to a species because of what it is**, unless the body truly cannot do it — a synergy is a tendency, never a
+  prerequisite (water-breathers over-represented among divers is fine; a guild that admits only one people is the bigot's, not the
+  world's);
+- **long lifespans as a player mechanic** (§ *DECIDED — curves without lifespans*).
+
+*Superseded:* *"never how hard you hit"* (mass already lands a harder fist) and the refusal of *a species being best at a job*.
+Source: [species-slate](../slates/world/species-slate.md) § The governing rules · § The roster.
 
 ---
 
@@ -773,7 +903,7 @@ changing only `getMass()`.
 
 ### ⭐ Habitat — what a species needs of a water (fishing A2/B8, 2026-09)
 
-`Species.habitat` (`Habitat`): `tolerances` over the closed
+`HabitatMixin.habitat` (`Habitat`; composed by `AquaticAnimal`): `tolerances` over the closed
 `WATER_PARAMETERS` vocabulary (each a `Tolerance {min?, max?, margin?}`),
 `seasons?`, `role` (`bait · forage · predator · apex`), `abundance`
 (individuals per km of reach at a perfect fit), `fightRating`, and
@@ -782,7 +912,7 @@ anywhere). `fitIn(state, season?) → {fit, limiting}` is **Liebig's
 minimum**: each authored tolerance is a factor in `0..1`, the season `0/1`,
 the fit their minimum, and the limiter is NAMED — which is the whole
 pedagogy of the water read. Unauthored = factor 1 (soil's rule); a null
-habitat = 0. ⚠ `feedsAt` is a habitat fact, deliberately not the pet
+habitat = 0 (a species without `Habitat` lives in no water). ⚠ `feedsAt` is a habitat fact, deliberately not the pet
 `feedingStyle` rung (how an animal takes food from a PERSON); the carp
 authors both. `'surface'` was added to `FEEDING_STYLES` for the same carp.
 The fishery record that derives a reach's population from this is the
@@ -802,12 +932,14 @@ Species, with biological state." The mixin carries:
 ### ⭐⭐ The species loads WITH the body (the scan sweep, 2026-10-14)
 
 `_speciesPath` is declared `ref: 'identity:constituent'`, and so are a
-species' own `_bodyPlanPath`, `kingdom` and `_defaultMaterialPath`:
+species' own `_bodyPlanPath`, `clade` and `_defaultMaterialPath` (and a
+Clade's `parent`):
 the `TemplateApplier` loads each before the field is set — on mint,
 go-live and restore — so `getSpecies()` (a synchronous registry read)
 never meets a cold row and no species is booted. ⚠ The belt:
-`SpeciesApi.isSentient` **fails closed** — a body that cites a species
-whose row is not resident answers SENTIENT (consent, blame, no cull). It
+`OrganismMixin.isPerson()` **fails closed** — a body that cites a species
+whose row is not resident answers PERSON (consent, blame, no cull). It
+was `SpeciesApi.isSentient` until the species build (2026-12). It
 answered false until the sweep, which let a collie be butchered on a cold
 world. It reads the CITED path through `getSpeciesPath()` — the row the
 body names whether or not it is resident — beside `getSpecies()`, which
@@ -902,8 +1034,8 @@ more caution than soil.
 ### ⭐ DECIDED — curves without lifespans, for PERSONS
 
 `ageCurve` is live: it gives life stages, and a life stage may confer
-ability. **`lifespanMin` / `lifespanMax` do not bite for anything
-sentient.** No person dies of old age.
+ability. **`lifespanMin` / `lifespanMax` do not bite for a person**
+(a species with `Personhood`). No person dies of old age.
 
 That is a decision, not an omission, and it should not be quietly
 "finished" by a later build wiring `lifespanMax` into mortality for
@@ -915,12 +1047,12 @@ is a succession problem nobody has solved. **Ability from age, yes; death
 from age, not for persons.**
 
 ⚠⚠ **Amended by the pets build (2026-09-16, MR !257): it bites for
-NON-SENTIENT animals.** `OrganismMixin.reconcileSenescence()` calls
+animals that are not persons.** `OrganismMixin.reconcileSenescence()` calls
 `ConditionApi.die(host, 'old age')` when three things hold — the body
-reads the new `senescent` life stage, its species is **not** sentient,
-and it is past `lifespanMax`.
+reads the new `senescent` life stage, it is **not** a person
+(`isPerson()`), and it is past `lifespanMax`.
 
-⭐ The reservation above is untouched by that, and the sentience test is
+⭐ The reservation above is untouched by that, and the personhood test is
 exactly why. What this section reserved is the **succession problem**:
 offices, titles, contracts, a chronicle, and who answers for them when
 the holder dies. *None of that is a question about a cat.* So a companion
@@ -930,7 +1062,7 @@ anyone remembering to check.
 
 ⚠ Two further guards, both asserted: a body with an `Interactive` reads
 `getLifeStage() === null`, so a **played** body is excluded before the
-sentience test is reached; and nothing drives the reconcile on a
+personhood test is reached; and nothing drives the reconcile on a
 schedule — it rides a beat the host already runs (the `feeds` brain), so
 an animal nothing is paying attention to does not age out.
 
@@ -959,7 +1091,9 @@ through the kinds) and has a live getter, but nothing validates
 `_parentCladePath`, is resolved: idea-rows (2026-12) retired it for
 `kingdom`, stated on the family kinds and READ — `getKingdom` used to walk
 the template path, which left eleven species filed outside the taxonomy
-folders (the shade, the cat, the fish) with no kingdom and not animate.
+folders (the shade, the cat, the fish) with no kingdom and not animate. The
+species build then replaced `kingdom` with `clade` (a species' nearest rung;
+`getKingdom` walks its parents).
 
 `OrganismMixin` is composed:
 
@@ -1012,8 +1146,8 @@ clears the value.
 
 The single entry point for "what is this Organism, biologically?":
 
-- `getKingdom(o)` — the Clade the species' `kingdom` names (inherited from
-  its family kind; idea-rows D8), or `null`.
+- `getKingdom(o)` — the kingdom Clade at the root of the species' `clade`
+  chain (stated on its family kind, inherited), or `null`.
 - `isAnimate(o)` — the load-bearing predicate. Composes kingdom +
   lifecycle state per the slate's table:
 
@@ -1104,7 +1238,7 @@ Future verb-level validators (`requires-mobile`, `requires-vocal`,
 ## Cross-references
 
 Race-build cross-references (`OrganismMixin._speciesPath`,
-`Species._bodyPlanPath`, `Species.kingdom`,
+`Species._bodyPlanPath`, `Species.clade`, `Clade.parent`,
 `Species._defaultMaterialPath`, `TangibleMixin._materialPath`) all
 follow the same locked shape:
 
@@ -1136,6 +1270,42 @@ replacement of singletons.
   so authoring decisions about atmosphere tags can already account
   for it.
 
+### Deferred by the species build (2026-12)
+
+Each attaches to a capability or a row that now exists:
+
+- **`Binding`** (what pays for a creature's magic) →
+  [bestiary-slate](../slates/world/bestiary-slate.md) § 18a; `pays` sits on the
+  base, ready to move.
+- **What a constructed person suffers** →
+  [species-slate](../slates/world/species-slate.md) § *A constructed person
+  suffers*; attaches as fields on `Sentience` (today a marker).
+- **The promoted eight's mechanics** (dragonborn, lizardfolk, catfolk,
+  centaur, …) → species-slate § *Two pools and a ratchet*; each is a capability
+  value or a new capability on a row that already exists.
+- **Familiarity by culture** → [lineage-slate](../slates/society/lineage-slate.md):
+  more `known-by-sight` rows, chosen by the knower's culture.
+- **Trades reading their own kinds** (stockmanship for breeds, fishing for
+  fish; G10) → a `discipline` on a `FieldMark` (species-slate § *Identifying a
+  creature*).
+- **Marks for the trade packs' species** → each trade, as its rows are next
+  touched; `lint:species-classes` (d) counts the gap.
+- **Splitting natural history** → three Discipline rows that `specialize` it.
+- **Image prompt composition, pens, commissioning** → go-live #5 over
+  `ImageRecipe` ([media.md](./media.md)).
+- **Fault lines** (for api-normalization-slate Part 8): `SpeciesApi` keeps
+  `preloadAnatomy` (18 callers) though a species is a constituent that loads
+  with its body; `IdentifiableMixin` (an item's hidden type) stands beside the
+  creature rung read — both write the `IDENTIFICATION` realm and render through
+  `recognitionOf`; `RecognitionLogic` now holds two concerns (who, and what
+  kind) in one ungated singleton.
+- ⚠ **Findings left open:** outside a render frame (chips, keyword matching
+  call `describeFor` one at a time) the rung read costs ≈ +40–65 % for animals
+  and ≈ 6× for unfamiliar creatures — the look-alike scan resolves the realm's
+  list per read. A wolf downed by its wounds (not a poise-contest down) ends at
+  incapacitation, not the cull — `handleDown` is the only cull path, as on
+  master ([combat.md](./combat.md)).
+
 ## See also
 
 - [templates.md](./templates.md) — folder/leaf invariant, the
@@ -1145,8 +1315,8 @@ replacement of singletons.
 - [biome.md](./biome.md) — atmospheric substrate + outward-walking
   chain resolver. Material's prefix-walk shape is the direct prior
   art that `AtmosphericMixin`'s detail walk mirrors.
-- [perception.md](./perception.md) — viewer-aware queries; species
-  visionProfile feeds `VisionModality`.
+- [perception.md](./perception.md) — viewer-aware queries; the species'
+  `vision` profile (the `senses` map) feeds `VisionModality`.
 - [mixins.md](./mixins.md) — composition mechanics for the new
   mixins.
 - [quantities.md](./quantities.md) — `Quantity<U>` substrate;
@@ -1261,6 +1431,43 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   constants became authored row fields; `findByElement` was retired. In
   its review (W10) `all()` / `findByTag()` became async and load the
   roster themselves; the roster is deliberately not a boot `needs`.
+
+- **2026-12 — the species decomposition (MR !889, `a8316850e0..afe4615ce5`).** `Species` had grown
+  to ~45 fields in one class (`platform/idea/species/Species.ts`, 2,195 lines), with `sentient`,
+  `sleeps: false` and `mind: none` as "not applicable" sentinels. The build copied the material
+  pattern whole: the base to `lib/species/Species`, eleven capability mixins + `FieldMarked`, nine
+  classes (§ *The species decomposition*), all 97 rows in 14 packs re-classed in one commit (W1,
+  proved by a 47-key golden over every concrete row), and `lint:species-classes`. On that footing:
+  the launch roster (eight playable, the half species retired, three binomials renamed, four new
+  peoples, sizes and anatomy for six), hearing and touch as a kind's profiles, a species
+  temperament, the rung read and the living tree (`Clade.parent`, folk names, marks,
+  `known-by-sight`), telling (`point`) and introductions (`AcquaintanceMixin`, the channel
+  introduction), and the image genealogy's data half (`MediaAsset.depicts` / `recipe`).
+
+### The decisions the build made (!889)
+
+- **`sentient` meant personhood everywhere.** Seventeen readers (terms, consent, the crime row,
+  cull vs defeat, slaughter, butchery, senescence, the felt word) — none meant suffering. So
+  `Personhood` replaces it and `Sentience` ships as a marker with one reader (the species page).
+- **One `Senses`, not five mixins** (owner, *"12 is fine"*): a map keyed by channel, inherited by
+  key; `kind/animate` (the kingdom, lifecycle, flesh, XY) was split out of `kind/animal` so the
+  shade could have vision and hearing without inheriting five channels it cannot drop.
+- **Temperament lives in `Mind`, not its own capability**, and one trait mixin
+  (`DispositionedMixin`) moved from `Character` to `Actor` — an animal has a trait position.
+- **No capability moved a level** when W1 re-measured the real rows; the animal's six mind feeds
+  became the `Animal` class's initializer (the `Mind` default is `[]`), `breeding` went to
+  `Phenology`, `circadianBand` stayed on the base (plants state it).
+- **Plants used to answer `sleeps: true`** with a sleep habit (85 of 87 rows); `Plant` composes no
+  `Sleep` — a listed retirement, not a reproduction.
+- **The rung read lives on the organism** (owner review): `rungFor` is `OrganismMixin`'s; `Stuff`'s
+  naming ladder has two `@hook`s (`kindPhrase`, `unnamedPhrase`) and no species word
+  ([presentation.md](./presentation.md)).
+- **Natural history counts the attempt** (owner, 2026-12-16): a look at an unfamiliar kind
+  exercises it at `trivial` when no mark was read by skill — otherwise an untrained viewer could
+  never start the Discipline.
+- **Gate (d) at 484, not lower**: the lambret's and ringtail's honest values ARE the engine
+  defaults, and stating them is a `lint:row-repeats` dead line — the two gates contradict there
+  (owner ruling).
 
 ## One sex table (row-folders, 2026-12)
 

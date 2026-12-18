@@ -1,8 +1,9 @@
 /**
- * EmoteController — free-form `emote <text>` ONLY. Catalog emotes
- * (`wave iffy`, `:wave iffy`, `;wave iffy`) dispatch inline from
- * `CommandGiver._runChain`'s unknown-verb branch — they have no
- * controller, no YAML, and no synthesized model.
+ * EmoteController — free-form `emote <text>` ONLY (and `:text`, which the
+ * parser reads as `emote text`). Catalog emotes (`;wave iffy`, `emote
+ * ;wave iffy`) dispatch from `CommandGiver._runCatalogEmote` by their
+ * sigil, before any verb is matched — they have no controller, no YAML,
+ * and no synthesized model. A bare word is never an emote.
  *
  * Calls `speaker.emoteFree(text)`; SoulMixin handles rendering +
  * Scene composition + send. Same in-room shape as `VocalMixin.say`.

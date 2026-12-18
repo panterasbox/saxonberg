@@ -84,7 +84,7 @@ describe('ForumsApi.lightBoard', () => {
 
   it('a subject with no forum lit is no board', async () => {
     const reader = makeActor();
-    kit.subject('/platform/help', ['open-chat']);
+    kit.subject('/test/help', ['open-chat']);
     const named = await TestHarnessApi.actAs(reader, () => ForumsApi.resolveBoard(reader, 'help'));
     expect(named).toEqual({ ok: false, reason: 'forum-no-board', facts: { word: 'help' } });
   });

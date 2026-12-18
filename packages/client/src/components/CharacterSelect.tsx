@@ -591,9 +591,14 @@ function lastSeenLabel(entry: CharGenRosterEntry): string {
  * reason — NOT a zero. A zero says "we measured, and it is nothing";
  * the truth is that nothing has been measured.
  */
-function playFigure(entry: CharGenRosterEntry): FigureState {
+function playFigure(entry: CharGenRosterEntry, compact: boolean): FigureState {
   if (entry.playStanding) {
     return { state: "live", value: entry.playStanding };
+  }
+  // ⭐ Play is the account's (standing W1), carried on the Compact
+  // character's entry only.
+  if (!compact) {
+    return { state: "empty", reason: "your account's Play is shown on your Compact character" };
   }
   return entry.lastSeen === undefined
     ? { state: "empty", reason: "never taken out" }
@@ -761,6 +766,7 @@ function CharacterDetail({
   // arrival D4) — the one builder makes the preview and the send alike.
   const listing = useStore((s) => s.front?.show ?? null);
   const closed = useStore((s) => s.playerClosed);
+  const compactPlayerId = useStore((s) => s.compactPlayerId);
   const enterCmd = `play ${entry.playerId}${watchSuffix(arrivalWatching(listing, closed))}`;
   return (
     <Panel data-testid="roster-detail">
@@ -831,7 +837,7 @@ function CharacterDetail({
 
       <div>
         <SectionLabel>Play standing</SectionLabel>
-        <Figure label="Play" variant="row" figure={playFigure(entry)} />
+        <Figure label="Play" variant="row" figure={playFigure(entry, compactPlayerId === undefined || compactPlayerId === entry.playerId)} />
       </div>
 
       <CompactSection entry={entry} onSendCommand={onSendCommand} />

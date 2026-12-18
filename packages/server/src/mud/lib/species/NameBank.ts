@@ -3,8 +3,8 @@
  * char-gen name suggester.
  *
  * Name banks are bulk authored *content*, not code, and they may be
- * shared/blended across species (half-orc = orcish + common, tiefling =
- * infernal + common). So they live as `documents` rows of
+ * shared/blended across species (tiefling = infernal + common). So they
+ * live as `documents` rows of
  * `kind: 'name-bank'` — NOT inlined on the `Species` template. A
  * `Species` references one or more by PATH (`Species.nameBanks`:
  * `/species-and-names/name-banks/common`); the suggester reads each and

@@ -4,7 +4,7 @@
  */
 
 import { SingleSenseControllerBase, type SingleSenseModel } from './SingleSenseControllerBase';
-import type { SenseChannel } from '../../../../lib/description/Perceiver';
+import type { VerbSense } from '../../../../lib/perception/Perception';
 import type { CommandContext } from '../../../../api/command';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MessageApi } from '../../../../api/message';
@@ -14,10 +14,11 @@ import { GrammarApi } from '../../../../api/grammar';
 import type { Savor } from '../../../../lib/perception/Flavor';
 
 export default class TasteController extends SingleSenseControllerBase {
-  protected readonly senseChannel: SenseChannel = 'taste';
+  protected readonly senseChannel: VerbSense = 'taste';
   protected readonly sceneTopic = 'sense.survey';
 
   override execute(model: SingleSenseModel, context: CommandContext): void | Promise<void> {
+    if (this.refusedByKind(context)) return;
     if (!model.target) {
       return this.decline(context, Mml.compose`You'd need something in reach to taste.`, 'nothing-to-taste');
     }

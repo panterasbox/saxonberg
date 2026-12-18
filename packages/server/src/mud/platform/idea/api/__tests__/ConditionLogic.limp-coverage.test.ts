@@ -27,7 +27,7 @@ import {
   makeStuff,
   stampTemplatePathForTest,
 } from '../../../../lib/security/__tests__/test-setup';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { Trauma } from '../../Condition';

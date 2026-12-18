@@ -25,7 +25,12 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asSystem,
 } from "../../security/__tests__/test-setup";
+import { BankingApi } from "../../../api/banking";
+import { EmploymentApi } from "../../../api/employment";
+import { ContractApi } from "../../../api/contract";
+import BusinessEntity from "../../../platform/idea/Business";
 import {
   installBankingHarness,
   teardownBankingHarness,
@@ -146,6 +151,22 @@ describe("⭐ the stocking rule — the ask moves with the shelf (D14)", () => {
   });
 });
 
+describe("⭐ #278 — the stocking bid is read off the ask WITH the bought unit on the shelf", () => {
+  it("par 1, empty: the house never pays more for a unit than it then asks for it — no sell-then-buy-back profit", () => {
+    counter.stockLines = [{ itemTemplatePath: LIMES, par: 1, from: { supplier: SUPPLIER }, pricing: "stocking", buys: true }];
+    expect(counter.onHand(LIMES)).toBe(0);
+    const bid = counter.bidFor(LIMES)!;
+    // The pump: sell at the empty shelf's bid, then buy it back at the ask
+    // the shelf posts once the unit is on it.
+    crate(LIMES, "limes");
+    const askAfter = counter.priceFor(LIMES)!;
+    expect(bid).toBeLessThan(askAfter);
+    expect(bid).toBe(Math.floor(1000 / 1.25)); // the ask at par (10), less the margin
+    // Before the fix the bid came off the empty shelf's ask: 15 / 1.25 = 12 > 10.
+    expect(bid).toBeLessThan(Math.floor(1500 / 1.25));
+  });
+});
+
 describe("a terms good the shop never priced asks the supplier's price plus the margin", () => {
   const COFFEE = "/test/stock-terms/thing/coffee-sack";
 
@@ -181,6 +202,42 @@ describe("a terms good the shop never priced asks the supplier's price plus the 
     expect(counter.termsLineFor(plain)).toMatch(/^The shop asks /);
     const unpriced = crate("/test/stock-terms/thing/oddment", "oddment");
     expect(counter.termsLineFor(unpriced)).toBe("");
+  });
+});
+
+describe("⭐ #278 — supplier terms the house cannot pay stand on its book", () => {
+  it("a terms sale whose supplier payment is refused writes arrears that `house book` lists — the debt does not vanish", async () => {
+    const COFFEE = "/test/stock-terms/thing/coffee-sack";
+    const HOUSE = "/test/stock-terms/idea/house";
+    counter.setPurchasing("terms");
+    settings["banking.defaultCustodianBank"] = "goodkin";
+    const farm = makeStuffAtPath(() => {
+      const p = new Party();
+      p.setName("the farm outfit");
+      return p;
+    }, SUPPLIER);
+    await BankingApi.ensureVenueAccount(SUPPLIER, BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+    const sack = crate(COFFEE, "coffee");
+    await asOwner(farm, () => sack.stampChattel(farm));
+    counter.recordListing(sack.getChattelId(), SUPPLIER, 2000, "terms");
+    const house = makeStuffAtPath(() => {
+      const b = new BusinessEntity();
+      b.banksAt = BankingApi.defaultCustodianBank();
+      b.operatingLocations = [COUNTER];
+      return b;
+    }, HOUSE);
+    vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(house as never);
+    vi.spyOn(ContractApi, "openingAdvance").mockResolvedValue({ ok: false, reason: "no-facility", detail: "" } as never);
+    // The buyer's money went somewhere else first (a creditor's share): the
+    // house's account holds nothing when its supplier is to be paid.
+    vi.spyOn(EmploymentApi, "settleSale").mockResolvedValue({ tail: "(paid)", receipt: { method: "cash" } } as never);
+    const bob = makeStuffAtPath(() => new Party(), "/test/stock-terms/agent/bob");
+    const sold = await asOwner(bob, () => counter.sell({ buyer: bob, word: "coffee", ask: null }));
+    expect(sold.ok).toBe(true);
+    const owes = await asSystem(() => ContractApi.instrumentsOf(house.getAccountPath()));
+    expect(owes).toEqual([
+      expect.objectContaining({ kind: "arrears", role: "owes", owedMinor: 2000, counterparty: "the farm outfit" }),
+    ]);
   });
 });
 

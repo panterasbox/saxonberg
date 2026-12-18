@@ -31,7 +31,7 @@ import { Document } from '../../../lib/persistence/Document';
 import Garment from '../../thing/equipment/Garment';
 import DraftAnimal from '../DraftAnimal';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type Species from '../../idea/species/Species';
+import type Species from '../../../lib/species/Species';
 import { makeBody } from '../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';

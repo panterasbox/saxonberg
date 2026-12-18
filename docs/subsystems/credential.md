@@ -73,7 +73,7 @@ reflection). It knows its `kind` and serializes itself to a plain
 - **`TravelCredential`** — the registered-node set plus
   `register`/`unregister`/`isRegistered`/`authorize`. Born with the
   **authored `fasttravel.bornWithNodes` floor** — read from settings, not a
-  code constant (TPA reform D12/AC22; the saxonberg-lounge pack authors it —
+  code constant (TPA reform D12/AC22; the panterasbox-lounge pack authors it —
   the lounge terminal alone, fast-travel-slate § Ticket agencies item 5 —
   and a kernel with no teleport pack has an empty floor and is correct); `fromData` unions saved entries on top of the floor, never
   clearing it. **Presentation-vs-clearance down-payment:** the record

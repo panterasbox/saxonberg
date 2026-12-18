@@ -3,26 +3,27 @@
 
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
+import { law, LawClause } from "../../../lib/governance/LawBinding";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
-import { PersistedRecord } from "../../../lib/persistence/PersistedRecord";
 import type {
   LedgerKind,
   PnlCategory,
   ProfitAndLoss,
   ReconcileResult,
   FullReconcileResult,
+  BootAuditReport,
   EscrowHoldResult,
 } from "../../../lib/banking/LedgerEntry";
 import AccountBalance, { type AccountMeta } from "../../../lib/banking/AccountBalance";
 import SupplyAggregate from "../../../lib/banking/SupplyAggregate";
 import { Account } from "../../../lib/banking/Account";
 import { Money } from "../../../lib/banking/Money";
-import { Coinage } from "../../../lib/banking/Coinage";
-import type { CoinLine, CoinSupply } from "../../../lib/banking/Coinage";
+import type { Cash } from "../../../lib/banking/Cash";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import type { Terms } from "../../../lib/banking/Terms";
 import { GrammarApi } from "../../../api/grammar";
 import BankApp from "../BankApp";
 import type { BankAnswer } from "../../../api/banking";
@@ -36,6 +37,7 @@ import type {
   SettleQuote,
 } from "../../../lib/banking/Charge";
 import { Refusal } from "../../../lib/errors";
+import { SecurityError } from "../../../lib/security/errors";
 import { AppApi } from "../../../api/app";
 import { AddressApi } from "../../../api/address";
 // The own-Api self-import (the PressLogic precedent): a free function
@@ -67,6 +69,9 @@ import type { Containable } from "../../../lib/spatial/Containable";
 import type { Stackable } from "../../../lib/stuff/Stackable";
 import { Currency } from "../../../lib/banking/Currency";
 import { SecurityApi } from '../../../api/security';
+import { SerialQueue } from "../../../lib/SerialQueue";
+import { Mixins } from "../../../lib/mixin";
+import type { SnapshotCensus } from "../../../api/persistable";
 
 const BankingApiCallers = SecurityPolicies.FromModule("/api/banking#BankingApi",
 );
@@ -144,8 +149,28 @@ function balanceMinor(accountId: string): number {
   return base + (scopedBalanceOverlay.get(scope)?.get(accountId) ?? 0);
 }
 
-/** The Coin template — the one cash object; cloned per cash issuance. */
-const COIN_PATH = "/stuff/thing/Coin";
+/** The Governor's seat — who may override and retire by hand (D7). */
+const GOVERNOR_OFFICE = "central-bank-governor";
+
+/**
+ * ⭐ The reserve's hand-typed doors check the SEAT where the money moves
+ * (money-sweep D7), not only at the verb: the acting author must hold the
+ * Governor's office — the call `requiresGovernor` makes. `required: false`
+ * is the harness arm of `retire` (a system root, no person acting); a
+ * person acting there still needs the seat.
+ */
+async function assertGovernorSeat(op: string, required: boolean): Promise<void> {
+  const actor = ExecutionContextApi.getActingAuthor() as Stuff | null;
+  if (actor === null && !required) return;
+  // Lazy: BankingLogic loads ahead of the Compact (the EmploymentApi precedent).
+  const { CompactApi } = await import("../../../api/compact");
+  if (actor === null || !(await CompactApi.holdsOffice(actor, GOVERNOR_OFFICE))) {
+    throw new SecurityError(
+      `BankingLogic.${op}: only the Governor of the Central Bank, acting, may ${op}`,
+      { methodName: op, policyName: "GovernorSeat" },
+    );
+  }
+}
 
 /**
  * Derive the acting principal's durable `templatePath` from the dispatched
@@ -197,24 +222,6 @@ async function requireBooksReader(owners: readonly string[]): Promise<void> {
 async function ownerOfAccount(accountId: string): Promise<string> {
   return partyOf(accountId) || ((await accountByIdImpl(accountId))?.owner ?? "");
 }
-
-/** Coin-shaped duck type — avoids importing the Coin class here. */
-interface CashLike {
-  getCurrency(): string;
-  /** Face value in minor units — the denomination's identity. */
-  getDenomination(): number;
-  getQuantity(): number;
-}
-
-function isCashLike(stuff: unknown): stuff is Stuff & Stackable & CashLike {
-  const s = stuff as Partial<CashLike>;
-  return (
-    typeof s?.getCurrency === "function" &&
-    typeof s?.getDenomination === "function" &&
-    MixinApi.isStackable(stuff as Stuff)
-  );
-}
-
 
 /**
  * ⭐ The accounts the warmed index holds that match `pick`, as fresh rows —
@@ -451,110 +458,248 @@ async function ensureVenueAccountImpl(
   return row.accountId;
 }
 
-/**
- * The cash-like contents of a container, grouped per stack. Filtered to one
- * currency: a payer holding two currencies pays in the one the charge names,
- * and a till makes change only out of its own money.
- */
-function cashSupply(holder: Stuff & Container, currency: string): CoinSupply[] {
-  const supply: CoinSupply[] = [];
-  for (const item of holder.getContents()) {
-    if (isCashLike(item) && item.getCurrency() === currency) {
-      supply.push({
-        currency,
-        denomination: item.getDenomination(),
-        quantity: item.getQuantity(),
-      });
-    }
-  }
-  return supply;
+/** One piece's worth of `currency`'s coin, in minor units (D5: the list's one entry). */
+function pieceMinor(currency: string): number {
+  return Currency.soleDenomination(currency).valueMinor;
 }
 
 /**
- * Take exactly the planned coins out of `from`, calling `dispose` on each
- * removed stack/piece. Splits a stack when it holds more than the plan needs.
- * Returns false only if the container didn't actually hold the planned coins
- * (a concurrent-mutation guard; the plan is pre-validated against the supply).
+ * The cash stacks of one currency held directly in `holder`. Filtered to one
+ * currency: a payer holding two pays in the one the charge names, and a till
+ * pays out only its own money.
  */
-async function takeCoins(
-  from: Stuff & Container,
-  plan: readonly CoinLine[],
-  dispose: (piece: Stuff & Containable) => void | Promise<void>,
-): Promise<boolean> {
-  for (const line of plan) {
-    let need = line.count;
-    for (const item of [...from.getContents()]) {
-      if (need <= 0) break;
-      if (!isCashLike(item) || item.getDenomination() !== line.denomination) {
-        continue;
-      }
-      const have = item.getQuantity();
-      if (have <= need) {
-        await dispose(item as unknown as Stuff & Containable);
-        need -= have;
-      } else {
-        const piece = await item.split(need);
-        await dispose(piece as unknown as Stuff & Containable);
-        need = 0;
-      }
-    }
-    if (need > 0) return false;
-  }
-  return true;
-}
-
-/**
- * Move coins summing to exactly `value` (minor units) from `from` to `to`,
- * making change largest-first and splitting a stack when it holds more than
- * needed. Used for withdrawal (vault → owner) and cash settlement (payer →
- * payee). Returns false when the source cannot make the value exactly from
- * its denominations (the till-can't-make-change / exact-cash-or-card signal).
- */
-async function moveCoins(
-  from: Stuff & Container,
-  to: Stuff & Container,
-  value: number,
+function cashStacks(
+  holder: Stuff & Container,
   currency: string,
-): Promise<boolean> {
-  const plan = Coinage.planSpend(currency, cashSupply(from, currency), value);
-  if (!plan) return false;
-  return takeCoins(from, plan, async (piece) => {
-    // The ledger has already moved — a purse or a pocket, else set down
-    // where they stand; never refused after the ledger, never lost (W8).
-    ContainmentApi.move(piece, to);
-  });
+): (Stuff & Stackable & Cash)[] {
+  const out: (Stuff & Stackable & Cash)[] = [];
+  for (const item of holder.getContents()) {
+    if (MixinApi.isCash(item) && item.getCurrency() === currency) out.push(item);
+  }
+  return out;
 }
 
-/** Total cash-like value on hand in a container (Σ face-value × quantity). */
-function cashOnHand(holder: Stuff & Container): number {
-  let total = 0;
-  for (const item of holder.getContents()) {
-    if (isCashLike(item)) total += Currency.stackValue(item.getCurrency(), item.getDenomination(), item.getQuantity());
+/** A cash stack, as the conversions handle it. */
+type CashStack = Stuff & Stackable & Cash;
+
+/**
+ * Coin taken out of a holder by one conversion (money-sweep D4): which
+ * stacks it came off and how many pieces each — what a failed posting puts
+ * back. A stack the take emptied stands at quantity ZERO (accounted, worth
+ * nothing) until the conversion settles.
+ */
+interface CoinTake {
+  holder: Stuff & Container;
+  currency: string;
+  parts: Array<{ stack: CashStack; pieces: number }>;
+}
+
+/**
+ * ⭐ Take exactly `value` (minor units) of `currency`'s coin out of `from`
+ * in ONE synchronous block (D4): every stack it draws on is lowered before
+ * anything awaits. One coin at the ledger's unit makes any amount, so the
+ * only "no" is not holding enough — null, and nothing was touched.
+ */
+function takeCoin(from: Stuff & Container, value: number, currency: string): CoinTake | null {
+  const per = pieceMinor(currency);
+  if (value <= 0 || value % per !== 0) return null;
+  const stacks = cashStacks(from, currency);
+  let need = value / per;
+  if (stacks.reduce((sum, c) => sum + c.getQuantity(), 0) < need) return null;
+  const parts: CoinTake["parts"] = [];
+  for (const stack of stacks) {
+    if (need <= 0) break;
+    const pieces = Math.min(stack.getQuantity(), need);
+    if (pieces <= 0) continue;
+    stack.setQuantity(stack.getQuantity() - pieces);
+    parts.push({ stack, pieces });
+    need -= pieces;
   }
+  return { holder: from, currency, parts };
+}
+
+/** Take `pieces` off ONE stack (a deposit names its stack), synchronously; null when it holds fewer. */
+function takeFromStack(stack: CashStack, pieces: number): CoinTake | null {
+  const container = MixinApi.isContainable(stack) ? stack.getContainer() : null;
+  if (!container || stack.isDestroyed() || stack.getQuantity() < pieces || pieces <= 0) return null;
+  stack.setQuantity(stack.getQuantity() - pieces);
+  return { holder: container, currency: stack.getCurrency(), parts: [{ stack, pieces }] };
+}
+
+/**
+ * A posting failed: put the take back — onto the stacks it came off, in the
+ * same tick the failure is caught. A stack destroyed meanwhile is re-made in
+ * the holder (the only await, and only then).
+ */
+async function restoreCoin(take: CoinTake): Promise<void> {
+  let lost = 0;
+  for (const { stack, pieces } of take.parts) {
+    if (stack.isDestroyed()) lost += pieces;
+    else stack.setQuantity(stack.getQuantity() + pieces);
+  }
+  if (lost > 0) raiseCoin(await receivingStack(take.holder, take.currency), lost);
+}
+
+/**
+ * The take's posting landed: a stack it emptied leaves the world. It is at
+ * zero — accounted — so its destruct posts no write-off.
+ */
+function settleTake(take: CoinTake): void {
+  for (const { stack } of take.parts) discardIfEmpty(stack);
+}
+
+/**
+ * A cash stack at zero leaves the world (accounted: no write-off). A till's
+ * stack leaves through the disbursement window — the one removal of vault
+ * coin `canRemoveContainable` permits.
+ */
+function discardIfEmpty(stack: CashStack): void {
+  if (stack.isDestroyed() || stack.getQuantity() !== 0) return;
+  throughTill(stack, () => StuffApi.destruct(stack));
+}
+
+/**
+ * Run `fn` — which takes `stack` out of where it sits — through a till's
+ * disbursement window when it sits in one (till security: a loose removal
+ * of vault coin is vetoed; the banking doors open the window).
+ */
+function throughTill(stack: CashStack, fn: () => void): void {
+  const where = MixinApi.isContainable(stack) ? stack.getContainer() : null;
+  const till = where !== null && MixinApi.isBank(where) ? where : null;
+  till?._beginDisbursing();
+  try {
+    fn();
+  } finally {
+    till?._endDisbursing();
+  }
+}
+
+/**
+ * ⭐ A stack in `into` ready to receive `currency`'s coin — prepared BEFORE
+ * the ledger moves (D4). Born blank, moved in while blank (so it merges
+ * with nothing on arrival), then set to zero and stamped: worth nothing
+ * until {@link raiseCoin} raises it. A receiver that cannot take a stack
+ * refuses here, before any posting.
+ */
+async function receivingStack(into: Stuff & Container, currency: string): Promise<CashStack> {
+  const row = Currency.of(currency).coinRow;
+  const coin = await StuffApi.clone(row);
+  if (!MixinApi.isCash(coin)) {
+    throw new Error(`BankingLogic.receivingStack: ${row} is not cash`);
+  }
+  if (coin.isDestroyed()) {
+    throw new Error(`BankingLogic.receivingStack: the fresh stack at ${row} was destroyed while it was cloned`);
+  }
+  if (ContainmentApi.arrivalRefusal(coin as unknown as Stuff & Containable, into) !== null) {
+    StuffApi.destruct(coin);
+    throw new Refusal("cannot-hold-coin");
+  }
+  // Worth nothing from here on: zero before it moves, stamped after.
+  coin.setQuantity(0);
+  // A purse or a pocket, else set down where they stand — the carrier routes.
+  ContainmentApi.move(coin as unknown as Stuff & Containable, into);
+  if (coin.isDestroyed()) {
+    // Only a stack already stamped can fold on arrival (it went at zero,
+    // so nothing moved): the stack it folded into receives instead.
+    const resident = cashStacks(into, currency)[0];
+    if (!resident) throw new Error(`BankingLogic.receivingStack: the fresh stack folded away from ${into.getTemplatePath() ?? "its receiver"}`);
+    return resident;
+  }
+  coin.setCurrency(currency);
+  return coin;
+}
+
+/**
+ * Raise a prepared stack by `pieces`, synchronously — the coin half of a
+ * conversion the ledger has just recorded — and fold it into a stack of the
+ * same money beside it, so a holder keeps one stack per currency. Returns
+ * the stack that holds the coin now.
+ */
+function raiseCoin(stack: CashStack, pieces: number): CashStack {
+  stack.setQuantity(stack.getQuantity() + pieces);
+  const where = MixinApi.isContainable(stack) ? stack.getContainer() : null;
+  if (!where) return stack;
+  for (const sibling of where.getContents()) {
+    if (sibling === (stack as unknown as Stuff) || !MixinApi.isCash(sibling)) continue;
+    if (!sibling.canMergeWith(stack) || !stack.canMergeWith(sibling)) continue;
+    throughTill(stack, () => sibling.absorb(stack));
+    return sibling;
+  }
+  return stack;
+}
+
+/**
+ * ⭐⭐ Ledger → coin, whole or nothing (D4): the receiving stack is prepared
+ * before the posting; a failed posting leaves no coin (the empty stack
+ * goes); a posting that lands is followed by the coin in the same tick,
+ * inside the posting's section. A receiver gone while it posted (a
+ * sign-out, the stack folded away) has the posting undone in that section —
+ * money never moves without its coin, and nothing throws after it moved.
+ */
+async function payOutCoin(
+  into: Stuff & Container,
+  amount: Money,
+  kind: "transfer" | "withdraw" | "mint",
+  legs: LedgerLeg[],
+): Promise<CashStack> {
+  if (amount.minor <= 0 || amount.minor % pieceMinor(amount.currency) !== 0) {
+    throw new Error(`BankingLogic: ${amount.render()} is not a whole number of coins`);
+  }
+  const stack = await receivingStack(into, amount.currency);
+  let landed: CashStack | null;
+  try {
+    landed = await postings.run(amount.currency, async () => {
+      await postWithin(kind, legs);
+      if (!stack.isDestroyed() && !into.isDestroyed()) {
+        return raiseCoin(stack, amount.minor / pieceMinor(amount.currency));
+      }
+      const back = legs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
+      await postWithin(UNDO_KIND[kind], back);
+      return null;
+    });
+  } catch (err) {
+    discardIfEmpty(stack);
+    throw err;
+  }
+  if (landed === null) {
+    throw new Error(`BankingLogic: ${amount.render()} in coin had nobody to go to — the posting was undone`);
+  }
+  return landed;
+}
+
+/** The posting that undoes each kind {@link payOutCoin} posts: the same legs, reversed. */
+const UNDO_KIND = { transfer: "transfer", withdraw: "deposit", mint: "drain" } as const;
+
+/** The value of `currency`'s coin held directly in a container, in minor units. */
+function cashOnHand(holder: Stuff & Container, currency: string): number {
+  let total = 0;
+  for (const stack of cashStacks(holder, currency)) total += stack.getValueMinor();
   return total;
 }
 
+/** An amount typed in a currency's units (`5`, `0.5`) in minor units; null when finer than a hundredth. */
+function unitsToMinor(units: number, currency: string): number | null {
+  const scaled = units * Currency.of(currency).minorPerUnit;
+  const minor = Math.round(scaled);
+  return Number.isFinite(scaled) && Math.abs(scaled - minor) < 1e-6 ? minor : null;
+}
+
 /**
- * Remove exactly `value` (minor units) of cash from `holder`, destroying the
- * coin (it leaves circulation). Returns whether the full value was drained
- * (false when the held denominations can't make it exactly). Used by the
- * on-ledger cash bridge (a cash payment with no physical till): coin is
- * consumed, equal value credited on-ledger — supply-neutral.
+ * ⭐ Short of coin, worded the one way everywhere (money-sweep PG4(e)):
+ * *"That's ⊙2.00 — you have ⊙1.00."*
  */
-async function drainCoins(
-  holder: Stuff & Container,
-  value: number,
-  currency: string,
-): Promise<boolean> {
-  const plan = Coinage.planSpend(
-    currency,
-    cashSupply(holder, currency),
-    value,
-  );
-  if (!plan) return false;
-  return takeCoins(holder, plan, (piece) =>
-    StuffApi.destruct(piece as unknown as Stuff),
-  );
+function shortOfCoin(holder: Stuff & Container, amount: Money): Refusal {
+  return new Refusal("insufficient-coin", {
+    amount: amount.renderSignFixed(),
+    have: Money.of(cashOnHand(holder, amount.currency), amount.currency).renderSignFixed(),
+  });
+}
+
+/** A branch whose till cannot hand `amount` over in coin — the row's words. */
+function tillLow(amount: Money): Refusal {
+  return new Refusal("withdraw-till-low", { amount: amount.render() }, {
+    message: `BankingLogic.withdraw: the branch can't cover ${amount.render()} in cash right now (till low)`,
+  });
 }
 
 /* ─────────────────────── Terms · fees · royalty ─────────────────────── */
@@ -622,10 +767,17 @@ async function ensureCorpoTreasuryImpl(
 
 /**
  * ⭐ Float a branch's till from the bank's OWN money when it cannot cover
- * `amount`: the branch's account first, then its corpo's treasury, each a
- * `disburse` (withdraw leg + coin into the vault) — supply-neutral, so the
- * 1:1 identity and the money supply are untouched. Rounded up to the
- * `banking.tillFloatQuantum` (a branch orders cash in round sums).
+ * `amount`: the branch's account first, then its corpo's treasury. Each is
+ * a `transfer` from that account to the branch's TILL account
+ * (`till:<bankPath>`, the `corpo:` precedent — an account an institution
+ * holds for itself), and the coin is issued into the vault against it
+ * (money-sweep D9). Supply-neutral and identity-neutral: vault coin is
+ * backed on-ledger by the till account, exactly as deposited coin is by its
+ * depositors' balances — so it stays out of the audit's identity, and the
+ * float no longer reads as a shortfall (it used to be a `withdraw` leg,
+ * which took the money off the ledger and put it where the identity does
+ * not count). Rounded up to the `banking.tillFloatQuantum` (a branch orders
+ * cash in round sums).
  */
 async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   let short = amount.minor - bank.getTillLiquidity().minor;
@@ -640,16 +792,31 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
       ? await ensureCorpoTreasuryImpl(bank.getCorpoKey(), bank.getBank(), amount.currency).catch(() => null)
       : null,
   ];
+  let till: string | null = null;
   for (const accountId of sources) {
     if (accountId === null || short <= 0) continue;
-    // ⭐ Cash is whole zorkmids: a branch holding a fraction (a power bill's
-    // hundredths) floats only its whole units — a fractional take threw in
-    // `Coinage.dispense` AFTER the ledger moved (found by the power-utility
-    // drive: `bank withdraw` answered *Coinage.dispense: 761 minor …*).
-    const per = Currency.of(amount.currency).minorPerUnit;
-    const take = Math.floor(Math.min(short, balanceMinor(accountId)) / per) * per;
+    // One coin at the ledger's unit (D5): any amount floats exactly.
+    const take = Math.min(short, balanceMinor(accountId));
     if (take <= 0) continue;
-    await disburseImpl(accountId, vault, Money.of(take, amount.currency), "float");
+    till ??= await ensureVenueAccountImpl(
+      `till:${bank.getBankPath()}`,
+      bank.getBank(),
+      bank.getCorpoKey(),
+      amount.currency,
+    );
+    const to = till;
+    // Whole or nothing (D4): the receiving stack is in the vault before the
+    // ledger moves, and raised only once the transfer has posted.
+    await payOutCoin(vault, Money.of(take, amount.currency), "transfer", [
+      {
+        currency: amount.currency,
+        from: accountId,
+        to,
+        amount: take,
+        memo: "till float",
+        category: "float",
+      },
+    ]);
     short -= take;
   }
 }
@@ -721,23 +888,28 @@ async function reconcilePerpetualImpl(
   const activeMembers = await PlayerApi.activeMemberCount();
   // The dial is whole zorkmids a member; the target is minor (D14).
   const target = BankingApi.money(perMember).minor * activeMembers;
-  const outstanding = await laneOutstandingImpl(currency, "perpetual");
-  let minted = 0;
-  if (active() && target > outstanding) {
-    const treasury = await treasuryAccountIdImpl(currency);
-    minted = target - outstanding;
-    await postTransaction("mint", [
-      {
-        currency,
-        from: Account.ISSUANCE,
-        to: treasury,
-        amount: minted,
-        memo: `perpetual: ${activeMembers} active member(s) at ${perMember}`,
-        category: "perpetual",
-      },
-    ]);
-  }
-  return { currency, activeMembers, target, outstanding: outstanding + minted, minted };
+  // ⚠ Check-then-mint is one section of the ledger's order (D1): two
+  // treasury touches at once must not both read the same shortfall and
+  // both buy it.
+  return postings.run(currency, async () => {
+    const outstanding = await laneOutstandingImpl(currency, "perpetual");
+    let minted = 0;
+    if (active() && target > outstanding) {
+      const treasury = await treasuryAccountIdImpl(currency);
+      minted = target - outstanding;
+      await postWithin("mint", [
+        {
+          currency,
+          from: Account.ISSUANCE,
+          to: treasury,
+          amount: minted,
+          memo: `perpetual: ${activeMembers} active member(s) at ${perMember}`,
+          category: "perpetual",
+        },
+      ]);
+    }
+    return { currency, activeMembers, target, outstanding: outstanding + minted, minted };
+  });
 }
 
 /**
@@ -757,6 +929,12 @@ async function windowAdvanceImpl(
   contractId: string,
 ): Promise<void> {
   if (amount.minor <= 0) return;
+  // ⭐ Shut for the alpha (money-sweep W10; owner, 2026-12-16: bank credit
+  // off). The loan's own door (`issueLoan`, rung 1) refuses first, in
+  // words; reaching here with the window shut is a caller's bug, thrown.
+  if (dialNumber(AppSettingKeys.reserveWindowOpen) <= 0) {
+    throw new Error(`BankingLogic.windowAdvance: the reserve's window is shut (reserve.windowOpen) — ${contractId}`);
+  }
   await postTransaction("mint", [
     {
       currency: amount.currency,
@@ -769,24 +947,34 @@ async function windowAdvanceImpl(
   ]);
 }
 
+/**
+ * ⭐ Returns what it DRAINED (money-sweep Q4): as much of `amount` as the
+ * bank's account holds, read and posted in one posting section, so two
+ * repayments landing at once never both read the same balance. The caller
+ * keeps whatever was not drained on its record — the bank's debt to the
+ * reserve (PG5) — rather than letting it vanish.
+ */
 async function windowRepayImpl(
   bankAccountId: string,
   amount: Money,
   contractId: string,
-): Promise<void> {
-  if (amount.minor <= 0) return;
-  const minor = Math.min(amount.minor, balanceMinor(bankAccountId));
-  if (minor <= 0) return;
-  await postTransaction("drain", [
-    {
-      currency: amount.currency,
-      from: bankAccountId,
-      to: Account.ISSUANCE,
-      amount: minor,
-      memo: `window: ${contractId}`,
-      category: "window",
-    },
-  ]);
+): Promise<number> {
+  if (amount.minor <= 0) return 0;
+  return postings.run(amount.currency, async () => {
+    const minor = Math.min(amount.minor, balanceMinor(bankAccountId));
+    if (minor <= 0) return 0;
+    await postWithin("drain", [
+      {
+        currency: amount.currency,
+        from: bankAccountId,
+        to: Account.ISSUANCE,
+        amount: minor,
+        memo: `window: ${contractId}`,
+        category: "window",
+      },
+    ]);
+    return minor;
+  });
 }
 
 /**
@@ -936,9 +1124,11 @@ async function appropriateImpl(
  * **Disburse** — cash genesis as a WITHDRAWAL (economic bootstrap D9): one
  * `withdraw` leg from a real account to the cash bridge, plus the coin
  * into `into`. Supply-neutral, floor-checked. Its consumers: the Arrival
- * Note's principal (treasury → the newcomer's hands) and a branch's till
- * float (its own balance → its vault). `issueCash` — the mint — survives
- * for the banking test harness only.
+ * Note's principal (treasury → the newcomer's hands) and a wage paid in
+ * coin. (A till's float is NOT this: coin in a vault is out of the audit's
+ * identity, so it is a transfer to the branch's till account — see
+ * {@link floatTillImpl}.) `issueCash` — the mint — survives for the
+ * banking test harness only.
  */
 async function disburseImpl(
   accountId: string,
@@ -949,16 +1139,13 @@ async function disburseImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.disburse: amount must be positive");
   }
-  // Refused BEFORE the ledger moves: cash is whole zorkmids.
-  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
-    throw new Error("BankingLogic.disburse: cash is whole zorkmids");
-  }
   if (balanceMinor(accountId) < amount.minor) {
     throw new Error(
       `BankingLogic.disburse: ${accountId} holds less than ${amount.render()}`,
     );
   }
-  await postTransaction("withdraw", [
+  // Whole or nothing (D4): the stack is in `into` before the ledger moves.
+  return payOutCoin(into, amount, "withdraw", [
     {
       currency: amount.currency,
       from: accountId,
@@ -968,7 +1155,6 @@ async function disburseImpl(
       category,
     },
   ]);
-  return dispenseCoin(into, amount);
 }
 
 export interface PriceIndex {
@@ -1241,12 +1427,27 @@ async function chargeFeeImpl(
   feeMinor: number,
   memo: string,
 ): Promise<void> {
-  if (feeMinor <= 0) return;
+  const legs = await feeLegsImpl(bank, customerAccountId, feeMinor, memo);
+  if (legs.length > 0) await postTransaction("transfer", legs);
+}
+
+/**
+ * {@link chargeFeeImpl}'s legs, resolved but not posted — for a posting that
+ * carries its own fee (a withdrawal: the fee and the coin in one
+ * transaction). Empty for a zero fee or a self-fee.
+ */
+async function feeLegsImpl(
+  bank: Stuff & Bank,
+  customerAccountId: string,
+  feeMinor: number,
+  memo: string,
+): Promise<LedgerLeg[]> {
+  if (feeMinor <= 0) return [];
   // The fee rides the customer's own money: a fee in currency X must reach a
   // branch account AND a corpo treasury in X, or the leg crosses and throws.
   const customerCurrency = AccountBalance.cachedCurrency(customerAccountId);
   const branchAccount = await resolveBranchAccountImpl(bank, customerCurrency);
-  if (branchAccount === customerAccountId) return;
+  if (branchAccount === customerAccountId) return [];
   const corpoKey = bank.getCorpoKey();
   const rate = royaltyRate();
   let royalty = 0;
@@ -1292,7 +1493,58 @@ async function chargeFeeImpl(
       memo,
     });
   }
-  if (legs.length > 0) await postTransaction("transfer", legs);
+  return legs;
+}
+
+/**
+ * Why `accountId` may not withdraw `amount` (plus `fee`) under `terms` and
+ * today's `cap` — thrown as the {@link Refusal} that words it, or nothing.
+ * Asked before the till is floated and again inside the posting's section.
+ */
+async function withdrawRefusal(
+  accountId: string,
+  terms: Terms,
+  amount: Money,
+  fee: number,
+  cap: number,
+): Promise<void> {
+  const balance = balanceMinor(accountId);
+  if (balance < amount.minor + fee) {
+    const words =
+      `your balance is under ${amount.render()}` +
+      (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : "");
+    throw new Refusal(
+      "withdraw-over-balance",
+      // ⚠ An absent fee is OMITTED, never "": Liquid reads "" as true
+      // (the W8 drive read "(plus a fee of )").
+      { amount: amount.render(), ...(fee > 0 ? { fee: Money.of(fee, amount.currency).render() } : {}) },
+      { message: `BankingLogic.withdraw: ${words}` },
+    );
+  }
+  // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
+  if (balance - amount.minor - fee < terms.getMinBalance()) {
+    const minimum = Money.of(terms.getMinBalance(), amount.currency).render();
+    throw new Refusal("withdraw-below-minimum", { minimum }, {
+      message: `BankingLogic.withdraw: that would drop you below the minimum of ${minimum}`,
+    });
+  }
+  // Common-pool guard (anti-grief): a per-account daily cash cap so one
+  // actor can't drain the shared till to deny others. Derive-on-read over
+  // the ledger; per-account, never collective (a bank run is a feature);
+  // over the cap → refuse and push onto the ledger (card/transfer). Scales
+  // with standing (Circle → higher cap).
+  if (cap > 0) {
+    const already = await withdrawnTodayImpl(accountId);
+    if (already + amount.minor > cap) {
+      const limit = Money.of(cap, amount.currency).render();
+      const drawn = Money.of(already, amount.currency).render();
+      throw new Refusal("withdraw-over-limit", { limit, drawn }, {
+        message:
+          `BankingLogic.withdraw: that exceeds today's cash limit of ${limit} ` +
+          `(you've drawn ${drawn}) — pay by card or transfer instead`,
+      });
+    }
+  }
 }
 
 /**
@@ -1308,7 +1560,15 @@ async function withdrawnTodayImpl(accountId: string): Promise<number> {
   const rows = await entriesForImpl(accountId);
   let total = 0;
   for (const r of rows) {
-    if (r.kind === "withdraw" && r.fromAccount === accountId && r.at >= dayStart) {
+    // The coin leg only — a withdrawal's fee rides the same transaction, and
+    // an undone deposit is filed as the deposit it was.
+    if (
+      r.kind === "withdraw" &&
+      r.category === "withdraw" &&
+      r.fromAccount === accountId &&
+      r.toAccount === Account.CASH_BRIDGE &&
+      r.at >= dayStart
+    ) {
       total += r.amount;
     }
   }
@@ -1422,9 +1682,19 @@ function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): 
   // apps a carrier shows count.
   const line = actor !== null && MixinApi.isHasLine(actor) && actor.lineReach(null).ok() ? actor : null;
   const apps: string[] = [];
+  // ⭐ An app whose works are down or whose license has lapsed does not bank
+  // (#191): the line's own answer, asked here as the dispatcher asks it.
+  const refused = new Map<string, Refusal>();
   for (const a of line?.getHostedApps() ?? []) {
-    if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());
+    if (!(a instanceof BankApp) || apps.includes(a.getBank())) continue;
+    apps.push(a.getBank());
+    const why = line!.appRefusal(a);
+    if (why !== null) refused.set(a.getBank(), why);
   }
+  const byApp = (bank: string): BankAnswer => {
+    const why = refused.get(bank);
+    return why ? { ok: false, reason: why.reason, facts: why.facts as Record<string, string> } : { ok: true, bank, counter: null };
+  };
   const list = (keys: string[]): string =>
     keys.length <= 1 ? (keys[0] ?? "") : `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
   if (word !== undefined && word.trim() !== "") {
@@ -1436,13 +1706,14 @@ function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): 
     );
     if (answer.kind === "one") {
       const bank = answer.one;
-      return { ok: true, bank, counter: counter !== null && counter.getBank() === bank ? counter : null };
+      if (counter !== null && counter.getBank() === bank) return { ok: true, bank, counter };
+      return byApp(bank);
     }
     if (answer.kind === "tie") return { ok: false, reason: "bank-which", facts: { banks: list(answer.tie) } };
     return { ok: false, reason: "bank-unknown", facts: { bank: word.trim(), banks: list(banks) } };
   }
   if (counter !== null) return { ok: true, bank: counter.getBank(), counter };
-  if (apps.length === 1) return { ok: true, bank: apps[0]!, counter: null };
+  if (apps.length === 1) return byApp(apps[0]!);
   if (apps.length > 1) return { ok: false, reason: "bank-which", facts: { banks: list(apps) } };
   return { ok: false, reason: "no-bank-here", facts: {} };
 }
@@ -1455,15 +1726,14 @@ function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
 }
 
 /**
- * ⭐ The cash leg's preconditions (first-hour W0) — the whole-zorkmid total
- * `amount` comes to in coin, when `payer` holds coin that makes it exactly;
- * else null. `settle`'s cash leg and every quote ask this one function.
+ * ⭐ The cash leg's preconditions (first-hour W0) — the total `amount` comes
+ * to in coin (exactly the amount: one coin at the ledger's unit, D5), when
+ * `payer` holds that much; else null. `settle`'s cash leg and every quote ask
+ * this one function.
  */
 function cashLegTotal(payer: Stuff, amount: Money): number | null {
   if (!MixinApi.isContainer(payer)) return null;
-  const total = Coinage.cashTotal(amount.currency, amount.minor);
-  if (cashOnHand(payer) < total) return null;
-  return Coinage.planSpend(amount.currency, cashSupply(payer, amount.currency), total) ? total : null;
+  return cashOnHand(payer, amount.currency) >= amount.minor ? amount.minor : null;
 }
 
 /**
@@ -1498,16 +1768,36 @@ function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
  * (first-hour W0) — the credential first, then coin, as every caller that
  * falls back tries them. Null when neither would clear. Read-only.
  */
-async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-  const payer = ExecutionContextApi.getActor() as Stuff | null;
-  if (!payer) return null;
+async function quoteSettleImpl(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+  // ⭐ Only the person acting reads their own money (#260): a board pushed to
+  // several readers prices nobody's purse but the actor's.
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  const who = payer.getIdentityPath() ?? "";
+  if (PlayerApi.isAvatarIdentityPath(who) && actor?.stuffId !== payer.stuffId) return null;
+  const by = await clearingLeg(payer, amount, reader);
+  return by === null ? null : { by, pays: amount };
+}
+
+/**
+ * ⭐ The leg `payer` would clear `amount` by — the credential when it would
+ * clear (not frozen, within its cap, its account holding it), else coin in
+ * hand — or null when neither would. Read without acting: the quote asks
+ * it, and `settle`'s `any` kind chooses by it BEFORE anything posts
+ * (money-sweep W4), so the choice is made once and never retried.
+ */
+async function clearingLeg(payer: Stuff, amount: Money, reader: Stuff | null): Promise<SettleQuote["by"] | null> {
   const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
-  if (cred && account && credentialLegClears(cred, account, amount) && !(await frozenReasonOf(account))) {
-    return { by: "credential", pays: amount };
+  if (
+    cred &&
+    account &&
+    credentialLegClears(cred, account, amount) &&
+    !(await frozenReasonOf(account)) &&
+    !(await houseCardDeclines(payer, account))
+  ) {
+    return "credential";
   }
-  const total = cashLegTotal(payer, amount);
-  return total === null ? null : { by: "cash", pays: Money.of(total, amount.currency) };
+  return cashLegTotal(payer, amount) === null ? null : "cash";
 }
 
 /**
@@ -1518,8 +1808,9 @@ async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Prom
 function cashOnHandImpl(holder: Stuff): Money {
   const who = holder.getIdentityPath();
   if (who && PlayerApi.isAvatarIdentityPath(who)) AccessApi.requireReader([who], "accounts-not-yours");
-  const minor = MixinApi.isContainer(holder) ? cashOnHand(holder) : 0;
-  return Money.of(minor, BankingApi.compactCurrency());
+  const currency = BankingApi.compactCurrency();
+  const minor = MixinApi.isContainer(holder) ? cashOnHand(holder, currency) : 0;
+  return Money.of(minor, currency);
 }
 
 /**
@@ -1551,25 +1842,47 @@ async function settleLegs(
   charge: Charge,
   method: SettlementMethod,
 ): Promise<SettlementReceipt> {
+  // ⭐⭐ `any` (money-sweep W4): the leg is CHOSEN, once, before anything
+  // posts — the credential when it would clear, else coin. A chosen leg that
+  // refuses or throws is never followed by the other: a card posting that
+  // threw after it posted must not be paid a second time in coin. With
+  // neither clearing, the cash leg words the refusal (short of coin).
+  if (method.kind === "any") {
+    const by = await clearingLeg(payer, charge.amount, charge.reader ?? null);
+    return settleLegs(payer, charge, { kind: by ?? "cash" });
+  }
+  // ⭐ The sale's tax rides its own posting (money-sweep W4): legs from the
+  // payee's account, read before any coin is taken. A coin handover to a
+  // till posts nothing, so it can carry no tax — asking it to is a defect.
+  const taxLegs =
+    (charge.taxableMinor ?? 0) > 0
+      ? await salesTaxLegs(charge.payeeAccountId, charge.taxableMinor ?? 0, charge.amount.currency, charge.taxAt)
+      : [];
+  if (taxLegs.length > 0 && method.kind === "cash" && charge.payeeContainer) {
+    throw new Error("BankingLogic.settle: a coin handover to a till posts nothing, so it cannot carry a sale's tax");
+  }
 
   if (method.kind === "cash") {
     if (!MixinApi.isContainer(payer)) {
       throw new Refusal("cannot-hold-coin");
     }
-    // ⭐ Cash is whole zorkmids: a cash total rounds to the nearest one (a
-    // card pays exact) — the no-penny practice (currency-slate § the
-    // hundredth). The rounded total is what changes hands and what the
-    // bridge credits; the rounding lands on the main payee.
-    const cashTotal = Coinage.cashTotal(charge.amount.currency, charge.amount.minor);
-    // Off-ledger handover to a physical receiver (a till, a person's hand).
+    // ⭐ One coin at the ledger's unit (D5): coin pays the amount exactly.
+    const cashTotal = charge.amount.minor;
+    const currency = charge.amount.currency;
+    const payerC = payer as Stuff & Container;
+    if (cashOnHand(payerC, currency) < cashTotal) throw shortOfCoin(payerC, charge.amount);
+    // Off-ledger handover to a physical receiver (a till, a person's hand):
+    // coin → coin in one synchronous block (D4), the receiving stack
+    // prepared first.
     if (charge.payeeContainer) {
-      const ok = await moveCoins(
-        payer as Stuff & Container,
-        charge.payeeContainer,
-        cashTotal,
-        charge.amount.currency,
-      );
-      if (!ok) throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
+      const into = await receivingStack(charge.payeeContainer, currency);
+      const take = takeCoin(payerC, cashTotal, currency);
+      if (!take) {
+        discardIfEmpty(into);
+        throw shortOfCoin(payerC, charge.amount);
+      }
+      raiseCoin(into, cashTotal / pieceMinor(currency));
+      settleTake(take);
       return { method: "cash" };
     }
     // No physical receiver: bank the coin instantly across the cash bridge
@@ -1580,10 +1893,6 @@ async function settleLegs(
     if (!charge.payeeAccountId) {
       throw new Refusal("needs-payee");
     }
-    const payerC = payer as Stuff & Container;
-    if (cashOnHand(payerC) < cashTotal) {
-      throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
-    }
     const cashSplits = charge.splits ?? [];
     const cashSplitTotal = cashSplits.reduce((s, x) => s + x.amount.minor, 0);
     if (
@@ -1592,21 +1901,11 @@ async function settleLegs(
     ) {
       throw new Refusal("splits-exceed");
     }
-    // Exact-cash-or-card: consume coins summing to exactly the charge, or
-    // refuse before any ledger leg posts (the caller falls back to the card).
-    const drained = await drainCoins(
-      payerC,
-      cashTotal,
-      charge.amount.currency,
-    );
-    if (!drained) {
-      throw new Refusal("inexact-cash", { amount: charge.amount.render() });
-    }
     const bridgeLegs: LedgerLeg[] = [];
     const bridgeMain = cashTotal - cashSplitTotal;
     if (bridgeMain > 0) {
       bridgeLegs.push({
-      currency: charge.amount.currency,
+        currency,
         from: Account.CASH_BRIDGE,
         to: charge.payeeAccountId,
         amount: bridgeMain,
@@ -1616,7 +1915,7 @@ async function settleLegs(
     }
     for (const sp of cashSplits) {
       bridgeLegs.push({
-      currency: charge.amount.currency,
+        currency,
         from: Account.CASH_BRIDGE,
         to: sp.accountId,
         amount: sp.amount.minor,
@@ -1624,7 +1923,19 @@ async function settleLegs(
         memo: charge.reason,
       });
     }
-    const txId = await postTransaction("deposit", bridgeLegs);
+    bridgeLegs.push(...taxLegs);
+    // ⭐⭐ Coin → ledger, whole or nothing (D4): the coin is taken FIRST, in
+    // one block; a posting that fails puts it back in the tick it is caught.
+    const take = takeCoin(payerC, cashTotal, currency);
+    if (!take) throw shortOfCoin(payerC, charge.amount);
+    let txId: string;
+    try {
+      txId = await postTransaction("deposit", bridgeLegs);
+    } catch (err) {
+      await restoreCoin(take);
+      throw err;
+    }
+    settleTake(take);
     return { method: "cash", accountId: charge.payeeAccountId, txId };
   }
 
@@ -1651,6 +1962,11 @@ async function settleLegs(
     throw new Error(
       "BankingLogic.settle: the credential declined (frozen or over its cap)",
     );
+  }
+  // A house's account pays only for someone who buys for the house — a
+  // refusal the player reads (its row), never an engine error.
+  if (await houseCardDeclines(payer, routingAccount)) {
+    throw new Refusal("house-card-declined");
   }
   {
     const frozen = await frozenReasonOf(routingAccount);
@@ -1687,6 +2003,7 @@ async function settleLegs(
       memo: charge.reason,
     });
   }
+  legs.push(...taxLegs);
   const txId = await postTransaction("payment", legs);
   const corpoKey = (await accountByIdImpl(routingAccount))?.corpoKey ?? "";
   return { method: "credential", accountId: routingAccount, corpoKey, txId };
@@ -1763,6 +2080,9 @@ async function payWageImpl(
 async function indemnifyImpl(req: IndemnifyRequest): Promise<IndemnifyResult> {
   if (!active()) return { ok: false, reason: "no-persistence" };
   if (req.amount.minor <= 0) return { ok: false, reason: "nothing-owed" };
+  // ⭐ Shut for the alpha (money-sweep W10; owner, 2026-12-16: insurance
+  // payouts off): the house pays no cover, and the verb says so.
+  if (dialNumber(AppSettingKeys.bankingIndemnityOpen) <= 0) return { ok: false, reason: "cover-shut" };
   try {
     const { EmploymentApi } = await import("../../../api/employment");
     if (EmploymentApi.employeesOf(req.housePath).includes(req.payeeKey)) {
@@ -1807,6 +2127,17 @@ async function escrowHoldImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.escrowHold: amount must be positive");
   }
+  // ⚠ The balance check, the escrow row's first creation and the hold are
+  // one section of the ledger's order (D1).
+  return postings.run(amount.currency, () => escrowHoldWithin(fromAccountId, contractId, amount));
+}
+
+/** {@link escrowHoldImpl}'s body — inside the currency's {@link postings} section. */
+async function escrowHoldWithin(
+  fromAccountId: string,
+  contractId: string,
+  amount: Money,
+): Promise<EscrowHoldResult> {
   if (balanceMinor(fromAccountId) < amount.minor) {
     return { ok: false, reason: "insufficient-funds" };
   }
@@ -1842,7 +2173,7 @@ async function escrowHoldImpl(
     await row.save();
     AccountBalance.putCached(escrowId, 0, amount.currency);
   }
-  const txId = await postTransaction("escrow-hold", [
+  const txId = await postWithin("escrow-hold", [
     {
     currency: amount.currency,
       from: fromAccountId,
@@ -1940,6 +2271,24 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
     return "the house is closed — its keeper is away";
   }
   return null;
+}
+
+/**
+ * ⭐⭐ **The house card works only for its holder** (money-sweep Q3) — DERIVED
+ * at the moment it is presented, never a field on the card: a credential
+ * routing to a house's account pays only for somebody who buys for that
+ * house (a `purchases` seat, or its proprietor — `buysFor`). A card lifted
+ * off a corpse, found on a floor or handed to a friend pays nothing. A
+ * personal account is untouched; a house that is not resident cannot be
+ * asked, and its card pays as before.
+ */
+async function houseCardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
+  const owner = (await accountByIdImpl(accountId))?.owner ?? "";
+  if (!owner || PlayerApi.isAvatarIdentityPath(owner)) return false;
+  const house = StuffApi.findByTemplatePath(owner);
+  if (!house || !MixinApi.isBusiness(house)) return false;
+  if (!MixinApi.isEmployed(payer)) return true;
+  return !(await payer.buysFor()).some((b) => b === house);
 }
 
 async function payDrawImpl(
@@ -2049,91 +2398,60 @@ function demoTaxConfig(): { rate: number } {
   }
 }
 
-/**
- * Remit the demo sales tax on a sale of `saleAmount` from the seller's
- * account to the placeholder treasury — a `tax`/`tax` posting at the
- * authored, inert rate. The seller-collected model: the tax shows in the
- * seller's P&L (a `tax` line) and the treasury accumulates it beside the
- * perpetual (the Minister of Finance appropriates from it). Returns the
- * tax remitted (zero when the rate is absent). Runs after the sale landed;
- * the floor cannot fail it because a sale's charge carries `taxableMinor`
- * and `settle` keeps that tax with the seller (issue #128).
- */
-/** The demo sales tax on `taxableMinor` at the authored rate — one rule for `settle`'s reserve and the remit. */
+/** The demo sales tax on `taxableMinor` at the authored rate — one rule for `settle`'s reserve and the tax legs. */
 function salesTaxMinor(taxableMinor: number): number {
   if (taxableMinor <= 0) return 0;
   const { rate } = demoTaxConfig();
   return rate <= 0 ? 0 : Math.floor(taxableMinor * rate);
 }
 
-async function remitDemoTaxImpl(
+/**
+ * ⭐ The sales tax on a sale's taxable `taxableMinor`, as LEGS of the sale's
+ * own posting (money-sweep W4, #278): from the seller's account to the
+ * treasury at the authored, inert rate — seller-collected, so it shows in
+ * the seller's P&L as a `tax` line. One transaction id carries the sale and
+ * its tax; there is no second posting to half-fail. Empty when the rate is
+ * absent.
+ *
+ * ⭐ `at` (the venue fixture) lets the tax **split** (energy build D12): when
+ * the sale's covering locality holds its own treasury,
+ * `banking.localTaxShare` of the tax lands there and the rest at the realm —
+ * two `tax` legs; no `at`, or a locality with no treasury of its own → the
+ * whole tax to the realm, one leg. Conserving either way.
+ */
+async function salesTaxLegs(
   sellerAccountId: string,
-  saleAmount: Money,
-  at?: Stuff,
-): Promise<Money> {
-  const tax = salesTaxMinor(saleAmount.minor);
-  if (tax <= 0) return Money.zero(BankingApi.compactCurrency());
+  taxableMinor: number,
+  currency: string,
+  at?: Stuff | null,
+): Promise<LedgerLeg[]> {
+  const tax = salesTaxMinor(taxableMinor);
+  if (tax <= 0) return [];
   // ⭐ To the treasury's real account — `/compact/treasury`'s, at the CB
   // (economic bootstrap D9) — never a raw string id nobody owns.
-  const realmTreasury = await treasuryAccountIdImpl(saleAmount.currency);
-
-  // ⭐ The split (energy build D12): when the sale's covering locality holds
-  // its own treasury, `banking.localTaxShare` of the tax lands there and the
-  // rest at the realm — two `tax` legs, both from the seller (conserving). No
-  // `at`, or a locality with no treasury of its own → the whole tax to the
-  // realm, one leg, as before.
+  const realmTreasury = await treasuryAccountIdImpl(currency);
   let localAcct: string | null = null;
   if (at) {
     try {
-      localAcct = await AddressApi.localityOwnTreasuryAccountId(
-        at,
-        saleAmount.currency,
-      );
+      localAcct = await AddressApi.localityOwnTreasuryAccountId(at, currency);
     } catch {
       localAcct = null;
     }
   }
-
-  const legs: LedgerLeg[] = [];
-  if (localAcct && localAcct !== realmTreasury) {
-    const share = Math.min(
-      1,
-      dialNumber(AppSettingKeys.bankingLocalTaxShare),
-    );
-    const localTax = Math.floor(tax * share);
-    const realmTax = tax - localTax;
-    if (localTax > 0) {
-      legs.push({
-        currency: saleAmount.currency,
-        from: sellerAccountId,
-        to: localAcct,
-        amount: localTax,
-        category: "tax",
-        memo: "sales tax (local)",
-      });
-    }
-    if (realmTax > 0) {
-      legs.push({
-        currency: saleAmount.currency,
-        from: sellerAccountId,
-        to: realmTreasury,
-        amount: realmTax,
-        category: "tax",
-        memo: "sales tax",
-      });
-    }
-  } else {
-    legs.push({
-      currency: saleAmount.currency,
-      from: sellerAccountId,
-      to: realmTreasury,
-      amount: tax,
-      category: "tax",
-      memo: "sales tax",
-    });
+  if (!localAcct || localAcct === realmTreasury) {
+    return [{ currency, from: sellerAccountId, to: realmTreasury, amount: tax, category: "tax", memo: "sales tax" }];
   }
-  await postTransaction("tax", legs);
-  return Money.of(tax, BankingApi.compactCurrency());
+  const share = Math.min(1, dialNumber(AppSettingKeys.bankingLocalTaxShare));
+  const localTax = Math.floor(tax * share);
+  const realmTax = tax - localTax;
+  const legs: LedgerLeg[] = [];
+  if (localTax > 0) {
+    legs.push({ currency, from: sellerAccountId, to: localAcct, amount: localTax, category: "tax", memo: "sales tax (local)" });
+  }
+  if (realmTax > 0) {
+    legs.push({ currency, from: sellerAccountId, to: realmTreasury, amount: realmTax, category: "tax", memo: "sales tax" });
+  }
+  return legs;
 }
 
 /**
@@ -2150,12 +2468,10 @@ async function issueCashImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.issueCash: amount must be positive");
   }
-  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
-    throw new Error("BankingLogic.issueCash: cash is whole zorkmids");
-  }
-  await postTransaction("mint", [
+  // Whole or nothing (D4): the stack is in `into` before the ledger moves.
+  return payOutCoin(into, amount, "mint", [
     {
-    currency: amount.currency,
+      currency: amount.currency,
       from: Account.ISSUANCE,
       to: Account.CASH_BRIDGE,
       amount: amount.minor,
@@ -2163,134 +2479,129 @@ async function issueCashImpl(
       category,
     },
   ]);
-  return dispenseCoin(into, amount);
 }
 
 /**
- * Put `amount` of coin into `into` — the physical half of a cash movement
- * the ledger has already recorded (a mint to the bridge, or a withdrawal
- * to it). Dispense largest-first: a real till hands out efficient coins
- * (25s, then 5s, then 1s), not a heap of ones. Each denomination is its
- * own stack (they never merge — stack identity is `(currency, denomination)`).
+ * Σ value of live coin of `currency`, split vault vs circulating. Coin born
+ * in a circle is the circle's money and is not counted (money-sweep D9).
  */
-async function dispenseCoin(into: Stuff & Container, amount: Money): Promise<Stuff> {
-  const lines = Coinage.dispense(amount.currency, amount.minor);
-  let representative: Stuff | null = null;
-  for (const line of lines) {
-    const coin = await StuffApi.clone(COIN_PATH);
-    const stamped = coin as unknown as {
-      currency: string;
-      denomination: number;
-    };
-    stamped.currency = line.currency;
-    stamped.denomination = line.denomination;
-    (coin as unknown as Stackable).setQuantity(line.count);
-    // Cash the ledger has already moved (D-W7a): a purse or a pocket, else
-    // set down where they stand — never refused after the ledger, never lost.
-    const cash = coin as unknown as Stuff & Containable;
-    ContainmentApi.move(cash, into);
-    if (!representative) representative = coin;
-  }
-  // `dispense` yields ≥1 line for a positive amount; the largest is returned
-  // as a convenience handle (all stacks are already placed in `into`).
-  return representative as Stuff;
-}
-
-/** Σ face value of live coin of `currency`, split vault vs circulating. */
 function liveCoinOf(currency: string): {
   circulating: number;
   vault: number;
 } {
   let circulating = 0;
   let vault = 0;
-  for (const coin of StuffApi.findAllByTemplatePath(COIN_PATH)) {
-    if (!isCashLike(coin)) continue;
+  for (const coin of StuffApi.findAllByTemplatePath(Currency.of(currency).coinRow)) {
+    if (!MixinApi.isCash(coin)) continue;
+    // First: a circle's object answers nothing else to a field read.
+    if (coin.getCircleScope() !== null) continue;
     if (coin.getCurrency() !== currency) continue;
     const container = MixinApi.isContainable(coin)
       ? (coin.getContainer() as unknown as Stuff | null)
       : null;
-    if (container && MixinApi.isBank(container)) vault += Currency.stackValue(coin.getCurrency(), coin.getDenomination(), coin.getQuantity());
-    else circulating += Currency.stackValue(coin.getCurrency(), coin.getDenomination(), coin.getQuantity());
+    if (container && MixinApi.isBank(container)) vault += coin.getValueMinor();
+    else circulating += coin.getValueMinor();
   }
   return { circulating, vault };
 }
 
-/**
- * Σ face value of coin captured inside `holder_snapshots` for `currency`.
- *
- * ⚠⚠ **This is the term the audit was missing.** `findAllByTemplatePath`
- * reads the in-memory index, so it sees live instances only — and a
- * logged-out player's cash lives in a snapshot blob, not in memory. An audit
- * blind to the largest reservoir of durable coin is theatre, so the complete
- * read pays a collection scan to see it.
- */
-async function snapshotCoinOf(currency: string): Promise<number> {
-  if (!active()) return 0;
-  const records = await PersistedRecord.find<PersistedRecord>({});
-  let total = 0;
-  // ⚠⚠ A snapshot is a COPY of state that may ALSO be live. If the holder is
-  // currently resident, its coins are already counted by `liveCoinOf`, and
-  // counting the snapshot too would double them — found by driving, when the
-  // audit reported a bottom-up exceeding supply. Only a holder that is NOT
-  // materialized is represented solely by its record.
-  // ⚠ Not the singleton read: a keyed scope
-  // (`/trade/farming/thing/plant/wheat`, one row, many instances) made the
-  // singleton read THROW inside the audit, which took `reserve supply`
-  // down with it — found by driving the bootstrap. And
-  // `findByIdentityPath`, not the row read: `scope` is a RECORD's scope,
-  // written as the holder's `getIdentityPath()`, so the question is
-  // "is anything filed under this exact string standing up".
-  const isResident = (scope: string): boolean =>
-    scope !== "" && StuffApi.findByIdentityPath(scope).length > 0;
-  const visit = (node: unknown): void => {
-    if (Array.isArray(node)) {
-      for (const child of node) visit(child);
-      return;
-    }
-    if (!node || typeof node !== "object") return;
-    const obj = node as Record<string, unknown>;
-    if (obj.templatePath === COIN_PATH) {
-      const fields = collectCoinFields(obj);
-      if (fields.currency === currency && typeof fields.denomination === "number") {
-        total +=
-          Currency.faceValueOf(currency, fields.denomination) *
-          (fields.quantity ?? 1);
-      }
-    }
-    for (const value of Object.values(obj)) visit(value);
-  };
-  for (const record of records) {
-    if (isResident(record.getScope())) continue;
-    visit(record.state);
-  }
-  return total;
+/** What the records hold of one currency's coin — and the first thing that could not be read. */
+interface SnapshotCoin {
+  total: number;
+  /** Why some coin could not be valued (an unreadable record), else null. */
+  unreadable: string | null;
 }
 
-/** Pull a captured coin's identity fields out of an opaque snapshot entry. */
-function collectCoinFields(entry: Record<string, unknown>): {
-  currency?: string;
-  denomination?: number;
-  quantity?: number;
-} {
-  const out: { currency?: string; denomination?: number; quantity?: number } = {};
-  const scan = (node: unknown): void => {
-    if (!node || typeof node !== "object") return;
-    const obj = node as Record<string, unknown>;
-    if (typeof obj.currency === "string" && out.currency === undefined) {
-      out.currency = obj.currency;
-    }
-    if (typeof obj.denomination === "number" && out.denomination === undefined) {
-      out.denomination = obj.denomination;
-    }
-    if (typeof obj.quantity === "number" && out.quantity === undefined) {
-      out.quantity = obj.quantity;
-    }
-    for (const value of Object.values(obj)) {
-      if (value && typeof value === "object") scan(value);
-    }
+/** A plain JSON object (a record's state, a slice, an entry), or null. */
+function asObject(node: unknown): Record<string, unknown> | null {
+  return node !== null && typeof node === "object" && !Array.isArray(node)
+    ? (node as Record<string, unknown>)
+    : null;
+}
+
+/** One layer's captured fields (`state[key].fields`), or null. */
+function sliceFields(state: Record<string, unknown>, key: string): Record<string, unknown> | null {
+  return asObject(asObject(state[key])?.fields);
+}
+
+/**
+ * Σ value of coin captured in records whose host is NOT standing.
+ *
+ * ⚠⚠ A record is a COPY of state that may also be live: its host's coin is
+ * then already counted by {@link liveCoinOf}. Residency is the record's own
+ * `(scope, owner)` — one live dorm room no longer hides its siblings' coin
+ * (money-sweep D9; it used to be judged by scope alone).
+ *
+ * A coin is an entry whose captured state carries the {@link Cash} layer —
+ * the class composed `Cash` when it was captured — and its value is read
+ * from THAT entry's own fields only (currency and piece on the Cash layer,
+ * the count on the Stackable layer), never the first such field a nested
+ * scan happens to find. Coin in a bank's vault is backed on-ledger and not
+ * counted, as live. Anything that cannot be valued is reported, not
+ * guessed: the audit posts nothing on an unreadable record.
+ */
+function snapshotCoinOf(currency: string, census: SnapshotCensus): SnapshotCoin {
+  let total = 0;
+  let unreadable: string | null = null;
+  const fail = (where: string, why: string): void => {
+    unreadable ??= `the record ${where} ${why}`;
   };
-  scan(entry);
-  return out;
+  // What a state holds — directly inside a bank's state is its vault.
+  const visitState = (state: Record<string, unknown>, where: string): void => {
+    const vault = Mixins.Bank in state;
+    for (const slice of Object.values(state)) visitNode(slice, vault, where);
+  };
+  const visitEntry = (entry: Record<string, unknown>, inVault: boolean, where: string): void => {
+    const state = asObject(entry.state);
+    if (state === null) return fail(where, `holds an entry (${String(entry.templatePath)}) with no state`);
+    if (Mixins.Cash in state) {
+      const cash = sliceFields(state, Mixins.Cash);
+      const stack = sliceFields(state, Mixins.Stackable);
+      const quantity = stack?.quantity;
+      if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 0) {
+        return fail(where, `holds coin with no count`);
+      }
+      if (quantity === 0) return; // an accounted stack: worth nothing (D4)
+      const of = cash?.currency;
+      if (typeof of !== "string" || !Currency.has(of)) {
+        return fail(where, `holds coin of no currency it can name`);
+      }
+      if (of !== currency || inVault) return;
+      // A stamped stack names its piece; one captured before the stamp is
+      // the list's one entry (D5).
+      const piece = cash?.denomination;
+      const valueMinor = typeof piece === "number" && piece > 0 ? piece : Currency.soleDenomination(of).valueMinor;
+      if (!Currency.of(of).denominations.some((d) => d.valueMinor === valueMinor)) {
+        return fail(where, `holds coin of a piece ${of} does not list (${valueMinor})`);
+      }
+      total += valueMinor * quantity;
+      return;
+    }
+    visitState(state, where);
+  };
+  // Any node inside a slice: a content entry (`{templatePath, state}`) is
+  // visited as one; a nested host's `{ref}` keeps its own record.
+  const visitNode = (node: unknown, inVault: boolean, where: string): void => {
+    if (Array.isArray(node)) {
+      for (const child of node) visitNode(child, inVault, where);
+      return;
+    }
+    const obj = asObject(node);
+    if (obj === null) return;
+    if (typeof obj.templatePath === "string" && obj.state !== undefined) return visitEntry(obj, inVault, where);
+    for (const value of Object.values(obj)) visitNode(value, inVault, where);
+  };
+  for (const record of census.records) {
+    if (census.residentNow(record.scope, record.owner)) continue;
+    const where = `${record.scope} (${record.owner})`;
+    const state = asObject(record.state);
+    if (state === null) {
+      fail(where, "has no state it can read");
+      continue;
+    }
+    visitState(state, where);
+  }
+  return { total, unreadable };
 }
 
 /**
@@ -2322,30 +2633,35 @@ function reconcileImpl(currency: string): ReconcileResult {
   };
 }
 
+/** The census of every record — the spine's read, asked lazily (the banking ↔ persistence module cycle). */
+async function takeCensus(): Promise<SnapshotCensus> {
+  const { PersistableApi } = await import("../../../api/persistable");
+  return PersistableApi.snapshotCensus();
+}
+
 /**
  * The **complete** conservation audit for one currency — the follow-the-money
  * instrument. Adds the two reservoirs the sync read cannot see: vault float
  * and coin captured in `holder_snapshots`.
  *
- * `supply === accountTotal + circulatingCoin + vaultCoin + snapshotCoin` is
- * the identity that actually holds; anything else is a gauge with a hole in
- * it, and an audit run against a leaky gauge proves nothing.
+ * `supply === accountTotal + circulatingCoin + snapshotCoin` is the identity
+ * that actually holds; anything else is a gauge with a hole in it, and an
+ * audit run against a leaky gauge proves nothing. ⚠ A read, not a proof:
+ * an unreadable record's coin is left out here; the boot audit
+ * ({@link bootAuditImpl}) is what refuses to act on one.
  */
 async function fullReconcileImpl(
   currency: string,
 ): Promise<FullReconcileResult> {
+  const census = active() ? await takeCensus() : null;
   const base = reconcileImpl(currency);
   const { vault } = liveCoinOf(currency);
-  const snapshotCoin = await snapshotCoinOf(currency);
-  // ⚠⚠ VAULT COIN IS REPORTED BUT NOT ADDED — and the economic bootstrap
-  // kept it that way on purpose. Every coin in a vault got there by a
-  // DEPOSIT, whose `deposit` leg credited the depositor's balance 1:1, so
-  // the vault is already represented on the ledger by those balances
-  // (M1 excludes vault cash for the same reason). The retired opening
-  // float minted coin AND credited the branch against it, which fit this
-  // identity but was an authored faucet; the bootstrap's answer is that a
-  // till fills from deposits and a withdrawal past the till is refused
-  // "till low" — honest, and nothing here to double-count.
+  const snapshotCoin = census ? snapshotCoinOf(currency, census).total : 0;
+  // ⚠⚠ VAULT COIN IS REPORTED BUT NOT ADDED. Every coin in a vault got
+  // there by a DEPOSIT, whose `deposit` leg credited the depositor's balance
+  // 1:1, or by a FLOAT, whose `transfer` credited the branch's till account
+  // (money-sweep D9) — so the vault is already represented on the ledger by
+  // those balances (M1 excludes vault cash for the same reason).
   //
   // `snapshotCoin` is different in kind: coin captured into `holder_snapshots`
   // has no on-ledger counterpart at all, so it is a genuinely missing
@@ -2356,7 +2672,216 @@ async function fullReconcileImpl(
     vaultCoin: vault,
     snapshotCoin,
     fullyBalanced: base.supply === bottomUp,
+    surplus: Math.max(0, bottomUp - base.supply),
   };
+}
+
+/* ─────────────────────────── the boot audit ─────────────────────────── */
+
+/** The last boot audit, per currency — runtime state of this boot (D9). */
+const bootAudits = new Map<string, BootAuditReport>();
+
+/**
+ * ⭐⭐ **The boot audit** (money-sweep D9; the write-off doctrine's four
+ * rules). Once per boot, per currency, inside the currency's posting
+ * section so no posting interleaves:
+ *
+ *  1. **Rebuild** balances and supply from the ledger — the caches are a
+ *     copy of the record, so this is a repair of a copy (logged), never a
+ *     write-up.
+ *  2. **Read every term and PROVE it**: the snapshot scan visited as many
+ *     records as the collection counts, every coin entry resolved a
+ *     currency and a number, no ledger row lacks a currency, and no
+ *     restore or record write moved under the read. Any failure posts
+ *     NOTHING and reports `incomplete` with the reason — a write-off is
+ *     irreversible, and one computed from a short read destroys money that
+ *     exists.
+ *  3. **Compare.** Supply above reality → one `drain` from the cash bridge,
+ *     category `write-off`, memo `boot audit` (the residual tier). Reality
+ *     above supply → post NOTHING, log an error, report `surplus`: an audit
+ *     that balanced itself would launder the duplication bug it found.
+ *  4. **Report** the time, the residual and the attributed tier (the
+ *     `shrinkage` rows since the newest write-off) — `reserve supply`'s
+ *     lines.
+ *
+ * `dryRun` reads and compares and posts, repairs and records nothing — the
+ * property test's identity check after every operation.
+ */
+async function bootAuditImpl(opts: { dryRun?: boolean } = {}): Promise<BootAuditReport[]> {
+  const reports: BootAuditReport[] = [];
+  for (const record of Currency.all()) {
+    let report: BootAuditReport;
+    try {
+      report = await auditCurrency(record.key, opts.dryRun === true);
+    } catch (err) {
+      // @quiet not swallowed: an audit that could not finish is INCOMPLETE —
+      // recorded with the error, and logged as one below. It never bricks a boot.
+      report = {
+        currency: record.key, at: Date.now(), outcome: "incomplete", residual: 0, surplus: 0,
+        attributed: { count: 0, sum: 0 }, repaired: 0, reason: `the audit failed: ${String(err)}`,
+      };
+    }
+    if (!opts.dryRun) {
+      bootAudits.set(record.key, report);
+      logBootAudit(report);
+    }
+    reports.push(report);
+  }
+  return reports;
+}
+
+/** One currency's audit — see {@link bootAuditImpl}. */
+async function auditCurrency(currency: string, dryRun: boolean): Promise<BootAuditReport> {
+  const report: BootAuditReport = {
+    currency,
+    at: Date.now(),
+    outcome: "incomplete",
+    residual: 0,
+    surplus: 0,
+    attributed: { count: 0, sum: 0 },
+    repaired: 0,
+    reason: null,
+  };
+  const incomplete = (reason: string): BootAuditReport => ({ ...report, outcome: "incomplete", reason });
+  if (!active()) return incomplete("no persistence");
+  return postings.run(currency, async () => {
+    // ── 1. the ledger, replayed ──
+    const rows = await LedgerEntry.find<LedgerEntry>({});
+    const unnamed = rows.find((r) => !r.currency);
+    if (unnamed) return incomplete(`ledger row ${unnamed.txId || unnamed._id || "?"} has no currency`);
+    const balances = new Map<string, number>();
+    let minted = 0;
+    let drained = 0;
+    const lanes: Record<string, { minted: number; drained: number }> = {};
+    let newestWriteOff = -Infinity;
+    for (const r of rows) {
+      if (r.currency !== currency) continue;
+      if (!Account.isSentinel(r.fromAccount)) balances.set(r.fromAccount, (balances.get(r.fromAccount) ?? 0) - r.amount);
+      if (!Account.isSentinel(r.toAccount)) balances.set(r.toAccount, (balances.get(r.toAccount) ?? 0) + r.amount);
+      if (r.kind === "mint" || r.kind === "drain") {
+        const lane = (lanes[r.category] ??= { minted: 0, drained: 0 });
+        if (r.kind === "mint") {
+          minted += r.amount;
+          lane.minted += r.amount;
+        } else {
+          drained += r.amount;
+          lane.drained += r.amount;
+        }
+      }
+      if (r.category === "write-off") newestWriteOff = Math.max(newestWriteOff, r.realAt || 0);
+    }
+    for (const r of rows) {
+      if (r.currency !== currency || r.category !== "shrinkage" || (r.realAt || 0) <= newestWriteOff) continue;
+      report.attributed.count += 1;
+      report.attributed.sum += r.amount;
+    }
+    if (!dryRun) report.repaired = await repairCopies(currency, balances, minted, drained, lanes);
+
+    // ── 2. every term, proved ──
+    const census = await takeCensus();
+    // ⭐ From here to the compare is ONE synchronous block: the residency,
+    // the live coin and the quiet check all describe the same instant.
+    if (census.records.length !== census.counted) {
+      return incomplete(`the snapshot scan read ${census.records.length} of ${census.counted} records`);
+    }
+    if (!census.stillQuiet()) return incomplete("a restore or a record write moved under the snapshot read");
+    const held = snapshotCoinOf(currency, census);
+    if (held.unreadable !== null) return incomplete(held.unreadable);
+    const live = liveCoinOf(currency);
+
+    // ── 3. compare ──
+    let accounts = 0;
+    for (const balance of balances.values()) accounts += balance;
+    const supply = minted - drained;
+    const reality = accounts + live.circulating + held.total;
+    if (reality > supply) {
+      return { ...report, outcome: "surplus", surplus: reality - supply };
+    }
+    if (supply === reality) return { ...report, outcome: "balanced" };
+    const residual = supply - reality;
+    if (!dryRun) {
+      await postWithin("drain", [
+        {
+          currency,
+          from: Account.CASH_BRIDGE,
+          to: Account.ISSUANCE,
+          amount: residual,
+          category: "write-off",
+          memo: "boot audit",
+        },
+      ]);
+    }
+    return { ...report, outcome: "written-off", residual };
+  });
+}
+
+/**
+ * Step 1's repair: every account row and the supply row made equal to the
+ * ledger's replay. Returns how many copies differed; each is logged.
+ */
+async function repairCopies(
+  currency: string,
+  balances: ReadonlyMap<string, number>,
+  minted: number,
+  drained: number,
+  lanes: Record<string, { minted: number; drained: number }>,
+): Promise<number> {
+  let repaired = 0;
+  const rows = await AccountBalance.find<AccountBalance>({ currency });
+  const seen = new Set<string>();
+  for (const row of rows) {
+    seen.add(row.accountId);
+    const replayed = balances.get(row.accountId) ?? 0;
+    if (row.balance === replayed && AccountBalance.cachedBalance(row.accountId) === replayed) continue;
+    console.warn(
+      `BankingLogic.bootAudit: account ${row.accountId} read ${row.balance} ` +
+        `(cache ${AccountBalance.cachedBalance(row.accountId)}); the ledger says ${replayed} — repaired`,
+    );
+    row.balance = replayed;
+    await row.save();
+    AccountBalance.putCached(row.accountId, replayed, currency);
+    repaired += 1;
+  }
+  for (const [accountId, replayed] of balances) {
+    if (seen.has(accountId) || replayed === 0) continue;
+    console.warn(`BankingLogic.bootAudit: account ${accountId} has ledger rows (${replayed}) and no account row`);
+  }
+  const cached = SupplyAggregate.cached(currency);
+  if (cached.minted !== minted || cached.drained !== drained) {
+    console.warn(
+      `BankingLogic.bootAudit: ${currency} supply read ${cached.minted - cached.drained}; ` +
+        `the ledger says ${minted - drained} — repaired`,
+    );
+    const [existing] = await SupplyAggregate.find<SupplyAggregate>({ currency });
+    const row = existing ?? new SupplyAggregate();
+    row.currency = currency;
+    row.minted = minted;
+    row.drained = drained;
+    row.lanes = lanes;
+    await row.save();
+    await SupplyAggregate.warm();
+    repaired += 1;
+  }
+  return repaired;
+}
+
+/** The audit's own line in the log — an incomplete read and a surplus are errors. */
+function logBootAudit(r: BootAuditReport): void {
+  const m = (minor: number): string => Money.of(minor, r.currency).renderSignFixed();
+  switch (r.outcome) {
+    case "balanced":
+      console.info(`BankingLogic.bootAudit: ${r.currency} in balance (${r.attributed.count} attributed write-off(s), ${m(r.attributed.sum)})`);
+      return;
+    case "written-off":
+      console.info(`BankingLogic.bootAudit: ${r.currency} — ${m(r.residual)} residual written off (${r.attributed.count} attributed, ${m(r.attributed.sum)})`);
+      return;
+    case "surplus":
+      console.error(`BankingLogic.bootAudit: ⚠ ${r.currency} OUT OF BALANCE — ${m(r.surplus)} more in the world than was ever issued. Not posted — this is a bug.`);
+      return;
+    case "incomplete":
+      console.error(`BankingLogic.bootAudit: ${r.currency} incomplete — nothing written off: ${r.reason ?? "no reason given"}`);
+      return;
+  }
 }
 
 /** A categorized read of one account's ledger — the bar's P&L instrument. */
@@ -2430,8 +2955,47 @@ async function issueCardImpl(
  * Returns the minted `txId` (empty when offline — no rows written) so a
  * consumer's own event chain can reference its money legs (the contract
  * events' `txId` link).
+ *
+ * ⭐⭐ **Ordered** (money-sweep D1): the whole posting — the floor read, the
+ * rows, every account's find-or-create, the supply bump — runs as one
+ * section of {@link postings}, keyed by the posting's currency, so no two
+ * postings of one currency ever interleave. A caller that must read and
+ * post as one step (the perpetual rule, an escrow account's first hold)
+ * opens its own section and calls {@link postWithin} inside it.
  */
-async function postTransaction(
+function postTransaction(
+  kind: LedgerKind,
+  legs: LedgerLeg[],
+  opts: { locality?: string | null } = {},
+): Promise<string> {
+  return postings.run(legs[0]?.currency ?? "", () => postWithin(kind, legs, opts));
+}
+
+/**
+ * ⭐⭐ **The ledger's order** (money-sweep D1) — one section per currency.
+ *
+ * Every posting runs inside `postings.run(currency, …)`, so the floor reads
+ * a cache no other posting is mid-way through changing, an account's or the
+ * supply's first row is created exactly once, and the cache equals the
+ * ledger's replay. Per currency, not per account: a posting's legs share one
+ * currency (the no-crossing rule), a per-account scheme would need lock
+ * ordering across legs, and conservation is already one domain per currency.
+ * In process, not a Mongo `$inc`: the world is one process and this is the
+ * single writer, and an atomic store write would bypass the persistence
+ * manager's save hooks.
+ *
+ * ⚠ Innermost, always: a section here never awaits another queue, and never
+ * calls {@link postTransaction} (it would wait on itself) — it calls
+ * {@link postWithin}.
+ */
+const postings = new SerialQueue();
+
+/**
+ * The body of a posting — ONLY ever called inside a {@link postings} section
+ * for the legs' currency (by {@link postTransaction}, or by a caller that
+ * holds the section already). See {@link postTransaction}.
+ */
+async function postWithin(
   kind: LedgerKind,
   legs: LedgerLeg[],
   opts: { locality?: string | null } = {},
@@ -2486,9 +3050,15 @@ async function postTransaction(
     if (delta >= 0) continue;
     const held = balanceMinor(accountId);
     if (held + delta < 0) {
-      throw new Error(
-        `BankingLogic.postTransaction: account '${accountId}' holds ${held} and ` +
-          `the posting takes ${-delta} — no account goes below zero (the floor)`,
+      // A lost race reads like any short balance (money-sweep D1): worded.
+      throw new Refusal(
+        "insufficient-funds",
+        { amount: Money.of(-delta, legs[0]!.currency).render() },
+        {
+          message:
+            `BankingLogic.postTransaction: account '${accountId}' holds ${held} and ` +
+            `the posting takes ${-delta} — no account goes below zero (the floor)`,
+        },
       );
     }
   }
@@ -2596,7 +3166,10 @@ function defaultCategory(kind: LedgerKind): PnlCategory {
   }
 }
 
-/** Find-or-create a real account's row, apply a signed delta, keep the cache. */
+/**
+ * Find-or-create a real account's row, apply a signed delta, keep the cache.
+ * Exact only inside the posting's {@link postings} section (first touch).
+ */
 async function applyDelta(
   accountId: string,
   delta: number,
@@ -2614,32 +3187,13 @@ async function applyDelta(
 }
 
 /**
- * The per-currency write queue for {@link bumpSupply}.
- *
- * ⚠⚠ **`bumpSupply` is read-modify-write across an `await`, and that is a
- * race.** Nine businesses opening their accounts during one boot posted nine
- * mints concurrently; every one of them ran `find` before any of them ran
- * `save`, every one found nothing, and every one created its own row — six
- * `bank_supply` documents for a single currency, and a money supply that read
- * a fraction of what had been minted.
- *
- * It never showed before because minting was RARE: a hand-typed
- * `reserve mint` and nothing else. Opening capital made it the common case
- * on the first boot of any world, which is exactly when nobody is watching.
- *
- * A promise chain per currency is the whole fix here: `postTransaction` is
- * the sealed, in-process, single-writer chokepoint, so serializing its
- * aggregate write against itself makes find→save atomic without inventing a
- * persistence-layer `$inc`. Keyed per currency because conservation is N
- * independent domains — a zorkmid posting must not wait behind a scrip one.
- */
-const _supplyWrites = new Map<string, Promise<void>>();
-
-/**
  * Find-or-create **this currency's** supply row, add the deltas, keep the
  * mirror. Conservation is N independent domains — one row per currency.
  *
- * Serialized per currency — see {@link _supplyWrites}.
+ * ⚠⚠ Read-modify-write across an `await`: it is exact only because it runs
+ * inside the posting's {@link postings} section. Before that section existed
+ * nine businesses opening at one boot posted nine concurrent mints and left
+ * six `bank_supply` rows for one currency (#209).
  */
 async function bumpSupply(
   currency: string,
@@ -2647,30 +3201,21 @@ async function bumpSupply(
   drained: number,
   lanes: Record<string, { minted: number; drained: number }> = {},
 ): Promise<void> {
-  const prior = _supplyWrites.get(currency) ?? Promise.resolve();
-  const next = prior
-    .catch(() => {
-      /* a failed predecessor must not poison the queue */
-    })
-    .then(async () => {
-      const [existing] = await SupplyAggregate.find<SupplyAggregate>({
-        currency,
-      });
-      const row = existing ?? new SupplyAggregate();
-      if (!existing) row.currency = currency;
-      row.minted += minted;
-      row.drained += drained;
-      const perLane = { ...(row.lanes ?? {}) };
-      for (const [category, delta] of Object.entries(lanes)) {
-        const cur = perLane[category] ?? { minted: 0, drained: 0 };
-        perLane[category] = { minted: cur.minted + delta.minted, drained: cur.drained + delta.drained };
-      }
-      row.lanes = perLane;
-      await row.save();
-      await SupplyAggregate.warm();
-    });
-  _supplyWrites.set(currency, next);
-  return next;
+  const [existing] = await SupplyAggregate.find<SupplyAggregate>({
+    currency,
+  });
+  const row = existing ?? new SupplyAggregate();
+  if (!existing) row.currency = currency;
+  row.minted += minted;
+  row.drained += drained;
+  const perLane = { ...(row.lanes ?? {}) };
+  for (const [category, delta] of Object.entries(lanes)) {
+    const cur = perLane[category] ?? { minted: 0, drained: 0 };
+    perLane[category] = { minted: cur.minted + delta.minted, drained: cur.drained + delta.drained };
+  }
+  row.lanes = perLane;
+  await row.save();
+  await SupplyAggregate.warm();
 }
 
 /** All ledger rows touching `accountId` on either side (dedup by `_id`). */
@@ -2796,6 +3341,7 @@ export class BankingLogic extends ApiLogic {
     memo = "",
     category: PnlCategory = "float",
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.mint", 'reserve override <amount> to <target> "<reason>"');
     await postTransaction("mint", [
       {
       currency: amount.currency,
@@ -2808,6 +3354,33 @@ export class BankingLogic extends ApiLogic {
     ]);
   }
 
+  /**
+   * See {@link BankingApi.recordShrinkage}. One `drain` leg from the cash
+   * bridge to issuance, enqueued in the ledger's order (the coin's destruct
+   * is synchronous and cannot wait for it).
+   */
+  @CallSecurity(BankingApiCallers)
+  public recordShrinkage(currency: string, minor: number, where: string): void {
+    if (!Number.isInteger(minor) || minor <= 0) return;
+    void postTransaction("drain", [
+      {
+        currency,
+        from: Account.CASH_BRIDGE,
+        to: Account.ISSUANCE,
+        amount: minor,
+        category: "shrinkage",
+        memo: where ? `destroyed coin, at ${where}` : "destroyed coin",
+      },
+    ]).catch((err: unknown) => {
+      // Loud, never swallowed: the boot audit's residual is where a write-off
+      // that never posted shows up.
+      console.error(
+        `BankingLogic.recordShrinkage: the write-off of ${Money.of(minor, currency).render()} ` +
+          `(${where || "nowhere"}) did not post: ${String(err)}`,
+      );
+    });
+  }
+
   /** See {@link BankingApi.drain}. */
   @CallSecurity(BankingApiCallers)
   public async drain(
@@ -2816,6 +3389,7 @@ export class BankingLogic extends ApiLogic {
     memo = "",
     category: PnlCategory = "other",
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.drain", 'reserve retire <amount> from <target> "<reason>"');
     if (
       active() &&
       balanceMinor(fromAccountId) < amount.minor
@@ -2895,6 +3469,7 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     contractId: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.windowAdvance", "a bank's secured loan (the contract face)");
     return windowAdvanceImpl(bankAccountId, amount, contractId);
   }
 
@@ -2904,7 +3479,8 @@ export class BankingLogic extends ApiLogic {
     bankAccountId: string,
     amount: Money,
     contractId: string,
-  ): Promise<void> {
+  ): Promise<number> {
+    SecurityApi.assertNotFromEval("BankingApi.windowRepay", "the borrower's repayment (the contract face)");
     return windowRepayImpl(bankAccountId, amount, contractId);
   }
 
@@ -2915,6 +3491,8 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     reason: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.override", 'reserve override <amount> to <target> "<reason>"');
+    await assertGovernorSeat("override", true);
     return overrideImpl(toAccountId, amount, reason);
   }
 
@@ -2925,6 +3503,8 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     reason: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.retire", 'reserve retire <amount> from <target> "<reason>"');
+    await assertGovernorSeat("retire", false);
     return retireImpl(fromAccountId, amount, reason);
   }
 
@@ -3097,35 +3677,96 @@ export class BankingLogic extends ApiLogic {
     cred.unlinkAccount(accountId);
   }
 
-  /** See {@link BankingApi.deposit}. Coin → vault, balance credited (1:1). */
+  /**
+   * See {@link Bank.deposit}. Coin → vault, balance credited (1:1).
+   * `units` is an amount in the coin's own currency units (`bank deposit 5
+   * zorkmids`); absent, the whole stack.
+   *
+   * ⭐⭐ Whole or nothing (money-sweep D4): the vault's stack is prepared,
+   * the coin is taken off the depositor's stack in one block, and THEN the
+   * balance is credited; a posting that fails puts the coin back in the tick
+   * it is caught, and the vault never receives it.
+   */
   @CallSecurity(BankCallers)
   public async deposit(
     bank: Stuff & Bank,
     coinStack: Stuff & Stackable,
+    units?: number,
   ): Promise<void> {
-    if (!isCashLike(coinStack)) {
+    if (!MixinApi.isCash(coinStack)) {
       throw new Error("BankingLogic.deposit: that isn't cash");
     }
+    // The bank takes its own money — the currency's own words refuse the rest.
+    const takes = BankingApi.compactCurrency();
+    if (coinStack.getCurrency() !== takes) {
+      const record = Currency.of(takes);
+      throw new Refusal("foreign-coin", { unit: record.unit, plural: record.plural });
+    }
+    // Coin across a counter is coin in your hands — not on the floor.
+    const principal = ExecutionContextApi.getActor() as Stuff | null;
+    const carried =
+      principal !== null &&
+      MixinApi.isContainable(coinStack) &&
+      coinStack.getContainerChain().includes(principal);
+    if (!carried) throw new Refusal("coin-not-in-hand");
     const owner = actingActorKey();
     const account = await accountAtImpl(owner, bank.getBank());
     if (!account) {
       throw new Error("BankingLogic.deposit: no account here — open one first");
     }
-    const value = Currency.stackValue(coinStack.getCurrency(), coinStack.getDenomination(), coinStack.getQuantity());
-    // Coin physically enters the vault (merges with any resting stack); the
-    // balance is credited — the two cancel (supply-neutral cash bridge).
-    ContainmentApi.move(
-      coinStack as unknown as Stuff & Containable,
-      bank as unknown as Stuff & Container,
-    );
-    await postTransaction("deposit", [
-      {
-        from: Account.CASH_BRIDGE,
-        to: account.accountId,
-        amount: value,
-        currency: account.currency,
-      },
-    ]);
+    const holder = coinStack.getContainer() as Stuff & Container;
+    const per = pieceMinor(takes);
+    const value = units === undefined ? coinStack.getValueMinor() : unitsToMinor(units, takes);
+    if (value === null || value <= 0 || value % per !== 0) {
+      throw new Error(`BankingLogic.deposit: ${String(units)} is not a whole amount of ${takes} coin`);
+    }
+    const amount = Money.of(value, takes);
+    if (coinStack.getValueMinor() < value) {
+      throw new Refusal("insufficient-coin", {
+        amount: amount.renderSignFixed(),
+        have: Money.of(coinStack.getValueMinor(), takes).renderSignFixed(),
+      });
+    }
+    const vault = await receivingStack(bank as unknown as Stuff & Container, takes);
+    const take = takeFromStack(coinStack, value / per);
+    if (!take) {
+      discardIfEmpty(vault);
+      throw shortOfCoin(holder, amount);
+    }
+    // ⭐ The vault receives in the tick the posting lands, inside its
+    // section; a vault gone while it posted (the branch slept) has the
+    // posting undone and the coin goes back.
+    let received: boolean;
+    try {
+      received = await postings.run(account.currency, async () => {
+        await postWithin("deposit", [
+          {
+            from: Account.CASH_BRIDGE,
+            to: account.accountId,
+            amount: value,
+            currency: account.currency,
+          },
+        ]);
+        if (!vault.isDestroyed() && !bank.isDestroyed()) {
+          settleTake(take);
+          raiseCoin(vault, value / per);
+          return true;
+        }
+        await postWithin("withdraw", [
+          // A deposit undone, not a withdrawal: today's cash limit skips it.
+          { currency: account.currency, from: account.accountId, to: Account.CASH_BRIDGE, amount: value, category: "deposit" },
+        ]);
+        return false;
+      });
+    } catch (err) {
+      await restoreCoin(take);
+      discardIfEmpty(vault);
+      throw err;
+    }
+    if (!received) {
+      await restoreCoin(take);
+      throw new Error("BankingLogic.deposit: the vault went while the deposit posted — the deposit was undone");
+    }
     // The convenience fee (Terms), conserved → branch + corpo royalty. Zero
     // for Goodkin (no-op); charged out of the just-credited balance.
     const fee = bank.getTerms().getTransactionFee();
@@ -3134,7 +3775,7 @@ export class BankingLogic extends ApiLogic {
     }
   }
 
-  /** See {@link BankingApi.withdraw}. Balance → cash, bounded by the till. */
+  /** See {@link Bank.withdraw}. Balance → cash, bounded by the till. */
   @CallSecurity(BankCallers)
   public async withdraw(bank: Stuff & Bank, amount: Money): Promise<void> {
     const owner = actingActorKey();
@@ -3142,43 +3783,16 @@ export class BankingLogic extends ApiLogic {
     if (!account) {
       throw new Error("BankingLogic.withdraw: no account here");
     }
-    if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
-      throw new Error("BankingLogic.withdraw: cash is whole zorkmids");
-    }
     {
       const frozen = await frozenReasonOf(account.accountId);
       if (frozen) throw new Error(`BankingLogic.withdraw: ${frozen}`);
     }
     const terms = bank.getTerms();
     const fee = terms.getTransactionFee();
-    const balance = balanceMinor(account.accountId);
-    if (balance < amount.minor + fee) {
-      throw new Error(
-        `BankingLogic.withdraw: your balance is under ${amount.render()}` +
-          (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : ""),
-      );
-    }
-    // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
-    if (balance - amount.minor - fee < terms.getMinBalance()) {
-      throw new Error(
-        `BankingLogic.withdraw: that would drop you below the minimum of ${Money.of(terms.getMinBalance(), amount.currency).render()}`,
-      );
-    }
-    // Common-pool guard (anti-grief): a per-account daily cash cap so one
-    // actor can't drain the shared till to deny others. Derive-on-read over
-    // the ledger; per-account, never collective (a bank run is a feature);
-    // over the cap → refuse and push onto the ledger (card/transfer). Scales
-    // with standing (Circle → higher cap).
     const cap = withdrawalCapFor(account, ExecutionContextApi.getActor() as Stuff | null);
-    if (cap > 0) {
-      const already = await withdrawnTodayImpl(account.accountId);
-      if (already + amount.minor > cap) {
-        throw new Error(
-          `BankingLogic.withdraw: that exceeds today's cash limit of ${Money.of(cap, amount.currency).render()} ` +
-            `(you've drawn ${Money.of(already, amount.currency).render()}) — pay by card or transfer instead`,
-        );
-      }
-    }
+    // Refused early, before the till is floated; asked again inside the
+    // posting's section, where no other posting can move the balance.
+    await withdrawRefusal(account.accountId, terms, amount, fee, cap);
     // ⭐ A branch keeps its OWN reserves in its till (economic bootstrap
     // D9's own consumer of `disburse`, never built until the water-supply
     // walk found a fresh world's till empty for everyone): when the till is
@@ -3189,58 +3803,65 @@ export class BankingLogic extends ApiLogic {
     // The diegetic limit (AC#13): a branch can run low on physical coin even
     // when the account is solvent — bounded by the actual till, not a gate.
     if (bank.getTillLiquidity().minor < amount.minor) {
-      throw new Error(
-        `BankingLogic.withdraw: the branch can't cover ${amount.render()} ` +
-          `in cash right now (till low)`,
-      );
+      throw tillLow(amount);
     }
     const principal = ExecutionContextApi.getActor() as Stuff | null;
     if (!principal || !MixinApi.isContainer(principal)) {
       throw new Error("BankingLogic.withdraw: nowhere to hand the cash");
     }
-    // Dispense largest-first, bounded by the till's denominations. The till
-    // can hold enough total value yet be unable to make the amount *exactly*
-    // (e.g. only 25s for a 10-credit pull) — a distinct, diegetic refusal from
-    // till-low, checked before the ledger moves so the debit never outruns the
-    // coin. Exact-cash-or-card: push the customer onto card / transfer.
+    // The convenience fee (Terms), conserved → branch + corpo royalty — zero
+    // for Goodkin. Resolved here, posted WITH the coin (money-sweep finalize).
+    const feeLegs = await feeLegsImpl(bank, account.accountId, fee, "withdrawal fee");
+    // One coin at the ledger's unit (D5): a till holding the amount pays it
+    // exactly — there is no change to make.
+    //
+    // ⭐⭐ Whole or nothing (money-sweep D4): the hand's stack is prepared,
+    // the till's coin is CLAIMED in one block (a second withdrawal racing
+    // this one finds it gone), then — in ONE section of the ledger's order —
+    // the limits are asked again, the account is debited the amount and the
+    // fee in one transaction, and the coin is handed over in the same tick
+    // the posting lands. A posting that fails puts the coin back in the till;
+    // a receiver gone while it posted (a sign-out) has the posting undone.
     const bankContainer = bank as unknown as Stuff & Container;
-    if (
-      Coinage.planSpend(
-        amount.currency,
-        cashSupply(bankContainer, amount.currency),
-        amount.minor,
-      ) === null
-    ) {
-      throw new Error(
-        `BankingLogic.withdraw: the branch can't make ${amount.render()} ` +
-          `in exact change right now (try a card payment or transfer)`,
-      );
+    const hand = await receivingStack(principal, amount.currency);
+    const claim = takeCoin(bankContainer, amount.minor, amount.currency);
+    if (!claim) {
+      discardIfEmpty(hand);
+      throw tillLow(amount);
     }
-    await postTransaction("withdraw", [
-      {
+    const coinLeg: LedgerLeg = {
       currency: amount.currency,
-        from: account.accountId,
-        to: Account.CASH_BRIDGE,
-        amount: amount.minor,
-      },
-    ]);
-    // Till security: open the disbursement window around the one legitimate
-    // vault-coin removal so `canRemoveContainable` permits it (loose `get` of
-    // the till stays vetoed). `finally` guarantees the window closes.
-    bank._beginDisbursing();
+      from: account.accountId,
+      to: Account.CASH_BRIDGE,
+      amount: amount.minor,
+    };
+    let handed: boolean;
     try {
-      await moveCoins(
-        bankContainer,
-        principal,
-        amount.minor,
-        amount.currency,
-      );
-    } finally {
-      bank._endDisbursing();
+      handed = await postings.run(amount.currency, async () => {
+        await withdrawRefusal(account.accountId, terms, amount, fee, cap);
+        await postWithin("withdraw", [coinLeg, ...feeLegs]);
+        if (!hand.isDestroyed() && !principal.isDestroyed()) {
+          raiseCoin(hand, amount.minor / pieceMinor(amount.currency));
+          // An emptied till stack leaves through the disbursement window.
+          settleTake(claim);
+          return true;
+        }
+        await postWithin("deposit", [
+          { currency: amount.currency, from: Account.CASH_BRIDGE, to: account.accountId, amount: amount.minor },
+        ]);
+        const refund = feeLegs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
+        if (refund.length > 0) await postWithin("transfer", refund);
+        return false;
+      });
+    } catch (err) {
+      await restoreCoin(claim);
+      discardIfEmpty(hand);
+      throw err;
     }
-    // The convenience fee (Terms), conserved → branch + corpo royalty. Zero
-    // for Goodkin (no-op). Charged after the cash is handed over.
-    await chargeFeeImpl(bank, account.accountId, fee, "withdrawal fee");
+    if (!handed) {
+      await restoreCoin(claim);
+      throw new Error("BankingLogic.withdraw: the cash had nobody to go to — the withdrawal was undone");
+    }
   }
 
   /** See {@link BankingApi.transfer}. Balance → balance (conserving). */
@@ -3294,8 +3915,12 @@ export class BankingLogic extends ApiLogic {
 
   /* ──────────────── settlement + the credential ladder ──────────────── */
 
-  /** See {@link BankingApi.settle}. The uniform settlement primitive. */
+  /**
+   * See {@link BankingApi.settle}. The uniform settlement primitive — a
+   * sale's money moves here, conserved (the Money Act 2.1, bound).
+   */
   @CallSecurity(BankingApiCallers)
+  @law(LawClause.MoneyConserved)
   public async settle(
     charge: Charge,
     method: SettlementMethod,
@@ -3311,8 +3936,8 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.quoteSettle}. */
   @CallSecurity(BankingApiCallers)
-  public quoteSettle(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-    return quoteSettleImpl(amount, reader);
+  public quoteSettle(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+    return quoteSettleImpl(payer, amount, reader);
   }
 
   /** See {@link BankingApi.cashOnHand}. */
@@ -3437,16 +4062,6 @@ export class BankingLogic extends ApiLogic {
     return profitAndLossImpl(accountId);
   }
 
-  /** See {@link BankingApi.remitDemoTax}. Seller → treasury at the inert rate. */
-  @CallSecurity(BankingApiCallers)
-  public async remitDemoTax(
-    sellerAccountId: string,
-    saleAmount: Money,
-    at?: Stuff,
-  ): Promise<Money> {
-    return remitDemoTaxImpl(sellerAccountId, saleAmount, at);
-  }
-
   /** See {@link BankingApi.issueCash}. The central-bank physical cash faucet. */
   @CallSecurity(BankingApiCallers)
   public async issueCash(
@@ -3454,6 +4069,7 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     category: PnlCategory = "float",
   ): Promise<Stuff> {
+    SecurityApi.assertNotFromEval("BankingApi.issueCash", "bank withdraw <amount>");
     return issueCashImpl(into, amount, category);
   }
 
@@ -3465,6 +4081,18 @@ export class BankingLogic extends ApiLogic {
   @CallSecurity(BankingApiCallers)
   public reconcile(currency: string): ReconcileResult {
     return reconcileImpl(currency);
+  }
+
+  /** See {@link BankingApi.bootAudit}. */
+  @CallSecurity(BankingApiCallers)
+  public async bootAudit(opts?: { dryRun?: boolean }): Promise<BootAuditReport[]> {
+    return bootAuditImpl(opts);
+  }
+
+  /** See {@link BankingApi.lastBootAudit}. */
+  @CallSecurity(BankingApiCallers)
+  public lastBootAudit(currency: string): BootAuditReport | null {
+    return bootAudits.get(currency) ?? null;
   }
 
   /** See {@link BankingApi.fullReconcile}. The complete audit (async). */

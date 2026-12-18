@@ -139,7 +139,7 @@ describe("an app on the person's line: the verbs are the person's (the Exchange 
     const { me } = await bearer();
     ContainmentApi.move(me, room);
     await me.installApp(VERB_APP);
-    expect(me.uninstallApp('verbs')).toBe(true);
+    expect(me.uninstallApp(me.getInstalledApps().find((at) => at.endsWith('/verbs'))!)).toBe(true);
     expect(rodneySources(me)).toEqual([]);
   });
 });
