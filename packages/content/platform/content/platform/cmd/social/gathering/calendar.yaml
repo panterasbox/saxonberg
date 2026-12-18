@@ -19,7 +19,7 @@ help: |
 
   ⭐ There is one calendar, held by anything. An organization keeps one
   and so does a program: `--as <path>` reads that one —
-  `calendar --as /compact/executive`, `calendar --as
+  `calendar --as /compact/executive/organization/prime-minister`, `calendar --as
   /platform/programs/cafe-hour`. The front page's *Coming up* reads the
   calendars of the organizations it lists and of the program it
   features.
@@ -46,7 +46,7 @@ examples:
     note: A whole-day entry on your own calendar
   - cmd: calendar add 2027-01-02 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/cafe-hour
     note: The program airs every Saturday at 10 a.m. Eastern, from January 2nd
-  - cmd: calendar --as /compact/executive
+  - cmd: calendar --as /compact/executive/organization/prime-minister
     note: Read the Office of the Prime Minister's calendar
 validators:
   - /lib/command/validators/requiresAnimate
@@ -55,7 +55,7 @@ options:
   as:
     type: string
     field: as
-    description: "Whose calendar, by path: an organization (/compact/executive) or a program (/platform/programs/<name>)"
+    description: "Whose calendar, by path: an organization (/compact/executive/organization/prime-minister) or a program (/platform/programs/<name>)"
 subcommands:
   add:
     controller: /platform/idea/cmd/social/gathering/calendar/CalendarAddController

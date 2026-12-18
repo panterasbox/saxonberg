@@ -9,9 +9,10 @@ description: >-
 # The executive holds the platform (content-packs wave 3, D3): the Office
 # of the Prime Minister — the PM (its appointing authority) and her staff
 # (its non-exited position holders). The
-# organization row is this pack's own content (compact/executive.yaml) and
-# a boot: entry below, so it is resident whenever a title resolves.
-maintainers: { organization: /compact/executive }
+# organization row is this pack's own content
+# (compact/executive/organization/prime-minister.yaml), stood up on use
+# whenever a title resolves (no boot entry).
+maintainers: { organization: /compact/executive/organization/prime-minister }
 
 requires:
   groups:
@@ -60,6 +61,15 @@ requires:
     # The Archivist's half of the archive key — the Archive's, so it
     # follows the Archivist's seat with no write (archive D17, D32).
     - { extent: /ops/archive/share-archivist, holder: { organization: /compact/archive } }
+    # ⭐ The platform's code — the Ministry of Engineering's (Offices Act
+    # S.9; executive-slate Part 9): one holder for `/lib` and `/api`, which
+    # nobody held before, and the repository's maintainer roll. Title says
+    # where; a code file still asks the wizard credential (AccessApi
+    # .sourceWriteRefusal). Vacant at the alpha, so the Prime Minister holds
+    # the pen — on the record as the Ministry's.
+    - { extent: /lib, holder: { organization: /compact/executive/organization/engineering } }
+    - { extent: /api, holder: { organization: /compact/executive/organization/engineering } }
+    - { extent: /ops/maintainers, holder: { organization: /compact/executive/organization/engineering } }
     # The Capital House's namespace — its room and whatever its Speaker
     # files there — held by the house's organization, whose authority is
     # the Speaker's elected seat: the pen follows the seat (floor D25,

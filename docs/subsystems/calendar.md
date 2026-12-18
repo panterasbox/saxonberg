@@ -103,7 +103,7 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
   (medicine); there is no game-date parser.
 - `calendar delete <id>`.
 - `--as <path>` (verb-scoped) — whose calendar: an organization by its
-  path (`/compact/executive`) → `PressApi.calendarOf` / `amendCalendar`; a
+  path (`/compact/executive/organization/prime-minister`) → `PressApi.calendarOf` / `amendCalendar`; a
   program by its record's (`/platform/programs/<name>`) →
   `StreamApi.programCalendar` / `amendProgram({ calendar: change })`.
   The path names the holder; **the holder's own logic decides who may

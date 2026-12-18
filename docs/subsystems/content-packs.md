@@ -16,7 +16,7 @@ the rung after wave 4b's *pack zero, and the end of `core`*), and
 manifest, no `seeds/` tree. The table is in *§ The shipped packs*. The
 short version: **platform** is pack zero — the controller templates, the
 registries and catalogues, the marshallers, the closed vocabularies, the
-Compact's institutions (`/compact/executive`, `/compact/press`), the
+Compact's institutions (`/compact/executive/organization/prime-minister`, `/compact/press`), the
 namespace roots and the landing shell (`/platform/place/void`), plus the
 settings, the standing subjects, the curated blueprints and every engine
 verb's command view — and **it alone is a bootable world** (the
@@ -49,7 +49,7 @@ and every install is **three-way** against a per-deployment install
 record (`pack_installs`): a row the pack changed is updated, a row the
 database changed is kept, a row both changed is a **conflict** —
 reported, never merged. The `pack` verb is
-gated on **title over `/compact/executive`** — the executive's own
+gated on **title over `/compact/executive/organization/prime-minister`** — the executive's own
 staff (the Prime Minister and whoever the office appoints), never the
 wizard axis; the wave-2 `pack-installers` committee folded into the
 executive.
@@ -939,7 +939,7 @@ is the framework's `missing-subcommand`) — + the platform pack's
 `content/platform/cmd/author/pack.yaml` (declarative `subcommands:` + `options:`;
 afforded on `AuthorMixin`'s operator surface, **authorized by
 `requiresPackInstaller`** — `AccessApi.canAtPath(giver, 'install',
-'/compact/executive')`, title over the executive, never the wizard axis;
+'/compact/executive/organization/prime-minister')`, title over the executive, never the wizard axis;
 see below):
 
 - `pack status [<packId>]` — joins the discovered manifests with the
@@ -1032,10 +1032,10 @@ room is lightly-trodden ground: **restart remains the universal go-live**
 ### Who may run it — the executive
 
 Installing content is the executive's work. The platform pack is
-maintained by the **organization** `/compact/executive` (its own row,
+maintained by the **organization** `/compact/executive/organization/prime-minister` (its own row,
 booted as a `producer`), and `requiresPackInstaller`
 (`lib/command/validators/`) gates the verb on
-`AccessApi.canAtPath(giver, 'install', '/compact/executive')` — the
+`AccessApi.canAtPath(giver, 'install', '/compact/executive/organization/prime-minister')` — the
 ordinary title walk: an organization-held extent admits whoever holds a
 position in the organization (`EmploymentApi.holdsPosition`) or heads it
 (`holdsAuthority` — the Prime Minister; see
@@ -1107,7 +1107,7 @@ the whole install set:
    **or a host** (a transitive `dependsOn` pack); `expression` claims
    `/expression` for `soul`, which the platform declares;
 2. an `{ organization }` holder or maintainer is a **row this pack or a
-   host ships** (`/compact/executive` is the platform's row;
+   host ships** (`/compact/executive/organization/prime-minister` is the platform's row;
    `/corpo/aevex/organization` is corpo-aevex's own);
 3. the NPC-only membership fence (above);
 4. **coverage** — every path the pack ships under a **title root**
@@ -1161,7 +1161,7 @@ Then the rows are planned and written, and `finishRequires` runs after
 them: the organizations the manifest names are **stood up resident**
 (`StuffApi.singleton` mints-if-absent — the requires phase runs after
 the rows are written and before `BootstrapManager` clones the boot
-union, so `/compact/executive` is a row but not yet a Stuff, and an
+union, so `/compact/executive/organization/prime-minister` is a row but not yet a Stuff, and an
 organization-held title needs a resident organization to answer
 `holdsPosition`); the record takes `requires` / `boot` / `maintainers`;
 the boot line takes the role counts and the **staffed** bit.
@@ -1189,7 +1189,7 @@ deleted. No resident registry → unbounded (a unit test).
 - **`pack.<id>` diagnostics** (a conflict, a sale, a failure) route to
   the pack's maintainers: a staffed group's members (`GroupApi.membersOf`),
   or a staffed organization's committee — else, unstaffed, to **the
-  executive's committee** (`CompactApi.committeeMembersOf('/compact/executive')`).
+  executive's committee** (`CompactApi.committeeMembersOf('/compact/executive/organization/prime-minister')`).
   `DiagnosticLogic.packRecipients` reads `PackApi.maintainersOf`, which
   answers from the record (or the manifest, pre-install) with the
   `staffed` bit and the executive as the declared `fallback`. The
@@ -1352,7 +1352,7 @@ A default maintainers group is `<root>/groups/maintainers`.
 
 | Pack | `dependsOn` | Maintainers | Claims (`requires.title`) | Groups | `boot` |
 |---|---|---|---|---|---|
-| **platform** | — | organization `/compact/executive` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`, `/ops`; `/ops/archive/share-archivist` → organization `/compact/archive`; `/wiki` → group `/platform/groups/wiki-editors` | `/platform/groups/wiki-editors`; `/compact/committees/soul` (its pen the PM's office — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/catalogue/BlueprintCatalogue`, `/platform/idea/catalogue/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
+| **platform** | — | organization `/compact/executive/organization/prime-minister` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`, `/ops`; `/ops/archive/share-archivist` → organization `/compact/archive`; `/wiki` → group `/platform/groups/wiki-editors` | `/platform/groups/wiki-editors`; `/compact/committees/soul` (its pen the PM's office — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/catalogue/BlueprintCatalogue`, `/platform/idea/catalogue/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
 | **test-fixtures** (⚠ TEST-ONLY — `testOnly: true`; the wire suite's scaffold, test-world-lifecycle 2026-11, and since launch-world-fold 2026-12-11 the **reference world**: Terminus and every placeholder locality — eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds, world-seed — folded in at their old paths; root `/world/terminus`) | platform, trade-shopkeeping, and the union of the folded packs' dependencies | `testbed` | `/world/testbed` → group `testbed`; `/world/testbed/annex` → group `testbed-annex` (the one title a drive may take; the purge hands it back); plus every claim the folded packs made (`/world/terminus` → group `terminus`, the localities under it) | `testbed`, `testbed-annex`, and the folded packs' groups | the folded packs' entries (the testbed's Businesses stand up on use off `operatingLocations`) |
 | **base-library** | platform | `/base-library/groups/maintainers` (default) | — (rides `/obj`) | — | — |
 | **species-and-names** | platform | default | — (rides `/obj`) | — | — |
@@ -1373,7 +1373,7 @@ A default maintainers group is `<root>/groups/maintainers`.
 | **corpo-{aevex,goodkin,vionne}** | platform | organization `/corpo/<key>/organization` | `/corpo/<key>` (the firm's folder: its organization + its marks at `/corpo/<key>/brands/<mark>`; holder = the committee group) | — | — |
 | **corpo-veshko** (libations: the one corpo that MAKES — in the TRADE pack) | platform | organization `/corpo/veshko/organization` | `/corpo/veshko` only — capital + the mark (Volk's Brand row at `/corpo/veshko/brands/volk`, the chart); Veshko's yard is `trade-distilling`'s `location/veshko-yard/` locality, owned via `parentOrganization` | — | — |
 | **corpo-hollis** (libations: PRIVATE-LABELS Veshko's liquid — in the TRADE pack) | platform | organization `/corpo/hollis/organization` | `/corpo/hollis` only — capital + the mark (Old Hollis, Hollis Cane at `/corpo/hollis/brands/…`; the chart); the bottling floor is `trade-distilling`'s flat `hollis-*` rows, owned via `parentOrganization` | — | — |
-| **eternal-city** (Market Street — a LIVE world pack, rows only, no `src/`; eternal-city build, 2026-12) | platform, tpa, energy, trade-shopkeeping, trade-haulage, corpo-goodkin, and the trade packs whose rows its imports extend | organization `/compact/executive` (maintainers) | `/world/eternal-city` (title: the executive's — the Compact owns the ground, the Prime Minister's office appoints): ten places (three street rooms, the Greengrocer, the Grocer, the Wine and Spirits Merchant, Restaurant Supply, Goodkin's machine branch, the Trade Court, an Alley) + the TPA booth on the corner with its console, and the free-standing freight console on the dock; four self-service **trade-only** `Stock` counters over office-appointed Businesses (`/platform/idea/kind/office-appointed`; the `state-outfit` kind folded into it at the alpha-places merge); ⭐ **by venue** (alpha-places, at the !861 merge — the Saxonberg precedent): each shop, Goodkin's and the Trade Court is a folder `/world/eternal-city/<venue>/{place,thing,idea,agent}` holding its room, its counter, the import rows it sells (`thing/<family>/`, each extending its trade row) and its Business (`<venue>/idea/<venue>`; the carrier and the carter in `trade-court/`), while the streets, the alley, the booth, the grid and the shared kinds stay at the city level; Goodkin's `BankCounter` + branch; the intertie, feeder and Compact Utility; Market Street Carriers + the carter (the `hauls` gate leg); the shops' and the court's lights a property of each place (`lighting:`, alpha-places W10); the `market-street` Locality. **No `boot:` entry** — every row loads by reference (the lounge terminal's routes, a par line's supplier). See [fasttravel.md](./fasttravel.md), [retail.md](./retail.md), [logistics.md](./logistics.md) | — | the two street consoles (routes back to the lounge) |
+| **eternal-city** (Market Street — a LIVE world pack, rows only, no `src/`; eternal-city build, 2026-12) | platform, tpa, energy, trade-shopkeeping, trade-haulage, corpo-goodkin, and the trade packs whose rows its imports extend | organization `/compact/executive/organization/prime-minister` (maintainers) | `/world/eternal-city` (title: the executive's — the Compact owns the ground, the Prime Minister's office appoints): ten places (three street rooms, the Greengrocer, the Grocer, the Wine and Spirits Merchant, Restaurant Supply, Goodkin's machine branch, the Trade Court, an Alley) + the TPA booth on the corner with its console, and the free-standing freight console on the dock; four self-service **trade-only** `Stock` counters over office-appointed Businesses (`/platform/idea/kind/office-appointed`; the `state-outfit` kind folded into it at the alpha-places merge); ⭐ **by venue** (alpha-places, at the !861 merge — the Saxonberg precedent): each shop, Goodkin's and the Trade Court is a folder `/world/eternal-city/<venue>/{place,thing,idea,agent}` holding its room, its counter, the import rows it sells (`thing/<family>/`, each extending its trade row) and its Business (`<venue>/idea/<venue>`; the carrier and the carter in `trade-court/`), while the streets, the alley, the booth, the grid and the shared kinds stay at the city level; Goodkin's `BankCounter` + branch; the intertie, feeder and Compact Utility; Market Street Carriers + the carter (the `hauls` gate leg); the shops' and the court's lights a property of each place (`lighting:`, alpha-places W10); the `market-street` Locality. **No `boot:` entry** — every row loads by reference (the lounge terminal's routes, a par line's supplier). See [fasttravel.md](./fasttravel.md), [retail.md](./retail.md), [logistics.md](./logistics.md) | — | the two street consoles (routes back to the lounge) |
 | **panterasbox-lounge** (the lounge, whole, since wave 4b; **stays a DATA pack** — its classes are parked kernel classes under `mud/world/lounge/`) | platform, corpo-goodkin, corpo-vionne, corpo-aevex, corpo-veshko, distribution | group `lounge` | `/stuff/idea/lounge`, `/world/lounge` → group `lounge`: the venue rows under `/world/lounge/{location,thing,idea,agent}` + the FolderZone, the library root, the three `msh`, the landing setting. Libations: the `Bar` populates **no bottle** (the four `*-bottle` rows deleted) — it lists the hospitality `bar` bundle's fixtures + the house tablet (`principal: /world/lounge/idea/business`); the sports **booth**, which ships no screen row (the `Screen`/`Remote` classes were retired unrowed — see [display.md](./display.md)); `business.yaml` gains the `keeper` position (`purchases: true`) and 45 `parLines`; Mara runs `restocks`; Dave's dialogue appoints the keeper; the menu offers 26 lines; the TPA's agency for Dave's Bar (`content/system/tpa/agencies/…` — a `tpa-agency` document under the Authority's pen) | `lounge` | `/world/lounge/thing/terminal` (producer — the TPA network's eager root) |
 | **saxonberg** (the CAPITAL's locality, alpha-places) | platform, compact-law, tpa, arcana, energy, residence, corpo-goodkin, generic-objects, trade-shopkeeping, trade-hospitality, trade-cooking | group `saxonberg` | rides the platform's `/world/saxonberg` line (the Office of the Prime Minister); each premises is a title extent held by the office whose pen it is: the Square and its booth, the Buttonwood, the Post, Court Street (courthouse, watch-house, Archive, Central Bank), B Street (the Moderators' Guild and Pantera's Box Studios, moved here from `terminus` and the commons), the Mall, the Residence Gate, the Prime Minister's office, three lots; the TPA's agency for the Moderators' Guild (`content/system/tpa/agencies/…`, `to: { seat: member }` — a new member is handed a ticket to Saxonberg). Tests-only `src/` | `saxonberg` | — |
 | **residence** (CAPABILITY — title becomes a place, D18) | platform | default | `/system/residence`: the substrate classes the locality packs' residential rows name — PlatBook, PlatWarren, LotGateExit, HoldingWarren, the householder's kit — moved out of the kernel platform tree | — | — |
@@ -1630,7 +1630,7 @@ a manifest declares which, so the script still says).
   over `PackControllerBase.ts` + the platform pack's
   `content/platform/cmd/author/pack.yaml` — the `pack` verb suite;
   `lib/command/validators/requiresPackInstaller.ts` — its gate (title
-  over `/compact/executive`).
+  over `/compact/executive/organization/prime-minister`).
 - `mud/platform/idea/registry/ParcelRegistry.ts` — `grant` (the three outcomes);
   `mud/api/group.ts` — `ensureGroup(path, init)` /
   `ensureMember(path, key, role)`.
@@ -1731,7 +1731,7 @@ code manifest deleted); the `organization` parcel-owner kind (an
 organization-held title admits its staff and its head); `core` deleted
 — `ownerOf` nullable, every `can` fails closed on untitled, the author
 tier / `:admin` / `requiresCoreAccess` / `pack-installers` gone, title
-over `/compact/executive` gating `pack`; the template walk widened to
+over `/compact/executive/organization/prime-minister` gating `pack`; the template walk widened to
 every non-kind `content/**/*.yaml`; `SeederManager` / `GroupSeeder` /
 `ParcelSeeder` / `config/groups.yaml` / `config/parcels.yaml` / `seeds/`
 deleted, 439 engine rows moved into the platform pack and the locality

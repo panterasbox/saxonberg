@@ -28,7 +28,7 @@ import type { Stuff } from "../../lib/stuff/Stuff";
 /** The claims the platform pack ships (pack.yaml), longest prefix wins. */
 const CLAIMS: Array<[string, string]> = [
   ["/compact/capital", "/compact/capital"],
-  ["/compact", "/compact/executive"],
+  ["/compact", "/compact/executive/organization/prime-minister"],
 ];
 
 let pm: Avatar;

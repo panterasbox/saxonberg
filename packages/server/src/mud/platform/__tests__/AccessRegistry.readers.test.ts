@@ -135,7 +135,7 @@ describe("the defaults", () => {
   it("⭐ the /home root's holder reads nothing inside a home — title is never asked there", async () => {
     const own = vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
       kind: "organization",
-      templatePath: "/compact/executive",
+      templatePath: "/compact/executive/organization/prime-minister",
     });
     const canAtPath = vi.spyOn(AccessApi, "canAtPath").mockResolvedValue(true);
     expect(await as(ben, () => AccessApi.mayRead("/home/ana/papers/note"))).toBe(false);
@@ -189,7 +189,7 @@ describe("a setting covers its subtree until a deeper one", () => {
 
 describe("who may set", () => {
   it("a home: its member, and nobody else — not the /home root's holder", async () => {
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/compact/executive" });
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/compact/executive/organization/prime-minister" });
     expectRefusal(await as(ben, () => AccessApi.setReaders("/home/ana", { mode: "public" })), "title-not-held");
     expectRefusal(await as(null, () => AccessApi.setReaders("/home/ana", { mode: "public" })), "title-not-held");
     expect(await as(ana, () => AccessApi.setReaders("/home/ana", { mode: "public" }))).toMatchObject({

@@ -3117,7 +3117,7 @@ function emptyRequiresResult(): PackRequiresResult {
 const PRIME_MINISTER = 'prime-minister';
 
 /** The ops fallback for an unstaffed pack: the executive itself. */
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 
 /** A pack plus every pack in its transitive `dependsOn` (the hosts), by manifest. */
 function hostChainOf(manifest: PackManifest, all: ReadonlyMap<string, PackManifest>): PackManifest[] {
@@ -3392,7 +3392,7 @@ async function ensureRequiresRegistriesResident(rp: ReadPack): Promise<void> {
  * Stand the organizations a manifest names up BEFORE holders resolve —
  * the registry-at-boot rule applied to organizations: the requires phase
  * runs after the pack's rows are written and before `BootstrapManager`
- * clones the manifest, so `/compact/executive` is a row but not yet a
+ * clones the manifest, so `/compact/executive/organization/prime-minister` is a row but not yet a
  * resident Stuff. `StuffApi.singleton` mints-if-absent; the manager
  * reuses the resident one.
  */

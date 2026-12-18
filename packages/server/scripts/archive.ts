@@ -187,7 +187,7 @@ async function clusterCollections(client: MongoClient): Promise<number> {
 
 /** Who holds the Archivist's seat now, read raw: the player id and the stored name. */
 async function archivistOf(db: Db): Promise<{ archivist: string | null; archivistName: string | null }> {
-  const seat = (await db.collection('office_holders').findOne({ officeKey: 'archivist' })) as { holderId?: string } | null;
+  const seat = (await db.collection('office_holders').findOne({ path: '/compact/offices/archivist' })) as { holderId?: string } | null;
   const id = seat?.holderId ?? null;
   if (!id) return { archivist: null, archivistName: null };
   const snaps = await db.collection('holder_snapshots').find({ scope: `/platform/agent/Avatar/${id}` }).toArray();

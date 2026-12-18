@@ -151,7 +151,7 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // install --dry-run / sync / diff / resolve / pin`. Afforded on the
         // operator command surface like the rest of this suite, but
         // *authorized* on title: `pack.yaml` carries
-        // `requiresPackInstaller` (holding /compact/executive — the PM and
+        // `requiresPackInstaller` (holding /compact/executive/organization/prime-minister — the PM and
         // her staff, never wizardness), so an author who is not on the
         // executive sees the verb but can't run it.
         'platform/cmd/author/pack.yaml',

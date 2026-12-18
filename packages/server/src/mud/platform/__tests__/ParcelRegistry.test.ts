@@ -763,7 +763,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     // The owner, 2026-12-12: the Treasury pays Saxonberg's electricity.
     seedParcel({
       extent: "/world/saxonberg",
-      owner: { kind: "organization", templatePath: "/compact/executive" },
+      owner: { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" },
       powerPayer: "/compact/treasury",
     });
     seedParcel({

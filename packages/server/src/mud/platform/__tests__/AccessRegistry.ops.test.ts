@@ -134,7 +134,7 @@ beforeEach(async () => {
       return { getExtent: () => SHARE, getOwner: () => ({ kind: "organization", templatePath: "/compact/archive" }) } as never;
     }
     if (path === "/ops" || path.startsWith("/ops/")) {
-      return { getExtent: () => "/ops", getOwner: () => ({ kind: "organization", templatePath: "/compact/executive" }) } as never;
+      return { getExtent: () => "/ops", getOwner: () => ({ kind: "organization", templatePath: "/compact/executive/organization/prime-minister" }) } as never;
     }
     return null;
   });

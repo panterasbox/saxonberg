@@ -44,7 +44,7 @@ class TestAuthor extends Idea {
 
 const PRESS = '/compact/press';
 const PRESS_FEED = '/compact/press/feed';
-const EXEC = '/compact/executive';
+const EXEC = '/compact/executive/organization/prime-minister';
 const EXEC_FEED = '/compact/executive/feed';
 const DIRECTOR = 'communications-director';
 const STAFFER = '/platform/agent/Avatar/staffer';

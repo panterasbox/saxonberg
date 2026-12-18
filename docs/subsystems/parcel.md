@@ -129,7 +129,7 @@ type ParcelOwner =
   is vacant the office that appoints it). The organization **must be resident** for the title to admit
   anyone; a non-resident target fails closed with one `access.organization-
   owner` diagnostic per path. This is the kind that lets the executive
-  (`/compact/executive`) hold the platform.
+  (`/compact/executive/organization/prime-minister`) hold the platform.
 
 ## `grants[]` — the use-grant (lease), and it is LIVE
 
@@ -534,7 +534,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
 
 - **`platform`** — `/platform`, `/obj`, `/cmd`, `/blueprints`, `/compact`,
   `/studio`, `/home`, `/world`, all held by its maintainers, the
-  executive organization `/compact/executive`; `/ops` the same (the pens
+  executive organization `/compact/executive/organization/prime-minister`; `/ops` the same (the pens
   outside the game, read only by their seat — [access.md § `/ops`](./access.md)),
   with `/ops/archive/share-archivist` for the organization `/compact/archive`,
   whose appointing authority is the Archivist's office; and `/wiki` for

@@ -46,10 +46,15 @@ beforeEach(() => {
   vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
   vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(null);
-  vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue([
-    { key: 'minister-of-trade', holderPlayerId: 'p1' },
-    { key: 'central-bank-governor', holderPlayerId: null },
-  ] as never);
+  vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue({
+    path: '/compact',
+    name: 'Compact',
+    seats: [],
+    offices: [
+      { key: 'minister-of-trade', path: '/compact/offices/minister-of-trade', holderPlayerId: 'p1' },
+      { key: 'central-bank-governor', path: '/compact/offices/central-bank-governor', holderPlayerId: null },
+    ],
+  } as never);
   vi.spyOn(CompactApi, 'vacateOfficeForTest').mockResolvedValue(true);
   vi.spyOn(GroupApi, 'groupsOf').mockImplementation(async (keys) =>
     keys.includes('/platform/agent/Avatar/p1')
@@ -83,7 +88,7 @@ describe('testharness purge', () => {
     const r = await TestHarnessApi.purgeTestLitter();
     expect(r.characters).toBe(1);
     expect(r.offices).toBe(1);
-    expect(CompactApi.vacateOfficeForTest).toHaveBeenCalledWith('minister-of-trade');
+    expect(CompactApi.vacateOfficeForTest).toHaveBeenCalledWith('/compact/offices/minister-of-trade');
     expect(r.seats).toBe(1);
     expect(r.titles).toBe(1);
     expect(ParcelApi.transfer).toHaveBeenCalledWith('/world/testbed/annex', { kind: 'group', path: expect.stringMatching(/\/groups\/testbed-annex$/) });

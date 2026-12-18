@@ -352,14 +352,14 @@ describe('BroadcastFeed — one feed per streamer', () => {
     await feed.addConnection('a1', 'pa');
     const line = 'The Prime Minister appointed Wren as Archivist.';
     asLogic(CompactLogic.prototype, () =>
-      EventApi.emit(Events.OfficeChanged, { officeKey: 'archivist', holderPlayerId: 'wren', line, at: 1 }),
+      EventApi.emit(Events.OfficeChanged, { office: '/compact/offices/archivist', holderPlayerId: 'wren', line, at: 1 }),
     );
     await flush();
     expect(of('a1', 'stream-event')).toHaveLength(0);
   });
 
   it('⛔ only the Compact emits an office change (P17)', () => {
-    const forged = { officeKey: 'archivist', holderPlayerId: null, line: 'forged', at: 0 };
+    const forged = { office: '/compact/offices/archivist', holderPlayerId: null, line: 'forged', at: 0 };
     expect(() => EventApi.emit(Events.OfficeChanged, forged)).toThrow();
     expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.OfficeChanged, forged))).toThrow();
   });

@@ -80,10 +80,10 @@ beforeEach(async () => {
   vi.spyOn(CompactApi, 'seatWords').mockImplementation(async () =>
     seat ? `the Archivist (${NAMES[seat]})` : 'the Archivist (vacant — duties with the Prime Minister)',
   );
-  vi.spyOn(CompactApi, 'officeHolderOf').mockImplementation((async (officeKey: string) =>
+  vi.spyOn(CompactApi, 'officeHolderOf').mockImplementation((async (office: string) =>
     seat
-      ? { kind: 'seated', officeKey, holderPlayerId: seat }
-      : { kind: 'vacant', officeKey, dutiesWith: 'prime-minister' }) as never);
+      ? { kind: 'seated', office, holderPlayerId: seat }
+      : { kind: 'vacant', office, dutiesWith: '/compact/offices/prime-minister' }) as never);
   vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'organization', templatePath: '/compact/archive' });
   vi.spyOn(StuffApi, 'singleton').mockResolvedValue({ getAppointingAuthority: () => ({ kind: 'office', office: 'archivist' }) } as never);
   vi.spyOn(MixinApi, 'isOrganization').mockReturnValue(true);

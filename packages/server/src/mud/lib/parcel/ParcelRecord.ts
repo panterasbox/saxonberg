@@ -48,7 +48,7 @@ import type { FieldMeta } from "../mixin";
  *   - `player` — an individual, keyed on the durable `templatePath`
  *     (a self-home owner, or a title transferred to a player).
  *   - `organization` — an `OrganizationMixin` host, keyed on its
- *     `templatePath` (`/compact/executive`, `/corpo/<key>`). Held by
+ *     `templatePath` (`/compact/executive/organization/prime-minister`, `/corpo/<key>`). Held by
  *     everyone holding a **non-exited position** in the organization AND
  *     by its **appointing authority** (an office, the vacancy rule
  *     included) — the staff plus the head. The organization must be

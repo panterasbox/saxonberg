@@ -89,8 +89,8 @@ function installInMemoryStore(): void {
             (d.playerIds as string[]).includes(query.playerIds as string),
         );
       }
-      if (typeof query.officeKey === 'string') {
-        return arr.filter((d) => d.officeKey === query.officeKey);
+      if (typeof query.path === 'string') {
+        return arr.filter((d) => d.path === query.path);
       }
       // Scalar-equality fallthrough.
       const keys = Object.keys(query);
@@ -200,6 +200,7 @@ describe('OfficeRegistry', () => {
       'central-bank-governor',
       'clerk-of-the-courts',
       'high-constable',
+      'minister-of-engineering',
       'minister-of-finance',
       'minister-of-trade',
       'receiver-general',
@@ -219,6 +220,7 @@ describe('OfficeRegistry', () => {
       'registrar-of-corporations',
       'high-constable',
       'receiver-general',
+      'minister-of-engineering',
     ]) {
       expect(office(key).getBranch(), key).toBe('executive');
       expect(office(key).getOrigin(), key).toBe('established');
@@ -228,6 +230,7 @@ describe('OfficeRegistry', () => {
     // The Archivist: a statute office the PM appoints (archive D4).
     expect(office('archivist').toRosterRow()).toEqual({
       key: 'archivist',
+      path: '/compact/offices/archivist',
       displayName: 'Archivist',
       branch: 'executive',
       origin: 'statute',
@@ -274,7 +277,7 @@ describe('OfficeRegistry', () => {
 
     expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
       kind: 'seated',
-      officeKey: 'prime-minister',
+      office: '/compact/offices/prime-minister',
       holderPlayerId: 'founder',
     });
     expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
@@ -295,7 +298,7 @@ describe('OfficeRegistry', () => {
     await bootRegistry();
     expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
       kind: 'vacant',
-      officeKey: 'prime-minister',
+      office: '/compact/offices/prime-minister',
       dutiesWith: null,
     });
     expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
@@ -313,10 +316,10 @@ describe('OfficeRegistry', () => {
       const held = await CompactApi.officeHolderOf(office.getKey());
       expect(held, office.getKey()).toEqual({
         kind: 'vacant',
-        officeKey: office.getKey(),
+        office: office.getPath(),
         // An executive seat's duties are the PM's; the Sergeant's too, while
         // there are no Speakers (the vacant-office rule — R-G1).
-        dutiesWith: office.isElected() ? null : 'prime-minister',
+        dutiesWith: office.isElected() ? null : '/compact/offices/prime-minister',
       });
       // A vacant executive seat's duties are the PM's; a vacant Speaker's
       // are nobody's.
@@ -324,7 +327,7 @@ describe('OfficeRegistry', () => {
       expect(JSON.stringify(held)).not.toContain('Bobalu_Smallberries');
     }
     // officesOf lists seats held, never duties.
-    expect(await CompactApi.officesOf(pm)).toEqual(['prime-minister']);
+    expect(await CompactApi.officesOf(pm)).toEqual(['/compact/offices/prime-minister']);
     expect(await CompactApi.officesOf(makeAvatar('nobody'))).toEqual([]);
   });
 
@@ -333,16 +336,16 @@ describe('OfficeRegistry', () => {
     installInMemoryStore();
     seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
-    seedDoc('office_holders', { officeKey: 'central-bank-governor', holderId: 'alice' });
+    seedDoc('office_holders', { path: '/compact/offices/central-bank-governor', holderId: 'alice' });
 
     expect(await CompactApi.officeHolderOf('central-bank-governor')).toEqual({
       kind: 'seated',
-      officeKey: 'central-bank-governor',
+      office: '/compact/offices/central-bank-governor',
       holderPlayerId: 'alice',
     });
     expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'central-bank-governor')).toBe(true);
     expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'central-bank-governor')).toBe(false);
-    expect(await CompactApi.officesOf(makeAvatar('alice'))).toEqual(['central-bank-governor']);
+    expect(await CompactApi.officesOf(makeAvatar('alice'))).toEqual(['/compact/offices/central-bank-governor']);
   });
 
   it("a certified row for the PM's seat comes before the rule", async () => {
@@ -350,7 +353,7 @@ describe('OfficeRegistry', () => {
     installInMemoryStore();
     seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
-    seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'alice' });
+    seedDoc('office_holders', { path: '/compact/offices/prime-minister', holderId: 'alice' });
 
     expect(await CompactApi.holdsOffice(makeAvatar('alice'), 'prime-minister')).toBe(true);
     expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
@@ -367,21 +370,27 @@ describe('OfficeRegistry', () => {
     const founder = makeAvatar('founder');
     // No Speaker sits: the vacant-office rule puts the duties with the PM.
     expect(await CompactApi.holdsOffice(founder, 'sergeant-at-arms')).toBe(true);
-    // A Speaker sits: the duties are hers, and the PM's are gone.
-    seedDoc('office_holders', { officeKey: 'speaker-labor-house', holderId: 'lia' });
+    // A Speaker sits — her body's kept seat (paths D9): the duties are hers, and the PM's are gone.
+    const speakers = new Map<string, string>();
+    const proto = OfficeRegistry.prototype as unknown as { seatedHolder(o: Office): Promise<string | null> };
+    const original = proto.seatedHolder;
+    vi.spyOn(proto, 'seatedHolder').mockImplementation(async function (this: unknown, o: Office) {
+      return speakers.get(o.getKey()) ?? original.call(this, o);
+    });
+    speakers.set('speaker-labor-house', 'lia');
     expect(await CompactApi.officeHolderOf('sergeant-at-arms')).toEqual({
       kind: 'vacant',
-      officeKey: 'sergeant-at-arms',
-      dutiesWith: 'speaker-labor-house',
+      office: '/compact/offices/sergeant-at-arms',
+      dutiesWith: '/compact/offices/speaker-labor-house',
     });
     expect(await CompactApi.holdsOffice(makeAvatar('lia'), 'sergeant-at-arms')).toBe(true);
     expect(await CompactApi.holdsOffice(founder, 'sergeant-at-arms')).toBe(false);
     // A second Speaker may too — any of them seats it.
-    seedDoc('office_holders', { officeKey: 'speaker-capital-house', holderId: 'cass' });
+    speakers.set('speaker-capital-house', 'cass');
     expect(await CompactApi.holdsOffice(makeAvatar('cass'), 'sergeant-at-arms')).toBe(true);
     expect(await CompactApi.holdsOffice(makeAvatar('lia'), 'sergeant-at-arms')).toBe(true);
     // Seated, the seat is the holder's alone.
-    seedDoc('office_holders', { officeKey: 'sergeant-at-arms', holderId: 'sam' });
+    seedDoc('office_holders', { path: '/compact/offices/sergeant-at-arms', holderId: 'sam' });
     expect(await CompactApi.holdsOffice(makeAvatar('sam'), 'sergeant-at-arms')).toBe(true);
     expect(await CompactApi.holdsOffice(makeAvatar('lia'), 'sergeant-at-arms')).toBe(false);
   });
@@ -391,16 +400,16 @@ describe('OfficeRegistry', () => {
     installInMemoryStore();
     seedTwitchUser('founder', 'bobalu_smallberries');
     await bootRegistry();
-    seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
+    seedDoc('office_holders', { path: '/compact/offices/archivist', holderId: 'alice' });
 
-    const roster = await CompactApi.officeRoster();
+    const roster = (await CompactApi.officeRoster()).offices;
     expect(roster.length).toBe((await CompactApi.offices()).length);
     const pm = roster.find((r) => r.key === 'prime-minister')!;
     expect(pm).toMatchObject({ branch: 'executive', origin: 'constituted', holderPlayerId: 'founder', dutiesWith: null });
     expect(roster.find((r) => r.key === 'archivist')).toMatchObject({ holderPlayerId: 'alice', dutiesWith: null });
     expect(roster.find((r) => r.key === 'central-bank-governor')).toMatchObject({
       holderPlayerId: null,
-      dutiesWith: 'prime-minister',
+      dutiesWith: '/compact/offices/prime-minister',
     });
     expect(roster.find((r) => r.key === 'speaker-capital-house')).toMatchObject({
       holderPlayerId: null,
@@ -412,7 +421,7 @@ describe('OfficeRegistry', () => {
   it('a seat persists across a registry reload (nothing to clobber)', async () => {
     installInMemoryStore();
     await bootRegistry();
-    seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
+    seedDoc('office_holders', { path: '/compact/offices/archivist', holderId: 'alice' });
     CompactApi._resetOfficeRegistryRefForReload();
     StuffApi.clearAll();
     await bootRegistry();
@@ -430,13 +439,13 @@ describe('OfficeRegistry', () => {
   it('deleting the row leaves the seat vacant', async () => {
     installInMemoryStore();
     await bootRegistry();
-    seedDoc('office_holders', { officeKey: 'archivist', holderId: 'alice' });
-    const row = await OfficeHolder.findByOfficeKey('archivist');
+    seedDoc('office_holders', { path: '/compact/offices/archivist', holderId: 'alice' });
+    const row = await OfficeHolder.findByPath('/compact/offices/archivist');
     await row!.delete();
     expect(await CompactApi.officeHolderOf('archivist')).toEqual({
       kind: 'vacant',
-      officeKey: 'archivist',
-      dutiesWith: 'prime-minister',
+      office: '/compact/offices/archivist',
+      dutiesWith: '/compact/offices/prime-minister',
     });
   });
 
@@ -475,7 +484,7 @@ describe('OfficeRegistry', () => {
       await bootRegistry();
       expect(await CompactApi.officeHolderOf('prime-minister')).toEqual({
         kind: 'seated',
-        officeKey: 'prime-minister',
+        office: '/compact/offices/prime-minister',
         holderPlayerId: 'founder-alt',
       });
       expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(true);
@@ -530,7 +539,7 @@ describe('OfficeRegistry', () => {
       expect(face).toMatchObject({ name: 'Odile Marsh', seat: 'Prime Minister' });
       expect(face).not.toHaveProperty('acting');
       seedDoc('users', { playerIds: ['alice'] });
-      seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'alice' });
+      seedDoc('office_holders', { path: '/compact/offices/prime-minister', holderId: 'alice' });
       expect(await CompactApi.publicFaceOfOffice('prime-minister')).toMatchObject({
         name: 'Alice Fenn',
         seat: 'Prime Minister',

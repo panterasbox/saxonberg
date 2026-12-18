@@ -24,7 +24,7 @@ class OrganizationEntity extends OrganizationRow {
   static _mixinName = 'OrganizationEntity';
 }
 
-const PMO = '/compact/executive';
+const PMO = '/compact/executive/organization/prime-minister';
 const COMPACT = '/compact/press';
 
 function position(

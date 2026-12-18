@@ -8,7 +8,7 @@
  * - the ranking they cast in each open Speaker vote, by name, read through
  *   `VoteApi.ownRanking` (their own slip) — only for a vote in its voting
  *   phase, and only on a vacant seat;
- * - the seats, asked as the law asks them (`CompactApi.holdsOffice`);
+ * - the seats, asked as the law asks them (the executive's office by `CompactApi.holdsOffice`, a house's seat by its own record — paths D9);
  * - a character that is not its account's Compact character holds no
  *   position and no ballot, and is never asked for one;
  * - ⭐ `myBodies` (bodies D157): the default body first, for everyone, then
@@ -39,7 +39,7 @@ const house = (key: string, short: string) => ({
   short,
   roll: { kind: 'stock' as const, stock: key as 'capital' | 'labor' | 'consumer' },
   counts: 'votes-act/4.4',
-  seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
+  seat: { title: 'Speaker', name: null, office: `speaker-${key}-house` },
 });
 const COMPACT = new Body('/compact/legislature', {
   name: 'legislature',
@@ -96,6 +96,9 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
   const own = vi.spyOn(VoteApi, 'ownRanking').mockImplementation(async (n) => (n === 7 ? [2, 1] : null));
   const seats = opts.seats ?? [];
   const holds = vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, key) => who === (body as never) && seats.includes(key));
+  // ⭐ A Speaker's seat is the body's own (paths D9): held by its election's record, read by identity.
+  vi.spyOn(proto as never, 'holdsSeatOf' as never).mockImplementation((async (_b: Body, h: { key: string }, who: unknown) =>
+    who === (body as never) && seats.includes(`speaker-${h.key}-house`)) as never);
   const proxy = StuffApi.createSync(() => new FloorLogic());
   const raw = (proxy as never as Record<symbol, FloorLogic>)[ProxyApi.RAW_TARGET]!;
   return { raw, own, holds };
@@ -121,9 +124,8 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
     const m = (await raw.mine()) as FloorMine;
     expect(m.seats).toEqual(['labor']);
     expect(m.executive).toBe(true);
-    expect(holds.mock.calls.map((c) => c[1]).sort()).toEqual(
-      ['prime-minister', 'speaker-capital-house', 'speaker-consumer-house', 'speaker-labor-house'].sort(),
-    );
+    // The executive by its office; the Speakers by the body's own seats (paths D9).
+    expect(holds.mock.calls.map((c) => c[1])).toEqual(['prime-minister']);
   });
 
   it('not the Compact character: no position, no ballot asked for, the seats as they are', async () => {
@@ -140,7 +142,7 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
     short: "Moderators' Guild",
     roll: { kind: 'position' as const, position: 'member' },
     counts: 'votes-act/4.5',
-    seat: { kind: 'kept' as const, title: 'Guild Master', name: "Guild Master of the Moderators' Guild" },
+    seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild", office: null },
   };
   const guild = (path: string, name: string) =>
     new Body(path, { name, houses: [{ ...guildHouse, name, short: name }], passes: 1, rule: {}, executive: null, attests: null, laws: `${path}/rules`, crawl: false });

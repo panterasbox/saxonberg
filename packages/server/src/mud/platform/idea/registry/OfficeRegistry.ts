@@ -12,7 +12,8 @@
  *
  * Modeled on `AccessRegistry`, minus all seeding:
  *
- *   - The **offices** are rows that cite law (`/compact/offices/<key>`,
+ *   - The **offices** are rows that cite law (`<body>/offices/<key>`, the
+ *     Compact's at `/compact/offices/<key>` — paths D10;
  *     the `office` kind, read on use by `OfficeCatalogue` — archive D50);
  *     there is nothing to seed. `onCreate` does **no DB work**: it only
  *     reads the deploy credential env into instance fields.
@@ -47,6 +48,8 @@ import { User } from '../../../lib/identity/User';
 import { PlayerApi } from '../../../api/player';
 import { StuffApi } from '../../../api/stuff';
 import OfficeCatalogue from '../catalogue/OfficeCatalogue';
+import type BodyCatalogue from '../catalogue/BodyCatalogue';
+import type { Body } from '../../../lib/governance/Body';
 import { OfficeHolder } from '../../../lib/governance/OfficeHolder';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
@@ -56,19 +59,38 @@ import {
   type OfficeHolderResult,
   type OfficeRosterRow,
   type OfficeAssignResult,
+  type BodyOfficeRoster,
 } from '../../../lib/governance/Office';
 
-/** The one seat held by rule while no election has certified a holder. */
-const PRIME_MINISTER = 'prime-minister';
+/** The one seat held by rule while no election has certified a holder — and the vacancy rule's last bearer, under /compact alone. */
+const PRIME_MINISTER_PATH = '/compact/offices/prime-minister';
+
+/** The Compact's root: the Prime Minister carries a vacant office's duties only beneath it (Offices Act 2.3). */
+const COMPACT = '/compact';
+
+/** A player's identity path, as a body's seat records its holder. */
+const AVATAR = '/platform/agent/Avatar/';
+
+/** The body catalogue (a body's houses and their seats). */
+const BODY_CATALOGUE = '/platform/idea/catalogue/BodyCatalogue';
+
+/**
+ * Who seats an office, resolved WITHIN its body (paths D10): another office
+ * at the body's `offices/` folder, or a seat the body keeps, by its house
+ * key. Named as a string by its office's path, or `<body path>:<house>`.
+ */
+type Appointer =
+  | { kind: 'office'; ref: string; office: Office }
+  | { kind: 'seat'; ref: string; body: string; house: string; title: string };
 
 /** The office rows' catalogue (loaded on use) — read here and nowhere else. */
 function catalogue(): OfficeCatalogue {
   return StuffApi.singletonSync('/platform/idea/catalogue/OfficeCatalogue', () => new OfficeCatalogue());
 }
 
-/** The office keyed `key`, or null when no row has it (a key that is not a slug is no office). */
-async function officeAt(key: string): Promise<Office | null> {
-  const path = OfficeCatalogue.pathOf(key);
+/** The office a reference names (a path, or a Compact key), or null when no row is there. */
+async function officeAt(ref: string): Promise<Office | null> {
+  const path = OfficeCatalogue.pathOf(ref);
   if (path === null) return null;
   const kept = catalogue().peek(path);
   if (kept) return kept;
@@ -77,10 +99,27 @@ async function officeAt(key: string): Promise<Office | null> {
   return doc && doc.getKind() === 'office' ? catalogue().ensure(path) : null;
 }
 
-/** Every office, in the roster's order: every row in the store, with any already resident. */
-async function everyOffice(): Promise<Office[]> {
+/**
+ * Every office under `bodyPath` (`<body>/offices/*`), in the roster's
+ * order — or, with none given, every office of every body.
+ */
+async function everyOffice(bodyPath?: string): Promise<Office[]> {
   await catalogue().all();
-  return [...catalogue().resident()].sort(rosterOrder);
+  const all = [...catalogue().resident()];
+  return (bodyPath === undefined ? all : all.filter((o) => o.getBodyPath() === bodyPath)).sort(rosterOrder);
+}
+
+/** The body document at `path`, or null when none is there. */
+async function bodyAt(path: string): Promise<Body | null> {
+  const { DocumentApi } = await import('../../../api/document');
+  const doc = await DocumentApi.read(path);
+  if (!doc || doc.getKind() !== 'body') return null;
+  return (await StuffApi.singleton<BodyCatalogue>(BODY_CATALOGUE)).ensure(path);
+}
+
+/** The player a body's seat holder (an identity path) is, or null. */
+function playerOfIdentity(identity: string | null): string | null {
+  return identity !== null && identity.startsWith(AVATAR) ? identity.slice(AVATAR.length) : null;
 }
 
 /**
@@ -90,7 +129,7 @@ async function everyOffice(): Promise<Office[]> {
  */
 function rosterOrder(a: Office, b: Office): number {
   if (a.isElected() !== b.isElected()) return a.isElected() ? -1 : 1;
-  if (a.getKey() === PRIME_MINISTER || b.getKey() === PRIME_MINISTER) return a.getKey() === PRIME_MINISTER ? -1 : 1;
+  if (a.getPath() === PRIME_MINISTER_PATH || b.getPath() === PRIME_MINISTER_PATH) return a.getPath() === PRIME_MINISTER_PATH ? -1 : 1;
   return a.getKey().localeCompare(b.getKey());
 }
 
@@ -158,62 +197,80 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   }
 
   // ── Occupancy reads (gated) ──
+  //
+  // ⭐ Every office is named by a reference: its row's PATH, or — for the
+  // Compact's, which every caller has always named by key — its key
+  // (`archivist` → `/compact/offices/archivist`). Results name it by path.
 
   /**
-   * Who holds an office: its row's holder; else, for the Prime Minister's
-   * seat, the holder by rule (the founder account's Compact character);
-   * else vacant, with the office whose holder carries its duties
-   * (`appointedBy`, null for an elected seat).
+   * Who holds an office: its row's holder, or the seat its body keeps (a
+   * Speaker's); else, for the Prime Minister's seat, the holder by rule
+   * (the founder account's Compact character); else vacant, with whoever
+   * carries its duties (null for an elected seat).
    */
   @CallSecurity(OfficeApiCallers)
-  public async holderOf(officeKey: string): Promise<OfficeHolderResult> {
-    return this.resolveHolder(officeKey);
+  public async holderOf(officeRef: string): Promise<OfficeHolderResult> {
+    return this.resolveHolder(officeRef);
   }
 
   /**
-   * May `playerId` exercise `officeKey`? Its holder may; while the seat is
-   * vacant, whoever may exercise an office that carries its duties (see
-   * {@link appointersNow}; an elected seat's vacancy has none, so nobody). A
-   * seat already walked ends that branch — `appointedBy` should never
-   * cycle, and this makes sure of it.
+   * May `playerId` exercise the office? Its holder may; while the seat is
+   * vacant, whoever may exercise what carries its duties (see
+   * {@link appointersNow}; an elected seat's vacancy has none, so nobody) —
+   * an office of the same body, or the seat the body keeps. A seat already
+   * walked ends that branch — `appointedBy` should never cycle, and this
+   * makes sure of it.
    */
   @CallSecurity(OfficeApiCallers)
-  public async holdsOffice(
-    playerId: string,
-    officeKey: string,
-  ): Promise<boolean> {
+  public async holdsOffice(playerId: string, officeRef: string): Promise<boolean> {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
     const walked = new Set<string>();
-    const queue = [officeKey];
+    const queue = [OfficeCatalogue.pathOf(officeRef) ?? officeRef];
     while (queue.length > 0) {
-      const key = queue.shift()!;
-      if (walked.has(key)) continue;
-      walked.add(key);
-      const office = await officeAt(key);
+      const ref = queue.shift()!;
+      if (walked.has(ref)) continue;
+      walked.add(ref);
+      const seat = this.seatOfRef(ref);
+      if (seat !== null) {
+        if ((await this.seatHolder(seat.body, seat.house)) === id) return true;
+        continue;
+      }
+      const office = await officeAt(ref);
       if (!office) continue;
       const holder = await this.seatedHolder(office);
       if (holder !== null) {
         if (holder === id) return true;
         continue;
       }
-      queue.push(...(await this.bearersOf(office)));
+      queue.push(...(await this.bearersOf(office)).map((x) => x.ref));
     }
     return false;
   }
 
   /**
-   * ⭐ The offices whose holders may seat `officeKey` NOW — and so carry its
-   * duties while it is vacant: each office its row's `appointedBy` names
-   * that is seated or is itself appointed (its duties go on up), and the
-   * Prime Minister's while none of them can — the vacant-office rule (the
-   * Sergeant at Arms, seated by the Speakers: standing plan R-G1). Empty for
-   * an elected seat or an unknown key.
+   * ⭐ Who may seat the office NOW — and so carries its duties while it is
+   * vacant: each appointer its row's `appointedBy` names within its body
+   * that is seated or is itself appointed (its duties go on up), and —
+   * under /compact alone — the Prime Minister's while none of them can
+   * (the vacant-office rule, Offices Act 2.3; standing plan R-G1). Named by
+   * path, or a body's seat as `<body path>:<house>`. Empty for an elected
+   * seat, an unknown office, or a body's office whose appointer is vacant.
    */
   @CallSecurity(OfficeApiCallers)
-  public async appointersNow(officeKey: string): Promise<string[]> {
-    const office = await officeAt(officeKey);
-    return office ? this.bearersOf(office) : [];
+  public async appointersNow(officeRef: string): Promise<string[]> {
+    const office = await officeAt(officeRef);
+    return office ? (await this.bearersOf(office)).map((x) => x.ref) : [];
+  }
+
+  /** Who seats the office now, in words (`Prime Minister`, `Guild Master`) — the first of {@link appointersNow}, or its first appointer. */
+  @CallSecurity(OfficeApiCallers)
+  public async appointerWords(officeRef: string): Promise<string> {
+    const office = await officeAt(officeRef);
+    if (!office) return '';
+    const [first] = await this.bearersOf(office);
+    const named = first ?? (await this.appointersOf(office))[0];
+    return named === undefined ? '' : this.nameOfAppointer(named);
   }
 
   /**
@@ -229,8 +286,9 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   }
 
   /**
-   * Every office `playerId` is seated in. ⚠ Not the vacant seats whose
-   * duties fall to it — the roster prints those as vacant.
+   * Every office `playerId` is seated in, by path, under every body. ⚠ Not
+   * the vacant seats whose duties fall to it — the roster prints those as
+   * vacant.
    */
   @CallSecurity(OfficeApiCallers)
   public async officesOf(playerId: string): Promise<string[]> {
@@ -238,37 +296,44 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     if (id.length === 0) return [];
     const out: string[] = [];
     for (const office of await everyOffice()) {
-      const held = await this.resolveHolder(office.getKey());
-      if (held.kind === 'seated' && held.holderPlayerId === id) out.push(office.getKey());
+      if ((await this.seatedHolder(office)) === id) out.push(office.getPath());
     }
     return out;
   }
 
-  /** The office keyed `officeKey`, or null — the one door to an office's definition. */
+  /** The office a reference names, or null — the one door to an office's definition. */
   @CallSecurity(OfficeApiCallers)
-  public async office(officeKey: string): Promise<Office | null> {
-    return officeAt(officeKey);
+  public async office(officeRef: string): Promise<Office | null> {
+    return officeAt(officeRef);
   }
 
-  /** Every office, in the roster's order. */
+  /** Every office under `bodyPath` (the Compact's when none is given), in the roster's order. */
   @CallSecurity(OfficeApiCallers)
-  public async offices(): Promise<Office[]> {
-    return everyOffice();
+  public async offices(bodyPath: string = COMPACT): Promise<Office[]> {
+    return everyOffice(bodyPath);
   }
 
-  /** The public transparency surface: every office + its current holder. */
+  /** The public transparency surface: every office under `bodyPath` (the Compact's) + its current holder. */
   @CallSecurity(OfficeApiCallers)
-  public async roster(): Promise<OfficeRosterRow[]> {
-    const out: OfficeRosterRow[] = [];
-    for (const office of await everyOffice()) {
-      const held = await this.resolveHolder(office.getKey());
-      out.push({
-        ...office.toRosterRow(),
-        holderPlayerId: held.kind === 'seated' ? held.holderPlayerId : null,
-        dutiesWith: held.kind === 'vacant' ? held.dutiesWith : null,
-      });
+  public async roster(bodyPath: string = COMPACT): Promise<OfficeRosterRow[]> {
+    return this.rosterOf(bodyPath);
+  }
+
+  /**
+   * ⭐ A body's roll of seats (paths D10): the seats its houses keep, each
+   * with its holder, then the offices at its `offices/` folder. `name` is
+   * the caller's (the body's or the polity's name).
+   */
+  @CallSecurity(OfficeApiCallers)
+  public async bodyRoster(bodyPath: string, name: string): Promise<BodyOfficeRoster> {
+    const body = await bodyAt(bodyPath);
+    const seats: BodyOfficeRoster['seats'] = [];
+    for (const house of body?.getHouses() ?? []) {
+      // A seat that IS a Compact office (a Speaker's) is listed with the offices.
+      if (house.seat.office !== null) continue;
+      seats.push({ house: house.key, title: house.seat.title, holderPlayerId: await this.seatHolder(bodyPath, house.key) });
     }
-    return out;
+    return { path: bodyPath, name, seats, offices: await this.rosterOf(bodyPath) };
   }
 
   // ── Mutations (gated) ──
@@ -279,19 +344,16 @@ export default class OfficeRegistry extends OfficeRegistryBase {
    * this (`CompactLogic`).
    */
   @CallSecurity(OfficeApiCallers)
-  public async assign(
-    playerId: string,
-    officeKey: string,
-  ): Promise<OfficeAssignResult> {
-    const office = await officeAt(officeKey);
+  public async assign(playerId: string, officeRef: string): Promise<OfficeAssignResult> {
+    const office = await officeAt(officeRef);
     if (!office) {
       return {
         ok: false,
         reason: 'no-such-name',
         facts: {
-          what: officeKey,
+          what: officeRef,
           noun: 'office',
-          offered: (await everyOffice()).map((o) => o.getDisplayName()).join(', '),
+          offered: (await everyOffice(COMPACT)).map((o) => o.getDisplayName()).join(', '),
         },
       };
     }
@@ -299,7 +361,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     if (id.length === 0) {
       return { changed: false, priorHolderId: null, ok: true };
     }
-    const existing = await OfficeHolder.findByOfficeKey(office.getKey());
+    const existing = await OfficeHolder.findByPath(office.getPath());
     if (existing) {
       const prior = existing.holderId.length > 0 ? existing.holderId : null;
       if (prior === id) {
@@ -310,7 +372,7 @@ export default class OfficeRegistry extends OfficeRegistryBase {
       return { changed: true, priorHolderId: prior, ok: true };
     }
     const row = new OfficeHolder();
-    row.officeKey = office.getKey();
+    row.path = office.getPath();
     row.holderId = id;
     await row.save();
     // priorHolderId null = the seat was vacant.
@@ -320,13 +382,13 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   /**
    * Delete the holder row: the seat is vacant. Returns the holder it
    * emptied, or `null` when there was no row (already vacant, or an
-   * unknown key).
+   * unknown office).
    */
   @CallSecurity(OfficeApiCallers)
-  public async vacate(officeKey: string): Promise<string | null> {
-    const office = await officeAt(officeKey);
+  public async vacate(officeRef: string): Promise<string | null> {
+    const office = await officeAt(officeRef);
     if (!office) return null;
-    const row = await OfficeHolder.findByOfficeKey(office.getKey());
+    const row = await OfficeHolder.findByPath(office.getPath());
     if (!row || !row._id) return null;
     const prior = row.holderId.length > 0 ? row.holderId : null;
     await row.delete();
@@ -337,35 +399,113 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   // gated public methods, since an intra-singleton self-call resolves the
   // caller to this Registry, which is outside the office-face allowlist) ──
 
-  /** The holder of `officeKey`, read once (see {@link holderOf}). */
-  private async resolveHolder(officeKey: string): Promise<OfficeHolderResult> {
-    const office = await officeAt(officeKey);
-    if (!office) return { kind: 'unknown', officeKey };
-    const key = office.getKey();
+  /** The holder of the office, read once (see {@link holderOf}). */
+  private async resolveHolder(officeRef: string): Promise<OfficeHolderResult> {
+    const office = await officeAt(officeRef);
+    if (!office) return { kind: 'unknown', office: OfficeCatalogue.pathOf(officeRef) ?? officeRef };
+    const path = office.getPath();
     const holder = await this.seatedHolder(office);
-    if (holder !== null) return { kind: 'seated', officeKey: key, holderPlayerId: holder };
-    return { kind: 'vacant', officeKey: key, dutiesWith: (await this.bearersOf(office))[0] ?? null };
+    if (holder !== null) return { kind: 'seated', office: path, holderPlayerId: holder };
+    return { kind: 'vacant', office: path, dutiesWith: (await this.bearersOf(office))[0]?.ref ?? null };
   }
 
-  /** Who sits in `office` — its row's holder, or the Prime Minister's by rule — or null. */
+  /** See {@link roster} — the ungated body both public reads share. */
+  private async rosterOf(bodyPath: string): Promise<OfficeRosterRow[]> {
+    const out: OfficeRosterRow[] = [];
+    for (const office of await everyOffice(bodyPath)) out.push(await this.rosterRow(office));
+    return out;
+  }
+
+  /** One office's roster row: its identity, its holder, and who carries it while vacant, in words. */
+  private async rosterRow(office: Office): Promise<OfficeRosterRow> {
+    const holder = await this.seatedHolder(office);
+    const duties = holder === null ? ((await this.bearersOf(office))[0] ?? null) : null;
+    return {
+      ...office.toRosterRow(),
+      holderPlayerId: holder,
+      dutiesWith: duties?.ref ?? null,
+      dutiesWithName: duties === null ? null : this.nameOfAppointer(duties),
+      appointerNames: (await this.appointersOf(office)).map((a) => this.nameOfAppointer(a)),
+    };
+  }
+
+  /**
+   * Who sits in `office`: a seat its body keeps (the office row names the
+   * body that elects it — a Speaker's, paths D9 — and the body's house whose
+   * seat names the office), else its row's holder, else — the Prime
+   * Minister's seat — the holder by rule; or null.
+   */
   private async seatedHolder(office: Office): Promise<string | null> {
-    const key = office.getKey();
-    const row = await OfficeHolder.findByOfficeKey(key);
+    const electedIn = office.getElectedIn();
+    if (electedIn !== null) {
+      const house = (await bodyAt(electedIn))?.getHouses().find((h) => h.seat.office === office.getKey()) ?? null;
+      return house === null ? null : this.seatHolder(electedIn, house.key);
+    }
+    const row = await OfficeHolder.findByPath(office.getPath());
     if (row && row.holderId.length > 0) return row.holderId;
-    return key === PRIME_MINISTER ? this.founderSeatHolder() : null;
+    return office.getPath() === PRIME_MINISTER_PATH ? this.founderSeatHolder() : null;
+  }
+
+  /** The player holding a body's seat, or null while it is vacant (the body's own record — `FloorApi.seatHolder`). */
+  private async seatHolder(bodyPath: string, houseKey: string): Promise<string | null> {
+    const { FloorApi } = await import('../../../api/floor');
+    return playerOfIdentity(await FloorApi.seatHolder(bodyPath, houseKey));
+  }
+
+  /** A seat reference (`<body path>:<house>`) read back, or null for an office path. */
+  private seatOfRef(ref: string): { body: string; house: string } | null {
+    const at = ref.lastIndexOf(':');
+    return ref.startsWith('/') && at > 0 ? { body: ref.slice(0, at), house: ref.slice(at + 1) } : null;
+  }
+
+  /**
+   * ⭐ What the office's `appointedBy` names, resolved within its body (paths
+   * D10): a key is the office at the body's own `offices/` folder, else the
+   * seat of the body's house keyed so. A key that names neither seats
+   * nothing.
+   */
+  private async appointersOf(office: Office): Promise<Appointer[]> {
+    const bodyPath = office.getBodyPath();
+    const out: Appointer[] = [];
+    let body: Body | null | undefined;
+    for (const key of office.getAppointedBy()) {
+      // `<body>/offices/<key>` — `officeAt` admits only a well-formed office path.
+      const appointer = await officeAt(`${bodyPath === '/' ? '' : bodyPath}/offices/${key}`);
+      if (appointer) {
+        out.push({ kind: 'office', ref: appointer.getPath(), office: appointer });
+        continue;
+      }
+      body ??= await bodyAt(bodyPath);
+      const house = body?.getHouses().find((h) => h.key === key) ?? null;
+      if (house !== null) out.push({ kind: 'seat', ref: `${bodyPath}:${house.key}`, body: bodyPath, house: house.key, title: house.seat.title });
+    }
+    return out;
+  }
+
+  /** An appointer in words: an office's name, a seat's title. */
+  private nameOfAppointer(a: Appointer): string {
+    return a.kind === 'office' ? a.office.getDisplayName() : a.title;
   }
 
   /** See {@link appointersNow} — read one level down, so a cycle cannot loop. */
-  private async bearersOf(office: Office): Promise<string[]> {
-    const appointers = office.getAppointedBy();
-    if (appointers.length === 0) return [];
-    const able: string[] = [];
-    for (const k of appointers) {
-      const appointer = await officeAt(k);
-      if (appointer && (!appointer.isElected() || (await this.seatedHolder(appointer)) !== null)) able.push(k);
+  private async bearersOf(office: Office): Promise<Appointer[]> {
+    const appointers = await this.appointersOf(office);
+    if (office.getAppointedBy().length === 0) return [];
+    const able: Appointer[] = [];
+    for (const a of appointers) {
+      if (a.kind === 'seat') {
+        if ((await this.seatHolder(a.body, a.house)) !== null) able.push(a);
+      } else if (!a.office.isElected() || (await this.seatedHolder(a.office)) !== null) {
+        able.push(a);
+      }
     }
     if (able.length > 0) return able;
-    return office.getKey() === PRIME_MINISTER ? [] : [PRIME_MINISTER];
+    // ⭐ The Prime Minister carries a vacant office's duties under /compact
+    // alone: another body's office waits for its own appointer (paths D10).
+    const path = office.getPath();
+    if (path === PRIME_MINISTER_PATH || !path.startsWith(`${COMPACT}/`)) return [];
+    const pm = await officeAt(PRIME_MINISTER_PATH);
+    return pm ? [{ kind: 'office', ref: PRIME_MINISTER_PATH, office: pm }] : [];
   }
 
   /**

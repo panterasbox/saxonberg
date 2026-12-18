@@ -49,7 +49,7 @@ describe('CompactApi facade', () => {
       CompactApi.holdsOffice(makeAvatar('x'), 'prime-minister'),
     ).resolves.toBe(false);
     await expect(CompactApi.officesOf(makeAvatar('x'))).resolves.toEqual([]);
-    await expect(CompactApi.officeRoster()).resolves.toEqual([]);
+    await expect(CompactApi.officeRoster().then((r) => r.offices)).resolves.toEqual([]);
     const held = await CompactApi.officeHolderOf('prime-minister');
     expect(held.kind).toBe('unknown');
   });

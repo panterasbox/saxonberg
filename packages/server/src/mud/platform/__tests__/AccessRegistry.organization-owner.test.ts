@@ -30,7 +30,7 @@ type Doc = Record<string, unknown> & { _id?: string };
 
 class OrganizationEntity extends OrganizationMixin(Idea) {}
 
-const ORG = "/compact/executive";
+const ORG = "/compact/executive/organization/prime-minister";
 
 function installInMemoryStore(): void {
   const store: Doc[] = [];

@@ -97,7 +97,7 @@ const CRIERS = '/world/testbed/idea/criers-guild';
 /** The founder's Twitch login: the founder signs in linked by it (the PM's seat by rule). */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 /** The Office of the Prime Minister — it publishes the founding release. */
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 /** A Goodkin branch, where a worker's balance is read (`bank` banks here). */
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /** The founding release (requirements § Surface decisions; moderation-slate § 25d). */

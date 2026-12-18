@@ -441,7 +441,7 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
     // what `OfficeRegistry.assign` writes. Driven as a row rather than
     // through `office assign`, whose verb path is recorded broken in
     // governance.md (and whose registry method is gated to CompactApi).
-    seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'bp' });
+    seedDoc('office_holders', { path: '/compact/offices/prime-minister', holderId: 'bp' });
 
     // Who may appoint has moved...
     await expect(EmploymentApi.holdsAuthority(bob, authority())).resolves.toBe(

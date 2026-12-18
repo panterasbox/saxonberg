@@ -227,13 +227,13 @@ describe('the press controllers', () => {
       headline: 'What the Ministry said',
       kind: 'repost',
       visibility: 'members',
-      source: '/compact/executive',
+      source: '/compact/executive/organization/prime-minister',
     });
     expect(publish).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'repost',
         visibility: 'members',
-        source: '/compact/executive',
+        source: '/compact/executive/organization/prime-minister',
       }),
     );
   });

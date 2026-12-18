@@ -305,7 +305,7 @@ describe('player compact (the Compact character, in the game)', () => {
     // A seat held by the account's OTHER character (a row from before the
     // hand-off refusal could seat it) — written directly.
     const row = new OfficeHolder();
-    row.officeKey = 'archivist';
+    row.path = '/compact/offices/archivist';
     row.holderId = 'p2';
     await row.save();
     expect(refusedWith(await playerCompact(body('p2', user)))).toBeUndefined();

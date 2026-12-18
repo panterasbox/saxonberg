@@ -28,7 +28,7 @@ import type { CommandContext } from '../../../../../../../api/command';
 
 class Keeper extends CalendarMixin(Good) {}
 
-const ORG = '/compact/executive';
+const ORG = '/compact/executive/organization/prime-minister';
 const PROGRAM = '/platform/programs/cafe-hour';
 
 describe('the calendar controllers', () => {

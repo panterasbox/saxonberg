@@ -54,7 +54,7 @@ const FEED = '/compact/press/feed';
 // archive fixtures therefore need two publishers rather than a per-row
 // realm field — which is the point: nobody can claim to speak in-fiction
 // on an operator's feed.
-const WORLD_PUBLISHER = '/compact/executive';
+const WORLD_PUBLISHER = '/compact/executive/organization/prime-minister';
 const WORLD_FEED = '/compact/executive/feed';
 
 /** Plain equality matching — the archive filters in JS over the tree now. */

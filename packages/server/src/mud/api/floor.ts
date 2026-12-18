@@ -393,10 +393,16 @@ export class FloorApi {
    * rule, not this read's). It takes no turn, walks nothing and asks no
    * reader: it is asked from inside the access gates the floor's own reads
    * and writes pass through. A seat won in a vote no read has yet counted
-   * is not held until a read counts it (D11). An office seat answers its
-   * office's seated holder.
+   * is not held until a read counts it (D11). ⭐ Every seat is the body's
+   * own (paths D9) — a Speaker's office answers its holder from here, so the
+   * office registry asks it too, as it asks who seats a body's office.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'))
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+      SecurityPolicies.FromModule('/platform/idea/registry/OfficeRegistry'),
+    ),
+  )
   public static seatHolder(bodyPath: string, houseKey: string): Promise<string | null> {
     return logic().seatHolder(bodyPath, houseKey);
   }

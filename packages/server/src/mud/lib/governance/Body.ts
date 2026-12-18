@@ -37,15 +37,15 @@ export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; pos
 
 /**
  * A house's seat (bodies plan D129), with its title as a line names it
- * (`Speaker`, `Guild Master`):
- *
- * - `office` — a Compact office (`office_holders` holds it); its full name
- *   is the office's own (`Speaker of the Capital House`);
- * - `kept` — a seat the body keeps itself: held by its election's record
- *   (the latest seating), its full name declared (`Guild Master of the
- *   Moderators' Guild`).
+ * (`Speaker`, `Guild Master`). ⭐ Every seat is KEPT by the body (paths D9):
+ * held by its election's record (the latest seating), never by
+ * `office_holders`. A seat may name the Compact office it IS (`office` — a
+ * Speaker's: `speaker-capital-house`), whose row the law creates and whose
+ * name is the seat's full name (`Speaker of the Capital House`); that
+ * office's holder is read from this seat. Otherwise the seat declares its
+ * full name (`Guild Master of the Moderators' Guild`).
  */
-export type BodySeat = { kind: 'office'; office: string; title: string } | { kind: 'kept'; title: string; name: string };
+export type BodySeat = { title: string; name: string | null; office: string | null };
 
 /**
  * One house: its key (the word a command types), its names, its roll, the

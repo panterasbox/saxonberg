@@ -26,8 +26,6 @@ import { Quantity } from '../../../lib/quantity';
 import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
 import { MixinApi } from '../../../api/mixin';
-import { EventApi } from '../../../api/event';
-import { Events, type OfficeChangedEvent } from '../../../lib/events';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import { CommandApi } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
@@ -1460,18 +1458,12 @@ export class FloorLogic extends ApiLogic {
     const counted: ElectionEvent = { kind: 'counted', vote, atS, winner, tied };
     if (winner !== null) {
       const playerId = winner.split('/').filter(Boolean).pop() ?? '';
-      const seat = house.seat;
-      if (seat.kind === 'kept') {
-        // ⭐ D129, D156: a seat the body keeps is held by this record — no
-        // Compact check — and its seating is announced on the world-wide
-        // office bus, as an office's is.
-        await this.appendElection(body, record, [counted, { kind: 'seated', subject: winner, atS, vote }]);
-        await this.announceSeating(body, house, playerId);
-        return;
-      }
-      const seated = await CompactApi.seatElected(seat.office, playerId, body.getPath(), house.name, seat.title);
-      // A winner who is no longer their account's Compact character cannot
-      // be seated (as no seating can): nominations open again.
+      // ⭐ Every seat is the body's own, held by this record (paths D9); the
+      // Compact asks its one question of the winner — under /compact, are
+      // they their account's Compact character? — and announces the seating
+      // on the world-wide office bus, its one emitter (D156, P17). A winner
+      // it refuses cannot be seated: nominations open again.
+      const seated = await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, await this.seatNameOf(house));
       const next: ElectionEvent = seated.ok
         ? { kind: 'seated', subject: winner, atS, vote }
         : { kind: 'reopened', atS, why: 'winner-ineligible', subject: winner };
@@ -1487,31 +1479,6 @@ export class FloorLogic extends ApiLogic {
       counted,
       { kind: 'reopened', atS, why: opening.kind === 'runoff-opened' ? 'empty-runoff' : 'empty-vote' },
     ]);
-  }
-
-  /**
-   * ⭐ D156 (G-B6, *"office appointments of any kind should be global
-   * events"*): a seat the body keeps, filled by its election — the existing
-   * office-changed event, worded by the elected-seating row with the house's
-   * name and the seat's title (*The Moderators' Guild elected Wren as its
-   * Guild Master.*), keyed `<body path>:<house key>`. Its second emitter
-   * beside `CompactLogic` (offices); no listener is added.
-   */
-  private async announceSeating(body: Body, house: House, playerId: string): Promise<void> {
-    const worded = await CommandApi.wordReason('office-ticker-elected', {
-      body: house.name,
-      name: await this.nameOf(`${TemplatePathPrefixes.avatar}${playerId}`),
-      office: await this.seatNameOf(house),
-      seat: house.seat.title,
-    });
-    if (worded === null) throw new Error("FloorLogic: the row 'office-ticker-elected' did not word");
-    const event: OfficeChangedEvent = {
-      officeKey: `${body.getPath()}:${house.key}`,
-      holderPlayerId: playerId,
-      line: Mml.stripTags(worded.line.toString()),
-      at: WorldClockApi.getNow().rawValue(),
-    };
-    EventApi.emit(Events.OfficeChanged, event);
   }
 
   /** One house's election as `election` shows it. */
@@ -1617,16 +1584,11 @@ export class FloorLogic extends ApiLogic {
 
   /**
    * ⭐ Who holds the house's seat now, by identity path — null while it is
-   * vacant (D129). An office seat is its office's holder (`office_holders`);
-   * a seat the body keeps is the subject of the latest seating among the
-   * house's elections, vacant when there is none.
+   * vacant (D129). Every seat is the body's own (paths D9): the subject of
+   * the latest seating among the house's elections, vacant when there is
+   * none — a Speaker's office answers its holder from here.
    */
   private async holderOfSeat(body: Body, house: House): Promise<string | null> {
-    const seat = house.seat;
-    if (seat.kind === 'office') {
-      const holder = await CompactApi.officeHolderOf(seat.office);
-      return holder.kind === 'seated' ? `${TemplatePathPrefixes.avatar}${holder.holderPlayerId}` : null;
-    }
     return this.keptSeatHolder(body, house);
   }
 
@@ -1646,10 +1608,8 @@ export class FloorLogic extends ApiLogic {
     return latest?.subject ?? null;
   }
 
-  /** Does `who` hold the house's seat — an office by the law's own rule (its vacancy walk), a kept seat by identity? */
+  /** Does `who` hold the house's seat — by identity (an elected seat carries no vacancy duties)? */
   private async holdsSeatOf(body: Body, house: House, who: Stuff): Promise<boolean> {
-    const seat = house.seat;
-    if (seat.kind === 'office') return CompactApi.holdsOffice(who, seat.office);
     const id = who.getIdentityPath();
     return id !== null && id === (await this.keptSeatHolder(body, house));
   }
@@ -2784,7 +2744,7 @@ export class FloorLogic extends ApiLogic {
 
   /** A house's seat by its full name — its office's (`Speaker of the Capital House`), or the name a kept seat declares. */
   private async seatNameOf(house: House): Promise<string> {
-    return house.seat.kind === 'office' ? this.officeName(house.seat.office) : house.seat.name;
+    return house.seat.office !== null ? this.officeName(house.seat.office) : (house.seat.name ?? house.seat.title);
   }
 
   /** An office's name, from its row; an office the body names that does not exist is a defect (P3). */
@@ -2898,7 +2858,7 @@ export class FloorLogic extends ApiLogic {
       // ⭐⭐ D213 (floor audit #1): an office seat only in the body its office's
       // row names — else anyone holding a path could seat themselves in a
       // Compact office by their own body's vote. `seatElected` asks again.
-      if (h.seat.kind === 'office') {
+      if (h.seat.office !== null) {
         const office = await CompactApi.office(h.seat.office);
         if (office === null || office.getElectedIn() !== path) {
           throw new Error(

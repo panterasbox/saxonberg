@@ -95,7 +95,7 @@ function reset(): void {
   StuffApi.clearAll();
 }
 
-const EXECUTIVE: ParcelOwner = { kind: "organization", templatePath: "/compact/executive" };
+const EXECUTIVE: ParcelOwner = { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" };
 
 describe("ParcelApi.grant", () => {
   beforeEach(() => {

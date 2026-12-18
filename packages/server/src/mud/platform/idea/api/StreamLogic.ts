@@ -833,7 +833,7 @@ export class StreamLogic extends ApiLogic {
   private heardOffice(o: OfficeChangedEvent): void {
     const now = Date.now();
     for (const host of onAirHosts()) {
-      host.offerCrawlLine({ key: `office:${o.officeKey}:${o.at}`, source: 'office', text: o.line }, now);
+      host.offerCrawlLine({ key: `office:${o.office}:${o.at}`, source: 'office', text: o.line }, now);
     }
   }
 

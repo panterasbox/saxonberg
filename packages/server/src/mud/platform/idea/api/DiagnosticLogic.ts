@@ -210,7 +210,7 @@ function onlineAuthor(authorPath: string): Stuff | undefined {
 }
 
 /** The ops fallback for an unstaffed pack's diagnostics: the executive. */
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 
 /** One frame to one online recipient — best-effort, never throws. */
 function pushTo(av: Stuff, ev: DiagnosticEvent): void {
@@ -229,7 +229,7 @@ function pushTo(av: Stuff, ev: DiagnosticEvent): void {
 /**
  * Who a pack channel's diagnostic goes to (content-packs wave 3, D7): the
  * pack's maintainers — its group's online members, or an organization's
- * staff and head — else the executive (`/compact/executive`'s committee).
+ * staff and head — else the executive (`/compact/executive/organization/prime-minister`'s committee).
  */
 async function packRecipients(packId: string): Promise<Stuff[]> {
   const info = await PackApi.maintainersOf(packId);

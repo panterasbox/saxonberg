@@ -43,7 +43,7 @@ const stockHouse = (key: 'capital' | 'labor' | 'consumer', counts: string) => ({
   short: `${key[0]!.toUpperCase()}${key.slice(1)}`,
   roll: { kind: 'stock' as const, stock: key },
   counts,
-  seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
+  seat: { title: 'Speaker', name: null, office: `speaker-${key}-house` },
 });
 
 const COMPACT = new Body('/compact/legislature', {

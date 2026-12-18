@@ -264,7 +264,7 @@ the closed vocabulary `'write-document' | 'write-template' |
 ([document-store.md](./document-store.md)) and the soul committee's
 (`soul` writes under `/expression`); `write-template` the template
 store's; `install` is `pack` (`requiresPackInstaller` — holding
-`/compact/executive`); `read` the pack-maintainer diagnostics read and
+`/compact/executive/organization/prime-minister`); `read` the pack-maintainer diagnostics read and
 the CMS's **template** backend (the document backend asks `mayRead`,
 below — ⚠ `canAtPath` is never asked about a path inside a home);
 `broadcast` the `broadcast --at` gate; `teleport` names the hop;
@@ -422,7 +422,7 @@ deleted code-naming gate's justification stops being taught.
 
 **Content-pack import** writes `PersistApi.save` directly rather than
 through `saveTemplate`; the `pack` verb is gated by
-`requiresPackInstaller` (title over `/compact/executive`). Avatar
+`requiresPackInstaller` (title over `/compact/executive/organization/prime-minister`). Avatar
 persist-back does not write the `domain` collection at all — it captures
 runtime state into `holder_snapshots` through the self-persistence spine
 (see [persistence.md § The self-persistence spine](./persistence.md#the-self-persistence-spine-persistable)).
@@ -435,7 +435,7 @@ the resolved model). The declarative validators cover the simpler
 cases:
 
 - **`requiresPackInstaller`** — `canAtPath(giver, 'install',
-  '/compact/executive')`: holding the executive (the PM and her staff)
+  '/compact/executive/organization/prime-minister')`: holding the executive (the PM and her staff)
   is what installs packs. Used by `pack`. (The former
   `requiresCoreAccess` — "member of the state group" — is gone with
   the group: `soul` is now title over `/expression`, held by the `soul`
@@ -477,7 +477,7 @@ tree mode, etc.) we revisit.
 | `GotoController` | non-force: `can(giver, 'goto', dest)`; force: `can(giver, 'force-goto', dest)`. With `--subject`: `can(giver, 'teleport'`/`'force-teleport', subject)` — the authority is over the OBJECT, not the destination. |
 | the mutating `soul` controllers (`SoulControllerBase.refuseUnlessCommittee`) | `canAtPath(giver, 'write-document', '/expression/emotes/<verb>')` — the soul committee's title ([emotes.md](./emotes.md)). |
 | `BroadcastController` | `canAtPath(giver, 'broadcast', extent)` for `--at <extent>`; a non-holder's refusal lists `heldExtents(giver)`. |
-| the `pack` controllers | `requiresPackInstaller` (validator) — `canAtPath(giver, 'install', '/compact/executive')`. |
+| the `pack` controllers | `requiresPackInstaller` (validator) — `canAtPath(giver, 'install', '/compact/executive/organization/prime-minister')`. |
 | `EvalController` | `requiresWizard` (validator) — `isWizard(giver)`; no slice (typing code is authoring TypeScript — one of the two places the axis is asked). |
 | `RodneyController` + its subcommand controllers | `requiresProgram` (validator) — the giver's stream runs a program and the giver holds its pen (`StreamApi.programGate` → `DocumentApi.mayWrite`). |
 | the `program` controllers | the program's pen, asked in `StreamLogic` (`DocumentApi.mayWrite` on `<owner>/programs/<name>`); a feed is proven from the attacher's own linked account. |
@@ -927,7 +927,7 @@ Content-packs wave 3 (`design/content-pack-wave-3`) ended `core`: the
 state group, `ownerOf`'s state rung, `requiresCoreAccess` and the author
 tier (`isAuthor`, `requiresAuthor`, the MQL permission snapshot) were
 deleted; `ParcelOwner` grew the `organization` kind so the executive
-(`/compact/executive`) can hold the platform's roots by manifest claim;
+(`/compact/executive/organization/prime-minister`) can hold the platform's roots by manifest claim;
 `heldExtents` and the widened `TreeAction` vocabulary landed; every
 `can*` fails closed on an untitled path. One CI-gating lint keeps the
 second fact true: `lint:untitled` (every shipped path under a claim);

@@ -464,7 +464,21 @@ export class AccessApi {
     const namespacePath = ModuleApi.moduleIdOfUrl(absolute);
     const underNamespace = namespacePath !== absolute.replace(/\.(ts|tsx|js|mjs|cjs)$/, '');
     if (underNamespace && (await AccessApi.canAtPath(actor, 'write-source', namespacePath))) return null;
-    return `you hold no title over ${sourceLogical}`;
+    // ⭐ The refusal names who DOES hold it (paths W6: a wizard refused a
+    // `/lib` edit is told the Ministry of Engineering holds the code).
+    const by = underNamespace ? await AccessApi.#organizationHolding(namespacePath) : null;
+    return by === null ? `you hold no title over ${sourceLogical}` : `you hold no title over ${sourceLogical} — it is held by ${by}`;
+  }
+
+  /** The organization holding title over `path`, by its name (`the Ministry of Engineering`), or null for any other holder. */
+  static async #organizationHolding(path: string): Promise<string | null> {
+    const { ParcelApi } = await import('./parcel');
+    const holder = await ParcelApi.ownerOf(path);
+    if (holder?.kind !== 'organization') return null;
+    const { StuffApi } = await import('./stuff');
+    const { MixinApi } = await import('./mixin');
+    const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
+    return org !== null && MixinApi.isOrganization(org) ? org.getName() || holder.templatePath : holder.templatePath;
   }
 
   /**

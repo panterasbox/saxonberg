@@ -54,7 +54,7 @@ describe('the diagnostic router', () => {
   it('a staffed pack channel → the maintainers group\'s online members', async () => {
     const a = makeAvatar('a');
     const b = makeAvatar('b');
-    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: '/test/groups/g1' }, staffed: true, fallback: { organization: '/compact/executive' } });
+    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: '/test/groups/g1' }, staffed: true, fallback: { organization: '/compact/executive/organization/prime-minister' } });
     const members = vi.spyOn(GroupApi, 'membersOf').mockResolvedValue([a, b]);
     if (!listener) return; // the router was registered by an earlier singleton; the path is covered below
     await fire({ channel: 'pack.lounge' });
@@ -64,11 +64,11 @@ describe('the diagnostic router', () => {
 
   it('an unstaffed pack channel → the executive\'s people', async () => {
     const pm = makeAvatar('pm');
-    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: 'world-seed-maintainers' }, staffed: false, fallback: { organization: '/compact/executive' } });
+    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: 'world-seed-maintainers' }, staffed: false, fallback: { organization: '/compact/executive/organization/prime-minister' } });
     const committee = vi.spyOn(CompactApi, 'committeeMembersOf').mockResolvedValue([pm]);
     if (!listener) return;
     await fire({ channel: 'pack.world-seed' });
-    expect(committee).toHaveBeenCalledWith('/compact/executive');
+    expect(committee).toHaveBeenCalledWith('/compact/executive/organization/prime-minister');
     expect(pushed).toEqual(['/platform/agent/Avatar/pm']);
   });
 

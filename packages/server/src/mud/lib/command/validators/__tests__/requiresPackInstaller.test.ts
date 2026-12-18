@@ -1,6 +1,6 @@
 /**
  * requiresPackInstaller — the `pack` verb's gate: holding the executive
- * (`/compact/executive`, titled to the Office of the Prime Minister), and
+ * (`/compact/executive/organization/prime-minister`, titled to the Office of the Prime Minister), and
  * NOTHING else. A holder passes; a non-holder gets the diegetic decline; a
  * WIZARD who holds nothing is refused (the axis is title, never
  * wizardness); an unpathed giver fails closed. The title dispatch itself
@@ -27,7 +27,7 @@ function stubExecutive(...holders: string[]) {
   return vi.spyOn(AccessApi, 'canAtPath').mockImplementation(
     async (subject, action, path) =>
       action === 'install' &&
-      path === '/compact/executive' &&
+      path === '/compact/executive/organization/prime-minister' &&
       holders.includes((subject as { getIdentityPath(): string }).getIdentityPath()),
   );
 }
@@ -38,7 +38,7 @@ describe('requiresPackInstaller', () => {
   it('somebody holding the executive passes', async () => {
     const can = stubExecutive(MEMBER);
     await expect(requiresPackInstaller.preload!(ctxFor(MEMBER))).resolves.toBe(true);
-    expect(can).toHaveBeenCalledWith(expect.anything(), 'install', '/compact/executive');
+    expect(can).toHaveBeenCalledWith(expect.anything(), 'install', '/compact/executive/organization/prime-minister');
     expect(requiresPackInstaller(ctxFor(MEMBER), true)).toBeUndefined();
   });
 

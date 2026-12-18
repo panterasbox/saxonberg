@@ -418,7 +418,7 @@ the **organization** the office heads. `ParcelOwner` has an
 `organization` kind (`{ kind: 'organization', templatePath }`,
 [parcel.md](./parcel.md)); the platform pack's manifest claims its
 roots (`/obj`, `/cmd`, `/domain`, `/compact`, `/studio`, `/home`,
-`/platform`, `/blueprints`) for `/compact/executive`, the Office of the
+`/platform`, `/blueprints`) for `/compact/executive/organization/prime-minister`, the Office of the
 Prime Minister. The title admits the organization's **staff** (every
 non-exited position holder, `EmploymentApi.holdsPosition`) and its
 **appointing authority** — the PM's seat, `CompactApi.holdsOffice`

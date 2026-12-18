@@ -1543,7 +1543,7 @@ export class TestHarnessLogic extends ApiLogic {
       (p) => !NEVER_PURGE.has(p.displayName) && WIRE_HANDLE.test(p.displayName) && TEST_EMAIL.test(p.handle),
     );
     const connected = new Set(PlayerApi.connectedAvatars().map((a) => a.getIdentityPath()));
-    const roster = await CompactApi.officeRoster();
+    const roster = (await CompactApi.officeRoster()).offices;
 
     // ⭐ In PHASES, never per character: one wire run leaves ~300 of them,
     // and a per-character quiet wait, group query and title walk took the
@@ -1568,7 +1568,7 @@ export class TestHarnessLogic extends ApiLogic {
     // Offices: the seats a run's characters held go vacant (a seat held by
     // rule has no row, so the write leaves it alone).
     for (const row of roster) {
-      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
+      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.path))) {
         report.offices++;
       }
     }

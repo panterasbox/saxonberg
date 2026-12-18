@@ -1664,7 +1664,7 @@
     "index": 0,
     "className": "OfficeHolder",
     "persistentFields": [
-      "officeKey",
+      "path",
       "holderId"
     ],
     "fieldMarshallers": {},

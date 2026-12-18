@@ -131,9 +131,9 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
   }
 
   /**
-   * A house's seat (D129): `{ office, title }` — a Compact office, its
-   * title as a line names it — or `{ title, name }`, a seat the body keeps
-   * itself, held by its election's record.
+   * A house's seat (D129), always kept by the body's election's record
+   * (paths D9): `{ office, title }` — the seat IS that office (a Speaker's),
+   * its title as a line names it — or `{ title, name }`, named in full.
    */
   private seat(raw: unknown, where: string, bad: (why: string) => never): BodySeat {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad(`${where}: seat must be a map`);
@@ -143,11 +143,11 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     if (s.office !== undefined) {
       if (Object.keys(s).some((k) => k !== 'office' && k !== 'title')) bad(`${where}: an office seat is { office, title }`);
       if (typeof s.office !== 'string' || !SLUG.test(s.office)) bad(`${where}: seat.office must be an office key`);
-      return { kind: 'office', office: s.office as string, title };
+      return { title, name: null, office: s.office as string };
     }
     if (Object.keys(s).some((k) => k !== 'name' && k !== 'title')) bad(`${where}: a seat is { office, title } or { title, name }`);
     if (typeof s.name !== 'string' || s.name.trim() === '') bad(`${where}: a seat the body keeps names itself in full (name)`);
-    return { kind: 'kept', title, name: (s.name as string).trim() };
+    return { title, name: (s.name as string).trim(), office: null };
   }
 
   private rule(raw: unknown, bad: (why: string) => never): BodyRuleData {

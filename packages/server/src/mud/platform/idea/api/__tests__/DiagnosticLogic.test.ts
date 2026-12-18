@@ -229,7 +229,7 @@ describe('DiagnosticApi.list', () => {
     vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({
       maintainers: { group: '/test/groups/lounge' },
       staffed: true,
-      fallback: { organization: '/compact/executive' },
+      fallback: { organization: '/compact/executive/organization/prime-minister' },
     });
     const member = vi.spyOn(GroupApi, 'isMember').mockResolvedValue(true);
     expect((await DiagnosticApi.list({ source: 'runtime' })).map((r) => r.channel)).toEqual(['pack.lounge']);

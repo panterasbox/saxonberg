@@ -180,15 +180,10 @@ describe('#1 — an office seat only in the body its office names (D213)', () =>
     await expect(bind(legislature, speaker('/compact/legislature'))).resolves.toBeUndefined();
   });
 
-  it('⭐ and the seating asks again: seatElected refuses an office elected in another body', async () => {
-    const registry = { office: async () => speaker('/compact/legislature') };
-    vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(registry as never);
-    const asFloor = (): Promise<unknown> =>
-      ExecutionContextApi.runRoot(makeStuff(() => new FloorLogic()), 'test', () =>
-        CompactApi.seatElected('speaker-capital-house', 'wren-1', '/home/x-1/gov', 'Capital House', 'Speaker'),
-      { acting: { system: 'test' } }) as Promise<unknown>;
-    await expect(asFloor()).rejects.toThrow(/elected in \/compact\/legislature, not \/home\/x-1\/gov/);
-  });
+  // (The seating's second lock — `seatElected` throwing for an office elected
+  // in another body — is structural since paths D9: every seat is the body's
+  // own record, and an office's holder is read only from the body its ROW
+  // names, so a body that names a Compact office seats nobody in it.)
 });
 
 describe('#1 — the crawl only for a body of the Compact (D214)', () => {

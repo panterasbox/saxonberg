@@ -235,7 +235,7 @@ A `null` (unattributable) context fails every read closed (`list` → `[]`).
 `pack.<id>` (an install failure, a manifest error) is pushed to the
 pack's maintainers — the maintainers group's online members, or an
 organization's staff and head — and, when the pack is **unstaffed**, to
-the executive (`/compact/executive`'s committee). Anything else routes
+the executive (`/compact/executive/organization/prime-minister`'s committee). Anything else routes
 to the row's provenance author, as before.
 
 **Where a runtime throw lands.** A throw with a *local* handler is caught

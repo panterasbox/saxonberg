@@ -39,7 +39,7 @@ requires:
     # The Square's north edge.
     # The Buttonwood — a concession on city ground: the Prime Minister's
     # office holds it until somebody takes it (§ 8l item 2).
-    - { extent: /world/saxonberg/buttonwood/place/buttonwood, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
+    - { extent: /world/saxonberg/buttonwood/place/buttonwood, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     # The Saxonberg Post — its two rooms are its own (§ 8g item 2).
     - { extent: /world/saxonberg/post/place/post, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/post/idea/saxonberg-post }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     - { extent: /world/saxonberg/post/place/post-back-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/post/idea/saxonberg-post }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
@@ -49,11 +49,11 @@ requires:
     - { extent: /world/saxonberg/post/channels, holder: { organization: /world/saxonberg/post/idea/saxonberg-post } }
     # The Central Bank — the city's building (the bank is not a body that
     # holds title); what it guards is the Governor's.
-    - { extent: /world/saxonberg/central-bank/place/central-bank, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
+    - { extent: /world/saxonberg/central-bank/place/central-bank, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     # Court Street. ⚠ The Courthouse is held FOR the courts by the
     # executive: no organization exists through which the Clerk of the
     # Courts' seat could hold title (a gap, reported).
-    - { extent: /world/saxonberg/courthouse/place/courthouse, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/courthouse/place/courthouse, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     - { extent: /world/saxonberg/watch-house/place/watch-house, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     - { extent: /world/saxonberg/watch-house/place/constables-room, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     - { extent: /world/saxonberg/archive/place/archive, parentParcel: /world/saxonberg, holder: { organization: /compact/archive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
@@ -75,4 +75,4 @@ requires:
     - { extent: /world/saxonberg/studio/place/green-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/studio/idea/panteras-box-studios }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     # The Prime Minister's Office — the office of the Prime Minister, ex
     # officio (§ 8l item 19).
-    - { extent: /world/saxonberg/prime-ministers-office/place/prime-ministers-office, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:gate, waterSource: none }
+    - { extent: /world/saxonberg/prime-ministers-office/place/prime-ministers-office, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:gate, waterSource: none }

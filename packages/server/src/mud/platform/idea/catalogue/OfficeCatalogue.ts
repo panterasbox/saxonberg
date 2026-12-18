@@ -1,7 +1,8 @@
 /**
  * OfficeCatalogue — the singleton that serves the `office` documents: every
- * seat of the Compact, one row each at `/compact/offices/<key>`, citing the
- * provision that creates it (archive plan D50). What an office IS:
+ * office under any body, one row each at `<body>/offices/<key>` — the
+ * Compact's at `/compact/offices/<key>` (paths D10) — citing the provision
+ * that creates it (archive plan D50). What an office IS:
  * `lib/governance/Office.ts`.
  *
  * ⭐ WHAT SEATS EXIST — and nothing else. Who holds them, the vacancy walk
@@ -22,11 +23,20 @@ import {
   type OfficeOrigin,
 } from '../../../lib/governance/Office';
 
-/** Where the office rows live; the leaf is the office's key. */
+/** Where the Compact's office rows live; the leaf is the office's key. */
 const OFFICES = '/compact/offices';
+
+/** The folder every body's office rows sit in (`<body>/offices/<key>`). */
+const OFFICES_FOLDER = 'offices';
 
 /** A key a person may type: a slug, never a path. */
 const KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Is `path` where an office row may lie — a key under some body's `offices/` folder? */
+function isOfficePath(path: string): boolean {
+  const parts = path.split('/');
+  return parts.length >= 3 && parts[parts.length - 2] === OFFICES_FOLDER && KEY.test(parts[parts.length - 1] ?? '');
+}
 
 export default class OfficeCatalogue extends DocumentCatalogue<Office> {
   /** A reference catalogue everyone reads (the roll of offices is public). */
@@ -34,15 +44,22 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
 
   protected readonly kind = 'office';
 
-  /** The path of the office keyed `key`, or null for anything that is not a key. */
-  public static pathOf(key: string): string | null {
-    const k = (key ?? '').trim();
+  /**
+   * The path an office reference names, or null for anything that is
+   * neither: a path (`/guild/moderators/offices/clerk`) as it stands, a key
+   * the Compact's (`archivist` → `/compact/offices/archivist`) — so every
+   * caller that names a Compact office by its key keeps doing so.
+   */
+  public static pathOf(ref: string): string | null {
+    const k = (ref ?? '').trim();
+    if (k.startsWith('/')) return isOfficePath(k) ? k : null;
     return KEY.test(k) ? `${OFFICES}/${k}` : null;
   }
 
   /** Validate an office row at `path` (the installer's validator too); throws naming what is wrong. */
   public parse(data: Record<string, unknown>, path: string): Office {
     const key = path.slice(path.lastIndexOf('/') + 1);
+    if (!isOfficePath(path)) throw new Error(`office '${path}': an office lies at <body>/offices/<key>`);
     const { name, branch, origin, appointedBy, createdBy, keeps, electedIn } = data;
     if (typeof name !== 'string' || name.trim() === '') throw new Error(`office '${path}': no name`);
     if (!OFFICE_BRANCHES.includes(branch as OfficeBranch)) {
@@ -53,6 +70,9 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
     }
     // An office key, or a list of them — any one of whose holders seats it
     // (the Sergeant at Arms, seated by the Speakers: standing plan R-G1).
+    // ⭐ Each names an office WITHIN THE SAME BODY (`<body>/offices/<key>`)
+    // or a seat the body keeps, by its house key (paths D10): no body's
+    // office is seated from another body.
     const appointers = appointedBy === undefined ? [] : Array.isArray(appointedBy) ? appointedBy : [appointedBy];
     if (appointedBy !== undefined && (appointers.length === 0 || !appointers.every((k) => typeof k === 'string' && KEY.test(k)))) {
       throw new Error(`office '${path}': appointedBy '${String(appointedBy)}' is not an office key or a list of them`);
@@ -79,6 +99,7 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
       createdBy,
       (keeps as string[] | undefined) ?? [],
       (electedIn as string | undefined)?.replace(/\/+$/, '') ?? null,
+      path,
     );
   }
 }

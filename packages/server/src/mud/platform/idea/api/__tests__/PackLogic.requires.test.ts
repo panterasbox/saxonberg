@@ -280,7 +280,7 @@ describe('the requires phase — titles', () => {
   });
 
   it('an organization maintainer must be a shipped row; its titles are granted to it; the head alone is unstaffed', async () => {
-    // (`/stuff/thing/executive` stands in for `/compact/executive`: the top-level
+    // (`/stuff/thing/executive` stands in for `/compact/executive/organization/prime-minister`: the top-level
     // template walk widens at step 4; the rule under test is the same.)
     const unshipped = writePack('platform', [ROW('stuff/thing/x.yaml')], {
       manifest: { maintainers: { organization: '/stuff/thing/executive' }, requires: { title: [{ extent: '/stuff' }] } },

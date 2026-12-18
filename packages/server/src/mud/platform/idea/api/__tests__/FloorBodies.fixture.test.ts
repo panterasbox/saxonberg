@@ -37,15 +37,11 @@ import { ProxyApi } from '../../../../api/proxy';
 import { AccessApi } from '../../../../api/access';
 import { DocumentApi } from '../../../../api/document';
 import { ExecutionContextApi } from '../../../../api/execution-context';
-import { EventApi } from '../../../../api/event';
-import { CommandApi } from '../../../../api/command';
 import { CompactApi } from '../../../../api/compact';
 import { ParcelApi } from '../../../../api/parcel';
 import { VoteApi } from '../../../../api/vote';
 import { SubjectApi } from '../../../../api/subject';
-import { Events } from '../../../../lib/events';
 import { Refusal } from '../../../../lib/errors';
-import { Mml } from '../../../../api/mml';
 import { Body } from '../../../../lib/governance/Body';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
@@ -128,7 +124,7 @@ describe('the fixture body parses; a malformed declaration refuses (D126, D129, 
         short: 'Testbed Assembly',
         roll: { kind: 'position', position: 'member' },
         counts: 'votes-act/4.5',
-        seat: { kind: 'kept', title: 'Chair', name: 'Chair of the Testbed Assembly' },
+        seat: { title: 'Chair', name: 'Chair of the Testbed Assembly', office: null },
       },
     ]);
     expect(body.getExecutive()).toBeNull();
@@ -194,7 +190,7 @@ describe('⭐ risk A — a body acts only in its own title (D126, D133)', () => 
     await expect(
       bind(rogue, {
         '/home/x-1': { kind: 'player', templatePath: '/home/x-1' },
-        '/compact': { kind: 'organization', templatePath: '/compact/executive' },
+        '/compact': { kind: 'organization', templatePath: '/compact/executive/organization/prime-minister' },
       }),
     ).rejects.toThrow(/not under its path nor held by its holder/);
     // Everything else it could write is derived from its own path.
@@ -298,7 +294,7 @@ describe('the books — DocumentApi.fileKept (D132; paths D3) and the enactment 
     rows.push({ path: '/home/x-1/gov', kind: 'body', owner: '', data: { name: 'gov', laws: '/compact/law' } });
     rows.push({ path: '/home/x-1/gov/bills/1', ...bill('/compact/law/standing-act') });
     vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (p: string) =>
-      p.startsWith('/home/') ? { kind: 'player', templatePath: '/home/x-1' } : { kind: 'organization', templatePath: '/compact/executive' },
+      p.startsWith('/home/') ? { kind: 'player', templatePath: '/home/x-1' } : { kind: 'organization', templatePath: '/compact/executive/organization/prime-minister' },
     );
     await expect(asFloor(() => DocumentApi.enactLaw('/home/x-1/gov/bills/1', 'law'))).rejects.toThrow(/its holder does not hold/);
     expect(rows.some((r) => String(r.path).startsWith('/compact/law'))).toBe(false);
@@ -417,18 +413,9 @@ describe('the body\'s own rule and seat', () => {
     });
   });
 
-  it('⭐ G-B6: a kept seat filled by its election is announced on the office bus, keyed by the body and house', async () => {
+  it('⭐ G-B6, paths D9: a kept seat filled by its election is seated through the Compact (its one check and its announcement), then recorded', async () => {
     const body = fixture();
-    const emitted: unknown[] = [];
-    vi.spyOn(EventApi, 'emit').mockImplementation(((name: string, e: unknown) => {
-      if (name === Events.OfficeChanged) emitted.push(e);
-    }) as never);
-    const worded: Array<[string, Record<string, unknown>]> = [];
-    vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (reason: string, facts: Record<string, unknown>) => {
-      worded.push([reason, facts]);
-      return { line: Mml.text('The Testbed Assembly elected Wren as its Chair.'), topic: 'system' };
-    }) as never);
-    const seated = vi.spyOn(CompactApi, 'seatElected');
+    const seated = vi.spyOn(CompactApi, 'seatElected').mockResolvedValue({ ok: true, changed: true, priorHolderId: null });
     const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
     vi.spyOn(proto as never, 'nameOf' as never).mockImplementation((async () => 'Wren') as never);
     const appended: unknown[] = [];
@@ -447,16 +434,12 @@ describe('the body\'s own rule and seat', () => {
       wipedWithAccounts: true,
     };
     await raw.countVote(body, body.getHouses()[0], record, 3, 9);
-    expect(seated).not.toHaveBeenCalled();
+    expect(seated).toHaveBeenCalledWith('/world/testbed/assembly', 'members', 'wren-1', 'Testbed Assembly', 'Chair', 'Chair of the Testbed Assembly');
     expect(appended).toContainEqual({ kind: 'seated', subject: WREN, atS: 9, vote: 3 });
-    expect(emitted).toHaveLength(1);
-    expect(emitted[0]).toMatchObject({
-      officeKey: '/world/testbed/assembly:members',
-      holderPlayerId: 'wren-1',
-      line: 'The Testbed Assembly elected Wren as its Chair.',
-    });
-    expect(worded).toEqual([
-      ['office-ticker-elected', { body: 'Testbed Assembly', name: 'Wren', office: 'Chair of the Testbed Assembly', seat: 'Chair' }],
-    ]);
+    // Refused by the polity over the body (a Compact body's winner who is not a Compact character): nominations reopen.
+    appended.length = 0;
+    seated.mockResolvedValue({ ok: false, reason: 'office-needs-compact-character', facts: { name: 'Wren' } });
+    await raw.countVote(body, body.getHouses()[0], { ...record, events: [...record.events] }, 3, 9);
+    expect(appended).toContainEqual({ kind: 'reopened', atS: 9, why: 'winner-ineligible', subject: WREN });
   });
 });

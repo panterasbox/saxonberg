@@ -18,14 +18,19 @@
  *   clash refused at install; `fit felling-axe` (#207).
  * - **W5, step 21** — the Volk neon reads as before; the mark at
  *   `/corpo/veshko/brands/volk`, refused to a stranger's pen.
+ * - **W6, steps 22–25a** — the guild's offices (`office … --in moderators`):
+ *   the Guild Master seats a Guild Clerk, any character of hers; the Compact
+ *   refuses a character that is not its account's Compact one; a member who
+ *   is not the Guild Master is refused; a Speaker elected to her seat shows
+ *   in `office list` and `chamber`; the Ministry of Engineering holds `/lib`
+ *   and the maintainer roll, the Prime Minister carrying its duties until
+ *   she seats a Minister (who is no archwizard).
  *
- * Cast: Alice, Bob and Carol (new players); Wren staged as the guild's
- * CARETAKER — the Clerk of the Courts' seat, which is the guild's appointing
- * authority and its pen while the Guild Master's seat is vacant (floor
- * bodies D148). ⚠ Substitution: the drive says "Stage Wren as the Guild
- * Master"; no tool seats a BODY's seat (only Compact offices), and the
- * caretaker holds exactly the Guild Master's pen on a fresh world — which is
- * what steps 11–17 prove.
+ * Cast: Alice, Bob and Carol (new players); Wren STAGED AS THE GUILD MASTER
+ * (since W6: a wizard tool, `forceDocument`, files the seating on the guild
+ * house's election record — every body seat is that record, paths D9), with
+ * a second character, Wren-alt; Pat, the Prime Minister (`offices:`); Dana,
+ * a wizard with no seat.
  *
  * ⚠ Steps 18–19 need the fixture packs (`packages/wire/fixtures/packs/`)
  * booted beside the shipped ones. Step 18 substitutes the Calendar's word for
@@ -41,6 +46,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
+import WebSocket from 'ws';
 import {
   Session,
   declareFile,
@@ -53,8 +59,11 @@ import {
   serverLog,
   PLAZA,
   SERVER_URL,
+  forceDocument,
+  advanceWorldClock,
+  stageStanding,
 } from '../src/harness';
-import type { CommandResult } from '../src/harness';
+import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   "makes groups and subjects at players' homes, files and admits an application to the Moderators' Guild " +
@@ -226,10 +235,82 @@ async function homeOf(s: Session): Promise<string> {
   return m![1]!;
 }
 
+/** A host's overlay — the broadcast socket opened with their own token, as OBS opens it (the archive drive's). */
+class Overlay {
+  readonly heard: CapturedEnvelope[] = [];
+  private constructor(private readonly ws: WebSocket) {
+    ws.on('message', (data) => this.heard.push(JSON.parse(String(data)) as CapturedEnvelope));
+  }
+  static async open(token: string): Promise<Overlay> {
+    const ws = new WebSocket(`${SERVER_URL().replace(/^http/, 'ws')}/?broadcast=${encodeURIComponent(token)}`);
+    await new Promise<void>((resolve, reject) => {
+      ws.once('open', () => resolve());
+      ws.once('error', reject);
+    });
+    return new Overlay(ws);
+  }
+  /** Ask for crawl passes, as Rodney does, until one carries an office line matching `line`. Returns it. */
+  async officeLine(line: RegExp, ms = 20_000): Promise<string> {
+    const deadline = Date.now() + ms;
+    const seen: string[] = [];
+    for (;;) {
+      const since = this.heard.length;
+      this.ws.send(JSON.stringify({ type: 'crawl-next' }));
+      const passDeadline = Date.now() + 5_000;
+      while (Date.now() < passDeadline && !this.heard.slice(since).some((e) => e.type === 'stream-event' && e.kind === 'crawl')) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      const pass = this.heard.slice(since).find((e) => e.type === 'stream-event' && e.kind === 'crawl');
+      const lines = (pass?.lines ?? []) as Array<{ source: string; text: string }>;
+      seen.push(...lines.map((l) => `${l.source}: ${l.text}`));
+      const hit = lines.find((l) => l.source === 'office' && line.test(l.text));
+      if (hit) return hit.text;
+      if (Date.now() > deadline) throw new Error(`the crawl never carried ${line}; passes carried ${JSON.stringify(seen.slice(-12))}`);
+      await new Promise((r) => setTimeout(r, 1_000));
+    }
+  }
+  close(): void {
+    this.ws.close();
+  }
+}
+
+/** Pat hosts a show and opens its overlay — the livestream crawl every office line goes to (archive D37). */
+async function openOverlay(host: Session): Promise<Overlay> {
+  await host.cmd('apps install rodney');
+  const program = `paths-${Date.now().toString(36)}`;
+  expectOk(await host.cmd(`program create ${program}`));
+  expectOk(await host.cmd(`program run ${program}`));
+  expectOk(await host.cmd('rodney start'));
+  const issued = plain(await (await host.cmd('rodney token')).said());
+  const token = issued.split(/\s+/).find((t) => /^[A-Za-z0-9_-]{40,}$/.test(t));
+  expect(token, issued).toBeDefined();
+  return Overlay.open(token!);
+}
+
+/** A CMS write of a source file's raw text, as a person's own save. */
+async function writeSource(s: Session, path: string, body: string): Promise<{ status: number; text: string }> {
+  const base = SERVER_URL();
+  const headers = { cookie: s.cookie };
+  const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+  const { version } = (await (
+    await fetch(`${base}/api/cms/stat?backend=source&path=${encodeURIComponent(path)}`, { headers })
+  ).json()) as { version?: string };
+  const res = await fetch(`${base}/api/cms/write`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
+    body: JSON.stringify({ backend: 'source', path, body, version: version ?? 'new' }),
+  });
+  return { status: res.status, text: await res.text() };
+}
+
 let alice: Session;
 let bob: Session;
 let carol: Session;
 let wren: Session;
+let wrenAlt: Session;
+let pat: Session;
+let dana: Session;
+let overlay: Overlay | undefined;
 const handles: Record<string, string> = {};
 const homes: Record<string, string> = {};
 const record: string[] = [];
@@ -243,19 +324,33 @@ async function guildCount(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-suite('paths — the blocking drive, Stage 1 (steps 1–21, 17a–b)', () => {
+suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
   beforeAll(async () => {
-    for (const who of ['alice', 'bob', 'carol', 'wren']) handles[who] = uniqueHandle(`paths-${who}`);
+    for (const who of ['alice', 'bob', 'carol', 'wren', 'pat', 'dana']) handles[who] = uniqueHandle(`paths-${who}`);
     alice = await Session.open(handles.alice!, { startLocation: PLAZA });
     bob = await Session.open(handles.bob!, { startLocation: PLAZA });
     carol = await Session.open(handles.carol!, { startLocation: PLAZA });
-    // The guild's caretaker: its appointing authority and pen while the Guild Master's seat is vacant.
-    wren = await Session.open(handles.wren!, { startLocation: PLAZA, offices: ['clerk-of-the-courts'] });
-    for (const s of [alice, bob, carol, wren]) expectOk(await s.cmd('introduce'));
+    // Wren and her second character (Wren-alt — not the account's Compact one).
+    wren = await Session.open(handles.wren!, { startLocation: PLAZA, characters: 2, character: 0 });
+    wrenAlt = await Session.open(handles.wren!, { startLocation: PLAZA, characters: 2, character: 1 });
+    pat = await Session.open(handles.pat!, { startLocation: PLAZA, offices: ['prime-minister'] });
+    dana = await Session.open(handles.dana!, { startLocation: PLAZA, wizard: true });
+    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) expectOk(await s.cmd('introduce'));
+    // ⭐ Wren, the Guild Master — staged by a wizard tool (paths W6): the
+    // guild house's seating, filed on its election record as a won election
+    // files it. Every body seat IS that record (paths D9).
+    await forceDocument(`${GUILD}/elections/members/1`, 'election', {
+      house: 'members',
+      n: 1,
+      events: [{ kind: 'seated', subject: `${AVATAR}${wren.playerId}`, atS: 0, vote: 0 }],
+      wipedWithAccounts: true,
+    });
   }, 600_000);
 
   afterAll(async () => {
-    for (const s of [alice, bob, carol, wren]) if (s?.isOpen()) s.close();
+    overlay?.close();
+    for (const h of [handles.alice, handles.carol]) if (h) await stageStanding(h, 'capital', null).catch(() => undefined);
+    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) if (s?.isOpen()) s.close();
     console.log(`\n── paths drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -403,7 +498,7 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21, 17a–b)', () => {
     record.push(`10 green: Bob's "${bobs.text}" · Alice's "${alices.text}"`);
   }, 120_000);
 
-  it("step 11 [staged] — Wren, the guild's caretaker: `group add /guild/moderators/members alice`; `chamber --in moderators` counts her", async () => {
+  it("step 11 [staged] — Wren, staged as the Guild Master: `group add /guild/moderators/members alice`; `chamber --in moderators` counts her", async () => {
     const before = await guildCount(alice);
     const added = await say(wren, `group add ${ROLL} ${handles.alice}`);
     expect(added.text.toLowerCase(), added.text).toContain(`${handles.alice!.toLowerCase()} is now a member of the moderators' guild.`);
@@ -651,4 +746,95 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21, 17a–b)', () => {
   }, 120_000);
 
   // Stage 2: steps 22+ appended after the standing merge
+  // ── W6 — offices ───────────────────────────────────────────────────────────
+
+  it("step 22 [instant · player] — Wren: `office list --in moderators` (Guild Master, a vacant Guild Clerk); seats Alice as Guild Clerk; the crawl carries it", async () => {
+    overlay = await openOverlay(pat);
+    const list = await say(wren, 'office list --in moderators');
+    expect(list.text, list.text).toContain("The Moderators' Guild");
+    expect(list.text, list.text).toMatch(/Guild Master \(elected\) — \S+/);
+    expect(list.text, list.text).toContain('Guild Clerk (appointed by the Guild Master) — vacant');
+    const seated = await say(wren, `office assign @${alice.playerId} clerk --in moderators`);
+    expect(reasonOf(seated.r), seated.text).toBeNull();
+    expect(seated.text, seated.text).toMatch(/\S+ is now the Guild Clerk of the Moderators' Guild\./);
+    const line = await overlay.officeLine(/^The Guild Master appointed .+ as Guild Clerk\.$/);
+    const after = await say(wren, 'office list --in moderators');
+    expect(after.text, after.text).not.toContain('Guild Clerk (appointed by the Guild Master) — vacant');
+    record.push(`22 green: "${list.text}" · "${seated.text}" · crawl "${line}"`);
+  }, 180_000);
+
+  it("step 23 [instant · player] — Wren seats Wren-alt as Guild Clerk (any character); Pat may not seat Wren-alt as Archivist (not a Compact character)", async () => {
+    const guild = await say(wren, `office assign @${wrenAlt.playerId} clerk --in moderators`);
+    expect(reasonOf(guild.r), guild.text).toBeNull();
+    expect(guild.text, guild.text).toMatch(/is now the Guild Clerk of the Moderators' Guild\./);
+    const compact = await say(pat, `office assign @${wrenAlt.playerId} archivist`);
+    expect(reasonOf(compact.r), compact.text).toBe('office-needs-compact-character');
+    expect(compact.text, compact.text).toMatch(/\S+ is not their account's Compact character\. Only a Compact character may hold an office of the Compact\./);
+    record.push(`23 green: "${guild.text}" · "${compact.text}"`);
+  }, 120_000);
+
+  it('step 24 [instant · player] — Bob, not the Guild Master, may not seat the Guild Clerk', async () => {
+    const r = await say(bob, `office assign @${bob.playerId} clerk --in moderators`);
+    expect(reasonOf(r.r), r.text).toBe('office-not-appointer');
+    expect(r.text, r.text).toContain('Only the Guild Master seats that office.');
+    record.push(`24 green: "${r.text}"`);
+  }, 120_000);
+
+  it("step 25 [staged] — a Speaker election on the Capital House to its seating: `office list` and `chamber` show the Speaker; the crawl carries one elected line", async () => {
+    expectOk(await pat.cmd('config legislature.speakerVoteSeconds 3600'));
+    await stageStanding(handles.alice!, 'capital', 900);
+    await stageStanding(handles.carol!, 'capital', 640);
+    const stood = await say(alice, 'election stand capital "Steady hands."');
+    expect(stood.text, stood.text).toContain('You stand for Speaker of the Capital House.');
+    for (const s of [alice, carol]) {
+      const r = await say(s, 'election close capital');
+      expect(r.text, r.text).toContain('You support closing nominations for Speaker of the Capital House.');
+    }
+    await advanceWorldClock('40 minutes');
+    await say(carol, 'election capital');
+    await advanceWorldClock('1 hour');
+    const open = await say(carol, 'election capital');
+    expect(open.text, open.text).toMatch(/The vote is open until/);
+    for (const s of [alice, carol]) expect((await say(s, `election vote capital ${handles.alice}`)).text).toContain('Your ballot: 1.');
+    await advanceWorldClock('70 minutes');
+    const counted = await say(carol, 'election capital');
+    expect(counted.text.toLowerCase(), counted.text).toMatch(new RegExp(`speaker of the capital house — ${handles.alice!.toLowerCase()}, seated`));
+    const offices = await say(carol, 'office list');
+    expect(offices.text.toLowerCase(), offices.text).toMatch(new RegExp(`speaker of the capital house \\[legislative/constituted\\] — ${handles.alice!.toLowerCase()}`));
+    const chamber = await say(carol, 'chamber');
+    expect(chamber.text.toLowerCase(), chamber.text).toMatch(new RegExp(`the capital house — speaker: ${handles.alice!.toLowerCase()}`));
+    const line = await overlay!.officeLine(/^The Capital House elected .+ as its Speaker\.$/);
+    record.push(`25 green: "${counted.text.slice(0, 160)}" · office "${offices.text.slice(0, 200)}" · crawl "${line}"`);
+  }, 900_000);
+
+  it("step 25a [instant · player] — the Ministry of Engineering: vacant, the PM's to seat; it holds /lib and the maintainer roll; Dana's edit refused, Pat's saved; seated, Dana saves — and is no archwizard", async () => {
+    const offices = await say(carol, 'office list');
+    expect(offices.text, offices.text).toContain('Minister of Engineering [executive/established] — vacant · duties with the Prime Minister');
+    // A /lib file that is not code (title alone decides — the wizard bar is a separate gate), saved as it stands.
+    const FILE = '/lib/command/command.schema.json';
+    const got = await cmsGet(pat, '/api/cms/read', { backend: 'source', path: FILE });
+    expect(got.status, got.text.slice(0, 300)).toBe(200);
+    const body = ((got.json ?? {}) as { content?: string; body?: string }).content ?? ((got.json ?? {}) as { body?: string }).body ?? '';
+    expect(body.length, got.text.slice(0, 300)).toBeGreaterThan(0);
+    const refused = await writeSource(dana, FILE, body);
+    expect(refused.status, refused.text).not.toBe(200);
+    expect(refused.text, refused.text).toContain('the Ministry of Engineering');
+    const pats = await writeSource(pat, FILE, body);
+    expect(pats.status, pats.text).toBe(200);
+    // The maintainer roll reads in the CMS, held by the Ministry (the Prime Minister reads it for the vacant seat).
+    const roll = await read(pat, 'document', '/ops/maintainers');
+    expect(roll.status, roll.text.slice(0, 300)).toBe(200);
+    expect(roll.data.roll, JSON.stringify(roll.data)).toEqual(['Bobalu_Smallberries']);
+    const seated = await say(pat, `office assign @${dana.playerId} minister-of-engineering`);
+    expect(seated.text, seated.text).toMatch(/is now the Minister of Engineering, appointed by the Prime Minister\./);
+    const danas = await writeSource(dana, FILE, body);
+    expect(danas.status, danas.text).toBe(200);
+    // ⛔ Not an archwizard while seated (executive-slate Part 9, ruling 4): the conferral verb refuses her.
+    const grant = await say(dana, `wizard grant ${handles.bob}`);
+    expect(reasonOf(grant.r), grant.text).not.toBeNull();
+    record.push(
+      `25a green: "${offices.text.slice(0, 120)}…" · Dana refused ${refused.status} "${refused.text.slice(0, 200)}" · Pat saved · roll ${JSON.stringify(roll.data.roll)} · "${seated.text}" · Dana saved · wizard grant refused "${grant.text}"`,
+    );
+  }, 180_000);
+
 });

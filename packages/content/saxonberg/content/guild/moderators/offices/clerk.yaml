@@ -1,0 +1,12 @@
+# The Guild Clerk — the Moderators' Guild's first appointed office (paths
+# W6): an office under a body other than the Compact, at the body's own
+# `offices/` folder. Appointed by the Guild Master — `members` names the
+# seat the guild's body keeps (its one house), within the guild, so no
+# other body's office may seat it. A guild office is not the Compact's: any
+# of a player's characters may hold it (the one-Compact-character rule is
+# declared on /compact alone).
+name: Guild Clerk
+branch: executive
+origin: statute
+appointedBy: members
+createdBy: moderators-guild-charter/8
