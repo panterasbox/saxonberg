@@ -165,10 +165,15 @@ function expandTyped(typed: string): string | null {
   return t;
 }
 
-/** Does the acting person hold the pen at `path`? (D5 — asked at every act, never stored.) */
+/**
+ * Does the acting person hold the pen at `path`? (D5 — asked at every act,
+ * never stored.) The store's own write gate — the one rule for whose pen it
+ * is, your own home included (a bare title read refused `~/groups/<name>` to
+ * its own maker: the paths drive, step 8).
+ */
 async function holdsPen(path: string): Promise<boolean> {
   const a = actor();
-  return a !== null && (await AccessApi.canAtPath(a, 'write-document', path));
+  return a !== null && (await DocumentApi.mayWrite(a, path));
 }
 
 /**
