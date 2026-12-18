@@ -80,7 +80,6 @@ describe('SchedulerRegistry — the reboot', () => {
   let next: ScheduledReboot | null;
   beforeEach(async () => {
     WorldClockApi._resetForTesting();
-    WorldClockApi.setScale(1);
     SchedulerApi._clearAllForTesting();
     StuffApi.clearAll();
     await makeRegistry();
