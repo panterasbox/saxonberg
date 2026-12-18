@@ -22,6 +22,8 @@ import { AppApi } from "../../../../../api/app";
 import { AppSettingKeys } from "../../../../../lib/config/AppSettings";
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
+import { AddressApi } from "../../../../../api/address";
+import { CommandApi } from "../../../../../api/command";
 
 export abstract class BankingControllerBase<
   T extends CommandModel = CommandModel,
@@ -102,6 +104,30 @@ export abstract class BankingControllerBase<
     }
     const before = wrote.before;
     tell(`The Schedule now reads \`${row} = ${value}\` (was \`${before || "unset"}\`). On the record.`);
+  }
+
+  /**
+   * ⭐ **A seat sets a place's own value** (paths W9, D13): `treasury set
+   * <row> <value> --at <place>`. The place word is the one ladder
+   * (`AddressApi.resolvePlace` — a locality's name or address, `here`, a
+   * path); the seat, the place, the ground and the clause's bound are the
+   * write's own checks (`AppApi.setAt`), each refusal its reason row.
+   */
+  protected async setSeatDialAt(
+    context: CommandContext,
+    rowIn: string | undefined,
+    valueIn: string | undefined,
+    at: string,
+    seat: string,
+  ): Promise<void> {
+    const giver = context.commandGiver;
+    const row = (rowIn ?? "").trim();
+    const value = (valueIn ?? "").trim();
+    const place = await AddressApi.resolvePlace(at, giver, context.location?.getTemplatePath() ?? "");
+    const wrote = await AppApi.setAt(row, place || at.trim(), value, seat);
+    if (!wrote.ok) return this.refuse(context, wrote);
+    const line = await CommandApi.wordReason("local-law-set", wrote.said);
+    if (line !== null) MessageApi.scene(giver).topic(line.topic).toSelf(line.line).send();
   }
 
   /** The affording bank counter, else the BankMixin host present in the room. */

@@ -1192,8 +1192,15 @@ async function saveToRegisterImpl(
   await writeDocument({ kind: kind, path, owner: owner, data: data, by: 'register' });
 }
 
-/** One path segment a kept record's folder, house or leaf may be. */
+/** One path segment a kept record's folder or house may be. */
 const KEPT_SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
+
+/**
+ * One path segment a NAMED kept record's leaf may be: a word as above, or a
+ * settings key (`banking.salesTaxRate`) — a local law is kept at
+ * `<place>/<key>` (paths D13). Never a `.`-led or `/`-bearing segment.
+ */
+const KEPT_LEAF = /^[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*$/;
 
 /**
  * The writes under each kept folder, in turn — the one sequencer's lock
@@ -1252,10 +1259,13 @@ async function fileKeptImpl(
   if (!parent.startsWith('/') || parent === '/') {
     throw new Error(`DocumentApi.fileKept: '${parentPath}' is not a path a record is kept under`);
   }
-  for (const segment of [where.folder, where.leaf, where.house]) {
+  for (const segment of [where.folder, where.house]) {
     if (segment !== undefined && !KEPT_SEGMENT.test(segment)) {
       throw new Error(`DocumentApi.fileKept: '${segment}' is not one segment of a path`);
     }
+  }
+  if (where.leaf !== undefined && !KEPT_LEAF.test(where.leaf)) {
+    throw new Error(`DocumentApi.fileKept: '${where.leaf}' is not one segment of a path`);
   }
   const owner = await keptOwnerOf(parent);
   if (where.leaf !== undefined) {

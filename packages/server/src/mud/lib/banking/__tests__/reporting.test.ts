@@ -9,7 +9,7 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi, Money } from "../../../api/banking";
 import type { Charge } from "../../../api/banking";
 import PaymentCard from "../../../platform/thing/PaymentCard";
@@ -19,6 +19,9 @@ import { ContainerMixin } from "../../spatial/Container";
 import { ContainableMixin } from "../../spatial/Containable";
 import { ContainmentApi } from "../../../api/containment";
 import { ExecutionContextApi } from "../../../api/execution-context";
+import { AppApi } from "../../../api/app";
+import { AddressApi } from "../../../api/address";
+import type Locality from "../../../platform/idea/Locality";
 import type { Stuff } from "../../stuff/Stuff";
 import {
   makeStuffAtPath,
@@ -141,6 +144,44 @@ describe("Demo sales tax", () => {
     // another sale accumulates more; the treasury only grows
     await asOwner(patron, () => BankingApi.settle(saleOf(50, barAcct), { kind: "any" }));
     expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(12);
+  });
+
+  it("⭐ a sale on Market Street is taxed at Market Street's 5%, and the local share split by the law read at the venue (paths W9)", async () => {
+    await seedTax("0.08");
+    const { barAcct } = await barWith(1000);
+    const patron = await patronWith(1000);
+    const town = avatar("/platform/agent/Avatar/town");
+    const street = await asOwner(town, () =>
+      BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
+    );
+    const MARKET = "/stuff/idea/Locality/terminus/market-street";
+    const venue = avatar("/test/venue/till");
+    vi.spyOn(AddressApi, "resolveLocalityFor").mockImplementation(
+      async (at) => (at === venue ? ({ getTemplatePath: () => MARKET } as unknown as Locality) : null) as never,
+    );
+    vi.spyOn(AddressApi, "localityOwnTreasuryAccountId").mockImplementation(async (at) => (at === venue ? street : null) as never);
+    const asked: Array<[string, string]> = [];
+    vi.spyOn(AppApi, "settingAt").mockImplementation(async (key: string, place: string) => {
+      asked.push([key, place]);
+      if (key === "banking.salesTaxRate") return place === MARKET ? "0.05" : "0.08";
+      return "0.5";
+    });
+    try {
+      await asOwner(patron, () => BankingApi.settle({ ...saleOf(100, barAcct), taxAt: venue }, { kind: "any" }));
+      const barPnl = await asSystem(() => BankingApi.profitAndLoss(barAcct));
+      expect(barPnl.lines.tax).toBe(-5); // floor(100 * 0.05) — Market Street's, not the realm's 8
+      const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
+      expect(asSystem(() => BankingApi.balanceOf(street)).minor).toBe(2); // floor(5 * 0.5)
+      expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(3);
+      expect(asked).toContainEqual(["banking.salesTaxRate", MARKET]);
+      expect(asked).toContainEqual(["banking.localTaxShare", MARKET]);
+
+      // The same sale anywhere the realm's law applies pays the realm's 8%.
+      await asOwner(patron, () => BankingApi.settle(saleOf(100, barAcct), { kind: "any" }));
+      expect((await asSystem(() => BankingApi.profitAndLoss(barAcct))).lines.tax).toBe(-13);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it("is inert when no rate is configured (no tax leg)", async () => {

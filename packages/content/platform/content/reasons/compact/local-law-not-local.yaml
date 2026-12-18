@@ -1,0 +1,7 @@
+# `treasury set <row> <value> --at <place>` (or `config … --at`) on a key whose
+# law clause lets no place set its own value (paths W9, D13). Worded by the
+# build (G10) — no transcript line.
+facts:
+  key: text
+says: "{{ key }} has one value for the whole realm: no place sets its own."
+topic: shell.error

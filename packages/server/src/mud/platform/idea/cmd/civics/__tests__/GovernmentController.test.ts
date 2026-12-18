@@ -31,6 +31,9 @@ import {
   withRootContext,
 } from "../../../../../lib/security/__tests__/test-setup";
 import { TestHarnessApi } from "../../../../../api/test-harness";
+import { AppApi } from "../../../../../api/app";
+import { CommandApi } from "../../../../../api/command";
+import { Mml } from "../../../../../api/mml";
 
 type Loose = Record<string, unknown>;
 
@@ -161,10 +164,31 @@ describe("government (list / residency controllers)", () => {
       "castle-gov"
     );
     captureScenes();
+    // The realm's law applies everywhere here (paths W9): no local law line.
+    vi.spyOn(AppApi, "localLawAt").mockResolvedValue([]);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("⭐ a place's own law prints its Local law here line under the chain (paths W9); none where the realm's applies", async () => {
+    const giver = await giverInAddressedRoom("narnia/castle/closet");
+    await run(giver, { subcommand: undefined } as CommandModel, ctx(giver));
+    expect(captured.join("\n")).not.toContain("Local law here");
+    const asked: string[] = [];
+    vi.spyOn(AppApi, "localLawAt").mockImplementation(async (path: string) => {
+      asked.push(path);
+      return [{ key: "banking.salesTaxRate", name: "sales tax", value: "5%", realm: "8%", place: "Cair Paravel" }];
+    });
+    vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, f: Record<string, unknown>) =>
+      code === "local-law-here"
+        ? { line: Mml.text(`Local law here: ${String(f.name)} ${String(f.value)} (${String(f.place)}) — the realm's is ${String(f.realm)}.`), topic: "shell.result" }
+        : null) as never);
+    captured.length = 0;
+    await run(giver, { subcommand: undefined } as CommandModel, ctx(giver));
+    expect(captured.join("\n")).toContain("Local law here: sales tax 5% (Cair Paravel) — the realm's is 8%.");
+    expect(asked).toEqual(["/stuff/idea/Locality/cair-paravel"]);
   });
 
   it("bare `government` renders the chain most local first", async () => {

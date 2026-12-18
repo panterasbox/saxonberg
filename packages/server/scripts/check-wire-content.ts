@@ -145,7 +145,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 137 (master merge, standing !890, 2026-12-18; test-only, auto-approved on both sides):
 // each side's 136 counted one new drive the other did not have — this branch's
 // paths.dirty and standing's standing-make-play.dirty; together 137, measured.
-export const WIRE_CONTENT_CEILING = 137;
+// → 138 (paths W9, 2026-12-18; test-only, auto-approved): W9's drive steps sit
+// in their own file (paths-w9.dirty) while W8 edits paths.dirty; the lead folds
+// them into paths.dirty, and this falls back to 137 in that commit.
+export const WIRE_CONTENT_CEILING = 138;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -44,6 +44,18 @@ export const COUNTING_KINDS: readonly CountingKind[] = ['standing', 'double-majo
  */
 export type LawRange = readonly [number, number] | readonly [string, string];
 
+/**
+ * How a parent bounds a place's own value of a legal parameter (paths D13;
+ * legal-code-slate § Settings by path, 3): `tighten-only` — a place may go
+ * no higher than the value in force above it (a custody limit, a hold cap);
+ * `range` — anywhere inside the clause's own `range`; `free` — any value.
+ * A parameter that declares none has one value for the whole realm.
+ */
+export type LawLocal = 'tighten-only' | 'range' | 'free';
+
+/** The three bounds a law clause may declare for a local value. */
+export const LAW_LOCALS: readonly LawLocal[] = ['tighten-only', 'range', 'free'] as const;
+
 /** Where a provision sits: its law and its id. */
 export interface ProvisionRef {
   /** `<leaf>/<id>` — `standing-act/S.1`. */
@@ -70,6 +82,7 @@ export class LawParameter {
     private readonly _ref: ProvisionRef,
     private readonly _setBy: string | null,
     private readonly _range: LawRange | null,
+    private readonly _local: LawLocal | null = null,
   ) {}
 
   /** The settings key — `labor.bucketSeconds`. */
@@ -132,6 +145,15 @@ export class LawParameter {
   /** The range a delegated seat may move it within, or null. */
   getRange(): LawRange | null {
     return this._range;
+  }
+
+  /**
+   * ⭐ May a place hold its own value, and how is it bounded (paths D13)?
+   * `null` — the realm's value is the only one. With `range`, the clause's
+   * own `range` bounds a place as it bounds the seat's dial.
+   */
+  getLocal(): LawLocal | null {
+    return this._local;
   }
 }
 

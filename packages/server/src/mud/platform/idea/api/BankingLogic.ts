@@ -1259,7 +1259,7 @@ async function withRepaymentSplits(
   // ⭐ The tax the payee remits from this inflow stays with the payee: a
   // creditor's share is of what is left (issue #128 — a repayment that
   // took the whole sale left the tax to overdraw the shop).
-  const net = charge.amount.minor - existingTotal - salesTaxMinor(charge.taxableMinor ?? 0);
+  const net = charge.amount.minor - existingTotal - (await salesTaxMinor(charge.taxableMinor ?? 0, charge.taxAt));
   if (net <= 0) return { charge, repayments: [] };
   const splits = await ContractApi.repaymentSplitsFor(charge.payeeAccountId, net);
   if (splits.length === 0) return { charge, repayments: [] };
@@ -1896,7 +1896,7 @@ async function settleLegs(
     const cashSplits = charge.splits ?? [];
     const cashSplitTotal = cashSplits.reduce((s, x) => s + x.amount.minor, 0);
     if (
-      cashSplitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0) ||
+      cashSplitTotal > charge.amount.minor - (await salesTaxMinor(charge.taxableMinor ?? 0, charge.taxAt)) ||
       cashSplitTotal > cashTotal
     ) {
       throw new Refusal("splits-exceed");
@@ -1978,7 +1978,7 @@ async function settleLegs(
 
   const splits = charge.splits ?? [];
   const splitTotal = splits.reduce((s, x) => s + x.amount.minor, 0);
-  if (splitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0)) {
+  if (splitTotal > charge.amount.minor - (await salesTaxMinor(charge.taxableMinor ?? 0, charge.taxAt))) {
     throw new Refusal("splits-exceed");
   }
   const legs: LedgerLeg[] = [];
@@ -2387,21 +2387,37 @@ async function restampCustodiansImpl(): Promise<void> {
   }
 }
 
-/** The authored/inert demo tax rate + treasury account, or rate 0 if absent. */
-function demoTaxConfig(): { rate: number } {
+/**
+ * The path a sale's law is read at (paths D13): the locality covering the
+ * venue — the tree that decides whose law covers the ground — or `''` (the
+ * realm's) when there is no venue or nothing covers it.
+ */
+async function lawPlaceOf(at: Stuff | null | undefined): Promise<string> {
+  if (!at) return "";
+  return (await AddressApi.resolveLocalityFor(at))?.getTemplatePath() ?? "";
+}
+
+/**
+ * A dial read at the sale's place (`AppApi.settingAt`), as a positive number,
+ * or 0 — the {@link dialNumber} shape, place-scoped.
+ */
+async function dialNumberAt(key: string, place: string): Promise<number> {
   try {
-    const r = AppApi.setting(AppSettingKeys.bankingSalesTaxRate);
-    const rate = r ? Number(r) : 0;
-    return { rate: Number.isFinite(rate) && rate > 0 ? rate : 0 };
+    const raw = Number(await AppApi.settingAt(key, place));
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
   } catch {
-    return { rate: 0 }; // AppSettings not warmed
+    return 0; // AppSettings not warmed — the realm's absent rate, as `dialNumber` reads it
   }
 }
 
-/** The demo sales tax on `taxableMinor` at the authored rate — one rule for `settle`'s reserve and the tax legs. */
-function salesTaxMinor(taxableMinor: number): number {
+/**
+ * ⭐ The sales tax on `taxableMinor` at the rate in force where the sale is
+ * made (`at`, the venue — Treasury and Credit Act 1.1, S.1 with its local
+ * value, paths W9) — one rule for `settle`'s reserve and the tax legs.
+ */
+async function salesTaxMinor(taxableMinor: number, at?: Stuff | null): Promise<number> {
   if (taxableMinor <= 0) return 0;
-  const { rate } = demoTaxConfig();
+  const rate = await dialNumberAt(AppSettingKeys.bankingSalesTaxRate, await lawPlaceOf(at));
   return rate <= 0 ? 0 : Math.floor(taxableMinor * rate);
 }
 
@@ -2425,7 +2441,7 @@ async function salesTaxLegs(
   currency: string,
   at?: Stuff | null,
 ): Promise<LedgerLeg[]> {
-  const tax = salesTaxMinor(taxableMinor);
+  const tax = await salesTaxMinor(taxableMinor, at);
   if (tax <= 0) return [];
   // ⭐ To the treasury's real account — `/compact/executive/organization/treasury`'s, at the CB
   // (economic bootstrap D9) — never a raw string id nobody owns.
@@ -2441,7 +2457,7 @@ async function salesTaxLegs(
   if (!localAcct || localAcct === realmTreasury) {
     return [{ currency, from: sellerAccountId, to: realmTreasury, amount: tax, category: "tax", memo: "sales tax" }];
   }
-  const share = Math.min(1, dialNumber(AppSettingKeys.bankingLocalTaxShare));
+  const share = Math.min(1, await dialNumberAt(AppSettingKeys.bankingLocalTaxShare, await lawPlaceOf(at)));
   const localTax = Math.floor(tax * share);
   const realmTax = tax - localTax;
   const legs: LedgerLeg[] = [];

@@ -16,6 +16,11 @@
  * refused by the write (`config-bad-value`); a key with its own row
  * (`config-set-<key>`) says what its value now means.
  *
+ * ⭐ `--at <place>` (paths W9, D13): a place's own value of a legal
+ * parameter is never `config`'s — the write refuses it naming the seat and
+ * the verb that sets it (`local-set-by`), or that the key has one value for
+ * the whole realm (`local-law-not-local`).
+ *
  * The namespace is open: a set to a key outside the `AppSettingKeys`
  * vocabulary still succeeds and round-trips — it just earns a soft prose
  * note. That note is prose ONLY (status stays `ok`); it is NOT a
@@ -36,6 +41,15 @@ export default class ConfigSetController extends ConfigControllerBase {
   async execute(model: ConfigModel, context: CommandContext): Promise<void> {
     const key = model.key ?? "";
     const value = model.value ?? "";
+    if (model.at !== undefined && model.at.trim() !== "") {
+      // `config` sets as the Prime Minister: the write refuses a place's value
+      // to every verb but the seat's own (AppLogic.setAt, D13).
+      const local = await AppApi.setAt(key, model.at.trim(), value);
+      if (!local.ok) return this.refuse(context, local);
+      const line = await CommandApi.wordReason("local-law-set", local.said);
+      if (line !== null) ConfigControllerBase.send(context, line.line);
+      return;
+    }
     // The tier rule is the write's own (AppLogic.setSetting, D9): `config`
     // sets as the Prime Minister; a Tier C dial refuses `wrong-seat`.
     const wrote = await AppApi.setSetting(key, value);

@@ -32,6 +32,8 @@ export const KNOWN_KEYS = new Set<string>(Object.values(AppSettingKeys));
 export interface ConfigModel extends CommandModel {
   key?: string;
   value?: string;
+  /** `config <key> <value> --at <place>` — always refused (paths W9). */
+  at?: string;
 }
 
 export abstract class ConfigControllerBase extends CommandController<ConfigModel> {

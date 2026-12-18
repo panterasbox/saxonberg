@@ -186,7 +186,7 @@ articles:
   - id: S
     title: Schedule
     provisions:
-      - { id: S.1, text: "The sales tax: {banking.salesTaxRate}; the locality's share: {banking.localTaxShare}.", parameter: { key: [banking.salesTaxRate, banking.localTaxShare], value: [0.08, 0.5], setBy: the Minister of Finance } }
+      - { id: S.1, text: "The sales tax: {banking.salesTaxRate}; the locality's share: {banking.localTaxShare}.", parameter: { key: [banking.salesTaxRate, banking.localTaxShare], value: [0.08, 0.5], setBy: the Minister of Finance, range: [[0, 0.15], null], local: [range, null] } }
       - { id: S.2, text: "The Arrival Note: {treasury.arrivalPrincipal} zorkmids, discharged after {treasury.noteDischargeGameDays} active game-days.", parameter: { key: [treasury.arrivalPrincipal, treasury.noteDischargeGameDays], value: [20, 30], setBy: the Minister of Finance } }
       - { id: S.3, text: "The opening advance: {treasury.openingAdvance} zorkmids.", parameter: { key: treasury.openingAdvance, value: 50, setBy: the Minister of Finance } }
       - { id: S.4, text: "Completed supplier terms for inventory finance: {reserve.ladder.termsRequired}; repaid loans for working capital: {reserve.ladder.loansRequired}; the working-capital cap: {reserve.ladder.workingCapitalCap} zorkmids.", parameter: { key: [reserve.ladder.termsRequired, reserve.ladder.loansRequired, reserve.ladder.workingCapitalCap], value: [3, 2, 5000], setBy: the Governor } }
