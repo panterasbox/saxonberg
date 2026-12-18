@@ -473,7 +473,6 @@ export const Mixins = {
   FieldMarked: 'FieldMarkedMixin',
   // ⭐ An individual with a portrait of its own — its marks, what its
   // picture is drawn from (images W2): Cast and KeptAnimal.
-  Portrayed: 'PortrayedMixin',
   Vitals: 'VitalsMixin',
   // Dirt by kind on the layer an act reached — garments, bodies (per
   // part), floors, panes, pots. No clock: only an act soils (cleanliness).

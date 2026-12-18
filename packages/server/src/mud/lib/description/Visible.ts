@@ -113,6 +113,14 @@ export interface Visible {
    */
   illustrationHung(previous: string | null): void;
   /**
+   * What a portrait of this individual must show (*a notched left ear*,
+   * *grey at the muzzle*) — words, authored on the row; empty for nearly
+   * everything, which is drawn from its description or its kind.
+   */
+  getIllustrationMarks(): readonly string[];
+  /** Sets the portrait's marks; each is a non-empty word or phrase. */
+  setIllustrationMarks(value: readonly string[] | null): void;
+  /**
    * The illustration's declared shape — `wide` (16:9), `tall` (4:5) or
    * `square` (1:1). Authored, else the branch default: a place is wide, an
    * agent tall, anything else square. The client never crops to it.
@@ -210,6 +218,7 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
       register: { persistent: true, authorable: true },
       longDescription: { persistent: true, authorable: true },
       illustrationShape: { persistent: true, authorable: true },
+      illustrationMarks: { persistent: true, authorable: true },
       frightens: { persistent: true, authorable: true },
     };
 
@@ -312,6 +321,8 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected longDescription: string = '';
     /** The authored illustration shape; `null` = the branch default. */
     protected illustrationShape: IllustrationShape | null = null;
+    /** What a portrait must show; empty for nearly everything (images F1, folded into Visible). */
+    protected illustrationMarks: readonly string[] = [];
     /** Whether this sight frightens (mind D9a); `null` for nearly everything. */
     protected frightens: Jolt | null = null;
 
@@ -391,10 +402,21 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
         ok: true,
         title: self.presentationPhrase().bare(),
         facts: description ? { description } : {},
-        marks: [],
+        marks: this.illustrationMarks,
         kind: null,
         own: this.getIllustration(),
       };
+    }
+
+    getIllustrationMarks(): readonly string[] {
+      return this.illustrationMarks;
+    }
+
+    setIllustrationMarks(value: readonly string[] | null): void {
+      if (value !== null && (!Array.isArray(value) || value.some((m) => typeof m !== 'string' || m.trim() === ''))) {
+        throw new Error(`setIllustrationMarks: marks are a list of words, got ${JSON.stringify(value)}`);
+      }
+      this.illustrationMarks = Object.freeze((value ?? []).map((m) => m.trim()));
     }
 
     /** See {@link Visible.illustrationHung}. */

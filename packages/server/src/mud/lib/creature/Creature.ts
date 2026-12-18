@@ -393,11 +393,29 @@ function dial(key: string, fallback: number): number {
 export class Creature extends CreatureBase {
   /**
    * @hook ⭐ A body is a member of its kind; it has no portrait of its own
-   * (images W2, F2 — the requirements: *Extras do not*). It answers the
-   * refusal that names its kind, whose plate it shows; a named individual
-   * (`PortrayedMixin`) and a player (`Avatar`) answer otherwise.
+   * (images W2, F2 — the requirements: *Extras do not*) — unless it has a
+   * name of its own (Pilot, Hobb): then it is drawn as itself, from its own
+   * description, where it is, its marks and its kind's plate. Any other body
+   * answers the refusal that names its kind, whose plate it shows. A player
+   * answers otherwise (`Avatar`).
    */
   public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    const name = MixinApi.isNamed(this) ? this.getName() : '';
+    if (name) {
+      const facts: Record<string, string> = {};
+      const description = this.getLongDescription();
+      if (description) facts.description = description;
+      const place = this.getEnclosingPlace();
+      if (place && (place as unknown) !== this) facts.place = place.getPresentation();
+      return {
+        ok: true,
+        title: name,
+        facts,
+        marks: this.getIllustrationMarks(),
+        kind: MixinApi.isOrganism(this) ? this.getSpeciesPath() : null,
+        own: this.getIllustration(),
+      };
+    }
     const species = MixinApi.isOrganism(this) ? this.getSpecies() : null;
     const kind = species?.getCommonNames()[0] ?? species?.presentationPhrase().bare() ?? 'its kind';
     return { ok: false, reason: 'portrait-of-a-role', facts: { name: this.presentationPhrase().definite(), kind } };

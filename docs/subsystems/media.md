@@ -203,9 +203,9 @@ retired (images W1). Images are commissioned through the running game:
 the Prime Minister's seat (never the controller), refuses inside a sandbox
 circle (documents are not overlaid there), reads the subject's
 `illustrationSubject()` (the hook on `VisibleMixin`: a place adds its things
-and ways out, a species its body, a `Cast` or `KeptAnimal` with a proper name
-its own marks via `PortrayedMixin`; any other body — and a player — answers
-why it has no portrait), picks the pen (D10), finds the kind's plate (D11),
+and ways out, a species its body, a body with a proper name its own description, place
+and marks — `Visible.illustrationMarks`; any other body — and a player —
+answers why it has no portrait), picks the pen (D10), finds the kind's plate (D11),
 files each draft `pending` at `/platform/illustrations/<id>` and schedules the
 job. The job composes the prompt (`ImageRecipe.compose`, the one composer),
 calls `ImageClient.generate`, re-draws a refused `after` name once from the
