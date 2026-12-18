@@ -438,7 +438,8 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
     return;
   }
   if (path !== undefined && !(await canRead(actor, path))) {
-    throw new CmsError('denied', `you do not hold ${path}, and it is not public`);
+    // ⭐ Names whose pen it is (paths W11, D63) — a title holder is public.
+    throw new CmsError('denied', `you do not hold ${path}, and it is not public${await heldByWords(path)}`);
   }
 }
 

@@ -162,8 +162,11 @@ export class AddressApi {
 
   /**
    * ⭐⭐ **The one way a player names a place**, as a durable path:
-   * `here` → something reachable → a Locality by NAME → a Locality by
-   * ADDRESS → a literal path. `''` when nothing answers.
+   * `here` → a Locality by ADDRESS → something reachable → a Locality by
+   * NAME → a literal path. `''` when nothing answers. (The address is asked
+   * before the pointing walk since paths W11: a nested address —
+   * `saxonberg/b-street` — is not MQL, and the walk refused it as a parse
+   * error.)
    *
    * ⚠⚠ It lives here because it was living in two places and they had
    * already drifted. `job post` resolved `here`-or-reachable-or-path;

@@ -139,8 +139,8 @@ suite('paths — W11, the locality tree under /address (steps 38a–38c)', () =>
 
     // ⚠ `government` names a locality on its Local law line alone (D61): B Street's own rate.
     const set = await say(pat, 'treasury set banking.salesTaxRate 0.06 --at saxonberg/b-street');
+    expect(set.text, `${set.text} ${JSON.stringify(set.r.notes).slice(0, 600)}`).toContain("B Street's sales tax is now 6% (the realm's is 8%; the Compact allows 0–15%). On the record.");
     expectOk(set.r);
-    expect(set.text, set.text).toContain("B Street's sales tax is now 6% (the realm's is 8%; the Compact allows 0–15%). On the record.");
     const named = await say(alice, 'government');
     expect(named.text, named.text).toContain("Local law here: sales tax 6% (B Street) — the realm's is 8%.");
 
@@ -164,6 +164,6 @@ suite('paths — W11, the locality tree under /address (steps 38a–38c)', () =>
     const lamps = await say(carol, 'look lampposts');
     expectOk(lamps.r);
     expect(lamps.text, lamps.text).toContain('The lamps are burning');
-    record.push(`38c green (advance to 22:00 took ${took} s): "${lamps.text.slice(0, 200)}"`);
+    record.push(`38c green (advance to 22:00 took ${took} s): "…${lamps.text.slice(-90)}"`);
   }, 900_000);
 });
