@@ -1465,7 +1465,8 @@ Read first, in this order:
 | merge master (species) + impact line | species merged | — | no basis |
 | W10 | G8 | — | no basis |
 | W11 | Q2, G6, G9 | — | no basis |
-| blocking drive (40 steps + 25a/b, 30a, 38a–c) · walk | all waves | — | no basis |
+| ~~blocking drive (40 steps + 25a/b, 30a, 38a–c) · walk~~ ✅ 2026-12-18 | all waves | **done: 2 h 40 min wall** (12 full drives at 11–18 min each, B2 one more, the walk 3 tries) | the code-complete drive record below |
+| a re-drive after any review-round change to the drive's cast or clock | — | ≈ 14 min (reset + 94 s boot + 12 min steps) | runs 12 and B2 |
 | `lint:family` · suite | — | — | this build's first runs |
 
 **Impact (2026-12-18):** `master 3461139770..53dcb43324: brings standing (!890 — one standing ledger, Play/Make,
@@ -1722,3 +1723,78 @@ the slow ones ran under test:near's load). **W10's hang was something else.** mo
 both stopped about a minute in, at the same point (after six pigment constituents, with the archive's late-copy line
 last and the grid's compile never finishing). That fits this cycle but is not confirmed; their logs were overwritten by
 the hunt's harness boots.
+
+### Drive record — code-complete (full)
+
+**2026-12-18**, `packages/wire/tests/paths.dirty.wire.test.ts` — **steps 1–40 in ONE world, in order** — on a fresh
+world every run (`reset:db`, then `WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash WIRE_BOOT=1
+WIRE_PORT=2023`, torn down by the runner). Twelve full runs; **run 12 at 1efa7c1dc7: 48/48 green** (vitest 726 s, of it
+the boot 94 s; the three day-scale clock advances took 17–39 s each on a quiet box, load ≈ 1). No boot hung (13 boots,
+91–97 s; the restart at step 40 stopped in 3 s, 0 hosts failed).
+
+**Requirement steps: 46/46 driven and green** — 1–40 plus 25a, 25b, 30a, 38a, 38b, 38c (the drive's own 17a/17b and
+37a also green). Partial as recorded at their stages, unchanged: **30a** drives what still applies after standing
+(D42 superseded the show-moderator seats, the lease, the crew jar and the appropriation); **36**'s lounge half is not
+driven (no lounge sale is big enough for 5% and 8% to differ — the realm rate is the unit's and the square's absent
+line); **18** reads `calendar` for `clock`; **2** reads `$HOME` for `var HOME`. **W8's step 33 (Bob re-added to the
+roll) is green for the first time.**
+
+| step | run 12 read |
+|---|---|
+| 1–21, 17a/b | as the Stage-1 re-drives (the record lines unchanged; 7: 592 blueprints) |
+| 22–25b | Guild Clerk Alice then Wren-alt, Bob refused, *Speaker of the Capital House — Alice, seated … Round 1: 100%*, the Ministry of Engineering, the six organizations 200/404 |
+| 26–30a | *Asked the court for 7 days … case 1*, contested; the jury at `…/cases/1/jury`, no ballot in the tree; bill 1's vote under the bill; the show's poll 1; *There is no court called nowhere.* |
+| 31 | the members' board seen at 12:00 and 22:00 (advances 17 s, 24 s) |
+| 32–34 | *Posted gig 1 on the members' board …*; Carol *The members' board is for members of the Moderators' Guild.* twice; **Bob claims gig 1, escrow held**; the fee leg 200 to the guild; the testbed board refuses (`job-fee-no-payee`) |
+| 35–36 | 5% on the record, 0.20 refused, `config` names the Minister; tax 180 on 3600; the square prints no local-law line |
+| 37–38c | oak by path and name, the redirect; handbook rev 2, Carol refused naming the guild; the Surveyor General seated; B Street added, 6%, Alice refused naming the Surveyor General; the lamps burning at 22:00 |
+| 39 | every path browsed a level at a time, each shown to its readers; the hire, the case and Alice's group refused to a stranger |
+| 40 | stopped in 3 s; the five reads word for word; hire, case (contested), jury, poll, gig 1 claimed, 5% and 6%, B Street, rev 2 read back; the boot dropped 12 stale indexes (`descriptor_banks` among them), none failed |
+
+**B2** (the green file, one run on a fresh world, restored after): broke one assertion each — 33 (the gig's paper
+expected `open`), 36 (the square expected a local-law line), 38b (the refusal expected *the Minister of Finance*),
+40 (the handbook expected rev 3 after the restart). **Exactly those four went red, 44 green**, each on the broken line.
+
+**Defects found and fixed** — one BUILD fix, the rest the drive's staging (steps written separately now share one
+world and three game days of jumped clock):
+- **Build — `f46e340db5`**: game time never reads before its anchor. A fresh world's kept goods (the distributor
+  counter's malt sacks at the cash-and-carry) were stamped with a NEGATIVE thermal clock (−6.86 s) at boot, and the
+  restart refused them (`setThermalClockStamp: expected a finite number >= 0`) — the world could not boot (run 4).
+  The species build saw the same crash (−23.68) and recorded it as not theirs. Cause: `currentGameSeconds` let the
+  host's wall clock step BACK past the anchor (a VM's time sync), and on a fresh world (anchor 0) that is negative.
+  Clamped at the anchor; `WorldClockApi.test` gains the stepped-back case.
+- Drive — `1bc5fcf59a`: Bob (and Wren) wait out step 31's nights in the guild hall — left on the plaza, Bob was
+  *"not conscious enough"* by morning (run 1); step 39 browses the CMS tree a level at a time (the tree lists one
+  level; `/compact/court/cases/1` is two down).
+- Drive — `63d926df5d`, `4152e599a6`: 38a by day with Pat and Dana indoors (left on the plaza through two nights,
+  their logins did not re-home them and Pat could not find Dana: `no-target`); its timeout covers the day advance.
+- Drive — `05cda527dd`, `071838c134`, `fdfa26280d`, `1813d98ba4`: the single-character cast dressed for the season
+  (`dress` — the greatcoat) and fed before EVERY day-scale jump; the bar's house topped up by a Treasury
+  appropriation before 36's purchase (it once could not cover six coffees after the wages of two jumps).
+- Drive — `78ad93a152`, `1efa7c1dc7`: a FRESH stranger from 38c on. ⚠ **For the owner:** Carol — dressed, fed before
+  each jump and indoors since 38a — was found **dead of dehydration at the end of 38c's jump in four runs out of
+  four** (7, 8, 10, 11; in run 11 in the guild hall), ~10 game hours after a full `nourish`. Nobody else in the cast
+  died of it. She is the accused in case 1 (a realm mute, 3 days); the cause is not found. Not paths code (no paths
+  change touches the body, metabolism or the mute's effects); worth its own look.
+- Also seen, not this build's: Wren-alt, never dressed and left on the plaza, died of hypothermia by step 31's second
+  night in every run (unused after step 23).
+
+**The soak drive** — `packages/wire/tests/paths.soak.dirty.wire.test.ts` (`9a5f200dfb`), written and typechecked,
+not run (the soak lane runs it after merge): S1 a claimed gig on the members' board left past its 48 game-hour claim
+reopens under the same number (paper and row); S2 case n's hold ends unverdicted — `lapsed` at
+`/compact/court/cases/<n>`, the jury closed under it; S3 three forced nightly resets (`forceReset`, a game day apart —
+a run cannot wait three real nights) move and renumber nothing at a home (`~/diary`) or `/guild/moderators/hires/`,
+and the next application numbers above the last. `lint:wire-content` ceiling 137 → 138 (test-only).
+
+**The walk** — `e2e/tests/paths-walk.spec.ts` (`0e989be653`), a real Chromium on a fresh test world (server :2023,
+vite :5183), **7/7 stations green** (17 s, third try): 1 `cd` → *(your home)*, `ls` lists `groups/`, the content
+editor's tree opens documents → home → the key → `groups` → `stargazers`; 2 `group make`, the subject read by the
+group, Carol *There is no subject called stargazers.*; 3 `job apply` answered in the prompt strip, the PM's `house
+applications at moderators` lists it; 4 the PM admits Bob and swears him constable, his `--propose 7d` mute,
+Carol's contest, `court case 1` names `/compact/court/cases/1` and the jury; 5 the show's poll asked, voted,
+listed; 6 `wiki /wiki/moderators-guild/handbook` reads rev 1; 7 the PM sets Market Street's 5%, `government` there
+prints the local-law line. Tries 1–2 were the walk's own: the `cms` card opens from the right column's tab; a
+constable's seat is for guild members (Bob is admitted first).
+
+The record line (`.suite/drive-green`) is written at the final sha: the drive ran at 1efa7c1dc7 and nothing it reads
+changed after it (`git diff 1efa7c1dc7` touches only the walk's spec and this doc).
