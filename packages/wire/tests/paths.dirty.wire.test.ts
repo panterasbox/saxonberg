@@ -1178,7 +1178,12 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // ⚠ Staging (the full drive's lesson): Bob has stood on the open plaza since
     // step 25b, and the advance to noon can run a whole night — a body left out
     // in it is not conscious by morning ("not conscious enough", the `go back`
-    // validator). He and Wren wait out the night indoors, at the guild hall.
+    // validator). He and Wren wait out the night indoors, at the guild hall —
+    // and so do Pat and Dana, who stood there too and seat each other at 38a
+    // (left out through 31's two nights, neither was re-homed by a login and
+    // Pat could not find Dana: `no-target`).
+    pat = await reopen(pat, handles.pat!, GUILD_HALL);
+    dana = await reopen(dana, handles.dana!, GUILD_HALL);
     wren.close();
     wren = await Session.open(handles.wren!, { startLocation: GUILD_HALL, characters: 2, character: 0 });
     bob.close();
@@ -1425,8 +1430,8 @@ suite('paths — the blocking drive (steps 1–40)', () => {
 
   it('step 38a [instant · player] — `office list` shows the Surveyor General, appointed by the Prime Minister; the PM seats Dana', async () => {
     // ⚠ Staging (the full drive's lesson): step 31 left the clock at 22:00, and
-    // `office assign` names a person by sight — in the unlit guild hall at night
-    // Dana is nobody Pat can see (`no-target`). The appointment happens by day.
+    // `office assign` names a person standing with you — the appointment
+    // happens by day.
     await advanceToHour(12);
     pat = await reopen(pat, handles.pat!, GUILD_HALL);
     dana = await reopen(dana, handles.dana!, GUILD_HALL);
@@ -1436,7 +1441,12 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     expect(offices.text, offices.text).toContain('Surveyor General [executive/established] — vacant · duties with the Prime Minister');
     // Dana holds the Minister of Engineering's seat since 25a; a second office is no bar.
     const seated = await say(pat, `office assign @${dana.playerId} surveyor-general`);
-    expectOk(seated.r);
+    if (seated.r.status !== 'ok') {
+      const patSees = (await say(pat, 'look')).text;
+      const danaSees = (await say(dana, 'look')).text;
+      const danaBody = (await say(dana, 'assess me')).text;
+      throw new Error(`"${seated.text}" — Pat sees "${patSees.slice(0, 300)}" · Dana sees "${danaSees.slice(0, 300)}" · Dana "${danaBody.slice(0, 300)}"`);
+    }
     expect(seated.text, seated.text).toMatch(/is now the Surveyor General, appointed by the Prime Minister\./);
     const after = await say(carol, 'office list');
     expect(after.text, after.text).toMatch(new RegExp(`Surveyor General \\[executive/established\\] — ${handles.dana!}`, 'i'));
