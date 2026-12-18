@@ -53,7 +53,7 @@ declareFile({
     'generic-objects',
     'expression',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'energy',
     'arcana',
     'corpo-hollis',

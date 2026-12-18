@@ -39,11 +39,13 @@ import type {
   ClaimMode,
 } from "../lib/employment/ContractRecord";
 import type { ContractEvent } from "../lib/employment/ContractEvent";
+import type { Mml } from "./mml";
+import { Mixins } from "../lib/mixin";
+import { MixinApi } from "./mixin";
 import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
-import { Mixins } from "../lib/mixin";
 
 export type {
   IssueLoanSpec,
@@ -168,6 +170,24 @@ export class ContractApi {
 
   public static async abandon(contractId: string): Promise<AbandonResult> {
     return logic().abandon(contractId);
+  }
+
+  /**
+   * ⭐ The lapses owed to a claimant (standing D23, R-G2 — the court's
+   * owed-notice shape): each claim of theirs that ran past its deadline
+   * while they were away, worded once and marked told. Read at the door
+   * (`Avatar.enter`) for the arriving body's own identity.
+   */
+  @CallSecurity(
+    SecurityPolicies.FromMixin(Mixins.Citizen, {
+      where: (caller, _target, _method, args) => {
+        const body = caller as Stuff;
+        return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
+      },
+    }),
+  )
+  public static async owedNotices(identityPath: string): Promise<Mml[]> {
+    return logic().owedNotices(identityPath);
   }
 
   /**

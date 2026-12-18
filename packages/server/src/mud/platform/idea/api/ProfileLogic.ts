@@ -452,6 +452,9 @@ export class ProfileLogic extends ApiLogic {
     // account's Compact character it names where the figures are — this
     // digest is the owner's own (another player's view never carries it,
     // so the account's other characters stay unlinked; D13).
+    // ⭐ Play is the account's too (standing plan W1): both chambers read
+    // through the same seam and are shown on the Compact character only.
+    const play = StandingApi.standingForHost(target, 'consumer');
     const make = StandingApi.standingForHost(target, 'labor');
     const shownOn =
       make.at === 'compact-character'
@@ -460,7 +463,7 @@ export class ProfileLogic extends ApiLogic {
     const digest: ProfileDigest = {
       renown: Band.fromScalar(RenownApi.renownOf(subjectId)).name,
       influence: {
-        play: StandingApi.bandOf(subjectId, 'consumer').name,
+        ...(play.at === 'here' ? { play: play.standing.band.name } : {}),
         ...(make.at === 'here' ? { make: make.standing.band.name } : {}),
       },
       ...(make.at === 'compact-character'

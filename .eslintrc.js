@@ -151,8 +151,9 @@ module.exports = {
       // free-floating helper function. Two recognized function
       // categories are exempt: **mixin factories** (`export function
       // FooMixin` — exempt by the `Mixin` name suffix) and **decorators**
-      // (`lib/security/decorators.ts` + `RequiresActive.ts` — exempt by
-      // path; a decorator IS a function by nature). A genuine ad-hoc
+      // (`lib/security/decorators.ts` + `RequiresActive.ts`, and the law
+      // binding `lib/governance/LawBinding.ts` — exempt by path; a
+      // decorator IS a function by nature). A genuine ad-hoc
       // exception (a test-only white-box export, a DI injection seam) may
       // opt out with `eslint-disable-next-line no-restricted-syntax` +
       // a justification — but introducing a NEW exception must be cleared
@@ -162,7 +163,10 @@ module.exports = {
       excludedFiles: [
         'packages/server/src/mud/lib/**/__tests__/**',
         'packages/server/src/mud/lib/security/decorators.ts',
-        'packages/server/src/mud/lib/security/RequiresActive.ts'
+        'packages/server/src/mud/lib/security/RequiresActive.ts',
+        // The law binding (standing W8): a decorator that binds code to law —
+        // the `lib/governance/` category the owner signed off.
+        'packages/server/src/mud/lib/governance/LawBinding.ts'
       ],
       rules: {
         'no-restricted-syntax': [

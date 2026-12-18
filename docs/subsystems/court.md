@@ -193,6 +193,17 @@ open) and closes at the verdict or the lapse (`VoteApi.endFor`);
 its totals are the **advice** recorded beside the verdict. It advises; it does
 not bind (a binding jury waits on Art. VI §5).
 
+⭐ **What a case settles for the standing ledger** (the standing build,
+2026-12). Every outcome the court enters (`ModerationApi.enterCourt`) calls
+`StandingApi.settled('moderation:<entry>', …)`: `pleaded`, `upheld`,
+`varied` and `lapsed` settle the act **stands** (a lapse too — the hold ran
+its course undecided); `lifted` releases the seat's moderation-pay pledge and
+reverses the resolve beat's Play line. The ledger never reads the docket:
+`ModerationApi.howStoodOf` reads the court's last `court` row on the act and
+tells the receipt `pleaded` · `upheld` · `varied` · `lapsed` · `lifted` (an
+ended hold with no case is `unchallenged`). See
+[moderation.md § What the record earns](./moderation.md).
+
 **The retired appeals are not adopted.** An `appeal` row an earlier build
 wrote stays in moderation's record, unread: the person filed it under the
 seats-only appeal, and a case would make them public without their consent
@@ -312,3 +323,6 @@ closed. The panel shows at most three rows (D25).
 - **Privacy holes (2026-12, `6a8386634f..HEAD`, W3)** — `inspect` joined
   `isHold`, worded *inspection of a home* in both of the court's places
   (the plan's *"opened a home to"* had no line and is unused).
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — the
+  court's outcomes settle moderation pay (§ The clerk): a lift releases the
+  pledge, every other outcome stands.

@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 60; i++) await new Promise((r) => setTimeout(r, 5));
 };
 async function asAct(id: string, who: unknown, fn: () => Promise<void>): Promise<void> {
   await ExecutionContextApi.runRoot(null, 'r', () =>

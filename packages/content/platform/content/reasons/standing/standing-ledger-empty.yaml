@@ -1,0 +1,6 @@
+# `standing --ledger` with no lines (the requirements' empty case), for Make
+# or for every chamber; for Play alone, a bare line.
+facts:
+  chamber: text
+says: "{% if chamber == 'play' %}No Play lines yet.{% else %}No Make lines yet. Make is earned when players spend time in what you built, or by pay the law writes down.{% endif %}"
+topic: shell.result

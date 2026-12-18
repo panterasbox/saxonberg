@@ -144,11 +144,11 @@ describe('Question — one prompt that checks its own answer', () => {
     const q = new Question({
       ask: 'What would you like to do?',
       kind: 'any-of',
-      choices: ['constable', 'show moderator', 'the Post', 'the floor'],
+      choices: ['constable', 'the Post', 'the floor'],
     });
-    expect(q.accept('constable, Show Moderator, constable')).toEqual({
+    expect(q.accept('constable, The Floor, constable')).toEqual({
       ok: true,
-      value: 'constable, show moderator',
+      value: 'constable, the floor',
     });
     expect(q.accept('the post, the floor')).toEqual({ ok: true, value: 'the Post, the floor' });
     expect(q.accept('constable, sheriff')).toEqual({ ok: false, kind: 'not-a-choice', words: ['sheriff'] });

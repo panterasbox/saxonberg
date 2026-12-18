@@ -50,7 +50,7 @@ declareFile({
     'platform',
     'generic-objects',
     'species-and-names',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'residence',
     'transport',

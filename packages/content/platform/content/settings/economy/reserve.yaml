@@ -12,7 +12,7 @@
 # rendered with a game-year's real span beside them wherever a player
 # reads them (computed from the world's rate, never written out).
 settings:
-  # Lane two — the perpetual: money per active member (minor units). The
+  # Lane two — the perpetual: money per active member (whole zorkmids). The
   # reserve buys the state's perpetual up to this × the active member
   # count, into the treasury's account, and never redeems. The one
   # denominator that scales with the player base. ⚠ Sized against the
@@ -47,7 +47,7 @@ settings:
   # Rung 2 (working capital): M inventory loans repaid, none defaulted.
   - key: reserve.ladder.loansRequired
     value: "2"
-  # The rung-2 line's cap per borrower (minor units), from the bank's own
+  # The rung-2 line's cap per borrower (whole zorkmids), from the bank's own
   # capital — unsecured lending bounded by what the bank has earned.
   - key: reserve.ladder.workingCapitalCap
     value: "5000"

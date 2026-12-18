@@ -289,6 +289,9 @@ describe('the real tree', () => {
     // build (W1) folded `positions` into `votes`/`ballots`.
     // 52 since the floor build's W2 dropped `forum_subjects`, `forum_boards` and `channels`.
     // 53 since the capital faucet added `capital_ledger` (master merge).
-    expect(Object.values(Collections).length).toBe(53);
+    // 50 since standing W1 retired `consumer`, `consumer_events` and `labor`.
+    // 48 since standing W6 folded `google_profiles`, `twitch_profiles` and
+    // `kick_profiles` into one `account_links`.
+    expect(Object.values(Collections).length).toBe(48);
   });
 });

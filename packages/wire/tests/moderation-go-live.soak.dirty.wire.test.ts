@@ -78,7 +78,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
   }, 300_000);
 
   afterAll(async () => {
-    for (const [key, value] of SHIPPED) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
+    for (const [key, value] of SHIPPED) await founder?.cmd(`testharness setting ${key} ${value}`).catch(() => undefined);
     for (const s of opened) if (s.isOpen()) s.close();
   }, 120_000);
 
@@ -86,7 +86,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     const name = uniqueHandle('mgls-iffy');
     const iffy = await Session.open(name, { startLocation: PLAZA, forwardedFor: ADDR });
     opened.push(iffy);
-    expectOk(await founder.cmd('config moderation.default.network 3m'));
+    expectOk(await founder.cmd('testharness setting moderation.default.network 3m'));
 
     const account = await said(founder, `mod ban ${name} --account --for 2m --rule 2 --yes`);
     expectOk(account.r);
@@ -116,7 +116,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
   }, 900_000);
 
   it('S2 · a three-week hold is cut to the backstop and ends there', async () => {
-    expectOk(await founder.cmd('config moderation.holdBackstop 2m'));
+    expectOk(await founder.cmd('testharness setting moderation.holdBackstop 2m'));
     const seat = await Session.open(uniqueHandle('mgls-dee'), { startLocation: PLAZA });
     const bea = await Session.open(uniqueHandle('mgls-bea'), { startLocation: PLAZA, accountAgeS: 86_400 });
     opened.push(seat, bea);

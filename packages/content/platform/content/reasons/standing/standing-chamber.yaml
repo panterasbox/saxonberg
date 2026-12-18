@@ -1,0 +1,6 @@
+# `standing`'s Make and Fund lines: the chamber, its band, its units
+# ("Make   dormant    0").
+facts:
+  figures: text
+says: "{{ figures }}"
+topic: act.deed

@@ -105,7 +105,7 @@ category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **The shipped rows** — eleven seats, the Compact's own (a private body heads itself; see below):
+- **The shipped rows** — thirteen seats, the Compact's own (a private body heads itself; see below):
 
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
@@ -118,8 +118,17 @@ category — one module, one concept).
   | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` | `offices-act/S.5` |
   | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` | `offices-act/S.6` |
   | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
+  | `receiver-general` | Receiver-General | executive | established | `prime-minister` | `offices-act/S.8` |
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
+  | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.10` |
+
+  ⭐ **`appointedBy` may be a list** (the standing build, W4 — owner ruling
+  R-G1): the Sergeant at Arms is seated by *the Speakers*, any one of whom
+  may seat it. Its organization (`/compact/legislature/organization/sergeant-at-arms`)
+  heads the three floor deputies and holds the floor's title for the
+  legislature; being a legislative seat's, the executive's proprietor
+  override does not reach it (`EmploymentLogic.isProprietorOf`).
 
   ⚠ The Archive statute is not yet written, so the Archivist cites
   the constitutional rule it serves (VI.5, the record in more hands than
@@ -141,12 +150,18 @@ row — so a new row (a statute creating an office) never touches a seat.
 A seat is **seated** or **vacant**. What a vacancy means is the seat's
 kind:
 
-- **A vacant appointed seat's duties rest with its appointer** — for
+- **A vacant appointed seat's duties rest with its appointers** — for
   every executive seat, the Prime Minister. `holdsOffice(player,
   office)` is true for the holder, and, while the seat is vacant, for
-  whoever may exercise the office that seats it (the walk stops at a
+  whoever may exercise an office that seats it (the walk stops at a
   seat it has already walked, so `appointedBy` can never cycle). So a vacant
   Governorship still has a hand on `reserve`: the Prime Minister's.
+  ⭐ **When none of its appointers can carry them** — every one an elected
+  seat standing vacant — **they rest with the Prime Minister** (the
+  vacant-office rule; standing R-G1): the Sergeant at Arms is the Prime
+  Minister's to seat until a Speaker sits, and then the Speakers' alone.
+  `OfficeRegistry.appointersNow` is the one read (`dutiesWith` is its first);
+  `office assign` asks it, and `office vacate` says whose the duties became.
 - **A vacant elected seat has no duties.** Nobody appoints it; a vacant
   Speaker's seat is simply empty, and `holdsOffice` is false for
   everybody — so nobody certifies that house's counts early or holds them,
@@ -179,12 +194,12 @@ regulated form of an executive override is the warrant
 ([executive-warrant-slate](../slates/society/executive-warrant-slate.md)).
 
 The founder's account is recognized by **external credential**, resolved
-through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
+through the Google or Twitch `AccountLink` that names the account
 ([identity](../../packages/server/src/mud/lib/identity/)):
 
 - `FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE` (env, read at
   `OfficeRegistry.onCreate`). Both normalized lowercased for
-  comparison; the Twitch handle matches the lowercased `TwitchProfile.login`
+  comparison; the Twitch handle matches the Twitch link's lowercased `handle`
   case-insensitively. ⛔ The env values are the **recognizer only** — never
   a label. `founderLabel` was deleted (front-page-sources D9): no email or
   handle is printed by `office list`, a group roster or the front page.
@@ -670,3 +685,8 @@ See [archive.md](./archive.md).
   lints learned one rule for it: a directory named for any in-tree kind
   (`cmd`, `ops`, `offices`) holds documents wherever it sits, unless its
   parent is `idea`.
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — W4:
+  `appointedBy` may be a list; `OfficeRegistry.appointersNow` and the
+  vacant-office residual (every appointer an empty elected seat → the
+  Prime Minister); the Sergeant at Arms (Offices Act S.10), seated by the
+  Speakers, heading three floor deputies and holding the floor's title.

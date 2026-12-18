@@ -774,7 +774,8 @@ path is the **holder** — `office_holders`, sparse, a missing row a vacant seat
 
 ### The small ones (2026-12-12) **[DECIDED — the owner: *"do the small ones too"*]**
 
-1. **Gig contracts under their board** — a gig lives at `<board>/gigs/<n>`, numbered per board
+1. ⚠ ***Superseded 2026-12-16** ([agreement-slate](../society/agreement-slate.md) § *The opening, the board, the surface*): an
+   opening lives at its **poster's** path, `<poster>/jobs/<n>`; a board only lists it.* **Gig contracts under their board** — a gig lives at `<board>/gigs/<n>`, numbered per board
    ([contract.md](../../subsystems/contract.md) — the `JobBoard` is already a thing in a place, and its template path is
    already the pool's key). **The board's pen sets its rules**: members-only (its audience a group by path —
    [groups-by-path-slate](../platform/groups-by-path-slate.md)), a posting fee. Escrow and the `contract_events` ledger are

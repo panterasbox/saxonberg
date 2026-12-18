@@ -1,407 +1,332 @@
-// LaborLogic — the hot-reloadable logic singleton behind StandingApi.
+// LaborLogic — the hot-reloadable logic singleton behind StandingApi's play log.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { EventApi } from '../../../api/event';
+import { CommandDispatchedEvent } from '../../../lib/events/CommandDispatchedEvent';
 import LaborEvent from '../../../lib/standing/LaborEvent';
-import type { LaborEventFields } from '../../../lib/standing/LaborEvent';
-import LaborStanding, {
-  PRODUCER_WIDE,
-} from '../../../lib/standing/LaborStanding';
-import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
-import type { BandThreshold } from '../../../lib/standing/Band';
-import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
+import type { LaborAct } from '../../../lib/standing/LaborEvent';
+import { PersistApi } from '../../../api/persist';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
-import { WorldClockApi } from '../../../api/worldclock';
-import { ScheduleApi } from '../../../api/schedule';
-import type { ScheduleHandle } from '../../../api/schedule';
-import { PersistApi } from '../../../api/persist';
-import { SubscriptionApi } from '../../../api/subscription';
-import { Decay } from '../../../lib/Decay';
-import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
-import { AccessApi } from '../../../api/access';
+import { MixinApi } from '../../../api/mixin';
+import { PlayerApi } from '../../../api/player';
+import { Stuff } from '../../../lib/stuff/Stuff';
+import type { PlayClaim, PresenceKind, PresenceNote } from '../../../api/execution-context';
+import type { BucketUse } from '../../../api/standing';
 
-const LaborApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
-);
+/** The boot home that claims the lock: the `LaborStandings` singleton. */
+const LaborBootCallers = SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings');
+/** The play log's door: the standing Api (the sink, the flushes, the close's reads). */
+const StandingCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
-/**
- * The install/warm seam is also callable by the self-warming
- * `LaborStandings` singleton (the boot()-retirement shape): the tap +
- * schedule state stays HERE (hot-reload re-assertion), the manifest
- * home arms it at onCreate.
- */
-const LaborBootCallers = SecurityPolicies.AnyOf(
-  LaborApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings'),
-);
-
-/**
- * Recompute cadence — a code constant (cadence is *mechanism*, not a
- * legislated value; mirrors the consumer / renown decision). Cache refresh
- * rides real-time `ScheduleApi`; the decay math inside also uses real time
- * (production standing measures *current* draw — the participation
- * divergence, not renown's game-time decay).
- */
-const LABOR_RECOMPUTE_MS = 60_000;
-
-/**
- * ⭐ The authors whose ledger rows changed since the last pass
- * (db-performance D4) — `null` = everything, what a fresh module holds, so
- * the first pass after a start or a hot reload is full. Marked after each
- * write; taken by a pass before its first await.
- */
-let dirty: Set<string> | null = null;
-/** What the last pass scored with (D6): a change forces a full pass. */
-let lastFingerprint: string | null = null;
-/** Rows per `saveMany`. */
-const STANDING_WRITE_CHUNK = 500;
-
-/** Mark `author` for the next pass (a no-op while a full pass is owed). */
-function markDirty(author: string): void {
-  dirty?.add(author);
+/** One act's facts in an open bucket: indexes into the bucket's paths and clauses. */
+interface OpenAct {
+  place?: number;
+  things: Set<number>;
+  texts: Set<number>;
+  clauses: Set<number>;
 }
 
-/** Persistence is a no-op unless Mongo is connected (tests, pre-boot). */
-function active(): boolean {
-  return PersistApi.isConnected();
+/** An account's open bucket (in memory until a flush writes it). */
+interface OpenBucket {
+  account: string;
+  /** The opening instant, epoch ms — the row's key. */
+  start: number;
+  /** When it closes, epoch ms. */
+  end: number;
+  seconds: number;
+  actors: Set<string>;
+  paths: string[];
+  pathIndex: Map<string, number>;
+  clauses: string[];
+  clauseIndex: Map<string, number>;
+  acts: Map<string, OpenAct>;
+  /** The row this bucket is kept as, once a flush has found or made it. */
+  row: LaborEvent | null;
 }
 
-/** Read a numeric AppSetting with a pre-boot/tests fallback. */
-function settingNumber(key: string, fallback: number): number {
+
+/** The play log's state — the open buckets, by account; where a rolled account's next bucket may start. */
+interface PlayLog {
+  open: Map<string, OpenBucket>;
+  floor: Map<string, number>;
+}
+
+/** Every write to the log, one at a time (a flush reads, merges and saves). */
+let queue: Promise<unknown> = Promise.resolve();
+
+function serially<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+/** The bucket's length (Standing Act S.1), in seconds — or null: absent law, nothing is kept (D4). */
+function bucketSeconds(): number | null {
   try {
-    const raw = AppApi.setting(key);
-    const n = raw ? Number(raw) : fallback;
-    return Number.isFinite(n) && n > 0 ? n : fallback;
+    const n = Number(AppApi.setting(AppSettingKeys.laborBucketSeconds));
+    return Number.isFinite(n) && n > 0 ? n : null;
   } catch {
-    return fallback;
+    // @quiet settings not warmed (a unit test, pre-boot): no law read, nothing kept
+    return null;
   }
 }
 
-/** The attributed-engagement bucket width in MILLISECONDS. Default 10 min. */
-function bucketMs(): number {
-  return settingNumber(AppSettingKeys.laborBucketSeconds, 600) * 1000;
+/** The account a playing body is one of (`account:<id>`), and its identity — or null: a guest, an NPC. */
+function accountOfBody(actor: unknown): { key: string; identity: string } | null {
+  if (!(actor instanceof Stuff) || !MixinApi.isPersona(actor)) return null;
+  const playerId = actor.getPlayerId();
+  if (!playerId) return null;
+  const user = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  if (!user || user.anonymous || !user._id) return null;
+  return { key: `account:${String(user._id)}`, identity: actor.getIdentityPath() ?? '' };
 }
 
-/** The real-time bucket key a wall-clock instant lands in. */
-function bucketOf(realAtMs: number): number {
-  return Math.floor(realAtMs / bucketMs());
+function openBucket(account: string, start: number, end: number, seconds: number): OpenBucket {
+  return {
+    account,
+    start,
+    end,
+    seconds,
+    actors: new Set(),
+    paths: [],
+    pathIndex: new Map(),
+    clauses: [],
+    clauseIndex: new Map(),
+    acts: new Map(),
+    row: null,
+  };
 }
 
-/** The real-time decay half-life in SECONDS. Default 14 days. */
-function decayHalfLifeS(): number {
-  return settingNumber(AppSettingKeys.laborDecayHalfLife, 1_209_600);
-}
-
-/** What scoring reads from settings — the labor figure is one decay of weights. */
-function fingerprint(): string {
-  return String(decayHalfLifeS());
-}
-
-/** The band cutoffs from AppSettings (stock-agnostic), or the fallback. */
-function bandThresholds(): readonly BandThreshold[] {
-  try {
-    const raw = AppApi.setting(AppSettingKeys.influenceBandThresholds);
-    if (!raw) return DEFAULT_BAND_THRESHOLDS;
-    const parsed = JSON.parse(raw) as BandThreshold[];
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : DEFAULT_BAND_THRESHOLDS;
-  } catch {
-    return DEFAULT_BAND_THRESHOLDS;
+/** The index of `key` in a bucket's list, added if new. */
+function indexIn(list: string[], index: Map<string, number>, key: string): number {
+  let i = index.get(key);
+  if (i === undefined) {
+    i = list.length;
+    list.push(key);
+    index.set(key, i);
   }
+  return i;
 }
 
 /**
- * Append one raw attributed-engagement row — find-or-skip on `{author,
- * actor, bucket}` (the dedup: one player engaging one author's content
- * credits the author once per coarse bucket — anti-inflation). The
- * value-function is NOT applied here; scoring happens only at recompute. A
- * module-private free function (no intra-singleton self-call to trip the
- * gate).
+ * Note one fact into `account`'s open bucket — rolling it first when its
+ * time is up (the old one is flushed; the next opens on the bucket grid,
+ * never before where a roll left the account).
  */
-async function appendImpl(
-  fields: LaborEventFields,
-  creditedBucket: Map<string, number>,
-): Promise<void> {
-  if (!active()) return;
-  const realAt = fields.realAt ?? Date.now();
-  const bucket = bucketOf(realAt);
-  // ⭐ The last bucket each author×actor pair is known credited in
-  // (db-performance H1): a burst reads the ledger once, not per command.
-  const pair = `${fields.author}\u0000${fields.actor}`;
-  if (creditedBucket.get(pair) === bucket) return;
-  const existing = await LaborEvent.find({
-    author: fields.author,
-    actor: fields.actor,
-    bucket,
+function noteInto(log: PlayLog, who: { key: string; identity: string }, act: string, kind: PresenceKind, key: string): void {
+  const seconds = bucketSeconds();
+  if (seconds === null) return;
+  const now = Date.now();
+  let b = log.open.get(who.key);
+  if (b && now >= b.end) {
+    log.open.delete(who.key);
+    void flushOne(b).catch((err: unknown) => console.error('[labor] a rolled bucket was not kept', err));
+    b = undefined;
+  }
+  if (!b) {
+    const len = seconds * 1000;
+    const grid = Math.floor(now / len) * len;
+    const start = Math.max(grid, log.floor.get(who.key) ?? 0);
+    b = openBucket(who.key, start, grid + len, seconds);
+    log.open.set(who.key, b);
+  }
+  if (who.identity) b.actors.add(who.identity);
+  let a = b.acts.get(act);
+  if (!a) {
+    a = { things: new Set(), texts: new Set(), clauses: new Set() };
+    b.acts.set(act, a);
+  }
+  if (kind === 'clause') {
+    a.clauses.add(indexIn(b.clauses, b.clauseIndex, key));
+    return;
+  }
+  const i = indexIn(b.paths, b.pathIndex, key);
+  if (kind === 'place') a.place ??= i;
+  else if (kind === 'thing') a.things.add(i);
+  else a.texts.add(i);
+}
+
+/** A kept row's facts taken into an open bucket (a bucket kept before a restart or a sign-out). */
+function absorb(b: OpenBucket, row: LaborEvent): void {
+  for (const actor of row.actors ?? []) b.actors.add(actor);
+  const paths = (row.paths ?? []).map((p) => indexIn(b.paths, b.pathIndex, p));
+  const clauses = (row.clauses ?? []).map((c) => indexIn(b.clauses, b.clauseIndex, c));
+  (row.acts ?? []).forEach((act, n) => {
+    const at = (i: number): number | undefined => paths[i];
+    b.acts.set(`kept:${row.bucket}:${n}`, {
+      ...(act.place !== undefined && at(act.place) !== undefined ? { place: at(act.place) } : {}),
+      things: new Set(act.things.map(at).filter((i): i is number => i !== undefined)),
+      texts: new Set(act.texts.map(at).filter((i): i is number => i !== undefined)),
+      clauses: new Set(act.clauses.map((i) => clauses[i]).filter((i): i is number => i !== undefined)),
+    });
   });
-  if (existing.length > 0) {
-    creditedBucket.set(pair, bucket);
-    return; // already credited this author for this actor-bucket
-  }
-  const ev = new LaborEvent();
-  ev.author = fields.author;
-  ev.actor = fields.actor;
-  ev.zonePath = fields.zonePath ?? '';
-  ev.weight = fields.weight ?? 1;
-  ev.bucket = bucket;
-  ev.kind = fields.kind ?? 'engagement';
-  ev.at = fields.at ?? WorldClockApi.getNow().rawValue();
-  ev.realAt = realAt;
-  await ev.save();
-  creditedBucket.set(pair, bucket);
-  // AFTER the write, never before. The AUTHOR is the subject whose
-  // standing moved; the actor merely generated the engagement.
-  markDirty(ev.author);
-  SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: ev.author });
 }
 
-/**
- * Score an author's attributed-engagement rows: the recency-decayed,
- * weight-scaled count of attributed buckets. **Engagement-only** — no
- * `× regard`, no `RenownApi` read (the deliberate divergence from the
- * consumer projection; an author earns from *draw*, not from being liked).
- * Decay is REAL-TIME — age is `(realNowMs − ev.realAt) / 1000` seconds.
- */
-function scoreEvents(
-  events: LaborEvent[],
-  realNowMs: number,
-  halfLifeS: number
-): number {
-  let total = 0;
-  for (const ev of events) {
-    total +=
-      ev.weight *
-      Decay.byHalfLife(Math.max(0, (realNowMs - ev.realAt) / 1000), halfLifeS);
-  }
-  return total;
-}
-
-/**
- * ⭐ The pass (db-performance D4): re-score the authors whose rows changed
- * since the last one (all of them on the first pass after a start, on a
- * changed value function, or when `full` is asked), write their standings
- * in ONE chunked `saveMany` keyed on `{subject, scope}`, and put each into
- * the read index. An idle world's pass makes no round trip; decay between
- * passes is the read's (D5). A failed pass puts its authors back.
- */
-async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
-  if (!active()) return;
-  const fp = fingerprint();
-  if (opts.full || fp !== lastFingerprint) dirty = null;
-  const taken = dirty;
-  dirty = new Set();
-  if (taken !== null && taken.size === 0) return;
-  try {
-    const halfLifeS = decayHalfLifeS();
-    const nowS = WorldClockApi.getNow().rawValue();
-    const realNow = Date.now();
-
-    const events =
-      taken === null
-        ? await LaborEvent.find({})
-        : await LaborEvent.find({ author: { $in: [...taken] } });
-    const byAuthor = new Map<string, LaborEvent[]>();
-    for (const ev of events) {
-      const list = byAuthor.get(ev.author);
-      if (list) list.push(ev);
-      else byAuthor.set(ev.author, [ev]);
+/** Keep one bucket as its row (inside the one writer): merged with the row already kept, if any. */
+async function flushOne(b: OpenBucket): Promise<void> {
+  if (b.acts.size === 0 || !PersistApi.isConnected()) return;
+  await serially(async () => {
+    if (b.row === null) {
+      const kept = (await LaborEvent.find<LaborEvent>({ account: b.account, bucket: b.start }, { limit: 1 }))[0] ?? null;
+      if (kept) absorb(b, kept);
+      b.row = kept ?? new LaborEvent();
     }
+    const row = b.row;
+    row.account = b.account;
+    row.bucket = b.start;
+    row.seconds = b.seconds;
+    row.actors = [...b.actors];
+    row.paths = [...b.paths];
+    row.clauses = [...b.clauses];
+    row.acts = [...b.acts.values()].map(
+      (a): LaborAct => ({
+        ...(a.place !== undefined ? { place: a.place } : {}),
+        things: [...a.things],
+        texts: [...a.texts],
+        clauses: [...a.clauses],
+      }),
+    );
+    await row.save();
+  });
+}
 
-    const rows: LaborStanding[] = [];
-    for (const [author, list] of byAuthor) {
-      const row = new LaborStanding();
-      row.subject = author;
-      row.scope = PRODUCER_WIDE;
-      row.value = scoreEvents(list, realNow, halfLifeS);
-      row.recomputedAt = nowS;
-      row.recomputedRealAt = realNow;
-      rows.push(row);
-    }
-    const writes = await Promise.all(rows.map((r) => r.toBatchWrite({ key: ['subject', 'scope'] })));
-    for (let i = 0; i < writes.length; i += STANDING_WRITE_CHUNK) {
-      await PersistApi.saveMany(LaborStanding.collectionName, writes.slice(i, i + STANDING_WRITE_CHUNK));
-    }
-    for (const row of rows) row.remember();
-    lastFingerprint = fp;
-  } catch (err) {
-    if (taken === null) dirty = null;
-    else for (const a of taken) markDirty(a);
-    throw err;
+/**
+ * ⭐ The provisional meter (Standing Act A.4, standing plan D9) over one
+ * kept bucket: each path's part of the bucket is how many of its acts
+ * touched it, over the sum of every path's count. A bucket whose acts
+ * touched nothing has no parts. And each act's bindings of law, as it ran
+ * them (draw as developer weighs them). Pure — the same rows give the same
+ * parts.
+ */
+function usesOf(row: LaborEvent): BucketUse {
+  const counts = new Map<number, number>();
+  for (const act of row.acts ?? []) {
+    const touched = new Set<number>([...act.things, ...act.texts]);
+    if (act.place !== undefined) touched.add(act.place);
+    for (const i of touched) counts.set(i, (counts.get(i) ?? 0) + 1);
   }
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const paths: BucketUse['paths'] = [];
+  if (total > 0) {
+    for (const [i, n] of counts) {
+      const path = row.paths[i];
+      if (path) paths.push({ path, share: n / total });
+    }
+  }
+  // Each act's bindings of law, by key — what draw as developer reads (D9).
+  const runs: string[][] = [];
+  for (const act of row.acts ?? []) {
+    const ran = (act.clauses ?? []).map((i) => row.clauses?.[i]).filter((k): k is string => !!k);
+    if (ran.length > 0) runs.push([...new Set(ran)]);
+  }
+  return { account: row.account, bucket: row.bucket, paths, runs };
 }
 
 /**
- * Sync read off the warmed standing index, decayed to NOW (D5) — what a
- * pass at this instant would store, to rounding. Neutral 0 for a missing
- * author; a point with no instant reads flat.
- */
-function laborOfImpl(authorId: string): number {
-  const p = LaborStanding.cached().get(LaborStanding.key(authorId, PRODUCER_WIDE));
-  if (!p) return 0;
-  if (p.at === undefined) return p.value;
-  return p.value * Decay.byHalfLife(Math.max(0, (Date.now() - p.at) / 1000), decayHalfLifeS());
-}
-
-/**
- * The labor-stock projection: the decayed attributed-engagement scalar,
- * banded, tagged `'labor'`. No second input — engagement-only (decision:
- * production is measured by draw, not multiplied by quality). Pure
- * derive-on-read off the warmed cache.
- */
-function standingOfImpl(authorId: string): InfluenceStanding {
-  const scalar = laborOfImpl(authorId);
-  return new InfluenceStanding(
-    authorId,
-    'labor',
-    scalar,
-    Band.fromScalar(scalar, bandThresholds())
-  );
-}
-
-/**
- * The account roll-up: **sum** the members' scalars, band the sum.
+ * LaborLogic — the logic singleton behind the play log (`labor_events`), at
+ * `/platform/idea/api/labor`.
  *
- * ⭐ **Why sum, and not best or mean.** The account is the subject, so
- * how a person distributes their work across bodies must not change
- * their figure — and sum is the only combinator with that property.
- * Max and mean both *penalise* minting a second character, which would
- * make the level claim incoherent: a figure that moves when you create
- * a body is not measuring the account. Sum is also neutral against
- * splitting, so there is nothing to gain and nothing to lose by
- * spreading authorship, which is the anti-gaming property worth having.
- *
- * The scalars are already recency-decayed rates and a sum of rates is a
- * rate, so this stays consistent with *standing is a rate, not a total*.
- * Double-counting is impossible by construction: appends dedupe on
- * `{author, actor, bucket}` and each character is a distinct `author`,
- * so two of one account's characters credit separately because they are
- * separate content.
- *
- * ⚠ Banded with {@link bandThresholds}, the CONFIGURED cutoffs — never
- * `Band.fromScalar(total)` with no argument, which silently uses
- * `DEFAULT_BAND_THRESHOLDS` while every real labor band uses the
- * AppSettings ones. That mismatch is one of the three defects recorded
- * against the previous attempt at this roll-up.
- */
-function standingForAccountImpl(
-  subject: string,
-  members: readonly string[]
-): InfluenceStanding {
-  let total = 0;
-  for (const m of members) total += laborOfImpl(m);
-  return new InfluenceStanding(
-    subject,
-    'labor',
-    total,
-    Band.fromScalar(total, bandThresholds())
-  );
-}
-
-/**
- * LaborLogic — the hot-reloadable logic singleton behind
- * {@link StandingApi}.
- *
- * Lives at `/platform/idea/api/labor` (a stateless `Stuff` singleton, no backing
- * `Template`); `StandingApi`'s public statics forward here via
- * `StuffApi.singletonSync`. Owns the labor faucet (the append-only
- * attributed-engagement log + the rebuildable standing) AND the labor
- * projection (engagement-only — no renown read).
- *
- * ⭐ No faucet writes the log at go-live (floor D28): the live-engagement
- * tap that routed a command's credit to the place's author is gone, and
- * `append` is the test harness's. Authorship itself keeps its own record
- * (`authoring_events`) and every reader of it.
- *
- * Internal sub-logic lives in module-private free functions, so there are no
- * intra-singleton `this.x()` calls to trip the gate. Each public method
- * carries the `FromModule` gate.
+ * ⭐ It holds, per ACCOUNT, the open play bucket (standing plan D8): what
+ * each act of the account's characters touched, noted through the root
+ * sink (`StandingApi` installs it; `ExecutionContextApi.notePresence`
+ * feeds it). A bucket is kept as one `LaborEvent` row — the raw facts —
+ * when it rolls, when a character of the account signs out, at the week's
+ * close and at a graceful shutdown. The week's draw reads those rows
+ * through the provisional meter (`weekUses`). It also keeps
+ * `CommandDispatchedEvent`'s receive lock (floor D35).
  *
  * @internal
  */
 @Unshadowable
 export class LaborLogic extends ApiLogic {
-  /**
-   * ⭐ Author×actor → the last bucket that pair is known credited in
-   * (db-performance H1). Instance state: a fresh singleton starts empty.
-   */
-  private creditedBucket = new Map<string, number>();
-
-  /** The recurring recompute handle — retained so re-install is a no-op. */
-  private recomputeHandle: ScheduleHandle | null = null;
-  /** The scheduled pass in flight, if any — a fire while it runs is skipped. */
-  private recomputing: Promise<void> | null = null;
-
-  /** See {@link StandingApi.append}. */
-  @CallSecurity(LaborApiCallers)
-  public async append(fields: LaborEventFields): Promise<void> {
-    return appendImpl(fields, this.creditedBucket);
-  }
+  /** The open buckets. Instance state: a reloaded singleton starts empty (what it held was flushed or is lost). */
+  private log: PlayLog = { open: new Map(), floor: new Map() };
 
   /**
-   * Self-register the real-time recompute schedule (idempotent). Each fire
-   * re-scores all standings off the log. Cancellable via the retained
-   * `ScheduleHandle`.
+   * ⭐ Keep `CommandDispatchedEvent`'s receive side locked (floor D35; moved
+   * here from the retired `ConsumerLogic`, standing plan § Retired). The
+   * event fires on every player command — private ones too — and one
+   * subscriber needs it: a settling ship counts the acts of the people
+   * aboard her. So this class holds the claim (it does not listen) so no
+   * other class can take the event, and the ship is admitted once her class
+   * is loaded — a DYNAMIC import, because a static one pulls her module
+   * graph (her warren) in mid-evaluation of the warren base. Called at
+   * `LaborStandings.warm`; idempotent, and a hot reload re-asserts with the
+   * reloaded class.
    */
   @CallSecurity(LaborBootCallers)
-  public installRecomputeSchedule(): void {
-    if (this.recomputeHandle) return;
-    this.recomputeHandle = ScheduleApi.recurring(LABOR_RECOMPUTE_MS, () => {
-      // ⚠ One pass at a time. The scheduler does not wait on a promise, and
-      // a pass is a round-trip per subject: on a slow link one ran past the
-      // interval, the next started beside it, and the passes stacked until
-      // they held the whole Mongo pool — every login queued behind them for
-      // over five minutes (the ceramics drive, run 32). A fire that finds a
-      // pass still running is skipped; the next one picks up its work.
-      if (this.recomputing) return;
-      this.recomputing = recomputeImpl()
-        .catch((err) => console.error('LaborLogic: scheduled recompute failed', err))
-        .finally(() => {
-          this.recomputing = null;
-        });
-    });
+  public lockDispatchEvent(): void {
+    EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, LaborLogic);
+    void import('../Ship')
+      .then(({ default: Ship }) => EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, LaborLogic, Ship))
+      .catch((err) => console.warn('the settling-ship subscriber was not allowed:', err));
   }
 
-  /** See {@link StandingApi.recompute}. */
-  @CallSecurity(LaborApiCallers)
-  public async recompute(opts?: { full?: boolean }): Promise<void> {
-    return recomputeImpl(opts);
+  /**
+   * ⭐ The root sink's answer (standing plan D6): the note an act's facts go
+   * through, into its account's open bucket — or null: a guest, an NPC, a
+   * world with no bucket in law. Called once per marked root.
+   */
+  @CallSecurity(StandingCallers)
+  public played(play: PlayClaim): PresenceNote | null {
+    if (bucketSeconds() === null) return null;
+    const who = accountOfBody(play.actor);
+    if (!who) return null;
+    const log = this.log;
+    const act = play.act ?? `act:${Date.now()}:${Math.random()}`;
+    return (kind, key) => noteInto(log, who, act, kind, key);
   }
 
-  /** See {@link StandingApi.laborOf}. */
-  @CallSecurity(LaborApiCallers)
-  public laborOf(authorId: string): number {
-    return laborOfImpl(authorId);
+  /**
+   * Keep every open bucket now. `end` ends them too — those opening before
+   * it close where they stand, so play after it opens a fresh bucket (the
+   * week's close, a test world's roll). Answers how many buckets it kept.
+   */
+  @CallSecurity(StandingCallers)
+  public async flush(end?: number): Promise<number> {
+    const now = Date.now();
+    const kept: OpenBucket[] = [];
+    for (const [account, b] of [...this.log.open]) {
+      if (end !== undefined && b.start < end) {
+        this.log.open.delete(account);
+        this.log.floor.set(account, Math.min(now, end));
+      }
+      if (b.acts.size > 0) kept.push(b);
+    }
+    for (const b of kept) await flushOne(b);
+    return kept.length;
   }
 
-  /** See {@link StandingApi.standingForAccount}. */
-  @CallSecurity(LaborApiCallers)
-  public standingForAccount(
-    subject: string,
-    members: readonly string[]
-  ): InfluenceStanding {
-    // An account's roll-up is its own (privacy-holes D8): its characters'
-    // and the system's — no single character's setting speaks for it.
-    AccessApi.requireReader(members, 'standing-not-yours');
-    return standingForAccountImpl(subject, members);
+  /** A character signed out: keep its account's open bucket and let it go (the next play reopens it). */
+  @CallSecurity(StandingCallers)
+  public async signedOut(identity: string): Promise<void> {
+    for (const [account, b] of [...this.log.open]) {
+      if (!b.actors.has(identity)) continue;
+      this.log.open.delete(account);
+      await flushOne(b);
+    }
   }
 
-  /** See {@link StandingApi.standingOf}. */
-  @CallSecurity(LaborApiCallers)
-  public standingOf(authorId: string): InfluenceStanding {
-    // A person's standing is shown by their `privacy.standing` (D8).
-    AccessApi.requireShown(authorId, 'standing');
-    return standingOfImpl(authorId);
+  /**
+   * ⭐ One week's play, read through the provisional meter: every bucket
+   * kept opening in `[startMs, endMs)`, each as its paths' parts (D9).
+   */
+  @CallSecurity(StandingCallers)
+  public async weekUses(startMs: number, endMs: number): Promise<BucketUse[]> {
+    if (!PersistApi.isConnected()) return [];
+    const rows = await LaborEvent.find<LaborEvent>({ bucket: { $gte: startMs, $lt: endMs } }, { sort: { bucket: 1 } });
+    return rows.map(usesOf).filter((u) => u.paths.length > 0 || u.runs.length > 0);
   }
 
-  /** See {@link StandingApi.eventsFor}. */
-  @CallSecurity(LaborApiCallers)
-  public async eventsFor(authorId: string): Promise<LaborEvent[]> {
-    if (!active()) return [];
-    // An author's log is theirs (privacy-holes D6); `score` reads the digest.
-    AccessApi.requireReader([authorId], 'standing-not-yours');
-    return LaborEvent.find({ author: authorId });
+  /** The earliest bucket kept (epoch ms), or null — the oldest week a missed close could owe. */
+  @CallSecurity(StandingCallers)
+  public async earliestBucket(): Promise<number | null> {
+    if (!PersistApi.isConnected()) return null;
+    const rows = await LaborEvent.find<LaborEvent>({}, { sort: { bucket: 1 }, limit: 1 });
+    return rows[0]?.bucket ?? null;
   }
 }

@@ -149,7 +149,7 @@ export class Question {
   /**
    * ⭐ The question as it is put to the applicant (hiring W2 — the
    * transcript's three shapes): *What would you like to do? (any of:
-   * constable, show moderator)*, *Are you 18 or over? (yes/no)*, and an
+   * constable, the Post)*, *Are you 18 or over? (yes/no)*, and an
    * optional one's *— optional. Press enter to skip.*
    */
   public promptLine(): string {

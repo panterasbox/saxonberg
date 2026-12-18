@@ -150,7 +150,7 @@ const ADS: Record<string, Record<string, unknown>> = {
     realm: 'ooc',
     jobs: [{ organization: GUILD, position: 'member' }],
     questions: [
-      { ask: 'What would you like to do?', kind: 'any-of', choices: ['constable', 'show moderator', 'the Post'] },
+      { ask: 'What would you like to do?', kind: 'any-of', choices: ['constable', 'the floor', 'the Post'] },
       { ask: 'Are you 18 or over?', kind: 'yes-no' },
       { ask: 'Off-platform handles (Twitch, Discord, YouTube)', optional: true },
     ],
@@ -465,7 +465,7 @@ describe('appoint — asks `requires`, closes the application or records the app
   });
 
   it('⭐ admitting an applicant closes their application as appointed, and they are told', async () => {
-    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([iffy] as never);
     const verdict = await as(founder, () => guild.appoint(iffy as never, 'member'));
     expect(verdict.ok && { ...verdict, employment: undefined }).toEqual({
@@ -562,7 +562,7 @@ describe('`rosterOf` — who may read a guild\'s roster (D7)', () => {
     // The employer's authority is the shopkeeper's committee here, so the
     // guild's authority (the guild master — the founder) and the employer's are two people.
     employer.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
-    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     await as(founder, () => guild.appoint(iffy as never, 'member'));
   });
   const read = (who: Person) => as(who, () => EmploymentApi.rosterOf(GUILD));
@@ -601,14 +601,14 @@ describe('`rosterOf` — who may read a guild\'s roster (D7)', () => {
 
 describe('`rosterOf` — the members, from the durable record (D7, G10)', () => {
   it("each member, since when, and what they said they want; a direct appointment wants nothing", async () => {
-    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     await as(founder, () => guild.appoint(iffy as never, 'member'));
     await as(founder, () => guild.appoint(bea as never, 'member'));
     const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));
     expect(r.ok && r.members).toEqual({
       noun: 'member',
       people: [
-        { name: 'Iffy', since: 'today', wants: 'constable, show moderator' },
+        { name: 'Iffy', since: 'today', wants: 'constable, the floor' },
         { name: 'Bea', since: 'today', wants: null },
       ],
     });
@@ -662,7 +662,7 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
   });
 
   it("⭐ `house roster at` prints the transcript's lines", async () => {
-    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     await as(founder, () => guild.appoint(iffy as never, 'member'));
     told.length = 0;
     const context = CommandApi.createCommandContext({
@@ -676,7 +676,7 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
     const controller = makeStuff(() => new HouseRosterController());
     await as(founder, () => controller.execute({ organization: GUILD } as never, context));
     const said = told.filter((t) => t.to === founder).map((t) => Mml.flatten(t.line));
-    expect(said).toEqual(["The Moderators' Guild — 1 member\n  Iffy   since today   wants: constable, show moderator"]);
+    expect(said).toEqual(["The Moderators' Guild — 1 member\n  Iffy   since today   wants: constable, the floor"]);
   });
 });
 

@@ -44,6 +44,7 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import { CitizenMixin } from '../../lib/governance/Citizen';
 import { BeliefStoreMixin, RECOGNITION } from '../../lib/belief/BeliefStore';
 import { ModerationNode } from '../../lib/moderation/ModerationNode';
+import ModerationEvent from '../../lib/moderation/ModerationEvent';
 import { VocalMixin } from '../../lib/message/Vocal';
 import { SensorMixin } from '../../lib/message/Sensor';
 import { ContainableMixin } from '../../lib/spatial/Containable';
@@ -63,8 +64,11 @@ import { PlayerApi } from '../player';
 import type Exit from '../../lib/boundary/Exit';
 import * as moderationModule from '../moderation';
 import { StreamApi } from '../stream';
+import { ParcelApi } from '../parcel';
+import { StandingApi } from '../standing';
+import { SubjectApi } from '../subject';
 import StreamRelay from '../../platform/idea/StreamRelay';
-import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { User as UserDoc } from '../../lib/identity/User';
 import { TwitchClient } from '../../../backend/TwitchClient';
 // @ts-expect-error ⛔ No Api returns an address: the row's class is not
@@ -184,6 +188,31 @@ function standUp(): void {
     { organizationPath: REALM_ORG, positionKey: 'constable', status: 'off-shift', hiredAt: 0 },
   ];
   officeHolder = founder;
+}
+
+/** The Post's channels — a private seat's reach (standing D41). */
+const POST_ORG = '/test/idea/post';
+const POST_HELP = '/test/post/channels/help';
+
+/**
+ * The Saxonberg Post's shape (standing D41): a moderator seat granted
+ * delete, mute and eject at the character level, its organization holding
+ * title over its channels. Returns a person seated there.
+ */
+function standUpPost(): Person {
+  const post = makeStuffAtPath(() => new Organization(), POST_ORG);
+  post.appointingAuthority = { kind: 'entity', path: '/test/agent/editor' };
+  post.positions = [
+    { key: 'moderator', label: 'keeping the channels', noun: 'moderator', wageRate: 0, moderates: { acts: ['delete', 'mute', 'eject'], levels: ['character'] } as never },
+  ];
+  vi.spyOn(ParcelApi, 'extentsHeldBy').mockImplementation((async (admits: (o: { kind: string; templatePath: string }) => Promise<boolean>) =>
+    (await admits({ kind: 'organization', templatePath: POST_ORG })) ? ['/test/post/channels'] : []) as never);
+  vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
+  const mod = makeStuffAtPath(() => new Person(), '/test/agent/post-mod');
+  (mod as unknown as { employments: unknown[] }).employments = [
+    { organizationPath: POST_ORG, positionKey: 'moderator', status: 'off-shift', hiredAt: 0 },
+  ];
+  return mod;
 }
 
 function as<T>(actor: Stuff, fn: () => Promise<T>): Promise<T> {
@@ -349,6 +378,28 @@ describe('act — holds and sentences', () => {
       { organizationPath: VENUE_ORG, positionKey: 'bouncer', status: 'off-shift', hiredAt: 0 },
     ];
     expect(await r(bouncer, { act: 'mute', subject, node: 'realm' })).toBe('moderation-out-of-reach');
+  });
+
+  it("⭐ a seat reaches the channels under its organization's extent, and nothing past it (standing D41)", async () => {
+    const mod = standUpPost();
+    const r = async (actor: Stuff, req: Parameters<typeof ModerationApi.act>[0]): Promise<unknown> => {
+      const answer = await as(actor, () => ModerationApi.act(req));
+      return answer instanceof Refusal ? answer.reason : (answer as ActDone).node;
+    };
+    const help = `channel:${POST_HELP}`;
+    expect(await r(mod, { act: 'mute', subject, node: help, duration: '10m' })).toBe(help);
+    expect(await r(mod, { act: 'eject', subject, node: help })).toBe(help);
+    // Nowhere else: another holder's channel, a channel named by no path, the realm, a relay.
+    expect(await r(mod, { act: 'mute', subject, node: 'channel:/compact/legislature/floor' })).toBe('moderation-out-of-reach');
+    expect(await r(mod, { act: 'mute', subject, node: 'channel:/test/post/channelsX' })).toBe('moderation-out-of-reach');
+    expect(await r(mod, { act: 'mute', subject, node: 'channel:help-id' })).toBe('moderation-out-of-reach');
+    expect(await r(mod, { act: 'mute', subject, node: 'realm' })).toBe('moderation-out-of-reach');
+    expect(await r(mod, { act: 'mute', subject, node: 'relay:twitch:bobalu' })).toBe('moderation-out-of-reach');
+    // Account and network are the Constabulary's: an account ban is realm-wide, out of reach.
+    expect(await r(mod, { act: 'ban', subject, node: help, level: 'account', duration: '1d' })).toBe('moderation-out-of-reach');
+    // ⭐ A constable still acts everywhere — the Post's channel and a relayed chat included.
+    expect(await r(constable, { act: 'mute', subject, node: help, duration: '10m' })).toBe(help);
+    expect(await r(constable, { act: 'mute', subject, node: 'relay:twitch:bobalu', duration: '10m' })).toBe('relay:twitch:bobalu');
   });
 
   it('⚠ an act with nobody acting is a defect, not a refusal', async () => {
@@ -1044,6 +1095,23 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect((notAReport as Refusal).reason).toBe('moderation-no-such-entry');
   });
 
+  it('⭐ a report pays its resolver once: a second act citing it, or a report the resolver filed, tells the ledger nothing', async () => {
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([]);
+    vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: vi.fn(() => 0) } as never);
+    const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(0);
+    const filed = await beaReports();
+    await as(founder, () => ModerationApi.act({ act: 'mute', report: filed.entry, duration: '10m', rule: 2 }));
+    expect(fact).toHaveBeenCalledTimes(1);
+    await as(founder, () => ModerationApi.act({ act: 'delete', report: filed.entry }));
+    expect(fact).toHaveBeenCalledTimes(1);
+    // A report the founder filed, answered by the founder: no pay.
+    const acted = col('moderation_events').find((r) => r.kind === 'act' && r.refers === filed.entry)!;
+    const reported = col('moderation_events').find((r) => r.n === filed.entry)!;
+    col('moderation_events').push({ ...reported, _id: 'own-report', n: 9000, actorPlayerId: acted.actorPlayerId });
+    expect(await as(founder, () => ModerationApi.resolve(9000, 'dismiss'))).toMatchObject({ ok: true, refers: 9000 });
+    expect(fact).toHaveBeenCalledTimes(1);
+  });
+
   it('delete --report removes the line the report names', async () => {
     vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([]);
     vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: vi.fn(() => 0) } as never);
@@ -1051,6 +1119,33 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     const done = (await as(founder, () => ModerationApi.act({ act: 'delete', report: filed.entry }))) as ActDone;
     expect(done).toMatchObject({ ok: true, act: 'delete', node: 'channel:help-id' });
     expect(col('moderation_events').find((r) => r.n === done.entry)?.line).toEqual({ commandId: 'cmd-r' });
+  });
+
+  it("⭐ drive 8's Post half: a Post moderator resolves a Help report from the Post's seat — the beat names the Post's seat (Play, never Make)", async () => {
+    const mod = standUpPost();
+    vi.mocked(RecordApi.recent).mockResolvedValue([
+      { id: 'p', seq: 5, at: 5, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Iffy: zorp', commandId: 'cmd-help' },
+    ] as never);
+    ReactionApi.noteReactableAct({ commandId: 'cmd-help', subject: iffy, scope: `channel:${POST_HELP}` });
+    const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(0);
+    const filed = (await as(bea, () => ModerationApi.report({ line: { commandId: 'cmd-help' }, rule: 2 }))) as FileDone;
+    expect(col('moderation_events').find((r) => r.n === filed.entry)).toMatchObject({ kind: 'report', node: `channel:${POST_HELP}` });
+    // In reach: the Post's queue holds it, and the seat dismisses it.
+    expect(((await as(mod, () => ModerationApi.queue())) as QueueRow[]).map((q) => q.entry)).toContain(filed.entry);
+    const closed = await as(mod, () => ModerationApi.resolve(filed.entry, 'dismiss'));
+    expect(closed).toMatchObject({ ok: true, refers: filed.entry, resolution: 'dismiss' });
+    // ⭐ The ledger is told from the Post's seat — Standing Act B.1 names
+    // only the state's bodies, so it pays no Make and pledges nothing
+    // (standing.pledge.test); the row's own beat is what *Keeping the Peace*
+    // pays Play on (standing.play.test).
+    expect(fact).toHaveBeenCalledWith(expect.objectContaining({ kind: 'report-resolved', seat: POST_ORG, final: true }));
+    const row = col('moderation_events').find((r) => r.kind === 'resolve' && r.refers === filed.entry)!;
+    const beats = Object.assign(new ModerationEvent(), row).occurrences();
+    expect(beats).toHaveLength(1);
+    expect(beats[0]).toMatchObject({ beat: 'resolve', params: { entry: row.n, seat: POST_ORG, node: `channel:${POST_HELP}` } });
+    // A report in a channel the Post does not hold is out of its reach.
+    const other = (await as(bea, () => ModerationApi.report({ line: { commandId: 'cmd-r' }, rule: 2 }))) as FileDone;
+    expect(((await as(mod, () => ModerationApi.resolve(other.entry, 'dismiss'))) as Refusal).reason).toBe('moderation-out-of-reach');
   });
 
   it('⭐ reports dismiss closes a report', async () => {
@@ -1339,10 +1434,12 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
     const relay = makeStuffAtPath(() => new StreamRelay(), '/platform/idea/StreamRelay');
     relay.addTuned('bea-1', 'twitch', 'b-1', 'bobalu');
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
-    vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) =>
-      (id === 'c-linked' ? ({ _id: 'tp-linked' } as TwitchProfile) : null));
-    vi.spyOn(UserDoc, 'find').mockImplementation((async (q: Record<string, unknown>) =>
-      (q.twitchProfileId === 'tp-linked' ? [{ _id: 'iffy' }] : [])) as never);
+    // `c-linked`'s Twitch link names the account `iffy` (D31).
+    vi.spyOn(AccountLink, 'of').mockImplementation(async (provider: string, id: string) =>
+      (provider === 'twitch' && id === 'c-linked' ? Object.assign(new AccountLink(), { userId: 'iffy' }) : null));
+    const findUser = UserDoc.findById.bind(UserDoc);
+    vi.spyOn(UserDoc, 'findById').mockImplementation((async (id: string) =>
+      (id === 'iffy' ? { _id: 'iffy' } : findUser(id))) as never);
     const say = (id: string, login: string, text: string, messageId: string) =>
       StreamApi.dispatchInbound('twitch', { channelKey: 'b-1', senderUserId: id, senderLogin: login, senderDisplay: login, text, messageId });
     const said = () => relay.historyFor('twitch', 'b-1').map((f) => (f.payload as { text?: string } | undefined)?.text);
@@ -1372,7 +1469,7 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
   });
 
   it('an unheard, unlinked login names nobody', async () => {
-    vi.spyOn(TwitchProfile, 'find').mockResolvedValue([] as never);
+    vi.spyOn(AccountLink, 'find').mockResolvedValue([] as never);
     const r = await as(founder, () => ModerationApi.act({ act: 'mute', who: 'twitch:neverseen', node: CHAN, duration: '10m' }));
     expect(r).toBeInstanceOf(Refusal);
     expect((r as Refusal).reason).toBe('moderation-no-such-person');
@@ -1438,11 +1535,13 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
       mod = 'bobalu';
       vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s === founder) as never);
       // ⭐ The body's copy of the account predates the link (W10's drive):
-      // the seat's Twitch is read off the STORED account.
+      // the seat's Twitch is read from the STORE — the link that names the
+      // account (D31).
       (founder as unknown as { getUser: () => unknown }).getUser = () => ({ _id: 'u-founder' });
-      vi.spyOn(UserDoc, 'findById').mockImplementation((async (id: string) =>
-        id === 'u-founder' ? { twitchProfileId: 'tp-founder' } : { twitchProfileId: 'tp-linked' }) as never);
-      vi.spyOn(TwitchProfile, 'findById').mockResolvedValue({ twitchUserId: 'mod-1' } as never);
+      vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+        q.provider === 'twitch' && typeof q.userId === 'string'
+          ? [Object.assign(new AccountLink(), { userId: q.userId, provider: 'twitch', externalId: 'mod-1' })]
+          : []) as never);
       vi.spyOn(TwitchClient, 'get').mockReturnValue({
         tokenFor: async () => 'mod-tok',
         moderates: async () => mod,
@@ -1478,7 +1577,7 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
       expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: 'relay:twitch:b-2' }))).toBeNull();
       mod = 'bobalu';
       // An account with no linked Twitch has no Twitch id.
-      vi.spyOn(UserDoc, 'findById').mockResolvedValue({ twitchProfileId: undefined } as never);
+      vi.spyOn(AccountLink, 'find').mockResolvedValue([] as never);
       expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject, node: CHAN }))).toBeNull();
       // A seat with no linked Twitch is never offered.
       expect(await as(constable, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: CHAN }))).toBeNull();

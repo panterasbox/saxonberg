@@ -30,6 +30,7 @@ import { CommandApi, type CommandContext, type CommandModel } from '../../../../
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
 import Place from '../../../../../../lib/stuff/Place';
 import { User } from '../../../../../../lib/identity/User';
+import { AccountLink } from '../../../../../../lib/identity/AccountLink';
 import { OfficeHolder } from '../../../../../../lib/governance/OfficeHolder';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../../../../api/execution-context';
@@ -176,6 +177,9 @@ let textSpy: ReturnType<typeof vi.fn>;
 let entered: ReturnType<typeof vi.fn>;
 
 beforeEach(async () => {
+  // No account here has an outside account linked (D31): the ledger's
+  // re-answer reads the account's links and finds none.
+  vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
   installStore();
   CompactApi._resetOfficeRegistryRefForReload();
   StuffApi.clearAll();
@@ -235,18 +239,6 @@ describe('player compact (the Compact character, in the game)', () => {
     // Saved to the account's own row.
     const [row] = await User.find<User>({ playerIds: 'p1' });
     expect(row?.compactCharacterId()).toBe('p2');
-  });
-
-  it('⭐ the consumer grant follows the Compact character (floor G22, D29)', async () => {
-    const user = await account(['p1', 'p2']);
-    const key = `account:${String(user._id ?? '')}`;
-    // The account's grant, as its first character's first arrival wrote it.
-    col('consumer_events').push({ _id: 'g1', subject: '/platform/agent/Avatar/p1', kind: 'grant', account: key, bucket: 0, at: 0, realAt: 0 });
-    const ctx = await playerCompact(body('p2', user));
-    expect(refusedWith(ctx)).toBeUndefined();
-    const grants = col('consumer_events').filter((d) => d.kind === 'grant');
-    expect(grants).toHaveLength(1);
-    expect(grants[0]).toMatchObject({ subject: '/platform/agent/Avatar/p2', account: key });
   });
 
   it('keeps every live body of the account in agreement (D6)', async () => {

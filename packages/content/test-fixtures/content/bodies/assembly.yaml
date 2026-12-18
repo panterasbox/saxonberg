@@ -20,4 +20,5 @@ rule:
 houses:
   - key: members
     roll: { position: member }
+    counts: votes-act/4.5
     seat: { title: Chair, name: Chair of the Testbed Assembly }

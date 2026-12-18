@@ -32,12 +32,12 @@ describe("framesFor", () => {
   const say = frame("speech.vocal");
   // ⭐ A channel is named by its subject's PATH (the floor build, D21); its
   // title is only what the line shows.
-  const help = frame("speech.channel", { channelId: "/platform/help", channelName: "Help", tags: ["channel:/platform/help"] });
+  const help = frame("speech.channel", { channelId: "/test/help", channelName: "Help", tags: ["channel:/test/help"] });
   const floor = frame("speech.channel", { channelId: "/compact/legislature/floor", channelName: "The Floor", tags: ["channel:/compact/legislature/floor"] });
   // ⭐ A backfilled chat line: the record layer kept its tags and nothing else.
-  const backfilled = frame("speech.channel", { tags: ["channel:/platform/help"] });
+  const backfilled = frame("speech.channel", { tags: ["channel:/test/help"] });
   // A live line whose tags were lost still matches by its payload's path.
-  const untagged = frame("speech.channel", { channelId: "/platform/help", channelName: "Help" });
+  const untagged = frame("speech.channel", { channelId: "/test/help", channelName: "Help" });
   const all = [say, help, floor, backfilled];
 
   it("`All` is no filter", () => {
@@ -53,14 +53,14 @@ describe("framesFor", () => {
   });
 
   it("⭐ a channel filters by its TAG — a backfilled line with no payload is kept", () => {
-    expect(framesFor(all, { channel: "/platform/help" }, ctx()).map((f) => f.id)).toEqual([
+    expect(framesFor(all, { channel: "/test/help" }, ctx()).map((f) => f.id)).toEqual([
       help.id,
       backfilled.id,
     ]);
   });
 
   it("a channel matches a live line by its subject path, never its title", () => {
-    expect(framesFor([untagged], { channel: "/platform/help" }, ctx())).toEqual([untagged]);
+    expect(framesFor([untagged], { channel: "/test/help" }, ctx())).toEqual([untagged]);
     expect(framesFor([untagged], { channel: "Help" }, ctx())).toEqual([]);
   });
 

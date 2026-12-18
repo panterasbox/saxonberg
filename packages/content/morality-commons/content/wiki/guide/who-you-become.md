@@ -26,5 +26,12 @@ who you have been.
 The readings belong to the community, not to the world's engine: they are
 a pack, and another community could read the same deeds differently.
 
+Some readings also pay. The Compact's Standing Act lists the ones that
+earn **Play** standing (keeping your word, tending a stranger, keeping the
+peace) and the few that record a debt (a broken promise, a slight). That
+list is law, so it changes when the legislature changes it; `standing
+terms play` reads it, and [[guide:standing|Standing]] explains how it
+pays.
+
 <help verb="chronicle"/>
 <help verb="traits"/>

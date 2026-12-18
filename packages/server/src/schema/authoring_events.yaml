@@ -37,8 +37,8 @@ reset: wipe
 indexes:
   - keys: { path: 1 }
     why: |
-      Derive the author of a content path — the read `CreditRouting` and the
-      CMS attribution bridge both make.
+      Derive the author of a content path — the read `ProvenanceApi.authorOf`
+      and the CMS attribution bridge both make.
   - keys: { author: 1 }
     why: |
       The other direction: a creator's whole body of work.

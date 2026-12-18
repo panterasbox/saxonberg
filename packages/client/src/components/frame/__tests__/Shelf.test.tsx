@@ -329,6 +329,18 @@ describe('Shelf', () => {
       expect(make.getAttribute('aria-label') ?? '').toMatch(/Compact character/);
     });
 
+    /* ⭐ Play is the account's too (standing W1): the same, on any other body. */
+    it("PLAY says it is shown on the Compact character on any other body", () => {
+      pinAll();
+      useStore.setState({
+        shelfFigures: { ...LIVE_FIGURES, playStanding: { elsewhere: true } },
+      });
+      render(<Shelf />);
+      const play = groupFor('PLAY');
+      expect(play.getAttribute('data-figure-state')).toBe('empty');
+      expect(play.getAttribute('aria-label') ?? '').toMatch(/Compact character/);
+    });
+
     /*
      * ⭐ The three claims must stay three. They tell the next builder
      * WHERE to look — a missing field is one field away, an

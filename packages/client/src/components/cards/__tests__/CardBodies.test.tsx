@@ -886,3 +886,43 @@ describe("the help card's sections", () => {
     expect(el.textContent).toContain("l, examine, exa");
   });
 });
+
+describe("⭐ the receipt card (standing plan W9)", () => {
+  function receiptCard(commits: string[]): CardState {
+    return {
+      instanceId: "r1",
+      cardId: "receipt",
+      key: "standing receipt #m-0007",
+      live: false,
+      pinned: false,
+      openedAt: 1,
+      records: [],
+      payload: {
+        kind: "receipt",
+        receipt: {
+          ref: "#m-0007",
+          heading: "Draw as content author, week of 12-19 · provisional (alpha meter)",
+          lines: ["    Dave's Bar  7,540   754 buckets · 31 players", "  Decay: minted 7,540 · worth 7,540 now (half-life 14 days)."],
+          commits,
+        },
+      },
+    } as CardState;
+  }
+
+  it("shows the line's heading, parts and arithmetic as printed", () => {
+    render(<CardBody card={receiptCard([])} onSendCommand={() => undefined} />);
+    const body = screen.getByTestId("card-receipt");
+    expect(body.textContent).toContain("#m-0007");
+    expect(body.textContent).toContain("Draw as content author, week of 12-19 · provisional (alpha meter)");
+    expect(body.textContent).toContain("754 buckets · 31 players");
+    expect(body.textContent).toContain("half-life 14 days");
+  });
+
+  it("names the commits its git credit was read at — only when there are any", () => {
+    const { unmount } = render(<CardBody card={receiptCard([])} onSendCommand={() => undefined} />);
+    expect(screen.queryByTestId("receipt-commits")).toBeNull();
+    unmount();
+    render(<CardBody card={receiptCard(["4f2a9c1e"])} onSendCommand={() => undefined} />);
+    expect(screen.getByTestId("receipt-commits").textContent).toBe("4f2a9c1e");
+  });
+});

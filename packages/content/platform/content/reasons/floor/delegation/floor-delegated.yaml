@@ -1,0 +1,7 @@
+# `bill delegate <who> [<house>…]` (the requirements' transcript; the Votes
+# Act art. 5).
+facts:
+  houses: text
+  name: text
+says: "In the {{ houses }}, bills where you hold no position follow {{ name }}'s."
+topic: system

@@ -4,7 +4,7 @@ Saxonberg persistence runs on **two tracks**, split by *what the thing
 is*:
 
 1. **`Document`** — plain MongoDB-backed records: auth/meta data
-   (`User`, `GoogleProfile`) and CMS assets (`Template`). A standalone
+   (`User`, `AccountLink`) and CMS assets (`Template`). A standalone
    base (**NOT** in the Stuff hierarchy) that adds an explicit
    `save`/`delete`/`findById`/`find` CRUD surface over MongoDB.
    Construction is a plain `new T()` — no proxy wrap, no `StuffApi`
@@ -95,20 +95,20 @@ contract.
 class User extends Document {
   static collectionName = 'users';
   static fieldMeta: FieldMeta = {
-    googleProfileId: { persistent: true },
+    compactPlayerId: { persistent: true },
     playerIds: { persistent: true },
   };
 
-  googleProfileId: string = '';
+  compactPlayerId = '';
   playerIds: string[] = [];
 }
 
 const user = new User();
-user.googleProfileId = '...';
+user.compactPlayerId = '...';
 await user.save();
 
 const found = await User.findById(id);
-const matches = await User.find({ googleProfileId: 'xyz' });
+const matches = await User.find({ compactPlayerId: 'xyz' });
 await user.delete(); // deletes the row — no registry/destruct cascade
 ```
 
@@ -140,7 +140,7 @@ Provided by the base class:
 - `createdAt` / `updatedAt` — auto-managed. Set in constructor;
   `updatedAt` refreshed on every `save()`.
 
-Current inhabitants of `Document`: `User`, `GoogleProfile`, and
+Current inhabitants of `Document` include `User`, `AccountLink`, and
 `Template`. The first two are auth/meta records; `Template` is a CMS
 asset (the doc you clone game-world objects from — see
 [templates.md](./templates.md)).
@@ -1307,7 +1307,8 @@ models. A `Document` is value-like persisted state; a `Stuff` is an
 identity-like live entity hydrated from a Document. `Document` losing
 the per-object security gate is correct — document access control binds
 at the Api/collection/lease layer, not per-object. (An audit confirmed
-nothing relied on `User`/`GoogleProfile`/`Template` being Stuff.)
+nothing relied on `User`/`GoogleProfile`/`Template` being Stuff; the
+profile records became `AccountLink` in the standing build.)
 
 The one Stuff-coupling that remains is marshallers + hooks +
 `TemplateApplier`, which stay Idea-rooted *for HMR only* (they're

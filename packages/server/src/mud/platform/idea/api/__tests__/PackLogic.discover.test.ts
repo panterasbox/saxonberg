@@ -141,7 +141,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     expect(ids).toHaveLength(71);
     // ⭐ The lounge buys at Market Street and rides there, and the street
     // stands on the trades it imports from.
-    expect(ids.indexOf('saxonberg-lounge')).toBeGreaterThan(ids.indexOf('eternal-city'));
+    expect(ids.indexOf('panterasbox-lounge')).toBeGreaterThan(ids.indexOf('eternal-city'));
     expect(ids.indexOf('eternal-city')).toBeGreaterThan(ids.indexOf('trade-shopkeeping'));
     expect(ids.indexOf('eternal-city')).toBeGreaterThan(ids.indexOf('tpa'));
     // A house's plumbing names the trade's runs and lengths.
@@ -238,7 +238,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // The D10 decoupling: every trade that consigns (and every venue
     // that buys) orders after distribution, and no producing sibling
     // depends on trade-distilling any more.
-    for (const consigner of ['trade-brewing', 'trade-winemaking', 'trade-bottling', 'trade-farming', 'trade-cooking', 'trade-distilling', 'test-fixtures', 'saxonberg-lounge']) {
+    for (const consigner of ['trade-brewing', 'trade-winemaking', 'trade-bottling', 'trade-farming', 'trade-cooking', 'trade-distilling', 'test-fixtures', 'panterasbox-lounge']) {
       expect(ids.indexOf(consigner)).toBeGreaterThan(ids.indexOf('distribution'));
     }
     // ⭐ The textile chain. `trade-textiles` names farming's flax-straw
@@ -288,7 +288,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // the class — and `tpa` itself after `arcana`, whose
     // `ManaPoweredMixin` its terminal composes. The mechanism is the
     // system's; a terminal is the realm's.
-    for (const namer of ['test-fixtures', 'saxonberg-lounge']) {
+    for (const namer of ['test-fixtures', 'panterasbox-lounge']) {
       expect(ids.indexOf(namer)).toBeGreaterThan(ids.indexOf('tpa'));
     }
     // ⭐⭐ The farmstead cut, and it is the design's own claim made

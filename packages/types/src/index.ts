@@ -1264,7 +1264,9 @@ export type CardId =
   /** ⭐ The stream controls (broadcast-ready D10) — opened by bare `stream`. */
   | "stream"
   /** ⭐ What you can type here, and what gives each verb (the which build). */
-  | "which";
+  | "which"
+  /** ⭐ One standing line opened — its parts, its acts, its arithmetic (standing plan W9). */
+  | "receipt";
 
 /** Every {@link CardId}. The server validates against this; the client picks from it. */
 export const CARD_IDS: readonly CardId[] = [
@@ -1284,6 +1286,7 @@ export const CARD_IDS: readonly CardId[] = [
   "map",
   "stream",
   "which",
+  "receipt",
 ];
 
 /**
@@ -1484,7 +1487,30 @@ export type CardPayload =
   | { kind: 'survey'; survey: SurveyFrame }
   | { kind: 'terminal'; filter: TerminalFilter; barId: string; primary: boolean }
   /** ⭐ The `which` answer (the which build); kept current by `WhichSource` while live. */
-  | { kind: 'which'; answer: WhichAnswer };
+  | { kind: 'which'; answer: WhichAnswer }
+  /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
+  | { kind: 'receipt'; receipt: ReceiptFrame };
+
+/**
+ * ⭐ One standing line opened as a receipt (`standing receipt <#line>`,
+ * standing plan W9): the line's heading, then its parts, the acts behind
+ * them (as counts) and its arithmetic — decay, caps, debt, reversals — as
+ * the transcript prints them; and the git commits its credit was read at,
+ * which only the card names.
+ *
+ * ⚠ Counts only: a receipt never names another player, never says when one
+ * act happened, and carries no identity path — not even the holder's.
+ */
+export interface ReceiptFrame {
+  /** The line as the ledger prints its id (`#m-0007`). */
+  ref: string;
+  /** `Draw as content author, week of 12-19 · provisional (alpha meter)`. */
+  heading: string;
+  /** The body, line by line, indented as printed. */
+  lines: string[];
+  /** The commits the line's credit was read at (git's), newest first; empty when none. */
+  commits: string[];
+}
 
 /**
  * ⭐ A way's whole state, in one word (boundary build, 2026-11): `open` —
@@ -2722,8 +2748,13 @@ export type StuffExitRecord = WayRecord;
  */
 export interface SelfFigureRecord {
   stuffId: string;
-  /** Influence earned by living in the world. Band NAME, not a value object. */
-  playStanding?: { band: string };
+  /**
+   * Influence earned by taking part — the ACCOUNT's band (standing plan
+   * W1), shown on its **Compact character** only, as `makeStanding` is: on
+   * any other body `{ elsewhere: true }`. Absent when the account could not
+   * be resolved.
+   */
+  playStanding?: { band: string } | { elsewhere: true };
   /**
    * Influence earned by building — the ACCOUNT's band, summed across
    * its characters. It is shown on the account's **Compact character**
@@ -3261,6 +3292,41 @@ export interface HouseFigures extends HouseNames {
   carries: boolean;
   /** Where its certification stands for the version on the floor. */
   certification: HouseCertificationView;
+  /**
+   * ⭐ The method the house counts this bill by, as stamped at its second
+   * (standing W10, D35–D37) — the law's title as a line cites it (`Votes
+   * Act`), the provision (`4.1`), its kind. Null for a bill seconded before
+   * methods were stamped (by standing alone).
+   */
+  method: {
+    law: string;
+    provision: string;
+    kind: 'standing' | 'double-majority' | 'heads';
+    /** The share of the house's standing one delegate may carry, a whole percent (the law's cap) — null when none. */
+    delegationCap: number | null;
+  } | null;
+  /** The heads for and against, where the method counts heads; null otherwise. */
+  byHead: { yea: number; nay: number } | null;
+  /** Which test the count fails now — null when it carries, or for an unstamped bill. */
+  failedBy: 'standing' | 'head' | 'quorum' | null;
+  /** The recused, by name, each with their measured stake (a whole percent) — null on a bill that changes nothing that pays. */
+  recused: Array<{ name: string; stake: number | null }>;
+  /**
+   * Every delegate holding a position and whom they carry, by name — each
+   * with the member they named themselves when their ballot came along a
+   * chain (`through`); `uncounted` is what the cap scaled away, `counts` the
+   * whole percent each delegation they carry counts at past the cap (null
+   * under it).
+   */
+  delegates: Array<{
+    name: string;
+    side: 'support' | 'oppose';
+    carries: Array<{ name: string; through: string | null }>;
+    uncounted: number;
+    counts: number | null;
+  }>;
+  /** The standing carried past the delegation cap across the house, which counted for no position, whole. */
+  uncounted: number;
 }
 
 /**
@@ -4445,22 +4511,13 @@ export const PRONOUN_LABELS: Record<Pronouns, string> = {
 };
 
 /**
- * User account (persistent).
- * Represents an authenticated user account linked to OAuth provider.
+ * User account (persistent). It holds no provider keys: every outside
+ * account behind it is an `account_links` row that names it (account
+ * links, standing plan D31).
  */
 export interface User {
   /** MongoDB ObjectId */
   _id?: string;
-  /**
-   * Associated Google profile ID. Optional: a Twitch-origin account may
-   * carry only `twitchProfileId`. An at-least-one-provider invariant
-   * holds across the provider FK fields.
-   */
-  googleProfileId?: string;
-  /** Associated Twitch profile ID (the credential-bearing provider). */
-  twitchProfileId?: string;
-  /** Associated Kick profile ID (the third co-equal provider FK). */
-  kickProfileId?: string;
   /** Account creation timestamp */
   createdAt: Date;
   /** Last updated timestamp */
@@ -4483,115 +4540,48 @@ export interface AlternateName {
   value: string;
 }
 
-/**
- * Google OAuth profile data (persistent).
- */
-export interface GoogleProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Google profile ID (unique) */
-  googleId: string;
-  /** Email address */
-  email: string;
-  /** Display name from Google */
-  displayName: string;
-  /** Given name (first name) */
-  givenName?: string;
-  /** Family name (last name) */
-  familyName?: string;
-  /** Profile photo URL */
-  photoUrl?: string;
-  /** Profile data from Google */
-  rawProfile: Record<string, unknown>;
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
-/**
- * Twitch OAuth profile data (persistent), credential-bearing. Mirrors
- * {@link GoogleProfile} for identity, plus the OAuth tokens the chat
- * relay later spends. The token fields are **encrypted at rest** by an
- * `EncryptedStringMarshaller` and transparently decrypted on read; the
- * plaintext lives only in memory and on the wire to/from the marshaller.
- */
-export interface TwitchProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Twitch user id (unique, stable identifier from Helix). */
-  twitchUserId: string;
-  /** Twitch login (lowercased handle). */
-  login: string;
-  /** Display name from Twitch. */
-  displayName: string;
-  /** Email address (when the `user:read:email` scope was granted). */
-  email?: string;
-  /** Raw Helix identity payload (for future use). */
-  rawProfile: Record<string, unknown>;
-  /** OAuth access token (encrypted at rest). */
-  accessToken: string;
-  /** OAuth refresh token (encrypted at rest). */
-  refreshToken: string;
-  /** Access-token expiry as epoch ms. */
-  expiresAt: number;
-  /** Granted OAuth scopes. */
-  scopes: string[];
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
-/**
- * Kick OAuth profile data (persistent), credential-bearing. The
- * {@link TwitchProfile} shape on the third provider: identity + the OAuth
- * tokens (encrypted at rest), plus the owner's channel (`slug` +
- * `broadcasterUserId`) that character-form `tune` and the reverse
- * speaker-link resolve through. A user with no Kick channel links fine
- * with an empty `slug`.
- */
-export interface KickProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Kick user id (unique, stable identifier). */
-  kickUserId: string;
-  /** Kick channel slug (lowercased; empty when the user has no channel). */
-  slug: string;
-  /** Display name from Kick. */
-  displayName: string;
-  /** Email address (when granted). */
-  email?: string;
-  /** Kick broadcaster user id (empty when the user has no channel). */
-  broadcasterUserId: string;
-  /** Raw identity payload (for future use). */
-  rawProfile: Record<string, unknown>;
-  /** OAuth access token (encrypted at rest). */
-  accessToken: string;
-  /** OAuth refresh token (encrypted at rest). */
-  refreshToken: string;
-  /** Access-token expiry as epoch ms. */
-  expiresAt: number;
-  /** Granted OAuth scopes. */
-  scopes: string[];
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
 // ============================================================================
 // Authentication Types
 // ============================================================================
 
 /**
- * The login providers the auth spine is parameterized over — co-equal:
- * every provider gets the full login + link flow (one unified interface,
- * never a link-only tier). Adding a provider is a procedure argument, not
- * a code fork. YouTube grows `GoogleProfile` (it's Google OAuth), not a
- * fourth value.
+ * The sites a person may SIGN IN through — each a bespoke strategy, and
+ * each also linkable. Every other linkable site (YouTube, GitLab) is a
+ * `provider` document's key, never a value here: a link names its site by
+ * that key (account links, standing plan D32).
  */
 export type AuthProvider = 'google' | 'twitch' | 'kick';
+
+/**
+ * One outside account linked to the signed-in account, as the account page
+ * lists it (`/auth/status`'s `links`): the site's key and the handle the
+ * site knows the account by.
+ */
+export interface AccountLinkSummary {
+  provider: string;
+  handle: string;
+}
+
+/**
+ * The identity a GENERIC OAuth strategy reads off a `provider` row's
+ * userinfo endpoint (GitLab first): the stable id, the handle, the names,
+ * the verified emails, and the grant. The bespoke strategies' profiles
+ * (Google, Twitch, Kick) are read into the same link fields by the auth
+ * spine.
+ */
+export interface PassportLinkIdentity {
+  id: string;
+  handle: string;
+  displayName: string;
+  profileUrl?: string;
+  avatarUrl?: string;
+  /** Addresses the site says are verified. */
+  emails: string[];
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+  scopes: string[];
+}
 
 /**
  * Session user data stored in express-session.
@@ -4623,7 +4613,7 @@ export interface PassportTwitchProfile {
 /**
  * {@link PassportTwitchProfile} plus the OAuth credentials harvested in
  * the verify callback. This is what the find-or-create / link paths
- * persist into a `TwitchProfile`.
+ * persist into the account's Twitch link.
  */
 export interface PassportTwitchProfileWithTokens extends PassportTwitchProfile {
   accessToken: string;
@@ -4650,7 +4640,7 @@ export interface PassportKickProfile {
 /**
  * {@link PassportKickProfile} plus the OAuth credentials harvested in
  * the verify callback — what the find-or-create / link paths persist
- * into a `KickProfile`.
+ * into the account's Kick link.
  */
 export interface PassportKickProfileWithTokens extends PassportKickProfile {
   accessToken: string;
@@ -5738,7 +5728,10 @@ export interface CharGenRosterEntry {
    */
   /** Epoch ms of this character's last logout. Absent = never played. */
   lastSeen?: number;
-  /** Play standing band — per-character, unlike make standing. */
+  /**
+   * Play standing band — the ACCOUNT's (standing plan W1), carried on the
+   * account's Compact character's entry only; absent on every other entry.
+   */
   playStanding?: string;
   /** Where you left them, as a display name. */
   lastLocation?: string;
@@ -5965,6 +5958,12 @@ export interface AuthStatusResponse {
    * is loaded for the session.
    */
   isWizard?: boolean;
+  /**
+   * ⭐ The signed-in account's own outside accounts, one list (account
+   * links, standing plan D33) — the account page shows each beside its
+   * *Link* action. Absent when signed out; only ever the asker's own.
+   */
+  links?: AccountLinkSummary[];
   user?: {
     id: string;
     email: string;

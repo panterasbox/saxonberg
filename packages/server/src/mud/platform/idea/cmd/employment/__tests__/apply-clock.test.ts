@@ -424,13 +424,13 @@ describe('⭐ clock — a house with no premises clocks on anywhere (hiring D11)
   function premisesless(path: string, name: string): BusinessEntity {
     const b = makeStuffAtPath(() => new BusinessEntity(), path);
     b.setName(name);
-    b.positions = [seat({ key: 'show-moderator', noun: 'show-moderator', headcount: 3 })] as never;
+    b.positions = [seat({ key: 'crier', noun: 'crier', headcount: 3 })] as never;
     b.operatingLocations = [];
     return b;
   }
 
   async function hireAt(b: BusinessEntity): Promise<void> {
-    const verdict = await TestHarnessApi.actAs(alice as never, () => b.apply(alice as never, 'show-moderator'));
+    const verdict = await TestHarnessApi.actAs(alice as never, () => b.apply(alice as never, 'crier'));
     expect(verdict).toMatchObject({ ok: true });
   }
 

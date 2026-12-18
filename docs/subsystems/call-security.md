@@ -2345,6 +2345,30 @@ engine answer rather than discipline. The established mitigation is to
 shadow could legitimately disagree, carrying the guards the proxy would
 have applied (an `isDestroyed()` break, a `seen` set).
 
+## The law mark — code bound to a clause (standing W8, 2026-12)
+
+`@law(LawClause.X)` (`lib/governance/LawBinding.ts`, the decorator that
+binds code to the clause of law it enforces) is **inert**: it calls
+`SecurityApi._markLawMethod(cls, member, "<clause>#<member>")` and returns
+the descriptor unchanged. No outcome depends on it. A method binds at most
+one clause (a second mark throws).
+
+The gate notices a marked method for free. Each class's **policy cache
+entry** gains `law` (method → binding, folded from the class chain once per
+policy generation — `null` for nearly every class), so an unmarked call
+pays one null check; `_markLawMethod` bumps the generation. Closest class
+wins, as with a policy: an override binds only what it declares itself; a
+static's mark is its defining class's; a getter read is never noted.
+
+A marked call notes its binding into the running act's play record
+(`ExecutionContextApi.notePresence`) **once per binding per root** — the
+gate keeps a `WeakMap<root frame, Set<binding>>`, so a loop over a bound
+method costs one note per act. The key is `<clause>#<member>`, never the
+class name, which the build renames at run time (`ThermalMixin2`). What
+reads the notes — the code draw, `gen:laws`, `lint:laws` — is
+[standing-ledger.md](./standing-ledger.md)'s and
+[provenance.md](./provenance.md)'s.
+
 ## Errors
 
 All extend `Error`.
@@ -2583,3 +2607,9 @@ enters `EvalScript.enterSandbox`, the eval facade wraps closures,
 `PersistApi` took its class policy, `AccessApi.asWorld` landed `ApiOnly`.
 The plan's premise (a class policy on `PersistApi` alone) refused nothing
 until the caller was fixed — see § `eval` runs as its script.
+
+## History — the law mark (standing, MR !890, `86db7d5e61..5aa4de33a3`)
+
+The policy cache entry gained `law` and `SecurityApi._markLawMethod`
+(§ The law mark). Benched with `bench-gate` (one proxied call, layer by
+layer) rather than the suite-wide `pnpm bench`.

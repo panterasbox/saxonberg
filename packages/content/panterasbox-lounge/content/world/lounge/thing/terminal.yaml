@@ -1,0 +1,38 @@
+# The lounge's TPA node — the network's eager boot root (in bootstrap.ts).
+# Both-directional, comped; routes to Market Street's two consoles and to
+# the console on Saxonberg's Square (alpha-places).
+# `seatIn` names the lounge Warren: the terminal seats ITSELF into the elastic
+# host on onCreate and registers to re-seat on host migration
+# (FixtureMixin) — which is also what makes its arrival room right with no
+# code, since `seatSelf` moves it INTO the live host and `getArrivalRoom()`
+# is `getContainer()`.
+#
+# The lounge arrival room is a Warren host (a runtime role) that carries no
+# stable address, so the board's covering-Locality lookup can't resolve "The
+# Lounge" — the authored `boardLabel` says it instead (the guaranteed board
+# label, D13/[DECIDE-ADDR]), while the terminal's own `shortDescription`
+# stays generic (it reads correctly in the lounge room). The keyword `lounge`
+# is the typeable `teleport lounge` handle.
+#
+# ⭐ There used to be a `LoungeTerminal` subclass here carrying exactly two
+# overrides: this label, and an arrival room that was already redundant. TPA
+# reform P6 retired it — a bespoke string is authored content, not a class.
+extends: /system/tpa/thing/kind/city-gate
+data:
+  seatIn: /world/lounge/idea/warren
+  shortDescription: Teleport Authority terminal
+  keywords: [terminal, lounge, teleport, authority]
+  boardLabel: The Lounge
+  # ── the mana leg (TPA reform W6) ──
+  # A CITY gate runs on the line: cheap mana, and an arming floor it
+  # never approaches because the line refills faster than anything
+  # drains it. `standbyWatts: 0` — a gate somebody is feeding
+  # continuously has no absence to bill for.
+  mainsRef: /world/lounge/thing/mana-main
+  # ⭐ Market Street (eternal-city plan W4): the corner booth for people,
+  # the Trade Court's free-standing console for freight. The ride out is
+  # free; the street's consoles charge the way back.
+  routes:
+    - to: /world/eternal-city/thing/tpa-console
+    - to: /world/eternal-city/trade-court/thing/freight-console
+    - to: /world/saxonberg/thing/console

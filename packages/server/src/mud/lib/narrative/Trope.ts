@@ -9,6 +9,7 @@
  * (`morality-commons`), so a world with no roster characterizes nobody.
  */
 import type { BeatParam } from './Beat';
+import { Seeded } from '../Seeded';
 
 /** What may fill a cast role (D15 step 4) — a closed list in build 1. */
 export interface TropeCastRole {
@@ -108,8 +109,35 @@ export class Trope {
     return this.plot.filter((s) => s !== closing);
   }
 
+  /**
+   * ⭐ The trope's VERSION as the law adopts it (standing plan N13): a digest
+   * of what decides whether it matches and how often it pays — its cast,
+   * its plot and its repetition — never its writes or its telling. A
+   * Schedule C entry pins it (`version:`); an edit that changes the digest
+   * pays nothing until the floor adopts the new one. Derived, never stored:
+   * the same row always reads the same digest, on any server.
+   */
+  digest(): string {
+    const text = canonical({ cast: this.cast, plot: this.plot, repeat: this.repeat });
+    const a = Seeded.ofString(text);
+    const b = Seeded.mix(a, text.length);
+    return `${a.toString(16).padStart(8, '0')}${b.toString(16).padStart(8, '0')}`;
+  }
+
   /** Does the trope write a trait? (Only a trait-writing trope can diminish — D17.) */
   writesTrait(): boolean {
     return this.writes.some((w) => (w as { trait?: string }).trait !== undefined);
   }
+}
+
+/** A value as JSON with every map's keys sorted — the same text however a row orders its keys. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(',')}}`;
+  }
+  return JSON.stringify(value ?? null);
 }

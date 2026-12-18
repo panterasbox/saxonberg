@@ -48,7 +48,7 @@ import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 /** Cuts per beat — a bound, like every loop here. */
 const DEFAULT_BATCH = 4;
 /** The default ask per lot, in whole zorkmids (typed into `shelf consign --ask`). */
-const DEFAULT_ASK = 8;
+const DEFAULT_ASK = 2;
 /** Faces considered per beat — a second bound, on the read as well as the act. */
 const FACES_CAP = 10;
 
@@ -163,7 +163,7 @@ export const brain = class {
     hand.teleport(counterRoom as Stuff & Container, { errand: true });
     try {
       await hand.forceCommand('wallet use house');
-      const ask = positiveInt(ctx.config.ask, DEFAULT_ASK);
+      const ask = positiveAmount(ctx.config.ask, DEFAULT_ASK);
       for (const lot of lots) {
         const kw = keywordOf(lot);
         if (!kw) continue;
@@ -204,4 +204,15 @@ function listingCap(): number {
 
 function positiveInt(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : fallback;
+}
+
+/**
+ * An authored amount of whole zorkmids, kept to the hundredth (`2.5` is an
+ * ask; flooring it would sell at 2). A non-positive or absent value takes
+ * the fallback.
+ */
+function positiveAmount(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0
+    ? Math.round(v * 100) / 100
+    : fallback;
 }

@@ -8,7 +8,7 @@
 title: The Votes Act
 instrument: structural
 status: draft
-version: v0
+version: v1
 enactment:
   process: founding
   body: the founder
@@ -17,6 +17,7 @@ enactment:
     - docs/subsystems/votes.md
     - docs/slates/society/separation-of-powers-slate.md § 7u, § 7v
     - MR !774
+    - MR !890 (2026-12-16) — art. 4 codified, art. 5
 articles:
   - id: '0'
     title: Institutions
@@ -100,24 +101,90 @@ articles:
         deliberation: [tallyWhileOpen]
   - id: "4"
     title: Counting in the houses
+    text: >-
+      Each house of a body counts by the method its declaration cites; a
+      bill counts by the methods it was seconded under.
     provisions:
       - id: "4.1"
         text: >-
-          The Labor House passes a measure only when, among the ballots cast,
-          yea outweighs nay by labor influence and yea outnumbers nay by
-          account.
+          The double majority: a house passes a measure only when, among the
+          ballots cast, yea outweighs nay by the house's standing and yea
+          outnumbers nay by head. The count says which test a measure failed.
+          The Labor House counts by it.
+        counting: { kind: double-majority, headFloor: votes.labor.headFloor, delegationCap: votes.delegation.cap }
+        enforcement: wall
         cites: [constitution/III.4]
-        state: "uncodified — the floor's tally counts labor by influence only (separation-of-powers § 7u; the floor build)"
-        deliberation: [docs/slates/society/labor-standing-slate.md § 9c Concentration; owner 2026-12-12 — "write it up"]
+        deliberation: [docs/slates/society/labor-standing-slate.md § 9c Concentration; owner 2026-12-12 — "write it up"; HouseCount]
       - id: "4.2"
         text: >-
-          An account counts by head in the Labor House while its labor
-          influence is at least {votes.labor.headFloor}.
+          A ballot counts as a head under 4.1 while its account's standing in
+          the house is at least {votes.labor.headFloor}.
         parameter: { key: votes.labor.headFloor, value: 100 }
-        state: uncodified
+        enforcement: wall
         deliberation: [labor-standing-slate § 9c Concentration — about five resolved reports, or a small slice of a week's draw]
       - id: "4.3"
         text: >-
-          A ballot the law recuses is recorded and counts in neither tally.
-        state: "uncodified — recusal on a measured stake (labor-standing-slate § 9c Conflict rules) is not built"
-        deliberation: [labor-standing-slate § 9c Conflict rules, rule 4]
+          A member may recuse themselves from a measure in any of a body's
+          houses. A recused ballot is recorded and counts in neither test and
+          toward no quorum, and is shown with the member's measured stake;
+          holding a position again in that house ends the recusal. Until
+          ratification recusal is each member's own choice; from it, a member
+          whose stake is at least {votes.recusal.threshold} is recused.
+        parameter: { key: votes.recusal.threshold, value: 0.2 }
+        state: "uncodified in part — the threshold binds from ratification; voluntary recusal is codified"
+        enforcement: wall
+        deliberation: [labor-standing-slate § 9c Conflict rules, rule 4; bill recuse]
+      - id: "4.4"
+        text: >-
+          By standing: a house passes a measure when, among the ballots cast,
+          yea outweighs nay by the house's standing. The Capital House and
+          the Consumer House count by it.
+        counting: { kind: standing, delegationCap: votes.delegation.cap }
+        enforcement: wall
+        deliberation: [HouseCount — weight = scalar × ramp]
+      - id: "4.5"
+        text: >-
+          By head: a house passes a measure when, among the ballots cast, yea
+          outnumbers nay, one ballot to an account.
+        counting: { kind: heads }
+        enforcement: wall
+        deliberation: [the moderators' guild's house]
+  - id: "5"
+    title: Delegation
+    provisions:
+      - id: "5.1"
+        text: >-
+          A member may delegate their position in any of a body's houses to
+          another member. On a measure where the member holds no position and
+          has not recused, their ballot follows their delegate's, house by
+          house, and through the delegate's own delegation; their own
+          position always overrides it. A cycle, a dead end or a recused
+          delegate gives no position. A delegation ends when its member ends
+          it.
+        enforcement: wall
+        deliberation: [docs/slates/society/delegation-slate.md; bill delegate]
+      - id: "5.2"
+        text: >-
+          A followed ballot weighs the delegator's own standing, counts the
+          delegator as a head where they meet the head floor, and builds
+          conviction from the later of the delegate's position and the
+          delegation.
+        enforcement: wall
+        deliberation: [delegation-slate; owner 2026-12-16 (R-E2)]
+      - id: "5.3"
+        text: >-
+          A delegate carries at most {votes.delegation.cap} of a house's
+          standing. Past it, every delegation the delegate carries is scaled
+          down evenly, and the count says how much counted for no position.
+        enforcement: wall
+        deliberation: [owner 2026-12-16 — scaled evenly, not earliest-first (R-E2)]
+      - id: "5.4"
+        text: >-
+          Who delegates to whom, and whom each delegate carries, is public. An
+          election never follows a delegation.
+        enforcement: wall
+        deliberation: [bill delegates; the count line]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The delegation cap: {votes.delegation.cap} of a house's standing.", parameter: { key: votes.delegation.cap, value: 0.1 } }

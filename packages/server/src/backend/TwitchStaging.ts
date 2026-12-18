@@ -28,7 +28,7 @@
 
 import { randomBytes } from 'crypto';
 import { TwitchClient, type TwitchSocket, type TwitchTransport } from './TwitchClient';
-import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { AccountLink } from '../mud/lib/identity/AccountLink';
 import { TWITCH_SCOPE_READ_CHAT, TWITCH_SCOPE_READ_FOLLOWERS } from '@saxonberg/types';
 
 /** The staged reader account (the `user_id` condition on every subscription). */
@@ -84,10 +84,14 @@ export class TwitchStaging {
       process.env.TWITCH_READER_USER_ID = READER_ID;
       this.#installed = true;
     }
-    const reader = (await TwitchProfile.findByTwitchUserId(READER_ID)) ?? new TwitchProfile();
-    reader.twitchUserId = READER_ID;
-    reader.login = 'e2e_reader';
+    // The platform's reader account: a Twitch link no account holds (a
+    // world's real reader signs in as itself).
+    const reader = (await AccountLink.of('twitch', READER_ID)) ?? new AccountLink();
+    reader.provider = 'twitch';
+    reader.externalId = READER_ID;
+    reader.handle = 'e2e_reader';
     reader.displayName = 'e2e reader';
+    reader.purposes = ['login', 'broadcast'];
     await reader.applyRefreshedToken({
       accessToken: 'e2e-reader-token',
       refreshToken: 'e2e-reader-refresh',
@@ -137,8 +141,8 @@ export class TwitchStaging {
     }
     this.#followers.set(channelId, list);
     if (grant) {
-      const profile = await TwitchProfile.findByTwitchUserId(grant);
-      if (!profile) throw new Error(`TwitchStaging.follow: no Twitch profile ${grant} to grant`);
+      const profile = await AccountLink.of('twitch', grant);
+      if (!profile) throw new Error(`TwitchStaging.follow: no Twitch link ${grant} to grant`);
       await profile.applyRefreshedToken({
         accessToken: this.#next('e2e-streamer-token'),
         refreshToken: 'e2e-streamer-refresh',

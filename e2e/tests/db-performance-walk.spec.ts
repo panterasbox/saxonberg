@@ -34,7 +34,7 @@ test.describe('db-performance — your standing is yours, across death', () => {
       await runCommand(page, 'say anyone for a drink');
       await expect(async () => {
         await runCommand(page, 'standing');
-        await expect(page.getByText(/Play: the grant only/).last()).toBeVisible({ timeout: 3_000 });
+        await expect(page.getByText(/^Play +\w+ +\d+/).last()).toBeVisible({ timeout: 3_000 });
       }).toPass({ timeout: 150_000, intervals: [10_000] });
 
       // Die — the body's own method through the eval receiver
@@ -48,10 +48,10 @@ test.describe('db-performance — your standing is yours, across death', () => {
 
       // As a shade: take part, and the standing is the same person's.
       await sendUntil(page, 'say still here', page.getByText(/still here/i).first());
-      const before = await page.getByText(/Play: the grant only/).count();
+      const before = await page.getByText(/^Play +\w+ +\d+/).count();
       await expect(async () => {
         await runCommand(page, 'standing');
-        expect(await page.getByText(/Play: the grant only/).count()).toBeGreaterThan(before);
+        expect(await page.getByText(/^Play +\w+ +\d+/).count()).toBeGreaterThan(before);
       }).toPass({ timeout: 30_000 });
     } finally {
       await close();

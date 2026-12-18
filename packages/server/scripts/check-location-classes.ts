@@ -498,7 +498,7 @@ export const WARREN_PLACED = [
   "water/content/system/water/place/band/dark.yaml",
   "water/content/system/water/place/band/lit.yaml",
   "test-fixtures/content/world/terminus/eternal/duncan-hall/place/corridor.yaml",
-  "saxonberg-lounge/content/world/lounge/place/lounge.yaml",
+  "panterasbox-lounge/content/world/lounge/place/lounge.yaml",
 ];
 
 /**

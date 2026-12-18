@@ -76,6 +76,19 @@ export type FloorAnswer =
   | { ok: true; reason: string; facts: Record<string, unknown> }
   | { ok: false; reason: string; facts: Record<string, unknown> };
 
+/** `bill delegate --clear`'s answer: the houses whose delegation ended (none when there was none), or refused. */
+export type FloorDelegationsCleared = { ok: true; houses: string[] } | { ok: false; reason: string; facts: Record<string, unknown> };
+
+/**
+ * `bill delegates`: whom the member follows — each delegate with the houses
+ * (`Labor House`, `Capital and Consumer Houses`) — and who follows them,
+ * house by house, by name.
+ */
+export interface FloorDelegations {
+  follow: Array<{ name: string; houses: string }>;
+  following: Array<{ house: string; names: string[] }>;
+}
+
 /** The legislature's reads, as the client and the Govern screen read them too (`@saxonberg/types`). */
 export type {
   HouseNames,
@@ -194,6 +207,40 @@ export class FloorApi {
   /** Drop the actor's position on a bill on the floor. */
   public static drop(which: string, inBody?: string): Promise<FloorAnswer> {
     return logic().drop(which, inBody);
+  }
+
+  /**
+   * ⭐ Recuse from a bill on the floor in some of the body's houses (all,
+   * when none is named) — the Votes Act 4.3: the member's ballot counts in
+   * neither test and toward no quorum there, and the count lists it with
+   * their measured stake. Holding a position again, or dropping it, ends it.
+   */
+  public static recuse(which: string, houses: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().recuse(which, houses, inBody);
+  }
+
+  /**
+   * ⭐ Delegate the member's position in some of the body's houses (all,
+   * when none is named) to another member, by name — the Votes Act art. 5:
+   * on every bill where they hold no position, their ballot follows the
+   * delegate's, weighing their own standing. Public; never for an election.
+   */
+  public static delegate(who: string, houses: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().delegate(who, houses, inBody);
+  }
+
+  /**
+   * ⭐ End the member's delegation in some of the body's houses — every
+   * house they follow someone in, when none is named (the Votes Act art. 5;
+   * owner, 2026-12-17). Answers the houses cleared.
+   */
+  public static undelegate(houses: readonly string[], inBody?: string): Promise<FloorDelegationsCleared> {
+    return logic().undelegate(houses, inBody);
+  }
+
+  /** ⭐ Whom the member follows, and who follows them, house by house (the Votes Act art. 5). Public (5.4). */
+  public static delegations(inBody?: string): Promise<FloorDelegations | Refusal> {
+    return logic().delegations(inBody);
   }
 
   /** A new draft from a bill on the floor, to be filed beside it as its next version (G9). */

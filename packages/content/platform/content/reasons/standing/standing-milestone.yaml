@@ -1,0 +1,7 @@
+# A milestone (Standing Act B.2), said once — the first time an account walks
+# into one of the law's places (the requirements' transcript): "You've found
+# Dave's Bar."
+facts:
+  place: text
+says: "You've found {{ place }}."
+topic: self.standing

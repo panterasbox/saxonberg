@@ -29,7 +29,7 @@ const KEPT = [
   { _id: 'law', path: '/compact/law/standing-act', kind: 'law', data: { title: 'The Standing Act', status: 'in-force' } },
   { _id: 'release', path: '/compact/press/1', kind: 'release', data: { headline: 'Opened' } },
   { _id: 'view', path: '/platform/cmd/social/gathering/subject', kind: 'command-view', data: { verbs: ['subject'] } },
-  { _id: 'help', path: '/platform/help', kind: 'subject', data: { title: 'Help', surfaces: { 'open-chat': {} } } },
+  { _id: 'help', path: '/test/help', kind: 'subject', data: { title: 'Help', surfaces: { 'open-chat': {} } } },
   { _id: 'mine', path: '/home/p1/stargazers', kind: 'subject', data: { title: 'stargazers', surfaces: {} } },
 ];
 const WIPED = [

@@ -13,10 +13,14 @@
  * D2). Nothing here is ever edited. `n` is the entry number a person
  * types (`court contest --entry 14 …`, `mod mute --entry 14 --lift`).
  *
- * ⚠⚠ **Out of the fiction (A15).** Nothing in the world reads this
- * record: no belief, regard, renown or accountability row is derived from
- * it. And no row holds an address — those are `account_addresses`, which
- * no Api returns.
+ * ⚠⚠ **Out of the fiction (A15).** No belief, regard, renown or
+ * accountability row is derived from this record, and no row holds an
+ * address — those are `account_addresses`, which no Api returns. ⭐ One
+ * reader since the standing build (D16, the owner's ruling): the record is
+ * a beat source — a resolution, or an act answering a report, is a
+ * `resolve` beat naming the RESOLVER only (never the reporter, never the
+ * subject), so the law's schedule may pay a private seat's service. The
+ * beat writes no belief, regard, renown or trait.
  *
  * What a reader may see of a row is decided by its reader:
  * the public log projects seat, rule, node, act and duration and never
@@ -27,6 +31,9 @@ import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
 import type { ModerationAct, BanLevel, SanctionClass } from './Sanction';
+import { NarrativeApi } from '../../api/narrative';
+import type { BeatOccurrence, BeatSource } from '../narrative/Beat';
+import { TemplatePathPrefixes } from '../paths';
 
 /** What kind of entry a row is. */
 export type ModerationEventKind =
@@ -112,9 +119,15 @@ export interface ModerationEventFields {
    * null: back to the setting).
    */
   setting?: { key: string; from: string; to: string | null } | null;
+  /** The act the entry was made in (tropes D1), `''` for system work. */
+  actId?: string;
+  /** The act {@link actId} follows from, or null. */
+  causeId?: string | null;
+  /** Game-time SECONDS — the beat's clock (`at` is the moderation clock's milliseconds). */
+  gameAt?: number;
 }
 
-export default class ModerationEvent extends Document {
+export default class ModerationEvent extends Document implements BeatSource {
   static collectionName = Collections.ModerationEvents;
   static fieldMeta: FieldMeta = {
     n: { persistent: true },
@@ -141,6 +154,9 @@ export default class ModerationEvent extends Document {
     slowSeconds: { persistent: true },
     setting: { persistent: true },
     court: { persistent: true },
+    actId: { persistent: true },
+    causeId: { persistent: true },
+    gameAt: { persistent: true },
   };
 
   n = 0;
@@ -167,4 +183,45 @@ export default class ModerationEvent extends Document {
   slowSeconds: number | null = null;
   setting: { key: string; from: string; to: string | null } | null = null;
   court: { case: number; outcome: CourtOutcome } | null = null;
+  /** The act the entry was made in (tropes D1); `''` on rows written before the standing build. */
+  actId = '';
+  causeId: string | null = null;
+  /** Game-time seconds; 0 on rows written before the standing build. */
+  gameAt = 0;
+
+  /** ⭐ Saved: hand the matcher this row (D16) — it reads the stored copy. */
+  protected override afterSave(): void {
+    if (this.occurrences().length === 0) return;
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error('narrative: a row was not read', err));
+  }
+
+  /**
+   * ⭐ What this entry was, as a beat (D16): a `resolve` row, or an `act`
+   * row answering a report, made from a seat, is one `resolve` — its
+   * resolver, the entry, the seat's organization and the node it landed at.
+   * No reporter, no subject (no read ever returns the reporter). Only a
+   * saved row is read (`afterSave`); nothing looks back at a `resolve`.
+   */
+  occurrences(): BeatOccurrence[] {
+    const answers = this.kind === 'resolve' || (this.kind === 'act' && this.refers !== null);
+    // A seat at an organization (never automod's check or the court) — the seat ref's own field.
+    const organization = (this.seat as { organization?: string } | null)?.organization ?? null;
+    if (!answers || !organization || !this.actorPlayerId) return [];
+    const resolver = this.actorPlayerId.startsWith('/')
+      ? this.actorPlayerId
+      : `${TemplatePathPrefixes.avatar}${this.actorPlayerId}`;
+    return [
+      Object.freeze({
+        beat: 'resolve',
+        roles: Object.freeze({ resolver }),
+        params: Object.freeze({ entry: this.n, seat: organization, node: this.node ?? 'realm' }),
+        witnesses: [],
+        actId: this.actId,
+        causeId: this.causeId,
+        at: this.gameAt,
+        where: null,
+        durable: true,
+      }),
+    ];
+  }
 }

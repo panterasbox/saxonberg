@@ -81,8 +81,9 @@ interface CurrencyRecord {
 ⭐ **The hundredth (D14, power-utility W0).** Every ledger amount is integer
 **minor units — hundredths of a zorkmid**; `minorPerUnit` is a scale within
 the one currency (its own unnamed subunit), never a rate to another. An
-**authored or typed amount is whole zorkmids** and converts once, at its
-reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
+**authored or typed amount is in zorkmids** — to the hundredth, never
+floored (`--ask 2.5` lists at 2.5; the zorkmid rebalance, standing W11) —
+and converts once, at its reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
 already holds minor. `Money.render()` shows a fraction only
 when there is one — *3 zorkmids*, *2.06 zorkmids*; `Money.renderSign()`
 (`Currency.renderSign`) writes the same amount by the record's `sign` —

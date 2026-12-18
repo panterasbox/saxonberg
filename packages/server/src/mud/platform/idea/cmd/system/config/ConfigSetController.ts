@@ -8,6 +8,10 @@
  * `reserve set`): a political dial is set through the office that answers
  * for it, and lands in that officer's chronicle.
  *
+ * ⭐ A key a law of the Compact sets is refused before anything else
+ * (`set-by-law`, naming the provision — standing plan D3): the law is the
+ * record of truth and the settings row its projection.
+ *
  * A value a shaped key does not take (a whole number, within bounds) is
  * refused by the write (`config-bad-value`); a key with its own row
  * (`config-set-<key>`) says what its value now means.
@@ -38,6 +42,9 @@ export default class ConfigSetController extends ConfigControllerBase {
     // A value the key does not take is the write's refusal, worded by its
     // row (archive D15).
     if (!wrote.ok && wrote.reason === "config-bad-value") return this.refuse(context, wrote);
+    // A key the law sets is refused naming its provision (`set-by-law`,
+    // standing plan D3) — it changes only by a new version of the law.
+    if (!wrote.ok && (wrote.reason === "set-by-law" || wrote.reason === "law-range")) return this.refuse(context, wrote);
     if (!wrote.ok) {
       const detail =
         wrote.reason === "wrong-seat"

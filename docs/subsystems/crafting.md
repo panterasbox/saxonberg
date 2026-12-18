@@ -1267,7 +1267,7 @@ shaker, mixing-glass, muddler, bar-spoon, strainer, juicer, tap, ice-bin,
 water-tap, basin, glass-rack, house-tablet, tip-jar, the nine pool
 glasses + the juice bottle; `src/thing/{IceBin,Tap}.ts` — hospitality is
 a capability pack since libations); the venue's own rows sit in
-`saxonberg-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
+`panterasbox-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
 tv, remote) and `agent/` (dave, mara). **The `Bar` populates NO bottle**
 — the rail is stocked by Mara's `restocks` brain buying at the
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).

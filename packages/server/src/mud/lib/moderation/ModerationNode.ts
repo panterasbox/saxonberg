@@ -9,22 +9,31 @@
  * | `realm` | everywhere — the Constabulary's reach |
  * | `place:<path>` | a place, and every place beneath it in the path tree |
  * | `channel:<subject id>` | one persistent channel |
+ * | `channels:<path>` | every channel whose subject path is at or beneath `<path>` |
  * | `relay:<service>:<channel key>` | one relayed stream chat (Twitch, …) |
  *
  * One coverage rule, {@link ModerationNode.covers}: the realm covers
- * everything, a place covers itself and its sub-paths, a channel or a relay
- * covers only itself. It is the only coverage rule in the subsystem — a
- * sanction's reach, a seat's reach and a node mode all ask it.
+ * everything, a place covers itself and its sub-paths, `channels:` covers
+ * the channels beneath its path, a channel or a relay covers only itself.
+ * It is the only coverage rule in the subsystem — a sanction's reach, a
+ * seat's reach and a node mode all ask it.
+ *
+ * ⭐ `channels:` is a REACH (standing plan D41): what a seat whose
+ * organization holds title over an extent reaches among channels — the
+ * Post's under `/world/saxonberg/post/channels`, the floor's under
+ * `/compact/legislature/floor`. A line never lands on it: an act's node is
+ * always the one channel the line was said in.
  *
  * ⚠ Not `Extent` (that is title) and not `Scope` (reactions, MQL and the
  * sandbox all use that word). Module category: a named value object.
  */
 
 /** The four kinds of node. */
-export type ModerationNodeKind = 'realm' | 'place' | 'channel' | 'relay';
+export type ModerationNodeKind = 'realm' | 'place' | 'channel' | 'channels' | 'relay';
 
 const PLACE_RE = /^place:(\/[^\s]*)$/;
 const CHANNEL_RE = /^channel:([^\s:]+)$/;
+const CHANNELS_RE = /^channels:(\/[^\s:]*)$/;
 const RELAY_RE = /^relay:([a-z]+):([^\s]+)$/;
 
 export class ModerationNode {
@@ -60,13 +69,23 @@ export class ModerationNode {
       this._rest = k.slice('channel:'.length);
       return;
     }
+    const channels = CHANNELS_RE.exec(k);
+    if (channels) {
+      const path = channels[1]!.length > 1 ? channels[1]!.replace(/\/+$/, '') : channels[1]!;
+      this._key = `channels:${path}`;
+      this._kind = 'channels';
+      this._rest = path;
+      return;
+    }
     if (RELAY_RE.test(k)) {
       this._key = k;
       this._kind = 'relay';
       this._rest = k.slice('relay:'.length);
       return;
     }
-    throw new Error(`ModerationNode: '${k}' is not a node key (realm · place:<path> · channel:<id> · relay:<service>:<key>)`);
+    throw new Error(
+      `ModerationNode: '${k}' is not a node key (realm · place:<path> · channel:<id> · channels:<path> · relay:<service>:<key>)`,
+    );
   }
 
   /** The stored form — what a record row carries in `node`. */
@@ -85,9 +104,10 @@ export class ModerationNode {
 
   /**
    * ⭐ Does this node cover `other`? The realm covers every node; a place
-   * covers itself and every place whose path is beneath it; a channel and a
-   * relay cover only themselves. A place never covers a channel — a channel
-   * is not anywhere in the path tree.
+   * covers itself and every place whose path is beneath it; `channels:`
+   * covers itself and every channel whose subject path is at or beneath its
+   * path; a channel and a relay cover only themselves. A place never covers
+   * a channel — a channel is not anywhere in the place tree.
    */
   covers(other: ModerationNode): boolean {
     switch (this._kind) {
@@ -95,6 +115,12 @@ export class ModerationNode {
         return true;
       case 'place': {
         if (other._kind !== 'place') return false;
+        if (this._rest === '/') return true;
+        return other._rest === this._rest || other._rest.startsWith(`${this._rest}/`);
+      }
+      case 'channels': {
+        if (other._kind === 'channels') return other._key === this._key;
+        if (other._kind !== 'channel' || !other._rest.startsWith('/')) return false;
         if (this._rest === '/') return true;
         return other._rest === this._rest || other._rest.startsWith(`${this._rest}/`);
       }
@@ -123,6 +149,8 @@ export class ModerationNode {
       }
       case 'channel':
         return `a channel`;
+      case 'channels':
+        return `the channels`;
       case 'relay': {
         const service = this._rest.slice(0, this._rest.indexOf(':'));
         return `${service.charAt(0).toUpperCase()}${service.slice(1)} chat`;

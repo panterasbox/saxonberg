@@ -20,6 +20,8 @@ import { DocumentApi } from '../../../api/document';
 import { NarrativeApi } from '../../../api/narrative';
 import { ExecutionContextApi, FrameKind } from '../../../api/execution-context';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { StandingApi } from '../../../api/standing';
+import ModerationEvent from '../../moderation/ModerationEvent';
 import { SingletonMixin } from '../../stuff/Singleton';
 import { TemplatePaths } from '../../paths';
 
@@ -77,7 +79,7 @@ const P = '/platform/agent/Avatar/wren';
  */
 const ROW = TemplatePaths.primaryAvatar;
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 60; i++) await new Promise((r) => setTimeout(r, 5));
 };
 
 function trope(key: string, data: Record<string, unknown>): void {
@@ -285,6 +287,64 @@ describe('the trope matcher (tropes D13–D19)', () => {
         }),
       ),
     ).rejects.toThrow(/denied/);
+  });
+
+  it('⭐ the moderation record is a beat source (standing D16): a resolution closes Keeping the Peace and hands the match to the law', async () => {
+    trope('keeping-the-peace', {
+      title: 'Keeping the Peace',
+      cast: { resolver: { is: 'person' } },
+      plot: [{ beat: 'resolve', roles: { resolver: 'resolver' } }],
+    });
+    const paid = vi.spyOn(StandingApi, 'tropeMatched').mockResolvedValue(1);
+    makeStuffAtPath(() => new Person(), P, P);
+    const row = new ModerationEvent();
+    Object.assign(row, {
+      n: 9,
+      kind: 'resolve',
+      refers: 4,
+      resolution: 'dismiss',
+      subjectKey: 'account:someone',
+      node: 'channel:help',
+      seat: { organization: '/test/post/idea/post', position: 'moderator', label: 'the Post' },
+      actorPlayerId: 'wren',
+      actId: 'cmd-resolve',
+      gameAt: 500,
+    });
+    // The beat names the resolver alone — never the subject, never the reporter.
+    expect(row.occurrences()).toEqual([
+      expect.objectContaining({
+        beat: 'resolve',
+        roles: { resolver: P },
+        params: { entry: 9, seat: '/test/post/idea/post', node: 'channel:help' },
+        actId: 'cmd-resolve',
+        at: 500,
+      }),
+    ]);
+    await row.save();
+    await settle();
+    expect(paid).toHaveBeenCalledTimes(1);
+    expect(paid.mock.calls[0]![0]).toMatchObject({
+      key: 'keeping-the-peace',
+      beat: 'resolve',
+      binding: { resolver: P },
+      factor: 1,
+      actId: 'cmd-resolve',
+    });
+    expect(paid.mock.calls[0]![0].digest).toMatch(/^[0-9a-f]{16}$/);
+    // An automod entry, a report and a flag are no beat.
+    const automod = Object.assign(new ModerationEvent(), { kind: 'resolve', refers: 4, seat: { automod: 'flood' }, actorPlayerId: 'wren' });
+    const report = Object.assign(new ModerationEvent(), { kind: 'report', seat: null, actorPlayerId: 'wren' });
+    const unanswered = Object.assign(new ModerationEvent(), { kind: 'act', refers: null, actorPlayerId: 'wren', seat: { organization: '/compact/constabulary', position: 'constable', label: 'x' } });
+    expect([...automod.occurrences(), ...report.occurrences(), ...unanswered.occurrences()]).toEqual([]);
+  });
+
+  it('⭐ a trope\'s digest is its version: cast, plot and repetition move it; its writes and telling do not', () => {
+    const parse = (data: Record<string, unknown>) => NarrativeApi.tropes().parse({ key: 'k', ...data }, '/morality/tropes/k');
+    const base = parse(SEEING_IT_THROUGH);
+    expect(parse({ ...SEEING_IT_THROUGH, writes: [{ to: 'worker', trait: 'patience', valence: 5 }] }).digest()).toBe(base.digest());
+    expect(parse({ ...SEEING_IT_THROUGH, telling: { text: 'Another telling.' } }).digest()).toBe(base.digest());
+    expect(parse({ ...SEEING_IT_THROUGH, repeat: { window: 2592000, falloff: 0.7 } }).digest()).not.toBe(base.digest());
+    expect(parse({ ...SEEING_IT_THROUGH, cast: { worker: {} } }).digest()).not.toBe(base.digest());
   });
 
   it('the trait door admits only the matcher', async () => {

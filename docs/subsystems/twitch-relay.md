@@ -41,7 +41,7 @@ discovered at runtime and held only in memory:
 - A player is dropped from every channel on **logout**, so a channel's
   EventSub subscription is torn down once nobody in-game is listening.
 
-The only durable Twitch state in the system is the per-user `TwitchProfile`
+The only durable Twitch state in the system is the per-user Twitch `AccountLink`
 (OAuth identity + tokens) the auth spine already owns.
 
 ## The layers and the dependency direction
@@ -85,8 +85,8 @@ demand through a re-consent flow this build adds:
   `GET /auth/twitch/reauth?scope=<allowed>` re-runs OAuth for the current
   user with an **incremental** scope set (identity + already-granted +
   requested) and writes the broadened token back to the **existing**
-  `TwitchProfile` via the same `handleProviderLink` upsert (a same-user
-  re-consent returns `already-linked`, which is success). `TwitchProfile.
+  Twitch link via the same `handleProviderLink` write (a same-user
+  re-consent returns `already-linked`, which is success). `AccountLink.
   hasScope` reads the result.
 - **Reader account** — a single operator Twitch identity (env
   `TWITCH_READER_USER_ID`) holds `user:read:chat`; its id is the `user_id`
@@ -153,7 +153,7 @@ configured" and nothing subscribes.
 
 ## Related
 
-- [connection.md](./connection.md) — the Twitch OAuth spine + `TwitchProfile`
+- [connection.md](./connection.md) — the Twitch OAuth spine + `AccountLink`
 - [chat.md](./chat.md) — the in-world `Channel` surface this deliberately is *not*
 - [messaging.md](./messaging.md) — the `onMessage` chokepoint the relay reuses
 - [belief.md](./belief.md) — the viewer-aware naming the recognition seam would consume

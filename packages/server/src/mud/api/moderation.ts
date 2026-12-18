@@ -418,6 +418,34 @@ export interface CourtEntry {
   change?: { lift?: true; until?: number | null; class?: SanctionClass; level?: BanLevel } | null;
 }
 
+/**
+ * Whether a resolving entry has become final (standing D14): it `stands`,
+ * it was `lifted`, or it is `pending` — a hold still in force.
+ */
+export type Finality = 'stands' | 'lifted' | 'pending';
+
+/**
+ * How a resolving entry stood (standing W9 — moderation pay's receipt):
+ * a hold that ended with no case over it (`unchallenged`); the court's
+ * outcome on a case (`pleaded` · `upheld` · `varied` · `lapsed`); a report
+ * answered without an act (`dismissed` · `false-positive` · `released`), a
+ * node's `mode`, or an act that stood `at-once` (a delete, an eject, a
+ * sentence); else `lifted` or still `pending`. Never who, never why.
+ */
+export type HowStood =
+  | 'unchallenged'
+  | 'pleaded'
+  | 'upheld'
+  | 'varied'
+  | 'lapsed'
+  | 'dismissed'
+  | 'false-positive'
+  | 'released'
+  | 'mode'
+  | 'at-once'
+  | 'lifted'
+  | 'pending';
+
 /** A court entry recorded: its entry number, and the act as it now stands. */
 export interface CourtEntered {
   entry: number;
@@ -834,6 +862,31 @@ export class ModerationApi {
   @CallSecurity(FromCourtLogic)
   public static enterCourt(entry: number, outcome: CourtEntry): Promise<CourtEntered> {
     return logic().enterCourt(entry, outcome);
+  }
+
+  /**
+   * ⭐ Whether each resolving entry has become final (standing D14) — a
+   * derived read of the record and the court's outcomes at the moderation
+   * clock: a hold that ended unchallenged, or a case pleaded, upheld,
+   * varied or lapsed, `stands`; a lifted act is `lifted`; a hold still in
+   * force is `pending`. The standing ledger's reconcile-on-read is its one
+   * reader.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static finalityOf(entries: readonly number[]): Promise<Record<number, Finality>> {
+    return logic().finalityOf(entries);
+  }
+
+  /**
+   * How each resolving entry stood (standing W9) — the same derived read
+   * as {@link ModerationApi.finalityOf}, told by kind: a hold that ended
+   * unchallenged, the court's outcome, a dismissal and the rest. Counts
+   * are all a reader makes of it; moderation pay's receipt is its one
+   * reader.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static howStoodOf(entries: readonly number[]): Promise<Record<number, HowStood>> {
+    return logic().howStoodOf(entries);
   }
 
   /** `10m` · `2h` · `7d` · `2w` → ms; `permanent`; null when it is not a length. */

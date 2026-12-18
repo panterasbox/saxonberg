@@ -22,7 +22,6 @@ import {
   type BodyRoll,
   type BodyRuleData,
   type BodySeat,
-  type BodyWeighs,
 } from '../../../lib/governance/Body';
 import { CHAMBER_OF_STOCK, type Stock } from '../../../lib/standing/InfluenceStanding';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
@@ -37,7 +36,15 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'houses', 'passes', 'rule', 'executive', 'attests', 'laws', 'crawl']);
 
 /** The keys a house may hold. */
-const HOUSE_KEYS: ReadonlySet<string> = new Set(['key', 'name', 'short', 'roll', 'weighs', 'seat']);
+const HOUSE_KEYS: ReadonlySet<string> = new Set(['key', 'name', 'short', 'roll', 'counts', 'seat']);
+
+/**
+ * A citation of the provision a house counts by (`votes-act/4.1`): a law's
+ * leaf, a slash, a provision id. That it names a counting method — and one
+ * the roll can count — is asked where the law is read, when the floor reads
+ * the body (D35).
+ */
+const CITATION = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/;
 
 export default class BodyCatalogue extends DocumentCatalogue<Body> {
   /**
@@ -100,10 +107,10 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     const short = typeof h.short === 'string' && h.short.trim() !== '' ? h.short.trim() : bodyName;
     if (name === null || short === null) bad(`${where}: a body of several houses names each (name, short)`);
     const roll = this.roll(h.roll, where, bad);
-    const weighs = (h.weighs ?? (roll.kind === 'stock' ? 'standing' : 'heads')) as BodyWeighs;
-    if (weighs !== 'standing' && weighs !== 'heads') bad(`${where}: weighs is standing or heads`);
-    if (weighs === 'standing' && roll.kind !== 'stock') bad(`${where}: only a stock's roll weighs by standing (a seat's or a group's weighs by heads)`);
-    return { key, name: name as string, short: short as string, roll, weighs, seat: this.seat(h.seat, where, bad) };
+    // ⭐ D35: every house cites the provision it counts by — no default.
+    const counts = typeof h.counts === 'string' ? h.counts.trim() : '';
+    if (!CITATION.test(counts)) bad(`${where}: counts must cite the provision it counts by (votes-act/4.4)`);
+    return { key, name: name as string, short: short as string, roll, counts, seat: this.seat(h.seat, where, bad) };
   }
 
   /**

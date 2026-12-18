@@ -1,0 +1,22 @@
+# lounge — application settings shipped by the panterasbox-lounge pack (the
+# `settings` kind: merge-missing — a key the app_settings singleton lacks
+# is merged in; a value the operator changed via `config` is never touched).
+settings:
+  # Where a brand-new avatar's startLocation is stamped at mint time. The
+  # lounge owns the landing, so the lounge ships the key (the platform
+  # deliberately does not: first-merged wins, and the platform installs
+  # first).
+  - key: defaultStartLocation
+    value: /world/lounge/idea/warren
+  # ⭐ The born-with TPA floor (eternal-city plan D12): every traveller is
+  # born knowing the lounge's terminal, so a fresh player can always ride
+  # home. The realm's backstop is the lounge's to state; test-fixtures'
+  # copy is gone (one merge-missing key in two packs is won by whichever
+  # installs first, and the lounge always precedes test-fixtures).
+  - key: fasttravel.bornWithNodes
+    value: /world/lounge/thing/terminal
+  # The game's own name (Saxonberg is the platform; this deployment's game
+  # is Pantera's Box). The lounge reads "The <game.name> Lounge" from it.
+  # The deployment's world pack ships it, as it ships the landing.
+  - key: game.name
+    value: Pantera's Box

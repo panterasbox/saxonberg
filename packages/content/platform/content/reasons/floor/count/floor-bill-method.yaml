@@ -1,0 +1,9 @@
+# `bill <n>` — a house's counting method, cited (the requirements'
+# transcript: *Labor House (Votes Act 4.1 — by standing and by head)*).
+facts:
+  houseName: text
+  law: text
+  provision: text
+  kind: text
+says: "  {{ houseName }} ({{ law }} {{ provision }} — {% if kind == 'double-majority' %}by standing and by head{% elsif kind == 'heads' %}by head{% else %}by standing{% endif %})"
+topic: system

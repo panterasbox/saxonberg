@@ -57,7 +57,7 @@ articles:
           members.
         cites: [model-guild-charter/1]
         enforcement: wall
-        deliberation: [the guild row's hiredBy — the Constabulary's constables, Pantera's Box Studios' show moderators, the Saxonberg Post's moderators]
+        deliberation: [the guild row's hiredBy — the Constabulary's constables, the Saxonberg Post's moderators, the Sergeant at Arms' floor deputies]
       - id: "2"
         text: >-
           Its head is the Guild Master, elected by its members. Until the first

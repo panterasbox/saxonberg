@@ -6,7 +6,7 @@
  *    a `Script` AST (no error), and round-trips through `format()`
  *    idempotently (so the bar's authored recipe-/coroutine-scripts are
  *    real source the CMS can show + edit, not opaque content);
- *  - **the `saxonberg-lounge` pack installs them** into the path-addressed
+ *  - **the `panterasbox-lounge` pack installs them** into the path-addressed
  *    store at `/world/lounge/msh/<name>` (the `msh` document kind),
  *    idempotently — a second install is all-zero (the live-content wire);
  *  - **the engine runs those shapes paced over the real bus** — a
@@ -54,11 +54,11 @@ import {
 import type { EnvelopeTemplate } from "@saxonberg/types";
 import { TestHarnessApi } from "../../../api/test-harness";
 
-// The authored exemplars live in the `saxonberg-lounge` content pack
+// The authored exemplars live in the `panterasbox-lounge` content pack
 // (`content/msh/*.msh`), not in the kernel tree.
 const SCRIPTS_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
-  "../../../../../../content/saxonberg-lounge/content/msh",
+  "../../../../../../content/panterasbox-lounge/content/msh",
 );
 const DEMO_SCRIPTS = ["martini", "daiquiri", "last-call"];
 
@@ -138,7 +138,7 @@ describe("authored demo scripts are valid language", () => {
 
 /* ───────────── the lounge pack installs them live ───────────── */
 
-describe("the saxonberg-lounge pack installs the authored scripts", () => {
+describe("the panterasbox-lounge pack installs the authored scripts", () => {
   beforeEach(() => {
     stubPersist();
     quietConsole();
@@ -149,7 +149,7 @@ describe("the saxonberg-lounge pack installs the authored scripts", () => {
   });
 
   it("installs each .msh at /world/lounge/msh/<name>, idempotently", async () => {
-    const root = writePack("saxonberg-lounge", [], { root: "/world/lounge" });
+    const root = writePack("panterasbox-lounge", [], { root: "/world/lounge" });
     for (const name of DEMO_SCRIPTS) writeScriptFile(root, name, readDemo(name));
 
     const [first] = await PackApi.install([root]);
@@ -162,7 +162,7 @@ describe("the saxonberg-lounge pack installs the authored scripts", () => {
     expect(rows).toHaveLength(DEMO_SCRIPTS.length);
     const martini = rows.find((r) => r.path === "/world/lounge/msh/martini")!;
     expect(martini.owner).toBe("/world/lounge");
-    expect(martini.sourcePack).toBe("saxonberg-lounge");
+    expect(martini.sourcePack).toBe("panterasbox-lounge");
     expect((martini.data as { source: string }).source).toBe(readDemo("martini"));
 
     // A second install writes nothing (three-way: same / same).
