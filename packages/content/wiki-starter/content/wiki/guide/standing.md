@@ -7,8 +7,6 @@ tags:
 related:
 - guide:you-and-your-character
 - guide:the-floor
-- guide:linking-your-accounts
-- guide:who-you-become
 ---
 # Standing — Play, Make and Fund {#standing}
 
@@ -27,7 +25,7 @@ Play is **consumer standing**, and it's read from how you take part. Nobody awar
 - **Membership.** Your account's first arrival pays a little Play, once. It never fades.
 - **Milestones.** The first time your account walks into certain places (the law names them), you're paid once for
   each.
-- **Conduct.** The community's readings of deeds (see [[guide:who-you-become|Who you become]]) include some the law
+- **Conduct.** The community's readings of deeds include some the law
   pays for: keeping your word, helping a stranger, seeing hard work through, getting to know someone, settling a
   dispute. Each pays up to a weekly cap, and all of them together pay up to an overall cap each week.
 - **Debt.** A few readings record a **debt** instead: breaking your word, a slight. You're told once. Play you earn
@@ -45,7 +43,7 @@ Make is **labor standing**, paid to people who work for the realm or the game.
 - **Draw as content author.** Each week, the places, things and pages you wrote earn Make for being **played**: so
   much for each stretch of play by another player that touched your work. Your own play in your own work earns
   nothing, and nor does conversation. Authorship of the game's packs is read from their history, so contributors who
-  link a GitLab account (see [[guide:linking-your-accounts|Linking your accounts]]) are credited for what they wrote.
+  link a GitLab account are credited for what they wrote.
 - **Draw as developer.** Code that carries out a clause of the law, checked by a passing test, earns Make each time
   play runs it.
 - **Moderation pay.** A moderator whose report is resolved earns Make for it, but only once the resolution
