@@ -17,7 +17,7 @@ enactment:
     - docs/subsystems/votes.md
     - docs/slates/society/separation-of-powers-slate.md § 7u, § 7v
     - MR !774
-    - docs/requirements/standing-make-play-requirements.md (2026-12-16) — art. 4 codified, art. 5
+    - MR !890 (2026-12-16) — art. 4 codified, art. 5
 articles:
   - id: '0'
     title: Institutions

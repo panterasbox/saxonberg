@@ -26,7 +26,7 @@ enactment:
     - docs/subsystems/standing-ledger.md
     - docs/slates/society/labor-standing-slate.md § 9c
     - docs/slates/society/standing-mint-slate.md Part 14
-    - docs/requirements/standing-make-play-requirements.md (2026-12-16)
+    - MR !890 (2026-12-16)
     - "OWED — the constitution's clarification: a chamber's measure is part of its method (open)"
 articles:
   - id: "0"
