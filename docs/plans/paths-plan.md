@@ -811,6 +811,12 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   level (a roll never holds its own pen); a membership `Position` gains `roll:` (the guild's). Also took the
   transcript's two subject lines (`subject-made-home`, `subject-not-found`) and the `--allow` line. Surprise: W2's
   `fileHire → setReadersFor` breaks test-fixtures' `stall.test.ts` (no access registry in that suite) — not fixed here.
+- **W3b ✅ (1eedc50bc9)** — kept records refuse the plain `delete` (`document-kept`); a fifth kept door
+  `DocumentApi.deleteKept(kind, path)` gated by `KEPT_CALLERS` (no new Api), and `GroupLogic`'s `disband`/`rename`
+  strike through it. `stall.test.ts` lacked W2's `installKeptFake` (a suite cause, not a `fileHire` ordering defect);
+  the fake gains `deleteKept`. Rulings (3)/(4): `house applications` rows read ` 4. Bob — member — waiting` (the
+  position's noun, so the guild reads `member`; head line kept); the applied notice ends `house application <n> at
+  <org-key>` (the org path's leaf, which `at`'s name resolver takes).
 
 **W4 — words a pack ships.** *Implements S7.*
 1. Drop `unique: true` from the three kinds; `PackLogic`'s install-set check and `DocumentLogic.ts:496` follow the
