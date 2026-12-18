@@ -1126,6 +1126,10 @@ owner's reason: *"it's actually a little uncanny now with LLMs what we could do 
 responsible like how do we feel about actually exploiting players' loneliness."* Romance with NPCs, if it ever comes,
 needs its own responsible design, and the bar is not where to find it by accident. Hilka's *"never anyone from the bar"*
 says it in character.
+- **Flirting is not romance** (the owner: *"that doesn't preclude any of the staff from flirting with you or having
+  those character traits"*). A flirt is a personality, written and played like any other, and it can be part of a
+  bartender's style. What the staff never do is open a romance with a player.
+
 
 **Paying** **[DECIDED — the owner: "yes this is right"]**:
 - **The house card retires.** Its authority was always the seat (a card off a counter already pays for nobody).
@@ -1152,7 +1156,7 @@ says it in character.
 5. **One telling object each**, the thing a regular learns to read: Dave's watch, Hilka's clipboard.
 6. **What they carry is what you see up close**, so the inventory is honest.
 
-**Hilka's things** *(proposed)*:
+**Hilka's things** **[the owner: "hilka's things are otherwise fine"]**:
 - a paper clipboard of tally sheets and a pencil. She counts on paper first and then enters it on the tablet, because
   she trusts a count she made herself;
 - the bar's key ring;
@@ -1161,7 +1165,7 @@ says it in character.
 - her grandmother's iron braid ring;
 - off shift, a soapstone carving and a small knife.
 
-**Her clothes** *(proposed)*:
+**Her clothes** **[accepted with her things]**:
 - **work:** a dark wool waistcoat over a rolled-sleeve linen shirt, a heavy leather apron and hold boots;
 - **off shift:** a long hold-cut wool coat in earth tones, fastened with a family buckle.
 
