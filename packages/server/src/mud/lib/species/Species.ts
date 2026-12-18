@@ -748,7 +748,9 @@ export default class Species extends SingletonMixin(
     const marks = this.getMarks().map((m) => m.words);
     if (marks.length > 0) facts.marks = marks.join('; ');
     Object.assign(facts, subject.facts);
-    return { ...subject, facts };
+    // Drawn and titled under the name people call it (*wolf*), never its
+    // hidden-kind phrase (*something*).
+    return { ...subject, ...(called ? { title: called } : {}), facts };
   }
 
   public setCommonNames(value: string[]): void {

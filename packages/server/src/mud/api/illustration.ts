@@ -23,6 +23,8 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi, type ApiNeed } from './security';
 import { IllustrationLogic } from '../platform/idea/api/IllustrationLogic';
+import PenCatalogue from '../platform/idea/catalogue/PenCatalogue';
+import IllustrationCatalogue from '../platform/idea/catalogue/IllustrationCatalogue';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { CallSecurity } from '../lib/security/decorators';
 import type { Pen } from '../lib/media/Pen';
@@ -61,6 +63,9 @@ const COMMISSIONERS = SecurityPolicies.AnyOf(
 );
 
 const LOGIC_PATH = '/platform/idea/api/illustration';
+/** The two catalogues this Api's reads stand on — rowless, reached by their paths (the logic's own). */
+const PEN_CATALOGUE = '/platform/idea/catalogue/PenCatalogue';
+const IMAGE_CATALOGUE = '/platform/idea/catalogue/IllustrationCatalogue';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/IllustrationLogic', import.meta.url));
 
 /** Resolve the HMR-able IllustrationLogic singleton (sync). */
@@ -83,7 +88,13 @@ export class IllustrationApi {
    * async static), so the logic reads them synchronously. `Visible`
    * imports this Api, so it is decorated before the boot stands needs.
    */
-  static readonly needs: readonly ApiNeed[] = [() => logic().standPens(), () => logic().standImages()];
+  static readonly needs: readonly ApiNeed[] = [
+    // ⚠ The catalogues themselves, not a gated logic method: the boot stands
+    // needs from outside this class (`StuffApi.ready`), so a method gated to
+    // this Api refuses it and the world does not start (the images drive).
+    () => StuffApi.singletonSync(PEN_CATALOGUE, () => new PenCatalogue()).ensureAll(),
+    () => StuffApi.singletonSync(IMAGE_CATALOGUE, () => new IllustrationCatalogue()).ensureAll(),
+  ];
 
   /**
    * Every pen, retired ones included, in the order `illustrate pens` lists
