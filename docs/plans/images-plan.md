@@ -671,11 +671,40 @@ page. Then the real commission with the owner.
 | W2 | 2026-12-17 22:26 | 2026-12-17 23:19 | commission, drafts, approve, spend on placeholders |
 | W3 | 12-18 00:00 | 00:43 | parallel with W4 |
 | W4 | 12-18 00:04 | 00:40 | parallel with W3 |
-| W5 — drive, walk | | | |
+| W5 — drive, walk | 12-18 01:00 | 03:40 | drive 16/16, walk 11/11, B2 all steps |
 | suite + MR | | | |
 | review | | | |
 | finalize | | | |
 
 ## Drive record
 
-*(appended at build time)*
+**2026-12-18, at d7c43010eb (final source): blocking drive 16/16 requirement steps, walk 11/11 stations — green.**
+`packages/wire/tests/images.dirty.wire.test.ts`, fresh `reset:db`, WIRE_PORT 2014, placeholders only (no provider key, no
+spend), `IMAGE_PLACEHOLDER_REFUSES="John James Audubon"`, a throwaway `TOKEN_ENC_KEY` in the run's env (build-1's `.env`
+has none). Final run 4m01 incl. the step-15 restart. Runs: 1 never booted (defect 1) · 2 no token key · 3 7/16 · 4 13/16 ·
+5 16/16 · 6 an unrelated 30-min boot hang · 7 16/16. **No soak drive** — no span steps.
+
+**B2 — every step broken once** (`IMAGES_B2`, batched, fresh DB each): A 1–3 · B 4, 14 · C 5 · D 6–13 · E 15–16; each went
+red for its own reason.
+
+**Walk** (`e2e/tests/images-walk.spec.ts`, 17 s green): lineage strip · commission from the card · drafts grid ·
+before/after · in context · approve from the card · the tooltip's line · the tooltip click → Pilot's card · the set grid
+→ the lambret card · a wiki species page's plate, line and click (troll) · the char-gen picker's plates with lines.
+
+**Defects found and fixed:** the boot refused `IllustrationApi.needs` (gated logic called from outside — the needs now
+stand the catalogues directly); *Pilot — no image of his own yet*; his/her from an organism's sex; a kind titled by its
+common name (label, set, commission); a named row's own name before its path leaf; *In context* beside unhung drafts; the
+card's wall text from the label's first line (a7e0468160, deabddf1bb).
+
+**Staging that differs from the plan:** the scaffold's porter is Hobb, a named Cast (the *yet* form); the transcript's role
+line is driven on a cloned stand-in (an Extra). Pilot is not kept across the restart (a clone); he is cloned back and his
+label, drafts, history and hung image read back identical. The walk uses the troll page and the human/orc/troll picker
+plates (the three renamed plates 404 until the bucket copy, R8).
+
+**Pre-existing, outside scope:** a restart crash restoring Terminus's cash-and-carry (`setThermalClockStamp(-1.394)`,
+intermittent); a 30-min wire boot hang in EmploymentLogic's house-card dealing; `GrammarApi.pronoun` ignores an organism's
+sex; a React DOM-nesting warning in MmlRenderer's wiki table.
+
+**For the owner (perceived, not in the requirements):** a second `illustrate pilot` opens a new card beside the pinned
+one; *from the troll plate (school of the Deco portrait set)*; a hung subject lists no drafts (a later draft shows only as
+*not chosen*); a species' prompt facts include *body: something* and *bands.; place*.
