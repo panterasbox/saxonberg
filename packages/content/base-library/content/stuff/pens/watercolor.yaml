@@ -1,0 +1,29 @@
+# The first plates' pen, retired (image-provenance-slate § 6: "school of
+# children's storybook watercolor, June 2026, retired 2026-12-11"). Its
+# style, rules, model and quality are what the offline tool drew them with
+# (src/tools/illustrate.ts: STYLE, AVOID, gpt-image-1, medium). It keeps its
+# history and draws nothing new. ⚠ The statement is a DRAFT for the owner
+# (images plan G6).
+name: storybook watercolor
+grade: school of
+author: children's storybook watercolor
+style: >-
+  Children's storybook illustration in the style of Beatrix Potter and E.H.
+  Shepard. Delicate naturalist watercolor over a fine, sparing pen-and-ink
+  line. Soft painterly edges, visible cold-press watercolor paper grain,
+  gentle soft daylight, no harsh shadows. Muted desaturated earthy palette:
+  sage and moss green, dusty brown, ochre, faded slate-blue, warm grey, soft
+  terracotta, cream paper white. Warm, old-fashioned, gentle, all-ages.
+rules:
+  - >-
+    No photorealism, no 3D render, no CGI, no harsh or dramatic shadows, no
+    neon or saturated color, no thick black outlines, no digital airbrush
+    gloss, no text, letters, or watermarks.
+model: gpt-image-1
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: medium
+statement: >-
+  The first plates, June 2026 — retired 2026-12-11, when the alpha set was
+  redrawn to match the Civic interface.
+draws: retired
+retired: true

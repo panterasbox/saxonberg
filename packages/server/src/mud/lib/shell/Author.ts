@@ -204,6 +204,11 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // CMS routes (title; a `.ts` also asks for the wizard axis).
         'platform/cmd/author/cms.yaml',
         'platform/cmd/author/studio.yaml',
+        // ⭐ Images (go-live #5): reading a label, a set, the pens and the
+        // spend line is anyone's; `commission` and `approve` are the Prime
+        // Minister's seat's, asked by IllustrationLogic at the act — never
+        // by the verb's affordance.
+        'platform/cmd/author/illustrate.yaml',
       ],
       peers: [],
       environment: [],

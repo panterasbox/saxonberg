@@ -1,0 +1,30 @@
+# The lounge and Dave's Bar's pen for their people (image-provenance-slate
+# §§ 9, 13 — an individual's portrait belongs to its home): the Deco poster
+# register of the 2026-12-11 alpha set, its words as media.md § Generation
+# records them. ⚠ The statement is a DRAFT for the owner (images plan G6).
+name: Art Deco (poster)
+grade: school of
+author: Art Deco
+style: >-
+  Art Deco poster: bold simplified shapes, clean geometric contours,
+  airbrushed gradients, a monumental neoclassical Deco backdrop. The
+  palette: ultramarine and lapis, brass and gold, verdigris and malachite,
+  terracotta and ochre, a little crimson, ivory — luminous and jewel-toned,
+  never sepia.
+framing: >-
+  One figure, full-length three-quarter, in the everyday clothes of the
+  city — never a toga, armor or weapons.
+rules:
+  - No text, lettering or logos.
+  - Deco in general, never a recreation of any one game's look.
+  - Safe for work.
+model: gpt-image-2.6-sunburst
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: high
+statement: >-
+  The bar's people, in the bar's own hand: Deco posters to match the Civic
+  interface, the classical feel in the rendering and the architecture, never
+  the costume.
+draws: "the lounge and Dave's Bar: people"
+defaultFor:
+  - { under: /world/lounge, kind: agent }

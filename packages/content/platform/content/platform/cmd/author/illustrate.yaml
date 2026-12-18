@@ -1,0 +1,21 @@
+# ⭐ `illustrate` — images in the engine (go-live #5; images plan § The
+# command layer). Out of the fiction, beside `cms` and `studio`: reading a
+# label, a set, the pens and the spend line is anyone's; `commission` and
+# `approve` are the Prime Minister's seat's, asked by the logic at the act.
+# The view grows a wave at a time: `illustrate pens` (W0), then the label
+# and the set (`illustrate <thing>`, `--set <path>`), `commission`,
+# `approve` and `spend`.
+verbs: [illustrate]
+category: author
+description: "Images: their labels, the pens they are drawn in"
+help: |
+  Every image in the game has a label — who drew it, after whom, and why.
+
+    illustrate pens       the pens, each with its grade, author and what it draws
+subcommands:
+  pens:
+    controller: /platform/idea/cmd/author/illustrate/IllustratePensController
+    description: "The pens, each with its grade, author and what it draws"
+examples:
+  - cmd: illustrate pens
+    note: The pens images are drawn in
