@@ -28,7 +28,7 @@ social packs (**expression**, **wiki-starter**), the five
 **corpo-{aevex,goodkin,hollis,veshko,vionne}** (each now an
 *organization* with its own chart), the three industries
 (**trade-smithing**, **trade-cooking**, **trade-hospitality**),
-three localities (**newbie-wilds**, **saxonberg-lounge**,
+three localities (**newbie-wilds**, **panterasbox-lounge**,
 **hearthworks**), and **world-seed** — the TRANSITIONAL pack holding
 the locality rows the retired `SeederManager` used to insert, deleted
 piecewise as wave 5 homes each remaining locality.
@@ -106,7 +106,7 @@ address for every kind (`pack diff <id> <path>`).
 ### The manifest — `pack.yaml`
 
 ```yaml
-id: saxonberg-lounge      # the sourcePack stamp value; stable
+id: panterasbox-lounge      # the sourcePack stamp value; stable
 version: 0.2.0            # reserved release label — nothing reads/enforces it
 description: …
 root: /world/lounge      # the DOCUMENT root (optional; defaults to /<id>; must start with /)
@@ -139,7 +139,7 @@ installer understands in full.
 `documents` row a pack ships has `path = root + recordKey` and `owner =
 root` (`/expression/emotes/face/grin`, owned by `/expression`). It is the
 pack's branch in the document tree; the template kind ignores it
-(template paths are their own namespace). `saxonberg-lounge` declares
+(template paths are their own namespace). `panterasbox-lounge` declares
 `root: /world/lounge` so its scripts land under the lounge's branch.
 ⭐ So a **template** row may ship from any pack at any path (the terminus
 pack ships the Terminus localities and governments at their
@@ -821,7 +821,7 @@ pack's). Keyed on **resolution origin, not path prefix**:
 1. a class in the pack's own namespace that resolves nowhere, from a
    pack with no `src/`, fails — *"claims data but ships code"* — while a
    data pack whose rows name parked **kernel** classes under its own
-   `/world/<x>` claim (`saxonberg-lounge`, `hearthworks`) passes;
+   `/world/<x>` claim (`panterasbox-lounge`, `hearthworks`) passes;
 2. a class that resolves into another pack's `src/` requires that pack
    in the importer's derived `dependsOn`, else fails naming both;
 2b. ⭐ the same rule for **`extends:`** — `assertParentsResolve`: every
@@ -1091,7 +1091,7 @@ them; the installer provisions them, adopt-by-name throughout.
   (`/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`,
   `/home`, `/world`, and `/wiki` for `wiki-editors`), and two packs may
   name the same extent for the same holder (until wave 4b `world-seed`
-  and `saxonberg-lounge` both claimed `/world/lounge` for `lounge`: the
+  and `panterasbox-lounge` both claimed `/world/lounge` for `lounge`: the
   second is `kept`).
 - **`maintainers`** — a group name, `{ group }` or `{ organization }`;
   default **`<id>-maintainers`**, a group the installer mints
@@ -1306,7 +1306,7 @@ Minister (the deploy credential's account, holding the seat by rule) — as
 head of the executive, a member of no group — logs in and lands in the
 shell room (`/platform/place/void`, the code fallback when no pack contributed
 `defaultStartLocation`: that setting moved out of the platform into
-`saxonberg-lounge`), that `pack status` knows exactly one pack **in this
+`panterasbox-lounge`), that `pack status` knows exactly one pack **in this
 build**, and that the boot logged no `error` / `failed` line. The config
 mints its own founder handle (`e2e-platform-founder`, purged by
 teardown) because a character minted under the full-pack world carries
@@ -1374,7 +1374,7 @@ A default maintainers group is `<root>/groups/maintainers`.
 | **corpo-veshko** (libations: the one corpo that MAKES — in the TRADE pack) | platform | organization `/corpo/veshko/organization` | `/corpo/veshko` only — capital + the mark (Volk's Brand row at `/corpo/veshko/brands/volk`, the chart); Veshko's yard is `trade-distilling`'s `location/veshko-yard/` locality, owned via `parentOrganization` | — | — |
 | **corpo-hollis** (libations: PRIVATE-LABELS Veshko's liquid — in the TRADE pack) | platform | organization `/corpo/hollis/organization` | `/corpo/hollis` only — capital + the mark (Old Hollis, Hollis Cane at `/corpo/hollis/brands/…`; the chart); the bottling floor is `trade-distilling`'s flat `hollis-*` rows, owned via `parentOrganization` | — | — |
 | **eternal-city** (Market Street — a LIVE world pack, rows only, no `src/`; eternal-city build, 2026-12) | platform, tpa, energy, trade-shopkeeping, trade-haulage, corpo-goodkin, and the trade packs whose rows its imports extend | organization `/compact/executive` (maintainers) | `/world/eternal-city` (title: the executive's — the Compact owns the ground, the Prime Minister's office appoints): ten places (three street rooms, the Greengrocer, the Grocer, the Wine and Spirits Merchant, Restaurant Supply, Goodkin's machine branch, the Trade Court, an Alley) + the TPA booth on the corner with its console, and the free-standing freight console on the dock; four self-service **trade-only** `Stock` counters over office-appointed Businesses (`/platform/idea/kind/office-appointed`; the `state-outfit` kind folded into it at the alpha-places merge); ⭐ **by venue** (alpha-places, at the !861 merge — the Saxonberg precedent): each shop, Goodkin's and the Trade Court is a folder `/world/eternal-city/<venue>/{place,thing,idea,agent}` holding its room, its counter, the import rows it sells (`thing/<family>/`, each extending its trade row) and its Business (`<venue>/idea/<venue>`; the carrier and the carter in `trade-court/`), while the streets, the alley, the booth, the grid and the shared kinds stay at the city level; Goodkin's `BankCounter` + branch; the intertie, feeder and Compact Utility; Market Street Carriers + the carter (the `hauls` gate leg); the shops' and the court's lights a property of each place (`lighting:`, alpha-places W10); the `market-street` Locality. **No `boot:` entry** — every row loads by reference (the lounge terminal's routes, a par line's supplier). See [fasttravel.md](./fasttravel.md), [retail.md](./retail.md), [logistics.md](./logistics.md) | — | the two street consoles (routes back to the lounge) |
-| **saxonberg-lounge** (the lounge, whole, since wave 4b; **stays a DATA pack** — its classes are parked kernel classes under `mud/world/lounge/`) | platform, corpo-goodkin, corpo-vionne, corpo-aevex, corpo-veshko, distribution | group `lounge` | `/stuff/idea/lounge`, `/world/lounge` → group `lounge`: the venue rows under `/world/lounge/{location,thing,idea,agent}` + the FolderZone, the library root, the three `msh`, the landing setting. Libations: the `Bar` populates **no bottle** (the four `*-bottle` rows deleted) — it lists the hospitality `bar` bundle's fixtures + the house tablet (`principal: /world/lounge/idea/business`); the sports **booth**, which ships no screen row (the `Screen`/`Remote` classes were retired unrowed — see [display.md](./display.md)); `business.yaml` gains the `keeper` position (`purchases: true`) and 45 `parLines`; Mara runs `restocks`; Dave's dialogue appoints the keeper; the menu offers 26 lines; the TPA's agency for Dave's Bar (`content/system/tpa/agencies/…` — a `tpa-agency` document under the Authority's pen) | `lounge` | `/world/lounge/thing/terminal` (producer — the TPA network's eager root) |
+| **panterasbox-lounge** (the lounge, whole, since wave 4b; **stays a DATA pack** — its classes are parked kernel classes under `mud/world/lounge/`) | platform, corpo-goodkin, corpo-vionne, corpo-aevex, corpo-veshko, distribution | group `lounge` | `/stuff/idea/lounge`, `/world/lounge` → group `lounge`: the venue rows under `/world/lounge/{location,thing,idea,agent}` + the FolderZone, the library root, the three `msh`, the landing setting. Libations: the `Bar` populates **no bottle** (the four `*-bottle` rows deleted) — it lists the hospitality `bar` bundle's fixtures + the house tablet (`principal: /world/lounge/idea/business`); the sports **booth**, which ships no screen row (the `Screen`/`Remote` classes were retired unrowed — see [display.md](./display.md)); `business.yaml` gains the `keeper` position (`purchases: true`) and 45 `parLines`; Mara runs `restocks`; Dave's dialogue appoints the keeper; the menu offers 26 lines; the TPA's agency for Dave's Bar (`content/system/tpa/agencies/…` — a `tpa-agency` document under the Authority's pen) | `lounge` | `/world/lounge/thing/terminal` (producer — the TPA network's eager root) |
 | **saxonberg** (the CAPITAL's locality, alpha-places) | platform, compact-law, tpa, arcana, energy, residence, corpo-goodkin, generic-objects, trade-shopkeeping, trade-hospitality, trade-cooking | group `saxonberg` | rides the platform's `/world/saxonberg` line (the Office of the Prime Minister); each premises is a title extent held by the office whose pen it is: the Square and its booth, the Buttonwood, the Post, Court Street (courthouse, watch-house, Archive, Central Bank), B Street (the Moderators' Guild and Pantera's Box Studios, moved here from `terminus` and the commons), the Mall, the Residence Gate, the Prime Minister's office, three lots; the TPA's agency for the Moderators' Guild (`content/system/tpa/agencies/…`, `to: { seat: member }` — a new member is handed a ticket to Saxonberg). Tests-only `src/` | `saxonberg` | — |
 | **residence** (CAPABILITY — title becomes a place, D18) | platform | default | `/system/residence`: the substrate classes the locality packs' residential rows name — PlatBook, PlatWarren, LotGateExit, HoldingWarren, the householder's kit — moved out of the kernel platform tree | — | — |
 | **trade-textiles** (CAPABILITY — the textile chain, textiles B2) | platform, base-library, generic-objects, trade-farming, terminus, distribution | default | `/trade/textiles` → group `textiles` (PM-owned): `src/` ships `RettingPit` + `BleachingGreen` (both `Vat` presets — retting is a real slow bacterial ferment, so `MaturingMixin` models it unchanged and PREPARATION SHIPS WITH ZERO VERBS), `ClothBolt` (⭐⭐ `canMergeWith` narrowed to grade + form + **dye application stack**, so two dye lots do not merge and a dyer's repeatability is visible in the inventory), `TextileStock`, the three tool classes and the three controllers. Rows: the `textiles` Discipline, `rotted-flax` + `bleached-linen`, the retting and bleaching maturation-profile documents, ⭐ **its own fabric documents** (`/trade/textiles/fabrics/sackcloth`, `…/fine-woven`) which the kernel never learned exist, line/tow/shive/yarn/bolt, the tool ladder (spindle → wheel at `rate: 3`; hand → broad loom), and the Wharfside mill that **consigns rather than retails** | `textiles` | the mill floor + the Business (producer) |
@@ -1590,7 +1590,7 @@ a manifest declares which, so the script still says).
   (the organization), `content/corpo/<key>/brands/` (its marks) +
   `content/stuff/idea/corpo/Corpo/<key>.yaml` (the corpo mark).
 - `packages/content/newbie-wilds/` — `content/world/newbie-wilds/**`.
-- `packages/content/saxonberg-lounge/` — the lounge whole:
+- `packages/content/panterasbox-lounge/` — the lounge whole:
   `content/world/lounge.yaml` (the FolderZone) +
   `content/world/lounge/{location,thing,idea,agent}/` (the 22 venue
   rows, sorted by branch), `content/stuff/idea/lounge.yaml`,
@@ -1759,7 +1759,7 @@ collapse), the `developers`→`wizards` rename, the `adopt` reconcile cell +
 not write; nothing is migrated, ever.
 
 **Wave 4b (2026-08-27) — the venue packs.** The lounge is ONE pack
-(`saxonberg-lounge` takes the 27 venue rows + the FolderZone out of
+(`panterasbox-lounge` takes the 27 venue rows + the FolderZone out of
 `world-seed`, with the TPA boot entry); **hearthworks** is a venue pack
 of its own (12 rows, its group + claim, depending on the two trades and
 its bank); the third industry **trade-hospitality** ships what the

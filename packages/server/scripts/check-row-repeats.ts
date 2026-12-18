@@ -181,7 +181,33 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 1714 held at the !861 merge (master's 1723 counted eternal-city W4's
   // branch kind and crown outfit apart; its `state-outfit` folded into
   // office-appointed, which states the same two lines).
-  idea: 1714,
+  // 1723 (eternal-city W4: −14): Goodkin's branch kind, the crown outfit
+  // stating `banksAt` for its twenty houses.
+  // 1713 (species W1: −10): `sentient: true` left the hominid kind and the
+  // tutor-bot (−2); the shade states the biped plan its human row used to
+  // hand it (+1); and ⚠ −9 is MEASUREMENT, not dedup — `visionProfile` and
+  // `olfactoryProfile` folded into one `senses` map, and this arm compares a
+  // field's whole value, so the peoples' shared eye and nose now cluster on
+  // the PAIR (two clusters of three where there were four of two to seven).
+  // 1711 (species W2: −2): the half species retired and four peoples added;
+  // the two that lack a name bank of their own blend one with the common.
+  // 1708 (species W3: −3): MEASUREMENT again — the elf's `senses` now carries
+  // its hearing, so its map no longer equals the two peoples that share its
+  // eye (a cluster of three gone); the shade's kingdom, flesh and XY ride
+  // the new `kind/animate` it shares with the animal kind (no new line).
+  // 1699 (master merge, !870, 2026-12-14): master 1714 less species W1–W3's
+  // −15, measured.
+  // 1745 (species W5, owner ruling 2026-12-16): +46, caller audit — every
+  // new line is the living tree's: 20 Clade rows stating their `rank`
+  // (family ×9, order ×6, class ×4) and `parent` (siblings share one —
+  // a tree's data, not a paste a kind could absorb), sibling species
+  // stating the same `clade:` (equidae ×4, bovidae ×3), and the lambret +
+  // ringtail beside the cat (quadruped plan, carnivore, nocturnal). None is
+  // a value a kind could carry without a kind per rank or per family.
+  // 1744 (species W5, the lambret and ringtail authored — owner
+  // 2026-12-16): −1, measured; the lambret extends the ringtail and no
+  // longer pastes the quadruped plan or the nocturnal band.
+  idea: 1744,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -230,6 +256,10 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "alternateNames",
   // pronouns (GenderedMixin)
   "pronouns",
+  // the body's sex (OrganismMixin) — two males agree by birth, not because
+  // they share a parent (species review, 2026-12-17: the lounge's Pilot and
+  // his testbed stand-in beside the ox)
+  "sex",
   // species (OrganismMixin)
   "_speciesPath",
   // the words (PerceptibleMixin, VisibleMixin) — register is the short

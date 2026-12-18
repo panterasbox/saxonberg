@@ -68,6 +68,7 @@ export const CARD_LABEL: Readonly<Record<CardId, string>> = {
   map: "where you are",
   stream: "the stream controls",
   which: "what you can type here",
+  receipt: "a receipt",
 };
 
 /**

@@ -97,7 +97,7 @@ describe("DisciplineCatalogue", () => {
     expect(makeStuff(() => new Discipline()).getChannel()).toBe("skill");
   });
 
-  it("⭐ every shipped Discipline row, in every pack, warms — 99 (idea-rows: before and after --fix)", async () => {
+  it("⭐ every shipped Discipline row, in every pack, warms — 100 (idea-rows: before and after --fix; species added natural-history)", async () => {
     // The whole roster, read the way the catalogue reads it (raw rows, kinds
     // skipped): an empty list the gate cut, or a value moved to a kind, must
     // never drop a discipline from `competence` (the !782 lesson).
@@ -122,7 +122,7 @@ describe("DisciplineCatalogue", () => {
     const cat = makeStuff(() => new DisciplineCatalogue());
     await cat.onCreate();
     const concrete = rows.filter((r) => !r.abstract);
-    expect(concrete.length).toBe(99);
+    expect(concrete.length).toBe(100);
     expect(cat.allDisciplines().length).toBe(concrete.length);
     for (const r of concrete) expect(cat.getDiscipline(String(r.data.key)), r.path).toBeDefined();
   });

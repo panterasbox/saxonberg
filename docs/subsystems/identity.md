@@ -178,7 +178,7 @@ and animals are not the person kind.
 
 ⭐ **Writing a new one?** Read [templates.md § A row states only what is
 its own](templates.md) and the bar's five staff rows
-(`packages/content/saxonberg-lounge/content/world/lounge/agent/`) first.
+(`packages/content/panterasbox-lounge/content/world/lounge/agent/`) first.
 A person row extends the kind and states only who this one is — name,
 pronouns, species, words and dossier, chosen for this person — plus
 `class: /platform/agent/Cast` when it has a name, or an `institution`
@@ -313,12 +313,13 @@ lawful duel that kills a guard is no crime against the watch, and it is
 still a guard the watch lost. See
 [accountability.md](./accountability.md) for the full asymmetry.
 
-### ⭐⭐ A sentient `Extra` that answers to nobody is a BUILD ERROR
+### ⭐⭐ A person `Extra` that answers to nobody is a BUILD ERROR
 
-The crime rule is the terms-free `!consented && sentient`. So if hurting
-something is a crime, the victim must be *someone*: either `Cast`, or
-institutionally answerable. A wolf is fine forever — `sentient: false`,
-and nobody is to blame for a wolf. ⭐ It is also a `Beast` now rather
+The crime rule is the terms-free `!consented && person` (the victim's
+species composes `Personhood` — the retired `sentient` flag, species build
+2026-12). So if hurting something is a crime, the victim must be
+*someone*: either `Cast`, or institutionally answerable. A wolf is fine
+forever — an `Animal`, not a person, and nobody is to blame for a wolf. ⭐ It is also a `Beast` now rather
 than an `Extra`, so the question does not arise structurally: the rung
 carries no `EmployedMixin` to answer with.
 
@@ -370,7 +371,7 @@ so a role reads as a **role** and not as an empty person.
 | gate | refuses |
 |---|---|
 | `lint:dispositions` | an authored disposition axis that resolves to nothing (five authored valences were landing nowhere), and an out-of-band valence the estimator silently clamps |
-| `lint:identity` | a proper name on an Extra · a non-indefinite **`register`** on an Extra (or an indefinite one on a nameless Cast) · a Cast row instantiated twice · **a sentient Extra answering to nobody** · a dossier on an Extra · **a name-shaped key on an organism whose class cannot hold one** (rule 6 — otherwise the Hydrator discards it in silence) |
+| `lint:identity` | a proper name on an Extra · a non-indefinite **`register`** on an Extra (or an indefinite one on a nameless Cast) · a Cast row instantiated twice · **a person Extra answering to nobody** · a dossier on an Extra · **a name-shaped key on an organism whose class cannot hold one** (rule 6 — otherwise the Hydrator discards it in silence) |
 | `lint:dossiers` | a dossier with no `archetype:` · an unknown Discipline · a band outside its vocabulary · ⭐ **an assertion the estimator cannot derive** · and a census-then-ratchet on dossier-less Cast rows (at **0**) |
 
 ⚠ `lint:dossiers` deliberately does **not** fold renown: its derive is

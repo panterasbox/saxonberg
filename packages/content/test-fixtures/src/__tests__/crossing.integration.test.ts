@@ -147,7 +147,7 @@ function docs(): Doc[] {
     // tree is content-pack installed and out of scope for this seed test).
     {
       path: HUMAN,
-      class: "/platform/idea/species/Species",
+      class: "/platform/idea/species/Person",
       data: { name: "human", _bodyPlanPath: BIPED },
     },
     // The reoriented terminal frontage across the avenue.

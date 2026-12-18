@@ -1,0 +1,100 @@
+# The realm's common knowledge (species W5, G2 — the owner, 2026-12-13): what
+# everyone at alpha knows by sight, whoever they are — all eighteen peoples
+# (the kit, the ghoul, the satyr) and the shade, every animal and crop with
+# a species row in the realm, and the rungs a person names an animal by
+# when they cannot place it closer. ⚠ NOT the lambret or the ringtail —
+# the rare pair a newcomer must be told — and nothing a test world alone
+# ships. Lineage will add a list per culture (species-slate).
+knows:
+  # The rungs a person names by.
+  - /stuff/idea/species/animalia/chordata/mammalia
+  - /stuff/idea/species/animalia/chordata/aves
+  - /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae
+  - /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae
+  - /stuff/idea/species/animalia/chordata/actinopterygii
+  - /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae
+  - /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae
+  - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae
+  # The peoples, the shade, the animals and the crops.
+  - /stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus
+  - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
+  - /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops
+  - /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius
+  - /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus
+  - /stuff/idea/species/cat
+  - /stuff/idea/species/constructa/constructa/sapiens
+  - /stuff/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii
+  - /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata
+  - /stuff/idea/species/shade
+  - /stuff/idea/species/wolf
+  - /stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera
+  - /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus
+  - /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare
+  - /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
+  - /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis
+  - /stuff/idea/species/brown-trout
+  - /stuff/idea/species/carp
+  - /stuff/idea/species/eel
+  - /stuff/idea/species/grey-mullet
+  - /stuff/idea/species/shore-crab
+  - /stuff/idea/species/sperm-whale
+  - /stuff/idea/species/sturgeon
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/ulmaceae/ulmus/glabra
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum
+  - /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris
+  - /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/taxaceae/taxus/baccata
+  - /stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida
+  - /stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria
+  - /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus
+  - /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus
+  - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
+  - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus
+  - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries
+  - /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis
+  - /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
+  - /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba
+  - /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum
+  - /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus
+  - /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major

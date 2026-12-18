@@ -164,13 +164,12 @@ export default class BloodReading extends Reading {
       rows = [];
     }
     for (const row of rows) {
-      const sp = row as unknown as {
-        getBloodGroups?: () => { system?: string } | null;
-        getPresentation?: () => string;
-      };
-      if (typeof sp.getBloodGroups !== 'function') continue;
-      if (sp.getBloodGroups()?.system === system) {
-        const name = sp.getPresentation?.() ?? '';
+      // ⭐ The rows under the species root include its clades and body
+      // plans: a blood system is a living body's (species W1, P4 — this was
+      // a structural duck-type).
+      if (!MixinApi.hasPhysiology(row)) continue;
+      if (row.getBloodGroups()?.system === system) {
+        const name = row.getPresentation();
         if (name) out.push(name);
       }
     }

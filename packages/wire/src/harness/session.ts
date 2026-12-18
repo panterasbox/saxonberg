@@ -135,8 +135,12 @@ export interface SessionOptions {
   parcels?: string[];
   /** A broadcaster: a program named for the handle, created and run by the character (stream arrival A2). */
   streamer?: boolean;
-  /** Synthetic linked carrier accounts on the test user (stream arrival A-12). */
-  linked?: { twitch?: string; kick?: string; youtube?: string };
+  /**
+   * Synthetic linked outside accounts on the test user (stream arrival
+   * A-12): carrier channels, and a GitLab link by its verified email
+   * (standing plan drive step 14, the OAuth staged).
+   */
+  linked?: { twitch?: string; kick?: string; youtube?: string; gitlab?: string };
   /**
    * How many characters the account has (front-page-sources W7): up to this
    * many are provisioned, the second named `<handle> Second`.

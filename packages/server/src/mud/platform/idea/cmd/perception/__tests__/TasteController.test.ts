@@ -31,13 +31,14 @@ import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { DetailedMixin } from '../../../../../lib/description/Detailed';
 import { VisibleMixin } from '../../../../../lib/description/Visible';
 import { OrganismMixin } from '../../../../../lib/species/Organism';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
 import BodyPlan from '../../../species/BodyPlan';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import type { FieldMeta } from '../../../../../lib/mixin';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { PerceptionMixin, type SenseAnswer, type VerbSense } from '../../../../../lib/perception/Perception';
 
 const Base = OrganismMixin(
   ContainerMixin(
@@ -138,5 +139,28 @@ describe('TasteController', () => {
     const f = fix.giver.received.at(-1);
     expect(f?.topic).toBe('sense.survey');
     expect(f?.body).toContain('tart');
+  });
+
+  it('⭐ a body whose KIND has no taste is refused by the row, before anything is tasted (species D8)', () => {
+    // A construct's body answers for its kind (`Actor.senseAnswer`, pinned in
+    // Actor.senses.test); the controller asks it first and passes the answer on.
+    class Kindless extends PerceptionMixin(ReceivingGiver) {
+      override senseAnswer(sense: VerbSense): SenseAnswer {
+        return sense === 'taste' ? { ok: false, reason: 'no-taste', facts: {} } : { ok: true };
+      }
+    }
+    const giver = makeStuff(() => new Kindless());
+    ContainmentApi.move(
+      giver as unknown as Parameters<typeof ContainmentApi.move>[0],
+      fix.location as unknown as Parameters<typeof ContainmentApi.move>[1],
+    );
+    fix.location.setDetail(['apple'], { taste: 'tart' });
+    const ctx = ctxOf({ giver, location: fix.location });
+    const c = makeStuff(() => new TasteController());
+    TestHarnessApi.actAs(giver, () =>
+      c.execute(modelOf({ stuff: fix.location, raw: 'apple', via: { detailPath: ['apple'] } }), ctx),
+    );
+    expect(ctx.getNotes()).toContainEqual(expect.objectContaining({ kind: 'refused' }));
+    expect(giver.received.some((f) => f.body.includes('tart'))).toBe(false);
   });
 });

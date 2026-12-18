@@ -36,6 +36,7 @@ import { ModerationApi } from "../../api/moderation";
 import { EmploymentApi } from "../../api/employment";
 import { CourtApi } from "../../api/court";
 import { FloorApi } from '../../api/floor';
+import { ContractApi } from '../../api/contract';
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -650,14 +651,19 @@ export default abstract class Avatar extends AvatarBase {
     {
       name: 'playStanding',
       read: (stuff, viewer) => {
-        const key = standingSubject(stuff, viewer);
-        if (!key) return undefined;
+        if (!standingSubject(stuff, viewer)) return undefined;
+        // ⭐ Play is the ACCOUNT's (standing plan W1), read through the
+        // shared seam as Make is: absent when the account cannot be
+        // resolved, `elsewhere` on any body but its Compact character.
+        const standing = StandingApi.standingForHost(stuff, 'consumer');
+        if (standing.at === 'unresolved') return undefined;
+        if (standing.at === 'compact-character') return { elsewhere: true as const };
         // The wire carries a band NAME, not a serialized value object.
         // `Band`'s one public member is `name`, so `JSON.stringify`
         // would emit `{band: {name}}` — a shape nobody designed and no
         // test asserts as a contract. `practisingCompetence` already
         // puts its band on the wire as a plain string; this matches it.
-        return { band: StandingApi.bandOf(key, 'consumer').name };
+        return { band: standing.standing.band.name };
       },
       durableKey: (stuff) => stuff.getIdentityPath() ?? undefined,
     },
@@ -1231,6 +1237,18 @@ export default abstract class Avatar extends AvatarBase {
     for (const notice of floor) {
       MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
+    // ⭐ A claim that lapsed while you were away (standing D23, R-G2), the
+    // court's told-once shape: the escrow went back, no harm done.
+    const lapses =
+      this.isGuest || identity === null
+        ? []
+        : await ContractApi.owedNotices(identity).catch((err: unknown) => {
+            console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
+            return [];
+          });
+    for (const notice of lapses) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();
   }
@@ -1352,8 +1370,8 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Mint the once-ever first-arrival deed — and the account's consumer
-   * grant (floor D29), on its Compact character, the first time any of its
+   * Mint the once-ever first-arrival deed — and the account's membership
+   * (Standing Act B.4), on its Compact character, the first time any of its
    * characters arrives, wherever that is.
    */
   private async recordFirstArrival(
@@ -1371,12 +1389,14 @@ export default abstract class Avatar extends AvatarBase {
       where: startingLocation.getIdentityPath() ?? null,
       tags: ["arrival"],
     });
-    // ⭐ The consumer grant (floor D29, G22): one per account, deduped by
-    // the account, so the first character's first arrival writes it and
-    // every later character and every re-entry is a no-op. A body with no
-    // account behind it (a guest) has nothing to be granted.
+    // ⭐ Membership (Standing Act B.4; standing plan D12): the law pays an
+    // account's first arrival once, ever — the first character's first
+    // arrival writes it and every later character and every re-entry is a
+    // no-op. A body with no account behind it (a guest) has nothing to be paid.
     const account = this.getAccountSubjects();
-    if (account?.compact) await StandingApi.grant('consumer', account.compact.subject, account.subject);
+    if (account?.compact) {
+      await StandingApi.fact({ kind: 'first-arrival', subject: account.compact.subject, account: account.subject });
+    }
   }
 
   /**
@@ -1620,6 +1640,15 @@ export default abstract class Avatar extends AvatarBase {
           console.warn(`Avatar.enter: the estate touch failed for ${key}: ${String(err)}`),
         );
       }
+    }
+    // ⭐ Coming online is JOINING every channel you are tuned into (the
+    // owner's 2026-12-16 ruling): the both-way channel introductions, once
+    // per login — a reconnect was already here. Fire-and-forget like the
+    // estate touch: a login never waits on who knows whom.
+    if (!reconnect) {
+      void this.introduceOnChannels().catch((err) =>
+        console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
+      );
     }
   }
 

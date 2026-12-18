@@ -39,7 +39,7 @@ const WHOLE = [
 const PART: Record<string, string[]> = {
   'social/gathering/poll': ['vote'],
   'governance/election': ['vote'],
-  'governance/bill': ['support', 'oppose'],
+  'governance/bill': ['support', 'oppose', 'recuse', 'delegate'],
   'civics/court': ['decide'],
   'social/gathering/forum': ['vote'],
 };

@@ -1,0 +1,396 @@
+/**
+ * LawCatalogue — the ONE reader of law as provisions (standing plan D1, N2):
+ * every `law` document under the Compact's laws root read into a
+ * {@link Law}, and indexed — the parameters it sets (key → value, citation,
+ * version), its award clauses (trigger → clauses), the trope schedule
+ * (trope → entries), the counting methods (citation → method) and the
+ * clause weights (citation → weight).
+ *
+ * ⭐ P29 — only the Compact's root counts. Any body may enact into its own
+ * laws root (a guild's rules at `/guild/<name>/rules`), and those laws move
+ * nothing here: no setting is projected from them, no award paid, no trope
+ * scheduled. `COMPACT_LAWS` is the legislature body's `laws:`
+ * (`content/bodies/legislature.yaml`); a test holds the two equal.
+ *
+ * ⭐ Loaded on use (P7), and forgotten whenever the law is written: the
+ * three writers of the Compact's root — the pack installer (`install`,
+ * `sync`) and the floor's enactment — each call `AppApi.projectLaw`, which
+ * forgets this index before it reads. The `law` kind is deliberately NOT
+ * `catalogued` (a catalogued kind is served whatever its branch's readers,
+ * and a member's private draft is a `law` document too).
+ *
+ * A malformed law is refused by {@link parse}, naming the provision; the
+ * index skips it with one diagnostic and reads the rest.
+ *
+ * Not persisted; stood up by `StuffApi.singletonSync` at its path.
+ */
+
+import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
+import {
+  AwardClause,
+  COUNTING_KINDS,
+  CountingMethod,
+  Law,
+  LawParameter,
+  ScheduleEntry,
+  TROPE_PAYS,
+  type ClauseWeight,
+  type LawRange,
+  type CountingKind,
+  type ProvisionRef,
+  type TropePays,
+} from '../../../lib/governance/Law';
+
+/** The Compact's laws root — the legislature body's `laws:`. */
+const COMPACT_LAWS = '/compact/law';
+
+/** An instrument status under which nothing is in force. */
+const NOT_IN_FORCE: ReadonlySet<string> = new Set(['model', 'repealed', 'superseded', 'suspended']);
+
+/** A slug — a trigger, a trope key, a role, a roster. */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** A settings key — dotted words. */
+const SETTING_KEY = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
+
+/**
+ * A number written with its unit — `247 K`, `0.5 m/s`, `55°`, `1.25 %/h`:
+ * the magnitude, then a space or a symbol. A word glued to a number (`1d`,
+ * a duration) is a value of its own, never a quantity.
+ */
+const QUANTITY = /^(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)(?:\s+\S.*|[^\w\s.].*)$/u;
+
+/** The chambers an award may pay in. */
+const AWARD_CHAMBERS: ReadonlySet<string> = new Set(['play', 'make']);
+
+/** What the index holds — the Compact's law, read once. */
+interface LawIndex {
+  parameters: Map<string, LawParameter>;
+  awards: AwardClause[];
+  schedule: ScheduleEntry[];
+  methods: Map<string, CountingMethod>;
+  weights: Map<string, number>;
+  /** Each law's title by its citation key (`money-act` → `The Money Act`). */
+  titles: Map<string, string>;
+}
+
+export default class LawCatalogue extends DocumentCatalogue<Law> {
+  protected readonly kind = 'law';
+
+  /** The Compact's index, built on first use; null once forgotten. */
+  private built: Promise<LawIndex> | null = null;
+
+  /** The Compact's laws root (P29) — the only root this catalogue indexes. */
+  public getCompactRoot(): string {
+    return COMPACT_LAWS;
+  }
+
+  /** The parameter that sets `key`, or null when no law of the Compact sets it. */
+  public async parameter(key: string): Promise<LawParameter | null> {
+    return (await this.index()).parameters.get(key) ?? null;
+  }
+
+  /** Every parameter the Compact's law sets, in citation order. */
+  public async parameters(): Promise<LawParameter[]> {
+    return [...(await this.index()).parameters.values()];
+  }
+
+  /** The award clauses a fact pays under (every clause when `trigger` is omitted). */
+  public async awards(trigger?: string): Promise<AwardClause[]> {
+    const all = (await this.index()).awards;
+    return trigger === undefined ? [...all] : all.filter((a) => a.getTrigger() === trigger);
+  }
+
+  /** The schedule entries naming `trope` (every entry when omitted). */
+  public async schedule(trope?: string): Promise<ScheduleEntry[]> {
+    const all = (await this.index()).schedule;
+    return trope === undefined ? [...all] : all.filter((e) => e.getTrope() === trope);
+  }
+
+  /** The counting method a provision defines (`votes-act/4.1`), or null. */
+  public async method(citation: string): Promise<CountingMethod | null> {
+    return (await this.index()).methods.get(citation) ?? null;
+  }
+
+  /** The weight a provision gives a clause bound to it, or null. */
+  public async weight(citation: string): Promise<number | null> {
+    return (await this.index()).weights.get(citation) ?? null;
+  }
+
+  /**
+   * The title of the law a citation is in (`money-act/2.1` → `The Money
+   * Act`), or null when no law of the Compact has that key — how a receipt
+   * names a clause it paid for (standing plan W9).
+   */
+  public async titleOf(citation: string): Promise<string | null> {
+    const leaf = citation.split('/')[0] ?? '';
+    return (await this.index()).titles.get(leaf) ?? null;
+  }
+
+  /** Forget what was read — and the index with it (the go-live of a law's write). */
+  public override forget(paths?: readonly string[]): void {
+    this.built = null;
+    super.forget(paths);
+  }
+
+  /**
+   * Read a law document into a {@link Law}, refusing a malformed provision
+   * by its citation. Every typed block is checked here: `parameter`,
+   * `award`, `trope`, `counting`, `weight`.
+   */
+  public parse(data: Record<string, unknown>, path: string): Law {
+    const leaf = path.slice(path.lastIndexOf('/') + 1);
+    const title = typeof data.title === 'string' ? data.title.trim() : '';
+    if (title === '') throw new Error(`law ${path}: no title`);
+    const status = typeof data.status === 'string' ? data.status : '';
+    const version = typeof data.version === 'string' ? data.version : '';
+    const inForce = !NOT_IN_FORCE.has(status);
+    const parameters: LawParameter[] = [];
+    const awards: AwardClause[] = [];
+    const schedule: ScheduleEntry[] = [];
+    const methods: CountingMethod[] = [];
+    const weights: ClauseWeight[] = [];
+    const articles = Array.isArray(data.articles) ? (data.articles as unknown[]) : [];
+    for (const article of articles) {
+      const provisions = (article as { provisions?: unknown })?.provisions;
+      if (!Array.isArray(provisions)) continue;
+      for (const raw of provisions as unknown[]) {
+        const p = (raw ?? {}) as Record<string, unknown>;
+        const id = p.id === undefined || p.id === null ? '' : String(p.id);
+        if (id === '') throw new Error(`law ${path}: a provision has no id`);
+        const text = typeof p.text === 'string' ? p.text.trim() : '';
+        const ref: ProvisionRef = { citation: `${leaf}/${id}`, provision: id, title, version, text };
+        const bad = (why: string): never => {
+          throw new Error(`law ${ref.citation}: ${why}`);
+        };
+        // A provision sets, pays or schedules only while in force: not a
+        // model or repealed instrument, not a repealed provision, not one
+        // whose code does not exist yet.
+        const live = inForce && p.repealed === undefined && !String(p.state ?? '').startsWith('uncodified');
+        if (p.parameter !== undefined) {
+          const params = this.parametersOf(p.parameter, ref, bad);
+          if (live) parameters.push(...params);
+        }
+        if (p.award !== undefined) {
+          const list = Array.isArray(p.award) ? (p.award as unknown[]) : [p.award];
+          const clauses = list.map((a) => this.awardOf(a, ref, bad));
+          if (live) awards.push(...clauses);
+        }
+        if (p.trope !== undefined) {
+          const entry = this.entryOf(p.trope, ref, bad);
+          if (live) schedule.push(entry);
+        }
+        if (p.counting !== undefined) {
+          const method = this.methodOf(p.counting, ref, bad);
+          if (live) methods.push(method);
+        }
+        if (p.weight !== undefined) {
+          if (typeof p.weight !== 'number' || !(p.weight > 0)) bad('weight must be a number above 0');
+          if (live) weights.push({ citation: ref.citation, weight: p.weight as number });
+        }
+      }
+    }
+    return new Law(path, title, status, version, parameters, awards, schedule, methods, weights);
+  }
+
+  /* ─────────────────────────── the typed blocks ─────────────────────────── */
+
+  /** `parameter: { key, value, setBy?, range? }` — scalar, or parallel arrays of keys and values. */
+  private parametersOf(raw: unknown, ref: ProvisionRef, bad: (why: string) => never): LawParameter[] {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('parameter must be a map');
+    const { key, value, setBy, range } = raw as Record<string, unknown>;
+    if (setBy !== undefined && (typeof setBy !== 'string' || setBy.trim() === '')) bad('setBy must name a seat');
+    const keys = Array.isArray(key) ? (key as unknown[]) : [key];
+    const values = Array.isArray(key) ? value : [value];
+    if (!Array.isArray(values) || values.length !== keys.length) bad('parameter keys and values must pair up');
+    // One range, or — with parallel keys — one range per key: two numbers,
+    // low then high, or the two ends of an ordered vocabulary
+    // (`[close, far]`).
+    const pair = (r: unknown): LawRange => {
+      const ends: unknown[] = Array.isArray(r) && r.length === 2 ? r : [];
+      const [low, high] = ends;
+      if (typeof low === 'number' && typeof high === 'number' && low <= high) return [low, high];
+      if (typeof low === 'string' && typeof high === 'string' && low !== '' && high !== '') return [low, high];
+      return bad('range must be [low, high], or one [low, high] per key');
+    };
+    const perKey =
+      Array.isArray(key) && Array.isArray(range) && range.some((r) => r === null || Array.isArray(r));
+    if (perKey && (range as unknown[]).length !== keys.length) bad('range must give one [low, high] per key');
+    // A key whose range is `null` is a dial with no range.
+    const boundsOf = (i: number): LawRange | null => {
+      if (range === undefined) return null;
+      const r = perKey ? (range as unknown[])[i] : range;
+      return r === null ? null : pair(r);
+    };
+    const out: LawParameter[] = [];
+    keys.forEach((k, i) => {
+      if (typeof k !== 'string' || !SETTING_KEY.test(k)) bad(`parameter key '${String(k)}' is not a settings key`);
+      const v = (values as unknown[])[i];
+      // A value the law leaves open sets nothing.
+      if (v === null || v === undefined) return;
+      out.push(new LawParameter(k as string, v, this.settingOf(v), ref, (setBy as string | undefined)?.trim() ?? null, boundsOf(i)));
+    });
+    return out;
+  }
+
+  /** The value as the settings row holds it. */
+  private settingOf(v: unknown): string {
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (typeof v === 'string') {
+      const m = QUANTITY.exec(v.trim());
+      return m ? String(Number(m[1])) : v;
+    }
+    return JSON.stringify(v);
+  }
+
+  /** `award: { trigger, chamber, amount?, cap?, once?, fades?, at?, place?, bodies?, pledgedBy?, ceiling? }`. */
+  private awardOf(raw: unknown, ref: ProvisionRef, bad: (why: string) => never): AwardClause {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('award must be a map');
+    const a = raw as Record<string, unknown>;
+    if (typeof a.trigger !== 'string' || !SLUG.test(a.trigger)) bad('award needs a trigger (a slug)');
+    if (typeof a.chamber !== 'string' || !AWARD_CHAMBERS.has(a.chamber)) bad('award chamber is play or make');
+    const amount = this.amountOf(a.amount, 'amount', bad);
+    const cap = this.amountOf(a.cap, 'cap', bad);
+    const ceiling = this.amountOf(a.ceiling, 'ceiling', bad);
+    if (a.once !== undefined && typeof a.once !== 'boolean') bad('once is true or false');
+    if (a.fades !== undefined && typeof a.fades !== 'boolean') bad('fades is true or false');
+    if (a.at !== undefined && (typeof a.at !== 'string' || !a.at.startsWith('/'))) bad('at must be an absolute path');
+    if (a.place !== undefined && (typeof a.place !== 'string' || a.place.trim() === '')) bad('place must be a name');
+    const bodies = a.bodies ?? [];
+    if (!Array.isArray(bodies) || !bodies.every((b) => typeof b === 'string' && b.startsWith('/'))) {
+      bad('bodies must list absolute paths');
+    }
+    if (a.pledgedBy !== undefined && (typeof a.pledgedBy !== 'string' || !a.pledgedBy.startsWith('/'))) {
+      bad('pledgedBy must be an absolute path');
+    }
+    return new AwardClause(
+      ref,
+      a.trigger as string,
+      a.chamber as string,
+      amount,
+      cap,
+      a.once === true,
+      a.fades !== false,
+      (a.at as string | undefined) ?? null,
+      (a.place as string | undefined)?.trim() ?? null,
+      bodies as string[],
+      (a.pledgedBy as string | undefined) ?? null,
+      ceiling,
+    );
+  }
+
+  /** `trope: { key, roster, role, pays, amount, cap?, debt?, version? }`. */
+  private entryOf(raw: unknown, ref: ProvisionRef, bad: (why: string) => never): ScheduleEntry {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('trope must be a map');
+    const t = raw as Record<string, unknown>;
+    for (const f of ['key', 'roster', 'role'] as const) {
+      if (typeof t[f] !== 'string' || !SLUG.test(t[f] as string)) bad(`trope ${f} must be a slug`);
+    }
+    if (!TROPE_PAYS.includes(t.pays as TropePays)) bad(`trope pays is one of ${TROPE_PAYS.join(' · ')}`);
+    const amount = this.amountOf(t.amount, 'amount', bad);
+    if (amount === null) bad('trope needs an amount');
+    if (t.debt !== undefined && typeof t.debt !== 'boolean') bad('debt is true or false');
+    if (t.version !== undefined && (typeof t.version !== 'string' || t.version.trim() === '')) bad('version must name a digest');
+    return new ScheduleEntry(
+      ref,
+      t.key as string,
+      t.roster as string,
+      t.role as string,
+      t.pays as TropePays,
+      amount as number,
+      this.amountOf(t.cap, 'cap', bad),
+      t.debt === true,
+      (t.version as string | undefined) ?? null,
+    );
+  }
+
+  /** `counting: { kind, headFloor?, delegationCap? }` — the keys name settings the law sets. */
+  private methodOf(raw: unknown, ref: ProvisionRef, bad: (why: string) => never): CountingMethod {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('counting must be a map');
+    const c = raw as Record<string, unknown>;
+    if (!COUNTING_KINDS.includes(c.kind as CountingKind)) bad(`counting kind is one of ${COUNTING_KINDS.join(' · ')}`);
+    for (const f of ['headFloor', 'delegationCap'] as const) {
+      if (c[f] !== undefined && (typeof c[f] !== 'string' || !SETTING_KEY.test(c[f] as string))) bad(`${f} must name a settings key`);
+    }
+    if (c.kind === 'double-majority' && c.headFloor === undefined) bad('the double majority needs a headFloor');
+    return new CountingMethod(
+      ref,
+      c.kind as CountingKind,
+      (c.headFloor as string | undefined) ?? null,
+      (c.delegationCap as string | undefined) ?? null,
+    );
+  }
+
+  /** A non-negative number, or null when absent. */
+  private amountOf(v: unknown, field: string, bad: (why: string) => never): number | null {
+    if (v === undefined) return null;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) bad(`${field} must be a number, 0 or more`);
+    return v as number;
+  }
+
+  /* ─────────────────────────── the index ─────────────────────────── */
+
+  /** The Compact's index — built on first use, kept until the law is written. */
+  private index(): Promise<LawIndex> {
+    if (this.built === null) {
+      const build = this.build();
+      this.built = build;
+      // A failed build is not kept: the next read tries again.
+      build.catch(() => {
+        // @quiet the reader awaiting `build` sees the failure; this only forgets it.
+        if (this.built === build) this.built = null;
+      });
+    }
+    return this.built;
+  }
+
+  private async build(): Promise<LawIndex> {
+    const { DocumentApi } = await import('../../../api/document');
+    // A range over the laws root (the path index), never a `{ kind }` scan:
+    // the law is public, and only the Compact's root is read (P29).
+    const docs = (await DocumentApi.list(COMPACT_LAWS))
+      .filter((d) => d.getKind() === this.kind && typeof d.getPath() === 'string' && d.getPath().startsWith(`${COMPACT_LAWS}/`))
+      .sort((a, b) => a.getPath().localeCompare(b.getPath()));
+    const out: LawIndex = { parameters: new Map(), awards: [], schedule: [], methods: new Map(), weights: new Map(), titles: new Map() };
+    for (const doc of docs) {
+      let law: Law;
+      try {
+        law = this.remember(doc.getPath(), this.parse(doc.getData(), doc.getPath()));
+      } catch (err) {
+        // A malformed law is said where its author reads (`errors`), and skipped.
+        const { DiagnosticApi } = await import('../../../api/diagnostics');
+        await DiagnosticApi.record({
+          path: doc.getPath(),
+          severity: 'error',
+          message: `LawCatalogue: ${(err as Error).message} — this law sets, pays and schedules nothing until it is fixed`,
+        });
+        continue;
+      }
+      out.titles.set(law.getLeaf(), law.getTitle());
+      for (const p of law.getParameters()) {
+        const first = out.parameters.get(p.getKey());
+        if (first) {
+          await this.diagnose(law.getPath(), `${p.getKey()} is set by ${first.getCitation()} and again by ${p.getCitation()}; ${first.getCitation()} stands`);
+          continue;
+        }
+        out.parameters.set(p.getKey(), p);
+      }
+      out.awards.push(...law.getAwards());
+      out.schedule.push(...law.getSchedule());
+      for (const m of law.getMethods()) out.methods.set(m.getCitation(), m);
+      for (const w of law.getWeights()) out.weights.set(w.citation, w.weight);
+    }
+    return out;
+  }
+
+  /** One diagnostic, where an author reads them (`errors`). */
+  private async diagnose(path: string, message: string): Promise<void> {
+    try {
+      const { DiagnosticApi } = await import('../../../api/diagnostics');
+      await DiagnosticApi.record({ path, severity: 'error', message: `LawCatalogue: ${message}` });
+    } catch (err) {
+      // @quiet no diagnostics store (a unit world): the console carries it.
+      console.error(`LawCatalogue: ${message}`, err);
+    }
+  }
+}

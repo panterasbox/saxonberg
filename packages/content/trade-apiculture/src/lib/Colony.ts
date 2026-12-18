@@ -39,7 +39,7 @@ import type {
 } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
-import type Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import type Species from '@saxonberg/server/mud/lib/species/Species';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';

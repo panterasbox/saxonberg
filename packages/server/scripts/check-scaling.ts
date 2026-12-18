@@ -25,6 +25,7 @@
  */
 
 import { allRows, bodyPlanRows, rowPathOf } from './check-anatomy';
+import { extendsAny } from './pack-roots';
 
 /** Species over a limit with no payer — measured 0 at organism-biology W10. */
 export const UNPAID_CEILING = 0;
@@ -49,7 +50,8 @@ export function readScaling(): ScalingRead[] {
   const plans = new Map(bodyPlanRows().map((r) => [r.path, r]));
   const out: ScalingRead[] = [];
   for (const row of allRows()) {
-    if (row.cls !== '/platform/idea/species/Species') continue;
+    // A species row: its class extends the base (species W1).
+    if (!row.cls || !extendsAny(row.cls, ['/lib/species/Species'])) continue;
     const d = row.doc as Record<string, unknown>;
     const planPath = typeof d._bodyPlanPath === 'string' ? d._bodyPlanPath : '';
     const body = plans.get(planPath)?.body ?? null;

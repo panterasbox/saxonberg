@@ -82,7 +82,7 @@ the dumb store.
 > `kindFor`) now lives on the **`Stuff` base**
 > (every thing can be asked what a viewer calls it; the no-face fallback
 > is `getPresentation()`), forwarding to a **registered recognition
-> face** — the ungated `RecognitionLogic` singleton at
+> face** — the `RecognitionLogic` singleton at
 > `/platform/idea/api/recognition`, wired by
 > `BootstrapManager.installFrameworkWiring` via
 > `Stuff._registerRecognitionFace` (a lazy resolver, so the root `Stuff`
@@ -168,18 +168,52 @@ can't diverge.
 single identity-learning sink (non-null name = introduction; null = a bare
 sighting). All triggers funnel through it.
 
+⭐ **It is gated to its writers** (species finalize): what a record says
+beside the name — `learned`, `toldBy`, `believedKind` — is evidence, and
+no script may forge it. The policy admits the viewer itself (a sighting in
+`learnSurroundings`); a subject making ITSELF known (`FromMixin`
+`AcquaintanceMixin` or `BondedMixin`, with `SelfSubject(0)` — an
+introduction, a channel's, a kept animal named before witnesses); and the
+two logic singletons that tell and observe (`RecognitionLogic`'s
+`tellAround`, `PerceptionLogic`'s `observe`). `noteSeen` is gated to
+`PerceptionLogic` alone, and the recognition face's `tellAround` to an
+acquaintance telling as itself (`AllOf(FromMixin(AcquaintanceMixin),
+SelfSubject(0))`). A test writes a record as the logic would:
+`asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', …)`.
+
 - **`introduce`** (`cmd/social/introduce.yaml` +
-  `IntroduceController`): a social act, afforded by `SoulMixin` (on every
-  Character), **NOT** `VocalMixin` — you can introduce yourself by speech,
+  `IntroduceController`): a social act, afforded by `AcquaintanceMixin` (on every
+  Character; *making yourself, others and what you know known to
+  others*), **NOT** `VocalMixin` — you can introduce yourself by speech,
   sign, or gesture, so it's modality-neutral and routes by perception, not
-  earshot. `introduce` (self) or `introduce <subject>` (third-party —
-  requires the actor already recognize the subject). The controller emits
-  a public scene line on `act.deed` and, over the same
-  recipient set (`MessageApi.getSensors(env)`), writes each recipient's
-  record. **No content hook in the messaging substrate** — the controller
-  owns the write.
+  earshot. `introduce` (self, `introduceSelf`) or `introduce <person>`
+  (third-party, `introduceOther` — requires the actor already know the
+  person's name; ⭐ **people only**: an animal is refused
+  `introduce-not-a-person`, even one whose name you know). The body emits
+  a public scene line on `act.deed` and, over the same recipient set
+  (`MessageApi.getSensors(env)`), writes each recipient's record.
+  **No content hook in the messaging substrate** — the body owns the
+  write.
+- ⭐ **`point <creature>`** (`cmd/perception/point.yaml` +
+  `PointController`; species W6, D15, the 2026-12-17 ruling): telling
+  what a creature IS. Introducing a person (who someone is) is social;
+  telling what a creature is, is knowledge — **two verbs, one sink.**
+  `AcquaintanceMixin.pointOut` says aloud what the teller believes (the recognition
+  face's `tellingOf`: its name if it has one, its kind at the teller's rung
+  — *"That's Pilot — he's a lambret."*, *"That's a lambret."*, *"That's
+  some kind of lizard."*, *"That's Pilot."*), and every PERSON who
+  perceives the teller holds a `told` record sourced to them
+  (`learnIdentityOf(… { learned: 'told', toldBy, believedKind })`), true or
+  not — an animal with a belief store hears it and learns nothing. ⭐ A
+  told RUNG (*"That's something like a cat."*) teaches too: it is a floor
+  under the listener's read, never dropped — a listener who could make out
+  only *some small animal* now reads the told rung — and never a ceiling:
+  one whose own read resolves a kind under it keeps their own. A told
+  species is read as told (D12 step 2). The
+  subject binds only a body that perceives (`requires: SensorMixin` — *the
+  rose isn't a creature*); nothing to tell refuses `point-not-known`.
 - **Auto-introduce** (the dialogue build's ambient trigger): the shared
-  `SoulMixin.introduceSelf()` runs the same introduce act (scene +
+  `AcquaintanceMixin.introduceSelf()` runs the same introduce act (scene +
   `learnIdentity` to all in range), gated by
   `viewer.recognizes(subject)` so it doesn't re-introduce
   to someone who already knows the actor. Fired on arrival by the
@@ -187,6 +221,17 @@ sighting). All triggers funnel through it.
   newcomers) and by `Mobile.autoIntroduceOnArrival` for players who set
   `social.autoIntroduce`. So you learn the bartender's name by walking in,
   and speech then renders it. See [npc-dialogue.md](./npc-dialogue.md).
+- **A channel** (species W6 + the 2026-12-16 ruling): a plain post, a
+  `chat join` (both ways) and a login (rejoining the channels you joined)
+  call `AcquaintanceMixin.introduceOnChannel`, by each introducer's
+  `social.autoIntroduceChannels`, sourced `learned: 'channel'` — never
+  over a `met` or `told` record, and a reader who ignores or blocks the
+  introducer learns nothing (a join or a login crosses no ignore or block
+  in EITHER direction, and on a channel that permits anonymity introduces
+  only people who have posted plainly there). A channel-only name still leaves the person a
+  stranger to the *strangers* rule (`metInPerson`). Leaving a channel
+  unlearns nothing. The rule and its costs: [chat.md](./chat.md)
+  § Introductions.
 - **Repeat-perception**: `LookController` fires `learnIdentity(actor,
   target, null)` for each perceived being on the look chokepoint (never in
   `describe`). First sight creates a null-`knownAs` stranger record; later

@@ -1,0 +1,12 @@
+# `standing`'s Play line (the requirements' transcript): its figures, then
+# — with a debt outstanding — the debt ("Play   emerging  15   debt 3 —
+# clears as you earn, or fades on its own."), else what it is made of,
+# membership and the milestones' Play, when it holds any ("Play
+# emerging  12   — you hold 10 by membership, and 2 from where you've been.").
+facts:
+  figures: text
+  membership: number
+  places: number
+  debt: number
+says: "{{ figures }}{% if debt > 0 %}   debt {{ debt }} — clears as you earn, or fades on its own.{% elsif membership > 0 %}   — you hold {{ membership }} by membership{% if places > 0 %}, and {{ places }} from where you've been{% endif %}.{% endif %}"
+topic: act.deed

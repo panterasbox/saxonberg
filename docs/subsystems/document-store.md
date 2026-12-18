@@ -124,7 +124,7 @@ crawl. `catalogued` by `BodyCatalogue` (per path; so anyone may name a
 body, whatever its path's readers), `shipped: { dir: bodies, at: path }`.
 Everything the body does is derived from its path, never declared.
 
-⭐ **`bill` and `election` — a body's books** (the floor build, 2026-12;
+⭐ **`bill`, `election` and `delegation` — a body's books** (the floor build, 2026-12;
 bodies D132; the kept transport since paths W2). Both are **`filed:
 kept`**, written only through the kept transport (below) by their keeper,
 the floor's logic: the path is **derived** — `<body>/<kind>s/<n>`, or
@@ -132,13 +132,13 @@ the floor's logic: the path is **derived** — `<body>/<kind>s/<n>`, or
 by the one sequencer, and the owner stamped is the title holder of the
 body's path. Nothing the caller passes can aim the write outside the body's
 branch. (Until bodies W10 they were `filed: register`; until paths W2,
-`filed: body` through `DocumentApi.fileInBody`, retired.)
+`filed: body` through `DocumentApi.fileInBody`, retired; the standing build's `delegation` — one ledger per body at `<body>/delegations/1` — moved onto the kept transport at the standing merge.)
 
 ⭐⭐ **The kept transport — `filed: kept`** (paths S3, S4, D3). A record its
 keeper keeps under its owner's path: a body's `bill` and `election`, an
 organization's `hire`. Five doors on `DocumentApi`, each gated to **the
 keeper of the kind it names** — a closed map in `api/document.ts`
-(`KEPT_KEEPERS`: `bill`/`election` → the floor's logic, `hire` → the
+(`KEPT_KEEPERS`: `bill`/`election`/`delegation` → the floor's logic, `hire` → the
 employment logic, and the court, vote, group, gig and local-law keepers for
 the kinds the later paths waves bring), checked at the Api face where the
 calling module is known:
@@ -1088,7 +1088,7 @@ to `DocumentApi`:
 - resolve-by-path → `DocumentApi.read(path)`, take `data.source` when
   `kind === 'msh'`, parse + cache.
 
-The kind is **`msh`** — the language's name. The `saxonberg-lounge`
+The kind is **`msh`** — the language's name. The `panterasbox-lounge`
 pack ships them as `content/msh/*.msh`.
 
 The generic store deliberately does **not** keep an AST cache (an AST is

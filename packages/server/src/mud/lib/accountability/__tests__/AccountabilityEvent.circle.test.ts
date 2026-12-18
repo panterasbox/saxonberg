@@ -34,7 +34,7 @@ function row(overrides: Partial<AccountabilityFields> = {}): AccountabilityEvent
       killer: '/platform/agent/Avatar/killer',
       lethality: 'lethal',
       consented: false,
-      sentient: true,
+      person: true,
       realAt: 1,
     },
     overrides,

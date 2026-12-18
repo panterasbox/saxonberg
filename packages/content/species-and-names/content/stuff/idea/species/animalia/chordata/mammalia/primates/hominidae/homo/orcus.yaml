@@ -1,4 +1,4 @@
-# Homo orcus — fantasy orc (the full orc, beside the half-orc semiorcus).
+# Homo orcus — fantasy orc (the full orc).
 # Same biped anatomy as sapiens, built broad and powerful; a keen nose and
 # low-light eyes, short and intense of life. Playable. See
 # docs/slates/world/species-expansion-slate.md.
@@ -30,15 +30,23 @@ data:
     system: giant
   lifespanMax: 60
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
+    smell:
+      acuity: keen
   longDescription: >-
     A broad, heavy-shouldered figure well over the common height,
     green-grey of skin with a jutting jaw and prominent tusks, fierce-eyed
     and restless, with a keen nose that reads a room before the eyes do.
   nameBanks: [/species-and-names/name-banks/orcish]
   facultyProfile: { depth: low, serenity: mid, composure: low }
+  temperament:
+    - { disposition: boldness, valence: 3 }
+    - { disposition: patience, valence: -3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: orc-figure, words: "heavy-shouldered, with tusks jutting from the lower jaw", detail: figure }

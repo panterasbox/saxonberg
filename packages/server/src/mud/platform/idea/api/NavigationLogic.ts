@@ -17,6 +17,7 @@ import type { CopyRoom, PlaceNode } from '../../../lib/place/PlaceNode';
 import type { GraphFinding } from '../../../lib/place/GraphInvariants';
 import { DocumentApi } from '../../../api/document';
 import { SubscriptionApi } from '../../../api/subscription';
+import { StandingApi } from '../../../api/standing';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import type { MapCopySnapshot, TaggedPath, WireClaim } from '@saxonberg/types';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -1118,6 +1119,16 @@ export class NavigationLogic extends ApiLogic {
     const grown = NavigationLogic.growMap(existing, claims);
     if (!grown) return; // nothing new and nothing to bump
     await NavigationLogic.saveMapRow(viewerKey, locality, grown.claims);
+    // ⭐ A first walk is a fact the law pays for (standing D12, B.2): a NEW
+    // `walked` place claim — never a bump — names the place the walker has
+    // first walked into. The law matches it to a milestone by path prefix;
+    // an NPC's map, or a place no milestone names, pays nothing.
+    for (const claim of grown.added) {
+      if (claim.kind !== 'place' || claim.channel !== 'walked' || !claim.label) continue;
+      await StandingApi.fact({ kind: 'first-walk', subject: viewerKey, place: claim.label }).catch((err: unknown) =>
+        console.warn(`[navigation] a first walk into ${claim.label} was not reported to the standing ledger:`, err),
+      );
+    }
     // ⭐ The copy follows the map (navigation-server D1): every session
     // holding a copy of THIS owner's map is sent the claims that changed.
     // By owner key, not by body — a shade files under the person it is
@@ -1267,7 +1278,7 @@ export class NavigationLogic extends ApiLogic {
   private static growMap(
     existing: MapClaim[],
     incoming: readonly MapClaim[],
-  ): { claims: MapClaim[]; changed: MapClaim[] } | null {
+  ): { claims: MapClaim[]; changed: MapClaim[]; added: MapClaim[] } | null {
     // ⭐⭐ The far side is keyed by `toLabel` and NOT by `to`.
     //
     // `toLabel` is the destination's template path: always present,
@@ -1312,6 +1323,7 @@ export class NavigationLogic extends ApiLogic {
     // ⭐ What changed is returned too — the copy a client holds is sent
     // exactly these (navigation-server D1).
     const changed = new Set<MapClaim>();
+    const added: MapClaim[] = [];
     const out = [...existing];
     for (const claim of incoming) {
       const held = latest.get(keyOf(claim));
@@ -1329,12 +1341,13 @@ export class NavigationLogic extends ApiLogic {
         }
         continue;
       }
-      const added = { ...claim };
-      out.push(added);
-      latest.set(keyOf(claim), added);
-      changed.add(added);
+      const fresh = { ...claim };
+      out.push(fresh);
+      latest.set(keyOf(claim), fresh);
+      changed.add(fresh);
+      added.push(fresh);
     }
-    return changed.size > 0 ? { claims: out, changed: [...changed] } : null;
+    return changed.size > 0 ? { claims: out, changed: [...changed], added } : null;
   }
 
   /**

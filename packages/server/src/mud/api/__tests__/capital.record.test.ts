@@ -8,7 +8,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { StandingApi, type FundGift } from '../standing';
+import { StandingApi, type FundGift, type StandingAnswer } from '../standing';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
 import { PlayerApi } from '../player';
@@ -18,13 +18,19 @@ import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import StandingLine from '../../lib/standing/StandingLine';
+import LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
+import { AwardClause } from '../../lib/governance/Law';
+import { StandingLogic } from '../../platform/idea/api/StandingLogic';
+import LaborEvent from '../../lib/standing/LaborEvent';
+import { StandingWeek } from '../../lib/standing/StandingWeek';
+import { AppApi } from '../app';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
 import { CapitalSplit } from '../../lib/livestream/CapitalSplit';
 import { ProseApi } from '../prose';
 import { Mml } from '../mml';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import { User } from '../../lib/identity/User';
-import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { readFileSync } from 'fs';
@@ -51,8 +57,6 @@ function userRow(id: string): User {
   u._id = id;
   u.playerIds = [users[id]!];
   (u as unknown as { compactCharacterId: () => string }).compactCharacterId = () => users[id]!;
-  const twitch = [...links].find(([, owner]) => owner === id)?.[0];
-  if (twitch) u.twitchProfileId = `tp-${twitch}`;
   return u;
 }
 
@@ -139,14 +143,13 @@ beforeEach(async () => {
     const m = /^\/compact\/capital\/splits\/(\w+)$/.exec(path);
     return m ? ({ getData: () => splitRow(m[1]!) } as never) : null;
   }) as never);
-  vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) => (links.has(id) ? ({ _id: `tp-${id}` } as TwitchProfile) : null));
-  vi.spyOn(User, 'find').mockImplementation((async (q: Record<string, unknown>) => {
-    const tw = String(q['twitchProfileId'] ?? '').replace(/^tp-/, '');
-    const id = links.get(tw);
-    return id ? [userRow(id)] : [];
-  }) as never);
+  // An account answers for the Twitch identities its links hold (D31).
+  vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+    [...links]
+      .map(([externalId, userId]) =>
+        Object.assign(new AccountLink(), { userId, provider: 'twitch', externalId, purposes: ['login', 'broadcast'] }))
+      .filter((l) => Object.entries(q).every(([k, v]) => (l as unknown as Record<string, unknown>)[k] === v))) as never);
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => (users[id] ? userRow(id) : null)) as never);
-  vi.spyOn(TwitchProfile, 'findById').mockImplementation((async (id: string) => ({ _id: id, twitchUserId: id.replace(/^tp-/, '') })) as never);
   vi.spyOn(StandingLine, 'ofHolders').mockImplementation(async (holders) =>
     saved.filter((l) => l.holder !== undefined && holders.includes(l.holder)).sort((a, b) => b.n - a.n));
   vi.spyOn(StandingLine, 'numbered').mockImplementation(async (n) => saved.find((l) => l.n === n) ?? null);
@@ -267,37 +270,40 @@ describe('who the match goes to (ruling 11) and Prime (ruling 10)', () => {
 });
 
 describe('the ledger, in the terms’ words (W3)', () => {
-  function asPerson(userId: string, fn: () => Promise<string[]>): Promise<string[]> {
+  async function asPerson(userId: string, fn: () => Promise<StandingAnswer>): Promise<string[] | StandingAnswer> {
     const body = makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${users[userId]}`);
     vi.spyOn(body, 'getUser').mockReturnValue(userRow(userId));
-    return ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: body } }) as Promise<string[]>;
+    const answer = await (ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: body } }) as Promise<StandingAnswer>);
+    return answer.ok ? answer.lines : answer;
   }
 
   it('a supporter reads their minted lines, newest first, after the terms’ heading', async () => {
     await fromStream({ eventId: 'e1' });
     await fromStream({ eventId: 'e2', kind: 'bits', money: {}, count: 500 });
-    const lines = await asPerson('u1', () => StandingApi.ledger('ledger'));
+    const lines = (await asPerson('u1', () => StandingApi.ledger('ledger', 'fund'))) as string[];
     expect(lines.slice(0, 2)).toEqual([
       'Your capital ledger — alpha capital standing. It votes now. It may not count after Ratification —',
       'that is decided at Ratification. Your gift and your founding-supporter mark are permanent.',
     ]);
-    expect(lines[2]).toBe('#0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');
-    expect(lines[3]).toBe('#0002  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units');
+    expect(lines[2]).toBe('#f-0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');
+    expect(lines[3]).toBe('#f-0002  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units');
   });
 
   it("the founder's ledger carries the matches and the plus one", async () => {
     await fromStream({ eventId: 'e1' });
     const lines = await asPerson('founder', () => StandingApi.ledger('ledger'));
-    expect(lines).toContain("#0003  2026-01-02  matched: Wren's sub (tier 1) (#0002), founding charter term 3 → 2.49 units");
-    expect(lines).toContain("#0004  2026-01-02  plus one: the founder's majority, founding charter term 3 → 1.00 unit");
+    // Every chamber, newest first, Fund's in its terms' words (W1: no heading without --chamber fund).
+    expect(lines).toContain("#f-0003  2026-01-02  matched: Wren's sub (tier 1) (#f-0002), founding charter term 3 → 2.49 units");
+    expect(lines).toContain("#f-0004  2026-01-02  plus one: the founder's majority, founding charter term 3 → 1.00 unit");
   });
 
   it('--held lists what earns nothing, with why', async () => {
     await fromStream({ onAir: null, kind: 'bits', money: {}, count: 500 });
     expect(await asPerson('u1', () => StandingApi.ledger('held'))).toEqual([
-      '#0002  2026-01-02  500 bits on Twitch — given off air: support, earns no standing',
+      '#f-0002  2026-01-02  500 bits on Twitch — given off air: support, earns no standing',
     ]);
-    expect(await asPerson('u1', () => StandingApi.ledger('ledger'))).toEqual([
+    expect(await asPerson('u1', () => StandingApi.ledger('ledger'))).toMatchObject({ ok: false, reason: 'standing-ledger-empty' });
+    expect(await asPerson('u1', () => StandingApi.ledger('ledger', 'fund'))).toEqual([
       "No capital yet. Support given while the stream is live, from an account you've linked, counts here.",
     ]);
   });
@@ -349,7 +355,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     expect(answer).toEqual({
       ok: true,
       lines: [
-        "Reversed: −2.49 units from wren_tv's line #0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
+        "Reversed: −2.49 units from wren_tv's line #f-0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
         'Both lines stay on the ledger.',
       ],
     });
@@ -362,7 +368,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     expect(await asSeat(() => StandingApi.reverse('2', 'x', 'again'))).toEqual({
       ok: false,
       reason: 'standing-already-reversed',
-      facts: { line: 2, by: 5 },
+      facts: { line: '#f-0002', by: '#f-0005' },
     });
   });
 
@@ -384,20 +390,20 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     await fromStream({ eventId: 'p2', money: { tier: '1000', prime: true } });
     const answer = await asSeat(() => StandingApi.lines('twitch:prime'));
     expect(answer.ok && answer.lines).toEqual([
-      'Capital lines under twitch:prime, newest first:',
-      '#0003  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
-      '#0002  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
+      'Fund and Make lines under twitch:prime, newest first:',
+      '#f-0003  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
+      '#f-0002  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
       'Total: 5.00 units.',
     ]);
   });
 
   it("finds an unlinked giver by the name they gave under", async () => {
-    vi.spyOn(TwitchProfile, 'find').mockResolvedValue([]);
+    vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
     vi.spyOn(StandingLine, 'ofDisplay').mockImplementation(async (service, name) =>
       saved.filter((l) => l.source?.service === service && l.display?.toLowerCase() === name.toLowerCase()));
     await fromStream({ supporterId: '555', supporterDisplay: 'BlueHeron_TV' });
     const answer = await asSeat(() => StandingApi.lines('twitch:blueheron_tv'));
-    expect(answer.ok && answer.lines[1]).toMatch(/^#0002 .* sub \(tier 1\)/);
+    expect(answer.ok && answer.lines[1]).toMatch(/^#f-0002 .* sub \(tier 1\)/);
     expect(await asSeat(() => StandingApi.lines('twitch:nobody'))).toMatchObject({ reason: 'standing-no-holder', facts: { who: 'twitch:nobody' } });
   });
 });
@@ -417,15 +423,33 @@ describe('a merit award (ruling 16)', () => {
     ] as never);
     vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, office) => office === 'prime-minister' && who === pm);
     vi.spyOn(CompactApi, 'seatWords').mockResolvedValue('the Prime Minister (Bob)');
+    // The Standing Act's merit clause (B.3): pledged by the executive, under a ceiling.
+    const merit = new AwardClause(
+      { citation: 'standing-act/B.3', provision: 'B.3', title: 'The Standing Act', version: 'v1', text: '' },
+      'merit', 'make', null, null, false, true, null, null, [], '/compact/executive', 2000,
+    );
+    vi.spyOn(LawCatalogue.prototype, 'awards').mockImplementation(async (trigger?: string) => (trigger === undefined || trigger === 'merit' ? [merit] : []));
   });
 
-  it('the Prime Minister awards Make standing: a line held by the character, added to Make', async () => {
+  it('the Prime Minister awards Make standing: pledged by the executive, minted at the week\'s close', async () => {
     const answer = await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     // ⭐ Named as the office typed it — never the account's Compact character (an alt stays unlinked).
-    expect(answer.ok && answer.lines[0]).toBe(`Awarded: 5.00 units of Make standing to ${wren.getPresentation()} (#0002) — built the harbor survey.`);
+    expect(answer.ok && answer.lines[0]).toBe(`Awarded: 5.00 units of Make standing to ${wren.getPresentation()} (#m-0002) — built the harbor survey.`);
     expect(answer.ok && answer.lines[0]).not.toContain('Wren (');
-    expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
-    // Make reads the award beside the engagement tap's figure (here none); Fund is untouched.
+    expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'pledge', body: '/compact/executive', holder: '/platform/agent/Avatar/wren', units: 500 });
+    // A pledge counts toward nobody until it mints (D13).
+    expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(0);
+    const logic = StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic());
+    // The week's close (W5): the current week, closed now — no play kept, so no draw.
+    const opens = JSON.stringify({ day: 'saturday', hour: 10, zone: 'America/Los_Angeles' });
+    vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) => (key === 'standing.week.opens' ? opens : undefined)) as never);
+    vi.spyOn(StandingLine, 'find').mockImplementation((async (q: { kind?: string; week?: string }) =>
+      saved.filter((l) => l.kind === q.kind && (q.week === undefined || l.week === q.week))) as never);
+    vi.spyOn(LaborEvent, 'find').mockResolvedValue([]);
+    vi.spyOn(LawCatalogue.prototype, 'parameter').mockResolvedValue(null);
+    const week = new StandingWeek(opens).weekOf(Date.now())!.name;
+    await ExecutionContextApi.runRoot(StandingApi, 'test', () => logic.closeWeek(week), { acting: { system: 'test' } });
+    expect(saved[1]).toMatchObject({ stock: 'labor', kind: 'award', cites: 2, units: 500, reason: 'built the harbor survey' });
     expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(5);
     expect(units('wren')).toBe(0);
   });
@@ -444,7 +468,8 @@ describe('a merit award (ruling 16)', () => {
     await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     const answer = await asPm(() => StandingApi.reverse('2', 'appeal-1', 'the survey was not hers'));
     expect(answer.ok).toBe(true);
-    expect(saved.find((l) => l.kind === 'reversal')).toMatchObject({ stock: 'labor', cites: 2, units: -500 });
+    // Not yet minted: the pledge is released (D15).
+    expect(saved.find((l) => l.kind === 'release')).toMatchObject({ stock: 'labor', cites: 2 });
   });
 
   it("only Fund has terms", async () => {

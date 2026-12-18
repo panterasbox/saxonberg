@@ -30,7 +30,7 @@ const BAR = '/world/lounge/place/bar';
 const LANTERN = '/world/terminus/city/general-store/thing/lantern';
 const ORANGE_LIQUEUR = '/trade/distilling/idea/material/spirit/orange-liqueur';
 
-const PEOPLES = ['human', 'elf', 'dwarf', 'halfling', 'half-orc', 'tiefling', 'dragonborn', 'gnome', 'half-elf', 'orc'];
+const PEOPLES = ['human', 'elf', 'dwarf', 'halfling', 'gnome', 'orc', 'tiefling', 'troll'];
 
 const WIDE = { contextOptions: { viewport: { width: 1920, height: 1200 } } };
 const NOT_UNDERSTOOD = /don't understand|known command shape|too many arguments|unknown command/i;

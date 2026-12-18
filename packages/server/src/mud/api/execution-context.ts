@@ -189,7 +189,35 @@ export interface ContinuationClaim {
   readonly author: unknown | null;
   /** The token the act arrived through, or null (the MCP build, D4). */
   readonly agent: AgentMark | null;
+  /**
+   * ⭐ The player whose play this act is (standing plan D6), when it is a
+   * genuine player command's — its continuation is still their play, and
+   * notes what it touches into the same act. Absent for system work.
+   */
+  readonly played?: unknown;
 }
+
+/**
+ * What a play note is about (standing plan D7): the place an act ran in, a
+ * thing it bound, a text it read, a bound clause it ran.
+ */
+export type PresenceKind = 'place' | 'thing' | 'text' | 'clause';
+
+/** Note one path (or clause) the running act touched — the act's own record, handed out by the sink. */
+export type PresenceNote = (kind: PresenceKind, key: string) => void;
+
+/**
+ * Who is playing and which act, as the root sink is told on an act's first
+ * note — never an argument a caller can supply: the framework reads both
+ * off the frames it stamped.
+ */
+export interface PlayClaim {
+  readonly actor: unknown;
+  readonly act: string | null;
+}
+
+/** The root sink: given who is playing, the act's note — or null, nothing is recorded. */
+export type RootSink = (play: PlayClaim) => PresenceNote | null;
 
 /**
  * The act the current work belongs to (tropes D1): `actId` is the choice's
@@ -360,6 +388,9 @@ const _frameMutatorAllowlist: ReadonlyArray<RegExp> = [
   // singleton's BODY is engine code, not content.
   /\/mud\/platform\/idea\/api\/SandboxLogic\.(ts|js)$/,
   /\.test\.(ts|js)$/,                            // tests need the seam — they can't fake production identity
+  // The clause-test helper (standing W8): runs a clause test's acts as a
+  // player's command would. A test file, never shipped.
+  /\/mud\/lib\/governance\/__tests__\/law-test\.(ts|js)$/,
 ];
 
 const _allowlistCache: Map<string, boolean> = new Map();
@@ -494,7 +525,88 @@ function _continuationMetadata(c: ContinuationClaim): Record<string, unknown> {
   if (c.author != null) md.causingAuthor = c.author;
   // The mark rides with the person it was planted beside, never a system.
   if (c.agent != null && c.actor.actor != null) md.actingAgent = c.agent;
+  // Play rides with the player it marks, and only while they are the one acting.
+  if (c.played != null && c.played === c.actor.actor) md.played = c.played;
   return md;
+}
+
+/* ────────────────── Presence: what a player's act touched (standing plan D6/D7) ──────────────────
+ *
+ * ⭐ A genuine player command marks its root (`markRootPlayed`, from the one
+ * site that knows the command is genuine); a continuation of it carries the
+ * mark. What the act touches is noted (`notePresence`) into a record the
+ * installed sink hands out on the act's FIRST note — once per marked frame,
+ * cached here — so a note costs a frame walk and a set insert, and a root
+ * nobody marked (an NPC's turn, a system's work) costs only the walk.
+ */
+
+/** The installed sink and the class it runs as (its gate's caller). */
+let _rootSink: { owner: unknown; sink: RootSink } | null = null;
+
+/** Each marked frame's record, or null when the sink declined it. Module-private: the record is a capability. */
+const _notes = new WeakMap<CallFrame, PresenceNote | null>();
+
+/** Who may note presence: the noting sites the plan names (D7), and tests. */
+const _presenceNoterAllowlist: ReadonlyArray<RegExp> = [
+  /\/mud\/lib\/command\/CommandGiver\.(ts|js)$/,
+  /\/mud\/api\/security\.(ts|js)$/,
+  /\/mud\/platform\/idea\/cmd\/perception\/ReadController\.(ts|js)$/,
+  /\/mud\/platform\/idea\/cmd\/system\/wiki\/WikiReadController\.(ts|js)$/,
+  /\.test\.(ts|js)$/,
+];
+
+/** Who may install the root sink: the standing ledger's Api (its declared need), tests and the clause-test helper. */
+const _rootSinkInstallerAllowlist: ReadonlyArray<RegExp> = [
+  /\/mud\/api\/standing\.(ts|js)$/,
+  /\.test\.(ts|js)$/,
+  // The clause-test helper (standing W8) keeps the bindings a clause test ran.
+  /\/mud\/lib\/governance\/__tests__\/law-test\.(ts|js)$/,
+];
+
+const _presenceCache: Map<string, boolean> = new Map();
+
+/** Throw unless the immediate caller's file is on `list` (cached per URL, as the frame mutators are). */
+function _assertCallerIn(list: ReadonlyArray<RegExp>, op: string): void {
+  const url = ModuleApi.getImmediateCallerUrl(_SELF_URL);
+  if (url === null) throw new SecurityError(`ExecutionContext.${op}() refused: caller URL could not be determined`);
+  const key = `${op}|${url}`;
+  let allowed = _presenceCache.get(key);
+  if (allowed === undefined) {
+    allowed = list.some((re) => re.test(url));
+    _presenceCache.set(key, allowed);
+  }
+  if (!allowed) throw new SecurityError(`ExecutionContext.${op}() refused from ${url}`);
+}
+
+/** The giver a Command frame names (its context's, else its target). */
+function _commandGiverOf(f: CallFrame): unknown {
+  const ctx = f.metadata?.commandContext as { commandGiver?: unknown } | undefined;
+  return ctx?.commandGiver ?? f.target;
+}
+
+/**
+ * The marked frame the running work plays under, and whose play it is — or
+ * null: nothing is marked, or somebody else is acting inside the mark (an
+ * NPC's forced command or turn, a system's work).
+ */
+function _playFrame(): { frame: CallFrame; actor: unknown } | null {
+  let acting: unknown = undefined;
+  for (let n = _als.getStore() ?? null; n !== null; n = n.parent) {
+    const f = n.frame;
+    const md = f.metadata;
+    if (md?.played != null) {
+      return acting === undefined || acting === md.played ? { frame: f, actor: md.played } : null;
+    }
+    if (f.kind === FrameKind.Command) {
+      if (acting === undefined) acting = _commandGiverOf(f);
+      continue;
+    }
+    if (md === undefined) continue;
+    if (md.actor != null || md.actingAuthor != null || typeof md.actingSystem === 'string' || typeof md.actingBoundary === 'string') {
+      return null;
+    }
+  }
+  return null;
 }
 
 /** Best-effort offending-content path for a guarded root's `target`. */
@@ -891,7 +1003,71 @@ export class ExecutionContextApi {
       commandId: ExecutionContextApi.getCurrentCausingCommandId(),
       author: ExecutionContextApi.getCausingAuthor(),
       agent: ExecutionContextApi.getActingAgent(),
+      played: _playFrame()?.actor ?? null,
     });
+  }
+
+  /**
+   * ⭐ Mark the running root as a genuine player command's (standing plan
+   * D6): what its acts touch is the giver's play, noted into their bucket.
+   * Called by the one site that knows — `CommandGiverMixin`, where the
+   * command is recognized and came from a real player's connection (the
+   * condition `CommandDispatchedEvent` fires on). A continuation carries
+   * the mark. An act that arrived through an access token (an agent's —
+   * {@link getActingAgent}) is never marked. Framework only — the
+   * frame-mutator allowlist.
+   */
+  public static markRootPlayed(): void {
+    _assertFrameMutatorAllowed('markRootPlayed');
+    const node = _als.getStore();
+    if (!node) return;
+    // ⭐ Players stay players (standing plan, the finalize audit): an act that
+    // arrived through an access token is an agent's, never play — it notes
+    // no presence and no law clause.
+    if (ExecutionContextApi.getActingAgent() !== null) return;
+    const actor = ExecutionContextApi.#actorBearer()?.actor ?? null;
+    if (actor === null) return;
+    const root = node.root.frame;
+    if (!root.metadata) root.metadata = {};
+    root.metadata.played = actor;
+  }
+
+  /**
+   * ⭐ Note that the running act touched `key` — a place's, a thing's or a
+   * text's path, or a bound clause (standing plan D7). Recorded only under
+   * a genuine player command (or its continuation) and only while that
+   * player is the one acting; anywhere else it does nothing. The noting
+   * sites only (D7) — gated by file, as the frame mutators are. Answers
+   * whether the note was recorded.
+   */
+  public static notePresence(kind: PresenceKind, key: string): boolean {
+    const sink = _rootSink;
+    if (sink === null || !key) return false;
+    const play = _playFrame();
+    if (play === null) return false;
+    _assertCallerIn(_presenceNoterAllowlist, 'notePresence');
+    let note = _notes.get(play.frame);
+    if (note === undefined) {
+      const claim: PlayClaim = Object.freeze({ actor: play.actor, act: ExecutionContextApi.getCurrentAct()?.actId ?? null });
+      const node = _als.getStore() ?? null;
+      // The sink runs as its installer, so the gate behind it sees that caller.
+      note = _pushFrame(node?.frame.target ?? null, sink.owner, 'played', undefined, () => sink.sink(claim), node) ?? null;
+      _notes.set(play.frame, note);
+    }
+    if (note === null) return false;
+    note(kind, key);
+    return true;
+  }
+
+  /**
+   * Install the root sink (standing plan D6): the one place a player's
+   * noted play goes — `owner` is the class the sink runs as. Installing
+   * again replaces it. The standing ledger's Api alone, from its declared
+   * need.
+   */
+  public static installRootSink(owner: unknown, sink: RootSink): void {
+    _assertCallerIn(_rootSinkInstallerAllowlist, 'installRootSink');
+    _rootSink = { owner, sink };
   }
 
   /**

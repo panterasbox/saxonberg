@@ -18,7 +18,7 @@ backend *transports* stay per-platform because the protocols genuinely
 differ. **Kick** (read-only) joined as the third transport — the first
 **inbound-webhook** transport (Kick pushes signed HTTP POSTs; there is no
 outbound socket or poll) — alongside Kick becoming a co-equal **auth
-provider** (`KickProfile`, login + link; see
+provider** (a Kick `AccountLink`, login + link; see
 [connection.md](./connection.md)).
 
 It also extends the [broadcast overlay](./livestream.md): the single overlay
@@ -69,12 +69,11 @@ exclusive `--twitch` / `--youtube` / `--kick` boolean opts into a
    `platform:handle` prefixed strings — the platform rides in the URL or
    the opt, never smuggled into the arg.
 3. **Character / MQL** — `tune alice`, `tune @alice` (no opt). Resolved
-   **Twitch-first, Kick-fallback**: `Avatar → User → TwitchProfile.login`,
-   else `User → KickProfile.slug` (a character linked to both resolves
+   **Twitch-first, Kick-fallback**: the account's Twitch link's `handle`
+   (the login), else its Kick link's (the slug) (a character linked to both resolves
    Twitch — the two-way platform; deterministic). `unlinked` only when
    neither link exists. A `@`-seed with `--youtube` is a
-   `character-youtube` reject (deferred non-goal — `GoogleProfile` stores
-   no channel).
+   `character-youtube` reject (a deferred non-goal).
 
 `StreamerTarget.classifyYoutubeRef` (also pure) sub-classifies a YouTube
 identifier into `videoId` / `channelId` / `handle` — the shared branch point
@@ -147,7 +146,7 @@ own long-lived read. `YoutubeClient` (`backend/`) owns:
 
 - **Reader auth** — a single operator reader account via env
   (`YOUTUBE_READER_CLIENT_ID` / `_SECRET` / `_REFRESH_TOKEN`), refreshed
-  against Google's token endpoint. **No `GoogleProfile`, no per-player
+  against Google's token endpoint. **No account link, no per-player
   tokens** (posting is deferred), and **no separate `YOUTUBE_API_KEY`** — the
   reader token covers both chat reads and the `channels.list` resolve.
 - **Resolution** — `@handle` → channelId (`channels.list?forHandle`, 1 quota
@@ -175,7 +174,7 @@ and notices the tuned players ("the stream ended").
 - **Character → YouTube in chat** is still deferred: `resolveSpeaker` keeps
   its YouTube exclusion, so a YouTube chatter always speaks as
   external-unlinked. (A YouTube *supporter* does resolve to a character for
-  an alert — § Support events — through `GoogleProfile.youtubeChannelId`.)
+  an alert — § Support events — through the account's YouTube link.)
 - **Live-only bind**; a *new* broadcast on an already-tuned channel means
   re-tuning (viewer auto-rebind deferred; the overlay owner gets a slow
   live-status poll instead).
@@ -271,8 +270,7 @@ it off"); the iframe path is identical. See [display.md](./display.md).
 
 `RelaySpeaker.service` spans `'twitch' | 'youtube' | 'kick'`. Twitch and
 Kick lines from a linked speaker render `external-linked` (handle default,
-persona-on-hover via the reverse `TwitchProfile`/`KickProfile → User`
-walk); YouTube lines are `external`-only (no channel stored → no reverse
+persona-on-hover via the reverse link → account walk); YouTube lines are `external`-only (no channel stored → no reverse
 link this cycle). The client `relayTemplate` (parameterized by service —
 Twitch-purple / YouTube-red / Kick-green glyph) renders
 `speech.relay` (one topic; the platform rides `payload.service`);
@@ -301,9 +299,11 @@ stays mud-pure (event bus only); the render is Rodney. Full seam in
 for one channel. A streamer who opens **`/auth/google/youtube`** (the
 *Link YouTube* button in settings) grants `youtube.readonly` with an offline
 refresh token on the Google identity they already linked — a **scope
-step-up, not a fourth provider** (connection.md's co-equal rule). The token
-is stored encrypted on that `GoogleProfile` (`youtubeRefreshToken`, the
-`TwitchProfile` precedent) with `youtubeChannelId` (`channels.list?mine=true`).
+step-up on that sign-in, never a way to sign in**. ⭐ It is stored as the
+account's own **YouTube link** (standing W6, D31): `provider: youtube`,
+keyed by the channel the grant authorizes (`channels.list?mine=true`),
+the refresh token encrypted at rest, purpose `broadcast`. A grant with no
+channel stores nothing (`?youtube=no-channel`).
 The overlay then finds their live chat with
 `liveBroadcasts.list?broadcastStatus=active` — **one unit, no search** —
 refreshed against the Google login app's client; the named channel's
@@ -326,7 +326,7 @@ support is neither moderated nor relayed. What it becomes on the overlay
 | platform | how it arrives | mapping |
 |---|---|---|
 | **Twitch** | a **fourth** chat subscription on the reader's one EventSub session, `channel.chat.notification` (the reader's own `user:read:chat`, no broadcaster grant — read from Twitch's docs 2026-12-05, not yet exercised live); bits on `channel.chat.message`'s `cheer` | `sub` → `sub`; `resub` → `sub` with its cumulative months; `sub_gift` → `gift`; `community_sub_gift` → one `gift` of its `total` (its member `sub_gift` notices, carrying `community_gift_id`, are dropped); `raid` → `raid` with viewers; a cheer → `bits` — **and the line still relays as chat** |
-| **Twitch follows** | `GET /helix/channels/followers` with the **streamer's own** token (`TwitchProfile`, `moderator:read:followers`), read inside the numbers poll | the first read with the grant is the baseline (existing followers are nobody's news); later reads tell the ids not yet seen, oldest first; one page of 100; the seen set is the broadcast's (D33). No grant → no follows |
+| **Twitch follows** | `GET /helix/channels/followers` with the **streamer's own** token (their Twitch link, `moderator:read:followers`), read inside the numbers poll | the first read with the grant is the baseline (existing followers are nobody's news); later reads tell the ids not yet seen, oldest first; one page of 100; the seen set is the broadcast's (D33). No grant → no follows |
 | **Kick** | the webhook (§ Kick): `channel.followed`, `channel.subscription.new`, `channel.subscription.renewal`, `channel.subscription.gifts`, on the app token | → `follow`; `sub`; `sub` with `duration` as months; `gift` of as many subs as `giftees`. Kick's own gifted currency is build 0b's and is not subscribed |
 | **YouTube** | the live-chat read: `normalizeItem` reads `snippet.type` | `newSponsorEvent`, `memberMilestoneChatEvent` → `member` (with its month); `membershipGiftingEvent` → `gift` with its count; `superChatEvent`, `superStickerEvent` → `superchat`. Their `displayMessage` still relays as chat (D35) |
 
@@ -334,21 +334,23 @@ An anonymous supporter (no id or name — Twitch's anonymous gifter, Kick's
 `is_anonymous`) has no words and is dropped with a warning (D31).
 
 **Linked or not** — `linkedAccountOf(service, id)` answers the account a
-platform id belongs to: Twitch by `TwitchProfile`, Kick by `KickProfile`,
-and ⭐ **YouTube by `GoogleProfile.youtubeChannelId`** (the channel *Link
-YouTube* records). The alert then names the account's Compact character.
+platform id belongs to — one resolve for all three, `AccountLink.of(service,
+id)`: a Twitch or Kick user id, and ⭐ **a YouTube channel id** (the link
+*Link YouTube* makes). The alert then names the account's Compact character.
 
-**Linking, for everyone.** Settings shows **Link YouTube**
-(`/auth/google/youtube`), **Link Twitch** (`/auth/twitch/link`) and **Link
-Kick** (`/auth/kick/link`) to **every** account — Link YouTube was the
+**Linking, for everyone.** Settings' **Account links** list (one list,
+standing W6) shows **Link YouTube** (`/auth/google/youtube`), **Link
+Twitch** (`/auth/twitch/link`), **Link Kick** (`/auth/kick/link`) and
+**Link GitLab** (`/auth/gitlab/link`) to **every** account, each with the
+handle the account is linked as — Link YouTube was the
 streamer's alone. For a streamer (whoever holds the stream controls' state)
 Link Twitch carries `?scope=moderator:read:followers`. The link route takes
 an optional `scope`, checked against the same allowlist as
 `/auth/twitch/reauth` (`AuthRoutes.TWITCH_EXTRA_SCOPES`); it is **additive**
-over the scopes the profile already holds (Twitch grants exactly the set
+over the scopes the link already holds (Twitch grants exactly the set
 asked), an off-list scope redirects `?link=failure`, and a link by an
 already-linked account writes the broadened token back
-(`Application.linkProvider` → `findOrCreateProfile`).
+(`Application.linkProvider`) — and a later plain sign-in never narrows it.
 
 **Staging (D34).** `backend/PlatformStaging.ts` — `TwitchStaging`'s
 sibling, test scaffolding not substrate — puts a fake Kick and a fake
@@ -471,8 +473,8 @@ for the full non-goal list.
   `RelayChatEnvelope` seam
 - [cockpit.md](./cockpit.md) — the `watch`-driven
   `cockpit.watch` embed
-- [connection.md](./connection.md) — the OAuth spine + `TwitchProfile` /
-  `GoogleProfile` / `KickProfile`
+- [connection.md](./connection.md) — the OAuth spine + account links
+  (`AccountLink`, the `provider` catalogue)
 - [messaging.md](./messaging.md) — the `sendMessage` chokepoint
 - [belief.md](./belief.md) — the persona the external-linked speaker reveals
 

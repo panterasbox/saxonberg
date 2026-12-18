@@ -1,24 +1,18 @@
 /**
- * LaborStandings — the self-warming home of the labor standing aggregate — the make faucet, the third influence stock
- * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
- * an operator-shaped warm does not belong on a consumer Api).
+ * LaborStandings — the boot home of the play log's side of the engine
+ * (the self-warming shape; eager via the platform pack's `boot:` list, NOT
+ * an AppBootstrap sequencer line).
  *
- * `onCreate` warms the materialized aggregate read-cache
- * (`LaborStanding.warm()` — so the first reads are populated) and
- * then installs the real-time recompute schedule on the
- * {@link LaborLogic} singleton. No ingestion tap is armed any more
- * (floor D28: labor has no faucet at go-live). The schedule state stays
- * on the Logic — it is
- * entangled with the Logic's module internals and its hot-reload
- * re-assertion — so the install methods live there, their gates
- * widened to admit this singleton (P3's fallback arm).
- *
- * Eager via the platform pack's `boot:` manifest (role `labor`),
- * NOT an AppBootstrap sequencer line.
+ * ⭐ One ledger for three chambers (standing plan W1): the labor and
+ * consumer aggregates this singleton and its sibling once warmed are
+ * retired — every chamber is the standing ledger's fold. What it still
+ * does is claim `CommandDispatchedEvent`'s receive lock at boot (floor
+ * D35), through {@link LaborLogic}: the lock needs the event registry,
+ * which stands in the boot list, after the Apis' declared needs — so it
+ * cannot ride `StandingApi`'s need.
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
-import LaborStanding from '../../../lib/standing/LaborStanding';
 import { LaborLogic } from '../api/LaborLogic';
 import { StuffApi } from '../../../api/stuff';
 import type { VetoResult } from '../../../lib/errors';
@@ -27,7 +21,7 @@ import type { EvictionContext } from '../../../lib/stuff/Stuff';
 const LaborStandingsBase = Idea;
 
 export default class LaborStandings extends LaborStandingsBase {
-  /** Residency veto — the warm + schedule; a culled singleton re-arms nothing. */
+  /** Residency veto — it holds the lock's claim; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
   }
@@ -43,19 +37,11 @@ export default class LaborStandings extends LaborStandingsBase {
     await this.warm();
   }
 
-  /**
-   * Warm the aggregate cache, then arm the recompute schedule
-   * (idempotent). Public so a pack go-live can re-warm.
-   */
+  /** Claim the dispatch event's lock (idempotent). Public so a pack go-live can re-warm. */
   public async warm(): Promise<void> {
-    await LaborStanding.warm();
     // The Api's own logic() factory (with its HMR getCurrentExport
     // wrapper) is authoritative; at boot the statically-imported class
     // is identical, and singletonSync returns any already-live one.
-    const logic = StuffApi.singletonSync(
-      '/platform/idea/api/labor',
-      () => new LaborLogic(),
-    );
-    logic.installRecomputeSchedule();
+    StuffApi.singletonSync('/platform/idea/api/labor', () => new LaborLogic()).lockDispatchEvent();
   }
 }

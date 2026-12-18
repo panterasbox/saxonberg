@@ -429,6 +429,11 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * `getDetail` as `viewer` may address it — see the interface.
+     *
+     * ⭐ A `coarse` hand (species D8 — a troll's) cannot resolve a detail's
+     * touch prose: it reads the thing's warmth, which `feel` says apart,
+     * and nothing finer. A touch slot carries no fineness of its own, so
+     * the whole slot is what a coarse hand misses.
      */
     getDetailFor(
       viewer: Stuff,
@@ -436,6 +441,9 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
       sense: SenseChannel = 'vision',
       parent?: DetailId,
     ): string | null {
+      if (sense === 'touch' && MixinApi.isPerception(viewer) && viewer.touchAcuity() === 'coarse') {
+        return null;
+      }
       return this.getDetail(id, sense, parent, viewer);
     }
 

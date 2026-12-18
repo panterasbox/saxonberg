@@ -1,0 +1,15 @@
+# Natural history (species W5, plan N13) — knowing a living thing by its
+# marks. One Discipline for now (the owner, 2026-12-13: *"one discipline
+# for now, split later"*); botany, zoology and mycology `specialize` it when
+# a trade needs the depth. ⭐ It GENERALIZES where familiarity cannot: a
+# mark's `skill` is the band that reads it unaided, so a practised eye names
+# a creature it has never met. It grows by telling unfamiliar kinds apart
+# (one exercise a kind a game day, `BeliefStoreMixin.noteSeen`) and, like
+# all competence, never fades on a clock (G12). A field of study — known,
+# not practised — so it is the knowledge kind's.
+extends: /platform/idea/Discipline/kind/knowledge
+data:
+  key: natural-history
+  label: Natural history
+  iscedf: "0511"  # ISCED-F 2013 detailed field: Biology
+  description: Telling a living thing by its marks — a ringed tail, a masked face, the set of a wing — and so naming creatures you have never met.

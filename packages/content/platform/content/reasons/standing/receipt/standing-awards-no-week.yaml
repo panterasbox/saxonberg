@@ -1,0 +1,7 @@
+# `standing awards --week <date>` naming no standing week — not a date, or
+# no law names the week (standing plan W9). ⚠ The surface gives no words
+# for this refusal: a product gap, worded plainly until it does.
+facts:
+  week: text
+says: "There's no standing week for '{{ week }}'."
+topic: shell.error

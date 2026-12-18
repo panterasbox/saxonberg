@@ -17,7 +17,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Condition, { HARM_DEFAULTS } from '../../../platform/idea/Condition';
 import type { Trauma, TraumaType } from '../../../platform/idea/Condition';

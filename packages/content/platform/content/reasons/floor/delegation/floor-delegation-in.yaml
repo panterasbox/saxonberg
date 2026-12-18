@@ -1,0 +1,7 @@
+# `bill delegates` — one group: the names, and the houses they stand in
+# (*Wren, Juno (Labor House)*).
+facts:
+  names: text
+  houses: text
+says: "{{ names }} ({{ houses }})"
+topic: system

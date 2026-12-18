@@ -13,3 +13,9 @@ retired:
   - blueprints         # paths W1 — the Studio derives them in memory
   - hires              # paths W2 — a hire is a `hire` document at `<org>/hires/<n>`
   - groups             # paths W3 — a group is a `group` document kept at its path
+  - consumer           # standing W1 — one standing ledger for three chambers
+  - consumer_events    # standing W1 — the same
+  - labor              # standing W1 — the same
+  - google_profiles    # standing W6 — one `account_links` record for every outside account
+  - twitch_profiles    # standing W6 — the same
+  - kick_profiles      # standing W6 — the same

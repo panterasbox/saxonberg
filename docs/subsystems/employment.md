@@ -823,9 +823,8 @@ browser until the live drive found it. See
   candidates are the houses operating the room, plus the actor's employers
   that are Businesses with an empty `operatingLocations` (each loaded off
   the actor's own record). Two candidates still refuse `ambiguous-house`,
-  and `clock on at <house>` answers it. ⚠ Pantera's Box Studios operates the
-  set and the green room on B Street (alpha-places), but its show-moderator
-  seat fulfils nothing, so its holders still clock on from wherever they are.
+  and `clock on at <house>` answers it. (The staged testbed newsroom —
+  test-fixtures, standing W4 — is the drive's premises-less waged seat.)
 
 ## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
 
@@ -935,15 +934,16 @@ members' room on B Street by title (alpha-places D23); headed by a
 `body-seat`, its body's elected Guild Master with the Clerk of the Courts'
 office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
-(headcount 5, `hiring: members`); Pantera's Box Studios
-(`/world/saxonberg/studio/idea/panteras-box-studios`, headed by its owner's account,
-operating the set and the green room on B Street, `banksAt: goodkin`) and its
-show moderator (headcount 3,
-`hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving one is a content reset at deploy (the
-guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
-bodies R4; alpha-places moved the studio from the commons, and its account
-starts empty).
+(headcount 5, `hiring: members`); the Saxonberg Post's moderator (headcount
+2); the Sergeant at Arms' floor deputy (headcount 3, Offices Act S.10 —
+`/compact/legislature/organization/sergeant-at-arms`). All unpaid. ⭐ The
+standing build (W4, D42) **deleted Pantera's Box Studios' show-moderator
+seat** — the stream is moderated by ordinary constables (moderation-slate
+§ 25a″ item 2) — so the alpha has no waged guild seat; the drives prove one
+on the staged Criers' Guild and its testbed newsroom (`crier`, 1z a
+game-hour, test-fixtures). ⚠ The guild's path keys its hires and its
+members' group — moving it is a content reset at deploy (its move from
+`/stuff/idea/Organization/the-moderators-guild` was one, bodies R4).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
@@ -1182,8 +1182,10 @@ retired.
   (the move, the station, off shift, cover both ways), plus one content
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
   name is historical; it asserts `offShift: out` and no parking room).
-- **`restocks`** (libations) — the keeper reads the par sheet and buys
-  the shortfall; **`consigns`** — a producer's floor hand carries stock
+- **`restocks`** (libations) — the keeper reads the par sheet and posts
+  the shortfall as carriage orders; the reward is the goods at the
+  supplier's posted prices plus the carriage (the duty's `reward`, 3z;
+  [logistics.md](./logistics.md)); **`consigns`** — a producer's floor hand carries stock
   to a distributor's counter and consigns it as the business. A floor that
   also holds the house's own INPUTS names what it makes in `carries:`
   (template paths; absent, every chattel good) — the Sugar House buys raw
@@ -1573,7 +1575,9 @@ why a role fielded by a body that does not trade (a watch) states its
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
   0% loan from the treasury of what the house's OWN row names
   (`openingAdvance`, whole zorkmids; none = it opens on nothing). Only
-  Dave's Bar names one for the alpha (money-sweep W10) — see
+  Dave's Bar names one for the alpha (money-sweep W10) — 170z since the
+  zorkmid rebalance (standing W11): carriage and a day's wages, not the
+  goods, which the runner fronts — see
   [credit.md](./credit.md).
 - **`Business.getAccountPath()` and `Organization.getOrganizationPath()`
   read the IDENTITY path** (a content row's template path; a minted
@@ -1778,3 +1782,13 @@ of the narrative); `Behaved.calledToAt` + the optional brain static
 `callsAt` let the roster tick bring a `frequents` regular in on the hour.
 D6: `PersistentBusiness` → `Company`, whose cap table is a filed
 `cap-table` paper instead of a record.
+
+## History — the standing build (2026-12, MR !890)
+
+`86db7d5e61..5aa4de33a3` (build/standing): the studio's waged
+show-moderator seat was deleted and the Sergeant at Arms' floor deputies
+added (W4); the waged, members-only seat the hiring drives need moved to the
+Criers' Guild in test-fixtures; the zorkmid rebalance (W11) set Dave's
+opening advance to 170z; a restock's reward became the goods at the
+supplier's posted prices plus the carriage (`ParLine.rewardPerUnit`
+retired).

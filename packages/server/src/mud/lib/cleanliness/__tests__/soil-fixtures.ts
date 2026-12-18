@@ -5,7 +5,7 @@
  */
 
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Garment from '../../../platform/thing/equipment/Garment';
 import {

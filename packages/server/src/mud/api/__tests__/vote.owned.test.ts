@@ -427,16 +427,17 @@ describe('the roll (D13)', () => {
   it("⭐ reads every member's standing as the world, inside another person's command; keeps only the non-zero", async () => {
     stage('dee', 'labor', 3);
     const systems: Array<string | null> = [];
-    const real = StandingApi.standingOf.bind(StandingApi);
-    vi.spyOn(StandingApi, 'standingOf').mockImplementation((subject, stock) => {
+    // Every chamber is the account's (standing W1): an unstaged member is read as its account's roll-up.
+    const real = StandingApi.standingForAccount.bind(StandingApi);
+    vi.spyOn(StandingApi, 'standingForAccount').mockImplementation((subject, members, stock) => {
       systems.push(ExecutionContextApi.actingSystem());
-      return real(subject, stock);
+      return real(subject, members, stock);
     });
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
     await asFloor(cal, () => VoteApi.cast(n, 1));
     const count = await asFloor(cal, () => VoteApi.houseCount(n, stockRoll('labor'), RULE));
     expect(count.total).toBe(3);
-    expect(systems.length).toBe(3);
+    expect(systems.length).toBe(2); // three members, one staged
     expect(new Set(systems)).toEqual(new Set(['roll']));
   });
 

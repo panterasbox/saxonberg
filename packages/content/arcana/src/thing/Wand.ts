@@ -32,7 +32,6 @@ import { ArcaneMixin } from '@saxonberg/server/mud/lib/magic/Arcane';
 import { ChargedMixin } from '@saxonberg/server/mud/lib/magic/Charged';
 import { CirculatingMixin } from '@saxonberg/server/mud/lib/residency/Circulating';
 import { IdentifiableMixin } from '@saxonberg/server/mud/lib/identification/Identifiable';
-import { LabelledMixin } from '@saxonberg/server/mud/lib/description/Labelled';
 import { BlessableMixin } from '@saxonberg/server/mud/lib/magic/Blessable';
 import { WieldableMixin } from '@saxonberg/server/mud/lib/slot/Wieldable';
 import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
@@ -59,9 +58,7 @@ const WandBase = CirculatingMixin(
     SlottableMixin(
       BlessableMixin(
         IdentifiableMixin(
-          LabelledMixin(
-            ChargedMixin(ReservedMixin(ArcaneMixin(Good))),
-          ),
+          ChargedMixin(ReservedMixin(ArcaneMixin(Good))),
         ),
       ),
     ),

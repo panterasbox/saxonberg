@@ -7,6 +7,7 @@
 // reachable at all. See docs/testing.md § The soak lane.
 
 import type { ArchiveAct } from '../../../api/archive';
+import type { WeekClose } from '../../../api/standing';
 import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
@@ -25,10 +26,12 @@ import { ExpanseApi } from '../../../api/expanse';
 import { AddressApi } from '../../../api/address';
 import { WeatherApi } from '../../../api/weather';
 import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
+import { Mml } from '../../../api/mml';
+import { GrammarApi } from '../../../api/grammar';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
-import { StandingApi } from '../../../api/standing';
 import { RenownApi } from '../../../api/renown';
 import { Quantity } from '../../../lib/quantity';
 import { BankingApi } from '../../../api/banking';
@@ -39,7 +42,7 @@ import { ParcelApi } from '../../../api/parcel';
 import { Money } from '../../../lib/banking/Money';
 import { Collections } from '../../../lib/persistence/Collections';
 import { User } from '../../../lib/identity/User';
-import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 import { Refusal } from '../../../lib/errors';
 import { PersistedRecord } from '../../../lib/persistence/PersistedRecord';
 import type { ContentEntry, MixinSlice } from '../../../lib/persistence/PersistenceSlice';
@@ -55,7 +58,7 @@ import { CelestialApi } from '../../../api/celestial';
 import { BODY_CAPACITIES } from '../../../lib/vitals/BodyCapacity';
 import { CHANNELS, type Channel } from '../../../lib/material/Channel';
 import type { Vitals } from '../../../lib/vitals/Vitals';
-import Species from '../species/Species';
+import Species from '../../../lib/species/Species';
 import ShipRegister from '../ShipRegister';
 import Ship from '../Ship';
 import ExpanseNode from '../ExpanseNode';
@@ -63,6 +66,11 @@ import { Expanse } from '../../../lib/expanse/Expanse';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FramePos } from '../../../lib/expanse/Frame';
 import { AccessApi } from '../../../api/access';
+import { Competence } from '../../../lib/advancement/Competence';
+import { COMPETENCE_BANDS, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
+import { Exercise } from '../../../lib/advancement/Exercise';
+import { LIGHT_BANDS, type LightBand } from '../../../lib/perception/Light';
+import type { VisionModality } from '../modalities/VisionModality';
 import {
   WEATHER_PROFILES,
   type WeatherPinMode,
@@ -303,6 +311,31 @@ export interface BodyReport {
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
+}
+
+/** What `testharness sound` made heard (species W3). */
+export interface SoundReport {
+  /** The place it sounded in. */
+  readonly place: string;
+  /** Its level at the source, dB. */
+  readonly db: number;
+  /** What it was, as the room heard it. */
+  readonly heard: string;
+}
+
+/** What `testharness competence` staged (species W5). */
+export interface CompetenceReport {
+  readonly body: string;
+  readonly discipline: string;
+  /** The band the evidence was staged to (a body already higher reads higher). */
+  readonly band: string;
+}
+
+/** What `testharness light` pinned (species W5). */
+export interface LightPinReport {
+  readonly place: string;
+  /** The band pinned; `null` once released. */
+  readonly band: string | null;
 }
 
 /** What `testharness mind` staged or read (mind W1). */
@@ -547,14 +580,41 @@ export class TestHarnessLogic extends ApiLogic {
     return ArchiveApi.copy({ at: Date.now() + daysAhead * DAY_MS });
   }
 
+  /** See {@link TestHarnessApi.stageCloseWeek}: the current standing week, closed now. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageCloseWeek(): Promise<WeekClose> {
+    const { StandingApi } = await import('../../../api/standing');
+    const { AppApi } = await import('../../../api/app');
+    const { AppSettingKeys } = await import('../../../lib/config/AppSettings');
+    const { StandingWeek } = await import('../../../lib/standing/StandingWeek');
+    const week = new StandingWeek(AppApi.setting(AppSettingKeys.standingWeekOpens) ?? null).weekOf(Date.now());
+    if (!week) throw new Error('testharness close-week: no law names the standing week (Standing Act A.1)');
+    return StandingApi.closeWeek(week.name);
+  }
+
+  /** See {@link TestHarnessApi.stageBucketRoll}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageBucketRoll(): Promise<number> {
+    const { StandingApi } = await import('../../../api/standing');
+    return StandingApi.rollPlay();
+  }
+
+  /** See {@link TestHarnessApi.stageSetting}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageSetting(key: string, value: string): Promise<{ before: string }> {
+    if (!/^[A-Za-z][\w.-]*$/.test(key)) throw new Error(`testharness setting: '${key}' is not a setting key`);
+    const { AppApi } = await import('../../../api/app');
+    return AppApi.stageSetting(key, value);
+  }
+
   /**
    * See {@link TestHarnessApi.stageStandingHistory}. For each of `count`
    * past players (`/platform/agent/Avatar/dbp-past-<i>`, nobody's body),
-   * append through the three ledgers' own doors: three participation
-   * buckets, three renown receptions and one producer credit, spread over
-   * the past week. Idempotent: participation and producer dedup their
-   * bucket, and a subject that already has its three receptions gets no
-   * more. Touches no standing row — the scoring passes fold what it wrote.
+   * append three renown receptions through renown's own door, spread over
+   * the past week. Idempotent: a subject that already has its three
+   * receptions gets no more. (Play and Make are standing-ledger lines now —
+   * standing plan W1 — so there is no participation or producer log to
+   * stage.)
    */
   @CallSecurity(TestHarnessApiCallers)
   public async stageStandingHistory(count: number): Promise<StandingHistoryReport> {
@@ -566,11 +626,6 @@ export class TestHarnessLogic extends ApiLogic {
     let rows = 0;
     const one = async (i: number): Promise<void> => {
       const subject = `${PAST_PLAYER_PREFIX}${i}`;
-      for (let d = 1; d <= 3; d++) {
-        const realAt = now - d * 2 * DAY_MS - i * 1000;
-        await StandingApi.append('consumer', { subject, kind: 'command', realAt, at: gameNow - d * 2 * 86_400 });
-        rows++;
-      }
       // A test world's staging reads a past player's log (privacy-holes W4):
       // the world's read, and only the count leaves.
       const have = await AccessApi.asWorld('test-harness', async () =>
@@ -586,13 +641,6 @@ export class TestHarnessLogic extends ApiLogic {
         });
         rows++;
       }
-      await StandingApi.append('labor', {
-        author: subject,
-        actor: `${PAST_PLAYER_PREFIX}${(i + 1) % count}`,
-        realAt: now - 3 * DAY_MS - i * 1000,
-        at: gameNow - 3 * 86_400,
-      });
-      rows++;
     };
     let next = 0;
     const worker = async (): Promise<void> => {
@@ -753,6 +801,74 @@ export class TestHarnessLogic extends ApiLogic {
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
+  }
+
+  /**
+   * See {@link TestHarnessApi.emitSound}. One sound event at `db` beside the
+   * body `handle` names, through the same audible gather every sound rides:
+   * each hearer — this room and the rooms the sound reaches — hears it if it
+   * ARRIVES at or above its own threshold (its kind's hearing, species D8).
+   * The body it sounds beside is its source and is not told.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async emitSound(handle: string, db: number, words: string): Promise<SoundReport> {
+    if (!(Number.isFinite(db) && db <= 194)) {
+      throw new Error(`testharness sound: a level in dB, 194 at most (got ${db})`);
+    }
+    const noun = GrammarApi.withoutArticle(words);
+    if (noun === '') throw new Error('testharness sound: say what the sound is (`sound 5 dropped pin`)');
+    const source = await this.bodyByHandle(handle, 'sound');
+    const place = MixinApi.isContainable(source) ? source.getEnclosingPlace() : null;
+    if (!place) throw new Error(`testharness sound: '${source.getPresentation()}' is not anywhere`);
+    const heard = `${GrammarApi.articleFor(noun)} ${noun}`;
+    MessageApi.scene(source)
+      .topic('sense.surroundings')
+      .modality('hearing')
+      .meta({ acousticDb: db })
+      .toAudible(Mml.compose`${GrammarApi.cap(heard)}.`, { descriptor: noun })
+      .send();
+    return { place: place.getPresentation(), db, heard };
+  }
+
+  /**
+   * See {@link TestHarnessApi.stageCompetence}. Evidence in one
+   * Discipline at the run its band asks (`Competence.seedRunFor`), recorded
+   * through the exercise door as deeds (only a dossier writes `claim` rows)
+   * and appended to whatever the body has. The band reported is the one
+   * staged: reading the body's own band back would be a world read of a
+   * private competence, which a staging tool has no need of.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageCompetence(handle: string, discipline: string, band: string): Promise<CompetenceReport> {
+    const body = await this.bodyByHandle(handle, 'competence');
+    if (!MixinApi.isAdvancing(body)) throw new Error(`testharness competence: '${body.getPresentation()}' keeps no competence`);
+    if (!(COMPETENCE_BANDS as readonly string[]).includes(band)) {
+      throw new Error(`testharness competence: a band is ${COMPETENCE_BANDS.join(', ')} (got '${band}')`);
+    }
+    const run = Competence.seedRunFor(band as CompetenceBandName);
+    if (!run) throw new Error(`testharness competence: no run of evidence reaches ${band}`);
+    const exercise = Exercise.from('/platform/idea/cmd/system/testharness/TestHarnessCompetenceController', { discipline, difficulty: run.difficulty });
+    if (exercise === null) throw new Error('testharness competence: name a Discipline');
+    for (let i = 0; i < run.count; i++) await body.recordExercise(exercise, { outcome: 'success' });
+    return { body: body.getPresentation(), discipline, band };
+  }
+
+  /**
+   * See {@link TestHarnessApi.pinLight}. Every viewer in the place the body
+   * stands in reads `band` until released — the lamps and the sky are not
+   * touched.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async pinLight(handle: string, band: string | null): Promise<LightPinReport> {
+    const body = await this.bodyByHandle(handle, 'light');
+    const place = MixinApi.isContainable(body) ? body.getEnclosingPlace() : null;
+    if (!place) throw new Error(`testharness light: '${body.getPresentation()}' is not anywhere`);
+    if (band !== null && !(LIGHT_BANDS as readonly string[]).includes(band)) {
+      throw new Error(`testharness light: a band is ${LIGHT_BANDS.join(', ')} or clear (got '${band}')`);
+    }
+    const vision = PerceptionApi.modalityByName('vision') as VisionModality;
+    vision.pinBand(place, band as LightBand | null);
+    return { place: place.getPresentation(), band };
   }
 
   /** See {@link TestHarnessApi.setMind}. */
@@ -1407,12 +1523,12 @@ export class TestHarnessLogic extends ApiLogic {
 
   /**
    * See {@link TestHarnessApi.purgeTestLitter}: remove what wire runs left
-   * in this world (test-world-lifecycle D4). Test litter is a profile whose
-   * handle starts `wire-` AND whose email ends `@e2e.local` — never a named
+   * in this world (test-world-lifecycle D4). Test litter is a Google link whose
+   * name starts `wire-` AND whose email ends `@e2e.local` — never a named
    * survivor. Each owner removes its own: the seats, offices and business
    * appointments are vacated, every balance is retired to the reserve (D10),
    * a scaffold title goes back to its claim, the body and what it carries are
-   * destructed, then the per-player rows and the profile go. The append-only
+   * destructed, then the per-player rows, the account and its links go. The append-only
    * ledgers are never touched. Then the scaffold: strays in its places
    * (anything not an authored prop, cast member or connected body) are
    * destructed, and the balances its rows hold are retired.
@@ -1423,8 +1539,8 @@ export class TestHarnessLogic extends ApiLogic {
       characters: 0, things: 0, seats: 0, offices: 0, appointments: 0,
       accounts: 0, sunkMinor: 0, titles: 0, documents: 0, skipped: [],
     };
-    const profiles = (await GoogleProfile.find<GoogleProfile>({})).filter(
-      (p) => !NEVER_PURGE.has(p.displayName) && WIRE_HANDLE.test(p.displayName) && TEST_EMAIL.test(p.email),
+    const profiles = (await AccountLink.find<AccountLink>({ provider: 'google' })).filter(
+      (p) => !NEVER_PURGE.has(p.displayName) && WIRE_HANDLE.test(p.displayName) && TEST_EMAIL.test(p.handle),
     );
     const connected = new Set(PlayerApi.connectedAvatars().map((a) => a.getIdentityPath()));
     const roster = await CompactApi.officeRoster();
@@ -1434,10 +1550,10 @@ export class TestHarnessLogic extends ApiLogic {
     // end-of-run purge past the harness's 300 s request (the indifference
     // drive's first pass). Select · seats · titles · bodies · one quiet
     // wait · keyed deletes.
-    const doomed: Array<{ profile: GoogleProfile; users: User[]; ids: Array<{ user: User; pid: string; key: string }> }> = [];
-    const allUsers = await User.find<User>({ googleProfileId: { $in: profiles.map((p) => String(p._id)) } });
+    const doomed: Array<{ profile: AccountLink; users: User[]; ids: Array<{ user: User; pid: string; key: string }> }> = [];
     for (const profile of profiles) {
-      const users = allUsers.filter((u) => u.googleProfileId === String(profile._id));
+      const owner = profile.userId ? await User.findById<User>(profile.userId) : null;
+      const users = owner ? [owner] : [];
       const ids = users.flatMap((u) => u.playerIds.map((pid) => ({ user: u, pid, key: `/platform/agent/Avatar/${pid}` })));
       if (ids.some((i) => connected.has(i.key))) {
         report.skipped.push(`${profile.displayName} (connected)`);
@@ -1498,7 +1614,8 @@ export class TestHarnessLogic extends ApiLogic {
     }
     for (const { profile, users } of doomed) {
       for (const u of users) if (u._id) await PersistApi.delete(Collections.Users, String(u._id));
-      if (profile._id) await PersistApi.delete(Collections.GoogleProfiles, String(profile._id));
+      // Every outside account the test account linked goes with it.
+      await PersistApi.deleteMany(Collections.AccountLinks, { userId: profile.userId });
       report.characters++;
     }
     await this.resetKeptCompactCharacters(connected);
@@ -1517,12 +1634,12 @@ export class TestHarnessLogic extends ApiLogic {
    * own account pointer is not (the seats read the row).
    */
   private async resetKeptCompactCharacters(connected: Set<string | null>): Promise<void> {
-    const kept = (await GoogleProfile.find<GoogleProfile>({})).filter(
-      (p) => NEVER_PURGE.has(p.displayName) && TEST_EMAIL.test(p.email),
+    const kept = (await AccountLink.find<AccountLink>({ provider: 'google' })).filter(
+      (p) => NEVER_PURGE.has(p.displayName) && TEST_EMAIL.test(p.handle),
     );
-    if (kept.length === 0) return;
-    const users = await User.find<User>({ googleProfileId: { $in: kept.map((p) => String(p._id)) } });
-    for (const user of users) {
+    for (const link of kept) {
+      const user = link.userId ? await User.findById<User>(link.userId) : null;
+      if (!user) continue;
       const first = user.playerIds[0];
       if (first === undefined || user.compactCharacterId() === first) continue;
       if (user.playerIds.some((pid) => connected.has(`/platform/agent/Avatar/${pid}`))) continue;

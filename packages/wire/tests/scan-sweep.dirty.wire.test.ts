@@ -129,7 +129,7 @@ suite('6. the dictionaries answer on FIRST use — none of them booted', () => {
   });
 
   it('⭐ an emote resolves through the soul catalogue', async () => {
-    expectOk(await me.cmd('smile'));
+    expectOk(await me.cmd(';smile'));
   });
 });
 

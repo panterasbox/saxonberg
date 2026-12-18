@@ -15,7 +15,7 @@ const lamp = {
   kind: "thing" as const,
   quantity: 3,
   shortDescription: "A battered brass lamp.",
-  illustration: "lamp.png",
+  illustration: { key: "lamp.png", depicts: "/stuff/thing/lamp" },
   path: { path: "/stuff/thing/lamp", spoiler: 2 as const },
 };
 

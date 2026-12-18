@@ -25,6 +25,10 @@
  * `lime` tag on the fruit's material) or, for glassware, the glass row's
  * own `category` field. Units: `L` sums bulk litres, `count` counts
  * discrete items, `kg` sums bulk mass.
+ *
+ * ⭐ A line carries no price: what an order of it pays is the goods at
+ * the supplier's posted prices plus the carriage, read when it is posted
+ * (the `restocks` brain; owner, 2026-12-17).
  */
 
 /** The unit a par level is denominated in. */
@@ -48,13 +52,6 @@ export interface ParLineData {
    * re-ordered while a unit is still on the shelf).
    */
   exemplar?: string;
-  /**
-   * ⭐ What the house pays to have ONE unit of this line delivered — goods
-   * plus carriage, in whole zorkmids, authored (sugar W6; the reader converts). Set, it prices the order by
-   * the shortfall, and the keeper orders only what the house can fund at
-   * that rate; unset (0), the keeper's brain prices every line alike.
-   */
-  rewardPerUnit?: number;
 }
 
 export class ParLine {
@@ -65,7 +62,6 @@ export class ParLine {
     public readonly unit: ParUnit,
     public readonly supplier: string,
     public readonly exemplar: string,
-    public readonly rewardPerUnit: number,
   ) {}
 
   /** Coerce a loosely-typed (authored / hydrated) blob into a ParLine. */
@@ -74,7 +70,6 @@ export class ParLine {
       ? (data.unit as ParUnit)
       : 'count';
     const level = Number(data.level ?? 0);
-    const perUnit = Number(data.rewardPerUnit ?? 0);
     return new ParLine(
       String(data.category ?? ''),
       String(data.minGrade ?? ''),
@@ -82,7 +77,6 @@ export class ParLine {
       unit,
       String(data.supplier ?? ''),
       String(data.exemplar ?? ''),
-      Number.isInteger(perUnit) && perUnit > 0 ? perUnit : 0,
     );
   }
 
@@ -95,7 +89,6 @@ export class ParLine {
       ...(this.minGrade ? { minGrade: this.minGrade } : {}),
       ...(this.supplier ? { supplier: this.supplier } : {}),
       ...(this.exemplar ? { exemplar: this.exemplar } : {}),
-      ...(this.rewardPerUnit ? { rewardPerUnit: this.rewardPerUnit } : {}),
     };
   }
 }

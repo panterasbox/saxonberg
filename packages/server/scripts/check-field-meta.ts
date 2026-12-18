@@ -537,6 +537,8 @@ const KNOWN_PROPS = new Set([
   // A by-entry list's entry identity property (agent-taxonomy D1).
   "entryKey",
   "seed",
+  // Phase 3 at mint even when the row states nothing (species W4).
+  "seedWhenAbsent",
   "birthOnly",
   "appliedAfter",
   // A game-time instant, and whether it shifts back from nowhere (cast-in-winter D7).
@@ -549,6 +551,7 @@ const TRUE_ONLY = new Set([
   "authorable",
   "runtimeState",
   "seed",
+  "seedWhenAbsent",
   "birthOnly",
 ]);
 const STRING_PROPS = new Set(["marshaller", "inverse", "authorPicker"]);

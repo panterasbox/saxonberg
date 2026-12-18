@@ -1,0 +1,8 @@
+# A rung of the living tree (species W5, D11): a Clade a body's species
+# names or climbs through. No folk name — nobody calls a thing by this
+# rung, so the rung read passes over it.
+class: /platform/idea/species/Clade
+data:
+  name: Phasianidae
+  rank: family
+  parent: /stuff/idea/species/animalia/chordata/aves/galliformes

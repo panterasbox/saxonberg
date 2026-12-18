@@ -38,6 +38,7 @@ import type { MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
+import { ExecutionContextApi } from '../../../../api/execution-context';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { ReadRefusal } from '../../../../lib/description/Readable';
 
@@ -84,6 +85,9 @@ export default class ReadController extends CommandController<ReadModel> {
     const page = model.page !== undefined && model.page !== '' ? Number(model.page) : undefined;
     const read = await target.readFor(giver, page);
     if (!read.ok) return ReadController.refused(target, read, context);
+    // ⭐ Written content earns draw (standing plan D7): what was read is the
+    // text its row authored — noted as a text, beside the thing it is on.
+    ExecutionContextApi.notePresence('text', target.getTemplatePath() ?? '');
 
     const facts = read.facts;
     const say = (line: Mml): void => {

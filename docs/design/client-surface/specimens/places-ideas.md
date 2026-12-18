@@ -107,7 +107,7 @@ The band phrase, tint and notices reach the transcript *because* they are sent u
 
 ---
 
-## 1. Dave's Bar: `content/saxonberg-lounge/content/world/lounge/place/bar.yaml`
+## 1. Dave's Bar: `content/panterasbox-lounge/content/world/lounge/place/bar.yaml`
 
 ### a. Chain and mixins
 - **Row chain:** `bar.yaml` (class `/world/lounge/place/Bar`) `extends: /trade/hospitality/place/bar` (class `/platform/place/Locale`).
@@ -234,7 +234,7 @@ None from the room itself. Verbs live on the props: `order` on the bar-counter, 
 
 ---
 
-## 2. The lounge: `content/saxonberg-lounge/content/world/lounge/place/lounge.yaml`
+## 2. The lounge: `content/panterasbox-lounge/content/world/lounge/place/lounge.yaml`
 
 ### a. Chain and mixins
 - `class: /world/lounge/place/Lounge` = `LoungeMixin(WarrenMemberMixin(lib/place/Location))` (`world/lounge/place/Lounge.ts`). It is **not** a Locale and **not** a Singleton.
@@ -498,7 +498,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
 
 ---
 
-## 6. The lounge business: `content/saxonberg-lounge/content/world/lounge/idea/business.yaml`
+## 6. The lounge business: `content/panterasbox-lounge/content/world/lounge/idea/business.yaml`
 
 ### a. Chain
 `class: /platform/idea/Business` → `BusinessEntity extends BusinessMixin(PublisherMixin(OrganizationMixin(Idea)))` (`platform/idea/Business.ts:396-409`). It is **not Perceptible and not Visible**: no keywords, no description. The census helper returned an empty set.

@@ -73,6 +73,7 @@ export const RESET_DISPOSITIONS: Readonly<
       'a network ban outlives the day; wiping the addresses would quietly ' +
       'lift every one of them',
   },
+  [Collections.AccountLinks]: { verb: 'wipe' },
   [Collections.AccountabilityEvents]: { verb: 'wipe' },
   [Collections.AppSettings]: {
     verb: 'keep',
@@ -109,8 +110,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
-  [Collections.Consumer]: { verb: 'wipe' },
-  [Collections.ConsumerEvents]: { verb: 'wipe' },
   [Collections.Content]: {
     verb: 'keep',
     because: 'the world itself; the seeder is insert-only and runs at boot',
@@ -146,11 +145,14 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
-  [Collections.GoogleProfiles]: { verb: 'wipe' },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
-  [Collections.KickProfiles]: { verb: 'wipe' },
-  [Collections.Labor]: { verb: 'wipe' },
-  [Collections.LaborEvents]: { verb: 'wipe' },
+  [Collections.LaborEvents]: {
+    verb: 'keep',
+    because:
+      'the raw facts draw is recomputed from must outlive the night ' +
+      '(standing plan D8): a week\'s close reads the whole week, and any ' +
+      'later meter reads every week',
+  },
   [Collections.LocationGraph]: {
     verb: 'keep',
     because:
@@ -195,7 +197,6 @@ export const RESET_DISPOSITIONS: Readonly<
       '(the alpha terms), so the nightly wipe and the ledger never touch',
   },
   [Collections.Transcripts]: { verb: 'wipe' },
-  [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },
   [Collections.Votes]: {
     verb: 'wipe-except',

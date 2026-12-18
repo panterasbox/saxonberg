@@ -6,9 +6,13 @@
 # content pass will rename/replace it.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/sapiens.png
+  illustration: species/sensitivus.png
   binomial: Homo sensitivus
   commonNames: ["sensitive", "attuned-born"]
+  # ── Size (species W2): an ordinary build, a little slighter than the
+  # human — girth √(68/1.73) = 6.27.
+  adultMass: 68
+  stature: 1.73
   innateMixins: ["AetherMixin", "CasterMixin"]
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
@@ -30,3 +34,9 @@ data:
     else can hear.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: high, serenity: high, composure: low }
+  temperament:
+    - { disposition: sociability, valence: -3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: attuned-figure, words: "a human build with a far-off stillness about the eyes", detail: figure }

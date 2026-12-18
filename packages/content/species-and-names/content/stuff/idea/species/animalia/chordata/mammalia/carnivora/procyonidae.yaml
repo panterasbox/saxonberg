@@ -1,0 +1,11 @@
+# Procyonidae — the ring-tailed carnivores, the rung a person names
+# *something like a cat* (species W5, D16). The ringtail and the lambret sit
+# here and share its mark; what tells them apart is each one's own.
+class: /platform/idea/species/Clade
+data:
+  name: Procyonidae
+  rank: family
+  parent: /stuff/idea/species/animalia/chordata/mammalia/carnivora
+  folkName: something like a cat
+  marks:
+    - { key: ringed-tail, words: a long tail ringed in bands, detail: detail }

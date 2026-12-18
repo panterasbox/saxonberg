@@ -8,7 +8,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach  } from 'vitest';
 import { Creature } from '../../../lib/creature/Creature';
-import Species from '../../idea/species/Species';
+import Species from '../../../lib/species/Species';
 import BodyPlan from '../../idea/species/BodyPlan';
 import { MobileMixin } from '../../../lib/spatial/Mobile';
 import { SensorMixin } from '../../../lib/message/Sensor';

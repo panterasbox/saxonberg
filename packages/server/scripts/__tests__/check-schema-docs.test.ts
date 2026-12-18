@@ -289,10 +289,12 @@ describe('the real tree', () => {
     // build (W1) folded `positions` into `votes`/`ballots`.
     // 52 since the floor build's W2 dropped `forum_subjects`, `forum_boards` and `channels`.
     // 53 since the capital faucet added `capital_ledger` (master merge).
-    // 51 since paths W1 retired `descriptor_banks` (a document kind now) and
-    // `blueprints` (derived in memory).
-    // 50 since paths W2 retired `hires` (a `hire` document under its organization).
-    // 49 since paths W3 retired `groups` (a `group` document at its path).
-    expect(Object.values(Collections).length).toBe(49);
+    // 50 since standing W1 retired `consumer`, `consumer_events` and `labor`.
+    // 48 since standing W6 folded `google_profiles`, `twitch_profiles` and
+    // `kick_profiles` into one `account_links`.
+    // paths W1 retired `descriptor_banks` (a document kind now) and
+    // `blueprints` (derived in memory); W2 `hires` (a `hire` document under
+    // its organization); W3 `groups` (a `group` document at its path).
+    expect(Object.values(Collections).length).toBe(44);
   });
 });

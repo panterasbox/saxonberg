@@ -76,6 +76,11 @@ import type {
   HydrateOutcome,
 } from '../persistence/PersistenceSlice';
 import BeliefDocument from './BeliefDocument';
+import { Exercise } from '../advancement/Exercise';
+import type { Difficulty } from '../advancement/ActSignature';
+import type { CompetenceBandName } from '../advancement/CompetenceBand';
+import { TemplatePathPrefixes } from '../paths';
+import type { VisionModality } from '../../platform/idea/modalities/VisionModality';
 import {
   CallSecurity,
   Final,
@@ -206,6 +211,71 @@ export interface BeliefPayload {
    * makes it inert with no sweep (checked on read).
    */
   foundOn?: string;
+  /**
+   * Recognition realm: **the kind this viewer was told this referent is**
+   * (species W5, D12) — a species path, true or not. The rung read names
+   * it ahead of anything the viewer could tell for themselves: being told
+   * is how a rare creature becomes known in a community. A VALUE, a
+   * planned divergence (a wrong name travels as a wrong name). Written by
+   * whoever tells; W6's `introduce` is the verb.
+   */
+  believedKind?: string;
+  /**
+   * Identification realm, on a SPECIES' record: **how many game days this
+   * viewer has seen one closely** (species W5, D14). Familiarity is
+   * derived from it on read — `identification.familiarAfter` days and the
+   * kind is known by sight — never stored as a flag.
+   */
+  encounters?: number;
+  /** The game day (game seconds ÷ 86 400) of the last counted encounter. */
+  lastEncounterDay?: number;
+  /**
+   * Recognition realm: **how this viewer learned the name** (species W6,
+   * D15) — face to face (`met`), from somebody else (`told`), or from a
+   * channel line (`channel`). Naming reads the same whichever it was; the
+   * *strangers* rule does not ({@link BeliefStore.metInPerson}).
+   */
+  learned?: LearnedHow;
+  /** Recognition realm: who told this viewer, when `learned` is `told` — their identity path. */
+  toldBy?: string;
+}
+
+/**
+ * How a name was learned (species W6) — a CLOSED vocabulary. `met`: the
+ * person introduced themself in your presence (or you named the animal);
+ * `told`: someone else introduced them; `channel`: their first plain post
+ * on a channel you read.
+ */
+export type LearnedHow = 'met' | 'told' | 'channel';
+
+/** The perception logic singleton's module — the look that teaches. */
+const PERCEPTION_LOGIC = '/platform/idea/api/PerceptionLogic#PerceptionLogic';
+
+/**
+ * Who may write a recognition record (species finalize) — see
+ * {@link BeliefStore.learnIdentityOf}.
+ */
+const LEARN_IDENTITY_WRITERS = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromMixin(Mixins.Acquaintance),
+      SecurityPolicies.FromMixin(Mixins.Bonded),
+    ),
+    SecurityPolicies.SelfSubject(0),
+  ),
+  SecurityPolicies.FromModule('/platform/idea/api/RecognitionLogic#RecognitionLogic'),
+  SecurityPolicies.FromModule(PERCEPTION_LOGIC),
+);
+
+/** What {@link BeliefStore.learnIdentityOf} is told beside the name (species W6). */
+export interface LearnIdentityOptions {
+  /** How the name was learned. Absent: `met` (face to face). */
+  learned?: LearnedHow;
+  /** Who told it — the teller, when `learned` is `told`. */
+  toldBy?: Stuff;
+  /** The kind the teller said it is — a node path of the tree, true or not. */
+  believedKind?: string;
 }
 
 /**
@@ -301,7 +371,20 @@ export interface BeliefStore {
   setRegard(subject: Stuff, value: number): void;
   clearRegard(subject: Stuff): void;
   regardsHeld(): ReadonlyMap<string, number>;
-  learnIdentityOf(subject: Stuff, name: string | null): void;
+  /**
+   * Learn who `subject` is — the ONE write of a name into this viewer's
+   * memory. `opts` say how it was learned (species W6): `met` by default;
+   * a `channel` learning never overwrites a `met` or `told` one.
+   */
+  learnIdentityOf(subject: Stuff, name: string | null, opts?: LearnIdentityOptions): void;
+  /**
+   * ⭐ Has this viewer met `subject` in person (species W6, D15)? A name
+   * learned face to face or told by somebody present, this viewer having
+   * introduced themself to the subject, or the subject on this viewer's
+   * contacts. A name known only from a channel line is not a meeting — the
+   * *strangers* attention rule asks this, not {@link recognizes}.
+   */
+  metInPerson(subject: Stuff): boolean;
   /**
    * ⭐ This listener heard `speaker` assert a beat (tropes D21) — a
    * confession, a slight, a courtesy, named by a dialogue choice. Handed
@@ -309,6 +392,14 @@ export interface BeliefStore {
    * defines is a stated skip (logged once per key), never a guess.
    */
   heardAssertion(speaker: Stuff, beat: string, degree: "slight" | "plain" | "great"): Promise<void>;
+  /**
+   * ⭐ What one look taught this viewer about the living things it saw
+   * (species W5, D14) — called once per look by the perception moment,
+   * never by the naming path. A kind seen closely counts an encounter (one
+   * a game day); an unfamiliar kind seen closely is one natural-history
+   * exercise, named or not (graded by how deep the read went).
+   */
+  noteSeen(targets: readonly Stuff[]): Promise<void>;
   recognizes(subject: Stuff): boolean;
   /**
    * ⭐ The name this viewer knows the person at `identityPath` by, or
@@ -344,6 +435,9 @@ function isLearned(record: BeliefRecord): boolean {
   return (
     record.knownAs !== null ||
     record.payload.typeKnown === true ||
+    // ⭐ species W5: a told kind and a count of encounters are learned.
+    typeof record.payload.believedKind === 'string' ||
+    (record.payload.encounters ?? 0) > 0 ||
     // A bare regard record (null knownAs) is still worth persisting; a
     // neutral/absent regard is not (matches "absent or 0 = no opinion").
     (record.payload.regard !== undefined && record.payload.regard !== 0)
@@ -466,6 +560,26 @@ const REGARD_MAX = 100;
 /** Clamp to the normative -100..+100 range. */
 function clampRegard(value: number): number {
   return Math.max(REGARD_MIN, Math.min(REGARD_MAX, value));
+}
+
+/** Game seconds in a game day — the unit an encounter is counted in. */
+const GAME_DAY_S = 86_400;
+
+/** The Discipline a creature told apart by its marks exercises (species W5, N13). */
+const NATURAL_HISTORY = 'natural-history';
+
+/** How hard it was to tell, by the band the mark asks. */
+const DIFFICULTY_OF_SKILL: Readonly<Record<CompetenceBandName, Difficulty>> = {
+  untrained: 'trivial',
+  novice: 'easy',
+  competent: 'standard',
+  proficient: 'hard',
+  expert: 'formidable',
+};
+
+/** The vision modality, when the perception substrate is loaded. */
+function visionModality(): VisionModality | null {
+  return StuffApi.findByTemplatePath<VisionModality>(`${TemplatePathPrefixes.perceptionModalities}vision`) ?? null;
 }
 
 /** Asserted beats already reported as undefined this process (logged once per key). */
@@ -642,6 +756,18 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (update.learnedGeneration !== undefined) {
           existing.payload.learnedGeneration = update.learnedGeneration;
         }
+        // ⭐ species W5: the latest telling of a kind wins (a wrong name is
+        // corrected by a better one, never by forgetting); the encounter
+        // count is computed by its one writer (`noteSeen`) and overwrites.
+        if (update.believedKind !== undefined) existing.payload.believedKind = update.believedKind;
+        if (update.encounters !== undefined) existing.payload.encounters = update.encounters;
+        if (update.lastEncounterDay !== undefined) existing.payload.lastEncounterDay = update.lastEncounterDay;
+        // ⭐ species W6: how the name was learned — the sink computed it.
+        if (update.learned !== undefined) {
+          existing.payload.learned = update.learned;
+          if (update.toldBy !== undefined) existing.payload.toldBy = update.toldBy;
+          else delete existing.payload.toldBy;
+        }
         this._writeThrough(existing);
         return;
       }
@@ -659,6 +785,11 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (update.believedName !== undefined) {
         payload.believedName = update.believedName;
       }
+      if (update.believedKind !== undefined) payload.believedKind = update.believedKind;
+      if (update.encounters !== undefined) payload.encounters = update.encounters;
+      if (update.lastEncounterDay !== undefined) payload.lastEncounterDay = update.lastEncounterDay;
+      if (update.learned !== undefined) payload.learned = update.learned;
+      if (update.toldBy !== undefined) payload.toldBy = update.toldBy;
       const record: BeliefRecord = {
         realm,
         referent,
@@ -786,24 +917,48 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * Learn (or overwrite) who `subject` IS to this viewer (was
      * `RecognitionApi.learnIdentity` — the OO sweep). `name = null`
-     * records a sighting without a name. Sealed; ungated (P5 parity —
-     * the writers span introduce, dialogue auto-introduce and content
-     * effects, principals no FromX policy can enumerate).
+     * records a sighting without a name. Sealed, and ⭐ gated to its
+     * writers (species finalize): what it is told beside the name —
+     * `learned`, `toldBy`, `believedKind` — is evidence, so no script may
+     * write it. The viewer itself (a sighting); a subject making ITSELF
+     * known (`AcquaintanceMixin` — an introduction, a channel's; a kept
+     * animal named before witnesses, `BondedMixin`); and the two logic
+     * singletons that tell and observe (recognition's `tellAround`,
+     * perception's `observe`).
+     *
+     * ⭐ species W6: a NAME carries how it was learned (`opts.learned`,
+     * `met` by default) and, when told, who told it; a told kind rides
+     * beside it. A channel learning never overwrites a meeting — one post
+     * read must not undo having met somebody.
      */
+    @CallSecurity(LEARN_IDENTITY_WRITERS)
     @Final
     @Unshadowable
-    public learnIdentityOf(subject: Stuff, name: string | null): void {
+    public learnIdentityOf(subject: Stuff, name: string | null, opts?: LearnIdentityOptions): void {
       const referent = subject.getIdentityPath();
       if (!referent) return;
-      this.know(RECOGNITION, referent, { knownAs: name });
+      const update: BeliefUpdate = { knownAs: name };
+      if (opts?.believedKind !== undefined) update.believedKind = opts.believedKind;
+      const learned = opts?.learned ?? 'met';
+      const prior = this.recall(RECOGNITION, referent)?.payload.learned;
+      const told = learned === 'told' || opts?.believedKind !== undefined;
+      if ((name !== null || told) && !(learned === 'channel' && prior !== undefined && prior !== 'channel')) {
+        update.learned = learned;
+        const teller = opts?.toldBy?.getIdentityPath();
+        if (learned === 'told' && teller) update.toldBy = teller;
+      }
+      this.know(RECOGNITION, referent, update);
       // ⭐ Someone TOLD this listener who they are (tropes D13: `tell`) —
       // only when a name is given and the one acting is the subject:
       // recognition (`name: null`) and a namer naming an animal are not a
       // telling.
       const self = (this as unknown as Stuff).getIdentityPath();
       const acting = ExecutionContextApi.getActor();
+      // A channel line is not a telling in person (species W6): one post
+      // read by a crowd is no acquaintance made with each of them.
       if (
         name !== null &&
+        learned !== 'channel' &&
         self &&
         self !== referent &&
         acting != null &&
@@ -823,6 +978,42 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
             durable: false,
           }),
         ).catch((err: unknown) => console.error("narrative: a beat was not read", err));
+      }
+    }
+
+    /** See {@link BeliefStore.noteSeen}. ⭐ Gated to the look that sees (perception's `observe`). */
+    @CallSecurity(SecurityPolicies.FromModule(PERCEPTION_LOGIC))
+    @Final
+    @Unshadowable
+    public async noteSeen(targets: readonly Stuff[]): Promise<void> {
+      const self = this as unknown as Stuff;
+      const day = Math.floor(WorldClockApi.getNow().rawValue() / GAME_DAY_S);
+      const vision = visionModality();
+      for (const target of targets) {
+        if (target === self || !MixinApi.isOrganism(target)) continue;
+        const kind = target.getSpeciesPath();
+        if (!kind) continue;
+        const read = target.rungFor(self);
+        if (read === null) continue;
+        // An encounter is a CLOSE look — the light lets you see it in detail
+        // (which also leaves out the floor a viewer who cannot see reads).
+        if (vision === null && read.how === 'floor') continue;
+        if (vision !== null && MixinApi.isSensor(self) && MixinApi.isPerception(self) && !vision.canSee(self, target, 'detail')) continue;
+        const prior = this.recall(IDENTIFICATION, kind)?.payload;
+        if (prior?.lastEncounterDay === day) continue;
+        this.know(IDENTIFICATION, kind, { encounters: (prior?.encounters ?? 0) + 1, lastEncounterDay: day });
+        // ⭐ An unfamiliar kind looked at closely: the Discipline was
+        // exercised whether or not the viewer could name it (owner ruling
+        // 2026-12-16, "count the attempt") — once a game day per kind, as
+        // the encounter is (no grind by looking twice). Graded by how deep
+        // the read went: the band the resolving mark asks, the easiest
+        // grade at the floor. A kind known by sight exercises nothing.
+        const familiar = read.how === 'familiar' && !read.mistaken && read.node === kind;
+        if (familiar || !MixinApi.isAdvancing(self) || !self.holdsCompetence()) continue;
+        const skill = read.how === 'skill' ? (read.marks.find((m) => m.skill !== null)?.skill ?? 'untrained') : 'untrained';
+        const studied = read.how === 'skill' ? read.node : kind;
+        const exercise = Exercise.from(studied, { discipline: NATURAL_HISTORY, difficulty: DIFFICULTY_OF_SKILL[skill] });
+        if (exercise !== null) await self.recordExercise(exercise, { outcome: 'success' });
       }
     }
 
@@ -871,6 +1062,22 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
         | { knownAs?: string | null }
         | undefined;
       return record?.knownAs ?? null;
+    }
+
+    /** See {@link BeliefStore.metInPerson}. */
+    public metInPerson(subject: Stuff): boolean {
+      const self = this as unknown as Stuff;
+      const referent = subject.getIdentityPath();
+      if (!referent) return false;
+      const record = this.recall(RECOGNITION, referent);
+      if (record?.knownAs && (record.payload.learned === 'met' || record.payload.learned === 'told')) return true;
+      // You introduced yourself to them: they hold a meeting of you.
+      const own = self.getIdentityPath();
+      if (own && MixinApi.isBeliefStore(subject)) {
+        const theirs = subject.recall(RECOGNITION, own);
+        if (theirs?.knownAs && theirs.payload.learned === 'met') return true;
+      }
+      return MixinApi.isContacts(self) && self.keepsContact(subject);
     }
 
     /** Does this viewer recognize `subject` (a named RECOGNITION record)? */

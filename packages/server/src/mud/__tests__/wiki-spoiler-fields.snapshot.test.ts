@@ -40,6 +40,39 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Standing W6 — account links (2026-12-16).**
+ *   - `AccountLink.*` (`userId` · `provider` · `externalId` · `handle` ·
+ *     `displayName` · `givenName` · `profileUrl` · `avatarUrl` · `emails` ·
+ *     `channelId` · `purposes` · the grant's `accessToken` ·
+ *     `refreshToken` · `expiresAt` · `scopes`) — level 0, the level of the
+ *     three profile records it replaces (`GoogleProfile`, `TwitchProfile`,
+ *     `KickProfile`, gone) and of `User`, whose provider keys went with
+ *     them: an out-of-fiction identity record (`account_links`, sandbox
+ *     REFUSE) nothing in play discovers. Whose links a reader may see is a
+ *     privacy question the account page answers (only your own), not a
+ *     spoiler one.
+ *   - Asked here for the earlier standing waves, which left this snapshot
+ *     unblessed (it was red at W5's head): `LaborEvent.account` · `actors` ·
+ *     `acts` · `clauses` · `paths` · `seconds` (the play bucket's raw
+ *     facts, W5, replacing `actor` · `at` · `author` · `kind` · `realAt` ·
+ *     `weight` · `zonePath`), `ModerationEvent.actId` · `causeId` ·
+ *     `gameAt` (the record as a beat source, W2) and
+ *     `ContractRecord.lapsesOwed` (the owed lapse notice, W3) — level 0:
+ *     out-of-fiction ledger rows and bookkeeping, nothing a fight or a
+ *     hunt hides.
+ * **Species finalize (2026-12-17).**
+ *   - `AcquaintanceMixin._postedPlainlyOn` — level 0: the channels a person
+ *     has signed a line on with their name (a join introduces them only
+ *     there, chat.md). Chat participation the person did in the open, not
+ *     anything discovered by playing; who may read it is a privacy
+ *     question, and no reader but the channel's introduction asks it.
+ *   - `MediaAsset.depicts` · `recipe` · `recipeParent` (species W7) — level 0,
+ *     their siblings' level (`prompt`, `model`): a generation record's
+ *     provenance, out of the fiction. `depicts` names the node an image
+ *     shows, but an image is shown only where its subject is already named —
+ *     a body's OWN portrait, or the species page — and the rung chip, which
+ *     is where a creature's kind is withheld, never carries it.
+ *
  * **Privacy holes W6 (2026-12-05).**
  *   - `Ballot.slip` · `Ballot.urn` · `Ballot.rev` and `Vote.secrecy` (which
  *     replaces `Vote.secret`) — level 0, their record's level: out-of-fiction

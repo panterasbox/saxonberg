@@ -69,7 +69,7 @@ under the law it amends or the floor (`…/standing-act/bill-12`,
 `…/floor/bill-13` — made at filing by `FloorLogic`, the ordered forum lit,
 dying with the bill at the nightly reset), the Capital House's room
 `/compact/legislature/capital` (public; its pen the Speaker's — see
-[floor.md](./floor.md)), Help `/platform/help`, a subject you make `/home/<you>/<name>` (a
+[floor.md](./floor.md)), Help `/world/saxonberg/post/channels/help` (the Post's — standing W4), a subject you make `/home/<you>/<name>` (a
 bare name) or any path you hold the pen at, a committee's channel
 `/compact/committees/<name>`, a party's chat `/home/<leader>/party` (read
 by the party, closed at disband, left where it was made — N4).
@@ -568,7 +568,7 @@ A subject is made by `subject`, and its surfaces light separately
 - Packs ship subjects as `content/subjects/<name>.yaml` — `path`, `name`
   (the title), `description`, and `board` / `ordered` / `channel` à la
   carte — written by `PackLogic`'s subject strategy as `subject` documents
-  at the path the file names (Help at `/platform/help`, the floor and the
+  at the path the file names (Help at `/world/saxonberg/post/channels/help`, the floor and the
   law's subjects under `/compact/legislature/floor`). A vanished file
   closes its subject; nothing is deleted. A subject's readers are its
   path's — a file has no `audience`. See

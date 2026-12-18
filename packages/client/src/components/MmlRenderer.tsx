@@ -34,6 +34,7 @@ import type { TipSpec } from './tooltip/useTip';
 import { thingTip, termTip } from '../services/tooltipSource';
 import { commandDoc, detailDoc, wayDoc } from './doc/docs';
 import type { TooltipDoc } from '@saxonberg/types';
+import { mediaUrl } from '../config';
 
 /**
  * Friendly color names → palette tokens, so authored prose can write
@@ -420,6 +421,19 @@ const ArticleTable = styled.table`
   overflow-x: auto;
 `;
 
+/**
+ * A wiki article's picture (`<image key="…"/>` — the wiki's `image`
+ * component and `<composition>`'s subject portrait). The key is
+ * bucket-relative; the media base URL is the client's.
+ */
+const ArticleImage = styled.img`
+  display: block;
+  max-width: min(100%, 320px);
+  height: auto;
+  margin: 0.4em 0;
+  border-radius: ${tokens.radius.sm};
+`;
+
 const TableCell = styled.td`
   border: 1px solid ${tokens.color.border};
   padding: 2px 6px;
@@ -619,6 +633,13 @@ function renderNode(
           {children}
         </Heading>
       );
+    }
+    case 'image': {
+      // A bucket-relative key only: a key that names another host or climbs
+      // out of the bucket is not fetched (the server refuses it too).
+      const imageKey = node.attrs.key ?? '';
+      if (!imageKey || imageKey.includes('..') || imageKey.includes('://')) return null;
+      return <ArticleImage key={key} src={mediaUrl(imageKey)} alt={node.attrs.alt ?? ''} loading="lazy" />;
     }
     case 'table':
       return (

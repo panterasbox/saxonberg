@@ -26,4 +26,5 @@ houses:
   - key: members
     # ⭐ The roll IS the group (paths D7): one roll, kept by the guild's pen.
     roll: { group: /guild/moderators/members }
+    counts: votes-act/4.5
     seat: { title: Guild Master, name: Guild Master of the Moderators' Guild }

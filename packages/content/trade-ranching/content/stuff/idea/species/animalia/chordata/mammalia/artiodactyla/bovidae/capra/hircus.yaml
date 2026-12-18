@@ -12,6 +12,7 @@
 # ⚠ In the COMMONS, beside `bos` and `ovis`: a goat exists whether or not
 # anybody is ranching.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 5
   sleepBout: 0.5
@@ -63,3 +64,8 @@ data:
   longDescription: >-
     A rangy brown nanny with a beard, a slot-eyed stare and a working jaw.
     She has already eaten something you were going to need.
+  temperament:
+    - { disposition: curiosity, valence: 30 }
+    - { disposition: boldness, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae

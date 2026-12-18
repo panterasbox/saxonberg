@@ -306,14 +306,11 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     //                        that fails: you always get to speak, and
     //                        the channel decides whether your name
     //                        shows. The controller says so out loud.
-    //   permitted + plain  → `concise`: exactly what every channel did
-    //                        before this field existed, byte-identical.
-    //                        ⚠ Which means a hooded speaker still reads
-    //                        as hooded here — a wart the requirements did
-    //                        not decide, recorded as a follow-up rather
-    //                        than guessed at, because fixing it is a
-    //                        VISIBLE change and this build's bar forbids
-    //                        one.
+    //   permitted + plain  → `acquainted` (species W6, D15): your NAME to
+    //                        a reader who knows you, your handle (job,
+    //                        else *someone* — never your species) to one
+    //                        who does not. A channel sees no body, so a
+    //                        hood does not reach it either way (G11).
     //   permitted + --anon → `handle`: "a weaver". No `stuff-id` on the
     //                        tag, and no speaker ref on the payload.
     // ⚠ The channel's setting is checked FIRST: a forbidding channel
@@ -322,7 +319,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const form: PresentationForm = anonymous
       ? 'handle'
       : channel.permitsAnonymity()
-        ? 'concise'
+        ? 'acquainted'
         : 'bare';
     // ⭐ A subject's chat is named by its PATH on the wire (D21): the
     // channel id, its tag and its reaction scope; its title is what a line
@@ -330,9 +327,24 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const channelId = channel.getPath();
     const channelName = channel.getTitle();
     const audience = await this.audienceFor(channel);
+    // ⭐ A plain post introduces its speaker to the readers who TAKE the
+    // line (D15): the audience is past the mute filter already, and a
+    // reader who ignores or blocks the speaker learns nothing (the
+    // requirements: *a muted or blocking reader learns nothing*). Done
+    // before each reader's render, so the first line already names them.
+    // `--anon` never introduces, and delivery is untouched here either
+    // way: dropping a line by omission would unmask an anonymous author.
+    if (opts?.anonymous !== true) this.introduceTo(speaker, audience);
+    // ⭐ A line signed with the name shows it on this channel: from now on
+    // a join or a login here may introduce the speaker (the owner's
+    // 2026-12-17 ruling; {@link introduceJoiner}).
+    if (!anonymous && MixinApi.isAcquaintance(speaker)) speaker.notePostedPlainly(channelId);
     const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
     const reactionScope = `channel:${channelId}`;
-    const speakerName = Mml.actor(speaker, { form });
+    // The speaker opens the line, so a handle reads with its capital
+    // (*[lounge] Someone: …*, *[lounge] A weaver: …*) — taken after the
+    // name resolves per reader; a name is unchanged.
+    const speakerName = Mml.actor(speaker, { form }).capitalized();
     const safeBody = Mml.markdownToMml(
       body,
       Mml.perceiverMentionResolver(speaker),
@@ -363,10 +375,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         commandId,
         subject: speaker,
         scope: reactionScope,
-        // A channel that signs the line one way for everyone says so: a
-        // personal list may name an anonymous speaker by line only when
-        // the line named them (moderation-go-live D25).
-        ...(form !== 'concise' ? { form } : {}),
+        // The channel says how it signed the line: a personal list may
+        // name an anonymous speaker by line only when the line named them
+        // (moderation-go-live D25).
+        form,
       });
     }
 
@@ -517,11 +529,17 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     return { tunedIn: sub.followed, muted: sub.mutedSurfaces.includes('open-chat') };
   }
 
-  public setSubscription(
+  /**
+   * Set a player's chat subscription. ⭐ Tuning in (`chat join`) is a
+   * JOIN: the joiner and the channel's audience introduce themselves to
+   * each other ({@link introduceJoiner}). Leaving does nothing — nobody
+   * forgets a name because somebody stopped listening.
+   */
+  public async setSubscription(
     avatar: Avatar,
     channel: Subject,
     next: Partial<ChannelSubscription>,
-  ): ChannelSubscription {
+  ): Promise<ChannelSubscription> {
     const path = channel.getPath();
     const current = subscriptionsOf(avatar, path);
     const muted = new Set(current.mutedSurfaces);
@@ -531,7 +549,86 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       followed: next.tunedIn ?? current.followed,
       mutedSurfaces: [...muted],
     });
+    if (next.tunedIn === true) await this.introduceJoiner(avatar, channel);
     return this.getSubscription(avatar, channel);
+  }
+
+  // --- Introductions (species W6, D15; the owner's 2026-12-16 ruling) ---
+
+  /**
+   * ⭐ `joiner` joins `channel`'s audience: with their own
+   * `social.autoIntroduceChannels` on, every audience member who does not
+   * know them learns their name; and each member whose own setting is on
+   * is learned by the joiner. A joiner who is not in the audience (the
+   * channel muted, or not tuned in) exchanges nothing. Sourced `channel`,
+   * no line and no event; only a MISSING name is written.
+   *
+   * ⭐⭐ Two rules a post does not need (the owner's 2026-12-17 rulings),
+   * because here there is no line — the name is pushed, not read:
+   *   - no introduction crosses an ignore or a block in EITHER direction:
+   *     if a member ignores or blocks the joiner, neither learns the other
+   *     from the join;
+   *   - on a channel that permits anonymity, only a person who has posted
+   *     PLAINLY there is introduced (they have shown their name on it); a
+   *     participant who has only ever posted `--anon` is named to nobody.
+   *     A forbidding channel names everyone anyway, so it introduces as is.
+   *     (The fact is the introducer's — `AcquaintanceMixin.hasPostedPlainly`.)
+   *
+   * The audience is the REGISTRY avatars (see {@link audienceFor}), so the
+   * joiner is found in it by identity. NPCs are not in a channel's
+   * audience, so they neither learn nor are learned here.
+   */
+  private async introduceJoiner(joiner: Stuff, channel: Subject): Promise<void> {
+    const key = joiner.getIdentityPath();
+    if (!key) return;
+    const audience = await this.audienceFor(channel);
+    const self = audience.find((a) => a.getIdentityPath() === key);
+    if (self === undefined) return;
+    const shownOn = channel.permitsAnonymity() ? channel.getPath() : undefined;
+    const apart = (a: Stuff, b: Stuff): boolean => this.shuns(a, b) || this.shuns(b, a);
+    this.introduceTo(self, audience.filter((m) => !apart(self, m)), shownOn);
+    for (const member of audience) {
+      if (member !== self && !apart(self, member)) this.introduceTo(member, [self], shownOn);
+    }
+  }
+
+  /**
+   * ⭐ Coming online is joining again every channel `avatar` JOINED — a
+   * stored subscription that follows it (`chat join`, `subject follow`) and
+   * has not muted it — one pass per login, from the session's start.
+   *
+   * ⚠ Not the channels followed only by DEFAULT (every subject you may
+   * read): the seeded public channels (`help`, the floor) would make every
+   * person online known to every other at each login, and a name is
+   * something you learn by an act. Whether you may still read it is
+   * {@link introduceJoiner}'s audience question.
+   */
+  public async introduceOnLogin(avatar: Avatar): Promise<void> {
+    for (const path of avatar.subscribedSubjectPaths()) {
+      const stored = avatar.getSubjectSubscription(path);
+      if (stored?.followed !== true || stored.mutedSurfaces.includes('open-chat')) continue;
+      const channel = await SubjectApi.subjectAt(path);
+      if (channel !== null && channel.hasChat()) await this.introduceJoiner(avatar, channel);
+    }
+  }
+
+  /**
+   * ⭐⭐ THE rule of who learns `introducer`'s name from a channel — a post,
+   * a join and a login all ask it. Of `readers` (already the audience: may
+   * read, tuned in, not muted), one who ignores or blocks the introducer
+   * learns nothing (a join drops the reverse too — {@link introduceJoiner});
+   * the introducer's own setting, the name and the already-known check are
+   * {@link Acquaintance.introduceOnChannel}'s.
+   */
+  private introduceTo(introducer: Stuff, readers: readonly Stuff[], onlyIfShownOn?: string): void {
+    if (!MixinApi.isAcquaintance(introducer)) return;
+    const admitted = readers.filter((r) => !this.shuns(r, introducer));
+    introducer.introduceOnChannel(admitted, onlyIfShownOn === undefined ? undefined : { onlyIfShownOn });
+  }
+
+  /** Does `who` ignore or block `other`? */
+  private shuns(who: Stuff, other: Stuff): boolean {
+    return MixinApi.isContacts(who) && (who.ignores(other) || who.blocks(other));
   }
 
   // --- Lifecycle: light / promote / anonymity -----------------------

@@ -78,7 +78,7 @@ declareFile({
     'trade-smithing',
     'trade-carpentry',
     'trade-hospitality',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'corpo-veshko',
   ],
   dirtyReason: DIRTY_REASON,

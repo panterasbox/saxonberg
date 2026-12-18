@@ -13,11 +13,11 @@ import '../../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import TestHarnessClockController from '../TestHarnessClockController';
 import TestHarnessClockAdvanceController from '../TestHarnessClockAdvanceController';
-import TestHarnessWeatherController from '../TestHarnessWeatherController';
-import TestHarnessWeatherPinController from '../TestHarnessWeatherPinController';
-import TestHarnessWeatherUnpinController from '../TestHarnessWeatherUnpinController';
+import TestHarnessWeatherController from '../environment/TestHarnessWeatherController';
+import TestHarnessWeatherPinController from '../environment/TestHarnessWeatherPinController';
+import TestHarnessWeatherUnpinController from '../environment/TestHarnessWeatherUnpinController';
 import TestHarnessShipController from '../TestHarnessShipController';
-import TestHarnessGravityController from '../TestHarnessGravityController';
+import TestHarnessGravityController from '../environment/TestHarnessGravityController';
 import TestHarnessAfflictController from '../TestHarnessAfflictController';
 import TestHarnessSpeciesController from '../TestHarnessSpeciesController';
 import TestHarnessRemoveController from '../TestHarnessRemoveController';
@@ -26,10 +26,10 @@ import TestHarnessBodyController from '../body/TestHarnessBodyController';
 import TestHarnessBodyWoundController from '../body/TestHarnessBodyWoundController';
 import TestHarnessBodySeverController from '../body/TestHarnessBodySeverController';
 import TestHarnessBodyKillController from '../body/TestHarnessBodyKillController';
-import TestHarnessDaylightPinController from '../TestHarnessDaylightPinController';
-import TestHarnessDaylightUnpinController from '../TestHarnessDaylightUnpinController';
+import TestHarnessDaylightPinController from '../environment/TestHarnessDaylightPinController';
+import TestHarnessDaylightUnpinController from '../environment/TestHarnessDaylightUnpinController';
 import TestHarnessBodyDyingController from '../body/TestHarnessBodyDyingController';
-import TestHarnessSoilMoistureController from '../TestHarnessSoilMoistureController';
+import TestHarnessSoilMoistureController from '../environment/TestHarnessSoilMoistureController';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../../../../api/command';
@@ -371,16 +371,16 @@ describe('testharness controllers', () => {
     });
 
     it('weather / weather-pin --at --alive / weather-unpin', () => {
-      expect(bind('testharness weather --at /x').controller).toBe(`${P}TestHarnessWeatherController`);
+      expect(bind('testharness weather --at /x').controller).toBe(`${P}environment/TestHarnessWeatherController`);
       const pin = bind('testharness weather-pin fog --at /test/there --alive');
-      expect(pin.controller).toBe(`${P}TestHarnessWeatherPinController`);
+      expect(pin.controller).toBe(`${P}environment/TestHarnessWeatherPinController`);
       expect(pin.model).toMatchObject({ value: 'fog', at: '/test/there', alive: true });
-      expect(bind('testharness weather-unpin').controller).toBe(`${P}TestHarnessWeatherUnpinController`);
+      expect(bind('testharness weather-unpin').controller).toBe(`${P}environment/TestHarnessWeatherUnpinController`);
     });
 
     it('gravity · afflict · species', () => {
       const g = bind('testharness gravity 0 --at /test/there');
-      expect(g.controller).toBe(`${P}TestHarnessGravityController`);
+      expect(g.controller).toBe(`${P}environment/TestHarnessGravityController`);
       expect(g.model).toMatchObject({ value: '0', at: '/test/there' });
       const a = bind('testharness afflict Mara /c/anaesthesia 2');
       expect(a.controller).toBe(`${P}TestHarnessAfflictController`);
@@ -398,7 +398,7 @@ describe('testharness controllers', () => {
       expect(bind('testharness body-sever crab body.claw.left').controller).toBe(`${P}body/TestHarnessBodySeverController`);
       expect(bind('testharness body-kill cow').controller).toBe(`${P}body/TestHarnessBodyKillController`);
       expect(bind('testharness daylight-pin 0.35').model).toMatchObject({ amount: '0.35' });
-      expect(bind('testharness daylight-unpin').controller).toBe(`${P}TestHarnessDaylightUnpinController`);
+      expect(bind('testharness daylight-unpin').controller).toBe(`${P}environment/TestHarnessDaylightUnpinController`);
       // ⛔ A channel that is not one is refused by the view's enum slot.
       expect(() => bind('testharness body-wound wolf body.head bite 2')).toThrow();
     });
@@ -410,7 +410,7 @@ describe('testharness controllers', () => {
       // ⛔ A crisis that is not one is refused by the view's enum slot.
       expect(() => bind('testharness body-dying wren boredom')).toThrow();
       const m = bind('testharness soil-moisture pot 0.25');
-      expect(m.controller).toBe(`${P}TestHarnessSoilMoistureController`);
+      expect(m.controller).toBe(`${P}environment/TestHarnessSoilMoistureController`);
       expect(m.model).toMatchObject({ amount: '0.25' });
     });
 

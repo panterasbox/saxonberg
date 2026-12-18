@@ -32,10 +32,10 @@ test('`say` echoes the spoken line back to the speaker', async ({
   }
 });
 
-test('`smile` renders the emote back to the actor', async ({ browser }) => {
+test('`;smile` renders the emote back to the actor', async ({ browser }) => {
   const { page, close } = await openWorldAs(browser, 'cmd-smile');
   try {
-    await sendUntil(page, 'smile', page.getByText(/You smile\./i).first());
+    await sendUntil(page, ';smile', page.getByText(/You smile\./i).first());
   } finally {
     await close();
   }

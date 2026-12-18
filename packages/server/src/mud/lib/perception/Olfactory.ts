@@ -182,13 +182,16 @@ export function OlfactoryMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
     /** Your species' nose, as a multiple of an ordinary one. */
     private acuity(): number {
       const self = this as unknown as Stuff;
-      const profile = MixinApi.isOrganism(self)
-        ? self.getSpecies()?.getOlfactoryProfile()
-        : null;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      // ⭐ A kind whose senses list no `smell` channel smells nothing (absent
+      // is absent, species D8); a listed channel reads its acuity, `normal`
+      // when the profile is empty.
+      const senses = MixinApi.hasSenses(species) ? species : null;
+      const acuity = senses && !senses.hasSense('smell') ? 'none' : (senses?.senseProfile('smell')?.acuity ?? 'normal');
       // ⭐ …times what is left of the nose (organism-biology D11): a wounded
       // one smells less, a lost one nothing.
       const nose = MixinApi.isVitals(self) ? NOSE_FACTOR[self.capacityAsStands('smell')] ?? 1 : 1;
-      return (ACUITY[profile?.acuity ?? 'normal'] ?? 1) * nose;
+      return (ACUITY[acuity] ?? 1) * nose;
     }
 
     /** A freeze ends at the next read: neither rising nor falling happened. */

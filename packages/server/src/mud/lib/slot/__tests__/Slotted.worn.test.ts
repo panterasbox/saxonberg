@@ -18,7 +18,7 @@ import { DurableMixin } from '../../material/Durable';
 import { WetMixin } from '../../wetness/Wet';
 import Good from '../../stuff/Good';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';

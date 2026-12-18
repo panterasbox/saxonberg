@@ -20,7 +20,7 @@ import { CarryingMixin } from '../../slot/Carrying';
 
 /** A body that carries — the hands the clearance measures. */
 class Carrier extends CarryingMixin(Creature) {}
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan, { type BodyPart } from '../../../platform/idea/species/BodyPlan';
 import { WieldableMixin } from '../../slot/Wieldable';
 import { SlottableMixin } from '../../slot/Slottable';

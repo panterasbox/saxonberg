@@ -20,9 +20,18 @@ import { DocumentApi } from '../../../api/document';
 import { NarrativeApi } from '../../../api/narrative';
 import { ExecutionContextApi, FrameKind } from '../../../api/execution-context';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { StandingApi } from '../../../api/standing';
+import ModerationEvent from '../../moderation/ModerationEvent';
+import { SingletonMixin } from '../../stuff/Singleton';
+import { TemplatePaths } from '../../paths';
 
 class Person extends PersonaMixin(DispositionedMixin(AdvancementMixin(Idea))) {
   static _mixinName = 'NarrativeTestPerson';
+}
+
+/** A Cast-shaped body: the one instance IS its row (`SingletonMixin`). */
+class OnePerson extends SingletonMixin(PersonaMixin(DispositionedMixin(AdvancementMixin(Idea)))) {
+  static _mixinName = 'NarrativeTestOnePerson';
 }
 
 let store: Map<string, Record<string, unknown>>;
@@ -63,8 +72,14 @@ afterEach(() => {
 });
 
 const P = '/platform/agent/Avatar/wren';
+/**
+ * A player is cloned from the `PrimaryAvatar` row with its own identity
+ * minted (D17) — the lineage and the name are two stamps, and the trope
+ * matcher writes only to a body whose name is its alone (species F1).
+ */
+const ROW = TemplatePaths.primaryAvatar;
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 60; i++) await new Promise((r) => setTimeout(r, 5));
 };
 
 function trope(key: string, data: Record<string, unknown>): void {
@@ -105,7 +120,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
       plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
       writes: [{ to: 'worker', trait: 'patience', valence: -1 }],
     });
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await asAct('cmd-walk', wren, () => wren.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
     await settle();
     const traits = rows('disposition_events');
@@ -115,7 +130,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
 
   it('a two-step trope completes from rows written before the matcher was stood up fresh (a restart)', async () => {
     trope('seeing-it-through', SEEING_IT_THROUGH);
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await asAct('cmd-fail', wren, () => wren.recordExercise(GATHER, { outcome: 'failure' }));
     await settle();
     expect(rows('disposition_events')).toHaveLength(0);
@@ -135,9 +150,37 @@ describe('the trope matcher (tropes D13–D19)', () => {
     expect(String(told[0]!.text)).not.toMatch(/\d/);
   });
 
+  it('⭐ a Cast singleton gets the write — the one instance IS its row (species F1)', async () => {
+    trope('walking-off-the-job', {
+      cast: { worker: {} },
+      plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
+      writes: [{ to: 'worker', trait: 'patience', valence: -1 }],
+    });
+    const DAVE = '/test/agent/dave';
+    const dave = makeStuffAtPath(() => new OnePerson(), DAVE);
+    await asAct('cmd-walk', dave, () => dave.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
+    await settle();
+    expect(rows('disposition_events').map((t) => [t.owner, t.disposition])).toEqual([[DAVE, 'patience']]);
+  });
+
+  it('⭐⭐ a generic copy of a row is skipped — its evidence would pool across every copy (species F1)', async () => {
+    trope('walking-off-the-job', {
+      cast: { worker: {} },
+      plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
+      writes: [{ to: 'worker', trait: 'patience', valence: -1 }],
+    });
+    // An Extra: a clone of its row with no identity of its own — the
+    // name it answers to is the row every other copy answers to as well.
+    const porter = makeStuffAtPath(() => new Person(), '/test/agent/porter');
+    expect(porter.getDurableHandle()).toBeNull();
+    await asAct('cmd-walk', porter, () => porter.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
+    await settle();
+    expect(rows('disposition_events')).toHaveLength(0);
+  });
+
   it('a success with no earlier failure of the same work does not close it', async () => {
     trope('seeing-it-through', SEEING_IT_THROUGH);
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     const other = Exercise.from('/trade/glass/thing/other', { discipline: 'glasswork', difficulty: 'hard' })!;
     await asAct('cmd-fail', wren, () => wren.recordExercise(other, { outcome: 'failure' }));
     await asAct('cmd-crack', wren, () => wren.recordExercise(GATHER, { outcome: 'success' }));
@@ -154,7 +197,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
       ],
       writes: [{ to: 'worker', trait: 'boldness', valence: 1 }],
     });
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await asAct('cmd-fail', wren, () => wren.recordExercise(GATHER, { outcome: 'failure' }));
     await asAct('cmd-ok', wren, () => wren.recordExercise(GATHER, { outcome: 'success' }));
     await settle();
@@ -168,7 +211,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
       writes: [{ to: 'worker', trait: 'diligence', valence: 4 }],
       repeat: { window: 2592000, falloff: 0.5 },
     });
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     for (const id of ['a', 'b', 'c']) {
       await asAct(`cmd-${id}`, wren, () => wren.recordExercise(GATHER, { outcome: 'success' }));
       await settle();
@@ -186,7 +229,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
       telling: { text: '{{ worker }} kept at it.', keep: 'once' },
       repeat: { window: 2592000, falloff: 0.5 },
     });
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await Promise.all(
       ['a', 'b', 'c'].map((id) => asAct(`cmd-${id}`, wren, () => wren.recordExercise(GATHER, { outcome: 'success' }))),
     );
@@ -196,7 +239,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
   });
 
   it('with no tropes installed, nothing characterizes anyone', async () => {
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await asAct('cmd-x', wren, () => wren.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
     await settle();
     expect(rows('disposition_events')).toHaveLength(0);
@@ -225,7 +268,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
       plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
       writes: [{ to: 'worker', trait: 'patience', valence: -1 }],
     });
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     const { default: TranscriptEntry } = await import('../../advancement/TranscriptEntry');
     const forged = new TranscriptEntry();
     Object.assign(forged, { _id: 'never-saved', owner: P, kind: 'deed', beat: 'attempt', ending: 'abandoned', definition: '/x' });
@@ -246,8 +289,66 @@ describe('the trope matcher (tropes D13–D19)', () => {
     ).rejects.toThrow(/denied/);
   });
 
+  it('⭐ the moderation record is a beat source (standing D16): a resolution closes Keeping the Peace and hands the match to the law', async () => {
+    trope('keeping-the-peace', {
+      title: 'Keeping the Peace',
+      cast: { resolver: { is: 'person' } },
+      plot: [{ beat: 'resolve', roles: { resolver: 'resolver' } }],
+    });
+    const paid = vi.spyOn(StandingApi, 'tropeMatched').mockResolvedValue(1);
+    makeStuffAtPath(() => new Person(), P, P);
+    const row = new ModerationEvent();
+    Object.assign(row, {
+      n: 9,
+      kind: 'resolve',
+      refers: 4,
+      resolution: 'dismiss',
+      subjectKey: 'account:someone',
+      node: 'channel:help',
+      seat: { organization: '/test/post/idea/post', position: 'moderator', label: 'the Post' },
+      actorPlayerId: 'wren',
+      actId: 'cmd-resolve',
+      gameAt: 500,
+    });
+    // The beat names the resolver alone — never the subject, never the reporter.
+    expect(row.occurrences()).toEqual([
+      expect.objectContaining({
+        beat: 'resolve',
+        roles: { resolver: P },
+        params: { entry: 9, seat: '/test/post/idea/post', node: 'channel:help' },
+        actId: 'cmd-resolve',
+        at: 500,
+      }),
+    ]);
+    await row.save();
+    await settle();
+    expect(paid).toHaveBeenCalledTimes(1);
+    expect(paid.mock.calls[0]![0]).toMatchObject({
+      key: 'keeping-the-peace',
+      beat: 'resolve',
+      binding: { resolver: P },
+      factor: 1,
+      actId: 'cmd-resolve',
+    });
+    expect(paid.mock.calls[0]![0].digest).toMatch(/^[0-9a-f]{16}$/);
+    // An automod entry, a report and a flag are no beat.
+    const automod = Object.assign(new ModerationEvent(), { kind: 'resolve', refers: 4, seat: { automod: 'flood' }, actorPlayerId: 'wren' });
+    const report = Object.assign(new ModerationEvent(), { kind: 'report', seat: null, actorPlayerId: 'wren' });
+    const unanswered = Object.assign(new ModerationEvent(), { kind: 'act', refers: null, actorPlayerId: 'wren', seat: { organization: '/compact/constabulary', position: 'constable', label: 'x' } });
+    expect([...automod.occurrences(), ...report.occurrences(), ...unanswered.occurrences()]).toEqual([]);
+  });
+
+  it('⭐ a trope\'s digest is its version: cast, plot and repetition move it; its writes and telling do not', () => {
+    const parse = (data: Record<string, unknown>) => NarrativeApi.tropes().parse({ key: 'k', ...data }, '/morality/tropes/k');
+    const base = parse(SEEING_IT_THROUGH);
+    expect(parse({ ...SEEING_IT_THROUGH, writes: [{ to: 'worker', trait: 'patience', valence: 5 }] }).digest()).toBe(base.digest());
+    expect(parse({ ...SEEING_IT_THROUGH, telling: { text: 'Another telling.' } }).digest()).toBe(base.digest());
+    expect(parse({ ...SEEING_IT_THROUGH, repeat: { window: 2592000, falloff: 0.7 } }).digest()).not.toBe(base.digest());
+    expect(parse({ ...SEEING_IT_THROUGH, cast: { worker: {} } }).digest()).not.toBe(base.digest());
+  });
+
   it('the trait door admits only the matcher', async () => {
-    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await expect(
       Promise.resolve().then(() =>
         wren.imprintFromTrope({ disposition: 'patience', valence: 9, trope: 'x', actId: 'a', counterparty: '' }),

@@ -715,7 +715,7 @@ describe('Avatar', () => {
       };
     }
 
-    it('reads the starting location from getContainer() and does not call into StuffApi.singleton', async () => {
+    it('reads the starting location from getContainer() and resolves no place through StuffApi.singleton', async () => {
       const { StuffApi } = await import('../../api/stuff');
       const { MessageApi } = await import('../../api/message');
       const { EventApi } = await import('../../api/event');
@@ -759,8 +759,13 @@ describe('Avatar', () => {
       // enter() is pure ceremony — no template-resolution calls
       // and no teleport. Container placement and default-loadout
       // install run during clone (applyContainer + onCreate)
-      // before enter ever fires.
-      expect(singletonSpy).not.toHaveBeenCalled();
+      // before enter ever fires. The one singleton a fresh login reaches
+      // is the channel catalogue — the login's channel introductions
+      // (species: coming online is joining every channel you are tuned
+      // into), never a place.
+      expect(
+        singletonSpy.mock.calls.map((c) => c[0]),
+      ).toEqual(['/platform/idea/catalogue/ChannelCatalogue']);
       expect(teleportSpy).not.toHaveBeenCalled();
       expect(startSpy).toHaveBeenCalledTimes(1);
     });

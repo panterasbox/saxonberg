@@ -86,7 +86,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     } finally {
       await founder.context.close();
     }
-    await sayAwaiting(page, 'go south', "Pantera's Box Lounge");
+    await sayAwaiting(page, 'go south', "The Pantera's Box Lounge");
     await sayAwaiting(page, 'tpa', /Saxonberg\s+free\s+✓ ticket/);
 
     // 1 — the first jump, from the lounge's terminal, into the Square's booth.
@@ -118,7 +118,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     // room's look is how you know you went.
     await sayAwaiting(page, 'go southeast', 'an empty plinth of polished black stone');
     await sayAwaiting(page, 'go booth', BOOTH);
-    const again = await sayAwaiting(page, 'teleport lounge', /Pantera's Box Lounge/, 120_000);
+    const again = await sayAwaiting(page, 'teleport lounge', /The Pantera's Box Lounge/, 120_000);
     expect(again).not.toContain('You pull the lever');
     expect(again).not.toContain('The console chimes.');
   } finally {

@@ -1,0 +1,56 @@
+collection: account_links
+owner: AccountLink
+ownerModule: /lib/identity/AccountLink
+subsystem: connection.md
+summary: >-
+  One row per outside account a person has linked — Google, Twitch, Kick,
+  YouTube, GitLab — and the tokens each purpose needs.
+purpose: |
+  An account (`users`) holds nothing about the outside accounts behind it;
+  each one is a row here that names its account. Login resolves
+  `(provider, externalId)` to a row and the row to its account, for every
+  provider the same way; the stream reads an account's broadcast links;
+  authorship reads a contribution link's verified emails.
+
+  It replaces the three per-provider profile collections and the three
+  foreign keys `users` used to carry (standing plan D31). Which providers
+  exist, and what a link of each is for, are the `provider` documents
+  (`ProviderCatalogue`), not this collection.
+
+  Token-bearing fields are encrypted at rest via the marshaller seam.
+invariants:
+  - >-
+    `(provider, externalId)` is unique: two accounts may never claim the
+    same outside identity, and one identity is one row.
+  - >-
+    Written only through the `AccountLink` Document (the auth spine's
+    find-or-create, link, unlink and YouTube step-up, and a token
+    refresh's write-back), so the field marshaller always runs; a
+    plaintext token in this collection is a bug.
+  - >-
+    A sign-in never narrows a stored grant: a new token replaces the
+    stored one only when it carries every scope the stored one did.
+  - >-
+    `emails` holds only addresses the site verified.
+  - >-
+    REFUSE under the sandbox — identity, like the account it names.
+sandbox: refuse
+reset: wipe
+indexes:
+  - keys: { provider: 1, externalId: 1 }
+    unique: true
+    why: |
+      The login key. A sign-in resolves its outside identity here, and the
+      uniqueness is the rule that two accounts may never claim one identity.
+  - keys: { userId: 1 }
+    why: |
+      An account's own links — the account page's list, the stream's
+      broadcast links, standing's linked identities, unlink.
+  - keys: { provider: 1, handle: 1 }
+    why: |
+      A handle a person typed (`twitch:somebody`, a moderator's subject, a
+      holder lookup) resolved to its outside identity.
+  - keys: { emails: 1 }
+    why: |
+      A verified email to the link that holds it — the operator's 'who is
+      this' read, and git authorship's author-to-account resolve.

@@ -12,6 +12,14 @@
  *
  * Run from `packages/server/`:
  *   tsx src/tools/illustrate-preload.js location /world/terminus/eternal/duncan-hall/place/lobby
+ *
+ * ⭐ Every record says what the image DEPICTS and the RECIPE that made it
+ * (species D18): `depicts` is the path the image was made for (the node
+ * whose own `illustration` holds the key), the recipe its parts — the
+ * subject facts, the pen, the generation settings. Record-only mode
+ * (`ILLUSTRATE_SKIP_IMAGE=1`) takes an asset's recipe from the backfill
+ * files under `recipes/` when one names its key (the recipe the image was
+ * ACTUALLY made from), and otherwise records what this harness would ask.
  */
 import "dotenv/config";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -23,6 +31,8 @@ import { createHash } from "node:crypto";
 import { AppBootstrap } from "../backend/AppBootstrap";
 import { StuffApi } from "../mud/api/stuff";
 import { MediaAsset } from "../mud/lib/media/MediaAsset";
+import type { ImageRecipeData } from "../mud/lib/media/ImageRecipe";
+import backfill from "./recipes/species-2026-12-12.json" with { type: "json" };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(HERE, "../../../../tools/imagegen/samples");
@@ -74,8 +84,15 @@ interface ExitLike {
   getBoundary(): { isOpen(): boolean; getShortDescription(): string } | null;
 }
 
+/** A prompt, the size asked for, and the subject facts it states. */
+interface Composed {
+  prompt: string;
+  size: string;
+  facts: Record<string, string>;
+}
+
 /** Assemble a location's prompt from its live composed state. */
-function locationPrompt(loc: unknown): { prompt: string; size: string } {
+function locationPrompt(loc: unknown): Composed {
   const d = loc as DescribedLike;
   const short = d.getShortDescription?.() ?? "";
   const long = d.getLongDescription?.() ?? "";
@@ -114,6 +131,7 @@ function locationPrompt(loc: unknown): { prompt: string; size: string } {
   return {
     prompt: `${STYLE}\n\n${composition} ${facts}\n\n${AVOID}`,
     size: "1536x1024",
+    facts: { description: facts },
   };
 }
 
@@ -124,7 +142,7 @@ interface SpeciesLike {
 }
 
 /** Assemble a species' character portrait from its model (generic kind). */
-function speciesPrompt(species: unknown): { prompt: string; size: string } {
+function speciesPrompt(species: unknown): Composed {
   const s = species as SpeciesLike;
   const long = s.getLongDescription?.() ?? "";
   const common = s.getCommonNames?.()?.[0] ?? "person";
@@ -140,6 +158,7 @@ function speciesPrompt(species: unknown): { prompt: string; size: string } {
   return {
     prompt: `${STYLE}\n\n${composition} ${facts}\n\n${AVOID}`,
     size: "1024x1536",
+    facts: { kind: `${morph} of the kind commonly called "${common}"`, description: long },
   };
 }
 
@@ -190,12 +209,19 @@ function uploadToS3(file: string, key: string): void {
   );
 }
 
+/** The recipes the backfill files record, by asset key. */
+const BACKFILL = (backfill as {
+  assets: Record<string, { depicts: string; recipe: ImageRecipeData }>;
+}).assets;
+
 /** Upsert the provenance record for an asset, joined by its key. */
 async function recordAsset(opts: {
   key: string;
   sourcePath: string;
   prompt: string;
   size: string;
+  depicts: string;
+  recipe: ImageRecipeData;
 }): Promise<void> {
   const [w, h] = opts.size.split("x").map((n) => parseInt(n, 10));
   const existing = await MediaAsset.find<MediaAsset>({ key: opts.key });
@@ -211,6 +237,11 @@ async function recordAsset(opts: {
   rec.width = w ?? 0;
   rec.height = h ?? 0;
   rec.status = "draft";
+  rec.depicts = opts.depicts;
+  rec.setRecipe(opts.recipe);
+  // A species plate is a root; an individual's portrait names its parent
+  // when the pipeline commissions one (go-live #5).
+  rec.recipeParent = "";
   await rec.save();
 }
 
@@ -233,7 +264,7 @@ export async function main() {
     for (const path of paths) {
       try {
         const stuff = await StuffApi.singleton(path);
-        const { prompt, size } =
+        const { prompt, size, facts } =
           kind === "species" ? speciesPrompt(stuff) : locationPrompt(stuff);
         const slug = path.split("/").filter(Boolean).join("-");
         const key = targetKey(kind, path, stuff);
@@ -244,7 +275,24 @@ export async function main() {
           const file = await generate(slug, prompt, size);
           uploadToS3(file, key);
         }
-        await recordAsset({ key, sourcePath: path, prompt, size });
+        // Record-only: the recipe the image was actually made from, when a
+        // backfill file names it; otherwise what this harness asks.
+        const recorded = SKIP_IMAGE ? BACKFILL[key] : undefined;
+        const recipe: ImageRecipeData = recorded?.recipe ?? {
+          pen: STYLE,
+          subjectFacts: facts,
+          model: MODEL,
+          size,
+          quality: QUALITY,
+        };
+        await recordAsset({
+          key,
+          sourcePath: path,
+          prompt,
+          size: recipe.size ?? size,
+          depicts: recorded?.depicts ?? path,
+          recipe,
+        });
         console.info(`ok -> s3://${BUCKET}/${key} (+ media_assets)`);
       } catch (e) {
         console.info(`FAILED ${path}`);

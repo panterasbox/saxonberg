@@ -7,7 +7,7 @@
  * owner — or a typed string `source:id`, whose first colon-prefix picks a
  * provider:
  *
- *   - `mql` — read-only, query-driven (`mql:species:khazadicus and online`).
+ *   - `mql` — read-only, query-driven (`mql:species:robustus and online`).
  *   - `contacts` — model-B per-Avatar (`contacts:<ownerId>:<label>`).
  *   - `party` — a party's roster.
  *
@@ -35,7 +35,7 @@ export type GroupRole = 'owner' | 'admin' | 'member';
  * A group's path, or a `source:id` string with the source as the first
  * colon-delimited segment. Examples:
  *   - `'/guild/moderators/members'`
- *   - `'mql:species:khazadicus'`
+ *   - `'mql:species:robustus'`
  *   - `'contacts:<ownerPlayerId>:friend'`
  */
 export type GroupRef = string;

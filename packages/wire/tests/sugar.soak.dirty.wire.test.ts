@@ -417,7 +417,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage A, the Terminus sugar 
       // A house whose account has never opened opens on nothing, with no
       // line it has earned: its first wage is refused onto the book. (No
       // house but Dave's Bar names an opening advance — money-sweep W10.)
-      expectOk(await wiz.cmd('config employment.unpaidStandGameDays 0.5'));
+      expectOk(await wiz.cmd('testharness setting employment.unpaidStandGameDays 0.5'));
     } finally {
       wiz.close();
     }
@@ -458,7 +458,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage A, the Terminus sugar 
         // would test the payroll, not the sugar. Step 1 proved the walk-off;
         // the idle-economy finding is the user's, recorded in the plan's
         // drive record with its census. Restored to the seed at the end.
-        await wiz2.cmd('config employment.unpaidStandGameDays 60');
+        await wiz2.cmd('testharness setting employment.unpaidStandGameDays 60');
       } finally {
         wiz2.close();
       }
@@ -626,7 +626,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
   afterAll(async () => {
     sailor?.close();
     const wiz = await Session.open('founder', { startLocation: BANK_HALL }).catch(() => null);
-    await wiz?.cmd('config employment.unpaidStandGameDays 3').catch(() => undefined);
+    await wiz?.cmd('testharness setting employment.unpaidStandGameDays 3').catch(() => undefined);
     wiz?.close();
   });
 

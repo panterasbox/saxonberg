@@ -15,8 +15,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
-import type { BreedingSpec } from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import Domesticate from '@saxonberg/server/mud/platform/idea/species/Domesticate';
+import type { BreedingSpec } from '@saxonberg/server/mud/lib/species/Phenology';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
@@ -30,7 +31,7 @@ const IN_SEASON = '/platform/idea/Condition/reproduction/in-season';
 let seq = 0;
 function makeSpecies(breeding: BreedingSpec | null): Species {
   return makeStuffAtPath(() => {
-    const s = new Species();
+    const s = new Domesticate();
     s.setBreeding(breeding);
     s.setSexDeterminationSystem('xy');
     s.setAgeCurve({ weanedAt: 60, matureAt: 300, agedAt: 3000, senescentAt: 5000 });

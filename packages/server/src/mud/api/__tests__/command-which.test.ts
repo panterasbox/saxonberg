@@ -21,7 +21,7 @@ import { MarkedMixin } from '../../lib/description/Marked';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { WieldableMixin } from '../../lib/slot/Wieldable';
 import { RingableMixin } from '../../lib/perception/Ringable';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import Location from '../../lib/place/Location';
 import Thing from '../../platform/thing/Thing';
@@ -223,7 +223,9 @@ describe('which — what can I type here (W1)', () => {
         expect(verbs).not.toContain('throw');
         expect(verbs).not.toContain('ring');
       }
-      expect(a.common).toBeUndefined();
+      // ⭐ species W6 (F2): every thing takes a label, so `label` is the one
+      // verb a floor thing and a fixture have in common.
+      expect(a.common?.verbs ?? []).toEqual(['label']);
       expect(a.usual?.verbs).toContain('throw');
     });
 
@@ -231,7 +233,7 @@ describe('which — what can I type here (W1)', () => {
       const n = note();
       ContainmentApi.move(n, me);
       const a = await ask();
-      expect(a.common?.verbs).toEqual(['ring']);
+      expect(a.common?.verbs).toEqual(['ring', 'label']);
     });
 
     it('the census: who contributes throw and ring, and to whom', () => {
@@ -239,7 +241,7 @@ describe('which — what can I type here (W1)', () => {
         CommandApi.collectContributions(ctor, b).map((d) => d.getPrimaryVerb());
       expect(of(Good, 'peers')).not.toContain('throw');
       expect(of(Good, 'peers')).not.toContain('ring');
-      expect(of(Good, 'environment')).toEqual(['ring']);
+      expect(of(Good, 'environment')).toEqual(['ring', 'label']);
       expect(of(Person, 'peers')).not.toContain('throw');
       expect(CommandApi.collectSelfDefs(Person).map((d) => d.getPrimaryVerb())).toContain('throw');
       expect(of(Location, 'environment')).not.toContain('throw');

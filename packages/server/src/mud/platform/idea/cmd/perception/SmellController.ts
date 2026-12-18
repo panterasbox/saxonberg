@@ -10,7 +10,7 @@ import {
   SingleSenseControllerBase,
   type SingleSenseModel,
 } from './SingleSenseControllerBase';
-import type { SenseChannel } from '../../../../lib/description/Perceiver';
+import type { VerbSense } from '../../../../lib/perception/Perception';
 import type { CommandContext } from '../../../../api/command';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MessageApi } from '../../../../api/message';
@@ -22,7 +22,7 @@ import { PerceptionApi } from '../../../../api/perception';
 import { Scent } from '../../../../lib/perception/Smell';
 
 export default class SmellController extends SingleSenseControllerBase {
-  protected readonly senseChannel: SenseChannel = 'smell';
+  protected readonly senseChannel: VerbSense = 'smell';
   protected readonly sceneTopic = 'sense.survey';
 
   /**
@@ -31,6 +31,7 @@ export default class SmellController extends SingleSenseControllerBase {
    * cold read does not lose a smell.
    */
   override execute(model: SingleSenseModel, context: CommandContext): void | Promise<void> {
+    if (this.refusedByKind(context)) return;
     const target = model.target?.stuff ?? null;
     const signal =
       target && target !== context.location

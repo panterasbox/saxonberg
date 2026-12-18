@@ -16,7 +16,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-rows-content.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'saxonberg-lounge', 'test-fixtures', 'transport', ],
+  packs: ['platform', 'generic-objects', 'panterasbox-lounge', 'test-fixtures', 'transport', ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -39,7 +39,7 @@ const JACKET = '/stuff/thing/clothes/field-jacket';
  */
 const STAFF = [
   /── Here:[^\n]*\b(Augie|Mara|Remy|Sloane|Dave)\b/,
-  /\bold, easy-handed half-orc\b/,
+  /\bold, easy-handed orc\b/,
   /\bsteady, watchful dwarf tending bar\b/,
   /\bgrinning, fast-talking tiefling\b/,
   /\bstill, attentive bartender\b/,
@@ -79,14 +79,14 @@ beforeAll(async () => {
   // The testbed works takes nothing: hold its smith's stand open across this
   // file's clock jump and restart (cast-in-winter's finding; the scaffold
   // half reads her).
-  expect((await founder.cmd('config employment.unpaidStandGameDays 60')).status).toBe('ok');
+  expect((await founder.cmd('testharness setting employment.unpaidStandGameDays 60')).status).toBe('ok');
   // ⭐ Noon: the mule's yard and the frog's pool are outdoors, and at night
   // `look` there reads "pitch dark" — a true answer, and not this drive's.
   await advanceTo(12);
 }, 300_000);
 
 afterAll(async () => {
-  await founder?.cmd('config employment.unpaidStandGameDays 3').catch(() => undefined);
+  await founder?.cmd('testharness setting employment.unpaidStandGameDays 3').catch(() => undefined);
   founder?.close();
 });
 
@@ -113,7 +113,7 @@ async function barReadsAsBefore(): Promise<void> {
 suite('1 — the bar reads as before', () => {
   it('⭐ the staff on the rota are listed in their shipped words', barReadsAsBefore);
 
-  it('⭐ `look augie`: the half-orc in the person kind’s clothes', async () => {
+  it('⭐ `look augie`: the orc in the person kind’s clothes', async () => {
     const said = await founder.prose('look augie');
     if (/don't see|nothing (called|here)/i.test(said)) return; // off the rota now: step 1's eval read his clothes
     expect(said, said).toMatch(/Wearing:.*(shirt|trousers|shoes)/is);

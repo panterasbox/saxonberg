@@ -26,7 +26,7 @@ async function sayAwaiting(page: Page, cmd: string, reply: RegExp, timeout = 40_
   return (await transcript(page)).slice(before.length);
 }
 
-const STAFF = /old, easy-handed half-orc|steady, watchful dwarf tending bar|grinning, fast-talking tiefling|still, attentive bartender|Dave the Barkeep/;
+const STAFF = /old, easy-handed orc|steady, watchful dwarf tending bar|grinning, fast-talking tiefling|still, attentive bartender|Dave the Barkeep/;
 
 test.describe('agent rows — walked', () => {
   test.describe.configure({ timeout: 180_000 });
@@ -36,7 +36,7 @@ test.describe('agent rows — walked', () => {
     const said = await sayAwaiting(page, 'look', STAFF);
     expect(said).toMatch(STAFF);
     expect(said).not.toMatch(/\b(a|an|the) Dave\b/);
-    if (/half-orc/.test(said)) {
+    if (/easy-handed orc/.test(said)) {
       const augie = await sayAwaiting(page, 'look augie', /Wearing:/i);
       expect(augie).toMatch(/shirt|trousers|shoes/i);
     }

@@ -11,7 +11,7 @@
 title: The Offices Act
 instrument: structural
 status: draft
-version: v0
+version: v1
 enactment:
   process: founding
   body: the founder
@@ -153,3 +153,15 @@ articles:
         enforcement: wall
         state: "uncodified — the Ministry's rows (/compact/executive/engineering) and its title over /lib, /api and the repository's maintainer roll ride the paths build"
         deliberation: ['owner, 2026-12-17 — "lets treat it all as one big block that''s then owned by some executive committee"; executive-slate Part 9']
+      - id: S.10
+        text: >-
+          The Sergeant at Arms, seated by the Speakers, keeps order in the
+          legislature's channels and heads the floor deputies:
+          {legislature.floorDeputySeats} seats, filled from the Moderators'
+          Guild, each of which may delete a character's line and mute or
+          eject a character there. Their resolutions earn moderation pay
+          under the Standing Act.
+        parameter: { key: legislature.floorDeputySeats, value: 3 }
+        enforcement: wall
+        cites: [standing-act/B.1]
+        deliberation: [owner, 2026-12-16 — R-G1 (standing-make-play plan § Owner rulings): seated by the Speakers, the Prime Minister while there are none; three seats; delete, mute, eject at the character level; the floor's channels]

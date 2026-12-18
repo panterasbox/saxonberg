@@ -33,8 +33,8 @@ import Spellbook from '../../../../thing/Spellbook';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
 import { Character } from '@saxonberg/server/mud/lib/character/Character';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
 import { MagicApi } from '@saxonberg/server/mud/api/magic';
+import Person from '@saxonberg/server/mud/platform/idea/species/Person';
 import { Appearance } from '@saxonberg/server/mud/lib/identification/Appearance';
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import {
@@ -112,10 +112,9 @@ function installBanks(): void {
 
 function makeReader(): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/study-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);

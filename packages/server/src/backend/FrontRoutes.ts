@@ -130,6 +130,7 @@ export class FrontRoutes {
       try {
         const page = await StandingApi.terms('fund');
         if (!page.ok) throw new Error(`the Fund terms answered ${page.reason}`);
+        if (page.state === 'law') throw new Error('the Fund terms answered as law');
         const body: PublicCapitalTerms = {
           state: page.state,
           heading: page.heading,

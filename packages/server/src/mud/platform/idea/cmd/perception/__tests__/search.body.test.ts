@@ -30,7 +30,7 @@ import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { BeliefStoreMixin } from '../../../../../lib/belief/BeliefStore';
 import { Creature } from '../../../../../lib/creature/Creature';
 import Corpse from '../../../../thing/Corpse';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
 import BodyPlan from '../../../species/BodyPlan';
 import Thing from '../../../../thing/Thing';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../../../../lib/security/__tests__/test-setup';

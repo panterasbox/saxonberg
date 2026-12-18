@@ -88,6 +88,9 @@ export abstract class BankingControllerBase<
     // Whose row it is and whether the giver holds the seat are the write's
     // own rules (AppLogic.setSetting, controller-liquidity D9).
     const wrote = await AppApi.setSetting(row, value, seat);
+    // A row the law sets and delegates to no seat is the law's (standing
+    // plan D3): refused naming the provision, as `config` refuses it.
+    if (!wrote.ok && (wrote.reason === "set-by-law" || wrote.reason === "law-range")) return this.refuse(context, wrote);
     if (!wrote.ok) {
       const detail =
         wrote.reason === "wrong-seat"

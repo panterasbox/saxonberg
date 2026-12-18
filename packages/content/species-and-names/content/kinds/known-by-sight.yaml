@@ -1,0 +1,13 @@
+# Known by sight (species W5, plan N8): the rungs of the living tree a
+# realm's people grow up knowing — a list of node paths, a species or a
+# rung. Who knows a kind by sight is the KNOWER's culture's fact, not the
+# kind's, so it is a document and not a flag on each species: a second
+# culture (lineage) ships its own list. Read by path on first use (the rung
+# read; no boot entry). Served by the recognition logic, whose `forget` reads
+# an edited list again — and whose failed read is retried, never kept.
+title: Known by sight
+traits:
+  shipped: { dir: known-by-sight }
+  catalogued: { by: /platform/idea/api/recognition }
+fields:
+  knows: { type: list, required: true }

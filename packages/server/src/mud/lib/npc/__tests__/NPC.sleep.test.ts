@@ -17,7 +17,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NPC } from '../NPC';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import Condition from '../../../platform/idea/Condition';
 import Furniture from '../../../platform/thing/Furniture';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
@@ -73,7 +74,7 @@ describe('a person on stage answers tiredness', () => {
   };
 
   function person(): { p: NPC; lines: string[] } {
-    const s = makeStuff(() => new Species());
+    const s = makeStuff(() => new Fauna());
     s.setCircadianBand('diurnal');
     s.setSleepNeed(8);
     s.setSleepBout(8);

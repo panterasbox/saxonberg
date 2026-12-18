@@ -17,7 +17,8 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import { KeptAnimal } from '../../creature/KeptAnimal';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import Condition from '../../../platform/idea/Condition';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { StuffApi } from '../../../api/stuff';
@@ -82,8 +83,8 @@ describe('an animal sleeps by its body’s rule', () => {
     StuffApi.clearAll();
   });
 
-  function species(o: { band?: string; need?: number; bout?: number; standing?: boolean; cover?: string[] } = {}): Species {
-    const s = makeStuff(() => new Species());
+  function species(o: { band?: string; need?: number; bout?: number; standing?: boolean; cover?: string[] } = {}): Fauna {
+    const s = makeStuff(() => new Fauna());
     s.setCircadianBand(o.band ?? 'diurnal');
     s.setSleepNeed(o.need ?? 10);
     s.setSleepBout(o.bout ?? 2);

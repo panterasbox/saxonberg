@@ -151,7 +151,7 @@ const ADS: Record<string, Record<string, unknown>> = {
     realm: 'ooc',
     jobs: [{ organization: GUILD, position: 'member' }],
     questions: [
-      { ask: 'What would you like to do?', kind: 'any-of', choices: ['constable', 'show moderator', 'the Post'] },
+      { ask: 'What would you like to do?', kind: 'any-of', choices: ['constable', 'the floor', 'the Post'] },
       { ask: 'Are you 18 or over?', kind: 'yes-no' },
       { ask: 'Off-platform handles (Twitch, Discord, YouTube)', optional: true },
     ],
@@ -507,12 +507,12 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
   });
 
   it("⭐ a guild's any-of answer is kept as the choices named; the filing joins the guild", async () => {
-    const filed = (await file(iffy, GUILD_AD, [], ['Constable, show moderator', 'yes', ''])) as ApplicationFiled;
+    const filed = (await file(iffy, GUILD_AD, [], ['Constable, the floor', 'yes', ''])) as ApplicationFiled;
     expect(filed.filed).toEqual([{ n: 1, organizationLabel: "the Moderators' Guild", reviewer: 'the Guild Master' }]);
     expect(rows()[0]).toMatchObject({
       authorityKey: 'office:guild-master',
       answers: [
-        { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },
+        { ask: 'What would you like to do?', answer: 'constable, the floor', kind: 'any-of' },
         { ask: 'Are you 18 or over?', answer: 'yes' },
         { ask: 'Off-platform handles (Twitch, Discord, YouTube)', answer: '' },
       ],
@@ -553,7 +553,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     expect(choice).toEqual({
       ok: false,
       reason: 'hiring-answer-not-a-choice',
-      facts: { question: 'What would you like to do?', words: 'juggling', choices: 'constable, show moderator, the Post' },
+      facts: { question: 'What would you like to do?', words: 'juggling', choices: 'constable, the floor, the Post' },
     });
     expect(refused(await file(iffy, GUILD_AD, [], ['', 'yes', ''])).reason).toBe('hiring-answer-empty');
     expect(rows()).toEqual([]);
@@ -575,7 +575,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
 
   it('⭐ the authority signed in is told at once, and the row remembers it (D5)', async () => {
     vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([founder, bea] as never);
-    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     const toFounder = told.filter((t) => t.to === founder).map((t) => t.line);
     expect(toFounder).toEqual(["Iffy applied through Moderators' Guild: member. (`house application 1 at test-guild`)"]);
     expect(told.filter((t) => t.to === bea)).toEqual([]);
@@ -722,10 +722,10 @@ async function apply(
 
 describe('`job apply` — the questions, asked, and the application filed', () => {
   it("⭐ the guild: the transcript's questions and lines, and the stored answers", async () => {
-    const r = await apply(iffy, { ad: '3' }, ['constable, show moderator', 'yes', '']);
+    const r = await apply(iffy, { ad: '3' }, ['constable, the floor', 'yes', '']);
     expect(r.refusals).toEqual([]);
     expect(r.asked).toEqual([
-      'What would you like to do? (any of: constable, show moderator, the Post)',
+      'What would you like to do? (any of: constable, the floor, the Post)',
       'Are you 18 or over? (yes/no)',
       'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
     ]);
@@ -735,7 +735,7 @@ describe('`job apply` — the questions, asked, and the application filed', () =
       "Your application 1 to the Moderators' Guild is filed. The Guild Master will read it.",
     ]);
     expect(rows()[0]!.answers).toEqual([
-      { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },
+      { ask: 'What would you like to do?', answer: 'constable, the floor', kind: 'any-of' },
       { ask: 'Are you 18 or over?', answer: 'yes' },
       { ask: 'Off-platform handles (Twitch, Discord, YouTube)', answer: '' },
     ]);
@@ -848,8 +848,8 @@ describe("the reason rows word the transcript's lines", () => {
 describe('Question.promptLine — the transcript\'s three shapes', () => {
   it('any-of, yes/no, and optional', () => {
     expect(
-      new Question({ ask: 'What would you like to do?', kind: 'any-of', choices: ['constable', 'show moderator'] }).promptLine(),
-    ).toBe('What would you like to do? (any of: constable, show moderator)');
+      new Question({ ask: 'What would you like to do?', kind: 'any-of', choices: ['constable', 'the floor'] }).promptLine(),
+    ).toBe('What would you like to do? (any of: constable, the floor)');
     expect(new Question({ ask: 'Are you 18 or over?', kind: 'yes-no' }).promptLine()).toBe('Are you 18 or over? (yes/no)');
     expect(new Question({ ask: 'Off-platform handles (Twitch, Discord, YouTube)', optional: true }).promptLine()).toBe(
       'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',

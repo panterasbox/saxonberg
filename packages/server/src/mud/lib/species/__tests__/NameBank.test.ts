@@ -8,7 +8,8 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../Species';
+import Person from '../../../platform/idea/species/Person';
 import { DocumentApi } from '../../../api/document';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { SpeciesApi } from '../../../api/species';
@@ -63,8 +64,8 @@ describe('NameBankCatalogue.resolve', () => {
 });
 
 describe('Species.suggestName', () => {
-  function halflingSpecies(): Species {
-    const s = makeStuff(() => new Species());
+  function halflingSpecies(): Person {
+    const s = makeStuff(() => new Person());
     s.setNameBanks(['/species-and-names/name-banks/halfling']);
     return s;
   }

@@ -2,7 +2,7 @@
  * ⭐ A view can refuse agents (the MCP build, D16): under an access
  * token's mark, a verb whose view says `agents: refused` is refused
  * `agent-refused` before validators, binding and the controller — typed,
- * inside an alias, as a `do` script's statement, and as a bare or sigil
+ * inside an alias, as a `do` script's statement, and as a `;` or `:`
  * emote (both answer as `emote` does). With no mark the same line
  * dispatches; an unmarked subcommand of a part-marked view runs under the
  * mark (`poll ask`, `chat list`), and a subcommand's `allowed` re-opens it.
@@ -185,25 +185,41 @@ describe('a view can refuse agents (D16)', () => {
     expect(notes()).toContainEqual(expect.objectContaining({ kind: 'refused', reason: 'agent-refused' }));
   });
 
-  describe('bare and sigil emotes answer as `emote` does', () => {
+  describe('sigil emotes answer as `emote` does', () => {
     beforeEach(() => {
       vi.spyOn(MixinApi, 'isSoul').mockImplementation(((x: unknown) => x === giver) as never);
     });
 
-    it('a bare emote under a mark is refused, naming the word typed', async () => {
+    it('a catalog emote under a mark is refused, naming the word typed', async () => {
       vi.spyOn(SoulApi, 'resolve').mockResolvedValue({ name: 'smile' } as never);
-      await type('smile', mark());
+      await type(';smile', mark());
       expect(refusedAgent()).toEqual([expect.objectContaining({ facts: { verb: 'smile' } })]);
       expect(giver.emoted).toEqual([]);
     });
 
-    it('a sigil emote under a mark is refused; with no mark it is emoted', async () => {
-      vi.spyOn(SoulApi, 'resolve').mockResolvedValue(null);
-      await type(';grins widely', mark());
+    it('a free-form `:` emote IS `emote`: refused as `emote` under a mark', async () => {
+      await type(':grins widely', mark());
       expect(refusedAgent()).toEqual([expect.objectContaining({ facts: { verb: 'emote' } })]);
+      expect(resolved).toEqual([]);
+      await type(':grins widely', null);
+      expect(refusedAgent()).toEqual([]);
       expect(giver.emoted).toEqual([]);
-      await type(';grins widely', null);
-      expect(giver.emoted).toEqual(['free:grins widely']);
+    });
+
+    it('⭐ a bare word is never an emote — even a catalog word', async () => {
+      vi.spyOn(SoulApi, 'resolve').mockResolvedValue({ name: 'smile' } as never);
+      await type('smile', null);
+      expect(giver.emoted).toEqual([]);
+      expect(notes()).toContainEqual(expect.objectContaining({ kind: 'command-rejected', reason: 'unknown-verb' }));
+    });
+
+    it('⭐ a `;` miss refuses with a search hint — never a silent fall to free text', async () => {
+      vi.spyOn(SoulApi, 'resolve').mockResolvedValue(null);
+      await type(';pbridee', null);
+      expect(giver.emoted).toEqual([]);
+      expect(notes()).toContainEqual(
+        expect.objectContaining({ kind: 'refused', reason: 'emote-unknown', facts: { word: 'pbridee' } }),
+      );
     });
 
     it('an unknown word under a mark is still an unknown word', async () => {

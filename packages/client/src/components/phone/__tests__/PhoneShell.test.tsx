@@ -28,7 +28,7 @@ beforeEach(() => {
   useStore.setState({
     cards: {},
     frames: [
-      { id: "a", topic: "speech.channel", body: "[Help] Ada: hi", timestamp: 1, channelId: "/platform/help", channelName: "Help", tags: ["channel:/platform/help"], frameId: 7, speaker: { stuffId: "ada-1", displayName: "Ada Vask" } },
+      { id: "a", topic: "speech.channel", body: "[Help] Ada: hi", timestamp: 1, channelId: "/test/help", channelName: "Help", tags: ["channel:/test/help"], frameId: 7, speaker: { stuffId: "ada-1", displayName: "Ada Vask" } },
       { id: "b", topic: "speech.vocal", body: "Dave says hello", timestamp: 2 },
     ],
     clientState: {
@@ -69,7 +69,7 @@ describe("PhoneShell", () => {
     const frame = useStore.getState().frames[0]!;
     expect(lineActions(frame).map((a) => [a.label, a.command])).toEqual([
       ["React", "react --msg 7 …"],
-      ["Reply", "chat /platform/help "],
+      ["Reply", "chat /test/help "],
       ["Tell", "tell ada "],
       ["Look", "look #ada-1"],
       ["Report", "conduct report --msg 7 …"],

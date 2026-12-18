@@ -1,0 +1,33 @@
+verbs: [point]
+category: perception
+controller: /platform/idea/cmd/perception/PointController
+description: "Point out a creature and say what it is"
+help: |
+  Point at an animal and tell the people around you what it is — its
+  name if it has one, and its kind as far as you can tell it. They take
+  your word for it, right or wrong.
+
+  To tell people who someone is, `introduce` them instead. Add
+  `--to <person>` to address it to one individual; everyone nearby
+  still hears.
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
+options:
+  to:
+    short: t
+    type: object
+    scope: ["~peers", "~contacts"]
+    field: audience
+    description: "Point it out to a particular person (everyone nearby still hears, and every person learns what it is)."
+    requires: class:Agent
+    onExcess: prompt
+args:
+  - name: subject
+    type: object
+    required: true
+    scope: "~reachable"
+    # ⭐ A creature — a body that perceives (the 2026-12-17 ruling): an
+    # animal, one of the peoples, a construct. Never a plant or a thing.
+    requires: SensorMixin
+    onExcess: prompt

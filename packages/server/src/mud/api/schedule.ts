@@ -178,6 +178,9 @@ function captureAttribution(opts: ScheduleOptions | undefined): ContinuationClai
     // How the act arrived rides with WHO is acting (never severed with the
     // act), and system work is nobody's agent's (the MCP build, D4).
     agent: system !== undefined ? null : carried!.agent,
+    // A player's act continued is still their play (standing plan D6);
+    // severing the act severs it, and system work is nobody's play.
+    played: keep && system === undefined ? carried.played : null,
   });
 }
 

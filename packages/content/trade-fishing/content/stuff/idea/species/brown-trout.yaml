@@ -7,6 +7,7 @@
 # warm, slow and brackish. Move the numbers and the map moves with them
 # — that is the whole pedagogy claim, stated as a row.
 extends: /stuff/idea/species/kind/fish
+class: /platform/idea/species/AquaticAnimal
 data:
   smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 30 }]
   binomial: Salmo trutta

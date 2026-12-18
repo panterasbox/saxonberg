@@ -9,7 +9,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Condition from '../../../platform/idea/Condition';
 import { StuffApi } from '../../../api/stuff';
@@ -37,6 +38,7 @@ import { buildAllModalities } from '../../perception/modalities/__tests__/test-h
 import { VOCAL_DB } from '../../message/Vocal';
 import requiresAwake from '../../command/validators/requiresAwake';
 import requiresConscious from '../../command/validators/requiresConscious';
+import { MixinApi } from '../../../api/mixin';
 
 const KNOCKOUT = '/platform/idea/Condition/test/sleep-knockout';
 const VENOM = '/platform/idea/Condition/test/sleep-venom';
@@ -69,10 +71,10 @@ function person(opts: { sleeps?: boolean; named?: boolean; depth?: 'light' | 'de
     { key: 'body.arm.left.hand', parent: 'body.arm.left', serves: ['manipulation'], tissues: [] },
   ]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/sleep-${id}`);
-  const species = makeStuff(() => new Species());
+  // A kind that does not sleep composes no `Sleep` (species W1): the base.
+  const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
   species.setBodyPlan(plan);
-  if (opts.sleeps === false) species.setSleeps(false);
-  if (opts.depth) species.setSleepDepth(opts.depth);
+  if (opts.depth && MixinApi.hasSleep(species)) species.setSleepDepth(opts.depth);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-${id}`);
   const c = makeStuff(() => (opts.named ? new NamedCreature() : new Creature()));
   c.setSpecies(species);

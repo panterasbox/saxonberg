@@ -82,7 +82,10 @@ export interface Visible {
    * Bucket-relative media key for this thing's illustration, or `null`.
    * The picture is a visual description, so it rides the same Visible
    * surface as the prose; the client prepends its configured media base
-   * URL. Members fall back to their species' key via Organism's override.
+   * URL. ⭐ Only this thing's OWN picture — a member never borrows its
+   * species' (image-provenance-slate § 9: an inherited image is never
+   * presented as the thing's own). A body with none shows none, and the
+   * client names the rung it reads at instead (`OrganismMixin`'s `rung`).
    */
   getIllustration(): string | null;
   setIllustration(value: string | null): void;
@@ -247,12 +250,16 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
         // The picture is viewer-perceived appearance like the prose, so
         // it reacts to ShadowChangedEvent too (a future disguise shadow
         // can override the portrait). `undefined` when unset → projectFields
-        // omits it. The member fallback (own ?? species) lives in Organism's
-        // getIllustration override, reached here via polymorphic dispatch.
+        // omits it. ⭐ `{ key, depicts }`, never the key alone (species D18):
+        // `depicts` is the node whose own `illustration` holds the key —
+        // this thing's row. There is no fallback to a species' picture; a
+        // body with none projects none.
         name: 'illustration',
         sense: 'vision',
-        read: (stuff) =>
-          (stuff as unknown as Visible).getIllustration() ?? undefined,
+        read: (stuff) => {
+          const key = (stuff as unknown as Visible).getIllustration();
+          return key ? { key, depicts: stuff.getTemplatePath() ?? '' } : undefined;
+        },
         changes: [{ on: ShadowChangedEvent, by: 'target' }],
       },
       {

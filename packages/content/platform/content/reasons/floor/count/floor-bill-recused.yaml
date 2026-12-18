@@ -1,0 +1,6 @@
+# `bill <n>` — a house's recused ballots, each with its stake (the
+# requirements' transcript: *recused: Bobalu (stake 99%)*).
+facts:
+  names: text
+says: "     recused: {{ names }}"
+topic: system

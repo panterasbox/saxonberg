@@ -20,7 +20,7 @@ reach a managed group with.
 |---|---|---|
 | `ContactsMixin` (this subsystem) | a facet of one Avatar — *who do I know* | a player's `friends`, `study-group`, `ignore` lists |
 | Managed `Group` Document | a first-class entity with its own identity + roster | a guild's roster; a course cohort |
-| MQL provider | a query result — *whoever currently matches* | "everyone in the cafeteria with `species:khazadicus`" |
+| MQL provider | a query result — *whoever currently matches* | "everyone in the cafeteria with `species:robustus`" |
 
 The model-B framing is load-bearing. A managed `Group` lives in its
 own Mongo document and has members like a guild has members — the

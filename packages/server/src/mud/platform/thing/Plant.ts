@@ -39,7 +39,7 @@ import type { SampleAnswer, SampleRequest } from "../../lib/instrument/Sampleabl
 import { Quantity } from "../../lib/quantity";
 import { GrowingMixin, type GrowthStage, type Growing } from "../../lib/husbandry/Growing";
 import { SlottableMixin } from "../../lib/slot/Slottable";
-import { LabelledMixin, type LabelAnswer, type LabelRequest } from "../../lib/description/Labelled";
+import type { LabelAnswer, LabelRequest } from "../../lib/description/Labelled";
 import { SampledMixin } from "../../lib/instrument/Sampled";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
@@ -85,13 +85,11 @@ const ROOT_ZONE_NITROGEN_EQUILIBRATION_DAYS = 10;
  */
 const ROOT_ZONE_FULL_WITHIN = 0.01;
 
-// ⭐ Labelled and Sampled (field population D6/D7): every plant may carry
-// a player's name and a provenance stamp — a pot lily as much as a stem
+// ⭐ Sampled (field population D6/D7): every plant may carry a provenance
+// stamp (its label is the Thing root's since species W6) — a pot lily as much as a stem
 // pulled from a field. Both are inert fields.
 const PlantBase = SampledMixin(
-  LabelledMixin(
-    SlottableMixin(GrowingMixin(ReservedMixin(OrganismMixin(ThermalMixin(Good))))),
-  ),
+  SlottableMixin(GrowingMixin(ReservedMixin(OrganismMixin(ThermalMixin(Good))))),
 );
 
 export default class Plant extends PlantBase {

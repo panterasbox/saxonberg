@@ -17,7 +17,9 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { OrganismMixin } from '../Organism';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../Species';
+import Fauna from '../Fauna';
+import Person from '../../../platform/idea/species/Person';
 import Good from '../../stuff/Good';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
@@ -32,11 +34,10 @@ let seq = 0;
 function curved(opts: { sentient?: boolean; lifespanMax?: number }): Species {
   seq += 1;
   const sp = makeStuffAtPath(
-    () => new Species(),
+    () => (opts.sentient ? new Person() : new Fauna()),
     `/stuff/idea/species/_test/sen-${seq}`,
   ) as Species;
   sp.setAgeCurve({ weanedAt: 10, matureAt: 100, agedAt: 1000, senescentAt: 2000 });
-  sp.setSentient(opts.sentient ?? false);
   if (opts.lifespanMax !== undefined) sp.setLifespanMax(opts.lifespanMax);
   return sp;
 }

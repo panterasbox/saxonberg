@@ -59,12 +59,8 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type Discipline from '@saxonberg/server/mud/platform/idea/Discipline';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
-import type Species from '@saxonberg/server/mud/platform/idea/species/Species';
-import type {
-  Habitat,
-  WaterParameter,
-  WaterState,
-} from '@saxonberg/server/mud/platform/idea/species/Species';
+import type Species from '@saxonberg/server/mud/lib/species/Species';
+import type { Habitat, HabitatCapability, WaterParameter, WaterState } from '@saxonberg/server/mud/lib/species/Habitat';
 import {
   CompetenceBand,
   type CompetenceBandName,
@@ -464,14 +460,11 @@ export default class FisheryRegistry extends RegistrarMixin(Idea) {
 /* ───────────────────────── module-private ───────────────────────── */
 
 /** A species row a water names, stood up at the read; `null` if it will not stand. */
-async function speciesAt(path: string): Promise<Species | null> {
+async function speciesAt(path: string): Promise<(Species & HabitatCapability) | null> {
   try {
     const sp = await StuffApi.singleton<Stuff>(path);
-    // Structural: `Species` is a type import here (the pack reads the
-    // kernel class through its surface), and a habitat is what we need.
-    return typeof (sp as Partial<Species>).getHabitat === 'function'
-      ? (sp as unknown as Species)
-      : null;
+    // ⭐ A habitat is what we need: ask for the capability (species W1).
+    return MixinApi.hasHabitat(sp) ? sp : null;
   } catch {
     return null;
   }

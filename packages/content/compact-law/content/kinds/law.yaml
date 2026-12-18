@@ -33,10 +33,15 @@ title: Law
 # The provisions only. Rationale lives in the slates and the drafting record
 # (docs/compact/governance/draft-constitution.md), never in the law.
 #
-# ⚠ Not yet here, named so nobody invents it: typed clauses (the closed
-# clause-`kind` vocabulary — legal-code-slate § A law is prose plus typed
-# clauses) arrive with the first statute that needs one, and with the
-# clerk's check that a clause matches the code citing it.
+# ⭐ Typed clauses arrived with the Standing Act's rewrite (the standing
+# build, 2026-12-16): beside `parameter`, a provision may carry `award`,
+# `trope`, `counting` or `weight` — each read by ONE reader, `LawCatalogue`,
+# which refuses a malformed block by its citation (the law then sets, pays
+# and schedules nothing until it is fixed, and the author sees why in
+# `errors`). ⭐ Only the Compact's laws root (/compact/law) is read for them:
+# a body's own laws (a guild's rules) set no setting, pay nothing and
+# schedule nothing (P29). The clerk's check that a clause matches the code
+# citing it is still to come (the probe, `lint:laws`).
 traits:
   # ⭐ A law reads as its text (the floor build, D9): its title, its
   # preamble, then every article and provision by its id — what `read`
@@ -98,6 +103,10 @@ fields:
   #   id           stable, never reused; code cites it (`@clause`)
   #   text         the rule; a parameter's value is INTERPOLATED, never
   #                restated: "{moderation.holdBackstop}"
+  #   repealed?    the version that repealed it (`v1`) — the text stays, so a
+  #                citation still points at what it meant; it sets nothing
+  #   state?       where the code stands against it; a provision whose state
+  #                begins `uncodified` sets, pays and schedules nothing yet
   #   parameter?   { key, value, range?, setBy? } — ⭐ THE LAW IS THE RECORD
   #                OF TRUTH for a legal parameter; settings (app_settings) is
   #                its PROJECTION, which the code reads. The installer
@@ -108,8 +117,41 @@ fields:
   #                law's default overridden by the latest valid order (law →
   #                recorded order → projection; constitution VI.1).
   #                A key a law clause names IS legal (derived, never tagged);
-  #                a key a Principle names is a constant of nature (tier B);
   #                every other key is operational and stays settings'.
+  #                Two shapes: one key and its value, or parallel lists
+  #                (`key: [a, b]`, `value: [x, y]`). A value may carry its
+  #                unit (`247 K`, `0.5 m/s`, `55°`) — the setting holds the
+  #                magnitude; a list or map is held as JSON; `null` leaves
+  #                the key open (nothing set). Projected into app_settings
+  #                after every pack install and every enactment
+  #                (`AppApi.projectLaw`); a delegated dial only where the
+  #                row lacks it, so the seat's order stands.
+  #   award?       { trigger, chamber, amount?, cap?, once?, fades?, at?,
+  #                place?, bodies?, pledgedBy?, ceiling? } — or a list of
+  #                them: standing paid by law on a recorded FACT (the
+  #                trigger: first-arrival · first-walk · report-resolved ·
+  #                merit — the engine's own facts). `chamber` play | make;
+  #                `amount` per fact; `cap` a week; `once` per account
+  #                ever; `fades: false` never decays (membership); `at` the
+  #                path prefix the fact must be under and `place` its name
+  #                (a milestone); `bodies` the organizations whose seats earn
+  #                it; `pledgedBy` the body that pledges it before it mints,
+  #                under its `ceiling` of outstanding pledges.
+  #   trope?       { key, roster, role, pays, amount, cap?, debt?, version? }
+  #                — a Schedule C entry: the trope the law pays its chooser
+  #                for (the write lives in law, never on the trope row —
+  #                standing-mint Part 14). `role` the cast role paid; `pays`
+  #                every · once · once-per-other; `amount` per match, `cap`
+  #                a week; `debt: true` records a debt of `amount` instead;
+  #                `version` the trope digest the schedule adopted.
+  #   counting?    { kind, headFloor?, delegationCap? } — a method a house
+  #                cites (`counts: votes-act/4.1`): kind standing ·
+  #                double-majority · heads; the two keys name the settings
+  #                its numbers live under.
+  #   weight?      a number above 0 — the weight of the clause code binds to
+  #                this provision (the probe).
+  #   Braces in `text` name a parameter key, or a field of the provision's
+  #   own typed block (`{amount}`, `{cap}`).
   #   enforcement? wall (code refuses) · camera (code records, people judge) ·
   #                witness (a person observes) · norm (stated) — what the
   #                executive must build, and what violation is possible

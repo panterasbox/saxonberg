@@ -1,0 +1,22 @@
+# A body's delegations — who follows whom on its floor, house by house
+# (the Votes Act art. 5; standing W10, D40; delegation-slate). One
+# document per body, at <body>/delegations/1, kept by the floor
+# (`DocumentApi.fileKept`, paths D3): a member delegates, the body keeps the
+# record. Public, as the body's books are (5.4).
+#
+# `events` is everything that happened — a member began to follow another
+# in a house (`delegated`, with both accounts), or ended it (`cleared`) —
+# and only grows (`ledger`). Who follows whom now is the latest event per
+# member and house, derived, never stored; every count resolves it afresh,
+# and a row whose account is off a house's roll counts nothing.
+#
+# `wipedWithAccounts` marks it for the nightly reset, which takes it with
+# the accounts it names.
+title: Delegation
+traits:
+  filed: kept
+  ledger: { grows: [events] }
+fields:
+  n: { type: number, required: true }
+  events: { type: list, required: true }
+  wipedWithAccounts: { type: boolean }

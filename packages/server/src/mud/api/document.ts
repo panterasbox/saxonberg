@@ -188,6 +188,7 @@ const ENACTMENT_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/FloorL
 const KEPT_KEEPERS: Readonly<Record<string, string>> = {
   bill: '/platform/idea/api/FloorLogic#FloorLogic',
   election: '/platform/idea/api/FloorLogic#FloorLogic',
+  delegation: '/platform/idea/api/FloorLogic#FloorLogic',
   hire: '/platform/idea/api/EmploymentLogic#EmploymentLogic',
   case: '/platform/idea/api/CourtLogic#CourtLogic',
   vote: '/platform/idea/api/VoteLogic#VoteLogic',

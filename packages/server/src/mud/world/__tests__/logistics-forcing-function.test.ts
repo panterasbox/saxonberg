@@ -201,7 +201,7 @@ describe('the content the switchover needed', () => {
     // the Authority's network — D2's own limit case, a lane with no
     // intermediate stops and no duration — which is not a loophole but
     // that mechanism doing exactly the work D2 says it does.
-    const bar = yamlAt('saxonberg-lounge/content/world/lounge/place/bar.yaml');
+    const bar = yamlAt('panterasbox-lounge/content/world/lounge/place/bar.yaml');
     const data = (bar.data ?? {}) as Record<string, unknown>;
     expect(data.exits ?? {}).not.toHaveProperty('goods-yards');
     expect(data.props).toContain('/trade/haulage/thing/works-board');
@@ -223,7 +223,7 @@ describe('the content the switchover needed', () => {
     // mechanically: an order can only be posted while a unit of the line
     // is still on the shelf, so a par that runs to zero between beats
     // could never be re-ordered.
-    const biz = yamlAt('saxonberg-lounge/content/world/lounge/idea/business.yaml');
+    const biz = yamlAt('panterasbox-lounge/content/world/lounge/idea/business.yaml');
     const data = (biz.data ?? {}) as {
       parLines?: Array<{ category: string; level: number; supplier?: string }>;
     };

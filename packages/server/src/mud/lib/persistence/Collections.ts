@@ -34,6 +34,11 @@ export enum Collections {
    */
   AccountAddresses = 'account_addresses',
   /**
+   * One row per outside account a person has linked — Google, Twitch, Kick,
+   * YouTube, GitLab — and the tokens each purpose needs.
+   */
+  AccountLinks = 'account_links',
+  /**
    * The unified harm-consent ledger: who did what to whom, with blame left
    * underived.
    */
@@ -79,13 +84,6 @@ export enum Collections {
    * recorded as claims.
    */
   Chronicles = 'chronicles',
-  /** The materialized per-subject consumer standing — a rebuildable cache. */
-  Consumer = 'consumer',
-  /**
-   * The append-only active-bucket log: when someone was actually present and
-   * doing something.
-   */
-  ConsumerEvents = 'consumer_events',
   /** The template tree — every authored row the world is cloned from. */
   Content = 'content',
   /** The append-only gig lifecycle chain: posted, claimed, delivered, settled. */
@@ -115,23 +113,14 @@ export enum Collections {
   ForumEvents = 'forum_events',
   /** One row per (entry, voter) — the vote, and the enforcement of one vote. */
   ForumVotes = 'forum_votes',
-  /** The Google OAuth profile behind an account, stored apart from it. */
-  GoogleProfiles = 'google_profiles',
   /**
    * The self-persistence spine's records — a live host's runtime state,
    * captured.
    */
   HolderSnapshots = 'holder_snapshots',
   /**
-   * The Kick OAuth profile behind an account, and the KickProfile provider's
-   * store.
-   */
-  KickProfiles = 'kick_profiles',
-  /** The materialized per-author producer standing — a rebuildable cache. */
-  Labor = 'labor',
-  /**
-   * The append-only attributed-engagement log: whose work someone else spent
-   * time on.
+   * The play buckets: one row per account per bucket of real time, holding the
+   * raw facts of what its acts touched — the input draw is computed from.
    */
   LaborEvents = 'labor_events',
   /** The world's shape: one row per PLACE and the exits leading out of it. */
@@ -188,8 +177,6 @@ export enum Collections {
    * actually attempted.
    */
   Transcripts = 'transcripts',
-  /** The Twitch OAuth profile behind an account, and the relay's token store. */
-  TwitchProfiles = 'twitch_profiles',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
   /**

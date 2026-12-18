@@ -43,7 +43,8 @@ the primitives; build 2 (derived regard, motives, the author surfaces, the
   of the act begun at the choice.
 - Every ledger row stamps `actId` / `causeId`: `bank_ledger`,
   `chattel_events`, `contract_events`, `accountability_events`,
-  `transcripts`, `disposition_events`. The bank names **people**
+  `transcripts`, `disposition_events`, `moderation_events` (which also
+  stamps `gameAt`; rows from before carry none and read as no beat). The bank names **people**
   (`fromParty`, `toParty`, `heldBefore`); a chattel transfer states its
   **basis** (`unrequited` · `sale` + `txId` · `terms` · `restored`); a harm
   row names its **witnesses** (who perceived the harmer, computed by its one
@@ -65,7 +66,7 @@ it (`preconditions-changed`, inside the walker's act). See
 ## Beats
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
-(`BEAT_VOCABULARY_VERSION`, pinned by a test; the Standard Model's
+(`BEAT_VOCABULARY_VERSION` — **2** since `resolve` joined, pinned by a test; the Standard Model's
 measurement surface). The detected beats:
 
 | beat | roles | from |
@@ -73,7 +74,8 @@ measurement surface). The detected beats:
 | `attempt` · `aid` | worker / helper · for / helped | a transcript row (its definition's beat) |
 | `give` · `exchange` | giver · receiver / seller · buyer | a bank `transfer` / `sales` leg; a chattel `unrequited` / `sale` transfer |
 | `harm` · `kill` · `yield` · `spare` · `abandon` | per the row | the harm ledger |
-| `promise` · `keep` · `break` | promiser · promisee | the contract ledger |
+| `promise` · `keep` · `break` | promiser · promisee | the contract ledger (a claim that **lapses** without fault is no `break` — [contract.md](./contract.md)) |
+| `resolve` (v2) | resolver | the moderation record: a `resolve` row, or an `act` row answering a report (`refers` set), made from a seat at an organization — params `entry`, `seat`, `node`; ⛔ never the reporter or the subject; automod and the court are no beat |
 | `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
 
 **Asserted** beats are `beat` documents (`confess`, `slight`, `honor`) a
@@ -85,7 +87,9 @@ row overrides it to hand itself to `NarrativeApi.recorded(row)`, which
 re-reads the **stored** copy by id before reading its `occurrences()`. No
 caller list: a forged beat would have to be a real ledger row, and each
 ledger has its own chokepoint. A new ledger joins by implementing
-`BeatSource`. ⚠ The non-durable beats (`provide`, `tell`, asserted, the
+`BeatSource`. ⭐ **Six sources** since the standing build: the five ledgers
+above plus the moderation record (`ModerationEvent`), whose beat is read on
+save only — nothing looks back at a `resolve`. ⚠ The non-durable beats (`provide`, `tell`, asserted, the
 blood gift — whose shortage only the bank knows) enter by
 `NarrativeApi.occurred`, gated to their three seats and counted by
 `lint:characterization`; build 2's incident memory gives them a ledger.
@@ -120,10 +124,16 @@ two named regard residuals — the lounge's dialogue effect and the hand-fed
 bond; the non-durable seats), `lint:discipline-by-name` (the legacy
 credit-by-name count only falls; no Exercise names its Discipline in code),
 `lint:tropes` (every row parses; every assert names a shipped beat; nothing
-depends on the roster). See [lint-family.md](../lint-family.md).
+depends on the roster; every Schedule C pin is its trope's current digest). See [lint-family.md](../lint-family.md).
 
 ## History
 
 Built by the tropes build 1 (MR !688, 2026-11). The review moved durable
 beats from a caller allowlist to the row's own save (the owner: the list
 "seems unmaintainable long term").
+
+**Standing — Make and Play** (MR !890, `86db7d5e61..5aa4de33a3`): beat
+vocabulary v2 (`resolve`), the moderation record as the sixth `BeatSource`,
+the trope digest and Schedule C's pins, and the matcher's fourth write
+(`StandingApi.tropeMatched`) — the law, not the kernel, decides what a trope
+pays.

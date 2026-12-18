@@ -1,0 +1,7 @@
+# `introduce <an animal>` (the 2026-12-17 ruling): introducing is for
+# people — what a creature is, you `point` out. The binder's own words for
+# a subject that is not a person.
+facts:
+  subject: thing
+says: "{{ subject }} isn't a person."
+topic: act.deed

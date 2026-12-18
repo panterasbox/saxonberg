@@ -12,16 +12,17 @@
 
 import { SingleSenseControllerBase } from './SingleSenseControllerBase';
 import type { CommandContext } from '../../../../api/command';
-import type { SenseChannel } from '../../../../lib/description/Perceiver';
+import type { VerbSense } from '../../../../lib/perception/Perception';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { HearingModality } from '../../modalities/HearingModality';
 import { Sound } from '../../../../lib/perception/Sound';
 import { StuffApi } from '../../../../api/stuff';
 import { PerceptionApi } from '../../../../api/perception';
+import { MixinApi } from '../../../../api/mixin';
 
 export default class ListenController extends SingleSenseControllerBase {
-  protected readonly senseChannel: SenseChannel = 'hearing';
+  protected readonly senseChannel: VerbSense = 'hearing';
   protected readonly sceneTopic = 'sense.survey';
 
   protected override senseLocation(context: CommandContext): void {
@@ -30,10 +31,11 @@ export default class ListenController extends SingleSenseControllerBase {
     if (!location) return; // defensive: placeless avatars are blocked at inbound and Login carries no sense verbs, so location is present in practice; degrade to a quiet no-op otherwise
     const signal = (PerceptionApi.modalityByName('sound') as HearingModality).signalAt(location);
 
-    if (
-      signal &&
-      signal.amplitude.rawValue() >= Sound.DEFAULT_HEARING_THRESHOLD_DB
-    ) {
+    // ⭐ The listener's own threshold — its kind's hearing (species D8).
+    const thresholdDb = MixinApi.isPerception(actor)
+      ? actor.hearingThresholdDb()
+      : Sound.DEFAULT_HEARING_THRESHOLD_DB;
+    if (signal && signal.amplitude.rawValue() >= thresholdDb) {
       const body = renderListenProse(signal);
       MessageApi.scene(actor).topic(this.sceneTopic).toSelf(body).send();
       return;

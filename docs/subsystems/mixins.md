@@ -87,6 +87,7 @@ export const Mixins = {
   Sensor: 'SensorMixin',
   Vocal: 'VocalMixin',
   Soul: 'SoulMixin',         // social-cluster build: emotes on every Character
+  Acquaintance: 'AcquaintanceMixin', // introductions + pointing out, every Character
   Contacts: 'ContactsMixin', // social-cluster build: per-Avatar named lists
   /* … one entry per registered mixin … */
 } as const;

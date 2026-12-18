@@ -151,6 +151,8 @@ export default class BillListController extends CommandController<BillListModel>
         const parts = await Promise.all(short.map((h) => this.part('floor-bill-no-quorum', { houseName: h.houseName })));
         lines.push({ reason: 'floor-bill-quorumless', facts: { houses: this.joined(parts, ' · ') } });
       }
+      // ⭐ Standing W10: each house's method, cited, its tests, its recused and its delegates.
+      for (const h of bill.houses) if (h.method !== null) lines.push(...(await this.countLines(h, h.method)));
     }
     if (bill.pm !== null) lines.push(this.primeMinisterLine(bill.pm, bill.executive));
     for (const [side, positions] of [['support', bill.supporting], ['oppose', bill.opposing]] as const) {
@@ -192,8 +194,50 @@ export default class BillListController extends CommandController<BillListModel>
         total: this.weight(h.total),
         needed: this.weight(h.needed),
         carried: h.carries ? 1 : 0,
+        // ⭐ A test the count fails, said as its count line says it (*fails by head*).
+        ...(h.failedBy === 'standing' || h.failedBy === 'head' ? { failed: h.failedBy } : {}),
       },
     };
+  }
+
+  /**
+   * A house's count by its method (standing W10, the requirements'
+   * transcript): the method cited, the tests (*by standing*, *by head*
+   * where it counts heads, and which it fails), the recused with their
+   * stake, each delegate with whom they carry (a chain's delegator with the
+   * member they named), and — past the cap — what each delegation counts at.
+   */
+  private async countLines(h: HouseFigures, method: NonNullable<HouseFigures['method']>): Promise<ReasonLine[]> {
+    const lines: ReasonLine[] = [
+      { reason: 'floor-bill-method', facts: { houseName: h.houseName, law: method.law, provision: method.provision, kind: method.kind } },
+      {
+        reason: 'floor-bill-tests',
+        facts: {
+          kind: method.kind,
+          supportWeight: this.weight(h.support),
+          opposeWeight: this.weight(h.oppose),
+          ...(h.byHead !== null ? { headsFor: h.byHead.yea, headsAgainst: h.byHead.nay } : {}),
+          ...(h.failedBy === 'standing' || h.failedBy === 'head' ? { failed: h.failedBy } : {}),
+        },
+      },
+    ];
+    if (h.recused.length > 0) {
+      const names = await Promise.all(
+        h.recused.map((r) => this.part('floor-bill-recused-one', { name: r.name, ...(r.stake !== null ? { stake: r.stake } : {}) })),
+      );
+      lines.push({ reason: 'floor-bill-recused', facts: { names: this.joined(names, ', ') } });
+    }
+    for (const d of h.delegates) {
+      const names = await Promise.all(
+        d.carries.map((c) => this.part('floor-bill-delegator', { name: c.name, ...(c.through !== null ? { through: c.through } : {}) })),
+      );
+      lines.push({ reason: 'floor-bill-delegate', facts: { name: d.name, side: d.side, count: d.carries.length, names: this.joined(names, ', ') } });
+      // ⭐ Past the cap (5.3): what each delegation the delegate carries counts at.
+      if (d.counts !== null && method.delegationCap !== null) {
+        lines.push({ reason: 'floor-bill-delegate-capped', facts: { name: d.name, cap: method.delegationCap, counts: d.counts } });
+      }
+    }
+    return lines;
   }
 
   /** The executive's line (by its office's name): the window open, or what they did — or silence. */

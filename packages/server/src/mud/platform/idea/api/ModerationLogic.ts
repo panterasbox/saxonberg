@@ -3,6 +3,7 @@
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
+import { law, LawClause } from '../../../lib/governance/LawBinding';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { Refusal } from '../../../lib/errors';
@@ -19,6 +20,7 @@ import { ParcelApi } from '../../../api/parcel';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { WorldClockApi } from '../../../api/worldclock';
 import { SecurityApi } from '../../../api/security';
 import { ReactionApi } from '../../../api/reaction';
 import { ChatApi } from '../../../api/chat';
@@ -51,8 +53,7 @@ import { HostFilter } from '../../../lib/moderation/HostFilter';
 import { TokenBucket } from '../../../lib/moderation/TokenBucket';
 import { readFileSync } from 'fs';
 import { User } from '../../../lib/identity/User';
-import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../lib/identity/KickProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 import AccountAddress, { type AccountAddressKind } from '../../../lib/moderation/AccountAddress';
 import { PersistedRecord } from '../../../lib/persistence/PersistedRecord';
 import ChronicleEntry from '../../../lib/chronicle/ChronicleEntry';
@@ -64,6 +65,7 @@ import type { Containable } from '../../../lib/spatial/Containable';
 import ModerationRegistry from '../registry/ModerationRegistry';
 import { StreamApi } from '../../../api/stream';
 import { CourtApi } from '../../../api/court';
+import { StandingApi } from '../../../api/standing';
 import { TwitchClient, TWITCH_MAX_TIMEOUT_S } from '../../../../backend/TwitchClient';
 import { Traversal } from '../../../lib/place/Traversal';
 import type {
@@ -87,6 +89,8 @@ import type {
   TuneAnswer,
   TwitchOffer,
   ExternalAsk,
+  Finality,
+  HowStood,
 } from '../../../api/moderation';
 
 const ModerationApiCallers = SecurityPolicies.FromModule('/api/moderation#ModerationApi');
@@ -357,7 +361,10 @@ async function moderatesImpl(bodyId: string): Promise<boolean> {
 
 /**
  * ⭐ A grant's reach (D5): the realm when its organization is the one the
- * setting names; else each extent the organization holds title over.
+ * setting names; else each extent the organization holds title over — its
+ * places, and (standing plan D41, Moderation Act 1.1) the channels whose
+ * subject path lies at or beneath it: the Post's moderators reach Help,
+ * the floor deputies the floor's channels.
  */
 async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   const realm = settingOr(AppSettingKeys.moderationRealmOrganization, FALLBACK.realmOrganization);
@@ -365,7 +372,7 @@ async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   const extents = await ParcelApi.extentsHeldBy(async (owner) =>
     owner.kind === 'organization' && owner.templatePath === grant.organization,
   );
-  return extents.map((e) => new ModerationNode(`place:${e}`));
+  return extents.flatMap((e) => [new ModerationNode(`place:${e}`), new ModerationNode(`channels:${e}`)]);
 }
 
 /**
@@ -437,6 +444,12 @@ async function append(fields: Omit<ModerationEventFields, 'n' | 'at'> & { at?: n
   Object.assign(row, { evidence: [], ...fields });
   row.n = registry().claimEntry();
   row.at = fields.at ?? now();
+  // ⭐ The record is a beat source (standing D16): every row carries its act
+  // and the game's clock, as every other beat source's writer stamps them.
+  const act = ExecutionContextApi.getCurrentAct();
+  row.actId = act?.actId ?? '';
+  row.causeId = act?.causeId ?? null;
+  row.gameAt = WorldClockApi.getNow().rawValue();
   await row.save();
   return row;
 }
@@ -1867,6 +1880,11 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     }
     filed = { number: answer.case, proposed: answer.proposed ?? '' };
   }
+  // ⭐ An act that answers a report resolves it (standing D14): a hold is
+  // pledged until it or its case is final; anything else stands at once.
+  if (row.refers !== null) {
+    await reportResolved(actor, row, grant.organization, !(sanction.isRestriction() && classed.class === 'hold'));
+  }
   return {
     ok: true,
     entry: row.n,
@@ -1958,6 +1976,103 @@ async function holdFactsImpl(entry: number, opts: { evidence?: boolean }): Promi
 }
 
 /**
+ * ⭐ Tell the standing ledger a report was resolved from a seat (standing
+ * D14): the law decides whether that seat's organization earns Make for it,
+ * paid at once when it stands already (`final`), else pledged.
+ *
+ * ⭐ A report pays ONCE: only its first answer — the lowest-numbered act,
+ * mode or resolution that refers to it — is a resolution the ledger hears;
+ * a later act citing the same report pays nothing. A report the resolver
+ * filed themselves pays nothing either. The fact keeps the resolving
+ * entry's number as its act, because the resolution's finality (a hold, its
+ * case) is that entry's, not the report's.
+ */
+async function reportResolved(actor: Stuff, row: ModerationEvent, organization: string, final: boolean): Promise<void> {
+  const subject = actor.getIdentityPath();
+  if (!subject || row.refers === null || row.refers === undefined) return;
+  const report = await entryRow(row.refers);
+  if (report === null || (report.kind !== 'report' && report.kind !== 'flag')) return;
+  if (report.actorPlayerId && report.actorPlayerId === row.actorPlayerId) return;
+  const earlier = await ModerationEvent.find<ModerationEvent>({
+    kind: { $in: ['act', 'mode', 'resolve'] },
+    refers: report.n,
+    n: { $lt: row.n },
+  });
+  if (earlier.length > 0) return;
+  await StandingApi.fact({ kind: 'report-resolved', subject, act: `moderation:${row.n}`, seat: organization, final });
+}
+
+/**
+ * ⭐ Whether each resolving entry has become final (standing D14), derived
+ * from the record at the moderation clock — never stored:
+ *
+ *  - **stands** — a row that is no act (a dismissal, a release, a mode); an
+ *    act that held nothing (a delete, an eject) or entered a sentence; a
+ *    case over it pleaded, upheld, varied or lapsed; a hold that has ended
+ *    (no court decides a case after its hold ends — the clerk lapses it);
+ *  - **lifted** — the court lifted it, or a seat lifted the hold before it
+ *    ended;
+ *  - **pending** — a hold still in force, or an entry the record does not
+ *    hold.
+ */
+async function finalityOfImpl(entries: readonly number[]): Promise<Record<number, Finality>> {
+  requireRecord('finalityOf');
+  const how = await howStoodImpl(entries);
+  const out: Record<number, Finality> = {};
+  for (const n of entries) {
+    const stood = how[n] ?? 'pending';
+    out[n] = stood === 'lifted' || stood === 'pending' ? stood : 'stands';
+  }
+  return out;
+}
+
+/** A report answered without an act, as {@link HowStood} tells it. */
+const RESOLVED_AS: Record<'release' | 'dismiss' | 'false-positive', HowStood> = {
+  dismiss: 'dismissed',
+  'false-positive': 'false-positive',
+  release: 'released',
+};
+
+/**
+ * How each resolving entry stood (standing W9), the derivation
+ * {@link finalityOfImpl} reads: a court's last outcome on an act wins; a
+ * seat's own lift is `lifted`; an act that held nothing or entered a
+ * sentence stood `at-once`; a hold in force is `pending`, an ended one with
+ * no case over it `unchallenged`. A row that is no act says what answered
+ * the report (a dismissal, a false positive, a release, a mode).
+ */
+async function howStoodImpl(entries: readonly number[]): Promise<Record<number, HowStood>> {
+  const out: Record<number, HowStood> = {};
+  if (entries.length === 0) return out;
+  const rows = await ModerationEvent.find<ModerationEvent>({ n: { $in: [...entries] } });
+  const acts = rows.filter((r) => r.kind === 'act' && r.act !== null);
+  const sanctions = new Map((await foldActs(acts)).map((x) => [x.entry(), x]));
+  const courts = acts.length > 0
+    ? await ModerationEvent.find<ModerationEvent>({ kind: 'court', refers: { $in: acts.map((a) => a.n) } })
+    : [];
+  const at = now();
+  for (const n of entries) {
+    const row = rows.find((r) => r.n === n);
+    if (!row) {
+      out[n] = 'pending';
+      continue;
+    }
+    const sanction = sanctions.get(n);
+    if (!sanction) {
+      out[n] = row.kind === 'mode' ? 'mode' : row.kind === 'resolve' ? RESOLVED_AS[row.resolution ?? 'dismiss'] : 'at-once';
+      continue;
+    }
+    const last = courts.filter((c) => c.refers === n).sort((a, b) => b.n - a.n)[0];
+    const outcome = last?.court?.outcome;
+    if (outcome === 'lifted' || sanction.isLifted()) out[n] = 'lifted';
+    else if (outcome) out[n] = outcome;
+    else if (!sanction.isRestriction() || sanction.classOf() === 'sentence') out[n] = 'at-once';
+    else out[n] = sanction.isActiveAt(at) ? 'pending' : 'unchallenged';
+  }
+  return out;
+}
+
+/**
  * ⭐ The court's entry on an act (court D2): one `court` row referring to
  * it — the court's seat, the case and the outcome, and the change (a lift,
  * a new end, a sentence's class and level) — then everything an act's
@@ -1984,6 +2099,10 @@ async function enterCourtImpl(entry: number, outcome: CourtEntry): Promise<Court
     court: { case: outcome.case, outcome: outcome.outcome },
   });
   await refreshSubject(row.subjectKey);
+  // ⭐ The court's outcome settles what the act earned (standing D14): a
+  // plea, an uphold, a variation or a lapse (the hold ended undecided) —
+  // it stands; a lift releases its pledge and reverses its beat's Play.
+  await StandingApi.settled(`moderation:${entry}`, outcome.outcome === 'lifted' ? 'lifted' : 'stands', row.actId || undefined);
   const folded = (await foldActs([row]))[0]!;
   if (change !== null && change.level === 'network' && row.subjectKey) await holdAddresses(row.subjectKey, entry);
   if (change !== null && (change.until !== undefined || change.lift || change.class !== undefined || change.level !== undefined)) {
@@ -2061,6 +2180,8 @@ async function modeActImpl(actor: Stuff, asked: ActRequest): Promise<ActAnswer> 
     slowSeconds,
   });
   await loadModes();
+  // A node's mode answering a report stands at once — no court hears a mode (standing D14).
+  if (row.refers !== null) await reportResolved(actor, row, grant.organization, true);
   const sanction = new Sanction(row);
   const where = await whereOf(node);
   return {
@@ -2397,16 +2518,9 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
     const twitch = /^twitch:/i.test(typed);
     const login = external[2]!.toLowerCase();
     if (!PersistApi.isConnected()) return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
-    const profiles =
-      twitch
-        ? await TwitchProfile.find<TwitchProfile>({ login })
-        : await KickProfile.find<KickProfile>({ slug: login });
-    const profileId = profiles[0]?._id ?? '';
-    if (profileId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
-    const users = await User.find<User>(
-      twitch ? { twitchProfileId: profileId } : { kickProfileId: profileId },
-    );
-    const user = users[0];
+    const [link] = await AccountLink.byHandle(twitch ? 'twitch' : 'kick', login);
+    if (!link?.userId) return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
+    const user = await User.findById<User>(link.userId);
     const userId = user?._id ?? '';
     if (!user || userId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     return {
@@ -2461,7 +2575,9 @@ function listSubjectOfLineImpl(commandId: string): ModerationSubject | Refusal {
     return { ...subject, name: speaker.describeFor(viewer instanceof Stuff ? viewer : undefined, 'bare') };
   }
   if (!(viewer instanceof Stuff) || !MixinApi.isBeliefStore(viewer)) return unknown;
-  if (MixinApi.isDisguisable(speaker) && (speaker.getDisguise()?.masksIdentity ?? false)) return unknown;
+  // A plain channel post (`acquainted`, species W6) saw no body: a hood
+  // did not reach it, so it does not hide the speaker here either.
+  if (info.form !== 'acquainted' && MixinApi.isDisguisable(speaker) && (speaker.getDisguise()?.masksIdentity ?? false)) return unknown;
   const known = viewer.knownNameOf(speaker.getIdentityPath() ?? '');
   return known === null ? unknown : { ...subject, name: known };
 }
@@ -2759,6 +2875,8 @@ async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswe
     seat: { organization: seat.organization, position: seat.position, label: seat.label },
     actorPlayerId: actorIdOf(actor),
   });
+  // A dismissal, a false positive, a release: the resolution stands at once (standing D14).
+  await reportResolved(actor, done, seat.organization, true);
   // A released line runs again as its speaker — if they are in the world.
   const rerun = how === 'release' ? await rerunHeld(row) : false;
   return { ok: true, entry: done.n, refers: entry, resolution: how, ...(how === 'release' ? { rerun } : {}) };
@@ -2869,25 +2987,22 @@ async function twitchIdOf(subject: ModerationSubject | null): Promise<string | n
   if (subject.key.startsWith('twitch:')) return subject.key.slice('twitch:'.length);
   const userId = userIdOf(subject.key);
   if (userId === null || !PersistApi.isConnected()) return null;
-  const user = await User.findById<User>(userId);
-  if (!user?.twitchProfileId) return null;
-  const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
-  return profile?.twitchUserId || null;
+  const [link] = await AccountLink.forUser(userId, 'twitch');
+  return link?.externalId || null;
 }
 
 /**
- * The acting seat's own linked Twitch profile, or null. Read off the
- * STORED account, never the body's copy: a body keeps the `User` it entered
- * with, so a Twitch account linked since (a reauth, a sign-in that linked
- * it) was invisible until the body was evicted — found by the W10 drive.
+ * The acting seat's own Twitch link, or null. Read from the STORE, never
+ * the body's copy: a body keeps the `User` it entered with, and a Twitch
+ * account linked since (a reauth, a sign-in that linked it) must count at
+ * once — found by the W10 drive. A link names its account, so the store's
+ * answer is always current.
  */
-async function twitchProfileOf(actor: Stuff): Promise<TwitchProfile | null> {
+async function twitchProfileOf(actor: Stuff): Promise<AccountLink | null> {
   if (!PlayerApi.isAvatarStuff(actor) || !PersistApi.isConnected()) return null;
   const userId = actor.getUser()?._id;
   if (!userId) return null;
-  const profileId = (await User.findById<User>(String(userId)))?.twitchProfileId;
-  if (!profileId) return null;
-  return (await TwitchProfile.findById<TwitchProfile>(profileId)) ?? null;
+  return (await AccountLink.forUser(String(userId), 'twitch'))[0] ?? null;
 }
 
 /**
@@ -2928,7 +3043,7 @@ async function twitchPlan(
   const targetId = await twitchIdOf(subject);
   if (targetId === null) return null;
   const profile = await twitchProfileOf(actor);
-  if (profile === null || !profile.twitchUserId) return null;
+  if (profile === null || !profile.externalId) return null;
   const channel = await twitchChannelOf(node);
   if (channel === null) return null;
   let token: string;
@@ -2940,12 +3055,12 @@ async function twitchPlan(
     console.warn('[moderation] also on Twitch: no usable token', err);
     return null;
   }
-  const cacheKey = `${profile.twitchUserId}|${channel.id}`;
+  const cacheKey = `${profile.externalId}|${channel.id}`;
   const maxAge = Number(settingOr(AppSettingKeys.moderationTwitchModCacheS, '300')) * SECOND;
   let mod = registry().twitchMod(cacheKey, now(), Number.isFinite(maxAge) ? maxAge : 300 * SECOND);
   if (mod === undefined) {
     const said = await TwitchClient.get().moderates(
-      profile.twitchUserId,
+      profile.externalId,
       { id: channel.id, ...(channel.login ? { login: channel.login } : {}) },
       token,
     );
@@ -2957,7 +3072,7 @@ async function twitchPlan(
   return {
     channel: mod || channel.login || channel.id,
     broadcasterId: channel.id,
-    moderatorId: profile.twitchUserId,
+    moderatorId: profile.externalId,
     targetId,
     token,
   };
@@ -3106,6 +3221,23 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public holdFacts(entry: number, opts: { evidence?: boolean }): Promise<HoldFacts | Refusal> {
     return holdFactsImpl(entry, opts);
+  }
+
+  /**
+   * See {@link ModerationApi.finalityOf} — when a resolution under a hold is
+   * final (the Standing Act B.1, bound).
+   */
+  @CallSecurity(ModerationApiCallers)
+  @law(LawClause.PledgedUntilFinal)
+  public finalityOf(entries: readonly number[]): Promise<Record<number, Finality>> {
+    return finalityOfImpl(entries);
+  }
+
+  /** See {@link ModerationApi.howStoodOf}. */
+  @CallSecurity(ModerationApiCallers)
+  public howStoodOf(entries: readonly number[]): Promise<Record<number, HowStood>> {
+    requireRecord('howStoodOf');
+    return howStoodImpl(entries);
   }
 
   /** See {@link ModerationApi.enterCourt}. */

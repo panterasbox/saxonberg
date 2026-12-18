@@ -551,7 +551,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       if (spec.apparatus === 'gills' && medium === 'water' && MixinApi.isOrganism(self)) {
         const o2 = BiomeApi.mediumFor(self).oxygenMgL;
         const species = self.getSpecies();
-        if (typeof o2 === 'number' && species) {
+        if (typeof o2 === 'number' && MixinApi.hasHabitat(species)) {
           // The habitat of this body's stage — a tadpole's, not the frog's.
           const habitat = species.getHabitatByStage()[self.getLifeStage() ?? 'adult'] ?? species.getHabitat();
           intake *= species.toleranceIn(habitat, 'oxygenMgL', o2);

@@ -31,7 +31,7 @@ export const CREDIT_BY_NAME_CEILING = 91;
 export const NEW_EXERCISE_CEILING = 0;
 export const LITERAL_SOURCE_CEILING = 0;
 /** Files that build an Exercise from a definition — one per family seat. */
-export const EXERCISE_FROM_FILES_CEILING = 13;
+export const EXERCISE_FROM_FILES_CEILING = 15; // species: +2, owner ruling 2026-12-16 — BeliefStore.noteSeen (natural history by identification; the Discipline moves onto the marks with G10) and TestHarnessLogic.stageCompetence (test-world staging).
 
 const EXERCISE_HOME = 'packages/server/src/mud/lib/advancement/Exercise.ts';
 

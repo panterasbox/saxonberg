@@ -1,0 +1,18 @@
+# GitLab — who wrote this code. The first provider that is a row and no
+# code: the generic OAuth strategy reads this block. Linked from the
+# account page only (no GitLab sign-in); the account's VERIFIED emails map
+# its git authorship to the account's Compact character.
+name: GitLab
+purposes: [contribution]
+oauth:
+  authorize: https://gitlab.com/oauth/authorize
+  token: https://gitlab.com/oauth/token
+  userinfo: https://gitlab.com/api/v4/user
+  scope: [read_user]
+  id: id
+  handle: username
+  name: name
+  profileUrl: web_url
+  avatarUrl: avatar_url
+  # Each entry's `email`, kept only when `confirmed_at` is set.
+  emails: { url: https://gitlab.com/api/v4/user/emails, field: email, verifiedBy: confirmed_at }

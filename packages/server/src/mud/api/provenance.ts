@@ -33,13 +33,48 @@ import type AuthoringEvent from '../lib/standing/AuthoringEvent';
 import type { AuthoringEventFields } from '../lib/standing/AuthoringEvent';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { ProvenanceLogic } from '../platform/idea/api/ProvenanceLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
 export type { AuthoringEventFields };
+
+/**
+ * One holder's share of a path's credit (standing plan D30): `holder` is a
+ * durable identity (a character's `/platform/agent/Avatar/<playerId>`, or
+ * `git:<email>` for a git author no account has linked), `weight` its part
+ * — shares are read in proportion to their weights.
+ */
+export interface CreditShare {
+  holder: string;
+  weight: number;
+  /** The commit git's credit was read at, when the share came from git (a receipt's card names it). */
+  commit?: string;
+}
+
+/**
+ * ⭐ One binding of a clause of law (standing plan D24–D30): the code bound
+ * to it (`@law`), whether a passing test of its clause ran it at its
+ * current code and test (`verified` — an unverified binding earns
+ * nothing), the commit that verification stands at, and who wrote the
+ * bound member, as shares resolved like a row's.
+ */
+export interface ClauseBinding {
+  /** The key the gate notes: `<clause>#<member>`. */
+  binding: string;
+  /** `<Class>.<member>`. */
+  member: string;
+  /** Its part of the clause beside the clause's other bindings (null: equal). */
+  coverage: number | null;
+  verified: boolean;
+  /** The last commit to touch the binding or its clause test, when verified. */
+  verifiedAt: string | null;
+  /** The clause test that verified it. */
+  test: string | null;
+  shares: CreditShare[];
+}
 
 const LOGIC_PATH = '/platform/idea/api/provenance';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -111,6 +146,46 @@ export class ProvenanceApi {
    */
   public static async authorOf(path: string): Promise<string | null> {
     return logic().authorOf(path);
+  }
+
+  /**
+   * ⭐ Who is credited for a path, and in what parts (standing plan D30) —
+   * the shares draw splits a path's units by. A staged set (a test
+   * world's); else, for a pack row, git's: each identity's surviving lines
+   * in the row (`pnpm gen:authorship`'s projection), an identity held by the
+   * Compact character of the account whose GitLab link verifies its email,
+   * an in-game commit by its player, and an unlinked email as
+   * `git:<email>`; else the path's author of record (`authorOf`) at weight
+   * 1; else none. A path under `/home/` is unreleased and credits nobody.
+   * ⚠ Gated to the standing ledger: a share names its holder raw (an
+   * identity path, `git:<email>`), and the ledger alone words it for a
+   * reader (`nameOfHolder`).
+   */
+  @CallSecurity(SecurityPolicies.FromTemplate('/platform/idea/api/standing'))
+  public static async sharesOf(path: string): Promise<CreditShare[]> {
+    return logic().sharesOf(path);
+  }
+
+  /**
+   * ⭐ The code bound to a clause of law (`money-act/2.1`), and who wrote
+   * it (standing plan D28–D30): each binding from `pnpm gen:authorship`'s
+   * projection, its git identities resolved as {@link sharesOf} resolves a
+   * row's. Empty when the clause is bound nowhere or the box has no
+   * projection. ⚠ Gated to the standing ledger, as {@link sharesOf} is.
+   */
+  @CallSecurity(SecurityPolicies.FromTemplate('/platform/idea/api/standing'))
+  public static async bindingsOf(clause: string): Promise<ClauseBinding[]> {
+    return logic().bindingsOf(clause);
+  }
+
+  /**
+   * TEST-ONLY: stage the shares {@link sharesOf} answers for `path` (`[]`
+   * clears the stage) — the drive's stand-in for git authorship and for a
+   * second author. Memory only; a restart drops it.
+   */
+  @TestOnly('Credit is read from authorship: in a test world, stage shares with `ProvenanceApi.stageSharesForTest`.')
+  public static stageSharesForTest(path: string, shares: CreditShare[]): void {
+    logic().stageShares(path, shares);
   }
 
   /**

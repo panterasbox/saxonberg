@@ -44,6 +44,7 @@ import type { CommandContext, CommandModel } from '../../../../../api/command';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type { CompetenceBandName } from '../../../../../lib/advancement/CompetenceBand';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import Person from '../../../species/Person';
 
 class TestCharacter extends Character {
   override async competenceBandFor(): Promise<CompetenceBandName> {
@@ -103,11 +104,10 @@ function room(elevation: number | null): Locale {
 }
 
 function caster(): TestCharacter {
-  const c = bearerOf(() => new TestCharacter(), 70);
-  const species = c.getSpecies()!;
+  const c = bearerOf(() => new TestCharacter(), 70, () => new Person());
+  const species = c.getSpecies() as Person;
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(c, `/platform/agent/test/anch-caster-${seq++}`);
   c.installArcaneReserve();
   return c;

@@ -257,6 +257,22 @@ describe('ShellApi.expandAliases', () => {
     expect(out.parsed.scope).toBe('me');
   });
 
+  it('⭐ an alias body with an emote sigil is the catalog emote: `alias wave ;wave` (the emote reversal)', () => {
+    const giver = makeStuff(() => new PipelineHost());
+    giver.setAlias('wave', ';wave', { actor: giver });
+    const out = ShellApi.expandAliases(parse('wave iffy'), giver);
+    expect(out.parsed.verb).toBe('wave');
+    expect(out.parsed.emotePrefixed).toBe(true);
+    expect(out.parsed.rawTokens.map((t) => (t as { value?: string }).value)).toEqual(['wave', 'iffy']);
+  });
+
+  it('an alias never shadows a `;word` line', () => {
+    const giver = makeStuff(() => new PipelineHost());
+    giver.setAlias('wave', 'look', { actor: giver });
+    const line = { ...parse('wave'), emotePrefixed: true };
+    expect(ShellApi.expandAliases(line, giver).parsed).toBe(line);
+  });
+
   it('consume case with $1', () => {
     host.setAlias('gn', 'say goodnight $1', { actor: host });
     const out = ShellApi.expandAliases(parse('gn bob'), host);

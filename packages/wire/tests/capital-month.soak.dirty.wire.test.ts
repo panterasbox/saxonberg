@@ -88,7 +88,7 @@ async function said(s: Session, line: string): Promise<string> {
 
 async function fundUnits(s: Session): Promise<number> {
   const out = await said(s, 'standing');
-  const m = /Fund \(capital\): [▮▯]{5} alpha — (\d+\.\d\d) units/.exec(out);
+  const m = /^Fund +\w+ +(\d+(?:\.\d+)?)$/m.exec(out);
   if (!m) throw new Error(`no Fund line in: ${out}`);
   return Number(m[1]);
 }
@@ -206,7 +206,7 @@ suite.skipIf(!isOwnedTestWorld())('capital month — the soak drive', () => {
     expect(Date.now()).toBeLessThan(turn.at - MINUTE);
     await cheer(100);
     await until('the old month line', async () => (await said(fan, 'standing --ledger')).includes('100 bits'));
-    expect(await said(fan, 'standing --ledger')).toMatch(new RegExp(`#\\d{4} ${turn.lastDay} .+ · 100 bits .* → 1\\.00 unit`));
+    expect(await said(fan, 'standing --ledger')).toMatch(new RegExp(`#f-\\d{4} ${turn.lastDay} .+ · 100 bits .* → 1\\.00 unit`));
 
     // The month turns (real time); then 200 bits, dated on the new month's first day.
     const wait = turn.at - Date.now() + MINUTE;
@@ -220,8 +220,8 @@ suite.skipIf(!isOwnedTestWorld())('capital month — the soak drive', () => {
     await cheer(200);
     await until('the new month line', async () => (await said(fan, 'standing --ledger')).includes('200 bits'));
     const ledger = await said(fan, 'standing --ledger');
-    expect(ledger).toMatch(new RegExp(`#\\d{4} ${turn.firstDay} .+ · 200 bits .* → 2\\.00 units`));
-    expect(ledger).toMatch(new RegExp(`#\\d{4} ${turn.lastDay} .+ · 100 bits`));
+    expect(ledger).toMatch(new RegExp(`#f-\\d{4} ${turn.firstDay} .+ · 200 bits .* → 2\\.00 units`));
+    expect(ledger).toMatch(new RegExp(`#f-\\d{4} ${turn.lastDay} .+ · 100 bits`));
     // Both months count, at rate 1, with no decay (the alpha terms have none).
     expect(await fundUnits(fan)).toBe(3);
 

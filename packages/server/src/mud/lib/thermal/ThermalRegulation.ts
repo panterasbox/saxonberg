@@ -1584,9 +1584,8 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
 
     protected strategy(): "endotherm" | "ectotherm" {
       const host = this.regHost;
-      return (
-        host.getSpecies()?.getThermalStrategy() ?? "endotherm"
-      );
+      const species = host.getSpecies();
+      return MixinApi.hasPhysiology(species) ? species.getThermalStrategy() : "endotherm";
     }
 
     /**

@@ -223,8 +223,43 @@ export function billHouseLine(h: HouseFigures): string {
   return (
     `${h.houseName}: support ${h.supportShare}% · oppose ${h.opposeShare}% · quorum met ` +
     `(${weight(h.present)} of ${weight(h.total)} has taken a position; ${weight(h.needed)} needed)` +
-    (h.carries ? "" : " · not yet carried")
+    (h.failedBy === "standing" || h.failedBy === "head"
+      ? ` · fails by ${h.failedBy}`
+      : h.carries
+        ? ""
+        : " · not yet carried")
   );
+}
+
+/**
+ * ⭐ A house's count by its method (standing W10 — the requirements'
+ * transcript, as `floor-bill-method` · `-tests` · `-recused` · `-delegate`
+ * word it): the method cited, its tests, the recused with their stake, each
+ * delegate with whom they carry. No lines for a bill seconded before
+ * methods were stamped (it counts as before).
+ */
+export function countLines(h: HouseFigures): string[] {
+  const m = h.method;
+  if (m === null) return [];
+  const by = m.kind === "double-majority" ? "by standing and by head" : m.kind === "heads" ? "by head" : "by standing";
+  const standing = m.kind !== "heads" ? `yea ${weight(h.support)} · nay ${weight(h.oppose)} by standing` : "";
+  const heads = h.byHead !== null && m.kind !== "standing" ? `${h.byHead.yea}–${h.byHead.nay} by head` : "";
+  const failed = h.failedBy === "standing" || h.failedBy === "head" ? ` — fails by ${h.failedBy}` : "";
+  const lines = [`${h.houseName} (${m.law} ${m.provision} — ${by})`, `${[standing, heads].filter((x) => x !== "").join(" · ")}${failed}`];
+  if (h.recused.length > 0) {
+    lines.push(`recused: ${h.recused.map((r) => (r.stake !== null ? `${r.name} (stake ${r.stake}%)` : r.name)).join(", ")}`);
+  }
+  for (const d of h.delegates) {
+    const n = d.carries.length;
+    const names = d.carries.map((c) => (c.through !== null ? `${c.name} (through ${c.through})` : c.name)).join(", ");
+    lines.push(`${d.name} (${d.side === "support" ? "yea" : "nay"}) carries ${n} delegation${n === 1 ? "" : "s"}: ${names}`);
+    if (d.counts !== null && m.delegationCap !== null) {
+      lines.push(
+        `${d.name} carries more than ${m.delegationCap}% of the house's standing, so each delegation ${d.name} carries counts at ${d.counts}%.`,
+      );
+    }
+  }
+  return lines;
 }
 
 /** The Prime Minister's line (the executive by its office's name): the window, or what they did — or silence. */

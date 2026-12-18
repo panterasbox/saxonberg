@@ -20,7 +20,8 @@ import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixt
 import { Character } from '../../character/Character';
 import Place from '../../stuff/Place';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import AquaticAnimal from '../../../platform/idea/species/AquaticAnimal';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { SchedulerApi } from '../../../api/scheduler';
@@ -127,7 +128,7 @@ function bodyWith(config: {
     })));
   }
   const sp = makeStuffAtPath(
-    () => new Species(),
+    () => new AquaticAnimal(),
     `/test/respiration/species-${speciesSeq}`,
   );
   sp.setBodyPlan(bp);
@@ -542,7 +543,7 @@ describe('RespirationMixin — the crisis core', () => {
 
   it('⭐ gills in foul, oxygen-poor water breathe, and not enough: the drain runs; in good water it does not', async () => {
     const trout = bodyWith({ breathableMedia: ['water'] });
-    const sp = (trout as unknown as { getSpecies(): Species }).getSpecies();
+    const sp = (trout as unknown as { getSpecies(): AquaticAnimal }).getSpecies();
     sp.setHabitat({ role: 'predator', tolerances: { oxygenMgL: { min: 7, margin: 2 } } } as never);
     const at = (o2: number): MediumRead => ({
       tag: 'water', substance: 'water', immersed: true, atSurface: false,

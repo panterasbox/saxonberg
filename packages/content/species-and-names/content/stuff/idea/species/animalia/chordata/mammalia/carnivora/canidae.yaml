@@ -1,0 +1,10 @@
+# Canidae — the dog family, the rung a person names *something like a
+# dog* (species W5, owner ruling 2026-12-16).
+class: /platform/idea/species/Clade
+data:
+  name: Canidae
+  rank: family
+  parent: /stuff/idea/species/animalia/chordata/mammalia/carnivora
+  folkName: something like a dog
+  marks:
+    - { key: canid-muzzle, words: a long muzzle and upright ears, detail: detail }

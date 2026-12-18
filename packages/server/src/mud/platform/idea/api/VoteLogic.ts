@@ -4,6 +4,7 @@
 import { randomInt } from 'crypto';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
+import { law, LawClause } from '../../../lib/governance/LawBinding';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { Refusal } from '../../../lib/errors';
@@ -437,9 +438,11 @@ export class VoteLogic extends ApiLogic {
   /**
    * See {@link VoteApi.houseCount}: one house's count of a standing-counted
    * public vote at `atS` (now, by default) — its positions, the house's
-   * roll ({@link rollOf}), and the rule's numbers (floor D10).
+   * roll ({@link rollOf}), and the rule's numbers (floor D10). The count by
+   * standing (the Votes Act 4.4, bound).
    */
   @CallSecurity(VoteApiCallers)
+  @law(LawClause.ByStanding)
   public async houseCount(n: number, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
     this.requireRecord('houseCount');
     const vote = await this.ownedVote(n, 'houseCount');

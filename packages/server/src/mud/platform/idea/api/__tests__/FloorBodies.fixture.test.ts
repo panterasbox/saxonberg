@@ -127,7 +127,7 @@ describe('the fixture body parses; a malformed declaration refuses (D126, D129, 
         name: 'Testbed Assembly',
         short: 'Testbed Assembly',
         roll: { kind: 'position', position: 'member' },
-        weighs: 'heads',
+        counts: 'votes-act/4.5',
         seat: { kind: 'kept', title: 'Chair', name: 'Chair of the Testbed Assembly' },
       },
     ]);
@@ -138,12 +138,14 @@ describe('the fixture body parses; a malformed declaration refuses (D126, D129, 
     expect(body.shape()).toEqual({ houses: ['members'], passes: 1, executive: false });
   });
 
-  it('refuses standing on a holder roll, a self-kept executive, a seat with no name, two roll kinds', () => {
+  it('refuses a retired weighing or no method, a self-kept executive, a seat with no name, two roll kinds', () => {
     const { path: _p, ...good } = parseYaml(readFileSync(FIXTURE_FILE, 'utf8')) as Record<string, unknown>;
     const house = (good.houses as Record<string, unknown>[])[0]!;
     const bad = (patch: Record<string, unknown>, h: Record<string, unknown> = {}): (() => unknown) => () =>
       parser().parse({ ...good, ...patch, houses: [{ ...house, ...h }] }, '/x/body');
-    expect(bad({}, { weighs: 'standing' })).toThrow(/only a stock's roll weighs by standing/);
+    expect(bad({}, { weighs: 'heads' })).toThrow(/unknown key 'weighs'/);
+    expect(bad({}, { counts: undefined })).toThrow(/counts must cite the provision it counts by/);
+    expect(bad({}, { counts: 'by head' })).toThrow(/counts must cite the provision it counts by/);
     expect(bad({ executive: { title: 'Steward', name: 'the Steward' } })).toThrow(/has no election \(not built\)/);
     expect(bad({}, { seat: { title: 'Chair' } })).toThrow(/names itself in full/);
     expect(bad({}, { roll: { position: 'member', group: true } })).toThrow(/roll must be one of/);
@@ -186,7 +188,7 @@ describe('⭐ risk A — a body acts only in its own title (D126, D133)', () => 
   it("⭐⭐ the audit: a body at /home/<x> declaring laws: /compact/law is refused before any act writes", async () => {
     const { path: _p, ...data } = parseYaml(readFileSync(FIXTURE_FILE, 'utf8')) as Record<string, unknown>;
     const rogue = parser().parse(
-      { ...data, laws: '/compact/law', houses: [{ key: 'members', roll: { stock: 'capital' }, seat: { title: 'Chair', name: 'Chair' } }] },
+      { ...data, laws: '/compact/law', houses: [{ key: 'members', roll: { stock: 'capital' }, counts: 'votes-act/4.4', seat: { title: 'Chair', name: 'Chair' } }] },
       '/home/x-1/gov',
     );
     await expect(

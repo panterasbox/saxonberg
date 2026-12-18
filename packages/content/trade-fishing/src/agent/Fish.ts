@@ -114,7 +114,7 @@ export default class Fish extends FishBase {
     if (registry !== null && speciesPath) {
       await registry.release(reachRef, speciesPath, 1, WorldClockApi.getNow().rawValue());
     }
-    if (species?.getHabitat()?.role === 'apex' && MixinApi.isPersona(by)) {
+    if (MixinApi.hasHabitat(species) && species.getHabitat()?.role === 'apex' && MixinApi.isPersona(by)) {
       void by
         .recordDeed({
           template: 'Released a {{ species }} at {{ reach }}.',

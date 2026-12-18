@@ -1,22 +1,36 @@
 # The shade — what everyone is between dying and re-embodying (aether-
 # devices, the owner's ruling 2026-11-18): you lose your body when you die,
-# and every ghost is the same species. A person's SHAPE, borrowed from the
-# human row it extends, with none of the life: undead only.
+# and every ghost is the same species. A person's SHAPE — a biped of a
+# human's size — with none of the life: undead only.
+#
+# ⭐ A spirit (species W1): a person (Personhood) with a mind and the senses,
+# and none of a living body's capabilities — it does not sleep (no pressure,
+# no night), has no vitals or blood of its kind, keeps no season and fights
+# with no body of its own. So it no longer extends the human row (which
+# would hand it all of those); it states its own shape. Its mind has no body
+# to feed it — the `Mind` default — so nothing slows its recovery.
 #
 # ⭐ A shade is tuned to the aether by its nature — `AetherMixin` among its
 # innate mixins, the same gating every born-attuned species uses — so a
 # shade needs no phone to call for help, and no body-by-body exception.
 # Not a char-gen pick: `char-gen.yaml` lists the species a player chooses.
-extends: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+#
+# ⭐ It sees and hears, and nothing else (species D3, D8) — no nose, no hand
+# to feel with, no tongue: `smell`, `feel` and `taste` refuse a shade. So it
+# extends the ANIMATE kind (of Animalia, so animate while undead; an X and
+# a Y, so the sex its person had still holds) and not the animal kind,
+# whose five channels inherit by key and could not be taken away.
+extends: /stuff/idea/species/kind/animate
+class: /platform/idea/species/Spirit
 data:
-  # ⭐ A shade does not sleep (organism-sleep D21): no pressure, no night.
-  sleeps: false
+  senses: { vision: {}, hearing: {} }
   binomial: Umbra
   commonNames: ["shade", "ghost", "spirit"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
+  adultMass: 70
+  stature: 1.75
   innateMixins: ["AetherMixin"]
   lifecycleStates: ["undead"]
   longDescription: >-
     A grey, unsteady likeness of a person, thin as breath on glass — the
     shape of somebody who has not yet found their way back.
-  # ⭐ A mind with no body to feed it (mind D2): nothing slows its recovery.
-  mind: []

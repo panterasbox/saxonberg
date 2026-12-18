@@ -1,6 +1,6 @@
 ---
 name: soak
-description: Run the soak lane's triage session in the `soak` tmux window. Use when a GitLab issue labeled `soak` is filed (a span check failed after merge), or to check the lane's state. Diagnoses failures by dispatching subagents and writes the diagnosis on the issue; never commits code and never blocks a merge.
+description: Run the soak lane's triage session in the `soak` tmux window. Use when a GitLab issue labeled `soak` is filed (a span check failed after merge), or to check the lane's state. Diagnoses failures by dispatching subagents and writes the diagnosis on the issue; fixes and merges a broken soak drive itself; never commits game code and never blocks a merge.
 ---
 
 # Soak
@@ -63,6 +63,15 @@ weeks.
 5. **Do not fix a build's defect here.** That fix is a branch in a build
    worktree, by whoever the owner assigns. A broken **drive** or a broken
    **lane** is the exception — see *Where you live*.
+6. ⭐⭐ **A broken soak drive is yours, start to finish** (owner, 2026-12-17,
+   after two hotfix rounds on one soak file: *"why doesnt the soak agent own
+   this?"*). When the defect is in a `*.soak*.wire.test.ts` file itself — a
+   wrong call, a stale path, an assumption the dirty world breaks — fix it on
+   a branch here, open the MR, and **merge it yourself** through the GitLab
+   tool once the file type-checks. Then re-run it, and tell the build that
+   wrote it what was wrong (one line, so it learns). ⚠ Only the soak file:
+   a fix that touches game code, content or the harness beyond the soak
+   machinery is a build's, as step 5 says.
 
 ## Checking the lane's state
 
@@ -116,7 +125,8 @@ state_event=close`.
 ## What you never do
 
 - Commit, branch or push a BUILD's fix from the soak worktree (the lane's
-  own repairs are the exception), or merge from it at all.
+  own repairs are the exception), or merge anything but a soak-file fix of
+  your own (step 6).
 - Run soak files in a shared world by hand — one world per dirty file,
   as the runner does.
 - Run a soak drive in a build worktree, or on a build's port.

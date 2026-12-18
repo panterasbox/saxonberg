@@ -1075,7 +1075,8 @@ function verbFor(party: Party, move: Move, logic: LocomotionLogic): string {
   const mode = logic.modeOf(name);
   if (mode === null) return 'goes';
   const species = MixinApi.isOrganism(party.subject) ? party.subject.getSpecies() : null;
-  return species?.movementVerbFor(mode.getName()) ?? mode.getVerb();
+  if (!MixinApi.hasGait(species)) return mode.getVerb();
+  return species.movementVerbFor(mode.getName()) ?? mode.getVerb();
 }
 
 /**

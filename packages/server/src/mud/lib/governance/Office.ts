@@ -13,8 +13,10 @@
  * never "filled"). It carries a branch and an origin the group model
  * lacks; every v1 office is singular (no cardinality vocabulary). A seat
  * is held or vacant, and what a vacancy means is the seat's kind
- * (`appointedBy`): an appointed seat's duties rest with whoever holds the
- * office that seats it; an elected seat (`appointedBy` null) has none.
+ * (`appointedBy`): an appointed seat's duties rest with whoever holds an
+ * office that seats it — the Prime Minister's while none of them can
+ * (standing plan R-G1: the Sergeant at Arms, seated by the Speakers); an
+ * elected seat (no `appointedBy`) has none.
  *
  * Module category: the "Named value-object / vocabulary / registry"
  * home — one module, one concept (the Office), with the vocabularies +
@@ -62,10 +64,11 @@ export interface OfficeRosterIdentity {
   branch: OfficeBranch;
   origin: OfficeOrigin;
   /**
-   * The key of the office that seats this one, or `null` for an elected
-   * seat (nobody appoints it; seating it is certifying its vote).
+   * The keys of the offices that seat this one — any one of their holders
+   * may — or empty for an elected seat (nobody appoints it; seating it is
+   * certifying its vote).
    */
-  appointedBy: string | null;
+  appointedBy: readonly string[];
 }
 
 /**
@@ -77,7 +80,7 @@ export class Office {
   private readonly _displayName: string;
   private readonly _branch: OfficeBranch;
   private readonly _origin: OfficeOrigin;
-  private readonly _appointedBy: string | null;
+  private readonly _appointedBy: readonly string[];
   private readonly _createdBy: string;
   private readonly _keeps: readonly string[];
   private readonly _electedIn: string | null;
@@ -87,7 +90,7 @@ export class Office {
     displayName: string,
     branch: OfficeBranch,
     origin: OfficeOrigin,
-    appointedBy: string | null,
+    appointedBy: readonly string[],
     createdBy: string,
     keeps: readonly string[] = [],
     electedIn: string | null = null,
@@ -121,10 +124,11 @@ export class Office {
   }
 
   /**
-   * The key of the office that seats this one — whose holder also carries
-   * this seat's duties while it is vacant — or `null` for an elected seat.
+   * The keys of the offices that seat this one — any one of whose holders
+   * may, and who carry this seat's duties while it is vacant (the Prime
+   * Minister while none of them can) — or empty for an elected seat.
    */
-  public getAppointedBy(): string | null {
+  public getAppointedBy(): readonly string[] {
     return this._appointedBy;
   }
 
@@ -157,7 +161,7 @@ export class Office {
 
   /** An elected seat: nobody appoints it, and vacant it has no duties. */
   public isElected(): boolean {
-    return this._appointedBy === null;
+    return this._appointedBy.length === 0;
   }
 
   /** The public-roster identity row (no holder — that joins at read). */
@@ -178,7 +182,8 @@ export class Office {
  * Who holds an office. `seated` = a holder in `office_holders` (or, for
  * the Prime Minister's seat, the holder by rule); `vacant` = nobody, and
  * `dutiesWith` names the office whose holder carries the seat's duties
- * (its `appointedBy`) — `null` for an elected seat, which has none;
+ * (the first of its `appointedBy` that can, else the Prime Minister's) —
+ * `null` for an elected seat, which has none;
  * `unknown` = no office row has the key. ⛔ No arm carries a
  * credential: offices seat characters.
  */
@@ -192,7 +197,7 @@ export interface OfficeRosterRow extends OfficeRosterIdentity {
   /** The character in the seat, or `null` while it is vacant. */
   holderPlayerId: string | null;
   /**
-   * While vacant: the office carrying its duties (`appointedBy`), or
+   * While vacant: the office carrying its duties (see {@link OfficeHolderResult}), or
    * `null` for an elected seat. Always `null` while seated.
    */
   dutiesWith: string | null;
@@ -205,7 +210,13 @@ export interface OfficeRosterRow extends OfficeRosterIdentity {
  * refusal's row words it; the controller passes it on.
  */
 export type OfficeAssignResult =
-  | { ok: true; changed: boolean; priorHolderId: string | null }
+  | {
+      ok: true;
+      changed: boolean;
+      priorHolderId: string | null;
+      /** The office through which the seat was filled, in words — set by the Compact's act, not the store. */
+      appointer?: string;
+    }
   | OfficeRefusal;
 
 /**
@@ -213,7 +224,12 @@ export type OfficeAssignResult =
  * or refused.
  */
 export type OfficeVacateResult =
-  | { ok: true; priorHolderId: string }
+  | {
+      ok: true;
+      priorHolderId: string;
+      /** The office its duties now rest with, in words. */
+      dutiesWith: string;
+    }
   | OfficeRefusal;
 
 /**

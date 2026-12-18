@@ -65,22 +65,55 @@ describe("SettingsPanel", () => {
     expect(onSendCommand).toHaveBeenCalledWith("var set spot /obj/Tavern");
   });
 
-  describe("the three links (broadcast D10)", () => {
+  describe("the account's links, one list (broadcast D10, account links W6)", () => {
     beforeEach(() => {
-      useStore.setState({ clientState: {} });
+      useStore.setState({ clientState: {}, accountLinks: [] });
     });
 
-    it("shows Link YouTube, Link Twitch and Link Kick to every account", () => {
+    it("shows Link YouTube, Link Twitch, Link Kick and Link GitLab to every account", () => {
       render(<SettingsPanel onSendCommand={vi.fn()} onClose={vi.fn()} />);
+      expect(screen.getByText("Account links")).toBeTruthy();
       const youtube = screen.getByTestId("link-youtube");
       const twitch = screen.getByTestId("link-twitch");
       const kick = screen.getByTestId("link-kick");
+      const gitlab = screen.getByTestId("link-gitlab");
       expect(youtube.textContent).toBe("Link YouTube");
       expect(twitch.textContent).toBe("Link Twitch");
       expect(kick.textContent).toBe("Link Kick");
+      expect(gitlab.textContent).toBe("Link GitLab");
       expect(youtube.getAttribute("href")).toMatch(/\/auth\/google\/youtube$/);
       expect(twitch.getAttribute("href")).toMatch(/\/auth\/twitch\/link$/);
       expect(kick.getAttribute("href")).toMatch(/\/auth\/kick\/link$/);
+      expect(gitlab.getAttribute("href")).toMatch(/\/auth\/gitlab\/link$/);
+      // Nothing linked: no handle shows.
+      expect(screen.queryByTestId("linked-twitch")).toBeNull();
+      expect(screen.queryByTestId("linked-gitlab")).toBeNull();
+    });
+
+    it("shows each linked account's handle in the same list, the sign-in site included", () => {
+      useStore.setState({
+        accountLinks: [
+          // The server sends Google's name, never its address (owner, 2026-12-17).
+          { provider: "google", handle: "Olive Bobalu" },
+          { provider: "twitch", handle: "ostreams" },
+          { provider: "gitlab", handle: "obobalu" },
+        ],
+      });
+      render(<SettingsPanel onSendCommand={vi.fn()} onClose={vi.fn()} />);
+      expect(screen.getByTestId("linked-twitch").textContent).toBe("ostreams");
+      expect(screen.getByTestId("linked-gitlab").textContent).toBe("obobalu");
+      expect(screen.getByTestId("linked-google").textContent).toContain("Olive Bobalu");
+      expect(screen.getByTestId("linked-google").textContent).toContain("Google");
+      expect(screen.getByTestId("linked-google").textContent).not.toContain("@");
+      expect(screen.queryByTestId("linked-kick")).toBeNull();
+      // Linking again stays on offer (a re-consent widens a grant).
+      expect(screen.getByTestId("link-gitlab").textContent).toBe("Link GitLab");
+    });
+
+    it("a Google link with no name shows just Google — never an address", () => {
+      useStore.setState({ accountLinks: [{ provider: "google", handle: "" }] });
+      render(<SettingsPanel onSendCommand={vi.fn()} onClose={vi.fn()} />);
+      expect(screen.getByTestId("linked-google").textContent).toBe("Google");
     });
 
     it("for a streamer, Link Twitch also asks for the follower read", () => {

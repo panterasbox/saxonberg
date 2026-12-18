@@ -81,7 +81,7 @@ describe("⭐ the lounge's signs read exactly as before, their marks under their
     ["neon-aevex", "/corpo/aevex/brands/aevex-zero", "aevex zero — a product of Aevex."],
   ])("%s: its `brand:` word names %s, and its look ends in the same mark line", (file, path, line) => {
     const sign = parse(
-      readFileSync(`${CONTENT}saxonberg-lounge/content/world/lounge/thing/${file}.yaml`, "utf8"),
+      readFileSync(`${CONTENT}panterasbox-lounge/content/world/lounge/thing/${file}.yaml`, "utf8"),
     ) as { data: { brand: string; longDescription: string } };
     const b = bottle(sign.data.brand, sign.data.longDescription);
     expect(b.getBrand()?.path).toBe(path);

@@ -1,5 +1,5 @@
 # Name bank `common` (`/species-and-names/name-banks/common`). Plain, familiar names —
-# the default human pool, also blended into half-orc / tiefling and used
+# the default human pool, also blended into tiefling and used
 # by the mundane living-people casts (ghoul, troll). A `Species`
 # references this via `nameBanks: [/species-and-names/name-banks/common]`.
 style: Plain, familiar human names.

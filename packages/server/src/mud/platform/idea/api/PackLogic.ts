@@ -2061,7 +2061,7 @@ function subjectKind(): DocumentKind {
  * with the pack, the preimage `{ data }` like every document. Why not the
  * generic `shipped` trait: it lands a file at `<root>/<dir>/<leaf>` or under
  * a directory of the kind's name, and the ruled paths
- * (`/compact/legislature/floor/<leaf>`, `/platform/help`) are neither.
+ * (`/compact/legislature/floor/<leaf>`, `/world/saxonberg/post/channels/help`) are neither.
  * `onVanish: 'archive'`: a vanished file closes its subject, never deletes it
  * (its posts are its record).
  */
@@ -3864,6 +3864,27 @@ function siblingsOf(pack: ResolvedPack, packRoots?: string[]): ReadPack[] {
 }
 
 /**
+ * ⭐ The law goes live with its content (standing plan D2): after an install
+ * or a sync, the Compact's law is projected into the settings row. A
+ * projection that fails is said aloud and never bricks the boot — a failed
+ * pack never does either.
+ */
+async function projectLaw(): Promise<void> {
+  try {
+    const { AppApi } = await import('../../../api/app');
+    const { projected } = await AppApi.projectLaw();
+    if (projected.length > 0) console.info(`PackApi: the law set ${projected.length} setting(s): ${projected.join(', ')}`);
+  } catch (err) {
+    console.error('PackApi: the law could not be projected into the settings row:', err);
+    await DiagnosticApi.record({
+      path: '/compact/law',
+      severity: 'error',
+      message: `PackApi: the law could not be projected into the settings row: ${String(err)}`,
+    });
+  }
+}
+
+/**
  * PackLogic — the hot-reloadable logic singleton behind {@link PackApi}.
  *
  * A stateless `Stuff` singleton (no `onCreate` override) at
@@ -3923,6 +3944,7 @@ export class PackLogic extends ApiLogic {
     await reportUnreferencedClasses(
       read.filter((rp) => results.get(rp.pack.manifest.id)?.failure === null),
     );
+    await projectLaw();
     return packs.map((p) => results.get(p.manifest.id)!);
   }
 
@@ -3953,7 +3975,9 @@ export class PackLogic extends ApiLogic {
     const f = flat.get(packId);
     if (f) throw new PackStepError(f.step, f.error, f.file);
     // An operator at the keyboard: sync throws rather than recording.
-    return reconcilePack(rp, { rehydrate: true, installSet: installSetOf([...siblings, rp]) });
+    const result = await reconcilePack(rp, { rehydrate: true, installSet: installSetOf([...siblings, rp]) });
+    await projectLaw();
+    return result;
   }
 
   /** See {@link PackApi.discoverPacks}. */

@@ -194,6 +194,8 @@ describe('movement lines — built from the move', () => {
 
     it('the mover\'s KIND gives its own verb for the mode', () => {
       vi.spyOn(MixinApi, 'isOrganism').mockImplementation((x: Stuff) => x === wren);
+      // The kind composes `Gait` (species D20) — the stub stands in for one.
+      vi.spyOn(MixinApi, 'hasGait').mockReturnValue(true);
       (wren as unknown as { getSpecies(): unknown }).getSpecies = () => ({
         movementVerbFor: (mode: string) => (mode === 'walk' ? 'slithers' : null),
       });

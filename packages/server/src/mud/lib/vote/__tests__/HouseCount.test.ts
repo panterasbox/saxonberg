@@ -131,3 +131,50 @@ describe('nextCrossingS — the earliest whole second the count carries', () => 
     );
   });
 });
+
+describe('⭐ the method (standing W10, the Votes Act 4.1–4.5, D35–D36)', () => {
+  const DOUBLE = { kind: 'double-majority' as const, headFloor: 100 };
+  // Juno heavy for; five lighter members against, each over the head floor.
+  const r = roll(['juno', 3400], ['a', 240], ['b', 240], ['c', 240], ['d', 240], ['e', 240], ['f', 50]);
+  const ballots = [support('juno', 0), oppose('a', 0), oppose('b', 0), oppose('c', 0), oppose('d', 0), oppose('e', 0), support('f', 0)];
+
+  it('⭐ yea by standing, nay by head: the double majority fails, and says by head', () => {
+    const c = new HouseCount(ballots, r, { ...RULE, atS: WEEK, method: DOUBLE });
+    expect(c.carriesByStanding()).toBe(true);
+    expect(c.headsFor).toBe(1); // f is under the head floor
+    expect(c.headsAgainst).toBe(5);
+    expect(c.carries()).toBe(false);
+    expect(c.failedBy()).toBe('head');
+    expect(c.nextCrossingS()).toBeNull(); // the head test does not move with time
+  });
+
+  it('the same ballots by standing alone carry — an unstamped bill counts as before', () => {
+    const plain = new HouseCount(ballots, r, { ...RULE, atS: WEEK });
+    expect(plain.carries()).toBe(true);
+    expect(plain.failedBy()).toBeNull();
+    expect(new HouseCount(ballots, r, { ...RULE, atS: WEEK, method: { kind: 'standing', headFloor: null } }).carries()).toBe(true);
+  });
+
+  it('a double majority fails by standing first, by quorum before either', () => {
+    const flipped = ballots.map((b) => ({ ...b, answer: b.answer === 1 ? 2 : 1 }));
+    expect(new HouseCount(flipped, r, { ...RULE, atS: WEEK, method: DOUBLE }).failedBy()).toBe('standing');
+    expect(new HouseCount([support('f', 0)], r, { ...RULE, atS: WEEK, method: DOUBLE }).failedBy()).toBe('quorum');
+  });
+
+  it("by head (4.5) over a roll of ones is the guild's count, unchanged", () => {
+    const heads = roll(['a', 1], ['b', 1], ['c', 1]);
+    const b2 = [support('a', 0), support('b', 0), oppose('c', 0)];
+    const before = new HouseCount(b2, heads, { ...RULE, atS: WEEK });
+    const after = new HouseCount(b2, heads, { ...RULE, atS: WEEK, method: { kind: 'heads', headFloor: null } });
+    expect([after.support, after.oppose, after.carries()]).toEqual([before.support, before.oppose, before.carries()]);
+    expect([after.headsFor, after.headsAgainst]).toEqual([2, 1]);
+  });
+
+  it('a delegated ballot weighs and is present by its share; a head whatever its share', () => {
+    const c = new HouseCount([{ subject: 'a', answer: 1, sinceS: 0, share: 0.5, via: 'juno' }], r, { ...RULE, atS: WEEK, method: DOUBLE });
+    expect(c.support).toBe(120);
+    expect(c.present).toBe(120);
+    expect(c.headsFor).toBe(1);
+    expect(c.rows[0]).toMatchObject({ via: 'juno', share: 0.5 });
+  });
+});

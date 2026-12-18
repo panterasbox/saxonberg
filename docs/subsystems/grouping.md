@@ -67,7 +67,7 @@ GroupApi.parseRef(ref): { source: string; id: string }; // a path → { source: 
 | `party`    | `party:<path>`                            | the party Idea's path            |
 
 The MQL case is the reason the parse splits on the first colon only: a
-query like `mql:species:khazadicus and online` legitimately contains
+query like `mql:species:robustus and online` legitimately contains
 further colons. The `contacts` provider does its own split on the id
 portion to peel off the owner before treating the rest as the label.
 

@@ -38,8 +38,25 @@ describe('ModerationNode.covers', () => {
     expect(n('place:/').covers(n('channel:abc'))).toBe(false);
   });
 
+  it("⭐ `channels:` covers the channels whose path is at or beneath it — never a place, a sibling or an id (standing D41)", () => {
+    const post = n('channels:/test/post/channels/');
+    expect(post.key()).toBe('channels:/test/post/channels');
+    expect(post.kind()).toBe('channels');
+    expect(post.covers(n('channel:/test/post/channels/help'))).toBe(true);
+    expect(post.covers(n('channel:/test/post/channels'))).toBe(true);
+    expect(post.covers(n('channel:/test/post/channelsX'))).toBe(false);
+    expect(post.covers(n('channel:help-id'))).toBe(false);
+    expect(post.covers(n('place:/test/post/channels/help'))).toBe(false);
+    expect(post.covers(n('relay:twitch:a'))).toBe(false);
+    expect(post.covers(n('channels:/test/post/channels'))).toBe(true);
+    expect(post.covers(n('channels:/test/post/channels/sub'))).toBe(false);
+    // A place never covers a channel, and the realm covers it.
+    expect(n('place:/test/post/channels').covers(n('channel:/test/post/channels/help'))).toBe(false);
+    expect(n('realm').covers(post)).toBe(true);
+  });
+
   it('a malformed key is a defect and throws', () => {
-    for (const bad of ['', 'place:', 'place:relative', 'channel:', 'relay:twitch', 'galaxy']) {
+    for (const bad of ['', 'place:', 'place:relative', 'channel:', 'channels:', 'channels:relative', 'relay:twitch', 'galaxy']) {
       expect(() => n(bad), bad).toThrow();
     }
   });

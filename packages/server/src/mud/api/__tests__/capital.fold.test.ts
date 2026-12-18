@@ -18,7 +18,7 @@ import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import StandingLine from '../../lib/standing/StandingLine';
 import type { StandingLineFields } from '../../lib/standing/StandingLine';
 import { User } from '../../lib/identity/User';
-import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { AccountLink } from '../../lib/identity/AccountLink';
 import { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 
@@ -29,8 +29,8 @@ let ledger: StandingLineFields[];
 let standings: LedgerStandings;
 /** Twitch id → user id. */
 let links: Map<string, string>;
-const users: Record<string, { compact: string; twitch?: string }> = {
-  u1: { compact: 'wren', twitch: 'tp1' },
+const users: Record<string, { compact: string }> = {
+  u1: { compact: 'wren' },
   founder: { compact: 'bob' },
 };
 
@@ -47,7 +47,6 @@ function userRow(id: string): User {
   u._id = id;
   u.playerIds = [users[id]!.compact];
   (u as unknown as { compactCharacterId: () => string }).compactCharacterId = () => users[id]!.compact;
-  if (users[id]!.twitch) u.twitchProfileId = users[id]!.twitch;
   return u;
 }
 
@@ -68,17 +67,13 @@ beforeEach(async () => {
   links = new Map([['111', 'u1']]);
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
   vi.spyOn(StandingLine, 'all').mockImplementation(async () => ledger.map((f) => StandingLine.of(f)));
-  vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) => {
-    const user = links.get(id);
-    return user ? ({ _id: users[user]!.twitch } as TwitchProfile) : null;
-  });
-  vi.spyOn(User, 'find').mockImplementation((async (q: Record<string, unknown>) => {
-    const id = Object.keys(users).find((k) => users[k]!.twitch !== undefined && users[k]!.twitch === q['twitchProfileId']);
-    return id ? [userRow(id)] : [];
-  }) as never);
+  // An account answers for the Twitch identities its links hold (D31).
+  vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+    [...links]
+      .map(([externalId, userId]) =>
+        Object.assign(new AccountLink(), { userId, provider: 'twitch', externalId, purposes: ['login', 'broadcast'] }))
+      .filter((l) => Object.entries(q).every(([k, v]) => (l as unknown as Record<string, unknown>)[k] === v))) as never);
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => (users[id] ? userRow(id) : null)) as never);
-  vi.spyOn(TwitchProfile, 'findById').mockImplementation((async (id: string) =>
-    id === 'tp1' ? ({ _id: 'tp1', twitchUserId: [...links].find(([, u]) => u === 'u1')?.[0] ?? '' } as TwitchProfile) : null) as never);
   vi.spyOn(CompactApi, 'charterBeneficiary').mockResolvedValue({ userId: 'founder' });
   vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
   vi.spyOn(AccessApi, 'requireShown').mockImplementation(() => undefined);
@@ -112,7 +107,7 @@ describe('the fold', () => {
   });
 
   it('linking moves a holder: the fold answers the new account at once', async () => {
-    users['u2'] = { compact: 'ash', twitch: 'tp2' };
+    users['u2'] = { compact: 'ash' };
     links.set('999', 'u2');
     ledger.push(line({ n: 11, kind: 'gift', holder: 'twitch:999', outcome: 'minted', era: 'alpha', units: 300 }));
     await asSystem(() => standings.warm());

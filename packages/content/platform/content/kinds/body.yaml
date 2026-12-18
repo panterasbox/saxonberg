@@ -7,7 +7,8 @@
 #
 # The declaration is the body's shape, as data: its `houses` (each a `key`
 # — the word a command types — its `name` and `short`, whose `roll` it
-# counts, how a member `weighs`, and its `seat`, an office with the
+# counts, the provision of law it `counts` by (`votes-act/4.1` — how a
+# member weighs follows from it), and its `seat`, an office with the
 # `title` a line calls it), how many houses' certifications pass a bill
 # (`passes`), its `executive` (an office that signs or vetoes) and who
 # `attests` its elections (an office), where its `laws` live, its `rule`

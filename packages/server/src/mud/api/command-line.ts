@@ -56,12 +56,12 @@ export interface ParsedCommand {
   /** Byte offset of `source` in the full pipeline input. */
   start: number;
   /**
-   * True when the input began with a `:` or `;` sigil followed by a
-   * non-whitespace verb word. The sigil has been stripped by the
-   * parser; the verb itself is the rest of the first word. The router
-   * uses this flag to enable the catalog-emote fallback: a verb miss
-   * with the flag set falls through to `SoulMixin.emoteFree(rest)`
-   * instead of the standard unknown-verb error.
+   * True when the input named a CATALOG emote by its `;` sigil (`;wave
+   * iffy`, `emote ;wave iffy`). The sigil has been stripped by the
+   * parser; the verb is the emote's word. The router dispatches the line
+   * as that emote before any verb is matched, and refuses a miss
+   * (`emote-unknown`). A `:` line is free-form and parses as `emote …`,
+   * unflagged.
    */
   emotePrefixed?: boolean;
   /**

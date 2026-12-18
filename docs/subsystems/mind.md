@@ -17,15 +17,17 @@ expected frightens less, or not at all.
 (corpses, silkworms, ranched stock) and never `NPC` (every `Extra` — a role is a mask that never changes; an Extra's
 words still count toward somebody else's company). `Equanimity.hosts.test.ts` pins the set.
 
-Whether a body **has** a mind is its species' answer — `mind:` on the row (`Species.mind`), the body states that feed
-it, from `hunger · thirst · tiredness · pain · cold · heat · filth` (`MIND_FEEDS`, `lib/mind/MindFeed.ts`). The class
-default is no mind (plants, fungi); `kind/animal` states `hunger, thirst, tiredness, pain, cold, heat` and every animal
-inherits it; `kind/hominid` adds `filth` (a person minds being filthy; a pig in mud does not); `[]` is a mind with no
-body to feed it (the shade, a construct before the construct build); `none` turns off an inherited list (the bee, the
-silkworm). An unknown word throws at apply.
+Whether a body **has** a mind is its species' answer — whether its class composes the `Mind` capability (species build,
+2026-12; [race.md](./race.md) § *The species decomposition*). `mind:` on the row is the body states that feed it, from
+`hunger · thirst · tiredness · pain · cold · heat · filth` (`MIND_FEEDS`, `lib/mind/MindFeed.ts`). A plant, a fungus
+and an insect (the bee, the silkworm) compose no `Mind` — absent is absent; the retired `mind: none` sentinel is a
+`lint:species-classes` finding. The `Animal` class's initializer is `hunger, thirst, tiredness, pain, cold, heat`, so
+every animal has it; `kind/hominid` adds `filth` (a person minds being filthy; a pig in mud does not); the `Mind`
+default `[]` is a mind with no body to feed it (the shade, the constructed people). An unknown word throws at apply.
+The same capability carries the kind's `temperament` ([trait.md](./trait.md)).
 
-**The person half** — the word, the break, the stretch, the trait weights — applies only where the species is
-`sentient`. An animal carries the body half (inputs, fear, a liked feed, its keeper's company) and is read only by its
+**The person half** — the word, the break, the stretch, the trait weights — applies only where the body is a
+person (`isPersonMind` = has a mind **and** `isPerson()`). An animal carries the body half (inputs, fear, a liked feed, its keeper's company) and is read only by its
 edge in a fight; it never faints and has no word.
 
 ## The stock and the word
@@ -72,7 +74,7 @@ acting greedily: the story is *this isn't like you*, not guilt. The kernel holds
 
 ## The break
 
-A **shock** on a mind already **ragged**, sentient, conscious and not dying: the faint. It afflicts
+A **shock** on a mind already **ragged**, a person's, conscious and not dying: the faint. It afflicts
 `/platform/idea/Condition/mind/faint` (`sedation` — the body reads `unconscious`), lies the body down, and says *Your
 nerve goes. The room tips, and the floor comes up to meet you.* — the room sees *Ana's eyes roll back and she drops to
 the floor.* After `mind.faintSec` (45) game seconds the mixin's alarm (or the first read past `faintUntilS`, so a

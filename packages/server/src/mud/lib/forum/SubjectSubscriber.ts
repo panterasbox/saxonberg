@@ -110,6 +110,11 @@ export interface SubjectSubscriber {
     channel: Subject,
     next: Partial<ChannelSubscription>,
   ): Promise<ChannelSubscription>;
+  /**
+   * ⭐ Coming online joins again every channel this person joined: the
+   * both-way channel introductions a `chat join` makes, once per login.
+   */
+  introduceOnChannels(): Promise<void>;
 
   /** Every board this actor may see. */
   forumBoards(): Promise<BoardView[]>;
@@ -250,6 +255,10 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       next: Partial<ChannelSubscription>,
     ): Promise<ChannelSubscription> {
       return chatLogic().setSubscription(this as never, channel, next);
+    }
+
+    public introduceOnChannels(): Promise<void> {
+      return chatLogic().introduceOnLogin(this as never);
     }
 
     public forumBoards(): Promise<BoardView[]> {

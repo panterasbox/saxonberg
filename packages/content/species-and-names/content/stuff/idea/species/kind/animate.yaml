@@ -1,0 +1,21 @@
+# ⭐ The ANIMATE kind — what makes a body animate before it perceives
+# anything (species W3): of the kingdom Animalia, alive or dead, made of
+# flesh, and sexed by an X and a Y unless its own kind says otherwise.
+# ⭐⭐ The KINGDOM is stated here and nowhere else, so a species is animate
+# because of what it inherits — a shade, a cat or a trout filed outside the
+# taxonomy folders all the same (idea-rows D8).
+#
+# Two kinds of thing extend it: the animal kind, which adds the five senses
+# every animal perceives on; and the shade, which perceives on only two
+# (species D3, D8). A channel inherits by key and cannot be taken away
+# (absent is absent — there is no `none`), so the senses sit one kind
+# below the kingdom, where a shade need not inherit them.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+class: /platform/idea/species/Animal
+data:
+  clade: /stuff/idea/species/animalia
+  lifecycleStates: ["alive", "dead"]
+  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
+  sexDeterminationSystem: xy

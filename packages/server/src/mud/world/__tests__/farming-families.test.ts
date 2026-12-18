@@ -135,7 +135,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
       // The species row exists at the plant's own path.
       const species = byPath.get(plant!.data._speciesPath as string);
       expect(species, `species ${String(plant!.data._speciesPath)}`).toBeDefined();
-      expect(species!.class).toBe('/platform/idea/species/Species');
+      expect(species!.class).toBe('/platform/idea/species/Plant');
     });
   }
 

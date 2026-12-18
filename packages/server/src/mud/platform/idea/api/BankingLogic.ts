@@ -3,6 +3,7 @@
 
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
+import { law, LawClause } from "../../../lib/governance/LawBinding";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
 import type {
@@ -3914,8 +3915,12 @@ export class BankingLogic extends ApiLogic {
 
   /* ──────────────── settlement + the credential ladder ──────────────── */
 
-  /** See {@link BankingApi.settle}. The uniform settlement primitive. */
+  /**
+   * See {@link BankingApi.settle}. The uniform settlement primitive — a
+   * sale's money moves here, conserved (the Money Act 2.1, bound).
+   */
   @CallSecurity(BankingApiCallers)
+  @law(LawClause.MoneyConserved)
   public async settle(
     charge: Charge,
     method: SettlementMethod,

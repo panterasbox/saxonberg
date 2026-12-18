@@ -29,7 +29,7 @@ const COMPACT = new Body('/compact/legislature', {
     name: `${key} house`,
     short: key,
     roll: { kind: 'stock' as const, stock: key },
-    weighs: 'standing' as const,
+    counts: 'votes-act/4.4',
     seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
   })),
   passes: 2,
@@ -65,6 +65,11 @@ function logic(): Rig {
   vi.spyOn(proto as never, 'numberSetting' as never).mockImplementation((() => 1) as never);
   vi.spyOn(proto as never, 'nowS' as never).mockImplementation((() => clock.now) as never);
   vi.spyOn(proto as never, 'arm' as never).mockImplementation((() => {}) as never);
+  // The methods are bound from law when a body is read; the body here is handed in.
+  vi.spyOn(proto as never, 'rollRef' as never).mockImplementation(((_b: Body, h: { roll: { stock: string } }) => ({
+    source: { kind: 'stock', stock: h.roll.stock },
+    weighs: 'standing',
+  })) as never);
   const rolls = vi.fn(async () => []);
   vi.spyOn(VoteApi, 'rollOf').mockImplementation(rolls as never);
   vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => {});

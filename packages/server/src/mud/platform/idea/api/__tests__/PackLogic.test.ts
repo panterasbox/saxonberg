@@ -295,7 +295,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
   it('insert: name-bank files → stamped name-bank documents at the pack root + name-banks/<file>', async () => {
     const root = writePack(
       'p',
-      [{ rel: HOMO, class: '/platform/idea/species/Species' }],
+      [{ rel: HOMO, class: '/platform/idea/species/Person' }],
       [],
       [
         { key: 'common', given: ['Alden', 'Bella'], surname: ['Ashby'] },

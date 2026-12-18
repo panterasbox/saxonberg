@@ -52,7 +52,7 @@ declareFile({
   packs: [
     'platform',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'trade-hospitality',
     'trade-shopkeeping',
     'trade-baking',

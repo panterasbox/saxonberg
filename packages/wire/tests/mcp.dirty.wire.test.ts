@@ -53,7 +53,7 @@ import {
 
 declareFile({
   file: 'mcp.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'saxonberg-lounge'],
+  packs: ['platform', 'test-fixtures', 'panterasbox-lounge'],
   dirtyReason:
     'moves the annex and lounge titles to fresh characters, leaves revoked access-token documents and one script document in the annex, and restarts the world',
 });

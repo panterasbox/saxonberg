@@ -335,7 +335,7 @@ class Person extends EmployedMixin(ContainableMixin(NamedMixin(Idea))) {
 
 const GUILD = "/stuff/idea/Organization/test-guild";
 const CONSTABULARY = "/compact/test-constabulary";
-const COMPANY = "/stuff/idea/Business/test-productions";
+const COMPANY = "/stuff/idea/Business/test-newsroom";
 const SHOP = "/stuff/idea/Business/test-chandlery";
 const GUILD_AD = "/test/ads/guild";
 const SHOP_AD = "/test/ads/shop-hands";
@@ -419,7 +419,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
         realm: "ooc",
         jobs: [{ organization: GUILD, position: "member" }],
         questions: [
-          { ask: "What would you like to do?", kind: "any-of", choices: ["constable", "show moderator"] },
+          { ask: "What would you like to do?", kind: "any-of", choices: ["constable", "crier"] },
           { ask: "Why do you want to?" },
           { ask: "Off-platform handles", optional: true },
         ],
@@ -459,7 +459,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
         ads: [GUILD_AD],
         hiredBy: [
           { organization: CONSTABULARY, position: "constable" },
-          { organization: COMPANY, position: "show-moderator" },
+          { organization: COMPANY, position: "crier" },
         ],
       },
     ] as never;
@@ -478,10 +478,10 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
       },
     ] as never;
     const company = makeStuffAtPath(() => new BusinessEntity(), COMPANY);
-    company.name = "Pantera's Box Studios";
-    company.appointingAuthority = { kind: "account", twitch: "Bobalu_Smallberries" } as never;
+    company.name = "the testbed newsroom";
+    company.appointingAuthority = { kind: "office", office: "minister-of-trade" } as never;
     company.positions = [
-      { key: "show-moderator", noun: "show-moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
+      { key: "crier", noun: "crier", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
     ] as never;
     const shop = makeStuffAtPath(() => new BusinessEntity(), SHOP);
     shop.setName("the testbed chandlery");
@@ -507,7 +507,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     const file = (who: Person, answers: string[]) =>
       as(who, () => EmploymentApi.fileApplication({ ad: GUILD_AD, jobs: [], answers }));
     await file(quillon, ["constable", "ZEPHYR-FORUM-ANSWER", "handle-quillon"]); // waiting
-    await file(marisol, ["show moderator", "OBSIDIAN-ANSWER", ""]);
+    await file(marisol, ["crier", "OBSIDIAN-ANSWER", ""]);
     await file(thaddeus, ["constable", "TANGERINE-ANSWER", ""]);
     await file(ondine, ["constable", "VERMILION-ANSWER", ""]);
     const n = (who: string): string => String(kept.rows().find((r) => r.applicantName === who)!.n);
@@ -545,7 +545,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           ad: GUILD_AD,
           employers: [
             { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
-            { name: "Pantera's Box Studios", seat: "show-moderator", filled: 0, of: 3, paid: true },
+            { name: "the testbed newsroom", seat: "crier", filled: 0, of: 3, paid: true },
           ],
         },
       ],

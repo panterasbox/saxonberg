@@ -28,7 +28,7 @@ function row(
   ev.lethality = fields.lethality ?? 'lethal';
   ev.stopCondition = fields.stopCondition ?? 'death';
   ev.consented = fields.consented ?? false;
-  ev.sentient = fields.sentient ?? true;
+  ev.person = fields.person ?? true;
   ev.realAt = fields.realAt;
   return ev;
 }
@@ -62,7 +62,7 @@ describe('AccountabilityEvent.deriveBlame — combat rows (byte-identical)', () 
         kind: 'death',
         lethality: 'lethal',
         consented: false,
-        sentient: true,
+        person: true,
         realAt: 5,
       }),
     ]);
@@ -75,7 +75,7 @@ describe('AccountabilityEvent.deriveBlame — combat rows (byte-identical)', () 
         kind: 'death',
         lethality: 'lethal',
         consented: true,
-        sentient: true,
+        person: true,
         realAt: 5,
       }),
     ]);
@@ -88,7 +88,7 @@ describe('AccountabilityEvent.deriveBlame — combat rows (byte-identical)', () 
         kind: 'death',
         lethality: 'lethal',
         consented: false,
-        sentient: false,
+        person: false,
         realAt: 5,
       }),
     ]);
@@ -101,7 +101,7 @@ describe('AccountabilityEvent.deriveBlame — combat rows (byte-identical)', () 
         kind: 'death',
         lethality: 'non-lethal',
         consented: false,
-        sentient: true,
+        person: true,
         realAt: 5,
       }),
     ]);
@@ -135,7 +135,7 @@ describe('AccountabilityEvent.deriveBlame — harm rows (the trap producer)', ()
         kind: 'harm',
         lethality: 'non-lethal',
         consented: false,
-        sentient: true,
+        person: true,
         killer: '/platform/agent/Avatar/trapper',
         realAt: 3,
       }),
@@ -146,14 +146,14 @@ describe('AccountabilityEvent.deriveBlame — harm rows (the trap producer)', ()
 
   it('is not a crime when the harmed party is a beast', () => {
     const v = AccountabilityEvent.deriveBlame([
-      row({ kind: 'harm', consented: false, sentient: false, realAt: 3 }),
+      row({ kind: 'harm', consented: false, person: false, realAt: 3 }),
     ]);
     expect(v!.crime).toBe(false);
   });
 
   it('is not a crime when the sentient consented to the harm', () => {
     const v = AccountabilityEvent.deriveBlame([
-      row({ kind: 'harm', consented: true, sentient: true, realAt: 3 }),
+      row({ kind: 'harm', consented: true, person: true, realAt: 3 }),
     ]);
     expect(v!.crime).toBe(false);
   });
@@ -170,7 +170,7 @@ describe('AccountabilityEvent.deriveBlame — harm rows (the trap producer)', ()
         kind: 'harm',
         killer: '/platform/agent/Avatar/trapper',
         consented: false,
-        sentient: true,
+        person: true,
         realAt: 10,
       }),
     ]);
@@ -191,7 +191,7 @@ describe("deriveBlame — command responsibility (the formation facts)", () => {
     ev.lethality = "lethal";
     ev.stopCondition = "death";
     ev.consented = false;
-    ev.sentient = true;
+    ev.person = true;
     ev.realAt = 1000;
     Object.assign(ev, overrides);
     return ev;

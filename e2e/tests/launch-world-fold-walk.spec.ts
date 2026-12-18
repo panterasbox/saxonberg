@@ -96,7 +96,7 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     honest(await sayAwaiting(page, 'look', /Dave's Bar/i), 'look');
     honest(await sayAwaiting(page, 'menu', /\S/), 'menu');
     honest(await sayAwaiting(page, 'order soft-drink', /\S/), 'order soft-drink');
-    honest(await sayAwaiting(page, 'go south', /Pantera's Box Lounge/), 'go south');
+    honest(await sayAwaiting(page, 'go south', /The Pantera's Box Lounge/), 'go south');
     const board = await sayAwaiting(page, 'tpa', /Ride with `teleport <stop>`\./);
     honest(board, 'tpa');
     expect(board, 'the lounge terminal lists Market Street').toMatch(/Market Street/);
@@ -109,10 +109,10 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     honest(await pick(page, /^\d+\. Looking for work\?$/, /Dave comes out from the back\./), 'a bartender');
     await sayAwaiting(page, 'talk dave', /Dave/);
     honest(await pick(page, /^\d+\. Looking for work\?$/, /On the house\. Don't get lost\./), 'dave');
-    await sayAwaiting(page, 'inventory', /TPA ticket \(The Pantera's Box Lounge → Market Street\)/);
+    await sayAwaiting(page, 'inventory', /TPA ticket \(The Lounge → Market Street\)/);
 
     // The lounge terminal lists Market Street on the ticket; the ride.
-    honest(await sayAwaiting(page, 'go south', /Pantera's Box Lounge/), 'go south');
+    honest(await sayAwaiting(page, 'go south', /The Pantera's Box Lounge/), 'go south');
     await sayAwaiting(page, 'tpa', /Market Street\s+free\s+✓ ticket/);
     const rode = await sayAwaiting(page, 'teleport market', /Your pass records Market Street\./);
     honest(rode, 'teleport market');
@@ -146,8 +146,8 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     // Back into the booth, and home on the posted fare.
     honest(await sayAwaiting(page, 'go south', /Market Street begins here/), 'go south');
     honest(await sayAwaiting(page, 'go booth', /TPA booth|Market Street/), 'go booth');
-    await sayAwaiting(page, 'tpa', /The Pantera's Box Lounge\s+⊙1\s+✓/);
-    honest(await sayAwaiting(page, 'teleport lounge', /Pantera's Box Lounge/), 'teleport lounge');
+    await sayAwaiting(page, 'tpa', /The Lounge\s+⊙1\s+✓/);
+    honest(await sayAwaiting(page, 'teleport lounge', /The Pantera's Box Lounge/), 'teleport lounge');
     honest(await sayAwaiting(page, 'bank balance', /balance is 4 zorkmids/i), 'the fare was paid');
   } finally {
     await close();
