@@ -134,7 +134,7 @@ describe('OrganizationMixin', () => {
 
     const holder = makeStuffAtPath(() => new EmployedHost(), HOLDER);
     const verdict = await ministry.appoint(holder as unknown as Stuff, POSITION.key);
-    expect(verdict.ok && verdict.employment.positionKey).toBe(POSITION.key);
+    expect(verdict.ok && verdict.employment?.positionKey).toBe(POSITION.key);
     expect(holder.getEmployment(MINISTRY)?.status).toBe('employed');
   });
 

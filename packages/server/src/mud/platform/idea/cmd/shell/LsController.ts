@@ -160,7 +160,10 @@ export default class LsController extends CommandController<LsModel> {
           ? DocumentApi.kinds().byName(doc.getKind())?.titleOf(doc.path, doc.getData()) ?? ''
           : '';
         const leaf = shown.slice(shown.lastIndexOf('/') + 1);
-        entries.push({ key: doc.path, line: title !== '' && title !== leaf ? `${shown}  — ${title}` : shown });
+        // ⭐ A folder prints with its trailing `/` (the W0 transcript): a
+        // branch segment between the base and a deeper document is one.
+        const line = shown === doc.path ? shown : `${shown}/`;
+        entries.push({ key: doc.path, line: title !== '' && title !== leaf ? `${line}  — ${title}` : line });
       }
     }
     // ⭐ Folder names are never private: a folder none of whose documents
@@ -170,7 +173,7 @@ export default class LsController extends CommandController<LsModel> {
     for (const folder of folders) {
       if (seen.has(folder) || [...seen].some((p) => p.startsWith(`${folder}/`))) continue;
       seen.add(folder);
-      entries.push({ key: `${folder}/`, line: folder });
+      entries.push({ key: `${folder}/`, line: `${folder}/` });
       added = true;
     }
     if (added) entries.sort((a, b) => a.key.localeCompare(b.key));

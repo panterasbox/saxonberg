@@ -309,7 +309,7 @@ describe('boardAt — what can be applied to from here, numbered (D8, D9)', () =
     ]);
     const guildAd = board.ads[2]!;
     expect(guildAd.posterLabel).toBe("the Moderators' Guild");
-    expect(guildAd.jobs.map((j) => `${j.position.key}:${j.reviewer}`)).toEqual(['member:the guild master']);
+    expect(guildAd.jobs.map((j) => `${j.position.key}:${j.reviewer}`)).toEqual(['member:the Guild Master']);
     expect(board.ads[3]!.jobs.map((j) => `${j.position.key}:${j.reviewer}`)).toEqual(['hand:the owner', 'porter:the owner']);
   });
 
@@ -508,7 +508,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
 
   it("⭐ a guild's any-of answer is kept as the choices named; the filing joins the guild", async () => {
     const filed = (await file(iffy, GUILD_AD, [], ['Constable, show moderator', 'yes', ''])) as ApplicationFiled;
-    expect(filed.filed).toEqual([{ n: 1, organizationLabel: "the Moderators' Guild", reviewer: 'the guild master' }]);
+    expect(filed.filed).toEqual([{ n: 1, organizationLabel: "the Moderators' Guild", reviewer: 'the Guild Master' }]);
     expect(rows()[0]).toMatchObject({
       authorityKey: 'office:guild-master',
       answers: [
@@ -732,7 +732,7 @@ describe('`job apply` — the questions, asked, and the application filed', () =
     expect(r.lines).toEqual([
       "Applying for: member (the Moderators' Guild).",
       // The transcript's line (paths D7): the number is the guild's own.
-      "Your application 1 to the Moderators' Guild is filed. The guild master will read it.",
+      "Your application 1 to the Moderators' Guild is filed. The Guild Master will read it.",
     ]);
     expect(rows()[0]!.answers).toEqual([
       { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },

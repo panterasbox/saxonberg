@@ -166,7 +166,7 @@ describe('duties', () => {
 });
 
 describe('seatsOf', () => {
-  it('one seat; two seats of one house by the roster; nothing once exited', () => {
+  it('one seat; two seats of one house by the roster; nothing once exited', async () => {
     const b = works([smithSeat(), { key: 'keeper', label: 'keeping', wageRate: 0 }], {
       rosterSlots: [
         { positionKey: 'smith', assignee: SMITH, schedule: [] },
@@ -175,9 +175,9 @@ describe('seatsOf', () => {
     } as never);
     const n = npc();
     n.employments = [record('smith')];
-    expect(b.seatsOf(n).map((p) => p.key)).toEqual(['smith', 'keeper']);
+    expect((await b.seatsOf(n)).map((p) => p.key)).toEqual(['smith', 'keeper']);
     n.employments = [record('smith', 'quit')];
-    expect(b.seatsOf(n)).toEqual([]);
+    expect(await b.seatsOf(n)).toEqual([]);
   });
 });
 

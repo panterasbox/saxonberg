@@ -293,7 +293,7 @@ describe('the guild — a membership seat, its employers, its reviewer', () => {
     ]);
     expect(guild.membershipSeat()?.key).toBe('member');
     expect(guild.hiringEmployers()).toEqual(hiredBy);
-    expect(guild.reviewerWords()).toBe('the guild master');
+    expect(guild.reviewerWords()).toBe('the Guild Master');
     const shop = org(SHOP, { kind: 'office', office: 'minister-of-trade' }, [seat()]);
     expect(shop.membershipSeat()).toBeUndefined();
     expect(shop.hiringEmployers()).toEqual([]);

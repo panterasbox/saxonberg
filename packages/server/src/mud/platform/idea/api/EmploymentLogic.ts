@@ -13,6 +13,7 @@ import { ZoneApi } from '../../../api/zone';
 import type { CelestialProfile, Season } from '../../../lib/time/CelestialProfile';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
+import { Template } from '../../../lib/stuff/Template';
 import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
@@ -20,7 +21,7 @@ import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import { SerialQueue } from '../../../lib/SerialQueue';
 import type { OpeningVia } from '../../../lib/employment/Opening';
 import type { Question } from '../../../lib/employment/Question';
-import type { HiringMode } from '../../../lib/employment/Position';
+import type { HiringMode, SeatRef } from '../../../lib/employment/Position';
 import type {
   AppointVerdict,
   RequirementRefusal,
@@ -685,6 +686,11 @@ async function isProprietorOfImpl(
  *
  * Holders are enumerated viewer-blind: the question is about the chart,
  * not about who can see whom.
+ *
+ * ⚠⚠ **A seat that names its roll is not here** (paths W3c — one list): its
+ * holders are the group's members, an async read — `EmploymentApi.rollOf`
+ * per seat, `Organization.seatsOf` per person. No record is written for
+ * one, and a key that names one is never counted from the records.
  */
 function holdersByPositionImpl(
   organization: OrganizationStuff,
@@ -692,7 +698,9 @@ function holdersByPositionImpl(
   const out = new Map<string, Set<string>>();
   const organizationPath = organization.getOrganizationPath();
   if (!organizationPath) return out;
+  const rolls = new Set(organization.getPositions().filter((p) => p.roll !== undefined).map((p) => p.key));
   const add = (positionKey: string, who: string): void => {
+    if (rolls.has(positionKey)) return;
     const bucket = out.get(positionKey);
     if (bucket) bucket.add(who);
     else out.set(positionKey, new Set([who]));
@@ -711,6 +719,34 @@ function holdersByPositionImpl(
   for (const assignment of organization.getRosterAssignments()) {
     if (!assignment.assignee || exited.has(assignment.assignee)) continue;
     add(assignment.positionKey, assignment.assignee);
+  }
+  return out;
+}
+
+/**
+ * ⭐ The seats `actor` holds at `organization` (`Organization.seatsOf`): their
+ * active record's position and every roster assignment naming them — and,
+ * read off the group alone, each seat that names its roll when they are on
+ * it (paths W3c: one list; no record is kept for such a seat).
+ */
+async function seatsOfImpl(organization: OrganizationStuff, actor: Stuff & Employed): Promise<readonly Position[]> {
+  const here = organization.getOrganizationPath();
+  const who = actor.getIdentityPath() ?? '';
+  const keys = new Set<string>();
+  const record = actor.getEmployment(here);
+  if (record && !TERMINAL.includes(record.status)) {
+    keys.add(record.positionKey);
+    for (const a of organization.getRosterAssignments()) {
+      if (a.assignee === who) keys.add(a.positionKey);
+    }
+  }
+  const out: Position[] = [];
+  for (const position of organization.getPositions()) {
+    if (position.roll === undefined) {
+      if (keys.has(position.key)) out.push(position);
+    } else if (who !== '' && (await GroupApi.isMember(who, position.roll))) {
+      out.push(position);
+    }
   }
   return out;
 }
@@ -958,8 +994,20 @@ async function hireImpl(
   organization: OrganizationStuff,
   actor: Stuff,
   positionKey: string,
-): Promise<{ record: Employment; issued: Mml[] } | null> {
+): Promise<{ record: Employment | null; issued: Mml[] } | null> {
   if (!MixinApi.isEmployed(actor)) return null;
+  // ⭐⭐ One list (paths W3c, owner ruling 1+2): a seat that names its roll
+  // keeps NO record of its own — admission puts the person on the group,
+  // and the group is who holds the seat everywhere it is read. A group's
+  // members are players (requirements § Who carries it), so nobody else
+  // is admitted to one.
+  const roll = organization.getPosition(positionKey)?.roll;
+  if (roll !== undefined) {
+    const member = actor.getIdentityPath() ?? '';
+    if (!PlayerApi.isAvatarIdentityPath(member)) return null;
+    await GroupApi.ensureMember(roll, member, 'member');
+    return { record: null, issued: await issueOnJoiningImpl(organization, actor, positionKey) };
+  }
   const record = organization.hire(
     actor as EmployedActor,
     positionKey,
@@ -1168,6 +1216,20 @@ async function endEmploymentImpl(
   const organization =
     // A relation resolved at the act (the scan sweep): not booted.
     await StuffApi.singleton(organizationPath).catch(() => null);
+  // ⭐⭐ One list (paths W3c): leaving takes you off every roll a seat here
+  // names — the one place a member is kept. Such a seat has no record, so
+  // with no record here there is nothing else to end.
+  let leftRoll = false;
+  const who = actor.getIdentityPath() ?? '';
+  if (organization && MixinApi.isOrganization(organization) && who !== '') {
+    for (const position of organization.getPositions()) {
+      if (position.roll !== undefined && (await GroupApi.dropMember(position.roll, who))) leftRoll = true;
+    }
+  }
+  if ((actor as EmployedActor).getEmployment(organizationPath) === undefined) {
+    if (leftRoll) await stampEndedImpl(actor, organizationPath);
+    return;
+  }
   if (organization && MixinApi.hasMixin(organization, Mixins.Organization)) {
     (organization as OrganizationStuff).endEmployment(
       actor as EmployedActor,
@@ -1468,6 +1530,14 @@ export interface ApplicationLine {
  */
 export interface WaitingApplication {
   n: number;
+  /** The organization's path the number is its own at (paths D7). */
+  organization: string;
+  /**
+   * The organization's word — the leaf `at` takes — when the list spans
+   * more than one organization, else `null` (paths ruling 4 after Stage 1:
+   * ` 4. Bob — member — waiting — moderators`).
+   */
+  at: string | null;
   applicantName: string;
   adTitle: string;
   jobs: readonly { noun: string; organizationLabel: string }[];
@@ -2888,6 +2958,15 @@ export class EmploymentLogic extends ApiLogic {
     return false;
   }
 
+  /** See {@link Organization.seatsOf}. */
+  @CallSecurity(OrgCallers)
+  public async seatsOf(
+    organization: OrganizationStuff,
+    actor: Stuff & Employed,
+  ): Promise<readonly Position[]> {
+    return seatsOfImpl(organization, actor);
+  }
+
   /** See {@link EmploymentApi.holdersOf}. */
   @CallSecurity(OrgCallers)
   public holdersOf(
@@ -2924,15 +3003,9 @@ export class EmploymentLogic extends ApiLogic {
     const hired = await hireImpl(organization, actor, positionKey);
     if (hired === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
     const membership = position?.membership === true;
+    // The hire document is the record of how they came in (paths D7); the
+    // roll itself was written by the hire above.
     const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
-    // ⭐ One roll (paths D7): admission to a membership seat that names its
-    // roll puts the member on that group — the group the guild's house
-    // counts. The hire above is the record of how they came in.
-    const roll = membership ? position?.roll : undefined;
-    const member = actor.getIdentityPath() ?? '';
-    if (roll !== undefined && PlayerApi.isAvatarIdentityPath(member)) {
-      await GroupApi.ensureMember(roll, member, 'member');
-    }
     // What the seat's issuers handed over, told AFTER the admission notice
     // (G-W11a) — to the holder's live body; an absent holder finds it in
     // hand, so their body is captured now with the paper in it (a resident
@@ -3043,6 +3116,33 @@ export class EmploymentLogic extends ApiLogic {
   @CallSecurity(EmployedCallers)
   public quit(actor: Stuff, organizationPath: string): Promise<void> {
     return endEmploymentImpl(actor, organizationPath, 'quit');
+  }
+
+  /**
+   * See {@link Employed.getMemberships}: each group `actor` is on whose
+   * nearest organization above it names it as a seat's roll (paths W3c).
+   * Only a path a row stands at and whose class is an organization is
+   * stood up — a group in a home is passed over without loading anything.
+   */
+  @CallSecurity(EmployedCallers)
+  public async membershipsOf(actor: Stuff): Promise<readonly SeatRef[]> {
+    const who = actor.getIdentityPath() ?? '';
+    if (!PlayerApi.isAvatarIdentityPath(who)) return [];
+    const out: SeatRef[] = [];
+    for (const group of await GroupApi.groupsOf([who])) {
+      if (!group.members.includes(who)) continue;
+      for (let at = group.path.slice(0, group.path.lastIndexOf('/')); at.length > 1; at = at.slice(0, at.lastIndexOf('/'))) {
+        if ((await Template.findByPath(at)) === null) continue;
+        if (!MixinApi.hasMixin(await StuffApi.classForRef(at), Mixins.Organization)) continue;
+        const organization = await organizationAt(at);
+        if (organization !== null && MixinApi.isOrganization(organization)) {
+          const seat = organization.getPositions().find((p) => p.roll === group.path);
+          if (seat !== undefined) out.push({ organization: organization.getOrganizationPath(), position: seat.key });
+        }
+        break;
+      }
+    }
+    return out;
   }
 
   /**
@@ -3567,7 +3667,12 @@ export class EmploymentLogic extends ApiLogic {
     }
     const position = nounOf(job.position);
     const where = job.organizationLabel;
-    if (organization.holdersOf(job.position.key).includes(who)) {
+    // A seat that names its roll is held by being on the group (paths W3c).
+    const held =
+      job.position.roll === undefined
+        ? organization.holdersOf(job.position.key).includes(who)
+        : MixinApi.isEmployed(applicant) && (await organization.seatsOf(applicant)).some((p) => p.key === job.position.key);
+    if (held) {
       return { ok: false, reason: 'hiring-already-held', facts: { position, organization: where } };
     }
     if (!seatOpen(organization, job.position)) {
@@ -3919,11 +4024,17 @@ export class EmploymentLogic extends ApiLogic {
       for (const row of mine) jobs.push(await this.jobWords(row));
       out.push({
         n: first.data.n,
+        organization: mine[0]!.hire.organization,
+        at: null,
         applicantName: first.data.applicantName,
         adTitle: first.data.adTitle,
         jobs,
         ago: agoWords(first.data.filedAt, now),
       });
+    }
+    // Several organizations: each row says whose number it is.
+    if (new Set(out.map((a) => a.organization)).size > 1) {
+      for (const a of out) a.at = a.organization.slice(a.organization.lastIndexOf('/') + 1);
     }
     return out;
   }
@@ -4171,6 +4282,8 @@ export class EmploymentLogic extends ApiLogic {
   private async mayReadRoster(reader: Stuff, organization: OrganizationStuff): Promise<boolean> {
     if (await isProprietorOfImpl(reader, organization)) return true;
     if (holdsPositionImpl(reader, organization)) return true;
+    // A member of a guild — on its roll's group (paths W3c), no record.
+    if (MixinApi.isEmployed(reader) && (await seatsOfImpl(organization, reader)).length > 0) return true;
     const guildPath = organization.getOrganizationPath();
     for (const h of organization.hiringEmployers()) {
       const employer = await organizationAt(h.organization);
@@ -4245,6 +4358,29 @@ export class EmploymentLogic extends ApiLogic {
    */
   private async seatHolders(organization: OrganizationStuff, positionKey: string): Promise<{ rows: HireRow[]; live: string[] }> {
     const path = organization.getOrganizationPath();
+    // ⭐⭐ One list (paths W3c): a seat that names its roll is held by the
+    // group's members and nobody else — however they came on (the ad, or
+    // `group add` by the pen). A member's hire, when there is one, is only
+    // the record of how they came in: it says since when and what they
+    // wanted, never whether they are on.
+    const roll = organization.getPosition(positionKey)?.roll;
+    if (roll !== undefined) {
+      const members = await GroupApi.rollOf(roll);
+      const latest = new Map<string, HireRow>();
+      for (const row of rowsOf(await hiresOfOrganization(path))) {
+        if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;
+        const was = latest.get(row.hire.data.applicant);
+        if (was === undefined || (row.seat.decidedAt ?? 0) >= (was.seat.decidedAt ?? 0)) latest.set(row.hire.data.applicant, row);
+      }
+      const rows: HireRow[] = [];
+      const live: string[] = [];
+      for (const key of new Set(members)) {
+        const row = latest.get(key);
+        if (row !== undefined) rows.push(row);
+        else live.push(key);
+      }
+      return { rows, live };
+    }
     const found = rowsOf(await hiresOfOrganization(path))
       .filter((r) => r.seat.position === positionKey && r.seat.state === 'appointed' && (r.seat.endedAt ?? null) === null)
       .sort((a, b) => (a.seat.decidedAt ?? 0) - (b.seat.decidedAt ?? 0));
@@ -4283,7 +4419,11 @@ export class EmploymentLogic extends ApiLogic {
     }
     for (const key of held.live) {
       const live = holderBody(key);
-      out.push({ name: live ? personName(live) : 'someone', since: null, wants: null });
+      // A member put on the roll by its pen has no hire: named from the record of players.
+      const stored = live === null && PlayerApi.isAvatarIdentityPath(key)
+        ? await PlayerApi.storedNameOf(key.slice(key.lastIndexOf('/') + 1))
+        : null;
+      out.push({ name: live ? personName(live) : (stored ?? 'someone'), since: null, wants: null });
     }
     return out;
   }

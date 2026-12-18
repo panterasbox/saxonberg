@@ -312,6 +312,13 @@ const BEA = '/platform/agent/Avatar/bea';
 const FOUNDER = '/platform/agent/Avatar/founder';
 
 describe('two employers on one filing — each sees and decides only its own (D1, D4)', () => {
+  it('⭐ a list spanning two organizations names each row\'s (paths W3c, ruling 4)', async () => {
+    await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
+    await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
+    const both = await as(founder, () => EmploymentApi.applicationsAwaiting());
+    expect(both.map((a) => a.at).sort()).toEqual(['test-guild', 'test-tannery']);
+  });
+
   it('⭐ the list, the application and the decline each hold only the reader\'s job', async () => {
     await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
     const shopList = await as(shopkeeper, () => EmploymentApi.applicationsAwaiting());
@@ -320,6 +327,8 @@ describe('two employers on one filing — each sees and decides only its own (D1
     ]);
     const founderList = await as(founder, () => EmploymentApi.applicationsAwaiting());
     expect(founderList.map((a) => a.jobs)).toEqual([[{ noun: 'hand', organizationLabel: 'the testbed tannery' }]]);
+    // Each row names the organization whose number it is (paths W3c: the list's word when it spans several).
+    expect(founderList.map((a) => [a.organization, a.at])).toEqual([[OTHER, null]]);
 
     // ⚠ The other employer's job is ABSENT from the read, not merely unlisted.
     const read = await as(shopkeeper, () => EmploymentApi.applicationFor('1'));

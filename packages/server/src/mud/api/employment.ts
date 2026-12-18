@@ -166,7 +166,7 @@ const OrganizationDecidingOn = SecurityPolicies.FromMixin(Mixins.Organization, {
     if (!(person instanceof StuffBase) || !(caller instanceof StuffBase) || !MixinApi.isOrganization(caller)) return false;
     // The world deciding (a roster tick, a standup) decides as the system.
     if (ExecutionContextApi.actingSystem() !== null || isActing(person)) return true;
-    if (MixinApi.isEmployed(person) && caller.seatsOf(person).length > 0) return true;
+    if (MixinApi.isEmployed(person) && (await caller.seatsOf(person)).length > 0) return true;
     const who = person.getIdentityPath();
     // An application waiting here: a hire under the organization's path
     // (paths D7) with a seat still waiting — read raw, as the gate must.

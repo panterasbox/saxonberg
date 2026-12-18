@@ -21,6 +21,7 @@ import { ScriptApi } from '../../../api/script';
 import { DocumentApi } from '../../../api/document';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 import { Template } from '../../../lib/stuff/Template';
+import Brand from '../corpo/Brand';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { Zone } from '../../../lib/zone/Zone';
 import { CmsError } from '../../../api/cms';
@@ -445,12 +446,27 @@ async function canRead(actor: Stuff | null, path: string): Promise<boolean> {
   const home = ParcelApi.homePathFor(actor.getIdentityPath());
   if (home !== null && (path === home || path.startsWith(`${home}/`))) return true;
   if (await AccessApi.canAtPath(actor, 'read', path)) return true;
+  if (await isMark(path)) return true;
   try {
     const zone = await ZoneApi.resolveEnclosingZoneForPath(path);
     return (await zone?.lookupField<string>('protection')) === 'anyone';
   } catch {
     return false;
   }
+}
+
+/**
+ * ⭐ **A mark is public to read** (paths ruling 7 after Stage 1): a row whose
+ * class is a `Brand` — wherever it lies, a firm's `/corpo/<firm>/brands/…`
+ * or an independent's beside its business — reads for anyone; writing it
+ * stays with the pen at its path. A rule of the KIND, so no firm's
+ * readers are opened to say it (the firm's own folder stays as its pen
+ * keeps it).
+ */
+async function isMark(path: string): Promise<boolean> {
+  if ((await Template.findByPath(path)) === null) return false;
+  const cls = await StuffApi.classForRef(path).catch(() => null);
+  return cls !== null && (cls === Brand || cls.prototype instanceof Brand);
 }
 
 /**

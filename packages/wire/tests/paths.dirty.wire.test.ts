@@ -86,6 +86,7 @@ declareFile({
 
 const GUILD = '/guild/moderators';
 const ROLL = '/guild/moderators/members';
+const GUILD_HALL = '/world/saxonberg/guild-hall/place/guild-hall';
 const BAR = '/world/lounge/place/bar';
 const AVATAR = '/platform/agent/Avatar/';
 /** The ad's questions, answered by their words (so two interleaved filings each find theirs). */
@@ -108,6 +109,10 @@ const squash = (t: string): string =>
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
+    // A tag becomes a space in `plain` (the harness's rule), so a sentence
+    // that ends on a named thing reads "felling axe ." — the client shows
+    // no space; neither does this.
+    .replace(/ ([.,;:!?])/g, '$1')
     .trim();
 
 async function say(s: Session, line: string, ms = 600): Promise<{ r: CommandResult; text: string }> {
@@ -238,7 +243,7 @@ async function guildCount(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
+suite('paths — the blocking drive, Stage 1 (steps 1–21, 17a–b)', () => {
   beforeAll(async () => {
     for (const who of ['alice', 'bob', 'carol', 'wren']) handles[who] = uniqueHandle(`paths-${who}`);
     alice = await Session.open(handles.alice!, { startLocation: PLAZA });
@@ -296,7 +301,8 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
     const ls = await say(alice, 'ls ~');
     expectOk(ls.r);
     expect(ls.text, ls.text).toContain(`${homes.alice}/diary`);
-    expect(ls.text, ls.text).toMatch(new RegExp(`${homes.alice}/bills\\b`));
+    // A folder prints with its trailing `/` (the W0 transcript; W3c).
+    expect(ls.text, ls.text).toContain(`${homes.alice}/bills/`);
     record.push(`3 green: ~/diary and ${draftPath}; ls ~ → "${ls.text}"`);
   }, 120_000);
 
@@ -540,6 +546,37 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
     record.push(`17 green: "${admitted.text}"; the roll "${roll.text}"; the house ${before} → ${before + 1}`);
   }, 120_000);
 
+  // ── W3c — one guild list: the roll is the membership ───────────────────
+
+  it("step 17a [instant · player] — Alice, put on the roll by `group add` alone (no hire), is a member everywhere: the roster lists her, the members' door opens", async () => {
+    const roster = await say(wren, `house roster at ${GUILD}`);
+    expect(roster.text, roster.text).toMatch(/The Moderators' Guild — \d+ members/);
+    expect(roster.text.toLowerCase(), roster.text).toContain(handles.alice!.toLowerCase());
+    expect(roster.text.toLowerCase(), roster.text).toContain(handles.bob!.toLowerCase());
+    alice.close();
+    alice = await Session.open(handles.alice!, { startLocation: GUILD_HALL });
+    const through = await say(alice, 'go back');
+    expectOk(through.r);
+    carol.close();
+    carol = await Session.open(handles.carol!, { startLocation: GUILD_HALL });
+    const refused = await say(carol, 'go back');
+    expect(refused.text, refused.text).toMatch(/door is locked\. MEMBERS\b/);
+    record.push(`17a green: roster "${roster.text.slice(0, 300)}"; Alice through the members' door; Carol refused`);
+  }, 120_000);
+
+  it("step 17b [instant · player] — Bob quits the guild: off the roll, off the roster, off the body's count", async () => {
+    const before = await guildCount(alice);
+    const quit = await say(bob, 'job quit moderators');
+    expectOk(quit.r);
+    expect(quit.text, quit.text).toContain("You quit the Moderators' Guild.");
+    const roll = await say(alice, `group show ${ROLL}`);
+    expect(roll.text.toLowerCase(), roll.text).not.toContain(handles.bob!.toLowerCase());
+    const roster = await say(wren, `house roster at ${GUILD}`);
+    expect(roster.text.toLowerCase(), roster.text).not.toContain(handles.bob!.toLowerCase());
+    expect(await guildCount(alice)).toBe(before - 1);
+    record.push(`17b green: "${quit.text}"; the house ${before} → ${before - 1}; roster "${roster.text.slice(0, 200)}"`);
+  }, 120_000);
+
   // ── W4 — words packs ship ────────────────────────────────────────────────
 
   it("step 18 [staged] — a word two packs list names both paths; the path installs the named one (substitution: `calendar` for `clock`)", async () => {
@@ -578,6 +615,7 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
     const fit = await say(alice, 'fit felling-axe');
     expect(reasonOf(fit.r), fit.text).toBeNull();
     expect(fit.r.status, fit.text).toBe('ok');
+    expect(fit.text, fit.text).toContain('You fit the parts together into a felling axe.');
     const inv = await say(alice, 'i');
     expect(inv.text, inv.text).toMatch(/felling axe/i);
     record.push(`20 green: "${fit.text.slice(0, 200)}"`);
@@ -597,13 +635,15 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
       const mark = await read(vera, 'content', '/corpo/veshko/brands/volk');
       expect(mark.status, mark.text.slice(0, 300)).toBe(200);
       expect(mark.data.name).toBe('Volk');
-      // Alice holds no pen there: her edit is refused (and so, the firm being private, is her read).
+      // ⭐ Marks are public to read (ruling 7, W3c); Alice holds no pen there, so her edit is refused.
       const seen = await read(alice, 'content', '/corpo/veshko/brands/volk');
+      expect(seen.status, seen.text.slice(0, 300)).toBe(200);
+      expect(seen.data.name).toBe('Volk');
       const edit = await write(alice, 'content', '/corpo/veshko/brands/volk', { ...mark.data, descriptor: 'renamed by a stranger' });
       expect(edit.status, edit.text).not.toBe(200);
       expect((await read(vera, 'content', '/corpo/veshko/brands/volk')).data.descriptor).toBe(mark.data.descriptor);
       record.push(
-        `21 green: "${look.text.slice(0, 160)}"; the mark reads for Veshko's committee; Alice's read ${seen.status}, her edit refused ${edit.status} ${edit.text.slice(0, 160)}`,
+        `21 green: "${look.text.slice(0, 160)}"; the mark reads for Veshko's committee and for Alice (${seen.status}); her edit refused ${edit.status} ${edit.text.slice(0, 160)}`,
       );
     } finally {
       vera.close();

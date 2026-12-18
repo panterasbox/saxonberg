@@ -57,7 +57,8 @@ function logic(): GroupLogic {
  * installer (a pack's authored members, `pack staff`), the access registry
  * (the wizard and archwizard axis groups, through `wizard grant|revoke`) and
  * the employment logic (admission through a guild's ad adds the member to
- * its roll, paths D7) and the wire harness's purge.
+ * its roll, paths D7; quitting the guild takes them off it — the roll is the
+ * one list, W3c) and the wire harness's purge.
  */
 const ROLL_WRITERS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),

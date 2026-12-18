@@ -160,7 +160,8 @@ function keyOf(s: Session): string {
 
 /** Every `/home/<key>` path an `ls` answer lists. */
 function homesIn(text: string): string[] {
-  return text.split(/\s+/).filter((w) => /^\/home\/[^/\s]+$/.test(w));
+  // A folder prints with its trailing `/` (paths W3c).
+  return text.split(/\s+/).filter((w) => /^\/home\/[^/\s]+\/?$/.test(w)).map((w) => w.replace(/\/$/, ''));
 }
 
 /**

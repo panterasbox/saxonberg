@@ -322,6 +322,13 @@ export interface PositionData {
    * member to it, and the guild's house counts it. Only on a `membership`
    * seat — it THROWS anywhere else. Absent = none (membership is the seat
    * alone).
+   *
+   * ⭐⭐ **The group is the only list** (paths W3c): such a seat keeps no
+   * `Employment` record — who holds it is read off the group everywhere
+   * (`seatsOf`, `rollOf`, the roster, the body's count), `group remove` or
+   * quitting takes a member off it, and a person's memberships are found
+   * from their groups by the nearest organization ABOVE the group's path —
+   * so the group lies under its organization (`/guild/moderators/members`).
    */
   roll?: string;
 }

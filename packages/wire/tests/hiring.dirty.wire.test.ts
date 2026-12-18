@@ -525,7 +525,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ad.text, ad.text).toContain(
         "Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.",
       );
-      expect(ad.text, ad.text).toContain('Job: member — reviewed by the guild master.');
+      expect(ad.text, ad.text).toContain('Job: member — reviewed by the Guild Master.');
       expect(ad.text, ad.text).toContain('Questions: 6, plus 1 optional.');
       note(`step 1: the guild's ad is #${n} for Iffy; the constable and show-moderator seats hire members of the guild`);
     }, 120_000);
@@ -540,7 +540,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(applied.r);
       expect(applied.text, applied.text).toContain("Applying for: member (the Moderators' Guild).");
       // The transcript's line (paths D7): the number is the guild's own.
-      expect(applied.text, applied.text).toMatch(/Your application \d+ to the Moderators' Guild is filed\. The guild master will read it\./);
+      expect(applied.text, applied.text).toMatch(/Your application \d+ to the Moderators' Guild is filed\. The Guild Master will read it\./);
       const mine = await say(iffy!, 'job application');
       guildRun.iffyApp =
         /(\d+) Moderators' Guild — member at the Moderators' Guild: waiting/.exec(mine.text)?.[1] ?? '';

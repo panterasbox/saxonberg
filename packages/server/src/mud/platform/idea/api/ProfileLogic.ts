@@ -393,6 +393,13 @@ export class ProfileLogic extends ApiLogic {
           at: EmploymentApi.organizationLabel(house),
         });
       }
+      // ⭐ A guild membership is the roll's group alone (paths W3c).
+      for (const m of await target.getMemberships()) {
+        const house = await StuffApi.singleton(m.organization).catch(() => null);
+        if (!house || !MixinApi.isOrganization(house)) continue;
+        const seat = house.getPosition(m.position);
+        work.push({ kind: 'job', position: seat?.noun ?? seat?.label ?? m.position, at: EmploymentApi.organizationLabel(house) });
+      }
     }
     for (const key of await CompactApi.officesOf(target)) {
       const office = await CompactApi.office(key);
