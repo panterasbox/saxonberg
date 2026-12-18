@@ -3376,6 +3376,16 @@ async function ensureRequiresRegistriesResident(rp: ReadPack): Promise<void> {
     if (!file) continue;
     await PersistApi.save(Collections.Content, domainStrategy.rowOf(file, rp.pack.manifest.id));
   }
+  // ⭐ The kinds this pack declares stand BEFORE its requires phase (paths
+  // drive): a group is a kept document now, and the requires phase files the
+  // pack's groups before its own plan writes the `group` declaration — so on
+  // a fresh store every pack failed `readKept: group is not a kept kind`. A
+  // declaration the store already holds wins; the plan's write re-reads it.
+  const catalogue = DocumentApi.kinds();
+  for (const f of (rp.content.documents.get(DocumentKind.BOOTSTRAP_NAME) ?? []) as DocumentFile[]) {
+    const name = f.path.slice(f.path.lastIndexOf('/') + 1);
+    if (catalogue.byName(name) === null) catalogue.remember(f.path, catalogue.parse(f.data, f.path));
+  }
 }
 
 /**
