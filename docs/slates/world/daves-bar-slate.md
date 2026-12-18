@@ -995,3 +995,126 @@ Each culture and its naming pattern is in the culture slate (§ the culture tool
 - Each is a particular culture, never the culture of a species.
 - Harrowdown is wary of the arcane, so a girl who felt the aether did not fit. That is why she left, and why the city's
   quiet night shift suits her.
+
+### 6. ⭐⭐ The house notices who helps the house (2026-12-17) **[DECIDED — the owner: "yeah write it up this is good stuff"]**
+
+The owner: *"make sure we look at these things in the greater context of the lounge. the lounge is gonna need bussing
+that stew does right now. but if people bring their empties or their trash to the bar so stew doesn't have to do that,
+that's something that may get recognized … there's other things going on in the greater lounge/bar area we can tap
+into."*
+
+**The rule.** Every task in the lounge and bar is someone's work, and it is real in the sim: glasses are bought, Stew's
+joints wear, newcomers need waking. When a player does part of that work, **the person whose work it is notices**, and
+their traits weigh how much it matters. This is where every staff member's likes and dislikes come from, not a list of
+favors invented per character. It is derivable (lens 1): who cares follows from whose job it is.
+
+| what happens | whose work | why it is real |
+|---|---|---|
+| bringing empties back to the bar | Stew's (bussing), the head bartender's (the glass count) | a glass left in the lounge is shrinkage on her count, and the house buys a replacement from Restaurant Supply (real money, in the books that run at a loss); every glass returned is a walk Stew does not make, so less of the wear his wage pays for |
+| clearing pizza boxes and trash | Stew's | miles off his rounds |
+| handing found things to the lost-and-found | the head bartender's (the box is at the bar) | title says whose each thing is; turning in someone's dropped coat is honesty she sees, and taking what is not yours is the hidden mistake |
+| checking your steel at the rack | Dave's (the house rules) | the rack and the 86 ship |
+| backing the bartender, not escalating | Dave's and the bartender on shift | the 86 is the bartender's call; Dave backs them |
+| welcoming a newcomer who just woke | the regulars' ritual, which the staff watch over | welcoming is renewable ([lounge-slate](./lounge-slate.md) § The alpha) |
+| runs to Market Street | the head bartender's (she orders the stock), Dave's (the runners' list) | a completed run is stock on her shelf; a runner who pockets goods is already dropped |
+| tabs and tips | the bartender's | settling exactly is honesty |
+| washing your hands downstairs | Stew's (he bakes) | the restroom's fecal-oral lesson |
+
+- **Players are the regulars** ([bar-cast-slate](./bar-cast-slate.md): only the staff are NPCs). A staff member's
+  relationship with a regular is their regard for that player, built from acts they witness.
+- ⚠ **Gap — what NPCs can witness:** whether an item set on the counter, a drop into the lost-and-found box or a cleared
+  box leaves an event the staff can react to needs a survey. It is a build question.
+
+### 7. Hilka Ninthall, profiled (2026-12-17) **[the owner: "this is really good actually"]**
+
+**At the bar:** head bartender, 150 (about 45 in human terms), the weekday opener. She holds the keys, the clipboard and
+the deliveries, and actually runs the place, while letting Dave believe her ideas were his.
+
+**From:** Ninefold Hold, a fiercely Traditional, Proprietary people underground. Her family cut the ninth hall. She
+trained as a cutter, carving new rooms out of the rock over generations.
+
+**The finger.** Before a hold cuts into new rock, someone **sounds** the face: taps it along a set pattern, listens for
+the hollow note of a fault, and counts and records every tap.
+- At about 80 (a twenty-something in human terms), her cutting partner, her closest friend and her **intended**, told
+  her the face was sounded. He had skipped it to make the hall's quota and logged a count he never took.
+- The rock slipped and took **the little finger of her left hand**, the hand she holds a glass with, so it is seen every
+  time she polishes one.
+- Ninefold marries hall to hall, and his family held more of the hall than hers, so the elders' choice was political.
+  He stood by his false count. She told the truth, and the record she could check (the empty tally) proved her right.
+  She was believed, and it cost her a marriage, a friend and her place in the work. Ninefold forgets nothing quickly.
+  She left for the city.
+
+**What it shapes: who she trusts.**
+- **A count she made herself.** She does inventory because she once trusted a count she did not make. The clipboard is
+  a scar, not fussiness.
+- **People who own what they did.** An owned mistake is forgiven on the spot; a hidden one never is.
+- **Not assurances, not charm.** *"It's handled"* means nothing until she has checked. This is her running friction
+  with the catfolk, and her ease with the troll, who says plainly what he did.
+- **Dave checking her counts is the exception.** Checking is what she would do.
+
+**Her traits (individual, over the species and culture seeds):**
+
+| axis | position |
+|---|---|
+| honesty | strongly Honest |
+| candor | Candid |
+| fairness | strongly Fair |
+| trust | leans Paranoid |
+| diligence | Diligent |
+| patience · composure | Patient · Calm |
+| temperance | Temperate: one measured drink, never on shift |
+| sociability · warmth | Shy · slightly Aloof (warm only inside her circle) |
+| humility | Humble |
+| worldview | slightly Cynical |
+| forgiveness | slightly Forgiving |
+
+- *Forgives the owned, never the hidden* is not two positions on one axis. It falls out of the rest: an owned mistake
+  meets her mild forgiveness, while a hidden one is a lie, which strikes her strong honesty and fairness.
+- **She never comps a drink**: a Proprietary culture, and she counts. Mara's old *"This one's on the house"* is gone.
+
+**Off shift:**
+- **She lives below street level**, in a rented cellar room. A hold-raised dwarf sleeps badly above ground.
+- **She carves soapstone with nine fingers.** A palm-sized model of the ninth hall has been on her shelf for decades.
+- **She sounds things without thinking:** two taps on a new wall before she trusts it, and two taps on the bar before
+  she pours. A regular eventually works out where the habit comes from.
+- **Saturday evenings she is at the end of the rail** while Ambrose works the swing, the colleague she trusts most. One
+  dark beer, slowly; they barely talk.
+- **She avoids Ninefold's people in the city.** She speaks the hold tongue only when muttering at the clipboard.
+
+**Romance:**
+- **Past:** her intended (the story above).
+- **Now:** a decades-long, on-and-off arrangement outside the bar, with a counting-house clerk at Goodkin's, someone
+  whose numbers always add up. They are not a public couple.
+- **Her rule: never anyone from the bar**, staff or patron. In a bar where people do hook up, she is the counterweight.
+- ⚠ **Open, the owner's:** can players romance the staff at all? Her rule answers it for her; the catfolk raises it for
+  real.
+
+**How her story is learned** (the tree dialogue's regard-gated branches; Dave's row uses them):
+
+| she regards you as | you get |
+|---|---|
+| a stranger | the missing finger is visible; ask and it is *"Hall work."* |
+| a regular | the sounding, and that someone skipped it |
+| a trusted regular | the friend, the false count, the elders, why she left |
+| her inner circle | what became of him. *Left open as a hook:* he may be in the city too, perhaps for a bounty writer |
+
+**Pleasing and displeasing her** (§ 6 is the general rule; these are her weights):
+- **Raises her regard:**
+  - owning up out loud (*"I broke a glass"*), her strongest response;
+  - settling a tab exactly, before leaving;
+  - returning glasses, which she feels on her count before she has said a word to you;
+  - turning things in to the lost-and-found;
+  - completing runs;
+  - **counting bottles nobody asked you to count**: the succession arc, and the player she begins to teach;
+  - trying the hold tongue, or asking about the hold (not the finger).
+- **Lowers it:**
+  - a hidden mistake (unforgiven, and noticed by others);
+  - false assurances;
+  - touching the back bar, the stock or her clipboard;
+  - charm offensives, haggling, asking for a free one;
+  - pushing about the finger before she is ready, which rewinds the layers.
+
+⚠ **Gap — a missing finger is not modeled.** Body parts reach the hand (severance and amputation ship), not each
+finger. It lives in her description and history until finger-level hand anatomy exists.
+
+Her relationships with the other staff wait until they are profiled.
