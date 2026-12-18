@@ -108,6 +108,7 @@ import {
   restartWorld,
   isOwnedTestWorld,
   nourish,
+  dress,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
@@ -451,6 +452,13 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     pat = await Session.open(handles.pat!, { startLocation: PLAZA, offices: ['prime-minister'] });
     dana = await Session.open(handles.dana!, { startLocation: PLAZA, wizard: true });
     for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) expectOk(await s.cmd('introduce'));
+    // ⚠ Staging (the full drive's lesson): one world runs three game days of
+    // clock advances (25, 31, 38a, 38c) with its cast standing where the last
+    // step left them — the plaza, Market Street — and a body in its default
+    // loadout is on the hypothermia line by night (run 5 lost Carol to it, and
+    // Bob was found "not conscious" by morning). Dress them as a newcomer
+    // dresses from the dorm footlocker; fed again before each long advance.
+    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) await dress(s);
     // ⭐ Wren, the Guild Master — staged by a wizard tool (paths W6): the
     // guild house's seating, filed on its election record as a won election
     // files it. Every body seat IS that record (paths D9).
@@ -1175,6 +1183,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
   it("step 31 [instant · player] — Alice in the members' room by day and at night: the members' board is seen in the room's light", async () => {
     // Money for her posting first (a login elsewhere re-homes her).
     await fundedAccount(handles.alice!, 40, 'paths drive step 32');
+    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) await nourish(s);
     // ⚠ Staging (the full drive's lesson): Bob has stood on the open plaza since
     // step 25b, and the advance to noon can run a whole night — a body left out
     // in it is not conscious by morning ("not conscious enough", the `go back`
@@ -1333,6 +1342,12 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     alice = await reopen(alice, handles.alice!, GROCER);
     carol = await reopen(carol, handles.carol!, CORNER);
     await stage(BAR_HOUSE, 'appoint', { $character: alice.handle }, 'head-bartender');
+    // ⚠ Staging (the full drive's lesson): the bar's house account pays its
+    // wages through every clock advance before this step (31 runs two), and
+    // once came up short of six coffees. The Treasury tops it up first — the
+    // appropriation 25b proved (Pat carries the vacant Minister of Finance's seat).
+    const topped = await say(pat, `treasury appropriate 60 to ${BAR_HOUSE}`);
+    expect(reasonOf(topped.r), topped.text).toBeNull();
     expect((await say(alice, 'wallet use house')).text).toMatch(/house account of Dave's Bar/);
     const buy = await say(alice, 'buy coffee 6');
     expect(buy.r.status, buy.text).toBe('ok');
@@ -1432,6 +1447,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // ⚠ Staging (the full drive's lesson): step 31 left the clock at 22:00, and
     // `office assign` names a person standing with you — the appointment
     // happens by day.
+    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) await nourish(s);
     await advanceToHour(12);
     pat = await reopen(pat, handles.pat!, GUILD_HALL);
     dana = await reopen(dana, handles.dana!, GUILD_HALL);
