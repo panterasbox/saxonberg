@@ -483,6 +483,19 @@ Each ends at a pushed commit with `pnpm test:near`, the touched packs' vitest an
   `process.env.IMAGE_PROVIDER_KEY` is undefined after `configure`. Staged — approve while the subject is unloaded, then
   load it: it shows the approved image.
 - **Commit:** `feat(images): W2 — commission, drafts, approve, the spend line`.
+- ✅ **Done.** Commission/approve/spend on the logic (seat + sandbox circle asked at the act), the job (`ScheduleApi`),
+  `ImageClient` (placeholder unless key + bucket + `MEDIA_AWS_*`; key deleted from env; real path = provider edits/
+  generations, stubbed-fetch tested only), `MediaStore`, `IllustrationRoutes` (`/media/local/<id>.svg`, `/api/illustration/line`),
+  `PortrayedMixin` on Cast + KeptAnimal, `illustrationSubject()` hook (Visible default; Location, Species, Creature, **Avatar**
+  overrides), `illustrationHung`, `ImageRecipe.compose`. Decided here: the hook answers `IllustrationSubject | refusal` (G5(f)
+  needs two lines, so the subject says WHY — a role vs a player; Avatar is a sixth implementer) and carries `own` (its hung
+  key, D11 — which also keeps `lint:mixin-clusters` at 42); hanging records the G9 event in the transport when `hangings`
+  grows (the acting author = the approver); a shipped image hung again gets an engine copy `/platform/illustrations/pack-…`
+  that the catalogue treats as the same image (D5 + D18 otherwise collide); commission refused inside a circle (R6: documents
+  PASS unmarked, so a draft there would be the field's) with a DRAFT row; `--count` below 1 a DRAFT row; no test-fixtures pen —
+  D9 staging uses `IMAGE_PLACEHOLDER_REFUSES=John James Audubon` so drive step 1 still lists eight pens; the `illustrate`
+  scope / `agentRefusal` wait for W4; R1 — a throwaway clone of a KeptAnimal and a Cast row places nothing, ticks nothing and
+  leaves nothing (no product line needed). Surprises: `StoredDocument` is mutated by the write, so `before` must be read first; `Visible` imports the Api, so the logic loads its heavy doors (compact, document, schedule, message, ImageClient) lazily or every described thing hits a load cycle. (64de0bd6fa)
 
 ### W3 — the client
 - **Goal:** the label line everywhere, the two cards. Implements D13, D14. **Needs G7.**
@@ -640,7 +653,7 @@ page. Then the real commission with the owner.
 | plan | 2026-12-17 | | gaps G1–G9, flags F1–F4 to the owner |
 | W0 | 2026-12-17 20:50 | 2026-12-17 21:30 | build started; master 6e2afa7f11 merged (test-only soak fix); pens as rows, `illustrate pens` |
 | W1 | 2026-12-17 21:27 | 2026-12-17 22:26 | the record, the label, the offline tool out |
-| W2 | | | |
+| W2 | 2026-12-17 22:26 | 2026-12-17 23:55 | commission, drafts, approve, spend on placeholders |
 | W3 | | | |
 | W4 | | | |
 | W5 — drive, walk | | | |
