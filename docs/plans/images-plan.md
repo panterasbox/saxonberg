@@ -460,6 +460,14 @@ Each ends at a pushed commit with `pnpm test:near`, the touched packs' vitest an
   species; the bar's card still shows its picture; a row with `illustration:` fails lint; unit tests for hangings →
   `hungKey`, draft numbering, history order, a duplicate `(depicts, draft)` refused.
 - **Commit:** `feat(images): W1 — illustrations are documents; labels for every image; the offline tool retired`.
+- ✅ **Done.** 18 shipped `illustration` documents (14 plates from the recipe JSON before it went, the Audubon lambret with
+  its prompt as sent, the bar and the lounge in the engraving pen, the lobby in the retired watercolor pen — the one
+  watercolor still shown); the archived sets dropped (owner). `Visible.getIllustration()` reads `IllustrationApi.hungKey`
+  (Visible imports the Api, so its two needs stand at boot — D3 holds); `fileIllustration` transport; invariant 20.
+  Decided here: `labelOf(path)` not `(Stuff | string)` (lint:object-verbs); the set scans rows under the path (allowlisted
+  in lint:template-scans as author tooling, 25 → 26 of 43); `illustrationSubject()` and `illustrationHung()` moved to W2
+  with their first caller; label dates print UTC; *gpt-image-2.6* is the model id up to its version. Both catalogues
+  `commons` (owner; ceiling 46 → 48). W0's shipped-pen test moved to `mud/world/__tests__/` (lint:test-content). (dbba3513dd)
 
 ### W2 — commission, draft, approve, spend
 - **Goal:** the lifecycle, on placeholders. Implements D6–D9, D11, D12, D16. **Needs the G5 wording.**
@@ -590,6 +598,10 @@ page. Then the real commission with the owner.
   are the pen's and the client's. The real path is exercised only in the walk.
 - **R8 — the three renamed plates** (`longaevus`, `robustus`, `parvus`) still 404 until the bucket objects are copied
   (owed by the species build's deploy). Their documents ship; their pictures do not load.
+  **Deploy note (W1):** beside those three copies, upload the approved Audubon lambret
+  (`~/.claude/jobs/40d413a4/tmp/art/lambret/lambret-audubon.png`, 1024×1024) to `species/lambret.png` — its
+  `illustration` document ships in species-and-names; until the object is there the plate 404s. And drop
+  `media_assets` on the box (R-retired).
 - **R9 — images made on prod stay on prod (D18).** A content reset no longer loses them, but no other box shows them
   until a pack ships them, and shipping needs a deploy step.
 - **Stop and ask:** the archived sets' record unreadable (W1); a lint ceiling that would have to rise; any gap above
@@ -627,7 +639,7 @@ page. Then the real commission with the owner.
 |---|---|---|---|
 | plan | 2026-12-17 | | gaps G1–G9, flags F1–F4 to the owner |
 | W0 | 2026-12-17 20:50 | 2026-12-17 21:30 | build started; master 6e2afa7f11 merged (test-only soak fix); pens as rows, `illustrate pens` |
-| W1 | | | |
+| W1 | 2026-12-17 21:27 | 2026-12-17 22:40 | the record, the label, the offline tool out |
 | W2 | | | |
 | W3 | | | |
 | W4 | | | |
