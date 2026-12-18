@@ -458,7 +458,9 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // loadout is on the hypothermia line by night (run 5 lost Carol to it, and
     // Bob was found "not conscious" by morning). Dress them as a newcomer
     // dresses from the dorm footlocker; fed again before each long advance.
-    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) await dress(s);
+    // (Wren's two characters are named apart from her handle, which the
+    // harness's hand finds by; she waits out 31's nights in the guild hall.)
+    for (const s of [alice, bob, carol, pat, dana]) await dress(s);
     // ⭐ Wren, the Guild Master — staged by a wizard tool (paths W6): the
     // guild house's seating, filed on its election record as a won election
     // files it. Every body seat IS that record (paths D9).
@@ -1183,7 +1185,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
   it("step 31 [instant · player] — Alice in the members' room by day and at night: the members' board is seen in the room's light", async () => {
     // Money for her posting first (a login elsewhere re-homes her).
     await fundedAccount(handles.alice!, 40, 'paths drive step 32');
-    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) await nourish(s);
+    for (const s of [alice, bob, carol, pat, dana]) await nourish(s);
     // ⚠ Staging (the full drive's lesson): Bob has stood on the open plaza since
     // step 25b, and the advance to noon can run a whole night — a body left out
     // in it is not conscious by morning ("not conscious enough", the `go back`
@@ -1447,7 +1449,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // ⚠ Staging (the full drive's lesson): step 31 left the clock at 22:00, and
     // `office assign` names a person standing with you — the appointment
     // happens by day.
-    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) await nourish(s);
+    for (const s of [alice, bob, carol, pat, dana]) await nourish(s);
     await advanceToHour(12);
     pat = await reopen(pat, handles.pat!, GUILD_HALL);
     dana = await reopen(dana, handles.dana!, GUILD_HALL);
