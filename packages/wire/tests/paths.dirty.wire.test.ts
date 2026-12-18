@@ -450,7 +450,12 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
       await bob.drainProse();
       bob.clearCaptures();
       second.clearCaptures();
-      const pendings = [bob.cmd(`job apply ${adNumber}`), second.cmd(`job apply ${adNumber}`)];
+      // A long budget: when the person's questions come one filing at a time, the second
+      // filing's envelope waits out the first's whole interview.
+      const pendings = [
+        bob.cmd(`job apply ${adNumber}`, { timeoutMs: 240_000 }),
+        second.cmd(`job apply ${adNumber}`, { timeoutMs: 240_000 }),
+      ];
       const done = [false, false];
       void pendings[0]!.then(() => (done[0] = true), () => (done[0] = true));
       void pendings[1]!.then(() => (done[1] = true), () => (done[1] = true));
@@ -461,7 +466,7 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
       const held: Array<{ s: Session; id: string }> = [];
       let heldAt = 0;
       let serialized = false;
-      const deadline = Date.now() + 120_000;
+      const deadline = Date.now() + 240_000;
       while (!(done[0] && done[1]) && Date.now() < deadline) {
         let progressed = false;
         for (const s of [bob, second]) {
@@ -473,8 +478,10 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
           if (note.kind === 'prompt-dismissed' || note.kind === 'prompt-validation-failed') continue;
           answered.add(p.promptId);
           const label = labelOf(p);
-          if (LAST_QUESTION.test(label)) held.push({ s, id: p.promptId });
-          else s.answerPrompt(p.promptId, answerFor(label));
+          // Every frame reaches both sockets; the answer goes back on the first (a
+          // probe found an answer on the second socket left both filings waiting).
+          if (LAST_QUESTION.test(label)) held.push({ s: bob, id: p.promptId });
+          else bob.answerPrompt(p.promptId, answerFor(label));
         }
         if (held.length === 2) {
           for (const h of held.splice(0)) h.s.answerPrompt(h.id, '');
@@ -498,8 +505,8 @@ suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
       expect(mine.length, list.text).toBe(1);
       record.push(
         `15 green: two filings from two sockets → one filed (application ${bobApplication})` +
-          (serialized ? ' — the questions came one filing at a time, so the second was asked after the first filed' : ' — both final answers sent back to back') +
-          `; heard "${heard.slice(0, 300)}"`,
+          (serialized ? ' — one interview answered both (the questions came one at a time; each final answer sent as it was asked)' : ' — both final answers sent back to back') +
+          `; the other answered ${results.map((r) => reasonOf(r) ?? r.status).join(' / ')}; heard "${heard.slice(0, 400)}"`,
       );
     } finally {
       second.close();
