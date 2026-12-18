@@ -53,12 +53,12 @@ async function ev<T = unknown>(expr: string): Promise<T> {
 /**
  * A living cat in the plaza, by id. The soak world is shared and dirty: the cast cat
  * may have died or wandered off in an earlier drive (#360), so one is cloned here when
- * the plaza has none. `testharness trait cat` then reaches the one cat in the room.
+ * the plaza has none. A dead cat is a corpse at the same path with no `isAlive` (#361). `testharness trait cat` then reaches the one cat in the room.
  */
 let catId = '';
 async function ensureCat(): Promise<void> {
   catId = await ev<string>(
-    `(StuffApi.findByTemplatePath('${PLAZA}').getContents().find(t => t.getTemplatePath() === '${CAT}' && t.isAlive()) ?? { getId: () => '' }).getId()`,
+    `(StuffApi.findByTemplatePath('${PLAZA}').getContents().find(t => t.getTemplatePath() === '${CAT}' && MixinApi.isOrganism(t) && t.isAlive()) ?? { getId: () => '' }).getId()`,
   );
   if (catId) return;
   const said = await (await wiz.cmd(`clone ${CAT} --here`)).said();
