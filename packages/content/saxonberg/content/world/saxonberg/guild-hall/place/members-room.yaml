@@ -6,6 +6,8 @@ extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 1, y: 4, z: 0 }
+  # ⭐ On B Street, as the hall is (paths D62).
+  _address: saxonberg/b-street
   shortDescription: members' room
   keywords: [members, "members' room", "members room", room, back, quiet]
   register: definite

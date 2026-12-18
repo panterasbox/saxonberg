@@ -37,12 +37,38 @@
  *   member, claims gig 1 and the reward is held; a posting fee (staged)
  *   goes to the board's holder, and a board whose holder cannot be paid
  *   refuses the post.
+ * - **W9, steps 35–36** — Pat, carrying the vacant Minister of Finance's
+ *   seat, sets Market Street's sales tax to 5% (`treasury set … --at
+ *   market-street`); 0.20 is refused citing the range; `config … --at` is
+ *   refused naming who sets it. Alice (staged as Dave's Bar's buyer — every
+ *   Market Street counter is trade only) buys six coffees at the grocer and
+ *   the sale's tax leg is 5%; `government` on Market Street prints the
+ *   local-law line, in Saxonberg Square none.
+ * - **W10, steps 37–38** — `wiki /wiki/main/oak` and `wiki oak` read one
+ *   page; after `wiki move oak oak-tree` the old name reads it, marked as a
+ *   redirect (37a, D18: a species page answers at its path). Alice (on the
+ *   roll since step 11) saves revision 2 of the guild's handbook; Carol, not
+ *   a member, is refused naming the guild; anyone reads it by path and in the
+ *   CMS, which refuses a write to it (G8).
+ * - **W11, steps 38a–38c** — `office list` shows the Surveyor General,
+ *   vacant; Pat seats Dana (also the Minister of Engineering since 25a). Dana
+ *   adds `/address/saxonberg/b-street` in the CMS; Pat sets B Street's own
+ *   rate and the guild hall's `government` names it (D61); Alice is refused
+ *   the edit, naming the Surveyor General. At night the Market Street
+ *   lampposts burn, the locality settling its lighting from
+ *   `/address/market-street`.
+ * - **Everything, back — steps 39–40** — the CMS browses every new path,
+ *   each shown to its readers (a stranger's read refused where it is
+ *   private); then the world restarts and everything reads back, the boot
+ *   log's dropped stale indexes recorded.
  *
  * Cast: Alice, Bob and Carol (new players); Wren STAGED AS THE GUILD MASTER
  * (since W6: a wizard tool, `forceDocument`, files the seating on the guild
  * house's election record — every body seat is that record, paths D9), with
  * a second character, Wren-alt; Pat, the Prime Minister (`offices:`); Dana,
- * a wizard with no seat.
+ * a wizard with no seat until Pat seats her (Minister of Engineering at 25a,
+ * Surveyor General at 38a). One world, one cast, in step order: each step
+ * moves whoever it needs to where it needs them (`reopen`).
  *
  * ⚠ Steps 18–19 need the fixture packs (`packages/wire/fixtures/packs/`)
  * booted beside the shipped ones. Step 18 substitutes the Calendar's word for
@@ -55,6 +81,8 @@
  *     pnpm -C packages/wire exec vitest run tests/paths.dirty.wire.test.ts
  *
  * Without them steps 18–19 fail naming the variable; the rest still run.
+ * Step 40 restarts the world, so it needs a world this run owns
+ * (`WIRE_BOOT=1`); attached to another, it fails saying so.
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
@@ -77,18 +105,28 @@ import {
   advanceToHour,
   stage,
   fundedAccount,
+  restartWorld,
+  isOwnedTestWorld,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   "makes groups and subjects at players' homes, files and admits an application to the Moderators' Guild " +
-  "(hires are kept across resets) and adds members to the guild's roll";
+  "(hires are kept across resets) and adds members to the guild's roll; seats offices (the Guild Clerk, a " +
+  "Capital House Speaker, the Minister of Engineering, the Surveyor General), files a court case, a bill and " +
+  "the show's poll, posts and claims gigs on the members' board; sets Market Street's and B Street's sales tax " +
+  "on the record (local-law documents and the Minister's deeds) and buys at Market Street's grocer on Dave's " +
+  "Bar's house account; renames the starter wiki's oak page and revises the guild's handbook; adds a B Street " +
+  "locality to the locality tree (a content row); and restarts the world";
 
 declareFile({
   file: 'paths.dirty.wire.test.ts',
   // `saxonberg` ships the guild, its roll, ad and hall; `compact-law` the bill
   // kind; `arcana` + `arcane-library` the wand and its bank; the trade packs
-  // the felling axe's parts and recipe; the lounge the Volk neon; `veshko` its mark.
+  // the felling axe's parts and recipe; the lounge the Volk neon and Dave's
+  // Bar's house; `veshko` its mark; `eternal-city` Market Street, its grocer,
+  // its 5% and its lampposts (with `energy`, `corpo-goodkin`, `trade-haulage`
+  // beneath them); `wiki-starter` the oak page; `species-and-names` the dwarf's.
   packs: [
     'platform',
     'test-fixtures',
@@ -104,6 +142,12 @@ declareFile({
     'trade-hospitality',
     'panterasbox-lounge',
     'corpo-veshko',
+    'eternal-city',
+    'energy',
+    'corpo-goodkin',
+    'trade-haulage',
+    'wiki-starter',
+    'species-and-names',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -112,6 +156,13 @@ const GUILD = '/guild/moderators';
 const ROLL = '/guild/moderators/members';
 const GUILD_HALL = '/world/saxonberg/guild-hall/place/guild-hall';
 const BAR = '/world/lounge/place/bar';
+const CORNER = '/world/eternal-city/place/corner';
+const GROCER = '/world/eternal-city/grocer/place/grocer';
+const SQUARE = '/world/saxonberg/place/square';
+const BAR_HOUSE = '/world/lounge/idea/business';
+const HANDBOOK = 'moderators-guild:handbook';
+const B_STREET = '/address/saxonberg/b-street';
+const B_STREET_ROW = 'extends: /system/energy/idea/kind/grid-lit\ndata:\n  name: B Street\n';
 const AVATAR = '/platform/agent/Avatar/';
 /** The ad's questions, answered by their words (so two interleaved filings each find theirs). */
 const ANSWERS: ReadonlyArray<[RegExp, string]> = [
@@ -302,20 +353,68 @@ async function openOverlay(host: Session): Promise<Overlay> {
   return Overlay.open(token!);
 }
 
-/** A CMS write of a source file's raw text, as a person's own save. */
-async function writeSource(s: Session, path: string, body: string): Promise<{ status: number; text: string }> {
+/**
+ * A CMS write of a file's raw text, as a person's own save: a source file, a
+ * content row in its YAML form (`form: 'yaml'` — a create at a path with no
+ * row, else an edit), or a document's source.
+ */
+async function writeText(
+  s: Session,
+  backend: 'source' | 'content' | 'document',
+  path: string,
+  body: string,
+  form?: 'yaml',
+): Promise<{ status: number; text: string }> {
   const base = SERVER_URL();
   const headers = { cookie: s.cookie };
   const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
   const { version } = (await (
-    await fetch(`${base}/api/cms/stat?backend=source&path=${encodeURIComponent(path)}`, { headers })
+    await fetch(`${base}/api/cms/stat?backend=${backend}&path=${encodeURIComponent(path)}`, { headers })
   ).json()) as { version?: string };
   const res = await fetch(`${base}/api/cms/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend: 'source', path, body, version: version ?? 'new' }),
+    body: JSON.stringify({ backend, path, body, ...(form ? { form } : {}), version: version ?? 'new' }),
   });
   return { status: res.status, text: await res.text() };
+}
+
+/** Run a command, answering any prompt it raises (the wiki edit's composer) with `answer`. */
+async function act(s: Session, line: string, answer: () => unknown): Promise<{ r: CommandResult; text: string }> {
+  await s.drainProse();
+  s.clearCaptures();
+  const pending = s.cmd(line);
+  let done = false;
+  const settled = pending.then(
+    (r) => {
+      done = true;
+      return r;
+    },
+    (e: unknown) => {
+      done = true;
+      throw e;
+    },
+  );
+  while (!done) {
+    const p = await s.awaitPrompt(250).catch(() => null);
+    if (p === null) continue;
+    const id = (p as { promptId?: string }).promptId;
+    const asks = (p.outcome?.notes ?? []).some((n) => /^prompt-/.test(n.kind) && !/dismissed|validation-failed/.test(n.kind));
+    if (id && asks) s.answerPrompt(id, answer());
+  }
+  const r = await settled;
+  return { r, text: squash(`${await r.said()} ${await s.listen(600).catch(() => '')}`) };
+}
+
+/**
+ * Sign `handle` back in at `at` (a login elsewhere re-homes a character) and
+ * wake them — a character signed in at night may be asleep (step 31's lesson).
+ */
+async function reopen(s: Session | undefined, handle: string, at: string, opts: { characters?: number; character?: number } = {}): Promise<Session> {
+  if (s?.isOpen()) s.close();
+  const back = await Session.open(handle, { startLocation: at, ...opts });
+  await say(back, 'wake');
+  return back;
 }
 
 let alice: Session;
@@ -339,7 +438,7 @@ async function guildCount(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
+suite('paths — the blocking drive (steps 1–40)', () => {
   beforeAll(async () => {
     for (const who of ['alice', 'bob', 'carol', 'wren', 'pat', 'dana']) handles[who] = uniqueHandle(`paths-${who}`);
     alice = await Session.open(handles.alice!, { startLocation: PLAZA });
@@ -843,10 +942,10 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
     expect(got.status, got.text.slice(0, 300)).toBe(200);
     const body = ((got.json ?? {}) as { content?: string; body?: string }).content ?? ((got.json ?? {}) as { body?: string }).body ?? '';
     expect(body.length, got.text.slice(0, 300)).toBeGreaterThan(0);
-    const refused = await writeSource(dana, FILE, body);
+    const refused = await writeText(dana, 'source', FILE, body);
     expect(refused.status, refused.text).not.toBe(200);
     expect(refused.text, refused.text).toContain('the Ministry of Engineering');
-    const pats = await writeSource(pat, FILE, body);
+    const pats = await writeText(pat, 'source', FILE, body);
     expect(pats.status, pats.text).toBe(200);
     // The maintainer roll reads in the CMS, held by the Ministry (the Prime Minister reads it for the vacant seat).
     const roll = await read(pat, 'document', '/ops/maintainers');
@@ -854,7 +953,7 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
     expect(roll.data.roll, JSON.stringify(roll.data)).toEqual(['Bobalu_Smallberries']);
     const seated = await say(pat, `office assign @${dana.playerId} minister-of-engineering`);
     expect(seated.text, seated.text).toMatch(/is now the Minister of Engineering, appointed by the Prime Minister\./);
-    const danas = await writeSource(dana, FILE, body);
+    const danas = await writeText(dana, 'source', FILE, body);
     expect(danas.status, danas.text).toBe(200);
     // ⛔ Not an archwizard while seated (executive-slate Part 9, ruling 4): the conferral verb refuses her.
     const grant = await say(dana, `wizard grant ${handles.bob}`);
@@ -1186,4 +1285,319 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
     }
   }, 180_000);
 
+  // ── W9 — local law ─────────────────────────────────────────────────────
+
+  it("step 35 [instant · player] — Pat sets Market Street's sales tax; 0.20 is refused citing the range; `config … --at` names who sets it", async () => {
+    pat = await reopen(pat, handles.pat!, CORNER);
+    const set = await say(pat, 'treasury set banking.salesTaxRate 0.05 --at market-street');
+    expectOk(set.r);
+    expect(set.text, set.text).toContain(
+      "Market Street's sales tax is now 5% (the realm's is 8%; the Compact allows 0–15%). On the record.",
+    );
+    const over = await say(pat, 'treasury set banking.salesTaxRate 0.20 --at market-street');
+    expect(over.r.status, over.text).not.toBe('ok');
+    expect(over.text, over.text).toContain('The Compact allows a sales tax between 0% and 15%.');
+    const config = await say(pat, 'config banking.salesTaxRate 0.05 --at market-street');
+    expect(config.r.status, config.text).not.toBe('ok');
+    expect(config.text, config.text).toContain(
+      'The sales tax is set by the Minister of Finance (Treasury and Credit Act, S.1): `treasury set`.',
+    );
+    // The value is a document at Market Street's path, and the realm's row is untouched.
+    const kept = storedRows('documents', { kind: 'local-law' });
+    expect(kept.map((d) => [d.path, (d.data as { value?: string }).value]), JSON.stringify(kept)).toContainEqual([
+      '/address/market-street/banking.salesTaxRate',
+      '0.05',
+    ]);
+    const realm = await say(pat, 'config banking.salesTaxRate');
+    expect(realm.text, realm.text).toContain('0.08');
+    record.push(`35 green: "${set.text}" · "${over.text}" · "${config.text}"`);
+  }, 180_000);
+
+  it('step 36 [instant · player] — a Market Street sale is taxed at 5%; `government` there prints the local-law line, in Saxonberg Square none', async () => {
+    // Every Market Street counter is trade only: Alice buys as Dave's Bar's
+    // buyer (the eternal-city drive's staging), on the house's account.
+    alice = await reopen(alice, handles.alice!, GROCER);
+    carol = await reopen(carol, handles.carol!, CORNER);
+    await stage(BAR_HOUSE, 'appoint', { $character: alice.handle }, 'head-bartender');
+    expect((await say(alice, 'wallet use house')).text).toMatch(/house account of Dave's Bar/);
+    const buy = await say(alice, 'buy coffee 6');
+    expect(buy.r.status, buy.text).toBe('ok');
+    expect(buy.text, buy.text).toMatch(/The register rings\./);
+    // The sale's own posting: its sales and its tax legs, one transaction (money-sweep W4).
+    const mine = storedRows('bank_ledger', { actor: `${AVATAR}${alice.playerId}`, category: 'sales' });
+    const sale = mine.sort((a, b) => Number(b.realAt ?? 0) - Number(a.realAt ?? 0))[0];
+    expect(sale, JSON.stringify(mine)).toBeDefined();
+    const legs = storedRows('bank_ledger', { txId: sale!.txId });
+    const taxable = legs.filter((l) => l.category === 'sales').reduce((n, l) => n + Number(l.amount), 0);
+    const tax = legs.filter((l) => l.category === 'tax').reduce((n, l) => n + Number(l.amount), 0);
+    // Ledger amounts are in the ledger's minor unit (36 zorkmids = 3600).
+    expect(taxable, JSON.stringify(legs)).toBeGreaterThan(0);
+    expect(tax, JSON.stringify(legs)).toBe(Math.floor(taxable * 0.05));
+    expect(Math.floor(taxable * 0.08), 'the realm rate would differ').not.toBe(tax);
+
+    const here = await say(carol, 'government');
+    expect(here.text, here.text).toContain("Local law here: sales tax 5% (Market Street) — the realm's is 8%.");
+    const square = await Session.open(uniqueHandle('paths-dora'), { startLocation: SQUARE });
+    try {
+      expectOk(await square.cmd('introduce'));
+      const there = await say(square, 'government');
+      expect(there.text, there.text).not.toContain('Local law here');
+      record.push(`36 green: tax ${tax} on ${taxable} (legs ${legs.length}) · Market Street "${here.text}" · the square "${there.text}"`);
+    } finally {
+      square.close();
+    }
+  }, 300_000);
+
+  // ── W10 — the wiki by path; the guild's handbook ───────────────────────
+
+  it('step 37 [instant · player] — `wiki /wiki/main/oak` and `wiki oak` read one page; after `wiki move oak oak-tree`, `wiki oak` reads it, marked as a redirect', async () => {
+    const byPath = await say(carol, 'wiki /wiki/main/oak');
+    expectOk(byPath.r);
+    const byName = await say(carol, 'wiki oak');
+    expectOk(byName.r);
+    const head = /Oak \(main:oak, rev (\d+)\)/;
+    expect(byPath.text, byPath.text).toMatch(head);
+    expect(byName.text, byName.text).toMatch(head);
+    expect(head.exec(byPath.text)![1]).toBe(head.exec(byName.text)![1]);
+
+    const moved = await say(carol, 'wiki move oak oak-tree');
+    expectOk(moved.r);
+    expect(moved.text, moved.text).toContain("Renamed 'oak' to 'oak-tree'. The old name still resolves.");
+    const old = await say(carol, 'wiki oak');
+    expectOk(old.r);
+    expect(old.text, old.text).toMatch(/Oak \(main:oak-tree, rev \d+ — redirected from 'oak'\)/);
+    const now = await say(carol, 'wiki /wiki/main/oak-tree');
+    expect(now.text, now.text).toMatch(/Oak \(main:oak-tree, rev \d+\)/);
+    expect(now.text, now.text).not.toContain('redirected');
+
+    // 37a (paths D18) — a species page answers at its path.
+    const dwarf = await say(carol, 'wiki /wiki/main/dwarf');
+    expectOk(dwarf.r);
+    expect(dwarf.text, dwarf.text).toMatch(/Dwarf \(main:dwarf, rev \d+\)/);
+    record.push(
+      `37 green: "${byPath.text.slice(0, 60)}" = "${byName.text.slice(0, 60)}" · "${moved.text}" · "${old.text.slice(0, 80)}" · 37a "${dwarf.text.slice(0, 50)}"`,
+    );
+  }, 180_000);
+
+  it('step 38 [instant · player] — Alice (a member) saves revision 2 of the handbook; Carol is refused naming the guild; anyone reads it, by its path and in the CMS', async () => {
+    // Alice has been on the guild's roll since step 11 (Wren's `group add`).
+    const saved = await act(alice, `wiki edit ${HANDBOOK} --summary "the watch rota"`, () =>
+      "# The Moderators' Handbook\n\n## The watch rota {#the-watch-rota}\n\nTwo members on the floor at every Court Day.\n",
+    );
+    expectOk(saved.r);
+    expect(saved.text, saved.text).toContain(`Saved revision 2 of ${HANDBOOK}.`);
+
+    const refused = await say(carol, `wiki edit ${HANDBOOK}`);
+    expect(refused.r.status, refused.text).not.toBe('ok');
+    expect(reasonOf(refused.r), refused.text).toBe('wiki-denied');
+    expect(refused.text, refused.text).toContain(`Only members of the Moderators' Guild may edit ${HANDBOOK}.`);
+
+    const readIt = await say(carol, 'wiki /wiki/moderators-guild/handbook');
+    expectOk(readIt.r);
+    expect(readIt.text, readIt.text).toContain(`The Moderators' Handbook (${HANDBOOK}, rev 2)`);
+    expect(readIt.text, readIt.text).toContain('Two members on the floor at every Court Day.');
+
+    // The CMS's document tree, by path — read-only (G8).
+    const tree = await cmsGet(carol, '/api/cms/tree', { backend: 'document', path: '/wiki/moderators-guild' });
+    expect(tree.status, tree.text).toBe(200);
+    expect(tree.text, tree.text).toContain('/wiki/moderators-guild/handbook');
+    const source = await cmsGet(carol, '/api/cms/read', { backend: 'document', path: '/wiki/moderators-guild/handbook' });
+    expect(source.status, source.text).toBe(200);
+    expect(source.text, source.text).toContain('The watch rota');
+    const vandal = await writeText(alice, 'document', '/wiki/moderators-guild/handbook', 'vandal');
+    expect(vandal.status, vandal.text).not.toBe(200);
+    expect(vandal.text, vandal.text).toContain('read-only here');
+    record.push(
+      `38 green: "${saved.text}" · "${refused.text}" · "${readIt.text.slice(0, 70)}" · CMS tree ${tree.status}, read ${source.status}, write ${vandal.status} "${vandal.text.slice(0, 120)}"`,
+    );
+  }, 180_000);
+
+  // ── W11 — the locality tree under /address ─────────────────────────────
+
+  it('step 38a [instant · player] — `office list` shows the Surveyor General, appointed by the Prime Minister; the PM seats Dana', async () => {
+    pat = await reopen(pat, handles.pat!, GUILD_HALL);
+    dana = await reopen(dana, handles.dana!, GUILD_HALL);
+    alice = await reopen(alice, handles.alice!, GUILD_HALL);
+    const offices = await say(carol, 'office list');
+    expectOk(offices.r);
+    expect(offices.text, offices.text).toContain('Surveyor General [executive/established] — vacant · duties with the Prime Minister');
+    // Dana holds the Minister of Engineering's seat since 25a; a second office is no bar.
+    const seated = await say(pat, `office assign @${dana.playerId} surveyor-general`);
+    expectOk(seated.r);
+    expect(seated.text, seated.text).toMatch(/is now the Surveyor General, appointed by the Prime Minister\./);
+    const after = await say(carol, 'office list');
+    expect(after.text, after.text).toMatch(new RegExp(`Surveyor General \\[executive/established\\] — ${handles.dana!}`, 'i'));
+    expect(after.text, after.text).toMatch(new RegExp(`Minister of Engineering \\[executive/established\\] — ${handles.dana!}`, 'i'));
+    record.push(`38a green: "${offices.text.slice(0, 140)}…" · "${seated.text}" · "${after.text.slice(0, 140)}…"`);
+  }, 120_000);
+
+  it('step 38b [instant · player] — Dana adds /address/saxonberg/b-street in the CMS; `government` in the guild hall names it; Alice is refused naming the Surveyor General', async () => {
+    // Before: the guild hall's address (`saxonberg/b-street`) is Saxonberg's — no local law, nothing named.
+    const before = await say(alice, 'government');
+    expect(before.text, before.text).not.toContain('B Street');
+
+    // The CMS shows the tree as a tree: /address, then Saxonberg beneath it.
+    const root = await cmsGet(dana, '/api/cms/tree', { backend: 'content', path: '/address' });
+    expect(root.status, root.text.slice(0, 300)).toBe(200);
+    expect(root.text, root.text.slice(0, 600)).toContain('/address/saxonberg');
+    expect(root.text, root.text.slice(0, 600)).toContain('/address/market-street');
+
+    const added = await writeText(dana, 'content', B_STREET, B_STREET_ROW, 'yaml');
+    expect(added.status, added.text).toBe(200);
+    const under = await cmsGet(dana, '/api/cms/tree', { backend: 'content', path: '/address/saxonberg' });
+    expect(under.status, under.text.slice(0, 300)).toBe(200);
+    expect(under.text, under.text.slice(0, 600)).toContain(B_STREET);
+
+    // ⚠ `government` names a locality on its Local law line alone (D61): B Street's own rate.
+    const set = await say(pat, 'treasury set banking.salesTaxRate 0.06 --at saxonberg/b-street');
+    expect(set.text, `${set.text} ${JSON.stringify(set.r.notes).slice(0, 600)}`).toContain(
+      "B Street's sales tax is now 6% (the realm's is 8%; the Compact allows 0–15%). On the record.",
+    );
+    expectOk(set.r);
+    const named = await say(alice, 'government');
+    expect(named.text, named.text).toContain("Local law here: sales tax 6% (B Street) — the realm's is 8%.");
+
+    // Alice holds no seat over the tree: the same edit is refused, naming the seat that holds it.
+    const refused = await writeText(alice, 'content', B_STREET, `${B_STREET_ROW}  _radiusM: 400\n`, 'yaml');
+    expect(refused.status, refused.text).toBe(403);
+    expect(refused.text, refused.text).toContain('the Surveyor General');
+    record.push(
+      `38b green: tree /address ${root.status} · Dana added ${added.status} · "${set.text}" · government "${named.text.slice(0, 200)}" · Alice ${refused.status} "${refused.text.slice(0, 200)}"`,
+    );
+  }, 180_000);
+
+  it('step 38c [short · player] — at night on Market Street the lampposts read burning: the locality settles its lighting from /address/market-street', async () => {
+    const t0 = Date.now();
+    await advanceToHour(22);
+    const took = Math.round((Date.now() - t0) / 1000);
+    carol = await reopen(carol, handles.carol!, CORNER);
+    const look = await say(carol, 'look');
+    expect(look.text, look.text).not.toMatch(/pitch dark|too dark to see/i);
+    const lamps = await say(carol, 'look lampposts');
+    expectOk(lamps.r);
+    expect(lamps.text, lamps.text).toContain('The lamps are burning');
+    record.push(`38c green (advance to 22:00 took ${took} s): "…${lamps.text.slice(-90)}"`);
+  }, 900_000);
+
+  // ── Everything, back ───────────────────────────────────────────────────
+
+  it("step 39 [instant · player] — the CMS browses every new path: each shown to its readers, a stranger's read refused where it is private", async () => {
+    const CASE = `/compact/court/cases/${caseN}`;
+    const HIRE = `${GUILD}/hires/${bobApplication}`;
+    // [what, reader, backend, the path browsed, a child it must show]
+    const BROWSE: ReadonlyArray<[string, Session, 'document' | 'content', string, string]> = [
+      ['~/groups', alice, 'document', `${homes.alice}/groups`, `${homes.alice}/groups/stargazers`],
+      ['the guild', wren, 'document', GUILD, ROLL],
+      ['the court', pat, 'document', '/compact/court', CASE],
+      ['the show', pat, 'document', '/compact/executive/show', '/compact/executive/show/polls/1'],
+      ["Veshko's marks", alice, 'content', '/corpo/veshko/brands', '/corpo/veshko/brands/volk'],
+      ["the members' board's gigs", bob, 'document', `${MEMBERS_BOARD}/gigs`, `${MEMBERS_BOARD}/gigs/1`],
+      ["Market Street's local value", pat, 'document', '/address/market-street', '/address/market-street/banking.salesTaxRate'],
+      ["the guild's wiki", carol, 'document', '/wiki/moderators-guild', '/wiki/moderators-guild/handbook'],
+    ];
+    const seen: string[] = [];
+    for (const [what, reader, backend, path, child] of BROWSE) {
+      const tree = await cmsGet(reader, '/api/cms/tree', { backend, path });
+      expect(tree.status, `${what}: ${tree.text.slice(0, 300)}`).toBe(200);
+      expect(tree.text, `${what}: ${tree.text.slice(0, 600)}`).toContain(child);
+      // A stranger's browse of the same path, recorded (a folder's name is never private; its documents may be).
+      const stranger = reader === carol ? dana : carol;
+      const theirs = await cmsGet(stranger, '/api/cms/tree', { backend, path });
+      seen.push(`${what} ${tree.status} (a stranger ${theirs.status}, ${theirs.text.includes(child) ? 'listed' : 'not listed'})`);
+    }
+    // The private ones, refused to a stranger's read (steps 16 and 26 proved each first).
+    const hire = await read(carol, 'document', HIRE);
+    expect(hire.status, hire.text).not.toBe(200);
+    const theCase = await read(bob, 'document', CASE);
+    expect(theCase.status, theCase.text).not.toBe(200);
+    const home = await read(carol, 'document', `${homes.alice}/groups/stargazers`);
+    expect(home.status, home.text).not.toBe(200);
+    record.push(`39 green: ${seen.join(' · ')} · refused: hire ${hire.status}, case ${theCase.status}, Alice's group ${home.status}`);
+  }, 300_000);
+
+  it('step 40 [short · player] — the world restarts; everything reads back, and the boot log shows any dropped stale indexes', async () => {
+    expect(isOwnedTestWorld(), 'step 40 restarts the world: boot it with WIRE_BOOT=1').toBe(true);
+    const CASE = `/compact/court/cases/${caseN}`;
+    const HIRE = `${GUILD}/hires/${bobApplication}`;
+    // The reads that must come back word for word.
+    const SAME: ReadonlyArray<[() => Session, string]> = [
+      [() => alice, 'group list'],
+      [() => bob, 'group list'],
+      [() => alice, `group show ${ROLL}`],
+      [() => wren, 'office list --in moderators'],
+      [() => bob, 'office list'],
+    ];
+    const before = new Map<string, string>();
+    for (const [who, line] of SAME) before.set(`${who().handle}: ${line}`, (await say(who(), line)).text);
+    const caseBefore = await read(pat, 'document', CASE);
+    const juryBefore = await read(pat, 'document', `${CASE}/jury`);
+    const hireBefore = await read(bob, 'document', HIRE);
+
+    overlay?.close();
+    overlay = undefined;
+    for (const s of [alice, bob, carol, wren, wrenAlt, pat, dana]) if (s?.isOpen()) s.close();
+    const stop = await restartWorld();
+    expect(stop?.killed ?? false, 'the world saved before it stopped').toBe(false);
+
+    alice = await reopen(undefined, handles.alice!, PLAZA);
+    bob = await reopen(undefined, handles.bob!, PLAZA);
+    carol = await reopen(undefined, handles.carol!, CORNER);
+    wren = await reopen(undefined, handles.wren!, PLAZA, { characters: 2, character: 0 });
+    pat = await reopen(undefined, handles.pat!, PLAZA);
+    dana = await reopen(undefined, handles.dana!, GUILD_HALL);
+
+    // `cd` lands home.
+    const cd = await say(alice, 'cd');
+    expect(cd.text, cd.text).toContain(`You are in ${homes.alice}/ (your home).`);
+    // The two stargazers groups, the roll with Alice and Bob, the Guild Clerk, the Speaker and the Surveyor General.
+    for (const [who, line] of SAME) {
+      const key = `${who().handle}: ${line}`;
+      const after = (await say(who(), line)).text;
+      expect(after, `\`${key}\` after the restart\n  before: ${before.get(key)}\n  after:  ${after}`).toBe(before.get(key));
+    }
+    const roll = before.get(`${alice.handle}: group show ${ROLL}`)!.toLowerCase();
+    expect(roll, roll).toContain(handles.alice!.toLowerCase());
+    expect(roll, roll).toContain(handles.bob!.toLowerCase());
+    const offices = before.get(`${bob.handle}: office list`)!;
+    expect(offices.toLowerCase(), offices).toMatch(new RegExp(`speaker of the capital house \\[legislative/constituted\\] — ${handles.alice!.toLowerCase()}`));
+    expect(offices, offices).toMatch(new RegExp(`Surveyor General \\[executive/established\\] — ${handles.dana!}`, 'i'));
+    expect(before.get(`${wren.handle}: office list --in moderators`)!, 'the Guild Clerk').not.toContain('Guild Clerk (appointed by the Guild Master) — vacant');
+    // The subject's readers: Bob (the group) reads it; Carol is told there is none.
+    const bobs = await say(bob, 'forum stargazers');
+    expect(reasonOf(bobs.r), bobs.text).toBeNull();
+    expect((await say(carol, 'forum stargazers')).text).toContain('There is no subject called stargazers.');
+    // Bob's hire, case 1 and its jury.
+    const hire = await read(bob, 'document', HIRE);
+    expect(hire.status, hire.text.slice(0, 300)).toBe(200);
+    expect(hire.data).toEqual(hireBefore.data);
+    const theCase = await read(pat, 'document', CASE);
+    expect(theCase.status, theCase.text.slice(0, 300)).toBe(200);
+    expect(theCase.data.state).toBe(caseBefore.data.state);
+    const jury = await read(pat, 'document', `${CASE}/jury`);
+    expect(jury.data.question, JSON.stringify(jury.data).slice(0, 300)).toBe(juryBefore.data.question);
+    // The show poll's totals.
+    const polls = await say(bob, 'poll');
+    expect(polls.text, polls.text).toContain('The show — poll 1: "What should we build next week?" harbor 0 · mill 1 · bridge 0');
+    // Gig 1, claimed by Bob.
+    const gig = storedRows('contracts', { boardPath: MEMBERS_BOARD, n: 1 });
+    expect(gig[0]?.state, JSON.stringify(gig).slice(0, 300)).toBe('claimed');
+    expect(String(gig[0]!.claimant)).toBe(`${AVATAR}${bob.playerId}`);
+    // Market Street's 5%; B Street's locality and its 6%.
+    expect((await say(carol, 'government')).text).toContain("Local law here: sales tax 5% (Market Street) — the realm's is 8%.");
+    const bStreet = await say(dana, 'government');
+    expect(bStreet.text, bStreet.text).toContain("Local law here: sales tax 6% (B Street) — the realm's is 8%.");
+    const under = await cmsGet(dana, '/api/cms/tree', { backend: 'content', path: '/address/saxonberg' });
+    expect(under.text, under.text.slice(0, 600)).toContain(B_STREET);
+    // The handbook's revision.
+    const handbook = await say(carol, 'wiki /wiki/moderators-guild/handbook');
+    expect(handbook.text, handbook.text).toContain(`The Moderators' Handbook (${HANDBOOK}, rev 2)`);
+    // The boot log: every stale index the schema no longer declares, dropped and said so — none failed.
+    const log = serverLog();
+    expect(log.length, 'the restarted world has a log').toBeGreaterThan(0);
+    const dropped = log.split('\n').filter((l) => /PersistenceManager: dropped (index|retired collection)/.test(l));
+    expect(log, 'a stale index the boot could not drop').not.toMatch(/PersistenceManager: could not drop index/);
+    record.push(
+      `40 green: stopped in ${stop ? Math.round(stop.exitedMs / 1000) : '?'} s · ${SAME.length} reads the same · hire, case ${String(theCase.data.state)}, jury, poll, gig 1, 5% and 6%, B Street, rev 2 · the boot dropped ${dropped.length} stale index(es)${dropped.length ? `: ${dropped.join(' | ')}` : ''}`,
+    );
+  }, 2_400_000);
 });

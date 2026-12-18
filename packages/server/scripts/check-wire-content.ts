@@ -151,7 +151,9 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 139 (paths W11, 2026-12-18; test-only, auto-approved): W11's drive steps
 // sit in their own file (paths-w11.dirty) beside W9's, for the same reason;
 // the lead's fold takes both back into paths.dirty (then 137).
-export const WIRE_CONTENT_CEILING = 139;
+// → 137 (paths fold, 2026-12-18; test-only): W9's, W10's and W11's steps
+// folded into paths.dirty and the three side files removed — measured.
+export const WIRE_CONTENT_CEILING = 137;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
