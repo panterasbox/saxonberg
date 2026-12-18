@@ -154,7 +154,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
       plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
       writes: [{ to: 'worker', trait: 'patience', valence: -1 }],
     });
-    const DAVE = '/world/lounge/agent/dave';
+    const DAVE = '/test/agent/dave';
     const dave = makeStuffAtPath(() => new OnePerson(), DAVE);
     await asAct('cmd-walk', dave, () => dave.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
     await settle();
@@ -169,7 +169,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
     });
     // An Extra: a clone of its row with no identity of its own — the
     // name it answers to is the row every other copy answers to as well.
-    const porter = makeStuffAtPath(() => new Person(), '/world/lounge/agent/porter');
+    const porter = makeStuffAtPath(() => new Person(), '/test/agent/porter');
     expect(porter.getDurableHandle()).toBeNull();
     await asAct('cmd-walk', porter, () => porter.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
     await settle();
