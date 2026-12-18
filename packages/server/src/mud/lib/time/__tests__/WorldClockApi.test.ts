@@ -54,6 +54,15 @@ describe('WorldClockApi advance + scale (AC1)', () => {
     expect(WorldClockApi.getNow().rawValue()).toBe(D + 24);
   });
 
+  it('never reads before its anchor when the host clock steps back (a fresh world never goes negative)', () => {
+    real = 5000;
+    WorldClockApi.setScale(D); // re-anchors at real 5000, game 5·D
+    real = 3400; // the wall clock steps back 1.6 s (a VM's time sync)
+    expect(WorldClockApi.getNow().rawValue()).toBe(5 * D);
+    real = 6000;
+    expect(WorldClockApi.getNow().rawValue()).toBe(6 * D);
+  });
+
   it('rejects a non-positive scale', () => {
     expect(() => WorldClockApi.setScale(0)).toThrow();
     expect(() => WorldClockApi.setScale(-5)).toThrow();
