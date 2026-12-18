@@ -1145,3 +1145,69 @@ missed.
 ## Drive record
 
 *(appended at build time)*
+
+### Drive record — Stage 1 (steps 1–21)
+
+**2026-12-17**, `packages/wire/tests/paths.dirty.wire.test.ts` at **5da188fe6b**, a fresh world (`reset:db`, owned
+boot on `WIRE_PORT=2023` with `WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash`), torn down by the runner.
+**21/21 green.** Wall: boot ≈ 2.5 min, steps 61 s, the whole run 3 min 37 s (an earlier boot, under load 15, took ≈ 5 min).
+
+| step | result | what it read |
+|---|---|---|
+| 1 | green | `cd` → *You are in /home/<k>/ (your home).*; `pwd` names the home |
+| 2 | green | `cd $HOME` lands home; `cd ~/scripts` → *You are in /home/<k>/scripts/.* (after Alice saves a script in the CMS — a fresh player has no scripts folder) |
+| 3 | green | *You made the subject ~/diary. It is private, like your home.*; `bill draft` at `~/bills/a-test`; `ls ~` lists both |
+| 4 | green | CMS `/lib` source listing in 11 ms; `form=yaml` on a document → 400 *the YAML form is a content row's…* |
+| 5 | green | `authoring_events` on Alice's draft name `/platform/agent/Avatar/<k>`, never the shared lineage |
+| 6 | green | the wand reads *A crooked beaded rod…*; the bank is the document `/system/arcana/descriptor-banks/wand` |
+| 7 | green | the Studio lists 585 blueprints |
+| 8 | green | the transcript's four W3 lines, word for word |
+| 9 | green | Bob reads the subject (after Alice's `forum on stargazers` — a fresh subject has no board); Carol: *There is no subject called stargazers.* |
+| 10 | green | Bob's own `~/groups/stargazers — you hold it` beside Alice's by full path — *a member* |
+| 11 | green | Wren (staged as the guild's caretaker, the Clerk of the Courts — no tool seats a body's seat) adds Alice; the house counts 0 → 1 |
+| 12 | green | *You do not hold the pen at /guild/moderators/members.* · *A group has no owner role: it is held by whoever holds /guild/moderators/members.* |
+| 13 | green | Carol: *The roll at /guild/moderators/members is private to its readers and its members.*; Alice reads it |
+| 14 | green | *Your application 1 to the Moderators' Guild is filed.* (the guild's own number) |
+| 15 | green | Bob withdraws 1; two sockets fire `job apply 1` together → one filed (2), the other answers `ok` with no filing |
+| 16 | green | Wren: * 2. <bob> — member — waiting*; Carol's CMS read of `/guild/moderators/hires/2` → 403; Bob and Wren read it |
+| 17 | green | *…is now a member of the Moderators' Guild. Their application is closed.*; the roll lists Alice and Bob; the house 1 → 2 |
+| 18 | green | `apps install calendar` → *calendar names more than one app: /platform/apps/calendar, /world/paths-fixture/apps/calendar. Give the path.*; the path installs Almanac |
+| 19 | green | the install log: *paths-archetype-clash: archetype "hospitality" is already shipped by trade-hospitality — refused.*; the world booted without the pack |
+| 20 | green | *You fit the parts together into a felling axe .* (#207) |
+| 21 | green | the Volk neon reads as before; `/corpo/veshko/brands/volk` reads for Veshko's committee (staged); Alice's read and edit → 403 |
+
+**Substitutions.** Step 2 reads `$HOME` (`var` has no read-one form; `var HOME` answers *unknown subcommand*). Step 11
+stages Wren as the caretaker (the Guild Master's pen while the seat is vacant). Step 18 uses the Calendar's word for
+`clock` (no shipped app is called `clock`). Step 19 is read off the install log, since a refused pack boots without it.
+
+**The harness switch** (steps 18–19): `WIRE_EXTRA_PACKS=<dir>,…` boots fixture packs from
+`packages/wire/fixtures/packs/` through a deployment manifest written under `.wire/deployment` (the installer's own
+`SAXONBERG_DEPLOYMENT_ROOT` door); test-only, no server code. `serverLog()` joins the harness for the install line.
+`lint:wire-content` ceiling 135 → 136 (test-only: step 21 names the lounge and `/corpo/veshko`).
+
+**B2 — each checkpoint can fail.** Flipped once on a kept world, each went red: 1 (`(your home)` → `(your house)`),
+9 (Carol's line negated), 12 (`group-no-pen` → `group-exists`), 15 (one filing → two; red on the filed count),
+19 (`trade-hospitality` → `trade-cooking`), 21 (Alice's edit expected to save). Steps 2, 3, 5, 10 and 16 went red
+with them as dependents.
+
+**Defects found and fixed**
+- A fresh world installed NOTHING: every pack failed `readKept: group is not a kept kind`. The requires phase files
+  a pack's groups before its own plan writes the `group` declaration (W3) → `8db63850d5` (the kinds a pack declares
+  stand before its requires phase).
+- `group make stargazers` was refused to its own maker (*You do not hold the pen at ~/groups/stargazers.*): the pen
+  was read from parcel title alone, which has no rung inside your own home → `21094d7e4a` (`DocumentApi.mayWrite`).
+- `audience-writes.dirty.wire.test.ts` no longer parsed (W3's `~/groups` title broke its quotes) → `13d23a9bc9`.
+- (Before the drive) `SubjectCatalogue.test` followed W0/W3: the suite's people were not avatars → `5f25f23b27`.
+
+**Product gaps and transcript differences (reported, not built)**
+- Step 16's CMS refusal says *you do not hold /guild/moderators/hires/2, and it is not public* — the store's line for
+  every path — not the transcript's *You may not read /guild/moderators/hires/4.*
+- *The guild master will read it.* (the reviewer's words, unchanged by this build) vs the transcript's *The Guild
+  Master*; `ls` prints folders without the transcript's trailing `/`; the transcript's `var HOME` is no verb form.
+- Step 15: two `job apply` from one person's two sockets share one interview — the questions arrive once, each
+  socket's command ends `ok`, and only one says it filed; an answer sent on the SECOND socket left both filings
+  waiting forever (outside this build: prompt routing is unchanged on this branch). The one-tick race itself is the
+  unit test's (W2).
+- `/corpo/<firm>` is private, so a stranger can no longer read a mark in the CMS (it was a public commons row before
+  W5) — consistent with *readable or refused by the path's readers*; flagged in case the marks should be public.
+- `fit felling-axe` prints *felling axe .* (a stray space before the period).
