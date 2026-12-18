@@ -104,7 +104,8 @@ export interface GigSpec {
 /** A refusal is a value with a prose-ready reason (the verb renders it). */
 export type ContractRefusal = { ok: false; reason: string };
 
-export type PostGigResult = { ok: true; contractId: string } | ContractRefusal;
+/** A posted gig: its contract and its number on its board (`<board>/gigs/<n>`, paths D11). */
+export type PostGigResult = { ok: true; contractId: string; n: number } | ContractRefusal;
 export type ClaimResult = { ok: true } | ContractRefusal;
 export type AbandonResult = { ok: true } | ContractRefusal;
 export type FulfillResult = { ok: true } | ContractRefusal;

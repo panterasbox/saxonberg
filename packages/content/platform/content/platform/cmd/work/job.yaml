@@ -19,11 +19,11 @@ help: |
   and the escrow locks at claim. A claim lapses back to open if it sits
   too long, so squatting can't block a board.
 
-  `job claim <id>` takes an exclusive gig; `job fulfill [id]` logs the
-  delivery at the drop; `job complete [id]` turns work in at the board —
+  `job claim <#>` takes an exclusive gig; `job fulfill [#]` logs the
+  delivery at the drop; `job complete [#]` turns work in at the board —
   the engine checks the state of the world right then (or your sealed
   `job fulfill` record), and pays out of escrow on the spot.
-  `job abandon [id]` walks away: the escrow reverts, and the issuer
+  `job abandon [#]` walks away: the escrow reverts, and the issuer
   remembers.
 
   `job --origin here` asks a different question: not what hangs on this
@@ -32,8 +32,10 @@ help: |
   cost, and you cannot solve your own: you need somebody else's cargo
   going the other way.
 
-  The board is the one in reach; name another with `on <board>` (`job
-  claim 3fa on the depot board`).
+  Each gig has its board's own number — `job claim 3`. The board is the
+  one in reach; name another with `on <board>` (`job claim 3 on the depot
+  board`). A board may be kept for the members of one group, and may take
+  a posting fee for its holder.
 
   `job ads`, `job ad`, `job apply`, `job application`, `job withdraw` and
   `job quit` are the worker's side of hiring. `job ads` lists what you can
@@ -124,7 +126,7 @@ subcommands:
       - cmd: job post deliver crate to the depot for 30 --from "the brewing floor"
         note: Name where the goods are collected, so a hauler can find the backhaul
     args:
-      # ⚠ The condition is a PHRASE, greedy up to `for`, parsed by the
+      # ⚠ The condition is a PHRASE, greedy up to the first `for`, parsed by the
       # controller against the closed template vocabulary. It is not a
       # flag and not a subcommand: `post` is the lifecycle axis (beside
       # `claim`/`complete`/`abandon`) and the condition is what the work
@@ -134,10 +136,14 @@ subcommands:
         required: true
         greedy: true
       # A string, coerced in the controller (the tip/pay amount precedent
-      # — positional args don't coerce type:number).
+      # — positional args don't coerce type:number). ⭐ A phrase (#221): the
+      # condition stops at the first `for`, so `watch the hall for 2 hours
+      # for 10` arrives here as `2 hours for 10`; the controller takes the
+      # reward after the LAST `for` and hands the rest back to the condition.
       - name: reward
         type: string
         required: true
+        greedy: true
         prepositions: [for]
       - name: board
         type: object
@@ -224,8 +230,9 @@ subcommands:
       record survives whatever happens to the goods afterward — the recipient
       taking the crate inside is the point of delivering it.
 
-      Bare `job fulfill` resolves your single active claim; name an id when you
-      hold several (or for an open bounty).
+      Bare `job fulfill` resolves your single active claim; name its number
+      on its board when you hold several. An open bounty you have not claimed
+      is turned in at its board with `job complete <#>`.
     examples:
     - cmd: job fulfill
       note: Log your active gig's delivery at the destination

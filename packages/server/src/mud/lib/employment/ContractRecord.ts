@@ -89,6 +89,8 @@ export class ContractRecord extends Document {
     owedMinor: { persistent: true },
     owedStampS: { persistent: true },
     lapsesOwed: { persistent: true },
+    n: { persistent: true },
+    path: { persistent: true },
   };
 
   /**
@@ -148,6 +150,14 @@ export class ContractRecord extends Document {
   state: ContractState = "open";
   /** The board this gig is posted to (its fixture's `templatePath`). */
   boardPath = "";
+  /**
+   * ⭐ A gig's number on its board, and its paper's path —
+   * `<board>/gigs/<n>` (paths D11). Absent on every other row (a loan, a
+   * note). A claim that lapses reopens under the same number: the number
+   * is the paper's path, never the row's state.
+   */
+  n?: number;
+  path?: string;
   /**
    * ⭐ Where the work STARTS — the durable `templatePath` of the place the
    * goods are collected from. `""` when the posting names none.

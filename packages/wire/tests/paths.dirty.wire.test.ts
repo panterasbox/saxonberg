@@ -30,6 +30,13 @@
  *   `--in cases/1`, and no ballot anywhere in the tree; a bill's vote under
  *   the bill; the show's poll 1 under /compact/executive/show, listed with
  *   its owner; `--in nowhere` refused; the show held by the Office.
+ * - **W8, steps 31–34** — the members' board seen in the members' room by
+ *   day and at night; Alice posts `watch the members room for 2 hours for
+ *   10` and it binds as gig 1 at …/members-board/gigs/1 (#221); Carol, not
+ *   a member, is told what the board is for and nothing more; Bob, a
+ *   member, claims gig 1 and the reward is held; a posting fee (staged)
+ *   goes to the board's holder, and a board whose holder cannot be paid
+ *   refuses the post.
  *
  * Cast: Alice, Bob and Carol (new players); Wren STAGED AS THE GUILD MASTER
  * (since W6: a wizard tool, `forceDocument`, files the seating on the guild
@@ -67,6 +74,9 @@ import {
   forceDocument,
   stageStanding,
   advanceWorldClock,
+  advanceToHour,
+  stage,
+  fundedAccount,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
@@ -329,7 +339,7 @@ async function guildCount(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-suite('paths — the blocking drive (steps 1–30a, 17a–b)', () => {
+suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
   beforeAll(async () => {
     for (const who of ['alice', 'bob', 'carol', 'wren', 'pat', 'dana']) handles[who] = uniqueHandle(`paths-${who}`);
     alice = await Session.open(handles.alice!, { startLocation: PLAZA });
@@ -1054,5 +1064,107 @@ suite('paths — the blocking drive (steps 1–30a, 17a–b)', () => {
     // appropriation repeal (the studio has no appropriation in law).
     record.push(`30a green (what applies): show ${show.status} "${String(show.data.title)}" · Carol "${refused.text}" · --in "${elsewhere.text}"`);
   }, 60_000);
+
+  // ── W8 — gigs under their board ───────────────────────────────────────
+
+  const MEMBERS_ROOM = '/world/saxonberg/guild-hall/place/members-room';
+  const MEMBERS_BOARD = '/world/saxonberg/guild-hall/thing/members-board';
+  const TESTBED_BOARD = '/world/testbed/thing/job-board';
+  const MEMBERS_ONLY = "The members' board is for members of the Moderators' Guild.";
+
+  it("step 31 [instant · player] — Alice in the members' room by day and at night: the members' board is seen in the room's light", async () => {
+    // Money for her posting first (a login elsewhere re-homes her).
+    await fundedAccount(handles.alice!, 40, 'paths drive step 32');
+    const seen: string[] = [];
+    for (const hour of [12, 22]) {
+      await advanceToHour(hour);
+      alice.close();
+      alice = await Session.open(handles.alice!, { startLocation: MEMBERS_ROOM });
+      const look = await say(alice, 'look');
+      expect(look.text, `at ${hour}:00 — ${look.text}`).toMatch(/members' board/i);
+      expect(look.text, `at ${hour}:00 — ${look.text}`).not.toMatch(/pitch dark|too dark to see/i);
+      seen.push(`${hour}:00 "${look.text.slice(0, 160)}"`);
+    }
+    record.push(`31 green: ${seen.join(' · ')}`);
+  }, 300_000);
+
+  it("step 32 [instant · player] — Alice: `job post watch the members room for 2 hours for 10` binds as gig 1 on the members' board (#221)", async () => {
+    const posted = await say(alice, 'job post watch the members room for 2 hours for 10');
+    expectOk(posted.r);
+    expect(posted.text, posted.text).toContain(
+      "Posted gig 1 on the members' board: watch the members room for 2 hours, for 10 zorkmids (held in escrow once it is claimed).",
+    );
+    const paper = storedRows('documents', { path: `${MEMBERS_BOARD}/gigs/1` });
+    expect(paper, JSON.stringify(paper).slice(0, 300)).toHaveLength(1);
+    const data = (paper[0]!.data ?? {}) as Record<string, unknown>;
+    expect(paper[0]!.kind).toBe('gig');
+    expect(data.state).toBe('open');
+    const row = storedRows('contracts', { boardPath: MEMBERS_BOARD, n: 1 });
+    expect(row, JSON.stringify(row).slice(0, 300)).toHaveLength(1);
+    expect(row[0]!.path).toBe(`${MEMBERS_BOARD}/gigs/1`);
+    expect((row[0]!.clause as { condition?: { gameHours?: number } }).condition?.gameHours).toBe(2);
+    record.push(`32 green: "${posted.text}" · paper ${String(paper[0]!.path)} (${String(data.state)})`);
+  }, 120_000);
+
+  it("step 33 [instant · player] — Carol, not a member, in the room: `job` and `job claim 1` refused (what the board is for); Bob, a member: `job claim 1` succeeds and the reward is held", async () => {
+    carol.close();
+    carol = await Session.open(handles.carol!, { startLocation: MEMBERS_ROOM });
+    const browse = await say(carol, 'job');
+    expect(reasonOf(browse.r), browse.text).toBe('job-board-members-only');
+    expect(browse.text, browse.text).toContain(MEMBERS_ONLY);
+    expect(browse.text, browse.text).not.toMatch(/watch the members room/);
+    const claim = await say(carol, 'job claim 1');
+    expect(reasonOf(claim.r), claim.text).toBe('job-board-members-only');
+    expect(claim.text, claim.text).toContain(MEMBERS_ONLY);
+    // Bob quit the guild at 17b: the Guild Master puts him back on the roll.
+    expectOk((await say(wren, `group add ${ROLL} ${handles.bob}`)).r);
+    bob.close();
+    bob = await Session.open(handles.bob!, { startLocation: MEMBERS_ROOM });
+    const listed = await say(bob, 'job');
+    expect(listed.text, listed.text).toMatch(/\[1\] watch/);
+    const taken = await say(bob, 'job claim 1');
+    expectOk(taken.r);
+    const row = storedRows('contracts', { boardPath: MEMBERS_BOARD, n: 1 });
+    expect(row[0]!.state).toBe('claimed');
+    expect(String(row[0]!.claimant)).toBe(`${AVATAR}${bob.playerId}`);
+    const held = storedRows('contract_events', { contractId: row[0]!.contractId, event: 'claimed' });
+    expect(String(held[0]?.txId ?? ''), JSON.stringify(held)).not.toBe('');
+    const paper = storedRows('documents', { path: `${MEMBERS_BOARD}/gigs/1` });
+    expect(((paper[0]!.data ?? {}) as Record<string, unknown>).state).toBe('claimed');
+    record.push(`33 green: Carol "${browse.text}" · "${claim.text}" · Bob "${taken.text}" (escrow tx ${String(held[0]?.txId)})`);
+  }, 180_000);
+
+  it("step 34 [staged · staged] — a board whose rules set a posting fee charges it to the board's holder; a board whose holder cannot be paid refuses the post", async () => {
+    // The members' board with a fee (staged): the guild holds the room it stands in.
+    await stage(MEMBERS_BOARD, 'setPostingFee', 2);
+    try {
+      const posted = await say(alice, 'job post watch the members room for 1 hours for 3');
+      expectOk(posted.r);
+      expect(posted.text, posted.text).toContain('Posted gig 2 on the members\' board');
+      expect(posted.text, posted.text).toContain('The board took its posting fee, 2 zorkmids.');
+      const row = storedRows('contracts', { boardPath: MEMBERS_BOARD, n: 2 });
+      const guild = storedRows('bank_accounts', { owner: GUILD });
+      expect(guild, JSON.stringify(guild).slice(0, 300)).toHaveLength(1);
+      const legs = storedRows('bank_ledger', {
+        fromAccount: `escrow:contract:${String(row[0]!.contractId)}`,
+        toAccount: guild[0]!.accountId,
+      });
+      expect(legs.map((l) => l.amount), JSON.stringify(legs).slice(0, 300)).toEqual([200]);
+      record.push(`34 green (fee): "${posted.text}" · ${legs.length} leg ${String(legs[0]?.amount)} to ${String(guild[0]!.accountId)}`);
+    } finally {
+      await stage(MEMBERS_BOARD, 'setPostingFee', 0);
+    }
+    // The testbed's board with a fee (staged): its place is a group's, which keeps no account.
+    await stage(TESTBED_BOARD, 'setPostingFee', 1);
+    try {
+      alice.close();
+      alice = await Session.open(handles.alice!, { startLocation: PLAZA });
+      const refused = await say(alice, 'job post watch here for 1 hours for 1');
+      expect(reasonOf(refused.r), refused.text).toBe('job-fee-no-payee');
+      record.push(`34 green (no payee): "${refused.text}"`);
+    } finally {
+      await stage(TESTBED_BOARD, 'setPostingFee', 0);
+    }
+  }, 180_000);
 
 });

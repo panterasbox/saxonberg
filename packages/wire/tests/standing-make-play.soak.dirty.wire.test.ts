@@ -155,9 +155,9 @@ suite('standing — Make and Play: the soak drive', () => {
       open.push(p, s);
       for (const kept of [true, false]) {
         const book = await hand(p, NOTEBOOK);
-        const before = new Set([...(await p.prose('job')).matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!));
+        const before = new Set([...(await p.prose('job')).matchAll(/\[(\d+)\]/g)].map((m) => m[1]!));
         expectOk(await p.cmd(`job post deliver #${book} to ${APPROACH} for 3`));
-        const id = [...(await p.prose('job')).matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!).find((i) => !before.has(i))!;
+        const id = [...(await p.prose('job')).matchAll(/\[(\d+)\]/g)].map((m) => m[1]!).find((i) => !before.has(i))!;
         expectOk(await p.cmd(`drop #${book}`));
         expectOk(await s.cmd(`job claim ${id}`));
         if (!kept) {

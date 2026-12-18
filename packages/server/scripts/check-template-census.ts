@@ -968,6 +968,9 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
  * until somebody decides which it is. Enumerate, never infer.
  */
 const IGNORED_PATH_FIELDS: readonly string[] = [
+  // ⭐ A job board's `audience` (paths W8, D12) names a GROUP by its path —
+  // a kept `group` document, never a row; the board brings nobody in.
+  'audience',
   // ⭐ A ticket window's `gates` (first-hour W4) NAME departure terminals,
   // which stand in their own rooms by `seatIn:`; the window brings none of
   // them into the world.

@@ -1,0 +1,6 @@
+# `job fulfill <#>` when the giver holds claims of that number on two
+# boards (paths D11; worded by the build, G10).
+facts:
+  n: text
+says: "You hold claims numbered {{ n }} on more than one board — turn each in at its own with `job complete {{ n }}`."
+topic: shell.error

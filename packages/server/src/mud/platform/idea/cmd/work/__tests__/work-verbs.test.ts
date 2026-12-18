@@ -55,6 +55,9 @@ import {
   teardownBankingHarness,
 } from "../../../../../lib/banking/__tests__/banking-test-harness";
 import { TestHarnessApi } from "../../../../../api/test-harness";
+import { GroupApi } from "../../../../../api/group";
+import { installKeptFake } from "../../../../../lib/document/__tests__/kept-fake";
+import { ParcelApi } from "../../../../../api/parcel";
 
 class Person extends SensorMixin(
   CommandGiverMixin(ContainerMixin(ContainableMixin(Idea))),
@@ -135,6 +138,8 @@ describe("work verbs", () => {
   beforeEach(async () => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // The gig's paper rides the kept transport (paths D11) — in memory here.
+    installKeptFake();
     muteScenes();
     // A mark needs the registry that keeps the chain of title.
     await makeStuffAtPath(
@@ -207,6 +212,12 @@ describe("work verbs", () => {
     return makeStuff(() => new JobFulfillController());
   }
 
+  /** A gig's number on its board (paths D11), by its contract id — what `claim`/`complete` take. */
+  const numbers = new Map<string, number>();
+  function gigNo(id: string): string {
+    return String(numbers.get(id) ?? "?");
+  }
+
   async function postGig(
     extra: Record<string, unknown> = {},
   ): Promise<string> {
@@ -223,7 +234,9 @@ describe("work verbs", () => {
       )),
     );
     const gigs = await ContractApi.openGigsOn(BOARD);
-    return gigs[gigs.length - 1]?.contractId ?? "";
+    const last = gigs[gigs.length - 1];
+    if (last) numbers.set(last.contractId, last.n ?? 0);
+    return last?.contractId ?? "";
   }
 
   it("post → browse: the gig lists on THIS board, not another", async () => {
@@ -319,7 +332,7 @@ describe("work verbs", () => {
     }
     const short = ctx(courier);
     await asGiver(courier, () =>
-      TestHarnessApi.actAs(short.commandGiver, () => job().execute({ subcommand: "complete", id: id.slice(0, 8) } as never, short)),
+      TestHarnessApi.actAs(short.commandGiver, () => job().execute({ subcommand: "complete", id: gigNo(id) } as never, short)),
     );
     expect(short.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "contract-refused" }),
@@ -331,7 +344,7 @@ describe("work verbs", () => {
     ContainmentApi.move(third as never, dest);
     const done = ctx(courier);
     await asGiver(courier, () =>
-      TestHarnessApi.actAs(done.commandGiver, () => job().execute({ subcommand: "complete", id: id.slice(0, 8) } as never, done)),
+      TestHarnessApi.actAs(done.commandGiver, () => job().execute({ subcommand: "complete", id: gigNo(id) } as never, done)),
     );
     expect(done.note).not.toHaveBeenCalled();
   });
@@ -429,7 +442,7 @@ describe("work verbs", () => {
     const id = await postGig();
     const claimCtx = ctx(courier);
     await asGiver(courier, () =>
-      TestHarnessApi.actAs(claimCtx.commandGiver, () => job().execute({ subcommand: "claim", id: id.slice(0, 8) } as never, claimCtx)),
+      TestHarnessApi.actAs(claimCtx.commandGiver, () => job().execute({ subcommand: "claim", id: gigNo(id) } as never, claimCtx)),
     );
     expect(claimCtx.note).not.toHaveBeenCalled();
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(2500);
@@ -457,7 +470,7 @@ describe("work verbs", () => {
   it("a second claim is refused through the verb path", async () => {
     const id = await postGig();
     await asGiver(courier, () =>
-      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id } as never, ctx$)))(ctx(courier)),
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id: gigNo(id) } as never, ctx$)))(ctx(courier)),
     );
     const rivalCtx = ctx(poster);
     // ⭐ A claimed job refuses the second claimant with its own row
@@ -465,7 +478,7 @@ describe("work verbs", () => {
     // lost claim throws `Refusal`, which the dispatcher words).
     await expect(
       asGiver(poster, () =>
-        TestHarnessApi.actAs(rivalCtx.commandGiver, () => job().execute({ subcommand: "claim", id } as never, rivalCtx)),
+        TestHarnessApi.actAs(rivalCtx.commandGiver, () => job().execute({ subcommand: "claim", id: gigNo(id) } as never, rivalCtx)),
       ),
     ).rejects.toMatchObject({ reason: "job-already-claimed" });
   });
@@ -473,7 +486,7 @@ describe("work verbs", () => {
   it("fulfill at the destination seals; abandon reverts + reopens", async () => {
     const id = await postGig();
     await asGiver(courier, () =>
-      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id } as never, ctx$)))(ctx(courier)),
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id: gigNo(id) } as never, ctx$)))(ctx(courier)),
     );
     ContainmentApi.move(crate, dest);
     ContainmentApi.move(courier, dest);
@@ -519,7 +532,7 @@ describe("work verbs", () => {
     const idB = await postGig();
     for (const id of [idA, idB]) {
       await asGiver(courier, () =>
-        ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id } as never, ctx$)))(ctx(courier)),
+        ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: "claim", id: gigNo(id) } as never, ctx$)))(ctx(courier)),
       );
     }
     const many = ctx(courier);
@@ -619,6 +632,7 @@ describe("work verbs", () => {
     expect(c.note).not.toHaveBeenCalled();
     const gigs = await ContractApi.openGigsOn(BOARD);
     const id = gigs[gigs.length - 1]!.contractId;
+    numbers.set(id, gigs[gigs.length - 1]!.n ?? 0);
     expect(gigs[gigs.length - 1]!.clause?.condition.item).toEqual({
       kind: "category",
       category: "gin",
@@ -630,7 +644,7 @@ describe("work verbs", () => {
     ContainmentApi.move(vesselOf(6) as never, dest);
     const done = ctx(courier);
     await asGiver(courier, () =>
-      TestHarnessApi.actAs(done.commandGiver, () => job().execute({ subcommand: "complete", id: id.slice(0, 8) } as never, done)),
+      TestHarnessApi.actAs(done.commandGiver, () => job().execute({ subcommand: "complete", id: gigNo(id) } as never, done)),
     );
     expect(done.note).not.toHaveBeenCalled();
   });
@@ -650,13 +664,14 @@ describe("work verbs", () => {
     );
     const gigs = await ContractApi.openGigsOn(BOARD);
     const id = gigs[gigs.length - 1]!.contractId;
+    numbers.set(id, gigs[gigs.length - 1]!.n ?? 0);
 
     // Two vessels, two litres each — four. Short is short.
     ContainmentApi.move(vesselOf(2) as never, dest);
     ContainmentApi.move(vesselOf(2) as never, dest);
     const short = ctx(courier);
     await asGiver(courier, () =>
-      TestHarnessApi.actAs(short.commandGiver, () => job().execute({ subcommand: "complete", id: id.slice(0, 8) } as never, short)),
+      TestHarnessApi.actAs(short.commandGiver, () => job().execute({ subcommand: "complete", id: gigNo(id) } as never, short)),
     );
     expect(short.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "contract-refused" }),
@@ -666,8 +681,99 @@ describe("work verbs", () => {
     ContainmentApi.move(vesselOf(2) as never, dest);
     const done = ctx(courier);
     await asGiver(courier, () =>
-      TestHarnessApi.actAs(done.commandGiver, () => job().execute({ subcommand: "complete", id: id.slice(0, 8) } as never, done)),
+      TestHarnessApi.actAs(done.commandGiver, () => job().execute({ subcommand: "complete", id: gigNo(id) } as never, done)),
     );
     expect(done.note).not.toHaveBeenCalled();
+  });
+
+  // ── paths W8 — gigs under their board; a board's rules; #221 ──────────
+
+  it("⭐ D11: each board numbers its own gigs — 1, then 2 — and `claim <#>` takes the board's number", async () => {
+    const first = await postGig();
+    const second = await postGig();
+    expect(gigNo(first)).toBe("1");
+    expect(gigNo(second)).toBe("2");
+    expect(sent.join("\n")).toContain("Posted gig 2 on");
+    const c = ctx(courier, { refuse: vi.fn() });
+    await asGiver(courier, () =>
+      TestHarnessApi.actAs(c.commandGiver, () => job().execute({ subcommand: "claim", id: "2" } as never, c)),
+    );
+    expect(c.note).not.toHaveBeenCalled();
+    expect((await asSystem(() => ContractApi.contractById(second)))?.claimant).toBe(COURIER);
+    const none = ctx(courier, { refuse: vi.fn() });
+    await asGiver(courier, () =>
+      TestHarnessApi.actAs(none.commandGiver, () => job().execute({ subcommand: "claim", id: "9" } as never, none)),
+    );
+    expect(none.refuse).toHaveBeenCalledWith(expect.objectContaining({ reason: "job-no-such-gig" }));
+  });
+
+  it("⭐ #221: `watch <place> for 2 hours for 10` binds — the reward is the phrase after the LAST `for`", async () => {
+    const c = ctx(poster);
+    await asGiver(poster, () =>
+      TestHarnessApi.actAs(c.commandGiver, () => job().execute(
+        // As the binder hands it over: the condition stops at the first `for`.
+        { subcommand: "post", condition: `watch ${DEST}`, reward: "2 hours for 10" } as never,
+        c,
+      )),
+    );
+    expect(c.note).not.toHaveBeenCalled();
+    const gigs = await ContractApi.openGigsOn(BOARD);
+    const gig = gigs[gigs.length - 1]!;
+    expect(gig.clause?.condition.template).toBe("watch");
+    expect(gig.clause?.condition.gameHours).toBe(2);
+    expect(gig.rewardMinor).toBe(BankingApi.money(10).minor);
+    expect(sent.join("\n")).toContain(`watch ${DEST} for 2 hours, for 10 zorkmids (held in escrow once it is claimed)`);
+  });
+
+  it("⭐ D12: a board kept for one group — a stranger sees what it is for, never its gigs, and may not post or claim; a member may", async () => {
+    const id = await postGig();
+    board.setAudience("/guild/test/members");
+    const members = new Set([POSTER]);
+    vi.spyOn(GroupApi, "isMember").mockImplementation(async (key) => members.has(key));
+    vi.spyOn(GroupApi, "nameOf").mockResolvedValue("the Test Guild");
+    for (const model of [
+      { subcommand: undefined },
+      { subcommand: "claim", id: gigNo(id) },
+      { subcommand: "post", condition: `deliver crate to ${DEST}`, reward: 5 },
+    ]) {
+      const c = ctx(courier, { refuse: vi.fn() });
+      sent = [];
+      await asGiver(courier, () =>
+        TestHarnessApi.actAs(c.commandGiver, () => job().execute(model as never, c)),
+      );
+      expect(c.refuse).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: "job-board-members-only", facts: expect.objectContaining({ group: "the Test Guild" }) }),
+      );
+      expect(sent.join("\n")).not.toContain("deliver crate");
+    }
+    // The logic holds the rule too — a claim that never passed the controller.
+    await expect(asGiver(courier, () => ContractApi.claim(id))).rejects.toMatchObject({ reason: "job-board-members-only" });
+    members.add(COURIER);
+    const ok = ctx(courier, { refuse: vi.fn() });
+    await asGiver(courier, () =>
+      TestHarnessApi.actAs(ok.commandGiver, () => job().execute({ subcommand: "claim", id: gigNo(id) } as never, ok)),
+    );
+    expect(ok.refuse).not.toHaveBeenCalled();
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("claimed");
+  });
+
+  it("⭐ D12: a posting fee goes to the board's holder — the title over the place it stands in; a holder with no account refuses the post", async () => {
+    board.setPostingFee(5);
+    const holderAcct = await asSystem(() => BankingApi.primaryAccountIdOf(COURIER));
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "player", templatePath: COURIER });
+    const posterAcct = (await asSystem(() => BankingApi.primaryAccountIdOf(POSTER)))!;
+    const balance = (acct: string): Promise<number> => asSystem(async () => BankingApi.balanceOf(acct).minor);
+    const before = await balance(posterAcct);
+    await postGig();
+    expect(await balance(holderAcct!)).toBe(BankingApi.money(5).minor);
+    expect(await balance(posterAcct)).toBe(before - BankingApi.money(5).minor);
+    expect(sent.join("\n")).toContain("The board took its posting fee");
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/world/test/groups/keepers" });
+    await expect(asGiver(poster, () => ContractApi.post({
+      boardPath: BOARD,
+      condition: { template: "delivery", item: { kind: "template", path: CRATE }, destinationPath: DEST },
+      rewardMinor: BankingApi.money(5).minor,
+      claimMode: "exclusive",
+    }))).rejects.toMatchObject({ reason: "job-fee-no-payee" });
   });
 });

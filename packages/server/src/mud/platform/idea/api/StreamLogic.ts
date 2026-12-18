@@ -2451,6 +2451,9 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
       if (!MixinApi.isContainer(room)) continue;
       for (const board of room.getContents()) {
         if (!(board instanceof JobBoard)) continue;
+        // ⭐ A board kept for one group shows its gigs to its members only
+        // (paths D12) — never on a public crawl.
+        if (board.getAudience() !== null) continue;
         const boardPath = board.getTemplatePath();
         if (!boardPath) continue;
         const boardName = (await TemplateApi.presentationOf(boardPath))?.definite() ?? board.getPresentation();

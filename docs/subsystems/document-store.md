@@ -188,6 +188,13 @@ it. A setting above it never reaches it (nearest setting wins).
   gate is the pen. Its roster shows to the path's readers and its own
   people. Replaces the `groups` collection.
 
+- **`gig`** at `<board>/gigs/<n>` (paths D11; [contract.md](./contract.md))
+  — a job board's posting, numbered per board: the work, the reward,
+  where it stands, and the `contract` it is the paper of (the `contracts`
+  row stays the money record). Re-filed by the contract logic whenever
+  the row changes state; on a board kept for one group, private to that
+  group. Goes with its row at the nightly reset (`wipedWithAccounts`).
+
 - **`bill`** at `<body>/bills/<n>` — `titled: { field: title
   }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
   fields `n`, `title`, `target`, `amends?`, `author` (an identity path,

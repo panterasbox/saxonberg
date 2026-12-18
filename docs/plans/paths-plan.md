@@ -733,6 +733,45 @@ reads its path instead.
   transcript's two lines name their owners).
 - **D33 — the crawl keys a poll by its parent.** Two parents now share *poll 1*: `StreamLogic`'s ticker matches a
   poll on the overlay by (jury, number, question) and keys it `court:<cases/n>` / `poll:<parent>:<n>`.
+- **D40 — W8: the board's holder is the PLACE's title holder (⚠ D12's premise was false).** D12 says the row lies under
+  its place's extent; no shipped row does (a thing's row is `<root>/thing/<name>`, the place's is
+  `<root>/place/<name>`, and both sit under the city's extent). *Choice:* `JobBoard.getHolder()` reads the title over
+  the place the board stands in (its container — the owner ruling literally: *a thing in a place is governed by that
+  place's title*); the saxonberg pack ALSO titles the members' board's row path to the guild, so the pen that edits the
+  rules (the row's) is the same holder. Deciding limb: requirements (owner ruling 1) + lens 7. ⚠ A second board with
+  rules needs the same title line until rows can lie under their place.
+- **D41 — W8: how the posting fee moves.** *"Posting charges the fee to the board's holder"* (drive 34) read with the
+  Costs table (*the posting fee goes to the board's holder*): the POSTER pays, the HOLDER receives. From the account
+  that funds the gig (a business's for `--business`), through the contract's own escrow — held, released to the
+  holder at once, both legs by `postTransaction` (`escrowHold`/`escrowRelease`; no new money door) — after a bounty's
+  stake is held, so a refused fee lets the stake go and nothing is posted. The holder is paid into: a player's primary
+  account (none → refused, the payout's no-silent-sign-up rule), a business's operating account, any other
+  organization's own (opened at the payer's bank on first need — *your first account opens where your first money
+  comes from*, the gig payout's rule). A group, an office or untitled ground cannot be paid: the post is refused
+  (`job-fee-no-payee`). An exclusive post's funds check counts the fee. Lens 6.
+- **D42 — W8: the transcript's *"(held in escrow)"* on an exclusive gig (⚠ product gap).** Escrow is unchanged
+  (requirements, D11): an exclusive gig's reward is held at CLAIM. The line reads *"… for 10 zorkmids (held in escrow
+  once it is claimed)"* for an exclusive gig and *"(held in escrow)"* for a bounty — lens 3a (the fiction cannot
+  betray itself) over the transcript's words; drive 32/33 assert the hold at Bob's claim.
+- **D43 — W8: #221 by a phrase reward.** The binder stops a phrase at the FIRST later preposition, so the view's
+  `reward` became a greedy phrase (`2 hours for 10`) and `JobPostController.lastFor` hands every `for` but the last
+  back to the condition. No binder change (nearest pattern: the condition phrase already parsed in the controller).
+- **D44 — W8: a gig is named by its board's number everywhere, and by its paper's path from anywhere.** The hex
+  contract-id prefix is gone (no shim). The browse shows `[n]`; the backhaul read (`job --origin`) adds *on <board>*
+  (its numbers are other boards'). `job fulfill <#>` matches the claims you hold (the drop has no board). ⚠ A gig's
+  paper path also names it (`job complete <board>/gigs/3`) — the haulage carter turns in at a drop whose board is not
+  the gig's, which a hex id did before; a path word, the build's own grammar. ⚠ Product gap: an open bounty you have
+  not claimed can no longer be `fulfill`ed by number (no board to number against) — it is turned in at its board with
+  `job complete <#>`.
+- **D45 — W8: who may not use a board is refused by the board, at the logic too.** `JobBoard.canUse` /
+  `useRefusal`; the controllers refuse bare `job`, `post` and `claim`; `ContractLogic` refuses post and claim (an NPC
+  never passes a controller), filters the backhaul read, and the public crawl skips a board with an audience. Complete,
+  abandon and fulfill are not gated — a member who leaves the guild may still finish or walk away from a claim.
+- **D46 — W8: the gig's paper.** Kind `gig` (`filed: kept`; keys `contract`, `state`); filed at post in the board's
+  turn (`papers`, a `SerialQueue` keyed by board — outer to the store's folder turn, never inside the contract's
+  section) and re-filed after every `claimRecord` flip; `n`/`path` on the contract row. Readers: on a board with an
+  audience, private to the group (`setReadersFor`, gate widened to `ContractLogic`). `wipedWithAccounts: true` — the
+  `contracts` collection is wiped nightly, so the paper goes with it.
 
 ---
 

@@ -141,6 +141,8 @@ function ctx() {
 function gig(litres: number) {
   return {
     contractId: 'abcdef1234567890',
+    n: 3,
+    path: '/world/test/thing/board/gigs/3',
     claimant: '',
     postedAt: 0,
     origin: SHOP,
@@ -207,7 +209,7 @@ describe('hauls — the gate leg and the bought order (eternal-city D15)', () =>
     // Delivered in the bench's room, on the bench, then turned in.
     expect(said).toContain(`journey to ${BAR}`);
     expect(said).toContain('put gin on bench');
-    expect(said.indexOf('job complete abcdef12')).toBeGreaterThan(said.indexOf('put gin on bench'));
+    expect(said.indexOf('job complete /world/test/thing/board/gigs/3')).toBeGreaterThan(said.indexOf('put gin on bench'));
     expect(rooms.get(BAR)!.contents.filter((t) => t.path === GIN)).toHaveLength(2);
     // And home again by the lounge's gate.
     expect(said).toContain('teleport court');
@@ -238,7 +240,7 @@ describe('hauls — the gate leg and the bought order (eternal-city D15)', () =>
     await brain.act(ctx());
     expect(said.some((c) => c.startsWith('journey'))).toBe(false);
     expect(said).toEqual(expect.arrayContaining([`walk to ${SHOP}`, `walk to ${COURT}`, 'teleport lounge', `walk to ${BAR}`]));
-    expect(said.indexOf('job complete abcdef12')).toBeGreaterThan(said.indexOf('put gin on bench'));
+    expect(said.indexOf('job complete /world/test/thing/board/gigs/3')).toBeGreaterThan(said.indexOf('put gin on bench'));
     expect(said.indexOf('put gin on bench')).toBeGreaterThan(-1);
     expect(world.carter.room.path).toBe(COURT);
   });

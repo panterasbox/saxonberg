@@ -278,7 +278,9 @@ async function cover(
         : `drop ${CommandLineApi.word(kw)}`,
     );
   }
-  await carter.forceCommand(`job complete ${gig.contractId.slice(0, 8)}`);
+  // ⭐ By its paper's path (paths D11) — the number is its board's, and the
+  // board it hangs on is usually not the one at the drop.
+  await carter.forceCommand(`job complete ${gig.path ?? ""}`);
 }
 
 /**

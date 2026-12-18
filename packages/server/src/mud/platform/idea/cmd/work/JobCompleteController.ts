@@ -1,5 +1,5 @@
 /**
- * JobCompleteController — `job complete [id]`: the redeem beat — payday at the board.
+ * JobCompleteController — `job complete [#]`: the redeem beat (the board's own number) — payday at the board.
  */
 
 import type { CommandContext } from "../../../../api/command";

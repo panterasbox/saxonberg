@@ -398,7 +398,7 @@ suite('money sweep — the blocking drive', () => {
     expectOk(await b.cmd('drop notebook'));
     const posted = await say(b, `job post deliver notebook to ${APPROACH} for 25`);
     expectOk(posted.r);
-    const gig = /\[([0-9a-zA-Z_-]{6,10})\]/.exec(posted.text)?.[1];
+    const gig = /Posted gig (\d+)/.exec(posted.text)?.[1];
     expect(gig, posted.text).toBeTruthy();
     const w = await at(worker, PLAZA);
     const claimed = await say(w, `job claim ${gig}`);
@@ -522,7 +522,7 @@ suite('money sweep — the blocking drive', () => {
     expectOk(await poster.cmd('drop notebook'));
     const posted = await say(poster, `job post deliver notebook to ${APPROACH} for 5 --bounty --business`);
     expectOk(posted.r);
-    const gig = /\[([0-9a-zA-Z_-]{6,10})\]/.exec(posted.text)?.[1];
+    const gig = /Posted gig (\d+)/.exec(posted.text)?.[1];
     expect(gig, posted.text).toBeTruthy();
     // The house's own people deliver it — and are refused the bounty.
     expectOk(await poster.cmd('get notebook'));

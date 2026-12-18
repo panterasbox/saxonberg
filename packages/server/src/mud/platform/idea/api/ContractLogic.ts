@@ -74,6 +74,7 @@ import type {
   CreditTermsData,
 } from "../../../lib/employment/CreditTerms";
 import type { RemittanceSplit } from "../../../lib/banking/Charge";
+import type JobBoard from "../../thing/JobBoard";
 
 const ContractApiCallers = SecurityPolicies.FromModule(
   "/api/contract#ContractApi",
@@ -200,16 +201,114 @@ const contracts = new SerialQueue();
  * it and change it — `false` refuses and saves nothing — and save. The
  * flipped record, or `null` when there is none or `flip` refused.
  */
-function claimRecord(
+async function claimRecord(
   contractId: string,
   flip: (fresh: ContractRecord) => boolean,
 ): Promise<ContractRecord | null> {
-  return contracts.run(contractId, async () => {
+  const flipped = await contracts.run(contractId, async () => {
     const fresh = await ContractRecord.findByContractId(contractId);
     if (!fresh || !flip(fresh)) return null;
     await saveRecord(fresh);
     return fresh;
   });
+  // ⭐ The paper follows the row (paths D11) — after the section ends, so
+  // the contract's section never waits on the board's.
+  if (flipped) await followPaper(flipped);
+  return flipped;
+}
+
+/* ─────────────── the gig's paper — `<board>/gigs/<n>` (paths D11) ─────────────── */
+
+/** The kept kind a gig's paper is filed as. */
+const GIG_KIND = "gig";
+
+/**
+ * ⭐ **One board's papers in order** (paths D11): a gig's paper is filed and
+ * re-filed inside its BOARD's turn, re-read fresh inside it, so two
+ * transitions of one gig (a claim, then its lapse) can never land on the
+ * paper out of order. Outer to the document store's folder turn, never
+ * inside the contract's section (SerialQueue's lock order).
+ */
+const papers = new SerialQueue();
+
+/**
+ * What the board shows of a gig, as its paper: the work, the reward, where
+ * it stands and the contract it is the paper of. `wipedWithAccounts` sends
+ * it with its contract row at the nightly reset (the `contracts`
+ * collection is wiped; a paper must not outlive its record).
+ */
+function paperOf(record: ContractRecord): Record<string, unknown> {
+  return {
+    contract: record.contractId,
+    state: record.state,
+    act: record.actPhrase(),
+    rewardMinor: record.rewardMinor,
+    claimMode: record.claimMode,
+    wipedWithAccounts: true,
+  };
+}
+
+/** Re-file a numbered gig's paper from its row, read fresh inside the board's turn. */
+async function followPaper(record: ContractRecord): Promise<void> {
+  if (record.kind !== "gig" || record.n === undefined || record.boardPath === "") return;
+  const n = record.n;
+  await papers.run(record.boardPath, async () => {
+    const fresh = (await ContractRecord.findByContractId(record.contractId)) ?? record;
+    await DocumentApi.fileKept(GIG_KIND, fresh.boardPath, paperOf(fresh), { n });
+  });
+}
+
+/**
+ * ⭐ File a new gig's paper under its board — the board's next number, in
+ * the board's turn — stamp the number and the path on the row, and, on a
+ * board kept for one group, keep the paper to that group's members (D7's
+ * mechanism: the record's own readers, filed with it).
+ */
+async function fileFirstPaper(record: ContractRecord, board: JobBoard | null): Promise<void> {
+  const filed = await papers.run(record.boardPath, () =>
+    DocumentApi.fileKept(GIG_KIND, record.boardPath, paperOf(record), { n: "next" }),
+  );
+  record.n = filed.n ?? undefined;
+  record.path = filed.path;
+  await saveRecord(record);
+  const audience = board?.getAudience() ?? null;
+  if (audience !== null) {
+    await AccessApi.setReadersFor(filed.path, { mode: "private", allow: audience });
+  }
+}
+
+/** The board fixture at `boardPath`, when one is in the world. */
+async function boardAt(boardPath: string): Promise<JobBoard | null> {
+  if (boardPath === "") return null;
+  const { default: JobBoardClass } = await import("../../thing/JobBoard");
+  const found = StuffApi.findAllByTemplatePath(boardPath)[0] ?? null;
+  return found instanceof JobBoardClass ? found : null;
+}
+
+/**
+ * ⭐ The account a board's posting fee is paid into — its holder's (paths
+ * D12; the requirements: *the posting fee goes to the board's holder*). A
+ * player holds one already or is not paid (no silent sign-up — the gig
+ * payout's rule); a business is paid into its operating account; any other
+ * organization into its own, opened where the fee comes from (*your first
+ * account opens where your first money comes from*). A group, an office or
+ * untitled ground keeps no account: null.
+ */
+async function feePayeeOf(board: JobBoard, payerAccountId: string): Promise<string | null> {
+  const holder = await board.getHolder();
+  if (holder === null) return null;
+  if (holder.kind === "player") return BankingApi.primaryAccountIdOf(holder.templatePath);
+  if (holder.kind !== "organization") return null;
+  const org = await StuffApi.singleton<Stuff>(holder.templatePath);
+  if (MixinApi.isBusiness(org)) {
+    // Custody is the business's authored banksAt (never a default).
+    return org.getBanksAt() ? EmploymentApi.operatingAccountOf(org) : null;
+  }
+  const own = await BankingApi.primaryAccountIdOf(holder.templatePath);
+  if (own) return own;
+  const custodian = await BankingApi.custodianOf(payerAccountId);
+  if (!custodian) return null;
+  return BankingApi.ensureVenueAccount(holder.templatePath, custodian, "", BankingApi.compactCurrency());
 }
 
 /**
@@ -812,8 +911,20 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
     return { ok: false, reason: "that condition already holds" };
   }
 
+  // ⭐ The board's rules (paths D12): a board kept for one group takes
+  // postings from its members only, and a posting fee goes to its holder.
+  const board = await boardAt(spec.boardPath);
+  if (board !== null && !(await board.canUse(poster))) throw await board.useRefusal();
+  const fee = board?.getPostingFee() ?? BankingApi.money(0);
+
   const issuer = await resolveIssuer(poster, spec.asBusiness === true);
   if (!issuer.ok) return { ok: false, reason: issuer.reason };
+
+  let feePayee: string | null = null;
+  if (board !== null && fee.minor > 0) {
+    feePayee = await feePayeeOf(board, issuer.accountId);
+    if (feePayee === null) throw new Refusal("job-fee-no-payee", { board });
+  }
 
   const contractId = SecurityApi.uuid();
   const now = WorldClockApi.getNow().rawValue();
@@ -853,19 +964,47 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
     postTxId = held.txId;
     record.escrowAccountId = `escrow:contract:${contractId}`;
   } else if (
-    BankingApi.balanceOf(issuer.accountId).minor < spec.rewardMinor
+    BankingApi.balanceOf(issuer.accountId).minor <
+    spec.rewardMinor + (feePayee !== null ? fee.minor : 0)
   ) {
     // Exclusive holds at claim, but posting still fails if the issuer
     // can't fund it now.
     return { ok: false, reason: "you can't fund that reward" };
   }
 
+  // ⭐ The posting fee, paid to the board's holder (paths D12) from the
+  // account that funds the posting — through the contract's own escrow, the
+  // one way this logic moves a poster's money (held, then released to the
+  // holder at once). After the bounty's stake is held, so a fee is never
+  // taken for a posting that did not go up; a fee the account cannot cover
+  // lets the stake go again and posts nothing.
+  let feeTxId = "";
+  if (feePayee !== null) {
+    const held = await BankingApi.escrowHold(issuer.accountId, contractId, fee);
+    if (!held.ok) {
+      if (postTxId !== "") {
+        await BankingApi.escrowRevert(
+          contractId,
+          issuer.accountId,
+          Money.of(spec.rewardMinor, BankingApi.compactCurrency()),
+        );
+      }
+      await BankingApi.escrowClose(contractId);
+      throw new Refusal("job-fee-unpaid", { board: board!, fee: fee.render() });
+    }
+    feeTxId = await BankingApi.escrowRelease(contractId, feePayee, fee);
+    if (postTxId === "") await BankingApi.escrowClose(contractId);
+  }
+
   await saveRecord(record);
   await appendEvent(contractId, "posted", {
     actor: issuer.party.templatePath,
     txId: postTxId,
+    ...(feeTxId !== "" ? { memo: `posting fee ${fee.render()} (${feeTxId})` } : {}),
   });
-  return { ok: true, contractId };
+  // ⭐ Its paper, under its board, at the board's next number (D11).
+  await fileFirstPaper(record, board);
+  return { ok: true, contractId, n: record.n ?? 0 };
 }
 
 async function claimImpl(contractId: string): Promise<ClaimResult> {
@@ -887,6 +1026,9 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
   if (key === record.issuer.templatePath || (await isIssuingHousesOwn(record, claimer))) {
     return { ok: false, reason: "you can't claim your own gig" };
   }
+  // ⭐ A board kept for one group is claimed from by its members only (D12).
+  const board = await boardAt(record.boardPath);
+  if (board !== null && !(await board.canUse(claimer))) throw await board.useRefusal();
   // ⭐⭐ Claimed BEFORE the stake is held (D3): two claims of one open gig
   // flip it once — the second finds it claimed and is told so — and only
   // the claim that holds the gig escrows its reward.
@@ -1192,7 +1334,17 @@ async function openGigsFromImpl(
   originPath: string,
 ): Promise<ContractRecord[]> {
   if (!active() || originPath.length === 0) return [];
-  return liveAfterExpiry(await ContractRecord.findLiveByOrigin(originPath));
+  const live = await liveAfterExpiry(await ContractRecord.findLiveByOrigin(originPath));
+  // ⭐ Read across boards, so each board's rule is asked here (paths D12):
+  // a gig on a board kept for one group is never shown to anybody else.
+  const asker = actor();
+  const out: ContractRecord[] = [];
+  for (const record of live) {
+    const board = await boardAt(record.boardPath);
+    const open = board === null || board.getAudience() === null;
+    if (open || (asker !== null && board !== null && (await board.canUse(asker)))) out.push(record);
+  }
+  return out;
 }
 
 /** Lazy expiry over a candidate set — the one place the sweep-free rule lives. */
