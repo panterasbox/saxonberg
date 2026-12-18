@@ -429,11 +429,10 @@ function WallText({ label }: { label: IllustrationLabel }): React.ReactElement {
     return (
       <Wall data-testid="illustration-wall">
         <Attribution>{label.title}</Attribution>
-        <Quiet>
-          {label.shownAs
-            ? `No image of its own; shown as: ${label.shownAs.title} (${label.shownAs.attribution}).`
-            : "No image, and nothing it comes from has one."}
-        </Quiet>
+        {/* The label's own first line — the server words it (*Pilot — no image
+            of his own yet*, *The porter has no image of its own*); the card
+            never words it twice. */}
+        <Quiet>{label.lines[0] ?? ""}</Quiet>
       </Wall>
     );
   }

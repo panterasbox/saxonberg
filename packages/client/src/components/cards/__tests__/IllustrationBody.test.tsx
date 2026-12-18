@@ -141,10 +141,11 @@ describe("IllustrationBody", () => {
       history: null,
       exhibitedAt: [],
       exhibited: [],
+      lines: ["Pilot — no image of his own yet; shown as: lambret (after John James Audubon)."],
     });
     render(<IllustrationBody label={label} onSendCommand={() => {}} />);
     expect(screen.getByTestId("illustration-wall").textContent).toContain(
-      "No image of its own; shown as: lambret (after John James Audubon).",
+      "Pilot — no image of his own yet; shown as: lambret (after John James Audubon).",
     );
   });
 });

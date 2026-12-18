@@ -126,7 +126,8 @@ export class IllustrationLogic extends ApiLogic {
     const drafts = images.depicting(path);
     const phrase = await this.phraseOf(path);
     const called = await this.commonNameOf(path);
-    const title = hung?.getTitle() ?? drafts[0]?.getTitle() ?? called ?? phrase?.bare() ?? leafOf(path);
+    const proper = await this.properNameOf(path);
+    const title = hung?.getTitle() ?? drafts[0]?.getTitle() ?? proper ?? called ?? phrase?.bare() ?? leafOf(path);
     const label: IllustrationLabel = {
       subject: path,
       title,
@@ -177,7 +178,7 @@ export class IllustrationLogic extends ApiLogic {
       ];
       return label;
     }
-    const named = sentenceStart(called ? `the ${called}` : phrase ? definiteOf(phrase) : title);
+    const named = sentenceStart(proper ?? (called ? `the ${called}` : phrase ? definiteOf(phrase) : title));
     const shown = await this.shownAs(path, live);
     if (shown) {
       label.shownAs = { node: shown.getDepicts(), title: shown.getTitle(), key: shown.getKey(), attribution: shown.attribution() };
@@ -197,6 +198,10 @@ export class IllustrationLogic extends ApiLogic {
       label.lines.push(`${named} has no image, and nothing it comes from has one.`);
     }
     if (drafts.length > 0) {
+      // ⭐ Where a draft would hang, for the card's *In context* (requirements
+      // § The screen: *[as his card] [in the bar]* beside Pilot's drafts) —
+      // not *Exhibited at*, which is what hangs now.
+      label.exhibited = await this.exhibitedAt(path, live, phrase, title);
       label.lines.push('Drafts:', ...label.drafts.map((d) => `  ${d.draft}  ${d.line}`));
       // ⭐ What the drafts were drawn from (drive step 6): the latest one's
       // chain and the parts it states — its marks, its pen — not the prompt.
@@ -224,6 +229,7 @@ export class IllustrationLogic extends ApiLogic {
       const title =
         hung?.getTitle() ??
         images.depicting(subject)[0]?.getTitle() ??
+        (await this.properNameOf(subject)) ??
         (await this.commonNameOf(subject)) ??
         (await this.phraseOf(subject))?.bare() ??
         leafOf(subject);
@@ -560,7 +566,12 @@ export class IllustrationLogic extends ApiLogic {
     const { DocumentApi } = await this.doors();
     await this.images().ensureAll();
     const drafts = this.images().depicting(path);
-    const title = drafts[0]?.getTitle() ?? (await this.commonNameOf(path)) ?? (await this.phraseOf(path))?.bare() ?? leafOf(path);
+    const title =
+      drafts[0]?.getTitle() ??
+      (await this.properNameOf(path)) ??
+      (await this.commonNameOf(path)) ??
+      (await this.phraseOf(path))?.bare() ??
+      leafOf(path);
     const chosen = drafts.find((d) => d.getDraft() === number);
     if (!chosen) {
       const numbers = drafts.map((d) => d.getDraft());
@@ -710,6 +721,18 @@ export class IllustrationLogic extends ApiLogic {
     const row = await Template.findByPath(path);
     const names = (row?.data as { commonNames?: unknown } | undefined)?.commonNames;
     return Array.isArray(names) && typeof names[0] === 'string' && names[0].trim() !== '' ? names[0].trim() : null;
+  }
+
+  /**
+   * A named individual's own name off its row (*Pilot*, *Hobb*) — what its
+   * label and card are titled, as its commission is (never its path's leaf,
+   * *pilot*). Null for a row that names nobody.
+   */
+  private async properNameOf(path: string): Promise<string | null> {
+    if (!path.startsWith('/')) return null;
+    const row = await Template.findByPath(path);
+    const name = (row?.data as { name?: unknown } | undefined)?.name;
+    return typeof name === 'string' && name.trim() !== '' ? name.trim() : null;
   }
 
   /**
