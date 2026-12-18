@@ -1452,6 +1452,10 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // ⚠ Staging (the full drive's lesson): step 31 left the clock at 22:00, and
     // `office assign` names a person standing with you — the appointment
     // happens by day.
+    // Carol has stood on Market Street's corner since 36: she waits out the
+    // day and the night (38c) indoors — runs 7, 8 and 10 found her dead of
+    // thirst on the corner at the end of 38c's jump, fed or not.
+    carol = await reopen(carol, handles.carol!, GUILD_HALL);
     for (const s of [alice, bob, carol, pat, dana]) await nourish(s);
     await advanceToHour(12);
     pat = await reopen(pat, handles.pat!, GUILD_HALL);
