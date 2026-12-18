@@ -1,11 +1,11 @@
 # Images in the engine — requirements
 
 **Kind:** feature
-**Leads from:** kernel (first consumers in this build: the five pens, the labels of every image already shown, and
+**Leads from:** kernel (first consumers in this build: the plain pen and the seven content pens, the labels of every image already shown, and
 **Pilot**, the bar's lambret, as the first individual drawn from his species plate)
 
-**Scope estimate:** about 6 waves · 16 blocking-drive steps + a browser walk · packs: platform, saxonberg-lounge (Pilot,
-the bar's pen), the species rows' packs (their default pens) · ⚠ one shared mechanism changes: what an illustration
+**Scope estimate:** about 6 waves · 16 blocking-drive steps + a browser walk · packs: platform (the plain pen),
+saxonberg-lounge (the Deco pens, Pilot), saxonberg (the Beaux-Arts pen), the species and things rows' packs (their pens) · ⚠ one shared mechanism changes: what an illustration
 carries to the client (the label line) — every card and tooltip that shows an image reads it.
 
 Go-live build list #5. Images stop being made by scratch scripts in a design session and are made **by the engine**:
@@ -146,10 +146,12 @@ Images — the state's budget line
   By pen: Art Deco (poster) $0.57
 
 > illustrate pens
-  Art Deco (engraving)   school of Art Deco      places
-  Art Deco (poster)      school of Art Deco      peoples' portraits
-  the Encyclopédie       after the Encyclopédie  things
-  Audubon                after John James Audubon  animal species
+  plain                  original                                    everything, unless its content names a pen
+  Art Deco (engraving)   school of Art Deco                          the lounge and Dave's Bar: places
+  Art Deco (poster)      school of Art Deco                          the lounge and Dave's Bar: people; the peoples' portraits
+  Beaux-Arts             school of Beaux-Arts architectural rendering  Saxonberg
+  Audubon                after John James Audubon                    animal species
+  the Encyclopédie       after the Encyclopédie                      kinds of things
   storybook watercolor   school of children's storybook watercolor   retired
 ```
 
@@ -188,9 +190,21 @@ commission pilot to try again."* — to the commissioner only.
 
 ### Defaults and settings
 
-- **Default pen by subject**: a place → Art Deco (engraving); a people's portrait → Art Deco (poster); a thing → the
-  Encyclopédie; an animal species → Audubon; an individual (a Cast person or animal) → its home's pen (the pack or place it
-  comes with — Pilot: the bar's, Art Deco poster). A pack or place may name its own default pen.
+- ⭐ **The engine's default pen is plain** (owner: *"really really vanilla defaults"*): **original** — no author named, a
+  plain, clear, naturalistic illustration in even daylight, true colors, no stylization. A copy of the game that ships no
+  pens draws everything this way.
+- **Packs choose their own pens**, and a subject uses the nearest pen its content names, else the plain one:
+
+  | content | pen | grade |
+  |---|---|---|
+  | the lounge and Dave's Bar (their places and people, Pilot included) | Art Deco (engraving) for places, Art Deco (poster) for people | school of Art Deco |
+  | **Saxonberg** (the capital) | **Beaux-Arts rendering** — the ink-and-wash presentation drawings the Capitol and the Mall were designed in; pale washes, precise line, monumental (owner) | school of Beaux-Arts architectural rendering |
+  | Market Street and the Eternal City | the plain pen — *"not non-descript but just very plainly stated"* (owner) | original |
+  | the peoples' portraits (char-gen) | Art Deco (poster), the approved set | school of Art Deco |
+  | animal species | Audubon | after John James Audubon |
+  | kinds of things | the Encyclopédie | after the Encyclopédie |
+  | the archived storybook set | storybook watercolor (retired) | school of children's storybook watercolor |
+
 - **Drafts per commission**: 1 (up to 4).
 - **A box without the media credentials** (every dev box, every test world) draws **placeholder drafts** — a labelled
   stand-in, no provider call, no spend — and keeps its images to itself. Only the prod box, with the provider key, draws
@@ -235,7 +249,8 @@ None. The law pack says nothing of images; commissioning is executive spending, 
 
 | example | the story it tells | lens |
 |---|---|---|
-| **Five pens** — the two Deco pens, the Encyclopédie, Audubon, and the retired storybook watercolor | every pen is a reason; the retired one keeps its history | 4, 2 |
+| **The plain pen** — the engine's default | a game with no opinions still draws its world, plainly | 2, 5 |
+| **Seven content pens** — two Deco (the lounge and bar), Beaux-Arts (Saxonberg), the Deco portrait set, Audubon, the Encyclopédie, the retired watercolor | every pen is a place's or a kind's choice, with a reason; the retired one keeps its history | 4, 2 |
 | **Labels for every image shown today** (the 14 species plates, the bar, the lounge) and the archived sets | the label is on everything from the first day, the old work included | 1, 5 |
 | **Pilot, drawn from the lambret plate** (in the walk, with the real provider) | a kind is the reference for its individuals; the label records the chain | 1 |
 
@@ -264,6 +279,9 @@ pen and date, a subject with no image shown as its chip; clicking one opens its 
 
 ## Surface decisions
 
+- **The engine's default is plain; every style is content** (owner) — the lounge and bar ship Deco, Saxonberg ships
+  Beaux-Arts to match its architecture, Market Street and the Eternal City are plainly stated in the plain pen, and the
+  kinds keep their approved pens (the Deco portrait set, Audubon, the Encyclopédie) as content, not engine defaults.
 - **Drafts per commission** — 1 by default, `--count` up to 4 (owner).
 - **The spend line is public** (owner) — the state's books are readable (lens 7).
 - **Off prod, placeholders** (owner) — drives and dev boxes never spend; the walk commissions once for real.
@@ -293,7 +311,7 @@ pen and date, a subject with no image shown as its chip; clicking one opens its 
 
 All on a box with placeholder drafts. Pace `instant` unless noted.
 
-1. `illustrate pens` lists the five pens with grades and defaults. *player*
+1. `illustrate pens` lists the plain pen and the seven content pens, each with its grade and what it draws. *player*
 2. In Dave's Bar, a new player types `illustrate the bar`: the label — title, *school of Art Deco*, medium, commissioner,
    statement, recipe, history, exhibited at. *player*
 3. The same player types `illustrate commission the bar`: *"Only the Prime Minister commissions images until beta."*

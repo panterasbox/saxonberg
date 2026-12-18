@@ -309,6 +309,19 @@ this image stuff. all the different wizards and object creators and stuff can wa
 illustration card and the set are 5a's; the per-type editors, the object creators and the wizards are **beta** (cms-slate). Until 5a
 ships, review stays on hand-built pages — a stand-in, not the tool.
 
+## 13. ⭐ Plain by default; every style is content (2026-12-17) **[DECIDED — the owner]**
+
+The owner: *"I'd rather have really really vanilla defaults … and then ship the bar/lounge with the art deco styles … market
+street and eternal city are supposed to stay, not non-descript but just very plainly stated and should have illustrations to
+match. and saxonberg needs its own style to match its architecture."*
+
+- **The engine's default pen is plain** — *original*: a clear, naturalistic illustration, even daylight, true colors, no
+  stylization. Supersedes § 1's sense of a house default.
+- **Packs choose**: the lounge and Dave's Bar → the two Deco pens; **Saxonberg → Beaux-Arts rendering** (the ink-and-wash
+  presentation drawings the Capitol and the Mall were designed in); Market Street and the Eternal City → the plain pen.
+- **The kinds keep their pens, as content** (owner: *"keep them, as content"*): the Deco portrait set for the peoples,
+  Audubon for animal species, the Encyclopédie for things.
+
 ## Altitude
 
 Every image carries a label with a grade, and the recipe is published — **invariant**. The four grade words — **grain**. The
