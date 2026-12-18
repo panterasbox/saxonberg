@@ -7,6 +7,7 @@ import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
 import { ExecutionContextApi } from '../../../../../api/execution-context';
 import { WikiPage } from '../../../../../lib/wiki/WikiPage';
+import { DEFAULT_NAMESPACE } from '../../../registry/WikiRegistry';
 import { TOPIC, WikiControllerBase, type WikiModel } from './WikiControllerBase';
 
 export default class WikiReadController extends WikiControllerBase {
@@ -27,10 +28,13 @@ export default class WikiReadController extends WikiControllerBase {
     }
     const { page, viaAlias } = hit;
     // ⭐ A page read is written content touched (standing plan D7): its path in the wiki tree.
-    ExecutionContextApi.notePresence('text', `${page.getZonePath()}/${page.getNames()[0] ?? ''}`);
+    ExecutionContextApi.notePresence('text', page.getPath());
     const rendered = await this.render(page, model);
+    // ⭐ An old name redirects (paths D14): the read says so, naming the
+    // name it came by, so a reader following an old citation learns the
+    // page's name now.
     const header = viaAlias
-      ? `${page.getTitle()}  (via '${WikiPage.normalizeName(ref)}' → ${page.getHandle()})`
+      ? `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()} — redirected from '${WikiPage.parseRef(ref, DEFAULT_NAMESPACE).name}')`
       : `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()})`;
     // Card first, so `carded` states a fact rather than a promise.
     const opened = await this.pushPage(context, page, rendered);

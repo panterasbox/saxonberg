@@ -247,8 +247,8 @@ describe('read (the fallthrough form)', () => {
     await run({ subcommand: 'create', page: 'oak', title: 'Oak', body: '' });
     await run({ subcommand: 'move', page: 'oak', slug: 'oak-wood' });
     const { body } = await run({ page: 'oak' });
-    expect(body).toContain('via');
-    expect(body).toContain('main:oak-wood');
+    // Marked as a redirect, naming the name it came by (paths D14).
+    expect(body).toContain("Oak  (main:oak-wood, rev 1 — redirected from 'oak')");
   });
 
   it('honours --spoiler for one reading', async () => {
@@ -276,7 +276,8 @@ describe('edit', () => {
   it('replaces the body and appends a revision', async () => {
     await run({ subcommand: 'create', page: 'oak', body: 'v1' });
     const { body } = await run({ subcommand: 'edit', page: 'oak', body: 'v2' });
-    expect(body).toContain('rev 2');
+    // The paths W10 transcript's line.
+    expect(body).toContain('Saved revision 2 of main:oak.');
     expect(db.all(Collections.WikiRevisions)).toHaveLength(2);
   });
 

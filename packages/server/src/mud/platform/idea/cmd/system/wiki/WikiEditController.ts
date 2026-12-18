@@ -105,14 +105,17 @@ export default class WikiEditController extends WikiControllerBase {
     // composed and accepted — a cancelled editor, a bad --rev or a
     // conflict leaves the page exactly as it was.
     if (frontmatterOnly) await registry.setFrontmatter(page, patch);
-    const what = model.draft === true ? 'Drafted' : 'Edited';
-    const tail =
-      model.draft === true
-        ? ` The page still serves rev ${page.getRev() - 1}.`
-        : '';
+    if (model.draft === true) {
+      this.send(
+        context,
+        Mml.compose`\nDrafted '${page.getTitle()}' — now rev ${String(page.getRev())}. The page still serves rev ${String(page.getRev() - 1)}.\n`,
+      );
+      return;
+    }
+    // The paths W10 transcript's line: the revision, by the page's handle.
     this.send(
       context,
-      Mml.compose`\n${what} '${page.getTitle()}' — now rev ${String(page.getRev())}.${tail}\n`,
+      Mml.compose`\nSaved revision ${String(page.getRev())} of ${page.getHandle()}.\n`,
     );
   }
 

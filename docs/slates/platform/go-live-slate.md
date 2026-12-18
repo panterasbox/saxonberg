@@ -241,7 +241,7 @@ deputizing into a body, the ladder, the placement exam).
 > ⛔ **Deferred 2026-12-04 — not at go-live.** The owner: *"we're going to skip the exam for now, we'll build it when we
 > start to online the university content."* At go-live a person places a new moderator (moderation-slate § 25e — *the
 > assessment is the promotion*). The design below stands for the university build; the handbook
-> (`guide:moderators-handbook`) is written to be its open book.
+> (`moderators-guild:handbook`) is written to be its open book.
 
 The owner: *"we don't want something that's a burden to take. we have no exam support of any kind right now and we'll
 want a basic multiple choice at least. the main thing the exam needs to test is just a basic understanding of the

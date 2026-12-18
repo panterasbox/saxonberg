@@ -19,7 +19,10 @@ help: |
 
   Bare `wiki <page>` reads a page. Names are `namespace:slug`, and a
   bare name means the `main` namespace, so `wiki oak` and
-  `wiki main:oak` are the same page.
+  `wiki main:oak` are the same page. A page also answers at its path,
+  `/wiki/<namespace>/<slug>` — `wiki /wiki/main/oak` is the same page
+  again. A page keeps its old names when it is moved: reading one says
+  the page was redirected from it.
 
   Write `[[Oak]]` in a body to link to a page, or `[[Oak|oak wood]]`
   to give the link your own words. A link to a page nobody has written

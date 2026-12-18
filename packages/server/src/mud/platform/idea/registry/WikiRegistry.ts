@@ -44,6 +44,8 @@ import { Idea } from '../../../lib/stuff/Idea';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { AccessApi } from '../../../api/access';
+import { ParcelApi } from '../../../api/parcel';
+import { GroupApi } from '../../../api/group';
 import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -415,6 +417,39 @@ export default class WikiRegistry extends WikiRegistryBase {
   }
 
   /**
+   * ⭐ The CMS's view of the wiki (paths D14, G8 — read-only): `/wiki`
+   * lists the namespaces that hold a live page, `/wiki/<ns>` that
+   * namespace's live pages by slug. Names are public — every page is
+   * readable, and the reveal gate works inside a body, never on whether a
+   * page exists.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async listingAt(path: string): Promise<{ folders: string[]; pages: string[] } | null> {
+    const root = WikiPage.zonePathFor('').slice(0, -1);
+    if (path === root) {
+      const namespaces = new Set((await this.pages()).map((p) => p.getNamespace()));
+      return { folders: [...namespaces].sort().map((ns) => WikiPage.zonePathFor(ns)), pages: [] };
+    }
+    const namespace = path.startsWith(`${root}/`) ? path.slice(root.length + 1) : '';
+    if (!namespace || namespace.includes('/')) return null;
+    const pages = await this.pagesIn(namespace);
+    return { folders: [], pages: pages.map((p) => p.getPath()).sort() };
+  }
+
+  /**
+   * A page's SOURCE at its path, as the acting reader may see it — the
+   * capability ceiling deletes what is above it, as every revision-facing
+   * surface does — with its revision; null when no page answers there.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
+    const hit = await this.resolve(path);
+    if (!hit || hit.viaAlias) return null;
+    const body = await (await this.renderer()).redactSource(hit.page.getBody());
+    return { body, rev: hit.page.getRev() };
+  }
+
+  /**
    * ⭐ A page's OPENING SECTION — what a tooltip shows of it: the source
    * before the first heading; when the body opens on a heading (an
    * article's title line), the text under it up to the next heading.
@@ -628,7 +663,21 @@ export default class WikiRegistry extends WikiRegistryBase {
     const level = await this.protectionFor(page);
     if (await this.satisfies(level, page.getNamespace())) return null;
     if (this.actingGuest()) return GUEST_REFUSAL;
-    return `'${page.getHandle()}' is protected: only ${level} may edit it`;
+    // ⭐ A namespace a group holds by title (a guild's handbook, paths
+    // D14) names the group: the editors there are its members.
+    const editors = level === 'editors' ? await this.editorsGroupOf(page.getNamespace()) : null;
+    if (editors !== null) return `Only members of ${editors} may edit ${page.getHandle()}.`;
+    return `'${page.getHandle()}' is protected: only ${level} may edit it.`;
+  }
+
+  /**
+   * What a line calls the group whose members are `namespace`'s editors —
+   * the group holding the longest-prefix title over the namespace's path —
+   * or null when no group holds it.
+   */
+  private async editorsGroupOf(namespace: string): Promise<string | null> {
+    const owner = await ParcelApi.ownerOf(WikiPage.zonePathFor(namespace));
+    return owner?.kind === 'group' ? GroupApi.nameOf(owner.path) : null;
   }
 
   /**
@@ -650,7 +699,9 @@ export default class WikiRegistry extends WikiRegistryBase {
     const level = zone ? await zone.effectiveProtection() : 'anyone';
     if (await this.satisfies(level, namespace)) return null;
     if (this.actingGuest()) return GUEST_REFUSAL;
-    return `the '${namespace}' namespace is protected: only ${level} may write there`;
+    const editors = level === 'editors' ? await this.editorsGroupOf(namespace) : null;
+    if (editors !== null) return `Only members of ${editors} may write in the '${namespace}' namespace.`;
+    return `the '${namespace}' namespace is protected: only ${level} may write there.`;
   }
 
   /** Whether the current principal holds the moderator rung. */

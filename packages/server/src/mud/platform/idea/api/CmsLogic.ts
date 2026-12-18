@@ -19,6 +19,7 @@ import { ZoneApi } from '../../../api/zone';
 import { StuffApi } from '../../../api/stuff';
 import { ScriptApi } from '../../../api/script';
 import { DocumentApi } from '../../../api/document';
+import { WikiApi } from '../../../api/wiki';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 import { Template } from '../../../lib/stuff/Template';
 import Brand from '../corpo/Brand';
@@ -419,6 +420,19 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
   }
 }
 
+/** The wiki's root in the document tree. */
+const WIKI_ROOT = '/wiki';
+
+/**
+ * ⭐ Is `path` the wiki's, in the document tree (paths D14)? The wiki keeps
+ * its own store (a page has a revision log), so the tree lists and reads it
+ * through `WikiApi` — and never writes it (G8: read-only here; `wiki edit`
+ * is the one writer).
+ */
+function isWikiPath(path: string): boolean {
+  return path === WIKI_ROOT || path.startsWith(`${WIKI_ROOT}/`);
+}
+
 /**
  * ⭐ The YAML form is a content ROW's (mcp D14) — a document or a code
  * file is read and written as it is stored. Asked of any other backend it
@@ -593,6 +607,14 @@ export class CmsLogic extends ApiLogic {
       );
       return { backend, path, entries };
     }
+    if (backend === 'document' && isWikiPath(path)) {
+      const wiki = await WikiApi.listingAt(path);
+      const entries: CmsTreeEntry[] = [
+        ...(wiki?.folders ?? []).map((p) => ({ backend, path: p, name: lastSegment(p), kind: 'folder' as const })),
+        ...(wiki?.pages ?? []).map((p) => ({ backend, path: p, name: lastSegment(p), kind: 'leaf' as const })),
+      ];
+      return { backend, path, entries };
+    }
     if (backend === 'document') {
       // Immediate children of `path` over the path-addressed document
       // store: a doc one segment deep is a leaf; a deeper one contributes
@@ -602,6 +624,8 @@ export class CmsLogic extends ApiLogic {
       const leafAtChild = new Map<string, StoredDocument>();
       // ⭐ Every folder is named, whoever may read inside it (D3).
       const folders = new Set<string>(await DocumentApi.foldersUnder(path));
+      // The wiki's pages are in its own store; its root is a folder here.
+      if (path === '/') folders.add(WIKI_ROOT);
       for (const doc of docs) {
         if (!doc.getPath().startsWith(prefix)) continue;
         const remainder = doc.getPath().slice(prefix.length);
@@ -714,6 +738,11 @@ export class CmsLogic extends ApiLogic {
         },
       };
     }
+    if (backend === 'document' && isWikiPath(path)) {
+      const page = await WikiApi.sourceAt(path);
+      if (!page) throw new CmsError('not-found', `no wiki page at ${path}`);
+      return { backend, path, kind: 'leaf', body: page.body, language: 'markdown', version: versionOf(page.body) };
+    }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
       if (!doc) throw new CmsError('not-found', `no document at ${path}`);
@@ -773,6 +802,13 @@ export class CmsLogic extends ApiLogic {
         ...(isFolder ? {} : { version: rowVersion(tpl) }),
       };
     }
+    if (backend === 'document' && isWikiPath(path)) {
+      const page = await WikiApi.sourceAt(path);
+      if (page) return { backend, path, exists: true, kind: 'leaf', version: versionOf(page.body) };
+      return (await WikiApi.listingAt(path)) !== null
+        ? { backend, path, exists: true, kind: 'folder' }
+        : { backend, path, exists: false, version: CMS_ABSENT_VERSION };
+    }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
       return doc
@@ -814,6 +850,11 @@ export class CmsLogic extends ApiLogic {
     // The acting principal is derived from context inside the private
     // writers (via the gate helpers), never passed by the caller.
     refuseRowFormOff(backend, form);
+    // ⭐ G8 (paths W10): a wiki page is read-only here — its revision log,
+    // summary and edit gate are the `wiki` verb's.
+    if (backend === 'document' && isWikiPath(path)) {
+      throw new CmsError('denied', `${path} is a wiki page, read-only here: \`wiki edit\` writes it`);
+    }
     const actor = actingActor();
     agentGate(WRITE_SCOPES[backend], path);
     // ⭐ A write names the version it READ (mcp D8), so the writer must be

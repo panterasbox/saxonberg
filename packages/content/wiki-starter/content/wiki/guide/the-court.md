@@ -6,7 +6,7 @@ tags:
 - court
 related:
 - guide:keeping-the-peace
-- guide:moderators-handbook
+- moderators-guild:handbook
 ---
 # The court and polls {#the-court}
 

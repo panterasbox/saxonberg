@@ -30,6 +30,7 @@ import WikiNamespaceZone from '../idea/zone/WikiNamespaceZone';
 import { Idea } from '../../lib/stuff/Idea';
 import { AccessApi } from '../../api/access';
 import { GroupApi } from '../../api/group';
+import { ParcelApi } from '../../api/parcel';
 import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -112,6 +113,8 @@ beforeEach(async () => {
   );
   vi.spyOn(zone, 'lookupField').mockResolvedValue(null); // → the `anyone` floor
   pinAccess({ avatar: true });
+  // No namespace is held by a group unless a test says so.
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -203,6 +206,32 @@ describe('names: id, slug, aliases (2, 3, 63, 64)', () => {
     expect(byNew?.page._id).toBe(page._id);
     expect(byOld?.page._id).toBe(page._id);
     expect(byOld?.viaAlias).toBe(true);
+  });
+
+  it('⭐ a page answers at its path; an old name is a redirect (paths D14)', async () => {
+    const page = await create('oak', { title: 'Oak' });
+    expect(page.getPath()).toBe('/wiki/main/oak');
+    expect((await registry.resolve('/wiki/main/oak'))?.page._id).toBe(page._id);
+    await asActor(() => raw().movePage(page, 'oak-tree'));
+    const old = await registry.resolve('/wiki/main/oak');
+    expect(old?.page._id).toBe(page._id);
+    expect(old?.viaAlias).toBe(true);
+    expect((await registry.resolve('/wiki/main/oak-tree'))?.viaAlias).toBe(false);
+  });
+
+  it('⭐ the CMS listing by path: namespaces at /wiki, pages at /wiki/<ns> (paths D14, G8)', async () => {
+    await create('oak');
+    await create('handbook', { namespace: 'moderators-guild' });
+    const r = raw();
+    expect(await r.listingAt('/wiki')).toEqual({
+      folders: ['/wiki/main', '/wiki/moderators-guild'],
+      pages: [],
+    });
+    expect(await r.listingAt('/wiki/moderators-guild')).toEqual({
+      folders: [],
+      pages: ['/wiki/moderators-guild/handbook'],
+    });
+    expect(await r.listingAt('/wiki/main/oak')).toBeNull();
   });
 
   it('the set of names only grows — two renames, three names', async () => {
@@ -547,6 +576,32 @@ describe('permissions (19, 20, 21)', () => {
     ).resolves.toBeInstanceOf(WikiPage);
   });
 
+  it('⭐ a namespace a group holds by title names the group to a non-member (paths W10, D14)', async () => {
+    const page = await create('handbook', { namespace: 'moderators-guild' });
+    vi.spyOn(zone, 'lookupField').mockResolvedValue('editors' as unknown as never);
+    const owner = vi
+      .spyOn(ParcelApi, 'ownerOf')
+      .mockResolvedValue({ kind: 'group', path: '/guild/moderators/members' });
+    vi.spyOn(GroupApi, 'nameOf').mockResolvedValue("the Moderators' Guild");
+    pinAccess({ avatar: true, editor: false });
+    expect(await asActor(() => registry.refusalToEdit(page))).toBe(
+      "Only members of the Moderators' Guild may edit moderators-guild:handbook.",
+    );
+    expect(owner).toHaveBeenCalledWith('/wiki/moderators-guild');
+    expect(await asActor(() => registry.refusalToCreate('moderators-guild'))).toBe(
+      "Only members of the Moderators' Guild may write in the 'moderators-guild' namespace.",
+    );
+    // A member edits.
+    pinAccess({ avatar: true, editor: true });
+    expect(await asActor(() => registry.refusalToEdit(page))).toBeNull();
+    // A namespace no group holds keeps the rung's own line.
+    owner.mockResolvedValue(null);
+    pinAccess({ avatar: true, editor: false });
+    expect(await asActor(() => registry.refusalToEdit(page))).toBe(
+      "'moderators-guild:handbook' is protected: only editors may edit it.",
+    );
+  });
+
   it('⭐ narrowing a namespace needs NO code change (21)', async () => {
     // The whole of "a namespace with narrower access is editable only
     // by that group": one FIELD on the namespace zone's seed,
@@ -749,6 +804,16 @@ describe('WikiPage pure helpers', () => {
       namespace: 'main',
       name: 'oak',
     });
+  });
+
+  it('⭐ parseRef reads a page PATH as its handle (paths D14)', () => {
+    expect(WikiPage.parseRef('/wiki/main/oak', 'main')).toEqual({ namespace: 'main', name: 'oak' });
+    expect(WikiPage.parseRef('/wiki/moderators-guild/handbook', 'main')).toEqual({
+      namespace: 'moderators-guild',
+      name: 'handbook',
+    });
+    // A path that stops at the namespace names no page.
+    expect(WikiPage.parseRef('/wiki/main', 'main')).toEqual({ namespace: 'main', name: '' });
   });
 
   it('strictest picks the tighter protection either way round', () => {

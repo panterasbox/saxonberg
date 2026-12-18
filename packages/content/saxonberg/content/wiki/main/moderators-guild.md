@@ -10,7 +10,7 @@ tags:
 - work
 related:
 - main:saxonberg-city
-- guide:moderators-handbook
+- moderators-guild:handbook
 - guide:keeping-the-peace
 - guide:getting-hired
 - guide:keyed-doors
@@ -25,7 +25,7 @@ being away never ends it. Its charter's first article says it plainly: the
 guild is a way into moderating, never the only one.
 
 The job itself is in
-[[guide:moderators-handbook|The Moderators' Handbook]]. Read it before you
+[[moderators-guild:handbook|The Moderators' Handbook]]. Read it before you
 apply.
 
 ## The hall {#the-hall}

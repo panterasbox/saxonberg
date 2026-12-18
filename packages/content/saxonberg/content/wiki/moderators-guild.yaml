@@ -1,0 +1,13 @@
+# moderators-guild — the Moderators' Guild's handbook: how the guild works,
+# written down by its members in the one encyclopedia (paths W10, D14). Its
+# encyclopedia ARTICLE stays `main:moderators-guild`; this is a separate
+# shelf.
+#
+# ⭐ `editors` here means the guild's members: the pack's title claim over
+# `/wiki/moderators-guild` is held by the guild's roll
+# (`/guild/moderators/members`), and the `editors` rung asks membership of
+# whoever holds the namespace's path. Anyone reads.
+class: /platform/idea/zone/WikiNamespaceZone
+data:
+  name: moderators-guild
+  protection: editors

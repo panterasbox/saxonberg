@@ -66,7 +66,8 @@ beforeEach(() => {
   seed('/home/ana/papers/arrival-note', 'instrument', { face: 'An Arrival Note', history: [] });
   seed('/home/ana/scripts/greet', 'msh', { source: 'say hi' });
   seed('/home/ben/papers/arrival-note', 'instrument', { face: 'An Arrival Note', history: [] });
-  seed('/wiki/guide/new-here', 'msh', { source: 'look' });
+  // A public document outside any home (not under /wiki: the CMS shows the wiki's own store there — paths D58).
+  seed('/studio/guide/new-here', 'msh', { source: 'look' });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -85,8 +86,8 @@ describe('read and pagesOf', () => {
   });
 
   it('a public tree reads for anyone, and nobody acting reads only what is public', async () => {
-    expect(await as(ben, () => DocumentApi.read('/wiki/guide/new-here'))).not.toBeNull();
-    expect(await as(null, () => DocumentApi.read('/wiki/guide/new-here'))).not.toBeNull();
+    expect(await as(ben, () => DocumentApi.read('/studio/guide/new-here'))).not.toBeNull();
+    expect(await as(null, () => DocumentApi.read('/studio/guide/new-here'))).not.toBeNull();
     await refusedWith(as(null, () => DocumentApi.read('/home/ana/scripts/greet')), '/home/ana/scripts/greet');
   });
 
@@ -194,7 +195,7 @@ describe('ls', () => {
     for (const recursive of [false, true]) {
       expect(await ls(ana, '/home/ana', recursive)).toEqual(beforeTheGate('/home/ana', docs, recursive));
     }
-    expect(await ls(ben, '/wiki', false)).toEqual(beforeTheGate('/wiki', docs, false));
+    expect(await ls(ben, '/studio', false)).toEqual(beforeTheGate('/studio', docs, false));
   });
 
   it('ls /home names every member\'s folder; ls -R /home holds no path inside another\'s home', async () => {
@@ -231,6 +232,6 @@ describe('the CMS document backend agrees with the shell', () => {
       ['/home/ben', 'folder'],
     ]);
     expect(home.entries.map((e) => e.path)).toEqual(await as(ben, () => DocumentApi.foldersUnder('/home')));
-    expect((await viaCms(ben, () => CmsApi.read('document', '/wiki/guide/new-here'))).body).toBe('look');
+    expect((await viaCms(ben, () => CmsApi.read('document', '/studio/guide/new-here'))).body).toBe('look');
   });
 });

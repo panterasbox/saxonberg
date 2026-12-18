@@ -65,6 +65,10 @@ requires:
     # while the seat is vacant. `/guild` itself is unclaimed — nobody holds it.
     # Live here with its hall (alpha-places D23), out of test-fixtures.
     - { extent: /guild/moderators, holder: { organization: /guild/moderators }, readers: private }
+    # ⭐ The guild's handbook (paths W10, D14): its wiki namespace is held
+    # by the guild's ROLL, so edit rights there follow the group — members
+    # edit (the namespace is `editors`), anyone reads.
+    - { extent: /wiki/moderators-guild, holder: { group: /guild/moderators/members } }
     # B Street. The guild's hall is a city grant at no rent, written as
     # title (§ 8f item 1); the studios are the owner's company's premises
     # (§ 8k item 6). Both organizations are at their B Street paths from
