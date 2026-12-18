@@ -176,6 +176,55 @@ Images — the state's budget line
 A draft the provider refuses outright: *"Draft 2 of Pilot failed: the provider refused it (no charge). illustrate
 commission pilot to try again."* — to the commissioner only.
 
+**The rest of the lines** (G5 — drafted for the owner's read, 2026-12-17):
+
+```
+  (a draft fails for another reason — to the commissioner)
+Draft 2 of Pilot failed: the provider did not answer (no charge). illustrate commission pilot to try again.
+Draft 2 of Pilot was lost to a restart (no charge). illustrate commission pilot to try again.
+
+> illustrate pilot                                    (drafts in every state)
+Drafts:
+  1  school of Art Deco · gpt-image-2.6 · 2026-12-20 · $0.19
+  2  failed — the provider did not answer
+  3  drawing… (commissioned 14:02)
+
+> illustrate pilot                                    (on a box without the provider key)
+  Medium: placeholder — no image is drawn on this box
+
+> illustrate spend --since 2026-12-01                 (dates are YYYY-MM-DD)
+Images — the state's budget line, since 2026-12-01
+  $0.57 (3 images)
+  By pen: Art Deco (poster) $0.57
+
+> illustrate --set /stuff/idea/species                (the card opens; the terminal says)
+The set: /stuff/idea/species — 16 subjects, 14 with an image of their own.
+  longaevus   school of Art Deco · 2026-12-12
+  lambret     after John James Audubon · 2026-12-13
+  troll       no image of its own
+  …
+
+> illustrate commission the porter
+The porter is a role; a role has no portrait of its own. Commission its kind: illustrate commission troll.
+> illustrate commission <a player>
+A player's own portrait comes with char-gen, not a commission.
+> illustrate the barstool                             (no image, and nothing it comes from has one)
+The barstool has no image, and nothing it comes from has one.
+> illustrate approve pilot 3
+Draft 3 of Pilot is still being drawn.
+> illustrate approve pilot 2
+Draft 2 of Pilot failed; there is nothing to hang.
+> illustrate commission the bar --pen watercolor
+The storybook watercolor pen is retired. illustrate pens lists the pens in use.
+
+> token issue laptop --scope illustrate               (not the PM)
+Only the Prime Minister's seat may issue the illustrate scope.
+  (a token without the scope, through the MCP)
+This token cannot commission images: it lacks the illustrate scope.
+  (token help)
+  illustrate — commission and approve images (the Prime Minister's seat only)
+```
+
 ### What others see
 
 - **The image's tooltip** gains one line under the picture: the attribution and medium (*school of Art Deco ·
@@ -282,6 +331,16 @@ pen and date, a subject with no image shown as its chip; clicking one opens its 
 - **The engine's default is plain; every style is content** (owner) — the lounge and bar ship Deco, Saxonberg ships
   Beaux-Arts to match its architecture, Market Street and the Eternal City are plainly stated in the plain pen, and the
   kinds keep their approved pens (the Deco portrait set, Audubon, the Encyclopédie) as content, not engine defaults.
+- **The planner's gaps, ruled** (owner, 2026-12-17 — *"accept all"*): the pen's document kind is `illustration-pen` (the
+  player's word stays *pen*); seven content pens, the peoples' portrait pen shipping with the species, not the lounge;
+  the approved Audubon lambret ships as content (labelled as made before the engine — no second spend); the drive stages
+  a clone of Pilot, and his *Exhibited at* lists only his card until go-live #4 casts him in the bar; the owner reads the
+  pens' words before the MR; the label line shows on every image, the click only where a command can run (char-gen and
+  character select show the line); *Exhibited at* also names wiki pages and the char-gen picker.
+- **Hanging an image is authorship** (owner — *"record it now"*): approving writes an authoring event for the
+  commissioner, which the labor record reads when the standing build lands (slate § 6).
+- **Images hung on prod are kept on prod** (owner — option 1): they survive content resets and deploys; fresh worlds
+  see only what packs ship; the repo gets them when the general content export (the content-packs round trip) lands.
 - **Drafts per commission** — 1 by default, `--count` up to 4 (owner).
 - **The spend line is public** (owner) — the state's books are readable (lens 7).
 - **Off prod, placeholders** (owner) — drives and dev boxes never spend; the walk commissions once for real.

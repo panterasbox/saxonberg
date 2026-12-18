@@ -25,6 +25,13 @@ only where a wave cannot be written without one; the build does not ship a worki
 | **G8** | **Exhibited at, beyond a card and a place.** | The one example is *Pilot's card; Dave's Bar*. A species plate also hangs on its wiki page and (a people) in the char-gen picker; the words for those entries are not given. The plan derives the card and the places, and adds the others only when worded. | W1 |
 | **G9** | **Is hanging an image authorship?** | Slate § 6: *the commissioner is an author … earns labor draw through the same record*. The requirements are silent. Under this plan a hung image is a document, not a row write, so **no authoring event is recorded**. Recording one is a product choice. | — |
 
+**Owner rulings (2026-12-17):** G1–G8 accepted as recommended — `illustration-pen`; **seven** content pens (the peoples'
+portrait pen ships with species-and-names); the approved Audubon lambret shipped as content; Pilot a staged clone, his
+*Exhibited at* his card only; the pens' words read by the owner before the MR; the line everywhere, the click only where a
+command runs; wiki pages and the char-gen picker under *Exhibited at*. G5's lines are in the requirements' transcript.
+**G9: record an authoring event on approve** (the commissioner; the labor record reads it later). **D18 stands** — images
+hung on prod are kept there; the export waits for the content-packs round trip. Host flags **F1–F4 accepted**.
+
 ## Grounding
 
 Verified by opening the files, 2026-12-17, branch `build/images` at `e8a9a9d2af`.
