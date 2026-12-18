@@ -612,7 +612,12 @@ export class CourtLogic extends ApiLogic {
 
   /* ─────────────────────────── the verdict is final ────────────────── */
 
-  /** See {@link CourtApi.amendRefusal}. */
+  /**
+   * See {@link CourtApi.amendRefusal}.
+   *
+   * @nothing no case holds the entry, or its case lapsed: the court has
+   *   nothing to say and the act is the seats' to amend.
+   */
   @CallSecurity(CourtApiCallers)
   public async amendRefusal(entry: number): Promise<Refusal | null> {
     this.requireRecord('amendRefusal');

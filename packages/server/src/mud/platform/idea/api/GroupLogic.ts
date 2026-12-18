@@ -589,7 +589,11 @@ export class GroupLogic extends ApiLogic {
     return [...out.values()].sort((x, y) => x.path.localeCompare(y.path));
   }
 
-  /** Why the acting person may not add or remove members at `path` — null when they may (the pen, or an admin). */
+  /**
+   * Why the acting person may not add or remove members at `path`.
+   *
+   * @nothing they may: they hold the pen, or are the group's admin.
+   */
   private async mayChangeMembers(path: string): Promise<AnyActRefusal | null> {
     if (KEPT_BY_CODE.has(path)) return refused('group-kept-by-code', { path });
     if (await holdsPen(path)) return null;

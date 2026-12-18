@@ -194,6 +194,9 @@ async function rollNamed(typed: string | undefined): Promise<{ path: string; nam
  * (a guild's office) any player's character may hold it. `null` when they
  * may. Asked once, at every seating: an appointment, an election's, the
  * harness's.
+ *
+ * @nothing the player may hold the seat: no polity at or above `path`
+ *   reserves it, or theirs is the Compact character it is reserved for.
  */
 async function seatRefusal(path: string, playerId: string): Promise<OfficeRefusal | null> {
   const { DocumentApi } = await import("../../../api/document");
