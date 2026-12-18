@@ -875,13 +875,21 @@ suite('paths — the blocking drive (steps 1–25b, 17a–b)', () => {
     const appropriated = await say(pat, 'treasury appropriate 10 to /world/lounge/idea/business');
     expect(reasonOf(appropriated.r), appropriated.text).toBeNull();
     expect(appropriated.text, appropriated.text).toMatch(/The Treasury appropriates 10 zorkmids/);
-    // The press office releases, by its word and by its path.
-    const appointed = await say(pat, 'house appoint me to communications-director at press');
+    // The press office releases (named by its path: a path stands the organization up; a word finds a resident one).
+    const appointed = await say(pat, `house appoint me to communications-director at ${ORG}/press`);
     expect(reasonOf(appointed.r), appointed.text).toBeNull();
     const released = await say(pat, `press post "The paths drive, 25b" --as ${ORG}/press --kind notice`);
     expect(reasonOf(released.r), released.text).toBeNull();
-    // A constable (Alice, on the guild's roll since 17a) mutes Carol.
-    const sworn = await say(pat, `house appoint ${handles.alice} to constable at constabulary`);
+    // A constable (Alice, on the guild's roll since 17a) mutes Carol. `house appoint` reaches somebody
+    // standing in front of you: Alice and Carol come back to the plaza, where Pat is.
+    for (const who of ['alice', 'carol'] as const) {
+      const s = who === 'alice' ? alice : carol;
+      s.close();
+      const back = await Session.open(handles[who]!, { startLocation: PLAZA });
+      if (who === 'alice') alice = back;
+      else carol = back;
+    }
+    const sworn = await say(pat, `house appoint ${handles.alice} to constable at ${ORG}/constabulary`);
     expect(reasonOf(sworn.r), sworn.text).toBeNull();
     const muted = await say(alice, `mod mute ${handles.carol} --in help --for 1h --rule 2`, 1_000);
     expect(reasonOf(muted.r), muted.text).toBeNull();

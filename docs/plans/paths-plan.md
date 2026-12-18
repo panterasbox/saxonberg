@@ -666,6 +666,27 @@ reads its path instead.
   D10's P29 (*a body's office can seat nobody into another body's office*). ⚠ The charter's 1.2 gives a vacant Guild
   Master's duties to the guild's caretaker (the Clerk of the Courts); whether that reaches the Guild Clerk's seating is
   an open line for the owner.
+- **D23 — the merit pledge stays the BRANCH's (`pledgedBy: /compact/executive`).** *Question:* W6 moved the Office of
+  the PM's row off `/compact/executive`; does B.3's pledge now name the row? *Choice:* no — it names the executive
+  branch's folder, unchanged. *Reason:* lens 1 (derivable): B.3's text says *"pledged by the executive"*, the branch,
+  and `pledgedBy` is only a ledger key and its word (`standing pledges executive`) — no authority is read off it (the
+  award is gated by `keeps(chamber)`, the PM's seat). Lens 5: the same command answers. Comments updated only.
+- **D24 — an organization's word is the shortest trailing part of its ADDRESS.** *Question:* the W3c-carried defect
+  (a firm's word was `organization`). *Choice:* an organization's address is its path, or its folder's when its row is
+  the folder's `organization` row (`/corpo/goodkin/organization` → `/corpo/goodkin`); its word in a `house
+  applications` list is `GrammarApi.shortestSuffix` of the address among the listed organizations' addresses, and in
+  the applied notice its address leaf. The resolvers (`at` on `house application`/`decline`, and `findOrganization`
+  behind `house appoint|applications|roster … at`) accept a trailing part of the path OR of the address — so
+  `goodkin`, `goodkin/organization` and the whole path all answer. *Reason:* lens 2 (the clearest word is the firm's
+  own name-folder) + P12 (the one path rule, `pathAmong`, both ways). ⚠ The notice is not compared among ALL
+  organizations — `StuffApi.findByMixin` is gated to its listed callers and widening it is not this wave's; a
+  collision of two address leaves answers `at` with the ambiguous refusal that names both houses.
+- **D25 — the six move as a PREFIX, their documents with them.** *Question:* the Receivership's documents
+  (`/compact/capital/terms|splits`) and the three feeds (`/compact/{trade,treasury,press}/feed`) sat under their
+  organization's path; the legislature keeps a house's namespace BESIDE its row (`/compact/legislature/capital`).
+  *Choice:* a pure prefix move — `/compact/<name>…` → `/compact/executive/organization/<name>…`, documents, feeds and
+  the `/compact/…/capital` title extent included. *Reason:* the plan's *"pure move"*; lens 5 (the same shape answers
+  the same reads); `lint:folders` stays at 289 (a sibling namespace would have added subject folders).
 
 ---
 
@@ -1002,6 +1023,14 @@ D-number); the Ministry (W6) is `/compact/executive/organization/engineering`; t
 rows to `/compact/executive/organization/<name>` and every reference (manifests' holders, `powerPayer`, feeds, law cites, tests — P26 list first), no code but
 any path constant in `lib/paths.ts`. *Acceptance:* drive 25b; `rg '/compact/(trade|treasury|capital|archive|press|
 constabulary)\b' packages` returns nothing, and nothing names the Office at bare `/compact/executive`. *Commit:* `build(paths W6b): the executive's organizations nest`.
+- **✅ done (65c1232811 + the drive's fix)** — *Note (W6b):* six rows + the Receivership's documents moved as a PREFIX (D25) — 155 citer
+  files (P26 list: literal paths everywhere incl. 43 trade-pack manifests, the four `TREASURY_PATH` constants, the
+  splits/terms roots, the moderation setting, two law files' structured cites and annotations, e2e + client fixtures;
+  ONE built from pieces: `compact-organizations.test.ts`'s `read('compact/press.yaml')`). W6's three bare
+  `/compact/executive` fixtures (FrontBlocks, front-page-sources-walk, sandbox.spec) now name the PM's row; the merit
+  pledge stays the branch's (D23). The organization word (D24) fixed with a firm and the guild in `hiring-decide.test`.
+  Drive step 25 now runs the real election (the lead's diagnosis: the conviction build period). `lint:folders` 289,
+  not raised.
 
 **W7 — courts by path; votes under what asked them; the show.** *Implements D8. Needs G4, G5.*
 1. `court` and `case` kinds; `/compact/court` shipped by the platform; `CourtLogic` onto documents with a per-court
@@ -1374,14 +1403,37 @@ third **28/28 green** (wall 3 min 15 s, tests 78 s). Boots came up normally (no 
   body seat is that record, D9), not the Clerk of the Courts' caretaker seat. Steps 11–17 green on it.
 - Step 23: Wren-alt seated as Guild Clerk is proved by the crawl (*"… Second as Guild Clerk."*); the assign line shows
   her by the presentation Wren sees, which reads her main's name — a presentation quirk, not W6's.
-- ⚠ Step 25 is a SUBSTITUTION: run to its seating (stand, close, 1 h 40 m of clock), the Capital House's closing count
-  stayed *"support 1% · not carried"* and `chamber` reads the Capital House **members 0 · quorum 0 of 0** even with
-  `stageStanding(capital)` at 9 000 000 — the staged capital never reaches the house's roll in this world (a
-  standing-merge question for the lead; the floor drive's own staging is in its world). So the Speaker's SEATING is
-  staged (the house's election record, seated); `office list` and `chamber` both name her. The crawl's elected line is
-  `seatElected`'s, proved at the unit (FloorBodies.fixture), not on the wire.
+- ⚠ Step 25 was a SUBSTITUTION in this run: the Capital House's closing count stayed *"support 1% · not carried"*.
+  **Corrected (diagnosed by the lead after the run):** the staging was not at fault — the quorum WAS met, so the staged
+  capital reached the roll. The drive never shortened `conviction.buildPeriodSeconds` (Standing Act S.4: 7 days), so
+  each ballot's weight ramped over a week and support stayed at 1%. The drive's own fault; W6b's re-drive sets it (with
+  the certify and vote windows) by `testharness setting` (a law-set dial `config` refuses) and runs the real election
+  to its seating — see the W6b record.
 - Step 25a: `title`'s holder and `wizard`'s list do not exist as verbs — the Ministry is named by Dana's refused save
   (*"you hold no title over /server/src/mud/lib/command/command.schema.json — it is held by the Ministry of
   Engineering"*, 403), and "no archwizard" is `wizard grant` refused. The `/lib` file is a non-code file saved
   unchanged (title alone decides; no HMR).
 
+
+### Drive record — Stage 2, W6b (steps 1–25b, 17a–b)
+
+**2026-12-18**, `packages/wire/tests/paths.dirty.wire.test.ts`, a fresh world each run (`reset:db`, `WIRE_BOOT=1
+WIRE_PORT=2023 WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash`), torn down by the runner. Three runs; the
+third **29/29 green** (wall 3 min 19 s, tests 106 s; boot ≈ 90 s each, no hang, load ≤ 9).
+- **Step 25 is now the real election** (the lead's diagnosis): `testharness setting` shortens
+  `conviction.buildPeriodSeconds`, `legislature.certifyWindowSeconds` and `legislature.speakerVoteSeconds` to an hour
+  (law-set dials `config` refuses); Alice (900) and Carol (600) staged capital; Alice stands, both close, 40 min + 1 h,
+  both vote, 70 min. *"Speaker of the Capital House — <alice>, seated … Round 1: <alice> 100% of the weight cast"*;
+  `chamber` *"members 2 · quorum 500 of 1,500"*; the crawl *"The Capital House elected <alice> as its Speaker."* No
+  `forceDocument` substitution.
+- **Step 25b** — each of the six reads 200 at `/compact/executive/organization/<name>` (CMS content read, naming its
+  organization) and 404 at `/compact/<name>`; *"The Treasury appropriates 10 zorkmids to Dave's Bar. The supply is
+  unchanged."*; the press office (Pat appointed by path) *"Published release '…'."*; Alice, appointed constable by the
+  Constabulary's path, *"You mute <carol>. Entry 1: a constable muted someone in Help under rule 2 for 1 hour."*;
+  `house applications at executive/organization/press` and `at constabulary` answer.
+- Runs 1–2 were the drive's own: a word finds only a RESIDENT organization (the press office is not booted — a path
+  stands it up), and `house appoint` reaches somebody in front of you (Alice and Carol re-enter at the plaza).
+- ⚠ Gap (reported, not built): `house applications at veshko` and `at veshko/organization` both answer *"you don't have
+  the authority to appoint anyone at veshko"* — `mustHoldAppointingAuthority` refuses not-found and not-yours in one
+  line, so the wire cannot tell the firm's word resolved. D24's both-ways resolution is proved at the unit
+  (`hiring-decide.test.ts`, a firm at `/corpo/test-tannery/organization` and the guild).
