@@ -341,7 +341,7 @@ suite('audience-shaped writes — the blocking drive', () => {
     }
   }, 600_000);
 
-  it('step 3 [short · staged] — renown within a shared party and a shared group (kept at the maker's ~/groups) is above zero; a stranger records no group', async () => {
+  it("step 3 [short · staged] — renown within a shared party and a shared group (kept at the maker's ~/groups) is above zero; a stranger records no group", async () => {
     const p = await enter(uniqueHandle('aw-p'));
     const q = await enter(uniqueHandle('aw-q'));
     const r = await enter(uniqueHandle('aw-r'));
