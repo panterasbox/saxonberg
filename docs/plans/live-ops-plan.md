@@ -1314,8 +1314,28 @@ Read first, in this order:
 | W7 packs | W6 | 4 h | no basis |
 | W8 box + CI | W6 | 5 h | no basis |
 | W9 drive + walk + notes | all | 4 h → **≈ 15 h spent** (2026-12-17 → 18) | five full drives (1 h 57 m – 2 h 37 m each at load 15–37; a boot 6–25 min), three B2 runs (2 h 49 m), three walk attempts, the archive drive |
-| ⛔ sessions survive a reboot (re-plan) | owner's call on a store | +½–1 day | a `sessions` collection or `connect-mongo`, plus the client leaving reboot mode on an auth refusal; then drive 6 and the walk again |
+| ⛔ sessions survive a reboot (re-plan) | owner's call on a store | +½ day | a `sessions` collection or `connect-mongo`; **the client half is done** (2026-12-18: reboot mode leaves for the signed-out front door when a world that answers says the page is not signed in); then drive 6 and the walk again |
+| re-drive after the master merge (W1, W2 13, W3 1 + 6 + 6b, W7 9 + 9c) | batched with the session re-drive | ≈ 1 h 30 m | W3's 6b alone took 52 m at load 37 (run 5); the rest are one boot each |
 | `lint:family` · `test:near` per wave · the suite once | — | 10 min · 5 min · 45 min | other builds' recent runs |
+
+**Master merges** (build skill § Merging master):
+
+```
+master 9fec6d9886..0c4596dc0c (merge b172437c64, 2026-12-18): brings !887 money sweep (CashMixin; PersistableApi.retire /
+  captureValueMove / snapshotCensus; Avatar.restore and ConnectionApi.clearInboundSequencing gone; BankingApi.bootAudit at
+  every boot, after the manifest and before the open), !889 species (lib/species, longaevus/robustus/parvus, bare emotes
+  need `;`, introductions on AcquaintanceMixin), !890 standing (StandingApi.flushPlay at every stop before the capture;
+  the week's close armed on the wall clock; PackLogic projects the law after every install/sync; account_links for the
+  three profile collections; `config` refuses law-set dials; `game.name`; saxonberg-lounge → panterasbox-lounge) —
+  1,259 files, +54,270/−14,003 outside docs
+  · drive/walk: TOUCHED on the restart path — every boot runs the boot audit and every stop the play flush, and the
+    capture/restore code changed under them: W1 (the stop/boot rows), W2 13, W3 6 + 6b (the save that finishes,
+    everyone back with what they carried), W7 9 + 9c (the sync now projects the law; `recordsCiting` reads snapshots
+    whose writers changed). Untouched: 1, 3–5 (verbs and lines only), W5, W6 8/10/11/12, 9b, 15 (never boots), 16, 17;
+    the drive uses no bare emote, no law-set `config` (`concealment.searchSeconds` is a tier-B setting) and not the
+    Help path. → re-drive those steps ONCE, batched with the session re-drive already owed for 6 and the walk — not now
+    · suite: re-runs (fingerprinted) at the next suite moment, not now · cost: ≈ 1 h 30 m with the batch
+```
 
 → **≈ 54 h of build time, about five build days to an MR**, then review (was 42 h; the dependent reload adds 10 h and
 2 h of probes, the Bugs stamp leaving and the phone arriving cancel). Risks: W0 check 2 failing (+1 day for the
@@ -1377,6 +1397,25 @@ minutes from two pages), and because reboot mode retries every 3 s and never giv
 again with `Session.open` after the restart. A store that survives a restart is a new collection (`sessions`) or a new
 dependency (`connect-mongo`), neither in *New substrate* — **a re-plan item (B1), not built here.** The client's
 endless retry on an auth refusal is the second half of the same fix.
+
+**After the master merge (2026-12-18).** ⭐ **`game.name` names the game, so the version does too** (decided): !890
+added `game.name` as *"the game's own name — Saxonberg is the PLATFORM, and a deployment runs a game that needs a name
+of its own"*, and the requirements' *Saxonberg 2026.51 · alpha* was written before the two had separate words. A
+deployment's version is its game's (the phase beside it, `version.phase`, is the game's phase), so `BuildVersion.label()`
+reads `game.name` and says *Saxonberg* only when the game is unnamed — *Pantera's Box 2026.51 · alpha* on our box.
+`StreamBuild` carries `name` (one `toStreamBuild()` replaces three hand-built copies), the client's version line
+reads it, and the maintenance page's state file carries it beside the phase. The drive's step 1 and the walk now expect
+*Pantera's Box* (the lounge pack ships `game.name`; the test world installs it) — step 1 joins the batched re-drive.
+**Not changed, for the owner**: the three
+lines that name the WORLD rather than the build — *"Saxonberg is rebooting"*, *"Saxonberg is taking longer than usual to
+come back."*, *"A newer Saxonberg is ready — refresh when convenient."* — are the requirements' words verbatim; the
+same reasoning says they want the game's name too (one change, the client's two constants and the page).
+**The session blocker's client half** (no store): a browser cannot read why an upgrade was refused (the 401 is a bare
+close), so in reboot mode every FAILED attempt after the zero asks `/auth/status`; a world that answers
+`isAuthenticated: false` ends reboot mode — no banner, auth cleared, the signed-out front door, no further retries. No
+answer (down, the maintenance page's 503, not JSON) keeps retrying, and so does a world that still knows the session.
+Client tests in `websocket.reboot.test.ts`. The store itself stays the owner's fork. `prepare.sh` gained step 5,
+`gen:authorship` (master moved it into the retired `update.sh`), non-fatal; the runbook runs it once by hand first.
 
 **B2 — every checkpoint failed once on purpose** (throwaway edits in product code, reverted; three runs: B2-1 all
 suites, 2 h 04 m; B2-2 W1 + W6–W8, 38 m; B2-3 W6, 7 m):

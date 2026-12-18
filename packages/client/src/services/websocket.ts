@@ -60,6 +60,7 @@ import {
   SUBSCRIPTION_SOURCES,
 } from "@saxonberg/types";
 import { nanoid } from "nanoid";
+import { SERVER_URL } from "../config";
 import { useStore, type PromptEntry, type StuffMetadata } from "../store/index";
 import type { BuildState } from "@saxonberg/types";
 import {
@@ -1441,7 +1442,10 @@ class WebSocketClient {
     if (this.rebootMode) {
       // ⭐ The world is rebooting: a fixed short retry and no give-up —
       // the banner reads the estimate, then *taking longer than usual*,
-      // and the machine keeps trying (live-ops W4).
+      // and the machine keeps trying (live-ops W4) — unless a world that
+      // is back says this page is no longer signed in (`checkSignedIn`).
+      // Not after the zero's own close: only a failed attempt asks.
+      if (this.reconnectAttempts > 0) void this.checkSignedIn();
       this.reconnectAttempts++;
       useStore
         .getState()
@@ -1484,6 +1488,41 @@ class WebSocketClient {
       this.reconnectTimer = null;
       this.connect(this.url);
     }, delay);
+  }
+
+  /**
+   * ⭐ Reboot mode meets a world that no longer knows this session (live-ops
+   * W9's open blocker, the client half): a browser cannot read why an
+   * upgrade was refused — the server's 401 arrives as a bare close — so
+   * after each failed attempt the page asks `/auth/status`. A world that
+   * ANSWERS and says this page is not signed in ends reboot mode: the
+   * normal signed-out front door, never *Rebooting…* forever. No answer —
+   * the box still down, the maintenance page's 503 — keeps retrying.
+   */
+  private async checkSignedIn(): Promise<void> {
+    let signedIn: unknown;
+    try {
+      const res = await fetch(`${SERVER_URL}/auth/status`, { credentials: "include" });
+      if (!res.ok) return;
+      signedIn = ((await res.json()) as { isAuthenticated?: unknown }).isAuthenticated;
+    } catch {
+      // No world to answer yet (or not JSON — a page between processes): keep retrying.
+      return;
+    }
+    if (signedIn !== false || !this.rebootMode || this.isConnected()) return;
+    this.rebootMode = false;
+    this.reconnectAttempts = 0;
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    const s = useStore.getState();
+    // The reboot is over for this page: no banner, no countdown.
+    const build = s.buildState;
+    s.setBuildState(build ? { ...build, reboot: null, rebooting: null } : null);
+    s.clearAuth();
+    s.setDisconnected(undefined, "dropped");
+    s.setConnectionPhase("unauthenticated");
   }
 
   public isConnected(): boolean {

@@ -45,7 +45,7 @@ interface Privates {
 
 const p = (): Privates => websocketClient as unknown as Privates;
 
-const BUILD = { sha: "4c758d6aa11", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha" };
+const BUILD = { sha: "4c758d6aa11", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha", name: "" };
 const UP: BuildState = { build: BUILD, reboot: null, rebooting: null, client: "aaa" };
 const ZERO: BuildState = { ...UP, reboot: { at: 0, reason: "" }, rebooting: { since: Date.now(), estimateMs: 240_000 } };
 
@@ -79,8 +79,24 @@ function notices(): string[] {
 const RealWebSocket = globalThis.WebSocket;
 let reload: ReturnType<typeof vi.fn>;
 
+/** A world that answers `/auth/status` — or, by default, no world at all. */
+let authStatus: ReturnType<typeof vi.fn>;
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+}
+
+/** The socket a reconnect opened is refused (a browser sees a bare close). */
+function refuseNextAttempt(): void {
+  vi.advanceTimersByTime(REBOOT_RETRY_MS);
+  p().ws!.readyState = 3;
+  p().ws!.onclose?.({} as CloseEvent);
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
+  authStatus = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+  vi.stubGlobal("fetch", authStatus);
   globalThis.WebSocket = MockWebSocket as unknown as typeof WebSocket;
   const c = p();
   if (c.reconnectTimer) clearTimeout(c.reconnectTimer);
@@ -105,6 +121,7 @@ afterEach(() => {
   c.reconnectTimer = null;
   c.ws = null;
   globalThis.WebSocket = RealWebSocket;
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -145,6 +162,58 @@ describe("reboot mode is entered only on the server's announcement", () => {
     openThenClose();
     websocketClient.disconnect();
     expect(p().rebootMode).toBe(false);
+  });
+});
+
+describe("⭐ reboot mode meets a world that no longer knows this session (W9's blocker, the client half)", () => {
+  const answers = (body: unknown, status = 200) =>
+    authStatus.mockResolvedValue({ ok: status < 400, status, json: async () => body } as Response);
+
+  it("a world that answers \"not signed in\" ends reboot mode: the signed-out front door, no more retries", async () => {
+    useStore.getState().setBuildState(ZERO);
+    openThenClose();
+    // The zero's own close asks nothing.
+    expect(authStatus).not.toHaveBeenCalled();
+    answers({ isAuthenticated: false, providers: [] });
+    refuseNextAttempt();
+    await settle();
+    expect(authStatus).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/status$/), { credentials: "include" });
+    expect(p().rebootMode).toBe(false);
+    expect(p().reconnectTimer).toBeNull();
+    const s = useStore.getState();
+    expect(s.auth.isAuthenticated).toBe(false);
+    expect(s.connectionPhase).toBe("unauthenticated");
+    expect(s.connection.link).toBe("dropped");
+    expect(s.buildState?.rebooting).toBeNull();
+    expect(s.buildState?.reboot).toBeNull();
+    // Nothing reconnects after it.
+    vi.advanceTimersByTime(10 * REBOOT_RETRY_MS);
+    expect(p().ws).toBeNull();
+  });
+
+  it("⚠ no world to answer (down, or the maintenance page's 503) keeps retrying", async () => {
+    useStore.getState().setBuildState(ZERO);
+    openThenClose();
+    refuseNextAttempt();
+    await settle();
+    answers("<html>rebooting</html>", 503);
+    refuseNextAttempt();
+    await settle();
+    expect(authStatus).toHaveBeenCalledTimes(2);
+    expect(p().rebootMode).toBe(true);
+    expect(p().reconnectTimer).not.toBeNull();
+    expect(useStore.getState().auth.isAuthenticated).toBe(true);
+  });
+
+  it("⚠ a world that still knows the session keeps retrying", async () => {
+    useStore.getState().setBuildState(ZERO);
+    openThenClose();
+    answers({ isAuthenticated: true });
+    refuseNextAttempt();
+    await settle();
+    expect(p().rebootMode).toBe(true);
+    expect(p().reconnectTimer).not.toBeNull();
+    expect(useStore.getState().connectionPhase).toBe("in-world");
   });
 });
 
