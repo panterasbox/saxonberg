@@ -1,0 +1,607 @@
+/**
+ * Paths — the blocking drive (docs/requirements/paths-requirements.md § The
+ * drive), driven over the real socket. Stage 1: steps 1–21 (waves W0–W5);
+ * Stage 2 appends steps 22+ after the standing build merges.
+ *
+ * - **W0, steps 1–5** — `cd` lands home; `var HOME` and `cd ~/scripts`; a
+ *   subject and a bill draft listed under `~`; the CMS lists a large source
+ *   folder promptly and refuses `form=yaml` on the document tree; a document
+ *   Alice writes names HER on the authorship record (#247).
+ * - **W1, steps 6–7** — a wand reads with its bank's descriptor; the bank is a
+ *   document at the arcana pack's path; the Studio lists its blueprints.
+ * - **W3, steps 8–13** — a home group used as a subject's audience; a second
+ *   `stargazers` at Bob's home; the guild's roll changed only by its pen.
+ * - **W2, steps 14–17** — an application numbered by the guild; the same
+ *   application fired twice at one instant from two sockets files once (#195);
+ *   the hire's path read only by its two people; admission puts Bob on the roll.
+ * - **W4, steps 18–20** — a word two packs list names both paths; an archetype
+ *   clash refused at install; `fit felling-axe` (#207).
+ * - **W5, step 21** — the Volk neon reads as before; the mark at
+ *   `/corpo/veshko/brands/volk`, refused to a stranger's pen.
+ *
+ * Cast: Alice, Bob and Carol (new players); Wren staged as the guild's
+ * CARETAKER — the Clerk of the Courts' seat, which is the guild's appointing
+ * authority and its pen while the Guild Master's seat is vacant (floor
+ * bodies D148). ⚠ Substitution: the drive says "Stage Wren as the Guild
+ * Master"; no tool seats a BODY's seat (only Compact offices), and the
+ * caretaker holds exactly the Guild Master's pen on a fresh world — which is
+ * what steps 11–17 prove.
+ *
+ * ⚠ Steps 18–19 need the fixture packs (`packages/wire/fixtures/packs/`)
+ * booted beside the shipped ones. Step 18 substitutes the Calendar's word for
+ * the requirements' `clock` (no shipped app is called `clock`; the one-clock
+ * app is the Calendar):
+ *
+ *   pnpm --filter @saxonberg/server reset:db
+ *   WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash \
+ *   WIRE_BOOT=1 WIRE_PORT=2023 WIRE_BOOT_TIMEOUT=1800000 \
+ *     pnpm -C packages/wire exec vitest run tests/paths.dirty.wire.test.ts
+ *
+ * Without them steps 18–19 fail naming the variable; the rest still run.
+ */
+
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
+import {
+  Session,
+  declareFile,
+  uniqueHandle,
+  plain,
+  expectOk,
+  hand,
+  storedRows,
+  installedPacks,
+  serverLog,
+  PLAZA,
+  SERVER_URL,
+} from '../src/harness';
+import type { CommandResult } from '../src/harness';
+
+export const DIRTY_REASON =
+  "makes groups and subjects at players' homes, files and admits an application to the Moderators' Guild " +
+  "(hires are kept across resets) and adds members to the guild's roll";
+
+declareFile({
+  file: 'paths.dirty.wire.test.ts',
+  // `saxonberg` ships the guild, its roll, ad and hall; `compact-law` the bill
+  // kind; `arcana` + `arcane-library` the wand and its bank; the trade packs
+  // the felling axe's parts and recipe; the lounge the Volk neon; `veshko` its mark.
+  packs: [
+    'platform',
+    'test-fixtures',
+    'saxonberg',
+    'compact-law',
+    'tpa',
+    'generic-objects',
+    'arcana',
+    'arcane-library',
+    'trade-forestry',
+    'trade-smithing',
+    'trade-carpentry',
+    'trade-hospitality',
+    'saxonberg-lounge',
+    'corpo-veshko',
+  ],
+  dirtyReason: DIRTY_REASON,
+});
+
+const GUILD = '/guild/moderators';
+const ROLL = '/guild/moderators/members';
+const BAR = '/world/lounge/place/bar';
+const AVATAR = '/platform/agent/Avatar/';
+/** The ad's questions, answered by their words (so two interleaved filings each find theirs). */
+const ANSWERS: ReadonlyArray<[RegExp, string]> = [
+  [/What would you like to do/, 'the floor'],
+  [/moderated anywhere before/, 'never'],
+  [/Why do you want to/, 'to help'],
+  [/arguing in a public channel/, 'separate them and ask each what happened'],
+  [/Anything else we should know/, 'no'],
+  [/18 or over/, 'yes'],
+  [/Off-platform handles/, ''],
+];
+const LAST_QUESTION = /Off-platform handles/;
+
+const squash = (t: string): string =>
+  plain(t)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+async function say(s: Session, line: string, ms = 600): Promise<{ r: CommandResult; text: string }> {
+  await s.drainProse();
+  s.clearCaptures();
+  const r = await s.cmd(line);
+  const text = squash(`${await r.said()} ${await s.listen(ms).catch(() => '')}`);
+  return { r, text };
+}
+
+function reasonOf(r: CommandResult): string | null {
+  for (const n of r.notes as Array<{ kind?: string; reason?: string }>) {
+    if (n.kind === 'refused' || n.kind === 'command-rejected' || n.kind === 'controller-rejected' || n.kind === 'validator-failed') {
+      return n.reason ?? n.kind ?? null;
+    }
+  }
+  return null;
+}
+
+/** A CMS GET as this player: the status, the raw text, and the JSON when there is one. */
+async function cmsGet(s: Session, route: string, query: Record<string, string>): Promise<{ status: number; text: string; json: unknown; ms: number }> {
+  const url = `${SERVER_URL()}${route}?${new URLSearchParams(query).toString()}`;
+  const t0 = Date.now();
+  const res = await fetch(url, { headers: { cookie: s.cookie } }).catch(() => fetch(url, { headers: { cookie: s.cookie } }));
+  const text = await res.text();
+  const ms = Date.now() - t0;
+  let json: unknown = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return { status: res.status, text, json, ms };
+}
+
+/** The CMS's read of one path: the status, the message, and the stored data. */
+async function read(s: Session, backend: 'document' | 'content', path: string): Promise<{ status: number; text: string; data: Record<string, unknown> }> {
+  const got = await cmsGet(s, '/api/cms/read', { backend, path });
+  const body = (got.json ?? {}) as { content?: string; body?: string };
+  let data: Record<string, unknown> = {};
+  try {
+    data = JSON.parse(body.content ?? body.body ?? '{}') as Record<string, unknown>;
+  } catch {
+    data = {};
+  }
+  return { status: got.status, text: got.text, data };
+}
+
+/** The CMS's write (a person's own write): `backend` and a JSON body. */
+async function write(s: Session, backend: 'document' | 'content', path: string, data: Record<string, unknown>): Promise<{ status: number; text: string }> {
+  const base = SERVER_URL();
+  const headers = { cookie: s.cookie };
+  const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+  const { version } = (await (
+    await fetch(`${base}/api/cms/stat?backend=${backend}&path=${encodeURIComponent(path)}`, { headers })
+  ).json()) as { version?: string };
+  const res = await fetch(`${base}/api/cms/write`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
+    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new' }),
+  });
+  return { status: res.status, text: await res.text() };
+}
+
+/** The words a prompt asks (its note's `label`). */
+function labelOf(prompt: unknown): string {
+  const m = /"label":"((?:[^"\\]|\\.)*)"/.exec(JSON.stringify(prompt));
+  return m ? (JSON.parse(`"${m[1]!}"`) as string) : '';
+}
+
+/** The `prompt-*` note a prompt frame carries. */
+function promptNote(prompt: unknown): { kind: string; message?: string } {
+  const notes = (prompt as { outcome?: { notes?: Array<{ kind?: string; message?: string }> } }).outcome?.notes ?? [];
+  const n = notes.find((x) => x.kind?.startsWith('prompt-'));
+  return { kind: n?.kind ?? '', ...(n?.message !== undefined ? { message: n.message } : {}) };
+}
+
+/** The answer to one of the ad's questions, by its words. */
+function answerFor(label: string): string {
+  const hit = ANSWERS.find(([re]) => re.test(label));
+  if (!hit) throw new Error(`the ad asked a question the drive does not know: "${label}"`);
+  return hit[1];
+}
+
+/** Run an application, answering each question by its words (the hiring drive's helper, keyed by label). */
+async function applyWith(s: Session, line: string): Promise<{ r: CommandResult; text: string }> {
+  await s.drainProse();
+  s.clearCaptures();
+  const pending = s.cmd(line);
+  for (;;) {
+    const next = await Promise.race([s.awaitPrompt(20_000).catch(() => null), pending.then(() => null)]);
+    if (next === null) break;
+    const note = promptNote(next);
+    if (note.kind === 'prompt-dismissed') continue;
+    if (note.kind === 'prompt-validation-failed') {
+      s.cancelPrompt(next.promptId);
+      await pending.catch(() => undefined);
+      throw new Error(`'${line}': an answer was refused — ${note.message ?? '(no message)'} (${labelOf(next)})`);
+    }
+    s.answerPrompt(next.promptId, answerFor(labelOf(next)));
+  }
+  const r = await pending;
+  return { r, text: squash(`${await r.said()} ${await s.listen(600).catch(() => '')}`) };
+}
+
+/** A player's home — where `cd $HOME` lands them (`$HOME` is the shell's built-in variable). */
+async function homeOf(s: Session): Promise<string> {
+  const said = (await say(s, 'cd $HOME')).text;
+  const m = /You are in (\/home\/[^\s/]+)\/ \(your home\)\./.exec(said);
+  expect(m, said).not.toBeNull();
+  return m![1]!;
+}
+
+let alice: Session;
+let bob: Session;
+let carol: Session;
+let wren: Session;
+const handles: Record<string, string> = {};
+const homes: Record<string, string> = {};
+const record: string[] = [];
+let bobApplication = '';
+
+/** The members count `chamber --in moderators` prints. */
+async function guildCount(s: Session): Promise<number> {
+  const said = (await say(s, 'chamber --in moderators')).text;
+  const m = /members (\d+)/.exec(said);
+  expect(m, said).not.toBeNull();
+  return Number(m![1]);
+}
+
+suite('paths — the blocking drive, Stage 1 (steps 1–21)', () => {
+  beforeAll(async () => {
+    for (const who of ['alice', 'bob', 'carol', 'wren']) handles[who] = uniqueHandle(`paths-${who}`);
+    alice = await Session.open(handles.alice!, { startLocation: PLAZA });
+    bob = await Session.open(handles.bob!, { startLocation: PLAZA });
+    carol = await Session.open(handles.carol!, { startLocation: PLAZA });
+    // The guild's caretaker: its appointing authority and pen while the Guild Master's seat is vacant.
+    wren = await Session.open(handles.wren!, { startLocation: PLAZA, offices: ['clerk-of-the-courts'] });
+    for (const s of [alice, bob, carol, wren]) expectOk(await s.cmd('introduce'));
+  }, 600_000);
+
+  afterAll(async () => {
+    for (const s of [alice, bob, carol, wren]) if (s?.isOpen()) s.close();
+    console.log(`\n── paths drive record ──\n${record.join('\n')}\n`);
+  }, 120_000);
+
+  // ── W0 — home ────────────────────────────────────────────────────────────
+
+  it('step 1 [instant · player] — Alice: `cd`, then `pwd` — she is in her own home, not `/`', async () => {
+    const cd = await say(alice, 'cd');
+    expectOk(cd.r);
+    const m = /You are in (\/home\/[^\s/]+)\/ \(your home\)\./.exec(cd.text);
+    expect(m, cd.text).not.toBeNull();
+    homes.alice = m![1]!;
+    const pwd = await say(alice, 'pwd');
+    expect(pwd.text, pwd.text).toContain(homes.alice);
+    expect(pwd.text.trim(), pwd.text).not.toBe('/');
+    record.push(`1 green: "${cd.text}" · pwd "${pwd.text}"`);
+  }, 120_000);
+
+  it('step 2 [instant · player] — `var HOME` and `cd ~/scripts` resolve to her home and its scripts folder', async () => {
+    // ⚠ The transcript's `var HOME` is no form the verb has (`var` lists, sets and unsets
+    // what YOU named; HOME is a built-in, read as `$HOME`): the step reads `$HOME`.
+    const asked = await say(alice, 'var HOME');
+    expect(await homeOf(alice)).toBe(homes.alice);
+    // A fresh player has no scripts folder until she saves a script (the transcript's
+    // player has some): she saves one in the CMS, which makes the folder.
+    const saved = await write(alice, 'document', `${homes.alice}/scripts/hello`, { source: 'say hello' });
+    expect(saved.status, saved.text).toBe(200);
+    const cd = await say(alice, 'cd ~/scripts');
+    expectOk(cd.r);
+    expect(cd.text, cd.text).toContain(`You are in ${homes.alice}/scripts/.`);
+    expectOk((await say(alice, 'cd ~')).r);
+    record.push(`2 green: cd $HOME → ${homes.alice}; "${cd.text}" (transcript's \`var HOME\` answers: "${asked.text}")`);
+  }, 120_000);
+
+  let draftPath = '';
+  it('step 3 [instant · player] — `subject make diary` and `bill draft "A test"`; `ls ~` lists both under her home', async () => {
+    const subject = await say(alice, 'subject make diary');
+    expect(subject.text, subject.text).toContain('You made the subject ~/diary. It is private, like your home.');
+    const draft = await say(alice, 'bill draft "A test"');
+    const dm = /Drafted (\/home\/\S+\/bills\/[a-z0-9-]+)\./.exec(draft.text);
+    expect(dm, draft.text).not.toBeNull();
+    draftPath = dm![1]!;
+    expect(draftPath.startsWith(`${homes.alice}/bills/`), draftPath).toBe(true);
+    const ls = await say(alice, 'ls ~');
+    expectOk(ls.r);
+    expect(ls.text, ls.text).toContain(`${homes.alice}/diary`);
+    expect(ls.text, ls.text).toMatch(new RegExp(`${homes.alice}/bills\\b`));
+    record.push(`3 green: ~/diary and ${draftPath}; ls ~ → "${ls.text}"`);
+  }, 120_000);
+
+  it('step 4 [instant · player] — the CMS lists a large source folder promptly; `form=yaml` on the document tree is refused with a message', async () => {
+    const tree = await cmsGet(alice, '/api/cms/tree', { backend: 'source', path: '/lib' });
+    expect(tree.status, tree.text.slice(0, 400)).toBe(200);
+    const entries = JSON.stringify(tree.json);
+    expect(entries.length, 'the listing names entries').toBeGreaterThan(200);
+    expect(tree.ms, `listing /lib took ${tree.ms} ms`).toBeLessThan(5_000);
+    const yaml = await cmsGet(alice, '/api/cms/read', { backend: 'document', path: draftPath, form: 'yaml' });
+    expect(yaml.status, yaml.text).toBe(400);
+    expect(yaml.text, yaml.text).toContain("the YAML form is a content row's");
+    record.push(`4 green: /lib listed in ${tree.ms} ms; form=yaml on a document → ${yaml.status} ${yaml.text}`);
+  }, 120_000);
+
+  it('step 5 [instant · player] — a document Alice writes in her home names Alice on the authorship record (#247)', async () => {
+    const before = await read(alice, 'document', draftPath);
+    expect(before.status, before.text).toBe(200);
+    const wrote = await write(alice, 'document', draftPath, {
+      ...before.data,
+      title: 'A test',
+      articles: [{ id: '1', title: 'Homes', provisions: [{ id: '1.1', text: 'A person has a home.' }] }],
+    });
+    expect(wrote.status, wrote.text).toBe(200);
+    const leaf = homes.alice!.slice('/home/'.length);
+    const rows = storedRows('authoring_events', { path: draftPath });
+    const authors = [...new Set(rows.map((r) => String(r.author)))];
+    expect(authors, JSON.stringify(rows)).toContain(`${AVATAR}${leaf}`);
+    expect(authors, 'no row names the lineage every player shares').not.toContain('/platform/agent/Avatar');
+    expect(authors, 'no row names the body row').not.toContain('/platform/agent/PrimaryAvatar');
+    record.push(`5 green: ${rows.length} authoring row(s) on ${draftPath}, author(s) ${authors.join(', ')}`);
+  }, 120_000);
+
+  // ── W1 — kept-apart data ──────────────────────────────────────────────────
+
+  it("step 6 [instant · player] — a wand reads with its bank's descriptor; the bank is a document at the arcana pack's path", async () => {
+    await hand(alice, '/stuff/thing/magic/wand-of-firebolt');
+    const look = await say(alice, 'look at wand');
+    expectOk(look.r);
+    expect(look.text, look.text).toMatch(
+      /(runed|banded|spiked|forked|knotted|twisted|notched|fluted|whorled|lobed|beaded|scalloped)|(long|short|slender|stubby|tapered|crooked|straight|heavy|wispy|curved) rod/i,
+    );
+    expect(look.text, look.text).toContain("rod, about a hand's length");
+    const bank = await read(alice, 'document', '/system/arcana/descriptor-banks/wand');
+    expect(bank.status, bank.text.slice(0, 300)).toBe(200);
+    expect(bank.data.primaryAxis).toBe('ornament');
+    expect(bank.data.secondaryAxis).toBe('proportion');
+    expectOk(await alice.cmd('drop wand'));
+    record.push(`6 green: "${look.text.slice(0, 160)}"; the bank at /system/arcana/descriptor-banks/wand (ornament × proportion)`);
+  }, 120_000);
+
+  it("step 7 [instant · player] — the Studio's catalogue lists its blueprints", async () => {
+    const got = await cmsGet(alice, '/api/studio/blueprints', {});
+    expect(got.status, got.text.slice(0, 300)).toBe(200);
+    const list = Array.isArray(got.json) ? got.json : ((got.json as { blueprints?: unknown[] })?.blueprints ?? []);
+    expect(list.length, got.text.slice(0, 300)).toBeGreaterThan(0);
+    record.push(`7 green: the Studio lists ${list.length} blueprint(s)`);
+  }, 120_000);
+
+  // ── W3 — groups ────────────────────────────────────────────────────────────
+
+  it('step 8 [instant · player] — Alice makes ~/groups/stargazers, adds Bob, makes ~/stargazers and lets the group read it', async () => {
+    const made = await say(alice, 'group make stargazers');
+    expect(made.text, made.text).toContain('You made the group ~/groups/stargazers. You hold it.');
+    const added = await say(alice, `group add stargazers ${handles.bob}`);
+    expect(added.text.toLowerCase(), added.text).toContain(`${handles.bob!.toLowerCase()} is now a member of stargazers.`);
+    const subject = await say(alice, 'subject make stargazers');
+    expect(subject.text, subject.text).toContain('You made the subject ~/stargazers. It is private, like your home.');
+    const readers = await say(alice, 'title readers ~/stargazers --allow stargazers');
+    expect(readers.text, readers.text).toContain('~/stargazers can now be read by: you, the group ~/groups/stargazers.');
+    record.push(`8 green: "${made.text}" · "${added.text}" · "${subject.text}" · "${readers.text}"`);
+  }, 120_000);
+
+  it('step 9 [instant · player] — Bob reads `forum stargazers`; Carol gets "There is no subject called stargazers."', async () => {
+    // The subject's board, lit by its holder (a fresh subject has no surface to read).
+    const lit = await say(alice, 'forum on stargazers');
+    expect(reasonOf(lit.r), lit.text).toBeNull();
+    const bobs = await say(bob, 'forum stargazers');
+    expect(reasonOf(bobs.r), bobs.text).toBeNull();
+    expect(bobs.text, bobs.text).toMatch(/stargazers/i);
+    const carols = await say(carol, 'forum stargazers');
+    expect(carols.text, carols.text).toContain('There is no subject called stargazers.');
+    record.push(`9 green: Bob reads "${bobs.text.slice(0, 120)}"; Carol: "${carols.text}"`);
+  }, 120_000);
+
+  it("step 10 [instant · player] — Bob makes his own stargazers at his home; `group list` shows each their own by path", async () => {
+    homes.bob = await homeOf(bob);
+    const made = await say(bob, 'group make stargazers');
+    expect(made.text, made.text).toContain('You made the group ~/groups/stargazers. You hold it.');
+    const bobs = await say(bob, 'group list');
+    expect(bobs.text, bobs.text).toContain('Your groups:');
+    // Each by path — one's own home read as `~` (the transcript's own form), another's whole.
+    expect(bobs.text, bobs.text).toContain('~/groups/stargazers — you hold it');
+    expect(bobs.text, bobs.text).toContain(`${homes.alice}/groups/stargazers — a member`);
+    const alices = await say(alice, 'group list');
+    expect(alices.text, alices.text).toContain('~/groups/stargazers — you hold it');
+    expect(alices.text, alices.text).not.toContain(`${homes.bob}/groups/stargazers`);
+    record.push(`10 green: Bob's "${bobs.text}" · Alice's "${alices.text}"`);
+  }, 120_000);
+
+  it("step 11 [staged] — Wren, the guild's caretaker: `group add /guild/moderators/members alice`; `chamber --in moderators` counts her", async () => {
+    const before = await guildCount(alice);
+    const added = await say(wren, `group add ${ROLL} ${handles.alice}`);
+    expect(added.text.toLowerCase(), added.text).toContain(`${handles.alice!.toLowerCase()} is now a member of the moderators' guild.`);
+    expect(await guildCount(alice)).toBe(before + 1);
+    record.push(`11 green: "${added.text}"; the house counts ${before} → ${before + 1}`);
+  }, 120_000);
+
+  it('step 12 [instant · player] — Alice may not add to the roll (the pen), nor make anyone its owner (the path holds it)', async () => {
+    const add = await say(alice, `group add moderators/members ${handles.bob}`);
+    expect(add.text, add.text).toContain(`You do not hold the pen at ${ROLL}.`);
+    expect(reasonOf(add.r)).toBe('group-no-pen');
+    const role = await say(alice, `group role ${ROLL} ${handles.alice} owner`);
+    expect(role.text, role.text).toContain(`A group has no owner role: it is held by whoever holds ${ROLL}.`);
+    expect(reasonOf(role.r)).toBe('group-no-owner-role');
+    record.push(`12 green: "${add.text}" · "${role.text}"`);
+  }, 120_000);
+
+  it("step 13 [instant · player] — Carol is refused the guild's roll (private); Alice reads it", async () => {
+    const carols = await say(carol, `group show ${ROLL}`);
+    expect(carols.text, carols.text).toContain(`The roll at ${ROLL} is private to its readers and its members.`);
+    const alices = await say(alice, `group show ${ROLL}`);
+    expect(reasonOf(alices.r), alices.text).toBeNull();
+    expect(alices.text.toLowerCase(), alices.text).toContain(handles.alice!.toLowerCase());
+    expect(alices.text, alices.text).toContain(`(${ROLL})`);
+    record.push(`13 green: Carol "${carols.text}"; Alice "${alices.text}"`);
+  }, 120_000);
+
+  // ── W2 — hires ─────────────────────────────────────────────────────────────
+
+  let adNumber = '';
+  it("step 14 [instant · player] — Bob: `job ads`, `job apply` to the guild's ad; told the guild's own number", async () => {
+    const ads = await say(bob, 'job ads');
+    const n = /(\d+)\.? (?:The )?Moderators' Guild/.exec(ads.text)?.[1];
+    expect(n, ads.text).toBeTruthy();
+    adNumber = n!;
+    const applied = await applyWith(bob, `job apply ${adNumber}`);
+    const m = /Your application (\d+) to the Moderators' Guild is filed\./.exec(applied.text);
+    expect(m, applied.text).not.toBeNull();
+    bobApplication = m![1]!;
+    record.push(`14 green: ad ${adNumber}; "${applied.text}"`);
+  }, 300_000);
+
+  it('step 15 [staged] — the same application, fired twice at one instant from two connections, files once (#195)', async () => {
+    // Bob takes back step 14's, so the race is between two first filings.
+    const withdrawn = await say(bob, `job withdraw ${bobApplication}`);
+    expect(reasonOf(withdrawn.r), withdrawn.text).toBeNull();
+    const second = await Session.open(handles.bob!, { startLocation: PLAZA });
+    try {
+      await second.drainProse();
+      await bob.drainProse();
+      bob.clearCaptures();
+      second.clearCaptures();
+      const pendings = [bob.cmd(`job apply ${adNumber}`), second.cmd(`job apply ${adNumber}`)];
+      const done = [false, false];
+      void pendings[0]!.then(() => (done[0] = true), () => (done[0] = true));
+      void pendings[1]!.then(() => (done[1] = true), () => (done[1] = true));
+      // Answer every question as it comes, on whichever socket shows it — but
+      // hold each filing's LAST answer until both filings are at it, then send
+      // both back to back: the two filings land at the same instant.
+      const answered = new Set<string>();
+      const held: Array<{ s: Session; id: string }> = [];
+      let heldAt = 0;
+      let serialized = false;
+      const deadline = Date.now() + 120_000;
+      while (!(done[0] && done[1]) && Date.now() < deadline) {
+        let progressed = false;
+        for (const s of [bob, second]) {
+          const p = s.takePrompt();
+          if (!p) continue;
+          progressed = true;
+          if (answered.has(p.promptId)) continue;
+          const note = promptNote(p);
+          if (note.kind === 'prompt-dismissed' || note.kind === 'prompt-validation-failed') continue;
+          answered.add(p.promptId);
+          const label = labelOf(p);
+          if (LAST_QUESTION.test(label)) held.push({ s, id: p.promptId });
+          else s.answerPrompt(p.promptId, answerFor(label));
+        }
+        if (held.length === 2) {
+          for (const h of held.splice(0)) h.s.answerPrompt(h.id, '');
+        } else if (held.length === 1 && (done[0] || done[1] || Date.now() - heldAt > 5_000)) {
+          // The other filing ended early, or is not asking until this one ends (a
+          // person answers one question at a time): send the one held.
+          serialized ||= !(done[0] || done[1]);
+          held.splice(0).forEach((h) => h.s.answerPrompt(h.id, ''));
+        }
+        if (held.length === 1 && heldAt === 0) heldAt = Date.now();
+        if (held.length === 0) heldAt = 0;
+        if (!progressed) await new Promise((r) => setTimeout(r, 100));
+      }
+      const results = await Promise.all(pendings);
+      const heard = squash(`${await results[0]!.said()} ${await results[1]!.said()} ${await bob.listen(1_500).catch(() => '')}`);
+      const filed = [...heard.matchAll(/Your application (\d+) to the Moderators' Guild is filed\./g)].map((x) => x[1]!);
+      expect(new Set(filed).size, heard).toBe(1);
+      bobApplication = filed[0]!;
+      const list = await say(wren, 'house applications at moderators');
+      const mine = list.text.match(new RegExp(`\\d+\\. ${handles.bob} — member — waiting`, 'gi')) ?? [];
+      expect(mine.length, list.text).toBe(1);
+      record.push(
+        `15 green: two filings from two sockets → one filed (application ${bobApplication})` +
+          (serialized ? ' — the questions came one filing at a time, so the second was asked after the first filed' : ' — both final answers sent back to back') +
+          `; heard "${heard.slice(0, 300)}"`,
+      );
+    } finally {
+      second.close();
+    }
+  }, 300_000);
+
+  it("step 16 [instant · player] — Wren lists Bob's application; Carol is refused the hire's path in the CMS; Bob reads his own", async () => {
+    const list = await say(wren, 'house applications at moderators');
+    expect(list.text, list.text).toMatch(new RegExp(` ${bobApplication}\\. ${handles.bob} — member — waiting`, 'i'));
+    const hire = `${GUILD}/hires/${bobApplication}`;
+    const carols = await read(carol, 'document', hire);
+    expect(carols.status, carols.text).not.toBe(200);
+    // ⚠ The CMS's denial is the store's own line ("you do not hold <path>, and it is not
+    // public"), not the transcript's "You may not read <path>." — recorded as a wording gap.
+    expect(carols.text, carols.text).toContain(hire);
+    const bobs = await read(bob, 'document', hire);
+    expect(bobs.status, bobs.text).toBe(200);
+    record.push(`16 green: "${list.text}"; Carol ${carols.status} ${carols.text}; Bob reads ${hire} (Wren's read: ${(await read(wren, 'document', hire)).status})`);
+  }, 120_000);
+
+  it("step 17 [instant · player] — Wren admits Bob through the ad; Bob is on /guild/moderators/members, the one roll", async () => {
+    const before = await guildCount(alice);
+    const admitted = await say(wren, `house appoint ${handles.bob} to member at ${GUILD}`);
+    expectOk(admitted.r);
+    expect(admitted.text, admitted.text).toMatch(/is now a member of the Moderators' Guild/);
+    const roll = await say(alice, `group show ${ROLL}`);
+    expect(roll.text.toLowerCase(), roll.text).toContain(handles.bob!.toLowerCase());
+    expect(await guildCount(alice)).toBe(before + 1);
+    const list = await say(wren, 'house applications at moderators');
+    expect(list.text, list.text).not.toMatch(new RegExp(`${handles.bob} — member — waiting`, 'i'));
+    record.push(`17 green: "${admitted.text}"; the roll "${roll.text}"; the house ${before} → ${before + 1}`);
+  }, 120_000);
+
+  // ── W4 — words packs ship ────────────────────────────────────────────────
+
+  it("step 18 [staged] — a word two packs list names both paths; the path installs the named one (substitution: `calendar` for `clock`)", async () => {
+    expect(
+      installedPacks().packs.has('paths-second-listing'),
+      'boot with WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash (packages/wire/fixtures/packs)',
+    ).toBe(true);
+    // A unique word still installs by itself.
+    const unique = await say(alice, 'apps install rodney --yes');
+    expect(reasonOf(unique.r), unique.text).toBeNull();
+    const tie = await say(alice, 'apps install calendar --yes');
+    expect(tie.text, tie.text).toContain(
+      'calendar names more than one app: /platform/apps/calendar, /world/paths-fixture/apps/calendar. Give the path.',
+    );
+    const named = await say(alice, 'apps install /world/paths-fixture/apps/calendar --yes');
+    expect(reasonOf(named.r), named.text).toBeNull();
+    const apps = await say(alice, 'apps');
+    expect(apps.text, apps.text).toMatch(/Almanac/);
+    record.push(`18 green: rodney installed; "${tie.text}"; the path installed "${named.text}"; apps: "${apps.text.slice(0, 200)}"`);
+  }, 120_000);
+
+  it('step 19 [staged] — a pack shipping an archetype named like trade-hospitality\'s is refused at install, naming both packs', async () => {
+    const log = serverLog();
+    expect(log.length, 'an owned or kept world, booted with WIRE_EXTRA_PACKS').toBeGreaterThan(0);
+    const line = 'paths-archetype-clash: archetype "hospitality" is already shipped by trade-hospitality — refused.';
+    expect(log.includes(line), `the install log carries: ${line}`).toBe(true);
+    expect(log).toMatch(/PackApi: pack 'paths-archetype-clash' FAILED at step 'flat-key' — booting without it/);
+    expect(installedPacks().packs.has('paths-archetype-clash')).toBe(false);
+    expect(installedPacks().packs.has('trade-hospitality')).toBe(true);
+    record.push(`19 green: "${line}" — the world booted without the pack`);
+  }, 60_000);
+
+  it('step 20 [instant · player] — with a felling axe\'s parts in hand, `fit felling-axe` succeeds (#207)', async () => {
+    await hand(alice, '/trade/smithing/thing/part/axe-head', { gradeBand: 'fine' });
+    await hand(alice, '/trade/carpentry/thing/timber/axe-haft');
+    const fit = await say(alice, 'fit felling-axe');
+    expect(reasonOf(fit.r), fit.text).toBeNull();
+    expect(fit.r.status, fit.text).toBe('ok');
+    const inv = await say(alice, 'i');
+    expect(inv.text, inv.text).toMatch(/felling axe/i);
+    record.push(`20 green: "${fit.text.slice(0, 200)}"`);
+  }, 120_000);
+
+  // ── W5 — marks ─────────────────────────────────────────────────────────────
+
+  it("step 21 [instant · player] — the Volk neon reads as before; the mark is at /corpo/veshko/brands/volk; a stranger's edit is refused", async () => {
+    alice.close();
+    alice = await Session.open(handles.alice!, { startLocation: BAR });
+    const look = await say(alice, 'look at volk');
+    expectOk(look.r);
+    expect(look.text, look.text).toContain('the word VOLK stamped out in hard amber capitals');
+    // Veshko's own reader — a seat on the firm's committee (staged) — finds the mark there.
+    const vera = await Session.open(uniqueHandle('paths-vera'), { startLocation: PLAZA, committees: ['/corpo/veshko'] });
+    try {
+      const mark = await read(vera, 'content', '/corpo/veshko/brands/volk');
+      expect(mark.status, mark.text.slice(0, 300)).toBe(200);
+      expect(mark.data.name).toBe('Volk');
+      // Alice holds no pen there: her edit is refused (and so, the firm being private, is her read).
+      const seen = await read(alice, 'content', '/corpo/veshko/brands/volk');
+      const edit = await write(alice, 'content', '/corpo/veshko/brands/volk', { ...mark.data, descriptor: 'renamed by a stranger' });
+      expect(edit.status, edit.text).not.toBe(200);
+      expect((await read(vera, 'content', '/corpo/veshko/brands/volk')).data.descriptor).toBe(mark.data.descriptor);
+      record.push(
+        `21 green: "${look.text.slice(0, 160)}"; the mark reads for Veshko's committee; Alice's read ${seen.status}, her edit refused ${edit.status} ${edit.text.slice(0, 160)}`,
+      );
+    } finally {
+      vera.close();
+    }
+  }, 120_000);
+
+  // Stage 2: steps 22+ appended after the standing merge
+});

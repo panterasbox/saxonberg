@@ -1,0 +1,8 @@
+id: paths-second-listing
+version: 0.1.0
+root: /world/paths-fixture
+description: >-
+  Wire fixture (paths drive 18): an Almanac app listed in the store under
+  the word `calendar`, which the platform's Calendar listing already uses —
+  so the word names two listings and `apps install` asks for the path.
+testOnly: true

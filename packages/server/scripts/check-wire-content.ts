@@ -131,7 +131,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // `/world/lounge/place/Bar.ts` with its own bytes (and names the substation's
 // file as one its character holds no title over); every content step
 // stands in the annex.
-export const WIRE_CONTENT_CEILING = 135; // money-sweep (2026-12-16): +2, test-only — money-sweep.dirty and money-month.soak drive step 1 as a PLAYER at the launch world's Buttonwood (live saxonberg content, not a placeholder locality); the testbed has no menu counter.
+// → 136 with the paths drive (2026-12-17, test-only): step 21 reads the Volk neon in the
+// lounge's bar and the mark at /corpo/veshko/brands/volk (live content — the move under its
+// owner IS the step), and step 18 names its fixture pack's listing at /world/paths-fixture.
+export const WIRE_CONTENT_CEILING = 136; // money-sweep (2026-12-16): +2, test-only — money-sweep.dirty and money-month.soak drive step 1 as a PLAYER at the launch world's Buttonwood (live saxonberg content, not a placeholder locality); the testbed has no menu counter.
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

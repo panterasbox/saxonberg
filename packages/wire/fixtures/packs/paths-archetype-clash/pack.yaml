@@ -1,0 +1,8 @@
+id: paths-archetype-clash
+version: 0.1.0
+root: /world/paths-clash
+description: >-
+  Wire fixture (paths drive 19): ships an archetype named `hospitality`,
+  the word trade-hospitality already ships. Install refuses the pack,
+  naming both; the world boots without it.
+testOnly: true

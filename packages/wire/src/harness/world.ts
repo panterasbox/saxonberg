@@ -121,6 +121,16 @@ export async function assertPacksPresent(): Promise<void> {
   );
 }
 
+/**
+ * ⭐ The booted server's log as text — what an AUTHOR reads at install (the
+ * installer's refusal lines: paths drive 19). Owned and kept worlds only;
+ * empty when the run attached to a world it has no log for.
+ */
+export function serverLog(): string {
+  const path = process.env.WIRE_SERVER_LOG ? resolve(REPO_ROOT, process.env.WIRE_SERVER_LOG) : WIRE_LOG;
+  return existsSync(path) ? readFileSync(path, 'utf8') : '';
+}
+
 /** Every pack any declared file asked for — used by the run report. */
 export function declaredPacks(): string[] {
   const all = new Set<string>();
