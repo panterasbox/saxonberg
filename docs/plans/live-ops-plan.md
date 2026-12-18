@@ -1110,7 +1110,7 @@ W0 found); `deploy/prod/docker-compose.yml` as the self-hoster's example (`stop_
 D20 (the server half), D21. **Acceptance:** drive 9b (staged), 15, 17; `docker build` green locally; the CI config validated
 (below). **Commit:** `ci(live-ops): the client builds itself, the box updates itself, CI stops deploying`.
 
-### W9 — the drive, the walk, the first notes
+### W9 — the drive, the walk, the first notes ⚠ done with one blocker open (2026-12-17) — see *Drive record*
 
 Run the blocking drive end to end; `e2e/tests/live-ops-walk.spec.ts` (the status bar's version and tooltip, a
 countdown on screen, the reboot banner through a real restart, the self-refresh, the front page footer and kept notice, the phone's pull-down and banner, the news card showing a changelog); B2 — each checkpoint failed once on purpose; the first weekly notes
@@ -1299,7 +1299,7 @@ Read first, in this order:
 12. `.gitlab-ci.yml` · `deploy/dev/*` · `Dockerfile` · `deploy/prod/*` · `docs/deployment.md` § Build + deploy.
 13. `packages/wire/src/runner/boot.ts` (`WIRE_STOP_GRACE`, `restartWorld`) · `docs/testing.md`.
 
-## Time to merge (updated 2026-12-16, after the owner's rulings)
+## Time to merge (updated 2026-12-17, after W9)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
@@ -1313,7 +1313,8 @@ Read first, in this order:
 | W6 following | W1, W3, W5 | 8 h | no basis; the follow harness is new |
 | W7 packs | W6 | 4 h | no basis |
 | W8 box + CI | W6 | 5 h | no basis |
-| W9 drive + walk + notes | all | 4 h | six restarts ≈ 1 h of wall time alone |
+| W9 drive + walk + notes | all | 4 h → **≈ 15 h spent** (2026-12-17 → 18) | five full drives (1 h 57 m – 2 h 37 m each at load 15–37; a boot 6–25 min), three B2 runs (2 h 49 m), three walk attempts, the archive drive |
+| ⛔ sessions survive a reboot (re-plan) | owner's call on a store | +½–1 day | a `sessions` collection or `connect-mongo`, plus the client leaving reboot mode on an auth refusal; then drive 6 and the walk again |
 | `lint:family` · `test:near` per wave · the suite once | — | 10 min · 5 min · 45 min | other builds' recent runs |
 
 → **≈ 54 h of build time, about five build days to an MR**, then review (was 42 h; the dependent reload adds 10 h and
@@ -1323,5 +1324,120 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)* — blocking drive: `packages/wire/tests/live-ops.dirty.wire.test.ts`; walk:
-`e2e/tests/live-ops-walk.spec.ts`; soak drive: *live ops — a week following master* (steps 1–3 above).
+Blocking drive: `packages/wire/tests/live-ops.dirty.wire.test.ts`; walk: `e2e/tests/live-ops-walk.spec.ts`; soak
+drive: *live ops — a week following master* (steps 1–3 above). W9, 2026-12-17, on a box shared with four other lanes
+(load 1–37, mostly 15–25).
+
+**Ruling 13 in code** (`8fc450f79b`). `tools/release-notes` reads the deploy ledger itself — `update_events` through the
+server's own env (`MONGODB_URI`/`MONGODB_DATABASE` from the environment, else `<root>/.env` on the box, else
+`packages/server/.env`): the week's `boot` rows (the reboot count, each `crash: true` boot named — *A crash: back <when>,
+running <version>; last heard from <when>.*) and its `apply` rows (each merge line says how it reached the world:
+*live* · *live, for new things* · *at a reboot* · *failed to load; it went in at a reboot*). The `/auth/status`
+fetch and `--box`/`--no-box` are gone (`--no-ledger` skips the read). The printed post is `--as /compact/executive`.
+**Decided:** the draft goes to stdout or `--out`, never into the tree — on the box a file in the checkout is a live
+edit the follower would hold — so the raise deletion is now opt-in `--remove-needs` (run in the worktree that commits
+`docs/releases/<week>.md`). Drive 17 posts as the Office's communications director and asserts the press room AND
+`/api/press/releases` (W8's absent-assertion removed), and that the draft's reboot count and crash lines equal the
+ledger's. deployment.md § The weekly notes rewritten. W8's product gaps (a) and (b) are closed by the ruling.
+
+**`test:near`** — green, 616 files / 6,852 tests, 5 m 49 s. No failure to name.
+
+**The drive — runs and what they found** (each `reset:db` first, `WIRE_PORT=2016`):
+
+| run | wall | result | found |
+|---|---|---|---|
+| 1 | 2 h 12 m | 20/21 — step 6 red | the world clock 4,143 game s ahead after the reboot |
+| 2 | 1 h 57 m | 20/21 — step 6 red | the clock now held; step 6's own bound wrong (328 game s moved, 157 allowed) |
+| 3 | 2 h 37 m | 18/21 — 9b skipped, 17 and 15 red | environmental: the world booting for 9b got an outside SIGTERM (exit 143, as W8 saw), then 17 met a 503 and 15's restart out-ran its 20 min |
+| 4 | 2 h 25 m | 14/21 — 6b and 15 timed out, W6 skipped | environmental: three boots in 6b at load ~22 out-ran its 40 min (boots measured 15–25 min); W6's beforeAll met the world down |
+| **5** | **2 h 0 m 42 s** | **21/21 — every step 1–17 with 6b, 9b, 9c green in one world** | 6b's three boots took 52 m at load up to 37 (inside its widened 60 min); the reboot 355 s, its save 11.5 s for 157 hosts, zero → gone 5.6 s; `update.sh` gave up at 60.2 s |
+
+Runs 3 and 4 lost steps only to the box (a boot out-running a test bound at load 20+, and the outside SIGTERM W8 also
+saw); none was an assertion about the product. The bounds for 6b (40 → 60 min) and 15 (20 → 40 min) were widened
+(`bb57645a15`), and **run 5 is the one-world green run** (`reset:db` at 23:48, load 2–37).
+
+**Defects found and fixed:**
+1. **The clock ran through the boot** (run 1, `9a4f800dcf`): the world clock restores at the start of the boot
+   manifest and ran through a 993 s boot — `analyze time` read 4,143 game s past where it stopped. It hid until W8
+   made the stop save the clock (before that the clock came back from its last periodic save, *behind*, and the two
+   errors cancelled). A boot into a closed world now holds the clock at its restored instant (`WorldClockRegistry.boot`,
+   *held until the world opens* in the log); `AppBootstrap` resumes it beside `openWorld`. Unit test added; the A/B
+   boots below show the restored value moving only by the seconds each world was open.
+2. **The self-refresh could loop forever** (found writing the walk, `12fff72ab8`): the page a reboot refreshed read
+   its own back-note as a reboot and, if it still was not the served build (a cached page, a dev server), reloaded
+   again, forever. Only reboot mode refreshes now; the note only says the world is back. Client test added.
+3. **Drive 6's clock bound** (run 2, `5c54934d93`): it allowed only the time after the open plus 30 s, but `before`
+   is read in the countdown's last minute and the clock rightly runs to the zero.
+
+⛔ **Open — blocks AC 1 and drive 6's "both clients reconnect on their own" (found by the walk):** **a reboot signs
+every player out.** `express-session` runs on its default `MemoryStore` (`services/Server.ts`), so the new process
+knows no session: every reconnect is refused (*WebSocket upgrade rejected - no userId in session*, 258 times in ten
+minutes from two pages), and because reboot mode retries every 3 s and never gives up, the page sits on *Rebooting…* /
+*taking longer than usual* forever instead of offering the sign-in. The wire drive cannot see it — its sessions log in
+again with `Session.open` after the restart. A store that survives a restart is a new collection (`sessions`) or a new
+dependency (`connect-mongo`), neither in *New substrate* — **a re-plan item (B1), not built here.** The client's
+endless retry on an auth refusal is the second half of the same fix.
+
+**B2 — every checkpoint failed once on purpose** (throwaway edits in product code, reverted; three runs: B2-1 all
+suites, 2 h 04 m; B2-2 W1 + W6–W8, 38 m; B2-3 W6, 7 m):
+
+| step | the break | red with |
+|---|---|---|
+| W1 | the stop row carries `crash: false` | *expected … not to have property "crash"* (B2-2; the first try, `planned ?? true`, could not redden — an unarmed stop passes `planned: false` explicitly) |
+| W5 | `loader-hook.js`'s `resolve` never re-points an import | the fresh mould ran the old mixin (0 ≠ 1000) |
+| 13 | the dropped index is not named | `[]` ≠ `['documents.stale_recipe_id']` |
+| 14 | a re-grant is reported as *kept* | `[]` ≠ `['trade-ceramics: /trade/ceramics']` |
+| 16 | a copy's name to the minute | the second copy *FAILED (box-write)* |
+| 1 | `update` drops the schedule line | no *No reboot is scheduled.* |
+| 3 | the non-PM refusal answers `reboot-none` | *No reboot is scheduled.* for *Only the Prime Minister…* |
+| 4 | the login-during-countdown line suppressed | the login line lacks the countdown |
+| 5 | `reboot cancel` tells nobody | B never told *called off* |
+| 6 | the restart stops acts as `cancelled` | `cancelled:cancelled` for `cancelled:restart` |
+| 6b | an armed SIGTERM stops at once | never told *in 1 minute — deploy*; told *reboots now* |
+| 7 | the follower skips `build()` after an advance | `update` still names the old build |
+| 10 | a class set judged `live` | no *new things get it* on !9702 |
+| 12 | the dirty-file check skipped | no *Waiting: … has a live edit* |
+| 11 | a failed merge not flagged | no *failed to load* (B2-2) |
+| 8 | `deploy/needs` raises ignored | !9706 applied; nothing *Waiting behind !9706* (B2-3 alone — in B2-1/2 it went red only by cascade from 12's and 11's breaks) |
+| 9 | the pack sync skipped after a content merge | the staged row never installed (*Template not found*) |
+| 9c | a delete ignores what people keep | no *Waiting: !9713 deletes … 1 is in people's keeping* (B2-2) |
+| 9b | the fetched bundle never swapped in | no client delta to either connection (B2-2; in B2-1 red only by cascade from 7) |
+| 17 | the reboot count off by one | no *rebooted 9 times* |
+| 15 | `update.sh` prints no tail | no `MongoParseError` in the output |
+
+Step 2 (the version on every surface) is the walk's, below.
+
+**The walk** (`e2e/tests/live-ops-walk.spec.ts`, new): the server in a restart loop (the unit's `Restart=always` by
+hand) with `AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, `CLIENT_DIST` a scratch dir whose `build.json` the walk rewrites,
+`CLIENT_URL`; vite on 5176 with `VITE_SERVER_URL`/`VITE_WS_URL` and `VITE_BUILD_SHA` equal to that file; run with
+`E2E_CLIENT_URL E2E_SERVER_URL E2E_CLIENT_DIST E2E_BUNDLE_SHA` (it skips without them). **Green through:** the front
+page's footer version and the kept notice (no reset notice); the status bar's version and its tooltip
+(*Saxonberg 2026.51 · alpha — build …, 17 Dec.*); `help`'s version; the phone's pull-down version at 390 px; a changelog
+posted as the Office in the phone's news card (headline, then its body) and on the anonymous front page; `reboot in 1m`
+on the status bar (*Reboot in 1 min*) and the phone's top banner; the reboot line through the real zero. **Red at the
+return:** the pages never came back — the session defect above. Third attempt; the first two failed on the walk's own
+mistakes (the hall's path; clicking the headline's text rather than its button).
+
+**The archive drive** (`archive.dirty.wire.test.ts`, red after W2), reproduced on this branch after `reset:db`: 13/14
+green in 22 m 46 s at load 1–2.5. **Step 12** (`config court.juryTenure 0` answering *court.juryTenure set to 0.*) is
+**pre-existing on master, not this branch**: `ReasonCatalogue.find` asks `DocumentCatalogue.byWord` for the bare code,
+which queries the store's `keys.word` exactly — and that key is stored lowercased (`config-set-court.jurytenure`,
+read off the fresh world's `documents`), so a reason code with a capital letter is found only when already resident.
+This branch touches none of the files involved (`git diff` against the merge base is empty for them); the bare-word
+lookup came with row-folders (!802), after the archive build wrote the step. Filed **#354** (`deferred`, `live-ops`)
+with the one-line fix. **The `ThermalMixin.setThermalClockStamp` boot death after a restore did not recur**: step
+11 + 10b restored, rebooted and opened clean, and no server log of the run names the setter. Not pinned to a line —
+the run that died predates W3/W8, and the only writers that can produce a negative stamp are clock shifts against a
+clock that disagrees with the stamps it shifts; the two clock repairs since (W8: the stop saves the clock; W9: the boot
+holds it) remove the disagreement this drive's restarts could make. Not filed; if it returns, the trail is here.
+
+**Cold-boot A/B of the `resolve` hook** (W5 left it unread): four boots interleaved, `node --import tsx
+src/preload.js` with the test-world env, at load 1.7–5.0: with `resolve` 105 · 196 s, without 179 · 233 s. The boots
+lengthen with each one (the database grows), so the order dominates; no cost of the hook is readable — if anything the
+hook's boots were faster. A first attempt at load 1.9 died at once to a missing test-world env and was discarded.
+
+**The first weekly notes**: `tools/release-notes 2026.51 --ref build/live-ops` → 28 merges (this branch's commits
+read as the week's first-parent history; glab supplied the MR titles for !870 and !886), *The world rebooted 4 times
+this week.* from this worktree's ledger. Saved for the MR at the scratchpad (`notes-2026.51.md`); the press office's
+edit is the owner's.
+
