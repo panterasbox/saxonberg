@@ -561,8 +561,16 @@ Kinds whose keys form a **flat namespace across the install set** (the
 banks) must see each key claimed once. ⭐ So must every document kind that
 declares **typed `words`** — a word a player types to name a document
 (`emote`, `recipe`, `archetype`: the leaf; `operation`, `help-concept`,
-`formation`, `topic`: the leaf; `placement`: the primary preposition). A
-word means one thing.
+`topic`: the leaf; `placement`: the primary preposition). A word means one
+thing. ⭐ **Not** `app-listing`, `formation` or `trope` (paths W4): a word a
+pack ships there may be shipped by a second pack, and the one meant is named
+by the shortest unique suffix of its path (`DocumentCatalogue.pathNamed`).
+⭐ An **archetype** is unique (paths W4 — its catalogue keys on the id, so a
+second silently overwrote the first): the second pack is refused.
+
+The refusal is the author's **install-log line** — *`trade-x: archetype
+"taproom" is already shipped by trade-hospitality — refused.`* — then the two
+files.
 
 The check has two halves, and both run after discovery + content read and
 **before any pack's writes**, in `install` and in `sync`:

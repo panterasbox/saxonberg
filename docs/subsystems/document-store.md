@@ -46,7 +46,7 @@ An unknown trait or parameter is an error, never ignored:
 |---|---|
 | `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
 | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live |
-| `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
+| `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `topic`, `archetype`, `kind`); a kind that is not unique is named by the shortest unique suffix of its path (`pathNamed`, paths W4) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
 | `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `access-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
@@ -267,7 +267,7 @@ concepts have no value class):
 | `form` | `forms` | `Form` in `lib/craft/FormSpec.ts` | an instrument's `forms:` paths (the word resolves against that list, so two wheels may each know a `brick`) | — |
 | `operation` | `operations` | `lib/vitals/Operation.ts` | `operate … for <word>` | leaf + title |
 | `help-concept` | `concepts` | none — `HelpCatalogue` reads the kind | `help <word>`; `seeAlso:` paths | leaf + title |
-| `formation` | `formations` | `lib/combat/Formation.ts` | a party's path; `party adopt <word>` | leaf + title, `unique` |
+| `formation` | `formations` | `lib/combat/Formation.ts` | a party's path; `party adopt <word>` — the shortest unique suffix of its path (paths W4) | leaf + title |
 | `placement` | `placements` | `lib/spatial/Placement.ts` | a host's `placements:` paths | leaf + its `prepositions` |
 | `shape` | `shapes` | `lib/spatial/Shape.ts` | a thing's `shape:` — a bare word is `/platform/shapes/<word>`, a path any pack's ([size.md](./size.md)); ⚠ not the potter's `form` | — |
 | `reason` | `reasons` | `lib/command/Reason.ts` | a refusal's code — a bare word is a platform reason in any subsystem folder (`/platform/reasons/<area>/…/<word>`, found by its word card, `unique`), a path any pack's; its `facts` and Liquid `says` word it at emit ([response-envelope.md](./response-envelope.md)); ⚠ not `standby-reason` | — |
@@ -277,9 +277,9 @@ concepts have no value class):
 | `maturation-profile` | `maturation-profiles` | `lib/maturation/MaturationProfile.ts` | a vessel's charge by tag; the vessel keeps the path ([maturation.md](./maturation.md)) | — |
 | `fraction-schedule` | `fraction-schedules` | `lib/fractionation/FractionSchedule.ts` | a still's charge by tag; the still keeps the path ([fractionation.md](./fractionation.md)) | — |
 | `dyestuff` | `dyestuffs` | trade-dyeing's `src/lib/Dyestuff.ts` | the card key `material` (the dye bath's material) | — |
-| `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf, `unique` — a clash is refused at install |
+| `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf — named by the shortest unique suffix of its path; two packs may each list one word (paths W4) |
 
-`emote` (`unique`), `recipe` and `archetype` are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
+`emote` (`unique`), `recipe` and `archetype` (`unique`, paths W4) are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
 `blueprint` is named by its leaf. ⭐ None of the four carries a key
 line in its file any more (`verb:`, `recipeId:`, `archetypeId:`,
 `blueprintId:` are gone; `Emote/Recipe/Archetype.fromData(data, path)`
@@ -529,7 +529,8 @@ discoverable, documented, and part of the author surface.
 | `need(path)` (sync) | the resident value, or **`DocumentNotResidentError`** (`lib/errors.ts`, naming the kind and the path) — an engine defect, loud for us, never a player-facing refusal and never a skip |
 | `peek(path)` (sync) | resident or `null`, starting nothing — for a reader whose honest answer to "not read" is "not mine to read" |
 | `remember(path, value)` | the one way a value enters (unit fixtures use it too) |
-| `all()` / `byWord(word)` | the lazy dictionary, only for a kind a player names by a typed word or a verb lists: one `listOfKind`, or one `findByKey(kind, 'word', {eq})` (a resident leaf answers first) |
+| `all()` / `byWord(word)` | the lazy dictionary, only for a kind a player names by a typed word or a verb lists: one `listOfKind`, or one `findByKey(kind, 'word', {eq})` (a resident leaf answers first) — `byWord` for a `unique` kind only |
+| `pathNamed(typed)` | ⭐ (paths W4) the document a typed name names by its PATH — the whole path, or a trailing part of it, by `GrammarApi.pathAmong` over the kind's documents whose leaf is the typed leaf (resident, and the store's `word` card): one · a tie of paths · none. Never prompts, never refuses — the caller names a tie (`app-ambiguous`, `formation-ambiguous`) |
 | `forget(paths?)` | the go-live: the catalogue forgets those paths (or all). The installer and a CMS save reach it as `DocumentApi.catalogueFor(kind)` — by the `catalogued.by` path the kind declares |
 
 (The sync door is named `need`, not `require`: `lint:imports` reads a

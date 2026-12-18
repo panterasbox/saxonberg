@@ -818,7 +818,7 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   position's noun, so the guild reads `member`; head line kept); the applied notice ends `house application <n> at
   <org-key>` (the org path's leaf, which `at`'s name resolver takes).
 
-**W4 — words a pack ships.** *Implements S7.*
+**W4 — words a pack ships.** *Implements S7.* **✅ done (SHA_PENDING)**
 1. Drop `unique: true` from the three kinds; `PackLogic`'s install-set check and `DocumentLogic.ts:496` follow the
    declaration (no code change if they read it; verify). `pathNamed` on `DocumentCatalogue`; `AppStore.lookup`,
    `FormationCatalogue`, the trope by-word read answer a tie with the paths; printed names use
@@ -832,6 +832,16 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
 - *Acceptance:* drive 18–20; a test-fixtures pack ships a second `clock` listing and a clashing archetype behind
   the wire harness's pack switch.
 - *Commit:* `build(paths W4): app listings, tropes and formations by suffix; archetype clash refused (#207)`.
+- *Note (W4):* the archetype refusal is DECLARED — `archetype` became `keyworded: { unique: true }` (no PackLogic
+  branch; the write funnel refuses too, and label words are claimed with the id); the flat-key error is now the
+  requirements' install-log line for every kind. A license is keyed by the listing's PATH (else two priced `clock`s
+  share one); printed listings use `shortestSuffix` over the store's paths (a per-line runtime cache for the sync
+  lapsed line). `AppStore.lookup` answers `NameAnswer` and is asked before the app-name rule; `pathOfWord` deleted.
+  Nothing reads a trope by word — only `unique` dropped. ⭐ #207's cause was not timing: agent-rows' `--fix` cut
+  `channel: skill` from 87 Discipline rows and the raw-read catalogue dropped them; fixed on master by 190a4b61d0
+  (12-04, an hour after the drive found it). The W4 test reproduces the exact *went-wrong* on that code. Gaps: no
+  shipped `clock` app, and no harness extra-pack switch — the clash fixtures live in unit tests (a clashing archetype
+  in test-fixtures would fail that whole pack in every test world).
 
 **W5 — marks under their owner.** *G3 ruled — the legislature pattern:* each firm's `Organization` row moves from
 `/corpo/<firm>` to `/corpo/<firm>/organization` (`/corpo/<firm>` becomes a folder; re-key every reference to the

@@ -1,9 +1,10 @@
 # ⭐ A trope (tropes D13–D19) — a reading of what people did: a cast, a plot
 # of beats, what it writes, how it is told. The kernel ships none; a roster
-# pack (`morality-commons`) ships them all.
+# pack (`morality-commons`) ships them all. A trope is named by the
+# shortest unique suffix of its path (paths W4): two packs may share a word.
 title: Trope
 traits:
   shipped: { dir: tropes }
   catalogued: { by: /platform/idea/catalogue/TropeCatalogue, load: whole }
-  keyworded: { unique: true }
+  keyworded: {}
   titled: { field: title }

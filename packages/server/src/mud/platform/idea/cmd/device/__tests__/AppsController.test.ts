@@ -33,6 +33,7 @@ import { CommandApi, type CommandContext } from '../../../../../api/command';
 import type { MessageFrame } from '@saxonberg/types';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { TemplateApi } from '../../../../../api/template';
+import { GrammarApi } from '../../../../../api/grammar';
 
 const WALLET = '/platform/idea/app/wallet';
 const CALENDAR = '/platform/idea/app/calendar';
@@ -46,10 +47,10 @@ const NAMES: Record<string, string> = {
 /** The app store, as the rows would answer (stream arrival D21). */
 const FREE = { price: 0, license: 'free' as const, termDays: 0, publisher: '' };
 const STORE = [
-  { key: 'rodney', path: '/platform/idea/app/rodney', ...FREE },
-  { key: 'calendar', path: CALENDAR, ...FREE },
-  { key: 'messages', path: App.MESSAGES_PATH, ...FREE },
-  { key: 'wallet', path: WALLET, ...FREE },
+  { key: 'rodney', listing: '/platform/apps/rodney', path: '/platform/idea/app/rodney', ...FREE },
+  { key: 'calendar', listing: '/platform/apps/calendar', path: CALENDAR, ...FREE },
+  { key: 'messages', listing: '/platform/apps/messages', path: App.MESSAGES_PATH, ...FREE },
+  { key: 'wallet', listing: '/platform/apps/wallet', path: WALLET, ...FREE },
 ];
 
 class Person extends HasLineMixin(
@@ -114,9 +115,12 @@ describe('apps', () => {
     ContainmentApi.move(person as never, room as never);
     vi.spyOn(TemplateApi, 'appStore').mockReturnValue({
       published: async () => STORE,
-      lookup: async (k: string) => {
-        const found = STORE.find((a) => a.key === k);
-        return found ? { found } : { missing: true };
+      // The store's naming (paths W4): a listing by the shortest suffix of its path.
+      lookup: async (typed: string) => {
+        const named = GrammarApi.pathAmong(typed, STORE.map((a) => a.listing));
+        if (named.kind === 'one') return { kind: 'one', one: STORE.find((a) => a.listing === named.one) };
+        if (named.kind === 'tie') return { kind: 'tie', tie: [], titles: named.tie };
+        return named;
       },
     } as never);
     await person.openLine();
@@ -181,6 +185,30 @@ describe('apps', () => {
   it('installing an app already on the line says so', async () => {
     await run(person, AppsInstallController, { app: 'messages' });
     expect(said(person)).toMatch(/Messages is already on your line/);
+  });
+
+  it('⭐ two packs listing a `clock`: the word names both paths and installs nothing; the path installs the one (paths W4)', async () => {
+    NAMES['/platform/idea/app/clock'] = 'Clock';
+    NAMES['/trade/ice/idea/app/clock'] = 'Ice Clock';
+    STORE.push(
+      { key: 'clock', listing: '/platform/apps/clock', path: '/platform/idea/app/clock', ...FREE },
+      { key: 'clock', listing: '/trade/ice/apps/clock', path: '/trade/ice/idea/app/clock', ...FREE },
+    );
+    try {
+      const c = await run(person, AppsInstallController, { app: 'clock' });
+      expect(refusalOf(c)).toMatchObject({
+        reason: 'app-ambiguous',
+        facts: { word: 'clock', paths: '/platform/apps/clock, /trade/ice/apps/clock' },
+      });
+      expect(line.getInstalledApps().some((p) => p.endsWith('/clock'))).toBe(false);
+      await run(person, AppsInstallController, { app: '/trade/ice/apps/clock' });
+      expect(line.getInstalledApps()).toContain('/trade/ice/idea/app/clock');
+      expect(line.getInstalledApps()).not.toContain('/platform/idea/app/clock');
+      await run(person, AppsInstallController, { app: 'platform/apps/clock' });
+      expect(line.getInstalledApps()).toContain('/platform/idea/app/clock');
+    } finally {
+      STORE.splice(4);
+    }
   });
 
   it('installs a published app the line did not open with', async () => {

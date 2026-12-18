@@ -2873,13 +2873,14 @@ function flatKeyFailures(packs: ReadPack[]): Map<string, PackFailure> {
           continue;
         }
         if (!failures.has(rp.pack.manifest.id)) {
+          // ⭐ The author's install-log line (paths W4): the claimant, the
+          // word, and who shipped it first — then the two files.
           failures.set(rp.pack.manifest.id, {
             step: 'flat-key',
             error:
-              `PackApi: pack '${rp.pack.manifest.id}' claims ${k.strategy.noun} ` +
-              `key '${key}' (${relFile}) which pack '${first.packId}' ` +
-              `already claims (${first.relFile}). Keys (and a typed word) are ` +
-              `unique across the install set; the second claimant fails.`,
+              `${rp.pack.manifest.id}: ${k.strategy.documentKind ?? k.strategy.noun} "${key}" ` +
+              `is already shipped by ${first.packId} — refused. ` +
+              `(${relFile}; ${first.packId}: ${first.relFile})`,
             file: relFile,
           });
         }
@@ -2930,11 +2931,9 @@ async function storeWordFailures(packs: ReadPack[]): Promise<Map<string, PackFai
           failures.set(packId, {
             step: 'flat-key',
             error:
-              `PackApi: pack '${packId}' ships ${spec.kind} '${word}' (${file.relFile}) ` +
-              `but '${String(row.path)}'` +
-              (row.sourcePack ? ` (pack '${String(row.sourcePack)}')` : '') +
-              ` already claims that word. A typed word means one thing; ` +
-              `the second claimant fails.`,
+              `${packId}: ${spec.kind} "${word}" is already shipped by ` +
+              `${row.sourcePack ? String(row.sourcePack) : String(row.path)} — refused. ` +
+              `(${file.relFile}; ${String(row.path)})`,
             file: file.relFile,
           });
         }

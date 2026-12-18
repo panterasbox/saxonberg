@@ -68,6 +68,32 @@ describe('the archetype document kind', () => {
     expect(rowsOfKind('archetype')).toEqual([]);
   });
 
+  it('⭐ a second pack shipping an archetype by the same name is refused, naming both packs (paths W4)', async () => {
+    const first = writePack('trade-hospitality', [], { root: '/trade/hospitality' });
+    writeDocumentFile(first, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom', label: 'a taproom' });
+    const second = writePack('trade-x', [], { root: '/trade/x' });
+    writeDocumentFile(second, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom', label: 'a tap house' });
+    const [ra, rb] = await PackApi.install([first, second]);
+    expect(ra!.failure).toBeNull();
+    expect(rb!.failure?.step).toBe('flat-key');
+    // The requirements' install-log line, then the two files.
+    expect(rb!.failure?.error).toMatch(/^trade-x: archetype "taproom" is already shipped by trade-hospitality — refused\. /);
+    expect(rb!.failure?.error).toContain('archetypes/taproom.yaml');
+    expect(rowsOfKind('archetype').map((r) => r.path)).toEqual(['/trade/hospitality/archetypes/taproom']);
+  });
+
+  it('⭐ … and against the STORE: a pack synced live is refused by the one already installed', async () => {
+    const first = writePack('trade-hospitality', [], { root: '/trade/hospitality' });
+    writeDocumentFile(first, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom' });
+    await PackApi.install([first]);
+    const second = writePack('trade-x', [], { root: '/trade/x' });
+    writeDocumentFile(second, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom' });
+    await expect(PackApi.sync('trade-x', second)).rejects.toThrow(
+      /trade-x: archetype "taproom" is already shipped by trade-hospitality — refused\./,
+    );
+    expect(rowsOfKind('archetype').map((r) => r.sourcePack)).toEqual(['trade-hospitality']);
+  });
+
   it('a vanished file deletes its row (onVanish: delete)', async () => {
     const root = writePack('fx', [], { root: '/trade/fx' });
     writeDocumentFile(root, 'archetypes', 'smithy', SMITHY);

@@ -94,9 +94,11 @@ last segment.
   the template table (stream arrival, 2026-11-24 — the owner: *"template
   paths aren't what make an app an app"*). A pack ships
   `content/apps/<key>.yaml` (kind `app-listing`, `app: <App row>`); the
-  listing's leaf is the word `apps install <key>` types, and the kind is
-  `keyworded: { unique: true }`, so a second pack listing the same word is
-  refused **at install**. `AppStore` (`platform/idea/AppStore.ts`, a
+  listing is named by the shortest unique suffix of its path — its leaf
+  while one pack lists that word, more of the path when two do (paths W4:
+  the kind's `unique` was dropped, so two packs may each ship a `clock`;
+  `AppStore.lookup` answers a shared word with every path, and `apps
+  install` refuses `app-ambiguous` naming them). `AppStore` (`platform/idea/AppStore.ts`, a
   `DocumentCatalogue`, reached as `TemplateApi.appStore()`) reads them;
   `AetherHostMixin.availableApps()` is async over it. `offersApps` (the
   per-device offer list) is deleted. Shipped listings: `messages`,

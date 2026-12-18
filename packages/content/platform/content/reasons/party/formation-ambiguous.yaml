@@ -1,0 +1,7 @@
+# `party adopt <word>` where two packs ship a formation by that word (paths
+# W4; worded by the build, G10 — the `app-ambiguous` words).
+topic: shell.error
+facts:
+  word: text
+  paths: text
+says: "{{ word }} names more than one formation: {{ paths }}. Give the path."

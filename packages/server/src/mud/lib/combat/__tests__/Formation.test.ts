@@ -56,6 +56,9 @@ describe("Formation — the documents", () => {
 
   it("a captain's word finds a resident formation with no store read", async () => {
     // The test bootstrap keeps the kernel's formations resident, as a party's onCreate would.
-    expect(await PartyApi.formations().pathOfWord("vanguard")).toBe("/platform/formations/vanguard");
+    expect(await PartyApi.formations().pathNamed("vanguard")).toMatchObject({
+      kind: "one",
+      one: { path: "/platform/formations/vanguard" },
+    });
   });
 });

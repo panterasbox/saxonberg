@@ -49,7 +49,12 @@ magnitude is a `combat.formation.*` AppSettings dial (shape in code,
 magnitudes in dials). `PartyApi.formations().parse` validates it into a frozen
 `FormationPolicy`; a pack sync of the kind invalidates the cache, so an
 edit lands on the next load. A formation's word (`vanguard`) is its
-path's leaf — a typed word, unique at install.
+path's leaf, and is NOT unique (paths W4): two packs may each ship a
+`wedge`. `party adopt` names one by the shortest unique suffix of its path
+(`PartyApi.formations().pathNamed` — `wedge` while one pack ships it,
+`ice/formations/wedge` or the whole path when two do; a shared word is
+refused `formation-ambiguous`, naming both paths), else by its keywords
+(`the wedge`).
 
 The four presets:
 

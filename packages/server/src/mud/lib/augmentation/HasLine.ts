@@ -84,13 +84,13 @@ export interface StoreInstalled {
   readonly name: string;
   /** `lapsed` when its subscription is past its term. */
   readonly license: LicenseState;
-  /** The listing it was bought from, when it was bought. */
+  /** The listing it was bought from, as `apps install` types it, when it was bought. */
   readonly listing?: string;
 }
 
 /** One app the store offers that the line does not run. */
 export interface StoreOffered {
-  /** What `apps install <key>` types — the listing's word. */
+  /** What `apps install <key>` types — the shortest unique suffix of the listing's path. */
   readonly key: string;
   /** The App row it installs. */
   readonly path: string;
@@ -238,6 +238,14 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     /** Subscriptions already tried at their current term's end — one attempt (and one word) each. Runtime. */
     private _renewalTried: Set<string> = new Set();
 
+    /**
+     * Every listing's path as the store last answered it — what a printed
+     * listing word is the shortest unique suffix AMONG (paths W4), so a sync
+     * line (a lapsed app's refusal) names a listing as `apps install` takes
+     * it. Runtime: refreshed by every store read.
+     */
+    private _listingPaths: readonly string[] = [];
+
     /* ── the line, and how it reaches you ── */
 
     async openLine(): Promise<void> {
@@ -326,7 +334,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const licenses = this.getCredential('license');
       const license = licenses?.forApp(app.getTemplatePath() ?? '');
       if (license && licenses!.stateOf(license.listing, this.nowS()) === 'lapsed') {
-        return new Refusal('license-lapsed', { app: app.getAppName(), listing: license.listing });
+        return new Refusal('license-lapsed', { app: app.getAppName(), listing: this.listingWord(license.listing) });
       }
       return null;
     }
@@ -412,7 +420,14 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     /** Every listing in the store. */
     private async listings(): Promise<StoreApp[]> {
       const { TemplateApi } = await import('../../api/template');
-      return TemplateApi.appStore().published();
+      const all = await TemplateApi.appStore().published();
+      this._listingPaths = all.map((l) => l.listing);
+      return all;
+    }
+
+    /** What `apps install` types for the listing at `listing`: the shortest suffix of its path that names it alone. */
+    private listingWord(listing: string): string {
+      return GrammarApi.shortestSuffix(listing, this._listingPaths);
     }
 
     /** The listing that sells the App row `path`, or `null`. */
@@ -427,12 +442,12 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       return (await this.listings())
         .filter((a) => !installed.includes(a.path))
         .map((a) => ({
-          key: a.key,
+          key: this.listingWord(a.listing),
           path: a.path,
           price: a.price,
           license: a.license,
           termDays: a.termDays,
-          held: licenses?.stateOf(a.key, now) === 'held',
+          held: licenses?.stateOf(a.listing, now) === 'held',
         }));
     }
 
@@ -457,7 +472,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
           APP_VERBS.set(listing.path, known);
           StuffApi.destruct(app);
         }
-        if (known.verbs.includes(verb)) return { name: known.name, key: listing.key };
+        if (known.verbs.includes(verb)) return { name: known.name, key: this.listingWord(listing.listing) };
       }
       return null;
     }
@@ -495,7 +510,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
             path,
             name: this.nameOf(path),
             license: l ? licenses!.stateOf(l.listing, now) : 'none',
-            ...(l ? { listing: l.listing } : {}),
+            ...(l ? { listing: this.listingWord(l.listing) } : {}),
           };
         }),
         offered: await this.offered(),
@@ -506,7 +521,9 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const licenses = this.getCredential('license');
       if (!licenses) return [];
       const now = this.nowS();
-      return licenses.getLicenses().map((l) => ({ listing: l.listing, kind: l.kind, state: licenses.stateOf(l.listing, now) }));
+      return licenses
+        .getLicenses()
+        .map((l) => ({ listing: this.listingWord(l.listing), kind: l.kind, state: licenses.stateOf(l.listing, now) }));
     }
 
     nameOf(path: string): string {
@@ -538,7 +555,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const listing = await this.listingFor(path);
       const installed = this.getInstalledApps().includes(path);
       if (!installed && listing === null) return this.unknownApp(keyOf(path));
-      const state = listing ? (this.getCredential('license')?.stateOf(listing.key, this.nowS()) ?? 'none') : 'none';
+      const state = listing ? (this.getCredential('license')?.stateOf(listing.listing, this.nowS()) ?? 'none') : 'none';
       const free = listing === null || listing.price === 0 || state === 'held';
       if (installed && (free || listing === null)) {
         return { ok: true, path, listing, already: true, due: null, renewal: false };
@@ -588,25 +605,25 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const { BankingApi } = await import('../../api/banking');
       const price = BankingApi.money(listing.price);
       const licenses = this.ensureCredential('license');
-      if (licenses.stateOf(listing.key, this.nowS()) === 'held') return null;
-      const prior = licenses.get(listing.key);
+      if (licenses.stateOf(listing.listing, this.nowS()) === 'held') return null;
+      const prior = licenses.get(listing.listing);
       if (listing.license === 'subscription') {
         licenses.grant({
-          listing: listing.key,
+          listing: listing.listing,
           app: listing.path,
           kind: 'subscription',
           paidThroughS: this.nowS() + listing.termDays * GAME_DAY_S,
         });
       } else {
-        licenses.grant({ listing: listing.key, app: listing.path, kind: 'owned' });
+        licenses.grant({ listing: listing.listing, app: listing.path, kind: 'owned' });
       }
       const putBack = (): void => {
         if (prior) licenses.grant(prior);
-        else licenses.revoke(listing.key);
+        else licenses.revoke(listing.listing);
       };
       try {
         await works.sell({
-          listing: listing.key,
+          listing: this.listingWord(listing.listing),
           price,
           publisher: listing.publisher,
           makers: this.lineReach(null).makers(),
@@ -725,7 +742,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       // purchases of one term are the license claim's to stop — `buy`.)
       for (const { mark } of due) this._renewalTried.add(mark);
       for (const { listing } of due) {
-        const row = (await this.listings()).find((l) => l.key === listing);
+        const row = (await this.listings()).find((l) => l.listing === listing);
         if (!row || row.license !== 'subscription') continue;
         if ((await this.buy(row)) === null) {
           // ⭐ Captured at once (money-sweep W4): a renewal paid is never a
@@ -733,7 +750,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
           await PersistableApi.captureHostOf(this as unknown as Stuff);
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription renewed: ${row.price}z for ${row.termDays} days.`);
         } else {
-          this.tellSelf(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${listing}\` renews it.`);
+          this.tellSelf(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${this.listingWord(listing)}\` renews it.`);
         }
       }
     }
@@ -751,7 +768,11 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       if (!SecurityApi.isTestEnvironment()) {
         throw new SecurityError('HasLine.setLicenseTerm is a test seam (`testharness stage`): refused in a world somebody plays in.');
       }
-      const ok = this.getCredential('license')?.setPaidThrough(listing, paidThroughS) ?? false;
+      // The stage names a listing as a person types it (`testbed-plus`); the license is its path.
+      const { TemplateApi } = await import('../../api/template');
+      const named = await TemplateApi.appStore().lookup(listing);
+      const path = named.kind === 'one' ? named.one.listing : listing;
+      const ok = this.getCredential('license')?.setPaidThrough(path, paidThroughS) ?? false;
       if (ok) await PersistableApi.captureHostOf(this as unknown as Stuff);
       return ok;
     }

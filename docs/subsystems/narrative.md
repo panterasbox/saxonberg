@@ -100,6 +100,10 @@ role; regard to a role or `witnesses`, `of` another; renown `from` a role),
 a `telling` (Liquid over role names, never a number; `keep: every | once |
 once-per-other`) and `repeat` (diminishing by the trope's own trait rows).
 `TropeCatalogue.parse` refuses an earlier step on a beat no ledger keeps.
+A trope's word (its leaf) is NOT unique at install (paths W4): two packs may
+each ship a `rescue`, named apart by the shortest unique suffix of their
+paths. Nothing reads a trope by its word today (the matcher reads by closing
+beat); the ledgers cite the authored `key:`, which every shipped trope states.
 
 The matcher (`NarrativeLogic`): closing step → bind → **look back by
 asking the ledgers** (nothing cached; a restart loses nothing) → cast →
