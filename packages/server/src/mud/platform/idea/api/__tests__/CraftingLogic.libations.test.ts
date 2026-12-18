@@ -639,13 +639,16 @@ describe('the pool matches the VESSEL KIND, not the template path', () => {
  * preference then compares brand keys.
  */
 async function warmBrandCatalogue(): Promise<void> {
-  vi.spyOn(Template, 'findDescendants').mockImplementation(
-    async (basePath: string) =>
-      (basePath === Brand.TEMPLATE_PATH_PREFIX
+  vi.spyOn(Template, 'findDescendants').mockResolvedValue([]);
+  // A mark is found by its class wherever it lies (paths W5).
+  vi.spyOn(Template, 'findByClass').mockImplementation(
+    async (classPath: string) =>
+      (classPath === Brand.CLASS_PATH
         ? [
             {
-              path: `${basePath}crowsfoot-gin`,
-              data: { key: 'crowsfoot-gin', name: 'Crowsfoot Gin', owner: '', category: 'gin' },
+              path: '/test/yard/idea/crowsfoot-gin',
+              class: Brand.CLASS_PATH,
+              data: { name: 'Crowsfoot Gin', category: 'gin' },
             },
           ]
         : []) as unknown as Template[],

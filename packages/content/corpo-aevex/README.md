@@ -1,3 +1,3 @@
 # corpo-aevex
 
-The `domain` kind: the Corpo mark (`/stuff/idea/corpo/Corpo/aevex`) and every Brand whose `data.owner` is `aevex`. The `/corpo/aevex` Organization entry in `mud/bootstrap.ts` and the `config/groups.yaml` board row stay platform-seeded (D12).
+The `domain` kind: the Corpo mark (`/stuff/idea/corpo/Corpo/aevex`), its Brands at `/corpo/aevex/brands/<mark>` (the firm's marks live under the firm; the owner is the folder), and the Organization at `/corpo/aevex/organization` — `/corpo/aevex` is the firm's folder, its pen the committee's title claim.

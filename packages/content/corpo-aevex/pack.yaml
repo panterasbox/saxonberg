@@ -4,7 +4,7 @@ root: /corpo/aevex
 description: The aevex corpo — its mark, its brands, and its org chart.
 # The corpo's own chart maintains its pack (content-packs wave 3, D8): the
 # organization row this pack ships, resident from boot.
-maintainers: { organization: /corpo/aevex }
+maintainers: { organization: /corpo/aevex/organization }
 requires:
   groups:
     # ⭐ The corpo's COMMITTEE (economic bootstrap D7; the institutions

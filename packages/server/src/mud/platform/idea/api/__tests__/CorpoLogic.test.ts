@@ -43,14 +43,18 @@ const BRANDS: Loose[] = [
 ];
 
 async function warmCatalogue(): Promise<void> {
+  // A mark is found by its class wherever it lies (paths W5); its word is
+  // its path's leaf.
+  vi.spyOn(Template, "findByClass").mockImplementation(
+    async (classPath: string) =>
+      (classPath === Brand.CLASS_PATH
+        ? BRANDS.map((seed) => ({ path: `/test/brands/${String(seed.key)}`, class: Brand.CLASS_PATH, data: seed }))
+        : []) as unknown as Template[],
+  );
   vi.spyOn(Template, "findDescendants").mockImplementation(
     async (basePath: string) => {
       const seeds =
-        basePath === Corpo.TEMPLATE_PATH_PREFIX
-          ? CORPOS
-          : basePath === Brand.TEMPLATE_PATH_PREFIX
-            ? BRANDS
-            : [];
+        basePath === Corpo.TEMPLATE_PATH_PREFIX ? CORPOS : [];
       return seeds.map((seed) => ({
         path: `${basePath}${String(seed.key)}`,
         data: seed,

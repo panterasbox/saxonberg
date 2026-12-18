@@ -309,7 +309,7 @@ business is not a container.
 optional, so every shipped Position and Business is unchanged.
 
 ⭐ **The first content consumer is the Goodkin branch**, which names
-`/corpo/goodkin` as its parent ([corpo.md](./corpo.md)): a subsidiary that
+`/corpo/goodkin/organization` as its parent ([corpo.md](./corpo.md)): a subsidiary that
 trades, inside a holding company that does not. ⚠ **Nesting is not
 inheritance** — a position is held where it is authored, so the branch's
 tellers stay the branch's and do not appear on the company's chart.

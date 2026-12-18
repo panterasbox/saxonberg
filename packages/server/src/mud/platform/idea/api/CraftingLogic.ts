@@ -863,7 +863,7 @@ async function gatherMatter(
 }
 
 /**
- * Resolve a player-typed `with <brand>` token to a brand **key**, once
+ * Resolve a player-typed `with <brand>` token to a mark's **path**, once
  * per craft.
  *
  * ⭐ This is the ONLY place a word is matched, and it is the sanctioned
@@ -878,7 +878,7 @@ async function gatherMatter(
  * match at all. See docs/antipatterns.md § Keywords Where You Mean
  * Identity.
  */
-function resolveBrandKey(token: string): string | null {
+function resolveBrandPath(token: string): string | null {
   // ⭐ A mark by the one rule (naming overhaul D-C5 rule 4): its key, its
   // name and their words begin-match — `crowsfoot` for `crowsfoot-gin`,
   // `hollis` for `old-hollis`; a tie keeps the first by key.
@@ -886,7 +886,7 @@ function resolveBrandKey(token: string): string | null {
   const brands = [...CorpoApi.listBrands()].sort((a, b) => a.key.localeCompare(b.key));
   const answer = GrammarApi.nameAmong(
     token,
-    brands.map((b) => ({ value: b.key, keywords: [b.key, b.key.replace(/-/g, ' '), b.name].map((k) => k.toLowerCase()), title: b.name })),
+    brands.map((b) => ({ value: b.path, keywords: [b.key, b.key.replace(/-/g, ' '), b.name].map((k) => k.toLowerCase()), title: b.name })),
   );
   return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
 }
@@ -897,8 +897,8 @@ function resolveBrandKey(token: string): string | null {
  * property of the liquid, which is the whole point of private label:
  * Old Hollis and Veshko's unbranded rail hold the SAME material.
  */
-function carriesBrand(stuff: Stuff, brandKey: string): boolean {
-  return CorpoApi.brandOf(stuff)?.key === brandKey;
+function carriesBrand(stuff: Stuff, brandPath: string): boolean {
+  return CorpoApi.brandOf(stuff)?.path === brandPath;
 }
 
 /**
@@ -960,7 +960,7 @@ function pickCandidate(
   inSlot: RecipeInputSlot,
   bottles: BottleCandidate[],
   claimed: Map<Stuff, number>,
-  brandKey: string | null,
+  brandPath: string | null,
   mediumFloor: { medium: string; minK: number } | null = null,
 ): BottleCandidate | null {
   const minGrade = Grade.of(inSlot.minGrade);
@@ -984,9 +984,9 @@ function pickCandidate(
   );
   if (eligible.length === 0) return null;
   eligible.sort((x, y) => {
-    if (brandKey) {
-      const bx = carriesBrand(x.stuff, brandKey) ? 1 : 0;
-      const by = carriesBrand(y.stuff, brandKey) ? 1 : 0;
+    if (brandPath) {
+      const bx = carriesBrand(x.stuff, brandPath) ? 1 : 0;
+      const by = carriesBrand(y.stuff, brandPath) ? 1 : 0;
       if (bx !== by) return by - bx;
     }
     // ⭐ An UNNAMED pour takes the cheapest liquid that still clears the
@@ -1014,7 +1014,7 @@ function pickItemInputs(
   inSlot: RecipeInputSlot,
   items: ItemCandidate[],
   claimedUnits: Map<Stuff, number>,
-  brandKey: string | null,
+  brandPath: string | null,
   preferred: Stuff | null = null,
 ): MatchedItemInput[] | null {
   const minGrade = Grade.of(inSlot.minGrade);
@@ -1036,9 +1036,9 @@ function pickItemInputs(
       const py = y.stuff === preferred ? 1 : 0;
       if (px !== py) return py - px;
     }
-    if (brandKey) {
-      const bx = carriesBrand(x.stuff, brandKey) ? 1 : 0;
-      const by = carriesBrand(y.stuff, brandKey) ? 1 : 0;
+    if (brandPath) {
+      const bx = carriesBrand(x.stuff, brandPath) ? 1 : 0;
+      const by = carriesBrand(y.stuff, brandPath) ? 1 : 0;
       if (bx !== by) return by - bx;
     }
     // Cheapest sufficient first, as above — the bruised lime goes in the
@@ -3438,11 +3438,11 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   // on its kind: bulk → bottle draw, item → discrete/stack units.
   const claimed = new Map<Stuff, number>();
   const claimedUnits = new Map<Stuff, number>();
-  // The player's `with <brand>` token, resolved to a brand KEY once —
-  // the one place a word is matched (see `resolveBrandKey`). A token
+  // The player's `with <brand>` token, resolved to a mark's PATH once —
+  // the one place a word is matched (see `resolveBrandPath`). A token
   // naming no brand that exists resolves to null and the preference is
   // simply not applied.
-  const brandKey = req.brand ? resolveBrandKey(req.brand) : null;
+  const brandPath = req.brand ? resolveBrandPath(req.brand) : null;
   const matched: MatchedInput[] = [];
   const matchedItems: MatchedItemInput[] = [];
   const grades: Grade[] = [];
@@ -3470,7 +3470,7 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
         inSlot,
         pool,
         claimedUnits,
-        brandKey,
+        brandPath,
         req.target ?? null,
       );
       if (!picks) {
@@ -3488,8 +3488,8 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
     // `insufficient-input` ("you have no fat"), which would be a lie told
     // over a full bottle.
     const cand =
-      pickCandidate(inSlot, bottles, claimed, brandKey, mediumFloor) ??
-      pickCandidate(inSlot, bottles, claimed, brandKey);
+      pickCandidate(inSlot, bottles, claimed, brandPath, mediumFloor) ??
+      pickCandidate(inSlot, bottles, claimed, brandPath);
     if (!cand) {
       return { ok: false, reason: 'insufficient-input', detail: inSlot.category };
     }
@@ -3581,7 +3581,7 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
         { slot: 'garnish', category: g.category, minGrade: 'fair', kind: 'item', count: g.count ?? 1 },
         items,
         claimedUnits,
-        brandKey,
+        brandPath,
       );
       if (!picks) {
         return { ok: false, reason: 'insufficient-input', detail: g.category };

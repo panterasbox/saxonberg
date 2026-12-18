@@ -1,6 +1,8 @@
+# Crowsfoot Gin — an independent's mark, kept BESIDE the business that
+# makes it (paths W5: a firm's marks live under the firm, an independent's
+# under its own business). No `owner:` — carried by no corpo.
 class: /platform/idea/corpo/Brand
 data:
-  key: crowsfoot-gin
   name: Crowsfoot Gin
   category: gin
   positioning: small-batch premium

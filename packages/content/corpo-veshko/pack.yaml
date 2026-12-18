@@ -7,7 +7,7 @@ description: >-
   Business, its stock, its hand, the floor bottles) is a PRODUCT of the
   distilling trade and lives in `trade-distilling` as an outfit whose
   `parentOrganization` points here. Veshko MAKES — in the trade pack.
-maintainers: { organization: /corpo/veshko }
+maintainers: { organization: /corpo/veshko/organization }
 requires:
   groups:
     # ⭐ The corpo's COMMITTEE (economic bootstrap D7; the institutions

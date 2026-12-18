@@ -221,7 +221,7 @@ describe("who may set", () => {
   it("an organization's proprietor sets; its staff and an outsider do not; staff and allowed read", async () => {
     const proprietor = makeAvatar("pat");
     const staff = makeAvatar("sam");
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/corpo/acme" });
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/corpo/acme/organization" });
     const org = {
       getName: () => "Acme",
       getPresentation: () => "Acme",
@@ -237,7 +237,7 @@ describe("who may set", () => {
       "title-not-held",
     );
     const closed = await as(proprietor, () => AccessApi.setReaders("/test/store/papers", { mode: "private" }));
-    expect(closed).toMatchObject({ mode: "private", holder: { kind: "organization", templatePath: "/corpo/acme" } });
+    expect(closed).toMatchObject({ mode: "private", holder: { kind: "organization", templatePath: "/corpo/acme/organization" } });
 
     expect(await as(staff, () => AccessApi.mayRead("/test/store/papers/r1"))).toBe(true);
     expect(await as(proprietor, () => AccessApi.mayRead("/test/store/papers/r1"))).toBe(true);

@@ -3872,7 +3872,6 @@
     "index": 0,
     "className": "Brand",
     "persistentFields": [
-      "key",
       "name",
       "owner",
       "category",

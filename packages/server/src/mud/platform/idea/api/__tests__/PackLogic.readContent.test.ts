@@ -1,7 +1,7 @@
 /**
  * The template walk (content-packs wave 3, step 4.1): every `.yaml` under
  * `content/` outside the declared non-template kind dirs is a template
- * row at the path its file mirrors — `content/corpo/x.yaml`,
+ * row at the path its file mirrors — `content/corpo/x/organization.yaml`,
  * `content/home.yaml`, `content/wiki/main.yaml` included; a wiki PAGE
  * beside a zone row is `.md` and is read by the wiki kind; `cmd/` is
  * skipped at any depth; `settings/` is the settings kind.
@@ -44,7 +44,7 @@ function write(root: string, rel: string, body: string): void {
 describe('the template walk', () => {
   it('walks every content yaml outside the kind dirs, at the path the file mirrors', async () => {
     const root = writePack('platform', [
-      { rel: 'corpo/x.yaml', data: { name: 'x' } },
+      { rel: 'corpo/x/organization.yaml', data: { name: 'x' } },
       { rel: 'home.yaml', data: { name: 'home' } },
       { rel: 'wiki/main.yaml', data: { name: 'main' } },
       { rel: 'platform/idea/cmd/perception/LookController.yaml', data: {} },
@@ -60,7 +60,7 @@ describe('the template walk', () => {
     expect(r!.failure?.error ?? '').toBe('');
     expect(r!.failure).toBeNull();
     expect(contentRows().map((c) => c.path).sort()).toEqual([
-      '/corpo/x',
+      '/corpo/x/organization',
       '/home',
       '/platform/idea/cmd/perception/LookController',
       '/studio/eternal/hall',

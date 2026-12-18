@@ -195,7 +195,6 @@ Boundary.sideB = 0
 Brand.category = 0
 Brand.descriptor = 0
 Brand.government = 0
-Brand.key = 0
 Brand.owner = 0
 Brand.positioning = 0
 BrandedMixin.brand = 0

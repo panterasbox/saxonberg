@@ -205,7 +205,7 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     expect(floorRows.filter((r) => HOLLIS_ROWS.includes(r.path)).length, 'hollis').toBe(2);
     // A corpo pack is capital + the mark: no product, no locality.
     for (const r of rows.filter((r) => r.pack.startsWith('corpo-'))) {
-      expect(r.path.startsWith('/corpo/') || r.path.startsWith('/stuff/idea/corpo/'), r.path).toBe(true);
+      expect(r.path.startsWith('/corpo/') || r.path.startsWith('/stuff/idea/corpo/Corpo/'), r.path).toBe(true);
     }
     // bottling ships 9: seven mixers + the ice bag + the can of cola (the
     // 330 mL can is its own price point, not a smaller bottle).
@@ -275,10 +275,11 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     expect(lineHome(rail('whiskey').path)?.path).toBe(`${VESHKO}/thing/stock`);
     expect(old.data.brand).toBe('old-hollis');
     expect(byPath.get(`${VESHKO}/thing/volk`)!.data.brand).toBe('volk');
-    // Every brand key an annex names is a Brand row some pack ships.
-    const brands = new Set(rows.filter((r) => r.class === '/platform/idea/corpo/Brand').map((r) => r.data.key));
+    // Every brand word an annex names is a Brand row some pack ships — a
+    // mark's word is its path's leaf (paths W5).
+    const brands = new Set(rows.filter((r) => r.class === '/platform/idea/corpo/Brand').map((r) => r.path.slice(r.path.lastIndexOf('/') + 1)));
     for (const r of floorRows.filter((r) => typeof r.data.brand === 'string')) {
-      expect(brands.has(r.data.brand), r.path).toBe(true);
+      expect(brands.has(String(r.data.brand)), r.path).toBe(true);
     }
   });
 
@@ -339,8 +340,8 @@ describe('libations annexes — the hands name the host', () => {
   });
 
   it('the corpo yards hang off their charts (the trade points UP at its owner); the stubs are independent', () => {
-    expect(byPath.get(`${VESHKO}/idea/outfit`)!.data.parentOrganization).toBe('/corpo/veshko');
-    expect(byPath.get(`${HOLLIS}/idea/outfit`)!.data.parentOrganization).toBe('/corpo/hollis');
+    expect(byPath.get(`${VESHKO}/idea/outfit`)!.data.parentOrganization).toBe('/corpo/veshko/organization');
+    expect(byPath.get(`${HOLLIS}/idea/outfit`)!.data.parentOrganization).toBe('/corpo/hollis/organization');
     for (const r of annexRows.filter((r) => r.class === '/platform/idea/Business' && !isYardRow(r.path))) {
       expect(r.data.parentOrganization, r.path).toBeUndefined();
     }

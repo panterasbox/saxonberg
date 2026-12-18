@@ -160,7 +160,7 @@ describe("ParcelApi.grant", () => {
     seedParcel("/studio", { kind: "group", path: "/test/groups/somebody" });
     await boot();
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
-    const GOODKIN: ParcelOwner = { kind: "organization", templatePath: "/corpo/goodkin" };
+    const GOODKIN: ParcelOwner = { kind: "organization", templatePath: "/corpo/goodkin/organization" };
     expect(await ParcelApi.grant({ extent: "/corpo/goodkin", holder: GOODKIN })).toEqual({
       outcome: "conflict",
       holder: { kind: "group", path: "/test/groups/goodkin" },
@@ -170,6 +170,9 @@ describe("ParcelApi.grant", () => {
       holder: { kind: "group", path: "/test/groups/somebody" },
     });
     expect(await ParcelApi.ownerOf("/corpo/goodkin/x")).toEqual({ kind: "group", path: "/test/groups/goodkin" });
+    // ⭐ The firm's claim covers its marks (paths W5): the pen over
+    // `/corpo/goodkin/brands/<mark>` is the claim on `/corpo/goodkin`.
+    expect(await ParcelApi.ownerOf("/corpo/goodkin/brands/goodkin-reserve")).toEqual({ kind: "group", path: "/test/groups/goodkin" });
     expect(await ParcelApi.ownerOf("/studio/x")).toEqual({ kind: "group", path: "/test/groups/somebody" });
     expect(await ParcelEvent.findByExtent("/corpo/goodkin")).toHaveLength(0);
     expect(await ParcelEvent.findByExtent("/studio")).toHaveLength(0);

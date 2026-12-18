@@ -17,21 +17,22 @@ import { makeStuff } from "../../lib/security/__tests__/test-setup";
 
 type Loose = Record<string, unknown>;
 
+/**
+ * A brand seed is `{ path, ...data }` — a mark is a row at its owner's path
+ * (paths W5), found by its class wherever it lies.
+ */
 function stubTemplates(corpos: Loose[], brands: Loose[]): void {
   vi.spyOn(Template, "findDescendants").mockImplementation(
-    async (basePath: string) => {
-      const pick =
-        basePath === Corpo.TEMPLATE_PATH_PREFIX
-          ? { prefix: Corpo.TEMPLATE_PATH_PREFIX, seeds: corpos }
-          : basePath === Brand.TEMPLATE_PATH_PREFIX
-            ? { prefix: Brand.TEMPLATE_PATH_PREFIX, seeds: brands }
-            : null;
-      if (!pick) return [];
-      return pick.seeds.map((seed) => ({
-        path: `${pick.prefix}${String(seed.key)}`,
-        data: seed,
-      })) as unknown as Template[];
-    }
+    async (basePath: string) =>
+      (basePath === Corpo.TEMPLATE_PATH_PREFIX
+        ? corpos.map((seed) => ({ path: `${Corpo.TEMPLATE_PATH_PREFIX}${String(seed.key)}`, data: seed }))
+        : []) as unknown as Template[],
+  );
+  vi.spyOn(Template, "findByClass").mockImplementation(
+    async (classPath: string) =>
+      (classPath === Brand.CLASS_PATH
+        ? brands.map(({ path, ...data }) => ({ path, class: Brand.CLASS_PATH, data }))
+        : []) as unknown as Template[],
   );
 }
 
@@ -51,9 +52,9 @@ const CORPOS: Loose[] = [
 ];
 
 const BRANDS: Loose[] = [
-  { key: "volk", name: "Volk", owner: "veshko", category: "vodka" },
-  { key: "vionne-noir", name: "Vionne Noir", owner: "vionne", category: "gin" },
-  { key: "crowsfoot-gin", name: "Crowsfoot Gin", owner: "", category: "gin" },
+  { path: "/corpo/veshko/brands/volk", name: "Volk", category: "vodka" },
+  { path: "/corpo/vionne/brands/vionne-noir", name: "Vionne Noir", category: "gin" },
+  { path: "/test/yard/idea/crowsfoot-gin", name: "Crowsfoot Gin", category: "gin" },
 ];
 
 describe("CorpoCatalogue", () => {
@@ -66,24 +67,49 @@ describe("CorpoCatalogue", () => {
     vi.restoreAllMocks();
   });
 
-  it("warms both rosters keyed by `key`", async () => {
+  it("warms both rosters — corpos by `key`, marks by path", async () => {
     const cat = await warm(CORPOS, BRANDS);
     expect(cat.getCorpo("veshko")?.label).toBe("Veshko");
-    expect(cat.getBrand("volk")?.name).toBe("Volk");
+    expect(cat.getBrand("/corpo/veshko/brands/volk")?.name).toBe("Volk");
     expect(cat.allCorpos()).toHaveLength(5);
     expect(cat.allBrands()).toHaveLength(3);
   });
 
+  it("⭐ a mark is named by path, or by its word while the word names one mark (paths W5)", async () => {
+    const cat = await warm(CORPOS, BRANDS);
+    expect(cat.getBrand("volk")?.path).toBe("/corpo/veshko/brands/volk");
+    expect(cat.getBrand("volk")?.key).toBe("volk");
+    expect(cat.getBrand("brands/volk")?.name).toBe("Volk");
+    expect(cat.getBrand("crowsfoot-gin")?.path).toBe("/test/yard/idea/crowsfoot-gin");
+    expect(cat.getBrand("nope")).toBeNull();
+    // Two marks one word: the word names neither — give the path.
+    const twin = await warm(CORPOS, [...BRANDS, { path: "/corpo/aevex/brands/volk", name: "Aevex Volk" }]);
+    expect(twin.getBrand("volk")).toBeNull();
+    expect(twin.getBrand("aevex/brands/volk")?.name).toBe("Aevex Volk");
+    expect(twin.getBrand("/corpo/veshko/brands/volk")?.name).toBe("Volk");
+  });
+
+  it("⭐ a firm's folder says whose the mark is; elsewhere the row's `owner` does", async () => {
+    const cat = await warm(CORPOS, [
+      ...BRANDS,
+      { path: "/test/line/idea/greywater", name: "Greywater", owner: "greywater" },
+    ]);
+    expect(cat.getBrand("volk")?.owner).toBe("veshko");
+    expect(cat.getBrand("crowsfoot-gin")?.owner).toBe("");
+    expect(cat.getBrand("greywater")?.owner).toBe("greywater");
+  });
+
   it("defaults a missing label to the key and a missing owner to ''", async () => {
-    const cat = await warm([{ key: "veshko" }], [{ key: "volk" }]);
+    const cat = await warm([{ key: "veshko" }], [{ path: "/stuff/idea/volk" }]);
     expect(cat.getCorpo("veshko")?.label).toBe("veshko");
     expect(cat.getBrand("volk")?.owner).toBe("");
+    expect(cat.getBrand("volk")?.name).toBe("volk");
   });
 
   it("builds the portfolio forward edge, excluding independents", async () => {
     const cat = await warm(CORPOS, BRANDS);
-    expect(cat.portfolioOf("veshko")).toEqual(["volk"]);
-    expect(cat.portfolioOf("vionne")).toEqual(["vionne-noir"]);
+    expect(cat.portfolioOf("veshko")).toEqual(["/corpo/veshko/brands/volk"]);
+    expect(cat.portfolioOf("vionne")).toEqual(["/corpo/vionne/brands/vionne-noir"]);
     // Crowsfoot is independent (empty owner) — in no corpo's portfolio.
     expect(cat.portfolioOf("goodkin")).toEqual([]);
   });
@@ -95,13 +121,9 @@ describe("CorpoCatalogue", () => {
     expect(cat.rivalsOf("goodkin")).toEqual([]);
   });
 
-  it("drops malformed entries (no key)", async () => {
-    const cat = await warm(
-      [{ key: "veshko" }, { label: "no key" }],
-      [{ key: "volk", owner: "veshko" }, { name: "no key" }]
-    );
+  it("drops malformed corpo entries (no key)", async () => {
+    const cat = await warm([{ key: "veshko" }, { label: "no key" }], BRANDS);
     expect(cat.allCorpos()).toHaveLength(1);
-    expect(cat.allBrands()).toHaveLength(1);
   });
 
   it("⚠ a cold (un-warmed) read throws — never reads as empty (documents D7)", () => {
@@ -116,7 +138,7 @@ describe("CorpoCatalogue", () => {
     expect(cat.rivalsOf("veshko")).toEqual(["aevex"]);
     const portfolio = cat.portfolioOf("veshko");
     portfolio.push("xxx");
-    expect(cat.portfolioOf("veshko")).toEqual(["volk"]);
+    expect(cat.portfolioOf("veshko")).toEqual(["/corpo/veshko/brands/volk"]);
   });
 
   it("refuses to be destructed", async () => {

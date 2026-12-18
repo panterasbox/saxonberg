@@ -5,13 +5,13 @@
 # rivals — and a mark cannot hold a position or hire anyone. This is the
 # chart the mark hangs off.
 #
-# ⭐ Veshko HOLDS ITS OWN BRANCH: the organization is the title holder of
-# `/corpo/veshko` (the corpo-veshko pack's claim), so `committeeOf` resolves the
-# committee over it to the organization itself — its staff and its head.
-# That is how Veshko appoints the Goodkin-branch shape of subsidiary: the
-# subsidiary names `{kind: committee, parcel: /corpo/veshko}`, which now
-# means "Veshko's staff or head", never the municipality that owns the
-# ground its branches stand on.
+# ⭐ Veshko HAS A BRANCH OF ITS OWN: `/corpo/veshko` is the firm's folder (paths W5 —
+# this row sits at `/corpo/veshko/organization`, its marks at
+# `/corpo/veshko/brands/<mark>`), and the corpo-veshko pack claims it for the
+# committee group, so `committeeOf('/corpo/veshko')` is Veshko's committee.
+# A subsidiary names `{kind: committee, parcel: /corpo/veshko}`, which means
+# "Veshko's committee", never the municipality that owns the ground its
+# branches stand on.
 #
 # The chart's OWN appointing authority — who fills the chief-executive
 # seat — is the Prime Minister's office until a corpo has a seat of its

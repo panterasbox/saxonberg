@@ -8,9 +8,10 @@
  * and `entity` matches the principal's own templatePath, which a mark can
  * never be.
  *
- * Content-packs wave 3 closes that with the `organization` title kind:
- * each corpo pack claims `/corpo/<key>` for the organization row it
- * ships, so `committeeOf('/corpo/<key>')` resolves to the organization —
+ * Content-packs wave 3 closed that with the `organization` title kind;
+ * economic bootstrap D7 moved the claim to the committee group, and paths
+ * W5 moved the row to `/corpo/<key>/organization` (`/corpo/<key>` is the
+ * firm's folder, its marks at `/corpo/<key>/brands/<mark>`), so `committeeOf('/corpo/<key>')` resolves to the organization —
  * its staff and its head — and a subsidiary's `{kind: committee, parcel:
  * /corpo/<key>}` means "the company", never the municipality. The wave-2
  * board groups are retired (a title one still holds migrates).
@@ -29,7 +30,7 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -84,7 +85,9 @@ const readSeed = (rel: string): Seed => {
   return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
 };
 const readChart = (key: string): Seed =>
-  parse(readFileSync(join(CONTENT, `corpo-${key}/content/corpo/${key}.yaml`), 'utf8')) as Seed;
+  parse(readFileSync(join(CONTENT, `corpo-${key}/content/corpo/${key}/organization.yaml`), 'utf8')) as Seed;
+/** The firm's organization row (paths W5): `/corpo/<firm>` is its folder. */
+const ORG = (key: string): string => `/corpo/${key}/organization`;
 const readManifest = (key: string): Manifest =>
   parse(readFileSync(join(CONTENT, `corpo-${key}/pack.yaml`), 'utf8')) as Manifest;
 
@@ -100,10 +103,16 @@ describe('the five corpo organizations, as authored', () => {
       .sort();
     const orgs = readdirSync(CONTENT)
       .filter((d) => d.startsWith('corpo-'))
-      .flatMap((d) => readdirSync(join(CONTENT, d, 'content/corpo')))
-      .filter((f) => f.endsWith('.yaml'))
-      .map((f) => f.replace('.yaml', ''))
+      .flatMap((d) =>
+        readdirSync(join(CONTENT, d, 'content/corpo')).filter((f) =>
+          existsSync(join(CONTENT, d, 'content/corpo', f, 'organization.yaml')),
+        ),
+      )
       .sort();
+    // ⭐ `/corpo/<key>` is a FOLDER (paths W5): no row sits at it.
+    for (const d of readdirSync(CONTENT).filter((x) => x.startsWith('corpo-'))) {
+      expect(readdirSync(join(CONTENT, d, 'content/corpo')).filter((f) => f.endsWith('.yaml')), d).toEqual([]);
+    }
     expect(orgs).toEqual(marks);
     expect(orgs).toEqual([...KEYS]);
   });
@@ -125,7 +134,7 @@ describe('the five corpo organizations, as authored', () => {
     const m = readManifest(key);
     expect(m.root).toBe(`/corpo/${key}`);
     // The pack's own chart still maintains the PACK (diagnostics).
-    expect(m.maintainers).toEqual({ organization: `/corpo/${key}` });
+    expect(m.maintainers).toEqual({ organization: ORG(key) });
     const group = m.requires?.groups?.find((g) => g.path === `/corpo/${key}/groups/committee`);
     expect(group, `/corpo/${key}/groups/committee is not declared`).toBeDefined();
     expect(group!.holder).toEqual({ office: 'registrar-of-corporations' });
@@ -136,7 +145,25 @@ describe('the five corpo organizations, as authored', () => {
     expect(claim!.holder).toEqual({ group: `/corpo/${key}/groups/committee` });
     // ⭐ NOT booted (the scan sweep): appoint, title checks and the chain
     // walk resolve the organization at the act — a relation, not a resident.
-    expect(m.boot?.some((b) => b.template === `/corpo/${key}`) ?? false).toBe(false);
+    expect(m.boot?.some((b) => b.template === ORG(key)) ?? false).toBe(false);
+  });
+
+  it.each(KEYS)('⭐ %s: its marks live under the firm, at /corpo/<key>/brands/<mark> — Brand rows naming no owner (the folder says whose), inside the committee\'s claim', (key) => {
+    const dir = join(CONTENT, `corpo-${key}/content/corpo/${key}/brands`);
+    const marks = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+    expect(marks.length, key).toBeGreaterThan(0);
+    for (const f of marks) {
+      const row = parse(readFileSync(join(dir, f), 'utf8')) as Seed;
+      expect(row.class, f).toBe('/platform/idea/corpo/Brand');
+      expect(row.data?.owner, f).toBeUndefined();
+      expect(row.data?.key, f).toBeUndefined();
+    }
+    // The pen over every mark is the claim on the firm's folder, and no
+    // other claim in the pack cuts a mark out of it.
+    const claims = readManifest(key).requires?.title ?? [];
+    const covering = claims.filter((t) => `/corpo/${key}/brands/x`.startsWith(`${String(t.extent)}/`));
+    expect(covering.map((t) => t.extent)).toEqual([`/corpo/${key}`]);
+    expect(existsSync(join(CONTENT, `corpo-${key}/content/stuff/idea/corpo/Brand`)), key).toBe(false);
   });
 
   it('⚠ declares no landUse — a corpo is not ground', () => {
@@ -177,7 +204,7 @@ describe('the Goodkin branch, now that its parent exists', () => {
 
   it('⭐ names the corpo as its parent — the first content use of nesting', () => {
     const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
-    expect(branch.data?.parentOrganization).toBe('/corpo/goodkin');
+    expect(branch.data?.parentOrganization).toBe(ORG('goodkin'));
   });
 
   it('stays a Business — the branch is what actually trades', () => {
@@ -245,7 +272,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
   });
 
   it('⭐ admits a member of the goodkin-committee GROUP; REFUSES the chief executive AND a city staffer', async () => {
-    const goodkin = stand(() => new OrganizationEntity(), '/corpo/goodkin', readChart('goodkin'));
+    const goodkin = stand(() => new OrganizationEntity(), ORG('goodkin'), readChart('goodkin'));
     const branch = stand(
       () => new BusinessEntity(),
       BRANCH,
@@ -283,10 +310,10 @@ describe('⭐ the authority actually separates the company from the city', () =>
     vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
       async (path: string): Promise<ParcelOwner | null> =>
         path.startsWith('/corpo/goodkin')
-          ? { kind: 'organization', templatePath: '/corpo/goodkin' }
+          ? { kind: 'organization', templatePath: ORG('goodkin') }
           : null,
     );
-    const goodkin = stand(() => new OrganizationEntity(), '/corpo/goodkin', readChart('goodkin'));
+    const goodkin = stand(() => new OrganizationEntity(), ORG('goodkin'), readChart('goodkin'));
     const banker = makeAvatar('banker');
     const authority = goodkin.getAppointingAuthority();
     await expect(EmploymentApi.holdsAuthority(banker, authority)).resolves.toBe(false);
@@ -295,7 +322,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
   });
 
   it('⭐ answers "who runs Veshko?" — empty now, a name once appointed', async () => {
-    const veshko = stand(() => new OrganizationEntity(), '/corpo/veshko', readChart('veshko'));
+    const veshko = stand(() => new OrganizationEntity(), ORG('veshko'), readChart('veshko'));
     expect(veshko.holdersOf('chief-executive')).toEqual([]);
 
     const boss = makeAvatar('boss');
@@ -306,7 +333,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
   });
 
   it('⭐ walks the branch up to its parent company', async () => {
-    stand(() => new OrganizationEntity(), '/corpo/goodkin', readChart('goodkin'));
+    stand(() => new OrganizationEntity(), ORG('goodkin'), readChart('goodkin'));
     const branch = stand(
       () => new BusinessEntity(),
       BRANCH,
@@ -314,6 +341,6 @@ describe('⭐ the authority actually separates the company from the city', () =>
     );
     expect(
       (await branch.organizationChain()).map((o) => o.getTemplatePath()),
-    ).toEqual(['/corpo/goodkin']);
+    ).toEqual([ORG('goodkin')]);
   });
 });

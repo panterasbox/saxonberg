@@ -106,7 +106,7 @@ no member's name (charter 0.4). A reader sees the full line. `chamber
 ## The second body — the Moderators' Guild's government (bodies W12, D146–D150)
 
 **The guild has its own root, `/guild/<name>`** (G-B1 — *"guild does not
-live under compact. they're independent"*), the `/corpo/<firm>` shape: the
+live under compact. they're independent"*), the guild's own root as a firm has `/corpo/<firm>`: the
 `saxonberg` pack ships the guild's `Organization` row at `/guild/moderators`
 (`content/guild/moderators.yaml`) and its `body` document at the same path
 (`content/bodies/moderators.yaml`) — a template row and a document at one

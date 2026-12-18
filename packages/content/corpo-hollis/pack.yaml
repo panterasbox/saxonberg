@@ -8,7 +8,7 @@ description: >-
   is a PRODUCT of the distilling trade and lives in `trade-distilling` as
   an outfit whose `parentOrganization` points here. Hollis LABELS — in the
   trade pack.
-maintainers: { organization: /corpo/hollis }
+maintainers: { organization: /corpo/hollis/organization }
 requires:
   groups:
     # ⭐ The corpo's COMMITTEE (economic bootstrap D7; the institutions

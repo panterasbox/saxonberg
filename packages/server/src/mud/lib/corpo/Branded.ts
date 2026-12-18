@@ -1,16 +1,17 @@
 /**
  * BrandedMixin — the per-product corpo **mark**.
  *
- * A branded Stuff (a bottle, later a venue or an adornment) carries the
- * durable `key` of one {@link Brand}; the brand resolves (through
+ * A branded Stuff (a bottle, later a venue or an adornment) carries a
+ * reference to one {@link Brand}; the brand resolves (through
  * {@link CorpoApi}) to its owning {@link Corpo}, or to **none** for an
  * independent brand. The mark is the real, queryable thing every product a
  * corpo touches carries — so "every bottle is truthfully owned."
  *
  * **Cross-reference shape (the `Material` / `Radioactive` precedent).**
- * `brand` stores the brand **key**, not a path — a `Brand` is a
- * pure-data leaf with no live Stuff to point a path at, and the key is the
- * durable join. `getBrand()` / `getCorpo()` resolve on **each call** via
+ * `brand` names a mark by its PATH (`/corpo/veshko/brands/volk`) or by its
+ * word (`volk`, the path's leaf) while that names one mark (paths W5) — a
+ * `Brand` is a pure-data row with no live Stuff to point at, read off the
+ * catalogue. `getBrand()` / `getCorpo()` resolve on **each call** via
  * `CorpoApi` (HMR-safe — no cached instance). An empty `brand` is
  * unbranded; a brand whose `owner` is empty resolves to a `null` corpo (the
  * independent — the absence is itself legible).
@@ -61,7 +62,8 @@ export function BrandedMixin<TBase extends MixinConstructor>(Base: TBase) {
     };
 
     /**
-     * The durable brand `key` (e.g. `'volk'`). Empty = unbranded. Resolved
+     * The mark this names — a path or a unique word (`'volk'`). Empty =
+     * unbranded. Resolved
      * to its `Brand` / `Corpo` lazily on each read via `CorpoApi`.
      */
     public brand: string = "";

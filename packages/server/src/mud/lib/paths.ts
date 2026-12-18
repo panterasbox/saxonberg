@@ -218,10 +218,10 @@ export const TemplatePathPrefixes = {
   avatar: "/platform/agent/Avatar/",
   species: "/stuff/idea/species/",
   topic: "/platform/idea/Topic/",
-  // Corpos — the two reference-identity leaf rosters the CorpoCatalogue
-  // scans at boot (the megacorps and their product brands).
+  // Corpos — the megacorps' reference-identity leaf roster the
+  // CorpoCatalogue scans at boot. (Their marks have no prefix: a mark lives
+  // under its owner and is found by its class — paths W5.)
   corpo: "/stuff/idea/corpo/Corpo/",
-  brand: "/stuff/idea/corpo/Brand/",
   // Civics — the diegetic Government leaf roster the GovernmentCatalogue
   // scans at boot (governments are plural authored content — never the
   // Compact's face).

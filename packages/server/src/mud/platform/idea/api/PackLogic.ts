@@ -1150,7 +1150,7 @@ function readContent(pack: ResolvedPack): PackContent {
   // The template kind is EVERY `.yaml` under `content/` outside the
   // declared non-template kind dirs (wave 3): a pack ships a row at the
   // path its file mirrors, wherever in the tree that path lives —
-  // `content/corpo/aevex.yaml` → `/corpo/aevex`, `content/home.yaml` →
+  // `content/corpo/aevex/organization.yaml` → `/corpo/aevex/organization`, `content/home.yaml` →
   // `/home`, `content/wiki/main.yaml` → `/wiki/main` (the namespace ZONE
   // rows; the wiki PAGES beside them are `.md`, a different extension,
   // read by the wiki kind below). `cmd/` is skipped at ANY depth — a

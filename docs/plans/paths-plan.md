@@ -608,6 +608,15 @@ reads its path instead.
   `lint:boot-entries` only with a caller audit in the commit and a line in *Risks* for the owner.
 - **D18 — packs and the species build.** Species pages answer at `/wiki/main/<species>` through D14's parser; W10
   adds one wire test over a species page by path.
+- **D19 — `/corpo/<firm>` is a plain folder (W5).** *Question:* the G2/G3 ruling leaves the firm's own path a
+  document (as `/compact/legislature` is the legislature's body) or a plain folder. *Choice:* a **plain folder** — no
+  row and no document at `/corpo/<firm>`; the organization row at `/corpo/<firm>/organization`, the marks at
+  `/corpo/<firm>/brands/<mark>`, the committee group at `/corpo/<firm>/groups/committee`, and the title claim on
+  `/corpo/<firm>` (unchanged) is the pen over all three. *Reason:* the legislature's path is a document because a body
+  has something to declare (houses, rolls, seats); a firm has nothing at its own path that its organization row and its
+  `Corpo` mark do not already say, and a document there would be a second place to say it (lens 2: the ordinary case
+  with no authoring). The CMS and `cd` show the folder from its descendants (W0's folder test). A firm that later
+  needs to declare something at its path gets a kind then.
 
 ---
 

@@ -1,8 +1,9 @@
 # The Greywater Line's colors — the swallowtail its ships fly
-# and its desk hangs out.
+# and its desk hangs out. Kept BESIDE the line's desk business (paths
+# W5): the line has no firm folder of its own yet, so its mark lives with
+# its house and names its corpo by `owner:`.
 class: /platform/idea/corpo/Brand
 data:
-  key: greywater-line
   name: Greywater Line
   owner: greywater-line
   category: shipping

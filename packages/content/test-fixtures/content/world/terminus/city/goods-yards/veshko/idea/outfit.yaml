@@ -5,7 +5,7 @@
 class: /platform/idea/Business
 data:
   name: "Veshko's yard"
-  parentOrganization: /corpo/veshko
+  parentOrganization: /corpo/veshko/organization
   appointingAuthority:
     kind: committee
     parcel: /corpo/veshko

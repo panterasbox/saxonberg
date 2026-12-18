@@ -349,7 +349,7 @@ existing one" is read literally. A database whose title predates a
 rename is dropped, never migrated ([deployment.md](../deployment.md)).
 
 Grants run **before** the pack's rows are planned (a first-boot claim of
-`/corpo/<key>` must exist before the chart row under it is judged
+`/corpo/<key>` must exist before the chart row under it — `/corpo/<key>/organization` — is judged
 sold-or-not), and the nightly reset's `PackApi.reprovision()` re-runs
 every applied pack's grants after the wipe takes `parcels`
 ([record-layer.md](./record-layer.md)).
@@ -549,8 +549,9 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
 - **`expression`** — `/expression` → the `soul` group;
   **`newbie-wilds`** — `/world/newbie-wilds` → `newbie-wilds`; the
   object packs (`generic-objects`, `species-and-names`, …) claim their
-  `/stuff/<branch>/<cluster>` branches; each **corpo pack** claims `/corpo/<key>` for
-  its organization.
+  `/stuff/<branch>/<cluster>` branches; each **corpo pack** claims `/corpo/<key>` — the firm's folder,
+  holding its organization (`/corpo/<key>/organization`) and its marks
+  (`/corpo/<key>/brands/<mark>`) — for its committee group.
 
 A claim's group is `ensureGroup`d by name (found if present, minted
 empty otherwise) before the grant. Idempotent — a second boot is all
