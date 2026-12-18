@@ -818,7 +818,7 @@ because hires are its first new consumer; bills move onto it in the same wave.* 
   position's noun, so the guild reads `member`; head line kept); the applied notice ends `house application <n> at
   <org-key>` (the org path's leaf, which `at`'s name resolver takes).
 
-**W4 — words a pack ships.** *Implements S7.* **✅ done (SHA_PENDING)**
+**W4 — words a pack ships.** *Implements S7.* **✅ done (85b01ae5e7)**
 1. Drop `unique: true` from the three kinds; `PackLogic`'s install-set check and `DocumentLogic.ts:496` follow the
    declaration (no code change if they read it; verify). `pathNamed` on `DocumentCatalogue`; `AppStore.lookup`,
    `FormationCatalogue`, the trope by-word read answer a tie with the paths; printed names use
