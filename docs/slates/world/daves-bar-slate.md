@@ -1118,3 +1118,53 @@ the hollow note of a fault, and counts and records every tap.
 finger. It lives in her description and history until finger-level hand anatomy exists.
 
 Her relationships with the other staff wait until they are profiled.
+
+### 8. What NPCs carry, and how they pay (2026-12-17)
+
+**Romance: the bar's staff are never romanceable** (decided by the master session; the owner: *"you decide"*). The
+owner's reason: *"it's actually a little uncanny now with LLMs what we could do romance wise, we'd actually need to be
+responsible like how do we feel about actually exploiting players' loneliness."* Romance with NPCs, if it ever comes,
+needs its own responsible design, and the bar is not where to find it by accident. Hilka's *"never anyone from the bar"*
+says it in character.
+
+**Paying** **[DECIDED — the owner: "yes this is right"]**:
+- **The house card retires.** Its authority was always the seat (a card off a counter already pays for nobody).
+- **Buying for the house goes on the house's account.** *Put it on Dave's account.* The supplier bills the house and
+  the books settle it, which is the credit subsystem's first rung (terms). The authority is the seat, checked when the
+  order is placed. Nothing is carried, and a player hired into a buying seat later works the same way. *(Build: this
+  replaces `issueHouseCardImpl`.)*
+- **Personal spending is coin, from wages, and it is staged content more than an economy.** The owner: *"it can be
+  spent as part of their routine but it needs to be flexible. like they hang out at the bar off shift and they can buy
+  drinks but if they're broke they can still just sit there and hang out. or maybe they leave. or maybe they borrow
+  money! I dunno its all content."* An NPC decides from its traits, regard and purse, never an authored rule. Hilka
+  pays for her own beer (she never comps, herself included).
+- **No electronic transfers for NPCs yet. When they are needed, the NPC gets a carrier** (*"a phone, rather than a
+  unitasker. or possibly a watch!"*) and with it a line. A multitasking device, never a single-purpose card.
+
+**General NPC guidelines** *(proposed 2026-12-17; the payment rows decided)*:
+1. **An NPC carries what their job and story need, and nothing generic.** Every item is a real object: it can be stolen
+   or dropped, and its title is recorded.
+2. **No phones until NPCs need electronic transfers;** then a carrier (phone or watch) and a line, never a unitasker.
+   The house's devices are the house's.
+3. **Coin for personal spending; the house's account for the house's.**
+4. **Their own two sets of clothes, no uniforms** (bar-cast slate § 2). Their culture shapes their dress; the job shapes
+   the work set.
+5. **One telling object each**, the thing a regular learns to read: Dave's watch, Hilka's clipboard.
+6. **What they carry is what you see up close**, so the inventory is honest.
+
+**Hilka's things** *(proposed)*:
+- a paper clipboard of tally sheets and a pencil. She counts on paper first and then enters it on the tablet, because
+  she trusts a count she made herself;
+- the bar's key ring;
+- a bar towel;
+- a purse of coin;
+- her grandmother's iron braid ring;
+- off shift, a soapstone carving and a small knife.
+
+**Her clothes** *(proposed)*:
+- **work:** a dark wool waistcoat over a rolled-sleeve linen shirt, a heavy leather apron and hold boots;
+- **off shift:** a long hold-cut wool coat in earth tones, fastened with a family buckle.
+
+⚠ **Open: the house tablet predates the Exchange design.** It is a screen that `house stock` puts the sheet on. The
+modern shape is the business holding a line, with the stocking app on it as an Exchange app another bar could buy, and
+the tablet a window onto the house's line.
