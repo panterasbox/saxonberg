@@ -140,6 +140,17 @@ gives a business a way to lend its account for one purchase.
   effect a standing gig. Hourly wages come later, when a business has
   revenue to cover them.
 
+### The runner's fare in the restock reward (deferred from standing !890)
+
+Owner ruling 12-17: the restock reward should be the goods at the supplier's posted prices + 3z carriage **+ the
+round-trip TPA fare**. Not built in !890: the `restocks` duty is kernel code and the fare quote
+(`FastTravel.priceRide`, the ticket window) is the `tpa` pack's — the kernel may not reach into a pack, the kernel's
+`TravelNode` protocol has no fare method, and nothing answers "which gate serves this place". Options: (a) a fare
+method on `TravelNode` implemented by `tpa`, plus a kernel lookup for the gate serving a place; (b) the same method
+with the duty row naming its gate. Either needs a rule for which of the gate's routes serves the supplier. Until
+then the runner pays the fare out of the 3z. Fold with *the supplier paid directly* above — both are the same
+question of who pays for the errand's costs.
+
 ## ⭐⭐ Dealing — a bid on a line, not a kind of business
 
 ⚠ **Corrected 2026-10-18.** The first draft made the dealer a separate
