@@ -15,3 +15,13 @@ args:
   - name: key
     type: string
     required: true
+options:
+  # ⭐ paths W9: `--at` is declared on every shape of `config`, because an
+  # option one shape does not know is a BIND error, which ends the shape
+  # chain before `config-set.yaml` is tried. Only `config <key> <value> --at`
+  # reads it (refused, naming who sets the key at a place); this shape
+  # ignores it.
+  at:
+    type: string
+    field: at
+    description: "A place — read only by `config <key> <value> --at`, which refuses it"

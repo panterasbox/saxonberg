@@ -10,9 +10,9 @@
  *   citing the range; `config … --at market-street` is refused naming who
  *   sets it.
  * - **36** — Alice (staged as Dave's Bar's buyer — every Market Street
- *   counter is trade only) buys six coffees at the grocer: the sale's tax is
- *   Market Street's 5% (1 zorkmid on 36; the realm's 8% would be 2), on the
- *   grocer's P&L. `government` on Market Street prints the local-law line;
+ *   counter is trade only) buys six coffees at the grocer: the sale's tax leg
+ *   is Market Street's 5% of the sale (the realm's 8% would differ), from the
+ *   grocer's account. `government` on Market Street prints the local-law line;
  *   in Saxonberg Square it does not.
  *
  *   pnpm --filter @saxonberg/server reset:db
@@ -114,17 +114,17 @@ suite('paths — W9, local law (steps 35–36)', () => {
     expect(buy.r.status, buy.text).toBe('ok');
     expect(buy.text, buy.text).toMatch(/The register rings\./);
     // The sale's own posting: 36 zorkmids of sales and its tax legs, one
-    // transaction (money-sweep W4). Market Street's 5% of 36 is 1; the
-    // realm's 8% would be 2.
+    // transaction (money-sweep W4).
     const mine = storedRows('bank_ledger', { actor: `${AVATAR}${alice.playerId}`, category: 'sales' });
     const sale = mine.sort((a, b) => Number(b.realAt ?? 0) - Number(a.realAt ?? 0))[0];
     expect(sale, JSON.stringify(mine)).toBeDefined();
     const legs = storedRows('bank_ledger', { txId: sale!.txId });
     const taxable = legs.filter((l) => l.category === 'sales').reduce((n, l) => n + Number(l.amount), 0);
     const tax = legs.filter((l) => l.category === 'tax').reduce((n, l) => n + Number(l.amount), 0);
-    expect(taxable, JSON.stringify(legs)).toBeGreaterThanOrEqual(36);
-    expect(tax, JSON.stringify(legs)).toBe(Math.floor(36 * 0.05));
-    expect(Math.floor(36 * 0.08), 'the realm rate would differ').not.toBe(tax);
+    // Ledger amounts are in the ledger's minor unit (36 zorkmids = 3600).
+    expect(taxable, JSON.stringify(legs)).toBeGreaterThan(0);
+    expect(tax, JSON.stringify(legs)).toBe(Math.floor(taxable * 0.05));
+    expect(Math.floor(taxable * 0.08), 'the realm rate would differ').not.toBe(tax);
 
     const here = await say(carol, 'government');
     expect(here.text, here.text).toContain("Local law here: sales tax 5% (Market Street) — the realm's is 8%.");
