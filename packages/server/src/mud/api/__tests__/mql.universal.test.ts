@@ -17,7 +17,7 @@ import { PerceptionApi } from '../perception';
 import { ContainmentApi } from '../containment';
 import { StuffApi } from '../stuff';
 import { Creature } from '../../lib/creature/Creature';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import Location from '../../lib/place/Location';
 import Thing from '../../platform/thing/Good';

@@ -1,0 +1,54 @@
+# Saurus apricus — lizardfolk (species W2; the binomial ruled G19): a
+# scaled, tailed people of the sun. A person on the biped plan, filed with
+# the lizards because that is the body. Promoted later (species-slate §
+# The roster): its one idea is the ectotherm — a day governed by
+# temperature — and that mechanic arrives with the promotion. This row
+# ships the body only. No portrait yet (G13).
+extends: /stuff/idea/species/kind/hominid
+data:
+  binomial: Saurus apricus
+  commonNames: ["lizardfolk"]
+  # ── Size (species W2): tall and long-bodied — girth √(85/1.85) = 6.78,
+  # before the tail.
+  adultMass: 85
+  stature: 1.85
+  # ⭐ The body (species W2): scales over all of it, and a long, heavy tail.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso, weight: 0.04 }
+    integument:
+      body.torso: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.head: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.tail: { skin: { material: /stuff/idea/material/tissue/scale } }
+  vitalProfile:
+    coreTemperature: { baseline: 308, survivableMin: 296, survivableMax: 316 }
+    heartRate: { baseline: 60, survivableMin: 20, survivableMax: 200 }
+    respiratoryRate: { baseline: 12, survivableMin: 4, survivableMax: 36 }
+    bloodPressureSystolic: { baseline: 116, survivableMin: 66, survivableMax: 200 }
+    bloodPressureDiastolic: { baseline: 76, survivableMin: 36, survivableMax: 130 }
+    spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
+    bloodVolume: { baseline: 6, survivableMin: 3.9, survivableMax: 6 }
+  # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
+  bloodGroups:
+    alleles: { A: 0.15, B: 0.25, O: 0.6 }
+  lifespanMax: 90
+  circadianBand: diurnal
+  longDescription: >-
+    A tall, long-bodied figure in a hide of fine dun-and-green scales,
+    flat-skulled and lidded-eyed, with a heavy tail that balances every
+    unhurried step and a stillness that waits for the sun.
+  # No bank of its own yet (the lineage build): the draconic, blended with the common.
+  nameBanks: [/species-and-names/name-banks/draconic, /species-and-names/name-banks/common]
+  facultyProfile: { depth: mid, serenity: high, composure: high }
+  temperament:
+    - { disposition: patience, valence: 3 }
+    - { disposition: temperance, valence: 3 }
+  clade: /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: lizardfolk-figure, words: "an upright scaled body with a lizard's head and heavy tail", detail: figure }

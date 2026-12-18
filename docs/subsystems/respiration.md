@@ -411,8 +411,8 @@ game-time dial is the tick cadence (`EMISSION_INTERVAL_MS`).
 - `platform/thing/AirTank.ts` — the worn tank + the gauge.
 - `lib/species/Body.ts` (`breathing`, `respires`, `lungVolumeL` — derived
   from the parts' `breathes`), `platform/idea/species/BodyPlan.ts` (`voice`,
-  port media), `platform/idea/species/Species.ts` (`development`,
-  `habitatByStage`).
+  port media), `lib/species/Species.ts` (`development`) and
+  `lib/species/Habitat.ts` (`habitatByStage`, the `Habitat` capability).
 - Condition rows `platform/idea/Condition/respiration/{asphyxiation,
   aspiration,squeeze,burst-eardrum,decompression-sickness}.yaml`;
   Discipline rows `swimming`, `diving`.

@@ -1,5 +1,5 @@
 # The growth curve — a law of nature, received from the code that implements
-# it (platform/idea/species/Species.ts: massAt, GROWTH_B, GROWTH_K_T; read by
+# it (lib/species/Species.ts: massAt, GROWTH_B, GROWTH_K_T; read by
 # Creature.getMass). Census: docs/slates/society/principle-census.md
 # § The body.
 title: The Growth Curve

@@ -11,6 +11,7 @@
 # ⚠ And it accrues rather than expires, which is D93 and the same reason
 # it is the on-ramp: a hen forgives an absence that a dairy cow does not.
 extends: /stuff/idea/species/kind/bird
+class: /platform/idea/species/Domesticate
 data:
   binomial: Gallus domesticus
   commonNames: ["chicken", "fowl", "bird"]
@@ -68,3 +69,8 @@ data:
     A brown hen with a comb flopped over one eye, moving in the short
     decisive bursts of something that has never once thought anything
     through.
+  temperament:
+    - { disposition: boldness, valence: -30 }
+    - { disposition: sociability, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae

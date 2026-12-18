@@ -21,6 +21,7 @@ import Pilot from '../agent/Pilot';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import DepthReading from '../idea/reading/DepthReading';
 import { ExpanseApi } from '@saxonberg/server/mud/api/expanse';
+import AquaticAnimal from '@saxonberg/server/mud/platform/idea/species/AquaticAnimal';
 
 /** The sea's origin — what the graph's points are measured from. */
 const ORIGIN = new GeoPosition(50, 0);
@@ -209,12 +210,12 @@ describe('the sea as a water a deck cites, and the sea fishery', () => {
       b.setStock({ '/test/species/herring': 0.5 });
     });
     const reg = makeStuffAtPath(() => new FisheryRegistry(), '/test/fishery');
-    const herring = {
-      getHabitat: () => ({ abundance: 1, role: 'forage', fightRating: 1 }),
-      getTemplatePath: () => '/test/species/herring',
-      fitIn: () => ({ fit: 0, limiting: null }),
-      getCommonNames: () => ['herring'],
-    };
+    // A real kind that lives in a water (species W1: the fishery asks for
+    // the Habitat capability, never a structural double).
+    const herring = makeStuffAtPath(() => new AquaticAnimal(), '/test/species/herring');
+    herring.setHabitat({ tolerances: {}, abundance: 1, role: 'forage', fightRating: 1 });
+    herring.setCommonNames(['herring']);
+    vi.spyOn(herring, 'fitIn').mockReturnValue({ fit: 0, limiting: null });
     // ⭐ The sea holds what its bands NAME, each species loaded at the read
     // (the scan sweep) — so the herring is served where the band names it.
     const real = StuffApi.singleton.bind(StuffApi);

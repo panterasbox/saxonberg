@@ -13,8 +13,8 @@
 
 import type BodyPlan from '../../../platform/idea/species/BodyPlan';
 import BodyPlanClass from '../../../platform/idea/species/BodyPlan';
-import type Species from '../../../platform/idea/species/Species';
-import type { TapSpec } from '../../../platform/idea/species/Species';
+import type Species from '../Species';
+import type { TapSpec } from '../Species';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import Material from '../../material/Material';
 import type { BodyPart, BreathingSpec } from '../../../platform/idea/species/BodyPlan';

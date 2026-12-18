@@ -8,7 +8,7 @@
  * **dumb store, smart consumers**. Nothing stamps a "murderer" flag on a
  * `Creature`; instead the objective facts of a harm are appended — who
  * did it, on what terms, whether the victim consented, whether the victim
- * was a sentient person, and (for a death) who fell to whom — and
+ * was a person (species Personhood), and (for a death) who fell to whom — and
  * culpability is **derived on read** by replaying the rows
  * (`AccountabilityLogic.blameFor`), exactly as `ProvenanceApi.authorOf`
  * derives authorship from the earliest authoring row. Re-legislating what
@@ -24,15 +24,15 @@
  *
  * The row kinds:
  *   - `opened`   — a fight began: initiator, opponent, terms, consent,
- *                  and whether the opponent was a sentient person.
+ *                  and whether the opponent was a person.
  *   - `violated` — the crime marker: lethal terms were **imposed** on a
- *                  non-consenting sentient (the standalone signal a future
+ *                  non-consenting person (the standalone signal a future
  *                  world-reaction / bounty consumer reads).
  *   - `death`    — a combatant was killed: victim, killer, and the terms
  *                  in force, so the reader derives lawful-vs-crime.
  *   - `harm`     — a non-combat harm landed (a sprung trap): actor, victim,
- *                  consent (default non-consented), and sentience. Its
- *                  crime rule is the terms-free `!consented && sentient`.
+ *                  consent (default non-consented), and personhood. Its
+ *                  crime rule is the terms-free `!consented && person`.
  *   - `abandonment` — a master sailed leaving somebody of hers in the water,
  *                  on purpose (river D30): initiator the master, opponent
  *                  the person left. Not terminal; blame never reads it.
@@ -104,7 +104,7 @@ export interface BlameVerdict {
   initiator: string;
   /** Durable id of the harmed party. */
   victim: string;
-  /** Unlawful — harm to a non-consenting sentient (see the kind rule). */
+  /** Unlawful — harm to a non-consenting person (see the kind rule). */
   crime: boolean;
   /**
    * Durable id of the party bearing **command responsibility** — the
@@ -165,8 +165,12 @@ export interface AccountabilityFields {
   stopCondition?: StopCondition;
   /** Whether the victim consented to being harmed by this actor. */
   consented: boolean;
-  /** Whether the victim was a sentient person (vs. a beast/cull). */
-  sentient: boolean;
+  /**
+   * Whether the victim was a PERSON — their kind composes Personhood
+   * (species D5; this field was `sentient` until the species build) — vs.
+   * a beast, whose killing is a cull.
+   */
+  person: boolean;
   /** Address-prefix scope where it happened, or `null` = global. */
   locality?: string | null;
   /**
@@ -240,8 +244,8 @@ export default class AccountabilityEvent extends Document implements BeatSource 
    * | the subject is | `killer`/`victim` carries | `killerFor`/`victimFor` |
    * |---|---|---|
    * | **`Cast`** — a person who also belongs to something | the person | the institution |
-   * | **sentient `Extra`** — a role | the role's own row | the institution |
-   * | **non-sentient `Extra`** — a wolf | the row path | `NOBODY` |
+   * | **a person `Extra`** — a role | the role's own row | the institution |
+   * | **an animal `Extra`** — a wolf | the row path | `NOBODY` |
    *
    * ⚠ An `Extra` keeps its **own** identity (two dead sentries must not
    * collapse into one corpse), so this is genuinely a *second*
@@ -291,7 +295,7 @@ export default class AccountabilityEvent extends Document implements BeatSource 
     lethality: { persistent: true },
     stopCondition: { persistent: true },
     consented: { persistent: true },
-    sentient: { persistent: true },
+    person: { persistent: true },
     locality: { persistent: true },
     formationPath: { persistent: true },
     killerRole: { persistent: true },
@@ -333,8 +337,8 @@ export default class AccountabilityEvent extends Document implements BeatSource 
   stopCondition: StopCondition = 'yield';
   /** Whether the victim consented to being harmed by this actor. */
   consented = true;
-  /** Whether the victim was a sentient person. */
-  sentient = false;
+  /** Whether the victim was a person (species Personhood). */
+  person = false;
   /** Address-prefix scope, or `null` = global. */
   locality: string | null = null;
   /** The killer's side's formation path at the terminal act, or `''`. */
@@ -358,9 +362,9 @@ export default class AccountabilityEvent extends Document implements BeatSource 
    * `harm`) is the authoritative one (the `ProvenanceApi.authorOf`
    * earliest-row rule). Crime branches on the row's `kind`, which is why
    * combat stays byte-identical:
-   *   - `death` — a crime when a sentient person was killed under lethal
+   *   - `death` — a crime when a person was killed under lethal
    *     terms they did not consent to (the unchanged combat rule).
-   *   - `harm`  — a crime when a non-consenting sentient was harmed (there
+   *   - `harm`  — a crime when a non-consenting person was harmed (there
    *     is no "lethal terms" concept for a snare).
    * `null` when there is no terminal row.
    */
@@ -398,8 +402,8 @@ export default class AccountabilityEvent extends Document implements BeatSource 
     const first = [...terminal].sort((a, b) => a.realAt - b.realAt)[0]!;
     const crime =
       first.kind === 'death'
-        ? first.lethality === 'lethal' && !first.consented && first.sentient
-        : !first.consented && first.sentient;
+        ? first.lethality === 'lethal' && !first.consented && first.person
+        : !first.consented && first.person;
     return {
       sessionId: first.sessionId,
       killer: first.killer,
@@ -438,7 +442,7 @@ export default class AccountabilityEvent extends Document implements BeatSource 
           sessionId: this.sessionId,
           consented: this.consented,
           lethality: this.lethality,
-          sentient: this.sentient,
+          person: this.person,
         }),
         witnesses: Object.freeze([...this.witnesses]),
         actId: this.actId,

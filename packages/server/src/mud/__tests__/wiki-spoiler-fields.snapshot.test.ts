@@ -40,6 +40,19 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Species finalize (2026-12-17).**
+ *   - `AcquaintanceMixin._postedPlainlyOn` — level 0: the channels a person
+ *     has signed a line on with their name (a join introduces them only
+ *     there, chat.md). Chat participation the person did in the open, not
+ *     anything discovered by playing; who may read it is a privacy
+ *     question, and no reader but the channel's introduction asks it.
+ *   - `MediaAsset.depicts` · `recipe` · `recipeParent` (species W7) — level 0,
+ *     their siblings' level (`prompt`, `model`): a generation record's
+ *     provenance, out of the fiction. `depicts` names the node an image
+ *     shows, but an image is shown only where its subject is already named —
+ *     a body's OWN portrait, or the species page — and the rung chip, which
+ *     is where a creature's kind is withheld, never carries it.
+ *
  * **Privacy holes W6 (2026-12-05).**
  *   - `Ballot.slip` · `Ballot.urn` · `Ballot.rev` and `Vote.secrecy` (which
  *     replaces `Vote.secret`) — level 0, their record's level: out-of-fiction

@@ -26,19 +26,19 @@ test('ArrowUp recalls the previous command, ArrowDown clears it', async ({
     const input = commandInput(page);
     // Two submissions so history has order to walk.
     await runCommand(page, 'look');
-    await runCommand(page, 'smile');
+    await runCommand(page, ';smile');
     await expect(input).toHaveValue('');
 
     await input.click();
-    // Most-recent-first: first ArrowUp recalls `smile`, the next `look`.
+    // Most-recent-first: first ArrowUp recalls `;smile`, the next `look`.
     await input.press('ArrowUp');
-    await expect(input).toHaveValue('smile');
+    await expect(input).toHaveValue(';smile');
     await input.press('ArrowUp');
     await expect(input).toHaveValue('look');
 
     // ArrowDown walks back toward the present and lands on empty.
     await input.press('ArrowDown');
-    await expect(input).toHaveValue('smile');
+    await expect(input).toHaveValue(';smile');
     await input.press('ArrowDown');
     await expect(input).toHaveValue('');
   } finally {

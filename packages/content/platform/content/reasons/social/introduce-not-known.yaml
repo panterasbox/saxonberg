@@ -1,0 +1,6 @@
+# `introduce <someone>` with nothing to tell: a person whose name you do
+# not know. The words `introduce` has always said.
+facts:
+  subject: thing
+says: "You don't know {{ subject }} well enough to introduce them."
+topic: act.deed

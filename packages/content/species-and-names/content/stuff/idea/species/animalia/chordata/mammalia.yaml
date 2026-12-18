@@ -1,0 +1,10 @@
+# Mammalia — the rung a person names *a mammal* (species W5, D16): what
+# you can say of a furred thing you cannot place any closer.
+class: /platform/idea/species/Clade
+data:
+  name: Mammalia
+  rank: class
+  parent: /stuff/idea/species/animalia/chordata
+  folkName: a mammal
+  marks:
+    - { key: fur, words: a coat of fur, detail: detail }

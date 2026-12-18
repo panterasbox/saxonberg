@@ -1,0 +1,11 @@
+# Sauridae — the realm's lizards, the rung a person names *some kind of
+# lizard* (species W5, D16). The lizardfolk sit here.
+class: /platform/idea/species/Clade
+data:
+  name: Sauridae
+  rank: family
+  parent: /stuff/idea/species/animalia/chordata/reptilia/squamata
+  folkName: some kind of lizard
+  marks:
+    - { key: scales, words: a hide of small scales, detail: detail }
+    - { key: lizard-tail, words: a long tapering tail, detail: figure }

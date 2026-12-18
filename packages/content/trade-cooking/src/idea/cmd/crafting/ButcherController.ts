@@ -14,11 +14,12 @@
  *
  * ## ⚠⚠ D14 — you cannot butcher a person
  *
- * The gate is `SpeciesApi.isSentient`, which already ships and is already
- * the line combat draws between a cull and a coup. **Not a clade walk:**
- * `species/constructa/metallica/tutor-bot` is sentient and sits nowhere
- * near `hominidae`, so a walk up the tree would cheerfully let a player
- * butcher the tutor-bot. `sentient` is the line this game already draws
+ * The gate is the body's `isPerson()` (its species composes Personhood —
+ * the species build's name for what was the `sentient` flag), the line
+ * combat draws between a cull and a coup. **Not a clade walk:**
+ * `species/constructa/constructa/sapiens` (the constructed people) is a
+ * person and sits nowhere near `hominidae`, so a walk up the tree would
+ * cheerfully let a player butcher a construct. Personhood is the line this game already draws
  * for lawful killing, which is exactly the consistency the requirement
  * claims for itself. The refusal reads as the world having a view, never
  * as a validator saying no.
@@ -166,7 +167,7 @@ export default class ButcherController extends CraftController<ButcherModel> {
     await SpeciesApi.preloadAnatomy(body);
     const species = body.getSpecies();
     if (!species) return 'unidentified-species';
-    if (SpeciesApi.isSentient(body)) return 'sentient-corpse';
+    if (body.isPerson()) return 'sentient-corpse';
     if (MixinApi.isNamed(body) && (body.getName() ?? '') !== '') return 'named-animal';
     // ⭐ D5: what comes off derives from the body — nothing named, nothing to take.
     if ((body.getBody()?.yieldLines().length ?? 0) === 0) return 'no-yield';

@@ -20,7 +20,8 @@ import {
 import { HandlingMixin } from '../Handling';
 import { BeliefStoreMixin } from '../../belief/BeliefStore';
 import { OrganismMixin } from '../../species/Organism';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Domesticate from '../../../platform/idea/species/Domesticate';
 import Good from '../../stuff/Good';
 import { Idea } from '../../stuff/Idea';
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
@@ -46,12 +47,12 @@ function species(dials: {
   biddability?: number | null;
   floor?: number;
   ceiling?: number;
-}): Species {
+}): Domesticate {
   seq += 1;
   const sp = makeStuffAtPath(
-    () => new Species(),
+    () => new Domesticate(),
     `/stuff/idea/species/_test/bond-${seq}`,
-  ) as Species;
+  ) as Domesticate;
   if (dials.biddability !== undefined) sp.setBiddability(dials.biddability);
   if (dials.floor !== undefined && dials.ceiling !== undefined) {
     sp.setHandlingRange({ floor: dials.floor, ceiling: dials.ceiling });

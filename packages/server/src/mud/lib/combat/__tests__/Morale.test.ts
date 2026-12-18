@@ -28,7 +28,7 @@ const session = {} as unknown as CombatSession;
 
 const inputs = (over: Partial<MoraleInputs> = {}): MoraleInputs => ({
   lethal: false,
-  sentient: true,
+  person: true,
   foes: 1,
   alliesDown: 0,
   foeBand: null,
@@ -106,9 +106,9 @@ describe("Morale — the terms", () => {
   it("⚠ a BEAST does not read terms at all", () => {
     const s = state({ woundsTaken: ["bites", "bites"] });
     expect(
-      Morale.pressure(s, session, inputs({ lethal: true, sentient: false })),
+      Morale.pressure(s, session, inputs({ lethal: true, person: false })),
     ).toBe(
-      Morale.pressure(s, session, inputs({ lethal: false, sentient: false })),
+      Morale.pressure(s, session, inputs({ lethal: false, person: false })),
     );
   });
 });
@@ -182,7 +182,7 @@ describe("⭐⭐ Morale — being watched", () => {
 
   it("⚠ a beast does not care who is looking", () => {
     // Exactly like the terms it cannot read. One gate covers both.
-    const beast = inputs({ sentient: false });
+    const beast = inputs({ person: false });
     expect(
       Morale.pressure(state(), session, { ...beast, onlookers: 12 }),
     ).toBe(Morale.pressure(state(), session, { ...beast, onlookers: 0 }));

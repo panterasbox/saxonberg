@@ -33,11 +33,13 @@ class StubAvatar extends PersonaMixin(Idea) {
   async wearGarments(_paths: readonly string[]): Promise<void> {}
   async receiveStartingKit(_kit: readonly unknown[]): Promise<void> {}
   async enter(): Promise<void> {}
+  async seedSpeciesTemperament(): Promise<void> {}
   getIsGuest(): boolean {
     return false;
   }
 }
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
+import Person from '../../../species/Person';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../../api/stuff';
 import { AppApi } from '../../../../../api/app';
@@ -106,7 +108,7 @@ describe('EmbodyController.commit → chronicle seeding', () => {
     });
     ctrl = makeStuff(() => new EmbodyConfirmController());
 
-    const species = makeStuff(() => new Species());
+    const species = makeStuff(() => new Person());
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
     species.setLongDescription('an ordinary-looking person');

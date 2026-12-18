@@ -22,7 +22,7 @@ import StunBaton from '../../../platform/thing/equipment/StunBaton';
 import { Construction } from '../../../lib/material/Construction';
 import Garment from '../../../platform/thing/equipment/Garment';
 import { Creature } from '../../../lib/creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../../lib/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Material from '../../../lib/material/Material';
 import Hide from '../../../platform/idea/material/Hide';

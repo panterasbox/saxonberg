@@ -22,6 +22,7 @@ import styled from "styled-components";
 import type {
   IllustrationShape,
   LookSegment,
+  RungChip,
   SegmentItem,
   SegmentSource,
   StuffDetailRecord,
@@ -116,6 +117,56 @@ const ItemChip = styled.button`
 const GroupChip = styled(ItemChip)`
   color: ${tokens.color.fg};
 `;
+
+/**
+ * ⭐ The species chip (species D18, G14): in place of a picture, the rung
+ * the viewer reads this creature at. It opens that rung's page; a rung with
+ * no page anywhere above it is the same chip, inert — it names what you are
+ * looking at and opens nothing.
+ */
+const InertChip = styled.span`
+  font-size: ${tokens.font.small};
+  padding: 0.05rem ${tokens.space.sm};
+  border: 1px dashed ${tokens.color.borderMuted};
+  border-radius: ${tokens.radius.sm};
+  color: ${tokens.color.fgMuted};
+`;
+
+function SpeciesChip({
+  rung,
+  onSendCommand,
+  onCommandPreview,
+}: {
+  rung: RungChip;
+  onSendCommand: (text: string) => void;
+  onCommandPreview?: (command: string | null) => void;
+}): React.ReactElement {
+  if (!rung.page) {
+    return (
+      <ChipRow>
+        <InertChip data-testid="species-chip" data-node={rung.node}>
+          {rung.folkName}
+        </InertChip>
+      </ChipRow>
+    );
+  }
+  const cmd = `wiki ${rung.page}`;
+  return (
+    <ChipRow>
+      <ItemChip
+        type="button"
+        data-testid="species-chip"
+        data-node={rung.node}
+        aria-label={cmd}
+        onClick={() => onSendCommand(cmd)}
+        onMouseEnter={() => onCommandPreview?.(cmd)}
+        onMouseLeave={() => onCommandPreview?.(null)}
+      >
+        {rung.folkName}
+      </ItemChip>
+    </ChipRow>
+  );
+}
 
 const Toggle = styled.button`
   font: inherit;
@@ -460,7 +511,10 @@ export function InspectionBody({
 
   const shape: IllustrationShape = record?.illustrationShape ?? defaultShape(kind);
   const size = card.size ?? "unit";
-  const illustration = record?.illustration;
+  // ⭐ Only the thing's OWN picture ever arrives (species D18); a creature
+  // without one shows no picture and the chip of the rung you read it at.
+  const illustration = record?.illustration?.key;
+  const rung = illustration ? undefined : record?.rung;
   // ⭐ At unit width a tall or square picture sits BESIDE the prose; a
   // wide one spans the card. Cut to fit, the image collapses first.
   const beside = size === "unit" && shape !== "wide";
@@ -493,6 +547,9 @@ export function InspectionBody({
             e.currentTarget.style.display = "none";
           }}
         />
+      ) : null}
+      {rung ? (
+        <SpeciesChip rung={rung} onSendCommand={onSendCommand} onCommandPreview={onCommandPreview} />
       ) : null}
       {segments.map((seg, i) => (
         <React.Fragment key={i}>

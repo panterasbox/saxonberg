@@ -215,8 +215,13 @@ The substrate is in place. Major shipped surfaces:
   taxonomy, BodyPlan + Species, OrganismMixin, SexedMixin,
   SpeciesApi (kingdoms, lifecycle predicates, `isAnimate`).
   Animacy gating on commands. v1 acceptance roster: Homo
-  sapiens, Homo khazadicus, Lithobates catesbeianus,
-  Spathiphyllum wallisii, Constructa metallica.
+  sapiens, Homo khazadicus (now *robustus*), Lithobates catesbeianus,
+  Spathiphyllum wallisii, Constructa metallica (now the constructed
+  people). ⭐ **Decomposed by the species build (!889, 2026-12)**: a base
+  plus capabilities composed by species classes, eight playable peoples,
+  hearing and touch as a kind's, a species temperament, a creature named
+  to the rung you can tell, the image genealogy's data half — see
+  [race.md](./subsystems/race.md).
 - **Command framework** — YAML view + controller MVC, validators
   (field + verb-level), MQL grammar (pronouns, multi-select,
   chains, filters, focus), per-character aliases (`AliasMixin`).
@@ -444,8 +449,9 @@ Ordered by leverage + dependency:
    `Biome._defaultAmbientSoundLevel`). See
    [senses.md](./subsystems/senses.md). Still ahead (Wave 2/3):
    smell trails / temporal persistence, active-sense pattern
-   (echolocation), full ESP local-field walk, per-species
-   hearing / tactile / gustatory profiles, RT60 / reverberation,
+   (echolocation), full ESP local-field walk, ~~per-species
+   hearing / tactile / gustatory profiles~~ (shipped by the species
+   build — the `Senses` capability), RT60 / reverberation,
    stealth as sensorium-relative perception.
    ([senses-slate.md](slates/engine/senses-slate.md))
 3. **Social cluster (server halves)** — **shipped (2026-06)**:

@@ -16,6 +16,7 @@ import { BeliefStoreMixin } from '../../../../../../lib/belief/BeliefStore';
 import { PerceptionMixin } from '../../../../../../lib/perception/Perception';
 import { SensorMixin } from '../../../../../../lib/message/Sensor';
 import { VocalMixin } from '../../../../../../lib/message/Vocal';
+import { AcquaintanceMixin } from '../../../../../../lib/social/Acquaintance';
 import { ContainableMixin } from '../../../../../../lib/spatial/Containable';
 import { ContainerMixin } from '../../../../../../lib/spatial/Container';
 import { NamedMixin } from '../../../../../../lib/description/Named';
@@ -33,6 +34,7 @@ import { CommandDefinition } from '../../../../../../lib/command/CommandDefiniti
 import {
   makeStuff,
   makeStuffAtPath,
+  asModule,
 } from '../../../../../../lib/security/__tests__/test-setup';
 import type { MqlOneResult } from '../../../../../../api/mql';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
@@ -44,7 +46,7 @@ import { TestHarnessApi } from '../../../../../../api/test-harness';
 // impersonated, so a non-person organism publishes its name. A fixture
 // that stands in for somebody must compose the thing that makes one.
 class Person extends PersonaMixin(
-  VocalMixin(
+  AcquaintanceMixin(VocalMixin(
     BeliefStoreMixin(
       PerceptionMixin(
         SensorMixin(
@@ -52,7 +54,7 @@ class Person extends PersonaMixin(
         ),
       ),
     ),
-  ),
+  )),
 ) {}
 
 class Room extends ContainerMixin(Idea) {}
@@ -170,8 +172,8 @@ describe('IntroduceController', () => {
     ContainmentApi.move(watcher, room);
     ContainmentApi.move(subject, room);
 
-    watcher.learnIdentityOf(subject, null);
-    watcher.learnIdentityOf(subject, null);
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => watcher.learnIdentityOf(subject, null));
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => watcher.learnIdentityOf(subject, null));
 
     expect(watcher.recallRealm(RECOGNITION).size).toBe(1);
     const rec = watcher.recall(RECOGNITION, subject.getTemplatePath()!);
@@ -204,7 +206,7 @@ describe('IntroduceController', () => {
     ContainmentApi.move(listener, room);
 
     // Listener has seen Mara around (stranger record) before the intro.
-    listener.learnIdentityOf(mara, null);
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => listener.learnIdentityOf(mara, null));
     expect(listener.recall(RECOGNITION, mara.getTemplatePath()!)?.knownAs).toBeNull();
 
     const controller = makeStuff(() => new IntroduceController());

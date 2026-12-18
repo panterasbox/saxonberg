@@ -8,7 +8,8 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import Good from '../../stuff/Good';
 import {
   VitalsMixin,
@@ -35,7 +36,7 @@ const VitalThingBase = VitalsMixin(Good);
 class VitalThing extends VitalThingBase {}
 
 function profiledSpecies(): Species {
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Fauna());
   species.setVitalProfile({
     ...UNIVERSE_DEFAULT_VITAL_PROFILE,
     heartRate: { baseline: 50, survivableMin: 25, survivableMax: 200 },
@@ -78,7 +79,7 @@ describe('VitalsMixin — composition + storage', () => {
   });
 
   it('⭐ a body takes its species\' resting values — a cow is not built with a person\'s blood (dairy)', () => {
-    const cow = makeStuff(() => new Species());
+    const cow = makeStuff(() => new Fauna());
     cow.setVitalProfile({
       ...UNIVERSE_DEFAULT_VITAL_PROFILE,
       bloodVolume: { baseline: 40, survivableMin: 30, survivableMax: 48 },
@@ -122,7 +123,7 @@ describe('VitalsMixin — band lookup', () => {
   });
 
   it('falls back to the universe default when the species has no profile', () => {
-    const bare = makeStuff(() => new Species());
+    const bare = makeStuff(() => new Fauna());
     stampTemplatePathForTest(bare, '/stuff/idea/species/test/bare');
     const creature = makeStuff(() => new Creature());
     creature.setSpecies(bare);

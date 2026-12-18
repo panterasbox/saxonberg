@@ -35,6 +35,10 @@ class NotifyHost extends NotifyPolicyMixin(Idea) {
   recognizes(subject: unknown): boolean {
     return subject instanceof Occupant ? subject.recognized : true;
   }
+  // The *strangers* rule's question (species W6).
+  metInPerson(subject: unknown): boolean {
+    return this.recognizes(subject);
+  }
 
   getPlayerId(): string {
     return "viewer";
@@ -147,7 +151,7 @@ beforeEach(() => {
     },
     perceivedKeywords: () => [],
     kindOf: () => "npc" as const,
-    knowsTrueType: () => false,
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, tellAround: () => {}, floorOf: () => null, inFrame: <T,>(_v: unknown, render: () => T): T => render(),
   }));
   vi.spyOn(ShellApi, "resolveSetting").mockImplementation(
     (_h: unknown, key: string) =>

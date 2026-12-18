@@ -41,7 +41,7 @@ import type PrimaryAvatar from "../../../agent/PrimaryAvatar";
 import type { StartingKitEntry } from "../../../agent/PrimaryAvatar";
 import Login from "../../Login";
 import type { CharacterDraft } from "../../Login";
-import type Species from "../../species/Species";
+import type Species from "../../../../lib/species/Species";
 import type {
   CharGenOption,
   CharGenFieldKind,
@@ -588,6 +588,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
   ): Promise<void> {
     if (!draft.speciesPath) return;
     const species = await StuffApi.singleton<Species>(draft.speciesPath);
+    // A name is drawn from a people's name banks (Personhood); a kind with
+    // none suggests nothing.
+    if (!MixinApi.hasPersonhood(species)) return;
     draft.suggestion = reroll
       ? await species.rerollName()
       : await species.suggestName(draft.realName);
@@ -741,6 +744,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
       vars: { name: draft.name },
       tags: ["founding", "embody"],
     });
+    // 5b'. ⭐ The people's temperament (species D10) — a light seed, written
+    //      once beside the founding deed; it fades as the person acts.
+    await avatar.seedSpeciesTemperament();
 
     // 5c. ⭐ The Arrival Note (economic bootstrap D10). A committed
     //     non-guest ISSUES a note to the Treasury and receives the

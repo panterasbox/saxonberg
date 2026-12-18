@@ -25,6 +25,9 @@ import { ExpanseApi } from '../../../api/expanse';
 import { AddressApi } from '../../../api/address';
 import { WeatherApi } from '../../../api/weather';
 import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
+import { Mml } from '../../../api/mml';
+import { GrammarApi } from '../../../api/grammar';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
@@ -56,7 +59,7 @@ import { CelestialApi } from '../../../api/celestial';
 import { BODY_CAPACITIES } from '../../../lib/vitals/BodyCapacity';
 import { CHANNELS, type Channel } from '../../../lib/material/Channel';
 import type { Vitals } from '../../../lib/vitals/Vitals';
-import Species from '../species/Species';
+import Species from '../../../lib/species/Species';
 import ShipRegister from '../ShipRegister';
 import Ship from '../Ship';
 import ExpanseNode from '../ExpanseNode';
@@ -64,6 +67,11 @@ import { Expanse } from '../../../lib/expanse/Expanse';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FramePos } from '../../../lib/expanse/Frame';
 import { AccessApi } from '../../../api/access';
+import { Competence } from '../../../lib/advancement/Competence';
+import { COMPETENCE_BANDS, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
+import { Exercise } from '../../../lib/advancement/Exercise';
+import { LIGHT_BANDS, type LightBand } from '../../../lib/perception/Light';
+import type { VisionModality } from '../modalities/VisionModality';
 import {
   WEATHER_PROFILES,
   type WeatherPinMode,
@@ -304,6 +312,31 @@ export interface BodyReport {
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
+}
+
+/** What `testharness sound` made heard (species W3). */
+export interface SoundReport {
+  /** The place it sounded in. */
+  readonly place: string;
+  /** Its level at the source, dB. */
+  readonly db: number;
+  /** What it was, as the room heard it. */
+  readonly heard: string;
+}
+
+/** What `testharness competence` staged (species W5). */
+export interface CompetenceReport {
+  readonly body: string;
+  readonly discipline: string;
+  /** The band the evidence was staged to (a body already higher reads higher). */
+  readonly band: string;
+}
+
+/** What `testharness light` pinned (species W5). */
+export interface LightPinReport {
+  readonly place: string;
+  /** The band pinned; `null` once released. */
+  readonly band: string | null;
 }
 
 /** What `testharness mind` staged or read (mind W1). */
@@ -754,6 +787,74 @@ export class TestHarnessLogic extends ApiLogic {
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
+  }
+
+  /**
+   * See {@link TestHarnessApi.emitSound}. One sound event at `db` beside the
+   * body `handle` names, through the same audible gather every sound rides:
+   * each hearer — this room and the rooms the sound reaches — hears it if it
+   * ARRIVES at or above its own threshold (its kind's hearing, species D8).
+   * The body it sounds beside is its source and is not told.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async emitSound(handle: string, db: number, words: string): Promise<SoundReport> {
+    if (!(Number.isFinite(db) && db <= 194)) {
+      throw new Error(`testharness sound: a level in dB, 194 at most (got ${db})`);
+    }
+    const noun = GrammarApi.withoutArticle(words);
+    if (noun === '') throw new Error('testharness sound: say what the sound is (`sound 5 dropped pin`)');
+    const source = await this.bodyByHandle(handle, 'sound');
+    const place = MixinApi.isContainable(source) ? source.getEnclosingPlace() : null;
+    if (!place) throw new Error(`testharness sound: '${source.getPresentation()}' is not anywhere`);
+    const heard = `${GrammarApi.articleFor(noun)} ${noun}`;
+    MessageApi.scene(source)
+      .topic('sense.surroundings')
+      .modality('hearing')
+      .meta({ acousticDb: db })
+      .toAudible(Mml.compose`${GrammarApi.cap(heard)}.`, { descriptor: noun })
+      .send();
+    return { place: place.getPresentation(), db, heard };
+  }
+
+  /**
+   * See {@link TestHarnessApi.stageCompetence}. Evidence in one
+   * Discipline at the run its band asks (`Competence.seedRunFor`), recorded
+   * through the exercise door as deeds (only a dossier writes `claim` rows)
+   * and appended to whatever the body has. The band reported is the one
+   * staged: reading the body's own band back would be a world read of a
+   * private competence, which a staging tool has no need of.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageCompetence(handle: string, discipline: string, band: string): Promise<CompetenceReport> {
+    const body = await this.bodyByHandle(handle, 'competence');
+    if (!MixinApi.isAdvancing(body)) throw new Error(`testharness competence: '${body.getPresentation()}' keeps no competence`);
+    if (!(COMPETENCE_BANDS as readonly string[]).includes(band)) {
+      throw new Error(`testharness competence: a band is ${COMPETENCE_BANDS.join(', ')} (got '${band}')`);
+    }
+    const run = Competence.seedRunFor(band as CompetenceBandName);
+    if (!run) throw new Error(`testharness competence: no run of evidence reaches ${band}`);
+    const exercise = Exercise.from('/platform/idea/cmd/system/testharness/TestHarnessCompetenceController', { discipline, difficulty: run.difficulty });
+    if (exercise === null) throw new Error('testharness competence: name a Discipline');
+    for (let i = 0; i < run.count; i++) await body.recordExercise(exercise, { outcome: 'success' });
+    return { body: body.getPresentation(), discipline, band };
+  }
+
+  /**
+   * See {@link TestHarnessApi.pinLight}. Every viewer in the place the body
+   * stands in reads `band` until released — the lamps and the sky are not
+   * touched.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async pinLight(handle: string, band: string | null): Promise<LightPinReport> {
+    const body = await this.bodyByHandle(handle, 'light');
+    const place = MixinApi.isContainable(body) ? body.getEnclosingPlace() : null;
+    if (!place) throw new Error(`testharness light: '${body.getPresentation()}' is not anywhere`);
+    if (band !== null && !(LIGHT_BANDS as readonly string[]).includes(band)) {
+      throw new Error(`testharness light: a band is ${LIGHT_BANDS.join(', ')} or clear (got '${band}')`);
+    }
+    const vision = PerceptionApi.modalityByName('vision') as VisionModality;
+    vision.pinBand(place, band as LightBand | null);
+    return { place: place.getPresentation(), band };
   }
 
   /** See {@link TestHarnessApi.setMind}. */

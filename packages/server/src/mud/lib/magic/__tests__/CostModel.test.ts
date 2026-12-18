@@ -36,7 +36,8 @@ import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import { Template } from '../../stuff/Template';
 import Good from '../../stuff/Good';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import Locale from '../../../platform/place/Locale';
 import { Character } from '../../character/Character';
 import { ArcaneMixin } from '../Arcane';
@@ -122,11 +123,10 @@ function room(elevation: number | null): Stuff & Container {
  */
 function caster(massKg = 70): TestCharacter {
   const n = seq++;
-  const c = bearerOf(() => new TestCharacter(), massKg);
-  const species = c.getSpecies()!;
+  const c = bearerOf(() => new TestCharacter(), massKg, () => new Person());
+  const species = c.getSpecies() as Person;
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(c, `/platform/agent/test/cost-caster-${n}`);
   c.installArcaneReserve();
   return c;

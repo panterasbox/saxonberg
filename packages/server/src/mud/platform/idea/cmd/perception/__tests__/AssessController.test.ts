@@ -30,7 +30,7 @@ import type { Trauma } from '../../../Condition';
 import Condition from '../../../Condition';
 import { AppApi } from '../../../../../api/app';
 import BodyPlan from '../../../species/BodyPlan';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
 import { standMaterials, TEST_TISSUES } from '../../../../../lib/material/__tests__/materials';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { setFlatParts } from '../../../../../lib/species/__tests__/flat-body';

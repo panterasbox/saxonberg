@@ -94,7 +94,7 @@ describe("the picture", () => {
   it("renders the room's illustration", () => {
     render(
       <CardBody
-        card={placeCard({ illustration: "rooms/lounge.png" })}
+        card={placeCard({ illustration: { key: "rooms/lounge.png", depicts: "/test/place/lounge" } })}
         onSendCommand={() => undefined}
       />,
     );

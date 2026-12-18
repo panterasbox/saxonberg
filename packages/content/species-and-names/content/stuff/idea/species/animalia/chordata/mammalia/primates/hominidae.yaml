@@ -1,0 +1,10 @@
+# Hominidae — the hominid rung (species W5, D16): every people of the realm
+# sits here. Its mark is the upright figure, read in any light you can see
+# a shape by; it has no folk name of its own yet.
+class: /platform/idea/species/Clade
+data:
+  name: Hominidae
+  rank: family
+  parent: /stuff/idea/species/animalia/chordata/mammalia/primates
+  marks:
+    - { key: upright, words: an upright figure on two legs, detail: figure }

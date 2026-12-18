@@ -8,28 +8,32 @@ import { describe, expect, it } from 'vitest';
 import { effectiveRow, inheritanceIndex, isAbstractRow } from '../../../../../scripts/pack-roots';
 import { SHIPPED_SLEEP_DIALS as D, SleepHabit, type SleepDepth } from '../SleepHabit';
 
-const SPECIES = '/platform/idea/species/Species';
 const KIND = '/stuff/idea/species/kind/';
+const C = '/platform/idea/species/';
+/** The species classes (each extends the base); the sleepers compose `Sleep` (species W1). */
+const SPECIES = new Set(['Insect', 'Animal', 'Domesticate', 'AquaticAnimal', 'Person', 'ConstructedPerson', 'Spirit', 'Plant', 'Fungus'].map((c) => C + c));
+const SLEEPERS = new Set(['Insect', 'Animal', 'Domesticate', 'AquaticAnimal', 'Person'].map((c) => C + c));
 
-interface Row { path: string; data: Record<string, unknown>; chain: string[] }
+interface Row { path: string; cls: string; data: Record<string, unknown>; chain: string[] }
 
 function speciesRows(): Row[] {
   const idx = inheritanceIndex();
   const out: Row[] = [];
   for (const [path, row] of idx.rows) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
-    if (eff.error || eff.class !== SPECIES) continue;
+    if (eff.error || !eff.class || !SPECIES.has(eff.class)) continue;
     if (isAbstractRow(path, idx.rows)) continue;
     const chain: string[] = [];
     let p = row.raw.extends;
     while (typeof p === 'string') { chain.push(p); p = idx.rows.get(p)?.raw.extends; }
-    out.push({ path, data: eff.data as Record<string, unknown>, chain });
+    out.push({ path, cls: eff.class, data: eff.data as Record<string, unknown>, chain });
   }
   return out;
 }
 
-function habitOf(d: Record<string, unknown>): SleepHabit | null {
-  if (d.sleeps === false) return null;
+function habitOf(r: Row): SleepHabit | null {
+  if (!SLEEPERS.has(r.cls)) return null;
+  const d = r.data;
   return new SleepHabit({
     needH: (d.sleepNeed as number | undefined) ?? 8,
     boutH: (d.sleepBout as number | undefined) ?? 8,
@@ -72,7 +76,9 @@ describe('species rows — how a kind sleeps', () => {
   const rows = speciesRows();
   // ⭐ idea-rows D8: `kind/animal`, `kind/plant` and `kind/fungus` state the
   // kingdom; the SLEEP kinds are build-3's seven, which extend `kind/animal`.
-  const FAMILY = new Set([`${KIND}animal`, `${KIND}plant`, `${KIND}fungus`]);
+  // The insect kind (species W1) names a class, not a sleep; the animate kind
+  // (species W3) is the kingdom the animal kind and the shade share.
+  const FAMILY = new Set([`${KIND}animate`, `${KIND}animal`, `${KIND}plant`, `${KIND}fungus`, `${KIND}insect`]);
   const sleepKind = (c: string): boolean => c.startsWith(KIND) && !FAMILY.has(c);
   const animals = rows.filter((r) => r.path.includes('/animalia/') || r.chain.some(sleepKind));
 
@@ -91,13 +97,13 @@ describe('species rows — how a kind sleeps', () => {
 
   it('every homo row is a deep sleeper (D8); the shade does not sleep', () => {
     for (const r of rows.filter((x) => x.path.includes('/hominidae/homo/'))) {
-      expect(habitOf(r.data)?.depth, r.path).toBe('deep');
+      expect(habitOf(r)?.depth, r.path).toBe('deep');
     }
-    expect(habitOf(rows.find((r) => r.path === '/stuff/idea/species/shade')!.data)).toBeNull();
+    expect(habitOf(rows.find((r) => r.path === '/stuff/idea/species/shade')!)).toBeNull();
   });
 
   it('the wolf is crepuscular and beds in bracken', () => {
-    const w = habitOf(rows.find((r) => r.path === '/stuff/idea/species/wolf')!.data)!;
+    const w = habitOf(rows.find((r) => r.path === '/stuff/idea/species/wolf')!)!;
     expect(w.band).toBe('crepuscular');
     expect(w.cover).toEqual(['bracken', 'den']);
   });
@@ -107,10 +113,10 @@ describe('species rows — how a kind sleeps', () => {
   it('every kind-backed animal row resolves a habit inside the D3 bound on bare ground', () => {
     for (const r of animals.filter((x) => x.chain.some(sleepKind))) {
       if (r.chain.includes(`${KIND}hominid`)) {
-        expect(habitOf(r.data) === null || habitOf(r.data)!.needH === 8, r.path).toBe(true);
+        expect(habitOf(r) === null || habitOf(r)!.needH === 8, r.path).toBe(true);
         continue;
       }
-      const h = habitOf(r.data);
+      const h = habitOf(r);
       if (h === null) continue;
       const got = settledHours(h);
       expect(got, `${r.path}: ${got.toFixed(1)} h against a need of ${h.needH}`).toBeGreaterThanOrEqual(0.7 * h.needH);

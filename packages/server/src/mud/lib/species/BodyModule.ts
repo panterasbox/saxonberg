@@ -23,7 +23,7 @@
 
 import type { BodyFill, BreathingSpec, ComesOff, Integument, IntegumentLayer, SenseOrgan } from '../../platform/idea/species/BodyPlan';
 import { SENSE_CHANNELS } from '../description/Perceiver';
-import type { TapSpec } from '../../platform/idea/species/Species';
+import type { TapSpec } from './Species';
 
 /** One tissue of a module part: a material row and its relative weight. */
 export interface ModuleTissue {

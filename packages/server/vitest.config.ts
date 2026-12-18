@@ -53,6 +53,10 @@ export const GYM_TESTS = [
   //
   // ⚠ A whole-realm standup must never ride `pnpm test`.
   "scripts/__tests__/perception-characterization.gym.test.ts",
+  // ⭐ The look bench (species build): `describeFor` over a room of forty
+  // bodies, CPU per group. A benchmark shaped like a test — it prints the
+  // table a perf change argues with, and pins only what each group reads.
+  "src/mud/platform/idea/api/__tests__/RecognitionLogic.look.bench.test.ts",
 ];
 
 /**

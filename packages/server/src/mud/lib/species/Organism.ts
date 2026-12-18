@@ -43,19 +43,124 @@
 
 import { SEXES_BY_SYSTEM } from "./SexDetermination";
 import type { Body } from './Body';
-import type { BodyVariant } from '../../platform/idea/species/Species';
+import type { BodyVariant } from './Species';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
+import { Stuff as StuffBase } from '../stuff/Stuff';
+import { GrammarApi } from '../../api/grammar';
+import type { NounPhrase } from '../description/NounPhrase';
+import type { FieldMark } from './FieldMark';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
-import type Species from '../../platform/idea/species/Species';
-import type { LifeStage } from '../../platform/idea/species/Species';
+import type Species from './Species';
+import type { LifeStage } from './Species';
 import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { SpeciesApi } from '../../api/species';
 import { AccessApi } from '../../api/access';
+import { WikiApi } from '../../api/wiki';
+import type { SubscribableFieldDescriptor } from '../../api/subscription';
+import type { RungChip } from '@saxonberg/types';
+
+/**
+ * ⭐ **How far one viewer can tell what kind of living thing this is**
+ * (species W5, plan D12) — the rung of the living tree the read stopped at.
+ * Worked out by the recognition face for one call; it is not kept.
+ *
+ * - `node` — the path of the species or rung it names (the kingdom at the
+ *   floor; the WRONG species when `mistaken`).
+ * - `folkName` — the words for it, article and all: *a lambret*,
+ *   *something like a cat*, *some small animal*. `phrase` is the same as a
+ *   `NounPhrase`, so a sentence can take its definite or bare form.
+ * - `marks` — the node's marks this viewer perceived now.
+ * - `how` — `familiar` (known by sight or by encounters), `skill` (read by
+ *   the natural-history band a mark asks — an exercise), `told` (a belief
+ *   somebody gave them, true or not), `floor` (nothing resolved).
+ * - `mistaken` — the read named a species the viewer knows that this only
+ *   resembles. The fiction never says so; it is here for the tests and the
+ *   tools.
+ */
+export interface RungRead {
+  node: string;
+  folkName: string;
+  phrase: NounPhrase;
+  marks: readonly FieldMark[];
+  how: 'familiar' | 'skill' | 'told' | 'floor';
+  mistaken: boolean;
+}
+
+/**
+ * ⭐ What a teller says a living thing (not a person) IS when they point it
+ * out (species W6, `AcquaintanceMixin.pointOut`) — worked out by the recognition face
+ * at the teller's own read: its `name` if it has one, its kind at the rung
+ * the teller can tell (a plant by its common name), and `said`, the line
+ * aloud (*That's Pilot — he's a lambret.*). `believedKind` is the node the
+ * listeners are told; `null` at the floor (*some small animal* is no kind).
+ */
+export interface Telling {
+  name: string | null;
+  said: string;
+  believedKind: string | null;
+}
+
+/**
+ * ⭐ The recognition face's living-thing half (species W5/W6), declared
+ * HERE — beside the organism that asks it — onto the one face the Stuff
+ * base registers (`BootstrapManager.installFrameworkWiring`, the
+ * registry-class-handoff that keeps `RecognitionLogic` out of the base's
+ * import graph). The base declares what any thing needs (describe,
+ * keywords, the render frame); this module adds what only a body is read
+ * by, so `Stuff` names no species and no cast reaches these members.
+ */
+declare module '../stuff/Stuff' {
+  interface RecognitionFace {
+    /**
+     * ⭐ The rung of the living tree `viewer` can tell `target` to (species
+     * W5, D12) — `null` for a thing that is not alive, a viewer who cannot
+     * perceive, or a tree whose kingdom names nothing (a plant, a fungus, a
+     * construct read as their kind, as before).
+     */
+    rungOf(viewer: Stuff, target: Stuff): RungRead | null;
+    /** Read what the rung read needs that loads on use (the realm's list) — a look's preload. */
+    warmRungRead(): Promise<void>;
+    /**
+     * ⭐ What `teller` says `subject` is when pointing it out (species W6) —
+     * `null` for a person (told by name, not by this), a thing that is not
+     * alive, or one the teller has nothing to say of.
+     */
+    tellingOf(teller: Stuff, subject: Stuff): Telling | null;
+    /**
+     * ⭐ The one belief sink behind both tellings (`introduce <person>`,
+     * `point <creature>` — the 2026-12-17 ruling): everyone who perceives
+     * `teller`, but the subject, holds a `told` record of `subject` sourced
+     * to the teller — true or not. `personsOnly` (a point) passes over an
+     * animal: a creature that hears what a lambret is learns nothing.
+     */
+    tellAround(
+      teller: Stuff,
+      subject: Stuff,
+      told: { name: string | null; believedKind: string | null },
+      personsOnly: boolean,
+    ): void;
+    /**
+     * ⭐ The floor a living thing that is NOT a person reads at when its
+     * kind cannot be told (D12 step 5, G15) — its kingdom's folk name,
+     * sized by its mass: *some small animal*. `null` for a person (who is
+     * *someone*), a thing that is not alive, or a tree whose kingdom names
+     * nothing (a plant).
+     */
+    floorOf(target: Stuff): NounPhrase | null;
+  }
+}
+
+/**
+ * What a PERSON is called when nothing names them. ⭐ `someone` is a
+ * person's word: an animal nothing names reads at its floor (*some small
+ * animal*).
+ */
+const UNNAMED_PERSON = 'someone';
 
 /** The part whose loss before maturity makes a male neutered (D8). */
 const NEUTERING_PART = 'gonads';
@@ -81,11 +186,28 @@ export interface Organism {
    */
   getCommonNames(): readonly string[];
   /**
+   * ⭐ The rung of the living tree `viewer` can tell this to (species W5,
+   * D12): the node, its folk name, the marks perceived and how it was
+   * known — `null` when this is not read by its kind (a plant, a viewer
+   * who cannot perceive). What the naming ladder's kind rung
+   * (`kindPhrase`) names a body by is this read's words; the client's
+   * species chip needs the node as well.
+   */
+  rungFor(viewer: Stuff): RungRead | null;
+  /**
    * The species row this body CITES — whether or not that row is
    * resident (`getSpecies()` answers only for a resident one). A body
    * citing a cold species is what the sentience gate fails closed on.
    */
   getSpeciesPath(): string | null;
+  /**
+   * ⭐ Is this body a PERSON — does its species compose Personhood (species
+   * D5)? ⭐⭐ **Fails closed**: a body that CITES a species whose row is not
+   * resident answers `true` — the cautious branch (consent, blame, no cull)
+   * — never a thing. Only a body citing no species at all is not a person.
+   * The question every reader of the retired `sentient` flag was asking.
+   */
+  isPerson(): boolean;
   /**
    * ⭐ Load the cited species row (load on use) and answer it — `null`
    * when the body cites none or the row does not stand up. Awaited where
@@ -113,7 +235,7 @@ export interface Organism {
   getLifeStage(): LifeStage | null;
   /** Has it reached breeding age? `false` when unmodelled or played. */
   isMature(): boolean;
-  /** Kill it if it is past its span — non-sentient animals only. */
+  /** Kill it if it is past its span — animals only, never a person. */
   reconcileSenescence(): void;
   getLifecycleState(): string;
   setLifecycleState(value: string): void;
@@ -184,12 +306,52 @@ function ageAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** How far the chip's page walk climbs before it gives up — a tree is shallower. */
+const MAX_PAGE_WALK = 32;
+
+/**
+ * The chip for `stuff` as `viewer` reads it — `undefined` for a body with
+ * its own picture (it shows that instead) or one the viewer cannot place.
+ * ⭐ G14: the chip opens the NEAREST rung at or above the read with a page;
+ * with none anywhere above, it carries no page and opens nothing.
+ */
+function rungChipOf(stuff: Stuff, viewer: Stuff): RungChip | undefined {
+  if (!MixinApi.isOrganism(stuff)) return undefined;
+  if (MixinApi.isVisible(stuff) && stuff.getIllustration()) return undefined;
+  const read = stuff.rungFor(viewer);
+  if (!read) return undefined;
+  let page: string | null = null;
+  const seen = new Set<string>();
+  for (let path: string | null = read.node; path && !seen.has(path) && seen.size < MAX_PAGE_WALK; ) {
+    seen.add(path);
+    page = WikiApi.pageAbout(path);
+    if (page) break;
+    const node: Stuff | undefined = StuffApi.findByTemplatePath<Stuff>(path);
+    path = MixinApi.isFieldMarked(node) ? node.treeNode().parentPath : null;
+  }
+  return { folkName: read.phrase.bare(), node: read.node, ...(page ? { page } : {}) };
+}
+
 export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class OrganismMixin extends Base {
     static _mixinName = 'OrganismMixin';
 
     /** The age line an old body shows on `look`. See {@link ageAugmenter}. */
     static markupAugmenters: MarkupAugmenter[] = [ageAugmenter];
+
+    /**
+     * ⭐ The card's species chip (species D18, G14) — `rung`, for a body
+     * with no picture of its own: the rung this viewer reads it at
+     * (`rungFor`) and the wiki page the chip opens. Per viewer, and
+     * a sight field: what you cannot see you cannot place.
+     */
+    static subscribableFields: SubscribableFieldDescriptor[] = [
+      {
+        name: 'rung',
+        sense: 'vision',
+        read: (stuff, viewer) => rungChipOf(stuff, viewer),
+      },
+    ];
     static fieldMeta: FieldMeta = {
       _speciesPath: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
       bornAt: { persistent: true, authorable: true, clock: 's' },
@@ -303,8 +465,50 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.getSpecies()?.getCommonNames(this.getVariant()) ?? [];
     }
 
+    public rungFor(viewer: Stuff): RungRead | null {
+      return StuffBase._recognitionFace()?.rungOf(viewer, this as unknown as Stuff) ?? null;
+    }
+
+    /**
+     * ⭐ The naming ladder's kind rung for a body (the `Stuff.kindPhrase`
+     * hook): with a `viewer`, the rung of the tree that viewer can tell it
+     * to (*a troll*, *something like a cat*); with none (a log, a
+     * snapshot) — or a read that names nothing — its species' common name.
+     * (The face directly — not `this.rungFor`, one gate fewer per name.)
+     */
+    public kindPhrase(viewer?: Stuff): NounPhrase | null {
+      const read = viewer !== undefined
+        ? (StuffBase._recognitionFace()?.rungOf(viewer, this as unknown as Stuff) ?? null)
+        : null;
+      if (read) return read.phrase;
+      const common = this.getCommonNames()[0];
+      return common ? GrammarApi.phrase(common, 'indefinite') : null;
+    }
+
+    /**
+     * What nothing names (the `Stuff.unnamedPhrase` hook): an animal its
+     * floor (*some small animal*) — an animal never reads `someone`; a
+     * person, or a body whose kind names no floor, `someone`.
+     */
+    public unnamedPhrase(): NounPhrase {
+      return StuffBase._recognitionFace()?.floorOf(this as unknown as Stuff) ?? GrammarApi.properPhrase(UNNAMED_PERSON);
+    }
+
     public getSpeciesPath(): string | null {
       return this._speciesPath;
+    }
+
+    public isPerson(): boolean {
+      const species = this.getSpecies();
+      // ⭐⭐ FAILS CLOSED (the scan sweep, 2026-10-14; moved here from
+      // `SpeciesLogic.isSentient`, species D5). A body that CITES a species
+      // whose row is not resident is treated as a person — the cautious
+      // branch (consent, blame, no cull) — never as a thing. It used to
+      // answer false, which let a collie be butchered on a cold world. The
+      // species is a constituent of the body, so it loads with it; this is
+      // the belt. Only a body with no species at all is not.
+      if (!species) return Boolean(this._speciesPath);
+      return MixinApi.hasPersonhood(species);
     }
 
     public async ensureSpecies(): Promise<Species | null> {
@@ -403,10 +607,10 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐⭐ **Death of old age — for non-sentient animals only.**
+     * ⭐⭐ **Death of old age — never for a person.**
      *
      * Three conditions, all of which must hold: the body reads
-     * `senescent`, its species is **not sentient**, and it has passed
+     * `senescent`, its kind is **not a people**, and it has passed
      * `lifespanMax`. ⚠ The sentience test is not decoration — it is
      * precisely the boundary `race.md` drew when it decided lifespans
      * would not bite. The reservation was about the **succession
@@ -426,7 +630,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this.getLifecycleState() === 'dead') return;
       if (this.getLifeStage() !== 'senescent') return;
       const species = this.getSpecies();
-      if (!species || species.isSentient()) return;
+      if (!species || this.isPerson()) return;
       const span = species.getLifespanMax();
       if (span <= 0) return;
       if (this.getAgeDays() < span * 365) return;
@@ -484,13 +688,13 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       AccessApi.requireActor(by);
       const self = this as unknown as Stuff & Organism;
       if (!this.isAlive()) return 'not-an-animal';
-      // ⚠⚠ Warm the species before asking it anything: `isSentient`
-      // answers FALSE for a species that is not resident, and the
-      // sentience refusal would fail OPEN.
+      // ⚠ Warm the species before asking it anything: `isPerson` fails
+      // closed on a cold species, so an unwarmed animal would be refused
+      // as a person rather than slaughtered.
       await SpeciesApi.preloadAnatomy(self);
       const species = this.getSpecies();
       if (!species) return 'unidentified-species';
-      if (SpeciesApi.isSentient(self)) return 'sentient';
+      if (this.isPerson()) return 'sentient';
       // ⭐⭐ A name arrives only when a player gives one to an animal that
       // chose to follow them — so this always fires on the dog called Moss.
       if (MixinApi.isNamed(self) && (self.getName() ?? '') !== '') return 'named-animal';

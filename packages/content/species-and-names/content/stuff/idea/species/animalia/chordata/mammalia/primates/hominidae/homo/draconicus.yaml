@@ -15,6 +15,19 @@ data:
   # 'balance' the cost away — incomparability is the point.
   adultMass: 125
   stature: 2.0
+  # ⭐ The body its portrait shows (species W2): scales over all of it, and
+  # a tail a little heavier than the common one.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso, weight: 0.02 }
+    integument:
+      body.torso: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.head: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.tail: { skin: { material: /stuff/idea/material/tissue/scale } }
   vitalProfile:
     coreTemperature: { baseline: 312, survivableMin: 303, survivableMax: 318 }
     heartRate: { baseline: 72, survivableMin: 30, survivableMax: 225 }
@@ -29,11 +42,19 @@ data:
     system: giant
   lifespanMax: 80
   circadianBand: diurnal
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    smell:
+      acuity: keen
   longDescription: >-
     A tall, powerfully built figure sheathed in fine overlapping scales,
     blunt-muzzled and ridge-browed, bearing themselves with the slow,
     proud composure of an elder wyrm taking the measure of lesser things.
   nameBanks: [/species-and-names/name-banks/draconic]
   facultyProfile: { depth: high, serenity: low, composure: high }
+  temperament:
+    - { disposition: boldness, valence: 3 }
+    - { disposition: composure, valence: -3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: dragonborn-figure, words: "a scaled draconic head on a tall upright body", detail: figure }

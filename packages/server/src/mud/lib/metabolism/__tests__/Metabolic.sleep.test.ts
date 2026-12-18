@@ -15,7 +15,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import Condition from '../../../platform/idea/Condition';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { StuffApi } from '../../../api/stuff';
@@ -82,9 +83,9 @@ describe('sleep pressure — the played body asks for sleep', () => {
   });
 
   function body(opts: { band?: string; reserve?: boolean; sleeps?: boolean } = {}): Sleeper {
-    const species = makeStuff(() => new Species());
+    // A kind that does not sleep composes no `Sleep` (species W1): the base.
+    const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
     species.setCircadianBand(opts.band ?? 'diurnal');
-    if (opts.sleeps === false) species.setSleeps(false);
     stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-p-${seq++}`);
     const c = makeStuff(() => new Sleeper());
     c.setSpecies(species);

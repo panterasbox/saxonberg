@@ -57,7 +57,7 @@ data:
     photos:
       keywords: [photo, photos, photograph, photographs, wall, picture, pictures, frame, frames]
       description: |
-        Decades of regulars, going yellow in their frames. A younger Dave mid-impression, caught with one arm flung wide and the whole room laughing. A broad half-orc — Augie, unmistakably — behind the bar with a clipboard under one arm and a grin like he owns the place, though he never did. Empty stools photographed on purpose, the way you photograph people who aren't coming back.
+        Decades of regulars, going yellow in their frames. A younger Dave mid-impression, caught with one arm flung wide and the whole room laughing. A broad orc — Augie, unmistakably — behind the bar with a clipboard under one arm and a grin like he owns the place, though he never did. Empty stools photographed on purpose, the way you photograph people who aren't coming back.
     mug:
       # ⚠ NOT `shelf` — the back-bar owns it, and that is the shelf anyone
       # in here actually reaches for. This one is scenery.

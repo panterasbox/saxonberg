@@ -5,6 +5,7 @@
 # a bowl can hold and a name can be given to. Its handling ceiling is
 # where a fish stops being wild.
 extends: /stuff/idea/species/kind/fish
+class: /platform/idea/species/AquaticAnimal
 data:
   smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 30 }]
   binomial: Cyprinus carpio

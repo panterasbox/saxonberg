@@ -19,7 +19,7 @@ import Floor from '../../../thing/Floor';
 import { Creature } from '../../../../lib/creature/Creature';
 import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
 import type Interactive from '../../Interactive';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import Material from '../../../../lib/material/Material';
 import { ContainmentApi } from '../../../../api/containment';

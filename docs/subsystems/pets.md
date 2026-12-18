@@ -283,7 +283,11 @@ the other. ⚠ A row's `commandContributions:` is dead silently.
   `intervene` alias.
 - **`name <animal> <name>`** — the name and the title in one act:
   `setName` (public to everybody — an animal's name is not a person's)
-  and `stampChattel` (title and chain of title). ⭐ **Naming confers no persistence**
+  and `stampChattel`. ⭐ The name is public; its **kind** is not (species
+  build, G1): a stranger reads a named lambret as *Pilot, something like a
+  cat* — the name, and the kind at the rung of the tree that viewer can tell
+  it to — until told (`point pilot`) or until they can read its marks
+  ([race.md](./race.md) § *A creature is named to the rung you can tell*) (title and chain of title). ⭐ **Naming confers no persistence**
   (persistence-model D8, 2026-11-24): the animal already keeps itself if
   it is kept (below), and the name is captured with it. Two gates, one sentence: bond ≥ `NAME_BOND` and *it has
   followed you home at least once* — *"It has not chosen you."* Witnessed
@@ -367,7 +371,7 @@ the test.
   [belief.md](./belief.md).
 - **Age.** `senescent` is a life stage that reads as old; death of age
   (`reconcileSenescence`, `age ≥ lifespanMax × 365`) bites for
-  **non-sentient** animals only ([race.md](./race.md)).
+  animals that are **not persons** only (`isPerson()`) ([race.md](./race.md)).
 
 ## What the drives found, and where the doctrine is written
 

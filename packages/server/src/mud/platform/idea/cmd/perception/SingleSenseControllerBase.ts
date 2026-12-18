@@ -36,8 +36,9 @@
  *
  * Verb-level validators (`requiresHearing` / `requiresSmell` /
  * `requiresTouch` / `requiresTaste`) gate the giver-side sensorium
- * check before `execute` runs — by this point the giver is known to
- * have the relevant channel.
+ * check before `execute` runs — the ORGAN. Whether the body's KIND has
+ * the channel at all is the body's answer (`senseAnswer`, species D8),
+ * asked first in `execute` and refused by its reason row.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
@@ -47,7 +48,7 @@ import type {
 } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { SenseChannel } from '../../../../lib/description/Perceiver';
+import type { VerbSense } from '../../../../lib/perception/Perception';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
@@ -62,7 +63,7 @@ export abstract class SingleSenseControllerBase extends CommandController<Single
    * augmenter filter (`{ filter: [this.senseChannel] }`) and the
    * `getDetail` slot lookup (`host.getDetail(dotted, this.senseChannel)`).
    */
-  protected abstract readonly senseChannel: SenseChannel;
+  protected abstract readonly senseChannel: VerbSense;
 
   /**
    * Dotted topic the Scene fires on. Mirrors the existing
@@ -71,6 +72,7 @@ export abstract class SingleSenseControllerBase extends CommandController<Single
   protected abstract readonly sceneTopic: string;
 
   execute(model: SingleSenseModel, context: CommandContext): void {
+    if (this.refusedByKind(context)) return;
     const target = model.target;
     if (!target || target.stuff === null) {
       const raw = target?.raw ?? '';
@@ -89,6 +91,21 @@ export abstract class SingleSenseControllerBase extends CommandController<Single
       return this.senseLocation(context);
     }
     return this.senseTarget(target.stuff, context);
+  }
+
+  /**
+   * ⭐ Does the body's KIND have this sense (species D8)? The body answers
+   * (`senseAnswer`) and a refusal's reason row words it — a construct has
+   * no sense of taste. Answers whether it refused. Every verb's `execute`
+   * asks this first; the organ gate is the view's `requires*` validator.
+   */
+  protected refusedByKind(context: CommandContext): boolean {
+    const giver = context.commandGiver;
+    if (!MixinApi.isPerception(giver)) return false;
+    const answer = giver.senseAnswer(this.senseChannel);
+    if (answer.ok) return false;
+    this.refuse(context, answer);
+    return true;
   }
 
   private senseDetail(

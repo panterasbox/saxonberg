@@ -22,7 +22,13 @@ import { Character } from '../../../lib/character/Character';
 import Beast from '../Beast';
 import DraftAnimal from '../DraftAnimal';
 
-/** The fifteen that make a body somebody. A beast has none of them. */
+/**
+ * The fourteen that make a body somebody. A beast has none of them.
+ *
+ * ⭐ `Dispositioned` was the fifteenth until species F1 moved it to
+ * `Actor`: every acting body has traits, and an animal's rest at its
+ * breed's temperament. It is a BODY mixin now — asserted present below.
+ */
 const PERSON = [
   Mixins.CommandGiver,
   Mixins.Persona,
@@ -35,7 +41,6 @@ const PERSON = [
   Mixins.Perceiver,
   Mixins.BeliefStore,
   Mixins.Gendered,
-  Mixins.Dispositioned,
   Mixins.Status,
   Mixins.Hiding,
   Mixins.Costumed,
@@ -49,6 +54,8 @@ describe('⭐⭐ Beast — an animal that is nobody', () => {
       Mixins.Mobile,
       Mixins.Perception,
       Mixins.Combatant,
+      // ⭐ species F1: traits are the body's — a wolf has a character too.
+      Mixins.Dispositioned,
     ]) {
       expect(MixinApi.hasMixin(Beast, m), `a beast should ${m}`).toBe(true);
     }
@@ -62,7 +69,7 @@ describe('⭐⭐ Beast — an animal that is nobody', () => {
     expect(MixinApi.hasMixin(Beast, Mixins.Behaved)).toBe(true);
   });
 
-  it('⚠⚠ and composes NONE of the fifteen person mixins', () => {
+  it('⚠⚠ and composes NONE of the fourteen person mixins', () => {
     for (const m of PERSON) {
       expect(
         MixinApi.hasMixin(Beast, m),

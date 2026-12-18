@@ -19,7 +19,8 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { Character } from '../../character/Character';
 import Good from '../../stuff/Good';
@@ -77,7 +78,7 @@ function wearerWithHead(): { body: Wearer; planPath: string } {
   const planPath = `/stuff/idea/species/BodyPlan/attn-${n}`;
   stampTemplatePathForTest(plan, planPath);
 
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setBodyPlan(plan);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/attn-${n}`);
 
@@ -203,7 +204,7 @@ describe('the hood/veil interlock', () => {
      * bug.
      */
     const { body, planPath } = wearerWithHead();
-    const species = body.getSpecies()!;
+    const species = body.getSpecies() as Person;
     const bareFaculty = species.getFacultyProfile();
     body.occupyAll(hood(planPath, true), ['head']);
     expect(species.getFacultyProfile()).toEqual(bareFaculty);

@@ -19,7 +19,7 @@ import ButcherController, { type ButcherModel } from '../ButcherController';
 import Corpse from '@saxonberg/server/mud/platform/thing/Corpse';
 import Cut from '@saxonberg/server/mud/platform/thing/Cut';
 import Muscle from '@saxonberg/server/mud/platform/idea/material/Muscle';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';

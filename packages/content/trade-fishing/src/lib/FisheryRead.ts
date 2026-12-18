@@ -9,7 +9,7 @@
  * failure. Types only — nothing here is instantiated.
  */
 
-import type { WaterState } from '@saxonberg/server/mud/platform/idea/species/Species';
+import type { WaterState } from '@saxonberg/server/mud/lib/species/Habitat';
 import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 
 export interface SpeciesStanding {

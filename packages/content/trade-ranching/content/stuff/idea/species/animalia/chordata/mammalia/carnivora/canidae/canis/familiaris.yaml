@@ -17,6 +17,7 @@
 # and it keeps deer off the crop. All three are the same animal being
 # where it is.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 13
   cover: [straw, basket]
@@ -69,3 +70,8 @@ data:
   longDescription: >-
     A rough-coated collie with one ear up, lying flat with its chin on
     its paws and its eyes on the stock. It has not blinked in a while.
+  temperament:
+    - { disposition: sociability, valence: 30 }
+    - { disposition: warmth, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae

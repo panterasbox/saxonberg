@@ -15,10 +15,15 @@
  * returns false — so a species member's `Stuff.zone` reads `null`
  * instead of pointing at its kingdom.
  *
- * v1 ships kingdom-rank Clades only (Animalia, Plantae, Fungi,
- * Constructa). A species names its kingdom by path (`Species.kingdom`,
- * stated on the family kinds — idea-rows D8); the folder a species row
- * sits in decides nothing. Sub-clades and family ranks are deferred.
+ * ⭐ **A rung of the tree a person can name** (species W5, plan D11). A
+ * Clade names its `parent` by path (a constituent — it loads with the
+ * Clade, so the chain up to the kingdom is resident whenever a species
+ * is), and composes `FieldMarkedMixin` — its folk name (*something like a
+ * cat*) and the marks it is told by — and `VisibleMixin` (a rung's plate).
+ * A species names its nearest rung (`Species.clade`, a kingdom by default
+ * on the family kinds); the folder a row sits in decides nothing. Rungs
+ * are authored where something reads them (D16) — the four kingdoms have
+ * no parent.
  *
  * Singleton-by-templatePath: every `/stuff/idea/species/<kingdom>` template
  * resolves to the same instance via `StuffApi.singleton(path)`.
@@ -26,11 +31,15 @@
 
 import { Zone } from '../../../lib/zone/Zone';
 import { SingletonMixin } from '../../../lib/stuff/Singleton';
+import { VisibleMixin } from '../../../lib/description/Visible';
+import { FieldMarkedMixin } from '../../../lib/species/FieldMarked';
+import { StuffApi } from '../../../api/stuff';
+import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { VetoResult } from '../../../lib/errors';
 import type { FieldMeta } from '../../../lib/mixin';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
-/** Taxonomic ranks the v1 build recognizes. */
+/** Taxonomic ranks a rung may hold. */
 export type CladeRank =
   | 'kingdom'
   | 'phylum'
@@ -39,6 +48,12 @@ export type CladeRank =
   | 'family'
   | 'genus'
   | 'species';
+
+/** The ranks, broadest first — a typo in a row's `rank` is refused against it. */
+const CLADE_RANKS: readonly CladeRank[] = ['kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'];
+
+/** How far a parent walk may climb before it is an authored cycle. */
+const MAX_DEPTH = 16;
 
 // ⭐⭐ **NOT `PropertiedMixin`, and it was here until the base-class
 // narrowing (2026-09-30).** `Propertied` is a per-INSTANCE bag of
@@ -60,7 +75,7 @@ export type CladeRank =
 // (`BankingLogic`), an actor (`Climbable`/`Flyable`/`Swimmable`), a
 // slot occupant (`Drivable`) or `EventRegistry` itself. None is a
 // reference singleton.
-export default class Clade extends SingletonMixin(Zone) {
+export default class Clade extends SingletonMixin(FieldMarkedMixin(VisibleMixin(Zone))) {
   /**
    * the clade vocabulary — a body was refused its own clade's rank.
    *
@@ -71,23 +86,73 @@ export default class Clade extends SingletonMixin(Zone) {
    */
   static boundaryRole: BoundaryRole = 'commons';
 
-  /**
-   * Taxonomic rank. v1 only seeds `'kingdom'`; sub-rank Clades land
-   * with the family/order trees.
-   */
+  /** Taxonomic rank — a kingdom unless the row says otherwise. */
   protected rank: CladeRank = 'kingdom';
+
+  /** The path of the rung above this one; `null` on a kingdom. */
+  protected parent: string | null = null;
 
   static fieldMeta: FieldMeta = {
     name: { persistent: true },
     rank: { persistent: true },
+    parent: { persistent: true, ref: 'identity:constituent' },
   };
 
   public getRank(): CladeRank { return this.rank; }
-  public setRank(value: CladeRank): void { this.rank = value; }
+  /** ⚠ Throws on a rank outside the vocabulary (P3). */
+  public setRank(value: CladeRank): void {
+    if (!CLADE_RANKS.includes(value)) {
+      throw new Error(`Clade.setRank: unknown rank '${String(value)}' (one of ${CLADE_RANKS.join(', ')})`);
+    }
+    this.rank = value;
+    this.forgetTreeNode();
+  }
+
+  /** The tree protocol (species W5): a rung hangs from its parent. */
+  protected override treeParentPath(): string | null { return this.parent; }
+  protected override treeRank(): string { return this.rank; }
+
+  /** The rung above's path, without resolving it. */
+  public getParentPath(): string | null { return this.parent; }
+
+  /**
+   * The rung above — a typed check, never a probe: anything at the path
+   * that is not a `Clade` is no rung. `null` on a kingdom, or when the row
+   * is not resident.
+   */
+  public getParent(): Clade | null {
+    if (!this.parent) return null;
+    const found = StuffApi.findByTemplatePath<Stuff>(this.parent);
+    return found instanceof Clade ? found : null;
+  }
+  public setParent(value: string | null): void {
+    this.parent = value && value.length > 0 ? value : null;
+    this.forgetTreeNode();
+  }
+
+  /**
+   * This rung and every rung above it, nearest first — the chain the rung
+   * read walks. Stops at a missing row, and at {@link MAX_DEPTH} (an
+   * authored cycle is a row error `lint:content-refs` and the census catch;
+   * here it only must not hang).
+   */
+  public lineage(): Clade[] {
+    const out: Clade[] = [];
+    for (let at: Clade | null = this; at && out.length < MAX_DEPTH; at = at.getParent()) {
+      if (out.includes(at)) break;
+      out.push(at);
+    }
+    return out;
+  }
+
+  /** The kingdom this rung sits under — itself, for a kingdom. */
+  public getKingdom(): Clade | null {
+    return this.lineage().find((c) => c.getRank() === 'kingdom') ?? null;
+  }
 
   /**
    * Clades are pinned singletons. `SpeciesApi.isAnimate` / `getKingdom`
-   * resolve a species' `kingdom` path via sync `findByTemplatePath` and
+   * walk a species' `clade` chain via sync `findByTemplatePath` and
    * assume the clade singletons stay live —
    * destroying one mid-session would silently break every
    * `requiresAnimate`-gated verb. Refuse destruct unconditionally;

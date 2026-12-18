@@ -1,0 +1,55 @@
+# Ringtail — the lambret's plain cousin (species W5, D16): the same rung,
+# the same masked face and banded tail, and no glow. Known by sight to
+# whoever has met a few; the pair the mistaken read is shown on.
+#
+# ⭐ Written from the real animal (*Bassariscus astutus*; owner, 2026-12-16):
+# a kilogram of nocturnal climber that dens by day in a rock crevice or a
+# hollow tree, spends the night in the rocks and trees, sprays a musk when
+# cornered, and has little to fight with but a quick bite and its claws. It
+# breeds once a year in spring — a litter of one to four after about 52
+# days. The lambret extends this row and states only what differs.
+extends: /stuff/idea/species/kind/mammal
+data:
+  binomial: Bassariscus astutus
+  commonNames: ["ringtail"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
+  adultMass: 1
+  lifespanMax: 14
+  circadianBand: nocturnal
+  diet: omnivore
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae
+  marks:
+    - { key: masked-face, words: a pale mask about the eyes, detail: detail, skill: novice }
+  sleepDepth: deep
+  cover: [crevice, hollow tree, den]
+  smells: [{ aroma: /base-library/aromas/living/animal/ringtail, strength: 8 }]
+  vitalProfile:
+    coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
+    heartRate: { baseline: 180, survivableMin: 90, survivableMax: 300 }
+    respiratoryRate: { baseline: 32, survivableMin: 10, survivableMax: 80 }
+    bloodPressureSystolic: { baseline: 120, survivableMin: 70, survivableMax: 190 }
+    bloodPressureDiastolic: { baseline: 75, survivableMin: 40, survivableMax: 130 }
+    spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
+    bloodVolume: { baseline: 0.07, survivableMin: 0.045, survivableMax: 0.07 }
+  # A carnivoran's two groups, like a cat's: mostly A (fiction — learned by
+  # testing it, D14).
+  bloodGroups:
+    alleles: { A: 0.9, B: 0.1 }
+  # Spring, on the lengthening days; one litter a year.
+  breeding: { daylightFrom: 0.45, daylightTo: 0.58, gestationDays: 52, litter: 3 }
+  phenology:
+    - { condition: /platform/idea/Condition/reproduction/in-season, trigger: { season: breeding, sex: female, stage: adult } }
+    - { condition: /platform/idea/Condition/reproduction/rut, trigger: { season: breeding, sex: male, stage: adult, entire: true } }
+  naturalAttacks:
+    # A quick, shallow bite and a rake of claws — little enough.
+    - key: bite
+      channel: point
+      massScaled: true
+    - key: claw
+      channel: edge
+      massScaled: true
+  movementVerbs: { walk: pads, climb: scrambles }
+  # A resting point (species D10): curious, and solitary.
+  temperament:
+    - { disposition: curiosity, valence: 30 }
+    - { disposition: sociability, valence: -30 }

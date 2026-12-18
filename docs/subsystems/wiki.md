@@ -114,6 +114,24 @@ understanding a thing's architecture as consumer and as labour) is a
 **mixin**, which has no `domain` row at all. The kind set is open: a new
 kind adds a resolver rather than reinterpreting a string.
 
+⭐ **The template-subject index** (species D18, G14). `WikiRegistry` keeps
+a map of template path → the reference `wiki <ref>` opens its article by
+(the bare slug in `main`, `<namespace>:<slug>` elsewhere), warmed when the
+registry is stood and kept current by every write that can move a page's
+subject, slug or liveness (create · move · delete · undelete · purge ·
+frontmatter). `WikiApi.pageAbout(path)` reads it **synchronously** — the
+creature card's species chip asks it from a projection, which cannot
+await. A cold index answers `null` and warms.
+
+⭐ **The species pages** (species N19, `species-and-names`,
+`content/wiki/main/`): one per people of the kit (slug = the common name:
+`troll`, `human`, `constructed-person`, …), one each for the lambret and
+the ringtail, and one per rung of the tree with a folk name (slug = the
+clade's own name, lowercased — a clade has no common name: `mammalia`,
+`procyonidae`, …). Each is a one-line lead and the subject's
+`<composition>`; the chip opens the nearest of them at or above the rung
+a viewer reads.
+
 ### Revisions
 
 `wiki` holds current state; **`wiki_revisions`** holds an append-only
@@ -430,6 +448,13 @@ path**), `help` (transclude a verb's topic), `composition` (the live
 architecture panel).
 
 #### ⭐ `composition kind="template"` reports VALUES, not schema
+
+⭐ It opens with the subject's **own picture** — the `illustration` its
+own row states, never one inherited by `extends:` (an inherited image is
+never the thing's own) — and **what it is**, as a person reads it: *has a
+mind* · *can suffer* · *a person*, each only when its capability
+(`Mind` · `Sentience` · `Personhood`) is composed. Read off the class, so
+neither can disagree with the body.
 
 The panel is a **game reference**. The schema view — what a field is,
 how it persists, whether it is authorable — is what `help` and the
@@ -970,10 +995,14 @@ Three shared substrates the wiki depends on and does not own:
   delivery can gate on it. See
   [notification-slate.md](../slates/client/notification-slate.md).
 
-The one half-criterion: **39** is satisfied for `<image key>`
-resolution and not for a subject-bound page surfacing its subject's
-`illustration` with no authoring — that half rides media ingest with
-41/42.
+Criterion **39** is met both ways: `<image key>` resolution, and a
+subject-bound page surfacing its subject's own `illustration` with no
+authoring (through `<composition>`, species W7). ⚠ Until the species review
+(2026-12-16) the client's `MmlRenderer` had no `image` case and rendered
+the void tag as nothing — no `<image>` on any page had ever shown. It is an
+`<img>` from the media bucket now (a key that leaves the bucket is not
+fetched). The unapproved-asset
+half of 41/42 still rides media ingest.
 
 Also absent by decision: `wiki search` (a subcommand answering "not
 available" would put a lie in `help wiki`), an `<mql>` component

@@ -15,6 +15,7 @@
 # which is why a second mine can use a different animal by writing a
 # different row.
 extends: /stuff/idea/species/kind/bird
+class: /platform/idea/species/Domesticate
 data:
   smells: [{ aroma: /base-library/aromas/living/animal/fowl, strength: 3 }]
   binomial: Serinus canaria
@@ -49,7 +50,11 @@ data:
   biddability: 0
   circadianBand: diurnal
   diet: herbivore
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: blinding
-    bandShift: 0
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: blinding
+      bandShift: 0
+  temperament:
+    - { disposition: sociability, valence: 30 }
+    - { disposition: curiosity, valence: 30 }

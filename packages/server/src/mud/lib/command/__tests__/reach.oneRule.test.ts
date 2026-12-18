@@ -18,7 +18,7 @@ import { CommandGiverMixin } from '../CommandGiver';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { Creature } from '../../creature/Creature';
 import { CarryingMixin } from '../../slot/Carrying';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Location from '../../place/Location';
 import Thing from '../../../platform/thing/Thing';

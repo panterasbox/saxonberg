@@ -12,6 +12,7 @@
 # rather than a date, and the calendar teaches by CONTRAST between the
 # two species rather than by a rule about either.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 4
   sleepBout: 0.5
@@ -84,3 +85,8 @@ data:
     A deep-bodied cow with a hip bone you could hang a hat on, chewing
     steadily and entirely unbothered by you. Nothing on the farm is
     heavier or, when she has a calf at foot, more dangerous.
+  temperament:
+    - { disposition: patience, valence: 30 }
+    - { disposition: sociability, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae

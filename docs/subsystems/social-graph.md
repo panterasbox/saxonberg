@@ -136,8 +136,8 @@ rule's neutral color are read from the **`AppSettings`** keyspace
 (`social.baselineRules` / `social.defaultColor`), with a code-side
 literal fallback for pre-warm reads — never code constants
 (the `RenownLogic.receptionWindowS` precedent). `strangers` precedes the
-always-true `everyone-else` catch-all so an *unrecognized* person
-resolves to `strangers` and a recognized one falls to `everyone-else`.
+always-true `everyone-else` catch-all so a person you have not met
+resolves to `strangers` and one you have falls to `everyone-else`.
 
 ## The shared primitive — `ruleFor`, strict ordered first-match
 
@@ -147,7 +147,11 @@ viewer.resolveNotifyRule(person, { excludeMql? }): Promise<ResolvedRule>
 
 Walks the effective list top-to-bottom and returns the **first** rule
 whose group contains the person — allow or deny, full stop.
-`matchesRule` dispatches: `strangers` → `!recognizes`;
+`matchesRule` dispatches: `strangers` → `!metInPerson` (species build,
+2026-12 — it was `!recognizes`; a name learned only from a channel
+introduction does not make someone an acquaintance, so a channel-only name
+is still a stranger here: `metInPerson` is a `met`/`told` record, the person
+holding a `met` record of you, or a contact — [belief.md](./belief.md));
 `everyone-else` → always true (the tail); any other ref →
 `GroupApi.isMember(personDurableId, ref)` (covers the normalized
 `friends`/`foes` contacts refs, managed groups, and MQL). The person's

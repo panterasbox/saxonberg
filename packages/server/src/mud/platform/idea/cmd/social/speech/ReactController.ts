@@ -1,5 +1,6 @@
 /**
- * ReactController — `react [--to <person>] [--msg <#>] <emote-expression>`.
+ * ReactController — `react [--to <person>] [--msg <#>] <emote-expression>`
+ * (the emote bare — `react nod`; `:text` reacts free-form).
  *
  * A reaction is an act-scoped emote. The controller's only jobs are
  * (1) resolve the target act → `commandId` from the parser-typed
@@ -27,7 +28,7 @@ import { EmoteGrammarRunner } from '../../../../../lib/social/EmoteGrammar';
 import type { MqlOneResult } from '../../../../../api/mql';
 
 interface ReactModel extends CommandModel {
-  /** The greedy emote-expression, e.g. `;wave bob` / `nod` / `cheer`. */
+  /** The greedy emote-expression, e.g. `wave bob` / `nod` / `:grins wide`. */
   expression: string;
   /** From `--to <person>` (type: object → MqlOneResult). */
   toPerson?: MqlOneResult;
@@ -86,16 +87,20 @@ export default class ReactController extends CommandController<ReactModel> {
       return;
     }
 
-    // 3. Parse the emote-expression through the existing emote path.
+    // 3. Parse the emote-expression through the existing emote path. The
+    //    verb goes in BARE (reactions.md); `;` names the catalog emote as it
+    //    does on a line of its own, and ⭐ `:` is FREE-FORM, as everywhere
+    //    since the sigil reversal (emotes.md) — never a catalog sigil.
     let expr = model.expression.trim();
-    if (expr.startsWith(':') || expr.startsWith(';')) expr = expr.slice(1).trim();
+    const freeForm = expr.startsWith(':');
+    if (freeForm || expr.startsWith(';')) expr = expr.slice(1).trim();
     const words = expr.split(/\s+/).filter(Boolean);
     const verb = words[0] ?? '';
     if (!verb) {
       context.note({
         kind: 'controller-rejected',
         reason: 'empty-expression',
-        detail: 'React with what? Add an emote, e.g. `re ;smile`.',
+        detail: 'React with what? Add an emote, e.g. `react smile`.',
       });
       return;
     }
@@ -105,7 +110,7 @@ export default class ReactController extends CommandController<ReactModel> {
     //     your applause). Resolve the emote verb canonically (so the key
     //     matches what `react` stored) and drop it.
     if (model.remove === true) {
-      const emote = await SoulApi.resolve(verb);
+      const emote = freeForm ? null : await SoulApi.resolve(verb);
       const canonicalVerb = emote ? emote.verb : 'free-form';
       ReactionApi.removeReaction({
         reactor,
@@ -118,7 +123,7 @@ export default class ReactController extends CommandController<ReactModel> {
 
     // 4b. Add: dispatch through the emote path. The mixin hook does the
     //     (add-only) tally / suppression / renown.
-    const emote = await SoulApi.resolve(verb);
+    const emote = freeForm ? null : await SoulApi.resolve(verb);
     if (emote) {
       const bound = new EmoteGrammarRunner(emote).bind(words.slice(1), reactor);
       const opts: EmoteOptions = {

@@ -1,0 +1,11 @@
+# ⭐ The INSECT kind (species W1) — an animal with no mind to speak of: a
+# honeybee, a silkworm. Worked and kept, never frightened or wronged, so its
+# class composes neither `Mind` nor `Sentience`. It extends the animal kind
+# for what every animal states (the kingdom, flesh, the five senses) and
+# rests as the animal kind does — the bee and the silkworm never inherited
+# the arthropod kind's standing torpor.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it.
+abstract: true
+extends: /stuff/idea/species/kind/animal
+class: /platform/idea/species/Insect

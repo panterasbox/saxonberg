@@ -1606,6 +1606,15 @@ export default abstract class Avatar extends AvatarBase {
         );
       }
     }
+    // ⭐ Coming online is JOINING every channel you are tuned into (the
+    // owner's 2026-12-16 ruling): the both-way channel introductions, once
+    // per login — a reconnect was already here. Fire-and-forget like the
+    // estate touch: a login never waits on who knows whom.
+    if (!reconnect) {
+      void this.introduceOnChannels().catch((err) =>
+        console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
+      );
+    }
   }
 
   /**

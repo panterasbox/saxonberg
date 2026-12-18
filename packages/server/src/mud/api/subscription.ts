@@ -171,6 +171,8 @@ export const DETAIL_FIELDS: FieldSet = [
   'longDescription',
   'illustration',
   'illustrationShape',
+  // ⭐ The species chip a body with no picture of its own shows (species D18).
+  'rung',
   'details',
   'bulkMaterial',
   'mass',

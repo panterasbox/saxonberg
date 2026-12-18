@@ -120,7 +120,7 @@ export const EXEMPT: ReadonlyArray<{ file: string; symbol: string; why: string }
   { file: "lib/behavior/doorman.ts", symbol: "judge", why: "an NPC's authored admission rules, not a player's words" },
   { file: "platform/idea/cmd/work/JobPostController.ts", symbol: "*", why: "a CONDITION grammar parser (`job post … when …`), not naming" },
   { file: "trade-farming/src/lib/Share.ts", symbol: "Share.constructor", why: "a FRACTION parser (`a third`, `the rest`), not naming" },
-  { file: "platform/idea/species/Species.ts", symbol: "pickGiven", why: "name GENERATION (a first-letter riff), not naming" },
+  { file: "lib/species/Personhood.ts", symbol: "pickGiven", why: "name GENERATION (a first-letter riff), not naming" },
   { file: "platform/idea/api/CommandLogic.ts", symbol: "<module>", why: "the binder's article fold — the command grammar, the rule's home with MQL" },
 ];
 

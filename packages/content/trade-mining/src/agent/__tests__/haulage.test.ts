@@ -79,8 +79,9 @@ describe('the two functional species', () => {
   it('⚠ both FUNCTIONAL species ship in the TRADE, at the commons path', () => {
     for (const rel of [PONY_SPECIES, CANARY_SPECIES]) {
       const r = row(rel);
-      // The class is inherited from its sleep kind (organism-sleep D13).
-      expect(r.class).toBeUndefined();
+      // A kept animal: its class is a domesticate's, named over its sleep
+      // kind's (species W1; the kind still gives it the rest, organism-sleep D13).
+      expect(r.class).toBe('/platform/idea/species/Domesticate');
       expect(String(r.extends)).toMatch(/^\/stuff\/idea\/species\/kind\//);
       // The path is the commons'; the file is the trade's. Relocating one
       // later is a file move plus a title-claim edit — no path changes,

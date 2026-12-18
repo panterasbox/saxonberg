@@ -303,9 +303,10 @@ const detachedContexts = new WeakSet<CommandContext>();
 const ASKED = new WeakSet<CommandContext>();
 
 /**
- * The `emote` view — what a bare (`smile`) or sigil (`;grins`) emote asks
- * whether an agent may run it (the MCP build, D16): neither has a view of
- * its own, so both answer as `emote` does.
+ * The `emote` view — what a catalog emote (`;grins`) asks whether an agent
+ * may run it (the MCP build, D16): it has no view of its own, so it answers
+ * as `emote` does. (A bare word is never an emote since the sigil reversal;
+ * `:` free-form IS the `emote` verb, its own view.)
  */
 const EMOTE_VIEW = 'platform/cmd/social/speech/emote.yaml';
 
@@ -1412,6 +1413,81 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
     }
 
     /**
+     * ⭐ A `;word` line: the catalog emote the word names (the emote
+     * reversal, emotes-slate § "the sigil decides"). Dispatched through
+     * `SoulMixin` with no controller — catalog emotes have no YAML. A miss
+     * refuses with a search hint, never a silent fall to free text; a bare
+     * word never reaches here (it is whatever the verb space says).
+     */
+    /** ⭐ The giver's own dispatch only, as `_runChain`. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    async _runCatalogEmote(
+      parsed: ReturnType<typeof CommandLineApi.parsePipeline>['commands'][0],
+      outer: CommandContext,
+    ): Promise<CommandContext> {
+      const speaker = outer.commandGiver as Stuff;
+      if (!MixinApi.isSoul(speaker)) {
+        outer.note({ kind: 'command-rejected', reason: 'unknown-verb', detail: parsed.verb });
+        return outer;
+      }
+      try {
+        const { SoulApi } = await import('../../api/soul');
+        const { EmoteGrammarRunner } = await import('../social/EmoteGrammar');
+        // ⭐ An emote reached through an agent answers as `emote` does
+        // (the MCP build, D16).
+        const view = CommandApi.getCommand(EMOTE_VIEW);
+        const agentRefused =
+          view !== null
+            ? view.agentRefusal(undefined, parsed.verb)
+            : ExecutionContextApi.getActingAgent() !== null
+              ? new Refusal('agent-refused', { verb: parsed.verb })
+              : null;
+        if (agentRefused !== null) throw agentRefused;
+        const emote = await SoulApi.resolve(parsed.verb);
+        if (!emote) throw new Refusal('emote-unknown', { word: parsed.verb });
+        const rest = parsed.rawTokens
+          .slice(1)
+          .filter((t) => t.kind === 'word')
+          .map((t) => (t as { value: string }).value);
+        const bound = new EmoteGrammarRunner(emote).bind(rest, speaker);
+        const opts: { target?: Stuff; fills?: Record<string, string> } = {
+          fills: bound.fills,
+        };
+        if (bound.target) opts.target = bound.target;
+        // ⭐ An emote to someone elsewhere needs a tuner at both ends
+        // (aether-devices D7, D8): the sender's half is asked here, and a
+        // line that cannot go is HELD whole and re-run when it can. Within
+        // the room nothing is asked — the room carries it.
+        if (bound.target && !speaker.sharesPlaceWith(bound.target) && MixinApi.isComms(speaker)) {
+          const refusal = speaker.sendOrHold(outer.commandText);
+          if (refusal) {
+            // The reason's row words it (failure-model D11).
+            outer.refuse(refusal);
+            return outer;
+          }
+        }
+        speaker.emote(emote, opts);
+        return outer;
+      } catch (err) {
+        // ⭐ A refusal is an answer, not a failure: the speaker's own
+        // admission question (moderation-go-live D2 — a mute, an emote-only
+        // hold, a node's mode) words it by its row.
+        if (err instanceof Refusal) {
+          outer.verb = parsed.verb;
+          outer.refuse(err);
+          return outer;
+        }
+        // Catalog dispatch failed — a generic command-rejected note.
+        outer.note({
+          kind: 'command-rejected',
+          reason: 'unknown-verb',
+          detail: `emote dispatch failed: ${err instanceof Error ? err.message : String(err)}`,
+        });
+        return outer;
+      }
+    }
+
+    /**
      * Walk the verb's match list at the assemble stage. Shape
      * errors fall through to the next match; the first claiming
      * match (bind succeeds + validators pass) runs `_executeOne`
@@ -1441,6 +1517,10 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // definition arrives paired with its resolved affording source;
       // the claiming attempt threads that source onto its context.
       const giverStuff = this as unknown as Stuff;
+      // ⭐ `;word` names a catalog emote, and the sigil decides — before
+      // any verb is matched (the emote reversal, emotes-slate): `;point`
+      // is the emote even though `point` is a verb.
+      if (parsed.emotePrefixed) return this._runCatalogEmote(parsed, outer);
       const matched = this.matchAffordances(scopeSource ? unscoped(parsed) : parsed);
       if (!matched.ok) {
         outer.verb = parsed.verb;
@@ -1493,93 +1573,6 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // ── ② The chain (unchanged below, but for `scopeSource` riding into
       // `assemble` and each refusal handing to ③ `_otherOffer`).
       if (matches.length === 0) {
-        // Catalog-emote fallback: an unknown verb may be an authored
-        // catalog emote (wave, smile, bow, …) OR a free-form prefix
-        // (`;hello world`) that didn't match the catalog. Both paths
-        // dispatch via SoulMixin without a controller — the rendering
-        // is the mixin's responsibility; catalog emotes do not have
-        // their own YAML.
-        const speaker = outer.commandGiver as Stuff;
-        if (MixinApi.isSoul(speaker)) {
-          try {
-            const { SoulApi } = await import('../../api/soul');
-            const { EmoteGrammarRunner } = await import(
-              '../social/EmoteGrammar'
-            );
-            const emote = await SoulApi.resolve(parsed.verb);
-            // ⭐ An emote reached through an agent answers as `emote` does
-            // (the MCP build, D16) — asked only of a line that IS an emote,
-            // so an unknown word under an agent is still an unknown word.
-            if (emote || parsed.emotePrefixed) {
-              const verb = emote ? parsed.verb : 'emote';
-              const view = CommandApi.getCommand(EMOTE_VIEW);
-              const refused =
-                view !== null
-                  ? view.agentRefusal(undefined, verb)
-                  : ExecutionContextApi.getActingAgent() !== null
-                    ? new Refusal('agent-refused', { verb })
-                    : null;
-              if (refused !== null) throw refused;
-            }
-            if (emote) {
-              const rest = parsed.rawTokens
-                .slice(1)
-                .filter((t) => t.kind === 'word')
-                .map((t) => (t as { value: string }).value);
-              const bound = new EmoteGrammarRunner(emote).bind(rest, speaker);
-              const opts: { target?: Stuff; fills?: Record<string, string> } = {
-                fills: bound.fills,
-              };
-              if (bound.target) opts.target = bound.target;
-              // ⭐ An emote to someone elsewhere needs a tuner at both ends
-              // (aether-devices D7, D8): the sender's half is asked here,
-              // and a line that cannot go is HELD whole and re-run when it
-              // can. Within the room nothing is asked — the room carries it.
-              if (
-                bound.target &&
-                !speaker.sharesPlaceWith(bound.target) &&
-                MixinApi.isComms(speaker)
-              ) {
-                const refusal = speaker.sendOrHold(outer.commandText);
-                if (refusal) {
-                  // The reason's row words it (failure-model D11).
-                  outer.refuse(refusal);
-                  return outer;
-                }
-              }
-              speaker.emote(emote, opts);
-              return outer;
-            }
-            if (parsed.emotePrefixed) {
-              // Catalog miss with the prefix flag set — fall back to
-              // free-form. Reconstruct the body from the source slice
-              // so original spacing survives.
-              const body = parsed.source.trim() || parsed.verb;
-              speaker.emoteFree(body);
-              return outer;
-            }
-          } catch (err) {
-            // ⭐ A refusal is an answer, not a failure: the speaker's own
-            // admission question (moderation-go-live D2 — a mute, an
-            // emote-only hold, a node's mode) words it by its row.
-            if (err instanceof Refusal) {
-              outer.verb = parsed.verb;
-              outer.refuse(err);
-              return outer;
-            }
-            // Catalog dispatch failed — surface as a generic
-            // command-rejected note. Don't crash; the catalog path
-            // is best-effort.
-            outer.note({
-              kind: 'command-rejected',
-              reason: 'unknown-verb',
-              detail: `emote dispatch failed: ${
-                err instanceof Error ? err.message : String(err)
-              }`,
-            });
-            return outer;
-          }
-        }
         // ⭐ A verb an app gives that is not on this person's line (the
         // Exchange build): name the app and how to get it — `calendar`
         // after `apps uninstall calendar` is not a word nobody knows.

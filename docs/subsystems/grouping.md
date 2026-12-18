@@ -66,7 +66,7 @@ The three v1 shapes:
 | `contacts` | `contacts:<ownerPlayerId>:<label>`        | `ownerPlayerId` then label       |
 
 The MQL case is the reason `parseGroupRef` splits on the first colon
-only: a query like `mql:species:khazadicus and online` legitimately
+only: a query like `mql:species:robustus and online` legitimately
 contains further colons. The `contacts` provider does its own split
 on the id portion to peel off the owner before treating the rest as
 the label.

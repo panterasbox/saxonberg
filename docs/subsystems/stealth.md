@@ -128,7 +128,7 @@ and spends the kit (one trap per kit).
   `AccessApi.can` write test) or on public/`core` ground; **refused** on
   another owner's property (the parcel substrate);
 - **crime-marking is inherent** — the deployed trap's `placedBy` makes a
-  spring on a non-consenting sentient append a `harm` accountability row
+  spring on a non-consenting person append a `harm` accountability row
   (at `HazardMixin.deliverHarm`), from which `crime` derives — no flag.
 - **pick-up-your-own** — a placer may `get` their un-sprung placed trap
   (identity check on `placedBy` in `GetController`); a non-placer is

@@ -33,7 +33,7 @@ import Condition from "../../Condition";
 import { Template } from "../../../../lib/stuff/Template";
 import { Character } from "../../../../lib/character/Character";
 import { Creature } from "../../../../lib/creature/Creature";
-import Species from "../../species/Species";
+import Species from "../../../../lib/species/Species";
 import BodyPlan from "../../species/BodyPlan";
 import Garment from "../../../thing/equipment/Garment";
 import Material from "../../../../lib/material/Material";
@@ -51,6 +51,8 @@ import { installV1QuantityMarshallers } from "../../../../lib/persistence/__test
 import { standBlankConditions } from "../../../../lib/vitals/__tests__/conditions";
 import { standMaterials, TEST_TISSUES } from "../../../../lib/material/__tests__/materials";
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
+import Person from '../../species/Person';
+import Fauna from '../../../../lib/species/Fauna';
 /** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
@@ -114,10 +116,9 @@ function stubBands(band: CompetenceBandName): void {
 
 function makeCaster(): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/magic-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
@@ -128,8 +129,7 @@ function makeCaster(): TestCharacter {
 
 function makeBystander(sentient: boolean): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
-  species.setSentient(sentient);
+  const species = makeStuff(() => (sentient ? new Person() : new Fauna()));
   stampTemplatePathForTest(species, `/stuff/idea/species/test/by-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
@@ -381,7 +381,7 @@ describe("MagicLogic — the cast pipeline", () => {
     ).toBe(true);
   });
 
-  it("a hostile cast appends the accountability harm row (sentient, non-consented)", async () => {
+  it("a hostile cast appends the accountability harm row (a person, non-consented)", async () => {
     stubBands("competent");
     const record = vi
       .spyOn(AccountabilityApi, "record")
@@ -397,7 +397,7 @@ describe("MagicLogic — the cast pipeline", () => {
       initiator: caster.getTemplatePath(),
       victim: victim.getTemplatePath(),
       consented: false,
-      sentient: true,
+      person: true,
     });
   });
 

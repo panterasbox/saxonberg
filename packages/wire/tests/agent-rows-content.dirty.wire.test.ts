@@ -39,7 +39,7 @@ const JACKET = '/stuff/thing/clothes/field-jacket';
  */
 const STAFF = [
   /── Here:[^\n]*\b(Augie|Mara|Remy|Sloane|Dave)\b/,
-  /\bold, easy-handed half-orc\b/,
+  /\bold, easy-handed orc\b/,
   /\bsteady, watchful dwarf tending bar\b/,
   /\bgrinning, fast-talking tiefling\b/,
   /\bstill, attentive bartender\b/,
@@ -113,7 +113,7 @@ async function barReadsAsBefore(): Promise<void> {
 suite('1 — the bar reads as before', () => {
   it('⭐ the staff on the rota are listed in their shipped words', barReadsAsBefore);
 
-  it('⭐ `look augie`: the half-orc in the person kind’s clothes', async () => {
+  it('⭐ `look augie`: the orc in the person kind’s clothes', async () => {
     const said = await founder.prose('look augie');
     if (/don't see|nothing (called|here)/i.test(said)) return; // off the rota now: step 1's eval read his clothes
     expect(said, said).toMatch(/Wearing:.*(shirt|trousers|shoes)/is);

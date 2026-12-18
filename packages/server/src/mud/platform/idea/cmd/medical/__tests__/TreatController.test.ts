@@ -40,7 +40,7 @@ import { Quantity } from '../../../../../lib/quantity';
 import type { CommandContext } from '../../../../../api/command';
 import type { Trauma } from '../../../Condition';
 import BodyPlan from '../../../species/BodyPlan';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
 import { OUTCOMES, type Outcome } from '../../../../../lib/advancement/ActSignature';
 import { standShippedConditions } from '../../../../../lib/vitals/__tests__/conditions';
 import { standMaterials, TEST_TISSUES } from '../../../../../lib/material/__tests__/materials';
