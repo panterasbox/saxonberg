@@ -78,7 +78,9 @@ pen or a second species needs no code.
   (`longaevus`, `robustus`, `parvus`) still 404 until the bucket objects are copied (deploy, owed by the species build).
 - **Pilot** (the bar's lambret, saxonberg-lounge) — the first individual; today he shows the lambret chip.
 - **The bar and the lounge** — their live images get labels (the dim bar; the warm lounge).
-- **The archived sets** (the storybook watercolors, the 2026-12-11 Deco set) — labelled, retired.
+- ~~**The archived sets** (the storybook watercolors, the 2026-12-11 Deco set) — labelled, retired.~~ **Dropped (owner,
+  2026-12-17):** *"I actually just want to delete all that old shit I dont even really care about archiving them."* No
+  document, key or history line for either set; the watercolor pen row stays as the transcript has it.
 - **The offline tool and the scratch scripts** — retired.
 
 ## The surface
@@ -300,7 +302,7 @@ None. The law pack says nothing of images; commissioning is executive spending, 
 |---|---|---|
 | **The plain pen** — the engine's default | a game with no opinions still draws its world, plainly | 2, 5 |
 | **Seven content pens** — two Deco (the lounge and bar), Beaux-Arts (Saxonberg), the Deco portrait set, Audubon, the Encyclopédie, the retired watercolor | every pen is a place's or a kind's choice, with a reason; the retired one keeps its history | 4, 2 |
-| **Labels for every image shown today** (the 14 species plates, the bar, the lounge) and the archived sets | the label is on everything from the first day, the old work included | 1, 5 |
+| **Labels for every image shown today** (the 14 species plates, the bar, the lounge) — the archived sets dropped (owner, 12-17) | the label is on everything from the first day | 1, 5 |
 | **Pilot, drawn from the lambret plate** (in the walk, with the real provider) | a kind is the reference for its individuals; the label records the chain | 1 |
 
 ### The screen
