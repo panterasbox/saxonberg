@@ -958,6 +958,8 @@ async function fileIllustrationImpl(id: string, data: Record<string, unknown>): 
   if (existing && existing.getKind() !== ILLUSTRATION_KIND) {
     throw new Error(`DocumentApi.fileIllustration: ${path} holds a ${existing.getKind()}`);
   }
+  const before = existing ? existing.getData().hangings : undefined;
+  const hungBefore = Array.isArray(before) ? before.length : 0;
   await writeDocument({
     kind: ILLUSTRATION_KIND,
     path,
@@ -966,6 +968,14 @@ async function fileIllustrationImpl(id: string, data: Record<string, unknown>): 
     by: 'illustration',
     existing,
   });
+  // ⭐ Hanging an image is authorship (images G9, owner 2026-12-17): a write
+  // that adds a hanging records an authoring event for whoever is acting —
+  // the Prime Minister's seat approving it — through this admitted
+  // transport (the `recordAuthoring` gate names `/platform/idea/api/document`).
+  // Filing a draft, drawn or failed, is not.
+  if (Array.isArray(data.hangings) && data.hangings.length > hungBefore) {
+    await ProvenanceApi.recordAuthoring({ path });
+  }
 }
 
 /** One filed token by its id (the hash) — the transport's own exact-path read. */

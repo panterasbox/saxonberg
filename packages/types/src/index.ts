@@ -1992,6 +1992,25 @@ export interface IllustrationLabel {
   lines: string[];
 }
 
+/**
+ * ⭐ The image budget line (`illustrate spend`) — the state's books, public
+ * (images plan W2): what the engine's drafts cost, in all and this month (or
+ * since a day), and by pen. A placeholder draft costs nothing and counts; a
+ * failed one was not charged and does not. `lines` is the terminal's
+ * rendering.
+ */
+export interface IllustrationSpend {
+  /** `YYYY-MM-DD`, when asked since a day; else null. */
+  since: string | null;
+  totalUsd: number;
+  count: number;
+  /** This month (UTC), when not asked since a day. */
+  monthUsd: number;
+  monthCount: number;
+  byPen: Array<{ pen: string; name: string; usd: number }>;
+  lines: string[];
+}
+
 /** One subject in a set (`illustrate --set <path>`): its caption, or none of its own. */
 export interface IllustrationSetEntry {
   path: string;

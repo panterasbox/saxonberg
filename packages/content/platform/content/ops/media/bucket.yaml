@@ -1,0 +1,8 @@
+# The public media collection's bucket (images plan D7; media.md): where
+# every picture the client loads is kept. Titled through `/ops` to the
+# Prime Minister's seat. Only the prod box holds credentials that write it,
+# so no other box ever writes the public collection.
+what: "The public media bucket: every image the game shows, one object per draft, never overwritten."
+unlocks: "the AWS account's root can change or empty the bucket; the prod box's media credentials may only add images and read them."
+kept: "the AWS root credentials, by the holder; the prod box's media credentials in its config (SSM), read once at start."
+checks: "every image's label: each draft a commission draws is filed with its key, and the spend line counts it."

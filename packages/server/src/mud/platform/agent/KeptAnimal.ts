@@ -16,6 +16,7 @@
 
 import { KeptAnimal as KeptAnimalBase } from '../../lib/creature/KeptAnimal';
 import { CarryingMixin } from '../../lib/slot/Carrying';
+import { PortrayedMixin } from '../../lib/media/Portrayed';
 
 /**
  * ⭐ A kept animal CARRIES (size and carrying W8) — by its plan: the dog's
@@ -23,6 +24,10 @@ import { CarryingMixin } from '../../lib/slot/Carrying';
  * `nowhere-to-carry` by that, not by a default. The substrate rung does
  * not (a fish is a kept animal too, and has no pocket).
  */
-export class KeptAnimal extends CarryingMixin(KeptAnimalBase) {}
+/**
+ * ⭐ And a kept animal with a name has a portrait of its own (images W2,
+ * F1) — Pilot, drawn from the lambret plate.
+ */
+export class KeptAnimal extends PortrayedMixin(CarryingMixin(KeptAnimalBase)) {}
 
 export default KeptAnimal;

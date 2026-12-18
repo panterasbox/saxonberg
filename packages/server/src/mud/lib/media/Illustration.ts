@@ -29,6 +29,33 @@
 import type { PenGrade } from './Pen';
 import type { ImageRecipe } from './ImageRecipe';
 
+/**
+ * ⭐ What a picture of a thing is drawn FROM (images plan, the
+ * `illustrationSubject()` hook on `VisibleMixin`): the subject as the
+ * game states it — its title, its facts (`key → words`: its description,
+ * a place's contents and ways out, a species' body), an individual's own
+ * marks, the kind it is a member of (a species path: the plate its
+ * portrait is drawn from) or null, and the image hung on it now.
+ */
+export interface IllustrationSubject {
+  ok: true;
+  title: string;
+  facts: Readonly<Record<string, string>>;
+  marks: readonly string[];
+  kind: string | null;
+  /** The key of the image hung on it now, if any — drawn from too, so a new portrait keeps the old one's likeness (D11). */
+  own: string | null;
+}
+
+/** The model a box without the provider key "draws" with (images plan D7). */
+export const PLACEHOLDER_MODEL = 'placeholder';
+
+/**
+ * How long a draft may be drawing before it reads as lost (D6): a job is
+ * in memory, so a restart loses it — nothing sweeps; the read decides.
+ */
+export const DRAWING_LOST_AFTER_MS = 10 * 60_000;
+
 /** Where a draft stands: being drawn, drawn, or not drawn. */
 export type IllustrationStatus = 'pending' | 'ready' | 'failed';
 
@@ -106,8 +133,34 @@ export class Illustration {
     return this.f.draft;
   }
 
+  /** Where it stands as filed — {@link statusAt} is what a reader means. */
   getStatus(): IllustrationStatus {
     return this.f.status;
+  }
+
+  /**
+   * ⭐ Where it stands at `now` (D6): a draft still drawing ten minutes
+   * after it was commissioned was lost to a restart, and reads as failed.
+   */
+  statusAt(now: number): IllustrationStatus {
+    return this.f.status === 'pending' && now - this.f.at > DRAWING_LOST_AFTER_MS ? 'failed' : this.f.status;
+  }
+
+  /** Why it failed at `now` — as filed, or lost to a restart (D6); null if it did not. */
+  failureAt(now: number): string | null {
+    if (this.f.status === 'failed') return this.f.failure;
+    return this.statusAt(now) === 'failed' ? 'lost to a restart' : null;
+  }
+
+  /** The whole record as its document holds it — what the transport files again. */
+  toData(): Record<string, unknown> {
+    const { recipe, ...rest } = this.f;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(rest)) if (v !== null) out[k] = v;
+    out.commissioner = Object.fromEntries(Object.entries(this.f.commissioner).filter(([, v]) => v !== null));
+    out.hangings = this.f.hangings.map((h) => ({ ...h }));
+    if (recipe) out.recipe = recipe.toData();
+    return out;
   }
 
   /** The pen's key. */
@@ -219,8 +272,12 @@ export class Illustration {
     return /\d/.test(parts[last]!) ? parts.slice(0, last + 1).join('-') : this.f.model;
   }
 
-  /** The medium (slate § 3): the machine, plainly, and the year — *gpt-image-2.6, 2026*. */
+  /**
+   * The medium (slate § 3): the machine, plainly, and the year — *gpt-image-2.6, 2026*;
+   * a placeholder says it is one (D7).
+   */
   medium(): string {
+    if (this.f.model === PLACEHOLDER_MODEL) return 'placeholder — no image is drawn on this box';
     return `${this.modelPlainly()}, ${new Date(this.f.at).getUTCFullYear()}`;
   }
 

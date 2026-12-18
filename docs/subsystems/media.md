@@ -187,19 +187,42 @@ bodyplan + material). The image is a render of the standard-model.
   - The comparison that chose it (eight looks × bar, human, orc) is a private
     artifact; the chosen strings are in the generation record of the alpha
     set.
-- **Provider**: OpenAI image API. ⚠ `gpt-image-1` was retired — the pipeline
-  is broken until it names a current model (`gpt-image-2.6-sunburst` made the
-  2026-12-11 set). The style strings and the model belong in **data**, not in
-  `illustrate.ts` (#287).
-  `OPENAI_API_KEY` in `packages/server/.env`.
+- **Provider**: OpenAI image API, reached only by `backend/ImageClient`
+  (images W2). The style strings and the model are **data** — the pen rows.
+  ⚠ `OPENAI_API_KEY` is no longer read: the key is `IMAGE_PROVIDER_KEY`, set
+  on the prod box only (see *The pipeline*).
 - **Serving**: S3 bucket `panterasbox-media` (us-west-2, public-read).
   Content stores the key; the client builds the URL.
 
-### The pipeline
+### The pipeline (images W2)
 
 The offline tool (`src/tools/illustrate.ts`) and `tools/imagegen/` are
-retired (images W1). Images are commissioned through the running game —
-see the images plan until the build's sweep moves it here.
+retired (images W1). Images are commissioned through the running game:
+`illustrate commission <thing>` → `IllustrationApi.commission` →
+`IllustrationLogic`, which asks **at the act** that whoever is acting holds
+the Prime Minister's seat (never the controller), refuses inside a sandbox
+circle (documents are not overlaid there), reads the subject's
+`illustrationSubject()` (the hook on `VisibleMixin`: a place adds its things
+and ways out, a species its body, a `Cast` or `KeptAnimal` with a proper name
+its own marks via `PortrayedMixin`; any other body — and a player — answers
+why it has no portrait), picks the pen (D10), finds the kind's plate (D11),
+files each draft `pending` at `/platform/illustrations/<id>` and schedules the
+job. The job composes the prompt (`ImageRecipe.compose`, the one composer),
+calls `ImageClient.generate`, re-draws a refused `after` name once from the
+pen's words (`derived`), files the result and tells the commissioner.
+`illustrate approve` appends a hanging (and records an authoring event — G9);
+a shipped image hung again gets the engine's copy of its record, beside the
+pack's. A draft still drawing ten minutes on reads as lost to a restart.
+
+**Real or placeholder** is decided once, at backend start
+(`ImageClient.configure`): real only with `IMAGE_PROVIDER_KEY` **and**
+`MEDIA_BUCKET_URL` + `MEDIA_AWS_REGION` + `MEDIA_AWS_ACCESS_KEY_ID` +
+`MEDIA_AWS_SECRET_ACCESS_KEY`; the key is kept in a `#` slot and deleted from
+`process.env`. Every other box draws **placeholder** drafts — key
+`local/<id>.svg`, no bytes, cost $0, served as a labelled stand-in by
+`GET /media/local/<id>.svg` — and `IMAGE_PLACEHOLDER_REFUSES` (`|`-separated
+names) makes the placeholder refuse a name, the drive's staging. Both secrets
+are `/ops` pens (`/ops/media/bucket`, `/ops/media/provider-key`).
 
 ## Char-gen integration
 

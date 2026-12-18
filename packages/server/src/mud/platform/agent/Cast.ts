@@ -19,7 +19,12 @@
 
 import { NPC } from '../../lib/npc/NPC';
 import { CastMixin } from '../../lib/npc/Cast';
+import { PortrayedMixin } from '../../lib/media/Portrayed';
 
-export class Cast extends CastMixin(NPC) {}
+/**
+ * ⭐ Somebody has a portrait of their own (images W2, F1): `PortrayedMixin`
+ * holds their marks and answers what their picture is drawn from.
+ */
+export class Cast extends PortrayedMixin(CastMixin(NPC)) {}
 
 export default Cast;

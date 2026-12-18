@@ -92,6 +92,8 @@ import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { StandingApi } from '../../api/standing';
 import { RenownApi } from '../../api/renown';
 import { EquanimityMixin } from '../mind/Equanimity';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
 
 /** Where the per-player routing table lives on `clientState`. */
 const ROUTING_STATE_KEY = "console.routing";
@@ -298,6 +300,14 @@ export interface ArrivalWatching {
  * different one — which is why no single word named the axis.
  */
 export default abstract class Avatar extends AvatarBase {
+  /**
+   * @hook A player's own portrait is char-gen's, not a commission (images
+   * W2; requirements § Who carries it).
+   */
+  public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    return { ok: false, reason: 'portrait-of-a-player' };
+  }
+
   /**
    * Command provider for Avatar-specific commands (diagnostic/system)
    */

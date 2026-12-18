@@ -48,6 +48,8 @@ import Clade from '../../platform/idea/species/Clade';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from '../material/Material';
 import type { FieldMeta } from '../mixin';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
 import { SpeciesApi } from '../../api/species';
 
 import type { BoundaryRole } from '../security/BoundaryRole';
@@ -724,6 +726,31 @@ export default class Species extends SingletonMixin(
     if (this.commonNames.includes(w)) return true;
     return !!sex && (this.variants.sex?.[sex]?.commonNames ?? []).includes(w);
   }
+  /**
+   * @hook ⭐ A kind's plate is drawn from its body (images W2): what it is
+   * called, its body plan, its size, what a sense reads of it (its marks'
+   * words) and its description. A species is the plate its members are
+   * drawn FROM, so it names no kind above it.
+   */
+  public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    const subject = super.illustrationSubject();
+    if (!subject.ok) return subject;
+    const facts: Record<string, string> = {};
+    const called = this.commonNames[0];
+    if (called) facts.kind = called;
+    const plan = this.getBodyPlan();
+    if (plan) facts.body = plan.getPresentation();
+    const stature = this.getStature();
+    const mass = this.getBaseMass();
+    if (stature > 0 || mass > 0) {
+      facts.size = [stature > 0 ? `${stature} m tall` : '', mass > 0 ? `${mass} kg` : ''].filter((w) => w !== '').join(', ');
+    }
+    const marks = this.getMarks().map((m) => m.words);
+    if (marks.length > 0) facts.marks = marks.join('; ');
+    Object.assign(facts, subject.facts);
+    return { ...subject, facts };
+  }
+
   public setCommonNames(value: string[]): void {
     this.commonNames = value;
     this.forgetTreeNode();

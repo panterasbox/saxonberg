@@ -1,0 +1,6 @@
+# `illustrate commission … --pen <name>` naming a retired pen: it keeps its
+# history and draws nothing new.
+facts:
+  name: text
+says: "The {{ name }} pen is retired. illustrate pens lists the pens in use."
+topic: shell.error

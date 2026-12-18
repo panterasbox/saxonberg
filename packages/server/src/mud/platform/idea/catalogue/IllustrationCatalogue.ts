@@ -34,6 +34,9 @@ import {
   type IllustrationStatus,
 } from '../../../lib/media/Illustration';
 
+/** Where the engine files the images it commissions (the transport's branch). */
+const ENGINE_BRANCH = '/platform/illustrations';
+
 /** What the catalogue keeps beside the documents, rebuilt once per change. */
 interface Index {
   /** depicts → its images, by draft. */
@@ -151,6 +154,11 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
   public override remember(path: string, value: Illustration): Illustration {
     for (const other of this.resident()) {
       if (other.getPath() === path) continue;
+      // ⭐ The engine's copy of a shipped record (images W2): a pack's image
+      // hung again is filed under the engine's branch with the same key,
+      // subject and draft, carrying the hangings — the same image, not a
+      // second one. It stands in for the pack's in every read.
+      if (IllustrationCatalogue.copies(path, value, other)) continue;
       if (other.getKey() === value.getKey()) {
         throw new Error(`illustration '${path}': the key '${value.getKey()}' is already the image at '${other.getPath()}'`);
       }
@@ -181,12 +189,26 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
     this.index = null;
   }
 
+  /** Whether one of two records at different paths is the engine's copy of the other — one image. */
+  private static copies(path: string, value: Illustration, other: Illustration): boolean {
+    const filed = (p: string): boolean => p.startsWith(`${ENGINE_BRANCH}/`);
+    return (
+      filed(path) !== filed(other.getPath()) &&
+      other.getKey() === value.getKey() &&
+      other.getDepicts() === value.getDepicts() &&
+      other.getDraft() === value.getDraft()
+    );
+  }
+
   private indexed(): Index {
     if (this.index) return this.index;
     const bySubject = new Map<string, Illustration[]>();
     const byKey = new Map<string, Illustration>();
     const hung = new Map<string, Illustration>();
-    for (const image of this.resident()) {
+    const all = this.resident();
+    const copied = new Set(all.filter((i) => i.getPath().startsWith(`${ENGINE_BRANCH}/`)).map((i) => i.getKey()));
+    for (const image of all) {
+      if (copied.has(image.getKey()) && !image.getPath().startsWith(`${ENGINE_BRANCH}/`)) continue;
       byKey.set(image.getKey(), image);
       const list = bySubject.get(image.getDepicts()) ?? [];
       list.push(image);

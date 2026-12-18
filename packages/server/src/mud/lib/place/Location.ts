@@ -37,6 +37,8 @@ import type { Boundary } from '../boundary/Boundary';
 import type { Container } from '../spatial/Container';
 import type { Stuff } from '../stuff/Stuff';
 import type { FieldMeta } from '../mixin';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
 
 // ⭐ NOT singleton-shaped — and the asymmetry is the whole reason this
 // class holds the unmarked name.
@@ -84,6 +86,25 @@ export default class Location extends LocationBase {
     coords: { persistent: true, authorable: true },
     extent: { persistent: true, authorable: true },
   };
+
+  /**
+   * @hook ⭐ A place is drawn from what is there (images W2): its
+   * description, the things in it — never its people, a picture of a place
+   * has none — and its ways out.
+   */
+  public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    const subject = super.illustrationSubject();
+    if (!subject.ok) return subject;
+    const facts: Record<string, string> = { ...subject.facts };
+    const things = this.getContents()
+      .filter((c) => !c.isAgent())
+      .map((c) => c.getPresentation())
+      .filter((words) => words !== '');
+    if (things.length > 0) facts.contents = things.join(', ');
+    const ways = [...this.getExits().keys()];
+    if (ways.length > 0) facts.ways = ways.join(', ');
+    return { ...subject, facts };
+  }
 
   /**
    * Tightened cardinal rule per zone-architecture-slate § The

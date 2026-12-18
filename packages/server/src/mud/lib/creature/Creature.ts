@@ -83,6 +83,8 @@ import { BODY_PROFILE_HEIGHT, type BodyProfile } from '../../platform/idea/Locom
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
 
 // Body stack (inner → outer):
 //   Container + Containable + Disguisable + Visible + Respiration +
@@ -389,6 +391,18 @@ function dial(key: string, fallback: number): number {
  * `Creature` does not re-register.
  */
 export class Creature extends CreatureBase {
+  /**
+   * @hook ⭐ A body is a member of its kind; it has no portrait of its own
+   * (images W2, F2 — the requirements: *Extras do not*). It answers the
+   * refusal that names its kind, whose plate it shows; a named individual
+   * (`PortrayedMixin`) and a player (`Avatar`) answer otherwise.
+   */
+  public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    const species = MixinApi.isOrganism(this) ? this.getSpecies() : null;
+    const kind = species?.getCommonNames()[0] ?? species?.presentationPhrase().bare() ?? 'its kind';
+    return { ok: false, reason: 'portrait-of-a-role', facts: { name: this.presentationPhrase().definite(), kind } };
+  }
+
   /**
    * ⭐ The shelf's BODY row — the reserve bands as words, with the build
    * phrase beside them. A live field on the `self` card, re-resolved

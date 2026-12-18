@@ -35,6 +35,10 @@ import { PerceptionApi } from '../../api/perception';
 import { NounPhrase, REGISTERS, type Register } from './NounPhrase';
 import { GrammarApi } from '../../api/grammar';
 import { IllustrationApi } from '../../api/illustration';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { SenseChannel } from './Perceiver';
 import { SENSE_CHANNELS } from './Perceiver';
 
@@ -92,6 +96,22 @@ export interface Visible {
    * client names the rung it reads at instead (`OrganismMixin`'s `rung`).
    */
   getIllustration(): string | null;
+  /**
+   * @hook ⭐ **What a picture of this is drawn FROM** (images plan F2) —
+   * its title, the facts the game states of it, an individual's marks and
+   * the kind it is a member of; or the refusal of a thing that has no
+   * picture of its own to commission (a role, a player). The default draws
+   * any described thing from how it looks; a place adds its contents and
+   * ways out, a species its body, a named individual its marks. The
+   * commission asks this and never asks what the thing is (P11).
+   */
+  illustrationSubject(): IllustrationSubject | AnyActRefusal;
+  /**
+   * An image was hung on this thing's node (`previous` was the key before):
+   * wakes everyone who sees it, so an approval shows at once. Gated to the
+   * illustration logic.
+   */
+  illustrationHung(previous: string | null): void;
   /**
    * The illustration's declared shape — `wide` (16:9), `tall` (4:5) or
    * `square` (1:1). Authored, else the branch default: a place is wide, an
@@ -164,7 +184,9 @@ export interface Visible {
 }
 
 export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class VisibleMixin extends Base {
+  // A named class, returned below — a class expression cannot carry a
+  // decorator (`illustrationHung`'s gate).
+  class VisibleMixin extends Base {
     // Mixin marker for detection by MixinApi
     static _mixinName = 'VisibleMixin';
 
@@ -361,6 +383,26 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
       return path ? IllustrationApi.hungKey(path) : null;
     }
 
+    /** @hook See {@link Visible.illustrationSubject}: drawn from how it looks. */
+    illustrationSubject(): IllustrationSubject | AnyActRefusal {
+      const self = this as unknown as Stuff;
+      const description = this.longDescription || this.shortDescription;
+      return {
+        ok: true,
+        title: self.presentationPhrase().bare(),
+        facts: description ? { description } : {},
+        marks: [],
+        kind: null,
+        own: this.getIllustration(),
+      };
+    }
+
+    /** See {@link Visible.illustrationHung}. */
+    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/IllustrationLogic#IllustrationLogic'))
+    illustrationHung(previous: string | null): void {
+      SubscriptionApi.fireFieldChange(this, 'illustration', previous, this.getIllustration());
+    }
+
     getIllustrationShape(): IllustrationShape {
       if (this.illustrationShape) return this.illustrationShape;
       const self = this as unknown as Stuff;
@@ -445,7 +487,8 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
         opts,
       );
     }
-  };
+  }
+  return VisibleMixin;
 }
 
 /**

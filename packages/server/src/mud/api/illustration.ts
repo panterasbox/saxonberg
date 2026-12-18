@@ -23,8 +23,39 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi, type ApiNeed } from './security';
 import { IllustrationLogic } from '../platform/idea/api/IllustrationLogic';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { CallSecurity } from '../lib/security/decorators';
 import type { Pen } from '../lib/media/Pen';
-import type { IllustrationLabel, IllustrationSet } from '@saxonberg/types';
+import type { AnyActRefusal } from '../lib/craft/ActPlan';
+import type { IllustrationLabel, IllustrationSet, IllustrationSpend } from '@saxonberg/types';
+
+/** What a commission may say beside its subject; each absent → the default. */
+export interface CommissionOptions {
+  /** The pen's key (`--pen poster`); absent → the subject's default pen (D10). */
+  pen?: string;
+  /** How many drafts, 1–4; absent → 1. */
+  count?: number;
+  /** Why this pen for this subject, for this image's label; absent → the pen's. */
+  statement?: string;
+}
+
+/** A commission begun — its draft numbers and the line said at once — or refused. */
+export type CommissionAnswer = { ok: true; drafts: number[]; lines: string[] } | AnyActRefusal;
+
+/** A draft hung — the line said — or refused. */
+export type ApproveAnswer = { ok: true; lines: string[] } | AnyActRefusal;
+
+/** The budget line, or a `--since` that is not a day. */
+export type SpendAnswer = { ok: true; spend: IllustrationSpend } | AnyActRefusal;
+
+/**
+ * ⚠ Who may ask to commission or approve: the two verbs' controllers (the
+ * MCP's routes join in W4). Who may DO it is the logic's, at the act.
+ */
+const COMMISSIONERS = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/cmd/author/illustrate/IllustrateCommissionController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/author/illustrate/IllustrateApproveController'),
+);
 
 const LOGIC_PATH = '/platform/idea/api/illustration';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/IllustrationLogic', import.meta.url));
@@ -99,6 +130,38 @@ export class IllustrationApi {
   /** Every subject under `path`, each captioned with its image or shown as having none. */
   static async setUnder(path: string): Promise<IllustrationSet> {
     return logic().setUnder(path);
+  }
+
+  /**
+   * ⭐ Commission drafts of the subject at `path` (images plan D6–D12):
+   * filed at once as being drawn, drawn in the background, the commissioner
+   * told when they are ready or failed. **No actor argument** — whoever is
+   * acting is derived from the act, and asked, at the act, to hold the Prime
+   * Minister's seat (D16). The subject answers what it is drawn from
+   * (`illustrationSubject()`); a role or a player answers why not.
+   */
+  @CallSecurity(COMMISSIONERS)
+  static async commission(path: string, opts: CommissionOptions = {}): Promise<CommissionAnswer> {
+    return logic().commission(path, opts);
+  }
+
+  /**
+   * ⭐ Hang draft `draft` on the subject at `path`: it is what everyone sees
+   * of it at once, and the image it replaced moves into its history. The
+   * seat is asked as for {@link commission}. Records an authoring event for
+   * whoever hung it (G9).
+   */
+  @CallSecurity(COMMISSIONERS)
+  static async approve(path: string, draft: number): Promise<ApproveAnswer> {
+    return logic().approve(path, draft);
+  }
+
+  /**
+   * The image budget line — public, the state's books: in all and this
+   * month, or since a day (`YYYY-MM-DD`), and by pen.
+   */
+  static async spend(since?: string): Promise<SpendAnswer> {
+    return logic().spend(since);
   }
 }
 

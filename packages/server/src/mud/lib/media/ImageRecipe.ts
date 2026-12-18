@@ -28,10 +28,23 @@
  *
  * Built by `IllustrationCatalogue.parse` from stored or authored data; an unknown
  * part or a wrong type throws (P3 — a record error, never a part that is
- * silently dropped). A value object: nothing inherits it. **No prompt is
- * composed here yet** — composing one from a recipe and a pen is the
- * images build's commission (go-live #5).
+ * silently dropped). A value object: nothing inherits it.
+ *
+ * ⭐ {@link compose} is the ONE prompt composer (images plan W2): a
+ * resolved recipe and a pen in, the words sent to the provider out —
+ * deterministic, so one chain and one pen always say the same thing.
  */
+
+import type { Pen } from './Pen';
+
+/** How a prompt names its pen's hand (images plan D9). */
+export interface ComposeOptions {
+  /**
+   * Describe the author's style in the pen's own words instead of naming
+   * the author — the one re-draw after the provider refuses a name.
+   */
+  describeAuthor: boolean;
+}
 
 /** A recipe as it is stored and authored — every part optional. */
 export interface ImageRecipeData {
@@ -121,6 +134,34 @@ export class ImageRecipe {
     if (marks.length > 0) out.marks = marks;
     if (refs.length > 0) out.references = refs;
     return new ImageRecipe(out);
+  }
+
+  /**
+   * ⭐ The prompt this recipe and `pen` compose (images plan W2, D9): the
+   * hand — *after John James Audubon* with the pen's style words, or the
+   * style words alone for `school of` and `original` and whenever
+   * `describeAuthor` (a refused name is never sent twice) — then the
+   * framing and the rules, the subject's facts in the order the recipe
+   * states them, its marks, and a word on the references. Resolve the
+   * chain first ({@link resolve}): this states only what it holds.
+   */
+  compose(pen: Pen, opts: ComposeOptions): string {
+    const author = pen.getAuthor();
+    const hand =
+      pen.getGrade() === 'after' && author !== null && !opts.describeAuthor
+        ? `After ${author}: ${pen.getStyle()}`
+        : pen.getStyle();
+    const lines: string[] = [hand];
+    const framing = pen.getFraming();
+    if (framing) lines.push(framing);
+    for (const rule of pen.getRules()) lines.push(rule);
+    const facts = Object.entries(this.subjectFacts ?? {}).map(([k, v]) => `${k}: ${v}`);
+    if (facts.length > 0) lines.push('', 'THE SUBJECT:', ...facts);
+    if (this.marks && this.marks.length > 0) lines.push('', `Its own marks: ${this.marks.join('; ')}.`);
+    if (this.references && this.references.length > 0) {
+      lines.push('', 'Drawn from the reference image: keep the form it shows exactly.');
+    }
+    return lines.join('\n');
   }
 
   /** The stored form: only the parts stated. */

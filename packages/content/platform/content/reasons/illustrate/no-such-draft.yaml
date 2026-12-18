@@ -1,0 +1,8 @@
+# `illustrate approve <thing> <draft>` naming a number the subject has no
+# draft of; `drafts` is the range it has (`1–3`), empty when it has none.
+facts:
+  name: text
+  draft: number
+  drafts: text
+says: "{{ name }} has no draft {{ draft }}{% if drafts != '' %} (drafts {{ drafts }}){% endif %}."
+topic: shell.error
