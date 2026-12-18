@@ -25,8 +25,8 @@ import { Release } from '../../../../lib/press/Release';
 import PressBoard from '../../PressBoard';
 import OrganizationEntity from '../../Organization';
 
-const PUBLISHER = '/compact/press';
-const FEED = '/compact/press/feed';
+const PUBLISHER = '/compact/executive/organization/press';
+const FEED = '/compact/executive/organization/press/feed';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';

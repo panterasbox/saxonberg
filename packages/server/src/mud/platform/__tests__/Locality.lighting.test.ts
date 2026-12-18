@@ -209,7 +209,7 @@ describe('the locality treasury', () => {
   it('falls back to the realm treasury when it declares none', async () => {
     vi.spyOn(BankingApi, 'treasuryAccountId').mockResolvedValue('treasury:test');
     expect(await city.resolveTreasury('credit')).toEqual({
-      ownerPath: '/compact/treasury',
+      ownerPath: '/compact/executive/organization/treasury',
       accountId: 'treasury:test',
       own: false,
     });

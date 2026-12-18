@@ -9,8 +9,8 @@
  *    and skipped in the binder's Phase 3, but they are still *present* in
  *    the raw source line, and the greedy field sliced the source from its
  *    first positional to the end. So `press post Saxonberg is open --as
- *    /compact/press` bound the publisher correctly **and** published a
- *    headline reading `"Saxonberg is open --as /compact/press"`.
+ *    /compact/executive/organization/press` bound the publisher correctly **and** published a
+ *    headline reading `"Saxonberg is open --as /compact/executive/organization/press"`.
  *    `bulletin post Server maintenance --pin` had the same defect for as
  *    long as that verb has shipped.
  *
@@ -77,28 +77,28 @@ function bind(text: string) {
 
 describe('a greedy positional with trailing options', () => {
   it('⚠ does not swallow a trailing option into the text', () => {
-    const m = bind('publish post Saxonberg is open --as /compact/press');
+    const m = bind('publish post Saxonberg is open --as /compact/executive/organization/press');
     expect(m.headline).toBe('Saxonberg is open');
-    expect(m.as).toBe('/compact/press');
+    expect(m.as).toBe('/compact/executive/organization/press');
   });
 
   it('does not swallow several, of either shape', () => {
-    const m = bind('publish post Saxonberg is open --as /compact/press --pin');
+    const m = bind('publish post Saxonberg is open --as /compact/executive/organization/press --pin');
     expect(m.headline).toBe('Saxonberg is open');
-    expect(m.as).toBe('/compact/press');
+    expect(m.as).toBe('/compact/executive/organization/press');
     expect(m.pin).toBe(true);
   });
 
   it('handles the `--opt=value` form too', () => {
-    const m = bind('publish post Saxonberg is open --as=/compact/press');
+    const m = bind('publish post Saxonberg is open --as=/compact/executive/organization/press');
     expect(m.headline).toBe('Saxonberg is open');
-    expect(m.as).toBe('/compact/press');
+    expect(m.as).toBe('/compact/executive/organization/press');
   });
 
   it('still binds options placed BEFORE the greedy text', () => {
-    const m = bind('publish --as /compact/press post Saxonberg is open');
+    const m = bind('publish --as /compact/executive/organization/press post Saxonberg is open');
     expect(m.headline).toBe('Saxonberg is open');
-    expect(m.as).toBe('/compact/press');
+    expect(m.as).toBe('/compact/executive/organization/press');
   });
 
   it('preserves the text verbatim when there are no options', () => {
@@ -109,9 +109,9 @@ describe('a greedy positional with trailing options', () => {
   });
 
   it('works on the bare fallthrough form as well', () => {
-    const m = bind('publish Saxonberg is open --as /compact/press');
+    const m = bind('publish Saxonberg is open --as /compact/executive/organization/press');
     expect(m.headline).toBe('Saxonberg is open');
-    expect(m.as).toBe('/compact/press');
+    expect(m.as).toBe('/compact/executive/organization/press');
   });
 
   it('trims nothing off a headline that legitimately contains a dash', () => {

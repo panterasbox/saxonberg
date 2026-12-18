@@ -25,7 +25,7 @@ class OrganizationEntity extends OrganizationRow {
 }
 
 const PMO = '/compact/executive/organization/prime-minister';
-const COMPACT = '/compact/press';
+const COMPACT = '/compact/executive/organization/press';
 
 function position(
   key: string,

@@ -549,7 +549,7 @@ ordinary character in one office) returns as soon as this is fixed.
 
 `Office` gains `minister-of-finance` (appropriates from the treasury —
 `treasury appropriate`; `requiresFinanceMinister`), `minister-of-trade`
-(the organization `/compact/trade` holds every `/trade/<x>` and `/stuff*`
+(the organization `/compact/executive/organization/trade` holds every `/trade/<x>` and `/stuff*`
 extent — the trade groups are gone) and `registrar-of-corporations` (owns
 each corpo's `<key>-committee` group; the committee appoints the corpo's
 business). The Governor of the Reserve sets `reserve.*` and the capital
@@ -566,7 +566,7 @@ holds the count at zero. See [credit.md](./credit.md).
 The ninth office, `high-constable` (`executive`, `established`, appointed
 by the Prime Minister; while vacant, its duties are the Prime
 Minister's). It is the appointing
-authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
+authority of the Constabulary (`/compact/executive/organization/constabulary`, `realm: ooc`), whose
 head chair is held **ex officio** by the office holder and whose `constable`
 chairs it fills with `house appoint`. Both chairs carry a moderation grant.
 The office does not judge: a sentence (permanent, account, network) is a
@@ -646,7 +646,7 @@ substrate:
   or erases the record alone. While the seat is vacant its duties — and
   so its share — rest with the Prime Minister, and `archive` says so.
 - **The share follows the seat.** `/ops/archive/share-archivist` is
-  titled to the organization `/compact/archive` ("the Archive"), whose
+  titled to the organization `/compact/executive/organization/archive` ("the Archive"), whose
   appointing authority is the Archivist's office, so appointing an
   Archivist moves the title with no write ([access.md](./access.md)
   § `/ops`).

@@ -1124,7 +1124,7 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
   against its cached balance before it writes — no leg drives an account
   negative, anywhere. `payWage` refuses a wage the employer cannot cover;
   the employment seam decides what happens instead (a draw or a refusal).
-- **The treasury** is `/compact/treasury`'s account at the Central Bank;
+- **The treasury** is `/compact/executive/organization/treasury`'s account at the Central Bank;
   `treasuryAccountId`, `appropriate` (Minister of Finance → a payee's
   primary), `disburse` (balance → coin in hand: a withdrawal, not a mint —
   cash genesis for the Arrival Note), `advance` / `payTerms` (the ladder's

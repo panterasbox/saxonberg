@@ -15,4 +15,4 @@ requires:
   # Trade — a seat, never a committee. Its premises sit in the world
   # under a locality's committee (the trade-fuel precedent).
   title:
-    - { extent: /trade/shopkeeping, holder: { organization: /compact/trade } }
+    - { extent: /trade/shopkeeping, holder: { organization: /compact/executive/organization/trade } }

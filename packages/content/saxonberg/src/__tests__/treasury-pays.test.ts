@@ -1,6 +1,6 @@
 /**
  * ⭐ **The Treasury pays the capital's electricity** (the owner, 2026-12-12:
- * *"treasury pays"*). The city's parcel names `/compact/treasury` as the
+ * *"treasury pays"*). The city's parcel names `/compact/executive/organization/treasury` as the
  * payer every premises under it inherits, every Saxonberg premises hangs
  * from that parcel, and the Compact Utility bills its own pen — so the
  * executive's premises are paid for too. The settle that reads these is
@@ -29,7 +29,7 @@ const titlesOf = (rel: string): Claim[] => ((yamlAt(rel).requires as { title: Cl
 describe('the Treasury pays Saxonberg\'s electricity', () => {
   it('⭐ the city\'s parcel names the Treasury as payer', () => {
     const city = titlesOf('platform/pack.yaml').find((t) => t.extent === '/world/saxonberg');
-    expect(city?.powerPayer).toBe('/compact/treasury');
+    expect(city?.powerPayer).toBe('/compact/executive/organization/treasury');
   });
 
   it('⭐ every metered Saxonberg premises inherits it — none names a payer of its own', () => {

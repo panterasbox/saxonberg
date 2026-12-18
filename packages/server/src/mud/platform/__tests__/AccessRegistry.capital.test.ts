@@ -1,7 +1,7 @@
 /**
  * The Receivership's title (capital-faucet D9, D10; review question P23): the
  * Receiver-General's seat writes the terms draft and the split rows under
- * `/compact/capital`, and the sub-extent claim wins over its ancestor
+ * `/compact/executive/organization/capital`, and the sub-extent claim wins over its ancestor
  * `/compact` (the executive's) — so a seated Receiver-General's draft is not
  * the Prime Minister's to write. The era's weight (`/compact/eras`) is NOT
  * under the seat: the Receiver-General cannot move how much an era counts.
@@ -27,7 +27,7 @@ import type { Stuff } from "../../lib/stuff/Stuff";
 
 /** The claims the platform pack ships (pack.yaml), longest prefix wins. */
 const CLAIMS: Array<[string, string]> = [
-  ["/compact/capital", "/compact/capital"],
+  ["/compact/executive/organization/capital", "/compact/executive/organization/capital"],
   ["/compact", "/compact/executive/organization/prime-minister"],
 ];
 
@@ -44,7 +44,7 @@ function makeAvatar(playerId: string): Avatar {
 }
 
 function org(path: string) {
-  const office = path === "/compact/capital" ? "receiver-general" : "prime-minister";
+  const office = path === "/compact/executive/organization/capital" ? "receiver-general" : "prime-minister";
   return {
     getName: () => path,
     getPresentation: () => path,
@@ -92,8 +92,8 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-const TERMS = "/compact/capital/terms/alpha";
-const SPLIT = "/compact/capital/splits/twitch";
+const TERMS = "/compact/executive/organization/capital/terms/alpha";
+const SPLIT = "/compact/executive/organization/capital/splits/twitch";
 const ERA = "/compact/eras/alpha";
 
 describe("the Receivership's title (P23)", () => {

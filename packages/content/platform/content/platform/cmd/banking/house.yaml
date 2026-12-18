@@ -95,12 +95,12 @@ subcommands:
       not. Somebody who wants the job themselves does not need you at
       all: `job apply for <position> at <organization>` and `clock on`.
 
-      Name the organization by its path, e.g. `/compact/press`. To
+      Name the organization by its path, e.g. `/compact/executive/organization/press`. To
       appoint yourself, say `me`.
     examples:
-    - cmd: house appoint me to communications-director at /compact/press
+    - cmd: house appoint me to communications-director at /compact/executive/organization/press
       note: Appoint yourself — the Prime Minister's first act on a fresh world
-    - cmd: house appoint alice to communications-director at /compact/press
+    - cmd: house appoint alice to communications-director at /compact/executive/organization/press
       note: Fill the Compact press office's one position
     - cmd: house appoint the roustabout
       note: Sign on whoever is standing here, at the house you run
@@ -154,7 +154,7 @@ subcommands:
     examples:
     - cmd: house dismiss the roustabout
       note: Settle up and let a hand go at the house you run
-    - cmd: house dismiss alice at /compact/press
+    - cmd: house dismiss alice at /compact/executive/organization/press
       note: Name the house when you hold authority over several
     validators:
     - /lib/command/validators/requiresConscious
@@ -194,7 +194,7 @@ subcommands:
     examples:
     - cmd: house applications
       note: What is waiting for me?
-    - cmd: house applications at /compact/constabulary
+    - cmd: house applications at /compact/executive/organization/constabulary
       note: Only the Constabulary's
     args:
     - name: organization

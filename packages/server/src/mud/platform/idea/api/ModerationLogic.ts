@@ -108,7 +108,7 @@ const WEEK = 7 * DAY;
 
 /** The fallbacks when a setting is unseeded or unreadable (the shipped values). */
 const FALLBACK = {
-  realmOrganization: '/compact/constabulary',
+  realmOrganization: '/compact/executive/organization/constabulary',
   conductPath: '/compact/conduct/current',
   holdBackstop: 14 * DAY,
   sentenceOver: DAY,

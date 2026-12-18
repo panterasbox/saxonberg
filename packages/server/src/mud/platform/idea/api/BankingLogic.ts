@@ -824,11 +824,11 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
 /* ─────────── the treasury · the reserve's two rules · the override ─────────── */
 
 /** The Treasury organization — the owner of the state's one account. */
-const TREASURY_PATH = "/compact/treasury";
+const TREASURY_PATH = "/compact/executive/organization/treasury";
 
 /**
  * The treasury's account id — the ONE state account, owned by
- * `/compact/treasury` and custodied at the Central Bank (only an organ of
+ * `/compact/executive/organization/treasury` and custodied at the Central Bank (only an organ of
  * the polity banks at the CB). Opened on first touch, on nothing; the
  * perpetual rule fills it. Economic bootstrap D9.
  */
@@ -2365,7 +2365,7 @@ async function restampCustodiansImpl(): Promise<void> {
       row.bankPath = "";
       dirty = true;
     }
-    // The treasury (the sole state account, `/compact/treasury`'s) banks
+    // The treasury (the sole state account, `/compact/executive/organization/treasury`'s) banks
     // at the CB — stamped so at opening (economic bootstrap D9).
     if (row.owner === TREASURY_PATH) {
       if (row.bank !== Account.CENTRAL_BANK_INSTITUTION) {
@@ -2427,7 +2427,7 @@ async function salesTaxLegs(
 ): Promise<LedgerLeg[]> {
   const tax = salesTaxMinor(taxableMinor);
   if (tax <= 0) return [];
-  // ⭐ To the treasury's real account — `/compact/treasury`'s, at the CB
+  // ⭐ To the treasury's real account — `/compact/executive/organization/treasury`'s, at the CB
   // (economic bootstrap D9) — never a raw string id nobody owns.
   const realmTreasury = await treasuryAccountIdImpl(currency);
   let localAcct: string | null = null;

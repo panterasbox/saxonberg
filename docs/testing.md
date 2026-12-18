@@ -146,7 +146,7 @@ with player verbs.
   every-group mode under any name (nobody sits on every committee — not even the founder).
   **`{committees: ['/world/terminus', '/corpo/goodkin:owner']}`** seats the character on the
   committee over each extent (the managed group's member row, `:owner` for the owner role — what
-  `canMutateZone` asks); an organization-held extent (the executive, `/compact/trade`, a business)
+  `canMutateZone` asks); an organization-held extent (the executive, `/compact/executive/organization/trade`, a business)
   is a 400 naming that its staff hold it. **`{offices: ['minister-of-trade', …]}`** seats the
   character in each office (`CompactApi.assignOfficeForTest`, `@TestOnly`) — one holder per office,
   so the seat MOVES from the founder. A session that stages names what it stages inside; a session

@@ -3,7 +3,7 @@
  * {@link BankingControllerBase}), gated on the Minister of Finance's
  * office (economic bootstrap D9).
  *
- * The Treasury is the state's one account, `/compact/treasury`'s at the
+ * The Treasury is the state's one account, `/compact/executive/organization/treasury`'s at the
  * Central Bank. The perpetual lands in it by rule; the demo tax
  * accumulates in it; and everything fiscal is SPENT from it — the Arrival
  * Note's principal, a business's opening advance, and what the Minister

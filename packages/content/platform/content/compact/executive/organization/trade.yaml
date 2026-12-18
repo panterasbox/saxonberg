@@ -27,6 +27,6 @@ data:
       label: keeping the Ministry of Trade's register
       wageRate: 0
   name: "the Ministry of Trade"
-  feedPath: /compact/trade/feed
+  feedPath: /compact/executive/organization/trade/feed
   publishingPositions:
     - clerk

@@ -244,7 +244,7 @@ class TokenSocket {
 
 /** The Moderators' Guild and the Constabulary — a constable files step 7's case. */
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 
 /** The case number a seat's act gives (`Asked the court for 1 day: case 7.`). */
 function caseOf(text: string): number {

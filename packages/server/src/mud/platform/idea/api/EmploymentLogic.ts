@@ -907,6 +907,47 @@ function organizationLabelImpl(body: Stuff): string {
 }
 
 /**
+ * ⭐ An organization's ADDRESS — its path, or its folder's when its row is
+ * the folder's `organization` row (a firm's `/corpo/<firm>/organization`
+ * is addressed `/corpo/<firm>`; paths W6b, D24). The word a person types
+ * for an organization is a trailing part of its address.
+ */
+function organizationAddress(path: string): string {
+  return path.endsWith('/organization') && path.length > '/organization'.length
+    ? path.slice(0, -'/organization'.length)
+    : path;
+}
+
+/**
+ * ⭐ The word an organization is named by beside `among` (paths W6b, D24):
+ * the shortest trailing part of its address that names it alone among
+ * theirs (`GrammarApi.shortestSuffix`) — `goodkin` for
+ * `/corpo/goodkin/organization`, `press` for the Compact's press office.
+ * A list passes the organizations it lists, which hold every one `at` can
+ * then choose among; {@link organizationPathAmong} takes it back.
+ */
+function organizationWordImpl(path: string, among: readonly string[] = []): string {
+  return GrammarApi.shortestSuffix(organizationAddress(path), [path, ...among].map(organizationAddress));
+}
+
+/**
+ * One of `paths` named by a trailing part of its path OR of its address
+ * (`goodkin`, `goodkin/organization`, the whole path) — `GrammarApi
+ * .pathAmong` both ways, the path first (paths W6b, D24).
+ */
+function organizationPathAmong(typed: string, paths: readonly string[]): NameAnswer<string> {
+  const byPath = GrammarApi.pathAmong(typed, paths);
+  if (byPath.kind !== 'none') return byPath;
+  const addresses = paths.map(organizationAddress);
+  const named = GrammarApi.pathAmong(typed, addresses);
+  if (named.kind === 'none') return { kind: 'none', offered: [...paths] };
+  const back = (address: string): string => paths[addresses.indexOf(address)]!;
+  if (named.kind === 'one') return { kind: 'one', one: back(named.one) };
+  const tie = named.tie.map(back);
+  return { kind: 'tie', tie, titles: tie };
+}
+
+/**
  * A live organization by label or path — the *whose record?* read behind
  * `chronicle` and `competence`, and the one place that enumerates the
  * organization population.
@@ -927,10 +968,18 @@ function findOrganizationImpl(asked: string): Stuff | null {
   const candidates = [...StuffApi.findByMixin('OrganizationMixin')].sort((a, b) =>
     (a.getIdentityPath() ?? '').localeCompare(b.getIdentityPath() ?? ''),
   );
+  // ⭐ A trailing part of a path (`goodkin/organization`, `executive/organization/press`)
+  // names by the path rule, both ways (D24); a single word is a key or a name.
+  if (asked.includes('/') && !asked.trim().startsWith('/')) {
+    const paths = candidates.map((org) => org.getIdentityPath() ?? '').filter((p) => p !== '');
+    const named = organizationPathAmong(asked.trim(), paths);
+    const path = named.kind === 'one' ? named.one : named.kind === 'tie' ? named.tie[0]! : null;
+    return path === null ? null : (candidates.find((org) => org.getIdentityPath() === path) ?? null);
+  }
   const answer = GrammarApi.nameAmong(
     asked,
     candidates.map((org) => {
-      const key = (org.getIdentityPath() ?? '').split('/').pop() ?? '';
+      const key = organizationAddress(org.getIdentityPath() ?? '').split('/').pop() ?? '';
       const label = organizationLabelImpl(org);
       return { value: org, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
     }),
@@ -2648,7 +2697,7 @@ export class EmploymentLogic extends ApiLogic {
       [...new Set(paths)].map((path) => {
         const body = StuffApi.findByTemplatePath(path);
         const label = body ? organizationLabelImpl(body) : (path.split('/').pop() ?? path);
-        const key = path.split('/').pop() ?? '';
+        const key = organizationAddress(path).split('/').pop() ?? '';
         return { value: path, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
       }),
     );
@@ -3814,8 +3863,8 @@ export class EmploymentLogic extends ApiLogic {
           jobs: jobsInWords(jobs, false),
           n: hire.data.n,
           // ⭐ The word `house application … at` takes (owner ruling 4): the
-          // organization's row key, the leaf of its path.
-          at: hire.organization.slice(hire.organization.lastIndexOf('/') + 1),
+          // shortest trailing part of its address that names it (D24).
+          at: organizationWordImpl(hire.organization),
         });
         if (worded !== null) MessageApi.scene(stuff).topic(worded.topic).toSelf(worded.line).send();
         await amendHire(hire.path, (fresh) => {
@@ -4038,7 +4087,8 @@ export class EmploymentLogic extends ApiLogic {
     }
     // Several organizations: each row says whose number it is.
     if (new Set(out.map((a) => a.organization)).size > 1) {
-      for (const a of out) a.at = a.organization.slice(a.organization.lastIndexOf('/') + 1);
+      const listed = out.map((a) => a.organization);
+      for (const a of out) a.at = organizationWordImpl(a.organization, listed);
     }
     return out;
   }
@@ -4066,7 +4116,7 @@ export class EmploymentLogic extends ApiLogic {
     let organizations = [...new Set(mine.map((r) => r.hire.organization))].sort();
     const word = (at ?? '').trim();
     if (word !== '') {
-      let named = GrammarApi.pathAmong(word, organizations);
+      let named = organizationPathAmong(word, organizations);
       if (named.kind === 'none' && !word.startsWith('/')) named = EmploymentApi.organizationNamed(word, organizations);
       if (named.kind === 'none') return { ok: false, reason: 'hiring-no-such-house', facts: { what: word, n: typed } };
       organizations = named.kind === 'one' ? [named.one] : [...named.tie];

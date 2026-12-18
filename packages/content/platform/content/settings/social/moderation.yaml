@@ -9,7 +9,7 @@ settings:
   # The realm's enforcer (D5): the organization whose seats reach
   # everywhere. Named TO it here, never declared by a row.
   - key: moderation.realmOrganization
-    value: /compact/constabulary
+    value: /compact/executive/organization/constabulary
   # The conduct code, read by path.
   - key: moderation.conductPath
     value: /compact/conduct/current

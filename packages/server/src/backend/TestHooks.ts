@@ -273,7 +273,7 @@ export class TestHooks {
    *   committee over each extent (the group `committeeOf` names), as a
    *   member — and with `:owner` also the holder of the pen at the group's
    *   own path (what `canMutateZone` asks; paths D5). An extent held by an ORGANIZATION (the executive,
-   *   `/compact/trade`, a business) is refused, naming that its staff and
+   *   `/compact/executive/organization/trade`, a business) is refused, naming that its staff and
    *   appointing authority hold it: seat the office instead.
    * - `offices: ['minister-of-trade', …]` seats the character in each
    *   office (`CompactApi.assignOfficeForTest`, `@TestOnly`). One holder

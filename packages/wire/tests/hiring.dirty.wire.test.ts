@@ -83,7 +83,7 @@ const GUILD_ASKS = [
   'Are you 18 or over? (yes/no)',
   'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
 ] as const;
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 /**
  * ⭐ The staged waged seat (standing W4, D42): the testbed newsroom's
  * `crier`, 1z a game-hour, members of the Criers' Guild only — the shape the

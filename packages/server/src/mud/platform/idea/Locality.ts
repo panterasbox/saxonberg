@@ -59,7 +59,7 @@ const DAY_SECONDS = 86_400;
  * when a locality declares no treasury of its own. Matches
  * `BankingLogic.TREASURY_PATH`; the kernel names it by string, never imports.
  */
-const TREASURY_OWNER_PATH = '/compact/treasury';
+const TREASURY_OWNER_PATH = '/compact/executive/organization/treasury';
 
 /**
  * ⭐⭐ **What keeps a town's streets lit.** One supply in one place — see

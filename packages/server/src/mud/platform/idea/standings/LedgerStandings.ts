@@ -47,7 +47,7 @@ interface FadingSum {
 export interface Pledge {
   /** The pledge line's number. */
   n: number;
-  /** The body that pledged it (`/compact/executive`, a seat's organization). */
+  /** The body that pledged it: a seat's organization, or a branch (`/compact/executive` — the executive pledges B.3's merit award, paths D23). */
   body: string;
   holder: string;
   /** Centi-units promised. */

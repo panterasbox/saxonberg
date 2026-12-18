@@ -27,4 +27,4 @@ requires:
     # subject can edit it is worthless the moment anybody sells anything
     # on the strength of it. Real herdbooks are kept by breed societies
     # for exactly this reason, and have been since 1822.
-    - { extent: /trade/ranching, holder: { organization: /compact/trade } }
+    - { extent: /trade/ranching, holder: { organization: /compact/executive/organization/trade } }

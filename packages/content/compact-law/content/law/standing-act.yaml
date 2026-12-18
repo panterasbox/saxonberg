@@ -220,7 +220,7 @@ articles:
           of these bodies, once the resolution stands, at most {cap} a week.
           A resolution under a hold is pledged by the seat's organization
           until the hold or its case is final.
-        award: { trigger: report-resolved, chamber: make, amount: 20, cap: 400, bodies: [/compact/constabulary, /compact/legislature/organization/sergeant-at-arms] }
+        award: { trigger: report-resolved, chamber: make, amount: 20, cap: 400, bodies: [/compact/executive/organization/constabulary, /compact/legislature/organization/sergeant-at-arms] }
         enforcement: wall
         deliberation: [moderation-slate § 25a′ — the state pays attention, never severity]
       - id: B.2

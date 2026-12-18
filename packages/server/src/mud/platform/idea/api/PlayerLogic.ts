@@ -39,7 +39,7 @@ import type { Containable } from '../../../lib/spatial/Containable';
 import { AccessApi } from '../../../api/access';
 
 /** The state's own organization — where an estate passes with nobody to pass it to. */
-const TREASURY_PATH = '/compact/treasury';
+const TREASURY_PATH = '/compact/executive/organization/treasury';
 const ESTATE_TOPIC = 'act.deed';
 
 /**

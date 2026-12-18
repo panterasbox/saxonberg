@@ -26,6 +26,6 @@ data:
       wageRate: 0
   name: "the Compact"
   visibility: public
-  feedPath: /compact/press/feed
+  feedPath: /compact/executive/organization/press/feed
   publishingPositions:
     - communications-director

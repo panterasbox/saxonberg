@@ -1958,7 +1958,7 @@ function channelHosts(service: Service, handle: string): Array<Stuff & Broadcast
 }
 
 /** Where each platform's split row is read — the Receivership's (capital-faucet D5). */
-const SPLITS_ROOT = '/compact/capital/splits';
+const SPLITS_ROOT = '/compact/executive/organization/capital/splits';
 
 /** A service's split row, parsed, or null (a malformed row warns). */
 async function readSplit(service: string): Promise<CapitalSplit | null> {

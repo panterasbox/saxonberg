@@ -8,7 +8,7 @@
 # ⚠ Title: held by the Prime Minister's office FOR the courts. The slate
 # names the courts (by their clerk) as the pen, and no organization exists
 # through which the Clerk of the Courts' seat could hold title (the
-# Archive's `/compact/archive` is that shape for the Archivist) — a product
+# Archive's `/compact/executive/organization/archive` is that shape for the Archivist) — a product
 # gap, reported, not invented here.
 extends: /world/saxonberg/place/kind/limestone-hall
 data:

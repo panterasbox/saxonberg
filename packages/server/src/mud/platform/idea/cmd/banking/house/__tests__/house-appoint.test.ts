@@ -45,7 +45,7 @@ class OrganizationEntity extends OrganizationRow {
   static _mixinName = 'OrganizationEntity';
 }
 
-const ORG = '/compact/press';
+const ORG = '/compact/executive/organization/press';
 const HOLDER = '/platform/agent/Avatar/dave';
 const APPOINTEE = '/platform/agent/Avatar/alice';
 const POSITION = 'communications-director';

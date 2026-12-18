@@ -23,7 +23,7 @@ import type { CommandContext, CommandModel } from '../../../../../../api/command
 import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { WorldClockApi } from '../../../../../../api/worldclock';
 
-const PUBLISHER = '/compact/press';
+const PUBLISHER = '/compact/executive/organization/press';
 
 interface ReleaseModel extends CommandModel {
   headline?: string;

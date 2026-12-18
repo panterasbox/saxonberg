@@ -33,7 +33,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import type { Employed } from '../../employment/Employed';
 import { installKeptFake } from '../../document/__tests__/kept-fake';
 
-const PRESS = '/compact/press';
+const PRESS = '/compact/executive/organization/press';
 const GROUP_REF = '/test/groups/core';
 const DIRECTOR = 'communications-director';
 const CLERK = 'filing-clerk';
@@ -55,7 +55,7 @@ function makePressOffice(): OrganizationEntity {
   ];
   org.realm = 'ooc';
   org.visibility = 'public';
-  org.feedPath = '/compact/press/feed';
+  org.feedPath = '/compact/executive/organization/press/feed';
   org.publishingPositions = [DIRECTOR];
   return org;
 }
@@ -191,7 +191,7 @@ describe('PublisherMixin', () => {
     const org = makePressOffice();
     expect(org.getRealm()).toBe('ooc');
     expect(org.getVisibility()).toBe('public');
-    expect(org.getFeedPath()).toBe('/compact/press/feed');
+    expect(org.getFeedPath()).toBe('/compact/executive/organization/press/feed');
     expect(org.getPublishingPositions()).toEqual([DIRECTOR]);
   });
 

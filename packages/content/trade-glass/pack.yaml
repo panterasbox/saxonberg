@@ -22,4 +22,4 @@ requires:
   # held by the Ministry of Trade — a seat, never a committee. A specific
   # glasshouse sits in the world under a locality's committee.
   title:
-    - { extent: /trade/glass, holder: { organization: /compact/trade } }
+    - { extent: /trade/glass, holder: { organization: /compact/executive/organization/trade } }

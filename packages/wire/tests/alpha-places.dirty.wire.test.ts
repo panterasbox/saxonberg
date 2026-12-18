@@ -128,7 +128,7 @@ const BAR = '/world/lounge/place/bar';
 /** The houses a step appoints into. */
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 /** The studio is headed by its owner's account, named by his Twitch login (archive D52). */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 

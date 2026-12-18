@@ -13,7 +13,7 @@ settings:
   # Banking — the DEMO sales-tax rate (a fraction of a purchase remitted to
   # the treasury's account via the remittance-split seam). Authored and
   # INERT: recorded + instrumented, not governed. Live taxation is the
-  # cooperative build. The treasury (`/compact/treasury`'s account at the
+  # cooperative build. The treasury (`/compact/executive/organization/treasury`'s account at the
   # CB) accumulates it beside the perpetual; the Minister of Finance
   # appropriates from it.
   - key: banking.salesTaxRate

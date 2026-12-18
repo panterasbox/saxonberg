@@ -157,7 +157,7 @@ export default class JobApplyController extends JobControllerBase<ApplyModel> {
 
     // ⭐ Bare, it is the opening going where you stand — as shipped. Named
     // (a seat, a house), it may also be a seat that hires from a guild
-    // anywhere (`job apply for constable at /compact/constabulary`), which
+    // anywhere (`job apply for constable at /compact/executive/organization/constabulary`), which
     // points to the guild.
     const here = await EmploymentApi.noticesAt(context.location ?? null);
     let openings: Opening[] =

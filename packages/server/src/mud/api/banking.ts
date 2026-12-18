@@ -307,7 +307,7 @@ export class BankingApi {
   }
 
   /**
-   * The treasury's account id — the ONE state account, `/compact/treasury`'s,
+   * The treasury's account id — the ONE state account, `/compact/executive/organization/treasury`'s,
    * custodied at the Central Bank; opened on first touch (economic
    * bootstrap D9).
    */

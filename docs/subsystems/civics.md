@@ -266,7 +266,7 @@ correct accounting name for public lighting — and it already refuses
 when short.
 
 ⚠⚠ **One treasury per currency, none per locality.** `TREASURY_PATH` is
-`/compact/treasury` and no Locality holds an account, so v1 reads as
+`/compact/executive/organization/treasury` and no Locality holds an account, so v1 reads as
 *"the realm appropriates for Terminus's lamps"* rather than *"Terminus
 pays its own bill"*. The town's **preference** is the extent's, as
 designed; the **money** is the realm's until a locality treasury exists.

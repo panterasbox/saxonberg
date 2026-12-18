@@ -63,7 +63,7 @@ declareFile({
 /** The jury is account tenure (archive D14): the founder is aged to be the oldest account. */
 const JUROR_AGE_S = 10 * 365 * 86_400;
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 
 const squash = (t: string): string =>
   plain(t)

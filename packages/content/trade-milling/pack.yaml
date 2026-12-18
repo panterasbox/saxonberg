@@ -17,4 +17,4 @@ requires:
   # held by the Ministry of Trade — a seat, never a committee. Its
   # premises, if any, sit in the world under a locality's committee.
   title:
-    - { extent: /trade/milling, holder: { organization: /compact/trade } }
+    - { extent: /trade/milling, holder: { organization: /compact/executive/organization/trade } }

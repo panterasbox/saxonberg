@@ -153,7 +153,7 @@ describe("Coming up (W8 C5)", () => {
 function release(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
   return {
     releaseId: "r1",
-    publisher: "/compact/executive",
+    publisher: "/compact/executive/organization/prime-minister",
     publisherLabel: "the Office of the Prime Minister",
     realm: "ooc",
     kind: "notice",

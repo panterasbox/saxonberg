@@ -1224,7 +1224,7 @@ function originOfPoster(poster: Stuff): string {
 /** Game-seconds in a game-year (the calendar's own year). */
 const GAME_YEAR_S = EARTH_LIKE.yearLengthDays * EARTH_LIKE.dayLengthSeconds;
 /** The Treasury organization — the Note's counterparty, the standing facility's lender. */
-const TREASURY_PATH = "/compact/treasury";
+const TREASURY_PATH = "/compact/executive/organization/treasury";
 /** The papers directory every instrument files under. */
 const PAPERS_DIR = "papers";
 

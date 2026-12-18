@@ -13,4 +13,4 @@ description: >-
   rows.
 requires:
   title:
-    - { extent: /trade/diving, holder: { organization: /compact/trade } }
+    - { extent: /trade/diving, holder: { organization: /compact/executive/organization/trade } }

@@ -21,7 +21,7 @@ import type { PublicReleaseRow } from "@saxonberg/types";
 function row(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
   return {
     releaseId: "r1",
-    publisher: "/compact/press",
+    publisher: "/compact/executive/organization/press",
     publisherLabel: "the Compact",
     realm: "ooc",
     kind: "notice",

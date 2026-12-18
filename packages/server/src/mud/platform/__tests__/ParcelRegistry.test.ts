@@ -764,7 +764,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     seedParcel({
       extent: "/world/saxonberg",
       owner: { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" },
-      powerPayer: "/compact/treasury",
+      powerPayer: "/compact/executive/organization/treasury",
     });
     seedParcel({
       extent: "/world/saxonberg/post/place/post",
@@ -782,7 +782,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     await boot();
 
     const post = ParcelApi.powerOf("/world/saxonberg/post/place/post");
-    expect(post.payer).toBe("/compact/treasury");
+    expect(post.payer).toBe("/compact/executive/organization/treasury");
     expect(post.premises).toBe("/world/saxonberg/post/place/post"); // a payer makes no premises
     expect(ParcelApi.powerOf("/world/market-street/shop").payer).toBeNull();
   });

@@ -16,4 +16,4 @@ requires:
   # The mechanism is the trade's; the silk houses are the realm's. Held by
   # the Ministry of Trade, like every other placeless trade.
   title:
-    - { extent: /trade/sericulture, holder: { organization: /compact/trade } }
+    - { extent: /trade/sericulture, holder: { organization: /compact/executive/organization/trade } }

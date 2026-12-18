@@ -82,8 +82,8 @@ import { installKeptFake } from '../../lib/document/__tests__/kept-fake';
 
 /* ── the box ─────────────────────────────────────────────────────── */
 
-const PRESS = '/compact/press';
-const PRESS_FEED = '/compact/press/feed';
+const PRESS = '/compact/executive/organization/press';
+const PRESS_FEED = '/compact/executive/organization/press/feed';
 const DIRECTOR = 'communications-director';
 const CORE_GROUP = '/test/groups/compact-holders';
 const FOUNDER_EMAIL = 'founder@example.com';

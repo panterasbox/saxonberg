@@ -28,6 +28,6 @@ data:
       label: keeping the Treasury's book
       wageRate: 0
   name: "the Treasury"
-  feedPath: /compact/treasury/feed
+  feedPath: /compact/executive/organization/treasury/feed
   publishingPositions:
     - clerk

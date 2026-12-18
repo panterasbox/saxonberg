@@ -60,6 +60,8 @@ import {
   PLAZA,
   SERVER_URL,
   forceDocument,
+  stageStanding,
+  advanceWorldClock,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
@@ -322,7 +324,7 @@ async function guildCount(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
+suite('paths — the blocking drive (steps 1–25b, 17a–b)', () => {
   beforeAll(async () => {
     for (const who of ['alice', 'bob', 'carol', 'wren', 'pat', 'dana']) handles[who] = uniqueHandle(`paths-${who}`);
     alice = await Session.open(handles.alice!, { startLocation: PLAZA });
@@ -779,25 +781,43 @@ suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
     record.push(`24 green: "${r.text}"`);
   }, 120_000);
 
-  it("step 25 [staged] — a Capital House Speaker seated by her house's record: `office list` and `chamber` show the Speaker", async () => {
-    // ⚠ Substitution: run to its seating, the Capital House's closing count stayed at
-    // "support 1% · not carried" over the world's capital (the floor drive's own
-    // staging carries only in its world), so the SEATING is staged with the wizard
-    // tool, as the Guild Master's is: the house's election record, seated — which
-    // is all a Speaker's office now reads (paths D9). The crawl's elected line is
-    // `seatElected`'s, proved at the unit (FloorBodies.fixture).
-    await forceDocument('/compact/legislature/elections/capital/1', 'election', {
-      house: 'capital',
-      n: 1,
-      events: [{ kind: 'seated', subject: `${AVATAR}${alice.playerId}`, atS: 0, vote: 0 }],
-      wipedWithAccounts: true,
-    });
-    const offices = await say(carol, 'office list');
-    expect(offices.text.toLowerCase(), offices.text).toMatch(new RegExp(`speaker of the capital house \\[legislative/constituted\\] — ${handles.alice!.toLowerCase()}`));
-    const chamber = await say(carol, 'chamber');
-    expect(chamber.text.toLowerCase(), chamber.text).toMatch(new RegExp(`the capital house — speaker: ${handles.alice!.toLowerCase()}`));
-    record.push(`25 green (seat staged): office "${offices.text.slice(0, 200)}" · chamber "${chamber.text.slice(0, 160)}"`);
-  }, 300_000);
+  it("step 25 [staged] — a Capital House Speaker elected to her seating: `office list` and `chamber` show the Speaker; the crawl carries the elected line", async () => {
+    // ⭐ The floor's windows, shortened for the drive (an hour stands for each), as the
+    // floor drive's SHORT list does. Standing ramps each holder's weight over
+    // `conviction.buildPeriodSeconds` (Standing Act S.4: 7 days) — left at the law's
+    // value, the closing count stays at 1%. A law-set dial: `config` refuses it.
+    for (const [key, value] of [
+      ['conviction.buildPeriodSeconds', 3600],
+      ['legislature.certifyWindowSeconds', 3600],
+      ['legislature.speakerVoteSeconds', 3600],
+    ] as const) expectOk(await pat.cmd(`testharness setting ${key} ${value}`));
+    await stageStanding(handles.alice!, 'capital', 900);
+    await stageStanding(handles.carol!, 'capital', 600);
+    try {
+      const stood = await say(alice, 'election stand capital "Steady hands."');
+      expect(stood.text, stood.text).toContain('You stand for Speaker of the Capital House.');
+      for (const s of [alice, carol]) {
+        const r = await say(s, 'election close capital');
+        expect(r.text, r.text).toContain('You support closing nominations for Speaker of the Capital House.');
+      }
+      await advanceWorldClock('40 minutes');
+      await advanceWorldClock('1 hour');
+      const open = await say(carol, 'election capital');
+      expect(open.text, open.text).toMatch(/Speaker of the Capital House — nominations closed \d+ [A-Z][a-z]+\. The vote is open until/);
+      for (const s of [alice, carol]) expect((await say(s, `election vote capital ${handles.alice}`)).text).toContain('Your ballot: 1.');
+      await advanceWorldClock('70 minutes');
+      const elected = await say(carol, 'election capital');
+      expect(elected.text.toLowerCase(), elected.text).toMatch(new RegExp(`speaker of the capital house — ${handles.alice!.toLowerCase()}, seated`));
+      const offices = await say(carol, 'office list');
+      expect(offices.text.toLowerCase(), offices.text).toMatch(new RegExp(`speaker of the capital house \\[legislative/constituted\\] — ${handles.alice!.toLowerCase()}`));
+      const chamber = await say(carol, 'chamber');
+      expect(chamber.text.toLowerCase(), chamber.text).toMatch(new RegExp(`the capital house — speaker: ${handles.alice!.toLowerCase()}`));
+      const line = await overlay!.officeLine(/elected .+ as its Speaker\.$/);
+      record.push(`25 green (elected): "${elected.text.slice(0, 160)}" · office "${offices.text.slice(0, 160)}" · chamber "${chamber.text.slice(0, 120)}" · crawl "${line}"`);
+    } finally {
+      for (const h of [handles.alice!, handles.carol!]) await stageStanding(h, 'capital', null).catch(() => undefined);
+    }
+  }, 600_000);
 
   it("step 25a [instant · player] — the Ministry of Engineering: vacant, the PM's to seat; it holds /lib and the maintainer roll; Dana's edit refused, Pat's saved; seated, Dana saves — and is no archwizard", async () => {
     const offices = await say(carol, 'office list');
@@ -828,5 +848,55 @@ suite('paths — the blocking drive (steps 1–25a, 17a–b)', () => {
       `25a green: "${offices.text.slice(0, 120)}…" · Dana refused ${refused.status} "${refused.text.slice(0, 200)}" · Pat saved · roll ${JSON.stringify(roll.data.roll)} · "${seated.text}" · Dana saved · wizard grant refused "${grant.text}"`,
     );
   }, 180_000);
+
+  // ── W6b — the executive's organizations ────────────────────────────────────
+
+  it("step 25b [instant · player] — the six executive organizations answer under /compact/executive/organization/, nothing at the old flat paths; an appropriation, a release and a mute still work", async () => {
+    // ⚠ No verb shows a path's holder (W6): the row is read where it now is, and the flat path reads nothing.
+    const SIX: ReadonlyArray<[string, string]> = [
+      ['trade', 'the Ministry of Trade'],
+      ['treasury', 'the Treasury'],
+      ['capital', 'the Receivership'],
+      ['archive', 'the Archive'],
+      ['press', 'the Compact'],
+      ['constabulary', 'the Constabulary'],
+    ];
+    const ORG = '/compact/executive/organization';
+    const seen: string[] = [];
+    for (const [key, name] of SIX) {
+      const row = await read(pat, 'content', `${ORG}/${key}`);
+      expect(row.status, `${key}: ${row.text.slice(0, 300)}`).toBe(200);
+      expect(row.text, row.text.slice(0, 300)).toContain(name);
+      const flat = await read(pat, 'content', `/compact/${key}`);
+      expect(flat.status, `/compact/${key}: ${flat.text.slice(0, 300)}`).not.toBe(200);
+      seen.push(`${key} ${row.status}/${flat.status}`);
+    }
+    // The Treasury appropriates (the Prime Minister carries the vacant Minister of Finance's duties).
+    const appropriated = await say(pat, 'treasury appropriate 10 to /world/lounge/idea/business');
+    expect(reasonOf(appropriated.r), appropriated.text).toBeNull();
+    expect(appropriated.text, appropriated.text).toMatch(/The Treasury appropriates 10 zorkmids/);
+    // The press office releases, by its word and by its path.
+    const appointed = await say(pat, 'house appoint me to communications-director at press');
+    expect(reasonOf(appointed.r), appointed.text).toBeNull();
+    const released = await say(pat, `press post "The paths drive, 25b" --as ${ORG}/press --kind notice`);
+    expect(reasonOf(released.r), released.text).toBeNull();
+    // A constable (Alice, on the guild's roll since 17a) mutes Carol.
+    const sworn = await say(pat, `house appoint ${handles.alice} to constable at constabulary`);
+    expect(reasonOf(sworn.r), sworn.text).toBeNull();
+    const muted = await say(alice, `mod mute ${handles.carol} --in help --for 1h --rule 2`, 1_000);
+    expect(reasonOf(muted.r), muted.text).toBeNull();
+    expect(muted.text, muted.text).toMatch(/muted/);
+    // ⭐ D24: an organization's word is the shortest trailing part of its address — a firm's is its folder.
+    await say(pat, 'house applications at /corpo/veshko/organization'); // stands the firm up (load on use)
+    const words: string[] = [];
+    for (const word of ['veshko', 'veshko/organization', 'executive/organization/press', 'constabulary']) {
+      const r = await say(pat, `house applications at ${word}`);
+      expect(r.text, `${word}: ${r.text}`).not.toContain('There is no house called');
+      words.push(`${word} → "${r.text.slice(0, 60)}"`);
+    }
+    record.push(
+      `25b green: ${seen.join(' · ')} · "${appropriated.text.slice(0, 120)}" · "${released.text.slice(0, 120)}" · "${muted.text.slice(0, 160)}" · ${words.join(' · ')}`,
+    );
+  }, 300_000);
 
 });

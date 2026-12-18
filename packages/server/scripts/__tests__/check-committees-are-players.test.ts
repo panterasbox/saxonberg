@@ -48,7 +48,7 @@ describe('check-committees-are-players', () => {
           groups: [{ name: 'g', members: [{ id: '/platform/agent/Avatar/alice' }] }],
           title: [
             { extent: '/test/x', holder: { group: 'g' } },
-            { extent: '/test/trade', holder: { organization: '/compact/trade' } },
+            { extent: '/test/trade', holder: { organization: '/compact/executive/organization/trade' } },
           ],
         },
       },

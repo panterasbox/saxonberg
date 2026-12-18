@@ -192,7 +192,7 @@ beforeAll(async () => {
   }, 60_000);
   // ⭐ The receiving channels (F4): the Receiver-General names the host's.
   for (const [service, channel] of [['twitch', hostLogin], ['kick', hostLogin], ['youtube', hostYoutube.toLowerCase()]] as const) {
-    await forceDocument(`/compact/capital/splits/${service}`, 'capital-split', splitRow(service, channel));
+    await forceDocument(`/compact/executive/organization/capital/splits/${service}`, 'capital-split', splitRow(service, channel));
   }
   fanHandle = uniqueHandle('cf-fan');
   fanLogin = `cffan${RUN}`;
@@ -351,7 +351,7 @@ suite('capital faucet — the blocking drive', () => {
       era: 'alpha',
       sections: [{ heading: 'How standing is calculated', text: 'Each net US dollar earns 2 units of capital standing.' }],
     };
-    await forceDocument('/compact/capital/terms/alpha', 'capital-terms', draft);
+    await forceDocument('/compact/executive/organization/capital/terms/alpha', 'capital-terms', draft);
     expect(await said(founder, 'standing post fund')).toMatch(/^Posted: the alpha capital terms, version 2, in effect from \d\d:\d\d — 2 units per net US dollar\./);
     const before = await said(fan, 'standing --ledger');
     await twitchSupport('cheer', { id: linkedId(fanHandle), login: fanLogin }, { bits: 100 });

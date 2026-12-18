@@ -54,9 +54,9 @@ requires:
     # executive: no organization exists through which the Clerk of the
     # Courts' seat could hold title (a gap, reported).
     - { extent: /world/saxonberg/courthouse/place/courthouse, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
-    - { extent: /world/saxonberg/watch-house/place/watch-house, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
-    - { extent: /world/saxonberg/watch-house/place/constables-room, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
-    - { extent: /world/saxonberg/archive/place/archive, parentParcel: /world/saxonberg, holder: { organization: /compact/archive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/watch-house/place/watch-house, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/watch-house/place/constables-room, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/archive/place/archive, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/archive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     # ⭐ The Moderators' Guild (floor bodies D148, owner G-B1): its own root,
     # `/guild/moderators`, held by the guild's organization row at the same
     # path — its government is the `body` document there. Members-only

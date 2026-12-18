@@ -130,7 +130,7 @@ articles:
       - id: S.5
         text: The Minister of Trade holds the trades' and the commons' extents.
         enforcement: wall
-        deliberation: [/compact/trade (governance.md § Three more seats)]
+        deliberation: [/compact/executive/organization/trade (governance.md § Three more seats)]
       - id: S.6
         text: The Registrar of Corporations holds each corporation's committee.
         enforcement: wall

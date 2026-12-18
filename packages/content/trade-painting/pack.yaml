@@ -15,4 +15,4 @@ description: >-
 requires:
   # A trade is placeless: its mechanism is held by the Ministry of Trade.
   title:
-    - { extent: /trade/painting, holder: { organization: /compact/trade } }
+    - { extent: /trade/painting, holder: { organization: /compact/executive/organization/trade } }

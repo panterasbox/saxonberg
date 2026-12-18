@@ -74,7 +74,7 @@ const STANDINGS_PATH = '/platform/idea/standings/LedgerStandings';
 /** Where each era's weight is read (capital-faucet D9). */
 const ERA_ROOT = '/compact/eras';
 /** The terms draft the Receiver-General posts (D8). */
-const TERMS_PATH = '/compact/capital/terms/alpha';
+const TERMS_PATH = '/compact/executive/organization/capital/terms/alpha';
 
 /**
  * The fold the logic last read from the standings singleton, and which

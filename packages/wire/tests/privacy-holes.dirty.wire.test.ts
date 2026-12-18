@@ -107,7 +107,7 @@ declareFile({
 
 /** The guild a constable is admitted to before the Constabulary appoints them. */
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 /** A governed eval runs inside a parcel its giver's committee holds. */
 const PARCEL = `--parcel ${TESTBED}`;
 /** The testbed hall's papers — a business's own branch, public until its holder says otherwise. */

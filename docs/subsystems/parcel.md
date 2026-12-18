@@ -536,7 +536,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   `/studio`, `/home`, `/world`, all held by its maintainers, the
   executive organization `/compact/executive/organization/prime-minister`; `/ops` the same (the pens
   outside the game, read only by their seat — [access.md § `/ops`](./access.md)),
-  with `/ops/archive/share-archivist` for the organization `/compact/archive`,
+  with `/ops/archive/share-archivist` for the organization `/compact/executive/organization/archive`,
   whose appointing authority is the Archivist's office; and `/wiki` for
   the `wiki-editors` group.
 - **`panterasbox-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`

@@ -113,7 +113,7 @@ declareFile({
 
 /** The guild a constable is admitted to before the Constabulary appoints them (hiring W4). */
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 
 /**
  * Plain, one-spaced text, as a player reads it. ⚠ The court's rows write a

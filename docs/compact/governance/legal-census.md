@@ -67,7 +67,7 @@ schedule any more (VIII.2), so "amendable by nobody" is gone either way.
 
 ## B. Moderation (→ Moderation Act)
 
-1. Only a seat whose position carries a moderation grant may moderate: the High Constable ex officio and up to 5 constables; only Moderators' Guild members may be appointed constable (admission is reviewed). ⚖ — `ModerationLogic.coveringGrant`; `C/compact/constabulary.yaml` (`headcount: 5`, `hiring: members`)
+1. Only a seat whose position carries a moderation grant may moderate: the High Constable ex officio and up to 5 constables; only Moderators' Guild members may be appointed constable (admission is reviewed). ⚖ — `ModerationLogic.coveringGrant`; `C/compact/executive/organization/constabulary.yaml` (`headcount: 5`, `hiring: members`)
 2. The Constabulary's grant reaches the realm because a setting names it the realm organization; any other grant reaches only titled land. — `moderation.realmOrganization`
 3. Only the jury pool (today the founder alone) may enter a sentence (permanent, account or network level). ⚖ — `ModerationLogic.mayJudge` → `inJuryPool`
 4. Every act by a non-judge is a hold, clamped to the backstop (14d); for the pool, acts over `sentenceOver` (1d), account/network, or permanent are sentences. ⚖ — `classify`; `moderation.holdBackstop`, `moderation.sentenceOver`

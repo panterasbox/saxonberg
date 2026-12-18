@@ -39,7 +39,7 @@ requires:
     # The commons — held by the Ministry of Trade (economic bootstrap D7):
     # the torches and chests are the physics of things, a seat's and never
     # a committee's. The object packs claim their own branches under it.
-    - { extent: /stuff, holder: { organization: /compact/trade } }
+    - { extent: /stuff, holder: { organization: /compact/executive/organization/trade } }
     - { extent: /blueprints }      # publishBlueprint's mint branch — publishing a curated blueprint is a platform act
     - { extent: /compact }         # the publications namespace
     - { extent: /studio }          # the sandbox's group-cell namespace
@@ -49,9 +49,9 @@ requires:
     # COMPACT (economic bootstrap D5). Declared, held by the executive by
     # default like every other unheld claim, and empty until then.
     # ⭐ The Treasury pays the capital's electricity (the owner, 2026-12-12):
-    # every premises under this parcel is billed to `/compact/treasury`
+    # every premises under this parcel is billed to `/compact/executive/organization/treasury`
     # (`powerPayer`, inherited down the walk — energy.md § who pays).
-    - { extent: /world/saxonberg, powerPayer: /compact/treasury }
+    - { extent: /world/saxonberg, powerPayer: /compact/executive/organization/treasury }
     - { extent: /wiki, holder: { group: /platform/groups/wiki-editors } }   # kept — the same holder as before
     # /ops — the platform's operations: every pen outside the game (an
     # account, a key, a bucket) as a titled document, held by the Prime
@@ -60,7 +60,7 @@ requires:
     - { extent: /ops }
     # The Archivist's half of the archive key — the Archive's, so it
     # follows the Archivist's seat with no write (archive D17, D32).
-    - { extent: /ops/archive/share-archivist, holder: { organization: /compact/archive } }
+    - { extent: /ops/archive/share-archivist, holder: { organization: /compact/executive/organization/archive } }
     # ⭐ The platform's code — the Ministry of Engineering's (Offices Act
     # S.9; executive-slate Part 9): one holder for `/lib` and `/api`, which
     # nobody held before, and the repository's maintainer roll. Title says
@@ -84,8 +84,8 @@ requires:
     # The alpha capital terms, the platforms' split rows and the stream's
     # receiving accounts — the Receivership's, so they follow the
     # Receiver-General's seat (capital-faucet D10).
-    - { extent: /compact/capital, holder: { organization: /compact/capital } }
-    - { extent: /ops/capital, holder: { organization: /compact/capital } }
+    - { extent: /compact/executive/organization/capital, holder: { organization: /compact/executive/organization/capital } }
+    - { extent: /ops/capital, holder: { organization: /compact/executive/organization/capital } }
 
 # Eager at boot — the union of every applied pack's list is what
 # BootstrapManager runs. `sync-read`: something resolves it synchronously;

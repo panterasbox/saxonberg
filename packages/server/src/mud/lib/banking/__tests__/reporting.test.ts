@@ -124,7 +124,7 @@ describe("Demo sales tax", () => {
     const patron = await patronWith(1000);
 
     const receipt = await asOwner(patron, () => BankingApi.settle(saleOf(100, barAcct), { kind: "any" }));
-    // ⭐ The treasury is `/compact/treasury`'s REAL account at the CB
+    // ⭐ The treasury is `/compact/executive/organization/treasury`'s REAL account at the CB
     // (economic bootstrap D9), never a raw string id nobody owns.
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
     expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(8); // floor(100 * 0.08)

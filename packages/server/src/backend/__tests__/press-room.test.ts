@@ -42,8 +42,8 @@ class TestAuthor extends Idea {
   static _mixinName = "TestAuthor";
 }
 
-const PRESS = "/compact/press";
-const PRESS_FEED = "/compact/press/feed";
+const PRESS = "/compact/executive/organization/press";
+const PRESS_FEED = "/compact/executive/organization/press/feed";
 const EXEC = "/compact/executive/organization/prime-minister";
 const EXEC_FEED = "/compact/executive/feed";
 const DIRECTOR = "communications-director";
@@ -309,7 +309,7 @@ describe("GET /api/press/public — the anonymous archive (front-page-sources D1
 
   it("⚠ 400s an unknown key or a non-number, rather than ignoring it", async () => {
     const spy = vi.spyOn(PressApi, "publicArchive").mockResolvedValue([]);
-    for (const q of ["kind=event", "realm=ooc", "publisher=/compact/press", "before=soon", "beforeId=a&beforeId=b"]) {
+    for (const q of ["kind=event", "realm=ooc", "publisher=/compact/executive/organization/press", "before=soon", "beforeId=a&beforeId=b"]) {
       const res = await request(makeApp()).get(`/api/press/public?${q}`);
       expect(res.status).toBe(400);
     }

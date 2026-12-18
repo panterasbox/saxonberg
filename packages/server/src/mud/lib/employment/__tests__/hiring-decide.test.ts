@@ -54,8 +54,9 @@ class Room extends ContainerMixin(Place) {
 
 const MARKET = '/test/place/market';
 const SHOP = '/stuff/idea/Business/test-chandlery';
-const OTHER = '/stuff/idea/Business/test-tannery';
-const GUILD = '/stuff/idea/Organization/test-guild';
+// A firm's row is its folder's `organization` row (W5), addressed by the folder (paths W6b, D24).
+const OTHER = '/corpo/test-tannery/organization';
+const GUILD = '/guild/test-guild';
 const EMPLOYER = '/stuff/idea/Organization/test-constabulary';
 const SHOP_HANDS = '/test/ads/shop-hands';
 const MARKET_HANDS = '/test/ads/market-street-hands';
@@ -378,11 +379,20 @@ describe('two employers on one filing — each sees and decides only its own (D1
     other.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
     await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
     expect(worded(await as(shopkeeper, () => EmploymentApi.applicationFor('1')))).toBe(
-      'More than one house you appoint for has an application 1: the testbed chandlery and the testbed tannery. Name one with `at <house>`.',
+      // In path order: the firm's `/corpo/…` before the shop's `/stuff/…`.
+      'More than one house you appoint for has an application 1: the testbed tannery and the testbed chandlery. Name one with `at <house>`.',
     );
     // A trailing part of the path, or the house's name.
     const byPath = await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'test-tannery'));
     expect(byPath.ok && byPath.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    // ⭐ D24: a firm's word is its folder; its row's own trailing part and its whole path answer too.
+    for (const word of ['test-tannery/organization', OTHER]) {
+      const read = await as(shopkeeper, () => EmploymentApi.applicationFor('1', word));
+      expect(read.ok && read.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    }
+    expect(EmploymentApi.findOrganization('test-tannery')?.getIdentityPath()).toBe(OTHER);
+    expect(EmploymentApi.findOrganization('test-tannery/organization')?.getIdentityPath()).toBe(OTHER);
+    expect(EmploymentApi.findOrganization('test-guild')?.getIdentityPath()).toBe(GUILD);
     const byName = await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'chandlery'));
     expect(byName.ok && byName.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed chandlery']);
     expect(worded(await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'bakery')))).toBe(

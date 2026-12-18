@@ -277,12 +277,12 @@ describe('⭐ money follows the pen (D2)', () => {
 
 /**
  * ⭐ The ground names who pays (the owner, 2026-12-12: *"treasury pays"* —
- * Saxonberg's premises bill `/compact/treasury`, named once on the city's
+ * Saxonberg's premises bill `/compact/executive/organization/treasury`, named once on the city's
  * parcel and inherited down the walk). The citation carries it; the settle
  * bills that account and never the holder's.
  */
 describe('⭐ who pays — the payer the ground names', () => {
-  const TREASURY = '/compact/treasury';
+  const TREASURY = '/compact/executive/organization/treasury';
   function namePayer(payer: string | null): void {
     vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
       path.startsWith(STORE)
@@ -530,7 +530,7 @@ describe('⭐ street lighting is a load (S14)', () => {
     await mint(TREASURY_ACCT, 10);
     makeStuffAtPath(() => new Locality(), TOWN);
     vi.spyOn(Locality.prototype, 'resolveTreasury').mockResolvedValue({
-      ownerPath: '/compact/treasury',
+      ownerPath: '/compact/executive/organization/treasury',
       accountId: TREASURY_ACCT,
       own: false,
     });

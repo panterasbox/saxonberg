@@ -192,7 +192,7 @@ suite.skipIf(!isOwnedTestWorld())('capital month — the soak drive', () => {
       overlay!.once('error', reject);
     });
     await until('the host channel reads', async () => ((await twitch('state')).subscriptions as string[]).includes('channel.chat.message'), 60_000);
-    await forceDocument('/compact/capital/splits/twitch', 'capital-split', twitchSplit(hostLogin));
+    await forceDocument('/compact/executive/organization/capital/splits/twitch', 'capital-split', twitchSplit(hostLogin));
     expectOk(await host.cmd('rodney start in 1m'));
 
     const fanHandle = uniqueHandle('cm-fan');

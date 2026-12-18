@@ -62,7 +62,7 @@ data:
       hiring: reviewed
       ads: [/world/saxonberg/ads/moderators-guild]
       hiredBy:
-        - { organization: /compact/constabulary, position: constable }
+        - { organization: /compact/executive/organization/constabulary, position: constable }
         # ⭐ The Saxonberg Post's two moderator seats (alpha-places D28).
         - { organization: /world/saxonberg/post/idea/saxonberg-post, position: moderator }
         # ⭐ The Sergeant at Arms' three floor-deputy seats (standing D42).

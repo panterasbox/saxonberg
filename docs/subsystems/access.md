@@ -625,7 +625,7 @@ as a titled `pen` document ([document-store.md](./document-store.md)
 § `pen`), so the office that holds it is on the record like every other
 extent. The platform pack claims `/ops` (unheld, so the executive's —
 the Prime Minister's seat) and claims `/ops/archive/share-archivist` for
-the organization `/compact/archive`, "the Archive", whose appointing
+the organization `/compact/executive/organization/archive`, "the Archive", whose appointing
 authority is the Archivist's office. Four documents ship:
 `/ops/archive/bucket`, `/ops/archive/share-pm`,
 `/ops/archive/share-archivist`, and `/ops/database/cluster` (the live

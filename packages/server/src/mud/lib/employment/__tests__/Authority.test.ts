@@ -127,7 +127,7 @@ class EmployedHost extends EmployedMixin(Idea) {
   static _mixinName = 'EmployedHost';
 }
 
-const ORG = '/compact/press';
+const ORG = '/compact/executive/organization/press';
 const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
 const GROUP_REF = '/test/groups/core';
 const FOUNDER_EMAIL = 'founder@example.com';

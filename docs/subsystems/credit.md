@@ -31,7 +31,7 @@ ledger, the total on the dashboard forever. It is the Governor saying
 "this once", in writing, and the wire suites fund themselves with it so
 that the funding is on the record too.
 
-The **treasury** is `/compact/treasury`'s account at the Central Bank.
+The **treasury** is `/compact/executive/organization/treasury`'s account at the Central Bank.
 The Minister of Finance **appropriates** from it (`treasury appropriate
 <n> to <house>`, a real → real `appropriation` leg — the supply never
 moves); the state never spends what the rule has not bought.

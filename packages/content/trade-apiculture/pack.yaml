@@ -20,7 +20,7 @@ requires:
   # The mechanism is the trade's; the apiaries are the realm's. Held by
   # the Ministry of Trade, like every other placeless trade.
   title:
-    - { extent: /trade/apiculture, holder: { organization: /compact/trade } }
+    - { extent: /trade/apiculture, holder: { organization: /compact/executive/organization/trade } }
 
 # ⭐⭐ **The honeybee loads with the colony** (the scan sweep, 2026-10-14):
 # a species is a constituent of the body that cites it (`_speciesPath`,

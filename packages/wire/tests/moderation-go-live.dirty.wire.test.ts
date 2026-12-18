@@ -767,7 +767,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${deeName} to member at /guild/moderators`));
-    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
+    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/executive/organization/constabulary`));
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);
     expect(reasonOf(sentence.r), JSON.stringify(sentence.r.notes)).toBe('moderation-needs-judge');

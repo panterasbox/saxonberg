@@ -58,7 +58,7 @@ const ref = (provision: string, text = '') => ({
 const MEMBERSHIP = new AwardClause(ref('B.4'), 'first-arrival', 'play', 10, null, true, false, null, null, [], null, null);
 const BAR = new AwardClause(ref('B.2'), 'first-walk', 'play', 2, null, true, true, '/test/lounge/place/bar', "Dave's Bar", [], null, null);
 const MARKET = new AwardClause(ref('B.2'), 'first-walk', 'play', 3, null, true, true, '/test/market', 'Market Street', [], null, null);
-const MOD_PAY = new AwardClause(ref('B.1'), 'report-resolved', 'make', 20, 400, false, true, null, null, ['/compact/constabulary'], null, null);
+const MOD_PAY = new AwardClause(ref('B.1'), 'report-resolved', 'make', 20, 400, false, true, null, null, ['/compact/executive/organization/constabulary'], null, null);
 const WORD = new ScheduleEntry(ref('C.3'), 'the-word-kept', 'morality-commons', 'promiser', 'every', 3, 15, false, 'w1');
 const BROKEN = new ScheduleEntry(ref('C.8'), 'the-broken-promise', 'morality-commons', 'promiser', 'every', 3, null, true, 'b1');
 const PEACE = new ScheduleEntry(ref('C.7'), 'keeping-the-peace', 'morality-commons', 'resolver', 'every', 3, 15, false, 'p1');
@@ -281,7 +281,7 @@ describe('Keeping the Peace (D16, D17)', () => {
   });
 
   it('⭐ a constable\'s resolution pays no Play — the seat earns Make (one act, one chamber)', async () => {
-    expect(await resolve('/compact/constabulary')).toBe(0);
+    expect(await resolve('/compact/executive/organization/constabulary')).toBe(0);
     expect(saved).toHaveLength(0);
   });
 

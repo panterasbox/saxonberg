@@ -177,7 +177,7 @@ describe("the Arrival Note and the standing facility", () => {
     const row = await asSystem(() => ContractApi.contractById(issued.contractId));
     expect(row?.kind).toBe("note");
     expect(row?.issuer).toEqual({ kind: "player", templatePath: NEWCOMER });
-    expect(row?.holder).toEqual({ kind: "organization", templatePath: "/compact/treasury" });
+    expect(row?.holder).toEqual({ kind: "organization", templatePath: "/compact/executive/organization/treasury" });
     expect(row?.terms?.ratePerGameYear).toBe(0);
     expect(row?.terms?.dischargeOnFirstWage).toBe(true);
     expect(row?.owedMinor).toBe(2000);

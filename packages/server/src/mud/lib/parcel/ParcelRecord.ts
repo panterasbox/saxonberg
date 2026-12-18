@@ -361,7 +361,7 @@ export class ParcelRecord extends Document {
   /**
    * ⭐ **Who pays this ground's power bill** (alpha-places, the owner
    * 2026-12-12: *"treasury pays"*) — the identity path of the account owner
-   * the utility bills for a premises on this ground (`/compact/treasury`
+   * the utility bills for a premises on this ground (`/compact/executive/organization/treasury`
    * for the Treasury, a house's path for a house), or `''` to **inherit**
    * the covering parcel's; nothing up the walk means the title holder pays,
    * as before. Declared once on a city's parcel, it covers every premises
