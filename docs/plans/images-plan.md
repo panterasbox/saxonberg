@@ -433,6 +433,11 @@ Each ends at a pushed commit with `pnpm test:near`, the touched packs' vitest an
 - **Acceptance:** `illustrate pens` prints the transcript's table; `Pen` and the default-pen match have unit tests
   (longest prefix, kind beats bare, plain as the floor, a duplicate key refused).
 - **Commit:** `feat(images): W0 — pens as rows, illustrate pens`.
+- ✅ **Done (acf76dab74).** Eight pen rows (the portrait pen named *the Deco portrait set*, from the requirements' own
+  phrase; the lounge poster now draws *people* only, so the list has eight lines); the layout is the logic's
+  (`penListing`) — `lint:controller-decisions` counts column arithmetic in a controller; `pens()` is async so the call
+  gate stands the Api's need when nothing imported it before boot; no catalogue or logic row (rowless, as shipped);
+  `PenCatalogue` declares no `boundaryRole` — `commons` raises the ceiling 46 → 47 (owner's call).
 
 ### W1 — the record, the label, the old pipeline out
 - **Goal:** every image shown today reads from a document and has a label. **Needs G3's answer for the lambret.**
@@ -621,7 +626,7 @@ page. Then the real commission with the owner.
 | phase | started | ended | note |
 |---|---|---|---|
 | plan | 2026-12-17 | | gaps G1–G9, flags F1–F4 to the owner |
-| W0 | 2026-12-17 20:50 | | build started; master 6e2afa7f11 merged (test-only soak fix) |
+| W0 | 2026-12-17 20:50 | 2026-12-17 21:30 | build started; master 6e2afa7f11 merged (test-only soak fix); pens as rows, `illustrate pens` |
 | W1 | | | |
 | W2 | | | |
 | W3 | | | |
