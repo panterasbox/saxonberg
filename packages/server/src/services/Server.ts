@@ -93,7 +93,7 @@ export class Server {
     this.app.use((req, res, next) => {
       const zero = AppApi.scheduledReboot()?.zero ?? null;
       if (zero === null || req.method !== 'GET' || req.path === '/healthz') return next();
-      MaintenanceListener.respond(res, { since: zero.since, estimateMs: zero.estimateMs, phase: '', name: '' }, '');
+      MaintenanceListener.respond(res, { since: zero.since, estimateMs: zero.estimateMs, phase: '' }, '');
     });
 
     // Behind a TLS-terminating reverse proxy (Caddy → http://localhost:2010),
@@ -359,7 +359,7 @@ export class Server {
       if (stop !== null) {
         const zero = AppApi.scheduledReboot()?.zero ?? null;
         MaintenanceListener.writeState(
-          { since: stop.since, estimateMs: zero?.estimateMs ?? null, phase: AppApi.version().phase, name: AppApi.version().name },
+          { since: stop.since, estimateMs: zero?.estimateMs ?? null, phase: AppApi.version().phase },
           '',
         );
       }

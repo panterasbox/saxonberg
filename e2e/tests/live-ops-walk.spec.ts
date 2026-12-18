@@ -36,8 +36,6 @@ const CLIENT_URL = process.env.E2E_CLIENT_URL ?? 'http://localhost:5173';
 const DIST = process.env.E2E_CLIENT_DIST ?? '';
 const BUNDLE = process.env.E2E_BUNDLE_SHA ?? '';
 const HALL = '/world/testbed/building/place/hall';
-/** The game's name (`game.name`, shipped by the lounge pack): the version line's first word. */
-const GAME = "Pantera's Box";
 const PHONE_CONTEXT = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 async function enterAs(browser: Browser, handle: string, contextOptions = {}) {
@@ -69,8 +67,8 @@ test.describe('live ops — the walk', () => {
     await front.goto(`${CLIENT_URL}/`);
     await expect(front.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
     const footer = front.getByTestId('footer-version');
-    await expect(footer).toHaveText(new RegExp(`^${GAME} \\d{4}\\.\\d{2} · alpha$`), { timeout: 15_000 });
-    const version = ((await footer.textContent()) ?? '').replace(`${GAME} `, '');
+    await expect(footer).toHaveText(/^Saxonberg \d{4}\.\d{2} · alpha$/, { timeout: 15_000 });
+    const version = ((await footer.textContent()) ?? '').replace(/^Saxonberg /, '');
     await expect(front.getByTestId('kept-notice')).toHaveText('Your characters and what they own are kept.');
     await expect(front.getByTestId('reset-notice')).toHaveCount(0);
 
@@ -81,15 +79,15 @@ test.describe('live ops — the walk', () => {
       const spot = pm.page.getByTestId('status-version');
       await expect(spot).toHaveText(version, { timeout: 20_000 });
       expect(await tipText(pm.page, spot)).toMatch(
-        new RegExp(`^${GAME} ${version.replace('.', '\\.')} — build [0-9a-f]{7}, \\d{1,2} [A-Z][a-z]{2}\\.$`),
+        new RegExp(`^Saxonberg ${version.replace('.', '\\.')} — build [0-9a-f]{7}, \\d{1,2} [A-Z][a-z]{2}\\.$`),
       );
       // The help's first line names the same version.
       await runCommand(pm.page, 'help');
-      await waitFor(pm.page, `${GAME} ${version}`);
+      await waitFor(pm.page, `Saxonberg ${version}`);
 
       // 3 — the phone's pull-down.
       await phone.page.getByTestId('shelf-grab').click();
-      await expect(phone.page.getByTestId('pulldown-version')).toHaveText(`${GAME} ${version}`, { timeout: 15_000 });
+      await expect(phone.page.getByTestId('pulldown-version')).toHaveText(`Saxonberg ${version}`, { timeout: 15_000 });
       await phone.page.getByTestId('shelf-grab').click();
 
       // 4 — a changelog from the Office: the news card, and the front page.
@@ -126,7 +124,7 @@ test.describe('live ops — the walk', () => {
           .poll(() => p.evaluate(() => (window as unknown as { __walk?: number }).__walk ?? 0).catch(() => 1), { timeout: 2_100_000, intervals: [3_000] })
           .toBe(0);
         await expect(p.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 120_000 });
-        await waitFor(p, `The world is back. ${GAME} ${version}.`, 60_000);
+        await waitFor(p, `The world is back. Saxonberg ${version}.`, 60_000);
       }
       // Still the old bundle (a dev server), so the newer client is offered — once — and nothing reloads again.
       await waitFor(pm.page, 'A newer Saxonberg is ready — refresh when convenient.', 30_000);

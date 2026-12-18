@@ -1410,6 +1410,9 @@ reads it, and the maintenance page's state file carries it beside the phase. The
 lines that name the WORLD rather than the build — *"Saxonberg is rebooting"*, *"Saxonberg is taking longer than usual to
 come back."*, *"A newer Saxonberg is ready — refresh when convenient."* — are the requirements' words verbatim; the
 same reasoning says they want the game's name too (one change, the client's two constants and the page).
+⚠ **Reverted to the approved surface (2026-12-18, lead):** the version line says *Saxonberg 2026.51 · alpha* always (the
+platform names the build) — `StreamBuild` has no `name`, the drive and walk expect *Saxonberg*; `toStreamBuild()` stays.
+Whether the version should name the game is **parked for the owner**.
 **The session blocker's client half** (no store): a browser cannot read why an upgrade was refused (the 401 is a bare
 close), so in reboot mode every FAILED attempt after the zero asks `/auth/status`; a world that answers
 `isAuthenticated: false` ends reboot mode — no banner, auth cleared, the signed-out front door, no further retries. No

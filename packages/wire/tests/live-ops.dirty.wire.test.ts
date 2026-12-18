@@ -357,8 +357,7 @@ async function health(): Promise<{ status: number; world: string } | null> {
   }
 }
 
-// The version is the GAME's (`game.name`, which the lounge pack ships as Pantera's Box), never the platform's.
-const VERSION_LINE = /^Pantera's Box \d{4}\.\d{2}( · \w+)? — build [0-9a-f]{7}, live since \w{3} \d{1,2} \w{3} (\d\d):(\d\d)\.$/m;
+const VERSION_LINE = /^Saxonberg \d{4}\.\d{2}( · \w+)? — build [0-9a-f]{7}, live since \w{3} \d{1,2} \w{3} (\d\d):(\d\d)\.$/m;
 
 suite('live ops — W3: the reboot', () => {
   const pmHandle = uniqueHandle('lo-pm');

@@ -4,10 +4,7 @@
  * *Saxonberg 2026.51 · alpha*: the year and ISO week of the running build's
  * commit, told in **Pacific time** (the one zone the surface names — a
  * reader derives the week from the dates the game prints), with the phase
- * beside it. ⭐ The first word is the GAME's name (`game.name` — *Pantera's
- * Box* on our box), not the platform's: a deployment's version is its
- * game's, at this week's build. Unnamed, it is *Saxonberg*. Four forms,
- * one wording:
+ * beside it. Four forms, one wording:
  *
  *   - `label()` — *Saxonberg 2026.51 · alpha* (the status bar's tooltip,
  *     `help`'s first line, the front page);
@@ -39,9 +36,6 @@ const VERSION_ZONE = PACIFIC_ZONE;
 
 const DAY_MS = 86_400_000;
 
-/** The label's first word when the deployment names no game: the platform's own name. */
-const UNNAMED = 'Saxonberg';
-
 /** What a known build is made from. */
 export interface BuildVersionFields {
   /** The running commit's full sha. */
@@ -50,8 +44,6 @@ export interface BuildVersionFields {
   at: string;
   /** The phase label (`version.phase` — `alpha`). */
   phase: string;
-  /** The game's name (`game.name`), the label's first word; empty → *Saxonberg*. */
-  name?: string;
   /** The `boot` rows of this build's week before this process's, `.N` (D18). */
   restartsThisWeek: number;
   /**
@@ -71,8 +63,6 @@ export class BuildVersion {
   /** The ISO week, 1–53. 0 on the null build. */
   public readonly week: number;
   public readonly phase: string;
-  /** The game's name (`game.name`), or empty when the deployment names none. */
-  public readonly name: string;
   public readonly sha: string;
   public readonly at: string;
   public readonly restartsThisWeek: number;
@@ -85,7 +75,6 @@ export class BuildVersion {
       this.year = 0;
       this.week = 0;
       this.phase = '';
-      this.name = '';
       this.sha = '';
       this.at = '';
       this.restartsThisWeek = 0;
@@ -96,7 +85,6 @@ export class BuildVersion {
     this.year = year;
     this.week = week;
     this.phase = fields.phase.trim();
-    this.name = fields.name?.trim() ?? '';
     this.sha = fields.sha.trim();
     this.at = fields.at;
     this.restartsThisWeek = Math.max(0, Math.floor(fields.restartsThisWeek));
@@ -124,14 +112,14 @@ export class BuildVersion {
     return this.phase ? `${this.weekName()} · ${this.phase}` : this.weekName();
   }
 
-  /** *Pantera's Box 2026.51 · alpha* (*Saxonberg …* when the game is unnamed), or empty. */
+  /** *Saxonberg 2026.51 · alpha*, or empty. */
   label(): string {
-    return this.isKnown() ? `${this.name || UNNAMED} ${this.short()}` : '';
+    return this.isKnown() ? `Saxonberg ${this.short()}` : '';
   }
 
   /** The build as the wire carries it (`StreamBuild`), or null on the null build. */
   toStreamBuild(): StreamBuild | null {
-    return this.isKnown() ? { sha: this.sha, at: this.at, version: this.short(), name: this.name } : null;
+    return this.isKnown() ? { sha: this.sha, at: this.at, version: this.short() } : null;
   }
 
   /** *2026.51+4c758d6*, or empty. */
@@ -144,14 +132,13 @@ export class BuildVersion {
     return this.isKnown() ? `${this.weekName()}.${this.restartsThisWeek}` : '';
   }
 
-  /** The same build under the deployment's words as they stand (`version.phase`, `game.name` moved). */
-  withWords(phase: string, name: string): BuildVersion {
-    if (!this.isKnown() || (phase.trim() === this.phase && name.trim() === this.name)) return this;
+  /** The same build under another phase label (the setting moved). */
+  withPhase(phase: string): BuildVersion {
+    if (!this.isKnown() || phase.trim() === this.phase) return this;
     return new BuildVersion({
       sha: this.sha,
       at: this.at,
       phase,
-      name,
       restartsThisWeek: this.restartsThisWeek,
       ...(this.client ? { client: this.client } : {}),
     });
