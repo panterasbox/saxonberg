@@ -153,7 +153,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // the lead's fold takes both back into paths.dirty (then 137).
 // → 137 (paths fold, 2026-12-18; test-only): W9's, W10's and W11's steps
 // folded into paths.dirty and the three side files removed — measured.
-export const WIRE_CONTENT_CEILING = 137;
+// → 138 (paths soak drive, 2026-12-18; test-only, auto-approved): paths.soak.dirty
+// runs its three span steps at the Moderators' Guild's hall and members' board —
+// live saxonberg content, the guild being what the steps are about.
+export const WIRE_CONTENT_CEILING = 138;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
