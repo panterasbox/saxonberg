@@ -301,6 +301,15 @@ geometry added to `Tangible` (*"made of materials"*), then moved to
 `Containable`, where the clusters gate split it, and finally to
 `ShapedMixin`. Also a 35-member `Carrying` that answered every adjacent
 mixin's question.
+⭐ **A precedent on the wrong host is not a reason to add to it.** Check the
+header sentence, never the neighbors: master's `SoulMixin` already held
+`introduceSelf`, so the species build put `introduceOther`, the channel
+introduction and `point` beside it — and the owner moved all of it to
+`AcquaintanceMixin` in review (*"Soul is emotes only"*, !889). ⭐ And the same
+test for a method on the ROOT class: a member added to `Stuff` answers for
+every item in the game, so P2's honest-default test applies — `Stuff.rungFor`
+answered `null` on every chair and coin and moved to `OrganismMixin` (*"do you
+really intend to put this logic on every item in the game?"*, !889).
 
 ### P14. → moved to **R8** (2026-11-30)
 
