@@ -918,6 +918,11 @@ those three files and budget for them in the ledger.
 - *Acceptance:* drive 22–25a.
 - *Commit:* `build(paths W6): offices under any body, holders by path, the Ministry of Engineering`.
 
+⚠ *Carried from W3c:* an organization's word is its path leaf (W3b's applied notice, W3c's `house applications` row,
+`at <org>`). Since W5 a firm's leaf is `organization`, and W6b keeps that for the executive's PM row. Fix in this stage: an
+organization's word is the shortest suffix among organizations (`GrammarApi.shortestSuffix`), or the parent folder
+when the leaf is `organization`. Prove it in the drive with a firm.
+
 **W6b — the executive's organizations under their branch.** *G2 ruled — the legislature pattern:* the Office of the
 PM's row moves from `/compact/executive` to `/compact/executive/organization/prime-minister` and `/compact/executive`
 becomes the branch's folder (decide document vs plain folder by the legislature's precedent and record it as a
