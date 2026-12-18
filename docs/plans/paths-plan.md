@@ -1168,7 +1168,7 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
 - *Acceptance:* drive 35, 36; a unit test of the walk (nearest wins; none → root; a non-local key ignores a stray
   document) and of each bound kind.
 - *Commit:* `build(paths W9): a legal parameter is read at a place; Market Street's sales tax`.
-- **✅ done (7adb65f08f + the drive's fix cde371e93b; law draft f801c971cb)** — *Note (W9):* ⭐ **D32 — the place is a
+- **✅ done (7adb65f08f + the drive's fix cde371e93b; law draft f801c971cb)** — *Note (W9):* ⭐ **D47 — the place is a
   LOCALITY.** A local value is a `local-law` document at `<locality path>/<key>`; a sale is read at the locality
   covering its venue (`AddressApi.resolveLocalityFor`, the split's own read); `--at` takes a locality's name or address
   (`AddressApi.resolvePlace`, which answers the locality — *the place that claims that address* is the locality the
@@ -1176,15 +1176,15 @@ constabulary)\b' packages` returns nothing, and nothing names the Office at bare
   names the place by the locality (*Market Street*), the locality tree decides whose law covers ground (W11), and no
   index maps an address back to a `/world` zone. W11's move to `/address/…` makes the path walk the coverage chain;
   today localities nest by path only where their rows do, and W11 moves the shipped document with its locality.
-  **D33 — the ground is JURISDICTION, not title** (lens 7): a locality row has no title holder, so `setAt` admits the
+  **D48 — the ground is JURISDICTION, not title** (lens 7): a locality row has no title holder, so `setAt` admits the
   seat where no government of its own covers the place (`GovernmentApi.governmentChainAt` empty — the Compact's) and
-  refuses `local-law-own-enactment` otherwise. **D34 — `local:` per key** (`[range, null]`, like `range`); `local:
-  range` needs a range; `tighten-only` = no higher than the value in force above the place. **D35 — `setAt(key,
+  refuses `local-law-own-enactment` otherwise. **D49 — `local:` per key** (`[range, null]`, like `range`); `local:
+  range` needs a range; `tighten-only` = no higher than the value in force above the place. **D50 — `setAt(key,
   place, value, seat?)`** copies `setSetting` exactly: no `@CallSecurity` (the class default — the realm setter's
   own), the seat argument names the verb's seat, the actor from the execution context; `config --at` passes the Prime
-  Minister and is refused `local-set-by` before the place or the person is read. **D36 — words:** a parameter's name is
+  Minister and is refused `local-set-by` before the place or the person is read. **D51 — words:** a parameter's name is
   its provision's text before `{key}` (*sales tax*); a key ending `Rate`/`Share`/`Fraction` reads as a percent; success
-  and line wording are rows (`local-law-set`, `local-law-here`). **D37 — a key with no `local` refuses
+  and line wording are rows (`local-law-set`, `local-law-here`). **D52 — a key with no `local` refuses
   `local-law-not-local`, not `set-by-law`** (lens 3a: *"Amend the law to change it"* is false for a dial the Minister
   moves). Beyond S8: `AppApi.localLawAt(placePath)` — `government` must name WHERE a value is set, which `settingAt`
   cannot answer (B1, reported). `KEPT_LEAF` lets a named kept leaf be a settings key. ⚠ Surprise: an option one
