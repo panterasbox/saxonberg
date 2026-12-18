@@ -1706,3 +1706,19 @@ bare board; run 9: `go back` failed a validator). The staging now happens by day
 diagnostics. Runs 10 and 11: **boot hangs** (no answer in 600 s; the log stops after `wiki-starter`'s install, as in
 W7's run 2). Killed and retried once, as the doctrine says, then stopped. ⚠ Run 6 was killed at once: its `reset:db`
 landed 20 s after W9's world on 2041 started booting on the same database.
+
+### Boot-hang hunt (2026-12-18)
+
+**Found and fixed, not reproduced live.** `StuffApi.singleton`'s wait on a singleton whose CLONE was still in flight
+(not yet registered) was invisible to the establishment cycle check, as were `ensureConstituent`'s two waits on an
+in-flight row. A walk that reached a room another chain was still cloning waited unrecorded; when that room's
+establishment reached back into the walk the check saw no cycle, and each waited on the other forever (CPU flat, no
+error). Those waits now go through `#mayAwaitEstablishment`/`#awaitEstablishment`. A unit test
+(`stuff-singleton-establishes.test.ts`) deadlocks without the fix and passes with it. **Boots:** 39 fresh boots before
+the fix, 0 hangs (17 plain, 8 through the wire harness, 1 with mongo jitter, 7 with the boot timers swept 5–95 game-s,
+2 more in a finer sweep, 4 with clone jitter; 92–105 s plain). 10 consecutive fresh boots after it, 0 hangs (93–257 s;
+the slow ones ran under test:near's load). **W10's hang was something else.** mongod's log shows W8's run 6 dropped
+`saxonberg_build3` at 14:19:12Z, 17 s into W10's boot (reset 14:18:55Z): two worlds on one database. W8's runs 10–11
+both stopped about a minute in, at the same point (after six pigment constituents, with the archive's late-copy line
+last and the grid's compile never finishing). That fits this cycle but is not confirmed; their logs were overwritten by
+the hunt's harness boots.

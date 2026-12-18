@@ -935,8 +935,17 @@ export class StuffApi {
     // Coalesce concurrent first-resolution onto one shared clone (see
     // #pendingSingletons) so the second caller doesn't trip the cycle
     // guard in clone().
+    // ⭐⭐ A wait on a clone still in flight is a WAIT, recorded like the
+    // wait on an establishment (found hunting the paths build's
+    // intermittent boot hang). Unrecorded, a walk that reached a room whose
+    // clone another chain had in flight waited on it invisibly; when that
+    // room's establishment reached back into the walk the cycle check saw
+    // no cycle, and each waited on the other forever — CPU flat, no error.
     const pending = this.#pendingSingletons.get(path);
-    if (pending) return pending as Promise<T>;
+    if (pending) {
+      if (this.#mayAwaitEstablishment(path)) return (await this.#awaitEstablishment(path, pending)) as T;
+      return pending as Promise<T>;
+    }
     const chain = new Set(this.#establishing.getStore() ?? []);
     chain.add(path);
     const p = this.#establishing.run(chain, () => this.clone<T>(path, context)
@@ -1073,9 +1082,11 @@ export class StuffApi {
     if (this.#indexes.byTemplatePath.exact(path).length > 0) return;
     const inFlight = this.#pendingSingletons.get(path);
     if (inFlight !== undefined) {
-      // A clone waits for the row; a row loading does not (see above).
-      if (holderPath && !this.#pendingSingletons.has(holderPath)) {
-        await inFlight.catch(() => undefined);
+      // A clone waits for the row; a row loading does not (see above). The
+      // wait is recorded, and skipped where it would close a cycle (see
+      // `singleton`).
+      if (holderPath && !this.#pendingSingletons.has(holderPath) && this.#mayAwaitEstablishment(path)) {
+        await this.#awaitEstablishment(path, inFlight).catch(() => undefined);
       }
       return;
     }
@@ -1092,7 +1103,9 @@ export class StuffApi {
       if (this.#indexes.byTemplatePath.exact(path).length > 0) return;
       const raced = this.#pendingSingletons.get(path);
       if (raced !== undefined) {
-        if (holderPath && !this.#pendingSingletons.has(holderPath)) await raced.catch(() => undefined);
+        if (holderPath && !this.#pendingSingletons.has(holderPath) && this.#mayAwaitEstablishment(path)) {
+          await this.#awaitEstablishment(path, raced).catch(() => undefined);
+        }
         return;
       }
       await this.singleton(path);

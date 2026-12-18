@@ -237,3 +237,55 @@ describe("StuffApi.singleton during a persistable singleton's establishment", ()
     expect(settled).toBe("settled");
   });
 });
+
+/**
+ * ⭐⭐ A wait on a singleton that is still CLONING is a wait too (found hunting
+ * the paths build's intermittent boot hang). The manifest's walk establishes
+ * room A and reaches room B through an exit while another chain — a lamp's
+ * grid stand-up, the lighting settle — has B's clone in flight but not yet
+ * registered. The walk's wait on B was never recorded, so when B's
+ * establishment reached back for A the cycle check saw no cycle and waited:
+ * each establishment waited on the other, CPU flat, no error.
+ */
+describe("StuffApi.singleton — a wait on a clone still in flight closes no cycle", () => {
+  const A = "/platform/place/PersistentLocation/a";
+  const B = "/platform/place/PersistentLocation/b";
+
+  beforeEach(() => {
+    StuffApi.clearAll();
+    vi.spyOn(PersistableApi, "hasRecord").mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("an establishment that reaches back into the one waiting on its clone takes it as it stands", async () => {
+    // B's clone is held BEFORE it registers until A's establishment has asked for B.
+    let releaseB!: () => void;
+    const bMayRegister = new Promise<void>((r) => (releaseB = r));
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
+      if (path === B) await bMayRegister;
+      return makeStuffAtPath(() => new PersistentLocation(), path);
+    }) as unknown as typeof StuffApi.clone);
+    vi.spyOn(PersistableApi, "materialize").mockImplementation(async (host) => {
+      if (host.getTemplatePath() === A) {
+        // A's establishment reaches B, whose clone is in flight elsewhere.
+        const reached = StuffApi.singleton(B);
+        releaseB();
+        await reached;
+      } else {
+        // B's establishment reaches back for A, mid-establishment.
+        await StuffApi.singleton(A);
+      }
+    });
+    // Another chain (outside A's) starts B first; the walk then establishes A.
+    const side = StuffApi.singleton(B);
+    const walk = StuffApi.singleton(A);
+    const settled = await Promise.race([
+      Promise.all([walk, side]).then(() => "settled"),
+      new Promise((r) => setTimeout(() => r("deadlocked"), 2_000)),
+    ]);
+    expect(settled).toBe("settled");
+  });
+});
