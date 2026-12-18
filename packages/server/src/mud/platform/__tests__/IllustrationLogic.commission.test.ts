@@ -39,6 +39,16 @@ import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { findDocuments } from '../../lib/document/__tests__/document-query';
 import { asModule, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import { readFileSync } from 'node:fs';
+import express from 'express';
+import request from 'supertest';
+import { ModuleApi } from '../../api/module';
+import { PlayerApi } from '../../api/player';
+import { AccessToken, type TokenScope } from '../../lib/identity/AccessToken';
+import { Refusal } from '../../lib/errors';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { Backend } from '../../../backend/Backend';
+import { IllustrationRoutes } from '../../../backend/IllustrationRoutes';
 
 const images = (): IllustrationCatalogue =>
   StuffApi.singletonSync('/platform/idea/catalogue/IllustrationCatalogue', () => new IllustrationCatalogue());
@@ -440,5 +450,152 @@ describe('R1 — the throwaway specimen (D12): a row with no live instance', () 
       .filter((p) => p !== null && !p.startsWith('/platform/idea/'));
     expect(left).toEqual([]);
     expect(images().depicting(path)[0]!.getRecipe()?.subjectFacts?.description).toBeTruthy();
+  });
+});
+
+/* ───────────── W4 — the illustrate scope and the MCP's routes (D15, D16) ───────────── */
+
+/** A token of `scopes` held by the PM's character. */
+function tokenOf(scopes: TokenScope[], extent: string | null = null): AccessToken {
+  return new AccessToken('f'.repeat(64), {
+    playerId: 'pm',
+    userId: 'u-pm',
+    name: 'laptop',
+    scopes,
+    extent,
+    issuedAt: 0,
+    expiresAt: Number.MAX_SAFE_INTEGER,
+    lastUsedAt: null,
+    revokedAt: null,
+  });
+}
+
+/** As the verb's controller, typed through a token's `run` (the root carries its mark). */
+function viaRun<T>(module: string, token: AccessToken, fn: () => Promise<T>, actor: Stuff = pm): Promise<T> {
+  class ModuleCaller extends Idea {}
+  ModuleApi._stampForTest(ModuleCaller, module);
+  return ExecutionContextApi.runRoot(
+    makeStuff(() => new ModuleCaller()),
+    'test',
+    () => {
+      ExecutionContextApi.tagActingAuthor(actor);
+      return fn();
+    },
+    { acting: { actor, agent: token.toMark() } },
+  );
+}
+
+/** A reason row's words, read off the platform pack — what `Backend.wordRefusal` says. */
+function rowWords(r: Refusal): string {
+  const family = r.reason.startsWith('token-') ? 'token' : 'illustrate';
+  const url = new URL(`../../../../../content/platform/content/reasons/${family}/${r.reason}.yaml`, import.meta.url);
+  const line = /^says:\s*(.*)$/m.exec(readFileSync(url, 'utf8'))?.[1]?.trim() ?? '';
+  return line.slice(1, -1);
+}
+
+const SECRET = 'sbg_' + 'x'.repeat(43);
+
+/** The routes, with the door admitting `token` for the PM's loaded character. */
+function routesFor(token: AccessToken): express.Express {
+  vi.spyOn(Backend, 'admitAccessToken').mockResolvedValue(token);
+  vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => (id === 'pm' ? pm : undefined)) as never);
+  vi.spyOn(Backend, 'wordRefusal').mockImplementation(async (r: Refusal) => rowWords(r));
+  const app = express();
+  app.use(express.json());
+  IllustrationRoutes.setup(app);
+  return app;
+}
+
+describe('⭐ the illustrate scope (W4, D15) — a token is asked first, by run and by REST alike', () => {
+  const NO_SCOPE = "This token cannot commission images: it lacks the illustrate scope.";
+
+  it('by run: a token without the scope is refused at commission and approve, filing nothing', async () => {
+    const token = tokenOf(['read', 'run']);
+    expect(await viaRun(COMMISSION, token, () => IllustrationApi.commission(STOOL))).toEqual({
+      ok: false,
+      reason: 'token-scope-illustrate',
+      facts: {},
+    });
+    expect(await viaRun(APPROVE, token, () => IllustrationApi.approve(STOOL, 1))).toMatchObject({
+      ok: false,
+      reason: 'token-scope-illustrate',
+    });
+    expect([...store.values()].filter((d) => String(d.path).startsWith('/platform/illustrations/'))).toEqual([]);
+  });
+
+  it('by run: a PM token with the scope commissions; outside its extent it is refused', async () => {
+    expect(await viaRun(COMMISSION, tokenOf(['run', 'illustrate']), () => IllustrationApi.commission(STOOL))).toMatchObject({
+      ok: true,
+      drafts: [1],
+    });
+    await drawn(STOOL, 1);
+    expect(
+      await viaRun(COMMISSION, tokenOf(['run', 'illustrate'], '/test/lot-7'), () => IllustrationApi.commission(STOOL)),
+    ).toMatchObject({ ok: false, reason: 'token-extent-path' });
+  });
+
+  it('⭐ D16 — a token keeps the scope after its holder leaves the seat, and is refused at the act', async () => {
+    const other = makeStuffAtPath(() => new Idea(), '/platform/agent/Avatar/ann');
+    expect(await viaRun(COMMISSION, tokenOf(['run', 'illustrate']), () => IllustrationApi.commission(STOOL), other)).toEqual({
+      ok: false,
+      reason: 'not-prime-minister',
+    });
+  });
+
+  it('by REST: a token without the scope is refused at commission, in the row\'s words, and nothing runs', async () => {
+    const res = await request(routesFor(tokenOf(['read'])))
+      .post('/api/illustration/commission')
+      .set('Authorization', `Bearer ${SECRET}`)
+      .send({ path: STOOL });
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: 'denied', reason: 'token-scope-illustrate', message: NO_SCOPE });
+    expect([...store.values()].filter((d) => String(d.path).startsWith('/platform/illustrations/'))).toEqual([]);
+  });
+
+  it('by REST: a PM token commissions (a placeholder), reads the label, the pens, the spend and the set', async () => {
+    const app = routesFor(tokenOf(['read', 'illustrate']));
+    const bearer = `Bearer ${SECRET}`;
+    const made = await request(app).post('/api/illustration/commission').set('Authorization', bearer).send({ path: STOOL, count: 2 });
+    expect(made.status).toBe(200);
+    expect(made.body).toEqual({ drafts: [1, 2], lines: ['Commissioned 2 drafts of barstool — plain. About a minute.'] });
+    await drawn(STOOL, 2);
+    const label = await request(app).get(`/api/illustration/label?path=${encodeURIComponent(STOOL)}`).set('Authorization', bearer);
+    expect(label.status).toBe(200);
+    expect((label.body as { lines: string[] }).lines).toContain('  1  original · placeholder · ' + new Date().toISOString().slice(0, 10) + ' · $0.00');
+    const hung = await request(app).post('/api/illustration/approve').set('Authorization', bearer).send({ path: STOOL, draft: 1 });
+    expect(hung.status).toBe(200);
+    expect(IllustrationApi.hungKey(STOOL)).toBe(images().depicting(STOOL)[0]!.getKey());
+    const after = await request(app).get(`/api/illustration/label?path=${encodeURIComponent(STOOL)}`).set('Authorization', bearer);
+    expect((after.body as { lines: string[] }).lines.join('\n')).toContain('placeholder — no image is drawn on this box');
+    for (const route of ['pens', 'spend', `set?path=${encodeURIComponent('/test/thing')}`]) {
+      const r = await request(app).get(`/api/illustration/${route}`).set('Authorization', bearer);
+      expect(r.status).toBe(200);
+      expect(Array.isArray((r.body as { lines: unknown }).lines)).toBe(true);
+    }
+  });
+
+  it('by REST: a non-PM\'s act is refused in the seat\'s words; a draft it does not have, in its own', async () => {
+    vi.mocked(CompactApi.holdsOffice).mockResolvedValue(false);
+    const app = routesFor(tokenOf(['read', 'illustrate']));
+    const res = await request(app).post('/api/illustration/approve').set('Authorization', `Bearer ${SECRET}`).send({ path: STOOL, draft: 9 });
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ reason: 'not-prime-minister', message: rowWords(new Refusal('not-prime-minister')) });
+    const bad = await request(app).post('/api/illustration/approve').set('Authorization', `Bearer ${SECRET}`).send({ path: STOOL });
+    expect(bad.status).toBe(400);
+  });
+
+  it('a session act without the CMS CSRF header is refused before anything runs', async () => {
+    const app = express();
+    app.use(express.json());
+    app.use((req, _res, next) => {
+      (req as unknown as { isAuthenticated: () => boolean }).isAuthenticated = () => true;
+      (req as unknown as { session: Record<string, unknown> }).session = { cmsCsrf: 'c' };
+      next();
+    });
+    IllustrationRoutes.setup(app);
+    const commissioned = vi.spyOn(IllustrationApi, 'commission');
+    const res = await request(app).post('/api/illustration/commission').send({ path: STOOL });
+    expect(res.status).toBe(403);
+    expect(commissioned).not.toHaveBeenCalled();
   });
 });

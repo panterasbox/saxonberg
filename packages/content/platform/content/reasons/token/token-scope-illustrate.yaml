@@ -1,0 +1,6 @@
+# `illustrate commission|approve` through a token without the `illustrate`
+# scope — by the MCP's `illustrate` tool (REST) or by `run` (images D15).
+# A whole line, not a fragment: the MCP says it as the game words it.
+facts: {}
+says: "This token cannot commission images: it lacks the illustrate scope."
+topic: shell.error

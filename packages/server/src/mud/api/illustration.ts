@@ -49,12 +49,15 @@ export type ApproveAnswer = { ok: true; lines: string[] } | AnyActRefusal;
 export type SpendAnswer = { ok: true; spend: IllustrationSpend } | AnyActRefusal;
 
 /**
- * ⚠ Who may ask to commission or approve: the two verbs' controllers (the
- * MCP's routes join in W4). Who may DO it is the logic's, at the act.
+ * ⚠ Who may ask to commission or approve: the two verbs' controllers, and
+ * the MCP's REST routes (`backend/IllustrationRoutes`, D15) — a call made by
+ * the boundary itself, directly under the root `runAsSessionPlayer`
+ * plants. Who may DO it is the logic's, at the act.
  */
 const COMMISSIONERS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/cmd/author/illustrate/IllustrateCommissionController'),
   SecurityPolicies.FromModule('/platform/idea/cmd/author/illustrate/IllustrateApproveController'),
+  SecurityPolicies.NetworkBoundary,
 );
 
 const LOGIC_PATH = '/platform/idea/api/illustration';

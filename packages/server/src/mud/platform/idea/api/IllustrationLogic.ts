@@ -243,7 +243,7 @@ export class IllustrationLogic extends ApiLogic {
    */
   @CallSecurity(IllustrationApiCallers)
   public async commission(path: string, opts: CommissionOptions): Promise<CommissionAnswer> {
-    const refused = await this.mayNot();
+    const refused = await this.mayNot(path);
     if (refused) return refused;
     const count = opts.count ?? 1;
     if (count > MAX_DRAFTS) return { ok: false, reason: 'too-many-drafts' };
@@ -254,7 +254,7 @@ export class IllustrationLogic extends ApiLogic {
   /** See {@link IllustrationApi.approve}. */
   @CallSecurity(IllustrationApiCallers)
   public async approve(path: string, draft: number): Promise<ApproveAnswer> {
-    const refused = await this.mayNot();
+    const refused = await this.mayNot(path);
     if (refused) return refused;
     return this.inTurn(path, () => this.approveNow(path, draft));
   }
@@ -315,9 +315,15 @@ export class IllustrationLogic extends ApiLogic {
    * Whoever is acting may not commission or approve: inside a sandbox
    * circle (R6 — documents are not overlaid, so a draft filed there would
    * be the field's, and the provider would be paid), or not in the Prime
-   * Minister's seat. Asked at the act (D16).
+   * Minister's seat. Asked at the act (D16). Through an access token the
+   * token is asked FIRST (images D15): without the `illustrate` scope, or
+   * with `path` outside its extent, it is refused the same way by REST and
+   * by `run` — and a token whose holder left the seat meets the seat check.
    */
-  private async mayNot(): Promise<AnyActRefusal | null> {
+  private async mayNot(path: string): Promise<AnyActRefusal | null> {
+    const { AccessApi } = await import('../../../api/access');
+    const agentRefused = AccessApi.agentRefusal('illustrate', path);
+    if (agentRefused !== null) return { ok: false, reason: agentRefused.reason, facts: agentRefused.facts };
     const { CompactApi } = await this.doors();
     const scope = ExecutionContextApi.getCircleScope();
     if (scope !== null && scope !== OMNI_SCOPE) return { ok: false, reason: 'illustrate-in-circle' };
