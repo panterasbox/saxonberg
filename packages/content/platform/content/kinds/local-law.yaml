@@ -1,6 +1,6 @@
 # A local law — a place's own value of a legal parameter (paths D13, S8;
 # legal-code-slate § Settings by path). One document per place per key, at
-# <place>/<key> (`/stuff/idea/Locality/terminus/market-street/banking.salesTaxRate`):
+# <place>/<key> (`/address/market-street/banking.salesTaxRate`):
 # the place is a LOCALITY, the tree that decides whose law covers ground.
 # Read by `AppApi.settingAt(key, place)`: the nearest one at or above the
 # place wins, and none means the realm's value. Only a key whose law clause

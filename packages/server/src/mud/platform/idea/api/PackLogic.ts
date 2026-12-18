@@ -485,12 +485,14 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
     if (t.holder !== undefined) {
       const h = t.holder as Record<string, unknown> | null;
       if (h && typeof h === 'object' && isGroupPath(h.group)) {
-        entry.holder = { group: h.group };
+        entry.holder = { kind: 'group', path: h.group };
       } else if (h && typeof h === 'object' && isAbsolutePath(h.organization)) {
-        entry.holder = { organization: h.organization };
+        entry.holder = { kind: 'organization', templatePath: h.organization };
+      } else if (h && typeof h === 'object' && Object.keys(h).length === 1 && typeof h.office === 'string' && h.office.length > 0) {
+        entry.holder = { kind: 'office', office: h.office };
       } else {
         throw new Error(
-          `PackApi: manifest at ${file}: title '${t.extent}' holder must be { group: </path> } or { organization: </path> }`,
+          `PackApi: manifest at ${file}: title '${t.extent}' holder must be { group: </path> }, { organization: </path> } or { office: <key> }`,
         );
       }
     }
@@ -3149,10 +3151,7 @@ function holderOfMaintainers(m: PackMaintainers): ParcelOwner {
 }
 
 function holderOfTitle(t: RequiredTitle, maintainers: PackMaintainers): ParcelOwner {
-  if (!t.holder) return holderOfMaintainers(maintainers);
-  return 'group' in t.holder
-    ? { kind: 'group', path: t.holder.group }
-    : { kind: 'organization', templatePath: t.holder.organization };
+  return t.holder ?? holderOfMaintainers(maintainers);
 }
 
 /**
@@ -3302,14 +3301,14 @@ function gateRequires(
   }
   for (const t of manifest.requires.title) {
     if (!t.holder) continue;
-    if ('group' in t.holder && !declaredGroups.has(t.holder.group)) {
+    if (t.holder.kind === 'group' && !declaredGroups.has(t.holder.path)) {
       throw new Error(
-        `PackApi: pack '${manifest.id}' claims '${t.extent}' for group '${t.holder.group}', ` +
+        `PackApi: pack '${manifest.id}' claims '${t.extent}' for group '${t.holder.path}', ` +
           `which neither it nor a dependsOn pack declares under requires.groups`,
       );
     }
-    if ('organization' in t.holder) {
-      requireShippedOrganization(t.holder.organization, `the holder of '${t.extent}'`);
+    if (t.holder.kind === 'organization') {
+      requireShippedOrganization(t.holder.templatePath, `the holder of '${t.extent}'`);
     }
   }
 
@@ -3400,7 +3399,7 @@ async function ensureOrganizationsResident(manifest: PackManifest): Promise<void
   const paths = new Set<string>();
   if ('organization' in manifest.maintainers) paths.add(manifest.maintainers.organization);
   for (const t of manifest.requires.title) {
-    if (t.holder && 'organization' in t.holder) paths.add(t.holder.organization);
+    if (t.holder?.kind === 'organization') paths.add(t.holder.templatePath);
   }
   for (const g of manifest.requires.groups) {
     if (g.holder?.kind === 'organization') paths.add(g.holder.templatePath);

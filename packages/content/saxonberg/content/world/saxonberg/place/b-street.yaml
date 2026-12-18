@@ -12,6 +12,10 @@
 extends: /world/saxonberg/place/kind/street
 data:
   coords: { x: 1, y: 2, z: 0 }
+  # ⭐ A place names its address (paths W11): B Street's fronts stand at
+  # `saxonberg/b-street` — covered by Saxonberg until a locality is drawn
+  # there, by whoever holds the locality tree.
+  _address: saxonberg/b-street
   shortDescription: B Street
   keywords: [b, street, "b street"]
   register: proper

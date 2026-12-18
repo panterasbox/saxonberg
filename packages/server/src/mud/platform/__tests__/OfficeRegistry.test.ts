@@ -206,6 +206,7 @@ describe('OfficeRegistry', () => {
       'receiver-general',
       'registrar-of-corporations',
       'sergeant-at-arms',
+      'surveyor-general',
     ]);
     // ⭐ Every office cites the provision that creates it (archive D50).
     for (const o of offices) expect(o.getCreatedBy(), o.getKey()).toMatch(/^[a-z-]+\/[A-Z0-9.]+$/);
@@ -213,6 +214,7 @@ describe('OfficeRegistry', () => {
     expect(office('archivist').getCreatedBy()).toBe('constitution/VI.5');
     // The Receiver-General speaks for real dollars until incorporation (capital-faucet ruling 13).
     expect(office('receiver-general').getCreatedBy()).toBe('offices-act/S.8');
+    expect(office('surveyor-general').getCreatedBy()).toBe('offices-act/S.11');
     for (const key of [
       'central-bank-governor',
       'minister-of-finance',
@@ -221,6 +223,8 @@ describe('OfficeRegistry', () => {
       'high-constable',
       'receiver-general',
       'minister-of-engineering',
+      // ⭐ The Surveyor General (Offices Act S.11; paths W11): the PM's to seat.
+      'surveyor-general',
     ]) {
       expect(office(key).getBranch(), key).toBe('executive');
       expect(office(key).getOrigin(), key).toBe('established');

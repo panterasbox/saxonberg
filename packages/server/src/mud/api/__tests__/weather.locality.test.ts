@@ -15,7 +15,7 @@ import { StuffApi } from '../stuff';
 import { Quantity } from '../../lib/quantity';
 import Locality from '../../platform/idea/Locality';
 import Place from '../../lib/stuff/Place';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import {
   WEATHER_DEFAULTS,
   type WeatherType,
@@ -30,9 +30,7 @@ const SEG = WEATHER_DEFAULTS.SEGMENT_LENGTH_S;
 class TestLocation extends Place {}
 
 function locality(address: string): Locality {
-  const l = makeStuff(() => new Locality());
-  l.setAddress(address);
-  return l;
+  return makeStuffAtPath(() => new Locality(), `/address/${address}`);
 }
 
 /** The type sequence a locality produces over the first N segments. */

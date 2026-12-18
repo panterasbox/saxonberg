@@ -1,0 +1,9 @@
+# Narnia — the root Region of the demonstrative addressing tree.
+#
+# Claims the shortest prefix (`narnia`), so it's the fallback covering
+# Locality for anything under it that no more-specific Locality claims.
+# Its row sits at `/address/narnia`: the address IS the path below
+# `/address` (paths W11, D15).
+class: /platform/idea/Locality
+data:
+  name: Narnia

@@ -131,8 +131,8 @@ const CONTROL_STRUCTURE_CLASS = /\/thing\/(ControlStructure|HydroStation)$/;
  */
 export const OPEN_WATER_BELOW_M = 0.005;
 
-/** Where the kernel's `Locality` reference rows live. */
-const LOCALITY_PATH_PREFIX = '/stuff/idea/Locality';
+/** Where the kernel's `Locality` rows live — the locality tree's root (paths W11). */
+const LOCALITY_PATH_PREFIX = '/address';
 
 /** A reach citation, `"<courseKey>:<nodeName>"`. */
 export type ReachRef = string;

@@ -210,7 +210,6 @@ export const TemplatePaths = {
  * `/stuff/…` (the pack decides the root; the class decides the branch).
  */
 export const TemplatePathRosters = {
-  locality: ["/platform/idea/Locality/", "/stuff/idea/Locality/"],
   government: ["/platform/idea/Government/", "/stuff/idea/Government/"],
 } as const;
 
@@ -227,9 +226,11 @@ export const TemplatePathPrefixes = {
   // Compact's face).
   government: "/platform/idea/Government/",
   perceptionModalities: "/platform/idea/modalities/",
-  // Addressing — the Locality leaf roster lives under this prefix; the
-  // AddressRegistry enumerates it to build the coverage index.
-  address: "/platform/idea/Locality/",
+  // ⭐ The locality tree (paths W11, D15): every Locality row sits at
+  // `/address/<its address>`, whichever pack ships it, and its address is
+  // the path below this root. The AddressRegistry walks it to build the
+  // coverage index; the root's title is the Surveyor General's.
+  address: "/address/",
   // Conditions — the whole authored roster, which `ConditionCatalogue`
   // stands up as live singletons (the sync resolve-on-read seams, e.g.
   // `Metabolic.resolveToxinBehavior`, cannot await).

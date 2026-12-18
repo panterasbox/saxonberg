@@ -4,9 +4,9 @@
  * (D7).
  *
  * Fixture roster (fictional, never a shipped row):
- *   /stuff/idea/Locality/narnia         'narnia'          no point (the realm root)
- *   /stuff/idea/Locality/cair-paravel   'narnia/castle'   at 50.0, -4.0, radius 2000
- *   /stuff/idea/Locality/castle-keep    'narnia/castle/keep'  no point (inside the castle's radius)
+ *   /address/narnia              no point (the realm root)
+ *   /address/narnia/castle       at 50.0, -4.0, radius 2000
+ *   /address/narnia/castle/keep  no point (inside the castle's radius)
  */
 
 import '../../../../test-bootstrap';
@@ -30,15 +30,14 @@ import {
 
 class TestRoom extends Place {}
 
-function installLocality(path: string, address: string, at?: [number, number], radiusM?: number): Locality {
+function installLocality(address: string, at?: [number, number], radiusM?: number): Locality {
   const loc = makeStuffAtPath(() => {
     const l = new Locality();
-    l.setName(path.split('/').pop()!);
-    l.setAddress(address);
+    l.setName(address.split('/').pop()!);
     if (at) l.setPosition({ latDeg: at[0], lonDeg: at[1] });
     if (radiusM !== undefined) l.setRadiusM(radiusM);
     return l;
-  }, path);
+  }, `/address/${address}`);
   AddressApi.registerLocality(loc);
   return loc;
 }
@@ -53,9 +52,9 @@ async function roomAt(address: string | null): Promise<TestRoom> {
 beforeEach(() => {
   AddressApi._resetRegistryRefForReload();
   makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
-  installLocality('/stuff/idea/Locality/narnia', 'narnia');
-  installLocality('/stuff/idea/Locality/cair-paravel', 'narnia/castle', [50, -4], 2000);
-  installLocality('/stuff/idea/Locality/castle-keep', 'narnia/castle/keep');
+  installLocality('narnia');
+  installLocality('narnia/castle', [50, -4], 2000);
+  installLocality('narnia/castle/keep');
 });
 
 afterEach(() => {

@@ -79,11 +79,10 @@ beforeEach(() => {
   makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
   const town = makeStuffAtPath(() => {
     const l = new Locality();
-    l.setAddress('skyland/town');
     l.setPosition({ latDeg: 50.02, lonDeg: -4.02 });
     l.setRadiusM(1500);
     return l;
-  }, '/stuff/idea/Locality/skyland-town');
+  }, '/address/skyland/town');
   AddressApi.registerLocality(town);
 });
 

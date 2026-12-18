@@ -61,11 +61,12 @@ export interface RequiredGroup {
  * A title a pack CLAIMS (`requires.title[]`, wave 3). `holder` absent means
  * the pack's maintainers; `{group}` names a group by its PATH, which this
  * pack or a `dependsOn` pack declares; `{organization}` must be a row one of
- * them ships.
+ * them ships; `{office}` names a Compact office by its key — the seat holds
+ * the title directly (paths Q3; the Surveyor General's `/address`, W11).
  */
 export interface RequiredTitle {
   extent: string;
-  holder?: { group: string } | { organization: string };
+  holder?: ParcelOwner;
   landUse?: string;
   areaM2?: number;
   parentParcel?: string;

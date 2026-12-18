@@ -81,7 +81,7 @@ const DAM = '/world/t/thing/dam';
 const MILL = '/world/t/thing/mill';
 const INTERTIE = '/world/t/thing/intertie';
 const STREET = '/world/t/high-street';
-const TOWN = '/stuff/idea/Locality/t';
+const TOWN = '/address/t';
 const TREASURY_ACCT = 'acct:treasury';
 
 const ALICE = '/platform/agent/Avatar/alice';

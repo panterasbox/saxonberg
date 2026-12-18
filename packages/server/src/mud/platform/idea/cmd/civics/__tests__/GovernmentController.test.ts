@@ -97,17 +97,15 @@ async function warmCatalogue(): Promise<void> {
 }
 
 function installLocality(
-  path: string,
   address: string,
   governmentKey: string | null
 ): void {
   const loc = makeStuffAtPath(() => {
     const l = new Locality();
     l.setName(address);
-    l.setAddress(address);
     l.setGovernmentKey(governmentKey);
     return l;
-  }, path);
+  }, `/address/${address}`);
   AddressApi.registerLocality(loc);
 }
 
@@ -157,10 +155,8 @@ describe("government (list / residency controllers)", () => {
     ShadowApi._clearAllForTesting();
     makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
     await warmCatalogue();
-    installLocality("/stuff/idea/Locality/narnia", "narnia", "narnia-gov");
-    installLocality(
-      "/stuff/idea/Locality/cair-paravel",
-      "narnia/castle",
+    installLocality("narnia", "narnia-gov");
+    installLocality("narnia/castle",
       "castle-gov"
     );
     captureScenes();
@@ -188,7 +184,7 @@ describe("government (list / residency controllers)", () => {
     captured.length = 0;
     await run(giver, { subcommand: undefined } as CommandModel, ctx(giver));
     expect(captured.join("\n")).toContain("Local law here: sales tax 5% (Cair Paravel) — the realm's is 8%.");
-    expect(asked).toEqual(["/stuff/idea/Locality/cair-paravel"]);
+    expect(asked).toEqual(["/address/narnia/castle"]);
   });
 
   it("bare `government` renders the chain most local first", async () => {

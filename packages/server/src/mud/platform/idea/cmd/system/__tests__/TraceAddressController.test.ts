@@ -82,17 +82,16 @@ const here = (room: TestLocation): MqlOneResult =>
 
 function installRoster(): void {
   makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
-  const mint = (path: string, name: string, address: string): void => {
+  const mint = (name: string, address: string): void => {
     const loc = makeStuffAtPath(() => {
       const l = new Locality();
       l.setName(name);
-      l.setAddress(address);
       return l;
-    }, path);
+    }, `/address/${address}`);
     AddressApi.registerLocality(loc);
   };
-  mint('/stuff/idea/Locality/narnia', 'Narnia', 'narnia');
-  mint('/stuff/idea/Locality/cair-paravel', 'Cair Paravel', 'narnia/castle');
+  mint('Narnia', 'narnia');
+  mint('Cair Paravel', 'narnia/castle');
 }
 
 describe('TraceAddressController', () => {

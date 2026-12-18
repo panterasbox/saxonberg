@@ -14,6 +14,7 @@ never has:
 | `Zone`, `SpatialZone` | `lib/zone/` (abstract) |
 | `CartesianZone`, `SphericalZone`, `MintedZone`, `FolderZone`, `WikiNamespaceZone`, `WireZone`, `HomeZone` | `platform/idea/zone/` — one cluster since idea-rows (2026-12); three had sat under `idea/place/`, which read as a place. |
 | `Clade` | `platform/idea/species/` |
+| `Locality` | `platform/idea/` (a folder of the locality tree, `/address/…` — paths W11) |
 
 ⭐ That is the `<root>/<branch>/` rule working exactly as written — **a
 `Zone` is an `Idea`** (`Zone extends Idea`), so an instanceable one
@@ -152,6 +153,9 @@ CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/zone/)
   descendant inherits through the walk — "is this path wire?" is
   `lookupField('wire')`, never a prefix list.
 - **`Clade`** — taxonomic scope. Extends `Zone` directly.
+- **`Locality`** — a node of the locality tree at `/address/<address>`
+  (paths W11). Extends `Zone` directly, so a locality holds localities;
+  its address is its path below `/address` ([address.md](./address.md)).
 - All of these satisfy the folder/leaf invariant but never stamp
   `Stuff.zone`.
 

@@ -65,17 +65,15 @@ async function warmCatalogue(): Promise<void> {
 }
 
 function installLocality(
-  path: string,
   address: string,
   governmentKey: string | null
 ): Locality {
   const loc = makeStuffAtPath(() => {
     const l = new Locality();
     l.setName(address);
-    l.setAddress(address);
     l.setGovernmentKey(governmentKey);
     return l;
-  }, path);
+  }, `/address/${address}`);
   AddressApi.registerLocality(loc);
   return loc;
 }
@@ -89,11 +87,11 @@ function installLocality(
  * narnia/wild → no key (the sparse case).
  */
 function installRoster(): void {
-  installLocality("/stuff/idea/Locality/narnia", "narnia", "narnia-gov");
-  installLocality("/stuff/idea/Locality/cair-paravel", "narnia/castle", "castle-gov");
-  installLocality("/obj/Locality/keep", "narnia/castle/keep", "ghost-gov");
-  installLocality("/obj/Locality/tower", "narnia/castle/tower", "narnia-gov");
-  installLocality("/stuff/idea/Locality/lantern-waste", "narnia/wild", null);
+  installLocality("narnia", "narnia-gov");
+  installLocality("narnia/castle", "castle-gov");
+  installLocality("narnia/castle/keep", "ghost-gov");
+  installLocality("narnia/castle/tower", "narnia-gov");
+  installLocality("narnia/wild", null);
 }
 
 describe("GovernmentApi / GovernmentLogic", () => {

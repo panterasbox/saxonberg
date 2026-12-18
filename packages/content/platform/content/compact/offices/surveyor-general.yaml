@@ -1,0 +1,11 @@
+# The Surveyor General — the seat over the locality tree (Offices Act S.11;
+# paths requirements § W11, the owner: "something like a postmaster general
+# but for more than just the post"). Holds title over `/address`, so only
+# this seat adds, moves or redraws a locality. Seated and dismissed by the
+# Prime Minister, like every minister; vacant, its duties rest with her
+# (Offices Act 2.3).
+name: Surveyor General
+branch: executive
+origin: established
+appointedBy: prime-minister
+createdBy: offices-act/S.11

@@ -70,6 +70,11 @@ requires:
     - { extent: /lib, holder: { organization: /compact/executive/organization/engineering } }
     - { extent: /api, holder: { organization: /compact/executive/organization/engineering } }
     - { extent: /ops/maintainers, holder: { organization: /compact/executive/organization/engineering } }
+    # ⭐ The locality tree — the Surveyor General's (Offices Act S.11; paths
+    # W11): the seat holds title over `/address` directly (paths Q3), so
+    # only it adds, moves or redraws a locality; vacant, the Prime Minister
+    # carries its duties. Every pack's localities sit under it.
+    - { extent: /address, holder: { office: surveyor-general } }
     # The Capital House's namespace — its room and whatever its Speaker
     # files there — held by the house's organization, whose authority is
     # the Speaker's elected seat: the pen follows the seat (floor D25,

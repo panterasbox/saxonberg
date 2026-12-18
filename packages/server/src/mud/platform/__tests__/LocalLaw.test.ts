@@ -47,9 +47,9 @@ function word(code: string, facts: Record<string, unknown>): string {
   return row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(facts[k] ?? ""));
 }
 
-const MARKET = "/stuff/idea/Locality/terminus/market-street";
-const TERMINUS = "/stuff/idea/Locality/terminus";
-const ELSEWHERE = "/stuff/idea/Locality/saxonberg";
+const MARKET = "/address/terminus/market-street";
+const TERMINUS = "/address/terminus";
+const ELSEWHERE = "/address/saxonberg";
 
 /** A locality as the settings logic reads it: its path, name and address. */
 function locality(path: string, name: string, address: string): Locality {
@@ -100,7 +100,7 @@ describe("a legal parameter at a place (paths W9, D13)", () => {
       return { path, n: null };
     });
     const places = new Map([
-      [MARKET, locality(MARKET, "Market Street", "market-street")],
+      [MARKET, locality(MARKET, "Market Street", "terminus/market-street")],
       [ELSEWHERE, locality(ELSEWHERE, "Saxonberg", "saxonberg")],
     ]);
     vi.spyOn(AddressApi, "findByPath").mockImplementation((p: string) => places.get(p) ?? null);

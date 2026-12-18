@@ -148,7 +148,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 138 (paths W9, 2026-12-18; test-only, auto-approved): W9's drive steps sit
 // in their own file (paths-w9.dirty) while W8 edits paths.dirty; the lead folds
 // them into paths.dirty, and this falls back to 137 in that commit.
-export const WIRE_CONTENT_CEILING = 138;
+// → 139 (paths W11, 2026-12-18; test-only, auto-approved): W11's drive steps
+// sit in their own file (paths-w11.dirty) beside W9's, for the same reason;
+// the lead's fold takes both back into paths.dirty (then 137).
+export const WIRE_CONTENT_CEILING = 139;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

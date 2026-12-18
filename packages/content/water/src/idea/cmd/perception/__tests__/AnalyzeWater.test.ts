@@ -160,7 +160,7 @@ describe('⚠⚠ the catalogue is resolved CREATINGLY — nothing pre-warms it',
       (l as unknown as { getReach: () => string }).getReach = () =>
         'kestrel:confluence';
       return l as unknown as Idea;
-    }, '/stuff/idea/Locality/_analyze-test');
+    }, '/address/_analyze-test');
     const { AddressApi } = await import('@saxonberg/server/mud/api/address');
     vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(
       locality as never,

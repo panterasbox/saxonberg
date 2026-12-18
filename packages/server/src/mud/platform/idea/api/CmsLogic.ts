@@ -14,6 +14,9 @@ import { DiagnosticApi } from '../../../api/diagnostics';
 import { HotReloadApi } from '../../../api/hot-reload';
 import { AccessApi } from '../../../api/access';
 import { ParcelApi } from '../../../api/parcel';
+import { CompactApi } from '../../../api/compact';
+import { GroupApi } from '../../../api/group';
+import { MixinApi } from '../../../api/mixin';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ZoneApi } from '../../../api/zone';
 import { StuffApi } from '../../../api/stuff';
@@ -309,6 +312,25 @@ async function validateBehaviorPaths(
   }
 }
 
+/**
+ * ⭐ Who holds title over `path`, as a content-write refusal names them —
+ * ` — it is held by the Surveyor General (Dana)` — so the refused author
+ * knows whose pen it is (paths W11; the W6 source-write refusal's shape).
+ * A seat in its words, a group or an organization by name; `''` for a
+ * person's title (a holder a line never names) and for no title at all.
+ */
+async function heldByWords(path: string): Promise<string> {
+  const holder = await ParcelApi.ownerOf(path);
+  if (holder === null) return '';
+  if (holder.kind === 'office') return ` — it is held by ${await CompactApi.seatWords(holder.office)}`;
+  if (holder.kind === 'group') return ` — it is held by ${await GroupApi.nameOf(holder.path)}`;
+  if (holder.kind === 'organization') {
+    const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
+    return org !== null && MixinApi.isOrganization(org) && org.getName() !== '' ? ` — it is held by ${org.getName()}` : '';
+  }
+  return '';
+}
+
 async function gateContentWrite(
   actor: Stuff | null,
   target: string
@@ -324,17 +346,17 @@ async function gateContentWrite(
   if (filed.length !== 1) {
     return (await AccessApi.canAtPath(actor, 'write-template', target))
       ? null
-      : "you don't have permission to write there";
+      : `you don't have permission to write there${await heldByWords(target)}`;
   }
   const liveAtTarget = filed[0]!;
   if (liveAtTarget instanceof Zone) {
     if (!(await AccessApi.canMutateZone(actor, liveAtTarget))) {
-      return "you don't have permission to mutate that zone";
+      return `you don't have permission to mutate that zone${await heldByWords(target)}`;
     }
     return null;
   }
   if (!(await AccessApi.can(actor, 'write', liveAtTarget))) {
-    return "you don't have permission to write there";
+    return `you don't have permission to write there${await heldByWords(target)}`;
   }
   return null;
 }
@@ -1045,7 +1067,7 @@ export class CmsLogic extends ApiLogic {
       const denial = await gateContentWrite(actor, path);
       if (denial) throw new CmsError('denied', denial);
     } else if (!(await AccessApi.canAtPath(actor, 'write-template', path))) {
-      throw new CmsError('denied', "you don't have permission to write there");
+      throw new CmsError('denied', `you don't have permission to write there${await heldByWords(path)}`);
     }
 
     // A YAML row may name a class (D14). One that does not load is refused

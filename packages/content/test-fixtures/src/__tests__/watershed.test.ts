@@ -90,15 +90,16 @@ function installShippedContent(): void {
   for (const key of ['kestrel', 'delight', 'holloway', 'cold-fell']) {
     add(`/stuff/idea/Watercourse/${key}`, `stuff/idea/Watercourse/${key}.yaml`);
   }
-  for (const key of [
-    'counting-houses',
-    'university-avenue',
-    'eternal-campus',
-    'hinkley-hills',
+  // Each locality at its address under `/address` (paths W11).
+  for (const address of [
+    'terminus/city/counting-houses',
+    'terminus/city/university-avenue',
+    'terminus/city/campus',
+    'terminus/hinkley-hills',
     'moor',
     'last-counted-mile',
   ]) {
-    add(`/stuff/idea/Locality/${key}`, `stuff/idea/Locality/${key}.yaml`);
+    add(`/address/${address}`, `address/${address}.yaml`);
   }
   // The grid-lit kind two of those localities extend (alpha-places).
   add('/system/energy/idea/kind/grid-lit', 'system/energy/idea/kind/grid-lit.yaml');
@@ -241,7 +242,7 @@ describe('the shipped basins compile, and say what the design says', () => {
   });
 
   it('⚠ The Last Counted Mile is off the watershed, and that is not an error', () => {
-    const mile = data('stuff/idea/Locality/last-counted-mile.yaml');
+    const mile = data('address/last-counted-mile.yaml');
     expect(mile._reach).toBeUndefined();
     // The frontier is deliberately wild — its row says so, so nobody
     // "fixes" it. It resolves no government either.
@@ -251,13 +252,13 @@ describe('the shipped basins compile, and say what the design says', () => {
   it('every locality that declares a reach names one that EXISTS', async () => {
     const c = catalogue();
     for (const key of [
-      'counting-houses',
-      'university-avenue',
-      'eternal-campus',
-      'hinkley-hills',
+      'terminus/city/counting-houses',
+      'terminus/city/university-avenue',
+      'terminus/city/campus',
+      'terminus/hinkley-hills',
       'moor',
     ]) {
-      const ref = data(`stuff/idea/Locality/${key}.yaml`)._reach as string;
+      const ref = data(`address/${key}.yaml`)._reach as string;
       expect(ref, key).toBeTruthy();
       expect(await c.reachOf(ref), `${key} → ${ref}`).not.toBeNull();
     }
@@ -411,7 +412,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
   it('the suburb sits a hundred meters above its own river', async () => {
     const zone = data('world/terminus/hills/hinkley-hills.yaml');
     const reach = await catalogue().reachOf(
-      data('stuff/idea/Locality/hinkley-hills.yaml')._reach as string,
+      data('address/terminus/hinkley-hills.yaml')._reach as string,
     );
     expect(Number(zone.elevation)).toBe(130);
     expect(reach!.elevation).toBe(30);

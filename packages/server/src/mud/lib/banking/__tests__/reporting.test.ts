@@ -154,7 +154,7 @@ describe("Demo sales tax", () => {
     const street = await asOwner(town, () =>
       BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
     );
-    const MARKET = "/stuff/idea/Locality/terminus/market-street";
+    const MARKET = "/address/market-street";
     const venue = avatar("/test/venue/till");
     vi.spyOn(AddressApi, "resolveLocalityFor").mockImplementation(
       async (at) => (at === venue ? ({ getTemplatePath: () => MARKET } as unknown as Locality) : null) as never,

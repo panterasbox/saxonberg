@@ -105,7 +105,7 @@ category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **The shipped rows** — thirteen seats, the Compact's own (a private body heads itself; see below):
+- **The shipped rows** — the seats below (the Minister of Engineering, S.9, beside them), the Compact's own (a private body heads itself; see below):
 
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
@@ -122,6 +122,7 @@ category — one module, one concept).
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
   | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.10` |
+  | `surveyor-general` | Surveyor General | executive | established | `prime-minister` | `offices-act/S.11` (DRAFT — paths W11; holds title over `/address`, the locality tree — [address.md](./address.md)) |
 
   ⭐ **`appointedBy` may be a list** (the standing build, W4 — owner ruling
   R-G1): the Sergeant at Arms is seated by *the Speakers*, any one of whom

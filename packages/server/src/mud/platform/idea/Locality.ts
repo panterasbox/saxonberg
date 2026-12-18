@@ -1,38 +1,38 @@
 /**
- * Locality — a reified node in the addressing namespace that claims an
- * address subtree.
+ * Locality — a node of the locality tree: a FOLDER at its address under
+ * `/address` that claims that address subtree.
  *
- * A Locality is reference data, like `Biome` / `Material` / `Species`:
- * a leaf `Idea` that hangs off the template tree under `<root>/idea/Locality/`.
- * Its `_address` is a path in the addressing namespace
- * (`narnia`, `narnia/castle`) and that string **is** its coverage
- * prefix — a Locality claims everything at or under its node. The
- * `AddressApi` resolve-walk finds the covering Locality for a scope by
- * longest-prefix match against the set of claimed prefixes.
+ * ⭐⭐ **The address IS the path** (paths W11, D15). A Locality row sits at
+ * `/address/<address>` — Market Street at `/address/market-street`, B Street
+ * at `/address/saxonberg/b-street` — and its address is the path below
+ * `/address`, derived ({@link getAddress}) and never authored. That string
+ * **is** its coverage prefix: a Locality claims everything at or under its
+ * node, and the `AddressApi` resolve-walk finds the covering Locality for a
+ * scope by longest-prefix match. A PLACE still names its address
+ * (`_address` on a room or its spatial zone), so the world's rooms and the
+ * locality tree stay two trees that meet at a string.
+ *
+ * ⭐ **A folder of the tree** (`extends Zone`, the `Clade` precedent): a
+ * locality may hold localities, so the tree nests where the ground does —
+ * the city under the realm, the street under the city. Non-spatial: it
+ * stamps no `Stuff.zone`, and nothing it holds is a room. The root and its
+ * title are the Surveyor General's (Offices Act S.11): only that seat adds,
+ * moves or redraws a locality.
  *
  * **One concept, variable depth.** Whether a Locality plays the coarse
  * "Region" role (a realm / climate source — the shortest prefixes) or
- * a finer "settlement" role is authoring flavor (its `_address` depth
+ * a finer "settlement" role is authoring flavor (its depth in the tree
  * and which tier-level fields it carries), not a subclass. There are
  * no `Region` / `Block` / `Spot` classes.
  *
- * **Designated home for tier-level fields.** This unit ships only the
- * node + the resolve-walk. The deferred weather build hangs its
- * per-locality field (weather seed / overrides) here; the later
- * delivery build hangs provider-coverage refs here. Neither ships now.
- *
- * Like `Biome`, a Locality does NOT call `Stuff._registerTopLevelBranch`
- * (leaf Ideas aren't instance-tree roots) and does NOT compose
- * `SingletonMixin` (leaving room for future per-clone variance). It
- * DOES override `onCreate` — unlike `Biome` — because the
- * `AddressRegistry` keeps a live coverage index and a Locality
- * self-registers into it (wired in the Api commit); `Biome` needs no
- * such hook because `BiomeApi` re-resolves on every read with no index.
+ * It overrides `onCreate` because the `AddressRegistry` keeps a live
+ * coverage index and a Locality self-registers into it.
  */
 
 import type { LocalityKind } from '@saxonberg/types';
 import { SecurityApi } from '../../api/security';
-import { Idea } from '../../lib/stuff/Idea';
+import { Zone } from '../../lib/zone/Zone';
+import { TemplatePathPrefixes } from '../../lib/paths';
 import { AddressApi } from '../../api/address';
 import type {
   ClimateLean,
@@ -94,7 +94,7 @@ export interface PublicLightingFunding {
   supply?: string;
 }
 
-export default class Locality extends Idea {
+export default class Locality extends Zone {
   /**
    * ⭐ NEW: nobody holds title to *terminus/city* as a thing, and `AddressApi.resolveLocalityFor` is on the Cartographer's own write path — a governed eval was denied reading it.
    *
@@ -104,18 +104,6 @@ export default class Locality extends Idea {
    * `commons` census at its measured ceiling.
    */
   static boundaryRole: BoundaryRole = 'commons';
-
-  /** Display name (e.g. `'Narnia'`, `'Cair Paravel'`). */
-  protected name: string = '';
-
-  /**
-   * The claimed address prefix — this Locality's own address, which IS
-   * its coverage prefix (no separate coverage field in v1). A path
-   * string in the addressing namespace, independent of `templatePath`
-   * and the zone tree. An empty string means "claims nothing" and is
-   * skipped by the coverage index.
-   */
-  protected _address: string = '';
 
   /**
    * The Locality-tier authored weather pin (weather Wave 2 — the reserved
@@ -240,8 +228,6 @@ export default class Locality extends Idea {
   protected _lightingSourceLabel: string | null = null;
 
   static fieldMeta: FieldMeta = {
-    name: { persistent: true },
-    _address: { persistent: true },
     _weatherPin: { persistent: true },
     // ⭐ The town's commons — what in it is PUBLIC (cast-in-winter D11).
     commons: { persistent: true, authorable: true },
@@ -281,7 +267,7 @@ export default class Locality extends Idea {
    * not a law — one constant vocabulary (`LOCALITY_KINDS`).
    */
   public getKind(): LocalityKind {
-    const depth = this._address.split('/').filter((x) => x.length > 0).length;
+    const depth = this.getAddress().split('/').filter((x) => x.length > 0).length;
     return depth <= 1 ? 'realm' : depth === 2 ? 'settlement' : 'district';
   }
 
@@ -415,9 +401,8 @@ export default class Locality extends Idea {
   ): Promise<{ ownerPath: string; accountId: string; own: boolean }> {
     let chain: Awaited<ReturnType<typeof GovernmentApi.governmentChainAt>> = [];
     try {
-      chain = this._address
-        ? await GovernmentApi.governmentChainAt(this._address)
-        : [];
+      const address = this.getAddress();
+      chain = address ? await GovernmentApi.governmentChainAt(address) : [];
     } catch {
       chain = []; // no government registry (a test / early boot) → the realm
     }
@@ -473,22 +458,19 @@ export default class Locality extends Idea {
    * one nobody will see unlit tonight either.
    */
 
-  // ---------- name ----------
+  // ---------- the address: the path below /address ----------
 
-  public getName(): string {
-    return this.name;
-  }
-  public setName(value: string): void {
-    this.name = value;
-  }
-
-  // ---------- claimed address prefix ----------
-
+  /**
+   * ⭐ This locality's address — its path below `/address`
+   * (`/address/terminus/city` → `terminus/city`), which IS its coverage
+   * prefix. Derived, never authored (D15): moving the row moves the claim.
+   * `''` for a Locality stood anywhere else (it claims nothing).
+   */
   public getAddress(): string {
-    return this._address;
-  }
-  public setAddress(value: string): void {
-    this._address = value;
+    const path = this.getTemplatePath() ?? '';
+    return path.startsWith(TemplatePathPrefixes.address)
+      ? path.slice(TemplatePathPrefixes.address.length)
+      : '';
   }
 
   // ---------- weather pin (Locality tier) ----------
@@ -632,7 +614,7 @@ export default class Locality extends Idea {
    * own address). Where a room covered by this locality stands.
    */
   public positionedLocality(): Locality | null {
-    return this._position !== null ? this : AddressApi.positionedLocalityOf(this._address);
+    return this._position !== null ? this : AddressApi.positionedLocalityOf(this.getAddress());
   }
 
   /** Metres across which this locality is one place, or `null`. */
@@ -667,7 +649,7 @@ export default class Locality extends Idea {
    */
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);
-    if (this._address.length > 0) AddressApi.registerLocality(this);
+    if (this.getAddress().length > 0) AddressApi.registerLocality(this);
   }
 
   /** Deregister from the coverage index on destruct / HMR re-clone. */

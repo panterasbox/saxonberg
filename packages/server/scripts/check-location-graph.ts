@@ -485,8 +485,9 @@ function landmarkPointFindings(idx: InheritanceIndex): string[] {
     if (typeof d.destination === "string" && d.focus && cut > 0 && data(row.path.slice(0, cut))?.origin) {
       landings.push(d.destination);
     }
-    if (typeof d._address === "string" && d._position && typeof d._position === "object") {
-      positioned.push(d._address);
+    // A Locality's address is its path below `/address` (paths W11, D15).
+    if (row.path.startsWith("/address/") && d._position && typeof d._position === "object") {
+      positioned.push(row.path.slice("/address/".length));
     }
   }
   const addressOver = (path: string): string | null => {

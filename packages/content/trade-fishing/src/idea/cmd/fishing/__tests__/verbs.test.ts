@@ -95,7 +95,7 @@ afterEach(() => {
 });
 
 const localityWith = (reach: string | null) => {
-  const l = makeStuffAtPath(() => new Locality(), '/stuff/idea/Locality/test');
+  const l = makeStuffAtPath(() => new Locality(), '/address/test');
   l.setReach(reach);
   vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(l);
 };

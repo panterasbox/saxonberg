@@ -47,14 +47,14 @@ function seedData(relative: string): Loose {
   return doc.data ?? {};
 }
 
-/** The shipped Locality roster (every seeds/lib/address leaf). */
+/** The shipped Locality roster — each row at `/address/<its address>` (paths W11). */
 const LOCALITY_SEEDS = [
-  "stuff/idea/Locality/narnia.yaml",
-  "stuff/idea/Locality/cair-paravel.yaml",
-  "stuff/idea/Locality/lantern-waste.yaml",
-  "platform/idea/Locality/terminus.yaml",
-  "platform/idea/Locality/terminus-city.yaml",
-  "stuff/idea/Locality/eternal-campus.yaml",
+  "address/narnia.yaml",
+  "address/narnia/castle.yaml",
+  "address/narnia/wild.yaml",
+  "address/terminus.yaml",
+  "address/terminus/city.yaml",
+  "address/terminus/city/campus.yaml",
 ];
 
 const GOVERNMENT_SEEDS = [
@@ -99,12 +99,11 @@ async function wireFromSeeds(): Promise<void> {
     const loc = makeStuffAtPath(() => {
       const l = new Locality();
       l.setName(String(data.name ?? ""));
-      l.setAddress(String(data._address ?? ""));
       l.setGovernmentKey(
         typeof data._governmentKey === "string" ? data._governmentKey : null
       );
       return l;
-    }, `/obj/Locality/${file.split("/").pop()!.replace(".yaml", "")}`);
+    }, `/${file.replace(".yaml", "")}`);
     AddressApi.registerLocality(loc);
   }
 }
@@ -220,9 +219,9 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
     );
     // And the shipped narnia Locality seeds declare no government.
     for (const file of [
-      "stuff/idea/Locality/narnia.yaml",
-      "stuff/idea/Locality/cair-paravel.yaml",
-      "stuff/idea/Locality/lantern-waste.yaml",
+      "address/narnia.yaml",
+      "address/narnia/castle.yaml",
+      "address/narnia/wild.yaml",
     ]) {
       expect(seedData(file)._governmentKey).toBeUndefined();
     }

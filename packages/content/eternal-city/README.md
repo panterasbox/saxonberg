@@ -9,7 +9,7 @@ maintains it. Rows only, no `src/`. The path names the city; no prose does
 | where | what |
 |---|---|
 | `content/world/eternal-city.yaml` | the zone |
-| `content/stuff/idea/Locality/terminus/market-street.yaml` | the locality (grid-lit) |
+| `content/address/market-street.yaml` | the locality (grid-lit), at `/address/market-street` |
 | `content/world/eternal-city/place/` | the corner, the middle, the far end (each *Market Street*), an Alley; `kind/` the street, the shop |
 | `content/world/eternal-city/thing/` | the TPA booth and its console, the street's cell, the intertie; `kind/` the trade counter, the street console, the produce bag, the jar, the keg, the wine bottle |
 | `content/world/eternal-city/idea/grid/` | the feeder and the Compact Utility |

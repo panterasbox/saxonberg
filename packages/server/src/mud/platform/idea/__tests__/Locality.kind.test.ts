@@ -6,12 +6,10 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import Locality from '../Locality';
-import { makeStuff } from '../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 
 function locality(address: string): Locality {
-  const l = makeStuff(() => new Locality());
-  l.setAddress(address);
-  return l;
+  return makeStuffAtPath(() => new Locality(), `/address/${address}`);
 }
 
 describe('Locality kind and what it teaches', () => {

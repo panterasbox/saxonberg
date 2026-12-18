@@ -97,7 +97,7 @@ suite('paths — W9, local law (steps 35–36)', () => {
     // The value is a document at Market Street's path, and the realm's row is untouched.
     const kept = storedRows('documents', { kind: 'local-law' });
     expect(kept.map((d) => [d.path, (d.data as { value?: string }).value]), JSON.stringify(kept)).toContainEqual([
-      '/stuff/idea/Locality/terminus/market-street/banking.salesTaxRate',
+      '/address/market-street/banking.salesTaxRate',
       '0.05',
     ]);
     const realm = await say(pat, 'config banking.salesTaxRate');

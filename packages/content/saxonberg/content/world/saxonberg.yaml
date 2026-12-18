@@ -13,7 +13,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: Saxonberg
   # ⭐ Where the city sits in the address namespace — the Locality
-  # `/stuff/idea/Locality/saxonberg` claims `saxonberg`, so every room here
+  # `/address/saxonberg` claims `saxonberg`, so every room here
   # resolves to it (and its streets light by its supply).
   _address: saxonberg
   # 4 m cells — the lounge's span. A street is several cells long in the

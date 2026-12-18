@@ -50,7 +50,7 @@ beforeEach(async () => {
   room = makeStuff(() => new Place());
   fisher = makeStuff(() => new Fisher());
   ContainmentApi.move(fisher as never, room as never);
-  const locality = makeStuffAtPath(() => new Locality(), '/stuff/idea/Locality/wharf');
+  const locality = makeStuffAtPath(() => new Locality(), '/address/wharf');
   locality.setReach('kestrel:confluence');
   vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(locality);
   const waters = makeStuffAtPath(() => new Waters(), WATERS_PATH);
