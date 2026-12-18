@@ -1691,3 +1691,18 @@ slash) — fixed in cf2828bc6f with the read refusal's holder words; then all th
   held by the Surveyor General (Dana)*.
 - 38c green (advance to 22:00, 8 s): `look lampposts` on Market Street's corner — *The lamps are burning, …*.
 
+### Drive record — Stage 2, W8 (steps 1–34, 17a–b)
+
+**2026-12-18**, the same command on port 2031. Eleven runs; **not yet all green**. Runs 1, 3–9: 38/39, every W8 step
+green but 33 at least once. 31 *"the members' room … members' board"* by day and at 22:00 (the night advance took 27–304 s
+of real time — 300 s was the old timeout; raised to 900 s). 32 *"Posted gig 1 on the members' board: watch the members
+room for 2 hours, for 10 zorkmids (held in escrow once it is claimed)."*, its paper at `…/members-board/gigs/1` (open).
+34 *"Posted gig 2 … The board took its posting fee, 2 zorkmids."*, one escrow-release leg of 200 to the guild's account;
+the testbed board (a group's ground) *"A public noticeboard takes a posting fee, and nobody holds it who could be paid."*
+**33 is staging, not game code:** Carol's `job` and `job claim 1` refused *"The members' board is for members of the
+Moderators' Guild."*; Bob's re-admission is the part that fails. `group add` names a person by sight, so it does not
+work at night or on a sleeper. A re-login also did not re-home Bob in runs 8 and 9 (run 8: his `job` read the plaza's
+bare board; run 9: `go back` failed a validator). The staging now happens by day at the guild hall with `wake`s, plus
+diagnostics. Runs 10 and 11: **boot hangs** (no answer in 600 s; the log stops after `wiki-starter`'s install, as in
+W7's run 2). Killed and retried once, as the doctrine says, then stopped. ⚠ Run 6 was killed at once: its `reset:db`
+landed 20 s after W9's world on 2041 started booting on the same database.

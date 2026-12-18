@@ -1080,6 +1080,22 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
       const t0 = Date.now();
       await advanceToHour(hour);
       seen.push(`(advance to ${hour}:00 took ${Math.round((Date.now() - t0) / 1000)} s)`);
+      if (hour === 12) {
+        // Staging for step 33, by DAY (a person is named by sight: at night
+        // the plaza hides him): Bob quit the guild at 17b; the Guild Master,
+        // standing with him, puts him back on the roll.
+        wren.close();
+        wren = await Session.open(handles.wren!, { startLocation: GUILD_HALL, characters: 2, character: 0 });
+        bob.close();
+        bob = await Session.open(handles.bob!, { startLocation: GUILD_HALL });
+        await say(wren, 'wake');
+        const woke = await say(bob, 'wake');
+        const where = await say(bob, 'look');
+        expectOk((await say(wren, `group add ${ROLL} ${handles.bob}`)).r);
+        // A member again, he walks through the members' door (17a's way in).
+        const went = await say(bob, 'go back');
+        expect(went.r.status, `wake "${woke.text}" · look "${where.text.slice(0, 200)}" · go back "${went.text}"`).toBe('ok');
+      }
       alice.close();
       alice = await Session.open(handles.alice!, { startLocation: MEMBERS_ROOM });
       const look = await say(alice, 'look');
@@ -1120,21 +1136,11 @@ suite('paths — the blocking drive (steps 1–34, 17a–b)', () => {
     const claim = await say(carol, 'job claim 1');
     expect(reasonOf(claim.r), claim.text).toBe('job-board-members-only');
     expect(claim.text, claim.text).toContain(MEMBERS_ONLY);
-    // Bob quit the guild at 17b: the Guild Master, standing with him (`group
-    // add` names a person in the room or a contact), puts him back on the roll.
-    wren.close();
-    wren = await Session.open(handles.wren!, { startLocation: PLAZA, characters: 2, character: 0 });
-    bob.close();
-    bob = await Session.open(handles.bob!, { startLocation: PLAZA });
-    // Both slept through the absence (the sleep build): a sleeper is no peer to name.
-    await say(wren, 'wake');
+    // Bob walked in at step 31 (a member again); awake, if the night took him.
     await say(bob, 'wake');
-    expectOk((await say(wren, `group add ${ROLL} ${handles.bob}`)).r);
-    bob.close();
-    bob = await Session.open(handles.bob!, { startLocation: MEMBERS_ROOM });
-    await say(bob, 'wake'); // slept through the absence (the sleep build)
+    const bobSees = await say(bob, 'look');
     const listed = await say(bob, 'job');
-    expect(listed.text, listed.text).toMatch(/\[1\] watch/);
+    expect(listed.text, `${listed.text} — Bob sees "${bobSees.text.slice(0, 200)}"`).toMatch(/\[1\] watch/);
     const taken = await say(bob, 'job claim 1');
     expectOk(taken.r);
     const row = storedRows('contracts', { boardPath: MEMBERS_BOARD, n: 1 });
