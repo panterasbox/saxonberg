@@ -1210,9 +1210,28 @@ template-subject index keyed `<ns>:<slug>` (+77 lines), `api/wiki.ts` changes, a
   (`guide` namespace) and `wiki/main/moderators-guild.md` in saxonberg — W10's "first handbook page" must move/adopt
   that page, not write a second one.
 
-**W10 — the wiki by path; guild namespaces.** *Implements D14, D18. Needs G8.* The parser; the redirect report;
+**W10 — the wiki by path; guild namespaces.** *Implements D14, D18. Needs G8.* **✅ done (17f191a990)** The parser; the redirect report;
 the saxonberg pack's namespace row, title claim and first handbook page; the CMS listing. *Acceptance:* drive 37,
 38. *Commit:* `build(paths W10): a wiki page answers at its path; the guild's handbook`.
+- *Note (W10):* **D53 — the one parser:** `WikiPage.parseRef` reads `/wiki/<ns>/<slug>` (a path stopping at the
+  namespace names no page), so the verb, links, `wiki create` and the CMS all take a path; `WikiPage.getPath()`.
+  **D54 — the redirect mark (G10):** the read header `Oak  (main:oak-tree, rev 1 — redirected from 'oak')`; the
+  answer keeps `viaAlias` (P12 — no `redirectedFrom` rename). **D55 — the handbook MOVED, not adopted in place:**
+  wiki-starter's `guide:moderators-handbook` → saxonberg's `moderators-guild:handbook` (requirements: the saxonberg pack
+  ships the namespace and its first handbook page; `guide` is wiki-starter's open shelf); links in three pages and the
+  go-live slate follow; installed as revision 1, so Alice's edit is the transcript's revision 2. wiki-starter's two
+  guides now link across packs — red when wiki-starter boots alone (the maintenance test lists it as deliberate).
+  **D56 — the refusal names the group:** at `editors`, `refusalToEdit` asks the title over `/wiki/<ns>`
+  (`ParcelApi.ownerOf`, longest prefix) and, held by a group, says *Only members of <GroupApi.nameOf> may edit
+  <handle>.*; every other refusal is now a whole sentence and the `wiki-may-not-edit` row takes it whole (no new row).
+  **D57 — one save line:** every `wiki edit` (not a draft) prints the transcript's *Saved revision N of <handle>.*
+  **D58 — the CMS (G8):** the document tree shows `/wiki` at its root, namespaces, then pages
+  (`WikiApi.listingAt`), a page as markdown source redacted to the reader's ceiling (`WikiApi.sourceAt`; both new
+  statics forward to registry reads gated to `WikiApi`); a write is refused `denied` — *<path> is a wiki page,
+  read-only here: `wiki edit` writes it* (a `CmsError`, not a reason row). **D59 — the drive's cast:** Carol is the
+  non-member (Bob is on the roll since W3c); Wren, staged Guild Master, puts Alice on the roll. Worded (G10, not a
+  row — the wiki's refusal strings ride `wiki-may-not-edit`): `wiki create` in a group-held namespace by a non-member,
+  *Only members of the Moderators' Guild may write in the 'moderators-guild' namespace.*
 
 **W11 — the locality tree.** *Implements D15. Needs Q2, G6, G9.* `Locality extends Zone`; rows move in every pack
 that ships one (P26 list first); `/address` and its claim; the Surveyor General office row; `AddressRegistry` by
@@ -1604,3 +1623,15 @@ boot on `WIRE_PORT=2039`, no extra packs), torn down by the runner. **2/2 green.
 ⚠ Step 36's lounge half (*"she buys at the lounge, and that tax line is 8%"*) is not driven: nothing in the lounge
 sells over 12 zorkmids in one sale, where 5% and 8% floor alike. The realm rate away from Market Street is proved at
 the unit (`reporting.test.ts`: the same sale with no venue pays 8%) and by the square's absent line.
+
+### Drive record — Stage 3, W10 (steps 37–38)
+
+**2026-12-18**, `packages/wire/tests/paths-w10.dirty.wire.test.ts` at **17f191a990**, a fresh world (`reset:db`, owned
+boot on `WIRE_PORT=2041`, no extra packs), torn down by the runner. **2/2 green** (boot 91 s, steps 12 s, run 110 s,
+load ≈ 1). The first attempt hung on boot (the log stopped at *MongoDB connection successful*, CPU flat for 19 min);
+it was killed and retried once with a 10-min cap.
+
+| step | result | what it read |
+|---|---|---|
+| 37 | green | `wiki /wiki/main/oak` = `wiki oak` = *Oak (main:oak, rev 1)* · *Renamed 'oak' to 'oak-tree'. The old name still resolves.* · `wiki oak` → *Oak (main:oak-tree, rev 1 — redirected from 'oak')* · 37a (D18) `wiki /wiki/main/dwarf` → *Dwarf (main:dwarf, rev 1)* |
+| 38 | green | Alice (on the roll by Wren's `group add`): *Saved revision 2 of moderators-guild:handbook.* · Carol: *Only members of the Moderators' Guild may edit moderators-guild:handbook.* (`wiki-denied`) · Carol reads `wiki /wiki/moderators-guild/handbook` at rev 2 · CMS: tree 200 lists the page, read 200 (the source), write 403 *…is a wiki page, read-only here: `wiki edit` writes it* |
