@@ -4,17 +4,17 @@
  * TestHarnessControllerBase}).
  */
 
-import type { CommandContext } from '../../../../../api/command';
-import { TestHarnessApi } from '../../../../../api/test-harness';
-import { WeatherApi } from '../../../../../api/weather';
-import { MixinApi } from '../../../../../api/mixin';
-import type { Stuff } from '../../../../../lib/stuff/Stuff';
-import type { Container } from '../../../../../lib/spatial/Container';
-import type { Containable } from '../../../../../lib/spatial/Containable';
+import type { CommandContext } from '../../../../../../api/command';
+import { TestHarnessApi } from '../../../../../../api/test-harness';
+import { WeatherApi } from '../../../../../../api/weather';
+import { MixinApi } from '../../../../../../api/mixin';
+import type { Stuff } from '../../../../../../lib/stuff/Stuff';
+import type { Container } from '../../../../../../lib/spatial/Container';
+import type { Containable } from '../../../../../../lib/spatial/Containable';
 import {
   TestHarnessControllerBase,
   type TestHarnessModel,
-} from './TestHarnessControllerBase';
+} from '../TestHarnessControllerBase';
 
 export default class TestHarnessWeatherController extends TestHarnessControllerBase {
   async execute(model: TestHarnessModel, context: CommandContext): Promise<void> {

@@ -5,13 +5,13 @@
  * carrying drive 19; over {@link TestHarnessControllerBase}).
  */
 
-import type { CommandContext } from '../../../../../api/command';
-import { TestHarnessApi } from '../../../../../api/test-harness';
+import type { CommandContext } from '../../../../../../api/command';
+import { TestHarnessApi } from '../../../../../../api/test-harness';
 import {
   TestHarnessControllerBase,
   TOPIC,
   type TestHarnessModel,
-} from './TestHarnessControllerBase';
+} from '../TestHarnessControllerBase';
 
 export default class TestHarnessGravityController extends TestHarnessControllerBase {
   async execute(model: TestHarnessModel, context: CommandContext): Promise<void> {

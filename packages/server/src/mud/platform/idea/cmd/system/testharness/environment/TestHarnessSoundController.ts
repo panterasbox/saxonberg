@@ -7,13 +7,13 @@
  * {@link TestHarnessControllerBase}).
  */
 
-import type { CommandContext } from '../../../../../api/command';
-import { TestHarnessApi } from '../../../../../api/test-harness';
-import { GrammarApi } from '../../../../../api/grammar';
+import type { CommandContext } from '../../../../../../api/command';
+import { TestHarnessApi } from '../../../../../../api/test-harness';
+import { GrammarApi } from '../../../../../../api/grammar';
 import {
   TestHarnessControllerBase,
   type TestHarnessModel,
-} from './TestHarnessControllerBase';
+} from '../TestHarnessControllerBase';
 
 export default class TestHarnessSoundController extends TestHarnessControllerBase {
   async execute(model: TestHarnessModel, context: CommandContext): Promise<void> {
