@@ -71,7 +71,7 @@ export default class BuildSource extends SubscriptionSourceMixin(Idea) {
     const v = AppApi.version();
     const reboot = AppApi.scheduledReboot();
     return {
-      build: v.isKnown() ? { sha: v.sha, at: v.at, version: v.short() } : null,
+      build: v.toStreamBuild(),
       reboot: reboot === null ? null : { at: reboot.at, reason: reboot.reason },
       rebooting: reboot?.zero ? { since: reboot.zero.since, estimateMs: reboot.zero.estimateMs } : null,
       // The client bundle the box serves (D15) — a connected client older

@@ -309,7 +309,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
     );
     await BroadcastFeed.get().addConnection('a1', 'pa');
     const state = (of('a1', 'stream-state').at(-1)!.envelope as Extract<Envelope, { type: 'stream-state' }>).state;
-    expect(state.build).toEqual({ sha: 'abc1234def', at: '2026-11-08T12:00:00Z', version: '2026.45 · alpha' });
+    expect(state.build).toEqual({ sha: 'abc1234def', at: '2026-11-08T12:00:00Z', version: '2026.45 · alpha', name: '' });
   });
 
   const lastState = (socketId: string) =>

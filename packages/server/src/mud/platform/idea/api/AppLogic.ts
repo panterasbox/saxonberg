@@ -276,13 +276,18 @@ export class AppLogic extends ApiLogic {
   }
 
   /**
-   * See {@link AppApi.version}: the recorded build under the phase label as
-   * the `version.phase` setting stands now (the PM may move it any time).
+   * See {@link AppApi.version}: the recorded build under the phase label and
+   * the game's name as `version.phase` and `game.name` stand now (either may
+   * move any time).
    */
   @CallSecurity(AppApiCallers)
   public version(recorded: BuildVersion): BuildVersion {
     if (!recorded.isKnown()) return recorded;
-    return recorded.withPhase(AppSettings.getCached().getValue(AppSettingKeys.versionPhase) ?? '');
+    const settings = AppSettings.getCached();
+    return recorded.withWords(
+      settings.getValue(AppSettingKeys.versionPhase) ?? '',
+      settings.getValue(AppSettingKeys.gameName) ?? '',
+    );
   }
 
   /** See {@link AppApi.settings}. */
@@ -493,7 +498,7 @@ export class AppLogic extends ApiLogic {
     void this.planStopAsync(state, { inMs, reason, planned }).catch((err: unknown) => {
       // The stop must happen whatever went wrong in telling people about it.
       console.error('AppLogic: the planned stop failed to count down; stopping now:', err);
-      void this.reachZero(state);
+      void this.reachZero(state).catch((e: unknown) => console.error('AppLogic: the stop at zero failed:', e));
     });
   }
 

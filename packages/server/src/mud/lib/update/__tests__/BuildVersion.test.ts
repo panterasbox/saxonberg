@@ -58,16 +58,27 @@ describe('BuildVersion — its forms', () => {
   });
 
   it('takes a new phase label without changing the build', () => {
-    const beta = v.withPhase('beta');
+    const beta = v.withWords('beta', '');
     expect(beta.label()).toBe('Saxonberg 2026.51 · beta');
     expect(beta.tag()).toBe('2026.51.4');
-    expect(v.withPhase('alpha')).toBe(v);
+    expect(v.withWords('alpha', '')).toBe(v);
+  });
+
+  it('⭐ the label names the GAME (`game.name`), and Saxonberg only when the game is unnamed', () => {
+    const named = v.withWords('alpha', " Pantera's Box ");
+    expect(named.label()).toBe("Pantera's Box 2026.51 · alpha");
+    expect(named.short()).toBe('2026.51 · alpha');
+    expect(named.stamp()).toBe(v.stamp());
+    expect(named.toStreamBuild()).toEqual({ sha: SHA, at: '2026-12-16T18:02:00-08:00', version: '2026.51 · alpha', name: "Pantera's Box" });
+    expect(named.withWords('alpha', "Pantera's Box")).toBe(named);
+    expect(named.withWords('alpha', '').label()).toBe('Saxonberg 2026.51 · alpha');
+    expect(BuildVersion.NONE.toStreamBuild()).toBeNull();
   });
 
   it('carries the served client bundle through a phase change (D15), and none when none is served', () => {
     const served = new BuildVersion({ sha: SHA, at: '2026-12-16T18:02:00-08:00', phase: 'alpha', restartsThisWeek: 4, client: ' abc123 ' });
     expect(served.client).toBe('abc123');
-    expect(served.withPhase('beta').client).toBe('abc123');
+    expect(served.withWords('beta', '').client).toBe('abc123');
     expect(v.client).toBe('');
     expect(BuildVersion.NONE.client).toBe('');
   });
@@ -80,7 +91,7 @@ describe('BuildVersion — its forms', () => {
     for (const none of [BuildVersion.NONE, new BuildVersion({ sha: SHA, at: 'yesterday', phase: 'alpha', restartsThisWeek: 0 })]) {
       expect(none.isKnown()).toBe(false);
       expect([none.label(), none.short(), none.stamp(), none.tag()]).toEqual(['', '', '', '']);
-      expect(none.withPhase('beta')).toBe(none);
+      expect(none.withWords('beta', 'Game')).toBe(none);
     }
   });
 });

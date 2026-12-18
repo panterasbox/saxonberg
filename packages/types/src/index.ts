@@ -4191,6 +4191,12 @@ export interface StreamBuild {
   at: string;
   /** The version in its short form: `2026.51 · alpha`. */
   version: string;
+  /**
+   * The game's name (`game.name` — *Pantera's Box*), the version line's
+   * first word; empty when the deployment names none (the line says
+   * *Saxonberg*).
+   */
+  name: string;
 }
 
 /**

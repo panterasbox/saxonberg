@@ -24,7 +24,7 @@ vi.mock('../../../services/websocket', () => ({
 }));
 
 const MIN = 60_000;
-const BUILD = { sha: '4c758d6aa11', at: '2026-12-19T18:02:00-08:00', version: '2026.51 · alpha' };
+const BUILD = { sha: '4c758d6aa11', at: '2026-12-19T18:02:00-08:00', version: '2026.51 · alpha', name: '' };
 
 function setBuild(over: Partial<BuildState> = {}): void {
   useStore.setState({ buildState: { build: BUILD, reboot: null, rebooting: null, ...over } });

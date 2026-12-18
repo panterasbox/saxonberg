@@ -41,6 +41,8 @@ export interface MaintenanceState {
   estimateMs: number | null;
   /** The phase label (`version.phase`) for the version line. */
   phase: string;
+  /** The game's name (`game.name`) for the version line; empty → *Saxonberg*. */
+  name: string;
 }
 
 /** How often the page refreshes itself. */
@@ -59,7 +61,7 @@ export class MaintenanceListener {
    */
   public static start(port: number): MaintenanceListener {
     const state = MaintenanceListener.readState();
-    const version = MaintenanceListener.comingBack(state?.phase ?? '');
+    const version = MaintenanceListener.comingBack(state?.phase ?? '', state?.name ?? '');
     const server = http.createServer();
     const listener = new MaintenanceListener(server, state, version);
     server.on('request', (req, res) => {
@@ -164,6 +166,7 @@ ${version ? `<p><small>${esc(version)}</small></p>` : ''}
         since: raw.since,
         estimateMs: typeof raw.estimateMs === 'number' ? raw.estimateMs : null,
         phase: typeof raw.phase === 'string' ? raw.phase : '',
+        name: typeof raw.name === 'string' ? raw.name : '',
       };
     } catch {
       // No file: no reboot was planned (a first boot, a crash) — the page says only that it is rebooting.
@@ -172,7 +175,7 @@ ${version ? `<p><small>${esc(version)}</small></p>` : ''}
   }
 
   /** The version this boot brings back — the checkout's `HEAD` — or empty. */
-  private static comingBack(phase: string): string {
+  private static comingBack(phase: string, name: string): string {
     try {
       const [sha, at] = execFileSync('git', ['log', '-1', '--format=%H%n%cI'], {
         cwd: path.dirname(MaintenanceListener.varDir()),
@@ -181,12 +184,12 @@ ${version ? `<p><small>${esc(version)}</small></p>` : ''}
       })
         .trim()
         .split('\n');
-      return new BuildVersion({ sha: sha ?? '', at: at ?? '', phase, restartsThisWeek: 0 }).label();
+      return new BuildVersion({ sha: sha ?? '', at: at ?? '', phase, name, restartsThisWeek: 0 }).label();
     } catch {
       // No checkout (the Docker image): the image's stamp, else nothing.
       const sha = process.env.SAXONBERG_BUILD_SHA ?? '';
       const at = process.env.SAXONBERG_BUILD_AT ?? '';
-      return new BuildVersion({ sha, at, phase, restartsThisWeek: 0 }).label();
+      return new BuildVersion({ sha, at, phase, name, restartsThisWeek: 0 }).label();
     }
   }
 }

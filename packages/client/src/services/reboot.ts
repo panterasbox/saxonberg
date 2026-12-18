@@ -80,9 +80,9 @@ export function countdownLabel(state: BuildState | null, now: number): string | 
   return `Reboot in ${minutesUp(state.reboot.at - now)} min`;
 }
 
-/** The version line: *Saxonberg 2026.51 · alpha*. */
+/** The version line: *Pantera's Box 2026.51 · alpha* — the game's name, *Saxonberg* when it has none. */
 export function versionLine(build: StreamBuild): string {
-  return `Saxonberg ${build.version}`;
+  return `${build.name || "Saxonberg"} ${build.version}`;
 }
 
 /**

@@ -454,8 +454,7 @@ export class BroadcastFeed {
    * overlay hides the line — never a fabricated date.
    */
   private buildStamp(): StreamBuild | null {
-    const v = AppApi.version();
-    return v.isKnown() ? { sha: v.sha, at: v.at, version: v.short() } : null;
+    return AppApi.version().toStreamBuild();
   }
 
   private hasSocketsFor(playerId: string): boolean {

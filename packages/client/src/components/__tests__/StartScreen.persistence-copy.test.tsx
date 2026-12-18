@@ -104,7 +104,7 @@ describe("the kept notice (live-ops D20)", () => {
 describe("the footer's version line (live-ops)", () => {
   it("shows the running build when the server names one, and nothing otherwise", () => {
     useStore.setState({
-      serverFacts: { build: { sha: "4c758d6aa", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha" } },
+      serverFacts: { build: { sha: "4c758d6aa", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha", name: "" } },
     });
     const { unmount } = render(<StartScreen />);
     expect(screen.getByTestId("footer-version").textContent).toBe("Saxonberg 2026.51 · alpha");

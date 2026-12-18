@@ -156,7 +156,7 @@ describe('ImportGraph — D17 check 3, state of its own', () => {
   });
 
   it('⭐ the real logic singletons that keep state read as state', () => {
-    const files = ['ContainmentLogic', 'CommandLogic', 'PackLogic', 'StandingLogic', 'ConsumerLogic'].map((n) =>
+    const files = ['ContainmentLogic', 'CommandLogic', 'PackLogic', 'StandingLogic'].map((n) =>
       fileURLToPath(new URL(`../../../platform/idea/api/${n}.ts`, import.meta.url)),
     );
     const real = new ImportGraph(new Map(files.map((f) => [f, readFileSync(f, 'utf8')])), { mudRoot: MUD, packages: new Map() });

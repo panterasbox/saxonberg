@@ -15,7 +15,7 @@ import {
 } from "../reboot";
 
 const MIN = 60_000;
-const BUILD = { sha: "4c758d6aa11", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha" };
+const BUILD = { sha: "4c758d6aa11", at: "2026-12-19T18:02:00-08:00", version: "2026.51 · alpha", name: "" };
 
 function state(over: Partial<BuildState> = {}): BuildState {
   return { build: BUILD, reboot: null, rebooting: null, ...over };
@@ -68,6 +68,10 @@ describe("the countdown spot", () => {
 describe("the version's words", () => {
   it("the tooltip names the build and its day in Pacific time", () => {
     expect(versionTip(BUILD)).toBe("Saxonberg 2026.51 · alpha — build 4c758d6, 19 Dec.");
+  });
+
+  it("⭐ the version line is the game's name when the deployment names one", () => {
+    expect(versionTip({ ...BUILD, name: "Pantera's Box" })).toBe("Pantera's Box 2026.51 · alpha — build 4c758d6, 19 Dec.");
   });
 
   it("the world-is-back line carries the version when there is one", () => {
