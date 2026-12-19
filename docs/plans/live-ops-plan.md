@@ -905,7 +905,7 @@ harness: a state root per port (`.wire/root-<port>`), `restartWorld({ armed })`,
 sheet word, a different act; recorded at the ceiling as the earlier sheet words were — **for the owner to confirm**.
 **(10)** Two `@quiet` catches in `AppLogic` (the stop goes on whatever fails in telling people). **(11)** `update` and
 `reboot` are afforded on `Avatar`'s `self` list (innate, guests included) — the plan named no host, and a view
-afforded nowhere is an unknown verb (the drive found it). **(12)** The long act the drive uses is a `search` the PM
+afforded nowhere is an unknown verb (the drive found it). ⇒ **Moved at review (owner, 2026-12-18, ruling 14):** both now come from `AuthorMixin`'s list beside `git`/`config` — every player character composes it, so who can type them is unchanged. **(12)** The long act the drive uses is a `search` the PM
 lengthens (`config concealment.searchSeconds 3600`) — a sustained conversation needs someone who will talk. **(13)** A bare
 `reboot in` answers the binder's `shape-fall-through` with the VIEW's usage (*reboot <in|at|cancel> [args...]*), not
 a per-subcommand one — the binder's behavior, unchanged. Measured (two runs, local, loaded box): zero → process gone 67–108 ms;

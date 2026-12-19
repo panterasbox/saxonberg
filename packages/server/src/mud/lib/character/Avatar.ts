@@ -320,12 +320,6 @@ export default abstract class Avatar extends AvatarBase {
       'platform/cmd/movement/route.yaml',
       "platform/cmd/system/ping.yaml",
       "platform/cmd/system/help.yaml",
-      // ⭐ The running version and the scheduled reboot (live-ops): innate,
-      // everyone's, guests included. Scheduling a reboot is the Prime
-      // Minister's, and the WRITE decides it — so the verb is afforded to
-      // every player body and refuses the rest in its own words.
-      "platform/cmd/system/update.yaml",
-      "platform/cmd/system/reboot.yaml",
       // The wiki sits beside `help` deliberately. Both are reference
       // surfaces a player carries rather than reaches for: `help` tells
       // you what a verb does, `wiki` tells you what a thing IS. Reading

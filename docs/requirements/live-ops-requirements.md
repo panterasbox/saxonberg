@@ -142,7 +142,7 @@ already answer it.
 
 ### How a person gets the verb
 
-Innate. Reading needs nothing. Scheduling and cancelling a reboot ride the **Prime Minister's seat**, the same gate
+From the **authoring surface**, beside `git` and `config` (owner, 2026-12-18: *"reboot and update are part of the authoring surface that's where they should come from"*) — every player character carries it. Reading needs nothing. Scheduling and cancelling a reboot ride the **Prime Minister's seat**, the same gate
 `config` uses, under Constitution IV.5 (*the executive maintains the means…*). Anyone else who tries is refused
 (below).
 
@@ -585,6 +585,9 @@ Light: no new place, so n/a. Restart: step 6.
    and the press room both; **drafted on the box itself**, which reads the deploy ledger and names each crash —
    nothing new becomes public. Ratchets confirmed: `lint:subcommand-words` 61→62 (`reboot cancel`),
    `lint:reason-rows` 961→962 (`deleted-vs-kept`).
+
+14. **`reboot` and `update` come from the authoring surface** (2026-12-18, review of !904), with `git` and `config`,
+   not as innate verbs of the body.
 
 ## Cross-references
 
