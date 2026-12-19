@@ -1,6 +1,7 @@
 /**
  * RebootShowController — bare `reboot`: when the world next reboots, and
- * why, or that no reboot is scheduled. Anyone's.
+ * why, or that no reboot is scheduled. A read; the verb comes with the
+ * authoring surface every player character carries.
  */
 
 import type { CommandContext } from '../../../../../api/command';

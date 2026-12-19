@@ -591,8 +591,7 @@ export class TestHarnessLogic extends ApiLogic {
     const record = await ParcelRecord.findByExtent(extent);
     if (!record) throw new Error(`testharness title-drift: no title at ${extent}`);
     const from = record.getOwner();
-    record.owner = owner;
-    await record.save();
+    await record.writeOwner(owner);
     // A group is left as an older install's grant would have left it; anyone
     // else came by a sale.
     const event = new ParcelEvent();
@@ -648,12 +647,12 @@ export class TestHarnessLogic extends ApiLogic {
    * {@link ImportGraph} over the kernel's `src/` and every pack's `src/`
    * read now. `path` is absolute or relative to the repository. ⛔ Refuses
    * a set that reaches an Api, backend or services file (none of them is
-   * reloadable) or more than 40 dependents (the bound D17 names) — a test
+   * reloadable) or more than 40 dependents (the reload set's bound) — a test
    * world's tool, not the follower's classifier.
    */
   @CallSecurity(TestHarnessApiCallers)
   public async reloadSetOf(path: string): Promise<string[]> {
-    // The follower's own scan (live-ops W6): one reading of the source tree.
+    // The follower's own scan: one reading of the source tree.
     const { MasterFollower } = await import('../../../../backend/MasterFollower');
     const { sources, layout, repoRoot: repo } = MasterFollower.get().scanSources();
     const file = isAbsolute(path) ? path : resolve(repo, path);

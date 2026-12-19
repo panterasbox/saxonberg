@@ -377,15 +377,32 @@ the docs are reachable without a GitLab login.
   — ~5 min measured, #197 — and room). In December 2026 no stop had saved: the
   pnpm wrapper ended on SIGTERM and systemd killed the rest, or the 30 s
   timeout did.
+- ⚠ **A host shutdown waits out the countdown.** `sudo reboot`, a Lightsail
+  stop or restart, or anything else that stops the unit sends the same armed
+  SIGTERM: with anyone connected, the server runs the ten-minute countdown
+  before it saves and exits. The hypervisor may not wait that long. **Run
+  `deploy/dev/update.sh --in 1m` (or `reboot in 1m` in game) first**, then
+  shut the host down once the world is down. While a stop from the box counts
+  down, `reboot cancel` and a later `reboot in|at` are refused (*"The box is
+  restarting; the reboot can only come sooner."*); a sooner one is not. A stop
+  request further off than a week is clamped to a week.
 - **Between two processes** Caddy answers with `var/maintenance.html`, the page
   the stopping server wrote at its zero (`handle_errors` on 502/503/504); it
-  refreshes itself.
+  refreshes itself. Once the world is open again the page is rewritten with no
+  estimate in it and `var/maintenance.json` is removed, so a later crash never
+  shows the last reboot's *Back in about…*.
 - **Kill switch:** delete the `SAXONBERG_FOLLOW` line from
   `/etc/systemd/system/saxonberg.service`, `sudo systemctl daemon-reload`, and
   reboot (in game or `update.sh`). The box then boots its checkout as it stands
   and never moves it. The follower itself only ever fast-forwards or
   `reset --keep`s, stops at the first merge that fails to load, and writes
-  every act to `update_events`.
+  every act to `update_events`. If that `reset --keep` itself fails, the disk
+  and the running code disagree: the follower stops following until a reboot
+  and says so in the journal. A merge is also held when a file its reload
+  would re-evaluate (not only a file it changes) has a live edit, and a merge
+  waiting for its client bundle holds the merges behind it. A client bundle
+  with a link, a device, an absolute path or a `..` in it is refused before
+  it is unpacked (the follower and `prepare.sh` alike).
 
 ⛔ **The box never builds the client.** It has ~2 GiB and the game runs beside
 the build; on 2026-11-01 an on-box `vite build` thrashed swap for two hours and

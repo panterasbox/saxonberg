@@ -479,7 +479,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * declared claim. Absent → write the row + a `grant` event → `granted`.
    * Present under the **same holder** → `kept` (no write, no event).
    * Present under a **different holder**, the chain of title decides
-   * (live-ops D14, #46):
+   * (#46):
    *   - held by a **group** whose last owner-changing event is a `grant`
    *     (or that has no event at all) → the title only ever came from a
    *     pack and nobody bought it: it moves to the claim's holder, with a
@@ -505,8 +505,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
         }
         // ⭐ Title drift: a pack's holder changed, nobody bought the
         // ground — the record follows the claim, and the chain says so.
-        existing.owner = claim.holder;
-        await existing.save();
+        await existing.writeOwner(claim.holder);
         await this.appendEvent("grant", claim.extent, current, claim.holder);
         this.reindex(claim.extent, existing);
         outcome = "regranted";

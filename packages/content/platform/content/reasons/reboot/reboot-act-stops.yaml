@@ -1,0 +1,6 @@
+# Starting a long act in a reboot's last minute (it still starts): to the
+# actor, when the act cannot finish before zero. `left` is real seconds.
+facts:
+  left: text
+says: "The world reboots in {{ left }}; this will stop when it does."
+topic: session.notice

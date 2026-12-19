@@ -1,5 +1,5 @@
 /**
- * ⭐ The scheduler and the reboot (live-ops D12, D19):
+ * ⭐ The scheduler and the reboot:
  *
  * - `cancelForRestart` ends, with `restart`, only the engagements of a
  *   CONNECTED body — a craft's voyage, an NPC's beat, a disconnected body's
@@ -25,6 +25,7 @@ import { EventApi } from '../../../api/event';
 import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { Stuff } from '../../stuff/Stuff';
 import { Mml } from '../../../api/mml';
+import { CommandApi } from '../../../api/command';
 
 class Body extends SensorMixin(EngagedMixin(Idea)) {
   public connected = false;
@@ -93,6 +94,11 @@ describe('SchedulerRegistry — the reboot', () => {
     vi.spyOn(MixinApi, 'isHasInteractive').mockImplementation(((o: Stuff) =>
       o === (connected as unknown as Stuff) || o === (away as unknown as Stuff) || real(o)) as never);
     lines = [];
+    // The warning is a row's: echo the row a real catalogue would word.
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, string>) =>
+      code === 'reboot-act-stops'
+        ? { line: Mml.text(`The world reboots in ${facts.left}; this will stop when it does.`), topic: 'session.notice' }
+        : null) as never);
     vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
       const chain = {
         topic: () => chain,
@@ -126,20 +132,23 @@ describe('SchedulerRegistry — the reboot', () => {
     expect(SchedulerApi.getEngagementById(theirs.engagementId)).toBe(theirs);
   });
 
-  it('in the last minute, a long act is warned — and starts', () => {
+  it('in the last minute, a long act is warned — and starts', async () => {
     next = reboot(40_000);
     const act = new Stitching(connected as never, 3_600_000);
     const r = SchedulerApi.start(act);
     expect(r.ok).toBe(true);
+    await vi.waitFor(() => expect(lines.length).toBeGreaterThan(0));
+    expect(CommandApi.wordReason).toHaveBeenCalledWith('reboot-act-stops', { left: '40 seconds' });
     expect(lines).toContain('The world reboots in 40 seconds; this will stop when it does.');
     expect(SchedulerApi.getEngagementById(act.engagementId)).toBe(act);
   });
 
-  it('an act that finishes before zero, a reboot further off, and zero itself warn nothing', () => {
+  it('an act that finishes before zero, a reboot further off, and zero itself warn nothing', async () => {
     next = reboot(40_000);
     SchedulerApi.start(new Stitching(connected as never, 10_000));
     next = reboot(5 * 60_000);
     SchedulerApi.start(new Stitching(away as never, 3_600_000));
+    await new Promise((r) => setImmediate(r));
     expect(lines).toEqual([]);
   });
 });

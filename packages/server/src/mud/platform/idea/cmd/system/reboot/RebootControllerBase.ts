@@ -1,5 +1,5 @@
 /**
- * RebootControllerBase — what the `reboot` subcommands share (live-ops W3):
+ * RebootControllerBase — what the `reboot` subcommands share:
  * one controller per subcommand, each laying out what `AppApi` answered.
  *
  *   - bare `reboot` — the scheduled reboot, or none (`RebootShowController`);
@@ -7,7 +7,9 @@
  *   - `reboot at <time>` — at a clock time, Pacific, or `quiet` (`RebootAtController`);
  *   - `reboot cancel` — call it off (`RebootCancelController`).
  *
- * Reading is anyone's. Scheduling and cancelling are the Prime Minister's,
+ * The verb comes with the authoring surface (`AuthorMixin`, beside `git`
+ * and `config`), which every player character carries; reading needs
+ * nothing more. Scheduling and cancelling are the Prime Minister's,
  * and the WRITE decides it (`reboot-not-pm`): no controller asks who you
  * are. Every line is a row's (`reasons/reboot/`).
  */

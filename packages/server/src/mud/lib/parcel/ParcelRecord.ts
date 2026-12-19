@@ -32,6 +32,7 @@
 
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
+import { PersistApi } from "../../api/persist";
 import { LandUses } from "./LandUse";
 import type { LandUse } from "./LandUse";
 import { POWER_BANDS } from "./PowerBand";
@@ -108,8 +109,8 @@ export interface TitleClaim {
  * What `ParcelApi.grant` did with a claim: `granted` (no row existed —
  * written), `kept` (the row exists with the same holder — untouched),
  * `regranted` (the row is held by a group that only ever had it from a
- * pack — no one bought it — so it moves to the claim's holder, live-ops
- * D14), `conflict` (the row exists under anyone else: a sale — untouched,
+ * pack — no one bought it — so it moves to the claim's holder),
+ * `conflict` (the row exists under anyone else: a sale — untouched,
  * the caller records it).
  */
 export type TitleGrantOutcome = "granted" | "kept" | "regranted" | "conflict";
@@ -635,6 +636,17 @@ export class ParcelRecord extends Document {
   /** Declare this ground's content live, or take it down. */
   setPublished(value: boolean): void {
     this.published = value;
+  }
+
+  /**
+   * The title passes to `owner`: set it, and write that one field — the row
+   * found by its extent, never inserted, nothing else on it touched. (A
+   * whole-record save would put back whatever else this copy holds.)
+   */
+  async writeOwner(owner: ParcelOwner): Promise<void> {
+    this.owner = owner;
+    const write = await this.toBatchWrite({ key: ["extent"], fields: ["owner"], insert: false });
+    await PersistApi.saveMany(Collections.Parcels, [write]);
   }
 
   /** The one parcel claiming exactly `extent`, or null. */

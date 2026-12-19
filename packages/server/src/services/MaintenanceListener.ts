@@ -1,5 +1,5 @@
 /**
- * MaintenanceListener — the port while there is no world (live-ops S8, D16).
+ * MaintenanceListener — the port while there is no world.
  *
  * A cold boot takes minutes, and `Server` listens only once the world is
  * open, so for the whole boot the port used to be closed and the reverse
@@ -77,8 +77,15 @@ export class MaintenanceListener {
     return listener;
   }
 
-  /** Let the port go, so `Server` can take it. */
+  /**
+   * Let the port go, so `Server` can take it — the world is open. The last
+   * zero's state is spent: `maintenance.json` goes, and the static page
+   * keeps no `since` or estimate, so a later crash (no zero, nothing
+   * written) never shows a stale *Back in about…* or *taking longer than
+   * usual*.
+   */
   public close(): Promise<void> {
+    MaintenanceListener.clearState();
     return new Promise((resolve) => {
       if (!this.server.listening) return resolve();
       this.server.close(() => resolve());
@@ -153,6 +160,19 @@ ${version ? `<p><small>${esc(version)}</small></p>` : ''}
   public static varDir(): string {
     const root = process.env.SAXONBERG_ROOT?.trim() || fileURLToPath(new URL('../../../../', import.meta.url));
     return path.join(root, 'var');
+  }
+
+  /** Spend the last zero's state: no state file, and a page with no data in it. */
+  private static clearState(): void {
+    const dir = MaintenanceListener.varDir();
+    try {
+      fs.rmSync(path.join(dir, 'maintenance.json'), { force: true });
+      if (fs.existsSync(path.join(dir, 'maintenance.html'))) {
+        fs.writeFileSync(path.join(dir, 'maintenance.html'), MaintenanceListener.page(null, ''));
+      }
+    } catch (err) {
+      console.error('MaintenanceListener: the last reboot\'s maintenance state was not cleared:', err);
+    }
   }
 
   /** The state the last zero wrote, or null. */

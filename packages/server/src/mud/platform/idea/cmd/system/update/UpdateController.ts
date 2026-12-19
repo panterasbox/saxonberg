@@ -1,13 +1,13 @@
 /**
  * UpdateController — `update`: the version the world is running, when it
- * went live, and any scheduled reboot (live-ops W3). Anyone's, and it only
- * reads. The Prime Minister also reads what the box's follower knows
- * (W6) — what the last reboot applied, what went live since, and what waits
- * and why — which `AppApi.updateStatus` includes for the seat alone: the
- * lists' presence is decided there, never here. The three summary lines
- * read first (ruling 12) — live since the last reboot · new things only ·
- * waiting for a reboot, each only when it names a merge — and the
- * per-merge lines follow. Every line is a row's (`reasons/update/`).
+ * went live, and any scheduled reboot. It only reads, and comes with the
+ * authoring surface every player character carries. The Prime Minister
+ * also reads what the box's follower knows — what the last reboot
+ * applied, what went live since, and what waits and why — which
+ * `AppApi.updateStatus` includes for the seat alone: the lists' presence
+ * is decided there, never here. The three summary lines read first —
+ * live since the last reboot · new things only · waiting for a reboot,
+ * each only when it names a merge — and the per-merge lines follow. Every line is a row's (`reasons/update/`).
  */
 
 import type { CommandContext } from '../../../../../api/command';
@@ -74,7 +74,7 @@ export default class UpdateController extends RebootControllerBase {
     }
   }
 
-  /** Ruling 12's three summary lines, each only when it names a merge. */
+  /** The three summary lines, each only when it names a merge. */
   private async summaryLines(context: CommandContext, f: FollowStatus): Promise<void> {
     const words = (ms: readonly MergeLine[]): string => ms.map((m) => this.mergeWords(m)).join(', ');
     const live = f.live.filter((m) => m.need !== 'new things only');
@@ -99,7 +99,7 @@ export default class UpdateController extends RebootControllerBase {
     return (m.iid !== null ? `!${m.iid} ${m.title}` : `${m.sha.slice(0, 7)} ${m.title}`).trim();
   }
 
-  /** A need's reason row by its cause (rulings 9, 10). */
+  /** A need's reason row by its cause. */
   private needsRow(n: NonNullable<FollowStatus['needsReboot']>): { code: string; facts: Record<string, string> } {
     const merge = this.mergeWords(n);
     if (n.cause === 'size') return { code: 'update-needs-size', facts: { merge, files: String(n.reaches) } };
