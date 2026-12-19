@@ -23,7 +23,7 @@ interface IllustrateCommissionModel extends CommandModel {
 
 export default class IllustrateCommissionController extends CommandController<IllustrateCommissionModel> {
   async execute(model: IllustrateCommissionModel, context: CommandContext): Promise<void> {
-    const answer = await IllustrationApi.commission(model.thing?.stuff?.getTemplatePath() ?? model.thing?.raw ?? '', {
+    const answer = await IllustrationApi.commission(model.thing?.stuff?.getIdentityPath() ?? model.thing?.raw ?? '', {
       ...(model.pen !== undefined ? { pen: model.pen } : {}),
       ...(model.count !== undefined && model.count !== '' ? { count: Number(model.count) } : {}),
       ...(model.statement !== undefined ? { statement: model.statement } : {}),

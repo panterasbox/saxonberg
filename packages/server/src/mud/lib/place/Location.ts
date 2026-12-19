@@ -89,15 +89,18 @@ export default class Location extends LocationBase {
 
   /**
    * @hook ⭐ A place is drawn from what is there (images W2): its
-   * description, the things in it — never its people, a picture of a place
-   * has none — and its ways out.
+   * description, the things that are part of it — fixed in place, never
+   * concealed, never its people (a picture of a place has none) — and its
+   * ways out. What somebody set down there is not the place: it never
+   * enters a prompt or a label.
    */
   public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
     const subject = super.illustrationSubject();
     if (!subject.ok) return subject;
     const facts: Record<string, string> = { ...subject.facts };
     const things = this.getContents()
-      .filter((c) => !c.isAgent())
+      .filter((c) => !c.isAgent() && c.isFixedInPlace())
+      .filter((c) => !(MixinApi.isConcealable(c) && c.isConcealed()))
       .map((c) => c.getPresentation())
       .filter((words) => words !== '');
     if (things.length > 0) facts.contents = things.join(', ');

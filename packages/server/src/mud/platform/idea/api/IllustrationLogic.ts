@@ -18,6 +18,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import { TemplateApi } from '../../../api/template';
 import { Mixins } from '../../../lib/mixin';
+import { TemplatePathPrefixes } from '../../../lib/paths';
 import { Template } from '../../../lib/stuff/Template';
 import { LeafTemplate } from '../../../lib/stuff/LeafTemplate';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -47,6 +48,7 @@ const MAX_DRAFTS = 4;
 
 /** A thing a commission or an approval reads its facts and words from, and lets go of after (D12). */
 interface Specimen {
+  ok: true;
   stuff: Stuff;
   release(): Promise<void>;
 }
@@ -61,8 +63,12 @@ interface Drawing {
 /**
  * The hot-reloadable logic singleton behind {@link IllustrationApi}: the
  * pens; what hangs on a subject, its line and its label; the set under a
- * path. The commission and the spend line join it as the images build
- * lands them.
+ * path; the commission, the approval and the spend line.
+ *
+ * ⭐ A subject is named by a path: a person or a minted body by its
+ * IDENTITY path (`getIdentityPath()` — per player for a character), a
+ * row's content by its row path (the same string). The live subject is
+ * found by identity first ({@link liveAt}).
  *
  * @internal every method is gated to the facade.
  */
@@ -120,14 +126,20 @@ export class IllustrationLogic extends ApiLogic {
     // ⭐ A word that named nothing in reach and is not a path
     // (`illustrate kinkade`): nothing here by that name (owner, 12-18).
     if (!path.startsWith('/')) throw new Refusal('not-here', { name: path.trim() });
-    const live: Stuff | null = StuffApi.findByTemplatePath<Stuff>(path) ?? null;
+    const live = this.liveAt(path);
     const images = this.images();
     const hung = images.hungOn(path);
     const drafts = images.depicting(path);
-    const phrase = await this.phraseOf(path);
-    const called = await this.commonNameOf(path);
-    const proper = await this.properNameOf(path);
-    const title = hung?.getTitle() ?? drafts[0]?.getTitle() ?? proper ?? called ?? phrase?.bare() ?? leafOf(path);
+    // ⚠ A disguised body's row and kind are not the label's to tell: it is
+    // named as it presents (its disguise).
+    const masked = this.disguised(live);
+    const phrase = masked ? null : await this.phraseOf(path);
+    const called = masked ? null : await this.commonNameOf(path, live);
+    const proper = await this.properNameOf(path, live);
+    // A subject named by its identity has no row to read (a character):
+    // what it presents as — its disguise when it wears one — before its leaf.
+    const title =
+      hung?.getTitle() ?? drafts[0]?.getTitle() ?? proper ?? called ?? phrase?.bare() ?? live?.getPresentation() ?? leafOf(path);
     const label: IllustrationLabel = {
       subject: path,
       title,
@@ -392,19 +404,28 @@ export class IllustrationLogic extends ApiLogic {
    * ⭐ D12 — the thing at `path` to read facts and words from: a live one;
    * else a place or an idea loaded as the world loads it (`singleton`); else
    * a throwaway made into nowhere and let go of after. Null with no row.
+   *
+   * ⚠ Never a character: a player's identity with no body loaded, or a row
+   * whose class is a player's body (`PrimaryAvatar`, by REST), answers the
+   * portrait-of-a-player refusal — the one a live character answers —
+   * WITHOUT minting a throwaway body.
    */
-  private async specimen(path: string): Promise<Specimen | null> {
+  private async specimen(path: string): Promise<Specimen | AnyActRefusal | null> {
     const keep = async (): Promise<void> => undefined;
-    const live: Stuff | undefined = StuffApi.findByTemplatePath<Stuff>(path);
-    if (live) return { stuff: live, release: keep };
+    const live = this.liveAt(path);
+    if (live) return { ok: true, stuff: live, release: keep };
     if (!path.startsWith('/')) return null;
+    if (path.startsWith(TemplatePathPrefixes.avatar)) return { ok: false, reason: 'portrait-of-a-player' };
     const row = await Template.findByPath(path);
     if (!(row instanceof LeafTemplate) || row.isAbstract() || !row.class) return null;
     const ctor = (await StuffApi.loadClassByPath(row.class)) as AnyConstructor;
+    const { default: Avatar } = await import('../../../lib/character/Avatar');
+    if (ctor === Avatar || ctor.prototype instanceof Avatar) return { ok: false, reason: 'portrait-of-a-player' };
     const kind = (ctor.prototype as Stuff).stuffKind();
-    if (kind === 'location' || kind === 'idea') return { stuff: await StuffApi.singleton<Stuff>(path), release: keep };
+    if (kind === 'location' || kind === 'idea') return { ok: true, stuff: await StuffApi.singleton<Stuff>(path), release: keep };
     const made = await StuffApi.clone<Stuff>(path);
     return {
+      ok: true,
       stuff: made,
       release: async () => {
         if (!made.isDestroyed()) await StuffApi.destruct(made);
@@ -417,6 +438,7 @@ export class IllustrationLogic extends ApiLogic {
     const { DocumentApi, ScheduleApi, client } = await this.doors();
     const specimen = await this.specimen(path);
     if (!specimen) return { ok: false, reason: 'bind-failed' };
+    if (!specimen.ok) return specimen;
     try {
       const self = specimen.stuff;
       if (!MixinApi.isVisible(self)) return { ok: false, reason: 'bind-failed' };
@@ -565,10 +587,11 @@ export class IllustrationLogic extends ApiLogic {
     const { DocumentApi } = await this.doors();
     await this.images().ensureAll();
     const drafts = this.images().depicting(path);
+    const live = this.liveAt(path);
     const title =
       drafts[0]?.getTitle() ??
-      (await this.properNameOf(path)) ??
-      (await this.commonNameOf(path)) ??
+      (await this.properNameOf(path, live)) ??
+      (await this.commonNameOf(path, live)) ??
       (await this.phraseOf(path))?.bare() ??
       leafOf(path);
     const chosen = drafts.find((d) => d.getDraft() === number);
@@ -605,22 +628,20 @@ export class IllustrationLogic extends ApiLogic {
   /** Wake whoever sees the subject, and say what hangs now. */
   private async hung(path: string, title: string, number: number, before: Illustration | null): Promise<ApproveAnswer> {
     const previous = before?.getKey() ?? null;
-    for (const instance of StuffApi.findAllByTemplatePath<Stuff>(path)) {
+    const instances = new Set<Stuff>([...StuffApi.findByIdentityPath<Stuff>(path), ...StuffApi.findAllByTemplatePath<Stuff>(path)]);
+    for (const instance of instances) {
       if (MixinApi.isVisible(instance)) instance.illustrationHung(previous);
     }
-    const specimen = before && before.getDraft() !== number ? await this.specimen(path) : null;
-    try {
-      const phrase = await this.phraseOf(path);
-      const whose = phrase ? phrase.withRegister(phrase.register === 'proper' ? 'proper' : 'definite').possessive() : `${title}'s`;
-      const lines = [`${sentenceStart(whose)} image is now draft ${number}.`];
-      if (before && before.getDraft() !== number) {
-        const their = specimen ? this.possessiveOf(specimen.stuff) : 'its';
-        lines[0] += ` Draft ${before.getDraft()} is kept in ${their} history.`;
-      }
-      return { ok: true, lines };
-    } finally {
-      await specimen?.release();
+    const phrase = await this.phraseOf(path);
+    const whose = phrase ? phrase.withRegister(phrase.register === 'proper' ? 'proper' : 'definite').possessive() : `${title}'s`;
+    const lines = [`${sentenceStart(whose)} image is now draft ${number}.`];
+    if (before && before.getDraft() !== number) {
+      // The pronoun is a live subject's — never a body minted to ask it.
+      const live = this.liveAt(path);
+      const their = live ? this.possessiveOf(live) : 'its';
+      lines[0] += ` Draft ${before.getDraft()} is kept in ${their} history.`;
     }
+    return { ok: true, lines };
   }
 
   /** The images just filed go live: the paths forgotten, the kind read again (R2). */
@@ -708,28 +729,61 @@ export class IllustrationLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ What a kind is called — its row's first common name (*wolf*, *bee*),
-   * never its Latin leaf or a hidden-kind phrase (*something*): a species
-   * is shown and drawn under the name people call it (the set: *troll · no
-   * image of its own*). Null for a row with none.
+   * ⭐ What a kind is called — its first common name (*wolf*, *bee*), never
+   * its Latin leaf or a hidden-kind phrase (*something*): a species is
+   * shown and drawn under the name people call it (the set: *troll · no
+   * image of its own*). Asked of the loaded species when there is one, else
+   * read off its row. Null for a kind with none.
    */
-  private async commonNameOf(path: string): Promise<string | null> {
-    if (!path.startsWith('/')) return null;
-    const row = await Template.findByPath(path);
-    const names = (row?.data as { commonNames?: unknown } | undefined)?.commonNames;
-    return Array.isArray(names) && typeof names[0] === 'string' && names[0].trim() !== '' ? names[0].trim() : null;
+  private async commonNameOf(path: string, live: Stuff | null = null): Promise<string | null> {
+    const { default: Species } = await import('../../../lib/species/Species');
+    if (live instanceof Species) return this.wordsOr(live.getCommonNames()[0]);
+    const names = await this.rowField(path, 'commonNames');
+    return Array.isArray(names) ? this.wordsOr(names[0]) : null;
   }
 
   /**
-   * A named individual's own name off its row (*Pilot*, *Hobb*) — what its
-   * label and card are titled, as its commission is (never its path's leaf,
-   * *pilot*). Null for a row that names nobody.
+   * A named individual's own name (*Pilot*, *Hobb*) — what its label and
+   * card are titled, as its commission is (never its path's leaf, *pilot*).
+   * Asked of the live subject when it is named, else read off its row; a
+   * disguised subject's name is not the label's to tell. Null for a
+   * subject that names nobody.
    */
-  private async properNameOf(path: string): Promise<string | null> {
-    if (!path.startsWith('/')) return null;
-    const row = await Template.findByPath(path);
-    const name = (row?.data as { name?: unknown } | undefined)?.name;
-    return typeof name === 'string' && name.trim() !== '' ? name.trim() : null;
+  private async properNameOf(path: string, live: Stuff | null = null): Promise<string | null> {
+    if (this.disguised(live)) return null;
+    if (live && MixinApi.isNamed(live)) {
+      const own = this.wordsOr(live.getName());
+      if (own !== null) return own;
+    }
+    return this.wordsOr(await this.rowField(path, 'name'));
+  }
+
+  /**
+   * What the row at `path` states for one of the two naming fields — the
+   * effective data, `extends:` resolved — for a subject with nothing
+   * loaded to ask. Undefined with no row.
+   */
+  private async rowField(path: string, field: 'name' | 'commonNames'): Promise<unknown> {
+    if (!path.startsWith('/')) return undefined;
+    return (await Template.findByPath(path))?.data[field];
+  }
+
+  /**
+   * The live subject at `path` — the body its IDENTITY names (a
+   * character, a minted body), else an instance of the row — or null.
+   */
+  private liveAt(path: string): Stuff | null {
+    return StuffApi.findByIdentityPath<Stuff>(path)[0] ?? StuffApi.findAllByTemplatePath<Stuff>(path)[0] ?? null;
+  }
+
+  /** Trimmed words, or null for anything that is not words. */
+  private wordsOr(value: unknown): string | null {
+    return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+  }
+
+  /** Whether a live subject wears a disguise — what it truly is, is not the label's to tell. */
+  private disguised(live: Stuff | null): boolean {
+    return live !== null && MixinApi.isDisguisable(live) && !!live.getDisguise()?.appearsAs;
   }
 
   /**
@@ -818,8 +872,11 @@ export class IllustrationLogic extends ApiLogic {
   /**
    * ⭐ Exhibited at (D17), derived on read: the subject's own card; a
    * subject with a wiki page of its own, that page; a people (a species
-   * the char-gen picker offers), the picker; then the place each live
-   * instance stands in. No row is searched for who cites it.
+   * the char-gen picker offers), the picker; then a place — only where a
+   * live instance stands in the place whose ROW casts or props it
+   * (authored placement: public by being authored). Where somebody is now
+   * is never told — a hidden person, a private room — and no row is
+   * searched for who cites it.
    */
   private async exhibitedAt(
     path: string,
@@ -844,10 +901,24 @@ export class IllustrationLogic extends ApiLogic {
     for (const instance of instances) {
       if (!MixinApi.isContainable(instance)) continue;
       const place = instance.getEnclosingPlace();
-      if (place && (place as Stuff) !== (instance as Stuff)) places.add(place.getPresentation());
+      if (!place || (place as Stuff) === (instance as Stuff)) continue;
+      if (await this.stagedBy(place as Stuff, instance.getTemplatePath())) places.add(place.getPresentation());
     }
     for (const name of [...places].sort()) out.push({ where: 'place', name });
     return out;
+  }
+
+  /** Whether the row of `place` casts or props the row `rowPath` — its authored placement. */
+  private async stagedBy(place: Stuff, rowPath: string | null): Promise<boolean> {
+    const placePath = place.getTemplatePath();
+    if (!placePath || !rowPath) return false;
+    const row = await Template.findByPath(placePath);
+    if (!row) return false;
+    for (const field of ['cast', 'props'] as const) {
+      const entries = row.data[field];
+      if (Array.isArray(entries) && entries.some((e) => Template._entryTemplate(e) === rowPath)) return true;
+    }
+    return false;
   }
 
   /** One image as a lineage strip links to it. */
@@ -904,11 +975,14 @@ export class IllustrationLogic extends ApiLogic {
       }
       return null;
     };
+    // ⚠ A disguised body is never shown as its true kind — the label would
+    // tell what the disguise hides.
+    if (this.disguised(live)) return null;
     if (live && MixinApi.isOrganism(live)) {
       const found = tree(live.getSpeciesPath());
       if (found) return found;
     }
-    const self: Stuff | null = live ?? StuffApi.findByTemplatePath<Stuff>(path) ?? null;
+    const self: Stuff | null = live ?? this.liveAt(path);
     if (MixinApi.isFieldMarked(self)) {
       const found = tree(self.treeNode().parentPath);
       if (found) return found;

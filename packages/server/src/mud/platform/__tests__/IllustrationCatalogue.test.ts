@@ -220,7 +220,7 @@ describe('the label (slate § 3)', () => {
 
   it('names what a subject with none of its own is shown as — a row it extends', async () => {
     keep('/x/illustrations/one', DOC);
-    vi.spyOn(Template, 'findByPath').mockResolvedValue({ chain: [BAR] } as unknown as Template);
+    vi.spyOn(Template, 'findByPath').mockResolvedValue({ chain: [BAR], data: {} } as unknown as Template);
     const label = await IllustrationApi.labelOf('/test/elsewhere/a-bar');
     expect(label.shownAs?.node).toBe(BAR);
     expect(label.lines[0]).toBe("A-bar has no image of its own; shown as: Dave's Bar (school of Art Deco).");

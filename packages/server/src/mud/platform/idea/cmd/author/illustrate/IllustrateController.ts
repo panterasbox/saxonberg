@@ -34,7 +34,7 @@ export default class IllustrateController extends CommandController<IllustrateMo
       });
       return;
     }
-    const label = await IllustrationApi.labelOf(model.thing?.stuff?.getTemplatePath() ?? model.thing?.raw ?? '');
+    const label = await IllustrationApi.labelOf(model.thing?.stuff?.getIdentityPath() ?? model.thing?.raw ?? '');
     const prose = this.say(context, label.lines);
     CardApi.open(context, 'illustration', {
       key: `illustrate ${label.subject}`,

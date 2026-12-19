@@ -30,6 +30,9 @@ import { Idea } from '../../lib/stuff/Idea';
 import Thing from '../thing/Thing';
 import { KeptAnimal } from '../agent/KeptAnimal';
 import { Extra } from '../agent/Extra';
+import { Cast } from '../agent/Cast';
+import Good from '../thing/Good';
+import Location from '../place/Location';
 import { Creature } from '../../lib/creature/Creature';
 import { ImageRecipe } from '../../lib/media/ImageRecipe';
 import { SecurityError } from '../../lib/security/errors';
@@ -593,5 +596,134 @@ describe('⭐ the illustrate scope (W4, D15) — a token is asked first, by run 
     const res = await request(app).post('/api/illustration/commission').send({ path: STOOL });
     expect(res.status).toBe(403);
     expect(commissioned).not.toHaveBeenCalled();
+  });
+});
+
+/* ───────────── finalize: what a label and a prompt may tell ───────────── */
+
+/** Answer the template reads from `rows` (the store's `content`), as the R1 specimen does. */
+function rowsAre(rows: ReadonlyArray<{ path: string; class: string; data: Record<string, unknown> }>): void {
+  vi.mocked(Template.findByPath).mockRestore();
+  const db = PersistenceManager.get();
+  vi.mocked(db.find).mockImplementation(async (col: string, query: Record<string, unknown>) => {
+    if (col === 'documents') return findDocuments(store.values(), query) as never;
+    if (col === 'content') {
+      return [...(KERNEL_CONTENT_ROWS as unknown as typeof rows), ...rows]
+        .filter((r) => typeof query.path !== 'string' || r.path === query.path)
+        .map((r, i) => ({ ...r, _id: `row-${i}` })) as never;
+    }
+    return [] as never;
+  });
+}
+
+/** Hang an image of `depicts` (a shipped one), so its label lists where it is exhibited. */
+async function hangOn(depicts: string, title: string): Promise<void> {
+  store.set(`img-${title}`, {
+    _id: `img-${title}`,
+    path: `/test/illustrations/${title.toLowerCase()}`,
+    kind: 'illustration',
+    owner: '/test',
+    data: { ...PLATE, title, key: `agent/${title.toLowerCase()}.png`, depicts },
+  });
+  images().forget();
+  await images().ensureAll();
+}
+
+describe('⭐ a place is drawn from what is part of it — never what somebody set down', () => {
+  it('only fixed, unconcealed things that are not people enter its facts', async () => {
+    const room = makeStuffAtPath(() => new Location(), '/test/place/snug');
+    room.setShortDescription('the snug');
+    const counter = makeStuffAtPath(() => new Thing(), '/test/thing/counter');
+    counter.setShortDescription('a zinc counter');
+    const rail = makeStuffAtPath(() => new Good(), '/test/thing/rail');
+    rail.setShortDescription('a brass rail');
+    rail.setFixedInPlace(true);
+    const satchel = makeStuffAtPath(() => new Good(), '/test/thing/satchel');
+    satchel.setShortDescription('a dropped satchel');
+    const safe = makeStuffAtPath(() => new Good(), '/test/thing/safe');
+    safe.setShortDescription('a wall safe');
+    safe.setFixedInPlace(true);
+    safe.setConcealment('hidden');
+    const porter = makeStuffAtPath(() => new Extra(), '/test/agent/snug-porter');
+    porter.setShortDescription('porter');
+    for (const item of [counter, rail, satchel, safe, porter]) await ContainmentApi.move(item, room);
+    const subject = room.illustrationSubject();
+    expect(subject.ok).toBe(true);
+    const contents = subject.ok ? (subject.facts.contents ?? '') : '';
+    expect(contents).toContain('zinc counter');
+    expect(contents).toContain('brass rail');
+    expect(contents).not.toContain('satchel');
+    expect(contents).not.toContain('safe');
+    expect(contents).not.toContain('porter');
+  });
+});
+
+describe('⭐ exhibited at — an authored placement, never where somebody is now', () => {
+  it("lists a place only when the place's row casts the subject; a body standing elsewhere is never told", async () => {
+    const DAVE = '/test/agent/dave';
+    const SNEAK = '/test/agent/sneak';
+    rowsAre([{ path: '/test/place/taproom', class: '/platform/place/Location', data: { cast: [DAVE] } }]);
+    const taproom = makeStuffAtPath(() => new Location(), '/test/place/taproom');
+    taproom.setShortDescription('the taproom');
+    const dave = makeStuffAtPath(() => new Cast(), DAVE);
+    dave.setShortDescription('Dave');
+    const sneak = makeStuffAtPath(() => new Cast(), SNEAK);
+    sneak.setShortDescription('Sneak');
+    await ContainmentApi.move(dave, taproom);
+    await ContainmentApi.move(sneak, taproom);
+    await hangOn(DAVE, 'Dave');
+    await hangOn(SNEAK, 'Sneak');
+    const places = async (path: string): Promise<string[]> =>
+      (await IllustrationApi.labelOf(path)).exhibited.filter((e) => e.where === 'place').map((e) => e.name);
+    expect(await places(DAVE)).toEqual([taproom.getPresentation()]);
+    expect(await places(SNEAK)).toEqual([]);
+  });
+});
+
+describe('⭐ a disguise is not seen through by a label', () => {
+  it('a disguised body is not shown as its true kind', async () => {
+    const WOLF = '/test/agent/stranger';
+    const body = makeStuffAtPath(() => new Creature(), WOLF);
+    body.setShortDescription('stranger');
+    (body as unknown as { _speciesPath: string })._speciesPath = LAMBRET;
+    expect((await IllustrationApi.labelOf(WOLF)).shownAs?.node).toBe(LAMBRET);
+    body.setDisguise({ appearsAs: 'hooded figure', covers: ['face'], masksIdentity: true });
+    const label = await IllustrationApi.labelOf(WOLF);
+    expect(label.shownAs).toBeNull();
+    expect(label.lines.join('\n')).not.toContain('lambret');
+    expect(label.lines[0]).toBe('A hooded figure has no image, and nothing it comes from has one.');
+  });
+});
+
+describe('⭐ a person is named by identity, and nothing is minted to ask', () => {
+  it("a player's identity with no body loaded is the player refusal — nothing cloned", async () => {
+    const cloned = vi.spyOn(StuffApi, 'clone');
+    expect(await commission('/platform/agent/Avatar/nobody-here')).toEqual({ ok: false, reason: 'portrait-of-a-player' });
+    expect(cloned).not.toHaveBeenCalled();
+  });
+
+  it("a row whose class is a player's body is the player refusal too (REST) — nothing cloned", async () => {
+    rowsAre([{ path: '/test/agent/a-body', class: '/platform/agent/PrimaryAvatar', data: {} }]);
+    const cloned = vi.spyOn(StuffApi, 'clone');
+    expect(await commission('/test/agent/a-body')).toEqual({ ok: false, reason: 'portrait-of-a-player' });
+    expect(cloned).not.toHaveBeenCalled();
+  });
+
+  it("a live subject's own name titles its label, with no row to read it from", async () => {
+    const cat = makeStuffAtPath(() => new KeptAnimal(), '/test/agent/tabby');
+    cat.setShortDescription('cat');
+    cat.setName('Whiskers');
+    expect((await IllustrationApi.labelOf('/test/agent/tabby')).title).toBe('Whiskers');
+  });
+
+  it("an approval's pronoun is a live subject's, else 'its' — never a body minted to ask", async () => {
+    await commission(STOOL, { count: 2 });
+    await drawn(STOOL, 2);
+    await approve(STOOL, 1);
+    for (const s of StuffApi.findAllByTemplatePath<Stuff>(STOOL)) StuffApi.unregister(s);
+    rowsAre([{ path: STOOL, class: '/platform/thing/Thing', data: { shortDescription: 'barstool' } }]);
+    const cloned = vi.spyOn(StuffApi, 'clone');
+    expect(await approve(STOOL, 2)).toMatchObject({ ok: true, lines: [expect.stringMatching(/Draft 1 is kept in its history\.$/)] });
+    expect(cloned).not.toHaveBeenCalled();
   });
 });

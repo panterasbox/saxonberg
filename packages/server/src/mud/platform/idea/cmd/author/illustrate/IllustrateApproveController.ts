@@ -20,7 +20,7 @@ interface IllustrateApproveModel extends CommandModel {
 export default class IllustrateApproveController extends CommandController<IllustrateApproveModel> {
   async execute(model: IllustrateApproveModel, context: CommandContext): Promise<void> {
     const answer = await IllustrationApi.approve(
-      model.thing?.stuff?.getTemplatePath() ?? model.thing?.raw ?? '',
+      model.thing?.stuff?.getIdentityPath() ?? model.thing?.raw ?? '',
       Number(model.draft),
     );
     if (!answer.ok) return this.refuse(context, answer);
