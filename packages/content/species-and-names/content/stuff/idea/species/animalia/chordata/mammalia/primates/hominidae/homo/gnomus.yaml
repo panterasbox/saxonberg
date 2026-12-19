@@ -4,7 +4,6 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/gnomus.png
   binomial: Homo gnomus
   commonNames: ["gnome"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`

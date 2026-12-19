@@ -1,0 +1,67 @@
+# ⭐ An image (images plan D1–D5; image-provenance-slate §§ 3, 9, 11): one
+# picture of one subject, its label and its history. It replaces the
+# retired `media_assets` collection (document-store.md's audit verdict:
+# provenance records, addressable by asset, belong in a document kind).
+#
+# A pack ships one under any directory named `illustrations` — the labels
+# of the images already shown (the species plates, the bar, the lounge);
+# the engine files a commissioned one at `/platform/illustrations/<id>`
+# through its own transport, so no holder of a path can hang an image by
+# saving a document. Read whole by IllustrationCatalogue: what hangs on a
+# subject is a synchronous read (`Visible.getIllustration()`).
+#
+# ⭐ What hangs on a node is the LATEST hanging among the documents that
+# depict it (D2) — the row carries nothing. `hangings` only ever grows: a
+# replaced image is never lost, it moves into the subject's history.
+# `draft` is the image's number on its subject, across every commission
+# and shipped image (D5); a subject numbers each draft once.
+title: Image
+traits:
+  shipped: { in-tree: illustrations }
+  catalogued: { by: /platform/idea/catalogue/IllustrationCatalogue, load: whole }
+  filed: illustration
+  titled: { field: title }
+  dated: { field: at, unit: real-ms }
+  ledger: { grows: [hangings] }
+fields:
+  # The subject as the label names it (*Dave's Bar*, *elf*, *Pilot*).
+  title: { type: string, required: true }
+  # The bucket-relative media key — one immutable object per draft (D4).
+  key: { type: string, required: true, index: key }
+  # The path of the node this image is OF.
+  depicts: { type: string, required: true, index: depicts }
+  draft: { type: number, required: true }
+  # pending · ready · failed
+  status: { type: string, required: true }
+  # The pen's key, and its grade and author AS DRAWN (a refused name makes
+  # the grade `derived`).
+  pen: { type: string, required: true }
+  grade: { type: string, required: true }
+  author: { type: string }
+  model: { type: string, required: true }
+  size: { type: string }
+  quality: { type: string }
+  # What the provider charged, in US dollars; absent when nothing was spent.
+  costUsd: { type: number }
+  # { name, office? } — words only, a caption: who commissioned it as the
+  # label prints them. Who did it is the authorship ledger's.
+  commissioner: { type: map, required: true }
+  # Why this pen for this subject; absent → the pen's own statement.
+  statement: { type: string }
+  # The parts it was drawn from (ImageRecipe), stating only its own.
+  recipe: { type: map }
+  # The key of the image whose recipe this one extends (an individual's
+  # portrait → its kind's plate).
+  recipeParent: { type: string }
+  # The prompt as sent, where it was recorded.
+  prompt: { type: string }
+  # When it was drawn (real ms).
+  at: { type: number, required: true }
+  failure: { type: string }
+  # A picture made OUTSIDE the engine (a design session, before it could
+  # commission): the day before which it was made, YYYY-MM-DD. Its label
+  # says so; absent on everything the engine drew.
+  madeOutsideBefore: { type: string }
+  # [{ at }] — each time it was hung; append-only. Who hung it is the
+  # authorship ledger's.
+  hangings: { type: list }

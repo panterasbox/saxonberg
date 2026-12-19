@@ -1,0 +1,6 @@
+# `illustrate approve <thing> <draft>` on a draft still being drawn.
+facts:
+  name: text
+  draft: number
+says: "Draft {{ draft }} of {{ name }} is still being drawn."
+topic: shell.error

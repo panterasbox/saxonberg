@@ -1,5 +1,5 @@
-# `token issue … --scope <list>` with a word that is not one of the five.
+# `token issue … --scope <list>` with a word that is not one of the six.
 facts:
   scope: text
-says: '"{{ scope }}" is not a scope. The scopes are read, write:content, write:document, write:source and run.'
+says: '"{{ scope }}" is not a scope. The scopes are read, write:content, write:document, write:source, run and illustrate.'
 topic: shell.error

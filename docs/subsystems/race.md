@@ -1442,7 +1442,7 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   peoples, sizes and anatomy for six), hearing and touch as a kind's profiles, a species
   temperament, the rung read and the living tree (`Clade.parent`, folk names, marks,
   `known-by-sight`), telling (`point`) and introductions (`AcquaintanceMixin`, the channel
-  introduction), and the image genealogy's data half (`MediaAsset.depicts` / `recipe`).
+  introduction), and the image genealogy's data half (now the `illustration` document's `depicts` / `recipe` — media.md).
 
 ### The decisions the build made (!889)
 

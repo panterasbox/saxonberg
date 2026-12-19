@@ -3,7 +3,6 @@
 # and the lifespan stretches to ~750 years. Melodic, measured, watchful.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/longaevus.png
   binomial: Homo longaevus
   commonNames: ["elf"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`

@@ -1,0 +1,8 @@
+# The image provider's key (images plan D7, D8): what draws a commissioned
+# image, and what it is charged to. Titled through `/ops` to the Prime
+# Minister's seat. Set on the prod box only; every other box draws
+# placeholders and spends nothing.
+what: "The image provider's API key: it draws every commissioned image, and the state pays for each one."
+unlocks: "drawing images on the provider's account, at its prices, charged to the state's budget line."
+kept: "the provider account, by the holder; the key in the prod box's config (SSM), taken out of the environment at start so no game code can read it."
+checks: "illustrate spend: every image's cost is on its record, and the total is public."

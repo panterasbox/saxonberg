@@ -4,7 +4,6 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/koboldus.png
   binomial: Homo koboldus
   commonNames: ["kobold"]
   # ── Size (species W2): barely up to a human's waist and lightly built

@@ -1,0 +1,6 @@
+# `illustrate <word>` where the word names nothing in reach and is not a
+# path (`illustrate kinkade`) — the owner's words (2026-12-18).
+facts:
+  name: text
+says: "You don't see any {{ name }} here."
+topic: shell.error

@@ -38,6 +38,7 @@ import type { CommandController } from '../../../../lib/command/CommandControlle
 import { Mml } from '../../../../api/mml';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { ConnectionApi } from '../../../../api/connection';
+import { CompactApi } from '../../../../api/compact';
 import type { AccessToken } from '../../../../lib/identity/AccessToken';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
@@ -226,6 +227,23 @@ describe('issue', () => {
     expect(refused.reason).toBe('agent-refused');
     expect(refused.facts).toEqual({ verb: 'token' });
     expect((await asVerb(ana, () => AccessTokenApi.mine())).map((t) => t.getName())).toEqual(['laptop']);
+  });
+
+  it('⭐ the illustrate scope is the Prime Minister\'s seat\'s to issue (images D15) — asked of the seat, at issue', async () => {
+    const seat = vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, office) => who === ana && office === 'prime-minister');
+    const r = await refusalOf(
+      asVerb(ben, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'illustrate'], extent: null, expires: null })),
+    );
+    expect(r.reason).toBe('token-scope-seat');
+    expect(rows).toHaveLength(0);
+    const { token } = await asVerb(ana, () =>
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['illustrate', 'read'], extent: null, expires: null }),
+    );
+    expect(token.getScopes()).toEqual(['read', 'illustrate']);
+    // A token with no illustrate scope never asks the seat.
+    seat.mockClear();
+    await asVerb(ben, () => AccessTokenApi.issue({ name: 'phone', scopes: ['read', 'run'], extent: null, expires: null }));
+    expect(seat).not.toHaveBeenCalled();
   });
 
   it('refuses a guest: only a character with an account holds tokens', async () => {
@@ -540,7 +558,12 @@ describe('the token verb', () => {
     expect(await words('token-name-taken', { name: 'laptop' })).toBe('You already have a token called laptop. Revoke it first.');
     expect(await words('token-not-held', { name: 'phone' })).toBe('You have no token called phone.');
     expect(await words('token-scope-unknown', { scope: 'wrte' })).toBe(
-      '"wrte" is not a scope. The scopes are read, write:content, write:document, write:source and run.',
+      '"wrte" is not a scope. The scopes are read, write:content, write:document, write:source, run and illustrate.',
+    );
+    // Images D15 — the requirements' lines (G5(j)).
+    expect(await words('token-scope-seat', {})).toBe("Only the Prime Minister's seat may issue the illustrate scope.");
+    expect(await words('token-scope-illustrate', {})).toBe(
+      'This token cannot commission images: it lacks the illustrate scope.',
     );
     expect(await words('token-expires-unreadable', { text: 'soon' })).toBe('"soon" is not a length of time. Try 30d.');
     expect(await words('token-expires-max', {})).toBe('A token lasts a year at most.');

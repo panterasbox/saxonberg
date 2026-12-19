@@ -3,7 +3,6 @@
 # Proud, short-lived (~80 years), with the bearing of an elder wyrm.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/draconicus.png
   binomial: Homo draconicus
   commonNames: ["dragonborn"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`

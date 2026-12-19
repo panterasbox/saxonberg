@@ -232,3 +232,51 @@ describe('D15 — run, a question and a long act', () => {
     expect(opened()).toBe(2);
   });
 });
+
+describe('illustrate (images D15) — over the six routes, never run', () => {
+  it('each action calls its route with the bearer, and says the game’s lines', async () => {
+    const calls: Call[] = [];
+    const reply = (call: Call): { status: number; body: unknown } => {
+      if (call.url.includes('/commission')) return { status: 200, body: { drafts: [1, 2], lines: ['Commissioned 2 drafts of Pilot.'] } };
+      if (call.url.includes('/approve')) return { status: 200, body: { lines: ['Hung.'] } };
+      return { status: 200, body: { lines: ['the lines'] } };
+    };
+    const sock = new FakeSocket();
+    const { agent } = agentOver(sock, fakeFetch(reply, calls));
+    await agent.start();
+    const p = '/stuff/idea/species/lambret';
+    expect((await agent.illustrate({ action: 'commission', path: p, count: 2, statement: 'why' })).text).toBe(
+      'Commissioned 2 drafts of Pilot.'
+    );
+    expect((await agent.illustrate({ action: 'approve', path: p, draft: 2 })).text).toBe('Hung.');
+    for (const action of ['label', 'pens', 'set'] as const) {
+      expect((await agent.illustrate({ action, path: p })).text).toBe('the lines');
+    }
+    expect((await agent.illustrate({ action: 'spend', since: '2026-12-01' })).text).toBe('the lines');
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
+      'POST http://game/api/illustration/commission',
+      'POST http://game/api/illustration/approve',
+      'GET http://game/api/illustration/label?path=%2Fstuff%2Fidea%2Fspecies%2Flambret',
+      'GET http://game/api/illustration/pens',
+      'GET http://game/api/illustration/set?path=%2Fstuff%2Fidea%2Fspecies%2Flambret',
+      'GET http://game/api/illustration/spend?since=2026-12-01',
+    ]);
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ path: p, count: 2, statement: 'why' });
+    expect(JSON.parse(String(calls[1]!.init.body))).toEqual({ path: p, draft: 2 });
+    for (const c of calls) expect((c.init.headers as Record<string, string>).authorization).toBe('Bearer sbg_secret');
+    // Never a command: the socket carried nothing.
+    expect(sock.sent).toEqual([]);
+  });
+
+  it('a refusal arrives in the game’s own words', async () => {
+    const line = 'This token cannot commission images: it lacks the illustrate scope.';
+    const sock = new FakeSocket();
+    const { agent } = agentOver(
+      sock,
+      fakeFetch(() => ({ status: 403, body: { error: 'denied', reason: 'token-scope-illustrate', message: line } }))
+    );
+    await agent.start();
+    const out = await agent.illustrate({ action: 'commission', path: '/stuff/idea/species/lambret' });
+    expect(out).toEqual({ text: line, isError: true });
+  });
+});

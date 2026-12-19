@@ -4,7 +4,6 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/satyrus.png
   binomial: Homo satyrus
   commonNames: ["satyr"]
   # ── Size (species W2): lithe — girth √(63/1.7) = 6.09, a shade

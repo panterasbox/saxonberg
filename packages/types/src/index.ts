@@ -1265,6 +1265,10 @@ export type CardId =
   | "stream"
   /** ⭐ What you can type here, and what gives each verb (the which build). */
   | "which"
+  /** ⭐ An image's label, drafts and history (`illustrate <thing>`, images D14). */
+  | "illustration"
+  /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`). */
+  | "illustration-set"
   /** ⭐ One standing line opened — its parts, its acts, its arithmetic (standing plan W9). */
   | "receipt";
 
@@ -1286,6 +1290,8 @@ export const CARD_IDS: readonly CardId[] = [
   "map",
   "stream",
   "which",
+  "illustration",
+  "illustration-set",
   "receipt",
 ];
 
@@ -1488,6 +1494,10 @@ export type CardPayload =
   | { kind: 'terminal'; filter: TerminalFilter; barId: string; primary: boolean }
   /** ⭐ The `which` answer (the which build); kept current by `WhichSource` while live. */
   | { kind: 'which'; answer: WhichAnswer }
+  /** ⭐ `illustrate <thing>` — the label the terminal printed, as data (images D14). */
+  | { kind: 'illustration'; label: IllustrationLabel }
+  /** ⭐ `illustrate --set <path>` — every subject under it, captioned. */
+  | { kind: 'illustrationSet'; set: IllustrationSet }
   /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
   | { kind: 'receipt'; receipt: ReceiptFrame };
 
@@ -1969,7 +1979,7 @@ export type ProseSegment = LookSegment & { shape: 'prose' | 'state' };
 
 /**
  * ⭐ An illustration on the wire (species D18; image-provenance-slate § 9):
- * the bucket-relative media `key` (e.g. `location/duncan-hall-lobby.png`;
+ * the bucket-relative media `key` (e.g. `location/bar.png`;
  * the client prepends its media base URL) and the path of the node it
  * `depicts` — the one whose own `illustration` holds the key. Never the key
  * alone.
@@ -1977,6 +1987,112 @@ export type ProseSegment = LookSegment & { shape: 'prose' | 'state' };
 export interface IllustrationRef {
   key: string;
   depicts: string;
+}
+
+/**
+ * ⭐ One draft of a subject as its label lists it (images plan): its
+ * number, its key, where it stands, and the words of its line.
+ */
+export interface IllustrationDraft {
+  draft: number;
+  key: string;
+  status: 'pending' | 'ready' | 'failed';
+  /** Whether it is the image hung on the subject now. */
+  hung: boolean;
+  /** *school of Art Deco · gpt-image-2.6 · 2026-12-20 · $0.19*, or what became of it. */
+  line: string;
+}
+
+/**
+ * ⭐ An image's label — its wall text (image-provenance-slate § 3): the
+ * eight parts for a subject with an image hung, else what it is shown as.
+ * `lines` is the terminal's rendering of the same label.
+ */
+export interface IllustrationLabel {
+  /** The path of the subject. */
+  subject: string;
+  title: string;
+  /** The key hung on the subject, or null. */
+  key: string | null;
+  /** With none of its own: the nearest node it comes from that has one. */
+  shownAs: { node: string; title: string; key: string; attribution: string } | null;
+  attribution: string | null;
+  medium: string | null;
+  commissionedBy: string | null;
+  statement: string | null;
+  /** The chain the recipe extends (*the lambret plate ▸ Pilot*) and what was drawn from it. */
+  recipe: { chain: string[]; text: string } | null;
+  drafts: IllustrationDraft[];
+  history: string | null;
+  exhibitedAt: string[];
+  /**
+   * The same places as {@link exhibitedAt}, by what each is — so the card's
+   * *in context* can show the draft as it would hang there.
+   */
+  exhibited: Array<{ where: 'card' | 'wiki' | 'picker' | 'place'; name: string }>;
+  /** *Made outside the engine, before 2026-12-17.* — an image the engine did not draw; else null. */
+  madeOutside: string | null;
+  /**
+   * ⭐ The lineage strip: the plates the subject's image (or, with none, its
+   * latest draft) was drawn from, farthest first — and the images since
+   * drawn from the subject's own (*later portraits*).
+   */
+  lineage: IllustrationLink[];
+  later: IllustrationLink[];
+  /** What the subject is and the shape it is shown at, where a live one says (else null). */
+  kind: StuffKind | null;
+  shape: IllustrationShape | null;
+  /**
+   * ⭐ A HINT for the card (images plan D14): present only when the reader
+   * holds the seat that commissions — the pens in use and the subject's
+   * default. Who may is still asked at the act; the card's buttons send
+   * commands.
+   */
+  commission: { pens: Array<{ key: string; name: string }>; pen: string | null } | null;
+  lines: string[];
+}
+
+/** One image a lineage strip links to — its subject's title, its key, the node it depicts. */
+export interface IllustrationLink {
+  title: string;
+  key: string;
+  depicts: string;
+}
+
+/**
+ * ⭐ The image budget line (`illustrate spend`) — the state's books, public
+ * (images plan W2): what the engine's drafts cost, in all and this month (or
+ * since a day), and by pen. A placeholder draft costs nothing and counts; a
+ * failed one was not charged and does not. `lines` is the terminal's
+ * rendering.
+ */
+export interface IllustrationSpend {
+  /** `YYYY-MM-DD`, when asked since a day; else null. */
+  since: string | null;
+  totalUsd: number;
+  count: number;
+  /** This month (UTC), when not asked since a day. */
+  monthUsd: number;
+  monthCount: number;
+  byPen: Array<{ pen: string; name: string; usd: number }>;
+  lines: string[];
+}
+
+/** One subject in a set (`illustrate --set <path>`): its caption, or none of its own. */
+export interface IllustrationSetEntry {
+  path: string;
+  title: string;
+  /** The key hung on it, or null. */
+  key: string | null;
+  /** *after John James Audubon · 2026-12-13*; null with no image of its own. */
+  caption: string | null;
+}
+
+/** Every subject under a path, captioned — and the terminal's rendering of it. */
+export interface IllustrationSet {
+  path: string;
+  entries: IllustrationSetEntry[];
+  lines: string[];
 }
 
 /**
@@ -2062,7 +2178,8 @@ export interface TooltipDoc {
   facts?: TooltipFact[];
   /** MML — carries identity links and term links. */
   prose?: string;
-  image?: { key: string; shape?: IllustrationShape };
+  /** The thing's own picture; `depicts` is the node it is of, which its click opens the label of. */
+  image?: { key: string; shape?: IllustrationShape; depicts?: string };
   spoilers?: TooltipSpoiler[];
   /** The footer hint — what a click does. */
   hint?: string;

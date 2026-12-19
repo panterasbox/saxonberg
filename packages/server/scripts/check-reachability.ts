@@ -578,6 +578,7 @@ const CITATIONS: Record<string, string> = {
   stop: "the stop a dialogue's ticket names — named, not minted: the console stands in its own booth (eternal-city W5)",
   gates: "the departure gates a ticket window sells rides from — named, not minted: each stands in its own room (first-hour W4)",
   stops: "the stops a TPA agency (a `tpa-agency` document) may issue tickets to — named, not minted: each console stands in its own booth (alpha-places W11)",
+  under: "the subjects an image pen (an `illustration-pen` document) is the default for — a path prefix, never a row brought into the world (images W0)",
   // ⭐ cast-in-winter D11/D12/D14: a town's public places, a seat's coat
   // pegs and a fire-tending duty's fire NAME rows a place's props stand up.
   commons: "a town's public places and fixtures — named, not minted",

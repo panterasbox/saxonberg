@@ -466,7 +466,7 @@ each file's license, source, author, sha256 and the exact `ffmpeg`
 commands that synthesized it (all ten are original, CC0). A preset names a
 sound by media key (`sound/verdict.ogg`), resolved against
 `VITE_MEDIA_BASE_URL`; a Rodney test holds the manifest to the files.
-⚠ Not `MediaAsset`: that is generation provenance with no license field.
+⚠ Not an `illustration` document: that is generation provenance with no license field.
 
 ## Support from the platforms
 

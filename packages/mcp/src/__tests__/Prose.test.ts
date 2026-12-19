@@ -163,3 +163,34 @@ describe('Prose — the transcript, line by line', () => {
     expect(Prose.refusedRunOf([{ kind: 'refused', reason: 'locked', facts: {} }])).toBeNull();
   });
 });
+
+describe('Prose — illustrate (images D15): the game’s own lines, said as they came', () => {
+  /** A reason row's `says:` by family — the illustrate rows are whole lines, never prefixed. */
+  const row = (family: string, reason: string): string => {
+    const text = readFileSync(`${REASONS}${family}/${reason}.yaml`, 'utf8');
+    const line = /^says:\s*(.*)$/m.exec(text)?.[1]?.trim() ?? '';
+    return line.slice(1, -1);
+  };
+
+  it('a token without the scope → the requirements’ line, verbatim', () => {
+    const line = 'This token cannot commission images: it lacks the illustrate scope.';
+    expect(row('token', 'token-scope-illustrate')).toBe(line);
+    expect(Prose.illustrateError(403, { error: 'denied', reason: 'token-scope-illustrate', message: line })).toBe(line);
+    // A game-worded refusal under `run` is the game's own line, not the program's.
+    expect(Prose.refusedRunOf([{ kind: 'refused', reason: 'token-scope-illustrate', facts: {} }])).toBeNull();
+  });
+
+  it('not the seat → the game’s words', () => {
+    const line = row('illustrate', 'not-prime-minister');
+    expect(Prose.illustrateError(403, { error: 'denied', reason: 'not-prime-minister', message: line })).toBe(line);
+  });
+
+  it('a door’s fragment still takes Refused:', () => {
+    expect(Prose.illustrateError(403, { error: 'denied', reason: 'token-scope-read', message: msg('token-scope-read') })).toBe(
+      'Refused: this token cannot read.'
+    );
+    expect(
+      Prose.illustrateError(401, { error: 'token', reason: 'token-revoked', message: msg('token-revoked', { name: 'laptop' }) })
+    ).toBe('Refused: the token "laptop" is revoked.');
+  });
+});

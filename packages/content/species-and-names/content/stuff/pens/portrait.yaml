@@ -1,0 +1,38 @@
+# The peoples' portraits (image-provenance-slate § 7, the recipe the owner
+# called "actually perfect"; § 13 — the kinds keep their pens, as content).
+# The style, framing and rules are the 2026-12-12 set's pen as its recipes
+# record it (the plates' `illustration` documents, stuff/illustrations/).
+# ⚠ The name and the statement are DRAFTS for the owner (images plan G2, G6).
+name: the Deco portrait set
+grade: school of
+author: Art Deco
+style: >-
+  1930s Art Deco poster illustration: bold simplified shapes, clean
+  geometric contours, airbrushed gradients with a polished, glossy sheen,
+  strong diagonals; Deco geometry worked into the architecture where it
+  fits — stepped setbacks, sunburst and chevron reliefs, fluted forms,
+  burnished metal. RICH, SATURATED, ABUNDANT, jewel-toned color, never
+  muted, never sepia.
+framing: >-
+  Full-length three-quarter portrait of ONE YOUNG ADULT just come of age,
+  standing, centered, head to toe fully visible, the same framing as a set
+  of character portraits. FIGURE AND GROUND: the figure must stand out
+  clearly from the backdrop — a crisp dark contour line around the whole
+  figure, a cool rim light along its edge, and the backdrop pushed back by
+  atmospheric perspective: softer, hazier, lower in contrast, a clear value
+  step away from the figure so nothing on the body blends into the scenery.
+rules:
+  - Never a toga, never armor, no weapons.
+  - No text, lettering or logos.
+  - Safe for work.
+model: gpt-image-2.6-sunburst
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: high
+statement: >-
+  The uniform of the state should be the clothes of the everyman: every
+  people enters as a young adult just come of age, in jeans and 1960s-era
+  sneakers, before a civic grandeur that reads as campus and capitol at
+  once.
+draws: the peoples' portraits
+defaultFor:
+  - under: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo

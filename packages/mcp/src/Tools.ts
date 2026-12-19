@@ -1,5 +1,5 @@
 /**
- * The five tools (D11) and the character they act through.
+ * The six tools (D11; `illustrate`, images D15) and the character they act through.
  *
  * ⚖ *You must be logged in to do anything* (owner, 2026-12-13): the program
  * opens its game connection when it starts — the token's sign-in, the
@@ -30,7 +30,7 @@ import { z } from 'zod';
 import type { DispatchResponseEnvelope, DiagnosticDoc, PromptEnvelope } from '@saxonberg/types';
 import { ConnectRefused, type GameConnection } from './GameConnection';
 import { Prose } from './Prose';
-import { Rest, RestRefused, TREES, type Tree } from './Rest';
+import { ILLUSTRATE_ACTIONS, Rest, RestRefused, TREES, type CommissionAsk, type IllustrateAction, type Tree } from './Rest';
 
 /** What a tool answers: its lines, and whether the act did not go through. */
 export interface ToolAnswer {
@@ -55,6 +55,14 @@ interface Act {
   envelope: DispatchResponseEnvelope | null;
   /** The answer comes after its `run` returned — it leads the next one. */
   detached: boolean;
+}
+
+/** What the `illustrate` tool is asked: the action, and the arguments it reads. */
+export interface IllustrateAsk extends CommissionAsk {
+  action: IllustrateAction;
+  path?: string;
+  draft?: number;
+  since?: string;
 }
 
 /** A refusal the program words, from an answer that came late. */
@@ -149,6 +157,43 @@ export class Agent {
       if (rows.length === 0) return answer(['No diagnostics.']);
       return answer(rows.map(Agent.diagnosticLine));
     });
+  }
+
+  /**
+   * `illustrate` (images D15) — over the game's six routes, never `run`: a
+   * token needs `run` to send a command, so an `illustrate`-only token
+   * commissions here. The game's lines are said as it said them; who may
+   * commission is the game's to ask, at the act.
+   */
+  async illustrate(ask: IllustrateAsk): Promise<ToolAnswer> {
+    const lost = await this.ensure();
+    if (lost !== null) return answer([lost], true);
+    const rest = this.opts.rest;
+    const path = ask.path ?? '';
+    try {
+      switch (ask.action) {
+        case 'commission': {
+          const commission: CommissionAsk = {};
+          if (ask.pen !== undefined) commission.pen = ask.pen;
+          if (ask.count !== undefined) commission.count = ask.count;
+          if (ask.statement !== undefined) commission.statement = ask.statement;
+          return answer((await rest.commission(path, commission)).lines);
+        }
+        case 'approve':
+          return answer((await rest.approve(path, ask.draft ?? Number.NaN)).lines);
+        case 'label':
+          return answer((await rest.label(path)).lines);
+        case 'pens':
+          return answer((await rest.pens()).lines);
+        case 'spend':
+          return answer((await rest.spend(ask.since)).lines);
+        case 'set':
+          return answer((await rest.set(path)).lines);
+      }
+    } catch (err) {
+      if (err instanceof RestRefused) return answer([Prose.illustrateError(err.status, err.body)], true);
+      return answer([Prose.line(Prose.REFUSED, (err as Error).message)], true);
+    }
   }
 
   /** One diagnostic as the CMS's pane shows it: severity, where, what. */
@@ -292,10 +337,15 @@ export const DESCRIPTIONS = {
     'If the command asks a question, the question comes back and your next run is the answer. ' +
     'An act still going after 60 seconds returns what came so far and "Still running."; the rest leads your next answer. ' +
     'Some commands refuse agents: fighting, voting, speech and emotes, chat lines, and `token`.',
+  illustrate:
+    'Images, as the game\'s `illustrate` verb: `label` (the label of the subject at `path` — its image, drafts and history), ' +
+    '`set` (every subject under `path`), `pens`, `spend` (the state\'s budget line, `since` a day as YYYY-MM-DD), ' +
+    '`commission` (drafts of the subject at `path`; `pen`, `count` up to 4, `statement`) and `approve` (hang draft `draft` on it). ' +
+    'Reading is open to anyone; commissioning and approving are the Prime Minister\'s seat\'s and need the token\'s illustrate scope.',
 } as const;
 
 export class Tools {
-  /** Register the five tools on `server`, each acting through `agent`. */
+  /** Register the six tools on `server`, each acting through `agent`. */
   static register(server: McpServer, agent: Agent): void {
     const tree = z.enum(TREES).describe('code, content or documents');
     const path = z.string().describe('a path within the tree');
@@ -340,6 +390,23 @@ export class Tools {
         inputSchema: { command: z.string().describe('the command, as you would type it') },
       },
       async (a) => toResult(await agent.run(a.command))
+    );
+    server.registerTool(
+      'illustrate',
+      {
+        title: 'illustrate',
+        description: DESCRIPTIONS.illustrate,
+        inputSchema: {
+          action: z.enum(ILLUSTRATE_ACTIONS).describe('commission, approve, label, pens, spend or set'),
+          path: z.string().optional().describe('the subject\'s path (`/stuff/idea/species/lambret`), or for `set` the path above'),
+          pen: z.string().optional().describe('commission: the pen\'s key (default: the subject\'s own pen)'),
+          count: z.number().optional().describe('commission: how many drafts (default 1, at most 4)'),
+          statement: z.string().optional().describe('commission: why this pen for this subject, for its label'),
+          draft: z.number().optional().describe('approve: the draft\'s number'),
+          since: z.string().optional().describe('spend: a day, YYYY-MM-DD'),
+        },
+      },
+      async (a) => toResult(await agent.illustrate(a))
     );
   }
 }
