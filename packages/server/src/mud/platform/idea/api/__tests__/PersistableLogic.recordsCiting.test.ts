@@ -13,14 +13,14 @@ import { Collections } from '../../../../lib/persistence/Collections';
 import { asModule } from '../../../../lib/security/__tests__/test-setup';
 
 const PAGE = 500;
-const ROW = '/stuff/thing/old-tumbler';
+const ROW = '/test/thing/old-tumbler';
 
 /** A record of an unloaded host keeping one captured good of `ROW`. */
 function record(n: number): Record<string, unknown> {
   return {
     _id: n.toString(16).padStart(24, '0'),
-    scope: `/world/room-${n}`,
-    owner: `/world/room-${n}`,
+    scope: `/test/room-${n}`,
+    owner: `/test/room-${n}`,
     state: { contents: [{ templatePath: ROW, state: {} }] },
   };
 }

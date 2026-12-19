@@ -25,6 +25,8 @@ import type {
   UnlinkResult,
 } from './Application';
 import { Application } from './Application';
+import { PersistenceManager } from './PersistenceManager';
+import type { Db } from 'mongodb';
 import type { InboundClientMessage } from './inbound';
 import { ConnectionApi } from '../mud/api/connection';
 import { Refusal } from '../mud/lib/errors';
@@ -597,6 +599,19 @@ export class Backend implements IBackend {
   /**
    * Get count of active WebSocket connections.
    */
+  /**
+   * The database the login sessions are kept in (the `sessions` collection,
+   * so a reboot signs nobody out). The backend owns the connection; the web
+   * server asks for it here rather than reaching the persistence singleton.
+   */
+  public sessionDatabase(): Db {
+    const db = PersistenceManager.get().getDatabase();
+    if (!db) {
+      throw new Error('Backend: the session store needs the database connected first');
+    }
+    return db;
+  }
+
   public getConnectionCount(): number {
     return this.socketsBySocketId.size;
   }

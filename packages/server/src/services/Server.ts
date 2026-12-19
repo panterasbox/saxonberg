@@ -41,7 +41,6 @@ import { ConnectionApi } from '../mud/api/connection';
 import { StuffApi } from '../mud/api/stuff';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { PersistApi } from '../mud/api/persist';
-import { PersistenceManager } from '../backend/PersistenceManager';
 import { Collections } from '../mud/lib/persistence/Collections';
 import { AppApi, type StopRequest } from '../mud/api/app';
 import type { PlannedStop } from '../backend/Backend';
@@ -141,10 +140,7 @@ export class Server {
     // Mongo connection, so a reboot signs nobody out (live-ops ruling 15):
     // the client's existing cookie reconnects to the new process. The TTL
     // index on `expires` is the schema's (sessions.yaml), not the store's.
-    const db = PersistenceManager.get().getDatabase();
-    if (!db) {
-      throw new Error('Server: the session store needs the database connected first');
-    }
+    const db = this.backend.sessionDatabase();
     const maxAgeMs = 24 * 60 * 60 * 1000; // 24 hours
     const sessionMiddleware = session({
       secret: sessionSecret,
