@@ -95,10 +95,10 @@ import.
 ⚠ A single-file `reload` re-evaluates the file **against the module
 cache**: its imports resolve to the copies already loaded. Reload a
 mixin and then the leaf that composes it, and the leaf is composed from
-the **old** mixin (live-ops W0 probed it). That is what `reloadSet` is
-for.
+the **old** mixin (probed during the live-ops build). That is what
+`reloadSet` is for.
 
-### Reloading a set — dependent reload (live-ops D17)
+### Reloading a set — dependent reload ([live-ops.md](./live-ops.md))
 
 `reloadSet(paths)` reloads a changed file **together with every file
 that imports it**. It takes one generation number `G` (the same counter
@@ -135,11 +135,11 @@ every pack's `src/` (non-type-only `import`/`export … from`, side-effect
 imports, literal `import()`, resolved relative and by `@saxonberg/…`
 specifier; an Api's edge to its own logic file left out) —
 `dependentsOf(files)` is the transitive closure. It also answers two of
-D17's checks: `stateOf(file)` (module state a second copy would split)
+the reload's checks: `stateOf(file)` (module state a second copy would split)
 and `instanceofTargets(file)` (a class some code tests with
 `instanceof`, which a standing object would stop matching). Whether a
 set may reload at all — the bound, the reach, those two checks — is the
-follower's classifier (`DeployNeed`, live-ops W6).
+follower's classifier (`DeployNeed`, [live-ops.md](./live-ops.md)).
 
 `reloadSet` is gated to the follower's system root
 (`SystemRootOf('update')`) plus the sandbox guard; there is no verb for
@@ -194,7 +194,7 @@ is `access-denied` listing the extents the giver holds. See
 
 ⭐ It asks the registry for the class's NAMED export and then for
 `default` — the cold path's own order. A row-backing class is a default
-export, and before live-ops W5 the registry was asked by name only, so a
+export, and before the live-ops build the registry was asked by name only, so a
 reloaded row class never reached a clone.
 
 `clone()` consults `HotReloadApi.getCurrentExport(absPath, className)`
@@ -464,7 +464,7 @@ class objects each get their own entry; nothing collides. ⭐ The
 **module id** a reloaded class stamps under is its plain path —
 `#normaliseUrl` drops the `?hmr=N` query before the extension strip — so
 every `FromModule` gate naming the class keeps admitting the reloaded
-copy. (Before live-ops W5 it stamped as `/lib/x/Decay.ts?hmr=1#Decay`
+copy. (Before the live-ops build it stamped as `/lib/x/Decay.ts?hmr=1#Decay`
 and lost every gate naming it.)
 
 ### Composition validation
@@ -481,7 +481,7 @@ function at evaluation time; reloading `Stackable.ts` produces a
 new mixin function but doesn't rewire `Coin`'s prototype chain.
 ⚠ Reloading the leaf **singly** afterwards is not enough either: it
 re-evaluates against the module cache, so `Coin` is composed again from
-the OLD mixin (live-ops W0 probed it; this paragraph used to say
+the OLD mixin (probed during the live-ops build; this paragraph used to say
 otherwise). Reload the two **as a set** — `reloadSet([Stackable, Coin,
 …importers])` — and the re-evaluated `Coin` is composed from the new
 mixin, gets a fresh identity, and `assertComposable` runs the new check
@@ -538,7 +538,7 @@ Each successful reload creates new class objects under fresh
 instances via their prototype chain and from `ModuleApi`'s WeakMap.
 They go away when both go away. In long dev sessions with frequent
 reloads, accumulated stale class bindings grow until those refs are
-released. ⚠ Measured (live-ops W0): Node's ESM module map keeps every
+released. ⚠ Measured (the live-ops build): Node's ESM module map keeps every
 evaluated module, so memory is **never returned** — ≈1.8 MB per
 generation of a 40-file set, linear over 100 generations; a typical
 qualifying set ≈0.4 MB. Only a restart returns it.

@@ -425,7 +425,9 @@ wedged the instance until a reboot ~22 hours later.
   Saxonberg is ready — refresh when convenient."* once, and after a reboot
   refreshes itself. A client merge waits (the follower does not pass it) until
   its bundle can be fetched; CI's build takes a few minutes, so it usually goes
-  live on the next look but one.
+  live on the next look but one. A bundle still missing after 30 minutes of
+  looks reads in the PM's `update` as *Client: the build for !889 failed —
+  players keep the old client.*
 - **`tag-release`** (stage `release`) — on the **pipeline schedule** (Settings →
   Build → Pipeline schedules: Fridays, after the week's last reboot). It reads
   the live box's `/auth/status` (`build.sha`, `tag` — `2026.51.N`, N the boots

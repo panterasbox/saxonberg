@@ -203,7 +203,7 @@ the cookie it already holds — before this, the default in-memory store
 died with the process and every reconnect was refused *no userId in
 session*. A whole-database reset still drops them (`reset: wipe`).
 
-**At the reboot's zero nothing new connects** (live-ops D16): until the
+**At the reboot's zero nothing new connects** ([live-ops.md](./live-ops.md)): until the
 process exits, the upgrade is closed before the session is read (as the
 booting listener closes it) and a sign-in under `/auth/` of any method
 gets the maintenance page.

@@ -1604,7 +1604,7 @@ so it has nothing to resume.
   `intentionalDisconnect` so `onclose` skips auto-reconnect — the caller
   drives the phase itself.
 
-### ⭐ A reboot says it is a reboot (live-ops W4)
+### ⭐ A reboot says it is a reboot (live-ops)
 
 `BuildSource`'s answer (`BuildState`: the build, a scheduled reboot, and
 from its zero `rebooting` with `since` + the measured `estimateMs`) rides

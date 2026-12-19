@@ -499,7 +499,7 @@ anyway; planning it as a conflict instead is the three-way model's
 *never block* rule — the author gets a diagnostic, the row stays, and
 the boot finishes.
 
-⭐⭐ **A sync never destroys what somebody keeps** (live-ops D13, ruling 2:
+⭐⭐ **A sync never destroys what somebody keeps** ([live-ops](./live-ops.md), owner ruling 2:
 *a deploy never drops member state*). A clean domain row the pack dropped
 is deleted only when **no instance of it is kept** — asked live of each
 instance filed at the row (`isKeptLive`: a container answers
@@ -861,9 +861,13 @@ file → sha256 at install). `pack status` prints `capability | data`,
 the derived `dependsOn`, and `code: current | stale — restart owed` by
 comparing disk to the record; `pack sync <id>` first hot-swaps every
 changed `src/` file (`HotReloadApi.reload`, the same machinery as
-`reload`) and then re-hydrates the rows, so a re-hydrated clone gets
-the new class. In prod a code change rides deploy + restart like the
-kernel's; `status` says when one is owed.
+`reload`) — skipping a file `HotReloadApi.isCurrent` already reports
+loaded, so it never re-evaluates singly, against stale imports, a class
+the box's follower just reloaded with its importers — and then
+re-hydrates the rows, so a re-hydrated clone gets the new class. On the
+box a pack's code change is classified like the kernel's (live, new
+things only, or a reboot — [live-ops.md](./live-ops.md)); `status` says
+when a restart is owed.
 
 **Two rules the rung applies to magic.** *A discipline row ships with
 the pack whose code derives or teaches its key* — the 18 `magic-*` rows

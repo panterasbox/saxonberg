@@ -124,3 +124,65 @@ needs from the pipeline, recorded so neither side guesses:
    change is publishing a content change.
 4. **The nightly wipe** keeps `standing_ledger` and wipes `users` — identity-keyed lines can orphan (already true of
    merit awards); whether the alpha box wipes nightly decides whether it matters.
+
+## Left by the live-ops build (!904)
+
+§ 1–4 are built ([live-ops.md](../../subsystems/live-ops.md)). What the build deferred or left open, each with where it
+would attach:
+
+**Deferred (designed out of the build):**
+
+1. **Reload past the bound** — re-making standing objects on a new class, and sets that reach an Api. Today a set over
+   `DeployNeed.DEPENDENT_LIMIT` (40) or reaching an Api, backend or boot file needs a reboot. The census at build time:
+   33 % of `lib/` files and 71 % of class files qualify; the `instanceof` check is what costs (it stops ~300 sets that
+   pass every other check). Attach: `HotReloadApi.reloadSet` and `DeployNeed`'s checks. **The set reload for authors**
+   (`reload` with its dependents) is the same item — a new option on `reload`, not on the surface yet.
+2. **Resuming an act across a reboot** (a requirements non-goal). Attach: the `restart` abort reason, fired by
+   `SchedulerApi.cancelForRestart()` at the zero.
+3. **The follower type-checking before it applies.** Today a type error that still evaluates goes live. Attach: the
+   `reload` verb's out-of-process check (`typecheck-child.mjs`), called by the follower before `advanceTo`.
+4. **The instance's time zone as a setting.** Today one constant, `PACIFIC_ZONE` in `lib/update/BuildVersion.ts`, for
+   the version's week and every clock time the reboot lines print.
+5. **Migrations for member state** → data-and-backups-slate (*carry-over*). A `deleted-vs-kept` conflict is where a
+   migration would clear the kept instances.
+6. **Folding the per-institution event ledgers** (`update_events` beside `archive_events`, `moderation_events`,
+   `parcel_events` …), **`AppApi` under the handle audit** (settings, world open, the reboot and the version on one
+   Api), **a `requiresOffice` validator** (`reboot` gates in the write, as `config` does) → api-normalization-slate
+   Part 8.
+7. **The Record Act provision** (owner ruling 2: a deploy never drops member state; a deliberate wipe is announced by a
+   release at least 7 days ahead) — no law text shipped; the law's own session.
+8. **The box on an `authoring` branch** → deployment.md § In-runtime VCS. `SAXONBERG_FOLLOW` in the unit is the one
+   value that migration flips.
+9. **The version stamp on Bugs posts** → the forums and chat build (go-live #8). Attach: `AppApi.version().stamp()`.
+10. **The ledger's writers gate** (#366): who may append to `update_events` is not yet narrowed to the boot, the stop
+    and the follower.
+
+**Open (risks to watch, and owner questions):**
+
+11. **New code meeting old standing objects.** After a dependent reload a standing object keeps the old class; new code
+    calling a method it lacks throws at that use, on a registry or catalogue at every use until the reboot. Nothing
+    detects it. Attach: `update`'s *new things only* line, and the PM's reboot.
+12. **A second copy of module state.** The `state` check is a heuristic; a miss is a split registry. The soak's first
+    week following master is the detector; the kill switch (live-ops.md) stops all following.
+13. **The memory limit** (`DeployNeed.MEMORY_LIMIT_MB`, 256 on the 2 GB box) is an engineering guess from a fixture
+    measurement (≈1.8 MB per 40-file generation, never returned); re-set it from the soak's readings.
+14. **`isKept()` is wider than "a person's"**: a pack that deletes a row staged as a prop in a kept venue waits for
+    `pack resolve`. Correct by ruling 2's letter, possibly noisy; the count in `update` is the meter.
+15. **`recordsCiting` reads all of `holder_snapshots`** when a pack deletes rows, and with the wipe ended that
+    collection grows without bound. If the pass measures over a few seconds on the box, it is an index question for
+    db-performance-slate.
+16. **The 2 GB box runs `pnpm install` and the types build at every start** (`prepare.sh`), and `gen:authorship`
+    after them, inside `TimeoutStartSec`'s 15 minutes. Watch the boot span (≈490 s measured in December).
+17. **A type error goes live** (item 3); the MR's `build` job is the type gate, and *Pipelines must succeed* is still
+    off.
+18. **A row with no live instance cannot be edited live**: the CMS's content write asks the title of the row's one
+    live instance (`findByTemplatePath`). Found by the packs drive; not fixed.
+19. **The first deploy is by hand**, on the owner's word (deployment.md § Runbook — the first deploy of live-ops).
+20. **The version's name** (owner): the version line says *Saxonberg 2026.51 · alpha* (the platform); whether a
+    deployment's version — and the three lines that name the world (*Saxonberg is rebooting*, *taking longer than
+    usual*, *A newer Saxonberg is ready*) — should carry its game's name (`game.name`, *Pantera's Box*) is parked.
+21. **The soak drive's step 1 needs the box's ledger.** *A week of `apply` rows against `git log --first-parent`, none
+    missing and none twice* can only be read from the live box's `update_events`, a week after the first deploy. The
+    soak lane has no box access today: whether it reads the ledger through the box's own `.env` (as
+    `tools/release-notes` does on the box), a read-only Atlas user, or the owner running it by hand is **a box-access
+    decision for the owner**.
