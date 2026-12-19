@@ -589,6 +589,11 @@ Light: no new place, so n/a. Restart: step 6.
 14. **`reboot` and `update` come from the authoring surface** (2026-12-18, review of !904), with `git` and `config`,
    not as innate verbs of the body.
 
+15. **At /finalize (2026-12-18):** sessions survive a reboot (`connect-mongo`, a `sessions` collection); the version
+   and the reboot lines say **Saxonberg** (the platform). While a box-started stop counts down, a reboot can only come
+   sooner: *"The box is restarting; the reboot can only come sooner."* A reboot is at most a week ahead: *"A reboot can
+   be at most a week away."*
+
 ## Cross-references
 
 - Seeds: [releases-slate](../slates/platform/releases-slate.md) § 0–5;
