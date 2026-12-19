@@ -102,5 +102,5 @@ articles:
           The Guild Master appoints a Guild Clerk, and may vacate the office.
           Any of a player's characters may hold it.
         enforcement: wall
-        state: "DRAFT — awaiting the owner's word (paths G6); the office row is /guild/moderators/offices/clerk"
+        state: "built (paths W6) — approved by the owner 2026-12-19; the office row is /guild/moderators/offices/clerk"
         deliberation: [paths requirements § W6 — the guild's first appointed office; paths plan D10]

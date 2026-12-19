@@ -170,5 +170,5 @@ articles:
           The Surveyor General holds the locality tree, and alone adds, moves
           or redraws a locality, according to the realm's actual topology.
         enforcement: wall
-        state: "DRAFT — awaiting the owner's word (paths G6); the office row is /compact/offices/surveyor-general, its title /address"
+        state: "built (paths W11) — approved by the owner 2026-12-19; the office row is /compact/offices/surveyor-general, its title /address"
         deliberation: ['owner, 2026-12-17 — "one person determining the locality tree is probably a good thing to keep it balanced and representative of the game''s topology. something like a postmaster general but for more than just the post" (paths requirements § W11)']
