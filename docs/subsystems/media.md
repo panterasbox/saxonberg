@@ -252,11 +252,32 @@ illustration }`) — the dossier from `SpeciesApi`, the illustration from
   subject facts (`illustrationSubject()`) against an image's recipe and flags drift.
 - **External embeds** — Twitch / third-party video as `Embed` reference
   value-types + an embeddable mixin (the second flavor above).
-- **CloudFront + custom domain**; **in-CMS on-demand generation + a quota
-  system** (per-author credit pool — the only place generation cost needs
-  metering; offline generation is one-time and self-controlled).
+- **CloudFront + custom domain.**
+- **Commissioning beyond the seat, with quotas** — `commission`'s one seat
+  check becomes `AccessApi.can(actor, 'illustrate', path)` (publication-slate).
+- **A player's own portrait** — `Avatar.illustrationSubject()` answers
+  otherwise today; the char-gen design decides it.
+- **Shipping a prod image in a pack** — an export of a filed `illustration`
+  document to a pack path. ⚠ The installer refuses a pack file at a path a
+  filed record holds, so the export takes a pack path of its own and the
+  filed one is removed at that deploy (images D18; publication-slate).
+- **Chips beyond creatures** — `labelOf`'s *shown as* walk covers `extends:`;
+  the client's chip does not.
+- **Sensed individual marks** — when recognition gives individuals marks a
+  sense reads, the portrait's `illustrationMarks` derive from them instead
+  of being authored beside them (recognition-slate).
 
 ## History
+
+- **Images in the engine (2026-12-18, !903)** — the offline `illustrate.ts`
+  tool, `MediaAsset`/`media_assets` and the `illustration:` row key were
+  retired. An image is an `illustration` document (the latest hanging on a
+  node is what shows), pens are `illustration-pen` rows, and the PM's seat
+  commissions and approves in the game (`IllustrationApi`). At review the
+  build's `PortrayedMixin` folded away (the marks are `Visible`'s, the
+  named-individual rule `Creature`'s); the commissioner became a caption
+  (attribution is the authorship ledger's); and nothing retired is kept
+  (the watercolor pen and its sets deleted). See the MR for the drive.
 
 - **Client surface (2026-10-31)** — `illustrationShape` (declared, with
   a branch default) and a client that letterboxes to that shape instead

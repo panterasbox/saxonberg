@@ -37,7 +37,7 @@ not part of this ([livestream.md](./livestream.md)).
 | secret | `sbg_` and 43 URL-safe characters, shown once at issue, never stored |
 | id and path | the sha256 hex of the secret; the document lives at `/platform/access-tokens/<hex>`, so the door finds a token in one read |
 | the record | `playerId`, `userId`, `name`, `scopes`, `extent` (or none), `issuedAt`, `expiresAt`, `lastUsedAt`, `revokedAt` |
-| scopes | `read` · `write:content` · `write:document` · `write:source` · `run` (`TOKEN_SCOPES`, closed) |
+| scopes | `read` · `write:content` · `write:document` · `write:source` · `run` · `illustrate` (`TOKEN_SCOPES`, closed; `illustrate` is issued only to the Prime Minister's seat and re-checked at every commission and approval) |
 | defaults | scope `read`, no extent, 30 real days; a year at most (`token-expires-max`). A `write:source` token has the same defaults |
 | names | one live name per character: a name you hold is refused until you revoke it, and an expired token keeps its name until it is revoked |
 | dates | real dates told in UTC, with no year (*until 12 January*, *last used 3 minutes ago*) |
@@ -186,7 +186,7 @@ other. See [cms.md § Versions](./cms.md).
 `packages/mcp` is a stdio MCP server an agent runs on its owner's machine. Two
 settings come from the environment: `SAXONBERG_URL` (default
 `http://localhost:2010`) and `SAXONBERG_TOKEN`. At start it signs the token's
-character in over a game connection and serves five tools. A start the game
+character in over a game connection and serves six tools. A start the game
 refuses exits with one line on stderr.
 
 | tool | does | needs |
@@ -196,6 +196,7 @@ refuses exits with one line on stderr.
 | `write <tree> <path> <content> <version>` | saves and goes live if the version still matches; `new` creates | the tree's write scope |
 | `diagnostics [<tree>] [<path>]` | what broke, as the CMS pane shows it | `read` |
 | `run <command>` | runs the command as the character and returns what it would have seen | `run` |
+| `illustrate <action> …` | images over REST (`commission` · `approve` · `label` · `pens` · `spend` · `set`) — media.md | `illustrate` to commission or approve; `read` to read |
 
 `<tree>` is `code` · `content` · `documents` (mapped 1:1 onto the CMS's
 `source` · `content` · `document` backends in `Rest.BACKEND`). A content path
