@@ -44,6 +44,7 @@ import { SettingTypes } from './Environment';
 import type { SyntheticVarEntry } from '../../api/shell';
 import type { Stuff } from '../stuff/Stuff';
 import { PlayerApi } from '../../api/player';
+import { ParcelApi } from '../../api/parcel';
 
 /**
  * Which of the two trees an operation acts on.
@@ -119,6 +120,18 @@ export interface Workspace extends Environment {
    * keys.
    */
   getHome(): string;
+
+  /**
+   * ⭐ This person's own home — `/home/<playerId>`, the branch their
+   * account's authored things are filed under (scripts, drafts, subjects,
+   * the broadcast log, the map, the `eval` circle). Read off the identity,
+   * not the vessel, so every body of a player answers the same home; a
+   * guest (a throwaway persona, filed nowhere) answers null. Unlike
+   * {@link getHome} it ignores `workspace.home`: it is where your things
+   * ARE, not where `cd` goes. Code that holds only an identity asks
+   * `ParcelApi.homePathFor`.
+   */
+  getHomePath(): string | null;
 
   /**
    * Resolved `workspace.pageSize` setting. Same accessor-pattern
@@ -339,14 +352,25 @@ export function WorkspaceMixin<
 
     /**
      * Where `cd`, `~` and `$HOME` go: the `workspace.home` setting when
-     * one is set, else the person's own home (`Avatar.getHomePath()`,
-     * paths D1), else `/` for a shelled character with no home.
+     * one is set, else the person's own home ({@link getHomePath}, paths
+     * D1), else `/` for a shelled character with no home.
      */
     getHome(): string {
       const set = this._env.getSetting<string>('workspace.home');
       if (set) return set;
+      return this.getHomePath() ?? DEFAULT_HOME;
+    }
+
+    /**
+     * This person's own home (paths D1) — see {@link Workspace.getHomePath}.
+     * On the workspace because a home is the author's branch of the path
+     * trees (owner, paths review 2026-12-18); the guest marker it consults
+     * is the Avatar's.
+     */
+    getHomePath(): string | null {
       const self = this as unknown as Stuff;
-      return (PlayerApi.isAvatarStuff(self) ? self.getHomePath() : null) ?? DEFAULT_HOME;
+      if (PlayerApi.isAvatarStuff(self) && self.getIsGuest()) return null;
+      return ParcelApi.homePathFor(self.getIdentityPath());
     }
 
     getPageSize(): number {

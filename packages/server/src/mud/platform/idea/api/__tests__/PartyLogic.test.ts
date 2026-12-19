@@ -19,6 +19,7 @@ import { StuffApi } from "../../../../api/stuff";
 import { PartyApi, DEFAULT_FORMATION_PATH } from "../../../../api/party";
 import { SubjectApi } from "../../../../api/subject";
 import { PlayerApi } from "../../../../api/player";
+import { MixinApi } from "../../../../api/mixin";
 import type Subject from "../../../../lib/forum/Subject";
 import { type FormationPolicy } from "../../../../lib/combat/Formation";
 import { PartyMemberMixin } from "../../../../lib/party/PartyMember";
@@ -155,9 +156,11 @@ describe("PartyApi — lifecycle", () => {
   });
 
   it("⭐ keeps the party's chat at /home/<leader>/party, read by the party, and closes it at disband (N4)", async () => {
-    // A player founder: the body answers its home (paths D1).
+    // A player founder: its workspace answers its home (paths D1).
     const founder = member();
     vi.spyOn(PlayerApi, "isAvatarStuff").mockImplementation(((s: Stuff) => s === founder) as never);
+    const isWorkspace = MixinApi.isWorkspace.bind(MixinApi);
+    vi.spyOn(MixinApi, "isWorkspace").mockImplementation(((s: Stuff) => s === founder || isWorkspace(s)) as never);
     const chat = "/home/leader-1/party";
     (founder as unknown as { getHomePath: () => string }).getHomePath = () => "/home/leader-1";
     const res = await founder.formParty("Vanguard", false);

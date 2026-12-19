@@ -7,7 +7,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
-import { PlayerApi } from '../../../api/player';
+import { MixinApi } from '../../../api/mixin';
 import { DocumentApi } from '../../../api/document';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationApi } from '../../../api/moderation';
@@ -143,7 +143,7 @@ export class SubjectLogic extends ApiLogic {
     await DocumentApi.save(path, SUBJECT_KIND, { title: leaf, surfaces: {} });
     const reason = await madeReason(actor, path);
     // ⭐ Your home's subject as you read it — `~/stargazers` (paths W3's transcript).
-    const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
+    const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
     const shown = reason === 'subject-made-home' && home !== null ? `~${path.slice(home.length)}` : path;
     return { ok: true, reason, facts: { path: shown }, path };
   }
@@ -462,13 +462,13 @@ function pathFor(actor: Stuff, nameOrPath: string): string | null {
   const typed = nameOrPath.trim();
   if (!typed) return null;
   if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : null;
-  const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
+  const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
   return home !== null ? `${home}/${typed.replace(/\/+$/, '')}` : null;
 }
 
 /** The reply `make` words: in your home, in a private branch, or public. */
 async function madeReason(actor: Stuff, path: string): Promise<string> {
-  const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
+  const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
   if (home !== null && path.startsWith(`${home}/`)) return 'subject-made-home';
   const readers = await AccessApi.readersOf(path);
   return readers.mode === 'public' ? 'subject-made-public' : 'subject-made-private';

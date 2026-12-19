@@ -31,7 +31,7 @@ import type Avatar from '../../lib/character/Avatar';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 import { ExecutionContextApi } from '../../api/execution-context';
-import { PlayerApi } from '../../api/player';
+import { MixinApi } from '../../api/mixin';
 import { ForumsLogic } from '../idea/api/ForumsLogic';
 import type Subject from '../../lib/forum/Subject';
 
@@ -43,7 +43,7 @@ function subjectAt(path: string): Promise<Subject | null> {
 }
 
 
-/** A body with a home — `getHomePath` is the Avatar's (paths W0), so `make` asks it of a person. */
+/** A body with a home — `getHomePath` is the workspace's (paths review), so `make` asks it of an author. */
 class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
   public home = '';
   public getHomePath(): string {
@@ -63,8 +63,9 @@ let kit: ForumKit;
 beforeEach(() => {
   StuffApi.clearAll();
   kit = installForumKit();
-  // The kit's actors are not avatars; this suite's people are — a bare name lands in a HOME (W0).
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: Stuff) => s instanceof FakeAvatar) as never);
+  // The kit's actors have no workspace; this suite's people do — a bare name lands in a HOME (W0).
+  const isWorkspace = MixinApi.isWorkspace.bind(MixinApi);
+  vi.spyOn(MixinApi, 'isWorkspace').mockImplementation(((s: Stuff) => s instanceof FakeAvatar || isWorkspace(s)) as never);
   vi.spyOn(ModerationApi, 'hostFilterRefusal').mockReturnValue(null);
 });
 

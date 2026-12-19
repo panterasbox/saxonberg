@@ -479,7 +479,7 @@ export class ParcelApi {
    * built: `/home/<leaf>` for an identity under the player family's
    * namespace (`/platform/agent/Avatar/<playerId>`), else null. Homes are
    * players' only, so an NPC, a guest or a thing has none. A body reads its
-   * own through `Avatar.getHomePath()`.
+   * own through `WorkspaceMixin.getHomePath()`.
    */
   public static homePathFor(identityPath: string | null | undefined): string | null {
     return logic().homePathFor(identityPath);

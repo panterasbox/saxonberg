@@ -30,12 +30,27 @@ Two cwds, persisted on the avatar:
 Default for both is `/` (field initializers run before settings
 load); bare `cd` and `~` then take a person home.
 
+## The home (`getHomePath`)
+
+`getHomePath()` is this person's own home: `/home/<playerId>`, the branch
+where their account's authored things are filed (scripts, drafts,
+subjects, the broadcast log, the map, the `eval` circle). It is read off
+the identity rather than the vessel, so every body a player wears answers
+with the same home. A guest answers `null`. It ignores `workspace.home`,
+because it says where your things ARE, while `getHome()` says where `cd`
+goes. Code that holds only an identity asks `ParcelApi.homePathFor`.
+Callers narrow with `MixinApi.isWorkspace(x)`, so an NPC (no shell) has
+no home. ⭐ The method lives here and not on `Avatar` (paths review
+2026-12-18; the owner: *"getHomePath is also something that only applies
+to authors"*). The host set is the same: only `ShelledCharacter` composes
+this mixin, and every Avatar is one.
+
 ## Settings keyspace (`workspace.*`)
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
 | `workspace.tree` | enum | `'content'` | Which tree workspace verbs default to. Values: `'content'` / `'source'` / `'mirror'`. Per-call `-c` / `-s` flags override. |
-| `workspace.home` | string | `''` | Canonical `$HOME` path; one value across both trees. **Empty (the default) means your own home** — `/home/<you>`, read off your identity (`Avatar.getHomePath()`, paths D1); a shelled character with no home (not a player) gets `/`. An explicit value still wins. |
+| `workspace.home` | string | `''` | Canonical `$HOME` path; one value across both trees. **Empty (the default) means your own home** — `/home/<you>`, read off your identity (`getHomePath()` on this mixin, paths D1); a shelled character with no home (not a player) gets `/`. An explicit value still wins. |
 | `workspace.editor` | string | `''` | External-editor handoff target. Declared in v1; consumed by a future `edit` verb. |
 | `workspace.pageSize` | number | `25` | Soft line cap honored by `cat` (and `ls -l`). 0 disables the cap. |
 

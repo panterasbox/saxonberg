@@ -7,7 +7,6 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { CommandApi } from "../../../api/command";
 import { MixinApi } from "../../../api/mixin";
-import { PlayerApi } from "../../../api/player";
 import { DocumentApi } from "../../../api/document";
 import { MessageApi } from "../../../api/message";
 import { Mml } from "../../../api/mml";
@@ -230,7 +229,7 @@ function dispatchFor(actor: Stuff & CommandGiver): DispatchFn {
 
 /** The actor's home script path: `<home>/scripts/<name>`. */
 function homeScriptPath(actor: Stuff, name: string): string | null {
-  const home = PlayerApi.isAvatarStuff(actor) ? actor.getHomePath() : null;
+  const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
   return home !== null ? `${home}/scripts/${name}` : null;
 }
 

@@ -11,6 +11,7 @@ import { SourceTreeApi } from '../../../api/source-tree';
 import { AccessApi } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ModuleApi } from '../../../api/module';
+import { MixinApi } from '../../../api/mixin';
 import type { Refusal } from '../../../lib/errors';
 import { GitError } from '../../../api/git';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -151,14 +152,12 @@ function agentRefusalFor(repoRel: string): Refusal | null {
 
 /** The avatar-scoped commit author: `<Name> <playerId@saxonberg.local>`.
  * Hard-derived from the acting avatar, never caller-supplied; the synthetic
- * email keeps real (Google) addresses out of the public repo history. */
-interface AuthorLike {
-  getName(): string;
-  getPlayerId(): string;
-}
+ * email keeps real (Google) addresses out of the public repo history.
+ * ⭐ Asked through the typed surface (paths review): `getPlayerId` is every
+ * Stuff's, the name the `Named` mixin's — no structural cast. */
 function syntheticAuthor(actor: Stuff): string {
-  const a = actor as unknown as AuthorLike;
-  return `${a.getName()} <${a.getPlayerId()}@saxonberg.local>`;
+  const name = MixinApi.isNamed(actor) ? actor.getName() : actor.getPresentation();
+  return `${name} <${actor.getPlayerId()}@saxonberg.local>`;
 }
 
 /** Fail loud off a git working tree (never a silent no-op). */

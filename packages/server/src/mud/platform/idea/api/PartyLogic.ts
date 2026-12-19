@@ -376,7 +376,7 @@ async function formImpl(
   // roster ref — chat is a consumer of the grouping facade). It stays where
   // it was made until the party disbands. Homes are players' only: a
   // founder with none (an NPC) founds a party with no chat subject.
-  const home = PlayerApi.isAvatarStuff(founder) ? founder.getHomePath() : null;
+  const home = MixinApi.isWorkspace(founder) ? founder.getHomePath() : null;
   if (home === null) {
     console.info(`PartyLogic.form: ${founder.getIdentityPath() ?? 'a founder'} has no home; the party has no chat subject`);
   } else {

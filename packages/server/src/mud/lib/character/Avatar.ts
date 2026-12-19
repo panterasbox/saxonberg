@@ -54,7 +54,6 @@ import { RecordApi } from "../../api/record";
 import { PersistableMixin } from "../persistence/Persistable";
 import { ForkableMixin } from "../persistence/Forkable";
 import { PersistableApi } from "../../api/persistable";
-import { ParcelApi } from "../../api/parcel";
 import { CartographerMixin } from "../place/Cartographer";
 import { HasInteractiveMixin } from "../connection/HasInteractive";
 import { ClientStateMixin } from "../connection/ClientState";
@@ -380,10 +379,9 @@ export default abstract class Avatar extends AvatarBase {
       // where they belong — `trace` is not a reading.
       "platform/cmd/system/trace.yaml",
       "platform/cmd/social/gathering/subject.yaml",
-      "platform/cmd/shell/script.yaml",
-      // `do <name>` — the named twin of `script`: run a script you wrote.
-      // (It was `make` under crafting; it never made anything.)
-      "platform/cmd/shell/do.yaml",
+      // ⚠ `script` and `do` LEFT this list for `AuthorMixin` (paths review,
+      // 2026-12-18): running code you wrote — a typed script, or one saved
+      // under your home's `scripts/` — is code execution, the author shell's.
       // The record layer's retrieval verb. It lives on Avatar rather
       // than on a mixin because its subject IS the durable player
       // identity — `recall --scope frames` reads a store keyed on
@@ -963,20 +961,6 @@ export default abstract class Avatar extends AvatarBase {
     return this.playerId
       ? Avatar.getTemplatePath(this.playerId)
       : super.getIdentityPath();
-  }
-
-  /**
-   * ⭐ Where this person's home is — `/home/<playerId>`, the branch their
-   * account's things are filed under (scripts, drafts, subjects, the
-   * broadcast log, the map). Every body of the family answers the same
-   * home, because it is read off the identity, not the vessel. A guest
-   * answers null — its identity sits in the player namespace
-   * (`…/Avatar/guest-<uuid>`) but is a throwaway, filed nowhere. NPCs are
-   * not Avatars and have no home.
-   */
-  public getHomePath(): string | null {
-    if (this.isGuest) return null;
-    return ParcelApi.homePathFor(this.getIdentityPath());
   }
 
   /**

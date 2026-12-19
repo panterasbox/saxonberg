@@ -1,18 +1,19 @@
 /**
  * One home (paths W0, D1). A person's home is read off their identity —
  * `ParcelApi.homePathFor` is the one place `/home/<key>` is built, and
- * `Avatar.getHomePath()` is how a body asks for its own. Homes are
+ * `WorkspaceMixin.getHomePath()` is how an author asks for its own (moved
+ * off `Avatar` in the paths review: a home is the author's branch). Homes are
  * players' only: an NPC, a guest and a thing have none. `$HOME` and the
  * workspace's home follow it unless `workspace.home` is set.
  */
 
-import "../../../test-bootstrap";
+import "../../../../test-bootstrap";
 import { describe, it, expect, afterEach } from "vitest";
-import Avatar from "../agent/PrimaryAvatar";
-import { ParcelApi } from "../../api/parcel";
-import { ShellApi } from "../../api/shell";
-import { StuffApi } from "../../api/stuff";
-import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
+import Avatar from "../../../platform/agent/PrimaryAvatar";
+import { ParcelApi } from "../../../api/parcel";
+import { ShellApi } from "../../../api/shell";
+import { StuffApi } from "../../../api/stuff";
+import { makeStuffAtPath } from "../../security/__tests__/test-setup";
 
 afterEach(() => StuffApi.clearAll());
 
@@ -41,7 +42,7 @@ describe("ParcelApi.homePathFor", () => {
   });
 });
 
-describe("Avatar.getHomePath", () => {
+describe("WorkspaceMixin.getHomePath", () => {
   it("answers the player's home", () => {
     expect(player("oTz4c1").getHomePath()).toBe("/home/oTz4c1");
   });

@@ -45,9 +45,11 @@ function actingThrough(scopes: TokenScope[]): void {
   vi.spyOn(ExecutionContextApi, 'getActingAgent').mockReturnValue(token.toMark());
 }
 
-/** A fake acting avatar: getName/getPlayerId feed the synthetic --author. */
+/** A fake acting avatar: its presentation (no `Named` mixin on a fake) and
+ * getPlayerId feed the synthetic --author. */
 const ACTOR = {
   getName: () => 'Alice',
+  getPresentation: () => 'Alice',
   getPlayerId: () => 'alice',
   getTemplatePath: () => '/platform/agent/Avatar/alice',
 } as unknown as Stuff;
