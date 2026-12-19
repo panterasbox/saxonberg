@@ -388,7 +388,9 @@ suite('4–9 · Pilot, drawn from the lambret plate', () => {
     expect(label[5]).toMatch(/^Recipe: the lambret plate ▸ Pilot — .+/);
     // The recipe is the prompt as sent, in full — several lines; the last two parts follow it.
     expect(label.find((l) => l.startsWith('History: '))).toBe(`History: draft 1 hung ${today}; draft 2 hung ${today}.`);
-    expect(label.find((l) => l.startsWith('Exhibited at: '))).toBe("Exhibited at: Pilot's card; Dave's Bar.");
+    // G4 (owner): Pilot is a staged clone no row casts, so only his card —
+    // a place is listed only when its row casts or props the subject.
+    expect(label.find((l) => l.startsWith('Exhibited at: '))).toBe("Exhibited at: Pilot's card.");
   }, 120_000);
 });
 
