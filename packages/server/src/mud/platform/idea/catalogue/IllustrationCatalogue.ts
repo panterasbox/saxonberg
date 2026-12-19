@@ -139,6 +139,11 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
       if (typeof v !== 'string' || v.trim() === '') throw new Error(`illustration '${path}': commissioner ${field} must be words`);
       return v.trim();
     };
+    // ⭐ The commissioner is referenced by identity path (the player id is in
+    // it); the name is only the words the label prints — not unique.
+    if (identity !== undefined && identity !== null && (typeof identity !== 'string' || !identity.startsWith('/'))) {
+      throw new Error(`illustration '${path}': commissioner identity must be an identity path`);
+    }
     return {
       identity: words(identity, 'identity', false),
       name: words(name, 'name', true)!,
@@ -147,11 +152,14 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
   }
 
   private parseHanging(value: unknown, at: string): IllustrationHanging {
-    if (typeof value !== 'object' || value === null) throw new Error(`illustration '${at}': not { at, by }`);
+    if (typeof value !== 'object' || value === null) throw new Error(`illustration '${at}': not { at, by, name }`);
     const h = value as Record<string, unknown>;
     if (typeof h.at !== 'number' || !Number.isFinite(h.at)) throw new Error(`illustration '${at}': at must be a time (real ms)`);
-    if (typeof h.by !== 'string' || h.by.trim() === '') throw new Error(`illustration '${at}': by must be words`);
-    return { at: h.at, by: h.by.trim() };
+    if (h.by !== undefined && h.by !== null && (typeof h.by !== 'string' || !h.by.startsWith('/'))) {
+      throw new Error(`illustration '${at}': by must be an identity path`);
+    }
+    if (typeof h.name !== 'string' || h.name.trim() === '') throw new Error(`illustration '${at}': name must be words`);
+    return { at: h.at, by: typeof h.by === 'string' ? h.by : null, name: h.name.trim() };
   }
 
   /**

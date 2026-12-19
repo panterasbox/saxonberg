@@ -72,10 +72,17 @@ export interface IllustrationCommissioner {
   office: string | null;
 }
 
-/** One time an image was hung on its subject (real ms), and by whom. */
+/**
+ * One time an image was hung on its subject (real ms), and by whom: `by` is
+ * the approver's identity path (the player id lives in it — a name is not
+ * unique), `name` the words the history prints, kept beside it so a wiped
+ * account leaves the history whole. A shipped hanging made before the
+ * engine has no `by`.
+ */
 export interface IllustrationHanging {
   at: number;
-  by: string;
+  by: string | null;
+  name: string;
 }
 
 /** Everything an image's document holds, parsed. */

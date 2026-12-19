@@ -583,9 +583,10 @@ export class IllustrationLogic extends ApiLogic {
     if (status === 'pending') return { ok: false, reason: 'draft-drawing', facts: { name: title, draft: number } };
     if (status === 'failed') return { ok: false, reason: 'draft-failed', facts: { name: title, draft: number } };
     const before = this.images().hungOn(path);
-    const by = await this.nameOf(this.actor()!);
+    const approver = this.actor()!;
+    const name = await this.nameOf(approver);
     const data = chosen.toData();
-    data.hangings = [...chosen.getHangings().map((h) => ({ ...h })), { at: Date.now(), by }];
+    data.hangings = [...chosen.getHangings().map((h) => ({ ...h })), { at: Date.now(), by: approver.getIdentityPath(), name }];
     await DocumentApi.fileIllustration(this.filedIdOf(chosen), data);
     await this.refresh([this.filedIdOf(chosen)]);
     return this.hung(path, title, number, before);

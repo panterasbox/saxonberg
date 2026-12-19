@@ -51,7 +51,7 @@ const DOC = {
   size: '1536x1024',
   commissioner: COMMISSIONER,
   at: AT,
-  hangings: [{ at: AT, by: 'Bobalu Smallberries' }],
+  hangings: [{ at: AT, name: 'Bobalu Smallberries' }],
 };
 
 const ENGRAVING = {
@@ -108,9 +108,9 @@ describe('an illustration document', () => {
 describe('what hangs on a node (D2, D5)', () => {
   it('is the latest hanging among the documents that depict it', () => {
     keep('/x/illustrations/one', DOC);
-    keep('/x/illustrations/two', { ...DOC, key: 'illustration/two.png', draft: 2, hangings: [{ at: AT + DAY, by: 'B' }] });
+    keep('/x/illustrations/two', { ...DOC, key: 'illustration/two.png', draft: 2, hangings: [{ at: AT + DAY, name: 'B' }] });
     expect(IllustrationApi.hungKey(BAR)).toBe('illustration/two.png');
-    keep('/x/illustrations/one', { ...DOC, hangings: [{ at: AT, by: 'B' }, { at: AT + 2 * DAY, by: 'B' }] });
+    keep('/x/illustrations/one', { ...DOC, hangings: [{ at: AT, name: 'B' }, { at: AT + 2 * DAY, name: 'B' }] });
     expect(IllustrationApi.hungKey(BAR)).toBe('location/bar.png');
     expect(IllustrationApi.hungKey('/test/place/lounge')).toBeNull();
     expect(images().depicting(BAR).map((i) => i.getDraft())).toEqual([1, 2]);
@@ -145,7 +145,7 @@ describe('the label (slate § 3)', () => {
   it('prints the eight parts for a subject with an image hung, the history newest first', async () => {
     pens().remember('/test/pens/engraving', pens().parse(ENGRAVING, '/test/pens/engraving'));
     keep('/x/illustrations/one', DOC);
-    keep('/x/illustrations/two', { ...DOC, key: 'illustration/two.png', draft: 2, hangings: [{ at: AT + DAY, by: 'B' }] });
+    keep('/x/illustrations/two', { ...DOC, key: 'illustration/two.png', draft: 2, hangings: [{ at: AT + DAY, name: 'B' }] });
     keep('/x/illustrations/three', { ...DOC, key: 'illustration/three.png', draft: 3, hangings: [] });
     const label = await IllustrationApi.labelOf(BAR);
     expect(label.key).toBe('illustration/two.png');
