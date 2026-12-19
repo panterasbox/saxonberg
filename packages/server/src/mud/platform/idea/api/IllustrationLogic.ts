@@ -409,6 +409,8 @@ export class IllustrationLogic extends ApiLogic {
    * whose class is a player's body (`PrimaryAvatar`, by REST), answers the
    * portrait-of-a-player refusal — the one a live character answers —
    * WITHOUT minting a throwaway body.
+   *
+   * @nothing `null` is no row at `path` — nothing to draw, not a refusal.
    */
   private async specimen(path: string): Promise<Specimen | AnyActRefusal | null> {
     const keep = async (): Promise<void> => undefined;
