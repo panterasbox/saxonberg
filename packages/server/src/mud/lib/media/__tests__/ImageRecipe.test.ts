@@ -6,7 +6,6 @@
 
 import { describe, it, expect } from 'vitest';
 import { ImageRecipe } from '../ImageRecipe';
-import { MediaAsset } from '../MediaAsset';
 
 const plate = new ImageRecipe({
   pen: 'a natural-history plate after Audubon',
@@ -65,22 +64,5 @@ describe('a recipe is validated as it is built (P3)', () => {
     expect(() => new ImageRecipe({ pen: 3 } as never)).toThrow(/'pen' must be a string/);
     expect(() => new ImageRecipe({ marks: 'scar' } as never)).toThrow(/'marks' must be a list/);
     expect(() => new ImageRecipe({ subjectFacts: { size: 2 } } as never)).toThrow(/subject fact 'size'/);
-  });
-});
-
-describe('MediaAsset carries depicts, the recipe and its parent', () => {
-  it('stores the recipe as data and builds the value on read', () => {
-    const rec = new MediaAsset();
-    rec.key = 'species/lambret.png';
-    rec.depicts = '/stuff/idea/species/lambret';
-    rec.setRecipe(plate);
-    expect(rec.recipe).toEqual(plate.toData());
-    expect(rec.getRecipe()?.pen).toBe(plate.pen);
-    expect(rec.recipeParent).toBe('');
-  });
-
-  it('⚠ a malformed recipe throws at the setter', () => {
-    const rec = new MediaAsset();
-    expect(() => rec.setRecipe({ style: 'deco' } as never)).toThrow(/unknown part/);
   });
 });

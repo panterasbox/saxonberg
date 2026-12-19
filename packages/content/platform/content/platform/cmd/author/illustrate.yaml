@@ -1,0 +1,105 @@
+# ⭐ `illustrate` — images in the engine (go-live #5; images plan § The
+# command layer). Out of the fiction, beside `cms` and `studio`: reading a
+# label, a set, the pens and the spend line is anyone's; `commission` and
+# `approve` are the Prime Minister's seat's, asked by the logic at the act.
+# The view grew a wave at a time: `illustrate pens` (W0), the label and
+# the set (`illustrate <thing>`, `--set <path>`, W1), then `commission`,
+# `approve` and `spend` (W2). The controllers decide nothing: who may, how
+# many, which pen and which draft are the logic's, asked at the act.
+verbs: [illustrate]
+category: author
+controller: /platform/idea/cmd/author/illustrate/IllustrateController
+fallthrough: true
+# The label and the set open a card each (images plan D14); the card's
+# buttons send `illustrate commission …` / `illustrate approve …`.
+opens_card: [illustration, illustration-set]
+description: "Images: their labels, the pens they are drawn in"
+help: |
+  Every image in the game has a label — who drew it, after whom, and why.
+
+    illustrate <thing>    its label: attribution, medium, commissioner,
+                          statement, recipe, history, where it hangs
+    illustrate --set <path>
+                          every subject under a path, captioned
+    illustrate pens       the pens, each with its grade, author and what it draws
+    illustrate spend [--since <date>]
+                          the image budget line: total, this month, by pen
+
+  The Prime Minister's seat, until beta:
+    illustrate commission <thing> [--pen <pen>] [--count <1–4>] [--statement "<why>"]
+                          draft new images of it (one, unless --count)
+    illustrate approve <thing> <draft>
+                          hang a draft: it becomes the image everyone sees
+
+  `<thing>` is anything you can name here, or a path
+  (`illustrate /stuff/idea/species/lambret`). Dates are YYYY-MM-DD.
+options:
+  set:
+    type: string
+    description: "Every subject under this path, captioned"
+args:
+  - name: thing
+    type: object
+    required: false
+    scope: ["$focus", "~reachable"]
+    default: "$focus"
+    requires: VisibleMixin
+subcommands:
+  pens:
+    controller: /platform/idea/cmd/author/illustrate/IllustratePensController
+    description: "The pens, each with its grade, author and what it draws"
+  commission:
+    controller: /platform/idea/cmd/author/illustrate/IllustrateCommissionController
+    description: "Draft new images of a subject (the Prime Minister's seat)"
+    args:
+      - name: thing
+        type: object
+        required: true
+        scope: ["$focus", "~reachable"]
+        requires: VisibleMixin
+    options:
+      pen:
+        type: string
+        field: pen
+        description: "The pen to draw it in (default: the subject's own pen)"
+      count:
+        type: number
+        field: count
+        description: "How many drafts, 1 to 4 (default 1)"
+      statement:
+        type: string
+        field: statement
+        description: "Why this pen, for this image's label (default: the pen's own)"
+  approve:
+    controller: /platform/idea/cmd/author/illustrate/IllustrateApproveController
+    description: "Hang a draft: it becomes the subject's image (the Prime Minister's seat)"
+    args:
+      - name: thing
+        type: object
+        required: true
+        scope: ["$focus", "~reachable"]
+        requires: VisibleMixin
+      - name: draft
+        type: number
+        required: true
+  spend:
+    controller: /platform/idea/cmd/author/illustrate/IllustrateSpendController
+    description: "The image budget line: total, this month, by pen"
+    options:
+      since:
+        type: string
+        field: since
+        description: "Only what was drawn since this day, YYYY-MM-DD"
+examples:
+  - cmd: illustrate the bar
+    note: The bar's picture — who drew it, after whom, and why
+  - cmd: illustrate --set /stuff/idea/species
+    note: Every species, captioned
+  - cmd: illustrate pens
+    note: The pens images are drawn in
+  - cmd: illustrate commission pilot --count 2
+    note: Two drafts of Pilot, in his own pen (the Prime Minister's seat)
+  - cmd: illustrate approve pilot 2
+    note: Hang draft 2 — everyone sees it at once
+  - cmd: illustrate spend
+    note: What images have cost the state

@@ -42,6 +42,7 @@ import {
   EXITS,
   NOTEBOOK,
   PLAZA,
+  BANK,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -151,6 +152,12 @@ suite('standing — Make and Play: the soak drive', () => {
       const poster = uniqueHandle('sms-s2p');
       await fundedAccount(poster, 50, 'standing soak S2');
       const p = await Session.open(poster, { startLocation: PLAZA });
+      // A fresh character has no account since the money sweep (!887); a job
+      // pays into one, so the worker opens it AT the testbed bank first, as the
+      // blocking drive does (`bank open` needs the bank, or its app) (#362).
+      const atBank = await Session.open(handle, { startLocation: BANK });
+      expect(await said(atBank, 'bank open')).toMatch(/account/i);
+      atBank.close();
       const s = await Session.open(handle, { startLocation: PLAZA });
       open.push(p, s);
       for (const kept of [true, false]) {
@@ -227,6 +234,11 @@ suite('standing — Make and Play: the soak drive', () => {
     await sleep(11 * MINUTE);
     const book1 = await said(pm, 'standing pledges');
     expect(book1, `${book0}\n→\n${book1}`).toMatch(/moderation/);
+    // A hold's pledge settles on the holder's `standing --ledger` (or
+    // `standing pledges`, or the week's close), not on bare `standing` (!890
+    // W3-3/D14), so the holder reads the ledger first (#362). Whether bare
+    // `standing` should settle too is the owner's call.
+    await said(constable, 'standing --ledger');
     const make1 = units(await said(constable, 'standing'), 'Make');
     expect(make1, 'the pledge minted at the next read').toBe(make0 + 20);
     await constable.cmd('job quit constabulary').catch(() => undefined);

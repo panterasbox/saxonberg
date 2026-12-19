@@ -7,7 +7,6 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/trollius.png
   binomial: Homo trollius
   commonNames: ["troll"]
   # ── Size (species W2). ⭐ The simplest way to show mass matters: girth

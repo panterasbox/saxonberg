@@ -25,6 +25,7 @@ import { CmsRoutes } from '../backend/CmsRoutes';
 import { GitRoutes } from '../backend/GitRoutes';
 import { StudioRoutes } from '../backend/StudioRoutes';
 import { HelpRoutes } from '../backend/HelpRoutes';
+import { IllustrationRoutes } from '../backend/IllustrationRoutes';
 import { EmoteRoutes } from '../backend/EmoteRoutes';
 import { PressRoutes } from '../backend/PressRoutes';
 import { FrontRoutes } from '../backend/FrontRoutes';
@@ -301,6 +302,9 @@ export class Server {
     // Read-only; same auth/ordering constraints as the CMS routes.
     HelpRoutes.setup(this.app);
     EmoteRoutes.setup(this.app);
+    // Images (images plan D7, D13): a placeholder draft's stand-in and an
+    // image's line — public reads, before the SPA fallback.
+    IllustrationRoutes.setup(this.app);
 
     // Release (news-ticker) REST archive — the client card's "load older"
     // transport. Read-only; same auth/ordering constraints as the routes

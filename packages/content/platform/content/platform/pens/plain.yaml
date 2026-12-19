@@ -1,0 +1,23 @@
+# ⭐ The engine's default pen (image-provenance-slate § 13; the owner:
+# "really really vanilla defaults"): original — no author named or
+# described. A copy of the game that ships no other pen draws everything
+# this way. ⚠ The statement is a DRAFT for the owner (images plan G6).
+name: plain
+grade: original
+style: >-
+  A plain, clear, naturalistic illustration in even daylight, true colors,
+  no stylization.
+framing: >-
+  One plate beside text: a place with no people and no legible lettering; a
+  portrait of one adult, full length.
+rules:
+  - Safe for work.
+model: gpt-image-2.6-sunburst
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: high
+statement: >-
+  The engine's default: what is there, plainly stated — a game with no
+  opinions still draws its world.
+draws: everything, unless its content names a pen
+defaultFor:
+  - under: /

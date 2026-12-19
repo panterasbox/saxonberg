@@ -1,0 +1,46 @@
+# An image's pen (images plan; image-provenance-slate §§ 1, 2, 13): how an
+# image is drawn — the style, the attribution grade and its author, the
+# framing and content rules, the model and its sizes, the statement of why,
+# and the subjects it is the default for. ⚠ Not `pen`: that kind is a pen
+# OUTSIDE the game (an account, a key, a bucket under `/ops`). The player's
+# word is still *pen* (`illustrate pens`).
+#
+# Shipped in-tree: any file under a directory named `pens` lands at its
+# content-relative path (`content/platform/pens/plain.yaml` →
+# `/platform/pens/plain`); the leaf is the pen's key, unique across every
+# pack (`--pen audubon`). Read whole by PenCatalogue — the list and the
+# default pen are synchronous reads.
+#
+# ⭐ The default pen is the longest match (plan D10): of every pen's
+# `defaultFor` entries whose `under` is a segment-wise prefix of the
+# subject's path and whose `kind` (location · agent · thing · idea) is
+# absent or the subject's, the longest `under` wins, a `kind` entry beating
+# a bare one at equal length. The platform's plain pen declares `under: /`.
+title: Image pen
+traits:
+  shipped: { in-tree: pens }
+  catalogued: { by: /platform/idea/catalogue/PenCatalogue, load: whole }
+  keyworded: { leaf: true, unique: true }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  # after · derived · school of · original
+  grade: { type: string, required: true }
+  # The author, movement or tradition; absent on an original pen.
+  author: { type: string }
+  # The style in words — sent when the author's name is refused, and for
+  # `school of` and `original`.
+  style: { type: string, required: true }
+  framing: { type: string }
+  rules: { type: list }
+  model: { type: string, required: true }
+  # { wide, tall, square } → <width>x<height>
+  sizes: { type: map, required: true }
+  quality: { type: string, required: true }
+  # Why this pen — the label's statement unless an entry or a commission
+  # states its own.
+  statement: { type: string }
+  # What it draws, as `illustrate pens` lists it.
+  draws: { type: string, required: true }
+  # [{ under: <path>, kind?: location | agent | thing | idea, statement? }]
+  defaultFor: { type: list }

@@ -139,7 +139,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 136 (master merge, money sweep): base 133, standing W13 +1, money-sweep +2
 // (test-only, auto-approved on both sides):
 // money-sweep (2026-12-16): +2, test-only — money-sweep.dirty and money-month.soak drive step 1 as a PLAYER at the launch world's Buttonwood (live saxonberg content, not a placeholder locality); the testbed has no menu counter.
-export const WIRE_CONTENT_CEILING = 136;
+// images W5 (2026-12-18): +1, test-only — `images.dirty` reads the bar's shipped label and draws Pilot (the
+// bar's own animal) in the bar's own pen: the reference venue's images are the build's subject, and the
+// scaffold has no illustrated place of its own.
+export const WIRE_CONTENT_CEILING = 137;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

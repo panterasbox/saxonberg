@@ -62,7 +62,8 @@ import {
 } from "../services/arrival";
 import { ShowTile, carrierLinkOf } from "./front/ShowTile";
 import type { FrontResponse } from "@saxonberg/types";
-import { SERVER_URL, WS_URL, mediaUrl } from "../config";
+import { SERVER_URL, WS_URL } from "../config";
+import { Illustration } from "./doc/Illustration";
 import { websocketClient } from "../services/websocket";
 import { useStore } from "../store/index";
 import { tokens } from "./ui";
@@ -462,7 +463,8 @@ export const StartScreen: React.FC = () => {
               {/* The seat holder's own mark (`player avatar`), read off their
                   Compact character — absent when they chose none. */}
               {masthead.avatar ? (
-                <MastheadAvatar src={mediaUrl(masthead.avatar)} alt="" data-testid="masthead-avatar" />
+                // A player's own mark has no record, so no line (images G7).
+                <Illustration img={MastheadAvatar} imageKey={masthead.avatar} testId="masthead-avatar" />
               ) : null}
             </IdentityMasthead>
           ) : null}

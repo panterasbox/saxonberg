@@ -40,6 +40,7 @@ import type { AccessToken, TokenScope } from '../mud/lib/identity/AccessToken';
 import { AccountLink } from '../mud/lib/identity/AccountLink';
 import type { LinkProvider } from '../mud/lib/identity/LinkProvider';
 import type { ConnectOptions } from './Application';
+import { ImageClient } from './ImageClient';
 
 /**
  * A stop on its way: whether it was planned (a countdown ran
@@ -107,6 +108,9 @@ export class Backend implements IBackend {
    */
   public initialize(application: Application): void {
     this.application = application;
+    // ⭐ Real or placeholder images, decided once (images plan D7) — and the
+    // provider key taken out of the environment before any game code runs.
+    ImageClient.configure(process.env);
   }
 
   /**

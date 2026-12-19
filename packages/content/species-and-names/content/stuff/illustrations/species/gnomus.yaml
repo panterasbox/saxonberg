@@ -1,0 +1,36 @@
+# The gnome plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: gnome
+key: species/gnomus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult gnome
+    description: A small, wiry figure barely waist-high, bright-eyed and quick-fingered,
+      with the restless, tinkering attention of someone forever halfway through
+      taking something apart to see how it works.
+    size: About 1.0 m tall.
+  marks:
+  - 'clothing: a bright tangerine bowling shirt; light denim rolled high at the
+    ankle; checkerboard canvas slip-on sneakers'
+  - 'backdrop: a cluttered brass-domed workshop-observatory with telescopes and
+    coiled pipes. ENGINE: little steam launches and a small dirigible putter overhead,
+    puffs of white steam, a blue sky'
+at: 1797076800000
+hangings:
+- at: 1797076800000

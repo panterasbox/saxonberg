@@ -103,7 +103,6 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.HolderSnapshots]: { verb: 'pass' },
   [Collections.LaborEvents]: { verb: 'refuse' },
   [Collections.LocationGraph]: { verb: 'pass' },
-  [Collections.MediaAssets]: { verb: 'refuse' },
   [Collections.ModerationEvents]: { verb: 'refuse' },
   [Collections.OfficeHolders]: { verb: 'refuse' },
   [Collections.PackInstalls]: { verb: 'refuse' },

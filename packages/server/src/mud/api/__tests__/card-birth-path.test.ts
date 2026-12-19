@@ -179,6 +179,10 @@ describe('a card is born on the server, or not at all', () => {
         'mud/lib/display/Display.ts:pushCard',
         'mud/platform/idea/api/PromptLogic.ts:pushCard',
         'mud/platform/idea/cmd/author/CmsController.ts:open',
+        // ⭐ images D14: `illustrate <thing>` opens the label's card,
+        // `illustrate --set <path>` the set's — two calls, two kinds.
+        'mud/platform/idea/cmd/author/illustrate/IllustrateController.ts:open',
+        'mud/platform/idea/cmd/author/illustrate/IllustrateController.ts:open',
         'mud/platform/idea/cmd/author/StudioController.ts:open',
         'mud/platform/idea/cmd/perception/LookController.ts:open',
         'mud/platform/idea/cmd/perception/LookController.ts:open',
@@ -253,6 +257,9 @@ describe('a card is born on the server, or not at all', () => {
         'cms',
         'git',
         'help',
+        // ⭐ An image's label and a set of them (images D14).
+        'illustration',
+        'illustration-set',
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
         'map',
         'news',
@@ -370,7 +377,8 @@ describe('a declared card is a reachable card', () => {
       if (rel === 'mud/api/card.ts') continue;
       const text = readFileSync(file, 'utf8');
       for (const m of text.matchAll(
-        /CardApi\.open\(\s*[A-Za-z0-9_.]+\s*,\s*['"]([a-z]+)['"]|\.pushCard\(\s*['"]([a-z]+)['"]/g,
+        // ⚠ `[a-z-]`: a card id may be hyphenated (`illustration-set`).
+        /CardApi\.open\(\s*[A-Za-z0-9_.]+\s*,\s*['"]([a-z-]+)['"]|\.pushCard\(\s*['"]([a-z-]+)['"]/g,
       )) {
         born.add((m[1] ?? m[2])!);
       }

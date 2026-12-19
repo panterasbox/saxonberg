@@ -25,18 +25,21 @@
 import { Refusal } from '../errors';
 
 /**
- * The five things a token may be allowed — a closed vocabulary the engine
+ * The six things a token may be allowed — a closed vocabulary the engine
  * defines. `read` and `run` are asked at the door; each write scope by the
- * write funnel of its tree (content rows, the document tree, code).
+ * write funnel of its tree (content rows, the document tree, code);
+ * `illustrate` by the commission and the approval (images D15), and only
+ * the Prime Minister's seat may issue it.
  */
-export const TOKEN_SCOPES = ['read', 'write:content', 'write:document', 'write:source', 'run'] as const;
+export const TOKEN_SCOPES = ['read', 'write:content', 'write:document', 'write:source', 'run', 'illustrate'] as const;
 
 /** One of {@link TOKEN_SCOPES}. */
 export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
 /**
  * The reason a token that lacks a scope is refused with — named for the
- * door (`read`, `run`) or for the tree a write scope writes (D5).
+ * door (`read`, `run`), for the tree a write scope writes (D5), or for the
+ * act (`illustrate`).
  */
 export const TOKEN_SCOPE_REFUSALS: Readonly<Record<TokenScope, string>> = {
   read: 'token-scope-read',
@@ -44,6 +47,7 @@ export const TOKEN_SCOPE_REFUSALS: Readonly<Record<TokenScope, string>> = {
   'write:content': 'token-scope-content',
   'write:document': 'token-scope-documents',
   'write:source': 'token-scope-code',
+  illustrate: 'token-scope-illustrate',
 };
 
 /**

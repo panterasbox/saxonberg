@@ -61,6 +61,9 @@
  *  14. No row authors the RETIRED `container:` key (2026-10-15) — where
  *      a thing is is runtime state; a place, a seat or a producer's
  *      stock line names where it goes.
+ *  20. No row authors the RETIRED `illustration:` key (images, 2026-12-17)
+ *      — what hangs on a node is an `illustration` document that depicts
+ *      it, shipped under a pack's `illustrations/` or filed by the engine.
  *  15. ⭐ **Only containers and bodies keep** (persistence-model N19): a
  *      class a row names that composes `PersistableMixin` composes
  *      `ContainerMixin` too, or is a body on the roster below (a ship). A
@@ -608,6 +611,18 @@ function main(): void {
           `name it as a line on the producer's stock (stockLines:)`,
       });
     }
+    // 20 — the RETIRED `illustration:` key (images W1, 2026-12-17). The
+    // row carries nothing about its picture: an image is a document that
+    // depicts the node, and what hangs is its latest hanging (plan D2).
+    if (data && typeof data === 'object' && 'illustration' in (data as object)) {
+      findings.push({
+        invariant: 20,
+        file,
+        detail:
+          `authors retired \`illustration:\` — ship an \`illustration\` ` +
+          `document that depicts this row (a pack's illustrations/ directory)`,
+      });
+    }
     // 9 — a curated blueprint's `classPath` must resolve, exactly as a
     // template's `class` must. Blueprints carry no `class:`, so every
     // check above skipped them — and three shipped rows (coin,
@@ -796,6 +811,7 @@ function main(): void {
     16: 'a behaviors list names one entry key twice (the key is `as`, else the brain)',
     17: 'content names an ABSTRACT row to mint (a designation entry, a seat kit, a stock line, a roster assignee)',
     18: 'an abstract row is not named for what its own header calls it (the naming rule)',
+    20: 'retired `illustration:` key (images, 2026-12-17) — an image is an `illustration` document that depicts the row',
     19: 'a second coin row, or a coin row stating quantity/currency (money-sweep D6: coin is issued, never authored)',
   };
   console.warn(

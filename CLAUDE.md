@@ -160,7 +160,7 @@ behavior. Read the relevant doc before editing in its area.
   - [messaging.md](./docs/subsystems/messaging.md) — MML, Scene composer, sensor routing, Vocal/Aether/Soul capability split
   - [message-rendering.md](./docs/subsystems/message-rendering.md) — server MML → client renderer, theme/overlay cascade, font-by-register
   - [presentation.md](./docs/subsystems/presentation.md) — what a thing is CALLED and which form a sentence needs: the `NounPhrase` (stem · register · count, built through `GrammarApi`), the seven late-bound forms (`bare · handle · acquainted · concise · presence · distinguishing · formal`), ⭐ `bare`/`handle` consult no perception gate — disguise is perceptual, anonymity declarative — the handle chain (authored keyword → job → *someone*; no species on a channel), and chat anonymity
-  - [media.md](./docs/subsystems/media.md) — `Visible.illustration` → `mediaUrl()`; MediaAsset provenance; image-generation pipeline
+  - [media.md](./docs/subsystems/media.md) — images: pens as rows, every image an `illustration` document with a public label, `illustrate` (commission · approve · spend, the PM's seat), placeholders off prod, the MCP tool
   - [topics.md](./docs/subsystems/topics.md) — the 7 closed roots (subject matter only; facets carry the rest), TopicCatalogue, three-tier resolution, the build/runtime/install/boot totality gate
   - [emotes.md](./docs/subsystems/emotes.md) — SoulMixin (emotes only), Emote Document + EmoteGrammar, SoulCatalogue, the sigil decides (`;word` catalog, `:text` free-form, a bare word never an emote)
   - [reactions.md](./docs/subsystems/reactions.md) — act-scoped emote aggregation, fixed-cadence flush, the `react` verb

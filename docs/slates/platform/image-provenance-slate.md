@@ -1,5 +1,6 @@
 # The label — every image's provenance, shown (2026-12-12)
 
+> **Maturity:** designed · 2026-12-17 — requirements: [images-requirements](../../requirements/images-requirements.md)
 > **Status:** DECIDED in shape — the owner, 2026-12-12: *"this is great and I absolutely want this shit for alpha"*.
 > Supersedes the *one house style* in [media.md](../../subsystems/media.md) § Generation (2026-12-11). Built for the alpha —
 > [go-live-slate](./go-live-slate.md) § *The build queue*.
@@ -248,8 +249,9 @@ Outbound clients already live in `backend/` (`TwitchClient`, `KickClient`, `Yout
 | **`backend/ImageClient.ts`** | a backend client | the provider call; ⭐ **the provider key lives in backend config (SSM)**, out of reach of the mudlib and `eval` |
 | **`backend/MediaStore.ts`** | the archive's pattern | writes the bucket with media-only credentials |
 
-⚠ The two backend clients reach the mudlib by **injected dependencies** — a recognized category of sanctioned exception, which
-CLAUDE.md requires the owner to sign off; the build asks and records it.
+⭐ **No exception needed** (2026-12-17): a logic singleton may import `backend/` (CLAUDE.md § Go Through the API Layer — only `api/**`
+and `platform/idea/api/**` import outside `src/mud/`), exactly as `ArchiveLogic` imports `ArchiveStore` and `KeyShares`. The key stays
+in the backend client.
 
 ### The lifecycle — a job with a record, never blocking an act
 
@@ -306,6 +308,19 @@ In the CMS's card model (`cms`, `git`, `studio` are cards, each opened by its ow
 this image stuff. all the different wizards and object creators and stuff can wait till beta."* The explorer and Monaco ship; the
 illustration card and the set are 5a's; the per-type editors, the object creators and the wizards are **beta** (cms-slate). Until 5a
 ships, review stays on hand-built pages — a stand-in, not the tool.
+
+## 13. ⭐ Plain by default; every style is content (2026-12-17) **[DECIDED — the owner]**
+
+The owner: *"I'd rather have really really vanilla defaults … and then ship the bar/lounge with the art deco styles … market
+street and eternal city are supposed to stay, not non-descript but just very plainly stated and should have illustrations to
+match. and saxonberg needs its own style to match its architecture."*
+
+- **The engine's default pen is plain** — *original*: a clear, naturalistic illustration, even daylight, true colors, no
+  stylization. Supersedes § 1's sense of a house default.
+- **Packs choose**: the lounge and Dave's Bar → the two Deco pens; **Saxonberg → Beaux-Arts rendering** (the ink-and-wash
+  presentation drawings the Capitol and the Mall were designed in); Market Street and the Eternal City → the plain pen.
+- **The kinds keep their pens, as content** (owner: *"keep them, as content"*): the Deco portrait set for the peoples,
+  Audubon for animal species, the Encyclopédie for things.
 
 ## Altitude
 

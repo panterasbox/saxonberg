@@ -5,8 +5,11 @@ A small program an agent (Claude Code) runs on your own machine. It holds an
 doors every client uses: the CMS's web API and a real game connection. When it
 starts it logs your character in; when it exits, your character leaves.
 
-Five tools: `tree`, `read`, `write`, `diagnostics`, `run`. A tool names a tree —
-`code`, `content` or `documents` — and a path within it.
+Six tools: `tree`, `read`, `write`, `diagnostics`, `run`, and `illustrate` (the
+game's images: a label, the set, the pens, the spend, and — with the
+`illustrate` scope, which only the Prime Minister's seat may issue — commission
+and approve). A file tool names a tree — `code`, `content` or `documents` — and
+a path within it.
 
 ## Setup (Claude Code)
 
@@ -26,7 +29,7 @@ path; from `packages/mcp` it is `node --import tsx src/main.ts`.)
 ## In this package
 
 - `src/main.ts` — wiring and shutdown.
-- `src/Tools.ts` — the five tools, and `run`'s question and long-act handling.
+- `src/Tools.ts` — the six tools (`illustrate` over the images routes), and `run`'s question and long-act handling.
 - `src/Rest.ts` — the CMS client (the bearer header, the tree → backend map).
 - `src/Prose.ts` — the program's words: *Saved; live.* · *Not saved:* · *Refused:*.
 - `src/GameConnection.ts` — the socket and its envelopes; exported as

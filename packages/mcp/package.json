@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The game MCP — a stdio MCP server an agent runs on its own machine: five tools over an access token's two doors (the CMS's web API and a game connection).",
+  "description": "The game MCP — a stdio MCP server an agent runs on its own machine: six tools over an access token's two doors (the CMS's web API and a game connection).",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p ."

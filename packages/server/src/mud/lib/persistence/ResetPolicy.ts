@@ -176,12 +176,6 @@ export const RESET_DISPOSITIONS: Readonly<
       'being droppable, not for being dropped nightly: there is nothing ' +
       'to gain and a window of blindness to lose.',
   },
-  [Collections.MediaAssets]: {
-    verb: 'keep',
-    because:
-      'generated illustration provenance — written by an offline CLI, not ' +
-      'reachable from play, and expensive to regenerate',
-  },
   [Collections.ModerationEvents]: {
     verb: 'keep',
     because:

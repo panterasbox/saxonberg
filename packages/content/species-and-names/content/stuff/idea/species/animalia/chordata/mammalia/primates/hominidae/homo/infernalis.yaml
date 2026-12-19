@@ -3,7 +3,6 @@
 # profile that leans low-light. Modestly long-lived (~120 years).
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/infernalis.png
   binomial: Homo infernalis
   commonNames: ["tiefling"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
