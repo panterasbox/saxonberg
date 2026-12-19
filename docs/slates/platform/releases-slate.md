@@ -86,7 +86,7 @@ When a change cannot hot-reload it needs a restart, so the game owes, before the
 
 ## Reuse ledger for the plan (live ops, 2026-12-16)
 
-From the [live-ops requirements](../../requirements/live-ops-requirements.md). Every concept the build needs, and what
+From the live-ops requirements (retired with !904; their rulings live on in [live-ops.md](../../subsystems/live-ops.md)). Every concept the build needs, and what
 already does it — the plan accounts for each row.
 
 | concept | already does it | reuse or new |
@@ -178,9 +178,8 @@ would attach:
 18. **A row with no live instance cannot be edited live**: the CMS's content write asks the title of the row's one
     live instance (`findByTemplatePath`). Found by the packs drive; not fixed.
 19. **The first deploy is by hand**, on the owner's word (deployment.md § Runbook — the first deploy of live-ops).
-20. **The version's name** (owner): the version line says *Saxonberg 2026.51 · alpha* (the platform); whether a
-    deployment's version — and the three lines that name the world (*Saxonberg is rebooting*, *taking longer than
-    usual*, *A newer Saxonberg is ready*) — should carry its game's name (`game.name`, *Pantera's Box*) is parked.
+20. **The version's name — decided** (owner, 2026-12-18): the version line and the three reboot lines say **Saxonberg**,
+    the platform, not the game's `game.name`.
 21. **The soak drive's step 1 needs the box's ledger.** *A week of `apply` rows against `git log --first-parent`, none
     missing and none twice* can only be read from the live box's `update_events`, a week after the first deploy. The
     soak lane has no box access today: whether it reads the ledger through the box's own `.env` (as
