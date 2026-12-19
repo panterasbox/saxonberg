@@ -255,7 +255,7 @@ Derived from identity, never stored:
 
 | level | who |
 |---|---|
-| 3 | may mutate the `/wiki` **root** zone (its `'owner'` role — the `wiki-editors` moderators) |
+| 3 | may mutate the `/wiki` **root** zone (whoever holds the pen at `/platform/groups/wiki-editors` — the moderators; paths D5 retired the `'owner'` role) |
 | 2 | may mutate the namespace zone (its `'owner'` role) |
 | 1 | may edit in the namespace — **or is simply a player** |
 | 0 | a guest, and an unresolved principal |
@@ -616,8 +616,10 @@ by the shipped `Zone.lookupField` inheritance walk:
 so a page tightens and never loosens. Narrowing a namespace is **one
 seed field**, no code.
 
-Ownership is a `parcels` row over `/wiki`, held by **one** managed
-group, `wiki-editors`; moderators are its `'owner'`-role members. A
+Ownership is a `parcels` row over `/wiki`, held by **one** group, kept
+at `/platform/groups/wiki-editors` (a group's ref is its path — paths D5);
+its members are the editors and its moderators are whoever holds the pen
+at the group's own path (there is no owner role). A
 second group would need `GroupApi.isMember` in a controller (which the
 antipatterns table forbids) and would invent a distinction the substrate
 already draws.

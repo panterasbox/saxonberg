@@ -577,8 +577,10 @@ its default.
 - **`setReaders(path, change)`** — `{ mode?, allow?, deny?, inherit? }`.
   Only the holder: a home's member (nobody else, for a home); an
   organization's proprietor (the nearest ancestor that is an
-  organization's own path); a group's owner or admins; a player who holds
-  the title. No wizard leg, no leg for the `/home` root's holder. Refusals:
+  organization's own path); an office's holder; for a group-held path,
+  whoever holds the pen at the **group's** own path (paths D5 — the owner
+  role is retired; never the roll's own members, nor its admins); a player
+  who holds the title. No wizard leg, no leg for the `/home` root's holder. Refusals:
   `title-not-held` (also `/` and a holder that cannot be found),
   `readers-already-public`, `readers-nobody-named`. A folder's first
   setting starts from what it followed, then the change applies; `inherit`

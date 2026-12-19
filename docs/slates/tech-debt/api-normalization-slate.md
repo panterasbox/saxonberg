@@ -22,6 +22,9 @@
 > broad-thin member-list read (open Q1)
 > **Size:** ⚠ **a build, not a tail** — Part 6 found a five-Api merge and
 > a metric correction; this is no longer opportunistic
+> ✅ **§ *The path audit* is BUILT** — every candidate (1 by the floor build; 2–8, *Office holders by path* and *The small
+> ones* by the paths build, MR !905, 2026-12-18). That section is design history now; the Api-normalization parts above it
+> are untouched by it.
 
 **Captured 2026-09-02**, immediately after the **Api OO sweep** landed
 (waves A–G). A preliminary two-axis pass over every `api/*.ts` to find
@@ -689,6 +692,15 @@ the sky are the biggest non-government payoffs; the rest ride the builds that to
 
 # The path audit — which stored things should be path-addressed (2026-12-12)
 
+> ✅ **BUILT** — candidate 1 by the floor build (2026-12-14); candidates 2–8, *Office holders by path* and *The small ones*
+> by the paths build (MR !905, 2026-12-18): groups, cases, votes, gigs and hires are kept documents at their owner's path
+> ([document-store.md § The kept transport](../../subsystems/document-store.md)); `office_holders` keys on the office's
+> path and offices live under any body ([governance.md](../../subsystems/governance.md)); a legal parameter is read at a
+> locality ([app-settings.md](../../subsystems/app-settings.md)); a wiki page answers at its path; descriptor banks are a
+> kind and the blueprints cache is gone. Five collections retired (`groups`, `hires`, `court_cases`, `votes`,
+> `descriptor_banks`; `blueprints` deleted). **Left from the audit:** `office_holders` itself as a document kind
+> (→ [document-store-tiering-slate](./document-store-tiering-slate.md)); a home's CLI handle (identity).
+
 The owner: *"We've been banging out a lot of new kinds of information systems — lots of new things that are path-addressed:
 forums, governments … it's a general pattern now, and one we're using for most new things we're onboarding. People even
 have a use for their home directory now … I just wanna look at all our shipped systems through the same lens: should
@@ -734,7 +746,8 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
 3. ⭐ **Court cases** — ✅ *designed 2026-12-12: [courts-slate](../society/courts-slate.md) § *Courts by path*.* (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
 4. **Office holders** — ✅ *designed 2026-12-12: § *Office holders by path*, below;* the floor build (merged 2026-12-14) did the
-   bodies' elected seats (the Guild Master) — **the Compact's Speakers and offices under any body are still to do**. (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
+   bodies' elected seats (the Guild Master); ✅ **the paths build did the rest** (the Speakers as kept seats, offices under
+   any body, holders by the office's path). (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
    half (§ *The handle audit*, finding 1).
 5. ⭐⭐ **Settings, by path, inherited** — ✅ *designed 2026-12-12, legal parameters only:
    [legal-code-slate](../society/legal-code-slate.md) § *Settings by path*.* (`app_settings`, one flat knob board) — the prison slate already ruled the custody

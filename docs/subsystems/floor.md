@@ -127,6 +127,7 @@ B Street and the members' room name it by title, and the path survived the move.
 |---|---|
 | houses | one — `members`, `roll: { group: /guild/moderators/members }` (paths D7: the roll IS the group, kept by the guild's pen; admission through the ad adds to it), by heads; its name the body's (*The Moderators' Guild*). ⭐ A body counts only a group kept under its own path (P29) |
 | seat | `{ title: Guild Master, name: Guild Master of the Moderators' Guild }` — kept by the body: its holder is the latest `seated` event of its elections |
+| offices | `<body>/offices/<key>` — the Guild Clerk (`/guild/moderators/offices/clerk`, charter 1.8 DRAFT), appointed by the Guild Master's seat (`office assign <who> clerk --in moderators`), held by any of a player's characters (no polity over `/guild`); while the Guild Master's seat is vacant the Clerk waits — the Prime Minister's fallback is `/compact`'s alone (paths D10, D22) |
 | passes | 1 — no executive, no veto: the count's certification enacts (`1 passed — enacted.`, `Passed by the Moderators' Guild, ‹date›; enacted.`) |
 | attests | the Clerk of the Courts |
 | laws | `/guild/moderators/rules` |
@@ -186,7 +187,8 @@ W2) sit under the organization's path — a `content` reset, no migration.
   wipe it starts again at 1).
 - **A second puts a version on the floor** and opens its vote (D6):
   public, counted by standing, its electorate the Compact characters,
-  `about: floor:bill:<n>:<version>`. Refused for any character of the
+  kept as a `vote` document at `<bill>/votes/<version>` (paths G4; the
+  `about` string is gone — [votes.md](./votes.md)). Refused for any character of the
   author's own account, and for a member with no standing of any kind
   (D17 — the requirements' guard against alts). A second is not support.
 - **Filing, seconding and holding a position are Compact acts** (D66):
@@ -404,7 +406,9 @@ is with the PM is recorded and changes nothing.
 document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
 (D87 — the folder is the house's stock: `capital`, `labor`,
 `consumer`), made by the first act that needs one (`stand`, `close`,
-`keep`). Its events: `stood { subject, statement }`, `withdrew`,
+`keep`). Its votes lie under it (paths D26): the closing count at
+`<election>/closing` (then `closing-<k>` when reopened), the ranked vote at
+`<election>/vote` (then `vote-<k>` for a runoff). Its events: `stood { subject, statement }`, `withdrew`,
 `closing-opened { vote }`, `crossed`, `voided`, `closed`, `vote-opened` /
 `runoff-opened { vote, closesAtS, candidates }`, `counted { winner | tied
 }`, `reopened { why }`, `seated`, `attested { by }`.
@@ -430,10 +434,15 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
    or published**: `election <house>` prints each round as shares of the
    weight behind the candidates in it, and the rankings as `1. Wren, 2.
    Ash`, ballots joined by `; `.
-5. **Seated** (D27, D86): the winner is seated by
-   `CompactApi.seatElected(seat, playerId, bodyPath, electedBy)` (gated to
-   `FloorLogic`), which checks the Compact character, writes the seat, and
-   announces it through the one emitter of `Events.OfficeChanged` — the
+5. **Seated** (D27, D86; paths D9): the winner is seated by
+   `CompactApi.seatElected(bodyPath, houseKey, playerId, electedBy,
+   seatTitle, seatName)` (gated to `FloorLogic`), which asks the polity
+   check over the body's path (the Compact character, under `/compact`),
+   then the floor writes the `seated` event — ⭐ **the seat is KEPT by the
+   body**: the Speaker's holder is the latest seating in the house's
+   election record, never an `office_holders` row (the Speaker office row
+   stays, the law creates it, and the registry reads its holder from this
+   seat) — and announces it through the one emitter of `Events.OfficeChanged` — the
    crawl's elected line, *The Capital House elected Wren as its Speaker.*
    A tie opens a **runoff** among the tied for another window.
    ⭐⭐ **An office seat only in the body its office names** (audit #1,
@@ -607,8 +616,9 @@ basis* (the house's total weight) have one value each and are code.
 | piece | collection | the nightly reset |
 |---|---|---|
 | a bill, an election, a bill's subject | `documents` | **wiped** — each carries `wipedWithAccounts: true`, and `documents` is `wipe-except { data.wipedWithAccounts: null }` |
-| a floor vote and each of its ballots | `votes`, `ballots` | **wiped** — the same marker; both collections `wipe-except { wipedWithAccounts: null }` |
-| a seat | `office_holders` | wiped (a fresh vacancy opens fresh nominations) |
+| a floor vote | `documents` (a `vote` document under the bill or election, paths W7) | **wiped** — the same marker |
+| each of its ballots | `ballots` (keyed by the vote's path) | **wiped** — `wipe-except { wipedWithAccounts: null }` |
+| a seat | the election's own record (a kept seat, paths D9) | wiped with the election (a fresh vacancy opens fresh nominations) |
 | a body's delegation record | `documents` | **wiped** — `wipedWithAccounts: true`; a row whose account is off the roll counts nothing |
 | an enacted law; a draft in a home | `documents` | kept (no marker) |
 | staged standing (a test world) | memory | lost at a restart |
@@ -726,3 +736,11 @@ an open screen at the next floor write or a re-opened page.
   `bill recuse` and liquid delegation (`bill delegate`, `--clear`, `bill
   delegates`); the veto's second rule; the count lines. The consumer
   grant's `consumer_events` is gone (Play is ledger lines).
+- **The paths build (2026-12, `caf50648df..cf9ad4621c`, MR !905)** — the
+  books moved onto the kept transport (`fileKept`; `fileInBody` retired,
+  W2); a body's roll may be a group kept under its own path (the guild's
+  `members`, W3); every house seat is kept by the body's election record
+  and `seatElected` takes the body and house (D9); a body has offices at
+  `<body>/offices/<key>` (D10); a bill's vote is a document at
+  `<bill>/votes/<version>`, an election's at `vote`/`closing` under it
+  (G4, D26 — the `votes` collection retired, W7).

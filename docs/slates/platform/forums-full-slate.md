@@ -192,6 +192,9 @@ measured reach), the appeal (the courts), the tier (law the floor can change).
 
 ## 6. ⭐⭐ Subjects by path (2026-12-12) **[DECIDED — the owner: *"both, /forum works, write it up"*]**
 
+> ✅ **Built** by the floor build (2026-12-14); item 7's *groups by path* followed in the paths build (MR !905) — an
+> audience names a group by its path.
+
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 1).
 **What ships** ([forums.md](../../subsystems/forums.md) § The Subject layer): a subject's `title` is **flat-global and
 unique** for a venue, `board/thread` for a promoted topic; its mutation gate is `owner` — **the creator's player id**,
@@ -219,6 +222,13 @@ forever; its audience is a `groupRef` (curated · bound · open); one catalogue 
    shape. ⚠ It must land **before the wipe is turned off for launch**.
 
 ## 7. ⭐⭐ Votes by path — a vote lives under what it is about (2026-12-12) **[DECIDED — the owner: *"yes, write it up"*]**
+
+> ✅ **Built** by the paths build (W7, MR !905, 2026-12-18) — items 1, 3, 4, 5, 6, 7: a vote is a `vote` document under
+> what asked it (a bill's at `<bill>/votes/<version>`, an election's `vote`/`closing` under it, a jury's at `<case>/jury`,
+> the show's polls at `/compact/executive/show/polls/<n>`), numbered per parent, its electorate declared; ballots stay in
+> `ballots`, keyed by the vote's path and never addressable; `votes` retired ([votes.md](../../subsystems/votes.md)).
+> **Left:** item 2's *anyone free to ask* under a subject — `poll ask` asks only under the show, by its pen (paths D28);
+> polls under any subject wait for the subject's own rules.
 
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 6).
 **What ships** ([votes.md](../../subsystems/votes.md)): one substrate (a question, 2–6 answers, one vote per account,

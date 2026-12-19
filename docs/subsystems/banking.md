@@ -436,7 +436,11 @@ A price shown must be the amount that will be taken, so three reads answer
   half-fail. A **seller-collected** `tax` leg seller → treasury at
   the authored rate (`banking.salesTaxRate`, a Tier C dial the Minister of
   Finance sets with `treasury set`, on the record — app-settings.md
-  § The tiers), so the tax shows in
+  § The tiers) **in force where the sale is made**: read with
+  `AppApi.settingAt` at the locality covering the venue, so a locality's own
+  `local-law` value (Market Street's) wins over the realm's within the
+  Schedule's range (paths W9 — app-settings.md § A legal parameter read at
+  a place; `treasury set … --at <place>`), so the tax shows in
   the *seller's* P&L (a `tax` line) and the treasury merely accumulates (no
   appropriation path). (The general payer-side remittance-split seam from
   Phase 3 stays for tips/fees.) The **general store's consignment sale**

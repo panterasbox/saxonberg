@@ -1,7 +1,8 @@
 # Executive slate — the log, the levers, the civil service, and the reports
 
 > **Status: PARTIAL** — the branch is *running*: five offices with founder
-> default, `/compact/executive` holding the platform roots, the
+> default, the Office of the Prime Minister (`/compact/executive/organization/prime-minister`
+> since the paths build; `/compact/executive` is the branch's folder) holding the platform roots, the
 > operator-axis verbs (`reserve`, `office`, `config`, `pack`, `eval`,
 > `reload`, `wizard`, `cms`, `git`), AppSettings, the diagnostics store,
 > pack status, the reconcile, and the whole build cycle (requirements →
@@ -396,6 +397,13 @@ The owner: *"we'll have to deal with later after everything is figured out but p
 verbs with a buncha subcommands."*
 
 # Part 9 — The Ministry of Engineering **[DECIDED 2026-12-17 — the owner, except where marked]**
+
+> ✅ **Built** by the paths build (W6, W6b, MR !905, 2026-12-18): the Minister of Engineering's office row (S.9) and the
+> Ministry at `/compact/executive/organization/engineering` (not `/compact/executive/engineering` — the six moved under
+> `/compact/executive/organization/` with it, the legislature's pattern), the platform manifest's claims over `/lib` and
+> `/api` held by it, its title read loading the organization on use, and the maintainer roll at `/ops/maintainers`.
+> **Left:** ruling 4's archwizard derivation for the Minister's seat (held back by the owner); ruling 8's subdivision;
+> the delegation ladder past alpha.
 
 > **Owner, 2026-12-17:** *"right now I've been building every line of code and content under my
 > authority as PM, but really we want a committee of people responsible for maintaining /lib/ and

@@ -547,6 +547,10 @@ Don't read an identity's bucket to mean every instance of a row — use findAllB
 
 Don't make a PersistableMixin Stuff whose only job is to hold a list — records are document kinds unless one of the four tests holds. — caught at **review** · judgment · [the entry](./antipatterns/persistence.md#-a-stuff-whose-only-job-is-to-hold-a-record--records-are-documents)
 
+### A record in a collection of its own, numbered by a realm-wide counter, its owner a stored field
+
+Don't give a record that has an owner its own collection, counter and owner field — file it as a kept document at its owner's path (`DocumentApi.fileKept`), numbered per folder, owned by the path's pen. — caught at **review** · judgment · [the entry](./antipatterns/persistence.md#a-record-in-a-collection-of-its-own-numbered-by-a-realm-wide-counter-its-owner-a-stored-field)
+
 ### A feature-specific persistence path for a character's state
 
 Don't give one feature its own record, register or carrier object for state that belongs to the character. It rides the body's snapshot and crosses bodies by a fork slice. A game rule about who may use it is a check where it is presented, not an object layout. — caught at **review** · judgment · [the entry](./antipatterns/persistence.md#a-feature-specific-persistence-path-for-a-characters-state)

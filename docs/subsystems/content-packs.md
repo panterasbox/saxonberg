@@ -1089,7 +1089,7 @@ them; the installer provisions them, adopt-by-name throughout.
   its estate). **There is no implicit root claim**: every claim is an
   explicit entry — the platform's own extents are nine explicit lines
   (`/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`,
-  `/home`, `/world`, and `/wiki` for `wiki-editors`), and two packs may
+  `/home`, `/world`, and `/wiki` for `{ group: /platform/groups/wiki-editors }`), and two packs may
   name the same extent for the same holder (until wave 4b `world-seed`
   and `panterasbox-lounge` both claimed `/world/lounge` for `lounge`: the
   second is `kept`).

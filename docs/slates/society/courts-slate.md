@@ -510,6 +510,13 @@ by the legislature."*
 
 ## ⭐⭐ Courts by path — a court is a document, its cases under it (2026-12-12) **[DECIDED — the owner: *"yes, write it up"*]**
 
+> ✅ **Built in part** by the paths build (W7, MR !905, 2026-12-18): items 1 (the Compact's court, a `court` document at
+> `/compact/court`), 4 (cases at `<court>/cases/<n>`, numbered per court; `court_cases` retired), 6 (the jury's poll at
+> `<case>/jury`), 7 (`court … --in <court>`) and 9 — and a case's readers are the court's holder and the accused
+> ([court.md](../../subsystems/court.md)). **Left:** a second court (a guild's — rows, once a body establishes one); item 3,
+> a court declaring its shape as data (who judges, the pool as a group — the jury keeps `account`); item 5, jurisdiction
+> following who acted (only the Constabulary's acts file today); appeals as nesting; item 8, a clerk per court.
+
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 3) and
 the handle audit (finding 2 — courts at a body's path). What ships ([court.md](../../subsystems/court.md)): one realm-wide
 court; `court_cases` one row per case, each about **one moderation act**, at most one case per entry; the judge is the jury

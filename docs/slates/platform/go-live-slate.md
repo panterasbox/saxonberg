@@ -601,15 +601,15 @@ sure this is on our alpha roadmap"*; [api-normalization-slate](../tech-debt/api-
 | candidate | rides | state |
 |---|---|---|
 | forum subjects, boards and channels | the floor | ✅ **built** (merged 2026-12-14) |
-| office holders — the Compact's Speakers; offices under any body | right after the floor | half built (the floor did a body's elected seat) |
-| settings by path — legal parameters | **#7** | to build |
-| votes under what asked them | **#8** | to build |
-| the wiki by path, guild namespaces | **#8** | to build |
-| groups by path | **#8** | to build |
-| court cases under the court's path | **#10** | to build |
-| gigs under their board | **#4** | to build |
-| hires under their organization | **#3** | to build |
-| descriptor banks as a document kind · the blueprints cache deleted | right after the floor | to build |
+| office holders — the Compact's Speakers; offices under any body | the paths build | ✅ **built** (MR !905) |
+| settings by path — legal parameters | the paths build | ✅ **built** (MR !905; a locality's own enactment left) |
+| votes under what asked them | the paths build | ✅ **built** (MR !905) |
+| the wiki by path, guild namespaces | the paths build | ✅ **built** (MR !905) |
+| groups by path | the paths build | ✅ **built** (MR !905) |
+| court cases under the court's path | the paths build | ✅ **built** (MR !905) |
+| gigs under their board | the paths build | ✅ **built** (MR !905) |
+| hires under their organization | the paths build | ✅ **built** (MR !905) |
+| descriptor banks as a document kind · the blueprints cache deleted | the paths build | ✅ **built** (MR !905) |
 
 **Right after the floor merges (small):** **office holders by path** — the Compact's Speakers onto its body as the Guild Master
 did, offices under any body (§ *The path audit* — *Office holders by path*; the half the floor left out of scope) · the small

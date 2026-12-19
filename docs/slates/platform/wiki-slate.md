@@ -272,6 +272,11 @@ a writer).*
 
 ## ⭐⭐ The wiki by path, and guild namespaces (2026-12-12) **[DECIDED — the owner: *"yes allow guild namespaces, write it up"*]**
 
+> ✅ **Built** by the paths build (W10, MR !905, 2026-12-18): a page answers at `/wiki/<ns>/<slug>` through one parser,
+> an alias read says it redirected, the wiki keeps its own store, and the saxonberg pack holds `/wiki/moderators-guild`
+> for the guild's roll with the handbook as its first page; the CMS lists the wiki read-only
+> ([wiki.md](../../subsystems/wiki.md)). **Left:** writing a wiki page from the CMS (G8 — read-only for now).
+
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 7).
 **What ships** ([wiki.md](../../subsystems/wiki.md) § Permissions, § The page model): a namespace is already a zone at
 `/wiki/<namespace>` under a `/wiki` root (*page data is deliberately not a Stuff, so the namespace tree supplies the

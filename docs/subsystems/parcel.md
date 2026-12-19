@@ -538,7 +538,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   outside the game, read only by their seat — [access.md § `/ops`](./access.md)),
   with `/ops/archive/share-archivist` for the organization `/compact/executive/organization/archive`,
   whose appointing authority is the Archivist's office; and `/wiki` for
-  the `wiki-editors` group.
+  the group `/platform/groups/wiki-editors`.
 - **`panterasbox-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`
   group.
 - **`world-seed`** (transitional) — `/world/lounge` again for `lounge`

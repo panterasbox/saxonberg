@@ -1,8 +1,11 @@
 # Groups by path — a managed group is a document under whoever it belongs to
 
-> **Status: DESIGNED** (2026-12-12, with the owner — *"write it up"*) · UNBUILT.
-> **Left:** requirements and a build — the group document at a path, ownership as the path's title, the ref as the path,
-> roster readers as the path's readers, packs ensuring by path.
+> **Status: BUILT** ✅ — the paths build (W3, MR !905, 2026-12-18): a managed group is a `group` document at a path
+> (`filed: kept`, kept by `GroupLogic`), its ref is its path (`managed:` gone), the pen at its path is the owner (no owner
+> field, no owner role; `admin` adds and removes), the roster's readers are the path's, packs require groups by path with a
+> holder over the group's own path, `group make` keeps one at `~/groups/<name>`, and the guild's roll is
+> `/guild/moderators/members`. See [grouping.md](../../subsystems/grouping.md).
+> **Left:** nothing designed here. (A subject's curated audience at `<subject>/members` ships as an ordinary group path.)
 > **Size:** a tail, beside subjects by path ([forums-full-slate](./forums-full-slate.md) § 6).
 
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 2):
