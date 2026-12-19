@@ -42,6 +42,7 @@ import {
   EXITS,
   NOTEBOOK,
   PLAZA,
+  BANK,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -151,11 +152,14 @@ suite('standing — Make and Play: the soak drive', () => {
       const poster = uniqueHandle('sms-s2p');
       await fundedAccount(poster, 50, 'standing soak S2');
       const p = await Session.open(poster, { startLocation: PLAZA });
+      // A fresh character has no account since the money sweep (!887); a job
+      // pays into one, so the worker opens it AT the testbed bank first, as the
+      // blocking drive does (`bank open` needs the bank, or its app) (#362).
+      const atBank = await Session.open(handle, { startLocation: BANK });
+      expect(await said(atBank, 'bank open')).toMatch(/account/i);
+      atBank.close();
       const s = await Session.open(handle, { startLocation: PLAZA });
       open.push(p, s);
-      // A fresh character has no account since the money sweep (!887); a job
-      // pays into one, so the worker opens it first, as the blocking drive does (#362).
-      expect(await said(s, 'bank open')).toMatch(/account/i);
       for (const kept of [true, false]) {
         const book = await hand(p, NOTEBOOK);
         const before = new Set([...(await p.prose('job')).matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!));
