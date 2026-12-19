@@ -91,6 +91,12 @@ describe('UpdateController — the summary lines', () => {
     expect(lines.map((l) => l.code)).toEqual(['update-new-things', 'update-live', 'reboot-none']);
   });
 
+  it('a merge whose client bundle never came reads the failed-build line', async () => {
+    await run(follow({ client: merge(889, 'lamps'), behind: { blocker: merge(889, 'lamps'), merges: [merge(890, 'trade glass')] } }));
+    expect(lines.map((l) => l.code)).toEqual(['update-behind', 'update-client', 'reboot-none']);
+    expect(lines[1]!.facts).toEqual({ merge: '!889' });
+  });
+
   it('anyone else reads no follow lines at all', async () => {
     await run(null);
     expect(lines.map((l) => l.code)).toEqual(['reboot-none']);

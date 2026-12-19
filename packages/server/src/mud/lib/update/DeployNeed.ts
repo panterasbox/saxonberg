@@ -179,6 +179,16 @@ export class DeployNeed {
    */
   static readonly MEMORY_LIMIT_MB = 256;
 
+  /**
+   * How long a merge may wait for its client bundle before \`update\` says
+   * the build failed, in minutes of the follower's looks: CI's
+   * \`build-client\` takes about ten minutes after a merge, so a bundle still
+   * missing at thirty is a build that failed, not one still running. Until
+   * then the merge waits silently (the merges behind it already read
+   * *Waiting behind*). An engineering constant.
+   */
+  static readonly BUNDLE_PATIENCE_MIN = 30;
+
   /** The merge's need: the highest of its files' and its raises. */
   readonly need: DeployNeedWord;
   /** Why it needs a reboot (restart or reset), else null. */

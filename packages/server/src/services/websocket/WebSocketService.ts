@@ -75,7 +75,7 @@ export class WebSocketService {
     // Handle WebSocket upgrade with session middleware
     httpServer.on('upgrade', (request: IncomingMessage, socket: Socket, head: Buffer) => {
       // ⭐ From the reboot's zero until the process exits nothing new
-      // connects (live-ops D16): the socket is closed as the booting
+      // connects (live-ops.md): the socket is closed as the booting
       // listener closes it, and the client — already in reboot mode —
       // waits for the world to come back.
       if (AppApi.scheduledReboot()?.zero) {

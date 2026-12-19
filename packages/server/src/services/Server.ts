@@ -80,7 +80,7 @@ export class Server {
     this.backend.initialize(this.application);
     this.application.initialize(this.backend);
 
-    // ⭐ How this process stops, for the reboot's zero (live-ops D10).
+    // ⭐ How this process stops, for the reboot's zero (live-ops.md).
     this.backend.onStopRequested((stop) => void this.stopAndExit(stop));
   }
 
@@ -92,7 +92,7 @@ export class Server {
    */
   private setupMiddleware(): void {
     // ⭐ From the reboot's zero until the process exits, every page is the
-    // maintenance page (live-ops D16); `/healthz` says the world is stopping.
+    // maintenance page (live-ops.md); `/healthz` says the world is stopping.
     // A sign-in is refused the same way whatever its method (`/auth/guest`
     // and the test seam are POSTs): nobody logs in to a world mid-save.
     // The WebSocket upgrade is closed at zero by `WebSocketService`.
@@ -240,7 +240,7 @@ export class Server {
     // Liveness probe — always available, independent of whether the
     // client bundle is being served. Used by the container health check
     // and the reverse proxy.
-    // ⭐ `world` (live-ops D11): `open`, or `stopping` from the reboot's zero
+    // ⭐ `world` (live-ops.md): `open`, or `stopping` from the reboot's zero
     // (then 503, so a deploy polling for `open` waits). `booting` is the
     // maintenance listener's, before this server listens.
     this.app.get('/healthz', (req, res) => {
@@ -417,7 +417,7 @@ export class Server {
    */
   public setupShutdownHandlers(): void {
     // ⭐ SIGTERM (systemd, Docker, the harness, `tsx watch`) enters the ONE
-    // stop sequence (live-ops D10). ARMED (`SAXONBERG_PLANNED_STOP=1`, the
+    // stop sequence (live-ops.md). ARMED (`SAXONBERG_PLANNED_STOP=1`, the
     // box's unit file) it starts the in-game countdown — ten minutes unless
     // the deploy's request file names a shorter one — and the process stays
     // up until zero; unarmed, zero comes at once, as a stop always has. A

@@ -65,6 +65,7 @@ export default class UpdateController extends RebootControllerBase {
         merges: f.behind.merges.map((m) => this.mergeWords(m)).join(', '),
       });
     }
+    if (f.client !== null) await this.line(context, 'update-client', { merge: this.mergeNumber(f.client) });
     for (const k of f.keeping) {
       await this.line(context, 'update-keeping', {
         merge: this.mergeNumber(k.merge),

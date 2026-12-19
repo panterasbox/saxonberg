@@ -21,6 +21,7 @@ import { AppApi } from '../../mud/api/app';
 import { HotReloadApi } from '../../mud/api/hot-reload';
 import { SubscriptionApi } from '../../mud/api/subscription';
 import { Collections } from '../../mud/lib/persistence/Collections';
+import { DeployNeed } from '../../mud/lib/update/DeployNeed';
 
 const REPO = '/repo';
 const MUD = `${REPO}/packages/server/src/mud`;
@@ -116,7 +117,7 @@ describe('MasterFollower — the look', () => {
     expect(advanced).toEqual(['1'.padEnd(40, 'a')]);
   });
 
-  it('⭐ a merge whose client bundle cannot be had waits, and every merge behind it waits behind it', async () => {
+  it('⭐ a merge whose client bundle cannot be had waits, and every merge behind it waits behind it; update names it only after the patience', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'follower-client-'));
     try {
       mkdirSync(join(dir, 'dist'));
@@ -125,10 +126,25 @@ describe('MasterFollower — the look', () => {
       const f = follower();
       const m = merge(1, ['packages/client/src/App.tsx']);
       vi.spyOn(GitApi, 'upstream').mockResolvedValue(read([m, merge(2, [OTHER])]));
+      vi.spyOn(console, 'info').mockImplementation(() => {});
+      let now = 1_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const line = { sha: m.sha, iid: 901, title: 'merge 1' };
+      const behind = { blocker: line, merges: [{ sha: '2'.padEnd(40, 'a'), iid: 902, title: 'merge 2' }] };
       await look(f);
-      const status = await f.status();
-      expect(status.client).toEqual({ sha: m.sha, iid: 901, title: 'merge 1' });
-      expect(status.behind).toEqual({ blocker: status.client, merges: [{ sha: '2'.padEnd(40, 'a'), iid: 902, title: 'merge 2' }] });
+      // CI may still be building it: nothing new, the merges behind wait behind it.
+      let status = await f.status();
+      expect(status.client).toBeNull();
+      expect(status.behind).toEqual(behind);
+      now += (DeployNeed.BUNDLE_PATIENCE_MIN * 60_000) - 1;
+      await look(f);
+      expect((await f.status()).client).toBeNull();
+      // Missing for the whole patience: the build failed.
+      now += 1;
+      await look(f);
+      status = await f.status();
+      expect(status.client).toEqual(line);
+      expect(status.behind).toEqual(behind);
       expect(advanced).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });

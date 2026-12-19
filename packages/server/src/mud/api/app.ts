@@ -175,7 +175,11 @@ export interface FollowStatus {
   live: (MergeLine & { need: string; reloaded: number })[];
   failed: MergeLine | null;
   held: { merge: MergeLine; file: string } | null;
-  /** The merge waiting for its client bundle (CI has not published it, or it was refused). */
+  /**
+   * The merge whose client bundle has been missing past
+   * \`DeployNeed.BUNDLE_PATIENCE_MIN\` (CI's build failed, or the bundle was
+   * refused) — null while it may still be building.
+   */
   client: MergeLine | null;
   needsReboot: (MergeLine & { cause: string; tableKind: string | null; why: string; reaches: number }) | null;
   /** The merge everything behind waits on, and those merges. */

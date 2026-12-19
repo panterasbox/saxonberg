@@ -143,8 +143,12 @@ export class MasterFollower {
   private readonly recorded = new Set<string>();
   /** What each applied content merge's syncs held or left waiting — read again at `status`. */
   private contentNotes: ContentNote[] = [];
-  /** Merges already logged as waiting for their client bundle — one line each, not one a look. */
-  private readonly bundleAwaited = new Set<string>();
+  /**
+   * Merges waiting for their client bundle, and when a look first found it
+   * missing (ms) — logged once each, and named in \`update\` only once
+   * {@link DeployNeed.BUNDLE_PATIENCE_MIN} has passed.
+   */
+  private readonly bundleAwaited = new Map<string, number>();
   /** The look in flight, if any — what the stop waits out before its save. */
   private inFlight: Promise<void> | null = null;
   /** Stopped (the world reached zero, or the checkout could not be rewound): no further look starts. */
@@ -429,11 +433,14 @@ export class MasterFollower {
       // names it, and every merge behind it waits behind it.
       const bundle = need.client ? await MasterFollower.stageBundle(merge.sha) : 'none';
       if (bundle === 'missing') {
+        const since = this.bundleAwaited.get(merge.sha) ?? Date.now();
         if (!this.bundleAwaited.has(merge.sha)) {
-          this.bundleAwaited.add(merge.sha);
+          this.bundleAwaited.set(merge.sha, since);
           console.info(`MasterFollower: ${MasterFollower.words(line)} waits for its client bundle; the next look tries again`);
         }
-        waiting.client = line;
+        // CI is still building it, most likely: only a bundle missing past
+        // the patience reads as a failed build.
+        if (Date.now() - since >= DeployNeed.BUNDLE_PATIENCE_MIN * 60_000) waiting.client = line;
         blocker = line;
         continue;
       }
