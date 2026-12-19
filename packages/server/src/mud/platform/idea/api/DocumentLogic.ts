@@ -1892,6 +1892,15 @@ export class DocumentLogic extends ApiLogic {
     return onlyReadable(await listOfKindImpl(kind));
   }
 
+  /** See {@link DocumentApi.shippedOfKind}. */
+  @CallSecurity(DocumentApiCallers)
+  public async shippedOfKind(kind: string): Promise<StoredDocument[]> {
+    if (kindNamed(kind)?.isSecret() === true) return [];
+    // A pack's rows carry the installer's `sourcePack` stamp; nothing else does.
+    const shipped = await StoredDocument.find<StoredDocument>({ kind, sourcePack: { $exists: true, $nin: [null] } });
+    return onlyReadable(shipped);
+  }
+
   /** See {@link DocumentApi.findByKey}. */
   @CallSecurity(DocumentApiCallers)
   public async findByKey(

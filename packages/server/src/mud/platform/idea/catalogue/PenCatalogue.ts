@@ -3,6 +3,11 @@
  * documents: every pen any pack ships under a `pens/` directory, read
  * whole (images plan, D10). What a pen IS: `lib/media/Pen.ts`.
  *
+ * ⭐ A pen is PACK CONTENT only: the catalogue reads the documents a pack
+ * shipped (the installer's `sourcePack` stamp) and nothing else. A pen
+ * document somebody saves under their own home is not a pen — never a
+ * default, never listed, never drawn in by `--pen`.
+ *
  * ⭐ The whole kind is resident: `IllustrationApi` declares it as its need
  * ({@link ensureAll}, stood once at boot), because the list and the default
  * pen are synchronous reads. A pen saved or deleted later goes live through
@@ -122,6 +127,15 @@ export default class PenCatalogue extends DocumentCatalogue<Pen> {
       }
     }
     return super.remember(path, value);
+  }
+
+  /**
+   * Every pen a pack shipped, read and kept — a document of the kind that no
+   * pack shipped is not read (pens are pack content only).
+   */
+  public override async all(): Promise<Pen[]> {
+    const { DocumentApi } = await import('../../../api/document');
+    return (await DocumentApi.shippedOfKind(this.kind)).map((doc) => this.keep(doc));
   }
 
   /** Stand every pen (the Api's need) — once; a failure may be retried. */

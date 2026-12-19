@@ -341,6 +341,15 @@ export class DocumentApi {
   }
 
   /**
+   * Every document of `kind` a pack SHIPPED — never one a person saved or
+   * the engine filed. For a kind that is pack content only (a pen): a
+   * document of it saved under somebody's home is not one.
+   */
+  static shippedOfKind(kind: string): Promise<StoredDocument[]> {
+    return logic().shippedOfKind(kind);
+  }
+
+  /**
    * ⭐ Documents of `kind` found by one key of their **catalogue card** —
    * the keys a kind declares, derived from each document's own data
    * (the kind's declaration — `DocumentKind.cardOf`). `q.eq` for equality, `q.min`/`q.max` for an

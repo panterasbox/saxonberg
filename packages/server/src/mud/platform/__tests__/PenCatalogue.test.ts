@@ -6,9 +6,13 @@
  */
 
 import '../../../test-bootstrap';
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import PenCatalogue from '../idea/catalogue/PenCatalogue';
 import { StuffApi } from '../../api/stuff';
+import { AccessApi } from '../../api/access';
+import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
+import { findDocuments } from '../../lib/document/__tests__/document-query';
 
 const catalogue = (): PenCatalogue =>
   StuffApi.singletonSync('/platform/idea/catalogue/PenCatalogue', () => new PenCatalogue());
@@ -41,7 +45,10 @@ function keep(path: string, data: Record<string, unknown>): void {
   catalogue().remember(path, catalogue().parse(data, path));
 }
 
-afterEach(() => catalogue().forget());
+afterEach(() => {
+  catalogue().forget();
+  vi.restoreAllMocks();
+});
 
 describe('a pen row', () => {
   it('parses into a Pen keyed by its leaf, with its attribution', () => {
@@ -150,5 +157,43 @@ describe('the default pen (D10)', () => {
   it('with no pen at /, nothing is the default', () => {
     keep('/stuff/pens/audubon', { ...ROW, name: 'Audubon', defaultFor: [{ under: '/stuff/idea/species' }] });
     expect(catalogue().defaultFor('/test/x', 'location')).toBeNull();
+  });
+});
+
+describe('a pen is pack content only', () => {
+  it('a pen document no pack shipped is never listed, never a default, never named by --pen', async () => {
+    const rows = [
+      { _id: 'a', path: '/platform/pens/plain', owner: '', kind: 'illustration-pen', data: PLAIN, sourcePack: 'platform' },
+      {
+        _id: 'b',
+        path: '/home/ana/pens/mine',
+        owner: '/platform/agent/Avatar/ana',
+        kind: 'illustration-pen',
+        data: { ...ROW, name: 'my own', defaultFor: [{ under: '/world' }] },
+      },
+      {
+        _id: 'c',
+        path: '/home/ana/pens/stamped-null',
+        owner: '/platform/agent/Avatar/ana',
+        kind: 'illustration-pen',
+        data: { ...ROW, name: 'also mine', defaultFor: [{ under: '/world/testbed' }] },
+        sourcePack: null,
+      },
+    ];
+    vi.spyOn(PersistenceManager, 'get').mockReturnValue(
+      withSaveMany({
+        isConnected: () => true,
+        find: vi.fn(async (c: string, q: Record<string, unknown>) => (c === 'documents' ? findDocuments(rows, q) : [])),
+        save: vi.fn(async () => 'x'),
+        findById: vi.fn(async () => null),
+        delete: vi.fn(),
+      }) as unknown as PersistenceManager,
+    );
+    vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(true);
+    await catalogue().ensureAll();
+    expect(catalogue().pens().map((p) => p.getKey())).toEqual(['plain']);
+    expect(catalogue().byKey('mine')).toBeNull();
+    expect(catalogue().byKey('stamped-null')).toBeNull();
+    expect(catalogue().defaultFor('/world/testbed/lounge/place/bar', 'location')?.pen.getKey()).toBe('plain');
   });
 });
