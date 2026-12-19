@@ -1,0 +1,7 @@
+# A second reboot replaces the first, and every connection sees it move
+# (Pacific clock time).
+facts:
+  at: text
+  why: text
+says: "The reboot moves to {{ at }} Pacific{% if why != '' %} — {{ why }}{% endif %}."
+topic: session.notice

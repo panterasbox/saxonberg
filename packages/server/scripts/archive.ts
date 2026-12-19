@@ -456,7 +456,9 @@ async function copyNow(db: Db, store: ArchiveStore, recipient: string): Promise<
   const at = Date.now();
   const collections = await ArchiveStore.readAll(db);
   const sealed = await RecordCopy.seal(collections, recipient, at);
-  const landing = await store.land(sealed.bytes, at);
+  // A person made this copy, not the night: kept under its own count, so it
+  // never pushes a nightly copy off the box (#255).
+  const landing = await store.land(sealed.bytes, at, { byHand: true });
   const count = Object.keys(collections).length;
   await record(db, {
     at,

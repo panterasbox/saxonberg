@@ -15,7 +15,26 @@ import {
 } from '../../../lib/config/AppSettings';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { LawProjection, LocalLaw, LocalSettingWrite, SettingWrite } from '../../../api/app';
+import type {
+  LawProjection,
+  LocalLaw,
+  LocalSettingWrite,
+  SettingWrite,
+  RebootAnswer,
+  RebootState,
+  RebootWhen,
+  ScheduledReboot,
+  StopRequest,
+  UpdateStatus,
+} from '../../../api/app';
+import { PACIFIC_ZONE, type BuildVersion } from '../../../lib/update/BuildVersion';
+import UpdateEvent from '../../../lib/update/UpdateEvent';
+import { WallTime } from '../../../lib/time/WallTime';
+import { ScheduleApi } from '../../../api/schedule';
+import { SecurityApi } from '../../../api/security';
+import { ProxyApi } from '../../../api/proxy';
+import { Mml } from '../../../api/mml';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { StuffApi } from '../../../api/stuff';
 import { GrammarApi } from '../../../api/grammar';
 import type LawCatalogue from '../catalogue/LawCatalogue';
@@ -231,7 +250,84 @@ async function placeName(path: string): Promise<string> {
 const WHOLE_NUMBER_KEYS: ReadonlyMap<string, { min: number; max: number }> = new Map([
   [AppSettingKeys.courtJuryTenure, { min: 0, max: Number.MAX_SAFE_INTEGER }],
   [AppSettingKeys.archiveCopyHour, { min: 0, max: 23 }],
+  [AppSettingKeys.rebootQuietHour, { min: 0, max: 23 }],
 ]);
+
+/* ───────────────────────── the reboot ───────────────────────── */
+
+const MINUTE_MS = 60_000;
+/** The countdown's marks, in minutes before zero (the requirements' 10 · 5 · 1). */
+const MARKS_MIN = [10, 5, 1] as const;
+/** The countdown: the last ten minutes. */
+const COUNTDOWN_MS = MARKS_MIN[0] * MINUTE_MS;
+/** A box-started countdown runs ten minutes unless the request names a shorter one. */
+const BOX_COUNTDOWN_MS = 10 * MINUTE_MS;
+/** The shortest reboot anyone may schedule. */
+const MIN_REBOOT_MS = MINUTE_MS;
+/** The furthest ahead a reboot may be — a week (and the box's own request, clamped). */
+const MAX_REBOOT_MS = 7 * 24 * 60 * MINUTE_MS;
+/** Who a stop from the box is by, on the ledger. */
+const BY_BOX = 'box';
+/** The topic every countdown line rides — *word from whoever runs this place*. */
+const NOTICE_TOPIC = 'session.notice';
+
+/** `n` of `unit`, pluralized. */
+function count(n: number, unit: string): string {
+  return `${n} ${unit}${n === 1 ? '' : 's'}`;
+}
+
+/** A span in words — *40 seconds*, *9 minutes*, *14 hours* (to the nearest). */
+function spanWords(ms: number): string {
+  const s = Math.max(1, Math.round(ms / 1000));
+  if (s < 60) return count(s, 'second');
+  const m = Math.round(s / 60);
+  if (m < 120) return count(m, 'minute');
+  return count(Math.round(m / 60), 'hour');
+}
+
+/** What a wall clock in Pacific reads at `ms`, by part. */
+function pacificParts(ms: number, opts: Intl.DateTimeFormatOptions): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat('en-US', { timeZone: PACIFIC_ZONE, ...opts }).formatToParts(new Date(ms))) {
+    out[p.type] = p.value;
+  }
+  return out;
+}
+
+/** *5:00 a.m.* — a clock time in Pacific. */
+function clockWords(ms: number): string {
+  const p = pacificParts(ms, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
+  const h = Number(p.hour);
+  return `${h % 12 === 0 ? 12 : h % 12}:${p.minute} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+
+/** *Sat 19 Dec 18:02* — a moment in Pacific. */
+function momentWords(ms: number): string {
+  const p = pacificParts(ms, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return `${p.weekday} ${p.day} ${p.month} ${p.hour}:${p.minute}`;
+}
+
+/** The reboot's time `at` as the PM would name it: `quiet`, or `3:00` today in Pacific. */
+function rebootTimeFor(
+  time: string,
+  nowMs: number,
+  quietHour: number,
+): { kind: 'at'; at: number } | { kind: 'bad-time' } | { kind: 'passed' } {
+  const word = time.trim();
+  const today = new WallTime('', '', PACIFIC_ZONE).dateAt(nowMs);
+  if (word === 'quiet') {
+    const hh = `${String(quietHour).padStart(2, '0')}:00`;
+    const tonight = new WallTime(today, hh, PACIFIC_ZONE);
+    // The next quiet hour: today's, or tomorrow's once today's is under a minute away.
+    const at = tonight.startMs() - nowMs >= MIN_REBOOT_MS ? tonight.startMs() : tonight.plusDays(1).atTime(hh).startMs();
+    return { kind: 'at', at };
+  }
+  const moment = new WallTime(today, time, PACIFIC_ZONE);
+  if (moment.problem() !== null) return { kind: 'bad-time' };
+  const at = moment.startMs();
+  if (at <= nowMs) return { kind: 'passed' };
+  return { kind: 'at', at };
+}
 
 /** Does `value` fit `key`'s shape? A key with no shape takes anything. */
 function valueFits(key: string, value: string): boolean {
@@ -439,6 +535,16 @@ export class AppLogic extends ApiLogic {
     };
   }
 
+  /**
+   * See {@link AppApi.version}: the recorded build under the phase label as
+   * the `version.phase` setting stands now (the PM may move it any time).
+   */
+  @CallSecurity(AppApiCallers)
+  public version(recorded: BuildVersion): BuildVersion {
+    if (!recorded.isKnown()) return recorded;
+    return recorded.withPhase(AppSettings.getCached().getValue(AppSettingKeys.versionPhase) ?? '');
+  }
+
   /** See {@link AppApi.settings}. */
   @CallSecurity(AppApiCallers)
   public settings(): Record<string, string> {
@@ -557,5 +663,328 @@ export class AppLogic extends ApiLogic {
       }
     }
     return { ok: true, before };
+  }
+
+  /* ─────────────────────────── the reboot ─────────────────────────── */
+
+  /** See {@link AppApi.scheduledReboot}. */
+  @CallSecurity(AppApiCallers)
+  public scheduledReboot(state: RebootState): ScheduledReboot | null {
+    return this.readReboot(state);
+  }
+
+  /**
+   * See {@link AppApi.scheduleReboot}. ⭐ The seat is the write's (the
+   * `setSetting` shape): the acting author must hold the Prime Minister's
+   * office. A second reboot replaces the first, and every connection is
+   * told it moved.
+   */
+  @CallSecurity(AppApiCallers)
+  public async scheduleReboot(state: RebootState, when: RebootWhen, reason: string): Promise<RebootAnswer> {
+    const actor = await this.seatedPrimeMinister();
+    if (actor === null) return { ok: false, reason: 'reboot-not-pm' };
+    const now = Date.now();
+    let at: number;
+    if (when.kind === 'in') {
+      if (!(when.seconds * 1000 >= MIN_REBOOT_MS)) return { ok: false, reason: 'reboot-too-soon' };
+      if (when.seconds * 1000 > MAX_REBOOT_MS) return { ok: false, reason: 'reboot-too-far' };
+      at = now + when.seconds * 1000;
+    } else {
+      const quiet = Number.parseInt(AppSettings.getCached().getValue(AppSettingKeys.rebootQuietHour) ?? '', 10);
+      const read = rebootTimeFor(when.time, now, Number.isFinite(quiet) ? quiet : 5);
+      if (read.kind === 'bad-time') return { ok: false, reason: 'bad-time', facts: { value: when.time.trim() } };
+      if (read.kind === 'passed') return { ok: false, reason: 'reboot-passed' };
+      if (read.at - now < MIN_REBOOT_MS) return { ok: false, reason: 'reboot-too-soon' };
+      if (read.at - now > MAX_REBOOT_MS) return { ok: false, reason: 'reboot-too-far' };
+      at = read.at;
+    }
+    // Checked with no await before the arm below, so zero cannot slip between.
+    const closed = this.refuseAtZero(state);
+    if (closed !== null) return closed;
+    // ⭐ The box is restarting (a signalled stop counts down, and the process
+    // exits at its zero whatever is scheduled): a reboot may only come sooner.
+    if (state.boxStop && state.scheduled !== null && at >= state.scheduled.at) {
+      return { ok: false, reason: 'reboot-box-restarting' };
+    }
+    const by = actor.getIdentityPath() ?? actor.getTemplatePath() ?? '';
+    const moved = await this.arm(state, { at, reason: reason.trim(), by, planned: true }, actor);
+    const line = moved
+      ? await this.words('reboot-moves', { at: clockWords(at), why: reason.trim() })
+      : await this.words('reboot-scheduled', {
+          left: spanWords(at - now),
+          took: await this.lastRebootWords(),
+        });
+    return { ok: true, line: line ?? Mml.text(''), reboot: this.readReboot(state) };
+  }
+
+  /** See {@link AppApi.cancelReboot}. */
+  @CallSecurity(AppApiCallers)
+  public async cancelReboot(state: RebootState): Promise<RebootAnswer> {
+    const actor = await this.seatedPrimeMinister();
+    if (actor === null) return { ok: false, reason: 'reboot-not-pm' };
+    const closed = this.refuseAtZero(state);
+    if (closed !== null) return closed;
+    if (state.scheduled === null) return { ok: false, reason: 'reboot-none' };
+    // A box stop cannot be called off: the process exits at its zero.
+    if (state.boxStop) return { ok: false, reason: 'reboot-box-restarting' };
+    const told = state.announced;
+    this.disarm(state);
+    state.scheduled = null;
+    state.announced = false;
+    const line = await this.words('reboot-called-off', {});
+    // Only those who were told it was coming are told it is not.
+    if (told) await this.tellEveryone(line, actor);
+    await this.pokeBuild();
+    return { ok: true, line: line ?? Mml.text(''), reboot: null };
+  }
+
+  /** See {@link AppApi.updateStatus}. */
+  @CallSecurity(AppApiCallers)
+  public async updateStatus(state: RebootState, version: BuildVersion, liveSince: number | null): Promise<UpdateStatus> {
+    // The merge lists are the Prime Minister's: decided here, never by the controller.
+    let follow: UpdateStatus['follow'] = null;
+    if ((await this.seatedPrimeMinister()) !== null) {
+      const { MasterFollower } = await import('../../../../backend/MasterFollower');
+      follow = await MasterFollower.get().status();
+    }
+    return {
+      version,
+      liveSince: liveSince === null ? '' : momentWords(liveSince),
+      reboot: this.readReboot(state),
+      follow,
+    };
+  }
+
+  /** See {@link AppApi.planStop}. */
+  @CallSecurity(AppApiCallers)
+  public planStop(state: RebootState, request: StopRequest): void {
+    // ⭐ Idempotent: a stop already at zero ignores every further signal
+    // (systemd, pnpm and tsx may each deliver one).
+    if (state.zero !== null) return;
+    const planned = request.planned ?? true;
+    // A request further off than a week is clamped to one (a timer that far
+    // out would otherwise be the scheduler's to refuse).
+    const inMs = Math.min(request.inMs ?? BOX_COUNTDOWN_MS, MAX_REBOOT_MS);
+    const reason = (request.reason ?? '').trim();
+    void this.planStopAsync(state, { inMs, reason, planned }).catch((err: unknown) => {
+      // The stop must happen whatever went wrong in telling people about it.
+      console.error('AppLogic: the planned stop failed to count down; stopping now:', err);
+      void this.reachZero(state).catch((e: unknown) => console.error('AppLogic: the stop at zero failed:', e));
+    });
+  }
+
+  /* ── the reboot's private machinery ── */
+
+  private async planStopAsync(
+    state: RebootState,
+    req: { inMs: number; reason: string; planned: boolean },
+  ): Promise<void> {
+    const { ConnectionApi } = await import('../../../api/connection');
+    if (state.zero !== null) return;
+    // From here the stop is the box's: nothing may call it off or put it later.
+    state.boxStop = true;
+    // Nobody connected: there is nobody to warn, so the countdown is skipped.
+    // A stop at once (unarmed, SIGINT) is the box's and as planned as it says.
+    if (req.inMs <= 0 || ConnectionApi.getConnectionCount() === 0) {
+      state.scheduled = { at: Date.now(), reason: req.reason, by: BY_BOX, planned: req.planned };
+      await this.reachZero(state);
+      return;
+    }
+    const at = Date.now() + Math.max(MIN_REBOOT_MS, req.inMs);
+    // A countdown already running that ends sooner stands: a second signal is ignored.
+    if (state.scheduled !== null && state.scheduled.at <= at) return;
+    await this.arm(state, { at, reason: req.reason, by: BY_BOX, planned: req.planned }, null);
+  }
+
+  /** The acting author, when they hold the Prime Minister's seat; else null. */
+  private async seatedPrimeMinister(): Promise<Stuff | null> {
+    // Lazy: the Compact loads after AppApi (the `setSetting` precedent).
+    const { CompactApi } = await import('../../../api/compact');
+    const actor = (ExecutionContextApi.getActingAuthor() as Stuff | null) ?? null;
+    if (!actor || !(await CompactApi.holdsOffice(actor, PRIME_MINISTER))) return null;
+    return actor;
+  }
+
+  /**
+   * At zero, a reboot verb is answered as every command is: with the closing line.
+   * @nothing before zero there is nothing to refuse — the act proceeds.
+   */
+  private refuseAtZero(state: RebootState): RebootAnswer | null {
+    if (state.zero === null) return null;
+    return {
+      ok: false,
+      reason: 'reboot-now',
+      facts: { estimate: state.zero.estimateMs === null ? '' : spanWords(state.zero.estimateMs) },
+    };
+  }
+
+  /** The reboot as anyone may read it, or null — who asked as `box` or `office`, never a person. */
+  private readReboot(state: RebootState): ScheduledReboot | null {
+    const s = state.scheduled;
+    if (s === null) return null;
+    const left = s.at - Date.now();
+    return {
+      at: s.at,
+      reason: s.reason,
+      by: s.by === BY_BOX ? 'box' : 'office',
+      counting: left <= COUNTDOWN_MS,
+      left: spanWords(Math.max(0, left)),
+      zero:
+        state.zero === null
+          ? null
+          : {
+              ...state.zero,
+              estimate: state.zero.estimateMs === null ? '' : spanWords(state.zero.estimateMs),
+            },
+    };
+  }
+
+  /**
+   * Arm a reboot at `s.at`: cancel the marks of any reboot it replaces, arm
+   * the marks still ahead and the zero, and tell every connection — the move
+   * when it replaced one, the first line at once when the countdown has
+   * already begun. The one who asked (`asker`) is answered by their command
+   * instead. Answers whether it replaced one.
+   */
+  private async arm(
+    state: RebootState,
+    s: { at: number; reason: string; by: string; planned: boolean },
+    asker: Stuff | null,
+  ): Promise<boolean> {
+    // Nothing arms past zero: the world is already closing.
+    if (state.zero !== null) return false;
+    const moved = state.scheduled !== null;
+    this.disarm(state);
+    state.scheduled = s;
+    state.announced = false;
+    const now = Date.now();
+    for (const mark of MARKS_MIN) {
+      const due = s.at - mark * MINUTE_MS - now;
+      if (due > 0) state.handles.push(ScheduleApi.schedule(due, () => void this.fireMark(state, mark), { system: 'reboot' }));
+    }
+    state.handles.push(ScheduleApi.schedule(Math.max(0, s.at - now), () => void this.reachZero(state), { system: 'reboot' }));
+    const counting = s.at - now <= COUNTDOWN_MS;
+    if (moved) {
+      await this.tellEveryone(await this.words('reboot-moves', { at: clockWords(s.at), why: s.reason }), asker);
+      state.announced = counting;
+    } else if (counting) {
+      await this.tellEveryone(await this.words('reboot-in', { left: spanWords(s.at - now), why: s.reason }), asker);
+      state.announced = true;
+    }
+    await this.pokeBuild();
+    return moved;
+  }
+
+  /** Cancel the armed marks and zero. */
+  private disarm(state: RebootState): void {
+    for (const h of state.handles) ScheduleApi.cancel(h);
+    state.handles = [];
+  }
+
+  /** A countdown mark: *The world reboots in 5 minutes.* — the first line of a countdown carries the reason. */
+  private async fireMark(state: RebootState, mark: number): Promise<void> {
+    const s = state.scheduled;
+    if (s === null || state.zero !== null) return;
+    const why = state.announced ? '' : s.reason;
+    state.announced = true;
+    await this.tellEveryone(await this.words('reboot-in', { left: count(mark, 'minute'), why }), null);
+  }
+
+  /**
+   * ⭐ **Zero**: the world closes, a command that arrives is answered
+   * with the closing line and not run, every connected body's act stops
+   * with its own line, the closing line reaches every connection, the
+   * build's subscribers are told the world is rebooting — then the backend
+   * stops: the clock, the flush, the save to completion with sockets still
+   * open, the `stop` row, the page, the sockets, the exit. Runs once.
+   */
+  private async reachZero(state: RebootState): Promise<void> {
+    if (state.zero !== null) return;
+    const since = Date.now();
+    state.zero = { since, estimateMs: null };
+    this.disarm(state);
+    const s = state.scheduled ?? { at: since, reason: '', by: BY_BOX, planned: false };
+    try {
+      state.zero.estimateMs = await this.estimateMs();
+    } catch (err) {
+      // @quiet the stop goes on without an estimate (the line then omits
+      // "Back in about…"); the failure is in the box's log.
+      console.error('AppLogic: the reboot estimate could not be read:', err);
+    }
+    try {
+      const { AppApi } = await import('../../../api/app');
+      AppApi.closeWorld();
+      const { SchedulerApi } = await import('../../../api/scheduler');
+      const ended = SchedulerApi.cancelForRestart();
+      const estimate = state.zero.estimateMs === null ? '' : spanWords(state.zero.estimateMs);
+      await this.tellEveryone(await this.words('reboot-now', { estimate }), null);
+      await this.pokeBuild();
+      console.info(`AppLogic: the world reboots now (${ended} act(s) stopped) — ${s.reason || 'no reason given'}`);
+    } catch (err) {
+      // @quiet the save must run whatever went wrong telling people; the
+      // failure is in the box's log, and the stop below still happens.
+      console.error('AppLogic: the reboot zero failed to tell everyone; stopping anyway:', err);
+    }
+    const { Backend } = await import('../../../../backend/Backend');
+    Backend.get().requestStop({ planned: s.planned, reason: s.reason, by: s.by, since });
+  }
+
+  /**
+   * ⭐ The estimate: the last planned reboot's measured span, zero to
+   * world open — a planned `stop` row (its `at` is the zero) and the `boot`
+   * after it (`at + tookMs`). Null when no reboot has been measured: the
+   * line then omits *Back in about…* rather than state a constant.
+   */
+  private async estimateMs(): Promise<number | null> {
+    const rows = await UpdateEvent.find<UpdateEvent>({ kind: { $in: ['boot', 'stop'] } }, { sort: { at: -1 }, limit: 40 });
+    for (let i = 0; i + 1 < rows.length; i++) {
+      const boot = rows[i]!;
+      const stop = rows[i + 1]!;
+      if (boot.kind !== 'boot' || stop.kind !== 'stop' || stop.planned !== true || boot.tookMs === undefined) continue;
+      const span = boot.at + boot.tookMs - stop.at;
+      if (span > 0) return span;
+    }
+    return null;
+  }
+
+  /** *4 minutes*, the last reboot's measured span, or empty. */
+  private async lastRebootWords(): Promise<string> {
+    const ms = await this.estimateMs();
+    return ms === null ? '' : spanWords(ms);
+  }
+
+  /** A row's line (null when no row ships the code). */
+  private async words(code: string, facts: Record<string, string>): Promise<Mml | null> {
+    const { CommandApi } = await import('../../../api/command');
+    const worded = await CommandApi.wordReason(code, facts);
+    return worded === null ? null : worded.line;
+  }
+
+  /**
+   * A line to every connection — per `Interactive`, so two tabs get one each
+   * (P17: a reboot stops everyone, so everyone is its audience). `except`'s
+   * connections are answered by their own command instead.
+   */
+  private async tellEveryone(line: Mml | null, except: Stuff | null): Promise<void> {
+    if (line === null) return;
+    const { ConnectionApi } = await import('../../../api/connection');
+    const skip = except === null ? null : ProxyApi.identityOf(except);
+    const body = line.toString();
+    for (const interactive of ConnectionApi.getAllInteractives()) {
+      const holder = interactive.getHolder();
+      if (skip !== null && holder !== null && ProxyApi.identityOf(holder) === skip) continue;
+      interactive.sendMessage({
+        id: SecurityApi.uuid(),
+        topic: NOTICE_TOPIC,
+        body,
+        meta: { timestamp: Date.now() },
+      });
+    }
+  }
+
+  /** Tell the build's subscribers (the status bar, the banner) the reboot changed. */
+  private async pokeBuild(): Promise<void> {
+    const { SubscriptionApi } = await import('../../../api/subscription');
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.build, null);
   }
 }

@@ -33,6 +33,9 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
+import { BuildVersion } from '../lib/update/BuildVersion';
+import type { Mml } from './mml';
+import type { ScheduleHandle } from './schedule';
 
 /**
  * What {@link AppApi.setSetting} answers: the value it replaced, or a
@@ -145,6 +148,139 @@ export interface LawProjection {
   laws: number;
 }
 
+/**
+ * ⭐ The scheduled reboot, as anyone may read it: when, why,
+ * who asked, whether the countdown has begun (the last ten minutes), the
+ * time left in words, and — once it has reached zero — when the world
+ * stopped and the measured estimate of how long it is down.
+ */
+export interface ScheduledReboot {
+  /** When the world reboots (epoch ms). */
+  at: number;
+  /** Why, as the scheduler gave it; empty when no reason was given. */
+  reason: string;
+  /**
+   * Who asked: `office` (the Prime Minister's seat) or `box` (a stop from
+   * the box) — never a person's path: this is anyone's read.
+   */
+  by: "box" | "office";
+  /** Inside the countdown (ten minutes or less to go)? */
+  counting: boolean;
+  /** The time left in words, as of now — *9 minutes*, *40 seconds*, *14 hours*. */
+  left: string;
+  /**
+   * At zero: since when (epoch ms), the estimate (ms, or null unmeasured)
+   * and the estimate in words (*4 minutes*; empty when unmeasured).
+   */
+  zero: { since: number; estimateMs: number | null; estimate: string } | null;
+}
+
+/** When a reboot is asked for: in some seconds, or at a clock time (Pacific, `3:00`) or `quiet`. */
+export type RebootWhen = { kind: "in"; seconds: number } | { kind: "at"; time: string };
+
+/**
+ * What {@link AppApi.scheduleReboot} and {@link AppApi.cancelReboot} answer:
+ * the reboot now scheduled (or `null`, called off) and the scheduler's own
+ * line, or a refusal worded by its row — `reboot-not-pm` (only the Prime
+ * Minister schedules one), `reboot-too-soon` (under a minute),
+ * `reboot-passed` (that time has passed), `reboot-too-far` (more than a
+ * week ahead), `reboot-box-restarting` (the box's own stop counts down: a
+ * reboot can only come sooner, and cannot be called off), `reboot-now` (the
+ * world is at zero), `reboot-none` (nothing to call off), `bad-time` (not a
+ * time of day).
+ */
+export type RebootAnswer =
+  | { ok: true; line: Mml; reboot: ScheduledReboot | null }
+  | {
+      ok: false;
+      reason: "reboot-not-pm" | "reboot-too-soon" | "reboot-too-far" | "reboot-passed" | "reboot-none" | "reboot-box-restarting";
+      facts?: undefined;
+    }
+  | { ok: false; reason: "reboot-now"; facts: { estimate: string } }
+  | { ok: false; reason: "bad-time"; facts: { value: string } };
+
+/** A merge as `update` names it: *!893 lamps*, or the commit's short sha and subject when no MR carried it. */
+export interface MergeLine {
+  sha: string;
+  iid: number | null;
+  title: string;
+}
+
+/**
+ * ⭐ What the box's follower knows, as the Prime Minister
+ * reads it in `update`: the ref it follows (null — it follows nothing),
+ * why it cannot (null — it can), what the last reboot applied, what went
+ * live since, and what waits — the merge that failed to load, the one held
+ * by a live edit, the one waiting for its client bundle, the one that needs
+ * a reboot and why, and every merge
+ * behind the one that waits.
+ */
+export interface FollowStatus {
+  ref: string | null;
+  refusal: string | null;
+  appliedAtReboot: MergeLine[];
+  live: (MergeLine & { need: string; reloaded: number })[];
+  failed: MergeLine | null;
+  held: { merge: MergeLine; file: string } | null;
+  /**
+   * The merge whose client bundle has been missing past
+   * \`DeployNeed.BUNDLE_PATIENCE_MIN\` (CI's build failed, or the bundle was
+   * refused) — null while it may still be building.
+   */
+  client: MergeLine | null;
+  needsReboot: (MergeLine & { cause: string; tableKind: string | null; why: string; reaches: number }) | null;
+  /** The merge everything behind waits on, and those merges. */
+  behind: { blocker: MergeLine; merges: MergeLine[] } | null;
+  /**
+   * Content merges whose pack sync held rows somebody edited live — while
+   * those rows are still held: how many, and the packs to ask
+   * `pack status` of.
+   */
+  content: { merge: MergeLine; held: number; packs: string[] }[];
+  /**
+   * Merges whose row deletes wait on what somebody keeps — while they
+   * still wait: the rows, and how many instances are kept.
+   */
+  keeping: { merge: MergeLine; rows: string[]; kept: number }[];
+}
+
+/** What `update` reads (the Prime Minister's merge lists). */
+export interface UpdateStatus {
+  /** The running build (the null build when there is none to name). */
+  version: BuildVersion;
+  /** When it went live — *Sat 19 Dec 18:02* (Pacific) — or empty when unknown. */
+  liveSince: string;
+  /** The scheduled reboot, or null. */
+  reboot: ScheduledReboot | null;
+  /** The follower's merge lists — the Prime Minister's only; null for anyone else. */
+  follow: FollowStatus | null;
+}
+
+/** A stop the box asked for (`SIGTERM` on an armed process; the deploy's request file). */
+export interface StopRequest {
+  /** How long the countdown runs (ms); 0 stops at once. Default ten minutes. */
+  inMs?: number;
+  /** Why, when the request says. */
+  reason?: string;
+  /** Planned (a warned stop)? Default true; an unarmed signal stop is not. */
+  planned?: boolean;
+}
+
+/**
+ * The reboot's state, held by `AppApi` so a reload of `AppLogic` keeps
+ * it; only `AppLogic` reads or changes it.
+ */
+export interface RebootState {
+  scheduled: { at: number; reason: string; by: string; planned: boolean } | null;
+  /** Has a line of this countdown gone out yet (the first carries the reason)? */
+  announced: boolean;
+  /** The marks and the zero, armed. */
+  handles: ScheduleHandle[];
+  /** Has the box asked to stop (a signal)? Then a reboot can only come sooner, and is never called off. */
+  boxStop: boolean;
+  zero: { since: number; estimateMs: number | null } | null;
+}
+
 const LOGIC_PATH = "/platform/idea/api/app";
 
 /**
@@ -216,6 +352,97 @@ export class AppApi {
   /** Open the world: the cast may act. */
   static openWorld(): void {
     AppApi.#worldOpen = true;
+  }
+
+  /**
+   * ⭐ The running build — set by the backend's
+   * `MasterFollower` at boot and after every advance, read by every surface
+   * that names the version. Api state, beside `#worldOpen`: the Api class is
+   * not reloadable, so a reload of `AppLogic` keeps it.
+   */
+  static #version: BuildVersion = BuildVersion.NONE;
+
+  /**
+   * ⭐ **The build that is running**: *Saxonberg 2026.51 · alpha* and its
+   * other forms. The null build (`isKnown()` false) when nothing could be
+   * read — every surface then omits the line. The phase is the
+   * `version.phase` setting as it stands now. A read, the same for a guest.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static version(): BuildVersion {
+    return logic().version(AppApi.#version);
+  }
+
+  /**
+   * Record the running build — the follower's read of the checkout, at boot
+   * and after each advance. Only the boot sequence and the follower's tick
+   * (system roots `boot` · `update`) may say which build runs.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('boot', 'update'))
+  static recordVersion(version: BuildVersion): void {
+    AppApi.#version = version;
+    AppApi.#liveSince = Date.now();
+  }
+
+  /** When the recorded build went live (epoch ms), or null before the boot records one. */
+  static #liveSince: number | null = null;
+
+  /** ⭐ The reboot's state: beside `#worldOpen`, so a reload of `AppLogic` keeps it. */
+  static #reboot: RebootState = { scheduled: null, announced: false, handles: [], boxStop: false, zero: null };
+
+  /**
+   * ⭐ **The scheduled reboot**, or null: when, why, who asked, the time
+   * left in words, and — at zero — the estimate. A read, the same for a guest
+   * (`reboot`, the login line, the scheduler's last-minute warning).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static scheduledReboot(): ScheduledReboot | null {
+    return logic().scheduledReboot(AppApi.#reboot);
+  }
+
+  /**
+   * ⭐ **Schedule a reboot** (`reboot in` / `reboot at`) — or move the one
+   * scheduled: the second replaces the first and every connection is told
+   * it moved. Public by design, and the write decides the seat: the acting
+   * author must hold the Prime Minister's office (`reboot-not-pm`), the
+   * `setSetting` shape. No argument names an actor.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static scheduleReboot(when: RebootWhen, reason?: string): Promise<RebootAnswer> {
+    return logic().scheduleReboot(AppApi.#reboot, when, reason ?? "");
+  }
+
+  /** ⭐ **Call off the scheduled reboot** (`reboot cancel`) — the Prime Minister's, as above. */
+  @CallSecurity(SecurityPolicies.Public)
+  static cancelReboot(): Promise<RebootAnswer> {
+    return logic().cancelReboot(AppApi.#reboot);
+  }
+
+  /**
+   * ⭐ What `update` reads: the running version, when it went live, and the
+   * scheduled reboot — and, when the acting author holds the Prime
+   * Minister's seat, the follower's merge lists (live, failed, held, needing
+   * a reboot, waiting behind). Public; the seat is decided in `AppLogic`,
+   * never in the controller, so a replaced controller cannot reach the lists.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static updateStatus(): Promise<UpdateStatus> {
+    return logic().updateStatus(AppApi.#reboot, AppApi.version(), AppApi.#liveSince);
+  }
+
+  /**
+   * ⭐ **The box's door to the same countdown**: a stop the process was
+   * signalled to make. Armed, it runs the countdown (ten minutes unless the
+   * request names a shorter one; at once with nobody connected); unarmed,
+   * `inMs: 0` runs the zero sequence at once. A second request while one is
+   * counting is ignored unless it is sooner; one at zero is always ignored.
+   * Only the process boundary may call it (`NetworkBoundary`: `Server`'s
+   * signal handler, with no frame at all) — a root a scheduled callback
+   * plants is refused, so nothing in the world can.
+   */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
+  static planStop(request?: StopRequest): void {
+    logic().planStop(AppApi.#reboot, request ?? {});
   }
 
   private constructor() {}

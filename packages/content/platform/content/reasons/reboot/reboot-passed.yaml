@@ -1,0 +1,4 @@
+# `reboot at <time>` for a time already behind us today (Pacific).
+facts: {}
+says: "That time has passed."
+topic: shell.error

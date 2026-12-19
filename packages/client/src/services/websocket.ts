@@ -60,7 +60,24 @@ import {
   SUBSCRIPTION_SOURCES,
 } from "@saxonberg/types";
 import { nanoid } from "nanoid";
+import { SERVER_URL } from "../config";
 import { useStore, type PromptEntry, type StuffMetadata } from "../store/index";
+import type { BuildState } from "@saxonberg/types";
+import {
+  BUNDLE_BUILD,
+  NEWER_CLIENT_LINE,
+  REBOOT_RETRY_MS,
+  backLine,
+  isRebooting,
+  newerClient,
+} from "./reboot";
+
+/**
+ * The tab's note to its next page that it reloaded because the world came
+ * back from a reboot with a newer client — so the new page can say *The
+ * world is back.*. Session-scoped: it never outlives the tab.
+ */
+const BACK_KEY = "saxonberg.rebootBack";
 
 interface OutboundClientMessage {
   type: string;
@@ -206,6 +223,33 @@ class WebSocketClient {
    */
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /**
+   * ⭐ Reboot mode: set on a close that follows the server's
+   * zero — `BuildSource` said the world is rebooting (`rebooting`), which
+   * rides with the closing line. While it holds, the machine retries on a
+   * fixed short interval ({@link REBOOT_RETRY_MS}) and never gives up, and
+   * the first `connection-established` after it is "the world is back".
+   * ⚠ Entered ONLY on that announcement: a network blip or a crash keeps
+   * the backoff and its give-up.
+   */
+  private rebootMode = false;
+
+  /**
+   * The character this page was playing (the last `connection-established`),
+   * so a reboot can bring the player back into it: a restarted world holds
+   * no body for a socket, so the reconnect lands at the roster.
+   */
+  private playingId: string | null = null;
+
+  /** This bundle's own build — a field so a test can name one. */
+  private bundleBuild: string | undefined = BUNDLE_BUILD;
+
+  /**
+   * The served client build the *newer Saxonberg* notice was given for —
+   * once per build per page, never again (teach once, never nag).
+   */
+  private noticedClient: string | null = null;
+
   constructor() {
     this.registerBuiltinHandlers();
   }
@@ -246,6 +290,7 @@ class WebSocketClient {
             (payload as CharGenRosterPayload).accountName,
             (payload as CharGenRosterPayload).compactPlayerId,
           );
+        this.reenterAfterReboot((payload as CharGenRosterPayload).characters);
         return;
       }
       useStore.getState().setCharGenState(payload as CharGenStatePayload);
@@ -384,6 +429,10 @@ class WebSocketClient {
           return;
         }
 
+        // ⭐ Down because the world announced its reboot: retry short and
+        // never give up. Anything else keeps the backoff.
+        this.rebootMode = isRebooting(useStore.getState().buildState);
+
         // Retrying — `reconnecting` keeps the cockpit up and input
         // gated while the backoff loop runs.
         useStore.getState().setDisconnected(undefined, "reconnecting");
@@ -466,6 +515,7 @@ class WebSocketClient {
    */
   public disconnect(): void {
     this.intentionalDisconnect = true;
+    this.rebootMode = false;
     this.stopHeartbeat();
     // An armed backoff would reconnect a session the caller just ended.
     if (this.reconnectTimer !== null) {
@@ -764,7 +814,26 @@ class WebSocketClient {
     payload: ConnectionEstablishedPayload,
   ): void {
     console.info("WebSocketClient: Connection established:", payload);
+    // ⭐ The first connection after a reboot (or the page a reboot's
+    // self-refresh loaded) — read before the store forgets it.
+    const rebooted = this.rebootMode;
+    const afterReboot = this.takeBackNote() || rebooted;
+    this.rebootMode = false;
+    this.playingId = payload.player._id;
     useStore.getState().setConnected(payload);
+    const build = payload.build ?? null;
+    // ⚠ Only from reboot mode, never from the page the refresh loaded: a
+    // page that still is not the served build (a cached bundle, a dev
+    // server) would otherwise reload itself forever (the walk found it).
+    if (rebooted && newerClient(build, this.bundleBuild) !== null) {
+      // The player was already waiting: a newer client loads by itself,
+      // and the next page says the world is back.
+      this.leaveBackNote();
+      this.reloadPage();
+      return;
+    }
+    if (afterReboot) this.appendNotice(backLine(build));
+    this.applyBuildState(build);
     // ⚠ Here, not on the socket's `onopen`: this is the frame that says
     // the connection is USABLE, and it is the same seam `connectedAt`
     // is stamped from. Pinging a socket the server has not finished
@@ -1284,6 +1353,12 @@ class WebSocketClient {
       }
       return;
     }
+    if (env.subscriptionId === SESSION_SUBSCRIPTIONS.build) {
+      for (const change of env.changes) {
+        if (change.op !== "remove") this.applyBuildState(change.fields as BuildState);
+      }
+      return;
+    }
     if (env.subscriptionId === SESSION_SUBSCRIPTIONS.pressFeed) {
       for (const change of env.changes) {
         if (change.op === "remove") store.applyReleaseRemove(change.key);
@@ -1373,6 +1448,23 @@ class WebSocketClient {
   }
 
   private attemptReconnect(): void {
+    if (this.rebootMode) {
+      // ⭐ The world is rebooting: a fixed short retry and no give-up —
+      // the banner reads the estimate, then *taking longer than usual*,
+      // and the machine keeps trying — unless a world that
+      // is back says this page is no longer signed in (`checkSignedIn`).
+      // Not after the zero's own close: only a failed attempt asks.
+      if (this.reconnectAttempts > 0) void this.checkSignedIn();
+      this.reconnectAttempts++;
+      useStore
+        .getState()
+        .setDisconnected(undefined, "reconnecting", Date.now() + REBOOT_RETRY_MS);
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
+        this.connect(this.url);
+      }, REBOOT_RETRY_MS);
+      return;
+    }
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
       console.error("WebSocketClient: Max reconnection attempts reached");
       // Give up → `dropped`. For an authed non-guest this surfaces the
@@ -1407,8 +1499,113 @@ class WebSocketClient {
     }, delay);
   }
 
+  /**
+   * ⭐ Reboot mode meets a world that no longer knows this session (live-ops
+   * the client half): a browser cannot read why an
+   * upgrade was refused — the server's 401 arrives as a bare close — so
+   * after each failed attempt the page asks `/auth/status`. A world that
+   * ANSWERS and says this page is not signed in ends reboot mode: the
+   * normal signed-out front door, never *Rebooting…* forever. No answer —
+   * the box still down, the maintenance page's 503 — keeps retrying.
+   */
+  private async checkSignedIn(): Promise<void> {
+    let signedIn: unknown;
+    try {
+      const res = await fetch(`${SERVER_URL}/auth/status`, { credentials: "include" });
+      if (!res.ok) return;
+      signedIn = ((await res.json()) as { isAuthenticated?: unknown }).isAuthenticated;
+    } catch {
+      // No world to answer yet (or not JSON — a page between processes): keep retrying.
+      return;
+    }
+    if (signedIn !== false || !this.rebootMode || this.isConnected()) return;
+    this.rebootMode = false;
+    this.reconnectAttempts = 0;
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    const s = useStore.getState();
+    // The reboot is over for this page: no banner, no countdown.
+    const build = s.buildState;
+    s.setBuildState(build ? { ...build, reboot: null, rebooting: null } : null);
+    s.clearAuth();
+    s.setDisconnected(undefined, "dropped");
+    s.setConnectionPhase("unauthenticated");
+  }
+
   public isConnected(): boolean {
     return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+  }
+
+  /**
+   * `BuildSource`'s answer lands: the store takes it whole, and — once per
+   * served build — a client older than the one the box serves is told it
+   * may refresh. Never forced: a hot reload interrupts nobody.
+   */
+  private applyBuildState(state: BuildState | null): void {
+    useStore.getState().setBuildState(state);
+    const served = newerClient(state, this.bundleBuild);
+    if (served === null || served === this.noticedClient) return;
+    this.noticedClient = served;
+    this.appendNotice(NEWER_CLIENT_LINE);
+  }
+
+  /** A line the client itself says, in the scroll with the countdown lines. */
+  private appendNotice(text: string): void {
+    useStore.getState().appendFrame({
+      id: `build-${nanoid()}`,
+      topic: "session.notice",
+      body: text,
+      timestamp: Date.now(),
+    });
+  }
+
+  /**
+   * ⭐ Back where they stood: the roster a reconnect lands on after a
+   * reboot — in reboot mode, or on the page the reboot's self-refresh
+   * loaded — plays the character the page was playing, as the player's own
+   * `play` would. Any other roster (a sign-in, *Switch character*) is the
+   * player's to choose from.
+   */
+  private reenterAfterReboot(roster: readonly { playerId: string }[]): void {
+    const id = this.rebootMode ? this.playingId : this.readBackNote();
+    if (id === null || !roster.some((c) => c.playerId === id)) return;
+    this.sendCommand(`play ${id}`);
+  }
+
+  /** The character the previous page left in its note, without taking the note. */
+  private readBackNote(): string | null {
+    try {
+      const id = window.sessionStorage.getItem(BACK_KEY);
+      return id === null || id === "1" ? null : id;
+    } catch {
+      return null;
+    }
+  }
+
+  private leaveBackNote(): void {
+    try {
+      window.sessionStorage.setItem(BACK_KEY, this.playingId ?? "1");
+    } catch {
+      /* storage refused — the new page just does not say it */
+    }
+  }
+
+  /** Whether the previous page left the note; reading it removes it. */
+  private takeBackNote(): boolean {
+    try {
+      const had = window.sessionStorage.getItem(BACK_KEY) !== null;
+      if (had) window.sessionStorage.removeItem(BACK_KEY);
+      return had;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The self-refresh — a method so a test can watch it rather than reload. */
+  private reloadPage(): void {
+    window.location.reload();
   }
 }
 

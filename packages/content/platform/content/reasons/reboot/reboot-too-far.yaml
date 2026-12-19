@@ -1,0 +1,4 @@
+# `reboot in` further off than a week.
+facts: {}
+says: "A reboot can be at most a week away."
+topic: shell.error

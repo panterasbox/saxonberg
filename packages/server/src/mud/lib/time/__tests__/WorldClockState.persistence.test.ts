@@ -12,6 +12,7 @@ import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorldClockState } from '../WorldClockState';
 import { WorldClockApi } from '../../../api/worldclock';
+import { AppApi } from '../../../api/app';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../paths';
@@ -164,6 +165,26 @@ describe('WorldClockState persistence (AC3)', () => {
     expect(pm.saves).toHaveLength(1);
     expect(pm.saves[0]!.collection).toBe('world_state');
     expect(pm.saves[0]!.doc.elapsedGameTimeS).toBe(7200);
+  });
+
+  it('⭐ a boot into a closed world holds the clock at its restored instant until the world opens', async () => {
+    pm.setFindResult([{ elapsedGameTimeS: 7200, lastShutdownRealMs: 1 }]);
+    const registry = StuffApi.findByTemplatePath<WorldClockRegistry>(
+      TemplatePaths.worldClockRegistry,
+    )!;
+    AppApi.closeWorld();
+    try {
+      await registry.onCreate();
+      expect(WorldClockApi.isPaused()).toBe(true);
+      WorldClockApi._advanceForTesting(600_000);
+      expect(WorldClockApi.getNow().rawValue(), 'ten real minutes of boot move nothing').toBe(7200);
+      WorldClockApi.resume();
+      AppApi.openWorld();
+      expect(WorldClockApi.isPaused()).toBe(false);
+      expect(WorldClockApi.getNow().rawValue()).toBe(7200);
+    } finally {
+      AppApi.openWorld();
+    }
   });
 
   it('shutdown() is SystemRoot-gated and registry.boot() is caller-gated — denied under any caller frame', () => {

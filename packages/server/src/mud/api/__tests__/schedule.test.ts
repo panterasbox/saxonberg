@@ -133,6 +133,32 @@ describe('ScheduleApi.schedule', () => {
     }).not.toThrow();
   });
 
+  it('⭐ a delay past one timer (2^31 − 1 ms) is chained: it fires when it says, never early', () => {
+    const fn = vi.fn();
+    const week4 = 28 * 24 * 3600 * 1000; // past the ~24.8-day timer limit
+    ScheduleApi.schedule(week4, fn);
+    vi.advanceTimersByTime(1000);
+    expect(fn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(week4 - 1001);
+    expect(fn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('a chained delay cancels in any leg', () => {
+    const fn = vi.fn();
+    const handle = ScheduleApi.schedule(3 * 2_147_483_647, fn);
+    vi.advanceTimersByTime(2_147_483_647 + 5);
+    ScheduleApi.cancel(handle);
+    vi.advanceTimersByTime(3 * 2_147_483_647);
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('refuses an infinite delay, and a recurring interval past one timer', () => {
+    expect(() => ScheduleApi.schedule(Number.POSITIVE_INFINITY, () => {})).toThrow(RangeError);
+    expect(() => ScheduleApi.recurring(2_147_483_648, () => {})).toThrow(RangeError);
+  });
+
   it('fires with no causingCommandId when scheduled outside any command', () => {
     let observed: string | null = '<not-set>';
     ScheduleApi.schedule(10, () => {

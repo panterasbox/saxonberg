@@ -279,50 +279,127 @@ describe('⭐ index replacement (privacy-holes N14)', () => {
   });
 });
 
-describe('⭐ what the schema no longer declares is dropped at boot (#281)', () => {
-  afterEach(() => vi.restoreAllMocks());
+describe('⭐ dropUndeclaredIndexes (#281)', () => {
+  type Found = Record<string, unknown> & { name: string; key: Record<string, unknown> };
 
-  type Idx = { name: string; key: Record<string, unknown> };
-  /** A fake collection per name, each holding the indexes the test stages. */
-  function fakeDb(staged: Record<string, Idx[]>) {
+  /** How the server would describe a planned index: its name, key and options; a text index as weights. */
+  function describedAs(p: ReturnType<PersistenceManager['plannedIndexes']>[number], name: string): Found {
+    if (p.text) {
+      return { name, key: { _fts: 'text', _ftsx: 1 }, weights: Object.fromEntries(Object.keys(p.keys).map((k) => [k, 1])) };
+    }
+    const o = p.options;
+    return {
+      name,
+      key: { ...p.keys },
+      ...(o.unique ? { unique: true } : {}),
+      ...(o.expireAfterSeconds !== undefined ? { expireAfterSeconds: o.expireAfterSeconds } : {}),
+      ...(o.partialFilterExpression ? { partialFilterExpression: o.partialFilterExpression } : {}),
+      // The server fills a collation's defaults in.
+      ...(o.collation ? { collation: { caseLevel: false, version: '57.1', ...o.collation } } : {}),
+      v: 2,
+    };
+  }
+
+  /** A fake database: every schema collection lists its declared indexes plus `extra[collection]`. */
+  function fakeDb(pm: PersistenceManager, extra: Record<string, Found[]> = {}, missing: string[] = []) {
     const dropped: string[] = [];
-    const droppedWhole: string[] = [];
-    const collection = (name: string) => ({
-      indexes: vi.fn(async () => {
-        if (!(name in staged)) throw Object.assign(new Error('ns not found'), { code: 26 });
-        return [{ name: '_id_', key: { _id: 1 } }, ...staged[name]!];
-      }),
-      dropIndex: vi.fn(async (idx: string) => {
-        dropped.push(`${name}.${idx}`);
-      }),
-      drop: vi.fn(async () => {
-        droppedWhole.push(name);
-        return true;
-      }),
+    const walked: string[] = [];
+    const plan = pm.plannedIndexes();
+    vi.spyOn(pm, 'getCollection').mockImplementation((name: string) => {
+      walked.push(name);
+      const own = plan.filter((p) => p.collection === name).map((p, i) => describedAs(p, `declared_${i}`));
+      return {
+        indexes: vi.fn(async () => {
+          if (missing.includes(name)) throw Object.assign(new Error('ns does not exist'), { code: 26 });
+          return [{ name: '_id_', key: { _id: 1 } }, ...own, ...(extra[name] ?? [])];
+        }),
+        dropIndex: vi.fn(async (n: string) => {
+          dropped.push(`${name}.${n}`);
+        }),
+      } as never;
     });
-    return { collection, dropped, droppedWhole };
+    return { dropped, walked };
   }
 
-  function drop(pm: PersistenceManager): Promise<void> {
-    return (pm as unknown as { dropUndeclared: () => Promise<void> }).dropUndeclared();
-  }
-
-  it('⭐ an undeclared index is dropped and logged; the declared ones and `_id_` stay', async () => {
+  it('a database holding exactly what the docs declare drops nothing — e2e\'s second boot is a no-op', async () => {
     const pm = PersistenceManager.get();
     pm.loadSchemaDocs(SCHEMA_DIR);
-    const declared = pm.plannedIndexes().find((i) => i.collection === Collections.HolderSnapshots && 'pinned' in i.keys)!;
-    const db = fakeDb({
-      [Collections.HolderSnapshots]: [
-        { name: 'pinned_1', key: { ...declared.keys } },
-        { name: 'legacyOwner_1', key: { legacyOwner: 1 } },
+    const { dropped, walked } = fakeDb(pm);
+    expect(await pm.dropUndeclaredIndexes()).toEqual([]);
+    expect(dropped).toEqual([]);
+    expect(walked.sort()).toEqual(pm.allSchemaDocs().map((d) => d.collection).sort());
+  });
+
+  it('⭐ the stale partial-unique recipe index that took the live world down is dropped and named; `_id_` never', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { dropped } = fakeDb(pm, {
+      documents: [
+        {
+          name: 'kind_1_data.recipeId_1',
+          key: { kind: 1, 'data.recipeId': 1 },
+          unique: true,
+          partialFilterExpression: { kind: 'recipe' },
+        },
       ],
     });
-    vi.spyOn(pm, 'getCollection').mockImplementation(((n: string) => db.collection(n)) as never);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await drop(pm);
-    expect(db.dropped).toEqual([`${Collections.HolderSnapshots}.legacyOwner_1`]);
-    expect(warn.mock.calls.join(' ')).toContain(
-      `dropped index 'legacyOwner_1' on ${Collections.HolderSnapshots} — the schema no longer declares it.`,
+    expect(await pm.dropUndeclaredIndexes()).toEqual([{ collection: 'documents', name: 'kind_1_data.recipeId_1' }]);
+    expect(dropped).toEqual(['documents.kind_1_data.recipeId_1']);
+    expect(warn.mock.calls.join(' ')).toContain("dropped index 'kind_1_data.recipeId_1' on documents");
+  });
+
+  it('a declared key pattern with options the docs do not state is undeclared: unique, sparse, a TTL, a different filter or collation', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const plain = pm.plannedIndexes().find((p) => !p.text && !p.options.unique && !p.options.partialFilterExpression && !p.options.collation && p.options.expireAfterSeconds === undefined)!;
+    const partial = pm.plannedIndexes().find((p) => p.options.partialFilterExpression !== undefined)!;
+    const base = describedAs(plain, 'x');
+    const { dropped } = fakeDb(pm, {
+      [plain.collection]: [
+        { ...base, name: 'as_unique', unique: true },
+        { ...base, name: 'as_sparse', sparse: true },
+        { ...base, name: 'as_ttl', expireAfterSeconds: 60 },
+        { ...base, name: 'as_collated', collation: { locale: 'en', strength: 2 } },
+        { ...base, name: 'reordered', key: Object.fromEntries(Object.entries(plain.keys).reverse()) },
+      ],
+      [partial.collection]: [{ ...describedAs(partial, 'other_filter'), partialFilterExpression: { elsewhere: { $exists: true } } }],
+    });
+    await pm.dropUndeclaredIndexes();
+    const expected = [
+      `${plain.collection}.as_unique`,
+      `${plain.collection}.as_sparse`,
+      `${plain.collection}.as_ttl`,
+      `${plain.collection}.as_collated`,
+      `${partial.collection}.other_filter`,
+    ];
+    // A reversed key pattern is a different index only when it has two or more fields.
+    if (Object.keys(plain.keys).length > 1) expected.push(`${plain.collection}.reordered`);
+    expect(dropped.sort()).toEqual(expected.sort());
+  });
+
+  it('a partial filter is compared by value, not by key order', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    const multi = pm.plannedIndexes().find(
+      (p) => p.options.partialFilterExpression && Object.keys(p.options.partialFilterExpression).length > 1,
     );
+    const target = multi ?? pm.plannedIndexes().find((p) => p.options.partialFilterExpression)!;
+    const reversed = Object.fromEntries(Object.entries(target.options.partialFilterExpression!).reverse());
+    const { dropped } = fakeDb(pm, {
+      [target.collection]: [{ ...describedAs(target, 'same_reordered'), partialFilterExpression: reversed }],
+    });
+    await pm.dropUndeclaredIndexes();
+    expect(dropped).toEqual([]);
+  });
+
+  it('a collection nothing has written yet has no index to drop; one the docs do not name is never walked', async () => {
+    const pm = PersistenceManager.get();
+    pm.loadSchemaDocs(SCHEMA_DIR);
+    const { walked, dropped } = fakeDb(pm, {}, ['update_events']);
+    await expect(pm.dropUndeclaredIndexes()).resolves.toEqual([]);
+    expect(dropped).toEqual([]);
+    expect(walked).not.toContain('system.profile');
   });
 });

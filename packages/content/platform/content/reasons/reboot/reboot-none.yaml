@@ -1,0 +1,5 @@
+# Nothing is scheduled: `reboot cancel` with nothing to call off, and the
+# line bare `reboot` and `update` print when no reboot is coming.
+facts: {}
+says: "No reboot is scheduled."
+topic: shell.error

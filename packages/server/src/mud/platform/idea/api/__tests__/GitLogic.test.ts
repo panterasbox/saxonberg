@@ -370,6 +370,83 @@ describe('GitApi.revert', () => {
   });
 });
 
+describe('GitApi.upstream / advanceTo / rewindTo — the follower', () => {
+  /** Run `fn` as the follower's tick does: directly under a root acting as the system `update`. */
+  const asUpdate = <T>(fn: () => Promise<T>): Promise<T> =>
+    ExecutionContextApi.runRoot(null, 'system:update', fn, { acting: { system: 'update' } });
+
+  /** Land a merge request on the remote's main from a throwaway clone; its sha. */
+  function landMerge(iid: number, title: string, files: Record<string, string>): string {
+    const other = mkdtempSync(path.join(tmpdir(), 'gitlogic-merge-'));
+    try {
+      git(other, ['clone', '-q', bare, '.']);
+      git(other, ['config', 'user.email', 'adv@saxonberg.local']);
+      git(other, ['config', 'user.name', 'Adv']);
+      git(other, ['switch', '-q', '-c', 'feature']);
+      for (const [rel, text] of Object.entries(files)) {
+        mkdirSync(path.dirname(path.join(other, rel)), { recursive: true });
+        writeFileSync(path.join(other, rel), text, 'utf8');
+      }
+      git(other, ['add', '-A']);
+      git(other, ['commit', '-q', '-m', title]);
+      git(other, ['switch', '-q', 'main']);
+      git(other, ['merge', '--no-ff', '-q', '-m', `Merge branch 'feature' into 'main'\n\n${title}\n\nSee merge request p/s!${iid}`, 'feature']);
+      git(other, ['push', '-q', 'origin', 'main']);
+      return git(other, ['rev-parse', 'HEAD']).trim();
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
+  }
+
+  it('admits only a root acting as `update`', () => {
+    expect(() => GitApi.upstream('origin/main')).toThrow(SecurityError);
+    expect(() => GitApi.advanceTo('HEAD')).toThrow(SecurityError);
+    expect(() => GitApi.rewindTo('HEAD')).toThrow(SecurityError);
+  });
+
+  it('reads the merges ahead — number, title, files, the texts the classifier reads — and the dirty set', async () => {
+    const before = git(work, ['rev-parse', 'HEAD']).trim();
+    const sha = landMerge(42, 'the lounge bar', {
+      [BAR_REL]: 'export const bar = 1;\n',
+      'deploy/needs/the-bar.yaml': 'need: restart\nwhy: the bar moves\n',
+      [DOCS_REL]: '# docs, again\n',
+    });
+    put(OTHER_REL, 'export const other = 9;\n'); // a live edit
+    const read = await asUpdate(() => GitApi.upstream('origin/main'));
+    expect(read.refusal).toBeNull();
+    expect(read.head).toBe(before);
+    expect(read.target).toBe(sha);
+    expect(read.ahead).toHaveLength(1);
+    const m = read.ahead[0]!;
+    expect([m.sha, m.parent, m.iid, m.title]).toEqual([sha, before, 42, 'the lounge bar']);
+    expect(m.files.map((f) => `${f.status} ${f.path}`).sort()).toEqual(
+      [`M ${BAR_REL}`, `M ${DOCS_REL}`, 'A deploy/needs/the-bar.yaml'].sort(),
+    );
+    expect(Object.keys(m.texts).sort()).toEqual([BAR_REL, 'deploy/needs/the-bar.yaml'].sort());
+    expect(m.texts[BAR_REL]).toBe('export const bar = 1;\n');
+    expect(read.dirty).toContain(OTHER_REL);
+
+    // Forward, then back.
+    await asUpdate(() => GitApi.advanceTo(sha));
+    expect(git(work, ['rev-parse', 'HEAD']).trim()).toBe(sha);
+    const since = await asUpdate(() => GitApi.upstream('origin/main', { since: before }));
+    expect(since.ahead).toEqual([]);
+    expect(since.since.map((x) => x.iid)).toEqual([42]);
+    await asUpdate(() => GitApi.rewindTo(before));
+    expect(git(work, ['rev-parse', 'HEAD']).trim()).toBe(before);
+  });
+
+  it('refuses to follow a checkout with commits of its own, and a ref that is not there', async () => {
+    landMerge(43, 'upstream moves', { [DOCS_REL]: '# moved\n' });
+    put(BAR_REL, 'export const bar = 7;\n');
+    commitAll('a publish nobody merged');
+    const read = await asUpdate(() => GitApi.upstream('origin/main'));
+    expect(read.refusal).toMatch(/the checkout has 1 commit\(s\) origin\/main does not/);
+    const none = await asUpdate(() => GitApi.upstream('refs/drive/nowhere'));
+    expect(none.refusal).toBe('there is no refs/drive/nowhere');
+  });
+});
+
 describe('GitLogic singleton encapsulation', () => {
   beforeEach(() => {
     StuffApi.clearAll();

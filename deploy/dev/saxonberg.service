@@ -1,15 +1,30 @@
-# systemd unit for the DEV (mutable) instance — the server runs from a
-# live, writable git checkout via tsx, so in-game write/reload and the
-# future GitApi operate on the same tree. Install on the box at
+# systemd unit for the box — the server runs from a live, writable git
+# checkout via tsx, following master (live-ops). Install at
 # /etc/systemd/system/saxonberg.service, then:
 #   sudo systemctl daemon-reload && sudo systemctl enable --now saxonberg
 #
-# "DEV" means mutable source, NOT local dev-mode: it still runs behind
-# Caddy TLS with NODE_ENV=production (secure cookies, prod client build,
-# real Google auth). See docs/deployment.md § Two instances.
+# ⭐ How the box updates itself (docs/deployment.md § The box follows
+# master): the server looks at master every five minutes and applies what
+# goes live in place; what needs a reboot waits for the Prime Minister's
+# `reboot`, whose zero ends the process — and `Restart=always` brings it
+# back through `prepare.sh`, which fast-forwards, installs, builds the types
+# and fetches the client bundle. So a reboot IS the deploy. A
+# `systemctl stop` stays stopped.
+#
+# ⭐ The stop: a SIGTERM to an ARMED server
+# (SAXONBERG_PLANNED_STOP=1) runs the in-game countdown — ten minutes, or
+# what `deploy/dev/update.sh --in` asked for — then saves everyone and
+# exits. So node must be the MAIN PROCESS and hear the signal once: no pnpm
+# wrapper, no tsx CLI parent (each forwarded it and then exited, and in
+# December no stop saved). `KillMode=mixed` signals the main process only
+# and SIGKILLs the cgroup only if the stop outlives TimeoutStopSec.
+#
+# Kill switch for following: remove the SAXONBERG_FOLLOW line, then
+# `sudo systemctl daemon-reload` and reboot (in game, or update.sh) — the
+# box then boots the checkout as it stands and never moves it.
 
 [Unit]
-Description=Saxonberg game server (dev / mutable instance)
+Description=Saxonberg game server
 After=network-online.target
 Wants=network-online.target
 
@@ -18,21 +33,32 @@ Type=simple
 User=saxonberg
 Group=saxonberg
 WorkingDirectory=/srv/saxonberg
-# Secrets materialized from SSM Parameter Store off-box, then scp'd here
-# (chmod 600, owned by saxonberg). The app never talks to AWS.
+# Secrets materialized from SSM Parameter Store off-box (the manual
+# `write-env` CI job scp's it here; chmod 600, owned by saxonberg). Read at
+# each start, so a new file takes effect at the next reboot.
 EnvironmentFile=/srv/saxonberg/.env
 Environment=NODE_ENV=production
 Environment=PORT=2010
 Environment=CLIENT_DIST=/srv/saxonberg/packages/client/dist
 Environment=SAXONBERG_ROOT=/srv/saxonberg
+# Follow master. Remove this line to stop following (the kill switch).
+Environment=SAXONBERG_FOLLOW=origin/master
+# A SIGTERM runs the in-game countdown rather than stopping at once.
+Environment=SAXONBERG_PLANNED_STOP=1
+# Fast-forward, install, build types, fetch the client bundle.
+ExecStartPre=/srv/saxonberg/deploy/dev/prepare.sh
+# `exec node --import tsx src/preload.js` — node as the main PID.
 ExecStart=/srv/saxonberg/deploy/dev/run-server.sh
-Restart=on-failure
-RestartSec=5
-# The server traps SIGTERM for graceful shutdown (Server.setupShutdownHandlers).
+Restart=always
+RestartSec=10
+# prepare.sh's install + the cold boot (~8 min measured on this box).
+TimeoutStartSec=900
 KillSignal=SIGTERM
-TimeoutStopSec=30
+KillMode=mixed
+# A ten-minute countdown, the save (~5 min measured, #197) and room.
+TimeoutStopSec=1800
 # Light hardening for the co-hosted box. NOT ProtectHome — the app user's
-# home holds the pnpm store and git config (the eventual GitApi runs git
+# home holds the pnpm store and git config (GitApi and the follower run git
 # as this user).
 NoNewPrivileges=true
 PrivateTmp=true

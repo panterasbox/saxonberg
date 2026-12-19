@@ -199,6 +199,15 @@ The description carries:
 - ⛔ **the soak drive's name**, for the soak lane to run after merge;
 - anything the user should look at first.
 
+⭐ **The deploy need is not a note in the description.** The box derives
+what a merge needs from the files it changed (live-ops D4: live · new
+things only · content · client · restart · reset) and applies or holds it
+by itself. When the files UNDERSELL the change — a content row whose new
+meaning needs a reset, a counter that must move at a restart — commit
+`deploy/needs/<branch-slug>.yaml` with `need:` (one of the six words) and
+`why:` (one line). It can only raise the need, never lower it;
+`lint:deploy-needs` reads its shape. No free-text *"deploy needs …"* line.
+
 ⚠⚠ **Anything the user waits on must justify itself in the message that
 makes them wait** — what it is, why their next step cannot start
 without it, how long. If you cannot write that sentence, hand over now.
@@ -211,7 +220,7 @@ process profile found this behind its repeat failures ([process-profile](../../.
 rules did not hold* 5). So every delegated brief includes, inline:
 
 1. **The requirements' surface** that the wave touches — the command sheet rows and the transcript lines, verbatim.
-2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it.
+2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it. And every approved transcript line ships **word for word** — dropping, merging or rewording one, however much better it reads, is a product gap too (B5).
 3. **The review questions for the wave's phase** — P10–P13 and P16, B1–B4 — as the questions themselves, not a link.
    ⭐ **And always P4 with its recipe** — a builder probes because it does not know the predicate exists, so the brief
    says what to use instead: **never** `typeof x.m === "function"`, `x.m?.()`, `"m" in x`, `if (x.m)`, or a method

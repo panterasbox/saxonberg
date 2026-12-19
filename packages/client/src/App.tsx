@@ -539,6 +539,10 @@ function App() {
         ...(typeof data.resetPolicy === "string" && data.resetPolicy
           ? { resetPolicy: data.resetPolicy }
           : {}),
+        ...(data.kept === true ? { kept: true as const } : {}),
+        ...(data.build && typeof data.build.version === "string"
+          ? { build: data.build }
+          : {}),
       });
 
       if (data.isAuthenticated) {

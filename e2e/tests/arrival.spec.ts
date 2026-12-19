@@ -240,9 +240,12 @@ test.describe('arrival on a phone', () => {
       const body = (await res.json()) as {
         online?: number;
         resetPolicy?: string;
+        kept?: boolean;
       };
       expect(typeof body.online).toBe('number');
       expect(body.resetPolicy).toBeUndefined();
+      // ⭐ live-ops D20: with the wipe not armed, the box says it keeps.
+      expect(body.kept).toBe(true);
     } finally {
       await ctx.dispose();
     }

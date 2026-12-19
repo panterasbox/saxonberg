@@ -145,6 +145,14 @@ boot. There is no coupling to wall-clock time across downtime — a
 crash or a week offline both just resume where the clock last
 persisted. This is the deliberate choice over a real-clock-coupled
 model (which would "catch up" elapsed real time on restart).
+⭐ **The boot holds it too** (live-ops): a cold boot is minutes on the
+box, so a boot into a closed world restores the clock **paused**
+(*restored at … held until the world opens* in the log) and
+`AppBootstrap` resumes it beside `AppApi.openWorld()` — before that a
+993 s boot ran the clock 4,143 game seconds past where it stopped. And
+the stop saves it: a reboot's zero runs `Server.stop` under a root of
+its own, so `shutdown()`'s `SystemRoot` gate admits it (see
+[live-ops.md](./live-ops.md)).
 
 ### Anchor math
 
@@ -274,7 +282,8 @@ subsequent saves upsert in place.
 
 The **lifecycle is owned by the Api**, invoked from the backend layer:
 
-- `WorldClockApi.boot()` — `loadOrSeed` → `restore` → start backstop →
+- `WorldClockApi.boot()` — `loadOrSeed` → `restore` (held paused while
+  the world is closed, resumed at `openWorld`) → start backstop →
   register system schedules. Called once as a sequencer step in
   `AppBootstrap.run()` (after `BootstrapManager.run()`, so any Stuff
   re-establishing a schedule in `onCreate` has a live clock).

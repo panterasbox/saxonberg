@@ -1,0 +1,5 @@
+# A reboot asked for less than a minute away (`reboot in 30s`, or a clock
+# time under a minute off): nobody would hear the countdown.
+facts: {}
+says: "A reboot needs at least a minute."
+topic: shell.error

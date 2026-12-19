@@ -2998,6 +2998,16 @@ export const AppSettingKeys = {
    * local clock; unset is 4 (04:00). Independent of the wipe's dials.
    */
   archiveCopyHour: "archive.copyHour",
+  /**
+   * The quiet hour (live-ops): the hour, 0–23 Pacific, a `reboot at quiet`
+   * lands on. Seeded 5 (5 a.m. — clear of the nightly copy and the wipe).
+   */
+  rebootQuietHour: "reboot.quietHour",
+  /**
+   * The phase label beside the version (live-ops): *Saxonberg 2026.51 ·
+   * alpha*. Seeded `alpha`.
+   */
+  versionPhase: "version.phase",
 } as const;
 
 /**
@@ -3831,6 +3841,8 @@ export const AppSettingTiers: Readonly<
   moderationTestClockOffset: "B",
   courtJuryTenure: "B",
   archiveCopyHour: "B",
+  rebootQuietHour: "B",
+  versionPhase: "B",
 };
 
 export type AppSettingKey =

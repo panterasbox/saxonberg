@@ -3194,6 +3194,8 @@ export const SUBSCRIPTION_SOURCES = {
   which: '/platform/idea/source/WhichSource',
   /** ⭐ The legislature as the Govern screen shows it — one change per scope (floor S16). */
   floor: '/platform/idea/source/FloorSource',
+  /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone. */
+  build: '/platform/idea/source/BuildSource',
 } as const;
 
 /**
@@ -3206,6 +3208,7 @@ export const SUBSCRIPTION_SOURCES = {
 export const SESSION_SUBSCRIPTIONS = {
   clientState: 'session:client-state',
   pressFeed: 'session:press-feed',
+  build: 'session:build',
 } as const;
 
 /**
@@ -4293,10 +4296,44 @@ export interface FrontCapitalHouse {
   members: number;
 }
 
-/** The running build's identity — null when the deploy did not stamp one. */
+/**
+ * The running build's identity — null when there is no build
+ * to name (no checkout, no image stamp). Rides the overlay's show and the
+ * front door's `/auth/status`.
+ */
 export interface StreamBuild {
+  /** The commit's full sha. */
   sha: string;
+  /** The commit's committer date, ISO-8601. */
   at: string;
+  /** The version in its short form: `2026.51 · alpha`. */
+  version: string;
+}
+
+/**
+ * ⭐ The running build and any scheduled reboot, the same for every session:
+ * `BuildSource`'s answer — its snapshot rides
+ * `connection-established.build`, a change replaces key `build` whole.
+ */
+export interface BuildState {
+  /** The running build, or null when there is none to name. */
+  build: StreamBuild | null;
+  /** The scheduled reboot: when (epoch ms) and why (empty when no reason was given). */
+  reboot: { at: number; reason: string } | null;
+  /**
+   * The world is stopping: since when (epoch ms, the countdown's zero) and
+   * the measured estimate of the reboot (ms), or null when no reboot has
+   * been measured. Past twice the estimate the client says it is taking
+   * longer than usual.
+   */
+  rebooting: { since: number; estimateMs: number | null } | null;
+  /**
+   * The client build the box serves (`dist/build.json`'s
+   * `sha`), or absent when the box serves no stamped bundle. A client
+   * whose own bundle (`VITE_BUILD_SHA`) differs offers a refresh once,
+   * and after a reboot refreshes itself.
+   */
+  client?: string;
 }
 
 /**
@@ -5560,6 +5597,13 @@ export interface ConnectionEstablishedPayload {
    */
   releaseWindow: ReleaseRow[];
   /**
+   * ⭐ The running build and any scheduled reboot — the
+   * `BuildSource` subscription's snapshot; its changes ride
+   * `subscription-delta` under `SESSION_SUBSCRIPTIONS.build`. Absent from
+   * a server that predates it.
+   */
+  build?: BuildState;
+  /**
    * ⭐⭐ **The record layer's backfill — the frames the server retained
    * for this player, oldest→newest.**
    *
@@ -6060,6 +6104,24 @@ export interface AuthStatusResponse {
    * resetting or it is not rendered.
    */
   resetPolicy?: string;
+  /**
+   * ⭐ The box keeps what its members own: sent instead of
+   * `resetPolicy` whenever the nightly wipe is not armed (`world.reset.mode`
+   * is not `enforce`). The front door then says *"Your characters and what
+   * they own are kept."* — and absent both, it says nothing.
+   */
+  kept?: true;
+  /**
+   * The build that is running (live-ops): the version line the front page's
+   * footer shows (`Saxonberg 2026.51 · alpha`). Absent when there is no
+   * build to name — the client then shows no line.
+   */
+  build?: StreamBuild;
+  /**
+   * The running build's release tag, `2026.51.N`: what
+   * CI's Friday `tag-release` job tags that commit with. No client shows it.
+   */
+  tag?: string;
   /**
    * The login providers this server has configured (env-gated strategy
    * registration). Drives start-screen button *enablement* only — the

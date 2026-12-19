@@ -10,7 +10,7 @@ uniformly across all activity shapes.
 Wave 1 ships the substrate — `EngagedMixin` on `Character`,
 `SchedulerApi` with the five-outcome start contract, the
 activity-class registry that makes lifecycle dispatch HMR-aware, the
-five framework-intrinsic abort reasons, and the `cancel` verb. **No
+six framework-intrinsic abort reasons, and the `cancel` verb. **No
 v1 controllers register engagements yet.** Walking, mounting,
 sitting, reading, etc. stay synchronous — v1's game-feel target is
 responsive controllers, not durative content for its own sake. The
@@ -133,7 +133,7 @@ fires on what cadence; the scheduler owns the timers.
 
 **Cancelability on the wire.** Every `Engagement` ships with
 `EngagementStartedNote.cancelable: boolean`, computed at start time.
-v1 default is `true`. The five framework-intrinsic abort reasons
+v1 default is `true`. The six framework-intrinsic abort reasons
 are always accepted, so the `cancel` verb always works against
 every v1 activity. Authors who later need a non-cancelable
 engagement (a resolved fall, a checkmate animation) set
@@ -469,7 +469,7 @@ registry from its own `lib/<subsystem>/abort-reasons.ts` (or, for
 small augmentations, inline at the top of the subsystem's primary
 mixin file — the activity framework does this in `Engaged.ts`).
 
-The five framework-intrinsic reasons:
+The six framework-intrinsic reasons:
 
 | Reason                  | Fired when                                                |
 |-------------------------|-----------------------------------------------------------|
@@ -478,16 +478,16 @@ The five framework-intrinsic reasons:
 | `preconditions-changed` | `onComplete` revalidation failed; activity self-aborts.   |
 | `host-destroyed`        | The engagement's `getHost()` Stuff was destructed.        |
 | `thrown`                | `onComplete` / `onAbort` / emission event threw.          |
+| `restart`               | The world reached a reboot's zero; a CONNECTED body's acts only (see below). |
 
 Other reasons live in their owning subsystems — `combat`,
-`social-interrupt`, `posture-changed`, `environmental`, `restart`
-(future shutdown-lifecycle). None belong here; they augment as
+`social-interrupt`, `posture-changed`, `environmental`. None belong here; they augment as
 their content earns the framework slot.
 
 ### Acceptance policy
 
 `interruptibleBy: Set<AbortReason>` is an **opt-in list for
-non-framework-intrinsic reasons**. The five framework-intrinsic
+non-framework-intrinsic reasons**. The six framework-intrinsic
 reasons are always accepted — you can't opt out of "the framework
 is aborting you because you called cancel." Other reasons abort the
 engagement only if they appear in `interruptibleBy`.
@@ -603,9 +603,16 @@ why this shape was chosen.
    constructor entanglement.
 2. **EngagedMixin storage is runtime-only.** Engagements don't
    persist — a server restart drops every in-flight engagement.
-   Future `shutdown-lifecycle` subsystem will own the `restart`
-   `AbortReason` augmentation; firing semantics are deferred. v1's
-   short-running server makes this a non-issue.
+   At a reboot's zero `SchedulerApi.cancelForRestart()` ends every
+   engagement whose actor has a live connection with `restart`, so
+   each says its own abort line before the socket closes; nothing
+   else is told (a thing's re-armed engagement — the `Voyage` — and
+   an NPC's beat are left as a stop leaves them, since an abort would
+   clear what re-arms them). In a reboot's last minute
+   `SchedulerRegistry.start` warns an act that cannot finish before
+   zero (*The world reboots in 40 seconds; this will stop when it
+   does.*) and starts it anyway. Resuming an act across a reboot is
+   not built (releases-slate). See [live-ops.md](./live-ops.md).
 3. **Lifecycle dispatch routes through `SchedulerRegistry`'s
    `activityRegistry`, not instance prototype.** Activities are plain
    TS classes (not Stuff-templated), so they don't pick up HMR like
@@ -739,9 +746,10 @@ sibling slates:
   invariants) such that in-flight engagements can't safely resume.
   Infrastructure ships in v1; the verb is a small future
   addition.
-- **Server-restart lifecycle for in-flight engagements.** The
-  `restart` `AbortReasonRegistry` augmentation lands when the
-  shutdown-lifecycle subsystem ships.
+- **Resuming an in-flight engagement across a reboot.** `restart`
+  ends a connected body's acts at a reboot's zero
+  ([live-ops.md](./live-ops.md)); carrying one over is
+  releases-slate's, with `restart` as its attach point.
 
 ## An engagement held by a THING, re-armed after a restart (the maritime build, 2026-10)
 

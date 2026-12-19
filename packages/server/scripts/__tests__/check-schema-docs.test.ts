@@ -297,7 +297,8 @@ describe('the real tree', () => {
     // its organization); W3 `groups` (a `group` document at its path); W7
     // `court_cases` (a `case` document under its court) and `votes` (a `vote`
     // document under what asked it). The images build (master) retired
-    // `media_assets` (images are documents).
-    expect(Object.values(Collections).length).toBe(41);
+    // `media_assets` (images are documents) → 41; live ops (master) added
+    // `update_events` and `sessions` (express sessions in Mongo) → 43.
+    expect(Object.values(Collections).length).toBe(43);
   });
 });

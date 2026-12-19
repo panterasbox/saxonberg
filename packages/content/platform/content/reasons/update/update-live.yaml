@@ -1,0 +1,10 @@
+# The Prime Minister's `update`: a merge applied in place since the last
+# reboot. A merge that reloaded files says how many; one whose set holds a
+# class, mixin or value class (new things only) says that standing objects
+# keep the old code until a reboot.
+facts:
+  merge: text
+  files: text
+  standing: text
+says: "Live: {{ merge }}{% if files != '' %} — {{ files }} reloaded{% if standing != '' %}; new things get it, standing ones at the next reboot{% endif %}{% endif %}."
+topic: shell.result

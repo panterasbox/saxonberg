@@ -72,8 +72,10 @@ export const SCALE_READERS: ReadonlySet<string> = new Set([
  * callers.
  */
 export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
-  // An engagement's progress is wall time since it started (elapsedFraction).
-  "packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts": 1,
+  // An engagement's progress is wall time since it started (elapsedFraction);
+  // and a reboot is wall time, so the last-minute warning asks whether an
+  // act's game duration outruns the real seconds left.
+  "packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts": 2,
   // A haul's effort and a swim's crossing are real seconds, engaged as game ms.
   "packages/server/src/mud/platform/idea/cmd/inventory/cordage/PullController.ts": 1,
   "packages/server/src/mud/platform/idea/cmd/movement/LocomotionControllerBase.ts": 1,

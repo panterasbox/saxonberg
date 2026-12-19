@@ -52,8 +52,12 @@ export interface FakeGroup {
   members: Array<{ id: string; role: string }>;
 }
 export const groups: FakeGroup[] = [];
-/** The in-memory title registry behind the ParcelApi seams the installer uses. */
-export const parcels: Array<{ extent: string; owner: ParcelOwner }> = [];
+/**
+ * The in-memory title registry behind the ParcelApi seams the installer uses.
+ * `bought` — the title's chain has a `transfer` (or `subdivide`) in it: its
+ * holder acquired it, so a different claim is a sale, never drift.
+ */
+export const parcels: Array<{ extent: string; owner: ParcelOwner; bought?: boolean }> = [];
 
 /** A holder as one comparable key. */
 function holderKey(o: ParcelOwner): string {
@@ -95,6 +99,12 @@ export function stubRegistries(): void {
       return { outcome: 'granted', holder: claim.holder };
     }
     if (holderKey(row.owner) === holderKey(claim.holder)) return { outcome: 'kept', holder: row.owner };
+    // The registry's drift rule: a group that only ever held
+    // it by a pack's grant is a former pack holder — the title follows.
+    if (row.owner.kind === 'group' && !row.bought) {
+      row.owner = claim.holder;
+      return { outcome: 'regranted', holder: claim.holder };
+    }
     return { outcome: 'conflict', holder: row.owner };
   });
   const covering = (path: string): { extent: string; owner: ParcelOwner } | null => {

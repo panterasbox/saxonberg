@@ -18,7 +18,9 @@ import { create } from "zustand";
 import type {
   AccountLinkSummary,
   AuthState,
+  BuildState,
   ReleaseRow,
+  StreamBuild,
   CharGenRosterEntry,
   AccountStandingPayload,
   CharGenStatePayload,
@@ -376,11 +378,31 @@ interface StoreState
    * "the world resets nightly" as fixed copy while nothing implemented
    * a wipe, so the notice renders only when a server says it is true.
    */
-  serverFacts: { online?: number; resetPolicy?: string };
+  serverFacts: {
+    online?: number;
+    resetPolicy?: string;
+    /** The box keeps what members own — the kept notice. */
+    kept?: true;
+    /** The running build, for the footer's version line (live-ops). */
+    build?: StreamBuild;
+  };
   setServerFacts: (facts: {
     online?: number;
     resetPolicy?: string;
+    kept?: true;
+    build?: StreamBuild;
   }) => void;
+
+  /**
+   * ⭐ The running build and any scheduled reboot —
+   * `BuildSource`'s answer: the snapshot from `connection-established`,
+   * every change from its session subscription. ⚠ NOT cleared on a drop:
+   * `rebooting` is what tells the reconnect machine and every surface that
+   * the link went down because the world is rebooting. null before
+   * the first connection, or from a server that predates it.
+   */
+  buildState: BuildState | null;
+  setBuildState: (state: BuildState | null) => void;
 
   // Connection state
   connection: ConnectionState;
@@ -1249,6 +1271,8 @@ export const useStore = create<StoreState>((set, get) => ({
 
   serverFacts: {},
   setServerFacts: (facts) => set({ serverFacts: facts }),
+  buildState: null,
+  setBuildState: (buildState) => set({ buildState }),
 
   setAuth: (auth) =>
     set((state) => {

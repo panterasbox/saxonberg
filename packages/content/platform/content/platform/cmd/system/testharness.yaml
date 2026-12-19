@@ -117,6 +117,11 @@ help: |
   history, appended through the three ledgers; run it twice and nothing
   doubles.
 
+  `testharness reload-set <path>` reloads a source file (absolute, or
+  relative to the repository) together with every file that imports it,
+  as the box will when it follows master: what is made next gets the new
+  code, what already stands keeps the old.
+
   The same rules as the wire harness's routes — one implementation
   (TestHarnessApi) behind both.
 examples:
@@ -462,6 +467,23 @@ subcommands:
     description: "Run the archive's night now — one copy, on the box and off it: `archive-night [days-ahead]`"
     args:
       - name: op
+        type: string
+        required: false
+  reload-set:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessReloadSetController
+    description: "Reload a source file with every file that imports it, as the box's follower will: `reload-set <path>`"
+    args:
+      - name: op
+        type: string
+        required: true
+  title-drift:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessTitleDriftController
+    description: "Move a title as a long-lived world drifts — to a group as an older install left it, or to a buyer: `title-drift <extent> <holder>`"
+    args:
+      - name: op
+        type: string
+        required: false
+      - name: value
         type: string
         required: false
   vanish:

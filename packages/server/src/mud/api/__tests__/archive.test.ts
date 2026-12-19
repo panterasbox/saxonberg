@@ -211,8 +211,8 @@ describe('the copy', () => {
     await key({ kind: 're-key', archivist: null });
     configure();
     const { writeFileSync } = await import('node:fs');
-    // Tonight's name already taken off the box (both minutes, so a minute turning over cannot dodge it).
-    for (const at of [Date.now(), Date.now() + 60_000]) writeFileSync(join(off, ArchiveStore.nameFor(at)), 'already');
+    // Tonight's name already taken off the box (every second of the next ten, so the clock turning over cannot dodge it).
+    for (let s = 0; s < 10; s++) writeFileSync(join(off, ArchiveStore.nameFor(Date.now() + s * 1000)), 'already');
     await night();
     expect((await ArchiveApi.dashboard()).copy).toMatch(
       /^Last copy: FAILED at \d\d:\d\d today — off-box storage refused it; kept on the box$/,

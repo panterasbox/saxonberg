@@ -1,23 +1,40 @@
-# Runs on the box at /srv/saxonberg. The deploy pipeline ships this
-# file alongside a materialized `.env` (rendered from SSM Parameter
-# Store) and the Caddyfile, then runs `docker compose pull && up -d`.
+# The self-hoster's example: run a private copy of
+# Saxonberg from the release image CI publishes each Friday. Our own box
+# never runs this — it follows master from its checkout (deploy/dev/).
 #
-# Only Caddy is public; it terminates TLS (Let's Encrypt, auto) and
-# reverse-proxies to the app on the internal network. The app itself
-# publishes no host ports. See docs/deployment.md.
+#   1. Put an `.env` beside this file: MONGODB_URI, MONGODB_DATABASE,
+#      SESSION_SECRET, GOOGLE_CLIENT_ID / _SECRET / _CALLBACK_URL,
+#      FOUNDER_GOOGLE_EMAIL (docs/deployment.md § Configuration).
+#   2. Pick the release: IMAGE_TAG=2026.51.3 (a tag on the project's
+#      container registry; `latest` is the newest Friday).
+#   3. Edit the Caddyfile's hostname, then:  docker compose up -d
+#
+# The image names its version itself (the release's stamp), serves its
+# own client, and runs the world in one container. Only Caddy is public;
+# it terminates TLS (Let's Encrypt, auto) and reverse-proxies to the app.
+#
+# ⭐ Stopping: `docker compose stop` sends SIGTERM and the server saves
+# everyone before it exits — a big world takes minutes, so the grace below
+# is long (never cut a save short: what it has not written is lost). Set
+# SAXONBERG_PLANNED_STOP=1 to run the in-game ten-minute countdown first,
+# and raise the grace to cover it.
 
 services:
   app:
-    # The deploy job pins IMAGE to the just-built commit-SHA tag.
-    image: ${IMAGE:-registry.gitlab.com/panterasbox/saxonberg:latest}
+    image: registry.gitlab.com/panterasbox/saxonberg:${IMAGE_TAG:-latest}
     restart: unless-stopped
-    # Base config materialized from Param Store at deploy time.
     env_file: .env
     environment:
       NODE_ENV: production
       PORT: "2010"
+      # SAXONBERG_PLANNED_STOP: "1"   # the in-game countdown on a stop (grace ≥ 20m then)
     expose:
       - "2010"
+    # The save at a stop (#197 measured ~5 min on a full world).
+    stop_grace_period: 10m
+    volumes:
+      # The maintenance page and the reboot's measured estimate live here.
+      - app_var:/app/var
 
   caddy:
     image: caddy:2
@@ -33,5 +50,6 @@ services:
       - app
 
 volumes:
+  app_var:
   caddy_data:
   caddy_config:

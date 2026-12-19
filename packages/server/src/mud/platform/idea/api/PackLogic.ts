@@ -45,6 +45,8 @@ import { ParcelApi } from '../../../api/parcel';
 import { AccessApi } from '../../../api/access';
 import { EmploymentApi } from '../../../api/employment';
 import { MixinApi } from '../../../api/mixin';
+import { PersistableApi } from '../../../api/persistable';
+import type { Stuff } from '../../../lib/stuff/Stuff';
 import { LandUses } from '../../../lib/parcel/LandUse';
 import { POWER_BANDS } from '../../../lib/parcel/PowerBand';
 import type { ParcelOwner, TitleClaim } from '../../../lib/parcel/ParcelRecord';
@@ -2229,6 +2231,8 @@ interface PlannedAction {
   conflict?: PackConflict;
   /** `keep` for a vanished file of an `onVanish: 'keep'` kind: drop the baseline too. */
   dropBaseline?: boolean;
+  /** `skip-sold`: who holds the row's extent, in the boot report's words. */
+  heldBy?: string;
   /**
    * Bookkeeping re-path (document kinds): a migrated row still at its
    * provisional path (`/emotes/grin`) moves to the pack's `root + key`
@@ -2337,7 +2341,7 @@ async function computeKindPlan<F>(
   files: F[],
   record: StoredRecord | null,
   now: string,
-  sold?: (path: string) => Promise<boolean>,
+  sold?: SoldTo,
 ): Promise<KindPlan<F>> {
   const actions: PlannedAction[] = [];
   const pins = new Set(record?.pins ?? []);
@@ -2370,8 +2374,9 @@ async function computeKindPlan<F>(
       actions.push({ op: 'pinned-skip', key });
       continue;
     }
-    if (strategy.kind === 'domain' && sold && (await sold(key))) {
-      actions.push({ op: 'skip-sold', key });
+    const soldTo = strategy.kind === 'domain' && sold ? await sold(key) : null;
+    if (soldTo !== null) {
+      actions.push({ op: 'skip-sold', key, heldBy: soldTo });
       continue;
     }
     const row = strategy.rowOf(f, packId);
@@ -2444,6 +2449,7 @@ async function computeKindPlan<F>(
   }
 
   // Stamped rows whose file vanished.
+  const vanishing: Array<{ key: string; _id: string; baselineHash: string; dbHash: string }> = [];
   for (const r of stampedRows) {
     const key = strategy.recordKeyOfRow(r);
     if (fileKeys.has(key) || !r._id) continue;
@@ -2503,7 +2509,9 @@ async function computeKindPlan<F>(
       continue;
     }
     if (!baseline || dbHash === baseline.hash) {
-      actions.push({ op: 'delete', key, _id: r._id });
+      // A domain row is asked who keeps it first (below, in one pass).
+      if (strategy.kind === 'domain') vanishing.push({ key, _id: r._id, baselineHash: baseline?.hash ?? '', dbHash });
+      else actions.push({ op: 'delete', key, _id: r._id });
     } else {
       actions.push({
         op: 'conflict',
@@ -2522,7 +2530,66 @@ async function computeKindPlan<F>(
     }
   }
 
+  // ⭐⭐ A sync never destroys what somebody keeps. A clean
+  // domain row the pack dropped is deleted only when no instance of it is
+  // kept: live and `isKept()`, or in the record of a host not loaded.
+  // Otherwise the delete waits as a conflict with the count; the row and
+  // its baseline stay, the kept instances stay, and the unkept live ones go
+  // at the sync's tail as before.
+  if (vanishing.length > 0) {
+    const kept = await keptCounts(vanishing.map((v) => v.key));
+    for (const v of vanishing) {
+      const n = kept.get(v.key) ?? 0;
+      if (n === 0) {
+        actions.push({ op: 'delete', key: v.key, _id: v._id });
+        continue;
+      }
+      actions.push({
+        op: 'conflict',
+        key: v.key,
+        _id: v._id,
+        conflict: {
+          path: v.key,
+          kind: kindLabel(strategy as KindStrategy<unknown>),
+          detectedAt: now,
+          baselineHash: v.baselineHash,
+          dbHash: v.dbHash,
+          packHash: '',
+          reason: 'deleted-vs-kept',
+          kept: n,
+        },
+      });
+    }
+  }
+
   return { strategy, actions };
+}
+
+/**
+ * ⭐ Is a live instance in somebody's keeping? A container
+ * answers for itself (`isKept()` walks its own chain; a body keeps itself
+ * or nothing); anything else is kept when what holds it is.
+ */
+function isKeptLive(inst: Stuff): boolean {
+  if (MixinApi.isContainer(inst)) return inst.isKept();
+  if (!MixinApi.isContainable(inst)) return false;
+  const up = inst.getContainer();
+  return up !== null && MixinApi.isContainer(up) && up.isKept();
+}
+
+/**
+ * How many instances of each row are kept: the live ones by
+ * {@link isKeptLive}, plus what the records of hosts that are not loaded
+ * keep (`PersistableApi.recordsCiting` — one pass, only when a plan drops
+ * domain rows). A row nobody keeps is absent.
+ */
+async function keptCounts(paths: readonly string[]): Promise<Map<string, number>> {
+  const out = await PersistableApi.recordsCiting(paths);
+  for (const path of paths) {
+    const live = StuffApi.findByIdentityPath(path).filter(isKeptLive).length;
+    if (live > 0) out.set(path, (out.get(path) ?? 0) + live);
+  }
+  return out;
 }
 
 /**
@@ -2974,6 +3041,7 @@ function filesOfKind(content: PackContent, strategy: KindStrategy<unknown>): unk
 async function rehydrate(
   changedPaths: string[],
   deletedPaths: string[],
+  opts: { force?: boolean } = {},
 ): Promise<number> {
   let count = 0;
   // ⚠⚠ `findByIdentityPath`, BY NAME, never the row read. A row read
@@ -2988,8 +3056,12 @@ async function rehydrate(
       count++;
     }
   }
+  // ⭐ A deleted row's instances go — except those somebody keeps: a
+  // sync never destroys a kept one. `force` is the deliberate content reset
+  // (`pack resolve … --take-pack`), which takes them all.
   for (const path of deletedPaths) {
     for (const inst of StuffApi.findByIdentityPath(path)) {
+      if (!opts.force && isKeptLive(inst)) continue;
       StuffApi.destruct(inst);
     }
   }
@@ -3065,7 +3137,7 @@ async function planPack(
   rp: ReadPack,
   record: StoredRecord | null,
   now: string,
-  sold?: (path: string) => Promise<boolean>,
+  sold?: SoldTo,
 ): Promise<Array<KindPlan<unknown>>> {
   const plans: Array<KindPlan<unknown>> = [];
   for (const k of kindsOf(rp.content)) {
@@ -3107,6 +3179,7 @@ function emptyRequiresResult(): PackRequiresResult {
     groupsFound: [],
     titlesGranted: [],
     titlesKept: [],
+    titlesRegranted: [],
     titleConflicts: [],
     membersAdded: [],
     skippedSold: [],
@@ -3523,6 +3596,7 @@ async function grantClaim(
   switch (r.outcome) {
     case 'granted': out.titlesGranted.push(claim.extent); break;
     case 'kept': out.titlesKept.push(claim.extent); break;
+    case 'regranted': out.titlesRegranted.push(claim.extent); break;
     case 'conflict':
       out.titleConflicts.push(claim.extent);
       record.conflicts.push({
@@ -3564,22 +3638,67 @@ async function finishRequires(
 }
 
 /**
- * The bounded-reconcile predicate (CPS:308) for one pack: a domain row
+ * Who a domain row's extent was sold to, or null when it was not: a row
  * whose covering parcel is held by nobody in the pack's holder set was
- * SOLD out from under the pack — skipped and counted, never written. No
- * resident registry → unbounded.
+ * SOLD out from under the pack — skipped, never written, and named with
+ * its holder in the boot report.
+ */
+type SoldTo = (path: string) => Promise<string | null>;
+
+/**
+ * The bounded-reconcile predicate (CPS:308) for one pack, as a
+ * {@link SoldTo}. No resident registry → unbounded.
  */
 function soldPredicateFor(
   manifest: PackManifest,
   installSet: ReadonlyMap<string, PackManifest>,
-): (path: string) => Promise<boolean> {
+): SoldTo {
   const holders = holderSetOf(manifest, installSet);
-  return async (path: string): Promise<boolean> => {
+  return async (path: string): Promise<string | null> => {
     const covering = await ParcelApi.coveringParcelOf(path);
     const owner = covering?.getOwner() ?? null;
-    if (!owner) return false;
-    return !holders.has(holderKey(owner));
+    if (!owner) return null;
+    if (holders.has(holderKey(owner))) return null;
+    return describeHolder(owner);
   };
+}
+
+/**
+ * ⭐ A row left out may not be a parent (#46): after planning,
+ * a row this pack writes whose `extends:` names a row that is left out —
+ * its own pack's extent sold — and that is **absent from the store** fails
+ * the pack's install with both paths, here, rather than three layers away
+ * at the first clone. A parent still in the store (written before the sale)
+ * is no failure: the child resolves.
+ */
+async function assertNoSoldParent(
+  rp: ReadPack,
+  set: InstallSet,
+  leftOut: ReadonlySet<string>,
+): Promise<void> {
+  const packId = rp.pack.manifest.id;
+  const own = new Set(rp.content.domain.map((f) => f.path));
+  for (const f of rp.content.domain) {
+    if (!f.extends || leftOut.has(f.path)) continue;
+    let heldBy: string | null = null;
+    if (own.has(f.extends)) {
+      if (!leftOut.has(f.extends)) continue;
+      heldBy = await soldPredicateFor(rp.pack.manifest, set.manifests)(f.extends);
+    } else {
+      const owner = [...set.shipped].find(([id, paths]) => id !== packId && paths.has(f.extends!))?.[0];
+      const manifest = owner === undefined ? undefined : set.manifests.get(owner);
+      if (!manifest) continue;
+      heldBy = await soldPredicateFor(manifest, set.manifests)(f.extends);
+    }
+    if (heldBy === null) continue;
+    if ((await PersistApi.find(Collections.Content, { path: f.extends })).length > 0) continue;
+    throw new PackStepError(
+      'sold-parent',
+      `PackApi: pack '${packId}': ${f.path} extends ${f.extends}, which is left out ` +
+        `(its extent is held by ${heldBy}) and is not in the store`,
+      f.relFile,
+    );
+  }
 }
 
 /**
@@ -3641,9 +3760,14 @@ async function reconcilePack(
   // the same `HotReloadApi.reload` a `reload <path>` runs — BEFORE the
   // rows re-hydrate, so a re-hydrated clone gets the new class. At boot
   // nothing is loaded yet: the record simply remembers what is on disk.
+  // ⭐ A file already current (`HotReloadApi.isCurrent`) is skipped: a set
+  // reload has swapped it together with its importers, and
+  // a single reload now would re-evaluate it against stale imports.
   if (pack.srcRoot && opts.rehydrate) {
     for (const rel of staleCodeOf(pack, prior?.codeVersions)) {
-      await HotReloadApi.reload(join(pack.srcRoot, rel));
+      const file = join(pack.srcRoot, rel);
+      if (HotReloadApi.isCurrent(file)) continue;
+      await HotReloadApi.reload(file);
       result.codeReloaded.push(rel);
     }
   }
@@ -3655,6 +3779,10 @@ async function reconcilePack(
   await ensureRequiresRegistriesResident(rp);
   await applyRequires(rp, record, result);
   const plans = await planPack(rp, prior, now, soldPredicateFor(pack.manifest, set.manifests));
+  const leftOut = new Set(
+    plans.flatMap((p) => p.actions.filter((a) => a.op === 'skip-sold').map((a) => a.key)),
+  );
+  await assertNoSoldParent(rp, set, leftOut);
   const perKind = new Map<string, AppliedKind>();
   for (const plan of plans) {
     const applied = await applyKindPlan(plan, record);
@@ -3669,7 +3797,7 @@ async function reconcilePack(
     result.normalized += applied.normalized;
     record.conflicts.push(...applied.conflicts);
     for (const a of plan.actions) {
-      if (a.op === 'skip-sold') result.requires.skippedSold.push(a.key);
+      if (a.op === 'skip-sold') result.requires.skippedSold.push({ path: a.key, heldBy: a.heldBy ?? '' });
     }
   }
 
@@ -3699,6 +3827,9 @@ async function reconcilePack(
           : `pack '${packId}': conflict at ${c.path} — ` +
         (c.reason === 'both-changed'
           ? 'pack and database both changed since install'
+          : c.reason === 'deleted-vs-kept'
+            ? `the pack dropped a row ${c.kept ?? 0} instance(s) of which are in somebody's keeping; ` +
+              'they stay, and so does the row, until a migration or a content reset'
           : c.reason === 'wiki-cas'
             ? 'the pack updated a page somebody has edited since (`pack diff` shows both bodies)'
             : 'the pack dropped a row the database has edited') +
@@ -3762,9 +3893,12 @@ async function reconcilePack(
 
   if (opts.rehydrate) {
     const domain = perKind.get('domain')!.changes;
+    // A row whose delete waits on what is kept still loses its
+    // unkept live instances, as a deleted row does.
+    const waiting = record.conflicts.filter((c) => c.reason === 'deleted-vs-kept').map((c) => c.path);
     result.reapplied = await rehydrate(
       [...domain.inserted, ...domain.updated],
-      domain.deleted,
+      [...domain.deleted, ...waiting],
     );
   }
   return result;
@@ -4140,7 +4274,8 @@ export class PackLogic extends ApiLogic {
         await saveRecord(record);
         const r = emptyResult(packId);
         r.deleted.push(path);
-        if (strategy.kind === 'domain') r.reapplied = await rehydrate([], [path]);
+        // The deliberate content reset: kept instances go too.
+        if (strategy.kind === 'domain') r.reapplied = await rehydrate([], [path], { force: true });
         else if (strategy.documentKind) await invalidateDocumentKind(strategy.documentKind);
         return r;
       }

@@ -156,6 +156,8 @@ export enum Collections {
    * standing.
    */
   RenownEvents = 'renown_events',
+  /** Login sessions: the signed-in cookie's server half, kept across a reboot. */
+  Sessions = 'sessions',
   /**
    * The standing ledger: every chamber's awards — Fund's real-dollar gifts, an
    * office's merit awards — reversals and terms acts, one append-only line
@@ -167,6 +169,8 @@ export enum Collections {
    * actually attempted.
    */
   Transcripts = 'transcripts',
+  /** The box's ledger: every boot, planned stop and applied merge, append-only. */
+  UpdateEvents = 'update_events',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
   /** The encyclopedia's current page state — one row per article. */

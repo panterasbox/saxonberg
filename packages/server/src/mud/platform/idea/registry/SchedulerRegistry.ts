@@ -88,6 +88,8 @@ const SchedulerApiCallers = SecurityPolicies.AnyOf(
 );
 
 const DURATION_FLOOR_MS = 100;
+/** How close a reboot must be for a long act to be warned. */
+const REBOOT_WARNING_MS = 60_000;
 
 function isDurativeActivity(e: Engagement): e is DurativeActivity {
   return typeof (e as DurativeActivity).duration === 'number';
@@ -286,6 +288,10 @@ export default class SchedulerRegistry extends Idea {
       );
     }
 
+    // ⭐ In a reboot's last minute, a long act is told it will stop
+    // — and still starts.
+    this.warnOfReboot(engagement);
+
     try {
       engagement.onStart();
     } catch (err) {
@@ -380,6 +386,23 @@ export default class SchedulerRegistry extends Idea {
     }
   }
 
+  /**
+   * ⭐ The world is stopping: end every engagement whose
+   * actor has a live connection with `restart`, and nothing else. See
+   * {@link SchedulerApi.cancelForRestart}.
+   */
+  @CallSecurity(SchedulerApiCallers)
+  public cancelForRestart(): number {
+    let ended = 0;
+    for (const e of [...this.engagementsById.values()]) {
+      const actor = e.actor as unknown as Stuff;
+      if (!MixinApi.isHasInteractive(actor) || !actor.isConnected()) continue;
+      this.terminate(e, 'restart');
+      ended++;
+    }
+    return ended;
+  }
+
   @CallSecurity(SchedulerApiCallers)
   public cancelByType(actor: Stuff & Engaged, type: string): void {
     for (const e of actor.getEngagements()) {
@@ -439,6 +462,39 @@ export default class SchedulerRegistry extends Idea {
   }
 
   /* ──────────────────── internal helpers ──────────────────── */
+
+  /**
+   * The last-minute warning: with a reboot under a minute
+   * away and not yet at zero, an act that cannot finish before it — a
+   * sustained one, or a durative one with more (real) time to run than is
+   * left — tells its actor, as the act's own lines do. The act starts.
+   */
+  private warnOfReboot(e: Engagement): void {
+    const reboot = AppApi.scheduledReboot();
+    if (reboot === null || reboot.zero !== null) return;
+    const leftMs = reboot.at - Date.now();
+    if (leftMs <= 0 || leftMs > REBOOT_WARNING_MS) return;
+    if (isDurativeActivity(e)) {
+      const runsMs = WorldClockApi.toRealSeconds((e.duration * this.stretchFor(e)) / 1000) * 1000;
+      if (runsMs <= leftMs) return;
+    }
+    const actor = e.actor as unknown as Stuff;
+    if (!MixinApi.isSensor(actor)) return;
+    const seconds = Math.max(1, Math.round(leftMs / 1000));
+    // The line is a row's (`reboot-act-stops`); the act starts meanwhile.
+    void this.tellOfReboot(actor, `${seconds} second${seconds === 1 ? '' : 's'}`).catch((err: unknown) => {
+      console.error('SchedulerRegistry: the reboot warning could not be worded:', err);
+    });
+  }
+
+  /** The last-minute warning's line, worded by its row, to the actor. */
+  private async tellOfReboot(actor: Stuff, left: string): Promise<void> {
+    // Lazy: the command layer loads after the scheduler (a static import is a cycle).
+    const { CommandApi } = await import('../../../api/command');
+    const worded = await CommandApi.wordReason('reboot-act-stops', { left });
+    if (worded === null) return;
+    MessageApi.scene(actor).topic(worded.topic).toSelf(worded.line).send();
+  }
 
   private register(e: Engagement): void {
     const actor = e.actor;

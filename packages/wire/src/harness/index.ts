@@ -66,6 +66,10 @@ export {
   stageShip,
   restartWorld,
   stopWorld,
+  requestStop,
+  signalWorld,
+  deployIntoBrokenBoot,
+  worldGone,
   killWorld,
   forceSnapshot,
   owe,
@@ -86,6 +90,23 @@ export {
   offBoxPath,
   stageLoss,
   backdateCopies,
+  stageIndex,
+  indexNames,
 } from './world';
 export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun, CollectionStats } from './world';
 export * from './scaffold';
+export {
+  startFollowing,
+  stopFollowing,
+  stageMerge,
+  moveFollowTo,
+  followedHead,
+  followRefTip,
+  headReaches,
+  textAtHead,
+  dropLiveEdit,
+  FOLLOW_REF,
+  publishClientBundle,
+  CLIENT_ROOT,
+} from './follow';
+export type { StagedMerge, StagedChange } from './follow';

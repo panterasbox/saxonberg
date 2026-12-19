@@ -4,7 +4,7 @@
  * Two streamers' overlays never move each other; a socket whose streamer
  * is not resident gets NO snapshot (fail closed); chat reaches the overlay
  * of the streamer whose own channel it is; a crawl pass reaches only the
- * socket that asked (broadcast D6); the build stamp is env-or-null; each streamer's channel reads
+ * socket that asked (broadcast D6); the build stamp is AppApi.version()-or-null; each streamer's channel reads
  * open on THEIR 0→1 edge. Mocked Backend socket and StreamApi reads.
  *
  * The court (D11, G5): a verdict is no longer fanned out by the feed (it
@@ -38,6 +38,8 @@ import { MixinApi } from '../../mud/api/mixin';
 import { Stuff } from '../../mud/lib/stuff/Stuff';
 import { CourtApi } from '../../mud/api/court';
 import { VoteApi } from '../../mud/api/vote';
+import { AppApi } from '../../mud/api/app';
+import { BuildVersion } from '../../mud/lib/update/BuildVersion';
 import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
 import { CompactLogic } from '../../mud/platform/idea/api/CompactLogic';
@@ -125,8 +127,6 @@ describe('BroadcastFeed — one feed per streamer', () => {
     sent = [];
     for (const k of Object.keys(channels)) delete channels[k];
     for (const k of Object.keys(resident)) delete resident[k];
-    delete process.env.SAXONBERG_BUILD_SHA;
-    delete process.env.SAXONBERG_BUILD_AT;
     vi.spyOn(Backend, 'get').mockReturnValue({
       sendEnvelopeToSocket: (socketId: string, envelope: Envelope) =>
         sent.push({ socketId, envelope }),
@@ -298,13 +298,18 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(of('a1', 'stream-state')).toHaveLength(1);
   });
 
-  it('stamps the build from env, and only a well-formed one', async () => {
-    process.env.SAXONBERG_BUILD_SHA = 'abc1234';
-    process.env.SAXONBERG_BUILD_AT = '2026-11-08T12:00:00Z';
+  it('stamps the running build from AppApi.version(), and none on the null build', async () => {
     resident.pa = show('live');
+    await BroadcastFeed.get().addConnection('a0', 'pa');
+    const none = (of('a0', 'stream-state').at(-1)!.envelope as Extract<Envelope, { type: 'stream-state' }>).state;
+    expect(none.build).toBeNull();
+
+    vi.spyOn(AppApi, 'version').mockReturnValue(
+      new BuildVersion({ sha: 'abc1234def', at: '2026-11-08T12:00:00Z', phase: 'alpha', restartsThisWeek: 0 }),
+    );
     await BroadcastFeed.get().addConnection('a1', 'pa');
     const state = (of('a1', 'stream-state').at(-1)!.envelope as Extract<Envelope, { type: 'stream-state' }>).state;
-    expect(state.build).toEqual({ sha: 'abc1234', at: '2026-11-08T12:00:00Z' });
+    expect(state.build).toEqual({ sha: 'abc1234def', at: '2026-11-08T12:00:00Z', version: '2026.45 · alpha' });
   });
 
   const lastState = (socketId: string) =>

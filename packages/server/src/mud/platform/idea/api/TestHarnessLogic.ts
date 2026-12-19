@@ -7,6 +7,8 @@
 // reachable at all. See docs/testing.md § The soak lane.
 
 import type { ArchiveAct } from '../../../api/archive';
+import { isAbsolute, resolve } from 'path';
+import { ImportGraph } from '../../../lib/update/ImportGraph';
 import type { WeekClose } from '../../../api/standing';
 import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
@@ -39,6 +41,8 @@ import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
 import { GroupApi } from '../../../api/group';
 import { ParcelApi } from '../../../api/parcel';
+import { ParcelRecord, type ParcelOwner } from '../../../lib/parcel/ParcelRecord';
+import { ParcelEvent } from '../../../lib/parcel/ParcelEvent';
 import { Money } from '../../../lib/banking/Money';
 import { Collections } from '../../../lib/persistence/Collections';
 import { User } from '../../../lib/identity/User';
@@ -570,6 +574,35 @@ export class TestHarnessLogic extends ApiLogic {
     };
   }
 
+  /** See {@link TestHarnessApi.stageTitleDrift}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageTitleDrift(extent: string, holder: string): Promise<{ extent: string; event: string }> {
+    const m = /^(group|player|org):(.+)$/.exec(holder);
+    if (!extent.startsWith('/') || !m) {
+      throw new Error(
+        'testharness title-drift <extent> <holder> — the holder is group:<name>, player:<path> or org:<path>',
+      );
+    }
+    const owner: ParcelOwner =
+      m[1] === 'group'
+        ? { kind: 'group', name: m[2]! }
+        : { kind: m[1] === 'player' ? 'player' : 'organization', templatePath: m[2]! };
+    const record = await ParcelRecord.findByExtent(extent);
+    if (!record) throw new Error(`testharness title-drift: no title at ${extent}`);
+    const from = record.getOwner();
+    await record.writeOwner(owner);
+    // A group is left as an older install's grant would have left it; anyone
+    // else came by a sale.
+    const event = new ParcelEvent();
+    event.extent = extent;
+    event.event = owner.kind === 'group' ? 'grant' : 'transfer';
+    event.from = owner.kind === 'group' ? null : from;
+    event.to = owner;
+    event.at = Date.now();
+    await event.save();
+    return { extent, event: event.event };
+  }
+
   /** See {@link TestHarnessApi.stageArchiveNight}: one copy, dated `daysAhead` days from now. */
   @CallSecurity(TestHarnessApiCallers)
   public async stageArchiveNight(daysAhead: number): Promise<ArchiveAct | null> {
@@ -605,6 +638,37 @@ export class TestHarnessLogic extends ApiLogic {
     if (!/^[A-Za-z][\w.-]*$/.test(key)) throw new Error(`testharness setting: '${key}' is not a setting key`);
     const { AppApi } = await import('../../../api/app');
     return AppApi.stageSetting(key, value);
+  }
+
+  /**
+   * See {@link TestHarnessApi.stageReloadSet}: the reload set of one source
+   * file — the file and every file that imports it, by an
+   * {@link ImportGraph} over the kernel's `src/` and every pack's `src/`
+   * read now. `path` is absolute or relative to the repository. ⛔ Refuses
+   * a set that reaches an Api, backend or services file (none of them is
+   * reloadable) or more than 40 dependents (the reload set's bound) — a test
+   * world's tool, not the follower's classifier.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async reloadSetOf(path: string): Promise<string[]> {
+    // The follower's own scan: one reading of the source tree.
+    const { MasterFollower } = await import('../../../../backend/MasterFollower');
+    const { sources, layout, repoRoot: repo } = MasterFollower.get().scanSources();
+    const file = isAbsolute(path) ? path : resolve(repo, path);
+    if (!sources.has(file)) {
+      throw new Error(`testharness reload-set: ${path} is not a source file of the server or a pack`);
+    }
+    const graph = new ImportGraph(sources, layout);
+    const dependents = graph.dependentsOf([file]);
+    if (dependents.size > 40) {
+      throw new Error(`testharness reload-set: ${path} reaches ${dependents.size} files (40 at most)`);
+    }
+    const set = [file, ...dependents];
+    const unreloadable = set.filter((f) => /\/mud\/api\/|\/src\/backend\/|\/src\/services\//.test(f));
+    if (unreloadable.length > 0) {
+      throw new Error(`testharness reload-set: ${path} reaches ${unreloadable.map((f) => f.slice(repo.length + 1)).join(', ')}`);
+    }
+    return set;
   }
 
   /**

@@ -25,6 +25,8 @@ import type {
   UnlinkResult,
 } from './Application';
 import { Application } from './Application';
+import { PersistenceManager } from './PersistenceManager';
+import type { Db } from 'mongodb';
 import type { InboundClientMessage } from './inbound';
 import { ConnectionApi } from '../mud/api/connection';
 import { Refusal } from '../mud/lib/errors';
@@ -39,6 +41,21 @@ import { AccountLink } from '../mud/lib/identity/AccountLink';
 import type { LinkProvider } from '../mud/lib/identity/LinkProvider';
 import type { ConnectOptions } from './Application';
 import { ImageClient } from './ImageClient';
+
+/**
+ * A stop on its way: whether it was planned (a countdown ran
+ * — the PM's `reboot`, or an armed signal), why, who asked (an identity
+ * path, or `box`), and its zero (epoch ms) — the `stop` row's facts.
+ */
+export interface PlannedStop {
+  planned: boolean;
+  reason: string;
+  by: string;
+  since: number;
+}
+
+/** How long the stop waits for the follower's look in flight to finish its merge. */
+const FOLLOWER_STOP_BOUND_MS = 60_000;
 
 /**
  * Backend - Singleton for I/O operations.
@@ -94,6 +111,56 @@ export class Backend implements IBackend {
     // ⭐ Real or placeholder images, decided once (images plan D7) — and the
     // provider key taken out of the environment before any game code runs.
     ImageClient.configure(process.env);
+  }
+
+  /**
+   * The process's own stop, as the transport registered it (`Server`): the
+   * save to completion, the sockets, the exit. Null until a server listens
+   * (a script, a test).
+   */
+  private stopHandler: ((stop: PlannedStop) => void) | null = null;
+
+  /** `Server` registers how this process stops. */
+  public onStopRequested(handler: (stop: PlannedStop) => void): void {
+    this.stopHandler = handler;
+  }
+
+  /**
+   * ⭐ **The world has reached zero — stop the process**: the
+   * clock, the flush, the save with sockets still open, the `stop` row, the
+   * page, the sockets, the exit. Called by the reboot's zero (`AppLogic`),
+   * once. With no server registered there is nothing to stop; it says so.
+   *
+   * ⚠ The stop runs at the process boundary — a root of its own — never
+   * inside the caller's frames: the zero arrives from inside `AppLogic`,
+   * and the clock's `WorldClockApi.shutdown` admits only a root caller
+   * (`SystemRoot`). Run in the caller's stack it was refused at every
+   * stop, and the clock came back from its last periodic save (found by
+   * the Docker image's first run).
+   */
+  public requestStop(stop: PlannedStop): void {
+    const handler = this.stopHandler;
+    if (handler === null) {
+      console.warn('Backend: a stop was requested, but no server is registered to stop');
+      return;
+    }
+    // ⭐ The follower stops first: no look starts, and a look in flight
+    // finishes its merge before the save — its `apply` row lands before the
+    // `stop` row, never after. Bounded: a look that hangs never holds the stop.
+    const followerStopped = import('./MasterFollower').then(({ MasterFollower }) => MasterFollower.get().stop());
+    let bound: ReturnType<typeof setTimeout> | null = null;
+    const waited = new Promise<void>((resolve) => {
+      bound = setTimeout(() => {
+        console.error('Backend: the follower\'s look did not finish within a minute; stopping anyway');
+        resolve();
+      }, FOLLOWER_STOP_BOUND_MS);
+    });
+    void Promise.race([followerStopped, waited])
+      .catch((err: unknown) => console.error('Backend: the follower did not stop cleanly; stopping anyway:', err))
+      .then(() => {
+        if (bound !== null) clearTimeout(bound);
+        ExecutionContextApi.runRoot(null, 'system:stop', () => handler(stop), { acting: { system: 'stop' } });
+      });
   }
 
   /**
@@ -536,6 +603,19 @@ export class Backend implements IBackend {
   /**
    * Get count of active WebSocket connections.
    */
+  /**
+   * The database the login sessions are kept in (the `sessions` collection,
+   * so a reboot signs nobody out). The backend owns the connection; the web
+   * server asks for it here rather than reaching the persistence singleton.
+   */
+  public sessionDatabase(): Db {
+    const db = PersistenceManager.get().getDatabase();
+    if (!db) {
+      throw new Error('Backend: the session store needs the database connected first');
+    }
+    return db;
+  }
+
   public getConnectionCount(): number {
     return this.socketsBySocketId.size;
   }

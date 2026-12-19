@@ -32,8 +32,10 @@ The game knows which seat holds a share — through the title of `/ops/archive/s
   `_id` order), gzipped, encrypted with **age** to the public key. `digest` is SHA-256 of the plaintext (the drill
   re-derives it); the **fingerprint** `archive` prints is SHA-256 of the encrypted file, checkable without the key. The
   stock `age` CLI opens it.
-- **Two landings** (`ArchiveStore.land`): `<ARCHIVE_DIR>/copies/archive-<YYYY-MM-DD>T<hhmm>Z.age` (the newest 14 kept),
-  then `ARCHIVE_OFFBOX_URL`:
+- **Two landings** (`ArchiveStore.land`): `<ARCHIVE_DIR>/copies/archive-<YYYY-MM-DD>T<hhmmss>Z.age`, never over a name
+  already there (`wx`, #255); a copy the box tool makes (`copy`, `rekey`) is `…Z-hand.age` and is kept under its own
+  count, so the box keeps the newest 14 nightly copies and the newest 14 hand-made ones. Copies named to the minute
+  (`…T<hhmm>Z.age`, before live-ops) are still read. Then `ARCHIVE_OFFBOX_URL`:
   - `s3://bucket[/prefix]` — a `PutObject` with write-only credentials (`ARCHIVE_AWS_*`). The bucket's Object Lock
     default retention (compliance, 30 days) and its lifecycle rule keep and expire; the code sets neither.
   - `file://<dir>` — the stand-in for dev, tests and the drive: refuses to overwrite a name, and drops a copy only
