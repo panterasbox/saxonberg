@@ -741,7 +741,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    § 6.* (`forum_subjects`, `forum_boards`, `channels`) — flat global titles
    and handles today. As documents at paths, a guild's subjects live **under the guild's path**, its pen decides who may
    make and moderate them, and moderation by reach reads the extent directly — what bodies just did for legislatures.
-2. ⭐⭐ **Groups** — ✅ *designed 2026-12-12: [groups-by-path-slate](../platform/groups-by-path-slate.md).* (`groups`, keyed by a typed `GroupRef`) — a group at a path (the guild's roll under the guild) lets **the
+2. ⭐⭐ **Groups** — ✅ *designed 2026-12-12: [grouping.md](../../subsystems/grouping.md), built by paths !905.* (`groups`, keyed by a typed `GroupRef`) — a group at a path (the guild's roll under the guild) lets **the
    pen govern who may change its membership**.
 3. ⭐ **Court cases** — ✅ *designed 2026-12-12: [courts-slate](../society/courts-slate.md) § *Courts by path*.* (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
@@ -791,7 +791,7 @@ path is the **holder** — `office_holders`, sparse, a missing row a vacant seat
    opening lives at its **poster's** path, `<poster>/jobs/<n>`; a board only lists it.* **Gig contracts under their board** — a gig lives at `<board>/gigs/<n>`, numbered per board
    ([contract.md](../../subsystems/contract.md) — the `JobBoard` is already a thing in a place, and its template path is
    already the pool's key). **The board's pen sets its rules**: members-only (its audience a group by path —
-   [groups-by-path-slate](../platform/groups-by-path-slate.md)), a posting fee. Escrow and the `contract_events` ledger are
+   [grouping.md](../../subsystems/grouping.md), built by paths !905), a posting fee. Escrow and the `contract_events` ledger are
    unchanged. (The prison's prisoners' board — prison-slate § 0p — is one such board.)
 2. **Hiring records under their organization** — an application or a seat's fill at `<org>/hires/<n>`
    ([employment.md](../../subsystems/employment.md) § Hiring). **Readers are the organization's appointing authority and the

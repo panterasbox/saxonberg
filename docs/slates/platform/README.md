@@ -70,12 +70,6 @@ block, never this file. Back to [all slates](../README.md).
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · anonymous pre-auth read (Q5) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
 
-## ⚠ Says it is done — retire it, or fix the block (1)
-
-| slate | size | status | left |
-|---|---|---|---|
-| [groups-by-path](./groups-by-path-slate.md) | tail | BUILT | nothing designed here. (A subject's curated audience at `<subject>/members` ships as an ordinary group path.) |
-
 ## ⚠ No readable status block — fix the block (6)
 
 | slate | size | status | left |

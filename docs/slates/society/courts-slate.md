@@ -529,7 +529,7 @@ pool (account tenure); cases filed, contested or pleaded, then decided or lapsed
    **establish** one, but no body has one automatically: some groups discipline by a vote on the floor, some by one
    arbiter, some not at all. (§ *Private courts* above is the same freedom, made addressable.)
 3. **A court declares its shape as data** — **who judges** (§ *Who judges*: a seat, a pool, a drawn term), **the pool as a
-   group by path** ([groups-by-path-slate](../platform/groups-by-path-slate.md) — the Compact's tenure pool, or a guild's
+   group by path** ([grouping.md](../../subsystems/grouping.md), built by paths !905 — the Compact's tenure pool, or a guild's
    roll); **what it hears** (the acts within its jurisdiction); **where its appeals go** (its parent court's path — the
    ladder as nesting, built later).
 4. **Cases live under the court — `<court>/cases/<n>`, numbered per court**, as bills moved to `<body>/bills/<n>`. The

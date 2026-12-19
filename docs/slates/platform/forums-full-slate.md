@@ -247,7 +247,7 @@ until then a poll is host-only.
 3. **Numbered per parent**, as bills and cases are — *poll 3* is the third poll of the subject you are in; the global number
    goes. A vote is addressed by context or by path.
 4. **The electorate is declared on the vote** — any account, or a group by path
-   ([groups-by-path-slate](./groups-by-path-slate.md) — a body's roll, a guild's members).
+   ([grouping.md](../../subsystems/grouping.md), built by paths !905 — a body's roll, a guild's members).
 5. ⭐ **Ballots stay keyed and secret in the store — never addressable.** Secrecy depends on a ballot not being something you
    can browse to.
 6. **A post's up/down votes stay separate** (`forum_votes` — a toggle on a post, not a question to an electorate; the floor

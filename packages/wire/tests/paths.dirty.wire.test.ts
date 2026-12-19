@@ -1,5 +1,5 @@
 /**
- * Paths — the blocking drive (docs/requirements/paths-requirements.md § The
+ * Paths — the blocking drive (the paths requirements (retired at merge, !905; in git history) § The
  * drive), driven over the real socket. Stage 1: steps 1–21 (waves W0–W5);
  * Stage 2 appends steps 22+ after the standing build merges.
  *
