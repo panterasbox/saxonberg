@@ -268,9 +268,14 @@ export class AccessTokenLogic extends ApiLogic {
     return { playerId, userId: user._id };
   }
 
-  /** The acting character as a `Stuff`, or null (the seat check fails closed on null). */
+  /**
+   * Whoever is acting, as the seat check asks it — the acting AUTHOR (the
+   * command's giver, or the session a REST boundary named), as the
+   * commission and approval ask it (`IllustrationLogic`) — or null (the
+   * seat check fails closed on null).
+   */
   private actingStuff(): Stuff | null {
-    const actor: unknown = ExecutionContextApi.getActor();
+    const actor: unknown = ExecutionContextApi.getActingAuthor();
     return actor instanceof Stuff ? actor : null;
   }
 
