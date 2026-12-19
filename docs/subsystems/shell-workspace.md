@@ -36,7 +36,17 @@ load); bare `cd` and `~` then take a person home.
 where their account's authored things are filed (scripts, drafts,
 subjects, the broadcast log, the map, the `eval` circle). It is read off
 the identity rather than the vessel, so every body a player wears answers
-with the same home. A guest answers `null`. It ignores `workspace.home`,
+with the same home. ⭐ **A guest has no home** (the owner, paths review
+2026-12-18: *"I'd prefer if guests have no home"*): `getHomePath()`
+answers `null`, and so does `ParcelApi.homePathFor` for a guest identity
+(`/platform/agent/Avatar/guest-<uuid>`, `TemplatePathPrefixes.guestAvatar`)
+— so no rule built on the self-home gives a guest the pen under
+`/home/guest-*`. A guest's `cd`/`~`/`$HOME` is `/`; `group make` and
+`subject make` with a bare name refuse in words (`group-no-home`,
+`subject-no-home`); `eval` refuses `eval-no-home`; a script or draft has
+nowhere to save. Nothing a guest uses lived there: a guest's map is a
+session map held in memory (location-graph), and a guest founds a party
+with no chat subject. It ignores `workspace.home`,
 because it says where your things ARE, while `getHome()` says where `cd`
 goes. Code that holds only an identity asks `ParcelApi.homePathFor`.
 Callers narrow with `MixinApi.isWorkspace(x)`, so an NPC (no shell) has

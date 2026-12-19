@@ -150,6 +150,13 @@ describe('the `group` verb — the pen at the path is the owner', () => {
     expect((await GroupApi.make('Star Gazers')).ok).toBe(false);
   });
 
+  it('a guest has no home: a bare name is refused in words, and /home/guest-* is not theirs', async () => {
+    const guest = person('/platform/agent/Avatar/guest-1');
+    as(guest);
+    expect(await GroupApi.make('stargazers')).toEqual({ ok: false, reason: 'group-no-home', facts: {} });
+    expect(kept.docs.size).toBe(0);
+  });
+
   it('two players each make their own stargazers — names are not realm-unique', async () => {
     as(person(ALICE));
     expect((await GroupApi.make('stargazers')).ok).toBe(true);

@@ -215,6 +215,11 @@ export const TemplatePathRosters = {
 
 export const TemplatePathPrefixes = {
   avatar: "/platform/agent/Avatar/",
+  // A guest's identity — the Avatar namespace with a `guest-` key
+  // (`Login.mintRandomGuestAvatar`). Not a folder: the leaf's own prefix,
+  // which is how a guest identity is told from a player's, and why it has
+  // no home (`ParcelApi.homePathFor` answers null for it — owner, paths review).
+  guestAvatar: "/platform/agent/Avatar/guest-",
   species: "/stuff/idea/species/",
   topic: "/platform/idea/Topic/",
   // Corpos — the megacorps' reference-identity leaf roster the

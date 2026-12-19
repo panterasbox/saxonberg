@@ -130,7 +130,12 @@ export class SubjectLogic extends ApiLogic {
   public async make(actor: Stuff, nameOrPath: string): Promise<SubjectAnswer> {
     AccessApi.requireActor(actor);
     const path = pathFor(actor, nameOrPath);
-    if (path === null) return refused('subject-no-pen', { path: nameOrPath });
+    if (path === null) {
+      // A bare name files in your home; a guest has none (owner, paths review).
+      const typed = nameOrPath.trim();
+      if (typed !== '' && !typed.startsWith('/')) return refused('subject-no-home', {});
+      return refused('subject-no-pen', { path: nameOrPath });
+    }
     const leaf = leafOf(path);
     if ((await requireCatalogue()).reservedNames().has(leaf.toLowerCase())) {
       return refused('subject-reserved', { word: leaf });

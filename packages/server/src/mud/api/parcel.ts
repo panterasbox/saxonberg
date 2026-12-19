@@ -478,7 +478,9 @@ export class ParcelApi {
    * {@link ParcelApi.selfHomeOwnerOf}, and the ONE place a home path is
    * built: `/home/<leaf>` for an identity under the player family's
    * namespace (`/platform/agent/Avatar/<playerId>`), else null. Homes are
-   * players' only, so an NPC, a guest or a thing has none. A body reads its
+   * players' only, so an NPC, a guest (a `guest-` key,
+   * `TemplatePathPrefixes.guestAvatar` — owner, paths review: no pen under
+   * `/home/guest-*`) or a thing has none. A body reads its
    * own through `WorkspaceMixin.getHomePath()`.
    */
   public static homePathFor(identityPath: string | null | undefined): string | null {

@@ -25,7 +25,7 @@
 
 import { SEXES_BY_SYSTEM } from "../../lib/species/SexDetermination";
 import { SecurityApi } from "../../api/security";
-import { TemplatePaths } from "../../lib/paths";
+import { TemplatePaths, TemplatePathPrefixes } from "../../lib/paths";
 import { Idea } from "../../lib/stuff/Idea";
 import { StuffApi } from "../../api/stuff";
 import { AppApi } from "../../api/app";
@@ -384,7 +384,7 @@ export default class Login extends LoginBase {
 
     // Transient template at a unique guest path. Pronouns are NOT
     // overridden — the seed's `they` carries through (always they/them).
-    const path = `${Avatar.TEMPLATE_PATH_PREFIX}guest-${SecurityApi.uuid()}`;
+    const path = `${TemplatePathPrefixes.guestAvatar}${SecurityApi.uuid()}`;
     const data: Record<string, unknown> = {
       ...seed.data,
       // Guests spawn at the same app-config default as enrolled avatars

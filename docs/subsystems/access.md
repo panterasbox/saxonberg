@@ -92,7 +92,9 @@ The substrate ships these predicates:
    nearest-ancestor owner the former upward walk found.
 3. **`AccessApi.heldExtents(subject)`** — the inverse read: every
    `parcels` row whose holder admits the subject through the dispatch
-   above, plus the subject's own `/home/<key>` root. This is the
+   above, plus the subject's own `/home/<key>` root (a guest has none —
+   `ParcelApi.homePathFor` answers null for a `guest-` identity, so no
+   self-home rule ever gives a guest the pen). This is the
    **within-your-extent pattern**: a verb that used to ask "is this
    person staff?" now asks "where does this person hold?" and scopes
    itself — `broadcast --at <extent>` reaches the extent you name and

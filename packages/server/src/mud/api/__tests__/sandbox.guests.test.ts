@@ -47,8 +47,10 @@ import { Document } from '../../lib/persistence/Document';
 vi.setConfig({ testTimeout: 20_000 });
 
 
-const HOST = 'guest-host';
-const GUEST = 'guest-visitor';
+// A circle's guest is a PLAYER invited in, never an anonymous `guest-` identity
+// (those have no home — owner, paths review), so neither key starts `guest-`.
+const HOST = 'circle-host';
+const GUEST = 'circle-visitor';
 const HOST_SCOPE = `/home/${HOST}`;
 const STUDIO_SCOPE = '/studio/test-collective';
 

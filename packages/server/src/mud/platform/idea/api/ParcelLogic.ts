@@ -76,6 +76,8 @@ export class ParcelLogic extends ApiLogic {
   public homePathFor(identityPath: string | null | undefined): string | null {
     const ns = TemplatePathPrefixes.avatar;
     if (!identityPath?.startsWith(ns)) return null;
+    // ⭐ A guest has no home (owner, paths review) — no pen under `/home/guest-*`.
+    if (identityPath.startsWith(TemplatePathPrefixes.guestAvatar)) return null;
     const leaf = identityPath.slice(ns.length);
     if (leaf === "" || leaf.includes("/")) return null;
     return `/home/${leaf}`;

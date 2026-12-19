@@ -107,6 +107,13 @@ describe("AccessApi.canAtPath", () => {
     expect(await AccessApi.canAtPath(alice, "write-document", "/home/bob/scripts/a")).toBe(false);
   });
 
+  it("⭐ a guest holds no pen under /home/guest-* — a guest has no home (owner, paths review)", async () => {
+    await bootRegistry();
+    const guest = makeAvatar("guest-1");
+    expect(await AccessApi.canAtPath(guest, "write-document", "/home/guest-1/scripts/a")).toBe(false);
+    expect(await AccessApi.canAtPath(guest, "eval", "/home/guest-1")).toBe(false);
+  });
+
   it("⭐ the self-home ROOT /home/<self> is the player's own (controller-liquidity D9, lifted from eval)", async () => {
     await bootRegistry();
     const alice = makeAvatar("alice");

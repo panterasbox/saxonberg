@@ -40,6 +40,10 @@ describe("ParcelApi.homePathFor", () => {
     expect(ParcelApi.homePathFor("/platform/agent/Avatar/")).toBeNull();
     expect(ParcelApi.homePathFor(null)).toBeNull();
   });
+
+  it("⭐ a guest identity has no home (owner, paths review) — so no pen under /home/guest-*", () => {
+    expect(ParcelApi.homePathFor("/platform/agent/Avatar/guest-1b2c")).toBeNull();
+  });
 });
 
 describe("WorkspaceMixin.getHomePath", () => {
@@ -59,6 +63,13 @@ describe("the workspace's home", () => {
     const alice = player("oTz4c1");
     expect(alice.getHome()).toBe("/home/oTz4c1");
     expect(ShellApi.expandVariables("$HOME", alice)).toBe("/home/oTz4c1");
+  });
+
+  it("a guest's `cd` home is the root, and $HOME says so", () => {
+    const guest = player("guest-1");
+    (guest as unknown as { isGuest: boolean }).isGuest = true;
+    expect(guest.getHome()).toBe("/");
+    expect(ShellApi.expandVariables("$HOME", guest)).toBe("/");
   });
 
   it("an explicit workspace.home still wins", () => {

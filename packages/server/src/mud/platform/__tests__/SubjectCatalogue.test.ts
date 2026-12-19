@@ -45,8 +45,8 @@ function subjectAt(path: string): Promise<Subject | null> {
 
 /** A body with a home — `getHomePath` is the workspace's (paths review), so `make` asks it of an author. */
 class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
-  public home = '';
-  public getHomePath(): string {
+  public home: string | null = '';
+  public getHomePath(): string | null {
     return this.home;
   }
 }
@@ -127,6 +127,18 @@ describe('SubjectApi.make (D18)', () => {
       ok: false,
       reason: 'subject-reserved',
       facts: { word: 'close' },
+    });
+  });
+});
+
+describe('SubjectApi.make — a guest has no home (owner, paths review)', () => {
+  it('a bare name is refused in words (the pen under /home/guest-* is AccessRegistry.canAtPath.test\'s)', async () => {
+    const guest = person('guest-1');
+    (guest as unknown as FakeAvatar).home = null;
+    expect(await as(guest, () => SubjectApi.make(guest, 'stargazers'))).toEqual({
+      ok: false,
+      reason: 'subject-no-home',
+      facts: {},
     });
   });
 });
