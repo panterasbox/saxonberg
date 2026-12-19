@@ -104,7 +104,7 @@ const PLATE = {
   model: 'gpt-image-2.6-sunburst',
   commissioner: { name: 'Bobalu Smallberries', office: 'Prime Minister' },
   at: Date.UTC(2026, 11, 13, 12),
-  hangings: [{ at: Date.UTC(2026, 11, 13, 12), name: 'Bobalu Smallberries' }],
+  hangings: [{ at: Date.UTC(2026, 11, 13, 12)}],
 };
 
 /** The documents store the catalogue reads and the transport writes. */
@@ -234,7 +234,7 @@ describe('the commission (D6, D10, D11)', () => {
     expect(one!.getKey()).toMatch(/^local\/[a-z0-9-]+\.svg$/);
     expect(one!.getCostUsd()).toBe(0);
     expect(one!.medium()).toBe('placeholder — no image is drawn on this box');
-    expect(one!.getCommissioner()).toEqual({ identity: '/platform/agent/Avatar/pm', name: 'Bobalu Smallberries', office: 'Prime Minister' });
+    expect(one!.getCommissioner()).toEqual({ name: 'Bobalu Smallberries', office: 'Prime Minister' });
     expect(two!.getDraft()).toBe(2);
     expect(IllustrationApi.lineOf(one!.getKey())?.line).toBe('original · placeholder — no image is drawn on this box');
     await vi.waitFor(() => expect(notices).toContain('Drafts 1 and 2 of barstool are ready. illustrate barstool to see them.'));
@@ -321,11 +321,8 @@ describe('⭐ approval — the image everyone sees, and the history (D2, G9)', (
     expect(IllustrationApi.hungKey(STOOL)).toBe(one!.getKey());
     const label = await IllustrationApi.labelOf(STOOL);
     expect(label.history).toMatch(/^draft 1 hung \d{4}-\d{2}-\d{2}; draft 2 hung \d{4}-\d{2}-\d{2}\.$/);
-    // ⭐ Who hung it is the approver's identity (the player id is in it; a name
-    // is not unique), with the name kept beside it for the history's words.
-    expect(images().depicting(STOOL)[0]!.getHangings()).toEqual([
-      { at: expect.any(Number), by: '/platform/agent/Avatar/pm', name: 'Bobalu Smallberries' },
-    ]);
+    // ⭐ A hanging is only its time: who acted is the authorship ledger's (by account).
+    expect(images().depicting(STOOL)[0]!.getHangings()).toEqual([{ at: expect.any(Number) }]);
     // ⭐ G9 — each hanging is an authoring act, on the image's record.
     expect(ProvenanceApi.recordAuthoring).toHaveBeenCalledTimes(2);
   });

@@ -127,9 +127,9 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
 
   private parseCommissioner(value: unknown, path: string): IllustrationCommissioner {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      throw new Error(`illustration '${path}': commissioner must be { identity?, name, office? }`);
+      throw new Error(`illustration '${path}': commissioner must be { name, office? }`);
     }
-    const { identity, name, office, ...rest } = value as Record<string, unknown>;
+    const { name, office, ...rest } = value as Record<string, unknown>;
     if (Object.keys(rest).length > 0) throw new Error(`illustration '${path}': commissioner: unknown ${Object.keys(rest).join(', ')}`);
     const words = (v: unknown, field: string, required: boolean): string | null => {
       if (v === undefined || v === null) {
@@ -139,27 +139,18 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
       if (typeof v !== 'string' || v.trim() === '') throw new Error(`illustration '${path}': commissioner ${field} must be words`);
       return v.trim();
     };
-    // ⭐ The commissioner is referenced by identity path (the player id is in
-    // it); the name is only the words the label prints — not unique.
-    if (identity !== undefined && identity !== null && (typeof identity !== 'string' || !identity.startsWith('/'))) {
-      throw new Error(`illustration '${path}': commissioner identity must be an identity path`);
-    }
     return {
-      identity: words(identity, 'identity', false),
       name: words(name, 'name', true)!,
       office: words(office, 'office', false),
     };
   }
 
   private parseHanging(value: unknown, at: string): IllustrationHanging {
-    if (typeof value !== 'object' || value === null) throw new Error(`illustration '${at}': not { at, by, name }`);
-    const h = value as Record<string, unknown>;
-    if (typeof h.at !== 'number' || !Number.isFinite(h.at)) throw new Error(`illustration '${at}': at must be a time (real ms)`);
-    if (h.by !== undefined && h.by !== null && (typeof h.by !== 'string' || !h.by.startsWith('/'))) {
-      throw new Error(`illustration '${at}': by must be an identity path`);
-    }
-    if (typeof h.name !== 'string' || h.name.trim() === '') throw new Error(`illustration '${at}': name must be words`);
-    return { at: h.at, by: typeof h.by === 'string' ? h.by : null, name: h.name.trim() };
+    if (typeof value !== 'object' || value === null) throw new Error(`illustration '${at}': not { at }`);
+    const { at: when, ...rest } = value as Record<string, unknown>;
+    if (typeof when !== 'number' || !Number.isFinite(when)) throw new Error(`illustration '${at}': at must be a time (real ms)`);
+    if (Object.keys(rest).length > 0) throw new Error(`illustration '${at}': a hanging is { at }; unknown ${Object.keys(rest).join(', ')}`);
+    return { at: when };
   }
 
   /**

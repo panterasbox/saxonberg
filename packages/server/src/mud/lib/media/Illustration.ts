@@ -11,8 +11,8 @@
  * What it carries, as the label reads it (slate § 3): the subject's title;
  * the attribution — the pen's grade and author AS DRAWN (a refused name is
  * drawn `derived`); the medium (the model, and the year); the commissioner,
- * stored as words beside an identity path so a wiped account leaves the
- * label whole; the statement; the recipe it was drawn from; the hangings —
+ * as the label's words only (who acted is the authorship ledger's, keyed by
+ * account — this record is a caption, not attribution); the statement; the recipe it was drawn from; the hangings —
  * each time it was hung, append-only, so a replaced image moves into the
  * subject's history and is never lost.
  *
@@ -63,26 +63,21 @@ export const ILLUSTRATION_STATUSES: readonly IllustrationStatus[] = ['pending', 
 
 /**
  * Who commissioned an image — the words the label prints (*Bobalu
- * Smallberries*, *Prime Minister*) beside the identity path they were read
- * from, which a shipped image may not have.
+ * Smallberries*, *Prime Minister*), and nothing more. ⚠ Display only: a name
+ * is not unique, and the account an act is credited to is the authorship
+ * ledger's (`authoring_events`, recorded at approve), never this.
  */
 export interface IllustrationCommissioner {
-  identity: string | null;
   name: string;
   office: string | null;
 }
 
 /**
- * One time an image was hung on its subject (real ms), and by whom: `by` is
- * the approver's identity path (the player id lives in it — a name is not
- * unique), `name` the words the history prints, kept beside it so a wiped
- * account leaves the history whole. A shipped hanging made before the
- * engine has no `by`.
+ * One time an image was hung on its subject (real ms). Who hung it is the
+ * authorship ledger's (keyed by account), not this record's.
  */
 export interface IllustrationHanging {
   at: number;
-  by: string | null;
-  name: string;
 }
 
 /** Everything an image's document holds, parsed. */

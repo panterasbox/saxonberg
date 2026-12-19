@@ -481,7 +481,7 @@ export class IllustrationLogic extends ApiLogic {
       await this.refresh(drawings.map((d) => d.id));
       const drawnIn: Pen = pen;
       const handle = subject.title.toLowerCase();
-      const drawn = { title: subject.title, handle, identity: commissioner.identity as string | null };
+      const drawn = { title: subject.title, handle, identity: this.actor()!.getIdentityPath() ?? null };
       ScheduleApi.schedule(0, () => {
         void this.drawAll(drawings, drawnIn, resolved, references, drawn).catch((err: unknown) => {
           console.error(`IllustrationLogic: drawing ${path} failed`, err);
@@ -583,10 +583,8 @@ export class IllustrationLogic extends ApiLogic {
     if (status === 'pending') return { ok: false, reason: 'draft-drawing', facts: { name: title, draft: number } };
     if (status === 'failed') return { ok: false, reason: 'draft-failed', facts: { name: title, draft: number } };
     const before = this.images().hungOn(path);
-    const approver = this.actor()!;
-    const name = await this.nameOf(approver);
     const data = chosen.toData();
-    data.hangings = [...chosen.getHangings().map((h) => ({ ...h })), { at: Date.now(), by: approver.getIdentityPath(), name }];
+    data.hangings = [...chosen.getHangings().map((h) => ({ ...h })), { at: Date.now() }];
     await DocumentApi.fileIllustration(this.filedIdOf(chosen), data);
     await this.refresh([this.filedIdOf(chosen)]);
     return this.hung(path, title, number, before);
@@ -632,13 +630,12 @@ export class IllustrationLogic extends ApiLogic {
     await this.images().ensureAll();
   }
 
-  /** The commissioner as the record keeps them: the identity, the name, the seat's name (P6). */
-  private async commissioner(): Promise<{ identity: string | null; name: string; office?: string }> {
+  /** The commissioner as the label prints them: the name and the seat's name — words only (P6). */
+  private async commissioner(): Promise<{ name: string; office?: string }> {
     const { CompactApi } = await this.doors();
     const actor = this.actor()!;
     const face = await CompactApi.publicFaceOfOffice(PRIME_MINISTER);
     return {
-      identity: actor.getIdentityPath() ?? null,
       name: await this.nameOf(actor),
       ...(face?.seat ? { office: face.seat } : {}),
     };
