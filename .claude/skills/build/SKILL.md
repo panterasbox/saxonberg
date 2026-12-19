@@ -220,7 +220,7 @@ process profile found this behind its repeat failures ([process-profile](../../.
 rules did not hold* 5). So every delegated brief includes, inline:
 
 1. **The requirements' surface** that the wave touches — the command sheet rows and the transcript lines, verbatim.
-2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it.
+2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it. And every approved transcript line ships **word for word** — dropping, merging or rewording one, however much better it reads, is a product gap too (B5).
 3. **The review questions for the wave's phase** — P10–P13 and P16, B1–B4 — as the questions themselves, not a link.
    ⭐ **And always P4 with its recipe** — a builder probes because it does not know the predicate exists, so the brief
    says what to use instead: **never** `typeof x.m === "function"`, `x.m?.()`, `"m" in x`, `if (x.m)`, or a method
