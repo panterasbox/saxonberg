@@ -449,7 +449,7 @@ export class BroadcastFeed {
   }
 
   /**
-   * The running build (D7; live-ops D3): `AppApi.version()` — read from the
+   * The running build: `AppApi.version()` — read from the
    * checkout at boot and after each advance. The null build → null, and the
    * overlay hides the line — never a fabricated date.
    */

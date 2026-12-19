@@ -127,7 +127,7 @@ export class AppBootstrap {
     console.info(`Connecting to MongoDB database '${config.dbName}'...`);
     await PersistenceManager.get().connect(config.mongoUri, config.dbName);
     console.info('MongoDB connection successful');
-    // ⭐ The boot heals the indexes (live-ops D8, #281): every index no
+    // ⭐ The boot heals the indexes (#281): every index no
     // schema doc declares is dropped and named — the boot's act, never
     // `connect()`'s, so a script from an older checkout cannot drop a newer
     // world's index. Before the install: a stale unique index refuses rows.
@@ -135,7 +135,7 @@ export class AppBootstrap {
       (d) => `${d.collection}.${d.name}`
     );
 
-    // ⭐ The crash reading (live-ops D9): the box's ledger before this boot
+    // ⭐ The crash reading: the box's ledger before this boot
     // writes to it. A stop on purpose always leaves a `stop` row; any other
     // newest row means the last process ended without one. A ledger with no
     // rows is the box's first boot — no reading at all.
@@ -307,8 +307,8 @@ export class AppBootstrap {
     AppApi.openWorld();
     console.info('AppBootstrap: world open — the cast may act');
 
-    // ⭐ The build that is running, read from the checkout (live-ops D3),
-    // and this boot on the box's ledger (D9's row half): how long it took
+    // ⭐ The build that is running, read from the checkout,
+    // and this boot on the box's ledger (the boot report's row): how long it took
     // and whether the stop before it was a crash.
     // A root of its own: `GitApi.head` admits only a root that names `boot`
     // with nothing above it.
@@ -316,7 +316,7 @@ export class AppBootstrap {
       acting: { system: 'boot' },
     });
     const tookMs = Date.now() - startedAt;
-    // ⭐ The boot report (D9): what the boot did to the database that
+    // ⭐ The boot report: what the boot did to the database that
     // nobody asked it to — one block in the log, the same facts on the row.
     const report = {
       indexesDropped,
@@ -355,7 +355,7 @@ export class AppBootstrap {
         ].join('\n'),
     );
 
-    // ⭐ Following master (live-ops D1): inert unless `SAXONBERG_FOLLOW`
+    // ⭐ Following master: inert unless `SAXONBERG_FOLLOW`
     // names a ref. After the boot row, so its first look reads this boot.
     MasterFollower.get().boot();
   }
@@ -413,11 +413,11 @@ export class AppBootstrap {
     console.info(
       `AppBootstrap: shutdown captured ${r.captured} persistable host(s) in ${r.ms} ms (${r.failed} failed)`,
     );
-    // ⭐ The stop on the box's ledger (live-ops S3): the next boot reads it
+    // ⭐ The stop on the box's ledger: the next boot reads it
     // and knows this was not a crash. A planned stop (a countdown ran — the
     // PM's `reboot`, or an armed signal) says why and who asked, and its
     // `at` is its ZERO, so the next boot's `at + tookMs` less it is the
-    // reboot's measured span — the next estimate (D16). An unwarned stop is
+    // reboot's measured span — the next estimate. An unwarned stop is
     // `planned: false`, at the moment it was written.
     try {
       const version = AppApi.version();

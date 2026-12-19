@@ -34,7 +34,7 @@ const Dot = styled.span<{ $color: string }>`
 
 export const ConnectionIndicator: React.FC = () => {
   const link = useStore((s) => s.connection.link);
-  // ⭐ A reboot is never "Reconnecting…" (live-ops W4).
+  // ⭐ A reboot is never "Reconnecting…".
   const rebooting = useStore((s) => isRebooting(s.buildState));
 
   // Silent when healthy — the indicator's whole point is to stay out of

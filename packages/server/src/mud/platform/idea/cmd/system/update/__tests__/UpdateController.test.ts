@@ -1,5 +1,5 @@
 /**
- * UpdateController — ruling 12: the Prime Minister's `update` reads the
+ * UpdateController — the Prime Minister's `update` reads the
  * three summary lines first (live since the last reboot · new things only
  * · waiting for a reboot), each only when it names a merge, and the
  * per-merge lines follow. Anyone else gets no follow lines at all (the
@@ -34,7 +34,7 @@ const follow = (over: Partial<FollowStatus> = {}): FollowStatus => ({
   ...over,
 });
 
-describe('UpdateController — the summary lines (ruling 12)', () => {
+describe('UpdateController — the summary lines', () => {
   let lines: { code: string; facts: Record<string, unknown> }[];
 
   const run = async (f: FollowStatus | null): Promise<void> => {

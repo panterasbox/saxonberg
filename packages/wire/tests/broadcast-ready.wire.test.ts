@@ -356,8 +356,8 @@ suite('broadcast-ready — the blocking drive (wire)', () => {
   it('step 15 — the feed carries the running build’s stamp (or null, never a made-up date)', async () => {
     const shows = feed.shows();
     const latest = shows[shows.length - 1]!;
-    // A wire world runs from a checkout, so the build is read from it
-    // (live-ops D3): the commit, its date and the version in words.
+    // A wire world runs from a checkout, so the build is read from it:
+    // the commit, its date and the version in words.
     expect(latest.build?.sha).toMatch(/^[0-9a-f]{40}$/);
     expect(Number.isNaN(Date.parse(latest.build!.at))).toBe(false);
     expect(latest.build?.version).toMatch(/^\d{4}\.\d{2}( · \S+)?$/);

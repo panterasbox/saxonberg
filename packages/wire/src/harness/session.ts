@@ -173,7 +173,7 @@ export interface SessionOptions {
    */
   vacate?: string[];
   /**
-   * ⭐ A session cookie the account already holds (live-ops ruling 15):
+   * ⭐ A session cookie the account already holds:
    * the socket opens with it and no sign-in is made — how a drive proves a
    * login survives a reboot. Every other sign-in option is then moot.
    */
@@ -634,7 +634,7 @@ export class Session extends GameConnection {
   }
 
   /**
-   * The running build that rode the last connection frame (live-ops S5):
+   * The running build that rode the last connection frame:
    * the version, any scheduled reboot, and the client bundle the box serves.
    */
   connectionBuild(): { client?: string; build: { sha: string } | null } | null {

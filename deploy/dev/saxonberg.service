@@ -11,7 +11,7 @@
 # and fetches the client bundle. So a reboot IS the deploy. A
 # `systemctl stop` stays stopped.
 #
-# ⭐ The stop (live-ops D10, W3's note): a SIGTERM to an ARMED server
+# ⭐ The stop: a SIGTERM to an ARMED server
 # (SAXONBERG_PLANNED_STOP=1) runs the in-game countdown — ten minutes, or
 # what `deploy/dev/update.sh --in` asked for — then saves everyone and
 # exits. So node must be the MAIN PROCESS and hear the signal once: no pnpm
@@ -41,11 +41,11 @@ Environment=NODE_ENV=production
 Environment=PORT=2010
 Environment=CLIENT_DIST=/srv/saxonberg/packages/client/dist
 Environment=SAXONBERG_ROOT=/srv/saxonberg
-# Follow master (D1). Remove this line to stop following (the kill switch).
+# Follow master. Remove this line to stop following (the kill switch).
 Environment=SAXONBERG_FOLLOW=origin/master
-# A SIGTERM runs the in-game countdown rather than stopping at once (D10).
+# A SIGTERM runs the in-game countdown rather than stopping at once.
 Environment=SAXONBERG_PLANNED_STOP=1
-# Fast-forward, install, build types, fetch the client bundle (D11).
+# Fast-forward, install, build types, fetch the client bundle.
 ExecStartPre=/srv/saxonberg/deploy/dev/prepare.sh
 # `exec node --import tsx src/preload.js` — node as the main PID.
 ExecStart=/srv/saxonberg/deploy/dev/run-server.sh

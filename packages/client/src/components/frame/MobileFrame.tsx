@@ -241,7 +241,7 @@ export const MobileFrame: React.FC<MobileFrameProps> = ({
 
   return (
     <Bar data-testid="mobile-bar">
-      {/* ⭐ The countdown, across the top (live-ops W4): the phone has no
+      {/* ⭐ The countdown, across the top: the phone has no
           status bar to carry it. */}
       <RebootBanner />
       {/*

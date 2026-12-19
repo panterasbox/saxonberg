@@ -203,7 +203,7 @@ const NON_SUBJECT_TYPES = new Set<string>([
   "Script",
   "CombatSession", // a lib value class, not Stuff — session lifecycle is mandate (b)
   "RollRef", // whose roll a vote counts (bodies W10) — data on the vote row, not a world object
-  "BuildVersion", // the running build in words (live-ops S2) — a value the follower hands AppApi
+  "BuildVersion", // the running build in words — a value the follower hands AppApi
   // typed strings
   "GroupRef",
   // Documents (persistence rows, not Stuff — the key-based ledgers'

@@ -1,4 +1,4 @@
-# The self-hoster's example (live-ops ruling 5): run a private copy of
+# The self-hoster's example: run a private copy of
 # Saxonberg from the release image CI publishes each Friday. Our own box
 # never runs this — it follows master from its checkout (deploy/dev/).
 #

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// release-notes — draft the week's notes (live-ops D21, IV.7).
+// release-notes — draft the week's notes (IV.7).
 //
 //   tools/release-notes 2026.51                  # the draft, on stdout
 //   tools/release-notes 2026.51 --out /tmp/notes.md
 //   tools/release-notes 2026.51 --ref HEAD --no-glab --no-ledger --out /tmp/x.md
 //
-// ⭐ Run ON THE BOX (live-ops ruling 13): the box holds the deploy ledger,
+// ⭐ Run ON THE BOX: the box holds the deploy ledger,
 // and the notes name what happened to the world that week without any of it
 // becoming a new public read. It reads, never writes anywhere but the draft:
 //
@@ -28,14 +28,14 @@
 //
 // The draft is what the Office of the Prime Minister's communications staff
 // EDIT into what a player would notice, and post as the Office, so it
-// reaches the front page and the press room both (ruling 13):
+// reaches the front page and the press room both:
 //   press post "<headline>" --body "<…>" --kind changelog --as /compact/executive
 //
 // ⚠ The draft goes to stdout (or `--out`), never into the tree: on the box
 // a file written into the checkout is a live edit the follower would hold.
 // The repository's copy (docs/releases/<week>.md) is committed from a
 // worktree, and there `--remove-needs` also deletes every
-// `deploy/needs/*.yaml` raise (D6) — a raise is read from its merge's own
+// `deploy/needs/*.yaml` raise — a raise is read from its merge's own
 // diff, so once the week is drafted the file has done its work.
 'use strict';
 const { execFileSync } = require('child_process');

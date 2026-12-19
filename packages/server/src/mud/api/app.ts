@@ -102,7 +102,7 @@ export interface LawProjection {
 }
 
 /**
- * ⭐ The scheduled reboot, as anyone may read it (live-ops D10): when, why,
+ * ⭐ The scheduled reboot, as anyone may read it: when, why,
  * who asked, whether the countdown has begun (the last ten minutes), the
  * time left in words, and — once it has reached zero — when the world
  * stopped and the measured estimate of how long it is down.
@@ -160,13 +160,13 @@ export interface MergeLine {
 }
 
 /**
- * ⭐ What the box's follower knows (live-ops D5, D7), as the Prime Minister
+ * ⭐ What the box's follower knows, as the Prime Minister
  * reads it in `update`: the ref it follows (null — it follows nothing),
  * why it cannot (null — it can), what the last reboot applied, what went
  * live since, and what waits — the merge that failed to load, the one held
  * by a live edit, the one waiting for its client bundle, the one that needs
  * a reboot and why, and every merge
- * behind the one that waits (ruling 7).
+ * behind the one that waits.
  */
 export interface FollowStatus {
   ref: string | null;
@@ -182,18 +182,18 @@ export interface FollowStatus {
   behind: { blocker: MergeLine; merges: MergeLine[] } | null;
   /**
    * Content merges whose pack sync held rows somebody edited live — while
-   * those rows are still held (live-ops W7): how many, and the packs to ask
+   * those rows are still held: how many, and the packs to ask
    * `pack status` of.
    */
   content: { merge: MergeLine; held: number; packs: string[] }[];
   /**
-   * Merges whose row deletes wait on what somebody keeps (D13) — while they
+   * Merges whose row deletes wait on what somebody keeps — while they
    * still wait: the rows, and how many instances are kept.
    */
   keeping: { merge: MergeLine; rows: string[]; kept: number }[];
 }
 
-/** What `update` reads (live-ops W3; the Prime Minister's merge lists, W6). */
+/** What `update` reads (the Prime Minister's merge lists). */
 export interface UpdateStatus {
   /** The running build (the null build when there is none to name). */
   version: BuildVersion;
@@ -216,7 +216,7 @@ export interface StopRequest {
 }
 
 /**
- * The reboot's state, held by `AppApi` (D2) so a reload of `AppLogic` keeps
+ * The reboot's state, held by `AppApi` so a reload of `AppLogic` keeps
  * it; only `AppLogic` reads or changes it.
  */
 export interface RebootState {
@@ -304,7 +304,7 @@ export class AppApi {
   }
 
   /**
-   * ⭐ The running build (live-ops D2, D3) — set by the backend's
+   * ⭐ The running build — set by the backend's
    * `MasterFollower` at boot and after every advance, read by every surface
    * that names the version. Api state, beside `#worldOpen`: the Api class is
    * not reloadable, so a reload of `AppLogic` keeps it.
@@ -336,7 +336,7 @@ export class AppApi {
   /** When the recorded build went live (epoch ms), or null before the boot records one. */
   static #liveSince: number | null = null;
 
-  /** ⭐ The reboot's state (D2): beside `#worldOpen`, so a reload of `AppLogic` keeps it. */
+  /** ⭐ The reboot's state: beside `#worldOpen`, so a reload of `AppLogic` keeps it. */
   static #reboot: RebootState = { scheduled: null, announced: false, handles: [], boxStop: false, zero: null };
 
   /**
@@ -380,7 +380,7 @@ export class AppApi {
   }
 
   /**
-   * ⭐ **The box's door to the same countdown** (D10): a stop the process was
+   * ⭐ **The box's door to the same countdown**: a stop the process was
    * signalled to make. Armed, it runs the countdown (ten minutes unless the
    * request names a shorter one; at once with nobody connected); unarmed,
    * `inMs: 0` runs the zero sequence at once. A second request while one is

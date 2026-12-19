@@ -1,5 +1,5 @@
 /**
- * HotReloadApi.reloadSet under the REAL loader hook (live-ops W5, D17).
+ * HotReloadApi.reloadSet under the REAL loader hook.
  *
  * ⚠ Vitest runs no loader hook (`preload.js` skips registration under it),
  * so nothing in-process here can exercise the `resolve` hook that
@@ -14,7 +14,7 @@
  *     keep the old; a module outside the set is shared, not copied;
  *   - each file of the set evaluates exactly once;
  *   - the reloaded class keeps its plain module id and passes a
- *     `FromModule` gate naming it (W0 check 3's fix);
+ *     `FromModule` gate naming it;
  *   - `MixinApi.assertComposable` fires on the re-evaluated leaf whose new
  *     mixin forbids the composition, and not on the standing one;
  *   - the gate: a call outside the `update` system root is refused;
@@ -136,7 +136,7 @@ describe('HotReloadApi.reloadSet — under the real loader hook', () => {
       dyn: 1,
       outside: 0,
     });
-    // ⚠ The leaf's write into the SHARED registry ran again — what D17's
+    // ⚠ The leaf's write into the SHARED registry ran again — what the reload set's
     // state check exists for.
     expect(g.sharedRegistryWrites).toBe(2);
     expect(g.isCurrent).toBe(true);

@@ -120,7 +120,7 @@ export class HotReloadApi {
 
 
   /**
-   * ⭐ Reload a SET of files together (live-ops D17): a changed file and
+   * ⭐ Reload a SET of files together: a changed file and
    * every file that imports it. One generation `G`; every file of the set
    * is imported as `<url>?hmr=G`, and the loader hook's `resolve` points
    * each import between two files of the set at the generation's fresh

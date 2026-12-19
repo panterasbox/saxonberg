@@ -237,7 +237,7 @@ export function StatusBar({ onCommandClick, onCommandPreview }: StatusBarProps =
         </Tray>
       ) : null}
       {/* ⭐ The version at the right end; a countdown in the same spot
-          while a reboot is scheduled (live-ops W4). */}
+          while a reboot is scheduled. */}
       <VersionSpot />
     </Bar>
   );

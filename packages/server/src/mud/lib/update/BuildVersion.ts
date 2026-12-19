@@ -1,5 +1,5 @@
 /**
- * BuildVersion — **the build that is running, in words** (live-ops S2, D3).
+ * BuildVersion — **the build that is running, in words**.
  *
  * *Saxonberg 2026.51 · alpha*: the year and ISO week of the running build's
  * commit, told in **Pacific time** (the one zone the surface names — a
@@ -10,12 +10,12 @@
  *     `help`'s first line, the front page);
  *   - `short()` — *2026.51 · alpha* (the status bar's right end);
  *   - `stamp()` — *2026.51+4c758d6* (a ledger row, a log line);
- *   - `tag()` — *2026.51.N*, `N` the reboots this week (D18) — the
+ *   - `tag()` — *2026.51.N*, `N` the reboots this week — the
  *     Friday release's tag; it appears only in the notes.
  *
  * ⭐ The version is READ, never stamped: `MasterFollower` reads `HEAD`'s sha
  * and committer date through `GitApi.head()` at boot and after every
- * advance (D3). With no checkout and no image stamp, this is the **null
+ * advance. With no checkout and no image stamp, this is the **null
  * build** ({@link BuildVersion.NONE}): every form is empty and every
  * surface omits the line — never a made-up one.
  *
@@ -28,7 +28,7 @@ import { WallTime } from '../time/WallTime';
 
 /**
  * The one zone the version's week — and every clock time the live-ops
- * surface prints (*live since*, *5:00 a.m. Pacific*) — is told in (D3; the
+ * surface prints (*live since*, *5:00 a.m. Pacific*) — is told in (the
  * instance's zone as a setting is deferred).
  */
 export const PACIFIC_ZONE = 'America/Los_Angeles';
@@ -44,10 +44,10 @@ export interface BuildVersionFields {
   at: string;
   /** The phase label (`version.phase` — `alpha`). */
   phase: string;
-  /** The `boot` rows of this build's week before this process's, `.N` (D18). */
+  /** The `boot` rows of this build's week before this process's, `.N`. */
   restartsThisWeek: number;
   /**
-   * The client bundle the box serves (D15: its `build.json`'s `sha`), when
+   * The client bundle the box serves (its `build.json`'s `sha`), when
    * it serves a stamped one — the build a connected client compares its own
    * against to offer a refresh once.
    */
@@ -66,7 +66,7 @@ export class BuildVersion {
   public readonly sha: string;
   public readonly at: string;
   public readonly restartsThisWeek: number;
-  /** The served client bundle's sha (D15), or empty when the box serves no stamped bundle. */
+  /** The served client bundle's sha, or empty when the box serves no stamped bundle. */
   public readonly client: string;
 
   constructor(fields: BuildVersionFields | null) {

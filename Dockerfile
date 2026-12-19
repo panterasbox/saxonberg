@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # Saxonberg server image — the self-hoster's way to run a private copy of
-# the game (live-ops ruling 5). CI builds it on each Friday release tag
+# the game. CI builds it on each Friday release tag
 # (`2026.51.N`); our own box never runs it — the box follows master from
 # its checkout (docs/deployment.md).
 #
@@ -53,7 +53,7 @@ RUN pnpm install --frozen-lockfile
 # `docker build`, and arrives here with the rest of the context.
 COPY . .
 
-# ⭐ The release's stamp (live-ops D3): no checkout ships in the image, so
+# ⭐ The release's stamp: no checkout ships in the image, so
 # the server reads the version from these. CI passes the tagged commit's
 # sha and committer date; a hand build without them is the null build and
 # every surface omits the version line rather than make one up.

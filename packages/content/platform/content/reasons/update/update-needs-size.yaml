@@ -1,5 +1,4 @@
-# The Prime Minister's `update`: a merge that needs a reboot — its reload set reaches more files than a live reload may (D17's bound)
-# (ruling 9).
+# The Prime Minister's `update`: a merge that needs a reboot — its reload set reaches more files than a live reload may.
 facts:
   merge: text
   files: text

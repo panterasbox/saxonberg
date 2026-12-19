@@ -453,7 +453,7 @@ export class TestHarnessApi {
 
   /**
    * ⭐ Reload one source file together with every file that imports it
-   * (live-ops W5, D17) — the follower's own act, staged: the set is read
+   * — the follower's own act, staged: the set is read
    * by an `ImportGraph` over the source as it is now, and handed to
    * `HotReloadApi.reloadSet` under the `update` system root that gate
    * names. New objects get the new code; standing ones keep the old.
@@ -467,7 +467,7 @@ export class TestHarnessApi {
   }
 
   /**
-   * ⭐ Title drift, staged (live-ops drive 14, #46): `extent`'s title moves
+   * ⭐ Title drift, staged (#46): `extent`'s title moves
    * to `holder` the way a long-lived world drifts — a group as an older
    * install's `grant` would have left it (a former pack holder), a player or
    * an organization by a `transfer` (a sale). The registry's live trie is

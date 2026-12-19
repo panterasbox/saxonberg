@@ -76,7 +76,7 @@ export default class PackStatusController extends PackControllerBase {
     } else {
       lines.push(`  ${rec.conflicts.length} open conflict(s):`);
       for (const c of rec.conflicts) {
-        // A delete that waits on what somebody keeps says how many (live-ops D13).
+        // A delete that waits on what somebody keeps says how many.
         const kept = c.reason === 'deleted-vs-kept' ? `: ${c.kept ?? 0} in somebody's keeping` : '';
         lines.push(`    ${c.path} — ${c.reason}${kept} (since ${c.detectedAt})`);
         lines.push(`      next: pack diff ${r.packId} ${c.path}`);

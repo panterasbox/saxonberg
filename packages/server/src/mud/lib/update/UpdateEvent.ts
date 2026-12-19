@@ -1,12 +1,12 @@
 /**
  * UpdateEvent — one row in the **`update_events`** collection: the box's
- * ledger (live-ops S3).
+ * ledger.
  *
  * Three kinds of row, appended and never edited:
  *
  *   - `boot` — the server came up: how long it took (`tookMs`), whether
  *     the stop before it was a crash (`crash` — the newest row before this
- *     boot was not a `stop`), and the boot report's facts (live-ops D9):
+ *     boot was not a `stop`), and the boot report's facts:
  *     the indexes it dropped (`indexesDropped`, `<collection>.<name>`), the
  *     titles it re-granted (`titlesRegranted`, `<pack>: <extent>`), the rows
  *     it left out and why (`rowsLeftOut`, `<pack>: <path> — held by …`) and
@@ -16,12 +16,12 @@
  *     captured (`saved`, `saveMs`), whether it was a planned reboot
  *     (`planned`), why (`reason`) and who asked (`by`);
  *   - `apply` — a merge went live in place, or waited, or failed (the
- *     follower's; live-ops D7).
+ *     follower's).
  *
  * Every row carries `at`, the running build's `sha` and its `version`
  * stamp (*2026.51+4c758d6*). A field that belongs to another kind is
  * ABSENT, never empty. `.N` — the reboots in a week — is counted from the
- * `boot` rows (D18).
+ * `boot` rows.
  *
  * It `extends Document` purely for persistence (the `ArchiveEvent`
  * precedent). Written by the backend's boot and stop (`AppBootstrap`) and

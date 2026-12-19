@@ -298,7 +298,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(of('a1', 'stream-state')).toHaveLength(1);
   });
 
-  it('stamps the running build from AppApi.version() (live-ops D3), and none on the null build', async () => {
+  it('stamps the running build from AppApi.version(), and none on the null build', async () => {
     resident.pa = show('live');
     await BroadcastFeed.get().addConnection('a0', 'pa');
     const none = (of('a0', 'stream-state').at(-1)!.envelope as Extract<Envelope, { type: 'stream-state' }>).state;

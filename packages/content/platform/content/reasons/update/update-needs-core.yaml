@@ -1,5 +1,4 @@
-# The Prime Minister's `update`: a merge that needs a reboot — it changes an Api, the backend, the transport or boot wiring, or its reload set reaches one
-# (ruling 9).
+# The Prime Minister's `update`: a merge that needs a reboot — it changes an Api, the backend, the transport or boot wiring, or its reload set reaches one.
 facts:
   merge: text
 says: "Needs a reboot: {{ merge }} — changes the server's core."

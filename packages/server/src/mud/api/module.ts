@@ -461,7 +461,7 @@ export class ModuleApi {
     // ⭐ A reload's query (`?hmr=N`) is not part of the module's identity:
     // a class re-evaluated by `HotReloadApi` stamps under its plain id, so
     // every `FromModule` gate naming it keeps admitting the new copy
-    // (live-ops W0 check 3 — before this the reloaded class stamped as
+    // (before this the reloaded class stamped as
     // `/lib/Decay.ts?hmr=1#Decay` and lost every gate). Dropped before the
     // extension strip, which is end-anchored.
     const query = s.indexOf('?');

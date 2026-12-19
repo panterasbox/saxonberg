@@ -602,7 +602,7 @@ export class StuffApi {
     let ClassConstructor: StuffConstructor<T> | undefined;
     // ⭐ The named export, else `default` — the cold path's own order. A
     // row-backing class is a DEFAULT export, so asking by name alone never
-    // found a reloaded one and every clone kept the boot copy (live-ops W5's
+    // found a reloaded one and every clone kept the boot copy (the dependent reload's
     // wire step found it).
     const reloaded =
       HotReloadApi.getCurrentExport(absoluteClassPath, className) ??

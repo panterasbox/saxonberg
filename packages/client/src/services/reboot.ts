@@ -1,5 +1,5 @@
 /**
- * The running build and the reboot, as the client words them (live-ops W4).
+ * The running build and the reboot, as the client words them.
  *
  * `BuildSource` sends the facts (`BuildState`: the build, a scheduled
  * reboot, and from the reboot's zero that the world is rebooting, since
@@ -11,7 +11,7 @@
  * ⭐ The arithmetic is the client's: nothing on the server ticks per
  * second. A countdown is `reboot.at − now`; *back in about* is
  * `since + estimateMs − now`; *taking longer than usual* is past twice the
- * estimate (D16 — the maintenance page computes the same from the same two
+ * estimate (the maintenance page computes the same from the same two
  * numbers).
  */
 

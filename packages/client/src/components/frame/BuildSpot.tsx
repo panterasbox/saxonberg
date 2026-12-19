@@ -1,5 +1,5 @@
 /**
- * `BuildSpot` — the running build and the reboot on screen (live-ops W4).
+ * `BuildSpot` — the running build and the reboot on screen.
  *
  * Three pieces over one store slot (`buildState`, `BuildSource`'s answer)
  * and one set of words (`services/reboot.ts`):

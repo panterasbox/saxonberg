@@ -121,7 +121,7 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
     // ⭐ It depends on the platform, as the real one does: without that its
     // rows sit under the platform's `/stuff` claim held by nobody in its
     // holder set, and the install leaves them out — which the sold-parent
-    // check (live-ops D14) now refuses for every row that extends them.
+    // check now refuses for every row that extends them.
     ], { dependsOn: ['platform'] });
     // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS
     // row (`/stuff/idea/Watercourse/steading`), covered at boot by the

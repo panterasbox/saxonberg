@@ -40,7 +40,7 @@ import type { LinkProvider } from '../mud/lib/identity/LinkProvider';
 import type { ConnectOptions } from './Application';
 
 /**
- * A stop on its way (live-ops D10): whether it was planned (a countdown ran
+ * A stop on its way: whether it was planned (a countdown ran
  * — the PM's `reboot`, or an armed signal), why, who asked (an identity
  * path, or `box`), and its zero (epoch ms) — the `stop` row's facts.
  */
@@ -114,13 +114,13 @@ export class Backend implements IBackend {
    */
   private stopHandler: ((stop: PlannedStop) => void) | null = null;
 
-  /** `Server` registers how this process stops (live-ops D10, step 5). */
+  /** `Server` registers how this process stops. */
   public onStopRequested(handler: (stop: PlannedStop) => void): void {
     this.stopHandler = handler;
   }
 
   /**
-   * ⭐ **The world has reached zero — stop the process** (live-ops D10): the
+   * ⭐ **The world has reached zero — stop the process**: the
    * clock, the flush, the save with sockets still open, the `stop` row, the
    * page, the sockets, the exit. Called by the reboot's zero (`AppLogic`),
    * once. With no server registered there is nothing to stop; it says so.
@@ -130,7 +130,7 @@ export class Backend implements IBackend {
    * and the clock's `WorldClockApi.shutdown` admits only a root caller
    * (`SystemRoot`). Run in the caller's stack it was refused at every
    * stop, and the clock came back from its last periodic save (found by
-   * live-ops W8's image run).
+   * the Docker image's first run).
    */
   public requestStop(stop: PlannedStop): void {
     const handler = this.stopHandler;

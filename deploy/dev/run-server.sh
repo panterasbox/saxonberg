@@ -5,7 +5,7 @@
 #
 # ⚠ `exec node --import tsx …`, never `pnpm … start` or the `tsx` CLI: the
 # unit's main process must BE node, so an armed SIGTERM reaches the server
-# exactly once and starts the in-game countdown (live-ops W3's note). The
+# exactly once and starts the in-game countdown. The
 # loader order matches the dev entry: tsx's hooks first, then preload.js
 # registers the call-security hook and imports the server.
 set -euo pipefail

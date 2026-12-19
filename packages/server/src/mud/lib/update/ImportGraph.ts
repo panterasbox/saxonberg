@@ -1,14 +1,13 @@
 /**
  * ImportGraph — who imports whom across the server's source and every
- * capability pack's `src/`, and therefore what a change reaches
- * (live-ops D17, S12).
+ * capability pack's `src/`, and therefore what a change reaches.
  *
  * A value class: built from source TEXT its caller read (a path → text
  * map), it reads no file of its own. The scan is static and deliberately
  * errs toward MORE edges than the running process has — an import used
  * only as a type but written without `type` is an edge — because a
  * bigger set only ever costs a reboot, while a missed importer would keep
- * old code running beside new (W0 measured the scan against a real boot's
+ * old code running beside new (measured: the scan against a real boot's
  * resolved edges: it lacked none of 27,664).
  *
  * The scan's rules, over comment-stripped text:
@@ -29,7 +28,7 @@
  * which it resolves through the hot-reload registry at every call — so a
  * logic file's importers never include its Api.
  *
- * Two of D17's checks are this class's too, because they are facts read
+ * Two of the reload set's checks are this class's too, because they are facts read
  * off the same text: {@link stateOf} (does a file hold state a second
  * copy would split) and {@link instanceofTargets} (would a standing object
  * stop matching a class the new code tests against). The size and reach
@@ -110,7 +109,7 @@ export class ImportGraph {
   }
 
   /**
-   * D17 check 3 — why `file` holds state of its own, or empty when it
+   * The state check — why `file` holds state of its own, or empty when it
    * reads as stateless. Deliberately crude and closed: what it cannot read
    * as stateless is stateful, because a second copy of a stateful module
    * is a second registry beside the first. State is:
@@ -192,12 +191,12 @@ export class ImportGraph {
   }
 
   /**
-   * D17 check 4 — the exports of `file` that some scanned file tests with
+   * The `instanceof` check — the exports of `file` that some scanned file tests with
    * `instanceof` (through its imports, or in the file itself). A standing
    * object would stop being an instance of the class the new code tests
    * against. An export that extends an error class (`…Error`, `Refusal`)
    * is left out: nothing stands as an instance of an error across a
-   * reload (W0: the two false positives of 131).
+   * reload (measured: the two false positives of 131).
    */
   instanceofTargets(file: string): readonly string[] {
     const names = this.tested.get(file);
@@ -221,7 +220,7 @@ export class ImportGraph {
 
   /* ───────────────────────────── the scan ───────────────────────────── */
 
-  /** Line and block comments out (W0's rule — strings are not tokenized). */
+  /** Line and block comments out (strings are not tokenized). */
   static #stripComments(text: string): string {
     return text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ' ');
   }

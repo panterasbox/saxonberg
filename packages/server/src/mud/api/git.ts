@@ -73,7 +73,7 @@ export class GitError extends Error {
   }
 }
 
-/** One merge on the followed ref, as the follower reads it (live-ops D5). */
+/** One merge on the followed ref, as the follower reads it. */
 export interface FollowedMerge {
   /** The merge commit's full sha. */
   sha: string;
@@ -155,7 +155,7 @@ export class GitApi {
 
   /**
    * ⭐ The checkout's `HEAD`: its full sha and committer date (ISO-8601) —
-   * the one read the running build's version is made from (live-ops D3).
+   * the one read the running build's version is made from.
    * `null` off a git working tree (the Docker image has none).
    *
    * Gated to the system roots that read the build: the boot sequence
@@ -169,7 +169,7 @@ export class GitApi {
   }
 
   /**
-   * ⭐ Where the checkout stands against the followed ref (live-ops D5):
+   * ⭐ Where the checkout stands against the followed ref:
    * fetch it (a `<remote>/<branch>` ref; a local ref is read as it stands),
    * then the first-parent merges from `HEAD` to it — each with its MR
    * number, title, changed files and the texts the classifier reads — and
@@ -187,7 +187,7 @@ export class GitApi {
 
   /**
    * ⭐ Move the checkout forward to `sha` — a fast-forward only, which git
-   * refuses when a dirty file would be overwritten (live-ops D5). The
+   * refuses when a dirty file would be overwritten. The
    * follower's act; an author's acts on their own edits are `publish` and
    * `revert`. Gated to the follower's tick (`update`).
    */
@@ -198,7 +198,7 @@ export class GitApi {
 
   /**
    * ⭐ Move the checkout back to `sha` after a merge failed to load
-   * (`git reset --keep`, which refuses to touch a dirty file — live-ops D7).
+   * (`git reset --keep`, which refuses to touch a dirty file).
    * Gated to the follower's tick (`update`).
    */
   @CallSecurity(SecurityPolicies.SystemRootOf('update'))

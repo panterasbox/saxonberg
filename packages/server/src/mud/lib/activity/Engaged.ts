@@ -47,7 +47,7 @@ const BySchedulerRegistry = SecurityPolicies.FromTemplate(
 /**
  * Framework-intrinsic `AbortReasonRegistry` augmentations — the six
  * reasons the scheduler itself fires (`restart`: the world is stopping for
- * a reboot, told to a connected body's acts only — live-ops D12). Colocated with the activity-
+ * a reboot, told to a connected body's acts only). Colocated with the activity-
  * subsystem code so the declaration merge lands whenever anything in
  * the subsystem (mixin or SchedulerApi) imports from this module.
  * Other subsystems that emit their own abort reasons (combat,

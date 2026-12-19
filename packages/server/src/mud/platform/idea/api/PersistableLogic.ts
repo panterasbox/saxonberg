@@ -1920,7 +1920,7 @@ async function restoreOrSeedImpl(host: Stuff, key: string): Promise<boolean> {
 const CITING_PAGE = 500;
 
 /**
- * ⭐ live-ops D13 — what the records of hosts that are NOT loaded keep of
+ * ⭐ What the records of hosts that are NOT loaded keep of
  * each row: a record scoped to the row (a kept host of that row) counts
  * one, and every captured good of the row in a record's contents (a `{
  * templatePath, state }` entry, at any depth) counts one. A `{ ref }` entry

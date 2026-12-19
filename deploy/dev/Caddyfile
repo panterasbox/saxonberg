@@ -13,7 +13,7 @@
 # block does that), but because the app advertises the mud callback,
 # login initiated on the .net alias lands back on mud.panterasbox.com.
 #
-# ⭐ The seconds between two processes (live-ops D16): while nothing listens
+# ⭐ The seconds between two processes: while nothing listens
 # on 2010 the proxy fails (502/503/504), and Caddy answers with the
 # maintenance page the stopping server wrote at its zero —
 # /srv/saxonberg/var/maintenance.html, the same page the server itself

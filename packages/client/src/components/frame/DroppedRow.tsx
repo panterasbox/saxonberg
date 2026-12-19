@@ -117,7 +117,7 @@ export const DroppedRow: React.FC = () => {
   const link = useStore((s) => s.connection.link);
   const retryAt = useStore((s) => s.connection.retryAt);
   const lastFrameAt = useStore((s) => s.lastFrameAt);
-  // ⭐ Down because the world is rebooting (live-ops W4): the row says so,
+  // ⭐ Down because the world is rebooting: the row says so,
   // with the estimate, never "Reconnecting".
   const rebooting = useRebootLine();
   const [now, setNow] = React.useState(() => Date.now());

@@ -1,5 +1,5 @@
 /**
- * The reboot (live-ops W3): `AppApi.scheduleReboot` / `cancelReboot` /
+ * The reboot: `AppApi.scheduleReboot` / `cancelReboot` /
  * `scheduledReboot` / `planStop` over `AppLogic`'s countdown — the seat is
  * the write's, the refusals, the marks at 10 · 5 · 1, the move, the
  * box's countdown and its idempotence, and the zero sequence in order.
@@ -8,7 +8,7 @@
  * echo the code and its facts, so each assertion reads which row said what.
  * The backend's stop is a spy; the timers are fake.
  *
- * ⚠ The reboot's state lives on `AppApi` for the process (D2) and reaching
+ * ⚠ The reboot's state lives on `AppApi` for the process and reaching
  * zero is once only, so the zero case runs last.
  */
 

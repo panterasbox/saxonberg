@@ -1,5 +1,4 @@
-# The Prime Minister's `update`: a merge that needs a reboot — its build raised the need in deploy/needs/ and says why
-# (ruling 9).
+# The Prime Minister's `update`: a merge that needs a reboot — its build raised the need in deploy/needs/ and says why.
 facts:
   merge: text
   why: text

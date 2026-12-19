@@ -1186,7 +1186,7 @@ export function stageLoss(collection: string, filter: Record<string, unknown>): 
 
 /**
  * ⭐ Add an index by hand to the worktree's own database, as a stale one
- * would stand on a long-lived world (live-ops drive 13, #281) — an index no
+ * would stand on a long-lived world (#281) — an index no
  * schema doc declares. Refuses the live database; a world may be up (the
  * boot that follows is what drops it).
  */

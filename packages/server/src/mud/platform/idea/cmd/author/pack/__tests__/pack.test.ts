@@ -213,7 +213,7 @@ describe('pack — one controller per subcommand', () => {
     expect(out).toContain('title conflict: /studio/x');
   });
 
-  it('status names a delete that waits on what somebody keeps, with the count (live-ops D13)', async () => {
+  it('status names a delete that waits on what somebody keeps, with the count', async () => {
     vi.spyOn(PackApi, 'status').mockResolvedValue([
       {
         packId: 'p', discovered: true, refused: null, manifestVersion: '0.1.0', rung: 'data', code: null, dependsOn: [],

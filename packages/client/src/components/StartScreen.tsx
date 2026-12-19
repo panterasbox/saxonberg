@@ -19,7 +19,7 @@
  *     job or script implemented a wipe — and three design documents went
  *     on to reason *from* it. A claim about whether the player's own
  *     work survives the night is the most expensive kind to get wrong.
- *     ⭐ Its twin (live-ops D20): when the server reports the wipe is NOT
+ *     ⭐ Its twin: when the server reports the wipe is NOT
  *     armed (`kept`), the same slot says *"Your characters and what they
  *     own are kept."* — and with neither fact (still booting), nothing;
  *   - the footer's version line (*Saxonberg 2026.51 · alpha*) renders

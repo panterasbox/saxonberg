@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ live-ops D13 — a sync never destroys what somebody keeps.
+ * ⭐⭐ A sync never destroys what somebody keeps.
  *
  * A row the pack drops is deleted only when no instance of it is in
  * somebody's keeping: live and `isKept()` (a good in a kept room, carried
@@ -97,7 +97,7 @@ async function keptRoom(path: string): Promise<KeptRoom> {
 const conflict = (): { reason: string; kept?: number } | undefined =>
   recordOf('p')!.conflicts.find((c) => c.path === CUP);
 
-describe('⭐ D13 — a dropped row waits while somebody keeps an instance', () => {
+describe('⭐ a dropped row waits while somebody keeps an instance', () => {
   it('a good in a kept room: the row, its baseline and the good stay; the delete waits with the count', async () => {
     const root = await installThenDrop();
     const room = await keptRoom('/w/room');

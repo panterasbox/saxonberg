@@ -1,12 +1,12 @@
 /**
  * BuildSource — the running build and the scheduled reboot as a
- * subscription (live-ops S5): the same for every session, like the press
+ * subscription: the same for every session, like the press
  * ticker's window (`PressFeedSource`, the precedent).
  *
  * The answer is one {@link BuildState}: the build (*2026.51 · alpha*, its
  * sha and date), the scheduled reboot (when, why) and — from the reboot's
  * zero — that the world is rebooting, since when, and the measured
- * estimate; and the client bundle the box serves (D15), which the follower
+ * estimate; and the client bundle the box serves, which the follower
  * re-reads after it swaps one in. A change replaces key `build` whole. The reboot's own changes
  * are the poke (`AppLogic`: scheduled, moved, called off, zero), and the
  * answer is everyone's, so the poke names no holder. The countdown itself
@@ -74,7 +74,7 @@ export default class BuildSource extends SubscriptionSourceMixin(Idea) {
       build: v.toStreamBuild(),
       reboot: reboot === null ? null : { at: reboot.at, reason: reboot.reason },
       rebooting: reboot?.zero ? { since: reboot.zero.since, estimateMs: reboot.zero.estimateMs } : null,
-      // The client bundle the box serves (D15) — a connected client older
+      // The client bundle the box serves — a connected client older
       // than it offers a refresh once; absent when nothing stamped is served.
       ...(v.client ? { client: v.client } : {}),
     };

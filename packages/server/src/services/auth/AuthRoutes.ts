@@ -201,7 +201,7 @@ export class AuthRoutes {
         /* world not up — omit rather than claim zero */
       }
       try {
-        // ⭐ What is true of this box (live-ops D20): the reset policy only
+        // ⭐ What is true of this box: the reset policy only
         // while the wipe is ARMED — the warden's own *armed together or not
         // at all* — and otherwise that what members own is kept. Disarming
         // the wipe (`config world.reset.mode off`) changes the sentence in
@@ -220,7 +220,7 @@ export class AuthRoutes {
         const v = AppApi.version();
         if (v.isKnown()) {
           response.build = v.toStreamBuild() ?? undefined;
-          // The Friday release's tag for this build (D21's `tag-release` reads it).
+          // The Friday release's tag for this build (`deploy/tag-release.sh` reads it).
           response.tag = v.tag();
         }
       } catch {

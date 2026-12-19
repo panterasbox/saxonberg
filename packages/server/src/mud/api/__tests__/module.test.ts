@@ -15,7 +15,7 @@ import { FinalViolationError } from '../../lib/security/errors';
 
 describe('ModuleApi', () => {
   it("drops a reload's ?hmr= query, so a reloaded class keeps its plain module id", () => {
-    // live-ops W0 check 3: the end-anchored extension strip never saw the
+    // The end-anchored extension strip never saw the
     // `.ts` behind a query, so a reloaded class stamped as
     // `/lib/decay/Decay.ts?hmr=1` and lost every FromModule gate naming it.
     expect(

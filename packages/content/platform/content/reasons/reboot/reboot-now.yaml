@@ -1,4 +1,4 @@
-# The closing line at zero (live-ops D10): to every connection before its
+# The closing line at zero: to every connection before its
 # socket closes, and the answer to any command sent from zero until the
 # process exits. The estimate is the last reboot's measured time, omitted
 # when none has been measured.

@@ -129,14 +129,14 @@ const WHOLE_NUMBER_KEYS: ReadonlyMap<string, { min: number; max: number }> = new
   [AppSettingKeys.rebootQuietHour, { min: 0, max: 23 }],
 ]);
 
-/* ───────────────────────── the reboot (live-ops W3) ───────────────────────── */
+/* ───────────────────────── the reboot ───────────────────────── */
 
 const MINUTE_MS = 60_000;
 /** The countdown's marks, in minutes before zero (the requirements' 10 · 5 · 1). */
 const MARKS_MIN = [10, 5, 1] as const;
 /** The countdown: the last ten minutes. */
 const COUNTDOWN_MS = MARKS_MIN[0] * MINUTE_MS;
-/** A box-started countdown runs ten minutes unless the request names a shorter one (ruling 8). */
+/** A box-started countdown runs ten minutes unless the request names a shorter one. */
 const BOX_COUNTDOWN_MS = 10 * MINUTE_MS;
 /** The shortest reboot anyone may schedule. */
 const MIN_REBOOT_MS = MINUTE_MS;
@@ -407,7 +407,7 @@ export class AppLogic extends ApiLogic {
     return { ok: true, before };
   }
 
-  /* ─────────────────────────── the reboot (live-ops W3) ─────────────────────────── */
+  /* ─────────────────────────── the reboot ─────────────────────────── */
 
   /** See {@link AppApi.scheduledReboot}. */
   @CallSecurity(AppApiCallers)
@@ -630,7 +630,7 @@ export class AppLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ **Zero** (D10): the world closes, a command that arrives is answered
+   * ⭐ **Zero**: the world closes, a command that arrives is answered
    * with the closing line and not run, every connected body's act stops
    * with its own line, the closing line reaches every connection, the
    * build's subscribers are told the world is rebooting — then the backend
@@ -669,7 +669,7 @@ export class AppLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ The estimate (D16): the last planned reboot's measured span, zero to
+   * ⭐ The estimate: the last planned reboot's measured span, zero to
    * world open — a planned `stop` row (its `at` is the zero) and the `boot`
    * after it (`at + tookMs`). Null when no reboot has been measured: the
    * line then omits *Back in about…* rather than state a constant.

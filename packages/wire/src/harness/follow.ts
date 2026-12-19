@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ The follow harness (live-ops W6, the plan's *Test & gate strategy*):
+ * ⭐⭐ The follow harness (the plan's *Test & gate strategy*):
  * a world that follows SOMETHING, without moving the build branch and
  * without a second database (one worktree, one database).
  *
@@ -14,7 +14,7 @@
  *     takes a merge it staged off the followed branch again;
  *   - {@link stopFollowing} switches the worktree back to its branch and
  *     drops the ref;
- *   - ⭐ with `client: true` (live-ops W8, drive 9b) the world also SERVES a
+ *   - ⭐ with `client: true` (drive 9b) the world also SERVES a
  *     client — a stamped stand-in bundle under this port's root — and
  *     fetches bundles from a `file://` root there, where
  *     {@link publishClientBundle} plays CI's `build-client`.

@@ -143,7 +143,7 @@ export interface PackRequiresResult {
   titlesKept: string[];
   /**
    * Titles a former pack holder still held, by a pack's grant alone — no one
-   * bought them — moved back to the claim's holder (live-ops D14).
+   * bought them — moved back to the claim's holder.
    */
   titlesRegranted: string[];
   titleConflicts: string[];
@@ -255,7 +255,7 @@ export interface PackConflict {
    */
   detail?: string;
   /**
-   * ⭐ `deleted-vs-kept` only (live-ops D13): how many instances of the row
+   * ⭐ `deleted-vs-kept` only: how many instances of the row
    * the pack deleted are in somebody's keeping — live and kept
    * (`isKept()`), or in the record of a host that is not loaded. Absent
    * on every other conflict.

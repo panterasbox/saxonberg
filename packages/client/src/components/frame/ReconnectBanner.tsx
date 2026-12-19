@@ -1,7 +1,7 @@
 /**
  * ReconnectBanner — shown after auto-reconnect gives up
  * (`link === 'dropped'`) for an authed, non-guest player, and while the
- * world reboots (live-ops W4: the reboot line, no button). The cockpit
+ * world reboots (the reboot line, no button). The cockpit
  * stays mounted underneath (context preserved); the button resets the
  * backoff and reconnects. Because the server doesn't reap a real avatar
  * on linkdead, reconnecting resumes the same body seamlessly.
@@ -52,7 +52,7 @@ export const ReconnectBanner: React.FC = () => {
   const rebooting = useRebootLine();
 
   /*
-   * ⭐ Down because the world is rebooting (live-ops W4): the banner says
+   * ⭐ Down because the world is rebooting: the banner says
    * so — *Rebooting — back in about 4 minutes*, or past twice the
    * estimate *taking longer than usual* — and offers no button, because
    * the client is already retrying every few seconds and never gives up.

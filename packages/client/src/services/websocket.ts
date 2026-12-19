@@ -75,7 +75,7 @@ import {
 /**
  * The tab's note to its next page that it reloaded because the world came
  * back from a reboot with a newer client — so the new page can say *The
- * world is back.* (live-ops W4). Session-scoped: it never outlives the tab.
+ * world is back.*. Session-scoped: it never outlives the tab.
  */
 const BACK_KEY = "saxonberg.rebootBack";
 
@@ -224,7 +224,7 @@ class WebSocketClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * ⭐ Reboot mode (live-ops W4): set on a close that follows the server's
+   * ⭐ Reboot mode: set on a close that follows the server's
    * zero — `BuildSource` said the world is rebooting (`rebooting`), which
    * rides with the closing line. While it holds, the machine retries on a
    * fixed short interval ({@link REBOOT_RETRY_MS}) and never gives up, and
@@ -422,7 +422,7 @@ class WebSocketClient {
         }
 
         // ⭐ Down because the world announced its reboot: retry short and
-        // never give up (live-ops W4). Anything else keeps the backoff.
+        // never give up. Anything else keeps the backoff.
         this.rebootMode = isRebooting(useStore.getState().buildState);
 
         // Retrying — `reconnecting` keeps the cockpit up and input
@@ -1442,7 +1442,7 @@ class WebSocketClient {
     if (this.rebootMode) {
       // ⭐ The world is rebooting: a fixed short retry and no give-up —
       // the banner reads the estimate, then *taking longer than usual*,
-      // and the machine keeps trying (live-ops W4) — unless a world that
+      // and the machine keeps trying — unless a world that
       // is back says this page is no longer signed in (`checkSignedIn`).
       // Not after the zero's own close: only a failed attempt asks.
       if (this.reconnectAttempts > 0) void this.checkSignedIn();
@@ -1492,7 +1492,7 @@ class WebSocketClient {
 
   /**
    * ⭐ Reboot mode meets a world that no longer knows this session (live-ops
-   * W9's open blocker, the client half): a browser cannot read why an
+   * the client half): a browser cannot read why an
    * upgrade was refused — the server's 401 arrives as a bare close — so
    * after each failed attempt the page asks `/auth/status`. A world that
    * ANSWERS and says this page is not signed in ends reboot mode: the

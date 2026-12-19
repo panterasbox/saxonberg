@@ -279,7 +279,7 @@ describe('⭐ index replacement (privacy-holes N14)', () => {
   });
 });
 
-describe('⭐ dropUndeclaredIndexes (live-ops D8, #281)', () => {
+describe('⭐ dropUndeclaredIndexes (#281)', () => {
   type Found = Record<string, unknown> & { name: string; key: Record<string, unknown> };
 
   /** How the server would describe a planned index: its name, key and options; a text index as weights. */

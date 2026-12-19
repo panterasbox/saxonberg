@@ -3,7 +3,7 @@
  * grant a pack at install. Groups ensure-exist (adopt-by-name, never
  * re-owned); the maintainers group is PM-owned and empty after a
  * bootstrap install (UNSTAFFED); titles are granted / kept / re-granted
- * (title drift, live-ops D14) / conflicted through `ParcelApi.grant`; a row
+ * (title drift) / conflicted through `ParcelApi.grant`; a row
  * extending a left-out row absent from the store fails at `sold-parent`; the NPC-only membership fence,
  * the declared-group and shipped-organization rules and coverage all fail
  * at `requires-kernel` before any write; the bounded reconcile skips a
@@ -241,7 +241,7 @@ describe('the requires phase — titles', () => {
     expect(contentRows()).toHaveLength(0);
   });
 
-  it('⭐ title drift (live-ops D14, #46): a group that only ever held it by a pack\'s grant → re-granted, and no row is left out', async () => {
+  it('⭐ title drift (#46): a group that only ever held it by a pack\'s grant → re-granted, and no row is left out', async () => {
     parcels.push({ extent: '/stuff/thing/studio', owner: { kind: 'group', name: 'platform-maintainers-former' } });
     const root = writePack('platform', [ROW('stuff/thing/studio/x.yaml')], {
       manifest: { requires: { title: [{ extent: '/stuff/thing/studio' }] } },
@@ -354,7 +354,7 @@ describe('the requires phase — coverage and the bounded reconcile', () => {
     expect(contentRows().map((c) => c.path).sort()).toEqual(['/stuff/thing/gear/hat', '/stuff/thing/x']);
   });
 
-  it('⭐ a row that extends a left-out row absent from the store fails ITS pack\'s install, naming both (live-ops D14, #46)', async () => {
+  it('⭐ a row that extends a left-out row absent from the store fails ITS pack\'s install, naming both (#46)', async () => {
     parcels.push({ extent: '/stuff/thing/gear/lot', owner: { kind: 'player', templatePath: '/platform/agent/Avatar/buyer' } });
     const platform = writePack('platform', [ROW('stuff/thing/x.yaml')], { manifest: { requires: { title: [{ extent: '/stuff' }] } } });
     const annex = writePack('generic-objects', [ROW('stuff/thing/gear/lot/tent.yaml')], {

@@ -1,5 +1,5 @@
 /**
- * The version on every surface; a reboot says it is a reboot (live-ops W4).
+ * The version on every surface; a reboot says it is a reboot.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';

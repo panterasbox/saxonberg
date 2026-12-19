@@ -155,7 +155,7 @@ describe("help controllers", () => {
     expect(out.body).toContain("90"); // mixin count from the index
   });
 
-  it("⭐ bare `help`'s first line is the running build (live-ops W4); none without one", async () => {
+  it("⭐ bare `help`'s first line is the running build; none without one", async () => {
     const spy = vi.spyOn(AppApi, "version").mockReturnValue(
       new BuildVersion({ sha: "4c758d6aa", at: "2026-12-19T18:02:00-08:00", phase: "alpha", restartsThisWeek: 0 }),
     );

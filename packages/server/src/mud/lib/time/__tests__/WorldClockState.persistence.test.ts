@@ -167,7 +167,7 @@ describe('WorldClockState persistence (AC3)', () => {
     expect(pm.saves[0]!.doc.elapsedGameTimeS).toBe(7200);
   });
 
-  it('⭐ a boot into a closed world holds the clock at its restored instant until the world opens (live-ops drive 6)', async () => {
+  it('⭐ a boot into a closed world holds the clock at its restored instant until the world opens', async () => {
     pm.setFindResult([{ elapsedGameTimeS: 7200, lastShutdownRealMs: 1 }]);
     const registry = StuffApi.findByTemplatePath<WorldClockRegistry>(
       TemplatePaths.worldClockRegistry,

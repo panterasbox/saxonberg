@@ -1,7 +1,7 @@
 /**
  * TestHarnessTitleDriftController — `testharness title-drift <extent>
  * <holder>` — move a title the way a long-lived world drifts (live-ops
- * drive 14, #46; over {@link TestHarnessControllerBase}): to a group as an
+ * #46; over {@link TestHarnessControllerBase}): to a group as an
  * older install's grant left it, or to a player or organization by a sale.
  * The next boot decides: re-granted, or the
  * rows under it left out and named.

@@ -1,4 +1,4 @@
-# The self-hoster's example (live-ops ruling 5). Caddy runs as a
+# The self-hoster's example. Caddy runs as a
 # container in this dir's docker-compose.yml; `app` is the compose service
 # name. Auto-HTTPS via Let's Encrypt, transparent WebSocket upgrade.
 #

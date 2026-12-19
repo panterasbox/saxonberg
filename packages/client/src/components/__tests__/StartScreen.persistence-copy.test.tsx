@@ -70,12 +70,12 @@ describe("the reset notice", () => {
 });
 
 /*
- * ⭐ live-ops D20: the front door says what is true of THIS box. While the
+ * ⭐ The front door says what is true of THIS box. While the
  * wipe is armed the server sends its policy; otherwise it sends `kept`, and
  * the same slot says the opposite sentence. Each is asserted ABSENT in the
  * other state, and with neither fact (still booting) both are absent.
  */
-describe("the kept notice (live-ops D20)", () => {
+describe("the kept notice", () => {
   const KEPT = "Your characters and what they own are kept.";
 
   it("says what is kept when the server reports the wipe is not armed — and no reset notice", () => {

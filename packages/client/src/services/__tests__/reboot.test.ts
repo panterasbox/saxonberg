@@ -1,5 +1,5 @@
 /**
- * The build and the reboot, as the client words them (live-ops W4).
+ * The build and the reboot, as the client words them.
  */
 
 import { describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ function state(over: Partial<BuildState> = {}): BuildState {
   return { build: BUILD, reboot: null, rebooting: null, ...over };
 }
 
-describe("the reboot line (D16)", () => {
+describe("the reboot line", () => {
   const since = 1_000_000;
 
   it("gives the estimate left, rounded up, never below a minute", () => {

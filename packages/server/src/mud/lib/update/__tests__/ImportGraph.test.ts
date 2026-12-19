@@ -1,6 +1,6 @@
 /**
  * ImportGraph — the static scan's rules, the transitive dependents, and
- * D17's state and `instanceof` checks, over a fixture tree held in memory
+ * the reload set's state and `instanceof` checks, over a fixture tree held in memory
  * (the class reads no file: its caller hands it the text).
  */
 
@@ -150,7 +150,7 @@ describe('ImportGraph — dependentsOf', () => {
   });
 });
 
-describe('ImportGraph — D17 check 3, state of its own', () => {
+describe('ImportGraph — the state check', () => {
   it('reads a module-level let, a written const Map and a written static Set', () => {
     expect(graph.stateOf(`${MUD}/lib/s/Counter.ts`)).toEqual(['let n']);
     expect(graph.stateOf(`${MUD}/lib/s/Reg.ts`)).toEqual(['const byName written']);
@@ -175,7 +175,7 @@ describe('ImportGraph — D17 check 3, state of its own', () => {
     expect(graph.stateOf(`${MUD}/platform/idea/api/QueueLogic.ts`)).toEqual(['field queue', 'field ready']);
   });
 
-  it('⭐ reads a logic file too (W7): a memo re-finds; anything else it keeps is state', () => {
+  it('⭐ reads a logic file too: a memo re-finds; anything else it keeps is state', () => {
     expect(graph.stateOf(`${MUD}/platform/idea/api/MemoLogic.ts`)).toEqual([]);
     expect(graph.stateOf(`${MUD}/platform/idea/api/HookLogic.ts`)).toEqual(['let hook']);
     expect(graph.stateOf(`${MUD}/platform/idea/api/FooBarLogic.ts`)).toEqual(['let cached']);
@@ -190,7 +190,7 @@ describe('ImportGraph — D17 check 3, state of its own', () => {
   });
 });
 
-describe('ImportGraph — D17 check 4, instanceof targets', () => {
+describe('ImportGraph — the instanceof check', () => {
   it('names an export tested through an import, and one tested in its own file', () => {
     expect(graph.instanceofTargets(`${MUD}/lib/i/Coin.ts`)).toEqual(['Coin']);
     expect(graph.instanceofTargets(`${MUD}/lib/i/Purse.ts`)).toEqual(['Purse']);

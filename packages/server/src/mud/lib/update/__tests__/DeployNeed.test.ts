@@ -1,8 +1,8 @@
 /**
  * DeployNeed — the classifier, table-driven: one row per line of the plan's
- * D4 table and of the requirements' *Surface decisions* table, plus the
- * reload-set causes (size · reach · state), the raises and memory
- * (ruling 10). Over a fixture tree held in memory.
+ * need table and of the surface's reasons, plus the
+ * reload-set causes (size · reach · state), the raises and memory.
+ * Over a fixture tree held in memory.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -32,7 +32,7 @@ const TREE = new Map<string, string>([
   [`${MUD}/platform/thing/Purse.ts`, `import { Coin } from '../../lib/coin/Coin';\nexport const isCoin = (x: unknown) => x instanceof Coin;\n`],
   [`${MUD}/lib/weather/Sky.ts`, `export class Sky {}\n`],
   [`${MUD}/api/weather.ts`, `import { Sky } from '../lib/weather/Sky';\nexport class WeatherApi {}\n`],
-  // Logic files that keep state a reload would split (W7): a hook wired at
+  // Logic files that keep state a reload would split: a hook wired at
   // boot, a registry written, a queue — and one that only re-finds.
   [`${MUD}/platform/idea/api/ContainmentLogic.ts`, `let _mergeOnArrivalHook: (() => void) | null = null;\nexport class ContainmentLogic { wire(h: () => void) { _mergeOnArrivalHook = h; } }\n`],
   [`${MUD}/platform/idea/api/CommandLogic.ts`, `const commands = new Map<string, number>();\nexport class CommandLogic { put(k: string) { commands.set(k, 1); } }\n`],
@@ -55,7 +55,7 @@ const need = (files: (string | ChangedFile)[], opts: { raises?: DeployRaise[]; h
 
 const S = 'packages/server/src/mud';
 
-describe('DeployNeed — D4, line by line', () => {
+describe('DeployNeed — the table, line by line', () => {
   const rows: [string, (string | ChangedFile)[], string, string | null, string | null][] = [
     // [what, files, need, cause, table kind]
     ['a pack row', ['packages/content/trade-glass/content/trade/glass/thing/cup.yaml'], 'content', null, null],
@@ -100,7 +100,7 @@ describe('DeployNeed — D4, line by line', () => {
     ['the skills', ['.claude/skills/build/SKILL.md'], 'live', null, null],
     ['a test', [`${S}/lib/lamp/__tests__/Lit.test.ts`], 'live', null, null],
     ["the server's scripts", ['packages/server/scripts/check-lib-statics.ts'], 'live', null, null],
-    // ruling 11: what the box never runs is nothing to apply …
+    // What the box never runs is nothing to apply …
     ['the MCP program', ['packages/mcp/src/Tools.ts'], 'live', null, null],
     ["the MCP program's manifest", ['packages/mcp/package.json'], 'live', null, null],
     ['the Dockerfile', ['Dockerfile'], 'live', null, null],
@@ -191,8 +191,8 @@ describe('DeployNeed — the requirements\' table', () => {
     ["a pack's own code", ['packages/content/trade-glass/src/thing/Lantern.ts'], 'new things only'],
     ["a pack's manifest", ['packages/content/trade-glass/pack.yaml'], 'restart'],
     ['anything the table does not name', ['README'], 'restart'],
-    ['what the box never runs (ruling 11)', ['Dockerfile', 'packages/mcp/src/main.ts'], 'live'],
-    ['how the server is built (ruling 11)', ['tsconfig.base.json'], 'restart'],
+    ['what the box never runs', ['Dockerfile', 'packages/mcp/src/main.ts'], 'live'],
+    ['how the server is built', ['tsconfig.base.json'], 'restart'],
   ];
   for (const [what, files, word] of rows) {
     it(`${what} → ${word}`, () => {
@@ -201,7 +201,7 @@ describe('DeployNeed — the requirements\' table', () => {
   }
 });
 
-describe('DeployNeed — memory (ruling 10)', () => {
+describe('DeployNeed — memory', () => {
   it('past the limit, a merge that would reload waits: the server needs fresh memory', () => {
     const over = need([`${S}/lib/lamp/Lit.ts`], { heldMb: DeployNeed.MEMORY_LIMIT_MB + 1 });
     expect([over.need, over.cause, over.reloadSet.length]).toEqual(['restart', 'memory', 0]);

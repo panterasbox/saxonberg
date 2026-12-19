@@ -1,5 +1,5 @@
 # The Prime Minister's `update`: a merge that needs a reboot because it changes
-# how the server compiles or starts — a `tsconfig` (ruling 11).
+# how the server compiles or starts — a `tsconfig`.
 facts:
   merge: text
 says: "Needs a reboot: {{ merge }} — changes how the server is built."

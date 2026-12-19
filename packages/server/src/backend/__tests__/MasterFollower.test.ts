@@ -1,5 +1,5 @@
 /**
- * MasterFollower's build read (live-ops W1, D3, D18) and the gates on the
+ * MasterFollower's build read and the gates on the
  * statics it stands on: `GitApi.head` and `AppApi.recordVersion` refuse a
  * plain call and admit a system root named `boot` or `update` — world code
  * can neither call them nor plant such a root.
@@ -60,7 +60,7 @@ describe('MasterFollower.build', () => {
     expect(v.isKnown()).toBe(true);
     expect(v.sha).toMatch(/^[0-9a-f]{40}$/);
     expect(v.label()).toMatch(/^Saxonberg \d{4}\.\d{2} · alpha$/);
-    // .N: the week's boot rows from before this process (D18).
+    // .N: the week's boot rows from before this process.
     expect(v.restartsThisWeek).toBe(2);
     expect(v.tag()).toBe(`${v.weekName()}.2`);
     expect(asked).toMatchObject({ kind: 'boot', version: { $regex: `^${v.weekName().replace('.', '\\.')}\\+` } });

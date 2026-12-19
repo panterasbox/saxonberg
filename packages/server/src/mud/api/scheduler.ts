@@ -232,7 +232,7 @@ export class SchedulerApi {
   }
 
   /**
-   * ⭐ **The world is stopping for a reboot** (live-ops D10, D12): end, with
+   * ⭐ **The world is stopping for a reboot**: end, with
    * the reason `restart`, every engagement whose actor has a live
    * connection — each says its own abort line, so a person mid-act hears it
    * stop before their connection closes. Every other engagement is left

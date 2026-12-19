@@ -1,11 +1,11 @@
 /**
- * MasterFollower — the box following master (live-ops S4, D1, D5, D7).
+ * MasterFollower — the box following master.
  *
  * The integration with the outside ends here (P27): git's remote on one
  * side, the mudlib's classified merges on the other. Two jobs:
  *
  *   - **the build read** — {@link build}: which commit is running, in words
- *     (D3). The version is read from the checkout, never stamped: `HEAD`'s
+ *     The version is read from the checkout, never stamped: `HEAD`'s
  *     sha and committer date through `GitApi.head()`. With no checkout (the
  *     Docker image) it reads the image's stamp, `SAXONBERG_BUILD_SHA` /
  *     `SAXONBERG_BUILD_AT`; with neither, the null build — every surface
@@ -13,12 +13,12 @@
  *   - ⭐ **following** — {@link boot} arms a look every five minutes, inert
  *     unless `SAXONBERG_FOLLOW` names a ref (`origin/master` on the box; a
  *     local ref is read as it stands, which is how the drive stages merges).
- *     Each look (D5): fetch, read the first-parent merges ahead of `HEAD`,
+ *     Each look: fetch, read the first-parent merges ahead of `HEAD`,
  *     and for each IN ORDER — classify it (`DeployNeed`, over an
  *     `ImportGraph` of the merge's own tree); if it needs a reboot, stop: it
- *     waits, and every merge behind it waits behind it (ruling 7); if a file
+ *     waits, and every merge behind it waits behind it; if a file
  *     it changes has a live edit on the box, stop: it is held; else advance
- *     the checkout to it and apply it (D7) — reload its set all or nothing,
+ *     the checkout to it and apply it — reload its set all or nothing,
  *     re-find its logic singletons and hooks, sync the packs whose rows it
  *     changed, re-read the version — and append an `apply` row. A reload
  *     that throws leaves the old code running: the checkout is rewound
@@ -26,7 +26,7 @@
  *     further until the ref moves or the world reboots. Disk and memory
  *     agree at every step, which is what makes the next reload honest.
  *
- * ⭐ The client (D15): a merge that changes the client is applied only
+ * ⭐ The client: a merge that changes the client is applied only
  * once CI's bundle for it can be fetched — until then the follower stops at
  * it and looks again next time. The bundle is unpacked beside the served
  * one and swapped in (`dist` → `dist.previous`, `dist.incoming` → `dist`)
@@ -35,12 +35,12 @@
  * serves no client (`CLIENT_DIST` unset — a local or wire world) fetches
  * nothing.
  *
- * ⭐ Memory (ruling 10): the heap held since the first look after a cold
+ * ⭐ Memory: the heap held since the first look after a cold
  * boot is handed to the classifier, which holds every reloading merge for a
  * reboot past `DeployNeed.MEMORY_LIMIT_MB`.
  *
  * The follower never type-checks: a type error that still evaluates goes
- * live, as it does at a cold boot under `tsx` (D7).
+ * live, as it does at a cold boot under `tsx`.
  */
 
 import { execFile } from 'child_process';
@@ -73,8 +73,8 @@ const DEFAULT_INTERVAL_S = 300;
 const MB = 1024 * 1024;
 
 /**
- * Where CI's client bundles are (D15): the project's generic package
- * registry, one package `client` per commit, read anonymously (W0 check 6).
+ * Where CI's client bundles are: the project's generic package
+ * registry, one package `client` per commit, read anonymously.
  * `SAXONBERG_CLIENT_BUNDLES` overrides it — a `file://` root for the drive.
  */
 const DEFAULT_BUNDLES = 'https://gitlab.com/api/v4/projects/panterasbox%2Fsaxonberg/packages/generic/client';
@@ -141,7 +141,7 @@ export class MasterFollower {
   private stoppedAt: string | null = null;
   /** `<sha>:<outcome>` already on the ledger this process — a waiting merge is written once. */
   private readonly recorded = new Set<string>();
-  /** What each applied content merge's syncs held or left waiting (W7) — read again at `status`. */
+  /** What each applied content merge's syncs held or left waiting — read again at `status`. */
   private contentNotes: ContentNote[] = [];
   /** Merges already logged as waiting for their client bundle — one line each, not one a look. */
   private readonly bundleAwaited = new Set<string>();
@@ -161,7 +161,7 @@ export class MasterFollower {
    * ⭐ Read the running build and record it as `AppApi`'s version: the
    * checkout's `HEAD`, else the image's stamp, else the null build. `.N` is
    * the `boot` rows of the build's week written before this process started
-   * (D18 — the boots in the week, less this one; a crash boot counts).
+   * (the boots in the week, less this one; a crash boot counts).
    *
    * Must run directly under a system root named `boot` or `update`
    * (`ExecutionContextApi.runRoot`, acting as that system) — `GitApi.head` and
@@ -192,7 +192,7 @@ export class MasterFollower {
   }
 
   /**
-   * ⭐ Arm following (D1): inert unless `SAXONBERG_FOLLOW` names a ref. The
+   * ⭐ Arm following: inert unless `SAXONBERG_FOLLOW` names a ref. The
    * look runs every five minutes (`SAXONBERG_FOLLOW_INTERVAL_S` overrides
    * it for a drive), each under a root of its own acting as the system
    * `update` — the only root `GitApi`'s moving reads, `HotReloadApi.reloadSet`
@@ -335,7 +335,7 @@ export class MasterFollower {
 
   /* ─────────────────────────────── the look ─────────────────────────────── */
 
-  /** One look (D5): runs directly under the `update` root {@link boot} plants. */
+  /** One look: runs directly under the `update` root {@link boot} plants. */
   private async look(): Promise<void> {
     if (this.looking || this.stopped || this.ref === null || !AppApi.isWorldOpen()) return;
     this.looking = true;
@@ -363,7 +363,7 @@ export class MasterFollower {
     if (read.refusal !== null) return;
     if (this.baselineHeap === null) this.baselineHeap = process.memoryUsage().heapUsed;
 
-    // A failed merge holds the follower until the ref moves (D7).
+    // A failed merge holds the follower until the ref moves.
     if (this.stoppedAt !== null && this.stoppedAt === read.target) return;
     this.stoppedAt = null;
     const waiting: Waiting = { failed: null, held: null, client: null, needsReboot: null, behind: null };
@@ -422,7 +422,7 @@ export class MasterFollower {
         continue;
       }
 
-      // The client's bundle (D5, D15): fetched BEFORE the advance, so a merge
+      // The client's bundle: fetched BEFORE the advance, so a merge
       // whose bundle CI has not published yet stops here, and the next look
       // tries again — the merges behind it go with it then.
       // It waits like any other merge that cannot apply yet: the PM's status
@@ -438,7 +438,7 @@ export class MasterFollower {
         continue;
       }
 
-      // ── apply (D7) ──
+      // ── apply ──
       await GitApi.advanceTo(merge.sha);
       let reloaded = 0;
       try {
@@ -497,15 +497,15 @@ export class MasterFollower {
   }
 
   /**
-   * D7's steps after the reload: re-find each logic singleton of the set
+   * The steps after the reload: re-find each logic singleton of the set
    * (destruct it; its Api makes the next one from the new class), reload
    * the hook manifest once if a hook is in it, and sync every pack whose
    * rows the merge changed — and only those. A failure here is named on the
    * row; the code is already live.
    *
-   * ⭐ Each sync's own word on what it would not do (W7): the rows it held
+   * ⭐ Each sync's own word on what it would not do: the rows it held
    * because somebody edited them live (a conflict the sync opened), and the
-   * rows whose delete waits on what somebody keeps (D13) — read off the
+   * rows whose delete waits on what somebody keeps — read off the
    * pack's record before and after, so a conflict already open is not this
    * merge's.
    */
@@ -580,7 +580,7 @@ export class MasterFollower {
   }
 
   /**
-   * The raises a merge's `deploy/needs/*.yaml` state (D6). A file that does
+   * The raises a merge's `deploy/needs/*.yaml` state. A file that does
    * not read as `need:` + `why:` raises to restart and says so — a raise
    * can only fail upward.
    */
@@ -624,7 +624,7 @@ export class MasterFollower {
     return line.iid !== null ? `!${line.iid} ${line.title}`.trim() : `${line.sha.slice(0, 7)} ${line.title}`.trim();
   }
 
-  /* ───────────────────────────── the client (D15) ───────────────────────────── */
+  /* ───────────────────────────── the client ───────────────────────────── */
 
   /** The served client bundle's directory (`CLIENT_DIST`), or null when this server serves none. */
   private static clientDist(): string | null {
@@ -645,7 +645,7 @@ export class MasterFollower {
     }
   }
 
-  /** ⭐ The client bundle the box serves now (D15), or empty — what `BuildSource` carries as `client`. */
+  /** ⭐ The client bundle the box serves now, or empty — what `BuildSource` carries as `client`. */
   private static servedClient(): string {
     const dist = MasterFollower.clientDist();
     return dist === null ? '' : MasterFollower.bundleSha(dist);

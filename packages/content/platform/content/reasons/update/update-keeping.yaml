@@ -1,6 +1,6 @@
 # The Prime Minister's `update`: a merge deleted pack rows that instances
 # in people's keeping still are — carried, at home, in a kept place, or in
-# the record of somebody not here (ruling 2: a deploy never destroys what a
+# the record of somebody not here (a deploy never destroys what a
 # person keeps). The rows stay until a migration or a content reset
 # (`pack resolve … --take-pack`).
 facts:

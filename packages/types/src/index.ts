@@ -3077,7 +3077,7 @@ export const SUBSCRIPTION_SOURCES = {
   which: '/platform/idea/source/WhichSource',
   /** ⭐ The legislature as the Govern screen shows it — one change per scope (floor S16). */
   floor: '/platform/idea/source/FloorSource',
-  /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone (live-ops S5). */
+  /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone. */
   build: '/platform/idea/source/BuildSource',
 } as const;
 
@@ -4180,7 +4180,7 @@ export interface FrontCapitalHouse {
 }
 
 /**
- * The running build's identity (live-ops D3) — null when there is no build
+ * The running build's identity — null when there is no build
  * to name (no checkout, no image stamp). Rides the overlay's show and the
  * front door's `/auth/status`.
  */
@@ -4194,8 +4194,8 @@ export interface StreamBuild {
 }
 
 /**
- * ⭐ The running build and any scheduled reboot, the same for every session
- * (live-ops S5): `BuildSource`'s answer — its snapshot rides
+ * ⭐ The running build and any scheduled reboot, the same for every session:
+ * `BuildSource`'s answer — its snapshot rides
  * `connection-established.build`, a change replaces key `build` whole.
  */
 export interface BuildState {
@@ -4207,14 +4207,14 @@ export interface BuildState {
    * The world is stopping: since when (epoch ms, the countdown's zero) and
    * the measured estimate of the reboot (ms), or null when no reboot has
    * been measured. Past twice the estimate the client says it is taking
-   * longer than usual (D16).
+   * longer than usual.
    */
   rebooting: { since: number; estimateMs: number | null } | null;
   /**
-   * The client build the box serves (live-ops D15: `dist/build.json`'s
+   * The client build the box serves (`dist/build.json`'s
    * `sha`), or absent when the box serves no stamped bundle. A client
    * whose own bundle (`VITE_BUILD_SHA`) differs offers a refresh once,
-   * and after a reboot refreshes itself (W4).
+   * and after a reboot refreshes itself.
    */
   client?: string;
 }
@@ -5480,7 +5480,7 @@ export interface ConnectionEstablishedPayload {
    */
   releaseWindow: ReleaseRow[];
   /**
-   * ⭐ The running build and any scheduled reboot (live-ops S5) — the
+   * ⭐ The running build and any scheduled reboot — the
    * `BuildSource` subscription's snapshot; its changes ride
    * `subscription-delta` under `SESSION_SUBSCRIPTIONS.build`. Absent from
    * a server that predates it.
@@ -5988,7 +5988,7 @@ export interface AuthStatusResponse {
    */
   resetPolicy?: string;
   /**
-   * ⭐ The box keeps what its members own (live-ops D20): sent instead of
+   * ⭐ The box keeps what its members own: sent instead of
    * `resetPolicy` whenever the nightly wipe is not armed (`world.reset.mode`
    * is not `enforce`). The front door then says *"Your characters and what
    * they own are kept."* — and absent both, it says nothing.
@@ -6001,7 +6001,7 @@ export interface AuthStatusResponse {
    */
   build?: StreamBuild;
   /**
-   * The running build's release tag, `2026.51.N` (live-ops D18, D21): what
+   * The running build's release tag, `2026.51.N`: what
    * CI's Friday `tag-release` job tags that commit with. No client shows it.
    */
   tag?: string;

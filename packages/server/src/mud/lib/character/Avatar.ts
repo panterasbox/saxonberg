@@ -1180,7 +1180,7 @@ export default abstract class Avatar extends AvatarBase {
     this.markSessionStarted(interactive);
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
     // ⭐ Logged in during a reboot's countdown: told at once when the world
-    // reboots (live-ops D10; the shutdown procedure, point 3) — on THIS
+    // reboots (the shutdown procedure, point 3) — on THIS
     // connection, whose arrival it is; the others already heard the marks.
     const reboot = AppApi.scheduledReboot();
     if (reboot !== null && reboot.counting && reboot.zero === null) {
@@ -1451,7 +1451,7 @@ export default abstract class Avatar extends AvatarBase {
         SESSION_SUBSCRIPTIONS.pressFeed,
         SUBSCRIPTION_SOURCES.pressFeed,
       )) as ReleaseRow[] | null) ?? PressApi.recent().map((b) => PressApi.toRow(b));
-    // ⭐ The running build and any scheduled reboot (live-ops S5): the status
+    // ⭐ The running build and any scheduled reboot: the status
     // bar's version and countdown, the same for everyone.
     const build = (await this.openSessionSubscription(
       interactive,

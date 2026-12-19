@@ -58,7 +58,7 @@ describe('the feed, folded', () => {
     expect(showFromFeed(f, PROFILES.saxonberg!)?.crawlPass).toBe(3);
   });
 
-  it('⭐ the build carries its version for the Saxonberg card (live-ops W4)', () => {
+  it('⭐ the build carries its version for the Saxonberg card', () => {
     const build = { sha: '4c758d6aa11', at: '2026-12-19T18:02:00-08:00', version: '2026.51 · alpha' };
     const f = feedWith(empty(), { type: 'stream-state', frameId: 1, state: { ...STATE, build } }, 1);
     expect(showFromFeed(f, PROFILES.saxonberg!)?.build).toEqual({ at: Date.parse(build.at), version: '2026.51 · alpha' });

@@ -339,7 +339,7 @@ export class PersistableApi {
 
   /**
    * ⭐ How many instances of each of `templatePaths` the records of hosts
-   * that are NOT loaded keep (live-ops D13): a record scoped to the row
+   * that are NOT loaded keep: a record scoped to the row
    * itself (a kept host of that row), and every captured good of the row
    * anywhere in a record's contents. A loaded host's record is skipped — its
    * contents are live, and asked live. One pass over `holder_snapshots`, in

@@ -7,7 +7,7 @@ function at(iso: string, restartsThisWeek = 0, phase = 'alpha'): BuildVersion {
   return new BuildVersion({ sha: SHA, at: iso, phase, restartsThisWeek });
 }
 
-describe('BuildVersion — the week arithmetic (live-ops D3)', () => {
+describe('BuildVersion — the week arithmetic', () => {
   it('names the ISO week of an ordinary day', () => {
     expect(at('2026-12-16T18:02:00-08:00').weekName()).toBe('2026.51');
   });
@@ -69,7 +69,7 @@ describe('BuildVersion — its forms', () => {
     expect(BuildVersion.NONE.toStreamBuild()).toBeNull();
   });
 
-  it('carries the served client bundle through a phase change (D15), and none when none is served', () => {
+  it('carries the served client bundle through a phase change, and none when none is served', () => {
     const served = new BuildVersion({ sha: SHA, at: '2026-12-16T18:02:00-08:00', phase: 'alpha', restartsThisWeek: 4, client: ' abc123 ' });
     expect(served.client).toBe('abc123');
     expect(served.withPhase('beta').client).toBe('abc123');

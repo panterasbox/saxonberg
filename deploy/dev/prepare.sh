@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The box's start (live-ops D11): systemd runs this as `ExecStartPre`
+# The box's start: systemd runs this as `ExecStartPre`
 # before every start of the server — the first boot, a crash restart, and
 # the reboot the Prime Minister schedules. So a reboot IS the deploy of
 # everything that was waiting for one.
@@ -9,7 +9,7 @@
 #   2. pnpm install --frozen-lockfile;
 #   3. build @saxonberg/types (the server imports its dist);
 #   4. fetch CI's client bundle for this checkout, if the one served is
-#      not it (D15) — this box never builds the client;
+#      not it — this box never builds the client;
 #   5. authorship from git (standing plan D28): `gen:authorship` writes the
 #      projection the game reads for who wrote each pack row — the game
 #      never runs git. Blamed through a cache, so a start re-blames only
@@ -50,7 +50,7 @@ pnpm install --frozen-lockfile
 # ── 3. the type package ──
 pnpm --filter @saxonberg/types build
 
-# ── 4. the client bundle (D15) ──
+# ── 4. the client bundle ──
 # The key is the newest first-parent commit that touched the client or its
 # shared types — the commit CI's `build-client` built and uploaded.
 DIST="${CLIENT_DIST:-$ROOT/packages/client/dist}"

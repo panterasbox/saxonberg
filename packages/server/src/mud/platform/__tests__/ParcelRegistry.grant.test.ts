@@ -2,7 +2,7 @@
  * `ParcelApi.grant` — the content installer's title seam (content-packs
  * wave 3): a fresh extent is written with a `grant` event and indexed; the
  * same holder is `kept` with no event; a different holder is decided by the
- * chain of title (live-ops D14) — a group that only ever held it by a
+ * chain of title — a group that only ever held it by a
  * pack's grant is `regranted`, anyone else (a buyer) is a `conflict` with
  * the row untouched; a malformed landUse throws.
  */
@@ -146,7 +146,7 @@ describe("ParcelApi.grant", () => {
     expect((await ParcelApi.grant({ extent: "/stuff", holder: EXECUTIVE })).outcome).toBe("kept");
   });
 
-  // ⭐⭐ The drift rule (live-ops D14, #46): a group that only ever held the
+  // ⭐⭐ The drift rule (#46): a group that only ever held the
   // title by a pack's grant is a former pack holder, and nobody bought the
   // ground — the title follows the claim. Anyone else holding it is a sale.
 

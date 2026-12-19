@@ -292,7 +292,7 @@ describe('the real tree', () => {
     // 50 since standing W1 retired `consumer`, `consumer_events` and `labor`.
     // 48 since standing W6 folded `google_profiles`, `twitch_profiles` and
     // `kick_profiles` into one `account_links`.
-    // 49 with live-ops W1's `update_events`.
+    // 49 with `update_events` (live-ops).
     expect(Object.values(Collections).length).toBe(49);
   });
 });

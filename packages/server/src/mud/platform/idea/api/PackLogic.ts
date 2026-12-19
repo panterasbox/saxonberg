@@ -2642,7 +2642,7 @@ async function computeKindPlan<F>(
     }
   }
 
-  // ⭐⭐ live-ops D13 — a sync never destroys what somebody keeps. A clean
+  // ⭐⭐ A sync never destroys what somebody keeps. A clean
   // domain row the pack dropped is deleted only when no instance of it is
   // kept: live and `isKept()`, or in the record of a host not loaded.
   // Otherwise the delete waits as a conflict with the count; the row and
@@ -2678,7 +2678,7 @@ async function computeKindPlan<F>(
 }
 
 /**
- * ⭐ live-ops D13 — is a live instance in somebody's keeping? A container
+ * ⭐ Is a live instance in somebody's keeping? A container
  * answers for itself (`isKept()` walks its own chain; a body keeps itself
  * or nothing); anything else is kept when what holds it is.
  */
@@ -3179,7 +3179,7 @@ async function rehydrate(
       count++;
     }
   }
-  // ⭐ A deleted row's instances go — except those somebody keeps (D13): a
+  // ⭐ A deleted row's instances go — except those somebody keeps: a
   // sync never destroys a kept one. `force` is the deliberate content reset
   // (`pack resolve … --take-pack`), which takes them all.
   for (const path of deletedPaths) {
@@ -3699,7 +3699,7 @@ async function finishRequires(
  * Who a domain row's extent was sold to, or null when it was not: a row
  * whose covering parcel is held by nobody in the pack's holder set was
  * SOLD out from under the pack — skipped, never written, and named with
- * its holder in the boot report (live-ops D14).
+ * its holder in the boot report.
  */
 type SoldTo = (path: string) => Promise<string | null>;
 
@@ -3727,7 +3727,7 @@ function soldPredicateFor(
 }
 
 /**
- * ⭐ A row left out may not be a parent (live-ops D14, #46): after planning,
+ * ⭐ A row left out may not be a parent (#46): after planning,
  * a row this pack writes whose `extends:` names a row that is left out —
  * its own pack's extent sold — and that is **absent from the store** fails
  * the pack's install with both paths, here, rather than three layers away
@@ -3824,7 +3824,7 @@ async function reconcilePack(
   // rows re-hydrate, so a re-hydrated clone gets the new class. At boot
   // nothing is loaded yet: the record simply remembers what is on disk.
   // ⭐ A file already current (`HotReloadApi.isCurrent`) is skipped: a set
-  // reload (live-ops D17) has swapped it together with its importers, and
+  // reload has swapped it together with its importers, and
   // a single reload now would re-evaluate it against stale imports.
   if (pack.srcRoot && opts.rehydrate) {
     for (const rel of staleCodeOf(pack, prior?.codeVersions)) {
@@ -3986,7 +3986,7 @@ async function reconcilePack(
 
   if (opts.rehydrate) {
     const domain = perKind.get('domain')!.changes;
-    // A row whose delete waits on what is kept (D13) still loses its
+    // A row whose delete waits on what is kept still loses its
     // unkept live instances, as a deleted row does.
     const waiting = record.conflicts.filter((c) => c.reason === 'deleted-vs-kept').map((c) => c.path);
     result.reapplied = await rehydrate(
@@ -4367,7 +4367,7 @@ export class PackLogic extends ApiLogic {
         await saveRecord(record);
         const r = emptyResult(packId);
         r.deleted.push(path);
-        // The deliberate content reset: kept instances go too (D13).
+        // The deliberate content reset: kept instances go too.
         if (strategy.kind === 'domain') r.reapplied = await rehydrate([], [path], { force: true });
         else if (strategy.documentKind) await invalidateDocumentKind(strategy.documentKind);
         return r;

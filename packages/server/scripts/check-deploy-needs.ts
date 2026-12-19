@@ -1,6 +1,6 @@
 /**
  * check-deploy-needs — ⭐ **a build's raise reads as one of the six words
- * and says why** (live-ops D6).
+ * and says why**.
  *
  * A merge's deploy need is DERIVED from the files it changed; a build may
  * RAISE it — never lower it — with a file in its MR:
@@ -72,6 +72,6 @@ console.error(`check-deploy-needs: ${problems.length} problem(s):\n`);
 for (const p of problems) console.error(`  ${p}`);
 console.error(
   '\nA raise is `deploy/needs/<branch-slug>.yaml` with exactly `need:` (one of the six words)\n' +
-    'and `why:` (one line). See docs/plans/live-ops-plan.md D6.',
+    'and `why:` (one line). See docs/deployment.md.',
 );
 process.exit(1);

@@ -381,7 +381,7 @@ interface StoreState
   serverFacts: {
     online?: number;
     resetPolicy?: string;
-    /** The box keeps what members own (live-ops D20) — the kept notice. */
+    /** The box keeps what members own — the kept notice. */
     kept?: true;
     /** The running build, for the footer's version line (live-ops). */
     build?: StreamBuild;
@@ -394,11 +394,11 @@ interface StoreState
   }) => void;
 
   /**
-   * ⭐ The running build and any scheduled reboot (live-ops S5) —
+   * ⭐ The running build and any scheduled reboot —
    * `BuildSource`'s answer: the snapshot from `connection-established`,
    * every change from its session subscription. ⚠ NOT cleared on a drop:
    * `rebooting` is what tells the reconnect machine and every surface that
-   * the link went down because the world is rebooting (W4). null before
+   * the link went down because the world is rebooting. null before
    * the first connection, or from a server that predates it.
    */
   buildState: BuildState | null;

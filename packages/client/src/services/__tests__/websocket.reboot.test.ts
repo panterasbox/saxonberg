@@ -1,6 +1,6 @@
 /**
  * The reconnect machine in reboot mode, the self-refresh and the once-only
- * notice (live-ops W4).
+ * notice.
  *
  * ⚠ A separate file, like `heartbeat.test.ts`: `websocket.test.ts` is one of
  * the reconnect machine's frozen guards, and nothing here changes what a
@@ -165,7 +165,7 @@ describe("reboot mode is entered only on the server's announcement", () => {
   });
 });
 
-describe("⭐ reboot mode meets a world that no longer knows this session (W9's blocker, the client half)", () => {
+describe("⭐ reboot mode meets a world that no longer knows this session", () => {
   const answers = (body: unknown, status = 200) =>
     authStatus.mockResolvedValue({ ok: status < 400, status, json: async () => body } as Response);
 

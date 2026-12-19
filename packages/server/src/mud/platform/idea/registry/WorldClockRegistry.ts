@@ -264,7 +264,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       lastShutdownRealMs: state.lastShutdownRealMs,
     });
     // ⭐ The clock stands still while the world is down (one clock;
-    // live-ops drive 6): a server booting a closed world holds it at the
+    // the reboot): a server booting a closed world holds it at the
     // restored instant until the world opens (`AppBootstrap` resumes it
     // beside `AppApi.openWorld`). A boot is minutes on the box, and hours
     // of game time under load (the drive measured 4,143 game s).

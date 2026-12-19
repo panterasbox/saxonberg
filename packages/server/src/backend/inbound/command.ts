@@ -44,7 +44,7 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
   }
 
   // ⭐ From the reboot's zero a command is answered with the closing line
-  // and not run (live-ops D10, step 2): the world is closed and saving.
+  // and not run: the world is closed and saving.
   const zero = AppApi.scheduledReboot()?.zero ?? null;
   if (zero !== null) {
     await refuseOnConnection(ctx, new Refusal('reboot-now', { estimate: zero.estimate }));

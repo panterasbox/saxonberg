@@ -107,7 +107,7 @@ export function stubRegistries(): void {
         : (row.owner as { templatePath: string }).templatePath ===
           (claim.holder as { templatePath: string }).templatePath);
     if (same) return { outcome: 'kept', holder: row.owner };
-    // The registry's drift rule (live-ops D14): a group that only ever held
+    // The registry's drift rule: a group that only ever held
     // it by a pack's grant is a former pack holder — the title follows.
     if (row.owner.kind === 'group' && !row.bought) {
       row.owner = claim.holder;

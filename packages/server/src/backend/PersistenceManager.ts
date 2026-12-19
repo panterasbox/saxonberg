@@ -1856,7 +1856,7 @@ export class PersistenceManager {
   }
 
   /**
-   * ⭐ Drop every index nothing declares (live-ops D8, #281), and name each.
+   * ⭐ Drop every index nothing declares (#281), and name each.
    *
    * Walks **only** the collections the schema docs name, compares each
    * existing index's key pattern and options with {@link plannedIndexes},

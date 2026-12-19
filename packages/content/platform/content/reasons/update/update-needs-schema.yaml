@@ -1,5 +1,4 @@
-# The Prime Minister's `update`: a merge that needs a reboot — it changes a collection's schema or indexes
-# (ruling 9).
+# The Prime Minister's `update`: a merge that needs a reboot — it changes a collection's schema or indexes.
 facts:
   merge: text
 says: "Needs a reboot: {{ merge }} — a schema change."

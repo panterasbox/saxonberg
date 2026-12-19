@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The operator's one command on the box (live-ops D11): restart the server
+# The operator's one command on the box: restart the server
 # THROUGH the in-game countdown, then wait for the world to answer.
 #
 #   deploy/dev/update.sh                      # the box's 10-minute countdown

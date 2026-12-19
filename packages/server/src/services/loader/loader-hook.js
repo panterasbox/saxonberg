@@ -14,8 +14,8 @@
  *     // ...all subsequent game-code imports happen here.
  *
  * It also RESOLVES: `resolve` below re-points an import inside a
- * dependent reload's set at that set's fresh copy (live-ops D17;
- * `HotReloadApi.reloadSet`). Untouched for every other import.
+ * dependent reload's set at that set's fresh copy
+ * (`HotReloadApi.reloadSet`). Untouched for every other import.
  *
  * Plain JS by necessity: `module.register()` only accepts a JS module
  * URL — the registration URL is loaded BEFORE the loader chain it's
@@ -69,7 +69,7 @@ function generationSet(g) {
 }
 
 /**
- * ⭐ Re-point an import inside a reload set (live-ops D17). Returns
+ * ⭐ Re-point an import inside a reload set. Returns
  * `nextResolve`'s answer UNTOUCHED unless the importer's URL carries
  * `?hmr=G` and the resolved file is in generation `G`'s list — then the
  * answer gains `?hmr=G`, so the import lands on the generation's fresh

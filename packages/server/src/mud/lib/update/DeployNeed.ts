@@ -1,19 +1,19 @@
 /**
- * DeployNeed — **what a changed file costs the running world** (live-ops
- * S1, D4, D17, ruling 10).
+ * DeployNeed — **what a changed file costs the running world** (the
+ * box following master; docs/deployment.md).
  *
  * A merge's need is DERIVED from the files it changed: each file reads as
  * one of the six words — **live** · **new things only** · **content** ·
  * **client** · **restart** · **reset** — and the merge needs the highest of
  * them. A build may RAISE it (a `deploy/needs/<branch>.yaml` in the merge,
- * D6), never lower it: the raise is combined by *highest* like any file.
+ * `deploy/needs/`), never lower it: the raise is combined by *highest* like any file.
  * `reset` is never derived; only a raise states it.
  *
- * The table (D4), in the order a path is tried:
+ * The table, in the order a path is tried:
  *
  * | path | need |
  * |---|---|
- * | `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `packages/mcp/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore`, `.claude/**`, `.githooks/**`, `**\/__tests__/**`, a pack's `wire/**`, `packages/server/scripts/**`, any `vitest*.config.*`, `typedoc.json`, `.env.example`, the repo's lint/format/spelling config, `LICENSE` | live, nothing to apply — the box never runs them (ruling 11) |
+ * | `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `packages/mcp/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore`, `.claude/**`, `.githooks/**`, `**\/__tests__/**`, a pack's `wire/**`, `packages/server/scripts/**`, any `vitest*.config.*`, `typedoc.json`, `.env.example`, the repo's lint/format/spelling config, `LICENSE` | live, nothing to apply — the box never runs them |
  * | `packages/content/<pack>/pack.yaml` | restart — a pack's manifest (added or removed: a new pack) |
  * | any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | restart — a new dependency |
  * | `packages/content/<pack>/content/**` | content (that pack) |
@@ -22,10 +22,10 @@
  * | `packages/server/src/schema/**` | restart — a schema change |
  * | `src/backend/**`, `src/services/**`, `src/index.ts`, `src/preload.js`, `src/mud/api/**` | restart — the server's core |
  * | any other source file under `src/mud/**` or a pack's `src/**` | by its RELOAD SET (below) |
- * | any `tsconfig*.json` | restart — how the server is built (ruling 11: it changes how the server compiles or starts) |
+ * | any `tsconfig*.json` | restart — how the server is built (it changes how the server compiles or starts) |
  * | anything else | restart — the server's core (fail closed) |
  *
- * ⭐ The reload set (D17) is the merge's changed source files and every
+ * ⭐ The reload set is the merge's changed source files and every
  * file that imports them, transitively — the UNION over the merge, and the
  * bound is on the union. It qualifies when, in this order (each set stops
  * at the first check it fails, and that check is the cause):
@@ -39,14 +39,14 @@
  * **new things only** when it holds any class, mixin or value class
  * (standing objects keep the old code until a reboot).
  *
- * ⭐ Memory (ruling 10): every reload keeps its generation's modules for as
+ * ⭐ Memory: every reload keeps its generation's modules for as
  * long as the process lives. When the heap held since the cold boot passes
  * {@link DeployNeed.MEMORY_LIMIT_MB}, a merge that would RELOAD reads as
  * restart, cause `memory` — *the server needs fresh memory*.
  *
  * The table is CODE, not a document: it is the engine's own statement of
  * what it can reload, and a row an author could edit would let content
- * lower a need (ruling 1). A value class: built by its constructor from
+ * lower a need. A value class: built by its constructor from
  * what its caller read (the merge's files, the graph, the raises), it
  * reads nothing of its own.
  */
@@ -58,7 +58,7 @@ export const DEPLOY_NEEDS = ['live', 'new things only', 'content', 'client', 're
 export type DeployNeedWord = (typeof DEPLOY_NEEDS)[number];
 
 /**
- * Why a merge needs a reboot (ruling 9, 10): its set reaches too many files
+ * Why a merge needs a reboot (10): its set reaches too many files
  * (`size`), reaches the server's core (`reach`), keeps state a live copy
  * would split (`state`), the table reads a file as restart outright
  * (`table`, with its {@link DeployTableKind}), the build asks for one
@@ -66,7 +66,7 @@ export type DeployNeedWord = (typeof DEPLOY_NEEDS)[number];
  */
 export type DeployCause = 'size' | 'reach' | 'state' | 'table' | 'raised' | 'memory';
 
-/** The change's kind when the table reads a file as restart outright (ruling 9's clauses). */
+/** The change's kind when the table reads a file as restart outright (the reasons a reboot names). */
 export type DeployTableKind = 'core' | 'pack' | 'schema' | 'dependency' | 'manifest' | 'build';
 
 /** One file a merge changed: its repo-relative path and git's status letter (`A` · `M` · `D` · `R` · `C` · `T`). */
@@ -87,7 +87,7 @@ export interface DeployNeedInputs {
   repoRoot: string;
   /** The raises the merge's `deploy/needs/*.yaml` state. */
   raises?: readonly DeployRaise[];
-  /** The heap held since the cold boot settled, in MB (ruling 10); 0 when unread. */
+  /** The heap held since the cold boot settled, in MB; 0 when unread. */
   heldMb?: number;
 }
 
@@ -102,7 +102,7 @@ type FileReading =
 const rank = (need: DeployNeedWord): number => DEPLOY_NEEDS.indexOf(need);
 
 /**
- * Out of the running world: nothing to apply (D4's first row; ruling 11 —
+ * Out of the running world: nothing to apply (the table's first row —
  * a file the box never runs: another program, the image recipe, a test
  * runner's or a linter's config).
  */
@@ -133,10 +133,10 @@ const NOTHING_TO_APPLY: readonly RegExp[] = [
   /^LICENSE$/,
 ];
 
-/** How the server compiles or starts (ruling 11): restart, *changes how the server is built*. */
+/** How the server compiles or starts: restart, *changes how the server is built*. */
 const BUILD_CONFIG: readonly RegExp[] = [/(^|\/)tsconfig[^/]*\.json$/];
 
-/** The server's core: an Api, the backend, the transport, the entry and the loader (D4). */
+/** The server's core: an Api, the backend, the transport, the entry and the loader. */
 const CORE: readonly RegExp[] = [
   /^packages\/server\/src\/backend\//,
   /^packages\/server\/src\/services\//,
@@ -146,7 +146,7 @@ const CORE: readonly RegExp[] = [
 ];
 
 /**
- * A file a reload set may not hold (D17 check 2): an Api, the backend, the
+ * A file a reload set may not hold (the reach check): an Api, the backend, the
  * transport, the entry, and boot wiring — the branch files whose module
  * scope registers the tree (`lint:module-scope`'s exempt call), which every
  * file of the world composes.
@@ -165,7 +165,7 @@ const FOUND_AT_USE: readonly RegExp[] = [/\/idea\/cmd\//, /\/behavior\//, /\/mud
 
 export class DeployNeed {
   /**
-   * ⭐ The most dependents a reload set may have (D17 check 1): the engine's
+   * ⭐ The most dependents a reload set may have (the size check): the engine's
    * statement of what it has been tested to reload. A constant, not a
    * setting; it moves down only without the owner.
    */
@@ -173,7 +173,7 @@ export class DeployNeed {
 
   /**
    * ⭐ The heap the reloads may hold before a merge that would reload waits
-   * for a reboot instead (ruling 10): 256 MB on the 2 GB box (W0: ≈1.8 MB a
+   * for a reboot instead: 256 MB on the 2 GB box (measured: ≈1.8 MB a
    * 40-file generation, never returned). An engineering constant, re-set
    * from the soak's readings.
    */
@@ -221,7 +221,7 @@ export class DeployNeed {
     // A types change is the client's AND the server's core.
     if (files.some((f) => f.path.startsWith('packages/types/'))) client = true;
 
-    // ── the reload set (D17) ──
+    // ── the reload set ──
     let cause: DeployCause | null = table !== null ? 'table' : null;
     let reloadSet: string[] = [];
     let reaches = 0;
@@ -241,7 +241,7 @@ export class DeployNeed {
       }
     }
 
-    // ── memory (ruling 10): only a merge that would reload waits for it ──
+    // ── memory: only a merge that would reload waits for it ──
     if (need !== 'restart' && reloadSet.length > 0 && (inputs.heldMb ?? 0) > DeployNeed.MEMORY_LIMIT_MB) {
       need = 'restart';
       cause = 'memory';
@@ -279,7 +279,7 @@ export class DeployNeed {
     return rank(this.need) < rank('restart');
   }
 
-  /** One file's own reading (D4's table, in order). */
+  /** One file's own reading (the table, in order). */
   static #read(file: ChangedFile, repoRoot: string): FileReading {
     const p = file.path;
     if (NOTHING_TO_APPLY.some((re) => re.test(p))) return { kind: 'nothing' };
@@ -305,7 +305,7 @@ export class DeployNeed {
     return { kind: 'restart', table: 'core' };
   }
 
-  /** Why a reload set does not qualify (D17's checks, in order), or null. */
+  /** Why a reload set does not qualify (the checks, in order), or null. */
   static #disqualifier(set: readonly string[], dependents: number, graph: ImportGraph): DeployCause | null {
     if (dependents > DeployNeed.DEPENDENT_LIMIT) return 'size';
     if (set.some((f) => UNRELOADABLE.some((re) => re.test(f)))) return 'reach';

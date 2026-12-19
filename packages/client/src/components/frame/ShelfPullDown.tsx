@@ -164,7 +164,7 @@ export const ShelfPullDown: React.FC<ShelfPullDownProps> = ({
             Close
           </FooterButton>
         </Footer>
-        {/* ⭐ The phone has no status bar: the version lives here (live-ops W4). */}
+        {/* ⭐ The phone has no status bar: the version lives here. */}
         <VersionRow>
           <PullDownVersion />
         </VersionRow>

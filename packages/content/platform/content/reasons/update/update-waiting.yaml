@@ -1,4 +1,4 @@
-# The Prime Minister's `update`, read first (ruling 12): the merge that waits
+# The Prime Minister's `update`, read first: the merge that waits
 # for a reboot; the merges held behind it have their own line.
 facts:
   merges: text

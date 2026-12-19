@@ -1,7 +1,7 @@
 /**
  * TestHarnessReloadSetController — `testharness reload-set <path>` —
  * reload one source file together with every file that imports it, as the
- * box's follower will (live-ops W5; over {@link TestHarnessControllerBase}).
+ * box's follower will (over {@link TestHarnessControllerBase}).
  * New objects get the new code; standing ones keep the old.
  */
 

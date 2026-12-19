@@ -368,7 +368,7 @@ describe('GitApi.revert', () => {
   });
 });
 
-describe('GitApi.upstream / advanceTo / rewindTo — the follower (live-ops W6)', () => {
+describe('GitApi.upstream / advanceTo / rewindTo — the follower', () => {
   /** Run `fn` as the follower's tick does: directly under a root acting as the system `update`. */
   const asUpdate = <T>(fn: () => Promise<T>): Promise<T> =>
     ExecutionContextApi.runRoot(null, 'system:update', fn, { acting: { system: 'update' } });

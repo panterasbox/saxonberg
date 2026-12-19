@@ -74,7 +74,7 @@ export async function main() {
       process.exit(1);
     }
 
-    // ⭐ The port is held from process start (live-ops D16): every request
+    // ⭐ The port is held from process start: every request
     // meets the maintenance page, `/healthz` says `booting`, until the
     // world is open and the server below takes the port.
     const port = parseInt(process.env.PORT || '2010', 10);

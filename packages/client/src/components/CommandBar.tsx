@@ -582,7 +582,7 @@ export function CommandBar({
   // commands can't be sent and are never queued, so a stale command
   // can't fire into a freshly-resumed world.
   const offline = useStore((s) => s.connection.link !== 'connected');
-  // ⭐ Down because the world is rebooting (live-ops W4): the placeholder
+  // ⭐ Down because the world is rebooting: the placeholder
   // reads the reboot line, never "reconnecting".
   const rebootLine = useRebootLine();
 

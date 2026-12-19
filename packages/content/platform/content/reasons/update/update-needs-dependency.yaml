@@ -1,5 +1,4 @@
-# The Prime Minister's `update`: a merge that needs a reboot — it changes a dependency (a package.json, the lockfile, the workspace)
-# (ruling 9).
+# The Prime Minister's `update`: a merge that needs a reboot — it changes a dependency (a package.json, the lockfile, the workspace).
 facts:
   merge: text
 says: "Needs a reboot: {{ merge }} — a new dependency."
