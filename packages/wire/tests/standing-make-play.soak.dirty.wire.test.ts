@@ -169,7 +169,9 @@ suite('standing — Make and Play: the soak drive', () => {
         expectOk(await s.cmd(`drop #${book}`));
         expectOk(await s.cmd('job fulfill'));
         expectOk(await s.cmd(EXITS.approach.plaza));
-        expectOk(await s.cmd(`job complete ${id}`));
+        // Keep the refusal's words: `contract-refused` alone does not say why (#362).
+        const done = await s.cmd(`job complete ${id}`);
+        expect(done.status, `job complete: ${squash(await done.said())}`).toBe('ok');
       }
       const standing = await said(s, 'standing');
       mkdirSync(dirname(SEED), { recursive: true });
@@ -206,6 +208,9 @@ suite('standing — Make and Play: the soak drive', () => {
     const reporter = await Session.open(uniqueHandle('sms-r'), { startLocation: PLAZA, accountAgeS: 86_400 });
     open.push(constable, speaker, reporter);
     expectOk(await constable.cmd('introduce'));
+    // A constable is hired from the Moderators' Guild: a member first, or the
+    // constabulary refuses `hiring-not-member` (moderation-go-live does the same).
+    expectOk(await pm.cmd(`house appoint ${constable.handle} to member at /guild/moderators`));
     expectOk(await pm.cmd(`house appoint ${constable.handle} to constable at constabulary`));
     for (const s of [speaker, reporter, constable]) await s.cmd('chat join help');
     const words = `soak line ${Date.now() % 100000}`;
