@@ -1801,3 +1801,31 @@ constable's seat is for guild members (Bob is admitted first).
 
 The record line (`.suite/drive-green`) is written at the final sha: the drive ran at 1efa7c1dc7 and nothing it reads
 changed after it (`git diff 1efa7c1dc7` touches only the walk's spec and this doc).
+
+### Drive record — finalize
+
+**2026-12-18**, at **42fe9ee882** (master merged in; source fingerprint `d5d6eeff1d`), after the review and
+`/finalize` source changes since the code-complete drive (b1451cacd0): guests have no home, `getHomePath`/script/`do`
+on the shell mixins, the retired-collection list removed, and the audit fixes (`718bee95a4`, `0c3bf412df`,
+`497b5ab43d` — no plain save over a kept record, cases only at `/compact/court` and no juror on their own case, the
+crawl's bodies, members-only boards enforced in `ContractLogic` unloaded, readers filed inside the turn, `GroupApi`
+reads gated, `JobBoard` setters gated, the posting fee after the gig, the sale tax read once, `StuffApi.singleton`'s
+cycle error).
+
+**The drive** — `packages/wire/tests/paths.dirty.wire.test.ts`, the recipe above (`reset:db`, then
+`WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash WIRE_BOOT=1 WIRE_PORT=2023`): **ONE run, 48/48 green on
+the first try** — vitest 1129 s (tests 961 s; the boot 149 s on a box at load 3–5, against 94 s at code-complete;
+38c's advance to 22:00 took 149 s; the restart at step 40 stopped in 4 s, the reboot dropped 0 stale indexes).
+**Requirement steps: 46/46** — 1–40 plus 25a, 25b, 30a, 38a, 38b, 38c (the drive's own 17a/17b and 37a green too);
+partial as before, in their substituted/partial form: 2 (`cd $HOME` for `var HOME`), 18 (`calendar` for `clock`),
+30a (the D31/D42-superseded parts), 36 (the Market Street half). The fee leg (34) is still 200 to the guild with the
+fee now released only after the gig is written; Carol is still refused the members' board twice (33) with the rule
+read in `ContractLogic`. **No "reached back for itself" cycle error** in the boot log or the restart's (nor in the
+walk's server log). The runner's end-of-run purge printed `fetch failed` after the world had stopped — the harness's,
+not the drive's; nothing depended on it.
+
+**Defects: none** — no build fix and no staging fix; nothing re-run.
+
+**The walk** — `e2e/tests/paths-walk.spec.ts` on a fresh test world (`reset:db`; server :2023 `AUTH_MODE=test
+SAXONBERG_TEST_WORLD=1`, up in ~2 min; vite :5183): **7/7 stations green, first try** (19.4 s). Both torn down by
+process group.
