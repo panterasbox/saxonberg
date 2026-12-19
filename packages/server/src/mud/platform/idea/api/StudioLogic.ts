@@ -347,7 +347,9 @@ function walkTsFiles(dir: string, acc: string[]): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (e.name === '__tests__') continue;
+      // A hidden directory is never source — the CMS suite's scratch tree
+      // (`.tmp-cms-*`) comes and goes under the mudlib mid-walk.
+      if (e.name === '__tests__' || e.name.startsWith('.')) continue;
       walkTsFiles(p, acc);
     } else if (e.name.endsWith('.ts') && !e.name.endsWith('.test.ts')) {
       acc.push(p);
