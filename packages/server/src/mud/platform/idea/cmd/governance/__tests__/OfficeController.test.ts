@@ -38,6 +38,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asModule,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { EventApi } from '../../../../../api/event';
@@ -305,6 +306,21 @@ describe('office (assign / vacate / list controllers)', () => {
     expect(announced).toHaveLength(2);
   });
 
+  it('⭐ finalize #3: a seat on a body of the realm is announced; one on a body a player declared at home is not', async () => {
+    vi.spyOn(PlayerApi, 'storedNameOf').mockResolvedValue('Wren');
+    const worded = CommandApi.wordReason as unknown as { getMockImplementation(): ((c: string, f: Record<string, unknown>) => unknown) | undefined };
+    const before = worded.getMockImplementation();
+    vi.mocked(CommandApi.wordReason).mockImplementation((async (code: string, facts: Record<string, unknown>) =>
+      code === 'office-ticker-elected'
+        ? { line: Mml.text(`${facts.body} elected ${facts.name} ${facts.seat}.`), topic: 'system' }
+        : before?.(code, facts)) as never);
+    const floor = <T>(fn: () => Promise<T>): Promise<T> => asModule('/platform/idea/api/FloorLogic#FloorLogic', fn);
+    await floor(() => CompactApi.seatElected('/home/9f2c-me/club', 'members', 'alice', 'The Club', 'Chair', 'the Chair'));
+    expect(announced).toHaveLength(0);
+    await floor(() => CompactApi.seatElected('/guild/moderators', 'members', 'alice', "The Moderators' Guild", 'Guild Master', 'the Guild Master'));
+    expect(announced).toEqual([expect.objectContaining({ office: '/guild/moderators:members', holderPlayerId: 'alice' })]);
+  });
+
   it("the bus admits CompactLogic's announcement (its emit policy), and nobody else's", async () => {
     vi.mocked(EventApi.emit).mockRestore();
     const reg = await StuffApi.create(() => {
@@ -445,6 +461,18 @@ describe('office (assign / vacate / list controllers)', () => {
     ctx = await assign(founderGiver(), makeAvatar('carol'), 'archivist');
     const held = await CompactApi.officeHolderOf('archivist');
     expect(held.kind === 'seated' && held.holderPlayerId).toBe('carol');
+  });
+
+  it('⭐ finalize #8: a polity saved below /compact does not loosen the Compact\'s rule', async () => {
+    seedDoc('users', { playerIds: ['carol', 'carol-alt'] });
+    seedDoc('documents', { path: '/compact', kind: 'polity', data: { name: 'Compact', holders: 'compact-character', cites: 'offices-act/2.2' }, keys: {} });
+    // Whoever holds a pen under /compact declares `any` right over the offices.
+    seedDoc('documents', { path: '/compact/offices', kind: 'polity', data: { name: 'Loose', holders: 'any', cites: 'none' }, keys: {} });
+    const ctx = await assign(founderGiver(), makeAvatar('carol-alt'), 'archivist');
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-needs-compact-character' }),
+    );
+    expect((await CompactApi.officeHolderOf('archivist')).kind).toBe('vacant');
   });
 
   it('list: the PM by character, vacant executive seats with duties, vacant Speakers; never a credential or a founder', async () => {

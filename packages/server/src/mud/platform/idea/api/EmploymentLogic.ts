@@ -119,6 +119,17 @@ const OrgArg1Callers = SecurityPolicies.AnyOf(
     SecurityPolicies.SelfSubject(1),
   ),
 );
+/**
+ * ⭐ An organization asking about an application waiting under ITS OWN path
+ * — the read `api/employment`'s band gate makes while that organization is
+ * the caller (privacy-holes D95; finalize #18: through the keeper, never a
+ * raw store read). Any other path is refused.
+ */
+const OrganizationAskingOfItself = SecurityPolicies.FromMixin(Mixins.Organization, {
+  where: (caller, _target, _method, args) =>
+    caller instanceof Stuff && MixinApi.isOrganization(caller) && caller.getOrganizationPath() === args[0],
+});
+
 /** The F4 actor face (Employed hosts) forwards here as the actor. */
 const EmployedCallers = SecurityPolicies.AnyOf(
   EmploymentApiCallers,
@@ -482,7 +493,8 @@ async function saveHire(hire: KeptHire): Promise<void> {
 
 /**
  * File a new hire under `organizationPath` (inside its turn): the next
- * number there, from the one sequencer, then its readers — private to the
+ * number there, from the one sequencer, with its readers set in the same
+ * filing (before it is written) — private to the
  * applicant and the organization's appointing authority (D7: a kept
  * record's readers are its keeper's). Answers the number.
  */
@@ -491,11 +503,9 @@ async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'aw
     HIRE_KIND,
     organizationPath,
     { ...data, awaiting: awaitingOf(data.seats) } as unknown as Record<string, unknown>,
-    { n: 'next' },
+    { n: 'next', readers: { mode: 'private', allow: data.applicant } },
   );
-  const n = filed.n ?? 0;
-  await AccessApi.setReadersFor(filed.path, { mode: 'private', allow: data.applicant });
-  return n;
+  return filed.n ?? 0;
 }
 
 /**
@@ -2552,6 +2562,18 @@ async function flowSplitsForImpl(
  */
 @Unshadowable
 export class EmploymentLogic extends ApiLogic {
+  /**
+   * Has `who` an application waiting at `organizationPath` — a hire under
+   * it with a seat still waiting? Asked by the organization of itself
+   * ({@link OrganizationAskingOfItself}), read through the kept transport.
+   */
+  @CallSecurity(OrganizationAskingOfItself)
+  public async awaitsApplicationAt(organizationPath: string, who: string): Promise<boolean> {
+    return (await hiresOfApplicant(who)).some(
+      (h) => h.organization === organizationPath && (h.data.awaiting ?? []).length > 0,
+    );
+  }
+
   /**
    * The Business index (the scan sweep, 2026-10-14). Membership is
    * StuffApi's own `BusinessMixin` bucket — maintained on register and

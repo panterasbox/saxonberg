@@ -325,24 +325,22 @@ export class AccessApi {
    * P24) — the same change {@link setReaders} makes, by the code that made
    * the subject rather than its holder: a party's chat (private, its party
    * allowed), a committee's channel. Gated to the subject logic, which calls
-   * it only for the path it has just written, and the employment logic,
-   * which calls it only for a hire it has just filed (paths D7: private,
-   * the applicant allowed — a kept record's setting starts from nobody, and
-   * its holder may not change it), and the court logic, for a case it has
-   * just filed (paths W7: private, the accused allowed), and the contract
-   * logic, for a gig's paper on a board kept for one group (paths W8:
-   * private, the group allowed). A path that is not one throws.
+   * it only for the path it has just written, and the kept transport
+   * (`DocumentApi.fileKept`), for a record in the turn that files it and
+   * BEFORE it is written (`keptRecord`: its setting starts from nobody, and
+   * its holder may not change it) — a hire (paths D7: private, the
+   * applicant allowed), a case (W7: private, the accused allowed), a gig's
+   * paper on a board kept for one group (W8: private, the group allowed).
+   * A path that is not one throws.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
-      SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
-      SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
-      SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
     ),
   )
-  public static async setReadersFor(path: string, change: ReadersChange): Promise<void> {
-    return asAuthorityQuery(() => logic().setReadersFor(path, change));
+  public static async setReadersFor(path: string, change: ReadersChange, keptRecord = false): Promise<void> {
+    return asAuthorityQuery(() => logic().setReadersFor(path, change, keptRecord));
   }
 
   /**

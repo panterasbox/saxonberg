@@ -16,7 +16,6 @@ import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { VoteApi } from '../../../api/vote';
 import { DocumentApi } from '../../../api/document';
-import { AccessApi } from '../../../api/access';
 import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import { GrammarApi } from '../../../api/grammar';
 import { EventApi } from '../../../api/event';
@@ -108,6 +107,12 @@ export class CourtLogic extends ApiLogic {
    * when they acted. The accused's own `--entry` contest cuts none.
    */
   private async fileCase(court: string, entry: number, proposal: Proposal | null, by: 'moderator' | 'accused'): Promise<FileCaseAnswer> {
+    // ⭐ P29 (finalize #2): a moderation case is filed only in the court the
+    // moderation law names — the Compact's. A `court` document is plain
+    // content anyone with a pen may write, so a court of one's own at home
+    // must never hear one's own hold: `--in` names a court for its cases,
+    // never a place to file one. Asked here, at the act, for every filer.
+    if (court !== REALM_COURT) return new Refusal('court-hears-no-holds', { court: await this.courtWords(court) });
     const facts = await ModerationApi.holdFacts(entry, by === 'moderator' ? { evidence: true } : {});
     if (facts instanceof Refusal) return facts;
     // ⭐ G1: only a hold in force is a case — a node's mode, a delete and an
@@ -345,6 +350,9 @@ export class CourtLogic extends ApiLogic {
     const c = await this.caseTyped(court, typed);
     if (c instanceof Refusal) return c;
     const facts = await this.factsOf(c);
+    // ⭐ Nobody judges their own case (finalize #2): a juror who is the
+    // accused — any character of the account — is refused, at the act.
+    if (facts.mine) return new Refusal('court-own-case', { case: c.n });
     const closed = this.closedRefusal(c, facts);
     if (closed !== null) return closed;
     // ⭐ The one naming rule (naming overhaul D-C10): the verdict by its word.
@@ -672,10 +680,13 @@ export class CourtLogic extends ApiLogic {
       state: 'filed',
       evidence: facts.evidence,
     }).toData();
-    const filed = await DocumentApi.fileKept(CASE_KIND, court, data, { folder: 'cases', n: 'next' });
-    await AccessApi.setReadersFor(filed.path, {
-      mode: 'private',
-      ...(facts.playerId !== null ? { allow: `${TemplatePathPrefixes.avatar}${facts.playerId}` } : {}),
+    const filed = await DocumentApi.fileKept(CASE_KIND, court, data, {
+      folder: 'cases',
+      n: 'next',
+      readers: {
+        mode: 'private',
+        ...(facts.playerId !== null ? { allow: `${TemplatePathPrefixes.avatar}${facts.playerId}` } : {}),
+      },
     });
     return new Case(filed.path, { ...data, n: filed.n });
   }

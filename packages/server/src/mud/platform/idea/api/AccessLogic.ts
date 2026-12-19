@@ -458,6 +458,7 @@ async function setReadersImpl(
   rawPath: string,
   change: ReadersChange,
   byMaker = false,
+  keptRecord = false,
 ): Promise<ReadersSet | Refusal> {
   const path = normalBranch(rawPath, 'setReaders');
   // Nobody holds the root of the tree, nor `/home` above every home: their
@@ -477,7 +478,10 @@ async function setReadersImpl(
   // ⭐ A kept record's readers are its keeper's (paths D7, P23): its holder
   // may not widen or clear them; the keeper's own setting starts from
   // nobody, never from what the folder above lets in.
-  const kept = await holdsKeptRecord(path);
+  // (`keptRecord`: the kept transport, setting a record's readers in the
+  // turn that files it — before the record is written, so it is never
+  // readable by more than its keeper says, not even for a moment.)
+  const kept = keptRecord || (await holdsKeptRecord(path));
   if (kept && !byMaker) return new Refusal('readers-kept-record', { path });
   let followed: ReadersRule | null = null;
   if (change.inherit === true) {
@@ -565,6 +569,14 @@ async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['hold
   }
   if (holder.kind === 'organization') {
     const org = await organizationAt(holder.templatePath);
+    // ⭐ An organization an office appoints is held by its SEAT (finalize
+    // #19; archive D19's `holderWords`): *the Archivist (Wren)*, never a
+    // "proprietor and staff" it does not have.
+    const authority = org?.getAppointingAuthority() ?? null;
+    if (authority?.kind === 'office') {
+      const { CompactApi } = await import('../../../api/compact');
+      return { kind: 'person', name: await CompactApi.seatWords(authority.office) };
+    }
     return { kind: 'organization', name: org === null ? holder.templatePath : org.getName() || org.getPresentation() };
   }
   if (holder.kind === 'office') {
@@ -717,8 +729,8 @@ export class AccessLogic extends ApiLogic {
 
   /** See {@link AccessApi.setReadersFor}. */
   @CallSecurity(AccessApiCallers)
-  public async setReadersFor(path: string, change: ReadersChange): Promise<void> {
-    const set = await setReadersImpl(path, change, true);
+  public async setReadersFor(path: string, change: ReadersChange, keptRecord = false): Promise<void> {
+    const set = await setReadersImpl(path, change, true, keptRecord);
     if (set instanceof Refusal) throw set;
   }
 

@@ -749,6 +749,26 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect((facts as { inForce: boolean }).inForce).toBe(false);
   });
 
+  it("⭐ finalize #2: a hold is filed only at the Compact's court — a court of one's own hears none; nobody decides their own case", async () => {
+    const courtDoc = (path: string, name: string): StoredDocument =>
+      ({ getPath: () => path, getKind: () => 'court', getData: () => ({ name }) }) as unknown as StoredDocument;
+    vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async (kind: string) =>
+      kind === 'court' ? [courtDoc('/compact/court', "the Compact's court"), courtDoc('/home/bea/court', "Bea's court")] : []);
+    const hold = (await as(constable, () =>
+      ModerationApi.act({ act: 'ban', subject: beaSubject, node: 'realm', duration: '1d', rule: 2 }),
+    )) as ActDone;
+    const own = (await as(bea, () => CourtApi.contest({ words: 'my own court says no', entry: hold.entry, in: '/home/bea/court' }))) as Refusal;
+    expect([own.reason, own.facts]).toEqual(['court-hears-no-holds', { court: "Bea's court" }]);
+    expect(col('court_cases')).toHaveLength(0);
+    // At the Compact's court it files; the accused, in the jury pool, may not decide it.
+    expect(await as(bea, () => CourtApi.contest({ words: 'that was my brother', entry: hold.entry }))).toEqual({ case: 1, entry: hold.entry });
+    vi.mocked(CompactApi.inJuryPool).mockImplementation(async (who) => who === bea || who === juror);
+    const self = (await as(bea, () => CourtApi.decide('1', 'lift'))) as Refusal;
+    expect([self.reason, self.facts]).toEqual(['court-own-case', { case: 1 }]);
+    expect(caseRow()).toMatchObject({ state: 'contested' });
+    expect(await as(juror, () => CourtApi.decide('1', 'lift'))).toMatchObject({ case: 1, verdict: 'lifted' });
+  });
+
   it('⭐ uphold a plain hold keeps its end and makes it a sentence; a no-show is decided on the record', async () => {
     const hold = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '2d' }))) as ActDone;
     await as(bea, () => CourtApi.contest({ words: 'no', entry: hold.entry }));
@@ -1138,6 +1158,8 @@ describe("W2 — the rows say the requirements' transcript", () => {
     ['court-case', { case: 9, court: "the Compact's court", path: '/c/cases/9', who: 'a player', what: 'banned from the plaza', rule: 'rule 2', seat: 'a constable', state: 'pleaded', proposed: '14 days', sentence: '14 days', cited: 0 }, "Case 9 at the Compact's court (/c/cases/9) — a player, banned from the plaza (rule 2) by a constable. Pleaded.\nProposed: 14 days. Sentence entered: 14 days.\nEvidence: no line cited."],
     ['court-case', { case: 7, court: "the Compact's court", path: '/c/cases/7', who: 'Bea', what: 'muted in help', rule: 'rule 1', seat: 'a constable', state: 'decided', verdict: 'varied to 7 days', proposed: '30 days', cited: 1 }, "Case 7 at the Compact's court (/c/cases/7) — Bea, muted in help (rule 1) by a constable. Decided: varied to 7 days.\nProposed: 30 days.\nEvidence:"],
     ['court-no-such-court', { word: 'nowhere' }, 'There is no court called nowhere.'],
+    ['court-hears-no-holds', { court: "Bea's court" }, "A hold is contested at the Compact's court, not at Bea's court."],
+    ['court-own-case', { case: 7 }, 'Case 7 is about you — you cannot decide it.'],
     ['court-ambiguous', { word: 'court', paths: '/a/court, /b/court' }, 'court names more than one court: /a/court, /b/court. Give the path.'],
     ['court-no-such-case', { case: '9' }, 'There is no case 9.'],
     ['court-verdict-ticker', { case: 7, who: 'Bea', what: 'mute in help', verdict: 'varied to 7 days' }, 'COURT · case 7 · Bea · mute in help varied to 7 days'],

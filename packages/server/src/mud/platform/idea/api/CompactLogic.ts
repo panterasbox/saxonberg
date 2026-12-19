@@ -152,6 +152,8 @@ async function everyOffice(bodyPath: string = COMPACT): Promise<Office[]> {
 
 /** The Compact's root: its offices at `/compact/offices`, its declaration at `/compact`. */
 const COMPACT = "/compact";
+/** The guilds' root: a guild's body sits at `/guild/<name>` (paths D6). */
+const GUILD_ROOT = "/guild";
 
 /** The kinds `--in` names a roll of offices by: a body's, or a polity's (the Compact). */
 const OFFICE_ROLL_KINDS = ["body", "polity"] as const;
@@ -187,33 +189,33 @@ async function rollNamed(typed: string | undefined): Promise<{ path: string; nam
 }
 
 /**
- * ⭐ The one check of who may hold a seat (paths D10): the nearest polity
- * declared at or above `path` decides — `/compact` declares one Compact
- * character per account (Offices Act 2.2), so a seat or office under it goes
- * to an account's Compact character alone; outside every such declaration
- * (a guild's office) any player's character may hold it. `null` when they
+ * ⭐ The one check of who may hold a seat (paths D10): `/compact` declares
+ * one Compact character per account (Offices Act 2.2), so a seat or office
+ * under it goes to an account's Compact character alone; outside it (a
+ * guild's office) any player's character may hold it. `null` when they
  * may. Asked once, at every seating: an appointment, an election's, the
  * harness's.
  *
- * @nothing the player may hold the seat: no polity at or above `path`
- *   reserves it, or theirs is the Compact character it is reserved for.
+ * @nothing the player may hold the seat: it is not under `/compact`, the
+ *   Compact's polity reserves nothing, or theirs is the Compact character
+ *   it is reserved for.
  */
 async function seatRefusal(path: string, playerId: string): Promise<OfficeRefusal | null> {
+  // ⭐ P29 (finalize #8): the rule is the Compact's, read from `/compact`'s
+  // own polity and nowhere else — a polity document is plain content, so one
+  // saved lower down by whoever holds a pen under `/compact` must not loosen
+  // it, and a seat outside `/compact` (a guild's) is not under it at all.
+  // Only `/compact` is read (it is public), so a seating under a private
+  // path never meets an ancestor its actor may not read.
+  if (path !== COMPACT && !path.startsWith(`${COMPACT}/`)) return null;
   const { DocumentApi } = await import("../../../api/document");
-  let at = path;
-  for (;;) {
-    const doc = await DocumentApi.read(at);
-    if (doc && doc.getKind() === "polity") {
-      if (doc.getData().holders !== "compact-character") return null;
-      const account = playerId.length > 0 ? await accountOfPlayer(playerId) : null;
-      if ((account?.compactCharacterId() ?? null) === playerId) return null;
-      // ⛔ Never the account's Compact character's name: that would link
-      // two characters to one account for the person assigning (D10a).
-      return { ok: false, reason: "office-needs-compact-character", facts: { name: await characterName(playerId) } };
-    }
-    if (at === "/" || at === "") return null;
-    at = at.slice(0, at.lastIndexOf("/")) || "/";
-  }
+  const doc = await DocumentApi.read(COMPACT);
+  if (doc === null || doc.getKind() !== "polity" || doc.getData().holders !== "compact-character") return null;
+  const account = playerId.length > 0 ? await accountOfPlayer(playerId) : null;
+  if ((account?.compactCharacterId() ?? null) === playerId) return null;
+  // ⛔ Never the account's Compact character's name: that would link
+  // two characters to one account for the person assigning (D10a).
+  return { ok: false, reason: "office-needs-compact-character", facts: { name: await characterName(playerId) } };
 }
 
 /**
@@ -438,7 +440,7 @@ async function assignOfficeImpl(
   }
   const result = await seatImpl(reg, id, office);
   if (result.ok && result.changed) {
-    await announce(office.getPath(), id, "office-ticker-appointed", {
+    await announce(office.getBodyPath(), office.getPath(), id, "office-ticker-appointed", {
       appointer: by,
       name: await characterName(id),
       office: office.getDisplayName(),
@@ -470,13 +472,27 @@ async function seatElectedImpl(
   const id = playerId.trim();
   const refused = await seatRefusal(bodyPath, id);
   if (refused) return refused;
-  await announce(`${bodyPath}:${houseKey}`, id, "office-ticker-elected", {
+  await announce(bodyPath, `${bodyPath}:${houseKey}`, id, "office-ticker-elected", {
     body: electedBy,
     name: await characterName(id),
     office: seatName,
     seat: seatTitle,
   });
   return { ok: true, changed: true, priorHolderId: null };
+}
+
+/**
+ * ⭐ Is an office change under `bodyPath` the realm's news (finalize #3)?
+ * The requirements: *an office changing hands anywhere is one global
+ * announcement* — a guild's, a Compact office, a Speaker. ⚠ P29 / D214:
+ * the realm's crawl is the realm's, and a body is plain content anyone with
+ * a pen may write — a body a player declares at their home would otherwise
+ * put its own office and seat names on every on-air host's crawl. So the
+ * announcement is the realm's institutions' alone: the Compact's bodies and
+ * the guilds' (`/guild/<name>`, a root only a charter titles).
+ */
+function announcedRealmWide(bodyPath: string): boolean {
+  return bodyPath === COMPACT || bodyPath.startsWith(`${COMPACT}/`) || bodyPath.startsWith(`${GUILD_ROOT}/`);
 }
 
 /**
@@ -487,11 +503,13 @@ async function seatElectedImpl(
  * precedent): a silent announcement would be a lie by omission.
  */
 async function announce(
+  bodyPath: string,
   office: string,
   holderPlayerId: string | null,
   row: "office-ticker-appointed" | "office-ticker-vacant" | "office-ticker-elected",
   facts: Record<string, string>
 ): Promise<void> {
+  if (!announcedRealmWide(bodyPath)) return;
   const worded = await CommandApi.wordReason(row, facts);
   if (worded === null) throw new Error(`CompactLogic: the row '${row}' did not word`);
   const event: OfficeChangedEvent = {
@@ -517,7 +535,7 @@ async function vacateOfficeImpl(officeRef: string): Promise<OfficeVacateResult> 
   if (prior === null) {
     return { ok: false, reason: "office-already-vacant", facts: { office: office.getDisplayName() } };
   }
-  await announce(office.getPath(), null, "office-ticker-vacant", { office: office.getDisplayName() });
+  await announce(office.getBodyPath(), office.getPath(), null, "office-ticker-vacant", { office: office.getDisplayName() });
   return { ok: true, priorHolderId: prior, dutiesWith: await appointerWords(reg, office) };
 }
 
@@ -717,7 +735,7 @@ export class CompactLogic extends ApiLogic {
     // ⭐ Committees are PLAYERS ONLY (economic bootstrap, doctrine 2): an
     // NPC is never a member, whatever a group document says.
     if (!PlayerApi.isAvatarStuff(player)) return false;
-    // A managed group's uniform member key is the IDENTITY path
+    // A group's uniform member key is the IDENTITY path
     // (`/platform/agent/Avatar/<playerId>` — the provider's keyspace, the
     // `group` verb's write, the installer's NPC enrolment, and every
     // other reader). This read used to pass the bare playerId, which

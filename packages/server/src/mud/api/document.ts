@@ -39,6 +39,7 @@ import { Mixins } from '../lib/mixin';
 import type { Registrar } from '../lib/document/Registrar';
 import type { DocumentDiff, DocumentPages, EditionRequest } from '../lib/document/Edition';
 import type { Berthed } from '../platform/idea/BerthExit';
+import type { ReadersChange } from './access';
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { SecurityApi } from './security';
 import type { ServesDocuments } from '../lib/document/DocumentCatalogue';
@@ -460,7 +461,14 @@ export class DocumentApi {
     kind: string,
     parentPath: string,
     data: Record<string, unknown>,
-    where: { folder?: string; n?: 'next' | number; leaf?: string; house?: string },
+    where: {
+      folder?: string;
+      n?: 'next' | number;
+      leaf?: string;
+      house?: string;
+      /** The record's readers, set in the filing's turn before it is written — never a second step. */
+      readers?: ReadersChange;
+    },
   ): Promise<{ path: string; n: number | null }> {
     return logic().fileKept(kind, parentPath, data, where);
   }

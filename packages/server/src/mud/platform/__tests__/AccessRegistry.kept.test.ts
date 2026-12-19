@@ -25,7 +25,7 @@ import { makeStuff, makeStuffAtPath } from "../../lib/security/__tests__/test-se
 import { Refusal } from "../../lib/errors";
 import { Stuff } from "../../lib/stuff/Stuff";
 import { findDocuments } from "../../lib/document/__tests__/document-query";
-import { EmploymentLogic } from "../idea/api/EmploymentLogic";
+import { DocumentLogic } from "../idea/api/DocumentLogic";
 import type { PrincipalRef } from "../../lib/employment/Authority";
 
 type Doc = Record<string, unknown> & { _id?: string };
@@ -84,7 +84,7 @@ function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
 
 /** Run `fn` as the employment logic — the keeper that files a hire's readers. */
 function asKeeper<T>(fn: () => Promise<T>): Promise<T> {
-  const logic = makeStuff(() => new EmploymentLogic());
+  const logic = makeStuff(() => new DocumentLogic());
   return ExecutionContextApi.runRoot(logic, "test", fn, { acting: { boundary: "test" } }) as Promise<T>;
 }
 

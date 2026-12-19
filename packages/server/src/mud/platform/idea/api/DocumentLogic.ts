@@ -10,7 +10,7 @@ import { DefaultCalendar } from "../../../lib/time/DefaultCalendar";
 import { Quantity } from "../../../lib/quantity";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
-import { AccessApi } from "../../../api/access";
+import { AccessApi, type ReadersChange } from "../../../api/access";
 import { ParcelApi } from "../../../api/parcel";
 import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
 import { ProvenanceApi } from "../../../api/provenance";
@@ -433,6 +433,11 @@ async function vetDeclarationDelete(path: string): Promise<void> {
  */
 type WriteBy = 'save' | 'enactment' | FilingTransport;
 
+/** A filing transport as `document-filed` words it — a kept record's is its keeper. */
+function transportWords(transport: FilingTransport): string {
+  return transport === 'kept' ? 'keeper' : transport;
+}
+
 /**
  * ⭐⭐ **The one write.** Every transport keeps its own authority check and
  * path scheme and then calls this — the only code that constructs or saves
@@ -465,13 +470,22 @@ async function writeDocument(req: {
     }
   } else if (req.by === 'save') {
     if (filedBy !== null) {
-      throw new Refusal('document-filed', { path, kind: kind.getName(), transport: filedBy });
+      throw new Refusal('document-filed', { path, kind: kind.getName(), transport: transportWords(filedBy) });
     }
   } else if (filedBy !== req.by) {
     throw new Error(
       `DocumentApi: the ${req.by} transport cannot write a ${kind.getName()} ` +
         `(${filedBy === null ? 'it is not filed' : `it is filed by ${filedBy}`})`,
     );
+  }
+  // ⭐ …and what is ALREADY at the path is its transport's too: a plain save
+  // of another kind over a filed record would replace it (finalize #1 — a
+  // pen holder overwriting a kept hire, a case, a group with a plain save).
+  // Read once, here, and handed on to the write below.
+  const existing = req.existing !== undefined ? req.existing : await StoredDocument.findByPath(path);
+  if (req.by === 'save' && existing !== null) {
+    const held = kindNamed(existing.getKind())?.filedBy() ?? null;
+    if (held !== null) throw new Refusal('document-filed', { path, kind: existing.getKind(), transport: transportWords(held) });
   }
   const shape = kind.fieldFailures(data);
   if (shape.length > 0) {
@@ -486,7 +500,6 @@ async function writeDocument(req: {
       throw new Refusal('invalid-document', { path, why }, { message: why, cause: err });
     }
   }
-  const existing = req.existing !== undefined ? req.existing : await StoredDocument.findByPath(path);
   // ⭐ A ledger only grows (the constitution's A2): an immutable kind is
   // written once; a growing field keeps every earlier entry.
   const altered = kind.ledgerFailures(existing?.getKind() === kind.getName() ? existing.getData() : null, data);
@@ -1228,6 +1241,26 @@ async function keptOwnerOf(parentPath: string): Promise<string> {
   return holder.kind === 'player' || holder.kind === 'organization' ? holder.templatePath : holderKeyOf(holder);
 }
 
+/** Where a kept record is filed — see {@link fileKeptImpl}. */
+type KeptWhere = {
+  folder?: string;
+  n?: 'next' | number;
+  leaf?: string;
+  house?: string;
+  /** Its readers, set in the filing's turn BEFORE it is written (finalize #5). */
+  readers?: ReadersChange;
+};
+
+/**
+ * ⭐ A kept record's readers, set as part of filing it (finalize #5): in the
+ * folder's turn and before the write, so the record is never readable by
+ * more than its keeper says — no window between the filing and a second
+ * step, and nothing filed at all when the setting is refused.
+ */
+async function keptReaders(path: string, readers: ReadersChange | undefined): Promise<void> {
+  if (readers !== undefined) await AccessApi.setReadersFor(path, readers, true);
+}
+
 /** `kind` declared `filed: kept`, or a thrown defect naming the door. */
 function keptKind(act: string, kind: string): DocumentKind {
   const declared = kindNamed(kind);
@@ -1252,7 +1285,7 @@ async function fileKeptImpl(
   kind: string,
   parentPath: string,
   data: Record<string, unknown>,
-  where: { folder?: string; n?: 'next' | number; leaf?: string; house?: string },
+  where: KeptWhere,
 ): Promise<{ path: string; n: number | null }> {
   keptKind('fileKept', kind);
   const parent = barePath(parentPath);
@@ -1273,7 +1306,10 @@ async function fileKeptImpl(
       throw new Error('DocumentApi.fileKept: a named record takes no number, folder or house');
     }
     const path = `${parent}/${where.leaf}`;
-    await keptFolders.run(path, () => writeDocument({ kind, path, owner, data, by: 'kept' }));
+    await keptFolders.run(path, async () => {
+      await keptReaders(path, where.readers);
+      await writeDocument({ kind, path, owner, data, by: 'kept' });
+    });
     return { path, n: null };
   }
   const n = where.n;
@@ -1284,6 +1320,7 @@ async function fileKeptImpl(
   return keptFolders.run(folder, async () => {
     const number = n === 'next' ? (await highestKeptUnder(folder)) + 1 : n;
     const path = `${folder}/${number}`;
+    await keptReaders(path, where.readers);
     await writeDocument({ kind, path, owner, data: { ...data, n: number }, by: 'kept' });
     return { path, n: number };
   });
@@ -1995,7 +2032,7 @@ export class DocumentLogic extends ApiLogic {
     kind: string,
     parentPath: string,
     data: Record<string, unknown>,
-    where: { folder?: string; n?: 'next' | number; leaf?: string; house?: string },
+    where: KeptWhere,
   ): Promise<{ path: string; n: number | null }> {
     return fileKeptImpl(kind, parentPath, data, where);
   }

@@ -28,7 +28,6 @@
 import type { NameAnswer } from './grammar';
 import { Stuff as StuffBase } from '../lib/stuff/Stuff';
 import type { Stuff } from '../lib/stuff/Stuff';
-import { StoredDocument } from '../lib/document/StoredDocument';
 import { MixinApi } from './mixin';
 import { ExecutionContextApi } from './execution-context';
 import { ProxyApi } from './proxy';
@@ -169,16 +168,9 @@ const OrganizationDecidingOn = SecurityPolicies.FromMixin(Mixins.Organization, {
     if (MixinApi.isEmployed(person) && (await caller.seatsOf(person)).length > 0) return true;
     const who = person.getIdentityPath();
     // An application waiting here: a hire under the organization's path
-    // (paths D7) with a seat still waiting — read raw, as the gate must.
-    if (who) {
-      const hires = `${caller.getOrganizationPath()}/hires/`;
-      const mine = await StoredDocument.find<StoredDocument>({
-        kind: 'hire',
-        'keys.applicant': who,
-        path: { $gte: hires, $lt: `${hires}\uffff` },
-      });
-      if (mine.some((d) => ((d.getData().awaiting ?? []) as unknown[]).length > 0)) return true;
-    }
+    // (paths D7) with a seat still waiting — asked of the keeper, by the
+    // organization of itself (finalize #18).
+    if (who && (await logic().awaitsApplicationAt(caller.getOrganizationPath(), who))) return true;
     const actor = ExecutionContextApi.getActor();
     return actor instanceof StuffBase && (await caller.hasProprietor(actor));
   },

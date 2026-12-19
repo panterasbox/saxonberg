@@ -41,8 +41,13 @@ export function installKeptFake(): KeptFake {
   const readers = new Map<string, { mode?: string; allow?: string }>();
   const copy = (d: Data): Data => JSON.parse(JSON.stringify(d)) as Data;
   vi.spyOn(DocumentApi, 'fileKept').mockImplementation(async (kind, parentPath, data, where) => {
+    // The readers are filed WITH the record (finalize #5) — kept as the record's.
+    const fileReaders = (path: string): void => {
+      if (where.readers !== undefined) readers.set(path, { mode: where.readers.mode, allow: where.readers.allow });
+    };
     if (where.leaf !== undefined) {
       const path = `${parentPath}/${where.leaf}`;
+      fileReaders(path);
       docs.set(path, { kind, data: copy(data) });
       return { path, n: null };
     }
@@ -57,6 +62,7 @@ export function installKeptFake(): KeptFake {
       n += 1;
     }
     const path = `${folder}/${String(n)}`;
+    fileReaders(path);
     docs.set(path, { kind, data: { ...copy(data), n } });
     return { path, n: n ?? null };
   });

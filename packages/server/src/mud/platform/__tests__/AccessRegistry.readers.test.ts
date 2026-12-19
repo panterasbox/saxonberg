@@ -227,6 +227,7 @@ describe("who may set", () => {
       getPresentation: () => "Acme",
       hasProprietor: async (a: Stuff) => a === proprietor,
       opensBooksTo: async (a: Stuff) => a === proprietor || a === staff,
+      getAppointingAuthority: () => null,
     };
     vi.spyOn(StuffApi, "singleton").mockResolvedValue(org as never);
     vi.spyOn(MixinApi, "isOrganization").mockReturnValue(true);

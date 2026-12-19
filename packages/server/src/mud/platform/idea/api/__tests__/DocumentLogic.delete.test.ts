@@ -14,7 +14,8 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { Stuff } from '../../../../lib/stuff/Stuff';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { ParcelApi } from '../../../../api/parcel';
 import { CraftingApi } from '../../../../api/crafting';
 
 let rows: Record<string, unknown>[];
@@ -88,6 +89,47 @@ describe('a kept record refuses the plain delete', () => {
     rows.push({ _id: '4', path: '/home/test/hires/1', owner: '/home/test', kind: 'hire', data: { n: 1 } });
     await expect(runAs(async () => DocumentApi.deleteKept('hire', '/home/test/hires/1'))).rejects.toThrow(/denied/);
     expect(deleted).toEqual([]);
+  });
+});
+
+// ⭐ finalize #1: a plain save over a kept record is refused — the pen at the
+// path writes its own documents, never over somebody's hire.
+describe('a kept record refuses a plain save over it', () => {
+  it("a msh saved over a hire under the actor's own home is refused, and the hire stands", async () => {
+    rows.push({ _id: '4', path: '/home/test/hires/1', owner: '/home/test', kind: 'hire', data: { n: 1 } });
+    await expect(runAs(() => DocumentApi.save('/home/test/hires/1', 'msh', { source: 'say hi' }))).rejects.toMatchObject({
+      reason: 'document-filed',
+      facts: expect.objectContaining({ kind: 'hire', transport: 'keeper' }),
+    });
+    expect(rows.find((r) => r._id === '4')).toMatchObject({ kind: 'hire', data: { n: 1 } });
+  });
+});
+
+// ⭐ finalize #5: a kept record's readers are filed WITH it — set in the
+// filing's turn before the record is written, never a second step after.
+describe("a kept record's readers are set in its filing", () => {
+  it('the readers are set before the record is written, and a refused setting files nothing', async () => {
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null);
+    const order: string[] = [];
+    const pm = PersistenceManager.get() as unknown as { save: ReturnType<typeof vi.fn> };
+    pm.save.mockImplementation(async (col: string, d: { path?: string }) => {
+      if (col === 'documents') order.push(`write ${String(d.path)}`);
+      return 'id';
+    });
+    const readers = vi.spyOn(AccessApi, 'setReadersFor').mockImplementation(async (path, _change, kept) => {
+      order.push(`readers ${path} ${String(kept)}`);
+    });
+    const asKeeper = <T>(fn: () => T): T => asModule('/platform/idea/api/GroupLogic#GroupLogic', fn);
+    await asKeeper(() =>
+      DocumentApi.fileKept('group', '/home/test/groups', { members: [] }, { leaf: 'club', readers: { mode: 'private' } }),
+    );
+    expect(order).toEqual(['readers /home/test/groups/club true', 'write /home/test/groups/club']);
+    order.length = 0;
+    readers.mockRejectedValueOnce(new Error('title-not-held'));
+    await expect(
+      asKeeper(() => DocumentApi.fileKept('group', '/home/test/groups', { members: [] }, { leaf: 'book', readers: { mode: 'private' } })),
+    ).rejects.toThrow(/title-not-held/);
+    expect(order).toEqual([]);
   });
 });
 
