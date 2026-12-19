@@ -505,6 +505,9 @@ deploy is by hand, on the owner's word. Afterwards a deploy is `reboot`.
    s3://panterasbox-media/species/longaevus.png` · `khazadicus.png` →
    `robustus.png` · `periannath.png` → `parvus.png` (keep the originals; the
    [media](./subsystems/media.md) note closes when this is done).
+   **The images build (!903)** retired `media_assets` (the whole drop takes it)
+   and needs the lambret plate uploaded to `species/lambret.png` in the same
+   bucket.
    **Authorship once by hand:** `pnpm install --frozen-lockfile && pnpm
    gen:authorship` — the first run blames every pack row (minutes on the
    box), and a start that does it inside `prepare.sh` spends that out of
