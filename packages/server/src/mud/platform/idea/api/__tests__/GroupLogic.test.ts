@@ -25,7 +25,12 @@ import { GroupLogic } from '../GroupLogic';
 import { ManagedGroupProvider } from '../../../../lib/social/providers/ManagedGroupProvider';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import Thing from '../../../thing/Thing';
-import { makeStuffAtPath, stampIdentityPathForTest } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuffAtPath, stampIdentityPathForTest } from '../../../../lib/security/__tests__/test-setup';
+
+/** A roll read as the engine reads one (finalize #7: the raw roll reads are gated to their callers). */
+const asEngine = <T>(fn: () => T): T => asModule('/platform/idea/api/AccessLogic#AccessLogic', fn);
+/** A roll written as the installer writes one — through the proxied logic, whose announcement only it may make (finalize #19). */
+const asInstaller = <T>(fn: () => T): T => asModule('/platform/idea/api/PackLogic#PackLogic', fn);
 import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
 
 const ALICE = '/platform/agent/Avatar/alice';
@@ -115,15 +120,26 @@ describe('GroupApi.ensureGroup / ensureMember — the installer seams', () => {
     const logic = rawLogic();
     await logic.ensureGroup(ROLL, {});
     const fire = vi.spyOn(ManagedGroupProvider.prototype, 'fireChange');
-    expect(await logic.ensureMember(ROLL, ALICE, 'member')).toBe(true);
-    expect(await logic.ensureMember(ROLL, ALICE, 'member')).toBe(false);
+    expect(await asInstaller(() => GroupApi.ensureMember(ROLL, ALICE, 'member'))).toBe(true);
+    expect(await asInstaller(() => GroupApi.ensureMember(ROLL, ALICE, 'member'))).toBe(false);
     expect(fire).toHaveBeenCalledTimes(1);
     expect(fire).toHaveBeenCalledWith(ROLL);
-    expect(await GroupApi.isMember(ALICE, ROLL)).toBe(true);
-    expect(await GroupApi.roleOf(ALICE, ROLL)).toBe('member');
-    expect(await GroupApi.rollOf(ROLL)).toEqual([ALICE]);
-    expect(await logic.dropMember(ROLL, ALICE)).toBe(true);
-    expect(await GroupApi.rollOf(ROLL)).toEqual([]);
+    expect(await asEngine(() => GroupApi.isMember(ALICE, ROLL))).toBe(true);
+    expect(await asEngine(() => GroupApi.roleOf(ALICE, ROLL))).toBe('member');
+    expect(await asEngine(() => GroupApi.rollOf(ROLL))).toEqual([ALICE]);
+    expect(await asInstaller(() => GroupApi.dropMember(ROLL, ALICE))).toBe(true);
+    expect(await asEngine(() => GroupApi.rollOf(ROLL))).toEqual([]);
+  });
+
+  it('⭐ finalize #7: the raw roll reads refuse a caller that is not the engine', async () => {
+    const logic = rawLogic();
+    await logic.ensureGroup(ROLL, {});
+    await asInstaller(() => GroupApi.ensureMember(ROLL, ALICE, 'member'));
+    expect(() => GroupApi.rollOf(ROLL)).toThrow(SecurityError);
+    expect(() => GroupApi.isMember(ALICE, ROLL)).toThrow(SecurityError);
+    expect(() => GroupApi.roleOf(ALICE, ROLL)).toThrow(SecurityError);
+    expect(() => GroupApi.groupsOf([ALICE])).toThrow(SecurityError);
+    expect(() => asModule('/platform/idea/api/MailLogic#MailLogic', () => GroupApi.rollOf(ROLL))).toThrow(SecurityError);
   });
 
   it('a provider ref is the registry\'s, a path ref never is', async () => {
@@ -197,12 +213,12 @@ describe('the `group` verb — the pen at the path is the owner', () => {
     expect((await GroupApi.setRole(ROLL, 'alice', 'admin')).ok).toBe(true);
     as(alice);
     expect((await GroupApi.add(ROLL, bob)).ok).toBe(true);
-    expect(await GroupApi.rollOf(ROLL)).toEqual([ALICE, BOB]);
+    expect(await asEngine(() => GroupApi.rollOf(ROLL))).toEqual([ALICE, BOB]);
   });
 
   it('a roster shows to the path\'s readers and the group\'s own people — not to a stranger', async () => {
     await rawLogic().ensureGroup(ROLL, {});
-    await rawLogic().ensureMember(ROLL, ALICE, 'member');
+    await asInstaller(() => GroupApi.ensureMember(ROLL, ALICE, 'member'));
     as(person(CAROL));
     expect(await GroupApi.roster(ROLL)).toEqual({ ok: false, reason: 'group-roll-private', facts: { path: ROLL } });
     as(person(ALICE));
@@ -239,6 +255,14 @@ describe('the `group` verb — the pen at the path is the owner', () => {
       reason: 'group-kept-by-code',
       facts: { path: '/platform/groups/wizards' },
     });
-    expect(await GroupApi.rollOf('/platform/groups/wizards')).toEqual([]);
+    expect(await asEngine(() => GroupApi.rollOf('/platform/groups/wizards'))).toEqual([]);
+    // ⭐ finalize #14: the same roll by another spelling, and a rename onto it.
+    expect(await GroupApi.add('/platform/groups//wizards/', exec)).toMatchObject({ ok: false, reason: 'group-kept-by-code' });
+    await rawLogic().ensureGroup('/platform/groups/sorcerers', {});
+    expect(await GroupApi.rename('/platform/groups/sorcerers', 'wizards')).toEqual({
+      ok: false,
+      reason: 'group-kept-by-code',
+      facts: { path: '/platform/groups/wizards' },
+    });
   });
 });

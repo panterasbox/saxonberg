@@ -289,3 +289,33 @@ describe("StuffApi.singleton — a wait on a clone still in flight closes no cyc
     expect(settled).toBe("settled");
   });
 });
+
+
+/**
+ * ⛔ finalize #13: a singleton whose first clone reaches back for itself
+ * before it registers used to be handed its own in-flight promise — and
+ * waited on itself forever, silently. It is a named defect now.
+ */
+describe("StuffApi.singleton refuses a cycle on a clone still in flight", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("throws naming the path instead of waiting on itself", async () => {
+    StuffApi.clearAll();
+    const CYCLE = "/platform/place/PersistentLocation";
+    vi.spyOn(StuffApi, "clone").mockImplementation((async () => {
+      await Promise.resolve();
+      return StuffApi.singleton(CYCLE);
+    }) as unknown as typeof StuffApi.clone);
+    const outcome = await Promise.race([
+      StuffApi.singleton(CYCLE).then(
+        () => "resolved",
+        (err: unknown) => (err instanceof Error ? err.message : String(err)),
+      ),
+      new Promise<string>((resolve) => setTimeout(() => resolve("deadlocked"), 500)),
+    ]);
+    expect(outcome).toMatch(/reached back for itself/);
+    expect(outcome).toContain(CYCLE);
+  });
+});

@@ -944,7 +944,16 @@ export class StuffApi {
     const pending = this.#pendingSingletons.get(path);
     if (pending) {
       if (this.#mayAwaitEstablishment(path)) return (await this.#awaitEstablishment(path, pending)) as T;
-      return pending as Promise<T>;
+      // ⛔ finalize #13: no instance stands yet and the clone in flight is —
+      // directly or through what it waits on — waiting on THIS chain. Handing
+      // back its promise deadlocked silently (each waited on the other
+      // forever, CPU flat, no error); there is nothing to take as it stands,
+      // so the cycle is a defect, and it is named.
+      const chain = [...(this.#establishing.getStore() ?? [])].join(' → ');
+      throw new Error(
+        `StuffApi.singleton('${path}'): its first clone is in flight and waits on this chain ` +
+          `(${chain || 'none'} → ${path}) — a singleton's establishment reached back for itself`,
+      );
     }
     const chain = new Set(this.#establishing.getStore() ?? []);
     chain.add(path);

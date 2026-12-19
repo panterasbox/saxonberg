@@ -23,6 +23,7 @@ import type {
 } from '../lib/social/GroupProvider';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
 import type GroupRegistry from '../platform/idea/registry/GroupRegistry';
 import {
   GroupLogic,
@@ -74,6 +75,33 @@ const GROUP_MAKERS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'),
 );
 
+/**
+ * ⭐ Who reads a group's roll (finalize #7): the roll of a group kept at a
+ * path is private to the path's readers (`group roster` asks that), so the
+ * raw reads below — every member, a member's role, every group a person is
+ * on — are the engine's, for the decisions it makes on them: title and
+ * readers (access), the floor's and the court's counts, a hire's roll, a
+ * board's audience, the attention rules, a person's resident groups, the
+ * installer's and the harness's. Author code reads a roster through the
+ * `group` verb's rule, never here.
+ */
+const ROLL_READERS = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'),
+  SecurityPolicies.FromModule('/platform/idea/api/AccessLogic#AccessLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/DiagnosticLogic#DiagnosticLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
+  // A board asks whether the person in front of it is on its audience.
+  SecurityPolicies.FromModule('/platform/thing/JobBoard'),
+  // A person re-reads the groups they are on (`Contacts.refreshGroups`).
+  SecurityPolicies.FromMixin(Mixins.Contacts),
+);
+
 export class GroupApi {
   /**
    * The members of the group `ref` names who are in the world. A ref that
@@ -89,11 +117,13 @@ export class GroupApi {
    * not. The durable roll a vote counts and a report sizes; empty for no
    * group there.
    */
+  @CallSecurity(ROLL_READERS)
   static async rollOf(path: string): Promise<string[]> {
     return logic().rollOf(path);
   }
 
   /** `memberKey`'s role in the group `ref` names: `admin` · `member` (a party's captain answers `owner`) · null. */
+  @CallSecurity(ROLL_READERS)
   static async roleOf(
     memberKey: string,
     ref: GroupRef
@@ -102,6 +132,7 @@ export class GroupApi {
   }
 
   /** Is `memberKey` (an identity path) on the group `ref` names? */
+  @CallSecurity(ROLL_READERS)
   static async isMember(memberKey: string, ref: GroupRef): Promise<boolean> {
     return logic().isMember(memberKey, ref);
   }
@@ -118,6 +149,7 @@ export class GroupApi {
    * Every group kept at a path whose roster lists one of `keys` (a person's
    * characters, for the account-wide match — paths D5), by path, each once.
    */
+  @CallSecurity(ROLL_READERS)
   static async groupsOf(keys: readonly string[]): Promise<GroupListing[]> {
     return logic().groupsOf(keys);
   }

@@ -1165,19 +1165,26 @@ export class VoteLogic extends ApiLogic {
    */
   private async voteTyped(which: string, under?: string): Promise<Vote | Refusal> {
     const typed = String(which ?? '').trim();
-    const polls = VoteLogic.pollsOf((await DocumentApi.findKept(VOTE_KIND, 'parent', {})).map((d) => this.voteOf(d)));
+    // ⭐ finalize #16: the polls of ONE parent are read, by its card key —
+    // the show's unless `--in` names another. Only naming a parent by part
+    // of its path reads every parent (the suffix is matched against them).
+    const pollsUnder = async (at: string): Promise<Vote[]> =>
+      VoteLogic.pollsOf((await DocumentApi.findKept(VOTE_KIND, 'parent', { eq: at })).map((d) => this.voteOf(d)));
     let parent = SHOW;
     const words = String(under ?? '').trim();
+    let polls: Vote[] | null = null;
     if (words !== '') {
-      const parents = [...new Set(polls.map((v) => v.parent))].sort();
+      const all = VoteLogic.pollsOf((await DocumentApi.findKept(VOTE_KIND, 'parent', {})).map((d) => this.voteOf(d)));
+      const parents = [...new Set(all.map((v) => v.parent))].sort();
       const named = GrammarApi.pathAmong(words, parents);
       if (named.kind === 'none') return new Refusal('poll-no-such-parent', { word: words });
       if (named.kind !== 'one') return new Refusal('poll-parent-ambiguous', { word: words, paths: named.tie.join(', ') });
       parent = named.one;
+      polls = all;
     }
     const noSuch = new Refusal('poll-no-such-poll', { poll: typed });
     if (!/^\d+$/.test(typed)) return noSuch;
-    return polls.find((v) => v.parent === parent && v.n === Number(typed)) ?? noSuch;
+    return (polls ?? (await pollsUnder(parent))).find((v) => v.parent === parent && v.n === Number(typed)) ?? noSuch;
   }
 
   /** Every open vote, oldest first (the `open` card key). */

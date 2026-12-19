@@ -45,6 +45,14 @@ const NAME = /^[a-z0-9][a-z0-9-]*$/;
  */
 const KEPT_BY_CODE: ReadonlySet<string> = new Set(['/platform/groups/wizards', '/platform/groups/archwizards']);
 
+/**
+ * Is `path` one of the rolls code keeps? Compared as a path, not a string
+ * (finalize #14): a doubled or trailing slash names the same roll.
+ */
+function keptByCode(path: string): boolean {
+  return KEPT_BY_CODE.has(path.replace(/\/{2,}/g, '/').replace(/(.)\/+$/, '$1'));
+}
+
 /** A group as kept: who is on it, who may add and remove, what a line calls it. */
 export interface GroupData {
   members: string[];
@@ -412,7 +420,7 @@ export class GroupLogic extends ApiLogic {
     // A group's name is the host filter's too (D12).
     const filtered = ModerationApi.hostFilterRefusal(leaf);
     if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts };
-    if (KEPT_BY_CODE.has(path) || !(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
+    if (keptByCode(path) || !(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
     const made = await groupTurns.run(path, async () => {
       if ((await DocumentApi.read(path)) !== null) return false;
       // ⭐ Its maker is its first member (what a circle is for — the
@@ -480,7 +488,7 @@ export class GroupLogic extends ApiLogic {
     // whoever asks (the requirements' transcript).
     if (role === 'owner') return refused('group-no-owner-role', { path: shownFor(path) });
     if (role !== 'admin' && role !== 'member') return refused('group-role-unknown', { role });
-    if (KEPT_BY_CODE.has(path)) return refused('group-kept-by-code', { path });
+    if (keptByCode(path)) return refused('group-kept-by-code', { path });
     // Trust is granted only by the pen (D5): an admin adds and removes, nothing else.
     if (!(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
     const done = await groupTurns.run(path, async () => {
@@ -520,7 +528,7 @@ export class GroupLogic extends ApiLogic {
   /** See {@link GroupApi.disband}. */
   @CallSecurity(GroupApiCallers)
   public async disband(path: string): Promise<GroupAct<{ shown: string }>> {
-    if (KEPT_BY_CODE.has(path)) return refused('group-kept-by-code', { path });
+    if (keptByCode(path)) return refused('group-kept-by-code', { path });
     if (!(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
     const before = await readGroup(path);
     if (before === null) return refused('group-not-found', { word: shownFor(path) });
@@ -536,10 +544,12 @@ export class GroupLogic extends ApiLogic {
     if (!NAME.test(name)) return refused('group-bad-name', { name });
     const filtered = ModerationApi.hostFilterRefusal(name);
     if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts };
-    if (KEPT_BY_CODE.has(path)) return refused('group-kept-by-code', { path });
+    if (keptByCode(path)) return refused('group-kept-by-code', { path });
     // ⭐ The group moves to a sibling path; both ends are the pen's. Nothing
     // that named the old path follows it (requirements § Nothing retargets).
     const to = `${path.slice(0, path.lastIndexOf('/'))}/${name}`;
+    // …and neither end is a roll code keeps (finalize #14).
+    if (keptByCode(to)) return refused('group-kept-by-code', { path: to });
     if (!(await holdsPen(path)) || !(await holdsPen(to))) return refused('group-no-pen', { path: shownFor(path) });
     const data = await readGroup(path);
     if (data === null) return refused('group-not-found', { word: shownFor(path) });
@@ -595,7 +605,7 @@ export class GroupLogic extends ApiLogic {
    * @nothing they may: they hold the pen, or are the group's admin.
    */
   private async mayChangeMembers(path: string): Promise<AnyActRefusal | null> {
-    if (KEPT_BY_CODE.has(path)) return refused('group-kept-by-code', { path });
+    if (keptByCode(path)) return refused('group-kept-by-code', { path });
     if (await holdsPen(path)) return null;
     const data = await readGroup(path);
     if (data === null) return refused('group-not-found', { word: shownFor(path) });
@@ -610,7 +620,7 @@ export class GroupLogic extends ApiLogic {
    * listening to it yet (naming overhaul D-B11).
    */
   private async announce(path: string, keys: readonly string[]): Promise<void> {
-    (await requireRegistry()).managed().fireChange(path);
+    (await requireRegistry()).fireChange(path);
     for (const key of keys) {
       for (const body of StuffApi.findByIdentityPath(key)) {
         if (MixinApi.isContacts(body)) await body.refreshGroups();

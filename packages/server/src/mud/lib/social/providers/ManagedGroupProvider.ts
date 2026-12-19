@@ -8,6 +8,13 @@
  * roster to change, and where `GroupLogic` announces that it did. The
  * registry routes every ref that starts `/` here.
  *
+ * ⚠ The name is historical: it provides no group any more — it is a
+ * listener hub, kept under its old name because a rename is a sweep, not a
+ * finalize fix. It is a plain class (no call-security proxy), so its
+ * `fireChange` is fenced by REACH: `GroupRegistry` holds the one instance
+ * privately and never hands it out; `GroupRegistry.fireChange` is gated to
+ * `GroupLogic`.
+ *
  * ⚠ A listener is called and forgotten: what it returns is not awaited,
  * and one that throws is logged and never stops the others.
  */

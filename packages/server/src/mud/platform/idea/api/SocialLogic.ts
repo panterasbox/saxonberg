@@ -294,7 +294,7 @@ function effectiveRuleList(viewer: Stuff): ListEntry[] {
  * met in person (species W6: a name read only on a channel is still a
  * stranger here — `metInPerson`); `everyone-else` → always (the tail); any other ref →
  * `GroupApi.isMember` on the person's durable id (covers the normalized
- * `friends`/`foes` contacts refs, managed groups, and MQL).
+ * `friends`/`foes` contacts refs, groups at paths, and MQL).
  */
 async function matchesRule(
   viewer: Stuff,

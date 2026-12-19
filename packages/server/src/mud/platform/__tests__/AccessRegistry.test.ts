@@ -26,7 +26,7 @@ import { StuffApi } from "../../api/stuff";
 import { SecurityError } from "../../lib/security/errors";
 import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { Document } from "../../lib/persistence/Document";
-import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
+import { asModule, makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
 import { installKeptFake } from "../../lib/document/__tests__/kept-fake";
 
 const WIZARDS = "/platform/groups/wizards";
@@ -188,14 +188,14 @@ describe("AccessRegistry — wizard axis", () => {
     process.env[ENV_KEY] = " p1 , p2 ,, ";
     installInMemoryStore();
     await bootRegistry();
-    expect((await GroupApi.rollOf(WIZARDS)).sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
+    expect((await asModule('/platform/idea/registry/AccessRegistry', () => GroupApi.rollOf(WIZARDS))).sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
 
     // A second boot against the already-seeded group is a no-op (no
     // duplicates, members intact).
     AccessApi._resetRegistryRefForReload();
     StuffApi.clearAll();
     await bootRegistry();
-    expect((await GroupApi.rollOf(WIZARDS)).sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
+    expect((await asModule('/platform/idea/registry/AccessRegistry', () => GroupApi.rollOf(WIZARDS))).sort()).toEqual(["/platform/agent/Avatar/p1", "/platform/agent/Avatar/p2"]);
   });
 });
 
@@ -252,7 +252,7 @@ describe("AccessRegistry — archwizard axis + wizard conferral", () => {
     process.env[ARCH_ENV] = "boss1, boss2";
     installInMemoryStore();
     await bootRegistry();
-    expect((await GroupApi.rollOf(ARCHWIZARDS)).sort()).toEqual(["/platform/agent/Avatar/boss1", "/platform/agent/Avatar/boss2"]);
+    expect((await asModule('/platform/idea/registry/AccessRegistry', () => GroupApi.rollOf(ARCHWIZARDS))).sort()).toEqual(["/platform/agent/Avatar/boss1", "/platform/agent/Avatar/boss2"]);
   });
 
   it("setWizardMembership is narrow-entry gated (rejects a caller other than the wizard grant/revoke controllers)", () => {

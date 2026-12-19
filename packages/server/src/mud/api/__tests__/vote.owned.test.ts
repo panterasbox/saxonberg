@@ -40,6 +40,7 @@ import { BankingApi } from '../banking';
 import { AccessApi } from '../access';
 import { PersistApi } from '../persist';
 import { VoteApi, type OwnedVoteSpec } from '../vote';
+import { DocumentApi } from '../document';
 import { EmploymentApi } from '../employment';
 import type { RollRef } from '../../lib/vote/Vote';
 import { Refusal } from '../../lib/errors';
@@ -278,6 +279,25 @@ describe('the poll surfaces never see a floor vote', () => {
     expect(reasonOf(await as(() => VoteApi.vote('1', '1')))).toBe('poll-no-such-poll');
     expect(reasonOf(await as(() => VoteApi.end('1')))).toBe('poll-no-such-poll');
     expect(reasonOf(await as(() => VoteApi.vote('1', '1', 'bills/12')))).toBe('poll-no-such-parent');
+  });
+
+  it('⭐ finalize #16: a poll act reads the polls of one parent — the show\'s — never every vote ever filed', async () => {
+    const as = <T>(fn: () => Promise<T>): Promise<T> => ExecutionContextApi.runRoot(dee, 'test', fn, { acting: { actor: dee } });
+    const asked: unknown[] = [];
+    const real = DocumentApi.findKept.bind(DocumentApi);
+    const spy = vi.spyOn(DocumentApi, 'findKept').mockImplementation(async (kind, key, q) => {
+      if (kind === 'vote' && key === 'parent') asked.push(q);
+      return real(kind, key, q);
+    });
+    try {
+      await as(() => VoteApi.one('1'));
+      await as(() => VoteApi.vote('1', '1'));
+      await as(() => VoteApi.end('1'));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(asked.length).toBeGreaterThan(0);
+    for (const q of asked) expect(q).toEqual({ eq: '/compact/executive/show' });
   });
 
   it("the court's jury is asked as before — through askOwned, hidden, secret and changeable, no legislature field", async () => {

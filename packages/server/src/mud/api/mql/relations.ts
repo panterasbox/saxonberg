@@ -83,7 +83,7 @@ const MEMBERS: Record<BuiltinRelationName, BuiltinRelation['members']> = {
   horizon: (left) => candidatesForFlat(PerceptionApi.horizonFor(left).things.map((t) => t.stuff), left),
   buildings: (left, ctx) =>
     left.isPlace() ? candidatesForFlat(left.landedStructuresNow() as unknown as Stuff[], ctx.commandGiver) : [],
-  // ⭐ Everyone you KEEP — every contact list and every managed group you
+  // ⭐ Everyone you KEEP — every contact list and every group you
   // belong to (owner, naming-overhaul review: `~contacts` promised the union of
   // every built-in; it never was). Yourself excluded.
   contacts: (left, ctx) => {

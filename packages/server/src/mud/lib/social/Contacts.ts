@@ -22,7 +22,7 @@
  * `ContactsGroupProvider.members`. Per-list visibility tuning is a
  * future refinement.
  *
- * ⭐ **The managed groups you belong to answer here too** (naming overhaul
+ * ⭐ **The groups you belong to answer here too** (naming overhaul
  * D-B11, folded in review): a contact list and a group are both named
  * sets of people a person keeps, so both are relations of you (`~friends`,
  * `~bookclub`) through one contributor. The groups are a RESIDENT READ of
@@ -89,9 +89,9 @@ export interface ResidentGroup {
 }
 
 export interface Contacts {
-  /** Re-read the managed groups this person belongs to (and listen to each). */
+  /** Re-read the groups this person belongs to (and listen to each). */
   refreshGroups(): Promise<void>;
-  /** The managed groups this person belongs to, as last read. */
+  /** The groups this person belongs to, as last read. */
   residentGroups(): readonly ResidentGroup[];
   /** Append a contact entry. Duplicates (same kind+ref+label) are no-ops. */
   addContact(entry: ContactEntry): boolean;
@@ -340,7 +340,7 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
     }
 
-    /* ── the managed groups you belong to, resident (D-B11) ── */
+    /* ── the groups you belong to, resident (D-B11) ── */
 
     /** The groups as last read — transient, never captured. */
     private _groups: ResidentGroup[] = [];

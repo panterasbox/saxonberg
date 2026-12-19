@@ -20,6 +20,8 @@
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { GroupProvider, GroupRef, GroupChangeHandle, GroupChangeListener } from '../../../lib/social/GroupProvider';
 import { GroupApi } from '../../../api/group';
 import { ManagedGroupProvider } from '../../../lib/social/providers/ManagedGroupProvider';
@@ -56,7 +58,7 @@ export default class GroupRegistry extends GroupRegistryBase {
   /** Provider source → provider instance. */
   private providers: Map<string, GroupProvider> = new Map();
 
-  /** Managed-provider instance — public for the controller-side surfaces that need to write through it. */
+  /** The listeners of the groups kept at paths — never handed out; `GroupLogic` fires through {@link fireChange}. */
   private managedRef: ManagedGroupProvider | null = null;
   /** Contacts-provider instance — exposed so the contacts controller can fire change notifications. */
   private contactsRef: ContactsGroupProvider | null = null;
@@ -112,7 +114,7 @@ export default class GroupRegistry extends GroupRegistryBase {
     ref: GroupRef,
     cb: GroupChangeListener,
   ): GroupChangeHandle {
-    if (ref.startsWith('/')) return this.managed().onChange(ref, cb);
+    if (ref.startsWith('/')) return this.pathListeners().onChange(ref, cb);
     const { source, id } = GroupApi.parseRef(ref);
     const provider = this.providers.get(source);
     if (!provider || !provider.onChange) {
@@ -128,8 +130,18 @@ export default class GroupRegistry extends GroupRegistryBase {
     }
   }
 
-  /** Internal — the listeners of the groups kept at paths (`GroupLogic` announces through it). */
-  public managed(): ManagedGroupProvider {
+  /**
+   * Tell the listeners of the group kept at `path` that its roster changed
+   * — `GroupLogic`'s, after every write it makes, and nobody else's
+   * (finalize #19: the listener hub is never handed out).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/GroupLogic#GroupLogic'))
+  public fireChange(path: string): void {
+    this.pathListeners().fireChange(path);
+  }
+
+  /** The listeners of the groups kept at paths. */
+  private pathListeners(): ManagedGroupProvider {
     if (!this.managedRef) {
       throw new Error('GroupRegistry: not yet initialized');
     }

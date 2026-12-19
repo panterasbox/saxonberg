@@ -1,17 +1,17 @@
 /**
- * PartyGroupProvider — the fourth {@link GroupProvider}, resolving
- * `party:<path>` refs against a party's **own** roster (the managed / MQL
- * / contacts providers are the other three). This is how party chat and
+ * PartyGroupProvider — a {@link GroupProvider}, resolving
+ * `party:<path>` refs against a party's **own** roster (MQL and contacts
+ * are the others; a group at a path is `GroupLogic`'s). This is how party chat and
  * the grouping facade read party membership without the party ever
- * minting a managed `Group`: a `party:<path>` `GroupRef` flows through
+ * making a group at a path: a `party:<path>` `GroupRef` flows through
  * `GroupApi` exactly like a group's path, but the members come from the
- * `Party` Idea, not a `groups` row.
+ * `Party` Idea, not a `group` document.
  *
  * Stateless: the party id in a `party:<path>` ref IS the party Idea's
  * `templatePath`, so the provider resolves it straight through the Stuff
  * graph (`StuffApi.findByTemplatePath`) — no registry, no map. It
- * materializes each `playerId` member to its online Avatar (the
- * `ManagedGroupProvider` shape); Mercenary members (templatePath ids) are
+ * materializes each `playerId` member to its online Avatar; Mercenary
+ * members (templatePath ids) are
  * roster entries, not chat recipients, so they are skipped.
  */
 

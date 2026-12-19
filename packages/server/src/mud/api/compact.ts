@@ -13,7 +13,7 @@
  * read from `ParcelApi.ownerOf`, never a stored kind: all committees
  * are groups structurally, not all groups are committees, and a
  * player-held subdivision has none. Membership management is the
- * existing `group` verb suite (a committee IS a managed Group);
+ * existing `group` verb suite (a committee IS a group at a path);
  * authority is exactly title (the access substrate, unchanged).
  * Committee chat channels ride the existing Subject binding
  * (a subject at `/compact/committees/<name>`) — the audience walk resolves through
@@ -291,7 +291,7 @@ export class CompactApi {
   }
 
   /**
-   * ⭐ The public face of whoever holds `officeKey` — the front page's
+   * ⭐ The public face of whoever holds `officeRef` — the front page's
    * masthead (*Bobalu Smallberries, Prime Minister*): the seat holder's
    * character name and the seat's display name. `null` when nobody can be
    * named (an unknown office, or a vacant seat).
@@ -350,7 +350,7 @@ export class CompactApi {
   }
 
   /**
-   * TEST-ONLY: seat `playerId` in `officeKey` — the same write
+   * TEST-ONLY: seat `playerId` in `officeRef` — the same write
    * `assignOffice` makes, for the wire harness's `offices:` login option
    * (wizard-axis D13). It exists because `office assign` binds its target
    * through the `online` scope, which cannot resolve a second session yet

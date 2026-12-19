@@ -5,7 +5,7 @@
  *
  * A party is the operational unit that feeds combat friend-from-foe: its
  * `combatSide` is the alignment key every member resolves to (see
- * `PartyApi.sideOf`). It is deliberately **not** a managed `Group`: chat,
+ * `PartyApi.sideOf`). It is deliberately **not** a group kept at a path: chat,
  * the grouping facade, and combat all read the party's own roster through
  * a dedicated `party:<path>` {@link PartyGroupProvider}, so there is
  * exactly one membership store — the party itself.
