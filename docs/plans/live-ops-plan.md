@@ -1314,7 +1314,7 @@ Read first, in this order:
 | W7 packs | W6 | 4 h | no basis |
 | W8 box + CI | W6 | 5 h | no basis |
 | W9 drive + walk + notes | all | 4 h → **≈ 15 h spent** (2026-12-17 → 18) | five full drives (1 h 57 m – 2 h 37 m each at load 15–37; a boot 6–25 min), three B2 runs (2 h 49 m), three walk attempts, the archive drive |
-| ⛔ sessions survive a reboot (re-plan) | owner's call on a store | +½ day | a `sessions` collection or `connect-mongo`; **the client half is done** (2026-12-18: reboot mode leaves for the signed-out front door when a world that answers says the page is not signed in); then drive 6 and the walk again |
+| ✅ sessions survive a reboot (ruling 15, built 2026-12-18) | — | ≈ 1 h | `connect-mongo` over the app's own Mongo client into a declared `sessions` collection (TTL on `expires` is the schema's, the store's own index off; `reset: wipe`); at zero the WS upgrade is closed and an `/auth/` sign-in of any method gets the maintenance page (audit 8); drive 6's B reconnects on its old cookie (`Session.open(…, { cookie })`); **the client half is done** (2026-12-18: reboot mode leaves for the signed-out front door when a world that answers says the page is not signed in); then drive 6 and the walk again |
 | re-drive after the master merge (W1, W2 13, W3 1 + 6 + 6b, W7 9 + 9c) | batched with the session re-drive | ≈ 1 h 30 m | W3's 6b alone took 52 m at load 37 (run 5); the rest are one boot each |
 | `lint:family` · `test:near` per wave · the suite once | — | 10 min · 5 min · 45 min | other builds' recent runs |
 

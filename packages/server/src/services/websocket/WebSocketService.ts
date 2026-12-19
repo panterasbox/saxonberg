@@ -16,6 +16,7 @@ import { Backend } from '../../backend/Backend';
 import { AuthMiddleware } from '../auth/AuthMiddleware';
 import { Refusal } from '../../mud/lib/errors';
 import { SecurityApi } from '../../mud/api/security';
+import { AppApi } from '../../mud/api/app';
 import type { AccessToken } from '../../mud/lib/identity/AccessToken';
 
 /**
@@ -73,6 +74,14 @@ export class WebSocketService {
 
     // Handle WebSocket upgrade with session middleware
     httpServer.on('upgrade', (request: IncomingMessage, socket: Socket, head: Buffer) => {
+      // ⭐ From the reboot's zero until the process exits nothing new
+      // connects (live-ops D16): the socket is closed as the booting
+      // listener closes it, and the client — already in reboot mode —
+      // waits for the world to come back.
+      if (AppApi.scheduledReboot()?.zero) {
+        socket.destroy();
+        return;
+      }
       // Run session middleware to populate req.session. The upgrade
       // request isn't a full Express Request/Response, but the session
       // middleware only touches the bits it needs.

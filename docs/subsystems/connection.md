@@ -184,6 +184,7 @@ const sessionMiddleware = session({
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
+  store: MongoStore.create({ client, dbName, collectionName: 'sessions', … }),
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -192,6 +193,20 @@ const sessionMiddleware = session({
   },
 });
 ```
+
+⭐ **Sessions survive a reboot** (live-ops ruling 15). The store is
+`connect-mongo` over the app's own Mongo connection, writing the
+`sessions` collection (`src/schema/sessions.yaml`); a row expires with its
+cookie by the schema's TTL index on `expires` (the store's own index is
+off). A restarted process reads the same rows, so the client reconnects on
+the cookie it already holds — before this, the default in-memory store
+died with the process and every reconnect was refused *no userId in
+session*. A whole-database reset still drops them (`reset: wipe`).
+
+**At the reboot's zero nothing new connects** (live-ops D16): until the
+process exits, the upgrade is closed before the session is read (as the
+booting listener closes it) and a sign-in under `/auth/` of any method
+gets the maintenance page.
 
 `PassportConfig` registers, per provider that has credentials in the
 env, a **login** strategy and a **link** strategy:

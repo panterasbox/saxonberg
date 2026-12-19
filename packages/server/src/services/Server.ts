@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { monitorEventLoopDelay, type IntervalHistogram } from 'node:perf_hooks';
 import session from 'express-session';
+import { MongoStore } from 'connect-mongo';
 import passport from 'passport';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -40,6 +41,8 @@ import { ConnectionApi } from '../mud/api/connection';
 import { StuffApi } from '../mud/api/stuff';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { PersistApi } from '../mud/api/persist';
+import { PersistenceManager } from '../backend/PersistenceManager';
+import { Collections } from '../mud/lib/persistence/Collections';
 import { AppApi, type StopRequest } from '../mud/api/app';
 import type { PlannedStop } from '../backend/Backend';
 import { MaintenanceListener } from './MaintenanceListener';
@@ -90,9 +93,13 @@ export class Server {
   private setupMiddleware(): void {
     // ⭐ From the reboot's zero until the process exits, every page is the
     // maintenance page (live-ops D16); `/healthz` says the world is stopping.
+    // A sign-in is refused the same way whatever its method (`/auth/guest`
+    // and the test seam are POSTs): nobody logs in to a world mid-save.
+    // The WebSocket upgrade is closed at zero by `WebSocketService`.
     this.app.use((req, res, next) => {
       const zero = AppApi.scheduledReboot()?.zero ?? null;
-      if (zero === null || req.method !== 'GET' || req.path === '/healthz') return next();
+      if (zero === null || req.path === '/healthz') return next();
+      if (req.method !== 'GET' && !req.path.startsWith('/auth/')) return next();
       MaintenanceListener.respond(res, { since: zero.since, estimateMs: zero.estimateMs, phase: '' }, '');
     });
 
@@ -130,15 +137,31 @@ export class Server {
       throw new Error('Server: SESSION_SECRET environment variable not set');
     }
 
+    // ⭐ Sessions are kept in the `sessions` collection, over the app's own
+    // Mongo connection, so a reboot signs nobody out (live-ops ruling 15):
+    // the client's existing cookie reconnects to the new process. The TTL
+    // index on `expires` is the schema's (sessions.yaml), not the store's.
+    const db = PersistenceManager.get().getDatabase();
+    if (!db) {
+      throw new Error('Server: the session store needs the database connected first');
+    }
+    const maxAgeMs = 24 * 60 * 60 * 1000; // 24 hours
     const sessionMiddleware = session({
       secret: sessionSecret,
       resave: false,
       saveUninitialized: false,
+      store: MongoStore.create({
+        client: db.client,
+        dbName: db.databaseName,
+        collectionName: Collections.Sessions,
+        ttl: maxAgeMs / 1000,
+        autoRemove: 'disabled',
+      }),
       cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        maxAge: maxAgeMs,
       },
     });
 

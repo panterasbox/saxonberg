@@ -400,6 +400,6 @@ describe('⭐ dropUndeclaredIndexes (live-ops D8, #281)', () => {
     const { walked, dropped } = fakeDb(pm, {}, ['update_events']);
     await expect(pm.dropUndeclaredIndexes()).resolves.toEqual([]);
     expect(dropped).toEqual([]);
-    expect(walked).not.toContain('sessions');
+    expect(walked).not.toContain('system.profile');
   });
 });

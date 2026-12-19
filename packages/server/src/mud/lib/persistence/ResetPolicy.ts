@@ -203,6 +203,7 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.PlayerFrames]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
+  [Collections.Sessions]: { verb: 'wipe' },
   [Collections.StandingLedger]: {
     verb: 'keep',
     because:

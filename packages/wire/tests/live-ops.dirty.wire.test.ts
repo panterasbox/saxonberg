@@ -488,10 +488,12 @@ suite('live ops — W3: the reboot', () => {
     console.log(`live-ops: the reboot took ${Math.round((boot.at + Number(boot.tookMs) - stop.at) / 1000)} s; the save ${stop.saveMs} ms for ${stop.saved} host(s)`);
 
     // Back: B where they stood, with what they carried; the clock where it stopped.
+    // ⭐ B comes back on the cookie it already held — no new sign-in: the
+    // session outlived the process (ruling 15, the `sessions` collection).
     PM.close();
     A.close();
     B.close();
-    B = await Session.open(bHandle);
+    B = await Session.open(bHandle, { cookie: B.cookie });
     await B.cmd('wake');
     expect((await said(await B.cmd('look'))).split('\n')[0], 'B stands where they stood').toBe(stoodIn);
     expect(await said(await B.cmd('inventory')), 'B holds the coat').toMatch(/greatcoat/i);
