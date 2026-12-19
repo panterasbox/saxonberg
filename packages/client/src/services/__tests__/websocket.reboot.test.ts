@@ -14,6 +14,8 @@ import { websocketClient } from "../websocket";
 import { NEWER_CLIENT_LINE, REBOOT_RETRY_MS } from "../reboot";
 
 class MockWebSocket {
+  /** `send` checks the socket is open against the global's constant. */
+  static readonly OPEN = 1;
   public readyState: number = 1;
   public sent: Array<{ type: string; payload?: unknown }> = [];
   public onopen: ((ev: Event) => unknown) | null = null;
@@ -260,6 +262,70 @@ describe("coming back", () => {
     p().handleConnectionEstablished(established({ ...UP, client: "bbb" }));
     expect(reload).toHaveBeenCalledTimes(1);
     expect(notices()).toEqual(["The world is back. Saxonberg 2026.51 · alpha.", NEWER_CLIENT_LINE]);
+  });
+
+  /** The roster a reconnect lands on: a restarted world holds no body for the socket. */
+  function roster(...ids: string[]): void {
+    p().handleMessage(
+      JSON.stringify({
+        id: `f-roster-${ids.join("-")}`,
+        topic: "session.identity",
+        body: "",
+        meta: { timestamp: 0 },
+        payload: { characters: ids.map((playerId) => ({ playerId, name: playerId, species: "Human", description: "" })) },
+      }),
+    );
+  }
+  const plays = (ws: MockWebSocket): string[] =>
+    ws.sent.filter((m) => m.type === "command").map((m) => (m.payload as { text: string }).text);
+
+  it("⭐ back where they stood: the roster after a reboot plays the character the page was playing", () => {
+    p().ws = new MockWebSocket();
+    p().handleConnectionEstablished(established(UP));
+    p().ws = null;
+    useStore.getState().setBuildState(ZERO);
+    openThenClose();
+    const ws = new MockWebSocket();
+    p().ws = ws;
+    roster("q", "p");
+    expect(plays(ws)).toEqual(["play p"]);
+  });
+
+  it("⭐ the page the self-refresh loaded plays the same character, and says the world is back", () => {
+    p().ws = new MockWebSocket();
+    p().handleConnectionEstablished(established(UP));
+    p().ws = null;
+    useStore.getState().setBuildState(ZERO);
+    openThenClose();
+    p().ws = new MockWebSocket();
+    p().handleConnectionEstablished(established({ ...UP, client: "bbb" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    // The new page: not in reboot mode, the previous page's note in hand.
+    p().rebootMode = false;
+    p().bundleBuild = "bbb";
+    useStore.setState({ frames: [] });
+    const ws = new MockWebSocket();
+    p().ws = ws;
+    roster("p");
+    expect(plays(ws)).toEqual(["play p"]);
+    p().handleConnectionEstablished(established({ ...UP, client: "bbb" }));
+    expect(notices()).toEqual(["The world is back. Saxonberg 2026.51 · alpha."]);
+    // The note is spent: a later roster (Switch character) is the player's to choose from.
+    roster("p");
+    expect(plays(ws)).toEqual(["play p"]);
+  });
+
+  it("⚠ a roster outside a reboot plays nothing", () => {
+    p().ws = new MockWebSocket();
+    p().handleConnectionEstablished(established(UP));
+    p().ws = null;
+    useStore.getState().setBuildState(UP);
+    openThenClose();
+    const ws = new MockWebSocket();
+    p().ws = ws;
+    roster("p");
+    expect(plays(ws)).toEqual([]);
   });
 
   it("⚠ an ordinary reconnect is not a reboot: no line, no refresh", () => {

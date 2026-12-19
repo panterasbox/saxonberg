@@ -234,6 +234,13 @@ class WebSocketClient {
    */
   private rebootMode = false;
 
+  /**
+   * The character this page was playing (the last `connection-established`),
+   * so a reboot can bring the player back into it: a restarted world holds
+   * no body for a socket, so the reconnect lands at the roster.
+   */
+  private playingId: string | null = null;
+
   /** This bundle's own build — a field so a test can name one. */
   private bundleBuild: string | undefined = BUNDLE_BUILD;
 
@@ -283,6 +290,7 @@ class WebSocketClient {
             (payload as CharGenRosterPayload).accountName,
             (payload as CharGenRosterPayload).compactPlayerId,
           );
+        this.reenterAfterReboot((payload as CharGenRosterPayload).characters);
         return;
       }
       useStore.getState().setCharGenState(payload as CharGenStatePayload);
@@ -811,6 +819,7 @@ class WebSocketClient {
     const rebooted = this.rebootMode;
     const afterReboot = this.takeBackNote() || rebooted;
     this.rebootMode = false;
+    this.playingId = payload.player._id;
     useStore.getState().setConnected(payload);
     const build = payload.build ?? null;
     // ⚠ Only from reboot mode, never from the page the refresh loaded: a
@@ -1552,9 +1561,32 @@ class WebSocketClient {
     });
   }
 
+  /**
+   * ⭐ Back where they stood: the roster a reconnect lands on after a
+   * reboot — in reboot mode, or on the page the reboot's self-refresh
+   * loaded — plays the character the page was playing, as the player's own
+   * `play` would. Any other roster (a sign-in, *Switch character*) is the
+   * player's to choose from.
+   */
+  private reenterAfterReboot(roster: readonly { playerId: string }[]): void {
+    const id = this.rebootMode ? this.playingId : this.readBackNote();
+    if (id === null || !roster.some((c) => c.playerId === id)) return;
+    this.sendCommand(`play ${id}`);
+  }
+
+  /** The character the previous page left in its note, without taking the note. */
+  private readBackNote(): string | null {
+    try {
+      const id = window.sessionStorage.getItem(BACK_KEY);
+      return id === null || id === "1" ? null : id;
+    } catch {
+      return null;
+    }
+  }
+
   private leaveBackNote(): void {
     try {
-      window.sessionStorage.setItem(BACK_KEY, "1");
+      window.sessionStorage.setItem(BACK_KEY, this.playingId ?? "1");
     } catch {
       /* storage refused — the new page just does not say it */
     }
