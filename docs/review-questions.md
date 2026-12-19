@@ -193,6 +193,14 @@ about something else, copied onto each one. *Evidence:* navigation-server
 [antipatterns.md § A fact about one thing, stamped onto everything it
 touches](./antipatterns.md).
 
+⚠ **Authored DATA is not a capability.** The quiet-no test is for something that *answers* — a
+capability, a verdict, an affordance. A field an author writes, empty until someone writes it, belongs
+on the host whose sentence it fits even when most rows leave it empty; inventing a new mixin to hold it
+on the few that use it today is P1 failing (a new thing doing an old host's job). *Evidence:* images
+!903 — the plan rejected a portrait's marks on `Visible` because the field would be empty on most rows,
+and built `PortrayedMixin` on `Cast`/`KeptAnimal`; the owner: *"why do we need a new mixin dont we
+already have Visible?"* — folded into `Visible` (the marks) and `Creature` (who is drawn as itself).
+
 ⛔ **An accepted "no" is the owner's to accept, never the plan's.** A plan that
 names the quiet-no risk and writes *"accepted"* has answered P2 by asserting
 it. Put it on the `/plan` once-over's list of what needs the owner's eye, with
@@ -495,6 +503,19 @@ never to the body, and never to a connection an access token opened. *Evidence:*
 secret to the body, so an agent's open MCP connection received the new token's secret, and `run` would hand it to the
 model: a `read`-only token could watch a broader token being minted. The `/finalize` audit found it; the plan had
 tagged the line `record:never`, which keeps it out of the record layer and nowhere else.
+
+### P31. A field that names a person — caption or attribution?
+
+Any field that records who did something must say which it is. **A caption** is words a label prints
+(*Bobalu Smallberries, Prime Minister*): display only, safe to keep as words. **Attribution** is the
+account an act is credited to, and it lives where accounts are kept — the authorship ledger (or the
+record keyed by `getIdentityPath()`), never a name, which is not unique. ⛔ And never store an identity
+nothing reads: it looks like attribution, so a later reader trusts it over the real record. Shipped
+content cannot name a player at all (a player id exists only on the box that made the character).
+*Evidence:* images !903 — an image record kept its commissioner and each hanging's approver by name, then
+by an identity path no code read; the owner: *"if you need to reference an actual player then you need
+to use the player id"* … *"what is this field supposed to be doing for us?"* — it became a caption, and
+attribution stayed with the authoring event.
 
 ## B — build
 
