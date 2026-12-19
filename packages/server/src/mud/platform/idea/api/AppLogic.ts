@@ -140,6 +140,8 @@ const COUNTDOWN_MS = MARKS_MIN[0] * MINUTE_MS;
 const BOX_COUNTDOWN_MS = 10 * MINUTE_MS;
 /** The shortest reboot anyone may schedule. */
 const MIN_REBOOT_MS = MINUTE_MS;
+/** The furthest ahead a reboot may be — a week (and the box's own request, clamped). */
+const MAX_REBOOT_MS = 7 * 24 * 60 * MINUTE_MS;
 /** Who a stop from the box is by, on the ledger. */
 const BY_BOX = 'box';
 /** The topic every countdown line rides — *word from whoever runs this place*. */
@@ -427,6 +429,7 @@ export class AppLogic extends ApiLogic {
     let at: number;
     if (when.kind === 'in') {
       if (!(when.seconds * 1000 >= MIN_REBOOT_MS)) return { ok: false, reason: 'reboot-too-soon' };
+      if (when.seconds * 1000 > MAX_REBOOT_MS) return { ok: false, reason: 'reboot-too-far' };
       at = now + when.seconds * 1000;
     } else {
       const quiet = Number.parseInt(AppSettings.getCached().getValue(AppSettingKeys.rebootQuietHour) ?? '', 10);
@@ -434,7 +437,16 @@ export class AppLogic extends ApiLogic {
       if (read.kind === 'bad-time') return { ok: false, reason: 'bad-time', facts: { value: when.time.trim() } };
       if (read.kind === 'passed') return { ok: false, reason: 'reboot-passed' };
       if (read.at - now < MIN_REBOOT_MS) return { ok: false, reason: 'reboot-too-soon' };
+      if (read.at - now > MAX_REBOOT_MS) return { ok: false, reason: 'reboot-too-far' };
       at = read.at;
+    }
+    // Checked with no await before the arm below, so zero cannot slip between.
+    const closed = this.refuseAtZero(state);
+    if (closed !== null) return closed;
+    // ⭐ The box is restarting (a signalled stop counts down, and the process
+    // exits at its zero whatever is scheduled): a reboot may only come sooner.
+    if (state.boxStop && state.scheduled !== null && at >= state.scheduled.at) {
+      return { ok: false, reason: 'reboot-box-restarting' };
     }
     const by = actor.getIdentityPath() ?? actor.getTemplatePath() ?? '';
     const moved = await this.arm(state, { at, reason: reason.trim(), by, planned: true }, actor);
@@ -452,7 +464,11 @@ export class AppLogic extends ApiLogic {
   public async cancelReboot(state: RebootState): Promise<RebootAnswer> {
     const actor = await this.seatedPrimeMinister();
     if (actor === null) return { ok: false, reason: 'reboot-not-pm' };
-    if (state.scheduled === null || state.zero !== null) return { ok: false, reason: 'reboot-none' };
+    const closed = this.refuseAtZero(state);
+    if (closed !== null) return closed;
+    if (state.scheduled === null) return { ok: false, reason: 'reboot-none' };
+    // A box stop cannot be called off: the process exits at its zero.
+    if (state.boxStop) return { ok: false, reason: 'reboot-box-restarting' };
     const told = state.announced;
     this.disarm(state);
     state.scheduled = null;
@@ -488,7 +504,9 @@ export class AppLogic extends ApiLogic {
     // (systemd, pnpm and tsx may each deliver one).
     if (state.zero !== null) return;
     const planned = request.planned ?? true;
-    const inMs = request.inMs ?? BOX_COUNTDOWN_MS;
+    // A request further off than a week is clamped to one (a timer that far
+    // out would otherwise be the scheduler's to refuse).
+    const inMs = Math.min(request.inMs ?? BOX_COUNTDOWN_MS, MAX_REBOOT_MS);
     const reason = (request.reason ?? '').trim();
     void this.planStopAsync(state, { inMs, reason, planned }).catch((err: unknown) => {
       // The stop must happen whatever went wrong in telling people about it.
@@ -504,6 +522,9 @@ export class AppLogic extends ApiLogic {
     req: { inMs: number; reason: string; planned: boolean },
   ): Promise<void> {
     const { ConnectionApi } = await import('../../../api/connection');
+    if (state.zero !== null) return;
+    // From here the stop is the box's: nothing may call it off or put it later.
+    state.boxStop = true;
     // Nobody connected: there is nobody to warn, so the countdown is skipped.
     // A stop at once (unarmed, SIGINT) is the box's and as planned as it says.
     if (req.inMs <= 0 || ConnectionApi.getConnectionCount() === 0) {
@@ -526,7 +547,17 @@ export class AppLogic extends ApiLogic {
     return actor;
   }
 
-  /** The reboot as anyone may read it, or null. */
+  /** At zero, a reboot verb is answered as every command is: with the closing line. */
+  private refuseAtZero(state: RebootState): RebootAnswer | null {
+    if (state.zero === null) return null;
+    return {
+      ok: false,
+      reason: 'reboot-now',
+      facts: { estimate: state.zero.estimateMs === null ? '' : spanWords(state.zero.estimateMs) },
+    };
+  }
+
+  /** The reboot as anyone may read it, or null — who asked as `box` or `office`, never a person. */
   private readReboot(state: RebootState): ScheduledReboot | null {
     const s = state.scheduled;
     if (s === null) return null;
@@ -534,7 +565,7 @@ export class AppLogic extends ApiLogic {
     return {
       at: s.at,
       reason: s.reason,
-      by: s.by,
+      by: s.by === BY_BOX ? 'box' : 'office',
       counting: left <= COUNTDOWN_MS,
       left: spanWords(Math.max(0, left)),
       zero:
@@ -559,6 +590,8 @@ export class AppLogic extends ApiLogic {
     s: { at: number; reason: string; by: string; planned: boolean },
     asker: Stuff | null,
   ): Promise<boolean> {
+    // Nothing arms past zero: the world is already closing.
+    if (state.zero !== null) return false;
     const moved = state.scheduled !== null;
     this.disarm(state);
     state.scheduled = s;

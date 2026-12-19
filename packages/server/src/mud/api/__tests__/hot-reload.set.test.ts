@@ -140,6 +140,8 @@ describe('HotReloadApi.reloadSet — under the real loader hook', () => {
     // state check exists for.
     expect(g.sharedRegistryWrites).toBe(2);
     expect(g.isCurrent).toBe(true);
+    // Only the pack installer and the follower's root may ask.
+    expect(g.isCurrentUngated).not.toBe('ok');
   });
 
   it('the reloaded class stamps its plain module id and passes a FromModule gate naming it', () => {

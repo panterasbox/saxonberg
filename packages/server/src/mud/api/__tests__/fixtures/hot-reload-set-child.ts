@@ -87,7 +87,8 @@ const gen1 = {
   baseShared: ((await import(`${pathToFileURL(file('leaf')).href}?hmr=${report1.generation}`)) as Mod).baseRef === (await load('base')).Base,
   sharedRegistryWrites: ((await load('base')).registry as Map<string, number>).get('leaf'),
   evalDelta: Object.fromEntries(Object.keys(after).map((k) => [k, after[k]! - (before[k] ?? 0)])),
-  isCurrent: set1.every((f) => HotReloadApi.isCurrent(f)),
+  isCurrent: asUpdate(() => set1.every((f) => HotReloadApi.isCurrent(f))),
+  isCurrentUngated: await tryIt(() => HotReloadApi.isCurrent(set1[0]!)),
   leafModuleId: leafId,
   oldLeafModuleId: ModuleApi.lookup(Leaf0),
   fromModuleAdmitsNew: SecurityPolicies.FromModule(leafId ?? '<none>').allows(Leaf1, null, 'reloadSet'),
@@ -105,7 +106,7 @@ const gen2 = {
   failed,
   leafStillGen1: current('leaf', 'Leaf') === Leaf1,
   leafStillV2: new (current('leaf', 'Leaf'))().who(),
-  mixinNotCurrent: HotReloadApi.isCurrent(file('mixin')),
+  mixinNotCurrent: asUpdate(() => HotReloadApi.isCurrent(file('mixin'))),
 };
 
 console.log(JSON.stringify({ boot, ungated, gen1: { ...gen1, cycle: cycleText }, gen2 }));

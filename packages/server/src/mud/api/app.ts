@@ -112,8 +112,11 @@ export interface ScheduledReboot {
   at: number;
   /** Why, as the scheduler gave it; empty when no reason was given. */
   reason: string;
-  /** Who asked: the Prime Minister's identity path, or `box` (a stop from the box). */
-  by: string;
+  /**
+   * Who asked: `office` (the Prime Minister's seat) or `box` (a stop from
+   * the box) — never a person's path: this is anyone's read.
+   */
+  by: "box" | "office";
   /** Inside the countdown (ten minutes or less to go)? */
   counting: boolean;
   /** The time left in words, as of now — *9 minutes*, *40 seconds*, *14 hours*. */
@@ -133,12 +136,20 @@ export type RebootWhen = { kind: "in"; seconds: number } | { kind: "at"; time: s
  * the reboot now scheduled (or `null`, called off) and the scheduler's own
  * line, or a refusal worded by its row — `reboot-not-pm` (only the Prime
  * Minister schedules one), `reboot-too-soon` (under a minute),
- * `reboot-passed` (that time has passed), `reboot-none` (nothing to call
- * off), `bad-time` (not a time of day).
+ * `reboot-passed` (that time has passed), `reboot-too-far` (more than a
+ * week ahead), `reboot-box-restarting` (the box's own stop counts down: a
+ * reboot can only come sooner, and cannot be called off), `reboot-now` (the
+ * world is at zero), `reboot-none` (nothing to call off), `bad-time` (not a
+ * time of day).
  */
 export type RebootAnswer =
   | { ok: true; line: Mml; reboot: ScheduledReboot | null }
-  | { ok: false; reason: "reboot-not-pm" | "reboot-too-soon" | "reboot-passed" | "reboot-none"; facts?: undefined }
+  | {
+      ok: false;
+      reason: "reboot-not-pm" | "reboot-too-soon" | "reboot-too-far" | "reboot-passed" | "reboot-none" | "reboot-box-restarting";
+      facts?: undefined;
+    }
+  | { ok: false; reason: "reboot-now"; facts: { estimate: string } }
   | { ok: false; reason: "bad-time"; facts: { value: string } };
 
 /** A merge as `update` names it: *!893 lamps*, or the commit's short sha and subject when no MR carried it. */
@@ -211,6 +222,8 @@ export interface RebootState {
   announced: boolean;
   /** The marks and the zero, armed. */
   handles: ScheduleHandle[];
+  /** Has the box asked to stop (a signal)? Then a reboot can only come sooner, and is never called off. */
+  boxStop: boolean;
   zero: { since: number; estimateMs: number | null } | null;
 }
 
@@ -321,7 +334,7 @@ export class AppApi {
   static #liveSince: number | null = null;
 
   /** ⭐ The reboot's state (D2): beside `#worldOpen`, so a reload of `AppLogic` keeps it. */
-  static #reboot: RebootState = { scheduled: null, announced: false, handles: [], zero: null };
+  static #reboot: RebootState = { scheduled: null, announced: false, handles: [], boxStop: false, zero: null };
 
   /**
    * ⭐ **The scheduled reboot**, or null: when, why, who asked, the time
@@ -369,10 +382,11 @@ export class AppApi {
    * request names a shorter one; at once with nobody connected); unarmed,
    * `inMs: 0` runs the zero sequence at once. A second request while one is
    * counting is ignored unless it is sooner; one at zero is always ignored.
-   * Only the empty-stack process boundary (`Server`'s signal handler) may
-   * call it — nothing in the world can.
+   * Only the process boundary may call it (`NetworkBoundary`: `Server`'s
+   * signal handler, with no frame at all) — a root a scheduled callback
+   * plants is refused, so nothing in the world can.
    */
-  @CallSecurity(SecurityPolicies.SystemRoot)
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
   static planStop(request?: StopRequest): void {
     logic().planStop(AppApi.#reboot, request ?? {});
   }

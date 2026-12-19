@@ -40,6 +40,13 @@ function connection(holder: unknown) {
   };
 }
 
+/** The process edge — `Server`'s signal handler, a class the mud loader never stamped. */
+class Signal {}
+/** A signalled stop, as the process boundary asks for it (`NetworkBoundary`). */
+function signal(request: Parameters<typeof AppApi.planStop>[0]): void {
+  ExecutionContextApi.runRoot(Signal, "signal", () => AppApi.planStop(request), { acting: { boundary: "signal" } });
+}
+
 const pm = { getIdentityPath: () => "/platform/agent/Avatar/pm", getTemplatePath: () => "/platform/agent/Avatar" };
 const other = { getIdentityPath: () => "/platform/agent/Avatar/b", getTemplatePath: () => "/platform/agent/Avatar" };
 
@@ -50,7 +57,7 @@ describe("the reboot", () => {
   let otherConn: ReturnType<typeof connection>;
   let stops: unknown[];
   let pokes: number;
-  let connected = 2;
+  const connected = 2;
 
   beforeAll(async () => {
     // 12:00 Pacific on a Wednesday.
@@ -122,7 +129,8 @@ describe("the reboot", () => {
     expect(otherConn.told).toEqual(['reboot-in left=10 minutes;why=the floor opens']);
     expect(pokes).toBeGreaterThan(0);
     const r = AppApi.scheduledReboot()!;
-    expect(r).toMatchObject({ reason: "the floor opens", by: "/platform/agent/Avatar/pm", counting: true, zero: null });
+    // Anyone's read names the seat, never the person.
+    expect(r).toMatchObject({ reason: "the floor opens", by: "office", counting: true, zero: null });
 
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(otherConn.told.at(-1)).toBe('reboot-in left=5 minutes;why=');
@@ -158,11 +166,30 @@ describe("the reboot", () => {
     expect(otherConn.told).toEqual(["reboot-called-off "]);
   });
 
+  it("a reboot is at most a week ahead", async () => {
+    const week = 7 * 24 * 3600;
+    expect(await AppApi.scheduleReboot({ kind: "in", seconds: week + 1 })).toEqual({ ok: false, reason: "reboot-too-far" });
+    // 600 hours once fired at once (a timer past 2^31 − 1 ms): refused now.
+    expect(await AppApi.scheduleReboot({ kind: "in", seconds: 600 * 3600 })).toEqual({ ok: false, reason: "reboot-too-far" });
+    expect(AppApi.scheduledReboot()).toBeNull();
+    const a = await AppApi.scheduleReboot({ kind: "in", seconds: week });
+    expect(a.ok).toBe(true);
+    expect(AppApi.scheduledReboot()!.at).toBe(Date.now() + week * 1000);
+    await AppApi.cancelReboot();
+  });
+
   it("cancelForRestart is the reboot's own: nothing else may call it", () => {
     expect(() => SchedulerApi.cancelForRestart()).toThrow(SecurityError);
   });
 
-  it("⭐ the box's countdown: ten minutes, a later signal ignored, a sooner one moves it, then zero in order", async () => {
+  it("planStop is the process edge's: a root a scheduled callback plants is refused", () => {
+    expect(() =>
+      ExecutionContextApi.runRoot(null, "system:anything", () => AppApi.planStop({}), { acting: { system: "update" } }),
+    ).toThrow(SecurityError);
+    expect(AppApi.scheduledReboot()).toBeNull();
+  });
+
+  it("⭐ the box's countdown: clamped to a week, ten minutes, a later signal ignored, a sooner one moves it, only sooner from the PM, then zero in order", async () => {
     // The last planned reboot measured: zero at stop.at, open at boot.at + tookMs.
     rows = [
       { _id: "b", kind: "boot", at: Date.now() - 1_000_000, tookMs: 200_000, sha: "", version: "" },
@@ -185,28 +212,52 @@ describe("the reboot", () => {
       stops.push(s);
     });
 
-    AppApi.planStop({});
+    // A request a month off is clamped to a week.
+    signal({ inMs: 30 * 24 * 3600_000 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(AppApi.scheduledReboot()!.at).toBe(Date.now() + 7 * 24 * 3600_000);
+
+    signal({});
     await vi.advanceTimersByTimeAsync(0);
     expect(AppApi.scheduledReboot()).toMatchObject({ by: "box", left: "10 minutes" });
-    expect(otherConn.told).toEqual(['reboot-in left=10 minutes;why=']);
+    expect(otherConn.told).toEqual([expect.stringMatching(/^reboot-moves at=/)]);
 
-    AppApi.planStop({ inMs: 20 * 60_000 });
+    signal({ inMs: 20 * 60_000 });
     await vi.advanceTimersByTimeAsync(0);
     expect(AppApi.scheduledReboot()!.left).toBe("10 minutes");
 
-    AppApi.planStop({ inMs: 2 * 60_000, reason: "deploy" });
+    signal({ inMs: 2 * 60_000, reason: "deploy" });
     await vi.advanceTimersByTimeAsync(0);
     expect(AppApi.scheduledReboot()).toMatchObject({ reason: "deploy", left: "2 minutes" });
     expect(otherConn.told.at(-1)).toMatch(/^reboot-moves/);
 
-    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    // ⭐ The box is restarting: the PM cannot call it off or put it later…
+    expect(await AppApi.cancelReboot()).toEqual({ ok: false, reason: "reboot-box-restarting" });
+    expect(await AppApi.scheduleReboot({ kind: "in", seconds: 600 })).toEqual({ ok: false, reason: "reboot-box-restarting" });
+    expect(await AppApi.scheduleReboot({ kind: "in", seconds: 120 })).toEqual({ ok: false, reason: "reboot-box-restarting" });
+    expect(AppApi.scheduledReboot()).toMatchObject({ reason: "deploy", by: "box" });
+    // …only bring it sooner — and a sooner one is still never called off.
+    const sooner = await AppApi.scheduleReboot({ kind: "in", seconds: 90 }, "sooner");
+    expect(sooner.ok).toBe(true);
+    expect(AppApi.scheduledReboot()).toMatchObject({ reason: "sooner", left: "2 minutes" });
+    expect(await AppApi.cancelReboot()).toEqual({ ok: false, reason: "reboot-box-restarting" });
+
+    await vi.advanceTimersByTimeAsync(90_000);
     expect(order).toEqual(["closed", "acts", "stop"]);
     expect(otherConn.told.at(-1)).toBe('reboot-now estimate=4 minutes');
-    expect(stops).toEqual([{ planned: true, reason: "deploy", by: "box", since: expect.any(Number) }]);
+    expect(stops).toEqual([{ planned: true, reason: "sooner", by: "/platform/agent/Avatar/pm", since: expect.any(Number) }]);
     expect(AppApi.scheduledReboot()!.zero).toMatchObject({ estimateMs: 240_000, estimate: "4 minutes" });
 
+    // At zero a reboot verb is answered as every command is: the closing line.
+    expect(await AppApi.scheduleReboot({ kind: "in", seconds: 600 })).toEqual({
+      ok: false,
+      reason: "reboot-now",
+      facts: { estimate: "4 minutes" },
+    });
+    expect(await AppApi.cancelReboot()).toEqual({ ok: false, reason: "reboot-now", facts: { estimate: "4 minutes" } });
+
     // Every later signal joins the stop already at zero.
-    AppApi.planStop({ inMs: 0, planned: false });
+    signal({ inMs: 0, planned: false });
     await vi.advanceTimersByTimeAsync(0);
     expect(stops).toHaveLength(1);
     close.mockRestore();

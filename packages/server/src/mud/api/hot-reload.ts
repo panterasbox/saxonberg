@@ -320,9 +320,15 @@ export class HotReloadApi {
    * — its `versionId` the hash of the file's bytes? `false` for a path
    * never loaded through this registry (nothing is read for it). `pack
    * sync`'s code tail asks it so it never re-evaluates, singly and against
-   * stale imports, a class a set reload has just swapped.
+   * stale imports, a class a set reload has just swapped. Gated to the pack
+   * installer, and to the follower's `update` root that makes the sets.
    */
-  @CallSecurity(SecurityPolicies.Public)
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
+      SecurityPolicies.SystemRootOf('update'),
+    ),
+  )
   public static isCurrent(path: string): boolean {
     const entry = this.#registry.get(path);
     if (!entry) return false;
