@@ -321,6 +321,14 @@ build-client:
   variables:
     NODE_OPTIONS: --max-old-space-size=4096
   script:
+    # Duplicate generic packages are refused (group setting, 2026-12-18), so
+    # a bundle once published for this sha is final: a retried job finds it
+    # and stops green instead of failing on the upload.
+    - >-
+      if curl --fail --silent --head --output /dev/null
+      --header "JOB-TOKEN: $CI_JOB_TOKEN"
+      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/client/$CI_COMMIT_SHA/client-dist.tgz";
+      then echo "client bundle for $CI_COMMIT_SHA already published"; exit 0; fi
     - pnpm --filter @saxonberg/types build
     - VITE_BUILD_SHA="$CI_COMMIT_SHA" pnpm --filter @saxonberg/client build
     - printf '{"sha":"%s","at":"%s"}\n' "$CI_COMMIT_SHA" "$CI_COMMIT_TIMESTAMP" > packages/client/dist/build.json
