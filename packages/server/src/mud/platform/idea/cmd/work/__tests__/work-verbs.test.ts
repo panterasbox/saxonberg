@@ -47,7 +47,11 @@ import {
   makeStuffAtPath,
   withRootContext,
   asSystem,
+  asModule,
 } from "../../../../../lib/security/__tests__/test-setup";
+
+/** A board's rule, staged as the harness stages one (finalize #10: the setters admit the clone pipeline and the harness). */
+const staged = (fn: () => void): void => asModule("/platform/idea/api/TestHarnessLogic#TestHarnessLogic", fn);
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { MqlApi } from "../../../../../api/mql";
 import {
@@ -56,6 +60,8 @@ import {
 } from "../../../../../lib/banking/__tests__/banking-test-harness";
 import { TestHarnessApi } from "../../../../../api/test-harness";
 import { GroupApi } from "../../../../../api/group";
+import { StuffApi } from "../../../../../api/stuff";
+import { ContractRecord } from "../../../../../lib/employment/ContractRecord";
 import { installKeptFake } from "../../../../../lib/document/__tests__/kept-fake";
 import { ParcelApi } from "../../../../../api/parcel";
 
@@ -727,7 +733,7 @@ describe("work verbs", () => {
 
   it("⭐ D12: a board kept for one group — a stranger sees what it is for, never its gigs, and may not post or claim; a member may", async () => {
     const id = await postGig();
-    board.setAudience("/guild/test/members");
+    staged(() => board.setAudience("/guild/test/members"));
     const members = new Set([POSTER]);
     vi.spyOn(GroupApi, "isMember").mockImplementation(async (key) => members.has(key));
     vi.spyOn(GroupApi, "nameOf").mockResolvedValue("the Test Guild");
@@ -757,8 +763,29 @@ describe("work verbs", () => {
     expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("claimed");
   });
 
+  it("⭐ finalize #4: a board nobody has loaded keeps its rules — read from its row, never open because it is not resident", async () => {
+    const id = await postGig();
+    // The board leaves the world; its row says it is the test guild's.
+    StuffApi.unregister(board);
+    const findByPath = Template.findByPath.bind(Template);
+    vi.spyOn(Template, "findByPath").mockImplementation((async (path: string) =>
+      path === BOARD ? { path: BOARD, data: { audience: "/guild/test/members" } } : findByPath(path)) as never);
+    const members = new Set([POSTER]);
+    vi.spyOn(GroupApi, "isMember").mockImplementation(async (key) => members.has(key));
+    vi.spyOn(GroupApi, "nameOf").mockResolvedValue("the Test Guild");
+    // A stranger lists nothing on it, from it or from where its gigs start, and may not claim.
+    expect(await asGiver(courier, () => ContractApi.openGigsOn(BOARD))).toEqual([]);
+    expect(await asGiver(courier, () => ContractApi.openGigsFrom(HERE))).toEqual([]);
+    await expect(asGiver(courier, () => ContractApi.claim(id))).rejects.toMatchObject({
+      reason: "job-board-members-only",
+      facts: expect.objectContaining({ group: "the Test Guild" }),
+    });
+    // A member sees it.
+    expect((await asGiver(poster, () => ContractApi.openGigsOn(BOARD))).map((g) => g.contractId)).toContain(id);
+  });
+
   it("⭐ D12: a posting fee goes to the board's holder — the title over the place it stands in; a holder with no account refuses the post", async () => {
-    board.setPostingFee(5);
+    staged(() => board.setPostingFee(5));
     const holderAcct = await asSystem(() => BankingApi.primaryAccountIdOf(COURIER));
     vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "player", templatePath: COURIER });
     const posterAcct = (await asSystem(() => BankingApi.primaryAccountIdOf(POSTER)))!;
@@ -775,5 +802,24 @@ describe("work verbs", () => {
       rewardMinor: BankingApi.money(5).minor,
       claimMode: "exclusive",
     }))).rejects.toMatchObject({ reason: "job-fee-no-payee" });
+  });
+
+  it("⭐ finalize #11: nothing is paid until the gig exists — a posting whose record cannot be written takes no fee", async () => {
+    staged(() => board.setPostingFee(5));
+    const holderAcct = await asSystem(() => BankingApi.primaryAccountIdOf(COURIER));
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "player", templatePath: COURIER });
+    const posterAcct = (await asSystem(() => BankingApi.primaryAccountIdOf(POSTER)))!;
+    const balance = (acct: string): Promise<number> => asSystem(async () => BankingApi.balanceOf(acct).minor);
+    const before = await balance(posterAcct);
+    const holderBefore = await balance(holderAcct!);
+    vi.spyOn(ContractRecord.prototype, "save").mockRejectedValueOnce(new Error("the store is down"));
+    await expect(asGiver(poster, () => ContractApi.post({
+      boardPath: BOARD,
+      condition: { template: "delivery", item: { kind: "template", path: CRATE }, destinationPath: DEST },
+      rewardMinor: BankingApi.money(5).minor,
+      claimMode: "exclusive",
+    }))).rejects.toThrow(/the store is down/);
+    expect(await balance(holderAcct!)).toBe(holderBefore);
+    expect(await balance(posterAcct)).toBe(before);
   });
 });

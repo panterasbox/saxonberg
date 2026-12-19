@@ -189,7 +189,7 @@ subcommands:
       Redeem a gig at the board. Verification runs right now against the
       world — or against your sealed `job fulfill` record if the state has
       drifted since the handoff. Bare `job complete` resolves your single
-      active claim; a bounty must be named by id.
+      active claim; a bounty must be named by its number on the board.
     args:
       - name: id
         type: string

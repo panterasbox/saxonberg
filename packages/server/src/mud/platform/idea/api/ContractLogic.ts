@@ -61,6 +61,9 @@ import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
 import { AccessApi } from "../../../api/access";
 import { GrammarApi } from "../../../api/grammar";
+import { GroupApi } from "../../../api/group";
+import { TemplateApi } from "../../../api/template";
+import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
 import { CommandApi } from "../../../api/command";
 import type { Mml } from "../../../api/mml";
 import { EARTH_LIKE } from "../../../lib/time/CelestialProfile";
@@ -262,27 +265,88 @@ async function followPaper(record: ContractRecord): Promise<void> {
  * ⭐ File a new gig's paper under its board — the board's next number, in
  * the board's turn — stamp the number and the path on the row, and, on a
  * board kept for one group, keep the paper to that group's members (D7's
- * mechanism: the record's own readers, filed with it).
+ * mechanism: the record's own readers, set IN the filing, before the paper
+ * is written — finalize #5).
  */
-async function fileFirstPaper(record: ContractRecord, board: JobBoard | null): Promise<void> {
+async function fileFirstPaper(record: ContractRecord, rules: BoardRules | null): Promise<void> {
+  const audience = rules?.audience ?? null;
   const filed = await papers.run(record.boardPath, () =>
-    DocumentApi.fileKept(GIG_KIND, record.boardPath, paperOf(record), { n: "next" }),
+    DocumentApi.fileKept(GIG_KIND, record.boardPath, paperOf(record), {
+      n: "next",
+      ...(audience !== null ? { readers: { mode: "private" as const, allow: audience } } : {}),
+    }),
   );
   record.n = filed.n ?? undefined;
   record.path = filed.path;
   await saveRecord(record);
-  const audience = board?.getAudience() ?? null;
-  if (audience !== null) {
-    await AccessApi.setReadersFor(filed.path, { mode: "private", allow: audience });
-  }
 }
 
-/** The board fixture at `boardPath`, when one is in the world. */
-async function boardAt(boardPath: string): Promise<JobBoard | null> {
+/**
+ * ⭐ A board's rules (paths D12): who may use it and what a posting pays.
+ * Read from the board when it stands in the world — else from its ROW, by
+ * path (finalize #4): a board nobody has loaded keeps its rules all the
+ * same, and is never read as open because it is not resident.
+ */
+interface BoardRules {
+  /** The board in a sentence: the live fixture, or a reference by its row's name. */
+  board: JobBoard | { stuffId: string; displayName: string };
+  /** The group whose members alone may use it, by path — null: anyone. */
+  audience: string | null;
+  /** What a posting here pays the board's holder. */
+  fee: Money;
+  /** The title the fee is paid to: over the place it stands in, else over its row's path. */
+  holder(): Promise<ParcelOwner | null>;
+}
+
+/** How far a board row's `extends:` chain is followed for its rules. */
+const BOARD_EXTENDS_DEPTH = 8;
+
+/** The rules of the board at `boardPath` (see {@link BoardRules}) — null when no board stands or is authored there. */
+async function boardRulesAt(boardPath: string): Promise<BoardRules | null> {
   if (boardPath === "") return null;
   const { default: JobBoardClass } = await import("../../thing/JobBoard");
   const found = StuffApi.findAllByTemplatePath(boardPath)[0] ?? null;
-  return found instanceof JobBoardClass ? found : null;
+  if (found instanceof JobBoardClass) {
+    return { board: found, audience: found.getAudience(), fee: found.getPostingFee(), holder: () => found.getHolder() };
+  }
+  // Not in the world: the row's authored rules, its `extends:` chain followed.
+  let row = await Template.findByPath(boardPath);
+  if (row === null) return null;
+  let audience: unknown;
+  let fee: unknown;
+  for (let depth = 0; row !== null && depth < BOARD_EXTENDS_DEPTH; depth++) {
+    const data = row.data ?? {};
+    audience ??= data.audience;
+    fee ??= data.postingFee;
+    if (typeof row.extends !== "string" || row.extends === "") break;
+    row = await Template.findByPath(row.extends);
+  }
+  const named = await TemplateApi.presentationOf(boardPath);
+  return {
+    board: { stuffId: "", displayName: named?.definite() ?? "the board" },
+    audience: typeof audience === "string" && audience.trim() !== "" ? audience.trim() : null,
+    fee: BankingApi.money(typeof fee === "number" && Number.isFinite(fee) && fee > 0 ? fee : 0),
+    holder: () => ParcelApi.ownerOf(boardPath),
+  };
+}
+
+/** May `person` see a board's gigs, post to it and claim from it? Nobody unnamed may use a board kept for a group. */
+async function mayUseBoard(rules: BoardRules | null, person: Stuff | null): Promise<boolean> {
+  if (rules === null || rules.audience === null) return true;
+  if (person === null) return false;
+  return GroupApi.isMember(person.getIdentityPath() ?? "", rules.audience);
+}
+
+/**
+ * The refusal a person who may not use the board is given: it is for the
+ * members of its group, named by the group's title — or by its path when
+ * no group stands there to have one.
+ */
+async function membersOnlyRefusal(rules: BoardRules): Promise<Refusal> {
+  const path = rules.audience ?? "";
+  const named = await GroupApi.nameOf(path);
+  const leaf = path.split("/").filter(Boolean).pop() ?? path;
+  return new Refusal("job-board-members-only", { board: rules.board, group: named === leaf ? path : named });
 }
 
 /**
@@ -294,8 +358,8 @@ async function boardAt(boardPath: string): Promise<JobBoard | null> {
  * account opens where your first money comes from*). A group, an office or
  * untitled ground keeps no account: null.
  */
-async function feePayeeOf(board: JobBoard, payerAccountId: string): Promise<string | null> {
-  const holder = await board.getHolder();
+async function feePayeeOf(rules: BoardRules, payerAccountId: string): Promise<string | null> {
+  const holder = await rules.holder();
   if (holder === null) return null;
   if (holder.kind === "player") return BankingApi.primaryAccountIdOf(holder.templatePath);
   if (holder.kind !== "organization") return null;
@@ -913,9 +977,9 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
 
   // ⭐ The board's rules (paths D12): a board kept for one group takes
   // postings from its members only, and a posting fee goes to its holder.
-  const board = await boardAt(spec.boardPath);
-  if (board !== null && !(await board.canUse(poster))) throw await board.useRefusal();
-  const fee = board?.getPostingFee() ?? BankingApi.money(0);
+  const board = await boardRulesAt(spec.boardPath);
+  if (board !== null && !(await mayUseBoard(board, poster))) throw await membersOnlyRefusal(board);
+  const fee = board?.fee ?? BankingApi.money(0);
 
   const issuer = await resolveIssuer(poster, spec.asBusiness === true);
   if (!issuer.ok) return { ok: false, reason: issuer.reason };
@@ -923,7 +987,7 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   let feePayee: string | null = null;
   if (board !== null && fee.minor > 0) {
     feePayee = await feePayeeOf(board, issuer.accountId);
-    if (feePayee === null) throw new Refusal("job-fee-no-payee", { board });
+    if (feePayee === null) throw new Refusal("job-fee-no-payee", { board: board.board });
   }
 
   const contractId = SecurityApi.uuid();
@@ -975,9 +1039,9 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   // ⭐ The posting fee, paid to the board's holder (paths D12) from the
   // account that funds the posting — through the contract's own escrow, the
   // one way this logic moves a poster's money (held, then released to the
-  // holder at once). After the bounty's stake is held, so a fee is never
-  // taken for a posting that did not go up; a fee the account cannot cover
-  // lets the stake go again and posts nothing.
+  // holder once the gig is written). After the bounty's stake is held, so a
+  // fee is never taken for a posting that did not go up; a fee the account
+  // cannot cover lets the stake go again and posts nothing.
   let feeTxId = "";
   if (feePayee !== null) {
     const held = await BankingApi.escrowHold(issuer.accountId, contractId, fee);
@@ -990,13 +1054,27 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
         );
       }
       await BankingApi.escrowClose(contractId);
-      throw new Refusal("job-fee-unpaid", { board: board!, fee: fee.render() });
+      throw new Refusal("job-fee-unpaid", { board: board!.board, fee: fee.render() });
     }
+  }
+
+  // ⭐ Nothing is paid until the gig exists (finalize #11): the fee waits in
+  // the contract's escrow while the row is written; a write that fails
+  // gives the fee — and a bounty's stake — back, and posts nothing.
+  try {
+    await saveRecord(record);
+  } catch (err) {
+    if (feePayee !== null) await BankingApi.escrowRevert(contractId, issuer.accountId, fee);
+    if (postTxId !== "") {
+      await BankingApi.escrowRevert(contractId, issuer.accountId, Money.of(spec.rewardMinor, BankingApi.compactCurrency()));
+    }
+    await BankingApi.escrowClose(contractId);
+    throw err;
+  }
+  if (feePayee !== null) {
     feeTxId = await BankingApi.escrowRelease(contractId, feePayee, fee);
     if (postTxId === "") await BankingApi.escrowClose(contractId);
   }
-
-  await saveRecord(record);
   await appendEvent(contractId, "posted", {
     actor: issuer.party.templatePath,
     txId: postTxId,
@@ -1027,8 +1105,8 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
     return { ok: false, reason: "you can't claim your own gig" };
   }
   // ⭐ A board kept for one group is claimed from by its members only (D12).
-  const board = await boardAt(record.boardPath);
-  if (board !== null && !(await board.canUse(claimer))) throw await board.useRefusal();
+  const board = await boardRulesAt(record.boardPath);
+  if (!(await mayUseBoard(board, claimer))) throw await membersOnlyRefusal(board!);
   // ⭐⭐ Claimed BEFORE the stake is held (D3): two claims of one open gig
   // flip it once — the second finds it claimed and is told so — and only
   // the claim that holds the gig escrows its reward.
@@ -1327,6 +1405,9 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
 
 async function openGigsOnImpl(boardPath: string): Promise<ContractRecord[]> {
   if (!active()) return [];
+  // ⭐ The board's rule, asked HERE for every reader (paths D12, finalize
+  // #4): a board kept for one group lists nothing to anybody else.
+  if (!(await mayUseBoard(await boardRulesAt(boardPath), actor()))) return [];
   return liveAfterExpiry(await ContractRecord.findLiveByBoard(boardPath));
 }
 
@@ -1338,11 +1419,15 @@ async function openGigsFromImpl(
   // ⭐ Read across boards, so each board's rule is asked here (paths D12):
   // a gig on a board kept for one group is never shown to anybody else.
   const asker = actor();
+  const usable = new Map<string, boolean>();
   const out: ContractRecord[] = [];
   for (const record of live) {
-    const board = await boardAt(record.boardPath);
-    const open = board === null || board.getAudience() === null;
-    if (open || (asker !== null && board !== null && (await board.canUse(asker)))) out.push(record);
+    let may = usable.get(record.boardPath);
+    if (may === undefined) {
+      may = await mayUseBoard(await boardRulesAt(record.boardPath), asker);
+      usable.set(record.boardPath, may);
+    }
+    if (may) out.push(record);
   }
   return out;
 }

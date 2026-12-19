@@ -22,7 +22,8 @@
  *   whoever holds the title over the place it stands in (owner ruling — *a
  *   thing in a place is governed by that place's title, as a door is*).
  *
- * Who sets them is whoever holds the pen over the row.
+ * Who sets them is whoever holds the pen over the row (the setters admit
+ * only the clone pipeline that carries a row's edit to the board).
  *
  * The travel half of the surface (`job fulfill`, the diegetic handoff at
  * the destination) binds no board — the drop is wherever you stand.
@@ -34,12 +35,26 @@ import { GroupApi } from "../../api/group";
 import { ParcelApi } from "../../api/parcel";
 import { BankingApi, type Money } from "../../api/banking";
 import { Refusal } from "../../lib/errors";
+import { CallSecurity } from "../../lib/security/decorators";
+import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
 import type { CommandContributions } from "../../api/command";
 import type { FieldMeta } from "../../lib/mixin";
 import type { Stuff } from "../../lib/stuff/Stuff";
 import type { ParcelOwner } from "../../lib/parcel/ParcelRecord";
 
 const JobBoardBase = Thing;
+
+/**
+ * ⭐ Who sets a board's rules (finalize #10): the pen over its ROW — an
+ * edit to the row reaches the live board through the clone pipeline, so
+ * the writer here is the `TemplateApplier` (a fresh clone, a row's go-live,
+ * a restore), and the harness's `stage`. Never another object's call.
+ */
+const RuleWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/platform/idea/TemplateApplier", { includeSubclasses: true }),
+  SecurityPolicies.FromTemplate("/platform/idea/TemplateApplier"),
+  SecurityPolicies.FromModule("/platform/idea/api/TestHarnessLogic#TestHarnessLogic"),
+);
 
 export default class JobBoard extends JobBoardBase {
   // Mounted where the gigs are read (thing-rows D10): nobody walks off with it.
@@ -66,6 +81,7 @@ export default class JobBoard extends JobBoardBase {
     return this.audience;
   }
 
+  @CallSecurity(RuleWriters)
   public setAudience(v: string | null): void {
     this.audience = typeof v === "string" && v.trim() !== "" ? v.trim() : null;
   }
@@ -75,6 +91,7 @@ export default class JobBoard extends JobBoardBase {
     return BankingApi.money(this.postingFee);
   }
 
+  @CallSecurity(RuleWriters)
   public setPostingFee(v: number | null): void {
     this.postingFee = typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0;
   }

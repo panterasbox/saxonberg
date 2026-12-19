@@ -184,6 +184,32 @@ describe("Demo sales tax", () => {
     }
   });
 
+  it("⭐ finalize #12: a sale reads its tax rate once — a rate changed mid-sale cannot split one sale between two rates", async () => {
+    await seedTax("0.08");
+    const { barAcct } = await barWith(1000);
+    const patron = await patronWith(1000);
+    const MARKET = "/address/market-street";
+    const venue = avatar("/test/venue/till-once");
+    vi.spyOn(AddressApi, "resolveLocalityFor").mockImplementation(
+      async (at) => (at === venue ? ({ getTemplatePath: () => MARKET } as unknown as Locality) : null) as never,
+    );
+    vi.spyOn(AddressApi, "localityOwnTreasuryAccountId").mockResolvedValue(null as never);
+    let rateReads = 0;
+    vi.spyOn(AppApi, "settingAt").mockImplementation(async (key: string) => {
+      if (key !== "banking.salesTaxRate") return "0";
+      rateReads += 1;
+      // Each read answers a different rate: two reads would disagree.
+      return rateReads === 1 ? "0.05" : "0.5";
+    });
+    try {
+      await asOwner(patron, () => BankingApi.settle({ ...saleOf(100, barAcct), taxAt: venue }, { kind: "any" }));
+      expect(rateReads).toBe(1);
+      expect((await asSystem(() => BankingApi.profitAndLoss(barAcct))).lines.tax).toBe(-5);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it("is inert when no rate is configured (no tax leg)", async () => {
     const { barAcct } = await barWith(1000);
     const patron = await patronWith(1000);
