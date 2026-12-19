@@ -52,12 +52,19 @@ export class MediaStore {
   /**
    * The store this env configures — `MEDIA_BUCKET_URL` and all three
    * `MEDIA_AWS_*` credentials set — or null.
+   *
+   * ⚠⚠ The credentials are kept in this store's `#` slot only: the access
+   * key id and the secret are **deleted from the env** as they are read
+   * (set or not, complete or not), like `IMAGE_PROVIDER_KEY`, so no game
+   * code — an `eval`, a script — can read them.
    */
   static fromEnv(env: NodeJS.ProcessEnv = process.env): MediaStore | null {
     const url = env.MEDIA_BUCKET_URL;
     const region = env.MEDIA_AWS_REGION;
     const accessKeyId = env.MEDIA_AWS_ACCESS_KEY_ID;
     const secretAccessKey = env.MEDIA_AWS_SECRET_ACCESS_KEY;
+    delete env.MEDIA_AWS_ACCESS_KEY_ID;
+    delete env.MEDIA_AWS_SECRET_ACCESS_KEY;
     if (!url || !region || !accessKeyId || !secretAccessKey) return null;
     return new MediaStore({ url, aws: { region, accessKeyId, secretAccessKey } });
   }

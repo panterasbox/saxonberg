@@ -11,7 +11,9 @@
  * ({@link placeholderSvg}) — and keeps its images to itself.
  *
  * ⚠⚠ The key is kept in a `#` slot and **deleted from `process.env`** at
- * configure, so no game code — an `eval`, a script — can read it.
+ * configure, so no game code — an `eval`, a script — can read it; the media
+ * store's access key id and secret likewise (`MediaStore.fromEnv`, read
+ * here, keeps them in its own `#` slot).
  * `OPENAI_API_KEY` is never read: a dev box with the old key in its `.env`
  * stays placeholder.
  *

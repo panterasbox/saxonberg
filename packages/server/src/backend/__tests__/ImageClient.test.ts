@@ -79,6 +79,18 @@ describe('⭐ real or placeholder, decided once (D7)', () => {
     expect(client.keyFor('abc-1')).toBe('illustration/abc-1.png');
   });
 
+  it('⚠⚠ the media credentials leave the environment too — and the box is still real', () => {
+    const env = realEnv(dir);
+    const client = ImageClient.configure(env);
+    expect(env.MEDIA_AWS_ACCESS_KEY_ID).toBeUndefined();
+    expect(env.MEDIA_AWS_SECRET_ACCESS_KEY).toBeUndefined();
+    expect(client.isPlaceholder()).toBe(false);
+    // An incomplete set is still taken out, and configures no store.
+    const partial: NodeJS.ProcessEnv = { MEDIA_BUCKET_URL: 's3://b', MEDIA_AWS_SECRET_ACCESS_KEY: 'secret' };
+    expect(MediaStore.fromEnv(partial)).toBeNull();
+    expect(partial.MEDIA_AWS_SECRET_ACCESS_KEY).toBeUndefined();
+  });
+
   it('the placeholder refuses a prompt naming what it is told to (D9 staging)', async () => {
     const client = ImageClient.configure({ IMAGE_PLACEHOLDER_REFUSES: 'John James Audubon|Thomas Kinkade' });
     expect(await client.generate(REQ)).toEqual({ ok: false, refused: true, failure: 'the provider refused it' });
