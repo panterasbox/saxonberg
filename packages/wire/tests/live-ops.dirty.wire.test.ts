@@ -282,7 +282,8 @@ suite('live ops — W2: the boot repairs', () => {
     }
     await restartWorld();
     const w = await standIn(HALL, 'lo-w2d', { wizard: true, committees: [TESTBED] });
-    expectOk(await w.cmd('testharness archive-night'));
+    // The night dumps and seals the whole database: minutes on a loaded box, not the 30 s default.
+    expectOk(await w.cmd('testharness archive-night', { timeoutMs: 300_000 }));
     const nightly = archiveCopies().box.filter((n) => !n.endsWith('-hand.age'));
     expect(nightly).toHaveLength(1);
     const handBefore = archiveCopies().box.filter((n) => n.endsWith('-hand.age'));
@@ -446,7 +447,8 @@ suite('live ops — W3: the reboot', () => {
     expectOk(await PM.cmd('reboot in 1m'));
     // In the last minute a long act warns it will stop — and still starts.
     await longAct(A);
-    expect(notices(A).join(' | ')).toMatch(/The world reboots in \d+ seconds?; this will stop when it does\./);
+    // The warning is worded by its row after the act starts, so it may land just after the answer.
+    expect(await told(A, /The world reboots in \d+ seconds?; this will stop when it does\./, 15_000)).toBeTruthy();
 
     const before = await worldClockNow();
     const beforeAt = Date.now();
