@@ -70,7 +70,6 @@ describe('a pen row', () => {
     expect(() => catalogue().parse({ ...ROW, defaultFor: [{ under: 'world' }] }, at)).toThrow(/absolute path/);
     expect(() => catalogue().parse({ ...ROW, defaultFor: [{ under: '/w', kind: 'room' }] }, at)).toThrow(/kind 'room'/);
     expect(() => catalogue().parse({ ...ROW, defaultFor: [{ under: '/w', pen: 'x' }] }, at)).toThrow(/unknown pen/);
-    expect(() => catalogue().parse({ ...ROW, retired: true }, at)).toThrow(/retired pen is the default for nothing/);
     expect(() => catalogue().parse(ROW, '/x/pens/Not A Slug')).toThrow(/not a slug/);
   });
 
@@ -112,7 +111,6 @@ describe('the default pen (D10)', () => {
       name: 'the Deco portrait set',
       defaultFor: [{ under: '/stuff/idea/species/homo' }],
     });
-    keep('/stuff/pens/watercolor', { ...ROW, name: 'storybook watercolor', retired: true, defaultFor: [] });
   };
 
   it('the longest under wins', () => {
@@ -142,11 +140,10 @@ describe('the default pen (D10)', () => {
     expect(catalogue().defaultFor('/world/testbed/lounge/agent/dave', 'agent')?.statement).toBe('The bar in its own hand.');
   });
 
-  it('a retired pen is listed, last, and is nobody\'s default', () => {
+  it('the plain pen is listed first, then the places\' pens, then the kinds\'', () => {
     stand();
     const keys = catalogue().pens().map((p) => p.getKey());
     expect(keys[0]).toBe('plain');
-    expect(keys[keys.length - 1]).toBe('watercolor');
     expect(keys.indexOf('engraving')).toBeLessThan(keys.indexOf('audubon'));
   });
 

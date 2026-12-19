@@ -97,8 +97,7 @@ export class IllustrationApi {
   ];
 
   /**
-   * Every pen, retired ones included, in the order `illustrate pens` lists
-   * them — public, like the label. Async so the call gate stands this Api's needs on a first call
+   * Every pen, in the order `illustrate pens` lists them — public, like the label. Async so the call gate stands this Api's needs on a first call
    * even when nothing imported the Api before the boot stood the rest.
    */
   static async pens(): Promise<readonly Pen[]> {

@@ -38,7 +38,7 @@ export const WS_URL = resolveWsUrl();
 
 /**
  * Base URL for content media (illustrations). Content carries only a
- * bucket-relative key (e.g. `location/duncan-hall-lobby.png`); the client
+ * bucket-relative key (e.g. `location/bar.png`); the client
  * owns the base, so the bucket/CDN can move without touching content or
  * the server. Overridable with `VITE_MEDIA_BASE_URL`.
  */

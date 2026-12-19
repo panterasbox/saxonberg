@@ -75,7 +75,6 @@ export interface PenFields {
   quality: string;
   statement: string | null;
   draws: string;
-  retired: boolean;
   defaultFor: readonly PenDefault[];
 }
 
@@ -157,11 +156,6 @@ export class Pen {
     return this._f.draws;
   }
 
-  /** A retired pen keeps its history and draws nothing new. */
-  isRetired(): boolean {
-    return this._f.retired;
-  }
-
   getDefaults(): readonly PenDefault[] {
     return this._f.defaultFor;
   }
@@ -181,11 +175,9 @@ export class Pen {
   /**
    * ⭐ How well this pen is the default for a subject at `path` of `kind`
    * (plan D10) — its best entry whose `under` is a segment-wise prefix of
-   * the path and whose kind is absent or the subject's; null when none is,
-   * or the pen is retired.
+   * the path and whose kind is absent or the subject's; null when none is.
    */
   matchFor(path: string, kind: StuffKind | null): PenMatch | null {
-    if (this._f.retired) return null;
     const subject = segmentsOf(path);
     let best: PenMatch | null = null;
     for (const entry of this._f.defaultFor) {

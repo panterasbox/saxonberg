@@ -427,7 +427,6 @@ export class IllustrationLogic extends ApiLogic {
       if (opts.pen !== undefined) {
         pen = this.catalogue().byKey(opts.pen.trim().toLowerCase());
         if (!pen) return { ok: false, reason: 'no-such-pen', facts: { name: opts.pen.trim() } };
-        if (pen.isRetired()) return { ok: false, reason: 'pen-retired', facts: { name: pen.getName() } };
       } else {
         const chosen = this.catalogue().defaultFor(path, self.stuffKind());
         if (!chosen) return { ok: false, reason: 'no-such-pen', facts: { name: 'plain' } };
@@ -882,7 +881,6 @@ export class IllustrationLogic extends ApiLogic {
     if (!(await CompactApi.holdsOffice(actor, PRIME_MINISTER))) return null;
     const pens = this.catalogue()
       .pens()
-      .filter((p) => !p.isRetired())
       .map((p) => ({ key: p.getKey(), name: p.getName() }));
     const chosen = this.catalogue().defaultFor(path, live ? live.stuffKind() : null);
     return { pens, pen: chosen?.pen.getKey() ?? null };

@@ -47,13 +47,12 @@ afterEach(() => images().forget());
 describe('the shipped images', () => {
   it('every one parses, and each depicted subject has one image hung', () => {
     const files = shipped();
-    expect(files.length).toBe(18);
+    expect(files.length).toBe(17);
     for (const { file, path } of files) {
       images().remember(path, images().parse(parse(readFileSync(file, 'utf8')) as Record<string, unknown>, path));
     }
     expect(IllustrationApi.hungKey('/world/lounge/place/bar')).toBe('location/bar.png');
     expect(IllustrationApi.hungKey('/stuff/idea/species/lambret')).toBe('species/lambret.png');
     expect(IllustrationApi.lineOf('species/sapiens.png')?.line).toBe('school of Art Deco · gpt-image-2.6, 2026');
-    expect(IllustrationApi.lineOf('location/duncan-hall-lobby.png')?.line).toBe("school of children's storybook watercolor · gpt-image-1, 2026");
   });
 });

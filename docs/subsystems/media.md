@@ -31,7 +31,7 @@ getIllustration(): string | null   // IllustrationApi.hungKey(this.getTemplatePa
 node is the **latest hanging** among the documents that depict it. The
 read is synchronous — the image catalogue is `IllustrationApi`'s need,
 stood at boot — and one map lookup. The value is a **bucket-relative
-key** (`location/duncan-hall-lobby.png`), never a URL. `Species`
+key** (`location/bar.png`), never a URL. `Species`
 composes `Visible`, so a *kind* answers its plate the same way an
 instance does (the char-gen race picker reads
 `species.getIllustration()`). The authored `illustration:` row key is
@@ -141,16 +141,18 @@ one subject and its **label** (image-provenance-slate § 3): `title`,
 as sent, `at`, and `hangings` (append-only — a `ledger: { grows }`
 field). Served whole by `IllustrationCatalogue` (`lib/media/Illustration.ts`
 is the value). A pack ships one under any `illustrations/` directory — the
-fourteen species plates, the lambret, the bar, the lounge and the Duncan
-Hall lobby ship this way; the engine files a commissioned one at
+fourteen species plates, the lambret, the bar and the lounge ship this
+way; the engine files a commissioned one at
 `/platform/illustrations/<id>` through `DocumentApi.fileIllustration`
 (`filed: illustration`). It replaces the retired `MediaAsset` /
 `media_assets` collection (document-store.md's audit verdict).
 
 `illustrate <thing>` prints a subject's label; `illustrate --set <path>`
-lists every subject under a path, captioned. The archived sets (the June
-watercolors other than the lobby, the 2026-12-11 Deco set) were dropped,
-not labelled (owner, 2026-12-17).
+lists every subject under a path, captioned. Nothing retired is kept:
+the June watercolors (the Duncan Hall lobby's included), the 2026-12-11
+Deco set and the watercolor pen were deleted, not labelled (owner,
+2026-12-17/18). A pen has no retired state — a pen nobody uses is
+deleted.
 
 ## Generation: model-driven
 

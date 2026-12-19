@@ -1,7 +1,7 @@
 # Images in the engine — requirements
 
 **Kind:** feature
-**Leads from:** kernel (first consumers in this build: the plain pen and the seven content pens, the labels of every image already shown, and
+**Leads from:** kernel (first consumers in this build: the plain pen and the six content pens, the labels of every image already shown, and
 **Pilot**, the bar's lambret, as the first individual drawn from his species plate)
 
 **Scope estimate:** about 6 waves · 16 blocking-drive steps + a browser walk · packs: platform (the plain pen),
@@ -80,7 +80,9 @@ pen or a second species needs no code.
 - **The bar and the lounge** — their live images get labels (the dim bar; the warm lounge).
 - ~~**The archived sets** (the storybook watercolors, the 2026-12-11 Deco set) — labelled, retired.~~ **Dropped (owner,
   2026-12-17):** *"I actually just want to delete all that old shit I dont even really care about archiving them."* No
-  document, key or history line for either set; the watercolor pen row stays as the transcript has it.
+  document, key or history line for either set, and **no watercolor pen** — retired things are deleted, not kept (owner,
+  12-18: *"get rid of the watercolor pen and anything else you left laying around"*). The Duncan Hall lobby's June
+  watercolor goes with it.
 - **The offline tool and the scratch scripts** — retired.
 
 ## The surface
@@ -154,7 +156,6 @@ Images — the state's budget line
   Beaux-Arts             school of Beaux-Arts architectural rendering  Saxonberg
   Audubon                after John James Audubon                    animal species
   the Encyclopédie       after the Encyclopédie                      kinds of things
-  storybook watercolor   school of children's storybook watercolor   retired
 ```
 
 Refusals and empty cases:
@@ -216,8 +217,6 @@ The barstool has no image, and nothing it comes from has one.
 Draft 3 of Pilot is still being drawn.
 > illustrate approve pilot 2
 Draft 2 of Pilot failed; there is nothing to hang.
-> illustrate commission the bar --pen watercolor
-The storybook watercolor pen is retired. illustrate pens lists the pens in use.
 
 > token issue laptop --scope illustrate               (not the PM)
 Only the Prime Minister's seat may issue the illustrate scope.
@@ -254,7 +253,6 @@ This token cannot commission images: it lacks the illustrate scope.
   | the peoples' portraits (char-gen) | Art Deco (poster), the approved set | school of Art Deco |
   | animal species | Audubon | after John James Audubon |
   | kinds of things | the Encyclopédie | after the Encyclopédie |
-  | the archived storybook set | storybook watercolor (retired) | school of children's storybook watercolor |
 
 - **Drafts per commission**: 1 (up to 4).
 - **A box without the media credentials** (every dev box, every test world) draws **placeholder drafts** — a labelled
@@ -301,7 +299,7 @@ None. The law pack says nothing of images; commissioning is executive spending, 
 | example | the story it tells | lens |
 |---|---|---|
 | **The plain pen** — the engine's default | a game with no opinions still draws its world, plainly | 2, 5 |
-| **Seven content pens** — two Deco (the lounge and bar), Beaux-Arts (Saxonberg), the Deco portrait set, Audubon, the Encyclopédie, the retired watercolor | every pen is a place's or a kind's choice, with a reason; the retired one keeps its history | 4, 2 |
+| **Six content pens** — two Deco (the lounge and bar), Beaux-Arts (Saxonberg), the Deco portrait set, Audubon, the Encyclopédie | every pen is a place's or a kind's choice, with a reason | 4, 2 |
 | **Labels for every image shown today** (the 14 species plates, the bar, the lounge) — the archived sets dropped (owner, 12-17) | the label is on everything from the first day | 1, 5 |
 | **Pilot, drawn from the lambret plate** (in the walk, with the real provider) | a kind is the reference for its individuals; the label records the chain | 1 |
 
@@ -372,7 +370,7 @@ pen and date, a subject with no image shown as its chip; clicking one opens its 
 
 All on a box with placeholder drafts. Pace `instant` unless noted.
 
-1. `illustrate pens` lists the plain pen and the seven content pens, each with its grade and what it draws. *player*
+1. `illustrate pens` lists the plain pen and the six content pens, each with its grade and what it draws. *player*
 2. In Dave's Bar, a new player types `illustrate the bar`: the label — title, *school of Art Deco*, medium, commissioner,
    statement, recipe, history, exhibited at. *player*
 3. The same player types `illustrate commission the bar`: *"Only the Prime Minister commissions images until beta."*

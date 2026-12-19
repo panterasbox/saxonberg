@@ -1979,7 +1979,7 @@ export type ProseSegment = LookSegment & { shape: 'prose' | 'state' };
 
 /**
  * ⭐ An illustration on the wire (species D18; image-provenance-slate § 9):
- * the bucket-relative media `key` (e.g. `location/duncan-hall-lobby.png`;
+ * the bucket-relative media `key` (e.g. `location/bar.png`;
  * the client prepends its media base URL) and the path of the node it
  * `depicts` — the one whose own `illustration` holds the key. Never the key
  * alone.

@@ -228,7 +228,7 @@ afterAll(async () => {
 /* ───────────────────────── 1–3: anyone reads ───────────────────────── */
 
 suite('1–3 · the pens, a label, a refusal', () => {
-  it('1 · `illustrate pens` lists the plain pen and the seven content pens, each with its grade and what it draws [player]', async () => {
+  it('1 · `illustrate pens` lists the plain pen and the six content pens, each with its grade and what it draws [player]', async () => {
     const said = await read(player, breaks('1') ? 'illustrate pen' : 'illustrate pens');
     note(`1: illustrate pens →\n${said.join('\n')}`);
     const expected: Array<[string, string, string]> = [
@@ -239,7 +239,6 @@ suite('1–3 · the pens, a label, a refusal', () => {
       ['Beaux-Arts', 'school of Beaux-Arts architectural rendering', 'Saxonberg'],
       ['Audubon', 'after John James Audubon', 'animal species'],
       ['the Encyclopédie', 'after the Encyclopédie', 'kinds of things'],
-      ['storybook watercolor', "school of children's storybook watercolor", 'retired'],
     ];
     expect(said).toHaveLength(expected.length);
     for (const [name, grade, draws] of expected) {

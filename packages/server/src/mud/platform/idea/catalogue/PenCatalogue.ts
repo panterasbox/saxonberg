@@ -78,11 +78,8 @@ export default class PenCatalogue extends DocumentCatalogue<Pen> {
       const s = sizes![shape];
       if (typeof s !== 'string' || !SIZE.test(s)) bad(`sizes.${shape} must be <width>x<height>`);
     }
-    const retired = data.retired ?? false;
-    if (typeof retired !== 'boolean') bad('retired must be true or false');
     const defaults = data.defaultFor ?? [];
     if (!Array.isArray(defaults)) bad('defaultFor must list { under, kind?, statement? }');
-    if (retired && (defaults as unknown[]).length > 0) bad('a retired pen is the default for nothing');
     return new Pen(key, path, {
       name,
       grade,
@@ -95,7 +92,6 @@ export default class PenCatalogue extends DocumentCatalogue<Pen> {
       quality: text('quality', true)!,
       statement: text('statement', false),
       draws: text('draws', true)!,
-      retired: retired as boolean,
       defaultFor: (defaults as unknown[]).map((d, i) => this.parseDefault(d, `${path} defaultFor[${i}]`)),
     });
   }
@@ -149,14 +145,13 @@ export default class PenCatalogue extends DocumentCatalogue<Pen> {
   }
 
   /**
-   * Every pen, retired ones included, in the order `illustrate pens` lists
-   * them: the engine's floor (`under: /`) first, then the places' pens
-   * (a default under `/world`), then the kinds', each by the path it is
-   * first the default for; the retired last. Ties by key.
+   * Every pen, in the order `illustrate pens` lists them: the engine's
+   * floor (`under: /`) first, then the places' pens (a default under
+   * `/world`), then the kinds', each by the path it is first the default
+   * for. Ties by key.
    */
   public pens(): Pen[] {
     const rank = (p: Pen): number => {
-      if (p.isRetired()) return 3;
       const first = p.getDefaults()[0]?.under ?? '';
       if (first === '/') return 0;
       return first === '/world' || first.startsWith('/world/') ? 1 : 2;

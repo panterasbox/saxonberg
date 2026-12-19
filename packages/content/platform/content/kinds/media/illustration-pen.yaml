@@ -42,7 +42,5 @@ fields:
   statement: { type: string }
   # What it draws, as `illustrate pens` lists it.
   draws: { type: string, required: true }
-  # A retired pen keeps its history and draws nothing new.
-  retired: { type: boolean }
   # [{ under: <path>, kind?: location | agent | thing | idea, statement? }]
   defaultFor: { type: list }

@@ -30,7 +30,6 @@ const SHIPPED: Array<[file: string, path: string]> = [
   ['species-and-names/content/stuff/pens/audubon.yaml', '/stuff/pens/audubon'],
   ['species-and-names/content/stuff/pens/portrait.yaml', '/stuff/pens/portrait'],
   ['generic-objects/content/generic-objects/pens/encyclopedie.yaml', '/generic-objects/pens/encyclopedie'],
-  ['base-library/content/stuff/pens/watercolor.yaml', '/stuff/pens/watercolor'],
 ];
 
 const catalogue = (): PenCatalogue =>
@@ -73,7 +72,7 @@ async function run(): Promise<string[]> {
 }
 
 describe('illustrate pens', () => {
-  it('lists the plain pen and the seven content pens, in the transcript\'s order and words', async () => {
+  it('lists the plain pen and the six content pens, in the transcript\'s order and words', async () => {
     const lines = (await run()).map((l) => l.trim().split(/\s{2,}/));
     expect(lines).toEqual([
       ['plain', 'original', 'everything, unless its content names a pen'],
@@ -83,7 +82,6 @@ describe('illustrate pens', () => {
       ['Audubon', 'after John James Audubon', 'animal species'],
       ['the Deco portrait set', 'school of Art Deco', "the peoples' portraits"],
       ['the Encyclopédie', 'after the Encyclopédie', 'kinds of things'],
-      ['storybook watercolor', "school of children's storybook watercolor", 'retired'],
     ]);
   });
 

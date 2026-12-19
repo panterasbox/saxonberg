@@ -89,7 +89,6 @@ const PENS: Record<string, Record<string, unknown>> = {
     draws: 'animal species',
     defaultFor: [{ under: '/test/species' }],
   }),
-  watercolor: PEN({ name: 'storybook watercolor', grade: 'school of', author: "children's storybook watercolor", style: 'Watercolor.', draws: 'retired', retired: true, defaultFor: [] }),
 };
 
 const PLATE = {
@@ -214,15 +213,10 @@ describe('⭐ who may (D16) — asked at the act, never in the controller', () =
 });
 
 describe('the commission (D6, D10, D11)', () => {
-  it('refuses more than four, fewer than one, an unknown pen and a retired one', async () => {
+  it('refuses more than four, fewer than one and an unknown pen', async () => {
     expect(await commission(STOOL, { count: 6 })).toEqual({ ok: false, reason: 'too-many-drafts' });
     expect(await commission(STOOL, { count: 0 })).toEqual({ ok: false, reason: 'too-few-drafts' });
     expect(await commission(STOOL, { pen: 'kinkade' })).toEqual({ ok: false, reason: 'no-such-pen', facts: { name: 'kinkade' } });
-    expect(await commission(STOOL, { pen: 'watercolor' })).toEqual({
-      ok: false,
-      reason: 'pen-retired',
-      facts: { name: 'storybook watercolor' },
-    });
   });
 
   it('files the drafts at once, draws them on placeholders, and tells the commissioner', async () => {
