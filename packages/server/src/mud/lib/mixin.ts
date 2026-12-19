@@ -471,8 +471,6 @@ export const Mixins = {
   // ⭐ The twelfth: what of a node of the living tree a sense can read —
   // composed by the species base and `Clade` (species W5, plan N5).
   FieldMarked: 'FieldMarkedMixin',
-  // ⭐ An individual with a portrait of its own — its marks, what its
-  // picture is drawn from (images W2): Cast and KeptAnimal.
   Vitals: 'VitalsMixin',
   // Dirt by kind on the layer an act reached — garments, bodies (per
   // part), floors, panes, pots. No clock: only an act soils (cleanliness).

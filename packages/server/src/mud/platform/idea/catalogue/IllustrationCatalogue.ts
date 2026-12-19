@@ -93,7 +93,7 @@ export default class IllustrationCatalogue extends DocumentCatalogue<Illustratio
       bad('recipe must be a map of parts');
     }
     const hangings = data.hangings ?? [];
-    if (!Array.isArray(hangings)) bad('hangings must list { at, by }');
+    if (!Array.isArray(hangings)) bad('hangings must list { at }');
     // ⭐ An image made before the engine drew any (the lambret plate): the
     // day before which it was made, outside the engine — a day, never a guess.
     const outside = data.madeOutsideBefore instanceof Date ? data.madeOutsideBefore.toISOString().slice(0, 10) : data.madeOutsideBefore;

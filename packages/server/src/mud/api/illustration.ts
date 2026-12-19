@@ -9,8 +9,7 @@
  * files), both read whole at boot as this Api's needs, because the list,
  * the default pen and what hangs on a subject are synchronous reads —
  * `Visible.getIllustration()` asks {@link IllustrationApi.hungKey} for every
- * projected thing. The commission and the spend line join it in later
- * waves.
+ * projected thing — and the commission, the approval and the spend line.
  *
  * A thin, gated forwarding shell over `IllustrationLogic`
  * (`/platform/idea/api/illustration`), the hot-reload boundary.
@@ -132,8 +131,8 @@ export class IllustrationApi {
   }
 
   /**
-   * ⭐ The label (slate § 3) of the subject at `path` — a row's path, which
-   * is also every live instance's: with an image hung, title · attribution ·
+   * ⭐ The label (slate § 3) of the subject at `path` — a row's path (which
+   * is also every live instance's) or a character's identity path: with an image hung, title · attribution ·
    * medium · commissioner · statement · recipe · history · exhibited at;
    * with none, what it is shown as. Public, like every label.
    */

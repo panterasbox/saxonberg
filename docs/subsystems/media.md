@@ -136,7 +136,7 @@ breaks the no-crop rule.
 one subject and its **label** (image-provenance-slate § 3): `title`,
 `key`, `depicts`, `draft` (its number on the subject), `status`, the
 `pen` and its `grade`/`author` as drawn, `model`/`size`/`quality`,
-`costUsd`, the `commissioner` (words beside an identity path), the
+`costUsd`, the `commissioner` (caption words only — `{ name, office? }`; who did it is the authorship ledger's), the
 `statement`, the `recipe` (`ImageRecipe`), `recipeParent`, the `prompt`
 as sent, `at`, and `hangings` (append-only — a `ledger: { grows }`
 field). Served whole by `IllustrationCatalogue` (`lib/media/Illustration.ts`
