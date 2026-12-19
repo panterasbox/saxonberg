@@ -3,7 +3,6 @@
 # Quick, comfortable, fond of a good meal and a warm hole.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/parvus.png
   binomial: Homo parvus
   commonNames: ["halfling"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`

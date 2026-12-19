@@ -103,6 +103,19 @@ export class Prose {
   }
 
   /**
+   * What a refused `illustrate` call says (images D15). An act the game
+   * refused in its own words — the seat, the scope, a draft still being
+   * drawn — arrives as the reason row words it, a whole line, and is said
+   * as it came; a door's fragment (a revoked token, `read` missing) takes
+   * *Refused:* like any other tool's.
+   */
+  static illustrateError(status: number, body: RestErrorBody): string {
+    const own = body.reason !== undefined && Prose.WORDS[body.reason] === undefined;
+    if (status === 403 && own && body.message !== undefined) return body.message;
+    return Prose.restError('read', status, body);
+  }
+
+  /**
    * A write that landed. Content and documents are live once saved (a row's
    * clones re-hydrate, a document is read where it is used); code is live
    * only when its module reloaded — a reload that failed says what broke.

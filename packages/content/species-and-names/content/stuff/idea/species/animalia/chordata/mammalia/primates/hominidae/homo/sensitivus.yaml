@@ -6,7 +6,6 @@
 # content pass will rename/replace it.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/sensitivus.png
   binomial: Homo sensitivus
   commonNames: ["sensitive", "attuned-born"]
   # ── Size (species W2): an ordinary build, a little slighter than the

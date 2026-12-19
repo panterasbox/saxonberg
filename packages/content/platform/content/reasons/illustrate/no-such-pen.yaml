@@ -1,0 +1,5 @@
+# `illustrate commission … --pen <name>` naming no pen.
+facts:
+  name: text
+says: "There is no pen called {{ name }}. illustrate pens lists them."
+topic: shell.error

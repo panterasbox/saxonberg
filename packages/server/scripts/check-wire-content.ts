@@ -156,7 +156,13 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 138 (paths soak drive, 2026-12-18; test-only, auto-approved): paths.soak.dirty
 // runs its three span steps at the Moderators' Guild's hall and members' board —
 // live saxonberg content, the guild being what the steps are about.
-export const WIRE_CONTENT_CEILING = 138;
+// images W5 (2026-12-18): +1, test-only — `images.dirty` reads the bar's shipped label and draws Pilot (the
+// bar's own animal) in the bar's own pen: the reference venue's images are the build's subject, and the
+// scaffold has no illustrated place of its own.
+// → 139 (master merge, images !903, 2026-12-19; test-only, auto-approved on both sides):
+// this branch's 138 plus images.dirty, the one drive master's 137 counted that this
+// branch did not have — measured.
+export const WIRE_CONTENT_CEILING = 139;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

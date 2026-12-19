@@ -1,7 +1,7 @@
 /**
  * WikiPage — one article's **current state**. The row IS the page.
  *
- * A `Document` (the `ParcelRecord` / `MediaAsset` precedent), not a
+ * A `Document` (the `ParcelRecord` precedent), not a
  * `Stuff`: an article is persisted state that is read and dropped, with
  * no lifecycle, no containment and no place in the world. It is also
  * never named by a template's `class:`, so the lib/obj taxonomy leaves

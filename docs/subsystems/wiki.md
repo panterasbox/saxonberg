@@ -1009,8 +1009,8 @@ anything the reveal model has to respect?*
 Three shared substrates the wiki depends on and does not own:
 
 - **Media ingest** — `<image key>` references an existing asset; there
-  is no upload path. Three producers want one bucket (wiki, CMS,
-  `illustrate.ts`), the route and S3 credentials belong in the backend
+  is no upload path. Three producers want one bucket (wiki, CMS, the
+  image commission — `backend/MediaStore`, images !903), the route and S3 credentials belong in the backend
   tier, and building ingest here would make the wiki the second of three
   and the one recording provenance differently. Criteria 41/42 belong
   with it.

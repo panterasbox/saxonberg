@@ -105,7 +105,6 @@ describe('StudioLogic.describeClass — multi-mixin join', () => {
       'alternateNames',
       'shortDescription',
       'longDescription',
-      'illustration',
       'details',
     ]) {
       const d = byName.get(field);

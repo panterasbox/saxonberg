@@ -240,7 +240,8 @@ export abstract class DocumentCatalogue<T> extends Idea implements ServesDocumen
     else for (const p of paths) m.known.delete(p);
   }
 
-  private keep(doc: StoredDocument): T {
+  /** Parse and keep a document read from the store (at once when already read). */
+  protected keep(doc: StoredDocument): T {
     const path = doc.getPath();
     const m = this.memory();
     return m.known.has(path) ? (m.known.get(path) as T) : this.remember(path, this.parse(doc.getData(), path));

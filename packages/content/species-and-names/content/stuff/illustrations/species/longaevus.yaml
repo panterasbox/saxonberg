@@ -1,0 +1,36 @@
+# The elf plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: elf
+key: species/longaevus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult elf
+    description: A tall, slender figure of unhurried grace, fine-featured and fair-skinned,
+      with large keen eyes that seem to weigh the room and a stillness that reads
+      as much older than it looks.
+    size: About 1.8 m tall.
+  marks:
+  - 'clothing: a fine pale-sage knit turtleneck; light faded-wash jeans; white canvas
+    low-top sneakers'
+  - 'backdrop: a slender glass-and-bronze library tower rising from a walled dusk
+    garden of tall grasses. FUTURE: a sleek silver monorail glides between luminous
+    towers in a violet dusk sky'
+at: 1797076800000
+hangings:
+- at: 1797076800000

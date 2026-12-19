@@ -1,0 +1,8 @@
+# `illustrate commission <a body>` that is a role, not somebody — an Extra,
+# a wild animal (requirements § Who carries it: a role is not a person you
+# would recognize). Its kind's plate is what it shows.
+facts:
+  name: text
+  kind: text
+says: "{{ name | cap }} is a role; a role has no portrait of its own. Commission its kind: illustrate commission {{ kind }}."
+topic: shell.error

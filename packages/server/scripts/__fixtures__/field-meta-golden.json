@@ -1298,8 +1298,7 @@
     "className": "VisibleMixin",
     "persistentFields": [
       "shortDescription",
-      "longDescription",
-      "illustration"
+      "longDescription"
     ],
     "fieldMarshallers": {},
     "instructionFields": [],

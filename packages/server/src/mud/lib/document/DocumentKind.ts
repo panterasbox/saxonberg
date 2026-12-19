@@ -72,6 +72,7 @@ export const FILING_TRANSPORTS = [
   // the one keeper module the Api names for the kind.
   'kept',
   'access-token',
+  'illustration',
 ] as const;
 export type FilingTransport = (typeof FILING_TRANSPORTS)[number];
 

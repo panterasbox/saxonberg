@@ -1,0 +1,37 @@
+# The ogre plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: ogre
+key: species/ogrus.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult ogre
+    description: An enormous, lumbering figure two heads above the tallest in the
+      room, thick-limbed and heavy-browed, slow of speech and movement, with a blunt,
+      unhurried calm that strangers too easily mistake for dullness.
+    size: 'Enormous: about 2.6 m tall, two heads above the tallest human, thick-limbed.
+      The WHOLE figure fits inside the frame, the head fully visible with clear
+      space above it.'
+  marks:
+  - 'clothing: a huge oatmeal-colored crewneck sweater; rinse-indigo jeans; oversized
+    grey canvas high-top sneakers'
+  - 'backdrop: the giant-scale columned doors of a grain exchange, sacks and scales.
+    DRAFT: a yoked team of oxen hauls a grain wagon, a hazy gold harvest evening'
+at: 1797076800000
+hangings:
+- at: 1797076800000

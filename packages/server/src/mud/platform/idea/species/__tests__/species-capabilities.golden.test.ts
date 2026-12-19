@@ -204,7 +204,8 @@ function answers(sp: Species): Record<string, unknown> {
     facultyProfile: person?.getFacultyProfile() ?? null,
     innateMixins: sp.getInnateMixins(),
     shortDescription: sp.getShortDescription(),
-    illustration: sp.getIllustration(),
+    // `illustration` left the golden with images !903: a picture is an `illustration`
+    // document hung on the node, not a capability of the species row.
     // ── Personhood (was `sentient`) ──
     person: person !== null,
     // ── Mind (feeds + temperament) ──

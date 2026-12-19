@@ -879,12 +879,11 @@ slate flags them as separate projects):
   subsystem. Own project, own slate; cockpit reserves the layout
   slot but does not build it.
 - **Content illustrations** — **shipped** as the media subsystem
-  (see [media.md](./subsystems/media.md)): model-driven *offline*
-  generation in one house style, `Visible.illustration` key → MQL
-  projection → client render (inspection pane + char-gen portraits),
-  `MediaAsset` provenance, S3 serving. *Remaining*: on-demand /
-  in-CMS generation with a quota system, external embeds
-  (Twitch / video), and the cohesion post-process pass.
+  (see [media.md](./subsystems/media.md)): pens as rows, every image an
+  `illustration` document with a public label, commissioned and approved
+  in the game by the PM's seat (images !903), S3 serving. *Remaining*:
+  commissioning beyond the seat with quotas (publication-slate), a
+  player's own portrait (char-gen), external embeds (Twitch / video).
 - **Dedicated content CMS** — Wave 1 shipped: a REST-only CMS surface
   of the SPA (`?surface=cms`) with a unified file/template explorer and
   a lazy-loaded Monaco code editor over the existing source/template

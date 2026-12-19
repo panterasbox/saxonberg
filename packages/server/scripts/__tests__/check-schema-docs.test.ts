@@ -296,7 +296,8 @@ describe('the real tree', () => {
     // `blueprints` (derived in memory); W2 `hires` (a `hire` document under
     // its organization); W3 `groups` (a `group` document at its path); W7
     // `court_cases` (a `case` document under its court) and `votes` (a `vote`
-    // document under what asked it).
-    expect(Object.values(Collections).length).toBe(42);
+    // document under what asked it). The images build (master) retired
+    // `media_assets` (images are documents).
+    expect(Object.values(Collections).length).toBe(41);
   });
 });

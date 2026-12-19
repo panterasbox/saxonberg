@@ -935,6 +935,53 @@ async function stampAccessTokenImpl(hash: string, stamp: AccessTokenStamp): Prom
   return true;
 }
 
+/** The branch the engine files a commissioned image under (images plan D1). */
+const ILLUSTRATIONS_BRANCH = '/platform/illustrations';
+
+/** The document kind an image is stored as. */
+const ILLUSTRATION_KIND = 'illustration';
+
+/**
+ * ⚠⚠ **The illustration transport** (images plan, P23–P24) — the
+ * illustration logic, filing the images the Prime Minister's seat
+ * commissions, and nothing else. The kind is filed, so no holder of
+ * `/platform` (or of any pack root) can hang an image by saving a
+ * document: what hangs on a subject is only ever what this door wrote.
+ *
+ * Rails, all structural: the Api face is gated to `IllustrationLogic`, the
+ * path is pinned to a slug under the branch, the kind is pinned, and the
+ * write goes through the one funnel (shape, meaning, the growing
+ * `hangings` ledger). Find-or-create: a draft is filed `pending` and filed
+ * again when it is drawn, failed or hung. Who may commission is the
+ * logic's, asked before it calls.
+ */
+async function fileIllustrationImpl(id: string, data: Record<string, unknown>): Promise<void> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('DocumentApi.fileIllustration: the id is not a slug');
+  const path = `${ILLUSTRATIONS_BRANCH}/${id}`;
+  const existing = await StoredDocument.findByPath(path);
+  if (existing && existing.getKind() !== ILLUSTRATION_KIND) {
+    throw new Error(`DocumentApi.fileIllustration: ${path} holds a ${existing.getKind()}`);
+  }
+  const before = existing ? existing.getData().hangings : undefined;
+  const hungBefore = Array.isArray(before) ? before.length : 0;
+  await writeDocument({
+    kind: ILLUSTRATION_KIND,
+    path,
+    owner: ILLUSTRATIONS_BRANCH,
+    data,
+    by: 'illustration',
+    existing,
+  });
+  // ⭐ Hanging an image is authorship (images G9, owner 2026-12-17): a write
+  // that adds a hanging records an authoring event for whoever is acting —
+  // the Prime Minister's seat approving it — through this admitted
+  // transport (the `recordAuthoring` gate names `/platform/idea/api/document`).
+  // Filing a draft, drawn or failed, is not.
+  if (Array.isArray(data.hangings) && data.hangings.length > hungBefore) {
+    await ProvenanceApi.recordAuthoring({ path });
+  }
+}
+
 /** One filed token by its id (the hash) — the transport's own exact-path read. */
 async function accessTokenAtImpl(hash: string): Promise<StoredDocument | null> {
   const path = accessTokenPath(hash);
@@ -1978,6 +2025,15 @@ export class DocumentLogic extends ApiLogic {
     return onlyReadable(await listOfKindImpl(kind));
   }
 
+  /** See {@link DocumentApi.shippedOfKind}. */
+  @CallSecurity(DocumentApiCallers)
+  public async shippedOfKind(kind: string): Promise<StoredDocument[]> {
+    if (kindNamed(kind)?.isSecret() === true) return [];
+    // A pack's rows carry the installer's `sourcePack` stamp; nothing else does.
+    const shipped = await StoredDocument.find<StoredDocument>({ kind, sourcePack: { $exists: true, $nin: [null] } });
+    return onlyReadable(shipped);
+  }
+
   /** See {@link DocumentApi.findByKey}. */
   @CallSecurity(DocumentApiCallers)
   public async findByKey(
@@ -2116,6 +2172,12 @@ export class DocumentLogic extends ApiLogic {
     record: { playerId: string; scope: string; issuedAt: number },
   ): Promise<void> {
     return saveStreamTokenImpl(hash, record);
+  }
+
+  /** See {@link DocumentApi.fileIllustration}. Rails in `fileIllustrationImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async fileIllustration(id: string, data: Record<string, unknown>): Promise<void> {
+    return fileIllustrationImpl(id, data);
   }
 
   /** See {@link DocumentApi.fileAccessToken}. Rails in `fileAccessTokenImpl`. */

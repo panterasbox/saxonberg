@@ -83,6 +83,8 @@ import { BODY_PROFILE_HEIGHT, type BodyProfile } from '../../platform/idea/Locom
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
 
 // Body stack (inner → outer):
 //   Container + Containable + Disguisable + Visible + Respiration +
@@ -389,6 +391,36 @@ function dial(key: string, fallback: number): number {
  * `Creature` does not re-register.
  */
 export class Creature extends CreatureBase {
+  /**
+   * @hook ⭐ A body is a member of its kind; it has no portrait of its own
+   * (images W2, F2 — the requirements: *Extras do not*) — unless it has a
+   * name of its own (Pilot, Hobb): then it is drawn as itself, from its own
+   * description, where it is, its marks and its kind's plate. Any other body
+   * answers the refusal that names its kind, whose plate it shows. A player
+   * answers otherwise (`Avatar`).
+   */
+  public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    const name = MixinApi.isNamed(this) ? this.getName() : '';
+    if (name) {
+      const facts: Record<string, string> = {};
+      const description = this.getLongDescription();
+      if (description) facts.description = description;
+      const place = this.getEnclosingPlace();
+      if (place && (place as unknown) !== this) facts.place = place.getPresentation();
+      return {
+        ok: true,
+        title: name,
+        facts,
+        marks: this.getIllustrationMarks(),
+        kind: MixinApi.isOrganism(this) ? this.getSpeciesPath() : null,
+        own: this.getIllustration(),
+      };
+    }
+    const species = MixinApi.isOrganism(this) ? this.getSpecies() : null;
+    const kind = species?.getCommonNames()[0] ?? species?.presentationPhrase().bare() ?? 'its kind';
+    return { ok: false, reason: 'portrait-of-a-role', facts: { name: this.presentationPhrase().definite(), kind } };
+  }
+
   /**
    * ⭐ The shelf's BODY row — the reserve bands as words, with the build
    * phrase beside them. A live field on the `self` card, re-resolved

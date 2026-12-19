@@ -3,7 +3,6 @@
 # the body plan but differ on capability fields.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/sapiens.png
   binomial: Homo sapiens
   commonNames: ["human", "man", "person"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`

@@ -1,0 +1,22 @@
+# The animal species' pen (image-provenance-slate § 9 — the kind's portrait
+# belongs to the species, in the species' own pen: for animals and beasts a
+# field-guide plate, the lambret after Audubon). ⚠ The style words and the
+# statement are DRAFTS for the owner (images plan G6).
+name: Audubon
+grade: after
+author: John James Audubon
+style: >-
+  A naturalist's field-guide plate: the animal drawn from life in precise,
+  hand-colored detail on a plain ground.
+rules:
+  - Safe for work.
+model: gpt-image-2.6-sunburst
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: high
+statement: >-
+  A kind's portrait belongs to the species, as a field-guide plate — the
+  reference every individual of the kind is drawn from, so a lambret looks
+  like a lambret in any hand.
+draws: animal species
+defaultFor:
+  - under: /stuff/idea/species

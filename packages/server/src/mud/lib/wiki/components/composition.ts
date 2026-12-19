@@ -65,6 +65,7 @@ import {
 import type { MmlNode } from '../../../api/mml';
 import { Mixins } from '../../mixin';
 import { StuffApi } from '../../../api/stuff';
+import { IllustrationApi } from '../../../api/illustration';
 import { Template } from '../../stuff/Template';
 import { SpoilerLevels, type ComponentContext, type SpoilerLevel } from '../render';
 
@@ -224,14 +225,15 @@ async function describeTemplate(path: string): Promise<MmlNode[]> {
 
 /**
  * ⭐ The subject's OWN picture (species D18; criterion 39's subject half) —
- * the `illustration` its own row states, never one it inherits by
- * `extends:`: an inherited image is never presented as the thing's own
- * (image-provenance-slate § 9). A subject with none shows none.
+ * the image hung on its own node (`IllustrationApi.hungKey`, images plan
+ * D2), never one a row it `extends:` has: an inherited image is never
+ * presented as the thing's own (image-provenance-slate § 9). A subject with
+ * none shows none.
  */
 function ownIllustration(tpl: Template): MmlNode[] {
-  const key = tpl.own.data.illustration;
-  if (typeof key !== 'string' || !key.trim()) return [];
-  return [{ kind: 'tag', tag: 'image', attrs: { key: key.trim().replace(/^\/+/, '') }, children: [] }];
+  const key = IllustrationApi.hungKey(tpl.path);
+  if (!key) return [];
+  return [{ kind: 'tag', tag: 'image', attrs: { key }, children: [] }];
 }
 
 /**
