@@ -153,6 +153,9 @@ suite('standing — Make and Play: the soak drive', () => {
       const p = await Session.open(poster, { startLocation: PLAZA });
       const s = await Session.open(handle, { startLocation: PLAZA });
       open.push(p, s);
+      // A fresh character has no account since the money sweep (!887); a job
+      // pays into one, so the worker opens it first, as the blocking drive does (#362).
+      expect(await said(s, 'bank open')).toMatch(/account/i);
       for (const kept of [true, false]) {
         const book = await hand(p, NOTEBOOK);
         const before = new Set([...(await p.prose('job')).matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!));
@@ -227,6 +230,11 @@ suite('standing — Make and Play: the soak drive', () => {
     await sleep(11 * MINUTE);
     const book1 = await said(pm, 'standing pledges');
     expect(book1, `${book0}\n→\n${book1}`).toMatch(/moderation/);
+    // A hold's pledge settles on the holder's `standing --ledger` (or
+    // `standing pledges`, or the week's close), not on bare `standing` (!890
+    // W3-3/D14), so the holder reads the ledger first (#362). Whether bare
+    // `standing` should settle too is the owner's call.
+    await said(constable, 'standing --ledger');
     const make1 = units(await said(constable, 'standing'), 'Make');
     expect(make1, 'the pledge minted at the next read').toBe(make0 + 20);
     await constable.cmd('job quit constabulary').catch(() => undefined);
