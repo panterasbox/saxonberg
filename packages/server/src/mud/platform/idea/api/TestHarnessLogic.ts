@@ -580,12 +580,12 @@ export class TestHarnessLogic extends ApiLogic {
     const m = /^(group|player|org):(.+)$/.exec(holder);
     if (!extent.startsWith('/') || !m) {
       throw new Error(
-        'testharness title-drift <extent> <holder> — the holder is group:<name>, player:<path> or org:<path>',
+        'testharness title-drift <extent> <holder> — the holder is group:<path>, player:<path> or org:<path>',
       );
     }
     const owner: ParcelOwner =
       m[1] === 'group'
-        ? { kind: 'group', name: m[2]! }
+        ? { kind: 'group', path: m[2]! }
         : { kind: m[1] === 'player' ? 'player' : 'organization', templatePath: m[2]! };
     const record = await ParcelRecord.findByExtent(extent);
     if (!record) throw new Error(`testharness title-drift: no title at ${extent}`);

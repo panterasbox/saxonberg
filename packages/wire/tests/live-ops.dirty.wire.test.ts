@@ -228,11 +228,11 @@ suite('live ops — W2: the boot repairs', () => {
   it("14 — a pack's title moved to a former holder is re-granted and no row is left out; moved to a player, the rows are left out and named", async () => {
     const owner = (): Record<string, unknown> =>
       (storedRows('parcels', { extent: CERAMICS })[0]?.owner ?? {}) as Record<string, unknown>;
-    expect(owner()).toEqual({ kind: 'organization', templatePath: '/compact/trade' });
+    expect(owner()).toEqual({ kind: 'organization', templatePath: '/compact/executive/organization/trade' });
 
     // A former holder: a group the title only ever reached by a pack's grant.
     let w = await standIn(HALL, 'lo-w2', { wizard: true, committees: [TESTBED] });
-    let r = await w.cmd(`testharness title-drift ${CERAMICS} group:ceramics-maintainers`);
+    let r = await w.cmd(`testharness title-drift ${CERAMICS} group:/trade/ceramics/groups/maintainers`);
     expect(r.status, await r.said()).toBe('ok');
     w.close();
     await restartWorld();
@@ -240,12 +240,12 @@ suite('live ops — W2: the boot repairs', () => {
     expect(boot.titlesRegranted).toEqual([`trade-ceramics: ${CERAMICS}`]);
     expect(boot.rowsLeftOut, 'no row is left out').toEqual([]);
     expect(boot.installErrors).toEqual([]);
-    expect(owner()).toEqual({ kind: 'organization', templatePath: '/compact/trade' });
+    expect(owner()).toEqual({ kind: 'organization', templatePath: '/compact/executive/organization/trade' });
     const chain = (storedRows('parcel_events', { extent: CERAMICS }) as Row[]).sort((a, b) => a.at - b.at);
     expect(chain.at(-1)).toMatchObject({
       event: 'grant',
-      from: { kind: 'group', name: 'ceramics-maintainers' },
-      to: { kind: 'organization', templatePath: '/compact/trade' },
+      from: { kind: 'group', path: '/trade/ceramics/groups/maintainers' },
+      to: { kind: 'organization', templatePath: '/compact/executive/organization/trade' },
     });
 
     // A buyer: the title is a sale, the rows under it are left out and named.
@@ -265,7 +265,7 @@ suite('live ops — W2: the boot repairs', () => {
 
     // Put it back for what follows (a sale back to the pack's holder).
     w = await standIn(HALL, 'lo-w2c', { wizard: true, committees: [TESTBED] });
-    r = await w.cmd(`testharness title-drift ${CERAMICS} org:/compact/trade`);
+    r = await w.cmd(`testharness title-drift ${CERAMICS} org:/compact/executive/organization/trade`);
     expect(r.status, await r.said()).toBe('ok');
     w.close();
   }, 3_600_000);
@@ -970,7 +970,7 @@ suite('live ops — W8: the notes', () => {
     }
     const headline = `Saxonberg ${week} — the week's changes`;
     expect(draft.split('\n')[0]).toBe(`# ${headline}`);
-    expect(draft).toContain('--as /compact/executive');
+    expect(draft).toContain('--as /compact/executive/organization/prime-minister');
 
     // The ledger's week: every boot counted, each crash named by when the world came back.
     const boots = ledger().filter((r) => r.kind === 'boot' && pacificWeek(new Date(r.at).toISOString()) === week);
@@ -981,14 +981,14 @@ suite('live ops — W8: the notes', () => {
     expect(draft.split('\n').filter((l) => l.startsWith('• A crash: back ')).length, 'each crash, named').toBe(crashes.length);
 
     // The Office's communications director (the PM appoints, and may hold it) posts the draft's lines.
-    expectOk(await PM.cmd('house appoint me to communications-director at /compact/executive'));
+    expectOk(await PM.cmd('house appoint me to communications-director at /compact/executive/organization/prime-minister'));
     const lines = draft
       .split('\n')
       .filter((l) => l.startsWith('• '))
       .slice(0, 4)
       .map((l) => l.slice(2).replace(/"/g, "'"))
       .join(' · ');
-    expectOk(await PM.cmd(`press post "${headline}" --body "${lines}" --kind changelog --as /compact/executive`));
+    expectOk(await PM.cmd(`press post "${headline}" --body "${lines}" --kind changelog --as /compact/executive/organization/prime-minister`));
 
     // The press room: anyone in the game reads it on the ticker.
     const reader = await Session.open(uniqueHandle('lo-r8'), { startLocation: HALL });

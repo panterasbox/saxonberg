@@ -29,7 +29,7 @@
 // The draft is what the Office of the Prime Minister's communications staff
 // EDIT into what a player would notice, and post as the Office, so it
 // reaches the front page and the press room both:
-//   press post "<headline>" --body "<…>" --kind changelog --as /compact/executive
+//   press post "<headline>" --body "<…>" --kind changelog --as /compact/executive/organization/prime-minister
 //
 // ⚠ The draft goes to stdout (or `--out`), never into the tree: on the box
 // a file written into the checkout is a live edit the follower would hold.
@@ -191,7 +191,7 @@ function reachedBy(rows) {
   const out = [];
   out.push(`# ${headline}`, '');
   out.push(`*Draft for the Office of the Prime Minister, ${fridayWords}. Rewrite each line as what a player would notice, keep its lineage, then post:*`);
-  out.push('', '```', `press post "${headline}" --body "<the lines below>" --kind changelog --as /compact/executive`, '```', '');
+  out.push('', '```', `press post "${headline}" --body "<the lines below>" --kind changelog --as /compact/executive/organization/prime-minister`, '```', '');
   if (merges.length === 0) out.push('No merges this week.');
   for (const mr of merges) {
     const lineage = [mr.iid !== null ? `!${mr.iid}` : mr.sha.slice(0, 7), ...mr.law];

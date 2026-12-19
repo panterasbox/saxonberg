@@ -92,10 +92,10 @@ test.describe('live ops — the walk', () => {
 
       // 4 — a changelog from the Office: the news card, and the front page.
       const headline = `The week's changes, walked ${Date.now().toString(36)}`;
-      await runCommand(pm.page, 'house appoint me to communications-director at /compact/executive');
+      await runCommand(pm.page, 'house appoint me to communications-director at /compact/executive/organization/prime-minister');
       await runCommand(
         pm.page,
-        `press post "${headline}" --body "The box follows master; a reboot says it is a reboot." --kind changelog --as /compact/executive`,
+        `press post "${headline}" --body "The box follows master; a reboot says it is a reboot." --kind changelog --as /compact/executive/organization/prime-minister`,
       );
       await runCommand(phone.page, 'press');
       const releases = phone.page.getByTestId('card-releases').last();

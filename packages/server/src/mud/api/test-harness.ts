@@ -471,7 +471,7 @@ export class TestHarnessApi {
    * to `holder` the way a long-lived world drifts — a group as an older
    * install's `grant` would have left it (a former pack holder), a player or
    * an organization by a `transfer` (a sale). The registry's live trie is
-   * not told: restart the world to read it. `holder` is `group:<name>`,
+   * not told: restart the world to read it. `holder` is `group:<path>`,
    * `player:<identity path>` or `org:<path>`.
    */
   @TestOnly('In a test world, move a title as a long-lived world drifts with `testharness title-drift <extent> <holder>`.')
