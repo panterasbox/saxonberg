@@ -1660,7 +1660,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // The boot log: every stale index the schema no longer declares, dropped and said so — none failed.
     const log = serverLog();
     expect(log.length, 'the restarted world has a log').toBeGreaterThan(0);
-    const dropped = log.split('\n').filter((l) => /PersistenceManager: dropped (index|retired collection)/.test(l));
+    const dropped = log.split('\n').filter((l) => /PersistenceManager: dropped index/.test(l));
     expect(log, 'a stale index the boot could not drop').not.toMatch(/PersistenceManager: could not drop index/);
     record.push(
       `40 green: stopped in ${stop ? Math.round(stop.exitedMs / 1000) : '?'} s · ${SAME.length} reads the same · hire, case ${String(theCase.data.state)}, jury, poll, gig 1, 5% and 6%, B Street, rev 2 · the boot dropped ${dropped.length} stale index(es)${dropped.length ? `: ${dropped.join(' | ')}` : ''}`,

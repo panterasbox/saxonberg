@@ -507,13 +507,6 @@ export class PersistenceManager {
    */
   private schemaDocs: Map<string, SchemaDoc> = new Map();
 
-  /**
-   * Collections the schema no longer declares at all — the `retired:`
-   * list in `src/schema/retired/collections.yaml`, loaded beside the
-   * docs. Each is dropped WHOLE at boot, logged (#281).
-   */
-  private retiredCollections: string[] = [];
-
   private scopeResolver: ScopeResolver = () => null;
 
   /**
@@ -1197,40 +1190,9 @@ export class PersistenceManager {
     }
 
     this.schemaDocs = docs;
-    this.retiredCollections = this.loadRetired(directory, known);
     console.info(
       `PersistenceManager: Loaded ${docs.size} schema doc(s) from ${directory}`
     );
-  }
-
-  /**
-   * The `retired:` list — collections the schema once declared and no
-   * longer does, dropped whole at boot (#281). One YAML in a folder of its
-   * own under the schema directory, so no reader of `<collection>.yaml`
-   * docs mistakes it for one. Absent → none. ⚠ A retired name that is
-   * still a live collection is refused: dropping it would take live data.
-   */
-  private loadRetired(directory: string, live: ReadonlySet<string>): string[] {
-    const file = join(directory, 'retired', 'collections.yaml');
-    let raw: unknown;
-    try {
-      raw = YAML.parse(readFileSync(file, 'utf-8'));
-    } catch (error) {
-      if ((error as { code?: string }).code === 'ENOENT') return [];
-      throw error;
-    }
-    const list = (raw as { retired?: unknown } | null)?.retired ?? [];
-    if (!Array.isArray(list) || list.some((c) => typeof c !== 'string' || c === '')) {
-      throw new Error(`PersistenceManager.loadRetired: ${file} — \`retired:\` must be a list of collection names`);
-    }
-    const stillLive = (list as string[]).filter((c) => live.has(c));
-    if (stillLive.length > 0) {
-      throw new Error(
-        `PersistenceManager.loadRetired: ${stillLive.join(', ')} is retired in ${file} ` +
-          `but is still a collection in the vocabulary — retire it from one or the other`
-      );
-    }
-    return [...(list as string[])];
   }
 
   /**
@@ -1793,9 +1755,10 @@ export class PersistenceManager {
   /**
    * ⭐ #281 — what the schema no longer declares does not survive a boot.
    * After `createIndexes()`: on every declared collection, each index that
-   * neither the plan (`plannedIndexes()`) nor `_id_` names is dropped; every
-   * collection on the `retired:` list is dropped whole. Each drop is
-   * logged, and so is each failure — one failure never stops the rest.
+   * neither the plan (`plannedIndexes()`) nor `_id_` names is dropped.
+   * Each drop is logged, and so is each failure — one failure never stops
+   * the rest. (A collection the schema no longer declares is left alone:
+   * nothing reads it, and pre-alpha a deploy resets the data.)
    *
    * ⚠ A stale index is not harmless: a unique one goes on refusing writes
    * the code now allows, and every one costs on every write.
@@ -1830,17 +1793,6 @@ export class PersistenceManager {
         } catch (error) {
           console.error(`PersistenceManager: could not drop index '${found.name}' on ${collection}:`, error);
         }
-      }
-    }
-    for (const collection of this.retiredCollections) {
-      try {
-        const dropped = await this.getCollection(collection).drop();
-        if (dropped) {
-          console.warn(`PersistenceManager: dropped retired collection ${collection} — the schema no longer declares it.`);
-        }
-      } catch (error) {
-        if ((error as { code?: number }).code === 26) continue;
-        console.error(`PersistenceManager: could not drop retired collection ${collection}:`, error);
       }
     }
   }

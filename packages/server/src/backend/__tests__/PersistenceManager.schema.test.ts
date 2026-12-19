@@ -325,26 +325,4 @@ describe('⭐ what the schema no longer declares is dropped at boot (#281)', () 
       `dropped index 'legacyOwner_1' on ${Collections.HolderSnapshots} — the schema no longer declares it.`,
     );
   });
-
-  it('a collection on the `retired:` list is dropped whole, logged', async () => {
-    const pm = PersistenceManager.get();
-    pm.loadSchemaDocs(schemaDirWith({}));
-    (pm as unknown as { retiredCollections: string[] }).retiredCollections = ['old_store'];
-    const db = fakeDb({});
-    vi.spyOn(pm, 'getCollection').mockImplementation(((n: string) => db.collection(n)) as never);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await drop(pm);
-    expect(db.droppedWhole).toEqual(['old_store']);
-    expect(db.dropped).toEqual([]);
-    expect(warn.mock.calls.join(' ')).toContain('dropped retired collection old_store');
-  });
-
-  it('the shipped `retired:` list loads, and a retired name that is still live is refused', () => {
-    const pm = PersistenceManager.get();
-    expect(() => pm.loadSchemaDocs(SCHEMA_DIR)).not.toThrow();
-    const dir = schemaDirWith({});
-    mkdirSync(join(dir, 'retired'));
-    writeFileSync(join(dir, 'retired', 'collections.yaml'), `retired: [${Collections.Users}]\n`, 'utf-8');
-    expect(() => pm.loadSchemaDocs(dir)).toThrow(/still a collection in the vocabulary/);
-  });
 });

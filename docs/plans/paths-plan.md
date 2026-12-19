@@ -78,6 +78,7 @@ Each is drafted in its law file as its own commit (`law(paths): DRAFT — …`) 
   corrected; (3) `house applications` lists in the transcript's shape, ` 4. Bob — members — waiting`; (4) the
   applied notice reads `house application <n> at <org>`. (3) and (4) land after W3 (W3 holds the hiring files).
   Source-tree homes are out (`cd -s ~`): they wait on the repo shape (git-workflow-slate, owner).
+- **Review ruling (2026-12-18 — the owner: *"yes get rid of it"*):** the `retired:` collections list and `loadRetired` are deleted — legacy cleanup in an unreleased app; a dead collection is left alone and the deploy reset clears it. `dropUndeclared`'s index pruning (#281) stays.
 - **Rulings after Stage 1 (2026-12-17 — the owner: *"these are all fine"* / *"yes this is right"*):**
   (1+2) **one guild list, the roll**: membership IS the group `/guild/moderators/members`; the membership position
   keeps no roster of its own — its holders are read from the group; admission adds to the group (the hire stays the
