@@ -36,6 +36,8 @@ export interface WorldNow {
 export interface Build {
   /** When it was built (deployed commit's date), epoch ms. */
   at: number;
+  /** The version in its short form — `2026.51 · alpha` (live-ops). */
+  version: string;
 }
 
 /**
@@ -129,8 +131,8 @@ export interface Show {
    */
   crawlPass: number | null;
   /**
-   * ⚠ Not exposed by the server at all yet — the deploy has to stamp its
-   * commit and date and the feed carry them.
+   * The running build (live-ops): the card names its version — *Saxonberg
+   * 2026.51 · alpha* — the same line the game's own surfaces show.
    */
   build: Build | null;
   money: Money | null;
@@ -225,7 +227,7 @@ const MOCK_SAXONBERG: Show = {
     'COURT · case 6 · Odo · ban from the plaza lifted',
   ],
   crawlPass: null,
-  build: { at: Date.now() - 1.3 * 86_400_000 },
+  build: { at: Date.now() - 1.3 * 86_400_000, version: '2026.51 · alpha' },
   money: MOCK_MONEY,
   community: MOCK_COMMUNITY,
   // A real page from wiki-starter; the URL shape is a placeholder.
@@ -275,7 +277,7 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
     agenda: s.agenda.map((a) => ({ title: a.title, done: a.done })),
     current: s.current,
     playersOnline: s.playersOnline,
-    build: Number.isFinite(at) ? { at } : null,
+    build: Number.isFinite(at) && s.build ? { at, version: s.build.version } : null,
     client: s.client
       ? {
           foreground: s.client.foreground,

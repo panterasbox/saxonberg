@@ -14,6 +14,18 @@ import { Final } from '../../lib/security/decorators';
 import { FinalViolationError } from '../../lib/security/errors';
 
 describe('ModuleApi', () => {
+  it("drops a reload's ?hmr= query, so a reloaded class keeps its plain module id", () => {
+    // The end-anchored extension strip never saw the
+    // `.ts` behind a query, so a reloaded class stamped as
+    // `/lib/decay/Decay.ts?hmr=1` and lost every FromModule gate naming it.
+    expect(
+      ModuleApi.moduleIdOfUrl('file:///proj/packages/server/src/mud/lib/decay/Decay.ts?hmr=12'),
+    ).toBe('/lib/decay/Decay');
+    expect(
+      ModuleApi.moduleIdOfUrl('file:///proj/packages/server/src/mud/lib/decay/Decay.ts'),
+    ).toBe('/lib/decay/Decay');
+  });
+
   it('returns null for a class with no stamp', () => {
     class Unstamped {}
     expect(ModuleApi.lookup(Unstamped)).toBeNull();

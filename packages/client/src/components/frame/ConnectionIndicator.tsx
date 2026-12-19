@@ -13,6 +13,7 @@ import React from "react";
 import styled from "styled-components";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
+import { isRebooting } from "../../services/reboot";
 
 const Wrap = styled.div`
   display: flex;
@@ -33,13 +34,17 @@ const Dot = styled.span<{ $color: string }>`
 
 export const ConnectionIndicator: React.FC = () => {
   const link = useStore((s) => s.connection.link);
+  // ⭐ A reboot is never "Reconnecting…".
+  const rebooting = useStore((s) => isRebooting(s.buildState));
 
   // Silent when healthy — the indicator's whole point is to stay out of
   // the way until the bus is actually unhealthy.
   if (link === "connected") return null;
 
   const { color, label } =
-    link === "reconnecting"
+    rebooting
+      ? { color: tokens.color.warning, label: "Rebooting…" }
+      : link === "reconnecting"
       ? { color: tokens.color.warning, label: "Reconnecting…" }
       : { color: tokens.color.danger, label: "Disconnected" };
 

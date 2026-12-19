@@ -189,6 +189,13 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // source-write predicate per touched file in `GitLogic` (a `.ts`:
         // the wizard axis and title; content: title).
         'platform/cmd/system/git.yaml',
+        // Live ops — `update` (what runs, what went live, what waits) and
+        // `reboot` (the scheduled stop; `reboot in|at|cancel` is the Prime
+        // Minister's, refused in its own words). They sit with `git` and
+        // `config` because what runs on the box is part of the authoring
+        // surface (owner, 2026-12-18).
+        'platform/cmd/system/update.yaml',
+        'platform/cmd/system/reboot.yaml',
         // Test-world staging — `testharness clock|weather`. Afforded on the
         // operator surface beside `git`; the view is `testOnly`, so outside
         // a test world the loader withholds it and this key resolves to

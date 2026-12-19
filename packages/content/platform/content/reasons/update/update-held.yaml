@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: a file the next merge changes has an
+# unpublished live edit on the box, so master's version of it waits
+# (Surface decisions: following master never overwrites a live edit).
+facts:
+  file: text
+says: "Waiting: {{ file }} has a live edit on the box; master's version is held until it is published or dropped."
+topic: shell.result

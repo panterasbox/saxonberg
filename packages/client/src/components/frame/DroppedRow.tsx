@@ -48,6 +48,7 @@ import { useStore } from "../../store/index";
 import { websocketClient } from "../../services/websocket";
 import { Figure, tokens, type FigureState } from "../ui";
 import { formatDuration } from "./ConnectionChip";
+import { useRebootLine } from "./BuildSpot";
 
 const Row = styled.div`
   display: flex;
@@ -116,6 +117,9 @@ export const DroppedRow: React.FC = () => {
   const link = useStore((s) => s.connection.link);
   const retryAt = useStore((s) => s.connection.retryAt);
   const lastFrameAt = useStore((s) => s.lastFrameAt);
+  // ⭐ Down because the world is rebooting: the row says so,
+  // with the estimate, never "Reconnecting".
+  const rebooting = useRebootLine();
   const [now, setNow] = React.useState(() => Date.now());
 
   /*
@@ -160,8 +164,11 @@ export const DroppedRow: React.FC = () => {
     <Row role="status" data-testid="dropped-row">
       <TopLine>
         <State data-testid="dropped-state">
-          {link === "dropped" ? "Disconnected" : "Reconnecting"}
+          {rebooting !== null ? "Rebooting" : link === "dropped" ? "Disconnected" : "Reconnecting"}
         </State>
+        {rebooting !== null && rebooting !== "Rebooting" ? (
+          <Warning data-testid="dropped-reboot">{rebooting}</Warning>
+        ) : null}
         {/*
          * ⭐ The sentence the art replaced with a comforting fiction.
          * There is no queue; anything typed now is discarded, and

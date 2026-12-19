@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: the merges the last reboot applied — the
+# first-parent merges between what the process before ran and what this
+# one booted.
+facts:
+  merges: text
+says: "Applied at the last reboot: {{ merges }}."
+topic: shell.result

@@ -87,9 +87,10 @@ interface SubscriptionChange { op: 'add' | 'replace' | 'update' | 'remove'; key:
   with — then deltas from `rev` 1. Session verbs: `pauseSubscription`,
   `resumeSubscription`, `isSubscriptionPaused` (a card's rebind keeps a
   pause). Unknown ids are skipped.
-- **Silent opens.** A live card (`CardRegistry`) and the two session
+- **Silent opens.** A live card (`CardRegistry`) and the three session
   subscriptions open silently: the snapshot rides their own envelope
-  (`card-opened`; `connection-established.clientState` / `.releaseWindow`),
+  (`card-opened`; `connection-established.clientState` / `.releaseWindow`
+  / `.build`),
   and changes ride `subscription-delta`.
 
 ## The sources
@@ -102,6 +103,7 @@ interface SubscriptionChange { op: 'add' | 'replace' | 'update' | 'remove'; key:
 | `PressFeedSource` | — | the live window | the releaseId | the press's mutators (`null` holder) |
 | `MapCopySource` | `{ locality? }` | your map, claims tagged | `<locality>\|<claim key>` | `NavigationApi.recordPlace`, by owner key (one save per document per beat) |
 | `WhereaboutsSource` | — | `{ sections }` | the section's name | wakes itself — its declared table, `WHEREABOUTS_WAKES` — plus the clock and a moving place |
+| `BuildSource` | — | `{ build }`: the running version, the client bundle the box serves, the scheduled reboot, and from zero that the world is rebooting with its measured estimate | `build` (replaced whole) | `AppLogic` on a reboot scheduled, moved, called off or reaching zero; `MasterFollower` after it advances or swaps a bundle (`null` holder — the same for everyone). The countdown is the client's arithmetic on `reboot.at`; nothing pokes per second. See [live-ops.md](./live-ops.md) |
 | `FloorSource` | `{ scope: docket \| bill \| chamber \| election \| mine, bill?, house? }` | the scope's `FloorApi` read; `mine` read by the subscription's own body as itself (`Citizen.ownFloor`), never shared (floor D114) | the scope's word | `FloorLogic`, after every filing and every position cast or dropped (`null` holder; one read per public scope per beat); a ballot pokes its voter's body, re-reading only that body's `mine` |
 
 A new kind of state is a new SOURCE — a class composing the mixin, and a

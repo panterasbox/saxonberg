@@ -45,6 +45,7 @@ import {
   WIRE_PORT,
   WIRE_LOG,
   WIRE_STOP_GRACE,
+  WIRE_STATE_ROOT,
   type TimedStop,
 } from '../runner/boot';
 import { dirname, join, resolve } from 'path';
@@ -883,10 +884,96 @@ export async function stopWorld(opts: { graceMs?: number } = {}): Promise<TimedS
  * ⛔ A drive never carries its own copy — `lint:wire-content` refuses a test
  * file that imports the runner's boot or stop, or names the preflight.
  */
-export async function restartWorld(opts: { graceMs?: number } = {}): Promise<TimedStop | null> {
+export async function restartWorld(opts: { graceMs?: number; armed?: boolean } = {}): Promise<TimedStop | null> {
   const stop = await stopWorld(opts);
-  process.env.WIRE_SERVER_URL = await bootOwnedWorld();
+  process.env.WIRE_SERVER_URL = await bootOwnedWorld({ armed: opts.armed === true });
   return stop;
+}
+
+/* ──────────────────────── a stop from the box (live-ops) ──────────────────────── */
+
+/**
+ * ⭐ Write the deploy's stop request (`<root>/var/stop-request.json`), as
+ * `deploy/dev/update.sh --in <duration>` does: the next SIGTERM to an ARMED
+ * world counts down `inMs` (never under a minute) and says `reason`.
+ */
+export function requestStop(req: { inMs: number; reason?: string }): void {
+  writeFileSync(join(WIRE_STATE_ROOT, 'var', 'stop-request.json'), JSON.stringify(req));
+}
+
+/** Signal the world on the wire port as the box would (`systemctl stop`): SIGTERM, by default. */
+export function signalWorld(signal: NodeJS.Signals = 'SIGTERM'): void {
+  const pid = listenerPid();
+  if (pid === null) throw new Error(`signalWorld: nothing listens on ${WIRE_PORT}`);
+  process.kill(pid, signal);
+}
+
+/** What {@link deployIntoBrokenBoot} saw: `update.sh`'s exit, how long it took, and what it printed. */
+export interface DeployRun {
+  code: number | null;
+  ms: number;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * ⭐ The box's deploy, run against a world that cannot boot (live-ops drive
+ * 15): `deploy/dev/update.sh` itself, with its three box commands pointed at
+ * the wire port — the restart starts a server on that port with a POISONED
+ * `MONGODB_URI` (logging to its own file), the tail is that file's last
+ * lines, the health probe is this port's `/healthz` — and its wait bounded
+ * at `waitS`. Stop the world first; whatever the poisoned start left on the
+ * port is killed before this returns, so `restartWorld()` boots cleanly.
+ */
+export async function deployIntoBrokenBoot(opts: { waitS: number }): Promise<DeployRun> {
+  if (listenerPid() !== null) throw new Error(`deployIntoBrokenBoot: something listens on ${WIRE_PORT} — stopWorld() first`);
+  const log = join(WIRE_STATE_ROOT, 'broken-boot.log');
+  mkdirSync(WIRE_STATE_ROOT, { recursive: true });
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key === 'VITEST' || key.startsWith('VITEST_')) delete env[key];
+  }
+  delete env.NODE_OPTIONS;
+  const restart =
+    `cd ${JSON.stringify(SERVER_PACKAGE)} && ` +
+    `PORT=${WIRE_PORT} AUTH_MODE=test SAXONBERG_TEST_WORLD=1 SAXONBERG_ROOT=${JSON.stringify(WIRE_STATE_ROOT)} ` +
+    `MONGODB_URI=not-a-mongodb-uri setsid node --import tsx src/preload.js > ${JSON.stringify(log)} 2>&1 < /dev/null &`;
+  const t0 = Date.now();
+  const run = spawnSync('bash', [join(REPO_ROOT, 'deploy', 'dev', 'update.sh')], {
+    env: {
+      ...env,
+      SAXONBERG_ROOT: WIRE_STATE_ROOT,
+      SAXONBERG_UPDATE_RESTART: restart,
+      SAXONBERG_UPDATE_LOGS: `tail -n 80 ${JSON.stringify(log)}`,
+      SAXONBERG_HEALTH_URL: `http://localhost:${WIRE_PORT}/healthz`,
+      SAXONBERG_UPDATE_WAIT_S: String(opts.waitS),
+    },
+    encoding: 'utf8',
+    timeout: (opts.waitS + 120) * 1000,
+  });
+  const ms = Date.now() - t0;
+  const pid = listenerPid();
+  if (pid !== null) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // gone between the read and the kill: nothing to reap
+    }
+  }
+  return { code: run.status, ms, stdout: run.stdout ?? '', stderr: run.stderr ?? '' };
+}
+
+/**
+ * Wait for the world on the wire port to go — a reboot's zero ends the
+ * process by itself. Resolves with how long it took; throws past `timeoutMs`.
+ */
+export async function worldGone(timeoutMs: number): Promise<number> {
+  const t0 = Date.now();
+  while (listenerPid() !== null) {
+    if (Date.now() - t0 > timeoutMs) throw new Error(`worldGone: the world on ${WIRE_PORT} still listens after ${timeoutMs} ms`);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return Date.now() - t0;
 }
 
 /**
@@ -1035,21 +1122,26 @@ export function archiveCopies(): { box: string[]; offBox: string[] } {
   return { box: list(join(WIRE_ARCHIVE_DIR, 'copies')), offBox: list(WIRE_ARCHIVE_OFFBOX) };
 }
 
-/** A copy's file name for `at` (the server's `ArchiveStore.nameFor`). */
-function copyName(at: number): string {
+/** A copy's file name for `at` (the server's `ArchiveStore.nameFor`: to the second, `-hand` by hand). */
+function copyName(at: number, byHand: boolean): string {
   const iso = new Date(at).toISOString();
-  return `archive-${iso.slice(0, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}Z.age`;
+  const hms = `${iso.slice(11, 13)}${iso.slice(14, 16)}${iso.slice(17, 19)}`;
+  return `archive-${iso.slice(0, 10)}T${hms}Z${byHand ? '-hand' : ''}.age`;
 }
 
 /**
- * Pre-place tonight's name in the off-box stand-in (this minute and the
- * next), so the next copy's off-box landing is refused — off-box storage
- * refusing a copy, staged.
+ * Pre-place every name the next copy could take in the off-box stand-in —
+ * each second of the next twenty, nightly and by hand — so its off-box
+ * landing is refused: off-box storage refusing a copy, staged. ⚠ Twenty
+ * seconds, not minutes: a late copy a restart later must land.
  */
 export function refuseTonight(): void {
-  for (const at of [Date.now(), Date.now() + 60_000]) {
-    const f = join(WIRE_ARCHIVE_OFFBOX, copyName(at));
-    if (!existsSync(f)) writeFileSync(f, 'already here');
+  const now = Date.now();
+  for (let s = 0; s < 20; s++) {
+    for (const byHand of [false, true]) {
+      const f = join(WIRE_ARCHIVE_OFFBOX, copyName(now + s * 1000, byHand));
+      if (!existsSync(f)) writeFileSync(f, 'already here');
+    }
   }
 }
 
@@ -1090,6 +1182,52 @@ export function stageLoss(collection: string, filter: Record<string, unknown>): 
   ) as number;
   console.log(`wire: staged loss — ${n} row(s) of ${collection}`);
   return n;
+}
+
+/**
+ * ⭐ Add an index by hand to the worktree's own database, as a stale one
+ * would stand on a long-lived world (#281) — an index no
+ * schema doc declares. Refuses the live database; a world may be up (the
+ * boot that follows is what drops it).
+ */
+export function stageIndex(
+  collection: string,
+  keys: Record<string, 1 | -1>,
+  options: { name: string; unique?: boolean; partialFilterExpression?: Record<string, unknown> },
+): string {
+  const refusal = databaseRefusal();
+  if (refusal) throw new Error(refusal);
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        `console.log(JSON.stringify(await db.collection(${JSON.stringify(collection)}).createIndex(${JSON.stringify(keys)}, ${JSON.stringify(options)}))); })` +
+        '.then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });',
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`stageIndex failed: ${run.stderr.trim()}`);
+  console.log(`wire: staged index ${collection}.${options.name}`);
+  return JSON.parse(run.stdout.trim()) as string;
+}
+
+/** The names of every index on `collection` in the worktree's own database (read-only). */
+export function indexNames(collection: string): string[] {
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        `console.log(JSON.stringify((await db.collection(${JSON.stringify(collection)}).indexes()).map((i) => i.name))); })` +
+        '.then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });',
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`indexNames failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim()) as string[];
 }
 
 /**

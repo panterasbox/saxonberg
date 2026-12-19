@@ -20,6 +20,7 @@ import { PersistenceManager } from './PersistenceManager';
 import { TwitchRelayReader } from './TwitchRelayReader';
 import { YoutubeRelayReader } from './YoutubeRelayReader';
 import { KickRelayReader } from './KickRelayReader';
+import { MasterFollower } from './MasterFollower';
 import { BootstrapManager } from './BootstrapManager';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { CommandApi } from '../mud/api/command';
@@ -39,6 +40,8 @@ import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
 import type { Marshaller } from '../mud/lib/persistence/Marshaller';
+import UpdateEvent from '../mud/lib/update/UpdateEvent';
+import type { PlannedStop } from './Backend';
 // Registers the live `online`/`world` provider so MQL queries against
 // admin-tier seeds reflect connected interactives. Imported here (off
 // the eager command/MqlApi chain) to avoid the `ConnectionApi →
@@ -93,6 +96,7 @@ export class AppBootstrap {
    *      must be complete; failures here prevent boot.
    */
   public static async run(config: AppBootstrapConfig): Promise<void> {
+    const startedAt = Date.now();
     // Framework cross-module wiring (registry-class handoffs, the
     // security/shadow/command/stack seams). Idempotent; `BootstrapManager.run`
     // re-invokes it. Branch registration is NOT here — the five branch
@@ -123,6 +127,20 @@ export class AppBootstrap {
     console.info(`Connecting to MongoDB database '${config.dbName}'...`);
     await PersistenceManager.get().connect(config.mongoUri, config.dbName);
     console.info('MongoDB connection successful');
+    // ⭐ The boot heals the indexes (#281): every index no
+    // schema doc declares is dropped and named — the boot's act, never
+    // `connect()`'s, so a script from an older checkout cannot drop a newer
+    // world's index. Before the install: a stale unique index refuses rows.
+    const indexesDropped = (await PersistenceManager.get().dropUndeclaredIndexes()).map(
+      (d) => `${d.collection}.${d.name}`
+    );
+
+    // ⭐ The crash reading: the box's ledger before this boot
+    // writes to it. A stop on purpose always leaves a `stop` row; any other
+    // newest row means the last process ended without one. A ledger with no
+    // rows is the box's first boot — no reading at all.
+    const [last] = await UpdateEvent.find<UpdateEvent>({}, { sort: { at: -1 }, limit: 1 });
+    const crash = last === undefined ? undefined : last.kind !== 'stop';
 
     // Content packs — reconcile every shipped `@saxonberg/content-*` pack
     // into the DB: the platform (pack zero — controllers, registries,
@@ -159,10 +177,11 @@ export class AppBootstrap {
             : '') +
           `, requires: ${r.requires.groupsCreated.length + r.requires.groupsFound.length} group(s) ` +
           `(${r.requires.groupsCreated.length} created), ` +
-          `${r.requires.titlesGranted.length + r.requires.titlesKept.length + r.requires.titleConflicts.length} title(s) ` +
+          `${r.requires.titlesGranted.length + r.requires.titlesKept.length + r.requires.titlesRegranted.length + r.requires.titleConflicts.length} title(s) ` +
           `(${r.requires.titlesGranted.length} granted, ${r.requires.titlesKept.length} kept, ` +
+          `${r.requires.titlesRegranted.length} re-granted, ` +
           `${r.requires.titleConflicts.length} conflict)` +
-          (r.requires.skippedSold.length > 0 ? `, ${r.requires.skippedSold.length} row(s) skipped (extent sold)` : '') +
+          (r.requires.skippedSold.length > 0 ? `, ${r.requires.skippedSold.length} row(s) left out (extent sold)` : '') +
           `, boot: ${r.boot['sync-read']} sync-read + ${r.boot.producer} producer, ` +
           (r.staffed ? 'staffed' : 'UNSTAFFED')
       );
@@ -282,8 +301,63 @@ export class AppBootstrap {
 
     // ⭐ …and the world opens HERE, with every subsystem above booted, so
     // the first beat any brain runs meets a complete world.
+    // The clock starts with it: it held at its restored instant through the
+    // boot (the clock stands still while the world is down).
+    WorldClockApi.resume();
     AppApi.openWorld();
     console.info('AppBootstrap: world open — the cast may act');
+
+    // ⭐ The build that is running, read from the checkout,
+    // and this boot on the box's ledger (the boot report's row): how long it took
+    // and whether the stop before it was a crash.
+    // A root of its own: `GitApi.head` admits only a root that names `boot`
+    // with nothing above it.
+    const version = await ExecutionContextApi.runRoot(null, 'system:boot', () => MasterFollower.get().build(), {
+      acting: { system: 'boot' },
+    });
+    const tookMs = Date.now() - startedAt;
+    // ⭐ The boot report: what the boot did to the database that
+    // nobody asked it to — one block in the log, the same facts on the row.
+    const report = {
+      indexesDropped,
+      titlesRegranted: packResults.flatMap((r) => r.requires.titlesRegranted.map((e) => `${r.packId}: ${e}`)),
+      rowsLeftOut: packResults.flatMap((r) =>
+        r.requires.skippedSold.map((s) => `${r.packId}: ${s.path} — held by ${s.heldBy}`)
+      ),
+      installErrors: packResults.flatMap((r) =>
+        r.failure ? [`${r.packId}: ${r.failure.step} — ${r.failure.error}`] : []
+      ),
+    };
+    await new UpdateEvent().fill({
+      kind: 'boot',
+      at: startedAt,
+      sha: version.sha,
+      version: version.stamp(),
+      tookMs,
+      ...(crash !== undefined ? { crash } : {}),
+      ...report,
+    }).save();
+    console.info(
+      `AppBootstrap: ${version.isKnown() ? `${version.label()} — build ${version.shortSha()}` : 'no build to name'}` +
+        ` · booted in ${Math.round(tookMs / 1000)} s` +
+        (crash === undefined ? ' · first boot on this ledger' : crash ? ' · the last stop was a CRASH' : ''),
+    );
+    const section = (title: string, lines: string[]): string =>
+      `  ${title}: ${lines.length === 0 ? 'none' : lines.length}` + lines.map((l) => `\n    ${l}`).join('');
+    const loud = report.indexesDropped.length + report.rowsLeftOut.length + report.installErrors.length > 0;
+    (loud ? console.warn : console.info)(
+      'AppBootstrap: the boot report\n' +
+        [
+          section('indexes dropped', report.indexesDropped),
+          section('titles re-granted', report.titlesRegranted),
+          section('rows left out', report.rowsLeftOut),
+          section('install errors', report.installErrors),
+        ].join('\n'),
+    );
+
+    // ⭐ Following master: inert unless `SAXONBERG_FOLLOW`
+    // names a ref. After the boot row, so its first look reads this boot.
+    MasterFollower.get().boot();
   }
 
   /**
@@ -293,7 +367,7 @@ export class AppBootstrap {
    * Invoked from `Server.stop()`; kept here (not in `services/`) so
    * transport code stays free of engine concerns.
    */
-  public static async shutdown(): Promise<void> {
+  public static async shutdown(stop: PlannedStop | null = null): Promise<void> {
     try {
       await WorldClockApi.shutdown();
     } catch (err) {
@@ -339,5 +413,27 @@ export class AppBootstrap {
     console.info(
       `AppBootstrap: shutdown captured ${r.captured} persistable host(s) in ${r.ms} ms (${r.failed} failed)`,
     );
+    // ⭐ The stop on the box's ledger: the next boot reads it
+    // and knows this was not a crash. A planned stop (a countdown ran — the
+    // PM's `reboot`, or an armed signal) says why and who asked, and its
+    // `at` is its ZERO, so the next boot's `at + tookMs` less it is the
+    // reboot's measured span — the next estimate. An unwarned stop is
+    // `planned: false`, at the moment it was written.
+    try {
+      const version = AppApi.version();
+      await new UpdateEvent().fill({
+        kind: 'stop',
+        at: stop?.planned ? stop.since : Date.now(),
+        sha: version.sha,
+        version: version.stamp(),
+        ...(stop?.reason ? { reason: stop.reason } : {}),
+        ...(stop?.by ? { by: stop.by } : {}),
+        saved: r.captured,
+        saveMs: r.ms,
+        planned: stop?.planned ?? false,
+      }).save();
+    } catch (err) {
+      console.error('AppBootstrap: the stop row was not written (the next boot will read a crash):', err);
+    }
   }
 }

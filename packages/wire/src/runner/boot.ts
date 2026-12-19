@@ -87,6 +87,19 @@ export function databaseRefusal(): string | null {
 /** Wire's own port. 2010 = dev, 2011 = platform e2e, 2012 = here. */
 export const WIRE_PORT = Number(process.env.WIRE_PORT ?? 2012);
 
+/**
+ * ⭐ The world's own root for runtime state (live-ops): `SAXONBERG_ROOT`,
+ * whose `var/` holds the maintenance page and the deploy's stop request —
+ * one per port, so two wire worlds never read each other's request.
+ */
+export const WIRE_STATE_ROOT = join(REPO_ROOT, 'packages', 'wire', '.wire', `root-${WIRE_PORT}`);
+
+/**
+ * Is the next world booted ARMED (`SAXONBERG_PLANNED_STOP=1` — a SIGTERM
+ * starts the in-game countdown, as on the box)? Set by `bootOwnedWorld`.
+ */
+let armedNext = false;
+
 /** Where the booted server's stdout lands; the pack check reads it. */
 export const WIRE_LOG = join(REPO_ROOT, 'packages', 'wire', '.wire', 'server.log');
 
@@ -171,6 +184,12 @@ function serverEnv(): NodeJS.ProcessEnv {
   // set only here and by nothing that stands up a world somebody plays
   // in.
   env.SAXONBERG_TEST_WORLD = '1';
+  // ⭐ Runtime state (live-ops) under this port's own root, and armed only
+  // when the drive asks: an unarmed world stops at once on SIGTERM.
+  mkdirSync(join(WIRE_STATE_ROOT, 'var'), { recursive: true });
+  env.SAXONBERG_ROOT = WIRE_STATE_ROOT;
+  if (armedNext) env.SAXONBERG_PLANNED_STOP = '1';
+  else delete env.SAXONBERG_PLANNED_STOP;
   // The founder handle resolves through the SHIPPED deploy contract —
   // `OfficeRegistry` reads it at boot exactly as production does.
   env.FOUNDER_GOOGLE_EMAIL = env.FOUNDER_GOOGLE_EMAIL ?? 'founder@e2e.local';
@@ -249,7 +268,8 @@ async function answering(url: string): Promise<boolean> {
  * harness's `restartWorld()`, which stops the world with its grace first
  * (`lint:wire-content` refuses a test file that imports it).
  */
-export async function bootOwnedWorld(): Promise<string> {
+export async function bootOwnedWorld(opts: { armed?: boolean } = {}): Promise<string> {
+  armedNext = opts.armed === true;
   const refusal = databaseRefusal();
   if (refusal) throw new Error(refusal);
   const url = `http://localhost:${WIRE_PORT}`;

@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+// release-notes — draft the week's notes (IV.7).
+//
+//   tools/release-notes 2026.51                  # the draft, on stdout
+//   tools/release-notes 2026.51 --out /tmp/notes.md
+//   tools/release-notes 2026.51 --ref HEAD --no-glab --no-ledger --out /tmp/x.md
+//
+// ⭐ Run ON THE BOX: the box holds the deploy ledger,
+// and the notes name what happened to the world that week without any of it
+// becoming a new public read. It reads, never writes anywhere but the draft:
+//
+//   - the merges of the ISO week (Monday 00:00 → Monday 00:00 Pacific, the
+//     zone the version's week is told in) from git: `--first-parent` on
+//     the followed ref (`origin/master` by default), each merge's MR number
+//     and title from its message (`See merge request …!<iid>`);
+//   - each line's LINEAGE (lens 3b: where a member sees a bill become a
+//     change): the MR's closing issues and its `Law:` / `Bill:` / `Case:`
+//     lines, through `glab` — falling back to the merge message's own
+//     `Closes #N` lines when glab is not signed in (`--no-glab` skips it);
+//   - the deploy ledger (`update_events`, the database the server's env
+//     names — `MONGODB_URI` + `MONGODB_DATABASE` from the environment, else
+//     the first of `<root>/.env` (the box) and `<root>/packages/server/.env`
+//     (a worktree); `--env <file>` names another): the week's `boot` rows
+//     (the reboots, and each CRASH — a boot whose stop before it was not
+//     recorded — named by when the world came back and what it was
+//     running) and its `apply` rows (how each merge reached the world:
+//     live, for new things only, or at a reboot). `--no-ledger` skips it.
+//
+// The draft is what the Office of the Prime Minister's communications staff
+// EDIT into what a player would notice, and post as the Office, so it
+// reaches the front page and the press room both:
+//   press post "<headline>" --body "<…>" --kind changelog --as /compact/executive
+//
+// ⚠ The draft goes to stdout (or `--out`), never into the tree: on the box
+// a file written into the checkout is a live edit the follower would hold.
+// The repository's copy (docs/releases/<week>.md) is committed from a
+// worktree, and there `--remove-needs` also deletes every
+// `deploy/needs/*.yaml` raise — a raise is read from its merge's own
+// diff, so once the week is drafted the file has done its work.
+'use strict';
+const { execFileSync } = require('child_process');
+const { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('fs');
+const { createRequire } = require('module');
+const { dirname, join, resolve } = require('path');
+
+const ZONE = 'America/Los_Angeles';
+const PROJECT = 'panterasbox%2Fsaxonberg';
+const ROOT = resolve(__dirname, '..');
+
+function usage(msg) {
+  if (msg) console.error(`release-notes: ${msg}`);
+  console.error('usage: tools/release-notes <YYYY.WW> [--ref <ref>] [--out <file>] [--env <file>] [--no-ledger] [--no-glab] [--remove-needs]');
+  process.exit(2);
+}
+
+const args = process.argv.slice(2);
+const opts = { ref: 'origin/master', env: null, glab: true, ledger: true, removeNeeds: false, out: null };
+let week = null;
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === '--ref') opts.ref = args[++i];
+  else if (a === '--out') opts.out = args[++i];
+  else if (a === '--env') opts.env = args[++i];
+  else if (a === '--no-ledger') opts.ledger = false;
+  else if (a === '--no-glab') opts.glab = false;
+  else if (a === '--remove-needs') opts.removeNeeds = true;
+  else if (a === '-h' || a === '--help') usage();
+  else if (!week) week = a;
+  else usage(`unexpected ${a}`);
+}
+const m = /^(\d{4})\.(\d{2})$/.exec(week ?? '');
+if (!m) usage('the week is YYYY.WW (2026.51)');
+const year = Number(m[1]);
+const wk = Number(m[2]);
+
+/** The UTC instant of 00:00 Pacific on a civil date. */
+function pacificMidnight(y, mo, d) {
+  const guess = Date.UTC(y, mo - 1, d, 8); // PST; corrected below for PDT
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, timeZoneName: 'shortOffset' })
+    .formatToParts(new Date(guess))
+    .find((p) => p.type === 'timeZoneName').value; // "GMT-8" / "GMT-7"
+  const offsetH = Number(/GMT([+-]\d+)/.exec(name)?.[1] ?? '-8');
+  return Date.UTC(y, mo - 1, d) - offsetH * 3600_000;
+}
+
+// The ISO week's Monday: week 1 holds January 4th.
+const jan4 = new Date(Date.UTC(year, 0, 4));
+const monday = new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 86400_000 + (wk - 1) * 7 * 86400_000);
+const start = pacificMidnight(monday.getUTCFullYear(), monday.getUTCMonth() + 1, monday.getUTCDate());
+const nextMonday = new Date(monday.getTime() + 7 * 86400_000);
+const end = pacificMidnight(nextMonday.getUTCFullYear(), nextMonday.getUTCMonth() + 1, nextMonday.getUTCDate());
+const friday = new Date(monday.getTime() + 4 * 86400_000);
+const fridayWords = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(friday);
+
+function git(argv) {
+  return execFileSync('git', argv, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+
+// ── the week's merges ──
+const raw = git([
+  'log', '--first-parent', '--format=%H%x1f%cI%x1f%P%x1f%B%x1e',
+  `--since=${new Date(start).toISOString()}`, `--until=${new Date(end).toISOString()}`, opts.ref,
+]);
+const merges = [];
+for (const rec of raw.split('\x1e')) {
+  const [sha, at, parents, body] = rec.replace(/^\n/, '').split('\x1f');
+  if (!sha || !at) continue;
+  const t = Date.parse(at);
+  if (t < start || t >= end) continue; // committer date, as the version's week reads it
+  const lines = (body ?? '').split('\n').map((l) => l.trim());
+  const iid = /See merge request [\w./-]+!(\d+)/.exec(body ?? '')?.[1] ?? null;
+  const isMerge = (parents ?? '').trim().split(/\s+/).length > 1;
+  const title = isMerge && /^Merge branch /.test(lines[0] ?? '')
+    ? (lines.slice(1).find((l) => l && !/^See merge request/.test(l)) ?? lines[0])
+    : (lines[0] ?? '');
+  const closes = new Set([...(body ?? '').matchAll(/\b(?:Closes|Fixes|Resolves)\s+#(\d+)/gi)].map((x) => Number(x[1])));
+  merges.push({ sha, at, iid: iid ? Number(iid) : null, title, closes, law: [] });
+}
+merges.reverse(); // oldest first, as the week happened
+
+// ── lineage, from the MR ──
+let glabOk = opts.glab;
+for (const mr of merges) {
+  if (!glabOk || mr.iid === null) continue;
+  try {
+    const one = JSON.parse(execFileSync('glab', ['api', `projects/${PROJECT}/merge_requests/${mr.iid}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    if (one.title) mr.title = one.title;
+    for (const line of String(one.description ?? '').split('\n')) {
+      const l = /^\s*(Law|Bill|Case):\s*(.+?)\s*$/.exec(line);
+      if (l) mr.law.push(l[1] === 'Law' ? l[2] : `${l[1]} ${l[2]}`);
+    }
+    const closing = JSON.parse(execFileSync('glab', ['api', `projects/${PROJECT}/merge_requests/${mr.iid}/closes_issues`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    for (const issue of closing) if (issue.iid) mr.closes.add(Number(issue.iid));
+  } catch {
+    console.error('release-notes: glab could not read the MRs — lineage from the merge messages only');
+    glabOk = false;
+  }
+}
+
+// ── the week, from the deploy ledger ──
+/** `KEY=value` from an env file, the way the server's dotenv reads it. */
+function envValue(file, key) {
+  const m = new RegExp(`^\\s*${key}\\s*=\\s*["']?([^"'\\s#]+)`, 'm').exec(readFileSync(file, 'utf8'));
+  return m ? m[1] : null;
+}
+
+async function ledger() {
+  if (!opts.ledger) return null;
+  let uri = process.env.MONGODB_URI ?? null;
+  let db = process.env.MONGODB_DATABASE ?? null;
+  const file = opts.env ? resolve(opts.env) : [join(ROOT, '.env'), join(ROOT, 'packages', 'server', '.env')].find((f) => existsSync(f));
+  if (file) {
+    uri = uri ?? envValue(file, 'MONGODB_URI');
+    db = db ?? envValue(file, 'MONGODB_DATABASE');
+  }
+  if (!uri) {
+    console.error('release-notes: no MONGODB_URI (the environment, <root>/.env or packages/server/.env) — no ledger lines; --no-ledger says so on purpose');
+    process.exit(1);
+  }
+  const { MongoClient } = createRequire(join(ROOT, 'packages', 'server', 'package.json'))('mongodb');
+  const client = await MongoClient.connect(uri, { serverSelectionTimeoutMS: 15_000 });
+  try {
+    const rows = await client
+      .db(db || 'saxonberg')
+      .collection('update_events')
+      .find({ kind: { $in: ['boot', 'stop', 'apply'] } }, { projection: { _id: 0 } })
+      .sort({ at: 1 })
+      .toArray();
+    // The row before the week's first boot names what a crash was running.
+    return rows.filter((r) => r.at < end);
+  } finally {
+    await client.close();
+  }
+}
+
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' });
+
+/** How a merge reached the world, from its newest `apply` row of the week. */
+function reachedBy(rows) {
+  const last = rows.at(-1);
+  if (!last) return null;
+  if (last.outcome === 'failed') return 'failed to load; it went in at a reboot';
+  if (last.outcome === 'applied') return last.need === 'new things only' ? 'live, for new things' : 'live';
+  return 'at a reboot';
+}
+
+(async () => {
+  const rows = await ledger();
+  const week_ = rows?.filter((r) => r.at >= start) ?? null;
+  const headline = `Saxonberg ${week} — the week's changes`;
+  const out = [];
+  out.push(`# ${headline}`, '');
+  out.push(`*Draft for the Office of the Prime Minister, ${fridayWords}. Rewrite each line as what a player would notice, keep its lineage, then post:*`);
+  out.push('', '```', `press post "${headline}" --body "<the lines below>" --kind changelog --as /compact/executive`, '```', '');
+  if (merges.length === 0) out.push('No merges this week.');
+  for (const mr of merges) {
+    const lineage = [mr.iid !== null ? `!${mr.iid}` : mr.sha.slice(0, 7), ...mr.law];
+    if (mr.closes.size > 0) lineage.push(`fixes ${[...mr.closes].sort((a, b) => a - b).map((n) => `#${n}`).join(', ')}`);
+    const how = week_ && mr.iid !== null ? reachedBy(week_.filter((r) => r.kind === 'apply' && r.iid === mr.iid)) : null;
+    if (how) lineage.push(how);
+    out.push(`• ${mr.title}`, `    (${lineage.join(' · ')})`);
+  }
+  if (week_) {
+    const boots = week_.filter((r) => r.kind === 'boot');
+    const crashes = boots.filter((r) => r.crash === true);
+    const planned = boots.length - crashes.length;
+    out.push('');
+    out.push(boots.length === 0
+      ? 'The world did not reboot this week.'
+      : `The world rebooted ${planned === 1 ? 'once' : `${planned} times`} this week${crashes.length > 0 ? `, and crashed ${crashes.length === 1 ? 'once' : `${crashes.length} times`}` : ''}.`);
+    for (const c of crashes) {
+      const before = rows.filter((r) => r.at < c.at).at(-1);
+      const was = before?.version ? `, running ${before.version}` : '';
+      const heard = before ? `; last heard from ${clock.format(new Date(before.at))}` : '';
+      out.push(`• A crash: back ${clock.format(new Date(c.at))}${was}${heard}.`);
+    }
+  }
+  out.push('');
+  const text = out.join('\n');
+  if (opts.out) {
+    const file = resolve(opts.out);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+    console.error(`release-notes: ${merges.length} merge(s) in ${week} → ${file}`);
+  } else {
+    process.stdout.write(text);
+  }
+
+  if (opts.removeNeeds) {
+    const dir = join(ROOT, 'deploy', 'needs');
+    for (const f of existsSync(dir) ? readdirSync(dir) : []) {
+      if (!/\.ya?ml$/.test(f)) continue;
+      rmSync(join(dir, f));
+      console.error(`release-notes: removed deploy/needs/${f} (its merge has been read)`);
+    }
+  }
+})().catch((err) => {
+  console.error(`release-notes: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});

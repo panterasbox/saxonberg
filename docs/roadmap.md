@@ -856,9 +856,13 @@ landing first.
   integration / E2E flows, sandbox escape tests, MongoDB
   connection pooling, message batching, memory-leak audit,
   load testing, error boundaries, admin commands.
-- **Deployment infrastructure** — Docker image, AWS CodeDeploy
-  + Parameter Store + Secrets Manager + S3 + EC2; GitLab CI;
-  health checks. Old PLAN.md AWS section has the spec.
+- ~~**Deployment infrastructure**~~ — ✅ **live ops (MR !904)**: the
+  box follows master by hot reload, reboots through an in-game
+  countdown, CI builds the client and a Friday Docker image, `/healthz`
+  says whether the world is open ([live-ops.md](./subsystems/live-ops.md),
+  [deployment.md](./deployment.md)). Config is SSM Parameter Store at
+  deploy time. Multi-box (CodeDeploy, a second instance) is releases-slate
+  § 0's *much later world*.
 
 ---
 

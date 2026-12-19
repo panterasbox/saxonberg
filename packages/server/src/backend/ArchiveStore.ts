@@ -8,7 +8,10 @@
  *     added next month is copied with no change, and `_id` keeps its stored
  *     type.
  *   - {@link ArchiveStore.land} writes one sealed copy to the box
- *     (`<dir>/copies/`, the newest {@link KEEP_ON_BOX} kept) and then puts
+ *     (`<dir>/copies/`, never over a name already there; the newest
+ *     {@link KEEP_ON_BOX} nightly copies kept, and the newest
+ *     {@link KEEP_ON_BOX} hand-made ones under their own count, so a copy
+ *     made by hand never pushes a nightly copy off the box) and then puts
  *     the same file **off the box**, at `offBoxUrl`:
  *       - `s3://<bucket>[/<prefix>]` — a `PutObject` with write-only
  *         credentials. The bucket's own Object Lock default retention
@@ -33,7 +36,7 @@ import type { Db } from 'mongodb';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { CopiedCollections } from './RecordCopy';
 
-/** How many copies the box keeps. */
+/** How many copies the box keeps — of the nightly copies, and of the hand-made ones, each. */
 export const KEEP_ON_BOX = 14;
 /** How long the off-box stand-in keeps a copy, by default (S3's retention is the bucket's). */
 export const OFF_BOX_DAYS = 30;
@@ -43,7 +46,7 @@ export type LandingFailure = 'box-write' | 'off-box-refused' | 'off-box-unreacha
 
 /** Where one copy landed. */
 export interface Landing {
-  /** The copy's file name, `archive-<date>T<hhmm>Z.age`. */
+  /** The copy's file name, `archive-<date>T<hhmmss>Z.age` (`…Z-hand.age` made by hand). */
   name: string;
   box: boolean;
   offBox: boolean;
@@ -63,7 +66,12 @@ export interface ArchiveStoreConfig {
 }
 
 const DAY_MS = 86_400_000;
-const NAME = /^archive-(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})Z\.age$/;
+/**
+ * A copy's name: to the second since live-ops (#255), to the minute before —
+ * the minute-grained copies already under Object Lock cannot be renamed, so
+ * both grains are read. `-hand` marks a copy made by hand.
+ */
+const NAME = /^archive-(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})(\d{2})?Z(-hand)?\.age$/;
 
 export class ArchiveStore {
   readonly #config: ArchiveStoreConfig;
@@ -116,17 +124,26 @@ export class ArchiveStore {
     return ArchiveStore.readAll(db);
   }
 
-  /** The file name of a copy taken at `at` (UTC, to the minute). */
-  static nameFor(at: number): string {
+  /**
+   * The file name of a copy taken at `at` (UTC, to the second), marked
+   * `-hand` when a person made it rather than the night.
+   */
+  static nameFor(at: number, opts: { byHand?: boolean } = {}): string {
     const iso = new Date(at).toISOString(); // 2026-12-06T04:00:12.345Z
-    return `archive-${iso.slice(0, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}Z.age`;
+    const hms = `${iso.slice(11, 13)}${iso.slice(14, 16)}${iso.slice(17, 19)}`;
+    return `archive-${iso.slice(0, 10)}T${hms}Z${opts.byHand ? '-hand' : ''}.age`;
   }
 
-  /** When the copy named `name` was taken, or null for any other file. */
+  /** When the copy named `name` was taken (either grain), or null for any other file. */
   static timeOf(name: string): number | null {
     const m = NAME.exec(basename(name));
     if (!m) return null;
-    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] ?? 0));
+  }
+
+  /** Was the copy named `name` made by hand? */
+  static isByHand(name: string): boolean {
+    return NAME.exec(basename(name))?.[7] === '-hand';
   }
 
   /** The box's copies directory. */
@@ -134,14 +151,13 @@ export class ArchiveStore {
     return join(this.#config.dir, 'copies');
   }
 
-  /** The copies on the box, newest first. */
+  /** The copies on the box, newest first (by when each was taken, either grain). */
   boxCopies(): string[] {
     const dir = this.boxDir();
     if (!existsSync(dir)) return [];
     return readdirSync(dir)
       .filter((n) => ArchiveStore.timeOf(n) !== null)
-      .sort()
-      .reverse();
+      .sort((a, b) => ArchiveStore.timeOf(b)! - ArchiveStore.timeOf(a)! || b.localeCompare(a));
   }
 
   /** The bytes of a copy on the box, by name or path. */
@@ -150,13 +166,18 @@ export class ArchiveStore {
     return readFileSync(path);
   }
 
-  /** Land one sealed copy, taken at `at`: the box first, then off the box. */
-  async land(bytes: Uint8Array, at: number): Promise<Landing> {
-    const name = ArchiveStore.nameFor(at);
+  /**
+   * Land one sealed copy, taken at `at`: the box first, then off the box.
+   * `byHand` — a person made it (the box tool's `copy` and `rekey`), not the
+   * night: it is named so, and kept under its own count.
+   */
+  async land(bytes: Uint8Array, at: number, opts: { byHand?: boolean } = {}): Promise<Landing> {
+    const name = ArchiveStore.nameFor(at, opts);
     let box = false;
     try {
       mkdirSync(this.boxDir(), { recursive: true });
-      writeFileSync(join(this.boxDir(), name), bytes, { mode: 0o600 });
+      // ⭐ `wx`: a name already on the box is refused, never overwritten (#255).
+      writeFileSync(join(this.boxDir(), name), bytes, { flag: 'wx', mode: 0o600 });
       box = true;
       this.#keepNewestOnBox();
     } catch (err) {
@@ -167,8 +188,13 @@ export class ArchiveStore {
     return { name, box, offBox: off === true, ...(failure ? { failure } : {}) };
   }
 
+  /** The newest {@link KEEP_ON_BOX} of each kind — nightly and by hand — counted apart. */
   #keepNewestOnBox(): void {
-    for (const old of this.boxCopies().slice(KEEP_ON_BOX)) unlinkSync(join(this.boxDir(), old));
+    const copies = this.boxCopies();
+    for (const byHand of [false, true]) {
+      const kind = copies.filter((n) => ArchiveStore.isByHand(n) === byHand);
+      for (const old of kind.slice(KEEP_ON_BOX)) unlinkSync(join(this.boxDir(), old));
+    }
   }
 
   async #putOffBox(name: string, bytes: Uint8Array, at: number): Promise<true | LandingFailure> {

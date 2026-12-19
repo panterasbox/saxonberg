@@ -25,6 +25,8 @@ import { HelpApi } from "../../../../../../api/help";
 import { StuffApi } from "../../../../../../api/stuff";
 import { makeStuff } from "../../../../../../lib/security/__tests__/test-setup";
 import { TestHarnessApi } from "../../../../../../api/test-harness";
+import { AppApi } from "../../../../../../api/app";
+import { BuildVersion } from "../../../../../../lib/update/BuildVersion";
 
 function topic(id: string, body: string): HelpTopic {
   return {
@@ -151,6 +153,22 @@ describe("help controllers", () => {
     expect(out.topic).toBe("shell.result");
     expect(out.body).toContain("Commands");
     expect(out.body).toContain("90"); // mixin count from the index
+  });
+
+  it("⭐ bare `help`'s first line is the running build; none without one", async () => {
+    const spy = vi.spyOn(AppApi, "version").mockReturnValue(
+      new BuildVersion({ sha: "4c758d6aa", at: "2026-12-19T18:02:00-08:00", phase: "alpha", restartsThisWeek: 0 }),
+    );
+    try {
+      const out = await run({});
+      expect(out.body.trimStart().split("\n")[0]).toBe("Saxonberg 2026.51 · alpha");
+      spy.mockReturnValue(BuildVersion.NONE);
+      const bare = await run({});
+      expect(bare.body).not.toContain("Saxonberg 20");
+      expect(bare.body.trimStart().startsWith("Help — the rulebook")).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("⭐ bare `help` lists the verb categories (D24)", async () => {

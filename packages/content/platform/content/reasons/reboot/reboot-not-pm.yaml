@@ -1,0 +1,6 @@
+# `reboot in` / `reboot at` / `reboot cancel` by anyone who does not hold
+# the Prime Minister's seat (live-ops; Constitution IV.5 — the executive
+# maintains the means). The seat is the write's, not the view's.
+facts: {}
+says: "Only the Prime Minister schedules a reboot."
+topic: shell.error

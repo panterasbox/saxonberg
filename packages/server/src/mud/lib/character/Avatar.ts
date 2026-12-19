@@ -11,6 +11,7 @@
  */
 
 import { AppApi } from '../../api/app';
+import { SecurityApi } from '../../api/security';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
@@ -83,7 +84,7 @@ import type {
   RoutingRule,
 } from "@saxonberg/types";
 import { DEFAULT_ROUTING, SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from "@saxonberg/types";
-import type { ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
+import type { BuildState, ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
 import type { CommandContributions } from "../../api/command";
 import type Interactive from "../../platform/idea/Interactive";
 import { TemplatePathPrefixes } from "../paths";
@@ -1188,6 +1189,22 @@ export default abstract class Avatar extends AvatarBase {
     if (arrival) await this.sayArrival(arrival);
     this.markSessionStarted(interactive);
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
+    // ⭐ Logged in during a reboot's countdown: told at once when the world
+    // reboots (the shutdown procedure, point 3) — on THIS
+    // connection, whose arrival it is; the others already heard the marks.
+    const reboot = AppApi.scheduledReboot();
+    if (reboot !== null && reboot.counting && reboot.zero === null) {
+      const { CommandApi } = await import('../../api/command');
+      const told = await CommandApi.wordReason('reboot-in', { left: reboot.left, why: reboot.reason });
+      if (told !== null) {
+        interactive.sendMessage({
+          id: SecurityApi.uuid(),
+          topic: told.topic,
+          body: told.line.toString(),
+          meta: { timestamp: Date.now() },
+        });
+      }
+    }
     // ⭐ The notice at the door (moderation-slate § 12): every act in force
     // on the account says what, which rule, which seat, until when, and how
     // to contest it in the court — at once, and again at the next login.
@@ -1444,6 +1461,13 @@ export default abstract class Avatar extends AvatarBase {
         SESSION_SUBSCRIPTIONS.pressFeed,
         SUBSCRIPTION_SOURCES.pressFeed,
       )) as ReleaseRow[] | null) ?? PressApi.recent().map((b) => PressApi.toRow(b));
+    // ⭐ The running build and any scheduled reboot: the status
+    // bar's version and countdown, the same for everyone.
+    const build = (await this.openSessionSubscription(
+      interactive,
+      SESSION_SUBSCRIPTIONS.build,
+      SUBSCRIPTION_SOURCES.build,
+    )) as BuildState | null;
     const payload: ConnectionEstablishedPayload = {
       userId: interactive.getUserId() ?? "",
       socketId: interactive.getSocketId(),
@@ -1472,6 +1496,7 @@ export default abstract class Avatar extends AvatarBase {
       // press-feed subscription's snapshot; its changes ride
       // `subscription-delta`.
       releaseWindow,
+      ...(build !== null ? { build } : {}),
       ...(frameBackfill.length > 0 ? { frameBackfill } : {}),
       clientState,
       reactionPrefs: {

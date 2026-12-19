@@ -141,10 +141,19 @@ export interface PackRequiresResult {
   groupsFound: string[];
   titlesGranted: string[];
   titlesKept: string[];
+  /**
+   * Titles a former pack holder still held, by a pack's grant alone — no one
+   * bought them — moved back to the claim's holder.
+   */
+  titlesRegranted: string[];
   titleConflicts: string[];
   membersAdded: string[];
-  /** Domain rows skipped because their covering extent is held by nobody in the pack's holder set. */
-  skippedSold: string[];
+  /**
+   * Domain rows left out because their covering extent is held by nobody in
+   * the pack's holder set (a sale), each with who holds it — the boot
+   * report names both.
+   */
+  skippedSold: Array<{ path: string; heldBy: string }>;
 }
 
 /** What a single pack's install/sync run touched. Change lists hold record keys. */
@@ -196,7 +205,10 @@ export interface PackReconcileResult {
 
 /** Why a pack's install failed; recorded on its `pack_installs` row. */
 export interface PackFailure {
-  /** `read` | `flat-key` | `requires-kernel` | `topics` | `reconcile`. */
+  /**
+   * `read` | `flat-key` | `requires-kernel` | `topics` | `reconcile` |
+   * `sold-parent` (a row extends a row left out by a sale, absent from the store).
+   */
   step: string;
   error: string;
   file?: string;
@@ -235,12 +247,20 @@ export interface PackConflict {
     | 'deleted-vs-edited'
     | 'deleted-vs-extended'
     | 'wiki-cas'
-    | 'title';
+    | 'title'
+    | 'deleted-vs-kept';
   /**
    * A human sentence the reason alone cannot carry — today, which rows
    * still extend a parent the pack wanted to reap.
    */
   detail?: string;
+  /**
+   * ⭐ `deleted-vs-kept` only: how many instances of the row
+   * the pack deleted are in somebody's keeping — live and kept
+   * (`isKept()`), or in the record of a host that is not loaded. Absent
+   * on every other conflict.
+   */
+  kept?: number;
 }
 
 /**

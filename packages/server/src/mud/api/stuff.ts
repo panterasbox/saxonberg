@@ -600,7 +600,13 @@ export class StuffApi {
     }
 
     let ClassConstructor: StuffConstructor<T> | undefined;
-    const reloaded = HotReloadApi.getCurrentExport(absoluteClassPath, className);
+    // ⭐ The named export, else `default` — the cold path's own order. A
+    // row-backing class is a DEFAULT export, so asking by name alone never
+    // found a reloaded one and every clone kept the boot copy (the dependent reload's
+    // wire step found it).
+    const reloaded =
+      HotReloadApi.getCurrentExport(absoluteClassPath, className) ??
+      HotReloadApi.getCurrentExport(absoluteClassPath, 'default');
     if (reloaded) {
       ClassConstructor = reloaded as StuffConstructor<T>;
     }
@@ -2170,7 +2176,9 @@ export class StuffApi {
           `'${absoluteClassPath}' — was unloaded via HotReloadApi.unload`
       );
     }
-    const reloaded = HotReloadApi.getCurrentExport(absoluteClassPath, className);
+    const reloaded =
+      HotReloadApi.getCurrentExport(absoluteClassPath, className) ??
+      HotReloadApi.getCurrentExport(absoluteClassPath, 'default');
     if (reloaded) return reloaded;
 
     const modulePath = pathToFileURL(absoluteClassPath).href;

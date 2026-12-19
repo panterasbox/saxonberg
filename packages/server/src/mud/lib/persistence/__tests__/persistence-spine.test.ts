@@ -634,6 +634,9 @@ describe("security (AC #8)", () => {
     // between; gated to the movement primitive.
     // `snapshotCensus` (D9) READS every record for the boot audit's proof —
     // writes nothing, gated to BankingLogic.
+    // `recordsCiting` READS what the records of hosts not
+    // loaded keep of some rows, writes nothing, and is gated to the pack
+    // installer: a sync never destroys what somebody keeps.
     expect(surface.sort()).toEqual(
       [
         "capture",
@@ -657,6 +660,7 @@ describe("security (AC #8)", () => {
         "storedField",
         "storedViewOf",
         "storeReserveLevel",
+        "recordsCiting",
       ].sort(),
     );
   });

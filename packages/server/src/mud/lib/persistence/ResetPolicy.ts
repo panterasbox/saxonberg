@@ -197,6 +197,7 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.PlayerFrames]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
+  [Collections.Sessions]: { verb: 'wipe' },
   [Collections.StandingLedger]: {
     verb: 'keep',
     because:
@@ -204,6 +205,12 @@ export const RESET_DISPOSITIONS: Readonly<
       '(the alpha terms), so the nightly wipe and the ledger never touch',
   },
   [Collections.Transcripts]: { verb: 'wipe' },
+  [Collections.UpdateEvents]: {
+    verb: 'keep',
+    because:
+      'the box\'s own history; a wipe that erased it would read the next ' +
+      'boot as a crash and lose the week\'s reboot count',
+  },
   [Collections.Users]: { verb: 'wipe' },
   [Collections.Votes]: {
     verb: 'wipe-except',

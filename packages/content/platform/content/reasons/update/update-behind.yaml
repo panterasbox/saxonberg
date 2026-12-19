@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: merges apply in order, so every merge
+# behind one that waits waits behind it.
+facts:
+  blocker: text
+  merges: text
+says: "Waiting behind {{ blocker }}: {{ merges }}."
+topic: shell.result

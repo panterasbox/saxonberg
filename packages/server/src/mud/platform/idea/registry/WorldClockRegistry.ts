@@ -59,6 +59,7 @@ import type {
   WorldClockSnapshot,
 } from '../../../api/worldclock';
 import { WorldClockApi } from '../../../api/worldclock';
+import { AppApi } from '../../../api/app';
 import { WeatherApi } from '../../../api/weather';
 import { FireApi } from '../../../api/fire';
 import { AddressApi } from '../../../api/address';
@@ -262,11 +263,17 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       elapsedGameTimeS: state.elapsedGameTimeS,
       lastShutdownRealMs: state.lastShutdownRealMs,
     });
+    // ⭐ The clock stands still while the world is down (one clock;
+    // the reboot): a server booting a closed world holds it at the
+    // restored instant until the world opens (`AppBootstrap` resumes it
+    // beside `AppApi.openWorld`). A boot is minutes on the box, and hours
+    // of game time under load (the drive measured 4,143 game s).
+    if (!AppApi.isWorldOpen()) this.pauseClock();
     this.startSnapshotBackstop();
     this.registerSystemSchedules();
     console.info(
       `WorldClockApi: restored at ${state.elapsedGameTimeS}s ` +
-        `(scale ${this.scale}x)`,
+        `(scale ${this.scale}x)${this.paused ? ', held until the world opens' : ''}`,
     );
   }
 

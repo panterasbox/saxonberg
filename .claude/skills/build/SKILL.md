@@ -199,6 +199,15 @@ The description carries:
 - ⛔ **the soak drive's name**, for the soak lane to run after merge;
 - anything the user should look at first.
 
+⭐ **The deploy need is not a note in the description.** The box derives
+what a merge needs from the files it changed (live-ops D4: live · new
+things only · content · client · restart · reset) and applies or holds it
+by itself. When the files UNDERSELL the change — a content row whose new
+meaning needs a reset, a counter that must move at a restart — commit
+`deploy/needs/<branch-slug>.yaml` with `need:` (one of the six words) and
+`why:` (one line). It can only raise the need, never lower it;
+`lint:deploy-needs` reads its shape. No free-text *"deploy needs …"* line.
+
 ⚠⚠ **Anything the user waits on must justify itself in the message that
 makes them wait** — what it is, why their next step cannot start
 without it, how long. If you cannot write that sentence, hand over now.

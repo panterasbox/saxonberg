@@ -45,8 +45,9 @@ const BySchedulerRegistry = SecurityPolicies.FromTemplate(
 );
 
 /**
- * Framework-intrinsic `AbortReasonRegistry` augmentations — the five
- * reasons the scheduler itself fires. Colocated with the activity-
+ * Framework-intrinsic `AbortReasonRegistry` augmentations — the six
+ * reasons the scheduler itself fires (`restart`: the world is stopping for
+ * a reboot, told to a connected body's acts only). Colocated with the activity-
  * subsystem code so the declaration merge lands whenever anything in
  * the subsystem (mixin or SchedulerApi) imports from this module.
  * Other subsystems that emit their own abort reasons (combat,
@@ -63,6 +64,7 @@ declare module '@saxonberg/types' {
     'preconditions-changed': true;
     'host-destroyed': true;
     thrown: true;
+    restart: true;
   }
 }
 

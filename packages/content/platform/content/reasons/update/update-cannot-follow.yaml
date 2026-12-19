@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: the box is not following master, and why
+# (it is not set to follow one, the fetch failed, the checkout has commits
+# of its own).
+facts:
+  why: text
+says: "The box can't follow master: {{ why }}."
+topic: shell.result

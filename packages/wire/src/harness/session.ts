@@ -172,6 +172,12 @@ export interface SessionOptions {
    * Minister's returns to its holder by rule. Test world only.
    */
   vacate?: string[];
+  /**
+   * ⭐ A session cookie the account already holds:
+   * the socket opens with it and no sign-in is made — how a drive proves a
+   * login survives a reboot. Every other sign-in option is then moot.
+   */
+  cookie?: string;
 }
 
 /** The forged proxy header a session sends, if any. */
@@ -317,7 +323,7 @@ export class Session extends GameConnection {
     opts: SessionOptions = {}
   ): Promise<Session> {
     await assertPacksPresent();
-    const cookie = await login(handle, opts);
+    const cookie = opts.cookie ?? (await login(handle, opts));
     const s = new Session();
     s.handle = handle;
     s.cookie = cookie;
@@ -625,6 +631,15 @@ export class Session extends GameConnection {
   connectionClientState(): Record<string, unknown> | null {
     const payload = this.established?.payload as { clientState?: Record<string, unknown> } | undefined;
     return payload?.clientState ?? null;
+  }
+
+  /**
+   * The running build that rode the last connection frame:
+   * the version, any scheduled reboot, and the client bundle the box serves.
+   */
+  connectionBuild(): { client?: string; build: { sha: string } | null } | null {
+    const payload = this.established?.payload as { build?: { client?: string; build: { sha: string } | null } } | undefined;
+    return payload?.build ?? null;
   }
 
   /**

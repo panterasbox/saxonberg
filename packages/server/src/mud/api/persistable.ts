@@ -338,6 +338,21 @@ export class PersistableApi {
   }
 
   /**
+   * ⭐ How many instances of each of `templatePaths` the records of hosts
+   * that are NOT loaded keep: a record scoped to the row
+   * itself (a kept host of that row), and every captured good of the row
+   * anywhere in a record's contents. A loaded host's record is skipped — its
+   * contents are live, and asked live. One pass over `holder_snapshots`, in
+   * pages, run only when a pack deletes rows. Paths no record keeps are
+   * absent from the answer. Gated to the pack installer, its one caller:
+   * only the spine reads a record's `state`.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'))
+  static recordsCiting(templatePaths: readonly string[]): Promise<Map<string, number>> {
+    return logic().recordsCiting(templatePaths);
+  }
+
+  /**
    * True when a record exists for `scope`. With `key`, tests the single
    * `(scope, key)` record (a multi-instance host); without, whether any
    * record is scoped to `scope` (the host's path).

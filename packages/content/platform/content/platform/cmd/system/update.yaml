@@ -1,0 +1,15 @@
+verbs: [update]
+category: system
+# ⭐ READS only (live-ops): the running version, when it went live, and any
+# scheduled reboot — the same for everyone. The Prime Minister's lists of
+# what is live, new-things-only and waiting join it with the follower,
+# decided in `AppApi.updateStatus`, never here. Scheduling is `reboot`'s.
+controller: /platform/idea/cmd/system/update/UpdateController
+description: "The version the world is running, when it went live, and any scheduled reboot"
+help: |
+  `update` names the version the world is running — *Saxonberg 2026.51 ·
+  alpha*: the year and week of the build, and the phase — the build's
+  commit, when it went live (Pacific), and any scheduled reboot. It comes
+  with the authoring surface, beside `git` and `config`, which every player
+  character carries. To schedule or call off a reboot, see `reboot`.
+validators: []
