@@ -517,6 +517,14 @@ by an identity path no code read; the owner: *"if you need to reference an actua
 to use the player id"* … *"what is this field supposed to be doing for us?"* — it became a caption, and
 attribution stayed with the authoring event.
 
+### P32. What does a restart lose?
+
+A build that restarts, reloads or replaces the running server lists **everything held only in process
+memory** — login sessions, timers, caches, queues, registries filled at boot — and says, for each, what
+survives and how a person meets the loss. *Evidence:* live ops !904 — the whole reboot procedure was
+built, driven 21/21, and only the browser walk found that a reboot signed every player out:
+`express-session` kept sessions in memory, and the wire drive's sessions logged in again by themselves.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
@@ -546,3 +554,12 @@ A renamed key, value or class is grepped across `packages/content` before
 the wave commits; every recipe output that should compose `Crafted` does.
 *Evidence:* ceramics (`fused` → `set` left 11 rows invalid), river
 (`alternateNames` dead in 79 rows), paint (a mill output without `Crafted`).
+
+### B5. Did an approved line ship word for word?
+
+Every line in the requirements' transcript ships **exactly as written**. Changing one — dropping it,
+merging it into another, or rewording it because the new words read better or say more — is a product
+gap (P16), returned to the owner, never decided in the wave. ⚠ "Improving" an approved line does not
+feel like inventing one, which is why it slips past the boundary. *Evidence:* live ops !904 — one wave
+dropped `update`'s three approved summary lines as redundant, and a merge agent switched the version
+line to the game's configured name; both were reverted to the approved words.
