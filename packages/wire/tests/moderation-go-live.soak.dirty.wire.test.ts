@@ -120,6 +120,10 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     const seat = await Session.open(uniqueHandle('mgls-dee'), { startLocation: PLAZA });
     const bea = await Session.open(uniqueHandle('mgls-bea'), { startLocation: PLAZA, accountAgeS: 86_400 });
     opened.push(seat, bea);
+    // Names resolve only for people the speaker knows: introduce both before
+    // the founder appoints the seat and the seat mutes Bea (court.dirty does
+    // the same). Without it `house appoint <handle>` is `no-target` (#239).
+    for (const s of [seat, bea]) expectOk(await s.cmd('introduce'));
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // the seat as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${seat.handle} to member at /guild/moderators`));
