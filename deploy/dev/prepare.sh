@@ -60,6 +60,13 @@ sha_of() {
   [ -f "$1/build.json" ] || return 0
   node -e 'try{const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).sha;process.stdout.write(typeof s==="string"?s:"")}catch{}' "$1/build.json"
 }
+# A bundle is read before it is unpacked: every member a plain file or a
+# directory, at a relative path that never climbs out — a link, a device or
+# an absolute path could write outside the bundle or point the client anywhere.
+bundle_is_safe() {
+  tar -tzf "$1" | awk '/^\// || /(^|\/)\.\.(\/|$)/ { bad = 1 } END { exit bad }' || return 1
+  tar -tvzf "$1" | awk 'NF && substr($0, 1, 1) != "-" && substr($0, 1, 1) != "d" { bad = 1 } END { exit bad }' || return 1
+}
 SERVED="$(sha_of "$DIST")"
 if [ -z "$KEY" ]; then
   echo "prepare: no commit touches the client — nothing to fetch"
@@ -75,8 +82,9 @@ else
     *) curl -fsSL --max-time 300 -o "$WORK/client-dist.tgz" "$URL" && fetched=1 ;;
   esac
   if [ "$fetched" = 1 ] \
+    && bundle_is_safe "$WORK/client-dist.tgz" \
     && rm -rf "$DIST.incoming" && mkdir -p "$DIST.incoming" \
-    && tar -xzf "$WORK/client-dist.tgz" -C "$DIST.incoming" \
+    && tar -xzf "$WORK/client-dist.tgz" -C "$DIST.incoming" --no-same-owner --no-same-permissions \
     && [ -f "$DIST.incoming/index.html" ] \
     && [ "$(sha_of "$DIST.incoming")" = "$KEY" ]; then
     rm -rf "$DIST.previous"

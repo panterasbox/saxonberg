@@ -26,6 +26,7 @@ const follow = (over: Partial<FollowStatus> = {}): FollowStatus => ({
   live: [],
   failed: null,
   held: null,
+  client: null,
   needsReboot: null,
   behind: null,
   content: [],

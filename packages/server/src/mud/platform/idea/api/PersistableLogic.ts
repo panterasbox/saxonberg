@@ -1948,14 +1948,21 @@ async function recordsCitingImpl(templatePaths: readonly string[]): Promise<Map<
     }
     for (const v of Object.values(entry)) walk(v);
   };
-  for (let skip = 0; ; skip += CITING_PAGE) {
-    const page = await PersistedRecord.find<PersistedRecord>({}, { sort: { _id: 1 }, skip, limit: CITING_PAGE });
+  // A cursor by `_id`, never a `skip`: a capture or a delete mid-pass shifts
+  // every later skip page, so a record was read twice or never.
+  for (let after: string | undefined; ; ) {
+    const page = await PersistedRecord.find<PersistedRecord>(
+      {},
+      { sort: { _id: 1 }, limit: CITING_PAGE, ...(after !== undefined ? { after } : {}) },
+    );
+    const last = page.at(-1)?._id;
     for (const record of page) {
       if (recordHostIsLoaded(record.getScope(), record.getOwner())) continue;
       if (wanted.has(record.getScope())) bump(record.getScope());
       walk(record.getState());
     }
-    if (page.length < CITING_PAGE) break;
+    if (page.length < CITING_PAGE || last === undefined) break;
+    after = last;
   }
   return out;
 }

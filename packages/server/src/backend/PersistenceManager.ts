@@ -177,6 +177,14 @@ export interface FindOptions {
    * single range delete instead of a count-and-scan.
    */
   skip?: number;
+  /**
+   * Only rows whose `_id` sorts after this one — a CURSOR page, with
+   * `sort: { _id: 1 }`. A pass over a collection that grows or shrinks
+   * while it reads pages by `_id`, never by `skip`: a row inserted or
+   * deleted mid-pass shifts every later `skip` page, so a row is read twice
+   * or never.
+   */
+  after?: string;
 }
 
 /**
@@ -958,8 +966,17 @@ export class PersistenceManager {
     const _t0 = performance.now();
 
     try {
-      const filtered = this.composeScopeReadFilter(collectionName, query);
-      let cursor = collection.find(filtered);
+      const scoped = this.composeScopeReadFilter(collectionName, query);
+      const filtered =
+        options?.after != null
+          ? {
+              $and: [
+                scoped,
+                { _id: { $gt: ObjectId.isValid(options.after) ? new ObjectId(options.after) : options.after } },
+              ],
+            }
+          : scoped;
+      let cursor = collection.find(filtered as typeof scoped);
       if (options?.sort) cursor = cursor.sort(options.sort);
       if (options?.skip != null) cursor = cursor.skip(options.skip);
       if (options?.limit != null) cursor = cursor.limit(options.limit);

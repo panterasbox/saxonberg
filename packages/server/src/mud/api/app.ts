@@ -164,7 +164,8 @@ export interface MergeLine {
  * reads it in `update`: the ref it follows (null — it follows nothing),
  * why it cannot (null — it can), what the last reboot applied, what went
  * live since, and what waits — the merge that failed to load, the one held
- * by a live edit, the one that needs a reboot and why, and every merge
+ * by a live edit, the one waiting for its client bundle, the one that needs
+ * a reboot and why, and every merge
  * behind the one that waits (ruling 7).
  */
 export interface FollowStatus {
@@ -174,6 +175,8 @@ export interface FollowStatus {
   live: (MergeLine & { need: string; reloaded: number })[];
   failed: MergeLine | null;
   held: { merge: MergeLine; file: string } | null;
+  /** The merge waiting for its client bundle (CI has not published it, or it was refused). */
+  client: MergeLine | null;
   needsReboot: (MergeLine & { cause: string; tableKind: string | null; why: string; reaches: number }) | null;
   /** The merge everything behind waits on, and those merges. */
   behind: { blocker: MergeLine; merges: MergeLine[] } | null;

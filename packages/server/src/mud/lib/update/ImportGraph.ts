@@ -111,22 +111,29 @@ export class ImportGraph {
 
   /**
    * D17 check 3 — why `file` holds state of its own, or empty when it
-   * reads as stateless: a module-level `let`, or a module-level `const`
-   * or a `static` field holding a `Map`/`Set`/`WeakMap`/`WeakSet`/array/
-   * object literal that the file writes after declaring it. A second copy
-   * of such a module would be a second registry beside the first.
-   * Deliberately crude and closed: what it cannot read as stateless is
-   * stateful.
+   * reads as stateless. Deliberately crude and closed: what it cannot read
+   * as stateless is stateful, because a second copy of a stateful module
+   * is a second registry beside the first. State is:
+   *   - a module-level `let` or `var`;
+   *   - a module-level `const` or a `static` field made by `new` of any
+   *     constructor but an immutable value's (`RegExp`, `URL`, `Intl.…`,
+   *     the text codecs) — an emitter, a cache class, a pool;
+   *   - a module-level `const` or a `static` field holding a `Map`/`Set`/
+   *     `WeakMap`/`WeakSet`/array/object literal (`new Array`,
+   *     `Object.create(…)` included) that the file writes after declaring it.
    *
-   * ⭐ A logic singleton (`platform/idea/api/`) is read like any other file
-   * (live-ops W7): its contract is to re-find its state on use, and the
-   * check now READS that rather than assuming it. One shape is a re-find —
-   * a module-level `let` the file only ever reads through a memo guard
-   * (`if (x) return x;`, `if (x !== null) return x;`, `x ??= …`): a fresh
-   * copy finds the same thing again. Anything else a logic file keeps — a
-   * hook wired in at boot, a flag, a queue, a written collection — is a
-   * second copy's to lose (`ContainmentLogic`'s merge hook, `CommandLogic`'s
-   * store flag, `PackLogic`'s kind packs, the standing queues).
+   * ⭐ A logic singleton (`platform/idea/api/`) is read like any other file:
+   * its contract is to re-find its state on use, and the check READS that
+   * rather than assuming it. One shape is a re-find — a module-level `let`
+   * the file only ever reads through a memo guard (`if (x) return x;`,
+   * `if (x !== null) return x;`, `x ??= …`): a fresh copy finds the same
+   * thing again. Anything else a logic file keeps — a hook wired in at boot,
+   * a flag, a queue, a written collection — is a second copy's to lose
+   * (`ContainmentLogic`'s merge hook, `CommandLogic`'s store flag,
+   * `PackLogic`'s kind packs, the standing queues). ⭐ So is an INSTANCE
+   * field with an initializer on the logic class: the follower destroys the
+   * resident singleton after a reload and its Api makes a fresh one, so
+   * whatever the old instance held is gone.
    */
   stateOf(file: string): readonly string[] {
     const code = this.stripped.get(file);
@@ -135,19 +142,34 @@ export class ImportGraph {
     const why: string[] = [];
     const topLevel = ImportGraph.#topLevelLines(code);
     for (const line of topLevel) {
-      const m = /^\s*(?:export\s+)?let\s+([A-Za-z_$][\w$]*)/.exec(line);
-      if (m && !(logic && ImportGraph.#isMemo(code, m[1]!))) why.push(`let ${m[1]}`);
+      const m = /^\s*(?:export\s+)?(let|var)\s+([A-Za-z_$][\w$]*)/.exec(line);
+      if (m && !(logic && ImportGraph.#isMemo(code, m[2]!))) why.push(`${m[1]} ${m[2]}`);
+    }
+    // A module-level const, or a static field, made by `new` of a
+    // constructor that is not an immutable value's: state outright.
+    const madeRe = /^\s*(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*new\s+([A-Za-z_$][\w$.]*)/;
+    for (const line of topLevel) {
+      const m = madeRe.exec(line);
+      if (m && !ImportGraph.#isCollection(m[2]!) && !ImportGraph.#isValueClass(m[2]!)) why.push(`const ${m[1]} = new ${m[2]}`);
+    }
+    for (const m of code.matchAll(
+      /\bstatic\s+(?:readonly\s+)?(#?[A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=\s*new\s+([A-Za-z_$][\w$.]*)/g,
+    )) {
+      if (!ImportGraph.#isCollection(m[2]!) && !ImportGraph.#isValueClass(m[2]!)) why.push(`static ${m[1]} = new ${m[2]}`);
+    }
+    if (logic) {
+      for (const field of ImportGraph.#instanceFields(code)) why.push(`field ${field}`);
     }
     const candidates: { kind: 'const' | 'static'; name: string }[] = [];
     for (const line of topLevel) {
       const m =
-        /^\s*(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:new\s+(?:Map|Set|WeakMap|WeakSet)\b|\[|\{)/.exec(
+        /^\s*(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:new\s+(?:Map|Set|WeakMap|WeakSet|Array)\b|Object\.create\s*\(|\[|\{)/.exec(
           line,
         );
       if (m) candidates.push({ kind: 'const', name: m[1]! });
     }
     const staticRe =
-      /\bstatic\s+(?:readonly\s+)?(#?[A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=\s*(?:new\s+(?:Map|Set|WeakMap|WeakSet)\b|\[|\{)/g;
+      /\bstatic\s+(?:readonly\s+)?(#?[A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=\s*(?:new\s+(?:Map|Set|WeakMap|WeakSet|Array)\b|Object\.create\s*\(|\[|\{)/g;
     for (const m of code.matchAll(staticRe)) candidates.push({ kind: 'static', name: m[1]! });
     const write =
       '(?:\\.(?:set|add|push|delete|clear|splice|unshift|pop|shift|sort|reverse)\\s*\\(|\\s*\\[[^\\]]*\\]\\s*=[^=]|\\.[A-Za-z_$][\\w$]*\\s*=[^=]|\\s*=[^=>]|\\s*\\+\\+|\\s*--|\\s*\\+=)';
@@ -323,6 +345,51 @@ export class ImportGraph {
     return new RegExp(
       `if\\s*\\(\\s*${n}\\s*(?:!==?\\s*(?:null|undefined)\\s*)?\\)\\s*return\\s+${n}\\b|(?<![\\w$.])${n}\\s*\\?\\?=`,
     ).test(code);
+  }
+
+  /** A collection the written-after check reads (`new Map`, `new Array`, …). */
+  static #isCollection(ctor: string): boolean {
+    return /^(?:Map|Set|WeakMap|WeakSet|Array)$/.test(ctor);
+  }
+
+  /** A constructor whose instance is a value nobody writes: a second copy splits nothing. */
+  static #isValueClass(ctor: string): boolean {
+    return /^(?:RegExp|URL|TextEncoder|TextDecoder|Intl\.[A-Za-z]+)$/.test(ctor);
+  }
+
+  /**
+   * The instance fields declared with an initializer in the logic class's
+   * body (`class …Logic`) — the
+   * lines at brace depth 1 that read `name = …` / `private name: T = …`,
+   * an arrow-function field (a method by another spelling) left out.
+   */
+  static #instanceFields(code: string): string[] {
+    const out: string[] = [];
+    let depth = 0;
+    let parens = 0;
+    let inClass = false;
+    for (const line of code.split('\n')) {
+      // The logic class itself (`class FooLogic`): a helper class in the
+      // same file is made per call, and its fields are that call's.
+      if (depth === 0) inClass = /\bclass\s+[A-Za-z_$][\w$]*Logic\b/.test(line);
+      // A line inside a parameter list (a default value) is not a field.
+      if (depth === 1 && parens === 0 && inClass) {
+        const m =
+          /^\s*(?:(?:private|protected|public|readonly|override|declare)\s+)*(#?[A-Za-z_$][\w$]*)\s*[!?]?\s*(?::[^=;(]+)?=(?![=>])\s*(.*)$/.exec(
+            line,
+          );
+        if (m && !/^\s*static\b/.test(line) && !/^(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+)?=>/.test(m[2]!)) {
+          out.push(m[1]!);
+        }
+      }
+      for (const c of line) {
+        if (c === '{') depth++;
+        else if (c === '}') depth = Math.max(0, depth - 1);
+        else if (c === '(') parens++;
+        else if (c === ')') parens = Math.max(0, parens - 1);
+      }
+    }
+    return out;
   }
 
   /** The lines at brace depth 0 (rough: braces in strings count). */

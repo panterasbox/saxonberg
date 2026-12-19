@@ -51,6 +51,9 @@ export interface PlannedStop {
   since: number;
 }
 
+/** How long the stop waits for the follower's look in flight to finish its merge. */
+const FOLLOWER_STOP_BOUND_MS = 60_000;
+
 /**
  * Backend - Singleton for I/O operations.
  */
@@ -135,7 +138,23 @@ export class Backend implements IBackend {
       console.warn('Backend: a stop was requested, but no server is registered to stop');
       return;
     }
-    ExecutionContextApi.runRoot(null, 'system:stop', () => handler(stop), { acting: { system: 'stop' } });
+    // ⭐ The follower stops first: no look starts, and a look in flight
+    // finishes its merge before the save — its `apply` row lands before the
+    // `stop` row, never after. Bounded: a look that hangs never holds the stop.
+    const followerStopped = import('./MasterFollower').then(({ MasterFollower }) => MasterFollower.get().stop());
+    let bound: ReturnType<typeof setTimeout> | null = null;
+    const waited = new Promise<void>((resolve) => {
+      bound = setTimeout(() => {
+        console.error('Backend: the follower\'s look did not finish within a minute; stopping anyway');
+        resolve();
+      }, FOLLOWER_STOP_BOUND_MS);
+    });
+    void Promise.race([followerStopped, waited])
+      .catch((err: unknown) => console.error('Backend: the follower did not stop cleanly; stopping anyway:', err))
+      .then(() => {
+        if (bound !== null) clearTimeout(bound);
+        ExecutionContextApi.runRoot(null, 'system:stop', () => handler(stop), { acting: { system: 'stop' } });
+      });
   }
 
   /**

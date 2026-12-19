@@ -66,6 +66,18 @@ const TREE = new Map<string, string>([
     `export class Cat {\n  static #all = new Set<string>();\n  static add(x: string) { Cat.#all.add(x); }\n}\n`,
   ],
   [`${MUD}/lib/s/Table.ts`, `const WORDS = ['a', 'b'];\nexport class Words { has(w: string) { return WORDS.includes(w); } }\n`],
+  // Fail closed: a var; anything made by `new` but an immutable value's; a
+  // written `Object.create` or `new Array`; a RegExp constant is a value.
+  [`${MUD}/lib/s/Old.ts`, `var hits = 0;\nexport function hit() { hits += 1; }\n`],
+  [`${MUD}/lib/s/Bus.ts`, `import { EventEmitter } from 'events';\nconst bus = new EventEmitter();\nexport class Bus { static pool = new Pool(); on(f: () => void) { bus.on('x', f); } }\n`],
+  [`${MUD}/lib/s/Bag.ts`, `const bag = Object.create(null);\nconst list = new Array<string>();\nexport function put(k: string) { bag[k] = 1; list.push(k); }\n`],
+  [`${MUD}/lib/s/Re.ts`, `const WORD = new RegExp('w+');\nconst AT = new URL('https://x');\nexport class Re { static FMT = new Intl.NumberFormat('en'); t(s: string) { return WORD.test(s) && AT; } }\n`],
+  // A logic class's instance field is lost when the follower re-finds it; an
+  // arrow field, a parameter's default and a helper class's field are not state.
+  [
+    `${MUD}/platform/idea/api/QueueLogic.ts`,
+    `class Draw {\n  private used = new Map();\n}\nexport class QueueLogic {\n  private queue: string[] = [];\n  private ready = false;\n  private run = (x: number) => x;\n  go(\n    seat: string = 'pm',\n  ) { this.queue.push(seat); this.ready = true; return new Draw(); }\n}\n`,
+  ],
   // instanceof: tested through an import and locally; an error class is exempt.
   [
     `${MUD}/lib/i/Coin.ts`,
@@ -147,6 +159,20 @@ describe('ImportGraph — D17 check 3, state of its own', () => {
 
   it('reads a constant table never written as stateless', () => {
     expect(graph.stateOf(`${MUD}/lib/s/Table.ts`)).toEqual([]);
+  });
+
+  it('⭐ fails closed: a var, anything made by new, a written Object.create or new Array', () => {
+    expect(graph.stateOf(`${MUD}/lib/s/Old.ts`)).toEqual(['var hits']);
+    expect(graph.stateOf(`${MUD}/lib/s/Bus.ts`)).toEqual(['const bus = new EventEmitter', 'static pool = new Pool']);
+    expect(graph.stateOf(`${MUD}/lib/s/Bag.ts`)).toEqual(['const bag written', 'const list written']);
+  });
+
+  it('an immutable value made by new (RegExp, URL, Intl) is not state', () => {
+    expect(graph.stateOf(`${MUD}/lib/s/Re.ts`)).toEqual([]);
+  });
+
+  it("⭐ a logic class's instance fields are state; an arrow field, a default and a helper's field are not", () => {
+    expect(graph.stateOf(`${MUD}/platform/idea/api/QueueLogic.ts`)).toEqual(['field queue', 'field ready']);
   });
 
   it('⭐ reads a logic file too (W7): a memo re-finds; anything else it keeps is state', () => {

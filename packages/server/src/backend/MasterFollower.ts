@@ -44,7 +44,7 @@
  */
 
 import { execFile } from 'child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { promisify } from 'util';
@@ -116,6 +116,7 @@ const EDITED_LIVE: ReadonlySet<PackConflict['reason']> = new Set<PackConflict['r
 interface Waiting {
   failed: MergeLine | null;
   held: { merge: MergeLine; file: string } | null;
+  client: MergeLine | null;
   needsReboot: FollowStatus['needsReboot'];
   behind: FollowStatus['behind'];
 }
@@ -135,7 +136,7 @@ export class MasterFollower {
   private appliedAtReboot: MergeLine[] = [];
   /** The merges applied in place since this process booted, in order. */
   private live: FollowStatus['live'] = [];
-  private waiting: Waiting = { failed: null, held: null, needsReboot: null, behind: null };
+  private waiting: Waiting = { failed: null, held: null, client: null, needsReboot: null, behind: null };
   /** A merge failed to load: the ref's commit at that look — the follower waits for it to move. */
   private stoppedAt: string | null = null;
   /** `<sha>:<outcome>` already on the ledger this process — a waiting merge is written once. */
@@ -144,6 +145,10 @@ export class MasterFollower {
   private contentNotes: ContentNote[] = [];
   /** Merges already logged as waiting for their client bundle — one line each, not one a look. */
   private readonly bundleAwaited = new Set<string>();
+  /** The look in flight, if any — what the stop waits out before its save. */
+  private inFlight: Promise<void> | null = null;
+  /** Stopped (the world reached zero, or the checkout could not be rewound): no further look starts. */
+  private stopped = false;
 
   private constructor() {}
 
@@ -200,6 +205,7 @@ export class MasterFollower {
     const seconds = Number(process.env.SAXONBERG_FOLLOW_INTERVAL_S ?? DEFAULT_INTERVAL_S);
     const intervalMs = Math.max(1, Number.isFinite(seconds) ? seconds : DEFAULT_INTERVAL_S) * 1000;
     const next = (): void => {
+      if (this.stopped) return;
       this.timer = setTimeout(() => {
         void ExecutionContextApi.runRoot(null, 'system:update', () => this.look(), { acting: { system: 'update' } })
           .catch((err: unknown) => console.error('MasterFollower: a look failed:', err))
@@ -209,6 +215,21 @@ export class MasterFollower {
     };
     next();
     console.info(`MasterFollower: following ${ref} — a look every ${Math.round(intervalMs / 1000)} s`);
+  }
+
+  /**
+   * ⭐ Stop following — the world's zero (`Backend.requestStop`): no look
+   * starts again, a look in flight finishes the merge it is on and goes no
+   * further, and the answer settles once it has — so its `apply` row is on
+   * the ledger before the stop's save and `stop` row, never after.
+   */
+  public stop(): Promise<void> {
+    this.stopped = true;
+    if (this.timer !== null) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    return this.inFlight ?? Promise.resolve();
   }
 
   /**
@@ -226,6 +247,7 @@ export class MasterFollower {
         live: [],
         failed: null,
         held: null,
+        client: null,
         needsReboot: null,
         behind: null,
         content: [],
@@ -315,12 +337,18 @@ export class MasterFollower {
 
   /** One look (D5): runs directly under the `update` root {@link boot} plants. */
   private async look(): Promise<void> {
-    if (this.looking || this.ref === null || !AppApi.isWorldOpen()) return;
+    if (this.looking || this.stopped || this.ref === null || !AppApi.isWorldOpen()) return;
     this.looking = true;
+    const once = this.lookOnce(this.ref);
+    this.inFlight = once.then(
+      () => undefined,
+      () => undefined,
+    );
     try {
-      await this.lookOnce(this.ref);
+      await once;
     } finally {
       this.looking = false;
+      this.inFlight = null;
     }
   }
 
@@ -338,7 +366,7 @@ export class MasterFollower {
     // A failed merge holds the follower until the ref moves (D7).
     if (this.stoppedAt !== null && this.stoppedAt === read.target) return;
     this.stoppedAt = null;
-    const waiting: Waiting = { failed: null, held: null, needsReboot: null, behind: null };
+    const waiting: Waiting = { failed: null, held: null, client: null, needsReboot: null, behind: null };
     this.waiting = waiting;
     if (read.ahead.length === 0) return;
 
@@ -347,6 +375,8 @@ export class MasterFollower {
     let head = read.head;
     let blocker: MergeLine | null = null;
     for (const merge of read.ahead) {
+      // The world reached zero: the merge applied last stands, and nothing more is applied.
+      if (this.stopped) break;
       const line = MasterFollower.line(merge);
       if (blocker !== null) {
         waiting.behind ??= { blocker, merges: [] };
@@ -376,27 +406,36 @@ export class MasterFollower {
         });
         continue;
       }
-      // A live edit: the path itself, or an untracked directory holding it.
-      const dirty = merge.files.find((f) =>
-        read.dirty.some((d) => d === f.path || (d.endsWith('/') && f.path.startsWith(d))),
-      );
+      // A live edit: the path itself, or an untracked directory holding it —
+      // in what the merge changes, or in any file its reload set would
+      // re-evaluate (a dependent edited live would go live under `update`).
+      const isDirty = (path: string): boolean =>
+        read.dirty.some((d) => d === path || (d.endsWith('/') && path.startsWith(d)));
+      const prefix = `${scan.repoRoot}/`;
+      const dirty =
+        merge.files.map((f) => f.path).find(isDirty) ??
+        need.reloadSet.map((f) => (f.startsWith(prefix) ? f.slice(prefix.length) : f)).find(isDirty);
       if (dirty) {
-        waiting.held = { merge: line, file: dirty.path };
+        waiting.held = { merge: line, file: dirty };
         blocker = line;
-        await this.recordOnce(merge, 'held', need, { held: dirty.path });
+        await this.recordOnce(merge, 'held', need, { held: dirty });
         continue;
       }
 
       // The client's bundle (D5, D15): fetched BEFORE the advance, so a merge
       // whose bundle CI has not published yet stops here, and the next look
       // tries again — the merges behind it go with it then.
+      // It waits like any other merge that cannot apply yet: the PM's status
+      // names it, and every merge behind it waits behind it.
       const bundle = need.client ? await MasterFollower.stageBundle(merge.sha) : 'none';
       if (bundle === 'missing') {
         if (!this.bundleAwaited.has(merge.sha)) {
           this.bundleAwaited.add(merge.sha);
           console.info(`MasterFollower: ${MasterFollower.words(line)} waits for its client bundle; the next look tries again`);
         }
-        break;
+        waiting.client = line;
+        blocker = line;
+        continue;
       }
 
       // ── apply (D7) ──
@@ -410,12 +449,26 @@ export class MasterFollower {
       } catch (err) {
         // The registry is untouched (all or nothing): the old code still runs.
         if (bundle === 'staged') MasterFollower.dropStagedBundle();
-        await GitApi.rewindTo(head);
-        const error = err instanceof Error ? err.message : String(err);
+        let error = err instanceof Error ? err.message : String(err);
         console.error(`MasterFollower: ${MasterFollower.words(line)} failed to load; the old code is still running:`, err);
         waiting.failed = line;
         blocker = line;
         this.stoppedAt = read.target;
+        try {
+          await GitApi.rewindTo(head);
+        } catch (rewind) {
+          // ⚠ The worst state the box can be in: the checkout holds the new
+          // code and memory the old. No further look may reload against a
+          // disk that is not what runs; the follower stops until a reboot.
+          const why = rewind instanceof Error ? rewind.message : String(rewind);
+          console.error(
+            `MasterFollower: the checkout could not be rewound to ${head.slice(0, 7)} after ${MasterFollower.words(line)} failed — ` +
+              'the disk and the running code now disagree; following stops until a reboot:',
+            rewind,
+          );
+          error = `${error}; the rewind failed too: ${why}`;
+          this.stopped = true;
+        }
         await this.recordOnce(merge, 'failed', need, { error: error.slice(0, 500) });
         continue;
       }
@@ -621,9 +674,14 @@ export class MasterFollower {
         if (!res.ok) return 'missing';
         writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
       }
+      const refused = await MasterFollower.unsafeMember(tgz);
+      if (refused !== null) {
+        console.error(`MasterFollower: the bundle at ${url} is refused — ${refused}`);
+        return 'missing';
+      }
       rmSync(incoming, { recursive: true, force: true });
       mkdirSync(incoming, { recursive: true });
-      await run('tar', ['-xzf', tgz, '-C', incoming]);
+      await run('tar', ['-xzf', tgz, '-C', incoming, '--no-same-owner', '--no-same-permissions']);
       const stamped = MasterFollower.bundleSha(incoming);
       if (stamped !== sha || !existsSync(join(incoming, 'index.html'))) {
         console.error(`MasterFollower: the bundle at ${url} is not ${sha.slice(0, 7)}'s (its build.json says ${stamped || 'nothing'})`);
@@ -641,6 +699,29 @@ export class MasterFollower {
   }
 
   /**
+   * ⭐ Why a bundle may not be unpacked, or null when it may: every member
+   * must be a plain file or a directory, at a relative path that never
+   * climbs out (`..`) — a link, a device or an absolute path could write
+   * outside the bundle's directory or point the served client anywhere.
+   * Read from the archive's own listing, BEFORE anything is extracted.
+   */
+  private static async unsafeMember(tgz: string): Promise<string | null> {
+    const { stdout: names } = await run('tar', ['-tzf', tgz], { maxBuffer: 64 * MB });
+    for (const name of names.split('\n')) {
+      if (name === '') continue;
+      if (name.startsWith('/')) return `an absolute path (${name})`;
+      if (name.split('/').includes('..')) return `a path that climbs out (${name})`;
+    }
+    const { stdout: listing } = await run('tar', ['-tvzf', tgz], { maxBuffer: 64 * MB });
+    for (const row of listing.split('\n')) {
+      if (row === '') continue;
+      const type = row.charAt(0);
+      if (type !== '-' && type !== 'd') return `a member that is not a file or a directory (${row.trim()})`;
+    }
+    return null;
+  }
+
+  /**
    * ⭐ Swap the staged bundle in: `dist` → `dist.previous`, `dist.incoming`
    * → `dist`. The static server reads per request, so it serves the new
    * client at once. The previous bundle's hashed assets are carried over
@@ -655,7 +736,14 @@ export class MasterFollower {
     renameSync(dist, previous);
     renameSync(`${dist}.incoming`, dist);
     const oldAssets = join(previous, 'assets');
-    if (existsSync(oldAssets)) cpSync(oldAssets, join(dist, 'assets'), { recursive: true, force: false });
+    const newAssets = join(dist, 'assets');
+    // Never through a link: a copy follows it wherever it points.
+    const linked = (p: string): boolean => existsSync(p) && lstatSync(p).isSymbolicLink();
+    if (linked(oldAssets) || linked(newAssets)) {
+      console.error(`MasterFollower: an assets directory is a link; the previous client's chunks are not carried over`);
+    } else if (existsSync(oldAssets)) {
+      cpSync(oldAssets, newAssets, { recursive: true, force: false });
+    }
     console.info(`MasterFollower: serving client ${MasterFollower.bundleSha(dist).slice(0, 7)} (the previous at ${previous})`);
   }
 
