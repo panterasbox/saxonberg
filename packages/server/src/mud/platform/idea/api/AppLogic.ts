@@ -547,7 +547,10 @@ export class AppLogic extends ApiLogic {
     return actor;
   }
 
-  /** At zero, a reboot verb is answered as every command is: with the closing line. */
+  /**
+   * At zero, a reboot verb is answered as every command is: with the closing line.
+   * @nothing before zero there is nothing to refuse — the act proceeds.
+   */
   private refuseAtZero(state: RebootState): RebootAnswer | null {
     if (state.zero === null) return null;
     return {
