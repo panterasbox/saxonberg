@@ -20,8 +20,8 @@ description: >-
   exactly as a `Watercourse` row does.
 requires:
   groups:
-    - name: transport
+    - path: /system/transport/groups/transport
       purpose: the transport pack's own body — the ways and what runs on them
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/transport, holder: { group: transport } }
+    - { extent: /system/transport, holder: { group: /system/transport/groups/transport } }

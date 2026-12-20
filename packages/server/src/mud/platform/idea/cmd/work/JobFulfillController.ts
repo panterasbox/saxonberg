@@ -18,10 +18,11 @@ import { JobControllerBase, TOPIC } from './JobControllerBase';
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 import { ContractApi } from "../../../../api/contract";
+import { Refusal } from "../../../../lib/errors";
 
 
 interface FulfillModel extends CommandModel {
-  /** A gig id (or unique prefix); bare = the single active claim. */
+  /** A claim's number on its board; bare = the single active claim. */
   id?: string;
 }
 
@@ -31,10 +32,17 @@ export default class JobFulfillController extends JobControllerBase<FulfillModel
     let id = raw;
     const mine = await ContractApi.activeClaims();
     if (raw) {
-      const matches = mine.filter((g) => g.contractId.startsWith(raw));
-      if (matches.length === 1) id = matches[0]?.contractId ?? raw;
-      // No match among held claims: pass the raw id through (an open
-      // bounty is fulfillable without a claim) — the Api speaks to it.
+      // ⭐ A claim by its number on its board (paths D11) — the drop has
+      // no board, so the number is matched among the claims you hold.
+      const n = Number(raw);
+      const matches = Number.isInteger(n) ? mine.filter((g) => g.n === n) : [];
+      if (matches.length !== 1) {
+        return this.refuse(
+          context,
+          new Refusal(matches.length === 0 ? "job-no-claim-numbered" : "job-claims-numbered-alike", { n: raw }),
+        );
+      }
+      id = matches[0]?.contractId ?? raw;
     } else {
       if (mine.length === 0) {
         return this.fail(

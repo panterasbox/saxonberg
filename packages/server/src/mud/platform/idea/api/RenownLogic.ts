@@ -159,7 +159,7 @@ function inScope(ev: RenownEvent, scope: RenownScope): boolean {
 }
 
 /**
- * The keys a body is listed by in a managed group's `memberIds`: its
+ * The keys a body is listed by on a group's roll: its
  * identity path, and for a player its `playerId` too — the two id kinds
  * `Contacts.refreshGroups` itself queries by.
  */
@@ -175,7 +175,7 @@ function memberKeys(body: Stuff): string[] {
  * ⭐ The objective `Group`s a signal occurred within (audience-writes D6),
  * read from memory — no database read per listener:
  *   - a channel act's own `groupRef`;
- *   - the managed groups either side holds resident (`Contacts`) that list
+ *   - the groups either side holds resident (`Contacts`) that list
  *     the OTHER side by one of its keys — so an NPC heard by a player in the
  *     player's guild still counts, read from the player's side;
  *   - either side's active party that lists the other (`party:<path>`).
@@ -196,7 +196,7 @@ function resolveGroups(sourceId: string, subjectId: string, scope: string): Grou
   if (!a || !b) return [...groups];
 
   for (const [side, other] of [[a, b], [b, a]] as const) {
-    // The managed circles this side holds that list the other.
+    // The groups this side holds that list the other.
     if (MixinApi.isContacts(side)) {
       const keys = memberKeys(other);
       for (const g of side.residentGroups()) {

@@ -66,7 +66,8 @@ beforeEach(() => {
   seed('/home/ana/papers/arrival-note', 'instrument', { face: 'An Arrival Note', history: [] });
   seed('/home/ana/scripts/greet', 'msh', { source: 'say hi' });
   seed('/home/ben/papers/arrival-note', 'instrument', { face: 'An Arrival Note', history: [] });
-  seed('/wiki/guide/new-here', 'msh', { source: 'look' });
+  // A public document outside any home (not under /wiki: the CMS shows the wiki's own store there — paths D58).
+  seed('/studio/guide/new-here', 'msh', { source: 'look' });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -85,8 +86,8 @@ describe('read and pagesOf', () => {
   });
 
   it('a public tree reads for anyone, and nobody acting reads only what is public', async () => {
-    expect(await as(ben, () => DocumentApi.read('/wiki/guide/new-here'))).not.toBeNull();
-    expect(await as(null, () => DocumentApi.read('/wiki/guide/new-here'))).not.toBeNull();
+    expect(await as(ben, () => DocumentApi.read('/studio/guide/new-here'))).not.toBeNull();
+    expect(await as(null, () => DocumentApi.read('/studio/guide/new-here'))).not.toBeNull();
     await refusedWith(as(null, () => DocumentApi.read('/home/ana/scripts/greet')), '/home/ana/scripts/greet');
   });
 
@@ -155,7 +156,7 @@ describe('list, listOfKind, findByKey, foldersUnder', () => {
 });
 
 describe('ls', () => {
-  /** The listing before the gate (the pre-W1 algorithm, verbatim), for the byte-identity pin. */
+  /** The listing before the gate (the pre-W1 algorithm, folders now marked `/`), for the byte-identity pin. */
   function beforeTheGate(basePath: string, all: Doc[], recursive: boolean): string[] {
     const baseSegments = basePath.split('/').length;
     const under = all.filter((d) => d.path === basePath || String(d.path).startsWith(`${basePath}/`));
@@ -168,7 +169,9 @@ describe('ls', () => {
         seen.add(shown);
         const title = shown === path ? DocumentApi.kinds().byName(String(d.kind))?.titleOf(path, d.data as Record<string, unknown>) ?? '' : '';
         const leaf = shown.slice(shown.lastIndexOf('/') + 1);
-        lines.push(title !== '' && title !== leaf ? `${shown}  — ${title}` : shown);
+        // A folder prints with its trailing `/` (paths W3c, the W0 transcript).
+        const line = shown === path ? shown : `${shown}/`;
+        lines.push(title !== '' && title !== leaf ? `${line}  — ${title}` : line);
       }
     }
     return lines;
@@ -192,13 +195,14 @@ describe('ls', () => {
     for (const recursive of [false, true]) {
       expect(await ls(ana, '/home/ana', recursive)).toEqual(beforeTheGate('/home/ana', docs, recursive));
     }
-    expect(await ls(ben, '/wiki', false)).toEqual(beforeTheGate('/wiki', docs, false));
+    expect(await ls(ben, '/studio', false)).toEqual(beforeTheGate('/studio', docs, false));
   });
 
   it('ls /home names every member\'s folder; ls -R /home holds no path inside another\'s home', async () => {
-    expect(await ls(ben, '/home')).toEqual(['/home/ana', '/home/ben']);
+    expect(await ls(ben, '/home')).toEqual(['/home/ana/', '/home/ben/']);
     const deep = await ls(ben, '/home', true);
-    expect(deep.some((l) => l.startsWith('/home/ana/'))).toBe(false);
+    // The home folder itself is named (`/home/ana/`, a folder's `/`); nothing inside it is.
+    expect(deep.some((l) => l.startsWith('/home/ana/') && l !== '/home/ana/')).toBe(false);
     expect(deep).toContain('/home/ben/papers/arrival-note');
   });
 
@@ -228,6 +232,6 @@ describe('the CMS document backend agrees with the shell', () => {
       ['/home/ben', 'folder'],
     ]);
     expect(home.entries.map((e) => e.path)).toEqual(await as(ben, () => DocumentApi.foldersUnder('/home')));
-    expect((await viaCms(ben, () => CmsApi.read('document', '/wiki/guide/new-here'))).body).toBe('look');
+    expect((await viaCms(ben, () => CmsApi.read('document', '/studio/guide/new-here'))).body).toBe('look');
   });
 });

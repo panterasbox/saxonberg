@@ -3,11 +3,20 @@
  *
  * A `Brand` is a named product line (Volk vodka, Vionne Noir) that resolves
  * to **one** owning {@link Corpo} — or to **none** (the independent). Like
- * {@link Corpo}, a pure-data leaf template authored under
- * `/stuff/idea/corpo/Brand/<key>`, read by the catalogue from `template.data`,
- * never cloned as live Stuff.
+ * {@link Corpo}, a pure-data leaf template read by the catalogue from
+ * `template.data`, never cloned as live Stuff.
  *
- * **`owner` is a Corpo `key`; the empty string is the independent.** A
+ * ⭐ **A mark lives under its owner (paths W5).** A firm's marks are rows at
+ * `/corpo/<firm>/brands/<mark>`; an independent business's mark is a row
+ * BESIDE its business row (a sibling under the same `idea/` folder). The
+ * catalogue finds a mark wherever it lies by its class, so the path is the
+ * mark's identity and its LEAF is its word (`volk`) — no `key:` is
+ * authored. A `brand:` reference names a mark by path, or by its word while
+ * the word names one mark.
+ *
+ * **`owner` is a Corpo `key`; the empty string is the independent.** Under
+ * a firm's folder the folder says whose it is (`/corpo/veshko/brands/volk`
+ * is Veshko's) and the row states no `owner:`; elsewhere the row states it. A
  * brand with `owner === ''` is a real, named brand carried by no corpo —
  * the microdistiller / family operation (Crowsfoot Gin). The independent
  * path falls out of the model as the *absence of an owner edge*, not a
@@ -24,7 +33,6 @@
 
 import { Idea } from "../../../lib/stuff/Idea";
 import { NamedMixin } from "../../../lib/description/Named";
-import { TemplatePathPrefixes } from "../../../lib/paths";
 import type { FieldMeta } from "../../../lib/mixin";
 
 /**
@@ -33,6 +41,9 @@ import type { FieldMeta } from "../../../lib/mixin";
  * catalogue / logic interprets (resolves to a null corpo).
  */
 export interface BrandDescriptor {
+  /** The mark's template path — its identity (`/corpo/veshko/brands/volk`). */
+  path: string;
+  /** The mark's word: its path's leaf (`volk`). */
   key: string;
   name: string;
   /** Owning Corpo `key`, or `''` for an independent (no corpo mark). */
@@ -56,11 +67,9 @@ export interface BrandDescriptor {
  * `name` meta with the block below property-by-property.
  */
 export default class Brand extends NamedMixin(Idea) {
-  /** Per-instance template path prefix: `/stuff/idea/corpo/Brand/<key>`. */
-  static readonly TEMPLATE_PATH_PREFIX = TemplatePathPrefixes.brand;
+  /** The class every mark row names — the catalogue finds marks by it. */
+  static readonly CLASS_PATH = "/platform/idea/corpo/Brand";
 
-  /** Durable join key (e.g. `'volk'`). Non-empty. */
-  public key: string = "";
   /** Owning Corpo `key`, or `''` = independent (no corpo mark). */
   public owner: string = "";
   /** The government whose colors this is (`''` — a trade brand). */
@@ -73,23 +82,12 @@ export default class Brand extends NamedMixin(Idea) {
   public descriptor: string = "";
 
   static fieldMeta: FieldMeta = {
-    key: { persistent: true },
     owner: { persistent: true },
     government: { persistent: true },
     category: { persistent: true },
     positioning: { persistent: true },
     descriptor: { persistent: true },
   };
-
-  public getKey(): string {
-    return this.key;
-  }
-  public setKey(value: string): void {
-    if (typeof value !== "string" || value.length === 0) {
-      throw new TypeError("Brand.key must be a non-empty string");
-    }
-    this.key = value;
-  }
 
   /** The owning Corpo `key`, or `''` for an independent. */
   public getOwner(): string {
@@ -104,7 +102,7 @@ export default class Brand extends NamedMixin(Idea) {
     this.owner = value;
   }
 
-  /** Whether this brand belongs to no corpo (the independent). */
+  /** The government whose colors this is, or `''` for a trade brand. */
   public getGovernment(): string {
     return this.government;
   }
@@ -115,6 +113,7 @@ export default class Brand extends NamedMixin(Idea) {
     this.government = value;
   }
 
+  /** Whether this brand belongs to no corpo (the independent). */
   public isIndependent(): boolean {
     return this.owner.length === 0;
   }

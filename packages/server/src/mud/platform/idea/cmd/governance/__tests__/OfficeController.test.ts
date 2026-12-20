@@ -38,6 +38,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
+  asModule,
 } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { EventApi } from '../../../../../api/event';
@@ -88,8 +89,8 @@ function installStore(): void {
   const find = vi.fn(
     async (collection: string, query: Record<string, unknown>) => {
       const arr = col(collection);
-      if (typeof query.officeKey === 'string') {
-        return arr.filter((d) => d.officeKey === query.officeKey);
+      if (typeof query.path === 'string') {
+        return arr.filter((d) => d.path === query.path);
       }
       if (typeof query.playerIds === 'string') {
         return arr.filter(
@@ -221,11 +222,11 @@ describe('office (assign / vacate / list controllers)', () => {
     }) as never);
     announced = [];
     vi.spyOn(EventApi, 'emit').mockImplementation(((name: string, payload: unknown) => {
-      if (name === Events.OfficeChanged) announced.push(payload as { officeKey: string; holderPlayerId: string | null; line: string });
+      if (name === Events.OfficeChanged) announced.push(payload as { office: string; holderPlayerId: string | null; line: string });
     }) as never);
   });
 
-  let announced: Array<{ officeKey: string; holderPlayerId: string | null; line: string }> = [];
+  let announced: Array<{ office: string; holderPlayerId: string | null; line: string }> = [];
 
   afterEach(() => {
     if (prevTwitch === undefined) delete process.env[TWITCH_ENV];
@@ -259,9 +260,10 @@ describe('office (assign / vacate / list controllers)', () => {
 
   it('list names a holder who has signed out by the name on their record, never their id', async () => {
     const roster = await CompactApi.officeRoster();
-    vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue(
-      roster.map((row) => ({ ...row, dutiesWith: null, holderPlayerId: 'gone-player' })),
-    );
+    vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue({
+      ...roster,
+      offices: roster.offices.map((row) => ({ ...row, dutiesWith: null, dutiesWithName: null, holderPlayerId: 'gone-player' })),
+    });
     const stored = vi.spyOn(PlayerApi, 'storedNameOf').mockResolvedValue('Odile Marsh');
     const composed = vi.spyOn(Mml, 'fromMarkup');
     const giver = founderGiver();
@@ -288,7 +290,7 @@ describe('office (assign / vacate / list controllers)', () => {
     vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) => (id === 'alice' ? 'Wren' : null));
     await assign(founderGiver(), makeAvatar('alice'), 'archivist');
     expect(announced).toEqual([
-      expect.objectContaining({ officeKey: 'archivist', holderPlayerId: 'alice', line: 'The Prime Minister appointed Wren as Archivist.' }),
+      expect.objectContaining({ office: '/compact/offices/archivist', holderPlayerId: 'alice', line: 'The Prime Minister appointed Wren as Archivist.' }),
     ]);
     await assign(founderGiver(), makeAvatar('alice'), 'archivist'); // already theirs
     await assign(makeAvatar('bob'), makeAvatar('bob'), 'archivist'); // not the appointer
@@ -296,12 +298,27 @@ describe('office (assign / vacate / list controllers)', () => {
     expect(announced).toHaveLength(1);
     await run(founderGiver(), { subcommand: 'vacate', office: 'archivist' } as CommandModel, makeContext(founderGiver()));
     expect(announced[1]).toEqual(
-      expect.objectContaining({ officeKey: 'archivist', holderPlayerId: null, line: "The Archivist's seat is vacant." }),
+      expect.objectContaining({ office: '/compact/offices/archivist', holderPlayerId: null, line: "The Archivist's seat is vacant." }),
     );
     // The harness's seats are silent.
     await CompactApi.assignOfficeForTest('bob', 'minister-of-trade');
     await CompactApi.vacateOfficeForTest('minister-of-trade');
     expect(announced).toHaveLength(2);
+  });
+
+  it('⭐ finalize #3: a seat on a body of the realm is announced; one on a body a player declared at home is not', async () => {
+    vi.spyOn(PlayerApi, 'storedNameOf').mockResolvedValue('Wren');
+    const worded = CommandApi.wordReason as unknown as { getMockImplementation(): ((c: string, f: Record<string, unknown>) => unknown) | undefined };
+    const before = worded.getMockImplementation();
+    vi.mocked(CommandApi.wordReason).mockImplementation((async (code: string, facts: Record<string, unknown>) =>
+      code === 'office-ticker-elected'
+        ? { line: Mml.text(`${facts.body} elected ${facts.name} ${facts.seat}.`), topic: 'system' }
+        : before?.(code, facts)) as never);
+    const floor = <T>(fn: () => Promise<T>): Promise<T> => asModule('/platform/idea/api/FloorLogic#FloorLogic', fn);
+    await floor(() => CompactApi.seatElected('/home/9f2c-me/club', 'members', 'alice', 'The Club', 'Chair', 'the Chair'));
+    expect(announced).toHaveLength(0);
+    await floor(() => CompactApi.seatElected('/guild/moderators', 'members', 'alice', "The Moderators' Guild", 'Guild Master', 'the Guild Master'));
+    expect(announced).toEqual([expect.objectContaining({ office: '/guild/moderators:members', holderPlayerId: 'alice' })]);
   });
 
   it("the bus admits CompactLogic's announcement (its emit policy), and nobody else's", async () => {
@@ -321,7 +338,7 @@ describe('office (assign / vacate / list controllers)', () => {
     try {
       await assign(founderGiver(), makeAvatar('alice'), 'archivist');
       expect(heard).toHaveLength(1);
-      expect(() => EventApi.emit(Events.OfficeChanged, { officeKey: 'x', holderPlayerId: null, line: 'forged', at: 0 })).toThrow();
+      expect(() => EventApi.emit(Events.OfficeChanged, { office: 'x', holderPlayerId: null, line: 'forged', at: 0 })).toThrow();
     } finally {
       sub.unsubscribe();
       EventApi._setRegistryForTesting(null);
@@ -343,8 +360,8 @@ describe('office (assign / vacate / list controllers)', () => {
     await run(founderGiver(), { subcommand: 'vacate', office: 'archivist' } as CommandModel, ctx);
     expect(await CompactApi.officeHolderOf('archivist')).toEqual({
       kind: 'vacant',
-      officeKey: 'archivist',
-      dutiesWith: 'prime-minister',
+      office: '/compact/offices/archivist',
+      dutiesWith: '/compact/offices/prime-minister',
     });
     expect(ctx.getNotes()).not.toContainEqual(expect.objectContaining({ kind: 'refused' }));
     const line = composed.mock.calls.map(([strings, ...vals]) =>
@@ -434,6 +451,8 @@ describe('office (assign / vacate / list controllers)', () => {
 
   it("assign refuses a character that is not its account's Compact character, and seats the one that is", async () => {
     seedDoc('users', { playerIds: ['carol', 'carol-alt'] });
+    // The rule is the Compact's declaration at /compact (paths D10, the `polity` document).
+    seedDoc('documents', { path: '/compact', kind: 'polity', data: { name: 'Compact', holders: 'compact-character', cites: 'offices-act/2.2' }, keys: {} });
     let ctx = await assign(founderGiver(), makeAvatar('carol-alt'), 'archivist');
     expect(ctx.getNotes()).toContainEqual(
       expect.objectContaining({ kind: 'refused', reason: 'office-needs-compact-character' }),
@@ -442,6 +461,18 @@ describe('office (assign / vacate / list controllers)', () => {
     ctx = await assign(founderGiver(), makeAvatar('carol'), 'archivist');
     const held = await CompactApi.officeHolderOf('archivist');
     expect(held.kind === 'seated' && held.holderPlayerId).toBe('carol');
+  });
+
+  it('⭐ finalize #8: a polity saved below /compact does not loosen the Compact\'s rule', async () => {
+    seedDoc('users', { playerIds: ['carol', 'carol-alt'] });
+    seedDoc('documents', { path: '/compact', kind: 'polity', data: { name: 'Compact', holders: 'compact-character', cites: 'offices-act/2.2' }, keys: {} });
+    // Whoever holds a pen under /compact declares `any` right over the offices.
+    seedDoc('documents', { path: '/compact/offices', kind: 'polity', data: { name: 'Loose', holders: 'any', cites: 'none' }, keys: {} });
+    const ctx = await assign(founderGiver(), makeAvatar('carol-alt'), 'archivist');
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: 'refused', reason: 'office-needs-compact-character' }),
+    );
+    expect((await CompactApi.officeHolderOf('archivist')).kind).toBe('vacant');
   });
 
   it('list: the PM by character, vacant executive seats with duties, vacant Speakers; never a credential or a founder', async () => {

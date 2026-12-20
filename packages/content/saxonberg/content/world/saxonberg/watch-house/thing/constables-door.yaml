@@ -14,4 +14,4 @@ data:
   accessRecord:
     notice: CONSTABLES ONLY
     admits:
-      - { organization: /compact/constabulary }
+      - { organization: /compact/executive/organization/constabulary }

@@ -19,7 +19,6 @@ import { ParcelApi } from '../../../../api/parcel';
 import { BankingApi } from '../../../../api/banking';
 import { Money } from '../../../../lib/banking/Money';
 import { Collections } from '../../../../lib/persistence/Collections';
-import { Group } from '../../../../lib/social/Group';
 import { User } from '../../../../lib/identity/User';
 import { AccountLink } from '../../../../lib/identity/AccountLink';
 
@@ -47,17 +46,21 @@ beforeEach(() => {
   vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
   vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(null);
-  vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue([
-    { key: 'minister-of-trade', holderPlayerId: 'p1' },
-    { key: 'central-bank-governor', holderPlayerId: null },
-  ] as never);
+  vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue({
+    path: '/compact',
+    name: 'Compact',
+    seats: [],
+    offices: [
+      { key: 'minister-of-trade', path: '/compact/offices/minister-of-trade', holderPlayerId: 'p1' },
+      { key: 'central-bank-governor', path: '/compact/offices/central-bank-governor', holderPlayerId: null },
+    ],
+  } as never);
   vi.spyOn(CompactApi, 'vacateOfficeForTest').mockResolvedValue(true);
-  const fire = vi.fn();
-  vi.spyOn(GroupApi, 'registry').mockResolvedValue({ managed: () => ({ fireChange: fire }) } as never);
-  const committee = Object.assign(new Group(), { _id: 'grp', memberIds: ['/platform/agent/Avatar/p1'], memberRoles: ['member'] });
-  vi.spyOn(committee, 'save').mockResolvedValue(undefined as never);
-  vi.spyOn(Group, 'find').mockImplementation((async (q: { memberIds?: { $in?: string[] } }) =>
-    q.memberIds?.$in?.includes('/platform/agent/Avatar/p1') ? [committee] : []) as never);
+  vi.spyOn(GroupApi, 'groupsOf').mockImplementation(async (keys) =>
+    keys.includes('/platform/agent/Avatar/p1')
+      ? [{ path: '/test/groups/testbed', name: 'testbed', members: ['/platform/agent/Avatar/p1'] }]
+      : []);
+  vi.spyOn(GroupApi, 'dropMember').mockResolvedValue(true);
   vi.spyOn(ParcelApi, 'extentsHeldBy').mockImplementation(async (admits) =>
     (await admits({ kind: 'player', templatePath: '/platform/agent/Avatar/p1' })) ? ['/world/testbed/annex'] : []);
   vi.spyOn(ParcelApi, 'transfer').mockResolvedValue(null);
@@ -85,10 +88,10 @@ describe('testharness purge', () => {
     const r = await TestHarnessApi.purgeTestLitter();
     expect(r.characters).toBe(1);
     expect(r.offices).toBe(1);
-    expect(CompactApi.vacateOfficeForTest).toHaveBeenCalledWith('minister-of-trade');
+    expect(CompactApi.vacateOfficeForTest).toHaveBeenCalledWith('/compact/offices/minister-of-trade');
     expect(r.seats).toBe(1);
     expect(r.titles).toBe(1);
-    expect(ParcelApi.transfer).toHaveBeenCalledWith('/world/testbed/annex', { kind: 'group', name: 'testbed-annex' });
+    expect(ParcelApi.transfer).toHaveBeenCalledWith('/world/testbed/annex', { kind: 'group', path: expect.stringMatching(/\/groups\/testbed-annex$/) });
     expect(retired).toEqual([{ account: 'acct-p1', minor: 250, reason: 'wire purge' }]);
     expect(r.sunkMinor).toBe(250);
     expect(deleted.map((d) => d.collection)).toEqual(

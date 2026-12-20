@@ -33,7 +33,7 @@ import {
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const CITY = '/platform/idea/Locality/_civic/town';
+const CITY = '/address/testtown';
 const A = '/world/_civic/high-street';
 const B = '/world/_civic/back-lane';
 const C = '/world/_civic/the-cut';
@@ -182,7 +182,7 @@ describe('the goods leg', () => {
  */
 describe('the locality treasury', () => {
   it('is its own budget when it has one', async () => {
-    (city as unknown as { _address: string })._address = 'testtown';
+    // Its address is its path: `/address/testtown` claims `testtown` (paths W11).
     vi.spyOn(GovernmentApi, 'governmentChainAt').mockResolvedValue([
       {
         key: 'testtown',
@@ -209,7 +209,7 @@ describe('the locality treasury', () => {
   it('falls back to the realm treasury when it declares none', async () => {
     vi.spyOn(BankingApi, 'treasuryAccountId').mockResolvedValue('treasury:test');
     expect(await city.resolveTreasury('credit')).toEqual({
-      ownerPath: '/compact/treasury',
+      ownerPath: '/compact/executive/organization/treasury',
       accountId: 'treasury:test',
       own: false,
     });

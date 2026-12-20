@@ -43,7 +43,7 @@ export class ContentsTitle {
     if (a === null || other === null) return new ContentsTitle(null);
     // One owner's identity as a comparable key (a group by its ref or name).
     const keyOf = (o: ChattelOwner): string =>
-      o.kind === 'group' ? `group:${o.ref ?? o.name ?? ''}` : `${o.kind}:${o.templatePath}`;
+      o.kind === 'group' ? `group:${o.path}` : o.kind === 'office' ? `office:${o.office}` : `${o.kind}:${o.templatePath}`;
     return keyOf(a) === keyOf(other) ? this : new ContentsTitle(null);
   }
 

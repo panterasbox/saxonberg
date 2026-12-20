@@ -107,7 +107,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.BankLedger]: { verb: 'wipe' },
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
-  [Collections.Blueprints]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
@@ -117,16 +116,6 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ContractEvents]: { verb: 'wipe' },
   [Collections.Contracts]: { verb: 'wipe' },
-  [Collections.CourtCases]: {
-    verb: 'keep',
-    because:
-      'a nightly reset must never lose a case, a plea, a statement, a ' +
-      'verdict or a lapse; the record is the realm\'s, not the day\'s',
-  },
-  [Collections.DescriptorBanks]: {
-    verb: 'keep',
-    because: 'pack-installed unidentified-appearance pools',
-  },
   [Collections.Diagnostics]: { verb: 'wipe' },
   [Collections.DispositionEvents]: { verb: 'wipe' },
   [Collections.Documents]: {
@@ -150,14 +139,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
-  [Collections.Groups]: { verb: 'wipe' },
-  [Collections.Hires]: {
-    verb: 'keep',
-    because:
-      'a nightly reset must never lose an application, an outcome, a ' +
-      'decline\'s note or the record of who was appointed; the record is ' +
-      'the realm\'s, not the day\'s',
-  },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.LaborEvents]: {
     verb: 'keep',
@@ -212,18 +193,6 @@ export const RESET_DISPOSITIONS: Readonly<
       'boot as a crash and lose the week\'s reboot count',
   },
   [Collections.Users]: { verb: 'wipe' },
-  [Collections.Votes]: {
-    verb: 'wipe-except',
-    keep: {
-      wipedWithAccounts: null
-    },
-    because:
-      'a nightly reset must never lose a poll or a jury, its ballots or ' +
-      'its totals — a jury\'s advice stands beside a verdict; the record ' +
-      'is the realm\'s, not the day\'s. A legislature\'s vote (a bill\'s, an ' +
-      'election\'s) carries `wipedWithAccounts` and goes with the accounts ' +
-      'whose standing weighed it (floor G18, D32)',
-  },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },
   [Collections.WorldState]: {

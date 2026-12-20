@@ -17,6 +17,7 @@ import { CommandController, type ReasonLine } from '../../../../lib/command/Comm
 interface ContestModel extends CommandModel {
   words?: string;
   entry?: number;
+  in?: string;
 }
 
 export default class CourtContestController extends CommandController<ContestModel> {
@@ -24,6 +25,7 @@ export default class CourtContestController extends CommandController<ContestMod
     const answer = await CourtApi.contest({
       words: model.words ?? '',
       ...(model.entry !== undefined ? { entry: model.entry } : {}),
+      ...(model.in !== undefined ? { in: model.in } : {}),
     });
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const line: ReasonLine =

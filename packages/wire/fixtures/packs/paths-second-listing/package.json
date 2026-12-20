@@ -1,0 +1,9 @@
+{
+  "name": "@saxonberg/content-paths-second-listing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wire fixture (test-only): a second app listing under the Calendar's word, for paths drive 18.",
+  "dependencies": {
+    "@saxonberg/content-platform": "workspace:*"
+  }
+}

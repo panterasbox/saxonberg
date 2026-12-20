@@ -73,12 +73,12 @@ function installRows(extra: Row[] = []): void {
     shippedCourse('delight'),
     // Somebody has to live on each river or nothing flows.
     {
-      path: '/stuff/idea/Locality/terminus',
+      path: '/address/terminus',
       class: '/platform/idea/Locality',
       data: { name: 'terminus', _reach: 'kestrel:confluence', _catchmentKm2: 120 },
     },
     {
-      path: '/stuff/idea/Locality/moor',
+      path: '/address/moor',
       class: '/platform/idea/Locality',
       data: { name: 'moor', _reach: 'holloway:vale', _catchmentKm2: 200 },
     },

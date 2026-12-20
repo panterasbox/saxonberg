@@ -88,7 +88,7 @@ async function walk(s: Session, dirs: string[]): Promise<void> {
 async function boardIds(s: Session): Promise<Set<string>> {
   const browse = await s.prose('job');
   return new Set(
-    [...browse.matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!)
+    [...browse.matchAll(/\[(\d+)\]/g)].map((m) => m[1]!)
   );
 }
 
@@ -213,7 +213,7 @@ suite('a fresh worker claims, delivers and is paid', () => {
   }, 120_000);
 
   it('sees the gig and claims it into escrow', async () => {
-    expect(await w.prose('job')).toContain(gigId);
+    expect(await w.prose('job')).toContain(`[${gigId}]`);
     const claimed = await w.cmd(`job claim ${gigId}`);
     expect(
       claimed.status,

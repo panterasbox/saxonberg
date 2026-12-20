@@ -66,6 +66,9 @@ AppApi.settings(): Record<string,string> // the whole bag, for the listing
 AppApi.setSetting(key, value, seat?): Promise<SettingWrite> // law check, seat check, write + persist + refresh cache
 AppApi.lawFor(key): Promise<string|null> // the provision that sets the key
 AppApi.projectLaw(): Promise<LawProjection> // the law's values into the row (installer, floor)
+AppApi.settingAt(key, placePath): Promise<string>   // a legal parameter read at a place (paths W9)
+AppApi.setAt(key, placePath, value, seat?): Promise<LocalSettingWrite> // a place's own value
+AppApi.localLawAt(placePath): Promise<LocalLaw[]>   // what differs from the realm's, for `government`
 ```
 
 - **Reads are synchronous** off the warmed cache — the evacuation path in
@@ -186,7 +189,7 @@ regard bump is a flagged-replaceable demo, so it stays put).
 | `status.maxLength` | `100` | `StatusMixin` `sanitizeStatus` — max rendered status one-liner length. |
 | `stream.featuredProgram` | `""` (`content/settings/platform/stream.yaml`) | `StreamLogic.frontListing` — the program the anonymous `GET /api/front` answers with when a link names none; empty → no show band ([livestream.md](./livestream.md)). Tier `B`: `config stream.featuredProgram <name>`. |
 | `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` | `""` (`content/settings/social/front.yaml`) | `FrontRoutes` — the front page's footer links *Discord*, *the public record* and *Privacy*, each sent only when the value parses as an `https:` URL (sent as the parsed `href`; a set value that does not parse is logged and absent). Nothing is set by default. Tier `B`: `config front.discordUrl https://…` ([client-shell.md](./client-shell.md) § The front door). |
-| `press.frontPage` | `/compact/executive` (`content/settings/social/press.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive`. |
+| `press.frontPage` | `/compact/executive/organization/prime-minister` (`content/settings/social/press.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive/organization/prime-minister`. |
 | `court.juryTenure` | unset (not seeded) | `CompactLogic.inJuryPool` — the Court Act's jury tenure in days (Schedule S.1): a member sits on a jury when their account is at least this old; **unset means as old as the oldest account**. A whole number ≥ 0, else `config-bad-value`; set, it has no way back to unset (archive D14, D31). `config court.juryTenure <days>` says what it now means (the row `config-set-court.juryTenure`). Tier `B` until the legislature sits ([court.md](./court.md)). |
 | `archive.copyHour` | `4` (`content/settings/platform/archive.yaml`) | the archive's nightly copy — the hour, 0–23 on the server's local clock, independent of the wipe's `world.reset.*` dials; a value outside 0–23 or not a whole number is `config-bad-value` (archive D30). Tier `B`. |
 
@@ -300,6 +303,40 @@ provision (`standing-act/S.1`) or `null` (`whoSets` still answers by tier
 alone). The test world's write skips both checks: `AppApi.stageSetting`,
 gated to the test harness, behind `testharness setting <key> <value>` — and
 a later projection writes the law's value back.
+
+## A legal parameter read at a place (paths W9, 2026-12)
+
+⭐ **The nearest value on the way up wins; the root is the row above.** A law
+clause may let a place hold its own value of a key: `parameter: { …, local:
+tighten-only | range | free }` (with parallel keys, one bound per key, `null`
+where the key is the realm's alone — `LawParameter.getLocal()`). The value is
+a `local-law` document at `<place>/<key>`, kept by the settings logic alone
+(`filed: kept`, shipped from a pack's `content/local-law/`). The place is a
+**locality** — the tree that decides whose law covers ground — so a sale is
+read at the locality covering its venue (`AddressApi.resolveLocalityFor`).
+
+- `AppApi.settingAt(key, placePath)` — a key whose clause declares no `local`
+  reads exactly as `setting(key)`, and a stray document under it is never
+  read; otherwise the nearest `local-law` at or above the place, else the row.
+  The sales tax and its local share are read this way (`BankingLogic`).
+- `AppApi.setAt(key, placePath, value, seat)` — `treasury set <row> <value>
+  --at <place>`; every check is the write's: the key is local
+  (`local-law-not-local`), the verb is the seat's (`local-set-by` — so `config
+  … --at` is refused naming who sets it), the place is a locality
+  (`local-law-no-place`), no government of its own covers it — *the Compact's
+  ground* (`local-law-own-enactment`), the actor holds the seat or carries it
+  while vacant (`local-law-not-seated`), and the value is inside the bound
+  (`local-law-range`: the clause's own `range`; `local-law-tighten`: no higher
+  than the value in force above the place; `free`: anything). The value goes on
+  the officer's record.
+- `government` prints *Local law here: sales tax 5% (Market Street) — the
+  realm's is 8%.* for each parameter set at or above where you stand that
+  differs from the realm's (`AppApi.localLawAt`), none where the realm's
+  applies. A parameter's name is its provision's own words (the text before
+  its `{key}`); a key ending `Rate`, `Share` or `Fraction` reads as a percent.
+
+Shipped: the Treasury and Credit Act's sales tax (S.1, `local: range`,
+`range: [0, 0.15]`), and Market Street's 5% (the eternal-city pack).
 
 ## Deferred
 

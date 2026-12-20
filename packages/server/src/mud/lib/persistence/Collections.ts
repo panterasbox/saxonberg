@@ -72,8 +72,6 @@ export enum Collections {
   BankSupply = 'bank_supply',
   /** Per-viewer identity memory: what YOU know about who someone is. */
   Beliefs = 'beliefs',
-  /** The Studio's composition catalogue — one row per authored blueprint. */
-  Blueprints = 'blueprints',
   /** Per-instance ownership of movable things: one row per owned object. */
   Chattel = 'chattel',
   /**
@@ -92,16 +90,6 @@ export enum Collections {
   ContractEvents = 'contract_events',
   /** Work-contract current state: one row per gig, from posting to settlement. */
   Contracts = 'contracts',
-  /**
-   * The realm's court: one row per case — one question put to the court about
-   * one moderation act, and where it stands.
-   */
-  CourtCases = 'court_cases',
-  /**
-   * The pools an unidentified magic item draws its appearance from — one bank
-   * per item class.
-   */
-  DescriptorBanks = 'descriptor_banks',
   /** The author-diagnostics store: what broke in your content, TTL-rotated. */
   Diagnostics = 'diagnostics',
   /**
@@ -120,16 +108,6 @@ export enum Collections {
   ForumEvents = 'forum_events',
   /** One row per (entry, voter) — the vote, and the enforcement of one vote. */
   ForumVotes = 'forum_votes',
-  /**
-   * Named sets of people — the axis groups, the packs' bodies, and everything
-   * in between.
-   */
-  Groups = 'groups',
-  /**
-   * Hiring's record: one row per job a person applied for through an ad, and
-   * per seat filled by a person's decision.
-   */
-  Hires = 'hires',
   /**
    * The self-persistence spine's records — a live host's runtime state,
    * captured.
@@ -195,11 +173,6 @@ export enum Collections {
   UpdateEvents = 'update_events',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
-  /**
-   * Votes: one row per question put to a vote — the question, its answers, and
-   * its totals once it ends.
-   */
-  Votes = 'votes',
   /** The encyclopedia's current page state — one row per article. */
   Wiki = 'wiki',
   /**

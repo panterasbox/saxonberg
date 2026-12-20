@@ -20,15 +20,12 @@ import YAML from "yaml";
 const LOUNGE_DIR = fileURLToPath(
   new URL("../../../../../../content/panterasbox-lounge/content/world/lounge/", import.meta.url)
 );
-// Brands live in the five corpo packs (each corpo's own marks) plus the
-// generic-objects pack for the one independent brand (crowsfoot-gin, `owner: ""`).
+// A firm's marks live under the firm, at `/corpo/<firm>/brands/<mark>`
+// (paths W5): a sign's `brand:` names one by its word, the path's leaf.
 const CONTENT = fileURLToPath(new URL("../../../../../../content/", import.meta.url));
-const BRAND_DIRS = [
-  ...["aevex", "goodkin", "hollis", "veshko", "vionne"].map(
-    (k) => `${CONTENT}corpo-${k}/content/stuff/idea/corpo/Brand/`,
-  ),
-  `${CONTENT}trade-distilling/content/stuff/idea/corpo/Brand/`,
-];
+const BRAND_DIRS = ["aevex", "goodkin", "hollis", "veshko", "vionne"].map(
+  (k) => `${CONTENT}corpo-${k}/content/corpo/${k}/brands/`,
+);
 
 interface Seed {
   class?: string;
@@ -44,10 +41,8 @@ function brandKeys(): Set<string> {
     BRAND_DIRS.flatMap((dir) =>
       readdirSync(dir)
         .filter((f) => f.endsWith(".yaml"))
-        .map((f) => {
-          const seed = YAML.parse(readFileSync(`${dir}${f}`, "utf8")) as Seed;
-          return String(seed.data?.key ?? "");
-        }),
+        .filter((f) => (YAML.parse(readFileSync(`${dir}${f}`, "utf8")) as Seed).class === "/platform/idea/corpo/Brand")
+        .map((f) => f.replace(/\.yaml$/, "")),
     ),
   );
 }
@@ -205,6 +200,11 @@ describe("Dave's Bar — neon adornments", () => {
     const templates = (adornments ?? []).map((a) => a.template);
     expect(templates).toContain("/world/lounge/thing/neon-veshko");
     expect(templates).toContain("/world/lounge/thing/neon-aevex");
+  });
+
+  it("⭐ the Volk sign's mark lives under Veshko — `/corpo/veshko/brands/volk` (drive 21)", () => {
+    expect(loadLounge("thing/neon-veshko.yaml").data?.brand).toBe("volk");
+    expect(existsSync(`${CONTENT}corpo-veshko/content/corpo/veshko/brands/volk.yaml`)).toBe(true);
   });
 
   it("every neon sign carries a real brand mark and emits light", () => {

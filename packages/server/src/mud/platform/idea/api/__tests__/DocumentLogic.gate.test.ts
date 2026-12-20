@@ -42,7 +42,8 @@ beforeEach(() => {
     delete: vi.fn(),
   }) as unknown as PersistenceManager);
   vi.spyOn(ProvenanceApi, 'recordAuthoring').mockResolvedValue(undefined as never);
-  actor = makeStuffAtPath(() => new Idea(), '/home/test') as unknown as Stuff;
+  // A player's identity: its home is /home/test (paths D1).
+  actor = makeStuffAtPath(() => new Idea(), '/platform/agent/Avatar/test') as unknown as Stuff;
 });
 afterEach(() => vi.restoreAllMocks());
 

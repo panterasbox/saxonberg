@@ -3,7 +3,9 @@
  * the jurisdiction chain over where the giver stands
  * (`GovernmentApi.subjectTo`), each government rendered with its
  * description, departments, seats + holders, and charter (over {@link
- * GovernmentControllerBase}).
+ * GovernmentControllerBase}) — and, under it, a **Local law here** line for
+ * each legal parameter set at or above this place that differs from the
+ * realm's (paths W9, `AppApi.localLawAt`); none where the realm's applies.
  */
 
 import type { CommandContext, CommandModel } from '../../../../api/command';
@@ -14,6 +16,9 @@ import {
 } from '../../../../api/government';
 import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
+import { AddressApi } from '../../../../api/address';
+import { AppApi } from '../../../../api/app';
+import { CommandApi } from '../../../../api/command';
 import { GovernmentControllerBase } from './GovernmentControllerBase';
 
 export default class GovernmentListController extends GovernmentControllerBase {
@@ -24,10 +29,11 @@ export default class GovernmentListController extends GovernmentControllerBase {
     const chain = MixinApi.isContainer(giver)
       ? await GovernmentApi.subjectTo(giver)
       : [];
+    const local = await this.localLaw(context);
     if (chain.length === 0) {
       this.send(
         context,
-        Mml.fromMarkup('\nNo government claims this ground.\n'),
+        Mml.fromMarkup(`\nNo government claims this ground.\n${local}`),
       );
       context.note({
         kind: 'controller-rejected',
@@ -40,11 +46,28 @@ export default class GovernmentListController extends GovernmentControllerBase {
     for (const government of chain) {
       blocks.push(await this.renderGovernment(government));
     }
+    if (local !== '') blocks.push(local.trimEnd());
     blocks.push(
       Mml.link('mudcmd:government residency', 'Where am I a resident?')
         .toString(),
     );
     this.send(context, Mml.fromMarkup(`\n${blocks.join('\n\n')}\n`));
+  }
+
+  /**
+   * The *Local law here* lines (markup, each newline-ended) for the place the
+   * giver stands in — its covering locality, the tree whose law covers the
+   * ground — or `''` where the realm's law applies.
+   */
+  private async localLaw(context: CommandContext): Promise<string> {
+    const locality = await AddressApi.resolveLocalityFor(context.commandGiver);
+    const laws = await AppApi.localLawAt(locality?.getTemplatePath() ?? '');
+    let out = '';
+    for (const law of laws) {
+      const said = await CommandApi.wordReason('local-law-here', law);
+      if (said !== null) out += `${said.line.toString()}\n`;
+    }
+    return out;
   }
 
   /** One government's block: name, description, departments, seats, charter. */

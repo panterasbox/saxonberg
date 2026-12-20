@@ -1,6 +1,11 @@
+# An archetype — what a kind of venue NEEDS (libations 1e). Its id is its
+# path's leaf, and its words mean one archetype across every pack: a second
+# pack shipping one by the same name is refused at install, naming both
+# packs (paths W4 — the catalogue keys on the id, so a second would have
+# overwritten the first).
 title: Archetype
 traits:
   catalogued: { by: /platform/idea/catalogue/ArchetypeCatalogue, load: whole }
   shipped: { dir: archetypes }
-  keyworded: {}
+  keyworded: { unique: true }
   titled: { field: label }

@@ -21,76 +21,76 @@ description: >-
 testOnly: true
 # The testbed group maintains the testbed. A drive that stages asks for a
 # member row on it (`committees: ['/world/testbed']`).
-maintainers: testbed
+maintainers: /world/terminus/groups/testbed
 requires:
   groups:
-    - name: testbed
+    - path: /world/terminus/groups/testbed
       purpose: the wire suite's staging committee over the testbed
-    - name: testbed-annex
+    - path: /world/terminus/groups/testbed-annex
       purpose: the holder of the annex, the one extent a drive may take title to and the purge hands back
     # Folded from newbie-wilds (launch-world-fold W1): the frontier's own body.
-    - name: newbie-wilds
+    - path: /world/terminus/groups/newbie-wilds
       purpose: the frontier's own body
     # Folded from rejection (launch-world-fold W1).
-    - name: rejection
+    - path: /world/terminus/groups/rejection
       purpose: the Ferrow diggings and the town that works them
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
     # Folded from terminus (launch-world-fold W2).
-    - name: terminus
+    - path: /world/terminus/groups/terminus
       purpose: the Terminus municipality
     # Folded from eternal-university (launch-world-fold W2).
     # The campus's group — it holds the campus farm and the home field.
     # Players only (economic bootstrap D8). Empty at boot until the Compact
     # seats it. ⭐ It no longer holds Duncan Hall
     # (power-utility D21): the hall is the city's, below.
-    - name: duncan-hall
+    - path: /world/terminus/groups/duncan-hall
       purpose: the University's ground — the campus farm and the home field
     # Folded from hearthworks (launch-world-fold W2).
-    - name: hearthworks
+    - path: /world/terminus/groups/hearthworks
       purpose: the Hearthworks' staff
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
     # Folded from hearts-delight (launch-world-fold W2).
-    - name: hearts-delight
+    - path: /world/terminus/groups/hearts-delight
       purpose: the valley's own body
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
     # Folded from hinkley-hills (launch-world-fold W2).
     # The Improvement District — empty of members: a government that
     # exists only on paper.
-    - name: hinkley-hills
+    - path: /world/terminus/groups/hinkley-hills
       purpose: the Improvement District
     # Folded from hollow-mere (launch-world-fold W2).
-    - name: hollow-mere
+    - path: /world/terminus/groups/hollow-mere
       purpose: the ice company's staff and the mere's own body
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
     # Folded from waponi-woo (launch-world-fold W2).
-    - name: waponi-woo
+    - path: /world/terminus/groups/waponi-woo
       purpose: the island's estate and its smallholders
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
     # ⭐ The works' basin draws on the testbed's own cistern (the lounge
     # precedent) — a premises with no citation reads unplumbed for ever.
-    - { extent: /world/testbed, holder: { group: testbed }, waterSource: /world/testbed/thing/cistern }
-    - { extent: /world/testbed/annex, holder: { group: testbed-annex } }
+    - { extent: /world/testbed, holder: { group: /world/terminus/groups/testbed }, waterSource: /world/testbed/thing/cistern }
+    - { extent: /world/testbed/annex, holder: { group: /world/terminus/groups/testbed-annex } }
     # ⭐ The Testbed Assembly (bodies D161): a private body its organization
     # holds — the shape the Moderators' Guild's government takes.
     - { extent: /world/testbed/assembly, holder: { organization: /world/testbed/idea/assembly }, readers: private }
     # ⭐ Power (power-utility W5, drive step 21): the cottage runs on its own
     # source alone; the clinic is on the testbed line with a backup of its own.
-    - { extent: /world/testbed/place/cottage, holder: { group: testbed }, powerBand: domestic, powerSource: /world/testbed/thing/mana-converter/cottage-converter }
-    - { extent: /world/testbed/place/clinic, holder: { group: testbed }, powerBand: commercial, feeder: "testbed-line:lane", powerSource: /world/testbed/thing/mana-converter/generator }
+    - { extent: /world/testbed/place/cottage, holder: { group: /world/terminus/groups/testbed }, powerBand: domestic, powerSource: /world/testbed/thing/mana-converter/cottage-converter }
+    - { extent: /world/testbed/place/clinic, holder: { group: /world/terminus/groups/testbed }, powerBand: commercial, feeder: "testbed-line:lane", powerSource: /world/testbed/thing/mana-converter/generator }
     # Folded from newbie-wilds (launch-world-fold W1).
-    - { extent: /world/newbie-wilds, holder: { group: newbie-wilds } }
+    - { extent: /world/newbie-wilds, holder: { group: /world/terminus/groups/newbie-wilds } }
     # Folded from rejection (launch-world-fold W1). Under the realm root
     # (economic bootstrap D5): the title tree IS the situs tree, so a dead
     # floor here escheats up to the realm's committee.
-    - { extent: /world/terminus/hills/rejection, parentParcel: /world/terminus, holder: { group: rejection }, waterSource: none }
+    - { extent: /world/terminus/hills/rejection, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/rejection }, waterSource: none }
     # ⭐ The Kestrel road (logistics D18/D20): `wild`, unserviced ground,
     # PASSAGE and gathering only. **No seventh land use.**
-    - { extent: /world/terminus/hills/rejection/kestrel-road, parentParcel: /world/terminus/hills/rejection, holder: { group: rejection }, landUse: wild }
+    - { extent: /world/terminus/hills/rejection/kestrel-road, parentParcel: /world/terminus/hills/rejection, holder: { group: /world/terminus/groups/rejection }, landUse: wild }
     # ⭐ The Hanging Wood (forestry): the town's common wood. `agricultural`,
     # NOT `wild` — `wild` admits no cultivation, so planting a standard would
     # be unreachable. **No seventh land use.**
-    - { extent: /world/terminus/hills/rejection/hanging-wood, parentParcel: /world/terminus/hills/rejection, holder: { group: rejection }, landUse: agricultural }
+    - { extent: /world/terminus/hills/rejection/hanging-wood, parentParcel: /world/terminus/hills/rejection, holder: { group: /world/terminus/groups/rejection }, landUse: agricultural }
     # Folded from terminus (launch-world-fold W2).
     # ⭐ The REALM root (economic bootstrap D5): Terminus the realm holds
     # every piece of 1.0 content — the city's districts below, and the
@@ -103,35 +103,35 @@ requires:
     # for lint:power-posture) but NO feeder: a feeder citation here would be
     # inherited by every locality under the realm — HD, Hinkley, Rejection —
     # which do NOT draw from the Terminus main. Each city district cites its own.
-    - { extent: /world/terminus, holder: { group: terminus }, landUse: civic, powerBand: commercial, waterSource: none }
+    - { extent: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, powerBand: commercial, waterSource: none }
     # The Terminus municipality's ground.
-    - { extent: /world/terminus/city/terminal,        parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/counting-houses, parentParcel: /world/terminus, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/general-store,   parentParcel: /world/terminus, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/terminal,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/counting-houses, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/general-store,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # The farmers market — the produce square off the counting-houses.
-    - { extent: /world/terminus/city/market,          parentParcel: /world/terminus, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:square, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/market,          parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:square, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # ⭐ The bathhouse (cleanliness D28) — off the square, north.
-    - { extent: /world/terminus/city/market/bathhouse, parentParcel: /world/terminus/city/market, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:square }
-    - { extent: /world/terminus/city/registry,        parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/market/bathhouse, parentParcel: /world/terminus/city/market, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:square }
+    - { extent: /world/terminus/city/registry,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # University Avenue — the city street the campus gate fronts. Civic
     # like every other public street the municipality keeps.
-    - { extent: /world/terminus/city/university-avenue, parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/university-avenue, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # Mayfield Row (residences D9): the municipality holds the street, and
     # (power-utility D21) the building the units subdivide under — one pen
     # with Terminus Power, so its power posts nothing. The land agency's
     # committee authority follows the title.
-    - { extent: /world/terminus/city/mayfield-row, parentParcel: /world/terminus, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/mayfield-row/seznick-house, parentParcel: /world/terminus/city/mayfield-row, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield }
+    - { extent: /world/terminus/city/mayfield-row, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/mayfield-row/seznick-house, parentParcel: /world/terminus/city/mayfield-row, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield }
     # The land agents' shopfront (residences D14). Commercial, and the
     # municipality's like the rest of the built city — the office SELLS
     # ground, it does not own the ground it sells.
-    - { extent: /world/terminus/city/realty, parentParcel: /world/terminus, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/realty, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # ⭐ Hallett's front-window booth (stream arrival D20), off the avenue
     # crossing. The municipality's ground for now; the lease from the
     # Halletts is the Hallett's content build's.
-    - { extent: /world/terminus/city/halletts, parentParcel: /world/terminus, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/halletts, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # ⭐ The Gazette's house (paper W5): its print shop on Mayfield Row.
-    - { extent: /world/terminus/city/gazette, parentParcel: /world/terminus, holder: { group: terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/gazette, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # ⭐ The two corridors (logistics D18/D20): a road corridor is
     # SUBDIVIDED AS ITS OWN PARCEL, so the road across somebody's flats
     # is the road's ground and not theirs — which is what makes
@@ -142,25 +142,25 @@ requires:
     # `civic` — "offices, parks and THE COMMONS" — is the public highway.
     # The estuary towpath is the city's own working waterfront and is
     # kept by the municipality like any other street.
-    - { extent: /world/terminus/coast/estuary, parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
+    - { extent: /world/terminus/coast/estuary, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
     # ⭐ The Port of Terminus: the quays, the stairs, the
     # office and the line's desk inside the bar — civic ground the city
     # keeps, like the estuary path it opens off.
-    - { extent: /world/terminus/city/harbor, parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
+    - { extent: /world/terminus/city/harbor, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
     # ⚠ `wild` — "unserviced ground: PASSAGE and gathering only" — is the
     # Delight road, which crosses ground nobody's municipality maintains.
     # The civic/wild split IS the toll-versus-obstruction distinction
     # already: a gate on ground you hold is legitimate, a barricade on
     # the commons is not. No mechanic, no new entry, decided.
-    - { extent: /world/terminus/country/delight-road, parentParcel: /world/terminus, holder: { group: terminus }, landUse: wild }
+    - { extent: /world/terminus/country/delight-road, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: wild }
     # ⭐ The orphans, claimed (economic bootstrap, retrofit step 3): these
     # four resolved to the platform's `/world` — the executive — which is
     # exactly what doctrine 1 exists to prevent. Wharfside is the
     # workshop district (the mill and the dyehouse); the goods yards hold
     # the producers' floors; the infirmary and the necropolis are the
     # city's civic ground.
-    - { extent: /world/terminus/city/wharfside,   parentParcel: /world/terminus, holder: { group: terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/goods-yards, parentParcel: /world/terminus, holder: { group: terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/wharfside,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/goods-yards, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # ⭐⭐ **The three noxious trades, each titled as its own parcel inside
     # the industrial district.** `landUse: industrial` is the honest word
     # — `settlement-model`'s own test is *what LEAVES* — and the three of
@@ -174,19 +174,19 @@ requires:
     # the same way. The chandlery takes `industrial` with its neighbours
     # because it has a shop front and will want a lamp over the counter
     # the day anybody wires one.
-    - { extent: /world/terminus/city/wharfside/knackers,  parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: industrial, powerBand: off-grid }
-    - { extent: /world/terminus/city/wharfside/tannery,   parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: industrial, powerBand: off-grid }
+    - { extent: /world/terminus/city/wharfside/knackers,  parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: off-grid }
+    - { extent: /world/terminus/city/wharfside/tannery,   parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: off-grid }
     # ⭐ The towpath cottage (paint D20): its own parcel so the building can be
     # SOLD — held by the town it is staged and restages; a person who buys
     # it owns a building that keeps its paint.
-    - { extent: /world/terminus/city/wharfside/cottage, parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: residential, powerBand: domestic }
-    - { extent: /world/terminus/city/wharfside/chandlery, parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank }
+    - { extent: /world/terminus/city/wharfside/cottage, parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic }
+    - { extent: /world/terminus/city/wharfside/chandlery, parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank }
     # ⭐ The lavoir (cleanliness D27) — the town's washing place on the bank.
-    - { extent: /world/terminus/city/wharfside/lavoir, parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: commercial, powerBand: off-grid }
+    - { extent: /world/terminus/city/wharfside/lavoir, parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, powerBand: off-grid }
     # ⭐ The ropewalk (cordage D17) — a long shed off the towpath, lit by day.
-    - { extent: /world/terminus/city/wharfside/ropewalk, parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: industrial, powerBand: off-grid }
-    - { extent: /world/terminus/city/infirmary,   parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/necropolis,  parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
+    - { extent: /world/terminus/city/wharfside/ropewalk, parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: off-grid }
+    - { extent: /world/terminus/city/infirmary,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/necropolis,  parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
     # Folded from eternal-university (launch-world-fold W2).
     # Duncan Hall: the building (so Katie's row is under the pack's own
     # claim) and the dorms wing the leased units subdivide under.
@@ -201,22 +201,22 @@ requires:
     # copy lives under `duncan-hall/unit/…`, which this parcel covers — not
     # `dorms` — and its power is read up the parent chain, so the feeder has
     # to be here for a unit's charger to light.
-    - { extent: /world/terminus/eternal/duncan-hall,       parentParcel: /world/terminus, holder: { group: terminus }, powerBand: domestic, feeder: terminus-main:crossing }
+    - { extent: /world/terminus/eternal/duncan-hall,       parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, powerBand: domestic, feeder: terminus-main:crossing }
     # ⭐ The dorms are on the grid (aether-devices, the owner's ruling): the
     # University Avenue node, domestic band — a phone charger in every room.
     # The mana lamp stays.
-    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     # The campus farm and the home field (economic bootstrap, retrofit
     # step 3): the University's ground, held by its one group today — a
     # `campus` group is a rename the Compact can make.
-    - { extent: /world/terminus/eternal/campus-farm,  parentParcel: /world/terminus, holder: { group: duncan-hall }, landUse: agricultural }
-    - { extent: /world/terminus/eternal/campus-field, parentParcel: /world/terminus, holder: { group: duncan-hall }, landUse: agricultural }
+    - { extent: /world/terminus/eternal/campus-farm,  parentParcel: /world/terminus, holder: { group: /world/terminus/groups/duncan-hall }, landUse: agricultural }
+    - { extent: /world/terminus/eternal/campus-field, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/duncan-hall }, landUse: agricultural }
   # ⭐ The farm unit advertises rung ZERO (trades-and-labor D16) and is not
   # booted (the scan sweep): the location graph attaches it to the yard and
   # the field it operates, so arriving stands it up.
     # Folded from hearthworks (launch-world-fold W2).
     # Under the realm root (economic bootstrap D5): situs walks up to terminus.
-    - { extent: /world/terminus/city/hearthworks, parentParcel: /world/terminus, holder: { group: hearthworks } }
+    - { extent: /world/terminus/city/hearthworks, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/hearthworks } }
 
 # ⭐ The Hearthworks stands up at boot (trades-and-labor D16/D11): it
 # advertises a `kitchen-hand` seat, and the help-wanted sign is derived
@@ -229,7 +229,7 @@ requires:
     - extent: /world/terminus/country/hearts-delight
       waterSource: none
       parentParcel: /world/terminus
-      holder: { group: hearts-delight }
+      holder: { group: /world/terminus/groups/hearts-delight }
       landUse: agricultural
     # ⭐⭐ **The close is TITLED, and to Quist's business rather than to
     # Quist.** A `player` holder cannot name an NPC, and a `Business`
@@ -260,7 +260,7 @@ requires:
     # nobody can say what a third of unmeasured ground is.
     - extent: /world/terminus/country/hearts-delight/valley
       parentParcel: /world/terminus/country/hearts-delight
-      holder: { group: hearts-delight }
+      holder: { group: /world/terminus/groups/hearts-delight }
       landUse: agricultural
       areaM2: 64000
     # ⭐ (dairy D14) The dairy farm — titled to the dairy household, the
@@ -320,14 +320,14 @@ requires:
 # species nothing had stood up made `isSentient` fail OPEN; it now fails
 # closed as well.
     # Folded from hinkley-hills (launch-world-fold W2).
-    - { extent: /world/terminus/hills/hinkley-hills, parentParcel: /world/terminus, holder: { group: hinkley-hills }, landUse: residential, areaM2: 240000, powerBand: off-grid, waterSource: /world/terminus/hills/hinkley-hills/thing/district-tank }
-    - { extent: /world/terminus/hills/hinkley-hills/lots/lot-1, parentParcel: /world/terminus/hills/hinkley-hills, holder: { group: hinkley-hills }, landUse: residential, areaM2: 1000, powerBand: off-grid, waterSource: none }
+    - { extent: /world/terminus/hills/hinkley-hills, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/hinkley-hills }, landUse: residential, areaM2: 240000, powerBand: off-grid, waterSource: /world/terminus/hills/hinkley-hills/thing/district-tank }
+    - { extent: /world/terminus/hills/hinkley-hills/lots/lot-1, parentParcel: /world/terminus/hills/hinkley-hills, holder: { group: /world/terminus/groups/hinkley-hills }, landUse: residential, areaM2: 1000, powerBand: off-grid, waterSource: none }
     # Folded from hollow-mere (launch-world-fold W2).
-    - { extent: /world/terminus/hills/hollow-mere, parentParcel: /world/terminus, holder: { group: hollow-mere } }
+    - { extent: /world/terminus/hills/hollow-mere, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/hollow-mere } }
     # Folded from waponi-woo (launch-world-fold W2).
     # A cane island: its ground is farmland (cover build). Without this it
     # inherited the city's civic zoning and nothing could be sown on it.
-    - { extent: /world/terminus/country/waponi-woo, parentParcel: /world/terminus, holder: { group: waponi-woo }, landUse: agricultural }
+    - { extent: /world/terminus/country/waponi-woo, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/waponi-woo }, landUse: agricultural }
 
 # ⚠ No boot entries: the estate's brains are deferred (sugar W5), so
 # nothing here acts unobserved — the place loads when somebody comes.
@@ -366,8 +366,8 @@ boot:
   - { template: /world/terminus/city/goods-yards/veshko/place/distillery, role: producer, reason: "Veshko's yard — its Stock is the home container the Volk and unbranded rows spawn into (the zone's stocks: sets the counts), and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
   - { template: /world/terminus/city/goods-yards/hollis/place/floor, role: producer, reason: "Hollis's bottling floor — its Stock is the home container the private-label rows spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
   - { template: /world/terminus/city/goods-yards/crowsfoot/idea/outfit, role: producer, reason: "the Crowsfoot hand's `purchases` position likewise; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/veshko/idea/outfit, role: producer, reason: "Veshko Distilling (parentOrganization /corpo/veshko) — the hand's purchases position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/hollis/idea/outfit, role: producer, reason: "Hollis Bottling (parentOrganization /corpo/hollis) — likewise; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/goods-yards/veshko/idea/outfit, role: producer, reason: "Veshko Distilling (parentOrganization /corpo/veshko/organization) — the hand's purchases position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/goods-yards/hollis/idea/outfit, role: producer, reason: "Hollis Bottling (parentOrganization /corpo/hollis/organization) — likewise; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
   # ⭐ The oil works (energy build). The floor warms the Stock the lamp-oil
   # casks spawn into — WITHOUT it, a cask's `container` resolution is the first
   # thing to stand the Stock up, mid-spawn, and the reentrant populate trips the
@@ -409,7 +409,7 @@ boot:
   - { template: /world/terminus/city/infirmary/ward, role: producer, reason: "the ward carries the blood window fixture and the registrar cast whose banks brain runs the floor/summons/notice; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
   - { template: /world/terminus/city/infirmary/collection, role: producer, reason: "the collection room's cold case is the home container the blood unit rows spawn into (the zone's stocks: sets the counts), and it carries the runner + donor cast; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
   - { template: /world/terminus/city/infirmary/idea/window, role: producer, reason: "the blood window's Business must be live so the registrar's seat resolves, collect attributes to it, and banks reads its par; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/infirmary/idea/bloodworks, role: producer, reason: "Goodkin Bloodworks (parentOrganization /corpo/goodkin) — the runner's employment is materialized over a live business; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/infirmary/idea/bloodworks, role: producer, reason: "Goodkin Bloodworks (parentOrganization /corpo/goodkin/organization) — the runner's employment is materialized over a live business; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
   # Folded from hearthworks (launch-world-fold W2).
   # ⭐ Kept booted — the unobserved economy (the scan sweep's classification
   # rule): the cook's par sheet posts carriage gigs on the works boards with

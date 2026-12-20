@@ -28,7 +28,7 @@ export default class PackProvisionController extends PackControllerBase {
           : 'UNSTAFFED — routes to the executive'),
     );
     lines.push(p.groups.length === 0 ? '  groups: none' : '  groups:');
-    for (const g of p.groups) lines.push(`    ${g.name} (${g.members} member(s))`);
+    for (const g of p.groups) lines.push(`    ${g.path} (${g.members} member(s))`);
     lines.push(p.titles.length === 0 ? '  titles: none' : '  titles:');
     for (const t of p.titles) lines.push(`    ${t.extent} — ${t.holder} [${t.outcome}]`);
     return lines.join('\n');

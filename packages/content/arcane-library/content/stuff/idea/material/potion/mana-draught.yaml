@@ -30,7 +30,7 @@ data:
   dose:
     response: graded
     referenceLitres: 0.25
-  descriptorClass: potion
+  descriptorClass: /system/arcana/descriptor-banks/potion
   identifiedName: a mana draught
   # Nothing announces it — you feel better after a while, which is what
   # a sweet drink does. The identify scroll is the tell.

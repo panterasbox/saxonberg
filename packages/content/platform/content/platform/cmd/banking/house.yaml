@@ -95,12 +95,12 @@ subcommands:
       not. Somebody who wants the job themselves does not need you at
       all: `job apply for <position> at <organization>` and `clock on`.
 
-      Name the organization by its path, e.g. `/compact/press`. To
+      Name the organization by its path, e.g. `/compact/executive/organization/press`. To
       appoint yourself, say `me`.
     examples:
-    - cmd: house appoint me to communications-director at /compact/press
+    - cmd: house appoint me to communications-director at /compact/executive/organization/press
       note: Appoint yourself — the Prime Minister's first act on a fresh world
-    - cmd: house appoint alice to communications-director at /compact/press
+    - cmd: house appoint alice to communications-director at /compact/executive/organization/press
       note: Fill the Compact press office's one position
     - cmd: house appoint the roustabout
       note: Sign on whoever is standing here, at the house you run
@@ -154,7 +154,7 @@ subcommands:
     examples:
     - cmd: house dismiss the roustabout
       note: Settle up and let a hand go at the house you run
-    - cmd: house dismiss alice at /compact/press
+    - cmd: house dismiss alice at /compact/executive/organization/press
       note: Name the house when you hold authority over several
     validators:
     - /lib/command/validators/requiresConscious
@@ -181,10 +181,11 @@ subcommands:
     description: What applications wait on the jobs you appoint for
     controller: /platform/idea/cmd/banking/house/HouseApplicationsController
     help: |
-      The applications waiting on jobs you appoint for: the number of each,
-      who applied, the ad it came through, the jobs of yours they ticked,
-      and when. Only your jobs — an application for several employers'
-      jobs shows you yours and nothing of the others'.
+      The applications waiting on jobs you appoint for, one a line: the
+      organization's own number for it, who applied, the jobs of yours
+      they ticked, and where it stands. Only your jobs — an application
+      for several employers' jobs shows you yours and nothing of the
+      others'.
 
       `house applications at <organization>` reads one organization's.
 
@@ -193,7 +194,7 @@ subcommands:
     examples:
     - cmd: house applications
       note: What is waiting for me?
-    - cmd: house applications at /compact/constabulary
+    - cmd: house applications at /compact/executive/organization/constabulary
       note: Only the Constabulary's
     args:
     - name: organization
@@ -210,13 +211,24 @@ subcommands:
       Read application <#>: who applied, through which ad, the jobs of
       yours they ticked and where each stands, the answers to the shared
       questions and to your jobs' own. Never another employer's job.
+
+      The number is the house's own — each house numbers its applications.
+      When two houses you appoint for each have one of that number, name the
+      house: `house application 4 at moderators`.
     examples:
     - cmd: house application 3
       note: Read application 3
+    - cmd: house application 4 at moderators
+      note: The Moderators' Guild's application 4
     args:
     - name: application
       type: string
       required: true
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
   decline:
     description: Decline an application's jobs at your employers
     controller: /platform/idea/cmd/banking/house/HouseDeclineController
@@ -224,7 +236,9 @@ subcommands:
       Decline application <#> for the jobs of yours on it, or one of them
       with `--for <position>`. `--note <text>` is a note the applicant
       reads; without one they are told only that it was declined. A
-      decline is not a sanction — they may apply again.
+      decline is not a sanction — they may apply again. `at <house>` names
+      the house when two you appoint for each have an application of that
+      number.
     examples:
     - cmd: house decline 4 --note "Come back when you've moderated somewhere for a few months."
       note: Decline with a note
@@ -236,6 +250,11 @@ subcommands:
     - name: application
       type: string
       required: true
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
     options:
       for:
         type: string

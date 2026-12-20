@@ -115,25 +115,25 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
 
   /**
    * A house's roll (D126): exactly one of `{ stock }`, `{ position: <key> }`
-   * (a seat of the organization holding the body's path) or `{ group: true }`
-   * (the group holding it). That the holder is of the kind the roll needs is
+   * (a seat of the organization holding the body's path) or `{ group: <path> }`
+   * (the group kept at that path, under the body's own). That the holder is of the kind the roll needs is
    * asked where title is known — when the floor reads the body.
    */
   private roll(raw: unknown, where: string, bad: (why: string) => never): BodyRoll {
-    const form = `${where}: roll must be one of { stock: ${Object.keys(CHAMBER_OF_STOCK).join(' | ')} }, { position: <seat key> }, { group: true }`;
+    const form = `${where}: roll must be one of { stock: ${Object.keys(CHAMBER_OF_STOCK).join(' | ')} }, { position: <seat key> }, { group: <a group path under the body> }`;
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad(form);
     const r = raw as Record<string, unknown>;
     if (Object.keys(r).length !== 1) return bad(form);
     if (typeof r.stock === 'string' && r.stock in CHAMBER_OF_STOCK) return { kind: 'stock', stock: r.stock as Stock };
     if (typeof r.position === 'string' && SLUG.test(r.position)) return { kind: 'position', position: r.position };
-    if (r.group === true) return { kind: 'group' };
+    if (typeof r.group === 'string' && r.group.startsWith('/')) return { kind: 'group', group: r.group };
     return bad(form);
   }
 
   /**
-   * A house's seat (D129): `{ office, title }` — a Compact office, its
-   * title as a line names it — or `{ title, name }`, a seat the body keeps
-   * itself, held by its election's record.
+   * A house's seat (D129), always kept by the body's election's record
+   * (paths D9): `{ office, title }` — the seat IS that office (a Speaker's),
+   * its title as a line names it — or `{ title, name }`, named in full.
    */
   private seat(raw: unknown, where: string, bad: (why: string) => never): BodySeat {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad(`${where}: seat must be a map`);
@@ -143,11 +143,11 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     if (s.office !== undefined) {
       if (Object.keys(s).some((k) => k !== 'office' && k !== 'title')) bad(`${where}: an office seat is { office, title }`);
       if (typeof s.office !== 'string' || !SLUG.test(s.office)) bad(`${where}: seat.office must be an office key`);
-      return { kind: 'office', office: s.office as string, title };
+      return { title, name: null, office: s.office as string };
     }
     if (Object.keys(s).some((k) => k !== 'name' && k !== 'title')) bad(`${where}: a seat is { office, title } or { title, name }`);
     if (typeof s.name !== 'string' || s.name.trim() === '') bad(`${where}: a seat the body keeps names itself in full (name)`);
-    return { kind: 'kept', title, name: (s.name as string).trim() };
+    return { title, name: (s.name as string).trim(), office: null };
   }
 
   private rule(raw: unknown, bad: (why: string) => never): BodyRuleData {

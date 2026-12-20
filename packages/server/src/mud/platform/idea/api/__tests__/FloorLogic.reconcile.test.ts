@@ -30,7 +30,7 @@ const COMPACT = new Body('/compact/legislature', {
     short: key,
     roll: { kind: 'stock' as const, stock: key },
     counts: 'votes-act/4.4',
-    seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
+    seat: { title: 'Speaker', name: null, office: `speaker-${key}-house` },
   })),
   passes: 2,
   rule: {},

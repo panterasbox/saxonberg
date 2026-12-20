@@ -1,0 +1,7 @@
+# Market Street's sales tax: 5%, against the realm's 8%, inside the 0–15%
+# the Treasury and Credit Act allows a place (S.1, `local: range` — paths W9,
+# the owner's ruling: "Market Street's sales tax, 5%"). The street is the
+# Compact's ground, so the Minister of Finance may move it (`treasury set
+# banking.salesTaxRate <value> --at market-street`).
+path: /address/market-street/banking.salesTaxRate
+value: "0.05"

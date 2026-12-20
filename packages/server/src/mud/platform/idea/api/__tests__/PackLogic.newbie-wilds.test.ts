@@ -46,8 +46,8 @@ function wildsPack(): string {
     dependsOn: ['generic-objects', 'platform'],
     manifest: {
       requires: {
-        groups: [{ name: 'newbie-wilds', purpose: "the frontier's own body" }],
-        title: [{ extent: '/world/newbie-wilds', holder: { group: 'newbie-wilds' } }],
+        groups: [{ path: '/world/newbie-wilds/groups/newbie-wilds', purpose: "the frontier's own body" }],
+        title: [{ extent: '/world/newbie-wilds', holder: { group: '/world/newbie-wilds/groups/newbie-wilds' } }],
       },
     },
   });
@@ -132,8 +132,8 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
     ], {
       manifest: {
         requires: {
-          groups: [{ name: 'commons', purpose: 'the commons' }],
-          title: [{ extent: '/stuff', holder: { group: 'commons' } }],
+          groups: [{ path: '/stuff/groups/commons', purpose: 'the commons' }],
+          title: [{ extent: '/stuff', holder: { group: '/stuff/groups/commons' } }],
         },
       },
     });

@@ -19,7 +19,10 @@ help: |
   `treasury set <row> <value>` sets one of the fisc's Tier C dials — the
   sales tax, the local share, the corpo royalty, the consignment
   commission, the Arrival Note's principal, the opening advance. It goes
-  on the Minister's record (`chronicle`). Any other key is refused, naming
+  on the Minister's record (`chronicle`). `treasury set <row> <value> --at
+  <place>` sets a place's own value of a row its law lets a place set — the
+  sales tax, within the 0–15% the Treasury and Credit Act allows — where
+  the Compact governs the place. Any other key is refused, naming
   the seat that sets it: the capital controls are the Governor's
   (`reserve set`), everything else the Prime Minister's (`config`).
 validators:
@@ -36,6 +39,17 @@ subcommands:
       - name: value
         type: string
         required: true
+    options:
+      # ⭐ paths W9 (D13): a place's own value of a legal parameter, within
+      # the bound its clause declares — a locality's name or address, a
+      # path, or `here`. Absent, the realm's dial.
+      at:
+        type: string
+        field: at
+        description: "The place whose own value to set — a locality's name or address, or a path (default: the realm's)"
+    examples:
+      - cmd: treasury set banking.salesTaxRate 0.05 --at market-street
+        note: Market Street's own sales tax, inside the 0–15% the Treasury and Credit Act allows
   appropriate:
     controller: /platform/idea/cmd/banking/treasury/TreasuryAppropriateController
     description: "Spend from the treasury's account: <amount> to <target>"

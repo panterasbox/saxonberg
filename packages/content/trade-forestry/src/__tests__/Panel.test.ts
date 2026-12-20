@@ -167,7 +167,7 @@ beforeEach(() => {
     }
     throw new Error(`no clone factory for ${path}`);
   }) as unknown as typeof StuffApi.clone);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'rejection' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/world/terminus/groups/rejection' });
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
 });
 

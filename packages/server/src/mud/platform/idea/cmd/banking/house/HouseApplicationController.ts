@@ -19,11 +19,13 @@ import { Mml } from '../../../../../api/mml';
 interface ApplicationModel extends CommandModel {
   /** The application's number. */
   application?: string;
+  /** `at <house>` — whose application, when two houses you appoint for share the number (paths D7). */
+  organization?: string;
 }
 
 export default class HouseApplicationController extends HouseControllerBase<ApplicationModel> {
   async execute(model: ApplicationModel, context: CommandContext): Promise<void> {
-    const answer = await EmploymentApi.applicationFor(model.application ?? '');
+    const answer = await EmploymentApi.applicationFor(model.application ?? '', model.organization);
     if (!answer.ok) return this.refuse(context, answer);
     const jobs = answer.jobs
       .map((j) => `${j.noun} at ${j.organizationLabel}${j.state === 'waiting' ? '' : ` (${j.state})`}`)

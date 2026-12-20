@@ -165,7 +165,7 @@ test.describe('hiring — the walk', () => {
     await answer(iffy, "18 or over", 'yes');
     // ⭐ The optional handles question: an EMPTY Enter skips it (W6's fix).
     await answer(iffy, "Off-platform handles", '');
-    await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toContain("Applied to join the Moderators' Guild");
+    await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toContain("to the Moderators' Guild is filed");
 
     // ── 6: the founder decides; the roster names her ──
     const founderSession = await mintSession({ handle: 'founder', withCharacter: true, startLocation: MARKET });

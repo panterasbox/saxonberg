@@ -29,7 +29,7 @@ import {
 
 /** The committee's channel: a subject at `/compact/committees/<name>` (floor G2). */
 const CHANNEL = "/compact/committees/terminus";
-const GROUP_REF = "managed:g-terminus";
+const GROUP_REF = "/test/groups/terminus";
 
 function makeAvatar(playerId: string): Avatar {
   const av = makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${playerId}`);
@@ -43,18 +43,12 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, "ownerOf").mockImplementation(
     async (path: string): Promise<ParcelOwner | null> => {
       if (path.startsWith("/world/terminus")) {
-        return { kind: "group", name: "terminus", ref: GROUP_REF };
+        return { kind: "group", path: GROUP_REF };
       }
       if (path.startsWith("/home/alice")) {
         return { kind: "player", templatePath: "/home/alice" };
       }
       return null;
-    }
-  );
-  vi.spyOn(ParcelApi, "resolveOwnerRef").mockImplementation(
-    async (owner: ParcelOwner) => {
-      if (owner.kind !== "group") return null;
-      return owner.ref ?? `managed:g-${owner.name}`;
     }
   );
   vi.spyOn(ParcelApi, "coveringParcelOf").mockImplementation(
@@ -139,7 +133,7 @@ describe("CompactApi — the committee reads", () => {
   it("an organization-held parcel resolves to the organization arm", async () => {
     vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
       kind: "organization",
-      templatePath: "/compact/executive",
+      templatePath: "/compact/executive/organization/prime-minister",
     });
     vi.spyOn(ParcelApi, "coveringParcelOf").mockResolvedValue({
       getExtent: () => "/obj",
@@ -147,8 +141,8 @@ describe("CompactApi — the committee reads", () => {
     const committee = await CompactApi.committeeOf("/stuff/thing/gear/hat");
     expect(committee).toEqual({
       kind: "organization",
-      name: "/compact/executive",
-      templatePath: "/compact/executive",
+      name: "/compact/executive/organization/prime-minister",
+      templatePath: "/compact/executive/organization/prime-minister",
       subdivisionPath: "/obj",
     });
     // No channel through this face for an organization.
@@ -159,7 +153,7 @@ describe("CompactApi — the committee reads", () => {
   it("isCommitteeMember over an organization is staff-or-head, resident only", async () => {
     vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
       kind: "organization",
-      templatePath: "/compact/executive",
+      templatePath: "/compact/executive/organization/prime-minister",
     });
     vi.spyOn(ParcelApi, "coveringParcelOf").mockResolvedValue(null);
     const staffer = makeAvatar("staffer");
@@ -167,7 +161,7 @@ describe("CompactApi — the committee reads", () => {
     const eve = makeAvatar("eve");
     // Not resident yet → nobody.
     await expect(CompactApi.isCommitteeMember(pm, "/obj/x")).resolves.toBe(false);
-    const org = makeStuffAtPath(() => new OrganizationEntity(), "/compact/executive");
+    const org = makeStuffAtPath(() => new OrganizationEntity(), "/compact/executive/organization/prime-minister");
     org.appointingAuthority = { kind: "office", office: "prime-minister" };
     vi.spyOn(EmploymentLogic.prototype, "holdsPosition").mockImplementation(
       (s) => s?.getIdentityPath() === "/platform/agent/Avatar/staffer",

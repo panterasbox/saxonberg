@@ -67,7 +67,10 @@ export const FILING_TRANSPORTS = [
   'edition',
   'calendar',
   'readers',
-  'body',
+  // ⭐ A record its keeper keeps under its owner's path (paths D3): a bill,
+  // an election, a hire — written only through `DocumentApi.fileKept`, by
+  // the one keeper module the Api names for the kind.
+  'kept',
   'access-token',
   'illustration',
 ] as const;

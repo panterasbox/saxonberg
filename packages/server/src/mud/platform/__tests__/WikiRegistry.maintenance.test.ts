@@ -375,6 +375,8 @@ describe('the wiki-starter pack (29)', () => {
   it('⚠ every shipped link either resolves or is a DELIBERATE redlink', async () => {
     await install();
     const wanted = await registry.wanted();
-    expect(wanted.map((w) => w.ref)).toEqual(['lore:the-ordinance']);
+    // `moderators-guild:handbook` is the guild's, shipped by the saxonberg
+    // pack (paths W10): a starter guide links to it, and alone it is red.
+    expect(wanted.map((w) => w.ref).sort()).toEqual(['lore:the-ordinance', 'moderators-guild:handbook']);
   });
 });

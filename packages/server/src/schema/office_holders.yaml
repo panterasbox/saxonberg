@@ -6,7 +6,10 @@ summary: >-
   Who currently holds which office — sparse, because absence means the
   seat is vacant.
 purpose: |
-  The government-office seat store. A row exists only for a seated office;
+  The government-office seat store, keyed by the office row's path
+  (`/compact/offices/<key>`, `<body>/offices/<key>`). A row exists only for
+  a seated office; a seat a body keeps (a Speaker, a Guild Master) has none —
+  its election's record holds it;
   a seat with no row is vacant, and what a vacancy means is the seat's kind
   (an appointed seat's duties rest with the office that seats it; an
   elected seat has none). The Prime Minister's seat alone is held by rule
@@ -27,11 +30,12 @@ invariants:
 sandbox: refuse
 reset: wipe
 indexes:
-  - keys: { officeKey: 1 }
+  - keys: { path: 1 }
     unique: true
     why: |
-      One holder per office: `assign` upserts the office's row and
-      `findByOfficeKey` reads one. Unique so that a second row can never
+      One holder per office, keyed by the office row's PATH (paths D10 —
+      two bodies' offices may share a key, never a path): `assign` upserts
+      the office's row and `findByPath` reads one. Unique so that a second row can never
       appear — the box tool's restore treats a copied row whose office
       already has a holder as present, and never seats a former holder
       beside the current one.

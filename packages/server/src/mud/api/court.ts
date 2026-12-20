@@ -9,14 +9,18 @@
  * record, lapsing. Nothing is scheduled — a case whose hold has ended is
  * closed *lapsed* at the next read of the court (D6).
  *
- * ⭐ **Not moderation's.** The case is the court's own record
- * (`court_cases`, D1); its outcome on the act is entered in moderation's
+ * ⭐ **Not moderation's.** The case is the court's own record — a `case`
+ * document kept under its court, `<court>/cases/<n>`, numbered per court
+ * (D1; paths W7: the Compact's court is the `court` document at
+ * `/compact/court`); its outcome on the act is entered in moderation's
  * record through `ModerationApi.enterCourt` (D2), one fold with a seat's
  * amendments. A second matter (the fiction's courts, later) is a second
  * `Case.matter`, not a second court.
  *
- * Statics take numbers and words: the reader is the execution context's
- * actor, as in `ModerationApi` (`lint:object-verbs`).
+ * Statics take numbers and words — a case's number is its court's own, and
+ * `inCourt` names the court by the bodies' rule (`--in`; absent, the
+ * Compact's): the reader is the execution context's actor, as in
+ * `ModerationApi` (`lint:object-verbs`).
  *
  * A thin forwarding shell: the logic lives in the hot-reloadable
  * {@link CourtLogic} singleton at `/platform/idea/api/court`.
@@ -72,6 +76,9 @@ export type CaseEvidenceLine = { kind: 'public'; line: string } | { kind: 'priva
 /** ⭐ One case, projected for the reader (G3, G4). */
 export interface CaseView {
   case: number;
+  /** The court that keeps it, in a sentence (`the Compact's court`), and the case's path. */
+  court: string;
+  path: string;
   /** The accused's handle, or `a player`. */
   who: string;
   what: string;
@@ -91,8 +98,10 @@ export interface CaseView {
   verdict: string | null;
   /** The accused's statement, once contested; else null. */
   statement: string | null;
-  /** The advisory jury's poll, once contested; else null. */
+  /** The advisory jury's poll — its number under the case — once contested; else null. */
   poll: number | null;
+  /** The words `poll … --in` names the case by (`cases/1`), once contested; else null. */
+  pollIn: string | null;
   /** The jury's totals once its poll has closed (`uphold 5 · lift 9 · vary 3`); null while it is open, or with no poll. */
   advice: string | null;
 }
@@ -190,8 +199,8 @@ export class CourtApi {
    * The docket: every open case, soonest hold end first, projected for the
    * acting reader. A case whose hold has ended is lapsed first (D6).
    */
-  public static docket(): Promise<DocketRow[]> {
-    return logic().docket();
+  public static docket(inCourt?: string): Promise<DocketRow[] | Refusal> {
+    return logic().docket(inCourt);
   }
 
   /**
@@ -199,8 +208,8 @@ export class CourtApi {
    * G4); lapsed first if its hold has ended (D6). Refused when there is no
    * such case.
    */
-  public static caseOf(which: string): Promise<CaseView | Refusal> {
-    return logic().caseOf(which);
+  public static caseOf(which: string, inCourt?: string): Promise<CaseView | Refusal> {
+    return logic().caseOf(which, inCourt);
   }
 
   /**
@@ -209,8 +218,8 @@ export class CourtApi {
    * the act was recorded (D3) — with no hearing and no poll. Refused unless
    * the case is the acting person's own and still only filed.
    */
-  public static plead(which: string): Promise<PleaAnswer> {
-    return logic().plead(which);
+  public static plead(which: string, inCourt?: string): Promise<PleaAnswer> {
+    return logic().plead(which, inCourt);
   }
 
   /**
@@ -222,7 +231,7 @@ export class CourtApi {
    * contests that case). The first word of `words` is the case number
    * unless `entry` is given; the rest is the statement, which is required.
    */
-  public static contest(ask: { words: string; entry?: number }): Promise<ContestAnswer> {
+  public static contest(ask: { words: string; entry?: number; in?: string }): Promise<ContestAnswer> {
     return logic().contest(ask);
   }
 
@@ -235,8 +244,8 @@ export class CourtApi {
    * totals are recorded beside the verdict. A filed case nobody contested
    * may be decided on the record.
    */
-  public static decide(which: string, verdict: string, duration?: string): Promise<VerdictAnswer> {
-    return logic().decide(which, verdict, duration);
+  public static decide(which: string, verdict: string, duration?: string, inCourt?: string): Promise<VerdictAnswer> {
+    return logic().decide(which, verdict, duration, inCourt);
   }
 
   /**

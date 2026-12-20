@@ -22,7 +22,7 @@ import type {
   GroupChangeHandle,
   GroupChangeListener,
 } from '../GroupProvider';
-import type { GroupRole } from '../Group';
+import type { GroupRole } from '../GroupProvider';
 import { MqlApi } from '../../../api/mql';
 
 export class MqlGroupProvider implements GroupProvider {

@@ -41,7 +41,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
 const PLAZA = '/world/testbed/place/plaza';
 /** The guild a constable is admitted to before the Constabulary appoints them (hiring W4). */
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 const tag = Date.now().toString(36);
 
 /** The founder's account aged to the harness's limit: the jury is account tenure, the oldest at first (archive D14). */

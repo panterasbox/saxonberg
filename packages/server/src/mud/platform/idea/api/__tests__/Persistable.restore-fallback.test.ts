@@ -105,7 +105,7 @@ beforeEach(() => {
 
   vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
     kind: "group",
-    name: "lounge",
+    path: "/test/groups/lounge",
   });
 
   makeStuffAtPath(

@@ -390,10 +390,9 @@ export default abstract class Avatar extends AvatarBase {
       // where they belong — `trace` is not a reading.
       "platform/cmd/system/trace.yaml",
       "platform/cmd/social/gathering/subject.yaml",
-      "platform/cmd/shell/script.yaml",
-      // `do <name>` — the named twin of `script`: run a script you wrote.
-      // (It was `make` under crafting; it never made anything.)
-      "platform/cmd/shell/do.yaml",
+      // ⚠ `script` and `do` LEFT this list for `AuthorMixin` (paths review,
+      // 2026-12-18): running code you wrote — a typed script, or one saved
+      // under your home's `scripts/` — is code execution, the author shell's.
       // The record layer's retrieval verb. It lives on Avatar rather
       // than on a mixin because its subject IS the durable player
       // identity — `recall --scope frames` reads a store keyed on

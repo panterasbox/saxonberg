@@ -27,7 +27,7 @@ import type {
   GroupChangeHandle,
   GroupChangeListener,
 } from '../GroupProvider';
-import type { GroupRole } from '../Group';
+import type { GroupRole } from '../GroupProvider';
 import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
 import { StuffApi } from '../../../api/stuff';

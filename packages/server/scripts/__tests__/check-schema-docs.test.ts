@@ -292,9 +292,13 @@ describe('the real tree', () => {
     // 50 since standing W1 retired `consumer`, `consumer_events` and `labor`.
     // 48 since standing W6 folded `google_profiles`, `twitch_profiles` and
     // `kick_profiles` into one `account_links`.
-    // 47 since the images build retired `media_assets` (images are documents);
-    // 48 with `update_events` (live-ops); 49 with `sessions` (live-ops: the
-    // express sessions move into Mongo so a reboot keeps players signed in).
-    expect(Object.values(Collections).length).toBe(49);
+    // paths W1 retired `descriptor_banks` (a document kind now) and
+    // `blueprints` (derived in memory); W2 `hires` (a `hire` document under
+    // its organization); W3 `groups` (a `group` document at its path); W7
+    // `court_cases` (a `case` document under its court) and `votes` (a `vote`
+    // document under what asked it). The images build (master) retired
+    // `media_assets` (images are documents) → 41; live ops (master) added
+    // `update_events` and `sessions` (express sessions in Mongo) → 43.
+    expect(Object.values(Collections).length).toBe(43);
   });
 });

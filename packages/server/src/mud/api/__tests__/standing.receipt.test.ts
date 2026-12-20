@@ -188,7 +188,7 @@ afterEach(() => {
 
 
 const ref = (id: string) => ({ citation: `standing-act/${id}`, provision: id, title: 'The Standing Act', version: 'v1', text: '' });
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 const EXECUTIVE = '/compact/executive';
 const MOD_PAY = new AwardClause(ref('B.1'), 'report-resolved', 'make', 20, 400, false, true, null, null, [CONSTABULARY], null, null);
 const MERIT = new AwardClause(ref('B.3'), 'merit', 'make', null, null, false, true, null, null, [], EXECUTIVE, 2000);

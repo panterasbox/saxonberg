@@ -17,6 +17,8 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type {
   LawProjection,
+  LocalLaw,
+  LocalSettingWrite,
   SettingWrite,
   RebootAnswer,
   RebootState,
@@ -34,6 +36,7 @@ import { ProxyApi } from '../../../api/proxy';
 import { Mml } from '../../../api/mml';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { StuffApi } from '../../../api/stuff';
+import { GrammarApi } from '../../../api/grammar';
 import type LawCatalogue from '../catalogue/LawCatalogue';
 import type { LawParameter } from '../../../lib/governance/Law';
 
@@ -116,6 +119,127 @@ function setByLaw(param: LawParameter): SettingWrite {
       provision: param.getProvision(),
     },
   };
+}
+
+
+/* ───────────────────── a legal parameter at a place (paths D13) ───────────────────── */
+
+/** The document kind a place's own value of a legal parameter is kept as. */
+const LOCAL_LAW = 'local-law';
+
+/**
+ * What a legal parameter is called, as its own provision names it: the
+ * words before its `{key}` in the clause's text (*"The sales tax:
+ * {banking.salesTaxRate}"* → `sales tax`), else the key itself.
+ */
+function nameOf(param: LawParameter): string {
+  const text = param.getRef().text;
+  const at = text.indexOf(`{${param.getKey()}}`);
+  if (at < 0) return param.getKey();
+  const before = text.slice(0, at);
+  const clause = before.slice(Math.max(before.lastIndexOf(';'), before.lastIndexOf('.')) + 1);
+  const name = GrammarApi.withoutArticle(clause.replace(/[\s:,—-]+$/, '').trim());
+  return name === '' ? param.getKey() : name;
+}
+
+/** `a sales tax`, `an excise` — the name with its indefinite article. */
+function withArticle(name: string): string {
+  return `${GrammarApi.articleFor(name)} ${name}`;
+}
+
+/** `The sales tax` — the name opening a sentence. */
+function opening(name: string): string {
+  return `The ${name}`;
+}
+
+/** A law's title inside parentheses: `Treasury and Credit Act` — no leading article. */
+function bareTitle(title: string): string {
+  return GrammarApi.withoutArticle(title);
+}
+
+/**
+ * ⭐ Is the parameter a share of something — a rate, a share, a fraction —
+ * read as a percentage (`0.05` → `5%`)? The key says so by its last word;
+ * the provision writes the share as a number.
+ */
+function isShare(key: string): boolean {
+  return /(Rate|Share|Fraction)$/.test(key.slice(key.lastIndexOf('.') + 1));
+}
+
+/** A share's magnitude in percent, without float dust (`0.15` → `15`). */
+function percentOf(n: number): string {
+  return String(Number((n * 100).toFixed(4)));
+}
+
+/** A value as a sentence says it: a share as a percentage, anything else as written. */
+function said(key: string, value: string | number): string {
+  const v = String(value).trim();
+  const n = Number(v);
+  return isShare(key) && v !== '' && Number.isFinite(n) ? `${percentOf(n)}%` : v;
+}
+
+/** What the Compact allows a place, in words: `0–15%`, `any value`, `at most 8%`. */
+function allowsOf(param: LawParameter, above: string): string {
+  const local = param.getLocal();
+  if (local === 'free') return 'any value';
+  if (local === 'tighten-only') return `at most ${said(param.getKey(), above)}`;
+  const [low, high] = param.getRange() ?? ['', ''];
+  if (typeof low === 'number' && typeof high === 'number' && isShare(param.getKey())) {
+    return `${percentOf(low)}–${percentOf(high)}%`;
+  }
+  return `${String(low)}–${String(high)}`;
+}
+
+/**
+ * Is `value` inside the bound the clause declares for a place (D13)?
+ * `range` — the clause's own range; `tighten-only` — a number no higher than
+ * `above`, the value in force over the place; `free` — anything.
+ */
+function insideLocalBound(param: LawParameter, value: string, above: string): boolean {
+  const local = param.getLocal();
+  if (local === 'free') return true;
+  if (local === 'range') return insideLawRange(param, value);
+  const v = value.trim();
+  const n = Number(v);
+  const ceiling = Number(above);
+  if (v === '' || !Number.isFinite(n)) return false;
+  return !Number.isFinite(ceiling) || n <= ceiling;
+}
+
+/** Every path from `path` up to (not including) the root, nearest first. */
+function upward(path: string): string[] {
+  const out: string[] = [];
+  let at = path.replace(/\/+$/, '');
+  while (at.startsWith('/') && at.length > 1) {
+    out.push(at);
+    at = at.slice(0, at.lastIndexOf('/'));
+  }
+  return out;
+}
+
+/**
+ * The nearest local value of `key` at or above `placePath`: the value and
+ * where it is kept, or null when no place on the way up sets one.
+ */
+async function nearestLocal(key: string, placePath: string): Promise<{ value: string; at: string } | null> {
+  const { DocumentApi } = await import('../../../api/document');
+  for (const at of upward(placePath)) {
+    const doc = await DocumentApi.readKept(LOCAL_LAW, `${at}/${key}`);
+    const value = doc?.getData().value;
+    if (typeof value === 'string' && value.trim() !== '') return { value: value.trim(), at };
+  }
+  return null;
+}
+
+/** The realm's value of `key` — the settings row (the root of every walk). */
+function realmValue(key: string): string {
+  return AppSettings.getCached().getValue(key) ?? AppSettingFallbacks[key] ?? '';
+}
+
+/** A place's name for a sentence: its locality's (`Market Street`), else its path's last part. */
+async function placeName(path: string): Promise<string> {
+  const { AddressApi } = await import('../../../api/address');
+  return AddressApi.findByPath(path)?.getName() ?? path.slice(path.lastIndexOf('/') + 1);
 }
 
 /**
@@ -274,7 +398,141 @@ export class AppLogic extends ApiLogic {
   /** See {@link AppApi.setting}. */
   @CallSecurity(AppApiCallers)
   public setting(key: string): string {
-    return AppSettings.getCached().getValue(key) ?? AppSettingFallbacks[key] ?? '';
+    return realmValue(key);
+  }
+
+  /**
+   * See {@link AppApi.settingAt}. ⭐ D13: a key whose law clause declares no
+   * `local` reads exactly as {@link setting} — a stray document under it is
+   * never read. Otherwise the nearest `local-law` document at or above the
+   * place wins, and none means the realm's value.
+   */
+  @CallSecurity(AppApiCallers)
+  public async settingAt(key: string, placePath: string): Promise<string> {
+    const law = await (await laws()).parameter(key);
+    if (law === null || law.getLocal() === null) return realmValue(key);
+    return (await nearestLocal(key, placePath))?.value ?? realmValue(key);
+  }
+
+  /**
+   * See {@link AppApi.localLawAt}: every legal parameter a place at or above
+   * `placePath` sets to a value other than the realm's, worded for the line.
+   */
+  @CallSecurity(AppApiCallers)
+  public async localLawAt(placePath: string): Promise<LocalLaw[]> {
+    const out: LocalLaw[] = [];
+    if (!placePath.startsWith('/')) return out;
+    for (const param of await (await laws()).parameters()) {
+      if (param.getLocal() === null) continue;
+      const key = param.getKey();
+      const local = await nearestLocal(key, placePath);
+      const realm = realmValue(key);
+      if (local === null || local.value === realm) continue;
+      out.push({
+        key,
+        name: nameOf(param),
+        value: said(key, local.value),
+        realm: said(key, realm),
+        place: await placeName(local.at),
+      });
+    }
+    return out;
+  }
+
+  /**
+   * See {@link AppApi.setAt}. ⭐ D13, every refusal before the write, in
+   * order: the key is a local legal parameter (its clause declares `local`);
+   * the verb is the seat's (`seat` is the one the clause's dial belongs to —
+   * so `config --at` is refused naming who sets it); the place is a
+   * locality; the ground is the Compact's (no government of its own covers
+   * the place — a place that has one sets its value by its own law); the
+   * actor, taken from the execution context, holds the seat (the Prime
+   * Minister while it is vacant); the value is inside the clause's bound.
+   * Then the value is kept at `<place>/<key>` and goes on the officer's
+   * record, as a realm dial does.
+   */
+  @CallSecurity(AppApiCallers)
+  public async setAt(
+    key: string,
+    placePath: string,
+    value: string,
+    seat: string = PRIME_MINISTER
+  ): Promise<LocalSettingWrite> {
+    const law = await (await laws()).parameter(key);
+    if (law === null || law.getLocal() === null) {
+      return { ok: false, reason: 'local-law-not-local', facts: { key } };
+    }
+    const tier = tierIndex().get(key) ?? 'B';
+    const owner = tier.startsWith('C:')
+      ? tier.slice(2)
+      : key.startsWith(RESERVE_PREFIX)
+        ? GOVERNOR
+        : PRIME_MINISTER;
+    const name = nameOf(law);
+    if (seat !== owner) {
+      return {
+        ok: false,
+        reason: 'local-set-by',
+        facts: {
+          name: opening(name),
+          setBy: law.getSetBy() ?? 'the Prime Minister',
+          title: bareTitle(law.getTitle()),
+          provision: law.getProvision(),
+          verb: tier === 'B' ? 'config' : SettingTierVerbs[tier],
+        },
+      };
+    }
+    // The place is a locality — named, addressed, or the one covering a
+    // place by its path (`here`'s room) — and its value is kept at its path.
+    const { AddressApi } = await import('../../../api/address');
+    let locality = placePath.startsWith('/') ? AddressApi.findByPath(placePath) : null;
+    const standing = locality === null && placePath.startsWith('/') ? StuffApi.findByTemplatePath(placePath) : null;
+    if (standing) locality = await AddressApi.resolveLocalityFor(standing);
+    const localityPath = locality?.getTemplatePath() ?? null;
+    if (locality === null || localityPath === null) {
+      return { ok: false, reason: 'local-law-no-place', facts: { place: placePath } };
+    }
+    const place = locality.getName();
+    const { GovernmentApi } = await import('../../../api/government');
+    if ((await GovernmentApi.governmentChainAt(locality.getAddress())).length > 0) {
+      return { ok: false, reason: 'local-law-own-enactment', facts: { place, name } };
+    }
+    const { CompactApi } = await import('../../../api/compact');
+    const actor = (ExecutionContextApi.getActingAuthor() as Stuff | null) ?? null;
+    if (!actor || !(await CompactApi.holdsOffice(actor, owner))) {
+      const office = (await CompactApi.office(owner))?.getDisplayName() ?? owner;
+      return { ok: false, reason: 'local-law-not-seated', facts: { seat: office } };
+    }
+    const realm = realmValue(key);
+    const parent = localityPath.slice(0, localityPath.lastIndexOf('/'));
+    const above = (await nearestLocal(key, parent))?.value ?? realm;
+    if (!insideLocalBound(law, value, above)) {
+      if (law.getLocal() === 'tighten-only') {
+        return { ok: false, reason: 'local-law-tighten', facts: { place, thing: withArticle(name), high: said(key, above) } };
+      }
+      const [low, high] = law.getRange() ?? ['', ''];
+      return {
+        ok: false,
+        reason: 'local-law-range',
+        facts: { thing: withArticle(name), low: said(key, low), high: said(key, high) },
+      };
+    }
+    const before = (await nearestLocal(key, localityPath))?.value ?? realm;
+    const { DocumentApi } = await import('../../../api/document');
+    await DocumentApi.fileKept(LOCAL_LAW, localityPath, { value: value.trim() }, { leaf: key });
+    const { MixinApi } = await import('../../../api/mixin');
+    if (MixinApi.isPersona(actor)) {
+      const office = (await CompactApi.office(owner))?.getDisplayName() ?? owner;
+      await actor.recordDeed({
+        text: `As ${office}, set \`${key}\` to ${value.trim()} at ${place}; it was ${before || 'unset'}.`,
+        tags: ['governance', 'local-law', key],
+      });
+    }
+    return {
+      ok: true,
+      before,
+      said: { place, name, value: said(key, value), realm: said(key, realm), allows: allowsOf(law, above) },
+    };
   }
 
   /**

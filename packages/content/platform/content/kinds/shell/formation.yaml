@@ -1,6 +1,9 @@
+# A formation — how a party fights (combat-formations). Named by its words
+# or by the shortest unique suffix of its path (paths W4): two packs may each
+# ship a `wedge`, and `party adopt` then wants more of the path.
 title: Formation
 traits:
   shipped: { dir: formations }
   catalogued: { by: /platform/idea/catalogue/FormationCatalogue, load: per-path }
-  keyworded: { unique: true }
+  keyworded: {}
   titled: { field: name }

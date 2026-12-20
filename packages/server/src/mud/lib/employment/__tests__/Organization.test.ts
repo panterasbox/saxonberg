@@ -51,7 +51,7 @@ class EmployedHost extends EmployedMixin(Idea) {
 }
 
 const SHOP = '/world/lounge/idea/business';
-const MINISTRY = '/compact/press';
+const MINISTRY = '/compact/executive/organization/press';
 const HOLDER = '/platform/agent/Avatar/holder';
 
 const POSITION = {
@@ -134,7 +134,7 @@ describe('OrganizationMixin', () => {
 
     const holder = makeStuffAtPath(() => new EmployedHost(), HOLDER);
     const verdict = await ministry.appoint(holder as unknown as Stuff, POSITION.key);
-    expect(verdict.ok && verdict.employment.positionKey).toBe(POSITION.key);
+    expect(verdict.ok && verdict.employment?.positionKey).toBe(POSITION.key);
     expect(holder.getEmployment(MINISTRY)?.status).toBe('employed');
   });
 

@@ -430,7 +430,9 @@ appropriate, or escalate it to the Compact."*
 | **the Compact** | a prison (§ 6's designation) | a term, served by presence (§ 5) | per the rung |
 
 - A locality wanting longer **banishes** (its primary remedy) or **refers the case to the Compact**.
-- ⭐ **The custody limit is *"just another parameter on the parcel"*** **[the owner]** — inherited
+- ⭐ **The custody limit is *"just another parameter on the parcel"*** **[the owner]** (✅ the mechanism
+  shipped in the paths build, MR !905: a legal parameter read at a locality with `local: tighten-only` —
+  [app-settings.md](../../subsystems/app-settings.md); the custody-limit clause itself is not yet law) — inherited
   down the title tree, where a child may **tighten** what its parent allows and never loosen it, so
   the Compact's root parcel sets the ceiling.
 - **The Compact can always do pretty much whatever it wants** **[the owner]** — *"it is the core

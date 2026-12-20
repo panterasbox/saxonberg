@@ -1,0 +1,9 @@
+# Cair Paravel — a nested Locality proving longest-prefix-wins.
+#
+# Claims `narnia/castle`. A scope at `narnia/castle/...` resolves here,
+# not to the shallower Narnia — the more-specific Locality covers.
+# Its row sits under Narnia's, at `/address/narnia/castle` — the locality
+# tree nests where the ground does (paths W11).
+class: /platform/idea/Locality
+data:
+  name: Cair Paravel

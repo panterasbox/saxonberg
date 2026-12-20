@@ -76,7 +76,7 @@ async function run(
 const COMMITTEE = {
   kind: "group" as const,
   name: "terminus",
-  groupRef: "managed:g1",
+  groupRef: "/world/terminus/groups/terminus",
   subdivisionPath: "/world/terminus/city/registry",
 };
 

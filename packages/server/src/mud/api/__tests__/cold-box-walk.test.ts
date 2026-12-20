@@ -78,13 +78,14 @@ import {
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { ParcelOwner } from '../../lib/parcel/ParcelRecord';
 import { TestHarnessApi } from '../test-harness';
+import { installKeptFake } from '../../lib/document/__tests__/kept-fake';
 
 /* ── the box ─────────────────────────────────────────────────────── */
 
-const PRESS = '/compact/press';
-const PRESS_FEED = '/compact/press/feed';
+const PRESS = '/compact/executive/organization/press';
+const PRESS_FEED = '/compact/executive/organization/press/feed';
 const DIRECTOR = 'communications-director';
-const CORE_GROUP = 'managed:g-compact-holders';
+const CORE_GROUP = '/test/groups/compact-holders';
 const FOUNDER_EMAIL = 'founder@example.com';
 
 interface Doc extends Record<string, unknown> {
@@ -173,13 +174,8 @@ function installEmptyCoreTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'compact-holders',
-      ref: CORE_GROUP,
+      path: CORE_GROUP,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
   vi.spyOn(GroupApi, 'isMember').mockResolvedValue(false);
@@ -282,6 +278,8 @@ describe('⭐⭐ the cold-box walk', () => {
   let prevGoogle: string | undefined;
 
   beforeEach(async () => {
+    // A direct appointment files a hire (paths D7): kept in memory, its readers recorded.
+    installKeptFake();
     prevGoogle = process.env.FOUNDER_GOOGLE_EMAIL;
     process.env.FOUNDER_GOOGLE_EMAIL = FOUNDER_EMAIL;
     installStore();

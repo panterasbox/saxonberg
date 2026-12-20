@@ -344,7 +344,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Neither retired name answers a join.
     for (const gone of ['global', 'chat']) {
       const join = await say(founder, `chat join ${gone}`, 300);
-      expect(join.text, join.text).toMatch(new RegExp(`No subject you can read is called ${gone}`, 'i'));
+      expect(join.text, join.text).toMatch(new RegExp(`There is no subject called ${gone}`, 'i'));
     }
     note('3 green: `chat list` shows Help; Global and Chat are gone and refuse a join (the restart is step 24)');
   }, 60_000);
@@ -767,7 +767,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${deeName} to member at /guild/moderators`));
-    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
+    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/executive/organization/constabulary`));
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);
     expect(reasonOf(sentence.r), JSON.stringify(sentence.r.notes)).toBe('moderation-needs-judge');
@@ -1173,7 +1173,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
     // The contested case reads back as it was: contested, its statement on the record.
     const afterCase = await say(founder, `court case ${doorCase}`);
-    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} — .+\\. Contested\\.`));
+    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} at .+ — .+\\. Contested\\.`));
     expect(afterCase.text, afterCase.text).toContain('"it was a quote"');
 
     // Global and Chat stay retired across a second boot.

@@ -2,13 +2,14 @@
  * GroupProvider — the substrate that lets multiple sources of
  * "membership" share one read surface (`GroupApi`).
  *
- * A `GroupRef` is a typed string `source:id`. The first colon-prefix
- * picks the provider; the rest is the provider's free-form id. v1
- * sources:
+ * A `GroupRef` is either an absolute PATH — a `group` document kept there
+ * (paths D5), read and written by `GroupLogic`, the pen at the path its
+ * owner — or a typed string `source:id`, whose first colon-prefix picks a
+ * provider:
  *
- *   - `managed` — writable, persistent `Group` Documents.
  *   - `mql` — read-only, query-driven (`mql:species:robustus and online`).
  *   - `contacts` — model-B per-Avatar (`contacts:<ownerId>:<label>`).
+ *   - `party` — a party's roster.
  *
  * Providers register themselves with `GroupRegistry` at boot. The
  * registry's `membersOf` etc. delegate to the matching provider's
@@ -21,12 +22,19 @@
  */
 
 import type { Stuff } from '../stuff/Stuff';
-import type { GroupRole } from './Group';
 
 /**
- * `source:id` string with the source as the first colon-delimited
- * segment. Examples:
- *   - `'managed:<groupDocumentId>'`
+ * The coarse role vocabulary every provider projects into. A group kept at
+ * a path answers `admin` or `member` — its owner is whoever holds the pen
+ * at its path, never a role (paths D5); a party answers `owner` for its
+ * captain.
+ */
+export type GroupRole = 'owner' | 'admin' | 'member';
+
+/**
+ * A group's path, or a `source:id` string with the source as the first
+ * colon-delimited segment. Examples:
+ *   - `'/guild/moderators/members'`
  *   - `'mql:species:robustus'`
  *   - `'contacts:<ownerPlayerId>:friend'`
  */
@@ -60,9 +68,8 @@ export type GroupChangeListener = () => void;
  * / member) fold their native roles into the coarse vocabulary —
  * the contract is intentionally lossy.
  *
- * Writable providers add `add` / `remove` / `setRole` / `create` /
- * `destroy` on top — the managed provider has them; mql / contacts
- * don't.
+ * No provider is writable: a group kept at a path is written by
+ * `GroupLogic` alone.
  */
 export interface GroupProvider {
   /** First colon-prefix of the GroupRef this provider handles. */

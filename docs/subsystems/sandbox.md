@@ -140,11 +140,13 @@ the docs are right.
 > (`SandboxLogic:379`, `actor.save()` after the vessel is minted) already
 > writes the real snapshot row at the moment of crossing, for exactly
 > copy-on-enter's stated reason.
-| **REFUSE** | everything else (identity/auth, title registries `parcels`/`chattel` + event chains, `contracts`, `votes`/`ballots`, `groups`/`channels`/`parties`/forums, `bulletins`, `office_holders`, `app_settings`, `world_state`, `producer_events`, `blueprints`) | Throws `SandboxWriteRefusedError`. Field-real state a sandbox session may not mutate. |
+| **REFUSE** | everything else (identity/auth, title registries `parcels`/`chattel` + event chains, `contracts`, `votes`/`ballots`, `groups`/`channels`/`parties`/forums, `bulletins`, `office_holders`, `app_settings`, `world_state`, `producer_events`) | Throws `SandboxWriteRefusedError`. Field-real state a sandbox session may not mutate. |
 
 Audit notes that changed the provisional classification:
 
-- **`blueprints` → REFUSE** (was provisional PASS): the dedup path
+- **`blueprints` → REFUSE** (was provisional PASS; the collection itself
+  retired at paths W1 — blueprints are derived in memory and the curated
+  ones are `blueprint` documents, which the document gate refuses): the dedup path
   *overwrites* an existing global catalogue row's name/metadata on a
   signature hit — field-visible mutation, not an append. CMS publish is
   unaffected: `CmsSession` resolves the acting avatar to the registered

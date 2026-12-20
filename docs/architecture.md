@@ -1235,13 +1235,12 @@ document-change observer) — and the `ForumsUpdate` `AetherHosted`
 implant carrying `ForumsMixin`; see [forums.md](./subsystems/forums.md).
 
 The CMS-composition (**Studio**) build adds `Blueprint` (`lib/studio/`) — a
-reference-data `Document` (`blueprints` collection, the `Recipe` precedent,
-never cloned: a named structural composition `<baseClass>|<sorted mixins>`) —
-plus the boot-warmed `BlueprintCatalogue` singleton (`platform/idea/`, the
-`RecipeCatalogue` shape: id + signature indices) it's loaded into — which
-since content-packs wave 2 also `rebuild()`s the derived skeleton at boot
-and overlays the curated `documents {kind: blueprint}` the platform pack
-ships. See [studio.md](./subsystems/studio.md).
+reference-data value (never cloned, and since paths W1 never stored: a named
+structural composition `<baseClass>|<sorted mixins>`) — plus the
+`BlueprintCatalogue` singleton (`platform/idea/`, the `RecipeCatalogue`
+shape: id + signature indices) that derives the skeleton in memory at its
+first use and overlays the curated `documents {kind: blueprint}` the
+platform pack ships. See [studio.md](./subsystems/studio.md).
 
 The **concealment / traps** build adds two capability mixins and one class,
 both deliberately **without a new Api**: `ConcealableMixin`

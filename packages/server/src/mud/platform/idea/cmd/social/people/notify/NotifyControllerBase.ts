@@ -122,7 +122,7 @@ export abstract class NotifyControllerBase extends CommandController<NotifyModel
    *   - `~<name>` is one of YOUR relations — the holder that answers it
    *     (a contact list, a group you belong to, your party) says which
    *     durable group it stands for (`Relating.groupRefOf`);
-   *   - a typed `contacts:` / `managed:` / `mql:` / `party:` ref is refused
+   *   - a typed `contacts:` / `mql:` / `party:` ref is refused
    *     with the new spelling (the private ref syntax retired);
    *   - a bare word is refused, pointing at `~<word>`.
    * A built-in relation (`~peers`) is no durable group, so it is refused.
@@ -130,7 +130,7 @@ export abstract class NotifyControllerBase extends CommandController<NotifyModel
   protected static groupRefFor(giver: Stuff, raw: string): { ok: true; ref: string } | { ok: false; why: string } {
     const typed = raw.trim();
     if (typed === RESERVED.everyoneElse || typed === RESERVED.strangers) return { ok: true, ref: typed };
-    if (/^(contacts|managed|mql|party|guild):/.test(typed)) {
+    if (/^(contacts|mql|party|guild):/.test(typed)) {
       return { ok: false, why: `Name the list or group as a relation of yours — \`notify ~friends\`, \`notify ~bookclub\`, \`notify ~party\`.` };
     }
     if (!typed.startsWith('~')) {
@@ -242,7 +242,7 @@ export abstract class NotifyControllerBase extends CommandController<NotifyModel
   /**
    * The friendly display label for a `GroupRef`: a contacts ref shows its
    * bare label (`contacts:<pid>:friends` → `friends`); everything else
-   * (managed / MQL / the bare pseudo-subjects) shows the ref verbatim. The
+   * (a group path / MQL / the bare pseudo-subjects) shows the ref verbatim. The
    * card addresses commands by `groupRef`, never the label.
    */
   protected static labelFor(ref: string): string {

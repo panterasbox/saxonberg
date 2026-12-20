@@ -18,8 +18,8 @@ description: >-
   author.
 requires:
   groups:
-    - name: tpa
+    - path: /system/tpa/groups/tpa
       purpose: the tpa pack's own body — the teleport network's works
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/tpa, holder: { group: tpa } }
+    - { extent: /system/tpa, holder: { group: /system/tpa/groups/tpa } }

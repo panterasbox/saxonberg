@@ -13,8 +13,8 @@ description: >-
   first.
 requires:
   groups:
-    - name: arcana
+    - path: /system/arcana/groups/arcana
       purpose: the arcana pack's own body — magic's substrate
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/arcana, holder: { group: arcana } }
+    - { extent: /system/arcana, holder: { group: /system/arcana/groups/arcana } }

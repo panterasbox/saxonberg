@@ -50,6 +50,7 @@ import type {
 export type { RelocationSpec };
 import { SecurityApi } from './security';
 import type { GenerationNow } from '../lib/identification/Appearance';
+import DescriptorBankCatalogue from '../platform/idea/catalogue/DescriptorBankCatalogue';
 
 export type { PrepareOutcome, CastOutcome, SpellsView, DischargeOptions };
 export type { SpellDescriptor };
@@ -162,6 +163,16 @@ export class MagicApi {
    */
   public static appearanceGeneration(): GenerationNow {
     return logic().appearanceGeneration();
+  }
+
+  /**
+   * ⭐ The descriptor banks — the pools an unidentified item's look is
+   * drawn from (`descriptor-bank` documents), served by
+   * {@link DescriptorBankCatalogue} and read the first time an item cites
+   * one by path.
+   */
+  static descriptorBanks(): DescriptorBankCatalogue {
+    return StuffApi.singletonSync('/platform/idea/catalogue/DescriptorBankCatalogue', () => new DescriptorBankCatalogue());
   }
 }
 

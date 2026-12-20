@@ -127,9 +127,9 @@ class EmployedHost extends EmployedMixin(Idea) {
   static _mixinName = 'EmployedHost';
 }
 
-const ORG = '/compact/press';
+const ORG = '/compact/executive/organization/press';
 const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
-const GROUP_REF = 'managed:g-core';
+const GROUP_REF = '/test/groups/core';
 const FOUNDER_EMAIL = 'founder@example.com';
 
 function makeAvatar(playerId: string): Avatar {
@@ -166,13 +166,8 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'commons',
-      ref: GROUP_REF,
+      path: GROUP_REF,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }
@@ -446,7 +441,7 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
     // what `OfficeRegistry.assign` writes. Driven as a row rather than
     // through `office assign`, whose verb path is recorded broken in
     // governance.md (and whose registry method is gated to CompactApi).
-    seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'bp' });
+    seedDoc('office_holders', { path: '/compact/offices/prime-minister', holderId: 'bp' });
 
     // Who may appoint has moved...
     await expect(EmploymentApi.holdsAuthority(bob, authority())).resolves.toBe(

@@ -11,22 +11,25 @@ import { Refusal } from '../../../lib/errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistApi } from '../../../api/persist';
 import { PlayerApi } from '../../../api/player';
+import { GroupApi } from '../../../api/group';
 import { MixinApi } from '../../../api/mixin';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
-import { StreamApi } from '../../../api/stream';
+import { AccessApi } from '../../../api/access';
+import { DocumentApi } from '../../../api/document';
+import { GrammarApi } from '../../../api/grammar';
 import { CommandLineApi } from '../../../api/command-line';
 import { CompactApi } from '../../../api/compact';
 import { StandingApi, type RollMember } from '../../../api/standing';
 import { WorldClockApi } from '../../../api/worldclock';
 import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
+import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import Vote, { VOTE_MAX_ANSWERS, VOTE_MIN_ANSWERS, type RollRef, type VoteSecrecy } from '../../../lib/vote/Vote';
 import Ballot from '../../../lib/vote/Ballot';
 import { HouseCount } from '../../../lib/vote/HouseCount';
 import { RankedCount } from '../../../lib/vote/RankedCount';
 import { EmploymentApi } from '../../../api/employment';
 import { User } from '../../../lib/identity/User';
-import { Group } from '../../../lib/social/Group';
 import type {
   HouseRuleShares,
   OwnedVoteSpec,
@@ -36,6 +39,7 @@ import type {
   PollTotals,
   RankedResult,
   VotePosition,
+  VoteWhere,
 } from '../../../api/vote';
 
 const VoteApiCallers = SecurityPolicies.FromModule('/api/vote#VoteApi');
@@ -50,12 +54,25 @@ const DUPLICATE_KEY = 11000;
  */
 const URN_TRIES = 50;
 
+/** The kind every vote is kept as (paths D8, S5) — under what asked it. */
+const VOTE_KIND = 'vote';
+
 /**
- * The `about` key of a court case — `court:case:<n>`, the shape the court's
- * clerk asks its advisory jury with. A vote about a court case is a jury:
- * the poll rows say so and the overlay of a host in the jury pool shows it.
+ * ⭐ The show's subject (paths W7) — the Office of the Prime Minister's
+ * program: `poll ask` asks under it, and a bare `poll vote <#>` names its
+ * own number (the default parent).
  */
-const COURT_CASE = /^court:case:(\d+)$/;
+const SHOW = '/compact/executive/show';
+
+/**
+ * A court case's path — `<court>/cases/<n>`, where the court keeps it. A
+ * vote kept at `<case>/jury` is that case's advisory jury: the poll rows
+ * say so and the overlay of a host in the jury pool shows it.
+ */
+const COURT_CASE = /^(.+)\/cases\/(\d+)$/;
+
+/** A numbered vote's place under its parent: `<folder>/<n>`. */
+const NUMBERED = /^([a-z0-9][a-z0-9-]*)\/(\d+)$/;
 
 /**
  * Votes — one substrate for every vote (court plan D29): asks one (the
@@ -82,21 +99,14 @@ const COURT_CASE = /^court:case:(\d+)$/;
  */
 export class VoteLogic extends ApiLogic {
   /**
-   * ⭐ The vote counter (`claimHire`'s shape): seeded from the top row on
-   * first use, then claimed synchronously, so two votes asked in one moment
-   * never share a number. A memo, never a warm — a reload re-seeds.
-   */
-  private voteTop: number | null = null;
-
-  /**
    * ⭐ One write at a time per vote (the finalize audit): a ballot, an end
    * and the clerk's end of one vote each take that vote's turn and re-read
    * the vote inside it — so a ballot cast before the close is counted and
    * reported as voted, one after it is refused with nothing written, and a
-   * second close returns the first's totals. Each entry is the tail of one
-   * vote's chain, deleted when the vote is idle.
+   * second close returns the first's totals. Keyed by the vote's path; each
+   * entry is the tail of one vote's chain, deleted when the vote is idle.
    */
-  private turns = new Map<number, Promise<unknown>>();
+  private turns = new Map<string, Promise<unknown>>();
 
   /**
    * ⭐ The open secret, changeable votes whose ballots have been checked for
@@ -104,15 +114,14 @@ export class VoteLogic extends ApiLogic {
    * each re-keyed to its slip once, at the vote's first cast here
    * ({@link rekeyOld}). A memo, never a warm: a reload checks again.
    */
-  private rekeyed = new Set<number>();
+  private rekeyed = new Set<string>();
 
   /** See {@link VoteApi.list}. */
   @CallSecurity(VoteApiCallers)
   public async list(): Promise<PollRow[]> {
     if (!PersistApi.isConnected()) return [];
-    const open = VoteLogic.pollsOf(await Vote.find<Vote>({ closedAt: null }, { sort: { n: 1 } }));
     const rows: PollRow[] = [];
-    for (const vote of open) rows.push(await this.rowOf(vote));
+    for (const vote of VoteLogic.pollsOf(await this.openVotes())) rows.push(await this.rowOf(vote));
     return rows;
   }
 
@@ -126,15 +135,15 @@ export class VoteLogic extends ApiLogic {
   @CallSecurity(VoteApiCallers)
   public async onAir(hostPlayerId: string): Promise<StreamPoll[]> {
     if (!PersistApi.isConnected()) return [];
-    const open = VoteLogic.pollsOf(await Vote.find<Vote>({ closedAt: null }, { sort: { n: 1 } }));
-    const own = open.filter((v) => v.about === null && v.host === hostPlayerId);
-    const juries = open.filter((v) => this.caseOf(v) !== null);
+    const open = VoteLogic.pollsOf(await this.openVotes());
+    const own = open.filter((v) => !v.owned && v.host === hostPlayerId);
+    const juries = open.filter((v) => VoteLogic.juryOf(v) !== null);
     let holdsCourt = false;
     if (juries.length > 0) {
       const body = PlayerApi.findAvatarByPlayerId(hostPlayerId);
       holdsCourt = body !== undefined && (await CompactApi.inJuryPool(body));
     }
-    const shown = [...own, ...(holdsCourt ? juries : [])].sort((a, b) => a.n - b.n);
+    const shown = [...own, ...(holdsCourt ? juries : [])].sort((a, b) => a.openedAt - b.openedAt || a.path.localeCompare(b.path));
     const out: StreamPoll[] = [];
     for (const vote of shown) {
       const row = await this.rowOf(vote);
@@ -145,9 +154,9 @@ export class VoteLogic extends ApiLogic {
 
   /** See {@link VoteApi.one}. */
   @CallSecurity(VoteApiCallers)
-  public async one(which: string): Promise<PollRow | Refusal> {
+  public async one(which: string, under?: string): Promise<PollRow | Refusal> {
     this.requireRecord('one');
-    const vote = await this.voteTyped(which);
+    const vote = await this.voteTyped(which, under);
     if (vote instanceof Refusal) return vote;
     return this.rowOf(vote);
   }
@@ -157,10 +166,10 @@ export class VoteLogic extends ApiLogic {
   public async ask(question: string, answers: string): Promise<PollAsked> {
     this.requireRecord('ask');
     const actor: unknown = ExecutionContextApi.getActor();
-    // ⭐ D10 / G2: at launch only the host asks — the body whose stream runs
-    // a program whose pen it holds. A seat that names its show is one more
-    // leg here, later.
-    if (!(actor instanceof Stuff) || (await StreamApi.programGate(actor)) !== 'ok' || !PlayerApi.isAvatarStuff(actor)) {
+    // ⭐ paths D8: the poll act asks the SUBJECT's pen — the show's subject
+    // is the Office of the Prime Minister's, so its host is whoever holds
+    // the seat (the show follows the seat, as the homepage slot does).
+    if (!(actor instanceof Stuff) || !PlayerApi.isAvatarStuff(actor) || !(await AccessApi.canAtPath(actor, 'write-document', SHOW))) {
       return new Refusal('poll-not-host', {});
     }
     const words = this.answersOf(answers);
@@ -180,28 +189,28 @@ export class VoteLogic extends ApiLogic {
       });
       if (refused) return refused;
     }
-    const vote = await this.open(String(question ?? '').trim(), words, {
-      about: null,
+    const vote = await this.open(String(question ?? '').trim(), words, { under: SHOW, as: { folder: 'polls' } }, {
+      owned: false,
       tallyWhileOpen: true,
       opener: actor.getIdentityPath(),
       host: actor.getPlayerId(),
       secrecy: 'secret-changeable',
     });
-    return { poll: vote.n, question: vote.question, choices: this.choicesOf(vote) };
+    return { poll: vote.n, owner: this.ownerOf(vote), question: vote.question, choices: this.choicesOf(vote) };
   }
 
   /** See {@link VoteApi.vote}. */
   @CallSecurity(VoteApiCallers)
-  public async vote(which: string, answer: string): Promise<PollDone | Refusal> {
+  public async vote(which: string, answer: string, under?: string): Promise<PollDone | Refusal> {
     this.requireRecord('vote');
     const voter = this.voterOfActor();
     if (voter === null) return new Refusal('poll-needs-account', {});
-    const typedVote = await this.voteTyped(which);
+    const typedVote = await this.voteTyped(which, under);
     if (typedVote instanceof Refusal) return typedVote;
     // ⭐ In the vote's turn, re-read: a ballot is written only while the
     // vote is open, and the close (in the same turn) counts every one.
-    return this.inVote(typedVote.n, async () => {
-      const vote = await this.voteNumbered(typedVote.n, 'vote');
+    return this.inVote(typedVote.path, async () => {
+      const vote = await this.voteAt(typedVote.path, 'vote');
       if (!vote.isOpen()) return new Refusal('poll-closed', { poll: vote.n });
       const typed = String(answer ?? '').trim();
       const choice = /^\d+$/.test(typed) ? Number(typed) : 0;
@@ -213,20 +222,20 @@ export class VoteLogic extends ApiLogic {
       if (refused) return refused;
       // A live tally moved; a hidden one (a jury's) moves nothing anyone sees.
       if (vote.tallyWhileOpen) this.voteMoved(vote);
-      return { poll: vote.n };
+      return { poll: vote.n, owner: this.ownerOf(vote), answer: vote.answers[choice - 1] ?? '' };
     });
   }
 
   /** See {@link VoteApi.end}. */
   @CallSecurity(VoteApiCallers)
-  public async end(which: string): Promise<PollTotals | Refusal> {
+  public async end(which: string, under?: string): Promise<PollTotals | Refusal> {
     this.requireRecord('end');
-    const typedVote = await this.voteTyped(which);
+    const typedVote = await this.voteTyped(which, under);
     if (typedVote instanceof Refusal) return typedVote;
-    return this.inVote(typedVote.n, async (): Promise<PollTotals | Refusal> => {
-      const vote = await this.voteNumbered(typedVote.n, 'end');
-      // A vote about something is its owner's: a jury's ends when its case is decided.
-      if (vote.about !== null) return new Refusal('poll-the-courts', { poll: vote.n, case: this.ownedCase(vote) });
+    return this.inVote(typedVote.path, async (): Promise<PollTotals | Refusal> => {
+      const vote = await this.voteAt(typedVote.path, 'end');
+      // A vote its parent's keeper runs is the keeper's: a jury's ends when its case is decided.
+      if (vote.owned) return new Refusal('poll-the-courts', { poll: vote.n, case: this.ownedCase(vote) });
       const actor: unknown = ExecutionContextApi.getActor();
       const who = actor instanceof Stuff ? actor.getIdentityPath() : null;
       if (who === null || who !== vote.opener) return new Refusal('poll-not-yours', { poll: vote.n });
@@ -241,26 +250,24 @@ export class VoteLogic extends ApiLogic {
    * with no host gate, because it is the test world's staging.
    */
   @CallSecurity(VoteApiCallers)
-  public async askForTest(question: string, answers: readonly string[], secrecy: VoteSecrecy): Promise<number> {
+  public async askForTest(question: string, answers: readonly string[], secrecy: VoteSecrecy): Promise<string> {
     this.requireRecord('askForTest');
     if (answers.length < VOTE_MIN_ANSWERS || answers.length > VOTE_MAX_ANSWERS) {
       throw new Error(`VoteApi.askForTest: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers, not ${answers.length}`);
     }
-    const probe = new Vote();
-    probe.secrecy = secrecy;
-    if (probe.getSecrecy() !== secrecy) {
+    if (new Vote('', { secrecy }).getSecrecy() !== secrecy) {
       throw new Error(`VoteApi.askForTest: "${String(secrecy)}" is not a secrecy mode (public, secret-final, secret-changeable)`);
     }
     const actor: unknown = ExecutionContextApi.getActor();
     const asker = actor instanceof Stuff ? actor : null;
-    const vote = await this.open(String(question ?? '').trim(), [...answers], {
-      about: null,
+    const vote = await this.open(String(question ?? '').trim(), [...answers], { under: SHOW, as: { folder: 'polls' } }, {
+      owned: false,
       tallyWhileOpen: true,
       opener: asker?.getIdentityPath() ?? null,
       host: asker !== null && PlayerApi.isAvatarStuff(asker) ? asker.getPlayerId() : null,
       secrecy,
     });
-    return vote.n;
+    return vote.path;
   }
 
   /**
@@ -269,18 +276,18 @@ export class VoteLogic extends ApiLogic {
    * mode's promise.
    */
   @CallSecurity(VoteApiCallers)
-  public async storedBallotsForTest(n: number): Promise<Record<string, unknown>[]> {
+  public async storedBallotsForTest(path: string): Promise<Record<string, unknown>[]> {
     this.requireRecord('storedBallotsForTest');
-    return PersistApi.find(Collections.Ballots, { vote: n });
+    return PersistApi.find(Collections.Ballots, { vote: path });
   }
 
   /** See {@link VoteApi.endFor}. */
   @CallSecurity(VoteApiCallers)
-  public async endFor(n: number): Promise<PollTotals> {
+  public async endFor(path: string): Promise<PollTotals> {
     this.requireRecord('endFor');
-    return this.inVote(n, async () => {
-      const vote = await this.voteNumbered(n, 'endFor');
-      if (vote.about === null) throw new Error(`VoteApi.endFor: vote ${n} is not about anything — whoever asked it ends it`);
+    return this.inVote(path, async () => {
+      const vote = await this.voteAt(path, 'endFor');
+      if (!vote.owned) throw new Error(`VoteApi.endFor: vote ${path} is a poll — whoever asked it ends it`);
       // Closed already (a verdict after a lapse, a retry): `close` answers its recorded totals.
       return this.close(vote);
     });
@@ -288,9 +295,9 @@ export class VoteLogic extends ApiLogic {
 
   /** See {@link VoteApi.totalsOf}. */
   @CallSecurity(VoteApiCallers)
-  public async totalsOf(n: number): Promise<PollTotals | null> {
+  public async totalsOf(path: string): Promise<PollTotals | null> {
     this.requireRecord('totalsOf');
-    const vote = await this.voteNumbered(n, 'totalsOf');
+    const vote = await this.voteAt(path, 'totalsOf');
     if (vote.isOpen() || vote.totals === null) return null;
     return this.totalsFrom(vote, vote.totals);
   }
@@ -305,10 +312,8 @@ export class VoteLogic extends ApiLogic {
    * changeable (G5) and ends at its own time.
    */
   @CallSecurity(VoteApiCallers)
-  public async askOwned(spec: OwnedVoteSpec): Promise<number> {
+  public async askOwned(spec: OwnedVoteSpec): Promise<string> {
     this.requireRecord('askOwned');
-    const about = String(spec.about ?? '').trim();
-    if (about === '') throw new Error('VoteApi.askOwned: a vote its owner asks names what it is about');
     const answers = [...spec.answers];
     const ranked = spec.method === 'ranked';
     // ⭐ A ranked vote is an election among whoever stands: one candidate
@@ -316,9 +321,9 @@ export class VoteLogic extends ApiLogic {
     if (ranked ? answers.length < 1 : answers.length < VOTE_MIN_ANSWERS || answers.length > VOTE_MAX_ANSWERS) {
       throw new Error(`VoteApi.askOwned: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers (a ranked one, any number from 1), not ${answers.length}`);
     }
-    const probe = new Vote();
-    probe.secrecy = spec.secrecy;
-    if (probe.getSecrecy() !== spec.secrecy) throw new Error(`VoteApi.askOwned: "${String(spec.secrecy)}" is not a secrecy mode`);
+    if (new Vote('', { secrecy: spec.secrecy }).getSecrecy() !== spec.secrecy) {
+      throw new Error(`VoteApi.askOwned: "${String(spec.secrecy)}" is not a secrecy mode`);
+    }
     if (spec.counting === 'standing' && !ranked && spec.secrecy !== 'public') {
       throw new Error('VoteApi.askOwned: a standing-counted vote of one answer each is public — its ballots name whose standing weighs');
     }
@@ -329,13 +334,13 @@ export class VoteLogic extends ApiLogic {
       if (spec.secrecy !== 'secret-changeable') throw new Error('VoteApi.askOwned: a ranked vote is secret and changeable (G5)');
       if (spec.closesAtS === undefined) throw new Error('VoteApi.askOwned: a ranked vote ends at its own time (closesAtS)');
     }
-    const vote = await this.open(String(spec.question ?? '').trim(), answers, {
-      about,
+    const vote = await this.open(String(spec.question ?? '').trim(), answers, spec.where, {
+      owned: true,
       tallyWhileOpen: false,
       opener: null,
       host: null,
       secrecy: spec.secrecy,
-      owned: {
+      legislature: {
         counting: spec.counting,
         electorate: spec.electorate,
         method: spec.method,
@@ -344,7 +349,7 @@ export class VoteLogic extends ApiLogic {
         wipedWithAccounts: spec.wipedWithAccounts,
       },
     });
-    return vote.n;
+    return vote.path;
   }
 
   /**
@@ -358,7 +363,7 @@ export class VoteLogic extends ApiLogic {
    * @nothing `null` is *the ballot is cast*.
    */
   @CallSecurity(VoteApiCallers)
-  public async cast(n: number, answer: number | readonly number[]): Promise<Refusal | null> {
+  public async cast(n: string, answer: number | readonly number[]): Promise<Refusal | null> {
     this.requireRecord('cast');
     return this.inVote(n, async () => {
       const vote = await this.ownedVote(n, 'cast');
@@ -369,8 +374,8 @@ export class VoteLogic extends ApiLogic {
         if (!Array.isArray(answer)) throw new Error(`VoteApi.cast: vote ${n} is ranked — cast a ranking`);
         const ranking = this.rankingOf(vote, answer as readonly number[]);
         const ballot = new Ballot();
-        ballot.vote = vote.n;
-        ballot.slip = this.slipOf(vote.n, voter.account);
+        ballot.vote = vote.path;
+        ballot.slip = this.slipOf(vote.path, voter.account);
         ballot.ranking = ranking;
         if (vote.wipedWithAccounts === true) ballot.wipedWithAccounts = true;
         await this.writeBallot(ballot, ['vote', 'slip']);
@@ -382,9 +387,9 @@ export class VoteLogic extends ApiLogic {
       if (vote.getCounting() !== 'standing' || vote.getSecrecy() !== 'public') {
         throw new Error(`VoteApi.cast: vote ${n} is not a standing-counted public vote — nothing casts on it here`);
       }
-      const [held] = await Ballot.find<Ballot>({ vote: vote.n, voter: voter.account });
+      const [held] = await Ballot.find<Ballot>({ vote: vote.path, voter: voter.account });
       const ballot = new Ballot();
-      ballot.vote = vote.n;
+      ballot.vote = vote.path;
       ballot.voter = voter.account;
       ballot.subject = voter.subject;
       ballot.answer = answer;
@@ -404,7 +409,7 @@ export class VoteLogic extends ApiLogic {
    * vote's turn). False when the actor held no position.
    */
   @CallSecurity(VoteApiCallers)
-  public async drop(n: number): Promise<boolean> {
+  public async drop(n: string): Promise<boolean> {
     this.requireRecord('drop');
     return this.inVote(n, async () => {
       const vote = await this.ownedVote(n, 'drop');
@@ -413,11 +418,11 @@ export class VoteLogic extends ApiLogic {
       }
       const voter = this.castingVoter(vote);
       if (voter instanceof Refusal) return false;
-      const [held] = await Ballot.find<Ballot>({ vote: vote.n, voter: voter.account });
+      const [held] = await Ballot.find<Ballot>({ vote: vote.path, voter: voter.account });
       if (!held || held.answer === null) return false;
-      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, voter: voter.account });
+      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.path, voter: voter.account });
       const kept = new Ballot();
-      kept.vote = vote.n;
+      kept.vote = vote.path;
       kept.voter = voter.account;
       if (vote.wipedWithAccounts === true) kept.wipedWithAccounts = true;
       await this.writeBallot(kept, ['vote', 'voter']);
@@ -427,7 +432,7 @@ export class VoteLogic extends ApiLogic {
 
   /** See {@link VoteApi.closeOwned}: ends an owned vote in its turn; a closed one is left as it is. */
   @CallSecurity(VoteApiCallers)
-  public async closeOwned(n: number): Promise<void> {
+  public async closeOwned(n: string): Promise<void> {
     this.requireRecord('closeOwned');
     await this.inVote(n, async () => {
       const vote = await this.ownedVote(n, 'closeOwned');
@@ -443,13 +448,13 @@ export class VoteLogic extends ApiLogic {
    */
   @CallSecurity(VoteApiCallers)
   @law(LawClause.ByStanding)
-  public async houseCount(n: number, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
+  public async houseCount(n: string, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
     this.requireRecord('houseCount');
     const vote = await this.ownedVote(n, 'houseCount');
     if (vote.getCounting() !== 'standing' || vote.getSecrecy() !== 'public') {
       throw new Error(`VoteApi.houseCount: vote ${n} is not a standing-counted public vote`);
     }
-    const positions = await this.heldPositions(vote.n);
+    const positions = await this.heldPositions(vote.path);
     return new HouseCount(positions, await this.readRoll(roll), { ...rule, atS: atS ?? this.nowS() });
   }
 
@@ -460,8 +465,8 @@ export class VoteLogic extends ApiLogic {
    * - a **stock**'s roll is the standing's (`StandingApi.rollOf`, which
    *   this alone reads);
    * - a **seat**'s holders on the durable record (`EmploymentApi.rollOf`);
-   * - a stored **group**'s members (a `managed:` reference; any other
-   *   provider's group keeps no durable membership, so it is a defect).
+   * - a **group**'s members — the group kept at a path (paths D5; any
+   *   other provider's group keeps no durable membership, so it is a defect).
    *
    * A holder roll is people, and a vote keeps one ballot per account: each
    * member's account is found by their character (`User` by `playerIds`,
@@ -502,12 +507,10 @@ export class VoteLogic extends ApiLogic {
     return out;
   }
 
-  /** A stored group's members, by their keys (identity paths) — a `managed:` reference only (D126). */
+  /** A group's members, by their keys (identity paths) — a group kept at a path only (D126, paths D5). */
   private async groupMembers(ref: string): Promise<string[]> {
-    const id = /^managed:(.+)$/.exec(ref)?.[1];
-    if (id === undefined) throw new Error(`VoteApi.rollOf: '${ref}' is not a stored group — only a managed group keeps its members`);
-    const group = await Group.findById<Group>(id);
-    return group === null ? [] : [...group.memberIds];
+    if (!ref.startsWith('/')) throw new Error(`VoteApi.rollOf: '${ref}' is not a group kept at a path — only one keeps its members`);
+    return GroupApi.rollOf(ref);
   }
 
   /**
@@ -516,11 +519,11 @@ export class VoteLogic extends ApiLogic {
    * never read.
    */
   @CallSecurity(VoteApiCallers)
-  public async positionsOf(n: number): Promise<VotePosition[]> {
+  public async positionsOf(n: string): Promise<VotePosition[]> {
     this.requireRecord('positionsOf');
     const vote = await this.ownedVote(n, 'positionsOf');
     if (vote.getSecrecy() !== 'public') throw new Error(`VoteApi.positionsOf: vote ${n} is secret — no read names its voters`);
-    return this.heldPositions(vote.n);
+    return this.heldPositions(vote.path);
   }
 
   /**
@@ -529,18 +532,18 @@ export class VoteLogic extends ApiLogic {
    * weight. Null while it is open (a vote past its time is closed here).
    */
   @CallSecurity(VoteApiCallers)
-  public async rankedResult(n: number): Promise<RankedResult | null> {
+  public async rankedResult(n: string): Promise<RankedResult | null> {
     this.requireRecord('rankedResult');
     const vote = await this.inVote(n, async () => this.settled(await this.ownedVote(n, 'rankedResult')));
     if (vote.getMethod() !== 'ranked') throw new Error(`VoteApi.rankedResult: vote ${n} is not ranked`);
     if (vote.isOpen()) return null;
     const rounds = vote.rounds ?? [];
     const last = rounds.at(-1);
-    const rankings = (await Ballot.find<Ballot>({ vote: vote.n }))
+    const rankings = (await Ballot.find<Ballot>({ vote: vote.path }))
       .filter((b) => b.slip === null && b.voter === null && b.ranking !== null)
       .map((b) => [...(b.ranking ?? [])]);
     return {
-      vote: vote.n,
+      vote: vote.path,
       answers: [...vote.answers],
       rounds: rounds.map((r) => ({ ...r, totals: [...r.totals], dropped: [...r.dropped], tied: [...r.tied] })),
       rankings,
@@ -558,14 +561,14 @@ export class VoteLogic extends ApiLogic {
    * answers null. A copy of the stored rows names no voter by this read.
    */
   @CallSecurity(VoteApiCallers)
-  public async ownRanking(n: number): Promise<number[] | null> {
+  public async ownRanking(n: string): Promise<number[] | null> {
     this.requireRecord('ownRanking');
     const vote = await this.inVote(n, async () => this.settled(await this.ownedVote(n, 'ownRanking')));
     if (vote.getMethod() !== 'ranked') throw new Error(`VoteApi.ownRanking: vote ${n} is not ranked`);
     if (!vote.isOpen()) return null;
     const voter = this.castingVoter(vote);
     if (voter instanceof Refusal) return null;
-    const [mine] = await Ballot.find<Ballot>({ vote: vote.n, slip: this.slipOf(vote.n, voter.account) });
+    const [mine] = await Ballot.find<Ballot>({ vote: vote.path, slip: this.slipOf(vote.path, voter.account) });
     return mine?.ranking ? [...mine.ranking] : null;
   }
 
@@ -579,7 +582,7 @@ export class VoteLogic extends ApiLogic {
     if (!PersistApi.isConnected()) return false;
     const held = (await Ballot.find<Ballot>({ voter: accountKey })).filter((b) => b.answer !== null);
     for (const ballot of held) {
-      const [vote] = await Vote.find<Vote>({ n: ballot.vote });
+      const vote = await this.readVote(ballot.vote);
       if (vote && vote.isOpen() && vote.getCounting() === 'standing') return true;
     }
     return false;
@@ -590,7 +593,7 @@ export class VoteLogic extends ApiLogic {
    * of these votes — an answer held now, or one it dropped (G8).
    */
   @CallSecurity(VoteApiCallers)
-  public async everCast(ns: readonly number[], accountKey: string): Promise<boolean> {
+  public async everCast(ns: readonly string[], accountKey: string): Promise<boolean> {
     this.requireRecord('everCast');
     if (ns.length === 0) return false;
     const wanted = new Set(ns);
@@ -598,16 +601,16 @@ export class VoteLogic extends ApiLogic {
   }
 
   /** The held positions of a public vote — every ballot with an answer, as the count reads it. */
-  private async heldPositions(n: number): Promise<VotePosition[]> {
+  private async heldPositions(n: string): Promise<VotePosition[]> {
     return (await Ballot.find<Ballot>({ vote: n }))
       .filter((b) => b.answer !== null && b.subject !== null && b.sinceS !== null)
       .map((b) => ({ subject: b.subject as string, answer: b.answer as number, sinceS: b.sinceS as number }));
   }
 
-  /** An owned vote by its number — its owner asked it, so a missing one or a poll is a defect. */
-  private async ownedVote(n: number, what: string): Promise<Vote> {
-    const vote = await this.voteNumbered(n, what);
-    if (vote.about === null) throw new Error(`VoteApi.${what}: vote ${n} is a poll — whoever asked it runs it`);
+  /** An owned vote by its path — its owner asked it, so a missing one or a poll is a defect. */
+  private async ownedVote(n: string, what: string): Promise<Vote> {
+    const vote = await this.voteAt(n, what);
+    if (!vote.owned) throw new Error(`VoteApi.${what}: vote ${n} is a poll — whoever asked it runs it`);
     return vote;
   }
 
@@ -650,11 +653,11 @@ export class VoteLogic extends ApiLogic {
     const seen = new Set<number>();
     for (const a of ranking) {
       if (!Number.isInteger(a) || a < 1 || a > vote.answers.length || seen.has(a)) {
-        throw new Error(`VoteApi.cast: [${ranking.join(', ')}] is not a ranking of vote ${vote.n}'s ${vote.answers.length} answers`);
+        throw new Error(`VoteApi.cast: [${ranking.join(', ')}] is not a ranking of vote ${vote.path}'s ${vote.answers.length} answers`);
       }
       seen.add(a);
     }
-    if (seen.size === 0) throw new Error(`VoteApi.cast: an empty ranking on vote ${vote.n}`);
+    if (seen.size === 0) throw new Error(`VoteApi.cast: an empty ranking on vote ${vote.path}`);
     return [...ranking];
   }
 
@@ -666,50 +669,68 @@ export class VoteLogic extends ApiLogic {
   /* ─────────────────────────── the record ───────────────────────────── */
 
   /**
-   * Open a vote: its number claimed, saved. ⭐ Every vote the game asks is
-   * `secret-changeable` today — a show's poll and a jury alike (D29); the
-   * other modes are the legislature's to ask (only the test world's
-   * {@link askForTest} opens one now). A secret, final vote gets its one
-   * urn row here, empty at revision 0, so every ballot only ever updates it.
+   * Open a vote: filed UNDER WHAT ASKED IT (paths D8) — `where.under` the
+   * parent, `where.as` its place there: a named leaf (`jury`, `vote`), or a
+   * folder numbered per parent by the one sequencer (`polls/<n>`), or at a
+   * number the asker gives (a bill's `votes/<version>`). ⭐ Every vote the
+   * game asks is `secret-changeable` today — a show's poll and a jury alike
+   * (D29); the other modes are the legislature's to ask (only the test
+   * world's {@link askForTest} opens one now). A secret, final vote gets its
+   * one urn row here, empty at revision 0, so every ballot only ever
+   * updates it.
    */
   private async open(
     question: string,
     answers: string[],
+    where: VoteWhere,
     how: {
-      about: string | null;
+      owned: boolean;
       tallyWhileOpen: boolean;
       opener: string | null;
       host: string | null;
       secrecy: VoteSecrecy;
       /** The legislature's settings (floor D6, D30) — absent on every poll and jury. */
-      owned?: Omit<OwnedVoteSpec, 'question' | 'answers' | 'about' | 'secrecy'>;
+      legislature?: Omit<OwnedVoteSpec, 'question' | 'answers' | 'where' | 'secrecy'>;
     },
   ): Promise<Vote> {
-    const vote = new Vote();
-    const owned = how.owned;
-    if (owned) {
-      if (owned.counting === 'standing') vote.counting = 'standing';
-      if (owned.electorate === 'compact') vote.electorate = 'compact';
-      if (owned.method === 'ranked') vote.method = 'ranked';
-      vote.weighs = owned.weighs ?? null;
-      vote.closesAtS = owned.closesAtS ?? null;
-      if (owned.wipedWithAccounts === true) vote.wipedWithAccounts = true;
+    const data: Record<string, unknown> = {
+      parent: where.under,
+      question,
+      answers,
+      owned: how.owned,
+      tallyWhileOpen: how.tallyWhileOpen,
+      secrecy: how.secrecy,
+      opener: how.opener,
+      host: how.host,
+      openedAt: Date.now(),
+      closedAt: null,
+      totals: null,
+      electorate: 'account',
+    };
+    const fresh = new Vote('', data);
+    const settingsOf = how.legislature;
+    if (settingsOf) {
+      if (settingsOf.counting === 'standing') fresh.counting = 'standing';
+      if (settingsOf.electorate === 'compact') fresh.electorate = 'compact';
+      if (settingsOf.method === 'ranked') fresh.method = 'ranked';
+      fresh.weighs = settingsOf.weighs ?? null;
+      fresh.closesAtS = settingsOf.closesAtS ?? null;
+      if (settingsOf.wipedWithAccounts === true) fresh.wipedWithAccounts = true;
     }
-    vote.n = await this.claimVote();
-    vote.question = question;
-    vote.answers = answers;
-    vote.about = how.about;
-    vote.tallyWhileOpen = how.tallyWhileOpen;
-    vote.secrecy = how.secrecy;
-    vote.opener = how.opener;
-    vote.host = how.host;
-    vote.openedAt = Date.now();
-    vote.closedAt = null;
-    vote.totals = null;
-    await vote.save();
+    const as = where.as;
+    // A named vote is asked once under its parent (a case's jury, an
+    // election's `vote`): a second ask there is a defect, never an overwrite.
+    if (as.leaf !== undefined && (await this.readVote(`${where.under}/${as.leaf}`)) !== null) {
+      throw new Error(`VoteLogic: a vote is already kept at ${where.under}/${as.leaf}`);
+    }
+    const filed =
+      as.leaf !== undefined
+        ? await DocumentApi.fileKept(VOTE_KIND, where.under, { ...fresh.toData(), n: 1 }, { leaf: as.leaf })
+        : await DocumentApi.fileKept(VOTE_KIND, where.under, { ...fresh.toData(), n: 0 }, { folder: as.folder, n: as.n ?? 'next' });
+    const vote = new Vote(filed.path, { ...fresh.toData(), n: filed.n ?? 1 });
     if (vote.getSecrecy() === 'secret-final') {
       const urn = new Ballot();
-      urn.vote = vote.n;
+      urn.vote = vote.path;
       urn.urn = [];
       urn.rev = 0;
       await PersistApi.saveMany(Collections.Ballots, [await urn.toBatchWrite()]);
@@ -746,18 +767,18 @@ export class VoteLogic extends ApiLogic {
     if (!vote.isOpen() && vote.totals !== null) return this.totalsFrom(vote, vote.totals);
     if (vote.isOpen()) {
       vote.closedAt = Date.now();
-      await vote.save();
+      await this.saveVote(vote);
     }
     const counts = await this.countOf(vote);
     // ⭐ G5: a ranked vote is weighed NOW — inside its turn and before its
     // slips are gone — and only its rounds are kept.
     if (vote.getMethod() === 'ranked' && vote.rounds === null) {
       vote.rounds = [...(await this.rankedCountOf(vote)).rounds];
-      await vote.save();
+      await this.saveVote(vote);
     }
     await this.seal(vote);
     vote.totals = counts;
-    await vote.save();
+    await this.saveVote(vote);
     this.voteMoved(vote);
     return this.totalsFrom(vote, counts);
   }
@@ -771,12 +792,12 @@ export class VoteLogic extends ApiLogic {
    * account, a weight or a ranking leaves this method — only the rounds.
    */
   private async rankedCountOf(vote: Vote): Promise<RankedCount> {
-    if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.n} weighs no roll`);
+    if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.path} weighs no roll`);
     const weightOfSlip = new Map<string, number>();
     for (const m of await this.readRoll(vote.weighs)) {
-      weightOfSlip.set(this.slipOf(vote.n, m.accountKey), m.scalar);
+      weightOfSlip.set(this.slipOf(vote.path, m.accountKey), m.scalar);
     }
-    const ballots = (await Ballot.find<Ballot>({ vote: vote.n }))
+    const ballots = (await Ballot.find<Ballot>({ vote: vote.path }))
       .filter((b) => b.slip !== null && b.ranking !== null)
       .map((b) => ({ ranking: b.ranking ?? [], weight: weightOfSlip.get(b.slip ?? '') ?? 0 }));
     return new RankedCount(ballots, vote.answers.length);
@@ -798,11 +819,11 @@ export class VoteLogic extends ApiLogic {
     const secrecy = vote.getSecrecy();
     if (secrecy === 'public') return;
     if (secrecy === 'secret-final') {
-      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, voter: { $type: 'string' } });
+      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.path, voter: { $type: 'string' } });
       return;
     }
-    await this.rekeyVote(vote.n);
-    const rows = await Ballot.find<Ballot>({ vote: vote.n });
+    await this.rekeyVote(vote.path);
+    const rows = await Ballot.find<Ballot>({ vote: vote.path });
     const slipped = rows.filter((b) => b.slip !== null);
     // ⭐ Re-inserted, not rewritten in place (D92): the slip rows' ids are
     // in cast order, so each answer goes back as a fresh `{ vote, answer }`
@@ -822,7 +843,7 @@ export class VoteLogic extends ApiLogic {
       const writes = [];
       for (const { answer, ranking } of answers) {
         const sealed = new Ballot();
-        sealed.vote = vote.n;
+        sealed.vote = vote.path;
         sealed.answer = answer;
         sealed.ranking = ranking;
         if (vote.wipedWithAccounts === true) sealed.wipedWithAccounts = true;
@@ -830,7 +851,7 @@ export class VoteLogic extends ApiLogic {
       }
       await PersistApi.saveMany(Collections.Ballots, writes);
     }
-    await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, slip: { $type: 'string' } });
+    await PersistApi.deleteMany(Collections.Ballots, { vote: vote.path, slip: { $type: 'string' } });
   }
 
   /**
@@ -850,7 +871,7 @@ export class VoteLogic extends ApiLogic {
   private async castIn(vote: Vote, voter: string, choice: number): Promise<Refusal | null> {
     const secrecy = vote.getSecrecy();
     const ballot = new Ballot();
-    ballot.vote = vote.n;
+    ballot.vote = vote.path;
     if (secrecy === 'public') {
       ballot.voter = voter;
       ballot.answer = choice;
@@ -858,16 +879,16 @@ export class VoteLogic extends ApiLogic {
       return null;
     }
     if (secrecy === 'secret-changeable') {
-      if (!this.rekeyed.has(vote.n)) {
-        await this.rekeyVote(vote.n);
-        this.rekeyed.add(vote.n);
+      if (!this.rekeyed.has(vote.path)) {
+        await this.rekeyVote(vote.path);
+        this.rekeyed.add(vote.path);
       }
-      ballot.slip = this.slipOf(vote.n, voter);
+      ballot.slip = this.slipOf(vote.path, voter);
       ballot.answer = choice;
       await this.writeBallot(ballot, ['vote', 'slip']);
       return null;
     }
-    const roll = await Ballot.find<Ballot>({ vote: vote.n, voter });
+    const roll = await Ballot.find<Ballot>({ vote: vote.path, voter });
     if (roll.length > 0) return new Refusal('poll-final', { poll: vote.n });
     ballot.voter = voter;
     try {
@@ -877,7 +898,7 @@ export class VoteLogic extends ApiLogic {
       if (this.isDuplicateKey(err)) return new Refusal('poll-final', { poll: vote.n });
       throw this.ballotWriteFailed(err);
     }
-    await this.dropIntoUrn(vote.n, choice);
+    await this.dropIntoUrn(vote.path, choice);
     return null;
   }
 
@@ -890,7 +911,7 @@ export class VoteLogic extends ApiLogic {
    * one row carries only the time of the last ballot, which the roll shows
    * anyway.
    */
-  private async dropIntoUrn(n: number, choice: number): Promise<void> {
+  private async dropIntoUrn(n: string, choice: number): Promise<void> {
     for (let tries = 0; tries < URN_TRIES; tries++) {
       const urn = (await Ballot.find<Ballot>({ vote: n })).find((b) => b.isUrn());
       if (!urn || urn.urn === null || urn.rev === null) {
@@ -907,8 +928,8 @@ export class VoteLogic extends ApiLogic {
     throw new Error(`VoteLogic: the urn of vote ${n} was written by someone else ${URN_TRIES} times running — the ballot is on the roll and not in the urn`);
   }
 
-  /** A secret, changeable ballot's slip while its vote is open: the keyed digest of the vote and the account. */
-  private slipOf(n: number, voter: string): string {
+  /** A secret, changeable ballot's slip while its vote is open: the keyed digest of the vote's path and the account. */
+  private slipOf(n: string, voter: string): string {
     return PersistApi.keyedDigest('ballot', `${n}:${voter}`);
   }
 
@@ -920,7 +941,7 @@ export class VoteLogic extends ApiLogic {
    * leaves a row the next re-key writes over again with the same answer.
    * Only ever asked of a secret, changeable vote.
    */
-  private async rekeyVote(n: number): Promise<void> {
+  private async rekeyVote(n: string): Promise<void> {
     const old = (await Ballot.find<Ballot>({ vote: n })).filter((b) => b.voter !== null && b.answer !== null);
     for (const row of old) {
       const voter = row.voter as string;
@@ -973,7 +994,7 @@ export class VoteLogic extends ApiLogic {
    * vote already queued. A step that throws is the caller's to hear; the
    * next step runs regardless.
    */
-  private async inVote<T>(n: number, step: () => Promise<T>): Promise<T> {
+  private async inVote<T>(n: string, step: () => Promise<T>): Promise<T> {
     const before = this.turns.get(n);
     const run = before === undefined ? step() : before.then(step, step);
     this.turns.set(n, run);
@@ -1004,7 +1025,7 @@ export class VoteLogic extends ApiLogic {
    * answers and drops everything else.
    */
   private async countOf(vote: Vote): Promise<number[]> {
-    const ballots = await Ballot.find<Ballot>({ vote: vote.n });
+    const ballots = await Ballot.find<Ballot>({ vote: vote.path });
     const answers =
       vote.getSecrecy() === 'secret-final'
         ? ballots.flatMap((b) => b.urn ?? [])
@@ -1026,7 +1047,8 @@ export class VoteLogic extends ApiLogic {
    * ⭐ One vote as anyone reads it — the poll's projection. A hidden tally
    * (an open vote not `tallyWhileOpen`) is not even counted; an open live
    * one is counted; a closed vote's are its recorded totals. `jury` and
-   * `case` are derived from `about`.
+   * `case` are derived from where it is kept (`<court>/cases/<n>/jury`),
+   * `owner` and `in` from its parent.
    */
   private async rowOf(vote: Vote): Promise<PollRow> {
     const open = vote.isOpen();
@@ -1035,12 +1057,14 @@ export class VoteLogic extends ApiLogic {
         ? await this.countOf(vote)
         : null
       : (vote.totals ?? vote.answers.map(() => 0));
-    const forCase = this.caseOf(vote);
+    const jury = VoteLogic.juryOf(vote);
     return {
       poll: vote.n,
+      owner: this.ownerOf(vote),
+      in: this.inWordOf(vote),
       question: vote.question,
-      jury: forCase !== null,
-      case: forCase,
+      jury: jury !== null,
+      case: jury?.case ?? null,
       state: open ? 'open' : 'closed',
       choices: this.choicesOf(vote),
       tally: counts === null ? null : this.tallyWords(vote.answers, counts, false),
@@ -1051,28 +1075,56 @@ export class VoteLogic extends ApiLogic {
   private totalsFrom(vote: Vote, counts: number[]): PollTotals {
     return {
       poll: vote.n,
+      owner: this.ownerOf(vote),
       answers: [...vote.answers],
       counts: [...counts],
       words: this.tallyWords(vote.answers, counts, false),
     };
   }
 
-  /** The court case a vote is about (`court:case:7` → 7), or null — not about a case. */
-  private caseOf(vote: Vote): number | null {
-    const m = COURT_CASE.exec(vote.about ?? '');
-    return m ? Number(m[1]) : null;
+  /**
+   * ⭐ The court case a vote advises — a vote kept at `<court>/cases/<n>/jury`
+   * is that case's advisory jury (where the court files it) — or null.
+   * (Static: a pure read of a path, asked per row.)
+   */
+  private static juryOf(vote: Vote): { court: string; case: number } | null {
+    if (vote.path !== `${vote.parent}/jury`) return null;
+    const m = COURT_CASE.exec(vote.parent);
+    return m ? { court: m[1]!, case: Number(m[2]) } : null;
   }
 
   /**
-   * The case an owned vote's refusal names. ⚠ The court is the only owner
-   * today and its row (`poll-the-courts`) is the only one that words an
-   * owned vote; an `about` of another shape is a defect for the build that
-   * adds that owner and its row.
+   * ⭐ Whose vote it is, in words — what a poll list and a ballot's line
+   * name it by (paths W7: *Case 1 at the court*, *the show*): a jury by its
+   * case and its court's word, any other vote by its parent's word.
+   */
+  private ownerOf(vote: Vote): string {
+    const jury = VoteLogic.juryOf(vote);
+    if (jury !== null) return `case ${jury.case} at the ${this.leafOf(jury.court)}`;
+    return `the ${this.leafOf(vote.parent)}`;
+  }
+
+  /** The words `--in` names the vote's parent by — a case by its place in its court (`cases/1`), else the parent's last word. */
+  private inWordOf(vote: Vote): string {
+    const jury = VoteLogic.juryOf(vote);
+    return jury !== null ? `cases/${jury.case}` : this.leafOf(vote.parent);
+  }
+
+  /** A path's last segment. */
+  private leafOf(path: string): string {
+    return path.split('/').filter(Boolean).pop() ?? path;
+  }
+
+  /**
+   * The case an owned vote's refusal names. ⚠ The court is the only keeper
+   * the poll surfaces see (the legislature's votes are the floor's), and its
+   * row (`poll-the-courts`) is the only one that words an owned vote; a vote
+   * kept elsewhere is a defect for the build that adds that keeper and its row.
    */
   private ownedCase(vote: Vote): number {
-    const forCase = this.caseOf(vote);
-    if (forCase === null) throw new Error(`VoteApi.end: vote ${vote.n} belongs to "${vote.about}", which no row words`);
-    return forCase;
+    const jury = VoteLogic.juryOf(vote);
+    if (jury === null) throw new Error(`VoteApi.end: vote ${vote.path} is its keeper's, which no row words`);
+    return jury.case;
   }
 
   /** `1 harbor · 2 mill · 3 bridge` — the answers as a voter reads them. */
@@ -1103,13 +1155,66 @@ export class VoteLogic extends ApiLogic {
       .filter((w) => w !== '');
   }
 
-  /** The vote a typed number names, or the refusal (`There is no poll 12.`). */
-  private async voteTyped(which: string): Promise<Vote | Refusal> {
+  /**
+   * ⭐ The vote a typed number names under its parent (paths D8): `under`
+   * is the parent's words, by the bodies' rule (`GrammarApi.pathAmong`)
+   * over the parents of the votes the poll surfaces see — `cases/1`, `show`
+   * or a whole path; absent, the show's subject. The number is the parent's
+   * own. Or the refusal: *There is no poll 12.*, or the parent's words name
+   * none or several.
+   */
+  private async voteTyped(which: string, under?: string): Promise<Vote | Refusal> {
     const typed = String(which ?? '').trim();
+    // ⭐ finalize #16: the polls of ONE parent are read, by its card key —
+    // the show's unless `--in` names another. Only naming a parent by part
+    // of its path reads every parent (the suffix is matched against them).
+    const pollsUnder = async (at: string): Promise<Vote[]> =>
+      VoteLogic.pollsOf((await DocumentApi.findKept(VOTE_KIND, 'parent', { eq: at })).map((d) => this.voteOf(d)));
+    let parent = SHOW;
+    const words = String(under ?? '').trim();
+    let polls: Vote[] | null = null;
+    if (words !== '') {
+      const all = VoteLogic.pollsOf((await DocumentApi.findKept(VOTE_KIND, 'parent', {})).map((d) => this.voteOf(d)));
+      const parents = [...new Set(all.map((v) => v.parent))].sort();
+      const named = GrammarApi.pathAmong(words, parents);
+      if (named.kind === 'none') return new Refusal('poll-no-such-parent', { word: words });
+      if (named.kind !== 'one') return new Refusal('poll-parent-ambiguous', { word: words, paths: named.tie.join(', ') });
+      parent = named.one;
+      polls = all;
+    }
     const noSuch = new Refusal('poll-no-such-poll', { poll: typed });
     if (!/^\d+$/.test(typed)) return noSuch;
-    const found = VoteLogic.pollsOf(await Vote.find<Vote>({ n: Number(typed) }));
-    return found[0] ?? noSuch;
+    return (polls ?? (await pollsUnder(parent))).find((v) => v.parent === parent && v.n === Number(typed)) ?? noSuch;
+  }
+
+  /** Every open vote, oldest first (the `open` card key). */
+  private async openVotes(): Promise<Vote[]> {
+    return (await DocumentApi.findKept(VOTE_KIND, 'open', { eq: true }))
+      .map((d) => this.voteOf(d))
+      .sort((a, b) => a.openedAt - b.openedAt || a.path.localeCompare(b.path));
+  }
+
+  /** A stored vote, read. */
+  private voteOf(doc: StoredDocument): Vote {
+    return new Vote(doc.getPath(), doc.getData());
+  }
+
+  /** The vote at `path`, read as its keeper — null when there is none. */
+  private async readVote(path: string): Promise<Vote | null> {
+    const doc = await DocumentApi.readKept(VOTE_KIND, path);
+    return doc === null ? null : this.voteOf(doc);
+  }
+
+  /** File `vote` again where it is kept (inside its turn): a named leaf, or its number under its folder. */
+  private async saveVote(vote: Vote): Promise<void> {
+    const place = vote.path.slice(vote.parent.length + 1);
+    const numbered = NUMBERED.exec(place);
+    const data = { ...vote.toData(), n: vote.n };
+    if (numbered) {
+      await DocumentApi.fileKept(VOTE_KIND, vote.parent, data, { folder: numbered[1]!, n: Number(numbered[2]) });
+    } else {
+      await DocumentApi.fileKept(VOTE_KIND, vote.parent, data, { leaf: place });
+    }
   }
 
   /**
@@ -1124,11 +1229,11 @@ export class VoteLogic extends ApiLogic {
     return votes.filter((v) => v.getCounting() === 'heads');
   }
 
-  /** The vote the clerk names — it asked it, so a missing one is a defect. */
-  private async voteNumbered(n: number, what: string): Promise<Vote> {
-    const found = await Vote.find<Vote>({ n });
-    if (!found[0]) throw new Error(`VoteApi.${what}: there is no vote ${n}`);
-    return found[0];
+  /** The vote its keeper names — it asked it, so a missing one is a defect. */
+  private async voteAt(path: string, what: string): Promise<Vote> {
+    const vote = await this.readVote(path);
+    if (vote === null) throw new Error(`VoteApi.${what}: there is no vote at ${path}`);
+    return vote;
   }
 
   /* ─────────────────────────── the voter ────────────────────────────── */
@@ -1153,12 +1258,4 @@ export class VoteLogic extends ApiLogic {
     if (!PersistApi.isConnected()) throw new Error(`VoteApi.${what}: the vote record is not connected`);
   }
 
-  private async claimVote(): Promise<number> {
-    if (this.voteTop === null) {
-      const top = await Vote.find<Vote>({}, { sort: { n: -1 }, limit: 1 });
-      if (this.voteTop === null) this.voteTop = top[0]?.n ?? 0;
-    }
-    this.voteTop += 1;
-    return this.voteTop;
-  }
 }

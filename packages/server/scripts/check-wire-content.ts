@@ -139,10 +139,30 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 136 (master merge, money sweep): base 133, standing W13 +1, money-sweep +2
 // (test-only, auto-approved on both sides):
 // money-sweep (2026-12-16): +2, test-only — money-sweep.dirty and money-month.soak drive step 1 as a PLAYER at the launch world's Buttonwood (live saxonberg content, not a placeholder locality); the testbed has no menu counter.
+// → 136 with the paths drive (2026-12-17, test-only): step 21 reads the Volk neon in the
+// lounge's bar and the mark at /corpo/veshko/brands/volk (live content — the move under its
+// owner IS the step), and step 18 names its fixture pack's listing at /world/paths-fixture.
+// → 137 (master merge, standing !890, 2026-12-18; test-only, auto-approved on both sides):
+// each side's 136 counted one new drive the other did not have — this branch's
+// paths.dirty and standing's standing-make-play.dirty; together 137, measured.
+// → 138 (paths W9, 2026-12-18; test-only, auto-approved): W9's drive steps sit
+// in their own file (paths-w9.dirty) while W8 edits paths.dirty; the lead folds
+// them into paths.dirty, and this falls back to 137 in that commit.
+// → 139 (paths W11, 2026-12-18; test-only, auto-approved): W11's drive steps
+// sit in their own file (paths-w11.dirty) beside W9's, for the same reason;
+// the lead's fold takes both back into paths.dirty (then 137).
+// → 137 (paths fold, 2026-12-18; test-only): W9's, W10's and W11's steps
+// folded into paths.dirty and the three side files removed — measured.
+// → 138 (paths soak drive, 2026-12-18; test-only, auto-approved): paths.soak.dirty
+// runs its three span steps at the Moderators' Guild's hall and members' board —
+// live saxonberg content, the guild being what the steps are about.
 // images W5 (2026-12-18): +1, test-only — `images.dirty` reads the bar's shipped label and draws Pilot (the
 // bar's own animal) in the bar's own pen: the reference venue's images are the build's subject, and the
 // scaffold has no illustrated place of its own.
-export const WIRE_CONTENT_CEILING = 137;
+// → 139 (master merge, images !903, 2026-12-19; test-only, auto-approved on both sides):
+// this branch's 138 plus images.dirty, the one drive master's 137 counted that this
+// branch did not have — measured.
+export const WIRE_CONTENT_CEILING = 139;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

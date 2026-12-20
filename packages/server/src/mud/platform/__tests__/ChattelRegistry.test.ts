@@ -366,7 +366,7 @@ describe("chattel possession core", () => {
   it("rung 2 resolves a GROUP-held parcel — the read-side widening", async () => {
     const torch = makeTorch();
     vi.spyOn(ParcelApi, "coveringParcelOf").mockResolvedValue({
-      getOwner: () => ({ kind: "group", name: "commons" }),
+      getOwner: () => ({ kind: "group", path: "/test/groups/commons" }),
     } as unknown as Awaited<ReturnType<typeof ParcelApi.coveringParcelOf>>);
 
     // `ChattelOwner`'s group arm exists only so a group-held parcel is
@@ -374,7 +374,7 @@ describe("chattel possession core", () => {
     // collection stays empty here, so the persisted schema is untouched.
     expect(await torch.chattelOwner()).toEqual({
       kind: "group",
-      name: "commons",
+      path: "/test/groups/commons",
     });
     expect(col("chattel").length).toBe(0);
   });

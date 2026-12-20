@@ -348,7 +348,7 @@ describe('once — never re-decayed', () => {
           delete: vi.fn(),
         }) as unknown as PersistenceManager,
       );
-      vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'g' });
+      vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/g' });
       // ⭐ The restart's clone is a MINT of the row: phase 3 runs, so the
       // restored good is seeded first and its record overlays the seed.
       vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {

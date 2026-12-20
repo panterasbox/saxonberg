@@ -38,7 +38,7 @@
       "test": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts › yea by standing, nay by head: fails, and says which",
       "testFile": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts",
       "bindingDigest": "a64459467d74c97614810ba6f13339c12cb4338d2be1d2ce1dbfa7ffbbcea26f",
-      "testDigest": "a9313634c55e17c403d42ae236850b3e0cd64074ce229c1dda04efee909edb4b"
+      "testDigest": "b380913e9a8f2a3f150493ac92b34cd054b98bdd50d76416d3822ca73f644a8b"
     },
     {
       "clause": "votes-act/4.4",
@@ -47,8 +47,8 @@
       "member": "VoteLogic.houseCount",
       "test": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts › yea outweighs nay by standing, not by head",
       "testFile": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts",
-      "bindingDigest": "3421e95abcdf79d4248a3bda43db8246be19f65519f747b04ba64b9e7053de7a",
-      "testDigest": "a9313634c55e17c403d42ae236850b3e0cd64074ce229c1dda04efee909edb4b"
+      "bindingDigest": "5efef4b725ec8b581dfe4ad6ffe600e4ce7d24b61ebde420f37a18fe8f4bf4b4",
+      "testDigest": "b380913e9a8f2a3f150493ac92b34cd054b98bdd50d76416d3822ca73f644a8b"
     }
   ]
 }

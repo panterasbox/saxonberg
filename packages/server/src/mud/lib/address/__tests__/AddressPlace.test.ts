@@ -21,17 +21,13 @@ import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 const REGISTRY = '/platform/idea/registry/AddressRegistry';
 
-/** A Locality that claims `address` and answers to `name`. */
-function locality(path: string, name: string, address: string): Locality {
+/** A Locality at `/address/<address>` (its address IS its path — paths W11) that answers to `name`. */
+function locality(name: string, address: string): Locality {
   return makeStuffAtPath(() => {
     const l = new Locality();
-    // Protected on the class; a fixture stands the row up the way the
-    // hydrator does.
-    const raw = l as unknown as { name: string; _address: string };
-    raw.name = name;
-    raw._address = address;
+    l.setName(name);
     return l;
-  }, path);
+  }, `/address/${address}`);
 }
 
 describe('AddressApi.resolvePlace', () => {
@@ -50,22 +46,22 @@ describe('AddressApi.resolvePlace', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('⭐ names a remote place by the NAME it is known by', async () => {
-    const rejection = locality('/stuff/idea/Locality/rejection', 'Rejection', 'terminus/rejection');
+    const rejection = locality('Rejection', 'terminus/rejection');
     AddressApi.registerLocality(rejection);
     expect(await AddressApi.resolvePlace('Rejection', asker)).toBe(
-      '/stuff/idea/Locality/rejection',
+      '/address/terminus/rejection',
     );
     // Case-insensitively — nobody capitalizes at a shipping desk.
     expect(await AddressApi.resolvePlace('rejection', asker)).toBe(
-      '/stuff/idea/Locality/rejection',
+      '/address/terminus/rejection',
     );
   });
 
   it('names one by its ADDRESS in the namespace', async () => {
-    const rejection = locality('/stuff/idea/Locality/rejection', 'Rejection', 'terminus/rejection');
+    const rejection = locality('Rejection', 'terminus/rejection');
     AddressApi.registerLocality(rejection);
     expect(await AddressApi.resolvePlace('terminus/rejection', asker)).toBe(
-      '/stuff/idea/Locality/rejection',
+      '/address/terminus/rejection',
     );
   });
 
@@ -73,17 +69,17 @@ describe('AddressApi.resolvePlace', () => {
     // Two Localities may share a name (the realm and its city both
     // were called Terminus until 2026-11-20). A plain Map would let
     // whichever indexed last win — silently, and differently on every boot.
-    const city = locality('/stuff/idea/Locality/terminus-city', 'Terminus', 'terminus/city');
-    const town = locality('/stuff/idea/Locality/terminus', 'Terminus', 'terminus');
+    const city = locality('Terminus', 'terminus/city');
+    const town = locality('Terminus', 'terminus');
     AddressApi.registerLocality(city);
     AddressApi.registerLocality(town);
     expect(await AddressApi.resolvePlace('Terminus', asker)).toBe(
-      '/stuff/idea/Locality/terminus',
+      '/address/terminus',
     );
     // …and the order of registration cannot change the answer.
     AddressApi.registerLocality(city);
     expect(await AddressApi.resolvePlace('Terminus', asker)).toBe(
-      '/stuff/idea/Locality/terminus',
+      '/address/terminus',
     );
   });
 

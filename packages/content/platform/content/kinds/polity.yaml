@@ -1,0 +1,26 @@
+# A polity's declaration at its own path (paths D10): the rules that apply
+# to every seat and office under that path, and to nothing outside it.
+#
+# ⭐ The Compact's is the document at /compact: one Compact character per
+# account (Offices Act 2.2). A seat or office under /compact — an office row
+# at /compact/offices/<key>, a Speaker's seat on /compact/legislature — goes
+# only to its account's Compact character; a guild's office under
+# /guild/<name> is not under it and takes any of a player's characters.
+# Asked once, at the seating, by the nearest polity at or above the seat's
+# path.
+#
+# `holders` — who may hold a seat or office under the path:
+# `compact-character` (an account's one Compact character) or `any`.
+# `cites` — the provision the declaration answers to.
+#
+# Packs ship theirs from `content/polities/<leaf>.yaml`, each naming its
+# `path:`.
+title: Polity
+traits:
+  titled: { field: name }
+  keyworded: { leaf: true }
+  shipped: { dir: polities, at: path }
+fields:
+  name: { type: string, required: true }
+  holders: { type: string, required: true }
+  cites: { type: string, required: true }

@@ -128,7 +128,7 @@ const BAR = '/world/lounge/place/bar';
 /** The houses a step appoints into. */
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 /** The studio is headed by its owner's account, named by his Twitch login (archive D52). */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 
@@ -340,7 +340,7 @@ async function guildAd(s: Session): Promise<string> {
 async function joinGuild(s: Session, where: string): Promise<void> {
   const applied = await applyWith(s, `job apply ${await guildAd(s)}`, GUILD_ANSWERS);
   expectOk(applied.r);
-  expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
+  expect(applied.text, applied.text).toContain("to the Moderators' Guild is filed.");
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
   const admitted = await say(founder, `house appoint ${nameOf(s)} to member at moderators`);

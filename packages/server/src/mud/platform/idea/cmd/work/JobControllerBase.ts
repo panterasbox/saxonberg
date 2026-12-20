@@ -12,8 +12,9 @@
  * ⭐ The board is an ARGUMENT (`board`, `on <board>`, defaulting to the one
  * in reach), bound by the view and never hunted for here —
  * {@link JobControllerBase.boardOf} reads it and refuses when there is none. Every actor is context-derived inside the gated logic; the
- * controllers pass no principal. Gig ids accept a unique prefix of the
- * full contract id (the browse shows the short form).
+ * controllers pass no principal. ⭐ A gig is named by **the board's own
+ * number** (`job claim 3 on the depot board` — paths D11): its paper lies
+ * at `<board>/gigs/<n>`.
  */
 
 import { CommandController } from "../../../../lib/command/CommandController";
@@ -23,12 +24,10 @@ import { AddressApi } from "../../../../api/address";
 import type { MqlOneResult } from "../../../../api/mql";
 import { Mml } from "../../../../api/mml";
 import { ContractApi } from "../../../../api/contract";
+import { Refusal } from "../../../../lib/errors";
 import JobBoard from "../../../thing/JobBoard";
 
 export const TOPIC = "act.deed";
-
-/** The browse's short id — enough to be unique on one board. */
-export const SHORT_ID_LEN = 8;
 
 export interface JobModel extends CommandModel {
   /**
@@ -50,7 +49,7 @@ export interface JobModel extends CommandModel {
    * anything today; anything else is read as a place name.
    */
   origin?: string;
-  /** `claim`/`complete`/`abandon`: a gig id (or unique prefix). */
+  /** `claim`/`complete`/`abandon`: the gig's number on its board. */
   id?: string;
   /** The board the gig hangs on — bound by the view (`on <board>`). */
   board?: MqlOneResult;
@@ -74,26 +73,44 @@ export abstract class JobControllerBase<
     return null;
   }
 
-  /** Resolve a gig id (or unique prefix) against this board's live gigs;
-   * a bare id falls back to the giver's single active claim here. */
+  /**
+   * ⭐ The bound board, when the giver may use it (paths D12): a board kept
+   * for one group answers anybody else with what it is for — never its
+   * gigs.
+   */
+  protected async usableBoardOf(
+    board: MqlOneResult | undefined,
+    context: CommandContext,
+  ): Promise<JobBoard | null> {
+    const found = this.boardOf(board, context);
+    if (!found) return null;
+    if (await found.canUse(context.commandGiver)) return found;
+    this.refuse(context, await found.useRefusal());
+    return null;
+  }
+
+  /**
+   * The gig the giver names on this board, by **the board's own number**
+   * (paths D11), as its contract id; a bare one falls back to the giver's
+   * single active claim here.
+   */
   protected async resolveGigId(
     model: JobModel,
     context: CommandContext,
     board: JobBoard,
     verb: string,
   ): Promise<string | null> {
-    const gigs = await ContractApi.openGigsOn(board.getTemplatePath() ?? "");
-    const raw = (model.id ?? "").trim();
+    const raw = String(model.id ?? "").trim();
+    // ⭐ A gig's paper path names it on ANY board (`<board>/gigs/<n>`) — how
+    // a carter turns in, at the drop, work posted on a board elsewhere.
+    const named = /^(\/.+)\/gigs\/(\d+)$/.exec(raw);
+    const gigs = await ContractApi.openGigsOn(named?.[1] ?? board.getTemplatePath() ?? "");
     if (raw) {
-      const matches = gigs.filter((g) => g.contractId.startsWith(raw));
-      if (matches.length === 1) return matches[0]?.contractId ?? null;
-      if (matches.length > 1) {
-        this.fail(context, `'${raw}' matches several gigs — more letters.`, "ambiguous-id");
-        return null;
-      }
-      // Not on this board's live list — let the Api speak to it (a
-      // settled/expired id gets its real refusal, not "no such").
-      return raw;
+      const n = Number(named?.[2] ?? raw);
+      const hit = Number.isInteger(n) ? gigs.find((g) => g.n === n) : undefined;
+      if (hit) return hit.contractId;
+      this.refuse(context, new Refusal("job-no-such-gig", { n: raw, board }));
+      return null;
     }
     const giverKey = context.commandGiver.getIdentityPath() ?? "";
     const mine = gigs.filter((g) => g.claimant === giverKey);

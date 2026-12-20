@@ -54,7 +54,7 @@ declareFile({
 });
 
 const PM = 'prime-minister';
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 const FOUNDER_EMAIL = 'founder@e2e.local';
 const ZONE = 'America/Los_Angeles';
 /** The founder's brand, published to the media bucket. */

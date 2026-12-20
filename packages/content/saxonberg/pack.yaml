@@ -10,11 +10,20 @@ description: >-
   Prime Minister's office, and three fenced lots. The extent itself is
   platform's (the Office of the PM); each premises is a title extent
   under it, held by the office whose pen it is.
-maintainers: saxonberg
+maintainers: /world/saxonberg/groups/saxonberg
 requires:
   groups:
-    - name: saxonberg
+    - path: /world/saxonberg/groups/saxonberg
       purpose: the Saxonberg city team
+    # ⭐ The Moderators' Guild's ROLL (paths D7, the owner's ruling: the
+    # group is the roll): who is a member. Its house counts it (the body at
+    # /guild/moderators), and admission through the guild's ad adds to it.
+    # Held by the guild's organization, so only the guild's pen — the Guild
+    # Master, or the caretaker while the seat is vacant — changes it.
+    - path: /guild/moderators/members
+      title: "the Moderators' Guild"
+      purpose: the Moderators' Guild's roll — its members
+      holder: { organization: /guild/moderators }
   # ⭐ Pens are title (alpha-places D24): each premises is an extent of its
   # own under `/world/saxonberg` — which is the platform's line (the Office
   # of the Prime Minister) and is NOT re-declared here — held by the office
@@ -30,7 +39,7 @@ requires:
     # The Square's north edge.
     # The Buttonwood — a concession on city ground: the Prime Minister's
     # office holds it until somebody takes it (§ 8l item 2).
-    - { extent: /world/saxonberg/buttonwood/place/buttonwood, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
+    - { extent: /world/saxonberg/buttonwood/place/buttonwood, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     # The Saxonberg Post — its two rooms are its own (§ 8g item 2).
     - { extent: /world/saxonberg/post/place/post, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/post/idea/saxonberg-post }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     - { extent: /world/saxonberg/post/place/post-back-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/post/idea/saxonberg-post }, landUse: commercial, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
@@ -40,14 +49,14 @@ requires:
     - { extent: /world/saxonberg/post/channels, holder: { organization: /world/saxonberg/post/idea/saxonberg-post } }
     # The Central Bank — the city's building (the bank is not a body that
     # holds title); what it guards is the Governor's.
-    - { extent: /world/saxonberg/central-bank/place/central-bank, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
+    - { extent: /world/saxonberg/central-bank/place/central-bank, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:square, waterSource: none }
     # Court Street. ⚠ The Courthouse is held FOR the courts by the
     # executive: no organization exists through which the Clerk of the
     # Courts' seat could hold title (a gap, reported).
-    - { extent: /world/saxonberg/courthouse/place/courthouse, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
-    - { extent: /world/saxonberg/watch-house/place/watch-house, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
-    - { extent: /world/saxonberg/watch-house/place/constables-room, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
-    - { extent: /world/saxonberg/archive/place/archive, parentParcel: /world/saxonberg, holder: { organization: /compact/archive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/courthouse/place/courthouse, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/watch-house/place/watch-house, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/watch-house/place/constables-room, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    - { extent: /world/saxonberg/archive/place/archive, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/archive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     # ⭐ The Moderators' Guild (floor bodies D148, owner G-B1): its own root,
     # `/guild/moderators`, held by the guild's organization row at the same
     # path — its government is the `body` document there. Members-only
@@ -56,14 +65,22 @@ requires:
     # while the seat is vacant. `/guild` itself is unclaimed — nobody holds it.
     # Live here with its hall (alpha-places D23), out of test-fixtures.
     - { extent: /guild/moderators, holder: { organization: /guild/moderators }, readers: private }
+    # ⭐ The guild's handbook (paths W10, D14): its wiki namespace is held
+    # by the guild's ROLL, so edit rights there follow the group — members
+    # edit (the namespace is `editors`), anyone reads.
+    - { extent: /wiki/moderators-guild, holder: { group: /guild/moderators/members } }
     # B Street. The guild's hall is a city grant at no rent, written as
     # title (§ 8f item 1); the studios are the owner's company's premises
     # (§ 8k item 6). Both organizations are at their B Street paths from
     # W7 on.
     - { extent: /world/saxonberg/guild-hall/place/guild-hall, parentParcel: /world/saxonberg, holder: { organization: /guild/moderators }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     - { extent: /world/saxonberg/guild-hall/place/members-room, parentParcel: /world/saxonberg, holder: { organization: /guild/moderators }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
+    # ⭐ The members' board's own row (paths W8, D12): its rules are the
+    # pen's over the place it stands in — the guild's, by the room above —
+    # and the pen over the row is made the same, so the guild sets them.
+    - { extent: /world/saxonberg/guild-hall/thing/members-board, parentParcel: /world/saxonberg, holder: { organization: /guild/moderators } }
     - { extent: /world/saxonberg/studio/place/set, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/studio/idea/panteras-box-studios }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     - { extent: /world/saxonberg/studio/place/green-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/studio/idea/panteras-box-studios }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     # The Prime Minister's Office — the office of the Prime Minister, ex
     # officio (§ 8l item 19).
-    - { extent: /world/saxonberg/prime-ministers-office/place/prime-ministers-office, parentParcel: /world/saxonberg, holder: { organization: /compact/executive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:gate, waterSource: none }
+    - { extent: /world/saxonberg/prime-ministers-office/place/prime-ministers-office, parentParcel: /world/saxonberg, holder: { organization: /compact/executive/organization/prime-minister }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:gate, waterSource: none }

@@ -144,8 +144,9 @@ export abstract class DocumentCatalogue<T> extends Idea implements ServesDocumen
   }
 
   /**
-   * The documents a typed `word` names — a resident one first (a word is
-   * unique at install), else the store's card (`keys.word`).
+   * The documents a typed `word` names — a resident one first, else the
+   * store's card (`keys.word`). For a kind whose word is unique at install;
+   * any other kind names by {@link pathNamed}.
    */
   public async byWord(word: string): Promise<Array<{ path: string; value: T }>> {
     for (const [path, value] of this.memory().known) {
@@ -153,6 +154,51 @@ export abstract class DocumentCatalogue<T> extends Idea implements ServesDocumen
     }
     const docs = await (await import('../../api/document')).DocumentApi.findByKey(this.kind, 'word', { eq: word });
     return docs.map((doc) => ({ path: doc.getPath(), value: this.keep(doc) }));
+  }
+
+  /**
+   * ⭐⭐ The document a typed name names by its PATH (paths W4, S7) — the
+   * shortest-suffix rule bodies and subjects already follow: the whole path
+   * (`/platform/apps/clock`), or a trailing part of it (`clock`,
+   * `ice/apps/clock`), among this kind's documents, by
+   * `GrammarApi.pathAmong`. One · a tie (the paths, in path order) · none.
+   * The candidates are the resident ones and, with a store, those whose
+   * `word` card is the typed leaf. A word means one document only
+   * while one pack ships it; a second makes it a tie the caller names. Never
+   * prompts and never refuses — the caller's.
+   */
+  public async pathNamed(typed: string): Promise<NameAnswer<{ path: string; value: T }>> {
+    const want = String(typed ?? '').trim().replace(/(.)\/+$/, '$1');
+    if (want === '' || want === '/') return { kind: 'none', offered: [] };
+    const { DocumentApi } = await import('../../api/document');
+    const { PersistApi } = await import('../../api/persist');
+    const m = this.memory();
+    const found = new Map<string, T>();
+    if (want.startsWith('/')) {
+      if (m.known.has(want)) found.set(want, m.known.get(want) as T);
+      else if (PersistApi.isConnected()) {
+        const doc = await DocumentApi.read(want);
+        if (doc && doc.getKind() === this.kind) found.set(want, this.keep(doc));
+      }
+    } else {
+      // Every resident one is a candidate — `pathAmong` is the matcher.
+      for (const [path, value] of m.known) found.set(path, value as T);
+      const leaf = want.slice(want.lastIndexOf('/') + 1).toLowerCase();
+      if (PersistApi.isConnected()) {
+        for (const doc of await DocumentApi.findByKey(this.kind, 'word', { eq: leaf })) {
+          if (!found.has(doc.getPath())) found.set(doc.getPath(), this.keep(doc));
+        }
+      }
+    }
+    const paths = [...found.keys()].sort();
+    const named = GrammarApi.pathAmong(want, paths);
+    if (named.kind === 'none') return { kind: 'none', offered: [] };
+    if (named.kind === 'one') return { kind: 'one', one: { path: named.one, value: found.get(named.one)! } };
+    return {
+      kind: 'tie',
+      tie: named.tie.map((path) => ({ path, value: found.get(path)! })),
+      titles: [...named.tie],
+    };
   }
 
   /**

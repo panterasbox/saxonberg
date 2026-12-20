@@ -1,18 +1,18 @@
 /**
- * JobBrowseController — bare `job` (and `job --origin here`, the backhaul read): the live gigs on this board, or what wants moving OUT of where you stand.
+ * JobBrowseController — bare `job` (and `job --origin here`, the backhaul read): the live gigs on this board, each by the board's own number (paths D11), or what wants moving OUT of where you stand. A board kept for one group shows a stranger what it is for, never its gigs (D12).
  */
 
 import type { CommandContext } from "../../../../api/command";
 import { ContractApi } from "../../../../api/contract";
 import { BankingApi, Money } from "../../../../api/banking";
 import { Mml } from "../../../../api/mml";
+import { TemplateApi } from "../../../../api/template";
 import type { ContractRecord } from "../../../../lib/employment/ContractRecord";
-import { SHORT_ID_LEN } from "./JobControllerBase";
 import { JobControllerBase, type JobModel } from "./JobControllerBase";
 
 export default class JobBrowseController extends JobControllerBase {
   async execute(model: JobModel, context: CommandContext): Promise<void> {
-    const board = this.boardOf(model.board, context);
+    const board = await this.usableBoardOf(model.board, context);
     if (!board) return;
     const giver = context.commandGiver;
     const giverKey = giver.getIdentityPath() ?? "";
@@ -36,7 +36,7 @@ export default class JobBrowseController extends JobControllerBase {
       this.send(
         context,
         Mml.compose`\nWanting carriage out of ${this.leafOf(originPath)}:\n${(
-          await Promise.all(back.map((gig) => this.describeGig(gig, giverKey)))
+          await Promise.all(back.map((gig) => this.describeGig(gig, giverKey, true)))
         ).join("\n")}\n`,
       );
       return;
@@ -55,12 +55,17 @@ export default class JobBrowseController extends JobControllerBase {
       context,
       Mml.compose`\nPosted work:\n${lines.join("\n")}\n`,
     );
-    }
+  }
 
-  private async describeGig(gig: ContractRecord, giverKey: string): Promise<string> {
-    const short = gig.contractId.slice(0, SHORT_ID_LEN);
+  private async describeGig(gig: ContractRecord, giverKey: string, elsewhere = false): Promise<string> {
+    // ⭐ The board's own number (paths D11). Read off another board (the
+    // backhaul), the number is that board's, so the line names it.
+    const on = elsewhere
+      ? ` on ${(await TemplateApi.presentationOf(gig.boardPath))?.definite() ?? gig.boardPath}`
+      : "";
+    const short = `${String(gig.n ?? "?")}${on}`;
     // ⭐ The rows' own names where they resolve (D26c, lens 2); else the
-    // leaf phrase, so every gig stays listed and claimable by its id.
+    // leaf phrase, so every gig stays listed and claimable by its number.
     const act = (await gig.namedActPhrase()) ?? gig.actPhrase();
     const mode =
       gig.claimMode === "open-bounty"

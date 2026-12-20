@@ -112,7 +112,7 @@ beforeEach(() => {
     if (!f) throw new Error(`no row at ${path}`);
     return makeStuffAtPath(f, path);
   }) as unknown as typeof StuffApi.clone);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'testbed' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/testbed' });
   const real = PersistableApi.restoreOrSeed.bind(PersistableApi);
   vi.spyOn(PersistableApi, 'restoreOrSeed').mockImplementation(async (host, key) => {
     seenKeys.push(key);

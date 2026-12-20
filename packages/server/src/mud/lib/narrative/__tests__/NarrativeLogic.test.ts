@@ -334,7 +334,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
     // An automod entry, a report and a flag are no beat.
     const automod = Object.assign(new ModerationEvent(), { kind: 'resolve', refers: 4, seat: { automod: 'flood' }, actorPlayerId: 'wren' });
     const report = Object.assign(new ModerationEvent(), { kind: 'report', seat: null, actorPlayerId: 'wren' });
-    const unanswered = Object.assign(new ModerationEvent(), { kind: 'act', refers: null, actorPlayerId: 'wren', seat: { organization: '/compact/constabulary', position: 'constable', label: 'x' } });
+    const unanswered = Object.assign(new ModerationEvent(), { kind: 'act', refers: null, actorPlayerId: 'wren', seat: { organization: '/compact/executive/organization/constabulary', position: 'constable', label: 'x' } });
     expect([...automod.occurrences(), ...report.occurrences(), ...unanswered.occurrences()]).toEqual([]);
   });
 

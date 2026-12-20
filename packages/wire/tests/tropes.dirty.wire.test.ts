@@ -201,7 +201,7 @@ suite('tropes — a word given on the board', () => {
   const keeperHandle = uniqueHandle('tkeep');
 
   async function boardIds(s: Session): Promise<Set<string>> {
-    return new Set([...(await s.prose('job')).matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!));
+    return new Set([...(await s.prose('job')).matchAll(/\[(\d+)\]/g)].map((m) => m[1]!));
   }
 
   /** Post a gig to deliver THIS notebook (the gig names the poster's own thing); left on the plaza floor. */

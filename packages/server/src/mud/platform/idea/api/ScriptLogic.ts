@@ -227,10 +227,10 @@ function dispatchFor(actor: Stuff & CommandGiver): DispatchFn {
   return (command, model, prep, source, line) => actor._dispatchBound(command, model, prep, source, line);
 }
 
-/** The actor's home script path: `/home/<key>/scripts/<name>`. */
+/** The actor's home script path: `<home>/scripts/<name>`. */
 function homeScriptPath(actor: Stuff, name: string): string | null {
-  const key = actor.getIdentityPath()?.split("/").filter(Boolean).pop() ?? null;
-  return key ? `/home/${key}/scripts/${name}` : null;
+  const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
+  return home !== null ? `${home}/scripts/${name}` : null;
 }
 
 /**

@@ -53,7 +53,8 @@ async function evalThrowing(err: unknown): Promise<string> {
   vi.spyOn(ScriptApi, 'mintEvalScratch').mockResolvedValue(scratch);
   const ctl = makeStuff(() => new EvalController());
   const ctx = contextFor(giver);
-  await TestHarnessApi.actAs(giver, () => ctl.execute({ expr: 'x' } as never, ctx));
+  // A parcel named: this giver is no player, so it has no home to default to.
+  await TestHarnessApi.actAs(giver, () => ctl.execute({ expr: 'x', parcel: '/test/parcel' } as never, ctx));
   return told.join('');
 }
 
@@ -81,6 +82,18 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
+});
+
+describe('eval with no parcel', () => {
+  it('a giver with no home (not a player) is refused by its row, before anything runs (paths D1)', async () => {
+    const giver = makeStuff(() => new Giver());
+    const mint = vi.spyOn(ScriptApi, 'mintEvalScratch');
+    const ctx = contextFor(giver);
+    const refuse = vi.spyOn(EvalController.prototype as never, 'refuse' as never);
+    await TestHarnessApi.actAs(giver, () => makeStuff(() => new EvalController()).execute({ expr: 'x' } as never, ctx));
+    expect(refuse).toHaveBeenCalledWith(ctx, expect.objectContaining({ reason: 'eval-no-home' }));
+    expect(mint).not.toHaveBeenCalled();
+  });
 });
 
 describe('eval tells a refusal as its row', () => {

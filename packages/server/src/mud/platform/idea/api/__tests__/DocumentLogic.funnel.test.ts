@@ -211,10 +211,10 @@ describe('every document prints (A3)', () => {
 
   it('a release reads with its masthead; a secret kind never prints', async () => {
     rows.push({
-      _id: 'r', path: '/compact/press/releases/r1', kind: 'release', owner: '/compact/the-gazette',
+      _id: 'r', path: '/compact/executive/organization/press/releases/r1', kind: 'release', owner: '/compact/the-gazette',
       data: { headline: 'Bridge opens', body: 'At dawn.', publishedAtS: 0 },
     });
-    const pages = await DocumentApi.pagesOf('/compact/press/releases/r1');
+    const pages = await DocumentApi.pagesOf('/compact/executive/organization/press/releases/r1');
     expect(pages?.pages[0]).toBe('THE GAZETTE\n\nBridge opens\n\nAt dawn.');
     rows.push({ _id: 't', path: '/platform/stream-tokens/x', kind: 'stream-token', owner: '/platform', data: {} });
     expect(await DocumentApi.pagesOf('/platform/stream-tokens/x')).toBeNull();

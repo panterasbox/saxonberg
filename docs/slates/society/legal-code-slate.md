@@ -576,6 +576,14 @@ realm charters the city; on the record the charter is the grant.
 
 ## ⭐⭐ Settings by path — a legal parameter read at a place (2026-12-12) **[DECIDED — the owner: *"yes legal parameters only, write it up"*]**
 
+> ✅ **Built in part** by the paths build (W9, W11, MR !905, 2026-12-18): items 1–3 and 5 — `AppApi.settingAt` walks a
+> place's localities to the nearest `local-law` document, the root is the flat board; a clause declares `local:
+> tighten-only | range | free`; the sales tax (Treasury and Credit Act S.1, `local: range`) is the first, and Market
+> Street's rate ships ([app-settings.md](../../subsystems/app-settings.md) § A legal parameter read at a place). The place
+> is a **locality** under `/address` (paths D47). **Left:** item 4 below the Compact — a locality with a government of its
+> own setting its value by its own enactment (the projector; `setAt` refuses `local-law-own-enactment` today); the custody
+> limit and every other local key wait for their law clauses.
+
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 5).
 It joins what was scattered: the flat `app_settings` board and its tiers
 ([app-settings.md](../../subsystems/app-settings.md) § The tiers); *the law is the record of truth for a legal parameter,

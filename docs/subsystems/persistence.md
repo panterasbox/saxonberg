@@ -1469,6 +1469,15 @@ while the calls were written by hand; over a loop it is free.
 `plannedIndexes()` is the pure half — what this deployment declares,
 computable without a connection, and what a test asserts against.
 
+⭐ **What the schema no longer declares does not survive a boot (#281).**
+After `createIndexes()`, `dropUndeclared()` lists every declared
+collection's indexes and drops each one neither the plan nor `_id_` names
+(a text index counts as declared when the plan has a text index there).
+Each drop is logged (`console.warn`), each failure too, and one failure
+never stops the rest. A collection the schema no longer declares is left
+alone: nothing reads it, and pre-alpha a deploy resets the data (the owner,
+2026-12-18: no legacy cleanup in an unreleased app).
+
 ### ⚠⚠ A missing doc is an error, not a default
 
 `loadSchemaDocs()` throws at boot, naming every undescribed collection

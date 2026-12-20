@@ -4,10 +4,11 @@
  * and the other singleton registries under `obj/`.
  *
  * The durable state is a `PathTrie<Locality>` keyed by each Locality's
- * claimed address prefix. Because the address namespace is independent
- * of `templatePath` by design, Localities cannot be found by walking
- * template paths — the trie is the only way to answer "which Locality
- * covers this address?" by longest-prefix match. The index lives on
+ * claimed address prefix — its path below `/address` (paths W11, D15: the
+ * locality tree is the template tree's `/address` root, so a locality is
+ * indexed BY ITS PATH). A PLACE's address is still its own string, so the
+ * trie is the way to answer "which Locality covers this address?" by
+ * longest-prefix match without walking the tree per read. The index lives on
  * this registry Stuff (not the stateless logic
  * singleton) so it survives a reload of `api/address.ts`; a reload of
  * this file re-clones the Registry and `onCreate` rebuilds the
@@ -22,7 +23,7 @@
  * **Eager roster clone.** Leaf Ideas are cloned lazily, so a Locality's
  * self-registration hook only fires once something clones it.
  * `onCreate` therefore eagerly clones every Locality template under
- * the Locality rosters (`TemplatePathRosters.locality`) to populate the index even for never-accessed
+ * `/address` (`TemplatePathPrefixes.address`) to populate the index even for never-accessed
  * Localities — a v1 simplification (trivial for the demonstrative
  * roster; a future delivery build with hundreds of Localities may want
  * an incremental scheme). `PathTrie.insert` is idempotent, so the
@@ -37,7 +38,7 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { StuffApi } from '../../../api/stuff';
 import { Template } from '../../../lib/stuff/Template';
-import { TemplatePathRosters } from '../../../lib/paths';
+import { TemplatePathPrefixes } from '../../../lib/paths';
 import type Locality from '../Locality';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
@@ -46,8 +47,8 @@ const AddressRegistryBase = Idea;
 /** Only the AddressLogic singleton at `/platform/idea/api/address` may call in. */
 const AddressLogicCaller = SecurityPolicies.FromTemplate('/platform/idea/api/address');
 
-/** The addressing prefix; its Locality leaves live beneath it. */
-const ADDRESS_ROSTER = TemplatePathRosters.locality;
+/** The locality tree's root; every Locality row lives beneath it, at its address. */
+const ADDRESS_ROOT = TemplatePathPrefixes.address;
 /**
  * The Locality class MODULE path — the filter for the roster walk.
  *
@@ -191,14 +192,14 @@ export default class AddressRegistry extends AddressRegistryBase {
   }
 
   /**
-   * Eagerly clone every Locality template under the two roster prefixes and
-   * index its claimed prefix. Ungated private — `onCreate` and the
+   * Eagerly clone every Locality template under `/address` and index its
+   * claimed prefix (its path below the root). Ungated private — `onCreate` and the
    * gated `rebuildCoverageIndex` both route here.
    */
   private async rebuildIndex(): Promise<void> {
     this.coverage.clear();
     this.named.clear();
-    const templates = (await Promise.all(ADDRESS_ROSTER.map((p) => Template.findDescendants(p)))).flat();
+    const templates = await Template.findDescendants(ADDRESS_ROOT);
     for (const t of templates) {
       if (t.abstract === true || t.class !== LOCALITY_CLASS) continue; // a kind is never stood up (idea-rows D2.1)
       const loc = await StuffApi.singleton<Locality>(t.path);

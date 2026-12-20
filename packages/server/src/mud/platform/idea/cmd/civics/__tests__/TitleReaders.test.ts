@@ -22,10 +22,10 @@ import { MixinApi } from '../../../../../api/mixin';
 import { PlayerApi } from '../../../../../api/player';
 import { MessageApi } from '../../../../../api/message';
 import { CommandApi } from '../../../../../api/command';
+import { CompactApi } from '../../../../../api/compact';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
-import { Group } from '../../../../../lib/social/Group';
 import type { ParcelOwner } from '../../../../../lib/parcel/ParcelRecord';
 import ReasonCatalogue from '../../../catalogue/ReasonCatalogue';
 import { Mml } from '../../../../../api/mml';
@@ -33,7 +33,7 @@ import { parse as parseYaml } from 'yaml';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type Place from '../../../../../lib/stuff/Place';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
-import { makeStuff, makeStuffAtPath, seedKernelContentStore } from '../../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuff, makeStuffAtPath, seedKernelContentStore } from '../../../../../lib/security/__tests__/test-setup';
 
 const view = CommandDefinition.fromYaml(
   readFileSync(
@@ -185,25 +185,36 @@ beforeEach(async () => {
     getPresentation: () => 'the general store',
     hasProprietor: async (a: Stuff) => a === pat,
     opensBooksTo: async (a: Stuff) => a === pat,
+    getAppointingAuthority: () => null,
+  };
+  // An organization an office appoints (the Archive's): held by its seat.
+  const archive = {
+    getName: () => 'the Archive',
+    getPresentation: () => 'the Archive',
+    hasProprietor: async () => false,
+    opensBooksTo: async () => false,
+    getAppointingAuthority: () => ({ kind: 'office', office: 'archivist' }),
   };
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (path: string): Promise<ParcelOwner | null> =>
     path.startsWith('/test/general-store')
       ? { kind: 'organization', templatePath: '/test/general-store/business' }
-      : path.startsWith('/guilds/lantern')
-        ? { kind: 'group', name: 'lantern' }
-        : null,
+      : path.startsWith('/test/archive')
+        ? { kind: 'organization', templatePath: '/test/archive/organization' }
+      : path === '/test/groups/lantern'
+        ? { kind: 'player', templatePath: olga.getIdentityPath()! }
+        : path.startsWith('/guilds/lantern')
+          ? { kind: 'group', path: '/test/groups/lantern' }
+          : null,
   );
+  vi.spyOn(GroupApi, 'nameOf').mockImplementation(async (path: string) =>
+    path === '/test/groups/lantern' ? 'Lantern Guild' : path.slice(path.lastIndexOf('/') + 1));
   const singleton = StuffApi.singleton.bind(StuffApi);
   vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
-    path === '/test/general-store/business' ? org : singleton(path)) as never);
+    path === '/test/general-store/business' ? org : path === '/test/archive/organization' ? archive : singleton(path)) as never);
   const isOrganization = MixinApi.isOrganization.bind(MixinApi);
-  vi.spyOn(MixinApi, 'isOrganization').mockImplementation(((s: unknown) => s === org || isOrganization(s as never)) as never);
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(async (o) =>
-    o.kind === 'group' && o.name === 'lantern' ? 'managed:lantern' : null,
-  );
-  vi.spyOn(GroupApi, 'roleOf').mockImplementation(async (id: string) => (id === olga.getIdentityPath() ? 'owner' : null));
-  vi.spyOn(Group, 'findById').mockImplementation((async (id: string) =>
-    id === 'lantern' ? ({ name: 'Lantern Guild' } as Group) : null) as never);
+  vi.spyOn(MixinApi, 'isOrganization').mockImplementation(((s: unknown) => s === org || s === archive || isOrganization(s as never)) as never);
+  vi.spyOn(CompactApi, 'seatWords').mockImplementation(async (office: string) =>
+    office === 'archivist' ? 'the Archivist (Wren)' : office);
 });
 
 afterEach(() => {
@@ -245,11 +256,22 @@ describe('the transcript — a proprietor closing their books, and letting one o
     expect(await title(pat, `title readers ${papers} private`)).toBe(
       `${papers} and everything in it can now be read only by the general store's proprietor and staff.`,
     );
-    expect(await title(pat, `title readers ${papers} --allow Wren`)).toBe(`Wren can now read ${papers}.`);
+    expect(await title(pat, `title readers ${papers} --allow Wren`)).toBe(
+      `${papers} can now be read by: the general store's proprietor and staff, Wren.`,
+    );
     expect(await title(pat, `title readers ${papers}`)).toBe(
       `Readers of ${papers}: private — the general store's proprietor and staff, and Wren.`,
     );
     expect(await title(pat, `title readers ${papers} --deny Wren`)).toBe(`Wren can no longer read ${papers}.`);
+  });
+
+  it("⭐ finalize #19: an organization an office appoints is held by its seat, never a proprietor and staff", async () => {
+    // The code that made a subject there closes it (the setting records its holder).
+    await asModule('/platform/idea/api/SubjectLogic#SubjectLogic', () =>
+      AccessApi.setReadersFor('/test/archive/papers', { mode: 'private' }));
+    expect(await title(wren, 'title readers /test/archive/papers')).toBe(
+      'Readers of /test/archive/papers: private — the Archivist (Wren).',
+    );
   });
 
   it('someone who holds no title there', async () => {

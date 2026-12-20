@@ -1,0 +1,15 @@
+# Saxonberg — the seat of government (alpha-places W6; saxonberg-city-slate
+# § 8k). Names the city on the TPA board and in every address readout, and
+# carries its street lighting.
+#
+# At `/address/saxonberg` — its address is its path in the locality tree
+# (paths W11); B Street's locality nests beneath it.
+#
+# ⭐ Lit by its own grid (alpha-places D25, G1): the Saxonberg intertie at
+# the Fenced Lot's edge of Court Street feeds the Saxonberg main, and a lit
+# street is a load on it — the street's own `lighting` says how
+# bright, the grid says whether the line is live. A locality with no
+# `supply` lights nothing.
+extends: /system/energy/idea/kind/grid-lit
+data:
+  name: Saxonberg

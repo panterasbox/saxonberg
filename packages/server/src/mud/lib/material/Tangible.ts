@@ -83,7 +83,7 @@ function provenanceOf(pattern: Stuff): string {
   if (pattern.isAgent()) return pattern.getIdentityPath() ?? '';
   if (MixinApi.isChattel(pattern)) {
     const owner = pattern.stampedOwner();
-    if (owner && owner.kind !== 'group') return owner.templatePath;
+    if (owner && (owner.kind === 'player' || owner.kind === 'organization')) return owner.templatePath;
   }
   if (MixinApi.isCrafted(pattern)) return pattern.getMaker();
   return '';

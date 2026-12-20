@@ -1,0 +1,5 @@
+# `eval` with no `--parcel`, by a giver with no home to run it in — the
+# default jurisdiction is the giver's own circle, and only a player has
+# one (paths D1). Name a parcel to run it anywhere you hold.
+says: "You have no home to run that in; name a parcel."
+topic: shell.error

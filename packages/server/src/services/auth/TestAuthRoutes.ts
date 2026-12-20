@@ -907,8 +907,8 @@ export class TestAuthRoutes {
         return;
       }
       const vote = (req.body as { vote?: unknown } | undefined)?.vote;
-      if (typeof vote !== 'number' || !Number.isInteger(vote)) {
-        res.status(400).json({ error: 'test-ballots wants {vote: <integer>}' });
+      if (typeof vote !== 'string' || !vote.startsWith('/')) {
+        res.status(400).json({ error: "test-ballots wants {vote: <the vote's path>}" });
         return;
       }
       TestHooks.storedBallotsForTest(vote)

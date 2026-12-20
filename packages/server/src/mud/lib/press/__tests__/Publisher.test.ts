@@ -31,9 +31,10 @@ import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installRecordTestDb } from '../../persistence/__tests__/record-test-db';
 import type { Stuff } from '../../stuff/Stuff';
 import type { Employed } from '../../employment/Employed';
+import { installKeptFake } from '../../document/__tests__/kept-fake';
 
-const PRESS = '/compact/press';
-const GROUP_REF = 'managed:g-core';
+const PRESS = '/compact/executive/organization/press';
+const GROUP_REF = '/test/groups/core';
 const DIRECTOR = 'communications-director';
 const CLERK = 'filing-clerk';
 
@@ -54,7 +55,7 @@ function makePressOffice(): OrganizationEntity {
   ];
   org.realm = 'ooc';
   org.visibility = 'public';
-  org.feedPath = '/compact/press/feed';
+  org.feedPath = '/compact/executive/organization/press/feed';
   org.publishingPositions = [DIRECTOR];
   return org;
 }
@@ -64,19 +65,15 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'compact-holders',
-      ref: GROUP_REF,
+      path: GROUP_REF,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }
 
 describe('the publishing entitlement', () => {
   beforeEach(() => {
+    installKeptFake(); // an appointment files a hire (paths D7)
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
     CompactApi._resetOfficeRegistryRefForReload();
@@ -177,6 +174,7 @@ describe('the publishing entitlement', () => {
 
 describe('PublisherMixin', () => {
   beforeEach(() => {
+    installKeptFake(); // an appointment files a hire (paths D7)
     StuffApi.clearAll();
   });
 
@@ -193,7 +191,7 @@ describe('PublisherMixin', () => {
     const org = makePressOffice();
     expect(org.getRealm()).toBe('ooc');
     expect(org.getVisibility()).toBe('public');
-    expect(org.getFeedPath()).toBe('/compact/press/feed');
+    expect(org.getFeedPath()).toBe('/compact/executive/organization/press/feed');
     expect(org.getPublishingPositions()).toEqual([DIRECTOR]);
   });
 

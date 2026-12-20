@@ -55,7 +55,7 @@ function installFell(): void {
     },
     {
       _id: '2',
-      path: '/stuff/idea/Locality/fellside',
+      path: '/address/fellside',
       class: '/platform/idea/Locality',
       data: { name: 'fellside', _reach: 'fell:tarn', _catchmentKm2: 200 },
     },

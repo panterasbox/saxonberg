@@ -1,5 +1,5 @@
 /**
- * JobClaimController — `job claim <id>`: lock an exclusive gig to you, escrowing the reward.
+ * JobClaimController — `job claim <#> [on <board>]`: lock an exclusive gig to you, escrowing the reward. The number is the board's own (paths D11); a board kept for one group is claimed from by its members only (D12).
  */
 
 import type { CommandContext } from "../../../../api/command";
@@ -9,7 +9,7 @@ import { JobControllerBase, type JobModel } from "./JobControllerBase";
 
 export default class JobClaimController extends JobControllerBase {
   async execute(model: JobModel, context: CommandContext): Promise<void> {
-    const board = this.boardOf(model.board, context);
+    const board = await this.usableBoardOf(model.board, context);
     if (!board) return;
     const id = await this.resolveGigId(model, context, board, "claim");
     if (!id) return;
@@ -21,5 +21,5 @@ export default class JobClaimController extends JobControllerBase {
       context,
       Mml.compose`\nThe gig is yours — the reward is locked in escrow. Deliver, then \`job fulfill\` at the drop or \`job complete\` here.\n`,
     );
-    }
+  }
 }

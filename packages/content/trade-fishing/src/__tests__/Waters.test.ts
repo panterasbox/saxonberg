@@ -23,7 +23,7 @@ afterEach(() => {
 
 describe('reachAt — the Locality fallback', () => {
   it('a room under a Locality that cites a reach fishes that reach with no Shore and no code', async () => {
-    const locality = makeStuffAtPath(() => new Locality(), '/stuff/idea/Locality/hearts-delight');
+    const locality = makeStuffAtPath(() => new Locality(), '/address/hearts-delight');
     locality.setReach('delight:flats');
     vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(locality);
     const room = makeStuff(() => new Place());
@@ -33,7 +33,7 @@ describe('reachAt — the Locality fallback', () => {
   it('a room under no Locality, or one citing no reach, has no water', async () => {
     vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(null);
     expect(await waters().reachAt(makeStuff(() => new Place()))).toBeNull();
-    const dry = makeStuffAtPath(() => new Locality(), '/stuff/idea/Locality/terminus-city');
+    const dry = makeStuffAtPath(() => new Locality(), '/address/terminus-city');
     vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(dry);
     expect(await waters().reachAt(makeStuff(() => new Place()))).toBeNull();
   });

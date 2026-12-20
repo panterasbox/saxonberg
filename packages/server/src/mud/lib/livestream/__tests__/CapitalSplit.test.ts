@@ -10,7 +10,7 @@ import { parse } from 'yaml';
 import { CapitalSplit } from '../CapitalSplit';
 
 function shipped(service: string): CapitalSplit {
-  const url = new URL(`../../../../../../content/platform/content/compact/capital/splits/${service}.yaml`, import.meta.url);
+  const url = new URL(`../../../../../../content/platform/content/compact/executive/organization/capital/splits/${service}.yaml`, import.meta.url);
   return new CapitalSplit(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>);
 }
 

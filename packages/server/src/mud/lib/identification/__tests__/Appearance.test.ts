@@ -26,7 +26,9 @@ import YAML from 'yaml';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { Appearance, GENERATION_DEFAULTS } from '../Appearance';
-import { DescriptorBank } from '../DescriptorBank';
+import type { DescriptorBank } from '../DescriptorBank';
+import { MagicApi } from '../../../api/magic';
+import { DocumentApi } from '../../../api/document';
 import { IdentifiableMixin } from '../Identifiable';
 import { LabelledMixin } from '../../description/Labelled';
 import { StackableMixin } from '../../stuff/Stackable';
@@ -62,30 +64,27 @@ const BANKS_DIR = join(
 let seq = 0;
 let clockS = 1_200;
 
-/** Warm the real authored banks — the sync read path production uses. */
+/** Where arcana's banks install (`<root>/descriptor-banks/<class>`). */
+const BANK_ROOT = '/system/arcana/descriptor-banks';
+const POTION = `${BANK_ROOT}/potion`;
+
+/** Keep the real authored banks resident — what citing one by path does in production. */
 function installBanks(): DescriptorBank[] {
-  const banks = readdirSync(BANKS_DIR)
+  return readdirSync(BANKS_DIR)
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => {
       const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as
         Record<string, unknown>;
-      const bank = new DescriptorBank();
-      bank.key = f.replace(/\.yaml$/, '');
-      bank.primary = (doc.primary as string[]) ?? [];
-      bank.secondary = (doc.secondary as string[]) ?? [];
-      bank.primaryAxis = (doc.primaryAxis as string) ?? '';
-      bank.secondaryAxis = (doc.secondaryAxis as string) ?? '';
-      return bank;
+      const path = `${BANK_ROOT}/${f.replace(/\.yaml$/, '')}`;
+      return MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
     });
-  DescriptorBank.primeCache(banks);
-  return banks;
 }
 
 function makeFlask(path = '/obj/test/flask-shared'): Flask {
   const f = makeStuffAtPath(() => new Flask(), path);
   f.setShortDescription('a flask');
   f.setIdentifiedName('a veiling draught');
-  f.setDescriptorClass('potion');
+  void f.setDescriptorClass(POTION);
   return f;
 }
 
@@ -96,13 +95,11 @@ describe('Appearance — derived, never stored', () => {
     clockS = 1_200;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 
@@ -213,8 +210,8 @@ describe('Appearance — derived, never stored', () => {
   });
 
   it('classes STAGGER against each other', () => {
-    const potionA = Appearance.descriptorFor('potion', 7, DescriptorBank.cached('potion'));
-    const wandA = Appearance.descriptorFor('wand', 7, DescriptorBank.cached('wand'));
+    const potionA = Appearance.descriptorFor('potion', 7, MagicApi.descriptorBanks().peek(POTION));
+    const wandA = Appearance.descriptorFor('wand', 7, MagicApi.descriptorBanks().peek(`${BANK_ROOT}/wand`));
     // Different classes hash their own key, so they draw independently
     // — there is never a day the whole world visibly turns over.
     expect(potionA).not.toBe(wandA);
@@ -231,10 +228,14 @@ describe('Appearance — derived, never stored', () => {
     expect(Appearance.currentGeneration().generation).toBe(generation + 1);
   });
 
-  it('an unseeded bank renders NOTHING rather than a blank descriptor', () => {
-    DescriptorBank.clearCache();
-    const flask = makeFlask();
-    // A content gap degrades to the authored short description rather
+  it('an unseeded bank renders NOTHING rather than a blank descriptor', async () => {
+    const flask = makeStuffAtPath(() => new Flask(), '/obj/test/flask-unseeded');
+    flask.setShortDescription('a flask');
+    // Citing a bank no document backs fails loudly at the cite…
+    const read = vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
+    await expect(flask.setDescriptorClass(`${BANK_ROOT}/unseeded`)).rejects.toThrow(/no descriptor-bank document/);
+    expect(read).toHaveBeenCalled();
+    // …and the render degrades to the authored short description rather
     // than rendering "a  potion".
     expect(flask.renderAppearance(3, 0)).toBe('');
   });
@@ -247,13 +248,11 @@ describe('Identification — per-viewer, per-class', () => {
     clockS = 1_200;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 
@@ -364,13 +363,11 @@ describe('Globbing — what merges and what must not', () => {
     clockS = 1_200;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 
@@ -451,7 +448,6 @@ describe('AC25 — the authored banks', () => {
         );
       }
     }
-    DescriptorBank.clearCache();
   });
 
   it('the reuse delay is 3, and is named for what an author reasons about', () => {

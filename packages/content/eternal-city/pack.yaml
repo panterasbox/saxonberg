@@ -8,7 +8,7 @@ description: >-
   and the TPA console in its booth on the corner (with the free-standing
   freight console on the dock). Rows only (eternal-city-slate § 6o).
 # The Compact owns the ground; the executive maintains it (eternal-city D18).
-maintainers: { organization: /compact/executive }
+maintainers: { organization: /compact/executive/organization/prime-minister }
 requires:
   title:
     # ⭐ The street's meter (eternal-city W6, found by the drive: with no

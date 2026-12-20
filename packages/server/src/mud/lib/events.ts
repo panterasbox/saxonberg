@@ -190,10 +190,11 @@ export interface EventPayloads {
 /** Payload of {@link Events.OfficeChanged}. */
 export interface OfficeChangedEvent {
   /**
-   * The office's key (its row at `/compact/offices/<key>`) — or, for a seat
-   * a body keeps, `<body path>:<house key>` (`/guild/moderators:members`).
+   * The office's path (its row at `<body>/offices/<key>` — paths D10) — or,
+   * for a seat a body keeps (a Speaker, the Guild Master), `<body
+   * path>:<house key>` (`/guild/moderators:members`).
    */
-  officeKey: string;
+  office: string;
   /** The new holder's player id, or `null` when the seat went vacant. */
   holderPlayerId: string | null;
   /** The ticker's line, in plain words. */

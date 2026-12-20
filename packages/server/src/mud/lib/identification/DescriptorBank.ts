@@ -4,9 +4,18 @@
  * spellbooks, scrolls).
  *
  * The `NameBank` shape verbatim, and for the same reasons: these are
- * bulk authored **content**, not code, so they live as plain-JSON
- * `Document`s in their own collection and arrive through the `PackApi`
- * reconcile installer as the `descriptor-banks` content kind.
+ * bulk authored **content**, not code, so they are `descriptor-bank`
+ * documents — a pack ships `content/descriptor-banks/<class>.yaml`, the
+ * installer stores it under the pack's root
+ * (`/system/arcana/descriptor-banks/wand`), and an item names its bank by
+ * that PATH (`Identifiable.descriptorClass`). The bank is read the first
+ * time something cites it and kept by `DescriptorBankCatalogue`
+ * (`MagicApi.descriptorBanks()`) until an edit's go-live forgets it — so
+ * the CMS browses and edits a bank exactly as it does a name bank.
+ *
+ * ⚠ The bank's KEY is its path's leaf (`wand`): the noun an unidentified
+ * item is called (*a runed long wand*) and the seed every draw hashes.
+ * Moving a bank to another pack keeps its look; renaming its file does not.
  *
  * ## Why every bank is a PRODUCT of two axes
  *
@@ -60,10 +69,6 @@
  * facts instead of one mystery label.
  */
 
-import { Document } from '../persistence/Document';
-import type { FieldMeta } from '../mixin';
-import { Collections } from '../persistence/Collections';
-
 /** The two axes of one bank, resolved. */
 export interface DescriptorAxes {
   /** Axis A — the primary distinguishing word (colour, ornament, …). */
@@ -72,19 +77,11 @@ export interface DescriptorAxes {
   secondary: string[];
 }
 
-export class DescriptorBank extends Document {
-  static collectionName = Collections.DescriptorBanks;
-  static fieldMeta: FieldMeta = {
-    key: { persistent: true },
-    primary: { persistent: true },
-    secondary: { persistent: true },
-    primaryAxis: { persistent: true },
-    secondaryAxis: { persistent: true },
-    unidentifiedLong: { persistent: true },
-    unidentifiedDetails: { persistent: true },
-  };
+export class DescriptorBank {
+  /** The document's path (`/system/arcana/descriptor-banks/wand`). */
+  public path: string = '';
 
-  /** Unique bank key — the item class (`potion`, `wand`, `ring`, …). */
+  /** The bank key — its path's leaf, the item class (`potion`, `wand`, …). */
   public key: string = '';
 
   /** Axis A words. */
@@ -161,69 +158,6 @@ export class DescriptorBank extends Document {
    * prose, which is never parsed.
    */
   public unidentifiedDetails: Record<string, string> = {};
-
-  /**
-   * Cache of key → bank. Banks are immutable reference data; the first
-   * resolve loads from the collection, thereafter the cache serves it.
-   *
-   * This matters more here than for name banks: appearance is resolved
-   * on **every render of every unidentified item**, which is a much
-   * hotter path than char-gen name suggestion.
-   */
-  static #cache: Map<string, DescriptorBank | null> = new Map();
-
-  /**
-   * Drop the resolution cache (`PackApi.sync` after a write; tests).
-   *
-   * ⚠ **Deliberately NOT on `WarmedIndex`.** This is LAZY-by-key
-   * (`find({key})` on a miss, memoised) plus a boot prime, not a
-   * warm-the-whole-collection index — a bank is a big authored row and
-   * most worlds touch three of them. The index shape would load every
-   * bank at boot to serve a read that already answers in one query.
-   *
-   * @internal reached by `PackApi.sync` after a write, and the tests. Not author surface.
-   */
-  static clearCache(): void {
-    DescriptorBank.#cache.clear();
-  }
-
-  /**
-   * Resolve one bank by key (cached). `null` when unseeded.
-   *
-   * @internal the callable surface is the appearance render path (`RecognitionApi`); this is the lazy loader behind it.
-   */
-  static async byKey(key: string): Promise<DescriptorBank | null> {
-    if (DescriptorBank.#cache.has(key)) {
-      return DescriptorBank.#cache.get(key) ?? null;
-    }
-    const matches = await DescriptorBank.find({ key });
-    const bank = matches[0] ?? null;
-    DescriptorBank.#cache.set(key, bank);
-    return bank;
-  }
-
-  /**
-   * Seed the cache directly — the **sync** read path.
-   *
-   * Appearance renders inside sync code (`getPresentation`, the merge
-   * ripple's `canMergeWith`), which cannot await a collection query. So
-   * banks are warmed once at boot and read synchronously thereafter,
-   * exactly as the spell catalogue is.
-   *
-   * @internal `PackLogic`'s go-live seeds the sync read path through here.
-   */
-  static primeCache(banks: readonly DescriptorBank[]): void {
-    for (const bank of banks) DescriptorBank.#cache.set(bank.key, bank);
-  }
-
-  /**
-   * The cached bank for `key`, or `null` — sync, for render paths.
-   *
-   * @internal read by `lib/identification`'s own render path.
-   */
-  static cached(key: string): DescriptorBank | null {
-    return DescriptorBank.#cache.get(key) ?? null;
-  }
 
   /** This bank's two axes as plain word lists. */
   public getAxes(): DescriptorAxes {

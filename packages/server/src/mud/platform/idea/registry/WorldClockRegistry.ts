@@ -639,7 +639,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
 
   private currentGameSeconds(): number {
     if (this.paused) return this.anchorGameTimeS;
-    const realDeltaMs = this.nowMs() - this.anchorRealMs;
+    // ⚠ Never before the anchor: the host's wall clock can step BACK (a
+    // VM's time sync), and on a fresh world (anchor 0) that read a NEGATIVE
+    // game time — stamped into a kept good's thermal clock at boot, it was
+    // refused at the next restore and the world could not boot (the paths
+    // drive's restart; species saw it first).
+    const realDeltaMs = Math.max(0, this.nowMs() - this.anchorRealMs);
     return (
       this.anchorGameTimeS + (realDeltaMs / MS_PER_SECOND) * this.scale
     );

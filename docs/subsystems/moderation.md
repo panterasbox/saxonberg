@@ -19,7 +19,7 @@ prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 The **High Constable** is an established office (`OFFICE_APPARATUS`;
 thirteen offices in all — see [governance.md](./governance.md)), appointed by
 the Prime Minister; while it is vacant its duties are the Prime Minister's. Its organization is the **Constabulary**
-(`/compact/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
+(`/compact/executive/organization/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
 authority is the office. Two positions carry a moderation grant
 (`Position.moderates: {acts, levels}`):
 
@@ -27,7 +27,7 @@ authority is the office. Two positions carry a moderation grant
   office (`Position.exOfficio` — stated on the row, never inferred); the log
   labels its acts *the High Constable*;
 - `constable` — filled by `house appoint <person> to constable at
-  /compact/constabulary`; labeled *a constable*. ⭐ **Constables come from
+  /compact/executive/organization/constabulary`; labeled *a constable*. ⭐ **Constables come from
   the Moderators' Guild** (the hiring build, 2026-12): five seats, `hiring:
   members`, `requires: { member: /guild/moderators }`
   — only a guild member may be appointed, and nobody applies to the seat

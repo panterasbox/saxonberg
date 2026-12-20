@@ -26,6 +26,13 @@ dispatches.
 | `eval` | `<expr>?`, `--on <expr>`, `--all` | (none) | Gated `requiresWizard`: typing code is authoring TypeScript, one of the two places the wizard axis is asked. Eval has no per-target veto — the eval'd code's own logic + `@CallSecurity` decorators on whatever Apis it touches are the boundary. |
 | `teleport` | `<target>` (object), `<destination>?` (`to <dest>`) | `-f` → `forceMove` fallback | Tries `Mobile.teleport` first; on Mobile-level veto, falls back to `ContainmentApi.move` / `forceMove`. |
 
+⭐ **`script` and `do` are this mixin's too** (paths review 2026-12-18,
+moved off `Avatar`). Running code you wrote counts as code execution,
+whether you type it (`script <body>`) or saved it under your home's
+`scripts/` (`do <name>`). Every Avatar composes this mixin, so the same
+bodies still have both verbs. The home they resolve against is
+`WorkspaceMixin.getHomePath()`.
+
 ## Force-bypass shape (recap)
 
 Each `forceX` decorated method on a lowest-layer Api carries

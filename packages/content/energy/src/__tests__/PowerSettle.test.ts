@@ -81,7 +81,7 @@ const DAM = '/world/t/thing/dam';
 const MILL = '/world/t/thing/mill';
 const INTERTIE = '/world/t/thing/intertie';
 const STREET = '/world/t/high-street';
-const TOWN = '/stuff/idea/Locality/t';
+const TOWN = '/address/t';
 const TREASURY_ACCT = 'acct:treasury';
 
 const ALICE = '/platform/agent/Avatar/alice';
@@ -90,7 +90,7 @@ const ALICE_ACCT = 'acct:alice';
 const BOB_ACCT = 'acct:bob';
 const POWER_ACCT = 'acct:power';
 
-const terminus: ParcelOwner = { kind: 'group', name: 'terminus' };
+const terminus: ParcelOwner = { kind: 'group', path: '/world/terminus/groups/terminus' };
 const alice: ParcelOwner = { kind: 'player', templatePath: ALICE };
 const bob: ParcelOwner = { kind: 'player', templatePath: BOB };
 
@@ -277,12 +277,12 @@ describe('⭐ money follows the pen (D2)', () => {
 
 /**
  * ⭐ The ground names who pays (the owner, 2026-12-12: *"treasury pays"* —
- * Saxonberg's premises bill `/compact/treasury`, named once on the city's
+ * Saxonberg's premises bill `/compact/executive/organization/treasury`, named once on the city's
  * parcel and inherited down the walk). The citation carries it; the settle
  * bills that account and never the holder's.
  */
 describe('⭐ who pays — the payer the ground names', () => {
-  const TREASURY = '/compact/treasury';
+  const TREASURY = '/compact/executive/organization/treasury';
   function namePayer(payer: string | null): void {
     vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
       path.startsWith(STORE)
@@ -477,7 +477,7 @@ describe('⭐ per trunk: sources and the intertie', () => {
 
 describe('⭐ the standing rule — a holder with no account', () => {
   it('⚠ a group across a pen records a diagnostic, and nothing posts', async () => {
-    holders[STORE] = { kind: 'group', name: 'mayfield' };
+    holders[STORE] = { kind: 'group', path: '/test/groups/mayfield' };
     const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue();
     const l = ledger();
     utility();
@@ -485,7 +485,7 @@ describe('⭐ the standing rule — a holder with no account', () => {
     await l.settleIfDue(MIDNIGHT);
     expect(await memos(POWER_ACCT)).toEqual([]);
     expect(record).toHaveBeenCalledWith(
-      expect.objectContaining({ path: STORE, channel: 'content-error', message: expect.stringMatching(/group 'mayfield'.*no account/) }),
+      expect.objectContaining({ path: STORE, channel: 'content-error', message: expect.stringMatching(/group '\/test\/groups\/mayfield'.*no account/) }),
     );
   });
 });
@@ -530,7 +530,7 @@ describe('⭐ street lighting is a load (S14)', () => {
     await mint(TREASURY_ACCT, 10);
     makeStuffAtPath(() => new Locality(), TOWN);
     vi.spyOn(Locality.prototype, 'resolveTreasury').mockResolvedValue({
-      ownerPath: '/compact/treasury',
+      ownerPath: '/compact/executive/organization/treasury',
       accountId: TREASURY_ACCT,
       own: false,
     });

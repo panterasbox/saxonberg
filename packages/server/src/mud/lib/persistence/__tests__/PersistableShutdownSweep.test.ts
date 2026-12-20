@@ -42,7 +42,7 @@ function room(path: string, key: string, label = path): Room {
 beforeEach(() => {
   StuffApi.clearAll();
   db = installRecordTestDb();
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'lounge' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/lounge' });
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
 });
 

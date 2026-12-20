@@ -23,7 +23,7 @@ data:
   usesRemaining: 1
   censusKey: scroll
   materialTags: [vellum]
-  descriptorClass: scroll
+  descriptorClass: /system/arcana/descriptor-banks/scroll
   regionTarget: 4
   identifiedName: a scroll of identify
   # Reading it visibly resolves something. You learn what it was by

@@ -23,7 +23,7 @@ import type { CommandContext, CommandModel } from '../../../../../../api/command
 import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { WorldClockApi } from '../../../../../../api/worldclock';
 
-const PUBLISHER = '/compact/press';
+const PUBLISHER = '/compact/executive/organization/press';
 
 interface ReleaseModel extends CommandModel {
   headline?: string;
@@ -227,13 +227,13 @@ describe('the press controllers', () => {
       headline: 'What the Ministry said',
       kind: 'repost',
       visibility: 'members',
-      source: '/compact/executive',
+      source: '/compact/executive/organization/prime-minister',
     });
     expect(publish).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'repost',
         visibility: 'members',
-        source: '/compact/executive',
+        source: '/compact/executive/organization/prime-minister',
       }),
     );
   });

@@ -1,0 +1,4 @@
+# Named like trade-hospitality's venue archetype on purpose: the installer must refuse it.
+label: a taproom
+industry: bartending
+capabilities: []

@@ -52,13 +52,13 @@ schedule any more (VIII.2), so "amendable by nobody" is gone either way.
 
 1. Eleven offices, fixed in code: prime-minister, speaker-labor-house (renamed by the floor build), speaker-capital-house, speaker-consumer-house, central-bank-governor, minister-of-finance, minister-of-trade, registrar-of-corporations, high-constable, guild-master, show-owner. Each is `constituted` or `founder-established`. — `K/lib/governance/Office.ts` `OFFICE_APPARATUS`
 2. An office no one was given is held by the founder's Compact character; vacating returns it to the founder; a seat is never empty. — `OfficeRegistry.holderOf` / `vacate`
-3. Offices seat characters, never accounts; only an account's Compact character may be seated, and the refusal never reveals which character that is. — `CompactLogic.assignOfficeImpl` (`office-needs-compact-character`)
+3. Offices seat characters, never accounts; under `/compact` only an account's Compact character may be seated (the `polity` document at `/compact`, citing Offices Act 2.2), and the refusal never reveals which character that is. — `CompactLogic.seatRefusal` (`office-needs-compact-character`)
 4. The founder is recognized only by an operator-set credential (`FOUNDER_GOOGLE_EMAIL` / `FOUNDER_TWITCH_HANDLE`), never shown; unset means no founder. — `OfficeRegistry.isFounder`
 5. Only the founder may assign or vacate a seat. — `office.yaml` `requiresFoundingAuthority`
 6. Anyone may read the roster. — `office list`, `CompactApi.officeRoster`
 7. Outside seating, the jury pool and the default holder, no rule asks whether someone is the founder; authority goes through offices. — `isFounder` callers
 8. The Governor alone mints and sets the reserve dials; the Minister of Finance alone appropriates from the treasury and sets the fiscal dials; the Prime Minister alone sets the Tier-B settings (`config`) and runs realm-wide `world:` queries. — `requiresGovernor` / `requiresFinanceMinister` / `requiresPrimeMinister`; `CompactApi.readWorldAs`
-9. Whoever holds the Prime Minister's seat holds the platform's roots through `/compact/executive`, and is an archwizard while seated (derived, never stored). — platform `pack.yaml`; `AccessRegistry.holdsPrimeMinister`
+9. Whoever holds the Prime Minister's seat holds the platform's roots through the Office of the Prime Minister (`/compact/executive/organization/prime-minister`), and is an archwizard while seated (derived, never stored). — platform `pack.yaml`; `AccessRegistry.holdsPrimeMinister`
 10. The High Constable appoints constables; the Guild Master admits guild members; the Sergeant at Arms (seated by the Speakers) appoints floor deputies. — `appointingAuthority` on the organization rows (the show-moderator seats were deleted — standing W4)
 11. Every account acts in the Compact through exactly one Compact character (chosen, else the first); it cannot change while explicitly seated or holding an open conviction position; guests have none. — `User.compactCharacterId`, `CompactLogic.designateImpl`
 12. Others see only an account's Compact character's name; the link between its characters stays closed. — `CompactApi.publicFaceOf`
@@ -67,7 +67,7 @@ schedule any more (VIII.2), so "amendable by nobody" is gone either way.
 
 ## B. Moderation (→ Moderation Act)
 
-1. Only a seat whose position carries a moderation grant may moderate: the High Constable ex officio and up to 5 constables; only Moderators' Guild members may be appointed constable (admission is reviewed). ⚖ — `ModerationLogic.coveringGrant`; `C/compact/constabulary.yaml` (`headcount: 5`, `hiring: members`)
+1. Only a seat whose position carries a moderation grant may moderate: the High Constable ex officio and up to 5 constables; only Moderators' Guild members may be appointed constable (admission is reviewed). ⚖ — `ModerationLogic.coveringGrant`; `C/compact/executive/organization/constabulary.yaml` (`headcount: 5`, `hiring: members`)
 2. The Constabulary's grant reaches the realm because a setting names it the realm organization; any other grant reaches only titled land. — `moderation.realmOrganization`
 3. Only the jury pool (today the founder alone) may enter a sentence (permanent, account or network level). ⚖ — `ModerationLogic.mayJudge` → `inJuryPool`
 4. Every act by a non-judge is a hold, clamped to the backstop (14d); for the pool, acts over `sentenceOver` (1d), account/network, or permanent are sentences. ⚖ — `classify`; `moderation.holdBackstop`, `moderation.sentenceOver`
@@ -198,7 +198,7 @@ the Courts is a constitutional office not yet in code.
 
 1. Every permission check fails closed (no registry, a null or non-avatar subject); capability is title over a resource, never a tier; the nearest title decides; NPCs fail every check. — `AccessLogic`
 2. The wizard axis means authoring TypeScript only, asked in exactly two places: writing a code file and `eval`. A code-file write needs the axis and title; any other write needs title; `eval` runs only inside a parcel you hold. Only an archwizard confers or revokes the axis; the world ships with no wizards. — `isWizard`, `sourceWriteRefusal`, `lint:wizard-axis`
-3. Reading source and content is open to any signed-in avatar; running a query is not a capability; naming a class in a row is content (publishing a class is code trust). Installing packs needs title over `/compact/executive`. The raw error console is the Prime Minister's alone. — `CatController`, `requiresPackInstaller`, `ErrorsRawController`
+3. Reading source and content is open to any signed-in avatar; running a query is not a capability; naming a class in a row is content (publishing a class is code trust). Installing packs needs title over `/compact/executive/organization/prime-minister`. The raw error console is the Prime Minister's alone. — `CatController`, `requiresPackInstaller`, `ErrorsRawController`
 4. One body may make another run a command only if both view and controller allow it, and the body's own player is asked every time; speech, conferral, membership, giving money and meta-commands are never compellable. — `lint:compellable` (1)
 5. Free movement is allowed only inside a single extent you hold; a lease is not authorship. — `TeleportController`, `heldExtents`
 

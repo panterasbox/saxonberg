@@ -14,4 +14,4 @@ description: >-
   sawdust the saw leaves behind. A second pool, house or company is rows.
 requires:
   title:
-    - { extent: /trade/ice, holder: { organization: /compact/trade } }
+    - { extent: /trade/ice, holder: { organization: /compact/executive/organization/trade } }

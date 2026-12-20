@@ -27,7 +27,7 @@ const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const SHOTS = process.env.FPS_WALK_SHOTS ?? '';
 
 const tag = Date.now().toString(36);
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 const NOTICE = `Walk notice ${tag}`;
 const EVENT = `Walk town meeting ${tag}`;
 const REPOST = `Walk repost ${tag}`;

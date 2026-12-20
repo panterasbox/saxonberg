@@ -43,6 +43,8 @@ import type { Environment, SettingsSchemaEntry } from './Environment';
 import { SettingTypes } from './Environment';
 import type { SyntheticVarEntry } from '../../api/shell';
 import type { Stuff } from '../stuff/Stuff';
+import { PlayerApi } from '../../api/player';
+import { ParcelApi } from '../../api/parcel';
 
 /**
  * Which of the two trees an operation acts on.
@@ -120,6 +122,18 @@ export interface Workspace extends Environment {
   getHome(): string;
 
   /**
+   * ⭐ This person's own home — `/home/<playerId>`, the branch their
+   * account's authored things are filed under (scripts, drafts, subjects,
+   * the broadcast log, the map, the `eval` circle). Read off the identity,
+   * not the vessel, so every body of a player answers the same home; a
+   * guest (a throwaway persona, filed nowhere) answers null. Unlike
+   * {@link getHome} it ignores `workspace.home`: it is where your things
+   * ARE, not where `cd` goes. Code that holds only an identity asks
+   * `ParcelApi.homePathFor`.
+   */
+  getHomePath(): string | null;
+
+  /**
    * Resolved `workspace.pageSize` setting. Same accessor-pattern
    * rationale as `getHome()`.
    */
@@ -155,9 +169,10 @@ export interface Workspace extends Environment {
 }
 
 /**
- * Default cwd when the avatar hasn't been to either tree yet.
- * Mirrors the `workspace.home` setting's default so a fresh avatar's
- * `$PWD` and `$HOME` agree out of the gate.
+ * Default cwd when the avatar hasn't been to either tree yet, and the
+ * home of a shelled character that has none of its own (not a player).
+ * A player's home is their own `/home/<key>` (paths D1) — see
+ * `getHome()`.
  */
 const DEFAULT_HOME = '/';
 
@@ -210,11 +225,11 @@ export function WorkspaceMixin<
       {
         key: 'workspace.home',
         type: SettingTypes.String,
-        default: DEFAULT_HOME,
+        default: '',
         description:
-          'Canonical home path. Resolves through the active tree — ' +
-          'the content tree and source tree are expected to share ' +
-          'this layout at the home anchor.',
+          'Canonical home path — what `cd`, `~` and `$HOME` mean. ' +
+          'Empty (the default) means your own home, `/home/<you>`. ' +
+          'Resolves through the active tree.',
       },
       {
         key: 'workspace.editor',
@@ -262,7 +277,7 @@ export function WorkspaceMixin<
       {
         name: 'HOME',
         description:
-          "Avatar's `workspace.home` setting; one value across trees.",
+          "Your home — the `workspace.home` setting, else your own home; one value across trees.",
         read: (giver) => (giver as Stuff & Workspace).getHome(),
       },
     ];
@@ -335,8 +350,27 @@ export function WorkspaceMixin<
       return this.getDefaultTree();
     }
 
+    /**
+     * Where `cd`, `~` and `$HOME` go: the `workspace.home` setting when
+     * one is set, else the person's own home ({@link getHomePath}, paths
+     * D1), else `/` for a shelled character with no home.
+     */
     getHome(): string {
-      return this._env.getSetting<string>('workspace.home') ?? DEFAULT_HOME;
+      const set = this._env.getSetting<string>('workspace.home');
+      if (set) return set;
+      return this.getHomePath() ?? DEFAULT_HOME;
+    }
+
+    /**
+     * This person's own home (paths D1) — see {@link Workspace.getHomePath}.
+     * On the workspace because a home is the author's branch of the path
+     * trees (owner, paths review 2026-12-18); the guest marker it consults
+     * is the Avatar's.
+     */
+    getHomePath(): string | null {
+      const self = this as unknown as Stuff;
+      if (PlayerApi.isAvatarStuff(self) && self.getIsGuest()) return null;
+      return ParcelApi.homePathFor(self.getIdentityPath());
     }
 
     getPageSize(): number {

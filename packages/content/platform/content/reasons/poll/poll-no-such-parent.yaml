@@ -1,0 +1,7 @@
+# `--in` naming nothing a poll is kept under (paths W7) — modeled on the
+# bodies' "There is no body called ‹word›." (G10: the build words an
+# unworded refusal in house style).
+facts:
+  word: text
+says: "There is no poll kept under {{ word }}."
+topic: shell.error

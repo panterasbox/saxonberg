@@ -2,7 +2,7 @@
  * ⚠ **Verb-scoped options are in scope inside a subcommand too.**
  *
  * Found by driving the `press` verb in a real browser, not by the suite:
- * `press post <headline> --as /compact/press` failed with *"unknown
+ * `press post <headline> --as /compact/executive/organization/press` failed with *"unknown
  * option --as at post-level"* while `press --as … post <headline>`
  * worked.
  *

@@ -40,7 +40,7 @@ with `fades: false` (membership) never. `StandingApi.standingOf(subject, stock)`
 
 The stream is run personally; the Compact never holds a dollar. Every fact enters as **a report from the receiving
 side**: a platform event, or a line the **Receiver-General** files (Offices Act Schedule S.8 — an executive office the
-Prime Minister appoints, vacant at install, its duties then the Prime Minister's). The seat holds `/compact/capital` (the
+Prime Minister appoints, vacant at install, its duties then the Prime Minister's). The seat holds `/compact/executive/organization/capital` (the
 terms draft and the split rows) and `/ops/capital` (the receiving accounts, as pens) through the organization **the
 Receivership**. It posts and withdraws the terms and files reversals. It never touches zorkmids. The founder is never a
 permission test anywhere in this subsystem: `CompactApi.charterBeneficiary()` reads only **who receives** the
@@ -133,10 +133,10 @@ in an hour. `testharness close-week` forces the current week.
 
 ## The data
 
-- **The terms** — `/compact/capital/terms/alpha` (kind `capital-terms`, a `paper` kind shipped in-tree as `terms/`): the
+- **The terms** — `/compact/executive/organization/capital/terms/alpha` (kind `capital-terms`, a `paper` kind shipped in-tree as `terms/`): the
   text, `short`, `tickerLine`, `rate` (units per net US dollar) and `era`. `standing post fund` freezes it as an `edition`
   and writes a `post` line; **posting is the switch** — no flag, no setting.
-- **The splits** — `/compact/capital/splits/<service>` (kind `capital-split`, in-tree `splits/`): `channel` (the
+- **The splits** — `/compact/executive/organization/capital/splits/<service>` (kind `capital-split`, in-tree `splits/`): `channel` (the
   receiving channel's handle — absent, nothing on that service is recorded) and dated `effective` entries of products
   (`netEach`, or `price`/`prices` by tier/`levels` by membership level with `kept`, or only `kept` when the platform
   sends the amount), each with its `label`, `words` and optional `held` templates. A past line keeps the split it was

@@ -1,0 +1,15 @@
+# /address — the root of the locality tree (paths W11, D15). Every
+# locality is a row at its address beneath it, whichever pack ships it:
+# `/address/market-street`, `/address/lounge`, `/address/saxonberg/b-street`.
+# A locality is a folder (`Locality extends Zone`), so the tree nests where
+# the ground does.
+#
+# ⭐ Its title is the Surveyor General's (Offices Act S.11; this pack's
+# manifest): only that seat adds, moves or redraws a locality — redrawing
+# the tree decides whose law covers a place, who lights its streets and
+# which treasury pays, so it is a governance act, appealable to the court.
+# A place still names its own address; the pen over `/world` (who builds a
+# place) is not the pen over `/address` (which town it belongs to).
+class: /platform/idea/zone/FolderZone
+data:
+  name: address

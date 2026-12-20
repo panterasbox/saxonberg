@@ -40,8 +40,8 @@ interface PositionSeed {
 const read = (rel: string): Seed =>
   parse(readFileSync(join(SEEDS, rel), 'utf8')) as Seed;
 
-const press = read('compact/press.yaml');
-const executive = read('compact/executive.yaml');
+const press = read('compact/executive/organization/press.yaml');
+const executive = read('compact/executive/organization/prime-minister.yaml');
 
 const positionsOf = (seed: Seed): PositionSeed[] =>
   (seed.data?.positions ?? []) as PositionSeed[];
@@ -69,7 +69,7 @@ describe('the Compact press office', () => {
     // `ooc` is the engine default, so the row no longer states it (agent-rows).
     expect(press.data?.realm ?? 'ooc').toBe('ooc');
     expect(press.data?.visibility).toBe('public');
-    expect(press.data?.feedPath).toBe('/compact/press/feed');
+    expect(press.data?.feedPath).toBe('/compact/executive/organization/press/feed');
   });
 
   it('⚠ ships UNFILLED — an organization with no comms director publishes nothing', () => {
@@ -135,7 +135,7 @@ describe('the /compact title', () => {
     expect(compact).toBeDefined();
     // No holder of its own → the pack's maintainers: the executive.
     expect(Object.hasOwn(compact!, 'holder')).toBe(false);
-    expect(manifest.maintainers).toEqual({ organization: '/compact/executive' });
+    expect(manifest.maintainers).toEqual({ organization: '/compact/executive/organization/prime-minister' });
   });
 
   it('⚠ declares NO landUse and NO areaM2 — a path branch is not ground', () => {

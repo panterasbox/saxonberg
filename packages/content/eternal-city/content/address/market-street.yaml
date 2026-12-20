@@ -1,0 +1,10 @@
+# Market Street, at `/address/market-street` — its address is its path in
+# the locality tree (paths W11). Market Street — the locality its rooms sit under. Grid-lit: its three
+# street rooms are loads on the Market Street feeder, and the street and
+# the Compact Utility are one pen, so nothing posts (energy.md § Street
+# lighting).
+class: /platform/idea/Locality
+data:
+  _publicLighting:
+    supply: /system/energy/idea/GridCatalogue
+  name: Market Street

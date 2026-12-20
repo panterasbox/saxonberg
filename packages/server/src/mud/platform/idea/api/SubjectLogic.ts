@@ -7,6 +7,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
+import { MixinApi } from '../../../api/mixin';
 import { DocumentApi } from '../../../api/document';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationApi } from '../../../api/moderation';
@@ -129,7 +130,12 @@ export class SubjectLogic extends ApiLogic {
   public async make(actor: Stuff, nameOrPath: string): Promise<SubjectAnswer> {
     AccessApi.requireActor(actor);
     const path = pathFor(actor, nameOrPath);
-    if (path === null) return refused('subject-no-pen', { path: nameOrPath });
+    if (path === null) {
+      // A bare name files in your home; a guest has none (owner, paths review).
+      const typed = nameOrPath.trim();
+      if (typed !== '' && !typed.startsWith('/')) return refused('subject-no-home', {});
+      return refused('subject-no-pen', { path: nameOrPath });
+    }
     const leaf = leafOf(path);
     if ((await requireCatalogue()).reservedNames().has(leaf.toLowerCase())) {
       return refused('subject-reserved', { word: leaf });
@@ -140,7 +146,11 @@ export class SubjectLogic extends ApiLogic {
     const filtered = ModerationApi.hostFilterRefusal(leaf);
     if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts ?? {} };
     await DocumentApi.save(path, SUBJECT_KIND, { title: leaf, surfaces: {} });
-    return { ok: true, reason: await madeReason(actor, path), facts: { path }, path };
+    const reason = await madeReason(actor, path);
+    // ⭐ Your home's subject as you read it — `~/stargazers` (paths W3's transcript).
+    const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
+    const shown = reason === 'subject-made-home' && home !== null ? `~${path.slice(home.length)}` : path;
+    return { ok: true, reason, facts: { path: shown }, path };
   }
 
   /** See {@link SubjectApi.light}. */
@@ -452,24 +462,18 @@ function closedRefusal(subject: Subject): Refusal | null {
   });
 }
 
-/** The actor's own home, `/home/<key>`, or null for one who has none. */
-function homeOf(actor: Stuff): string | null {
-  const key = actor.getIdentityPath()?.split('/').filter(Boolean).pop();
-  return key ? `/home/${key}` : null;
-}
-
 /** Where `subject make <name | path>` makes it: a path as typed, a bare name in the maker's home. */
 function pathFor(actor: Stuff, nameOrPath: string): string | null {
   const typed = nameOrPath.trim();
   if (!typed) return null;
   if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : null;
-  const home = homeOf(actor);
+  const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
   return home !== null ? `${home}/${typed.replace(/\/+$/, '')}` : null;
 }
 
 /** The reply `make` words: in your home, in a private branch, or public. */
 async function madeReason(actor: Stuff, path: string): Promise<string> {
-  const home = homeOf(actor);
+  const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
   if (home !== null && path.startsWith(`${home}/`)) return 'subject-made-home';
   const readers = await AccessApi.readersOf(path);
   return readers.mode === 'public' ? 'subject-made-public' : 'subject-made-private';

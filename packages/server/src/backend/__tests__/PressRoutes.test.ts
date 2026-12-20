@@ -41,7 +41,7 @@ function makeRelease(
   }>
 ): Release {
   const releaseId = fields.releaseId ?? "b-1";
-  return Release.of(`/compact/press/feed/${releaseId}`, "/compact/press", {
+  return Release.of(`/compact/executive/organization/press/feed/${releaseId}`, "/compact/executive/organization/press", {
     releaseId,
     kind: fields.kind ?? "notice",
     headline: fields.headline ?? "headline",

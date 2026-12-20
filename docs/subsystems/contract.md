@@ -348,11 +348,29 @@ Two verbs in the new **`work`** category (the house subcommand
 discipline — one dispatch verb per feature, never a verb per
 operation):
 
-- **`job`** — bare = browse (short-id rows, escrow legibility);
-  `post <item> to <destination> for <reward>` (`--bounty` /
-  `--business` / `--expires <h>`); `claim <id>`; `complete [id]`;
-  `abandon [id]`. Ids accept a unique prefix; a bare
+- **`job`** — bare = browse (one row per gig, by its number, escrow
+  legibility); `post <condition> for <reward>` (`--bounty` /
+  `--business` / `--expires <h>`; the reward is the phrase after the
+  **last** `for`, so `watch <place> for 2 hours for 10` binds — #221);
+  `claim <#>`; `complete [#]`; `abandon [#]`. ⭐ **A gig is named by its
+  board's own number** (paths D11): its paper is a kept `gig` document at
+  `<board>/gigs/<n>` (numbered by the one sequencer, re-filed by the
+  contract logic whenever the row changes state; the `contracts` row stays
+  the money record and escrow keys on its id, unchanged). A gig's paper
+  path names it from any board (`job complete <board>/gigs/3` — how a
+  carter turns in at a drop whose board is another). A bare
   `complete`/`abandon` resolves the giver's single active claim here.
+- ⭐ **A board's rules** (paths D12, Q4) — `audience` (a group's path:
+  only its members see the gigs, post or claim; anybody else is told what
+  the board is for — `job-board-members-only`) and `postingFee` (whole
+  zorkmids, paid at posting from the account that funds the gig, through
+  the contract's escrow, to **the board's holder**: the title holder of
+  the place it stands in — a player's primary account, a business's
+  operating account, any other organization's own, opened at the payer's
+  bank on first need; a group, an office or untitled ground cannot be paid
+  and the post is refused, `job-fee-no-payee`). Open and free by default;
+  set on the row, so the pen over the row sets them. The first: the
+  members' board in the guild's members' room.
 - **`job fulfill`** — the capture beat travels with the courier, away from
   any board: it is a `job` subcommand that binds **no** board (it was a
   standalone `fulfill`/`handoff` verb afforded by the wallet until

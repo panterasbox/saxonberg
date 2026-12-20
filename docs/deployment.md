@@ -457,7 +457,7 @@ came back and what it was running, and how each merge reached the world). The
 draft goes to stdout or `--out`, never into the checkout (a file there is a live
 edit the follower would hold). The Office of the Prime Minister's communications
 staff edit it and post with `press post … --kind changelog --as
-/compact/executive`, so it reaches the front page and the press room both. The
+/compact/executive/organization/prime-minister`, so it reaches the front page and the press room both. The
 repository's copy (`docs/releases/<YYYY.WW>.md`) is committed from a worktree,
 where `--remove-needs` also deletes the week's `deploy/needs/*.yaml` raises.
 

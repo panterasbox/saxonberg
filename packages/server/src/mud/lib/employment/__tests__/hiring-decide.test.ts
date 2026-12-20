@@ -38,6 +38,7 @@ import type { AnyActRefusal } from '../../craft/ActPlan';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { CommandApi } from '../../../api/command';
 import { Mml } from '../../../api/mml';
+import { installKeptFake, type KeptFake } from '../../document/__tests__/kept-fake';
 import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -53,8 +54,9 @@ class Room extends ContainerMixin(Place) {
 
 const MARKET = '/test/place/market';
 const SHOP = '/stuff/idea/Business/test-chandlery';
-const OTHER = '/stuff/idea/Business/test-tannery';
-const GUILD = '/stuff/idea/Organization/test-guild';
+// A firm's row is its folder's `organization` row (W5), addressed by the folder (paths W6b, D24).
+const OTHER = '/corpo/test-tannery/organization';
+const GUILD = '/guild/test-guild';
 const EMPLOYER = '/stuff/idea/Organization/test-constabulary';
 const SHOP_HANDS = '/test/ads/shop-hands';
 const MARKET_HANDS = '/test/ads/market-street-hands';
@@ -247,9 +249,12 @@ function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string
   return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
 }
 
+let kept: KeptFake;
+
 beforeEach(() => {
   StuffApi.clearAll();
   installStore();
+  kept = installKeptFake();
   standUp();
   told.length = 0;
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
@@ -290,7 +295,7 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-const rows = (): Doc[] => col('hires');
+const rows = (): Doc[] => kept.rows();
 const refused = (r: { ok: boolean }): AnyActRefusal => {
   expect(r.ok).toBe(false);
   return r as AnyActRefusal;
@@ -308,6 +313,13 @@ const BEA = '/platform/agent/Avatar/bea';
 const FOUNDER = '/platform/agent/Avatar/founder';
 
 describe('two employers on one filing — each sees and decides only its own (D1, D4)', () => {
+  it('⭐ a list spanning two organizations names each row\'s (paths W3c, ruling 4)', async () => {
+    await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
+    await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
+    const both = await as(founder, () => EmploymentApi.applicationsAwaiting());
+    expect(both.map((a) => a.at).sort()).toEqual(['test-guild', 'test-tannery']);
+  });
+
   it('⭐ the list, the application and the decline each hold only the reader\'s job', async () => {
     await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
     const shopList = await as(shopkeeper, () => EmploymentApi.applicationsAwaiting());
@@ -316,6 +328,8 @@ describe('two employers on one filing — each sees and decides only its own (D1
     ]);
     const founderList = await as(founder, () => EmploymentApi.applicationsAwaiting());
     expect(founderList.map((a) => a.jobs)).toEqual([[{ noun: 'hand', organizationLabel: 'the testbed tannery' }]]);
+    // Each row names the organization whose number it is (paths W3c: the list's word when it spans several).
+    expect(founderList.map((a) => [a.organization, a.at])).toEqual([[OTHER, null]]);
 
     // ⚠ The other employer's job is ABSENT from the read, not merely unlisted.
     const read = await as(shopkeeper, () => EmploymentApi.applicationFor('1'));
@@ -359,6 +373,37 @@ describe('two employers on one filing — each sees and decides only its own (D1
     expect(await as(founder, () => EmploymentApi.applicationsAwaiting(OTHER))).toEqual([]);
     const both = await as(shopkeeper, () => EmploymentApi.applicationsAwaiting(OTHER));
     expect(both.map((a) => a.jobs.map((j) => j.organizationLabel))).toEqual([['the testbed tannery']]);
+  });
+
+  it('⭐ paths D7: each house numbers its own — two of one number, the house named with `at`', async () => {
+    other.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
+    await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
+    expect(worded(await as(shopkeeper, () => EmploymentApi.applicationFor('1')))).toBe(
+      // In path order: the firm's `/corpo/…` before the shop's `/stuff/…`.
+      'More than one house you appoint for has an application 1: the testbed tannery and the testbed chandlery. Name one with `at <house>`.',
+    );
+    // A trailing part of the path, or the house's name.
+    const byPath = await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'test-tannery'));
+    expect(byPath.ok && byPath.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    // ⭐ D24: a firm's word is its folder; its row's own trailing part and its whole path answer too.
+    for (const word of ['test-tannery/organization', OTHER]) {
+      const read = await as(shopkeeper, () => EmploymentApi.applicationFor('1', word));
+      expect(read.ok && read.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    }
+    expect(EmploymentApi.findOrganization('test-tannery')?.getIdentityPath()).toBe(OTHER);
+    expect(EmploymentApi.findOrganization('test-tannery/organization')?.getIdentityPath()).toBe(OTHER);
+    expect(EmploymentApi.findOrganization('test-guild')?.getIdentityPath()).toBe(GUILD);
+    const byName = await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'chandlery'));
+    expect(byName.ok && byName.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed chandlery']);
+    expect(worded(await as(shopkeeper, () => EmploymentApi.applicationFor('1', 'bakery')))).toBe(
+      'No house called bakery has an application 1 for you.',
+    );
+    const d = await as(shopkeeper, () => EmploymentApi.decline('1', { at: 'tannery' }));
+    expect(d.ok && d.jobs.map((j) => j.organizationLabel)).toEqual(['the testbed tannery']);
+    expect(rows().map((r) => `${String(r.position)}@${String(r.organization)}:${String(r.state)}`)).toEqual([
+      `runner@${SHOP}:waiting`,
+      `hand@${OTHER}:declined`,
+    ]);
   });
 
   it('`house application` shows the shared answers and the reader\'s own supplements, never another job\'s', async () => {
@@ -634,20 +679,14 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
   });
 
   it('⭐ a member who is signed out is still on it — the record, not a live body', async () => {
-    col('hires').push({
-      _id: 'gone',
+    kept.putHire(GUILD, {
       n: 9,
       ad: GUILD_AD,
       applicant: '/platform/agent/Avatar/gone',
       applicantName: 'Gone',
-      organization: GUILD,
-      position: 'member',
-      state: 'appointed',
       filedAt: 0,
-      decidedAt: 0,
-      endedAt: null,
       answers: [{ ask: 'What would you like to do?', answer: 'the floor', kind: 'any-of' }],
-      supplement: [],
+      seats: [{ position: 'member', state: 'appointed', decidedAt: 0, endedAt: null, supplement: [] }],
     });
     expect(guild.holdersOf('member')).toEqual([]);
     const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));

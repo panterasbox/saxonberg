@@ -14,8 +14,8 @@ description: >-
   names — nothing here is one locality's.
 requires:
   groups:
-    - name: residence
+    - path: /system/residence/groups/residence
       purpose: the residence pack's own body — the holding substrate
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/residence, holder: { group: residence } }
+    - { extent: /system/residence, holder: { group: /system/residence/groups/residence } }

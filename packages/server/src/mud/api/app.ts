@@ -95,6 +95,53 @@ export type SettingWrite =
       };
     };
 
+/**
+ * What {@link AppApi.setAt} answers (paths D13): one of the local refusals — each a reason row worded over
+ * `facts` — or the write, with the words its line says (`said`).
+ */
+export type LocalSettingWrite =
+  | {
+      ok: true;
+      /** The value in force at the place before (a place above it, else the realm's). */
+      before: string;
+      /** The success line's words: *Market Street's sales tax is now 5%…* */
+      said: { place: string; name: string; value: string; realm: string; allows: string };
+    }
+  /** The actor does not hold the seat the clause's dial belongs to (nor carries it while vacant). */
+  | { ok: false; reason: "local-law-not-seated"; facts: { seat: string } }
+  /** The key's law clause declares no `local`: one value for the whole realm. */
+  | { ok: false; reason: "local-law-not-local"; facts: { key: string } }
+  /**
+   * Not this verb's seat: *"The sales tax is set by the Minister of Finance
+   * (Treasury and Credit Act, S.1): `treasury set`."*
+   */
+  | {
+      ok: false;
+      reason: "local-set-by";
+      facts: { name: string; setBy: string; title: string; provision: string; verb: string };
+    }
+  /** No locality at that path or by that name. */
+  | { ok: false; reason: "local-law-no-place"; facts: { place: string } }
+  /** A government of its own covers the place: it sets the value by its own law. */
+  | { ok: false; reason: "local-law-own-enactment"; facts: { place: string; name: string } }
+  /** Outside the clause's range: *"The Compact allows a sales tax between 0% and 15%."* */
+  | { ok: false; reason: "local-law-range"; facts: { thing: string; low: string; high: string } }
+  /** Above the value in force over the place (`tighten-only`). */
+  | { ok: false; reason: "local-law-tighten"; facts: { place: string; thing: string; high: string } };
+
+/** One legal parameter a place sets for itself, worded for `government`'s line. */
+export type LocalLaw = {
+  key: string;
+  /** What its provision calls it — `sales tax`. */
+  name: string;
+  /** The value here, as a sentence says it — `5%`. */
+  value: string;
+  /** The realm's, the same way — `8%`. */
+  realm: string;
+  /** Where it is set — `Market Street`. */
+  place: string;
+};
+
 /** What {@link AppApi.projectLaw} did: the keys it wrote, and how many the law sets. */
 export interface LawProjection {
   projected: string[];
@@ -431,6 +478,41 @@ export class AppApi {
     seat?: string
   ): Promise<SettingWrite> {
     return logic().setSetting(key, value, seat);
+  }
+
+  /**
+   * ⭐ A legal parameter read **at a place** (paths D13): the nearest value
+   * set on the way up from `placePath` — a locality's path, the tree that
+   * decides whose law covers ground — else the realm's. A key whose law
+   * clause declares no `local` reads exactly as {@link setting}. A public
+   * read: the value is public law.
+   */
+  static settingAt(key: string, placePath: string): Promise<string> {
+    return logic().settingAt(key, placePath);
+  }
+
+  /**
+   * Every legal parameter set at or above `placePath` to something other
+   * than the realm's value — `government`'s *Local law here* line.
+   */
+  static localLawAt(placePath: string): Promise<LocalLaw[]> {
+    return logic().localLawAt(placePath);
+  }
+
+  /**
+   * Set a legal parameter's own value at a place AS `seat` (default the
+   * Prime Minister — `config`'s), as {@link setSetting} sets the realm's:
+   * the same gate (the class's), the actor taken from the dispatched
+   * context, never passed. The seat, the place, the ground and the bound
+   * are the write's own checks, never the verb's.
+   */
+  static async setAt(
+    key: string,
+    placePath: string,
+    value: string,
+    seat?: string
+  ): Promise<LocalSettingWrite> {
+    return logic().setAt(key, placePath, value, seat);
   }
 
   /**

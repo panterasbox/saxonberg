@@ -79,6 +79,9 @@ async function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
 function withRows(rows: Record<string, string>): void {
   const current = AppApi.setting.bind(AppApi);
   vi.spyOn(AppApi, "setting").mockImplementation((k: string) => rows[k] ?? current(k));
+  // The sales tax and its share are read at the sale's place (paths W9).
+  const at = AppApi.settingAt.bind(AppApi);
+  vi.spyOn(AppApi, "settingAt").mockImplementation(async (k: string, p: string) => rows[k] ?? at(k, p));
 }
 
 let shop: BusinessEntity;

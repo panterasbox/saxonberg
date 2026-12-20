@@ -40,8 +40,8 @@ const SETTINGS: Record<string, string> = {
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
 
-const PUBLISHER = '/compact/press';
-const FEED = '/compact/press/feed';
+const PUBLISHER = '/compact/executive/organization/press';
+const FEED = '/compact/executive/organization/press/feed';
 
 /** A full release payload with the fixture's overrides applied. */
 function payload(fields: Partial<ReleaseData>): ReleaseData {

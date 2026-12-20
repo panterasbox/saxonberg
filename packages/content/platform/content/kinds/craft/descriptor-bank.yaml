@@ -1,0 +1,4 @@
+title: Descriptor bank
+traits:
+  catalogued: { by: /platform/idea/catalogue/DescriptorBankCatalogue, load: per-path }
+  shipped: { dir: descriptor-banks }

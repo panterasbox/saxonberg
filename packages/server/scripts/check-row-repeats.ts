@@ -500,7 +500,7 @@ export const RAW_READERS: readonly RawReader[] = [
     reader: "packages/server/src/mud/platform/idea/catalogue/CorpoCatalogue.ts",
     classes: ["/platform/idea/corpo/Brand"],
     reads: "all",
-    applies: ["key", "name", "owner", "government", "category", "positioning", "descriptor"],
+    applies: ["name", "owner", "government", "category", "positioning", "descriptor"],
   },
   {
     reader: "packages/server/src/mud/platform/idea/catalogue/GovernmentCatalogue.ts",

@@ -1,0 +1,52 @@
+# A case — one question put to a court about one moderation act, and where
+# it stands (court D1; paths S5). One document per case at
+# <court>/cases/<n>, numbered per court by the one sequencer
+# (`DocumentApi.fileKept`): the Compact's are /compact/court/cases/<n>.
+#
+# Kept by the court logic alone (`filed: kept`). Its readers are the case's
+# own setting, filed with it: private to the court's holder and the accused
+# — a stranger's `cat` is refused. ⭐ Everyone else reads a case ONLY through
+# the court's projection (`court`, `court case`): the accused is named in
+# public only once the case is contested, and a private line is shown to the
+# accused and the jury pool alone.
+#
+# The fields are the court record's (court.md § The case): what it is about
+# (`matter`, `entry` — a moderation entry number; `filedOn` the card key
+# `<matter>:<entry>`, one case per entry), the accused (`respondentKey` —
+# the account key; `respondentPlayerId`, `handle`), who filed (`moderator`,
+# `seat`, `rule`, `filedBy`, `filedAt`), the sentence asked (`proposal`),
+# where it stands (`state`: filed · contested · pleaded · decided · lapsed),
+# the contest (`statement`, `contestedAt`, `poll` — the advisory jury's
+# vote, kept at <case>/jury), the outcome (`verdict`, `closedAt`), the lines
+# the act cited (`evidence`, copied at filing) and the once-each notices
+# (`toldFiled`, `toldOutcome`, `toldModerator`, `toldJury`). Times are
+# moderation-clock ms. A case is never wiped by the nightly reset (it
+# carries no `wipedWithAccounts`).
+title: Case
+traits:
+  filed: kept
+fields:
+  n: { type: number, required: true }
+  matter: { type: string, required: true }
+  entry: { type: number, required: true }
+  filedOn: { type: string, required: true, index: filedOn }
+  respondentKey: { type: string, required: true, index: respondentKey }
+  respondentPlayerId: { type: string }
+  handle: { type: string, required: true }
+  moderator: { type: string, index: moderator }
+  seat: { type: map }
+  rule: { type: number }
+  proposal: { type: map }
+  filedBy: { type: string, required: true }
+  filedAt: { type: number, required: true }
+  state: { type: string, required: true, index: state }
+  statement: { type: string }
+  contestedAt: { type: number }
+  poll: { type: string }
+  verdict: { type: map }
+  closedAt: { type: number }
+  evidence: { type: list, required: true }
+  toldFiled: { type: boolean }
+  toldOutcome: { type: boolean }
+  toldModerator: { type: list }
+  toldJury: { type: list }

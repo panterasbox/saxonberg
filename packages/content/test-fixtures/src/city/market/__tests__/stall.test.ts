@@ -55,6 +55,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installBankingHarness, teardownBankingHarness } from '@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
+import { installKeptFake } from '@saxonberg/server/mud/lib/document/__tests__/kept-fake';
 const STALL_SEED = MarketStalls.STALL_SEED;
 const STALL_BUSINESS_SEED = MarketStalls.STALL_BUSINESS_SEED;
 const MARKET_BUSINESS = '/world/terminus/city/market/business';
@@ -206,6 +207,7 @@ describe('a player shop is a rented market stall', () => {
         )) as never,
     );
     installBankingHarness();
+    installKeptFake(); // renting a stall appoints its keeper — a hire (paths D7)
     installV1QuantityMarshallers();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
     stubSeeds();

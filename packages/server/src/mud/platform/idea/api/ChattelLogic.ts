@@ -101,7 +101,7 @@ const BOUND_REFUSAL = "bound";
 /** Do two owner keys name the same principal? */
 function sameOwner(a: ChattelOwner | null, b: ChattelOwner): boolean {
   if (a === null || a.kind !== b.kind) return false;
-  if (a.kind === "group" || b.kind === "group") return false;
+  if (a.kind === "group" || a.kind === "office" || b.kind === "group" || b.kind === "office") return false;
   return a.templatePath === b.templatePath;
 }
 
@@ -363,7 +363,7 @@ export class ChattelLogic extends ApiLogic {
         : MixinApi.isMadeFrom(input)
           ? input.getMadeFromOwner()
           : null;
-      if (!owner || owner.kind === "group") continue;
+      if (!owner || owner.kind === "group" || owner.kind === "office") continue;
       agreed = agreed.with(owner);
     }
     return agreed.owner();

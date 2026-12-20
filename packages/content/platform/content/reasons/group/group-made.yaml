@@ -1,0 +1,5 @@
+# `group make` (paths D5): a bare name keeps the group at `~/groups/<name>`,
+# a path where the maker holds the pen. The requirements' transcript, verbatim.
+facts:
+  path: text
+says: "You made the group {{ path }}. You hold it."

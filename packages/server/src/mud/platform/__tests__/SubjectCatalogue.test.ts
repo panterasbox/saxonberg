@@ -31,6 +31,7 @@ import type Avatar from '../../lib/character/Avatar';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { MixinApi } from '../../api/mixin';
 import { ForumsLogic } from '../idea/api/ForumsLogic';
 import type Subject from '../../lib/forum/Subject';
 
@@ -42,11 +43,19 @@ function subjectAt(path: string): Promise<Subject | null> {
 }
 
 
-class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {}
+/** A body with a home — `getHomePath` is the workspace's (paths review), so `make` asks it of an author. */
+class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
+  public home: string | null = '';
+  public getHomePath(): string | null {
+    return this.home;
+  }
+}
 
 /** A person whose home is `/home/<key>`. */
 function person(key: string): Avatar & Stuff {
-  return makeStuffAtPath(() => new FakeAvatar(), `/platform/agent/Avatar/${key}`) as unknown as Avatar & Stuff;
+  const avatar = makeStuffAtPath(() => new FakeAvatar(), `/platform/agent/Avatar/${key}`);
+  avatar.home = `/home/${key}`;
+  return avatar as unknown as Avatar & Stuff;
 }
 
 let kit: ForumKit;
@@ -54,6 +63,9 @@ let kit: ForumKit;
 beforeEach(() => {
   StuffApi.clearAll();
   kit = installForumKit();
+  // The kit's actors have no workspace; this suite's people do — a bare name lands in a HOME (W0).
+  const isWorkspace = MixinApi.isWorkspace.bind(MixinApi);
+  vi.spyOn(MixinApi, 'isWorkspace').mockImplementation(((s: Stuff) => s instanceof FakeAvatar || isWorkspace(s)) as never);
   vi.spyOn(ModerationApi, 'hostFilterRefusal').mockReturnValue(null);
 });
 
@@ -72,7 +84,8 @@ describe('SubjectApi.make (D18)', () => {
     expect(answer).toEqual({
       ok: true,
       reason: 'subject-made-home',
-      facts: { path: '/home/wren/stargazers' },
+      // ⭐ Your home's subject as you read it (paths W3's transcript: "You made the subject ~/stargazers.").
+      facts: { path: '~/stargazers' },
       path: '/home/wren/stargazers',
     });
     const made = await subjectAt('/home/wren/stargazers');
@@ -114,6 +127,18 @@ describe('SubjectApi.make (D18)', () => {
       ok: false,
       reason: 'subject-reserved',
       facts: { word: 'close' },
+    });
+  });
+});
+
+describe('SubjectApi.make — a guest has no home (owner, paths review)', () => {
+  it('a bare name is refused in words (the pen under /home/guest-* is AccessRegistry.canAtPath.test\'s)', async () => {
+    const guest = person('guest-1');
+    (guest as unknown as FakeAvatar).home = null;
+    expect(await as(guest, () => SubjectApi.make(guest, 'stargazers'))).toEqual({
+      ok: false,
+      reason: 'subject-no-home',
+      facts: {},
     });
   });
 });

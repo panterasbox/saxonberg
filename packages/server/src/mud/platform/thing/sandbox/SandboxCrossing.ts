@@ -51,6 +51,7 @@ import { MixinApi } from '../../../api/mixin';
 import { TemplatePaths } from '../../../lib/paths';
 import { ChattelApi } from '../../../api/chattel';
 import { SandboxApi } from '../../../api/sandbox';
+import { ParcelApi } from '../../../api/parcel';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type Avatar from '../../../lib/character/Avatar';
@@ -148,20 +149,21 @@ export default class SandboxCrossing extends SandboxCrossingBase {
    */
   public async linkForEnterer(avatar: Avatar): Promise<string> {
     if (this.linkedSandboxPath !== '') return this.linkedSandboxPath;
-    const ownerId = await this.ownerPlayerId();
-    if (ownerId === null) {
+    const ownerHome = await this.ownerHomePath();
+    if (ownerHome === null) {
       // Public booth: no link, no claim — your own circle.
-      return `/home/${avatar.getPlayerId()}`;
+      return avatar.getHomePath() ?? '';
     }
-    this.linkedSandboxPath = `/home/${ownerId}`;
+    this.linkedSandboxPath = ownerHome;
     return this.linkedSandboxPath;
   }
 
   /**
-   * The playerId of this fixture's chattel owner, or `null` when the
-   * fixture is unowned (never stamped — a commons fixture).
+   * The home of this fixture's chattel owner — the circle it links to —
+   * or `null` when the fixture is unowned (never stamped — a commons
+   * fixture) or its owner has no home.
    */
-  public async ownerPlayerId(): Promise<string | null> {
+  public async ownerHomePath(): Promise<string | null> {
     if (!this.getChattelId()) return null;
     const owner = await (this as unknown as Stuff & Chattel)
       .chattelOwner()
@@ -169,7 +171,7 @@ export default class SandboxCrossing extends SandboxCrossingBase {
       () => null
     );
     if (owner?.kind !== 'player') return null;
-    return owner.templatePath.split('/').filter(Boolean).pop() ?? null;
+    return ParcelApi.homePathFor(owner.templatePath);
   }
 
   /**

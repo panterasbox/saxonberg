@@ -1,5 +1,5 @@
 /**
- * JobAbandonController — `job abandon [id]`: walk away (breach) — the escrow reverts, and the issuer remembers.
+ * JobAbandonController — `job abandon [#]`: walk away (the board's own number) (breach) — the escrow reverts, and the issuer remembers.
  */
 
 import type { CommandContext } from "../../../../api/command";
@@ -21,5 +21,5 @@ export default class JobAbandonController extends JobControllerBase {
       context,
       Mml.compose`\nYou strike your name off the gig. The escrow reverts — and the issuer will remember.\n`,
     );
-    }
+  }
 }

@@ -23,9 +23,10 @@ async function ensureAccessRegistry(): Promise<void> {
 }
 
 /**
- * Title `extent` (a fixture path, e.g. `/test/<name>`) to the managed
- * group `groupName` (minted if absent) and make `playerId` a member of
- * it with `role`. Idempotent.
+ * Title `extent` (a fixture path, e.g. `/test/<name>`) to the group kept at
+ * `/test/groups/<groupName>` (filed if absent) and put `playerId` on it.
+ * `owner` (paths D5: the owner role is retired) also gives `playerId` the
+ * pen at the group's own path — title over it. Idempotent.
  */
 export async function grantTestTitle(
   extent: string,
@@ -34,27 +35,18 @@ export async function grantTestTitle(
   role: 'owner' | 'admin' | 'member' = 'member',
 ): Promise<void> {
   await ensureAccessRegistry();
-  await ParcelApi.grant({ extent, holder: { kind: 'group', name: groupName } });
-  const reg = await GroupApi.registry();
-  const provider = reg.managed();
-  const group = await provider.findByName(groupName);
-  if (!group) throw new Error(`grantTestTitle: group '${groupName}' was not minted`);
-  group.addMember(playerId, role);
-  await group.save();
-  if (group._id) provider.fireChange(group._id);
+  const path = `/test/groups/${groupName}`;
+  await ParcelApi.grant({ extent, holder: { kind: 'group', path } });
+  await GroupApi.ensureMemberForTest(path, playerId, role === 'admin' ? 'admin' : 'member');
+  if (role === 'owner') await ParcelApi.grant({ extent: path, holder: { kind: 'player', templatePath: playerId } });
 }
 
 /**
- * Seed `playerId` as a `'wizards'` member. Used by tests that
+ * Seed `playerId` as a member of the wizards group. Used by tests that
  * exercise the wizard (code-trust) axis (eval / reload / source-tree
  * writes / the code-naming-field gate).
  */
 export async function seedWizardMembership(playerId: string): Promise<void> {
   await ensureAccessRegistry();
-  const reg = await GroupApi.registry();
-  const provider = reg.managed();
-  const wizards = await provider.findByName('wizards');
-  if (!wizards) throw new Error('wizards group not seeded');
-  wizards.addMember(playerId, 'member');
-  await wizards.save();
+  await GroupApi.ensureMemberForTest('/platform/groups/wizards', playerId, 'member');
 }

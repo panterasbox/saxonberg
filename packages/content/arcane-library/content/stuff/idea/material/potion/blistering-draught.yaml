@@ -34,7 +34,7 @@ data:
   dose:
     response: graded
     referenceLitres: 0.25
-  descriptorClass: potion
+  descriptorClass: /system/arcana/descriptor-banks/potion
   identifiedName: a blistering draught
   # It announces itself: skin does not need to be told twice.
   selfIdentifying: true

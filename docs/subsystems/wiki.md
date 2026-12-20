@@ -88,6 +88,13 @@ Slugs and aliases share **one name space per namespace**: a name
 resolves to at most one page, and claiming a held name is refused
 *naming the holder* — "taken" tells an author nothing they can act on.
 
+⭐ **A page answers at its path too** (paths D14): `/wiki/<ns>/<slug>`
+is the same page as `<ns>:<slug>` — `WikiPage.parseRef`, the one name
+parser, reads both (and a bare name in `main`), so `wiki`, links and
+`wiki create` take either. `WikiPage.getPath()` is the page's path. An
+old name **redirects**: a read that matched an alias says so in its
+header — `Oak  (main:oak-tree, rev 3 — redirected from 'oak')`.
+
 A subject-bound page and a free-standing one differ in exactly one
 field, `subject`. There is no second kind and no marker mixin:
 documentability is a property of a **template path**, not something a
@@ -248,7 +255,7 @@ Derived from identity, never stored:
 
 | level | who |
 |---|---|
-| 3 | may mutate the `/wiki` **root** zone (its `'owner'` role — the `wiki-editors` moderators) |
+| 3 | may mutate the `/wiki` **root** zone (whoever holds the pen at `/platform/groups/wiki-editors` — the moderators; paths D5 retired the `'owner'` role) |
 | 2 | may mutate the namespace zone (its `'owner'` role) |
 | 1 | may edit in the namespace — **or is simply a player** |
 | 0 | a guest, and an unresolved principal |
@@ -609,11 +616,25 @@ by the shipped `Zone.lookupField` inheritance walk:
 so a page tightens and never loosens. Narrowing a namespace is **one
 seed field**, no code.
 
-Ownership is a `parcels` row over `/wiki`, held by **one** managed
-group, `wiki-editors`; moderators are its `'owner'`-role members. A
+Ownership is a `parcels` row over `/wiki`, held by **one** group, kept
+at `/platform/groups/wiki-editors` (a group's ref is its path — paths D5);
+its members are the editors and its moderators are whoever holds the pen
+at the group's own path (there is no owner role). A
 second group would need `GroupApi.isMember` in a controller (which the
 antipatterns table forbids) and would invent a distinction the substrate
 already draws.
+
+⭐ **A guild's handbook is a namespace it holds by title** (paths W10,
+D14). `editors` asks title over the namespace's path by **longest
+prefix**, so a pack that claims `/wiki/<ns>` for a group makes that
+group's members the editors there: the saxonberg pack ships
+`/wiki/moderators-guild` (`protection: editors`) with a claim held by
+the guild's roll `/guild/moderators/members`, and the handbook page
+`moderators-guild:handbook` (moved from `guide:moderators-handbook`; the
+guild's encyclopedia article stays `main:moderators-guild`). A
+non-member is refused naming the group — *Only members of the
+Moderators' Guild may edit moderators-guild:handbook.* — and anyone
+reads. A second guild's handbook is a zone row and a claim.
 
 `snippet` is the one namespace that tightens to `editors`, and the
 reason is **blast radius**: an article is read by whoever opens it, but
@@ -659,6 +680,15 @@ rollback is the wiki-classic bargain; a queue converts a commons into a
 submission process. Revisit only if abuse actually appears.
 
 ---
+
+### The CMS — read-only (paths G8)
+
+The CMS's document tree shows the wiki by path: `/wiki` lists the
+namespaces holding a live page, `/wiki/<ns>` its pages, and a page reads
+as its markdown source **redacted to the reader's ceiling**
+(`WikiApi.listingAt` / `WikiApi.sourceAt`, over the registry). A CMS
+write to a wiki path is refused — the revision log, the summary and the
+edit gate are the `wiki` verb's.
 
 ## Deletion
 

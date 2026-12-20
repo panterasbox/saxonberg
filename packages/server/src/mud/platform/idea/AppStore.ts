@@ -10,18 +10,20 @@
  * published app reaches every phone that exists, because a phone installs
  * from the store at runtime like a real phone would.
  *
- * ⭐ The listing's leaf is the word `apps install <key>` types, and a word
- * means one thing: a second pack listing the same word is refused at
- * install (`words:` on the kind), so the store never holds a collision.
- * The person's own wallet, calendar and forums are not listed, so they are
- * never offered to a device.
+ * ⭐ A listing is named by the shortest unique suffix of its PATH (paths
+ * W4): `apps install clock` while one pack lists a `clock`; with a second,
+ * `apps install ice/apps/clock` (or the whole path), and the bare word is
+ * answered with every path it names. A license is the listing's path, so
+ * two `clock`s are two licenses. The person's own wallet, calendar and
+ * forums are not listed, so they are never offered to a device.
  *
  * A document catalogue: `all()` reads every listing (documents are meant to
- * be read by kind), `byWord(key)` finds one.
+ * be read by kind), {@link AppStore.lookup} names one.
  */
 
 import { DocumentCatalogue } from "../../lib/document/DocumentCatalogue";
 import type { BoundaryRole } from "../../lib/security/BoundaryRole";
+import type { NameAnswer } from "../../api/grammar";
 
 /** How a listing is sold (the Exchange build): free, owned (one payment, kept) or a subscription (a term that renews). */
 export type LicenseKind = "free" | "owned" | "subscription";
@@ -31,8 +33,10 @@ export const LICENSE_KINDS: readonly LicenseKind[] = ["free", "owned", "subscrip
 
 /** One app in the store. */
 export interface StoreApp {
-  /** What `apps install <key>` types — the listing's word. */
+  /** The listing's leaf — its word while no other pack lists the same one. */
   key: string;
+  /** The listing document's path — its identity, and the license it sells. */
+  listing: string;
   /** The `App` row a line installs. */
   path: string;
   /** The price, in whole zorkmids (`z`) of the compact currency; 0 when free. */
@@ -45,8 +49,8 @@ export interface StoreApp {
   publisher: string;
 }
 
-/** What the store answers for a key. */
-export type StoreLookup = { found: StoreApp } | { missing: true };
+/** What the store answers for a typed name: one listing, none, or a tie (`titles`: the paths a word names). */
+export type StoreLookup = NameAnswer<StoreApp>;
 
 export default class AppStore extends DocumentCatalogue<StoreApp> {
   /** A register everyone reads. */
@@ -72,17 +76,23 @@ export default class AppStore extends DocumentCatalogue<StoreApp> {
     if (license === "subscription" && !(termDays > 0)) throw new Error(`app listing '${path}': a subscription names its term ('termDays' > 0)`);
     const publisher = typeof data.publisher === "string" ? data.publisher.trim() : "";
     if (price > 0 && !publisher.startsWith("/")) throw new Error(`app listing '${path}': a priced listing names its publisher — a Business row's path`);
-    return { key, path: app, price, license, termDays: license === "subscription" ? termDays : 0, publisher };
+    return { key, listing: path, path: app, price, license, termDays: license === "subscription" ? termDays : 0, publisher };
   }
 
-  /** Every published app, by key order. */
+  /** Every published app, by key order (then path). */
   public async published(): Promise<StoreApp[]> {
-    return (await this.all()).sort((a, b) => a.key.localeCompare(b.key));
+    return (await this.all()).sort((a, b) => a.key.localeCompare(b.key) || a.listing.localeCompare(b.listing));
   }
 
-  /** The published app keyed `key`, or nothing. */
-  public async lookup(key: string): Promise<StoreLookup> {
-    const found = await this.byWord(key.trim().toLowerCase());
-    return found[0] ? { found: found[0].value } : { missing: true };
+  /**
+   * The listing a typed name names — its word, more of its path, or the
+   * whole path ({@link DocumentCatalogue.pathNamed}) — or nothing, or every
+   * path a shared word names.
+   */
+  public async lookup(typed: string): Promise<StoreLookup> {
+    const named = await this.pathNamed(typed);
+    if (named.kind === "one") return { kind: "one", one: named.one.value };
+    if (named.kind === "tie") return { kind: "tie", tie: named.tie.map((t) => t.value), titles: named.titles };
+    return named;
   }
 }

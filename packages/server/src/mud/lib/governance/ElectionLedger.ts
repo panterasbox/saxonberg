@@ -53,7 +53,7 @@ export interface WithdrewEvent {
 /** The closing count's vote was opened (the first `close` or `keep` of a round of nominations). */
 export interface ClosingOpenedEvent {
   kind: 'closing-opened';
-  vote: number;
+  vote: string;
   atS: number;
 }
 
@@ -80,7 +80,7 @@ export interface ClosedEvent {
 /** The vote (or a runoff among the tied) opened, among `candidates`, until `closesAtS`. */
 export interface VoteOpenedEvent {
   kind: 'vote-opened' | 'runoff-opened';
-  vote: number;
+  vote: string;
   atS: number;
   closesAtS: number;
   /** The candidates' identity paths, in the vote's answer order (answer 1 first). */
@@ -90,7 +90,7 @@ export interface VoteOpenedEvent {
 /** The ranked count at a vote's close: a winner, or the tied — or neither, when nobody voted. */
 export interface CountedEvent {
   kind: 'counted';
-  vote: number;
+  vote: string;
   atS: number;
   winner: string | null;
   tied: string[];
@@ -114,7 +114,7 @@ export interface SeatedEvent {
   subject: string;
   atS: number;
   /** The vote that decided it. */
-  vote: number;
+  vote: string;
 }
 
 /** The Clerk of the Courts attested the election. */
@@ -160,13 +160,13 @@ export type ElectionPhase =
       kind: 'nominations';
       candidates: Candidate[];
       /** The closing count's vote this round of nominations, and an undecided crossing of it; null before anyone takes a position. */
-      closing: { vote: number; crossing: { crossedAtS: number; deadlineS: number } | null } | null;
+      closing: { vote: string; crossing: { crossedAtS: number; deadlineS: number } | null } | null;
       /** How nominations last opened again, or null for the first round. */
       reopened: ReopenedEvent | null;
     }
   | {
       kind: 'voting';
-      vote: number;
+      vote: string;
       runoff: boolean;
       /** When nominations closed. */
       closedAtS: number;
@@ -177,7 +177,7 @@ export type ElectionPhase =
       kind: 'seated';
       subject: string;
       atS: number;
-      vote: number;
+      vote: string;
       attested: AttestedEvent | null;
       candidates: Candidate[];
     };
@@ -185,7 +185,7 @@ export type ElectionPhase =
 /** What the clock asks of the logic beyond appending events: open the vote, or count it. */
 export type ElectionAction =
   | { kind: 'open-vote'; atS: number; candidates: string[] }
-  | { kind: 'count'; vote: number; atS: number };
+  | { kind: 'count'; vote: string; atS: number };
 
 /** What the clock has made due: events to append in time order, an action, and the next moment anything falls due. */
 export interface ElectionDue {
@@ -373,7 +373,7 @@ export class ElectionLedger {
   /* ─────────────────────────── the record ─────────────────────────── */
 
   /** The closing vote this round of nominations (null before anyone takes a position). */
-  public closingVote(): number | null {
+  public closingVote(): string | null {
     const opened = [...this.roundEvents()].reverse().find((e): e is ClosingOpenedEvent => e.kind === 'closing-opened');
     return opened?.vote ?? null;
   }
@@ -384,7 +384,7 @@ export class ElectionLedger {
   }
 
   /** The vote opened as `vote`, with its candidates in answer order. */
-  public opening(vote: number): VoteOpenedEvent | null {
+  public opening(vote: string): VoteOpenedEvent | null {
     return (
       this.record.events.find(
         (e): e is VoteOpenedEvent => (e.kind === 'vote-opened' || e.kind === 'runoff-opened') && e.vote === vote,

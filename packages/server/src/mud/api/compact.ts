@@ -13,7 +13,7 @@
  * read from `ParcelApi.ownerOf`, never a stored kind: all committees
  * are groups structurally, not all groups are committees, and a
  * player-held subdivision has none. Membership management is the
- * existing `group` verb suite (a committee IS a managed Group);
+ * existing `group` verb suite (a committee IS a group at a path);
  * authority is exactly title (the access substrate, unchanged).
  * Committee chat channels ride the existing Subject binding
  * (a subject at `/compact/committees/<name>`) — the audience walk resolves through
@@ -32,6 +32,7 @@ import type {
   OfficeAssignResult,
   OfficeVacateResult,
   Office,
+  BodyOfficeRoster,
 } from "../lib/governance/Office";
 import { StuffApi } from "./stuff";
 import { ExecutionContextApi } from "./execution-context";
@@ -44,7 +45,7 @@ import { SecurityApi } from "./security";
 import { AccessApi } from "./access";
 import type { Refusal } from "../lib/errors";
 
-export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult, OfficeVacateResult };
+export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult, OfficeVacateResult, BodyOfficeRoster };
 
 /**
  * A committee resolved from title: the administering body. A **group**
@@ -56,9 +57,9 @@ export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult, OfficeVac
 export type CommitteeView =
   | {
       kind: "group";
-      /** The managed group's name (or its ref id when unnamed). */
+      /** The group's name — its path's leaf. */
       name: string;
-      /** The committee group's ref — the chat/audience join. */
+      /** The committee group's ref — its path (paths D5), the chat/audience join. */
       groupRef: GroupRef;
       /** The covering parcel's extent (`''` for the state default). */
       subdivisionPath: string;
@@ -134,6 +135,11 @@ export class CompactApi {
   // `OfficeVacateController`). Subject-taking predicates accept
   // `Stuff | null` and fail closed; the appointer is never a parameter
   // (the Compact reads the acting character from context).
+  //
+  // ⭐ An office is named by a REFERENCE (paths D10): its row's path
+  // (`/guild/moderators/offices/clerk`), or a key, which names the
+  // Compact's (`archivist` → `/compact/offices/archivist`). Results name
+  // it by path.
 
   /**
    * Who holds an office — `seated` (its holder), `vacant` (with the office
@@ -142,23 +148,23 @@ export class CompactApi {
    * certifies a holder. Public read.
    */
   public static async officeHolderOf(
-    officeKey: string
+    officeRef: string
   ): Promise<OfficeHolderResult> {
-    return logic().officeHolderOf(officeKey);
+    return logic().officeHolderOf(officeRef);
   }
 
   /**
-   * May `subject` (an Avatar) exercise `officeKey`? Its holder may; while
-   * the seat is vacant, whoever may exercise the office that seats it (a
-   * vacant executive seat's duties are the Prime Minister's); a vacant
-   * elected seat's, nobody. Public read; non-Avatar / null subjects fail
-   * closed.
+   * May `subject` (an Avatar) exercise the office? Its holder may; while
+   * the seat is vacant, whoever may exercise what seats it within its body
+   * (a vacant executive seat's duties are the Prime Minister's — under
+   * /compact alone); a vacant elected seat's, nobody. Public read;
+   * non-Avatar / null subjects fail closed.
    */
   public static async holdsOffice(
     subject: Stuff | null,
-    officeKey: string
+    officeRef: string
   ): Promise<boolean> {
-    return logic().holdsOffice(subject, officeKey);
+    return logic().holdsOffice(subject, officeRef);
   }
 
   /**
@@ -213,8 +219,8 @@ export class CompactApi {
   }
 
   /**
-   * Every office `subject` is seated in (not the vacant seats whose duties
-   * fall to it). Public read.
+   * Every office `subject` is seated in, by path, under every body (not the
+   * vacant seats whose duties fall to it). Public read.
    */
   public static async officesOf(subject: Stuff | null): Promise<string[]> {
     return logic().officesOf(subject);
@@ -231,26 +237,34 @@ export class CompactApi {
   }
 
   /**
-   * ⭐ The office keyed `officeKey` — its row (archive D50: offices are rows
-   * that cite law, at `/compact/offices/<key>`), or null when no row has the
-   * key. Publicly readable.
+   * ⭐ The office a reference names — its row (archive D50: offices are
+   * rows that cite law, at `<body>/offices/<key>`), or null when no row is
+   * there. Publicly readable.
    */
-  public static async office(officeKey: string): Promise<Office | null> {
-    return logic().office(officeKey);
-  }
-
-  /** Every office, in the roster's order (elected seats first, the Prime Minister leading). */
-  public static async offices(): Promise<Office[]> {
-    return logic().offices();
+  public static async office(officeRef: string): Promise<Office | null> {
+    return logic().office(officeRef);
   }
 
   /**
-   * The public transparency roster — every office with its branch,
-   * origin, and current holder, or vacant with the office carrying its
-   * duties. Publicly readable (Art. VII).
+   * Every office under a body (paths D10), in the roster's order (elected
+   * seats first, the Prime Minister leading). `inBody` is what `--in` typed
+   * — a body's or the Compact's name or path; absent, the Compact's.
+   * Refuses (throws the floor's `floor-no-such-body` / `floor-body-ambiguous`)
+   * a word that names no body or several.
    */
-  public static async officeRoster(): Promise<OfficeRosterRow[]> {
-    return logic().officeRoster();
+  public static async offices(inBody?: string): Promise<Office[]> {
+    return logic().offices(inBody);
+  }
+
+  /**
+   * The public transparency roster of a body (paths D10) — the seats its
+   * houses keep, then every office at its `offices/` folder with its branch,
+   * origin, who seats it, and current holder, or vacant with the office
+   * carrying its duties. `inBody` as {@link offices}; absent, the Compact.
+   * Publicly readable (Art. VII).
+   */
+  public static async officeRoster(inBody?: string): Promise<BodyOfficeRoster> {
+    return logic().officeRoster(inBody);
   }
 
   /**
@@ -260,8 +274,8 @@ export class CompactApi {
    * *the Speaker of the Capital House (vacant)*; an unknown key is
    * returned as given. Public read.
    */
-  public static async seatWords(officeKey: string): Promise<string> {
-    return logic().seatWords(officeKey);
+  public static async seatWords(officeRef: string): Promise<string> {
+    return logic().seatWords(officeRef);
   }
 
   /**
@@ -277,16 +291,16 @@ export class CompactApi {
   }
 
   /**
-   * ⭐ The public face of whoever holds `officeKey` — the front page's
+   * ⭐ The public face of whoever holds `officeRef` — the front page's
    * masthead (*Bobalu Smallberries, Prime Minister*): the seat holder's
    * character name and the seat's display name. `null` when nobody can be
    * named (an unknown office, or a vacant seat).
    * Public read; nothing in it can carry an email or a handle.
    */
   public static async publicFaceOfOffice(
-    officeKey: string
+    officeRef: string
   ): Promise<CompactPublicFace | null> {
-    return logic().publicFaceOfOffice(officeKey);
+    return logic().publicFaceOfOffice(officeRef);
   }
 
   /**
@@ -305,38 +319,38 @@ export class CompactApi {
   )
   public static async assignOffice(
     playerId: string,
-    officeKey: string
+    officeRef: string
   ): Promise<OfficeAssignResult> {
-    return logic().assignOffice(playerId, officeKey);
+    return logic().assignOffice(playerId, officeRef);
   }
 
   /**
-   * ⭐ Narrow-entry mutation (floor S11, D27): seat a house's elected
-   * Speaker — the winner of its election, counted by the floor. Refused,
-   * as every seating is, for a character that is not its account's Compact
-   * character (`office-needs-compact-character`); a seat that is not
-   * elected is a defect (it has an appointer — `assignOffice`). Announced
-   * on the world-wide bus with the elected-seating row, naming the body
-   * that elected (`electedBy`, *the Capital House*) and the seat by its
-   * title (`seatTitle`, *Speaker* — the body's word). Gated to the floor's
-   * logic: the house elects, nobody appoints. ⭐ `bodyPath` is the body
-   * whose vote it counted: an office whose row names another body
-   * (`electedIn`), or none, is never seated by it — a defect, thrown
-   * (floor audit #1, D213).
+   * ⭐ Narrow-entry act (floor S11, D27; paths D9): a house seats the
+   * winner of its election — every seat is the body's own, kept by its
+   * election's record, which the floor writes once this answers ok. Refused,
+   * as every seating is, by the polity declared over the body's path (under
+   * /compact: a character that is not its account's Compact character,
+   * `office-needs-compact-character`). Announced on the world-wide bus with
+   * the elected-seating row — the one emitter of every office change —
+   * naming the body that elected (`electedBy`, *the Capital House*), the
+   * seat by its title (`seatTitle`, *Speaker* — the body's word) and in full
+   * (`seatName`). Gated to the floor's logic: the house elects, nobody
+   * appoints.
    */
   @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/FloorLogic#FloorLogic"))
   public static async seatElected(
-    officeKey: string,
-    playerId: string,
     bodyPath: string,
+    houseKey: string,
+    playerId: string,
     electedBy: string,
-    seatTitle: string
+    seatTitle: string,
+    seatName: string
   ): Promise<OfficeAssignResult> {
-    return logic().seatElected(officeKey, playerId, bodyPath, electedBy, seatTitle);
+    return logic().seatElected(bodyPath, houseKey, playerId, electedBy, seatTitle, seatName);
   }
 
   /**
-   * TEST-ONLY: seat `playerId` in `officeKey` — the same write
+   * TEST-ONLY: seat `playerId` in `officeRef` — the same write
    * `assignOffice` makes, for the wire harness's `offices:` login option
    * (wizard-axis D13). It exists because `office assign` binds its target
    * through the `online` scope, which cannot resolve a second session yet
@@ -347,9 +361,9 @@ export class CompactApi {
   )
   public static async assignOfficeForTest(
     playerId: string,
-    officeKey: string
+    officeRef: string
   ): Promise<OfficeAssignResult> {
-    return logic().assignOfficeForTest(playerId, officeKey);
+    return logic().assignOfficeForTest(playerId, officeRef);
   }
 
   /**
@@ -362,8 +376,8 @@ export class CompactApi {
   @CallSecurity(
     SecurityPolicies.FromModule("/platform/idea/cmd/governance/OfficeVacateController")
   )
-  public static async vacateOffice(officeKey: string): Promise<OfficeVacateResult> {
-    return logic().vacateOffice(officeKey);
+  public static async vacateOffice(officeRef: string): Promise<OfficeVacateResult> {
+    return logic().vacateOffice(officeRef);
   }
 
   /**
@@ -373,8 +387,8 @@ export class CompactApi {
    * {@link assignOfficeForTest}.
    */
   @TestOnly("Vacate a seat with `office vacate <office>` as the appointing office's holder.")
-  public static async vacateOfficeForTest(officeKey: string): Promise<boolean> {
-    return logic().vacateOfficeForTest(officeKey);
+  public static async vacateOfficeForTest(officeRef: string): Promise<boolean> {
+    return logic().vacateOfficeForTest(officeRef);
   }
 
   /**

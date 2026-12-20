@@ -56,4 +56,4 @@ the **public log** (`conduct log`) — what was done and under which rule, never
 - `court contest --entry <#> <your statement>` — contest a hold on you in the court; `court` shows the docket.
 - `conduct mine` — your own record.
 
-Interested in the work? Read [[guide:moderators-handbook|the Moderators' Handbook]], then apply to the guild.
+Interested in the work? Read [[moderators-guild:handbook|the Moderators' Handbook]], then apply to the guild.

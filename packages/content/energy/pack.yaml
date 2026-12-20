@@ -15,8 +15,8 @@ description: >-
   alone belongs to Terminus. Electric now, gas later.
 requires:
   groups:
-    - name: energy
+    - path: /system/energy/groups/energy
       purpose: the energy pack's own body — the grid's works
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/energy, holder: { group: energy } }
+    - { extent: /system/energy, holder: { group: /system/energy/groups/energy } }

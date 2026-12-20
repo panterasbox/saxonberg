@@ -43,7 +43,7 @@ const stockHouse = (key: 'capital' | 'labor' | 'consumer', counts: string) => ({
   short: `${key[0]!.toUpperCase()}${key.slice(1)}`,
   roll: { kind: 'stock' as const, stock: key },
   counts,
-  seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
+  seat: { title: 'Speaker', name: null, office: `speaker-${key}-house` },
 });
 
 const COMPACT = new Body('/compact/legislature', {
@@ -103,7 +103,7 @@ function rigLaw(): void {
 
 /** A bill on the floor: version 1 seconded with these methods (or none), its vote 9. */
 function billOf(methods?: Record<string, StampedMethod>, more: BillRecord['events'] = []): BillRecord {
-  const second: SecondedEvent = { kind: 'seconded', version: 1, by: who('ash'), atS: 0, vote: 9, ...(methods ? { methods } : {}) };
+  const second: SecondedEvent = { kind: 'seconded', version: 1, by: who('ash'), atS: 0, vote: '/v/9', ...(methods ? { methods } : {}) };
   return {
     n: 12,
     title: 'Tune the meter',
@@ -270,12 +270,12 @@ describe('recuse and delegate — the acts (D38, D40)', () => {
   it('⭐ `bill delegate juno labor` files the record and names the delegate; an unknown name is refused', async () => {
     rigActs(billOf(METHODS));
     vi.spyOn(proto() as never, 'delegationRecord' as never).mockImplementation((async () => null) as never);
-    const file = vi.spyOn(DocumentApi, 'fileInBody').mockResolvedValue('/compact/legislature/delegations/1');
+    const file = vi.spyOn(DocumentApi, 'fileKept').mockResolvedValue({ path: '/compact/legislature/delegations/1', n: 1 });
     const answer = await logic().delegate('juno', ['labor']);
     expect(answer).toEqual({ ok: true, reason: 'floor-delegated', facts: { houses: 'Labor House', name: 'juno' } });
     expect(file).toHaveBeenCalledWith(
-      '/compact/legislature',
       'delegation',
+      '/compact/legislature',
       { n: 1, wipedWithAccounts: true, events: [{ kind: 'delegated', from: 'account:wren', to: 'account:juno', house: 'labor', atS: WEEK }] },
       { n: 1 },
     );
@@ -306,7 +306,7 @@ describe('recuse and delegate — the acts (D38, D40)', () => {
     };
     vi.spyOn(proto() as never, 'delegationRecord' as never).mockImplementation((async () => record) as never);
     vi.spyOn(proto() as never, 'delegationsOf' as never).mockImplementation((async () => new Delegations(record.events as DelegationEvent[])) as never);
-    const file = vi.spyOn(DocumentApi, 'fileInBody').mockResolvedValue('/compact/legislature/delegations/1');
+    const file = vi.spyOn(DocumentApi, 'fileKept').mockResolvedValue({ path: '/compact/legislature/delegations/1', n: 1 });
     expect(await logic().undelegate([])).toEqual({ ok: true, houses: ['Labor House', 'Consumer House'] });
     expect(file.mock.calls[0]![2]).toEqual({
       ...record,

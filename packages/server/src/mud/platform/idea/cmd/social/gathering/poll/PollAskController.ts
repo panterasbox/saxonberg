@@ -14,10 +14,13 @@ import { CommandController } from '../../../../../../lib/command/CommandControll
 interface PollAskModel extends CommandModel {
   question?: string;
   answers?: string;
+  in?: string;
 }
 
 export default class PollAskController extends CommandController<PollAskModel> {
   async execute(model: PollAskModel, context: CommandContext): Promise<void> {
+    // A poll is asked under the show (paths D8): `--in` names nothing to ask under.
+    if (model.in !== undefined) return this.refuse(context, new Refusal('poll-asked-under-show', {}));
     const asked = await VoteApi.ask(model.question ?? '', model.answers ?? '');
     if (asked instanceof Refusal) return this.refuse(context, asked);
     return this.sayRows(context, [

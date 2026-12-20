@@ -1,0 +1,6 @@
+# `group add` naming someone who is not a player (paths requirements § Who
+# carries it: NPCs are never members who vote; worded by the build, G10).
+topic: shell.error
+facts:
+  person: text
+says: "Only players are put on a group — {{ person }} is not one."

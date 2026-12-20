@@ -33,7 +33,7 @@ import YAML from 'yaml';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { Appearance } from '../Appearance';
-import { DescriptorBank } from '../DescriptorBank';
+import { MagicApi } from '../../../api/magic';
 import { IdentifiableMixin } from '../Identifiable';
 import { VisibleMixin } from '../../description/Visible';
 import { DetailedMixin } from '../../description/Detailed';
@@ -62,35 +62,25 @@ const AUTHORED_LONG =
 
 let seq = 0;
 
-/** Warm the real authored banks — the sync read path production uses. */
+/** Where arcana's banks install (`<root>/descriptor-banks/<class>`). */
+const BANK_ROOT = '/system/arcana/descriptor-banks';
+const WAND = `${BANK_ROOT}/wand`;
+
+/** Keep the real authored banks resident — what citing one by path does in production. */
 function installBanks(): void {
-  const banks = readdirSync(BANKS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => {
-      const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as Record<
-        string,
-        unknown
-      >;
-      const bank = new DescriptorBank();
-      bank.key = f.replace(/\.yaml$/, '');
-      bank.primary = (doc.primary as string[]) ?? [];
-      bank.secondary = (doc.secondary as string[]) ?? [];
-      bank.primaryAxis = (doc.primaryAxis as string) ?? '';
-      bank.secondaryAxis = (doc.secondaryAxis as string) ?? '';
-      bank.unidentifiedLong = ((doc.unidentifiedLong as string) ?? '').trim();
-      bank.unidentifiedDetails =
-        (doc.unidentifiedDetails as Record<string, string>) ?? {};
-      return bank;
-    });
-  DescriptorBank.primeCache(banks);
+  for (const f of readdirSync(BANKS_DIR).filter((n) => n.endsWith('.yaml'))) {
+    const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as Record<string, unknown>;
+    const path = `${BANK_ROOT}/${f.replace(/\.yaml$/, '')}`;
+    MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
+  }
 }
 
-function makeWand(descriptorClass = 'wand'): Wand {
+function makeWand(descriptorClass = WAND): Wand {
   const w = makeStuffAtPath(() => new Wand(), `/obj/test/wand-${seq++}`);
   w.setShortDescription('a wand');
   w.setLongDescription(AUTHORED_LONG);
   w.setIdentifiedName('a wand of firebolt');
-  w.setDescriptorClass(descriptorClass);
+  void w.setDescriptorClass(descriptorClass);
   return w;
 }
 
@@ -108,13 +98,11 @@ describe('the unidentified long description', () => {
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 100000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 
@@ -156,7 +144,7 @@ describe('the unidentified long description', () => {
     // schedule, so it would appear months after the prose was written.
     // Same `articleFor` the derived name uses; they cannot disagree.
     const viewer = makeStuff(() => new Viewer());
-    const bank = DescriptorBank.cached('wand')!;
+    const bank = MagicApi.descriptorBanks().need(WAND);
     const wand = makeWand();
 
     bank.primary = ['opal'];
@@ -203,7 +191,7 @@ describe('the unidentified long description', () => {
     // than a replacement: an item whose bank authors nothing keeps
     // exactly the description it had before any of this existed.
     const viewer = makeStuff(() => new Viewer());
-    const bank = DescriptorBank.cached('wand')!;
+    const bank = MagicApi.descriptorBanks().need(WAND);
     bank.unidentifiedLong = '';
     const wand = makeWand();
     expect(longFor(viewer as unknown as Stuff, wand)).toBe(AUTHORED_LONG);
@@ -251,14 +239,14 @@ describe('the unidentified detail tree', () => {
     DetailedMixin(VisibleMixin(ContainableMixin(Idea))),
   ) {}
 
-  function makeDetailed(descriptorClass = 'wand'): DetailedWand {
+  function makeDetailed(descriptorClass = WAND): DetailedWand {
     const w = makeStuffAtPath(
       () => new DetailedWand(),
       `/obj/test/dwand-${seq++}`,
     );
     w.setShortDescription('a wand');
     w.setIdentifiedName('a wand of firebolt');
-    w.setDescriptorClass(descriptorClass);
+    void w.setDescriptorClass(descriptorClass);
     w.setDetail(['sigil', 'glyph'], 'The firebolt glyph, cut deep.');
     w.setDetail(['grip'], 'Ash worn smooth, and warm even now.');
     return w;
@@ -268,12 +256,10 @@ describe('the unidentified detail tree', () => {
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 100000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 
@@ -311,7 +297,7 @@ describe('the unidentified detail tree', () => {
     // An item with no examinable parts is an ordinary item. Falling
     // through to the authored tree here would re-open the whole leak.
     const viewer = makeStuff(() => new Viewer()) as unknown as Stuff;
-    const bank = DescriptorBank.cached('wand')!;
+    const bank = MagicApi.descriptorBanks().need(WAND);
     bank.unidentifiedDetails = {};
     const wand = makeDetailed();
     expect(wand.getDetailIds(undefined, viewer)).toEqual([]);
@@ -366,12 +352,10 @@ describe('the detail-key augmenter', () => {
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 100000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 
@@ -379,7 +363,7 @@ describe('the detail-key augmenter', () => {
     const s = makeStuffAtPath(() => new Scroll(), `/obj/test/scroll-${seq++}`);
     s.setShortDescription('a scroll');
     s.setIdentifiedName('a scroll of remove curse');
-    s.setDescriptorClass('scroll');
+    void s.setDescriptorClass(`${BANK_ROOT}/scroll`);
     // The collision: the class prose contains the word "hand", and the
     // ITEM has a detail keyed `hand`.
     s.setDetail(['hand'], 'A clean liturgical hand.');

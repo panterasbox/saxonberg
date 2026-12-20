@@ -1,5 +1,5 @@
 /**
- * JobPostController — `job post <what has to be true> for <reward>` [--bounty] [--business] [--from] [--expires]: post a gig, reward escrowed. The condition phrase is parsed here against the closed template vocabulary.
+ * JobPostController — `job post <what has to be true> for <reward>` [--bounty] [--business] [--from] [--expires]: post a gig, reward escrowed, numbered on its board (paths D11). The condition phrase is parsed here against the closed template vocabulary; ⭐ the reward is the phrase after the LAST `for` (#221 — `watch … for 2 hours for 10`).
  */
 
 import type { CommandContext } from "../../../../api/command";
@@ -10,7 +10,6 @@ import { ContractApi } from "../../../../api/contract";
 import { BankingApi } from "../../../../api/banking";
 import type { ConditionData } from "../../../../lib/employment/Condition";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
-import { SHORT_ID_LEN } from "./JobControllerBase";
 import { JobControllerBase, type JobModel } from "./JobControllerBase";
 
 /**
@@ -39,15 +38,16 @@ const UNIT_WORDS: Record<string, "L" | "kg" | "count"> = {
 
 export default class JobPostController extends JobControllerBase {
   async execute(model: JobModel, context: CommandContext): Promise<void> {
-    const board = this.boardOf(model.board, context);
+    const board = await this.usableBoardOf(model.board, context);
     if (!board) return;
-    const parsed = await this.parseCondition(model.condition ?? "", context);
+    const phrase = this.lastFor(String(model.condition ?? ""), String(model.reward ?? ""));
+    const parsed = await this.parseCondition(phrase.condition, context);
     if ("error" in parsed) {
       return this.fail(context, parsed.error, parsed.reason);
     }
     const { itemRef, destinationPath, template, count } = parsed;
     const gameHours = parsed.gameHours;
-    const reward = Number(model.reward);
+    const reward = Number(phrase.reward);
 
     // Where the work STARTS. Omitted ⇒ ContractApi derives it from the
     // poster's own environment, which is right for an NPC posting from
@@ -77,15 +77,35 @@ export default class JobPostController extends JobControllerBase {
     if (!result.ok) {
       return this.fail(context, `The posting is refused: ${result.reason}.`, "contract-refused");
     }
-    const short = result.contractId.slice(0, SHORT_ID_LEN);
-    const escrowNote = model.bounty
-      ? " The reward is already held in escrow."
-      : " The reward locks into escrow when it's claimed.";
+    // ⭐ The requirements' line (paths W8): the gig by its board's own
+    // number. An exclusive gig's reward is held when it is claimed (escrow
+    // unchanged), and the line says so rather than claim it is held now.
+    const fee = board.getPostingFee();
+    const held = model.bounty ? "held in escrow" : "held in escrow once it is claimed";
+    const took = fee.minor > 0 ? ` The board took its posting fee, ${fee.render()}.` : "";
     this.send(
       context,
-      Mml.compose`\nYou pin the job to the board — [${short}], ${BankingApi.money(reward).render()} on completion.${escrowNote}\n`,
+      Mml.compose`\nPosted gig ${String(result.n)} on ${Mml.thing(board)}: ${phrase.condition.trim()}, for ${BankingApi.money(reward).render()} (${held}).${took}\n`,
     );
-    }
+  }
+
+  /**
+   * ⭐ #221 — **the reward is the phrase after the LAST `for`.** The view
+   * stops the condition at the first `for` (the binder's rule for a
+   * phrase), so `watch the hall for 2 hours for 10` arrives as the
+   * condition `watch the hall` and the reward `2 hours for 10`; every
+   * `for` but the last belongs to the condition (`watch <place> for <n>
+   * hours`), and goes back to it.
+   */
+  private lastFor(condition: string, reward: string): { condition: string; reward: string } {
+    const words = reward.trim().split(/\s+/).filter(Boolean);
+    const at = words.map((w) => w.toLowerCase()).lastIndexOf("for");
+    if (at < 0) return { condition, reward: words.join(" ") };
+    return {
+      condition: `${condition} for ${words.slice(0, at).join(" ")}`,
+      reward: words.slice(at + 1).join(" "),
+    };
+  }
 
   /**
    * Parse the condition PHRASE into an engine-verifiable condition.

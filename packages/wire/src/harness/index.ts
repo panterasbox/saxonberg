@@ -34,6 +34,7 @@ export { declareFile } from './registry';
 export type { FileRecord } from './registry';
 export {
   installedPacks,
+  serverLog,
   storageSnapshot,
   collectionStats,
   storedRows,

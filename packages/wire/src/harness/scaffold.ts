@@ -31,9 +31,9 @@ import { Session, uniqueHandle, type SessionOptions } from "./session";
 export const TESTBED = "/world/testbed";
 /** The second extent — the one title a drive may take; the purge hands it back. */
 export const ANNEX = "/world/testbed/annex";
-/** The Locality rows that claim the two addresses. */
-export const TESTBED_LOCALITY = "/stuff/idea/Locality/testbed";
-export const ANNEX_LOCALITY = "/stuff/idea/Locality/testbed-annex";
+/** The Locality rows that claim the two addresses — each at its address under `/address` (paths W11). */
+export const TESTBED_LOCALITY = "/address/testbed";
+export const ANNEX_LOCALITY = "/address/testbed/annex";
 /** The addresses those Localities claim. */
 export const TESTBED_ADDRESS = "testbed";
 export const ANNEX_ADDRESS = "testbed/annex";

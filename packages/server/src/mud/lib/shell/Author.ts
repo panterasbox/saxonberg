@@ -109,6 +109,13 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/author/typecheck.yaml',
         'platform/cmd/author/destruct.yaml',
         'platform/cmd/author/eval.yaml',
+        // ⭐ `script <body>` and `do <name>` — running code you wrote, typed
+        // or saved under your home's `scripts/` (paths review, 2026-12-18:
+        // moved off `Avatar`; every Avatar composes this mixin, so the same
+        // bodies have them). `do` was `make` under crafting; it never made
+        // anything.
+        'platform/cmd/shell/script.yaml',
+        'platform/cmd/shell/do.yaml',
         // ⭐ `force <who> <command>` (call-security pass): drive a body you
         // KEEP (title over its row), or ask a player — the compulsion gate
         // decides, as it does for any code that drives a body.
@@ -151,7 +158,7 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // install --dry-run / sync / diff / resolve / pin`. Afforded on the
         // operator command surface like the rest of this suite, but
         // *authorized* on title: `pack.yaml` carries
-        // `requiresPackInstaller` (holding /compact/executive — the PM and
+        // `requiresPackInstaller` (holding /compact/executive/organization/prime-minister — the PM and
         // her staff, never wizardness), so an author who is not on the
         // executive sees the verb but can't run it.
         'platform/cmd/author/pack.yaml',

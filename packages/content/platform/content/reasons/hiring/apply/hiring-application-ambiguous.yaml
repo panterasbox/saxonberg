@@ -1,0 +1,8 @@
+# `house application <#>` / `house decline <#>` when more than one house you
+# appoint for keeps an application of that number (paths D7: the number is
+# the organization's). Worded by the build (G10), on the `--in` tie's shape.
+facts:
+  n: text
+  houses: text
+says: "More than one house you appoint for has an application {{ n }}: {{ houses }}. Name one with `at &lt;house&gt;`."
+topic: shell.error

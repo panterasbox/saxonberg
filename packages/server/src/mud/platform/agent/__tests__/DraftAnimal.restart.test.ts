@@ -97,7 +97,7 @@ beforeEach(() => {
     delete: vi.fn(),
   }) as unknown as PersistenceManager);
   vi.spyOn(StuffApi, 'clone').mockImplementation(((path: string) => mockClone(path)) as unknown as typeof StuffApi.clone);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'draft-test' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/draft-test' });
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
   const body = makeBody({ hands: false, mass: 400, stature: 1.4 });
   species = body.me.getSpecies()!;

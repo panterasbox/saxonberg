@@ -17,6 +17,7 @@ import { EmploymentApi } from '../../../api/employment';
 import type { Position } from '../../../lib/employment/Position';
 import { EXITED_STATUSES } from '../../../lib/employment/Employment';
 import { ParcelApi } from '../../../api/parcel';
+import { TemplatePathPrefixes } from '../../../lib/paths';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -107,7 +108,7 @@ const WEEK = 7 * DAY;
 
 /** The fallbacks when a setting is unseeded or unreadable (the shipped values). */
 const FALLBACK = {
-  realmOrganization: '/compact/constabulary',
+  realmOrganization: '/compact/executive/organization/constabulary',
   conductPath: '/compact/conduct/current',
   holdBackstop: 14 * DAY,
   sentenceOver: DAY,
@@ -1622,7 +1623,7 @@ async function refreshSubject(subjectKey: string | null): Promise<void> {
 
 /** The node of a member's home — `place:/home/<playerId>` (D19: a home's key is its member's character id). */
 function homeNode(homeKey: string): ModerationNode {
-  return new ModerationNode(`place:/home/${homeKey}`);
+  return new ModerationNode(`place:${ParcelApi.homePathFor(`${TemplatePathPrefixes.avatar}${homeKey}`) ?? ''}`);
 }
 
 /** The home an inspection holds at: the named character's; nobody named, or no character, is refused. */

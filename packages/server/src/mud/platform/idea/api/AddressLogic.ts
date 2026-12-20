@@ -233,7 +233,12 @@ export class AddressLogic extends ApiLogic {
     if (trimmed.length === 0) return '';
     // 1. `here` — where the asker is standing.
     if (GrammarApi.nameAmong(trimmed, [{ value: 'here', keywords: ['here'], title: 'here' }]).kind === 'one' && trimmed.split(/\s+/).length === 1) return herePath;
-    // 2. Something they can point at (a shed behind the desk).
+    // 2. A place by its address in the locality tree (`terminus/rejection`,
+    // `saxonberg/b-street`) — asked BEFORE the pointing walk: a nested
+    // address is not MQL, and the walk refuses it as a parse error (paths W11).
+    const addressed = registry().findByExactAddress(trimmed);
+    if (addressed) return addressed.getTemplatePath() ?? '';
+    // 3. Something they can point at (a shed behind the desk).
     const hit = MixinApi.isCommandGiver(giver)
       ? MqlApi.resolveMany(trimmed, {
           commandGiver: giver,
@@ -242,12 +247,9 @@ export class AddressLogic extends ApiLogic {
       : undefined;
     const reachable = hit?.getTemplatePath() ?? '';
     if (reachable.length > 0) return reachable;
-    // 3. A place by the name it is known by — the ordinary remote case.
+    // 4. A place by the name it is known by — the ordinary remote case.
     const named = registry().findByName(trimmed);
     if (named) return named.getTemplatePath() ?? '';
-    // 4. …or by its address in the namespace (`terminus/rejection`).
-    const addressed = registry().findByExactAddress(trimmed);
-    if (addressed) return addressed.getTemplatePath() ?? '';
     // 5. A durable path, for anything the four above cannot name.
     return trimmed.startsWith('/') ? trimmed : '';
   }

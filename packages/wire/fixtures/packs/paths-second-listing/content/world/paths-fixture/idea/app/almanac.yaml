@@ -1,0 +1,4 @@
+# The fixture's own app — named apart from the Calendar so an install shows which one landed.
+class: /platform/idea/App
+data:
+  appName: Almanac

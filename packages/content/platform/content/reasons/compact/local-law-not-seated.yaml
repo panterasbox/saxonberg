@@ -1,0 +1,8 @@
+# `treasury set <row> <value> --at <place>` by someone who neither holds the
+# seat the law clause names nor carries it while it is vacant (paths W9,
+# D13). Worded by the build (G10) — no transcript line; the realm dial's
+# own line is "You do not hold this seat."
+facts:
+  seat: text
+says: "You do not hold the seat of {{ seat }}."
+topic: shell.error

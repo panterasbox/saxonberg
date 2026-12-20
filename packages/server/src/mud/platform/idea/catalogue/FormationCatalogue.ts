@@ -5,8 +5,9 @@
  * a formation IS: `lib/combat/Formation.ts`.
  *
  * ⭐ A party names its formation by path and holds it resident (its
- * setter asserts it); a captain's `party adopt <word>` resolves the word
- * with {@link FormationCatalogue.pathOfWord}.
+ * setter asserts it); a captain's `party adopt <word>` names one by the
+ * shortest unique suffix of its path ({@link DocumentCatalogue.pathNamed},
+ * paths W4) — two packs may each ship a `wedge` — or by its words.
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
@@ -69,11 +70,5 @@ export default class FormationCatalogue extends DocumentCatalogue<FormationPolic
       coupRight,
       coupCall,
     });
-  }
-
-  /** The PATH of the formation a captain's typed word names, or `null` (and it is then resident). */
-  public async pathOfWord(word: string): Promise<string | null> {
-    const hits = await this.byWord(word);
-    return hits[0]?.path ?? null;
   }
 }

@@ -98,7 +98,7 @@ function reset(): void {
 
 const HOLDER: ParcelOwner = {
   kind: 'organization',
-  templatePath: '/compact/executive',
+  templatePath: '/compact/executive/organization/prime-minister',
 };
 const EXTENT = '/test/pub/draftville';
 const actorAt = (path: string) => ({

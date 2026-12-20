@@ -1,0 +1,23 @@
+# The members' board (paths W8, the first board with rules — D12, Q4): a
+# job board in the members' room kept for the Moderators' Guild — its
+# audience is the guild's roll, so only members see its gigs, post to it
+# and claim from it; to anybody else it reads as what it is for. No posting
+# fee (the requirements: *the members' board ships with no fee*).
+#
+# Its rules are set by the pen over the place it stands in — the guild's,
+# by the room's title (owner ruling: *as a door is*); the pack titles the
+# row's own path to the guild as well, so the pen over the row is the same.
+# Gigs posted here are kept under it, at …/members-board/gigs/<n>.
+class: /platform/thing/JobBoard
+data:
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 12
+  shortDescription: members' board
+  keywords: [board, "members' board", "members board", noticeboard, jobs, cork]
+  register: definite
+  longDescription: >-
+    A cork board in a frame of pale oak, hung by the window, headed in green
+    capitals FOR MEMBERS. It is where the guild's members put up work for
+    one another — a watch kept, a message carried — with the reward held
+    against the posting, and where they take it down again.
+  audience: /guild/moderators/members

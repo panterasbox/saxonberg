@@ -1,0 +1,6 @@
+# `group role` with a role that is neither `admin` nor `member` (paths D5;
+# worded by the build, G10).
+topic: shell.error
+facts:
+  role: text
+says: "A member is an admin or a member — {{ role }} is neither."

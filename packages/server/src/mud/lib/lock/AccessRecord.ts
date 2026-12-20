@@ -30,12 +30,18 @@
 import { MixinApi } from "../../api/mixin";
 import type { Stuff } from "../stuff/Stuff";
 
-/** One entry: an organization's members, or the holders of one of its seats. */
+/**
+ * One entry: an organization's people, or the holders of one of its seats —
+ * or the members of a group kept at a path (`{ group }`, paths W3c: a guild's
+ * roll is its group, so its members' door names the group, the one list).
+ */
 export interface AccessRecordEntry {
-  /** Template path of the organization (a business, a body, a guild). */
-  organization: string;
+  /** Template path of the organization (a business, a body, a guild) — absent on a group entry. */
+  organization?: string;
   /** A position key at that organization; absent → anyone it employs. */
   position?: string;
+  /** The path of a group kept at a path (paths D5) — an entry names this OR an organization. */
+  group?: string;
 }
 
 /** The authored / stored shape of an {@link AccessRecord}. */
@@ -47,7 +53,7 @@ export interface AccessRecordData {
 }
 
 const RECORD_KEYS: readonly string[] = ["notice", "admits"];
-const ENTRY_KEYS: readonly string[] = ["organization", "position"];
+const ENTRY_KEYS: readonly string[] = ["organization", "position", "group"];
 
 export class AccessRecord {
   /** The plate's words, or `''` when the row authors none. */
@@ -83,15 +89,22 @@ export class AccessRecord {
     this.notice = (rec["notice"] as string | undefined) ?? "";
     this.admits = admits.map((entry, i) => {
       if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
-        throw new TypeError(`accessRecord.admits[${i}] must be a map { organization, position? }`);
+        throw new TypeError(`accessRecord.admits[${i}] must be a map { organization, position? } or { group }`);
       }
       const e = entry as Record<string, unknown>;
       for (const k of Object.keys(e)) {
         if (!ENTRY_KEYS.includes(k)) {
           throw new TypeError(
-            `accessRecord.admits[${i}]: unknown key '${k}' (known: organization, position)`,
+            `accessRecord.admits[${i}]: unknown key '${k}' (known: organization, position, group)`,
           );
         }
+      }
+      if (e["group"] !== undefined) {
+        const group = e["group"];
+        if (typeof group !== "string" || !group.startsWith("/") || Object.keys(e).length !== 1) {
+          throw new TypeError(`accessRecord.admits[${i}].group must be a group's absolute path, alone`);
+        }
+        return { group };
       }
       const organization = e["organization"];
       if (typeof organization !== "string" || !organization.startsWith("/")) {
@@ -114,16 +127,23 @@ export class AccessRecord {
    * `Employed` (a thing, an animal) is named by nothing.
    */
   names(mover: Stuff): boolean {
-    if (!MixinApi.isEmployed(mover)) return false;
     // ⭐ The still-active records only (not quit · fired · vacated) — the
     // employment's own read, so the record never re-lists what an exit is.
-    const held = mover.getActiveEmployments();
+    const held = MixinApi.isEmployed(mover) ? mover.getActiveEmployments() : [];
+    // ⭐ A group entry reads the person's RESIDENT groups — the group
+    // documents as their body last read them, kept current by each group's
+    // change hook (contacts' D-B11), never a list of its own. Their own
+    // identity on it, not another character of the account.
+    const who = mover.getIdentityPath() ?? "";
+    const groups = MixinApi.isContacts(mover) ? mover.residentGroups() : [];
     return this.admits.some((entry) =>
-      held.some(
-        (e) =>
-          e.organizationPath === entry.organization &&
-          (entry.position === undefined || e.positionKey === entry.position),
-      ),
+      entry.group !== undefined
+        ? who !== "" && groups.some((g) => g.ref === entry.group && g.memberIds.includes(who))
+        : held.some(
+            (e) =>
+              e.organizationPath === entry.organization &&
+              (entry.position === undefined || e.positionKey === entry.position),
+          ),
     );
   }
 

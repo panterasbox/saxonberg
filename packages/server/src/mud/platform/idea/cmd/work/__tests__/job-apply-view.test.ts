@@ -73,10 +73,10 @@ describe('job apply — the ad, the legacy forms, and --for', () => {
   });
 
   it('⭐ the legacy forms still bind: `for <position>` and `at <organization>` end the ad', () => {
-    const a = bind('job apply for constable at /compact/constabulary');
+    const a = bind('job apply for constable at /compact/executive/organization/constabulary');
     expect(a.ad ?? '').toBe('');
     expect(a.position).toBe('constable');
-    expect(a.organization).toBe('/compact/constabulary');
+    expect(a.organization).toBe('/compact/executive/organization/constabulary');
     const b = bind('job apply for hand');
     expect(b.ad ?? '').toBe('');
     expect(b.position).toBe('hand');

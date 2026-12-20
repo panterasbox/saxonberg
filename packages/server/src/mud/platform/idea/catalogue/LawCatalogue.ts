@@ -30,11 +30,13 @@ import {
   AwardClause,
   COUNTING_KINDS,
   CountingMethod,
+  LAW_LOCALS,
   Law,
   LawParameter,
   ScheduleEntry,
   TROPE_PAYS,
   type ClauseWeight,
+  type LawLocal,
   type LawRange,
   type CountingKind,
   type ProvisionRef,
@@ -195,10 +197,15 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
 
   /* ─────────────────────────── the typed blocks ─────────────────────────── */
 
-  /** `parameter: { key, value, setBy?, range? }` — scalar, or parallel arrays of keys and values. */
+  /**
+   * `parameter: { key, value, setBy?, range?, local? }` — scalar, or parallel
+   * arrays of keys and values. `local` (paths D13) is one bound for every key,
+   * or — with parallel keys — one per key (`null` where a key is the realm's
+   * alone); `local: range` needs the key's `range`.
+   */
   private parametersOf(raw: unknown, ref: ProvisionRef, bad: (why: string) => never): LawParameter[] {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('parameter must be a map');
-    const { key, value, setBy, range } = raw as Record<string, unknown>;
+    const { key, value, setBy, range, local } = raw as Record<string, unknown>;
     if (setBy !== undefined && (typeof setBy !== 'string' || setBy.trim() === '')) bad('setBy must name a seat');
     const keys = Array.isArray(key) ? (key as unknown[]) : [key];
     const values = Array.isArray(key) ? value : [value];
@@ -222,13 +229,28 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
       const r = perKey ? (range as unknown[])[i] : range;
       return r === null ? null : pair(r);
     };
+    const localPerKey = Array.isArray(key) && Array.isArray(local);
+    if (localPerKey && (local as unknown[]).length !== keys.length) bad('local must give one bound per key');
+    if (!Array.isArray(key) && Array.isArray(local)) bad('local must be one of tighten-only, range, free');
+    // A key whose bound is `null` (or absent) has the realm's value alone.
+    const localOf = (i: number): LawLocal | null => {
+      const l = localPerKey ? (local as unknown[])[i] : local;
+      if (l === undefined || l === null) return null;
+      if (typeof l !== 'string' || !(LAW_LOCALS as readonly string[]).includes(l)) {
+        return bad(`local must be one of ${LAW_LOCALS.join(', ')}`);
+      }
+      return l as LawLocal;
+    };
     const out: LawParameter[] = [];
     keys.forEach((k, i) => {
       if (typeof k !== 'string' || !SETTING_KEY.test(k)) bad(`parameter key '${String(k)}' is not a settings key`);
       const v = (values as unknown[])[i];
       // A value the law leaves open sets nothing.
       if (v === null || v === undefined) return;
-      out.push(new LawParameter(k as string, v, this.settingOf(v), ref, (setBy as string | undefined)?.trim() ?? null, boundsOf(i)));
+      const bound = localOf(i);
+      const bounds = boundsOf(i);
+      if (bound === 'range' && bounds === null) bad(`local: range needs a range for '${String(k)}'`);
+      out.push(new LawParameter(k as string, v, this.settingOf(v), ref, (setBy as string | undefined)?.trim() ?? null, bounds, bound));
     });
     return out;
   }

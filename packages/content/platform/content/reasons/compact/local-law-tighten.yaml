@@ -1,0 +1,9 @@
+# `treasury set <row> <value> --at <place>` above the value in force over the
+# place, for a key its law lets a place only tighten (paths W9, D13;
+# `local: tighten-only`). Worded by the build (G10) — no transcript line.
+facts:
+  place: text
+  thing: text
+  high: text
+says: "{{ place }} may set {{ thing }} of at most {{ high }}, the value in force above it."
+topic: shell.error

@@ -3825,9 +3825,9 @@ function bindPositionalsImpl(
         // Option tokens were already bound and skipped in Phase 3, but
         // they are still present in the raw source — so slicing to the
         // end swallows them into the text. `press post Some headline
-        // --as /compact/press` bound the publisher correctly AND
+        // --as /compact/executive/organization/press` bound the publisher correctly AND
         // published a headline reading "Some headline --as
-        // /compact/press". (The boundary-preposition branch above always
+        // /compact/executive/organization/press". (The boundary-preposition branch above always
         // cut at a token end and never had this.)
         //
         // Found by driving the verb in a browser: every controller suite

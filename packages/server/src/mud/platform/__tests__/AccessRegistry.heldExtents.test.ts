@@ -80,16 +80,16 @@ afterEach(() => {
 describe("AccessApi.heldExtents", () => {
   it("a group member, an organization staffer, the organization's head, a player title, and everyone's own home", async () => {
     await boot();
-    const org = makeStuffAtPath(() => new OrganizationEntity(), "/compact/executive");
+    const org = makeStuffAtPath(() => new OrganizationEntity(), "/compact/executive/organization/prime-minister");
     org.appointingAuthority = { kind: "office", office: "prime-minister" };
     // The registry now asks each DISTINCT owner once and unions its
     // extents, so the stand-in is owner-keyed the same way — which is
     // also what makes `/studio` and `/obj` one question, not two.
     const rows = [
-      record("/studio/lounge", { kind: "group", name: "lounge" }),
-      record("/studio/terminus", { kind: "group", name: "terminus" }),
-      record("/studio", { kind: "organization", templatePath: "/compact/executive" }),
-      record("/obj", { kind: "organization", templatePath: "/compact/executive" }),
+      record("/studio/lounge", { kind: "group", path: "/test/groups/lounge" }),
+      record("/studio/terminus", { kind: "group", path: "/test/groups/terminus" }),
+      record("/studio", { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" }),
+      record("/obj", { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" }),
       record("/plot/17", { kind: "player", templatePath: "/platform/agent/Avatar/alice" }),
     ];
     vi.spyOn(ParcelApi, "extentsHeldBy").mockImplementation((async (
@@ -101,11 +101,8 @@ describe("AccessApi.heldExtents", () => {
       }
       return out;
     }) as never);
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockImplementation(
-      async (o) => (o.kind === "group" ? `managed:${o.name}` : null) as never,
-    );
     vi.spyOn(GroupApi, "isMember").mockImplementation(
-      async (key: string, ref: string) => ref === "managed:lounge" && key === "/platform/agent/Avatar/alice",
+      async (key: string, ref: string) => ref === "/test/groups/lounge" && key === "/platform/agent/Avatar/alice",
     );
     vi.spyOn(EmploymentLogic.prototype, "holdsStaffPosition").mockImplementation(
       (s: Stuff | null) => s?.getIdentityPath() === "/platform/agent/Avatar/staffer",

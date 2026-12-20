@@ -4,7 +4,7 @@
  * employments. Unit tests build a `Door` (no testbed row).
  */
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { StuffApi } from "../../../api/stuff";
 import { BoundaryApi } from "../../../api/boundary";
 import { ContainmentApi } from "../../../api/containment";
@@ -22,8 +22,10 @@ import { MobileMixin } from "../../spatial/Mobile";
 import { CredentialWalletMixin } from "../../credential/CredentialWallet";
 import { NamedMixin } from "../../description/Named";
 import { Idea } from "../../stuff/Idea";
+import { ContactsMixin } from "../../social/Contacts";
+import { GroupApi } from "../../../api/group";
 import type { EmploymentData, EmploymentStatus } from "../../employment/Employment";
-import { makeStuff, seedKernelContentStore } from "../../security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath, seedKernelContentStore } from "../../security/__tests__/test-setup";
 
 const POST = "/test/idea/the-post";
 const GUILD = "/test/idea/the-guild";
@@ -42,6 +44,11 @@ function seat(organizationPath: string, positionKey: string, status: EmploymentS
 /** The test's raw write of a person's records (the roster's job in play). */
 function hold(p: Person, ...records: EmploymentData[]): void {
   (p as unknown as { employments: EmploymentData[] }).employments = records;
+}
+
+/** A person whose groups a door can read (the body's resident groups). */
+class Member extends ContactsMixin(Person) {
+  static _mixinName = "AccessRecordTestMember";
 }
 
 // The plate's own text, as the rows author it — no full stop (the line adds it).
@@ -179,5 +186,41 @@ describe("a record lock at the door", () => {
     const lump = makeStuff(() => new Location());
     expect(rec.names(lump)).toBe(false);
     expect(new Lock("", "keycard", rec).opensFor(lump)).toBe(false);
+  });
+});
+
+describe("a group entry — the members of a group kept at a path (paths W3c: a guild's roll is its one list)", () => {
+  const ROLL = "/test/idea/the-guild/members";
+  let members: string[];
+
+  beforeEach(() => {
+    seedKernelContentStore();
+    members = [];
+    vi.spyOn(GroupApi, "groupsOf").mockImplementation(async (keys) =>
+      keys.some((k) => members.includes(k)) ? [{ path: ROLL, name: "members", members: [...members] }] : [],
+    );
+    vi.spyOn(GroupApi, "onMembershipChange").mockResolvedValue({ cancel: () => {} } as never);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("parses alone and round-trips; a group beside an organization is refused", () => {
+    expect(new AccessRecord({ admits: [{ group: ROLL }] }).toData()).toEqual({ admits: [{ group: ROLL }] });
+    expect(() => new AccessRecord({ admits: [{ group: ROLL, organization: GUILD }] })).toThrow(TypeError);
+    expect(() => new AccessRecord({ admits: [{ group: "members" }] })).toThrow(TypeError);
+  });
+
+  it("⭐ names a person on the group as their body reads it — and nobody once they are off it", async () => {
+    const rec = new AccessRecord({ admits: [{ group: ROLL }] });
+    const ada = makeStuffAtPath(() => new Member(), "/platform/agent/Avatar/ada");
+    const key = ada.getIdentityPath() ?? "";
+    expect(key).not.toBe("");
+    await ada.refreshGroups();
+    expect(rec.names(ada)).toBe(false);
+    members = [key];
+    await ada.refreshGroups();
+    expect(rec.names(ada)).toBe(true);
+    members = [];
+    await ada.refreshGroups();
+    expect(rec.names(ada)).toBe(false);
   });
 });

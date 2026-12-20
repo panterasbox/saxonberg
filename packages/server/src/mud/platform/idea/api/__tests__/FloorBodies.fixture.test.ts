@@ -12,7 +12,8 @@
  *   defect the floor refuses to act in — the audit: a body at `/home/<x>`
  *   declaring `laws: /compact/law` causes no write outside `/home/<x>`, and
  *   the enactment refuses it a second time;
- * - `fileInBody`: the path derived, and every wrong door refused;
+ * - `fileKept` (paths S3, S4): the path derived, the number taken in the
+ *   folder's turn, and every wrong door refused;
  * - ⭐ risk C/D152: every public read refuses a non-reader with the store's
  *   own line and serves a reader; every member act refuses someone off the
  *   roll with `floor-not-on-roll`; the books are read as the world, so a
@@ -36,15 +37,11 @@ import { ProxyApi } from '../../../../api/proxy';
 import { AccessApi } from '../../../../api/access';
 import { DocumentApi } from '../../../../api/document';
 import { ExecutionContextApi } from '../../../../api/execution-context';
-import { EventApi } from '../../../../api/event';
-import { CommandApi } from '../../../../api/command';
 import { CompactApi } from '../../../../api/compact';
 import { ParcelApi } from '../../../../api/parcel';
 import { VoteApi } from '../../../../api/vote';
 import { SubjectApi } from '../../../../api/subject';
-import { Events } from '../../../../lib/events';
 import { Refusal } from '../../../../lib/errors';
-import { Mml } from '../../../../api/mml';
 import { Body } from '../../../../lib/governance/Body';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
@@ -127,7 +124,7 @@ describe('the fixture body parses; a malformed declaration refuses (D126, D129, 
         short: 'Testbed Assembly',
         roll: { kind: 'position', position: 'member' },
         counts: 'votes-act/4.5',
-        seat: { kind: 'kept', title: 'Chair', name: 'Chair of the Testbed Assembly' },
+        seat: { title: 'Chair', name: 'Chair of the Testbed Assembly', office: null },
       },
     ]);
     expect(body.getExecutive()).toBeNull();
@@ -193,7 +190,7 @@ describe('⭐ risk A — a body acts only in its own title (D126, D133)', () => 
     await expect(
       bind(rogue, {
         '/home/x-1': { kind: 'player', templatePath: '/home/x-1' },
-        '/compact': { kind: 'organization', templatePath: '/compact/executive' },
+        '/compact': { kind: 'organization', templatePath: '/compact/executive/organization/prime-minister' },
       }),
     ).rejects.toThrow(/not under its path nor held by its holder/);
     // Everything else it could write is derived from its own path.
@@ -204,7 +201,7 @@ describe('⭐ risk A — a body acts only in its own title (D126, D133)', () => 
   });
 });
 
-describe('the books — DocumentApi.fileInBody (D132) and the enactment pin (D133)', () => {
+describe('the books — DocumentApi.fileKept (D132; paths D3) and the enactment pin (D133)', () => {
   let rows: Record<string, unknown>[];
 
   beforeEach(() => {
@@ -228,23 +225,61 @@ describe('the books — DocumentApi.fileInBody (D132) and the enactment pin (D13
   const asFloor = <T>(fn: () => Promise<T>): Promise<T> =>
     ExecutionContextApi.runRoot(makeStuff(() => new FloorLogic()), 'test', fn, { acting: { system: 'test' } });
 
-  it('refuses any caller but the floor, and the plain save of a bill', async () => {
-    await expect((async () => DocumentApi.fileInBody('/world/testbed/assembly', 'bill', {}, { n: 1 }))()).rejects.toThrow(/denied/);
+  it('refuses any caller but the kind\'s keeper, and the plain save of a bill', async () => {
+    await expect((async () => DocumentApi.fileKept('bill', '/world/testbed/assembly', {}, { n: 1 }))()).rejects.toThrow(/denied/);
+    // ⭐ The floor keeps bills and elections — not a hire, whose keeper is the employment logic.
+    await expect(asFloor(async () => DocumentApi.fileKept('hire', '/world/testbed/idea/assembly', {}, { n: 'next' }))).rejects.toThrow(/denied/);
+    await expect(asFloor(async () => DocumentApi.readKept('hire', '/world/testbed/idea/assembly/hires/1'))).rejects.toThrow(/denied/);
+    await expect(asFloor(async () => DocumentApi.deleteKept('hire', '/world/testbed/idea/assembly/hires/1'))).rejects.toThrow(/denied/);
     await expect(DocumentApi.save('/world/testbed/assembly/bills/1', 'bill', {})).rejects.toMatchObject({ reason: expect.any(String) });
   });
 
-  it('refuses a path with no body, a kind not filed: body, a house the body does not declare, a bad number', async () => {
-    await expect(asFloor(() => DocumentApi.fileInBody('/nowhere', 'bill', {}, { n: 1 }))).rejects.toThrow(/holds no body/);
-    rows.push({ path: '/world/testbed/assembly', kind: 'body', owner: '', data: { houses: [{ key: 'members' }] } });
-    await expect(asFloor(() => DocumentApi.fileInBody('/world/testbed/assembly', 'subject', {}, { n: 1 }))).rejects.toThrow(
-      /not a body-filed kind/,
+  it('refuses a kind not filed: kept, a segment that is not one, a bad number, a named record with a number', async () => {
+    const parent = '/world/testbed/assembly';
+    await expect(asFloor(async () => DocumentApi.fileKept('subject', parent, {}, { n: 1 }))).rejects.toThrow(/denied/);
+    await expect(asFloor(() => DocumentApi.fileKept('election', parent, {}, { n: 1, house: 'Capital/x' }))).rejects.toThrow(
+      /not one segment/,
     );
-    await expect(asFloor(() => DocumentApi.fileInBody('/world/testbed/assembly', 'election', {}, { n: 1, house: 'capital' }))).rejects.toThrow(
-      /not a house of the body/,
+    await expect(asFloor(() => DocumentApi.fileKept('bill', parent, {}, { n: 0 }))).rejects.toThrow(/not a record number/);
+    await expect(asFloor(() => DocumentApi.fileKept('bill', parent, {}, { n: 1, leaf: 'x' }))).rejects.toThrow(/takes no number/);
+  });
+
+  it('⭐ derives the path and takes the next number inside the folder\'s turn — two at one moment never share one (S4)', async () => {
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'organization', templatePath: ORG });
+    const parent = '/world/testbed/assembly';
+    const bill = (title: string): Record<string, unknown> => ({
+      title,
+      target: `${parent}/rules/x`,
+      author: WREN,
+      filedAtS: 0,
+      versions: [],
+      events: [],
+    });
+    const [a, b] = await Promise.all([
+      asFloor(() => DocumentApi.fileKept('bill', parent, bill('a'), { n: 'next' })),
+      asFloor(() => DocumentApi.fileKept('bill', parent, bill('b'), { n: 'next' })),
+    ]);
+    expect([a.n, b.n].sort()).toEqual([1, 2]);
+    expect(rows.map((r) => r.path).sort()).toEqual([`${parent}/bills/1`, `${parent}/bills/2`]);
+    // A numbered record carries its number; the owner stamped is the title holder.
+    expect(rows.find((r) => r.path === a.path)).toMatchObject({ owner: ORG, data: { n: a.n } });
+    // A house is a folder of its own, numbered on its own.
+    const election = await asFloor(() =>
+      DocumentApi.fileKept('election', parent, { house: 'members', events: [] }, { n: 'next', house: 'members' }),
     );
-    await expect(asFloor(() => DocumentApi.fileInBody('/world/testbed/assembly', 'bill', {}, { n: 0 }))).rejects.toThrow(
-      /not a record number/,
-    );
+    expect(election).toEqual({ path: `${parent}/elections/members/1`, n: 1 });
+    // Filed again at its number — and after the nightly reset empties the folder, 1 again.
+    expect(await asFloor(() => DocumentApi.fileKept('bill', parent, bill('a'), { n: a.n! }))).toEqual({ path: a.path, n: a.n });
+    rows.length = 0;
+    expect((await asFloor(() => DocumentApi.fileKept('bill', parent, bill('c'), { n: 'next' }))).n).toBe(1);
+  });
+
+  it('⭐ the keeper strikes its own record by the kept door; another kind at the path is not its to strike (W3b)', async () => {
+    const parent = '/world/testbed/assembly';
+    rows.push({ _id: 'b1', path: `${parent}/bills/1`, kind: 'bill', owner: ORG, data: { n: 1 } });
+    expect(await asFloor(() => DocumentApi.deleteKept('election', `${parent}/bills/1`))).toBe(false);
+    expect(await asFloor(() => DocumentApi.deleteKept('bill', `${parent}/bills/1`))).toBe(true);
+    expect(await asFloor(() => DocumentApi.deleteKept('bill', `${parent}/bills/2`))).toBe(false);
   });
 
   it('⭐ the enactment refuses a target outside its body\'s laws, and laws its holder does not hold', async () => {
@@ -259,7 +294,7 @@ describe('the books — DocumentApi.fileInBody (D132) and the enactment pin (D13
     rows.push({ path: '/home/x-1/gov', kind: 'body', owner: '', data: { name: 'gov', laws: '/compact/law' } });
     rows.push({ path: '/home/x-1/gov/bills/1', ...bill('/compact/law/standing-act') });
     vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (p: string) =>
-      p.startsWith('/home/') ? { kind: 'player', templatePath: '/home/x-1' } : { kind: 'organization', templatePath: '/compact/executive' },
+      p.startsWith('/home/') ? { kind: 'player', templatePath: '/home/x-1' } : { kind: 'organization', templatePath: '/compact/executive/organization/prime-minister' },
     );
     await expect(asFloor(() => DocumentApi.enactLaw('/home/x-1/gov/bills/1', 'law'))).rejects.toThrow(/its holder does not hold/);
     expect(rows.some((r) => String(r.path).startsWith('/compact/law'))).toBe(false);
@@ -330,7 +365,7 @@ describe('⭐ risk B — the seat is read from inside a floor write, without wai
     const seated: ElectionRecord = {
       house: 'members',
       n: 1,
-      events: [{ kind: 'seated', subject: WREN, atS: 10, vote: 3 }],
+      events: [{ kind: 'seated', subject: WREN, atS: 10, vote: '/v/3' }],
       wipedWithAccounts: true,
     };
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue({ ensure: async () => body } as never);
@@ -378,18 +413,9 @@ describe('the body\'s own rule and seat', () => {
     });
   });
 
-  it('⭐ G-B6: a kept seat filled by its election is announced on the office bus, keyed by the body and house', async () => {
+  it('⭐ G-B6, paths D9: a kept seat filled by its election is seated through the Compact (its one check and its announcement), then recorded', async () => {
     const body = fixture();
-    const emitted: unknown[] = [];
-    vi.spyOn(EventApi, 'emit').mockImplementation(((name: string, e: unknown) => {
-      if (name === Events.OfficeChanged) emitted.push(e);
-    }) as never);
-    const worded: Array<[string, Record<string, unknown>]> = [];
-    vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (reason: string, facts: Record<string, unknown>) => {
-      worded.push([reason, facts]);
-      return { line: Mml.text('The Testbed Assembly elected Wren as its Chair.'), topic: 'system' };
-    }) as never);
-    const seated = vi.spyOn(CompactApi, 'seatElected');
+    const seated = vi.spyOn(CompactApi, 'seatElected').mockResolvedValue({ ok: true, changed: true, priorHolderId: null });
     const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
     vi.spyOn(proto as never, 'nameOf' as never).mockImplementation((async () => 'Wren') as never);
     const appended: unknown[] = [];
@@ -399,25 +425,21 @@ describe('the body\'s own rule and seat', () => {
     vi.spyOn(VoteApi, 'rankedResult').mockResolvedValue({ winner: 1, tied: [], rounds: [], rankings: [] } as never);
     const proxy = StuffApi.createSync(() => new FloorLogic());
     const raw = (proxy as never as Record<symbol, FloorLogic>)[ProxyApi.RAW_TARGET]! as unknown as {
-      countVote(body: Body, house: unknown, record: ElectionRecord, vote: number, atS: number): Promise<void>;
+      countVote(body: Body, house: unknown, record: ElectionRecord, vote: string, atS: number): Promise<void>;
     };
     const record: ElectionRecord = {
       house: 'members',
       n: 1,
-      events: [{ kind: 'vote-opened', vote: 3, atS: 5, closesAtS: 9, candidates: [WREN] }],
+      events: [{ kind: 'vote-opened', vote: '/v/3', atS: 5, closesAtS: 9, candidates: [WREN] }],
       wipedWithAccounts: true,
     };
-    await raw.countVote(body, body.getHouses()[0], record, 3, 9);
-    expect(seated).not.toHaveBeenCalled();
-    expect(appended).toContainEqual({ kind: 'seated', subject: WREN, atS: 9, vote: 3 });
-    expect(emitted).toHaveLength(1);
-    expect(emitted[0]).toMatchObject({
-      officeKey: '/world/testbed/assembly:members',
-      holderPlayerId: 'wren-1',
-      line: 'The Testbed Assembly elected Wren as its Chair.',
-    });
-    expect(worded).toEqual([
-      ['office-ticker-elected', { body: 'Testbed Assembly', name: 'Wren', office: 'Chair of the Testbed Assembly', seat: 'Chair' }],
-    ]);
+    await raw.countVote(body, body.getHouses()[0], record, '/v/3', 9);
+    expect(seated).toHaveBeenCalledWith('/world/testbed/assembly', 'members', 'wren-1', 'Testbed Assembly', 'Chair', 'Chair of the Testbed Assembly');
+    expect(appended).toContainEqual({ kind: 'seated', subject: WREN, atS: 9, vote: '/v/3' });
+    // Refused by the polity over the body (a Compact body's winner who is not a Compact character): nominations reopen.
+    appended.length = 0;
+    seated.mockResolvedValue({ ok: false, reason: 'office-needs-compact-character', facts: { name: 'Wren' } });
+    await raw.countVote(body, body.getHouses()[0], { ...record, events: [...record.events] }, '/v/3', 9);
+    expect(appended).toContainEqual({ kind: 'reopened', atS: 9, why: 'winner-ineligible', subject: WREN });
   });
 });

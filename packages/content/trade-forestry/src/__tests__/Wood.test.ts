@@ -122,7 +122,7 @@ describe('Wood — ⭐ StuffApi.singleton is its establishing context', () => {
     });
     spyPersistSaveMany();
     vi.spyOn(PersistApi, 'delete').mockImplementation(async () => undefined);
-    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'rejection' });
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/world/terminus/groups/rejection' });
     makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
     // `singleton()` clones the row; here the "row" is the factory, and
     // its onCreate stands the ground up as the real cascade would.

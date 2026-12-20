@@ -1,0 +1,6 @@
+# `--in` naming no court (paths W7) — the requirements' drive step 30:
+# "There is no court called nowhere." Modeled on the bodies' row.
+facts:
+  word: text
+says: "There is no court called {{ word }}."
+topic: shell.error

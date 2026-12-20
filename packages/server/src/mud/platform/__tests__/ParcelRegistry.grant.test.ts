@@ -95,7 +95,7 @@ function reset(): void {
   StuffApi.clearAll();
 }
 
-const EXECUTIVE: ParcelOwner = { kind: "organization", templatePath: "/compact/executive" };
+const EXECUTIVE: ParcelOwner = { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" };
 
 describe("ParcelApi.grant", () => {
   beforeEach(() => {
@@ -122,8 +122,8 @@ describe("ParcelApi.grant", () => {
 
   it("carries landUse / areaM2 / parentParcel through", async () => {
     await boot();
-    await ParcelApi.grant({ extent: "/studio/hills", holder: { kind: "group", name: "hills" }, landUse: "residential", areaM2: 240000 });
-    const r = await ParcelApi.grant({ extent: "/studio/hills/lot-1", holder: { kind: "group", name: "hills" }, parentParcel: "/studio/hills", landUse: "residential", areaM2: 1000 });
+    await ParcelApi.grant({ extent: "/studio/hills", holder: { kind: "group", path: "/test/groups/hills" }, landUse: "residential", areaM2: 240000 });
+    const r = await ParcelApi.grant({ extent: "/studio/hills/lot-1", holder: { kind: "group", path: "/test/groups/hills" }, parentParcel: "/studio/hills", landUse: "residential", areaM2: 1000 });
     expect(r.outcome).toBe("granted");
     const lot = await ParcelRecord.findByExtent("/studio/hills/lot-1");
     expect(lot?.getParentParcel()).toBe("/studio/hills");
@@ -132,9 +132,9 @@ describe("ParcelApi.grant", () => {
   });
 
   it("the same holder → kept: no write, no event", async () => {
-    seedParcel("/wiki", { kind: "group", name: "wiki-editors" });
+    seedParcel("/wiki", { kind: "group", path: "/platform/groups/wiki-editors" });
     await boot();
-    const r = await ParcelApi.grant({ extent: "/wiki", holder: { kind: "group", name: "wiki-editors" } });
+    const r = await ParcelApi.grant({ extent: "/wiki", holder: { kind: "group", path: "/platform/groups/wiki-editors" } });
     expect(r.outcome).toBe("kept");
     expect(await ParcelEvent.findByExtent("/wiki")).toHaveLength(0);
     expect(col("parcels")).toHaveLength(1);
@@ -151,48 +151,51 @@ describe("ParcelApi.grant", () => {
   // ground — the title follows the claim. Anyone else holding it is a sale.
 
   it("⭐ drift, case 1: a group holder with no event at all → regranted: owner moved, a `grant` event from the old holder", async () => {
-    seedParcel("/studio/lounge", { kind: "group", name: "lounge" });
+    seedParcel("/studio/lounge", { kind: "group", path: "/test/groups/lounge" });
     await boot();
-    const TERMINUS: ParcelOwner = { kind: "group", name: "terminus" };
+    const TERMINUS: ParcelOwner = { kind: "group", path: "/test/groups/terminus" };
     const r = await ParcelApi.grant({ extent: "/studio/lounge", holder: TERMINUS });
     expect(r).toEqual({ outcome: "regranted", holder: TERMINUS });
     expect(await ParcelApi.ownerOf("/studio/lounge/bar")).toEqual(TERMINUS);
     expect((await ParcelRecord.findByExtent("/studio/lounge"))?.getOwner()).toEqual(TERMINUS);
     const events = await ParcelEvent.findByExtent("/studio/lounge");
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ event: "grant", from: { kind: "group", name: "lounge" }, to: TERMINUS });
+    expect(events[0]).toMatchObject({ event: "grant", from: { kind: "group", path: "/test/groups/lounge" }, to: TERMINUS });
     // Granted again under the new holder: kept, nothing more written.
     expect((await ParcelApi.grant({ extent: "/studio/lounge", holder: TERMINUS })).outcome).toBe("kept");
     expect(await ParcelEvent.findByExtent("/studio/lounge")).toHaveLength(1);
   });
 
   it("⭐ drift, case 2: a group whose last owner-changing event is a `grant` → regranted (a publish after it changes nobody)", async () => {
-    seedParcel("/corpo/goodkin", { kind: "group", name: "goodkin-maintainers" });
+    seedParcel("/corpo/goodkin", { kind: "group", path: "/test/groups/goodkin" });
     col("parcel_events").push(
-      { extent: "/corpo/goodkin", event: "grant", from: null, to: { kind: "group", name: "goodkin-maintainers" }, actor: "", at: 1 },
-      { extent: "/corpo/goodkin", event: "publish", from: { kind: "group", name: "goodkin-maintainers" }, to: { kind: "group", name: "goodkin-maintainers" }, actor: "", at: 2 },
+      { extent: "/corpo/goodkin", event: "grant", from: null, to: { kind: "group", path: "/test/groups/goodkin" }, actor: "", at: 1 },
+      { extent: "/corpo/goodkin", event: "publish", from: { kind: "group", path: "/test/groups/goodkin" }, to: { kind: "group", path: "/test/groups/goodkin" }, actor: "", at: 2 },
     );
     await boot();
-    const GOODKIN: ParcelOwner = { kind: "organization", templatePath: "/corpo/goodkin" };
+    const GOODKIN: ParcelOwner = { kind: "organization", templatePath: "/corpo/goodkin/organization" };
     expect(await ParcelApi.grant({ extent: "/corpo/goodkin", holder: GOODKIN })).toEqual({ outcome: "regranted", holder: GOODKIN });
     expect(await ParcelApi.ownerOf("/corpo/goodkin/x")).toEqual(GOODKIN);
+    // ⭐ The firm's claim covers its marks (paths W5): the pen over
+    // `/corpo/goodkin/brands/<mark>` is the claim on `/corpo/goodkin`.
+    expect(await ParcelApi.ownerOf("/corpo/goodkin/brands/goodkin-reserve")).toEqual(GOODKIN);
     const events = await ParcelEvent.findByExtent("/corpo/goodkin");
     expect(events.map((e) => e.event)).toEqual(["grant", "publish", "grant"]);
-    expect(events[2]!.from).toEqual({ kind: "group", name: "goodkin-maintainers" });
+    expect(events[2]!.from).toEqual({ kind: "group", path: "/test/groups/goodkin" });
   });
 
   it("⭐ drift, case 3: a group that received the title by `transfer` bought it → conflict: no write, no event", async () => {
-    seedParcel("/studio", { kind: "group", name: "somebody" });
+    seedParcel("/studio", { kind: "group", path: "/test/groups/somebody" });
     col("parcel_events").push(
       { extent: "/studio", event: "grant", from: null, to: EXECUTIVE, actor: "", at: 1 },
-      { extent: "/studio", event: "transfer", from: EXECUTIVE, to: { kind: "group", name: "somebody" }, actor: "", at: 2 },
+      { extent: "/studio", event: "transfer", from: EXECUTIVE, to: { kind: "group", path: "/test/groups/somebody" }, actor: "", at: 2 },
     );
     await boot();
     expect(await ParcelApi.grant({ extent: "/studio", holder: EXECUTIVE })).toEqual({
       outcome: "conflict",
-      holder: { kind: "group", name: "somebody" },
+      holder: { kind: "group", path: "/test/groups/somebody" },
     });
-    expect(await ParcelApi.ownerOf("/studio/x")).toEqual({ kind: "group", name: "somebody" });
+    expect(await ParcelApi.ownerOf("/studio/x")).toEqual({ kind: "group", path: "/test/groups/somebody" });
     expect(await ParcelEvent.findByExtent("/studio")).toHaveLength(2);
   });
 
@@ -203,7 +206,7 @@ describe("ParcelApi.grant", () => {
     seedParcel("/studio/vale", FIRM);
     col("parcel_events").push({ extent: "/studio/hills", event: "grant", from: null, to: BUYER, actor: "", at: 1 });
     await boot();
-    const HILLS: ParcelOwner = { kind: "group", name: "hills" };
+    const HILLS: ParcelOwner = { kind: "group", path: "/test/groups/hills" };
     expect(await ParcelApi.grant({ extent: "/studio/hills", holder: HILLS })).toEqual({ outcome: "conflict", holder: BUYER });
     expect(await ParcelApi.grant({ extent: "/studio/vale", holder: HILLS })).toEqual({ outcome: "conflict", holder: FIRM });
     expect(await ParcelApi.ownerOf("/studio/hills/x")).toEqual(BUYER);
@@ -215,14 +218,14 @@ describe("ParcelApi.grant", () => {
   it("malformed claims throw: unknown landUse, non-positive area, no holder key", async () => {
     await boot();
     await expect(
-      ParcelApi.grant({ extent: "/x", holder: { kind: "group", name: "g" }, landUse: "spaceport" as never }),
+      ParcelApi.grant({ extent: "/x", holder: { kind: "group", path: "/test/groups/g" }, landUse: "spaceport" as never }),
     ).rejects.toThrow(/unknown landUse/);
     await expect(
-      ParcelApi.grant({ extent: "/x", holder: { kind: "group", name: "g" }, areaM2: 0 }),
+      ParcelApi.grant({ extent: "/x", holder: { kind: "group", path: "/test/groups/g" }, areaM2: 0 }),
     ).rejects.toThrow(/non-positive/);
     await expect(
-      ParcelApi.grant({ extent: "/x", holder: { kind: "group" } }),
-    ).rejects.toThrow(/needs a name or ref/);
+      ParcelApi.grant({ extent: "/x", holder: { kind: "group", path: "lounge" } }),
+    ).rejects.toThrow(/needs the group's path/);
     expect(col("parcels")).toHaveLength(0);
   });
 

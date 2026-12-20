@@ -87,14 +87,11 @@ describe("AccessApi.canAtPath", () => {
     const alice = makeAvatar("alice");
     vi.spyOn(ParcelApi, "ownerOf").mockImplementation(async (path: string) =>
       path.startsWith("/world/mine/")
-        ? ({ kind: "group", name: "mine" } as never)
-        : ({ kind: "group", name: "theirs" } as never),
-    );
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockImplementation(
-      async (o) => `managed:${String((o as { name?: string }).name)}`,
+        ? ({ kind: "group", path: "/test/groups/mine" } as never)
+        : ({ kind: "group", path: "/test/groups/theirs" } as never),
     );
     vi.spyOn(GroupApi, "isMember").mockImplementation(
-      async (_key: string, ref: string) => ref === "managed:mine",
+      async (_key: string, ref: string) => ref === "/test/groups/mine",
     );
     expect(await AccessApi.canAtPath(alice, "write-document", "/world/mine/x")).toBe(true);
     expect(await AccessApi.canAtPath(alice, "write-document", "/world/theirs/x")).toBe(false);
@@ -108,6 +105,13 @@ describe("AccessApi.canAtPath", () => {
     // player owner /home/<key>; nothing else is stubbed.
     expect(await AccessApi.canAtPath(alice, "write-document", "/home/alice/scripts/a")).toBe(true);
     expect(await AccessApi.canAtPath(alice, "write-document", "/home/bob/scripts/a")).toBe(false);
+  });
+
+  it("⭐ a guest holds no pen under /home/guest-* — a guest has no home (owner, paths review)", async () => {
+    await bootRegistry();
+    const guest = makeAvatar("guest-1");
+    expect(await AccessApi.canAtPath(guest, "write-document", "/home/guest-1/scripts/a")).toBe(false);
+    expect(await AccessApi.canAtPath(guest, "eval", "/home/guest-1")).toBe(false);
   });
 
   it("⭐ the self-home ROOT /home/<self> is the player's own (controller-liquidity D9, lifted from eval)", async () => {
@@ -136,8 +140,7 @@ describe("AccessApi.canAtPath", () => {
   it("through an access token, a title outside the token's extent answers no (the MCP build, D5)", async () => {
     await bootRegistry();
     const alice = makeAvatar("alice");
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", name: "mine" } as never);
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockResolvedValue("managed:mine");
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/test/groups/mine" } as never);
     vi.spyOn(GroupApi, "isMember").mockResolvedValue(true);
     // By hand, the title answers yes on both paths.
     expect(await AccessApi.canAtPath(alice, "write-document", "/world/mine/x")).toBe(true);

@@ -125,7 +125,7 @@ beforeEach(() => {
   vi.spyOn(AppApi, 'setting').mockReturnValue('');
   vi.spyOn(BankingApi, 'accountIdsOf').mockResolvedValue([]);
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => mintApp(path)) as never);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'lounge' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/lounge' });
   const find = vi.fn(async (col: string, q: Record<string, unknown>) =>
     col === 'holder_snapshots' ? snapshots.filter((d) => Object.entries(q).every(([k, v]) => d[k] === v)) : [],
   );

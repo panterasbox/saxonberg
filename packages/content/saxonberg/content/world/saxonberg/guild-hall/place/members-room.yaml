@@ -6,8 +6,10 @@ extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 1, y: 4, z: 0 }
+  # ⭐ On B Street, as the hall is (paths D62).
+  _address: saxonberg/b-street
   shortDescription: members' room
-  keywords: [members, "members' room", room, back, quiet]
+  keywords: [members, "members' room", "members room", room, back, quiet]
   register: definite
   longDescription: |
     A small quiet room at the back of the hall, with a deep window onto a yard of gray brick and a fern in a stone pot. Two worn leather armchairs face each other across a low table, a reading lamp stands between them, and a shelf holds a few books somebody brought from home. The street does not reach in here at all. It is the guild's privilege, and it is mostly silence.
@@ -39,3 +41,7 @@ data:
       destination: /world/saxonberg/guild-hall/place/guild-hall
       door: /world/saxonberg/guild-hall/thing/members-door
       kind: /world/saxonberg/idea/way-front
+  # ⭐ The members' board (paths W8) — a job board kept for the guild's
+  # members.
+  props:
+    - /world/saxonberg/guild-hall/thing/members-board

@@ -16,7 +16,7 @@
  *   5. a pack ships documents only in dirs a kind declared by itself or a
  *      pack it depends on;
  *   6. a `unique` keyword means one document across every pack (the word
- *      dispatches without asking — an emote, a formation);
+ *      dispatches without asking — an emote, an archetype);
  *   7. a kind its catalogue resolves by LEAF ({@link LEAF_KEYED_KINDS}) ships
  *      each leaf once across every pack and every folder, though its other
  *      words may repeat — a folder groups the files and never changes the

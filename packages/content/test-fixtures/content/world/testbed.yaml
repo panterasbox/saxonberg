@@ -8,7 +8,7 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: testbed
   # ⭐ Where the testbed sits in the address namespace — the Locality
-  # `testbed` (/stuff/idea/Locality/testbed) claims `testbed`, so weather,
+  # `testbed` (/address/testbed) claims `testbed`, so weather,
   # `map` and the breadcrumb resolve here.
   _address: testbed
   # 4 m cells — the lounge's span: rooms and a small square.

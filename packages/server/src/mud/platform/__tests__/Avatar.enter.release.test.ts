@@ -43,7 +43,7 @@ function fakeInteractive(): unknown {
 }
 
 function makeRelease(id: string): Release {
-  return Release.of(`/compact/press/feed/${id}`, '/compact/press', {
+  return Release.of(`/compact/executive/organization/press/feed/${id}`, '/compact/executive/organization/press', {
     releaseId: id,
     kind: 'changelog',
     headline: 'Server up',

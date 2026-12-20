@@ -1,0 +1,6 @@
+# The Compact's court (paths S10) — the realm's court for moderation cases
+# (court.md). Its cases are /compact/court/cases/<n>, numbered here; each is
+# private to the court's holder and the accused, and read by everybody else
+# only through the court's own projection (`court`, `court case`).
+path: /compact/court
+name: the Compact's court

@@ -193,7 +193,7 @@ export default class Phone extends PhoneBase {
   private runsFor(bearer: Stuff): boolean {
     const owner = this.stampedOwner();
     if (owner === null) return true;
-    if (owner.kind === 'group') return false;
+    if (owner.kind === 'group' || owner.kind === 'office') return false;
     return owner.templatePath === bearer.getIdentityPath();
   }
 }

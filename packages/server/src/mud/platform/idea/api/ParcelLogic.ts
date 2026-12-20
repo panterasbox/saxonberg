@@ -15,7 +15,7 @@ import { TOMBSTONE_ROW } from "../../place/Tombstone";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 import type { Container } from "../../../lib/spatial/Container";
 import type { Containable } from "../../../lib/spatial/Containable";
-import { TemplatePaths } from "../../../lib/paths";
+import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import {
   ParcelRecord,
   type ParcelOwner,
@@ -25,7 +25,6 @@ import {
 } from "../../../lib/parcel/ParcelRecord";
 import type { LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
-import type { GroupRef } from "../../../lib/social/GroupProvider";
 import type ParcelRegistry from "../registry/ParcelRegistry";
 import type { PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
 
@@ -72,6 +71,18 @@ export class ParcelLogic extends ApiLogic {
     return ParcelRecord.selfHomeOwnerOf(path);
   }
 
+  /** See {@link ParcelApi.homePathFor}. */
+  @CallSecurity(ParcelApiCallers)
+  public homePathFor(identityPath: string | null | undefined): string | null {
+    const ns = TemplatePathPrefixes.avatar;
+    if (!identityPath?.startsWith(ns)) return null;
+    // ⭐ A guest has no home (owner, paths review) — no pen under `/home/guest-*`.
+    if (identityPath.startsWith(TemplatePathPrefixes.guestAvatar)) return null;
+    const leaf = identityPath.slice(ns.length);
+    if (leaf === "" || leaf.includes("/")) return null;
+    return `/home/${leaf}`;
+  }
+
   /** See {@link ParcelApi.coveringParcelOf}. */
   @CallSecurity(ParcelApiCallers)
   public coveringParcelOf(path: string): ParcelRecord | null {
@@ -112,13 +123,6 @@ export class ParcelLogic extends ApiLogic {
       );
     }
     return reg.parcelsOnWaterSource(sourcePath);
-  }
-
-  /** See {@link ParcelApi.resolveOwnerRef}. */
-  @CallSecurity(ParcelApiCallers)
-  public async resolveOwnerRef(owner: ParcelOwner): Promise<GroupRef | null> {
-    const reg = lookupRegistry();
-    return reg ? reg.resolveOwnerRef(owner) : null;
   }
 
   /** See {@link ParcelApi.extentsHeldBy}. */
@@ -434,8 +438,8 @@ export class ParcelLogic extends ApiLogic {
   private static holderName(record: ParcelRecord): string {
     const owner = record.getOwner();
     if (!owner) return 'nobody';
-    if (owner.kind === 'group') return owner.name ?? 'a group';
-    const path = owner.templatePath ?? '';
+    if (owner.kind === 'office') return owner.office.replace(/[-_]/g, ' ');
+    const path = owner.kind === 'group' ? owner.path : owner.templatePath;
     const leaf = path.split('/').filter(Boolean).pop() ?? 'somebody';
     return leaf.replace(/[-_]/g, ' ');
   }

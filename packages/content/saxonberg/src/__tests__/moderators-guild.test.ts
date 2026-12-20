@@ -22,7 +22,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
     ((row.data as { positions: Record<string, unknown>[] }).positions).map((p) => Position.fromData(p));
 
   it("⭐ the constable seat: five seats, hires members, requires the Moderators' Guild", () => {
-    const constable = positionsOf(yamlAt('platform/content/compact/constabulary.yaml')).find((p) => p.key === 'constable')!;
+    const constable = positionsOf(yamlAt('platform/content/compact/executive/organization/constabulary.yaml')).find((p) => p.key === 'constable')!;
     expect(constable.headcount).toBe(5);
     expect(constable.hiring).toBe('members');
     expect(constable.requires).toEqual({ member: '/guild/moderators' });
@@ -48,7 +48,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
     expect(member!.ads).toEqual(['/world/saxonberg/ads/moderators-guild']);
     expect(member!.issuedBy).toEqual(['/system/tpa/idea/teleport-authority']);
     expect(member!.hiredBy).toEqual([
-      { organization: '/compact/constabulary', position: 'constable' },
+      { organization: '/compact/executive/organization/constabulary', position: 'constable' },
       { organization: '/world/saxonberg/post/idea/saxonberg-post', position: 'moderator' },
       { organization: '/compact/legislature/organization/sergeant-at-arms', position: 'floor-deputy' },
     ]);
@@ -126,7 +126,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
     expect(body.executive).toBeUndefined();
     expect(body.crawl).toBeUndefined();
     expect(body.houses).toEqual([
-      { key: 'members', counts: 'votes-act/4.5', roll: { position: 'member' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
+      { key: 'members', counts: 'votes-act/4.5', roll: { group: '/guild/moderators/members' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
     ]);
     // Every rule number its own, at the placeholders' values (G-B4) — out of `config`'s reach.
     expect(Object.keys(body.rule as Record<string, unknown>).sort()).toEqual([

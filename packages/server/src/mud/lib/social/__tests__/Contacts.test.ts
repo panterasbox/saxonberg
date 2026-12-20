@@ -4,7 +4,6 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, vi } from 'vitest';
-import { Group } from '../Group';
 import { GroupApi } from '../../../api/group';
 import { ContactsMixin, type ContactEntry } from '../Contacts';
 import { Idea } from '../../stuff/Idea';
@@ -114,9 +113,9 @@ describe('ContactsMixin — group listeners and the body going', () => {
     // called a destroyed (inert) host: "change listener threw: … 'catch'".
     const o = makeStuff(() => new ContactsOwner());
     vi.spyOn(o, 'getIdentityPath').mockReturnValue('/platform/agent/Avatar/p1');
-    vi.spyOn(Group, 'find').mockResolvedValue([
-      { _id: 'g1', name: 'crew', memberIds: ['p1'] },
-    ] as never);
+    vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
+      { path: '/home/p0/groups/crew', name: 'crew', members: ['/platform/agent/Avatar/p1'] },
+    ]);
     const cancel = vi.fn();
     let release!: (h: { cancel: () => void }) => void;
     let listener: (() => void) | undefined;
@@ -133,6 +132,35 @@ describe('ContactsMixin — group listeners and the body going', () => {
 
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(() => listener!()).not.toThrow();
+    vi.restoreAllMocks();
+  });
+});
+
+describe('ContactsMixin — #265: the change listener on a host that answers through the proxy', () => {
+  it('a refresh that answers anything but a promise never throws from the listener', async () => {
+    // ⚠ #265: the listener called `this.refreshGroups().catch(…)` — a host
+    // whose method answers through the proxy (a destroyed host's, a
+    // shadow's) returns `undefined`, and `.catch` on it threw inside the
+    // provider ("change listener threw"). The listener now wraps the call
+    // so it is a promise in every case.
+    const o = makeStuff(() => new ContactsOwner());
+    vi.spyOn(o, 'getIdentityPath').mockReturnValue('/platform/agent/Avatar/p1');
+    vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
+      { path: '/home/p0/groups/crew', name: 'crew', members: ['/platform/agent/Avatar/p1'] },
+    ]);
+    let listener: (() => void) | undefined;
+    vi.spyOn(GroupApi, 'onMembershipChange').mockImplementation((async (_ref: unknown, cb: () => void) => {
+      listener = cb;
+      return { cancel: () => undefined };
+    }) as never);
+    await o.refreshGroups();
+    expect(listener).toBeDefined();
+    // The host's method now answers through the proxy with no promise.
+    const answered = vi.spyOn(o, 'refreshGroups').mockReturnValue(undefined as never);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(() => listener!()).not.toThrow();
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledTimes(1));
+    expect(warn).not.toHaveBeenCalled();
     vi.restoreAllMocks();
   });
 });

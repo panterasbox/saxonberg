@@ -519,7 +519,7 @@ export type ReleaseFeedFrame =
  * writes go back through the `notify` verb.
  *
  * - `groupRef` is the canonical ref the verb addresses (`contacts:<pid>:
- *   <label>`, `managed:<id>`, `mql:<q>`, or the bare `everyone-else` /
+ *   <label>`, a group's path, `mql:<q>`, or the bare `everyone-else` /
  *   `strangers` pseudo-subjects).
  * - `label` is the human-friendly display name (a contacts ref's bare
  *   label, else the ref itself) — display only; commands address
@@ -6320,7 +6320,7 @@ export interface CmsTreeEntry {
   path: string; // backend-local canonical path
   name: string; // last segment, for display
   kind: CmsNodeKind;
-  /** A leaf's version (mcp D8); absent on a folder. */
+  /** A leaf's version (mcp D8); absent on a folder, and on a source file (read it for its version, #342). */
   version?: string;
 }
 

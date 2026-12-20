@@ -63,7 +63,7 @@ declareFile({
 /** The jury is account tenure (archive D14): the founder is aged to be the oldest account. */
 const JUROR_AGE_S = 10 * 365 * 86_400;
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 
 const squash = (t: string): string =>
   plain(t)
@@ -213,7 +213,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     for (const [s, a] of [[cal, 1], [dee, 2]] as const) {
       const voted = await say(s, `poll vote ${n} ${a}`);
       expectOk(voted.r);
-      expect(voted.text, voted.text).toContain(`Voted on poll ${n}. You can change it until it closes.`);
+      expect(voted.text, voted.text).toContain(`in the show's poll ${n}.`);
     }
     const live = await overlay.show('the poll with two votes', (st) => st.polls.some((p) => p.poll === n && p.tally === 'harbor 1 · mill 1'), mark);
     expect(live.polls.find((p) => p.poll === n)).toEqual({ poll: n, question: 'Build what next?', jury: false, tally: 'harbor 1 · mill 1' });
@@ -242,23 +242,25 @@ suite('the floor census — the vote substrate (W1)', () => {
     const contested = await say(bea, `court contest ${caseN} it was a quote`);
     expectOk(contested.r);
     const view = await say(cal, `court case ${caseN}`);
-    const jury = Number(/Advisory jury: poll (\d+), open — tallies hidden until it closes\./.exec(view.text)?.[1]);
-    expect(jury, view.text).toBeGreaterThan(0);
+    // ⭐ paths D8: the jury is poll 1 kept under the case, reached with `--in cases/<n>`.
+    const jury = Number(/The advisory jury: poll (\d+) under this case/.exec(view.text)?.[1]);
+    expect(jury, view.text).toBe(1);
+    const IN = `--in cases/${caseN}`;
     const listed = await say(cal, 'poll');
-    expect(listed.text, listed.text).toContain(`${jury} Case ${caseN} — uphold, lift, or vary? (advisory jury · tallies hidden until close)`);
+    expect(listed.text, listed.text).toContain(`Case ${caseN} at the court — poll ${jury} (advisory jury): tallies hidden until close`);
 
-    const voted = await say(dee, `poll vote ${jury} 2`);
+    const voted = await say(dee, `poll vote ${jury} 2 ${IN}`);
     expectOk(voted.r);
-    expect(voted.text, voted.text).toContain(`Voted on poll ${jury}. You can change it until it closes.`);
-    const notTheirs = await say(founder, `poll end ${jury}`);
+    expect(voted.text, voted.text).toContain(`You voted for "lift" in case ${caseN} at the court's poll ${jury}.`);
+    const notTheirs = await say(founder, `poll end ${jury} ${IN}`);
     expect(reasonOf(notTheirs.r), JSON.stringify(notTheirs.r.notes)).toBe('poll-the-courts');
 
     const decided = await say(founder, `court decide ${caseN} vary 7d`);
     expectOk(decided.r);
     expect(decided.text, decided.text).toContain(`Case ${caseN} decided: varied to 7 days. The advisory jury said: uphold 0 · lift 1 · vary 0.`);
-    const closed = await say(cal, `poll ${jury}`);
+    const closed = await say(cal, `poll ${jury} ${IN}`);
     expect(closed.text, closed.text).toContain(`Poll ${jury} — Case ${caseN} — uphold, lift, or vary? closed uphold 0 · lift 1 · vary 0`);
-    expect(reasonOf((await say(dee, `poll vote ${jury} 1`)).r)).toBe('poll-closed');
+    expect(reasonOf((await say(dee, `poll vote ${jury} 1 ${IN}`)).r)).toBe('poll-closed');
     record.push(`C-a2 green: case ${caseN} contested; jury poll ${jury} voted, closed by the verdict with its totals`);
   }, 240_000);
 
@@ -277,8 +279,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     const path = `/home/${bea.playerId}/${name}`;
     const made = await say(bea, `subject make ${name}`);
     expectOk(made.r);
-    expect(made.text, made.text).toContain(`Made ${path} — private, like your home;`);
-    expect(made.text, made.text).toContain('opens it.');
+    expect(made.text, made.text).toContain(`You made the subject ~/${name}. It is private, like your home.`);
 
     const noPen = await say(bea, `subject make /compact/census-${name}`);
     expect(reasonOf(noPen.r), JSON.stringify(noPen.r.notes)).toBe('subject-no-pen');
@@ -296,7 +297,7 @@ suite('the floor census — the vote substrate (W1)', () => {
 
     expectOk((await say(bea, `forum on ${name}`)).r);
     const outside = await say(cal, `forum post ${path} from outside`);
-    expect(outside.text, outside.text).toContain(`No subject you can read is called ${path}.`);
+    expect(outside.text, outside.text).toContain(`There is no subject called ${path}.`);
     expectOk((await say(bea, `title readers ${path} public`)).r);
 
     const title = `census thread ${name}`;
@@ -350,7 +351,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     expectOk(lit.r);
     expect(lit.text, lit.text).toContain(`Attached chat to '${path}'.`);
     const shut = await say(cal, `chat join ${path}`);
-    expect(shut.text, shut.text).toContain(`No subject you can read is called ${path}.`);
+    expect(shut.text, shut.text).toContain(`There is no subject called ${path}.`);
     cal.clearCaptures();
     expectOk((await say(dee, `chat ${name} only dee may hear this`)).r);
     await cal.listen(800).catch(() => '');
@@ -390,7 +391,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     );
     expectOk((await say(bea, `chat join ${grp}`)).r);
     const stranger = await say(founder, `chat join ${grp}`);
-    expect(stranger.text, stranger.text).toContain(`No subject you can read is called ${grp}.`);
+    expect(stranger.text, stranger.text).toContain(`There is no subject called ${grp}.`);
     record.push(`C-b2 green: ${path} lit, private then public, history, anonymity, mute; ${handle} promoted to ${grp}`);
   }, 240_000);
 
@@ -460,7 +461,7 @@ suite('the floor census — the vote substrate (W1)', () => {
       const history = await say(member, `chat history ${chan}`);
       expect(history.text, history.text).toContain(line);
       const stranger = await say(cal, `chat join ${chan}`);
-      expect(stranger.text, stranger.text).toContain(`No subject you can read is called ${chan}.`);
+      expect(stranger.text, stranger.text).toContain(`There is no subject called ${chan}.`);
       record.push(`C-b6 green: ${chan} made and read by a member; refused to a stranger`);
     } finally {
       member.close();

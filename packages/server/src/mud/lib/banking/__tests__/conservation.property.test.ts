@@ -591,6 +591,11 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
     vi.spyOn(AppApi, "setting").mockImplementation((k: string) =>
       k === AppSettingKeys.bankingSalesTaxRate ? "0.1" : current(k),
     );
+    // The sales tax is read at the sale's place (paths W9).
+    const at = AppApi.settingAt.bind(AppApi);
+    vi.spyOn(AppApi, "settingAt").mockImplementation(async (k: string, p: string) =>
+      k === AppSettingKeys.bankingSalesTaxRate ? "0.1" : at(k, p),
+    );
     vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (who) => who === (GOVERNOR as never));
   });
   afterEach(async () => {
@@ -721,6 +726,11 @@ describe("⭐⭐ state flips before money (money-sweep D3) — racing pairs", ()
     const current = AppApi.setting.bind(AppApi);
     vi.spyOn(AppApi, "setting").mockImplementation((k: string) =>
       k === AppSettingKeys.bankingSalesTaxRate ? "0.1" : current(k),
+    );
+    // The sales tax is read at the sale's place (paths W9).
+    const at = AppApi.settingAt.bind(AppApi);
+    vi.spyOn(AppApi, "settingAt").mockImplementation(async (k: string, p: string) =>
+      k === AppSettingKeys.bankingSalesTaxRate ? "0.1" : at(k, p),
     );
   });
   afterEach(() => {

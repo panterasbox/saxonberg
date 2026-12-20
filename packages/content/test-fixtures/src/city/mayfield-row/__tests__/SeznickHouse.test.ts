@@ -189,7 +189,7 @@ function installStore(): void {
       _id: `p-${++idCounter}`,
       extent: '/world/terminus/city/mayfield-row',
       zonePath: '/world/terminus/city/mayfield-row',
-      owner: { kind: 'group', name: 'terminus' },
+      owner: { kind: 'group', path: '/world/terminus/groups/terminus' },
       parentParcel: null,
       grants: [],
       allowance: null,
@@ -200,7 +200,7 @@ function installStore(): void {
       extent: HOUSE,
       zonePath: HOUSE,
       // The city's since power-utility D21.
-      owner: { kind: 'group', name: 'terminus' },
+      owner: { kind: 'group', path: '/world/terminus/groups/terminus' },
       parentParcel: '/world/terminus/city/mayfield-row',
       grants: [],
       allowance: null,
@@ -271,22 +271,9 @@ async function building(): Promise<BuildingWarren> {
   return StuffApi.singleton<BuildingWarren>(BUILDING);
 }
 
-/** Walter's authority: conferred membership in the owner group (the
- *  installer's seam, reached on the raw logic — the Katie test shape). */
+/** Walter's authority: membership of the owner group (the test seam). */
 async function conferStaff(memberKey: string): Promise<void> {
-  const { ref } = await GroupApi.ensureGroup('terminus', {
-    kind: 'system',
-  });
-  const GroupLogicCls = (await StuffApi.loadClassByPath(
-    '/platform/idea/api/GroupLogic',
-  )) as new () => Stuff;
-  const { ProxyApi } = await import('@saxonberg/server/mud/api/proxy');
-  const logic = ProxyApi.unwrap(
-    StuffApi.singletonSync('/platform/idea/api/group', () => new GroupLogicCls()) as unknown as Stuff,
-  ) as unknown as {
-    ensureMember(ref: unknown, id: string, role: string): Promise<unknown>;
-  };
-  await logic.ensureMember(ref, memberKey, 'member');
+  await GroupApi.ensureMemberForTest('/world/terminus/groups/terminus', memberKey, 'member');
 }
 
 function stubCommand(verb: string): CommandDefinition {
@@ -496,7 +483,7 @@ describe('Seznick House — the lease loop', () => {
       _id: `p-${++idCounter}`,
       extent: '/world/elsewhere/dorms/f1-r1',
       zonePath: '/world/elsewhere/dorms/f1-r1',
-      owner: { kind: 'group', name: 'landlord' },
+      owner: { kind: 'group', path: '/test/groups/landlord' },
       parentParcel: '/world/elsewhere/dorms',
       grants: [],
       allowance: null,

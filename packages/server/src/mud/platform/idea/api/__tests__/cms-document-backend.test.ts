@@ -16,6 +16,7 @@ import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CmsApi } from "../../../../api/cms";
 import { DocumentApi } from "../../../../api/document";
+import { WikiApi } from "../../../../api/wiki";
 import { CMS_ABSENT_VERSION } from "@saxonberg/types";
 import { AccessApi } from "../../../../api/access";
 import { ExecutionContextApi } from "../../../../api/execution-context";
@@ -168,5 +169,36 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
     expect(scripts).toHaveLength(0);
     await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
     expect(scripts).toHaveLength(1);
+  });
+});
+
+describe("⭐ the wiki in the document tree — read-only (paths D14, G8)", () => {
+  it("lists /wiki by namespace and a namespace by page, reads a page's source, and refuses a write", async () => {
+    vi.spyOn(AccessApi, "mayRead").mockResolvedValue(true);
+    vi.spyOn(WikiApi, "listingAt").mockImplementation(async (path: string) =>
+      path === "/wiki"
+        ? { folders: ["/wiki/main", "/wiki/moderators-guild"], pages: [] }
+        : path === "/wiki/moderators-guild"
+          ? { folders: [], pages: ["/wiki/moderators-guild/handbook"] }
+          : null,
+    );
+    vi.spyOn(WikiApi, "sourceAt").mockImplementation(async (path: string) =>
+      path === "/wiki/moderators-guild/handbook" ? { body: "# The Moderators' Handbook", rev: 2 } : null,
+    );
+    const root = await runAs(() => CmsApi.listTree("document", "/wiki"));
+    expect(root.entries.map((e) => [e.path, e.kind])).toEqual([
+      ["/wiki/main", "folder"],
+      ["/wiki/moderators-guild", "folder"],
+    ]);
+    const ns = await runAs(() => CmsApi.listTree("document", "/wiki/moderators-guild"));
+    expect(ns.entries.map((e) => [e.path, e.name, e.kind])).toEqual([
+      ["/wiki/moderators-guild/handbook", "handbook", "leaf"],
+    ]);
+    const read = await runAs(() => CmsApi.read("document", "/wiki/moderators-guild/handbook"));
+    expect(read).toMatchObject({ kind: "leaf", body: "# The Moderators' Handbook", language: "markdown" });
+    expect(await runAs(() => CmsApi.stat("document", "/wiki/moderators-guild"))).toMatchObject({ exists: true, kind: "folder" });
+    await expect(
+      runAs(() => CmsApi.write("document", "/wiki/moderators-guild/handbook", "vandal", read.version ?? CMS_ABSENT_VERSION)),
+    ).rejects.toThrow(/read-only here: `wiki edit` writes it/);
   });
 });

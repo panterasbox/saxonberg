@@ -100,7 +100,7 @@ const BAR = '/world/lounge/place/bar';
 const POST = '/world/saxonberg/post/place/post';
 const WATCH_HOUSE = '/world/saxonberg/watch-house/place/watch-house';
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 /** The owner's Twitch login (the studio's), so the one list holds Twitch beside GitLab. */
 const OWNER_TWITCH = 'Bobalu_Smallberries';
 /** The git author email of the lounge's rows (`git log --format=%ae`). */
@@ -342,7 +342,7 @@ async function appoint(s: Session, seat: string, house: string, where: string, s
 
 /** The gig ids on the board where `s` stands. */
 async function boardIds(s: Session): Promise<Set<string>> {
-  return new Set([...(await s.prose('job')).matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!));
+  return new Set([...(await s.prose('job')).matchAll(/\[(\d+)\]/g)].map((m) => m[1]!));
 }
 
 /** B posts a run on the testbed's board: deliver THIS notebook to the approach, for 3. */

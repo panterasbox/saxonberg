@@ -399,7 +399,7 @@ export type HeldLicenseKind = "owned" | "subscription";
 
 /** One app license a line holds (the Exchange build). */
 export interface LicenseEntry {
-  /** The store listing it was bought from (`testbed-notes`). */
+  /** The store listing it was bought from — the listing document's path (`/world/terminus/apps/testbed-notes`; paths W4). */
   listing: string;
   /** The App row it licenses. */
   app: string;

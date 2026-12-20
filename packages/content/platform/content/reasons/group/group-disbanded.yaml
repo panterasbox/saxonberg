@@ -1,0 +1,4 @@
+# `group delete <group>` (paths D5; worded by the build, G10).
+facts:
+  path: text
+says: "The group {{ path }} is disbanded."

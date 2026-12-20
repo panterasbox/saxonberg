@@ -364,7 +364,7 @@ recorded authoring diagnostic at every settle — never a silent skip.
 
 ⭐ **Who pays is the ground's to say** (alpha-places, the owner 2026-12-12:
 *"treasury pays"*). A title claim's **`powerPayer`** names the account owner
-a premises' bill goes to — `/compact/treasury` for the Treasury (the one
+a premises' bill goes to — `/compact/executive/organization/treasury` for the Treasury (the one
 state account), a house's path for a house — inherited down the parcel walk
 like `feeder` (`ParcelApi.powerOf(…).payer`), so a city declares it **once**
 on its own parcel. Nothing named up the walk: the title holder pays, as

@@ -244,7 +244,7 @@ describe("the notify controllers", () => {
 
   it("enforces the 50-rule soft cap with a rejection", async () => {
     const g = makeGiver();
-    for (let i = 0; i < 50; i++) g.setNotifyRule(`managed:g${i}`, {});
+    for (let i = 0; i < 50; i++) g.setNotifyRule(`/test/groups/g${i}`, {});
     g.addContact({ kind: "avatar", playerId: "p-o", label: "over", source: "self", addedAt: 0 });
     expect(g.notifyRules()).toHaveLength(50);
 
@@ -259,7 +259,7 @@ describe("the notify controllers", () => {
 
   it("⭐ a typed private ref is refused with the relation spelling (D-B9)", async () => {
     const g = makeGiver();
-    for (const raw of ["contacts:me:friends", "managed:guild", "mql:x", "party:p"]) {
+    for (const raw of ["contacts:me:friends", "/test/groups/guild", "mql:x", "party:p"]) {
       await run(g, { subcommand: "set", ref: raw, color: "teal" });
       expect(note).toHaveBeenCalled();
       expect(captured?.toString() ?? "").not.toContain("Set rule");

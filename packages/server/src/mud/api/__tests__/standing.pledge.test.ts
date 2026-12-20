@@ -48,7 +48,7 @@ const AV = '/platform/agent/Avatar/';
 const A = `${AV}a`;
 const B = `${AV}b`;
 const H = 14 * 86_400;
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 const EXECUTIVE = '/compact/executive';
 
 const ref = (provision: string) => ({ citation: `standing-act/${provision}`, provision, title: 'The Standing Act', version: 'v1', text: '' });

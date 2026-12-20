@@ -67,7 +67,7 @@
  * there will be a second composer to justify it.
  */
 
-import type { SeatKey } from './Position';
+import type { SeatKey, SeatRef } from './Position';
 import { Lock } from '../lock/Lock';
 import { type MixinConstructor, type FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -289,6 +289,13 @@ export interface Employed {
 
   // The actor face (F4) — forwards into EmploymentLogic.
   quitJob(organizationPath: string): Promise<void>;
+  /**
+   * ⭐ The seats this person holds by being on a roll (paths W3c — one
+   * list): each organization seat that names a group they are on, read off
+   * the groups alone. Such a seat keeps no `Employment` record, so it is
+   * never among {@link getActiveEmployments}.
+   */
+  getMemberships(): Promise<readonly SeatRef[]>;
   /**
    * ⭐ The house could not pay this worker's wage (sugar D10). The payroll
    * reports the FACT — what stands owed and since when — and the worker
@@ -679,9 +686,14 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
     // ------- the actor face (F4) — forwards into EmploymentLogic -------
 
-    /** Quit `organizationPath` (status → quit; unlinks the house account). */
+    /** Quit `organizationPath` (status → quit; unlinks the house account; off any roll there). */
     public quitJob(organizationPath: string): Promise<void> {
       return employedLogic().quit(this as unknown as Stuff, organizationPath);
+    }
+
+    /** See {@link Employed.getMemberships}. */
+    public getMemberships(): Promise<readonly SeatRef[]> {
+      return employedLogic().membershipsOf(this as unknown as Stuff);
     }
 
     /** See {@link Employed.onWageRefused}. */

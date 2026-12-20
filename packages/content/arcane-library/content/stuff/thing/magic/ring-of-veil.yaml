@@ -31,7 +31,7 @@ data:
   decay:
     whole: { corrosion: bloom }
   regionTarget: 1
-  descriptorClass: ring
+  descriptorClass: /system/arcana/descriptor-banks/ring
   identifiedName: a ring of veil
   # The wearer feels nothing; watchers see someone else. Not
   # self-identifying — the mirror is the only tell.

@@ -66,7 +66,7 @@ const SOLD_LOT = 'lot-1';
 /**
  * The founder lays `kinds` on the floor at `where` for an ordinary player
  * to pick up. Cloning a `/trade/*` or `/stuff/*` kind is the Minister of
- * Trade's (the title over those kinds is `/compact/trade`'s), and the
+ * Trade's (the title over those kinds is `/compact/executive/organization/trade`'s), and the
  * founder holds that seat by default; the founder sits on no committee,
  * so it is seated on the one over `where` (wizard-axis D13/D18).
  */

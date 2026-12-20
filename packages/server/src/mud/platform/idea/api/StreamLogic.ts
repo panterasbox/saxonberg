@@ -9,6 +9,8 @@ import { MessageApi } from '../../../api/message';
 import { ModerationApi } from '../../../api/moderation';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
+import { ParcelApi } from '../../../api/parcel';
+import { TemplatePathPrefixes } from '../../../lib/paths';
 import { AppApi } from '../../../api/app';
 import { WorldClockApi } from '../../../api/worldclock';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -482,7 +484,9 @@ export class StreamLogic extends ApiLogic {
   @CallSecurity(StreamApiCallers)
   public async broadcastLog(playerId: string): Promise<BroadcastLog | null> {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(playerId)) return null;
-    const doc = await DocumentApi.read(`/home/${playerId}/${BROADCAST_LOG_LEAF}`);
+    const home = ParcelApi.homePathFor(`${TemplatePathPrefixes.avatar}${playerId}`);
+    if (home === null) return null;
+    const doc = await DocumentApi.read(`${home}/${BROADCAST_LOG_LEAF}`);
     if (!doc || doc.getKind() !== 'broadcast-log') return null;
     return BroadcastLog.fromData(doc.getData());
   }
@@ -829,7 +833,7 @@ export class StreamLogic extends ApiLogic {
   private heardOffice(o: OfficeChangedEvent): void {
     const now = Date.now();
     for (const host of onAirHosts()) {
-      host.offerCrawlLine({ key: `office:${o.officeKey}:${o.at}`, source: 'office', text: o.line }, now);
+      host.offerCrawlLine({ key: `office:${o.office}:${o.at}`, source: 'office', text: o.line }, now);
     }
   }
 
@@ -882,7 +886,8 @@ export class StreamLogic extends ApiLogic {
     const actor = actingPlayer();
     if (!actor) return refused('program-guest', {});
     if (!PROGRAM_NAME_RE.test(name)) return refused('program-bad-name', { name });
-    const home = homeOf(actor);
+    // A player's own home branch — where their program is owned by default.
+    const home = actor.getHomePath() ?? '';
     const owner = (opts.owner ?? '').trim().replace(/\/+$/, '') || home;
     if (!(await holdsPen(actor, owner, name))) {
       return refused('program-owner-refused', { owner });
@@ -1354,12 +1359,6 @@ function actingPlayer(): Avatar | null {
   return actor;
 }
 
-/** A player's own home branch — where their program is owned by default. */
-function homeOf(actor: Avatar): string {
-  const key = actor.getIdentityPath()?.split('/').filter(Boolean).pop() ?? '';
-  return `/home/${key}`;
-}
-
 /**
  * ⭐ **Whose pen** (D11): may `actor` write under `owner`? The document
  * store's own write gate, asked of a path inside the owner's branch — it
@@ -1379,7 +1378,7 @@ async function holdsPen(actor: Avatar, owner: string, name: string): Promise<boo
  * every owner write.
  */
 function captionFor(actor: Avatar, owner: string): string {
-  if (owner === homeOf(actor)) return actor.getName() || actor.getPresentation();
+  if (owner === actor.getHomePath()) return actor.getName() || actor.getPresentation();
   return owner.split('/').filter(Boolean).pop() ?? owner;
 }
 
@@ -1959,7 +1958,7 @@ function channelHosts(service: Service, handle: string): Array<Stuff & Broadcast
 }
 
 /** Where each platform's split row is read — the Receivership's (capital-faucet D5). */
-const SPLITS_ROOT = '/compact/capital/splits';
+const SPLITS_ROOT = '/compact/executive/organization/capital/splits';
 
 /** A service's split row, parsed, or null (a malformed row warns). */
 async function readSplit(service: string): Promise<CapitalSplit | null> {
@@ -2452,6 +2451,9 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
       if (!MixinApi.isContainer(room)) continue;
       for (const board of room.getContents()) {
         if (!(board instanceof JobBoard)) continue;
+        // ⭐ A board kept for one group shows its gigs to its members only
+        // (paths D12) — never on a public crawl.
+        if (board.getAudience() !== null) continue;
         const boardPath = board.getTemplatePath();
         if (!boardPath) continue;
         const boardName = (await TemplateApi.presentationOf(boardPath))?.definite() ?? board.getPresentation();
@@ -2475,15 +2477,18 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   if (terms !== null) standing.push({ key: 'terms', source: 'terms', text: terms });
   // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
   // and the juries when it holds the court — never every host's.
-  const onAir = new Set((await VoteApi.onAir(playerId)).map((p) => p.poll));
+  // A poll is numbered under its parent (paths D8): the show's poll 1 and a
+  // case's jury (poll 1 under the case) are told apart by what they are.
+  const aired = (p: { jury: boolean; poll: number; question: string }): string => `${String(p.jury)}|${p.poll}|${p.question}`;
+  const onAir = new Set((await VoteApi.onAir(playerId)).map(aired));
   for (const poll of onAir.size > 0 ? await VoteApi.list() : []) {
-    if (poll.state !== 'open' || !onAir.has(poll.poll)) continue;
+    if (poll.state !== 'open' || !onAir.has(aired(poll))) continue;
     if (poll.jury && poll.case !== null) {
       const text = await wordLine('ticker-court', { case: poll.case, poll: poll.poll });
-      if (text !== null) standing.push({ key: `court:${poll.poll}`, source: 'court', text });
+      if (text !== null) standing.push({ key: `court:${poll.in}`, source: 'court', text });
     } else if (!poll.jury) {
       const text = await wordLine('ticker-poll', { poll: poll.poll, question: poll.question });
-      if (text !== null) standing.push({ key: `poll:${poll.poll}`, source: 'polls', text });
+      if (text !== null) standing.push({ key: `poll:${poll.in}:${poll.poll}`, source: 'polls', text });
     }
   }
   const door = place ? await wordLine('ticker-door', { place: place.name }) : null;

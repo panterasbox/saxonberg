@@ -37,7 +37,7 @@ block, never this file. Back to [all slates](../README.md).
 | [studio](./studio-slate.md) | build | UNBUILT | the studio as a location with a screen showing the stream · `!join` from chat to the audience in seconds · the chat command path (`!ask` `!vote` `!submit` `!join`) for viewers who never sign in · the docket (topics proposed and voted, and the backlog as a docket) … |
 | [wiki-content](./wiki-content-slate.md) | build | UNBUILT | ⭐ **the in-client reader first** (§ 8 — the `wiki` mode: the wiki's docked panel card and the page as the full card; the `portal` namespace, help as a portal) · ⭐ **pages live in the pack, Mongo holds only what players write** (§ 10 — so no boot, reset or test world writes the corpus) · the corpus, 600–800 pages by portal (§ 9) · pages shipped by the pack that adds the thing … |
 
-## Partial — substrate shipped, the remainder below (29)
+## Partial — substrate shipped, the remainder below (28)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -57,7 +57,6 @@ block, never this file. Back to [all slates](../README.md).
 | [forums-full](./forums-full-slate.md) | ? | DESIGNED | requirements and builds. Natural cut: (1) the editor engine + `rich` + references, (2) media ingest, (3) the Reddit-standard features, (4) moderation by reach (a law change plus a measurement). § Open lists what is still undecided. |
 | [game-mcp](./game-mcp-slate.md) | build | DESIGNED | scoped personal access tokens — **token auth on both doors** is the build's core (§ 3b; ⚠ no non-session auth exists in the backend) · the server, beside the game · the five tools · versioned writes … |
 | [git-workflow](./git-workflow-slate.md) | wave | PARTIAL | finer-than-branch review + auto-open-MR (Wave 2) · reset/ force-push history rewrites and their admin-tier gating · the content/ document → git bridge (a Mongo→file export) · per-user `/home` submodules |
-| [groups-by-path](./groups-by-path-slate.md) | tail | DESIGNED | requirements and a build — the group document at a path, ownership as the path's title, the ref as the path, roster readers as the path's readers, packs ensuring by path. |
 | [help](./help-slate.md) | build | PARTIAL | Wave 2 — taxonomy/unit and mechanics projectors, `help` fields on immutable definitions, the Docs group in the shell's grouped search + the client typeahead slice, `{{help:…}}` transclusion, the inspection↔help bridge · Wave 3's pre-auth public face + the standalone `api-model` docs render · L3 source surfacing |
 | [illustration](./illustration-slate.md) | build | THE | ⭐⭐ **style as a ROW** + `StyleCatalogue` + the chain resolve (the gallery) · ⭐⭐ **a declared shape per row** (wide · tall · square) that the generator honors and the card never crops … |
 | [kick-relay](./kick-relay-slate.md) | tail | PARTIAL | phase-2 posting (`kick-reauth` + `chat:write` through the existing throttle/echo-suppress) · boot-time webhook-subscription reconciliation · `kick.com/video/…` URL forms |

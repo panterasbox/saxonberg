@@ -26,6 +26,7 @@ import { GroupApi } from '../../../api/group';
 import { CompactApi } from '../../../api/compact';
 import { ProvenanceApi } from '../../../api/provenance';
 import { ParcelApi } from '../../../api/parcel';
+import { PlayerApi } from '../../../api/player';
 import { EventApi, Events } from '../../../api/event';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
@@ -62,8 +63,7 @@ async function maintainsPack(subject: Stuff, id: string): Promise<boolean> {
   }
   const key = subject.getIdentityPath?.() ?? subject.getTemplatePath();
   if (!key) return false;
-  const group = await (await GroupApi.registry()).managed().findByName(m.group);
-  return !!group?._id && (await GroupApi.isMember(key, `managed:${group._id}`));
+  return GroupApi.isMember(key, m.group);
 }
 
 function actor(): Stuff | null {
@@ -210,7 +210,7 @@ function onlineAuthor(authorPath: string): Stuff | undefined {
 }
 
 /** The ops fallback for an unstaffed pack's diagnostics: the executive. */
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 
 /** One frame to one online recipient — best-effort, never throws. */
 function pushTo(av: Stuff, ev: DiagnosticEvent): void {
@@ -229,14 +229,13 @@ function pushTo(av: Stuff, ev: DiagnosticEvent): void {
 /**
  * Who a pack channel's diagnostic goes to (content-packs wave 3, D7): the
  * pack's maintainers — its group's online members, or an organization's
- * staff and head — else the executive (`/compact/executive`'s committee).
+ * staff and head — else the executive (`/compact/executive/organization/prime-minister`'s committee).
  */
 async function packRecipients(packId: string): Promise<Stuff[]> {
   const info = await PackApi.maintainersOf(packId);
   const m = info?.staffed ? info.maintainers : null;
   if (m && 'group' in m) {
-    const group = await (await GroupApi.registry()).managed().findByName(m.group);
-    return group?._id ? GroupApi.membersOf(`managed:${group._id}`) : [];
+    return GroupApi.membersOf(m.group);
   }
   return CompactApi.committeeMembersOf(m && 'organization' in m ? m.organization : EXECUTIVE);
 }
@@ -265,8 +264,12 @@ async function titleRecipients(path: string): Promise<Stuff[]> {
     return av ? [av] : [];
   }
   if (owner.kind === 'organization') return CompactApi.committeeMembersOf(owner.templatePath);
-  const ref = await ParcelApi.resolveOwnerRef(owner);
-  return ref ? GroupApi.membersOf(ref) : [];
+  if (owner.kind === 'office') {
+    const held = await CompactApi.officeHolderOf(owner.office);
+    const av = held.kind === 'seated' ? PlayerApi.findAvatarByPlayerId(held.holderPlayerId) : undefined;
+    return av ? [av] : [];
+  }
+  return GroupApi.membersOf(owner.path);
 }
 
 /** Best-effort push — store-is-truth, push-is-courtesy. A pack channel routes to its maintainers; anything else to the author. */

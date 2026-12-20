@@ -82,3 +82,10 @@ title — content, realm by realm.
 1. The register's shape — what a filing records, how long a mark lasts unused, and what a lapse does.
 2. How a buyer's experience of one bottle writes belief about its brand, and how strongly.
 3. Counterfeits — a mark on goods its owner did not make, and what reveals one.
+
+## Open: where a government's mark lives (owner, 2026-12-17, paths build)
+
+A firm's marks live at `/corpo/<firm>/brands/<mark>` and an independent business's beside its business row (paths W5).
+A polity's mark (test-fixtures' `flag-terminus-city`, `government: terminus-city`) has no ruled home and stays in the
+commons at `/stuff/idea/corpo/Brand/`. Beside the Government row would break that folder's one-family rule and
+`GovernmentCatalogue`'s descendant read. Decide with the government tree's next build.

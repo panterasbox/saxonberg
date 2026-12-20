@@ -16,11 +16,12 @@ interface DecideModel extends CommandModel {
   case?: string;
   verdict?: string;
   duration?: string;
+  in?: string;
 }
 
 export default class CourtDecideController extends CommandController<DecideModel> {
   async execute(model: DecideModel, context: CommandContext): Promise<void> {
-    const answer = await CourtApi.decide(model.case ?? '', model.verdict ?? '', model.duration);
+    const answer = await CourtApi.decide(model.case ?? '', model.verdict ?? '', model.duration, model.in);
     if (answer instanceof Refusal) return this.refuse(context, answer);
     return this.sayRows(context, [
       {

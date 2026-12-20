@@ -22,7 +22,6 @@ import { MixinApi } from '../../../api/mixin';
 import { GrammarApi } from '../../../api/grammar';
 import { Mixins } from '../../../lib/mixin';
 import { Template } from '../../../lib/stuff/Template';
-import { Group } from '../../../lib/social/Group';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { DiagnosticApi } from '../../../api/diagnostics';
@@ -73,9 +72,10 @@ function isReaderOf(owners: readonly string[]): boolean {
 /** Where the readers settings are filed — always public: who may read a path is not secret. */
 const READERS_BRANCH = '/platform/readers';
 
-/** The member key of the home `path` lies at or under (`/home/<key>[/…]`), else null. */
-function homeKeyOf(path: string): string | null {
-  return /^\/home\/([^/]+)(?:\/|$)/.exec(path)?.[1] ?? null;
+/** The home `path` lies at or under (`/home/<key>`), else null — the one self-home rule, read for the branch too. */
+function homeAt(path: string): string | null {
+  const owner = ParcelApi.selfHomeOwnerOf(`${path}/`);
+  return owner?.kind === 'player' ? owner.templatePath : null;
 }
 
 /** The last segment of an identity path — a player's home key. */
@@ -83,16 +83,16 @@ function leafOf(identityPath: string): string {
   return identityPath.split('/').filter(Boolean).pop() ?? '';
 }
 
-/** Is `identityPath` the member whose home is `/home/<key>`? */
-function isHomeMember(identityPath: string, key: string): boolean {
-  return PlayerApi.isAvatarIdentityPath(identityPath) && leafOf(identityPath) === key;
+/** Is `identityPath` the member whose home is `home`? */
+function isHomeMember(identityPath: string, home: string): boolean {
+  return ParcelApi.homePathFor(identityPath) === home;
 }
 
 /** Identity match for a player owner, in either stored form (identity path or self-home). */
 function ownsAsPlayer(identityPath: string, owner: ParcelOwner & { kind: 'player' }): boolean {
   if (owner.templatePath === identityPath) return true;
-  const key = homeKeyOf(owner.templatePath);
-  return key !== null && isHomeMember(identityPath, key);
+  const home = homeAt(owner.templatePath);
+  return home !== null && isHomeMember(identityPath, home);
 }
 
 /** A path's readers as the rule reads them — the answer before it is put into names. */
@@ -145,17 +145,30 @@ async function applyClaimReaders(): Promise<void> {
  */
 async function readersOfImpl(path: string): Promise<ReadersRule> {
   if (isOpsPath(path)) return opsReadersOf(path);
-  const home = homeKeyOf(path);
+  const home = homeAt(path);
   const setting = await settingFor(path);
   // ⭐ A home is its member's alone (D89): a setting filed ABOVE
   // `/home/<key>` (a stale `/home` row) never governs inside a home.
-  if (setting !== null && (home === null || homeKeyOf(setting.path) === home)) {
+  if (setting !== null && (home === null || homeAt(setting.path) === home)) {
     return { mode: setting.mode, from: setting.path, allow: setting.allow, holder: setting.holder };
   }
   if (home !== null) {
-    return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: `/home/${home}` } };
+    return { mode: 'private', from: null, allow: [], holder: { kind: 'player', templatePath: home } };
   }
   return { mode: 'public', from: null, allow: [], holder: null };
+}
+
+/* ─────────────── a kept record — read by its seat (paths D7) ─────────────── */
+
+/**
+ * ⭐ Does `path` hold a KEPT record (a kind declared `filed: kept` — a
+ * hire)? Its readers are its keeper's (P23): the keeper files them with
+ * the record, nobody widens them afterwards, and an organization that holds
+ * it reads it by its SEAT — the appointing authority — never by its people.
+ */
+async function holdsKeptRecord(path: string): Promise<boolean> {
+  const doc = await StoredDocument.findByPath(path);
+  return doc !== null && DocumentApi.kinds().byName(doc.getKind())?.filedBy() === 'kept';
 }
 
 /* ─────────────────── `/ops` — read by its seat (archive D18) ─────────────────── */
@@ -216,14 +229,30 @@ async function holderReads(actor: Stuff, identityPath: string, holder: ParcelOwn
     const org = await organizationAt(holder.templatePath);
     return org !== null && (await org.opensBooksTo(actor));
   }
-  const ref = await ParcelApi.resolveOwnerRef(holder);
-  return ref !== null && (await GroupApi.isMember(identityPath, ref));
+  if (holder.kind === 'office') return holdsOfficeOf(actor, holder.office);
+  return GroupApi.isMember(identityPath, holder.path);
+}
+
+/** Does `actor` hold the office `office` (the vacancy rule included)? Fails closed. */
+async function holdsOfficeOf(actor: Stuff, office: string): Promise<boolean> {
+  // Lazy: the compact Api reaches access at load.
+  const { CompactApi } = await import('../../../api/compact');
+  try {
+    return await CompactApi.holdsOffice(actor, office);
+  } catch {
+    return false;
+  }
+}
+
+/** Is an allow entry a person (an Avatar's identity path) rather than a group? */
+function isPersonEntry(entry: string): boolean {
+  return PlayerApi.isAvatarIdentityPath(entry);
 }
 
 /** Is `identityPath` named by an `allow` entry — itself, or a group it belongs to? */
 async function allowAdmits(identityPath: string, allow: readonly string[]): Promise<boolean> {
   for (const entry of allow) {
-    if (entry.startsWith('/')) {
+    if (isPersonEntry(entry)) {
       if (entry === identityPath) return true;
     } else if (await GroupApi.isMember(identityPath, entry)) {
       return true;
@@ -253,10 +282,15 @@ async function mayReadImpl(path: string): Promise<boolean> {
   if (!(actor instanceof Stuff)) return false;
   const id = actor.getIdentityPath();
   if (!id) return false;
-  const home = homeKeyOf(path);
+  const home = homeAt(path);
   if (home !== null) {
     if (isHomeMember(id, home)) return true;
-  } else if (isOpsPath(path) && readers.holder?.kind === 'organization') {
+  } else if (
+    readers.holder?.kind === 'organization' &&
+    (isOpsPath(path) || (readers.from !== null && (await holdsKeptRecord(readers.from))))
+  ) {
+    // `/ops` (archive D18) and a kept record's own setting (paths D7): the
+    // organization's seat reads, never its staff.
     if (await seatHolds(actor, readers.holder)) return true;
   } else if (readers.holder !== null && (await holderReads(actor, id, readers.holder))) {
     return true;
@@ -265,7 +299,8 @@ async function mayReadImpl(path: string): Promise<boolean> {
   // ⭐ The inspection leg (D12): a seat inspecting this home, asked only
   // once every other leg has failed — a member's own reads and public reads
   // never touch moderation.
-  return home !== null && (await ModerationApi.inspecting(home));
+  // The moderation record keys a home by its member's character id (its last segment).
+  return home !== null && (await ModerationApi.inspecting(home.slice(home.lastIndexOf('/') + 1)));
 }
 
 /**
@@ -274,8 +309,8 @@ async function mayReadImpl(path: string): Promise<boolean> {
  * organization's own path; else the title (`ParcelApi.ownerOf`).
  */
 async function holderAt(path: string): Promise<ParcelOwner | null> {
-  const home = homeKeyOf(path);
-  if (home !== null) return { kind: 'player', templatePath: `/home/${home}` };
+  const home = homeAt(path);
+  if (home !== null) return { kind: 'player', templatePath: home };
   // Under `/ops` the holder is the title's, never an ancestor organization's (archive D18).
   if (isOpsPath(path)) return (await opsTitleOf(path))?.holder ?? null;
   for (let at = path; at.length > 1; at = at.slice(0, at.lastIndexOf('/')) || '/') {
@@ -310,8 +345,11 @@ async function holderOrRefusal(path: string): Promise<ParcelOwner | null | Refus
 
 /**
  * May `actor` set the readers `holder` holds (D2)? The member (for a home,
- * nobody else); an organization's proprietor; a group's owner or admins; a
- * player who holds it. No wizard leg, and no leg for the `/home` root.
+ * nobody else); an organization's proprietor; an office's holder; for a
+ * group, whoever holds the pen at the GROUP's own path (paths D5 — never
+ * the roll's own members; a group path held by another group, that group's
+ * members); a player who
+ * holds it. No wizard leg, and no leg for the `/home` root.
  */
 async function maySetReaders(
   actor: Stuff,
@@ -327,13 +365,15 @@ async function maySetReaders(
     const org = await organizationAt(holder.templatePath);
     return org !== null && (await org.hasProprietor(actor));
   }
-  const ref = await ParcelApi.resolveOwnerRef(holder);
-  if (ref === null) return false;
-  const role = await GroupApi.roleOf(identityPath, ref);
-  return role === 'owner' || role === 'admin';
+  if (holder.kind === 'office') return holdsOfficeOf(actor, holder.office);
+  const pen = await ParcelApi.ownerOf(holder.path);
+  if (pen === null) return false;
+  // One level deep, as `canMutateZone` reads it: never a roll's own members.
+  if (pen.kind === 'group') return pen.path !== holder.path && GroupApi.isMember(identityPath, pen.path);
+  return maySetReaders(actor, identityPath, pen, holder.path);
 }
 
-/** The shape of a group reference: `<source>:<id>`. */
+/** The shape of a provider's group reference: `<source>:<id>`. */
 const GROUP_REF = /^[a-z][a-z-]*:\S+$/;
 
 /** Does the grouping facade resolve `ref` — a provider for its source answers its members? */
@@ -348,20 +388,25 @@ async function groupRefResolves(ref: string): Promise<boolean> {
   }
 }
 
-/** A managed group by name, as its ref — or null. */
+/**
+ * A group kept at a path, named by the person setting readers — a path (`~/…`
+ * their home) or the shortest trailing part naming one of theirs
+ * (`GroupApi.named`, paths D5). Null when none.
+ */
 async function groupRefNamed(word: string): Promise<string | null> {
-  const group = await (await GroupApi.registry()).managed().findByName(word);
-  return group?._id ? `managed:${group._id}` : null;
+  const named = await GroupApi.named(word);
+  return named.ok ? named.facts.path : null;
 }
 
 /**
  * What `--allow <word>` stores (D2): a person in the world, by their identity
- * path; else a group by name, by its ref; else null (nobody by that name).
+ * path; else a group by path or suffix, by its path; else null (nobody by
+ * that name).
  */
 async function allowEntryFor(word: string): Promise<string | null> {
-  // ⭐ Generalized (floor D22): a person's identity path, or any group
-  // reference the grouping facade resolves (`party:`, `guild:`, `contacts:`,
-  // `mql:`, `managed:`), is stored as it is given.
+  // ⭐ Generalized (floor D22): a person's identity path, or any provider's
+  // group reference the grouping facade resolves (`party:`, `contacts:`,
+  // `mql:`), is stored as it is given.
   if (PlayerApi.isAvatarIdentityPath(word)) return word;
   if (GROUP_REF.test(word) && (await groupRefResolves(word))) return word;
   const person = PlayerApi.findAvatarByName(word);
@@ -372,7 +417,7 @@ async function allowEntryFor(word: string): Promise<string | null> {
 
 /**
  * The index of the `allow` entry whose name answers `word` (D2, the
- * `Group.memberByName` precedent): a person in the world, a group by name,
+ * group roster's member-by-name precedent): a person in the world, a group by path or suffix,
  * or an absent person by their last recorded name — so an absent person can
  * still be taken off. -1 when nothing answers.
  */
@@ -413,6 +458,7 @@ async function setReadersImpl(
   rawPath: string,
   change: ReadersChange,
   byMaker = false,
+  keptRecord = false,
 ): Promise<ReadersSet | Refusal> {
   const path = normalBranch(rawPath, 'setReaders');
   // Nobody holds the root of the tree, nor `/home` above every home: their
@@ -429,6 +475,14 @@ async function setReadersImpl(
   if (!byMaker && (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder, path)))) {
     return new Refusal('title-not-held', { path });
   }
+  // ⭐ A kept record's readers are its keeper's (paths D7, P23): its holder
+  // may not widen or clear them; the keeper's own setting starts from
+  // nobody, never from what the folder above lets in.
+  // (`keptRecord`: the kept transport, setting a record's readers in the
+  // turn that files it — before the record is written, so it is never
+  // readable by more than its keeper says, not even for a moment.)
+  const kept = keptRecord || (await holdsKeptRecord(path));
+  if (kept && !byMaker) return new Refusal('readers-kept-record', { path });
   let followed: ReadersRule | null = null;
   if (change.inherit === true) {
     await reg.storeReadersSetting(path, null);
@@ -441,7 +495,7 @@ async function setReadersImpl(
   // more reader keeps the ones its parent already let in.
   const current = await readersOfImpl(path);
   const mode = change.mode ?? current.mode;
-  const allow = [...current.allow];
+  const allow = kept ? [] : [...current.allow];
   let allowed: string | null = null;
   let denied: string | null = null;
   if (change.allow !== undefined) {
@@ -481,17 +535,22 @@ async function personNamed(identityPath: string): Promise<string | null> {
   return PlayerApi.storedNameOf(key);
 }
 
-/** A group by its ref: a managed group's own name, else null. */
-async function groupNamed(ref: string): Promise<string | null> {
-  const { source, id } = GroupApi.parseRef(ref);
-  if (source !== 'managed') return null;
-  const group = await Group.findById<Group>(id);
-  return group?.name || null;
+/**
+ * A group by its ref, as a line names it: a group kept at a path is `the
+ * group <path>` — `~/…` under the asker's own home (the requirements'
+ * transcript: *the group ~/groups/stargazers*); a provider's group, null.
+ */
+function groupNamed(ref: string): string | null {
+  if (!ref.startsWith('/')) return null;
+  const actor = ExecutionContextApi.getActor();
+  const home = ParcelApi.homePathFor(actor instanceof Stuff ? actor.getIdentityPath() : null);
+  const shown = home !== null && ref.startsWith(`${home}/`) ? `~${ref.slice(home.length)}` : ref;
+  return `the group ${shown}`;
 }
 
 /** One allow entry by name — a person's or a group's; `someone` for one whose record is gone (D43). */
 async function entryNamed(entry: string): Promise<string> {
-  const name = entry.startsWith('/') ? await personNamed(entry) : await groupNamed(entry);
+  const name = isPersonEntry(entry) ? await personNamed(entry) : groupNamed(entry);
   return name ?? 'someone';
 }
 
@@ -505,23 +564,33 @@ async function holderTold(holder: ParcelOwner | null): Promise<ReadersTold['hold
     // ⭐ A home's holder is never named to anyone else (D97): the answer
     // would map a home's key to a person. A player holding title elsewhere
     // (the identity-path form) is named, as a title holder is.
-    if (homeKeyOf(holder.templatePath) !== null) return { kind: 'person', name: 'its member' };
+    if (homeAt(holder.templatePath) !== null) return { kind: 'person', name: 'its member' };
     return { kind: 'person', name: (await personNamed(holder.templatePath)) ?? 'someone' };
   }
   if (holder.kind === 'organization') {
     const org = await organizationAt(holder.templatePath);
+    // ⭐ An organization an office appoints is held by its SEAT (finalize
+    // #19; archive D19's `holderWords`): *the Archivist (Wren)*, never a
+    // "proprietor and staff" it does not have.
+    const authority = org?.getAppointingAuthority() ?? null;
+    if (authority?.kind === 'office') {
+      const { CompactApi } = await import('../../../api/compact');
+      return { kind: 'person', name: await CompactApi.seatWords(authority.office) };
+    }
     return { kind: 'organization', name: org === null ? holder.templatePath : org.getName() || org.getPresentation() };
   }
-  const ref = holder.ref ?? (await ParcelApi.resolveOwnerRef(holder));
-  const name = (ref !== null ? await groupNamed(ref) : null) ?? holder.name ?? '';
-  return { kind: 'group', name: name || 'its group' };
+  if (holder.kind === 'office') {
+    const { CompactApi } = await import('../../../api/compact');
+    return { kind: 'person', name: await CompactApi.seatWords(holder.office) };
+  }
+  return { kind: 'group', name: await GroupApi.nameOf(holder.path) };
 }
 
 /** The folder a path's readers come from once its own setting is gone: its nearest setting, else its home, else its parent. */
 function followedBy(path: string, from: string | null): string {
   if (from !== null) return from;
-  const home = homeKeyOf(path);
-  if (home !== null) return `/home/${home}`;
+  const home = homeAt(path);
+  if (home !== null) return home;
   return path.slice(0, path.lastIndexOf('/')) || '/';
 }
 
@@ -660,8 +729,8 @@ export class AccessLogic extends ApiLogic {
 
   /** See {@link AccessApi.setReadersFor}. */
   @CallSecurity(AccessApiCallers)
-  public async setReadersFor(path: string, change: ReadersChange): Promise<void> {
-    const set = await setReadersImpl(path, change, true);
+  public async setReadersFor(path: string, change: ReadersChange, keptRecord = false): Promise<void> {
+    const set = await setReadersImpl(path, change, true, keptRecord);
     if (set instanceof Refusal) throw set;
   }
 

@@ -103,7 +103,7 @@ describe('notify — every act is a word (W7b)', () => {
     'notify',
     'notify show friends',
     'notify set friends --login show --boost',
-    'notify move managed:a --above friends',
+    'notify move /test/groups/a --above friends',
     'notify remove friends',
   ])('%s binds', (line) => {
     expect(landsOn(NOTIFY, line)).toBe('social/people/notify.yaml');

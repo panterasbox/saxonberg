@@ -1,7 +1,7 @@
 # A body's delegations — who follows whom on its floor, house by house
 # (the Votes Act art. 5; standing W10, D40; delegation-slate). One
-# document per body, at <body>/delegations/1, filed through the body's
-# books (`DocumentApi.fileInBody`): a member delegates, the body keeps the
+# document per body, at <body>/delegations/1, kept by the floor
+# (`DocumentApi.fileKept`, paths D3): a member delegates, the body keeps the
 # record. Public, as the body's books are (5.4).
 #
 # `events` is everything that happened — a member began to follow another
@@ -14,7 +14,7 @@
 # the accounts it names.
 title: Delegation
 traits:
-  filed: body
+  filed: kept
   ledger: { grows: [events] }
 fields:
   n: { type: number, required: true }

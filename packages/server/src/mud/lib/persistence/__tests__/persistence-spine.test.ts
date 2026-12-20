@@ -282,7 +282,7 @@ beforeEach(() => {
   // Default title owner — a group. Individual scopes override per test.
   vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
     kind: "group",
-    name: "lounge",
+    path: "/world/lounge/groups/lounge",
   });
 
   // The standard hydrator singleton (restore's set<Field> dispatch).
@@ -425,7 +425,7 @@ describe("two persistable hosts compose (AC #6)", () => {
       async (p: string) =>
         p === "/world/hostchest"
           ? { kind: "player", templatePath: "/platform/agent/Avatar/alice" }
-          : { kind: "group", name: "lounge" },
+          : { kind: "group", path: "/world/lounge/groups/lounge" },
     );
     const room = makeStuffAtPath(() => new RoomHost(), "/world/room");
     const chest = makeStuffAtPath(() => new HostChest(), "/world/hostchest");
@@ -475,7 +475,7 @@ describe("two persistable hosts compose (AC #6)", () => {
       async (p: string) =>
         p === "/world/hostchest"
           ? { kind: "player", templatePath: "/platform/agent/Avatar/alice" }
-          : { kind: "group", name: "lounge" },
+          : { kind: "group", path: "/world/lounge/groups/lounge" },
     );
     const room = makeStuffAtPath(() => new RoomHost(), "/world/room");
     const chest = makeStuffAtPath(() => new HostChest(), "/world/hostchest");
@@ -509,7 +509,7 @@ describe("room decomposes by owner (AC #7)", () => {
           return { kind: "player", templatePath: "/platform/agent/Avatar/alice" };
         if (p === "/world/chestB")
           return { kind: "player", templatePath: "/platform/agent/Avatar/bob" };
-        return { kind: "group", name: "lounge" };
+        return { kind: "group", path: "/world/lounge/groups/lounge" };
       },
     );
     const chestA = makeStuffAtPath(() => new HostChest(), "/world/chestA");

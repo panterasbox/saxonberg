@@ -59,6 +59,12 @@ invariants:
     opening a second. It is on the record a lender reads, and nothing is
     ever taken for it (stewardship Law 2).
   - >-
+    ⭐ A gig carries its number on its board and its paper's path — `n`
+    and `path`, `<board>/gigs/<n>` (paths D11) — absent on every other
+    kind. The paper is a kept `gig` document the contract logic re-files
+    whenever the row changes state; it goes with this row at the nightly
+    reset. A lapsed claim reopens under the same number.
+  - >-
     A loan has no due date. Default is REVEALED on read: no inflows to the
     borrower's account for the Schedule's horizon while a balance is
     outstanding → `breached`, and the creditor's rule acts on the security.

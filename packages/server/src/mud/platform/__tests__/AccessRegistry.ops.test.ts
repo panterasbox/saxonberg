@@ -107,7 +107,7 @@ const SHARE_PM = "/ops/archive/share-pm";
 
 function org(path: string, office: string) {
   return {
-    getName: () => (path === "/compact/archive" ? "the Archive" : "the Office of the Prime Minister"),
+    getName: () => (path === "/compact/executive/organization/archive" ? "the Archive" : "the Office of the Prime Minister"),
     getPresentation: () => path,
     getAppointingAuthority: () => ({ kind: "office", office }) as PrincipalRef,
     // The proprietor test carries the PM override: /ops must step around it.
@@ -131,15 +131,15 @@ beforeEach(async () => {
   for (const path of [SHARE, SHARE_PM]) rowsOf("documents").push({ _id: path, path, kind: "pen", data: {}, owner: "/platform" });
   vi.spyOn(ParcelApi, "coveringParcelOf").mockImplementation(async (path: string) => {
     if (path === SHARE || path.startsWith(`${SHARE}/`)) {
-      return { getExtent: () => SHARE, getOwner: () => ({ kind: "organization", templatePath: "/compact/archive" }) } as never;
+      return { getExtent: () => SHARE, getOwner: () => ({ kind: "organization", templatePath: "/compact/executive/organization/archive" }) } as never;
     }
     if (path === "/ops" || path.startsWith("/ops/")) {
-      return { getExtent: () => "/ops", getOwner: () => ({ kind: "organization", templatePath: "/compact/executive" }) } as never;
+      return { getExtent: () => "/ops", getOwner: () => ({ kind: "organization", templatePath: "/compact/executive/organization/prime-minister" }) } as never;
     }
     return null;
   });
   vi.spyOn(StuffApi, "singleton").mockImplementation((async (path: string) =>
-    path === "/compact/archive" ? org(path, "archivist") : org(path, "prime-minister")) as never);
+    path === "/compact/executive/organization/archive" ? org(path, "archivist") : org(path, "prime-minister")) as never);
   vi.spyOn(MixinApi, "isOrganization").mockReturnValue(true);
   vi.spyOn(EmploymentApi, "holdsAuthority").mockImplementation(async (who, ref) => {
     if (ref?.kind !== "office") return false;
@@ -159,7 +159,7 @@ describe("/ops — a pen is read by its seat (archive D18)", () => {
   it("the seated Archivist reads her share and the Prime Minister does not", async () => {
     expect(await AccessApi.readersOf(SHARE)).toMatchObject({
       mode: "private",
-      holder: { kind: "organization", templatePath: "/compact/archive" },
+      holder: { kind: "organization", templatePath: "/compact/executive/organization/archive" },
     });
     expect(await as(wren, () => AccessApi.mayRead(SHARE))).toBe(true);
     expect(await as(pm, () => AccessApi.mayRead(SHARE))).toBe(false);

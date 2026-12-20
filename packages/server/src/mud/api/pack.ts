@@ -17,7 +17,7 @@
  * - {@link PackApi.discoverPacks} — read + order the shipped pack manifests.
  *
  * Reconcile is **ownership-scoped, non-destructive, and three-way**: every
- * installed row (a `content` template, a `descriptor_banks` bank, a
+ * installed row (a `content` template, a
  * `documents` row of a declared kind) carries a `sourcePack` stamp; a run
  * only ever touches rows stamped by *that* pack; a row at one of its
  * keys that it did not stamp is refused — the packs are the only writer. A pack's referenced backing classes must resolve (the
@@ -32,32 +32,41 @@
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { PackLogic } from '../platform/idea/api/PackLogic';
-import type { GroupRole } from '../lib/social/Group';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
 
 /**
- * A managed group a pack REQUIRES (`requires.groups[]`, wave 3): found by
- * name or minted with `owner` (`system` when absent, or an office). Members
- * are NPC rows the pack ships under its own claims — the only membership a
- * pack may author (the NPC-only fence, checked at `gatePack`).
+ * A group a pack REQUIRES (`requires.groups[]`; paths D6): the group kept at
+ * `path` — under the pack's root or a root it claims — found there or filed
+ * empty. The installer grants title over the group's OWN path to `holder`
+ * (an office, an organization or a group; absent, the pack's maintainers —
+ * and the maintainers group itself the Prime Minister's office), so the pen
+ * over the group is never whoever holds the extent around it. Members are
+ * NPC rows the pack ships under its own claims — the only membership a pack
+ * may author (the NPC-only fence, checked at `gatePack`).
  */
 export interface RequiredGroup {
-  name: string;
+  path: string;
   /** Required prose: what the group is for. */
   purpose: string;
-  owner?: { office: string };
-  members?: Array<{ id: string; role?: GroupRole }>;
+  /** What a line calls the group (`the Moderators' Guild`); absent, its leaf. */
+  title?: string;
+  /** Who holds the pen over the group's own path, as a title holder (`{ office }` · `{ organization }` · `{ group }` in the manifest). */
+  holder?: ParcelOwner;
+  members?: Array<{ id: string; role?: 'admin' | 'member' }>;
 }
 
 /**
  * A title a pack CLAIMS (`requires.title[]`, wave 3). `holder` absent means
- * the pack's maintainers; `{group}` must be declared by this pack or a
- * `dependsOn` pack; `{organization}` must be a row one of them ships.
+ * the pack's maintainers; `{group}` names a group by its PATH, which this
+ * pack or a `dependsOn` pack declares; `{organization}` must be a row one of
+ * them ships; `{office}` names a Compact office by its key — the seat holds
+ * the title directly (paths Q3; the Surveyor General's `/address`, W11).
  */
 export interface RequiredTitle {
   extent: string;
-  holder?: { group: string } | { organization: string };
+  holder?: ParcelOwner;
   landUse?: string;
   areaM2?: number;
   parentParcel?: string;
@@ -102,7 +111,7 @@ export interface PackBootEntry {
   dependsOn?: string[];
 }
 
-/** Who maintains a pack: a managed group (default `<id>-maintainers`) or an organization row. */
+/** Who maintains a pack: a group by its path (default `<root>/groups/maintainers`, held by the Prime Minister's office) or an organization row. */
 export type PackMaintainers = { group: string } | { organization: string };
 
 /** A content pack's manifest (`pack.yaml`). */
@@ -343,7 +352,7 @@ export interface PackBootManifestEntry {
 export interface PackProvisionReport {
   packId: string;
   maintainers: { group: string; staffed: boolean; members: string[] };
-  groups: Array<{ name: string; members: number }>;
+  groups: Array<{ path: string; members: number }>;
   titles: Array<{ extent: string; holder: string; outcome: string }>;
 }
 

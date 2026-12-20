@@ -273,7 +273,7 @@ describe('a nap — `sleep --for` (one-clock W5)', () => {
       vi.spyOn(PersistenceManager, 'get').mockReturnValue(
         withSaveMany({ isConnected: () => true, save, find, findById: vi.fn(), delete: vi.fn() }) as unknown as PersistenceManager,
       );
-      vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'test' });
+      vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/test' });
       makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
       Document.setMarshallerResolver(
         () => undefined,

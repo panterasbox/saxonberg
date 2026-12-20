@@ -3,9 +3,9 @@
  *
  * Roster (templatePath deliberately diverges from the claimed address,
  * pinning namespace independence):
- *   /stuff/idea/Locality/narnia        claims 'narnia'        (root Region)
- *   /stuff/idea/Locality/cair-paravel  claims 'narnia/castle' (nested Locality)
- *   /stuff/idea/Locality/lantern-waste claims 'narnia/wild'   (sibling)
+ *   /address/narnia         claims 'narnia'        (root Region)
+ *   /address/narnia/castle  claims 'narnia/castle' (nested Locality)
+ *   /address/narnia/wild    claims 'narnia/wild'   (sibling)
  *
  * The test harness skips `onCreate`, so Localities are registered
  * explicitly through `AddressApi`. The module-level registry cache in
@@ -35,25 +35,21 @@ function installRegistry(): AddressRegistry {
   return makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
 }
 
-function installLocality(
-  path: string,
-  name: string,
-  address: string,
-): Locality {
+function installLocality(name: string, address: string): Locality {
+  // ⭐ A locality's address is its path below `/address` (paths W11, D15).
   const loc = makeStuffAtPath(() => {
     const l = new Locality();
     l.setName(name);
-    l.setAddress(address);
     return l;
-  }, path);
+  }, `/address/${address}`);
   AddressApi.registerLocality(loc);
   return loc;
 }
 
 function installRoster(): void {
-  installLocality('/stuff/idea/Locality/narnia', 'Narnia', 'narnia');
-  installLocality('/stuff/idea/Locality/cair-paravel', 'Cair Paravel', 'narnia/castle');
-  installLocality('/stuff/idea/Locality/lantern-waste', 'Lantern Waste', 'narnia/wild');
+  installLocality('Narnia', 'narnia');
+  installLocality('Cair Paravel', 'narnia/castle');
+  installLocality('Lantern Waste', 'narnia/wild');
 }
 
 describe('AddressApi — coverage index + resolve chain', () => {

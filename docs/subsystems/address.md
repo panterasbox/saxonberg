@@ -12,50 +12,60 @@ since shipped on it): weather is a field over the locality tree, and a
 room finds its weather by walking up the address tree to the nearest
 weather-bearing Locality.
 
-Source: `lib/address/` (`Locality.ts`, `Addressable.ts`),
-`obj/AddressRegistry.ts`, `platform/idea/api/AddressLogic.ts`, `api/address.ts`.
+Source: `platform/idea/Locality.ts`, `lib/address/Addressable.ts`,
+`platform/idea/registry/AddressRegistry.ts`, `platform/idea/api/AddressLogic.ts`, `api/address.ts`.
 The resolve chain mirrors `BiomeApi.resolve*For` beat-for-beat — read
 [biome.md](./biome.md) alongside this.
 
-## Three independent namespaces, separated by job
+## The locality tree, and the places that name an address
 
-The address namespace meets `templatePath` and the zone tree at no
-required correspondence — the divergence is day-one and deliberate (a
-mailing address is not a filesystem path).
+⭐⭐ **The locality tree is the template tree's `/address` root** (paths
+W11, D15). Every Locality row sits at `/address/<its address>`, whichever
+pack ships it — Market Street at `/address/market-street`, the Lounge at
+`/address/lounge`, Cair Paravel at `/address/narnia/castle` — and its
+address **is** its path below `/address`: derived (`Locality.getAddress()`),
+never authored. A **place** still names its address (`_address` on a room,
+or on its spatial zone, read by the resolve walk), so the world's rooms and
+the locality tree are two trees that meet at a string.
 
 | Tree | Role | Mechanism |
 |---|---|---|
-| **Address namespace** | logical locality (delivery/coverage identity) | `Locality._address` / `Location._address` — Pattern-A path strings; the rooted `narnia/...` tree the Localities claim prefixes in |
-| **templatePath** | engine identity (where the template lives) | the CMS template tree |
-| **zone tree** | spatial integrity + admin taxonomy | `Zone` / `SpatialZone` |
+| **Locality tree** (`/address/…`) | logical locality (coverage, whose law, who lights the streets) | `Locality` rows — a folder per locality, its path its address |
+| **A place's address** | which locality covers a room | `Location._address` / `SpatialZone._address` — Pattern-A path strings (`terminus/city/wharfside/strand`) |
+| **zone tree** | spatial integrity + admin taxonomy | `Zone` / `SpatialZone` under `/world` |
 
-A Locality at templatePath `/stuff/idea/Locality/cair-paravel` claiming address
-`narnia/castle` is normal and expected; the demonstrative roster pins
-this divergence.
+⭐ **Two pens, on purpose.** The pen over `/world` (who builds a place) is
+not the pen over `/address` (which town it belongs to). `/address` is a
+`FolderZone` the platform ships, its title held by the **Surveyor General**
+(`{ office: surveyor-general }` in the platform manifest — an office holds
+title directly, paths Q3; Offices Act S.11, drafted for the owner's word):
+only that seat adds, moves or redraws a locality, and vacant its duties are
+the Prime Minister's. Redrawing the tree decides whose law covers a place,
+who lights its streets and which treasury pays — a governance act,
+appealable to the court. A CMS write there by anyone else is refused naming
+the seat (*… — it is held by the Surveyor General (Dana)*).
 
 ## The Locality node
 
-`Locality extends Idea` — reference data, a leaf
-like `Biome` / `Material` / `Species`, hanging under `<root>/idea/Locality/`.
+`Locality extends Zone` — a **folder** of the template tree (the `Clade`
+precedent: non-spatial, it stamps no `Stuff.zone`), so a locality holds
+localities and the tree nests where the ground does.
 
-- **`_address` is the claimed coverage prefix.** A Locality claims
-  everything at or under its node; there is no separate coverage field
-  (v1). One Locality per prefix — a duplicate claim is an authoring
-  error (the first wins).
+- **Its path below `/address` is the claimed coverage prefix.** A
+  Locality claims everything at or under its node; there is no separate
+  coverage field. One Locality per path, so a duplicate claim cannot be
+  authored. A Locality stood anywhere else claims nothing (`''`).
 - **One concept, variable depth.** Whether a Locality plays the coarse
   "Region" role (a realm / climate source — the shortest prefixes) or a
-  finer "settlement" role is authoring flavor — its `_address` depth and
-  which tier-level fields it carries — **not** a subclass. There are no
-  `Region` / `Block` / `Spot` classes (resolves delivery-slate Q6 for
-  this unit: the **Locality** tier is reified; finer/coarser segments
-  stay implied-by-string).
-- **Lifecycle.** Like `Biome`, a Locality does **not** call
-  `Stuff._registerTopLevelBranch` and does **not** compose
-  `SingletonMixin`. Unlike `Biome`, it overrides `onCreate`:
-  `onCreate` self-registers its prefix into the `AddressRegistry`
-  coverage index and `onDestruct` deregisters, so HMR re-clone never
-  leaves a stale node. (`Biome` needs no such hook because `BiomeApi`
-  re-resolves on every read with no index.)
+  finer "settlement" role is authoring flavor — its depth in the tree
+  and which tier-level fields it carries — **not** a subclass. There are
+  no `Region` / `Block` / `Spot` classes.
+- **Lifecycle.** It overrides `onCreate`: `onCreate` self-registers its
+  prefix into the `AddressRegistry` coverage index and `onDestruct`
+  deregisters, so HMR re-clone never leaves a stale node. A row WRITTEN
+  under `/address` (the CMS, `write -c`) re-reads the index at once
+  (`DomainHook`, when the index is resident), so a new locality covers its
+  ground without a restart; a deleted one stops covering it.
 
 ## Declaring an address — `AddressableMixin`
 
@@ -146,20 +156,16 @@ and not live — empty meaning "no locality covers this".
 - **Eager roster clone (when the index stands).** Leaf Ideas clone lazily, so a Locality's
   self-registration only fires once something clones it. The Registry's
   `onCreate` therefore eagerly clones every Locality template under
-  `<root>/idea/Locality/` so the index is complete even for never-accessed
-  Localities. `PathTrie.insert` is idempotent, so the eager insert and a
-  Locality's self-registration converge.
-- ⚠ **Only the two roster prefixes are walked** — `TemplatePathRosters.locality`
-  is `/platform/idea/Locality/` + `/stuff/idea/Locality/` (`lib/paths.ts`),
-  and nothing else registers a Locality. A row placed in a locality pack's
-  own tree (`/world/<town>/idea/Locality/…`) is **silently absent**: never
-  indexed, `resolveLocalityFor` answers `null` for every room in it, and
-  everything keyed on the covering locality (the ground seed, the reach,
-  the weather pin) quietly reads from nothing. So a Locality row lives in
-  `world-seed`, whatever pack authors the town — a locality is the
-  realm's, the same split as `Government` and `Watercourse` (the class is a
-  system's, the instance is somebody's world). Found by the farmstead
-  build; the `hearts-delight` row's own comment records it.
+  `/address/` (`TemplatePathPrefixes.address`) so the index is complete
+  even for never-accessed Localities. `PathTrie.insert` is idempotent, so
+  the eager insert and a Locality's self-registration converge.
+- ⚠ **Only `/address` is walked** — a Locality row anywhere else claims
+  nothing (its address derives from its path). A pack ships its localities
+  under `/address` (`content/address/<address>.yaml`), whatever else it
+  authors — a locality is the realm's, the same split as `Government` and
+  `Watercourse` (the class is a system's, the instance is somebody's
+  world). Since paths W11 the silent-absence trap the farmstead build found
+  (a row under a pack's own tree never indexed) is gone by construction.
 - **v1 simplification (flagged for the delivery build):** the eager
   clone at first use is trivial for the demonstrative roster; a future
   delivery build with hundreds of Localities may want a lazy/incremental
@@ -247,16 +253,21 @@ gated `FromModule('/api/address#AddressApi')`) → `AddressRegistry`
 ## Roster
 
 The slim demonstrative inventory (parallel to Biome's 8-template
-roster) — each leaf earns its place, templatePath diverging from the
-claimed address:
+roster) — each row at its address under `/address`:
 
-| templatePath | claims | proves |
+| row | claims | proves |
 |---|---|---|
-| `/platform/idea/Locality` (FolderZone) | — | admin/ownership root |
-| `/stuff/idea/Locality/narnia` | `narnia` | root Region (coverage fallback) |
-| `/stuff/idea/Locality/cair-paravel` | `narnia/castle` | nested longest-prefix winner |
-| `/stuff/idea/Locality/lantern-waste` | `narnia/wild` | sibling discrimination + null-outside-tree |
-| `/stuff/idea/Locality/hinkley-hills` | `terminus/hinkley-hills` | a **sibling of the city, not a child** — a suburb beside Terminus rather than inside it, with a `_governmentKey` of its own |
+| `/address` (FolderZone) | — | the root; title the Surveyor General's |
+| `/address/narnia` | `narnia` | root Region (coverage fallback) |
+| `/address/narnia/castle` | `narnia/castle` | nested longest-prefix winner |
+| `/address/narnia/wild` | `narnia/wild` | sibling discrimination + null-outside-tree |
+| `/address/terminus/hinkley-hills` | `terminus/hinkley-hills` | a **sibling of the city, not a child** — a suburb beside Terminus rather than inside it, with a `_governmentKey` of its own |
+
+The launch world ships `/address/lounge` (panterasbox-lounge),
+`/address/market-street` (eternal-city — its local sales tax a `local-law`
+document at `/address/market-street/banking.salesTaxRate`) and
+`/address/saxonberg` (saxonberg, whose B Street fronts name
+`saxonberg/b-street` so a locality drawn there covers them).
 
 ### The suburb tier (living-world phase 2)
 

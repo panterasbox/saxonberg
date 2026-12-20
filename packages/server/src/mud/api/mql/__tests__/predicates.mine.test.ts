@@ -73,7 +73,7 @@ describe(':mine — the chattel rung', () => {
   });
 
   it('GROUP-held title is not mine — :mine is first person SINGULAR', () => {
-    const item = target({ kind: 'group', name: 'the watch' });
+    const item = target({ kind: 'group', path: '/test/groups/the-watch' });
     vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue(null);
     expect(mine(item, giverWithIdentity(ME))).toBe(false);
   });

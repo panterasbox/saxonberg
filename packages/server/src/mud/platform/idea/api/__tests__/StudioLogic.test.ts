@@ -52,7 +52,10 @@ class StudioTestThing extends ReservedMixin(
 ) {}
 
 const CLASS_PATH = '/obj/StudioTestThing';
-const AUTHOR = { getTemplatePath: () => '/platform/agent/Avatar/alice' } as unknown as Stuff;
+const AUTHOR = {
+  getTemplatePath: () => '/platform/agent/Avatar/alice',
+  getIdentityPath: () => '/platform/agent/Avatar/alice',
+} as unknown as Stuff;
 
 function stubAuthorGateOpen(): void {
   vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(AUTHOR);
@@ -286,10 +289,6 @@ describe('StudioLogic.publishBlueprint — signature dedup + durable id', () => 
 });
 
 describe('StudioLogic.publishBlueprint — trust + attribution', () => {
-  beforeEach(() => {
-    vi.spyOn(Blueprint.prototype, 'save').mockResolvedValue(undefined);
-  });
-
   it('denies through the DOCUMENT gate gracefully (disposition, not a throw)', async () => {
     // The curated blueprint lands under /blueprints (the platform's claim):
     // the document store's title gate refuses a non-holder.

@@ -443,17 +443,17 @@ query to serve.
 
 | path | realm | visibility | appointing authority | feed |
 |---|---|---|---|---|
-| `/compact/press` | `ooc` | `public` | `{kind: committee, parcel: /compact}` | `/compact/press/feed` |
-| `/compact/executive` | `world` | `public` | `{kind: office, office: prime-minister}` | `/compact/executive/feed` |
+| `/compact/executive/organization/press` | `ooc` | `public` | `{kind: committee, parcel: /compact}` | `/compact/executive/organization/press/feed` |
+| `/compact/executive/organization/prime-minister` | `world` | `public` | `{kind: office, office: prime-minister}` | `/compact/executive/feed` |
 
 ⭐ **The front page speaks with one voice** (front-page-sources D14):
-`press.frontPage` ships as `/compact/executive` alone, and the Office of
+`press.frontPage` ships as `/compact/executive/organization/prime-minister` alone, and the Office of
 the Prime Minister is `public` so its notices can reach a stranger. The
 Compact press office's releases and the Gazette's price notices stay in
 the game and leave the front page; the Office may repost them (`--kind
 repost --source …`). ⚠ `settings` seed merge-missing: a world seeded
 before this keeps its old value until an operator runs `config
-press.frontPage /compact/executive`.
+press.frontPage /compact/executive/organization/prime-minister`.
 
 Both ship **unfilled**, which is the design (decision 2). ⚠ The Compact's
 **committee** authority is load-bearing: only `office` carries a vacancy
@@ -503,7 +503,7 @@ job**: the business side, the person who hires the editor in chief. So a
 newspaper will be a `Publisher` (mixin) whose positions include a
 `publisher` (role). Awkward, and deliberately left alone — the two live
 in different namespaces, and the mixin's meaning is already load-bearing
-across `/compact/press`, the executive, and any future organization that
+across `/compact/executive/organization/press`, the executive, and any future organization that
 publishes without being a news outlet at all.
 
 ## Non-goals

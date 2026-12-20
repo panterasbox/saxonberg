@@ -1,0 +1,12 @@
+# The Minister of Engineering — the seat over the platform's code (Offices
+# Act S.9; executive-slate Part 9, the owner 2026-12-17). Seated and
+# dismissed by the Prime Minister, like every minister. Vacant at the alpha:
+# its duties rest with the Prime Minister (Offices Act 2.3), who holds the
+# Ministry's pen ON THE RECORD until a Minister is seated. ⛔ No archwizard
+# role while seated — every wizard conferral goes through the Prime Minister
+# for now (ruling 4).
+name: Minister of Engineering
+branch: executive
+origin: established
+appointedBy: prime-minister
+createdBy: offices-act/S.9

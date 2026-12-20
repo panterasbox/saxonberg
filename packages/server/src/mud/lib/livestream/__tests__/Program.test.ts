@@ -22,7 +22,7 @@ describe('Program.hostPlayerId', () => {
   });
 
   it('an institution\'s program is its runner\'s, else nobody\'s', () => {
-    const owned = { ...base, owner: '/compact/executive', ownerName: 'executive' };
+    const owned = { ...base, owner: '/compact/executive/organization/prime-minister', ownerName: 'executive' };
     expect(new Program('pm-hour', { ...owned, runner: 'p-bo' }).hostPlayerId()).toBe('p-bo');
     expect(new Program('pm-hour', owned).hostPlayerId()).toBeNull();
   });

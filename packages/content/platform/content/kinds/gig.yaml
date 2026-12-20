@@ -1,0 +1,27 @@
+# A gig's paper — what a job board shows of one posting, kept under the
+# board it hangs on at <board>/gigs/<n>, numbered per board by the one
+# sequencer (paths D11, S5). The members' board's first is
+# /world/saxonberg/guild-hall/thing/members-board/gigs/1.
+#
+# Kept by the contract logic alone (`filed: kept`). The CONTRACT ROW stays
+# the record — escrow keys on its id, unchanged (contract.md); this is its
+# paper, re-filed whenever the row changes state: `contract` is the row's
+# id, `state` where it stands (open · claimed · settled · expired ·
+# breached), `act` the work in words, `rewardMinor` the reward, `claimMode`
+# exclusive or open-bounty. A claim that lapses reopens under the same
+# number, because the number is the path.
+#
+# Its readers: on a board kept for one group, private to that group's
+# members (filed with the paper); on an open board, its path's. It goes
+# with its contract row at the nightly reset (`wipedWithAccounts`).
+title: Gig
+traits:
+  filed: kept
+fields:
+  n: { type: number, required: true }
+  contract: { type: string, required: true, index: contract }
+  state: { type: string, required: true, index: state }
+  act: { type: string, required: true }
+  rewardMinor: { type: number, required: true }
+  claimMode: { type: string, required: true }
+  wipedWithAccounts: { type: boolean }

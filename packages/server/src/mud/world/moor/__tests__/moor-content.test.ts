@@ -35,9 +35,9 @@ describe('The Weeping Moor — content integrity', () => {
   });
 
   it('the Locality carries an alive storm pin over the `moor` prefix', () => {
-    const loc = seed('stuff/idea/Locality/moor');
+    // At `/address/moor` — its address is its path (paths W11).
+    const loc = seed('address/moor');
     expect(loc.class).toBe('/platform/idea/Locality');
-    expect(loc.data?._address).toBe('moor');
     expect(loc.data?._weatherPin).toEqual({ type: 'storm', mode: 'alive' });
   });
 

@@ -110,7 +110,7 @@ describe('a snapshot never hands back an unusable body', () => {
     installStore();
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({
       kind: 'group',
-      name: 'lounge',
+      path: '/test/groups/lounge',
     });
     // The chronicle write is not what is under test here.
     makeStuffAtPath(

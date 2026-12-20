@@ -15,11 +15,12 @@ import { CommandController } from '../../../../lib/command/CommandController';
 
 interface PleadModel extends CommandModel {
   case?: string;
+  in?: string;
 }
 
 export default class CourtPleadController extends CommandController<PleadModel> {
   async execute(model: PleadModel, context: CommandContext): Promise<void> {
-    const answer = await CourtApi.plead(model.case ?? '');
+    const answer = await CourtApi.plead(model.case ?? '', model.in);
     if (answer instanceof Refusal) return this.refuse(context, answer);
     return this.sayRows(context, [{ reason: 'court-pleaded', facts: { case: answer.case, sentence: answer.sentence } }]);
   }

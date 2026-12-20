@@ -114,9 +114,8 @@ function installRoster(): void {
   const loc = makeStuffAtPath(() => {
     const l = new Locality();
     l.setName('Cair Paravel');
-    l.setAddress('narnia/castle');
     return l;
-  }, '/stuff/idea/Locality/cair-paravel');
+  }, '/address/narnia/castle');
   AddressApi.registerLocality(loc);
 }
 

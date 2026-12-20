@@ -79,7 +79,7 @@ export interface SecondedEvent {
   by: string;
   atS: number;
   /** The version's vote. */
-  vote: number;
+  vote: string;
   /**
    * Each house's method, by its key (D37) — absent on a bill seconded
    * before methods were stamped, which counts by standing alone, with no
@@ -340,7 +340,7 @@ export class BillLedger {
   }
 
   /** Every vote a version of this bill has had — for "ever took a position" (G8). */
-  public votes(): number[] {
+  public votes(): string[] {
     return this.record.events.filter((e): e is SecondedEvent => e.kind === 'seconded').map((e) => e.vote);
   }
 

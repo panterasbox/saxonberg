@@ -48,7 +48,7 @@ const users: Record<string, string> = { u1: 'wren', founder: 'bob' };
 
 function splitRow(service: string): Record<string, unknown> {
   // (the shipped row, with the run's receiving channel)
-  const url = new URL(`../../../../../content/platform/content/compact/capital/splits/${service}.yaml`, import.meta.url);
+  const url = new URL(`../../../../../content/platform/content/compact/executive/organization/capital/splits/${service}.yaml`, import.meta.url);
   return { ...(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>), channel: 'bobalu' };
 }
 
@@ -108,7 +108,7 @@ function fromStream(entry: Partial<RawSupport>): Promise<void> {
     ...(raw.supporterDisplay ? { display: raw.supporterDisplay } : {}),
     source: { service: raw.service, channel: raw.channel, product, ...(raw.eventId ? { eventId: raw.eventId } : {}), ...(raw.count !== undefined ? { count: raw.count } : {}), ...(m.tier ? { tier: m.tier } : {}) },
     value: value.ok
-      ? { ok: true, ...(value.paid !== undefined ? { paid: value.paid } : {}), ...(value.kept !== undefined ? { kept: value.kept } : {}), net: value.net, split: { path: `/compact/capital/splits/${raw.service}`, from: value.from } }
+      ? { ok: true, ...(value.paid !== undefined ? { paid: value.paid } : {}), ...(value.kept !== undefined ? { kept: value.kept } : {}), net: value.net, split: { path: `/compact/executive/organization/capital/splits/${raw.service}`, from: value.from } }
       : value.outcome === 'not-usd'
         ? { ok: false, outcome: 'not-usd', currency: value.currency, amount: value.amount }
         : { ok: false, outcome: 'unpriced', currency: 'USD' },

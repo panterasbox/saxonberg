@@ -58,9 +58,8 @@ describe("Locality._governmentKey", () => {
   });
 
   it("a government-less Locality resolves coverage exactly as before", () => {
-    const l = newLocality();
+    const l = makeStuffAtPath(() => new Locality(), "/address/narnia");
     l.setName("Narnia");
-    l.setAddress("narnia");
     AddressApi.registerLocality(l);
     try {
       const covering = AddressApi.coveringLocalityOf("narnia/castle");

@@ -143,7 +143,7 @@ beforeEach(() => {
 
   vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
     kind: "group",
-    name: "lounge",
+    path: "/world/lounge/groups/lounge",
   });
 
   makeStuffAtPath(
@@ -187,7 +187,7 @@ describe("keyed nested hosts — the collapse this wave prevents", () => {
     await PersistableApi.capture(room);
 
     // The room's slice refs both by (ref, key).
-    const rec = snapshotFor("/world/room", "group:lounge");
+    const rec = snapshotFor("/world/room", "group:/world/lounge/groups/lounge");
     const contents = (
       (rec.state as Record<string, unknown>).ContainerMixin as {
         contents: Array<{ ref?: string; key?: string }>;
@@ -281,7 +281,7 @@ describe("keyed nested hosts — the collapse this wave prevents", () => {
 
     // The stored ref entry is byte-identical to the pre-key shape: no
     // `key` property at all (not even undefined/null).
-    const rec = snapshotFor("/world/room", "group:lounge");
+    const rec = snapshotFor("/world/room", "group:/world/lounge/groups/lounge");
     const entry = (
       (rec.state as Record<string, unknown>).ContainerMixin as {
         contents: Array<Record<string, unknown>>;

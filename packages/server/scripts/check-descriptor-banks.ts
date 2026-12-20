@@ -49,6 +49,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, basename } from 'path';
 import YAML from 'yaml';
+import { shippedDirOf } from './pack-roots';
 
 const EXIT_ON_FINDINGS = true;
 
@@ -200,11 +201,15 @@ interface BankFile {
   file: string;
 }
 
-/** Every authored descriptor bank across every pack. */
+/**
+ * Every authored descriptor bank across every pack — the `descriptor-bank`
+ * document kind's files, in the dir its declaration ships them from.
+ */
 function collectBanks(): BankFile[] {
   const banks: BankFile[] = [];
+  const dir = shippedDirOf('descriptor-bank');
   for (const root of packContentRoots()) {
-    for (const file of walkYaml(join(root, 'descriptor-banks'))) {
+    for (const file of walkYaml(join(root, dir))) {
       let parsed: unknown;
       try {
         parsed = YAML.parse(readFileSync(file, 'utf-8'));

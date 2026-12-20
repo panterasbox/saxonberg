@@ -93,11 +93,10 @@ beforeEach(async () => {
   makeStuffAtPath(() => new AddressRegistry(), '/platform/idea/registry/AddressRegistry');
   const pell = makeStuffAtPath(() => {
     const l = new Locality();
-    l.setAddress('realm/pell');
     l.setPosition(PELL.toJSON());
     l.setRadiusM(1500);
     return l;
-  }, '/stuff/idea/Locality/pell');
+  }, '/address/realm/pell');
   AddressApi.registerLocality(pell);
 
   sky = true;

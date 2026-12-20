@@ -5,7 +5,7 @@
 # keyholes, PRIME MINISTER and ARCHIVIST — the archive's two-of-two key
 # shares made visible; the copies themselves are elsewhere (archive.md).
 #
-# The Archive's title (`/compact/archive`, whose appointing authority is
+# The Archive's title (`/compact/executive/organization/archive`, whose appointing authority is
 # the Archivist's office — D24).
 extends: /stuff/place/granite-and-slate
 class: /platform/place/Hall

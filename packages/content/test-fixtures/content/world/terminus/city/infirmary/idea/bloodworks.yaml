@@ -11,7 +11,7 @@
 class: /platform/idea/Business
 data:
   name: "Goodkin Bloodworks"
-  parentOrganization: /corpo/goodkin
+  parentOrganization: /corpo/goodkin/organization
   appointingAuthority:
     kind: committee
     parcel: /corpo/goodkin

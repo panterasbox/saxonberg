@@ -241,7 +241,7 @@ deputizing into a body, the ladder, the placement exam).
 > ⛔ **Deferred 2026-12-04 — not at go-live.** The owner: *"we're going to skip the exam for now, we'll build it when we
 > start to online the university content."* At go-live a person places a new moderator (moderation-slate § 25e — *the
 > assessment is the promotion*). The design below stands for the university build; the handbook
-> (`guide:moderators-handbook`) is written to be its open book.
+> (`moderators-guild:handbook`) is written to be its open book.
 
 The owner: *"we don't want something that's a burden to take. we have no exam support of any kind right now and we'll
 want a basic multiple choice at least. the main thing the exam needs to test is just a basic understanding of the
@@ -601,15 +601,15 @@ sure this is on our alpha roadmap"*; [api-normalization-slate](../tech-debt/api-
 | candidate | rides | state |
 |---|---|---|
 | forum subjects, boards and channels | the floor | ✅ **built** (merged 2026-12-14) |
-| office holders — the Compact's Speakers; offices under any body | right after the floor | half built (the floor did a body's elected seat) |
-| settings by path — legal parameters | **#7** | to build |
-| votes under what asked them | **#8** | to build |
-| the wiki by path, guild namespaces | **#8** | to build |
-| groups by path | **#8** | to build |
-| court cases under the court's path | **#10** | to build |
-| gigs under their board | **#4** | to build |
-| hires under their organization | **#3** | to build |
-| descriptor banks as a document kind · the blueprints cache deleted | right after the floor | to build |
+| office holders — the Compact's Speakers; offices under any body | the paths build | ✅ **built** (MR !905) |
+| settings by path — legal parameters | the paths build | ✅ **built** (MR !905; a locality's own enactment left) |
+| votes under what asked them | the paths build | ✅ **built** (MR !905) |
+| the wiki by path, guild namespaces | the paths build | ✅ **built** (MR !905) |
+| groups by path | the paths build | ✅ **built** (MR !905) |
+| court cases under the court's path | the paths build | ✅ **built** (MR !905) |
+| gigs under their board | the paths build | ✅ **built** (MR !905) |
+| hires under their organization | the paths build | ✅ **built** (MR !905) |
+| descriptor banks as a document kind · the blueprints cache deleted | the paths build | ✅ **built** (MR !905) |
 
 **Right after the floor merges (small):** **office holders by path** — the Compact's Speakers onto its body as the Guild Master
 did, offices under any body (§ *The path audit* — *Office holders by path*; the half the floor left out of scope) · the small
@@ -627,7 +627,7 @@ Market Street and Saxonberg) · build-3 — **the money audit**, planned, parked
 | 5 | **Images in the engine** | **the pipeline** — commission and approve, the provider key, the media store, pen rows, the CMS's image card and set, the label shown ([image-provenance-slate](./image-provenance-slate.md) §§ 1–12) — over the data half #3 lays down (species-slate § *Model the image data now, build the pipeline later*) — **then the alpha's images regenerated through it** | *show, don't tell* on AI, done through the real thing |
 | 6 | **The MCP** | token auth on both doors; scoped tokens (`write:source` on a wizard's own, `illustrate` for the PM's seat); the five tools ([game-mcp-slate](./game-mcp-slate.md) § 3b) | the owner drives routine work — image commissions included — against prod |
 | 7 | **Standing — Make and Play** — ✅ **SHIPPED** in build/standing (MR !890, 2026-12-17) → [standing-ledger.md](../../subsystems/standing-ledger.md): Make by draw and pledged awards, Play by milestones and Schedule C with debt, receipts and the award log, the law made live, account links, the probe (code bound to law, in part — despite the *Out* below), counts cited from law with the double majority, recusal and delegation, the four roles' powers, the lapse, the rebalance, Pantera's Box Lounge. ⚠ **Not built by it, carried:** settings by path and #247 (both added to this row by a master merge after the plan) | the labor record ([labor-standing-slate](../society/labor-standing-slate.md) § 9c) + the consumer trope schedule — debt, milestones, receipts ([standing-mint-slate](../society/standing-mint-slate.md) Part 14) · *Keeping the Peace*; the chamber by who you work for ([moderation-slate](../society/moderation-slate.md) § 25a′). ⚠ **Out (2026-12-16):** binding code to law (`@law`, verification, shares from blame) — its own build, after worked examples; the backtest — with the schedule's first amendment; the thanks beat — #8. ⭐ **In (2026-12-16):** the lounge is renamed **Pantera's Box Lounge** (positioning.md § Part 0a), and its pack `saxonberg-lounge` → **`panterasbox-lounge`** (a key — before the public push; the path `/world/lounge` stays) · ⭐ **the zorkmid rebalance** — every authored amount (all whole zorkmids) balanced against the bar's anchors (daves-bar-slate § *Prices*) · ⭐ **settings by path** — legal parameters only, inherited, a child only tightens: each chamber's bounds and tuning live at its path ([legal-code-slate](../society/legal-code-slate.md) § *Settings by path*) · ⭐ **#247** — authorship keyed on the person, not the lineage path (every player shares one today, so no credit reaches anyone) | right after the floor, as the owner said |
-| 8 | **Forums and chat** | the forum editor, rich content, subjects by path, the reach classes for moderation ([forums-full-slate](./forums-full-slate.md)); chat's share ([chat-slate](../engine/chat-slate.md)) · ⭐ **by path:** **votes** under what asked them (forums-full § 7 — subjects, boards and channels already shipped with the floor), **the wiki** and guild namespaces ([wiki-slate](./wiki-slate.md)), **groups** — a guild's roll under the guild ([groups-by-path-slate](./groups-by-path-slate.md)) · ⭐ **Help read by the helped** (moved from #7, 2026-12-16): emotes to a channel's members, the `thank` emote writing a durable asserted beat, *Answering the Question* on the consumer schedule ([standing-mint-slate](../society/standing-mint-slate.md) Part 14, *the thanks beat*) | where the Compact deliberates and strangers land |
+| 8 | **Forums and chat** | the forum editor, rich content, subjects by path, the reach classes for moderation ([forums-full-slate](./forums-full-slate.md)); chat's share ([chat-slate](../engine/chat-slate.md)) · ⭐ **by path:** **votes** under what asked them (forums-full § 7 — subjects, boards and channels already shipped with the floor), **the wiki** and guild namespaces ([wiki-slate](./wiki-slate.md)), **groups** — a guild's roll under the guild ([grouping.md](../../subsystems/grouping.md), built by paths !905) · ⭐ **Help read by the helped** (moved from #7, 2026-12-16): emotes to a channel's members, the `thank` emote writing a durable asserted beat, *Answering the Question* on the consumer schedule ([standing-mint-slate](../society/standing-mint-slate.md) Part 14, *the thanks beat*) | where the Compact deliberates and strangers land |
 | 9 | **The front page and the calendars** | the demand line and the homepage's other bands ([front-page-slate](../client/front-page-slate.md), demand-slate § 6) · ⭐ **the public calendar** — elections derived onto their body's calendar; **civic deadlines in real time** (the floor's windows move to wall time); `calendar follow`, everyone following the Compact's and the show's by default; the show's weekly entry set by the owner ([personal-calendar-slate](../engine/personal-calendar-slate.md) § *The public calendar*) | the demand line follows #4's trace |
 | 10 | **Consequences — the prison, waste and restrooms** | the basic cell block, intake, the 7-day cell hold, release ([prison-slate](../society/prison-slate.md) § 0) · real bodies, the lounge's reclaimer, the Tidewater's sewer ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) §§ 1a–1c, [bathroom-slate](../world/bathroom-slate.md)) · **court cases under the court's path** (`<court>/cases/<n>` — [courts-slate](../society/courts-slate.md) § *Courts by path*) | what strangers will test after the Super Bowl |
 

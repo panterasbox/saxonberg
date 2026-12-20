@@ -35,7 +35,7 @@ function closing(answer: 1 | 2 | null, sinceS = T0 + 10): HouseCount {
   return new HouseCount(ballots, roll, { ...RULE, atS: sinceS });
 }
 
-const opened: ElectionEvent = { kind: 'closing-opened', vote: 3, atS: T0 + 10 };
+const opened: ElectionEvent = { kind: 'closing-opened', vote: '/v/3', atS: T0 + 10 };
 
 describe('phases (D30)', () => {
   it('nominations, then the vote, then the seat — a pure function of the events', () => {
@@ -45,11 +45,11 @@ describe('phases (D30)', () => {
       closing: null,
     });
     const voting = [...stood, opened, { kind: 'closed', atS: T0 + 100, support: 100, keep: 0 } as ElectionEvent, {
-      kind: 'vote-opened', vote: 4, atS: T0 + 100, closesAtS: T0 + 100 + 7 * DAY, candidates: [WREN, ASH],
+      kind: 'vote-opened', vote: '/v/4', atS: T0 + 100, closesAtS: T0 + 100 + 7 * DAY, candidates: [WREN, ASH],
     } as ElectionEvent];
-    expect(new ElectionLedger(election(voting)).phase(WINDOW)).toMatchObject({ kind: 'voting', vote: 4, runoff: false, closedAtS: T0 + 100 });
-    const seated = [...voting, { kind: 'counted', vote: 4, atS: T0 + 100 + 7 * DAY, winner: WREN, tied: [] } as ElectionEvent, {
-      kind: 'seated', subject: WREN, atS: T0 + 100 + 7 * DAY, vote: 4,
+    expect(new ElectionLedger(election(voting)).phase(WINDOW)).toMatchObject({ kind: 'voting', vote: '/v/4', runoff: false, closedAtS: T0 + 100 });
+    const seated = [...voting, { kind: 'counted', vote: '/v/4', atS: T0 + 100 + 7 * DAY, winner: WREN, tied: [] } as ElectionEvent, {
+      kind: 'seated', subject: WREN, atS: T0 + 100 + 7 * DAY, vote: '/v/4',
     } as ElectionEvent];
     expect(new ElectionLedger(election(seated)).phase(WINDOW)).toMatchObject({ kind: 'seated', subject: WREN, attested: null });
   });
@@ -61,16 +61,16 @@ describe('phases (D30)', () => {
   });
 
   it('a tie runs off among the tied; a runoff nobody voted in reopens nominations, the candidates still standing', () => {
-    const vote: ElectionEvent = { kind: 'vote-opened', vote: 4, atS: T0 + 100, closesAtS: T0 + 200, candidates: [WREN, ASH] };
-    const tie: ElectionEvent = { kind: 'counted', vote: 4, atS: T0 + 200, winner: null, tied: [WREN, ASH] };
-    const runoff: ElectionEvent = { kind: 'runoff-opened', vote: 5, atS: T0 + 200, closesAtS: T0 + 300, candidates: [WREN, ASH] };
+    const vote: ElectionEvent = { kind: 'vote-opened', vote: '/v/4', atS: T0 + 100, closesAtS: T0 + 200, candidates: [WREN, ASH] };
+    const tie: ElectionEvent = { kind: 'counted', vote: '/v/4', atS: T0 + 200, winner: null, tied: [WREN, ASH] };
+    const runoff: ElectionEvent = { kind: 'runoff-opened', vote: '/v/5', atS: T0 + 200, closesAtS: T0 + 300, candidates: [WREN, ASH] };
     const base = [...stood, opened, { kind: 'closed', atS: T0 + 100, support: 100, keep: 0 } as ElectionEvent, vote, tie, runoff];
-    expect(new ElectionLedger(election(base)).phase(WINDOW)).toMatchObject({ kind: 'voting', vote: 5, runoff: true });
+    expect(new ElectionLedger(election(base)).phase(WINDOW)).toMatchObject({ kind: 'voting', vote: '/v/5', runoff: true });
     // Its close asks for the count.
-    expect(new ElectionLedger(election(base)).due(T0 + 300, WINDOW, null).action).toEqual({ kind: 'count', vote: 5, atS: T0 + 300 });
+    expect(new ElectionLedger(election(base)).due(T0 + 300, WINDOW, null).action).toEqual({ kind: 'count', vote: '/v/5', atS: T0 + 300 });
     const reopened = [
       ...base,
-      { kind: 'counted', vote: 5, atS: T0 + 300, winner: null, tied: [] } as ElectionEvent,
+      { kind: 'counted', vote: '/v/5', atS: T0 + 300, winner: null, tied: [] } as ElectionEvent,
       { kind: 'reopened', atS: T0 + 300, why: 'empty-runoff' } as ElectionEvent,
     ];
     const phase = new ElectionLedger(election(reopened)).phase(WINDOW);
@@ -120,7 +120,7 @@ describe('the acts, refused by the record', () => {
     ...stood,
     opened,
     { kind: 'closed', atS: T0 + 100, support: 100, keep: 0 },
-    { kind: 'vote-opened', vote: 4, atS: T0 + 100, closesAtS: T0 + 200, candidates: [WREN, ASH] },
+    { kind: 'vote-opened', vote: '/v/4', atS: T0 + 100, closesAtS: T0 + 200, candidates: [WREN, ASH] },
   ];
 
   it('standing: refused once nominations close, with no statement, and twice', () => {
@@ -145,8 +145,8 @@ describe('the acts, refused by the record', () => {
   it('⭐ E3: attestation is the SEATED Clerk\'s alone — refused for the Prime Minister with the Clerk\'s seat vacant', () => {
     const seated: ElectionEvent[] = [
       ...voting,
-      { kind: 'counted', vote: 4, atS: T0 + 200, winner: WREN, tied: [] },
-      { kind: 'seated', subject: WREN, atS: T0 + 200, vote: 4 },
+      { kind: 'counted', vote: '/v/4', atS: T0 + 200, winner: WREN, tied: [] },
+      { kind: 'seated', subject: WREN, atS: T0 + 200, vote: '/v/4' },
     ];
     const ledger = new ElectionLedger(election(seated));
     // The Clerk's seat vacant: nobody attests — not the Prime Minister,

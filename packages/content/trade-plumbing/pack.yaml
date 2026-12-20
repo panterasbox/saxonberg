@@ -16,4 +16,4 @@ description: >-
   chain. A second plumber's yard is rows.
 requires:
   title:
-    - { extent: /trade/plumbing, holder: { organization: /compact/trade } }
+    - { extent: /trade/plumbing, holder: { organization: /compact/executive/organization/trade } }
