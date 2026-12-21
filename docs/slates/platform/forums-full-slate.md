@@ -255,6 +255,21 @@ until then a poll is host-only.
    build's ruling).
 7. **No legacy shims** at deploy.
 
+## Reuse ledger for the plan (2026-12-21, forums build)
+
+| concept | what already does it | reuse or generalize |
+|---|---|---|
+| rendering a body | `WikiRenderer.render` (the wiki pipeline) · `Mml.markdownToMml` (chat, forums at write time) | forum bodies route through the pipeline; `rich` is its fifth policy; `inert` retires into it |
+| markup escaping (#263) | the chat dialect's sentinel passthrough in `api/mml/markdown.ts` | fix in place; one converter for every speech surface |
+| a clickable that opens | `MmlRenderer` clickable tags · the reading card (build-2, in flight) | references open the reading card or an existing card; no new command-issuing tag |
+| mentions notify | `NotifyPolicy` / the `notify` verb (social-graph.md) · toasts | the inbox entry is new; the toast reuses notify's delivery |
+| retraction | `RecordApi.retract` + `ChannelCatalogue.retractLine` (`mod delete`) | `chat delete` / `forum retract` call the same retraction as the author |
+| edit history | the forums' lossless edit trail | `forum history` reads it; chat edit gains a trail on the same shape |
+| reactions on posts | the emote reaction layer (reactions.md) | persisted summary on the entry (the slate's open bridge) |
+| a subject anyone may start | `subject make` + the parcel pen (AccessApi.canAtPath) | `/forum` grants the maker the new path's pen; a home path by its title |
+| unread / drafts / inbox | nothing (follow exists, no unread) | genuinely new, on the account |
+| help-topic embed | build-2's help-topic wiki component (one prop: the help id) | reuse; do not build a second |
+
 ## Open
 
 1. **The engine** — TipTap/ProseMirror is the candidate; the plan confirms it against MML round-tripping.
