@@ -687,7 +687,11 @@ starts, use it. If not, W9 changes that file to take one prop, the help id, upda
 Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near`, the touched packages' own vitest,
 `lint:family`, and `pnpm -C packages/types build` after any types change. `pnpm test` runs once, at code-complete.
 
-### W0 — #263 (security; first, and landable alone)
+### W0 — #263 (security; first, and landable alone) — ✅ DONE `5d2cfc333f`
+> D1 + D2 as written; five corpus rows re-recorded, each marked with its reason. Decided in the wave: emphasis
+> delimiters must hug their content (sentinel padding excepted), or `2 * 3 * 4` turned italic once mid-line parsed.
+> Surprise: the wide branch also emitted `&` and `"` raw. The wire file `forums-markup.wire.test.ts` is written but
+> never ran: build-1's `.env` has no `TOKEN_ENC_KEY`, so test-login answers 500. It runs at the code-complete drive.
 - `api/mml/markdown.ts`: D1, D2. `api/mml/schemes.ts` unchanged.
 - Tests: `mml.markdown.test.ts` gains **mid-line** cases — `a <bold>b</bold> c`, `hi *there* you`, `x **y** z`,
   `a ~~b~~ c`, `see @Name now`, `a [l](mudcmd:x) b`, a code span mid-line, a typed sentinel look-alike beside a real
