@@ -104,6 +104,15 @@ Recognised forms (from `api/mml/markdown.ts`):
 **Out of scope:** GFM tables (deferred to Wave 2 layout contexts), nested
 lists, arbitrary HTML, markdown headers.
 
+⭐ **Every word of a line is parsed and escaped the same way** (#263). A
+form typed mid-line means what it means at the start of the line, and
+anything the forms above do not produce — a typed `<bold>`, a forged
+`<mention stuff-id=…>`, a raw `<link>` — reaches the hearer as escaped
+text. Until the forums build the chat dialect copied every second word
+verbatim, so a tag typed after a space crossed the wire as markup.
+An emphasis run's delimiters must hug its content (`2 * 3 * 4` stays
+arithmetic; `*you*` is italic).
+
 ### Mention resolvers
 
 `Mml.markdownToMml(text, resolver)` accepts a `MentionResolver`:
@@ -131,7 +140,12 @@ place.
 ### Custom URI schemes
 
 `[label](URI)` markdown produces `<link href="URI">label</link>` only
-when the URI uses one of three project-owned opaque schemes:
+when the URI uses one of three project-owned opaque schemes **and** the
+surface's tag policy is `all` — the wiki. On every speech surface
+(`say`, emotes, `dm`, channels, broadcast) and on a forum post, a typed
+link keeps only its label: a click never runs a command a player typed
+(the forums build, #263). Server-composed links (`Mml.link`) are
+unaffected:
 
 | Scheme | Payload | Click effect |
 |---|---|---|
@@ -150,9 +164,10 @@ matching the convention used by `mailto:` / `tel:` / `urn:` / `data:`.
 time; user-input link parsing (which is where unknown schemes get
 stripped) happens in the markdown parser, not in `Mml.link`.
 
-The click dispatches as the **clicker**, not the sender. A malicious
-`[click](mudcmd:rm /home)` does whatever the clicker would do typing
-the command — sender access does not leak. The hover-preview
+The click dispatches as the **clicker**, not the sender — sender
+access does not leak. (A player can no longer type one at all outside
+the wiki; before #263's fix, `say [free gold](mudcmd:give all to bo)`
+at the start of a line was a working lure.) The hover-preview
 plumbing (`onCommandPreview`) shows the resolved command in the input
 before the click commits, so click-jacking is visible.
 

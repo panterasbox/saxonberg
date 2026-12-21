@@ -775,11 +775,15 @@ wiki page uses, and until this pass a forum post could not carry a
 heading.
 
 > ⚠ **`api/__tests__/mml.corpus.test.ts` pins the chat path byte-for
-> -byte**, including its defects (a `[label](mudcmd:…)` link after a
-> space stays literal — the sentinel passthrough copies whole
-> space-delimited words). A diff there means chat output changed, which
-> is a failure regardless of whether the new output reads better. The
-> article dialect narrows the passthrough; the chat dialect does not.
+> -byte.** A diff there means chat output changed, which is a failure
+> regardless of whether the new output reads better — unless the
+> change is the point and every changed row is explained, as the forums
+> build's #263 fix did (each re-recorded row is marked with its reason).
+>
+> ⭐ **A `mud*:` link is written only under `all`.** Under every other
+> policy a typed `[label](mudcmd:…)` / `mudref:` / `mudq:` keeps its
+> label and loses its URI: a click never runs a command a player typed.
+> `Mml.link()`, which the server composes, is untouched.
 
 `<spoiler>` **flattens to its content**, not to a `[spoiler]` marker:
 flatten is a failsafe projection of an already-gated body, so what

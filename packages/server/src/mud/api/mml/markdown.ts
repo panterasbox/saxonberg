@@ -12,8 +12,11 @@
  *   - `- item` / `1. item`    → `<list>` of `<li>` (one level only)
  *   - `~~strike~~`            → `<strike>`
  *   - `[label](URI)`          → `<link href="URI">label</link>` for
- *                                whitelisted URI schemes; bare label
- *                                survives if scheme is unknown
+ *                                whitelisted URI schemes, and only on
+ *                                a surface whose tag policy is `all`
+ *                                (the wiki); everywhere else, and for
+ *                                any unknown scheme, the bare label
+ *                                survives
  *   - `@<word>`               → `<mention stuff-id="X">@Word</mention>`
  *                                if the resolver finds a target; bare
  *                                `@word` text survives on miss
@@ -21,8 +24,8 @@
  * Two dialects, one parser, selected by {@link MarkdownOptions}:
  *
  *   - **chat** (the default) — exactly the subset above. Every
- *     hot-path caller (`say`, `tell`, `dm`, `emote`) gets byte-identical
- *     output to what it got before long-form existed.
+ *     hot-path caller (`say`, `tell`, `dm`, `emote`) gets this one,
+ *     pinned byte for byte by the regression corpus.
  *   - **article** (`longForm: true`) — a superset adding `#`–`###`
  *     headings with sticky `{#anchor}` suffixes, indent-nested lists,
  *     and pipe tables. The wiki's render pipeline uses this one.
@@ -63,17 +66,14 @@ interface ParseCtx {
 const CHAT_CTX: ParseCtx = { longForm: false, tags: 'none' };
 
 /**
- * Per-call parser options. **The default is the chat dialect**, byte
- * for byte — `say`, `tell`, `dm`, `emote` and every other hot-path
- * caller passes nothing and gets exactly the output they got before
- * long-form existed. A regression corpus asserts that (see
+ * Per-call parser options. **The default is the chat dialect** —
+ * `say`, `tell`, `dm`, `emote` and every other hot-path caller passes
+ * nothing. A regression corpus pins its output byte for byte (see
  * `mml.corpus.test.ts`), because the alternative to an options bag was
  * forking the parser, and a fork drifts.
  *
  * `longForm` lights the article dialect: ATX headings with sticky
- * anchors, indent-nested lists, and pipe tables. It also narrows the
- * code-sentinel passthrough (see {@link processInline}) so inline links
- * work mid-line, which they do not in the chat dialect.
+ * anchors, indent-nested lists, and pipe tables.
  */
 export interface MarkdownOptions {
   /** Parse the article dialect (headings, nested lists, tables). */
@@ -301,14 +301,12 @@ export function parseMarkdown(
  * `decodeEntities` is unused here — input has not been through
  * tagged markup; it's user-typed plain text.
  *
- * ⚠ The chat dialect's sentinel passthrough is **wider than a
- * sentinel**: on hitting a space it copies everything up to the next
- * space verbatim, which swallows any construct that begins mid-line
- * after a space — `a [label](mudcmd:x) link` never becomes a `<link>`.
- * That is shipped behaviour on the chat path and the regression corpus
- * pins it, so it is not changed here. The article dialect narrows the
- * passthrough to actual sentinels, which is what makes an inline link
- * work in wiki prose.
+ * ⚠ The sentinel passthrough copies a code sentinel and NOTHING
+ * else, in both dialects. The chat dialect once copied everything up
+ * to the next space verbatim and unescaped, so every second word of a
+ * line skipped the parser — a `<bold>` typed mid-line reached other
+ * players as markup (#263). A word after a space is now parsed and
+ * escaped exactly like a word at the start of a line.
  */
 function processInline(
   text: string,
@@ -373,25 +371,14 @@ function processInline(
       continue;
     }
     // Sentinel passthrough — leave code sentinels intact so Phase 4
-    // can restore them.
+    // can restore them. Both dialects copy a sentinel and nothing else
+    // (#263: chat once copied the whole next word, unescaped).
     if (text[i] === ' ') {
-      if (ctx.longForm) {
-        // Article dialect: copy a sentinel and nothing else.
-        SENTINEL_RE.lastIndex = 0;
-        const m = SENTINEL_RE.exec(text.slice(i));
-        if (m) {
-          out += m[0];
-          i += m[0].length;
-          continue;
-        }
-      } else {
-        // Read up to the next
-        const end = text.indexOf(' ', i + 1);
-        if (end !== -1) {
-          out += text.slice(i, end + 1);
-          i = end + 1;
-          continue;
-        }
+      const m = SENTINEL_RE.exec(text.slice(i));
+      if (m) {
+        out += m[0];
+        i += m[0].length;
+        continue;
       }
     }
     out += escapeText(text[i]!);
@@ -620,14 +607,19 @@ function matchLink(
   // Process the label inline (mentions / emphasis allowed in labels).
   const labelMarkup = processInline(label, resolver, ctx);
 
-  if (isKnownLinkScheme(uri)) {
+  // A `mud*:` link becomes a clickable that issues a command, so only
+  // a surface that admits every tag (the wiki) may write one. Every
+  // other surface keeps the label: a click never runs a command a
+  // player typed (D2 of the forums build).
+  if (ctx.tags === 'all' && isKnownLinkScheme(uri)) {
     return {
       markup: `<link href="${escapeText(uri)}">${labelMarkup}</link>`,
       next: closeParen + 1,
     };
   }
 
-  // Unknown scheme: strip the URI, keep the label.
+  // Unknown scheme, or a surface that admits no links: strip the URI,
+  // keep the label.
   return { markup: labelMarkup, next: closeParen + 1 };
 }
 
@@ -657,6 +649,28 @@ function matchMention(
   };
 }
 
+/**
+ * Whether an emphasis run's delimiters hug its content — the opener
+ * not followed by whitespace, the closer not preceded by it. Without
+ * this, `2 * 3 * 4` in chat turns ` 3 ` italic: harmless while the chat
+ * dialect skipped every second word, and common once it stopped (#263).
+ * The same rule now holds at the start of a line, where `* b *` once
+ * emphasized too.
+ */
+function hugsContent(text: string, start: number, end: number): boolean {
+  // A code sentinel's padding is not whitespace the author typed, so
+  // `` *`code`* `` still emphasizes its code span.
+  const opens =
+    !/\s/.test(text[start] ?? '') || SENTINEL_RE.test(text.slice(start));
+  const closes =
+    !/\s/.test(text[end - 1] ?? '') ||
+    SENTINEL_END_RE.test(text.slice(start, end));
+  return opens && closes;
+}
+
+/** A code sentinel that ends a run: ` CB<n> ` or ` CS<n> ` at its tail. */
+const SENTINEL_END_RE = / C[BS]\d+ $/;
+
 function matchStrong(
   text: string,
   i: number,
@@ -666,6 +680,7 @@ function matchStrong(
   if (text.slice(i, i + 2) !== '**') return null;
   const end = text.indexOf('**', i + 2);
   if (end === -1 || end === i + 2) return null;
+  if (!hugsContent(text, i + 2, end)) return null;
   const inner = text.slice(i + 2, end);
   return {
     markup: `<strong>${processInline(inner, resolver, ctx)}</strong>`,
@@ -686,6 +701,7 @@ function matchEm(
   const end = text.indexOf(ch, i + 1);
   if (end === -1 || end === i + 1) return null;
   if (ch === '_' && /[A-Za-z0-9]/.test(text[end + 1] ?? '')) return null;
+  if (!hugsContent(text, i + 1, end)) return null;
   const inner = text.slice(i + 1, end);
   return {
     markup: `<em>${processInline(inner, resolver, ctx)}</em>`,
