@@ -16,30 +16,22 @@ Abbreviations: `S/` = `packages/server/src/`, `K/` = `packages/server/src/mud/`,
 
 ## ⛔ Product gaps (P16) — for the owner, not decided here
 
-The first plan's seven gaps and four host flags were **ruled by the owner on 2026-12-21** and are recorded in the
-requirements (§ *Surface decisions*, item 13); the plan below is revised to them and § *Rulings applied* lists each.
-What remains is only what one ruling raises — *a law leaf's Open as card opens it in the wiki card, as a reference
-entry*. A law has **no reading projection today**: no verb reads one, no help topic exists for one, and
-`LawCatalogue` (`K/platform/idea/catalogue/LawCatalogue.ts:86-143`) answers parameters, awards, schedules and
-titles, never text. The nearest thing is the conduct code, which the help catalogue already projects as the topic
-`concept.conduct` (`HelpCatalogue.ts:1156-1200`). D21 plans the engineering (a law projector beside it); these four
-things a person would perceive are not in the requirements, and W4b ships the stated default for each:
+Every gap and host flag the first two drafts raised is **ruled** (requirements § *Surface decisions* 13–16) and
+folded in below; § *Rulings applied* maps each. L1–L4 (laws) are closed by ruling 15. One small thing the import
+guard raises is left:
 
 | # | gap | what the plan does until it is ruled |
 |---|---|---|
-| L1 | **The entry's ID and what `help` accepts.** *Names* says help IDs are unchanged (`mixin.X`, `type.X`, `api.XApi.member`). A law entry needs an ID the button can send (`help law.<leaf>`, the citation key, is the form the plan uses) — a new ID family. And: does bare `help constitution` reach it (a new rung in the fallthrough order), and does the `help` landing list laws with a count? | ships the exact-ID form only, because the button needs one; no fallthrough rung, no landing line |
-| L2 | **What a law entry shows.** Title and provisions with their ids are plain. Not stated: how a **repealed** provision reads (the kind keeps its id and marks it), whether a provision's typed clauses print (a `parameter`'s value, range and *set by*; an `award`; a `counting` method), and whether an entry carries relations (the offices that cite it; the code bound to it by `@law`). | title, then each provision as its id and its text, in the document's order; a repealed provision keeps its id and its stored mark as text; no typed-clause rendering, no relations |
-| L3 | **Local laws.** A realm's own law (`local-law`, at `<extent>/law/`) is a second kind. Does its leaf offer Open as card too? | the Compact's `law` kind only |
-| L4 | **The public page.** A law entry is a reference entry, not a wiki page, so it has no `/wiki/...` URL and no link preview. Nothing in the requirements says it should; recorded so nobody assumes it does. | no public URL for a law |
+| E1 | **What stands for `<file>` when the code is an `eval`.** Ruling 16's line opens with the importing file; code run through `eval` has no file. | the line reads *"eval may not import mongodb: …"* — the verb's own word in the file's place |
 
-### Rulings applied (owner, 2026-12-21 — requirements § Surface decisions 13)
+### Rulings applied (owner, 2026-12-21 — requirements § Surface decisions 13–16)
 
 | ruling | where it lands |
 |---|---|
 | CI builds the reference on server-code merges; the box fetches it | D10 (no other arm) |
 | every capability pack's `src/` is in the reference build | D15; W0 sizes the heap and time with packs in |
 | `recall` and `query` through a token answer only inside its extent; no `read` → *"this token cannot read."* | D8 |
-| a law leaf opens in the wiki card as a reference entry | D21, W4b; gaps L1–L4 |
+| a law leaf opens in the wiki card as a reference entry | D21, W4b |
 | which card opens a document kind is said by the card | D4b — `opensKinds` on the card rows; **no key on kind rows** |
 | a guest sees **CMS**; opening it answers *"Browsing the game needs a character. Make one and it is yours to read."* | D1, a new reason row `cms/needs-character` |
 | a banned owner's waiting work stops with no new line | D9 |
@@ -48,6 +40,11 @@ things a person would perceive are not in the requirements, and W4b ships the st
 | the `cms` description *"Browse the game's content, source and documents"* | W2 |
 | *"[wiki: <help> needs a topic]"* | W4 |
 | the token id stays on the mark (engineering's call) | D22 |
+| **14** — every read this build adds is decided at the server's gated funnel | D23, with the funnel and gate of each |
+| **14** — the runtime import guard, its own wave | D24, **W1b**, drive step 21 |
+| **14** — Access Act 6.1 names reading | D25, W1b |
+| **15** — `help law.<id>` and bare `help <id>`; title, then number and text; repealed keeps its number marked *repealed*; no clause details, no *cited by*; no button for local laws; no public page | D21, W4b |
+| **16** — *"<file> may not import mongodb: the game's own code reads the database, and reading around it breaks Access Act 6.1."* | D24 |
 
 ## ⚠ For the owner's eye before `/build` (engineering, but priced)
 
@@ -62,6 +59,13 @@ things a person would perceive are not in the requirements, and W4b ships the st
    Open as card for it needs a kernel edit. That is the ruling's consequence, logged in C6.
 4. **`recall` through an extent-held token may answer nothing** (D8) if a stored frame records no place — W0 reads
    it and the MR says which.
+5. **The import guard is flagrant-making, not a sandbox** (D24). It refuses every `import` — static, dynamic, and
+   `eval`'s — from guarded code. It does not close what is not an import: `process`, `globalThis`, and the
+   documented `vm` escape through a host function's constructor (`EvalScript.ts`'s own header) still reach the
+   host. After this build, getting around a gate means *writing that escape on purpose*, which is exactly the act
+   Access Act 6.1 now names. `isolated-vm` remains the wall and remains deferred.
+6. **One sentence for three kinds of import.** Ruling 16's line says *"the game's own code reads the database"*
+   whether the refused import is `mongodb`, `fs` or `../backend/…`. The plan ships the one form as ruled.
 
 ---
 
@@ -190,7 +194,57 @@ re-opened; unmarked facts I read directly.
   :1592 → `writeDocument` :449. `SerialQueue` (`K/lib/SerialQueue.ts`) is the one ordering primitive; `DocumentLogic`
   already holds two at module scope (`berthWrites` :1126, `keptFolders` :1272) *(agent; SerialQueue re-opened)*.
 
+### The import boundary, the loader and `eval`
+
+- `lint:imports` is `packages/server/scripts/check-mud-imports.ts`. Its rule: nothing under `src/mud/` imports
+  from outside it — Node built-ins and npm packages included — except the **Api tier** (`mud/api/**` and
+  `mud/platform/idea/api/**`), which may import an enumerated set of built-ins (`API_BUILTINS`, :86-97) and npm
+  packages (`API_NPM`, :104-111) and reach `backend/` (:114). `mongodb`, `express`, `ws` and `passport` are on no
+  list at any tier. Tiers by path (`tierOf`, :229-233): `test` (`__tests__`, unrestricted), `api`, `objapi`,
+  else `mudlib`; a capability pack's `src/` is the `pack` tier with its own profile (`packImportRefusal`,
+  :201-226: its own `src/`, `@saxonberg/types`, `@saxonberg/server/<an exported subpath>`, its declared pack
+  dependencies — nothing else). `import type` is exempt (erased). The exception registry is **empty** (:133).
+- **The census, run 2026-12-21:** *"no imports cross the mudlib boundary (5069 files scanned)"*. No mudlib-tier or
+  pack file imports a built-in, an npm package or a backend module today. `createRequire` appears in two files,
+  both Api tier (`QuantityLogic.ts`, `PackLogic.ts`); `process.getBuiltinModule` and `process.binding` appear
+  nowhere under `src/mud` or any pack `src/`. So a runtime guard that enforces the lint's rule breaks nothing.
+- The lint's header says what it is not: *"a strong architectural boundary, not a security perimeter"* — it
+  checks a checkout, and a file a wizard writes on the box through the source tree is live before any lint runs.
+- The loader hook `S/services/loader/loader-hook.js` (plain JS — `module.register` takes only JS) has a `resolve`
+  hook that every module load in the process passes through (:88-99); today it only re-points imports inside a
+  reload set. Its sibling `transform.js` is already shared with the Vite plugin, and stamps two trees: the
+  kernel's `mud/**` and every capability pack's `src/**`.
+- **What the tree can and cannot tell apart.** A wizard's file in a parcel they hold is a file under
+  `src/mud/world/<…>/` (or a pack's `src/`) like any other; nothing on disk says who wrote it, and after a merge
+  the box's checkout holds both kinds side by side. What the tree *does* tell apart is the **tier**: the Api tier
+  is the only code that may read the database or the filesystem, and writing a file there needs the wizard axis
+  and title over the platform's own folders (`AccessApi.sourceWriteRefusal` → `resolveSourceFolderZone`,
+  `AccessRegistry.ts:483`). So "the platform's own source" is, for this guard, **the Api tier** — and a capability
+  pack's `src/` is held to the same no-built-ins rule the lint already holds it to.
+- `eval`: `EvalScript` compiles through `ScriptApi.compileSandboxed` (`K/platform/idea/api/ScriptLogic.ts:612`)
+  into a Node `vm` script. No `importModuleDynamically` is passed, so an `import()` inside eval'd code fails today
+  with Node's own error, not a line of ours. `EvalScript.ts`'s header records the open weakness: a host function's
+  `constructor` reaches the host realm.
+
+### Laws
+
+- A law is a `law` document (`C/compact-law/content/kinds/law.yaml`); **155** law files ship under
+  `C/compact-law/content/law/**`, leaves unique. A provision carries `id`, `text`, optional nested `provisions`,
+  and a `repealed` mark that keeps the text (law.yaml:106). `LawCatalogue` reads parameters, awards, schedules
+  and titles (`:86-143`), never prose. Nothing renders a law to a reader.
+- `help <word>` resolves verb → concept → collection → api → an exact id (`HelpApi.resolveTopic`,
+  `K/api/help.ts:229-238`; the controller adds the category rung after the verb). **Collision check, run
+  2026-12-21** — 155 law leaves against 519 words (every view's verb and default alias, every command category,
+  every help concept, every collection): **one collision, `draft`** — the law of nature
+  `C/compact-law/content/law/nature/materials/draft.yaml` and `trade-ranching`'s verb `draft`.
+- Access Act 6.1 today (`C/compact-law/content/law/access-act.yaml:192-200`): *"Being a wizard is a trust, not a
+  permission. A wizard writes code only within the authority their title and their seats give them, and never to
+  get around a pen they do not hold, whether or not the platform could stop them."* — `enforcement: witness`, a
+  `judges.criterion` that names only the pen, one `deliberation` line. `lint:laws` is
+  `packages/server/scripts/check-laws.ts`.
+
 ### Mixin order
+
 
 - Census re-run 2026-12-21 by AST *(agent; script kept at the path in § Critical files)*: **299** stacks of 2+ mixins
   (115 `extends`, 184 `const`), up from the slate's 295; **19** identical sets across 41 stacks, two of them in two
@@ -240,6 +294,7 @@ Short by intent. Every row cites its ledger row (L = the slate's *Reuse ledger f
 | CI job `build-reference` + the box's fetch | the reference file as a generic package keyed by commit | L *production reference data* (precedent `build-client`) |
 | `packages/server/scripts/typedoc-site.mjs` + `typedoc-site.css` | a local TypeDoc plugin (wiki link on mixin pages) and the stylesheet | L *the site* — TypeDoc stays the generator |
 | `lint:mixin-order` (`packages/server/scripts/check-mixin-order.ts`) | census then ratchet | L *mixin order* |
+| `S/services/loader/import-rule.js` | **the one import rule**, plain JS: the tiers, the allowlists, and `importRefusal(importer, specifier, resolved)`. Read by the loader's `resolve` hook at runtime and by `check-mud-imports.ts` at build time | ruling 14. Not new knowledge — it is the lint's rule moved to where both can read it (P12); the lint's own copies are deleted |
 | the `mixin-order:` site marker | a reasoned comment on a mixin factory (a pair's direction) or on a stack (a divergence) | L *mixin order* (precedent `identity-keyed-by:`) |
 
 **No new mixin, no new Api, no new logic singleton, no new registry, no new document kind, no new hook, no new
@@ -266,6 +321,8 @@ Every new static, its gate, and why it is not P1/P12/P13.
 | `pageForMixin(name: string): string \| null` | `WikiApi` → `WikiRegistry.mixinPageRef` | `Public`, stated (a synchronous index read of public page handles, the `pageAbout` shape) | `pageAbout(path)` answers for a template path; this answers for a mixin name. Same index, second key space — see D13 for why it is not one method. |
 | `reproject(): Promise<void>` | `HelpApi` → `HelpCatalogue.reproject` (exists, uncalled) | `SecurityPolicies.SystemRootOf('update')` — the follower's root, the gate `HotReloadApi.reloadSet` carries (`K/api/hot-reload.ts:152`) | no existing static re-reads the reference; `invalidate` empties without re-warming. |
 | `continues(claim: ContinuationClaim): Promise<boolean>` | `AccessTokenApi` → `AccessTokenLogic.continues` | `AnyOf(FromModule('/api/schedule#ScheduleApi'), FromTemplate('/platform/idea/registry/WorldClockRegistry'), FromTemplate('/platform/idea/registry/SchedulerRegistry'))` — the three funnels and nothing else | not `readmit` under a new name: `readmit` takes an id and throws at a door; this takes a continuation, answers a boolean, and **tells the character why** the work stopped. A claim with no agent answers `true` without a read. |
+
+⭐ Where each of these decides, and that nothing is hidden after the fact: **D23**.
 
 Changed, not new: `TemplateApi.saveTemplate`/`writeTemplate`, `DocumentApi.save`, `SourceTreeApi.write` each gain
 an optional trailing `expected?: string` (D6); their gates are unchanged. `AccessTokenApi.readmit`'s gate is
@@ -303,7 +360,7 @@ is*, the class's own sentence.
   wiki is not a document kind (it has its own store), so a wiki leaf's command comes from `WikiApi.sourceAt`, which
   gains `ref`. ⚠ The illustration kind's exact name and the `illustrate` argument form are read in W0, not assumed.
 - **Law topics**: `HelpCatalogue` gains a projector over `DocumentApi.listOfKind('law')`, each parsed by
-  `LawCatalogue.parse` (the one reader of a law's shape) into a topic `law.<leaf>` (L1). A projector, not a
+  `LawCatalogue.parse` (the one reader of a law's shape) into a topic `law.<leaf>` (D21). A projector, not a
   document or a class.
 - `HelpCatalogue` (existing): the mixin roster becomes kernel `Mixins` ∪ `MixinApi.declaredPackMixins()`, and the
   reference file carries the packs' members too (D15).
@@ -336,6 +393,9 @@ No persisted field is added anywhere (P6: nothing to place in a collection). The
 - The `help` component's marker *"[wiki: <help> needs a verb]"* (now *"[wiki: <help> needs a topic]"*).
 - `AccessToken.ts`'s header sentence *"never its id"* (D22).
 - `CmsLogic.gateRead`'s three *"sign in to browse …"* denials (now the one needs-character refusal, D1).
+- `check-mud-imports.ts`'s own `ALWAYS_ALLOWED`, `API_BUILTINS`, `API_NPM`, `API_OUT_OF_TREE_PREFIXES` and `tierOf`
+  (moved to `import-rule.js`, D24).
+- Access Act 6.1's text and criterion (amended, D25).
 - The in-body `<composition kind="mixin" …/>` line on the ten mixin pages (the subject's tail writes it now).
 - `good.md`'s `subject: {kind: mixin, ref: ChattelMixin}`.
 - The inspection popover's `help mixin.<Name>` chip.
@@ -371,8 +431,10 @@ Checked against the subsystem docs, the command categories and the Api roster:
   and of `__validateComposition__`. Same concept each time (a set of mixins composed), so one word is right.
 - `cmsTarget`, `opensKinds`, `CardApi.openerFor` — `open` is the card surface's own word (`CardApi.open`,
   `opens_card`); an *opener* is the command, not the act.
-- help topic kind `law` and the ID `law.<leaf>` — ⚠ L1. `@law(LawClause.X)` is the code binding and cites
+- help topic kind `law` and the ID `law.<leaf>` (ruling 15). `@law(LawClause.X)` is the code binding and cites
   `<leaf>/<id>`: the same leaf, so one name for one law.
+- `import-rule.js` / `importRefusal` — beside `transform.js`; *refusal* is the repo's word for a worded no
+  (`packImportRefusal`, `agentRefusal`).
 - `lint:mixin-order`, the marker word `mixin-order:` — no collision with `lint:mixin-names|clusters|files|census`.
 - `build-reference` (CI) — beside `build-client`, `build-image`.
 
@@ -401,6 +463,19 @@ by `grep -rn "Template\.find" K/platform/idea/cmd` in W1 and left alone unless i
 is mechanical (D18's resolution diff: empty for every reordered class) plus the drive's restart step 19 and the
 existing wire suites of the heaviest composers, named in W8.
 
+**4. Module resolution (the loader's `resolve` hook gains the guard — W1b).** Every module the game loads passes
+through it. Consumers: cold boot (every mud and pack file), `HotReloadApi.reload` and `reloadSet` (the follower's
+live applies and a CMS source save), `StuffApi.resolveExport` (brains, wiki components, controllers by path),
+`StuffApi.loadClassByPath` (every clone's class), the pack class-source table, and `eval`. Covered by: the census
+(0 crossings), step 12 (a production-shaped cold boot), step 6/18 (a save that reloads), step 21 (the refusals and
+the file that loads), and the existing `hot-reload.set` test's `tsx` fixture tree, which gains one guarded file.
+⚠ Vitest runs no loader hook, so the unit suite cannot see the guard at all — its tests spawn `tsx` on a fixture
+tree, the `hot-reload.set.test.ts` shape.
+
+**5. `help <word>` gains a rung (W4b).** Consumers: the `help` verb, the tooltip's `GET /api/help/topic?word=`,
+and the `<help id>` component (exact ids — untouched). The rung is last, so every word that resolved before
+resolves the same; the test asserts it over all 519 words of the collision census.
+
 **A class that gains a mixin changes which walks reach it:** none does. **A value moving off rows (P20):** none does.
 
 **The `wiki` card becoming a singleton** changes one more shared thing: the card feed's log semantics for wiki and
@@ -425,6 +500,8 @@ steps cover the chip and the outline row.
 | store-level versions | `CmsLogic`'s compare; `SerialQueue` | the compare moves down; the queue is the shipped primitive |
 | continuation re-admission | `readmitToRun` at the command and prompt doors | the same admission (`admitById`), a third and fourth door |
 | mixin order lint | `lint:mixin-clusters`, `lint:identity-mints` | their two mechanisms combined |
+| import guard | `lint:imports` (build time); the loader's `resolve` hook | **the lint's rule, enforced where the code loads** — one module, two readers |
+| law entry | `concept.conduct` (the conduct code as a help topic) | a projector beside it |
 
 **C2 — unifying, or adding a head?**
 
@@ -435,6 +512,8 @@ steps cover the chip and the outline row.
   `WriteController._gateContentWrite`, which CmsLogic's header says it mirrors (CmsLogic.ts:259). W1 reads it; if
   it is a third copy, it calls `TemplateLogic`'s too. If it cannot (a different question), the plan is amended with
   the reason — not left.
+- *The import rule:* the lint's allowlists and tier function are **deleted from the lint** in W1b and read from
+  `import-rule.js`. No survivor — the table test is what keeps it so.
 - *Subject index:* `templatePageRef` (template key) and the new mixin key share one map keyed `kind:ref`;
   `articleFor` (no caller) is deleted.
 - *The family the reference fetch joins:* CI packages keyed by commit — client bundle, now reference. Two members.
@@ -464,6 +543,11 @@ specific. `cmsTarget` says whose. None is "a state / record of a thing".
   the sheet has no `back` command.
 - Blind writers name no version (D7).
 - Mixin-order constraints live at the mixin's own site, not in a kernel table: a pack cannot edit a kernel file.
+- The import guard's line is a string in `import-rule.js`, not a reason row: the loader hook runs in a worker
+  thread before any catalogue exists and may import nothing from the game.
+- The guard holds capability packs to the same rule as a wizard's parcel file, though the ruling calls packs
+  platform source: the tree cannot tell who wrote a file, the lint already holds packs to it (0 crossings), and a
+  second, looser rule for packs would be the place to hide.
 
 **C6 — fault lines for the Api pass** (to log in api-normalization-slate Part 8 at the sweep, not now):
 
@@ -660,21 +744,29 @@ and *the ordered list of layers defining each framework-walked static*. Reorderi
 unchanged for every class and the second changes only for declared pairs. Anything else is a seventh pair: declare
 it or leave that stack with a divergence marker.
 
-**D20 — Wave order.** Tokens and stores first (W1) because W2's `writable` and search stand on the unified gates.
+**D20 — Wave order.** The import guard (W1b) directly after W1 and before anything a player-visible wave adds: it
+is the wave most able to stop a boot, so it lands while the branch is smallest. Tokens and stores first (W1) because W2's `writable` and search stand on the unified gates.
 The reference (W3) before pages (W4) because the reference block reads it. The law entry (W4b) touches only the catalogue and the card rows. The card (W5) after pages because
 `help mixin.X` hands off to a page. The public route (W6) needs W4's tail. The site (W7) needs W3's map. Mixin order
 (W8) last and alone.
 
-**D21 — A law is a reference entry: a help projector, shown in the reading card** (ruling 13). `HelpCatalogue`
-gains a law projector beside the concept and conduct ones: `DocumentApi.listOfKind('law')`, each document parsed by
-`LawCatalogue.parse` (so a malformed law is refused by its citation there and simply has no topic here — a read
-that finds nothing skips). The topic: id `law.<leaf>` (L1), `kind: 'law'`, the law's own title, summary `''`, body
-the provisions in order as MML (L2). `help law.<leaf>` reaches it through the exact-id rung `resolveTopic` already
-has, and lands in the reading card with back like any topic. A law enacted on the floor appears when the catalogue
-next warms — W4b reads how the concept projector learns of a changed document and uses the same path; if it learns
-only at boot, that is said in help.md, not fixed here. The `wiki` card row lists `law` in `opensKinds`. Laws are
-public documents under `/compact/law`; ⚠ W4b confirms no `law` document sits behind a readers rule, and the
-projector skips any that does.
+**D21 — A law is a reference entry: a help projector, shown in the reading card** (rulings 13, 15).
+`HelpCatalogue` gains a law projector beside the concept and conduct ones: `DocumentApi.listOfKind('law')`, each
+document parsed by `LawCatalogue.parse` (a malformed law is refused by its citation there and simply has no topic
+here — a read that finds nothing skips). The topic: id `law.<leaf>`, `kind: 'law'`, title the law's own, summary
+`''`, and a body that is **the title, then each provision's number and text in order** (nested provisions in their
+own order, under their parent); a repealed provision keeps its number and reads *repealed* in place of nothing
+else — its stored text stays in the document and is not printed as if in force. No typed-clause details, no
+relations, no *cited by*. **Reaching it:** `help law.<leaf>` through the exact-id rung; and bare `help <leaf>`
+through a **new last named rung** — the order becomes *verb → category → concept → collection → api → law → exact
+id*. Last, so a law never takes a word from a verb, a category, a concept, a collection or an Api: the one
+collision today, `draft`, stays the ranching verb, and `help law.draft` is the law. The rung is added in
+`HelpApi.resolveTopic` (one place — the tooltip's `?word=` read shares it) and `HelpApi.lawTopic` is **not** added
+as a seventh sibling: the rung calls the catalogue's by-kind lookup directly. Only the Compact's `law` kind is
+projected: a realm's `local-law` gets no topic and no button, and a law has no public URL (the public route serves
+`/wiki/…` only). The `wiki` card row lists `law` in `opensKinds`. ⚠ W4b confirms no `law` document sits behind a
+readers rule and skips any that does; and reads how the concept projector learns of a changed document, so a law
+enacted on the floor appears by the same path (if that path is boot-only, help.md says so — not fixed here).
 
 **D22 — The token id rides the mark** (the owner left this to engineering). `AgentMark` gains `readonly id`.
 Re-admission at a deferred step must read *this* token again, and the only durable name for it is its document id;
@@ -683,6 +775,76 @@ second record of who is acting. The id is the sha256 of the secret: it is not th
 (`readmit` and `continues` are gated to `backend/` and the three funnels), and the authorship record already keeps
 it. The header comment's *"never its id"* is rewritten to say exactly that: the mark carries the id so a
 continuation can be re-admitted, and never the secret.
+
+**D23 — Every read this build adds is decided at the server's gated funnel, before anything leaves it** (ruling
+14). No read below returns more than the reader may have and trims it later — not in a controller, not in a route,
+not in the client, not in code an author can run. For each:
+
+| read | the funnel that decides | its gate | what leaves it |
+|---|---|---|---|
+| `CmsApi.search` | `CmsLogic.search` | logic `FromModule('/api/cms#CmsApi')`; inside, per match: `agentGate` then the tree's own read rule (`canRead` · `AccessApi.mayRead` · signed-in for source · `WikiApi.listingAt`) | only matched paths that passed. A path that fails is never in the array; no count of the rest |
+| `CmsApi.locate` | `CmsLogic.locate` | the same, per backend | a denied node is indistinguishable from an absent one (D3) |
+| `CmsApi.read` (`writable`, `card`) | `CmsLogic.read` | `gateRead` first; `writable` is the write gate's own answer for the reader | a flag about the reader's own pen, and a command string |
+| `WikiApi.publicPage` | `WikiRegistry.publicPageAt` → `WikiRenderer.render` | Api `NetworkBoundary`; registry `FromModule('/api/wiki#WikiApi')`; the renderer's reader is null → ceiling 0 | MML with every over-ceiling fragment **deleted before serialising**. The route escapes and frames; it filters nothing, because nothing above level 0 reaches it |
+| `WikiApi.pageForMixin` | `WikiRegistry.mixinPageRef` (the subject index) | Api `Public` (stated); registry `FromModule('/api/wiki#WikiApi')` | a page **handle** or null. Every wiki page's handle is already public to a guest (`/wiki` lists by path, wiki.md § *The CMS*), so the answer reveals nothing a guest cannot list |
+| `CardApi.openerFor` | none — it reads no store | `Public` (stated) | a string built from its two **arguments** and a constant row of `CARDS`. It reads no document, checks no existence and takes no reader, so it cannot confirm that anything is at `path`: `openerFor('law','/no/such')` answers exactly as it does for a real law. ✔ Public leaks nothing. ⚠ Kept that way by a test: its body may not `await`, and may import nothing but `Cards.ts` |
+| `help law.<id>` | `HelpApi` → `HelpCatalogue` | `HelpApi`'s one filter (`applyFilter`); laws are public documents | the topic |
+| the reference (block, `sitePages`) | `HelpApi` → `HelpCatalogue` | as today — and the file was already projected with `excludeInternal`, so an internal symbol is not in it to leak (*callable == visible*) | topics |
+| token reads through `run` | `SourceTreeLogic.read`/`list`, `DocumentLogic.readGated`/`listGated`, `TemplateLogic`'s row read, `DiagnosticLogic.rawTail`, `RecordLogic.recall`, `MqlLogic` resolve | each logic method `FromModule` its own Api; inside, `AccessApi.agentRefusal('read', …)` (→ `AccessLogic`, `AccessApiCallers`) before the read, and for `recall`/`query` the extent filter **inside** the logic | nothing outside the extent; the controller receives an already-bounded answer |
+| the content listing's ancestors (D5) | `CmsLogic.listTree` | `canRead` ∪ *is an ancestor of a held extent* | folder names on the way to the reader's own parcel |
+
+Two moves in this build exist *because* of this rule: `cat` and `ls` stop reading rows in the controller (W1), and
+the public route receives rendered level-0 MML instead of a page to redact. The client's **read only** chip, the
+hidden Edit control and the absent Open-as-card button are hints drawn from answers the funnel already bounded —
+none of them is the thing that keeps a reader out.
+
+**D24 — The runtime import guard: one rule, read by the loader and the lint** (rulings 14, 16). The lint's rule
+moves, unchanged, into `S/services/loader/import-rule.js` (plain JS, as the hook must be): the tier of an importer
+by its path, the allowlists, and one decision `importRefusal(importerUrl, specifier, resolvedUrl)`.
+
+- **Who is guarded.** Every file under `src/mud/` that is not Api tier, and every file under a pack's `src/` —
+  the lint's `mudlib` and `pack` tiers, which is to say every place author-written code can be. The Api tier
+  (`mud/api/**`, `mud/platform/idea/api/**`) is *the game's own code that reads the database*; changing it takes
+  the wizard axis and title over the platform's folders. Files outside both trees (`backend/`, `services/`,
+  `node_modules`) are not guarded — nothing an author writes loads from there. `__tests__` is exempt as in the
+  lint (and no loader hook runs under Vitest).
+- **What is refused**, by what the import *resolves to* (so an alias or a deep relative path cannot dodge it): a
+  Node built-in (`node:` or bare); a file under the server's `src/` that is not under `src/mud/` (`backend/`,
+  `services/`, the entry); any package that is not `@saxonberg/types` — `mongodb` first among them. A guarded
+  file may resolve to: `src/mud/**`, any pack's `src/**`, `@saxonberg/types`. (Which *exported subpath* and which
+  *declared pack* a pack may name stays the lint's static check — the guard does not need the manifest to refuse
+  a built-in.)
+- **Where.** In the hook's `resolve`, after `nextResolve`: one tier test on `context.parentURL`, and for a guarded
+  parent one classification of the result. A refusal throws; the importing module fails to load, which
+  `HotReloadApi.reload` already reports (the editor's shipped *saved (not live: …)*) and a clone already reports as a class that does
+  not load. Static `import`, `import()` and a `require` that passes through the hooks all arrive here.
+- **`eval`.** `ScriptLogic.compileSandboxed` passes `importModuleDynamically` that throws the same line — eval'd
+  code may import nothing at all (it is handed the Api facades). `<file>` there is *eval* (gap E1).
+- **The line**, in `import-rule.js` (a loader worker cannot read a reason row — C5): *"<file> may not import
+  <specifier>: the game's own code reads the database, and reading around it breaks Access Act 6.1."* — `<file>`
+  the importer as an author names it (its mud-rooted path, `/world/hearthworks/idea/cmd/PeekController.ts`),
+  `<specifier>` as written.
+- **The lint** imports the same module for tiers, allowlists and the built-in/package classification, keeps its
+  static extras (the pack profile, comment stripping, `import type`), and gains a unit test that feeds one table
+  of cases to both — **a case the guard refuses and the lint passes, or the reverse, fails the test**.
+- **Failing safe.** The guard runs at every cold boot. A rule that wrongly refused a shipped import would stop the
+  world from starting, so W1b's acceptance boots a production-shaped world with the guard on (drive step 12's
+  world) before anything else stands on it, and the census above (0 crossings in 5,069 files) is re-run as the
+  wave's first act. There is no switch to turn the guard off: an off switch is the hole.
+
+**D25 — Access Act 6.1 names reading.** `C/compact-law/content/law/access-act.yaml`, provision `6.1`: the text
+becomes, exactly, *"Being a wizard is a trust, not a permission. A wizard writes code only within the authority
+their title and their seats give them, and never to get around a pen they do not hold, or to read what the law
+closes to them, whether or not the platform could stop them."* A `deliberation` line is appended: *owner,
+2026-12-21 — "patch security holes to a level such that working around them is always flagrant and there can be no
+ambiguity about what law the wizard was attempting to break."* ⚠ Two things the amendment touches that the ruling
+did not word, handled as engineering and shown in the MR: (a) the provision's `judges.criterion` (*"code written to
+get around a pen the wizard does not hold"*) no longer covers the text — W1b reads the law kind's rule for a
+criterion (is it derived prose or the charge a court reads?) and, if it must change, **quotes the new text's own
+words** (*"… or to read what the law closes to them"*) rather than composing any; (b) whether the kind wants an
+amended provision to carry a version mark — `lint:laws` decides, and the wave does what it asks. The provision's id
+does not change (ids are never reused). The guard's line cites `Access Act 6.1` as prose; `@law(LawClause.…)` is
+not bound to a loader hook (the decorator binds mud code, and the hook is not mud code).
 
 ## ⭐⭐ Host placement
 
@@ -698,6 +860,7 @@ nothing to bite on: no member is added to `Avatar`, `Character`, `Creature` or `
 | `writable`, `card` | the CMS read result | every read answers `writable` |
 | `opensKinds` | a card row | only a card that opens a stored document says so |
 | the law projector | `HelpCatalogue` | one more projector; the other kinds are untouched |
+| the import guard | the loader's `resolve` hook | every guarded file is held; of 5,069 files scanned, **0** want an import it refuses — the guard answers *no* only to code written to get around a gate |
 | `singleton` + fixed key | the `wiki` card row | every wiki and help read shares one card |
 | history | the client card store, per instance | only the reading card pushes entries |
 | `mixin-order:` marker | a mixin factory / a stack | only the outer mixin of a semantic pair, only a diverging stack |
@@ -724,7 +887,8 @@ Checked against the current docs, not recalled:
   a `wiki` content file in `wiki-starter`. No new root.
 - **Module scope declares** — the three queues are `const` declarations (pure construction), the shape
   `lint:module-scope` already admits in `DocumentLogic`. No executable statement at module scope.
-- **Import boundary** — `Mml.toHtml` lives in the sealed `api/mml/` subdir and is reached through `Mml`; only
+- **Import boundary** — W1b makes it a runtime fact as well as a lint. `import-rule.js` is `services/loader/`
+  (outside `src/mud`, plain JS beside `transform.js`), so it is not a mud module category. `Mml.toHtml` lives in the sealed `api/mml/` subdir and is reached through `Mml`; only
   `api/mml.ts` imports it (the ESLint sealed-subdir rule). `WikiPublicRoutes` is `backend/`, calls Apis only.
 - **Module categories** — value class in `lib/`, sealed-subdir pipeline function, backend routes, scripts, content
   rows, a wiki component (existing category). **No new category, no exported helper, no new `eslint-disable`.**
@@ -749,7 +913,7 @@ meet): `lint:imports`, `lint:module-scope`, `lint:instanceable`, `lint:schema`, 
 `lint:one-word`, `lint:reachability`, `lint:folders`, `lint:row-repeats`, `lint:authored-prose` (the reason rows),
 `lint:data-ideas`, `lint:deploy-needs`, `lint:mixin-names`, `lint:mixin-clusters`, `lint:antipatterns`,
 `lint:test-bootstrap`, the client's no-native-title gate (tooltips.md) for the new chips, and — new —
-`lint:mixin-order`. ⚠ `DeployNeed`'s table is code: W3 adds the reference key's paths to what the follower reads,
+`lint:mixin-order`; `lint:imports` (now reading the shared rule) and `lint:laws` (the amended act). ⚠ `DeployNeed`'s table is code: W3 adds the reference key's paths to what the follower reads,
 and `lint:deploy-needs` plus its unit tests cover the change.
 
 ### The remaining P questions, one line each
@@ -761,10 +925,11 @@ and `lint:deploy-needs` plus its unit tests cover the change.
 - **P11** (caller branching on the destination) — `CmsController` branches on `locate`'s count to choose a payload,
   not on what a destination *is*; the three store funnels take one optional argument and no caller picks a funnel by
   inspecting a target.
-- **P12** (synonyms) — `continues` vs `readmit` and `locate` vs `stat` argued in the statics table; `help id=`
+- **P12** (synonyms) — the guard and the lint are **one rule in one module** (D24), not two statements of it; no
+  `HelpApi.lawTopic` sibling is added (D21); `continues` vs `readmit` and `locate` vs `stat` argued in the statics table; `help id=`
   replaces `help verb=` rather than joining it.
 - **P13** — § *Host placement*; no `Avatar`, no `Stuff` member.
-- **P16** — § *Product gaps* (L1–L4 only). Every other line in this plan is quoted from the transcript, from
+- **P16** — § *Product gaps* (E1 only). Every other line in this plan is quoted from the transcript, from
   ruling 13, or ships today.
 - **P17** (events) — **no new event and no broadcast.** The `Stopped:` line is a message to one body. The follower
   calls `reproject` directly. The reading card rides `card-touched`, an existing envelope.
@@ -799,7 +964,8 @@ and `lint:deploy-needs` plus its unit tests cover the change.
 - **P28** (other producers of a state) — the state *token work is stopped* has producers revoke · expiry · ban (silent, by ruling) ·
   account gone · `run` scope removed (a token cannot be re-scoped — confirmed in W1) · the nightly account wipe.
   `admitById` already orders all of them; `continues` reuses it, so no producer is missed. The state *a save is
-  refused stale* has one producer, the compare.
+  refused stale* has one producer, the compare. The state *a module fails to load* gains one producer (the guard) beside a compile
+  error and a missing file; every consumer already reports a failed load, and the guard's message is what they print.
 - **P29** (data anyone can author) — a law is a document a body enacts; projecting it into help gives it reach
   into the reference. Only `law`-kind documents are harvested (the kept transport fences who may file one), the
   body is rendered as text through the MML pipeline (no component, no link a law could forge into a command), and a
@@ -812,6 +978,11 @@ and `lint:deploy-needs` plus its unit tests cover the change.
   reading card and the CMS card are opened on the command's own interactive, as today. Nothing secret is sent.
 - **P31** (caption or attribution) — none added. The public page shows no author.
 - **P33** (private written private) — nothing private is created.
+- **P23, again for the guard** — the carve-out is the Api tier. Can a holder of something *above* a guarded file
+  make it Api tier? Only by path: a file is Api tier iff it sits under `mud/api/` or `mud/platform/idea/api/`, read
+  from the mud root — `world/x/api/Foo.ts` is not (`tierOf` tests a prefix from the root; the shared rule keeps that
+  and a test pins it). Who may write under those two folders is title over the platform's block; W1b reads
+  `resolveSourceFolderZone` for both and records the holder here.
 
 ### P32 — what a restart loses
 
@@ -825,6 +996,7 @@ and `lint:deploy-needs` plus its unit tests cover the change.
 | `HelpCatalogue`'s index | rebuilt at boot from the file `prepare.sh` fetched | `help api` answers (steps 12, 20) |
 | the wiki subject index | re-warmed when the registry is stood | nothing |
 | the law topics | re-harvested at the catalogue's warm | nothing |
+| the import guard | none held — the rule is code, read at each resolve | nothing; it is on from the first module of every boot |
 | the public page cache | empty | the first request renders |
 | the follower's pending reference fetch | retried at the next look | `help api` shows the previous reference until then |
 
@@ -888,6 +1060,29 @@ heard outside it absent from `recall`; an extent-less token sees all); a banned 
 no line; a hand is refused nothing new; a row with no live instance
 and one with many are written by title through `TemplateApi` (the shell door), not only the CMS.
 Commit: `build(cms W1): versions in the stores, the token's read gate in the funnels, token work re-admits`.
+
+### W1b — the runtime import guard, and the law that names it
+
+Implements D24, D25. Files: `S/services/loader/import-rule.js` (new) + `loader-hook.js` (`resolve`);
+`S/services/loader/__tests__/` (the shared case table; a spawned-`tsx` fixture tree with one guarded file that
+imports `mongodb`, one that imports `node:fs`, one that imports `../../backend/…`, one clean);
+`packages/server/scripts/check-mud-imports.ts` (reads the shared rule; its own lists deleted);
+`K/platform/idea/api/ScriptLogic.ts` (`compileSandboxed`'s `importModuleDynamically`);
+`C/compact-law/content/law/access-act.yaml`; `docs/subsystems/call-security.md` and `access.md` are the sweep's.
+`deploy/needs/<branch-slug>.yaml` is **not** needed: `src/services/**` already derives *restart*.
+
+Order: re-run the census → move the rule (lint green, byte-identical findings on a seeded violation) → the hook →
+`eval` → the act.
+
+Acceptance: the shared table passes through both readers; on the fixture tree each of the three bad files fails to
+load with ruling 16's line, naming its own path and the specifier as written, and the clean file loads; an Api-tier
+fixture importing `node:fs` loads; `world/x/api/Foo.ts` is guarded (P23); a pack fixture importing
+`@saxonberg/server/mud/…` and `@saxonberg/types` loads and one importing `node:child_process` does not; an eval of
+`await import('mongodb')` is refused with the line (file word per E1) and the world stays up; a full cold boot of a
+wire world with the guard on reaches `world: open` with zero refusals logged; `lint:imports` reports the same
+*"no imports cross"* line as before the move; `lint:laws` passes on the amended act and the amended text equals
+the ruling's, character for character.
+Commit: `build(cms W1b): the import guard — one rule for the loader and the lint; Access Act 6.1 names reading`.
 
 ### W2 — the browser
 
@@ -958,13 +1153,16 @@ reference block, stubs, composition pages`.
 
 ### W4b — a law as a reference entry
 
-Implements D21. Files: `HelpCatalogue.ts` (the projector), `packages/types/src/index.ts` (`HelpTopic.kind`),
+Implements D21. Files: `HelpCatalogue.ts` (the projector), `K/api/help.ts` (`resolveTopic`'s rung), `packages/types/src/index.ts` (`HelpTopic.kind`),
 `K/api/help.ts` only if its kind check is a closed list; the client's help body renders a `law` topic as any topic.
-Ships the L1–L4 defaults stated in § *Product gaps* and nothing beyond them.
+Ships exactly ruling 15.
 
-Acceptance: every `law` document under `C/compact-law/content/law/` has a topic; `help law.constitution` opens the
-reading card on it and Back returns; a malformed law has no topic and the catalogue still warms; the CMS read of
-the constitution's leaf carries `card: 'help law.constitution'`; a `local-law` leaf carries none (L3).
+Acceptance: every `law` document under `C/compact-law/content/law/` has a topic (155 today); `help law.access-act`
+and bare `help access-act` open the reading card on the same entry and Back returns; the body is the title, then
+each provision's number and text in the document's order; a fixture law with a repealed provision prints its number
+and *repealed* and not its text; `help draft` is still the ranching verb and `help law.draft` the law; every one of
+the 519 census words resolves to the topic it resolved to before the rung; a malformed law has no topic and the catalogue still warms; the CMS read of
+the constitution's leaf carries `card: 'help law.constitution'`; a `local-law` leaf carries none.
 Commit: `build(cms W4b): a law reads as a reference entry`.
 
 ### W5 — one reading card
@@ -1063,6 +1261,8 @@ The blocking drive, the browser walk, the MR (READY), then review. Docs graduate
 | full reference link | — | the tail's link | `site.base` + `sitePages` | with the reference | absent base → no link |
 | token stop | — | — | `continues` | the three funnels; ⚠ a fourth deferred funnel added later would silently skip it — W1 adds a test that enumerates every caller of `runAsContinuation` and `{acting:{continuation}}` and fails on an unlisted one | — |
 | mixin order | — | `lint:family` (derived roster) | the markers | — | — |
+| a law entry | `help law.<id>`, `help <id>` | the CMS leaf's Open as card; nothing else links to one | the `law` documents | harvested at the catalogue's warm (stood at boot by `HelpApi.needs`) | the exact-id rung, then the new last rung |
+| import guard | — | none: it is not asked for | `import-rule.js` | registered with the loader hook in `index.ts`, before any game import; ⚠ if the hook is not registered the guard is silently off — the boot test asserts a refusal, not only a clean boot | — |
 
 ## Acceptance-criteria coverage
 
@@ -1081,7 +1281,10 @@ The blocking drive, the browser walk, the MR (READY), then review. Docs graduate
 | one order or a reason; restored containers the same | W8 | 19 |
 | (restart) | all | 20 |
 
-Unmapped: none. *"A law … also offers to open that card"* is W4b (ruling 13), within gaps L1–L4.
+| (ruling 14) reads decided at the funnel; an import around a gate refused; the act amended | W1 (D23's two moves), W1b | 14, 21 |
+| (ruling 15) a law reads as a reference entry | W4b | walk checkpoint at step 5 |
+
+Unmapped: none. *"A law … also offers to open that card"* is W4b (rulings 13, 15).
 
 ## Test & gate strategy
 
@@ -1094,7 +1297,7 @@ program; restart.
 
 **The blocking drive** — `packages/wire/tests/cms.dirty.wire.test.ts` (dirty: it writes rows and a wiki page and
 issues tokens; `DIRTY_REASON` says so) for the wire half, and `e2e/tests/cms-walk.spec.ts` for what only a browser
-shows. Every step is `instant` except 15. Nothing needs a clock jump; **no span step is in the blocking drive**, so
+shows. Twenty-one blocking steps; every one is `instant` except 15. Nothing needs a clock jump; **no span step is in the blocking drive**, so
 no staged twin is owed beyond step 12 (the soak step's twin).
 
 | # | pace | assertion | where | how it is staged |
@@ -1118,9 +1321,10 @@ no staged twin is owed beyond step 12 (the soak step's twin).
 | 17 | instant | staged | wire | REST `read?form=yaml` on a document → 400 and the line |
 | 18 | instant | player | wire | the holder edits an uncloned glass row (*saved*); clones three of a kind, edits it (*saved · reloaded*), `look`s at each |
 | 19 | instant | staged | wire | a garden bed (Container + Slotted) with a plant, and a barrel (Durable + Container) with contents and wear, staged by `clone` and wizard setters; `restartWorld()`; contents, slots and condition compared field by field |
+| 21 | instant | staged | wire | a wizard character with title over a test parcel (scaffold) writes, through the CMS source write, `…/idea/cmd/PeekA.ts` importing `mongodb` and `PeekB.ts` importing the server's persistence layer by relative path: each save is stored and reports not live (the shipped *saved (not live: …)* form), the reason being ruling 16's line with that file and that specifier; `eval` of an `import('mongodb')` is refused with the line; a third file with no such import saves and reloads. ⚠ B2: with the guard's call removed the step must go red. Cleanup deletes the three files in a `finally` (the drive must not leave a dirty checkout — and never runs while a follow drive holds the worktree) |
 | 20 | instant | staged | wire | the same `restartWorld()`: step 6's row, a wiki page written in step 8's composer, `wiki chattel` reopens the card, `help api` answers |
 
-Steps 19 and 20 share one restart. Wall time target: under ten minutes for the wire file, under five for the walk.
+Step 21 runs before the restart, as the requirements order it. Steps 19 and 20 share one restart. Wall time target: under ten minutes for the wire file, under five for the walk.
 **B2:** each checkpoint is made to fail once before the drive is trusted (a wrong string, a removed file, a
 non-revoked token).
 
@@ -1158,7 +1362,15 @@ still a review-round change — `test:near`, every touched pack's vitest, `tsc`,
    vanishing from public pages silently. Whoever merges second merges master and re-runs W4's and W6's tests.
 8. **The Docker build's heap.** A self-hoster's build machine needs ~6 GB for the docs step; the Dockerfile says so
    in a comment and the step is the last in its `RUN` so a failure names itself.
-9. **Stop and ask, do not guess:** L1–L4 beyond their stated defaults; a stub collision W0 finds; a seventh semantic pair on `Creature`;  W0 finding that a client-source card cannot carry a payload without a protocol change (the
+10. **The guard stops a boot.** A wrong rule is an outage on the next restart, not a failed test. Mitigations are in
+    D24 (*Failing safe*): the census first, the shared table, a cold boot in the wave's acceptance. The follower
+    cannot hot-apply this wave (`services/**` → restart), so it first runs on the box at a reboot the PM schedules.
+11. **A resolve hook sees what Node routes through hooks.** `import`, `import()` and hooked `require` arrive;
+    `process.getBuiltinModule`, `process.binding` and the `vm` constructor escape do not (owner's-eye item 5). The
+    plan does not chase them with identifier scans — that is a different mechanism and a different build.
+12. **`eval` users who relied on a dynamic import** — none can exist: it fails today with Node's own error.
+13. **Stop and ask, do not guess:** E1; a census that is no longer zero when W1b starts (name the file, do not
+   add an exception); a stub collision W0 finds; a seventh semantic pair on `Creature`;  W0 finding that a client-source card cannot carry a payload without a protocol change (the
    wire *cannot name a card* rule must not be bent to do it).
 
 ## Deferred seams
@@ -1168,8 +1380,12 @@ Each leaves as a slate line at the sweep; none is a stub in code.
 - **Full-text CMS search**, and whether the four searches are one → [cms-slate](../slates/platform/cms-slate.md).
 - **Versions as history** (the op-log), a reload action on a stale save, the editor's YAML form → cms-slate.
 - **A shared tag-to-element table for the two MML renderers** → api-normalization-slate Part 8 (C6).
-- **Laws beyond the plain entry** (typed clauses, relations, local laws, a public URL — L2–L4) →
+- **A real isolate for author code** (`isolated-vm`; closing `process` and the `vm` escape) →
+  [access-slate](../slates/platform/access-slate.md), as before; this build makes the workaround flagrant, not
+  impossible.
+- **Laws beyond the plain entry** (typed clauses, relations, local laws, a public URL) →
   [help-slate](../slates/platform/help-slate.md) Wave 2's projectors.
+- **A wizard's case in court under 6.1** (the act's own `state: uncodified` note on 6.2) → the courts' later build.
 - **Cards a pack can ship** (so a pack kind can name its card) → api-normalization-slate Part 8.
 - **A composers index** (the panel's scan as a kept projection) → [wiki-slate](../slates/platform/wiki-slate.md).
 - **The read deep-link intent** (open a public page inside the client) → [deep-links-slate](../slates/client/deep-links-slate.md).
@@ -1200,25 +1416,33 @@ Read first, in this order:
 7. Build and box: `packages/server/typedoc.json`, `packages/server/scripts/{project-author-surface,
    check-mixin-clusters,check-identity-mints,pack-roots}.ts`, `.gitlab-ci.yml` (`pages`, `build-client`),
    `deploy/dev/prepare.sh`, `Dockerfile`.
+7b. The guard: `packages/server/src/services/loader/{loader-hook,transform}.js`,
+   `packages/server/scripts/check-mud-imports.ts`, `K/platform/idea/EvalScript.ts`,
+   `K/platform/idea/api/ScriptLogic.ts`, `C/compact-law/content/law/access-act.yaml`,
+   `C/compact-law/content/kinds/law.yaml`, `packages/server/scripts/check-laws.ts`.
 8. Harness: `packages/wire/tests/{mcp.dirty,access-token-run.dirty}.wire.test.ts`,
    `packages/wire/src/harness/{world,follow}.ts`, `e2e/tests/archive-walk.spec.ts` (a recent walk's shape).
 9. The planning census script for W8, to re-run rather than rewrite — it lives in the planner's scratchpad and is
    **not** in the repo: W8a's lint supersedes it. Its method is the slate's § *The census* plus: a stack is a nested
    chain of `*Mixin(` calls in an `extends` clause or a `const` initializer, read by the TypeScript AST.
 
-## Time to merge (updated 2026-12-21 — revised to the owner's rulings; no build has run)
+## Time to merge (updated 2026-12-21 — revised to rulings 13–16; no build has run)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| owner: L1–L4 (W4b ships its stated defaults meanwhile) | — | — | nothing waits on it |
+| owner: E1 (the wave ships *eval* meanwhile) | — | — | nothing waits on it |
 | W0 | — | 30 min | two docs runs (≈ 80 s today; with packs unmeasured) + greps |
 | W1 | W0 | — | no basis yet; the largest server wave |
+| W1b | W1 | — | no basis yet; small in lines, and its acceptance includes one cold boot |
 | W2 | W1 | — | no basis yet |
 | W3 | W0 (the measured heap) | — | no basis yet |
 | W4 · W4b · W5 · W6 · W7 | W3 / W3 / W4 / W4 / W3 | — | no basis yet |
 | W8a–e | W7 | — | no basis yet; ~120 class files, batched |
-| blocking drive · walk | code-complete | 10 · 5 min target | the plan's target, not a measurement |
+| blocking drive (21 steps) · walk | code-complete | 10 · 5 min target | the plan's target, not a measurement |
 | `lint:family` · suite (at `/finalize`) | — | 10 · 45 min | the build skill's table |
+
+**Eleven waves:** W0 · W1 · W1b · W2 · W3 · W4 · W4b · W5 · W6 · W7 · W8 (the requirements estimated about eight;
+the guard, the law entry and the measuring wave are the three added).
 
 → no bottom line yet: every wave estimate is without a basis until W0 and W1 report their own timings. Risks that add
 time: a docs build with packs that outgrows the runner stops W3; a non-empty resolution diff on `Creature`
