@@ -22,7 +22,7 @@ guard raises is left:
 
 | # | gap | what the plan does until it is ruled |
 |---|---|---|
-| E1 | **What stands for `<file>` when the code is an `eval`.** Ruling 16's line opens with the importing file; code run through `eval` has no file. | the line reads *"eval may not import mongodb: …"* — the verb's own word in the file's place |
+| ~~E1~~ ✅ ruled (owner): *eval* stands for the file. | **What stands for `<file>` when the code is an `eval`.** Ruling 16's line opens with the importing file; code run through `eval` has no file. | the line reads *"eval may not import mongodb: …"* — the verb's own word in the file's place |
 
 ### Rulings applied (owner, 2026-12-21 — requirements § Surface decisions 13–16)
 
@@ -1070,6 +1070,11 @@ imports `mongodb`, one that imports `node:fs`, one that imports `../../backend/�
 `K/platform/idea/api/ScriptLogic.ts` (`compileSandboxed`'s `importModuleDynamically`);
 `C/compact-law/content/law/access-act.yaml`; `docs/subsystems/call-security.md` and `access.md` are the sweep's.
 `deploy/needs/<branch-slug>.yaml` is **not** needed: `src/services/**` already derives *restart*.
+
+⭐ **Ruling 17 (owner): `lint:host-escapes`** — census, then ratchet to zero — counts `process`, `globalThis` and the
+`.constructor.constructor` escape in game code outside the Api tier (kernel `src/mud` and every pack's `src/`); a legitimate
+use moves to the Api tier or carries `// host-escape: <reason>`. It joins this wave; its census runs first, and its ceiling is
+the census until the wave drives it to zero.
 
 Order: re-run the census → move the rule (lint green, byte-identical findings on a seeded violation) → the hook →
 `eval` → the act.

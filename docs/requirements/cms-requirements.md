@@ -316,6 +316,11 @@ None — no state of a body or person.
     around it breaks Access Act 6.1."* (the import named as written; the same form for the server's internals and Node's
     built-ins).
 
+17. **`eval`'s refusal** (owner): *"eval may not import mongodb: the game's own code reads the database, and reading around it
+    breaks Access Act 6.1."* **And a lint** against `process`, `globalThis` and the constructor escape in game code outside the
+    Api tier (census, then ratchet to zero; a legitimate use moves to the Api tier or carries a marker with its reason), so a use
+    that remains is a deliberate escape.
+
 ## Lens pass
 
 1. **Pedagogy.** Reading the code and rows a thing is made of is how a player learns the capability model; the inspection click
