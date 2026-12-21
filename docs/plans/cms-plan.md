@@ -16,36 +16,52 @@ Abbreviations: `S/` = `packages/server/src/`, `K/` = `packages/server/src/mud/`,
 
 ## ⛔ Product gaps (P16) — for the owner, not decided here
 
-The plan stops short of each of these. The wave that meets one ships everything around it and leaves the gap's line
-out until the owner words it; none blocks W0, W1 (but for G2's line) or W3.
+The first plan's seven gaps and four host flags were **ruled by the owner on 2026-12-21** and are recorded in the
+requirements (§ *Surface decisions*, item 13); the plan below is revised to them and § *Rulings applied* lists each.
+What remains is only what one ruling raises — *a law leaf's Open as card opens it in the wiki card, as a reference
+entry*. A law has **no reading projection today**: no verb reads one, no help topic exists for one, and
+`LawCatalogue` (`K/platform/idea/catalogue/LawCatalogue.ts:86-143`) answers parameters, awards, schedules and
+titles, never text. The nearest thing is the conduct code, which the help catalogue already projects as the topic
+`concept.conduct` (`HelpCatalogue.ts:1156-1200`). D21 plans the engineering (a law projector beside it); these four
+things a person would perceive are not in the requirements, and W4b ships the stated default for each:
 
-| # | gap | where it bites | what ships today |
-|---|---|---|---|
-| G1 | **"Open as card" for a law.** The transcript lists *a wiki page, a law, an illustration*. A law has no card and no card-opening command: `CARDS` has no law row (`K/lib/connection/Cards.ts:228-508`) and no view declares `opens_card` for one. | W2 | wiki (`wiki <ref>`) and illustration (`illustrate <subject>`, Cards.ts:482-487) are mappable; a law is not. The plan maps those two only. |
-| G2 | **The stopped-work line for a ban.** The transcript words *revoked* and *expired*; *"or its owner is banned"* has no line. | W1 | no `Stopped:` form exists for a ban. Until the owner words one, banned work **stops and the character is told nothing new** (the ban itself was already told at the door). No line is invented. |
-| G3 | **A single mixin's panel with no composers.** The transcript gives *"Composed here by 214 things"* and, for a composition page, *"Nothing here composes all of these yet."* — nothing for one mixin that nothing composes. | W4 | the panel's shipped row *composed by · (nothing yet)* (`K/lib/wiki/components/composition.ts:387`). The plan keeps that row for N = 0. |
-| G4 | **The composition page's handle.** The example page is named *Container + Sealable*; its slug (what `wiki <x>` and the public URL take) is not stated. | W4 | — |
-| G5 | **Guests and the CMS menu item.** *"The account menu shows CMS to every signed-in player."* A guest has an account menu and no CMS access (the bridge resolves a guest to no actor → every op denied, cms.md § *The attribution bridge*). Shown or hidden for a guest is not stated. | W2 | hidden for everyone but wizards. The plan shows it to every non-guest. |
-| G6 | **The `cms` view's corrected `description:`/`help:` words.** Ruling 8 says the help text *is corrected*; only the tree names are given. The plan changes exactly the three names (*workspace, content, publications* → *content, source, documents*) and the description's *"the content editor"* stays. Any other rewording is the owner's. | W2 | `P/platform/cmd/author/cms.yaml` |
-| G7 | **The `help` component's authoring-error marker.** With the prop renamed from `verb` to a help ID, the shipped inline error *"[wiki: <help> needs a verb]"* (`K/lib/wiki/components/help.ts:47`) names a prop that no longer exists. Its new words are not in the requirements. | W4 | the plan keeps the marker's shape and leaves the word to the owner (*id*? *topic*?). |
+| # | gap | what the plan does until it is ruled |
+|---|---|---|
+| L1 | **The entry's ID and what `help` accepts.** *Names* says help IDs are unchanged (`mixin.X`, `type.X`, `api.XApi.member`). A law entry needs an ID the button can send (`help law.<leaf>`, the citation key, is the form the plan uses) — a new ID family. And: does bare `help constitution` reach it (a new rung in the fallthrough order), and does the `help` landing list laws with a count? | ships the exact-ID form only, because the button needs one; no fallthrough rung, no landing line |
+| L2 | **What a law entry shows.** Title and provisions with their ids are plain. Not stated: how a **repealed** provision reads (the kind keeps its id and marks it), whether a provision's typed clauses print (a `parameter`'s value, range and *set by*; an `award`; a `counting` method), and whether an entry carries relations (the offices that cite it; the code bound to it by `@law`). | title, then each provision as its id and its text, in the document's order; a repealed provision keeps its id and its stored mark as text; no typed-clause rendering, no relations |
+| L3 | **Local laws.** A realm's own law (`local-law`, at `<extent>/law/`) is a second kind. Does its leaf offer Open as card too? | the Compact's `law` kind only |
+| L4 | **The public page.** A law entry is a reference entry, not a wiki page, so it has no `/wiki/...` URL and no link preview. Nothing in the requirements says it should; recorded so nobody assumes it does. | no public URL for a law |
 
-Two things the requirements word that look like gaps and are **not** (derivable, decided as engineering below): which
-mixins the re-subjected `good` page lists (the page's own prose names them: Chattel and Concealable — D14), and where
-the site's address comes from (baked into the reference file at docs-build time — D11; no setting).
+### Rulings applied (owner, 2026-12-21 — requirements § Surface decisions 13)
+
+| ruling | where it lands |
+|---|---|
+| CI builds the reference on server-code merges; the box fetches it | D10 (no other arm) |
+| every capability pack's `src/` is in the reference build | D15; W0 sizes the heap and time with packs in |
+| `recall` and `query` through a token answer only inside its extent; no `read` → *"this token cannot read."* | D8 |
+| a law leaf opens in the wiki card as a reference entry | D21, W4b; gaps L1–L4 |
+| which card opens a document kind is said by the card | D4b — `opensKinds` on the card rows; **no key on kind rows** |
+| a guest sees **CMS**; opening it answers *"Browsing the game needs a character. Make one and it is yours to read."* | D1, a new reason row `cms/needs-character` |
+| a banned owner's waiting work stops with no new line | D9 |
+| one mixin nothing composes: *"Nothing here composes Container yet."* | W4 |
+| the composition page's handle `container-and-sealable` | W4 |
+| the `cms` description *"Browse the game's content, source and documents"* | W2 |
+| *"[wiki: <help> needs a topic]"* | W4 |
+| the token id stays on the mark (engineering's call) | D22 |
 
 ## ⚠ For the owner's eye before `/build` (engineering, but priced)
 
-1. **The box cannot build the reference.** TypeDoc over the server needs a 6 GB heap in CI
-   (`.gitlab-ci.yml:198-200`, the 2026-11-01 OOM; `api-model.json` is 140 MB) and the box is a 2 GB Lightsail
-   (`docs/deployment.md:110`). The ledger row says *"run it in the box's prepare"*; that cannot be done as written.
-   D10 makes it **a CI job that builds the reference file and the box fetches it** (the client bundle's shape), unless
-   W0 measures a JSON-only run inside 700 MB. That spends roughly 60–80 s of CI on each master push that touches
-   server source — beside ruling 11, which kept the *site* off every merge. Say no and the fallback is: reference
-   rebuilt only when someone presses a button, which fails the soak step.
-2. **Every P2 host flag** — § *Host placement*, four flags with shares.
-3. **Blind writers stay blind (D7).** `write`, `cp`, `mv` typed with no prior read name no version; they queue with
+1. **Packs in the reference make the docs build bigger.** The server alone needs a 6 GB heap and ~60–80 s in CI
+   (`.gitlab-ci.yml:198-220`). Seventy packs' `src/` are added (D15); W0 measures the heap and the time **with them
+   in** and sets the `build-reference` and `pages` jobs' `NODE_OPTIONS` from the measurement. If the runner cannot
+   give the heap it needs, the build stops and says so rather than dropping packs back out.
+2. **Blind writers stay blind (D7).** `write`, `cp`, `mv` typed with no prior read name no version; they queue with
    everyone else and cannot be told they lost a race they were never in. Read-then-write doors (the CMS, the MCP,
    `edit`, the Studio) all name the version they read.
+3. **A pack's document kind cannot name a card** (D4b). Cards are kernel code, so a pack that ships a kind and wants
+   Open as card for it needs a kernel edit. That is the ruling's consequence, logged in C6.
+4. **`recall` through an extent-held token may answer nothing** (D8) if a stored frame records no place — W0 reads
+   it and the MR says which.
 
 ---
 
@@ -214,7 +230,9 @@ Short by intent. Every row cites its ledger row (L = the slate's *Reuse ledger f
 |---|---|---|
 | `ContentVersion` (value class, `K/lib/persistence/ContentVersion.ts`) | the fingerprint of a stored thing and the `new` sentinel: `of(value)`, `ofBytes(text)`, `ABSENT`. Replaces CmsLogic's three module functions and `CMS_ABSENT_VERSION`. | L *version races* — generalize: the check moves into each store, so the fingerprint must live below CmsLogic. Searched `lib/persistence/`, `lib/document/`, `api/cms.ts`: no version type exists. |
 | reason row `cms/stale-version` | the shipped stale line as a reason row, so three stores word one refusal | L *version races* |
-| reason rows `cms/nothing-at`, `token/token-stopped-revoked`, `token/token-stopped-expired` | the transcript's three new lines | L *`cms <path>`*, *token work stops* |
+| reason rows `cms/nothing-at`, `cms/needs-character`, `token/token-stopped-revoked`, `token/token-stopped-expired` | the transcript's new lines (the guest line is ruling 13's) | L *`cms <path>`*, *the browser*, *token work stops* |
+| a **law projector** in `HelpCatalogue`, and `HelpTopic.kind` `'law'` | one topic per `law` document, beside the concept and conduct projectors | ruling 13. *Genuinely new*: searched `LawCatalogue`, `HelpCatalogue`, `api/compact.ts`, `api/floor.ts` and every view — nothing renders a law's text. help.md: *"each is adding a projector; the interface does not change"* |
+| `opensKinds` on `CardDefinition` | the document kinds a card opens, each with the command that opens one | ruling 13; L *the browser* |
 | `Mml.toHtml` (in the sealed `K/api/mml/` subdir, beside `flatten.ts`) | MML tree → escaped HTML through a tag allowlist | L *public wiki page* — genuinely new: searched `api/mml/**`, `backend/**`, `packages/types`: one renderer exists and it is React. |
 | `S/backend/WikiPublicRoutes.ts` | `GET /wiki/:ns/:slug` and the two HTML frames (page, 404) | L *public wiki page* (precedent `HelpRoutes`, `MaintenanceListener.page`) |
 | `SubjectKind` `'composition'` | a fourth subject kind, `refs: string[]` | L *composition pages* |
@@ -226,7 +244,8 @@ Short by intent. Every row cites its ledger row (L = the slate's *Reuse ledger f
 
 **No new mixin, no new Api, no new logic singleton, no new registry, no new document kind, no new hook, no new
 collection.** Stub pages are derived, never stored (L *stub pages*). The reading card is the `wiki` row (L *one reading
-card*). The reference block is the existing `help` component, generalized (L *the reference block*).
+card*). The reference block is the existing `help` component, generalized (L *the reference block*). A law entry is a help
+topic in the reading card — there is no law card.
 
 **Ledger rows with nothing new:** *the browser* (reuse; the launcher hint dropped) · *search* (one static over the
 three listings, no index) · *inspection click* (the chip's command changes) · *token read scope through `run`*
@@ -241,7 +260,8 @@ Every new static, its gate, and why it is not P1/P12/P13.
 | static | on | gate | reason it is not a duplicate |
 |---|---|---|---|
 | `search(query: string): Promise<CmsSearchResult>` | `CmsApi` → `CmsLogic.search` | facade: `Public` (stated explicitly), as its four siblings are — the actor is derived inside from the execution context, never passed; logic: `FromModule('/api/cms#CmsApi')`. Inside: `agentGate(null, path)` per match, then the per-tree read gate per match. | the three `listTree`s list one folder; this is the same listings filtered by a substring across all depths. No second gate: it calls the same `gateRead`/`canRead`. |
-| `locate(path: string): Promise<CmsNodeRef[]>` | `CmsApi` → `CmsLogic.locate` | as `search` | which trees hold a node the actor may read at `path`. It is `stat` asked of three backends with *denied* folded into *absent* — the fold is why it is not three `stat` calls in a controller (P5). |
+| `locate(path?: string): Promise<CmsLocated>` | `CmsApi` → `CmsLogic.locate` | as `search` | may the acting character open the CMS, and where: `{ok:false, reason:'cms-needs-character'}` for a guest or no actor; `{ok:false, reason:'cms-nothing-at', facts}` for a path no tree holds readably; else `{ok:true, nodes}` (empty for a bare `cms`). It is `stat` asked of three backends with *denied* folded into *absent* — the fold, and the guest answer, are why it is not three `stat` calls in a controller (P5). |
+| `openerFor(kind: string, path: string): string \| null` | `CardApi` (a read of the `CARDS` rows) | `Public`, stated — a pure lookup of public card rows; it opens nothing | the command that opens a document of `kind` at `path` as its own card, from the card row that lists the kind. `CardApi.open` opens a card for a running command; this only names the command. |
 | `publicPage(path: string): Promise<WikiPublicPage \| null>` | `WikiApi` → `WikiRegistry.publicPageAt` | `SecurityPolicies.NetworkBoundary` (only `backend/` — the route); registry: `FromModule('/api/wiki#WikiApi')` | renders for **no reader** by construction. `excerpt`/`sourceAt` render for the acting character; a public route calling those under a planted actor would be a second reader. |
 | `pageForMixin(name: string): string \| null` | `WikiApi` → `WikiRegistry.mixinPageRef` | `Public`, stated (a synchronous index read of public page handles, the `pageAbout` shape) | `pageAbout(path)` answers for a template path; this answers for a mixin name. Same index, second key space — see D13 for why it is not one method. |
 | `reproject(): Promise<void>` | `HelpApi` → `HelpCatalogue.reproject` (exists, uncalled) | `SecurityPolicies.SystemRootOf('update')` — the follower's root, the gate `HotReloadApi.reloadSet` carries (`K/api/hot-reload.ts:152`) | no existing static re-reads the reference; `invalidate` empties without re-warming. |
@@ -251,7 +271,7 @@ Changed, not new: `TemplateApi.saveTemplate`/`writeTemplate`, `DocumentApi.save`
 an optional trailing `expected?: string` (D6); their gates are unchanged. `AccessTokenApi.readmit`'s gate is
 unchanged. ⚠ **No static takes an actor, a reader or a token** — each derives it.
 
-`lint:lib-statics`, `lint:object-verbs` and the Api-statics census: six statics on four existing Apis. If a ceiling
+`lint:lib-statics`, `lint:object-verbs` and the Api-statics census: seven statics on five existing Apis. If a ceiling
 moves, the answer is the caller audit in each row above, never `@internal`.
 
 ### Mixin methods
@@ -260,7 +280,7 @@ None. No mixin gains a member.
 
 ### Protocols / interfaces
 
-None new. `AgentMark` gains `readonly id: string` (the token's document id) — see § *Host placement* flag 1.
+None new. `AgentMark` gains `readonly id: string` (the token's document id) — D22.
 
 ### Value classes
 
@@ -277,12 +297,16 @@ is*, the class's own sentence.
 
 - **No new kind.** The reason rows above are `reason` documents in their family folders (`lint:folders`: each
   folder stays under 25).
-- **One new optional key on a document kind's row**: `card:` — the command that opens a document of that kind as its
-  own card, a Liquid line over `path` (`illustrate {{ path }}`). § *Host placement* flag 3. It is authored data on
-  the kind row because the pack that owns a kind owns its card; a table in `CmsLogic` would make the kernel the pen
-  (P25). The wiki is not a document kind (it has its own store), so its command comes from `WikiApi.sourceAt`, which
-  gains `ref` in its result.
-- `HelpCatalogue` (existing): the mixin roster becomes kernel `Mixins` ∪ `MixinApi.declaredPackMixins()` (D15).
+- **No key is added to kind rows** (ruling 13). The kind → card mapping is on the card: `CardDefinition.opensKinds`,
+  a map from a document kind to the command that opens one (`<path>` and `<leaf>` filled at the read) — on the
+  `illustration` row `{ illustration: 'illustrate <path>' }`, on the `wiki` row `{ law: 'help law.<leaf>' }`. The
+  wiki is not a document kind (it has its own store), so a wiki leaf's command comes from `WikiApi.sourceAt`, which
+  gains `ref`. ⚠ The illustration kind's exact name and the `illustrate` argument form are read in W0, not assumed.
+- **Law topics**: `HelpCatalogue` gains a projector over `DocumentApi.listOfKind('law')`, each parsed by
+  `LawCatalogue.parse` (the one reader of a law's shape) into a topic `law.<leaf>` (L1). A projector, not a
+  document or a class.
+- `HelpCatalogue` (existing): the mixin roster becomes kernel `Mixins` ∪ `MixinApi.declaredPackMixins()`, and the
+  reference file carries the packs' members too (D15).
 - `author-surface.json` (a build artifact, not a document) gains two sections: `site: { base: string | null,
   wiki: string | null }` and `sitePages: Record<helpId, string>` (D11).
 
@@ -290,9 +314,9 @@ is*, the class's own sentence.
 
 | field | host | empty on |
 |---|---|---|
-| `writable: boolean`, `card?: string` | `CmsReadResult` (wire type) | `card` absent on every leaf but wiki pages and kinds with a `card:` row |
+| `writable: boolean`, `card?: string` | `CmsReadResult` (wire type) | `card` absent on every leaf but wiki pages and the kinds a card row lists |
 | `cmsTarget` payload `{ open?: CmsNodeRef; search?: string }` | the `cms` card's open/touch | absent on a bare `cms` |
-| `card?: string` | a document kind's row | 88 of 89 kind rows today (illustration states it) — flag 3 |
+| `opensKinds?` | a card row (`CardDefinition`) | absent on every row but `illustration` and `wiki` (2 of ~19) — on the card, by ruling |
 | `refs: string[]` | a `composition` subject | n/a — required on that kind, absent on the others |
 | `id: string` | `AgentMark` | never |
 
@@ -307,7 +331,11 @@ No persisted field is added anywhere (P6: nothing to place in a collection). The
   `gateContentWrite`; `CMS_ABSENT_VERSION` (re-exported from `ContentVersion.ABSENT` for the wire type's sake, then
   deleted where unused).
 - `TemplateLogic._mayWrite`'s `findByTemplatePath` read.
-- `AccountMenu`'s `isWizard` condition and the label *"CMS editor"*.
+- `AccountMenu`'s `isWizard` condition and the label *"CMS editor"*; the `cms` view's description *"Open the content
+  editor — the explorer, the tree and Monaco"* (now *"Browse the game's content, source and documents"*).
+- The `help` component's marker *"[wiki: <help> needs a verb]"* (now *"[wiki: <help> needs a topic]"*).
+- `AccessToken.ts`'s header sentence *"never its id"* (D22).
+- `CmsLogic.gateRead`'s three *"sign in to browse …"* denials (now the one needs-character refusal, D1).
 - The in-body `<composition kind="mixin" …/>` line on the ten mixin pages (the subject's tail writes it now).
 - `good.md`'s `subject: {kind: mixin, ref: ChattelMixin}`.
 - The inspection popover's `help mixin.<Name>` chip.
@@ -321,13 +349,13 @@ The sheet lists three commands; the plan adds no view, verb, subcommand or optio
 
 | command | view | controller | args | notes |
 |---|---|---|---|---|
-| `cms [<path>]` | `P/platform/cmd/author/cms.yaml` — gains one optional positional `path` (a plain string; **not** an object slot — no binder search) and the corrected tree names (G6) | `CmsController` | `path?` | The controller asks `CmsApi.locate(path)` and renders: none → `this.refuse(context, {ok:false, reason:'cms-nothing-at', facts:{path}})`; one → `CardApi.open(context,'cms',{payload:{kind:'cmsTarget', open}})`; several → `{…, search: path}`. No branch decides access — `locate` did. ⚠ A required-arg-with-no-default fails closed and silent (instrumentation.md); `path` is optional, and a test types `cms` bare. |
+| `cms [<path>]` | `P/platform/cmd/author/cms.yaml` — gains one optional positional `path` (a plain string; **not** an object slot — no binder search) the ruled description, and the three tree names corrected in `help:` | `CmsController` | `path?` | The controller asks `CmsApi.locate(path)` and renders: not ok → `this.refuse(context, answer)` (the guest line or the nothing-at line — the row words it); one node → `CardApi.open(context,'cms',{payload:{kind:'cmsTarget', open}})`; several → `{…, search: path}`; none (a bare `cms`) → the card with no target. No branch decides access — `locate` did. ⚠ A required-arg-with-no-default fails closed and silent (instrumentation.md); `path` is optional, and a test types `cms` bare. |
 | `wiki …` | `P/platform/cmd/system/wiki.yaml` — unchanged | `WikiReadController` over `WikiControllerBase` | unchanged | `registry.resolve(ref)` gains a last rung: a name that is a mixin's page (authored by subject, else a stub). `wiki edit <stub>` opens the composer on a new page whose subject is preset (D13). The card push passes `key: 'wiki'`. |
 | `help …` | `P/platform/cmd/system/help.yaml` — `opens_card: wiki` | `HelpTopicController`, `HelpApiController` over `HelpControllerBase` | unchanged | A topic whose id is `mixin.<X>` is **read as that mixin's wiki page** — the controller hands the read to the wiki read path; every other topic pushes `{kind:'helpTopic'}` onto the same card. Which page is about a mixin is `WikiRegistry`'s answer, not the controller's (P5). |
 
 Buttons (client only, each sends a command from the sheet): the explorer's search box calls the REST search (no
 command — it is the card's own transport, as the tree is); **Back** re-sends the previous entry's command; **Open as
-card** sends the read's `card`; **About <Mixin>** sends `wiki <page ref>`; **Full reference ↗** is an `href`.
+card** sends the read's `card` (for a law, `help law.<leaf>` — it lands in the reading card); **About <Mixin>** sends `wiki <page ref>`; **Full reference ↗** is an `href`.
 
 ### ⚠ Names
 
@@ -341,7 +369,10 @@ Checked against the subsystem docs, the command categories and the Api roster:
 - `AccessTokenApi.continues` — reads as a question about a continuation; no `continue*` exists on any Api.
 - subject kind `composition` — the requirements' word; ⚠ it is also the name of the `composition` wiki component
   and of `__validateComposition__`. Same concept each time (a set of mixins composed), so one word is right.
-- `cmsTarget`, `card:` (kind key) — `card` is the card surface's word and means exactly that.
+- `cmsTarget`, `opensKinds`, `CardApi.openerFor` — `open` is the card surface's own word (`CardApi.open`,
+  `opens_card`); an *opener* is the command, not the act.
+- help topic kind `law` and the ID `law.<leaf>` — ⚠ L1. `@law(LawClause.X)` is the code binding and cites
+  `<leaf>/<id>`: the same leaf, so one name for one law.
 - `lint:mixin-order`, the marker word `mixin-order:` — no collision with `lint:mixin-names|clusters|files|census`.
 - `build-reference` (CI) — beside `build-client`, `build-image`.
 
@@ -442,11 +473,19 @@ specific. `cmsTarget` says whose. None is "a state / record of a thing".
 - `HelpApi`, `WikiApi` and `CmsApi` read statics have no explicit gate; this build states `Public` on the ones it
   adds and leaves the existing ones — a census belongs to the Api pass.
 - `WriteController` holds gate logic (P5) — see C2.
+- `opensKinds` on kernel card rows means a pack's kind cannot name its card; cards as rows a pack ships would lift it.
+- Help now has more projectors and ID families (command · api · mixin · type · collection · concept · law);
+  whether a law is a *help* thing or a *wiki* thing is help.md § *The line*'s question.
 
 ## Plan-level decisions
 
-**D1 — Every player sees the CMS; nothing about access changes.** Drop the `isWizard` condition and rename the item.
-The gates are the routes'. `openCms` keeps sending `cockpit mode build` (shipped behavior; the requirements change
+**D1 — Everyone sees the CMS; nothing about access changes; a guest is told why.** Drop the `isWizard` condition
+and rename the item — shown to guests too (ruling 13). A guest (or any context with no actor) meets one refusal,
+the row `cms/needs-character` (*"Browsing the game needs a character. Make one and it is yours to read."*), at
+**both** doors: `CmsLogic.locate` answers it to the `cms` verb, and `gateRead`'s three *"sign in to browse …"*
+denials become that same `Refusal`, so the card's own REST calls show the same words when the card was opened by
+the arrangement rather than the verb (`sendCmsError` already words a `Refusal` from its row). The gates are the
+routes'. `openCms` keeps sending `cockpit mode build` (shipped behavior; the requirements change
 the label and the audience only).
 
 **D2 — Search is one logic method over the three listings, uncapped.** `CmsLogic.search(q)`: content —
@@ -466,6 +505,10 @@ arm narrows to a path regex in Mongo, still no index.
 character (`TemplateLogic`'s gate, `AccessApi.sourceWriteRefusal`, the document write gate, `false` for a wiki path,
 the token gate first). The editor shows **read only** from it and stays editable: the transcript has a save attempt
 refused by the server's shipped line, so the chip is a hint and the gate stays the gate.
+
+**D4b — The card says which kinds it opens.** `CmsLogic.read` asks `CardApi.openerFor(kind, path)` for a document
+leaf and puts the answer on the read as `card`; a wiki path's comes from the page ref. `CmsLogic` holds no table
+and reads no kind row for this. A kind no card lists has no button.
 
 **D5 — A folder that leads to something you hold is listed.** The content listing keeps a folder when it is an
 ancestor of one of `AccessApi.heldExtents(actor)` — names only, no row readable through it. Closes the slate's
@@ -487,34 +530,43 @@ section calls the inner body directly.
 name none — they wait their turn in the same section and land. That is the whole of *"refuses rather than
 overwrites"*: a writer who read is never silently overwritten, and a writer who did not read had nothing to lose.
 
-**D8 — The token's read gate is asked in the funnels, with `'read'`.** `AccessApi.agentRefusal('read', path)` in
-`SourceTreeLogic.read`/`list` (path = `ModuleApi.moduleIdOfUrl`), `DocumentLogic.readGated`/`listGated`,
-`DiagnosticLogic.rawTail`, and a content-row read door on `TemplateLogic` that `cat`/`ls` call instead of the
-`Template` statics. `RecordLogic.recall` asks it with the record owner's home path (a record is its person's; a
-token held to `/trade/glass` does not read its owner's whole scrollback). `query` asks it with the template path of
-the place the body stands — the same extent rule the door applies by `standsWithin`. `CmsLogic` keeps its own
-`agentGate(null, …)`: the door already asked `read` there, and the funnel now asks again with the same answer.
+**D8 — The token's read gate is asked in the funnels, with `'read'`; `recall` and `query` filter.**
+`AccessApi.agentRefusal('read', path)` in `SourceTreeLogic.read`/`list` (path = `ModuleApi.moduleIdOfUrl`),
+`DocumentLogic.readGated`/`listGated`, `DiagnosticLogic.rawTail`, and a content-row read door on `TemplateLogic`
+that `cat`/`ls` call instead of the `Template` statics. `CmsLogic` keeps its own `agentGate(null, …)`: the door
+already asked `read` there, and the funnel now asks again with the same answer.
+**`recall` and `query` are not at a path, so they answer only inside the extent** (ruling 13). With no `read`
+scope each is refused `token-scope-read` (*"this token cannot read."*) — asked as `agentRefusal('read', <the
+token's own extent, or '/'>)`, which can fail only on the scope. With `read`, the **results are filtered** and
+nothing is refused. `query`: in `MqlLogic`'s resolve, a marked act keeps only the things that
+`standsWithin(extent)` (`Stuff.ts:780`, the door's own test). `recall`: in `RecordLogic.recall`, a marked act keeps
+only the frames recorded at a place inside the extent. ⚠ W0 reads what a frame records about where it was heard; a
+frame that records no place is **outside every extent** (fail closed — the rule a file under no namespace already
+follows, access-tokens.md), and if no frame records a place at all, `recall` through an extent-held token answers
+nothing, and the plan and the MR say so rather than inventing a place for a frame. A filtered answer says nothing
+about what was left out (a count would be the leak). A token with no extent filters nothing.
 
 **D9 — Token work re-admits at each deferred step.** The three funnels call `AccessTokenApi.continues(claim)` when —
 and only when — the claim carries an agent; a hand's continuation takes the synchronous path it takes today,
 unchanged. A marked step awaits the answer and then runs or is dropped; a dropped step **cancels its own handle**
 (the schedule, the coroutine, the engagement) so a recurring one does not ask again every tick. `continues` is
 `admitById(mark.id, 'run')` with the refusal caught: it tells the body the `Stopped:` row for the reason
-(revoked · expired; a ban — G2) and answers `false`. For a **detached async body**, which has no funnel: the mark
+(revoked · expired) and answers `false`; for a **ban**, an account gone or a lost scope it answers `false` and
+says nothing new (ruling 13 — the ban was told at the door). For a **detached async body**, which has no funnel: the mark
 answers from the live `AccessToken` value `AccessTokenLogic` holds per admitted id, and `revoke` marks that value —
 so the body's next gated call (any write funnel, any read funnel after D8) is refused by the mark itself, and
 expiry is a clock compare inside the mark. No new static for that. The told line goes to the **body** (the
 transcript: *"the character hears"*); a revoked token's own connections are already closed.
 
-**D10 — Production fetches the reference; the Docker image builds it.** Unless W0 measures a JSON-only TypeDoc run
-(`--emit none --json`) at or under 700 MB peak RSS and three minutes on a 2 GB host, the reference is built by a
-CI job `build-reference` on a master push that touches `packages/server/src/**`, `typedoc.json` or
-`scripts/project-author-surface.ts`, and uploaded as `reference/<sha>/author-surface.json`, keyed by
-`git log --first-parent -1 --format=%H -- <those paths>`. `prepare.sh` gains step 6 (fetch if the one on disk is not
-that key; non-fatal; says so in the journal). `MasterFollower`, after a merge that moves the key applies, fetches
-the same way and calls `HelpApi.reproject()`; a reference not yet built is retried on later looks and never holds a
-merge. The Dockerfile runs `pnpm run docs` in its build stage with the raised heap (a build host has the memory).
-⚠ **For the owner's eye**, above.
+**D10 — Production fetches the reference; the Docker image builds it** (ruled). The box cannot build it: TypeDoc
+needs a 6 GB heap for the server alone and the box has 2 GB. A CI job `build-reference` runs on a master push that
+touches `packages/server/src/**`, any pack's `src/**`, `typedoc.json` or `scripts/project-author-surface.ts`, and
+uploads `reference/<sha>/author-surface.json`, keyed by `git log --first-parent -1 --format=%H -- <those paths>`
+(the client bundle's shape). `prepare.sh` gains step 6: fetch it if the one on disk is not that key; non-fatal; says
+so in the journal. `MasterFollower`, after a merge that moves the key applies, fetches the same way and calls
+`HelpApi.reproject()`; a reference CI has not finished is retried on later looks and **never holds a merge**. The
+Dockerfile runs `pnpm run docs` in its build stage with the measured heap. W0 measures the job's heap and time with
+the packs in (D15).
 
 **D11 — One ID, and the site map rides the reference file.** `project-author-surface.ts` emits `sitePages`: help id
 → the page's path under the site root, computed from each reflection's own TypeDoc URL (never re-derived from the
@@ -538,17 +590,21 @@ mixin roster is the help catalogue's (D15). `wiki edit <stub>` opens the compose
 preset; nothing is stored until a person saves. `WikiApi.pageForMixin(name)` answers the ref for the client's
 **About** chip and the `help mixin.X` hand-off. Kept separate from `pageAbout(path)` because a mixin name and a
 template path are different key spaces and one `string` parameter would guess between them.
-⚠ W0 lists every mixin whose lowercased concept is already a slug or alias of a page about something else; each is
-reached by `help mixin.<X>` and its stub invitation names the subject form `wiki edit mixin:<x>`… **only if the
-shipped ref grammar already reads that** — otherwise the collision is reported to the owner as a product gap, not
-papered.
+⚠ W0 lists every mixin (kernel and pack) whose lowercased concept is already a slug or alias of a page about
+something else. Each is still reached by `help mixin.<X>`; its stub's invitation would name a handle that opens the
+other page, so **each collision is reported to the owner as a product gap when W0 finds it**, not papered.
 
 **D14 — `good` is re-subjected to `{kind: composition, refs: [ChattelMixin, ConcealableMixin]}`.** The page's own
 prose names exactly those two (*"see the chattel … see concealable"*, `good.md:22-25`). `chattel` keeps the mixin.
 
-**D15 — Every mixin, packs included.** The help roster adds `declaredPackMixins()`. ⚠ A pack mixin's topic is bare
-(*"(no authored documentation)"*, shipped) because TypeDoc's entry point is the server alone — § *Host placement*
-flag 2.
+**D15 — Every mixin, packs included, with its reference** (ruled). The help roster adds `declaredPackMixins()`,
+and the reference build reads every capability pack's `src/` beside the kernel's: TypeDoc's entry points gain the
+packs' `src` directories, listed by an options file the `docs` script generates from `scripts/pack-roots.ts` (the
+shared pack reader) — never a hand-kept list of seventy paths. The projector's rule (*a name is a mixin iff it is
+in the roster*) reads the same union; its *api* rule (*lives under `mud/api/`*) is unchanged, since a pack has no
+Api. ⚠ Consequences: the published **site** documents packs too (one model feeds both); a pack mixin's site folder
+is its pack's `src/lib/…`; a pack's `src/**` joins the reference key (D10). W0 measures the cost and lists the pack
+factories with no TSDoc summary — those pages show the shipped bare line.
 
 **D16 — One reading card: the `wiki` row, a singleton, keyed `wiki`.** Both read paths call
 `CardApi.open(context,'wiki',{key:'wiki', payload, title})`; a second read touches the card and replaces its body
@@ -605,9 +661,28 @@ unchanged for every class and the second changes only for declared pairs. Anythi
 it or leave that stack with a divergence marker.
 
 **D20 — Wave order.** Tokens and stores first (W1) because W2's `writable` and search stand on the unified gates.
-The reference (W3) before pages (W4) because the reference block reads it. The card (W5) after pages because
+The reference (W3) before pages (W4) because the reference block reads it. The law entry (W4b) touches only the catalogue and the card rows. The card (W5) after pages because
 `help mixin.X` hands off to a page. The public route (W6) needs W4's tail. The site (W7) needs W3's map. Mixin order
 (W8) last and alone.
+
+**D21 — A law is a reference entry: a help projector, shown in the reading card** (ruling 13). `HelpCatalogue`
+gains a law projector beside the concept and conduct ones: `DocumentApi.listOfKind('law')`, each document parsed by
+`LawCatalogue.parse` (so a malformed law is refused by its citation there and simply has no topic here — a read
+that finds nothing skips). The topic: id `law.<leaf>` (L1), `kind: 'law'`, the law's own title, summary `''`, body
+the provisions in order as MML (L2). `help law.<leaf>` reaches it through the exact-id rung `resolveTopic` already
+has, and lands in the reading card with back like any topic. A law enacted on the floor appears when the catalogue
+next warms — W4b reads how the concept projector learns of a changed document and uses the same path; if it learns
+only at boot, that is said in help.md, not fixed here. The `wiki` card row lists `law` in `opensKinds`. Laws are
+public documents under `/compact/law`; ⚠ W4b confirms no `law` document sits behind a readers rule, and the
+projector skips any that does.
+
+**D22 — The token id rides the mark** (the owner left this to engineering). `AgentMark` gains `readonly id`.
+Re-admission at a deferred step must read *this* token again, and the only durable name for it is its document id;
+a side table from continuation to id inside `AccessTokenLogic` would be lost by a re-found singleton and would be a
+second record of who is acting. The id is the sha256 of the secret: it is not the secret, it opens no door
+(`readmit` and `continues` are gated to `backend/` and the three funnels), and the authorship record already keeps
+it. The header comment's *"never its id"* is rewritten to say exactly that: the mark carries the id so a
+continuation can be re-admitted, and never the secret.
 
 ## ⭐⭐ Host placement
 
@@ -621,33 +696,24 @@ nothing to bite on: no member is added to `Avatar`, `Character`, `Creature` or `
 | `subjectTail`, `stubFor` | `WikiPage` (a Document value) | every page has a tail; it is empty unless the subject is a mixin or a composition |
 | subject index (mixin key) | `WikiRegistry` | — |
 | `writable`, `card` | the CMS read result | every read answers `writable` |
+| `opensKinds` | a card row | only a card that opens a stored document says so |
+| the law projector | `HelpCatalogue` | one more projector; the other kinds are untouched |
 | `singleton` + fixed key | the `wiki` card row | every wiki and help read shares one card |
 | history | the client card store, per instance | only the reading card pushes entries |
 | `mixin-order:` marker | a mixin factory / a stack | only the outer mixin of a semantic pair, only a diverging stack |
 
-### ⛔ P2 host flags — each a question for the owner, with the share
+### P2 host flags — all four ruled (owner, 2026-12-21)
 
-1. **`AgentMark.id` on every mark.** Share that uses it: every mark (100%) — each deferred step of token work reads
-   it. The flag is not a quiet no; it is that the mark's own header says *"never its id"* (AccessToken.ts:56-60).
-   The id is the sha256 of the secret and the token document's path; it grants nothing (`readmit` and `continues`
-   are gated to `backend/` and the three funnels), and the authorship ledger was already designed to keep it
-   (access-tokens.md § *The authorship record*: `{ token, id }`). **Asked: is the id on the mark acceptable?** The
-   alternative is a side table from continuation to id inside `AccessTokenLogic`, which a restart or a re-find drops.
-2. **A help topic for every pack mixin.** 78 pack mixin names; **0 of 78** will have a reference block with content —
-   TypeDoc reads `packages/server/src` only, so each pack mixin's page shows the shipped *"(no authored
-   documentation)"*, its composers panel and the invitation. That is an honest default answering *nothing to show*
-   on every pack host. **Asked: accept bare pack pages for alpha, or add the packs' `src/` to TypeDoc's entry
-   points** (a larger model and a longer CI job; the site then documents packs too, which the requirements do not
-   mention)? The plan ships bare.
-3. **`card:` on document kind rows.** 89 kind rows; **1** states it at merge (illustration), or 2 if G1 is answered
-   with a law card. It is authored data on the kind's own row, the case P2's carve-out names (*empty until someone
-   writes it*); flagged because the share is small enough that the owner may prefer the two commands named in
-   `CmsLogic`. The plan's reason for the row: the pack that owns a kind owns its card (P25).
-4. **The token read gate on `query` and `recall`.** Of the commands a token can `run`, these two read things that
-   are not at a path. The plan gives each a path (the place stood in; the owner's home). Share of token `run`s it
-   will ever refuse: only tokens with an extent that excludes that path — for `recall`, **every** extent-held token
-   (a home is never inside `/trade/glass`). **Asked: should an extent-held token be refused `recall` outright?**
-   The plan says yes (the record is everything the character heard anywhere).
+| flag | share | ruling |
+|---|---|---|
+| `AgentMark.id` on every mark | 100% of marks use it | engineering's call → kept, D22 |
+| a help topic for every pack mixin | 0 of 78 would have had content | packs join the reference build, D15 — every pack factory with TSDoc gets a block |
+| `card:` on kind rows | 1 of 89 | withdrawn → `opensKinds` on the card rows, D4b |
+| the token gate on `recall` and `query` | would have refused every extent-held token `recall` | filter, never refuse for extent, D8 |
+
+**New in this revision, checked the same way:** `opensKinds` is stated by 2 of ~19 card rows — authored on the card,
+where the ruling put it. `HelpTopic.kind` gains `'law'`: every law document answers, one topic each. **No flag is
+open.**
 
 ## Convention conformance
 
@@ -689,7 +755,8 @@ and `lint:deploy-needs` plus its unit tests cover the change.
 ### The remaining P questions, one line each
 
 - **P1** — § *New substrate*; every row cites the ledger.
-- **P10** (metadata is a Document) — the only new vocabulary is reason rows and one key on kind rows: documents. The
+- **P10** (metadata is a Document) — the only new vocabulary is reason rows: documents. `opensKinds` is on the card
+  rows by ruling. A law stays a `law` document; its topic is a projection. The
   six order constraints are comments read by a gate, not an `Idea` and not a table.
 - **P11** (caller branching on the destination) — `CmsController` branches on `locate`'s count to choose a payload,
   not on what a destination *is*; the three store funnels take one optional argument and no caller picks a funnel by
@@ -697,7 +764,8 @@ and `lint:deploy-needs` plus its unit tests cover the change.
 - **P12** (synonyms) — `continues` vs `readmit` and `locate` vs `stat` argued in the statics table; `help id=`
   replaces `help verb=` rather than joining it.
 - **P13** — § *Host placement*; no `Avatar`, no `Stuff` member.
-- **P16** — § *Product gaps*. Every other line in this plan is quoted from the transcript or ships today.
+- **P16** — § *Product gaps* (L1–L4 only). Every other line in this plan is quoted from the transcript, from
+  ruling 13, or ships today.
 - **P17** (events) — **no new event and no broadcast.** The `Stopped:` line is a message to one body. The follower
   calls `reproject` directly. The reading card rides `card-touched`, an existing envelope.
 - **P18, P20** — no content line is deleted for equalling a default; no value moves off rows.
@@ -709,7 +777,7 @@ and `lint:deploy-needs` plus its unit tests cover the change.
   after the deploy gets a closed card. The ten rewritten `<help verb>` sites are pack files; **player-written wiki
   pages** that use `verb=` exist only on a box — the wiki collection's reset rule is read in W4
   (`packages/server/src/schema/wiki.yaml`), and if it is `keep` the MR notes that such a page shows the component's
-  inline error (G7) until edited. No read-back of `verb`.
+  inline marker *"[wiki: <help> needs a topic]"* until edited. No read-back of `verb`.
 - **P23** (ancestors re-governing) — D5 shows folder **names** above a held parcel and nothing else; no rule is
   inherited down. The public route reads at ceiling 0 whatever a namespace zone's holder sets, because the reader
   is null — a holder cannot raise a null reader's ceiling (`ceilingFor`, WikiRenderer.ts:298).
@@ -718,20 +786,25 @@ and `lint:deploy-needs` plus its unit tests cover the change.
   unchanged. The live-token map is written by `admit` and `revoke` only, both already the token's sole writer.
   `lastUsedAt`'s stamp is not touched by `continues` (it asks, it does not stamp) — so no whole-record rewrite races
   a revocation.
-- **P25** (code tables of things people create) — the kind → card mapping is on kind rows (flag 3). The six order
+- **P25** (code tables of things people create) — the kind → card mapping is on the card rows, by ruling: a card is
+  the engine's own vocabulary (`CARDS` is code), and the second instance — a pack's kind — gets no button without a
+  kernel edit, said to the owner above and logged in C6. Laws are **not** tabled: each is a document a body enacts,
+  harvested. The six order
   pairs are the engine's own vocabulary *and* live at their sites; a second instance (a pack's pair) needs only a
   marker in the pack.
 - **P26** (tests building paths from pieces) — the build moves no file. ⚠ It **renames a card id**: W5 greps tests
   for `'help'` as a card id (`cardId`, `opens_card`, `CARD_LABEL`) built from pieces, not only the literal.
 - **P27** (integration boundary) — the CI package fetch is integration and lives in `prepare.sh` and
   `MasterFollower` (`backend/`); `HelpCatalogue` receives a file on disk and knows nothing of GitLab.
-- **P28** (other producers of a state) — the state *token work is stopped* has producers revoke · expiry · ban ·
+- **P28** (other producers of a state) — the state *token work is stopped* has producers revoke · expiry · ban (silent, by ruling) ·
   account gone · `run` scope removed (a token cannot be re-scoped — confirmed in W1) · the nightly account wipe.
   `admitById` already orders all of them; `continues` reuses it, so no producer is missed. The state *a save is
   refused stale* has one producer, the compare.
-- **P29** (data anyone can author) — the `card:` key on a kind row is a command **template the reader's own client
-  sends as the reader**; it grants nothing the reader could not type, and it is shown as a button, never run on
-  open. A composition subject's `refs` are mixin names checked against the roster at render; an unknown one renders
+- **P29** (data anyone can author) — a law is a document a body enacts; projecting it into help gives it reach
+  into the reference. Only `law`-kind documents are harvested (the kept transport fences who may file one), the
+  body is rendered as text through the MML pipeline (no component, no link a law could forge into a command), and a
+  home-made document of another kind at a `/law/` path is not a `law` and is not read.
+  A composition subject's `refs` are mixin names checked against the roster at render; an unknown one renders
   the component's inline error. The public route renders player-written pages to anonymous readers: the allowlist
   and escaping in `Mml.toHtml` are the fence, with a test that feeds it every tag in `KNOWN_TAGS` and a body of raw
   `<script>`.
@@ -751,6 +824,7 @@ and `lint:deploy-needs` plus its unit tests cover the change.
 | the live-token map | empty; every scheduled continuation, coroutine and engagement is gone with it | token work does not resume after a restart, as today |
 | `HelpCatalogue`'s index | rebuilt at boot from the file `prepare.sh` fetched | `help api` answers (steps 12, 20) |
 | the wiki subject index | re-warmed when the registry is stood | nothing |
+| the law topics | re-harvested at the catalogue's warm | nothing |
 | the public page cache | empty | the first request renders |
 | the follower's pending reference fetch | retried at the next look | `help api` shows the previous reference until then |
 
@@ -771,9 +845,11 @@ Each wave ends at one commit on the build branch, staged by name, pushed. `test:
 
 Goal: replace three assumptions with numbers before anything stands on them.
 
-1. **The reference build's footprint.** Run `typedoc --emit none --json …` and the projector under
-   `/usr/bin/time -v` with `--max-old-space-size` at 700, 1024, 1536. Record peak RSS and wall time in the time
-   ledger. Decide D10's arm. (Run once, in the foreground, not alongside a sibling's suite.)
+1. **The reference build's footprint, with packs.** Put the packs' `src/` into the entry points (D15) and run
+   `pnpm run docs` under `/usr/bin/time -v` twice: as today (the baseline, 6 GB heap) and with packs. Record peak
+   RSS, wall time and `api-model.json`'s size for both in the time ledger; set the two CI jobs' `NODE_OPTIONS` from
+   the larger. List the pack mixin factories with no TSDoc summary. (Foreground, one at a time, never alongside a
+   sibling's suite.)
 2. **Stub collisions (D13).** List every mixin (kernel ∪ pack) whose lowercased concept is a slug or alias of a live
    page with a different subject, across every pack's `content/wiki/**`. Paste the list into this plan.
 3. **A payload on a client-source singleton.** Confirm by test that `CardApi.open(…,'cms',{payload})` reaches the
@@ -783,7 +859,10 @@ Goal: replace three assumptions with numbers before anything stands on them.
 5. **The wiki collection's reset rule** (P22) and whether any shipped side-by-side article markup exists (D12).
 6. `echo build > .build-phase`.
 
-Acceptance: five recorded answers in this plan. Commit: `plan(cms): W0 — the reference build measured, collisions listed`.
+7. **What a stored recall frame records about place** (D8), and the illustration kind's name and `illustrate`'s
+   argument form (D4b).
+
+Acceptance: the recorded answers in this plan. Commit: `plan(cms): W0 — the reference build measured, collisions listed`.
 
 ### W1 — tokens and the stores (#339 · #340 · #341 · #350's other gate)
 
@@ -803,8 +882,10 @@ lands, per store; a blind `write` between a read and a versioned write makes the
 directions at once does not deadlock; `DeployNeed` reads each of the three logic files as restart; a marked
 schedule, a marked coroutine step and a marked engagement completion each stop after revoke and after expiry, tell
 the line once, and cancel their handle; an unmarked continuation takes the synchronous path (asserted by ordering:
-two same-tick schedules still fire in arming order); `cat`, `ls`, `errors`, `recall`, `query` under a marked root
-with and without `read`, inside and outside the extent; a hand is refused nothing new; a row with no live instance
+two same-tick schedules still fire in arming order); `cat`, `ls`, `errors` under a marked root with and without `read`, inside and outside the extent; `recall` and
+`query` refused without `read` and **filtered** with it (a thing outside the extent absent from `query`; a frame
+heard outside it absent from `recall`; an extent-less token sees all); a banned owner's marked step stops and sends
+no line; a hand is refused nothing new; a row with no live instance
 and one with many are written by title through `TemplateApi` (the shell door), not only the CMS.
 Commit: `build(cms W1): versions in the stores, the token's read gate in the funnels, token work re-admits`.
 
@@ -813,24 +894,26 @@ Commit: `build(cms W1): versions in the stores, the token's read gate in the fun
 Implements D1–D5 and the wording. Files: `K/api/cms.ts`, `CmsLogic.ts`, `packages/types/src/index.ts`
 (`CmsSearchResult`, `CmsReadResult.writable/card`, `cmsTarget`), `S/backend/CmsRoutes.ts` (`GET /api/cms/search`,
 `requireCaller`), `CmsController.ts`, `P/platform/cmd/author/cms.yaml`, `P/reasons/cms/nothing-at.yaml`,
-`K/api/wiki.ts` + `WikiRegistry.sourceAt` (`ref`), the document-kind row schema + `C/**/kinds/media/illustration*.yaml`
-(`card:`), `packages/client/src/components/cms/{CmsExplorer,CmsTreeNode,CmsEditor,cmsClient}.ts(x)`,
+`K/api/wiki.ts` + `WikiRegistry.sourceAt` (`ref`), `K/lib/connection/Cards.ts` (`opensKinds` on the `illustration` and `wiki` rows) + `K/api/card.ts` (`openerFor`),
+`P/reasons/cms/needs-character.yaml`, `packages/client/src/components/cms/{CmsExplorer,CmsTreeNode,CmsEditor,cmsClient}.ts(x)`,
 `store/cmsSlice.ts`, `components/frame/AccountMenu.tsx`, `components/cards/CardBodies.tsx` (the cms body reads its
 target), `packages/mcp` untouched.
 
 Lines shipped exactly: the placeholder *"Search names and paths…"*; *"Nothing named or pathed like "<q>"."*;
 *"Select a leaf in the explorer to read it."*; the header `tree:path · read only`; **Open as card**; *"saved"* and
 *"saved · reloaded"* (the content go-live's `reloadDetail` is no longer shown for a row — `reloaded` alone decides);
-the menu item **CMS**. The search result groups print a tree with no match as `(none)`.
+the menu item **CMS**; the view's description *"Browse the game's content, source and documents"*; the guest line. The search result groups print a tree with no match as `(none)`.
 
 Acceptance (unit + component): search prunes by each tree's read gate and by a token's extent; `locate` folds denied
 into absent; `cms` bare still opens; `writable` matches the write gate for a holder, a non-holder, a wizard on a
-`.ts`, a wiki path, and a `write:content`-less token; the listing shows the ancestors of a nested held parcel and
-nothing beside them. Commit: `build(cms W2): the CMS for every player — search, cms <path>, read only, open as card`.
+`.ts`, a wiki path, and a `write:content`-less token; the listing shows the ancestors of a nested held parcel and nothing beside them; a guest's `cms` and a guest's
+`GET /api/cms/tree` both carry the needs-character words; `openerFor` answers for an illustration and a law and
+null for a kind no card lists. Commit: `build(cms W2): the CMS for every player — search, cms <path>, read only, open as card`.
 
 ### W3 — the reference, always
 
-Implements D10, D11, D15. Files: `.gitlab-ci.yml` (`build-reference`; or nothing, on D10's other arm),
+Implements D10, D11, D15. Files: `.gitlab-ci.yml` (`build-reference`), `packages/server/typedoc.json` and the `docs` script's generated pack
+entry points (`packages/server/package.json`),
 `deploy/dev/prepare.sh` (step 6; the shared fetch function), `Dockerfile`, `.dockerignore` (stop excluding the one
 file the image now needs — the build stage produces it, so only confirm the runtime stage copies it),
 `S/backend/MasterFollower.ts`, `K/lib/update/DeployNeed.ts` (the reference key's paths, read by the follower — the
@@ -838,7 +921,8 @@ need of those paths stays *nothing to apply*), `K/api/help.ts`, `HelpCatalogue.t
 `sitePages` read), `packages/server/scripts/project-author-surface.ts` (+ its fixture tests),
 `docs/deployment.md` is the sweep's.
 
-Acceptance: the projector's fixture test asserts `sitePages` for a mixin, a type and an Api member; a catalogue
+Acceptance: the projector's fixture test asserts `sitePages` for a mixin, a type and an Api member, and a **pack**
+mixin's members and summary; `help mixin.<a pack mixin>` has a body; a catalogue
 warmed from a surface with `site.base` null yields no reference link and logs nothing; `reproject` under a
 non-`update` root throws `SecurityError`; a follow-harness unit (the `hot-reload.set` test's `tsx` fixture shape)
 shows the catalogue answering a topic that exists only in the second reference file after an applied merge; the
@@ -853,7 +937,8 @@ Implements D12–D14. Files: `K/lib/wiki/WikiPage.ts`, `K/lib/wiki/components/{h
 change (it should not — the tail is body text), `K/platform/idea/api/PackLogic.ts` (front matter validation),
 `K/platform/idea/cmd/system/wiki/Wiki{Read,Edit}Controller.ts` + `WikiControllerBase.ts` (`SUBJECT_KINDS`,
 `parseSubject` for `composition:A,B`), `K/api/wiki.ts`; content: the ten pages in `C/wiki-starter/content/wiki/main/`
-(tail line removed; `good.md` re-subjected), the composition page (handle: **G4**), the ten `<help verb=…/>` sites.
+(tail line removed; `good.md` re-subjected), the composition page `container-and-sealable.md`, the ten `<help verb=…/>` sites. A `<help>` with no id renders
+*"[wiki: <help> needs a topic]"*.
 
 The reference block (`<help id="mixin.X"/>`), top to bottom, all from the one topic and its relations: the summary;
 the conferred methods with signatures; the value classes those methods use (each a `mudcmd:help type.<N>` link); the
@@ -861,8 +946,7 @@ mixins it composes with (each a link to that mixin's page); the Apis that use it
 topic as the `verb` form did.
 
 The composers panel leads with *"Composed here by N things"* (`owners.paths.length`); with a list,
-*"Composed together here by N things"* / *"Nothing here composes all of these yet."*; N = 0 for one mixin keeps the
-shipped row (G3). `classesComposing` takes a set and requires all.
+*"Composed together here by N things"* / *"Nothing here composes all of these yet."*; N = 0 for one mixin reads *"Nothing here composes <Name> yet."* (the concept name, as the ruling's *Container*). `classesComposing` takes a set and requires all.
 
 Acceptance: `wiki chattel` → prose, block, panel, link, in that order, once each; `wiki container` (no authored
 page) → the stub's two sentences for a player, the first alone for a guest; `wiki edit container` opens the composer
@@ -871,6 +955,17 @@ names mixins as links to their pages; the composition page shows two blocks and 
 kind in a pack file is refused at install naming the file; the frozen stage order test still passes; the 2 s
 component budget holds on `Chattel` (the heaviest panel). Commit: `build(cms W4): every mixin has a page — the
 reference block, stubs, composition pages`.
+
+### W4b — a law as a reference entry
+
+Implements D21. Files: `HelpCatalogue.ts` (the projector), `packages/types/src/index.ts` (`HelpTopic.kind`),
+`K/api/help.ts` only if its kind check is a closed list; the client's help body renders a `law` topic as any topic.
+Ships the L1–L4 defaults stated in § *Product gaps* and nothing beyond them.
+
+Acceptance: every `law` document under `C/compact-law/content/law/` has a topic; `help law.constitution` opens the
+reading card on it and Back returns; a malformed law has no topic and the catalogue still warms; the CMS read of
+the constitution's leaf carries `card: 'help law.constitution'`; a `local-law` leaf carries none (L3).
+Commit: `build(cms W4b): a law reads as a reference entry`.
 
 ### W5 — one reading card
 
@@ -959,7 +1054,7 @@ The blocking drive, the browser walk, the MR (READY), then review. Docs graduate
 |---|---|---|---|---|---|
 | browse / search | `cms` (innate, author category) | the menu item for every player; the card's search box | the three stores | the card's REST calls | none |
 | `cms <path>` | `cms` | as above | `locate` | — | `path` optional string; ⚠ tested bare and with a path — a required arg with no default fails closed and silent |
-| open as card | the kind's own command | the header button, only when the read carries `card` | the kind row's `card:` / the wiki ref | the kind row is read with the document | — |
+| open as card | the kind's own command (`illustrate`, `help law.<leaf>`, `wiki`) | the header button, only when the read carries `card` | the card row's `opensKinds` / the wiki ref | `CARDS` is code; the law topic is in the catalogue stood at boot | — |
 | reading card | `wiki`, `help` (innate) | links, Back, the inspection chip, the species chip | the page / the topic | `HelpApi.needs` and `WikiApi.needs` stand both singletons at boot (shipped) | unchanged |
 | stub page | `wiki <mixin>`, `help mixin.<X>` | the About chip; relations in every reference block | the roster (kernel ∪ pack) + the subject index | the index warms when the registry is stood; ⚠ a cold index answers null and warms — the first `wiki container` after boot must still find the stub (test) | — |
 | composition page | `wiki <handle>` | links from the member pages' *composes with*? **no** — only its own handle and search; the requirements promise no inbound link | the page file in `wiki-starter` | the pack installer's `wiki` kind | front matter validated at install |
@@ -986,7 +1081,7 @@ The blocking drive, the browser walk, the MR (READY), then review. Docs graduate
 | one order or a reason; restored containers the same | W8 | 19 |
 | (restart) | all | 20 |
 
-Unmapped: none. Partially mapped: *"a law … also offers to open that card"* (G1) and the ban's line (G2).
+Unmapped: none. *"A law … also offers to open that card"* is W4b (ruling 13), within gaps L1–L4.
 
 ## Test & gate strategy
 
@@ -1004,11 +1099,11 @@ no staged twin is owed beyond step 12 (the soak step's twin).
 
 | # | pace | assertion | where | how it is staged |
 |---|---|---|---|---|
-| 1 | instant | player | walk | a fresh non-wizard character; the menu, then `cms`; the three roots' children compared with a wire `tree` call as the same character |
+| 1 | instant | player | walk | a fresh non-wizard character; the menu, then `cms` (extra checkpoint: a guest sees the item and `cms` answers the needs-character line); the three roots' children compared with a wire `tree` call as the same character |
 | 2 | instant | player | walk + wire | open `source:/lib/fire/Hob.ts`; the chip; press Save; the refusal text equals the server's |
 | 3 | instant | player | walk | type `lambret`; both groups; click one |
 | 4 | instant | player | wire + walk | `cms /trade/glass` (the card's target payload on the wire; the expanded node in the walk); `cms /nowhere` |
-| 5 | instant | player | walk | open the wiki leaf; **Open as card**; the reading card shows Lambret |
+| 5 | instant | player | walk | open the wiki leaf; **Open as card**; the reading card shows Lambret. The walk also opens a law leaf the same way (ruling 13), an extra checkpoint |
 | 6 | instant | player | wire | staging: `title` grants the author a parcel with player verbs where the realm allows, else the harness's scaffold grants it (recorded as the one staged setup in a `player` step); edit, save, `look` shows it |
 | 7 | instant | player | walk | `wiki chattel`; click `type.Grade`; Back |
 | 8 | instant | player | wire + walk | `help mixin.Container`; the card id and key on the wire; the stub's sentence |
@@ -1016,8 +1111,8 @@ no staged twin is owed beyond step 12 (the soak step's twin).
 | 10 | instant | player | walk | `look chest`; click the stripe; **About Container**; the card |
 | 11 | instant | staged | wire | plain `fetch`; a fixture page with a level-1 spoiler written by a staged author; 404; a guest session's `wiki edit` |
 | 12 | instant | staged | wire (own world) | boot a world from the box's own `prepare.sh` against a `file://` reference package (the script already takes `file://` bundles) with `packages/server/docs/api` removed first; `help api`; `help mixin.Container`. ⚠ B2: delete the package and confirm the step fails |
-| 13 | instant | staged | script, run by the drive | `pnpm run docs` once (foreground, ~80 s, 6 GB heap — the one heavy step; skipped-with-a-recorded-line if the machine cannot give the heap, and then the MR says so); assert nav folders, the wiki link, every `sitePages` file exists |
-| 14 | instant | staged | wire (MCP helper) | three tokens issued by `token issue`; `run cat …` each |
+| 13 | instant | staged | script, run by the drive | `pnpm run docs` once (foreground; time and heap as W0 measured with packs — the one heavy step; skipped-with-a-recorded-line if the machine cannot give the heap, and then the MR says so); assert nav folders, the wiki link, every `sitePages` file exists |
+| 14 | instant | staged | wire (MCP helper) | three tokens issued by `token issue`; `run cat …` each; plus `run query` and `run recall` without `read` (refused) and with it (filtered) — ruling 13 |
 | 15 | **short** | staged | wire | a `do` script with a wait step started through `run`; `token revoke`; advance the clock past the wait with `testharness clock-advance` (minutes of game time, under the one-game-day refusal); the line arrives on the browser session, once; the script's later step never runs |
 | 16 | instant | staged | wire | MCP `read` → shell `write` → MCP `write` naming the old version; then read back |
 | 17 | instant | staged | wire | REST `read?form=yaml` on a document → 400 and the line |
@@ -1040,7 +1135,9 @@ still a review-round change — `test:near`, every touched pack's vitest, `tsc`,
 
 ## Risks & opens
 
-1. **The reference build on the box (D10)** — the owner's call on CI minutes; W0 measures first.
+1. **The docs build with seventy packs in it** — heap and time unknown until W0; a runner that cannot give the heap
+   stops the build (owner's-eye item 1). TypeDoc's validation warnings will grow with pack source; they stay
+   non-fatal.
 2. **Async re-admission reorders token work against the clock.** A marked step now runs a tick of I/O later than
    an unmarked one armed for the same instant. Unmarked work is untouched (tested by ordering). If a `do` script's
    own steps interleave wrongly, the build serializes a coroutine's steps on its own handle rather than widening
@@ -1061,8 +1158,7 @@ still a review-round change — `test:near`, every touched pack's vitest, `tsc`,
    vanishing from public pages silently. Whoever merges second merges master and re-runs W4's and W6's tests.
 8. **The Docker build's heap.** A self-hoster's build machine needs ~6 GB for the docs step; the Dockerfile says so
    in a comment and the step is the last in its `RUN` so a failure names itself.
-9. **Stop and ask, do not guess:** any G-row; a seventh semantic pair on `Creature`; a stub collision that the ref
-   grammar cannot name; W0 finding that a client-source card cannot carry a payload without a protocol change (the
+9. **Stop and ask, do not guess:** L1–L4 beyond their stated defaults; a stub collision W0 finds; a seventh semantic pair on `Creature`;  W0 finding that a client-source card cannot carry a payload without a protocol change (the
    wire *cannot name a card* rule must not be bent to do it).
 
 ## Deferred seams
@@ -1072,8 +1168,9 @@ Each leaves as a slate line at the sweep; none is a stub in code.
 - **Full-text CMS search**, and whether the four searches are one → [cms-slate](../slates/platform/cms-slate.md).
 - **Versions as history** (the op-log), a reload action on a stale save, the editor's YAML form → cms-slate.
 - **A shared tag-to-element table for the two MML renderers** → api-normalization-slate Part 8 (C6).
-- **Pack mixins in the reference** (TypeDoc over packs' `src/`) → [api-docs-slate](../slates/platform/api-docs-slate.md),
-  pending flag 2.
+- **Laws beyond the plain entry** (typed clauses, relations, local laws, a public URL — L2–L4) →
+  [help-slate](../slates/platform/help-slate.md) Wave 2's projectors.
+- **Cards a pack can ship** (so a pack kind can name its card) → api-normalization-slate Part 8.
 - **A composers index** (the panel's scan as a kept projection) → [wiki-slate](../slates/platform/wiki-slate.md).
 - **The read deep-link intent** (open a public page inside the client) → [deep-links-slate](../slates/client/deep-links-slate.md).
 - **A rate limit on the public route** → wiki-content-slate § *Later — the public route* (the cache ships; the limiter
@@ -1095,7 +1192,7 @@ Read first, in this order:
 5. Server: `K/platform/idea/api/{CmsLogic,TemplateLogic,DocumentLogic,SourceTreeLogic,AccessTokenLogic}.ts`;
    `K/api/{cms,wiki,help,access-token,schedule,execution-context}.ts`; `K/lib/SerialQueue.ts`;
    `K/lib/identity/AccessToken.ts`; `K/lib/connection/Cards.ts`; `K/platform/idea/registry/{WikiRegistry,
-   CardRegistry,WorldClockRegistry,SchedulerRegistry}.ts`; `K/platform/idea/catalogue/HelpCatalogue.ts`;
+   CardRegistry,WorldClockRegistry,SchedulerRegistry}.ts`; `K/platform/idea/catalogue/{HelpCatalogue,LawCatalogue}.ts`;
    `K/lib/wiki/{WikiPage,render}.ts`, `K/lib/wiki/components/{help,composition}.ts`; `K/lib/update/DeployNeed.ts`;
    `S/backend/{CmsRoutes,HelpRoutes,MasterFollower}.ts`, `S/services/{Server,MaintenanceListener}.ts`.
 6. Client: `packages/client/src/components/cms/*`, `components/cards/{CardBodies,InspectionBody,useCardFeed}.tsx`,
@@ -1109,22 +1206,22 @@ Read first, in this order:
    **not** in the repo: W8a's lint supersedes it. Its method is the slate's § *The census* plus: a stack is a nested
    chain of `*Mixin(` calls in an `extends` clause or a `const` initializer, read by the TypeScript AST.
 
-## Time to merge (updated 2026-12-21 13:10 — plan time; no build has run)
+## Time to merge (updated 2026-12-21 — revised to the owner's rulings; no build has run)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| owner: G1–G7, the four P2 flags, D10 | — | — | owner's time |
-| W0 | owner's D10 answer not needed to measure | 30 min | one docs run ≈ 80 s ×3 + greps — unmeasured here |
+| owner: L1–L4 (W4b ships its stated defaults meanwhile) | — | — | nothing waits on it |
+| W0 | — | 30 min | two docs runs (≈ 80 s today; with packs unmeasured) + greps |
 | W1 | W0 | — | no basis yet; the largest server wave |
 | W2 | W1 | — | no basis yet |
-| W3 | W0 (D10's arm) | — | no basis yet |
-| W4 · W5 · W6 · W7 | W3 / W4 / W4 / W3 | — | no basis yet |
+| W3 | W0 (the measured heap) | — | no basis yet |
+| W4 · W4b · W5 · W6 · W7 | W3 / W3 / W4 / W4 / W3 | — | no basis yet |
 | W8a–e | W7 | — | no basis yet; ~120 class files, batched |
 | blocking drive · walk | code-complete | 10 · 5 min target | the plan's target, not a measurement |
 | `lint:family` · suite (at `/finalize`) | — | 10 · 45 min | the build skill's table |
 
 → no bottom line yet: every wave estimate is without a basis until W0 and W1 report their own timings. Risks that add
-time: D10's other arm (a prepare-side build) adds a wave's worth to W3; a non-empty resolution diff on `Creature`
+time: a docs build with packs that outgrows the runner stops W3; a non-empty resolution diff on `Creature`
 adds a review conversation to W8.
 
 ## Drive record

@@ -296,6 +296,19 @@ None — no state of a body or person.
       **`container-and-sealable`**; the `cms` description *"Browse the game's content, source and documents"*; a help embed
       missing its topic: *"[wiki: <help> needs a topic]"*.
 
+14. **Wizards cannot read around a gate without breaking a named law** (owner, 2026-12-21): *"patch security holes to a level
+    such that working around them is always flagrant and there can be no ambiguity about what law the wizard was attempting to
+    break."*
+    - **Every read this build adds is decided at the server's gated funnel** before anything leaves it — search, `cms <path>`,
+      the public page, the reference, the token reads. Nothing is hidden after the fact in the client or in code an author runs.
+    - **The import guard (its own wave):** at runtime the game refuses an import of the server's internals, Node's built-ins or
+      the database driver from author-written code (anything outside the platform's own source, `eval` included). Reading around
+      a gate then means editing the platform's own code, which takes title over it. A drive step tries such an import and is
+      refused.
+    - **Access Act 6.1 is amended** to name reading: *"Being a wizard is a trust, not a permission. A wizard writes code only
+      within the authority their title and their seats give them, and never to get around a pen they do not hold, or to read
+      what the law closes to them, whether or not the platform could stop them."*
+
 ## Lens pass
 
 1. **Pedagogy.** Reading the code and rows a thing is made of is how a player learns the capability model; the inspection click
@@ -349,6 +362,8 @@ Paces: `instant` · `short` · `staged`. Assertions: `player` (player verbs only
     *"saved · reloaded"*, and each instance shows the change.
 19. `instant` `staged` — Mixin order: save and restore a container with slots and a durable container across a restart; their
     contents and condition come back unchanged (the capture-order pairs).
+21. `instant` `staged` — A wizard writes a file in a parcel they hold that imports the database driver (and one that imports
+    the server's persistence layer), and runs one through `eval`: each is refused at load; a file with no such import loads.
 20. `instant` `staged` — **Restart.** The edited row, a written wiki page and the reading card all read back; `help api` still
     answers.
 
