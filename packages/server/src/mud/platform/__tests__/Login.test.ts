@@ -248,3 +248,57 @@ describe('Login', () => {
     });
   });
 });
+
+describe("a guest's identity is derived from its session principal", () => {
+  function anonymous(id: string): User {
+    return Object.assign(new User(), { _id: id, anonymous: true });
+  }
+
+  it('⭐ anon:<id> is /platform/agent/Avatar/guest-<id> — the same principal, the same guest', () => {
+    expect(Login.guestIdentityOf(anonymous('anon:4f2a-9c'))).toBe('/platform/agent/Avatar/guest-4f2a-9c');
+    expect(Login.guestIdentityOf(anonymous('anon:4f2a-9c'))).toBe(
+      Login.guestIdentityOf(anonymous('anon:4f2a-9c')),
+    );
+    expect(Login.guestIdentityOf(anonymous('anon:other'))).not.toBe(
+      Login.guestIdentityOf(anonymous('anon:4f2a-9c')),
+    );
+  });
+
+  it('a signed-in account has no guest identity', () => {
+    expect(() => Login.guestIdentityOf(fakeUser('u-1'))).toThrow();
+    expect(() => Login.guestIdentityOf(anonymous('anon:'))).toThrow();
+  });
+});
+
+describe("⭐ one session, one guest — a second connection joins the guest it has", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  it('a live guest at the session identity is joined, never a second one minted', async () => {
+    const user = Object.assign(new User(), { _id: 'anon:tab-2', anonymous: true });
+    const interactive = makeStuff(() => new Interactive('sock-2', 'sess-2', user));
+    const login = makeStuff(() => new Login(interactive));
+    const guest = fakeAvatar('');
+    const asked: string[] = [];
+    vi.spyOn(StuffApi, 'findByIdentityPath').mockImplementation(((path: string) => {
+      asked.push(path);
+      return [guest];
+    }) as never);
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
+    const handed: unknown[] = [];
+    vi.spyOn(interactive, 'transferTo').mockImplementation((h) => {
+      handed.push(h);
+    });
+    const mint = vi.spyOn(Login as unknown as { mintRandomGuestAvatar: () => Promise<Avatar> }, 'mintRandomGuestAvatar');
+
+    await login.enterAsGuest();
+
+    expect(asked).toEqual(['/platform/agent/Avatar/guest-tab-2']);
+    expect(mint).not.toHaveBeenCalled();
+    expect(handed).toEqual([guest]);
+    expect(guest.claimForLogin).toHaveBeenCalled();
+    expect(guest.enter).toHaveBeenCalledWith(interactive, { watching: null });
+  });
+});

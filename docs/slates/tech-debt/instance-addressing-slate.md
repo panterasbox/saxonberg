@@ -21,11 +21,11 @@
 >
 > **Left — and all of it is somebody else's to spend:**
 >
-> - ⛔ **The GUEST mint** (`Login.ts`) is the census's first unjustified
->   entry and the first the ceiling may fall by. A random uuid, recorded
->   nowhere, re-derivable from nothing; its purpose is avoiding a
->   throwaway template row. On the login path, so touching it
->   opportunistically is how a cheap build becomes expensive.
+> - ✅ **The GUEST mint** (`Login.ts`) — done in sweep-1: a guest's
+>   identity is derived from its session principal
+>   (`Login.guestIdentityOf`: `anon:<id>` → `/platform/agent/Avatar/guest-<id>`),
+>   which the moderation record and the sign-in address row already name;
+>   marked `referenced`, and the census ceiling fell to 1.
 > - ⛔ **The CORPSE mint** (`ConditionLogic.ts`) is the second. Nothing
 >   reads a corpse by identity — the only consumer is the mint's own
 >   ordinal probe, which is circular. ⚠ Two corrections from the

@@ -39,9 +39,10 @@
  *   - a site marked `none` is **unjustified** and counted against a
  *     ceiling that may fall and never rise.
  *
- * Today's ceiling is 2: the anonymous guest (`Login.ts`) and the corpse
- * (`ConditionLogic.ts`). Both are named non-goals of the build that
- * added this gate, and both markers say where the fix lives. ⚠ Reading
+ * Today's ceiling is 1: the corpse (`ConditionLogic.ts`), a named
+ * non-goal of the build that added this gate; its marker says where the
+ * fix lives. (It was 2 until sweep-1 derived the anonymous guest's
+ * identity from its session principal — `Login.guestIdentityOf`.) ⚠ Reading
  * "unjustified" as "go and fix it" is the mistake to avoid: unminting
  * is per-site work for whoever owns the site.
  *
@@ -65,7 +66,7 @@ const EXIT_ON_FINDINGS = true; // CI-gating
  * The ceiling on UNJUSTIFIED mints. It may fall; it may never rise.
  * Falling it is the point — each entry's marker names its destination.
  */
-export const UNJUSTIFIED_CEILING = 2;
+export const UNJUSTIFIED_CEILING = 1;
 
 /** The closed vocabulary. `probe` is deliberately absent — see header. */
 export const KEYED_BY_WORDS = [

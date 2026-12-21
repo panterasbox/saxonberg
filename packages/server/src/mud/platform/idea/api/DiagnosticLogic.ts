@@ -61,7 +61,7 @@ async function maintainsPack(subject: Stuff, id: string): Promise<boolean> {
   if ('organization' in m) {
     return AccessApi.canAtPath(subject, 'read', m.organization);
   }
-  const key = subject.getIdentityPath?.() ?? subject.getTemplatePath();
+  const key = subject.getIdentityPath();
   if (!key) return false;
   return GroupApi.isMember(key, m.group);
 }
