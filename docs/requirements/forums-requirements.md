@@ -180,6 +180,53 @@ Inbox — 3 unread
 
 Empty: `inbox` → *"Your inbox is empty."* `chat pins help` → *"Nothing is pinned in Help."*
 
+#### The G7 lines (owner approved 2026-12-21: *"approved, lock freezes edits too"*)
+
+```
+> chat pin 7
+You pin line 7 in Floor.
+> chat unpin 7
+You unpin line 7 in Floor.
+> chat pins floor
+Pinned in Floor:
+  7  Remy: we sit weekly from Monday · pinned by dev, 2h
+  3  dev: read the Votes Act first · pinned by dev, 1d
+
+> forum pin 6b29        You pin "Should the bar open Sundays?" to the top of tavern-talk.
+> forum unpin 6b29      You unpin "Should the bar open Sundays?".
+> forum lock 6b29       You lock "Should the bar open Sundays?". No new replies.
+> forum unlock 6b29     You unlock "Should the bar open Sundays?".
+> forum move 6b29 general
+You move "Should the bar open Sundays?" from tavern-talk to general.
+> forum flairs tavern-talk
+Flairs in tavern-talk: proposal · question · news
+> forum flairs tavern-talk add event       You add the flair "event" to tavern-talk.
+> forum flairs tavern-talk remove news     You remove the flair "news" from tavern-talk.
+> forum remove 7c31 off-topic
+You remove the post. It now reads "removed by a moderator — off-topic".
+
+> inbox                                     (G8 — the listing is numbered)
+Inbox — 3 unread
+1 ● Remy mentioned you in #floor · 2m      "agreed @dev…"
+2 ● Wren replied to your post in tavern-talk · 1h
+3   New reply in "Weekly sittings?" (followed) · 3h
+> inbox read 2          You mark 1 entry read.
+> inbox read all        You mark 3 entries read.
+```
+
+Empty: `forum flairs` → *"Flairs in tavern-talk: none."*
+
+Refusals:
+- not your line / post → *"That isn't your line."* / *"That isn't your post."*
+- a line gone from the history → *"Line 12 is no longer in Floor's history."*
+- a flair the board lacks → *"tavern-talk has no flair "rumor". Its flairs: proposal · question · news."*
+- already retracted → *"That post is already retracted."*
+- an edit or reply in a locked thread → *"That thread is locked — no new replies or edits."* ⭐ **A lock freezes edits
+  too** (owner).
+- `forum move` to a board you do not hold → the existing *"You do not hold the pen at /forum/general."*
+- an unknown `@name` → *"No one here goes by @Zed."*
+- `@here` / `@channel` without the seat → *"Only Floor's holder and its moderators can use @channel."*
+
 ### What others see
 
 - A mentioned person gets one line (terminal and toast): *"Remy mentioned you in #floor."* — and the inbox entry.

@@ -447,7 +447,7 @@ on every row; nothing queries rows for it today.
 - **G6** — `@here`: online and tuned-in members, toast only. `@channel`: every member, toast plus an inbox entry. Both
   holder and moderators only.
 - **G7** — the build drafts every missing line (pin/unpin/lock/unlock/move/flairs/`inbox read` replies, the `chat pins`
-  and `forum flairs` listings, the ~7 refusals) in one block, and ⛔ **the owner reads it before W3 starts**.
+  and `forum flairs` listings, the ~7 refusals) in one block, and ⛔ **the owner reads it before W3 starts**. ✅ **Read and approved 2026-12-21** — the lines are in requirements § The transcript › *The G7 lines*; a lock freezes edits too.
 - **G8** — the inbox listing is numbered (`1 ● Remy mentioned you in #floor · 2m`).
 - **G9** — `/forum` is held by the Prime Minister's office (the manifest's executive); the PM pins and locks in
   `/forum/general` until moderators are seated.
