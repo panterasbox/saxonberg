@@ -449,7 +449,7 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
         else if (band === 'sore') t *= dial(AppSettingKeys.mindSoreRecovery, 0.9);
       }
       if (feeds.includes('cold') && this.isShivering()) t *= dial(AppSettingKeys.mindShiverRecovery, 0.75);
-      if (feeds.includes('heat') && this.heatBudget().regime === 'overheating') {
+      if (feeds.includes('heat') && this.mindOverheating()) {
         t *= dial(AppSettingKeys.mindOverheatRecovery, 0.75);
       }
       if (feeds.includes('filth') && this.isFilthy()) t *= dial(AppSettingKeys.mindFilthRecovery, 0.9);
@@ -471,10 +471,39 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       return this.getBAC().rawValue() >= dial(AppSettingKeys.mindDrunkBac, 0.03);
     }
 
+    /**
+     * ⭐ Overheating, read ONCE for a reconcile (#357/#211): the throttle is
+     * asked every slice, and a heat budget is a full solve of the body's
+     * air, clothes and their wetness — up to 720 of them for one gap, in
+     * every sleeping body a jump woke, which held the event loop for
+     * minutes. The chain already holds the rest read for the same reason
+     * (`holdRest`); the body's heat is the thermal clock's, which a
+     * metabolic slice does not advance, so the read is the same one.
+     */
+    private mindOverheating(): boolean {
+      if (this._mindHeatHeld !== null) return this._mindHeatHeld;
+      const over = this.heatBudget().regime === 'overheating';
+      if (this._mindHeatHolding) this._mindHeatHeld = over;
+      return over;
+    }
+    /** Inside a reconcile that holds the heat read (runtime). */
+    private _mindHeatHolding = false;
+    /** The held read, once taken (runtime). */
+    private _mindHeatHeld: boolean | null = null;
+
     /** Equanimity is brought current before the chain runs (D6). */
     public override reconcileMetabolism(): void {
       this.reconcileEquanimity();
-      super.reconcileMetabolism();
+      const outer = !this._mindHeatHolding;
+      if (outer) this._mindHeatHolding = true;
+      try {
+        super.reconcileMetabolism();
+      } finally {
+        if (outer) {
+          this._mindHeatHolding = false;
+          this._mindHeatHeld = null;
+        }
+      }
       this.mindSoberCheck();
     }
 
