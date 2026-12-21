@@ -3,7 +3,7 @@
 **Kind:** feature
 **Leads from:** kernel. **First consumer:** the Pantera's Box Lounge's restroom (downstairs) and its cellar reclaimer, in
 this build. The Terminus test fixtures' house bathrooms are the second consumer; they drain to the shipped Wharfside outfall.
-**Scope estimate:** about seven waves and about 30 blocking-drive steps. Packs touched: platform, generic-objects,
+**Scope estimate:** about seven waves and about 31 blocking-drive steps. Packs touched: platform, generic-objects,
 arcana, panterasbox-lounge, test-fixtures, the water pack. One shared mechanism changes: metabolism gains an output, so
 the plan censuses metabolism's readers.
 
@@ -55,6 +55,7 @@ for the plan*).
   less; alcohol and coffee make you go sooner. A body's size scales what it holds. Each species declares whether it does
   this.
 - A person feels the need in words that get more pressing, and can always hold it, uncomfortably, until the limit.
+- A pressing need weighs on the mind: it slows equanimity's recovery, as hunger does (`mind.md`).
 - At any toilet, relieving yourself is one quick act. Where there is no toilet you can still go, and the consequence is
   honest.
 - A water closet flushes its load down its building's drain to a sewer, and the sewer's outfall carries it into the
@@ -360,6 +361,9 @@ drain*. Dirt kinds: *urine*, *feces*, beside the shipped *manure*. Bulk: *urine*
   or paused (absent-body-slate § *Three ways*), except that a logout accrues **a night's worth at most**.
 - **The urge speaks**, each time the band deepens.
 - **The urge wakes a sleeper** at *need to go now*.
+- **A pressing need slows equanimity's recovery** — a new mind feed, `relief`, beside `hunger · thirst · tiredness ·
+  pain · cold · heat · filth`: a drag from *need to go* (more at *need to go now*), never a spend — discomfort, not fear.
+  Relieving yourself only removes the drag; there is no bonus for going. The limit's soiling feeds the shipped `filth`.
 - **The limit fires** once, past the long hold.
 - **A water closet flushes** as part of `relieve` when its supply and its sink both work.
 - **The reclaimer unmakes what reaches it** on the cellar's mana, continuously. With no mana, what reaches it waits, and
@@ -390,7 +394,9 @@ drain*. Dirt kinds: *urine*, *feces*, beside the shipped *manure*. Bulk: *urine*
 
 ### Who carries it
 
-- **Players, Cast and Extras**: yes, the same body.
+- **Players, Cast and Extras**: yes, the same body. The mind feed reaches whoever has a mind (players, Cast, kept
+  animals, beasts) by the species row's `mind:` list: `kind/hominid` and `Animal` gain `relief`; a shade and the
+  constructed people declare no feeds.
 - **Animals**: yes; they go where they stand. Pets' litter boxes come later.
 - **Shades, constructs, the undead and any species that declares none**: no, by the species row.
 - **The holodeck's parked field body**: frozen, as a pause.
@@ -439,7 +445,10 @@ shows. Watch mode shows it as a quiet status mark only, never a line over the vi
 10. **The place check demands an answer, not a restroom.** The author keeps every option, including `none`; only the
     question cannot be skipped. *Lens 2, 4 (enable, never impose).*
 11. **`--bladder` and `--bowel` let a player choose** what the bare verb would pick (R9). *Lens 2.*
-12. **The reclaimer, when out of mana, backs up the toilets rather than failing silently.** That is the honest
+12. **The need is a mind feed, a drag and never a spend** (the owner, 2026-12-21). The slate routed the urge through
+    the discomfort channel, which is the mind's feeds; a drag frays you only alongside something else, and relief is no
+    reward, so going never becomes a loop to farm. *Lens 1, 4.*
+13. **The reclaimer, when out of mana, backs up the toilets rather than failing silently.** That is the honest
    consequence, and it makes the cellar's mana budget legible. *Lens 1, 6.*
 
 ## Lens pass
@@ -511,7 +520,9 @@ means player verbs only; `staged` means wizard setup is fine).
     and hydration fell at the ordinary rate.
 29. `short` `staged` — **#317**: two bodies, one warm and one shivering in cold air, eight game hours: the shivering body
     spent more satiation.
-30. `instant` `player` — **Restart** the world: a body's bladder and bowel, a soiled floor, an unflushed bowl, a cup of
+30. `short` `staged` — A body at *need to go now* recovers equanimity more slowly than the same body after
+    `relieve` (read through the shipped mind reading); a shade's equanimity is untouched.
+31. `instant` `player` — **Restart** the world: a body's bladder and bowel, a soiled floor, an unflushed bowl, a cup of
     urine and a locked stall's state come back as they were (an empty stall comes back unlocked and free). The café's
     door leads to the same minted restroom, empty and clean.
 
@@ -543,6 +554,7 @@ means player verbs only; `staged` means wizard setup is fine).
 - A shade never needs to go.
 - A muted, accused character does not die of thirst after a full nourish.
 - A shivering body burns more food than a warm one.
+- A player who badly needs to go steadies more slowly, and steadies normally again once they've gone.
 - Everything above survives a restart.
 
 ## Cross-references
