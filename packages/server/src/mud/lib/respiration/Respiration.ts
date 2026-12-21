@@ -989,11 +989,13 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // ⭐ Under water the hold IS the store, and it is silent: nobody
       // tells you the air is gone, your chest does (`self.body`). A room
       // that fills with smoke you notice at once.
-      const under = drain.cause === 'medium' && this.underWater();
+      // One read of the medium a beat (#357): a jump replays ten thousand
+      // beats a day, and the water's read is the beat's dearest step.
+      const surfaced = BiomeApi.mediumFor(self);
+      const under = drain.cause === 'medium' && surfaced.immersed && !surfaced.atSurface && surfaced.tag === 'water';
       // ⭐ Come up into the air (found by the drive): a drain tick that
       // lands between the arrival and the reassess is not a crisis — the
       // swimmer at the surface breathes. Reassess and say nothing.
-      const surfaced = BiomeApi.mediumFor(self);
       if (drain.cause === 'medium' && surfaced.tag === 'water' && surfaced.immersed && surfaced.atSurface) {
         void this.reassess();
         return;

@@ -13,7 +13,7 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 import { Creature } from "../../creature/Creature";
 import { HasInteractiveMixin } from "../../connection/HasInteractive";
 import type Interactive from "../../../platform/idea/Interactive";
@@ -29,6 +29,7 @@ import { THERMAL_DEFAULTS } from "../Thermal";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
+import type { RestRead } from "../../vitals/Vitals";
 
 let clockS = 0;
 
@@ -110,6 +111,31 @@ describe("W6b — a read is a projection, the reconcile the only writer", () => 
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
+
+  it("⭐ #357: under a held rest read the core is projected ONCE per instant — and live again outside it", () => {
+    const c = hotDry();
+    c.reconcileThermalRegulation(); // seed
+    jump(4 * 3600);
+    const solve = vi.spyOn(c as unknown as { regSolve(...a: unknown[]): unknown }, "regSolve");
+    try {
+      const free = core(c);
+      solve.mockClear();
+      c.holdRest({ phrase: "on the floor", quality: 1 } as unknown as RestRead);
+      // A metabolic reconcile's slices, all at the one instant.
+      for (let i = 0; i < 50; i++) expect(core(c)).toBe(free);
+      expect(solve.mock.calls.length).toBe(1);
+      jump(60); // the next instant is a new projection
+      core(c);
+      expect(solve.mock.calls.length).toBe(2);
+      c.holdRest(null);
+      core(c);
+      core(c);
+      expect(solve.mock.calls.length).toBe(4);
+    } finally {
+      c.holdRest(null);
+      solve.mockRestore();
+    }
+  });
 
   it("⭐⭐ reading the core changes nothing — not the stamp, not the stored value", () => {
     const c = hotDry();
