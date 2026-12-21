@@ -120,7 +120,7 @@ describe('StuffApi.ensureConstituent', () => {
   it('walks the extends chain first, then the row', async () => {
     const order: string[] = [];
     vi.spyOn(Template, 'findByPath').mockImplementation(async (p: string) =>
-      ({ path: p, extends: p === '/b/child' ? '/b/parent' : undefined }) as unknown as Template,
+      ({ path: p, extends: p === '/b/child' ? '/b/parent' : undefined, isAbstract: () => false }) as unknown as Template,
     );
     vi.spyOn(StuffApi, 'singleton').mockImplementation(async (p: string) => {
       order.push(p);
@@ -128,6 +128,21 @@ describe('StuffApi.ensureConstituent', () => {
     });
     await StuffApi.ensureConstituent('/b/child');
     expect(order).toEqual(['/b/parent', '/b/child']);
+  });
+
+  it('⭐ an ABSTRACT ancestor is walked through, never stood up (#299: the wort kind warned under every wash)', async () => {
+    const order: string[] = [];
+    vi.spyOn(Template, 'findByPath').mockImplementation(async (p: string) =>
+      ({ path: p, extends: p === '/b/child' ? '/b/kind' : undefined, isAbstract: () => p === '/b/kind' }) as unknown as Template,
+    );
+    vi.spyOn(StuffApi, 'singleton').mockImplementation(async (p: string) => {
+      order.push(p);
+      return makeStuffAtPath(() => new Holder(), p);
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await StuffApi.ensureConstituent('/b/child');
+    expect(order).toEqual(['/b/child']);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('⭐ a CLONE waits for a row already loading; a row loading does not (size and carrying W8)', async () => {

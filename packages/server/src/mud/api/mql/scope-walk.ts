@@ -72,7 +72,28 @@ function candidatesFromReach(
   pools: readonly ReachPool[],
   viewer: Stuff | null = giver,
 ): ScopeCandidate[] {
-  return PerceptionApi.reach(giver, { pools }).map((r) => candidateFor(r.stuff, viewer));
+  return PerceptionApi.reach(giver, { pools }).map((r) =>
+    r.pool === 'here' && r.stuff.isPlace() ? acrossCandidate(r.stuff, viewer) : candidateFor(r.stuff, viewer),
+  );
+}
+
+/**
+ * ⭐ **A place seen across a way answers by its own name** (#330) — the
+ * `here` pool's open ground beyond an exit (tracts D30: *only the place,
+ * never what stands in it*), and so never by its DETAILS either: they are
+ * features you see from inside it. A steamer's deck lying at the quay
+ * answered to its rail-side `river` and `water`, and `look river` /
+ * `analyze water` on the bank prompted between the river and the deck.
+ */
+function acrossCandidate(place: Stuff, viewer: Stuff | null): ScopeCandidate {
+  const c = candidateFor(place, viewer);
+  const details = (c.facets ?? []).filter((f) => f.via.detailPath !== undefined);
+  if (details.length === 0) return c;
+  const theirs = new Set(details.flatMap((f) => [...f.keywords, ...f.keywords.map((k) => GrammarApi.pluralize(place, k))]));
+  const out: ScopeCandidate = { stuff: place, keywords: c.keywords.filter((k) => !theirs.has(k)) };
+  const rest = (c.facets ?? []).filter((f) => f.via.detailPath === undefined);
+  if (rest.length > 0) out.facets = rest;
+  return out;
 }
 
 /**

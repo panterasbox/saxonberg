@@ -1117,6 +1117,10 @@ export class StuffApi {
       if (typeof row.extends === 'string' && row.extends.length > 0) {
         await this.ensureConstituent(row.extends, holderPath);
       }
+      // ⭐ A kind is inherited, never stood (#299): its members' chains walk
+      // through it, and standing it was refused `abstract-row` and warned on
+      // every first read of every member (the wort kind under each wash).
+      if (row.isAbstract()) return true;
       if (this.#indexes.byTemplatePath.exact(path).length > 0) return true;
       const raced = this.#pendingSingletons.get(path);
       if (raced !== undefined) {

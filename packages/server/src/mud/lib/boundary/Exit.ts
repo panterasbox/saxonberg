@@ -394,11 +394,26 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     const out = super.getKeywords(viewer);
     const dir = this.direction?.toLowerCase().trim();
     if (dir) {
+      // ⭐ A way into the water answers to its PHRASE (#330): its bare word is
+      // the water's. One-resolution made every keyword one tier, so on the
+      // bank `look river` tied the way `river` with the river itself and
+      // prompted. The gangway's rule (`BerthExit.getKeywords`): a word of the
+      // phrase still finds the way one tier down, where `swim river` and
+      // `go river` (ways only) have nothing else to choose.
+      if (this.isWayIntoWater()) {
+        const phrase = `way into the ${dir}`;
+        return out.includes(phrase) ? out : [...out.filter((k) => k !== dir), phrase];
+      }
       for (const w of [dir, ...NavigationApi.shortFormsOf(dir)]) {
         if (!out.includes(w)) out.push(w);
       }
     }
     return out;
+  }
+
+  /** A way whose media are water and whose name is no direction — *the way into the river*. */
+  private isWayIntoWater(): boolean {
+    return this.media.includes('water') && NavigationApi.normalizeDirection(this.direction) === undefined;
   }
 
   /** Yes — see {@link Stuff.isExit}. */
@@ -422,7 +437,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    */
   public override presentationPhrase(): NounPhrase {
     if (this.direction) {
-      if (this.media.includes('water') && NavigationApi.normalizeDirection(this.direction) === undefined) {
+      if (this.isWayIntoWater()) {
         return GrammarApi.properPhrase(`the way into the ${this.direction}`);
       }
       return GrammarApi.properPhrase(this.direction);

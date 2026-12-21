@@ -1,4 +1,5 @@
 import "../../../../test-bootstrap";
+import { GrammarApi } from '../../../api/grammar';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import Exit from '../Exit';
 import Door from '../../../platform/thing/Door';
@@ -405,13 +406,19 @@ describe('Exit.media', () => {
       expect(exit.allowsMode('walk')).toBe(false);
     });
 
-    it('a way named for the water it goes into is called the way into it; its word stays a keyword', async () => {
+    it('a way named for the water it goes into is called the way into it, and answers to that phrase (#330)', async () => {
       const river = makeStuff(() => new Exit({
         direction: 'river', source: locA, destination: locB,
         media: ['water', 'vertical'],
       }));
       expect(river.presentationPhrase().render()).toBe('the way into the river');
-      expect(river.getKeywords()).toContain('river');
+      // ⭐ The bare word is the water's: `look river` on the bank is the river,
+      // not a tie with the way. A word of the phrase still finds the way, one
+      // tier down (`swim river`, whose scope is ways only).
+      expect(river.getKeywords()).not.toContain('river');
+      expect(river.getKeywords()).toContain('way into the river');
+      const [score] = GrammarApi.scoreAll([river.getKeywords()], ['river']);
+      expect(score).toBe(GrammarApi.TIER_WORDS);
       // A direction stays its direction, water or not; a dry named way stays its word.
       const south = makeStuff(() => new Exit({ direction: 'south', source: locA, destination: locB, media: ['water'] }));
       expect(south.presentationPhrase().render()).toBe('south');
