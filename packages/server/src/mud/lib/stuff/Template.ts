@@ -1042,12 +1042,16 @@ export abstract class Template extends Document {
     ))];
   }
 
-  static async findDescendants(basePath: string): Promise<Template[]> {
+  static async findDescendants(
+    basePath: string,
+    opts: { limit?: number } = {}
+  ): Promise<Template[]> {
     const prefix = basePath.endsWith('/') ? basePath : basePath + '/';
     const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const docs = (await PersistApi.find(
       Template.collectionName,
-      { path: { $regex: `^${escaped}` } }
+      { path: { $regex: `^${escaped}` } },
+      opts.limit !== undefined ? { limit: opts.limit } : undefined
     )) as DomainDoc[];
     return Promise.all(docs.map((d) => Template._materialize(d)));
   }
