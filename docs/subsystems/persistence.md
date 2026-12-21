@@ -335,6 +335,10 @@ for the rule it enforces. `DomainHook.aroundSave` also calls
 authors `data.container` (runtime-only since 2026-10-15 —
 [spatial.md](./spatial.md)).
 
+The second is `UpdateEventsHook`, the box's ledger's writer gate: only the
+boot, the stop and the follower write `update_events` (see
+[live-ops.md § The ledger](./live-ops.md)).
+
 ⚠ **A consequence for the pack installer: its content writes cannot
 simply be parallelized.** The around-save hook validates the folder/leaf
 invariant by walking the row's ancestors, which reads rows an earlier

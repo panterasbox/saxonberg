@@ -64,6 +64,13 @@ reboots, each crash named, how each merge reached the world). The boot report is
 block after *world open*. A boot that is not preceded by a `stop` is a **crash**; every stop writes one, an
 unarmed one with `planned: false`, so a harness stop never reads as a crash.
 
+⭐ **Only those three write it** (#366). `UpdateEventsHook` (`platform/idea/hooks/`) sits on the collection's
+save and delete and admits a write made at the process edge (the boot row) or directly under a `boot`, `stop`
+or `update` root; a write from inside any other frame — a controller, a brain, a script, a pack's `src/` — or
+under another system's root is a `SecurityError`. It reads *where* the write was made because the writers are
+backend code with no module id, and `@CallSecurity` is inert on a `Document`. A save hook also refuses
+`saveMany` on the collection; a bulk `deleteMany` skips per-row hooks and is not covered.
+
 ## The reboot
 
 `reboot` is the shutdown procedure for **every** planned stop: the PM's, a deploy's, a service stop, a machine
