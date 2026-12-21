@@ -2060,6 +2060,17 @@ function tipRecipientForImpl(patron: Stuff): Stuff | null {
 const hasLedgerRows = new Set<string>();
 
 /**
+ * ⭐ Operating accounts whose opening advance was asked and REFUSED for a
+ * passing reason (the treasury short) — still owed (#337). The first ask
+ * comes at boot, before any member is active, so the perpetual has bought
+ * nothing and the treasury holds nothing; a sale's ledger row then closed
+ * the history-less window for good, and Dave's Bar ran its whole life on
+ * its till. A refused advance is asked again at the next touch until it
+ * lands or is final. Module state, like {@link hasLedgerRows}.
+ */
+const advanceOwed = new Set<string>();
+
+/**
  * The one resolution seam for a Business's operating account: custody is
  * the business's **authored** `banksAt` — where a business banks is a fact
  * about the business (a term of its arrangement), never a call-site
@@ -2099,13 +2110,24 @@ async function operatingAccountOfImpl(
   ) {
     hasLedgerRows.add(account);
   }
-  if (!hasLedgerRows.has(account)) {
+  if (!hasLedgerRows.has(account) || advanceOwed.has(account)) {
     const advanced = await ContractApi.openingAdvance(business.getAccountPath());
-    if (!advanced.ok && advanced.reason !== 'already-advanced' && advanced.reason !== 'no-facility') {
-      console.warn(
-        `EmploymentLogic: ${business.getTemplatePath()} opened with no advance — ` +
-          `${advanced.reason} ${advanced.detail}`,
-      );
+    if (!advanced.ok && advanced.reason === 'treasury-short') {
+      if (!advanceOwed.has(account)) {
+        console.warn(
+          `EmploymentLogic: ${business.getTemplatePath()} opened with no advance — ` +
+            `${advanced.reason} ${advanced.detail} (asked again at the next touch)`,
+        );
+      }
+      advanceOwed.add(account);
+    } else {
+      advanceOwed.delete(account);
+      if (!advanced.ok && advanced.reason !== 'already-advanced' && advanced.reason !== 'no-facility') {
+        console.warn(
+          `EmploymentLogic: ${business.getTemplatePath()} opened with no advance — ` +
+            `${advanced.reason} ${advanced.detail}`,
+        );
+      }
     }
   }
   return account;
