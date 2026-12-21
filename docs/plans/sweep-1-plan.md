@@ -15,9 +15,9 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 | 0 | housekeeping — close what !887 fixed | ✅ done |
 | 1 | crashes and blockers (#311 #303 #325 #314/#345/#363 #344 #313 #264 #265) | ✅ done (18 min) |
 | 2 | security (#366 #365) | ✅ done |
-| 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | running |
+| 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | ✅ done (24 min) |
 | 4 | keys (#247, the guest id) | ✅ done (with wave 2, 26 min) |
-| 5 | performance (#357 #326 jumps #180/#329 #297) | — |
+| 5 | performance (#357 #326 jumps #180/#329 #297 + #211's profile) | running |
 | 6 | the soak pool | — |
 | 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) | — |
 | 8 | tooling and gates | — |
@@ -27,6 +27,8 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 - **#366:** the box's ledger is gated by an around-save hook (`UpdateEventsHook`). It admits only the process edge and the `boot`, `stop` and `update` roots. Decided by the nearest pattern (DomainHook with `SystemRootOf`); a schema `writers:` gate would have been new substrate. `deleteMany` on the collection stays ungated (noted in live-ops.md).
 - **#365:** `illustrate --set` has a size cap of 500 rows, refused as `set-too-large`. Lens 1 chose it: a set is a family, so its natural floor is its size.
 - **Guest id:** a guest's identity is derived from its session principal (`/platform/agent/Avatar/guest-<id>`). Lens 1 chose it (a derivable world). ⚑ **For the owner:** a guest's second tab now joins the same guest, the way a player's second tab does, instead of making a new guest.
+- **Stale-reference boot:** the skip unit is the field or the item, never the whole record, and a skip happens only in restore mode. The missing row is read only after a failure, so a good restore pays nothing.
+- **#197:** players are saved first in the shutdown sweep (lens 3a). The play-bucket flush runs under its own `shutdown` root.
 - **#313 follow-up:** the hand is taken through the singleton door alone, because `lint:get-or-create` refuses a resident pre-check in front of it.
 
 ## Per-issue outcomes
@@ -60,3 +62,15 @@ Not estimated yet — waves 1–2 set the rate.
   - the guest id (6f569f2d7f, ed51cd27b0); `identity-mints` ceiling 2→1
 - **Already fixed on master:** #247, by 1f2aad3e66 (pinned by `access-token.agent.test.ts:334`). A leftover duck probe in `DiagnosticLogic` was removed; duck ceiling 425→424.
 - **Left open:** #365's three other deferred items.
+
+**Wave 3:**
+- **#197, fixed in part** (dc8e8e3e85):
+  - **Shutdown save:** each host is now written once (a warren's rooms were written several times). Players go in the first batch.
+  - **State-loss bug:** `flushPlay` was refused at every stop, so play buckets were lost on restart.
+  - **Timing:** each phase of the stop now logs its time. Capture already took only 1–5 s; the 37–73 s stop is spent elsewhere, and the next drive's log will show where.
+- **#211, not fixed:** left for wave 5's heap profile; the capture recipe is in wave 5's brief.
+- **#281, already fixed on master** by 251bde9302 (`dropUndeclaredIndexes`, with tests).
+- **Stale-reference boot, built at the three restore doors** (b5eb728498, ebe14b6083). The slate is now PARTLY BUILT; still unbuilt are diagnostics, the rest of the census and the pre-deploy check.
+- **#282, fixed** (ed9465a7c3). `DEPLOY_ENV` is written by materialize, and the tool never guesses production.
+- **Content-reset runbook** is in deployment.md (8d6b060870).
+- **Checks:** test:near 6727 passed (449 s); gates green.
