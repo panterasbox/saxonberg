@@ -309,6 +309,13 @@ None — no state of a body or person.
       within the authority their title and their seats give them, and never to get around a pen they do not hold, or to read
       what the law closes to them, whether or not the platform could stop them."*
 
+15. **Laws in the wiki card** (owner): `help law.<id>` and bare `help <id>` (e.g. `help access-act`) both open it; it shows the
+    title, then each provision's number and text in order, a repealed provision keeping its number marked *repealed*; no clause
+    details or *cited by* lists; realms' local laws do not get the button; a law has no public web page.
+16. **The import guard's refusal** (owner): *"<file> may not import mongodb: the game's own code reads the database, and reading
+    around it breaks Access Act 6.1."* (the import named as written; the same form for the server's internals and Node's
+    built-ins).
+
 ## Lens pass
 
 1. **Pedagogy.** Reading the code and rows a thing is made of is how a player learns the capability model; the inspection click
