@@ -624,6 +624,14 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // the air over it; only a body under the surface is immersed.
       const read = BiomeApi.mediumFor(self);
       if (read.immersed && !read.atSurface) return { medium: read.substance, immersed: true };
+      // ⭐ …except a body that breathes the water it is in (#357): a fish at
+      // the top of a pool still has its gills in it. Read as the air over
+      // the water, the mullet in the tidepool and the frog in the mere were
+      // in a crisis drain for days that never lowered a breath — ten
+      // thousand empty beats a game day, the soak worlds' slowest jumps.
+      if (read.immersed && this.getBreathableMedia().includes(read.substance)) {
+        return { medium: read.substance, immersed: true };
+      }
       const place = self.getContainer();
       if (read.atSurface && place !== null) {
         return { medium: await BiomeApi.resolveAtmosphereFor(place), immersed: false };
@@ -996,7 +1004,9 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // ⭐ Come up into the air (found by the drive): a drain tick that
       // lands between the arrival and the reassess is not a crisis — the
       // swimmer at the surface breathes. Reassess and say nothing.
-      if (drain.cause === 'medium' && surfaced.tag === 'water' && surfaced.immersed && surfaced.atSurface) {
+      // (A body that breathes the water is not saved by the air over it.)
+      if (drain.cause === 'medium' && surfaced.tag === 'water' && surfaced.immersed && surfaced.atSurface &&
+          !this.getBreathableMedia().includes(surfaced.substance)) {
         void this.reassess();
         return;
       }
