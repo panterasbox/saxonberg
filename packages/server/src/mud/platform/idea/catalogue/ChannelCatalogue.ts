@@ -43,7 +43,7 @@ import { SubjectApi, type SubjectAnswer } from '../../../api/subject';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import type Avatar from '../../../lib/character/Avatar';
 import type { MessageFrame } from '@saxonberg/types';
-import type { VetoResult } from '../../../lib/errors';
+import { Refusal, type VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
@@ -347,7 +347,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // name resolves per reader; a name is unchanged.
     const speakerName = Mml.actor(speaker, { form }).capitalized();
     // ⭐ Stamped through the one pipeline under the chat policy (forums D4).
-    const safeBody = Mml.fromMarkup((await WikiApi.stamp(body, CHAT_SPOILERS)).body);
+    const stamped = await WikiApi.stamp(body, CHAT_SPOILERS);
+    // A `[[…]]` naming two kinds asks which (G1): the line reaches nobody. The command's root words it.
+    if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+    const safeBody = Mml.fromMarkup(stamped.body);
     const selfBody = Mml.compose`[${channelName}] You: ${safeBody}`;
     const peerBody = Mml.compose`[${channelName}] ${speakerName}: ${safeBody}`;
 

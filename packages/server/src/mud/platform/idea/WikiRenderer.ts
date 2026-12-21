@@ -75,10 +75,12 @@ import {
   type RenderOptions,
   type RenderResult,
   type SpoilerLevel,
+  type ReferenceLookup,
   type StampAnswer,
-  type StampOptions,
+  type StampResolveOptions,
   type StampedRenderOptions,
 } from '../../lib/wiki/render';
+import { Reference } from '../../lib/wiki/Reference';
 
 /**
  * The `app_settings` keys the budget reads. Operator-tunable without a
@@ -225,15 +227,103 @@ export default class WikiRenderer extends Idea {
    * them after its own gates pass.
    */
   @CallSecurity(RenderCallers)
-  public async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
+  public async stamp(source: string, opts: StampResolveOptions): Promise<StampAnswer> {
     const dialect =
       opts.policy === 'rich'
         ? ({ longForm: true, tags: 'rich' } as const)
         : ({ tags: 'spoiler' } as const);
     const writer = opts.policy === 'spoiler' ? asStuff(ExecutionContextApi.getActor()) : null;
     const resolver = writer !== null ? Mml.perceiverMentionResolver(writer) : undefined;
-    const body = Mml.markdownToMml(source, resolver, dialect).toString();
-    return { ok: true, body, mentions: [], mass: null, hasLink: false };
+    const converted = Mml.markdownToMml(source, resolver, dialect).toString();
+    // ⭐ References (forums W2): `[[…]]` and a bare http(s) address in the
+    // TEXT become `<ref>` — the only way one exists in a stored body.
+    if (!converted.includes('[[') && !/https?:\/\//i.test(converted)) {
+      return { ok: true, body: converted, mentions: [], mass: null, hasLink: false };
+    }
+    const found = { web: false };
+    const walked = await this.stampReferences(Mml.parseTree(converted), opts.resolveReference, found);
+    if (!Array.isArray(walked)) return walked;
+    return { ok: true, body: Mml.serialize(walked), mentions: [], mass: null, hasLink: found.web };
+  }
+
+  /**
+   * Walk the text nodes of a converted body, stamping references. Code is
+   * opaque (an author writing about the syntax must be able to show it),
+   * and so is anything already stamped — a mention, a link, a ref.
+   * Returns the refusal when one `[[…]]` named more than one kind.
+   */
+  private async stampReferences(
+    nodes: readonly MmlNode[],
+    resolve: StampResolveOptions['resolveReference'],
+    found: { web: boolean },
+  ): Promise<MmlNode[] | StampAnswer> {
+    const out: MmlNode[] = [];
+    for (const node of nodes) {
+      if (node.kind === 'text') {
+        const pieces = await this.referenceText(node.text, resolve, found);
+        if (!Array.isArray(pieces)) return pieces;
+        out.push(...pieces);
+        continue;
+      }
+      if (OPAQUE_TO_REFERENCES.has(node.tag)) {
+        out.push(node);
+        continue;
+      }
+      const children = await this.stampReferences(node.children, resolve, found);
+      if (!Array.isArray(children)) return children;
+      out.push({ kind: 'tag', tag: node.tag, attrs: node.attrs, children });
+    }
+    return out;
+  }
+
+  /** One text run: each `[[…]]` resolved, each bare http(s) address a `web` ref. */
+  private async referenceText(
+    text: string,
+    resolve: StampResolveOptions['resolveReference'],
+    found: { web: boolean },
+  ): Promise<MmlNode[] | StampAnswer> {
+    const out: MmlNode[] = [];
+    let cursor = 0;
+    const plain = (to: number): void => {
+      if (to > cursor) out.push({ kind: 'text', text: text.slice(cursor, to) });
+    };
+    // `[^\]]` so an unclosed `[[` cannot run to the end of the body.
+    const RE = /\[\[([^\]]+)\]\]|https?:\/\/[^\s<>"']+/gi;
+    let m: RegExpExecArray | null;
+    while ((m = RE.exec(text)) !== null) {
+      if (m[1] !== undefined) {
+        const lookup: ReferenceLookup = resolve ? await resolve(m[1]) : { found: 'none' };
+        if (lookup.found === 'many') {
+          const title = m[1].split('|')[0]!.trim();
+          return {
+            ok: false,
+            reason: 'reference-ambiguous',
+            facts: {
+              title,
+              choices: lookup.choices.map((c) => c.words).join(', '),
+              writes: joinOr(lookup.choices.map((c) => c.write)),
+            },
+          };
+        }
+        if (lookup.found === 'one') {
+          plain(m.index);
+          out.push(lookup.ref.toNode());
+          cursor = m.index + m[0].length;
+        }
+        continue;
+      }
+      // A bare address: the sentence's own closing punctuation is not part of it.
+      const url = m[0].replace(/[.,;:!?)\]]+$/, '');
+      const ref = new Reference('web', url, url);
+      if (!ref.isOpenable()) continue;
+      plain(m.index);
+      out.push(ref.toNode());
+      found.web = true;
+      cursor = m.index + url.length;
+      RE.lastIndex = cursor;
+    }
+    plain(text.length);
+    return out;
   }
 
   /**
@@ -992,6 +1082,15 @@ function errorNode(detail: string): MmlNode {
 }
 
 /** A resolved internal link — clickable, runs `wiki <handle>`. */
+/** Tags whose text the reference stamp never rewrites: code, and what is already stamped. */
+const OPAQUE_TO_REFERENCES: ReadonlySet<string> = new Set(['code', 'pre', 'mention', 'link', 'ref']);
+
+/** `a or b`, `a, b or c` — the asking-which line's addresses. */
+function joinOr(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
+}
+
 function link(href: string, label: string): MmlNode {
   return {
     kind: 'tag',

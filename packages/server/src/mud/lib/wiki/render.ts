@@ -40,6 +40,7 @@
  * one careless inline tag unmasks a subtree.
  */
 
+import type { Reference } from './Reference';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import type { MmlNode } from '../../api/mml';
 import type { RenderBudget } from './RenderBudget';
@@ -241,12 +242,55 @@ export interface StampOptions {
 }
 
 /**
+ * What one `[[…]]` names, for the stamp (forums W2, ruling G1): one target,
+ * nothing (the text stays as typed), or more than one kind — the line is
+ * refused and the author asked which, as an ambiguous `@name` is.
+ */
+export type ReferenceLookup =
+  | { found: 'one'; ref: Reference }
+  | { found: 'none' }
+  | {
+      found: 'many';
+      /** Each candidate: its kind's words (`the law`) and the address that pins it (`[[law:votes-act]]`). */
+      choices: readonly { words: string; write: string }[];
+    };
+
+/**
+ * The stamp's options as the registry hands them to the renderer: the
+ * caller's, plus the reference resolver — injected, like `resolveLink`,
+ * so the renderer imports neither the forums nor the help catalogue.
+ */
+export interface StampResolveOptions extends StampOptions {
+  resolveReference?: (typed: string) => Promise<ReferenceLookup>;
+}
+
+/**
  * What a stamp produced: the MML to store, and what the surface that owns
  * the write does with it after its own gates pass. ⚠ A stamp never
  * notifies — `mentions` is who was named (identity paths), and the
  * surface tells them.
  */
-export interface StampAnswer {
+export type StampAnswer = StampDone | StampRefused;
+
+/**
+ * A stamp the writer must settle first: `[[…]]` named more than one kind
+ * (`reference-ambiguous`). Nothing is stored and nobody is told.
+ */
+export interface StampRefused {
+  ok: false;
+  reason: 'reference-ambiguous';
+  facts: {
+    /** The title as typed (`Votes Act`). */
+    title: string;
+    /** The kinds it named, worded: `the wiki page, the law`. */
+    choices: string;
+    /** The addresses that pin each: `[[wiki:Votes Act]] or [[law:votes-act]]`. */
+    writes: string;
+  };
+}
+
+/** A stamped body, ready to store. */
+export interface StampDone {
   ok: true;
   /** The stamped MML — the trust boundary: nothing typed becomes a stamp after this. */
   body: string;

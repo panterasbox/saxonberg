@@ -67,10 +67,15 @@ import type { TooltipDoc } from '@saxonberg/types';
 import {
   type RenderResult,
   type SpoilerLevel,
+  type ReferenceLookup,
   type StampAnswer,
   type StampOptions,
   type StampedRenderOptions,
 } from '../../../lib/wiki/render';
+import { Reference } from '../../../lib/wiki/Reference';
+import { HelpApi } from '../../../api/help';
+import { SubjectApi } from '../../../api/subject';
+import type Subject from '../../../lib/forum/Subject';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 
@@ -126,6 +131,45 @@ function installerAuthor(packId: string): string {
 
 /** The default namespace a bare `[[Oak]]` or `wiki oak` resolves in. */
 export const DEFAULT_NAMESPACE = 'main';
+
+/** The `[[kind:…]]` prefixes that pin a reference's kind (ruling G1). */
+const REFERENCE_PREFIXES: ReadonlySet<string> = new Set(['wiki', 'law', 'board', 'help']);
+
+/**
+ * A law's subject: directly under a legislature's floor, and not a bill's
+ * (the Govern screen's own rule, `isLawSubject` in the client).
+ */
+function isLawSubject(s: Subject): boolean {
+  const parent = s.getParentPath();
+  return parent.endsWith('/floor') && !/^bill-\d+$/.test(s.getLeaf());
+}
+
+/** A title folded for matching: case, a leading *the*, and punctuation ignored. */
+function foldTitle(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Does `word` name the subject — its last path part, or its title? */
+function namesSubject(word: string, s: Subject): boolean {
+  const folded = foldTitle(word);
+  return folded !== '' && (folded === foldTitle(s.getLeaf()) || folded === foldTitle(s.getTitle()));
+}
+
+/** A board's (or a law's) reference — it opens with `forum read <path>`. */
+function boardReference(s: Subject, label: string): Reference {
+  return new Reference(isLawSubject(s) ? 'law' : 'board', s.getPath(), label);
+}
+
+/** A help topic's reference, by what `help <word>` would open; null when no topic answers. */
+function helpReference(word: string, label: string | null): Reference | null {
+  const topic = HelpApi.resolveTopic(word);
+  return topic === null ? null : new Reference('help', topic.id, label ?? topic.title);
+}
 
 /** The namespace reusable markup fragments live in (S1). */
 export const SNIPPET_NAMESPACE = 'snippet';
@@ -460,12 +504,116 @@ export default class WikiRegistry extends WikiRegistryBase {
    * registry is where the stamp's resolvers are built (mentions from the
    * writer's acquaintances, references from each kind's catalogue — later
    * waves) and handed to the renderer, so the renderer imports neither
-   * forums nor the social layer. None yet: presentation, spoilers,
-   * escaping.
+   * forums nor the social layer. References are built here (W2); the
+   * caller's options never carry a resolver of their own.
    */
   @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
   public async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
-    return (await this.renderer()).stamp(source, opts);
+    const writer = this.actor();
+    let boards: Promise<Subject[]> | null = null;
+    // The public boards the writer reads, read once per stamp and only if a `[[…]]` asks.
+    const publicBoards = (): Promise<Subject[]> => (boards ??= this.publicBoardsFor(writer));
+    return (await this.renderer()).stamp(source, {
+      policy: opts.policy,
+      resolveReference: (typed) => this.lookupReference(typed, publicBoards),
+    });
+  }
+
+  /**
+   * ⭐ What one `[[…]]` names (ruling G1). `[[title]]` matches across wiki
+   * pages, laws, boards and help topics; a prefix pins the kind
+   * (`[[law:votes-act]]`, `[[board:tavern-talk]]`, `[[help:chat]]`,
+   * `[[wiki:Votes Act]]`); a path works (`[[/forum/tavern-talk]]`,
+   * `[[/wiki/guide/x]]`); `[[target|label]]` words it. One title matching
+   * two kinds asks which.
+   *
+   * ⭐ A law IS its subject here, as on the Govern screen: the open verb a
+   * law has is `forum read <its subject>` — no command shows a law's text.
+   *
+   * ⭐ Privacy: a board or a law resolves only when the writer may read it
+   * AND everyone may — a stamped body goes to readers the writer does not
+   * choose, and its `to` would otherwise name a private subject's path.
+   * Wiki pages and help topics are public by construction.
+   *
+   * The label is what the author wrote, unless they wrote an address (a
+   * prefix or a path) — then the target's own title.
+   */
+  private async lookupReference(
+    typed: string,
+    publicBoards: () => Promise<Subject[]>,
+  ): Promise<ReferenceLookup> {
+    const bar = typed.indexOf('|');
+    const target = (bar === -1 ? typed : typed.slice(0, bar)).trim();
+    const written = bar === -1 ? '' : typed.slice(bar + 1).trim();
+    if (!target) return { found: 'none' };
+    const one = (ref: Reference | null): ReferenceLookup =>
+      ref === null ? { found: 'none' } : { found: 'one', ref };
+
+    if (target.startsWith('/')) {
+      if (target.startsWith('/wiki/')) return one(await this.wikiReference(target, written || null));
+      const subject = (await publicBoards()).find((b) => b.getPath() === target) ?? null;
+      return one(subject === null ? null : boardReference(subject, written || subject.getTitle()));
+    }
+
+    const colon = target.indexOf(':');
+    const prefix = colon > 0 ? target.slice(0, colon).trim().toLowerCase() : '';
+    if (REFERENCE_PREFIXES.has(prefix)) {
+      const rest = target.slice(colon + 1).trim();
+      if (!rest) return { found: 'none' };
+      switch (prefix) {
+        case 'wiki':
+          return one(await this.wikiReference(rest, written || null));
+        case 'help':
+          return one(helpReference(rest, written || null));
+        case 'law':
+        case 'board': {
+          const want = prefix === 'law';
+          const hits = (await publicBoards()).filter((b) => isLawSubject(b) === want && namesSubject(rest, b));
+          return one(hits.length === 1 ? boardReference(hits[0]!, written || hits[0]!.getTitle()) : null);
+        }
+      }
+    }
+
+    // A bare title: every kind, the author's words as the label.
+    const label = written || target;
+    const candidates: { ref: Reference; words: string; write: string }[] = [];
+    const wiki = await this.wikiReference(target, label);
+    if (wiki !== null) candidates.push({ ref: wiki, words: 'the wiki page', write: `[[wiki:${target}]]` });
+    const subjects = (await publicBoards()).filter((b) => namesSubject(target, b));
+    for (const want of [true, false]) {
+      const hits = subjects.filter((b) => isLawSubject(b) === want);
+      // Two of one kind under one title is no single target: left as typed.
+      if (hits.length !== 1) continue;
+      const subject = hits[0]!;
+      candidates.push({
+        ref: boardReference(subject, label),
+        words: want ? 'the law' : 'the board',
+        write: `[[${want ? 'law' : 'board'}:${subject.getLeaf()}]]`,
+      });
+    }
+    const help = helpReference(target, label);
+    if (help !== null) candidates.push({ ref: help, words: 'the help topic', write: `[[help:${target}]]` });
+    if (candidates.length === 0) return { found: 'none' };
+    if (candidates.length === 1) return { found: 'one', ref: candidates[0]!.ref };
+    return { found: 'many', choices: candidates.map(({ words, write }) => ({ words, write })) };
+  }
+
+  /** A live wiki page by name, handle or path, as a reference; null when none. */
+  private async wikiReference(ref: string, label: string | null): Promise<Reference | null> {
+    const hit = await this.resolve(ref);
+    return hit === null ? null : new Reference('wiki', hit.page.getHandle(), label ?? hit.page.getTitle());
+  }
+
+  /** The subjects with a board that `writer` reads and everyone reads (see {@link lookupReference}). */
+  private async publicBoardsFor(writer: Stuff | null): Promise<Subject[]> {
+    if (writer === null) return [];
+    const out: Subject[] = [];
+    for (const s of await SubjectApi.readableBy(writer)) {
+      if (s.boardOrganizer() === null) continue;
+      if ((await SubjectApi.readersWord(s.getPath())) !== 'public') continue;
+      out.push(s);
+    }
+    return out;
   }
 
   /** A stamped body rendered for its reader (forums D4). */

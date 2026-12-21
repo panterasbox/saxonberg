@@ -548,6 +548,20 @@ a `<spoiler level>` over the reader's ceiling is deleted before it
 serializes — the live projection renders for each viewer by name, the
 `forum` verb for the acting reader (`ForumsApi.renderBody`).
 
+⭐ **References only open** (forums W2). The stamp turns `[[…]]` and a
+bare `http(s)` address in the text into `<ref kind to>label</ref>` — on a
+post, a subject's chat line and a dm alike. `[[title]]` matches across
+wiki pages, laws, boards and help topics; `[[wiki:…]]`, `[[law:…]]`,
+`[[board:…]]`, `[[help:…]]` pin the kind; a path works; `[[x|label]]`
+words it. One title naming two kinds refuses the line with
+`reference-ambiguous` (*Which Votes Act? the wiki page, the law. Write
+[[wiki:Votes Act]] or [[law:votes-act]].*). A law IS its subject (as on
+the Govern screen) — no command shows a law's text. A board or a law
+resolves only when everyone may read it, so a stored `to` never names a
+private subject. The client opens a ref with a fixed read-only verb from
+its own table (`wiki`, `help`, `forum read`); `web` opens a new tab and
+shows `label (domain)`; no `ref` reaches `commandForLink`.
+
 (markdown → `Mml.markdownToMml` server-side →
 stored MML → `MmlRenderer` displays). `ForumControllerBase.resolveBody`
 reaches one body field three ways:

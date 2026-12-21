@@ -61,6 +61,10 @@ export const KNOWN_TAGS: ReadonlySet<string> = new Set([
   'chan',
   'mention',
   'link',
+  // A reference that only OPENS (forums N2): `<ref kind to>label</ref>`.
+  // Not `link` — a link carries the command its click runs; a ref carries
+  // a target, and the client picks the read-only open verb by `kind`.
+  'ref',
   'color',
   'detail',
   'sense',

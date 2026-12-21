@@ -184,6 +184,48 @@ function commandForLink(href: string): string | null {
 }
 
 /**
+ * ⭐ **The open table** (forums D6): a `<ref kind to>` opens its target with
+ * a FIXED read-only verb chosen here, by kind — the author chose only the
+ * target, which the server stamped. No `ref` ever reaches `commandForLink`,
+ * so no reference can run a command its author wrote. A law opens as the
+ * Govern screen opens one: its subject's board. A kind not in this table
+ * renders as inert text. `web` is not here: it opens a tab, never a command.
+ */
+const REF_OPENERS: Readonly<Record<string, (to: string) => string>> = {
+  wiki: (to) => `wiki ${to}`,
+  help: (to) => `help ${to}`,
+  board: (to) => `forum read ${to}`,
+  law: (to) => `forum read ${to}`,
+};
+
+/**
+ * A target the open verb may carry: one word of names, paths and handles.
+ * The wiki's `all` policy lets an author TYPE a `<ref>`, so the client
+ * re-checks what the server would have stamped — no space, no quote, no
+ * second command smuggled into the line.
+ */
+const REF_TARGET = /^[A-Za-z0-9_./:-]+$/;
+
+/** The command a reference's click sends, or `null` (inert): an unknown kind, or a target that is not one word. */
+export function commandForRef(kind: string, to: string): string | null {
+  const open = REF_OPENERS[kind];
+  if (open === undefined || !REF_TARGET.test(to)) return null;
+  return open(to);
+}
+
+/** A `web` reference's address and domain — `http:`/`https:` only, re-checked here; else `null`. */
+export function webTarget(to: string): { href: string; domain: string } | null {
+  try {
+    const url = new URL(to);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return { href: url.href, domain: url.hostname.replace(/^www\./, '') };
+  } catch {
+    // @quiet not silent: a target that is not a URL renders inert
+    return null;
+  }
+}
+
+/**
  * The visible-text content of a tag node (recursive). Used as the
  * click-routing label fallback when no canonical attribute is
  * available (e.g., `<item>sword</item>` with no `stuff-id`).
@@ -331,6 +373,15 @@ const ColorSpan = styled.span<{ $tint?: string }>`
  * doesn't do anything yet" without misleading the reader into
  * clicking.
  */
+const WebLink = styled.a`
+  color: ${tokens.color.accentHover};
+  text-decoration: underline;
+`;
+
+const WebDomain = styled.span`
+  color: ${tokens.color.fgMuted};
+`;
+
 const InertLinkSpan = styled.span`
   color: ${tokens.color.fgMuted};
   font-style: italic;
@@ -686,6 +737,42 @@ function renderNode(
           {children}
         </React.Fragment>
       );
+    case 'ref': {
+      const to = node.attrs.to ?? '';
+      if (node.attrs.kind === 'web') {
+        const web = webTarget(to);
+        if (web === null) return <InertLinkSpan key={key}>{children}</InertLinkSpan>;
+        // Shown with its domain, opened in a new tab that cannot reach back.
+        return (
+          <React.Fragment key={key}>
+            <WebLink href={web.href} target="_blank" rel="noopener noreferrer nofollow">
+              {children}
+            </WebLink>{' '}
+            <WebDomain>({web.domain})</WebDomain>
+          </React.Fragment>
+        );
+      }
+      const cmd = commandForRef(node.attrs.kind ?? '', to);
+      if (cmd === null) return <InertLinkSpan key={key}>{children}</InertLinkSpan>;
+      return (
+        <Tip key={key} tip={termTip(cmd) ?? commandDoc(cmd)}>
+          <ClickableSpan
+            data-ref-kind={node.attrs.kind}
+            $grammar={ctx.inDoc ? 'term' : undefined}
+            onClick={(e) => handleAffordanceClick(e, cmd, ctx.onCommandClick)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              copyCommand(cmd);
+            }}
+            onMouseEnter={() => ctx.onCommandPreview(cmd)}
+            onMouseLeave={() => ctx.onCommandPreview(null)}
+            {...linkKeys(cmd, ctx.onCommandClick)}
+          >
+            {children}
+          </ClickableSpan>
+        </Tip>
+      );
+    }
     case 'link': {
       const href = node.attrs.href ?? '';
       const cmd = commandForLink(href);

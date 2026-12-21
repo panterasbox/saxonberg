@@ -394,3 +394,51 @@ describe("⭐ a wiki article's picture renders (species walk station 15)", () =>
     expect(container.querySelector("img")).toBeNull();
   });
 });
+
+describe("MmlRenderer — references only open (forums D6)", () => {
+  it("a wiki ref sends the fixed open verb for its target", () => {
+    const { onCommandClick } = renderRenderer('see <ref kind="wiki" to="main:votes-act">Votes Act</ref>');
+    fireEvent.click(screen.getByText("Votes Act"));
+    expect(onCommandClick).toHaveBeenCalledWith("wiki main:votes-act");
+  });
+
+  it("a law and a board open their subject's board; help opens help", () => {
+    const { onCommandClick } = renderRenderer(
+      '<ref kind="law" to="/compact/legislature/floor/votes-act">Votes Act</ref> ' +
+        '<ref kind="board" to="/forum/tavern-talk">Tavern</ref> <ref kind="help" to="command.chat">chat</ref>',
+    );
+    fireEvent.click(screen.getByText("Votes Act"));
+    fireEvent.click(screen.getByText("Tavern"));
+    fireEvent.click(screen.getByText("chat"));
+    expect(onCommandClick.mock.calls.map((c) => c[0])).toEqual([
+      "forum read /compact/legislature/floor/votes-act",
+      "forum read /forum/tavern-talk",
+      "help command.chat",
+    ]);
+  });
+
+  it("a target that is not one word, or an unknown kind, is inert — nothing a click could smuggle", () => {
+    const { onCommandClick } = renderRenderer(
+      '<ref kind="wiki" to="x; give all to bo">evil</ref> <ref kind="mudcmd" to="look">odd</ref>',
+    );
+    fireEvent.click(screen.getByText("evil"));
+    fireEvent.click(screen.getByText("odd"));
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("a web ref is an anchor to a new tab, shown with its domain, and sends no command", () => {
+    const { onCommandClick } = renderRenderer('source <ref kind="web" to="https://www.example.com/a">https://www.example.com/a</ref>');
+    const a = screen.getByText("https://www.example.com/a").closest("a")!;
+    expect(a.getAttribute("href")).toBe("https://www.example.com/a");
+    expect(a.getAttribute("target")).toBe("_blank");
+    expect(a.getAttribute("rel")).toContain("noopener");
+    expect(screen.getByText("(example.com)")).toBeDefined();
+    fireEvent.click(a);
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("a web ref with any other scheme is inert", () => {
+    renderRenderer('<ref kind="web" to="javascript:alert(1)">click</ref>');
+    expect(screen.getByText("click").closest("a")).toBeNull();
+  });
+});

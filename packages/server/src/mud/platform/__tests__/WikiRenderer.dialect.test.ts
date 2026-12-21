@@ -30,7 +30,15 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import type { LinkTarget, RenderOptions } from '../../lib/wiki/render';
+import type {
+  LinkTarget,
+  ReferenceLookup,
+  RenderOptions,
+  StampDone,
+  StampResolveOptions,
+} from '../../lib/wiki/render';
+import { Reference } from '../../lib/wiki/Reference';
+import { Mml } from '../../api/mml';
 
 class Principal extends Idea {}
 
@@ -167,7 +175,7 @@ describe('the stored source is the author’s own text', () => {
 
 describe('⭐ the stamped faces (forums D4): stamp at write, renderStamped at read', () => {
   it('rich stamps the article dialect and the presentation set — no affordance, no claim', async () => {
-    const { body } = await raw().stamp(
+    const { body } = await stampOk(
       '# Notes\n\n<strong>x</strong> <mention who="/a">@a</mention> <link href="mudcmd:look">l</link> [go](mudcmd:give%20all)',
       { policy: 'rich' },
     );
@@ -179,7 +187,7 @@ describe('⭐ the stamped faces (forums D4): stamp at write, renderStamped at re
   });
 
   it('spoiler stamps the chat dialect: <spoiler> alone survives', async () => {
-    const { body } = await raw().stamp('# no <spoiler>s</spoiler> <strong>b</strong>', { policy: 'spoiler' });
+    const { body } = await stampOk('# no <spoiler>s</spoiler> <strong>b</strong>', { policy: 'spoiler' });
     expect(body).toContain('<spoiler>s</spoiler>');
     expect(body).toContain('&lt;strong&gt;');
     expect(body).not.toContain('<h1');
@@ -202,5 +210,81 @@ describe('⭐ the stamped faces (forums D4): stamp at write, renderStamped at re
     const out = await raw().renderStamped('<composition of="/x"/>', { policy: 'rich', reader });
     expect(out.body).toBe('<composition of="/x"></composition>');
     expect(out.diagnostics).toEqual([]);
+  });
+});
+
+/** A stamp that must succeed. */
+async function stampOk(source: string, opts: StampResolveOptions): Promise<StampDone> {
+  const answer = await raw().stamp(source, opts);
+  if (!answer.ok) throw new Error(`refused: ${answer.reason}`);
+  return answer;
+}
+
+describe('⭐ references (forums W2): stamped at write, and they only open', () => {
+  const votes: ReferenceLookup = { found: 'one', ref: new Reference('law', '/compact/legislature/floor/votes-act', 'Votes Act') };
+  const lookups = (map: Record<string, ReferenceLookup>) => async (typed: string): Promise<ReferenceLookup> =>
+    map[typed] ?? { found: 'none' };
+
+  it('a resolved [[…]] becomes <ref kind to>label</ref>; an unresolved one stays as typed', async () => {
+    const { body, hasLink } = await stampOk('agreed — see [[Votes Act]] and [[Nowhere]]', {
+      policy: 'spoiler',
+      resolveReference: lookups({ 'Votes Act': votes }),
+    });
+    expect(body).toBe(
+      'agreed — see <ref kind="law" to="/compact/legislature/floor/votes-act">Votes Act</ref> and [[Nowhere]]',
+    );
+    expect(hasLink).toBe(false);
+    // The terminal reads the label.
+    expect(Mml.flatten(body)).toBe('agreed — see Votes Act and [[Nowhere]]');
+  });
+
+  it('a bare http(s) address is a web ref, its trailing punctuation left out, and hasLink is set', async () => {
+    const { body, hasLink } = await stampOk('source https://example.com/a?b=1&c=2.', { policy: 'rich' });
+    expect(body).toContain(
+      'source <ref kind="web" to="https://example.com/a?b=1&amp;c=2">https://example.com/a?b=1&amp;c=2</ref>.',
+    );
+    expect(hasLink).toBe(true);
+    expect(Mml.flatten(body)).toBe('source https://example.com/a?b=1&c=2 (example.com).');
+  });
+
+  it('a non-web scheme is never a reference', async () => {
+    const { body, hasLink } = await stampOk('javascript:alert(1) ftp://x.org', { policy: 'spoiler' });
+    expect(body).not.toContain('<ref');
+    expect(hasLink).toBe(false);
+  });
+
+  it('code is opaque: an author can show the syntax', async () => {
+    const { body } = await stampOk('`[[Votes Act]]` and `https://example.com`', {
+      policy: 'spoiler',
+      resolveReference: lookups({ 'Votes Act': votes }),
+    });
+    expect(body).not.toContain('<ref');
+  });
+
+  it('a typed <ref> or <link> is text under both stamped policies (drive 9)', async () => {
+    for (const policy of ['spoiler', 'rich'] as const) {
+      const { body } = await stampOk('<ref kind="web" to="javascript:x">a</ref> <link href="mudcmd:give all">b</link>', { policy });
+      expect(body).not.toMatch(/<ref|<link/);
+      expect(body).toContain('&lt;ref');
+      expect(body).toContain('&lt;link');
+    }
+  });
+
+  it('a title naming two kinds refuses the line with the asking-which facts', async () => {
+    const answer = await raw().stamp('see [[Votes Act]]', {
+      policy: 'spoiler',
+      resolveReference: async () => ({
+        found: 'many',
+        choices: [
+          { words: 'the wiki page', write: '[[wiki:Votes Act]]' },
+          { words: 'the law', write: '[[law:votes-act]]' },
+        ],
+      }),
+    });
+    expect(answer).toEqual({
+      ok: false,
+      reason: 'reference-ambiguous',
+      facts: { title: 'Votes Act', choices: 'the wiki page, the law', writes: '[[wiki:Votes Act]] or [[law:votes-act]]' },
+    });
   });
 });

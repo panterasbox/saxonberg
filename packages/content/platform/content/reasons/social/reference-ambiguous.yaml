@@ -1,0 +1,9 @@
+# A `[[title]]` in a post, a chat line or a dm that names more than one kind
+# — a wiki page and a law, say (forums ruling G1). The line is not sent; the
+# author pins the kind with a prefix. Mirrors the ambiguous `@name` line.
+topic: shell.error
+facts:
+  title: text
+  choices: text
+  writes: text
+says: "Which {{ title }}? {{ choices }}. Write {{ writes }}."

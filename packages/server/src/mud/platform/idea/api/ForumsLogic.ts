@@ -53,7 +53,10 @@ const ForumsActorCallers = SecurityPolicies.AnyOf(
  * a `<spoiler level>` over the reader's ceiling is deleted.
  */
 async function stampPost(source: string): Promise<string> {
-  return (await WikiApi.stamp(source, { policy: 'rich' })).body;
+  const stamped = await WikiApi.stamp(source, { policy: 'rich' });
+  // A `[[…]]` naming two kinds asks which (G1): nothing is written. Thrown; the controller words it.
+  if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+  return stamped.body;
 }
 
 /**

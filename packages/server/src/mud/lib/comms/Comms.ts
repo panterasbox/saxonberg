@@ -23,6 +23,7 @@
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
+import { Refusal } from "../errors";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
 import { WikiApi } from "../../api/wiki";
@@ -319,7 +320,10 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         if (refused) throw refused;
       }
 
-      const parsed = Mml.fromMarkup((await WikiApi.stamp(text, CHAT_SPOILERS)).body);
+      const stamped = await WikiApi.stamp(text, CHAT_SPOILERS);
+      // A `[[…]]` naming two kinds asks which (G1): nothing is sent. Thrown; the command's root words it.
+      if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+      const parsed = Mml.fromMarkup(stamped.body);
       const isMulti = targets.length > 1;
       const channelMeta = opts?.channelId ? { channelId: opts.channelId } : {};
       const recipientRefs = targets.map((t) => MessageApi.refOf(t));
