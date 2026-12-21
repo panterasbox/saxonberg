@@ -182,7 +182,7 @@ export interface Charged {
    */
   onSlotReleased(host: Stuff & Slotted, slotName: string): void;
   /** Release every sustained effect this host holds up on `host`, and stop drawing. */
-  releaseHeld(host: Stuff): void;
+  releaseSustainedOn(host: Stuff): void;
 
   // The charge face (F3) — forwards into MagicLogic.
   /** Receive charge from `actor`'s reserve into this shell. */
@@ -347,7 +347,7 @@ export function ChargedMixin<TBase extends MixinConstructor>(Base: TBase) {
           const after = reserved.getReserve(Charge.RESERVE_KEY);
           if (this.drawActive && (after?.current.rawValue() ?? 0) <= 0) {
             const wearer = (this as unknown as Slottable).getOccupiedHost?.() ?? null;
-            if (wearer) this.releaseHeld(wearer as unknown as Stuff);
+            if (wearer) this.releaseSustainedOn(wearer as unknown as Stuff);
             else this.drawActive = false;
           }
         }
@@ -401,10 +401,10 @@ export function ChargedMixin<TBase extends MixinConstructor>(Base: TBase) {
         .occupiedSlots()
         .get(host);
       if (stillOn && stillOn.length > 0) return;
-      this.releaseHeld(host as unknown as Stuff);
+      this.releaseSustainedOn(host as unknown as Stuff);
     }
 
-    public releaseHeld(host: Stuff): void {
+    public releaseSustainedOn(host: Stuff): void {
       const me = EffectContexts.durableIdOf(this as unknown as Stuff);
       if (MixinApi.isVitals(host)) {
         for (const c of [...host.getConditions()]) {
