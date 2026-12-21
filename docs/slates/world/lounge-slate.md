@@ -485,6 +485,11 @@ occupied means you wait; a paused body never holds a stall. **Basins** for washi
 waste goes to **an arcane reclaimer in the cellar**, unmade on the cellar's mana — the lounge has no river
 ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c).
 
+⚠ **An idea, parked (the owner, 2026-12-21):** the restroom trip as a gentle reshuffle — the way back up arriving through
+the lounge's seating, so a busy lounge circulates its long sitters. *"I'll do this later if I do it at all. we might need
+to rethink some of that load balancing logic but that's not part of bathrooms."* Belongs with any rethink of the warren's
+seating ([location.md](../../subsystems/location.md) § the lounge warren).
+
 ## Cleanup, and what the cushions keep (2026-12-12)
 
 - **What can be left in the lounge** — little: people log out with what they wear and carry; what they drop first is on
