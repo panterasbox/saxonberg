@@ -320,6 +320,31 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     const mara = StuffApi.findByTemplatePath(MARA) as unknown as { getContainer(): Stuff | null };
     expect(mara.getContainer()?.stuffId).toBe(world.rooms.get(CELLAR)!.stuffId);
   });
+
+  it('⚠ a stop still standing up is waited for — its cast brings her, and no second of her is fetched beside it (#313)', async () => {
+    const world = seed({ out: true });
+    round(world, [{ hours: [8, 12], station: CELLAR }]);
+    const real = StuffApi.singleton.bind(StuffApi);
+    let fetched = 0;
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) => {
+      if (path === CELLAR) {
+        // The cellar is registered but still establishing: its `cast:`
+        // line stands her up before the singleton door hands it out.
+        await Promise.resolve();
+        if (!StuffApi.findByTemplatePath(MARA)) makeStuffAtPath(() => new Worker(), MARA);
+        return world.rooms.get(CELLAR);
+      }
+      if (path !== MARA) return real(path);
+      fetched += 1;
+      return makeStuffAtPath(() => new Worker(), MARA) as unknown as Stuff;
+    }) as never);
+    atClock(2, 9);
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(fetched).toBe(0);
+    const mara = StuffApi.findByTemplatePath(MARA) as unknown as { getContainer(): Stuff | null };
+    expect(mara.getContainer()?.stuffId).toBe(world.rooms.get(CELLAR)!.stuffId);
+  });
 });
 
 describe('cover, on demand', () => {

@@ -2842,7 +2842,13 @@ export class EmploymentLogic extends ApiLogic {
         const due = slots.find((a) => roster.evaluate(a, clock) === 'on-shift');
         if (due?.station && StuffApi.findByTemplatePath(due.station) && !this.fetching.has(roundKey)) {
           this.fetching.add(roundKey);
-          void StuffApi.singleton<Stuff>(assignment.assignee)
+          const station = due.station;
+          // ⚠ The station may still be standing up — staging its `cast:`,
+          // which may be this very hand. Wait for it to be established (the
+          // singleton door), then fetch only if it did not bring him: a
+          // fetch beside its cast line stood a SECOND of him (#313).
+          void StuffApi.singleton<Stuff>(station)
+            .then(() => StuffApi.findByTemplatePath(assignment.assignee) ?? StuffApi.singleton<Stuff>(assignment.assignee))
             .then(() => this.tickBusiness(business, date, nowRaw))
             .catch((err) => console.warn(`EmploymentLogic: could not fetch ${assignment.assignee} to ${due.station}:`, err))
             .finally(() => this.fetching.delete(roundKey));
