@@ -302,6 +302,11 @@ the only difference is "it can refuse", that is not a new verb. *Evidence:*
 four synonyms for `move` were proposed and withdrawn in one review.
 
 ### P13. Does the concept belong on the mixin whose doc says what it is?
+⭐ **`Avatar` is the last place to look, never the first** (paths !905, owner: *"getHomePath is also something
+that only applies to authors"*). Every player composes the shell mixins, so a member that only players have still has
+a concept: authoring, home and workspace go on `AuthorMixin`/`WorkspaceMixin`; what only a connection can mean goes on
+`HasInteractive`; a state of the body or the person goes on `Character`/`Creature`. *"Only players have it"* says who
+carries it, not what it is.
 Read the host mixin's header sentence. If the new members aren't about that
 sentence, they go elsewhere. A census split (`lint:mixin-clusters`) is
 evidence of two concepts in one mixin, not a ceiling to raise. *Evidence:*
@@ -493,6 +498,11 @@ valid when written. *Evidence:* floor !857, the `/finalize` audit. Once a body w
 their home, a home-made body could seat itself into the Speaker's office, send forged lines to the stream's crawl and
 fire the world-wide office event; and a bill's `amends`, read from the author's editable draft, leaked any private
 document through the diff and could record an enactment that never landed.
+⭐ **Fence every door that can REPLACE the record, not only the doors that create or delete it** (paths !905, the
+`/finalize` audit). The kept transport fenced filing and deleting to each kind's keeper, and a plain `save` over the
+same path still replaced a kept hire, bill or local law, because the save checked only the kind it was writing. A
+court document anyone could save let an accused file their own case into it. List the write doors: create, save,
+overwrite, move, delete.
 
 ### P30. Is anything meant for one connection sent to the body instead?
 
@@ -524,6 +534,14 @@ memory** — login sessions, timers, caches, queues, registries filled at boot �
 survives and how a person meets the loss. *Evidence:* live ops !904 — the whole reboot procedure was
 built, driven 21/21, and only the browser walk found that a reboot signed every player out:
 `express-session` kept sessions in memory, and the wire drive's sessions logged in again by themselves.
+
+### P33. Is a private record written private?
+
+Readers are set in the **same write** that creates the record, never in a second step after it. In between, the record
+inherits its folder's readers, which may be public, and if the second step throws it stays readable for good.
+*Evidence:* paths !905, the `/finalize` audit. Court cases, hires and members-only gigs were filed and then made
+private, so each one was readable by anyone for a moment, accused or applicant name included. The kept transport now
+takes the readers and sets them inside the folder's write turn.
 
 ## B — build
 

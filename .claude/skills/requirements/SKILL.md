@@ -384,6 +384,10 @@ player, which is exactly the gap the drives kept finding.
   This doc says *what* and *why*; the plan says *how*.
 - **Use antipatterns as a sieve.** Check `docs/antipatterns.md` and
   project-memory feedback rules as choices surface.
+- **No legacy cleanup in an unreleased app.** A goal that exists only to tidy data older code wrote (drop old
+  collections, migrate rows, keep a list of retired names) is a legacy shim: pre-alpha, the deploy reset does it.
+  Write it as a non-goal. (Paths !905: requirements asked for retired stores to be dropped at boot; the owner
+  deleted the list in review.)
 - **Capture decisions, not options.** Alternatives belong in the
   slate, or in the reasoning only when load-bearing.
 - **Phase gates are user checkpoints.** A build brief authorizes the
