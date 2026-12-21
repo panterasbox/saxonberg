@@ -12,7 +12,7 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 
 | wave | subject | status |
 |---|---|---|
-| 0 | housekeeping — close what !887 fixed | running |
+| 0 | housekeeping — close what !887 fixed | ✅ done |
 | 1 | crashes and blockers (#311 #303 #325 #314/#345/#363 #344 #313 #264 #265) | running |
 | 2 | security (#366 #365) | — |
 | 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | — |
@@ -25,6 +25,11 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 ## Decisions
 
 ## Per-issue outcomes
+
+**Wave 0:** each fix was confirmed in code on 642e08c8c9 and noted on its issue.
+- **Closed** with the fix's commit: #270, #271, #272, #273, #274, #275, #276, #277, #278, #279, #193, #312. #209 was already closed; a note now confirms the fix (`BankingLogic.ts:3026`).
+- **#191 left open:** five of its seven items are fixed and one is moot. The last item, whether an implant that isn't seated shows the line, has no home in any slate or doc.
+- **#300 and #305 are not moot.** #300's places still ship in `test-fixtures`; its two bugs are in the test itself (a light-dependent name check, and an implant the avatar doesn't start with). #305 is in launch-world content. Both move to wave 6.
 
 ## Time to merge (updated 2026-12-21)
 Not estimated yet — waves 1–2 set the rate.
