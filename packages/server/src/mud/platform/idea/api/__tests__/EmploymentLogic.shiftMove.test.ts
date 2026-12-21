@@ -304,6 +304,9 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     let fetched = 0;
     vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) => {
       if (path !== MARA) return real(path);
+      // The singleton door hands out the resident one; only a miss mints.
+      const resident = StuffApi.findByTemplatePath(MARA);
+      if (resident) return resident;
       fetched += 1;
       return makeStuffAtPath(() => new Worker(), MARA) as unknown as Stuff;
     }) as never);
@@ -335,6 +338,9 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
         return world.rooms.get(CELLAR);
       }
       if (path !== MARA) return real(path);
+      // The singleton door hands out the resident one; only a miss mints.
+      const resident = StuffApi.findByTemplatePath(MARA);
+      if (resident) return resident;
       fetched += 1;
       return makeStuffAtPath(() => new Worker(), MARA) as unknown as Stuff;
     }) as never);

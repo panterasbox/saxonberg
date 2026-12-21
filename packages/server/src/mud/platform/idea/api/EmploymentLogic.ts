@@ -2845,10 +2845,11 @@ export class EmploymentLogic extends ApiLogic {
           const station = due.station;
           // ⚠ The station may still be standing up — staging its `cast:`,
           // which may be this very hand. Wait for it to be established (the
-          // singleton door), then fetch only if it did not bring him: a
-          // fetch beside its cast line stood a SECOND of him (#313).
+          // singleton door), then take him through the same door — it returns
+          // the one its cast brought, if it did: a fetch beside the cast line
+          // stood a SECOND of him (#313).
           void StuffApi.singleton<Stuff>(station)
-            .then(() => StuffApi.findByTemplatePath(assignment.assignee) ?? StuffApi.singleton<Stuff>(assignment.assignee))
+            .then(() => StuffApi.singleton<Stuff>(assignment.assignee))
             .then(() => this.tickBusiness(business, date, nowRaw))
             .catch((err) => console.warn(`EmploymentLogic: could not fetch ${assignment.assignee} to ${due.station}:`, err))
             .finally(() => this.fetching.delete(roundKey));
