@@ -492,3 +492,8 @@ as a browser mainly for browsing the three trees and maybe we want to have searc
    and progress-gated reveals stay on [wiki-slate](./wiki-slate.md).
 4. **The stream's [studio-slate](./studio-slate.md) is not this build.**
 
+5. **All seven pieces of [api-docs-slate](./api-docs-slate.md)** are in this build, the site and composition pages included.
+6. **Opening a leaf shows its text as stored**, read-only where you cannot write; a kind with its own card (a wiki page, a law,
+   an illustration) also offers to open that card.
+7. **`cms [<path>]`** opens the browser, at a path if given; search is a box on the card. No subcommand.
+8. **The trees keep their names: content · source · documents** (the verb's help, which says otherwise, is corrected).
