@@ -1013,7 +1013,7 @@ access-tokens.md.
 Each wave ends at one commit on the build branch, staged by name, pushed. `test:near` + the touched pack's vitest +
 `lint:family` gate each; the full suite runs once, at `/finalize`.
 
-### W0 — measure, and find the collisions
+### W0 — measure, and find the collisions ✅
 
 Goal: replace three assumptions with numbers before anything stands on them.
 
@@ -1036,7 +1036,53 @@ Goal: replace three assumptions with numbers before anything stands on them.
 
 Acceptance: the recorded answers in this plan. Commit: `plan(cms): W0 — the reference build measured, collisions listed`.
 
-### W1 — tokens and the stores (#339 · #340 · #341 · #350's other gate)
+#### W0 — recorded (2026-12-21) ✅
+
+1. **The reference build is broken on master, before any pack is added.** Kernel-only `typedoc` at a 6 GB heap: wall
+   15:57, peak RSS 6.20 GB, exit 5 — the HTML (527 MB) writes, **`api-model.json` does not** (`Invalid string length`:
+   TypeDoc 0.28.19 `JSON.stringify(…, null, space)` passes V8's maximum string length; a bigger heap cannot fix it). The
+   file on disk was from Sep 13 and the projection ran over it with exit 0, so `author-surface.json` was three months
+   stale. → **W3 owes the fix** (TypeDoc `pretty: false` first; if the unindented model is still too long, the
+   projection reads TypeDoc's model in-process instead of through the file) **and a guard**: the projection refuses an
+   `api-model.json` older than the typedoc run it follows. The plan's "≈ 80 s, 6 GB" was false.
+   With the 51 pack `src/` dirs (not seventy — 72 pack dirs, 51 with `src/`) and `pretty: false`: 6 GB → OOM at ~244 s
+   (peak 6.46 GB); 8 GB → still unfinished at 44 min (peak 6.9 GB RSS, GC-bound), killed — the build with packs does not fit one run.
+   Pack mixin factories with no TSDoc summary on the factory: **26 of 30** (most carry their doc on the file header or the
+   interface) — energy GridPowered · tpa FastTravel · apiculture Colony · carpentry PatternStock · farming
+   CharacteredSoil, Sward · fishing TakesFish · forestry Fellable, Stand · fuel VolatileReceiver · glass Tinted · haulage
+   ShipmentDesk · mining Assaying, Working · printing Printing · quarrying OpenWorking · ranching Handled · sericulture
+   Rearing · smithing Hammerable, Quenchable · tanning Tanning · textiles Finishing · transport Vehicular · water
+   AirPocket, RiverWater, WreckSite.
+2. **Stub collisions in `main`: none.** 343 kernel + 31 pack mixins against 177 pages; the ten written mixin pages
+   share their mixin's concept and are about it. Same name in `guide` with another subject (no cross-namespace
+   fallback, so not a collision): `guide:carrying`, `guide:equanimity`, `guide:privacy`, `guide:sleep`.
+3. **A client-source card drops its payload on open and on touch** (`CardRegistry.resolveInto` ~:1548 returns early for
+   a `client` source; `touchState` ~:1472 goes the same way). The envelopes and the client's `touchCard` already carry
+   `payload` — **no protocol change**. W2: a client-source branch in `resolveInto` that sets `state.payload` and
+   **deletes it when absent** (a bare `cms` after `cms <path>` must not resend the old target); `cmsTarget` in the
+   `CardPayload` union; the producer check does not apply to a client source.
+4. **`WriteController._gateContentWrite` no longer exists** (55ef3f6cfe). `write -c` goes through
+   `TemplateApi.writeTemplate` → `TemplateLogic._mayWrite`. No third copy; CmsLogic's header lines citing it are stale
+   (W1 deletes them).
+5. `wiki` and `wiki_revisions` are `reset: wipe` — a player page using `<help verb>` cannot survive a deploy (P22: no
+   note owed). No side-by-side article markup exists; pipe tables only (`markdown.ts:509`). → D12 uses one table cell
+   per member; W4 tests a `<help>` block inside a cell.
+6. —
+7. **A recall frame records no place** (`player_frames`: owner, id, topic, body, tags, at, seq, commandId, relayId).
+   Under D8, `recall`'s frames through an extent-held token answer **nothing**; the MR says so. The illustration kind
+   is `illustration`; `illustrate <thing>` takes the **subject** (an object, or a raw path through
+   `IllustrationApi.labelOf`) — so `opensKinds.illustration` fills the document's `depicts`
+   (`Illustration.getDepicts()`), not its own path, and the card then shows the subject's **hung** image.
+
+#### Owner rulings after W0 (2026-12-21)
+
+- **The reference is built NIGHTLY, kernel and packs as separate runs** (owner chose it over per-merge after W0's
+  numbers). D10 changes: `build-reference` is a CI **schedule** (once a night), not a per-merge job; the box fetches the
+  latest package on its follow and at boot; the reference may lag master by up to a day. W3 fixes the broken JSON
+  write and splits the TypeDoc run (kernel · packs) so each fits the runner, then measures both.
+- **Open as card on an illustration sends `illustrate <its depicts>`** and shows the subject's hung image (owner, yes).
+
+### W1 — tokens and the stores (#339 · #340 · #341 · #350's other gate) ✅ `8164a604a7`
 
 Implements D6–D9. Files: `K/lib/persistence/ContentVersion.ts` (+ test); `K/platform/idea/api/{TemplateLogic,
 DocumentLogic,SourceTreeLogic,CmsLogic,AccessTokenLogic,AccessLogic,RecordLogic,DiagnosticLogic,MqlLogic}.ts`;
@@ -1060,6 +1106,32 @@ heard outside it absent from `recall`; an extent-less token sees all); a banned 
 no line; a hand is refused nothing new; a row with no live instance
 and one with many are written by title through `TemplateApi` (the shell door), not only the CMS.
 Commit: `build(cms W1): versions in the stores, the token's read gate in the funnels, token work re-admits`.
+
+#### W1 — done (2026-12-21), decisions the plan did not make
+
+1. `PersistApi.fingerprint(preimage, digits)` — `lib/` may not import `crypto` (the `sealString` precedent).
+2. `ContentVersion` is constructed (`new ContentVersion({value}|{bytes}|null)`, `toString`, `staleFor`, static `ABSENT`) —
+   no `of`/`ofBytes` statics, so `lint:lib-statics` stays flat.
+3. The preimage lives on the stored thing: `Template.getVersion`/`ownRow`, `StoredDocument.getVersion`.
+4. `TemplateApi.mayWrite` / `row` / `rowsUnder` (stated `Public`): the gated row-read door D8 names, and the dry write
+   gate CMS and W2's `writable` ask.
+5. The funnels **return** the version they wrote; the CMS never re-reads after a write (P24).
+6. `edit` names its version through a structured-only payload field `version` on `edit.yaml`.
+7. The Studio's create names `new`; `commitClass` and `publishBlueprint` stay blind (D7).
+8. The document token gate sits after `readsRegardless` (a catalogued kind or an edition by path is the game's read).
+9. `agentRefusal(need, null)` = scope only; `AgentMark.bounded()`.
+10. `query`'s no-`read` refusal in `QueryController`; the extent filter in `MqlLogic` (every binder under an
+    extent-held token).
+11. `continues` gate: `AnyOf(FromModule Schedule/WorldClock/Scheduler Apis, FromTemplate the two registries)`.
+12. The scheduler's emission/completion timers are armed `system:'scheduler'` so the clock does not drop the tick first.
+13. CmsRoutes' 409 body is `Refusal.message` (a test pins it equal to the row).
+14. `continuation-funnels.test` exempts `SandboxLogic` (its replant runs immediately).
+- The one gate: `_mayWrite` finds live instances by **identity**; exactly one answers for itself, none or many fall to
+  title over the path (#350). Recall frames: an extent-held token recalls **no frames** (they record no place, W0 item 7);
+  wiki pages filter by path, forum posts by subject. `lint:silent-catch` ceiling 962 → 960 (fell).
+- **Owed by the W1 follow-up (W1c):** the expiry line's date as the transcript has it (*"Dec 30"*, not *"30 December"*);
+  a token-stopped engagement says nothing beyond the `Stopped:` line; a stopped coroutine is aborted, not left suspended;
+  the planned stop drains the three write queues (P32); a full `test:near` re-run.
 
 ### W1b — the runtime import guard, and the law that names it
 
