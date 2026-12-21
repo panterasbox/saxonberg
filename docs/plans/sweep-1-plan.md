@@ -14,15 +14,20 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 |---|---|---|
 | 0 | housekeeping — close what !887 fixed | ✅ done |
 | 1 | crashes and blockers (#311 #303 #325 #314/#345/#363 #344 #313 #264 #265) | ✅ done (18 min) |
-| 2 | security (#366 #365) | running |
-| 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | — |
-| 4 | keys (#247, the guest id) | running (with wave 2) |
+| 2 | security (#366 #365) | ✅ done |
+| 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | running |
+| 4 | keys (#247, the guest id) | ✅ done (with wave 2, 26 min) |
 | 5 | performance (#357 #326 jumps #180/#329 #297) | — |
 | 6 | the soak pool | — |
 | 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) | — |
 | 8 | tooling and gates | — |
 
 ## Decisions
+
+- **#366:** the box's ledger is gated by an around-save hook (`UpdateEventsHook`). It admits only the process edge and the `boot`, `stop` and `update` roots. Decided by the nearest pattern (DomainHook with `SystemRootOf`); a schema `writers:` gate would have been new substrate. `deleteMany` on the collection stays ungated (noted in live-ops.md).
+- **#365:** `illustrate --set` has a size cap of 500 rows, refused as `set-too-large`. Lens 1 chose it: a set is a family, so its natural floor is its size.
+- **Guest id:** a guest's identity is derived from its session principal (`/platform/agent/Avatar/guest-<id>`). Lens 1 chose it (a derivable world). ⚑ **For the owner:** a guest's second tab now joins the same guest, the way a player's second tab does, instead of making a new guest.
+- **#313 follow-up:** the hand is taken through the singleton door alone, because `lint:get-or-create` refuses a resident pre-check in front of it.
 
 ## Per-issue outcomes
 
@@ -47,3 +52,11 @@ Not estimated yet — waves 1–2 set the rate.
   - #265 by 0d3f4b8665
 - **Found, not fixed:** a hand whose `cast:` home is not their roster station is still fetched standalone, so a later stand-up of that home clones a second copy. This goes to wave 7. The member-name census gate goes to wave 8.
 - **Checks:** test:near 5322 passed (6.6 min), eight gates green, tsc clean.
+
+**Waves 2 and 4:**
+- **Fixed:**
+  - #366 (7d57f3cdb2)
+  - #365 (145758c04e)
+  - the guest id (6f569f2d7f, ed51cd27b0); `identity-mints` ceiling 2→1
+- **Already fixed on master:** #247, by 1f2aad3e66 (pinned by `access-token.agent.test.ts:334`). A leftover duck probe in `DiagnosticLogic` was removed; duck ceiling 425→424.
+- **Left open:** #365's three other deferred items.
