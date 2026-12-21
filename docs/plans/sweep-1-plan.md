@@ -13,10 +13,10 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 | wave | subject | status |
 |---|---|---|
 | 0 | housekeeping — close what !887 fixed | ✅ done |
-| 1 | crashes and blockers (#311 #303 #325 #314/#345/#363 #344 #313 #264 #265) | running |
-| 2 | security (#366 #365) | — |
+| 1 | crashes and blockers (#311 #303 #325 #314/#345/#363 #344 #313 #264 #265) | ✅ done (18 min) |
+| 2 | security (#366 #365) | running |
 | 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | — |
-| 4 | keys (#247, the guest id) | — |
+| 4 | keys (#247, the guest id) | running (with wave 2) |
 | 5 | performance (#357 #326 jumps #180/#329 #297) | — |
 | 6 | the soak pool | — |
 | 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) | — |
@@ -33,3 +33,17 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 
 ## Time to merge (updated 2026-12-21)
 Not estimated yet — waves 1–2 set the rate.
+
+**Wave 1:**
+- **Fixed:**
+  - #311 (e5cabe177a): renamed `rerunHeldLine` and `releaseSustainedOn` so no mixin shares the hands' `releaseHeld`.
+  - #325 (00275f6425): `resolveLanding` takes a lounge-room row to its warren's host.
+  - #313 (8cd2b7e90e): the roster tick waits for the stop's establishment before it fetches a hand.
+- **Already fixed on master** (each commit checked as an ancestor of master):
+  - #303 by 85c92588b9
+  - #314, #345 and #363 by f46e340db5
+  - #344 by 63e2b84a39 and 497b5ab43d (not reproduced; the boot log fits the deadlock they fixed)
+  - #264 by 0e44b82bc5
+  - #265 by 0d3f4b8665
+- **Found, not fixed:** a hand whose `cast:` home is not their roster station is still fetched standalone, so a later stand-up of that home clones a second copy. This goes to wave 7. The member-name census gate goes to wave 8.
+- **Checks:** test:near 5322 passed (6.6 min), eight gates green, tsc clean.
