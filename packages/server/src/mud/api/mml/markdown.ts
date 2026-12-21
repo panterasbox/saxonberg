@@ -48,7 +48,7 @@
 import { decodeEntities, escapeText } from './entities';
 import type { MentionResolver } from './mention';
 import { isKnownLinkScheme } from './schemes';
-import { passthroughAllows, type TagPolicy } from './tags';
+import { passthroughAllows, TAG_POLICIES, type TagPolicy } from './tags';
 
 /**
  * What the parser carries down the recursion: which dialect, and how
@@ -83,9 +83,9 @@ export interface MarkdownOptions {
    *
    * Defaults to `'all'` under `longForm` and `'none'` otherwise — the
    * behaviour every surface had before this option existed. A caller
-   * sets it explicitly to open a *narrower* door: `'inert'` for a
+   * sets it explicitly to open a *narrower* door: `'rich'` for a
    * forum post (presentation only, no affordance), `'spoiler'` for a
-   * chat line.
+   * chat line. The rows are `TAG_POLICIES` in `tags.ts`.
    *
    * ⚠ `'all'` admits `<link>` and `<mention>`, which the client turns
    * into clickables that ISSUE COMMANDS, and the identity tags the
@@ -611,7 +611,7 @@ function matchLink(
   // a surface that admits every tag (the wiki) may write one. Every
   // other surface keeps the label: a click never runs a command a
   // player typed (D2 of the forums build).
-  if (ctx.tags === 'all' && isKnownLinkScheme(uri)) {
+  if (TAG_POLICIES[ctx.tags].keepsMudLinks && isKnownLinkScheme(uri)) {
     return {
       markup: `<link href="${escapeText(uri)}">${labelMarkup}</link>`,
       next: closeParen + 1,

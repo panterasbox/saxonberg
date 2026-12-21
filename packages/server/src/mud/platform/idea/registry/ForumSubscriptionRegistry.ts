@@ -39,6 +39,8 @@ import { MixinApi } from '../../../api/mixin';
 import { ForumsApi } from '../../../api/forums';
 import { PlayerApi } from '../../../api/player';
 import { ForumEventFired } from '../../../lib/forum/ForumEvent';
+import type Entry from '../../../lib/forum/Entry';
+import { WikiApi } from '../../../api/wiki';
 import type { ArgumentLensNode } from '../../../api/forums';
 import type Interactive from '../Interactive';
 import type { Subscription } from '../../../api/event';
@@ -273,7 +275,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         return this.projectArgumentNodes(nodes, viewer);
       }
       const threads = await ForumsApi.readBoard(board, 'new');
-      return this.projectEntries(threads);
+      return this.projectEntries(threads, viewer);
     }
     const root = await ForumsApi.getEntry(scope.id);
     if (!root || !(await AccessApi.mayReadAs(viewer, root.getSubject()))) return null;
@@ -282,7 +284,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return this.projectArgumentNodes(nodes, viewer);
     }
     const { posts } = await ForumsApi.readThread(root, 'new');
-    return this.projectEntries([root, ...posts]);
+    return this.projectEntries([root, ...posts], viewer);
   }
 
   /**
@@ -342,7 +344,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(nodes.map((n) => n.entry.getAuthor()));
     const circle = resolveCircle(viewer);
-    return nodes.map((n) => {
+    const reading = await readingFor(viewer, nodes[0]?.entry.getSubject() ?? null);
+    return Promise.all(nodes.map(async (n) => {
       const e = n.entry;
       const author = e.getAuthor();
       const edited = e.getEditedAt();
@@ -353,7 +356,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         author,
         authorName: names.get(author) ?? '',
         title: e.getTitle(),
-        body: e.getBody(),
+        ...(await reading.bodyOf(e)),
         up: 0,
         down: 0,
         score: 0,
@@ -367,7 +370,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         openObjection: n.openObjection,
         inCircle: author !== '' && circle.has(author),
       };
-    });
+    }));
   }
 
   /**
@@ -376,15 +379,18 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * Avatar template) rather than per-entry.
    */
   private async projectEntries(
-    entries: import('../../../lib/forum/Entry').default[],
+    entries: Entry[],
+    viewer: Stuff & Sensor,
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(entries.map((e) => e.getAuthor()));
-    return Promise.all(entries.map((e) => this.projectEntry(e, names)));
+    const reading = await readingFor(viewer, entries[0]?.getSubject() ?? null);
+    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading)));
   }
 
   private async projectEntry(
-    entry: import('../../../lib/forum/Entry').default,
+    entry: Entry,
     names: Map<string, string>,
+    reading: Reading,
   ): Promise<ForumEntryRecord> {
     const displayScore = await ForumsApi.displayScoreFor(entry);
     return {
@@ -394,7 +400,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       author: entry.getAuthor(),
       authorName: names.get(entry.getAuthor()) ?? '',
       title: entry.getTitle(),
-      body: entry.getBody(),
+      ...(await reading.bodyOf(entry)),
       up: entry.up,
       down: entry.down,
       score: entry.getScore(),
@@ -517,6 +523,39 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     this.indexRemove(state);
     this.releaseListener();
   }
+}
+
+/** How one viewer reads one board's bodies (see {@link readingFor}). */
+interface Reading {
+  bodyOf(entry: Entry): Promise<{ body: string; source?: string }>;
+}
+
+/**
+ * ⭐ How `viewer` reads the bodies of one board (forums D4/D5): each body
+ * rendered FOR them — the push runs in whoever's write woke it, so the
+ * viewer is named, never derived — and `source` (the markdown as typed)
+ * only when they wrote the entry or hold the board's path. The holder
+ * question is asked once per projection; every entry in one projection is
+ * on one subject.
+ */
+async function readingFor(viewer: Stuff & Sensor, subject: string | null): Promise<Reading> {
+  // The id an entry's author is kept by (ForumsLogic's `authorIdOf`).
+  const viewerId = PlayerApi.isAvatarStuff(viewer) ? viewer.getPlayerId() : (viewer.stuffId ?? null);
+  const holds =
+    subject !== null && (await AccessApi.canAtPath(viewer, 'write-document', subject));
+  return {
+    async bodyOf(entry: Entry) {
+      const rendered = await WikiApi.renderStamped(entry.getBody(), {
+        policy: 'rich',
+        path: entry.getSubject(),
+        reader: viewer,
+      });
+      const mine = viewerId !== null && viewerId !== '' && entry.getAuthor() === viewerId;
+      return mine || holds
+        ? { body: rendered.body, source: entry.getSource() }
+        : { body: rendered.body };
+    },
+  };
 }
 
 /**
@@ -720,6 +759,7 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
     a.displayScore === b.displayScore &&
     a.title === b.title &&
     a.body === b.body &&
+    a.source === b.source &&
     a.state === b.state &&
     a.subject === b.subject &&
     a.promotedTo === b.promotedTo &&

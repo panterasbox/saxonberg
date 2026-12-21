@@ -51,6 +51,8 @@ export default class Entry extends Document {
     author: { persistent: true },
     title: { persistent: true },
     body: { persistent: true },
+    source: { persistent: true },
+    thread: { persistent: true },
     editedAt: { persistent: true },
     promotedTo: { persistent: true },
     state: { persistent: true },
@@ -86,8 +88,22 @@ export default class Entry extends Document {
   /** Thread title (root entries); empty for posts. */
   title = '';
 
-  /** Body, stored as MML (`Mml.markdownToMml` on the way in). */
+  /**
+   * Body, stored as **stamped** MML (`WikiApi.stamp` under `rich` on the
+   * way in) — the trust boundary: nothing typed becomes a stamp after the
+   * write. Rendered per reader at read (`WikiApi.renderStamped`).
+   */
   body = '';
+
+  /**
+   * ⭐ The markdown as the author typed it (forums D5) — what the edit box
+   * opens on. ⚠ Reaches only the author and the board's holder: it is the
+   * body before any reader's spoiler gate.
+   */
+  source = '';
+
+  /** The thread root's `_id` — its own on a root. Set at the write. */
+  thread = '';
 
   /** Last-edit timestamp, or null. */
   editedAt: Date | null = null;
@@ -142,6 +158,15 @@ export default class Entry extends Document {
 
   getBody(): string {
     return this.body;
+  }
+
+  getSource(): string {
+    return this.source;
+  }
+
+  /** The root entry's id of the thread this entry is in (its own on a root). */
+  getThread(): string {
+    return this.thread;
   }
 
   getState(): EntryState {

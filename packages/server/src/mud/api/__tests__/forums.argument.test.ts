@@ -182,8 +182,13 @@ describe('edit-in-place with a lossless trail', () => {
     // The lossless trail: exactly one append-only row carrying the prior body.
     const editEvents = eventsOfKind('entry-edited');
     expect(editEvents).toHaveLength(1);
-    const data = editEvents[0]!.data as { priorBody?: string };
+    const data = editEvents[0]!.data as { priorBody?: string; priorSource?: string };
     expect(data.priorBody).toBe(priorBody);
+    // ⭐ D5: the source as typed travels beside the stamped body.
+    expect(data.priorSource).toBe('Ballots are harder to count.');
+    expect(edited.getSource()).toBe('Counting is fine with modern software.');
+    // A claim is in its spine's thread.
+    expect(con.getThread()).toBe(spine._id);
   });
 });
 

@@ -445,10 +445,10 @@ temperature` *is* the instrument that took the reading. It returns
 it there would claim the *person* was the instrument. A new instrument
 gets provenance the moment it confers a verb.
 
-#### ⚠ It must never be inert
+#### ⚠ It must never be presentation
 
-`quantity` is in `KNOWN_TAGS` and **never** in `INERT_TAGS` or any
-passthrough policy, for the reason already written into the inert-tag
+`quantity` is in `KNOWN_TAGS` and **never** in `PRESENTATION_TAGS` or any
+passthrough policy, for the reason already written into the presentation-tag
 list: it is a **factual claim about the world on the server's
 authority**, exactly like `speech`. A player who could write it
 literally could forge instrument data — worse than misattributing words,

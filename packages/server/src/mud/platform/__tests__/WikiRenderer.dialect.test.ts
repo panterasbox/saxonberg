@@ -164,3 +164,43 @@ describe('the stored source is the author’s own text', () => {
     expect(out).toBe(body);
   });
 });
+
+describe('⭐ the stamped faces (forums D4): stamp at write, renderStamped at read', () => {
+  it('rich stamps the article dialect and the presentation set — no affordance, no claim', async () => {
+    const { body } = await raw().stamp(
+      '# Notes\n\n<strong>x</strong> <mention who="/a">@a</mention> <link href="mudcmd:look">l</link> [go](mudcmd:give%20all)',
+      { policy: 'rich' },
+    );
+    expect(body).toContain('<h1');
+    expect(body).toContain('<strong>x</strong>');
+    expect(body).toContain('&lt;mention');
+    expect(body).toContain('&lt;link');
+    expect(body).not.toContain('mudcmd:give');
+  });
+
+  it('spoiler stamps the chat dialect: <spoiler> alone survives', async () => {
+    const { body } = await raw().stamp('# no <spoiler>s</spoiler> <strong>b</strong>', { policy: 'spoiler' });
+    expect(body).toContain('<spoiler>s</spoiler>');
+    expect(body).toContain('&lt;strong&gt;');
+    expect(body).not.toContain('<h1');
+  });
+
+  it('renderStamped deletes over the reader’s ceiling, folds over their appetite, keeps a bare fold', async () => {
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+    vi.spyOn(ShellApi, 'resolveSetting').mockReturnValue(0 as unknown as never);
+    const stored = '<h1>T</h1><spoiler level="2">deep</spoiler><spoiler>bare</spoiler>';
+    // A named reader who is no player and holds no pen: ceiling 0.
+    const low = await raw().renderStamped(stored, { policy: 'rich', path: '/s', reader });
+    expect(low.body).toBe('<h1>T</h1><spoiler>bare</spoiler>');
+    // The pen at the path reads at 2: kept, folded at appetite 0.
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
+    const held = await raw().renderStamped(stored, { policy: 'rich', path: '/s', reader });
+    expect(held.body).toBe('<h1>T</h1><spoiler level="2">deep</spoiler><spoiler>bare</spoiler>');
+  });
+
+  it('renderStamped resolves only the policy’s embeds — never a component the policy does not admit', async () => {
+    const out = await raw().renderStamped('<composition of="/x"/>', { policy: 'rich', reader });
+    expect(out.body).toBe('<composition of="/x"></composition>');
+    expect(out.diagnostics).toEqual([]);
+  });
+});

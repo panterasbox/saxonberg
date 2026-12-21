@@ -7,9 +7,9 @@
  * false, so by the documented rule it was a *component candidate* whose
  * name resolves to the module path `/lib/wiki/components/quantity`.
  * These tests pin the registration and, more importantly, pin that it
- * never becomes inert.
+ * never becomes presentation markup a player may type.
  *
- * ⚠ The inert question is not cosmetic. `<quantity>` is a factual claim
+ * ⚠ The presentation question is not cosmetic. `<quantity>` is a factual claim
  * about the world on the server's authority — the canonical numeric an
  * instrument produced. A player who could write it literally could
  * forge instrument data, which discredits every honest reading beside
@@ -20,7 +20,7 @@ import { describe, it, expect } from 'vitest';
 import { Mml } from '../mml';
 import {
   KNOWN_TAGS,
-  INERT_TAGS,
+  PRESENTATION_TAGS,
   passthroughAllows,
   isComponentCandidate,
   type TagPolicy,
@@ -39,22 +39,22 @@ describe('<quantity> — registration', () => {
   });
 });
 
-describe('<quantity> — it must never be inert', () => {
-  it('is absent from INERT_TAGS', () => {
-    expect(INERT_TAGS.has('quantity')).toBe(false);
+describe('<quantity> — it must never be presentation', () => {
+  it('is absent from PRESENTATION_TAGS', () => {
+    expect(PRESENTATION_TAGS.has('quantity')).toBe(false);
   });
 
-  it('is refused by the none / spoiler / inert passthrough policies', () => {
-    for (const policy of ['none', 'spoiler', 'inert'] as TagPolicy[]) {
+  it('is refused by the none / spoiler / rich passthrough policies', () => {
+    for (const policy of ['none', 'spoiler', 'rich'] as TagPolicy[]) {
       expect(passthroughAllows(policy, 'quantity')).toBe(false);
     }
   });
 
   it('sits on the same side of the line as <speech>', () => {
     // Both are authority claims: speech attributes words, quantity
-    // attributes a measurement. If one is ever made inert without the
+    // attributes a measurement. If one is ever made presentation without the
     // other, that is a drift worth failing on.
-    for (const policy of ['none', 'spoiler', 'inert'] as TagPolicy[]) {
+    for (const policy of ['none', 'spoiler', 'rich'] as TagPolicy[]) {
       expect(passthroughAllows(policy, 'quantity')).toBe(
         passthroughAllows(policy, 'speech')
       );

@@ -3105,8 +3105,16 @@ export interface ForumEntryRecord {
   /** Author display name captured at post time (the byline). */
   authorName: string;
   title: string;
-  /** Body as MML markup (the client `parseMml`/`MmlRenderer` displays it). */
+  /**
+   * Body as MML markup (the client `parseMml`/`MmlRenderer` displays it) —
+   * rendered for THIS viewer: a spoiler over their ceiling is absent.
+   */
   body: string;
+  /**
+   * The markdown as the author typed it — what the edit box opens on.
+   * Present only for the entry's author and the board's holder.
+   */
+  source?: string;
   up: number;
   down: number;
   /** True net score; the client may prefer `displayScore` for the gate. */

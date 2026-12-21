@@ -23,6 +23,31 @@ import { SecurityApi, type ApiNeed } from './security';
 import { StuffApi } from './stuff';
 import { TemplatePaths } from '../lib/paths';
 import type WikiRegistry from '../platform/idea/registry/WikiRegistry';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import type {
+  RenderResult,
+  StampAnswer,
+  StampOptions,
+  StampedRenderOptions,
+} from '../lib/wiki/render';
+
+/**
+ * ⭐ Who stamps a body at write (forums D4): the surfaces that own a
+ * policy-bearing write — a forum post, a subject's chat line, a dm.
+ */
+const StampCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+  SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+  SecurityPolicies.FromMixin(Mixins.Comms),
+);
+
+/** Who renders a stamped body for its reader: the forum's live read and its CLI read. */
+const StampedReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
+  SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+);
 
 export class WikiApi {
   /**
@@ -58,6 +83,30 @@ export class WikiApi {
   static async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry.sourceAt(path);
+  }
+
+  /**
+   * ⭐ **Stamp** a body a person typed, at write (forums D4): parse it
+   * under its surface's policy (`rich` = the article dialect, `spoiler` =
+   * the chat dialect) and return the MML to store. The writer is derived;
+   * the stamp never notifies.
+   */
+  @CallSecurity(StampCallers)
+  static async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.stamp(source, opts);
+  }
+
+  /**
+   * ⭐ Render a **stamped** body for its reader, at read (forums D4): the
+   * policy's embeds resolved, spoilers over the reader's ceiling deleted,
+   * those over their appetite folded. The reader is `opts.reader` when a
+   * push names its viewer, else the acting author.
+   */
+  @CallSecurity(StampedReaders)
+  static async renderStamped(body: string, opts: StampedRenderOptions): Promise<RenderResult> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.renderStamped(body, opts);
   }
 
   /**

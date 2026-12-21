@@ -97,7 +97,7 @@ export default class DmController extends CommandController<DmModel> {
     }
 
     if (targets.length === 1) {
-      comms.tell(targets[0]!, model.message);
+      await comms.tell(targets[0]!, model.message);
       return;
     }
 
@@ -105,6 +105,6 @@ export default class DmController extends CommandController<DmModel> {
     // `chat <handle>` posts route to the same cohort; stamp the
     // channelId on every DM frame.
     const ad = await speaker.openAdHocChat([speaker, ...targets]);
-    comms.tell(targets, model.message, { channelId: ad.handle });
+    await comms.tell(targets, model.message, { channelId: ad.handle });
   }
 }

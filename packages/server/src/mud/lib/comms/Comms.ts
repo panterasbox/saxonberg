@@ -25,6 +25,7 @@ import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
+import { WikiApi } from "../../api/wiki";
 import { ScheduleApi } from "../../api/schedule";
 import { WorldClockApi } from "../../api/worldclock";
 import { SubscriptionApi, type SubscribableFieldDescriptor } from "../../api/subscription";
@@ -37,7 +38,8 @@ import type { LineReach } from "../augmentation/LineReach";
 import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
- * ⭐ `<spoiler>` is the one piece of markup a conversation admits.
+ * ⭐ `<spoiler>` is the one piece of markup a conversation admits — a dm
+ * is stamped under the `spoiler` policy (forums D4).
  *
  * Chat is where a spoiler gets blurted — "the boss is a mimic" lands
  * in a channel long before anybody writes the article — so a
@@ -46,7 +48,7 @@ import { ModerationNode } from "../moderation/ModerationNode";
  * applies: a chat line carries no authored capability level, so there
  * is nothing to gate, only something to fold.
  *
- * ⚠ `'spoiler'` and not `'inert'`, let alone `'all'`. A chat line has
+ * ⚠ `'spoiler'` and not `'rich'`, let alone `'all'`. A chat line has
  * no render pipeline behind it, and the tags a player must never be
  * able to write are the ones that ACT or CLAIM: `<link>`/`<mention>`
  * become clickables that issue commands, and `<speech>`/`<name>` are
@@ -54,7 +56,7 @@ import { ModerationNode } from "../moderation/ModerationNode";
  * tables are merely absurd in a spoken line; those are the ones that
  * would be a hole.
  */
-const CHAT_SPOILERS = { tags: 'spoiler' } as const;
+const CHAT_SPOILERS = { policy: 'spoiler' } as const;
 
 export interface Comms {
   /**
@@ -68,7 +70,7 @@ export interface Comms {
     target: Stuff | readonly Stuff[],
     text: string,
     opts?: { channelId?: string },
-  ): void;
+  ): Promise<void>;
 
   /**
    * Most-recent cohort this update's operator addressed. Read by the
@@ -280,11 +282,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return targets.filter((t) => t !== me && MixinApi.isContacts(t) && t.blocks(me));
     }
 
-    tell(
+    async tell(
       target: Stuff | readonly Stuff[],
       text: string,
       opts?: { channelId?: string },
-    ): void {
+    ): Promise<void> {
       // The person sends as themselves. Transport, not decision: the
       // controllers asked `sendOrHold` first, so an untuned sender here is
       // a caller bug — throw (P3), never send unheard.
@@ -317,11 +319,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         if (refused) throw refused;
       }
 
-      const parsed = Mml.markdownToMml(
-        text,
-        Mml.perceiverMentionResolver(operator),
-        CHAT_SPOILERS,
-      );
+      const parsed = Mml.fromMarkup((await WikiApi.stamp(text, CHAT_SPOILERS)).body);
       const isMulti = targets.length > 1;
       const channelMeta = opts?.channelId ? { channelId: opts.channelId } : {};
       const recipientRefs = targets.map((t) => MessageApi.refOf(t));

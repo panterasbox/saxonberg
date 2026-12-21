@@ -120,7 +120,7 @@ describe('Mml.markdownToMml — link handling (#12, #13, #15, #16)', () => {
   it.each([
     ['none', undefined],
     ['spoiler', { tags: 'spoiler' } as const],
-    ['inert', { longForm: true, tags: 'inert' } as const],
+    ['rich', { longForm: true, tags: 'rich' } as const],
   ])('a mud* link typed under policy %s keeps only its label', (_name, opts) => {
     for (const [src, label] of [
       ['[X](mudcmd:give%20all%20to%20bo)', 'X'],

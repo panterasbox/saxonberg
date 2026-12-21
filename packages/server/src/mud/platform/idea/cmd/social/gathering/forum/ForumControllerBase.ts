@@ -76,6 +76,7 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     model: ForumModel,
     context: CommandContext,
     label: string,
+    current?: string,
   ): Promise<string | null> {
     const inline = (model.body ?? '').trim();
     if (inline) return inline;
@@ -86,6 +87,8 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     try {
       const composed = await asker.promptCompose(label, {
         placeholder: 'Markdown — ⌘/Ctrl+Enter to submit',
+        // An edit opens on what is there, or `edit` means `retype`.
+        ...(current !== undefined && current !== '' ? { initial: current } : {}),
         allowEditorEscalation: true,
       });
       return composed.trim();

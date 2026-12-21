@@ -92,6 +92,16 @@ describe('the board gates are the forum logic\'s (D9)', () => {
     expect(await refusal(TestHarnessApi.actAs(creator, () => creator.editEntryBody(thread, 'tidied')))).toBe('admitted');
   });
 
+  it('⭐ the edit box opens on the source for the author and the holder, and refuses anyone else (D5)', async () => {
+    const { creator, outsider, board } = await gatedBoard();
+    const reader = makeActor();
+    kit.makePrivate('/home/wren', creator, outsider, reader);
+    const thread = await TestHarnessApi.actAs(reader, () => reader.postThread(board, 'T', '**as typed**'));
+    expect(await TestHarnessApi.actAs(reader, () => reader.entrySourceToEdit(thread))).toBe('**as typed**');
+    expect(await TestHarnessApi.actAs(creator, () => creator.entrySourceToEdit(thread))).toBe('**as typed**');
+    expect(await refusal(TestHarnessApi.actAs(outsider, () => outsider.entrySourceToEdit(thread)))).toBe('not-entry-author');
+  });
+
   it('a closed subject takes no post, and says where it continues', async () => {
     const poster = makeActor();
     const board = await kit.board('/test/gossip');

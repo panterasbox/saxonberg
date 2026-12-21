@@ -130,6 +130,8 @@ export interface SubjectSubscriber {
   ): Promise<Entry>;
   /** Edit a claim/post body in place (lossless edit trail). */
   editEntryBody(entry: Entry, body: string): Promise<Entry>;
+  /** The markdown this actor may edit `entry` from — refused unless author or holder. */
+  entrySourceToEdit(entry: Entry): Promise<string>;
   /** Cast / retract a vote on `entry`. */
   castVote(entry: Entry, direction: VoteValue): Promise<Entry>;
   /** Promote a thread into the child subject `<its subject>/<name>` (D23). */
@@ -292,6 +294,10 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
 
     public editEntryBody(entry: Entry, body: string): Promise<Entry> {
       return forumsLogic().editBody(this as unknown as Stuff, entry, body);
+    }
+
+    public entrySourceToEdit(entry: Entry): Promise<string> {
+      return forumsLogic().sourceToEdit(this as unknown as Stuff, entry);
     }
 
     public castVote(entry: Entry, direction: VoteValue): Promise<Entry> {

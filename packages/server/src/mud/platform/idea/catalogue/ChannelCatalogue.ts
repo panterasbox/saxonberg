@@ -35,6 +35,7 @@ import { MessageApi } from '../../../api/message';
 import { ReactionApi } from '../../../api/reaction';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { Mml } from '../../../api/mml';
+import { WikiApi } from '../../../api/wiki';
 import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
@@ -64,12 +65,12 @@ function historyCap(): number {
 }
 
 /**
- * ⭐ `<spoiler>` is the one piece of markup a channel admits — chat is where
- * a spoiler gets blurted, and a chat line has no render pipeline behind it,
- * so nothing that ACTS or CLAIMS (`<link>`, `<mention>`, `<speech>`,
- * `<name>`) may be written.
+ * ⭐ A channel line is stamped under the `spoiler` policy: `<spoiler>` is
+ * the one piece of markup a channel admits — chat is where a spoiler gets
+ * blurted — so nothing that ACTS or CLAIMS (`<link>`, `<mention>`,
+ * `<speech>`, `<name>`) may be written. The table is `tags.ts`'s.
  */
-const CHAT_SPOILERS = { tags: 'spoiler' } as const;
+const CHAT_SPOILERS = { policy: 'spoiler' } as const;
 
 /** A channel named in a command: the subject whose chat it is, or why none. */
 export type ChannelNamed =
@@ -345,11 +346,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // (*[lounge] Someone: …*, *[lounge] A weaver: …*) — taken after the
     // name resolves per reader; a name is unchanged.
     const speakerName = Mml.actor(speaker, { form }).capitalized();
-    const safeBody = Mml.markdownToMml(
-      body,
-      Mml.perceiverMentionResolver(speaker),
-      CHAT_SPOILERS,
-    );
+    // ⭐ Stamped through the one pipeline under the chat policy (forums D4).
+    const safeBody = Mml.fromMarkup((await WikiApi.stamp(body, CHAT_SPOILERS)).body);
     const selfBody = Mml.compose`[${channelName}] You: ${safeBody}`;
     const peerBody = Mml.compose`[${channelName}] ${speakerName}: ${safeBody}`;
 

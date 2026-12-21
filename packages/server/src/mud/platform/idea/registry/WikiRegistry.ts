@@ -64,7 +64,13 @@ import { Sections } from '../../../lib/wiki/Section';
 import { SourceDiff } from '../../../lib/wiki/SourceDiff';
 import type WikiRenderer from '../WikiRenderer';
 import type { TooltipDoc } from '@saxonberg/types';
-import { type SpoilerLevel } from '../../../lib/wiki/render';
+import {
+  type RenderResult,
+  type SpoilerLevel,
+  type StampAnswer,
+  type StampOptions,
+  type StampedRenderOptions,
+} from '../../../lib/wiki/render';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 
@@ -447,6 +453,25 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (!hit || hit.viaAlias) return null;
     const body = await (await this.renderer()).redactSource(hit.page.getBody());
     return { body, rev: hit.page.getRev() };
+  }
+
+  /**
+   * ⭐ The write-time stamp of a post or a chat line (forums D4). The
+   * registry is where the stamp's resolvers are built (mentions from the
+   * writer's acquaintances, references from each kind's catalogue — later
+   * waves) and handed to the renderer, so the renderer imports neither
+   * forums nor the social layer. None yet: presentation, spoilers,
+   * escaping.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
+    return (await this.renderer()).stamp(source, opts);
+  }
+
+  /** A stamped body rendered for its reader (forums D4). */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async renderStamped(body: string, opts: StampedRenderOptions): Promise<RenderResult> {
+    return (await this.renderer()).renderStamped(body, opts);
   }
 
   /**

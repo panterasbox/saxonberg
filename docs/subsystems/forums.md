@@ -523,22 +523,30 @@ precedent) — **no command-spec schema change**.
 
 ### Three routes to one MML body
 
-A post body is **MML**, parsed with the **article dialect** and the
-`inert` tag policy (`longForm: true, tags: 'inert'`) — headings, nested
-lists and pipe tables, the same markup a wiki article gets, because a
-post is long-form authored prose composed through the same prompt. It
-parsed the *chat* dialect until 2026-08-04, so a post could not carry a
-heading.
+A post body is **MML**, **stamped at write** through the wiki's one
+pipeline under the `rich` tag policy (`WikiApi.stamp(source, { policy:
+'rich' })`) — the article dialect: headings, nested lists and pipe
+tables, the same markup a wiki article gets, because a post is long-form
+authored prose composed through the same prompt.
 
-> ⚠ `inert`, not the wiki's `all`. The wiki can admit every tag because
-> its pipeline resolves components against a charset-restricted
-> namespace and gates spoilers; a post is stored as MML and rendered
-> directly, so it admits **presentation only** — no `<link>` or
-> `<mention>` (the client turns those into clickables that ISSUE
-> COMMANDS) and none of the identity tags the composer emits on the
-> server's authority. See [wiki.md](./wiki.md) § the tag policy.
+> ⚠ `rich`, not the wiki's `all`. A post admits **presentation only** as
+> literal tags — no `<link>` or `<mention>` (the client turns those into
+> clickables that ISSUE COMMANDS) and none of the identity tags the
+> composer emits on the server's authority. See [wiki.md](./wiki.md) §
+> the tag policy.
 
-Conversion happens on the way IN, so existing posts are unaffected.
+An entry keeps **both** `body` (the stamped MML — the trust boundary) and
+`source` (the markdown as typed — what `forum edit` opens its compose box
+on). `source` reaches only the author and the board's holder: the live
+projection ships it to them alone, and `forum edit` refuses anyone else
+before the box opens. `entry-edited` events carry `priorBody` and
+`priorSource`. Every entry carries `thread` (its root's id; its own on a
+root), so a thread is one indexed read.
+
+⭐ **A body is rendered per reader at read** (`WikiApi.renderStamped`):
+a `<spoiler level>` over the reader's ceiling is deleted before it
+serializes — the live projection renders for each viewer by name, the
+`forum` verb for the acting reader (`ForumsApi.renderBody`).
 
 (markdown → `Mml.markdownToMml` server-side →
 stored MML → `MmlRenderer` displays). `ForumControllerBase.resolveBody`

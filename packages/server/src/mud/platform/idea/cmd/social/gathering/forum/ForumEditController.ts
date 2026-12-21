@@ -19,7 +19,11 @@ export default class ForumEditController extends ForumControllerBase {
     if (!entryId) return this.fail(context, 'entry required', 'entry-required');
     const entry = await ForumsApi.getEntry(entryId);
     if (!entry) return this.fail(context, `No entry '${entryId}'.`, 'no-such-entry');
-    const body = await this.resolveBody(model, context, 'Edit the body:');
+    // ⭐ The edit box opens on the markdown as typed (D5) — asked of the
+    // actor by the edit's own rule, so a reader who may not edit is refused
+    // (a thrown Refusal, worded by its row) and never shown the source.
+    const current = await actor.entrySourceToEdit(entry);
+    const body = await this.resolveBody(model, context, 'Edit the body:', current);
     if (body === null) return; // needs-input, noted (a script has no editor)
     if (!body) return this.fail(context, 'body required', 'body-required');
     try {

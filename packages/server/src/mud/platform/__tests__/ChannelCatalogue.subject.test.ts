@@ -138,6 +138,22 @@ describe('ChannelCatalogue.postToChannel — a subject’s chat on the wire', ()
     expect((heard?.payload as { channelName?: string }).channelName).toBe('gossip');
   });
 
+  it('⭐ a line is stamped under the spoiler policy: no typed markup reaches a reader as markup but <spoiler> (#263, forums W1)', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const speaker = makeAvatar('p1');
+    const listener = makeAvatar('p2');
+    everyone.push(speaker, listener);
+    readers = new Set([speaker.getIdentityPath()!, listener.getIdentityPath()!]);
+
+    await channels.postToChannel(speaker, GOSSIP, 'a <strong>b</strong> [x](mudcmd:look) <spoiler>s</spoiler>');
+
+    const heard = listener.frames.find((f) => f.topic === 'speech.channel');
+    expect(heard?.body).toContain('&lt;strong&gt;');
+    expect(heard?.body).not.toContain('<strong>');
+    expect(heard?.body).not.toContain('mudcmd');
+    expect(heard?.body).toContain('<spoiler>s</spoiler>');
+  });
+
   it('refuses a post the subject refuses (a closed subject, a non-reader) before any line goes out', async () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const speaker = makeAvatar('p1');

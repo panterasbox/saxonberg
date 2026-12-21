@@ -66,6 +66,8 @@ export interface ArgumentLensNode {
 export type ArgumentRelation = 'supports' | 'objects-to' | 'responds-to';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = '/platform/idea/api/forums';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -139,6 +141,22 @@ export class ForumsApi {
 
   static async displayScoreFor(entry: Entry): Promise<number | null> {
     return logic().displayScoreFor(entry);
+  }
+
+  /**
+   * ⭐ An entry's body rendered for the ACTING reader (forums D4) — the
+   * `forum` verb's text read: spoilers over their ceiling deleted, over
+   * their appetite folded. The stored body is stamped MML and is never
+   * shown as it lies.
+   */
+  @CallSecurity(
+    SecurityPolicies.FromModule(
+      '/platform/idea/cmd/social/gathering/forum/ForumControllerBase#ForumControllerBase',
+      { includeSubclasses: true },
+    ),
+  )
+  static async renderBody(entry: Entry): Promise<string> {
+    return logic().renderBody(entry);
   }
 }
 

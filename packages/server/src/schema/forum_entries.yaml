@@ -18,6 +18,11 @@ invariants:
     A thread root has a null `parent`; everything else names its parent
     entry.
   - >-
+    `thread` is the root's id on every entry (its own on a root).
+  - >-
+    `body` is stamped MML, `source` the markdown as typed; `source` is
+    projected only to the author and the board's holder.
+  - >-
     REFUSE under the sandbox.
 sandbox: refuse
 reset: wipe
@@ -26,6 +31,11 @@ indexes:
     why: |
       A board's threads — the board listing read (a subject's path and which
       of its two boards).
+  - keys: { thread: 1 }
+    why: |
+      A thread's whole tree in one read (`readThread`) — every entry carries
+      its root's id (its own on a root), so the tree is never walked by
+      parent queries.
   - keys: { parent: 1 }
     why: |
       A thread's posts. Null parent means a thread root, so this one index

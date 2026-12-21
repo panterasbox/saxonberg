@@ -742,12 +742,23 @@ budgeted. A surface without that pipeline has to admit only what is
 safe on its own, so `MarkdownOptions.tags` names how much literal
 markup an author may write:
 
-| policy | admits | surface |
-|---|---|---|
-| `none` | nothing — everything escapes | `say`, emotes, broadcast |
-| `spoiler` | `<spoiler>` only | channels, `dm`/`tell` |
-| `inert` | presentation: emphasis, lists, headings, tables, spoiler | forum posts |
-| `all` | known markup **plus component candidates** | the wiki |
+| policy | literal tags an author may type | stamped by the server | embeds resolved at read | `mud*:` links | surface |
+|---|---|---|---|---|---|
+| `none` | nothing — everything escapes | the room's `@name` | — | stripped | `say`, emotes, broadcast |
+| `spoiler` | `<spoiler>` only | `mention`, `ref` | — | stripped | channels, `dm`/`tell` |
+| `rich` | the presentation set (`PRESENTATION_TAGS`): emphasis, lists, headings, tables, spoiler | `mention`, `ref` | `quote`, `help` | stripped | forum posts |
+| `all` | known markup **plus component candidates** | — | any component | kept | the wiki |
+
+⭐ The table is ONE place: `TAG_POLICIES` in `api/mml/tags.ts` (the forums
+build replaced `inert` with `rich`). `spoiler` and `rich` bodies are
+**stamped at write** (`WikiApi.stamp` → `WikiRenderer.stamp`) and stored
+as MML; a `rich` body is **rendered per reader at read**
+(`WikiApi.renderStamped` — stages 4–6 only: the policy's embeds, the
+spoiler gate, emit). The reader of a stamped body is the one the call
+names (a subscription push names its viewer) or the acting author; the
+pen at the body's path reads at level 2, the subject's analog of a
+namespace's owners. A level-less `<spoiler>` in a stamped body is a fold
+for every reader and is kept as written.
 
 Defaults preserve what every caller had before the option existed:
 `all` under `longForm`, `none` otherwise.
@@ -769,7 +780,8 @@ level, so there is nothing to gate, only something to fold. `say` stays
 at `none` on purpose: it is acoustic speech, and you cannot speak a
 table.
 
-Forum posts moved from the **chat** dialect to `longForm` + `inert`.
+Forum posts moved from the **chat** dialect to `longForm` + `inert`, and
+then (the forums build) to `rich` through the stamp.
 They are long-form authored prose composed through the same prompt a
 wiki page uses, and until this pass a forum post could not carry a
 heading.

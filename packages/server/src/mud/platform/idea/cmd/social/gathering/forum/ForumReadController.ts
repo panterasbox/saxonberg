@@ -29,9 +29,9 @@ export default class ForumReadController extends ForumControllerBase {
         `${root.getTitle()} (#${root._id})  ${await this.scoreLabel(root)}`,
         '',
       ];
-      lines.push(`  ${this.stripMml(root.getBody())}`);
+      lines.push(`  ${this.stripMml(await ForumsApi.renderBody(root))}`);
       for (const p of posts) {
-        lines.push(`    ↳ #${p._id} ${await this.scoreLabel(p)} ${this.stripMml(p.getBody())}`);
+        lines.push(`    ↳ #${p._id} ${await this.scoreLabel(p)} ${this.stripMml(await ForumsApi.renderBody(p))}`);
       }
       this.send(context, Mml.fromMarkup(`\n${lines.join('\n')}\n`));
       return;

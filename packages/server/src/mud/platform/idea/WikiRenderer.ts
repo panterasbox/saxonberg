@@ -58,7 +58,7 @@
 import { Idea } from '../../lib/stuff/Idea';
 import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
-import { Mml, type MmlNode } from '../../api/mml';
+import { Mml, type MmlNode, type TagPolicy } from '../../api/mml';
 import { AccessApi } from '../../api/access';
 import { AppApi } from '../../api/app';
 import { PlayerApi } from '../../api/player';
@@ -75,6 +75,9 @@ import {
   type RenderOptions,
   type RenderResult,
   type SpoilerLevel,
+  type StampAnswer,
+  type StampOptions,
+  type StampedRenderOptions,
 } from '../../lib/wiki/render';
 
 /**
@@ -196,6 +199,81 @@ export default class WikiRenderer extends Idea {
     try {
       budget.checkOutput(out);
     } catch (err) {
+      const detail = describe(err);
+      diagnostics.push(detail);
+      return { body: Mml.serialize([errorNode(detail)]), diagnostics, budget };
+    }
+    return { body: out, diagnostics, budget };
+  }
+
+  /**
+   * ⭐ **The write half** (forums build D4) — a body a person typed on a
+   * post or a chat line, converted ONCE at write under its surface's
+   * policy and stored as MML.
+   *
+   * `rich` parses the article dialect admitting the presentation set
+   * (`<spoiler>` among it — gated per reader at read); `spoiler` parses
+   * the chat dialect admitting `<spoiler>` alone. Everything else typed is
+   * escaped, a `mud*:` link keeps only its label, and — under both — a
+   * typed `<mention>` or reference is text: the only way one exists in a
+   * stored body is this stamp.
+   *
+   * The writer is derived, never passed. ⚠ Until the mention resolver
+   * lands (forums W3) a chat line resolves `@name` against what the
+   * writer perceives (`<mention stuff-id>`), exactly as before. Never
+   * notifies: `mentions` names who was mentioned and the surface tells
+   * them after its own gates pass.
+   */
+  @CallSecurity(RenderCallers)
+  public async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
+    const dialect =
+      opts.policy === 'rich'
+        ? ({ longForm: true, tags: 'rich' } as const)
+        : ({ tags: 'spoiler' } as const);
+    const writer = opts.policy === 'spoiler' ? asStuff(ExecutionContextApi.getActor()) : null;
+    const resolver = writer !== null ? Mml.perceiverMentionResolver(writer) : undefined;
+    const body = Mml.markdownToMml(source, resolver, dialect).toString();
+    return { ok: true, body, mentions: [], mass: null, hasLink: false };
+  }
+
+  /**
+   * ⭐ **The read half of a stamped body** — stages 4–6 on MML the stamp
+   * already produced: resolve the policy's embeds, gate spoilers for the
+   * reader, emit. No parse from markdown, no snippets, no `[[links]]`:
+   * those are the wiki's, and a stamped body has had its write.
+   *
+   * The reader is `opts.reader` when named (a subscription push, where no
+   * command of theirs runs), else the acting author. Their ceiling is the
+   * wiki's ladder plus one rung: holding the pen at `opts.path` reads at 2
+   * (the subject's analog of a namespace's owners). Over the ceiling is
+   * DELETED — it never serializes, so it never crosses the wire.
+   */
+  @CallSecurity(RenderCallers)
+  public async renderStamped(
+    body: string,
+    opts: StampedRenderOptions,
+  ): Promise<RenderResult> {
+    const budget = this.newBudget();
+    const diagnostics: string[] = [];
+    const reader = await this.stampedReader(opts);
+    let nodes: readonly MmlNode[];
+    try {
+      budget.checkOutput(body);
+      nodes = Mml.parseTree(body);
+      // 4. the policy's embeds — only those (the tag-policy table).
+      nodes = await this.resolveComponents(nodes, {}, budget, diagnostics, opts.policy);
+    } catch (err) {
+      // @quiet not silent: a bound hit mid-pipeline renders as an inline error node and is returned in `diagnostics` (as `render`)
+      const detail = describe(err);
+      diagnostics.push(detail);
+      return { body: Mml.serialize([errorNode(detail)]), diagnostics, budget };
+    }
+    // 5. gate · 6. emit
+    const out = Mml.serialize(this.gateNodes(nodes, SpoilerLevels.OPEN, reader, false, true));
+    try {
+      budget.checkOutput(out);
+    } catch (err) {
+      // @quiet not silent: an over-budget output renders as an inline error node and is returned in `diagnostics`
       const detail = describe(err);
       diagnostics.push(detail);
       return { body: Mml.serialize([errorNode(detail)]), diagnostics, budget };
@@ -606,6 +684,7 @@ export default class WikiRenderer extends Idea {
     opts: RenderOptions,
     budget: RenderBudget,
     diagnostics: string[],
+    policy: TagPolicy = 'all',
   ): Promise<readonly MmlNode[]> {
     const out: MmlNode[] = [];
     for (const node of nodes) {
@@ -613,7 +692,9 @@ export default class WikiRenderer extends Idea {
         out.push(node);
         continue;
       }
-      if (!Mml.componentCandidate(node.tag)) {
+      // A component the policy does not embed is not resolved: under the
+      // wiki (`all`) every candidate is; a stamped body only its embeds.
+      if (!Mml.componentCandidate(node.tag) || !Mml.embedsUnder(policy, node.tag)) {
         // Grammar markup (or a name that could never be a module
         // basename — those stay literal, having survived the parser).
         out.push({
@@ -626,6 +707,7 @@ export default class WikiRenderer extends Idea {
               opts,
               budget,
               diagnostics,
+              policy,
             )),
           ],
         });
@@ -728,6 +810,7 @@ export default class WikiRenderer extends Idea {
     inherited: SpoilerLevel,
     reader: ReaderProfile,
     tagged: boolean,
+    keepBareFolds = false,
   ): MmlNode[] {
     const out: MmlNode[] = [];
     for (const node of nodes) {
@@ -760,12 +843,16 @@ export default class WikiRenderer extends Idea {
         effective,
         reader,
         tagged || needsTag,
+        keepBareFolds,
       );
       // The authored `<spoiler>` is a declaration, not output: unwrap
       // it and let `needsTag` decide whether a display wrapper is
-      // emitted for THIS reader.
+      // emitted for THIS reader. ⚠ A stamped body's level-less
+      // `<spoiler>` is a fold for EVERY reader, as in chat (no level to
+      // gate, only something to fold) — it is kept as written.
+      const bareFold = keepBareFolds && node.tag === 'spoiler' && node.attrs.level === undefined;
       const kept: MmlNode[] =
-        node.tag === 'spoiler'
+        node.tag === 'spoiler' && !bareFold
           ? children
           : [{ kind: 'tag', tag: node.tag, attrs: node.attrs, children }];
       if (needsTag) {
@@ -842,6 +929,29 @@ export default class WikiRenderer extends Idea {
         : actor !== null
           ? SpoilerLevels.parse(ShellApi.resolveSetting<number>(actor, APPETITE_SETTING))
           : SpoilerLevels.OPEN;
+    return { ceiling, appetite: declared > ceiling ? ceiling : declared };
+  }
+
+  /**
+   * The reader of a stamped body (see {@link renderStamped}): named, else
+   * the acting author; the wiki's ceiling, raised to 2 by the pen at
+   * `opts.path`; appetite from their setting, clamped to the ceiling.
+   */
+  private async stampedReader(opts: StampedRenderOptions): Promise<ReaderProfile> {
+    const actor = opts.reader ?? asStuff(ExecutionContextApi.getActingAuthor());
+    let ceiling = await this.ceilingFor(actor);
+    if (
+      actor !== null &&
+      ceiling < 2 &&
+      opts.path !== undefined &&
+      (await AccessApi.canAtPath(actor, 'write-document', opts.path))
+    ) {
+      ceiling = 2;
+    }
+    const declared =
+      actor !== null
+        ? SpoilerLevels.parse(ShellApi.resolveSetting<number>(actor, APPETITE_SETTING))
+        : SpoilerLevels.OPEN;
     return { ceiling, appetite: declared > ceiling ? ceiling : declared };
   }
 

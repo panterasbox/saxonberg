@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   KNOWN_TAGS,
-  INERT_TAGS,
+  PRESENTATION_TAGS,
   passthroughAllows,
   type TagPolicy,
 } from '../mml/tags';
@@ -61,14 +61,14 @@ describe('⚠⚠ identity claims are never author-writable', () => {
     // human being is behind a figure — the exact fact a disguise
     // exists to hide — and one who could write `<thing>` could plant a
     // clickable referring to an object that is not there.
-    const policies: TagPolicy[] = ['none', 'spoiler', 'inert'];
+    const policies: TagPolicy[] = ['none', 'spoiler', 'rich'];
     for (const policy of policies) {
       for (const tag of IDENTITY_CLAIMS) {
         expect(passthroughAllows(policy, tag)).toBe(false);
       }
     }
     for (const tag of IDENTITY_CLAIMS) {
-      expect(INERT_TAGS.has(tag)).toBe(false);
+      expect(PRESENTATION_TAGS.has(tag)).toBe(false);
     }
   });
 

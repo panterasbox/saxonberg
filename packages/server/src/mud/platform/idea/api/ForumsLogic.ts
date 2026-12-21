@@ -5,7 +5,7 @@
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import { Mml } from '../../../api/mml';
+import { WikiApi } from '../../../api/wiki';
 import { SubjectApi, type SubjectAnswer } from '../../../api/subject';
 import { DocumentApi } from '../../../api/document';
 import { PlayerApi } from '../../../api/player';
@@ -45,25 +45,16 @@ const ForumsActorCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * ⭐ A forum post is **long-form authored prose**, so it parses the
- * article dialect — headings, nested lists, pipe tables — exactly like
- * a wiki article. It reached this build parsing the CHAT dialect,
- * which meant a post composed through the same compose prompt as a
- * wiki page could not carry a heading.
- *
- * ⚠ `tags: 'inert'`, NOT the wiki's `'all'`. The wiki can admit every
- * tag because its pipeline resolves components against a
- * charset-restricted namespace and gates spoilers; a forum post is
- * stored as MML and rendered directly, so what it admits has to be
- * safe on its own. Inert means presentation only — no `<link>` or
- * `<mention>` (the client turns those into clickables that ISSUE
- * COMMANDS) and none of the identity tags the composer emits on the
- * server's authority.
- *
- * Existing posts are unaffected: conversion happens on the way IN, so
- * only new bodies parse this way.
+ * ⭐ A forum post is **long-form authored prose**, stamped once at write
+ * under the `rich` policy (forums D4/D5): the article dialect — headings,
+ * nested lists, pipe tables — admitting the presentation set and nothing
+ * that acts or claims. The stamped MML is `body`; the markdown as typed is
+ * `source`. Rendered per reader at read (`renderStamped`), which is where
+ * a `<spoiler level>` over the reader's ceiling is deleted.
  */
-const FORUM_DIALECT = { longForm: true, tags: 'inert' } as const;
+async function stampPost(source: string): Promise<string> {
+  return (await WikiApi.stamp(source, { policy: 'rich' })).body;
+}
 
 /**
  * ⭐ A forum post is durable text others read, so a mute reaches it too
@@ -185,8 +176,12 @@ export class ForumsLogic extends ApiLogic {
     entry.relation = 'reply';
     entry.author = author;
     entry.title = title;
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    entry.body = await stampPost(body);
+    entry.source = body;
     entry.up = isArgument ? 0 : 1; // auto-upvote own (popularity only).
+    await entry.save();
+    // A root is its own thread — known only once the row has its id.
+    entry.thread = entry._id!;
     await entry.save();
     if (!isArgument) await seedAuthorVote(entry._id!, author);
     await recordEvent({
@@ -227,14 +222,16 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = 'reply';
     entry.author = author;
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    entry.body = await stampPost(body);
+    entry.source = body;
+    entry.thread = threadOf(parent);
     entry.up = 1; // auto-upvote own.
     await entry.save();
     await seedAuthorVote(entry._id!, author);
     await recordEvent({
       kind: 'reply-created',
       subject: entry.subject,
-      thread: await threadRootId(parent),
+      thread: entry.thread,
       entry: entry._id!,
       actor: author,
       data: { parent: parent._id },
@@ -273,14 +270,16 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = relation;
     entry.author = author;
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    entry.body = await stampPost(body);
+    entry.source = body;
+    entry.thread = threadOf(parent);
     // No vote seeding — argument entries are reputation-blind (up/down are
     // never read under the argument organizer).
     await entry.save();
     await recordEvent({
       kind: 'argument-attached',
       subject: entry.subject,
-      thread: await threadRootId(parent),
+      thread: entry.thread,
       entry: entry._id!,
       actor: author,
       data: { parent: parent._id, relation },
@@ -295,31 +294,51 @@ export class ForumsLogic extends ApiLogic {
     entry: Entry,
     body: string,
   ): Promise<Entry> {
-    AccessApi.requireActor(actor);
-    // The author, or whoever holds the subject's path (controller-liquidity
-    // D9: asked here, of the actor, not in the controller).
-    if (
-      entry.getAuthor() !== authorIdOf(actor) &&
-      !(await DocumentApi.mayWrite(actor, entry.getSubject()))
-    ) {
-      throw new Refusal('not-entry-author');
-    }
+    await refuseUnlessMayEdit(actor, entry);
     refuseIfModerated(actor, body);
-    // Edit-in-place on the Entry; the prior body is captured into the
-    // append-only `'entry-edited'` event so the trail is lossless.
+    // Edit-in-place on the Entry; the prior body AND source are captured
+    // into the append-only `'entry-edited'` event so the trail is lossless
+    // (D5).
     const priorBody = entry.getBody();
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    const priorSource = entry.getSource();
+    entry.body = await stampPost(body);
+    entry.source = body;
     entry.editedAt = new Date();
     await entry.save();
     await recordEvent({
       kind: 'entry-edited',
       subject: entry.getSubject(),
-      thread: await threadRootId(entry),
+      thread: threadOf(entry),
       entry: entry._id!,
       actor: authorIdOf(actor),
-      data: { priorBody },
+      data: { priorBody, priorSource },
     });
     return entry;
+  }
+
+  /**
+   * ⭐ The markdown `actor` may edit `entry` from (D5) — what the edit box
+   * opens on. Asked by the same rule as the edit (the author, or the pen at
+   * the subject's path), so the source reaches nobody else; refuses
+   * `not-entry-author` otherwise.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async sourceToEdit(actor: Stuff, entry: Entry): Promise<string> {
+    await refuseUnlessMayEdit(actor, entry);
+    return entry.getSource();
+  }
+
+  /**
+   * An entry's body rendered for the ACTING reader (the CLI read, D4):
+   * spoilers over their ceiling deleted, over their appetite folded.
+   */
+  @CallSecurity(ForumsApiCallers)
+  public async renderBody(entry: Entry): Promise<string> {
+    const rendered = await WikiApi.renderStamped(entry.getBody(), {
+      policy: 'rich',
+      path: entry.getSubject(),
+    });
+    return rendered.body;
   }
 
   // --- Voting -------------------------------------------------------
@@ -371,7 +390,7 @@ export class ForumsLogic extends ApiLogic {
     await recordEvent({
       kind: 'vote-cast',
       subject: entry.getSubject(),
-      thread: await threadRootId(entry),
+      thread: threadOf(entry),
       entry: entry._id!,
       actor: voter,
       data: { value: nextState, up: entry.up, down: entry.down },
@@ -412,7 +431,8 @@ export class ForumsLogic extends ApiLogic {
     // not every comment in the board. Collect descendants by walking the
     // parent edges, then sort siblings within each parent. Order is
     // parent-before-child so the client can build the nesting in one pass.
-    const all = await Entry.find({ subject: root.getSubject(), organizer: root.getOrganizer() });
+    // ⭐ One indexed read of the thread's own entries (`thread` = its root).
+    const all = await Entry.find({ thread: root._id! });
     const childrenOf = new Map<string, Entry[]>();
     for (const e of all) {
       if (e.parent === null) continue;
@@ -550,15 +570,28 @@ async function seedAuthorVote(entryId: string, author: string): Promise<void> {
   await v.save();
 }
 
-/** Walk the parent chain to the thread root's `_id`. */
-async function threadRootId(entry: Entry): Promise<string> {
-  let cur = entry;
-  while (cur.parent !== null) {
-    const p = await Entry.findById(cur.parent);
-    if (!p) break;
-    cur = p;
+/**
+ * The thread an entry is in: its root's id (its own on a root), stamped at
+ * the write. ⚠ Rows written before `thread` existed have none —
+ * `forum_entries` is reset at deploy (P22), not read around.
+ */
+function threadOf(entry: Entry): string {
+  return entry.getThread();
+}
+
+/**
+ * ⭐ Who may edit an entry, and read its source (D5): the author, or
+ * whoever holds the subject's path (controller-liquidity D9: asked here,
+ * of the actor, not in the controller).
+ */
+async function refuseUnlessMayEdit(actor: Stuff, entry: Entry): Promise<void> {
+  AccessApi.requireActor(actor);
+  if (
+    entry.getAuthor() !== authorIdOf(actor) &&
+    !(await DocumentApi.mayWrite(actor, entry.getSubject()))
+  ) {
+    throw new Refusal('not-entry-author');
   }
-  return cur._id!;
 }
 
 /** The query that finds one board's entries. */

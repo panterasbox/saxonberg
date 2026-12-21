@@ -43,6 +43,7 @@
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import type { MmlNode } from '../../api/mml';
 import type { RenderBudget } from './RenderBudget';
+import type { Stuff } from '../stuff/Stuff';
 
 /**
  * A reveal level. 0 is open (the default for anything untagged — see
@@ -220,6 +221,65 @@ export interface RenderOptions {
    * the seam also lets a test drive link resolution without a database.
    */
   resolveLink?: (ref: string) => Promise<LinkTarget | null>;
+}
+
+/**
+ * The policies a body is stamped under (the tag-policy table's two
+ * write-time rows): `rich` is the article dialect with the presentation
+ * set (a forum post), `spoiler` the chat dialect (a channel line, a dm).
+ */
+export type StampPolicy = 'spoiler' | 'rich';
+
+/**
+ * ⭐ Per-call options for the **write-time** stamp
+ * (`WikiApi.stamp`). The writer is derived from the execution context,
+ * never passed. Later waves add `picks` (the composer's resolved
+ * mentions) and `quote` (the entry a reply quotes).
+ */
+export interface StampOptions {
+  policy: StampPolicy;
+}
+
+/**
+ * What a stamp produced: the MML to store, and what the surface that owns
+ * the write does with it after its own gates pass. ⚠ A stamp never
+ * notifies — `mentions` is who was named (identity paths), and the
+ * surface tells them.
+ */
+export interface StampAnswer {
+  ok: true;
+  /** The stamped MML — the trust boundary: nothing typed becomes a stamp after this. */
+  body: string;
+  /** Identity paths of the people the body mentions. */
+  mentions: readonly string[];
+  /** A mass mention, if the body made one. */
+  mass: 'here' | 'channel' | null;
+  /** Whether the body carries a stamped web reference. */
+  hasLink: boolean;
+}
+
+/**
+ * Per-call options for the **read-time** render of a stamped body
+ * (`WikiApi.renderStamped`): the policy's embeds resolved, spoilers gated
+ * for the reader.
+ */
+export interface StampedRenderOptions {
+  /** The policy the body was stamped under. */
+  policy: StampPolicy;
+  /**
+   * The path the body is posted at (a forum post's subject). Whoever holds
+   * the pen there reads at level 2 — the subject's analog of a wiki
+   * namespace's owners. Absent, that rung is not offered.
+   */
+  path?: string;
+  /**
+   * ⚠ The person the render is FOR, when no command of theirs is running —
+   * a subscription push re-projecting for each viewer, where the ambient
+   * context is whoever's write woke it. Absent, the acting author (as
+   * `render`). Only the renderer's admitted callers can pass it, and each
+   * passes the holder of the session the output goes to.
+   */
+  reader?: Stuff;
 }
 
 /** Where a resolved `[[Page]]` points. */

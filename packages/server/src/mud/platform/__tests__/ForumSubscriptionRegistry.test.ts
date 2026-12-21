@@ -39,6 +39,8 @@ import {
 } from '../../lib/forum/SubjectSubscriber';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { TestHarnessApi } from '../../api/test-harness';
+import { AppApi } from '../../api/app';
+import { AccessApi } from '../../api/access';
 
 let kit: ForumKit;
 let busHandler: ((payload: unknown) => void) | null;
@@ -95,6 +97,9 @@ beforeEach(() => {
   rowsAtFire = [];
 
   vi.spyOn(MixinApi, 'isSensor').mockReturnValue(true as never);
+  // Bodies render per reader (forums D4); the render budget reads its
+  // operator limits, which fall back to the defaults.
+  vi.spyOn(AppApi, 'setting').mockReturnValue('');
   // Capture the registry's single EventApi.on handler...
   vi.spyOn(EventApi, 'on').mockImplementation(((_kind: string, handler: unknown) => {
     busHandler = handler as (payload: unknown) => void;
@@ -301,6 +306,68 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     expect(claimA.inCircle).toBe(true);
     expect(claimB.inCircle).toBe(false);
   });
+  /* ─── bodies render per reader (forums W1, D4/D5) ─── */
+
+  it('⭐ a post renders as written, and a reader below a spoiler’s ceiling never receives it', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const source = [
+      '# The plan',
+      '',
+      '- first',
+      '  - nested',
+      '- second',
+      '',
+      '| a | b |',
+      '| --- | --- |',
+      '| 1 | 2 |',
+      '',
+      '<spoiler level="2">the boss is a mimic</spoiler>',
+    ].join('\n');
+    const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'Plan', source));
+    // Stored stamped, with the source beside it.
+    expect(thread.getSource()).toBe(source);
+    expect(thread.getThread()).toBe(thread._id);
+    expect(thread.getBody()).toContain('<spoiler level="2">the boss is a mimic</spoiler>');
+
+    // A reader at ceiling 0 (no pen, not the author).
+    const reader = fakeInteractive();
+    await reader.subscribe('r', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
+    // The board's holder: the pen at the subject's path reads at 2.
+    const holder = makeActor();
+    vi.spyOn(AccessApi, 'canAtPath').mockImplementation((async (who: unknown) => who === holder) as never);
+    const held = fakeInteractive(holder);
+    await held.subscribe('h', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
+
+    type BodyRecord = { id: string; body: string; source?: string };
+    const recordsOf = (id: string): BodyRecord[] =>
+      (envelopes.find((e) => e.type === 'subscription-result' && e.subscriptionId === id) as unknown as {
+        snapshot: { records: BodyRecord[] };
+      }).snapshot.records;
+    const forReader = recordsOf('r').find((r) => r.id === thread._id)!;
+    const forHolder = recordsOf('h').find((r) => r.id === thread._id)!;
+
+    // Renders as before: heading, the nested list, the table.
+    for (const body of [forReader.body, forHolder.body]) {
+      expect(body).toContain('<h1');
+      expect(body).toContain('The plan');
+      expect(body.match(/<list/g)?.length).toBe(2);
+      expect(body).toContain('<table>');
+    }
+    // ⚠ Deleted for the reader below the ceiling — absent from the payload.
+    expect(forReader.body).not.toContain('mimic');
+    expect(JSON.stringify(envelopes.filter((e) => e.subscriptionId === 'r'))).not.toContain('mimic');
+    // Kept and folded for the holder.
+    expect(forHolder.body).toContain('<spoiler level="2">the boss is a mimic</spoiler>');
+
+    // ⚠ `source` reaches only the author and the holder.
+    expect(forReader.source).toBeUndefined();
+    expect(forHolder.source).toBe(source);
+    const authored = fakeInteractive(creator);
+    await authored.subscribe('a', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
+    expect(recordsOf('a').find((r) => r.id === thread._id)!.source).toBe(source);
+  });
+
   /* ─── the subject rail (`kind: 'subjects'`) ─── */
 
   it('projects a subject by its path with its lit surfaces, not a flat board list', async () => {
