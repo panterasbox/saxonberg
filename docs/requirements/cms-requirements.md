@@ -281,6 +281,21 @@ None — no state of a body or person.
 11. **The site stays on the manual `pages` button** (owner).
 12. **`chattel` is the Chattel mixin's page**; `good` is re-subjected (owner).
 
+13. **At /plan (owner, 2026-12-21):**
+    - **The reference is built by CI** on each merge that changes server code (about a minute of CI), and the box fetches it
+      when it follows master; the site stays manual.
+    - **Pack mixins are in the reference** — every capability pack's source is read with the kernel's, so every mixin page has
+      its reference block.
+    - **`recall` and `query` through a token answer only inside its extent**; with no `read` scope: *"this token cannot read."*
+    - **A law leaf's Open as card opens it in the wiki card**, as a reference entry.
+    - **Which card opens a document kind is said by the card**, never by the kind row.
+    - **A guest sees the CMS item**; opening it answers *"Browsing the game needs a character. Make one and it is yours to
+      read."* (drafted; read at review).
+    - Wording taken as written: a banned owner's waiting token work stops with **no new line** (the ban was told at the door);
+      one mixin nothing composes: *"Nothing here composes Container yet."*; the composition page's handle
+      **`container-and-sealable`**; the `cms` description *"Browse the game's content, source and documents"*; a help embed
+      missing its topic: *"[wiki: <help> needs a topic]"*.
+
 ## Lens pass
 
 1. **Pedagogy.** Reading the code and rows a thing is made of is how a player learns the capability model; the inspection click
