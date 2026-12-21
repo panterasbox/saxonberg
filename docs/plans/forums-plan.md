@@ -439,6 +439,9 @@ on every row; nothing queries rows for it today.
 - **G1, after W2 (owner, 2026-12-21)** — a law link opens the law's board (*"Board is fine"*; no law reader verb).
   ⭐ **`[[bill:12]]` → `bill 12` (the Compact's legislature by default), `[[thread:6b29]]` and `[[post:7c31]]` →
   `forum read <id>` are links too** — built in W4. The ask-which words *"the board"*, *"the help topic"* are kept.
+- **After W3 (owner, 2026-12-21)** — ⭐ G5: a mention opens **`score <who>`, widened** to accept a stamped mention from
+  anywhere and show the stranger card it already has plus public standing (no new verb). ⭐ A mention in a DM files a
+  notice: *"Remy mentioned you in a direct message."* (toast + inbox, like the channel line). Both → W5.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
