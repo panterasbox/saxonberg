@@ -147,6 +147,21 @@ describe('keygen', () => {
     expect(rekey).toMatchObject({ outcome: 'ok', facts: { recipient, key: KeyShares.keyOf(recipient), archivist: null } });
   });
 
+  it('⭐ #282 the SSM path is the tree the box\'s env file was rendered from, never a production guess', async () => {
+    delete ctx.env.DEPLOY_ENV;
+    writeFileSync(join(cwd, '.env'), 'MONGODB_DATABASE=world\nDEPLOY_ENV=dev\n');
+    expect(await tool('keygen')).toBe(0);
+    expect(lines[4]).toMatch(/--name \/saxonberg\/dev\/ARCHIVE_RECIPIENT /);
+  });
+
+  it('⭐ #282 with no DEPLOY_ENV anywhere the line names no tree at all', async () => {
+    delete ctx.env.DEPLOY_ENV;
+    expect(await tool('keygen')).toBe(0);
+    expect(lines[4]).not.toContain('/saxonberg/production/');
+    expect(lines[4]).toContain('/saxonberg/<env>/ARCHIVE_RECIPIENT');
+    expect(lines[4]).toContain('names no DEPLOY_ENV');
+  });
+
   it('twice is refused', async () => {
     await tool('keygen');
     expect(await tool('keygen')).toBe(1);
