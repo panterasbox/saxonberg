@@ -737,9 +737,10 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
      * Fold the current medium's inhaled contaminant (if any) into the body's
      * metabolism toxin burden — the biome `contaminant` seam's first consumer.
      * No-op for a clean medium or a non-Metabolic body. Bounded: one
-     * increment per reassess, cleared over time by the toxin's `Condition`.
+     * increment per breath a reassess stands for, cleared over time by the
+     * toxin's `Condition`.
      */
-    private async applyMediumContaminant(): Promise<void> {
+    private async applyMediumContaminant(breaths: number): Promise<void> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isMetabolic(self)) return;
       let contaminant: string | null = null;
@@ -756,7 +757,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
         AppSettingKeys.respirationContaminantBurdenPerBreath,
         5,
       );
-      self.addToxinBurden(contaminant, perBreath);
+      self.addToxinBurden(contaminant, perBreath * breaths);
     }
 
     /**
@@ -770,7 +771,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
      * perfectly breathable room can be poisoning you, which is the
      * whole carbon-monoxide lesson.
      */
-    private applyMediumContents(): void {
+    private applyMediumContents(breaths: number): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isMetabolic(self)) return;
       if (!MixinApi.isContainable(self) || !self.getContainer()) return;
@@ -785,12 +786,45 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
         if (!material) continue;
         for (const toxin of MixinApi.hasToxicity(material) ? material.getToxicity() : []) {
           if (!(toxin.amount > 0)) continue;
-          self.addToxinBurden(toxin.type, toxin.amount * c.amount);
+          self.addToxinBurden(toxin.type, toxin.amount * c.amount * breaths);
         }
       }
     }
 
-    public async reassess(): Promise<void> {
+    /**
+     * ⭐⭐ One re-resolve at a time (#357). A body in a crisis asks for one
+     * every breath beat, and a jump of the clock replays a day's beats
+     * SYNCHRONOUSLY — none of the asks can run until the jump returns, so
+     * each was queued, and the ten thousand a day from one mullet in an
+     * ebbing tidepool ran after it, every one reading the same final world
+     * (the soak lane's minutes-long shore reads were waiting behind them).
+     * Asks that arrive while one runs are served by ONE more run, started
+     * after the last of them; it doses the air's toxins for every breath
+     * it stands for, so the body takes on exactly what the asks did.
+     */
+    public reassess(): Promise<void> {
+      this._reassessAsked++;
+      if (this._reassessRun !== null) return this._reassessRun;
+      const run = (async (): Promise<void> => {
+        try {
+          while (this._reassessAsked > 0) {
+            const breaths = this._reassessAsked;
+            this._reassessAsked = 0;
+            await this.reassessOnce(breaths);
+          }
+        } finally {
+          this._reassessRun = null;
+        }
+      })();
+      this._reassessRun = run;
+      return run;
+    }
+    /** The re-resolve in flight, which every ask made meanwhile joins (runtime). */
+    private _reassessRun: Promise<void> | null = null;
+    /** Asks not yet served by a run — the breaths the next one stands for (runtime). */
+    private _reassessAsked = 0;
+
+    private async reassessOnce(breaths: number): Promise<void> {
       const self = this as unknown as Stuff;
       // ⚠ A body destructed mid-drain (a released fish) still has a tick
       // or a move hook in flight; an inert proxy answers every read with
@@ -848,8 +882,8 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // (smoke → carbon monoxide) takes on the toxin as a metabolism burden,
       // whether or not it can still exchange O₂. An enclosed fire poisons as
       // well as smothers.
-      await this.applyMediumContaminant();
-      this.applyMediumContents();
+      await this.applyMediumContaminant(breaths);
+      this.applyMediumContents(breaths);
       const drain = engaged.getEngagementByType('respiration-drain');
       const recovery = engaged.getEngagementByType('respiration-recovery');
 
