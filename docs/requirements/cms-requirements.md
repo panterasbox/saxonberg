@@ -81,8 +81,8 @@ mixin page's reference block and build-1's help embed alike. Whichever lands sec
 - **The account menu's CMS item** — wizard-only today; shown to everyone now.
 - **The ten written mixin pages in `wiki-starter`** (atmospheric, branded, chattel, combatant, concealable, employed, good,
   hauler, perceptible, propertied) — they stay where they are; a mixin's page is found by its subject, never by its handle.
-  ⚠ `good` and `chattel` both name the Chattel mixin as their subject — **which one is the mixin's page is a decision for
-  review**; the lean is `chattel`, with `good` re-subjected to the composition it actually describes.
+  `good` and `chattel` both name the Chattel mixin as their subject: **`chattel` is the mixin's page** (owner); `good` is
+  re-subjected to the composition it describes.
 - **The inspection card's popover chip** `help mixin.<Name>` — replaced by the page.
 - **The `help` card's label "the rulebook"** — retired; one card, "the wiki".
 - **The `pages` CI job** — its output changes.
@@ -230,8 +230,7 @@ card**, **About <Mixin>**, **Full reference ↗**, **read only**; the public pag
 ### What happens on its own
 
 - **Production builds the reference** on every deploy that changes code; nobody runs `pnpm docs` by hand.
-- **The site republishes** when the reference changes on master — fired by a merge to master that changes code. **(Decision for
-  review: automatic, or still the manual button?)**
+- **The site republishes by the manual `pages` button**, as today (owner, 2026-12-21) — no CI minutes on every merge.
 - **A stub page exists for every mixin** the moment the mixin exists; nothing is authored.
 - **Token-started work stops** when its token is revoked, expires, or its owner is banned — checked at each step the work takes.
 
@@ -279,6 +278,8 @@ None — no state of a body or person.
 8. **Public URL `/wiki/<namespace>/<page>`** (owner).
 9. **One card, named "the wiki"** (owner).
 10. **The verb and menu item stay `cms` / CMS** (owner), not MCMS: the M marks our languages, and the CMS is a tool.
+11. **The site stays on the manual `pages` button** (owner).
+12. **`chattel` is the Chattel mixin's page**; `good` is re-subjected (owner).
 
 ## Lens pass
 
@@ -339,7 +340,7 @@ Paces: `instant` · `short` · `staged`. Assertions: `player` (player verbs only
 ### Soak drive
 
 1. `span` `staged` — Across a week of the box following master: after each code merge the reference is rebuilt and `help api`
-   answers; the public page answers throughout; the site matches master.
+   answers; the public page answers throughout.
 
 ## Acceptance criteria
 
