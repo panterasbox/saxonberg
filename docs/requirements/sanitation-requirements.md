@@ -1,193 +1,265 @@
-# Bodies and sanitation — requirements
+# Sanitation — requirements
 
 **Kind:** feature
-**Leads from:** kernel. **First consumer:** the Pantera's Box Lounge's restroom (downstairs) and its cellar reclaimer, in
-this build. The Terminus test fixtures' house bathrooms are the second consumer; they drain to the shipped Wharfside outfall.
-**Scope estimate:** about seven waves and about 36 blocking-drive steps. Packs touched: platform, generic-objects,
-arcana, panterasbox-lounge, test-fixtures, the water pack. One shared mechanism changes: metabolism gains an output, so
-the plan censuses metabolism's readers.
+**Leads from:** kernel. **First consumer:** the Pantera's Box Lounge's restroom (downstairs), its reclaimer and **Stew**,
+the lounge's steward, who keeps it, all in this build. The Terminus test fixtures are the second consumer: homes, a café
+and a shop, draining to the shipped Wharfside outfall.
+**Scope estimate:** about ten waves and about 50 blocking-drive steps. Packs touched: platform, generic-objects, arcana,
+panterasbox-lounge, morality-commons, trade-plumbing, test-fixtures, the water pack. Shared mechanisms that change:
+metabolism gains an output; the beat vocabulary gains three beats (public contract, versioned); dirt gains a record of
+who soiled and who cleaned. The plan censuses each one's readers.
 
-Every body turns what it takes in into waste. Relieving yourself is one short act, and what matters is where the waste
-goes. The sink is the technology, and it changes from epoch to epoch: open ground, a chamber pot, a water closet to a
-sewer, an arcane reclaimer. The waste never becomes an object. It lands as **dirt** (on a floor, the ground, your hands)
-or as **liquid in a vessel** (a toilet bowl, a pot, a cup). The model the slates decided is that bodies are bodies and
-the meaningful decisions are infrastructure and place, never a chore on a timer.
+**Sanitation is a whole system, built tall** (the owner, 2026-12-21: *"take these systems the bar implies and build just
+those pieces in full, tall builds not wide … the branch name is 'sanitation' — wouldn't that imply a whole trade staffed
+with npcs like anything else we've built?"*). Every body turns what it takes in into waste. Relieving yourself is one
+short act, and what matters is where the waste goes and **who keeps the place it goes**. A shared restroom is kept up
+by everyone who uses it: ordinary use wears it, the inconsiderate leave it worse, and the attendant and the considerate
+clean it. The moral weight of that rides **tropes** measured against **each venue's own norms**. The sink is the
+technology and changes from epoch to epoch (open ground, a chamber pot, a water closet to a sewer, an arcane reclaimer).
+The waste never becomes an object: it lands as **dirt** or as **liquid in a vessel**.
 
-Seeds: [sanitation-and-pollution-slate](../slates/trades/sanitation-and-pollution-slate.md) §§ 1, 1a, 1b, 1c (designed);
-[bathroom-slate](../slates/world/bathroom-slate.md) § *The restroom guideline* (decided);
-[lounge-slate](../slates/world/lounge-slate.md) § *The restroom*. ⚠ [sanitation-slate](../slates/trades/sanitation-slate.md)
-is litter, impound and salvage. It is not in this build.
+⭐⭐ **Built general, the restroom first** (the owner, 2026-12-21: *"yes build them general, restroom as first
+consumer"*). The restroom is the first instance of six patterns a home, a business, a ship or a station share (*The
+general patterns*, below). The substrate is built in its general shape; the only content using it in this build is
+the restroom. The next shared kitchen, fitting room or voting booth is rows.
 
-Also in this build, because it owns the metabolism code (the owner, 2026-12-21, by the orchestrator's dispatch):
-**#364** (a muted accused dies of dehydration ~10 game-hours after a full nourish) and **#317** (a cold, shivering body
-burns less food than a warm one).
+Seeds: [sanitation-and-pollution-slate](../slates/trades/sanitation-and-pollution-slate.md) §§ 1–1c (designed);
+[bathroom-slate](../slates/world/bathroom-slate.md) § *The restroom guideline*, § *The drop-in room*;
+[lounge-slate](../slates/world/lounge-slate.md) § *The restroom*, § *Cleanup*;
+[daves-bar-slate](../slates/world/daves-bar-slate.md) § *Steward 6 — "Stew"*;
+[tropes-slate](../slates/engine/tropes-slate.md) § 1a (the morality engine), N1–N7.
+⚠ [sanitation-slate](../slates/trades/sanitation-slate.md) is litter, impound and salvage, and is not in this build.
+
+Also in this build, because it owns the metabolism code (the owner, 2026-12-21): **#364** (a muted accused dies of
+dehydration ~10 game-hours after a full nourish) and **#317** (a cold, shivering body burns less food than a warm one).
 
 ## What already exists
 
-- **Metabolism** tracks satiation, hydration and endurance, toxin burdens and blood alcohol. It shows *hungry/thirsty*
-  through the body's felt ladder (the `BODY` shelf row and one-line cues, the sleepiness pattern). It has **no output**:
-  food is "consumed into the abstraction", and `vomit` is the only way anything leaves. ⚠ Three written *nevers* stand
-  against this build: `metabolism.md` § *Deliberately not modeled* ("will not become one"), `furnishing.md`'s bathroom
-  row ("no waste, as a standing decision"), and the toilet row, whose test asserts it does nothing.
-- **Cleanliness** ships the rest of the waste chain. Dirt is state by kind (`manure` is a film carrying E. coli, with an
-  odor). Hands take deposits. The floor bands are *clean · marked · soiled · filthy*. A filthy floor smells and breeds
-  pests. You `sweep` into a heap and `dispose` it into a midden, which becomes compost.
-- **Washing**: a bare `wash` washes your hands; `wash <garment> in basin`; `bathe`. Clean hands are already the medic's
-  rule.
-- **Water**: the watershed ships the **disposal conduit** ("a sewer is the same object reversed") and contamination by
-  kind downstream. Terminus's Wharfside outfall is a working one. Water supply ships plumbed taps (`PlumbedMixin`);
-  **drains are not modelled.**
-- **Fixtures**: the bathroom room and archetype (basin and tub real, toilet prose); the midden; the TPA booth, a
-  one-at-a-time lockable enclosure you `go booth` into and `out` of.
-- **The lounge** runs its water and lights on the cellar's mana. It has **no restroom** today.
-- **Sleep and absence**: a felt sleepiness ladder, the urge-wakes-a-sleeper rule for needs, logout as a night with a
-  floor, the pause freezing a body.
-- **Disciplines**: `domestic-services` (cleaning). No sanitation discipline.
+- **Metabolism** tracks satiation, hydration and endurance, toxin burdens and blood alcohol; coffee and tea carry a
+  `caffeine` nutrient. It shows *hungry/thirsty* through the body's felt ladder (the `BODY` shelf row and one-line cues,
+  the sleepiness pattern). It has **no output**: `vomit` is the only way anything leaves. ⚠ Three written *nevers* stand
+  against this build: `metabolism.md` § *Deliberately not modeled*, `furnishing.md`'s bathroom row, and the toilet row,
+  whose test asserts it does nothing.
+- **Pathogens** ship as infection rows (salmonella, E. coli, perfringens, staph, botulinum, wound sepsis). Each row's
+  `signature` drains hydration and adds pain; the water goes nowhere.
+- **The mind** — equanimity, slowed by the body's feeds `hunger · thirst · tiredness · pain · cold · heat · filth`.
+- **Cleanliness** — dirt is state by kind (`manure` is a film carrying E. coli, with an odor); hands take deposits; floors
+  band *clean · marked · soiled · filthy*; a filthy floor smells and breeds pests; `sweep`, `dispose`, the midden.
+  ⚠ Dirt records **no one**: nothing knows who soiled or who cleaned.
+- **Washing** — bare `wash` washes your hands; `wash <garment> in basin`; `wash floor --hard`; soap cleans better.
+- **Water** — the disposal conduit (Terminus's Wharfside outfall is a working one) and contamination by kind downstream;
+  plumbed taps. **Drains are not modelled**, and a disposal conduit takes no load: its discharge is a constant on its row.
+- **Fixtures** — the bathroom room and archetype (basin and tub real, toilet prose); the TPA booth, a one-at-a-time
+  enclosure you `go booth` into and `out` of (it does not lock).
+- **Employment** — seats, shifts and hourly wages ship (the bathhouse attendant is the precedent); `job apply`,
+  `clock on/off`; stock counters and pars; wear (`Durable`) and `repair`.
+- **Narrative** — acts, the versioned beat vocabulary (`attempt · aid · give · exchange · harm · kill · yield · spare ·
+  abandon · promise · keep · break · resolve`), the trope matcher, and the `morality-commons` roster (four tropes). A
+  job's contract already yields *keep* and *break*.
+- **The lounge** — a warren of budded rooms around an anchor, Dave's Bar north, an office with the cistern, and the
+  **mana main** its magic draws on. It has **no restroom, no cellar, no mana converter**, and **no Steward 6** (designed in
+  daves-bar-slate, unbuilt). Pilot, a dog, lives there.
+- **Sleep and absence** — the felt sleepiness ladder; logout as a night with a floor. ⚠ No need wakes a sleeper today,
+  and no pause mechanic ships: only a dropped connection, the holodeck's parked body and a world held still freeze a
+  body.
+- **Disciplines** — `domestic-services` (cleaning); `plumbing` (supply pipe and lead joints, no drains).
 
-**Therefore what is genuinely new here is** a body that produces waste and feels it, one verb to relieve yourself, the
-toilet and chamber pot made real, a building's drain onto a sewer, and the lounge's reclaimer. The restroom with stalls
-and basins is mostly composition of what ships. The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger
-for the plan*).
+**Therefore what is genuinely new here is:**
+- a body that produces waste and feels it, and one verb to relieve yourself;
+- toilets, chamber pots, a building's drain and the reclaimer made real;
+- the six general patterns, with the restroom as their first consumer;
+- a record of who soiled and who cleaned, and the beats that read it;
+- the restroom tropes;
+- Stew and the cleaner's seat;
+- supplies, and the plumber's half of wear.
+
+The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger for the plan*).
 
 ## Goals
 
-- Every body that eats and drinks produces waste by its physiology. Drink more and you go more; sweat more and you go
-  less; alcohol and coffee make you go sooner. A body's size scales what it holds. Each species declares whether it does
-  this.
-- A person feels the need in words that get more pressing, and can always hold it, uncomfortably, until the limit.
-- **The bowel fills from what digestion leaves behind**: food mass not absorbed as water, carbohydrate, sugar, fat or
-  protein. That remainder is fiber and roughage, so bread and prunes leave more than milk, with no new nutrient on any
-  food row.
-- **A gut infection is diarrhea, and its waste carries it.** An infection's hydration drain leaves by the bowel: the
-  need comes urgently and again and again, and the waste carries the pathogen onto your hands and into whatever takes
-  it (a floor, the ground, a toilet's sewer). Unwashed hands pass it on to what you handle, food included: the
-  fecal-oral loop, the cholera lesson.
-- **Your urine tells your hydration**, to you alone: pale, yellow, dark.
-- A pressing need weighs on the mind: it slows equanimity's recovery, as hunger does (`mind.md`).
-- At any toilet, relieving yourself is one quick act. Where there is no toilet you can still go, and the consequence is
-  honest.
-- A water closet flushes its load down its building's drain to a sewer, and the sewer's outfall carries it into the
-  river's shipped contamination model. The lounge's toilets drain to a reclaimer that unmakes the waste on mana.
-- Using a toilet dirties your hands a little, and washing them is the fecal-oral lesson, taught by what dirty hands do.
+- **Every body that eats and drinks produces waste by its physiology.**
+  - Drink more and you go more; sweat more and you go less; alcohol and coffee make you go sooner.
+  - The bowel fills from what digestion leaves behind, so fiber is derived.
+  - A body's size scales what it holds, and each species declares whether it does this at all.
+- **A person feels the need in words**, and it weighs on the mind. They can always hold it, uncomfortably, until the
+  limit.
+- **Your urine tells your hydration**, to you alone.
+- **A gut infection is diarrhea, and its waste carries it.** Unwashed hands pass it on to what they handle: the fecal-oral
+  loop, told as a story when it makes someone sick.
+- **Where the waste goes:**
+  - At any toilet, relieving yourself is one quick act. Where there is none you can still go, and the consequence is
+    honest.
+  - A water closet flushes down its building's drain to the sewer and the river's load.
+  - The lounge's toilets drain to a reclaimer that returns the water to the cistern.
 - **Everywhere people stay has somewhere to go.** Every indoor place answers *where do you go here*, and a drop-in
-  restroom behind a door makes the answer cheap for any author, so facilities are common enough for roleplay.
-- The Pantera's Box Lounge has a working restroom downstairs: lockable stalls and basins, soiling over time and tidied.
-- NPCs and animals relieve themselves by the same body.
-- #364 and #317 are fixed. A muted body drinks and lives; a shivering body burns more food than a warm one.
+  restroom behind a door makes the answer one row for any author.
+- **A shared restroom is a commons kept up by its users.** The game records who left it worse and who cleaned it. The
+  restroom tropes judge the avoidable part, against the venue's own norms.
+- **The lounge has a working restroom downstairs and someone whose job is keeping it.** That's Stew, in a seat a player
+  can take. Supplies run down and are restocked. Toilets wear, and a plumber repairs them.
+- **NPCs and animals relieve themselves by the same body.**
+- **#364 and #317 are fixed.**
 
 ## Non-goals
 
-- **The privy pit, seepage into a well, the cesspit and the night-soil trade** → the frontier
-  ([sanitation-and-pollution-slate](../slates/trades/sanitation-and-pollution-slate.md) § 1's table and § 3). No alpha
-  place needs them.
-- **Saxonberg's Tidewater, its intake, outfall and embankment, and the city's restrooms** → the next content build
-  (saxonberg-city-slate § 8n; bathroom-slate § *The restroom guideline* 4). Content waits (the owner, 2026-12-21).
+- **The privy pit, seepage into a well, the cesspit, the night-soil trade** → the frontier
+  (sanitation-and-pollution-slate § 1's table, § 3).
+- **Saxonberg's Tidewater, its sewer, the Square's public convenience, the city's restrooms** → the next content build
+  (saxonberg-city-slate § 8n), which also drives the place check's ceiling to zero across the launch world.
 - **Market Street's toilets** — unmodelled, deliberately (§ 1c.4).
-- **Lactose intolerance** → the lineage slate's inherited taste loci (lactase persistence), then a row on milk.
-- **Laxatives, constipation, opiates** → the pharma slate. **Oral rehydration** (water, salt and sugar) → the medical
-  slate. **Asparagus, beet and spicy food** → flavor content later.
-- **Urinalysis** (analyzing urine) and urine's industrial uses (fulling, tanning, saltpeter) → the medical and pharma
-  slates, and the trades that buy it.
-- **Litter boxes and housetraining** → [pets.md](../subsystems/pets.md)'s next build. Until then a pet goes where it
-  stands.
-- **Air pollution, eutrophication, externality economics, the sanitary institution** →
-  sanitation-and-pollution-slate §§ 2, 4, 5, 6.
-- **Restroom archetypes, the bathhouse, the mirror, and who may use which restroom** → bathroom-slate. The kernel ships
-  no access rule, deliberately.
-- **A queue for an occupied stall or door** — nowhere for now. Occupied means you wait and try again.
-- **A multi-occupant drop-in restroom** — nowhere for now; a restroom for a crowd is staged content.
-- **Other drop-in rooms** (a changing room, a supply closet) → the pattern is named here and recorded in
-  [bathroom-slate](../slates/world/bathroom-slate.md); each later archetype is its own decision.
-- **Answers for Saxonberg, Market Street and the rest of the launch world** → the next content build, which drives the
-  place check's ceiling to zero.
-- **A law requiring businesses to provide restrooms** → the floor's to legislate; the place's answer is what such a law
-  would read.
+- **Stew's kitchen and pizza** → the food build (daves-bar-slate § *The kitchen*). Stew ships here as the lounge's
+  steward and cleaner, his tidying round only.
+- **A city sanitation department, a health inspector, the sanitary institution** → sanitation-and-pollution-slate § 6.
+- **Air pollution, eutrophication, externality economics** → the same slate, §§ 2, 4, 5.
+- **The drain trap** (a U-bend's water blocks sewer gas) → the plumbing slate.
+- **Lactose intolerance** → the lineage slate. **Laxatives, constipation, opiates** → pharma. **Oral rehydration** →
+  medical. **Urinalysis** and urine's industrial uses → medical, pharma and the trades that buy it.
+- **Litter boxes, walks and housetraining** → the pets build. Pilot is declared housetrained until then (his business
+  happens off stage).
+- **The watch-mode body mark** → client work. The `BODY` shelf row carries the need in this build.
+- **A pause mechanic** → absent-body-slate. This build handles a dropped occupant (below).
+- **Other content on the general patterns** — a shared kitchen, a fitting room, a voting booth, other venue norms (dress,
+  noise, smoking) → each a later decision, as rows on this build's substrate.
+- **A tidiness trait axis** — nowhere, deliberately: the restroom tropes write the shipped axes.
+- **Graffiti in the stall** → a later expression design.
+- **A queue for an occupied stall or door; a multi-occupant drop-in** — nowhere for now.
+- **A law requiring businesses to provide restrooms** → the floor's to legislate; the place's answer is what it would
+  read.
+- **Restroom archetypes, the bathhouse, the mirror, who may use which restroom** → bathroom-slate. The kernel ships no
+  access rule.
+
+## The general patterns — built general, the restroom their first consumer
+
+| pattern | the restroom's version | where it recurs (later, as rows) |
+|---|---|---|
+| **1. A shared space kept up by its users.** Its state is ordinary wear, plus what the inconsiderate leave, minus what cleaners clean; the game records who did which | the restroom; the lounge's tables (bussing) | the office kitchenette, the break-room fridge, a laundry room, the gym, a campsite, the dorm common room |
+| **2. The venue's norms.** An expectation window per place, per dimension, set by its author as data, which tropes measure against | how clean a restroom should be left; staff must wash where food is served | dress codes, a library's quiet, smoking, pets, shoes off at home, a hospital ward (Semmelweis as the norm) |
+| **3. A one-person lockable enclosure** | the stall | a fitting room, a shower stall, a phone booth, a voting booth, a confessional; the TPA booth moves onto it |
+| **4. A drop-in room behind a door, minted per door** | the drop-in restroom | a changing room, a supply closet, coat check, a private dining room |
+| **5. Every place answers where a body's need is met**, as an amenity with a vocabulary | *where do you go here* (the amenity *restroom*, the only entry) | where you sleep, where you get water, where you get warm |
+| **6. Upkeep labor.** Supplies restocked from a par; fixtures that wear; a trade that repairs | paper and soap; the plumber | napkins, towels, bulbs, hinges, the handyman |
+
+The atypical cases check that the patterns are real: a ship's head (4, no sewer), a space station's life support (the
+reclaimer as a closed loop), a festival's portable toilets (1 under load), a prison cell (5 with no choice in it).
 
 ## Placement
 
-- **The body's output and the urge** — kernel. Any private copy of the game with bodies wants this. It is physiology on
-  metabolism, and the setting decides whether it is on (Defaults, below).
-- **The `relieve` verb** — kernel (platform pack). It is innate, like `vomit`.
-- **The water closet, the chamber pot and a building's drain** — the commons (`/stuff`, generic-objects) and the water
-  pack's disposal side. A second restroom is rows only; no pack code.
-- **The restroom door and the drop-in restroom** — the commons (generic-objects), on the shipped minted-zone and
-  deferred-destination machinery (the dorm's pattern). A restroom door anywhere is one row.
-- **The place check** (every indoor place answers) — a content gate over every pack's places.
-- **The reclaimer** — the arcana pack (`/system/arcana`), because it is a working priced by arcane science. A second
-  reclaimer is a row.
-- **The lounge's restroom** — the panterasbox-lounge pack's content.
-- **Feces and urine as dirt kinds and bulk materials** — rows beside `manure` in the commons.
+- **The body's output, the urge, `relieve`** — kernel (platform pack), innate like `vomit`. A setting turns the whole
+  thing off for a private copy.
+- **The record of who soiled and cleaned, the three new beats** — kernel; the beat vocabulary is public contract,
+  bumped deliberately.
+- **The venue's norms (pattern 2)** — kernel substrate: a place declares expectations as data. Tropes read them; the
+  engine never refuses on them.
+- **The enclosure (3), the drop-in door and room (4), the amenity answer (5)** — the commons (generic-objects) on the
+  shipped deferred-destination and minted-zone machinery, and the place check as a content gate.
+- **Toilet, chamber pot, a building's drain** — the commons and the water pack's disposal side.
+- **The reclaimer** — the arcana pack (a working priced by arcane science).
+- **The restroom tropes** — `morality-commons` (the roster pack; nothing depends on it).
+- **The plumber's drain work** — trade-plumbing, whose discipline grows to drains.
+- **The lounge's restroom, Stew, the cleaner seat, supplies** — panterasbox-lounge.
+- **Dirt and bulk rows for urine and feces** — the commons, beside `manure`.
 
 ## Collisions
 
-- **The lounge's anchor room** gains a stair down. The lounge is a warren with budded rooms; the restroom joins the
-  cellar level beside the cistern and the mana converter. Steward 6's rounds already tidy the lounge, and now include the
-  restroom.
-- **Dave's Bar** shares the lounge's restroom (bathroom-slate 4). Dave's staff are the food-safety case: a bartender
-  steps away to the restroom and washes up before serving.
-- **The toilet row** stops being prose. Every place cloned from the bathroom archetype gets a working toilet: Seznick
-  House and the Hinkley Hills homes in the test fixtures. They have no drain, so the build gives the Terminus fixtures'
-  homes one, to the Wharfside outfall.
-- **The prison cell** ([prison-slate](../slates/society/prison-slate.md) § 0i) is content that waits. Its toilet is a
-  water closet like any other.
-- **The soak drives**: every long clock jump now fills bladders. Drives that jump time with a logged-in body meet the
-  urge, the wake and the limit. The plan censuses them.
-- **The bathroom capability archetype's `relief`** (presence: toilet) becomes a real affordance.
+- **The lounge's anchor room** gains a stair down to a **restroom level**. There is no cellar: the restroom holds three
+  stalls, two basins, and the **reclaimer**, a visible fixture drawing on the lounge's mana main. Dave's Bar shares it.
+- **Stew** is new to the lounge. He walks every room on his round, the restroom included.
+- **Dave's staff** step away to the restroom and wash up before serving: food safety, and the venue's staff norm.
+- **The toilet row** stops being prose. Every bathroom-archetype place (Seznick House, the Hinkley homes) gets a working
+  toilet. The Terminus fixtures' homes, café and shop get a drain to the Wharfside outfall.
+- **The TPA booth** moves onto the shared enclosure (pattern 3). It does not lock; a stall does.
+- **Pilot** is declared housetrained.
+- **The soak drives** — every long clock jump now fills bladders; drives that jump with a logged-in body meet the urge,
+  the wake and the limit. The plan censuses them.
+- **The prison cell** — content that waits; its toilet is a water closet like any other.
 
 ## Where you go — every place answers
 
-**Every indoor place answers one question: where do you go here?** The answer is inherited from the building or the
-district, so an author writes it once. There are four answers:
+Every indoor place answers *where do you go here*, inherited from its building or district:
 
 | answer | what it is | what `relieve` does |
 |---|---|---|
-| **a staged restroom** | an authored room behind a restroom door: the lounge's stalls and basins, a home's bathroom | you go in and use a real toilet |
-| **a drop-in restroom** | a restroom door with no room authored behind it. The door **mints its own restroom** the first time someone goes through | you go in and use a real toilet, the same as staged |
-| **elsewhere** | none here, one nearby: the dorm's restroom down the hall, a city's public convenience | it tells you where |
+| **a staged restroom** | an authored room behind a restroom door (the lounge's; a home's bathroom) | you go in and use a real toilet |
+| **a drop-in restroom** | a restroom door with no room authored behind it; the door **mints its own restroom** the first time someone goes through | you go in and use a real toilet, the same as staged |
+| **elsewhere** | none here, one nearby (a floor's shared restroom, a city's public convenience) | it tells you where |
 | **none** | nothing for the public | it says so, names the nearest elsewhere if there is one, and offers `in` and `here` |
 
-**The restroom door** is one kind of way. A player knows it by its sign (*a door marked RESTROOM*, *a WC door*, *a door
-marked STAFF ONLY*). The game knows it by its kind, declared on the door, so nothing has to load the far side to answer
-*is this a restroom*. A closet door is just a door. Staff-only is the door's lock and the house rule, which ship.
+**The restroom door** is one kind of way: a player knows it by its sign (*a door marked RESTROOM*, *WC*, *STAFF ONLY*),
+the game by its kind, declared on the door. Staff-only is its lock and the house rule.
 
-**The drop-in restroom** (the owner, 2026-12-21: *"just mint them a restroom … some general purpose drop in you can give
-players and NPCs"*):
-- one generic WC, minted **per door**, the first time anyone goes through: a toilet, a basin, a light, and the way `out`;
-- **its own zone, with no direction.** It does not pretend to sit anywhere in the host's plan, and `out` is the only way
-  back. An author who wants a restroom built into their plan stages one;
-- **one occupant at a time.** The door holds one; *occupied* means you wait;
-- **plain enough to fit anywhere**: no window, no view, no style. It reads right behind a café counter or a bank's staff
-  door;
-- **its waste goes where the host place drains**: the place's sewer or reclaimer. A place with neither gets a toilet
-  that won't flush;
-- **it keeps nothing.** Empty, it restages clean, so it needs no cleaner and never fills with dirt. A staged restroom
-  keeps its state and soils like any room;
-- **the pattern repeats**: a drop-in room behind a door, minted per door. The restroom is the first; others come one at a
-  time.
+**The drop-in restroom** — one generic WC per door: a toilet, a basin, a paper holder, a light and the way `out`. It has
+its own zone and **no direction**, so `out` is the only way back. One occupant at a time. It is plain enough to fit
+anywhere. Its waste goes where the host place drains. It **keeps nothing**: empty, it restages clean, because nobody is
+staffed to it. A staged restroom keeps its dirt, and someone keeps it.
 
-**Where one belongs** — the recommended format (bathroom-slate § *The restroom guideline*, now with an answer per place).
-The **place check** requires every indoor place to resolve an answer, even an explicit `none`; *which* answer stays the
-author's. ⭐ It starts as a **ceiling at today's count** of places with no answer (the owner, 2026-12-21: *"yes
-ceiling it, content build drives it to zero"*): this build answers the lounge and the test-fixture places its drive
-uses, the count may only fall, and the next content build drives it to zero:
+**Where one belongs** — the recommended format (bathroom-slate § *The restroom guideline*). The **place check** requires
+an answer per indoor place, even `none`; the count of places with none starts as a **ceiling at today's count** (the
+owner, 2026-12-21) and the next content build drives it to zero.
 
 | place | public | staff |
 |---|---|---|
-| a home or apartment | a staged bathroom (the archetype ships) | — |
-| a dorm or boarding house | elsewhere: a shared restroom on the floor, staged | — |
-| a place you stay: a bar, a café, a theater, a courtroom | a restroom: drop-in, or staged once it is big or crowded | the same |
-| a place you pass through: a bank, a shop, a ticket window | none, pointing at the nearest elsewhere | a drop-in behind a staff door |
-| anywhere food is made | — | a basin; staff wash up |
-| an urban district | the city's choice: a public convenience, staged or drop-in | — |
+| a home or apartment | a staged bathroom | — |
+| a dorm or boarding house | elsewhere: a shared restroom on the floor | — |
+| a place you stay (a bar, a café, a theater, a courtroom) | a restroom: drop-in, or staged once big | the same |
+| a place you pass through (a bank, a shop, a ticket window) | none, pointing at the nearest elsewhere | a drop-in behind a staff door |
+| anywhere food is made | — | a basin; staff wash up (the venue's norm) |
+| an urban district | the city's choice: a public convenience | — |
 | the wild | the ground | — |
 
-⭐ **A city's public convenience is the elsewhere answer for every public place in its district that has none.** That is
-how a city makes facilities common, and a city that builds none gets *customers only* signs and alleys
-(bathroom-slate 3).
+A city's public convenience is the elsewhere answer for every public place in its district that has none. **The
+backstop**: outdoors you can always go on the ground, and anywhere `in <vessel>` and `here` still work.
 
-**The backstop**, as the null location is sleep's: outdoors you can always go on the ground, and anywhere `in <vessel>`
-and `here` still work. Nobody is ever unable to relieve the need. The answers make sure that where people stay, they
-never have to.
+## The commons and its keepers
+
+**A shared space's state is the sum of what its users and keepers do** (pattern 1). Ordinary use wears it a little, and
+that is nobody's fault (machinery, N1). What a person **avoidably** leaves is recorded against them: not flushing,
+`relieve here` on the floor, skipping the paper, missing the bowl at the limit. What a person **cleans that they did
+not dirty** is recorded for them. Both are read against **the venue's norms** (pattern 2): an author declares, per
+place, the worst state a user may leave it in, and whether staff must wash. A dive bar's restroom tolerates *marked*; the
+lounge expects *clean*; anywhere food is served, staff wash.
+
+**Stew 6 — "Stew"**, the lounge's steward ([daves-bar-slate](../slates/world/daves-bar-slate.md) § *Steward 6*): a
+constructed person who holds the lounge's **cleaner seat** and walks a round:
+- washes the restroom's floor and basins when they fall past the lounge's norm;
+- restocks paper and soap from the bar's stock;
+- busses Dave's glassware back to the bar;
+- carries anything left on a floor to the **lost-and-found box** at the bar, where title says whose it is and its owner
+  can claim it.
+
+**The cleaner seat** is an ordinary hourly seat on the lounge's roster, the bathhouse attendant's shape. Stew holds it
+until a player takes a shift. A player on shift does the same work with the same verbs. If the seat is left unfilled,
+the restroom visibly runs down: the standing vacancy (lens 3b). The seat is paid by the lounge's operator, the Office of
+the PM, like the lounge's other running costs.
+
+**Supplies** (pattern 6) — paper in a holder at each toilet, soap at each basin, each a stock that runs down with use and
+is restocked from the bar's par. `relieve --bowel` with no paper in reach leaves your hands dirtier, which is honest
+and derivable. `wash` with soap cleans better (shipped).
+
+**Wear** (pattern 6) — a toilet wears with use. A worn toilet won't flush until repaired. `repair` with the plumbing
+skill fixes it, and trade-plumbing's discipline grows to drains. Stew reports a broken toilet; he does not repair it.
+
+## The tropes it plays — lens 4's moral reading
+
+Every trope is measured against the venue's norms, and fires only on the avoidable part. The cast, the venue and the
+beats are listed for each; the writes use the shipped trait axes (no tidiness axis).
+
+| trope | cast · venue | the incident (beats) | who knows | writes |
+|---|---|---|---|---|
+| **Leaving It for the Next Person** | the leaver, the next user · a shared restroom | leaving it worse than the venue's norm (*soil* past norm), found by the next user | the next user, who saw who came out | the leaver: diligence −, compassion −; the next user's regard of them − |
+| **Cleaning Up After Someone Else** | the cleaner, unpaid · a shared space | *tidy* of dirt someone else left, off any shift | witnesses | generosity +; witnesses' regard + |
+| **Just Doing the Job / Letting It Go** | the seat-holder · their post | the seat's contract: *keep* (kept to norm through a shift) or *break* (left past norm) | the employer, the regulars | diligence ±; the employer's regard ± |
+| **Didn't Wash Your Hands** | the person, a witness · a restroom; staff where food is served | leaving with soiled hands, seen at the basins; a food worker going back to serve | whoever was at the basins | diligence −; regard −; heavier for staff (the venue's norm) |
+| **Typhoid Mary** | the carrier, the sick · a kitchen or bar | a pathogen from your unwashed hands, in something you served, made someone sick (*trace*) | revealed later, when the illness is traced to its source: a recognition | compassion −; renown −; the sick's regard − |
+| **Covering for Someone** | the one who had an accident, a witness · anywhere | the limit (fortune, not choice) and a witness who helps clean (*tidy* of their dirt) | the two of them | compassion +; strong regard + |
+| **Mocking the Accident** | the same · anywhere | the limit, and a witness who jeers (*slight*, shipped) | everyone present | compassion −; the room's regard − |
+| **Customers Only** | a desperate non-customer, the staff · a venue with that house rule | refused, or let in against the rule (*aid*, shipped) | the stranger | compassion + against fairness: a real dilemma with no free answer |
+| **Fouling Someone's Doorstep** | the fouler, the owner · someone else's place, a public street | `relieve here` in another's place (*harm*, shipped) | witnesses, the owner | regard −, renown −; public indecency is the locality's law |
+| **The Stall Hog** | the occupant, the turned-away · a shared restroom | holding a stall long while others are turned away at the door | whoever was turned away | patience −; a light trope |
+
+**New beats** (the vocabulary bumps by a version): **`soil`** (a person left a place past its norm, avoidably),
+**`tidy`** (a person cleaned dirt they did not leave), **`trace`** (an illness traced to the act that carried it). Each
+reads from the new record of who soiled and cleaned, or from the pathogen's carried source. NPCs with a character (the
+Cast) are characterized like players; Extras never are (a role is a mask).
 
 ## The surface
 
@@ -195,28 +267,27 @@ never have to.
 
 | syntax | does |
 |---|---|
-| `relieve` | relieve yourself at a toilet in reach: the one you stand at, or the one in the stall you're in |
-| `relieve in <vessel>` | into a vessel you hold or stand by: a chamber pot, a bucket, a cup |
-| `relieve here` | where you stand: on the floor or the ground |
+| `relieve` | relieve yourself at a toilet in reach (the one you stand at, or in the stall you're in) |
+| `relieve in <vessel>` | into a vessel you hold or stand by. The bowel needs a pot-sized, open vessel (a chamber pot, a bucket, a pail); a cup, glass or bottle takes the bladder only |
+| `relieve here` | where you stand: the floor or the ground |
 | `relieve --bladder` · `relieve --bowel` | only that one, with any of the above; the bare verb does whatever is due |
 | `go restroom` · `out` | shipped `go`/`out`: through a restroom door, staged or drop-in, and back |
-| `go stall` · `out` | shipped grammar (the booth's), unchanged: step into a free stall, step out |
-| `lock stall` · `unlock stall` | shipped `lock`/`unlock`, from inside |
-| `wash` | shipped: bare `wash` washes your hands |
-| `pour <pot> into <toilet>` · `pour <pot> into midden` | shipped `pour`: empty a chamber pot |
-
-One verb, `relieve`. It empties whatever is due: bladder, bowel or both. A vessel that holds only liquid (a cup) takes
-only the bladder's share, and anything else stays due. It takes a few seconds and can be interrupted.
+| `go stall` · `out` · `lock stall` · `unlock stall` | shipped grammar: into a free stall, lock it from inside, out |
+| `wash` · `wash floor` · `wash toilet` · `wash basin` | shipped `wash`: hands, and cleaning a restroom (`--hard` scrubs) |
+| `put <roll> in <holder>` · `put <soap> in <dish>` | shipped `put`: restock |
+| `repair toilet` | shipped `repair`, with the plumbing skill |
+| `pour <pot> into <toilet>` · `pour <pot> into midden` | shipped `pour`: empty a chamber pot (into a toilet, it flushes) |
+| `job apply` · `clock on` · `clock off` | shipped: take the lounge's cleaner seat and work a shift |
 
 ### How a person gets the verb
 
-**Innate**: every embodied, conscious person has `relieve`, as they have `vomit`. Its *where* comes from what is in
-reach: a toilet, a vessel, or the floor (`here`). A body that does not produce waste (its species declares none) is told
-so.
+`relieve` is **innate**: every embodied, conscious person has it, as they have `vomit`. Its *where* is what is in reach.
+The cleaner's work uses verbs everyone has (`wash`, `sweep`, `put`); the **seat** is what makes it a job, gotten through
+the shipped `job apply`. `repair toilet` wants the plumbing skill and a tool, as `repair` does everywhere.
 
 ### The transcript
 
-The urge, as the body's felt ladder. Each line speaks once, on the way down, and the `BODY` shelf row shows the band:
+The urge, on the body's felt ladder (each line once, on the way down; the `BODY` row shows *restroom*):
 
 ```
 You could use a restroom.
@@ -224,7 +295,8 @@ You really need to go.
 You need to go now.
 ```
 
-At a toilet:
+At a toilet, with the urine line (to you alone; *pale* above 60 % hydration, *yellow* 30–60 %, *dark* below 30 %, where
+you'd read *thirsty*):
 
 ```
 > relieve
@@ -232,33 +304,25 @@ You use the toilet, and flush. Your urine is pale.
 That's better.
 ```
 
-The urine line reads your hydration: *pale* (well watered) · *yellow* · *dark* (you're short of water, at the line
-where you'd read *thirsty*). It is said only when the bladder was emptied, and only to you.
-
-With a gut infection (salmonella, say), the urge comes fast and comes back:
+The lounge restroom:
 
 ```
-Your stomach cramps. You need to go now.
-> relieve
-You use the toilet, and flush.
-…
-Your stomach cramps. You need to go now.
-```
-
-In the lounge restroom:
-
-```
+> look
+… Stairs lead down to the restroom.
+> down
+The restroom. Three stalls along one wall, two basins under a long mirror, and at the end a squat brass reclaimer
+humming to itself.
 > go stall
 You step into the stall and close the door.
 > lock stall
 You lock the stall.
 > relieve
-You use the toilet, and flush.
+You use the toilet, and flush. Your urine is yellow.
 That's better.
 > out
 You unlock the stall and step out.
 > wash
-You wash your hands at the basin.
+You wash your hands at the basin, with soap.
 ```
 
 A drop-in restroom behind a café counter:
@@ -272,24 +336,25 @@ A small, clean restroom: a toilet, a basin under a mirror, a light. The only way
 > relieve
 You use the toilet, and flush.
 That's better.
-> wash
-You wash your hands at the basin.
 > out
 You come out of the restroom.
 ```
 
-Where there is none:
+Where you are not at a toilet:
 
 ```
 > relieve
-There's no restroom here. The nearest is the public convenience on the Square.
-`relieve in <vessel>` or `relieve here` goes anyway.
+There's no restroom here. The restroom is downstairs.            (the lounge's rooms)
 
 > relieve
-There's no restroom here. The restroom is down the hall.
+There's no restroom here. The nearest is the public convenience on <street>.
+`relieve in <vessel>` or `relieve here` goes anyway.             (a Terminus shop)
 
-> go restroom
-The restroom is occupied.
+> relieve
+The restroom's through that door.                                (beside a restroom door)
+
+> relieve
+Use a stall.                                                     (in a staged restroom, outside the stalls)
 ```
 
 Refusals and empty cases:
@@ -298,14 +363,20 @@ Refusals and empty cases:
 > relieve
 You don't need to go.
 
-> relieve
-There's no toilet here. `relieve in <vessel>` or `relieve here` goes anyway.
-
 > go stall
 That stall is occupied.
 
+> go restroom
+The restroom is occupied.
+
 > relieve in cup
-You fill the cup.                          (bladder only; the bowel, if due, stays due)
+You fill the cup.                       (the bowel, if due, stays due)
+
+> relieve --bowel in cup
+A cup won't do for that.
+
+> relieve in cup
+The cup isn't empty.
 
 > relieve in pot
 You use the chamber pot.
@@ -317,303 +388,389 @@ The chamber pot is full.
 You relieve yourself where you stand.
 
 > relieve
-The toilet won't flush.                    (no water, or the reclaimer has no mana; the bowl keeps it)
+The toilet won't flush.                 (no water, a worn toilet, or the reclaimer has no mana; the bowl keeps it)
 
-(a species that declares none)
+> relieve
+The toilet is full.                     (an unflushed bowl, full)
+
+> relieve --bowel
+You use the toilet, and flush. There's no paper.
+
+(a species that declares none, or the setting off)
 > relieve
 You don't do that.
 ```
 
-At the limit, the body will not wait (no command; it happens):
+Diarrhea (a gut infection — salmonella, E. coli, perfringens or staph):
 
 ```
-You can't hold it any longer.
+Your stomach cramps. You need to go now.
+> relieve
+You use the toilet, and flush.
+…
+Your stomach cramps. You need to go now.
 ```
 
-Your worn underlayer and the floor under you are soiled. The need clears.
+The limit (no command; it happens): `You can't hold it any longer.` Your underlayer and the floor under you are soiled.
+Asleep: `You wake. You need to go now.` After a night's logout, on the first beat: `You could use a restroom.`
 
-Asleep:
-
-```
-You wake. You need to go now.
-```
-
-After a logout of a night or longer:
+On shift as the cleaner:
 
 ```
-You could use a restroom.                  (on the first beat after login, like waking hungry)
+> clock on
+<shipped clock-on line>
+> wash floor
+<shipped wash line>
+> put roll in holder
+<shipped put line>
+```
+
+A trope's telling, in the chronicle (said aloud only when it runs against the grain):
+
+```
+You left the restroom worse than you found it, and Mara went in after you.
+You cleaned up after someone else in the restroom.
+The salmonella that laid Iffy low came from your hands.
 ```
 
 ### What others see
 
 - A restroom door: *Mara goes into the restroom.* · *Mara comes out of the restroom.* Nothing from behind it.
-- At a toilet in the open (a home): *Mara uses the toilet.* · *The toilet flushes.*
-- A stall: *Mara steps into a stall.* · *Mara steps out of a stall.* Nothing from inside it beyond *The toilet flushes.*
-  — never the output.
-- `relieve in <vessel>` in company: *Mara uses the chamber pot.*
-- `relieve here`: *Mara relieves herself.*
+- A stall: *Mara steps into a stall.* · *Mara steps out of a stall.* · *The toilet flushes.* Never the output.
+- At a toilet in the open: *Mara uses the toilet.* · *The toilet flushes.*
+- `relieve in <vessel>`: *Mara uses the chamber pot.* · `relieve here`: *Mara relieves herself.*
 - The limit: *Mara can't hold it any longer.*
-- An NPC: *Dave steps away to the restroom.* … *Dave washes his hands and comes back to the bar.*
-- **Smell**: a soiled floor, an unflushed bowl or a full pot smells, plainly, on `smell` and as the room's air (as manure
-  already does).
+- An NPC: *Dave steps away.* … *Dave comes back.* (any NPC, any post)
+- Stew: *Stew mops the restroom floor.* · *Stew restocks the paper.* · *Stew collects the empty glasses.* · *Stew
+  carries a scarf to the lost-and-found box.*
+- **Smell** (on `smell` and as the room's air): urine as *stale urine*, feces as *a sewer*; an unflushed bowl, a full pot
+  or a soiled floor smells.
+- **Look**: a urine-soiled floor reads *urine-stained*; a feces-soiled one *fouled*.
 
 ### Names
 
-`relieve` (verb). The urge bands: *could use a restroom · need to go · need to go now*, and *the limit*. On the `BODY`
-row: *restroom*. Things: *toilet* (the water closet), *restroom door* (its sign says *RESTROOM*, *WC* or *STAFF ONLY*), *the restroom*, *chamber pot*, *stall*, *restroom*, *basin*, *the reclaimer*, *the
-drain*. Dirt kinds: *urine*, *feces*, beside the shipped *manure*. Bulk: *urine*, *waste* (a flushed or potted load).
+- **Verb:** `relieve`.
+- **The urge:** *could use a restroom · need to go · need to go now*, then *the limit*. The `BODY` row says *restroom*.
+- **Things:**
+  - *toilet*, *chamber pot*, *stall*;
+  - *restroom door* (its sign says *RESTROOM*, *WC* or *STAFF ONLY*), *restroom*;
+  - *basin*, *paper holder*, *soap dish*, *the reclaimer*, *the drain*, *lost-and-found box*.
+- **Dirt:** *urine* (*urine-stained*), *feces* (*fouled*), beside *manure*. **Bulk:** *urine*, *waste*.
+- **The cleaner seat:** *cleaner*. **Stew:** *Steward 6*, known as *Stew*.
+- **Beats:** `soil`, `tidy`, `trace`. **Tropes:** as the table above.
 
 ### Defaults and settings
 
-- **On by default**, for every body whose species declares it. An app setting turns it off for a whole game (a private
-  copy may not want it). Off means no output, no urge and no verb line.
-- **The limit is long**: most of a game day of ignored warnings past *need to go now* (the slate's alpha lean, because
-  the alpha has no laundry service).
-- **Rates derive** from intake and the one clock (4.25×), about two trips in a two-hour session. No separate dial per
-  rate.
+- **On by default.** One app setting turns the whole system off for a game; off, `relieve` answers *You don't do that.*
+  and no body fills.
+- **The limit is long**: most of a game day of ignored warnings past *need to go now*.
+- **Rates derive** from intake and the one clock (about two trips in a two-hour session).
+- **A venue's norms**: a place that declares none expects a restroom left no worse than *marked*, and staff to wash
+  wherever food is served. An author may relax or tighten either.
+- **Fiber**: the undigested remainder of a food's mass. Rows that list no water read high (bread at 41 %), accepted, and
+  fixed when touched.
 
 ### Costs and who may
 
-- **Free.** A flush draws a little water from the supply. The lounge's reclaimer draws the cellar's mana, at a price
-  derived under arcane science's rules (conservation holds globally).
-- **Who may use a toilet**: anyone who can reach it. The kernel ships no access rule; house rules and law govern.
-- **A stall** is one at a time. A paused body never holds one: the stall releases it.
+- **Free to use.** A flush draws water from the supply. The lounge's reclaimer separates the water back into the
+  cistern and unmakes only the few grams of solids, on the mana main, at a price derived under arcane science.
+- **The cleaner seat** — hourly, paid by the lounge's operator (the Office of the PM); anyone may apply.
+- **Supplies** — from the bar's stock, on the lounge's books.
+- **Repair** — wants the plumbing skill; a plumber is paid by whoever hires them.
+- **Who may use a toilet** — anyone who can reach it; house rules and law govern.
+- **A stall or a drop-in** holds one. **A dropped occupant walks out** (traverses `out`), so it never holds a stall.
 
 ### What happens on its own
 
-- **The bladder and bowel fill** as you digest, for every embodied body in time. Frozen when logged out, dropped, idle
-  or paused (absent-body-slate § *Three ways*), except that a logout accrues **a night's worth at most**.
-- **The urge speaks**, each time the band deepens.
-- **The urge wakes a sleeper** at *need to go now*.
-- **A gut infection drives the bowel**: its hydration drain becomes water in the bowel, so the need jumps to *need to go
-  now* and returns while the infection runs. Whatever the waste lands on — your hands, a floor, the ground, a sewer's
-  load — carries the pathogen. Hands carrying it contaminate what they handle (food you serve or cook, a wound you
-  treat) until washed.
-- **A pressing need slows equanimity's recovery** — a new mind feed, `relief`, beside `hunger · thirst · tiredness ·
-  pain · cold · heat · filth`: a drag from *need to go* (more at *need to go now*), never a spend — discomfort, not fear.
-  Relieving yourself only removes the drag; there is no bonus for going. The limit's soiling feeds the shipped `filth`.
+- **The bladder and bowel fill** as you digest, for every embodied body in time. Logged out: a night's worth at most.
+  Dropped: frozen, and walked out of any stall or drop-in.
+- **The urge speaks** as its band deepens, and **wakes a sleeper** at *need to go now*: the first need that wakes one.
+- **A pressing need slows equanimity's recovery**: a new mind feed, `relief`. It is a drag from *need to go* (0.9) and
+  more at *need to go now* (0.75), never a spend. The limit's soiling feeds the shipped `filth`.
+- **A gut infection drives the bowel** (salmonella, E. coli, perfringens, staph): its hydration drain leaves as water by
+  the bowel. Its waste carries the pathogen onto hands, floor, ground or the sewer load, and hands carrying it
+  contaminate what they handle until washed.
 - **The limit fires** once, past the long hold.
-- **A water closet flushes** as part of `relieve` when its supply and its sink both work.
-- **The reclaimer unmakes what reaches it** on the cellar's mana, continuously. With no mana, what reaches it waits, and
-  the toilets won't flush.
-- **Using a toilet leaves a little on your hands**, and a little on the restroom's floor over many uses. The room soils
-  like any floor.
-- **An NPC on stage takes a restroom task** when its need rises, as it does for sleep, and washes up after. Off-stage
-  bodies are out of time.
-- **An animal goes where it stands** when its need is due: outdoors onto the ground (fertility), indoors onto the floor.
+- **A water closet flushes** as part of `relieve` when its supply, its sink and its wear allow.
+- **The reclaimer** returns water to the cistern and unmakes the solids, continuously; with no mana, the toilets won't
+  flush.
+- **Using a toilet** leaves a little on your hands and, over many uses, on the floor; supplies run down; toilets wear.
+- **Stew's round** passes through every room in turn and does what is due.
+- **An NPC on stage takes a restroom task** when its need rises, and washes up where its venue's norm says to.
+- **An animal goes where it stands** when due (ground outdoors, floor indoors). A housetrained animal (Pilot) goes off
+  stage.
+- **Tropes close** as their beats arrive, and are told in the chronicle.
 
 ### The law's notes
 
-- No institution's law changes. **Public indecency** and **restrooms for customers** stay content: a locality's law or a
-  house rule, through the shipped house-rules and harm machinery. Soiling another's place or person is harm on the
-  accountability ledger, which ships.
+No institution's law changes. Public indecency and *restrooms for customers* are a locality's law or a house rule.
+Soiling another's place or person is harm on the shipped accountability record. The cleaner seat's contract is the
+shipped job contract.
 
 ### The author's surface
 
-- A **species row** declares whether its bodies produce waste (`none` for a shade or a construct), as it declares sleep.
-- A **place's answer** — inherited from its building or district: a restroom door here, the elsewhere it points at, or
-  `none`. The place check refuses a place with no answer.
-- A **restroom door** is one row: with a room behind it (staged) or without (drop-in). Its sign is its words. Staff-only
-  is its lock.
-- A **toilet row** names its sink: its building's drain (a water closet), or none (an unplumbed toilet doesn't flush).
-- A **place's drain**: a building is on its extent's sewer, or on a reclaimer. Authored like the supply side.
-- A **chamber pot** is a vessel row. A **stall** is an enclosure row, the booth's pattern.
-- A **reclaimer** is a fixture row with its mana source.
+- **A species row** declares whether its bodies produce waste, and its `mind:` feeds (`relief` joins
+  `kind/hominid` and `Animal`).
+- **A place's amenity answer** (inherited): a restroom door here, the elsewhere it points at, or `none`.
+- **A place's norms**: the worst state a restroom may be left in; whether staff wash.
+- **A restroom door** row: staged (a room behind it) or drop-in (none). Its sign is its words; staff-only is its lock.
+- **A toilet** row names its sink (its building's drain, a reclaimer, or none). A **place's drain**: its extent's sewer
+  or a reclaimer.
+- **Rows for the rest:**
+  - an **enclosure** row (a stall; the TPA booth);
+  - a **chamber pot** (a vessel);
+  - a **reclaimer** with its mana source;
+  - **supply** holders and their stock;
+  - **an infection row's** `signature` saying its water leaves by the bowel;
+  - **a trope** row in a roster pack.
 
 ### Who carries it
 
-- **Players, Cast and Extras**: yes, the same body. The mind feed reaches whoever has a mind (players, Cast, kept
-  animals, beasts) by the species row's `mind:` list: `kind/hominid` and `Animal` gain `relief`; a shade and the
-  constructed people declare no feeds.
-- **Animals**: yes; they go where they stand. Pets' litter boxes come later.
-- **Shades, constructs, the undead and any species that declares none**: no, by the species row.
-- **The holodeck's parked field body**: frozen, as a pause.
+- **Players, Cast and Extras** — the body, yes.
+- **Tropes characterize** players and the Cast, never an Extra.
+- **The mind feed** reaches whoever has a mind.
+- **Animals** — yes, where they stand. Pilot is housetrained.
+- **Shades, constructs and any species that declares none** — no. Stew is a construct: he does not go.
+- **The holodeck's parked body** — frozen.
 
 ### The examples it ships
 
 | consumer | the story it tells | lens |
 |---|---|---|
-| the lounge restroom: stalls, basins, a stair down from the anchor room | the bar restroom downstairs; occupied means wait; wash your hands | 3a, 1 |
-| the cellar reclaimer | the lounge is outside every world and has no river, so its waste is unmade on mana: the one magical system of a place outside everything | 1 (arcane science), 5 |
-| a Terminus home's toilet to the Wharfside outfall | the water closet is mostly wiring: flush → drain → sewer → the river downstream | 1, 5 |
-| a drop-in restroom behind a Terminus café's counter | a restroom is one row for any author: the common case, no plan needed | 2 |
-| a Terminus shop with none, pointing at a Terminus public convenience | where you pass through, there is none; the city's convenience serves the street | 1, 7 |
-| a chamber pot (generic-objects) | the oldest sink: a vessel you empty somewhere, and where you empty it matters | 5 |
-| Dave washing up | food safety is the fecal-oral lesson, not flavor | 1, 3b |
-| salmonella's diarrhea | the fecal-oral loop: a sick cook who doesn't wash makes the next person sick | 1 |
-| prunes and bread vs milk | fiber is what you don't digest, and it is what fills the bowel | 1 |
-| the urine line | pale or dark is how people actually check their water | 1 |
-| a cup | you can pee into a cup: urine is a liquid any vessel holds | 1 |
-| *breaking the seal* | alcohol and coffee are diuretics: true physiology at Dave's Bar | 1, 3a |
+| the lounge restroom, stalls, basins, the stair | the bar restroom downstairs; occupied means wait; wash your hands | 3a, 1 |
+| the reclaimer | the lounge is outside every world and has no river: it closes its water loop, a station's life support on the magic flag | 1, 5 |
+| Stew and the cleaner seat | a shared space stays clean because someone's job is keeping it, and the seat is a vacancy you can take | 3b, 6 |
+| supplies running out | a restroom consumes paper and soap; no paper, dirtier hands | 6, 1 |
+| a worn toilet and the plumber | fixtures wear; a trade repairs them | 1, 3b |
+| the restroom tropes | leaving it for the next person, cleaning up after someone, Typhoid Mary: the commons as a story | 4, 1 |
+| a Terminus café's drop-in, a shop pointing at a public convenience | a restroom is one row; a city's convenience serves the street | 2, 7 |
+| a Terminus home's toilet to the outfall | flush → drain → sewer → the river downstream | 1, 5 |
+| a chamber pot | the oldest sink | 5 |
+| salmonella's diarrhea | the fecal-oral loop | 1 |
+| prunes vs milk | fiber is what you don't digest | 1 |
+| the urine line | pale or dark is how people check their water | 1 |
+| *breaking the seal* | alcohol and coffee are diuretics | 1, 3a |
 
 ### The screen
 
-The `BODY` shelf row gains a *restroom* line when the need is at least *could use a restroom*, the same way sleepiness
-shows. Watch mode shows it as a quiet status mark only, never a line over the video.
+The `BODY` shelf row gains *restroom* when the need is at least *could use a restroom*. No other client change.
 
 ## Surface decisions
 
-1. **One verb, `relieve`, not two.** It empties what is due. Two verbs (urine and feces) would be crude and make the
-   player manage a split nobody needs. The cup is the one place the split shows, and it falls out of what a cup holds.
-   *Lens 2.*
-2. **The flush is part of the act.** A separate `flush` verb is a chore with nothing to decide. What matters is whether
-   the toilet *can* flush (water, sink), and a toilet that can't, says so. *Lens 1.*
-3. **Stalls reuse the booth.** `go stall`, `out`, `lock`: one-at-a-time enclosures already ship. No queue; *occupied*
-   is the honest wait. *Lens 2.*
-4. **`relieve` refuses with no toilet in reach and says how to go anyway.** The engine never forbids. It makes going on
-   the floor a choice you name (`here`), not an accident of a bare verb. *Lens 4 (soft limits).*
-5. **The limit soils you and the floor, and clears the need.** It is plain, never humiliating; one line to the room.
-   Garments wash with the shipped `wash`. *Lens 3a, 4.*
-6. **Privy, cesspit and seepage wait for the frontier.** No alpha place needs them, and the well-fouling privy wants the
-   groundwater law the frontier brings. *Scope by verification.*
-7. **A drop-in restroom is a real room, never an off-stage step.** The owner, 2026-12-21: *"I dont really like moving
-   players to null deliberately … why not just mint them a restroom."* A player reasons about where they are; a
-   minted room keeps that honest. *Lens 3a.*
-8. **The drop-in has its own zone and no direction.** Direction cannot be derived for a room the author never placed,
-   so it does not pretend; `out` is the only way. *Lens 2.*
-9. **One occupant per drop-in; keeps nothing.** Multi-occupancy and a dirt record wait for staged content, where an
-   author chose them. *Lens 2.*
-10. **The place check demands an answer, not a restroom.** The author keeps every option, including `none`; only the
-    question cannot be skipped. *Lens 2, 4 (enable, never impose).*
-11. **`--bladder` and `--bowel` let a player choose** what the bare verb would pick (R9). *Lens 2.*
-12. **The need is a mind feed, a drag and never a spend** (the owner, 2026-12-21). The slate routed the urge through
-    the discomfort channel, which is the mind's feeds; a drag frays you only alongside something else, and relief is no
-    reward, so going never becomes a loop to farm. *Lens 1, 4.*
-13. **Fiber is derived, not authored**: the undigested remainder of a food's mass. No nutrient tag is added; a food
-    row's mass and macros already answer it. *Lens 1, 2.*
-14. **A gut infection's water leaves by the bowel, and the waste carries the pathogen.** The infection rows already
-    drain hydration; this gives the drain somewhere to go and closes the fecal-oral loop through hands, floors and the
-    sewer. *Lens 1.*
-15. **The urine line is the player's own hydration read** — three words on the shipped hydration lines, to you alone.
-    *Lens 1, 3a.*
-16. **The reclaimer, when out of mana, backs up the toilets rather than failing silently.** That is the honest
-   consequence, and it makes the cellar's mana budget legible. *Lens 1, 6.*
+1. **One verb, `relieve`**, emptying what is due. `--bladder` and `--bowel` let a player choose (R9). *Lens 2.*
+2. **The flush is part of the act**; what matters is whether the toilet can flush. *Lens 1.*
+3. **`relieve` refuses with no toilet in reach and says how to go anyway**: going on the floor is a choice you name.
+   *Lens 4.*
+4. **The limit soils you and the floor and clears the need**, plainly. *Lens 3a, 4.*
+5. **A drop-in restroom is a real minted room, never an off-stage step** (the owner). It has its own zone, no direction
+   and one occupant, and it keeps nothing. *Lens 3a, 2.*
+6. **The place check demands an answer, not a restroom**; it starts as a ceiling (the owner). *Lens 2.*
+7. **The need is a mind feed, a drag never a spend** (the owner). *Lens 1, 4.*
+8. **Fiber is derived; a gut infection's water leaves by the bowel and its waste carries the pathogen; the urine line
+   is your own hydration read** (the owner). *Lens 1.*
+9. **Built tall, as a staffed system** (the owner): Stew and the cleaner seat, supplies, wear and the plumber are in.
+   Kitchen, Saxonberg, the frontier and institutions are out. *Lens 3b decided the seat; 6 decided supplies.*
+10. **Built general, the restroom first** (the owner): six patterns, restroom content only. *Lens 2, 5.*
+11. **Moral weight rides tropes against the venue's norms**, on the avoidable part only. Ordinary wear is machinery
+    (N1). *Lens 4.*
+12. **Three new beats (`soil`, `tidy`, `trace`)**, a versioned bump to the public contract. *Lens 4, 7.*
+13. **The lounge restroom keeps its dirt and Stew keeps it**; a drop-in restarts clean because nobody is staffed to it.
+    *Lens 3a.*
+14. **The reclaimer reclaims**: water back to the cistern, solids unmade, priced by arcane science. Unmaking everything
+    would cost about 1,200 τ a visit against a ~300 τ reserve. *Lens 1, 6.*
+15. **A dropped occupant walks out of the stall.** No body is moved by fiat; a stall never holds a frozen body.
+    *Lens 3a.*
+16. **The stall is a lockable enclosure on a shared base; the TPA booth stays unlocked on the same base.** *Lens 2.*
+17. **Pilot is housetrained** until the pets build gives him walks. *Lens 3a.*
 
 ## Lens pass
 
-The slate's 2026-12-12 pass (sanitation-and-pollution § 1b) stands; this scope adds:
+1. **Pedagogy** — the dominant skill is **sanitation judgment**: where waste goes decides who gets sick. Exercised
+   through:
+   - water balance (in = out; sweat the difference);
+   - diuretics, and fiber as what you don't digest;
+   - the fecal-oral route through hands and food (Typhoid Mary);
+   - the outfall downstream;
+   - the closed water loop.
 
-1. **Pedagogy** — water balance (in = out, sweat the difference); diuretics; the fecal-oral route through hands; the
-   sewer's outfall downstream. Dominant: *where waste goes decides who gets sick.* Invariant.
-2. **Expression** — no new item kinds: dirt rows, bulk materials, fixture rows. A second restroom, reclaimer or sewer is
-   rows. Grain: the restroom guideline.
-3a. **Immersion** — the restroom downstairs, the stall door, the flush; waste shows as a floor's state and a smell,
-   never objects. **3b. Participation** — the staff washing up; Steward's rounds; later the plumber, the attendant, the
-   night-soil man.
-4. **Values** — your own squalor is yours; fouling another's is harm; the narrator is plain. The kernel ships no
-   facility-access rule. Invariant.
-5. **Continuity** — pot → water closet → reclaimer: the same act, a different sink. The verb answers the same on every
-   rung.
-6. **Economy** — consumes water and mana; Steward's labor. The fertilizer and urine trades wait for the frontier.
-7. **Governance** — house rules and public-indecency law are the localities'; soiling is harm on the shipped ledger.
+   The job exercises `domestic-services` and `plumbing`. All of it is derivable. *Invariant.*
+2. **Expression** — a restroom is a door row; a staffed one, a seat row; a venue's norms are data. The general patterns
+   make the next shared kitchen or fitting room rows. *Grain: the restroom guideline and the default norms.*
+3a. **Immersion** — the restroom downstairs, the stall door, the flush, a room that smells when nobody has cleaned it,
+   Stew with a mop. Waste shows as a floor's state and a smell, never as objects or a meter.
+3b. **Participation** — a public restroom soils from **other people's** use, so the cleaner's demand is real (where
+   `vocations.md`'s "cleaning is texture" fails). The seat is held by Stew and takeable by a player; unfilled, the
+   restroom runs down.
+4. **Values** — the moral reading is **tropes** against the venue's norms (cast · venue · beats · consequence):
+   - leaving it for the next person;
+   - cleaning up after others;
+   - the job kept or let go;
+   - unwashed hands, and Typhoid Mary;
+   - covering for or mocking an accident;
+   - customers only.
+
+   Your own squalor is yours. The kernel ships no access rule. *Invariant: the kernel holds no opinion; the roster pack
+   does.*
+5. **Continuity** — pot → water closet → reclaimer (→ a station's life support): the same `relieve`, a different sink.
+   `wash` cleans a floor in every epoch.
+6. **Economy** — consumes water, mana, soap, paper and the cleaner's hours; the lounge's operator pays; the demand
+   (others' use) was there first. Fertilizer and urine trades are the frontier's.
+7. **Governance** — house rules and the locality's law; fouling is harm on the shipped record; a cleaner who lets it go
+   is judged by the seat's contract, appealable as any job.
 
 ## The drive
 
-Each step is tagged with its pace (`instant` · `short` · `staged` · `span`) and how its assertion is made (`player`
-means player verbs only; `staged` means wizard setup is fine).
+Each step: pace (`instant` · `short` · `staged`) and assertion (`player`: player verbs only; `staged`: wizard setup is
+fine).
 
 ### Blocking drive
 
 1. `instant` `player` — A fresh character in the lounge: `relieve` → *You don't need to go.*
-2. `short` `player` — Drink two pints at Dave's Bar; jump about an hour. The first cue *You could use a restroom.*
-   arrives sooner than for a character who drank water (*breaking the seal*). The `BODY` row shows *restroom*.
-3. `instant` `player` — `look` in the anchor room shows the way down; go down to the restroom; `look` in its own light
-   (stalls, basins, the smell of a clean room: none).
-4. `instant` `player` — `go stall`, `lock stall`, `relieve` → *You use the toilet, and flush.* *That's better.* `BODY`
+2. `short` `player` — Drink two pints at Dave's Bar and jump an hour: *You could use a restroom.* arrives sooner than for
+   a water drinker. The `BODY` row shows *restroom*.
+3. `instant` `player` — In a lounge room: `relieve` → *There's no restroom here. The restroom is downstairs.*
+4. `instant` `player` — The anchor room's `look` shows the stairs; `down`; `look` in the restroom's own light (stalls,
+   basins, the reclaimer).
+5. `instant` `player` — `relieve` outside the stalls → *Use a stall.*
+6. `instant` `player` — `go stall`, `lock stall`, `relieve` → the flush and the urine line; `That's better.`; `BODY`
    clears.
-5. `instant` `player` — A second character in the room sees *Mara steps into a stall.* … *The toilet flushes.* … and
-   nothing else.
-6. `instant` `player` — The second character tries `go stall` on the occupied one → *That stall is occupied.*
-7. `instant` `player` — `out`; your hands are dirtied (`look` at your hands shows it); `wash` at the basin cleans them.
-8. `instant` `staged` — The reclaimer received the load and unmade it; the cellar's mana fell by the derived price.
-9. `instant` `staged` — Drain the cellar's mana; `relieve` in a stall → *The toilet won't flush.* The bowl smells. Restore
-   the mana: the next flush clears it.
-10. `instant` `player` — With no toilet in reach (the lounge commons): `relieve` → the no-toilet refusal naming `in` and
-    `here`.
-11. `instant` `player` — `relieve in cup` → *You fill the cup.* The cup holds urine (`look cup`). A due bowel stays due.
-12. `instant` `player` — `relieve here` → the floor is soiled (`look` shows it; `smell` names it). `sweep` and `dispose`
-    clear it.
-13. `staged` `player` — Stage a body at *need to go now* plus the long hold: the limit fires once, *You can't hold it any
-    longer.*; the underlayer and floor are soiled; the room sees one line. `wash <underlayer> in basin` cleans it.
-14. `instant` `player` — A Terminus café: `look` shows *a door marked RESTROOM*; `go restroom` enters a minted
-    restroom (`look` in its own light); `relieve`, `wash`, `out`.
-15. `instant` `player` — A second character tries `go restroom` while the first is inside → *The restroom is occupied.*
-16. `instant` `staged` — The café's flush reached the café's drain and showed up as Terminus's outfall load.
-17. `instant` `player` — A Terminus shop with none: `relieve` names the public convenience; walk there and use it.
-18. `instant` `staged` — The drop-in restroom, left empty and dirtied by staging, restages clean.
-19. `instant` `staged` — The place check: a place with no answer is refused by the content gate; explicit `none`
-    passes; the count of places with no answer is at or under the ceiling.
-20. `short` `player` — Asleep in the lounge with a rising need: the urge wakes you (*You wake. You need to go now.*).
-21. `short` `player` — Log out for a long night and back in: *You could use a restroom.* on the first beat, and no more
-    than a night's worth accrued.
-22. `instant` `staged` — Pause a body inside a locked stall: the stall releases it.
-23. `instant` `player` — A chamber pot (a Terminus home): `relieve in pot`; `pour pot into toilet`; the pot is empty.
-24. `instant` `player` — A Terminus home's toilet: `relieve` flushes; the Wharfside outfall's organic load rose
-    downstream (read through the shipped reading).
-25. `short` `staged` — Dave on stage with a rising need: *Dave steps away to the restroom.* … *Dave washes his hands and
-    comes back to the bar.*
-26. `short` `staged` — An animal indoors with a due need soils the floor where it stands; outdoors, the ground.
-27. `instant` `staged` — A species that declares none (a shade): no urge ever; `relieve` → *You don't do that.*
-28. `instant` `staged` — **#364**: mute a character and open a case against them; nourish; jump ten game hours: alive,
-    and hydration fell at the ordinary rate.
-29. `short` `staged` — **#317**: two bodies, one warm and one shivering in cold air, eight game hours: the shivering body
-    spent more satiation.
-30. `short` `staged` — A body at *need to go now* recovers equanimity more slowly than the same body after
-    `relieve` (read through the shipped mind reading); a shade's equanimity is untouched.
-31. `instant` `player` — Two characters: one eats bread and prunes, one drinks milk of the same mass; the first's bowel
-    is fuller after digestion (the urge arrives first).
-32. `instant` `player` — Well watered, `relieve` says *pale*; staged short of water, it says *dark*.
-33. `short` `staged` — Infect a character with salmonella: the need jumps to *need to go now* and returns; each
-    `relieve` drains hydration as the infection's water; the character's hands carry salmonella afterwards.
-34. `instant` `staged` — That character, unwashed, serves a drink: the drink carries the pathogen. Washed first, it
-    does not.
-35. `instant` `staged` — The infected waste in a staged toilet's sewer load, and on a floor via `relieve here`, carries
-    the pathogen.
-36. `instant` `player` — **Restart** the world: a body's bladder and bowel, a soiled floor, an unflushed bowl, a cup of
-    urine and a locked stall's state come back as they were (an empty stall comes back unlocked and free). The café's
-    door leads to the same minted restroom, empty and clean.
+7. `instant` `player` — A second character in the restroom sees the stall lines and *The toilet flushes.*, nothing else.
+8. `instant` `player` — The second character's `go stall` on the occupied one → *That stall is occupied.*
+9. `instant` `player` — `out`; hands dirtied (`look` shows it); `wash` at the basin, with soap, cleans them.
+10. `instant` `staged` — The reclaimer returned the water to the cistern and unmade the solids; the mana main fell by
+    the derived price.
+11. `instant` `staged` — With the mana main empty: *The toilet won't flush.*; the bowl smells. Restored: the next flush
+    clears it.
+12. `instant` `staged` — Empty a stall's paper holder: `relieve --bowel` → *There's no paper.*; hands dirtier.
+13. `short` `staged` — Stew's round: he restocks the paper (*Stew restocks the paper.*), mops a floor past the norm,
+    busses glassware to the bar, and carries a left scarf to the lost-and-found box; the scarf's owner claims it there.
+14. `instant` `player` — A player takes the cleaner seat (`job apply`, `clock on`), cleans a fouled floor with `wash
+    floor` and restocks with `put`; `clock off`. They are paid at the shipped rate.
+15. `instant` `staged` — Wear a toilet out: *The toilet won't flush.*; `repair toilet` with the plumbing skill fixes it.
+16. `instant` `player` — `relieve in cup` → *You fill the cup.*; `relieve --bowel in cup` → *A cup won't do for that.*;
+    a full cup → *The cup isn't empty.*
+17. `instant` `player` — `relieve here` → the floor is *urine-stained*; `smell` names it; `sweep`/`wash floor` clear it.
+18. `staged` `player` — A body at *need to go now* past the long hold: the limit fires once; underlayer and floor
+    soiled; the room sees one line; `wash <underlayer> in basin` cleans it.
+19. `instant` `player` — **Covering for Someone**: a witness to the limit washes the floor; both chronicles tell it.
+    **Mocking the Accident**: another witness jeers instead; it is told against them.
+20. `instant` `player` — **Leaving It for the Next Person**: leave a stall unflushed past the lounge's norm; the next
+    user enters, finds it, and their regard of you falls; your chronicle tells it.
+21. `instant` `player` — **Cleaning Up After Someone Else**: an off-shift player washes that floor; told for them. The
+    same act by the cleaner on shift is the job, not generosity.
+22. `instant` `staged` — **The venue's norm decides**: the same unflushed stall in a staged dive bar (norm *soiled*)
+    plays no trope.
+23. `instant` `player` — **Didn't Wash Your Hands**: Dave's staff leaving the restroom unwashed, seen at the basins,
+    plays it, heavier for staff.
+24. `instant` `player` — A Terminus café: `look` shows *a door marked RESTROOM*; `go restroom` enters a minted restroom
+    (`look` in its own light); `relieve`, `wash`, `out`.
+25. `instant` `player` — A second character's `go restroom` while the first is inside → *The restroom is occupied.*
+26. `instant` `staged` — The café's flush showed up as the Wharfside outfall's load.
+27. `instant` `player` — A Terminus shop with none: `relieve` names the public convenience; walk there and use it.
+28. `instant` `staged` — The drop-in, left dirtied and empty, restages clean.
+29. `instant` `staged` — The place check refuses a place with no answer; `none` passes; the count is at or under the
+    ceiling.
+30. `short` `player` — Asleep with a rising need: *You wake. You need to go now.*
+31. `short` `player` — A long night's logout: *You could use a restroom.* on the first beat, no more than a night's
+    worth.
+32. `instant` `staged` — Drop an occupant's connection inside a locked stall: they walk out; the stall is free.
+33. `instant` `player` — A chamber pot: `relieve in pot`; `pour pot into toilet` flushes it.
+34. `instant` `player` — A Terminus home's toilet: `relieve` flushes; the outfall's load rose downstream.
+35. `short` `staged` — Dave on stage with a rising need: *Dave steps away.* … *Dave comes back.*, having washed (the
+    bar's norm).
+36. `short` `staged` — An animal indoors soils the floor where it stands; outdoors, the ground; Pilot does not soil the
+    lounge.
+37. `instant` `staged` — A shade, and Stew: no urge ever; `relieve` → *You don't do that.*
+38. `instant` `staged` — The setting off: no body fills; `relieve` → *You don't do that.*
+39. `instant` `staged` — **#364**: mute a character and open a case against them; nourish; jump ten game hours: alive,
+    hydration at the ordinary rate.
+40. `short` `staged` — **#317**: a warm and a shivering body, eight game hours: the shivering body spent more satiation.
+41. `short` `staged` — A body at *need to go now* recovers equanimity more slowly than after `relieve`; a shade is
+    untouched.
+42. `instant` `player` — Bread and prunes against milk of the same mass: the first's bowel is fuller.
+43. `instant` `player` — Well watered: *pale*; staged short of water: *dark*.
+44. `short` `staged` — Salmonella: *Your stomach cramps. You need to go now.*, recurring; each `relieve` drains
+    hydration; hands carry salmonella.
+45. `instant` `staged` — That character, unwashed, serves a drink: it carries the pathogen; washed first, it does not.
+46. `short` `staged` — **Typhoid Mary**: the drink's drinker falls ill; the illness is traced; the server's chronicle
+    tells it and their renown falls.
+47. `instant` `staged` — The infected waste in the sewer load, and on a floor via `relieve here`, carries the pathogen.
+48. `instant` `staged` — **Fouling Someone's Doorstep**: `relieve here` in another player's home is harm on the record.
+49. `instant` `staged` — **Customers Only**: a house rule refuses a stranger; staff letting them in anyway plays it.
+50. `instant` `player` — **Restart**: everything survives as it was:
+    - bladders and bowels;
+    - a soiled floor and an unflushed bowl;
+    - a cup of urine;
+    - a stall's state;
+    - supplies' stock and a toilet's wear;
+    - the lost-and-found box;
+    - Stew on his round;
+    - the record of who soiled and cleaned, and the tropes told;
+    - the café's door, leading to the same minted restroom, empty and clean.
 
 ### Soak drive
 
-- `span` — a week of ordinary play in the lounge: the restroom soils and Steward's rounds keep it short of *filthy*.
-- `span` — a character played across several sessions over days: the urge fits a session (about two trips) and never
-  nags off-session.
-- `span` — the Terminus outfall's load over a game week of a house's use, against the river's shipped decay downstream.
+- `span` — a week of lounge play: Stew's rounds keep the restroom within its norm; with the seat left empty (Stew off
+  stage), it runs down.
+- `span` — a character over several sessions: the urge fits a session (about two trips) and never nags off-session.
+- `span` — supplies over a week: paper and soap run down and are restocked from the bar's par.
+- `span` — toilets over a month of use: wear arrives, and a repaired toilet works again.
+- `span` — the Wharfside outfall's load over a game week, against the river's decay downstream.
 
 ## Acceptance criteria
 
-- A player who drinks gets the urge in words, and a player who drinks alcohol gets it sooner.
+**The body:**
+- A player who drinks gets the urge in words; a player who drinks alcohol gets it sooner.
+- A player who eats roughage goes more than one who drinks milk.
+- A player sees how well watered they are when they relieve themselves.
+- A player who badly needs to go steadies more slowly, and normally again once they've gone.
+- A player who ignores the urge for most of a game day meets the limit once, plainly.
+- The urge wakes a sleeper; a player logging in after a night wakes needing to go, never past a night's worth.
+
+**The lounge restroom:**
 - A player can relieve themselves in the lounge's restroom, in a stall that locks and that nobody else can enter while
   they're in it.
 - Nobody else perceives more than a stall door and a flush.
-- A player in a café sees a restroom door, goes in, and finds a working restroom of one; a second player waits.
+- A player's hands are dirty after the toilet and clean after `wash`, and dirtier with no paper.
+- The lounge's toilets stop flushing when the mana main runs out, and say so.
+
+**Keeping it:**
+- Stew keeps the lounge restroom within its norm, restocks it, busses glasses and fills the lost-and-found box.
+- A player can take Stew's seat and be paid to do the same.
+- A worn toilet stops flushing until a plumber repairs it.
+
+**Tropes:**
+- Leaving a restroom fouled for the next person changes how they regard you, and your chronicle says so. Cleaning up
+  after someone else does the opposite.
+- The same act plays a trope in a venue whose norm forbids it and none where the norm allows it.
+- A cook who doesn't wash after salmonella makes someone sick through the food, and is known for it when it is traced.
+
+**Everywhere else:**
+- A player in a café sees a restroom door and finds a working restroom of one; a second player waits.
 - A player in a shop with no restroom is told where the nearest one is.
-- Every indoor place in every pack has an answer to *where do you go here*.
-- A player's hands are dirty after the toilet and clean after `wash`.
-- With nowhere to go, the player can still go (into a vessel, or where they stand), and the floor or vessel shows it and
-  smells.
-- A player who ignores the urge for most of a game day meets the limit once, plainly.
-- The urge wakes a sleeper. A player logging in after a night wakes needing to go, never past a night's worth.
-- The lounge's toilets stop flushing when the cellar's mana runs out, and say so.
+- Every indoor place in every pack has an answer to *where do you go here*, or is counted under the ceiling.
+- With nowhere to go, the player can still go (into a vessel, or where they stand), and it shows and smells.
 - A Terminus house's toilet shows up downstream as the river's load.
-- Dave steps away to the restroom and washes up.
-- An animal soils the floor it stands on.
-- A shade never needs to go.
+- Dave steps away and washes up.
+- An animal soils the floor it stands on; Pilot doesn't.
+- A shade and Stew never need to go.
+
+**The bugs:**
 - A muted, accused character does not die of thirst after a full nourish.
 - A shivering body burns more food than a warm one.
-- A player who eats roughage goes more than one who drinks milk.
-- A player sees how well watered they are when they relieve themselves.
-- A player with salmonella has diarrhea, and a cook who doesn't wash afterwards passes it on through the food.
-- A player who badly needs to go steadies more slowly, and steadies normally again once they've gone.
-- Everything above survives a restart.
+
+**Everything above survives a restart.**
 
 ## Cross-references
 
-- [sanitation-and-pollution-slate](../slates/trades/sanitation-and-pollution-slate.md) §§ 1–1c
-- [bathroom-slate](../slates/world/bathroom-slate.md) § *The restroom guideline*
+- [sanitation-and-pollution-slate](../slates/trades/sanitation-and-pollution-slate.md) §§ 1–1c, the reuse ledger
+- [bathroom-slate](../slates/world/bathroom-slate.md) § *The restroom guideline*, § *The drop-in room*
 - [lounge-slate](../slates/world/lounge-slate.md) § *The restroom*, § *Cleanup*
-- [absent-body-slate](../slates/engine/absent-body-slate.md) § *Three ways to be in the game*
-- [metabolism.md](../subsystems/metabolism.md), [cleanliness.md](../subsystems/cleanliness.md),
-  [watershed.md](../subsystems/watershed.md), [water-supply.md](../subsystems/water-supply.md),
-  [furnishing.md](../subsystems/furnishing.md), [exertion.md](../subsystems/exertion.md) (the felt ladder, the `BODY` row),
-  [sleep.md](../subsystems/sleep.md), [arcane-science.md](../arcane-science.md)
+- [daves-bar-slate](../slates/world/daves-bar-slate.md) § *Steward 6 — "Stew"*
+- [tropes-slate](../slates/engine/tropes-slate.md) § 1a, N1–N7; [narrative.md](../subsystems/narrative.md)
+- [absent-body-slate](../slates/engine/absent-body-slate.md)
+- [metabolism.md](../subsystems/metabolism.md), [mind.md](../subsystems/mind.md), [cleanliness.md](../subsystems/cleanliness.md),
+  [spoilage.md](../subsystems/spoilage.md), [watershed.md](../subsystems/watershed.md),
+  [water-supply.md](../subsystems/water-supply.md), [furnishing.md](../subsystems/furnishing.md),
+  [employment.md](../subsystems/employment.md), [exertion.md](../subsystems/exertion.md), [sleep.md](../subsystems/sleep.md),
+  [arcane-science.md](../arcane-science.md), [design-lenses.md](../design-lenses.md) § 4
