@@ -436,6 +436,9 @@ on every row; nothing queries rows for it today.
 - **G1** — a `[[title]]` matches across wiki pages, laws, boards and help topics; a prefix pins the kind
   (`[[law:votes-act]]`, `[[board:tavern-talk]]`, `[[help:chat]]`); a path works; one title matching two kinds asks which,
   as `@Re` does.
+- **G1, after W2 (owner, 2026-12-21)** — a law link opens the law's board (*"Board is fine"*; no law reader verb).
+  ⭐ **`[[bill:12]]` → `bill 12` (the Compact's legislature by default), `[[thread:6b29]]` and `[[post:7c31]]` →
+  `forum read <id>` are links too** — built in W4. The ask-which words *"the board"*, *"the help topic"* are kept.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
