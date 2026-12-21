@@ -497,3 +497,8 @@ as a browser mainly for browsing the three trees and maybe we want to have searc
    an illustration) also offers to open that card.
 7. **`cms [<path>]`** opens the browser, at a path if given; search is a box on the card. No subcommand.
 8. **The trees keep their names: content · source · documents** (the verb's help, which says otherwise, is corrected).
+
+**The shared render pipeline, agreed with build-1 (forums), 2026-12-21:** one pipeline, no fork. build-1 owns the tag-policy
+table (`rich`, `inert` retired into it), mentions and `[[link]]` resolution, write-time reference stamping, and the post-quote,
+poll and law embeds. This build owns the public guest-floor route and the **help-topic transclusion component** (one prop: a
+help ID), which is the mixin page's reference block and build-1's help embed alike. Whichever lands second merges onto the other.
