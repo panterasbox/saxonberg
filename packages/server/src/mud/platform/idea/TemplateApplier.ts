@@ -188,8 +188,24 @@ export default class TemplateApplier extends Idea {
       // thing is made of is read synchronously, so the cited rows stand
       // up before the field is set — on mint, go-live and restore alike.
       if (meta[field]?.ref === 'identity:constituent') {
+        let gone: string | null = null;
         for (const cited of TemplateApplier.pathsIn(raw)) {
-          await StuffApi.ensureConstituent(cited, host.getTemplatePath());
+          const stands = await StuffApi.ensureConstituent(cited, host.getTemplatePath());
+          if (!stands && gone === null) gone = cited;
+        }
+        // ⭐ A stale reference never bricks a restore (stale-reference
+        // boot): a record that cites a row since moved or deleted sets
+        // THIS FIELD aside, says so, and the rest of the record restores.
+        // Set, its setter's synchronous read would meet the missing row
+        // and throw — and at boot nothing above it catches. Mint and
+        // go-live keep the degraded holder (`lint:census` refuses the row).
+        if (gone !== null && mode === 'restore') {
+          console.warn(
+            `TemplateApplier: restore skipped '${field}' on ` +
+              `${host.getIdentityPath() ?? host.stuffId} — it cites '${gone}', ` +
+              `which no row holds (a stale reference; the rest restores)`,
+          );
+          continue;
         }
       }
       const path = marshallerPaths[field];

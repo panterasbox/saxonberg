@@ -39,7 +39,7 @@ describe('the constituent step', () => {
 
   for (const mode of ['mint', 'go-live', 'restore'] as const) {
     it(`loads every cited path before the setter, on ${mode}`, async () => {
-      const ensure = vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+      const ensure = vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
       const h = makeStuff(() => new Holder());
       await applier().apply(
         h,
@@ -58,7 +58,7 @@ describe('the constituent step', () => {
   }
 
   it('⭐ a relation is NOT loaded at hydration', async () => {
-    const ensure = vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+    const ensure = vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
     const single = vi.spyOn(StuffApi, 'singleton');
     await applier().apply(makeStuff(() => new Holder()), { proprietor: '/w/house' }, { mode: 'mint' });
     expect(ensure).not.toHaveBeenCalled();
@@ -68,10 +68,41 @@ describe('the constituent step', () => {
   it('the setter sees the constituent resident', async () => {
     vi.spyOn(StuffApi, 'ensureConstituent').mockImplementation(async (p) => {
       makeStuffAtPath(() => new Holder(), p);
+      return true;
     });
     const h = makeStuff(() => new Holder());
     await applier().apply(h, { speciesPath: '/s/collie' }, { mode: 'restore' });
     expect(h.seenResident).toBe(true);
+  });
+});
+
+describe('⭐ a stale reference on restore (stale-reference boot)', () => {
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('a field citing a row no longer there is set aside and said; the rest restores', async () => {
+    vi.spyOn(StuffApi, 'ensureConstituent').mockImplementation(async (p) => p !== '/m/gone');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const h = makeStuff(() => new Holder());
+    await applier().apply(
+      h,
+      { speciesPath: '/s/collie', _parts: ['/m/wool', '/m/gone'], proprietor: '/w/house' },
+      { mode: 'restore' },
+    );
+    expect(h.speciesPath).toBe('/s/collie');
+    expect(h.proprietor).toBe('/w/house');
+    expect(h._parts).toEqual([]);
+    const said = warn.mock.calls.map(([m]) => String(m)).filter((m) => m.includes('restore skipped'));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain("'_parts'");
+    expect(said[0]).toContain("'/m/gone'");
+  });
+
+  it('mint keeps the degraded holder — the field is set', async () => {
+    vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(false);
+    const h = makeStuff(() => new Holder());
+    await applier().apply(h, { _parts: ['/m/gone'] }, { mode: 'mint' });
+    expect(h._parts).toEqual(['/m/gone']);
   });
 });
 
@@ -127,7 +158,7 @@ describe('StuffApi.ensureConstituent', () => {
   it('a bad citation warns and never throws — a degraded holder, not a failed clone', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await expect(StuffApi.ensureConstituent('/no/such')).resolves.toBeUndefined();
+    await expect(StuffApi.ensureConstituent('/no/such')).resolves.toBe(false);
     expect(warn).toHaveBeenCalled();
   });
 });

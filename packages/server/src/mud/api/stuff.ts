@@ -1091,10 +1091,12 @@ export class StuffApi {
    *
    * Never throws: a holder with a bad citation is a degraded holder, not
    * a failed clone. It warns, and `lint:census` refuses the row at build.
+   * Answers `false` only when NO ROW holds `path` — a stale reference a
+   * restore sets aside (stale-reference boot); `true` otherwise.
    */
-  public static async ensureConstituent(path: string, holderPath?: string | null): Promise<void> {
-    if (!path) return;
-    if (this.#indexes.byTemplatePath.exact(path).length > 0) return;
+  public static async ensureConstituent(path: string, holderPath?: string | null): Promise<boolean> {
+    if (!path) return true;
+    if (this.#indexes.byTemplatePath.exact(path).length > 0) return true;
     const inFlight = this.#pendingSingletons.get(path);
     if (inFlight !== undefined) {
       // A clone waits for the row; a row loading does not (see above). The
@@ -1103,25 +1105,25 @@ export class StuffApi {
       if (holderPath && !this.#pendingSingletons.has(holderPath) && this.#mayAwaitEstablishment(path)) {
         await this.#awaitEstablishment(path, inFlight).catch(() => undefined);
       }
-      return;
+      return true;
     }
     try {
       const { Template } = await import('../lib/stuff/Template');
       const row = await Template.findByPath(path);
       if (!row) {
         console.warn(`StuffApi.ensureConstituent('${path}'): no such row`);
-        return;
+        return false;
       }
       if (typeof row.extends === 'string' && row.extends.length > 0) {
         await this.ensureConstituent(row.extends, holderPath);
       }
-      if (this.#indexes.byTemplatePath.exact(path).length > 0) return;
+      if (this.#indexes.byTemplatePath.exact(path).length > 0) return true;
       const raced = this.#pendingSingletons.get(path);
       if (raced !== undefined) {
         if (holderPath && !this.#pendingSingletons.has(holderPath) && this.#mayAwaitEstablishment(path)) {
           await this.#awaitEstablishment(path, raced).catch(() => undefined);
         }
-        return;
+        return true;
       }
       await this.singleton(path);
     } catch (err) {
@@ -1130,6 +1132,7 @@ export class StuffApi {
           (err instanceof Error ? err.message : String(err)),
       );
     }
+    return true;
   }
 
   /**
