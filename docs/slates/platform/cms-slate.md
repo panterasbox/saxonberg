@@ -1,5 +1,6 @@
 # CMS / content-authoring-tools slate (working doc)
 
+> **Maturity:** mostly built · 2026-12-21 (alpha = browse + search + the text editor; the editors, drafts and review gate are beta)
 > **Status: PARTIAL** — the code editor, the REST surface + attribution
 > bridge, git, diagnostics and the Studio (the generic schema-driven form +
 > the blueprint catalogue) shipped, and the CMS became CARDS in the play
@@ -478,3 +479,16 @@ This slate boils down to:
 
 The per-type content editors, the LSP depth, host isolation (untrusted
 code), and inline preview wait for their own work.
+
+## Rulings for the alpha CMS build (owner, 2026-12-21)
+
+The build: the CMS as a **browser** over the three trees, with search, plus the wiki and API-docs systems, the MCP/CMS issues
+#339–#342 and #350, and mixin order (merged last). The owner: *"now that we have the MCP, the CMS really just needs to function
+as a browser mainly for browsing the three trees and maybe we want to have search too."*
+
+1. **Every player browses**, reading what the per-path read gates allow; writing stays gated as today (every player is an author).
+2. **Search finds names and paths across all three trees**, each match opening in the browser. Full-text search is not this build.
+3. **Of the wiki slate's tail, only anonymous read before sign-in** joins this build; the page-card and source embeds, flagging
+   and progress-gated reveals stay on [wiki-slate](./wiki-slate.md).
+4. **The stream's [studio-slate](./studio-slate.md) is not this build.**
+

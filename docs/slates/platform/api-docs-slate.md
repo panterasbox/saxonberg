@@ -1,5 +1,6 @@
 # API docs slate: the wiki, the reference and the site
 
+> **Maturity:** designed · 2026-12-21
 > **Status: DESIGNED 2026-12-17.** None of it is built.
 > **Left:**
 > - one ID for a mixin across the wiki, the in-game reference and the site;

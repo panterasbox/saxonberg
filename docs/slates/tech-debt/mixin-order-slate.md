@@ -1,5 +1,6 @@
 # Mixin order — one canonical composition order (2026-12-13)
 
+> **Maturity:** designed · 2026-12-21 (a measured lean; joins the CMS build, merges last)
 > **Status: MEASURED, a lean** — the census and the semantic split ran 2026-12-13 (below); the owner: *"yeah run the analysis and
 > record it"*. Not designed further.
 > **Size:** small — six real constraints, a lint, and the reorders the lint asks for.

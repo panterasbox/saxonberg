@@ -1,5 +1,6 @@
 # Wiki slate (working doc)
 
+> **Maturity:** designed · 2026-12-21 (a tail; anonymous read joins the CMS build)
 > **Status: PARTIAL** — Wave 1 shipped 2026-08-04 end to end, plus the
 > article dialect, the reader rung, the client card and the per-surface tag
 > policy → [wiki.md](../../subsystems/wiki.md)
