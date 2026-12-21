@@ -729,7 +729,9 @@ Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near
   the URL; server side).
 - **Commit:** `feat(forums): references that only open`.
 
-### W3 — mentions, the inbox, the digest, the toast *(G5, G6, G7, G8, G10)*
+### W3 — mentions, the inbox, the digest, the toast *(G5, G6, G7, G8, G10)* — ✅ DONE `40751dddbf`
+> `<mention who>` via `peopleKnownAs` (belief store + self); notices are `filed: kept` documents (the paths build's kept transport IS N7 — no new DocumentApi statics), keeper SocialLogic; `SocialApi.notice`, `ModerationApi.reaches`, `InboxSource` (session sub), `inbox`/`inbox read`, digest at login, client `Toast`. Drives 10–13 green on a booted world.
+> Open (reported): G5 click (no verb/lines for the public card); a dm mention files no notice (no words); offline followers/members are not found (no snapshot query); an unknown typed `@name` stays text, only a bad pick refuses.
 - `AcquaintanceMixin.peopleKnownAs`; the stamp's mention resolver + `picks`; `<mention who>`; client own-name
   highlight on `who`.
 - Kinds `notice`, `draft` (the kind file now; drafts used in W6); `DocumentApi` home transport (N7, D14) +
