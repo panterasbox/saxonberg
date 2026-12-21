@@ -716,7 +716,8 @@ Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near
   census rows 6 and 7.
 - **Commit:** `feat(forums): rich replaces inert; posts and chat stamp through the wiki pipeline`.
 
-### W2 — references *(partly blocked on G1)*
+### W2 — references *(G1 ruled)* — ✅ DONE `f52113ae3d`
+> `Reference` + `<ref>`; the resolver in `WikiRegistry` per G1 (wiki · law · board · help, prefixes, paths, `|label`, `reference-ambiguous` in the @Re shape). A law is its subject (`forum read <path>`, as Govern opens it) — no command shows a law's text; boards/laws resolve only when public. Thread, post, bill and person refs are not stamped (not in G1's list; person is W3). Wire file green on a booted world (drives 8-web, 9, 14).
 - `Reference`, the `<ref>` tag (+ flatten: the label; `web` → `label (domain)`), the stamp's reference resolver in
   `WikiRegistry`: **unblocked** — a wiki page (`[[Page]]`, `[[Page|label]]`, the wiki's existing resolution), a path
   (`[[/forum/tavern-talk]]`), a bare `http(s)` URL. **On G1** — thread, post, board, help, law, bill by name.
