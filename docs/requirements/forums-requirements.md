@@ -373,13 +373,13 @@ None — nothing here depends on the clock.
 - Nothing a person types is lost to a refusal, a closed tab or a restart.
 - Every holder-only act refuses everyone else with the reason; every removal shows its reason.
 
-## Open for the owner
+## Owner rulings on the last five (2026-12-21: *"yes to all five"*)
 
-1. **`@here` / `@channel`** — holder and moderators only (above). Right?
-2. **Flair** — the board's holder sets the list, and a post picks one or none. Free-text flair instead?
-3. **`/forum/general`** as the commons' first board — yes, and its one-line description?
-4. **Chat edit window** — none at alpha (above), or a window (e.g. 15 minutes)?
-5. **The inbox verb's name** — `inbox`?
+1. `@here` / `@channel` — the channel's holder and its moderators only.
+2. Flair — the board's holder sets the list; a post picks one or none.
+3. `/forum/general` ships as the commons' first board: *"Anything goes that the Conduct Code allows."*
+4. Chat edit — no time window at alpha.
+5. The inbox verb is `inbox`.
 
 ## Cross-references
 
