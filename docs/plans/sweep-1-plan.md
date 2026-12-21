@@ -17,8 +17,8 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 | 2 | security (#366 #365) | ✅ done |
 | 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | ✅ done (24 min) |
 | 4 | keys (#247, the guest id) | ✅ done (with wave 2, 26 min) |
-| 5 | performance (#357 #326 jumps #180/#329 #297 + #211's profile) | running |
-| 6 | the soak pool | — |
+| 5 | performance (#357 #326 jumps #180/#329 #297 + #211's profile) | ✅ done (2 h 20) |
+| 6 | the soak pool | running |
 | 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) | — |
 | 8 | tooling and gates | — |
 
@@ -29,6 +29,9 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 - **Guest id:** a guest's identity is derived from its session principal (`/platform/agent/Avatar/guest-<id>`). Lens 1 chose it (a derivable world). ⚑ **For the owner:** a guest's second tab now joins the same guest, the way a player's second tab does, instead of making a new guest.
 - **Stale-reference boot:** the skip unit is the field or the item, never the whole record, and a skip happens only in restore mode. The missing row is read only after a failure, so a good restore pays nothing.
 - **#197:** players are saved first in the shutdown sweep (lens 3a). The play-bucket flush runs under its own `shutdown` root.
+- **#357:** the issue's hypothesis was wrong; the shore read itself is cheap. Reads were queued behind a respiration re-check that ran about 10,000 times a day. The re-check now runs one at a time, with the toxin dose multiplied by the calls it stands for, so the physics is unchanged (lens 1). A gill-breather breathes the water at a pool's surface (lens 1).
+- **#211's stalls:** the heat read and the core projection are held for one catch-up pass. The nearest pattern is the existing rest and clothing holds.
+- ⚑ **For the owner (design):** breath ticks during a jump run about 10,000 a day per body. Coarser ticks for an unwatched body would cut the rest of the cost, but they move when cues and deaths land. Also: a hewer in the Rejection mine suffocates and recovers over and over; is that intended?
 - **#313 follow-up:** the hand is taken through the singleton door alone, because `lint:get-or-create` refuses a resident pre-check in front of it.
 
 ## Per-issue outcomes
@@ -74,3 +77,17 @@ Not estimated yet — waves 1–2 set the rate.
 - **#282, fixed** (ed9465a7c3). `DEPLOY_ENV` is written by materialize, and the tool never guesses production.
 - **Content-reset runbook** is in deployment.md (8d6b060870).
 - **Checks:** test:near 6727 passed (449 s); gates green.
+
+**Wave 5** (9 worlds, measured; scripts, profiles and logs are in the scratchpad's `prof/`):
+- **#357, fixed:**
+  - **Commits:** b51a3e11d5, e91d8ad6b8, 26c4817517, 1debea0ee9.
+  - **Canary:** total time 27.1 → 11.2 s; a jump settles in 11.4 → 2.0 s.
+  - **Field-population:** the first 88 jumps settle in 961 → 270 s total. The jump that stalled the loop for over 5 minutes now settles in 1.5 s.
+- **#211, stalls fixed** (c46001d60f, 1debea0ee9): 180 heat-budget solves fell to 1 per catch-up pass. The memory growth did not reproduce: RSS stayed flat at 1.04–1.18 GB over 100 game days.
+- **#326, fixed** (0953c46b10): a brain skips an empty source, and a body that can't act doesn't deliberate. 48 % of dispatches fell to 0 `nothing-to-drink` refusals.
+- **The money sweep did not slow the jumps:** money code was 0.1 % of CPU; the orchestrator's measurement in #357 agrees. The proxy costs 25–30 % everywhere.
+- **#180 and #329:** the server died on the #311 name collision (an unhandled SecurityError), already fixed in this branch by e5cabe177a.
+- **#297, improved:** the retort passes (300 → 30 s) and the clamp takes 201 s; 20/22 pass. Drive 10's 60 s wait after a jump and drive 13's condenser are soak-file drift. The next lever is the hewer's respiration reconcile, 36 % of the clamp step.
+- **Found, for wave 7:** `EmploymentLogic` house card: `actor.getCarriedContents is not a function` (duck typing).
+- **To the soak lane:** field-population 6a, `buy sickle` refused for no means of payment; and `drink standpipe` returns an unknown verb.
+- **Checks:** test:near 8142 passed; water, fishing, diving and fuel packs green.
