@@ -39,7 +39,47 @@ describe('TestHooks.nourishCharacter', () => {
   it('⭐ tops satiation, hydration and vitamin C up to capacity (scurvy killed a drive, run 20)', () => {
     vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(body(12) as unknown as Avatar);
     vi.spyOn(MixinApi, 'isReserved').mockReturnValue(true);
-    expect(TestHooks.nourishCharacter('wire-potter')).toEqual({ satiation: 100, hydration: 100, 'vitamin-c': 100 });
+    expect(TestHooks.nourishCharacter('wire-potter')).toEqual({
+      satiation: 100,
+      hydration: 100,
+      'vitamin-c': 100,
+      alive: true,
+      cause: null,
+    });
+  });
+
+  it('⭐ with a floor, tops up only what is under it and touches nothing else (#296, the soak keep-alive)', () => {
+    const reserves: Record<string, number> = { satiation: 15, hydration: 4, 'vitamin-c': 60 };
+    const wet = vi.fn();
+    const b = {
+      getReserve: (k: string) => ({ capacity: Quantity.of(100, '%'), current: Quantity.of(reserves[k]!, '%') }),
+      adjustReserve: (k: string, d: Quantity<'%'>) => {
+        reserves[k] = Math.min(100, reserves[k]! + d.rawValue());
+      },
+      wet,
+    };
+    vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(b as unknown as Avatar);
+    vi.spyOn(MixinApi, 'isReserved').mockReturnValue(true);
+    vi.spyOn(MixinApi, 'isWet').mockReturnValue(true);
+    expect(TestHooks.nourishCharacter('wire-sugar', { floorPct: 10 })).toEqual({
+      satiation: 15,
+      hydration: 100,
+      'vitamin-c': 60,
+      alive: true,
+      cause: null,
+    });
+    expect(wet).not.toHaveBeenCalled();
+  });
+
+  it('⭐ answers a dead body as dead, with its cause, and feeds nothing (#296)', () => {
+    const adjustReserve = vi.fn();
+    const b = { isDead: () => true, getCauseOfDeath: () => 'dehydration', getReserve: vi.fn(), adjustReserve };
+    vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(b as unknown as Avatar);
+    vi.spyOn(MixinApi, 'isOrganism').mockReturnValue(true);
+    vi.spyOn(MixinApi, 'isVitals').mockReturnValue(true);
+    vi.spyOn(MixinApi, 'isReserved').mockReturnValue(true);
+    expect(TestHooks.nourishCharacter('wire-sugar', { floorPct: 10 })).toMatchObject({ alive: false, cause: 'dehydration' });
+    expect(adjustReserve).not.toHaveBeenCalled();
   });
 
   it('⭐ tends an open burn with its own resolution — not a dressed one (run 27 bled out of a scald)', () => {

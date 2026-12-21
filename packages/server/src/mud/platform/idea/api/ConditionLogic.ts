@@ -485,6 +485,12 @@ async function dieImpl(
   if (!MixinApi.isOrganism(host) || host.isDead()) return;
   if (!MixinApi.isVitals(host)) return;
   dying.add(host.stuffId);
+  // ⭐ A death says so in the log (#296): who, of what, and when. A soak
+  // drive's player died of thirst mid-jump and nothing on the box said so —
+  // every later step failed as a mystery.
+  console.info(
+    `[death] ${host.getPresentation()} (${host.getIdentityPath()}) died of ${cause} at game second ${conditionNowSeconds() ?? '?'}`,
+  );
 
   try {
     // A dying record may be carrying attribution stamped by whoever put

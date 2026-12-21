@@ -214,16 +214,77 @@ export async function advanceWorldClock(
   // world. A day per request settles (`whenQuiet`) between steps; the
   // schedules fire in the same order either way.
   const total = durationSecondsOf(duration);
-  if (total !== null && total > JUMP_STEP_S && process.env.WIRE_SOAK === '1') {
+  const soak = process.env.WIRE_SOAK === '1';
+  if (total !== null && total > JUMP_STEP_S && soak) {
     let first: number | null = null;
     let last = { before: 0, after: 0 };
     for (let left = total; left > 0; left -= JUMP_STEP_S) {
-      last = await advanceWorldClockOnce(`${Math.min(left, JUMP_STEP_S)} seconds`);
+      last = await livedJump(`${Math.min(left, JUMP_STEP_S)} seconds`);
       first ??= last.before;
     }
     return { before: first ?? last.before, after: last.after };
   }
-  return advanceWorldClockOnce(duration);
+  return soak ? livedJump(duration) : advanceWorldClockOnce(duration);
+}
+
+/**
+ * ⭐⭐ **A soak jump is LIVED by whoever the drive has open (#296).** A soak
+ * drive stands its player through days of jumped clock, and a body that
+ * never drinks dies of thirst at 61 game hours: the shade cluster —
+ * field-population, dairy, sugar, paint, potash, tropes — passed its first
+ * step and ran every later one as a shade (`Your hand passes through it.`),
+ * with nothing anywhere saying why.
+ *
+ * So, around every soak jump, for every session in the world:
+ *  - **before**, a reserve under {@link KEEP_ALIVE_FLOOR_PCT} is topped up
+ *    (`/auth/test-nourish` with a `floor`) — the meals a person living
+ *    through those days would have taken, and no more: a reserve the drive
+ *    keeps low on purpose above the floor (the mind soak's field rations)
+ *    is left as it is. Never warmth, drying or tending: those stay
+ *    {@link nourish}'s, asked for by name;
+ *  - **after**, a body that lived into the jump and came out dead FAILS
+ *    the jump, by name and cause, instead of every later step failing as a
+ *    mystery. The server's own log carries the same line (`[death] …`).
+ *
+ * Soak mode only: a blocking drive jumps a day at most per step, and the
+ * drives that test thirst and hunger themselves are blocking ones.
+ */
+async function livedJump(duration: string): Promise<{ before: number; after: number }> {
+  const { Session: SessionClass } = await import('./session');
+  const living = new Map<string, boolean>();
+  for (const s of SessionClass.inWorldSessions()) {
+    if (s.handle === 'guest' || living.has(s.handle)) continue;
+    const r = await keepAlive(s.handle);
+    if (r) living.set(s.handle, r.alive);
+  }
+  const moved = await advanceWorldClockOnce(duration);
+  for (const [handle, wasAlive] of living) {
+    if (!wasAlive) continue;
+    const r = await keepAlive(handle);
+    if (r && !r.alive) {
+      const said = `wire: '${handle}' died during the jump of ${duration} (game ${moved.before} → ${moved.after}) — ${r.cause ?? 'cause not recorded'}`;
+      // eslint-disable-next-line no-console -- the death line, said where the run's log reads it
+      console.error(said);
+      throw new Error(said);
+    }
+  }
+  return moved;
+}
+
+/** The share of a reserve under which a soak jump tops it up (#296). */
+const KEEP_ALIVE_FLOOR_PCT = 10;
+
+/**
+ * One keep-alive read: top up what is under the floor, and say if the body
+ * lives. `null` when the world answers to nobody of that name — a session
+ * whose character is not resident is not this helper's to stand up.
+ */
+async function keepAlive(handle: string): Promise<{ alive: boolean; cause: string | null } | null> {
+  const res = await postTestRoute('/auth/test-nourish', { handle, floor: KEEP_ALIVE_FLOOR_PCT }).catch(() => null);
+  if (!res) return null;
+  const body = (await res.json().catch(() => ({}))) as { alive?: boolean; cause?: string | null };
+  if (!res.ok || typeof body.alive !== 'boolean') return null;
+  return { alive: body.alive, cause: body.cause ?? null };
 }
 
 /** The largest single jump a soak drive asks of the world (#137): a game day. */

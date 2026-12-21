@@ -587,13 +587,21 @@ export class TestAuthRoutes {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
-      const handle = (req.body as { handle?: unknown } | undefined)?.handle;
+      const asked = req.body as { handle?: unknown; floor?: unknown } | undefined;
+      const handle = asked?.handle;
       if (typeof handle !== 'string' || handle === '') {
         res.status(400).json({ error: 'handle must be a string' });
         return;
       }
+      // ⭐ `floor` (a percent): the soak harness's keep-alive (#296) — only a
+      // reserve under it is topped up, and the answer says if the body lives.
+      const floor = asked?.floor;
+      if (floor !== undefined && (typeof floor !== 'number' || !(floor >= 0 && floor <= 100))) {
+        res.status(400).json({ error: 'floor must be a percent, 0–100' });
+        return;
+      }
       try {
-        res.json(TestHooks.nourishCharacter(handle));
+        res.json(TestHooks.nourishCharacter(handle, floor === undefined ? {} : { floorPct: floor }));
       } catch (err) {
         console.error('TestAuthRoutes: test-nourish failed:', err);
         res.status(500).json({ error: err instanceof Error ? err.message : String(err) });

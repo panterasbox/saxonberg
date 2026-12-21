@@ -986,10 +986,27 @@ export class TestHooks {
    * A root frame carries no sandbox scope, which is what scaffolding needs
    * and what an in-world act never gets.
    *
+   * ⭐ **`floorPct` — the soak harness's keep-alive (#296).** Given, only a
+   * reserve BELOW that share of its capacity is topped up, and nothing else
+   * is touched (no warming, drying or tending): the meals a person living
+   * through a jumped week would have taken, and no more, so a drive that
+   * keeps a body hungry on purpose (the mind soak's field rations) keeps
+   * its subject. A soak jump of days outran dehydration's 61 hours and
+   * every later step ran as a shade.
+   *
+   * ⭐ **Reports whether the body lives**, and of what it died: a dead
+   * body (a shade between death and re-embodiment, or a dead NPC) is
+   * answered — `alive: false` and the cause — rather than fed, so the
+   * harness can fail the jump that killed it by name instead of letting
+   * every later step fail as a mystery.
+   *
    * @throws when no resident character answers to `handle` (a name, or a
    *   live NPC's template path).
    */
-  public static nourishCharacter(handle: string): { satiation: number; hydration: number; 'vitamin-c': number } {
+  public static nourishCharacter(
+    handle: string,
+    opts: { floorPct?: number } = {},
+  ): { satiation: number; hydration: number; 'vitamin-c': number; alive: boolean; cause: string | null } {
     TestHooks.#assertTestMode('nourishCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'nourishCharacter', () => {
       // ⭐ A template path names a live NPC (organism-sleep): a drive that
@@ -998,7 +1015,31 @@ export class TestHooks {
       const avatar = handle.startsWith('/') ? StuffApi.findByTemplatePath(handle) : PlayerApi.findAvatarByName(handle);
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
+      // A player between death and re-embodiment walks as a shade (the
+      // arc names the cause); an NPC that died is a dead organism.
+      const arc = avatar instanceof Avatar ? avatar.getMortalArc() : null;
+      if (arc !== null || (MixinApi.isOrganism(body) && body.isDead())) {
+        return {
+          satiation: 0,
+          hydration: 0,
+          'vitamin-c': 0,
+          alive: false,
+          cause: arc?.cause ?? (MixinApi.isVitals(body) ? body.getCauseOfDeath() : null),
+        };
+      }
       if (!MixinApi.isReserved(body)) throw new Error(`'${handle}' keeps no reserves`);
+      if (opts.floorPct !== undefined) {
+        const floor = opts.floorPct;
+        const kept = { satiation: 0, hydration: 0, 'vitamin-c': 0, alive: true, cause: null };
+        for (const key of ['satiation', 'hydration', 'vitamin-c'] as const) {
+          const r = body.getReserve(key);
+          if (!r) continue;
+          const cap = r.capacity.rawValue();
+          if (cap > 0 && (r.current.rawValue() / cap) * 100 < floor) body.adjustReserve(key, r.capacity);
+          kept[key] = body.getReserve(key)?.current.rawValue() ?? 0;
+        }
+        return kept;
+      }
       // ⭐ Bring the body's heat CURRENT first, on the water it had: the
       // regulation once skipped a long gap as absence (a guard retired by
       // sleep D14) while a hyperthermia it carried kept counting, so a drive
@@ -1008,7 +1049,7 @@ export class TestHooks {
       // ⭐ A balanced diet, not bread and water: a drive fed only those two
       // through a game year bled its brickmaker AND the founder to death —
       // scurvy (`vitamin-c`'s floor), the ceramics drives, run 20.
-      const out = { satiation: 0, hydration: 0, 'vitamin-c': 0 };
+      const out = { satiation: 0, hydration: 0, 'vitamin-c': 0, alive: true, cause: null as string | null };
       for (const key of ['satiation', 'hydration', 'vitamin-c'] as const) {
         const r = body.getReserve(key);
         if (!r) continue;
