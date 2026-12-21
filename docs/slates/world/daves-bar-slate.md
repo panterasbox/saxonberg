@@ -986,7 +986,7 @@ Each culture and its naming pattern is in the culture slate (§ the culture tool
 
 | bartender | name | culture | the pattern |
 |---|---|---|---|
-| the dwarf | **Hilka Ninthall** | Ninefold Hold (fiercely Traditional · Proprietary) | her family cut the ninth hall |
+| the dwarf | **Tolla Ninthall** *(was Hilka, 12-21)* | Ninefold Hold (fiercely Traditional · Proprietary) | her family cut the ninth hall |
 | the catfolk | **Jory Merrow** | Gullwater (Open · Communal) | the family boat, the *Merrow* |
 | the troll | **Ambrose Ennick** | the Fellmarch (Insular · Egalitarian) | his mother, Ennick |
 | the attuned-born | **Wren Harrowtide** | Harrowdown (Hierarchical · Mundane) | born at harrowing time |
@@ -1025,7 +1025,16 @@ favors invented per character. It is derivable (lens 1): who cares follows from 
 - ⚠ **Gap — what NPCs can witness:** whether an item set on the counter, a drop into the lost-and-found box or a cleared
   box leaves an event the staff can react to needs a survey. It is a build question.
 
-### 7. Hilka Ninthall, profiled (2026-12-17) **[the owner: "this is really good actually"]**
+### 7. Tolla Ninthall, profiled (2026-12-17; named 2026-12-21) **[the owner: "this is really good actually"]**
+
+**Her name** **[DECIDED — the owner, 2026-12-21: "Tolla Ninthall works"]**, under the culture slate's naming model:
+- **formal:** **Tolla Ninthall**, a common-tier Ninefold name, ordinary at home. In the hold she is *Tolla of Nunddakar*
+  (the ninth hall).
+- **ekenames:**
+  - Dave calls her **"Ninthall"**: he is old-fashioned and uses surnames for people he respects;
+  - Jory calls her **"Boss"**, half teasing, and she pretends to hate it. The regulars pick it up from him;
+  - the cutters of Ninefold called her ***Truecount*** (*Dakkutra*), given after the elders' hearing for holding to the
+    true count. It is the last layer of her story, and only her inner circle learns it.
 
 **At the bar:** head bartender, 150 (about 45 in human terms), the weekday opener. She holds the keys, the clipboard and
 the deliveries, and actually runs the place, while letting Dave believe her ideas were his.
@@ -1124,7 +1133,7 @@ Her relationships with the other staff wait until they are profiled.
 **Romance: the bar's staff are never romanceable** (decided by the master session; the owner: *"you decide"*). The
 owner's reason: *"it's actually a little uncanny now with LLMs what we could do romance wise, we'd actually need to be
 responsible like how do we feel about actually exploiting players' loneliness."* Romance with NPCs, if it ever comes,
-needs its own responsible design, and the bar is not where to find it by accident. Hilka's *"never anyone from the bar"*
+needs its own responsible design, and the bar is not where to find it by accident. Tolla's *"never anyone from the bar"*
 says it in character.
 - **Flirting is not romance** (the owner: *"that doesn't preclude any of the staff from flirting with you or having
   those character traits"*). A flirt is a personality, written and played like any other, and it can be part of a
@@ -1140,7 +1149,7 @@ says it in character.
 - **Personal spending is coin, from wages, and it is staged content more than an economy.** The owner: *"it can be
   spent as part of their routine but it needs to be flexible. like they hang out at the bar off shift and they can buy
   drinks but if they're broke they can still just sit there and hang out. or maybe they leave. or maybe they borrow
-  money! I dunno its all content."* An NPC decides from its traits, regard and purse, never an authored rule. Hilka
+  money! I dunno its all content."* An NPC decides from its traits, regard and purse, never an authored rule. Tolla
   pays for her own beer (she never comps, herself included).
 - **No electronic transfers for NPCs yet. When they are needed, the NPC gets a carrier** (*"a phone, rather than a
   unitasker. or possibly a watch!"*) and with it a line. A multitasking device, never a single-purpose card.
@@ -1153,10 +1162,10 @@ says it in character.
 3. **Coin for personal spending; the house's account for the house's.**
 4. **Their own two sets of clothes, no uniforms** (bar-cast slate § 2). Their culture shapes their dress; the job shapes
    the work set.
-5. **One telling object each**, the thing a regular learns to read: Dave's watch, Hilka's clipboard.
+5. **One telling object each**, the thing a regular learns to read: Dave's watch, Tolla's clipboard.
 6. **What they carry is what you see up close**, so the inventory is honest.
 
-**Hilka's things** **[the owner: "hilka's things are otherwise fine"]**:
+**Tolla's things** **[the owner: "hilka's things are otherwise fine"]**:
 - a paper clipboard of tally sheets and a pencil. She counts on paper first and then enters it on the tablet, because
   she trusts a count she made herself;
 - the bar's key ring;
