@@ -5,6 +5,7 @@
 > (3) the Reddit-standard features, (4) moderation by reach (a law change plus a measurement). § Open lists what is
 > still undecided.
 > **Size:** several builds. Media ingest is shared substrate (the wiki and the CMS want it too).
+> **Maturity:** designed · 2026-12-21 (§§ 1–5 ruled 12-11; §§ 6–7 built)
 
 The forums' engine ships ([forums.md](../../subsystems/forums.md), [forums-slate](forums-slate.md)): subjects, boards,
 threads, replies, edit with a lossless trail, votes with the anti-snowball gate, follow, promote, the argument organizer,

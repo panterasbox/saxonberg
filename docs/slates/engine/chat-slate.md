@@ -21,6 +21,7 @@
 > and the `ordered` procedure's discipline (the chat-surface extensions
 > absorbed from forums, with their bounds/vocabulary questions Q7–Q8)
 > **Size:** a wave
+> **Maturity:** sketched · 2026-12-21 (v1 core shipped; the rest leaned, not ruled)
 
 Working slate for **chat channels** — guild chat, party lines, global
 bands, help, trade, ad-hoc groups, DMs-as-the-degenerate-case. It's
