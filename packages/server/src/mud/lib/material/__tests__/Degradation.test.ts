@@ -67,7 +67,7 @@ function install(given: Doc[]): void {
     findById: vi.fn(async () => null),
   }) as unknown as PersistenceManager);
   vi.spyOn(ZoneApi, 'isFolderClass').mockResolvedValue(false);
-  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
 }
 
 /**

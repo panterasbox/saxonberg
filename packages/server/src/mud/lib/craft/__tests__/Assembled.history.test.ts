@@ -114,7 +114,7 @@ beforeEach(() => {
   rememberShippedJoints();
   materials();
   serveShippedEnvironments();
-  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
   vi.spyOn(Template, 'findByPath').mockImplementation(async (p: string) =>
     (MASS[p] !== undefined ? { path: p, class: '/platform/thing/Good', data: { mass: MASS[p] } } : null) as never,
   );

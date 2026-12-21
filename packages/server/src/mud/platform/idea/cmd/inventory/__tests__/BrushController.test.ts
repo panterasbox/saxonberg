@@ -122,7 +122,7 @@ beforeEach(() => {
   }, IRON);
   said = [];
   engaged = [];
-  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
   vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue();
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b = { topic: () => b, toSelf: (m: unknown) => (said.push(String(m)), b), toPeers: () => b, send: () => undefined };
