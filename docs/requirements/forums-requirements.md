@@ -119,6 +119,8 @@ Every existing verb keeps its syntax. Added or changed:
 | `subject make ~/subjects/<name>` | starts a subject under your home; you hold it by your home's title |
 | `inbox` | your mentions, replies to you and followed-thread activity, newest first, unread marked |
 | `inbox read [<#> \| all]` | mark read |
+| `react <expression> --post <entry>` | react to a post; saved on the post with the full emote |
+| `forum remove <entry> <reason>` | the board's holder or the Constabulary removes a post; it reads *removed by a moderator — <reason>* |
 
 Removing someone else's post or line stays `mod delete` (with a reason — below).
 

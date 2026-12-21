@@ -431,6 +431,33 @@ on every row; nothing queries rows for it today.
 
 ---
 
+## ⭐ Owner rulings on the gaps and flags (2026-12-21: *"yeah this all sound fine"*)
+
+- **G1** — a `[[title]]` matches across wiki pages, laws, boards and help topics; a prefix pins the kind
+  (`[[law:votes-act]]`, `[[board:tavern-talk]]`, `[[help:chat]]`); a path works; one title matching two kinds asks which,
+  as `@Re` does.
+- **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
+  votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
+- **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
+  the full emote"*): the reactor's identity path, the catalog word, its target if aimed, and the glyph. D15's
+  `reactions: glyph → reactor ids` becomes a list of these records; the chips still group by glyph. Hygiene, the palette
+  and instrumenting → [reactions-slate § Reacts vs emotes](../slates/engine/reactions-slate.md).
+- **G4** — `forum remove <entry> <reason>`, for the board's holder and the Constabulary; `mod delete` stays chat's.
+- **G5** — a mention opens the person's public card (name, handle, public standing), openable by anyone.
+- **G6** — `@here`: online and tuned-in members, toast only. `@channel`: every member, toast plus an inbox entry. Both
+  holder and moderators only.
+- **G7** — the build drafts every missing line (pin/unpin/lock/unlock/move/flairs/`inbox read` replies, the `chat pins`
+  and `forum flairs` listings, the ~7 refusals) in one block, and ⛔ **the owner reads it before W3 starts**.
+- **G8** — the inbox listing is numbered (`1 ● Remy mentioned you in #floor · 2m`).
+- **G9** — `/forum` is held by the Prime Minister's office (the manifest's executive); the PM pins and locks in
+  `/forum/general` until moderators are seated.
+- **G10** — the inbox keeps the last 500 entries; read entries older than 30 days drop.
+- **P2-a** — one mixin (`SubjectSubscriberMixin`) carries the inbox, read marks and drafts.
+- **P2-b** — `flair` and `pinnedAt` on `Entry`, accepted.
+- **Flagged and accepted:** no command links in speech outside the wiki; a reference click sends a fixed read-only open
+  verb; chat edit/delete/pin reach the 200-line ring since the last restart; a player's own `/forum` board goes with
+  their account at the nightly wipe, `/forum/general` stays.
+
 ## Plan-level decisions
 
 **D1 — #263 is fixed by deleting the wide branch.** The chat dialect copies a sentinel and nothing else, as the
