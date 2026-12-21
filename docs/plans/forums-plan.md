@@ -1,0 +1,944 @@
+# Forums and chat — implementation plan
+
+Executes [forums-requirements.md](../requirements/forums-requirements.md) (agreed 2026-12-21). **Kind:** feature +
+client. **Leads from:** kernel. It gives chat and posts their own screens (Chat = Discord, Post = Reddit), one editor
+engine in two chromes, rich content on the wiki's one render pipeline, mentions with an inbox, the Reddit basics, chat
+edit/delete/pins, the `/forum` commons — and closes #263 first. Seeds:
+[forums-full-slate](../slates/platform/forums-full-slate.md) §§ 1, 2, 4, 6 and its reuse ledger ·
+[chat-slate](../slates/engine/chat-slate.md).
+
+Read order for a fresh build agent: this file's **Product gaps**, **Grounding**, **Plan-level decisions**, then the
+wave you are on. Product is closed in the requirements; this file is engineering only.
+
+---
+
+## ⛔ Product gaps (P16) — for the owner, before the waves named
+
+Each is something a person types, reads or sees that the requirements' surface does not give. None is decided here.
+A wave marked *blocked on Gn* does the rest of its work and leaves that piece out until the ruling lands.
+
+| # | gap | blocks |
+|---|---|---|
+| **G1** | **How `[[…]]` names anything but a wiki page.** The sheet shows `[[Votes Act]]` and `[[page]]` only. Goals list eight targets (thread, post, board, wiki page, help topic, person, law, bill). Needed: what an author types for each, and what happens when one name matches two kinds (a wiki page and a law both called *Votes Act*) — one wins, or it asks as `@Re` does. | W2 (all kinds but wiki page, a path, and the web) |
+| **G2** | **Embeds an author writes.** Only `--quote` is on the sheet. The slate lists a poll, a help topic and a law provision as embeds; there is no syntax for placing one, no word on whether a reader votes in an embedded poll (*a reference only opens, never acts*), and no way for a player to ask a poll under a subject (`poll ask` answers only under the show — votes § 7 *Left*). | W9 (poll, law; the help embed too if it is author-typed) |
+| **G3** | **Reacting to a post from the command line.** Drive step 18 reacts to a post; `react` names a line by gutter number (`--msg`) or a person (`--to`), and a post has neither. The screen must send a real command (bus primacy). Needed: the option that names a post, and its un-react. | W4 (saved reactions) |
+| **G4** | **`mod delete` on a post.** Drive step 15 removes a post with a reason; `mod delete` takes a gutter number or `--report`, and `--entry` already means a moderation entry. Needed: how a moderator names a post, and whether a board's holder removing a post on their own board is the same command. | W4 (removal reason) |
+| **G5** | **What a mention opens.** *A person's public card* — but `score <who>` reaches only someone near you or in your contacts, so a mention of anyone else has nothing to open. | W3 (the click; the mention and its notice ship regardless) |
+| **G6** | **Who `@here` and `@channel` reach.** The ruling gives who may send them. Not given: the difference between the two, and whether either writes an inbox entry. On a public channel *every reader* is every account. | W3 (mass mentions; the permission refusal ships regardless) |
+| **G7** | **Lines the transcript does not give** — B5 ships approved lines word for word, so these need words: the replies to `chat pin`/`unpin`, `forum pin`/`unpin`/`lock`/`unlock`/`move`, `forum flairs` (list, add, remove), `inbox read`; the `chat pins` and `forum flairs` listing formats; and the refusals: not your line / not your post · a line no longer in the channel's history (see D17) · a flair the board does not have · already retracted · a post that is locked being edited · `forum move` to a board you do not hold · an unknown `@name` in a place that needs one. | W3–W5 (each wave lists its lines) |
+| **G8** | **`inbox read <#>`.** The approved `inbox` listing prints no numbers, so there is nothing for `<#>` to name. | W3 |
+| **G9** | **Who holds `/forum`**, and so who pins and locks in `/forum/general`. The manifest convention is *held by the executive unless said otherwise*; that makes the Prime Minister's office the holder of the commons' first board. | W4 (one manifest line) |
+| **G10** | **How much inbox an account keeps.** Lens 6 says storage is *bounded by the account's inbox*; no number or age is given, and an entry that ages out is something a person notices. | W3 (ships unbounded-until-the-nightly-wipe if unanswered; see R6) |
+
+**For the owner's eye — decided by the acceptance criteria, but worth seeing** (not gaps):
+
+- **A player can no longer type a command link into speech.** Today `say [free gold](mudcmd:give%20all%20to%20bo)`
+  at the start of a line becomes a link that runs that command when clicked (messaging acceptance #12/#13, pinned by
+  the corpus). Fixing #263 would make it work mid-line too. Acceptance criteria 1 and 4 (*no player-typed markup
+  reaches another screen as markup*; *a click never runs a command*) close it: W0 strips `mudcmd:`/`mudref:`/`mudq:`
+  from markdown on every surface but the wiki. No shipped content uses the form (grep of `packages/content`: none).
+- **"Runs no command" (drive 8) is read as "runs no command the author chose".** Every card is born by a command
+  (card-surface: *one birth path; the wire cannot name a card*), so a reference click sends a fixed read-only verb from
+  a closed table the client holds (`wiki …`, `help …`, `forum read …`). The author controls only the target, which the
+  server stamped.
+- **`chat edit` / `delete` / `pin` reach a line only while it is in the channel's 200-line history and since the last
+  restart** (D17). Ruling 4 says *no time window*; this is a reach limit of the ring chat already has, not a clock.
+- **A board a player starts under `/forum` goes with their account at the nightly wipe** (D21), as a bill's subject
+  does. `/forum/general` (pack-shipped) stays.
+
+---
+
+## Grounding
+
+Verified by opening the files, at `06fb9fee9c`.
+
+**The converter (#263).** `packages/server/src/mud/api/mml/markdown.ts`
+- `parseMarkdown(text, resolver?, opts?)` (l.106): Phase 1 swaps code spans/blocks for sentinels written
+  `` ` CS3 ` `` — **delimited by plain spaces** (l.120/139; checked with `od -c`); Phase 2 blocks; `processInline`
+  (l.313) per line; Phase 4 restores.
+- **The hole** — `processInline` l.376–395, the test is `text[i] === ' '`: the article dialect then copies one
+  sentinel (`SENTINEL_RE`, l.460); the **chat dialect's `else` branch copies everything from that space through the
+  next space verbatim and unescaped**. So in chat every second word skips the parser entirely: `a <bold>b</bold> c`
+  arrives as markup (#263) and `hi *there* you` keeps its asterisks (#87). A word at the start of a line, or the last
+  word, is parsed and escaped — which is why whole-line tests never saw it.
+- `matchLink` (l.587) emits `<link href>` for any `KNOWN_LINK_SCHEMES` (`api/mml/schemes.ts`: `mudcmd:` `mudref:`
+  `mudq:`) **with no policy check**; other schemes keep the label only.
+- `matchMention` (l.634) stamps `<mention stuff-id>` through an injected sync `MentionResolver`
+  (`api/mml/mention.ts`: `PerceiverMentionResolver` = the speaker's room; `ChannelMentionResolver` unused in
+  production).
+- `api/mml/tags.ts`: `KNOWN_TAGS`, `INERT_TAGS`, `TagPolicy = 'none' | 'spoiler' | 'inert' | 'all'`,
+  `passthroughAllows`. A tag in `KNOWN_TAGS` must have a `flatten` entry (asserted by a test).
+- Tests: `api/__tests__/mml.markdown.test.ts` (whole-line cases only), `mml.corpus.test.ts` (**pins the chat path
+  byte for byte, including the defect** — rows `mixed **bold** …`, `a [label](mudcmd:look%20x) link`,
+  `an [external](…) link`, `[nested [brackets]](mudref:abc)`), `mml.longform.test.ts`.
+
+**Every consumer of the conversion** (`grep -rn markdownToMml packages --include=*.ts`, tests excluded):
+
+| # | site | policy today | surface |
+|---|---|---|---|
+| 1 | `lib/message/Vocal.ts:184` | `none`, perceiver mentions | `say`, `tell`, `whisper`, NPC speech |
+| 2 | `lib/social/Soul.ts:179` (`renderFreeForm`) | `none` | free-form emote (`:text`) |
+| 3 | `platform/idea/cmd/social/speech/BroadcastController.ts:107` | `none` | `broadcast` |
+| 4 | `lib/comms/Comms.ts:320` | `spoiler` (`CHAT_SPOILERS`) | `dm`, group DM |
+| 5 | `platform/idea/catalogue/ChannelCatalogue.ts:348` (`fanOutPost`) | `spoiler` | a subject's chat |
+| 6 | `platform/idea/api/ForumsLogic.ts:188, 230, 276, 311` | `longForm` + `inert` (`FORUM_DIALECT`) | thread, reply, claim, edit |
+| 7 | `platform/idea/WikiRenderer.ts:155` | `longForm` + `all` | the wiki, at read time |
+
+`Release.body` (`lib/press/Release.ts`) is stored MML but neither `PressLogic` nor `FloorLogic` calls the converter —
+the build finds where a release body and a bill's text are converted (or stored raw) before W9.
+
+**The pipeline.** `platform/idea/WikiRenderer.ts` — a singleton `Idea`, `render(body, opts)` (l.134): parse → 
+`expandSnippets` → `resolveLinks` (`[[Page]]` → `<link href="mudcmd:wiki …">` or a redlink running `wiki create`) →
+`resolveComponents` (`/lib/wiki/components/<tag>` by `StuffApi.resolveExport`) → gate (ceiling deletes, appetite tags)
+→ emit. The reader is derived from `ExecutionContextApi.getActingAuthor()`, never passed. Gated `RenderCallers` =
+`WikiControllerBase` subclasses + `FromTemplate(WikiRegistry)` (l.117). Types in `lib/wiki/render.ts`. Reached through
+`WikiRegistry.renderer()` (l.499) and `WikiRegistry.renderFor` (l.474); `api/wiki.ts` (`WikiApi`) exists with
+`excerpt`, `listingAt`, `sourceAt`, `pageAbout`. ⚠ `lib/wiki/components/help.ts` **already exists** and takes
+`verb="…"`; build-2 is reshaping it to one prop, the help id.
+
+**Forums.** [forums.md](../subsystems/forums.md) is accurate. `lib/forum/Entry.ts` (`forum_entries`): `subject`,
+`organizer`, `parent`, `relation`, `author` (the playerId), `title`, `body` (**MML, converted at write; the typed
+markdown is not kept**), `editedAt`, `promotedTo`, `state: 'active' | 'locked'`, `up`, `down`. `ForumsLogic`:
+`postThread`, `reply` (refuses a locked parent with a bare `Error('That thread is locked.')`), `attachClaim`,
+`editBody` (records `entry-edited` with `data.priorBody`), `castVote`, `readBoard`, `readThread` (loads every entry of
+the board and walks parents — an entry has no thread field), `sortEntries` (`new`/`top`/`hot`/`controversial`).
+`ForumEvent` kinds include `thread-locked`, which nothing records: **no code locks a thread today.**
+`ForumSubscriptionRegistry` projects four scopes (`subjects`, `index`, `board`, `thread`) per viewer; both sides read
+`FORUM_SCOPE_KINDS` from `@saxonberg/types`. Controllers: `platform/idea/cmd/social/gathering/forum/` (11 files),
+view `content/platform/cmd/social/gathering/forum.yaml`.
+
+**Subjects.** `SubjectLogic.make` (l.130): `pathFor` takes `/…` as typed or a bare name into the home — **no `~`
+expansion**; refuses `subject-no-pen` unless `DocumentApi.mayWrite(actor, path)`. No `/forum` title claim exists
+(`packages/content/platform/pack.yaml` `requires.title`), which is the walked refusal. `Subject.children` is `holder`
+or absent. `ParcelApi.subdivide(childPath, parentExtent, owner, …)` and `ParcelApi.grant(claim)` exist; `ownerOf` is
+longest-prefix, so a child parcel's holder — not the parent's — holds the pen under it. `parcels` and `users` are
+`reset: wipe`; `documents` is kept except rows with `data.wipedWithAccounts`.
+
+**Chat.** [chat.md](../subsystems/chat.md) is accurate. `ChannelCatalogue.fanOutPost` composes
+`[${channelName}] You: ${safeBody}` / `… ${speakerName}: ${safeBody}` and stores each reader's own rendering; the
+audience is **online** readers who are tuned in. The 200-line ring per channel is in memory and lost on restart. A
+line's durable copies are per-owner rows in `player_frames`, found by `commandId`. `RecordApi.retract({commandId},
+body)` (`RecordLogic.ts:397`, gated to `ModerationLogic`) replaces the **whole** body of every copy and returns the
+owners; `ModerationLogic.retractLine` (l.1174) also calls `ChannelCatalogue.retractLine` and sends `line-retracted
+{commandId, body}` to those holders' sessions. The gutter number is the per-session `frameId`;
+`ReactionRegistry` maps the last 256 reactable frames per session to `commandId` (`gutterRing`, l.103). `Mml.msg`
+exists and the client renders `<msg>` as a pass-through region marker; nothing composes it today.
+
+**The link refusal.** `ModerationLogic.automodRefusalImpl` (l.685) returns `automod-new-account-link` when a
+first-hour account's text matches `LINK` (l.646 — a scheme, `www.`, or a bare domain). `[[Votes Act]]` does not match.
+
+**Attention.** `SocialApi`/`SocialLogic` is the attention layer ([social-graph.md](../subsystems/social-graph.md));
+`NotifyPolicyMixin` on `Character`. There is **no toast in the client** — a `NotificationQueue.tsx` stack was removed
+on purpose for presence (social-graph.md § Client surfaces); the requirements bring a toast back for mentions and
+replies. `CommsMixin.heldInbound` holds aether frames a **loaded** person cannot take; it does not serve an offline
+account. `PlayerLogic.ts:424` already tells a *"While you were away…"* line at login.
+
+**Per-account storage that exists.** `SubjectSubscriberMixin` (`lib/forum/SubjectSubscriber.ts`, composed on `Avatar`
+only) keeps `_subjectSubscriptions: Record<path, { followed, mutedSurfaces }>` on the avatar's snapshot
+(`holder_snapshots`, wipe); its header expects it to grow (*notification prefs, per-surface settings, digests*).
+`DocumentLogic.saveMapImpl` (l.783) files a per-player document under `/home/<key>/map/…` through a transport gated to
+one logic; `saveStreamRecordImpl` (l.1090) is the same idea as a **rails table per kind**. `client-state-write`
+(`backend/inbound/clientState.ts`) saves the whole avatar on every write.
+
+**The client.** `layouts/ModeStage.tsx` (`CONFIG` per mode; `chat: { panel: 'subjects', focal: 'subject' }`),
+`components/ForumView.tsx` (978 lines; `submit` at l.336 calls `setBody("")` unconditionally — the lost-reply bug),
+`components/social/SubjectRail.tsx` · `SubjectHeader.tsx` · `TunedRail.tsx`, `components/govern/*`,
+`lib/templates/chatTemplate.tsx`, `components/CommandBar.tsx` (`ComposeArea`, l.185 — the `compose` prompt's
+textarea, *open in editor* stubbed at l.1070), `components/MmlRenderer.tsx` (`link` → `commandForLink` issues the
+command, l.171/689; `mention` highlights when `stuff-id` is the viewer's, l.591), `store/forumActions.ts`,
+`services/websocket.ts` (`sendCommand(text, { fields })`; a `dispatch-response` per session, l.1129). Modes:
+`COCKPIT_MODES` in `packages/types/src/index.ts:5267` (`chat explore watch build govern`), read by
+`CockpitModeController` and `SaxonbergClient`. Dependencies: React 18, Zustand, styled-components, Monaco; **no
+rich-text editor**.
+
+**In flight.** build-2 (`origin/reqs/cms`, requirements only, no plan yet): one reading card for `wiki` and `help`
+with Back, the public `/wiki/…` route, the help-topic component with one prop. Its requirements name this build as
+owner of the tag-policy table, mentions, `[[link]]` resolution and the embeds. No other sibling branch's
+requirements or plan mentions forums, chat, inbox or mentions.
+
+---
+
+## ⭐⭐ New substrate
+
+| # | thing | kind | ledger row |
+|---|---|---|---|
+| N1 | `rich` in `TagPolicy`; the policy table grows two columns (stamped references, embeds) | vocabulary, in `api/mml/tags.ts` | *rendering a body* — generalizes; `inert` deleted |
+| N2 | `<ref>` — the reference tag that only opens | one `KNOWN_TAGS` entry + flatten | *a clickable that opens* — genuinely new tag: `<link>` issues the command in its `href`, which is the thing a reference must not do. Searched `tags.ts`, `MmlRenderer` |
+| N3 | `Reference` | value class, `lib/wiki/Reference.ts` | *a clickable that opens* — the kind vocabulary, the target, the label; builds its `<ref>` node |
+| N4 | `WikiRenderer.stamp` + `WikiRenderer.renderStamped`, faced by `WikiApi.stamp` / `WikiApi.renderStamped` | two methods on the existing renderer, two statics on the existing Api | *rendering a body* — reuse; no new class |
+| N5 | `quote` | pipeline component, `lib/wiki/components/quote.ts` | *edit history* + § 2's quote embed — genuinely new component (the directory is the registry) |
+| N6 | `notice` and `draft` | two document kinds, `content/kinds/` | *unread / drafts / inbox* — genuinely new; documents, not collections (D13) |
+| N7 | `DocumentApi.saveHomeRecord` / `stampHomeRecord` / `readHomeRecords` | one transport with a rails table per kind | generalizes `saveStreamRecord`'s shape to the home; `saveMap` is its older single-kind sibling (C6) |
+| N8 | `InboxSource` | subscription source, `platform/idea/source/` | *unread / drafts / inbox* — a new kind of state is a new source (subscription.md) |
+| N9 | the `inbox` view + two controllers | command | the sheet |
+| N10 | a `channel` scope on `ForumSubscriptionRegistry` | one scope kind | reuse — the registry, its index and its diff |
+| N11 | `RecordApi.amend` | one static beside `retract` | *retraction* — generalizes: replace the message span, keep each reader's own prefix |
+| N12 | the editor engine (TipTap/ProseMirror) and its two chromes | client | slate § 1 — genuinely new; the client has only Monaco and a textarea |
+| N13 | `Toast` | client primitive | *mentions notify* — the delivery is an ordinary frame; only the rendering is new |
+
+**Not new, by decision:** no `InboxApi`, no `MentionApi`, no inbox mixin, no read-marks mixin, no drafts Api, no Mongo
+collection, no new module category, no new exported helper, no new global event, no new wire push type.
+
+### The per-item check (P10–P13, P17)
+
+| item | P10 metadata is a document | P11 no caller branches on the destination | P12 not a synonym | P13 on the host whose sentence it fits |
+|---|---|---|---|---|
+| N1 `rich` | n/a — a four-word engine vocabulary beside its three siblings | callers pass a policy; nothing branches on surface | replaces `inert`, which is deleted | `tags.ts` is *what each surface admits* |
+| N2 `<ref>` | n/a | the client opens by `kind` from one table; no caller picks a command | not `<link>`: a link carries a command, a ref carries a target | the MML grammar |
+| N3 `Reference` | the kinds are engine vocabulary: each needs a client open path, so a pack cannot add one with rows (C5) | `Reference.toNode()` is the one builder | — | *how one thing points at another in prose* |
+| N4 stamp / renderStamped | n/a | each surface passes its policy; the renderer never asks which surface called | `stamp` is the write half the wiki never had (it converts at read); `renderStamped` is `render` minus stages 1–3, sharing the walk | the renderer's sentence is *the article render pipeline and the one gate* |
+| N5 `quote` | n/a | — | not `blockquote`: it carries whose words and which version | `lib/wiki/components/` |
+| N6 kinds | yes — documents | — | `notice` is not `heldInbound` (a loaded body that cannot hear, replayed as typed); `draft` is not client state (D13) | a home's records |
+| N7 home transport | — | the rails table decides the path; callers never build one | `saveMap` is the same job for one kind — logged C6, not copied a third time | `DocumentApi` transports |
+| N8 `InboxSource` | — | — | not `ClientStateSource` (a keyed UI store) | a source |
+| N10 `channel` scope | — | — | not a new source: same registry | the forum registry already projects per viewer |
+| N11 `amend` | — | — | not `retract`: retract replaces the whole body with one line for everyone; amend replaces one span and keeps each copy's prefix | `RecordApi` — the one write across owners |
+
+**P17.** No new global event. Forum changes ride the existing `ForumEventFired` through `recordEvent` (new kinds
+only). A notice goes to **one** person: a frame to that body plus `SubscriptionApi.poke(InboxSource, holder, …)`.
+A chat edit goes to exactly the owners `amend` returns, on the existing `line-retracted` envelope. Presence for the
+member list reuses the four presence events `SocialLogic` already taps, as a poke.
+
+---
+
+## ⭐⭐⭐ The surface, by kind
+
+### The shared renderer and its entry points
+
+**The renderer is `WikiRenderer`** (`platform/idea/WikiRenderer.ts`), reached through **`WikiApi`**. It keeps its name
+this build (build-2 is editing around it in parallel; a rename is C6). Three entry points:
+
+| entry | when | who calls | does |
+|---|---|---|---|
+| `WikiApi.stamp(source, opts)` → `WikiRenderer.stamp` | **write time** | `ForumsLogic`, `ChannelCatalogue`, `CommsMixin`, and (W9) the press and bill writers | parse under `opts.policy` (`rich` = article dialect, `spoiler` = chat dialect) → walk **text nodes** resolving `@name`, `[[…]]`, bare `http(s)` URLs and `opts.picks` into `<mention>` / `<ref>` → place `opts.quote` → serialize. Returns `StampAnswer` |
+| `WikiApi.renderStamped(body, opts)` → `WikiRenderer.renderStamped` | **read time**, per reader | `ForumSubscriptionRegistry`, `ForumsLogic` (the CLI read), W9's readers | stages 4–6 on already-stamped MML: resolve the policy's embeds, gate spoilers for the derived reader, emit |
+| `WikiRenderer.render(body, opts)` | read time | the wiki (unchanged) | stages 1–6, policy `all` |
+
+```ts
+// lib/wiki/render.ts
+interface StampOptions {
+  policy: 'spoiler' | 'rich';
+  /** Mentions the composer's autocomplete already resolved: the typed word and the person picked. */
+  picks?: readonly { word: string; who: string }[];   // who = identity path
+  /** `forum reply --quote`: the entry quoted, frozen as it stands now. */
+  quote?: { entry: string };
+}
+type StampAnswer =
+  | { ok: true; body: string; mentions: readonly string[]; mass: 'here' | 'channel' | null; hasLink: boolean }
+  | { ok: false; reason: 'mention-ambiguous'; facts: { word: string; choices: readonly MentionChoice[] } };
+```
+
+- The **writer is derived** (`ExecutionContextApi.getActingAuthor()`), like the reader — never a parameter.
+- `stamp` never notifies. It returns who was mentioned; the surface that owns the write notifies after its own gates
+  pass (moderation, lock, the link refusal). A refused line mentions nobody.
+- Resolution is injected the way `resolveLink` is today: `WikiRegistry` builds the two resolvers (mention candidates
+  from the writer's `peopleKnownAs`, references from each kind's own catalogue) and hands them to the renderer, so the
+  renderer imports neither forums nor the social layer.
+- A typed `<mention>`, `<ref>` or `<quote>` is **escaped** under `spoiler` and `rich` — the passthrough set never
+  admits them — so the only way one exists in a stored body is the stamp (drive 9).
+
+**The tag-policy table** — one place, `api/mml/tags.ts`:
+
+| policy | literal tags an author may type | references the server stamps | embeds resolved at read | markdown `mud*:` links | surfaces |
+|---|---|---|---|---|---|
+| `none` | — | the room's `@name` (`stuff-id`, as today) | — | stripped | `say`, `tell`, emotes, `broadcast` |
+| `spoiler` | `spoiler` | `mention`, `ref` — inline | — | stripped | a subject's chat, `dm` |
+| `rich` | the presentation set (today's `INERT_TAGS`, renamed `PRESENTATION_TAGS`) | `mention`, `ref` | `quote` · `help` (· `law`, `poll` on G2) | stripped | forum posts; W9: press releases, bill text |
+| `all` | known markup + component candidates | — (`[[Page]]` resolves at read) | any component | kept | the wiki |
+
+### Api statics
+
+| static | on | gate | not P1/P12/P13 because |
+|---|---|---|---|
+| `stamp(source, opts): Promise<StampAnswer>` | `WikiApi` | `AnyOf(FromModule ForumsLogic, FromTemplate ChannelCatalogue, FromMixin CommsMixin` + W9's two writers`)` | the pipeline's write half; the renderer stays reachable only through its Api and registry |
+| `renderStamped(body, opts): Promise<RenderResult>` | `WikiApi` | `AnyOf(FromTemplate ForumSubscriptionRegistry, FromModule ForumsLogic` + W9's readers`)` | `render` without the stages a stamped body has already had |
+| `notice(recipient: string, notice: NoticeSpec): Promise<void>` | `SocialApi` | `AnyOf(FromModule ForumsLogic, FromTemplate ChannelCatalogue, FromMixin CommsMixin)` | the attention layer's job (ledger: *mentions notify → NotifyPolicy*); first parameter is an identity path, not a world object |
+| `amend(key: { commandId }, span: string): Promise<AmendResult>` | `RecordApi` | `FromTemplate ChannelCatalogue` | N11 above |
+| `saveHomeRecord(kind, ownerKey, leaf, data \| null)` · `stampHomeRecord(kind, ownerKey, leaf, { field, at })` · `readHomeRecords(kind, ownerKey)` | `DocumentApi` | per kind, from the rails table: `notice` → `SocialLogic`; `draft` → `SubjectLogic` | N7 above |
+| `entryStanding(id): Promise<'stands' \| 'retracted' \| 'removed' \| 'gone'>` | `ForumsApi` | `FromModule('/lib/wiki/components/quote')` + `ForumsApi`'s own callers | the quote component must not show sealed text; it asks the entry's owner, not the store |
+| `pin` · `lock` · `move` · `retract` · `history` · `setFlairs` · `react` statics | — | — | **none added**: they are methods on the person (below) forwarding to `ForumsLogic`, as `postThread` is |
+
+No Api is added. `lint:object-verbs` stays at 0: nothing above takes a world object first.
+
+### Mixin methods
+
+| method | mixin (hosts) | reason |
+|---|---|---|
+| `peopleKnownAs(word): MentionChoice[]` | `AcquaintanceMixin` (`Character` — players and NPCs) | who a person can name is what that mixin is (*who knows whom*); an NPC knows people too. Read by the stamp. ⚠ The build reads [belief.md](../subsystems/belief.md) first: the names a person knows live in the belief store, and this method asks it — it keeps no second list |
+| `inbox()` · `readInbox(which)` · `inboxDigest()` | `SubjectSubscriberMixin` (`Avatar`) | the mixin's own header names *digests*; forwards to `SocialLogic` as its forum verbs forward to `ForumsLogic` |
+| `markRead(place, at)` · `readAt(place)` · `getReadMarks()` | `SubjectSubscriberMixin` | read position is subscription state beside `followed` and `mutedSurfaces` |
+| `draftAt(place)` · `keepDraft(place, body \| null)` | `SubjectSubscriberMixin` | a draft is kept per place you are subscribed to write in; forwards to `SubjectLogic` |
+| `retractEntry` · `entryHistory` · `pinThread` · `lockThread` · `moveThread` · `setFlairs` · `reactToEntry` | `SubjectSubscriberMixin` — the existing actor face | beside `postThread`/`reply`/`castVote`, same gate (`ForumsActorCallers`) |
+| `editLine` · `retractOwnLine` · `pinLine` · `unpinLine` · `pinsOf` | `SubjectSubscriberMixin` → `ChatLogic` → `ChannelCatalogue` | beside the chat verbs it already forwards |
+
+⚠ **P21 count.** That is about twenty methods and **one** persisted field (`_readMarks`) on a mixin that has ~15
+today. They are one concern — *what this person follows, has read, is told, and is writing in the forums and chat* —
+and all but `_readMarks` are one-line forwards, so the plan keeps one mixin. If the build finds real logic
+accumulating in the mixin body, that is B1: stop and split, do not grow it.
+
+### Value classes
+
+- **`Reference`** (`lib/wiki/Reference.ts`) — `kind` (`thread · post · board · wiki · help · person · law · bill ·
+  web`), `to`, `label`. `Reference.web(url)` admits `http:`/`https:` only and exposes `domain()`;
+  `toNode()` builds `<ref kind to>label</ref>`. Built by the stamp's resolver.
+- **`Subject`** (existing) gains `flairs()`, `pins()`, `withFlairs`, `withPin`, `withoutPin`, and a third `children`
+  value.
+
+### Documents, kinds and catalogues
+
+| kind | path | written by | fields | why a document |
+|---|---|---|---|---|
+| `notice` (`filed: home-record`) | `/home/<key>/inbox/<time36>-<rand>` | `SocialLogic` via `saveHomeRecord` | `kind` (`mention · reply · followed · mass`), `from` (identity path, absent for an anonymous line), `place` (subject path, thread id or dm key), `placeWords`, `excerpt`, `at`, `readAt`, `wipedWithAccounts: true` | written while its owner is **offline**, addressed by owner path, read by one person — the per-player `map` precedent |
+| `draft` (`filed: home-record`) | `/home/<key>/drafts/<sha of place>` | `SubjectLogic` via `saveHomeRecord` | `place`, `title?`, `flair?`, `body`, `at`, `wipedWithAccounts: true` | must survive a crash between avatar saves (acceptance: *never lost to … a restart*) |
+| `subject` (existing) | — | — | **adds** `flairs: list`, `surfaces['open-chat'].pins: list`, `children: grant` | authored data on the document whose sentence it fits |
+
+No catalogue: a home's inbox is read by prefix (`readHomeRecords`), newest first by the card key `at`.
+
+### Fields, per host
+
+| field | host | lands in (reset) | empty on |
+|---|---|---|---|
+| `source` (the markdown as typed) | `Entry` | `forum_entries` (wipe) | never |
+| `thread` (root entry id; own id on a root) | `Entry` | same; new index `{ thread: 1 }` | never |
+| `flair` | `Entry` (roots) | same | most — stored only when set |
+| `pinnedAt` | `Entry` (roots) | same | nearly all — stored only when set |
+| `retractedAt` | `Entry` | same | nearly all |
+| `removed: { reason, entry }` (the moderation entry's number) | `Entry` | same | nearly all |
+| `reactions: Record<glyph, string[]>` (reactor ids) | `Entry` | same | most — stored only when non-empty |
+| `_readMarks: Record<place, number>` | `SubjectSubscriberMixin` → `Avatar` | `holder_snapshots` (wipe) | new accounts |
+| `flairs`, chat `pins` | `subject` document | `documents` (kept; a player's `/forum` board is `wipedWithAccounts`) | most subjects |
+
+Authored-data rule (P2 ⚠): these are fields something writes, empty until it does; each sits on the host whose
+sentence it fits. None is a capability answering *no*.
+
+### Retired
+
+- `TagPolicy`'s `'inert'`; `FORUM_DIALECT`; `INERT_TAGS` (renamed `PRESENTATION_TAGS`, same members).
+- The chat dialect's wide passthrough branch (`markdown.ts` l.386–394) and the doc paragraphs defending it
+  (`markdown.ts` l.304–311, wiki.md § the tag policy's corpus warning).
+- `Entry.body` written by a direct `Mml.markdownToMml` (four sites) and the two chat sites' direct calls — every
+  policy-bearing surface goes through `WikiApi.stamp`.
+- `ChannelMentionResolver` (`api/mml/mention.ts`) — never used in production; the stamp replaces its purpose.
+- `SubjectRail` as the Chat mode's panel; `ForumView`'s board list, thread list and bare textarea (its argument lens
+  stays — non-goal).
+- The `compose` prompt's `<textarea>` (`ComposeArea`) — replaced by the inline composer.
+
+### The command layer
+
+Views in `packages/content/platform/content/platform/cmd/social/gathering/`; controllers one per subcommand over the
+existing bases. Every controller is IO: it binds, calls one method on the actor, and renders the answer or
+`this.refuse(context, answer)`. Reasons are rows (`content/platform/reasons/<code>.yaml`).
+
+| command (the sheet's) | view | controller | calls |
+|---|---|---|---|
+| `chat <channel> <message>` | `chat.yaml` (unchanged) | `ChatPostController` | unchanged; the catalogue stamps |
+| `chat edit <#> <message>` | `chat.yaml` + `edit` | `ChatEditController` | `actor.editLine(lineOf(#), message)` |
+| `chat delete <#>` | + `delete` | `ChatDeleteController` | `actor.retractOwnLine(…)` |
+| `chat pin <#>` · `chat unpin <#>` | + `pin`, `unpin` | `ChatPinController`, `ChatUnpinController` | `actor.pinLine(…)` / `unpinLine` |
+| `chat pins <channel>` | + `pins` | `ChatPinsController` | `actor.pinsOf(channel)` |
+| `forum post … [--flair <f>]` | `forum.yaml`, `post.options.flair` | `ForumPostController` | passes `flair` |
+| `forum reply … [--quote <entry>]` | `reply.options.quote` | `ForumReplyController` | passes `quote` |
+| `forum retract <entry>` | + `retract` | `ForumRetractController` | `actor.retractEntry(entry)` |
+| `forum history <entry>` | + `history` | `ForumHistoryController` | `actor.entryHistory(entry)` |
+| `forum pin` · `unpin <thread>` | + `pin`, `unpin` | two controllers | `actor.pinThread(thread, on)` |
+| `forum lock` · `unlock <thread>` | + `lock`, `unlock` | two controllers | `actor.lockThread(thread, on)` |
+| `forum move <thread> <board>` | + `move` | `ForumMoveController` | `actor.moveThread(thread, board)` |
+| `forum flairs <board> [add <f> \| remove <f>]` | + `flairs` | `ForumFlairsController` | `actor.setFlairs` / reads `subject.flairs()` |
+| `subject make /forum/<name>` · `~/subjects/<name>` | `subject.yaml` (unchanged) | `SubjectMakeController` (unchanged) | `SubjectLogic.make` grows the two paths |
+| `inbox` | `social/people/inbox.yaml` (new; category `social`) | `InboxListController` | `actor.inbox()` |
+| `inbox read [<#> \| all]` | `inbox.yaml` + `read` | `InboxReadController` | `actor.readInbox(which)` |
+
+- `<#>` on the chat subcommands is the **gutter number**, as on `mod delete` and `react --msg` — resolved through the
+  existing gutter ring to a `commandId`, never supplied by the client.
+- New subcommand words `edit`, `delete`, `pin`, `unpin`, `pins` (chat) and `retract`, `history`, `pin`, `unpin`,
+  `lock`, `unlock`, `move`, `flairs` (forum) join `SubjectCatalogue.RESERVED_NAMES` — the bare post is a fallthrough,
+  and a subject named `pins` would be unreachable.
+- Folder counts after: `forum/` 19, `chat/` 17 — under `lint:folders`' 25.
+- ⛔ Not rows here because the sheet has no syntax: reacting to a post (G3), `mod delete` on a post (G4).
+
+### Names — collision check
+
+`rich` (free; `tags.ts` only) · `ref` tag (⚠ beside the `mudref:` scheme — different layer; the scheme is unused by
+anything this build emits) · `Reference` (free in `lib/`; ref-shapes.md uses *ref* for field metadata, not a class) ·
+`notice` kind (free; `MudlogApi` *notices* are a different word in prose only) · `draft` kind (⚠ `enroll` has a *draft
+machine* in code, no document kind) · `InboxSource` (free) · `Toast` (free since `NotificationQueue` was removed) ·
+`post` mode (⚠ *the Post* is also the Saxonberg Post, a newspaper, and `forum post` a subcommand — the mode name is
+the requirements') · `amend` (⚠ `ModerationApi.amend` amends a moderation entry; `RecordApi.amend` amends a line —
+different Apis, same English; if review dislikes it the alternative is `rewriteSpan`).
+
+---
+
+## ⭐⭐ A shared mechanism changed — the consumer census
+
+**The mechanism:** the markdown → MML conversion (W0 narrows the chat dialect; W1 moves the policy surfaces behind the
+stamp). Seven consumers, from the grep in Grounding. The drive touches each:
+
+| consumer | drive step | checkpoint |
+|---|---|---|
+| `say` (Vocal) | 1, 2 | tag shown as text; `*there*` italic mid-line |
+| `tell` / `whisper` (Vocal) | 1 — sub-check 1a | same two strings to one hearer |
+| free-form emote (Soul) | 1 — sub-check 1b | `:waves <bold>x</bold> *hi*` |
+| `broadcast` | 1 — sub-check 1c (staged: needs the extent) | same |
+| `dm` (Comms) | 1 | same; plus a `[x](mudcmd:look)` typed mid-line arrives as the label only |
+| a subject's chat | 1 | Help, second player |
+| forum post/reply/edit/claim | 8, 9, 21 | renders; a typed `<mention>` is text; an **ordered** board's claim still renders |
+| the wiki | 24 — sub-check 24a | `wiki` a page with a heading, a table, a `[[link]]` and a `<composition/>` — unchanged |
+
+**Second mechanism: `Entry.body` is now rendered per reader at read time** (`renderStamped`). Its readers:
+`ForumSubscriptionRegistry.projectScope` (board, thread), `ForumsLogic.readArgumentLens` / `readArgumentThread`'s
+projection (`projectArgumentNodes`), `ForumReadController`'s CLI text, `editBody`'s `priorBody`, and the client's edit
+box (which now opens on `source`). Drive 7, 21 and 24 cover the open board, the editor and the ordered board in
+Govern.
+
+**Third: `SubjectRail` leaves the Chat mode.** Its other readers: Govern uses `GovernRail` (untouched); the phone's
+subject drill-down (`SubjectShell`) moves with it. Drive 24.
+
+**A class that gains a field that changes where rows are found (P20):** none moves off rows. `Entry.thread` is new
+on every row; nothing queries rows for it today.
+
+---
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Rendering: `WikiRenderer` (reused, two methods added). Escaping: the one converter
+  (fixed in place). Opening: the `wiki`/`help`/`forum read` commands and their cards (reused; `<ref>` only picks which).
+  Notifying: `SocialLogic` + an ordinary frame. Retraction: `RecordApi.retract` + `ChannelCatalogue.retractLine`
+  (`chat delete` calls the same two, as the author). Edit history: `forum_events`' `entry-edited` rows (read by `forum
+  history`). Reactions: `ReactionRegistry`'s tally (the entry keeps the summary). A subject anyone may start: `subject
+  make` + the parcel pen. Per-account documents: the `map` transport. Read position: `SubjectSubscriberMixin`.
+- **C2 — unifying or adding a head.** `rich` **replaces** `inert` — deleted in W1, no survivor. The stamp **replaces**
+  six direct converter calls — the three `none` sites (`say`, emote, `broadcast`) keep calling `Mml.markdownToMml`
+  directly and that is the intended line: they have no references to stamp. `Toast` does not bring back
+  `NotificationQueue`: presence stays an inline line. **The family question** — `DocumentApi`'s per-kind transports
+  (`saveMap`, `saveStreamRecord`, `fileAccessToken`, …): this build adds **one** table-driven transport for home
+  records rather than two more named ones, and logs folding `saveMap` into it (C6). Two heads survive there until
+  that pass.
+- **C3 — generic names.** `notice` (an attention record — beside presence *notifications*, which are frames, not
+  records); `Reference`; `amend`. Each checked above.
+- **C4 — look-alikes after this build.** `<mention stuff-id>` (the room, perceptual) beside `<mention who>` (a person,
+  by identity path) — one tag, two attributes, intended: a room mention is of a body you perceive, a chat mention of
+  a person you know. `heldInbound` beside the inbox — intended (C1). `line-retracted` now also carries an edited body
+  — one envelope meaning *this line's body changed*; its name is narrower than its job (C6).
+- **C5 — deliberate divergence.** (a) The wiki converts at **read**; posts and chat stamp at **write** — the owner's
+  ruling (*the server stamps the tag*), and a mention must resolve against who the writer knew then. (b) `Reference`
+  kinds are a code vocabulary, not rows: each kind needs a client card to open. (c) Chat edits keep their prior text
+  only for the ring's life (D18); the forum trail is durable.
+- **C6 — fault lines for api-normalization-slate Part 8** (the build appends these): `WikiRenderer`/`WikiApi` now
+  serve four surfaces and are named for one · `saveMap` folds into `saveHomeRecord` · `line-retracted` → a neutral
+  name · `SubjectSubscriberMixin` holds DM read marks though a DM is not a subject · `ForumsLogic` throws bare
+  `Error`s for *locked* and *argument board* where a `Refusal` is the convention (W4 converts *locked*; the rest is the
+  pass's).
+
+---
+
+## Plan-level decisions
+
+**D1 — #263 is fixed by deleting the wide branch.** The chat dialect copies a sentinel and nothing else, as the
+article dialect does; the two branches become one. Phase 4's chat restore pattern is unchanged.
+
+**D2 — player-typed `mud*:` markdown links are stripped to their label under every policy but `all`.** `matchLink`
+takes the policy; `Mml.link()` (server-composed) is untouched. Decided by acceptance criteria 1 and 4.
+
+**D3 — the corpus is re-recorded, deliberately.** `mml.corpus.test.ts` exists to fail when chat output changes; W0
+changes it on purpose. Rewrite its header to say the corpus now pins the **fixed** behavior, re-record, and read the
+diff row by row: every changed row must be explained by one of two sentences — *a word after a space is now parsed
+and escaped like a word at the start of a line* (`mixed **bold** …` gains its emphasis) or *a `mud*:` link keeps only
+its label* (D2). A row that changes for any other reason is a regression. Add the #263 rows.
+
+**D4 — one renderer: `WikiRenderer`, three entries** (§ The shared renderer). Posts and chat **stamp at write** and
+store stamped MML; posts are **rendered per reader at read** for embeds and the spoiler gate. Chat lines are not
+re-rendered (a line carries no embeds, and its spoiler fold is the client's, as today).
+
+**D5 — an entry keeps both `source` and `body`.** `source` is the markdown as typed (what the edit box opens on, what
+a quote of *the version* shows in history); `body` is the stamped MML (the trust boundary — nothing typed becomes a
+stamp after the write). `entry-edited` events carry `priorBody` **and** `priorSource`.
+
+**D6 — a reference is `<ref kind to>label</ref>` and the client owns the open table.** `kind → verb` is a constant in
+the client (`wiki <to>`, `help <to>`, `forum read <to>`, …; `web` opens a new tab with `noopener`, showing
+`Reference.domain()` beside the label). The client re-validates a `web` target's scheme itself: the wiki's `all`
+policy lets an author type a `<ref>` literally.
+
+**D7 — mentions resolve to an identity path.** Order: a composer `pick` (validated: the writer must be able to name
+that person) → an exact name the writer knows → a unique prefix. Two or more candidates → the whole line is refused
+`mention-ambiguous` with the choices (the transcript's *Which Re?*); none → the `@word` stays text. Candidates are
+people (players and Cast) from `writer.peopleKnownAs(word)`; an Extra never resolves. The stamp is
+`<mention who="<identity path>">@Remy</mention>`; the label is a caption, frozen as typed (P31), and `who` is read by
+two things — the notifier and the reader's own-name highlight.
+
+**D8 — the notice path.** After a write's own gates pass, the surface calls `SocialApi.notice(recipient, spec)` per
+mentioned person, per reply's parent author, per follower. `SocialLogic`: (1) drop if the recipient blocks the sender
+(the recipient's `blocked` list — live if loaded, else `PersistableApi.storedField`); (2) drop a self-notice; (3)
+`followed`: **one unread entry per thread** — if an unread `followed` notice for that thread exists, stamp its `at`
+instead of filing another (the digest counts *threads*); (4) file the document, private from birth (a home's default —
+P33); (5) if the person is loaded, send one frame (mention, reply: with the toast tag; followed: no frame) and poke
+`InboxSource`. Mute is not consulted: a mention always notifies. An NPC recipient is skipped before (4).
+
+**D9 — a notice frame is an ordinary frame.** Topic under the root presence already uses (`session.*`; register it
+per [topics.md](../subsystems/topics.md)'s totality gate); a tag marks it toastable. The client's `Toast` shows
+frames carrying the tag; the terminal shows the same line. No new envelope.
+
+**D10 — the login digest** is one line composed by `actor.inboxDigest()` and told beside the existing *While you were
+away* seat line in `PlayerLogic`; silent when nothing is unread.
+
+**D11 — unread.** `_readMarks` on the subscriber: place → time. A **thread** is marked read by the server when a
+`thread`-scope subscription for it is open and not paused (the client already says when a card is off screen) — at
+open, on each delta delivered, at close. A **channel** the same way through the new `channel` scope. Counts: a
+thread's *new* = entries with `thread` = it and `createdAt` > the mark (one indexed count per board listing, grouped
+in memory); a channel's unread is **the client's arithmetic** over the frames it already holds, against `chatReadAt`
+shipped on the subject record — the server pushes nothing per line. Mention badges come from `InboxSource`.
+Marks ride the avatar's ordinary save; a crash loses at most the marks since the last one.
+
+**D12 — drafts are documents, written by a request.** One inbound type `draft-write { place, body | null, title?,
+flair? }` beside `client-state-write` (`backend/inbound/`), calling `holder.keepDraft(…)`; the client debounces
+(2 s idle, and on blur/unload). A composer asks `draft-read { place }` once when it opens; no live push — the other
+device fetches when it opens the same place. Sending clears the draft **only when the dispatch response is not a
+refusal** (D20). ⚠ Guests have no home: `keepDraft` is a no-op for them and the composer keeps its text in memory.
+
+**D13 — no new Mongo collection.** Inbox and drafts are documents under the home; unread is a field on the
+subscriber's snapshot; reactions, flair, pins, lock, retraction and the removal reason are fields on existing rows.
+Why not client state for drafts: `client-state-write` saves the whole avatar per write. Why not the snapshot for the
+inbox: it must be written while the owner is offline (P24's general-door trap). Everything is in a store that is
+wiped with accounts, or marked `wipedWithAccounts` — nothing kept mirrors something wiped (P6).
+
+**D14 — home records are narrow writes (P24).** `saveHomeRecord(kind, ownerKey, leaf, data)`: the path is built from
+the rails table (`notice` → `inbox/`, `draft` → `drafts/`), the leaf must match the kind's pattern, the kind is
+pinned, the caller is the one logic the table names. `stampHomeRecord` sets **one field** inside the store's write
+queue (the `AccessTokenStamp` shape, `DocumentLogic.ts:908`) — `readAt` on a notice, `at` on a coalesced one — and
+never rewrites the document. `data: null` deletes one draft.
+
+**D15 — reactions on a post.** The entry keeps `reactions: glyph → reactor ids`; add and remove go through a
+per-entry serial queue in `ForumsLogic` that re-reads the entry inside the turn. The projection ships counts and
+whether the viewer is among them — never the ids. Not wired to renown (forum votes are discovery-only; so is this).
+The command form is G3.
+
+**D16 — the Reddit basics, on the entry.** Pin = `pinnedAt` on the root (the board read sorts pinned first, then the
+chosen sort). Lock = `state: 'locked'` + the existing `thread-locked` event; `reply` and `attachClaim` answer the
+`Refusal('thread-locked')` whose row reads *Locked — no new replies.* Move = rewrite `subject` on every entry with
+that `thread` (one `find`, one `saveMany`), allowed when the actor holds the pen at **both** boards and the target's
+open forum is lit; votes and reactions travel (they key on the entry). Retract (author) = `retractedAt` set, `body`
+and `source` emptied, the sealed text kept in an `entry-retracted` event's data (`priorBody`, `priorSource`) — the
+append-only log is where courts read; the projection ships *retracted by its author*. Removal (moderator) = `removed:
+{ reason, entry }`, same sealing through an `entry-removed` event; the projection ships *removed by a moderator —
+<reason>*. Flair = a string on the root, checked against `subject.flairs()` at post. History = the `entry-edited`
+events for the entry, oldest first, plus the current version.
+
+**D17 — chat edit, delete and pin name a line by its gutter number**, resolved gutter → `commandId` → the channel
+ring's frame. The catalogue keeps a private side map `lineAuthors: commandId → identity path` filled in `fanOutPost`
+and `postAdHoc`, trimmed with the ring — because an anonymous line's payload names nobody, and its author must still
+be able to edit it without the map ever reaching a client. A line outside the ring (older than 200 lines, or from
+before a restart) is refused (the line is in G7).
+
+**D18 — a chat edit replaces a span, not a body.** `fanOutPost` and `Comms` wrap the message in `Mml.msg(…)`.
+`RecordApi.amend({commandId}, span)` replaces the inside of the first `<msg>` in every stored copy and in the write
+buffer — each reader keeps their own `[Floor] Remy:` prefix — and returns the owners with their new bodies;
+`ChannelCatalogue` rewrites its ring the same way, appends *(edited)* inside the span, keeps the prior text on the
+ring entry (`priorTexts`), and sends each owner's sessions the existing `line-retracted` envelope with their body.
+The edited text is stamped again (a new mention notifies; a removed one is not recalled). `chat delete` is
+`RecordApi.retract` + `retractLine` with the author's wording (*retracted* — the exact words are the transcript's),
+reached through a second admitted caller on `retract`'s gate.
+
+**D19 — chat pins live on the subject.** `surfaces['open-chat'].pins`: `{ commandId, text (the stamped span), by
+(identity path, absent if the line was anonymous), handle?, at, pinnedBy }`, written by the holder's own save or, for
+a moderator without the pen, through `SubjectLogic`'s own write (the `fork` precedent). Who may: the pen at the
+channel's path, or a moderation seat whose reach covers the channel's node — ⚠ **use the reach question `mod`
+already asks** (`ModerationLogic`, the *line must have landed inside the seat's reach* check); do not write a second.
+`@here`/`@channel` ask the same question. An ad-hoc DM has no path and no pins.
+
+**D20 — a refusal keeps the text.** The composer sends through `sendCommand` and waits for that session's
+`dispatch-response`; a refused status leaves the editor's content and draft in place and renders the envelope's
+refusal line under the composer. Only a non-refused response clears. The link refusal's second sentence (*Your reply
+is kept in the composer.*) is the client's line under the box, not the server's reason row.
+
+**D21 — the commons.** `/forum` is a pack-shipped `subject` row (`content/subjects/forum.yaml`) with **`children:
+grant`** and no surface lit, on a `/forum` title claim in the platform manifest (holder: G9). `SubjectLogic.make`: a
+path that is a **direct child** of a subject whose `children` is `grant`, where a parcel row sits exactly at the
+parent path → `ParcelApi.subdivide(path, parent, { the maker })`, then `SubjectApi`'s own write of the subject with
+`open-forum` and `open-chat` lit and `wipedWithAccounts: true`, readers set **public in the same write** (P33). A
+second commons — a guild's — is a row with `children: grant` on ground it holds (P25). `~` expands to the maker's
+home in `pathFor`. `/forum/general` is `content/subjects/general.yaml` with its description line.
+
+**D22 — the editor is TipTap (ProseMirror).** Confirmed on paper against MML: the schema is ours to define, and the
+tag policy maps one-to-one — nodes `paragraph`, `heading` (1–3), `bulletList`/`orderedList` (nested), `blockquote`,
+`codeBlock`, `table`; marks `bold`, `italic`, `strike`, `code`, `spoiler`; two inline atoms, `mention` and
+`reference`, fed by the suggestion plugin on `@` and `[[`. **The editor's output is markdown**, not MML: a serializer
+over that schema writes exactly the article dialect, and the server converts as it always has — so *the editor's
+output is MML the same converter would have produced* holds by construction, and the command line stays equal to the
+screen. A picked mention serializes as `@Name` and rides the command's `fields` side-channel as `picks`. The two
+chromes are one `useEditor` with different extensions lists **over the same schema** (inline: no heading/table UI,
+Enter sends; document: toolbar, title, flair, preview) — switching chrome moves the same ProseMirror JSON across.
+⚠ **W6 opens with a spike whose acceptance is a test**: every row of `mml.longform.test.ts`'s markdown inputs that
+`rich` admits round-trips `markdown → doc → markdown` byte-stable. If it cannot be made to pass, **stop and report** —
+do not swap engines inside the build.
+
+**D23 — preview is the real render.** The sheet has no preview command, so the document editor's preview is a
+request, not a verb: `preview-render { source, policy }` → `WikiApi.stamp` then `renderStamped`, nothing stored,
+nobody notified. Those are the same two functions the post takes, which is what makes *preview matches the posted
+render* (drive 21) true rather than hoped.
+
+**D24 — the modes.** `COCKPIT_MODES` becomes `chat post explore watch build govern` (the requirements' order);
+`cockpit mode post` follows from the existing verb. Chat mode's stage: channel list · stream + composer · members.
+Post mode's: board list · feed or thread. Both are new `StageConfig` panels in `ModeStage.tsx`; the terminal stays in
+both as the strip it is under a full card. The phone keeps the shipped master-detail drill-down (`SubjectShell`'s
+pattern) for both — list, then the one you picked.
+
+**D25 — help embed.** The component is build-2's. If their reshape of `lib/wiki/components/help.ts` has merged when W9
+starts, use it. If not, W9 changes that file to take one prop, the help id, updates the pack pages that use `verb=`
+(B4 grep of `packages/content`), and tells build-2 by a note in `docs/plans/`.
+
+---
+
+## ⭐⭐ Host placement
+
+| new thing | host | what it claims about the host's other composers | flag |
+|---|---|---|---|
+| `peopleKnownAs` | `AcquaintanceMixin` on `Character` | every character — player, Cast, Extra — can be asked who it knows by a name. True of all of them (an NPC is introduced to people) | none |
+| inbox, read marks, drafts faces; `_readMarks` | `SubjectSubscriberMixin` on `Avatar` | every player follows, reads and writes subjects. Guests compose it too: their inbox and drafts are empty by construction (no home) and their marks die with them | **P2-a** below |
+| `source`, `thread` | `Entry` | every entry has both | none |
+| `flair`, `pinnedAt` | `Entry` | meaningful on **roots of open boards** only; an ordered board's spine and every reply leave them unset | **P2-b** below |
+| `retractedAt`, `removed`, `reactions` | `Entry` | any entry, either organizer, may be retracted or removed; reactions on an ordered board's claims are refused (reputation-blind — the same rule that refuses votes there) | none — authored data |
+| `flairs` | `subject` | meaningful when `open-forum` is lit | none — authored data |
+| `pins` | `subject.surfaces['open-chat']` | already inside the surface it belongs to | none |
+| `children: grant` | `subject` | any subject on ground with its own parcel row may be a commons | none |
+| `stamp`, `renderStamped` | `WikiRenderer` | the wiki's renderer now serves posts, chat, press and bills | C6, name only |
+| `lineAuthors`, `priorTexts` | `ChannelCatalogue` (runtime) | every channel line has an author and may be edited | none |
+
+**No guard re-narrows a host.** The two honest questions:
+
+- **P2-a — `SubjectSubscriberMixin` grows the inbox, read marks and drafts faces. Share of hosts that answer yes: every
+  non-guest player (all of them use chat and the forums); guests answer empty.** It is on `Avatar` because an inbox is
+  an account's and NPCs do not read one (requirements § Who carries it) — and `Avatar` is not the first place looked:
+  the mixin, not the class, holds it. **Put to the owner:** is one mixin for *follows · read · told · drafting* right,
+  or does the inbox want its own?
+- **P2-b — `flair` and `pinnedAt` on `Entry` are set on thread roots of open boards only — a small share of rows**
+  (every reply and every ordered-board entry leaves them unset). They are authored data on the row they describe, and
+  the alternative is a second record per thread. **Put to the owner** because the rule says an accepted *no* is
+  theirs.
+
+---
+
+## Convention conformance
+
+- **Module categories.** Every new server file is an existing category: a value class in `lib/wiki/`, a component in
+  `lib/wiki/components/`, a source in `platform/idea/source/`, controllers, command YAML, kind YAML, reason rows. No
+  new Api, logic singleton, hook, decorator or free helper. `backend/inbound/` gains three handlers
+  (`draft-write`, `draft-read`, `preview-render`) beside `clientState.ts` — the existing request shape.
+- **Api ↔ Logic.** New statics forward to the existing logic singletons / the registry; module-private functions do
+  the work (public-to-public self-calls trip `FromModule`).
+- **Export discipline.** `Reference.ts` exports the class and its types. `tags.ts`/`markdown.ts` are in the sealed
+  `api/mml/` subdir (pipeline internals may export functions).
+- **Privacy.** `api/**` uses `#`; the catalogue's `lineAuthors` is TypeScript `private` (a Stuff behind the proxy).
+- **Inter-Stuff methods only**; refusals are `{ ok: false, reason, facts }` or a thrown `Refusal`, worded by rows.
+- **P3** — an unresolvable `@word` is a skip (stays text); an ambiguous one a refusal; a pick naming someone the
+  writer cannot name is a refusal, not a silent drop; a notice to a blocked or missing recipient is a skip; a quote
+  of a missing entry a refusal. Nothing is swallowed. **P4** — no pack code. **P5** — every rule above sits in
+  `ForumsLogic`, `SubjectLogic`, `SocialLogic`, `ChannelCatalogue` or the renderer; controllers bind and render.
+  **P6** — per the field table; all wiped with accounts. **P7** — nothing boots: kinds and reasons are rows read on
+  use, `InboxSource` is stood up on first subscribe, the commons is found by the path named.
+- **P22** — no shims: `inert` is deleted, not aliased; existing entries have no `source`/`thread`, and
+  `forum_entries` is wiped nightly — the MR notes *reset `forum_entries` at deploy*. **P23** — the `/forum` holder
+  cannot re-govern a granted board: longest-prefix title gives the child's holder the pen, and each board's readers
+  are set at its own path at birth, so a readers setting at `/forum` never inherits into one. A test asserts both, at
+  the setter and at the read. **P29** — a board under `/forum` hands its maker a pen in **public** ground: what that
+  reaches (any document kind saved under `/forum/<name>/…`) is what a home already allows, minus privacy; bodies,
+  offices and the crawl are fenced at their acts already (floor !857). The build re-checks one thing at the act: a
+  `children: grant` value is honored only when a parcel row sits at the parent path, read at `make`, not when the
+  document was saved. **P30** — the refusal under the composer rides the asking session's `dispatch-response`; a
+  toast goes to the body (every session should show it). **P31** — D7. **P32** — a restart loses: the chat rings,
+  `lineAuthors` and the gutter rings (so pre-restart lines cannot be edited, deleted or pinned — D17), ad-hoc DMs,
+  the reaction registry's live tallies (the entry's saved summary survives), read marks since the last avatar save,
+  and up to 2 s of a draft. Subscriptions repair by re-subscribing. **P33** — D8 (4), D21.
+- **Lint gates.** `pnpm -C packages/server lint:family`, with attention on `lint:object-verbs`, `lint:lib-statics`,
+  `lint:gates` (every new `FromModule` string), `lint:imports`, `lint:module-scope`, `lint:schema`,
+  `lint:command-views`, `lint:view-keys`, `lint:one-word`, `lint:folders`, `lint:untitled` (the `/forum` claim),
+  `lint:reachability`, `lint:mixin-clusters`, `lint:test-bootstrap`. Client: `pnpm lint`, the no-native-title gate.
+  No ceiling may rise; a rise is a caller audit, never `@internal`.
+
+---
+
+## Waves
+
+Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near`, the touched packages' own vitest,
+`lint:family`, and `pnpm -C packages/types build` after any types change. `pnpm test` runs once, at code-complete.
+
+### W0 — #263 (security; first, and landable alone)
+- `api/mml/markdown.ts`: D1, D2. `api/mml/schemes.ts` unchanged.
+- Tests: `mml.markdown.test.ts` gains **mid-line** cases — `a <bold>b</bold> c`, `hi *there* you`, `x **y** z`,
+  `a ~~b~~ c`, `see @Name now`, `a [l](mudcmd:x) b`, a code span mid-line, a typed sentinel look-alike beside a real
+  code span; `mml.corpus.test.ts` per D3; a wire test (`packages/wire`) for consumers 1–5 with a second player.
+- Docs: wiki.md § the tag policy (drop the corpus warning's defect clause), message-rendering.md.
+- **Accept:** drive 1, 2 and sub-checks 1a–1c green on the wire; every corpus row that changed is explained per D3.
+- **Commit:** `fix(mml): a chat line is never markup the sender typed (#263, #86, #87)`.
+
+### W1 — the policy table, `rich`, and posts on the pipeline
+- `tags.ts`: N1, the table, `PRESENTATION_TAGS`, the embed sets; delete `inert`.
+- `lib/wiki/render.ts`: `StampOptions`, `StampAnswer`. `WikiRenderer`: `stamp` (no resolvers yet — presentation,
+  spoilers, escaping), `renderStamped`. `WikiRegistry` + `WikiApi`: the two statics and gates.
+- `Entry`: `source`, `thread` (+ `forum_entries.yaml` index and prose, `pnpm gen:schema`). `ForumsLogic`: the four
+  write sites call `WikiApi.stamp({ policy: 'rich' })`, set `source`/`thread`; `priorSource` on edit;
+  `readThread` reads by `thread`. `ForumSubscriptionRegistry` + `ForumReadController`: bodies through
+  `renderStamped`. `ChannelCatalogue` and `Comms`: `WikiApi.stamp({ policy: 'spoiler' })`.
+- Client: `ForumView`'s edit box opens on `source` (add to `ForumEntryRecord` for the author and the holder only).
+- **Accept:** a post with a heading, a nested list, a table and a level-2 spoiler renders as before; a reader below
+  the spoiler's ceiling does not receive it (assert on the wire payload); `grep -rn "'inert'" packages` is empty;
+  census rows 6 and 7.
+- **Commit:** `feat(forums): rich replaces inert; posts and chat stamp through the wiki pipeline`.
+
+### W2 — references *(partly blocked on G1)*
+- `Reference`, the `<ref>` tag (+ flatten: the label; `web` → `label (domain)`), the stamp's reference resolver in
+  `WikiRegistry`: **unblocked** — a wiki page (`[[Page]]`, `[[Page|label]]`, the wiki's existing resolution), a path
+  (`[[/forum/tavern-talk]]`), a bare `http(s)` URL. **On G1** — thread, post, board, help, law, bill by name.
+- Client: `MmlRenderer` `ref` arm + the open table (D6); a `web` ref shows its domain. No `ref` ever reaches
+  `commandForLink`.
+- ⚠ Build check before coding the law/bill rows: find the command that opens a law's card (build-2's requirements say
+  a law has one). If no read verb exists for a kind, that kind is a product gap — report it, do not invent a verb.
+- **Accept:** drive 8 (the unblocked kinds), 9 (a typed `<ref>` and `<link>` are text), 14 (the link refusal fires on
+  the URL; server side).
+- **Commit:** `feat(forums): references that only open`.
+
+### W3 — mentions, the inbox, the digest, the toast *(G5, G6, G7, G8, G10)*
+- `AcquaintanceMixin.peopleKnownAs`; the stamp's mention resolver + `picks`; `<mention who>`; client own-name
+  highlight on `who`.
+- Kinds `notice`, `draft` (the kind file now; drafts used in W6); `DocumentApi` home transport (N7, D14) +
+  `documents.yaml` prose; `SocialApi.notice` / `SocialLogic` (D8); the three notice producers — a mention (forum,
+  chat, dm), a reply to your entry (`ForumsLogic.reply`/`attachClaim`), followed-thread activity (the thread's
+  subject's followers, minus the author and anyone already noticed for this post).
+- `InboxSource` + its row + `SUBSCRIPTION_SOURCES`; `inbox` view and controllers; `inboxDigest` in `PlayerLogic`.
+- Client: `Toast`; an inbox store slice.
+- The `@here`/`@channel` **permission refusal** ships (D19's question); their fan-out waits on G6.
+- **Accept:** drive 10, 11, 12, 13; a blocked sender's mention files nothing; a mention inside a refused line files
+  nothing; `--anon` mention notices carry no `from`.
+- **Commit:** `feat(social): mentions notify — the inbox, the digest, the toast`.
+
+### W4 — the Reddit basics (server) *(G3, G4, G7, G9)*
+- `Entry` fields (D16), `Subject` flairs + `children: grant`, `subject.yaml` kind fields; `ForumsLogic`: retract,
+  history, pin, lock, move, flairs, `--flair`, `--quote` + the `quote` component and `ForumsApi.entryStanding`;
+  reactions per D15 (the store and projection; the command on G3); the removal fields (the store and projection; the
+  `mod delete` door on G4).
+- `SubjectLogic.make`: `~`, the grant branch (D21); the platform manifest's `/forum` claim; `forum.yaml` and
+  `general.yaml` subject rows; reason rows; `RESERVED_NAMES`.
+- `ForumEntryRecord` (types) gains `flair`, `pinned`, `locked`, `retracted`, `removed`, `commentCount`, `newCount`,
+  `snippet` (the first line of the flattened body, cut server-side), `reactions`.
+- **Accept:** drive 3, 4, 5, 6, 7, 15 (retract; removal on G4), 16, 18 (on G3), 19 (server half); the P23 test.
+- **Commit:** `feat(forums): the commons, flair, quote, retract, history, pin, lock, move`.
+
+### W5 — chat edit, delete, pins *(G7)*
+- `Mml.msg` around the message span (channel, ad-hoc, dm); `lineAuthors`; `RecordApi.amend`; `ChannelCatalogue`
+  edit/retract-own/pin/unpin/pins (D17–D19); `chat.yaml` + five controllers; `Subject` pins.
+- Client: `chatTemplate` reads the `<msg>` region; a pin mark; *(edited)* arrives inside the body.
+- **Accept:** drive 17; an anonymous line is editable by its author and by nobody else, and no payload names them;
+  a reconnect's backfill carries the edited body.
+- **Commit:** `feat(chat): edit, delete and pins`.
+
+### W6 — the editor engine and drafts (client + three requests)
+- Spike first (D22's test). Then `components/editor/`: the schema, the markdown serializer/parser, `InlineComposer`,
+  `DocumentEditor`, the `@` / `[[` suggestion lists (candidates from a request the build names beside `draft-read` —
+  the same `peopleKnownAs` and reference resolver the stamp uses, so the list cannot offer what the server would
+  refuse), refusal-in-place (D20).
+- `draft-write` / `draft-read` / `preview-render` inbound handlers; `keepDraft`/`draftAt`.
+- The `compose` prompt (`CommandBar.tsx` `ComposeArea`) becomes the inline composer with *open in editor* wired.
+- Dependencies (client): `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, the table and mention extensions,
+  `prosemirror-markdown` — pin the current major at install; lazy-load the document chrome.
+- **Accept:** drive 14 (the text stays, the reason shows), 21, 22.
+- **Commit:** `feat(client): one editor, two chromes; drafts on the account`.
+
+### W7 — Post mode (client)
+- `COCKPIT_MODES` + arrangements (types), `CockpitModeController` help text, `cockpit.yaml` description lists;
+  `ModeStage` `post` config; `components/post/`: `BoardList` (Home · /forum · Your boards · Compact — grouped by who
+  holds the board's path, from the `subjects` scope), `Feed` (Reddit rows, Hot/New/Top, pinned first), `Thread`
+  (nested tree, per-comment reply · quote · react · edit · retract · history), **Create post**.
+- The ordered board keeps `ForumView`'s argument lens, mounted inside Post mode (non-goal: no redesign).
+- Thread read marks (D11).
+- **Accept:** drive 19, 21 (in place), 24.
+- **Commit:** `feat(client): Post mode`.
+
+### W8 — Chat mode (client + the `channel` scope)
+- `FORUM_SCOPE_KINDS` + `channel` (types, the registry's validation, projection, index — and the inbound shape
+  check: the silent-drop lesson in forums.md); `chatReadAt` on `ForumSubjectRecord`; presence pokes.
+- `components/chat/`: `ChannelList` (Compact · Saxonberg Post · Direct messages, unread and mention badges),
+  `Stream` (frames by channel tag, hover menu), the inline composer bound to `chat <path>` / `dm <who>`,
+  `MemberList` (the `chat who` read, live), pins strip.
+- Chat mode opens on the last channel read (the newest `_readMarks` chat entry).
+- **Accept:** drive 20; Help works for a newcomer end to end (acceptance 2).
+- **Commit:** `feat(client): Chat mode`.
+
+### W9 — the other rich surfaces and the remaining embeds *(G2)*
+- Press release bodies and bill text through `stamp`/`renderStamped` with `rich`; their compose prompts get the
+  document editor through W6's escalation. The help embed (D25). Poll and law embeds on G2.
+- **Accept:** a release and a bill carry a heading, a law link and a mention; Govern's bill page renders it (drive 24).
+- **Commit:** `feat(forums): press and bills write rich; the help embed`.
+
+### W10 — docs, the drive, the walk
+- Subsystem docs: forums.md, chat.md, wiki.md (§ the render pipeline, § the tag policy), message-rendering.md,
+  social-graph.md (the inbox, the toast's return), moderation.md, record-layer.md (`amend`), subscription.md (the
+  source row), document-store.md (the home transport), client-shell.md, cockpit.md. The C6 list into
+  api-normalization-slate Part 8. Slates: mark forums-full §§ 1, 2, 4 and chat-slate's mentions/inbox/edit/pins
+  built, leaving what is under *Deferred seams*.
+- The blocking drive (wire) and the browser walk `e2e/tests/forums-walk.spec.ts`, once each; then `pnpm test`.
+- **Commit:** `docs(forums): …` then the drive record appended below.
+
+---
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| chat edit/delete/pin(s) | `chat` subcommands | `ForumsMixin`/chat's existing self contribution (the view is already afforded; new stanzas ride it) | the ring + `lineAuthors`; pins on the subject | on use | `<#>` integer, resolved through the gutter ring — a stale number refuses, never guesses |
+| forum retract/history/pin/lock/move/flairs | `forum` subcommands | `ForumsMixin.commandContributions.self = ['social/forum.yaml']` (born-with `ForumsApp`) | `Entry`, `subject` | on use | `entry`/`thread` resolve as `forum reply`'s does; `board` through `SubjectApi.resolve` |
+| `inbox` | `inbox` | **new line**: `SubjectSubscriberMixin`'s own `commandContributions.self` (a mixin may carry one — `AcquaintanceMixin` does); `subject.yaml` is contributed at `Avatar.ts:392`, which is the precedent **not** to extend (P13); ⚠ a view nothing contributes is a dead verb — assert `help inbox` and the bare verb in the wire test | `notice` documents | on use | `read`'s arg optional, default per G8 |
+| the commons | `subject make` | existing | `forum.yaml` subject row + the manifest claim | the row is read when `make` names a child of it | path |
+| references, mentions | none (written in a body) | the editors' `@` / `[[` | stamped tags | resolvers built per stamp | — |
+| Post / Chat modes | `cockpit mode post` | the mode menu reads `COCKPIT_MODES` | subscriptions | on entry | the validator reads the same list |
+| `InboxSource` | — | the client subscribes at connect | the source's row at `/platform/idea/source/InboxSource` | stood up on first subscribe (the class must compose `SubscriptionSourceMixin` or the subscribe is refused `source`) | — |
+| the kinds | — | — | `content/kinds/notice.yaml`, `draft.yaml` | an undeclared kind is refused at the write — W3's first test writes one of each | — |
+
+---
+
+## Acceptance-criteria coverage
+
+| criterion | waves |
+|---|---|
+| No player-typed markup reaches another screen as markup, on any speech surface | W0 (+ W1 for the stamped tags) |
+| A newcomer opens Chat, picks Help, types in the box, sees it arrive | W6, W8 |
+| A newcomer opens Post, starts a board under `/forum`, posts, sees a Reddit row | W4, W6, W7 |
+| A click inside a post or chat line opens something and never runs a command | W0 (D2), W2 |
+| A person mentioned while away finds it in the inbox and the digest | W3 |
+| Nothing typed is lost to a refusal, a closed tab or a restart | W6 (D12, D20) |
+| Every holder-only act refuses everyone else with the reason; every removal shows its reason | W4, W5 (removal on G4) |
+
+Unmapped: none. Gated on a gap: reacting to a post (G3), a moderator's removal of a post (G4), the non-wiki
+reference kinds (G1) — each is a drive step that cannot pass until its ruling.
+
+---
+
+## Test & gate strategy
+
+- **Unit:** the converter (W0's mid-line set, the corpus); `passthroughAllows` per policy; the stamp (forgery,
+  ambiguity, picks, a URL inside code is not a link); `renderStamped`'s gate (assert on emitted bytes, never a tree);
+  `Reference.web`; `SocialLogic.notice` (block, self, coalescing, offline); the home transport's rails; `amend` (each
+  owner keeps their prefix); the `quote` component against a retracted entry; `SubjectLogic.make`'s grant branch and
+  the P23 pair; the editor's round-trip corpus.
+- **Wire (`packages/wire`):** the drive below. **Render (`e2e/`):** the walk — both modes, the composer keys, the
+  toast, a phone width.
+- **B2:** make each drive checkpoint fail once on purpose — especially 9 (forgery), 12 (mute), 14 (the kept text).
+
+**The drive — every step's pace** (all blocking; the requirements name no soak drive):
+
+| step | pace | wave | note |
+|---|---|---|---|
+| 1, 2 (+1a–1c) | instant · player (1c staged) | W0 | the census |
+| 3, 4, 5, 6, 7 | instant · player | W4 | |
+| 8, 9 | instant · player | W2 (+G1) | 8 also asserts no command but the open verb was sent |
+| 10, 12, 13 | instant · player | W3 | |
+| 11 | instant · staged | W3 | staged = Ava logged out by the harness |
+| 14 | instant · staged | W2 + W6 | staged = an account under an hour old; the harness sets `moderation.automod.newAccountWindow` or creates Cy fresh — no new tool |
+| 15, 16 | instant · player | W4 (+G4) | |
+| 17 | instant · player | W5 | |
+| 18 | instant · player | W4 (+G3) | |
+| 19, 21, 24 (+24a) | instant · player | W7, W6 | |
+| 20 | instant · player | W8 | |
+| 22 | instant · player | W6 | two logins of one account |
+| 23 | short · staged | all | **restart**: the harness's world restart; reads back subjects, flairs, pins (thread and chat), locks, edits + history, inbox, drafts, read marks, saved reactions. ⚠ Chat lines themselves are not expected back (the ring) — a pinned line is, because the pin holds its text |
+
+No span steps, so no staged twins are owed.
+
+---
+
+## Risks & opens
+
+- **R1 — W0 changes every chat line with markup after a space.** That is the fix, and it is wide: emphasis that
+  never rendered mid-line now renders, on `say`, emotes, `dm` and channels. Reproduce #263 in a unit test **before**
+  editing and let that test define the fix; then read the corpus diff per D3. ⚠ A player who types a literal
+  `` CS0 `` between spaces beside a real code span still gets their own code substituted there — harmless (it is
+  their text, escaped), and unchanged by this build.
+- **R2 — two builds in one renderer.** build-2 has no plan yet. W1 adds methods and does not reorder the frozen stage
+  list; W9 may touch `components/help.ts`. Merge master promptly and read what it brings to `WikiRenderer.ts`,
+  `WikiRegistry.ts`, `lib/wiki/components/`.
+- **R3 — who a person can name.** D7 rests on the belief store answering *whom does this person know by this name*,
+  for people who are offline too. If it can only answer for loaded bodies, mentions of offline people need the
+  durable name on the snapshot — stop and report rather than adding a name index.
+- **R4 — the blocked-sender check for an offline recipient** needs `PersistableApi.storedField` on the recipient's
+  contacts. If the read costs a snapshot load per notice, batch per post.
+- **R5 — per-reader rendering cost.** `renderStamped` runs per entry per viewer per projection. A stamped body with no
+  spoiler and no embed needs no walk: stamp records `plain: true` on the entry and the projection ships `body`
+  as-is. Measure a 200-comment thread before and after; the flush is already batched.
+- **R6 — the inbox with no bound** (G10) grows until the nightly wipe; after the wipe is turned off it needs the
+  ruling.
+- **R7 — TipTap bundle weight and the phone keyboard.** Lazy-load the document chrome; walk the inline composer on a
+  phone width (Enter sends vs. a soft keyboard's Enter).
+- **R8 — `mod delete` and a board holder.** The requirements say removal *stays* `mod delete` for *the Constabulary's
+  and a holder's on their own*; the view's help says only a seat that moderates may use it. Whether a holder is
+  admitted today is unverified — check `ModerationLogic`'s reach before W4 and fold the answer into G4.
+- **Stop and ask, do not guess:** anything in the gap table; a kind with no read verb (W2); the spike failing (W6);
+  R3.
+
+---
+
+## Deferred seams
+
+| seam | attach point | leaves as |
+|---|---|---|
+| image upload, image spoilers | a `rich` embed name + the editor's node | forums-full-slate § 3 (*media ingest*) |
+| strikethrough-adjacent presentation the slate lists but the requirements do not: horizontal rule, callout, code highlighting | `PRESENTATION_TAGS` + an editor node each | forums-full-slate § 2 |
+| search | indexes `Entry.source`, never a render | wiki.md's search port |
+| saved posts, crossposting, modmail | — | forums-full-slate § 4 |
+| moderation by reach | reads the board's holder and openness | forums-full-slate § 5 |
+| `editPolicy`, notification levels, roles, the durable chat edit trail | `ChannelCatalogue`'s `priorTexts` is the in-memory shape | chat-slate |
+| polls anyone may ask under a subject | the `poll` embed (G2) | forums-full-slate § 7 *Left* |
+| email / Discord push | `SocialLogic.notice` is the one producer | nowhere at alpha (ruled) |
+| the Api-pass items | C6 | api-normalization-slate Part 8 |
+
+---
+
+## Critical files
+
+Read first, in this order:
+
+1. `docs/requirements/forums-requirements.md` · `docs/subsystems/forums.md` · `chat.md` · `wiki.md` §§ render
+   pipeline, tag policy · `moderation.md` § Delete is a retraction · `record-layer.md` § Retraction ·
+   `subscription.md` · `document-store.md` § the Api.
+2. `packages/server/src/mud/api/mml/markdown.ts` · `tags.ts` · `mention.ts` · `api/__tests__/mml.corpus.test.ts`.
+3. `packages/server/src/mud/platform/idea/WikiRenderer.ts` · `lib/wiki/render.ts` · `registry/WikiRegistry.ts` ·
+   `api/wiki.ts` · `lib/wiki/components/help.ts`.
+4. `platform/idea/api/ForumsLogic.ts` · `lib/forum/Entry.ts` · `Subject.ts` · `SubjectSubscriber.ts` ·
+   `platform/idea/api/SubjectLogic.ts` · `registry/ForumSubscriptionRegistry.ts`.
+5. `platform/idea/catalogue/ChannelCatalogue.ts` · `lib/comms/Comms.ts` · `platform/idea/api/RecordLogic.ts`
+   (`retract`) · `ModerationLogic.ts` (`retractLine`, `automodRefusalImpl`) · `registry/ReactionRegistry.ts` (the
+   gutter ring).
+6. `platform/idea/api/SocialLogic.ts` · `lib/social/Acquaintance.ts` · `platform/idea/api/DocumentLogic.ts`
+   (`saveMapImpl`, `saveStreamRecordImpl`, `AccessTokenStamp`) · `platform/idea/api/PlayerLogic.ts` (l.424).
+7. `packages/types/src/index.ts` (`COCKPIT_MODES`, `FORUM_SCOPE_KINDS`, `ForumEntryRecord`, `ForumSubjectRecord`,
+   `SUBSCRIPTION_SOURCES`).
+8. Client: `layouts/ModeStage.tsx` · `components/ForumView.tsx` · `components/MmlRenderer.tsx` ·
+   `components/CommandBar.tsx` · `components/social/*` · `store/forumActions.ts` · `services/websocket.ts`.
+9. Content: `packages/content/platform/pack.yaml` · `content/kinds/subject.yaml` ·
+   `content/platform/cmd/social/gathering/{forum,chat,subject}.yaml` · `content/platform/cmd/shell/cockpit.yaml`.
+
+---
+
+## Time ledger
+
+Estimates in build-agent hours, for sequencing — not commitments.
+
+| wave | est. | depends on |
+|---|---|---|
+| W0 #263 | 2 | — |
+| W1 policy + pipeline | 5 | W0 |
+| W2 references | 4 | W1 · G1 |
+| W3 mentions + inbox | 7 | W1 · G5–G8, G10 |
+| W4 Reddit basics | 7 | W1 · G3, G4, G9 |
+| W5 chat edit/delete/pins | 4 | W1 |
+| W6 editor + drafts | 9 | W2, W3 |
+| W7 Post mode | 7 | W4, W6 |
+| W8 Chat mode | 6 | W5, W6 |
+| W9 other rich surfaces | 3 | W2 · G2 |
+| W10 docs, drive, walk, suite | 5 | all |
+| **total** | **~59** | |
+
+Planning: the grounding survey and this document, one session (2026-12-21). W2–W5 are independent of each other after
+W1 and can be ordered by which gaps are answered first.
+
+---
+
+## Drive record
+
+*(appended at build time)*
