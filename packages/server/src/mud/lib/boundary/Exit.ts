@@ -400,11 +400,8 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       // prompted. The gangway's rule (`BerthExit.getKeywords`): a word of the
       // phrase still finds the way one tier down, where `swim river` and
       // `go river` (ways only) have nothing else to choose.
-      if (this.isWayIntoWater()) {
-        const phrase = `way into the ${dir}`;
-        return out.includes(phrase) ? out : [...out.filter((k) => k !== dir), phrase];
-      }
-      for (const w of [dir, ...NavigationApi.shortFormsOf(dir)]) {
+      const words = this.isWayIntoWater() ? [`way into the ${dir}`] : [dir, ...NavigationApi.shortFormsOf(dir)];
+      for (const w of words) {
         if (!out.includes(w)) out.push(w);
       }
     }
