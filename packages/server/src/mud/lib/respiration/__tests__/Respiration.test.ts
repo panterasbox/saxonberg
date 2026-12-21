@@ -572,6 +572,9 @@ describe('RespirationMixin — the crisis core', () => {
     await swimmer.reassess();
     expect(mullet.getEngagementByType('respiration-drain')).toBeUndefined();
     expect(swimmer.getEngagementByType('respiration-drain')).toBeUndefined();
+    // …and the fish swims there: only the air-breather treads to stay up.
+    expect(mullet.getEngagementByType('respiration-tread')).toBeUndefined();
+    expect(swimmer.getEngagementByType('respiration-tread')).toBeDefined();
   });
 
   /* ─────────────── a working held (underwater D18) ─────────────── */

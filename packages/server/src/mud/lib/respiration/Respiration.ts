@@ -902,7 +902,10 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       await this.warmWaterBands();
       if (self.isDestroyed()) return;
       const tread = engaged.getEngagementByType('respiration-tread');
-      const treading = exchanging && medium.immersed && medium.atSurface && medium.tag === 'water';
+      // ⭐ Treading is what keeps an air-breather's mouth out of the water;
+      // a body that breathes the water swims in it and treads nothing (#357).
+      const treading = exchanging && medium.immersed && medium.atSurface && medium.tag === 'water' &&
+        !this.getBreathableMedia().includes(medium.substance);
       if (!medium.immersed || !medium.atSurface) {
         this._floating = false;
         this._heldUp = false;
