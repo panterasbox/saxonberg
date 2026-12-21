@@ -3,7 +3,7 @@
 **Kind:** feature
 **Leads from:** kernel. **First consumer:** the Pantera's Box Lounge's restroom (downstairs) and its cellar reclaimer, in
 this build. The Terminus test fixtures' house bathrooms are the second consumer; they drain to the shipped Wharfside outfall.
-**Scope estimate:** about seven waves and about 31 blocking-drive steps. Packs touched: platform, generic-objects,
+**Scope estimate:** about seven waves and about 36 blocking-drive steps. Packs touched: platform, generic-objects,
 arcana, panterasbox-lounge, test-fixtures, the water pack. One shared mechanism changes: metabolism gains an output, so
 the plan censuses metabolism's readers.
 
@@ -55,6 +55,14 @@ for the plan*).
   less; alcohol and coffee make you go sooner. A body's size scales what it holds. Each species declares whether it does
   this.
 - A person feels the need in words that get more pressing, and can always hold it, uncomfortably, until the limit.
+- **The bowel fills from what digestion leaves behind**: food mass not absorbed as water, carbohydrate, sugar, fat or
+  protein. That remainder is fiber and roughage, so bread and prunes leave more than milk, with no new nutrient on any
+  food row.
+- **A gut infection is diarrhea, and its waste carries it.** An infection's hydration drain leaves by the bowel: the
+  need comes urgently and again and again, and the waste carries the pathogen onto your hands and into whatever takes
+  it (a floor, the ground, a toilet's sewer). Unwashed hands pass it on to what you handle, food included: the
+  fecal-oral loop, the cholera lesson.
+- **Your urine tells your hydration**, to you alone: pale, yellow, dark.
 - A pressing need weighs on the mind: it slows equanimity's recovery, as hunger does (`mind.md`).
 - At any toilet, relieving yourself is one quick act. Where there is no toilet you can still go, and the consequence is
   honest.
@@ -75,6 +83,9 @@ for the plan*).
 - **Saxonberg's Tidewater, its intake, outfall and embankment, and the city's restrooms** → the next content build
   (saxonberg-city-slate § 8n; bathroom-slate § *The restroom guideline* 4). Content waits (the owner, 2026-12-21).
 - **Market Street's toilets** — unmodelled, deliberately (§ 1c.4).
+- **Lactose intolerance** → the lineage slate's inherited taste loci (lactase persistence), then a row on milk.
+- **Laxatives, constipation, opiates** → the pharma slate. **Oral rehydration** (water, salt and sugar) → the medical
+  slate. **Asparagus, beet and spicy food** → flavor content later.
 - **Urinalysis** (analyzing urine) and urine's industrial uses (fulling, tanning, saltpeter) → the medical and pharma
   slates, and the trades that buy it.
 - **Litter boxes and housetraining** → [pets.md](../subsystems/pets.md)'s next build. Until then a pet goes where it
@@ -217,8 +228,21 @@ At a toilet:
 
 ```
 > relieve
-You use the toilet, and flush.
+You use the toilet, and flush. Your urine is pale.
 That's better.
+```
+
+The urine line reads your hydration: *pale* (well watered) · *yellow* · *dark* (you're short of water, at the line
+where you'd read *thirsty*). It is said only when the bladder was emptied, and only to you.
+
+With a gut infection (salmonella, say), the urge comes fast and comes back:
+
+```
+Your stomach cramps. You need to go now.
+> relieve
+You use the toilet, and flush.
+…
+Your stomach cramps. You need to go now.
 ```
 
 In the lounge restroom:
@@ -361,6 +385,10 @@ drain*. Dirt kinds: *urine*, *feces*, beside the shipped *manure*. Bulk: *urine*
   or paused (absent-body-slate § *Three ways*), except that a logout accrues **a night's worth at most**.
 - **The urge speaks**, each time the band deepens.
 - **The urge wakes a sleeper** at *need to go now*.
+- **A gut infection drives the bowel**: its hydration drain becomes water in the bowel, so the need jumps to *need to go
+  now* and returns while the infection runs. Whatever the waste lands on — your hands, a floor, the ground, a sewer's
+  load — carries the pathogen. Hands carrying it contaminate what they handle (food you serve or cook, a wound you
+  treat) until washed.
 - **A pressing need slows equanimity's recovery** — a new mind feed, `relief`, beside `hunger · thirst · tiredness ·
   pain · cold · heat · filth`: a drag from *need to go* (more at *need to go now*), never a spend — discomfort, not fear.
   Relieving yourself only removes the drag; there is no bonus for going. The limit's soiling feeds the shipped `filth`.
@@ -412,6 +440,9 @@ drain*. Dirt kinds: *urine*, *feces*, beside the shipped *manure*. Bulk: *urine*
 | a Terminus shop with none, pointing at a Terminus public convenience | where you pass through, there is none; the city's convenience serves the street | 1, 7 |
 | a chamber pot (generic-objects) | the oldest sink: a vessel you empty somewhere, and where you empty it matters | 5 |
 | Dave washing up | food safety is the fecal-oral lesson, not flavor | 1, 3b |
+| salmonella's diarrhea | the fecal-oral loop: a sick cook who doesn't wash makes the next person sick | 1 |
+| prunes and bread vs milk | fiber is what you don't digest, and it is what fills the bowel | 1 |
+| the urine line | pale or dark is how people actually check their water | 1 |
 | a cup | you can pee into a cup: urine is a liquid any vessel holds | 1 |
 | *breaking the seal* | alcohol and coffee are diuretics: true physiology at Dave's Bar | 1, 3a |
 
@@ -448,7 +479,14 @@ shows. Watch mode shows it as a quiet status mark only, never a line over the vi
 12. **The need is a mind feed, a drag and never a spend** (the owner, 2026-12-21). The slate routed the urge through
     the discomfort channel, which is the mind's feeds; a drag frays you only alongside something else, and relief is no
     reward, so going never becomes a loop to farm. *Lens 1, 4.*
-13. **The reclaimer, when out of mana, backs up the toilets rather than failing silently.** That is the honest
+13. **Fiber is derived, not authored**: the undigested remainder of a food's mass. No nutrient tag is added; a food
+    row's mass and macros already answer it. *Lens 1, 2.*
+14. **A gut infection's water leaves by the bowel, and the waste carries the pathogen.** The infection rows already
+    drain hydration; this gives the drain somewhere to go and closes the fecal-oral loop through hands, floors and the
+    sewer. *Lens 1.*
+15. **The urine line is the player's own hydration read** — three words on the shipped hydration lines, to you alone.
+    *Lens 1, 3a.*
+16. **The reclaimer, when out of mana, backs up the toilets rather than failing silently.** That is the honest
    consequence, and it makes the cellar's mana budget legible. *Lens 1, 6.*
 
 ## Lens pass
@@ -522,7 +560,16 @@ means player verbs only; `staged` means wizard setup is fine).
     spent more satiation.
 30. `short` `staged` — A body at *need to go now* recovers equanimity more slowly than the same body after
     `relieve` (read through the shipped mind reading); a shade's equanimity is untouched.
-31. `instant` `player` — **Restart** the world: a body's bladder and bowel, a soiled floor, an unflushed bowl, a cup of
+31. `instant` `player` — Two characters: one eats bread and prunes, one drinks milk of the same mass; the first's bowel
+    is fuller after digestion (the urge arrives first).
+32. `instant` `player` — Well watered, `relieve` says *pale*; staged short of water, it says *dark*.
+33. `short` `staged` — Infect a character with salmonella: the need jumps to *need to go now* and returns; each
+    `relieve` drains hydration as the infection's water; the character's hands carry salmonella afterwards.
+34. `instant` `staged` — That character, unwashed, serves a drink: the drink carries the pathogen. Washed first, it
+    does not.
+35. `instant` `staged` — The infected waste in a staged toilet's sewer load, and on a floor via `relieve here`, carries
+    the pathogen.
+36. `instant` `player` — **Restart** the world: a body's bladder and bowel, a soiled floor, an unflushed bowl, a cup of
     urine and a locked stall's state come back as they were (an empty stall comes back unlocked and free). The café's
     door leads to the same minted restroom, empty and clean.
 
@@ -554,6 +601,9 @@ means player verbs only; `staged` means wizard setup is fine).
 - A shade never needs to go.
 - A muted, accused character does not die of thirst after a full nourish.
 - A shivering body burns more food than a warm one.
+- A player who eats roughage goes more than one who drinks milk.
+- A player sees how well watered they are when they relieve themselves.
+- A player with salmonella has diarrhea, and a cook who doesn't wash afterwards passes it on through the food.
 - A player who badly needs to go steadies more slowly, and steadies normally again once they've gone.
 - Everything above survives a restart.
 
