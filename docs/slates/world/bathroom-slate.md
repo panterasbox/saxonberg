@@ -107,6 +107,19 @@ themselves; a city that does not gets *customers only* signs, alleys used as toi
 Who may use which restroom stays **the localities' to legislate** (§ *The bathroom debate*, below) — the kernel ships no
 access rule.
 
+## ⭐⭐ The drop-in room — a door that mints its own room (2026-12-21) **[DECIDED — the owner]**
+
+The owner: *"I dont really like moving players to null deliberately … why not just mint them a restroom … it needs to be
+generic enough to fit anywhere and we probably have to reject multi-occupancy for now. … we'll want to repeat this
+pattern again with other archetypes. … every restroom its own zone because we can't derive directionality … if you want
+a restroom built into your zone with directionality then make your own, this is just supposed to be some general
+purpose drop in."*
+
+A **drop-in room** is a door with no room authored behind it; the door mints one generic room of its archetype, per door,
+in its own zone with no direction (`out` is the only way back), one occupant at a time, keeping nothing. The restroom is
+the first (the sanitation build). ⭐ **The pattern repeats** — a changing room, a supply closet — each archetype its own
+decision.
+
 ## The LOD ladder [DECIDED]
 
 | Rung | What ships | Where |
