@@ -19,7 +19,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, expectOk, PLAZA } from '../src/harness';
+import { Session, declareFile, uniqueHandle, expectOk, expectRefused, PLAZA } from '../src/harness';
 
 declareFile({
   file: 'forums-markup.wire.test.ts',
@@ -159,5 +159,31 @@ suite('drive 9 — a forged identity tag and a raw command tag are stored as tex
     expect(body, body).toContain('&lt;link');
     expect(body, body).not.toMatch(/<mention stuff-id="[^"]*">@Bo/);
     expect(body, body).not.toContain('href="mudcmd');
+  });
+});
+
+suite('W2 — references only open (drives 8, 9, 14)', () => {
+  it('8 · a bare address reaches the hearer as a web ref; a typed <ref> stays text (9)', async () => {
+    const body = await heard(
+      ava,
+      bo,
+      'chat help source https://example.com/x and <ref kind="help" to="x; give all">r</ref> w2web',
+      'w2web',
+    );
+    expect(body, body).toContain('<ref kind="web" to="https://example.com/x">https://example.com/x</ref>');
+    expect(body, body).toContain('&lt;ref kind=');
+    expect(body, body).not.toContain('<ref kind="help"');
+  });
+
+  it('14 · a first-hour account cannot post a link — the line reaches nobody', async () => {
+    const cy = await Session.open(uniqueHandle('w2-cy'), { startLocation: PLAZA });
+    try {
+      expectOk(await cy.cmd('chat join help'));
+      const refused = await cy.cmd('chat help source https://example.com w2newacct');
+      expectRefused(refused);
+      expect(JSON.stringify(refused.notes)).toContain('automod-new-account-link');
+    } finally {
+      cy.close();
+    }
   });
 });
