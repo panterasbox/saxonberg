@@ -850,7 +850,11 @@ export class NPC extends NPCBase {
       if (!MixinApi.isContainer(place)) continue;
       for (const thing of place.getContents()) {
         if (!usable(place, thing)) continue;
-        if (kind === 'thirst' && MixinApi.isWaterDrawable(thing)) return thing;
+        // ⭐ Water from what HOLDS water now, by the source's own answer
+        // (#326): a bin, a bag or a crucible with nothing in it is a vessel,
+        // not a drink — choosing it by kind sent a thirsty hand back to the
+        // same empty bag every beat (48 % of one soak world's dispatches).
+        if (kind === 'thirst' && MixinApi.isWaterDrawable(thing) && (await thing.drawWaterFor(self)).ok) return thing;
         if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
         // A bed (D14): something it can lie on, free, that rests better than
         // the ground — and a slot this body may take (found by the drive:

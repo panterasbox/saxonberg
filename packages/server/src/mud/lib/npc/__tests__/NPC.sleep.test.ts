@@ -32,6 +32,7 @@ import { TemplatePaths } from '../../paths';
 import { Postures } from '../../slot/Postured';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';
+import { WaterDrawableMixin, type WaterDrawAnswer } from '../../bulk/WaterDrawable';
 import { DefaultCalendar } from '../../time/DefaultCalendar';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -43,6 +44,15 @@ const HOUR = 3600;
 const DAY = 86_400;
 
 class TestRoom extends ContainerMixin(Idea) {}
+
+/** A water source whose answer the test sets: holding water, or empty. */
+class TestBasin extends WaterDrawableMixin(Furniture) {
+  public holding = false;
+  public override async drawWaterFor(): Promise<WaterDrawAnswer> {
+    if (!this.holding) return { ok: false, reason: 'no-water' } as WaterDrawAnswer;
+    return { ok: true, source: this, draw: { materialPath: '/stuff/idea/material/water', temperatureK: 285 } } as never;
+  }
+}
 
 let seq = 0;
 
@@ -314,5 +324,29 @@ describe('a person on stage answers tiredness', () => {
     expect(lines).toContain('stand');
     expect(p.getPosture()).toBe(Postures.Stand);
     expect(p.isAwayFending()).toBe(false);
+  });
+
+  it('#326: thirst is answered by a source that HOLDS water, never an empty vessel', async () => {
+    const { p, lines } = person();
+    const room = makeStuffAtPath(() => new TestRoom(), '/test/npc-sleep/place/scullery');
+    const basin = (holding: boolean): TestBasin => {
+      const b = makeStuff(() => new TestBasin());
+      b.setKeywords(['basin']);
+      b.holding = holding;
+      ContainmentApi.move(b as never, room as never);
+      return b;
+    };
+    basin(false);
+    ContainmentApi.move(p as never, room as never);
+    vi.spyOn(p, 'calledToAt').mockReturnValue('/test/npc-sleep/place/scullery');
+    p.adjustReserve('hydration', Quantity.of(20 - (p.reserves.hydration!.currentValue / p.reserves.hydration!.capacityValue) * 100, '%'));
+    expect(p.worstDiscomfort()?.kind).toBe('thirst');
+    // Only an empty basin: nothing answers, and no drink is tried.
+    expect(await p.answerFor('thirst')).toBeNull();
+    expect(await p.seeTo('thirst')).toBe(false);
+    expect(lines).toEqual([]);
+    // A full one beside it is the answer.
+    const full = basin(true);
+    expect(await p.answerFor('thirst')).toBe(full);
   });
 });
