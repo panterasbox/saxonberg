@@ -116,6 +116,13 @@ function labelOf(prompt: unknown): string {
   return m ? (JSON.parse(`"${m[1]!}"`) as string) : '';
 }
 
+/** The `prompt-*` note a prompt frame carries. */
+function promptNote(prompt: unknown): { kind: string; message?: string } {
+  const notes = (prompt as { outcome?: { notes?: Array<{ kind?: string; message?: string }> } }).outcome?.notes ?? [];
+  const n = notes.find((x) => x.kind?.startsWith('prompt-'));
+  return { kind: n?.kind ?? '', ...(n?.message !== undefined ? { message: n.message } : {}) };
+}
+
 /** `job apply` to the guild's ad, every question answered by its words. The application's number. */
 async function applyToGuild(s: Session): Promise<number> {
   const ads = await say(s, 'job ads');
@@ -127,6 +134,15 @@ async function applyToGuild(s: Session): Promise<number> {
   for (;;) {
     const next = await Promise.race([s.awaitPrompt(20_000).catch(() => null), pending.then(() => null)]);
     if (next === null) break;
+    // A frame closing the last question carries no label: skip it, as the
+    // blocking drive's `applyWith` does; a refused answer stops the drive.
+    const note = promptNote(next);
+    if (note.kind === 'prompt-dismissed') continue;
+    if (note.kind === 'prompt-validation-failed') {
+      s.cancelPrompt(next.promptId);
+      await pending.catch(() => undefined);
+      throw new Error(`job apply: an answer was refused — ${note.message ?? '(no message)'} (${labelOf(next)})`);
+    }
     const label = labelOf(next);
     const hit = ANSWERS.find(([re]) => re.test(label));
     if (!hit) throw new Error(`the ad asked a question this drive does not know: "${label}"`);
