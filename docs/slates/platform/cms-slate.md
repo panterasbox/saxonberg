@@ -502,3 +502,26 @@ as a browser mainly for browsing the three trees and maybe we want to have searc
 table (`rich`, `inert` retired into it), mentions and `[[link]]` resolution, write-time reference stamping, and the post-quote,
 poll and law embeds. This build owns the public guest-floor route and the **help-topic transclusion component** (one prop: a
 help ID), which is the mixin page's reference block and build-1's help embed alike. Whichever lands second merges onto the other.
+
+## Reuse ledger for the plan (the alpha CMS build, 2026-12-21)
+
+From the [CMS requirements](../../requirements/cms-requirements.md). Every row is one the plan must account for.
+
+| concept the build needs | what already does it | reuse / generalize |
+|---|---|---|
+| the browser | the `cms` card, `CmsExplorer`, `/api/cms/*`, `CmsLogic.listTree`/`read` and their per-path read gates | reuse; drop the wizard-only launcher hint |
+| search over names and paths | `listTree` per backend; the template, source and document listings | generalize the listings into a name/path query — no new index |
+| `cms <path>` | `CmsController` (opens the card), the card's open-node state | reuse; a path arg on the view |
+| one reading card with back | the `wiki` and `help` cards (`Cards.ts`), card keying by subject (card-surface.md) | fold two cards into one; back is the card's own history |
+| the reference block | the help catalogue's mixin/type/api topics and derived relations | a wiki **component** transcluding a help ID (shared with build-1's help embed) |
+| stub pages | the typed subject (`kind: mixin`), the inverse "composes this" panel | a derived page per registered mixin with no authored page — not stored rows |
+| composition pages | the typed subject, the inverse panel | a new subject kind over the same panel |
+| inspection click | `SegmentSource`, the popover's help chip | reuse; the chip opens the page |
+| public wiki page | the wiki render pipeline at the guest floor, `WikiApi` reads | a public route over it; the maintenance page is the only HTML route today |
+| production reference data | `pnpm docs` → `author-surface.json`, `HelpCatalogue`'s loader | run it in the box's prepare and the Docker build |
+| the site | TypeDoc + the `pages` job | theme, navigation and links; no new generator |
+| token work stops | `AccessTokenLogic.admitById`, the agent mark, prompt re-admission (!886) | generalize re-admission to continuations and `do` |
+| token read scope through `run` | `AccessApi.agentRefusal` in `CmsLogic`/`DiagnosticLogic` | ask it in the shared read funnels |
+| version races | `CmsLogic`'s compare-and-swap + serial queue | move the check to where every door saves |
+| row with no live instance | `CmsLogic`'s write gate via `findByTemplatePath` | gate by title over the path, not by an instance |
+| mixin order | the `Mixins` registry, `lint-family` ratchets, the slate's census | a derived order + a ratchet lint; the six pairs declared |
