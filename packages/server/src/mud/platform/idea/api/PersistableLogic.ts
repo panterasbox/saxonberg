@@ -744,12 +744,21 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
   // A capture already queued for a record finishes first: the sweep's
   // write of that record must land after it, not beside it.
   await recordWrites.allSettled();
-  const queue: Stuff[] = [];
+  // ⭐ What matters first (#197): a connected body's record goes ahead of
+  // the places, so a stop killed at its grace has kept the players.
+  const bodies: Stuff[] = [];
+  const rest: Stuff[] = [];
   for (const stuff of StuffApi.findByMixin('PersistableMixin')) {
     if (!MixinApi.isPersistable(stuff)) continue;
     if (!stuff.capturesAtShutdown()) continue;
-    queue.push(stuff);
+    (MixinApi.isHasInteractive(stuff) ? bodies : rest).push(stuff);
   }
+  const queue: Stuff[] = [...bodies, ...rest];
+  // ⭐ Each host ONCE (#197): a warren's rooms are its dependents AND hosts
+  // of their own in the population, so without this a room was written
+  // once for itself and once more for every host above it.
+  const taken = new Set<Stuff>();
+  let next = 0;
   let captured = 0;
   let failed = 0;
   let chunk: PreparedCapture[] = [];
@@ -768,12 +777,16 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
     );
   };
   const worker = async (): Promise<void> => {
-    for (let host = queue.shift(); host !== undefined; host = queue.shift()) {
+    // A cursor, not `shift()`: the queue runs to thousands on a loaded world.
+    while (next < queue.length) {
+      const host = queue[next++]!;
+      if (taken.has(host)) continue;
+      taken.add(host);
       try {
         const prepared = await prepareCapture(host);
         if (!prepared) continue;
         chunk.push(prepared);
-        for (const d of prepared.dependents) if (!d.isDestroyed()) queue.push(d);
+        for (const d of prepared.dependents) if (!d.isDestroyed() && !taken.has(d)) queue.push(d);
         if (chunk.length >= SHUTDOWN_WRITE_CHUNK) flush();
       } catch (err) {
         failed += 1;

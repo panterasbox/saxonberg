@@ -13,6 +13,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PersistApi } from '../../../api/persist';
 import { PersistableApi } from '../../../api/persistable';
 import { ParcelApi } from '../../../api/parcel';
+import { MixinApi } from '../../../api/mixin';
 import { PersistableMixin } from '../Persistable';
 import { ContainerMixin } from '../../spatial/Container';
 import { StagedMixin } from '../../stuff/Staged';
@@ -27,6 +28,14 @@ class Room extends PersistableMixin(StagedMixin(ContainerMixin(Idea))) {
   label = '';
   setLabel(v: string): void {
     this.label = v;
+  }
+}
+
+/** A host that keeps other hosts' records (a warren and its rooms). */
+class Keeper extends Room {
+  kept: Room[] = [];
+  override dependentPersistables(): Room[] {
+    return this.kept;
   }
 }
 
@@ -107,5 +116,41 @@ describe('the shutdown sweep', () => {
     } finally {
       PersistableApi.refuseSavesOf('/test/sweep/y1', false);
     }
+  });
+});
+
+describe('#197 — the sweep writes each host once, the players first', () => {
+  it('⭐ a dependent that is also a host of its own is written ONCE, however deep it sits', async () => {
+    const top = makeStuffAtPath(() => new Keeper(), '/test/sweep/top') as unknown as Keeper;
+    top.setLabel('top');
+    top.setPersistenceKey('top');
+    const mid = makeStuffAtPath(() => new Keeper(), '/test/sweep/mid') as unknown as Keeper;
+    mid.setLabel('mid');
+    mid.setPersistenceKey('mid');
+    const leaves = [0, 1, 2].map((i) => room(`/test/sweep/leaf${i}`, `leaf${i}`));
+    top.kept = [mid, ...leaves];
+    mid.kept = leaves;
+    const many = vi.spyOn(PersistApi, 'saveMany');
+    const report = await PersistableApi.captureAtShutdown();
+    const written = many.mock.calls
+      .filter(([c]) => c === 'holder_snapshots')
+      .flatMap(([, rows]) => rows.map((r) => (r.doc as { scope: string }).scope));
+    expect(written.sort()).toEqual(
+      ['/test/sweep/leaf0', '/test/sweep/leaf1', '/test/sweep/leaf2', '/test/sweep/mid', '/test/sweep/top'].sort(),
+    );
+    expect(report.captured).toBe(5);
+  });
+
+  it('⭐ a connected body is written in the first batch, ahead of the places', async () => {
+    for (let i = 0; i < 30; i++) room(`/test/sweep/place${i}`, `p${i}`);
+    const body = room('/test/sweep/body', 'body');
+    const isHasInteractive = MixinApi.isHasInteractive.bind(MixinApi);
+    vi.spyOn(MixinApi, 'isHasInteractive').mockImplementation(
+      (o) => o === body || isHasInteractive(o),
+    );
+    const many = vi.spyOn(PersistApi, 'saveMany');
+    await PersistableApi.captureAtShutdown();
+    const first = many.mock.calls.find(([c]) => c === 'holder_snapshots')!;
+    expect(first[1].map((r) => (r.doc as { scope: string }).scope)).toContain('/test/sweep/body');
   });
 });
