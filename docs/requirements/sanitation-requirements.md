@@ -86,6 +86,8 @@ for the plan*).
 - **A multi-occupant drop-in restroom** — nowhere for now; a restroom for a crowd is staged content.
 - **Other drop-in rooms** (a changing room, a supply closet) → the pattern is named here and recorded in
   [bathroom-slate](../slates/world/bathroom-slate.md); each later archetype is its own decision.
+- **Answers for Saxonberg, Market Street and the rest of the launch world** → the next content build, which drives the
+  place check's ceiling to zero.
 - **A law requiring businesses to provide restrooms** → the floor's to legislate; the place's answer is what such a law
   would read.
 
@@ -153,7 +155,9 @@ players and NPCs"*):
 
 **Where one belongs** — the recommended format (bathroom-slate § *The restroom guideline*, now with an answer per place).
 The **place check** requires every indoor place to resolve an answer, even an explicit `none`; *which* answer stays the
-author's:
+author's. ⭐ It starts as a **ceiling at today's count** of places with no answer (the owner, 2026-12-21: *"yes
+ceiling it, content build drives it to zero"*): this build answers the lounge and the test-fixture places its drive
+uses, the count may only fall, and the next content build drives it to zero:
 
 | place | public | staff |
 |---|---|---|
@@ -491,7 +495,7 @@ means player verbs only; `staged` means wizard setup is fine).
 17. `instant` `player` — A Terminus shop with none: `relieve` names the public convenience; walk there and use it.
 18. `instant` `staged` — The drop-in restroom, left empty and dirtied by staging, restages clean.
 19. `instant` `staged` — The place check: a place with no answer is refused by the content gate; explicit `none`
-    passes.
+    passes; the count of places with no answer is at or under the ceiling.
 20. `short` `player` — Asleep in the lounge with a rising need: the urge wakes you (*You wake. You need to go now.*).
 21. `short` `player` — Log out for a long night and back in: *You could use a restroom.* on the first beat, and no more
     than a night's worth accrued.
