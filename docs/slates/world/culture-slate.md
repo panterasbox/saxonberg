@@ -247,6 +247,35 @@ more cultures than species but also some are gonna want larger banks than others
 (`dwarvish`, `elvish`, …) are the old framing. ⚠ The `dwarvish` bank carries Tolkien's names (Durin, Thrain, Bofur),
 which no bank may hold.
 
+#### Names: a formal name, the names life adds, and a bank in tiers (2026-12-21) **[the owner: "this is a good place to start from, we'll see what kinda names it turns up"]**
+
+Worked out from the owner's own handle, a nickname from work bent into a film reference: *"they're full of whimsy which
+is good, but if every name in the game were that whimsical it'd be sickening … no single one of these vectors makes a
+good name and there's diminishing returns … not every name in a namebank should have the same rarity, there's easter
+eggs … names should be recognizable yet unpredictable."*
+
+1. **A name has a provenance and layers.** The **formal name** is the one the culture gives. **Ekenames** (the old
+   word for nicknames, literally "added names") are what life adds: from a job, a deed, a place, a joke. Hypocorisms
+   (the pet forms of a given name) are one kind. Ekenames are what friends actually call you, and they carry the lore.
+2. **Tone is a mix per culture**, set by that culture: mostly ordinary, some distinctive, a few that make you grin. All
+   whimsy is sickening; all plain is a phone book.
+3. **A bank has tiers, drawn by weight:**
+   - **common**, the bulk, what makes the culture recognizable;
+   - **uncommon**, distinctive but still the culture's;
+   - **rare**, easter eggs, homages and the odd one out. A homage is welcome in the rare tier only, which is how
+     easter eggs live alongside *nobody else owns it*.
+4. **Recognizable, yet unpredictable.** The pattern (sounds, structure) is the culture's; the surprise is the person's.
+5. **Diminishing returns.** A name is judged on several things and never scored on one. Meaning, lore, whimsy and
+   uniqueness each help until they are overdone. A name built to carry everything tips into contrived, so **lore moves
+   into ekenames, and the formal name can be ordinary.**
+
+The criteria every name still meets: nobody else owns it; unique at its scale (at the bar, no shared opening with
+another staff member); it is a keyword (short, typable, no diacritics); it works spoken aloud on stream; and, at the
+front door, it does not borrow a living naming tradition (the no-real-nationality rule applied to names).
+
+So a culture's **naming** part of the toolkit is: its **pattern**, its **tiered bank**, its **tone**, and its
+**ekename customs** (how that people adds names over a life).
+
 #### The ethos: what a society prizes **[the owner: "this sounds fun"]**
 
 After Stellaris's empire ethics (opposed, values-neutral axes; every pole a legitimate way to live; points spread
@@ -320,3 +349,13 @@ What other games offer, as summarized in the conversation:
    - the attuned-born field sense (can it single out one person?);
    - the weekend pro's weekday job;
    - a Saturday-night double, which needs a sixth bartender.
+
+## Building cultures for alpha **[the owner, 2026-12-21: "we'll need to build cultures, we need that for alpha now and we should get started on it when we have a free agent"]**
+
+A build, for the next free lane:
+- the culture row (the toolkit's parts);
+- banks moved onto cultures, tiered and weighted, replacing the species-named banks (and dropping the Tolkien names);
+- naming patterns and ekenames;
+- an upbringing on each character (a chronicle deed);
+- Ninefold Hold as the first culture, the bar staff's four others, and the unnamed Eternal City default every alpha
+  player is raised in.
