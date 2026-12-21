@@ -23,7 +23,7 @@
 >
 > - ✅ **The GUEST mint** (`Login.ts`) — done in sweep-1: a guest's
 >   identity is derived from its session principal
->   (`Login.guestIdentityOf`: `anon:<id>` → `/platform/agent/Avatar/guest-<id>`),
+>   (`User.guestIdentityPath`: `anon:<id>` → `/platform/agent/Avatar/guest-<id>`),
 >   which the moderation record and the sign-in address row already name;
 >   marked `referenced`, and the census ceiling fell to 1.
 > - ⛔ **The CORPSE mint** (`ConditionLogic.ts`) is the second. Nothing

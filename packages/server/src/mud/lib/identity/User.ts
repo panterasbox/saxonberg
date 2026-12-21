@@ -16,6 +16,7 @@ import type { User as IUser } from '@saxonberg/types';
 import type { FieldMeta } from '../mixin';
 import { Collections } from '../persistence/Collections';
 import { AVATAR_IDENTITY_PREFIX } from '../character/Estate';
+import { TemplatePathPrefixes } from '../paths';
 import type { AccountSubjects } from '../standing/AccountScoped';
 
 /**
@@ -51,6 +52,28 @@ export class User extends Document implements IUser {
    * instead of loading a roster.
    */
   anonymous: boolean = false;
+
+  /**
+   * ⭐ The guest identity of this anonymous session, derived from its
+   * principal: `anon:<id>` → `/platform/agent/Avatar/guest-<id>`. The
+   * principal is what the moderation record (`account:anon:<id>`) and the
+   * sign-in address row name, so a guest's identity is re-derivable from
+   * inputs that outlive the body, never a random key recorded nowhere —
+   * and one session is one guest. The `guest-` leaf keeps it in the Avatar
+   * family's namespace and tells it from a player's (a guest has no home).
+   * Throws for a session that is not anonymous: only a guest's login
+   * mints one (`Login.enterAsGuest`).
+   */
+  guestIdentityPath(): string {
+    const principal = String(this._id ?? '');
+    const id = principal.startsWith(User.ANONYMOUS_PREFIX)
+      ? principal.slice(User.ANONYMOUS_PREFIX.length)
+      : '';
+    if (!this.anonymous || id === '') {
+      throw new Error('User.guestIdentityPath: only an anonymous session has a guest identity');
+    }
+    return `${TemplatePathPrefixes.guestAvatar}${id}`;
+  }
 
   /**
    * IDs of this user's character slots. Each corresponds to an Avatar

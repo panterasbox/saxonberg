@@ -24,7 +24,7 @@
  */
 
 import { SEXES_BY_SYSTEM } from "../../lib/species/SexDetermination";
-import { TemplatePaths, TemplatePathPrefixes } from "../../lib/paths";
+import { TemplatePaths } from "../../lib/paths";
 import { Idea } from "../../lib/stuff/Idea";
 import { StuffApi } from "../../api/stuff";
 import { AppApi } from "../../api/app";
@@ -56,7 +56,7 @@ import type {
 } from "@saxonberg/types";
 import type Interactive from "./Interactive";
 import type Species from "../../lib/species/Species";
-import { User } from "../../lib/identity/User";
+import type { User } from "../../lib/identity/User";
 import { SpeciesApi } from '../../api/species';
 import { ModerationApi } from '../../api/moderation';
 import { CourtApi } from '../../api/court';
@@ -305,7 +305,7 @@ export default class Login extends LoginBase {
     // connection from it (another tab) joins the guest it already has, as a
     // player's second connection joins their character — two live bodies
     // with one identity would split every read that expects one.
-    const live = StuffApi.findByIdentityPath(Login.guestIdentityOf(user)).find(
+    const live = StuffApi.findByIdentityPath(user.guestIdentityPath()).find(
       (b) => !b.isDestroyed() && PlayerApi.isAvatarStuff(b),
     );
     if (live && PlayerApi.isAvatarStuff(live)) {
@@ -351,28 +351,6 @@ export default class Login extends LoginBase {
     return surname
       ? { name: Login.GUEST_RESERVED_WORD, surname }
       : { name: Login.GUEST_RESERVED_WORD };
-  }
-
-  /**
-   * ⭐ A guest's identity, derived from its session principal (the
-   * instance-addressing slate's guest mint): `anon:<id>` →
-   * `/platform/agent/Avatar/guest-<id>`. The principal is what the
-   * moderation record and the sign-in address row name, so the identity
-   * is re-derivable from inputs that outlive the body — not a random
-   * uuid recorded nowhere. The `guest-` leaf keeps it in the Avatar
-   * family's namespace and tells it from a player's (a guest has no
-   * home). Throws for a session that is not anonymous: only a guest's
-   * login mints one.
-   */
-  static guestIdentityOf(user: User): string {
-    const principal = String(user._id ?? "");
-    const id = principal.startsWith(User.ANONYMOUS_PREFIX)
-      ? principal.slice(User.ANONYMOUS_PREFIX.length)
-      : "";
-    if (!user.anonymous || id === "") {
-      throw new Error("Login.guestIdentityOf: only an anonymous session has a guest identity");
-    }
-    return `${TemplatePathPrefixes.guestAvatar}${id}`;
   }
 
   /**
@@ -422,7 +400,7 @@ export default class Login extends LoginBase {
     // The guest's identity, derived from its session principal. Pronouns
     // are NOT overridden — the seed's `they` carries through (always
     // they/them).
-    const path = Login.guestIdentityOf(user);
+    const path = user.guestIdentityPath();
     const data: Record<string, unknown> = {
       ...seed.data,
       // Guests spawn at the same app-config default as enrolled avatars
@@ -446,7 +424,7 @@ export default class Login extends LoginBase {
       TemplatePaths.primaryAvatar,
       { user, isGuest: true },
       // identity-keyed-by: referenced — a guest's identity is derived from
-      // its session principal (`Login.guestIdentityOf`), which the
+      // its session principal (`User.guestIdentityPath`), which the
       // moderation record (`account:anon:<id>`) and the sign-in address
       // row already name: a guest's acts resolve to the login that made
       // them, and a reconnect in the same session is the same guest.

@@ -42,7 +42,7 @@
  * Today's ceiling is 1: the corpse (`ConditionLogic.ts`), a named
  * non-goal of the build that added this gate; its marker says where the
  * fix lives. (It was 2 until sweep-1 derived the anonymous guest's
- * identity from its session principal — `Login.guestIdentityOf`.) ⚠ Reading
+ * identity from its session principal — `User.guestIdentityPath`.) ⚠ Reading
  * "unjustified" as "go and fix it" is the mistake to avoid: unminting
  * is per-site work for whoever owns the site.
  *

@@ -255,18 +255,18 @@ describe("a guest's identity is derived from its session principal", () => {
   }
 
   it('⭐ anon:<id> is /platform/agent/Avatar/guest-<id> — the same principal, the same guest', () => {
-    expect(Login.guestIdentityOf(anonymous('anon:4f2a-9c'))).toBe('/platform/agent/Avatar/guest-4f2a-9c');
-    expect(Login.guestIdentityOf(anonymous('anon:4f2a-9c'))).toBe(
-      Login.guestIdentityOf(anonymous('anon:4f2a-9c')),
+    expect(anonymous('anon:4f2a-9c').guestIdentityPath()).toBe('/platform/agent/Avatar/guest-4f2a-9c');
+    expect(anonymous('anon:4f2a-9c').guestIdentityPath()).toBe(
+      anonymous('anon:4f2a-9c').guestIdentityPath(),
     );
-    expect(Login.guestIdentityOf(anonymous('anon:other'))).not.toBe(
-      Login.guestIdentityOf(anonymous('anon:4f2a-9c')),
+    expect(anonymous('anon:other').guestIdentityPath()).not.toBe(
+      anonymous('anon:4f2a-9c').guestIdentityPath(),
     );
   });
 
   it('a signed-in account has no guest identity', () => {
-    expect(() => Login.guestIdentityOf(fakeUser('u-1'))).toThrow();
-    expect(() => Login.guestIdentityOf(anonymous('anon:'))).toThrow();
+    expect(() => fakeUser('u-1').guestIdentityPath()).toThrow();
+    expect(() => anonymous('anon:').guestIdentityPath()).toThrow();
   });
 });
 
