@@ -700,7 +700,9 @@ Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near
 - **Accept:** drive 1, 2 and sub-checks 1a–1c green on the wire; every corpus row that changed is explained per D3.
 - **Commit:** `fix(mml): a chat line is never markup the sender typed (#263, #86, #87)`.
 
-### W1 — the policy table, `rich`, and posts on the pipeline
+### W1 — the policy table, `rich`, and posts on the pipeline — ✅ DONE `d0e7f92494`
+> `TAG_POLICIES` table, `inert` deleted; `stamp`/`renderStamped` on WikiRenderer/WikiRegistry/WikiApi; Entry `source`+`thread` (`forum_entries` needs a reset at deploy); `ForumsApi.renderBody`; `Comms.tell` async.
+> Decided: a live push names its reader as `opts.reader`; the holder reads spoilers at level 2; a bare spoiler stays a fold. Verified: types build, server + client tsc, `test:near` 485 files green.
 - `tags.ts`: N1, the table, `PRESENTATION_TAGS`, the embed sets; delete `inert`.
 - `lib/wiki/render.ts`: `StampOptions`, `StampAnswer`. `WikiRenderer`: `stamp` (no resolvers yet — presentation,
   spoilers, escaping), `renderStamped`. `WikiRegistry` + `WikiApi`: the two statics and gates.
