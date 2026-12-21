@@ -1,5 +1,7 @@
 # Bathroom slate — presence without function
 
+> **Maturity:** partial · the restroom guideline designed; the archetype set, mirror and bathhouse sketched (2026-12-21)
+
 > **Status: PARTIAL** — the bathroom ROOM shipped as one of furnishing's
 > four archetypes (`/stuff/place/room/bathroom` + the `bathroom`
 > capability archetype: toilet prose · basin real water · tub a real
