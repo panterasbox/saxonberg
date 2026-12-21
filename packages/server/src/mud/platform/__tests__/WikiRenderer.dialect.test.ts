@@ -32,6 +32,7 @@ import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type {
   LinkTarget,
+  MentionLookup,
   ReferenceLookup,
   RenderOptions,
   StampDone,
@@ -286,5 +287,70 @@ describe('⭐ references (forums W2): stamped at write, and they only open', () 
       reason: 'reference-ambiguous',
       facts: { title: 'Votes Act', choices: 'the wiki page, the law', writes: '[[wiki:Votes Act]] or [[law:votes-act]]' },
     });
+  });
+});
+
+describe('⭐ mentions (forums W3, D7): a person, by identity path, stamped at write', () => {
+  const REMY = '/platform/agent/Avatar/remy';
+  const people = (map: Record<string, MentionLookup>) => async (word: string): Promise<MentionLookup> =>
+    map[word] ?? { found: 'none' };
+
+  it('a known @name becomes <mention who>, the label frozen as typed; an unknown one stays text', async () => {
+    for (const policy of ['spoiler', 'rich'] as const) {
+      const { body, mentions } = await stampOk('agreed @Remy, ask @Zed', {
+        policy,
+        resolveMention: people({ Remy: { found: 'one', who: REMY } }),
+      });
+      expect(body).toContain(`<mention who="${REMY}">@Remy</mention>`);
+      expect(body).toContain('ask @Zed');
+      expect(mentions).toEqual([REMY]);
+    }
+  });
+
+  it('an @ after a letter is no mention, and code is opaque', async () => {
+    const { body, mentions } = await stampOk('mail a@Remy.org and `@Remy`', {
+      policy: 'spoiler',
+      resolveMention: people({ Remy: { found: 'one', who: REMY } }),
+    });
+    expect(body).not.toContain('<mention');
+    expect(mentions).toEqual([]);
+  });
+
+  it('@here and @channel are not people: they come back as mass, the text unchanged', async () => {
+    const here = await stampOk('@here vote now', { policy: 'spoiler', resolveMention: people({}) });
+    expect(here.mass).toBe('here');
+    expect(here.body).toContain('@here vote now');
+    const both = await stampOk('@here and @channel', { policy: 'spoiler' });
+    expect(both.mass).toBe('channel');
+  });
+
+  it('two people of one name refuse the line, asking which', async () => {
+    const answer = await raw().stamp('chat @Re', {
+      policy: 'spoiler',
+      resolveMention: async () => ({
+        found: 'many',
+        choices: [
+          { words: 'Remy (the Floor)', write: '@Remy' },
+          { words: 'Reese (Help)', write: '@Reese' },
+        ],
+      }),
+    });
+    expect(answer).toEqual({
+      ok: false,
+      reason: 'mention-ambiguous',
+      facts: { word: 'Re', choices: 'Remy (the Floor), Reese (Help)', writes: '@Remy or @Reese' },
+    });
+  });
+
+  it('a pick nobody the writer knows refuses the line (P3)', async () => {
+    const answer = await raw().stamp('hi @Zed', { policy: 'rich', resolveMention: async () => ({ found: 'unknown' }) });
+    expect(answer).toEqual({ ok: false, reason: 'mention-unknown', facts: { word: 'Zed' } });
+  });
+
+  it('a typed <mention> is text under both policies (drive 9)', async () => {
+    for (const policy of ['spoiler', 'rich'] as const) {
+      const { body } = await stampOk(`<mention who="${REMY}">@x</mention>`, { policy });
+      expect(body).not.toContain('<mention');
+    }
   });
 });

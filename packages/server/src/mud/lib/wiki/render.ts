@@ -234,12 +234,52 @@ export type StampPolicy = 'spoiler' | 'rich';
 /**
  * ⭐ Per-call options for the **write-time** stamp
  * (`WikiApi.stamp`). The writer is derived from the execution context,
- * never passed. Later waves add `picks` (the composer's resolved
- * mentions) and `quote` (the entry a reply quotes).
+ * never passed. A later wave adds `quote` (the entry a reply quotes).
  */
 export interface StampOptions {
   policy: StampPolicy;
+  /**
+   * Mentions the composer's autocomplete already resolved (forums D7): the
+   * word as typed (no `@`) and the person picked, by identity path. A pick
+   * naming somebody the writer cannot name refuses the line
+   * (`mention-unknown`) — it is never dropped silently.
+   */
+  picks?: readonly MentionPick[];
 }
+
+/** One composer pick: the typed word and the person it names. */
+export interface MentionPick {
+  word: string;
+  /** The person's identity path. */
+  who: string;
+}
+
+/**
+ * One person a writer can name by a word (forums D7) — what
+ * `AcquaintanceMixin.peopleKnownAs` answers, and each choice of an
+ * ambiguous `@name`.
+ */
+export interface MentionChoice {
+  /** The person's identity path — what `<mention who>` stamps. */
+  who: string;
+  /** The name the writer knows them by. */
+  name: string;
+}
+
+/**
+ * What one `@word` names, for the stamp (forums D7): one person, nobody
+ * (the text stays as typed), more than one (the line is refused and the
+ * author asked which), or a composer pick the writer cannot name.
+ */
+export type MentionLookup =
+  | { found: 'one'; who: string }
+  | { found: 'none' }
+  | {
+      found: 'many';
+      /** Each candidate worded for the asking line: `Remy (the Floor)`; and the address that names them alone. */
+      choices: readonly { words: string; write: string }[];
+    }
+  | { found: 'unknown' };
 
 /**
  * What one `[[…]]` names, for the stamp (forums W2, ruling G1): one target,
@@ -262,6 +302,8 @@ export type ReferenceLookup =
  */
 export interface StampResolveOptions extends StampOptions {
   resolveReference?: (typed: string) => Promise<ReferenceLookup>;
+  /** Who one `@word` names (no `@`) — injected by the registry from the writer's acquaintances. */
+  resolveMention?: (word: string) => Promise<MentionLookup>;
 }
 
 /**
@@ -274,20 +316,42 @@ export type StampAnswer = StampDone | StampRefused;
 
 /**
  * A stamp the writer must settle first: `[[…]]` named more than one kind
- * (`reference-ambiguous`). Nothing is stored and nobody is told.
+ * (`reference-ambiguous`), `@name` more than one person
+ * (`mention-ambiguous`), or a pick nobody the writer knows
+ * (`mention-unknown`). Nothing is stored and nobody is told.
  */
-export interface StampRefused {
-  ok: false;
-  reason: 'reference-ambiguous';
-  facts: {
-    /** The title as typed (`Votes Act`). */
-    title: string;
-    /** The kinds it named, worded: `the wiki page, the law`. */
-    choices: string;
-    /** The addresses that pin each: `[[wiki:Votes Act]] or [[law:votes-act]]`. */
-    writes: string;
-  };
-}
+export type StampRefused =
+  | {
+      ok: false;
+      reason: 'reference-ambiguous';
+      facts: {
+        /** The title as typed (`Votes Act`). */
+        title: string;
+        /** The kinds it named, worded: `the wiki page, the law`. */
+        choices: string;
+        /** The addresses that pin each: `[[wiki:Votes Act]] or [[law:votes-act]]`. */
+        writes: string;
+      };
+    }
+  | {
+      ok: false;
+      /** `@Re` named more than one person the writer knows (D7). */
+      reason: 'mention-ambiguous';
+      facts: {
+        /** The word as typed, without its `@` (`Re`). */
+        word: string;
+        /** The people it named, worded: `Remy (the Floor), Reese (Help)`. */
+        choices: string;
+        /** The words that name each alone: `@Remy or @Reese`. */
+        writes: string;
+      };
+    }
+  | {
+      ok: false;
+      /** A composer pick naming somebody the writer cannot name (D7, P3). */
+      reason: 'mention-unknown';
+      facts: { word: string };
+    };
 
 /** A stamped body, ready to store. */
 export interface StampDone {

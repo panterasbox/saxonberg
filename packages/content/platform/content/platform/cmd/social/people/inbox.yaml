@@ -1,0 +1,43 @@
+verbs: [inbox]
+category: social
+# ⭐ Innate for every person (forums ruling 5): afforded by
+# `SubjectSubscriberMixin` — an inbox is an account's. Bare `inbox` lists;
+# `inbox read` marks read.
+controller: /platform/idea/cmd/social/people/inbox/InboxListController
+description: "Your mentions, replies to you and followed-thread activity, newest first, unread marked"
+help: |
+  What you have been told while you were busy, or away: somebody wrote
+  your name in a channel or a post (`@you`), somebody replied to your
+  post, or somebody wrote in a thread on a board you follow. Newest
+  first, numbered, the unread ones marked with a dot.
+
+  A mention or a reply also reaches you at once if you are online — a
+  line and a toast. A followed thread only waits here, one line per
+  thread however many posts it gains. A mention reaches you even in a
+  channel you have muted; one from somebody you block never does.
+
+  `inbox read 2` marks the second entry read; `inbox read all` marks
+  every one. Your inbox keeps its last 500 entries, and an entry you
+  have read drops after 30 days.
+examples:
+  - cmd: inbox
+    note: Read your inbox, newest first
+  - cmd: inbox read 2
+    note: Mark the second entry read
+  - cmd: inbox read all
+    note: Mark everything read
+subcommands:
+  read:
+    controller: /platform/idea/cmd/social/people/inbox/InboxReadController
+    description: "Mark read: one entry by its number, or all of them"
+    help: |
+      `inbox read <#>` marks one entry read — the number is the one the
+      `inbox` listing shows beside it. `inbox read all`, or bare `inbox
+      read`, marks every unread entry.
+    examples:
+      - cmd: inbox read all
+        note: Mark everything read
+    args:
+      - name: which
+        type: string
+        required: false

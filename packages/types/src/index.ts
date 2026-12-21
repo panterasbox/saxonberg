@@ -3204,6 +3204,8 @@ export const SUBSCRIPTION_SOURCES = {
   floor: '/platform/idea/source/FloorSource',
   /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone. */
   build: '/platform/idea/source/BuildSource',
+  /** ⭐ Your inbox's counts — one change (key `inbox`) whenever a notice is filed or read. */
+  inbox: '/platform/idea/source/InboxSource',
 } as const;
 
 /**
@@ -3217,7 +3219,18 @@ export const SESSION_SUBSCRIPTIONS = {
   clientState: 'session:client-state',
   pressFeed: 'session:press-feed',
   build: 'session:build',
+  inbox: 'session:inbox',
 } as const;
+
+/**
+ * ⭐ What your inbox subscription shows (forums W3): how many notices are
+ * unread, and how many of those name you (a mention, a reply, `@channel`)
+ * — the mention badge. The notices themselves are read with `inbox`.
+ */
+export interface InboxState {
+  unread: number;
+  mentions: number;
+}
 
 /**
  * Client → server: keep `source`'s answer for `params` current under
@@ -5534,6 +5547,10 @@ export interface ConnectionEstablishedPayload {
    *  self-mention / own-name highlight comparisons (mention
    *  `stuff-id="X"` matches this → self-match treatment). */
   avatarStuffId: string;
+  /** ⭐ The connected character's identity path — a stamped `<mention who="…">` naming it is the own-name highlight (forums W3). */
+  avatarIdentityPath?: string;
+  /** ⭐ Your inbox's counts — the inbox subscription's snapshot (forums W3); absent for a guest. */
+  inbox?: InboxState;
   player: {
     _id: string;
     honorific?: string;

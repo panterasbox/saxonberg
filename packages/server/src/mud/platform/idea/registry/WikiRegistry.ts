@@ -67,6 +67,8 @@ import type { TooltipDoc } from '@saxonberg/types';
 import {
   type RenderResult,
   type SpoilerLevel,
+  type MentionLookup,
+  type MentionPick,
   type ReferenceLookup,
   type StampAnswer,
   type StampOptions,
@@ -516,7 +518,32 @@ export default class WikiRegistry extends WikiRegistryBase {
     return (await this.renderer()).stamp(source, {
       policy: opts.policy,
       resolveReference: (typed) => this.lookupReference(typed, publicBoards),
+      resolveMention: (word) => this.lookupMention(writer, word, opts.picks ?? []),
     });
+  }
+
+  /**
+   * ⭐ Who one `@word` names (forums D7): a composer pick (validated — the
+   * writer must be able to name that person, else `unknown`), else the
+   * people the writer knows by that word (`peopleKnownAs`: an exact name,
+   * else a unique prefix). Two or more ask which, each worded with a
+   * channel the writer shares with them when there is one.
+   */
+  private async lookupMention(writer: Stuff | null, word: string, picks: readonly MentionPick[]): Promise<MentionLookup> {
+    if (writer === null || !MixinApi.isAcquaintance(writer)) return { found: 'none' };
+    const known = writer.peopleKnownAs(word);
+    const pick = picks.find((p) => p.word.toLowerCase() === word.toLowerCase());
+    if (pick !== undefined) {
+      return known.some((c) => c.who === pick.who) ? { found: 'one', who: pick.who } : { found: 'unknown' };
+    }
+    if (known.length === 0) return { found: 'none' };
+    if (known.length === 1) return { found: 'one', who: known[0]!.who };
+    const choices: { words: string; write: string }[] = [];
+    for (const c of known) {
+      const where = await sharedChannelOf(writer, c.who);
+      choices.push({ words: where === null ? c.name : `${c.name} (${where})`, write: `@${c.name.split(/\s+/)[0]}` });
+    }
+    return { found: 'many', choices };
   }
 
   /**
@@ -1382,4 +1409,24 @@ function indexEntryOf(page: WikiPage): { path: string; value: { id: string; ref:
   const ns = page.getNamespace();
   const ref = ns === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
   return { path: subject.ref, value: { id: page._id ?? '', ref } };
+}
+
+/**
+ * A channel `writer` and the person at `who` are both tuned into, worded
+ * for a sentence (`the Floor`, `Help`) — what tells two people of one name
+ * apart in an ambiguous `@name`. Asked of the stored subscriptions of the
+ * writer and of the person if they are loaded; null when none is shared.
+ */
+async function sharedChannelOf(writer: Stuff, who: string): Promise<string | null> {
+  if (!MixinApi.isSubjectSubscriber(writer)) return null;
+  const them = StuffApi.findByIdentityPath(who).find((s) => MixinApi.isSubjectSubscriber(s)) ?? null;
+  if (them === null || !MixinApi.isSubjectSubscriber(them)) return null;
+  const shared = writer
+    .subscribedSubjectPaths()
+    .filter((p) => writer.getSubjectSubscription(p)?.followed === true && them.getSubjectSubscription(p)?.followed === true);
+  if (shared.length === 0) return null;
+  for (const subject of await SubjectApi.readableBy(writer)) {
+    if (subject.hasChat() && shared.includes(subject.getPath())) return subject.getTitle().replace(/^The /, 'the ');
+  }
+  return null;
 }

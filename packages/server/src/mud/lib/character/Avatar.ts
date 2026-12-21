@@ -84,7 +84,7 @@ import type {
   RoutingRule,
 } from "@saxonberg/types";
 import { DEFAULT_ROUTING, SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from "@saxonberg/types";
-import type { BuildState, ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
+import type { BuildState, InboxState, ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
 import type { CommandContributions } from "../../api/command";
 import type Interactive from "../../platform/idea/Interactive";
 import { TemplatePathPrefixes } from "../paths";
@@ -1467,12 +1467,23 @@ export default abstract class Avatar extends AvatarBase {
       SESSION_SUBSCRIPTIONS.build,
       SUBSCRIPTION_SOURCES.build,
     )) as BuildState | null;
+    // ⭐ Your inbox's counts (forums W3): the mention badge, live.
+    const inbox = this.getIsGuest()
+      ? null
+      : ((await this.openSessionSubscription(
+          interactive,
+          SESSION_SUBSCRIPTIONS.inbox,
+          SUBSCRIPTION_SOURCES.inbox,
+        )) as InboxState | null);
+    const identityPath = this.getIdentityPath();
     const payload: ConnectionEstablishedPayload = {
       userId: interactive.getUserId() ?? "",
       socketId: interactive.getSocketId(),
       sessionId: interactive.getSessionId(),
       interactiveStuffId: interactive.stuffId,
       avatarStuffId: this.stuffId,
+      ...(identityPath !== null ? { avatarIdentityPath: identityPath } : {}),
+      ...(inbox !== null ? { inbox } : {}),
       player: {
         _id: this.getPlayerId(),
         honorific: this.getHonorific(),
@@ -1668,6 +1679,18 @@ export default abstract class Avatar extends AvatarBase {
       void this.introduceOnChannels().catch((err) =>
         console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
       );
+    }
+    // ⭐ The login digest (forums D10): one line, what waits in the inbox —
+    // silent when nothing is unread. Once per login, beside the estate's
+    // *While you were away* lines; a login never waits on it.
+    if (!reconnect && !this.isGuest) {
+      void this.inboxDigest()
+        .then((line) => {
+          if (line !== null && !this.isDestroyed()) {
+            MessageApi.scene(this).topic('session.inbox').toSelf(line).send();
+          }
+        })
+        .catch((err) => console.warn(`Avatar.enter: the inbox digest failed for ${this.getPlayerId()}: ${String(err)}`));
     }
   }
 

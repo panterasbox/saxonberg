@@ -62,7 +62,7 @@ import {
 import { nanoid } from "nanoid";
 import { SERVER_URL } from "../config";
 import { useStore, type PromptEntry, type StuffMetadata } from "../store/index";
-import type { BuildState } from "@saxonberg/types";
+import type { BuildState, InboxState } from "@saxonberg/types";
 import {
   BUNDLE_BUILD,
   NEWER_CLIENT_LINE,
@@ -1350,6 +1350,12 @@ class WebSocketClient {
     if (env.subscriptionId === SESSION_SUBSCRIPTIONS.clientState) {
       for (const change of env.changes) {
         store.setLocalClientState(change.key, change.fields);
+      }
+      return;
+    }
+    if (env.subscriptionId === SESSION_SUBSCRIPTIONS.inbox) {
+      for (const change of env.changes) {
+        if (change.op !== "remove") store.setInbox(change.fields as InboxState);
       }
       return;
     }

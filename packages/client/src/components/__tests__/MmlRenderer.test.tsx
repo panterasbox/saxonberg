@@ -442,3 +442,32 @@ describe("MmlRenderer — references only open (forums D6)", () => {
     expect(screen.getByText("click").closest("a")).toBeNull();
   });
 });
+
+describe("⭐ a stamped mention names a PERSON (forums W3)", () => {
+  const ME = "/platform/agent/Avatar/me";
+  beforeEach(() => useStore.setState({ selfIdentityPath: ME }));
+
+  it("lights as your own name when `who` is your identity path, and not otherwise", () => {
+    render(
+      <MmlRenderer
+        text={`<mention who="${ME}">@Me</mention> and <mention who="/platform/agent/Avatar/other">@Other</mention>`}
+        onCommandClick={() => undefined}
+        onCommandPreview={() => undefined}
+      />,
+    );
+    const mine = screen.getByText("@Me");
+    const theirs = screen.getByText("@Other");
+    expect(getComputedStyle(mine).fontWeight).toBe("600");
+    expect(getComputedStyle(theirs).fontWeight).toBe("400");
+  });
+
+  // The public card a mention opens (G5) has no command and no lines yet — reported as a gap; until then no click.
+  it("runs no command", () => {
+    const onCommandClick = vi.fn();
+    render(
+      <MmlRenderer text={`<mention who="${ME}">@Me</mention>`} onCommandClick={onCommandClick} onCommandPreview={() => undefined} />,
+    );
+    fireEvent.click(screen.getByText("@Me"));
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+});

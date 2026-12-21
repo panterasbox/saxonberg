@@ -1,0 +1,34 @@
+# A notice — one line in a person's inbox (forums D8, D13, N6): somebody
+# mentioned you, replied to your post, or wrote in a thread you follow; or
+# a holder called the whole channel (`@channel`). Kept under the person's
+# home at /home/<key>/inbox/<n>, numbered by the one sequencer
+# (`DocumentApi.fileKept`), and written while its owner may be offline —
+# which is why it is a document and not a field on the body.
+#
+# Kept by the social logic alone (`filed: kept`); a home is its member's,
+# so nobody else reads it. `kind` is mention · reply · followed · mass.
+# `from` is the sender's identity path — ABSENT for an anonymous line, so
+# an `--anon` sender never reaches the record; `fromWords` is how the line
+# signed them to this reader. `place` is the subject path (or its thread
+# id), `placeWords` how a line names it (`#floor`, `tavern-talk`), `thread`
+# and `threadTitle` the followed thread (one unread notice per thread —
+# a second post stamps `at` instead of filing again). `at` and `readAt`
+# are real milliseconds. The inbox keeps its last 500; a read notice older
+# than 30 days drops (forums G10). Goes with the accounts at the nightly
+# reset.
+title: Notice
+traits:
+  filed: kept
+fields:
+  n: { type: number, required: true }
+  kind: { type: string, required: true }
+  from: { type: string }
+  fromWords: { type: string }
+  place: { type: string, required: true }
+  placeWords: { type: string, required: true }
+  thread: { type: string }
+  threadTitle: { type: string }
+  excerpt: { type: string }
+  at: { type: number, required: true }
+  readAt: { type: number }
+  wipedWithAccounts: { type: boolean }

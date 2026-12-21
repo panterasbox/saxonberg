@@ -19,6 +19,7 @@ import type {
   AccountLinkSummary,
   AuthState,
   BuildState,
+  InboxState,
   ReleaseRow,
   StreamBuild,
   CharGenRosterEntry,
@@ -418,6 +419,22 @@ interface StoreState
    * self-mention / own-name highlight comparisons.
    */
   selfAvatarId: string | null;
+  /**
+   * ⭐ The connected character's identity path (forums W3) — a stamped
+   * `<mention who>` naming it lights as your own name.
+   */
+  selfIdentityPath: string | null;
+  /** ⭐ Your inbox's counts (forums W3) — the inbox subscription's state; null before it arrives. */
+  inbox: InboxState | null;
+  setInbox: (inbox: InboxState | null) => void;
+  /**
+   * ⭐ The toasts showing now (forums D9): a frame the server tagged
+   * `attention:toast` — a mention of you, a reply to your post. The same
+   * line is in the terminal; a toast only draws the eye to it.
+   */
+  toasts: { id: string; body: string }[];
+  pushToast: (toast: { id: string; body: string }) => void;
+  dismissToast: (id: string) => void;
   setConnection: (connection: Partial<ConnectionState>) => void;
   setConnected: (payload: ConnectionEstablishedPayload) => void;
   /**
@@ -1307,6 +1324,14 @@ export const useStore = create<StoreState>((set, get) => ({
   connection: initialConnectionState,
   selfInteractiveId: null,
   selfAvatarId: null,
+  selfIdentityPath: null,
+  inbox: null,
+  setInbox: (inbox) => set({ inbox }),
+  toasts: [],
+  // Newest last; at most three at once — a fourth pushes the oldest out.
+  pushToast: (toast) =>
+    set((state) => ({ toasts: [...state.toasts.filter((t) => t.id !== toast.id), toast].slice(-3) })),
+  dismissToast: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
 
   // Connection-phase slice. Initial phase mirrors the initial auth
   // state (unauthenticated until /auth/status confirms a session);
@@ -1617,6 +1642,8 @@ export const useStore = create<StoreState>((set, get) => ({
         : {}),
       selfInteractiveId: payload.interactiveStuffId,
       selfAvatarId: payload.avatarStuffId,
+      selfIdentityPath: payload.avatarIdentityPath ?? null,
+      inbox: payload.inbox ?? null,
       topicCatalogue: topicMap,
       reactableTopics: reactable,
       feed,
@@ -1705,6 +1732,9 @@ export const useStore = create<StoreState>((set, get) => ({
         },
         selfInteractiveId: null,
         selfAvatarId: null,
+        selfIdentityPath: null,
+        inbox: null,
+        toasts: [],
         // Drop char-gen surfaces on disconnect; the next connection
         // re-issues the roster / char-gen frames.
         charGenRoster: [],

@@ -75,6 +75,7 @@ import {
   type RenderOptions,
   type RenderResult,
   type SpoilerLevel,
+  type MentionLookup,
   type ReferenceLookup,
   type StampAnswer,
   type StampResolveOptions,
@@ -220,11 +221,14 @@ export default class WikiRenderer extends Idea {
    * typed `<mention>` or reference is text: the only way one exists in a
    * stored body is this stamp.
    *
-   * The writer is derived, never passed. ⚠ Until the mention resolver
-   * lands (forums W3) a chat line resolves `@name` against what the
-   * writer perceives (`<mention stuff-id>`), exactly as before. Never
-   * notifies: `mentions` names who was mentioned and the surface tells
-   * them after its own gates pass.
+   * The writer is derived, never passed — the registry builds the
+   * resolvers from them. ⭐ `@name` (forums W3, D7) resolves to a person
+   * the writer knows (`<mention who>`, an identity path), on both
+   * policies; two or more refuse the line (`mention-ambiguous`), none
+   * leaves the word as typed. `@here` and `@channel` are not people: they
+   * come back as `mass` for the surface to judge. Never notifies:
+   * `mentions` names who was mentioned and the surface tells them after
+   * its own gates pass.
    */
   @CallSecurity(RenderCallers)
   public async stamp(source: string, opts: StampResolveOptions): Promise<StampAnswer> {
@@ -232,35 +236,35 @@ export default class WikiRenderer extends Idea {
       opts.policy === 'rich'
         ? ({ longForm: true, tags: 'rich' } as const)
         : ({ tags: 'spoiler' } as const);
-    const writer = opts.policy === 'spoiler' ? asStuff(ExecutionContextApi.getActor()) : null;
-    const resolver = writer !== null ? Mml.perceiverMentionResolver(writer) : undefined;
-    const converted = Mml.markdownToMml(source, resolver, dialect).toString();
-    // ⭐ References (forums W2): `[[…]]` and a bare http(s) address in the
-    // TEXT become `<ref>` — the only way one exists in a stored body.
-    if (!converted.includes('[[') && !/https?:\/\//i.test(converted)) {
+    const converted = Mml.markdownToMml(source, undefined, dialect).toString();
+    // ⭐ References (W2) and mentions (W3): `[[…]]`, a bare http(s) address
+    // and `@name` in the TEXT become `<ref>` / `<mention>` — the only way
+    // one exists in a stored body.
+    if (!converted.includes('[[') && !converted.includes('@') && !/https?:\/\//i.test(converted)) {
       return { ok: true, body: converted, mentions: [], mass: null, hasLink: false };
     }
-    const found = { web: false };
-    const walked = await this.stampReferences(Mml.parseTree(converted), opts.resolveReference, found);
+    const found: StampFound = { web: false, mentions: [], mass: null };
+    const walked = await this.stampNodes(Mml.parseTree(converted), opts, found);
     if (!Array.isArray(walked)) return walked;
-    return { ok: true, body: Mml.serialize(walked), mentions: [], mass: null, hasLink: found.web };
+    return { ok: true, body: Mml.serialize(walked), mentions: found.mentions, mass: found.mass, hasLink: found.web };
   }
 
   /**
-   * Walk the text nodes of a converted body, stamping references. Code is
-   * opaque (an author writing about the syntax must be able to show it),
-   * and so is anything already stamped — a mention, a link, a ref.
-   * Returns the refusal when one `[[…]]` named more than one kind.
+   * Walk the text nodes of a converted body, stamping references and
+   * mentions. Code is opaque (an author writing about the syntax must be
+   * able to show it), and so is anything already stamped — a mention, a
+   * link, a ref. Returns the refusal when one `[[…]]` named more than one
+   * kind or one `@name` more than one person.
    */
-  private async stampReferences(
+  private async stampNodes(
     nodes: readonly MmlNode[],
-    resolve: StampResolveOptions['resolveReference'],
-    found: { web: boolean },
+    opts: StampResolveOptions,
+    found: StampFound,
   ): Promise<MmlNode[] | StampAnswer> {
     const out: MmlNode[] = [];
     for (const node of nodes) {
       if (node.kind === 'text') {
-        const pieces = await this.referenceText(node.text, resolve, found);
+        const pieces = await this.stampText(node.text, opts, found);
         if (!Array.isArray(pieces)) return pieces;
         out.push(...pieces);
         continue;
@@ -269,30 +273,31 @@ export default class WikiRenderer extends Idea {
         out.push(node);
         continue;
       }
-      const children = await this.stampReferences(node.children, resolve, found);
+      const children = await this.stampNodes(node.children, opts, found);
       if (!Array.isArray(children)) return children;
       out.push({ kind: 'tag', tag: node.tag, attrs: node.attrs, children });
     }
     return out;
   }
 
-  /** One text run: each `[[…]]` resolved, each bare http(s) address a `web` ref. */
-  private async referenceText(
+  /** One text run: each `[[…]]` resolved, each bare http(s) address a `web` ref, each `@name` a person. */
+  private async stampText(
     text: string,
-    resolve: StampResolveOptions['resolveReference'],
-    found: { web: boolean },
+    opts: StampResolveOptions,
+    found: StampFound,
   ): Promise<MmlNode[] | StampAnswer> {
     const out: MmlNode[] = [];
     let cursor = 0;
     const plain = (to: number): void => {
       if (to > cursor) out.push({ kind: 'text', text: text.slice(cursor, to) });
     };
-    // `[^\]]` so an unclosed `[[` cannot run to the end of the body.
-    const RE = /\[\[([^\]]+)\]\]|https?:\/\/[^\s<>"']+/gi;
+    // `[^\]]` so an unclosed `[[` cannot run to the end of the body. A
+    // mention's `@` must not follow a letter or digit (`a@b.c` is no name).
+    const RE = /\[\[([^\]]+)\]\]|https?:\/\/[^\s<>"']+|(?<![A-Za-z0-9])@([A-Za-z][A-Za-z0-9'-]*)/gi;
     let m: RegExpExecArray | null;
     while ((m = RE.exec(text)) !== null) {
       if (m[1] !== undefined) {
-        const lookup: ReferenceLookup = resolve ? await resolve(m[1]) : { found: 'none' };
+        const lookup: ReferenceLookup = opts.resolveReference ? await opts.resolveReference(m[1]) : { found: 'none' };
         if (lookup.found === 'many') {
           const title = m[1].split('|')[0]!.trim();
           return {
@@ -308,6 +313,36 @@ export default class WikiRenderer extends Idea {
         if (lookup.found === 'one') {
           plain(m.index);
           out.push(lookup.ref.toNode());
+          cursor = m.index + m[0].length;
+        }
+        continue;
+      }
+      if (m[2] !== undefined) {
+        const word = m[2];
+        // ⭐ Not people: the surface that owns the line judges who may (G6).
+        const lower = word.toLowerCase();
+        if (lower === 'here' || lower === 'channel') {
+          if (found.mass !== 'channel') found.mass = lower;
+          continue;
+        }
+        const lookup: MentionLookup = opts.resolveMention ? await opts.resolveMention(word) : { found: 'none' };
+        if (lookup.found === 'unknown') return { ok: false, reason: 'mention-unknown', facts: { word } };
+        if (lookup.found === 'many') {
+          return {
+            ok: false,
+            reason: 'mention-ambiguous',
+            facts: {
+              word,
+              choices: lookup.choices.map((c) => c.words).join(', '),
+              writes: joinOr(lookup.choices.map((c) => c.write)),
+            },
+          };
+        }
+        if (lookup.found === 'one') {
+          plain(m.index);
+          // The label is a caption, frozen as typed (P31); `who` is what is read.
+          out.push({ kind: 'tag', tag: 'mention', attrs: { who: lookup.who }, children: [{ kind: 'text', text: m[0] }] });
+          if (!found.mentions.includes(lookup.who)) found.mentions.push(lookup.who);
           cursor = m.index + m[0].length;
         }
         continue;
@@ -1082,6 +1117,13 @@ function errorNode(detail: string): MmlNode {
 }
 
 /** A resolved internal link — clickable, runs `wiki <handle>`. */
+/** What the stamp found on its walk: a web reference, the people named, a mass mention. */
+interface StampFound {
+  web: boolean;
+  mentions: string[];
+  mass: 'here' | 'channel' | null;
+}
+
 /** Tags whose text the reference stamp never rewrites: code, and what is already stamped. */
 const OPAQUE_TO_REFERENCES: ReadonlySet<string> = new Set(['code', 'pre', 'mention', 'link', 'ref']);
 

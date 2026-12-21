@@ -116,6 +116,12 @@ interface MmlRendererProps {
    */
   viewerStuffId?: string;
   /**
+   * ⭐ Viewer's own identity path (forums W3). A stamped
+   * `<mention who="…">` (a chat line, a post) names a PERSON, not a body
+   * here — it lights as your own name when `who` is this.
+   */
+  viewerIdentityPath?: string;
+  /**
    * ⭐ Rendering inside a document (a tooltip's prose). Links draw the
    * tooltip grammar — a term dotted, a thing underlined, a command boxed —
    * which the scrollback does not (tooltips D8).
@@ -575,6 +581,7 @@ interface RenderCtx {
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
   viewerStuffId?: string;
+  viewerIdentityPath?: string;
   /**
    * How many `<list>` levels enclose the node being rendered. Absent
    * (or 0) at the top; each nested `<list>` renders its markers one
@@ -640,9 +647,11 @@ function renderNode(
       // through.
       return <React.Fragment key={key}>{children}</React.Fragment>;
     case 'mention': {
+      // A room mention names a body you perceive (`stuff-id`); a chat or
+      // post mention names a person (`who`, an identity path).
       const matchesViewer =
-        ctx.viewerStuffId !== undefined &&
-        node.attrs['stuff-id'] === ctx.viewerStuffId;
+        (ctx.viewerStuffId !== undefined && node.attrs['stuff-id'] === ctx.viewerStuffId) ||
+        (ctx.viewerIdentityPath !== undefined && node.attrs.who === ctx.viewerIdentityPath);
       return (
         <MentionSpan key={key} $self={matchesViewer}>
           {children}
@@ -838,9 +847,13 @@ export function MmlRenderer({
   onCommandClick,
   onCommandPreview,
   viewerStuffId,
+  viewerIdentityPath,
   inDoc,
 }: MmlRendererProps) {
   const tree = React.useMemo(() => parseMml(text), [text]);
+  // Your own identity path, unless the caller renders as somebody else.
+  const selfIdentityPath = useStore((s) => s.selfIdentityPath);
+  const identity = viewerIdentityPath ?? selfIdentityPath ?? undefined;
 
   return (
     <>
@@ -848,6 +861,7 @@ export function MmlRenderer({
         onCommandClick,
         onCommandPreview,
         viewerStuffId,
+        ...(identity !== undefined ? { viewerIdentityPath: identity } : {}),
         ...(inDoc ? { inDoc } : {}),
       })}
     </>

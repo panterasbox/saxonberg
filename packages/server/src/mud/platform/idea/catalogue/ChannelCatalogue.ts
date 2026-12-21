@@ -48,6 +48,10 @@ import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import { AccessApi } from '../../../api/access';
+import { DocumentApi } from '../../../api/document';
+import { ModerationApi } from '../../../api/moderation';
+import { StuffApi } from '../../../api/stuff';
+import { SocialApi } from '../../../api/social';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 /** Fallback when app-settings is unread (pre-warm / tests); the seeded
@@ -327,6 +331,16 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // shows.
     const channelId = channel.getPath();
     const channelName = channel.getTitle();
+    // ⭐ Stamped through the one pipeline under the chat policy (forums D4),
+    // FIRST — a line it refuses reaches nobody and introduces nobody. A
+    // `[[…]]` naming two kinds or an `@name` naming two people asks which
+    // (G1, D7); `@here`/`@channel` from anyone but the holder or a seat
+    // reaching here is refused (G6, D19). The command's root words it.
+    const stamped = await WikiApi.stamp(body, CHAT_SPOILERS);
+    if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+    if (stamped.mass !== null && !(await this.mayCallWhole(speaker, channel))) {
+      throw new Refusal('mention-mass-not-held', { channel: inSentence(channelName), mass: stamped.mass });
+    }
     const audience = await this.audienceFor(channel);
     // ⭐ A plain post introduces its speaker to the readers who TAKE the
     // line (D15): the audience is past the mute filter already, and a
@@ -346,10 +360,6 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // (*[lounge] Someone: …*, *[lounge] A weaver: …*) — taken after the
     // name resolves per reader; a name is unchanged.
     const speakerName = Mml.actor(speaker, { form }).capitalized();
-    // ⭐ Stamped through the one pipeline under the chat policy (forums D4).
-    const stamped = await WikiApi.stamp(body, CHAT_SPOILERS);
-    // A `[[…]]` naming two kinds asks which (G1): the line reaches nobody. The command's root words it.
-    if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
     const safeBody = Mml.fromMarkup(stamped.body);
     const selfBody = Mml.compose`[${channelName}] You: ${safeBody}`;
     const peerBody = Mml.compose`[${channelName}] ${speakerName}: ${safeBody}`;
@@ -450,6 +460,64 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       payload: basePayload,
     });
 
+    // ⭐ Who the line names is told — after it landed (forums D8): each
+    // person mentioned, and on `@here` / `@channel` the members (G6).
+    await this.noticeNamed(speaker, channel, stamped, { form, anonymous });
+  }
+
+  /**
+   * ⭐ Tell the people a delivered line names (forums D8, G6) through
+   * `SocialApi.notice`, which skips an NPC, the speaker and a blocking
+   * reader, and files the inbox entry. `@here`: the members online and
+   * tuned in, told at once only. `@channel`: every member the channel
+   * reaches, told and filed. A person both named and called is told once.
+   * Mute is not asked — a mention always notifies.
+   */
+  private async noticeNamed(
+    speaker: Stuff,
+    channel: Subject,
+    stamped: { body: string; mentions: readonly string[]; mass: 'here' | 'channel' | null },
+    how: { form: PresentationForm; anonymous: boolean },
+  ): Promise<void> {
+    const sender = speaker.getIdentityPath();
+    if (sender === null) return;
+    const text = Mml.flatten(stamped.body);
+    const place = channel.getPath();
+    const placeWords = `#${channel.getLeaf()}`;
+    const told = new Set<string>();
+    const tell = async (who: string, kind: 'mention' | 'mass', keep: boolean): Promise<void> => {
+      if (told.has(who)) return;
+      told.add(who);
+      await SocialApi.notice(who, {
+        kind,
+        sender,
+        anonymous: how.anonymous,
+        fromWords: signatureFor(speaker, how.form, who),
+        place,
+        placeWords,
+        text,
+        keep,
+      });
+    };
+    for (const who of stamped.mentions) await tell(who, 'mention', true);
+    if (stamped.mass === null) return;
+    const readers = await SubjectApi.audienceOf(channel, PlayerApi.getAllAvatars());
+    for (const r of readers) {
+      if (!PlayerApi.isAvatarStuff(r) || !this.getSubscription(r, channel).tunedIn) continue;
+      if (stamped.mass === 'here' && !r.isConnected()) continue;
+      const who = r.getIdentityPath();
+      if (who !== null) await tell(who, 'mass', stamped.mass === 'channel');
+    }
+  }
+
+  /**
+   * ⭐ May `speaker` call the whole channel (`@here`, `@channel`; G6, D19)?
+   * Whoever holds the pen at its path, or a moderation seat whose reach
+   * covers it — the reach question `mod` asks, asked alone.
+   */
+  private async mayCallWhole(speaker: Stuff, channel: Subject): Promise<boolean> {
+    if (await DocumentApi.mayWrite(speaker, channel.getPath())) return true;
+    return ModerationApi.reaches(`channel:${channel.getPath()}`);
   }
 
   public appendToHistory(channelId: string, frame: MessageFrame): void {
@@ -718,4 +786,26 @@ function subscriptionsOf(avatar: Avatar, path: string): { followed: boolean; mut
     followed: typeof raw?.followed === 'boolean' ? raw.followed : true,
     mutedSurfaces: Array.isArray(raw?.mutedSurfaces) ? [...raw.mutedSurfaces] : [],
   };
+}
+
+/** A channel's title mid-sentence: `The Floor` → `the Floor`. */
+function inSentence(title: string): string {
+  return title.replace(/^The /, 'the ');
+}
+
+/**
+ * How a line signed `speaker` to the person at `who` (forums D8): rendered
+ * for them when they are loaded, so the notice names the speaker as the
+ * line did. For one who is away, a channel that names everyone (`bare`) or
+ * nobody (`handle`) signs the same for all; one that names you only to
+ * those who know you (`acquainted`) signs with the handle — a notice never
+ * names somebody the line would not have.
+ */
+function signatureFor(speaker: Stuff, form: PresentationForm, who: string): string {
+  const reader = StuffApi.findByIdentityPath(who).find((s) => MixinApi.isSensor(s)) ?? null;
+  if (reader !== null && MixinApi.isSensor(reader)) {
+    return Mml.flatten(Mml.actor(speaker, { form }).capitalized().toString(reader));
+  }
+  if (form === 'bare' && MixinApi.isNamed(speaker) && speaker.getName()) return speaker.getName();
+  return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());
 }

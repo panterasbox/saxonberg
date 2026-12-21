@@ -562,6 +562,46 @@ private subject. The client opens a ref with a fixed read-only verb from
 its own table (`wiki`, `help`, `forum read`); `web` opens a new tab and
 shows `label (domain)`; no `ref` reaches `commandForLink`.
 
+⭐ **Mentions name a person and tell them** (forums W3). The stamp turns
+`@name` into `<mention who="<identity path>">@Name</mention>` — on a post,
+a subject's chat line and a dm — resolved against the people the WRITER
+can name (`AcquaintanceMixin.peopleKnownAs`: the belief store's
+recognition realm, plus themself; an exact name or first name, else a
+prefix; players always, the cast when loaded, never an extra or an
+animal). Two candidates refuse the line `mention-ambiguous` (*Which Re?
+Remy (the Floor), Reese (Help). Write @Remy or @Reese.* — the parenthesis
+is a channel the writer and that person are both tuned into, when there
+is one); none leaves the word as text; a composer pick (`picks`) naming
+somebody the writer cannot name refuses `mention-unknown`. `@here` and
+`@channel` are not people: the stamp returns them as `mass` and the
+channel judges — the pen at its path or a moderation seat reaching it
+(`ModerationApi.reaches`, the reach `mod` asks), else
+`mention-mass-not-held`. A stamp never notifies: the surface that owns
+the write calls `SocialApi.notice` per person AFTER its gates pass, so a
+refused line tells nobody.
+
+⭐ **The inbox** is a person's `notice` documents under their home
+(`/home/<key>/inbox/<n>`, `filed: kept`, keeper `SocialLogic`) — written
+while they are offline, private as a home is. `SocialLogic.notice` skips
+an NPC, the sender and a recipient who blocks the sender (live, else the
+stored contacts); an `--anon` line's notice has no `from`; a followed
+thread coalesces to one unread notice; it keeps 500 and drops a read
+notice past 30 days (G10). A mention, a reply and `@channel` are also told
+at once to an online recipient on `session.inbox` with the
+`attention:toast` tag (the client's `Toast`); a followed thread only waits.
+Mute is never asked. Producers: a channel line (each `@name`; `@here` the
+online tuned-in members, toast only; `@channel` every loaded member,
+filed), a forum post or reply (each `@name`, the answered entry's author,
+and loaded readers holding a followed subscription to the board — for a
+reply, not a new thread), and an edit (only the people it newly names).
+`InboxSource` (a session subscription) pushes the counts — unread and
+mentions — and the login digest (*While you were away: 2 mentions, 1
+reply, 4 followed threads with new posts — `inbox`.*) is told once per
+login. `inbox` lists (numbered, newest first, `●` unread), `inbox read
+<#> | all` marks. ⚠ A dm's mention is stamped and highlighted but files
+no notice yet, and an offline follower or member is not found — see the
+plan's W3 note.
+
 (markdown → `Mml.markdownToMml` server-side →
 stored MML → `MmlRenderer` displays). `ForumControllerBase.resolveBody`
 reaches one body field three ways:

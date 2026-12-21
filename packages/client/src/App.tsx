@@ -34,6 +34,7 @@ import { StartScreen } from "./components/StartScreen";
 import { CharacterSelect } from "./components/CharacterSelect";
 import { CharGenStage } from "./components/CharGenStage";
 import { StatusBar } from "./components/frame/StatusBar";
+import { Toast } from "./components/frame/Toast";
 import { SettingsPanel } from "./components/settings/SettingsPanel";
 import { useCardFeed } from "./components/cards/useCardFeed";
 import { activeCardKinds } from "./store/cardViewActions";
@@ -420,6 +421,11 @@ function App() {
     // concatenates at render time.
     const handle = (frame: import("@saxonberg/types").MessageFrame) => {
       if (!frame.body) return;
+      // ⭐ A line for your attention (forums D9) — a mention, a reply — is
+      // shown as a toast as well; it still goes in the buffer below.
+      if (Array.isArray(frame.tags) && frame.tags.includes("attention:toast")) {
+        useStore.getState().pushToast({ id: frame.id, body: frame.body });
+      }
       const isEcho =
         frame.topic === "shell.diagnostic" ||
         frame.topic === "shell.diagnostic";
@@ -886,6 +892,7 @@ function App() {
       {/* ⭐ The ONE stream player (stream arrival D3) — a sibling of every
           screen, so no phase or layout change ever reloads its video. */}
       <StreamPlayer />
+      <Toast />
       <TooltipLayer onCommandClick={handleCommandClick} onCommandPreview={handleCommandPreview} />
     </>
   );

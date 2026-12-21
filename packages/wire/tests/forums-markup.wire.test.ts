@@ -19,7 +19,8 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, expectOk, expectRefused, PLAZA } from '../src/harness';
+import { Session, declareFile, uniqueHandle, expectOk, expectRefused, plain, PLAZA } from '../src/harness';
+import type { CapturedFrame, CommandResult } from '../src/harness';
 
 declareFile({
   file: 'forums-markup.wire.test.ts',
@@ -179,11 +180,197 @@ suite('W2 — references only open (drives 8, 9, 14)', () => {
     const cy = await Session.open(uniqueHandle('w2-cy'), { startLocation: PLAZA });
     try {
       expectOk(await cy.cmd('chat join help'));
+    // A plain post introduces Cy to the channel's readers (Ava and Bo already posted plainly).
+    expectOk(await cy.cmd('chat help hello from cy w3hello'));
       const refused = await cy.cmd('chat help source https://example.com w2newacct');
       expectRefused(refused);
       expect(JSON.stringify(refused.notes)).toContain('automod-new-account-link');
     } finally {
       cy.close();
+    }
+  });
+});
+
+/**
+ * The name a session's character goes by — its handle, capitalized (what
+ * a channel that forbids anonymity signs its lines with). Not `me`'s
+ * display name: that is how the world shows you to YOU.
+ */
+async function nameOf(s: Session): Promise<string> {
+  return s.handle;
+}
+
+/** A name opening a line: its first letter capitalized. */
+function opening(name: string): string {
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+}
+
+/** The first frame `s` receives whose flattened body includes `words`. */
+async function frameSaying(s: Session, words: string, ms = 4_000): Promise<CapturedFrame> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const hit = s.allFrames().find((f) => decoded(String(f.body ?? '')).includes(words));
+    if (hit) return hit;
+    if (Date.now() > end) {
+      const seen = s.allFrames().map((f) => `${f.topic}: ${plain(String(f.body ?? ''))}`);
+      throw new Error(`no frame saying ${words}; received:\n${seen.join('\n')}`);
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
+/** `s` runs `line`: the result and everything it was told, flattened. */
+async function run(s: Session, line: string, ms = 600): Promise<{ r: CommandResult; text: string }> {
+  await s.drainProse();
+  s.clearCaptures();
+  const r = await s.cmd(line);
+  return { r, text: decoded(`${await r.said()} ${await s.listen(ms).catch(() => '')}`) };
+}
+
+/** Flattened, entities read back, whitespace folded. */
+function decoded(t: string): string {
+  return plain(t)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+/g, ' ');
+}
+
+/** The refusal reason a result carries. */
+function reasonOf(r: CommandResult): string | null {
+  for (const n of r.notes as Array<{ kind?: string; reason?: string }>) {
+    if (n.kind === 'refused' || n.kind === 'controller-rejected' || n.kind === 'validator-failed') return n.reason ?? n.kind ?? null;
+  }
+  return null;
+}
+
+suite('W3 — mentions notify: the inbox, the digest, the toast (drives 10–13)', () => {
+  let avaName = '';
+  let boName = '';
+  let cy: Session;
+  let cyName = '';
+
+  beforeAll(async () => {
+    cy = await Session.open(uniqueHandle('w3-cy'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expectOk(await cy.cmd('chat join help'));
+    // A plain post introduces Cy to the channel's readers (Ava and Bo already posted plainly).
+    expectOk(await cy.cmd('chat help hello from cy w3hello'));
+    // Joining a channel introduces its members both ways: Ava knows Bo and Cy by name.
+    avaName = await nameOf(ava);
+    boName = await nameOf(bo);
+    cyName = await nameOf(cy);
+  });
+
+  afterAll(() => cy?.close());
+
+  it('10 · a mention reaches Ava stamped, with a toast; a reply to her post too; both wait unread', async () => {
+    await ava.drainProse();
+    ava.clearCaptures();
+    expectOk(await bo.cmd(`chat help agreed @${avaName} w3ten`));
+    const line = await bodyWith(ava, 'w3ten');
+    expect(line, line).toContain(`<mention who="/platform/agent/Avatar/${ava.playerId}">@${avaName}</mention>`);
+    const toast = await frameSaying(ava, `${opening(boName)} mentioned you in #help.`);
+    expect(toast.topic).toBe('session.inbox');
+    expect(toast.tags ?? []).toContain('attention:toast');
+
+    // A reply to her post: a board of her own, open to everyone.
+    const board = `w3b${Date.now().toString(36)}`;
+    expectOk(await ava.cmd(`subject make ${board}`));
+    expectOk(await ava.cmd(`forum on ${board}`));
+    expectOk(await ava.cmd(`title readers /home/${ava.playerId}/${board} public`));
+    const posted = await run(ava, `forum post ${board} --title "Weekly sittings?" should we w3post`);
+    const thread = /#([0-9a-f]{24})/.exec(posted.text)?.[1] ?? '';
+    expect(thread, posted.text).not.toBe('');
+    ava.clearCaptures();
+    const reply = await run(bo, `forum reply ${thread} yes w3reply`);
+    expect(reply.r.status, reply.text).toBe('ok');
+    const replied = await frameSaying(ava, `${opening(boName)} replied to your post in ${board}.`);
+    expect(replied.tags ?? []).toContain('attention:toast');
+
+    const inbox = await run(ava, 'inbox');
+    expect(inbox.text, inbox.text).toMatch(/Inbox — \d+ unread/);
+    expect(inbox.text, inbox.text).toContain(`1 ● ${opening(boName)} replied to your post in ${board}`);
+    expect(inbox.text, inbox.text).toContain(`● ${opening(boName)} mentioned you in #help`);
+    expect(inbox.text, inbox.text).toContain('"agreed @');
+    expect((await run(ava, 'inbox read 1')).text).toContain('You mark 1 entry read.');
+  });
+
+  it('11 · [staged] Ava away: Bo mentions her; she logs in to the digest, and inbox lists it', async () => {
+    expect((await run(ava, 'inbox read all')).text).toMatch(/You mark \d+ (entry|entries) read\./);
+    const handle = ava.handle;
+    ava.close();
+    await new Promise((done) => setTimeout(done, 2_500));
+    expectOk(await bo.cmd(`chat help while you were out @${avaName} w3away`));
+    // Back at the roster, every frame watched from before she enters: the
+    // digest is told as she enters, ahead of any command of hers.
+    const back = await Session.openAtRoster(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    const seen: string[] = [];
+    back.session.observe((f) => seen.push(decoded(JSON.stringify(f))));
+    ava = back.session;
+    ava.playerId = back.playerId;
+    // `play` is the handoff, walked as the harness walks it (into the world, a look answering).
+    await ava.play(back.playerId);
+    const end = Date.now() + 6_000;
+    while (!seen.some((f) => f.includes('While you were away')) && Date.now() < end) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    const digest = seen.find((f) => f.includes('While you were away')) ?? seen.join('\n');
+    expect(digest, digest).toContain('While you were away: 1 mention — ');
+    expect(digest, digest).toContain('inbox');
+    const inbox = await run(ava, 'inbox');
+    expect(inbox.text, inbox.text).toContain(`1 ● ${opening(boName)} mentioned you in #help`);
+    expect(inbox.text, inbox.text).toContain('Inbox — 1 unread');
+  });
+
+  it('12 · Ava mutes #help; Bo mentions her there — still notified', async () => {
+    expectOk(await ava.cmd('chat mute help'));
+    try {
+      await ava.drainProse();
+      ava.clearCaptures();
+      expectOk(await bo.cmd(`chat help muted or not @${avaName} w3muted`));
+      const toast = await frameSaying(ava, `${opening(boName)} mentioned you in #help.`);
+      expect(toast.tags ?? []).toContain('attention:toast');
+      // The line itself is muted: the mention is what reaches her.
+      expect(ava.allFrames().some((f) => String(f.body ?? '').includes('w3muted'))).toBe(false);
+    } finally {
+      await ava.cmd('chat unmute help');
+    }
+  });
+
+  it('13 · an @name two people answer to asks which; @here without the seat is refused — and files nothing', async () => {
+    // The longest start Bo's and Cy's names share names them both.
+    let shared = 0;
+    while (shared < Math.min(boName.length, cyName.length) && boName[shared]!.toLowerCase() === cyName[shared]!.toLowerCase()) shared++;
+    expect(shared, `${boName} / ${cyName}`).toBeGreaterThan(0);
+    const word = boName.slice(0, Math.min(shared, 4)).replace(/[^A-Za-z0-9'-]+$/, '');
+    const asked = await run(ava, `chat help @${word} w3which`);
+    expectRefused(asked.r);
+    expect(reasonOf(asked.r), JSON.stringify(asked.r.notes)).toBe('mention-ambiguous');
+    expect(asked.text, asked.text).toContain(`Which ${word}?`);
+    expect(asked.text, asked.text).toContain(`@${boName.split(/\s+/)[0]}`);
+    expect(asked.text, asked.text).toContain(`@${cyName.split(/\s+/)[0]}`);
+    expect(asked.text, asked.text).toMatch(/\. Write @.+ or @/);
+
+    const before = (await run(bo, 'inbox')).text;
+    const mass = await run(ava, `chat help @here and @${boName} w3here`);
+    expectRefused(mass.r);
+    expect(reasonOf(mass.r), JSON.stringify(mass.r.notes)).toBe('mention-mass-not-held');
+    expect(mass.text, mass.text).toContain("Only Help's holder and its moderators can use @here.");
+    // A mention inside a refused line files nothing.
+    expect((await run(bo, 'inbox')).text).toBe(before);
+  });
+
+  it('a blocked sender’s mention files nothing', async () => {
+    expectOk(await bo.cmd(`contacts block ${cyName}`));
+    try {
+      const before = (await run(bo, 'inbox')).text;
+      expectOk(await cy.cmd(`chat help @${boName} w3blocked`));
+      await new Promise((r) => setTimeout(r, 500));
+      expect((await run(bo, 'inbox')).text).toBe(before);
+    } finally {
+      await bo.cmd(`contacts block ${cyName} --lift`).catch(() => undefined);
     }
   });
 });

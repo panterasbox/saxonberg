@@ -33,6 +33,10 @@ import type {
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import { SocialApi } from '../../../api/social';
+import { Mml, type MmlNode } from '../../../api/mml';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
+import type { StampDone } from '../../../lib/wiki/render';
 
 const ForumsApiCallers = SecurityPolicies.FromModule('/api/forums#ForumsApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
@@ -52,11 +56,12 @@ const ForumsActorCallers = SecurityPolicies.AnyOf(
  * `source`. Rendered per reader at read (`renderStamped`), which is where
  * a `<spoiler level>` over the reader's ceiling is deleted.
  */
-async function stampPost(source: string): Promise<string> {
+async function stampPost(source: string): Promise<StampDone> {
   const stamped = await WikiApi.stamp(source, { policy: 'rich' });
-  // A `[[…]]` naming two kinds asks which (G1): nothing is written. Thrown; the controller words it.
+  // A `[[…]]` naming two kinds or an `@name` two people asks which (G1, D7):
+  // nothing is written. Thrown; the controller words it.
   if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
-  return stamped.body;
+  return stamped;
 }
 
 /**
@@ -179,7 +184,8 @@ export class ForumsLogic extends ApiLogic {
     entry.relation = 'reply';
     entry.author = author;
     entry.title = title;
-    entry.body = await stampPost(body);
+    const stamped = await stampPost(body);
+    entry.body = stamped.body;
     entry.source = body;
     entry.up = isArgument ? 0 : 1; // auto-upvote own (popularity only).
     await entry.save();
@@ -195,6 +201,7 @@ export class ForumsLogic extends ApiLogic {
       actor: author,
       data: { title },
     });
+    await noticeWrite(actor, entry, stamped, { parent: null });
     return entry;
   }
 
@@ -225,7 +232,8 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = 'reply';
     entry.author = author;
-    entry.body = await stampPost(body);
+    const stamped = await stampPost(body);
+    entry.body = stamped.body;
     entry.source = body;
     entry.thread = threadOf(parent);
     entry.up = 1; // auto-upvote own.
@@ -239,6 +247,7 @@ export class ForumsLogic extends ApiLogic {
       actor: author,
       data: { parent: parent._id },
     });
+    await noticeWrite(actor, entry, stamped, { parent });
     return entry;
   }
 
@@ -273,7 +282,8 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = relation;
     entry.author = author;
-    entry.body = await stampPost(body);
+    const stamped = await stampPost(body);
+    entry.body = stamped.body;
     entry.source = body;
     entry.thread = threadOf(parent);
     // No vote seeding — argument entries are reputation-blind (up/down are
@@ -287,6 +297,7 @@ export class ForumsLogic extends ApiLogic {
       actor: author,
       data: { parent: parent._id, relation },
     });
+    await noticeWrite(actor, entry, stamped, { parent });
     return entry;
   }
 
@@ -304,7 +315,8 @@ export class ForumsLogic extends ApiLogic {
     // (D5).
     const priorBody = entry.getBody();
     const priorSource = entry.getSource();
-    entry.body = await stampPost(body);
+    const stamped = await stampPost(body);
+    entry.body = stamped.body;
     entry.source = body;
     entry.editedAt = new Date();
     await entry.save();
@@ -316,6 +328,8 @@ export class ForumsLogic extends ApiLogic {
       actor: authorIdOf(actor),
       data: { priorBody, priorSource },
     });
+    // An edit tells only the people it newly names; a name it drops is not recalled.
+    await noticeWrite(actor, entry, stamped, { parent: null, alreadyNamed: mentionedIn(priorBody) });
     return entry;
   }
 
@@ -562,6 +576,77 @@ async function recordEvent(
   row.data = payload.data;
   await row.save(); // durable twin — silent (no change-stream).
   EventApi.fire(new ForumEventFired(payload)); // live feed — persists nothing.
+}
+
+/**
+ * ⭐ Who a forum write tells (forums D8), after it is saved: each person the
+ * body names; on a reply, the author of the entry it answers; and the
+ * people following the board — loaded readers holding a followed
+ * subscription to its subject — that a reply moves a thread for. Each is
+ * told once per write, the writer never; `SocialApi.notice` skips an NPC
+ * and a reader who blocks the writer. A new thread moves no thread anybody
+ * follows yet; an edit (`alreadyNamed`) tells only the people it adds.
+ */
+async function noticeWrite(
+  actor: Stuff,
+  entry: Entry,
+  stamped: StampDone,
+  opts: { parent: Entry | null; alreadyNamed?: ReadonlySet<string> },
+): Promise<void> {
+  const sender = actor.getIdentityPath();
+  if (sender === null) return;
+  const subject = await subjectOfEntry(entry);
+  const place = entry.getSubject();
+  const placeWords = subject?.getLeaf() ?? place.slice(place.lastIndexOf('/') + 1);
+  // The name opens the notice's line, so it reads with its capital (as a channel line's does).
+  const name = MixinApi.isNamed(actor) && actor.getName() ? actor.getName() : actor.getPresentation();
+  const fromWords = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+  const text = Mml.flatten(stamped.body);
+  const base = { sender, anonymous: false, fromWords, place, placeWords };
+  const told = new Set<string>([sender, ...(opts.alreadyNamed ?? [])]);
+  for (const who of stamped.mentions) {
+    if (told.has(who)) continue;
+    told.add(who);
+    await SocialApi.notice(who, { ...base, kind: 'mention', text });
+  }
+  if (opts.parent === null || opts.alreadyNamed !== undefined) return;
+  const answered = identityOfAuthor(opts.parent.getAuthor());
+  if (answered !== null && !told.has(answered)) {
+    told.add(answered);
+    await SocialApi.notice(answered, { ...base, kind: 'reply', text });
+  }
+  if (subject === null) return;
+  const root = entry.getThread() === entry._id ? entry : await Entry.findById(entry.getThread());
+  const threadTitle = root?.getTitle() ?? '';
+  const followers = PlayerApi.getAllAvatars().filter(
+    (a) => a.getSubjectSubscription(place)?.followed === true,
+  );
+  for (const reader of await SubjectApi.audienceOf(subject, followers)) {
+    const who = reader.getIdentityPath();
+    if (who === null || told.has(who)) continue;
+    told.add(who);
+    await SocialApi.notice(who, { ...base, kind: 'followed', thread: entry.getThread(), threadTitle });
+  }
+}
+
+/** The people a stamped body names — the `who` of each `<mention>`. */
+function mentionedIn(body: string): Set<string> {
+  const out = new Set<string>();
+  const walk = (nodes: readonly MmlNode[]): void => {
+    for (const n of nodes) {
+      if (n.kind !== 'tag') continue;
+      if (n.tag === 'mention' && n.attrs.who) out.add(n.attrs.who);
+      walk(n.children);
+    }
+  };
+  walk(Mml.parseTree(body));
+  return out;
+}
+
+/** The identity path of an entry's author — a player's; an NPC author (a stuff id) has none. */
+function identityOfAuthor(author: string): string | null {
+  const path = `${AVATAR_IDENTITY_PREFIX}${author}`;
+  return PlayerApi.isAvatarIdentityPath(path) ? path : null;
 }
 
 /** Create the author's locked auto-upvote row for a fresh entry. */

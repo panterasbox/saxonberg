@@ -1,0 +1,7 @@
+# `@here` or `@channel` from somebody who neither holds the channel's path
+# nor moderates where it lies (forums G6, D19). The line is not sent.
+topic: shell.error
+facts:
+  channel: text
+  mass: text
+says: "Only {{ channel }}'s holder and its moderators can use @{{ mass }}."

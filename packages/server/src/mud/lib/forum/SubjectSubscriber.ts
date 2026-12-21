@@ -34,6 +34,12 @@ import { SubjectLogic } from '../../platform/idea/api/SubjectLogic';
 import { ChatLogic } from '../../platform/idea/api/ChatLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the forums half
 import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
+// eslint-disable-next-line no-restricted-imports -- same seam, the inbox half (forums P2-a)
+import { SocialLogic } from '../../platform/idea/api/SocialLogic';
+import type { Notice } from '../social/Notice';
+import type { Mml } from '../../api/mml';
+import type { CommandContributions } from '../../api/command';
+import type { InboxState } from '@saxonberg/types';
 
 /** Resolve the HMR-able comms logic singletons (sync). */
 function subjectLogic(): SubjectLogic {
@@ -50,6 +56,9 @@ function forumsLogic(): ForumsLogic {
     '/platform/idea/api/forums',
     () => new ForumsLogic(),
   );
+}
+function socialLogic(): SocialLogic {
+  return StuffApi.singletonSync('/platform/idea/api/social', () => new SocialLogic());
 }
 
 /** Per-subject subscription: one `follow` toggle + a per-surface mute set. */
@@ -138,6 +147,18 @@ export interface SubjectSubscriber {
   promoteThread(thread: Entry, threadName: string): Promise<SubjectAnswer>;
   /** Mark an argument deliberation matured. */
   matureArgument(board: BoardView): Promise<void>;
+
+  // The inbox (forums W3, P2-a) — what this person is told: mentions,
+  // replies to them, followed-thread activity. Filed by the surfaces that
+  // own the writes (`SocialApi.notice`); read here, by its owner only.
+  /** Your notices, newest first (the `inbox` listing). */
+  inbox(): Promise<Notice[]>;
+  /** Mark read the `which`th notice of the listing (from 1), or every unread one. How many were named. */
+  readInbox(which: number | 'all'): Promise<number>;
+  /** The login digest line, or null when nothing is unread (D10). */
+  inboxDigest(): Promise<Mml | null>;
+  /** Your inbox's counts — what the inbox subscription shows. */
+  inboxState(): Promise<InboxState>;
 }
 
 export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
@@ -158,6 +179,13 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     };
 
     _subjectSubscriptions: Record<string, SubjectSubscription> = {};
+
+    /** `inbox` is innate for every person (forums ruling 5): an inbox is an account's. */
+    static commandContributions: CommandContributions = {
+      self: ['platform/cmd/social/people/inbox.yaml'],
+      peers: [],
+      environment: [],
+    };
 
     getSubjectSubscription(
       subjectPath: string,
@@ -314,6 +342,22 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
 
     public matureArgument(board: BoardView): Promise<void> {
       return forumsLogic().matureArgument(this as unknown as Stuff, board);
+    }
+
+    public inbox(): Promise<Notice[]> {
+      return socialLogic().inboxOf(this as unknown as Stuff);
+    }
+
+    public readInbox(which: number | 'all'): Promise<number> {
+      return socialLogic().markInboxRead(this as unknown as Stuff, which);
+    }
+
+    public inboxDigest(): Promise<Mml | null> {
+      return socialLogic().inboxDigest(this as unknown as Stuff);
+    }
+
+    public inboxState(): Promise<InboxState> {
+      return socialLogic().inboxState(this as unknown as Stuff);
     }
   };
 }

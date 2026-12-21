@@ -672,6 +672,17 @@ export class ModerationApi {
   }
 
   /**
+   * ⭐ Does the ACTING person's seat reach the node `nodeKey` (a channel's
+   * `channel:<path>`) — the reach question every act asks, asked alone
+   * (forums D19): who besides a channel's holder may pin a line in it or
+   * call it whole (`@here`, `@channel`). False with no seat.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  public static reaches(nodeKey: string): Promise<boolean> {
+    return logic().reaches(nodeKey);
+  }
+
+  /**
    * Does this body (by its own `stuffId`) hold any seat that may moderate —
    * an appointed seat whose position carries `moderates`, or a chair held
    * ex officio? What the line menu's **Moderate** item reads; every act is

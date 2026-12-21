@@ -146,9 +146,15 @@ export class SubjectApi {
 
   /**
    * Those of `candidates` who may read `subject` — its audience (D22). Gated
-   * to the chat catalogue's fan-out (D219): it says who reads a private one.
+   * to the chat catalogue's fan-out (D219) and the forums' notices of a
+   * followed thread (forums D8): it says who reads a private one.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+      SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+    ),
+  )
   static async audienceOf(subject: Subject, candidates: readonly Stuff[]): Promise<Stuff[]> {
     return logic().audienceOf(subject, candidates);
   }

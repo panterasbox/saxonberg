@@ -3132,6 +3132,13 @@ export class ModerationLogic extends ApiLogic {
     return reportImpl(request);
   }
 
+  /** See {@link ModerationApi.reaches}. */
+  @CallSecurity(ModerationApiCallers)
+  public async reaches(nodeKey: string): Promise<boolean> {
+    const node = new ModerationNode(nodeKey);
+    return (await reachesOf(requireActingPerson('reaches'))).some((r) => r.covers(node));
+  }
+
   /** See {@link ModerationApi.queue}. */
   @CallSecurity(ModerationApiCallers)
   public queue(opts: { entry?: number }): Promise<QueueRow[] | Refusal> {
