@@ -405,6 +405,10 @@ export class DiagnosticLogic extends ApiLogic {
     // ⭐ Through an access token with an extent (the MCP build, D5), the
     // listing is held inside it: no prefix reads as the extent, a prefix
     // above the extent narrows to it, and one outside it is refused.
+    // ⭐ A token without `read` reads nothing here (cms D8) — `errors`
+    // through `run` meets the scope the MCP's door asks.
+    const noRead = AccessApi.agentRefusal('read', null);
+    if (noRead !== null) throw noRead;
     const agent = ExecutionContextApi.getActingAgent();
     const bounded = agent !== null && agent.extent !== null ? agent : null;
     if (bounded !== null && bounded.extent !== null) {
@@ -495,6 +499,12 @@ export class DiagnosticLogic extends ApiLogic {
     const reader = actor();
     if (!reader) return null;
     if (!(await CompactApi.holdsOffice(reader, 'prime-minister'))) return null;
+    // ⭐ Through an access token (cms D8): no `read`, refused; the ring is
+    // at no path, so it is outside every extent — an extent-held token
+    // reads nothing of it, and one with no extent reads it all.
+    const refused = AccessApi.agentRefusal('read', null);
+    if (refused !== null) throw refused;
+    if (ExecutionContextApi.getActingAgent()?.bounded() === true) return [];
     return ConsoleTap.get().tail(filter);
   }
 

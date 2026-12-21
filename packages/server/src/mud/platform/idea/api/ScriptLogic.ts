@@ -473,9 +473,10 @@ async function resolveScriptImpl(
  * only the script-specific go-live — invalidate the AST cache so the next
  * invocation re-parses.
  */
-async function saveScriptImpl(path: string, source: string): Promise<void> {
-  await DocumentApi.save(path, SCRIPT_KIND, { source });
+async function saveScriptImpl(path: string, source: string, expected?: string): Promise<string> {
+  const version = await DocumentApi.save(path, SCRIPT_KIND, { source }, expected);
   RESOLVE_CACHE.delete(path);
+  return version;
 }
 
 async function invokeByPathImpl(path: string): Promise<boolean> {
@@ -585,8 +586,8 @@ export class ScriptLogic extends ApiLogic {
 
   /** See {@link ScriptApi.saveScript}. */
   @CallSecurity(ScriptApiCallers)
-  public async saveScript(path: string, source: string): Promise<void> {
-    return saveScriptImpl(path, source);
+  public async saveScript(path: string, source: string, expected?: string): Promise<string> {
+    return saveScriptImpl(path, source, expected);
   }
 
   /** See {@link ScriptApi.goLive}. */

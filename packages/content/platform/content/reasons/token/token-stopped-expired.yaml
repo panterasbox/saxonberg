@@ -1,0 +1,8 @@
+# Told to the character when work a token started reaches its next step
+# and the token has expired since (cms D9) — the date as `token-expired`
+# tells it (UTC). The work stops there.
+facts:
+  name: text
+  date: text
+says: 'Stopped: the token "{{ name }}" expired on {{ date }}.'
+topic: shell.error

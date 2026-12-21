@@ -48,6 +48,7 @@ import type { ServesDocuments } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
 import { SerialQueue } from "../../../lib/SerialQueue";
+import { ContentVersion } from "../../../lib/persistence/ContentVersion";
 
 /** The kind a publishing organization's calendar is filed as (W8 C1a). */
 const CALENDAR_DOCUMENT_KIND = "calendar";
@@ -201,8 +202,22 @@ async function readGated(path: string): Promise<StoredDocument | null> {
   // readers say.
   if (doc !== null && kindNamed(doc.getKind())?.filedBy() === 'access-token') throw readDenied(path);
   if (doc !== null && readsRegardless(doc, true)) return doc;
+  agentReadGate(path);
   if (!(await AccessApi.mayRead(path))) throw readDenied(path);
   return doc;
+}
+
+/**
+ * ⭐ The document tree's READ gate for an access token (cms D8): through a
+ * token, a document is read only with `read` and inside the token's
+ * extent — asked beside the reader's own gate, so a document served to
+ * the game whoever reads (a catalogued kind, an edition by its path) is
+ * the game's read, not the token's. Throws the token's refusal; a hand
+ * passes.
+ */
+function agentReadGate(path: string): void {
+  const refused = AccessApi.agentRefusal('read', path);
+  if (refused !== null) throw refused;
 }
 
 /**
@@ -211,6 +226,7 @@ async function readGated(path: string): Promise<StoredDocument | null> {
  * public tree contributes nothing).
  */
 async function listGated(prefix: string): Promise<StoredDocument[]> {
+  agentReadGate(barePath(prefix));
   if (!(await AccessApi.mayRead(barePath(prefix)))) throw readDenied(barePath(prefix));
   return onlyReadable(await listImpl(prefix));
 }
@@ -1590,28 +1606,50 @@ function agentGate(path: string): void {
   if (refused !== null) throw refused;
 }
 
+/**
+ * ⭐ The document tree's write sections, one per path (cms D6): a plain
+ * save reads the document, compares the version its writer named, and
+ * writes inside one section. Module scope, so a re-found logic singleton
+ * keeps it (#340); a file holding it reads as restart to a live apply.
+ * ⚠ Never entered from inside a section of the same path.
+ */
+const documentWrites = new SerialQueue();
+
+/** The version stored at a path: the document's, or nothing stored. */
+function versionOf(doc: StoredDocument | null): ContentVersion {
+  return doc === null ? new ContentVersion(null) : doc.getVersion();
+}
+
 async function saveImpl(
   path: string,
   kind: string,
   data: Record<string, unknown>,
-): Promise<void> {
+  expected?: string,
+): Promise<string> {
   const actor = actingAuthor();
   const denial = await gateMutation(actor, path);
   if (denial !== null) throw new Refusal("document-access-denied", { path }, { message: denial });
-  // ⭐ The funnel refuses an undeclared kind, a shape the kind's `fields:`
-  // refuses, and a meaning its service's `parse` refuses — the installer's
-  // own check, so a row a pack could not ship is not stored by a save
-  // either. ⛔ A command view that NAMES code (its `controller:`) is content
-  // (wizard-axis D5): title over the path decided it above.
-  const existing = await StoredDocument.findByPath(path);
+  return documentWrites.run(path, async () => {
+    // ⭐ The funnel refuses an undeclared kind, a shape the kind's `fields:`
+    // refuses, and a meaning its service's `parse` refuses — the installer's
+    // own check, so a row a pack could not ship is not stored by a save
+    // either. ⛔ A command view that NAMES code (its `controller:`) is content
+    // (wizard-axis D5): title over the path decided it above.
+    const existing = await StoredDocument.findByPath(path);
+    // ⭐ A writer who READ names what they read (cms D7): compared against
+    // the document as stored now, inside this path's section.
+    const stale = versionOf(existing).staleFor(expected);
+    if (stale !== null) throw stale;
 
-  // Persist (find-or-create). Owner = the acting author's durable path.
-  await writeDocument({ kind: kind, path, owner: actor?.getIdentityPath() ?? "", data: data, by: 'save', existing });
+    // Persist (find-or-create). Owner = the acting author's durable path.
+    await writeDocument({ kind: kind, path, owner: actor?.getIdentityPath() ?? "", data: data, by: 'save', existing });
 
-  // Authorship — append a provenance row keyed on the path (author from
-  // context, never a param). DocumentLogic is an admitted authoring
-  // transport (the `recordAuthoring` gate names `/platform/idea/api/document`).
-  await ProvenanceApi.recordAuthoring({ path });
+    // Authorship — append a provenance row keyed on the path (author from
+    // context, never a param). DocumentLogic is an admitted authoring
+    // transport (the `recordAuthoring` gate names `/platform/idea/api/document`).
+    await ProvenanceApi.recordAuthoring({ path });
+    return versionOf(await StoredDocument.findByPath(path)).toString();
+  });
 }
 
 /**
@@ -2302,9 +2340,10 @@ export class DocumentLogic extends ApiLogic {
     path: string,
     kind: string,
     data: Record<string, unknown>,
-  ): Promise<void> {
+    expected?: string,
+  ): Promise<string> {
     agentGate(path);
-    return saveImpl(path, kind, data);
+    return saveImpl(path, kind, data, expected);
   }
 
   /** See {@link DocumentApi.delete}. */

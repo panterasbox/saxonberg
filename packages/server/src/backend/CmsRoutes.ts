@@ -60,12 +60,26 @@ const STALE_REASON = 'token-stale-version';
 /**
  * Map a thrown error onto an HTTP status + uniform `CmsErrorBody`.
  *   - `Refusal`               → 403 `denied`, with its `reason` and its row's words
+ *   - `Refusal` `stale-version` → 409 (stale — with `reason` and the current `version`)
  *   - `CmsError`              → 403 (denied) / 404 (not-found) / 400 (invalid)
- *                               / 409 (stale — with `reason` and the current `version`)
  *   - `SourceTreeSandboxError` → 400 (sandbox escape)
  *   - anything else            → 500 (internal)
  */
 async function sendCmsError(res: Response, e: unknown): Promise<void> {
+  // ⭐ A stale write is refused by the store's own write funnel (cms D6),
+  // whichever door it came through; here it keeps the 409 it always had,
+  // with the words the refusal carries (the `stale-version` row's line,
+  // which `ContentVersion` words with no catalogue read).
+  if (e instanceof Refusal && e.reason === 'stale-version') {
+    const body: CmsErrorBody = {
+      error: 'stale',
+      reason: STALE_REASON,
+      version: typeof e.facts.version === 'string' ? e.facts.version : '',
+      message: e.message,
+    };
+    res.status(409).json(body);
+    return;
+  }
   if (e instanceof Refusal) {
     // ⭐ A refusal is worded by its row (the MCP build): a token's scope or
     // extent, a funnel's own — the caller reads the words, never a code.
@@ -78,16 +92,6 @@ async function sendCmsError(res: Response, e: unknown): Promise<void> {
     return;
   }
   if (e instanceof CmsError) {
-    if (e.code === 'stale') {
-      const body: CmsErrorBody = {
-        error: 'stale',
-        reason: STALE_REASON,
-        version: e.version ?? '',
-        message: e.message,
-      };
-      res.status(409).json(body);
-      return;
-    }
     const status =
       e.code === 'denied' ? 403 : e.code === 'not-found' ? 404 : 400;
     res.status(status).json({ error: e.code, message: e.message });

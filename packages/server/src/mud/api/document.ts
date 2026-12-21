@@ -866,13 +866,20 @@ export class DocumentApi {
    * keyed on the path. The acting author is derived from context, never a
    * parameter. The store does **not** inspect `data` or run any
    * kind-specific go-live — that belongs to the kind's consumer.
+   *
+   * ⭐ `expected` is the version the writer READ (cms D6, D7): compared
+   * against the document as stored, inside the path's write section, and
+   * refused `stale-version` when it moved. Omitted (every save but a door
+   * that read first), the save waits its turn and lands as before. Answers
+   * the document's new version.
    */
   static save(
     path: string,
     kind: string,
     data: Record<string, unknown>,
-  ): Promise<void> {
-    return logic().save(path, kind, data);
+    expected?: string,
+  ): Promise<string> {
+    return logic().save(path, kind, data, expected);
   }
 
   /**

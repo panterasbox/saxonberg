@@ -9,6 +9,7 @@ import { resolveWithQuantity } from '../../../api/mql/resolver';
 import { trackTouched } from '../../../api/mql/scope-walk';
 import { GrammarApi } from '../../../api/grammar';
 import { PerceptionApi } from '../../../api/perception';
+import { ExecutionContextApi } from '../../../api/execution-context';
 
 import type { Container } from '../../../lib/spatial/Container';
 import type {
@@ -85,11 +86,21 @@ function steadyResolve(
   ctx: MqlContext,
 ): ReturnType<typeof resolveWithQuantity> {
   const release = PerceptionApi.holdLightSteady();
+  let resolved: ReturnType<typeof resolveWithQuantity>;
   try {
-    return resolveWithQuantity(query, ctx);
+    resolved = resolveWithQuantity(query, ctx);
   } finally {
     release();
   }
+  // ⭐ Through an access token held inside an extent (cms D8), a query
+  // answers only what stands within it — the door's own test
+  // (`standsWithin`, the one a token's body must pass to run a command at
+  // all). Filtered here, before anything leaves the resolve; nothing says
+  // what was left out.
+  const agent = ExecutionContextApi.getActingAgent();
+  if (agent === null || !agent.bounded() || agent.extent === null) return resolved;
+  const extent = agent.extent;
+  return { ...resolved, matches: resolved.matches.filter((m) => m.stuff.standsWithin(extent)) };
 }
 
 /** The nth (1-based; negative from the end) of a list, as a one-or-none list. */

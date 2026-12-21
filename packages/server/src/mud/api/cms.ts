@@ -9,8 +9,8 @@
  *
  * Backend-discriminated node refs (`{backend, path}`); there is **no
  * merged namespace** — the unified-ness is that one Api / one explorer
- * drives both. All cross-backend dispatch, the verbatim write gating
- * (mirrored from `WriteController`), and the save→go-live split (source
+ * drives both. All cross-backend dispatch (each write through its tree's
+ * own gated, versioned write funnel — cms D6), and the save→go-live split (source
  * → `HotReloadApi.reload`; content → re-hydrate live instances via
  * `TemplateApi.restoreFromTemplate`) live in the hot-reloadable
  * {@link CmsLogic} singleton at `/platform/idea/api/cms`, reached synchronously via
@@ -49,32 +49,27 @@ export type {
 } from '@saxonberg/types';
 
 /**
- * The single error class the CMS surface throws for the four
+ * The single error class the CMS surface throws for the three
  * application-level failure modes. The REST layer maps `code` to an
  * HTTP status:
  *   - `denied`    → 403
  *   - `not-found` → 404
  *   - `invalid`   → 400
- *   - `stale`     → 409 — the write named a version that has moved since;
- *     `version` carries the one now stored (mcp D8)
+ *
+ * A stale write is not one of them: the store's own write funnel refuses
+ * it (`Refusal('stale-version')`, cms D6), whichever door it came
+ * through, and the REST layer answers it 409.
  *
  * Sandbox escapes stay the existing `SourceTreeSandboxError` (which
  * propagates unchanged). No new `lib/cms/` module: this error lives
  * with the surface that throws it.
  */
 export class CmsError extends Error {
-  public readonly code: 'denied' | 'not-found' | 'invalid' | 'stale';
-  /** On `stale`: the version now stored. */
-  public readonly version?: string;
-  constructor(
-    code: 'denied' | 'not-found' | 'invalid' | 'stale',
-    message: string,
-    detail: { version?: string } = {}
-  ) {
+  public readonly code: 'denied' | 'not-found' | 'invalid';
+  constructor(code: 'denied' | 'not-found' | 'invalid', message: string) {
     super(message);
     this.name = 'CmsError';
     this.code = code;
-    if (detail.version !== undefined) this.version = detail.version;
   }
 }
 

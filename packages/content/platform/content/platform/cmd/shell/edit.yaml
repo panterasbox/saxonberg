@@ -53,3 +53,6 @@ payload:
   body:
     type: string
     description: "File-content bytes for source-tree writes. Required when writing to the source tree; ignored for content. Structured-form-only — clients populate via the payload channel, not bindable from the text shell."
+  version:
+    type: string
+    description: "The version the composer read (structured-form only). Named, the write is refused rather than landing over a change made since: the content row's or the file's version, compared by the tree's own write funnel. Omitted, the write lands."

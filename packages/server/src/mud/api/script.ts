@@ -94,10 +94,12 @@ export class ScriptApi {
    * covering zone (`AccessApi`), the owner is set from the acting author,
    * authorship is appended to the provenance ledger keyed on the path,
    * and the resolve cache is invalidated (go-live). The acting author is
-   * derived from context, never a parameter.
+   * derived from context, never a parameter. `expected` is the version
+   * the writer read, compared by the document store's write funnel
+   * (`DocumentApi.save`, cms D6); answers the script's new version.
    */
-  static saveScript(path: string, source: string): Promise<void> {
-    return logic().saveScript(path, source);
+  static saveScript(path: string, source: string, expected?: string): Promise<string> {
+    return logic().saveScript(path, source, expected);
   }
 
   /**

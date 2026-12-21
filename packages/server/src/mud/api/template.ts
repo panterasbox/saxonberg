@@ -34,7 +34,9 @@ import { SecurityApi } from './security';
 export { TemplateError } from '../lib/stuff/TemplateError';
 export type { TemplateSpec, TemplateOwn } from '../lib/stuff/Template';
 
-import type { TemplateSpec } from '../lib/stuff/Template';
+import type { Template, TemplateSpec } from '../lib/stuff/Template';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { NounPhrase } from '../lib/description/NounPhrase';
 
 const LOGIC_PATH = '/platform/idea/api/template';
@@ -64,7 +66,8 @@ function logic(): TemplateLogic {
  * `extended` (another row names it as `extends:`).
  */
 export type TemplateWrite =
-  | { ok: true; paths: string[] }
+  /** `version`: the row's version after a one-row write (cms D6). */
+  | { ok: true; paths: string[]; version?: string }
   | {
       ok: false;
       reason: 'access-denied' | 'no-template' | 'has-descendants' | 'extended';
@@ -116,13 +119,19 @@ export class TemplateApi {
    * authoring verbs and the REST CMS funnel through, so it is the one
    * centralized writer of provenance. See {@link ProvenanceApi}.
    *
+   * ⭐ `expected` is the version the writer READ (cms D6, D7): the save
+   * compares it against the row as stored, inside the row's write section,
+   * and refuses `stale-version` when it moved. Omitted, the save waits its
+   * turn and lands.
+   *
    * @returns The saved Template's MongoDB `_id`.
    */
   public static async saveTemplate(
     path: string,
     spec: TemplateSpec,
+    expected?: string,
   ): Promise<string> {
-    return logic().saveTemplate(path, spec);
+    return logic().saveTemplate(path, spec, expected);
   }
 
   /**
@@ -132,12 +141,48 @@ export class TemplateApi {
    * else the covering title, `AccessApi.canAtPath`). The in-world
    * authoring verbs write through this — the gate is the write's
    * (controller-liquidity D9). A save error still throws `TemplateError`.
+   * ⭐ The gate counts the row's live instances BY IDENTITY: exactly one
+   * answers for itself (`AccessApi.can`, a Zone `canMutateZone`); none or
+   * many, the covering title does (#350). `expected` as
+   * {@link saveTemplate}'s; the answer carries the row's new version.
    */
   public static async writeTemplate(
     path: string,
     spec: TemplateSpec,
+    expected?: string,
   ): Promise<TemplateWrite> {
-    return logic().writeTemplate(path, spec);
+    return logic().writeTemplate(path, spec, expected);
+  }
+
+  /**
+   * May the ACTING principal write the row at `path`? {@link writeTemplate}'s
+   * own gate, asked without a write — so a door that validates before it
+   * writes (the CMS) asks the one gate first, and loads nothing for a
+   * writer who may not write there. Answers only about the caller's own pen.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async mayWrite(path: string): Promise<boolean> {
+    return logic().mayWrite(path);
+  }
+
+  /**
+   * ⭐ The row at `path` as a READER asks for it (cms D8) — the door `cat`
+   * reads a row through: through an access token, refused without `read`
+   * or outside the token's extent (the token's refusal is thrown); by
+   * hand, exactly `Template.findByPath`. Null when there is no row.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async row(path: string): Promise<Template | null> {
+    return logic().row(path);
+  }
+
+  /**
+   * Every row at or under `path` as a READER asks for them — the door
+   * `ls` and `grep` list through, gated as {@link row} is, at `path`.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async rowsUnder(path: string): Promise<Template[]> {
+    return logic().rowsUnder(path);
   }
 
   /**

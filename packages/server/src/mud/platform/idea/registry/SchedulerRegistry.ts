@@ -557,11 +557,16 @@ export default class SchedulerRegistry extends Idea {
             void ExecutionContextApi.runRootGuarded(
               SchedulerApi,
               'emission',
-              () => this.fireEmission(e, em),
+              () => this.stepThen(e.engagementId, () => this.fireEmission(e, em)),
               'swallow',
               this.continuationOpts(e.engagementId, actorScope),
             );
           },
+          // ⭐ The scheduler's own timer (cms D9): the step re-admits a
+          // token's work against the ENGAGEMENT's claim (`stepThen`) and
+          // ends the engagement when refused — the clock must not drop the
+          // tick first and leave the engagement running with no ticks.
+          { system: 'scheduler' },
         );
         handles.push(h);
       }
@@ -582,17 +587,31 @@ export default class SchedulerRegistry extends Idea {
         Quantity.of((e.duration * stretch) / 1000, 's'),
         () => {
           const actorScope = e.actor.getCircleScope();
+          const complete = (): void => {
+            const live = this.engagementsById.get(id);
+            if (!live || !isDurativeActivity(live)) return;
+            this.completeFromTimer(live);
+          };
+          // ⭐ A token's work re-admits before it completes (cms D9); a
+          // hand's completes synchronously, as it always has.
+          if (this.continuations.get(id)?.agent != null) {
+            void ExecutionContextApi.runRootGuarded(
+              SchedulerApi,
+              'completion',
+              () => this.stepThen(id, complete),
+              'swallow',
+              this.continuationOpts(id, actorScope),
+            );
+            return;
+          }
           ExecutionContextApi.runRoot(
             SchedulerApi,
             'completion',
-            () => {
-              const live = this.engagementsById.get(id);
-              if (!live || !isDurativeActivity(live)) return;
-              this.completeFromTimer(live);
-            },
+            complete,
             this.continuationOpts(id, actorScope),
           );
         },
+        { system: 'scheduler' },
       );
       this.completionTimers.set(e.engagementId, h);
     }
@@ -827,6 +846,31 @@ export default class SchedulerRegistry extends Idea {
       );
       this.terminate(e, 'thrown');
     }
+  }
+
+  /**
+   * ⭐ Run an engagement's next step (cms D9): at once for a hand's work;
+   * for work an access token began, only after the token is admitted again
+   * (`AccessTokenApi.continues` — the character told why when it is not),
+   * and a refused step ends the engagement, so it neither runs nor ticks
+   * again.
+   */
+  private stepThen(id: string, step: () => void): void | Promise<void> {
+    const continuation = this.continuations.get(id);
+    if (continuation == null || continuation.agent === null) {
+      step();
+      return;
+    }
+    return (async () => {
+      // Lazy: the token logic sits far above the scheduler.
+      const { AccessTokenApi } = await import('../../../api/access-token');
+      if (await AccessTokenApi.continues(continuation)) {
+        step();
+        return;
+      }
+      const live = this.engagementsById.get(id);
+      if (live) this.terminate(live, 'preconditions-changed');
+    })();
   }
 
   /**

@@ -636,8 +636,8 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     await expect(
       CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 3 }), v1)
     ).rejects.toMatchObject({
-      code: 'stale',
-      version: out.version,
+      reason: 'stale-version',
+      facts: { version: out.version },
       message: `Not saved: changed since you read it (now version ${out.version}). Read it again.`,
     });
     expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 2 });
@@ -648,7 +648,7 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     await TemplateApi.saveTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 7 } });
     await expect(
       CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 8 }), version)
-    ).rejects.toMatchObject({ code: 'stale' });
+    ).rejects.toMatchObject({ reason: 'stale-version' });
     expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 7 });
   });
 
@@ -660,14 +660,14 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     );
     expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
     const lost = settled.find((s) => s.status === 'rejected') as PromiseRejectedResult;
-    expect(lost.reason).toMatchObject({ code: 'stale' });
+    expect(lost.reason).toMatchObject({ reason: 'stale-version' });
   });
 
   it('a new path: the absent version creates (YAML); any other is stale', async () => {
     const row = `class: ${LEAF_CLASS}\ndata:\n  hp: 5\n`;
     await expect(
       CmsApi.write('content', '/vtest/fresh', row, 'abcdefabcdef', 'yaml')
-    ).rejects.toMatchObject({ code: 'stale', version: CMS_ABSENT_VERSION });
+    ).rejects.toMatchObject({ reason: 'stale-version', facts: { version: CMS_ABSENT_VERSION } });
     const out = await CmsApi.write('content', '/vtest/fresh', row, CMS_ABSENT_VERSION, 'yaml');
     expect(out.version).toMatch(/^[0-9a-f]{12}$/);
     const stored = store.find((d) => d.path === '/vtest/fresh');
@@ -676,7 +676,7 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     // ...and the absent version is now stale there.
     await expect(
       CmsApi.write('content', '/vtest/fresh', row, CMS_ABSENT_VERSION, 'yaml')
-    ).rejects.toMatchObject({ code: 'stale', version: out.version });
+    ).rejects.toMatchObject({ reason: 'stale-version', facts: { version: out.version } });
   });
 
   it('the JSON form cannot create — it names no class', async () => {
@@ -693,6 +693,73 @@ describe('⭐ CmsApi — versions on the content backend', () => {
       CmsApi.write('content', '/vtest/fresh', `class: ${LEAF_CLASS}\ndata: {}\n`, CMS_ABSENT_VERSION, 'yaml')
     ).rejects.toMatchObject({ code: 'denied' });
     expect(store.find((d) => d.path === '/vtest/fresh')).toBeUndefined();
+  });
+
+  // ---- one compare, in the store (cms D6, W1) ----
+
+  it('⭐ two writers naming one version through DIFFERENT doors (CMS and `edit`) — exactly one lands', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    const settled = await Promise.allSettled([
+      CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 10 }), version),
+      TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 20 } }, version),
+    ]);
+    const landed = settled.filter((s) => s.status === 'fulfilled');
+    expect(landed).toHaveLength(1);
+    const lost = settled.find((s) => s.status === 'rejected') as PromiseRejectedResult;
+    expect(lost.reason).toMatchObject({ reason: 'stale-version' });
+    expect([{ hp: 10 }, { hp: 20 }]).toContainEqual(store.find((d) => d.path === '/vtest/row')?.data);
+  });
+
+  it('a blind `edit` between a read and a versioned write makes the versioned write stale', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    const blind = await TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 7 } });
+    expect(blind).toMatchObject({ ok: true, version: expect.stringMatching(/^[0-9a-f]{12}$/) });
+    await expect(
+      TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 8 } }, version)
+    ).rejects.toMatchObject({ reason: 'stale-version', facts: { version: (blind as { version: string }).version } });
+    expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 7 });
+  });
+
+  it('`mv` both ways at once does not deadlock — both ends are held in sorted order', async () => {
+    store.push({ path: '/vtest/other', class: LEAF_CLASS, data: { hp: 3 }, _id: 'other' });
+    const both = Promise.allSettled([
+      TemplateApi.move('/vtest/row', '/vtest/moved'),
+      TemplateApi.move('/vtest/moved', '/vtest/row'),
+    ]);
+    const timeout = new Promise<'deadlock'>((r) => setTimeout(() => r('deadlock'), 2000));
+    expect(await Promise.race([both.then(() => 'settled'), timeout])).toBe('settled');
+  });
+
+  describe('the one content gate (#350)', () => {
+    it('a row with NO live instance is written by title, through the shell\'s door', async () => {
+      const titled = vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
+      const can = vi.spyOn(AccessApi, 'can');
+      vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
+      expect(await TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 4 } })).toMatchObject({ ok: true });
+      expect(titled).toHaveBeenCalledWith(ACTOR, 'write-template', '/vtest/row');
+      expect(can).not.toHaveBeenCalled();
+    });
+
+    it('a row MANY things are (a kind) is written by title, never one instance\'s answer', async () => {
+      const titled = vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
+      const can = vi.spyOn(AccessApi, 'can');
+      vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([{} as Stuff, {} as Stuff]);
+      expect(await TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 5 } })).toMatchObject({ ok: true });
+      expect(titled).toHaveBeenCalledWith(ACTOR, 'write-template', '/vtest/row');
+      expect(can).not.toHaveBeenCalled();
+    });
+
+    it('a row exactly one thing is answers for that thing; a refusal writes nothing', async () => {
+      const one = { stuffId: 'the-one' } as unknown as Stuff;
+      vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([one]);
+      const can = vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
+      expect(await TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 6 } })).toMatchObject({
+        ok: false,
+        reason: 'access-denied',
+      });
+      expect(can).toHaveBeenCalledWith(ACTOR, 'write', one);
+      expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 1, keywords: ['a', 'b'] });
+    });
   });
 
   // ---- the row form ----
@@ -820,8 +887,8 @@ describe('⭐ CmsApi — versions on the source backend', () => {
     const out = await CmsApi.write('source', at, 'two', v1);
     expect(out.version).not.toBe(v1);
     await expect(CmsApi.write('source', at, 'three', v1)).rejects.toMatchObject({
-      code: 'stale',
-      version: out.version,
+      reason: 'stale-version',
+      facts: { version: out.version },
     });
     expect(await fs.readFile(path.join(tempDir, 'a.txt'), 'utf8')).toBe('two');
   });
@@ -831,7 +898,7 @@ describe('⭐ CmsApi — versions on the source backend', () => {
     const at = `${tempLogical}/a.txt`;
     const { version } = await CmsApi.read('source', at);
     await fs.writeFile(path.join(tempDir, 'a.txt'), 'by hand');
-    await expect(CmsApi.write('source', at, 'mine', version)).rejects.toMatchObject({ code: 'stale' });
+    await expect(CmsApi.write('source', at, 'mine', version)).rejects.toMatchObject({ reason: 'stale-version' });
     expect(await fs.readFile(path.join(tempDir, 'a.txt'), 'utf8')).toBe('by hand');
   });
 
@@ -857,12 +924,35 @@ describe('⭐ CmsApi — versions on the source backend', () => {
     expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
   });
 
+  it('⭐ the CMS and a shell `edit -s` naming one version — exactly one lands', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const at = `${tempLogical}/a.txt`;
+    const { version } = await CmsApi.read('source', at);
+    const settled = await Promise.allSettled([
+      CmsApi.write('source', at, 'left', version),
+      SourceTreeApi.write(path.join(tempDir, 'a.txt'), 'right', version),
+    ]);
+    expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+    expect((settled.find((s) => s.status === 'rejected') as PromiseRejectedResult).reason).toMatchObject({
+      reason: 'stale-version',
+    });
+  });
+
+  it('`mv` both ways at once does not deadlock', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const a = path.join(tempDir, 'a.txt');
+    const b = path.join(tempDir, 'b.txt');
+    const both = Promise.allSettled([SourceTreeApi.mv(a, b), SourceTreeApi.mv(b, a)]);
+    const timeout = new Promise<'deadlock'>((r) => setTimeout(() => r('deadlock'), 2000));
+    expect(await Promise.race([both.then(() => 'settled'), timeout])).toBe('settled');
+  });
+
   it('a new path: the absent version creates; any other is stale', async () => {
     const at = `${tempLogical}/new.txt`;
     expect((await CmsApi.stat('source', at)).version).toBe(CMS_ABSENT_VERSION);
     await expect(CmsApi.write('source', at, 'x', 'abcdefabcdef')).rejects.toMatchObject({
-      code: 'stale',
-      version: CMS_ABSENT_VERSION,
+      reason: 'stale-version',
+      facts: { version: CMS_ABSENT_VERSION },
     });
     const out = await CmsApi.write('source', at, 'x', CMS_ABSENT_VERSION);
     expect(out.version).toBe((await CmsApi.stat('source', at)).version);

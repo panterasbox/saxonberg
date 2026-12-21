@@ -104,16 +104,18 @@ gate's subject, because there is no argument to pass it through — exactly
 the provenance/standing rule (*derive from context, never trust the call
 argument*). A context with no derivable actor → `null` → every gate fails
 closed. **All cross-backend dispatch lives in `CmsLogic`**, never in the
-REST handlers — the write gates are module-private functions mirroring
-`WriteController._gateContentWrite` / `_gateSourceWrite` verbatim. Every
+REST handlers. ⭐ `CmsLogic` keeps no content write gate and no version
+compare of its own (cms W1): a content write goes through
+`TemplateApi.writeTemplate` (the shell's `edit -c` door, the content tree's
+one gate, asked dry first by `TemplateApi.mayWrite`), and each tree's write
+funnel compares the version. Every
 public `CmsLogic` method carries `@CallSecurity(FromModule('/api/cms#CmsApi'))`:
 anything that grabs the singleton and calls it other than through `CmsApi`
 gets `SecurityError`.
 
 The wire types (`Cms*`) live in `@saxonberg/types`. The one
 application-level error, **`CmsError`** (with a `code: 'denied' |
-'not-found' | 'invalid' | 'stale'`, and on `stale` the version now
-stored), is exported from `mud/api/cms.ts` itself — homed
+'not-found' | 'invalid'`), is exported from `mud/api/cms.ts` itself — homed
 with the surface that throws it, no separate `lib/cms/` module. Sandbox
 escapes stay the existing `SourceTreeSandboxError`.
 
@@ -215,10 +217,11 @@ is no author tier (content-packs wave 3; [access.md](./access.md)):
 | Template read / stat | **`canRead(actor, path)`** (module-private; the template backend only) — the actor's own `/home/<key>` subtree, **or** `AccessApi.canAtPath(actor, 'read', path)` (title over the covering extent — a held parcel, or the seat-held platform for the executive's head and staff), **or** a path whose covering zone's `protection` field is `anyone` (the wiki floor) |
 | Template list | the listing is **pruned** to the entries `canRead` admits — a child the actor cannot read is not shown, so a non-holder's tree is `/wiki` and their home, the founder's is `/obj`, `/cmd`, … |
 | Source write | `AccessApi.sourceWriteRefusal(actor, path)` — a code file (`.ts`, `.js`, …): `isWizard` **and** `can('write', resolveSourceFolderZone(path))`; anything else (a pack's content YAML): title only |
-| Content write | live Zone → `canMutateZone(zone)`; else `can('write', liveAtPath)` |
+| Content write | ⭐ the content tree's ONE gate, `TemplateLogic._mayWrite` (#350, cms W1): the row's live instances found **by identity** — exactly one answers for itself (a Zone `canMutateZone`, else `can('write', it)`); none or many (a kind), the covering title (`canAtPath(…, 'write-template', path)`) |
 
 Through an access token, **`AccessApi.agentRefusal(need, path)` runs first**
-in every op: a read needs the path inside the token's extent, a write also
+in every op, and the store's own read funnels ask it again with `read` (cms
+D8, [access-tokens.md](./access-tokens.md)): a read needs the path inside the token's extent, a write also
 needs the tree's write scope (`write:content` · `write:document` ·
 `write:source`). The gates above run after it, unchanged — a token only
 narrows.
@@ -247,20 +250,27 @@ is stored. `new` (`CMS_ABSENT_VERSION`) is the version of a path with
 nothing there.
 
 `write` runs the read gate first (a stale refusal never shows a version to
-someone who cannot read), then compares and writes inside one serial section
-per `backend:path` on `CmsLogic`, so two writers naming one version cannot
-both land. A write by any other door between the read and the write
-(`TemplateApi.saveTemplate`, `DocumentApi.save`, a file written on disk)
-moves the fingerprint, so it is caught too. A stale write throws
-`CmsError('stale')` with the current version → 409, worded *"Not saved:
-changed since you read it (now version 9c41d07e). Read it again."* — the
-same line for the editor, a token, and the MCP.
+someone who cannot read), then hands the version to the tree's own write
+funnel. ⭐ **The compare lives in the store, not the CMS** (cms D6):
+`TemplateLogic`, `DocumentLogic` and `SourceTreeLogic` each take an optional
+`expected` version and run *read current → compare → write* inside one
+`SerialQueue` section keyed by the path — a module-scope queue, so a re-found
+logic singleton keeps it (#340) and the file reads as restart to a live
+apply. Two writers naming one version cannot both land, **whichever door
+each came through** (the CMS, the MCP, `edit` with its payload `version`, a
+script save). A write by a door that names none waits its turn and lands
+(cms D7: `cp`, `mv`, `mkdir`, a blind `edit`), and moves the fingerprint, so a
+versioned writer after it is caught; `mv` and `cp` hold both ends in sorted
+order. The Studio's create names `new`. The version is the stored thing's own
+(`Template.getVersion`, `StoredDocument.getVersion`, a `ContentVersion` over
+a file's bytes). A stale write is refused `stale-version` (the reason row
+`reasons/cms/stale-version.yaml`) with the current version → 409, worded
+*"Not saved: changed since you read it (now version 9c41d07e). Read it
+again."* — the same line for the editor, a token, the MCP and `edit`.
 
-The editor keeps the read's version, sends it, adopts the result's, and shows
-the stale refusal inline. It has no reload button: reopen the file.
-
-⚠ Only `CmsApi.write` is versioned. The Studio's saves and the in-game
-`write`, `cp` and `edit` stay last-write-wins.
+The editor keeps the read's version, sends it, adopts the result's (the
+funnel's answer, never a second read), and shows the stale refusal inline.
+It has no reload button: reopen the file.
 
 ### The YAML row form
 

@@ -67,10 +67,15 @@ describe('AccessToken', () => {
     expect(token({ extent: null }).extentWords()).toBe('everywhere');
   });
 
-  it('marks an act with its name and grant, never its id — frozen', () => {
+  it('marks an act with its name, grant and id — never the secret — frozen (cms D22)', () => {
     const mark = token().toMark();
-    expect(mark).toMatchObject({ token: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/test/lot-7' });
-    expect(Object.keys(mark)).not.toContain('id');
+    expect(mark).toMatchObject({
+      id: 'a'.repeat(64),
+      token: 'laptop',
+      scopes: ['read', 'write:content', 'run'],
+      extent: '/test/lot-7',
+    });
+    expect(Object.keys(mark).sort()).toEqual(['allows', 'bounded', 'covers', 'extent', 'id', 'refusal', 'scopes', 'token']);
     expect(Object.isFrozen(mark)).toBe(true);
     expect(Object.isFrozen(mark.scopes)).toBe(true);
   });
