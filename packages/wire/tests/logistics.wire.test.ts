@@ -21,7 +21,7 @@
  *
  * ⚠ **A fresh actor per run, deliberately.** The `ship` checkpoint hands
  * over goods, and the only goods this character owns without a shopping
- * trip are the aether implant it is BORN with — which char-gen mints
+ * trip are the phone it is BORN with — which char-gen mints
  * again for the next one. So the file is repeatable in the sense that
  * matters (it consumes only what the world regenerates) at the price of
  * one linkdead avatar per run. That litter is real and is reported in
@@ -68,10 +68,19 @@ async function go(dir: string): Promise<string> {
   return whereAmI();
 }
 
-/** What is standing here, by name — the structural `look`. */
-async function peerNames(): Promise<string[]> {
-  const rows = await p.query('~peers', { fields: ['displayName'] });
-  return rows.map((r) => String((r as { displayName?: string }).displayName ?? ''));
+/**
+ * Which of `words` something standing here answers to — the structural `look`.
+ *
+ * ⚠ (#300) Never by the light: a perceived name is *something* in a dim
+ * room at the wrong hour, and every sight field goes with it. What a thing
+ * answers to is the resolver's, the same for every viewer at every hour.
+ */
+async function standsHere(...words: string[]): Promise<string[]> {
+  const found: string[] = [];
+  for (const w of words) {
+    if ((await p.query(`~here:i:[keyword.${w}]`).catch(() => [])).length > 0) found.push(w);
+  }
+  return found;
 }
 
 beforeAll(async () => {
@@ -142,10 +151,9 @@ suite('the depot at Wharfside', () => {
      * STRUCTURALLY, because the prose version of it is not
      * clock-independent (below) and a suite must not be.
      */
-    const peers = await peerNames();
-    expect(peers.join(' | ')).toMatch(/rate board/i);
-    expect(peers.join(' | ')).toMatch(/counter|shed/i);
-    expect(peers.join(' | ')).toMatch(/warehouseman|dispatcher/i);
+    expect(await standsHere('tariff'), 'the rate board').toEqual(['tariff']);
+    expect((await standsHere('counter', 'shed')).length, 'a counter').toBeGreaterThan(0);
+    expect((await standsHere('warehouseman', 'dispatcher')).length, 'staff').toBeGreaterThan(0);
   });
 
   it('the tariff is refused for LIGHT, never for permission', async () => {
@@ -189,14 +197,15 @@ suite('the depot at Wharfside', () => {
      * `unknown-destination` and gets `no-goods`, loudly.
      *
      * The fix is to ship something the character actually has. Every
-     * avatar is born carrying an aether implant, so that is the parcel.
+     * avatar is born carrying a phone (#300: no starting implant since the
+     * aether-devices build), so that is the parcel.
      */
-    const nowhere = await p.cmd('ship implant to Narnia-on-Sea --worth 12');
+    const nowhere = await p.cmd('ship phone to Narnia-on-Sea --worth 12');
     expectNote(nowhere, 'controller-rejected', {
       reason: 'unknown-destination',
     });
 
-    const shipped = await p.cmd('ship implant to Rejection --worth 12');
+    const shipped = await p.cmd('ship phone to Rejection --worth 12');
     expectOk(shipped);
     // ⭐ A remote place NAMED, not spelled as a template path — which is
     // what `resolvePlace` could not do for this verb's whole life, so
@@ -271,7 +280,7 @@ suite('the goods yards', () => {
   it('a producer floor is no longer an exitless island', async () => {
     expect(await go('northeast')).toMatch(/floor|still|rack|mill|shop/i);
     // The works board is furniture: structural presence, not its text.
-    expect((await peerNames()).join(' | ')).toMatch(/works board/i);
+    expect(await standsHere('works-board'), 'the works board').toEqual(['works-board']);
   }, 60_000);
 
   it('the board is readable; what is ON it is a player’s business', async () => {
