@@ -60,8 +60,12 @@ export type SewDone = { kind: 'garment'; garment: Stuff; pattern: string } | { k
 export type SewPlan = ActPlan<{ pieces: Stuff }, SewDone, SewRefusal>;
 
 const CutPiecesBase = WearableMixin(
-  SlottableMixin(
-    StackableMixin(CraftedMixin(ConstructedMixin(Good))),
+  StackableMixin(
+    SlottableMixin(
+      CraftedMixin(
+        ConstructedMixin(Good),
+      ),
+    ),
   ),
 );
 
