@@ -19,8 +19,8 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 | 4 | keys (#247, the guest id) | ✅ done (with wave 2, 26 min) |
 | 5 | performance (#357 #326 jumps #180/#329 #297 + #211's profile) | ✅ done (2 h 20) |
 | 6 | the soak pool | ✅ done (2 h 45) |
-| 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) + NPC hypothermia + house-card TypeError + cast-home double | running |
-| 8 | tooling and gates | — |
+| 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) + NPC hypothermia + house-card TypeError + cast-home double | ✅ done (2 h 50) |
+| 8 | tooling and gates | running |
 
 ## Decisions
 
@@ -34,6 +34,10 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 - ⚑ **For the owner (design):** breath ticks during a jump run about 10,000 a day per body. Coarser ticks for an unwatched body would cut the rest of the cost, but they move when cues and deaths land. Also: a hewer in the Rejection mine suffocates and recovers over and over; is that intended?
 - **#296:** a soak jump is "lived". The harness tops up any reserve below 10 % (food and water only), fails a jump that kills a body by name, and logs every death (lens 1). In a bar, `look bar` is the counter (lens 3a). A way into the water answers to its phrase, not the bare word (BerthExit pattern). A place seen across a way answers to its name only (tracts D30). A refused opening advance stays owed.
 - ⚑ **For the owner:** Dave's Bar's 170 advance is spent within seconds, on about 154 of supply bounties and 15 of wages, leaving the house about 1. So eternal-city step 7 (buy for the house) is refused. Should the advance be bigger, or should the drive change?
+- **NPC cold:** every person wears a wool jumper. Lens 3a: a person in a 5 °C room wears one. It is a grain default; a row can `remove:` it. A hand's seat stations count as its entitled places, as cast-in-winter D11 always said.
+- **#359:** a prompt is answerable from any of the person's own sockets.
+- **#301:** a body moves by teleport; `TeleportOptions` gained `way`/`by` for the cause's words.
+- ⚑ **For the owner (wave 7):** no launch-world person can find anything to eat. The staff pizza (ruled in the bar-cast slate) is unbuilt, so the lounge cast starves in about 3–5 game days, even on a real-time box. The lounge and launch interiors have no heating, at 4–8 °C. A jumper is never taken off in summer. And a clock jump runs no brain (behavior.md, D15 deferred), so a jumped world's NPCs don't fend.
 - **#313 follow-up:** the hand is taken through the singleton door alone, because `lint:get-or-create` refuses a resident pre-check in front of it.
 
 ## Per-issue outcomes
@@ -118,3 +122,21 @@ Not estimated yet — waves 1–2 set the rate.
   - #288, a design question
 - ⚑ **Found by the death log:** NPCs die of hypothermia within 2–7 game days in plain jumped worlds: Dave, Pemby, Odell, Berta and the Rejection staff. Wave 7 takes it.
 - **Checks:** test:near 8530 passed; one wake-matrix timing flake (#351 class) passes in isolation.
+
+**Wave 7** (about 2 h 50, ten probe worlds; logs in the scratchpad's `w7/`):
+- **Fixed:**
+  - NPC cold: jumper on every person (c0880211e8); seat stations as places a hand may use (9bbcb00639)
+  - house card dealt only to a standing body; the cause was a hand dying mid-await (24f64e9f04)
+  - #301 (0c31f16b96, 765deebac3); the ratchet lint is deferred
+  - #322 (325380c7d2)
+  - #348 parts 1–2 (6440b718d3); part 3 was already fixed; part 4 not reproduced
+  - #347 (53df3d91ce)
+  - #349 (ecbac3b773)
+  - #359 (92e34b2040)
+  - #354 (bd223a8aa8)
+  - economic-bootstrap step 3: test only, it stages an appropriation (db41794522). The step still cascades from step 2's #343 cold farm hand.
+- **Not a bug:**
+  - The cast-home double: no shipping row can make one.
+  - river-d 25–31: the soak file's naming step falls back to "a human" and appoints the founder. The read is right, pinned by 8f919b5c4b. Handed to the soak lane.
+- **Blocked:** #319 needs a history of roll membership and standing, which no store keeps (new substrate; B1).
+- **Checks:** test:near 9370 passed (3 moderation tests fixed); test-fixtures 294/294; gates green.
