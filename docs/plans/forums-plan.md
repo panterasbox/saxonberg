@@ -471,6 +471,14 @@ on every row; nothing queries rows for it today.
   tavern-talk."* — Home is what you chose. ⭐ A fourth board group **"Shared with you"** · a **Remove** button (holder or
   Constabulary) that asks for the reason and sends `forum remove <id> <reason>` · feed rows show the board's name, not
   its path. → W9.
+- **After W8/W9 (owner, 2026-12-22)** — ⭐ embeds are typed **`{{kind:target}}` on a line of their own**
+  (`{{law:votes-act/4.2}}` · `{{help:chat}}` · `{{poll:<path>}}`), in posts and releases; `[[…]]` stays a link; resolved
+  per reader, *"not available to you"* when the reader cannot read it. ⭐ A poll embed shows the tally to everyone and
+  vote buttons (sending `poll vote …`) to an eligible reader; quote/law/help embeds are read-only. ⭐ Bills: provision
+  lines stamp `[[…]]` links and `@mentions` only — no headings or formatting, so the line diff stays honest (drive 24's
+  acceptance read that way). ⭐ No press editor this build. ⭐ Provisional Chat words: *"No channels yet."* · *"Pick a
+  channel."* · *"No one here."* · no pins → the strip hidden · DM placeholder *"Message Remy"* · mention badge *"@2"*; DM
+  unread lasts the session (no account read mark). → W9b.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
