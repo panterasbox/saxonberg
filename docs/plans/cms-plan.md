@@ -1372,7 +1372,7 @@ id built from pieces. Commit: `build(cms W5): one reading card — the wiki and 
 - `client-card list` prints ids, never labels (it never has; `CardDefinition.label`'s doc claims otherwise — the sweep
   fixes the doc). The label *the wiki* is in the catalogue; the plan's acceptance line overreached, no surface change.
 
-### W6 — the public page
+### W6 — the public page ✅
 
 Implements D17. Files: `K/api/mml/html.ts` (+ exhaustive tag test), `K/api/mml.ts`, `K/api/wiki.ts`,
 `WikiRegistry.ts`, `S/backend/WikiPublicRoutes.ts`, `S/services/Server.ts` (mount before static).
@@ -1384,7 +1384,7 @@ absent from the bytes (assert on the response string, never a tree — render.ts
 plants no actor (a test asserts `getActingAuthor()` is null inside the render).
 Commit: `build(cms W6): the public wiki page — level 0, link previews, no account`.
 
-### W7 — the site
+### W7 — the site ✅
 
 Files: `packages/server/typedoc.json` (`navigation.includeFolders`, the folder-first grouping TypeDoc 0.28 ships;
 `customCss`; `plugin`), `packages/server/scripts/typedoc-site.{mjs,css}`, `.gitlab-ci.yml` (`pages` passes the two
@@ -1400,7 +1400,7 @@ page carries the wiki link; every `sitePages` value names a file that exists in 
 it — this is drive step 13's *"points at an existing site page"*). Commit: `build(cms W7): the API site — grouped by
 subsystem, the client's look, linked to the wiki`.
 
-### W8 — mixin order (last, alone)
+### W8 — mixin order (last, alone) ✅
 
 Implements D18, D19. Independently landable: it touches no file W1–W7 touch except class files' `extends` clauses,
 and it can be split to its own MR if the owner prefers (the branch point is W7's commit).
@@ -1432,6 +1432,48 @@ and it can be split to its own MR if the owner prefers (the branch point is W7's
 
 Acceptance: `lint:mixin-order` at 0 with every divergence marked and reasoned; resolution diff empty outside the
 six pairs; drive step 19. Commit series `build(cms W8a…e): one mixin order`.
+
+
+#### W6 + W7 — done (2026-12-22) `1218a0369f` · `65dd3717da`
+
+- W6: `Mml.toHtml` (`api/mml/html.ts`, `HTML_TAGS` covers every `KNOWN_TAGS` entry; only a checked `href` and heading
+  anchor survive; headings down one level; `/wiki/` paths and `https:` links only). `WikiApi.publicPage`
+  (`NetworkBoundary`) → `WikiRegistry.publicPageAt` (throws if anyone is acting; mixin rung, so a stub answers;
+  `mudcmd:wiki` → `/wiki/<ns>/<slug>`, `mudcmd:help <id>` → its reference-site page when one exists; drops an opening
+  `h1` repeating the title; guest line worded by the `wiki-guest` row). `S/backend/WikiPublicRoutes.ts` mounted after
+  `FrontRoutes`, before static; cache 60 s, single flight, 256 paths, 404s cached, frame per request
+  (`og:url` from the host), `Cache-Control: public, max-age=60`.
+- W7: `navigation.includeFolders`, `compactFolders: false` (120 `mud/lib/<subsystem>` folders); `typedoc-site.mjs`
+  adds *"About <X> on the wiki ↗"* to each `*Mixin` page and a sidebar with **Kernel** and each pack id linking its
+  part; `typedoc-site.css` (Marble/Ink, the four faces); `model/site.json` from `build-reference.ts`;
+  `scripts/check-site-pages.ts` (`docs:check`). `pages` stays manual, passes both URLs, runs `docs:check`, copies the
+  fonts. Measured split build: 28:05 (kernel 890 s; packs 157–267 s). 4,405 site pages, every one a file.
+- **Owner (2026-12-22): OK as built** — the public frame (Saxonberg header, footer, same frame for the 404), the site's
+  Kernel/pack sidebar, and an empty public article for a page whose default spoiler level is above 0.
+- `lint:template-scans`: the composers-index scan's allowlist entry moved to `WikiRegistry.ts`; `build-reference.ts`
+  added as a non-row reader.
+
+#### W8 — done (2026-12-22) `f66a8cf3f8`…`708848bac3` (43 commits)
+
+- Pre: `HelpControllerBase`'s two opens folded into one `openReadingCard` (card-birth-path green). *0 authorable fields*
+  is not a regression — no source carries `@authorable` since the Studio moved to `fieldMeta` (W2c, 3702ac73c5);
+  `projectAuthorableFields`/`authorable-fields.json` are dead and studio.md § Field-schema is stale (the sweep). *34 mixin
+  summaries* is expected (30 of 344 kernel factories + 4 of 30 pack factories carry TSDoc on the factory).
+- `lint:mixin-order` (`--list`, `--record`, `--diff`, `--fix`); census **226 → 0**, ceiling 0. **113 pairs** share a member
+  inside a stack, not six — all declared on 102 markers (D18.3; Risk 3); D18's six carry the table's reasons verbatim;
+  the rest carry mechanical reasons. Pairs beyond the six take the majority direction across stack + chain. Statics
+  unioned per layer are not pairs. A construction-time scan (a layer's constructor reading another's member) finds 0.
+  Resolution diff vs the W8b baseline: 19 changes, all in declared pairs, 0 undeclared. W8b pins destruct and
+  capture/restore of Container+Slotted and Durable+Container holders in both orders (drive step 19's substance).
+- **62 divergence markers**: 25 *a subclass cannot reorder its base*; 34 *keeps the order its look reads in*
+  (`markupAugmenters` has no single direction — its implied directions cycle across 24 mixins — so a reorder that would
+  change a look's line order is refused and marked); **CreatureBase held** (its canonical order would change three
+  `cleanupOnDestruct` walks for every body, the Soilable/Thermal rebase, and a body's look-line order — the MR says so);
+  MouldBase (a declared cycle broken by Assembled outside Mould); PlaceBase (Adornable composes Slotted inside itself).
+- Open for the owner, not decided: **one order for description lines** (the 34) — a product decision, and
+  `senseStripAugmenter` is a filter, so line order may decide what is stripped → mixin-order-slate.
+- Docs that say Persistable is composed outermost (location, persistence, forestry, residency, pets) are now false for
+  stacks where it shares no member — the sweep fixes them.
 
 ### After W8 — the exit
 
