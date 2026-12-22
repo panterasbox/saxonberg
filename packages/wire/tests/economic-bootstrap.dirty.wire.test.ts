@@ -501,12 +501,13 @@ describe('9. a borrower stops trading', () => {
     expectOk(await wizard.cmd('goto /world/terminus/city/market/square'));
     expect(await wizard.prose(`look "${stem}"`)).toMatch(/crate of oranges/);
     // The horizon collapsed to now; the next read of the book reveals it.
-    expectOk(await founder.cmd('config reserve.defaultHorizonGameDays 0'));
+    // (A law-set dial — Treasury & Credit Act S.6 — so the test seam, not `config`.)
+    expectOk(await founder.cmd('testharness setting reserve.defaultHorizonGameDays 0'));
     await a.prose('house book');
     expect(await until(async () => !/crate of oranges/.test(await wizard.prose(`look "${stem}"`)), 30_000)).toBe(true);
     // The horizon back FIRST: the dashboard's read reconciles every open
     // loan, and at zero it would default the general store's too.
-    expectOk(await founder.cmd('config reserve.defaultHorizonGameDays 30'));
+    expectOk(await founder.cmd('testharness setting reserve.defaultHorizonGameDays 30'));
     // The officer's dashboard: the rate is no longer zero.
     const board = await founder.prose('reserve');
     expect(board).toMatch(/default rate on window paper: (?!zero)/);

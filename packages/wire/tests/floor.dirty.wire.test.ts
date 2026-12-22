@@ -370,7 +370,9 @@ suite('the floor — the blocking drive', () => {
     // merge waits on the clock): the Prime Minister shortens the floor's
     // windows with `config` — they are settings, theirs until the Rules of
     // the Floor are law — so an hour of game time stands for each.
-    for (const [key, value] of SHORT) expectOk(await p.cmd(`config ${key} ${value}`));
+    // Law-set dials (Standing Act S.4, the legislature's windows): `config`
+    // refuses them as set by law, so the drive stages them with the test seam.
+    for (const [key, value] of SHORT) expectOk(await p.cmd(`testharness setting ${key} ${value}`));
     const one = await fileAndSecond('Consumer standing from tips', 'A tip is consumer standing.');
     carried = one.n;
     const two = await fileAndSecond('Labor standing from shifts', 'A shift is labor standing.');
