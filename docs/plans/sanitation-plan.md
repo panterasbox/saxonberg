@@ -839,6 +839,50 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   with soap in reach adds ", with soap" to the shipped line*, requirements § the surface and § the commons) wins over the
   transcript's paraphrased example: the shipped bare-wash line gains *, with soap*, its words otherwise unchanged. Soap in
   reach for a bare `wash` lands with W8's soap dishes. Flagged for the owner at the MR as a wording the owner has not seen.
+- **D57 — `showOut`, not `vacate` (build W4).** Every vessel already answers `vacate(slot, candidate)` (`Slotted`,
+  a seat's), so one object cannot carry the plan's `Vacating.vacate`. The protocol keeps its name (`VacatingMixin`,
+  `MixinApi.isVacating`, `Mixins.Vacating`); its one method is `showOut(occupant)` — the TPA booth's own word for the
+  same act, now the kernel's. `Avatar.onLinkdead` asks it before the `parked` return, on both the drop and the
+  sign-out paths; a guest is destroyed first and never asks.
+- **D58 — the latch (build W4).** `Stall` = `LockableMixin(Booth)`: `opensFor(mover)` is true only for whoever is in
+  the stall (the bolt is on the inside face), `isLocked()` is the bolt AND an occupant (an empty stall never reads
+  locked — after a restart, after the gate took a body out), and the last agent out draws it in
+  `onContainableRemoved` — by the way or by the gate alike — and reads the row's `unlatchedWords` (*You unlock the
+  stall and step out.*). `out` from an unlatched stall says nothing to the mover (the Move doctrine; the transcript
+  gives no line). ⚠ For the owner: `lock stall` from OUTSIDE answers the shipped *You have no key that fits the
+  stall.* — no new line was invented; the transcript has none for it.
+- **D59 — the occupant's line is the row's (build W4).** `Booth.enteredWords` (said in `onEntered`, before the
+  arrival look) carries *You step into the stall and close the door.*; the TPA booth states none (W9: the rider
+  reads no line saying they moved). The restroom's lines are the stall kind row's `doorWords` (*X steps into a
+  stall.* / *X steps out of a stall.*).
+- **D60 — the flush is overheard (build W4).** In a stall the room's peers are the stall's own occupants, so
+  `relief-peer-toilet` reaches nobody; `ExcretionDone.enclosure` names the stall the toilet stands in, and
+  `RelieveController` hands `Booth.overheard(line)` the new row `relief-peer-flush` (*The toilet flushes.*) — a scene
+  from the booth to its place, the `chime()` shape. Never the use, never the output.
+- **D61 — *occupied* is a row the class names (build W4).** `Booth.occupiedReason` (authorable, the class's default
+  per subclass): the TPA booth's G1 literal moved word for word to `/system/tpa/reasons/booth-occupied`, the stall's
+  is `/generic-objects/reasons/occupied-stall`. `canEnter` returns the `EntryVeto` refusal and the crossing words it.
+  A `Booth` row naming none throws at the second entry (an authoring error, never a silent admit). `use-stall` is
+  the platform row `relief-use-stall`, chosen when the place holds a `Booth` with a `Toilet` in it.
+- **D62 — a drop in a TPA booth is a show-out (build W4).** `TpaBooth.showOut` overrides the kernel's to keep its
+  arrival waits and `shownOutWords`, so a dropped occupant leaves in the booth's show-out words (*The console in the
+  TPA booth chimes twice, and X steps out.*) — the TPA booth's existing line for a show-out, now also said on a drop.
+- **D63 — `out` is a default alias (build W4).** The transcript's bare `> out` answered *I don't understand 'out'*: a
+  vessel's way out is synthesized, never in its exit map, and `out` was no alias. `MobileMixin.defaultAliases` gains
+  `out` → `go out` beside the twenty cardinals (removable, as they are) — it serves the stall, the booth, a coach and
+  W5's drop-in room alike.
+- **D64 — the stall's shape (build W4).** `Stall` composes `PropsMixin` itself: no vessel composes a props half (the
+  TPA booth rows' `props:` lines are inert, as they were before this build — untouched, recorded), and a stall is born
+  with its toilet. The row states **no `interiorVolume`**: partitions short of the ceiling are no cabin, so the stall
+  shares the restroom's air and light (with a volume, the world check found it pitch dark and cold inside); the cost
+  is that the occupant's arrival look reads the restroom's description. `register: definite` makes the shipped lock
+  line *You lock the stall.* (the transcript's) rather than *You lock a stall.* The paper holder left the stall's
+  `props:` (a bare `props` entry encloses, and a `Fitting` is no container): W8 places holders and their rolls.
+- **D65 — `lint:reachability` arm R is red on this branch, 6 rows (build W4).** At W3's tip it was 5 (W1/W2's rows:
+  prunes, toilet paper, chamber pot, cup, paper holder — commits `28d93eba9e`, `27b8693dd7`); W4 adds the stall. Each
+  is reached by W8's restroom/shop rows (and Pilot's prunes by W9). Not fixed by inventing placements here; W8 must
+  close all six. ⚠ Also: with several stalls `go stall` binds MQL's first match, which may be the occupied one — the
+  sheet's *into a free stall* has no free-stall preference in the shipped grammar. W8 (three stalls) decides.
 
 ## ⭐⭐ Host placement
 
@@ -943,7 +987,14 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   the soap dishes (D54). W2's *hands don't show on `look me`* did not reproduce: after `relieve` at a toilet with no
   paper, `look me` reads *Your hands are soiled, fouled.* (the world below); a bare `wash` without soap leaves a feces
   film (*not clean yet*), which is drive step 9's soap, W8's.
-- **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
+- ✅ **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
+  **Done** — D57–D65. Kernel `Booth` (`/platform/thing/Booth`, `Vacating(Fixture(Sealable(ExitableVessel)))`) +
+  the `Vacating` protocol; `TpaBooth` = `Singleton(Booth)` (behavior unchanged — its suite and a world ride: in, *Someone
+  is in the booth.*, out, a drop shown out); `Stall` = `Props(Lockable(Booth))` + the `stall` row; `use-stall` and the
+  overheard flush wired in `excretionPlanFor`/`RelieveController`. Surprises: `vacate` was already `Slotted`'s
+  (`showOut`, D57); bare `out` was never a verb (D63); a vessel's `props:` was inert and a volumed stall pitch dark
+  (D64). World (reset DB, `WIRE_PORT=2019`, a temporary probe, deleted): every stall line of the transcript word for
+  word, *The toilet flushes.* heard outside and *uses the toilet* not, a dropped latched occupant walked out.
 - **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
   shop and public convenience.
 - **W6 — the commons, the norms, the beats.** N12, D16-D20: `leftBy` and its census of `by`-passing callers; the
@@ -1180,3 +1231,14 @@ not clean yet.*; a second staged bladder → *You use the toilet, and flush. You
 ⚠ Unread: the second session's peer lines (the office was pitch dark at that hour; the probe's listen saw nothing) —
 W10's drive reads them in a lit room. ⚠ A Seznick House bathroom cannot be a `startLocation` (a room joins a unit
 copy, never the row). World stopped by the harness; nothing left on 2019.
+
+**W4 world (2026-12-21, reset DB before each boot, `WIRE_PORT=2019`, a temporary probe file, deleted; six boots, ~3 min
+each, the last green):** the founder cloned `/stuff/thing/fixture/stall` into the Terminus Registry office (it came with
+its toilet). Mara, a staged bladder: `relieve` → *Use a stall.*; `go stall` → *You step into the stall and close the
+door.* (Dana: *… steps into a stall.*); `lock stall` → *You lock the stall.*; Dana `go stall` → *That stall is
+occupied.*; `relieve` → *You use the toilet, and flush. Your urine is dark.* / *That's better.* (Dana: *The toilet
+flushes.* only); `out` → *You unlock the stall and step out.* (Dana: *… steps out of a stall.*). Dana in, latched, her
+connection dropped → Mara reads *… steps out of a stall.* and walks in. TPA: a rider `go booth` at the eternal-city
+corner, `tpa register`, `teleport lounge`, `teleport "market street"` → inside the booth; a second player `go booth` →
+*Someone is in the booth.*; `out` → the street reads *The console in the TPA booth chimes, and … steps out.*; the
+second in, dropped → *The console in the TPA booth chimes twice, and … steps out.* Nothing listens on 2019 after.
