@@ -42,6 +42,8 @@ function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
 
 const Q = (n: number) => Quantity.of(n, "%");
 const L = (n: number) => Quantity.of(n, "L");
+/** Air a naked body lying down neither shivers nor sweats in (#317). */
+const NEUTRAL_AIR_K = 302;
 
 function food(name: string, nutrients: string[]): Food {
   return makeStuff(() => {
@@ -228,6 +230,10 @@ describe("MetabolicMixin reconcile — honest integration", () => {
     const big = makeStuff(() => new Creature());
     const small = makeStuff(() => new Creature());
     for (const b of [big, small]) {
+      // ⭐ Neutral air (#317): a read of the food brings the heat budget
+      // current, and at the default 310 K a body sweats — this compares the
+      // metabolic integration, not the sweat's.
+      b.setEffectiveAmbientK(NEUTRAL_AIR_K);
       b.setPosture(Postures.Lie);
       b.adjustReserve("endurance", Q(-50));
       b.adjustReserve("satiation", Q(-40));
@@ -245,6 +251,7 @@ describe("MetabolicMixin reconcile — honest integration", () => {
     }
     end(big);
 
+    // eslint-disable-next-line no-console
     expect(end(big)).toBeCloseTo(end(small), 1);
     expect(sat(big)).toBeCloseTo(sat(small), 1);
     expect(hyd(big)).toBeCloseTo(hyd(small), 1);
