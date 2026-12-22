@@ -176,8 +176,14 @@ suite('stage D — a ship on the river', () => {
       await gov.drainProse();
       expectOk(await master.cmd('introduce'));
       const met = squash(await gov.listen(4_000));
-      const name = met.match(/introduces themselves as ([^.]+)\./)?.[1]?.trim() ?? self;
-      expectOk(await gov.cmd(`house appoint "${name}" to master at /world/terminus/ships/ostrander/idea/outfit`));
+      // The line follows the body's pronouns ("herself", "himself",
+      // "themselves"): matching only "themselves" fell back to the stranger
+      // form, and `house appoint "a human"` resolved to the founder himself.
+      const name = met.match(/introduces (?:\w+self|themselves) as ([^.]+)\./)?.[1]?.trim() ?? self;
+      expect(name, `the founder never heard the introduction: ${met}`).not.toMatch(/^an? /);
+      const appointed = await gov.cmd(`house appoint "${name}" to master at /world/terminus/ships/ostrander/idea/outfit`);
+      expectOk(appointed);
+      expect(squash(await appointed.said()), 'the founder appointed himself').not.toMatch(/founder is now/i);
     } finally {
       gov.close();
     }
