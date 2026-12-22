@@ -444,6 +444,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     await toDay(SOW_DAY);
     await goTo(STORE);
     await doing(p, 'buy sickle');
+    // Two hands: the sickle rides in a pocket until harvest, so the sacks,
+    // the can and the pail each find a free hand.
+    await doing(p, 'put sickle in "left pocket"');
     // Two sacks: the home field's seed drill (field population D22) lays
     // the crop on half the seed, so 50 kg sows about two-thirds of the
     // hectare — the gate end, the far side, and a strip of the middle.
@@ -513,7 +516,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     expect(tied).toMatch(/tie your label to a stem of wheat at the gate end\s*: trial/i);
     await goTo(HOME_FIELD);
     const field = await read(p, 'look');
-    expect(field, field).toMatch(/You also see:[^]*\btrial\b/i);
+    // A labeled (named) plant is listed with the living things, on the
+    // `Here:` row — not with the objects under `You also see:`.
+    expect(field, field).toMatch(/(?:Here|You also see):[^\n]*\btrial\b/i);
     const trial = await freshRead(handle, HOME_FIELD, 'look trial');
     // Stage and condition like a pot plant (the unbanded read).
     expect(trial).toMatch(/It is thriving\.|It looks healthy\.|It looks stressed\.|It is failing\./);
@@ -794,6 +799,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
         await advance(10 * DAY);
       }
       await onShift();
+      // The sickle has ridden in a pocket since 6a: into a hand to cut.
+      await act(p, 'ready sickle');
       for (let i = 0; i < 40 && (await p.query('me:i:wheat')).length === 0; i++) {
         await daylight();
         await drink();
