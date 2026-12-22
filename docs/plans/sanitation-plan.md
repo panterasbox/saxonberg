@@ -711,9 +711,9 @@ No guard re-narrows a host: `producesWaste()` is the species capability read, th
   generic-objects' classes under `/generic-objects/…` with rows in the commons; arcana's `Reclaimer` at
   `/system/arcana/thing/Reclaimer`; dirt rows in `C/platform/content/dirt/`; bulk rows in base-library; tropes in
   `/morality`; the recipe in trade-plumbing; lounge rows under `/world/lounge`.
-- ⚠ `S/lib/upkeep/` is a **new subsystem folder** for one record class. CLAUDE.md asks that a new folder be
-  proposed: it is proposed here (the pattern-1 record has no home in `cleanliness`, `employment` or `narrative`).
-  No new module category.
+- ✅ `S/lib/upkeep/` — a **new subsystem folder** for the pattern-1 record (no home in `cleanliness`, `employment` or
+  `narrative`), and the **new collection `upkeep_events`**: both **approved by the owner, 2026-12-21** (*"yes approve
+  both"*). No new module category.
 - Module scope declares; no free helper; no new `eslint-disable`. Packs import the kernel by specifier only;
   generic-objects imports neither water nor arcana; nothing imports `morality-commons` (`lint:tropes`).
 - Verbs on objects: `body.excrete`, `toilet.flush`, `sink.takeWaste`, `location.amenityAnswer`, `booth.vacate`.
