@@ -1,0 +1,5 @@
+# `react <expression> --post <entry> --remove` done (forums, owner after W4).
+facts:
+  emote: text
+  entry: text
+says: "You take back your {{ emote }} on #{{ entry }}."

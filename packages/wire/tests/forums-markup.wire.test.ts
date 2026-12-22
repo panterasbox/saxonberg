@@ -19,7 +19,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, expectOk, expectRefused, plain, PLAZA } from '../src/harness';
+import { Session, declareFile, uniqueHandle, expectOk, expectRefused, plain, PLAZA, HALL } from '../src/harness';
 import type { CapturedFrame, CommandResult } from '../src/harness';
 
 declareFile({
@@ -281,7 +281,7 @@ suite('W3 — mentions notify: the inbox, the digest, the toast (drives 10–13)
     expectOk(await ava.cmd(`forum on ${board}`));
     expectOk(await ava.cmd(`title readers /home/${ava.playerId}/${board} public`));
     const posted = await run(ava, `forum post ${board} --title "Weekly sittings?" should we w3post`);
-    const thread = /#([0-9a-f]{24})/.exec(posted.text)?.[1] ?? '';
+    const thread = /#([0-9a-f]{4,24})…/.exec(posted.text)?.[1] ?? '';
     expect(thread, posted.text).not.toBe('');
     ava.clearCaptures();
     const reply = await run(bo, `forum reply ${thread} yes w3reply`);
@@ -386,9 +386,9 @@ async function forumRecords(
   return snap?.records ?? [];
 }
 
-/** The entry id a `forum post` / `forum reply` answer names. */
+/** The short entry id a `forum post` / `forum reply` answer names (`#6b29…` — after W4). */
 function entryIn(text: string): string {
-  const id = /#([0-9a-f]{24})/.exec(text)?.[1] ?? '';
+  const id = /#([0-9a-f]{4,24})…/.exec(text)?.[1] ?? '';
   expect(id, text).not.toBe('');
   return id;
 }
@@ -398,6 +398,8 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
   const board = `tavern${tag}`;
   const other = `cellar${tag}`;
   let thread = '';
+  /** The thread's full id — what a subscription scope names (the client always holds full ids). */
+  let threadFull = '';
   let reply = '';
 
   it('3 · anyone starts a board under /forum; they hold it, public, forum and chat lit', async () => {
@@ -441,10 +443,12 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
 
     const posted = await run(ava, `forum post ${board} "Should the bar open Sundays?" --flair proposal`);
     expect(posted.text, posted.text).toMatch(
-      /Posted thread 'Should the bar open Sundays\?' \(#[0-9a-f]{24}\) \[proposal\]\./,
+      /Posted thread 'Should the bar open Sundays\?' \(#[0-9a-f]{4,24}…\) \[proposal\]\./,
     );
     thread = entryIn(posted.text);
     const row = (await forumRecords(bo, { kind: 'board', id: `/forum/${board}` }))[0] ?? {};
+    threadFull = String(row.id ?? '');
+    expect(threadFull.startsWith(thread), `${threadFull} / ${thread}`).toBe(true);
     expect(row.flair, JSON.stringify(row)).toBe('proposal');
     expect(row.title).toBe('Should the bar open Sundays?');
     expect(row.snippet).toBe('Should the bar open Sundays?');
@@ -462,7 +466,7 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
 
   it('7 · Bo replies with --quote; Ava edits; the quote is unchanged; history shows two versions', async () => {
     const replied = await run(bo, `forum reply ${thread} "Yes — Dave said so." --quote ${thread}`);
-    expect(replied.text, replied.text).toMatch(/Replied \(#[0-9a-f]{24}\)\./);
+    expect(replied.text, replied.text).toMatch(/Replied \(#[0-9a-f]{4,24}…\)\./);
     reply = entryIn(replied.text);
     expectOk(await ava.cmd(`forum edit ${thread} Should the bar open Sundays and Mondays?`));
     const read = await run(bo, `forum read ${board} ${thread}`);
@@ -482,16 +486,16 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
   it('B · [[thread:…]] and [[post:…]] stamp as references that open `forum read`; `forum read <entry>` opens its thread', async () => {
     const posted = await run(bo, `forum reply ${thread} see [[thread:${thread}]] and [[post:${reply}]] w4refs`);
     const id = entryIn(posted.text);
-    const records = await forumRecords(ava, { kind: 'thread', id: thread });
-    const body = String(records.find((r) => r.id === id)?.body ?? '');
-    expect(body, body).toContain(`<ref kind="thread" to="${thread}">Should the bar open Sundays?</ref>`);
-    expect(body, body).toContain(`<ref kind="post" to="${reply}">`);
+    const records = await forumRecords(ava, { kind: 'thread', id: threadFull });
+    const body = String(records.find((r) => String(r.id).startsWith(id))?.body ?? '');
+    expect(body, body).toContain(`<ref kind="thread" to="${threadFull}">Should the bar open Sundays?</ref>`);
+    expect(body, body).toMatch(new RegExp(`<ref kind="post" to="${reply}[0-9a-f]*">`));
     const opened = await run(ava, `forum read ${reply}`);
-    expect(opened.text, opened.text).toContain(`(#${thread})`);
+    expect(opened.text, opened.text).toContain(`(#${thread}…)`);
     // A bill the docket does not have stays as typed.
     const bill = await run(bo, `forum reply ${thread} as in [[bill:987654]] w4bill`);
     const billBody = String(
-      (await forumRecords(ava, { kind: 'thread', id: thread })).find((r) => r.id === entryIn(bill.text))?.body ?? '',
+      (await forumRecords(ava, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(entryIn(bill.text)))?.body ?? '',
     );
     expect(billBody, billBody).toContain('[[bill:987654]]');
   });
@@ -518,11 +522,11 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     expect(read.text, read.text).toContain('removed by a moderator — off-topic');
     expect(read.text, read.text).not.toContain('Yes — Dave said so.');
     expect(read.text, read.text).not.toContain('buy my wares');
-    const records = await forumRecords(bo, { kind: 'thread', id: thread });
-    const sealed = records.find((r) => r.id === off) ?? {};
+    const records = await forumRecords(bo, { kind: 'thread', id: threadFull });
+    const sealed = records.find((r) => String(r.id).startsWith(off)) ?? {};
     expect(sealed.removed, JSON.stringify(sealed)).toBe('off-topic');
     expect(sealed.source).toBeUndefined();
-    expect(records.find((r) => r.id === reply)?.retracted).toBe(true);
+    expect(records.find((r) => String(r.id).startsWith(reply))?.retracted).toBe(true);
   });
 
   it('16 · lock: no reply, no edit; unlock; move to another board the holder holds', async () => {
@@ -552,10 +556,12 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
   });
 
   it('18 · a reaction on a post is saved with the full emote, read back on a fresh read of the thread', async () => {
-    expectOk(await bo.cmd(`react smile --post ${thread}`));
+    const reacted = await run(bo, `react smile --post ${thread}`);
+    expect(reacted.r.status, reacted.text).toBe('ok');
+    expect(reacted.text, reacted.text).toContain(`You react ;smile to #${thread}.`);
     const reader = await Session.open(uniqueHandle('w4-dee'), { startLocation: PLAZA, accountAgeS: DAY_S });
     try {
-      const root = (await forumRecords(reader, { kind: 'thread', id: thread })).find((r) => r.id === thread) ?? {};
+      const root = (await forumRecords(reader, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(thread)) ?? {};
       const chips = (root.reactions ?? []) as Array<{ glyph: string; count: number; mine: boolean }>;
       expect(chips, JSON.stringify(root)).toHaveLength(1);
       expect(chips[0]!.count).toBe(1);
@@ -564,11 +570,43 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     } finally {
       reader.close();
     }
-    const mine = (await forumRecords(bo, { kind: 'thread', id: thread })).find((r) => r.id === thread) ?? {};
+    const mine = (await forumRecords(bo, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(thread)) ?? {};
     expect((mine.reactions as Array<{ mine: boolean }>)[0]!.mine).toBe(true);
-    expectOk(await bo.cmd(`react smile --post ${thread} --remove`));
-    const after = (await forumRecords(bo, { kind: 'thread', id: thread })).find((r) => r.id === thread) ?? {};
+    const taken = await run(bo, `react smile --post ${thread} --remove`);
+    expect(taken.text, taken.text).toContain(`You take back your ;smile on #${thread}.`);
+    const after = (await forumRecords(bo, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(thread)) ?? {};
     expect(after.reactions, JSON.stringify(after)).toBeUndefined();
+  });
+
+  it('E · a short id names its entry; a prefix several entries share asks which', async () => {
+    expect(thread.length).toBeGreaterThanOrEqual(4);
+    expect((await run(bo, `forum history #${thread}…`)).text).toContain(`#${thread} — `);
+    expect((await run(bo, `forum history ${threadFull}`)).text).toContain(`#${thread} — `);
+    // Two posts made a moment apart share their first characters (an id starts with its time):
+    // that shared start asks which, each by its printed id and its board.
+    const one = entryIn((await run(ava, `forum post ${board} "First of two" w5e1`)).text);
+    const two = entryIn((await run(ava, `forum post ${board} "Second of two" w5e2`)).text);
+    let shared = 0;
+    while (shared < Math.min(one.length, two.length) && one[shared] === two[shared]) shared++;
+    // A start some earlier id was PRINTED as names that entry (its short id stays good),
+    // so walk down the shared start to one nobody was given: that one asks which.
+    let asked: { r: CommandResult; text: string } | null = null;
+    let prefix = '';
+    for (let k = shared; k >= 4 && asked === null; k--) {
+      const tried = await run(bo, `forum history ${one.slice(0, k)}`);
+      if (tried.r.status !== 'ok') {
+        asked = tried;
+        prefix = one.slice(0, k);
+      }
+    }
+    expect(asked, `some start of #${one} / #${two} asks which`).not.toBeNull();
+    expect(asked!.text, asked!.text).toContain(`Which ${prefix}? `);
+    expect(asked!.text, asked!.text).toContain(`#${one} (${board})`);
+    expect(asked!.text, asked!.text).toContain(`#${two} (${board})`);
+    expect(asked!.text, asked!.text).toMatch(/\. Write #[0-9a-f]+(, #[0-9a-f]+)* or #[0-9a-f]+\./);
+    const none = await run(bo, 'forum history 0000');
+    expectRefused(none.r);
+    expect(none.text).toContain("No entry '0000'.");
   });
 
   it('19 (server) · a pinned thread stays first; pin and unpin say so', async () => {
@@ -576,14 +614,14 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     const pin = await run(ava, `forum pin ${thread}`);
     expect(pin.text, pin.text).toContain(`You pin "Should the bar open Sundays?" to the top of ${other}.`);
     const rows = await forumRecords(bo, { kind: 'board', id: `/forum/${other}` });
-    expect(rows[0]?.id, JSON.stringify(rows.map((r) => r.id))).toBe(thread);
+    expect(String(rows[0]?.id).startsWith(thread), JSON.stringify(rows.map((r) => r.id))).toBe(true);
     expect(rows[0]?.pinned).toBe(true);
-    expect(rows.find((r) => r.id === second)?.pinned).toBeUndefined();
+    expect(rows.find((r) => String(r.id).startsWith(second))?.pinned).toBeUndefined();
     expect((await run(bo, `forum read ${other}`)).text).toContain(`📌 Should the bar open Sundays?`);
     expect((await run(ava, `forum unpin ${thread}`)).text).toContain(
       'You unpin "Should the bar open Sundays?".',
     );
-    expect((await forumRecords(bo, { kind: 'board', id: `/forum/${other}` }))[0]?.id).toBe(second);
+    expect(String((await forumRecords(bo, { kind: 'board', id: `/forum/${other}` }))[0]?.id).startsWith(second)).toBe(true);
   });
 
   it('P23 · [staged] the /forum holder cannot re-govern a granted board — the pen nor its readers', async () => {
@@ -618,5 +656,158 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     await ava.play(back.playerId);
     const inbox = await run(ava, 'inbox');
     expect(inbox.text, inbox.text).toContain(`1 ● ${opening(await nameOf(bo))} mentioned you in ${board}`);
+  });
+});
+
+/** The gutter number `s`'s screen shows for the first channel line carrying `marker`. */
+async function gutterOf(s: Session, marker: string): Promise<number> {
+  await bodyWith(s, marker);
+  const f = s.framesOf('speech.channel').find((x) => String(x.body ?? '').includes(marker));
+  const n = f?.meta?.frameId;
+  expect(n, `a gutter number for ${marker}`).toBeTypeOf('number');
+  return n as number;
+}
+
+/** The `commandId` behind the first channel line `s` received carrying `marker`. */
+function commandOf(s: Session, marker: string): string {
+  const f = s.framesOf('speech.channel').find((x) => String(x.body ?? '').includes(marker));
+  return String((f?.meta as { commandId?: unknown } | undefined)?.commandId ?? '');
+}
+
+suite('W5 — chat edit, delete and pins (drive 17); G5; a DM mention; a seat removes a post', () => {
+  const tag = Date.now().toString(36);
+  const chan = `floor${tag}`;
+  let boName = '';
+  let avaName = '';
+
+  beforeAll(async () => {
+    boName = await nameOf(bo);
+    avaName = await nameOf(ava);
+    expectOk(await ava.cmd(`subject make /forum/${chan}`));
+    for (const s of [ava, bo]) expectOk(await s.cmd(`chat join ${chan}`));
+  });
+
+  it('17 · edit → (edited) for both; pin by the holder only, listed; unpin; delete → retracted for both', async () => {
+    await bo.drainProse();
+    bo.clearCaptures();
+    expectOk(await ava.cmd(`chat ${chan} agreed @${boName} w5line`));
+    const mine = await gutterOf(ava, 'w5line');
+    const boLine = await gutterOf(bo, 'w5line');
+    const commandId = commandOf(bo, 'w5line');
+    expect(commandId).not.toBe('');
+
+    const edited = await run(ava, `chat edit ${mine} agreed @${boName}, weekly w5edit`);
+    expect(edited.r.status, edited.text).toBe('ok');
+    expect(edited.text, edited.text).toContain(`[${chan}] You: agreed @${boName}, weekly w5edit (edited)`);
+    const told = await bo.awaitEnvelope<{ commandId?: string; body: string }>('line-retracted', (e) => e.commandId === commandId);
+    expect(told.body, told.body).toContain('w5edit (edited)');
+    expect(told.body, told.body).toContain(`[${chan}]`);
+
+    const notHis = await run(bo, `chat edit ${boLine} hijack`);
+    expectRefused(notHis.r);
+    expect(notHis.text).toContain("That isn't your line.");
+
+    const byBo = await run(bo, `chat pin ${boLine}`);
+    expectRefused(byBo.r);
+    expect(byBo.text).toContain(`You do not hold the pen at /forum/${chan}.`);
+    bo.clearCaptures();
+    expect((await run(ava, `chat pin ${mine}`)).text).toContain(`You pin line ${mine} in ${chan}.`);
+    const marked = await bo.awaitEnvelope<{ commandId?: string; body: string }>('line-retracted', (e) => e.commandId === commandId);
+    expect(marked.body, marked.body).toContain('<msg pinned="true">');
+    const pins = await run(bo, `chat pins ${chan}`);
+    expect(pins.text, pins.text).toContain(`Pinned in ${chan}:`);
+    expect(pins.text, pins.text).toMatch(new RegExp(`${boLine} +${opening(avaName)}: agreed @${boName}, weekly w5edit · pinned by ${avaName}, 0m`));
+    expect((await run(ava, `chat unpin ${mine}`)).text).toContain(`You unpin line ${mine} in ${chan}.`);
+    expect((await run(bo, `chat pins ${chan}`)).text).toContain(`Nothing is pinned in ${chan}.`);
+
+    bo.clearCaptures();
+    expect((await run(ava, `chat delete ${mine}`)).text).toContain(`You retract your line in ${chan}.`);
+    const gone = await bo.awaitEnvelope<{ commandId?: string; body: string }>('line-retracted', (e) => e.commandId === commandId);
+    expect(plain(gone.body).trim()).toBe('retracted by its author');
+    const again = await run(ava, `chat edit ${mine} back`);
+    expectRefused(again.r);
+    expect(again.text).toContain(`Line ${mine} is no longer in ${chan}'s history.`);
+  });
+
+  it('an anonymous line is editable by its author and nobody else, and no payload names them', async () => {
+    await ava.drainProse();
+    ava.clearCaptures();
+    expectOk(await bo.cmd(`chat ${chan} --anon a quiet word w5anon`));
+    const avaSees = await gutterOf(ava, 'w5anon');
+    const boSees = await gutterOf(bo, 'w5anon');
+    const commandId = commandOf(ava, 'w5anon');
+    const refused = await run(ava, `chat edit ${avaSees} unmasked`);
+    expectRefused(refused.r);
+    expect(refused.text).toContain("That isn't your line.");
+    ava.clearCaptures();
+    expect((await run(bo, `chat edit ${boSees} a quieter word w5anon2`)).r.status).toBe('ok');
+    const told = await ava.awaitEnvelope<Record<string, unknown>>('line-retracted', (e) => e.commandId === commandId);
+    const wire = JSON.stringify(told) + JSON.stringify(ava.allFrames());
+    expect(String(told.body), String(told.body)).toContain('w5anon2 (edited)');
+    expect(wire).not.toContain(bo.playerId);
+    expect(wire).not.toContain(boName);
+  });
+
+  it('a reconnect’s backfill carries the edited body', async () => {
+    await ava.drainProse();
+    ava.clearCaptures();
+    expectOk(await bo.cmd(`chat ${chan} first draft w5back`));
+    const n = await gutterOf(bo, 'w5back');
+    const commandId = commandOf(bo, 'w5back');
+    await gutterOf(ava, 'w5back');
+    expectOk(await bo.cmd(`chat edit ${n} second draft w5back2`));
+    await ava.awaitEnvelope<{ commandId?: string }>('line-retracted', (e) => e.commandId === commandId);
+    const handle = ava.handle;
+    ava.close();
+    ava = await Session.open(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    const back = ava.connectionBackfill().filter((f) => f.commandId === commandId);
+    expect(back.length, JSON.stringify(ava.connectionBackfill().slice(-5))).toBeGreaterThan(0);
+    for (const f of back) expect(f.body).toContain('second draft w5back2 (edited)');
+    expect(ava.connectionBackfill().some((f) => f.body.includes('first draft'))).toBe(false);
+  });
+
+  it('G5 · `score @<id>` opens the card of a player online elsewhere', async () => {
+    const far = await Session.open(uniqueHandle('w5-far'), { startLocation: HALL, accountAgeS: DAY_S });
+    try {
+      const card = await run(ava, `score @${far.playerId}`);
+      expect(card.r.status, card.text).toBe('ok');
+      expect(card.text, card.text).not.toContain('Nobody here or online goes by');
+    } finally {
+      far.close();
+    }
+  });
+
+  it('a mention in a DM files a notice: told at once and kept in the inbox', async () => {
+    await bo.cmd('inbox read all');
+    await bo.drainProse();
+    bo.clearCaptures();
+    const boId = await idOf(bo);
+    expectOk(await ava.cmd(`dm ${boId} look here @${boName} w5dm`));
+    const toast = await frameSaying(bo, `${opening(avaName)} mentioned you in a direct message.`);
+    expect(toast.tags ?? []).toContain('attention:toast');
+    const inbox = await run(bo, 'inbox');
+    expect(inbox.text, inbox.text).toContain(`1 ● ${opening(avaName)} mentioned you in a direct message`);
+  });
+
+  it('[staged] a seat’s `forum remove` is on the moderation record; the holder’s own is not', async () => {
+    const hc = await Session.open(uniqueHandle('w5-hc'), {
+      startLocation: PLAZA,
+      accountAgeS: DAY_S,
+      offices: ['high-constable'],
+    });
+    try {
+      const thread = entryIn((await run(ava, `forum post ${chan} "Weekly?" w5thread`)).text);
+      const spam = entryIn((await run(bo, `forum reply ${thread} buy now w5spam`)).text);
+      const own = entryIn((await run(bo, `forum reply ${thread} more w5spam2`)).text);
+      const removed = await run(hc, `forum remove ${spam} off-topic`);
+      expect(removed.text, removed.text).toContain('You remove the post. It now reads "removed by a moderator — off-topic".');
+      expect((await run(ava, `forum remove ${own} off-topic`)).r.status).toBe('ok');
+      const log = await run(hc, 'conduct log');
+      const lines = log.text.split(/(?=#\d+)/).filter((l) => l.includes(`removed a line in ${chan}`));
+      expect(lines.length, log.text).toBe(1);
+      expect(lines[0], log.text).toContain('the High Constable');
+    } finally {
+      hc.close();
+    }
   });
 });

@@ -170,6 +170,14 @@ export default class ReactController extends CommandController<ReactModel> {
       if (err instanceof Refusal) return this.refuse(context, err);
       throw err;
     }
+    // The owner's lines (after W4): the emote as typed with its sigil, the post by its short id.
+    const said = emote === null ? `:${expr}` : `;${emote.verb}`;
+    return this.sayRows(context, [
+      {
+        reason: model.remove === true ? 'forum-reaction-removed' : 'forum-reacted',
+        facts: { emote: said, entry: await ForumsApi.shortId(entry._id ?? '') },
+      },
+    ]);
   }
 
   /**
