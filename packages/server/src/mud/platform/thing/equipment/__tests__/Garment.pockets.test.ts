@@ -10,6 +10,7 @@ import '../../../../../test-bootstrap';
 import { carry } from '../../../../lib/slot/__tests__/carrying-fixture';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
+import { MixinApi } from '../../../../api/mixin';
 import { ContainmentApi } from '../../../../api/containment';
 import { BiomeApi } from '../../../../api/biome';
 import { MqlApi } from '../../../../api/mql';
@@ -229,9 +230,13 @@ describe('Garment — pockets as regions (D26)', () => {
     expect(k.getPlacement()?.name).toBe('right pocket');
     // The coat's container slice: the key, its region by name, no host field.
     const captured: { item: unknown; placement: ContentPlacement }[] = [];
-    const slice = (Garment as unknown as {
-      captureSlice(h: Stuff, c: CaptureContext): { contents: unknown[] };
-    }).captureSlice(coat, {
+    // ⚠ The CONTAINER layer's own slice — the framework walks each layer by
+    // its own static, so the class's inherited one is whichever layer is
+    // outermost (Durable, in the canonical mixin order).
+    const containerLayer = MixinApi.queryMixins(Garment).find(
+      (m) => Object.prototype.hasOwnProperty.call(m, '_mixinName') && (m as { _mixinName?: string })._mixinName === 'ContainerMixin',
+    ) as unknown as { captureSlice(h: Stuff, c: CaptureContext): { contents: unknown[] } };
+    const slice = containerLayer.captureSlice(coat, {
       captureItem: (item, placement) => {
         captured.push({ item, placement });
         return { templatePath: '/t/key', state: {}, placement };

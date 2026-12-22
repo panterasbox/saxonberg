@@ -83,26 +83,41 @@ import { SIZE_DEFAULTS } from '../../../lib/spatial/Dimensions';
 import { Creature } from '../../../lib/creature/Creature';
 import { MaterialApi } from '../../../api/material';
 
-// ⭐ Soilable and Labelled OUTERMOST (cleanliness D3, D9): every garment
-// may carry dirt by kind and be washed — a shirt, an apron, a pair of
-// gloves — and every garment may be marked with its owner's name, which
-// is what a laundry mark is. Parts or one piece beneath (repair D4): a
-// welted boot is two uppers and two soles a cobbler re-soles; a shirt is
-// one piece. One class.
+// ⭐ Soilable OUTERMOST (cleanliness D3, D9): every garment may carry dirt by
+// kind and be washed — a shirt, an apron, a pair of gloves. Parts or one
+// piece beneath (repair D4): a welted boot is two uppers and two soles a
+// cobbler re-soles; a shirt is one piece. One class.
 // ⭐ Tearable: an old shirt tears into rags — the mill's raw
 // stuff — mass for mass, and not while somebody is wearing it.
-// ⭐ Placing outermost of all (size and carrying D26): pockets and a hanging
-// length are regions OF the garment, offered whatever else it is. ⭐ Container
-// just inside it — the `Pack` order (W9, D-W9-13): what is in a pocket is
-// the garment's contents, and every garment may have a pocket (the row's
-// choice), so every garment is a Container with no inside of its own.
-const GarmentBase = PlacingMixin(ContainerMixin(TearableMixin(SoilableMixin(WearableMixin(
-  SlottableMixin(
-    AssembledMixin(
-      CraftedMixin(DurableMixin(ConstructedMixin(DyedMixin(Good)))),
+// ⭐ Placing (size and carrying D26): pockets and a hanging length are
+// regions OF the garment, offered whatever else it is. ⭐ Container just
+// inside it — the `Pack` order (W9, D-W9-13): what is in a pocket is the
+// garment's contents, and every garment may have a pocket (the row's
+// choice), so every garment is a Container with no inside of its own. Both
+// sit inside Assembled and Durable (the canonical mixin order, cms D18): the
+// assembly's composition rule reports first, and condition is captured over
+// the holder it wears on.
+const GarmentBase = SoilableMixin(
+  AssembledMixin(
+    CraftedMixin(
+      DurableMixin(
+        PlacingMixin(
+          ContainerMixin(
+            TearableMixin(
+              WearableMixin(
+                SlottableMixin(
+                  ConstructedMixin(
+                    DyedMixin(Good),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     ),
   ),
-)))));
+);
 
 /** The commons' clean rag a torn garment becomes. */
 const RAG_TEMPLATE = '/stuff/thing/rag';
