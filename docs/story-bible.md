@@ -1,14 +1,26 @@
 # Story Bible
 
-> **Status: living draft.** This is the world's lore spine — the fiction
-> layer over the platform. It is being built *anchored to buildable
-> locations* (the museum was the first), not as free-floating abstraction.
-> Sections marked **[settled]** are decisions we're treating as canon;
-> **[open]** marks live forks we haven't closed. Edit freely.
+> **Status: the canon, maintained (rule adopted 2026-12-21).** This is the world's lore spine, the fiction layer over
+> the platform. ⭐ **A lore decision is not finished until this bible has it**: a short canon statement plus a link to
+> the slate that holds the reasoning ([culture-slate](./slates/world/culture-slate.md) § The story bible is the canon).
+> Sections marked **[settled]** are canon; **[open]** marks live forks. The 2026-12-21 drift audit and its open calls
+> live in [story-bible-audit](./slates/world/story-bible-audit.md).
 >
-> Sibling docs: [vision.md](./vision.md) (the product/experience layer),
-> the slates under `docs/slates/builds/` (corpos, species, cooperative,
-> lounge, Dave's Bar, eternal-university) which this bible reconciles.
+> Sibling docs: [vision.md](./vision.md) (the product and experience layer), and the slates under `docs/slates/`
+> (`world/`, `society/`, `engine/`, …): corpos, species, culture, language, lounge, Dave's Bar, eternal-university.
+
+> ⭐⭐ **Canon rulings of 2026-12-21** (the owner, on the audit; the sections they touch are marked):
+> 1. **The Eternal City and Market Street are the alpha's, and lore after it.** The owner: *"eternal-city and market
+>    street are not going to exist past the alpha except as lore."* The Eternal City is **not** Terminus's nickname.
+>    Characters born or living there (Bev, Dave) carry it as their history.
+> 2. **Terminus's government is not the Compact.** The owner: *"terminus government is not the compact that's dumb."*
+>    The fiction's chartered order is one government among many; the Compact is the real polity, and its seat in the
+>    fiction is the **City of Saxonberg** ([saxonberg-city-slate](./slates/world/saxonberg-city-slate.md)).
+> 3. **The aether attributes but does not authenticate.** Every message carries its true sender (the second
+>    postulate, [arcane-science.md](./arcane-science.md)); the Exchange is the identity authority. The honest count is
+>    grounded on **one membership per human** (constitution I.1), not on the network being blind.
+> 4. **Geography is provisional.** The owner: *"geography needs a total rewrite for economic needs once all the trades
+>    have shipped."* The basin below stands until then.
 
 ## The shape of the world
 
@@ -62,7 +74,7 @@ the people who come aboard supply the worlds. The multiverse is exactly what
 others*, so it never has to be authored here. Content is the expensive layer;
 **we spend on systems and let creativity arrive.**
 
-### The geography — the basin **[settled]**
+### The geography — the basin **[provisional — a total rewrite for economic needs once the trades ship, ruling 4]**
 
 The known world is **one watershed** — a single river basin — and we model no
 more than that. Its edges are unmapped in two honest ways, so no cosmology is
@@ -185,7 +197,7 @@ literally in the engine (see
 **`wizards`** managed group *is* the code-trust (raw-TS) axis, and a
 **protowizard** is its unstored complement — anyone with content-write
 access who isn't a wizard. The save chokepoint enforces it: a protowizard
-may author content but may not name code (`class` / `hydratorClass` /
+may author content but may not name code (`class` /
 `behaviors[].brain`) to run. One nuance on the retired word: the engine
 *does* carry an **`archwizards`** group, but it is an **operational
 conferral tier** — *who may grant/revoke the making-trust* (operator/root
@@ -254,7 +266,7 @@ consumer→labor→capital arc is a curriculum in aligned creation.
 
 Alignment is **continuous underneath, banded on the face** — the project's
 universal pattern (renown, competence, traits all do this). The truth is a
-smooth, derive-on-read position (Good/Evil from the chronicle, Lawful/Chaotic
+smooth, derive-on-read position (Good/Evil from tropes, Lawful/Chaotic
 from the governance record), always quietly drifting; the **gap** between the
 patron you *named* and the position you *feed* is a vector you can be far or near
 on. But what anyone *sees* is a **band** — "in resonance," "drifting toward
@@ -263,7 +275,7 @@ competence): a score on your sheet is a thing to optimize, and an optimizable
 alignment *is a metric* — Moloch in our own house.
 
 **Architecturally it is the trait system, generalized** — the most general
-member of the estimator family: **competence** (per-skill) → **traits** (17
+member of the estimator family: **competence** (per-skill) → **traits** (19
 dispositions) → **alignment** (two axes, the moral + political headline). Same
 derive-on-read, ledger-fed, decayed, banded machinery; alignment is the
 **roll-up** your traits, deeds, and governance record integrate *upward* into
@@ -280,7 +292,8 @@ never *pay* you for it.** Reaction is recognition (Mitra); payment is capture
 (Moloch) — the instant a creator gates a treasure chest on alignment, they've
 switched which god the game serves. The ends are **recognition** (the world sees
 you), **reflection** (you see yourself — *"am I running a hollow loop?"*), and
-**narrative** (the story branches on who you are) — never a leaderboard.
+**narrative** (the story branches on who you are) — never a leaderboard. A fourth end, from
+[alignment-slate](./slates/society/alignment-slate.md) A4: **sides** — factions, militias, friend-or-foe in a fight.
 
 The two axes express through two practices: **worship** carries Good/Evil (see
 *The gods · Worship in practice*); **politics** carries Lawful/Chaotic (below).
@@ -304,8 +317,8 @@ the people. So Lawful/Chaotic has **no patron and no chapel** — it has
   pole). Neither is a villain; the live conflict is *among the good about how to
   organize.*
 - **Present-tense vs. founded.** Now (pre-founding) the live expression is your
-  **stance toward the coming founding** — Holt's *"are you ready?"*, the consumer
-  house filling. After the founding, it is live governance participation.
+  **stance toward the coming founding** — Holt's *"are you ready?"*, the Capital
+  House filling first, then the others. After the founding, it is live governance participation.
 - **Pays in *influence*, not favor** — the secular boon is standing in the
   chambers (the three stocks), earned by showing up and arguing, never dispensed
   by a god.
@@ -650,7 +663,7 @@ rebase the calendar (the count runs continuously from the Charter). The
 *world*, though, is old: it all sits in **BC** — hundreds of years of
 University history, the Mission, the Fallow (undatable — an empty age keeps
 no clock), the deep past as **legend**. *Old world, brand-new order,
-founding any moment.* Precise-near, blank-far — and the 12x clock makes the
+founding any moment.* Precise-near, blank-far — and the 4.25× clock (a game year is about 85 real days) makes the
 present advance and the founding genuinely approach as people play.
 
 ### I. The Age of Myth *[mythic — the true beginning]*
@@ -853,6 +866,11 @@ and the clergy — **still holding in trust** (they recede to mere echoes
 only *after* the founding).
 
 ### V. The Grounded Age — *the Compact* *(the awaited future — not yet begun)*
+
+> ⚠ **Ruling 2 (2026-12-21):** the fiction's chartered order is **not** the Compact. Read this age as the fiction's own
+> founding; the real Compact is the platform's polity, seated in the fiction at the City of Saxonberg. This section
+> awaits a rewrite.
+
 Authority rises **from the people** — when they finally **ratify the Charter
 (the Recognition)** and elect the first PM, the new politick *secularizes
 past the steward*, severs **make** from **rule**, and makes the guardrails
@@ -869,8 +887,8 @@ persists beneath it; the honest count is, in mythic terms, a **rite.**
 
 ### The aether — the through-line
 
-The **aether** (canon: the comms/attunement substrate, host of the
-born-with apps) is the world's **internet**, read as *the ancient medium
+The **aether** (canon: the comms/attunement substrate; software runs at
+the Exchange, never on a person) is the world's **internet**, read as *the ancient medium
 mind and belief move through* — the stuff the gods have always fed on
 (attention in motion *is* aether). What's recent isn't the aether but the
 power to **harness it at scale**: attune deliberately, by implant, and
@@ -884,11 +902,11 @@ instrument of total tyranny. The new politick runs on the open aether —
 and so does the hollowing (the algorithm, the feed). **One network, two
 gods.**
 
-*Reconciliation:* `eternal-university-narrative-slate.md` §8 locks the
-aether's technical nature — **identity-blind**: it carries signal, not
-identity, cognition only (no physical work). That property is exactly
-*why the honest count must exist* — the network can't tell you who is
-real, so the polity has to. The bible's cosmological layer (ancient
+*Reconciliation (revised 2026-12-21):* the aether carries information only, never energy, matter or a self, and
+**every message carries its true sender**: it attributes but does not authenticate (the second postulate,
+[arcane-science.md](./arcane-science.md); the Exchange is the identity authority). The **honest count** is grounded on
+the Compact's **one membership per human** (constitution I.1), which no network can certify. The old
+*identity-blind* premise (EU narrative § 8) is retired. The bible's cosmological layer (ancient
 medium, the gods, harnessed at scale) sits **on top of** §8, never against
 it. (The natural source humanity learned
 attunement from is **the attuned** — see *The attuned*, below.)
@@ -1003,7 +1021,7 @@ between them is the hinge of the whole founding.
   bloodline. Three differences: individuated (the connection is something they
   *reach*, not something they *are*); robust and mortal-normal (they don't
   vanish when presence thins — which is why they could survive, and be
-  playable); and the **gift without the grace** — they carry the sensitivity but
+  playable in time — NPC-only at launch); and the **gift without the grace** — they carry the sensitivity but
   not the unfallen unity, as capable of *taking* (of becoming a Solus) as
   anyone. The gift returned; the innocence did not.
 - **Why it is the whole wager.** Paradise cannot be **inherited or embodied** —
@@ -1145,7 +1163,7 @@ guardrails are **structural, never discretionary.**
 - **Age of Myth** — *aether: the wild medium; creation by presence, then by
   will.* **Paradise** (the attuned live the Compact by nature) → the
   **first fall** (a being *takes* the gift, hollows himself, wakes the latent
-  Hollow; the one polity shatters into the first hierarchy) → the
+  Moloch; the one polity shatters into the first hierarchy) → the
   **Proliferation** (creation reinvented as artifice — wizardry; worlds beyond
   counting rise and fall, many to capture) → the **Confluence** (two of the
   many join under the Wright and the Warden → Eternal City). The oldest battle:
@@ -1220,22 +1238,58 @@ brief caretaker interim, the world modern and the founding imminent.
   - **Roads:** Eternal Way · Silver Street · Limbo Lane (EC roads, names kept). *[EU slate]*
   - **The Sanctuary** — beneath/within the campus, on the ruins of the **Heart of Eternal City** (and its Operations Room below): the city's old dead center, where the **aether source** was found — *the reason the clergy settled these ruins at all.* The wired reservoir that survived the Fallow (see *The aether*); the aether-nexus, the sacred dead heart (the campus's aether-core — *not* the Museum, which is its own city institution). *[bible: the Mission / the attuned]*
   - **The Palace of Wizards** *(ruin; the Museum's deep anchor)* — on **Glass Way** (the green-glass road that still bleeds green light onto Eternal Way): the EC **wizard council's seat**, where the cabals ruled and **make-and-rule fused** — the throne of the old sin, in ruins on campus. A growth site and the richest deep-lore one: the natural **deepest gallery of the Museum's *Founding* wing** — the seat of fused power, where the new order reads its own warning (the campus's *Founding* counterpart to the city's living **Seat of Government**). *[ec-source-inventory: Glass Way / Palace of Wizards]*
-- **The Seat of Government** *(in Terminus — the city, not the campus)* — the five seats (Court · Executive · Labor · Capital · Consumer houses), mostly **empty**: the steward holds four in trust and governs distributed; the consumer house alone is live. The founding's stage. *[bible: the seats]*
-- **The Lounge** — the universal login landing; Dave's Bar to its north. *[lounge-slate]*
-- **Dave's Bar** — the neighborhood bar, the anti-lounge. *[daves-bar-slate]*
-- **The TPA network** — teleport transit; terminals at the lounge, Arrival, Duncan Hall lobby. *[fasttravel; fast-travel-slate]*
+- **The Seat of Government** *(in Terminus — the fiction's chartered order, **not** the Compact, ruling 2; beta)* *[bible: the seats]*
+- **The Pantera's Box Lounge** — where everyone wakes, on the cushioned floor; **nobody knows how anyone first got here** (its standing mystery). It shares no ground with any city: the TPA console is the only way out. Dave's Bar next door. *[lounge-slate § The alpha, § The way out]*
+- **Dave's Bar** — the neighborhood bar, the anti-lounge; the office, Dave's room behind it, the cellar with its spring and Pilot, the kitchen. *[daves-bar-slate]*
+- **Market Street, in the Eternal City** *(alpha only; lore after it, ruling 1)* — a street of shops reached by Dave's runner ticket. *[eternal-city-slate]*
+- **The City of Saxonberg** — the Compact's seat in the fiction, its own dimension: B Street's guild hall and studio, the Post, the Buttonwood, the prison, Residence Row. Moderators reach it at alpha. *[saxonberg-city-slate]*
+- **The TPA network** — teleport transit. Alpha: the lounge console, Market Street, Saxonberg (the moderators' ticket). *[fasttravel; fast-travel-slate]*
 - **The Museum** *(downtown Terminus — a city institution, fiercely independent, kept by the keepers)* — *future*; the still-burning-war walk, told in curated artifacts (see *The Museum*, below).
 
 ### People (dramatis personae) — *existing, indexed*
 
-- **Dave's Bar:** **Dave** (owner, blank-slate master mixologist), **Mara** (day; reserved, runs inventory), **Remy** (swing; gossip), **Sloane** (night; secrets-keeper), **Augie** (weekend; storyteller). *[daves-bar-slate]*
+- **Dave's Bar** *(recast 2026-12-17; Mara, Remy, Sloane and Augie are retired)* *[daves-bar-slate §§ The bartenders, detailed]*:
+  - **Dave** — the owner, 62, human, from elsewhere, living in the Eternal City; lives in the room behind his office, works from the office, greets the regulars and quietly micromanages, never works the rail except in an emergency.
+  - **Tolla Ninthall** — dwarf, 150, of Ninefold Hold; head bartender and weekday opener, keeper of the count. Missing her left little finger from a cutting accident: her intended skipped the sounding and logged a false count. *Truecount* to her inner circle.
+  - **Jory Merrow** — catfolk, 22, of Gullwater; the weekday swing, the charmer with a side hustle.
+  - **Wren Harrowtide** — attuned-born, 31, raised on a Harrowdown farm; the night close, because that is when the aether goes quiet.
+  - **Bev Castellane** — human, 41, born in the Eternal City; the weekend opens, an experienced pro with a weekday life.
+  - **Ambrose Ennick** — troll, 70, of the Fellmarch; the floater and the Friday double, the gentle giant who reads.
+  - **Steward 6, "Stew"** — a discontinued aevex construct; bakes, delivers the pizza, buses the lounge.
+  - **Pilot** — the cellar's lambret, Dave's pet.
 - **Campus:** **Katie** (Duncan Hall property manager — a troll), **Dr. Limen** (the Orientation guide — a preserved brain wired into the campus), **Dr. Vance** (medical examiner — a ghoul). *[onboarding-slate; staging/eternal-university]*
 - **The "Honest Count" arc** carries its own murder-mystery cast (victim, killer, witnesses). *[eternal-university-narrative-slate; eternal-university-drafts-slate]*
+
+### Cultures *(index — 2026-12-21)*
+
+A culture is what a people learned together from living under shared conditions. It belongs to a person by upbringing
+(a deed) or by claim, **never by species, and never with a degree** (no score of how much of a culture anyone has). Each
+is a particular people in a particular place; there is no "the dwarf culture". The model, the toolkit and the claims
+are in [culture-slate](./slates/world/culture-slate.md).
+
+- **Ninefold Hold** — a hold of nine halls cut into a mountain, the slopes above it alpine pasture. Fiercely
+  Traditional and Proprietary; a trading people, so a contract culture. Speaks the **hold tongue** (alpha's one language;
+  tally script carved and read by touch). Names a person for the hall their family cut. Its practices: two taps and an
+  open palm in greeting, a lamp lit for a guest, the witnessed count, the first sounding, the dead walled into their
+  hall, First Cut. Its beer is *brakk*, roasted on forge heat and bittered with gentian. *Tolla Ninthall's culture.*
+  Its homeland is unbuilt: a bounty.
+- **Gullwater** — a river-mouth fishing town; Open and Communal; names a person for the family boat. *Jory Merrow's.*
+- **the Fellmarch** — highland herders on sparse pasture; Insular and Egalitarian; names a person for their mother.
+  *Ambrose Ennick's.*
+- **Harrowdown** — lowland farm country; Hierarchical and Mundane, wary of the arcane; names a person for the season of
+  their birth. *Wren Harrowtide's*, which is why a girl who felt the aether did not fit there.
+- **the Eternal City** *(alpha only, lore after it; never named in the game)* — the cosmopolitan default every alpha
+  player is raised in; its names come from everywhere. *Bev Castellane's.*
+- **An attuned culture** may exist: a community the returned built in the city after the dispossession, with the
+  ancient attuned as its lore. It is a culture by shared conditions, not a bloodline (§ *The attuned*).
 
 ### Factions & institutions
 
 - **The five corpos** — Veshko · Goodkin · Vionne · Hollis · Aevex (+ the **Independents**). Faceless by design (a wordmark, not a figure). *[corpos-slate]*
-- **The Compact** — the *awaited* polity (not yet founded): five seats — court, executive, and the labor/capital/consumer legislative houses; parliamentary executive, conviction voting. Held provisionally by the steward (four empty, the consumer house live). *[cooperative-slate; bible: the seats]*
+- **The Compact** — the platform's real polity, **not** a fiction government (ruling 2): one membership per human, three chambers (labor, capital, consumer), the PM seated by the members (constitution IV.3) and held by the founder until then (Offices Act 2.3). Its seat in the fiction is the City of Saxonberg. Its ministries include **Engineering** (the platform's code) and **Culture** (the canonical cultures and the vocabulary of expression, editorial by law, Offices Act S.10). *[the law pack; executive-slate Part 9; culture-slate]*
+- **The Exchange** — the one aether identity and computing authority; your apps live on your line there. *[aether-devices-slate § 12; exchange.md]*
+- **The TPA Authority** — the teleport network, a utility on mana. *[fasttravel.md]*
+- **The Constabulary and the Moderators' Guild** — order in the lounge and the shared places. *[moderation.md]*
 - **The University** — the Mission's living heir; the clergy persist only as **echoes**.
 - **The attuned** — the returned sensitives (`homo/sensitivus`); a people; **Amos the Attuned** (the herald) is the one named, long dead — see *The herald*.
 
@@ -1262,8 +1316,8 @@ Pre-founding figures (each a real design session):
   emergent, player-driven False-Dawn revival (an *heir* is the open antagonist
   slot).
 - **A reluctant-elder clergy** — the human friction of the coming handover.
-- **A named attuned** — beyond the herald, only if the returned people need
-  a second face.
+- **A named attuned** — beyond the herald: **Wren Harrowtide** (Dave's Bar), raised outside the attuned culture
+  and meeting it as an adult in the city.
 
 ## The coin — Corvin Solus & Anselm Solvan *[settled]*
 
@@ -1315,7 +1369,12 @@ stake for the playerbase — *your arrival is what lets the old man rest.*
 fall and the redemption — but the in-fiction text never says so. Never make
 either *outright* the founder.)*
 
-## The seats of government — the empty hall *[settled]*
+## The seats of government — the empty hall *[superseded by ruling 2 — awaits a rewrite]*
+
+> ⚠ Terminus's Seat of Government is the fiction's own chartered order, not the Compact. The Compact's seat in the
+> fiction is the City of Saxonberg; its PM is the founder until the members seat a successor (Offices Act 2.3); the
+> Capital House goes live first.
+
 
 Ratification needs a stage, not an ethereal vote, so there is a real **Seat
 of Government** — and it is **five seats**: the **Court**, the **Executive**,
@@ -1749,7 +1808,7 @@ a single **accountable executive office** (the **Lands & Works** office, an
 Office-substrate seat: single-holder, filled by election or appointment,
 accountable to the whole deliberating body, removable). The power that sat in a
 bloodline now sits in a **seat anyone can hold and lose.** *(Offices are
-executive functions held by users; they are not held by chambers — every member
+executive functions held by an account's Compact character (Offices Act 1–2); they are not held by chambers — every member
 occupies all three chambers as dimensions of one membership, and the office
 stands apart from them, executive to their deliberation.)* The **Warden of the
 Marches** is the redemptive-echo flavor for its frontier-settlement side — a
@@ -1920,7 +1979,8 @@ galleries grow from there.
 - **Andy Weir** — real science (hard *and* soft) as derivable,
   problem-solving content; the engine actually runs the science.
 - **NetHack / D&D / Tolkien** — species as *casting* by recognizable
-  persona.
+  persona. ⚠ In this world **culture, not species, carries the persona**: a species says only what a body is
+  ([culture-slate](./slates/world/culture-slate.md)).
 - **Hitchhiker's Guide** — deadpan, the absurd ancient machine; the
   world's lightness as a genre-solvent.
 - **The Bible** — *structure, not creed* (the greatest story ever told,

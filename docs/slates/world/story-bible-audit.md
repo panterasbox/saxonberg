@@ -5,7 +5,8 @@
 > over all 1,929 lines of [story-bible.md](../../story-bible.md), checked against the slates, the law pack and the
 > subsystem docs. Spot-checked by the master session (the 12× clock, the identity-blind aether, the bible's "no
 > archwizards", the Eternal City as Terminus's nickname): all confirmed.
-> **Left:** the owner's calls (§ B), then folding everything in.
+> **Left:** calls 5–27 (§ B). **Done 2026-12-21:** § A applied (except the broken gazetteer references, still to
+> find); calls 1–4 ruled and written into the bible's head (*Canon rulings of 2026-12-21*); the Cultures index added.
 
 **Confirmed with no conflict:**
 - the three names: the bible's one *Saxonberg* means the platform;
@@ -41,20 +42,20 @@
 
 The four the audit ranks biggest come first.
 
-1. **What "the Eternal City" means** (bible 686–699, 817–818, passim). The bible says it is the ancient **dead** city
+1. ✅ *Ruled: the Eternal City and Market Street are the alpha's, lore after it; not Terminus's nickname.* **What "the Eternal City" means** (bible 686–699, 817–818, passim). The bible says it is the ancient **dead** city
    under the University, whose name the University keeps. Place-names-slate § The fixed points and the new bar canon say
    it is what everyone calls **Terminus**, its living nickname (*"why is it eternal: it has never fallen…"*, an open
    seed). Does Terminus's nickname inherit the ruin's name, or does the lore change?
-2. **The fiction's government versus the real Compact** (1223, 1238, 1318–1348, 855–868). The bible's Seat of
+2. ✅ *Ruled: Terminus's government is not the Compact.* **The fiction's government versus the real Compact** (1223, 1238, 1318–1348, 855–868). The bible's Seat of
    Government sits in Terminus with five seats held by a steward, and presents the fiction as the real Compact's
    structure, which its own projection stack (33–37) forbids. The real Compact has the founder as PM, the Capital House
    live first, and **the City of Saxonberg as its seat**. Rebuild these sections with the fiction's chartered order kept
    separate.
-3. **The aether is no longer identity-blind** (887–894, 925). The bible's reason the honest count must exist is that
+3. ✅ *Ruled: attribution without authentication; the honest count on one membership per human.* **The aether is no longer identity-blind** (887–894, 925). The bible's reason the honest count must exist is that
    the network cannot tell who is real. The second postulate now says *every message carries its true sender*, and the
    Exchange is the identity authority. Rewrite as *attribution without authentication*, and re-ground the honest count
    (for example on one membership per human, constitution I.1)?
-4. **Geography** (67–89). The bible has one watershed, the ocean crossed only by TPA, the rivers Marrow and Mere, and
+4. ✅ *Ruled: provisional, a total rewrite for economic needs once the trades ship.* **Geography** (67–89). The bible has one watershed, the ocean crossed only by TPA, the rivers Marrow and Mere, and
    Terminus as the name of the whole known world. The engine now models ships and voyages, three basins, and other
    worlds. The shipped rivers (Kestrel, Delight) are test harness. Which names does the beta keep? And "Terminus" goes
    back to meaning the city only.
