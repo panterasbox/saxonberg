@@ -447,3 +447,331 @@ Three mitigations, and the third closes the loop:
 3. ⭐ **the inn is the always-open fallback** — so **the innkeeper is
    justified from the TUNING side as well as the fiction side.** It
    exists because the world needs somewhere that never closes.
+
+---
+
+## ⭐⭐ The census of 2026-12-22, and the routines conversation **[IN DESIGN — the owner]**
+
+The owner: *"I have reviewed very little brain code, most of the time if I see an npc brain I just greenlight it. I
+have no idea if any of these routines are any good … the bar still feels off. We want the staff to spark
+conversations and fill the void but step back if players are already interacting. and each of these npcs has their
+own little story they're living out as the protagonist … I'm very interested to know what can be expressed as data
+and what's pure code … bathroom is something pretty much every npc in the game is gonna need … find ways to exercise
+traits."*
+
+A read-only census (an agent pass, key claims spot-checked in `Behaved.ts`, `idles.ts`, `converses.ts`):
+
+**What a brain is.**
+- **Spec is data, brain is code.** A row lists `{brain, trigger, config}`. 28 kernel brains and 42 pack brains.
+- **One deliberation beat per agent** (20 s watched, 120 s unwatched) picks one winner. It ranks by urgency band, then
+  breaks ties by TaskKind (`threat > body > work > social > filler`).
+- **Brains act through the literal player verbs.** Each claims body slots (hands, voice, attention).
+
+**Data versus code.**
+- Config is data: places, lines, pools, thresholds on some brains.
+- Code: every brain's logic and sequencing, every `because` line, the need thresholds and order (`fends`), the threat
+  heuristic (`enforces`), triage (`nurses`).
+- **The trade brains are long imperative scripts** (`cellars`, `restocks`, `hauls` and `refines` run 530–590 lines
+  each). Routines are code, not data.
+
+**Categories found.**
+- **Universal:** `fends` (cold, thirst, hunger, sleep), the only needs model. There is no bladder; the restroom is
+  decided in the lounge slate but not built. There is no social, boredom or work-fatigue need.
+- **Occupational:** the large majority, about 45 brains.
+- **Venue:** 1 (`crossing-ritual`).
+- **Social:** idles, random-chatter, converses, greets, introduces, reacts, remarks, tree-dialogue, frequents, follows.
+- **Narrative:** **none.** Tropes write traits; they drive no behavior.
+
+**Composition.**
+- Rows inherit and override `behaviors:` entry by entry. Seats lend `duties:`.
+- **No brain calls another.** Coordination goes only through world state or engine seams.
+- **No routine within a day exists.** The roster and `frequents` give weekly hours; sleep comes from the body. Nothing
+  orders an NPC's day.
+
+**Traits: 14 of 19 inert.** Only `converses` reads a trait (sociability). Equanimity reads sociability and boldness;
+four dialogue guards read one axis each. Ambition, generosity, humility, patience, temperance, trust, compassion,
+forgiveness, constancy, fairness, worldview, curiosity, candor and warmth drive nothing, though the bar rows author
+several. **The trait→regard baseline (`regardBaselineToward`, `compatibilityWith`) has no production caller.**
+
+**Why the bar feels off:**
+1. **Talk makes the staff talk more.** Any perceived `speech.` frame wakes every NPC's beat after a 3-second debounce
+   (`Behaved.ts:842`), which appears to bypass the 60-second ambient floor. Players talking to each other draws more
+   NPC chatter, not less, and NPC speech likely cascades NPC to NPC (not traced).
+2. **There is no step-back.** Nothing reads recent player speech, room activity or who is addressing whom. The only
+   quiet is an NPC's own `talk` conversation holding its voice.
+3. **Three chatter brains with constant urgency.** `converses` (social) strictly outranks `idles` and `random-chatter`
+   (filler), so on three staff the idle pools never run. The pools have no repeat-avoidance, though the doc claims
+   they do.
+4. **Every arrival is greeted by every staff member.** `greets` keeps no "already greeted" memory, and off-shift
+   staff greet too (issue #61). The lounge slate's once-only first-waking greeting is not built.
+5. **The budget is broken:** about one line per NPC per minute, so 4–5 a minute from the staff, against a documented
+   room budget of about 1, ceiling 2.
+
+**Unused brains:** `wanders`, `patrols`. **Doc drift:** behavior.md still describes cadence pacing and repeat-avoidance.
+
+### The conversation, in order (proposed)
+
+1. **What a routine is**: needs, duties, desires and a day, as data where possible. Categories: universal (a body),
+   occupational (a seat), venue, social, narrative.
+2. **Social presence at the bar**: sparking conversation, filling silence, stepping back when players talk. A room
+   budget and a sense of who is talking.
+3. **Traits that drive behavior**: each axis given work.
+4. **NPCs as protagonists of their own small stories**, and how players take part.
+5. **Tolla's routine**, built from 1–4.
+
+### ⭐⭐⭐ Acts and words, and focus as attention (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"we need to separate acts and words here. dialogue trees are where you do most of your talking with NPCs
+… conversation is purely information … whereas actual actions, mixing a drink, whatever, those are meant to be
+spectacle. and they're mechanical too … but that said, do we want to narrate every mixed drink to the room?"* And on
+the shipped `$focus`: *"if we wanted to actually bring such a thing to the foreground of the experience so you're
+always very aware of one specific MQL resultset that you're 'focused' on and therefore subscribe to whatever it emits.
+so you can watch the bartender mix drinks if you want, or just tune it out."*
+
+| | words | acts |
+|---|---|---|
+| what they carry | information | spectacle and real state change |
+| who starts them | **the player**: asks and chooses (pull) | **the world**: the NPC does its work, watched or not (push) |
+| the vehicle | dialogue trees (`talk`) | the literal verbs |
+
+1. **An NPC's unprompted output is mostly acts, not words.**
+   - Words live where the player pulls them, in dialogue.
+   - **"Sparking a conversation" is an act that invites**: Tolla sets a coaster in front of you, Jory nods at the empty
+     stool, Wren slides a water over unasked. It is one quiet line that costs a room of talking players nothing and asks
+     for no answer. Answering it is a `talk`, and the tree carries the information.
+   - Unprompted speech shrinks to short barks (*"Last call."*) and the rare line truly meant for the room.
+   - This retires the idle line pools and chatter as the bar's voice (the census, above).
+2. **Acts are tiered by focus; speech is not.**
+   - **What you are focused on, you get in full**: every step of the drink (the two taps, the measure, the shake, the
+     strain, the garnish).
+   - **Everything else in the room arrives as a summary, or not at all.** A routine act by someone you are not watching
+     collapses to one line (*"Tolla makes a drink"*). The most routine reach the room only when they change something
+     you care about (your drink arrives).
+   - **Speech reaches everyone in the room**, because that is what saying something aloud means.
+   - The room stops being one firehose, and the room budget gets easier: detail goes only to watchers.
+3. **Focus changes only by your own aimed acts**: `look`, `talk`, `focus`, and ordering (which focuses you on whoever
+   makes it). **Never implicitly.** The prompt shows it (`{{ focus }}>` ships), and the client may show it as a small
+   live card (the card surface already scopes live cards to attention). Moving rooms resets it to `~here`, as today.
+
+**What ships to build on:**
+- the per-session focus (`FocusedMixin`, `$focus`, the `focus` verb, inspection verbs drilling it;
+  [mql-grammar.md](../../mql-grammar.md) § Scope and focus);
+- live MQL subscriptions ([mql-subscription.md](../../subsystems/mql-subscription.md));
+- attention-scoped live cards ([card-surface.md](../../subsystems/card-surface.md));
+- the witness audience tag on scenes ([messaging.md](../../subsystems/messaging.md)).
+
+**New:** the narration tier (full to focused viewers, summary or silence to the rest), and the invitation act as a
+kind of brain output.
+
+### ⭐⭐⭐ Routines: what other games do, and the architecture we chose (2026-12-22) **[DECIDED in shape — the owner: "this sounds good if you can make it work. I'd need to see it running but that's why we're starting with just one place, Dave's Bar"]**
+
+**What other games do** (published sources are mostly secondary; Versu's is the one design paper):
+
+| family | games | lesson for us |
+|---|---|---|
+| triggers and random lines | MUD mobprogs: `greet_prog`, `speech_prog`, `rand_prog` | our social brains are mobprogs, and our speech cascade is the classic `speech_prog` loop |
+| event→action rows | MMO emulators' SmartAI (one row, one event, one action, chained) | data rows let many hands author many NPCs; MMOs keep NPCs shallow on purpose, because the living world is the players |
+| authored schedules | Ultima V–VII, Stardew Valley, Majora's Mask | routines make a world credible; general routines for a class are cheaper than per-NPC ones; the offscreen-teleport cheat; **the schedule is the story**, joined by being there at the right time and standing |
+| goals matched to resources | Oblivion's Radiant AI | unbounded freedom became chaos and was dialed back; improvements grew invisible |
+| needs answered by smart objects | The Sims | objects advertise what they satisfy, so behavior extends by adding objects; autonomy so good the player was worse than autopilot (⚠ players stay players) |
+| needs from personality | Dwarf Fortress, RimWorld | facets and values make needs; memories reshape personality; many facets are still inert; pawns pull work by priority |
+| **social practices** | Versu (Evans & Short) | **practices** are recurring situations with roles any character fills; they offer actions and never control; characters are judged on how they perform their role |
+
+**Automation has four places to come in.** We take three:
+- **authoring:** behavior as data;
+- **the world running itself**, bounded by honest costs;
+- **delegated work.**
+
+We refuse the fourth: **a player's own character running unattended**, because players stay players.
+
+**msh is the one language of routines and standing instructions:**
+- an NPC activity is a msh script of literal verbs;
+- a player who hires someone (NPC or player) hands them standing instructions in the same language;
+- the verbs are the players' own, so a working NPC teaches the job.
+
+**The four lenders, mapped to systems:**
+
+| category | its system |
+|---|---|
+| universal | physiology (the body) |
+| occupational | the economy (the seat) |
+| narrative | morality and narrative (the person's story) |
+| **venue** | **the place** (structure, locality, navigation, **stewardship**) |
+
+**A venue is a practice: the roles, offered actions and norms a place keeps, written by whoever holds the place.** It is
+universal in reach (everyone is always somewhere) and particular in content.
+
+**The architecture:**
+1. **Activities are data rows**: what each satisfies, where, the times it prefers, and a msh script. Each is lent by the
+   body, the seat, the place or the story.
+2. **Places offer their activities** (Sims advertisements), **organized as practices** with roles and norms (Versu),
+   authored by the place's holder.
+3. **The beat picks among what is offered**, weighted by needs, duties, desires and traits.
+4. **How a role is performed writes regard and trait evidence**, judged by the practice's norms, for NPCs and players
+   alike. This is where traits get exercised.
+5. **Story activities are gated by state and regard** (Stardew's heart events). A player takes part in an NPC's story by
+   being there, at the right moment, with the right standing.
+
+⭐ **Proved at Dave's Bar first.** The owner: *"I'd need to see it running but that's why we're starting with just one
+place, Dave's Bar, and detailing it before we do content en masse."* The bar's practice, its staff's activities and
+Tolla's routine are designed in full before any of it is generalized.
+
+### ⭐⭐ Exceptional events are collisions, not authored events (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"one exceptional event could be she can't stay late one day. and for about 10-15 game minutes, Dave comes
+out and tends bar until the next shift starts. this is its own scene and I only know it can happen but I don't know it
+does happen … it affects Tolla and Dave's stories, why can't Tolla stay? And Dave tending bar? I wish I was there to
+see that."*
+
+1. **An exceptional event is a collision of state.** Nothing anywhere says *"some day, Tolla leaves early."*
+   - **A person's story carries pressures that rise**: something offstage that matters (for Tolla perhaps the clerk, a
+     message from Ninefold, First Cut). Each is a story activity whose urgency can grow, as a need's does.
+   - **Most days duty wins.**
+   - **One day a pressure tops duty at the moment the relief is late**, and the beat picks the unusual winner.
+   - **Never a draw**: it comes from state at that moment ([uncertainty.md](../../uncertainty.md)). Rarity is how
+     rarely two things line up.
+   - ⭐ **Authors write pressures, not events.** The storyteller seeds possibilities; the simulation decides whether one
+     happens.
+2. **The cover is a scene of its own**, out of the shipped proprietor-cover rule (the proprietor steps behind an empty
+   rail when someone orders; [employment.md](../../subsystems/employment.md) § Cover, on demand).
+   - Same set and practice, a different cast. It begins when the bartender leaves with no relief and ends at the
+     handoff when the relief arrives.
+   - Narrated in the coverer's own style. Dave is an expert who has not poured in years: the towel comes off his
+     shoulder at last, and maybe the voice he swears he has retired.
+   - It writes its own scene record ([stage-and-simulation-slate](../world/stage-and-simulation-slate.md) § How a scene
+     is expressed). A rare scene is recognizable by its cast.
+3. **A rare scene leaves an afterglow**, so the place remembers it:
+   - **witnesses** see it whether focused or not, because it is anything but routine;
+   - **a chronicle deed** for the coverer (*"Tended the rail for twelve minutes"*);
+   - **staff dialogue gated on the scene having happened** (*"I heard Dave was behind the bar?"*), told in each
+     teller's own way;
+   - **a new layer for the one who left**: *why couldn't she stay?* The answer is the pressure that won, told only to
+     those she trusts.
+
+The event feeds three stories at once (the one who left, the one who covered, the one who was late) and becomes the
+bar's lore. **What pulls Tolla away is a story question, left open** until her pressures are written.
+
+### ⭐⭐⭐ A story's pressure: open threads (2026-12-22) **[DECIDED — the owner: "your calls here are good ones and I like that we're borrowing from a few different systems, that's very on brand for our architecture"]**
+
+The owner's frame: *"the simulation exists to create narratives. narratives exist to carry moral weight. and the
+compact exists to keep the simulation and the narratives it creates in moral agreement. so a story's pressure is moral,
+it's political, it's a lot of things all pushing together in one direction or another."* The Compact's hand is already
+on it: consumer standing is minted by tropes through the Standing Act's Schedule C, so the law decides which narratives
+earn standing.
+
+Four options were weighed:
+
+| option | prior art | strengths | weaknesses |
+|---|---|---|---|
+| A. clocks | Blades in the Dark, Apocalypse World's fronts | very legible in text, easy to author | someone writes each clock's advance rule; it does not scale |
+| B. storylets | Fallen London's quality-based narrative, Emily Short's storylets, Valve's salience dialogue | modular, many authors, transparent | *available* is not *pressing* |
+| C. a director | Façade's drama manager, RimWorld's storytellers, Left 4 Dead's AI Director | dramatic pacing | an unseen hand deciding what happens to people; a pen with no name |
+| **D. unfinished tropes** | ours | **derived, not authored per character; natively multiplayer; legible; the moral weight sits in the roster and the law** | the matcher must know a partly matched trope; the roster must be rich |
+
+**Decided:**
+1. **D is the engine, A the display, B the authoring, and there is no anonymous C.**
+   - **An open thread is a partly matched trope.** Some steps have happened and the cast is half-bound. Its pull (the
+     Zeigarnik effect; Chekhov's gun) is a pressure on the cast toward the next step, weighted by their traits. It ends
+     when the closing step happens (the trope fires) or a `never` step kills it.
+   - **An open thread reads like a progress clock**, spoiler-gated by each player's appetite.
+   - **Authored scenes and dialogue (storylets) become available at a thread's stage.** Authors write moments; threads decide
+     when they are possible.
+   - **Pacing comes from pressures colliding** (exceptional events). A director, if one ever exists, is a named,
+     accountable pen.
+2. **Backstories are seeded beats**, so characters start the game partway through their threads. Tolla's betrothal is a
+   `promise`, her intended's false count a `break`, the token unfinished. The dossier already seeds evidence.
+3. **Players fill open roles in an NPC's threads by doing the steps**, not by accepting a quest.
+
+**Owed:** the matcher's partial match (an open thread as state).
+
+⚠ *Vocabulary corrected the same day: what this section first called an "open arc" is a **thread** (a trope in
+progress). An **arc** is several tropes working together (below).*
+
+**Quests, raised and not yet designed.** The owner: *"what I like about quests is they give you a way to package
+narratives. a good quest log is essential in most open world games and I don't think we have one yet. that should
+concern us."* The cherished reference is **EotL's Snipe Hunt in Gnomelands**: *"if there were no quest concept I
+dunno if it'd be the same."* The lean: **a quest is a packaged arc** (an authored set of storylets around one trope),
+and **a quest log is derived**: the open threads you hold a role in, and the contracts you hold.
+
+### ⭐⭐⭐ Beats, tropes, threads, arcs, quests, and the quest log (2026-12-22) **[DECIDED — the owner]**
+
+The owner: *"my understanding of arcs was that they were multiple tropes working together in concert to tell one larger
+narrative."* The EotL source confirms it: the Snipe Hunt (Gnomelands, Malifax, 1993) is several tropes in concert. The
+ogre's cure opens the hint; the hunt has a tool, a decoy (the snark) and a cage; the wished-for gift ends it.
+
+| level | what it is | example |
+|---|---|---|
+| **beat** | a descriptive unit read off the ledgers | `give`, `promise`, `break`, `aid` |
+| **trope** | a pattern of beats with a cast: one small story | *the broken promise*, *the wished-for gift*, *the cure* |
+| **thread** | **a trope in progress**: partly matched, its cast half bound. Chekhov's gun is an open thread | Tolla's betrothal: promised, broken, the token unfinished |
+| **arc** | **tropes working together to tell one larger narrative**, where the moral of the story lives | *Tolla's healing*: the broken promise, the taken heirloom, the heir to the count, the lamp |
+| **quest** | **an authored package**: an arc, its hand-placed storylets, its cast | *Flaxena's Snipe Hunt* |
+
+**Each level is a pattern over the one below.**
+- A trope is a pattern over beats (the shipped matcher).
+- **An arc is a pattern over tropes**: which tropes, in what order, with which shared cast, and what one trope's close
+  opens. Act cause chains help say which belong together.
+- So **arcs can emerge**: a roster arc (*the fall and the redemption*) can match tropes that happened with no author, the
+  way RimWorld and Crusader Kings stories feel like arcs.
+- **A quest is an arc an author has prepared.** Authorship is what made the Snipe Hunt cherished (every clue
+  hand-placed). The simulation supplies the physics, the economy, the alternative endings (*the gilded cage* or *set
+  free*) and the pedagogy (the snark taught by identification).
+
+**Pressure works at both levels.** An open thread pulls its cast toward its next beat. An open arc pulls toward its next
+trope: the long-range pull.
+
+**The quest log is derived.** It lists the arcs you hold a role in, with their threads inside:
+- **a packaged arc (a quest)** shows the package's title and framing, with its threads as clocks:
+  > **Flaxena's Snipe Hunt** · ✓ *the cure* · ■■□□ *the hunt* · □□□□ *the wished-for gift*
+- **an emergent arc** shows the roster arc's own telling;
+- **loose threads** belong to no arc yet (*a promise you made to Jory is still open*), and may later turn out to be part
+  of one.
+
+**States are per role, and the story is the world's:**
+- **active**, **dormant**, **abandoned** are yours. **Abandoning is a recorded beat** (`abandon`), which tropes can read,
+  and the story goes on without you: someone else can take the role.
+- **completed** and **failed** (a `never` step closed it) are the story's.
+
+**What you see** is a thread once you have **witnessed one of its steps**; more at a higher spoiler appetite. You may
+also **follow** a story you are not cast in (Jory and the *Merrow*), in a following section, watched and not held.
+
+### ⭐⭐⭐ Disclosure: own spoilers, instrument them, never prohibit (2026-12-22) **[DECIDED — the owner: "yes to all four"]**
+
+The owner: *"we need to figure out exactly how much information we want to disclose to the player about their quests in
+progress, or even undiscovered quests … each content author may have their own opinions … this game's philosophy behind
+spoilers is to own them and instrument them to the best of our ability rather than prohibition. so there's interested
+parties in the labor and consumer ends both and they both need to be compatible."* Built on the wiki's reveal model
+([wiki.md](../../subsystems/wiki.md) § The reveal model: capability deletes, appetite tags, epistemics is separate).
+
+1. **Three layers, with the engine as the gate:**
+   - **What your character knows is the baseline**, shown openly: the thread steps you witnessed and the storylets you
+     heard (the belief system and `tell` beats are its substrate).
+   - **The author writes a disclosure ladder** (the labor side). For each element of a package (a thread, a step, a
+     storylet, an ending), the hint at each level. The Snipe Hunt's *hunt*:
+     - 0: *Flaxena wants something.*
+     - 1: *She wants a live snipe; they're hard to catch.*
+     - 2: *Someone in town knows the trick; the ogre has heard of it.*
+     - 3: *A mechanical spider wraps it in wire; you'll need a cage, kept closed.*
+     How it is revealed is the author's craft, credited.
+   - **The player sets an appetite** (the consumer side): how far beyond their character's knowledge they want to see.
+     What lies below it comes tagged and folded: one click, never a wall.
+   - The engine enforces only the **max rule** (an element is as hidden as its most hidden container) and keeps
+     *earned only* from leaking.
+2. **"Earned only" is an author's right.** A twist ending no appetite reveals, only living it. **Its existence is always
+   disclosed** (*"This story has an ending you can only earn"*): the world publishes data and withholds explanation
+   ([uncertainty.md](../../uncertainty.md)).
+3. **Undiscovered stories:**
+   - **low appetite:** nothing until you witness a step;
+   - **higher appetite:** a tease at the author's level 0 (*"Something in Gnomelands wants a snipe"*) and a count of
+     the stories here you have not found;
+   - an author may declare a package **discover only**: no tease at any appetite, though it still counts in the totals.
+   - **Emergent stories:** whoever writes a roster trope or arc writes its ladder too, once, for every instance.
+4. **Instrumented:**
+   - **for authors**, in aggregate: where players stall (a clock that stops), which rung they unfold to get unstuck, how
+     many earned an ending versus looked;
+   - **for players**, a private mirror of what they unfolded;
+   - **never a public score** ([measurement.md](../../measurement.md));
+   - player-written guides are labor too, credited, and the wiki's reveal model tags them by level.
+
+**Authors decide how things are revealed; players decide how far they go, within what authors offer. Neither overrides
+the other.**
