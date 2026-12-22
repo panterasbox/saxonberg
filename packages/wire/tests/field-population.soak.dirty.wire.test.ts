@@ -442,6 +442,22 @@ function expectOkish(r: CommandResult): void {
 suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => {
   it('6a. hired on, the home field is ploughed and sown field by field', async () => {
     await toDay(SOW_DAY);
+    // Hired first, hands still free: the home field is wanted for the plough
+    // (the cover drive's step 13), so the herd goes to the back paddock.
+    // ⚠ (soak lane, 12-22) `move` belongs to the herdbook (or to a drafted
+    // animal beside you), and it reaches only the fields next to where you
+    // stand: asked in the field with no book it was unknown-verb, asked at
+    // the book in the yard the back paddock was two fields away — and the
+    // herd grazed the sown wheat to death by Stage C. So the hand carries the
+    // book into the home field, on shift, and puts it back after.
+    await goTo(YARD);
+    await doing(p, 'job apply for labourer');
+    await doing(p, 'get herdbook');
+    await goTo(HOME_FIELD);
+    await act(p, 'clock on');
+    await doing(p, 'move college herd to back paddock');
+    await goTo(YARD);
+    await doing(p, 'drop herdbook');
     await goTo(STORE);
     await doing(p, 'buy sickle');
     // Two hands: the sickle rides in a pocket until harvest, so the sacks,
@@ -451,19 +467,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // the crop on half the seed, so 50 kg sows about two-thirds of the
     // hectare — the gate end, the far side, and a strip of the middle.
     for (let i = 0; i < 2; i++) await doing(p, 'buy "seed wheat"');
-    // ⚠ Two words: the potting-soil sack answers to `compost` too, and a
-    // one-word query is not name-ranked (W2's scorer rule).
     // (The compost is bought at step 9: with both seed sacks in hand a third
     // sack is set down at the counter and left there.)
-    await goTo(YARD);
-    await doing(p, 'job apply for labourer');
-    // The home field is wanted for the plough (the cover drive's step 13).
-    // ⚠ (soak lane, 12-22) `move` belongs to the herdbook in the yard (or a
-    // drafted animal beside you): asked in the field it was unknown-verb, and
-    // the herd grazed the sown wheat to death by Stage C.
-    await doing(p, 'move college herd to back paddock');
     await goTo(HOME_FIELD);
-    await act(p, 'clock on');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
     // sows is ploughed by name.
     for (const field of ['the gate end', 'the middle', 'the far side']) {
