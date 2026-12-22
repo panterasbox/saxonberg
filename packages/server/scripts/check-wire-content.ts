@@ -166,7 +166,11 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // lounge's restroom, the Terminus café's drop-in, the public convenience, the
 // Sump and a newbie-wilds cottage — the restrooms the build shipped ARE its
 // subject (requirements § The drive, 49 steps), and the scaffold has none.
-export const WIRE_CONTENT_CEILING = 140;
+// → 141 (sanitation W10c, 2026-12-22; test-only, the paths soak's precedent):
+// `sanitation.soak.dirty` runs the requirements' span steps over the lounge
+// restroom and Stew, the bar's par and Market Street's restaurant supply, and
+// the Wharfside outfall — the soak's subjects, none of which the scaffold has.
+export const WIRE_CONTENT_CEILING = 141;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
