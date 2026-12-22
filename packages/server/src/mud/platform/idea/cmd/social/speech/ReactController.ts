@@ -145,7 +145,10 @@ export default class ReactController extends CommandController<ReactModel> {
    */
   private async reactToPost(model: ReactModel, context: CommandContext, reactor: Stuff & Soul): Promise<void> {
     const id = (model.postId ?? '').trim();
-    const entry = id ? await ForumsApi.getEntry(id) : null;
+    // A full id or a unique prefix of 4+, among the posts the reactor reads (forums, after W4).
+    const found = id ? await ForumsApi.findEntry(id) : null;
+    if (found !== null && !found.ok) return this.refuse(context, found);
+    const entry = found?.ok ? found.entry : null;
     if (entry === null || !MixinApi.isSubjectSubscriber(reactor)) {
       return this.refuse(context, new Refusal('forum-no-such-entry', { entry: id }));
     }

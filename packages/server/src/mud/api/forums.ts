@@ -128,6 +128,20 @@ function logic(): ForumsLogic {
   );
 }
 
+/** An entry named by a word (`ForumsApi.findEntry`): the one it names, or why none. */
+export type EntryFound =
+  | { ok: true; entry: Entry }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
+
+/** Who names entries by a typed word, and prints them short: the forum's controllers, `react`, the wiki's references. */
+const EntryWordCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/gathering/forum/ForumControllerBase#ForumControllerBase', {
+    includeSubclasses: true,
+  }),
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/speech/ReactController'),
+  SecurityPolicies.FromModule('/platform/idea/registry/WikiRegistry'),
+);
+
 export class ForumsApi {
   /** `forum on` — light a board on the subject `word` names (the pen at its path). */
   static async lightBoard(
@@ -154,6 +168,24 @@ export class ForumsApi {
   /** The board an entry is posted on, or null when its subject is gone. */
   static async boardOf(entry: Entry): Promise<BoardView | null> {
     return logic().boardOf(entry);
+  }
+
+  /**
+   * ⭐ The entry a word names for the acting person (forums, after W4): its
+   * full id, or a unique prefix of 4 or more characters (`6b29`, `#6b29…`),
+   * among the entries they may read — or `forum-no-such-entry`, or
+   * `entry-ambiguous` asking which. Gated to the forum's controllers, `react`
+   * and the wiki's reference resolver.
+   */
+  @CallSecurity(EntryWordCallers)
+  static async findEntry(asTyped: string): Promise<EntryFound> {
+    return logic().findEntry(asTyped);
+  }
+
+  /** An entry id as it prints: its shortest unique prefix, 4 characters at least (`6b29`). Gated as {@link findEntry}. */
+  @CallSecurity(EntryWordCallers)
+  static async shortId(id: string): Promise<string> {
+    return logic().shortId(id);
   }
 
   static async getEntry(id: string): Promise<Entry | null> {

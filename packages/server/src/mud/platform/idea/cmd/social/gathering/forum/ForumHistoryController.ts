@@ -22,7 +22,7 @@ export default class ForumHistoryController extends ForumControllerBase {
       throw err;
     }
     const count = history.versions.length;
-    const lines = [`#${history.entry} — ${count} version${count === 1 ? '' : 's'}`];
+    const lines = [`#${await this.shortOf(entry)} — ${count} version${count === 1 ? '' : 's'}`];
     for (const v of [...history.versions].reverse()) {
       // The time of day each version was written (UTC, as the server keeps it).
       const at = new Date(v.at).toISOString().slice(11, 16);

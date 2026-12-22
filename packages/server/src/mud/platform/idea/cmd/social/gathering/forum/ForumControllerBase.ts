@@ -137,9 +137,27 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
       this.fail(context, 'entry required', 'entry-required');
       return null;
     }
-    const entry = await ForumsApi.getEntry(id);
-    if (!entry) this.fail(context, `No entry '${id}'.`, 'no-such-entry');
-    return entry;
+    return this.entryByWord(id, context);
+  }
+
+  /**
+   * ⭐ The entry a typed word names (forums, after W4): a full id or a
+   * unique prefix of 4+ characters, among the entries the giver may read.
+   * Refused (worded by its row — no such entry, or which one) and null
+   * when it names none, or more than one.
+   */
+  protected async entryByWord(word: string, context: CommandContext): Promise<Entry | null> {
+    const found = await ForumsApi.findEntry(word);
+    if (!found.ok) {
+      this.refuse(context, found);
+      return null;
+    }
+    return found.entry;
+  }
+
+  /** An entry's id as it prints: its shortest unique prefix (`6b29`). */
+  protected async shortOf(entry: Entry): Promise<string> {
+    return ForumsApi.shortId(entry._id ?? '');
   }
 
   /** The acting person's forum face (the mixin every person composes). */

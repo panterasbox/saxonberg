@@ -190,7 +190,10 @@ async function billReference(n: string, label: string | null): Promise<Reference
  * Null otherwise — a sealed entry is no reference.
  */
 async function entryReference(kind: 'thread' | 'post', id: string, label: string | null): Promise<Reference | null> {
-  const entry = await ForumsApi.getEntry(id);
+  // A full id or a unique prefix of 4+ among the entries the writer reads
+  // (forums, after W4); a prefix two entries share stays as typed.
+  const found = await ForumsApi.findEntry(id);
+  const entry = found.ok ? found.entry : null;
   if (entry === null || entry.isSealed() || (kind === 'thread' && !entry.isRoot())) return null;
   const board = entry.getSubject();
   if (!(await AccessApi.mayRead(board)) || (await SubjectApi.readersWord(board)) !== 'public') return null;

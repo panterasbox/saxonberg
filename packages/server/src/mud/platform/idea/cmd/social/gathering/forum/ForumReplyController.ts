@@ -4,7 +4,6 @@
 
 import type { CommandContext } from '../../../../../../api/command';
 import { Mml } from '../../../../../../api/mml';
-import { ForumsApi } from '../../../../../../api/forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { ArgumentRelation } from '../../../../../../api/forums';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
@@ -18,8 +17,8 @@ export default class ForumReplyController extends ForumControllerBase {
       SubjectSubscriber;
     const entryId = (model.entry ?? '').trim();
     if (!entryId) return this.fail(context, 'entry required', 'entry-required');
-    const parent = await ForumsApi.getEntry(entryId);
-    if (!parent) return this.fail(context, `No entry '${entryId}'.`, 'no-such-entry');
+    const parent = await this.entryByWord(entryId, context);
+    if (!parent) return;
     const isOrdered = parent.getOrganizer() === 'ordered';
     const { relation, count } = this.valence(model);
 
@@ -37,7 +36,7 @@ export default class ForumReplyController extends ForumControllerBase {
       if (!body) return this.fail(context, 'body required', 'body-required');
       try {
         const entry = await actor.attachClaim(parent, relation, body);
-        this.send(context, Mml.compose`\nAttached (#${entry._id ?? '?'}).\n`);
+        this.send(context, Mml.compose`\nAttached (#${await this.shortOf(entry)}…).\n`);
       } catch (err) {
         return this.failFrom(context, err, 'reply-failed');
       }
@@ -54,14 +53,14 @@ export default class ForumReplyController extends ForumControllerBase {
     }
     // `--quote <entry>`: the post quoted, as it stands now (forums N5).
     const quoteId = (model.quote ?? '').trim();
-    const quote = quoteId ? await ForumsApi.getEntry(quoteId) : null;
-    if (quoteId && !quote) return this.fail(context, `No entry '${quoteId}'.`, 'no-such-entry');
+    const quote = quoteId ? await this.entryByWord(quoteId, context) : null;
+    if (quoteId && !quote) return;
     const body = await this.resolveBody(model, context, 'Compose your reply:');
     if (body === null) return; // needs-input, noted (a script has no editor)
     if (!body) return this.fail(context, 'body required', 'body-required');
     try {
       const entry = await actor.replyToEntry(parent, body, quote ? { quote } : {});
-      this.send(context, Mml.compose`\nReplied (#${entry._id ?? '?'}).\n`);
+      this.send(context, Mml.compose`\nReplied (#${await this.shortOf(entry)}…).\n`);
     } catch (err) {
       return this.failFrom(context, err, 'reply-failed');
     }
