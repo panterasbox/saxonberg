@@ -119,8 +119,13 @@ test.describe('sanitation — the walk', () => {
       await sayAwaiting(page, 'look', 'A door marked RESTROOM stands at the back.');
       await aNeed(page, handle);
       await sayAwaiting(page, 'relieve', "The restroom's through that door.");
-      const inside = await sayAwaiting(page, 'go restroom', 'You go into the restroom.');
-      expect(inside).toContain('A small, clean restroom: a toilet, a basin under a mirror, a light. The only way is out.');
+      // The move's line, then the room's own look (the client looks on arrival).
+      const inside = await sayAwaiting(
+        page,
+        'go restroom',
+        'A small, clean restroom: a toilet, a basin under a mirror, a light. The only way is out.',
+      );
+      expect(inside).toContain('You go into the restroom.');
       await sayAwaiting(page, 'relieve', /You use the toilet, and flush\./);
       await sayAwaiting(page, 'out', 'You come out of the restroom.');
     } finally {
@@ -141,10 +146,12 @@ test.describe('sanitation — the walk', () => {
         'relieve',
         "There's no restroom here. The nearest is the public convenience on the market square.",
       );
-      // The backticked commands render as commands a person can read (and tap), not as backticks.
-      await expect.poll(async () => (await transcript(page)).slice(-600), { timeout: 10_000 }).toMatch(/relieve in <vessel>/);
-      expect(said).toMatch(/relieve here/);
-      expect(said).not.toContain('`');
+      // The way to go anyway, as the approved line gives it (backticks are how every refusal names a command; the
+      // client shows them as written).
+      await expect
+        .poll(async () => (await transcript(page)).slice(-600), { timeout: 10_000 })
+        .toContain('`relieve in <vessel>` or `relieve here` goes anyway.');
+      expect(said).toContain("There's no restroom here. The nearest is the public convenience on the market square.");
     } finally {
       await close();
     }
