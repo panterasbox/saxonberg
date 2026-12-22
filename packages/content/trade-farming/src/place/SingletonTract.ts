@@ -13,4 +13,7 @@
 import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import Tract from './Tract';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Tract already
+// composes Persistable, so this stack's Singleton outside Persistable
+// (getDurableHandle) stands until the base takes the mixin itself.
 export default class SingletonTract extends SingletonMixin(Tract) {}

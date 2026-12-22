@@ -31,6 +31,9 @@ import { DurableMixin } from '../../lib/material/Durable';
 // part line of firebrick that wears with every firing and is relined with
 // `fit lining to <oven>`. A row with no `bill` is one piece and wears
 // nothing — a lamp and a campfire are fireboxes, not ovens.
+// mixin-order: diverges -- a subclass cannot reorder its base: Hob already
+// composes Placing, so this stack's Container outside Placing (placementFor)
+// stands until the base takes the mixin itself.
 const OvenBase = AssembledMixin(DurableMixin(ContainerMixin(Hob)));
 
 export default class Oven extends OvenBase {}

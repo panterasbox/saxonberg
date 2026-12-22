@@ -22,6 +22,9 @@
 import Compartment from './Compartment';
 import { PersistableMixin } from '../../lib/persistence/Persistable';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Compartment
+// already composes Shore, so this stack's Persistable outside Shore
+// (onCreate) stands until the base takes the mixin itself.
 export default class Hold extends PersistableMixin(Compartment) {
   /**
    * ⭐ Stood up by her warren, never alone by its key:

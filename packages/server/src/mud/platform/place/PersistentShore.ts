@@ -27,4 +27,7 @@
 import Shore from './Shore';
 import { PersistableMixin } from '../../lib/persistence/Persistable';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: the Shore class
+// already composes Shore, so this stack's Persistable outside Shore (onCreate) stands
+// until the base takes the mixin itself.
 export default class PersistentShore extends PersistableMixin(Shore) {}

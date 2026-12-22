@@ -45,6 +45,10 @@ import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 // ⭐ Assembled (repair D4): a cook pot is a recipe output that wears, so
 // it is of a family that is parts or one piece — a cast pot is one piece,
 // says so, and is mended as one. `lint:bills` arm 7d is the rule.
+// mixin-order: diverges -- a subclass cannot reorder its base: ServingVessel
+// already composes Soilable and Brushable, so this stack's Durable outside
+// Soilable (brushRefusal, brushDown); Durable outside Brushable
+// (brushRefusal, brushDown) stands until the base takes the mixin itself.
 const CookPotBase = AssembledMixin(
   ManualBuildMixin(ToolMixin(DurableMixin(ServingVessel))),
 );

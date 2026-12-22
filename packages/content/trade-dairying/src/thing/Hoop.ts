@@ -22,6 +22,10 @@ import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 import { MouldMixin } from '@saxonberg/server/mud/lib/mould/Mould';
 import { PlacingMixin } from '@saxonberg/server/mud/lib/spatial/Placing';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: CraftVessel
+// already composes Soilable and Brushable, so this stack's Durable outside
+// Soilable (brushRefusal, brushDown); Durable outside Brushable
+// (brushRefusal, brushDown) stands until the base takes the mixin itself.
 const HoopBase = PlacingMixin(MouldMixin(DurableMixin(CraftVessel)));
 
 export default class Hoop extends HoopBase {}

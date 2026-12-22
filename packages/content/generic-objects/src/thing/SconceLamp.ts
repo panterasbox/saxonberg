@@ -23,4 +23,7 @@
 import ColdLight from "@saxonberg/server/mud/platform/thing/ColdLight";
 import { AdornmentMixin } from "@saxonberg/server/mud/lib/boundary/Adornment";
 
+// mixin-order: diverges -- a subclass cannot reorder its base: ColdLight
+// already composes Wearable, so this stack's Slottable outside Wearable
+// (fitsSlot) stands until the base takes the mixin itself.
 export default class SconceLamp extends AdornmentMixin(ColdLight) {}

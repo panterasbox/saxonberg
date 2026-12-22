@@ -113,6 +113,9 @@ const KeptAnimalBody = HandlingMixin(
 // It was NOT true of the player Avatar, the Cast member, the Extra, the
 // ShadeAvatar and the Corpse that also descend from `Creature`. A person is
 // nobody's property.
+// mixin-order: diverges -- a subclass cannot reorder its base: KeptAnimalBody
+// already composes Equanimity, so this stack's Behaved outside Equanimity
+// (comeIntoView) stands until the base takes the mixin itself.
 const KeptAnimalBase = PersistableMixin(
   ChattelMixin(
     BrandedMixin(
