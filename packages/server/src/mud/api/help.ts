@@ -219,7 +219,7 @@ export class HelpApi {
 
   /**
    * ⭐ What `help <word>` means, in one place (tooltips D7): a verb, then a
-   * concept, a collection, and the engine surface — the order a player
+   * concept, a collection, the engine surface, and a law — the order a player
    * means by a bare word. The `help` verb and a tooltip's glossary term
    * both resolve through here, so a term's tooltip and the page `help`
    * shows can never be two different topics. A verb CATEGORY is not a
@@ -236,6 +236,15 @@ export class HelpApi {
       HelpApi.conceptTopic(w, viewer) ??
       HelpApi.collectionTopic(w, viewer) ??
       HelpApi.apiTopic(w, viewer) ??
+      // ⭐ The law rung (cms D21, ruling 15): a law of the Compact by its
+      // citation key (`access-act`). LAST of the named rungs, so a law never
+      // takes a word from anything asked before it — `draft` stays the
+      // ranching verb, and `law.draft` is the law (the exact-id rung).
+      HelpApi.applyFilter(
+        [catalogue()?.findLawTopic(w)].filter((t): t is HelpTopic => t != null),
+        (t) => t.spoiler,
+        viewer,
+      )[0] ??
       HelpApi.fullTopic(w, viewer)
     );
   }

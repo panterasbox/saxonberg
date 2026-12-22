@@ -7128,7 +7128,9 @@ export type HelpKind =
   | 'mixin'
   | 'type'
   | 'collection'
-  | 'concept';
+  | 'concept'
+  /** A law of the Compact, read as its provisions (`help law.<leaf>`). */
+  | 'law';
 
 /** The typed edges between help topics — see {@link HelpRelation}. */
 export type HelpRelationKind =

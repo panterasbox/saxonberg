@@ -42,6 +42,7 @@ import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import { SchemaDoc } from '../../../lib/persistence/SchemaDoc';
 import type { FieldMeta } from '../../../lib/mixin';
 import type { ConductCode } from '../../../api/moderation';
+import type { Law, LawLine } from '../../../lib/governance/Law';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 // ── The parsed shape of `author-surface.json` (the build artifact the
@@ -109,6 +110,10 @@ const KIND_TITLE: Record<HelpKind, string> = {
   mixin: "Mixins",
   type: "Types",
   collection: "Collections",
+  // ⚠ Never listed: a law is reached by `help law.<leaf>` and the last
+  // bare-word rung only (cms ruling 15) — it is in no category, no search
+  // group and no index slice, so KIND_ORDER leaves it out.
+  law: "Laws",
 };
 
 /** Strip the `Mixin` suffix from a registry value: `ContainerMixin` → `Container`. */
@@ -199,6 +204,13 @@ export default class HelpCatalogue extends HelpCatalogueBase {
    */
   private siteBase: string | null = null;
   private sitePages: Record<string, string> = {};
+  /**
+   * ⭐ The laws of the Compact as reference entries (cms D21), by id
+   * `law.<leaf>` — held APART from {@link topics}, so a law is reached only by
+   * its id and by the last rung of `help <word>`: never by an index slice, a
+   * category, a search or a typeahead (ruling 15 names exactly two ways in).
+   */
+  private lawTopics: Map<string, HelpTopic> = new Map();
   /** One-shot guard so the degrade warning logs exactly once. */
   private warnedMissingSurface = false;
   /** Same, for the schema docs. */
@@ -219,11 +231,21 @@ export default class HelpCatalogue extends HelpCatalogueBase {
     surface?: AuthorSurface | null;
     schema?: SchemaDoc[] | null;
     concepts?: HelpTopic[] | null;
+    /** The laws to project — `undefined` reads the Compact's; `null`/`[]` none. */
+    laws?: readonly Law[] | null;
   }): Promise<void> {
     this.concepts =
       opts === undefined || opts.concepts === undefined
         ? await loadConceptTopics()
         : (opts.concepts ?? []);
+    const laws =
+      opts === undefined || opts.laws === undefined
+        ? await loadCompactLaws()
+        : (opts.laws ?? []);
+    this.lawTopics = new Map(laws.map((law) => {
+      const topic = projectLaw(law);
+      return [topic.id, topic] as const;
+    }));
     const commandDefs = opts?.commandDefs ?? CommandApi.allDefinitions();
     const surface =
       opts === undefined || opts.surface === undefined
@@ -283,7 +305,17 @@ export default class HelpCatalogue extends HelpCatalogueBase {
   public getTopic(id: string): HelpTopic | null {
     this.ensureWarm();
     const topic = this.topics!.get(id);
-    return topic ? this.withAnswers(topic) : null;
+    return topic ? this.withAnswers(topic) : (this.lawTopics.get(id) ?? null);
+  }
+
+  /**
+   * ⭐ The law whose citation key is `leaf` (`access-act`), as its reference
+   * entry — or null. The last named rung of `help <word>` (cms D21): a law
+   * never takes a word from a verb, a category, a concept, a collection or
+   * an Api, because every one of those is asked first.
+   */
+  public findLawTopic(leaf: string): HelpTopic | null {
+    return this.lawTopics.get(`law.${leaf.trim().toLowerCase()}`) ?? null;
   }
 
   public indexSlice(): HelpIndexEntry[] {
@@ -1254,5 +1286,60 @@ async function loadConductTopic(): Promise<HelpTopic | null> {
     relations: [],
     spoiler: false,
     source: { subdivision: "commands", ref: "concept:conduct" },
+  };
+}
+
+
+// ── The law projector — the Compact's laws as reference entries (cms D21) ──
+
+/**
+ * Every law of the Compact that parses, read by the ONE reader of a law's
+ * shape (`LawCatalogue`). Only the Compact's root: a body's own rules and a
+ * realm's `local-law` get no entry (ruling 15).
+ *
+ * @nothing no store (a unit world, pre-boot): no law topics, and every other projector is unaffected.
+ */
+async function loadCompactLaws(): Promise<readonly Law[]> {
+  try {
+    const { default: Catalogue } = await import("./LawCatalogue");
+    const laws = StuffApi.singletonSync("/platform/idea/catalogue/LawCatalogue", () => new Catalogue());
+    return await laws.laws();
+  } catch {
+    // @quiet no document store yet (pre-boot, a unit test): the rulebook goes on without laws.
+    return [];
+  }
+}
+
+/**
+ * One law as a reference entry: its title, then each article and provision
+ * by its number, in the document's order, nested under its parent; a
+ * repealed provision keeps its number and reads *repealed*. No typed clause,
+ * no relations, no *cited by* (ruling 15).
+ */
+function projectLaw(law: Law): HelpTopic {
+  const leaf = law.getLeaf();
+  const lines: string[] = [law.getTitle()];
+  const walk = (entries: readonly LawLine[], depth: number): void => {
+    for (const line of entries) {
+      const indent = "  ".repeat(depth);
+      if (line.title !== undefined) {
+        lines.push("", `${indent}${line.id ? `${line.id}. ` : ""}${line.title}${line.text ? ` ${line.text}` : ""}`);
+      } else {
+        lines.push(`${indent}${line.id} ${line.repealed ? "repealed" : line.text}`.trimEnd());
+      }
+      walk(line.provisions, line.title !== undefined ? depth : depth + 1);
+    }
+  };
+  walk(law.getArticles(), 0);
+  return {
+    id: `law.${leaf}`,
+    kind: "law",
+    title: law.getTitle(),
+    summary: "",
+    keywords: [leaf],
+    body: Mml.escape(lines.join("\n")),
+    relations: [],
+    spoiler: false,
+    source: { subdivision: "commands", ref: `law:${leaf}` },
   };
 }
