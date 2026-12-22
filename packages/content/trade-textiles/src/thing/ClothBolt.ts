@@ -44,6 +44,11 @@ import type { Grade } from '@saxonberg/server/mud/lib/craft/Grade';
  * degummed in a copper, and (the recorded next consumers) wool scoured,
  * linen piece-bleached.
  */
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Constructed, Dyed, Thermal rather than Dyed, Constructed,
+// Thermal. The tree has no one order for those lines yet; choosing one is the
+// owner's.
 const ClothBoltBase = FinishingMixin(
   ThermalMixin(StackableMixin(CraftedMixin(ConstructedMixin(DyedMixin(Good))))),
 );
