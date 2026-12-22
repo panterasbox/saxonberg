@@ -11,8 +11,9 @@
 
 > ⭐⭐ **Canon rulings of 2026-12-21** (the owner, on the audit; the sections they touch are marked):
 > 1. **The Eternal City and Market Street are the alpha's, and lore after it.** The owner: *"eternal-city and market
->    street are not going to exist past the alpha except as lore."* The Eternal City is **not** Terminus's nickname.
->    Characters born or living there (Bev, Dave) carry it as their history.
+>    street are not going to exist past the alpha except as lore."* **After the alpha, "Eternal City" appears in no
+>    content.** What players nickname anything is theirs, not ours (the owner: *"what something gets nicknamed is not
+>    something I control"*). Characters born or living there (Bev, Dave) carry it as their history.
 > 2. **Terminus's government is not the Compact.** The owner: *"terminus government is not the compact that's dumb."*
 >    The fiction's chartered order is one government among many; the Compact is the real polity, and its seat in the
 >    fiction is the **City of Saxonberg** ([saxonberg-city-slate](./slates/world/saxonberg-city-slate.md)).

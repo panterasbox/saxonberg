@@ -42,7 +42,7 @@
 
 The four the audit ranks biggest come first.
 
-1. ✅ *Ruled: the Eternal City and Market Street are the alpha's, lore after it; not Terminus's nickname.* **What "the Eternal City" means** (bible 686–699, 817–818, passim). The bible says it is the ancient **dead** city
+1. ✅ *Ruled: the Eternal City and Market Street are the alpha's, lore after it; after the alpha "Eternal City" appears in no content. Nicknames are the players'.* **What "the Eternal City" means** (bible 686–699, 817–818, passim). The bible says it is the ancient **dead** city
    under the University, whose name the University keeps. Place-names-slate § The fixed points and the new bar canon say
    it is what everyone calls **Terminus**, its living nickname (*"why is it eternal: it has never fallen…"*, an open
    seed). Does Terminus's nickname inherit the ruin's name, or does the lore change?
