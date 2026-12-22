@@ -284,7 +284,7 @@ describe('3. the first wage discharges the Note', () => {
   it('⭐ the moment a wage lands the note discharges: a message, no note in the wallet, the balance theirs', async () => {
     // The newcomer banks (an account to be paid into), the founder puts
     // them on the Counting-Houses' chart and pays them a wage from the
-    // house — a house that opened on the treasury's advance.
+    // house — a house the Treasury funds for it.
     // They arrived in the hall (the start location the drive set) and
     // introduce themselves — until they do, the founder sees "a human"
     // and has no name to appoint.
@@ -296,6 +296,10 @@ describe('3. the first wage discharges the Note', () => {
     // the worker, so the wage stands on the book first — as a shift the
     // house could not pay would have left it.
     await owe(COUNTING_HOUSES, a, 5);
+    // ⭐ Alpha faucets: only Dave's Bar opens on an advance; the
+    // Counting-Houses open on nothing, so the Treasury funds the wage first
+    // (the Minister's own act, the drive's staging — not a faucet).
+    expectOk(await founder.cmd(`treasury appropriate 5 to ${COUNTING_HOUSES}`));
     const paid = await founder.prose(`house payroll ${aName} 5`);
     expect(paid).toMatch(/You pay .* a wage of 5 zorkmids/);
     const heard = await a.prose('wallet');
