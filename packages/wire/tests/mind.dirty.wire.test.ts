@@ -30,9 +30,9 @@ import {
   plain,
   expectOk,
   nourish,
+  dress,
   hand,
   tire,
-  dress,
   stage,
   advanceWorldClock,
   restartWorld,
@@ -195,29 +195,39 @@ suite('mind — one meter on every mind', () => {
   });
 
   it('3 · the body slows recovery: fed and rested lifts within the hour; hungry and weary does not', async () => {
-    const fed = await player('fed', HALL);
-    const lean = await player('lean', HALL);
-    // ⭐ Dressed for the hall (D66, sanitation W10): its doors stand open on a
-    // 268 K plaza, and an undressed body shivers through the hour — the cold,
-    // not the meal, would decide what this step reads.
-    for (const s of [fed, lean]) await dress(s);
-    await nourish(fed);
-    for (const s of [fed, lean]) {
-      await say(s, 'sit');
-      await stageMind(s.handle, '68');
+    // ⭐ Dressed, and held at a room's 295 K settled before the bodies arrive
+    // (W10b; the one-clock step 3 precedent). The testbed hall's doors stand
+    // open on a 268 K winter plaza, where a body shivers even in a winter
+    // coat — and seated at 293 K in that coat it still shivers by a few watts
+    // (need 87 W against 84 usable). Either way the cold feed's drag (×0.75,
+    // read since sanitation W0 brings the heat budget current before the
+    // hour's slices) — not the meal — would decide what this step reads.
+    expect(await say(wiz, 'testharness air-pin 295')).toMatch(/held at 295 K/);
+    try {
+      await advanceWorldClock('2 hours');
+      const fed = await player('fed', HALL);
+      const lean = await player('lean', HALL);
+      for (const s of [fed, lean]) await dress(s);
+      await nourish(fed);
+      for (const s of [fed, lean]) {
+        await say(s, 'sit');
+        await stageMind(s.handle, '68');
+      }
+      await say(wiz, `testharness pool ${lean.handle} satiation 10`);
+      await say(wiz, `testharness pool ${lean.handle} sleep 30`);
+      await fed.drainProse();
+      await advanceWorldClock('1 hour');
+      await nourish(fed);
+      const f = await mindOf(fed.handle);
+      const l = await mindOf(lean.handle);
+      log('fed / lean', `${JSON.stringify(f)} / ${JSON.stringify(l)}`);
+      expect(f?.band).toBe('steady');
+      expect(l?.band).toBe('unsettled');
+      expect(await hear(fed, 3_000)).toMatch(/You feel steady again\./);
+    } finally {
+      await say(wiz, 'testharness air-unpin');
     }
-    await say(wiz, `testharness pool ${lean.handle} satiation 10`);
-    await say(wiz, `testharness pool ${lean.handle} sleep 30`);
-    await fed.drainProse();
-    await advanceWorldClock('1 hour');
-    await nourish(fed);
-    const f = await mindOf(fed.handle);
-    const l = await mindOf(lean.handle);
-    log('fed / lean', `${JSON.stringify(f)} / ${JSON.stringify(l)}`);
-    expect(f?.band).toBe('steady');
-    expect(l?.band).toBe('unsettled');
-    expect(await hear(fed, 3_000)).toMatch(/You feel steady again\./);
-  });
+  }, 420_000);
 
   it('4, 5 · company — a two-way exchange — restores, less for the shy', async () => {
     await wizTo(HALL);
@@ -469,6 +479,10 @@ suite('mind — one meter on every mind', () => {
   it('16 · an animal: a frightened wolf fights at a lower edge, and never faints', async () => {
     await wizTo(SHAFT_HEAD);
     const wolf = await ev<string>(`StuffApi.findByTemplatePath('${WOLF}').stuffId`);
+    // ⭐ Brought current first (W10b): the wolf is read by nobody between the
+    // drive's clock jumps, so a stage over a stale stamp was recovered away by
+    // the read that followed it (step 3's settling hours tipped it).
+    await mindOf(`#${wolf}`);
     await stageMind(`#${wolf}`, 'ragged');
     const m = await mindOf(`#${wolf}`);
     expect(m?.edge).toBeCloseTo(0.7);

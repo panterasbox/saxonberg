@@ -12,6 +12,7 @@
 #
 # A plain, zone-less Location (a social pocket, not a grid cell) — no
 # coordinates, no SingletonMixin (repeated clones are the whole point).
+extends: /world/lounge/place/kind/pocket-room
 class: /world/lounge/place/Lounge
 data:
   warren: /world/lounge/idea/warren

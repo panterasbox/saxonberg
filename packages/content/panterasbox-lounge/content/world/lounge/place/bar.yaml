@@ -20,6 +20,9 @@
 class: /world/lounge/place/Bar
 extends: /trade/hospitality/place/bar
 data:
+  # The pocket's air (W10b; `place/kind/pocket-room`) — the lounge stands
+  # in no weather.
+  _biomePath: /world/lounge/idea/biome
   # ⚠ `coords:` is the MEMBERSHIP operation — `setCoords` is the only way
   # an authored row joins a zone. The bar is one cell north of the lounge
   # grid's origin: the lounge room a newcomer arrives in sits at 0,0,0 (the

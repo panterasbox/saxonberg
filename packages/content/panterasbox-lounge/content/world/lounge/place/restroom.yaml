@@ -14,6 +14,7 @@
 #
 # The lounge expects it CLEAN (`norms:`) — leaving it worse than that is
 # what the commons tropes judge.
+extends: /world/lounge/place/kind/pocket-room
 class: /platform/place/PersistentHall
 data:
   # One cell below the lounge's host room, which stands at the grid's origin.

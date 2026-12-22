@@ -365,8 +365,8 @@ async function chronicle(s: Session, until?: RegExp): Promise<string> {
 
 beforeAll(async () => {
   await founderAt(RESTROOM);
-  // ⚠ Stew's body drains food and water like anyone's (recorded): fed at the start.
-  await nourishCast(STEW);
+  // ⭐ Stew is never fed (W10b): a constructed person runs on no food, so the
+  // drive's long jumps are his to survive as they stand.
   // A long jump's backlog: an eval may wait on a settling world.
   await founder.cmd('settings set eval.timeoutMs 60000');
 }, 600_000);
@@ -451,16 +451,10 @@ async function cleanRestroomFloor(): Promise<void> {
  */
 const asStew = (t: string): string => t.replace(/^Steward 6 /gm, 'Stew ');
 
-/**
- * ⚠ Stew's body drains food and water like anyone's (no species capability
- * gates metabolism), and he dies of thirst in two game days — recorded for
- * the owner; the drive feeds him across its long jumps (`nourishCast`).
- */
 /** A jump to an hour of the day with nobody signed in (a long day awake at *need to go now* is the limit). */
 async function quietlyTo(hour: number): Promise<void> {
   for (const s of open.values()) if (s.isOpen()) s.close();
   await advanceToHour(hour);
-  await nourishCast(STEW).catch(() => undefined);
   await founderAt(RESTROOM);
 }
 
@@ -1093,7 +1087,6 @@ suite('sanitation — the blocking drive', () => {
     await holds(tom, { bladderL: 0, bowelKg: 0 });
     for (const s of open.values()) if (s.isOpen()) s.close();
     await advanceToHour(23);
-    await nourishCast(STEW).catch(() => undefined);
     // Signed in again: what the first beat says arrives with the arrival (never drained).
     tom = await Session.open(tom.handle, { startLocation: RESTROOM });
     open.set(tom.handle, tom);
@@ -1176,9 +1169,9 @@ suite('sanitation — the blocking drive', () => {
     // A witness at the basins, to see him wash.
     const yul = await fresh('yul', RESTROOM);
     expect(await ev<string>(`StuffApi.findByTemplatePath('${DAVE}')?.getEnclosingPlace()?.getTemplatePath() ?? ''`)).toBe(OFFICE);
-    // Fed and watered (setup), so nothing but the need presses past the cold of the office.
+    // Fed and watered (setup), so nothing but the need presses.
     await nourishCast(DAVE);
-    // At *need to go now*: pressing, so it outranks the cold the office leaves him in.
+    // At *need to go now*: pressing, so it outranks his other beats.
     await stage(DAVE, 'setBladderL', 0.47);
     // …held only now, not since the drive began (a day awake at *now* is the limit, step 18).
     await stage(DAVE, 'setUrgentDwellS', 0);
@@ -1258,6 +1251,12 @@ suite('sanitation — the blocking drive', () => {
     const stew = await bodyOf(STEW);
     expect(stew.elimination?.producesWaste ?? false).toBe(false);
     expect(stew.elimination?.bladderL ?? 0).toBe(0);
+    // ⭐ …and never eats (W10b): unfed through every jump before this one, a
+    // made person's food and water stand where they began.
+    note(`step 37: Stew ${JSON.stringify(stew.reserves)} ${JSON.stringify(stew.conditions)}`);
+    expect(stew.conditions.map((c) => c.templatePath).join(' ')).not.toMatch(/starv|dehydrat|dying|hypotherm/);
+    expect(stew.reserves?.satiation ?? 0).toBeGreaterThan(99);
+    expect(stew.reserves?.hydration ?? 0).toBeGreaterThan(99);
     ghost.close();
   });
 
@@ -1296,7 +1295,6 @@ suite('sanitation — the blocking drive', () => {
       await nourish(s);
     }
     await advanceWorldClock('10 hours');
-    await nourishCast(STEW).catch(() => undefined);
     for (const s of open.values()) if (s.isOpen() && s !== acc && s !== ctl) await nourish(s).catch(() => undefined);
     const a = await bodyOf(acc.handle);
     const c = await bodyOf(ctl.handle);
@@ -1312,7 +1310,6 @@ suite('sanitation — the blocking drive', () => {
     await dress(warm);
     for (const s of [warm, cold]) await nourish(s);
     await advanceWorldClock('8 hours');
-    await nourishCast(STEW).catch(() => undefined);
     for (const s of open.values()) if (s.isOpen() && s !== warm && s !== cold) await nourish(s).catch(() => undefined);
     const w = await bodyOf(warm.handle);
     const c = await bodyOf(cold.handle);
@@ -1397,7 +1394,6 @@ suite('sanitation — the blocking drive', () => {
     await sal.drainProse();
     // The incubation is six game hours.
     await advanceWorldClock('6 hours');
-    await nourishCast(STEW).catch(() => undefined);
     for (const s of open.values()) if (s.isOpen() && s !== sal) await nourish(s).catch(() => undefined);
     let cramp = '';
     for (let i = 0; i < 8 && !hasLine(cramp, LINES.cramp); i++) {
@@ -1485,7 +1481,6 @@ suite('sanitation — the blocking drive', () => {
       ev<number>(`RenownApi.recompute().then(() => RenownApi.renownOf(StuffApi.findById('${await idOf(sal)}').getIdentityPath()))`);
     const before = await renown();
     await advanceWorldClock('7 hours');
-    await nourishCast(STEW).catch(() => undefined);
     for (const s of open.values()) if (s.isOpen() && s !== tess) await nourish(s).catch(() => undefined);
     const t = await bodyOf(tess.handle);
     expect(t.conditions.map((c) => c.templatePath)).toContain(SALMONELLA);

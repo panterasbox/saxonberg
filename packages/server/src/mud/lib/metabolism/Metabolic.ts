@@ -886,6 +886,16 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      */
     protected integrateSlice(sliceSec: number): void {
       const stepMin = sliceSec / 60;
+      // ⭐ A body that runs on no food (`runsOnFood`) still tires and gets its
+      // breath back; nothing it eats, burns or lays down moves.
+      if (!this.runsOnFood()) {
+        this.coupledRecovery(stepMin);
+        this.clearBurdens(stepMin);
+        this.decayWind(stepMin);
+        this.decayTolerance(stepMin);
+        this.countSleptSlice(sliceSec);
+        return;
+      }
       this.absorbDigestion(stepMin);
       this.basalDrain(stepMin);
       this.coupledRecovery(stepMin);
@@ -1279,7 +1289,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * (no recovery, no slow stock). One caller: `Character.sleepThroughAbsence`.
      */
     public drainFallow(sec: number, floorPct: number): void {
-      if (!(sec > 0)) return;
+      if (!(sec > 0) || !this.runsOnFood()) return;
       const self = this as unknown as MetabolicHost;
       const D = METABOLIC_DEFAULTS;
       const stepMin = sec / 60;
@@ -1291,6 +1301,19 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         const take = Math.min(want, cur - floorPct);
         if (take > 0) self.adjustReserve(key, Quantity.of(-take, '%'));
       }
+    }
+
+    /**
+     * ⭐ Does this body run on food? Every body but a made one
+     * (`Organism.isMadeBody` — a machine's lifecycle, the constructed
+     * people's). A made body eats and drinks nothing: no basal drain, no
+     * digestion, no flesh or lean laid down, no micronutrient clock, and its
+     * recovery costs no fuel, so it neither starves nor thirsts however long
+     * it works (sanitation W10b; Stew kept the lounge round the clock and read
+     * *the body of Steward 6* in two game days).
+     */
+    protected runsOnFood(): boolean {
+      return !(this as unknown as MetabolicHost).isMadeBody();
     }
 
     /**
@@ -1430,14 +1453,15 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       // slice, not just slice-to-slice.
       let satiation = this.reserveCurrent("satiation");
       let hydration = this.reserveCurrent("hydration");
+      // A body that runs on no food recovers at no cost in it.
+      const fueled = this.runsOnFood();
 
       for (const consumer of this.coupledConsumers()) {
         // The throttle re-reads the running hydration, so a consumer
         // that drank the tank dry throttles the next one too.
-        const throttle = Math.max(
-          0,
-          Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT),
-        );
+        const throttle = fueled
+          ? Math.max(0, Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT))
+          : 1;
         const own = Math.max(0, Math.min(1, consumer.throttle ?? 1));
         let gain =
           consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2 * sleep * own;
@@ -1455,18 +1479,18 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
 
         // Fuel-limit to what both tanks can still pay for.
         const maxBySat =
-          consumer.satiationCost > 0
+          fueled && consumer.satiationCost > 0
             ? satiation / consumer.satiationCost
             : Infinity;
         const maxByHyd =
-          consumer.hydrationCost > 0
+          fueled && consumer.hydrationCost > 0
             ? hydration / consumer.hydrationCost
             : Infinity;
         gain = Math.min(gain, maxBySat, maxByHyd);
         if (gain <= 0) continue;
 
-        const satCost = gain * consumer.satiationCost;
-        const hydCost = gain * consumer.hydrationCost;
+        const satCost = fueled ? gain * consumer.satiationCost : 0;
+        const hydCost = fueled ? gain * consumer.hydrationCost : 0;
         self.adjustReserve(consumer.key, Quantity.of(gain, consumer.unit));
         self.adjustReserve("satiation", Quantity.of(-satCost, "%"));
         self.adjustReserve("hydration", Quantity.of(-hydCost, "%"));

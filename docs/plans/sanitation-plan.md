@@ -1253,6 +1253,38 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   line with the whole, so the replayed gauge (1) mended every worn line — the worn toilet flushed after the restart.
   An unchanged own gauge now moves no line (the runtime callers that restore a set change it). `Assembled.decay.test`
   pins a worn part through capture and restore (proven red).
+- **D131 — a made body runs on no food and keeps no heat (build W10b; the W10a finding *Stew starves*).** Stew's
+  species composes no `Physiology`, yet his body drained food and water like anyone's and he read *the body of Steward
+  6* in two game days. `Organism.isMadeBody()`: a body on a machine's lifecycle — `powered`, `unpowered`,
+  `destroyed`, the states the constructed people's row declares and Stew's row stands in. Metabolism
+  (`runsOnFood`) runs no digestion, basal drain, flesh, lean, micronutrient or marrow step for it, and its coupled
+  recovery costs no fuel (endurance still comes back); thermal regulation (`regulatesHeat`) lets its core drift to the
+  air with no shiver, sweat, work heat or thermal harm. It stays a living body in every other sense (it acts, tires,
+  is harmed; `isLivingBody` is unchanged). ⚠ Not keyed on the absent `Physiology` capability: 121 test files build a
+  living body on the bare `Species` base, and that gate turned their bodies off (first-aid's hypothermia went red).
+  Every construct: the one row (`constructa/constructa/sapiens`) is cited in content by Stew alone; the three drives
+  that make a player a construct (`testharness species` in sleep, species, organism-sleep) leave its lifecycle
+  `alive`, so nothing changes for them. `Metabolic.construct.test` pins it (proven red). The drive no longer feeds Stew
+  (`nourishCast(STEW)` ×7 gone); step 37 reads his food and water at 100 with no condition.
+- **D132 — the lounge stands in its pocket's air (build W10b; the W10a finding *the lounge is cold*).** With no biome
+  the lounge's rooms fell through to the root, which an enclosed room reads as the CLIMATE at its site — December:
+  the bar 278 K, the restroom 273 K. The lounge is a pocket dimension (daves-bar-slate), so it now states its outside
+  air: `/world/lounge/idea/biome` (extends `universe`, 299 K), cited by a kind row `place/kind/pocket-room` (abstract)
+  that the lounge room, the office and the restroom extend; the bar extends the hospitality bar and cites it itself
+  (`lint:row-repeats` place 419 holds). Rows only — no heater exists that runs unattended (every `SpaceHeating` class
+  burns fuel). The lounge pack depends on `base-library` now (the `extends`). 299 K, not 295: the W10b probe read
+  every fresh body in the starting clothes (0.49 clo) shivering 22–27 W at 295 K in the bar and the restroom. On the
+  merge point (b4928c0603) the bar, lounge and office rows carry no biome or heat source either — **as cold there**;
+  the restroom is this branch's.
+- **D133 — mind step 3 was the cold feed, read honestly (build W10b; the W10a census's unexplained red).** The probe:
+  both bodies `regime: shiver` in the hall's 269 K air (winter coat on), urge `none`, rest 1, not filthy, no pain —
+  the ×0.75 is the `cold` feed. Master passed because its metabolic slices read `isShivering()` before the heat budget
+  was brought current (#317's D32 fixed that order), so the hour's shiver went unread. Not a defect of ours; the drive
+  re-stages: dressed, `air-pin 295`, two hours to settle, then the bodies (one-clock step 3's precedent) → fed 77.5
+  steady, lean 73.5 unsettled. ⚠ For the owner: dressed and seated at 293 K a body still shivers ~3 W (need 87 W
+  against 84 usable) and the mind takes the whole ×0.75 for it — the drag is binary on any shiver. Step 16 now reads
+  the wolf before staging it (the two settling hours left its stamp stale, and the read after the stage recovered it
+  away).
 
 ## ⭐⭐ Host placement
 
@@ -1419,6 +1451,11 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   273 K *as cold as outside*) and every body in it shivers — the drive stages around it, and NPC errands had to come
   home despite it (D124); Stew, a constructed person, starves (below); twelve full runs at ~20 min where narrowed reruns
   would have done (the watchdog's lesson, `8d7e24191b`).
+- 🟡 **W10b — Stew, the lounge's air, mind step 3.** ✅ Done (D131–D133): a made body runs on no food and keeps no heat
+  (the lifecycle, not the absent capability — the capability gate broke 121 fixtures' living bodies); the lounge
+  states its pocket's air at 299 K (295 still shivered the starting clothes); mind step 3 was the honest cold feed,
+  re-staged warm. Surprise: the thermal model's comfort for half a clo is ~26 °C, and the mind's cold drag is whole for
+  a 3 W shiver.
 - **W10 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
   `sanitation.soak.dirty.wire.test.ts` (5 spans), `e2e/tests/sanitation-walk.spec.ts`, help for `relieve`, a new
   `docs/subsystems/sanitation.md` and the edits to the subsystem docs the build touched. Then the one full
@@ -1772,3 +1809,20 @@ writes (skipped by the narrowing) — the full file is part b's census.
 `getIdentityPath()`, the gate 0/0 ✔); the lint gates wire-content (139 → 140, D118), test-content, drive-scripts,
 reachability, row-repeats, folders, instanceable, mixin-names, duck-typing, lib-statics, object-verbs, reason-rows,
 silent-catch, module-scope, imports, restrooms — all green.
+
+**W10b — one fresh world (`reset:db`, `WIRE_PORT=2019`, 2026-12-22).** `mind.dirty` whole (1847 s with the boot; the
+long ones are its nights and restart): 14/17 — **3 ✓** (fed 77.5 steady, lean 73.5), 9 and 15 ✗ (master's, D66), 16
+✗ → re-staged (D133) and ✓ alone (28 s); 13 ✓ now. Then on the same world, `sanitation.dirty` narrowed to the lounge
+and Stew (`-t 'step (1|…|9|13|14|15|35|37) \['`): 1–9 ✓, 14 ✓, 15 ✓, **37 ✓** (Stew, never fed across mind.dirty's
+jumps and these: food and water 100, no condition); 13 ✗ (Ana's glasses are dropped in step 12, skipped by the
+narrowing; a rerun with 10–12 met the world mind.dirty and the first pass had left — stalls held, ways refused); 35 ✗
+— Dave falls asleep instead of going (his sleep 3.7 % after mind.dirty's two days of jumps on shift; air 299 K, no
+cold): world history, for the part-b record run. The probe (24 h jump, 730 s): bar 299.4 K · restroom 299.4 · office
+299.4, a fresh body standing in the bar and one seated in the restroom both `neutral`; Stew `drift` at the air, not
+shivering, food · water · endurance 100 before and after the day. Nothing listens on 2019 after.
+
+*Gates (W10b):* tsc server (303 s) and wire (25 s) clean; eslint on the changed files clean; `pnpm test:near` (1953 s,
+beside the world) 10857 passed, 1 failed → `check-wire-content` (the temporary probe file; deleted, 11/11 ✓);
+`Metabolic.construct.test` + `first-aid.test` 22/22; lints row-repeats, species-classes, material-classes,
+light-sources, biome, biome-sky, envelope, locations, duck-typing, lib-statics, object-verbs, folders, instanceable,
+wire-content, test-content, silent-catch, module-scope, mixin-names, imports, mixin-clusters — all green.

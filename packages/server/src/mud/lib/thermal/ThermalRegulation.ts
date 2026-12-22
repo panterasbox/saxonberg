@@ -330,6 +330,8 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
 
     public absorbHeatLoad(joules: number, overS = 0): void {
       if (!Number.isFinite(joules) || joules <= 0) return;
+      // A made body keeps no heat budget (see `regulatesHeat`).
+      if (!this.regulatesHeat()) return;
       // ⭐⭐ A body sheds its work's heat WHILE it works. A durative act is
       // charged as ONE exertion, so all of a nine-hour moulding day's heat
       // used to land at once — some 7 MJ, over 20 K of core in an instant —
@@ -677,7 +679,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       // ⭐ A body nobody watches holds no wake (cast-in-winter D9): it is
       // brought current when somebody arrives, by the same solve.
       const unwatched = !self.isWatched() && !self.isAlwaysSimulated();
-      if (frozen || unwatched || !self.isLivingBody()) {
+      if (frozen || unwatched || !this.regulatesHeat()) {
         if (this.thermalWakeAtS !== 0) this.setThermalWakeAtS(0);
         return;
       }
@@ -905,7 +907,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       const A = 0.1 * Math.pow(mass, 2 / 3);
       const airK = this.effectiveAmbientK;
       const set = this.setpointK;
-      const passive = !host.isLivingBody() || this.strategy() !== "endotherm";
+      const passive = !this.regulatesHeat() || this.strategy() !== "endotherm";
       const clo = Math.max(0, this.wornClo());
       // The air film: ASHRAE's still-air convection floor and the linear
       // radiative coefficient, the wind through whatever the outer layer
@@ -1425,8 +1427,9 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       // below the line was put in the dying window, and the death it reached
       // divided the identity again — the ceramics potter's chronicle read
       // "died of hypothermia" twelve times (run 31). Metabolism draws the
-      // same line (`isLivingBody()`, not `!isDead()`).
-      if (!host.isLivingBody()) {
+      // same line (`isLivingBody()`, not `!isDead()`) — and so does a made
+      // body (`regulatesHeat`): a steel frame in a cold room is cold steel.
+      if (!this.regulatesHeat()) {
         for (const path of [
           TemplatePaths.thermalHypothermia,
           TemplatePaths.thermalTorpor,
@@ -1580,6 +1583,19 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
 
     protected reserveCurrent(key: string): number {
       return this.regHost.reserves[key]?.currentValue ?? 0;
+    }
+
+    /**
+     * ⭐ Does this body regulate its heat at all? A living body that is not
+     * a made one (`Organism.isMadeBody` — a machine's lifecycle, the
+     * constructed people's). A made body keeps no setpoint: its core drifts
+     * to the air like any made thing, it never shivers or sweats (so it
+     * spends no food or water on the weather), and it takes no thermal harm
+     * (sanitation W10b).
+     */
+    protected regulatesHeat(): boolean {
+      const host = this.regHost;
+      return host.isLivingBody() && !host.isMadeBody();
     }
 
     protected strategy(): "endotherm" | "ectotherm" {
