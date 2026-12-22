@@ -15,7 +15,7 @@ import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { PlacingMixin } from '@saxonberg/server/mud/lib/spatial/Placing';
 import { ToolMixin } from '@saxonberg/server/mud/lib/craft/Tool';
 
-const TapBase = PlacingMixin(ToolMixin(Thing));
+const TapBase = ToolMixin(PlacingMixin(Thing));
 
 export default class Tap extends TapBase {
   // ⭐ Fixed in place. Plumbed to the cellar: what comes out of it is
