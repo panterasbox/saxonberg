@@ -15,7 +15,7 @@
  * contained is nonsensical.
  */
 
-import type { MixinConstructor } from '../mixin';
+import { Mixins, type MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
 import type { Containable } from './Containable';
@@ -24,8 +24,11 @@ import type { EntryVeto } from '../boundary/Exitable';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
 import type { Slotted } from '../slot/Slotted';
+import type { Slottable } from '../slot/Slottable';
 import type { LocomotionMode } from '../../platform/idea/LocomotionMode';
 import { MixinApi } from '../../api/mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { PerceptionApi } from '../../api/perception';
 import { ContainmentApi } from '../../api/containment';
 import { MessageApi } from '../../api/message';
@@ -174,7 +177,7 @@ export interface TeleportOptions {
 }
 
 export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>(Base: TBase) {
-  return class MobileMixin extends Base {
+  class MobileMixin extends Base {
     static _mixinName = 'MobileMixin';
 
     /**
@@ -385,7 +388,29 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      *      `ContainmentApi.move`, the ripple (riders and slot occupants,
      *      the tow, the led), the arrival line (one for the whole party),
      *      then the `on*` witnesses, hazards, concealment and the arrival look.
+     *
+     * ⚠ **A participant contract, not a public door.** It skips every
+     * gate the act runs (the fight's parting shot, a place ban, `canExit`,
+     * exertion) and takes caller-written words (`cause`/`by`), so only the
+     * code that legitimately moves a body is admitted: the act
+     * (`LocomotionLogic`), the bum-rush (`CombatLogic`), the water moving
+     * a body through its column (a `WaterPlace`), and a mover carrying
+     * what rides in its slots (the ripple — the caller must be the slot
+     * host of the body it carries). Anything else goes through
+     * `LocomotionApi.go` (the act) or `teleport`.
      */
+    @CallSecurity(SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/LocomotionLogic#LocomotionLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/CombatLogic#CombatLogic'),
+      SecurityPolicies.FromMixin(Mixins.WaterPlace),
+      SecurityPolicies.FromMixin(Mixins.Mobile, {
+        where: (caller, target) =>
+          MixinApi.isSlottable(target as Stuff) &&
+          [...(target as Stuff & Slottable).occupiedSlots().keys()].some(
+            (host) => host.stuffId === (caller as Stuff).stuffId,
+          ),
+      }),
+    ))
     async traverse(
       this: Stuff & Containable & Mobile,
       exit: Exit,
@@ -612,7 +637,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         // Best-effort — a failed introduce must not break movement.
       }
     }
-  };
+  }
+  return MobileMixin;
 }
 
 /**

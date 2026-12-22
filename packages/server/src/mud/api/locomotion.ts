@@ -415,16 +415,22 @@ export class LocomotionApi {
    *
    * ⚠ A body something ELSE moves through a way — a rider, a thrown body,
    * the water taking a body under — is the bare `traverse` with the
-   * caller's words, never this. `words` is the crossing's ({@link
-   * CrossingWords}): `silent` for a led animal, named in its leader's line.
+   * caller's words, never this. `words` is only `silent` (a led animal,
+   * named in its leader's line): a body acting under its own power is said
+   * in its own words — a caller cannot write a `cause` or a `by` into it.
+   *
+   * Public on purpose: the act is the legitimate door for any authored
+   * code moving a body by its own power (a controller, a brain, a Journey
+   * leg), and every gate a crossing has runs inside it.
    */
+  @CallSecurity(SecurityPolicies.Public)
   public static async go(
     actor: Stuff & Mobile & Containable,
     exit: Exit,
     mode?: string,
-    words?: CrossingWords,
+    words?: Pick<CrossingWords, 'silent'>,
   ): Promise<TraversalGuard> {
-    return logic().go(actor, exit, mode, words);
+    return logic().go(actor, exit, mode, words?.silent ? { silent: true } : undefined);
   }
 
   // ── the body's own water bands ───────────────────────────────────

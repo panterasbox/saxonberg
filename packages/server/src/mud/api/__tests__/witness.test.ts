@@ -30,6 +30,13 @@ import { SecurityError } from '../../lib/security/errors';
 import { Shadowing } from '../../lib/security/decorators';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { LocomotionApi } from '../locomotion';
+import { ExecutionContextApi } from '../execution-context';
+import { LocomotionLogic } from '../../platform/idea/api/LocomotionLogic';
+
+/** The bare crossing is a participant contract: run as a legitimate carrier. */
+function asCarrier<T>(fn: () => Promise<T>): Promise<T> {
+  return ExecutionContextApi.run(null, LocomotionLogic, 'carry', undefined, fn);
+}
 
 class HookableThing extends ContainableMixin(Idea) {
   public moves: Array<[
@@ -267,7 +274,7 @@ describe('Traversal Witness hooks (the act LocomotionApi.go, the bare Mobile.tra
   it('⭐ the bare crossing (#375) asks the way and the place entered — never the mover\'s beforeTraverse nor the place left\'s canExit', async () => {
     const { dest, mover, exit } = scene();
     mover.refusal = { ok: false, gate: 'breakaway', reason: 'would refuse if asked' };
-    const guard = await mover.traverse(exit, 'walk', { silent: true });
+    const guard = await asCarrier(() => mover.traverse(exit, 'walk', { silent: true }));
     expect(guard).toEqual({ ok: true });
     expect(log).toEqual(['gate', 'apply', 'canEnter', 'onExited', 'onEntered', 'onTraversed']);
     expect(mover.getContainer()).toBe(dest);
@@ -279,9 +286,16 @@ describe('Traversal Witness hooks (the act LocomotionApi.go, the bare Mobile.tra
     const refused = await LocomotionApi.go(mover, exit, 'walk');
     expect(refused).toEqual({ ok: false, gate: 'veto', mode: 'walk', reason: 'swim for it' });
     expect(mover.getContainer()).toBe(source);
-    const carried = await mover.traverse(exit, 'walk');
+    const carried = await asCarrier(() => mover.traverse(exit, 'walk'));
     expect(carried).toEqual({ ok: true });
     expect(mover.getContainer()).toBe(dest);
+  });
+
+  it('⚠ an unadmitted caller cannot carry a body through a way — it must act (LocomotionApi.go)', async () => {
+    const { source, mover, exit } = scene();
+    // The gate throws at the call (the proxy), before a promise exists.
+    expect(() => mover.traverse(exit, 'walk', { silent: true })).toThrow(SecurityError);
+    expect(mover.getContainer()).toBe(source);
   });
 });
 

@@ -29,6 +29,13 @@ import { ContainmentApi } from "../../../api/containment";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { cart } from "../../slot/__tests__/haulage-fixtures";
+import { ExecutionContextApi } from "../../../api/execution-context";
+import { CombatLogic } from "../../../platform/idea/api/CombatLogic";
+
+/** The bare crossing is a participant contract: a throw is the fight's (CombatLogic). */
+function asThrower<T>(fn: () => Promise<T>): Promise<T> {
+  return ExecutionContextApi.run(null, CombatLogic, "throw", undefined, fn);
+}
 
 class Hauler extends HaulerMixin(MobileMixin(SensorMixin(NamedMixin(ContainableMixin(Idea))))) {
   static _mixinName = "TeleportHauler";
@@ -156,10 +163,10 @@ describe("Mobile.traverse — a carried crossing in its carrier's words", () => 
     const { locA, locB, exit } = await joined();
     const { mover, thrower, left, there } = cast(locA, locB);
 
-    const went = await mover.traverse(exit, "walk", {
+    const went = await asThrower(() => mover.traverse(exit, "walk", {
       by: thrower,
       cause: { out: "{{ by }} hurls {{ mover }} out.", in: "{{ mover }} comes sprawling in." },
-    });
+    }));
 
     expect(went.ok).toBe(true);
     expect(mover.getContainer()).toBe(locB);
@@ -171,7 +178,7 @@ describe("Mobile.traverse — a carried crossing in its carrier's words", () => 
     const { locA, locB, exit } = await joined();
     const { mover, left, there } = cast(locA, locB);
 
-    const went = await mover.traverse(exit, "walk", { silent: true });
+    const went = await asThrower(() => mover.traverse(exit, "walk", { silent: true }));
 
     expect(went.ok).toBe(true);
     expect(mover.getContainer()).toBe(locB);
@@ -184,9 +191,9 @@ describe("Mobile.traverse — a carried crossing in its carrier's words", () => 
     const { mover } = cast(locA, locB);
     exit.setBlocked(true);
 
-    const went = await mover.traverse(exit, "walk", {
+    const went = await asThrower(() => mover.traverse(exit, "walk", {
       cause: { out: "{{ mover }} goes.", in: "{{ mover }} comes." },
-    });
+    }));
 
     expect(went.ok).toBe(false);
     expect(mover.getContainer()).toBe(locA);

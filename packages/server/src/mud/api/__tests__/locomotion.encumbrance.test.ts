@@ -13,6 +13,8 @@ import "../../../test-bootstrap";
 import { carry } from '../../lib/slot/__tests__/carrying-fixture';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { LocomotionApi } from '../locomotion';
+import { ExecutionContextApi } from '../execution-context';
+import { LocomotionLogic } from '../../platform/idea/api/LocomotionLogic';
 import { LocomotionMode } from '../../platform/idea/LocomotionMode';
 import { ClimbableMixin } from '../../lib/locomotion/Climbable';
 import { SwimmableMixin } from '../../lib/locomotion/Swimmable';
@@ -173,7 +175,10 @@ describe('LocomotionApi — loaded-traversal drain (engageAround)', () => {
     // ⭐ The act (`LocomotionApi.go`) is the self-powered crossing and
     // exerts; the bare `traverse` (the conveyance ripple's, #375) never
     // engages — the walked-vs-rode exclusion is structural.
-    await bearer.traverse(exitBetween(here, there), 'walk', { silent: true });
+    // (Run as a legitimate carrier — the bare crossing is a participant contract.)
+    await ExecutionContextApi.run(null, LocomotionLogic, 'carry', undefined, () =>
+      bearer.traverse(exitBetween(here, there), 'walk', { silent: true }),
+    );
 
     expect(endurance(bearer)).toBe(before);
   });
