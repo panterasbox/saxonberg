@@ -9,9 +9,8 @@ commons with a record of who soiled and who cleaned, a venue's norms as data, a 
 behind a door, an amenity answer per place, and upkeep labor. Seven tropes in `morality-commons` read three new beats.
 Bugs #364 and #317 ride along.
 
-The owner ruled every gap the first two drafts raised (requirements, surface decisions 18–26). One item found in this
-revision is in the planner's report and marked **[OPEN]** below: the requirements call `take` a shipped verb, and it
-is not one.
+The owner ruled every gap the first two drafts raised (requirements, surface decisions 18–26). The one item this revision
+found — the requirements named `take`, which is not a verb — is corrected in the requirements to the shipped `get`.
 
 ## Grounding
 
@@ -356,7 +355,7 @@ whose tropes it joins; depends on no kept collection). Fields: `event` (`left ·
 | `repair toilet` | shipped | shipped | n/a | `Toilet` is `Durable`; a trade-plumbing recipe names the discipline |
 | `pour <pot> into <toilet>` · `into midden` | shipped | shipped | n/a | both are pour targets; the toilet's `receivePour` ends in `flush()` |
 | `job apply` · `clock on` · `clock off` | shipped | shipped | n/a | the `cleaner` position |
-| `take <thing> from box` | **[OPEN]** no `take` view exists; the shipped act is `get <thing> from <box>` (`inventory/get.yaml`). The plan wires the box to the shipped `get` and adds no view | shipped `GetController` | n/a | the box is a container; its veto words `not-yours` |
+| `get <thing> from box` | the shipped act (`inventory/get.yaml`); the box is wired to it and no view is added (the requirements corrected `take` → `get`, 4fc… + this commit) | shipped `GetController` | n/a | the box is a container; its veto words `not-yours` |
 
 `RelieveController.execute` is IO: `giver.excretionPlanFor(model)` → `this.refuse(context, answer)` or
 `engagePlan` (the `DoseController` shape, `S/platform/idea/cmd/medical/DoseController.ts:44-49`) → word
@@ -660,8 +659,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   empty holder or dish from `config.store`; carry glassware to `config.rack`; `checkIn` anything else loose on the
   floor at `config.lostAndFound` for its chattel owner. A broken toilet he notes once per breakage, with the approved line. His look text is written from
   daves-bar-slate § *Steward 6* in W9. The lost-and-found box is a kept `Locker` row at the bar; its owner takes a
-  thing back through the shipped container removal, and anyone else meets `not-yours` (N16, **[OPEN]** for the word
-  `take`).
+  thing back through the shipped container removal, and anyone else meets `not-yours` (N16; the shipped `get <thing> from box`).
 - **D28 — NPCs and animals.** `fends` gains `relief` (wanted at `need`, pressing at `now`); `answerFor('relief')`
   reads `amenityAnswer`; the errand goes, `excrete`s, washes when the post's place says `staffWash`, and returns,
   with `steps-away` / `comes-back`. An animal deposits `manure` where it stands when due (and on ground that carries
@@ -792,7 +790,7 @@ later wave adds a sink, a place or a reader.
 | the cleaner seat | `job apply`, `clock on` | the position on the Business | `business.yaml` | the booted Business | shipped |
 | Stew's round | n/a | the seat's `duties` lent by `reconcileSeats` | `tidies` config | the beat | n/a |
 | repair | `repair toilet` | `Durable` + a kit in reach | the recipe naming plumbing | `RecipeCatalogue.recipeFor` | shipped |
-| lost and found | shipped `get <thing> from box` (**[OPEN]**: the sheet says `take`) | the box is a container in reach | the box row; the good's owner-stamp | with the bar | shipped |
+| lost and found | shipped `get <thing> from box` | the box is a container in reach | the box row; the good's owner-stamp | with the bar | shipped |
 | the NPC task | n/a | `fends` on `person.yaml` | n/a | the beat | n/a |
 | the mind feed | n/a | `mind:` rows | `MIND_FEEDS` | species on use | n/a |
 
@@ -866,9 +864,6 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 
 ## Risks & opens
 
-- **`take` is not a shipped verb** ([OPEN]). The plan uses the shipped `get <thing> from box`. A `take` view would be
-  a second word for `get`, which `lint:one-word` refuses; a `defaultAliases` entry on `get` is the only sanctioned
-  form of another word and is a product call.
 - **The tellings' person.** See D22's warning: second person in the transcript, third in every shipped row.
 - **The owner-only veto on `HeldGoods`** reaches every locker and rack. Read the mixin and its tests before changing
   it; if racks rely on a plain `get` by the clerk, the veto admits the holding Business's on-shift staff as the

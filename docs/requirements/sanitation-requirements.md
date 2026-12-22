@@ -230,7 +230,7 @@ constructed person who holds the lounge's **cleaner seat** and walks a round:
 - restocks paper and soap from the bar's stock;
 - busses Dave's glassware back to the bar;
 - carries anything left on a floor to the **lost-and-found box** at the bar, where title says whose it is: its owner
-  takes it back with `take <thing> from box`, and anyone else is told *That isn't yours.*;
+  takes it back with the shipped `get <thing> from box`, and anyone else is told *That isn't yours.*;
 - notices a worn-out toilet and tells Dave (*Stew notes the toilet is broken and tells Dave.*); he does not repair it.
 
 **The cleaner seat** is an ordinary hourly **Dave's Bar** position, the bathhouse attendant's shape, paid from the bar's
@@ -284,7 +284,7 @@ Cast) are characterized like players; **an Extra never is** — no trait, no reg
 | `wash` · `wash floor` · `wash toilet` · `wash basin` | shipped `wash`: hands, and cleaning a restroom (`--hard` scrubs) |
 | `put <roll> in <holder>` · `put <soap> in <dish>` | shipped `put`: restock |
 | `repair toilet` | shipped `repair`, with the plumbing skill |
-| `take <thing> from box` | shipped `take`: claim your own thing from the lost-and-found box (the box lets only its owner take it) |
+| `get <thing> from box` | shipped `get`: claim your own thing from the lost-and-found box (the box lets only its owner take it) |
 | `pour <pot> into <toilet>` · `pour <pot> into midden` | shipped `pour`: empty a chamber pot (into a toilet, it flushes) |
 | `job apply` · `clock on` · `clock off` | shipped: take the lounge's cleaner seat and work a shift |
 
@@ -439,10 +439,10 @@ On shift as the cleaner:
 Lost and found:
 
 ```
-> take scarf from box
-You take your scarf from the lost-and-found box.
+> get scarf from box
+<the shipped get line>
 
-> take scarf from box
+> get scarf from box
 That isn't yours.
 ```
 
@@ -620,7 +620,7 @@ The `BODY` shelf row gains *restroom* when the need is at least *could use a res
 21. **Stew and a player share the seat**: two places; Stew stands down while a player is on shift. *Lens 3b.*
 22. **A bare `wash` uses soap in reach, everywhere.** *Lens 1.*
 23. **Paper and soap come from Market Street on the runner job** — the bar's existing supply chain. *Lens 6.*
-24. **The lost-and-found box lets only the owner take**, with the shipped `take`. *Lens 2.*
+24. **The lost-and-found box lets only the owner take**, with the shipped `get` (`take` is not a verb; the requirements first named it by mistake). *Lens 2.*
 25. **Fouling is harm only where a person owns the place**; a public street waits for public-indecency law. *Lens 7.*
 26. **No trope writes regard or a telling onto an Extra**, a guard extended over every shipped trope. *Lens 4
     (doctrine).*
@@ -685,7 +685,7 @@ fine).
     clears it.
 12. `instant` `staged` — Empty a stall's paper holder: `relieve --bowel` → *There's no paper.*; hands dirtier.
 13. `short` `staged` — Stew's round: he restocks the paper (*Stew restocks the paper.*), mops a floor past the norm,
-    busses glassware to the bar, and carries a left scarf to the lost-and-found box; `take scarf from box` returns it
+    busses glassware to the bar, and carries a left scarf to the lost-and-found box; `get scarf from box` returns it
     to its owner, and another player is told *That isn't yours.*
 14. `instant` `player` — A player takes the cleaner seat's second place (`job apply`, `clock on`): Stew stands down;
     the player cleans a fouled floor with `wash floor` and restocks with `put`; `clock off`; Dave's Bar pays them;
