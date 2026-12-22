@@ -451,15 +451,11 @@ async function cleanRestroomFloor(): Promise<void> {
  */
 const asStew = (t: string): string => t.replace(/^Steward 6 /gm, 'Stew ');
 
-/** Everyone still signed in eats and drinks (and goes) between long jumps — setup, not the act. */
-async function feedAll(): Promise<void> {
-  for (const s of open.values()) if (s.isOpen()) await nourish(s).catch(() => undefined);
-  // ⚠ Stew too: a constructed person's body drains food and water like anyone's
-  // (no species capability gates metabolism) and he dies of thirst in two game
-  // days — recorded for the owner; the drive feeds him across its jumps.
-  await nourishCast(STEW).catch(() => undefined);
-}
-
+/**
+ * ⚠ Stew's body drains food and water like anyone's (no species capability
+ * gates metabolism), and he dies of thirst in two game days — recorded for
+ * the owner; the drive feeds him across its long jumps (`nourishCast`).
+ */
 /** A jump to an hour of the day with nobody signed in (a long day awake at *need to go now* is the limit). */
 async function quietlyTo(hour: number): Promise<void> {
   for (const s of open.values()) if (s.isOpen()) s.close();

@@ -265,7 +265,7 @@ function restock(ctx: BrainContext, keeper: Keeper, room: Stuff & Container, sta
   for (const supply of supplies(ctx)) {
     const holders = room.getContents().flatMap((c) => [c, ...(MixinApi.isContainer(c) && !c.getContents().some((t) => t.isAgent()) ? c.getContents() : [])]);
     for (const holder of holders) {
-      if (holder.getTemplatePath() !== supply.holder || !MixinApi.isContainer(holder)) continue;
+      if (holder.getIdentityPath() !== supply.holder || !MixinApi.isContainer(holder)) continue;
       if (holder.getContents().some((t) => isOf(t, supply.category))) continue;
       const stock = keeper.getContents().find((t) => isOf(t, supply.category));
       if (!stock || !MixinApi.isContainable(stock)) {

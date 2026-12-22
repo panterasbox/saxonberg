@@ -212,6 +212,9 @@ beforeAll(async () => {
   wiz = await Session.open('founder', { startLocation: SHOP, wizard: true, committees: [TESTBED] });
   opened.push(wiz);
   await wiz.drainProse();
+  // ⭐ The founder stands in the unheated shop across the file's jumps too
+  // (D66, sanitation W10): dressed, or a game day's jump leaves it too cold to act.
+  await dress(wiz);
 }, 300_000);
 
 afterAll(async () => {
@@ -549,6 +552,8 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 900_000); // a game day's jump settled in 20 s to 4 min on this box (drive record)
 
   it('13 · restart: still 4.25×, the clock resumed where it stopped, the calendar answers', async () => {
+    // A game day on its feet (step 12): it eats, drinks and goes (setup).
+    await nourish(wiz);
     const t0 = await analyzeTime(wiz);
     const r0 = Date.now();
     for (const s of opened) if (s.isOpen()) s.close();
