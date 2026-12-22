@@ -31,7 +31,7 @@ import { ZoneApi } from '../../api/zone';
 import { MixinApi } from '../../api/mixin';
 import { Quantity } from '../quantity';
 import type CartesianZone from '../../platform/idea/zone/CartesianZone';
-import type { SpatialZone } from '../zone/SpatialZone';
+import { SpatialZone } from '../zone/SpatialZone';
 import type Exit from '../boundary/Exit';
 import type { Boundary } from '../boundary/Boundary';
 import type { Container } from '../spatial/Container';
@@ -39,6 +39,9 @@ import type { Stuff } from '../stuff/Stuff';
 import type { FieldMeta } from '../mixin';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
+import { Amenities } from './Amenity';
+import type { Amenity, AmenityAnswer, AmenityDeclaration, AmenityRecord } from './Amenity';
+import type { Zone } from '../zone/Zone';
 
 // ⭐ NOT singleton-shaped — and the asymmetry is the whole reason this
 // class holds the unmarked name.
@@ -85,7 +88,59 @@ export default class Location extends LocationBase {
   static fieldMeta: FieldMeta = {
     coords: { persistent: true, authorable: true },
     extent: { persistent: true, authorable: true },
+    amenities: { persistent: true, authorable: true },
   };
+
+  /**
+   * ⭐ Where a body's need is met from here (sanitation D14), or `null` to
+   * inherit it from the zones above — `none`, or the words of an
+   * elsewhere. A way here that leads to it answers first, from its kind.
+   */
+  protected amenities: AmenityRecord | null = null;
+
+  public getAmenities(): Amenities | null {
+    return this.amenities === null ? null : new Amenities(this.amenities);
+  }
+
+  /** Throws on an unknown need or a malformed declaration. */
+  public setAmenities(value: unknown): void {
+    this.amenities = value === null || value === undefined ? null : new Amenities(value).toJSON();
+  }
+
+  /**
+   * ⭐ *Where do you go here* (sanitation D14, pattern 5) — the one call.
+   * A way here whose kind leads to it answers `door`; else this place's
+   * own declaration; else the nearest zone above that declares one. A
+   * `none` names the first `elsewhere` above it as the nearest. References
+   * are followed upward, never searched.
+   */
+  public async amenityAnswer(word: Amenity): Promise<AmenityAnswer> {
+    for (const exit of this.getExits().values()) {
+      if (exit.getAmenity() === word && !exit.isUnbuilt()) return { kind: 'door', exit };
+    }
+    const own = this.getAmenities()?.declarationFor(word) ?? null;
+    let zone = this.getZone() as Zone | null;
+    // Up the zone chain from here: the first declaration answers, and a
+    // `none` keeps walking for the elsewhere it names as the nearest.
+    let found: AmenityDeclaration | null = own;
+    while (found === null && zone !== null) {
+      found = this.amenitiesOf(zone)?.declarationFor(word) ?? null;
+      zone = await ZoneApi.getEnclosingZone(zone);
+    }
+    if (found === null) return { kind: 'unanswered' };
+    if (found !== 'none') return { kind: 'elsewhere', words: found.elsewhere };
+    while (zone !== null) {
+      const above = this.amenitiesOf(zone)?.declarationFor(word) ?? null;
+      if (above !== null && above !== 'none') return { kind: 'none', nearest: above.elsewhere };
+      zone = await ZoneApi.getEnclosingZone(zone);
+    }
+    return { kind: 'none', nearest: null };
+  }
+
+  /** A zone's own `amenities:` — only a region in space declares one. */
+  private amenitiesOf(zone: Zone): Amenities | null {
+    return zone instanceof SpatialZone ? zone.getAmenities() : null;
+  }
 
   /**
    * @hook ⭐ A place is drawn from what is there (images W2): its

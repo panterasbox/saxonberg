@@ -104,15 +104,15 @@ function vessel(capL: number, name: string): Receptacle {
 }
 
 async function go(c: Creature, where: "here" | Stuff | null, only: "bladder" | "bowel" | null = null): Promise<ExcretionDone> {
-  const plan = c.excretionPlanFor({ where, only });
+  const plan = await c.excretionPlanFor({ where, only });
   if (!plan.ok) throw new Error(`refused: ${plan.reason}`);
   const out = await (plan as ExcretionPlan).onComplete();
   if (!out.ok) throw new Error(`refused late: ${out.reason}`);
   return out.facts;
 }
 
-function refusal(c: Creature, where: "here" | Stuff | null, only: "bladder" | "bowel" | null = null): ExcretionRefusal {
-  const plan = c.excretionPlanFor({ where, only });
+async function refusal(c: Creature, where: "here" | Stuff | null, only: "bladder" | "bowel" | null = null): Promise<ExcretionRefusal> {
+  const plan = await c.excretionPlanFor({ where, only });
   if (plan.ok) throw new Error("expected a refusal");
   return plan;
 }
@@ -172,23 +172,23 @@ describe("relieve (sanitation W2)", () => {
   });
 
   describe("what is due (D6)", () => {
-    it("nothing due: You don't need to go; and only the one asked for", () => {
+    it("nothing due: You don't need to go; and only the one asked for", async () => {
       const c = body();
-      expect(refusal(c, "here").reason).toBe("relief-not-due");
+      expect((await refusal(c, "here")).reason).toBe("relief-not-due");
       c.setBowelKg(0.2);
-      expect(refusal(c, "here", "bladder").reason).toBe("relief-not-due");
+      expect((await refusal(c, "here", "bladder")).reason).toBe("relief-not-due");
     });
 
-    it("a kind that does not go: You don't do that", () => {
+    it("a kind that does not go: You don't do that", async () => {
       const c = makeStuff(() => new Creature());
       c.setMass(Quantity.of(70, "kg"));
-      expect(refusal(c, "here").reason).toBe("relief-does-not");
+      expect((await refusal(c, "here")).reason).toBe("relief-does-not");
     });
 
-    it("bare, with no toilet in reach: none here (and how to go anyway)", () => {
+    it("bare, with no toilet in reach: none here (and how to go anyway)", async () => {
       const c = body();
       c.setBladderL(0.3);
-      const r = refusal(c, null);
+      const r = await refusal(c, null);
       expect(r.reason).toBe("relief-none-here");
     });
   });
@@ -282,16 +282,16 @@ describe("relieve (sanitation W2)", () => {
       expect(c.getBowelKg()).toBeCloseTo(0.3, 3);
     });
 
-    it("A cup won't do for that; The cup isn't empty", () => {
+    it("A cup won't do for that; The cup isn't empty", async () => {
       const c = body();
       const cup = vessel(0.3, "cup");
       c.setBowelKg(0.3);
-      const r = refusal(c, cup, "bowel");
+      const r = await refusal(c, cup, "bowel");
       expect(r).toMatchObject({ reason: "relief-wont-do", facts: { vessel: "cup", article: "a" } });
       c.setBladderL(0.3);
       cup.setBulkMaterial("interior", StuffApi.findByTemplatePath(URINE) as never);
       cup.setBulkAmount("interior", Quantity.of(0.2, "L"));
-      expect(refusal(c, cup, "bladder").reason).toBe("relief-not-empty");
+      expect((await refusal(c, cup, "bladder")).reason).toBe("relief-not-empty");
     });
 
     it("⭐ a chamber pot takes both, as waste; full, it says so; holding beer, it is not empty", async () => {
@@ -306,7 +306,7 @@ describe("relieve (sanitation W2)", () => {
       expect(c.getBowelKg()).toBe(0);
       pot.setBulkAmount("interior", Quantity.of(2.5, "L"));
       c.setBladderL(0.3);
-      expect(refusal(c, pot).reason).toBe("relief-vessel-full");
+      expect((await refusal(c, pot)).reason).toBe("relief-vessel-full");
       const beer = StuffApi.findByTemplatePath("/stuff/idea/material/test/beer") ?? makeStuffAtPath(() => {
         const m = new Food();
         m.setName("beer");
@@ -315,7 +315,7 @@ describe("relieve (sanitation W2)", () => {
       const bucket = vessel(10, "bucket");
       bucket.setBulkMaterial("interior", beer as never);
       bucket.setBulkAmount("interior", Quantity.of(1, "L"));
-      expect(refusal(c, bucket).reason).toBe("relief-not-empty");
+      expect((await refusal(c, bucket)).reason).toBe("relief-not-empty");
     });
   });
 

@@ -131,7 +131,13 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // gate kind and a cold store's default `open` — and this branch's 848
   // counted apart; the union, with the TPA's `kind/terminal` retired for
   // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
-  thing: 847,
+  // 848 (sanitation W5, D71, +1): the plain wall light a drop-in restroom
+  // and the public convenience hang states `on: true` — a light that burns
+  // nothing, standing on (the ColdLight class starts off). Caller audit: the
+  // 13 other rows stating the line are lights in four packs (the lounge, the
+  // testbed, the bathhouse, branded gear); the fold — a kind they all extend —
+  // is the next content pass's, not this wave's.
+  thing: 848,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -207,7 +213,13 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 1744 (species W5, the lambret and ringtail authored — owner
   // 2026-12-16): −1, measured; the lambret extends the ringtail and no
   // longer pastes the quadruped plan or the nocturnal band.
-  idea: 1744,
+  // 1746 (sanitation W5, D71, +2): the drop-in warren row states
+  // `zoneNaming: key` and `joins: parcel`, the two lines `lint:locations`
+  // requires every minting warren to state AS WRITTEN (rule 2). Caller
+  // audit: the four other rows stating both are residential programmes
+  // (Seznick House, the farmstead, the dorm, the Hinkley house) — no kind is
+  // shared with a drop-in, and none should be.
+  idea: 1746,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

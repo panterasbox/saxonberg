@@ -12,3 +12,9 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The General Store
   cellSize: 3.0
+  # ⭐ Where you go from here (sanitation D14): a shop you pass through has
+  # no restroom for the public, and the market's public convenience is the
+  # nearest (the shop floor says `none`, and names this).
+  amenities:
+    restroom:
+      elsewhere: The nearest is the public convenience on the market square.

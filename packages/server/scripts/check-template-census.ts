@@ -150,6 +150,10 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // find. Read here rather than added to `UNREAD_PATH_FIELDS`,
     // because that list only ever shrinks.
     'mainsRef', 'bornWithCell',
+    // ⭐ A drop-in warren's archetype (sanitation D13): the one `room` it
+    // mints per door and the kind of its way `out` — each resolved at the
+    // first traverse, so a rowless one is a door that throws when tried.
+    'room', 'wayOut',
     // ⭐ `institution` (identity ledgers W3) — the standing party that
     // fields a character, and the ONLY attribution a role's harms carry.
     // A rowless one is a sentient Extra whose crimes name a body that
@@ -1166,6 +1170,9 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   seeAlso: 'concepts',
   // A host's ways of sitting (`/platform/placements/from`).
   placements: 'placements',
+  // ⭐ An enclosure's *somebody is in here* (sanitation D13, D61) — the
+  // reason row a drop-in room or a booth words its refusal with.
+  occupiedReason: 'reasons',
   // A cleansing material's cleanser (`/platform/cleansers/soap`) — load-on-use W1.
   cleanser: 'cleansers',
   // A garment's fabric (`/platform/fabrics/woven`) — load-on-use W2; a

@@ -1,0 +1,213 @@
+/**
+ * check-restrooms — ⭐⭐ **does every indoor place answer *where do you go
+ * here*, and can the count of those that do not only fall?**
+ *
+ * ## Why
+ *
+ * Every body that eats and drinks produces waste (sanitation), and every
+ * indoor place answers where it goes (requirements § Where you go; D15):
+ * a restroom door here, an elsewhere's words, or `none` — on the place's
+ * own row or a zone row above it. The check demands an ANSWER, not a
+ * restroom: `none` passes. A place that says nothing reads to a player as
+ * *There's no restroom here.* with no nearest, which is honest but silent
+ * about whether an author decided it.
+ *
+ * ⭐ A **ceiling at today's count** (the owner, 2026-12-21: *"ceiling it,
+ * content build drives it to zero"*): the next content build answers every
+ * launch-world place and lowers it to zero. Census, then ratchet
+ * (docs/lint-family.md).
+ *
+ * ## What counts
+ *
+ * A place row (its effective class extends a location root) is INDOOR when
+ * its class roofs by default (a `roofDefaults()` override in its ancestry —
+ * a room) or its effective row declares a roof that is not `none`. A kind
+ * (`abstract: true`) and an `Offstage` are no place.
+ *
+ * It is ANSWERED when any of:
+ *  - an `exits:` entry names a kind whose effective row says
+ *    `amenity: restroom` (a restroom door, staged or drop-in);
+ *  - its effective row, or a zone row above it (the nearest-ancestor walk),
+ *    declares `amenities.restroom`;
+ *  - it is born with a toilet — a `props:` entry whose class is a
+ *    `Toilet`, or one born with one (a stall) — a restroom answers itself.
+ *
+ * ## Usage
+ *
+ *   pnpm lint:restrooms            # the gate
+ *   pnpm lint:restrooms --report   # every unanswered indoor place
+ */
+
+import { readFileSync } from "fs";
+import {
+  extendsAny,
+  packSources,
+  packSrcFiles,
+  classPathOfFile,
+  inheritanceIndex,
+  effectiveRows,
+  ratchet,
+  MUD,
+  type PackSource,
+  type EffectiveRowEntry,
+} from "./pack-roots";
+
+/**
+ * ⭐ Indoor places that answer nothing, today — a ceiling that may fall and
+ * may never rise. The next content build drives it to zero.
+ */
+export const UNANSWERED_CEILING = 147;
+
+/** The kernel's location roots (the `check-location-graph` list). */
+const LOCATION_ROOTS = [
+  "/lib/stuff/Place",
+  "/platform/place/Location",
+  "/platform/place/Locale",
+  "/platform/place/PersistentLocation",
+  "/lib/place/Location",
+  "/lib/place/SphericalLocation",
+  "/platform/place/SphericalLocation",
+  "/platform/place/SphericalLocale",
+];
+
+/** The kernel's spatial-zone roots. */
+const ZONE_ROOTS = ["/platform/idea/zone/CartesianZone", "/platform/idea/zone/SphericalZone"];
+
+/** The bowl on a drain. */
+const TOILET = "/platform/thing/Toilet";
+
+/** The need this gate asks about. */
+const NEED = "restroom";
+
+function walk(dir: string, out: string[] = []): string[] {
+  try {
+    for (const f of packSrcFiles(dir)) out.push(f);
+  } catch {
+    // no such tree: a pack with no src/
+  }
+  return out;
+}
+
+/** The classes that declare their own roof — derived (the `lint:biome-sky` rule). */
+function roofDeclaringClasses(sources: readonly PackSource[]): string[] {
+  const files = [...walk(MUD), ...sources.flatMap((s) => walk(s.srcDir))];
+  const out: string[] = [];
+  for (const file of files) {
+    if (file.endsWith("lib/biome/Atmospheric.ts")) continue;
+    const src = readFileSync(file, "utf8");
+    if (!/\boverride\s+roofDefaults\s*\(|public\s+roofDefaults\s*\(/.test(src)) continue;
+    const cp = classPathOfFile(file, sources);
+    if (cp) out.push(cp);
+  }
+  return out;
+}
+
+/** A `props:` entry's template path (a bare path, or the object form's `template`). */
+function propPath(entry: unknown): string | null {
+  if (typeof entry === "string") return entry;
+  if (entry && typeof entry === "object") {
+    const t = (entry as { template?: unknown }).template;
+    return typeof t === "string" ? t : null;
+  }
+  return null;
+}
+
+/** Does this declare the need — `none` or an elsewhere? */
+function declares(data: Record<string, unknown> | undefined): boolean {
+  const a = data?.amenities;
+  return !!a && typeof a === "object" && !Array.isArray(a) && NEED in (a as Record<string, unknown>);
+}
+
+export interface Census {
+  unanswered: string[];
+  indoor: number;
+}
+
+export function census(): Census {
+  const sources = packSources();
+  const roofed = roofDeclaringClasses(sources);
+  const rows = effectiveRows(inheritanceIndex(), { includeAbstract: true });
+  const byPath = new Map<string, EffectiveRowEntry>();
+  for (const r of rows) byPath.set(r.path, r);
+  const is = (cls: string | null, roots: readonly string[]): boolean =>
+    cls !== null && extendsAny(cls, roots, 0, sources);
+
+  const zones = new Map<string, EffectiveRowEntry>();
+  for (const r of rows) if (is(r.class, ZONE_ROOTS)) zones.set(r.path, r);
+
+  /** Born with a toilet: a toilet prop, or a prop born with one (a stall). */
+  const bornWithToilet = (data: Record<string, unknown>, depth = 0): boolean => {
+    const props = Array.isArray(data.props) ? data.props : [];
+    for (const entry of props) {
+      const p = propPath(entry);
+      const row = p !== null ? byPath.get(p) : undefined;
+      if (!row) continue;
+      if (is(row.class, [TOILET])) return true;
+      if (depth < 2 && bornWithToilet(row.data, depth + 1)) return true;
+    }
+    return false;
+  };
+
+  /** A way here whose kind leads to the need. */
+  const doorHere = (data: Record<string, unknown>): boolean => {
+    const exits = data.exits;
+    if (!exits || typeof exits !== "object" || Array.isArray(exits)) return false;
+    for (const spec of Object.values(exits as Record<string, unknown>)) {
+      const kind = spec && typeof spec === "object" ? (spec as { kind?: unknown }).kind : undefined;
+      if (typeof kind !== "string") continue;
+      if (byPath.get(kind)?.data.amenity === NEED) return true;
+    }
+    return false;
+  };
+
+  /** A zone row above `path` (nearest first) declares the need. */
+  const zoneAnswers = (path: string): boolean => {
+    const segs = path.split("/").filter(Boolean);
+    for (let i = segs.length - 1; i > 0; i--) {
+      const z = zones.get("/" + segs.slice(0, i).join("/"));
+      if (z && declares(z.data)) return true;
+    }
+    return false;
+  };
+
+  const unanswered: string[] = [];
+  let indoor = 0;
+  for (const r of rows) {
+    if (r.raw.abstract === true) continue;
+    if (!is(r.class, LOCATION_ROOTS)) continue;
+    if (is(r.class, ["/platform/place/Offstage"])) continue;
+    const roof = r.data.roof;
+    const roofs = is(r.class, roofed) || (roof !== undefined && roof !== null && roof !== "none");
+    if (!roofs) continue;
+    indoor++;
+    if (declares(r.data) || doorHere(r.data) || bornWithToilet(r.data) || zoneAnswers(r.path)) continue;
+    unanswered.push(r.path);
+  }
+  unanswered.sort();
+  return { unanswered, indoor };
+}
+
+function main(): void {
+  const { unanswered, indoor } = census();
+  if (process.argv.includes("--report")) {
+    console.log(`// ${unanswered.length} of ${indoor} indoor place(s) answer nothing`);
+    for (const p of unanswered) console.log(`  ${p}`);
+    return;
+  }
+  const held = ratchet(
+    "check-restrooms",
+    `indoor places that do not answer where you go (of ${indoor})`,
+    unanswered.length,
+    UNANSWERED_CEILING,
+    unanswered.map(
+      (p) =>
+        `${p}: answers nothing — author \`amenities: { restroom: none }\` or ` +
+        `\`{ elsewhere: "<words>" }\` on it or a zone above it, a restroom door ` +
+        `(an \`exits:\` entry of kind /stuff/idea/exits/restroom-door), or a toilet`,
+    ),
+    "A new indoor place says where you go from birth (sanitation D15); the count only falls.",
+  );
+  if (!held) process.exit(1);
+}
+
+if (process.argv[1] && /check-restrooms\.ts$/.test(process.argv[1])) main();

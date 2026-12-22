@@ -28,6 +28,7 @@ import {
 import type { BlessingOdds } from '../magic/Blessing';
 import type { CelestialProfile } from '../time/CelestialProfile';
 import { Suppressions } from '../magic/Suppression';
+import { Amenities, type AmenityRecord } from '../place/Amenity';
 import type { MagicSuppression } from '../magic/Suppression';
 
 /**
@@ -84,6 +85,8 @@ export abstract class SpatialZone extends Zone {
     celestialProfile: { persistent: true, authorable: true },
     suppressesMagic: { persistent: true, authorable: true },
     horizon: { persistent: true, authorable: true },
+    // Where a body's need is met in this region (sanitation D14).
+    amenities: { persistent: true, authorable: true },
     // ⭐ The region's GEOGRAPHY (the water and climate builds): where on
     // the world it is. On `Zone` until the climate build's review, which
     // offered a latitude to `/wiki` and to Animalia — see the block at
@@ -288,6 +291,22 @@ export abstract class SpatialZone extends Zone {
   /** Throws on the retired list form and on an unknown key. */
   public setHorizon(value: HorizonOverrideRecord | null): void {
     this.horizon = value === null || value === undefined ? null : new HorizonOverride(value).toJSON();
+  }
+
+  /**
+   * ⭐ Where a body's need is met for the places in this region that do not
+   * say (sanitation D14, pattern 5) — `none`, or an elsewhere's words (a
+   * city's public convenience for the shops of its district). `null` walks
+   * on. Read by `Location.amenityAnswer`.
+   */
+  protected amenities: AmenityRecord | null = null;
+
+  public getAmenities(): Amenities | null {
+    return this.amenities === null ? null : new Amenities(this.amenities);
+  }
+  /** Throws on an unknown need or a malformed declaration. */
+  public setAmenities(value: unknown): void {
+    this.amenities = value === null || value === undefined ? null : new Amenities(value).toJSON();
   }
 
   /**

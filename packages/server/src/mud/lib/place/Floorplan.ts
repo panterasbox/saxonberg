@@ -141,9 +141,11 @@ export class Floorplan {
       }
       places.push(t);
       for (const way of Object.values(exitsOf((t.data as Record<string, unknown> | undefined)?.exits))) {
-        if (!inside(way.destination) || seen.has(way.destination)) continue;
-        seen.add(way.destination);
-        queue.push(way.destination);
+        // A way with no destination (a drop-in door) leads out of the plan.
+        const to = way.destination;
+        if (to === undefined || !inside(to) || seen.has(to)) continue;
+        seen.add(to);
+        queue.push(to);
       }
     }
     const leaves = new Set<string>();

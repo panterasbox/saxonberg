@@ -1,0 +1,7 @@
+# Bare `relieve` where there is no restroom and the place says where one is
+# (sanitation D14, the `elsewhere` answer): the words are the place's own,
+# on its row or a zone row above it (*The restroom is downstairs.*).
+facts:
+  words: text
+says: "There's no restroom here. {{ words }}"
+topic: act.deed

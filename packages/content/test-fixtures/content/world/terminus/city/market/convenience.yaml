@@ -1,0 +1,36 @@
+# The public convenience — ⭐ the city's elsewhere (sanitation; requirements
+# § Where you go, bathroom-slate § *The restroom guideline* 3): a city that
+# builds a public restroom lets everybody relieve themselves, and the shops
+# you only pass through point here (`amenities:` on their zones). Civic
+# infrastructure that redistributes a private capability — the floor's to
+# legislate more of; this one the market built.
+#
+# A staged restroom: two stalls, a basin, a light that is always on. It
+# drains to the Wharfside outfall and draws the market's water, by the
+# market's own claim. Southwest off the square, which was a free way.
+extends: /stuff/place/thick-brick-and-slate
+class: /platform/place/Hall
+data:
+  shortDescription: public convenience
+  keywords: [convenience, "public convenience", restroom, lavatory, wc]
+  register: definite
+  _address: terminus/city/market/convenience
+  longDescription: |
+    A tiled municipal room down three worn steps from the square, cool and echoing and smelling of carbolic. Two stalls of painted pine stand along the back wall, and a basin with a brass tap waits by the door under a sign asking the public to wash.
+  coords: { x: -1, y: -1, z: 0 }
+  exits:
+    northeast:
+      destination: /world/terminus/city/market/square
+      media: [ground]
+      edgeMinutes: 1
+  props:
+    - { template: /stuff/thing/fixture/stall, count: 2 }
+    - /stuff/thing/fixture/water-fixture/basin
+  # Its light, always on, hung on the wall.
+  adornments:
+    - { template: /stuff/thing/fixture/wall-light, slot: lamp:wall }
+  details:
+    sign:
+      keywords: [sign, notice, enamel]
+      description: |
+        An enamel sign screwed to the tiles: PLEASE WASH YOUR HANDS, by order of the market.

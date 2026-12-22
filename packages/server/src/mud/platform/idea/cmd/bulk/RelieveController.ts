@@ -40,7 +40,7 @@ export default class RelieveController extends CommandController<RelieveModel> {
     }
     // `here` is a one-word enum: its presence is the choice.
     const where = vessel ?? (model.here !== undefined ? 'here' : null);
-    const answer = giver.excretionPlanFor({ where, only });
+    const answer = await giver.excretionPlanFor({ where, only });
     if (!answer.ok) return this.refuse(context, answer);
     await this.engagePlan(context, answer, {
       beginSelf: () => Mml.compose``,

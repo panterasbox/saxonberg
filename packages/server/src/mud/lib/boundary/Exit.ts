@@ -56,6 +56,7 @@ import type { BoundaryOpening } from './Conduit';
 import type { ActRefusal } from '../craft/ActPlan';
 import type { WayRecord, WayState } from '@saxonberg/types';
 import type Structure from '../structure/Structure';
+import { AMENITIES, type Amenity } from '../place/Amenity';
 import { StuffApi } from '../../api/stuff';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -361,6 +362,8 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     // this way's bend (a turning stair); unset = no bend.
     turn: { persistent: true, authorable: true },
     spansGround: { persistent: true, authorable: true },
+    // What need this way leads to (sanitation F6a): its kind says it.
+    amenity: { persistent: true, authorable: true },
     _conditional: { persistent: true },
     _edgeMinutes: { persistent: true },
     blocked: { persistent: true },
@@ -936,6 +939,28 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       );
     }
     this._opening = { width: value.width, height: value.height };
+  }
+
+  /**
+   * ⭐ **What this way leads to, when that is where a body's need is met**
+   * (sanitation D14, F6a) — `restroom` on the restroom door's kind row, so
+   * the place it leaves answers *where do you go here* without loading the
+   * far side. `null` on every other way.
+   */
+  protected amenity: Amenity | null = null;
+
+  public getAmenity(): Amenity | null {
+    return this.amenity;
+  }
+  public setAmenity(value: string | null): void {
+    if (value === null || value === undefined) {
+      this.amenity = null;
+      return;
+    }
+    if (!(AMENITIES as readonly string[]).includes(value)) {
+      throw new TypeError(`Exit.amenity '${String(value)}' is not one of ${AMENITIES.join(', ')}.`);
+    }
+    this.amenity = value as Amenity;
   }
 
   /**

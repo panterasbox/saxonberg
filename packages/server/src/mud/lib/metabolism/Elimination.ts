@@ -59,6 +59,7 @@ import { MixinApi } from '../../api/mixin';
 import { MaterialApi } from '../../api/material';
 import Toilet, { type ToiletUse } from '../../platform/thing/Toilet';
 import Booth from '../../platform/thing/Booth';
+import Location from '../place/Location';
 import { WasteLoad } from '../supply/WasteSink';
 import { ConditionApi } from '../../api/condition';
 import { MessageApi } from '../../api/message';
@@ -135,6 +136,8 @@ export type ExcretionReason =
   | 'relief-does-not'
   | 'relief-not-due'
   | 'relief-none-here'
+  | 'relief-elsewhere'
+  | 'relief-through-door'
   | 'relief-use-stall'
   | 'relief-wont-do'
   | 'relief-not-empty'
@@ -241,7 +244,7 @@ export interface Elimination {
    * a refusal by its reason row. The decision is the body's; the verb only
    * words it.
    */
-  excretionPlanFor(req: ExcretionRequest): ExcretionPlan | ExcretionRefusal;
+  excretionPlanFor(req: ExcretionRequest): Promise<ExcretionPlan | ExcretionRefusal>;
   /**
    * ⭐ The limit (D5): held at *need to go now* past the long hold, the body
    * goes where it stands — its underlayer and the floor under it soiled —
@@ -536,7 +539,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return dial(AppSettingKeys.bodyReliefPotLitres, 1.5);
     }
 
-    public excretionPlanFor(req: ExcretionRequest): ExcretionPlan | ExcretionRefusal {
+    public async excretionPlanFor(req: ExcretionRequest): Promise<ExcretionPlan | ExcretionRefusal> {
       if (!this.producesWaste()) return { ok: false, reason: 'relief-does-not', facts: {} };
       const only = req.only ?? null;
       const bladder = only !== 'bowel' && this.bladderDue();
@@ -546,13 +549,12 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       // ⭐ Bare: a toilet in reach — the one you stand at (D6, D9). None, and
       // nowhere named: say so, and how to go anyway (surface decision 3).
       // A stall's toilet is the stall's: outside the stalls, use one (D6).
-      // The place's own answer joins here as it ships (W5).
+      // Else the place answers where you go (D14, W5).
       if (where === null) {
         const toilet = this.toiletInReach();
-        if (toilet === null) {
-          return { ok: false, reason: this.stallInReach() ? 'relief-use-stall' : 'relief-none-here', facts: {} };
-        }
-        return this.instantPlan(() => this.excreteAtToilet(toilet, bladder, bowel));
+        if (toilet !== null) return this.instantPlan(() => this.excreteAtToilet(toilet, bladder, bowel));
+        if (this.stallInReach()) return { ok: false, reason: 'relief-use-stall', facts: {} };
+        return this.noToiletHere();
       }
       if (where === 'here') {
         return this.instantPlan(() => this.excreteHere(bladder, bowel));
@@ -581,6 +583,29 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
         if (capL - heldL < 0.05) return { ok: false, reason: 'relief-vessel-full', facts: named };
       }
       return this.instantPlan(() => this.excreteInto(vessel, named.vessel, potSized, bladder, bowel));
+    }
+
+    /**
+     * ⭐ No toilet in reach (D6, D14): the place's answer, worded — a way
+     * here that leads to a restroom (*The restroom's through that door.*),
+     * an elsewhere's words, or none (naming the nearest elsewhere above it,
+     * and how to go anyway). A place that does not answer, or no place at
+     * all, words as none with no nearest.
+     */
+    private async noToiletHere(): Promise<ExcretionRefusal> {
+      const self = this as unknown as EliminationHost;
+      const room = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const answer = room instanceof Location ? await room.amenityAnswer('restroom') : null;
+      switch (answer?.kind) {
+        case 'door':
+          return { ok: false, reason: 'relief-through-door', facts: {} };
+        case 'elsewhere':
+          return { ok: false, reason: 'relief-elsewhere', facts: { words: answer.words } };
+        case 'none':
+          return { ok: false, reason: 'relief-none-here', facts: answer.nearest !== null ? { nearest: answer.nearest } : {} };
+        default:
+          return { ok: false, reason: 'relief-none-here', facts: {} };
+      }
     }
 
     /** An instant act: the body goes now, inside the command (no begin line). */

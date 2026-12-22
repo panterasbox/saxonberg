@@ -97,6 +97,29 @@ export default abstract class DeferredDestinationExit extends Exit {
     return this.live;
   }
 
+  /**
+   * The far side THIS exit faulted in, if it still stands, or `null` —
+   * never a throw, never a fault-in. A subclass whose destination row is
+   * shared by many copies answers its `peekDestination` from this (the
+   * base path read would answer whichever copy stands anywhere).
+   */
+  protected liveDestination(): (Stuff & Container) | null {
+    return this.live && !this.live.isDestroyed() ? this.live : null;
+  }
+
+  /**
+   * @hook ⭐ The destination's template path when this exit knows it from
+   * its OWN row (sanitation D13): a kind row an `exits:` entry names with
+   * no `destination:` (the drop-in restroom door). `Exitable.applyExits`
+   * binds the edge with it. Default `null` — a deferred exit installed by
+   * code (`DormDoor`, `FloorStairExit`) is handed its path by its installer,
+   * and an entry naming such a kind with no destination is an authoring
+   * error.
+   */
+  public async destinationRow(): Promise<string | null> {
+    return null;
+  }
+
   /** Sync destination — the cached live ref, else fail loudly (the caller must
    *  `await resolveDestination()` first). Deliberately does NOT fall through to
    *  the base path-resolution, which would be ambiguous for a shared template. */
