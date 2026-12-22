@@ -964,6 +964,16 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 14. `packages/wire/src/harness/world.ts`, `packages/server/src/backend/TestHooks.ts` (`:992`),
     `S/api/test-harness.ts`.
 
+## Time to merge (updated 2026-12-21, build start)
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| W0–W9 (waves, one agent at a time) | — | ~10–14 h | standing !890's waves ran 45–90 min each |
+| W10 drive (49 steps) + walk + docs | W9 | ~2 h | standing's drive took ~1 h; this one is larger |
+| lint:family at code-complete | W10 | 10 min | table |
+→ ≈ 12–16 h to code-complete MR · risks: W5 (drop-in rooms) and W6 (seat ceiling 3 → 7) are the novel ones.
+
+master ledger: master 642e08c8c9..b4928c0603: brings `packages/wire/tests/paths.soak.dirty.wire.test.ts` only · drive/walk: untouched · suite: n/a · cost: 0.
+
 ## Drive record
 
 *(appended at build time)*
