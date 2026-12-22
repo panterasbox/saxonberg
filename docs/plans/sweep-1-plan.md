@@ -162,3 +162,10 @@ Not estimated yet — waves 1–2 set the rate.
 - **Clashes the mixin-shadows gate found, not fixed:** `getVolumeM3` (Bulkable vs Assembled) and `placementFor` (Placing vs Container).
 - **Deferred:** the #301 census. It needs type-checked arguments, and the reason is recorded in lint-family.md.
 - **Master** 642e08c8c9..b4928c0603 brings only `paths.soak.dirty.wire.test.ts`: no drive or walk this build runs goes through it.
+
+**Review round (soak lane findings):**
+- **ac94ebec39 — a soak hand lives a jumped day.** The death was thirst. Lived jumps now go in 6-hour steps, with each floor sized to the step. A player's arc is stamped before the first await, and nourish checks for death again after its read.
+- **b8442ec1be and d69a53ad8d — law-set dials** are staged with `testharness setting` in the sleep, organism-sleep, cast-in-winter, species, floor and economic-bootstrap drives.
+  - cast-in-winter: 9/9.
+  - sleep: 19/20; step 3's wording was updated and has not been re-run.
+  - organism-sleep: 15/18. Steps 8, 11 and 17 are red on a fresh master world too, so they are pre-existing and filed as #371.
