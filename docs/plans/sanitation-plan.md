@@ -565,7 +565,11 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 
 **The commons, the norms, the beats**
 
-- **D16 — Norms are data the producers read.** `norms: { upkeep: <band>, staffWash: <bool> }` on a place or zone
+- **D16 — Norms are data the producers read.** ⭐ (requirements decision 28) A seat raises a commons beat **only against
+  a declared norm** for that surface: `leftBy` is kept for every `by` a producer passes (crumbs, a bleed, craft dirt
+  too), but with no `norms.upkeep` resolving for the place, nothing fires. In this build the default norm resolves for
+  restroom places only (the amenity's own rooms and drop-ins), so crumbs on a dining-room floor play nothing until its
+  author declares a norm. `norms: { upkeep: <band>, staffWash: <bool> }` on a place or zone
   row; `Location.normFor(dimension)` returns the authored value or the default (`upkeep: marked`; `staffWash:
   false`, declared by the author, never derived). The engine never refuses on a norm. The matcher stays
   venue-blind: a producer compares state to the norm and writes the row only past it, with `norm` and `band` as beat
@@ -615,7 +619,9 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 - **D21 — The job is judged at `clock off`.** A position's `keeps` lists the places it keeps. Nothing is written at
   clock on or during the shift. `judgeShift()` (D17) is the whole judgment. The contract ledger, the three shipped
   promise tropes and Schedule C are untouched.
-- **D22 — The tropes.** Nine rows in `C/morality-commons/content/tropes/` for the seven tropes, each with an
+- **D22 — The tropes.** ⭐ (requirements, the tellings) Every telling names `{{ place }}` (the incident place's
+  presentation name) and Typhoid Mary `{{ organism }}` (the pathogen condition's name) as beat params the seats pass;
+  nothing in a row hard-codes *the restroom* or *salmonella*. Nine rows in `C/morality-commons/content/tropes/` for the seven tropes, each with an
   authored `key:`, each closing in one step. Magnitudes are calibrated against the shipped roster (a broken promise
   is trait −2 and regard −15; a murder in plain sight −3 and −20; a slight regard −3; seeing a job through +2):
 
