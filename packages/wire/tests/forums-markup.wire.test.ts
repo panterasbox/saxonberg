@@ -1012,3 +1012,67 @@ suite('W8 — Chat mode, the server half (drive 20): the channel scope, chatRead
     expect(empty.status).not.toBe('ok');
   });
 });
+
+suite('W9 — follow and unfollow; a release written rich (owner, after W7; forums W9)', () => {
+  const tag = Date.now().toString(36);
+  const board = `hall${tag}`;
+  const FORUM = '/platform/idea/registry/ForumSubscriptionRegistry';
+
+  /** `s`'s subject record for `path` on the rail. */
+  async function railRecord(s: Session, path: string): Promise<Record<string, unknown> | undefined> {
+    const answer = await s.subscribe(FORUM, { scope: { kind: 'subjects', id: '' } });
+    expect(answer.type, JSON.stringify(answer)).toBe('subscription-result');
+    const records = (answer as { snapshot?: { records?: Array<Record<string, unknown>> } }).snapshot?.records ?? [];
+    return records.find((r) => r.path === path);
+  }
+
+  it('Bo follows Ava’s board — Home is what he chose — and unfollows it', async () => {
+    expectOk(await ava.cmd(`subject make /forum/${board}`));
+    // Never chosen: no `followed` (heard by default, not on Home).
+    expect((await railRecord(bo, `/forum/${board}`))?.followed).toBeUndefined();
+    const followed = await run(bo, `forum follow ${board}`);
+    expect(followed.r.status, followed.text).toBe('ok');
+    expect(followed.text, followed.text).toContain(`You follow ${board}.`);
+    expect((await railRecord(bo, `/forum/${board}`))?.followed).toBe(true);
+    const left = await run(bo, `forum unfollow ${board}`);
+    expect(left.text, left.text).toContain(`You stop following ${board}.`);
+    expect((await railRecord(bo, `/forum/${board}`))?.followed).toBe(false);
+  });
+
+  it('[staged] a release carries a heading, a law link and a mention, stamped; a typed command tag is text', async () => {
+    const writer = await Session.open(uniqueHandle('w9-pen'), {
+      startLocation: PLAZA,
+      accountAgeS: DAY_S,
+      offices: ['prime-minister'],
+    });
+    try {
+      expectOk(await writer.cmd('house appoint me to communications-director at /compact/executive/organization/prime-minister'));
+      // Learning Ava's name the ordinary way: a plain line in a channel they both read introduces her.
+      expectOk(await writer.cmd('chat join help'));
+      expectOk(await ava.cmd(`chat help hello w9intro${tag}`));
+      const avaWord = (await nameOf(ava)).split(/\s+/)[0]!;
+      // `--body` is an option (the side-channel cannot fill a flag): `\n` and `\"` are the tokenizer's escapes.
+      const body = `## Weekly sittings\\n\\nUnder [[law:votes-act]], @${avaWord} chairs. <link href=\\"mudcmd:quit\\">go</link> w9rel${tag}`;
+      const posted = await run(
+        writer,
+        `press post "Sittings ${tag}" --as /compact/executive/organization/prime-minister --body "${body}"`,
+      );
+      expect(posted.r.status, posted.text).toBe('ok');
+      // Every reader's ticker carries the body as stamped.
+      const feed = await bo.subscribe('/platform/idea/source/PressFeedSource');
+      expect(feed.type, JSON.stringify(feed)).toBe('subscription-result');
+      const snap = (feed as { snapshot?: unknown }).snapshot;
+      const rows = (Array.isArray(snap) ? snap : ((snap as { records?: unknown[] } | undefined)?.records ?? [])) as Array<{
+        body?: string;
+      }>;
+      const row = rows.map((r) => String(r.body ?? '')).find((b) => b.includes(`w9rel${tag}`)) ?? '';
+      expect(row, row).toContain('<h2>Weekly sittings</h2>');
+      // A law link opens the law's board (owner, after W2).
+      expect(row, row).toMatch(/<ref kind="law" to="\/compact\/[^"]*\/votes-act">/);
+      expect(row, row).toContain(`<mention who="/platform/agent/Avatar/${ava.playerId}"`);
+      expect(row, row).not.toContain('<link href="mudcmd:quit');
+    } finally {
+      writer.close();
+    }
+  });
+});
