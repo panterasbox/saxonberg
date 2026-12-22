@@ -66,6 +66,7 @@ import type { MmlNode } from '../../../api/mml';
 import { Mixins } from '../../mixin';
 import { StuffApi } from '../../../api/stuff';
 import { IllustrationApi } from '../../../api/illustration';
+import { WikiApi } from '../../../api/wiki';
 import { Template } from '../../stuff/Template';
 import { SpoilerLevels, type ComponentContext, type SpoilerLevel } from '../render';
 
@@ -73,22 +74,6 @@ import { SpoilerLevels, type ComponentContext, type SpoilerLevel } from '../rend
 type Kind = 'template' | 'mixin' | 'command';
 
 const KINDS: readonly Kind[] = ['template', 'mixin', 'command'];
-
-/**
- * How many classes the mixin inverse will scan before giving up.
- *
- * ⚠ A silent cap would be a lie: "what can burn" answering "these
- * twelve things" when it means "the first twelve I looked at" is worse
- * than refusing. So the cap is reported in the panel when it bites.
- *
- * ⚠⚠ **1000, because the content tree named 683 distinct `class:` paths
- * on 2026-09-28** and 400 truncated silently-but-for-the-note the
- * moment the scan root was corrected. A truncated inverse is the one
- * failure a reader cannot detect from the answer: *what can burn* reads
- * like a complete list whatever it contains. Raise this before the
- * class count reaches it, or memoize the index.
- */
-const INVERSE_SCAN_CAP = 1000;
 
 /**
  * How many matching template paths the inverse will list individually
@@ -360,15 +345,13 @@ async function describeMixin(
   // capability page that names another capability's fields is worse
   // than one that names none: a reader has no way to tell which of the
   // eighty the page is actually about.
-  const owners = await classesComposing(names, ctx);
-  if (owners.exemplar && !together) {
-    const layer = MixinApi.queryMixins(owners.exemplar).find(
-      (m) => m._mixinName === name,
-    ) as { fieldMeta?: Record<string, unknown> } | undefined;
-    const own = Object.keys(layer?.fieldMeta ?? {}).sort();
-    if (own.length) {
-      rows.push(row('fields', own.join(', '), SpoilerLevels.OPEN));
-    }
+  // ⭐ Exact (cms W5): the registry's composers index holds every class a
+  // row names — no scan cap, no truncation note.
+  const owners = await WikiApi.composersOf(names);
+  // The component READS the budget; it does not spend it (D-5).
+  void ctx.budget;
+  if (owners.fields.length && !together) {
+    rows.push(row('fields', owners.fields.join(', '), SpoilerLevels.OPEN));
   }
 
   // ⭐ The inverse: what in this world composes it. The question a
@@ -404,15 +387,6 @@ async function describeMixin(
       ),
     );
   }
-  if (owners.truncated) {
-    rows.push(
-      row(
-        'note',
-        `list truncated at ${INVERSE_SCAN_CAP} classes scanned`,
-        SpoilerLevels.OPEN,
-      ),
-    );
-  }
   return [lead(owners.paths.length, names, together), table(rows)];
 }
 
@@ -433,82 +407,6 @@ function lead(count: number, names: readonly string[], together: boolean): MmlNo
 /** `ContainerMixin` → `Container`: the capability's name, as a reader says it. */
 function conceptOf(name: string): string {
   return name.endsWith('Mixin') ? name.slice(0, -'Mixin'.length) : name;
-}
-
-/**
- * Every template path whose backing class composes every one of `mixinNames`.
- *
- * Scans the `domain` templates rather than the source tree, and that
- * is the right corpus: the question is *what in this WORLD can burn*,
- * not *what classes exist*. A class nothing instantiates is not part
- * of the answer.
- */
-async function classesComposing(
-  mixinNames: readonly string[],
-  ctx: ComponentContext,
-): Promise<{
-  paths: string[];
-  byClass: Map<string, number>;
-  exemplar: AnyConstructor | null;
-  truncated: boolean;
-}> {
-  // ⚠⚠ The root is `/` — every namespace. This read `'/obj'` from the
-  // component's first commit and `/obj` has never held a row (the path
-  // pattern is `<root>/<branch>/`), so the inverse answered
-  // "(nothing yet)" for every mixin in the game while looking healthy.
-  // `findDescendants` is a `^prefix/` regex, so `'/'` is the whole tree.
-  const templates = await Template.findDescendants('/');
-  const paths: string[] = [];
-  const byClass = new Map<string, number>();
-  let exemplar: AnyConstructor | null = null;
-  // `classPath → its mixin NAMES`, built once per class and reused for
-  // every row of that class.
-  //
-  // ⚠⚠ **Per render, deliberately not across renders.** The prototype
-  // walk was being redone once per TEMPLATE — 1922 walks over 684
-  // distinct classes — which is the waste, not the module import (ESM
-  // caches that). Caching the constructors across renders instead would
-  // want a hot-reload invalidation hook that does not exist, and a wiki
-  // panel that has gone stale is precisely the kind of lie this
-  // component was built to make impossible.
-  const seen = new Map<string, AnyConstructor | null>();
-  const mixinsOf = new Map<string, Set<string>>();
-  let scanned = 0;
-  let truncated = false;
-
-  for (const tpl of templates) {
-    const classPath = tpl.class;
-    if (!classPath) continue;
-    if (!seen.has(classPath)) {
-      if (scanned >= INVERSE_SCAN_CAP) {
-        truncated = true;
-        break;
-      }
-      scanned += 1;
-      const loaded = await loadClass(classPath);
-      seen.set(classPath, loaded);
-      if (loaded) {
-        mixinsOf.set(
-          classPath,
-          new Set(
-            MixinApi.queryMixins(loaded)
-              .map((m) => m._mixinName)
-              .filter((n): n is string => typeof n === 'string' && n !== ''),
-          ),
-        );
-      }
-    }
-    const ctor = seen.get(classPath) ?? null;
-    if (!ctor) continue;
-    const composed = mixinsOf.get(classPath);
-    if (!composed || !mixinNames.every((n) => composed.has(n))) continue;
-    if (!exemplar) exemplar = ctor;
-    paths.push(tpl.path);
-    byClass.set(classPath, (byClass.get(classPath) ?? 0) + 1);
-  }
-  // The component READS the budget; it does not spend it (D-5).
-  void ctx.budget;
-  return { paths: paths.sort(), byClass, exemplar, truncated };
 }
 
 // ── command: what can I type, and what gates it ──

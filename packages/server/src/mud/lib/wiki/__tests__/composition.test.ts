@@ -18,6 +18,8 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { component as composition } from '../components/composition';
 import WikiRenderer from '../../../platform/idea/WikiRenderer';
+import { WikiApi } from '../../../api/wiki';
+import { EventApi } from '../../../api/event';
 import { Idea } from '../../stuff/Idea';
 import { Template } from '../../stuff/Template';
 import { AccessApi } from '../../../api/access';
@@ -29,7 +31,9 @@ import { StuffApi } from '../../../api/stuff';
 import { IllustrationApi } from '../../../api/illustration';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { asModule, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import WikiRegistry from '../../../platform/idea/registry/WikiRegistry';
+import { TemplatePaths } from '../../paths';
 import { RenderBudget } from '../RenderBudget';
 import { SpoilerLevels, type ComponentContext } from '../render';
 import type { FieldMeta } from '../../mixin';
@@ -284,6 +288,14 @@ describe('⭐ the mixin panel and its INVERSE', () => {
   class Rock extends Idea {}
 
   beforeEach(() => {
+    // The composers index lives on the wiki's registry (cms W5) — a fresh
+    // one per test, at its template path, so each test builds its own.
+    const registry = makeStuffAtPath(() => new WikiRegistry(), TemplatePaths.wikiRegistry);
+    // Its code-reload watch needs a booted bus; none here.
+    vi.spyOn(EventApi, 'on').mockReturnValue({ unsubscribe: () => undefined } as never);
+    const singleton = StuffApi.singleton;
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
+      path === TemplatePaths.wikiRegistry ? registry : singleton(path)) as never);
     vi.spyOn(Template, 'findDescendants').mockResolvedValue([
       template('/stuff/thing/Torch', '/stuff/thing/Torch'),
       template('/stuff/thing/Log', '/stuff/thing/Log'),
@@ -374,16 +386,36 @@ describe('⭐ the mixin panel and its INVERSE', () => {
     expect(out).toContain('/trade/ranching/agent/livestock');
   });
 
-  it('⚠ reports truncation rather than lying about completeness', async () => {
+  it('⭐ counts EXACTLY, past any number of classes (cms W5)', async () => {
     // "These twelve things" when it means "the first twelve I looked
-    // at" is worse than refusing.
+    // at" is worse than refusing — so there is no scan cap to bite: the
+    // count is the index's, and the index holds every class a row names.
     const many = Array.from({ length: 1200 }, (_, i) =>
       template(`/stuff/thing/T${i}`, `/stuff/thing/T${i}`),
     );
     vi.spyOn(Template, 'findDescendants').mockResolvedValue(many);
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Torch as never);
     const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
-    expect(out).toContain('truncated');
+    expect(out).toContain('Composed here by 1200 things');
+    expect(out).not.toContain('truncated');
+  });
+
+  it('⭐ reads the rows ONCE, until a row write drops the index (cms W5)', async () => {
+    const spy = vi.mocked(Template.findDescendants);
+    await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    expect(spy).toHaveBeenCalledTimes(1);
+    // A new row composing it is not counted until the content chokepoint
+    // says a row was written — then it is.
+    spy.mockResolvedValue([
+      template('/stuff/thing/Torch', '/stuff/thing/Torch'),
+      template('/stuff/thing/Log', '/stuff/thing/Log'),
+      template('/stuff/thing/Log2', '/stuff/thing/Log'),
+    ]);
+    expect(await panel({ kind: 'mixin', of: 'CombustibleMixin' })).toContain('Composed here by 2 things');
+    // The content chokepoint's own door (DomainHook), asked as that module.
+    asModule('/platform/idea/hooks/DomainHook', () => WikiApi.forgetComposers());
+    expect(await panel({ kind: 'mixin', of: 'CombustibleMixin' })).toContain('Composed here by 3 things');
   });
 });
 

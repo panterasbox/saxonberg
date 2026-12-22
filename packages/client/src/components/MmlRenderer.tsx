@@ -14,8 +14,9 @@
  *    `<player>`, `<npc>`) with `stuff-id` → registry lookup, then
  *    `look <primaryKeyword>` (hit) or `look <label>` (miss).
  *  - `<link href="…">label</link>` → scheme-routed by `commandFor`:
- *    `mudcmd:` / `mudref:` go through the command bus; `mudq:` is
- *    inert in v1 (rendered as `InertLinkSpan`, no click handler).
+ *    `mudcmd:` / `mudref:` go through the command bus; `https:` is a
+ *    live anchor opening a new tab, marked ↗; `mudq:` and every other
+ *    scheme are inert (rendered as `InertLinkSpan`, no click handler).
  *  - `<mention stuff-id="X">label</mention>` → no click; renderer
  *    consults the stylesheet's `mention.match` vs `mention.other`
  *    treatment based on whether `X` matches the viewer's stuffId.
@@ -184,6 +185,20 @@ function commandForLink(href: string): string | null {
 }
 
 /**
+ * ⭐ The address an `https:` link opens, normalized — or null for every
+ * other scheme (`http:`, `javascript:`, `data:`, …), which stays inert.
+ */
+function webHref(href: string): string | null {
+  if (!/^https:/i.test(href.trim())) return null;
+  try {
+    const url = new URL(href.trim());
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The visible-text content of a tag node (recursive). Used as the
  * click-routing label fallback when no canonical attribute is
  * available (e.g., `<item>sword</item>` with no `stuff-id`).
@@ -321,6 +336,17 @@ const HighlightSpan = styled.span<{ $tint?: string }>`
  */
 const ColorSpan = styled.span<{ $tint?: string }>`
   color: ${(p) => p.$tint ?? 'inherit'};
+`;
+
+/** A live web link — styled as a link, opened in a new tab. */
+const WebLink = styled.a`
+  color: ${tokens.color.accentHover};
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: ${tokens.color.fg};
+  }
 `;
 
 /**
@@ -688,6 +714,19 @@ function renderNode(
       );
     case 'link': {
       const href = node.attrs.href ?? '';
+      // ⭐ An https link is LIVE (owner, cms W4): a real anchor, a new tab,
+      // marked ↗ — so a wiki page's **Full reference ↗** opens the site.
+      // Only https; every other non-mud scheme stays inert text below.
+      const web = webHref(href);
+      if (web !== null) {
+        const marked = labelOf(node).trimEnd().endsWith('↗');
+        return (
+          <WebLink key={key} href={web} target="_blank" rel="noopener noreferrer">
+            {children}
+            {marked ? null : ' ↗'}
+          </WebLink>
+        );
+      }
       const cmd = commandForLink(href);
       if (cmd === null) {
         // mudq: or unknown scheme — inert.

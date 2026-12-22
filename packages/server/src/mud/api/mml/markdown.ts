@@ -620,7 +620,10 @@ function matchLink(
   // Process the label inline (mentions / emphasis allowed in labels).
   const labelMarkup = processInline(label, resolver, ctx);
 
-  if (isKnownLinkScheme(uri)) {
+  // ⭐ An https link survives where every tag does — the wiki (owner, cms
+  // W4: a wiki page's web links are live, opening a new tab). Every other
+  // surface, and every other scheme, keeps the label alone.
+  if (isKnownLinkScheme(uri) || (ctx.tags === 'all' && /^https:\/\//i.test(uri))) {
     return {
       markup: `<link href="${escapeText(uri)}">${labelMarkup}</link>`,
       next: closeParen + 1,

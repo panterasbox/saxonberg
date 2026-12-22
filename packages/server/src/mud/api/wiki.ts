@@ -1,7 +1,8 @@
 /**
  * WikiApi — the wiki's one door for code outside the `wiki` verb.
  *
- * ⭐ It has three readers: a tooltip's glossary term (tooltips D4), the
+ * ⭐ Its readers: a tooltip's glossary term (tooltips D4), the composers
+ * panel (cms W5), the
  * creature card's chip, which asks which page is about a node of the
  * living tree (species D18, G14), and the CMS's document tree, which lists
  * and reads pages by path, read-only (paths D14, G8). Everything else about the wiki — reading,
@@ -25,6 +26,7 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { StuffApi } from './stuff';
 import { TemplatePaths } from '../lib/paths';
 import type WikiRegistry from '../platform/idea/registry/WikiRegistry';
+import type { Composers } from '../platform/idea/registry/WikiRegistry';
 
 export class WikiApi {
   /**
@@ -86,6 +88,29 @@ export class WikiApi {
   static pageForMixin(name: string): string | null {
     const registry = StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry ? registry.mixinPageRef(name) : null;
+  }
+
+  /**
+   * ⭐ What in this world composes every one of `mixinNames` (cms W5) — the
+   * composers panel's answer, exact: every row whose class composes them
+   * all, the row count per class, and (for one mixin) its own fields. From
+   * an index the registry keeps; template paths and class paths are what
+   * the panel prints to every reader, so the read is public.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static async composersOf(mixinNames: readonly string[]): Promise<Composers> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.composersOf(mixinNames);
+  }
+
+  /**
+   * A row was written or deleted: the composers index is dropped, and the
+   * next panel rebuilds it (cms W5). Asked by the content chokepoint alone.
+   * Only a resident registry is told — nothing to drop before it stands.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'))
+  static forgetComposers(): void {
+    StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry)?.forgetComposers();
   }
 }
 

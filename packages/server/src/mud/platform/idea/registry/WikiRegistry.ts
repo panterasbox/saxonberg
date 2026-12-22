@@ -49,7 +49,9 @@ import { GroupApi } from '../../../api/group';
 import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
-import { MixinApi } from '../../../api/mixin';
+import { MixinApi, type AnyConstructor } from '../../../api/mixin';
+import { EventApi, type Subscription } from '../../../api/event';
+import { Events } from '../../../lib/events';
 import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
 import { Mixins } from '../../../lib/mixin';
@@ -149,6 +151,24 @@ const GUEST_REFUSAL =
   'somebody who is still here tomorrow. Make a character and it is yours ' +
   'to write.';
 
+/**
+ * What composes a set of mixins (cms W5) — the composers panel's answer:
+ * every row whose class composes them all, how many rows each class
+ * stands for, and (for one mixin) the fields the mixin itself declares.
+ */
+export interface Composers {
+  paths: string[];
+  byClass: Map<string, number>;
+  fields: string[];
+}
+
+/** The composers index: rows by class, mixins by class, a mixin's own fields. */
+interface ComposersIndex {
+  rowsOf: Map<string, string[]>;
+  mixinsOf: Map<string, Set<string>>;
+  fieldsOf: Map<string, string[]>;
+}
+
 /** What a name lookup resolved to, and how. */
 export interface PageLookup {
   page: WikiPage;
@@ -192,8 +212,120 @@ export default class WikiRegistry extends WikiRegistryBase {
   private subjectIndex: Map<string, { id: string; ref: string }> | null = null;
   private subjectIndexLoading: Promise<void> | null = null;
 
+  /**
+   * ⭐ The composers index (cms W5): every class a row names, the rows that
+   * name it, and the mixins it composes — so *what in this world composes
+   * Chattel* is an exact count, never a scan that stops at a cap. Built on
+   * the first panel that asks; dropped by every row write
+   * ({@link forgetComposers}, from the content chokepoint) and by every code
+   * reload, so it is rebuilt from what is true rather than kept current by
+   * hand.
+   */
+  private composers: Promise<ComposersIndex> | null = null;
+  /** The code-reload watches that drop {@link composers}; set once. */
+  private composersWatch: Subscription[] = [];
+
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.warmSubjectIndex().catch(reportColdIndex);
+  }
+
+  public override onDestruct(): void {
+    for (const watch of this.composersWatch) watch.unsubscribe();
+    this.composersWatch = [];
+    super.onDestruct();
+  }
+
+  /**
+   * ⭐ What composes every one of `mixinNames` (cms W5): each row whose class
+   * composes them all, how many rows each class stands for, and — for one
+   * mixin — the fields the mixin itself declares. Exact: the index holds
+   * every class a row names.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async composersOf(mixinNames: readonly string[]): Promise<Composers> {
+    const index = await this.composersIndex();
+    const classes = [...index.rowsOf.keys()].filter((cls) => {
+      const has = index.mixinsOf.get(cls);
+      return has !== undefined && mixinNames.every((n) => has.has(n));
+    });
+    const paths: string[] = [];
+    const byClass = new Map<string, number>();
+    for (const cls of classes) {
+      const rows = index.rowsOf.get(cls) ?? [];
+      paths.push(...rows);
+      byClass.set(cls, rows.length);
+    }
+    const only = mixinNames.length === 1 ? mixinNames[0]! : null;
+    return {
+      paths: paths.sort(),
+      byClass,
+      fields: only !== null && classes.length > 0 ? (index.fieldsOf.get(only) ?? []) : [],
+    };
+  }
+
+  /** Drop the composers index; the next panel rebuilds it (cms W5). */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public forgetComposers(): void {
+    this.composers = null;
+  }
+
+  /** The composers index, built once per change — one build in flight. */
+  private composersIndex(): Promise<ComposersIndex> {
+    if (this.composersWatch.length === 0) {
+      const drop = (): void => {
+        this.composers = null;
+      };
+      this.composersWatch = [
+        EventApi.on(Events.ModuleReloaded, drop),
+        EventApi.on(Events.ModuleRolledBack, drop),
+        EventApi.on(Events.ModuleUnloaded, drop),
+      ];
+    }
+    if (this.composers === null) {
+      const building = this.buildComposers();
+      this.composers = building;
+      // A failed build is not kept: the next panel asks again.
+      building.catch(() => {
+        if (this.composers === building) this.composers = null;
+      });
+    }
+    return this.composers;
+  }
+
+  /**
+   * Read every row once and every class it names once. The corpus is the
+   * ROWS, not the source tree: the question is what in this WORLD composes
+   * a capability, and a class nothing instantiates is not part of it.
+   */
+  private async buildComposers(): Promise<ComposersIndex> {
+    const rowsOf = new Map<string, string[]>();
+    for (const tpl of await Template.findDescendants('/')) {
+      if (!tpl.class) continue;
+      const rows = rowsOf.get(tpl.class);
+      if (rows) rows.push(tpl.path);
+      else rowsOf.set(tpl.class, [tpl.path]);
+    }
+    const mixinsOf = new Map<string, Set<string>>();
+    const fieldsOf = new Map<string, string[]>();
+    await Promise.all(
+      [...rowsOf.keys()].map(async (cls) => {
+        const ctor = await StuffApi.loadClassByPath(cls).catch(() => null);
+        if (typeof ctor !== 'function') return;
+        const names = new Set<string>();
+        for (const layer of MixinApi.queryMixins(ctor as AnyConstructor)) {
+          const name = layer._mixinName;
+          if (typeof name !== 'string' || name === '') continue;
+          names.add(name);
+          // ⚠ The MIXIN's own `fieldMeta`, never the composed class's.
+          if (!fieldsOf.has(name)) {
+            const own = (layer as { fieldMeta?: Record<string, unknown> }).fieldMeta;
+            fieldsOf.set(name, Object.keys(own ?? {}).sort());
+          }
+        }
+        mixinsOf.set(cls, names);
+      }),
+    );
+    return { rowsOf, mixinsOf, fieldsOf };
   }
 
   // ── Reads (ungated: the renderer resolves links + snippets) ──
