@@ -2,23 +2,32 @@ verbs: [cms]
 category: author
 controller: /platform/idea/cmd/author/CmsController
 opens_card: cms
-description: "Open the content editor — the explorer, the tree and Monaco"
+description: "Browse the game's content, source and documents"
 help: |
-  The content editor: the three-tree explorer (workspace, content,
-  publications) beside a Monaco pane. It opens as a CARD, so it lives
-  in the same feed as everything else you have open and obeys the same
-  pin — `client-card pin cms` keeps it, `client-card dismiss cms`
-  drops it.
+  The CMS: an explorer over the game's three trees — content (the rows
+  things are made from), source (the game's code) and documents (laws,
+  scripts, the wiki and the rest of the document store) — beside a pane
+  that reads the leaf you pick. The search box at the top of the
+  explorer finds a name or a path in all three.
 
-  ⚠ It is pinned by default, because an editor that aged out of a
-  relevance window mid-edit would be a data-loss bug wearing a
-  lifetime rule.
+  `cms <path>` opens it at that path, in whichever tree holds it; a path
+  more than one tree holds opens on a search for it.
 
-  The card's body is the client's own REST surface — the tree and the
-  editor speak `/api/cms/*` — so this verb opens it and nothing more.
-  What you can SEE and WRITE there is decided by the CMS routes, not by
-  this verb: reading is open; writing content asks for title over its
-  path; writing a `.ts` also asks for the wizard axis.
+  It opens as a CARD, so it lives in the same feed as everything else
+  you have open and obeys the same pin — `client-card pin cms` keeps it,
+  `client-card dismiss cms` drops it. It is pinned by default, because
+  an editor that aged out mid-edit would lose the edit.
+
+  What you can SEE and WRITE there is decided per path by the server,
+  never by this verb: you read what you may read; writing content asks
+  for title over its path, and writing a `.ts` also asks for the wizard
+  axis. A leaf you may not write shows **read only**.
+args:
+  - name: path
+    type: string
+    required: false
 examples:
   - cmd: cms
-    note: Open the content editor
+    note: Open the CMS at its three roots
+  - cmd: cms /trade/glass
+    note: Open it at a path, selected

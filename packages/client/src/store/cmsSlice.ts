@@ -13,7 +13,14 @@
  * for a node across the two backends (there is no merged namespace).
  */
 
-import type { CmsBackend, CmsNodeKind, CmsTreeEntry } from "@saxonberg/types";
+import type {
+  CardPayload,
+  CmsBackend,
+  CmsNodeKind,
+  CmsNodeRef,
+  CmsSearchResult,
+  CmsTreeEntry,
+} from "@saxonberg/types";
 import { cmsClient, CmsClientError } from "../components/cms/cmsClient";
 
 /** The currently-open leaf — the editor's subject. */
@@ -30,6 +37,10 @@ export interface CmsOpenLeaf {
    * refused `stale`, inline, and keeps this one: the author reads again.
    */
   version: string;
+  /** May the reader write it (cms D4) — the **read only** chip when false. */
+  writable: boolean;
+  /** The command that opens it as its own card (cms D4b), when one does. */
+  card?: string;
   templateMeta?: {
     class: string;
     extends?: string;
@@ -56,8 +67,14 @@ export interface CmsSlice {
     saving: boolean;
     /** Last inline error (load or save), or null. */
     error: string | null;
-    /** Last go-live note from a successful save (e.g. "re-hydrated 1…"). */
+    /** Last go-live note from a successful save (`saved`, `saved · reloaded`). */
     notice: string | null;
+    /** The node the explorer has selected (a `cms <path>` target, a result clicked). */
+    selected: CmsNodeRef | null;
+    /** The search box's text. */
+    query: string;
+    /** The answer to the last search sent, or null when none is shown. */
+    results: CmsSearchResult | null;
   };
 
   /** Fetch the CSRF token (idempotent; call on entering the surface). */
@@ -72,6 +89,15 @@ export interface CmsSlice {
   cmsSave: () => Promise<void>;
   /** Clear the inline error banner. */
   cmsCloseError: () => void;
+  /**
+   * Show a node in the tree: expand every folder on the way to it, select
+   * it, and open it (a leaf) or expand it (a folder).
+   */
+  cmsReveal: (backend: CmsBackend, path: string) => Promise<void>;
+  /** Set the search box; a non-empty query is searched, an empty one clears the results. */
+  cmsSearch: (query: string) => Promise<void>;
+  /** Apply where the `cms` card was opened (a `cmsTarget` payload). */
+  cmsApplyTarget: (target: Extract<CardPayload, { kind: "cmsTarget" }>) => Promise<void>;
 }
 
 /** Compose the node key from a backend + path. */
@@ -106,6 +132,9 @@ export const createCmsSlice = (
     saving: false,
     error: null,
     notice: null,
+    selected: null,
+    query: "",
+    results: null,
   },
 
   cmsInit: async () => {
@@ -162,6 +191,8 @@ export const createCmsSlice = (
             language: result.language,
             body: result.body,
             version: result.version,
+            writable: result.writable,
+            ...(result.card !== undefined ? { card: result.card } : {}),
             ...(result.templateMeta
               ? { templateMeta: result.templateMeta }
               : {}),
@@ -205,13 +236,20 @@ export const createCmsSlice = (
         open.version,
         csrf,
       );
-      const notice = result.reloaded
-        ? result.reloadDetail
-          ? `saved · ${result.reloadDetail}`
-          : "saved · reloaded"
-        : result.reloadDetail
-          ? `saved (not live: ${result.reloadDetail})`
-          : "saved";
+      // ⭐ A content row says `saved`, or `saved · reloaded` when live
+      // things took it — `reloaded` alone decides (cms requirements).
+      const notice =
+        open.backend === "content"
+          ? result.reloaded
+            ? "saved · reloaded"
+            : "saved"
+          : result.reloaded
+            ? result.reloadDetail
+              ? `saved · ${result.reloadDetail}`
+              : "saved · reloaded"
+            : result.reloadDetail
+              ? `saved (not live: ${result.reloadDetail})`
+              : "saved";
       set((s) => ({
         cms: {
           ...s.cms,
@@ -234,4 +272,88 @@ export const createCmsSlice = (
     set((s) =>
       s.cms.error === null ? {} : { cms: { ...s.cms, error: null } },
     ),
+
+  cmsReveal: async (backend, path) => {
+    // Every folder on the way: the root, then each prefix above `path`.
+    const segments = path.split("/").filter((seg) => seg !== "");
+    const folders = ["/"];
+    for (let i = 1; i < segments.length; i++) {
+      folders.push(`/${segments.slice(0, i).join("/")}`);
+    }
+    for (const folder of folders) {
+      if (!(await expandFolder(set, get, backend, folder))) return;
+    }
+    set((s) => ({ cms: { ...s.cms, selected: { backend, path } } }));
+    if (path === "/") return;
+    const parent = folders[folders.length - 1]!;
+    const entry = get().cms.children[cmsNodeKey(backend, parent)]?.find(
+      (e) => e.path === path,
+    );
+    if (entry?.kind === "folder") {
+      await expandFolder(set, get, backend, path);
+      return;
+    }
+    await get().cmsOpen(backend, path);
+  },
+
+  cmsSearch: async (query) => {
+    set((s) => ({ cms: { ...s.cms, query } }));
+    // ⭐ An empty query answers nothing and sends no request (cms D2).
+    if (query.trim() === "") {
+      set((s) => ({ cms: { ...s.cms, results: null } }));
+      return;
+    }
+    try {
+      const results = await cmsClient.search(query);
+      // A slower answer to an older query never replaces a newer one.
+      if (get().cms.query !== query) return;
+      set((s) => ({ cms: { ...s.cms, results } }));
+    } catch (e) {
+      set((s) => ({ cms: { ...s.cms, error: errMessage(e) } }));
+    }
+  },
+
+  cmsApplyTarget: async (target) => {
+    if (target.open) {
+      await get().cmsReveal(target.open.backend, target.open.path);
+    } else if (target.search !== undefined) {
+      await get().cmsSearch(target.search);
+    }
+  },
 });
+
+/**
+ * Expand one folder WITHOUT toggling (a reveal never collapses what it
+ * walks through): load and cache its children on first sight. False when
+ * the listing was refused (the error is shown).
+ */
+async function expandFolder(
+  set: (
+    partial: Partial<CmsSlice> | ((state: CmsSlice) => Partial<CmsSlice>),
+  ) => void,
+  get: () => CmsSlice,
+  backend: CmsBackend,
+  path: string,
+): Promise<boolean> {
+  const key = cmsNodeKey(backend, path);
+  if (get().cms.children[key]) {
+    set((s) => ({
+      cms: { ...s.cms, expanded: { ...s.cms.expanded, [key]: true } },
+    }));
+    return true;
+  }
+  try {
+    const listing = await cmsClient.listTree(backend, path);
+    set((s) => ({
+      cms: {
+        ...s.cms,
+        expanded: { ...s.cms.expanded, [key]: true },
+        children: { ...s.cms.children, [key]: listing.entries },
+      },
+    }));
+    return true;
+  } catch (e) {
+    set((s) => ({ cms: { ...s.cms, error: errMessage(e) } }));
+    return false;
+  }
+}

@@ -424,11 +424,11 @@ describe('CmsApi — content backend', () => {
     vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(null);
     vi.spyOn(ExecutionContextApi, 'getActor').mockReturnValue(null);
     vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
+    // ⭐ Browsing needs a character (cms D1): no actor is told so at every door.
     await expect(
       CmsApi.read('content', '/cmstest/alpha')
-    ).rejects.toMatchObject({ code: 'denied' });
-    // A null actor reads nothing: the listing is empty, not a throw.
-    expect((await CmsApi.listTree('content', '/cmstest')).entries).toEqual([]);
+    ).rejects.toMatchObject({ reason: 'cms-needs-character' });
+    await expect(CmsApi.listTree('content', '/cmstest')).rejects.toMatchObject({ reason: 'cms-needs-character' });
   });
 });
 
@@ -534,7 +534,7 @@ describe('CmsApi — source backend', () => {
     vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(null);
     vi.spyOn(ExecutionContextApi, 'getActor').mockReturnValue(null);
     await expect(CmsApi.listTree('source', '/')).rejects.toMatchObject({
-      code: 'denied',
+      reason: 'cms-needs-character',
     });
   });
 

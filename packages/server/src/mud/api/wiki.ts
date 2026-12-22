@@ -53,9 +53,11 @@ export class WikiApi {
 
   /**
    * The source of the page at `/wiki/<ns>/<slug>` as the acting reader
-   * may see it, and its revision — or `null` when no page answers there.
+   * may see it, its revision, and the reference `wiki <ref>` opens it by
+   * (its slug in `main`, else `ns:slug`) — or `null` when no page answers
+   * there.
    */
-  static async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
+  static async sourceAt(path: string): Promise<{ body: string; rev: number; ref: string } | null> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry.sourceAt(path);
   }

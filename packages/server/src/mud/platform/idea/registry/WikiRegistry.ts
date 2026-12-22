@@ -442,11 +442,11 @@ export default class WikiRegistry extends WikiRegistryBase {
    * surface does — with its revision; null when no page answers there.
    */
   @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
-  public async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
+  public async sourceAt(path: string): Promise<{ body: string; rev: number; ref: string } | null> {
     const hit = await this.resolve(path);
     if (!hit || hit.viaAlias) return null;
     const body = await (await this.renderer()).redactSource(hit.page.getBody());
-    return { body, rev: hit.page.getRev() };
+    return { body, rev: hit.page.getRev(), ref: shortRefOf(hit.page) };
   }
 
   /**
@@ -1206,7 +1206,10 @@ function reportColdIndex(err: unknown): void {
 function indexEntryOf(page: WikiPage): { path: string; value: { id: string; ref: string } } | null {
   const subject = page.getSubject();
   if (page.isDeleted() || subject?.kind !== 'template' || !subject.ref) return null;
-  const ns = page.getNamespace();
-  const ref = ns === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
-  return { path: subject.ref, value: { id: page._id ?? '', ref } };
+  return { path: subject.ref, value: { id: page._id ?? '', ref: shortRefOf(page) } };
+}
+
+/** The shortest reference `wiki <ref>` opens a page by: its slug in `main`, else its handle. */
+function shortRefOf(page: WikiPage): string {
+  return page.getNamespace() === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
 }

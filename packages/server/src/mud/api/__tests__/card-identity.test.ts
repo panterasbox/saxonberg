@@ -108,6 +108,23 @@ describe('the normalized command is what a card re-issues', () => {
     expect(h.ofType('card-touched').length).toBe(1);
   });
 
+  it('⭐ `cms <path>` carries its target on the one card; a bare `cms` after it carries none (cms W2)', async () => {
+    const h = await makeHarness();
+    const target = { kind: 'cmsTarget' as const, open: { backend: 'content' as const, path: '/trade/glass' } };
+    const first = CardApi.open(
+      makeContext(h, { commandText: 'cms /trade/glass', verbs: ['cms'], opensCard: 'cms' }),
+      'cms',
+      { key: 'cms', payload: target },
+    );
+    expect(h.ofType('card-opened')[0]).toMatchObject({ payload: target });
+    const again = CardApi.open(makeContext(h, { commandText: 'cms', verbs: ['cms'], opensCard: 'cms' }), 'cms', { key: 'cms' });
+    expect(again).toBe(first);
+    expect(h.interactive.listCards().length).toBe(1);
+    const touched = h.ofType('card-touched');
+    expect(touched).toHaveLength(1);
+    expect(touched[0]).not.toHaveProperty('payload');
+  });
+
   it('`who` and `who --wizards` are TWO cards', async () => {
     const h = await makeHarness();
     CardApi.open(

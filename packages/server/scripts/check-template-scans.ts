@@ -69,14 +69,12 @@ export const ALLOWLIST: AllowEntry[] = [
   // ── the sanctioned index ──
   { file: "packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts", count: 1, reads: "raw", reason: "the location graph — the one index the world keeps of its own shape" },
   // ── author tooling ──
-  { file: "packages/server/src/mud/platform/idea/cmd/shell/LsController.ts", count: 2, reads: "tooling", reason: TOOL },
-  { file: "packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts", count: 1, reads: "tooling", reason: TOOL },
-  { file: "packages/server/src/mud/platform/idea/api/CmsLogic.ts", count: 1, reads: "tooling", reason: TOOL },
+  { file: "packages/server/src/mud/platform/idea/api/CmsLogic.ts", count: 2, reads: "tooling", reason: "the CMS explorer's listing and its search box's content arm (a path match, cms D2) — " + TOOL },
   { file: "packages/server/src/mud/platform/idea/api/SandboxLogic.ts", count: 1, reads: "tooling", reason: TOOL },
   { file: "packages/server/src/mud/platform/idea/api/IllustrationLogic.ts", count: 1, reads: "tooling", reason: "`illustrate --set <path>` — the image set an author reads (every subject under a path, captioned), out of the fiction — " + TOOL },
   { file: "packages/server/src/mud/lib/wiki/components/composition.ts", count: 1, reads: "tooling", reason: "the wiki composition page — " + TOOL },
   // ── the installer ──
-  { file: "packages/server/src/mud/platform/idea/api/TemplateLogic.ts", count: 1, reads: "tooling", reason: "the template installer — its one descendant read (`_descendantsOf`), shared by the folder/leaf validators and the mv/rm writes that moved here from the shell (controller-liquidity W3)" },
+  { file: "packages/server/src/mud/platform/idea/api/TemplateLogic.ts", count: 2, reads: "tooling", reason: "the template installer — its one descendant read (`_descendantsOf`), shared by the folder/leaf validators and the mv/rm writes that moved here from the shell (controller-liquidity W3); and `rowsUnder`, the gated row-read door `ls`, `grep` and the CMS's `cms <path>` list through (cms D8 — the two shell sites moved here)" },
   { file: "packages/server/src/backend/BootstrapManager.ts", count: 1, reads: "tooling", reason: "the boot sequencer expanding a prefix entry — boot itself, which lint:boot-entries holds" },
   // ── lazy dictionaries ──
   { file: "packages/server/src/mud/platform/idea/catalogue/ReadingCatalogue.ts", count: 1, reads: "hydrated", reason: LAZY_DICT },

@@ -1,0 +1,5 @@
+# A guest (or a request with no character) opening the CMS (cms D1, ruling
+# 13) — at both doors: the `cms` verb, and the card's own REST reads.
+facts: {}
+says: "Browsing the game needs a character. Make one and it is yours to read."
+topic: shell.error

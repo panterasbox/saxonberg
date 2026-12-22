@@ -26,9 +26,13 @@ import { HotReloadApi } from './hot-reload';
 import { CmsLogic } from '../platform/idea/api/CmsLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type {
   CmsBackend,
+  CmsNodeRef,
   CmsRowForm,
+  CmsSearchResult,
   CmsTreeListing,
   CmsReadResult,
   CmsStatResult,
@@ -38,6 +42,8 @@ import type {
 export type {
   CmsBackend,
   CmsNodeKind,
+  CmsNodeRef,
+  CmsSearchResult,
   CmsRowForm,
   CmsTreeEntry,
   CmsTreeListing,
@@ -72,6 +78,19 @@ export class CmsError extends Error {
     this.code = code;
   }
 }
+
+/**
+ * ⭐ Where `cms [<path>]` opens, for the acting character (cms D1, D3):
+ * refused — a guest or a request with no character
+ * (`cms-needs-character`), or a path no tree holds READABLY
+ * (`cms-nothing-at` — *denied* folded into *absent*, so the line never
+ * confirms a private path) — or the trees that hold it (empty for a bare
+ * `cms`).
+ */
+export type CmsLocated =
+  | { ok: true; nodes: CmsNodeRef[] }
+  | { ok: false; reason: 'cms-needs-character'; facts: Record<string, never> }
+  | { ok: false; reason: 'cms-nothing-at'; facts: { path: string } };
 
 const LOGIC_PATH = '/platform/idea/api/cms';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -123,6 +142,31 @@ export class CmsApi {
     form: CmsRowForm = 'json'
   ): Promise<CmsReadResult> {
     return logic().read(backend, path, form);
+  }
+
+  /**
+   * ⭐ Every readable path, in all three trees, whose path holds `query`
+   * (case ignored), grouped by tree (cms D2). Paths only, uncapped; each
+   * match passes the token's extent and its tree's read rule inside the
+   * logic — a path that fails is never in the answer, and nothing counts
+   * it. An empty query answers nothing. The reader is derived from the
+   * execution context, never passed; a guest is refused
+   * `cms-needs-character`.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static search(query: string): Promise<CmsSearchResult> {
+    return logic().search(query);
+  }
+
+  /**
+   * ⭐ May the acting character open the CMS, and where (cms D1, D3) —
+   * {@link CmsLocated}. `stat` asked of three trees with *denied* folded
+   * into *absent*, decided inside the logic. The reader is derived from the
+   * execution context, never passed.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static locate(path?: string): Promise<CmsLocated> {
+    return logic().locate(path);
   }
 
   /** Lightweight existence/kind probe (no body); read-gated. */

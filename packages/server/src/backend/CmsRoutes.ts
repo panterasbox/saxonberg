@@ -7,6 +7,7 @@
  *   GET  /api/cms/tree?backend=&path=   → CmsApi.listTree
  *   GET  /api/cms/read?backend=&path=[&form=yaml] → CmsApi.read
  *   GET  /api/cms/stat?backend=&path=   → CmsApi.stat
+ *   GET  /api/cms/search?q=             → CmsApi.search
  *   POST /api/cms/write                 → CmsApi.write   (CSRF-protected)
  *   GET  /api/cms/csrf                  → mint a double-submit token
  *
@@ -16,7 +17,7 @@
  * gating is `CmsLogic`'s, mirrored verbatim from `WriteController` — the
  * REST layer adds no new authz surface.
  *
- * The five data routes are `requireCaller` — a session OR a personal
+ * The six data routes are `requireCaller` — a session OR a personal
  * access token (the MCP build, D2); the CSRF mint is `requireAuth`
  * (session only). A session write additionally requires a CSRF
  * double-submit token: the client fetches `/api/cms/csrf` once, then
@@ -189,6 +190,20 @@ export class CmsRoutes {
       try {
         const out = await CmsSession.runAsSessionPlayer(req, 'cms.stat', () =>
           CmsApi.stat(backend, path)
+        );
+        res.json(out);
+      } catch (e) {
+        await sendCmsError(res, e);
+      }
+    });
+
+    // ⭐ The explorer's search box (cms D2): every readable path holding
+    // `q`, in all three trees — decided inside `CmsLogic.search` (D23).
+    app.get('/api/cms/search', requireCaller, async (req, res) => {
+      const query = typeof req.query.q === 'string' ? req.query.q : '';
+      try {
+        const out = await CmsSession.runAsSessionPlayer(req, 'cms.search', () =>
+          CmsApi.search(query)
         );
         res.json(out);
       } catch (e) {

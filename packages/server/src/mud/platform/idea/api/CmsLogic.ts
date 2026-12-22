@@ -22,11 +22,14 @@ import { StuffApi } from '../../../api/stuff';
 import { ScriptApi } from '../../../api/script';
 import { DocumentApi } from '../../../api/document';
 import { WikiApi } from '../../../api/wiki';
+import { CardApi } from '../../../api/card';
+import { PlayerApi } from '../../../api/player';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 import { Template } from '../../../lib/stuff/Template';
 import Brand from '../corpo/Brand';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { CmsError } from '../../../api/cms';
+import type { CmsLocated } from '../../../api/cms';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { TokenScope } from '../../../lib/identity/AccessToken';
 import type { TemplateSpec } from '../../../lib/stuff/Template';
@@ -35,7 +38,9 @@ import { Refusal } from '../../../lib/errors';
 import type {
   CmsBackend,
   CmsNodeKind,
+  CmsNodeRef,
   CmsRowForm,
+  CmsSearchResult,
   CmsTreeEntry,
   CmsTreeListing,
   CmsReadResult,
@@ -307,26 +312,35 @@ function agentGate(need: TokenScope | null, path: string): void {
 }
 
 /**
- * Read/list gate on the context-derived actor. Source is OPEN to any
- * signed-in avatar (wizard-axis D14 — reading is not authoring; the
- * backend is sandboxed to the mud root by `sourceAbs`, so no secret is
- * reachable); content (templates) and document (the owned-JSON store)
- * are PER PATH (content-packs wave 3 — everyone is an author): `read`
- * refuses a path the actor cannot read, `listTree` prunes the children
- * they cannot. Throws `CmsError('denied')` (null actor fails closed).
+ * ⭐ The acting character, or the refusal a guest meets (cms D1, ruling 13):
+ * browsing needs a character — a guest, or a request with none (a REST
+ * call with no character in the game), is told so in the row's words, at
+ * every door the CMS has: the `cms` verb (via `locate`), and the card's
+ * own REST reads.
+ */
+function requireCharacter(): Stuff {
+  const actor = actingActor();
+  if (actor === null || (PlayerApi.isAvatarStuff(actor) && actor.getIsGuest())) {
+    throw new Refusal('cms-needs-character', {}, { message: 'browsing the game needs a character' });
+  }
+  return actor;
+}
+
+/**
+ * Read/list gate on the context-derived actor. Every tree needs a
+ * character first ({@link requireCharacter}). Source is then OPEN
+ * (wizard-axis D14 — reading is not authoring; the backend is sandboxed to
+ * the mud root by `sourceAbs`, so no secret is reachable); content
+ * (templates) and document (the owned-JSON store) are PER PATH
+ * (content-packs wave 3 — everyone is an author): `read` refuses a path
+ * the actor cannot read, `listTree` prunes the children they cannot.
  */
 async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
-  const actor = actingActor();
-  if (backend === 'source') {
-    if (actor === null) {
-      throw new CmsError('denied', 'sign in to browse source');
-    }
-    return;
-  }
+  const actor = requireCharacter();
+  if (backend === 'source') return;
   if (backend === 'document') {
     // ⭐ The document store's one read rule (privacy-holes D3), the same the
-    // shell's `cat` and `ls` meet. A null actor still reads nothing here.
-    if (actor === null) throw new CmsError('denied', 'sign in to browse documents');
+    // shell's `cat` and `ls` meet.
     if (path !== undefined && !(await AccessApi.mayRead(path))) {
       throw new CmsError('denied', `you do not hold ${path}, and it is not public`);
     }
@@ -375,10 +389,25 @@ function refuseRowFormOff(backend: CmsBackend, form: CmsRowForm): void {
  */
 async function canRead(actor: Stuff | null, path: string): Promise<boolean> {
   if (actor === null) return false;
+  if (await canReadOwn(actor, path)) return true;
+  return zoneIsOpen(path);
+}
+
+/**
+ * The half of {@link canRead} that is about the reader and the row itself:
+ * their home, their title, a mark. The other half — the covering zone's
+ * `protection` — is {@link zoneIsOpen}. The search asks the same four in
+ * its own order, memoized (`searchContent`).
+ */
+async function canReadOwn(actor: Stuff, path: string): Promise<boolean> {
   const home = ParcelApi.homePathFor(actor.getIdentityPath());
   if (home !== null && (path === home || path.startsWith(`${home}/`))) return true;
   if (await AccessApi.canAtPath(actor, 'read', path)) return true;
-  if (await isMark(path)) return true;
+  return isMark(path);
+}
+
+/** Is the zone enclosing `path` open to anyone to read (`protection: anyone`)? */
+async function zoneIsOpen(path: string): Promise<boolean> {
   try {
     const zone = await ZoneApi.resolveEnclosingZoneForPath(path);
     return (await zone?.lookupField<string>('protection')) === 'anyone';
@@ -395,10 +424,89 @@ async function canRead(actor: Stuff | null, path: string): Promise<boolean> {
  * readers are opened to say it (the firm's own folder stays as its pen
  * keeps it).
  */
-async function isMark(path: string): Promise<boolean> {
-  if ((await Template.findByPath(path)) === null) return false;
+async function isMark(path: string, rowKnown = false): Promise<boolean> {
+  if (!rowKnown && (await Template.findByPath(path)) === null) return false;
   const cls = await StuffApi.classForRef(path).catch(() => null);
   return cls !== null && (cls === Brand || cls.prototype instanceof Brand);
+}
+
+/**
+ * ⭐ Is `path` a folder on the way to something `extents` holds (cms D5)?
+ * The content listing names such a folder so a nested parcel's holder can
+ * walk to it from the root — names only: nothing at the folder itself
+ * becomes readable by it (a read still asks {@link canRead}).
+ */
+function leadsToHeld(path: string, extents: readonly string[]): boolean {
+  const prefix = path === '/' ? '/' : `${path}/`;
+  return extents.some((extent) => extent.startsWith(prefix));
+}
+
+/** A path with its trailing slashes dropped (the root stays `/`). */
+function barePath(path: string): string {
+  const bare = path.replace(/\/+$/, '');
+  return bare === '' ? '/' : bare;
+}
+
+/**
+ * ⭐ May the acting character write this leaf (cms D4)? Each tree's write
+ * gate asked dry — the access token's write scope FIRST, as the write asks
+ * it — so the **read only** chip says what the write would say. A wiki
+ * page is never written here (`wiki edit` is its one writer).
+ */
+async function mayWriteLeaf(actor: Stuff, backend: CmsBackend, path: string): Promise<boolean> {
+  if (backend === 'document' && isWikiPath(path)) return false;
+  if (AccessApi.agentRefusal(WRITE_SCOPES[backend], path) !== null) return false;
+  if (backend === 'content') return TemplateApi.mayWrite(path);
+  if (backend === 'document') return DocumentApi.mayWrite(actor, path);
+  const display = path === '/' ? SOURCE_ROOT_DISPLAY : SOURCE_ROOT_DISPLAY + path;
+  return (await gateSourceWrite(actor, display)) === null;
+}
+
+/**
+ * Every CMS path in the source tree, folders and files, `__tests__`
+ * hidden as the tree hides them — the search's source arm (cms D2): a walk
+ * of names, no file read.
+ */
+async function sourcePaths(): Promise<string[]> {
+  const out: string[] = [];
+  // Level by level, each level's folders listed side by side.
+  let level = [sourceAbs('/')];
+  while (level.length > 0) {
+    const listed = await Promise.all(level.map(listSourceDir));
+    level = [];
+    for (const entries of listed) {
+      for (const ent of entries) {
+        if (isHiddenSourceEntry(ent.name)) continue;
+        out.push(sourceCmsPath(ent.absolutePath));
+        if (ent.isDir) level.push(ent.absolutePath);
+      }
+    }
+  }
+  return out;
+}
+
+/** One source folder's entries for the search's walk. */
+async function listSourceDir(dir: string): Promise<Awaited<ReturnType<typeof SourceTreeApi.list>>> {
+  try {
+    return await SourceTreeApi.list(dir);
+  } catch (err) {
+    // A folder an access token does not reach holds nothing the search
+    // may answer (D23); one removed since its parent was listed holds
+    // nothing at all. Anything else is a real failure.
+    if (err instanceof Refusal || (err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw err;
+  }
+}
+
+/** Every page and namespace path the wiki lists for the reader (the search's wiki arm). */
+async function wikiPaths(): Promise<string[]> {
+  const top = await WikiApi.listingAt(WIKI_ROOT);
+  const out: string[] = [];
+  for (const ns of top?.folders ?? []) {
+    out.push(ns);
+    out.push(...((await WikiApi.listingAt(ns))?.pages ?? []));
+  }
+  return out;
 }
 
 /**
@@ -454,13 +562,161 @@ export class CmsLogic extends ApiLogic {
     // The document listing is already the reader's: `list` omits what they
     // may not read, and folder names are never private.
     if (backend === 'source' || backend === 'document') return listing;
-    // Per-path pruning: a child the actor cannot read is not shown.
+    // Per-path pruning: a child the actor cannot read is not shown — but a
+    // folder on the way to something they hold is named (cms D5).
     const actor = actingActor();
+    const held = await AccessApi.heldExtents(actor);
     const kept: CmsTreeEntry[] = [];
     for (const entry of listing.entries) {
-      if (await canRead(actor, entry.path)) kept.push(entry);
+      if (entry.kind === 'folder' && leadsToHeld(entry.path, held)) kept.push(entry);
+      else if (await canRead(actor, entry.path)) kept.push(entry);
     }
     return { ...listing, entries: kept };
+  }
+
+  /** See {@link CmsApi.search}. */
+  @CallSecurity(CmsApiCallers)
+  public async search(query: string): Promise<CmsSearchResult> {
+    const actor = requireCharacter();
+    const needle = query.trim().toLowerCase();
+    if (needle === '') return { query, content: [], source: [], document: [] };
+    // ⭐ Each arm keeps only what its tree's read rule admits, and only what
+    // an access token's extent reaches (cms D23) — a path that fails is
+    // never in the answer. The three arms run side by side.
+    const matches = (path: string): boolean =>
+      path.toLowerCase().includes(needle) && AccessApi.agentRefusal(null, path) === null;
+    const [content, source, document] = await Promise.all([
+      this.searchContent(actor, needle, matches),
+      sourcePaths().then((paths) => paths.filter(matches)),
+      this.searchDocuments(matches),
+    ]);
+    return { query, content: content.sort(), source: source.sort(), document: document.sort() };
+  }
+
+  /**
+   * The content arm (cms D2): the rows whose path holds the needle, asked of
+   * the store by a path match (never the whole table), each through the
+   * content read rule. ⭐ Memoized for the one call by the row's covering
+   * folder: rows that share a parent share its zone's `protection`, so a
+   * broad query walks each folder's ancestors once, not once per row.
+   */
+  private async searchContent(
+    actor: Stuff,
+    needle: string,
+    matches: (path: string) => boolean,
+  ): Promise<string[]> {
+    const open = new Map<string, Promise<boolean>>();
+    const openUnder = (folder: string): Promise<boolean> => {
+      let known = open.get(folder);
+      if (known === undefined) {
+        known = zoneIsOpen(folder);
+        open.set(folder, known);
+      }
+      return known;
+    };
+    // A mark is a rule of the row's CLASS, so it is asked once per class.
+    const marks = new Map<string, Promise<boolean>>();
+    const markClass = (path: string, cls: string): Promise<boolean> => {
+      let known = marks.get(cls);
+      if (known === undefined) {
+        known = isMark(path, true);
+        marks.set(cls, known);
+      }
+      return known;
+    };
+    const home = ParcelApi.homePathFor(actor.getIdentityPath());
+    const out: string[] = [];
+    for (const tpl of await Template.findByPathInfix(needle, { ignoreCase: true })) {
+      if (!matches(tpl.path)) continue;
+      // The same rule as `canRead`, cheapest first: the open floor, their
+      // home, a mark, then their title.
+      const parent = tpl.path.slice(0, Math.max(tpl.path.lastIndexOf('/'), 1));
+      const readable =
+        (await ((await ZoneApi.isFolderClass(tpl.class)) ? zoneIsOpen(tpl.path) : openUnder(parent))) ||
+        (home !== null && (tpl.path === home || tpl.path.startsWith(`${home}/`))) ||
+        (await markClass(tpl.path, tpl.class)) ||
+        (await AccessApi.canAtPath(actor, 'read', tpl.path));
+      if (readable) out.push(tpl.path);
+    }
+    return out;
+  }
+
+  /**
+   * The documents arm (cms D2): the store's listing (already the reader's —
+   * `list` omits what they may not read) and the wiki's own. Through a token
+   * held inside an extent, the store is listed from that extent — the one
+   * folder the token may list at all.
+   */
+  private async searchDocuments(matches: (path: string) => boolean): Promise<string[]> {
+    const agent = ExecutionContextApi.getActingAgent();
+    const docRoot = agent?.bounded() === true && agent.extent !== null ? agent.extent : '/';
+    let docs: string[] = [];
+    try {
+      docs = (await DocumentApi.list(docRoot)).map((d) => d.getPath());
+    } catch (err) {
+      // A root the reader may not read lists nothing for them (D23).
+      if (!(err instanceof Refusal)) throw err;
+    }
+    return [...docs, ...(await wikiPaths())].filter(matches);
+  }
+
+  /** See {@link CmsApi.locate}. */
+  @CallSecurity(CmsApiCallers)
+  public async locate(path?: string): Promise<CmsLocated> {
+    let actor: Stuff;
+    try {
+      actor = requireCharacter();
+    } catch (err) {
+      if (err instanceof Refusal) return { ok: false, reason: 'cms-needs-character', facts: {} };
+      throw err;
+    }
+    if (path === undefined || path.trim() === '') return { ok: true, nodes: [] };
+    const at = barePath(path.trim());
+    const nodes: CmsNodeRef[] = [];
+    for (const backend of ['content', 'source', 'document'] as const) {
+      if (await this.holdsReadably(actor, backend, at)) nodes.push({ backend, path: at });
+    }
+    if (nodes.length === 0) return { ok: false, reason: 'cms-nothing-at', facts: { path: path.trim() } };
+    return { ok: true, nodes };
+  }
+
+  /**
+   * Does `backend` hold something at `path` the actor may read (cms D3)? A
+   * leaf or a folder; *denied* answers exactly as *absent*, so `locate`
+   * never confirms a private path. Each tree's own read rule, the token's
+   * extent first.
+   */
+  private async holdsReadably(actor: Stuff, backend: CmsBackend, path: string): Promise<boolean> {
+    if (AccessApi.agentRefusal(null, path) !== null) return false;
+    if (backend === 'content') {
+      const exists = (await TemplateApi.row(path)) !== null || (await TemplateApi.rowsUnder(path)).length > 0;
+      if (!exists) return false;
+      return (await canRead(actor, path)) || leadsToHeld(path, await AccessApi.heldExtents(actor));
+    }
+    if (backend === 'source') {
+      let abs: string;
+      try {
+        abs = sourceAbs(path);
+      } catch (err) {
+        if (err instanceof SourceTreeSandboxError) return false;
+        throw err;
+      }
+      if (path.split('/').some(isHiddenSourceEntry)) return false;
+      return (await SourceTreeApi.isDir(abs)) || (await SourceTreeApi.isFile(abs));
+    }
+    if (isWikiPath(path)) {
+      return (await WikiApi.sourceAt(path)) !== null || (await WikiApi.listingAt(path)) !== null;
+    }
+    try {
+      if ((await DocumentApi.read(path)) !== null) return true;
+      const under = path === '/' ? '/' : `${path}/`;
+      if ((await DocumentApi.list(path)).some((d) => d.getPath().startsWith(under))) return true;
+      return (await DocumentApi.foldersUnder(path)).length > 0;
+    } catch (err) {
+      // A path the reader may not read is a path that is not there (D3).
+      if (err instanceof Refusal) return false;
+      throw err;
+    }
   }
 
   private async listTreeImpl(
@@ -611,6 +867,7 @@ export class CmsLogic extends ApiLogic {
         backend,
         path,
         kind: 'leaf',
+        writable: await mayWriteLeaf(requireCharacter(), backend, path),
         // ⚠ The editable body is the RAW row — what this row itself
         // states. Handing back the merged data would mean the first
         // save flattened every inherited value into the child.
@@ -650,7 +907,17 @@ export class CmsLogic extends ApiLogic {
     if (backend === 'document' && isWikiPath(path)) {
       const page = await WikiApi.sourceAt(path);
       if (!page) throw new CmsError('not-found', `no wiki page at ${path}`);
-      return { backend, path, kind: 'leaf', body: page.body, language: 'markdown', version: new ContentVersion({ bytes: page.body }).toString() };
+      return {
+        backend,
+        path,
+        kind: 'leaf',
+        body: page.body,
+        language: 'markdown',
+        version: new ContentVersion({ bytes: page.body }).toString(),
+        writable: false,
+        // ⭐ A wiki page opens in the reading card by its own ref (cms D4b).
+        card: `wiki ${page.ref}`,
+      };
     }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
@@ -658,6 +925,8 @@ export class CmsLogic extends ApiLogic {
       // The record's `kind` drives the editable body + editor language
       // (script → plain-text source; other kinds → pretty-printed JSON).
       const { body, language } = documentBody(doc);
+      // ⭐ Which card opens this kind is the card's to say (cms D4b).
+      const card = CardApi.openerFor(doc.getKind(), path, doc.getData());
       return {
         backend,
         path,
@@ -665,6 +934,8 @@ export class CmsLogic extends ApiLogic {
         body,
         language,
         version: doc.getVersion().toString(),
+        writable: await mayWriteLeaf(requireCharacter(), backend, path),
+        ...(card !== null ? { card } : {}),
       };
     }
     // source — rooted at the mudlib
@@ -686,6 +957,7 @@ export class CmsLogic extends ApiLogic {
       body,
       language: languageForPath(path),
       version: new ContentVersion({ bytes: body }).toString(),
+      writable: await mayWriteLeaf(requireCharacter(), backend, path),
     };
   }
 

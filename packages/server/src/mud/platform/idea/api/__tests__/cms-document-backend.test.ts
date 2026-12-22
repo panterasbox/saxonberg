@@ -183,7 +183,7 @@ describe("⭐ the wiki in the document tree — read-only (paths D14, G8)", () =
           : null,
     );
     vi.spyOn(WikiApi, "sourceAt").mockImplementation(async (path: string) =>
-      path === "/wiki/moderators-guild/handbook" ? { body: "# The Moderators' Handbook", rev: 2 } : null,
+      path === "/wiki/moderators-guild/handbook" ? { body: "# The Moderators' Handbook", rev: 2, ref: "moderators-guild:handbook" } : null,
     );
     const root = await runAs(() => CmsApi.listTree("document", "/wiki"));
     expect(root.entries.map((e) => [e.path, e.kind])).toEqual([

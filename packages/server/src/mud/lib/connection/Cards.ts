@@ -175,6 +175,15 @@ export interface CardDefinition {
    * is not a second reading, it is a second application.
    */
   readonly singleton?: true;
+  /**
+   * ⭐ The document kinds this card opens, each with the command that opens
+   * one (cms D4b, ruling 13): which card shows a kind is the CARD's to say,
+   * never the kind row's. In the command, `<path>` is the document's path,
+   * `<leaf>` its last segment, and any other `<name>` the document's own
+   * `name` field (`illustrate <depicts>` — the image's subject). Read by
+   * `CardApi.openerFor`; absent on every row that opens no document kind.
+   */
+  readonly opensKinds?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -271,6 +280,8 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     pinnedByDefault: false,
     live: false,
     command: 'wiki <subject>',
+    // ⭐ A law reads in the reading card as a reference entry (ruling 15).
+    opensKinds: { law: 'help law.<leaf>' },
   },
 
   help: {
@@ -485,6 +496,9 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     pinnedByDefault: true,
     live: false,
     command: 'illustrate <subject>',
+    // ⭐ An image opens as its SUBJECT's card, with the image hung on it
+    // (owner, after cms W0): `illustrate` takes the thing, not the image.
+    opensKinds: { illustration: 'illustrate <depicts>' },
   },
 
   /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`); a click opens one's card. */

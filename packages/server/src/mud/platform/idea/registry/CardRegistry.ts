@@ -1543,7 +1543,8 @@ export default class CardRegistry extends CardRegistryBase {
    * Three sources, three answers: `mql` resolves the server-owned query
    * (a subject card by direct lookup **behind the perception gate**);
    * `payload` takes what the controller already computed; `client` and
-   * `prompt` have no server-side body at all.
+   * `prompt` have no server-side body at all (a `client` card carries only
+   * where it opens — its target).
    */
   private resolveInto(
     def: CardDefinition,
@@ -1561,6 +1562,18 @@ export default class CardRegistry extends CardRegistryBase {
       }
       if (supplied) state.payload = supplied;
       if (opts.title) state.title = opts.title;
+      return;
+    }
+    /*
+     * ⭐ A `client` card's body is the client's, but WHERE it opens is the
+     * command's (cms D3: `cms <path>`). The open's payload is that target,
+     * and it is REPLACED by every open and touch — a bare `cms` after
+     * `cms <path>` carries none, so the old target is never sent again.
+     * No producer to check: a client row names none.
+     */
+    if (def.source.kind === 'client') {
+      if (opts.payload) state.payload = opts.payload;
+      else delete state.payload;
       return;
     }
     if (def.source.kind !== 'mql') return;

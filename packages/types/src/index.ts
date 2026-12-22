@@ -1499,7 +1499,13 @@ export type CardPayload =
   /** ⭐ `illustrate --set <path>` — every subject under it, captioned. */
   | { kind: 'illustrationSet'; set: IllustrationSet }
   /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
-  | { kind: 'receipt'; receipt: ReceiptFrame };
+  | { kind: 'receipt'; receipt: ReceiptFrame }
+  /**
+   * ⭐ Where the `cms` card opens (cms D3): `cms <path>` held in one tree
+   * opens and selects it; held in several, opens on a search for it. A bare
+   * `cms` carries no target. Rides a `client`-source card.
+   */
+  | { kind: 'cmsTarget'; open?: CmsNodeRef; search?: string };
 
 /**
  * ⭐ One standing line opened as a receipt (`standing receipt <#line>`,
@@ -6314,6 +6320,24 @@ export type CmsRowForm = 'json' | 'yaml';
  */
 export const CMS_ABSENT_VERSION = 'new';
 
+/** One node of one CMS tree — the canonical identity of a path in a tree. */
+export interface CmsNodeRef {
+  backend: CmsBackend;
+  path: string;
+}
+
+/**
+ * ⭐ A search across the three trees (cms D2): every readable path whose
+ * name or path holds the query, case ignored, grouped by tree. Paths only;
+ * uncapped. A tree with no match has an empty list.
+ */
+export interface CmsSearchResult {
+  query: string;
+  content: string[];
+  source: string[];
+  document: string[];
+}
+
 /** One entry in a directory/folder listing. */
 export interface CmsTreeEntry {
   backend: CmsBackend;
@@ -6351,6 +6375,18 @@ export interface CmsReadResult {
   version: string;
   /** Content only: the form `body` is in (default `json`). */
   form?: CmsRowForm;
+  /**
+   * ⭐ May the reader write this leaf (cms D4) — the write gate asked dry
+   * for the acting character, an access token's write scope first. A hint
+   * (the **read only** chip); the write is still decided at the write.
+   */
+  writable: boolean;
+  /**
+   * ⭐ The command that opens this leaf as its own card (cms D4b) — a wiki
+   * page's `wiki <ref>`, or what a card row lists for the document's kind.
+   * Absent when no card opens it.
+   */
+  card?: string;
   /** Content-only: the template's EFFECTIVE backing class (what the row
    *  clones into), plus its parent and the resolved chain when the row
    *  `extends` another. The editable `body` is the RAW row. Absent for

@@ -1,7 +1,11 @@
 /**
  * CmsEditor — the editor card: header + save bar + the lazy Monaco.
  *
- * Header shows `backend:path` and the node kind. The Save button is
+ * Header shows `tree:path` (the tree as the explorer names it), then
+ * ` · read only` when the read says the reader may not write it (cms D4 —
+ * a hint: the editor stays editable and a save is decided at the write),
+ * **Open as card** when the read names the command that opens the leaf as
+ * its own card (cms D4b), and the node kind. The Save button is
  * disabled unless the draft is dirty and shows a spinner while saving;
  * on success it surfaces the go-live note (`reloadDetail`), on failure
  * the mapped `CmsErrorBody.message` inline — never a silent no-op
@@ -11,6 +15,7 @@
 
 import React from "react";
 import styled from "styled-components";
+import type { CmsBackend } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { websocketClient } from "../../services/websocket";
 import { MonacoLazy } from "./MonacoLazy";
@@ -45,6 +50,33 @@ const PathLabel = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+`;
+
+/** The tree each backend is called by, as the explorer's roots name it. */
+const TREE_NAME: Readonly<Record<CmsBackend, string>> = {
+  content: "content",
+  source: "source",
+  document: "documents",
+};
+
+const Where = styled.span`
+  display: flex;
+  align-items: center;
+  gap: ${tokens.space.xs};
+  min-width: 0;
+  font-family: ${tokens.font.mono};
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fgMuted};
+`;
+
+const ReadOnlyChip = styled.span`
+  flex: none;
+  padding: 0 ${tokens.space.xs};
+  border: 1px solid ${tokens.color.borderMuted};
+  border-radius: ${tokens.radius.md};
+  font-family: ${tokens.font.family};
+  font-size: ${tokens.font.micro};
+  color: ${tokens.color.fgMuted};
 `;
 
 const Kind = styled.span`
@@ -236,7 +268,7 @@ export const CmsEditor: React.FC = () => {
             </ErrorDismiss>
           </ErrorBar>
         )}
-        <Empty>Select a leaf in the explorer to edit it.</Empty>
+        <Empty>Select a leaf in the explorer to read it.</Empty>
       </Card>
     );
   }
@@ -244,9 +276,17 @@ export const CmsEditor: React.FC = () => {
   return (
     <Card>
       <Header>
-        <Tip tip={hoverDoc(`${open.backend}:${open.path}`)}><PathLabel>
-          {open.backend}:{open.path}
-        </PathLabel></Tip>
+        <Where data-testid="cms-editor-where">
+          <Tip tip={hoverDoc(`${TREE_NAME[open.backend]}:${open.path}`)}><PathLabel>
+            {TREE_NAME[open.backend]}:{open.path}
+          </PathLabel></Tip>
+          {!open.writable && (
+            <>
+              {" · "}
+              <ReadOnlyChip>read only</ReadOnlyChip>
+            </>
+          )}
+        </Where>
         <Actions>
           {notice && !error && <Notice>{notice}</Notice>}
           {studioEligible && (
@@ -270,6 +310,14 @@ export const CmsEditor: React.FC = () => {
                 Studio
               </Tab>
             </Tabs>
+          )}
+          {open.card !== undefined && (
+            <SaveButton
+              type="button"
+              onClick={() => websocketClient.sendCommand(open.card!)}
+            >
+              Open as card
+            </SaveButton>
           )}
           <Kind>{open.kind}</Kind>
           <Tip tip={hoverDoc("Step through the wardrobe into your circle (sends: go wardrobe)")}><SaveButton

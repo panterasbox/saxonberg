@@ -1036,13 +1036,17 @@ export abstract class Template extends Document {
    * every trade pack's material rows alike). The root-agnostic sibling
    * of {@link findDescendants}: a reference roster that lives under the
    * same branch in every pack is found by the branch, never by a list
-   * of roots.
+   * of roots. `ignoreCase` matches the infix whatever its case (the CMS
+   * search's content arm, cms D2).
    */
-  static async findByPathInfix(infix: string): Promise<Template[]> {
+  static async findByPathInfix(
+    infix: string,
+    opts: { ignoreCase?: boolean } = {},
+  ): Promise<Template[]> {
     const escaped = infix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const docs = (await PersistApi.find(
       Template.collectionName,
-      { path: { $regex: escaped } }
+      { path: opts.ignoreCase === true ? { $regex: escaped, $options: 'i' } : { $regex: escaped } }
     )) as DomainDoc[];
     return Promise.all(docs.map((d) => Template._materialize(d)));
   }
