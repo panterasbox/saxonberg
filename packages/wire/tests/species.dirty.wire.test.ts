@@ -207,7 +207,7 @@ beforeAll(async () => {
   await wiz.drainProse();
   const founder = await Session.open('founder', { startLocation: HALL, wizard: true });
   try {
-    for (const [key, wide] of DIALS) expectOk(await founder.cmd(`config ${key} ${wide}`));
+    for (const [key, wide] of DIALS) expectOk(await founder.cmd(`testharness setting ${key} ${wide}`));
   } finally {
     founder.close();
   }
@@ -220,7 +220,7 @@ afterAll(async () => {
   await wiz?.cmd('testharness light clear').catch(() => undefined);
   const founder = await Session.open('founder', { startLocation: HALL, wizard: true }).catch(() => null);
   if (founder) {
-    for (const [key, , seed] of DIALS) await founder.cmd(`config ${key} ${seed}`).catch(() => undefined);
+    for (const [key, , seed] of DIALS) await founder.cmd(`testharness setting ${key} ${seed}`).catch(() => undefined);
     founder.close();
   }
   for (const s of opened) s.close();
