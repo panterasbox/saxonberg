@@ -370,6 +370,56 @@ What other games offer, as summarized in the conversation:
 - *"Stone keeps."* Patience; things that last. [`conditions.abundant.stone`, `time`]
 - *"Hollow rings."* A liar gives themselves away. [the sounding]
 
+### Ninefold's material culture **[DECIDED for now — the owner, 2026-12-21]**
+
+> ⚠ *"I hope we'll have space to revisit as we fill out the other cultures we need for alpha. we may find the
+> abstractions we want to share lie elsewhere from the claims you're making here … just making sure we're on the same
+> page this isn't the only culture in the game."* **Ninefold is the first culture, not the template.** Its claim keys
+> (`conditions.scarce`, `conditions.above`, …) are provisional; the shared abstractions are found when the other alpha
+> cultures are written, and Ninefold is revised to fit them.
+
+**A new claim: `conditions.above: alpine pasture`.** A hold sits under a mountain, so its homeland has a surface, the
+slopes above the halls. It is where the goats, the wool and the bitter herbs come from.
+
+**Dress:**
+
+| piece | made of | expresses |
+|---|---|---|
+| layered wool: shirts, waistcoats, a long cut coat | goat wool from the slopes | `conditions.above`; the halls keep a steady cool, so wool year-round |
+| earth tones: ochre red, ochre yellow, iron brown | **mineral pigments ground from the rock** (not a scarcity of dye: a people with plenty of ore paints with ochre and iron) | `conditions.abundant.ore` |
+| leather aprons, hobnailed boots | goat leather, iron nails | the cutter's trade, `conditions.abundant.metal` |
+| wealth worn as metal: clasps, braid rings, buckles, handed down | iron, copper, silver for rich halls | `conditions.abundant.metal`, ethos `Proprietary` |
+| nothing of timber on the body | | `conditions.scarce.timber` |
+
+**Food and drink:**
+
+| food | expresses |
+|---|---|
+| hard, long-keeping goat cheese | `conditions.above` |
+| cured and dried meat | `conditions.scarce.farmland` |
+| mushrooms grown in the dark halls | `conditions.scarce.light` |
+| hard flatbread from bought grain | `imported` |
+| tallow lamps of goat fat, burned sparingly | `conditions.scarce.light`; why lighting one for a guest means so much |
+
+**The beer, *brakk*:**
+- **dark**, because the malt is roasted on the forge's waste heat, so no heat is wasted (`conditions.scarce.fuel`,
+  `conditions.abundant.metal`);
+- **bittered with gentian root** from the slopes above, not hops (`conditions.above`);
+- **from bought grain** (`imported`).
+
+**Crafts and the home:**
+- stonecutting and carving: soapstone for tokens and small things, harder stone for halls;
+- metalwork: the forges and the heirlooms;
+- tally carving: counts, contracts, the dead;
+- **furniture is stone, built into the room** (`conditions.scarce.timber`); what moves is heirloom metal.
+
+**What alpha builds:**
+- Tolla's garments as rows: a wool waistcoat, a linen shirt (a claimed import: linen is a lowland fiber), a leather
+  apron, hobnailed hold boots, the hold-cut coat, an iron braid ring;
+- **Ninefold brakk**: a beer row with a par line at the bar, supplied by Market Street's wine and spirits merchant. It
+  is what Tolla drinks on Saturdays, and the first way a player can taste her culture;
+- the soapstone token and her tally sheets.
+
 ## Building cultures for alpha **[the owner, 2026-12-21: "we'll need to build cultures, we need that for alpha now and we should get started on it when we have a free agent"]**
 
 A build, for the next free lane:
@@ -422,8 +472,7 @@ piece traceable to the claim it expresses, and validated against it.
 Tolla's culture, modeled in full. Order of work:
 1. ✅ **The hold tongue** — designed 2026-12-21 ([language-slate](../engine/language-slate.md) § The hold tongue).
 2. ✅ **Practices** — decided 2026-12-21 (below).
-3. **Material culture:** dress (garment rows), food, and **a Ninefold dark beer at the bar** (an import on the stock
-   list, what Tolla drinks on Saturdays).
+3. ✅ **Material culture** — decided for now 2026-12-21 (below).
 4. **History:** the nine halls in the order they were cut, the founding, the hearing.
 5. **Beyond the bar:** the hold's people in the city, its trading partners, and the homeland as a bounty brief.
 6. **The wiki page.**
