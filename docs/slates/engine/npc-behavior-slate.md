@@ -562,3 +562,56 @@ so you can watch the bartender mix drinks if you want, or just tune it out."*
 
 **New:** the narration tier (full to focused viewers, summary or silence to the rest), and the invitation act as a
 kind of brain output.
+
+### ⭐⭐⭐ Routines: what other games do, and the architecture we chose (2026-12-22) **[DECIDED in shape — the owner: "this sounds good if you can make it work. I'd need to see it running but that's why we're starting with just one place, Dave's Bar"]**
+
+**What other games do** (published sources are mostly secondary; Versu's is the one design paper):
+
+| family | games | lesson for us |
+|---|---|---|
+| triggers and random lines | MUD mobprogs: `greet_prog`, `speech_prog`, `rand_prog` | our social brains are mobprogs, and our speech cascade is the classic `speech_prog` loop |
+| event→action rows | MMO emulators' SmartAI (one row, one event, one action, chained) | data rows let many hands author many NPCs; MMOs keep NPCs shallow on purpose, because the living world is the players |
+| authored schedules | Ultima V–VII, Stardew Valley, Majora's Mask | routines make a world credible; general routines for a class are cheaper than per-NPC ones; the offscreen-teleport cheat; **the schedule is the story**, joined by being there at the right time and standing |
+| goals matched to resources | Oblivion's Radiant AI | unbounded freedom became chaos and was dialed back; improvements grew invisible |
+| needs answered by smart objects | The Sims | objects advertise what they satisfy, so behavior extends by adding objects; autonomy so good the player was worse than autopilot (⚠ players stay players) |
+| needs from personality | Dwarf Fortress, RimWorld | facets and values make needs; memories reshape personality; many facets are still inert; pawns pull work by priority |
+| **social practices** | Versu (Evans & Short) | **practices** are recurring situations with roles any character fills; they offer actions and never control; characters are judged on how they perform their role |
+
+**Automation has four places to come in.** We take three:
+- **authoring:** behavior as data;
+- **the world running itself**, bounded by honest costs;
+- **delegated work.**
+
+We refuse the fourth: **a player's own character running unattended**, because players stay players.
+
+**msh is the one language of routines and standing instructions:**
+- an NPC activity is a msh script of literal verbs;
+- a player who hires someone (NPC or player) hands them standing instructions in the same language;
+- the verbs are the players' own, so a working NPC teaches the job.
+
+**The four lenders, mapped to systems:**
+
+| category | its system |
+|---|---|
+| universal | physiology (the body) |
+| occupational | the economy (the seat) |
+| narrative | morality and narrative (the person's story) |
+| **venue** | **the place** (structure, locality, navigation, **stewardship**) |
+
+**A venue is a practice: the roles, offered actions and norms a place keeps, written by whoever holds the place.** It is
+universal in reach (everyone is always somewhere) and particular in content.
+
+**The architecture:**
+1. **Activities are data rows**: what each satisfies, where, the times it prefers, and a msh script. Each is lent by the
+   body, the seat, the place or the story.
+2. **Places offer their activities** (Sims advertisements), **organized as practices** with roles and norms (Versu),
+   authored by the place's holder.
+3. **The beat picks among what is offered**, weighted by needs, duties, desires and traits.
+4. **How a role is performed writes regard and trait evidence**, judged by the practice's norms, for NPCs and players
+   alike. This is where traits get exercised.
+5. **Story activities are gated by state and regard** (Stardew's heart events). A player takes part in an NPC's story by
+   being there, at the right moment, with the right standing.
+
+⭐ **Proved at Dave's Bar first.** The owner: *"I'd need to see it running but that's why we're starting with just one
+place, Dave's Bar, and detailing it before we do content en masse."* The bar's practice, its staff's activities and
+Tolla's routine are designed in full before any of it is generalized.
