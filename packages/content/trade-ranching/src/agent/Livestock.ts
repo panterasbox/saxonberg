@@ -128,8 +128,14 @@ export type BreedRefusal = 'not-female' | 'no-male';
  */
 const PRIME_WOOL_KG = 360 * 0.008;
 
-const LivestockBase = ProducingMixin(
-  HandledMixin(HandlingMixin(ChattelMixin(BrandedMixin(Creature)))),
+const LivestockBase = HandledMixin(
+  ProducingMixin(
+    HandlingMixin(
+      ChattelMixin(
+        BrandedMixin(Creature),
+      ),
+    ),
+  ),
 );
 
 /**
