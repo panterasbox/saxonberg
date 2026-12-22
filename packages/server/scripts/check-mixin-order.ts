@@ -59,7 +59,7 @@ import { CONTENT, MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
  * ⭐ The census, ratcheted (lint-family § census then ratchet): stacks that
  * depart from the canonical order with no divergence marker.
  */
-export const MIXIN_ORDER_CEILING = 226; // cms W8a: the census, measured — after 113 pairs were declared (102 marker lines: D18's six and every other pair that meets in one stack) and PlaceBase marked. W8c–W8e drive it to 0.
+export const MIXIN_ORDER_CEILING = 194; // cms W8c: −32 — the semantic reorders (GardenBed, PlantPot, Vat, Garment, Retort, Sheet, Beast, Structure) and the divergences marked (25 a subclass cannot reorder its base; CreatureBase held for the owner; MouldBase). W8d–W8e drive it to 0.
 
 /**
  * Statics every mixin declares for itself and the framework MERGES (never a
@@ -786,59 +786,117 @@ export function resolutionDiff(
 
 /**
  * The stack's text with its layers in `order` (outer → inner). Each layer
- * carries its own leading trivia (the comment that explains it), its type
- * arguments and its trailing arguments.
+ * carries its own leading comment (the one that explains it), its type
+ * arguments and any argument after the base. Written on one line when it
+ * fits and carries no comment, else one layer per line, prettier's way.
+ * Replaces the text from {@link stackSpan}'s start to its end.
  */
 export function rewriteStack(s: Stack, order: readonly string[]): string {
   const text = s.sf.getFullText();
   const parts = s.calls.map((c) => {
-    const head = text.slice(c.getFullStart(), c.arguments[0]!.getFullStart()); // trivia + name + <T> + "("
-    const tail = text.slice(c.arguments[0]!.getEnd(), c.getEnd()); // ", opts" … ")"
-    return { name: layerName(c), head, tail };
+    const trivia = text.slice(c.getFullStart(), c.expression.getStart(s.sf));
+    const comments = (ts.getLeadingCommentRanges(text, c.getFullStart()) ?? []).map((r) => text.slice(r.pos, r.end));
+    void trivia;
+    const typeArgs = text.slice(c.expression.getEnd(), c.arguments[0]!.getFullStart()).replace(/\($/, "").replace(/\(\s*$/, "");
+    const after = text
+      .slice(c.arguments[0]!.getEnd(), c.getEnd() - 1)
+      .trim()
+      .replace(/^,/, "")
+      .replace(/,$/, "")
+      .trim();
+    return { name: layerName(c), comments, typeArgs: typeArgs.trim(), extra: after };
   });
   const byName = new Map(parts.map((p) => [p.name, p]));
   const inner = s.calls[s.calls.length - 1]!;
-  const baseText = text.slice(inner.arguments[0]!.getFullStart(), inner.arguments[0]!.getEnd());
+  const baseText = text.slice(inner.arguments[0]!.getStart(s.sf), inner.arguments[0]!.getEnd());
   const ordered = order.map((n) => byName.get(n)!);
-  // The outermost call's leading trivia stays where the expression started.
-  const firstHead = parts[0]!.head;
-  const leadTrivia = firstHead.slice(0, firstHead.length - firstHead.trimStart().length);
-  const heads = ordered.map((p, i) => {
-    if (i === 0) return leadTrivia + p.head.trimStart();
-    return p.head;
+  const { start } = stackSpan(s);
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  const indent = /^[ \t]*/.exec(text.slice(lineStart))![0];
+  const col = start - lineStart;
+  const open = (p: (typeof parts)[number]): string => `${p.name}${p.typeArgs}(`;
+  const close = (p: (typeof parts)[number]): string => (p.extra ? `, ${p.extra})` : ")");
+
+  const oneLine = ordered.map(open).join("") + baseText + [...ordered].reverse().map(close).join("");
+  if (ordered.every((p) => p.comments.length === 0) && !baseText.includes("\n") && col + oneLine.length <= 76) {
+    return oneLine;
+  }
+  // One layer per line. A comment on the OUTERMOST layer goes above the
+  // whole expression, on its own lines.
+  const lines: string[] = [];
+  let lead = "";
+  const first = ordered[0]!;
+  if (first.comments.length > 0) {
+    lead = "\n" + first.comments.map((c) => `${indent}  ${c}`).join("\n") + "\n" + `${indent}  `;
+  }
+  const base = first.comments.length > 0 ? `${indent}  ` : indent;
+  // The innermost layer and the base share a line: `BulkableMixin(Thing),`.
+  const depth = ordered.length;
+  const last = ordered[depth - 1]!;
+  const innermost = open(last) + baseText + close(last);
+  if (depth === 1) return lead + innermost;
+  lines.push(open(first));
+  ordered.slice(1).forEach((p, i) => {
+    const pad = base + "  ".repeat(i + 1);
+    for (const c of p.comments) lines.push(pad + c);
+    lines.push(pad + (i + 1 === depth - 1 ? innermost + "," : open(p)));
   });
-  // A layer moved to the outside loses its leading whitespace-only trivia; keep its comment.
-  return heads.join("") + baseText + [...ordered].reverse().map((p) => p.tail).join("");
+  for (let i = depth - 2; i >= 0; i--) {
+    const p = ordered[i]!;
+    if (p.extra) lines.push(`${base}${"  ".repeat(i + 1)}${p.extra},`);
+    lines.push(`${base}${"  ".repeat(i)})${i > 0 ? "," : ""}`);
+  }
+  return lead + lines.join("\n");
 }
 
-function applyFixes(corpus: Corpus, prefix: string | null): number {
+/** Where a stack's text starts (its outer layer's first comment, else its name) and ends. */
+export function stackSpan(s: Stack): { start: number; end: number } {
+  const text = s.sf.getFullText();
+  const outer = s.calls[0]!;
+  const comments = ts.getLeadingCommentRanges(text, outer.getFullStart()) ?? [];
+  return { start: comments[0]?.pos ?? outer.getStart(s.sf), end: outer.getEnd() };
+}
+
+/**
+ * ⭐ Rewrite every departing stack under `prefix` in its canonical order —
+ * but only where the resolution diff stays empty outside declared pairs
+ * (D19). A stack whose reorder would change anything else is left as it is
+ * and reported: it is a seventh pair to declare, or a divergence to mark.
+ */
+function applyFixes(corpus: Corpus, prefix: string | null, repo: string): { rewritten: number; refused: string[] } {
   const constraints = constraintsOf(corpus);
-  const byFile = new Map<string, Stack[]>();
+  const byFile = new Map<string, Array<{ s: Stack; order: string[] }>>();
+  const refused: string[] = [];
   for (const s of corpus.stacks) {
     if (prefix && !s.file.startsWith(prefix)) continue;
     if (s.diverges !== null) continue;
-    const order = canonicalOrder(s.layers, corpus, constraints);
+    const order = canonicalOrder(s.layers, corpus, liftedConstraints(s.layers, corpus.factories, constraints));
     if (!order || order.join() === s.layers.join()) continue;
-    byFile.set(s.file, [...(byFile.get(s.file) ?? []), s]);
+    const before = resolutionOf(s, corpus.factories);
+    const after = resolutionOf({ ...s, layers: order }, corpus.factories);
+    const { undeclared } = resolutionDiff({ stack: before }, { stack: after }, constraints);
+    if (undeclared.length > 0) {
+      refused.push(`${relative(repo, s.file)}:${s.line}  ${s.label}: ${undeclared.map((u) => u.replace(/^stack: /, "")).join(" | ")}`);
+      continue;
+    }
+    byFile.set(s.file, [...(byFile.get(s.file) ?? []), { s, order }]);
   }
-  let n = 0;
+  let rewritten = 0;
   for (const [file, stacks] of byFile) {
     let text = readFileSync(file, "utf8");
-    // Innermost-last edits first: by position, descending, skipping nested overlaps.
-    const sorted = [...stacks].sort((a, b) => b.calls[0]!.getFullStart() - a.calls[0]!.getFullStart());
+    // Last first, so earlier offsets hold; a stack nested in an edited one waits for the next run.
+    const sorted = [...stacks].sort((a, b) => stackSpan(b.s).start - stackSpan(a.s).start);
     let floor = Infinity;
-    for (const s of sorted) {
-      const start = s.calls[0]!.getFullStart();
-      const end = s.calls[0]!.getEnd();
-      if (end > floor) continue; // overlaps an edit already made; the next run takes it
-      const order = canonicalOrder(s.layers, corpus, constraints)!;
+    for (const { s, order } of sorted) {
+      const { start, end } = stackSpan(s);
+      if (end > floor) continue;
       text = text.slice(0, start) + rewriteStack(s, order) + text.slice(end);
       floor = start;
-      n++;
+      rewritten++;
     }
     writeFileSync(file, text);
   }
-  return n;
+  return { rewritten, refused };
 }
 
 // ── the gate ─────────────────────────────────────────────────────────
@@ -876,8 +934,9 @@ function main(): void {
   }
   if (args.includes("--fix")) {
     const prefix = args[args.indexOf("--fix") + 1];
-    const n = applyFixes(corpus, prefix && !prefix.startsWith("--") ? resolve(prefix) : null);
-    console.log(`check-mixin-order --fix: rewrote ${n} stack(s)`);
+    const { rewritten, refused } = applyFixes(corpus, prefix && !prefix.startsWith("--") ? resolve(prefix) : null, repo);
+    for (const r of refused) console.log(`  ✗ left as it is — its reorder changes: ${r}`);
+    console.log(`check-mixin-order --fix: rewrote ${rewritten} stack(s), left ${refused.length}`);
     return;
   }
 

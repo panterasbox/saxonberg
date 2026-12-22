@@ -153,7 +153,7 @@ describe("the rewrite and the resolution diff (D19)", () => {
     const out = rewriteStack(s, ["BMixin", "AMixin"]);
     expect(out).toContain("// why B is here");
     // B's comment travels with B; each call keeps its own trailing text.
-    expect(out.replace(/\s+/g, " ").trim()).toBe("// why B is here BMixin( AMixin(Stuff, ))");
+    expect(out.replace(/\s+/g, " ").trim()).toBe("// why B is here BMixin( AMixin(Stuff), )");
   });
 
   it("⭐ a reorder that changes which layer wins an undeclared member is refused; a declared pair's is allowed", () => {

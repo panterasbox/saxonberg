@@ -44,10 +44,14 @@ export { PLANT_SLOT } from "../../lib/husbandry/Cultivable";
 // what lets a FIELD have soil without having a plant slot. Naming the
 // intermediate stack is not cosmetic: inference through this many nested
 // generic mixin factories in one expression collapses to `never`.
-const PlantPotGround = SoilMixin(
-  StagedMixin(
-    SlottedMixin(
-      BulkableMixin(ContainerMixin(ReservedMixin(Good))),
+const PlantPotGround = StagedMixin(
+  SoilMixin(
+    ContainerMixin(
+      SlottedMixin(
+        ReservedMixin(
+          BulkableMixin(Good),
+        ),
+      ),
     ),
   ),
 );
