@@ -113,7 +113,7 @@ const FromItsOwnBook = SecurityPolicies.FromClass(() => HarborBook, {
 /** The leaf the berth book's record is filed at, under the harbor's branch. */
 const RECORD_LEAF = 'record';
 
-export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
+export default class Harbor extends SingletonMixin(RegistrarMixin(Idea)) {
   static fieldMeta: FieldMeta = {
     quays: { persistent: true, authorable: true },
     office: { persistent: true, authorable: true, ref: 'identity:relation' },
