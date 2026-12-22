@@ -1335,7 +1335,7 @@ Commit: `build(cms W4b): a law reads as a reference entry`.
   registry, invalidated by template writes) rather than raising the cap.
 - Laws enacted after boot appear at the next re-warm (help.md says so at the sweep).
 
-### W5 — one reading card
+### W5 — one reading card ✅
 
 Implements D16 and the inspection click. Files: `K/lib/connection/Cards.ts` (the `help` row deleted; `wiki`
 singleton), `packages/types/src/index.ts` (`CardId`), `HelpControllerBase.ts`, `Help{Topic,Api}Controller.ts`,
@@ -1350,6 +1350,27 @@ Acceptance: `wiki a`, `wiki b`, Back → `a`, and the history is empty again; `h
 reading card is untouched; `client-card list` prints one reading card labelled *the wiki*; the `shell.result`
 filter tests for wiki and help still hold (one read, two renderings, equal). ⚠ P26: grep tests for the `help` card
 id built from pieces. Commit: `build(cms W5): one reading card — the wiki and the reference, in place, with back`.
+
+
+#### W5 + W5b — done (2026-12-22) `6eb905ccbf` · `dd4f0cb6d6`
+
+- One card: the `help` row deleted; `wiki` a singleton with `alsoCarries: ['helpTopic']` (one card, two payload kinds;
+  `producer` stays single so the subscription path is unchanged). `conduct` opens it too. The help→wiki hand-off is one
+  registry read, `WikiRegistry.readingOf` (gated `WikiReaders`: the wiki controllers + `HelpControllerBase` subclasses) —
+  a controller cannot run another (`execute` is `CommandGiverOf(1)`); `pageFrame` moved there. `notePresence`'s file
+  allowlist gains `HelpControllerBase` (a page read through help is still a page read). `GET /api/help/topic` carries
+  `wikiPage` for the **About** chip. Client history per card: entries `{command, title}` derived from the payload
+  (`wiki main:container` / `help <id>`); the card's refresh stamp re-sends what it shows, not a bare `wiki`.
+- https links live (owner): `MmlRenderer` — `https:` only, new tab, `noopener noreferrer`, ` ↗` appended unless present;
+  the wiki's `'all'` markdown door keeps `[x](https://…)`, chat and forums still strip it. `--subject` line names
+  composition (owner).
+- **Composers index** on `WikiRegistry` (`composersOf`, `forgetComposers`; `WikiApi.composersOf` Public, `forgetComposers`
+  gated `FromModule(DomainHook)`): lazy, one build in flight, dropped by `DomainHook` on every content save/delete and on
+  `ModuleReloaded`/`RolledBack`/`Unloaded` (existing events). The cap, `classesComposing` and the truncation note are
+  deleted. Exact counts: Chattel 307 → **1259**, Container 120 → **991**, Good → 1259; a page read 2 s → 30–50 ms after the
+  first build.
+- `client-card list` prints ids, never labels (it never has; `CardDefinition.label`'s doc claims otherwise — the sweep
+  fixes the doc). The label *the wiki* is in the catalogue; the plan's acceptance line overreached, no surface change.
 
 ### W6 — the public page
 
