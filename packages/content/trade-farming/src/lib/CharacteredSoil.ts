@@ -81,7 +81,7 @@ export interface CharacteredSoil {
   setSoilReserveFraction(key: string, fraction: number): void;
 }
 
-// mixin-order: outside SoilMixin -- soilLeachRate: this layer wraps the inner one through super; soilCatchmentAreaM2: this layer's answer stands over the inner one's
+// mixin-order: outside SoilMixin -- soilLeachRate: this layer wraps the inner one's; soilCatchmentAreaM2: this layer's answer stands over the inner one's
 export function CharacteredSoilMixin<
   TBase extends MixinConstructor<Stuff & Reserved & Soil>,
 >(Base: TBase) {
