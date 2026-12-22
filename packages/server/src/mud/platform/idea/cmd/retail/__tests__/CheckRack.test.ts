@@ -16,6 +16,7 @@ import { DetailedMixin } from "../../../../../lib/description/Detailed";
 import { PersistableMixin } from "../../../../../lib/persistence/Persistable";
 import { FixtureMixin } from "../../../../../lib/stuff/Fixture";
 import { HeldGoodsMixin, type HoldRefusal } from "../../../../../lib/retail/HeldGoods";
+import Locker from "../../../../thing/Locker";
 import Ticket from "../../../../thing/Ticket";
 import Weapon from "../../../../thing/equipment/Weapon";
 import Shield from "../../../../thing/equipment/Shield";
@@ -302,9 +303,9 @@ describe("CheckRack — custody-not-title over the consignment substrate", () =>
     );
   });
 
-  it("⭐ a held good leaves only with its owner (sanitation W8, F7): a stranger's plain `get` is refused, *That isn't yours.*; the owner's takes it, and the book follows", async () => {
+  it("⭐ a good a LOCKER holds for somebody leaves only with them (sanitation W8 F7, W9): a stranger's plain `get` is refused, *That isn't yours.*; the owner's takes it, and the book follows", async () => {
     const loc = makeStuff(() => new Place());
-    const rack = makeStuffAtPath(() => new CheckRack(), RACK);
+    const rack = makeStuffAtPath(() => new Locker(), RACK);
     ContainmentApi.move(rack as never, loc as never);
     const owner = makeStuffAtPath(() => new TestBody(), "/platform/agent/Avatar/owner");
     const stranger = makeStuffAtPath(() => new TestBody(), "/platform/agent/Avatar/stranger");

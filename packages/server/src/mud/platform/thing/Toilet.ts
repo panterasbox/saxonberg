@@ -6,8 +6,9 @@
  * it cannot. Whether it can is three questions, each asked of the one
  * thing that knows:
  *
- * 1. **is it sound?** — it wears a little every flush (`Durable`); a worn-out
- *    toilet won't flush until a plumber repairs it;
+ * 1. **is it sound?** — it wears a little every flush (`Durable`), in the
+ *    part its row's bill says wears (`Assembled` — a water closet's leather
+ *    valve, D26); a worn-out toilet won't flush until a plumber repairs it;
  * 2. **is there water?** — the cistern fills from its premises' supply, the
  *    same resolution a tap reads (`SuppliedMixin`);
  * 3. **is there a drain?** — its premises cites a sink on its title claim
@@ -36,6 +37,7 @@
 import Thing from '../../lib/stuff/Thing';
 import { BulkableMixin } from '../../lib/bulk/Bulkable';
 import { DurableMixin } from '../../lib/material/Durable';
+import { AssembledMixin } from '../../lib/craft/Assembled';
 import { SoilableMixin } from '../../lib/cleanliness/Soilable';
 import { SuppliedMixin } from '../../lib/supply/Supplied';
 import { WasteLoad } from '../../lib/supply/WasteSink';
@@ -79,7 +81,7 @@ export type ToiletUse = 'flushed' | 'kept' | 'full';
 /** Why a flush did not happen — the bowl keeps it. */
 export type FlushFailure = 'broken' | 'no-drain' | 'no-water';
 
-const ToiletBase = SoilableMixin(DurableMixin(SuppliedMixin(BulkableMixin(Thing))));
+const ToiletBase = SoilableMixin(AssembledMixin(DurableMixin(SuppliedMixin(BulkableMixin(Thing)))));
 
 export default class Toilet extends ToiletBase {
   static fieldMeta: FieldMeta = {

@@ -24,7 +24,6 @@ import type { Organization } from "../employment/Organization";
 import { ContainmentApi } from "../../api/containment";
 import type { ActRefusal } from "../craft/ActPlan";
 import type { Chattel } from "../chattel/Chattel";
-import type { VetoResult } from "../errors";
 
 /** The claim ticket a check-in hands back (`/platform/thing/Ticket`). */
 type ClaimTicket = Stuff & Containable & { setClaim(pointPath: string, number: number): void };
@@ -203,54 +202,6 @@ export function HeldGoodsMixin<TBase extends MixinConstructor<Stuff>>(
         return chain.some((o) => o.getOrganizationPath() === owner.templatePath);
       }
       return false;
-    }
-
-    /**
-     * ⭐⭐ **A held good leaves only with its owner** (sanitation W8, F7, D94):
-     * the lost-and-found box, a locker, a check rack — holding something for
-     * somebody means nobody else walks off with it. A plain `get <it> from
-     * <box>` by anyone but the one it is held for (this fixture's own book)
-     * or the one whose name is on it is refused — the `not-yours` row, *That
-     * isn't yours.* The
-     * fixture's own hand-backs (`rack reclaim`, a sale) close the holding
-     * before the good moves, so they never meet this; a good this fixture
-     * holds for nobody (a shop's stock) is not asked. A move with no person
-     * at the far end — nobody taking it — is not a taking.
-     */
-    public canRemoveContainable(thing: Stuff & Containable, to?: Stuff | null): VetoResult {
-      if (!MixinApi.isChattel(thing)) return { ok: true };
-      const held = this.holdingFor(thing.getChattelId());
-      if (held === null) return { ok: true };
-      const taker = HeldGoodsMixin.takerOf(to ?? null);
-      if (taker === null) return { ok: true };
-      const who = taker.getIdentityPath();
-      if (who && who === held.consignorKey) return { ok: true };
-      const owner = thing.stampedOwner();
-      if (who && (owner?.kind === "player" || owner?.kind === "organization") && owner.templatePath === who) {
-        return { ok: true };
-      }
-      return { ok: false, reason: "not-yours" };
-    }
-
-    /** ⭐ Gone from here, it is held here no longer: the book follows the good. */
-    public onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void {
-      const base = Base.prototype as unknown as {
-        onContainableRemoved?: (t: Stuff & Containable, to?: Stuff | null) => void;
-      };
-      base.onContainableRemoved?.call(this, thing, to);
-      if (MixinApi.isChattel(thing) && thing.getChattelId()) this.removeHolding(thing.getChattelId());
-    }
-
-    /** The person at the far end of a move — `to` itself, or what holds it. */
-    private static takerOf(to: Stuff | null): Stuff | null {
-      let cursor: Stuff | null = to;
-      const seen = new Set<string>();
-      while (cursor !== null && !seen.has(cursor.stuffId)) {
-        if (cursor.isAgent()) return cursor;
-        seen.add(cursor.stuffId);
-        cursor = MixinApi.isContainable(cursor) ? (cursor.getContainer() as Stuff | null) : null;
-      }
-      return null;
     }
 
     /**

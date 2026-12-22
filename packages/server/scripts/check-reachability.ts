@@ -599,6 +599,8 @@ const CITATIONS: Record<string, string> = {
   works: "a reach names the works on it — read live or from the row, never placed (the scan sweep)",
   exemplar: "a par line's example good — it arrives by purchase, not by minting",
   mainsRef: "the line a device is wired to",
+  holder: "a keeper's supply line names the holder it fills (sanitation W9, `tidies`) — read on its round, never placed: the room's props place it",
+  lostAndFound: "the box a keeper checks a left good into (sanitation W9, `tidies`) — named, not minted: the bar's props place it",
   returnsTo: "the store a reclaimer gives its water back to (sanitation D24) — named, not minted: the cistern stands in its own room",
   suppliedBy: "the main a tap is plumbed to — read live, never placed (the pump build)",
   fillsFrom: "the supply a tank or store fills from — loaded on use, never placed (water-supply D5)",

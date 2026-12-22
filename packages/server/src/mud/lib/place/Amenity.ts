@@ -30,9 +30,12 @@ export type Amenity = (typeof AMENITIES)[number];
  * What an author declares for one need: `none` (nothing here for the
  * public), or `{ elsewhere: <words> }` — the sentence that tells a person
  * where to go (*The restroom is downstairs.*), said after *There's no
- * restroom here.* and named again by every `none` below it.
+ * restroom here.* and named again by every `none` below it — and, when the
+ * elsewhere is one place, `at: <its path>`: the place it points at, which
+ * a person who walks there finds by the words and a hand on an errand
+ * (`fends`, sanitation D28) by the reference.
  */
-export type AmenityDeclaration = 'none' | { elsewhere: string };
+export type AmenityDeclaration = 'none' | { elsewhere: string; at?: string };
 
 /** The authored record: one declaration per need it answers. */
 export type AmenityRecord = Partial<Record<Amenity, AmenityDeclaration>>;
@@ -47,7 +50,7 @@ export type AmenityRecord = Partial<Record<Amenity, AmenityDeclaration>>;
  */
 export type AmenityAnswer =
   | { kind: 'door'; exit: Exit }
-  | { kind: 'elsewhere'; words: string }
+  | { kind: 'elsewhere'; words: string; at: string | null }
   | { kind: 'none'; nearest: string | null }
   | { kind: 'unanswered' };
 
@@ -77,13 +80,14 @@ export class Amenities {
   private declaration(word: string, value: unknown): AmenityDeclaration {
     if (value === 'none') return 'none';
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-      const words = (value as { elsewhere?: unknown }).elsewhere;
-      if (typeof words === 'string' && words.trim() !== '' && Object.keys(value).length === 1) {
-        return { elsewhere: words.trim() };
+      const { elsewhere: words, at, ...rest } = value as { elsewhere?: unknown; at?: unknown };
+      const place = at === undefined ? null : typeof at === 'string' && at.startsWith('/') ? at : undefined;
+      if (typeof words === 'string' && words.trim() !== '' && Object.keys(rest).length === 0 && place !== undefined) {
+        return place === null ? { elsewhere: words.trim() } : { elsewhere: words.trim(), at: place };
       }
     }
     throw new TypeError(
-      `amenities.${word}: expected 'none' or { elsewhere: "<words>" }, got ${JSON.stringify(value)}`,
+      `amenities.${word}: expected 'none' or { elsewhere: "<words>", at?: "<place path>" }, got ${JSON.stringify(value)}`,
     );
   }
 

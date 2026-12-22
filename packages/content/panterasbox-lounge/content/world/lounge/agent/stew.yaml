@@ -1,0 +1,26 @@
+# Stew — Steward 6, the lounge's steward (daves-bar-slate § Steward 6;
+# sanitation D27). A discontinued aevex service model who ended up in a
+# pocket-dimension bar owned by a man who used to be somebody: two
+# has-beens, one establishment. A constructed person — a Cast, not an
+# Extra — paid like the staff, who keeps the restroom on the bar's cleaner
+# seat and walks his round. He does not socialize, and he does not go: a
+# construct makes no waste (no `fends` — he is not a person of flesh, so
+# he does not extend the person kind and its student clothes).
+class: /platform/agent/Cast
+data:
+  name: Stew
+  alternateNames: ["Steward 6"]
+  keywords: [stew, steward, robot]
+  pronouns: he
+  register: proper
+  lifecycleState: powered
+  _speciesPath: /stuff/idea/species/constructa/constructa/sapiens
+  shortDescription: Steward 6
+  longDescription: |
+    A Steward 6, a service model aevex stopped making years ago, its lowercase mark still stamped small on his chest plate. A canvas apron hangs from his neck to keep the grime off a chassis of brushed steel, and his left forearm is a replacement in a darker finish that does not quite match the rest of him. He moves through a room with the unhurried precision of something built to notice what needs doing, and then does it.
+  # The slate's carve: work done well is his liking; company is not.
+  dispositions:
+    - { disposition: diligence, valence: 70 }
+    - { disposition: sociability, valence: -70 }
+    - { disposition: honesty, valence: 70 }
+    - { disposition: patience, valence: 70 }

@@ -50,8 +50,15 @@ function kind(makesWaste = true): Species {
 }
 
 /** A 70 kg body of a kind that makes waste, fully fed and watered, in neutral air. */
-function body(o: { makesWaste?: boolean; kg?: number; species?: boolean } = {}): Creature {
-  const c = makeStuff(() => new Creature());
+/** A person-shaped body: it holds it (an animal goes where it stands at `need`, D28). */
+class Person extends Creature {
+  protected override holdsIt(): boolean {
+    return true;
+  }
+}
+
+function body(o: { makesWaste?: boolean; kg?: number; species?: boolean; holds?: boolean } = {}): Creature {
+  const c = makeStuff(() => (o.holds === false ? new Creature() : new Person()));
   if (o.species !== false) c.setSpecies(kind(o.makesWaste ?? true));
   c.setMass(Quantity.of(o.kg ?? 70, "kg"));
   c.setEffectiveAmbientK(NEUTRAL_AIR_K);
@@ -308,10 +315,12 @@ describe("the body fills (sanitation W1)", () => {
           return true;
         }
       }
-      const animal = body();
+      const animal = body({ holds: false });
       animal.setBladderL(0.46);
       advance(animal, 3600);
       expect(animal.getUrgentDwellS()).toBe(0);
+      // ⭐ …because it went where it stood at `need` (W9, D28).
+      expect(animal.getBladderL()).toBeLessThan(0.46);
 
       const p = makeStuff(() => new Holder());
       p.setSpecies(kind());

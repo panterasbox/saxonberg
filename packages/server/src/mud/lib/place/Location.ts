@@ -133,7 +133,7 @@ export default class Location extends LocationBase {
       zone = await ZoneApi.getEnclosingZone(zone);
     }
     if (found === null) return { kind: 'unanswered' };
-    if (found !== 'none') return { kind: 'elsewhere', words: found.elsewhere };
+    if (found !== 'none') return { kind: 'elsewhere', words: found.elsewhere, at: found.at ?? null };
     while (zone !== null) {
       const above = this.amenitiesOf(zone)?.declarationFor(word) ?? null;
       if (above !== null && above !== 'none') return { kind: 'none', nearest: above.elsewhere };
@@ -217,15 +217,34 @@ export default class Location extends LocationBase {
    * this place is judged by at the end of a shift, against `normFor`.
    */
   public async upkeepBand(): Promise<SoilBand> {
+    let worst = 0;
+    for (const t of await this.keptSurfaces()) worst = Math.max(worst, SOIL_BANDS.indexOf(t.soilBand()));
+    return SOIL_BANDS[worst] ?? 'clean';
+  }
+
+  /**
+   * ⭐ **What wants cleaning here** (sanitation D27): each surface a person
+   * finds — the floor, what stands here, what stands in a stall — whose dirt
+   * is past what this place expects (`normFor('upkeep')`). Nothing where the
+   * place expects nothing. Whoever keeps the place reads it (`tidies`); the
+   * place decides, the keeper acts.
+   */
+  public async pastNorm(): Promise<Array<Stuff & Soilable>> {
+    const norm = await this.normFor('upkeep');
+    if (norm === null) return [];
+    const limit = SOIL_BANDS.indexOf(norm);
+    return (await this.keptSurfaces()).filter((t) => SOIL_BANDS.indexOf(t.soilBand()) > limit);
+  }
+
+  /** The commons surfaces and what stands in a stall here (never a body). */
+  private async keptSurfaces(): Promise<Array<Stuff & Soilable>> {
     const { default: Booth } = await import('../../platform/thing/Booth');
     const surfaces = [...this.commonsSurfaces()];
     for (const c of this.getContents()) {
       if (!(c instanceof Booth)) continue;
       for (const t of c.getContents()) if (!t.isAgent() && MixinApi.isSoilable(t)) surfaces.push(t);
     }
-    let worst = 0;
-    for (const t of surfaces) worst = Math.max(worst, SOIL_BANDS.indexOf(t.soilBand()));
-    return SOIL_BANDS[worst] ?? 'clean';
+    return surfaces;
   }
 
   /**

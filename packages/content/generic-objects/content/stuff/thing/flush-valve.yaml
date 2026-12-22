@@ -1,0 +1,14 @@
+# A flush valve — the leather flap a water closet's cistern lifts on the
+# pull of its chain, and the part of a toilet that wears (sanitation W9,
+# D26). Every flush flexes it; worn out, it no longer seals or lifts and
+# the toilet won't flush until a plumber cuts it a new face. The commons row
+# a toilet's bill names; the plumber's recipe makes it (trade-plumbing).
+class: /platform/thing/Part
+data:
+  shortDescription: flush valve
+  keywords: [valve, "flush valve", flap]
+  longDescription: >-
+    A round flap of thick oiled leather riveted to a brass disc, made to sit
+    in the outlet of a cistern and lift on the pull of a chain.
+  _materialPath: /stuff/idea/material/organic/leather
+  mass: 0.2

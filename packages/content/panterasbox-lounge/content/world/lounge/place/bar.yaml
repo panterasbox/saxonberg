@@ -202,3 +202,5 @@ data:
     # out front for an hour of an evening and parks him out back the rest
     # of the time ("Dave keeps to the back these days").
     - /world/lounge/agent/dave
+    # Stew keeps the restroom on his round (sanitation D27).
+    - /world/lounge/agent/stew

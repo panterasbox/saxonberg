@@ -49,7 +49,7 @@ describe('Location.amenityAnswer (sanitation D14)', () => {
 
   it('a place that says nothing inherits its zone\'s elsewhere', async () => {
     const hall = await StuffApi.singleton<Location>('/town/hall');
-    expect(await hall.amenityAnswer('restroom')).toEqual({ kind: 'elsewhere', words: ELSEWHERE });
+    expect(await hall.amenityAnswer('restroom')).toEqual({ kind: 'elsewhere', words: ELSEWHERE, at: null });
   });
 
   it('⭐ none names the first elsewhere above it as the nearest', async () => {
@@ -78,6 +78,12 @@ describe('Location.amenityAnswer (sanitation D14)', () => {
     expect(() => new Amenities({ shower: 'none' })).toThrow(/not one of restroom/);
     expect(() => new Amenities({ restroom: 'nowhere' })).toThrow(/expected 'none'/);
     expect(() => new Amenities({ restroom: { elsewhere: '' } })).toThrow(/expected 'none'/);
+    // ⭐ An elsewhere may point at its place (sanitation W9) — a path, nothing else.
+    expect(new Amenities({ restroom: { elsewhere: 'Downstairs.', at: '/w/restroom' } }).declarationFor('restroom')).toEqual({
+      elsewhere: 'Downstairs.',
+      at: '/w/restroom',
+    });
+    expect(() => new Amenities({ restroom: { elsewhere: 'Downstairs.', at: 'restroom' } })).toThrow(/expected 'none'/);
     const exit = makeStuff(() => new Exit());
     expect(() => exit.setAmenity('shower')).toThrow(/not one of restroom/);
   });

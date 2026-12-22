@@ -208,9 +208,10 @@ export interface Organization {
   /**
    * Is anybody who holds `positionKey` here on shift right now — a holder
    * on record, or a roster assignee for the seat? The test a seat's
-   * cover reads (`coveredBy`).
+   * cover reads (`coveredBy`). With `besides`, anybody but them: whether
+   * a holder has a colleague on it (a cleaner stands down, sanitation D27).
    */
-  isSeatManned(positionKey: string): boolean;
+  isSeatManned(positionKey: string, besides?: Stuff): boolean;
   /**
    * Everyone with an employment record here, exits included (durable
    * identity paths). The roster read; `holdersOf` is the per-position one.
@@ -978,12 +979,16 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     }
 
     /** See {@link Organization.isSeatManned}. */
-    public isSeatManned(positionKey: string): boolean {
+    public isSeatManned(positionKey: string, besides?: Stuff): boolean {
       const here = this.getOrganizationPath();
       const who = new Set<string>(this.holdersOf(positionKey));
       for (const a of this.getRosterAssignments()) {
         if (a.positionKey === positionKey) who.add(a.assignee);
       }
+      // ⭐ Somebody ELSE on it (sanitation D27): a holder stands down while
+      // another holder of its seat is on shift.
+      const self = besides?.getIdentityPath();
+      if (self) who.delete(self);
       for (const path of who) {
         const holder = StuffApi.findByTemplatePath(path);
         if (holder && MixinApi.isEmployed(holder) && holder.isOnShiftFor(here)) return true;

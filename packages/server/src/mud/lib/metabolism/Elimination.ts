@@ -556,7 +556,9 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       if (where === null) {
         const toilet = this.toiletInReach();
         if (toilet !== null) return this.instantPlan(() => this.excreteAtToilet(toilet, bladder, bowel));
-        if (this.stallInReach()) return { ok: false, reason: 'relief-use-stall', facts: {} };
+        // The stall's word rides the refusal (W9): a hand on an errand goes in by it.
+        const stall = this.stallInReach();
+        if (stall !== null) return { ok: false, reason: 'relief-use-stall', facts: stall === '' ? {} : { stall } };
         return this.noToiletHere();
       }
       if (where === 'here') {
@@ -600,10 +602,16 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const room = MixinApi.isContainable(self) ? self.getContainer() : null;
       const answer = room instanceof Location ? await room.amenityAnswer('restroom') : null;
       switch (answer?.kind) {
+        // ⭐ The way and the place ride the refusal as facts (W9): the row
+        // words what a person reads; a hand on an errand (`fends`) goes by them.
         case 'door':
-          return { ok: false, reason: 'relief-through-door', facts: {} };
+          return { ok: false, reason: 'relief-through-door', facts: { way: answer.exit.getDirection() } };
         case 'elsewhere':
-          return { ok: false, reason: 'relief-elsewhere', facts: { words: answer.words } };
+          return {
+            ok: false,
+            reason: 'relief-elsewhere',
+            facts: answer.at !== null ? { words: answer.words, at: answer.at } : { words: answer.words },
+          };
         case 'none':
           return { ok: false, reason: 'relief-none-here', facts: answer.nearest !== null ? { nearest: answer.nearest } : {} };
         default:
@@ -656,6 +664,27 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const floor = MixinApi.isAdornable(room) ? (room.getFloor() as unknown as Stuff | null) : null;
       if (floor && MixinApi.isSoilable(floor)) return floor;
       return MixinApi.isSoilable(room) ? room : null;
+    }
+
+    /**
+     * ⭐ **An animal goes where it stands** (sanitation D28): what is due, onto
+     * the floor indoors or the ground out — urine as urine, the bowel as
+     * MANURE, the dirt a byre and a field already know (sweep it, and the
+     * dung goes to the field). Nobody's (`by` null): an animal is not
+     * judged by the commons. No line — nobody watches a dog for this.
+     */
+    private goWhereItStands(): void {
+      const ground = this.groundUnder();
+      const bladder = this.bladderL > 1e-9;
+      const bowel = this.bowelKg > 1e-9 || this.bowelWaterL > 1e-9;
+      if (ground) {
+        if (bladder) ground.soil(URINE_DIRT, this.bladderL * URINE_LOAD_PER_L, null, '');
+        if (bowel) {
+          const carrying = this.wasteCarrying();
+          ground.soil(DirtKinds.MANURE, (this.bowelKg + this.bowelWaterL) * FECES_LOAD_PER_KG, null, '', carrying);
+        }
+      }
+      this.emptied(bladder, bowel);
     }
 
     /** `relieve here` (D6): onto the floor or the ground, where it shows and smells. */
@@ -751,13 +780,16 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
     }
 
     /** Does the place hold a stall with a toilet in it — a booth you go in to use (D6)? */
-    private stallInReach(): boolean {
+    /** A stall with a toilet in it, here — its word (`''` when it has none), else `null`. */
+    private stallInReach(): string | null {
       const self = this as unknown as EliminationHost;
       const room = MixinApi.isContainable(self) ? self.getContainer() : null;
-      if (!room || !MixinApi.isContainer(room)) return false;
-      return room
+      if (!room || !MixinApi.isContainer(room)) return null;
+      const stall = room
         .getContents()
-        .some((thing) => thing instanceof Booth && thing.getContents().some((t) => t instanceof Toilet));
+        .find((thing) => thing instanceof Booth && thing.getContents().some((t) => t instanceof Toilet));
+      if (stall === undefined) return null;
+      return (MixinApi.isPerceptible(stall) ? stall.getPrimaryKeyword() : undefined) ?? '';
     }
 
     /**
@@ -901,7 +933,13 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
      */
     protected override onMetabolismReconciled(): void {
       super.onMetabolismReconciled();
-      if (!this.producesWaste() || !this.holdsIt()) return;
+      if (!this.producesWaste()) return;
+      if (!this.holdsIt()) {
+        // ⭐ An animal goes where it stands once it needs to (D28).
+        const band = this.urgeBand();
+        if (band === 'need' || band === 'now') this.goWhereItStands();
+        return;
+      }
       const self = this as unknown as EliminationHost;
       if (this.urgeBand() !== 'now') return;
       if (self.isSleeping()) {

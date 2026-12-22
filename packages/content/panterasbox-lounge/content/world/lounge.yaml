@@ -29,6 +29,8 @@ data:
   # ⭐ Where you go here (sanitation D23, D14): every lounge room, the bar and
   # the office answer the same — the restroom is downstairs, off the lounge
   # room you arrive in. The restroom itself is born with its toilets.
+  # `at` is the place the words point at — where a hand on an errand goes.
   amenities:
     restroom:
       elsewhere: The restroom is downstairs.
+      at: /world/lounge/place/restroom

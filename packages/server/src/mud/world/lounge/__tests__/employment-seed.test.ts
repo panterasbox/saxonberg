@@ -92,7 +92,7 @@ describe("Dave's Bar — Business seed integrity", () => {
     expect(doc.data.operatingLocations).toContain(BAR);
   });
 
-  it('rosters the four staff and Dave (Sloane keeps the midnight-wrap window; Mara is also head bartender; Dave holds the unpaid owner seat)', () => {
+  it('rosters the four staff, Dave and Stew (Sloane keeps the midnight-wrap window; Mara is also head bartender; Dave holds the unpaid owner seat)', () => {
     const doc = loadSeed();
     const assignees = [...new Set(doc.data.rosterSlots.map((s) => s.assignee))].sort();
     expect(assignees).toEqual([
@@ -101,6 +101,7 @@ describe("Dave's Bar — Business seed integrity", () => {
       '/world/lounge/agent/mara',
       '/world/lounge/agent/remy',
       '/world/lounge/agent/sloane',
+      '/world/lounge/agent/stew',
     ]);
     // ⭐ The head-bartender seat — the one that BUYS for the house
     // (`purchases`) and does the inventory — is Mara's on her tending

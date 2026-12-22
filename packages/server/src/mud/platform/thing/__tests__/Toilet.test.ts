@@ -192,6 +192,30 @@ describe('the flush (D9)', () => {
     expect(t.bowlLoad().isEmpty()).toBe(true);
   });
 
+  it('⭐ a billed toilet wears in its VALVE, and a worn valve is a toilet that will not flush (W9, D26)', async () => {
+    const t = toilet();
+    t.setBill({
+      parts: [{ part: 'valve', template: '/stuff/thing/flush-valve', count: 1, role: 'wear', material: '/m/leather' }],
+    });
+    await t.take(use());
+    const valve = t.getParts().find((l) => l.part === 'valve');
+    expect(valve?.condition).toBeLessThan(1);
+    expect(t.getCondition()).toBeCloseTo(valve!.condition, 9);
+    // Worn through use — the valve, not the porcelain…
+    t.wear(0.94);
+    expect(t.isBroken()).toBe(true);
+    expect(await t.take(use())).toBe('kept');
+    // …and a mended valve is a toilet that flushes again (`repair`'s rung).
+    t.mendLine('valve', {
+      ceiling: 1,
+      gradeLoss: 0,
+      slackens: false,
+      record: { at: 0, by: '/p/plumber', byName: 'plumber', band: 'competent', discipline: 'plumbing', kind: 'mended', result: 'sound' },
+    });
+    expect(t.isBroken()).toBe(false);
+    expect(await t.take(use())).toBe('flushed');
+  });
+
   it('a bowl with no room left takes nothing more: full', async () => {
     const t = toilet();
     sink.state = 'off';

@@ -4,7 +4,8 @@
 # its cistern fills from (`waterSource:`); the row names neither, so one row
 # serves every house, café and restroom. `relieve` at it flushes when it is
 # sound, has water and has a drain; otherwise the bowl keeps it, and smells.
-# It wears a little every flush, and a plumber repairs it.
+# It wears a little every flush — in its valve, the leather flap the cistern
+# lifts (the bill's wear part) — and a plumber repairs it.
 #
 # A fixture by encumbrance, like the pantry chest (the anvil rule).
 class: /platform/thing/Toilet
@@ -15,3 +16,8 @@ data:
     A plain porcelain toilet with a wooden seat and a cistern mounted high on the wall, its chain hanging within easy reach.
   mass: 70
   interiorCapacity: 3
+  # ⭐ What wears is the valve (sanitation W9): mending it is a few ounces of
+  # leather and a mending kit, never the porcelain.
+  bill:
+    parts:
+      - { part: valve, template: /stuff/thing/flush-valve, count: 1, role: wear, material: /stuff/idea/material/organic/leather }

@@ -79,7 +79,7 @@ class Holder extends Creature {
   }
 }
 
-function body<C extends Creature>(make: () => C = () => new Creature() as C): C {
+function body<C extends Creature>(make: () => C = () => new Holder() as unknown as C): C {
   const c = makeStuff(make);
   c.setSpecies(kind());
   c.setMass(Quantity.of(70, "kg"));
@@ -359,13 +359,20 @@ describe("relieve (sanitation W2)", () => {
       expect(self.filter((l) => l === "You can't hold it any longer.").length).toBe(said);
     });
 
-    it("an animal that does not hold it never meets the limit", () => {
-      const c = body();
-      standOn(c);
+    it("an animal that does not hold it never meets the limit: it goes where it stands (W9, D28)", () => {
+      const c = body(() => new Creature());
+      const floor = standOn(c);
       c.setBladderL(0.48);
+      c.setBowelKg(0.3);
       c.setUrgentDwellS(18 * 3600);
       advance(c, 1200);
       expect(self).not.toContain("You can't hold it any longer.");
+      expect(c.getBladderL()).toBeLessThan(0.05);
+      expect(c.getBowelKg()).toBeLessThan(0.05);
+      // On the floor, as urine and manure, nobody's.
+      expect(floor.soilLoad("/platform/dirt/urine", "")).toBeGreaterThan(0);
+      expect(floor.soilLoad("/platform/dirt/manure", "")).toBeGreaterThan(0);
+      expect(floor.hasLeftBy()).toBe(false);
     });
   });
 
