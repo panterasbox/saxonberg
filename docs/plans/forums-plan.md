@@ -882,6 +882,25 @@ Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near
 - **Commit:** `feat(forums): press and bills write rich; the help embed`.
 
 ### W10 — docs, the drive, the walk
+> **Docs done:** forums.md (rich posts, the Entry fields, the verbs, the commons, drafts, read marks, follow, the
+> `channel` scope, Post and Chat mode, known gaps), chat.md (mentions/references, Chat mode, the deferred list),
+> wiki.md (§ Two more entries — stamp/renderStamped, references, mentions, `{{kind:target}}` embeds and the four
+> components; the policy table), message-rendering.md, social-graph.md (§ The inbox, the toast's return),
+> moderation.md (`forum remove` on the record, *removed a post*, one reach question), record-layer.md, subscription.md
+> (`InboxSource`, the `channel` scope), document-store.md (`notice`/`draft` kept kinds), client-shell.md (§ Chat and
+> Post), cockpit.md (the six modes), votes.md (the poll embed, `VoteApi.embed`), floor.md (provision lines,
+> `BillVersion.marked`), press.md (releases rich, per-reader rows). C6 → api-normalization-slate § 8.14. Slates:
+> forums-full §§ 1, 2, 4 and chat-slate's mentions/inbox/edit/pins marked built, with the open items (offline fan-out →
+> person handle; provisional screen words; no press editor; DM read marks). No new subsystem doc. No base-library
+> chat/forums wiki page exists to update.
+> **The drive, mapped:** `forums-markup.wire.test.ts` → `packages/wire/tests/forums.wire.test.ts` (clean — every actor,
+> board, bill and poll is this run's; staged seats are purged; `/forum`'s readers put back). Its header maps steps 1–24
+> (+1a–1c, 24a) to tests; added: drive 2's `say hi *there* you`, drive 8 (a reply's bare `[[Votes Act]]` + `@Ava` + a
+> web address), 24a (`wiki avatar` renders — `wiki-starter` joined the packs), and **23, the restart** (`restartWorld`,
+> owned test world only). No soak drive (requirements § Soak drive: none).
+> **The walk:** `e2e/tests/forums-walk.spec.ts` written and typechecked, **not run** (coordinator).
+> ⚠ Finding: the client stores the inbox counts (`store.inbox`, from `InboxSource`) but **no component renders them** —
+> there is no inbox badge on screen; the per-channel `@n` mention badge and the toast are what a player sees.
 - Subsystem docs: forums.md, chat.md, wiki.md (§ the render pipeline, § the tag policy), message-rendering.md,
   social-graph.md (the inbox, the toast's return), moderation.md, record-layer.md (`amend`), subscription.md (the
   source row), document-store.md (the home transport), client-shell.md, cockpit.md. The C6 list into
@@ -1061,3 +1080,5 @@ W1 and can be ordered by which gaps are answered first.
 ## Drive record
 
 *(appended at build time)*
+
+- W10 (2026-12-22): the steps W10 added, on an owned world — drive 2's mid-line italic ✓, drive 8 ✓, **drive 23 the restart ✓** (345 s; the world stopped in 14.3 s, 154 hosts captured, 0 failed), 24a ✓ (on a second boot, after its first check was fixed — the page's prose says *does not exist*, and `said()` is flattened). The file's other 49 steps last ran green in W9b (611 s); the whole file runs again at code-complete.
