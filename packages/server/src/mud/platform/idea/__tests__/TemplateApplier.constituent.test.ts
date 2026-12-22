@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { Idea } from '../../../lib/stuff/Idea';
 import TemplateApplier from '../TemplateApplier';
 import { StuffApi } from '../../../api/stuff';
+import { PackApi } from '../../../api/pack';
 import { Template } from '../../../lib/stuff/Template';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import type { FieldMeta } from '../../../lib/mixin';
@@ -96,6 +97,16 @@ describe('⭐ a stale reference on restore (stale-reference boot)', () => {
     expect(said).toHaveLength(1);
     expect(said[0]).toContain("'_parts'");
     expect(said[0]).toContain("'/m/gone'");
+  });
+
+  it('⚠ a cited row under a pack this world did not install THROWS — a deploy missing a pack, not a stale record', async () => {
+    vi.spyOn(StuffApi, 'ensureConstituent').mockImplementation(async (p) => p !== '/trade/x/m/gone');
+    vi.spyOn(PackApi, 'uninstalledPackOf').mockImplementation((p) => (p.startsWith('/trade/x/') ? 'trade-x' : null));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const h = makeStuff(() => new Holder());
+    await expect(
+      applier().apply(h, { _parts: ['/m/wool', '/trade/x/m/gone'] }, { mode: 'restore' }),
+    ).rejects.toThrow(/pack 'trade-x'.*did not install it/);
   });
 
   it('mint keeps the degraded holder — the field is set', async () => {

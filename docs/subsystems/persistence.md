@@ -997,6 +997,17 @@ path, and the rest of the record restores
   thing (and what it held) is skipped. Any other failure throws as before;
   the row is read only on a failure.
 
+⚠ **A pack left out of the world is not a stale reference.** Before
+either skip, the restore asks `PackApi.uninstalledPackOf(path)` — the
+shipped pack whose root holds the path (longest prefix), when this
+world's `SAXONBERG_PACKS` did not install it. If there is one, the
+restore THROWS naming the pack: a deploy that left a pack out fails
+loudly, rather than setting aside — and so purging at the next save —
+every player's goods from that pack. A path under an installed root, or
+under no pack's root (`/stuff`), is skipped as above. (A commons row a
+left-out pack ships outside its own root is not covered: the root is
+what is asked.)
+
 The set-aside thing is **dropped**: the host's next capture writes the
 record without it. Still open on the slate: author diagnostics for the
 skip, the rest of the census (marshalled runtime fields, class paths,

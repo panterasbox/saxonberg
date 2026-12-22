@@ -77,6 +77,7 @@
 
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
+import { PackApi } from '../../api/pack';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Marshaller } from '../../lib/persistence/Marshaller';
@@ -199,7 +200,19 @@ export default class TemplateApplier extends Idea {
         // Set, its setter's synchronous read would meet the missing row
         // and throw — and at boot nothing above it catches. Mint and
         // go-live keep the degraded holder (`lint:census` refuses the row).
+        // ⚠ Not when the row's pack was left out of this world
+        // (`SAXONBERG_PACKS`): that is a deploy missing a pack, not a stale
+        // record, and the restore throws naming it rather than dropping it.
         if (gone !== null && mode === 'restore') {
+          const absent = PackApi.uninstalledPackOf(gone);
+          if (absent !== null) {
+            throw new Error(
+              `TemplateApplier: restore of '${field}' on ` +
+                `${host.getIdentityPath() ?? host.stuffId} cites '${gone}', which pack ` +
+                `'${absent}' ships — and this world did not install it (SAXONBERG_PACKS). ` +
+                `Not a stale reference: install the pack.`,
+            );
+          }
           console.warn(
             `TemplateApplier: restore skipped '${field}' on ` +
               `${host.getIdentityPath() ?? host.stuffId} — it cites '${gone}', ` +

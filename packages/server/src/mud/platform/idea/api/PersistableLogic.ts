@@ -11,6 +11,7 @@ import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { SpeciesApi } from "../../../api/species";
 import { StuffApi } from "../../../api/stuff";
+import { PackApi } from "../../../api/pack";
 import { ContainmentApi } from "../../../api/containment";
 import type { Adornment } from "../../../lib/boundary/Adornment";
 import { ParcelApi } from "../../../api/parcel";
@@ -1198,12 +1199,25 @@ async function cloneHost(scope: string, key?: string, zoneFrom?: string): Promis
  * (and whatever it held) is set aside with one line naming it, and the rest
  * of the record restores. Any other failure is thrown as before. The row is
  * read only on a failure, so a restore that succeeds pays nothing.
+ *
+ * ⚠ A row missing because its PACK was left out of this world
+ * (`SAXONBERG_PACKS`) is not stale: setting it aside would purge every
+ * player's goods from that pack at their next save. That restore throws,
+ * naming the pack, so the deploy fails loudly instead.
  */
 async function setAsideIfStale<T>(path: string, what: string, mint: () => Promise<T>): Promise<T | null> {
   try {
     return await mint();
   } catch (err) {
     if (await Template.findByPath(path)) throw err;
+    const absent = PackApi.uninstalledPackOf(path);
+    if (absent !== null) {
+      throw new Error(
+        `PersistableLogic: restore of ${what} needs '${path}', which pack '${absent}' ships — ` +
+          `and this world did not install it (SAXONBERG_PACKS). Not a stale reference: install the pack.`,
+        { cause: err },
+      );
+    }
     console.warn(
       `PersistableLogic: restore skipped ${what} — no row at '${path}' ` +
         `(a stale reference; the rest restores)`,
