@@ -795,6 +795,44 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   invent chemistry paper does not state. Caller audit: no `has<Capability>` site added; the one reader is
   `paperInReach`'s `hasTag`. ⚠ Put to the owner at the MR beside D35. The chamber pot and cup are `Receptacle` rows
   (an open bulk holder by class) — `interiorBulk: true` on two more `CraftVessel` rows rose `lint:row-repeats`.
+- **D48 — The toilet's lines (build W3).** A flush says *You use the toilet, and flush.* + the urine clause when the
+  bladder went + *There's no paper.* when the bowel went without, then *That's better.* on its own line (the lounge and
+  café transcripts). A toilet that won't flush says *The toilet won't flush.* ALONE — the transcript lists it so, and the
+  body did go (the bowl keeps it); the room sees *X uses the toilet.* and, only on a flush, *The toilet flushes.*
+  ⚠ For the owner: whether *That's better.* also follows *won't flush* and *no paper* (the transcript shows those two
+  cases as one line each).
+- **D49 — `Toilet` is a `Thing`, not a `Good` (build W3).** `SoilableMixin(DurableMixin(SuppliedMixin(BulkableMixin(
+  Thing))))`, `fixedInPlace` — a tap's reason: plumbed in, nobody's chattel. `FixtureMixin` (self-seating) is not
+  wanted; rows place it by `props:`. The bowl is its bulk interior (3 L on the row): what it could not flush stands in
+  it as `urine` or `waste`, with the parts and the carried pathogens on the payload (`BulkPayload.waste`), so an
+  unflushed bowl smells by its material and the next good flush takes it whole. `flushL` (9) is the row's cistern.
+  W6's *dirt with a name on it* for an unflushed bowl is still W6's to add on top.
+- **D50 — `full` is an outcome (build W3).** Whether a bowl that is full could flush is async, so the plan does not
+  refuse: `Toilet.take` answers `flushed · kept · full`, and on `full` nothing went (stocks, paper and hands untouched)
+  and the controller words *The toilet is full.* with no room line.
+- **D51 — The sewer's load is runtime (build W3; P6, the owner's *nothing persisted per use*).** `Conduit.takeWaste`
+  adds `(solids kg + urine L × 0.1) × 3600` load-seconds to a stock in transit that releases first-order over
+  3600 game-seconds, read by `dischargeLoad()` beside the row's constant (a ¼-kg flush lifts the outfall's 0.6/s by
+  ~¼ at peak). Three in-memory fields, never filed on the water ledger: a restart or an unload loses at most a few
+  hours of sewage in transit. Module constants in the water pack, not settings (no dial a player or an operator needs).
+  `receivedCarrying()` reads the pathogens in transit for the drive; reaching drawn water stays the deferred seam.
+- **D52 — `SuppliedMixin` (build W3).** The whole premises → supply → pipe → head → share resolution moved, plus
+  `drawSupplyL`, `supplyAvailableL`, `pipeRunFor` and an `onSupplySettled` hook (a tap brings its hoses current).
+  `WaterFixture` keeps its valve (`supplyStateNow` override), hardness, chemistry, bulk overrides and verbs.
+  `resolvePremisesPath` asks the end of the containment walk's `Location.premisesPath()`. `lint:silent-catch` fell 2
+  (962 → 960, re-pinned).
+- **D53 — Who drains where (build W3).** Every Terminus claim on the city intake cites the Wharfside outfall as its
+  `wasteSink` (fourteen districts, Seznick House and the bathhouse by inheritance); ⚠ Hinkley Hills' district claim
+  does too — the outfall's own extent is the realm root, and the alternative (a cesspit per lot) is the frontier's. The
+  realm root does not (it would sewer Hearts Delight and Rejection). A Midden sink serves the parcel it stands on.
+- **D54 — `wash` with soap is not W3's (build W3).** The plan's command layer gives bare `wash` a cleanser default
+  (soap in reach) and the *, with soap* suffix, but no wave owns it; it lands with the soap dishes (W8). ⚠ Product
+  note for the owner: the shipped hand-wash line is *You step to the washbasin to wash your hands.* (begin) and *You
+  scrub your hands clean under the water.* (done); the transcript's *You wash your hands at the basin, with soap.* is
+  neither, so "adds *, with soap* to the shipped line" needs the owner's word on which line.
+- **D55 — `Basin`'s film (build W3).** A wash at a `Basin` (its `drawWaterFor`) leaves 0.003 of `grease` with no name
+  on it — thirty-odd washes mark it. The generic washbasin and the bar's glass-wash basin are `Basin` rows; the
+  testbed basin, taps, standpipes and the tub stay `WaterFixture`.
 
 ## ⭐⭐ Host placement
 
@@ -889,8 +927,16 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   named vessel not there (*You don't see any 'cup' here.*). ⚠ W3+: the census drives are red for reasons recorded in
   the drive record below — none reads the urge or the limit except mind step 11; a W0-era cold body starves in a long
   logged-in jump (one-clock's medic falls unconscious), which W10's drive must stage around.
-- **W3 — the water closet.** N3-N6, D9-D11; `wasteSink` end to end; `Location.premisesPath()`; the toilet and basin
+- ✅ **W3 — the water closet.** N3-N6, D9-D11; `wasteSink` end to end; `Location.premisesPath()`; the toilet and basin
   rows; the archetype test rewritten; the three *nevers* reworded; the Terminus claims.
+  **Done** — D48–D55. `WasteSinkMixin` + `WasteLoad` (Conduit, Midden; the reclaimer is W8's), `ParcelApi.wasteOf`
+  over the claim key, `SuppliedMixin` out of `WaterFixture`, `Toilet` (a bowl that keeps what it cannot flush) and
+  `Basin`, `relieve` at a toilet with the approved lines; every city district and Hinkley Hills drain to the outfall.
+  Surprise: a toilet's FULL bowl can only be known at the act (the flush is async), so `full` is an outcome, not a plan
+  refusal (D50). ⚠ W8: soap-in-reach for bare `wash` and its *, with soap* are unassigned in the plan — they belong with
+  the soap dishes (D54). W2's *hands don't show on `look me`* did not reproduce: after `relieve` at a toilet with no
+  paper, `look me` reads *Your hands are soiled, fouled.* (the world below); a bare `wash` without soap leaves a feces
+  film (*not clean yet*), which is drive step 9's soap, W8's.
 - **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
 - **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
   shop and public convenience.
@@ -1119,3 +1165,12 @@ judged against master's merge point (no second world was booted), so none is cal
 - `sleep.dirty`, `organism-sleep.dirty`, `cast-in-winter.dirty` — every step skipped: their `beforeAll` sets
   `moderation.automod.newAccount.burst` and is refused `set-by-law` in this world. Harness, not W2; not run.
 
+**W3 world (2026-12-21, reset DB, `WIRE_PORT=2019`, boot 110–124 s, three boots; a temporary probe file, deleted):** the
+founder cloned a toilet and a washbasin into the Terminus Registry office (the city-intake + outfall claim). Fresh
+`relieve` → *You don't need to go.*; staged bladder 0.4 L + bowel 0.25 kg → *You use the toilet, and flush. Your urine is
+pale. There's no paper.* / *That's better.* (the room's pipe stood up, the main drew, the outfall took it); `look me`
+→ *Your hands are soiled, fouled.*; `wash` → *You step to … to wash your hands.* … *You wash your hands, but they are
+not clean yet.*; a second staged bladder → *You use the toilet, and flush. Your urine is pale.* / *That's better.*
+⚠ Unread: the second session's peer lines (the office was pitch dark at that hour; the probe's listen saw nothing) —
+W10's drive reads them in a lit room. ⚠ A Seznick House bathroom cannot be a `startLocation` (a room joins a unit
+copy, never the row). World stopped by the harness; nothing left on 2019.
