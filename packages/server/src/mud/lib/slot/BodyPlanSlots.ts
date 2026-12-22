@@ -37,6 +37,7 @@ import type { Slotted, SlotSpec } from './Slotted';
  */
 export type BodyPlanSlots = Slotted;
 
+// mixin-order: outside SlottedMixin -- getSlotNames, getSlotSpec: this layer's answer stands over the inner one's
 export function BodyPlanSlotsMixin<TBase extends MixinConstructor>(
   Base: TBase
 ) {

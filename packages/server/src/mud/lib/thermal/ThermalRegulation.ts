@@ -286,6 +286,11 @@ function assertFiniteNonNeg(value: number, what: string): void {
   }
 }
 
+// mixin-order: outside AttendedMixin -- comeIntoView: this layer's answer stands over the inner one's
+// mixin-order: outside ThermalMixin -- restamp: this layer's answer stands over the inner one's
+// mixin-order: outside RespirationMixin -- firstAidFor, giveFirstAid: this layer wraps the inner one through super; findAffliction: this layer's answer stands over the inner one's
+// mixin-order: outside MetabolicMixin -- firstAidFor, giveFirstAid: this layer wraps the inner one through super; findAffliction, reserveCurrent: this layer's answer stands over the inner one's
+// mixin-order: outside VitalsMixin -- firstAidFor, giveFirstAid: this layer wraps the inner one through super; getVitalSign: this layer's answer stands over the inner one's
 export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & Vitals>>(
   Base: TBase,
 ) {

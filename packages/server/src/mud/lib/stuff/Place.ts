@@ -184,6 +184,11 @@ export interface FloorDefaults {
 //
 // A location is *a place you can see, name and point at*; being a place
 // you can walk BETWEEN is the next rung out.
+//
+// mixin-order: diverges -- AdornableMixin composes SlottedMixin inside itself,
+// so a place's adornment slots cannot sit inside its contents (Container
+// outside Slotted) while Adornable stays outside Container (captureSlice);
+// every room keeps the order it was captured in.
 const PlaceBase = AddressableMixin(
   AmbientLitMixin(
     AtmosphericMixin(

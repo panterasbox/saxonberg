@@ -77,6 +77,7 @@ const SETTING_WORDS: Readonly<Record<string, number>> = {
 /** How many worked settings a gate's record keeps. */
 const WORK_LOG_DEPTH = 24;
 
+// mixin-order: outside SealableMixin -- openPlanFor, setOpen: this layer wraps the inner one through super; close, open: this layer's answer stands over the inner one's
 export function ThrottleableMixin<TBase extends NestingConstructor<Stuff & Sealable>>(Base: TBase) {
   return class ThrottleableMixin extends Base implements Throttleable {
     static _mixinName = 'ThrottleableMixin';

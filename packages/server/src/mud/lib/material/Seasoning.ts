@@ -120,6 +120,8 @@ function seasoningAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${both}` : both;
 }
 
+// mixin-order: outside MoistureMixin -- dryingCrackRisk, dryingRatePerHour, waterPhrase: this layer's answer stands over the inner one's
+// mixin-order: outside StackableMixin -- takeFromAbsorbed: this layer's answer stands over the inner one's
 export function SeasoningMixin<TBase extends MixinConstructor<Stuff & Moist>>(Base: TBase) {
   return class SeasoningMixin extends Base implements Seasoning {
     static _mixinName: string = 'SeasoningMixin';

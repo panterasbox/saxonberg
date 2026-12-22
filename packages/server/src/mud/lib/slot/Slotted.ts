@@ -284,6 +284,7 @@ function validateSlotSpecs(specs: SlotSpec[]): void {
 }
 
 
+// mixin-order: outside ContainableMixin, SlottableMixin -- cleanupOnDestruct: the framework walks this layer first
 export function SlottedMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase
 ) {

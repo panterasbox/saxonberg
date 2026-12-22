@@ -156,6 +156,7 @@ function settingMs(key: string, fallback: number): number {
   }
 }
 
+// mixin-order: outside BroadcastMixin -- advanceStreamAgenda, goLive, goOffline, show, startStream: this layer wraps the inner one through super
 export function BroadcastRecordMixin<
   TBase extends NestingConstructor<Stuff & AetherHosted & BroadcastHost>,
 >(Base: TBase) {

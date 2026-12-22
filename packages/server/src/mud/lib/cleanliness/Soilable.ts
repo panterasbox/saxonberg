@@ -329,6 +329,9 @@ export interface Soilable {
   heat: HeatStamp | null;
 }
 
+// mixin-order: outside ThermalMixin -- rebaseClocks: the wash clocks rebase over the thermal log
+// mixin-order: outside VitalsMixin -- rebaseClocks: this layer's answer stands over the inner one's
+// mixin-order: outside DurableMixin -- brushDown, brushRefusal: this layer wraps the inner one through super
 export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
   Base: TBase,
 ) {

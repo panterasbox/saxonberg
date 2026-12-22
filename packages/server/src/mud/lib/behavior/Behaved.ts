@@ -193,6 +193,7 @@ export interface Behaved {
   preemptFor(reason: AbortReason): boolean;
 }
 
+// mixin-order: outside BondedMixin -- canEvict, onCreate: this layer wraps the inner one through super
 export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase
 ) {

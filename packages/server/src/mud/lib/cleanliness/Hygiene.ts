@@ -99,6 +99,8 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+// mixin-order: outside WashableMixin -- washPlanFor: this layer wraps the inner one through super
+// mixin-order: outside AttiredMixin -- immerse: this layer wraps the inner one through super
 export function HygieneMixin<
   TBase extends NestingConstructor<Stuff & Slotted & Attired & Washable>,
 >(Base: TBase) {

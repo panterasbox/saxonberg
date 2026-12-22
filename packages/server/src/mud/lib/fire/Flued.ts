@@ -80,6 +80,7 @@ function flueAugmenter(text: string, host: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+// mixin-order: outside BurnerMixin -- consumeFuel: this layer wraps the inner one through super
 export function FluedMixin<TBase extends NestingConstructor<Stuff & Burner>>(
   Base: TBase,
 ) {

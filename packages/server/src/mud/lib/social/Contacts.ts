@@ -172,6 +172,8 @@ const KeepsContactCallers = SecurityPolicies.AnyOf(
   }, 'ActingSelf'),
 );
 
+// mixin-order: outside PartyMemberMixin -- groupRefOf, relatedBy, relationsFor: this layer wraps the inner one through super
+// mixin-order: outside AetherHostMixin -- relatedBy, relationsFor: this layer wraps the inner one through super
 export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
   class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';

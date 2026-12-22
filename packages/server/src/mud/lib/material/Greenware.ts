@@ -160,6 +160,7 @@ const greenAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   return text && text.length > 0 ? `${text}\n\n${all}` : all;
 };
 
+// mixin-order: outside MoistureMixin -- dryingCrackRisk: this layer's answer stands over the inner one's
 export function GreenwareMixin<TBase extends MixinConstructor<Stuff & Wet & Moist>>(Base: TBase) {
   // ⭐ A green piece is CARVED (`CarvableMixin`) — trim, turn a foot, cut a
   // design — and takes an IMPRESSION (`ImpressibleMixin`) — a maker's mark —

@@ -181,6 +181,7 @@ export interface Citizen {
   refreshModerates(): Promise<void>;
 }
 
+// mixin-order: outside EquanimityMixin -- onMoved: this layer's answer stands over the inner one's
 export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
   // Declared-then-returned (the Posed shape) so `releaseHeldLine` may carry its
   // gate — a class EXPRESSION cannot carry a method decorator.

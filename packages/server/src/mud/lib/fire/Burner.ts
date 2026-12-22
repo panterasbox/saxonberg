@@ -473,6 +473,8 @@ const DRAUGHT_WORDS: Readonly<Record<string, number>> = {
 /** ⭐ The one reason `cover` refuses — `CoverController` words it. */
 export type BankRefusal = ActRefusal<'not-lit'>;
 
+// mixin-order: outside LightSourceMixin -- getEmittedFlux: this layer wraps the inner one through super
+// mixin-order: outside ThermalMixin -- getTemperature: this layer's answer stands over the inner one's
 export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
   Base: TBase,
 ) {

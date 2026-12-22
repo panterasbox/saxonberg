@@ -115,6 +115,7 @@ const ByInvitingParty = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate("/platform/idea/api/party"),
 );
 
+// mixin-order: outside AetherHostMixin -- relatedBy, relationsFor: this layer wraps the inner one through super
 export function PartyMemberMixin<TBase extends MixinConstructor>(Base: TBase) {
   class PartyMemberMixin extends RelatingMixin(Base) implements PartyMember {
     static _mixinName = "PartyMemberMixin";

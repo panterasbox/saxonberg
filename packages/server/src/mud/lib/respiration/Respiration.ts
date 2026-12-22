@@ -386,6 +386,8 @@ export interface Respiration {
   getLungAirL(): number;
 }
 
+// mixin-order: outside MetabolicMixin -- firstAidFor, giveFirstAid: this layer wraps the inner one through super; findAffliction: this layer's answer stands over the inner one's
+// mixin-order: outside VitalsMixin -- firstAidFor, giveFirstAid: this layer wraps the inner one through super
 export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals>>(Base: TBase) {
   // A class DECLARATION, not an expression: legacy decorators are only
   // valid on declarations, and `stageAnoxia` carries a security gate (the

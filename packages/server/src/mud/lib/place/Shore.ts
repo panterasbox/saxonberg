@@ -147,6 +147,7 @@ const DRAW_VERBS = [
   'platform/cmd/movement/swim.yaml',
 ];
 
+// mixin-order: outside PersistableMixin -- onCreate: this layer's answer stands over the inner one's
 export function ShoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   // ⭐ Composes the water-draw protocol (controller-liquidity W8): every
   // waterside place is a source to draw from — and answers the way in

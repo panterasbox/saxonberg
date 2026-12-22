@@ -93,6 +93,7 @@ export interface Coolbox {
  */
 const DEFAULT_INSULATION_R = 4.0;
 
+// mixin-order: outside ThermalMixin -- getContentsTemperature: this layer's answer stands over the inner one's
 export function CoolboxMixin<
   TBase extends MixinConstructor<Stuff & Container & Thermal & Sealable>,
 >(Base: TBase) {

@@ -254,6 +254,15 @@ export interface Persistable {
   getCastLine(): string | null;
 }
 
+// mixin-order: outside HasInteractiveMixin -- canEvict: this layer wraps the inner one through super
+// mixin-order: outside EquanimityMixin, VoyagingMixin -- onRestored: this layer wraps the inner one through super
+// mixin-order: outside BehavedMixin, BondedMixin -- canEvict, onCreate: this layer wraps the inner one through super
+// mixin-order: outside ContainerMixin, WarrenMemberMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one through super
+// mixin-order: outside SingletonMixin -- getDurableHandle: this layer wraps the inner one through super
+// mixin-order: outside SlottedMixin -- cleanupOnDestruct: the framework walks this layer first
+// mixin-order: outside StagedMixin -- applyCast, applyProps: this layer's answer stands over the inner one's
+// mixin-order: outside ImprovableMixin -- _reverting: this layer's answer stands over the inner one's
+// mixin-order: outside WorkingMixin -- onCreate: this layer wraps the inner one through super
 export function PersistableMixin<
   TBase extends MixinConstructor<Stuff & Partial<Staged>>,
 >(Base: TBase) {
