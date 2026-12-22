@@ -38,7 +38,9 @@ export interface Ledgered {
   takeLedger(data: Record<string, unknown>): void;
 }
 
-export default class WaterLedger extends RegistrarMixin(SingletonMixin(Idea)) {
+export default class WaterLedger extends SingletonMixin(
+  RegistrarMixin(Idea),
+) {
   static fieldMeta: FieldMeta = {};
 
   /** The ledger's row. */

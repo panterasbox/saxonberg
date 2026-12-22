@@ -33,8 +33,20 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import SeaPatchExit from '../idea/exits/SeaPatchExit';
 
-export const SeaPatchBase = MovingPlaceMixin(
-  HaulOutMixin(WaterPlaceMixin(SwimmableMixin(ShoreMixin(MovingMixin(PositionedMixin(WarrenMemberMixin(Location))))))),
+export const SeaPatchBase = WaterPlaceMixin(
+  WarrenMemberMixin(
+    SwimmableMixin(
+      ShoreMixin(
+        MovingPlaceMixin(
+          MovingMixin(
+            PositionedMixin(
+              HaulOutMixin(Location),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
 );
 
 export default class SeaPatch extends SeaPatchBase {

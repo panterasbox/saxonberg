@@ -319,7 +319,7 @@ export interface WatercourseDescriptor {
  * along unused (the mixin's opt-out posture). `getAllFieldMeta` merges the
  * mixin's `name` meta with the block below property-by-property.
  */
-export default class Watercourse extends LineFrameMixin(NamedMixin(Idea)) {
+export default class Watercourse extends NamedMixin(LineFrameMixin(Idea)) {
   /**
    * ⭐ Shared vocabulary: a watercourse row is **authored topology** —
    * key, basin, the source-first node list, the branch point, and the

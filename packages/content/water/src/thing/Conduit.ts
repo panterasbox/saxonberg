@@ -128,8 +128,14 @@ export interface ConduitReading {
 // ⭐ Singleton since the water-supply build: a premises cites a main by its
 // row path and a tap LOADS it on use (`StuffApi.singleton`); the room that
 // props it later adopts the same instance rather than minting a second.
-const ConduitBase = PumpSourceMixin(
-  StagedMixin(ContainerMixin(SwitchableMixin(SingletonMixin(Thing)))),
+const ConduitBase = SwitchableMixin(
+  StagedMixin(
+    SingletonMixin(
+      PumpSourceMixin(
+        ContainerMixin(Thing),
+      ),
+    ),
+  ),
 );
 
 export default class Conduit
