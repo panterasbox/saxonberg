@@ -82,6 +82,7 @@ export default class Entry extends Document {
     body: { persistent: true },
     source: { persistent: true },
     thread: { persistent: true },
+    short: { persistent: true },
     editedAt: { persistent: true },
     promotedTo: { persistent: true },
     state: { persistent: true },
@@ -139,6 +140,14 @@ export default class Entry extends Document {
   /** The thread root's `_id` — its own on a root. Set at the write. */
   thread = '';
 
+  /**
+   * ⭐ What the entry is called in a command (forums, after W5: *"Short from
+   * the random end"*): the shortest END of its id, 4 characters at least,
+   * that no other entry had when it was written. Set at the write, never
+   * changed — `#6b29` names this entry for good.
+   */
+  short = '';
+
   /** Last-edit timestamp, or null. */
   editedAt: Date | null = null;
 
@@ -172,6 +181,11 @@ export default class Entry extends Document {
 
   /** The reactions saved on it, each the full emote (ruling G3). */
   reactions: EntryReaction[] = [];
+
+  /** Its short id as commands print and take it (`6b29`). */
+  getShort(): string {
+    return this.short;
+  }
 
   /** The path of the subject this entry is posted on. */
   getSubject(): string {

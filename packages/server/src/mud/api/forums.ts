@@ -171,21 +171,15 @@ export class ForumsApi {
   }
 
   /**
-   * ⭐ The entry a word names for the acting person (forums, after W4): its
-   * full id, or a unique prefix of 4 or more characters (`6b29`, `#6b29…`),
-   * among the entries they may read — or `forum-no-such-entry`, or
+   * ⭐ The entry a word names for the acting person (forums, after W5): its
+   * short id (`6b29`, `#6b29…` — the end of its id, stored at the write), its
+   * full id, or the start of one short id, among the entries they may read — or `forum-no-such-entry`, or
    * `entry-ambiguous` asking which. Gated to the forum's controllers, `react`
    * and the wiki's reference resolver.
    */
   @CallSecurity(EntryWordCallers)
   static async findEntry(asTyped: string): Promise<EntryFound> {
     return logic().findEntry(asTyped);
-  }
-
-  /** An entry id as it prints: its shortest unique prefix, 4 characters at least (`6b29`). Gated as {@link findEntry}. */
-  @CallSecurity(EntryWordCallers)
-  static async shortId(id: string): Promise<string> {
-    return logic().shortId(id);
   }
 
   static async getEntry(id: string): Promise<Entry | null> {

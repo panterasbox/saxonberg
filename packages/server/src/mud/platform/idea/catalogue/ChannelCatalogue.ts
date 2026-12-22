@@ -725,7 +725,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     if (found instanceof Refusal) return refusedBy(found);
     const channel = found.channel;
     // A group DM has no path, and so no pins (D19).
-    if (channel === null) return { ok: false, reason: 'subject-no-pen', facts: { path: found.channelId } };
+    if (channel === null) return { ok: false, reason: 'chat-no-pins-here', facts: {} };
     if (!(await this.mayCallWhole(actor, channel))) {
       return { ok: false, reason: 'subject-no-pen', facts: { path: channel.getPath() } };
     }

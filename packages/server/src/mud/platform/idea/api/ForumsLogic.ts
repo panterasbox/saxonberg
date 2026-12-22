@@ -200,8 +200,10 @@ export class ForumsLogic extends ApiLogic {
     entry.source = body;
     entry.up = isArgument ? 0 : 1; // auto-upvote own (popularity only).
     await entry.save();
-    // A root is its own thread — known only once the row has its id.
+    // A root is its own thread, and its short id the end of its own — both
+    // known only once the row has its id.
     entry.thread = entry._id!;
+    entry.short = await shortFor(entry._id!);
     await entry.save();
     if (!isArgument) await seedAuthorVote(entry._id!, author);
     await recordEvent({
@@ -251,6 +253,8 @@ export class ForumsLogic extends ApiLogic {
     entry.thread = threadOf(parent);
     entry.up = 1; // auto-upvote own.
     await entry.save();
+    entry.short = await shortFor(entry._id!);
+    await entry.save();
     await seedAuthorVote(entry._id!, author);
     await recordEvent({
       kind: 'reply-created',
@@ -299,6 +303,8 @@ export class ForumsLogic extends ApiLogic {
     entry.thread = threadOf(parent);
     // No vote seeding — argument entries are reputation-blind (up/down are
     // never read under the argument organizer).
+    await entry.save();
+    entry.short = await shortFor(entry._id!);
     await entry.save();
     await recordEvent({
       kind: 'argument-attached',
@@ -715,34 +721,19 @@ export class ForumsLogic extends ApiLogic {
       const entry = await Entry.findById<Entry>(typed);
       return entry !== null && (await readable(entry)) ? { ok: true, entry } : none;
     }
-    // ⭐ A prefix is a RANGE of the `_id` index (forums, after W4): the ids
-    // from `<prefix>000…`, in order, while they still start with it — no
-    // new index, and at most ENTRY_PREFIX_SCAN rows read.
+    // ⭐ A short id names the one entry written with it (forums, after W5);
+    // otherwise the typed word is the start of some short ids — the readable
+    // ones it starts are the entries it may name. Both reads ride the
+    // `short` index.
+    const exact = await Entry.find<Entry>({ short: typed }, { limit: 2 });
+    for (const e of exact) if (await readable(e)) return { ok: true, entry: e };
     const hits: Entry[] = [];
-    let after = typed.padEnd(24, '0');
-    let ended = false;
-    for (let page = 0; page < ENTRY_PREFIX_PAGES && !ended; page++) {
-      const near = await Entry.find<Entry>({}, { sort: { _id: 1 }, after, limit: ENTRY_PREFIX_SCAN });
-      if (near.length < ENTRY_PREFIX_SCAN) ended = true;
-      for (const e of near) {
-        if (!(e._id ?? '').startsWith(typed)) {
-          ended = true;
-          break;
-        }
-        if (await readable(e)) hits.push(e);
-      }
-      after = near[near.length - 1]?._id ?? after;
+    for (const e of await Entry.find<Entry>({ short: { $regex: `^${typed}` } }, { limit: ENTRY_PREFIX_SCAN })) {
+      if (await readable(e)) hits.push(e);
     }
-    // A prefix whose range ran past the bound is too short to name one entry.
-    if (!ended && hits.length < 2) return none;
     if (hits.length === 1) return { ok: true, entry: hits[0]! };
     if (hits.length === 0) return none;
-    // ⭐ A short id this server printed names the entry it was printed for,
-    // even once a later id starts with it (ids grow with time: `#6b29d7a`
-    // printed, then `6b29d7a5…` made).
-    const printed = hits.filter((e) => shortIds.get(e._id ?? '') === typed);
-    if (printed.length === 1) return { ok: true, entry: printed[0]! };
-    const shorts = await Promise.all(hits.map((e) => shortIdImpl(e._id ?? '')));
+    const shorts = hits.map((e) => e.getShort());
     const choices = hits.map((e, i) => `#${shorts[i]} (${e.getSubject().slice(e.getSubject().lastIndexOf('/') + 1)})`);
     const writes = shorts.map((sh) => `#${sh}`);
     return {
@@ -754,12 +745,6 @@ export class ForumsLogic extends ApiLogic {
         writes: writes.length === 2 ? writes.join(' or ') : `${writes.slice(0, -1).join(', ')} or ${writes[writes.length - 1]}`,
       },
     };
-  }
-
-  /** See {@link ForumsApi.shortId}. */
-  @CallSecurity(ForumsApiCallers)
-  public async shortId(id: string): Promise<string> {
-    return shortIdImpl(id);
   }
 
   /** See {@link ForumsApi.readBoard}. */
@@ -991,41 +976,24 @@ function leadingQuote(body: string): string {
   return first !== undefined && first.kind === 'tag' && first.tag === 'quote' ? Mml.serialize([first]) : '';
 }
 
-/** A prefix lookup reads the `_id` range a page at a time (forums, after W4) … */
+/** The most entries a typed start of short ids is checked against. */
 const ENTRY_PREFIX_SCAN = 25;
-/** … and at most this many pages: a prefix more entries start with names none. */
-const ENTRY_PREFIX_PAGES = 8;
-/** The shortest a printed or typed entry id may be. */
-const ENTRY_PREFIX_MIN = 4;
-/** Short ids already worked out — an id's shortest unique prefix only lengthens when a later id shares it. */
-const shortIds = new Map<string, string>();
+/** The shortest a short id may be. */
+const ENTRY_SHORT_MIN = 4;
 
 /**
- * ⭐ An entry id's shortest unique prefix, 4 characters at least (forums,
- * after W4): the fewest leading characters no other entry starts with —
- * asked of the `_id` index, a range read of two rows per length tried.
+ * ⭐ A new entry's short id (forums, after W5: *"Short from the random
+ * end"*): the fewest characters from the END of its id — the counter and
+ * random bytes, never the timestamp every neighbour shares — that no entry
+ * already carries, 4 at least. Asked of the `short` index, one read per
+ * length tried (almost always one).
  */
-async function shortIdImpl(id: string): Promise<string> {
-  if (!/^[0-9a-f]{24}$/.test(id)) return id;
-  const known = shortIds.get(id);
-  if (known !== undefined) return known;
-  const unique = async (k: number): Promise<boolean> => {
-    const p = id.slice(0, k);
-    const rows = await Entry.find<Entry>({}, { sort: { _id: 1 }, after: p.padEnd(24, '0'), limit: 2 });
-    return rows.filter((e) => (e._id ?? '').startsWith(p)).length <= 1;
-  };
-  let lo = ENTRY_PREFIX_MIN;
-  let hi = 24;
-  // Unique at length k means unique at every longer length: the least such k, by bisection.
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    if (await unique(mid)) hi = mid;
-    else lo = mid + 1;
+async function shortFor(id: string): Promise<string> {
+  for (let k = ENTRY_SHORT_MIN; k < id.length; k++) {
+    const code = id.slice(-k);
+    if ((await Entry.find<Entry>({ short: code }, { limit: 1 })).length === 0) return code;
   }
-  const short = id.slice(0, lo);
-  if (shortIds.size > 5000) shortIds.clear();
-  shortIds.set(id, short);
-  return short;
+  return id;
 }
 
 function authorIdOf(actor: Stuff): string {

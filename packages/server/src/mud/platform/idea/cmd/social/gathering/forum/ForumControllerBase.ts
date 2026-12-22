@@ -155,8 +155,8 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
   }
 
   /**
-   * ⭐ The entry a typed word names (forums, after W4): a full id or a
-   * unique prefix of 4+ characters, among the entries the giver may read.
+   * ⭐ The entry a typed word names (forums, after W5): its short id, its
+   * full id or the start of one short id, among the entries the giver may read.
    * Refused (worded by its row — no such entry, or which one) and null
    * when it names none, or more than one.
    */
@@ -169,9 +169,9 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     return found.entry;
   }
 
-  /** An entry's id as it prints: its shortest unique prefix (`6b29`). */
+  /** An entry's id as it prints: its short id, from the end of its id (`6b29`). */
   protected async shortOf(entry: Entry): Promise<string> {
-    return ForumsApi.shortId(entry._id ?? '');
+    return entry.getShort();
   }
 
   /** The acting person's forum face (the mixin every person composes). */

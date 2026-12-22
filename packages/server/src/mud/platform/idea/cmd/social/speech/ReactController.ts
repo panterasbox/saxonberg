@@ -175,7 +175,7 @@ export default class ReactController extends CommandController<ReactModel> {
     return this.sayRows(context, [
       {
         reason: model.remove === true ? 'forum-reaction-removed' : 'forum-reacted',
-        facts: { emote: said, entry: await ForumsApi.shortId(entry._id ?? '') },
+        facts: { emote: said, entry: entry.getShort() },
       },
     ]);
   }

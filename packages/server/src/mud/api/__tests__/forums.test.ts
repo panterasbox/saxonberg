@@ -18,7 +18,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
 import { Idea } from '../../lib/stuff/Idea';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, asModule } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../stuff';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import {
@@ -184,5 +184,51 @@ describe('ForumsApi.promoteThread — a fork is a child path (D23)', () => {
       facts: { path: '/test/gossip/soup' },
     });
     expect((await ForumsApi.getEntry(thread._id!))!.getPromotedTo()).toBeNull();
+  });
+});
+
+describe('ForumsApi short ids — from the random end (forums, after W5)', () => {
+  /** A row standing in the store with a given short id, on `subject`. */
+  function standing(id: string, short: string, subject: string): void {
+    kit.col('forum_entries').set(id, { _id: id, short, subject, organizer: 'open', parent: null, thread: id, title: short });
+  }
+
+  it('an entry is written with the last 4 characters of its id, longer only when those are taken', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const first = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'One', 'one'));
+    expect(first.getShort()).toBe(first._id!.slice(-4));
+    // Every 4-character end the next few ids could have is already some entry's short id.
+    for (let n = 0; n < 0x200; n++) standing(`taken-${n}`, n.toString(16).padStart(4, '0'), '/test/gossip');
+    const reply = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(first, 'two'));
+    expect(reply.getShort()).toBe(reply._id!.slice(-5));
+  });
+
+  it('a short id, a full id and the start of one short id each name the entry; a start two share asks which', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'One', 'one'));
+    const find = (word: string) => asModule('/platform/idea/registry/WikiRegistry', () => ForumsApi.findEntry(word));
+    expect(await find(`#${thread.getShort()}…`)).toMatchObject({ ok: true, entry: { _id: thread._id } });
+    expect(await find(thread._id!)).toMatchObject({ ok: true, entry: { _id: thread._id } });
+
+    standing('e-a1', '6b29a1', '/test/tavern-talk');
+    standing('e-c4', '6b29c4', '/test/general');
+    expect(await find('6b29a')).toMatchObject({ ok: true, entry: { _id: 'e-a1' } });
+    expect(await find('6b29')).toEqual({
+      ok: false,
+      reason: 'entry-ambiguous',
+      facts: { prefix: '6b29', choices: '#6b29a1 (tavern-talk), #6b29c4 (general)', writes: '#6b29a1 or #6b29c4' },
+    });
+  });
+
+  it('only entries the reader may read are named — a private board\'s entry is no entry to anyone else', async () => {
+    kit.makePrivate('/test/secret', makeActor());
+    standing('e-s', '7c31f0', '/test/secret');
+    standing('e-o', '7c31aa', '/test/open');
+    // Asked with nobody acting: a reader of nothing private.
+    const find = (word: string) => asModule('/platform/idea/registry/WikiRegistry', () => ForumsApi.findEntry(word));
+    expect(await find('7c31')).toMatchObject({ ok: true, entry: { _id: 'e-o' } });
+    expect(await find('7c31f0')).toMatchObject({ ok: false, reason: 'forum-no-such-entry' });
   });
 });

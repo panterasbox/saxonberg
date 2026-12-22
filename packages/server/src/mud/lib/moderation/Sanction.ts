@@ -192,6 +192,8 @@ export class Sanction {
   private _lifted = false;
   /** The act's stored note — an inspection's cause, told to the person (never in the public log). */
   private readonly _note: string | null;
+  /** Whether the act removed a forum post rather than a chat line (forums, after W5). */
+  private readonly _onPost: boolean;
 
   /**
    * Fold an act row with the amendment rows that refer to it, in entry
@@ -222,6 +224,7 @@ export class Sanction {
     this._until = act.until ?? null;
     this._rule = act.rule ?? null;
     this._note = act.note ?? null;
+    this._onPost = typeof act.line?.entry === 'string' && act.line.entry !== '';
     const own = amendments
       .filter((a) => (a.kind === 'amend' || a.kind === 'court') && a.refers === act.n)
       .slice()
@@ -433,7 +436,7 @@ export class Sanction {
     const head =
       this._act === 'emote-only'
         ? `${this.seatLabel()} held someone to emotes in ${where}`
-        : `${this.seatLabel()} ${DID[this._act]}${object} in ${where}`;
+        : `${this.seatLabel()} ${this._onPost ? 'removed a post' : DID[this._act]}${object} in ${where}`;
     const cited = `under ${ruleWords(this._rule)}`.replace('under uncited', 'uncited');
     const tail = this._lifted ? ' (lifted)' : '';
     return once ? `${head}, ${cited}${tail}` : `${head} ${cited} ${span}${tail}`;

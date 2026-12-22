@@ -448,7 +448,8 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     thread = entryIn(posted.text);
     const row = (await forumRecords(bo, { kind: 'board', id: `/forum/${board}` }))[0] ?? {};
     threadFull = String(row.id ?? '');
-    expect(threadFull.startsWith(thread), `${threadFull} / ${thread}`).toBe(true);
+    // ⭐ A short id is the END of the entry's id (owner, after W5: *"Short from the random end"*).
+    expect(threadFull.endsWith(thread), `${threadFull} / ${thread}`).toBe(true);
     expect(row.flair, JSON.stringify(row)).toBe('proposal');
     expect(row.title).toBe('Should the bar open Sundays?');
     expect(row.snippet).toBe('Should the bar open Sundays?');
@@ -487,7 +488,7 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     const posted = await run(bo, `forum reply ${thread} see [[thread:${thread}]] and [[post:${reply}]] w4refs`);
     const id = entryIn(posted.text);
     const records = await forumRecords(ava, { kind: 'thread', id: threadFull });
-    const body = String(records.find((r) => String(r.id).startsWith(id))?.body ?? '');
+    const body = String(records.find((r) => String(r.id).endsWith(id))?.body ?? '');
     expect(body, body).toContain(`<ref kind="thread" to="${threadFull}">Should the bar open Sundays?</ref>`);
     expect(body, body).toMatch(new RegExp(`<ref kind="post" to="${reply}[0-9a-f]*">`));
     const opened = await run(ava, `forum read ${reply}`);
@@ -495,7 +496,7 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     // A bill the docket does not have stays as typed.
     const bill = await run(bo, `forum reply ${thread} as in [[bill:987654]] w4bill`);
     const billBody = String(
-      (await forumRecords(ava, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(entryIn(bill.text)))?.body ?? '',
+      (await forumRecords(ava, { kind: 'thread', id: threadFull })).find((r) => String(r.id).endsWith(entryIn(bill.text)))?.body ?? '',
     );
     expect(billBody, billBody).toContain('[[bill:987654]]');
   });
@@ -523,10 +524,10 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     expect(read.text, read.text).not.toContain('Yes — Dave said so.');
     expect(read.text, read.text).not.toContain('buy my wares');
     const records = await forumRecords(bo, { kind: 'thread', id: threadFull });
-    const sealed = records.find((r) => String(r.id).startsWith(off)) ?? {};
+    const sealed = records.find((r) => String(r.id).endsWith(off)) ?? {};
     expect(sealed.removed, JSON.stringify(sealed)).toBe('off-topic');
     expect(sealed.source).toBeUndefined();
-    expect(records.find((r) => String(r.id).startsWith(reply))?.retracted).toBe(true);
+    expect(records.find((r) => String(r.id).endsWith(reply))?.retracted).toBe(true);
   });
 
   it('16 · lock: no reply, no edit; unlock; move to another board the holder holds', async () => {
@@ -561,7 +562,7 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     expect(reacted.text, reacted.text).toContain(`You react ;smile to #${thread}.`);
     const reader = await Session.open(uniqueHandle('w4-dee'), { startLocation: PLAZA, accountAgeS: DAY_S });
     try {
-      const root = (await forumRecords(reader, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(thread)) ?? {};
+      const root = (await forumRecords(reader, { kind: 'thread', id: threadFull })).find((r) => String(r.id).endsWith(thread)) ?? {};
       const chips = (root.reactions ?? []) as Array<{ glyph: string; count: number; mine: boolean }>;
       expect(chips, JSON.stringify(root)).toHaveLength(1);
       expect(chips[0]!.count).toBe(1);
@@ -570,40 +571,27 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     } finally {
       reader.close();
     }
-    const mine = (await forumRecords(bo, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(thread)) ?? {};
+    const mine = (await forumRecords(bo, { kind: 'thread', id: threadFull })).find((r) => String(r.id).endsWith(thread)) ?? {};
     expect((mine.reactions as Array<{ mine: boolean }>)[0]!.mine).toBe(true);
     const taken = await run(bo, `react smile --post ${thread} --remove`);
     expect(taken.text, taken.text).toContain(`You take back your ;smile on #${thread}.`);
-    const after = (await forumRecords(bo, { kind: 'thread', id: threadFull })).find((r) => String(r.id).startsWith(thread)) ?? {};
+    const after = (await forumRecords(bo, { kind: 'thread', id: threadFull })).find((r) => String(r.id).endsWith(thread)) ?? {};
     expect(after.reactions, JSON.stringify(after)).toBeUndefined();
   });
 
-  it('E · a short id names its entry; a prefix several entries share asks which', async () => {
+  it('E · a short id names its entry — from the random end of its id; the full id too; no such id refuses', async () => {
     expect(thread.length).toBeGreaterThanOrEqual(4);
+    expect(threadFull.endsWith(thread)).toBe(true);
     expect((await run(bo, `forum history #${thread}…`)).text).toContain(`#${thread} — `);
     expect((await run(bo, `forum history ${threadFull}`)).text).toContain(`#${thread} — `);
-    // Two posts made a moment apart share their first characters (an id starts with its time):
-    // that shared start asks which, each by its printed id and its board.
+    // Two posts made a moment apart share the START of their ids (an id starts with its time),
+    // never their short ids: each names its own entry. (A start two short ids share asks
+    // which — the unit test, forums.test.ts, since random ends cannot be made to collide here.)
     const one = entryIn((await run(ava, `forum post ${board} "First of two" w5e1`)).text);
     const two = entryIn((await run(ava, `forum post ${board} "Second of two" w5e2`)).text);
-    let shared = 0;
-    while (shared < Math.min(one.length, two.length) && one[shared] === two[shared]) shared++;
-    // A start some earlier id was PRINTED as names that entry (its short id stays good),
-    // so walk down the shared start to one nobody was given: that one asks which.
-    let asked: { r: CommandResult; text: string } | null = null;
-    let prefix = '';
-    for (let k = shared; k >= 4 && asked === null; k--) {
-      const tried = await run(bo, `forum history ${one.slice(0, k)}`);
-      if (tried.r.status !== 'ok') {
-        asked = tried;
-        prefix = one.slice(0, k);
-      }
-    }
-    expect(asked, `some start of #${one} / #${two} asks which`).not.toBeNull();
-    expect(asked!.text, asked!.text).toContain(`Which ${prefix}? `);
-    expect(asked!.text, asked!.text).toContain(`#${one} (${board})`);
-    expect(asked!.text, asked!.text).toContain(`#${two} (${board})`);
-    expect(asked!.text, asked!.text).toMatch(/\. Write #[0-9a-f]+(, #[0-9a-f]+)* or #[0-9a-f]+\./);
+    expect(one).not.toBe(two);
+    expect((await run(bo, `forum history ${one}`)).text).toContain(`#${one} — `);
+    expect((await run(bo, `forum history ${two}`)).text).toContain(`#${two} — `);
     const none = await run(bo, 'forum history 0000');
     expectRefused(none.r);
     expect(none.text).toContain("No entry '0000'.");
@@ -614,14 +602,14 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     const pin = await run(ava, `forum pin ${thread}`);
     expect(pin.text, pin.text).toContain(`You pin "Should the bar open Sundays?" to the top of ${other}.`);
     const rows = await forumRecords(bo, { kind: 'board', id: `/forum/${other}` });
-    expect(String(rows[0]?.id).startsWith(thread), JSON.stringify(rows.map((r) => r.id))).toBe(true);
+    expect(String(rows[0]?.id).endsWith(thread), JSON.stringify(rows.map((r) => r.id))).toBe(true);
     expect(rows[0]?.pinned).toBe(true);
-    expect(rows.find((r) => String(r.id).startsWith(second))?.pinned).toBeUndefined();
+    expect(rows.find((r) => String(r.id).endsWith(second))?.pinned).toBeUndefined();
     expect((await run(bo, `forum read ${other}`)).text).toContain(`📌 Should the bar open Sundays?`);
     expect((await run(ava, `forum unpin ${thread}`)).text).toContain(
       'You unpin "Should the bar open Sundays?".',
     );
-    expect(String((await forumRecords(bo, { kind: 'board', id: `/forum/${other}` }))[0]?.id).startsWith(second)).toBe(true);
+    expect(String((await forumRecords(bo, { kind: 'board', id: `/forum/${other}` }))[0]?.id).endsWith(second)).toBe(true);
   });
 
   it('P23 · [staged] the /forum holder cannot re-govern a granted board — the pen nor its readers', async () => {
@@ -803,7 +791,7 @@ suite('W5 — chat edit, delete and pins (drive 17); G5; a DM mention; a seat re
       expect(removed.text, removed.text).toContain('You remove the post. It now reads "removed by a moderator — off-topic".');
       expect((await run(ava, `forum remove ${own} off-topic`)).r.status).toBe('ok');
       const log = await run(hc, 'conduct log');
-      const lines = log.text.split(/(?=#\d+)/).filter((l) => l.includes(`removed a line in ${chan}`));
+      const lines = log.text.split(/(?=#\d+)/).filter((l) => l.includes(`removed a post in ${chan}`));
       expect(lines.length, log.text).toBe(1);
       expect(lines[0], log.text).toContain('the High Constable');
     } finally {
@@ -919,10 +907,10 @@ suite('W6 — the composer’s requests: drafts, the preview, the lists, a refus
   it('14 · Cy, an account under an hour old, replies with a link: refused with the reason in its line, and the draft stays', async () => {
     const cy = await Session.open(uniqueHandle('w6-cy'), { startLocation: PLAZA });
     try {
-      const place = `compose:forum reply ${threadFull.slice(0, 4)}`;
+      const place = `compose:forum reply ${threadFull}`;
       cy.writeDraft(place, 'source https://example.com');
       expect(await draftOf(cy, place, (d) => d !== null)).not.toBeNull();
-      const refused = await cy.cmdAsComposer(`forum reply ${threadFull.slice(0, 4)}`, { body: 'source https://example.com' });
+      const refused = await cy.cmdAsComposer(`forum reply ${threadFull}`, { body: 'source https://example.com' });
       expect(refused.status, JSON.stringify(refused)).toBe('declined');
       const note = refused.notes.find((n) => n.kind === 'refused') ?? {};
       expect(note.reason).toBe('automod-new-account-link');

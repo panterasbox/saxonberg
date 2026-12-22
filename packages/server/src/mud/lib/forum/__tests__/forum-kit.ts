@@ -85,7 +85,14 @@ export function installForumKit(): ForumKit {
   spySaveMany(pm);
   vi.spyOn(pm, 'find').mockImplementation(
     async (c: string, query: Record<string, unknown>) =>
-      [...col(c).values()].filter((d) => Object.entries(query).every(([k, v]) => d[k] === v)) as never,
+      [...col(c).values()].filter((d) =>
+        Object.entries(query).every(([k, v]) =>
+          // `{ $regex }` — a short id's start (forums, after W5); else equality.
+          v !== null && typeof v === 'object' && '$regex' in v
+            ? typeof d[k] === 'string' && new RegExp(String((v as { $regex: unknown }).$regex)).test(d[k] as string)
+            : d[k] === v,
+        ),
+      ) as never,
   );
   vi.spyOn(pm, 'findById').mockImplementation(async (c: string, id: string) => (col(c).get(id) ?? null) as never);
   vi.spyOn(pm, 'delete').mockImplementation(async (c: string, id: string) => {

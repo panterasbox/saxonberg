@@ -20,6 +20,10 @@ invariants:
   - >-
     `thread` is the root's id on every entry (its own on a root).
   - >-
+    `short` is the entry's short id — the shortest end of its `_id`, 4
+    characters at least, no other entry carried when it was written; set
+    once and never changed.
+  - >-
     `body` is stamped MML, `source` the markdown as typed; `source` is
     projected only to the author and the board's holder.
   - >-
@@ -36,6 +40,11 @@ indexes:
       A thread's whole tree in one read (`readThread`) — every entry carries
       its root's id (its own on a root), so the tree is never walked by
       parent queries.
+  - keys: { short: 1 }
+    why: |
+      What a command names an entry by (`forum reply 6b29`, `#6b29…`): the
+      exact short id, or the start of some (an anchored regex rides the
+      index) — and the uniqueness check when a new entry takes its own.
   - keys: { parent: 1 }
     why: |
       A thread's posts. Null parent means a thread root, so this one index
