@@ -113,7 +113,7 @@ interface FlowSource {
 
 // ⚠ Not Chambered: a pit saw is a blade and has no loft. The mill that
 // does is `LoftedSawmill`, which composes it on top of this.
-const SawmillBase = PoweredMixin(ToolMixin(Good));
+const SawmillBase = ToolMixin(PoweredMixin(Good));
 
 export default class Sawmill extends SawmillBase {
   static fieldMeta: FieldMeta = {
