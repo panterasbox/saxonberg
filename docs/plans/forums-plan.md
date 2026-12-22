@@ -450,6 +450,11 @@ on every row; nothing queries rows for it today.
   scope; finding offline followers/members by scanning snapshots or a new reverse index is NOT — that fan-out reaches
   loaded people until the person-handle build. A mention of an offline person opens nothing until then. ⭐ A mention in a DM files a
   notice: *"Remy mentioned you in a direct message."* (toast + inbox, like the channel line). Both → W5.
+- **After W4 (owner, 2026-12-21)** — ⭐ forum entry ids accept a **unique prefix of 4+ characters** and print short
+  (`#6b29…`), as the transcript does; an ambiguous prefix asks which. ⭐ `react … --post` replies *"You react ;thank to
+  #6b29."*; `--remove` *"You take back your ;thank on #6b29."* ⭐ W4's drafts stand: *"Reactions are not available on an
+  argument board."* · 📌 the pin mark in the plain-text list · 💬 a free-form reaction's chip · *"Its flairs: none."*
+  Short ids and the react lines → W5 (sent to the running agent).
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
