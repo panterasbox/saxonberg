@@ -197,8 +197,12 @@ async function refused(s: Session, text: string, reason: string): Promise<string
 }
 
 async function read(s: Session, text: string): Promise<string> {
+  // The reply can arrive in more than one frame ("Kept: …" first, the room
+  // after): the read is the reply AND what follows it, or a look reads only
+  // its first line.
+  await s.drainProse();
   const r = await s.cmd(text);
-  const said = await r.said();
+  const said = `${await r.said()} ${await s.listen(1_000).catch(() => '')}`.trim();
   note(`${text} → ${said.slice(0, 500)}`);
   return said;
 }
@@ -247,7 +251,7 @@ async function advance(seconds: number): Promise<void> {
     await act(p!, 'get phone from charger');
     // Back into the pocket it came from: in the hand it fills one of two
     // (step 8's `get 1 pail` was refused with phone and sickle in hand).
-    await act(p!, 'put phone in breast pocket');
+    await act(p!, 'put phone in "breast pocket"');
   }
   if (park && back) await goTo(back);
 }
