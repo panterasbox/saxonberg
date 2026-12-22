@@ -74,7 +74,7 @@ export const brain = class {
       }
 
       // A refused step (shut since the check) holds position.
-      const stepped = await LocomotionApi.traverseWithDefault(host, exit);
+      const stepped = await LocomotionApi.go(host, exit);
       if (stepped.ok) host.rememberFollowed(leaver);
       return;
     }

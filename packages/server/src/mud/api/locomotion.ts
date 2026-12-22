@@ -17,7 +17,7 @@
 
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Containable } from '../lib/spatial/Containable';
-import type { Mobile } from '../lib/spatial/Mobile';
+import type { Mobile, TraverseOptions as CrossingWords } from '../lib/spatial/Mobile';
 import type Exit from '../lib/boundary/Exit';
 import type { TraversalGuard, TraverseOptions } from '../lib/boundary/Exit';
 import type {
@@ -134,7 +134,7 @@ export class LocomotionApi {
    * `Drivable.getVehicularMode`) hit the cached singleton.
    *
    * Use this from async caller paths that need the mode for the
-   * first time — verb controllers, `traverseWithDefault`, anywhere
+   * first time — verb controllers, `go`, anywhere
    * the lazy-design's first-touch happens. Pure registry hits stay
    * with the sync `modeOf` family.
    */
@@ -313,8 +313,9 @@ export class LocomotionApi {
    * action's guard is `ok`). Clears engagedMode afterwards when the mode
    * is transient (per `isTransientEngagement`).
    *
-   * ⚠ Called by `Mobile.traverse` itself (step 5 of its sequence); a
-   * caller that wants to move something calls `traverse`, never this.
+   * ⚠ Called by the act ({@link go}) itself; a caller that wants a body to
+   * move calls `go` (or `traverse`, for a body something else moves),
+   * never this.
    */
   public static async engageAround(
     actor: Stuff & Mobile,
@@ -394,18 +395,36 @@ export class LocomotionApi {
     logic().announceArrival(move);
   }
 
-  // ── default-mode convenience ─────────────────────────────────────
+  // ── the act ──────────────────────────────────────────────────────
 
   /**
-   * Traverse `exit` under the actor's default mode (see `defaultModeFor`
-   * for the chain) — `actor.traverse(exit, defaultModeFor(actor))`.
-   * Returns the crossing's guard: a refusal is an answer, not a throw.
+   * ⭐⭐ **A body goes through `exit` under its own power** (#375) — a
+   * player's `go`, an NPC's errand, a Journey leg, a led animal. `mode`
+   * defaults to the body's own ({@link defaultModeFor}).
+   *
+   * The act, in order (each refusal RETURNED, never thrown):
+   *   1. the cascade — {@link canTraverseExit} (body plan, posture, hands,
+   *      the way's own `canTraverse`, the led animals, enablement, haulage);
+   *   2. the mover's say — `beforeTraverse` (the flee's parting shot);
+   *   3. passthrough — a ride/drive mode is the MOUNT's act, which carries
+   *      the rider through;
+   *   4. {@link engageAround} — the engaged mode, exertion, the limp;
+   *   5. the place's say on a body leaving of its own accord (`canExit` —
+   *      the water's *swim for it*);
+   *   6. the bare crossing, `Mobile.traverse(exit, mode, words)`.
+   *
+   * ⚠ A body something ELSE moves through a way — a rider, a thrown body,
+   * the water taking a body under — is the bare `traverse` with the
+   * caller's words, never this. `words` is the crossing's ({@link
+   * CrossingWords}): `silent` for a led animal, named in its leader's line.
    */
-  public static async traverseWithDefault(
+  public static async go(
     actor: Stuff & Mobile & Containable,
     exit: Exit,
+    mode?: string,
+    words?: CrossingWords,
   ): Promise<TraversalGuard> {
-    return logic().traverseWithDefault(actor, exit);
+    return logic().go(actor, exit, mode, words);
   }
 
   // ── the body's own water bands ───────────────────────────────────

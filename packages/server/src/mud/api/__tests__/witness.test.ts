@@ -29,6 +29,7 @@ import Interactive from '../../platform/idea/Interactive';
 import { SecurityError } from '../../lib/security/errors';
 import { Shadowing } from '../../lib/security/decorators';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { LocomotionApi } from '../locomotion';
 
 class HookableThing extends ContainableMixin(Idea) {
   public moves: Array<[
@@ -139,7 +140,7 @@ describe('setContainer lockdown', () => {
   });
 });
 
-describe('Traversal Witness hooks (Mobile.traverse)', () => {
+describe('Traversal Witness hooks (the act LocomotionApi.go, the bare Mobile.traverse)', () => {
   /** One shared log, so the test can read the ORDER the hooks ran in. */
   let log: string[] = [];
 
@@ -150,10 +151,11 @@ describe('Traversal Witness hooks (Mobile.traverse)', () => {
     public entered: Array<[unknown, Exit]> = [];
     public exited: Array<[unknown, Exit]> = [];
     public enterVeto: VetoResult | null = null;
+    public exitVeto: VetoResult | null = null;
 
-    canExit?(_mover: Stuff & Mobile & Containable, _via: Exit): VetoResult {
+    override canExit(_mover: Stuff & Mobile & Containable, _via: Exit): VetoResult {
       log.push('canExit');
-      return { ok: true };
+      return this.exitVeto ?? { ok: true };
     }
     canEnter?(_mover: Stuff & Mobile & Containable, _via: Exit): VetoResult {
       log.push('canEnter');
@@ -173,7 +175,7 @@ describe('Traversal Witness hooks (Mobile.traverse)', () => {
     public traverses: Array<Exit> = [];
     public refusal: TraversalGuard | null = null;
 
-    beforeTraverse?(_via: Exit): TraversalGuard {
+    override beforeTraverse(_via: Exit): TraversalGuard {
       log.push('beforeTraverse');
       return this.refusal ?? { ok: true };
     }
@@ -223,15 +225,16 @@ describe('Traversal Witness hooks (Mobile.traverse)', () => {
     log = [];
   });
 
-  it('⭐ runs ONE sequence, in order: gate → the mover → apply → the places → the move → the witnesses', async () => {
+  it('⭐ the act runs ONE sequence, in order: gate → the mover → the place left → the bare crossing (the way → apply → the place entered → the move → the witnesses)', async () => {
     const { source, dest, mover, exit } = scene();
-    const guard = await mover.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(mover, exit, 'walk');
     expect(guard).toEqual({ ok: true });
     expect(log).toEqual([
       'gate',
       'beforeTraverse',
-      'apply',
       'canExit',
+      'gate',
+      'apply',
       'canEnter',
       'onExited',
       'onEntered',
@@ -246,7 +249,7 @@ describe('Traversal Witness hooks (Mobile.traverse)', () => {
   it('a canEnter veto is RETURNED as the refusal, and nothing moves', async () => {
     const { source, dest, mover, exit } = scene();
     dest.enterVeto = { ok: false, reason: 'sealed' };
-    const guard = await mover.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(mover, exit, 'walk');
     expect(guard).toEqual({ ok: false, gate: 'veto', mode: 'walk', reason: 'sealed' });
     expect(mover.getContainer()).toBe(source);
     expect(dest.entered).toEqual([]);
@@ -255,19 +258,29 @@ describe('Traversal Witness hooks (Mobile.traverse)', () => {
   it("the mover's beforeTraverse refuses with its own gate, before apply or the places are asked", async () => {
     const { source, mover, exit } = scene();
     mover.refusal = { ok: false, gate: 'breakaway', reason: 'held' };
-    const guard = await mover.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(mover, exit, 'walk');
     expect(guard).toEqual({ ok: false, gate: 'breakaway', mode: 'walk', reason: 'held' });
     expect(log).toEqual(['gate', 'beforeTraverse']);
     expect(mover.getContainer()).toBe(source);
   });
 
-  it('a carried rider skips the cascade and its own beforeTraverse — the host already passed', async () => {
+  it('⭐ the bare crossing (#375) asks the way and the place entered — never the mover\'s beforeTraverse nor the place left\'s canExit', async () => {
     const { dest, mover, exit } = scene();
     mover.refusal = { ok: false, gate: 'breakaway', reason: 'would refuse if asked' };
-    const host = makeStuff(() => new HookableMover());
-    const guard = await mover.traverse(exit, 'walk', { carriedBy: host });
+    const guard = await mover.traverse(exit, 'walk', { silent: true });
     expect(guard).toEqual({ ok: true });
-    expect(log).not.toContain('beforeTraverse');
+    expect(log).toEqual(['gate', 'apply', 'canEnter', 'onExited', 'onEntered', 'onTraversed']);
+    expect(mover.getContainer()).toBe(dest);
+  });
+
+  it('a canExit veto refuses the ACT and nothing moves; the bare crossing does not ask it', async () => {
+    const { source, dest, mover, exit } = scene();
+    source.exitVeto = { ok: false, reason: 'swim for it' };
+    const refused = await LocomotionApi.go(mover, exit, 'walk');
+    expect(refused).toEqual({ ok: false, gate: 'veto', mode: 'walk', reason: 'swim for it' });
+    expect(mover.getContainer()).toBe(source);
+    const carried = await mover.traverse(exit, 'walk');
+    expect(carried).toEqual({ ok: true });
     expect(mover.getContainer()).toBe(dest);
   });
 });

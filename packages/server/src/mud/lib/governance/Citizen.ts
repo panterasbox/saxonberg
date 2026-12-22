@@ -148,7 +148,7 @@ export interface Citizen {
   ownFloor<T>(read: () => Promise<T>): Promise<T>;
   /**
    * ⭐ The place ban is the MOVER's say (D6): walking into a place an act
-   * in force bars you from is refused here, at `traverse` step 2, before
+   * in force bars you from is refused here, at the act's step 2 (`LocomotionApi.go`), before
    * anything moves — and before a fight's parting shot.
    */
   beforeTraverse(via: Exit): TraversalGuard;

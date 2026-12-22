@@ -1,5 +1,8 @@
 /**
- * MobileMixin — locomotion for creatures and vehicles.
+ * MobileMixin — a thing that moves: it passes through a way
+ * (`traverse`) and it jumps to a place (`teleport`). Neither says who is
+ * acting (#375); a body moving under its own power is the locomotion
+ * layer's act, `LocomotionApi.go`, which ends in `traverse`.
  *
  * ⭐ Mobile MOVES; it does not own the movement lines (alpha-places W9).
  * A crossing and a teleport each build a `Move` and hand it to
@@ -12,9 +15,6 @@
  * contained is nonsensical.
  */
 
-import { SchedulerApi } from '../../api/scheduler';
-import type { ExerciseActivity } from '../activity/Engaged';
-import { Exercise } from '../advancement/Exercise';
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
@@ -51,35 +51,36 @@ import { ShellApi } from '../../api/shell';
  * hooks fire from inside that move; the traversal hooks here add the
  * exit-aware layer on top.
  */
-/** Options for {@link Mobile.traverse}. */
+/**
+ * Options for {@link Mobile.traverse} — the crossing's WORDS, and nothing
+ * about who is acting (the act is `LocomotionApi.go`'s). The same shape as
+ * {@link TeleportOptions}' `silent` and `cause`.
+ */
 export interface TraverseOptions {
   /**
-   * The conveyance ripple's: this mover is being carried by `carriedBy`
-   * (a rider on its mount), so it is not walking — no gate cascade, no
-   * `beforeTraverse`, no exertion.
+   * Say no line: this body is named in somebody else's (a rider in its
+   * mount's, a led animal in its leader's — *Wren rides north on a gray
+   * mule, leading a pack mule.*). The arrival look still runs.
    */
-  carriedBy?: Stuff;
+  silent?: boolean;
   /**
-   * A carried crossing's own words — the CAUSE tier (`Move.cause`), for a
-   * body something else moves through a way (thrown out of a fight, taken
-   * under by the water). Given, the crossing is announced in them on both
-   * sides; absent, it says nothing (a rider is said in its mount's line).
-   * Read only with `carriedBy`.
+   * The crossing's own words — the CAUSE tier (`Move.cause`), for a body
+   * something else moves through a way (thrown out of a fight, taken under
+   * by the water). Given, the crossing is announced in them on both sides;
+   * absent, the derived line (*Wren walks north.*).
    */
   cause?: MoveWords;
   /** Who moved them, for the cause's `{{ by }}`. Read only with `cause`. */
   by?: Stuff | null;
-  /**
-   * This mover crosses as part of somebody else's crossing (an animal on
-   * its lead): it walks on its own legs, through every gate, and the
-   * leader's one line says it — it says none of its own.
-   */
-  inParty?: boolean;
 }
 
 export interface Mobile {
-  /** The one authoritative crossing; a refusal is returned, never thrown. */
-  traverse(exit: Exit, mode: string, opts?: TraverseOptions): Promise<TraversalGuard>;
+  /**
+   * ⭐ The bare crossing — this thing passes through `exit`. Says nothing
+   * about who is acting; a refusal is returned, never thrown. A body going
+   * under its own power is `LocomotionApi.go`, which ends here.
+   */
+  traverse(exit: Exit, mode?: string, opts?: TraverseOptions): Promise<TraversalGuard>;
   teleport(destination: Stuff & Container, opts?: TeleportOptions): void;
   /**
    * Fire `look` on this mover as a forced command. Used by the
@@ -101,12 +102,13 @@ export interface Mobile {
   autoIntroduceOnArrival(): void;
 
   /**
-   * The mover's own say, after the gates pass and before anything moves
-   * — a witness that may ACT and refuse (combat's flee takes its parting
-   * shot here). A mixin implementing it chains the inner one first.
-   * Not called for a carried rider.
+   * The mover's own say on its own ACT (`LocomotionApi.go`), after the gates
+   * pass and before anything moves — a witness that may act and refuse
+   * (combat's flee takes its parting shot here). A mixin implementing it
+   * chains the inner one first. Never asked of a bare crossing (a rider, a
+   * thrown body): nobody there is leaving of their own accord.
    */
-  beforeTraverse?(via: Exit): TraversalGuard;
+  beforeTraverse(via: Exit): TraversalGuard;
   /** Fired after the mover has crossed `via`. */
   onTraversed?(via: Exit): void;
 
@@ -358,108 +360,52 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
     ];
 
     /**
-     * ⭐⭐ Traverse an `Exit` — **the one authoritative crossing.** Every
-     * mover goes through here: a player's `go`, an NPC brain, a
-     * `Journey` leg, a rider carried by its mount. Callers decide WHICH
-     * exit and WHICH mode; this decides WHETHER, and does it.
+     * ⭐⭐ **The bare crossing: this thing passes through `exit`** (#375).
+     * The Mobile contract is two things — passing through a way, and
+     * jumping to a place ({@link teleport}) — and neither says who is
+     * acting. A horse, a cart, a thrown body, a body the water moves: any
+     * Mobile thing can be carried through a way by this alone.
      *
-     * The sequence, in order (each step's refusal is RETURNED, never
-     * thrown — a refused crossing is an answer, not an error):
+     * ⭐ A body going under its OWN power — `go`, an NPC's errand, a
+     * Journey leg — is the ACT, `LocomotionApi.go`: the mode and the
+     * body's gates against it, the mover's `beforeTraverse` (flee), a
+     * mount's crossing for its rider, engagement and exertion, the place's
+     * `canExit` — and then this. A caller that moves a body somebody else
+     * moves (the bum-rush, the water) calls this with the caller's words.
      *
-     *   1. **gate** — the locomotion cascade (`LocomotionApi
-     *      .canTraverseExit`: body plan, posture, the exit's own
-     *      `canTraverse` — async, so a ford reads its river and an ice
-     *      crossing its sheet right here — enablement, haulage).
-     *   2. **the mover's say** — `beforeTraverse(via)`, a witness that may
-     *      act and refuse: combat's flee (a parting shot, a pin that
-     *      holds you) is the first implementer.
-     *   3. **passthrough** — a ride/drive mode hands the crossing to the
-     *      conveyance host, which runs its own steps 1–7 under its mode.
-     *   4. **engage** — a self-powered crossing runs inside
-     *      `LocomotionApi.engageAround` (engaged mode, exertion, limp).
-     *   5. **apply** — `exit.applyTraversal`: an exit that handles the
+     * The sequence (each refusal RETURNED, never thrown):
+     *
+     *   1. **the way's say** — `exit.canTraverse` (async: a ford reads its
+     *      river, a door its lock) under `mode` (default: the mover's own,
+     *      `LocomotionApi.defaultModeFor`).
+     *   2. **apply** — `exit.applyTraversal`: an exit that handles the
      *      crossing itself (the wardrobe) takes it here.
-     *   6. **the places' say** — `canExit` on the source, `canEnter` on
-     *      the destination.
-     *   7. **the move** — the departure line, `ContainmentApi.move`, the
-     *      conveyance ripple, the tow and the led, the arrival line (one
-     *      for the whole party), then the `on*` witnesses, hazards,
-     *      concealment and the arrival sense.
-     *
-     * `carriedBy` is the conveyance ripple's: a rider moved by its mount
-     * skips the cascade and 2–4 (it is carried, not walking), keeping only the exit's own
-     * `canTraverse` under the host's mode. Anything else that carries a body
-     * through a way (a bum-rush, the water) is the same crossing with its own
-     * words (`cause`, `by`); when the carrier IS the place being left, that
-     * place's `canExit` has already said yes by carrying.
+     *   3. **the far side's say** — `canEnter` on the destination.
+     *   4. **the move** — the departure line (unless `silent`),
+     *      `ContainmentApi.move`, the ripple (riders and slot occupants,
+     *      the tow, the led), the arrival line (one for the whole party),
+     *      then the `on*` witnesses, hazards, concealment and the arrival look.
      */
     async traverse(
       this: Stuff & Containable & Mobile,
       exit: Exit,
-      mode: string,
+      mode?: string,
       opts?: TraverseOptions,
     ): Promise<TraversalGuard> {
-      if (opts?.carriedBy) {
-        const guard = await exit.canTraverse(this, mode);
-        if (!guard.ok) return guard;
-        // A rider is said in its mount's line, never its own; a body
-        // something else moves through the way is said in the cause's words.
-        return crossExit(this, exit, mode, opts.cause !== undefined, opts);
-      }
-
-      await LocomotionApi.preloadActorAnatomy(this);
-      const engaged = await LocomotionApi.loadMode(mode);
-      const guard = await LocomotionApi.canTraverseExit(
-        this,
-        exit,
-        engaged,
-        exit.getDirection(),
-      );
+      const how = mode ?? LocomotionApi.defaultModeFor(this);
+      const guard = await exit.canTraverse(this, how);
       if (!guard.ok) return guard;
+      return crossExit(this, exit, how, opts);
+    }
 
-      const before = callTraverseHook<TraversalGuard>(this, 'beforeTraverse', [exit]);
-      if (before && !before.ok) {
-        // A sync hook hands its refusal over unworded; its row words it here.
-        const worded =
-          before.reason === undefined && before.refusal
-            ? await CommandApi.wordReason(before.refusal.reason, before.refusal.facts)
-            : null;
-        return { mode, ...before, ...(worded ? { reason: worded.line.toString() } : {}) };
-      }
-
-      if (engaged.getPassthrough()) {
-        const host = LocomotionApi.findConveyanceHost(this, engaged);
-        if (!host || !MixinApi.isMobile(host) || !MixinApi.isContainable(host)) {
-          return {
-            ok: false,
-            gate: 'noConveyance',
-            mode,
-            reason: engaged.refusalFor('noConveyance', exit.getDirection()) ?? `You're not ${mode}ing anything.`,
-          };
-        }
-        return host.traverse(exit, LocomotionApi.resolveHostMode(host).getName());
-      }
-
-      // ⭐ The host that enabled it hears of the crossing after the move and
-      // its witnesses (cordage D11): a rope at the lip takes its wear here.
-      const host = guard.host;
-      // The work under way HERE, read before the crossing — after it the body
-      // may stand in another scope (a sandbox circle), past a boundary.
-      const working = MixinApi.isEngaged(this)
-        ? this.getEngagements().filter((e) => (e as Partial<ExerciseActivity>).exercise instanceof Exercise)
-        : [];
-      const result = await LocomotionApi.engageAround(this, engaged, exit, async () => {
-        const crossed = await crossExit(this, exit, mode, opts?.inParty !== true);
-        if (crossed.ok && host) await host.afterEnabledTraverse(this, exit.getDirection(), exit);
-        return crossed;
-      });
-      // ⭐ Work is done where it was begun (tropes D10): a worker who walks
-      // off leaves it — its preconditions changed by their own act, so the
-      // scheduler records it as walked away from. No work under way, nothing.
-      if (result.ok) {
-        for (const e of working) SchedulerApi.cancel(e, 'preconditions-changed');
-      }
-      return result;
+    /**
+     * @hook The mover's say on its own act — see {@link Mobile.beforeTraverse}.
+     *   Override and chain `super.beforeTraverse(via)` (or the inner layer's)
+     *   first. Default: nothing to say.
+     */
+    public beforeTraverse(via: Exit): TraversalGuard {
+      void via;
+      return { ok: true };
     }
 
     /**
@@ -670,20 +616,18 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
 }
 
 /**
- * Steps 5–7 of {@link Mobile.traverse} — apply, the places' vetoes, the
- * move. Module-private so nothing can reach the move without the gates:
- * the only callers are `traverse` itself (inside its engagement) and the
- * carried branch.
+ * Steps 2–4 of {@link Mobile.traverse} — apply, the far side's veto, the
+ * move. Module-private so nothing can reach the move without the way's
+ * say: the only caller is `traverse`, after `exit.canTraverse`.
  */
 async function crossExit(
   mover: Stuff & Containable & Mobile,
   exit: Exit,
   mode: string,
-  /** Whether this crossing says its line — not for a rider or a led animal, whose party's line says them. */
-  spoken: boolean,
-  /** A carried crossing's carrier and words ({@link TraverseOptions}). */
-  carried?: TraverseOptions,
+  /** The crossing's words ({@link TraverseOptions}): silent, or the cause's. */
+  words?: TraverseOptions,
 ): Promise<TraversalGuard> {
+  const spoken = words?.silent !== true;
   // Traversal-application seam (sandbox Decision H): an exit
   // subclass may fully handle the traversal (the wardrobe passage
   // runs the wire-body crossing — nothing material traverses).
@@ -720,14 +664,11 @@ async function crossExit(
   // led is read here, before anything moves, so they follow below.
   const led = MixinApi.isCarrying(mover) ? mover.ledAnimals() : [];
 
-  // The place-side vetoes: may this mover leave the source, enter the
-  // destination? (The mover's own say was `beforeTraverse`, earlier.)
-  // A place that carries the body out of itself (the water taking it under)
-  // has said yes by carrying.
-  if (MixinApi.isExitable(source) && carried?.carriedBy !== (source as unknown as Stuff)) {
-    const out = vetoGuard(callTraverseHook(source, 'canExit', [mover, exit]), mode);
-    if (!out.ok) return out;
-  }
+  // The far side's veto: may this thing come in (one body at a time in a
+  // booth)? ⭐ The source's `canExit` is NOT asked here: it is a place's say
+  // on a body LEAVING OF ITS OWN ACCORD (the water's *swim for it*), so the
+  // act asks it (`LocomotionApi.go`). A body the water carries out of itself,
+  // or a fight throws out, is not leaving — it is moved (#375).
   if (MixinApi.isExitable(destination)) {
     const into = await entryGuard(callTraverseHook<EntryVeto>(destination, 'canEnter', [mover, exit]), mode);
     if (!into.ok) return into;
@@ -739,8 +680,8 @@ async function crossExit(
   const move = spoken
     ? new Move({
       mover, from: source, to: destination, way: exit, mode,
-      ...(carried?.cause ? { cause: carried.cause } : {}),
-      ...(carried?.cause && carried.by ? { by: carried.by } : {}),
+      ...(words?.cause ? { cause: words.cause } : {}),
+      ...(words?.cause && words.by ? { by: words.by } : {}),
     })
     : null;
   if (move !== null) LocomotionApi.announceDeparture(move);
@@ -750,8 +691,8 @@ async function crossExit(
   // (rider in mount:1, saddle on horse with rider, etc.) moves
   // with the host.
   //
-  // Mobile occupants `traverse(exit, mode)` carried, so they run their
-  // normal traversal hooks — and recursively ripple THEIR own slot
+  // Mobile occupants are carried through by the bare crossing (`traverse`,
+  // `silent`), so they run their normal traversal hooks — and recursively ripple THEIR own slot
   // occupants — but say no line: the mount's line names its rider
   // (*Wren rides north on a gray mule*). A veto on the rider's
   // canTraverse leaves them behind silently rather than tanking the
@@ -784,10 +725,10 @@ async function crossExit(
           continue; // carried, not ridden
         }
         if (MixinApi.isMobile(occupant) && MixinApi.isContainable(occupant)) {
-          // Carried, not self-powered: no gate cascade, no flee, no
-          // exertion — the host already passed all three.
+          // Carried, not self-powered: the bare crossing, no act — no gate
+          // cascade, no flee, no exertion; the host's act passed all three.
           const rode = await occupant
-            .traverse(exit, mode, { carriedBy: mover })
+            .traverse(exit, mode, { silent: true })
             .catch((err: Error) => ({ ok: false, reason: err.message }));
           if (!rode.ok) {
             console.warn(
@@ -817,14 +758,15 @@ async function crossExit(
     }
   }
 
-  // ⭐ The led animals follow, each crossing on its own legs — its own
-  // gates and hooks, its rope with it — and said in the leader's line
-  // (*…, leading a pack mule.*). One that cannot now (a gate that changed
-  // since the pre-check) stays, and says nothing.
+  // ⭐ The led animals follow, each by its OWN act (`LocomotionApi.go`) — its
+  // own gates and hooks, its exertion, its rope with it — and said in the
+  // leader's line (*…, leading a pack mule.*), so its crossing is `silent`.
+  // One that cannot now (a gate that changed since the pre-check) stays,
+  // and says nothing.
   for (const animal of led) {
     if (!MixinApi.isMobile(animal) || !MixinApi.isContainable(animal)) continue;
-    const went = await animal
-      .traverse(exit, LocomotionApi.defaultModeFor(animal), { inParty: true })
+    const went = await LocomotionApi
+      .go(animal, exit, undefined, { silent: true })
       .catch((err: Error) => ({ ok: false as const, reason: err.message }));
     if (!went.ok) {
       console.warn(`lead: ${animal.stuffId} did not follow ${mover.stuffId}: ${went.reason ?? '?'}`);

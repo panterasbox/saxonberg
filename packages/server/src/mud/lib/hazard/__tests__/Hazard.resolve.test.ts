@@ -170,7 +170,7 @@ async function walkInto(
   const exit = makeStuff(
     () => new Exit({ direction: 'east', source: street, destination: room }),
   );
-  await m.traverse(exit, 'walk');
+  await LocomotionApi.go(m, exit, 'walk');
   return room;
 }
 

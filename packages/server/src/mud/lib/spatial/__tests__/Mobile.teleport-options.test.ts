@@ -157,7 +157,6 @@ describe("Mobile.traverse — a carried crossing in its carrier's words", () => 
     const { mover, thrower, left, there } = cast(locA, locB);
 
     const went = await mover.traverse(exit, "walk", {
-      carriedBy: thrower,
       by: thrower,
       cause: { out: "{{ by }} hurls {{ mover }} out.", in: "{{ mover }} comes sprawling in." },
     });
@@ -168,11 +167,11 @@ describe("Mobile.traverse — a carried crossing in its carrier's words", () => 
     expect(plain(there)).toMatch(/Sasha comes sprawling in\./);
   });
 
-  it("without one it stays silent — a rider is said in its mount's line", async () => {
+  it("`silent` says nothing — a rider is said in its mount's line", async () => {
     const { locA, locB, exit } = await joined();
-    const { mover, thrower, left, there } = cast(locA, locB);
+    const { mover, left, there } = cast(locA, locB);
 
-    const went = await mover.traverse(exit, "walk", { carriedBy: thrower });
+    const went = await mover.traverse(exit, "walk", { silent: true });
 
     expect(went.ok).toBe(true);
     expect(mover.getContainer()).toBe(locB);
@@ -182,11 +181,10 @@ describe("Mobile.traverse — a carried crossing in its carrier's words", () => 
 
   it("the way's own say still holds: a blocked way refuses the carried body, and it stays", async () => {
     const { locA, locB, exit } = await joined();
-    const { mover, thrower } = cast(locA, locB);
+    const { mover } = cast(locA, locB);
     exit.setBlocked(true);
 
     const went = await mover.traverse(exit, "walk", {
-      carriedBy: thrower,
       cause: { out: "{{ mover }} goes.", in: "{{ mover }} comes." },
     });
 

@@ -4,7 +4,6 @@
 import type { Carrying, ReadyRefusal } from '../../../lib/slot/Carrying';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
-import { LocomotionApi } from '../../../api/locomotion';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -3793,7 +3792,7 @@ function offerBreakImpl(
  * **grappled** foe out through an exit. A general combat outcome, not a
  * Dave feature — any control winner, any exit. The loser leaves the
  * session (dissolving it if a side empties) and is carried through the
- * way (`traverse … { carriedBy }` — the loser isn't *acting*: no gate
+ * way (the bare `traverse`, no act — the loser isn't *acting*: no gate
  * cascade, no flee, no exertion; the exit's own say still holds, and a
  * way that refuses the body refuses the throw) and lands sprawled
  * (`Postures.Lie`). Rushing spends the actor's beat.
@@ -3826,8 +3825,8 @@ async function bumRushImpl(
   } catch {
     return { ok: false, reason: "no-exit" };
   }
-  // A body is thrown by its own mixin — carried across the way — never a
-  // raw move (#301).
+  // A body is thrown by its own mixin — the bare crossing, no act of its own
+  // (#375) — never a raw move (#301).
   if (!MixinApi.isMobile(target) || !MixinApi.isContainable(target)) {
     return { ok: false, reason: "no-exit" };
   }
@@ -3836,8 +3835,7 @@ async function bumRushImpl(
   // the throw, the room entered the sprawl; the thrown body reads the throw
   // (the look cannot show who threw it), then the new room's look.
   // The rusher is named as each viewer knows them (`{{ by }}`, `Mml.actor`).
-  const thrown = await target.traverse(exit, LocomotionApi.defaultModeFor(target), {
-    carriedBy: actor,
+  const thrown = await target.traverse(exit, undefined, {
     by: actor,
     cause: {
       out: '{{ by }} hurls {{ mover }} out through the {{ direction }} exit.',

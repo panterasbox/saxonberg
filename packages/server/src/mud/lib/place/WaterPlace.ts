@@ -620,12 +620,12 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
       await this.ensureColumnExits();
       const down = (this as unknown as Stuff & Exitable).getExit('down');
       if (!down) return false;
-      // ⭐ Down the column's own way, carried by the water (#301): a crossing,
-      // never a raw move or a jump — the way's say holds, the room sees it.
-      // The water carrying a body out of itself is its own yes; the floor
-      // lets it go as it leaves (`onExited`).
+      // ⭐ Down the column's own way, carried by the water (#301): the bare
+      // crossing (#375), never a raw move or a jump — the way's say holds,
+      // the room sees it. No act, so no `canExit`: the body is not leaving
+      // the water, the water is moving it. The floor lets it go as it
+      // leaves (`onExited`).
       const went = await body.traverse(down, 'swim', {
-        carriedBy: this as unknown as Stuff,
         cause: { out: '{{ mover }} goes under.', in: '{{ mover }} sinks down from above.' },
       });
       if (!went.ok) return false;
@@ -664,7 +664,6 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
         const up = here.getExit('up');
         if (!up) return false;
         const rose = await body.traverse(up, 'swim', {
-          carriedBy: here as unknown as Stuff,
           cause: { out: '{{ mover }} bobs up to the surface.', in: '{{ mover }} bobs up to the surface.' },
         });
         if (!rose.ok) return false;

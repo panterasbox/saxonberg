@@ -126,7 +126,7 @@ describe('Ladder — somebody can finally climb', () => {
   it('⭐ the host that enabled a climb hears of it after the move, once (cordage D11)', async () => {
     const l = ladderHere();
     const heard = vi.spyOn(l, 'afterEnabledTraverse');
-    const guard = await climber.traverse(down, 'climb');
+    const guard = await LocomotionApi.go(climber, down, 'climb');
     expect(guard.ok).toBe(true);
     expect(climber.getContainer()).toBe(foot);
     expect(heard).toHaveBeenCalledTimes(1);

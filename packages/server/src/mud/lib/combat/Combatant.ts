@@ -98,7 +98,7 @@ export type DefendOutcome =
 export type HandActDestination = Stuff | 'unfasten' | 'take-off';
 
 export interface Combatant {
-  /** `Mobile.traverse`'s mover witness: walking out of a fight is fleeing it. */
+  /** The act's (`LocomotionApi.go`) mover witness: walking out of a fight is fleeing it. */
   beforeTraverse(via: Exit): TraversalGuard;
   /**
    * ⭐ Deliver `item` at `target` (controllers-are-io D10): the arrival (the
@@ -638,7 +638,7 @@ export function CombatantMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * @hook `Mobile.traverse`'s mover witness: walking out of a fight IS
+     * @hook The act's (`LocomotionApi.go`) mover witness: walking out of a fight IS
      * fleeing it. Runs after the crossing's gates have passed — you do
      * not take a parting shot for a wall — and before anything moves; a
      * pin that holds you refuses the crossing. A no-op when not

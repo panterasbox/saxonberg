@@ -170,11 +170,10 @@ describe('LocomotionApi — loaded-traversal drain (engageAround)', () => {
     overload(bearer);
     const before = endurance(bearer);
 
-    // ⭐ Since the traversal refactor `traverse` IS the self-powered
-    // crossing and exerts; the walked-vs-rode exclusion is the carried
-    // branch (the conveyance ripple's), which never engages.
-    const mount = makeStuff(() => new Place());
-    await bearer.traverse(exitBetween(here, there), 'walk', { carriedBy: mount });
+    // ⭐ The act (`LocomotionApi.go`) is the self-powered crossing and
+    // exerts; the bare `traverse` (the conveyance ripple's, #375) never
+    // engages — the walked-vs-rode exclusion is structural.
+    await bearer.traverse(exitBetween(here, there), 'walk', { silent: true });
 
     expect(endurance(bearer)).toBe(before);
   });

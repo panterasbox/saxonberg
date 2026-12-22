@@ -40,6 +40,7 @@ import HaulageRig from '../thing/HaulageRig';
 import Barge from '../thing/Barge';
 import Coach from '../thing/Coach';
 import { corridor, installModes, type Corridor } from './transport-fixtures';
+import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
 
 /**
  * ⚠ **TypeScript cannot see that a `Coach` is a `Stuff`.** It is one at
@@ -160,7 +161,7 @@ describe('⚠ MobileMixin on a non-Character host', () => {
     expect(MixinApi.isHasInteractive(barge as unknown as Stuff)).toBe(false);
     // The narration path reads the mover's sensorium and its displays.
     // A barge has neither, and the traverse must not care.
-    await barge.traverse(road.exits.get(`${road.paths[0]}→${road.paths[1]}`)!, 'walk');
+    await LocomotionApi.go(barge, road.exits.get(`${road.paths[0]}→${road.paths[1]}`)!, 'walk');
     expect((barge as unknown as Containable).getContainer()).toBe(room(1));
   });
 });
