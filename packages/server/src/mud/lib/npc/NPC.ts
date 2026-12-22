@@ -784,10 +784,16 @@ export class NPC extends NPCBase {
         return null;
       }
     };
+    const me = self.getIdentityPath();
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
       if (!house || !MixinApi.isBusiness(house)) continue;
       for (const path of house.getOperatingLocations()) add(standing(path));
+      // …and the stations of its seats: an owner whose roster puts him in
+      // the back office uses the office too (the docstring's D11, unbuilt).
+      for (const a of house.getRosterAssignments()) {
+        if (a.assignee === me && a.station) add(standing(a.station));
+      }
     }
     const home = this.getPresence().home();
     if (home) add(await StuffApi.singleton<Stuff>(home).catch(() => null));

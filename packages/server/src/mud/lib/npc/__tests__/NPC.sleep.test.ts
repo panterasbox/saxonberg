@@ -39,6 +39,8 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 import type { Stuff } from '../../stuff/Stuff';
+import BusinessEntity from '../../../platform/idea/Business';
+import { BankingApi } from '../../../api/banking';
 
 const HOUR = 3600;
 const DAY = 86_400;
@@ -348,5 +350,26 @@ describe('a person on stage answers tiredness', () => {
     // A full one beside it is the answer.
     const full = basin(true);
     expect(await p.answerFor('thirst')).toBe(full);
+  });
+
+  it('⭐ the station of its seat is a place it may use — an owner kept in the back office drinks there (D11)', async () => {
+    const { p } = person();
+    const bar = makeStuffAtPath(() => new TestRoom(), '/test/npc-sleep/place/bar');
+    const office = makeStuffAtPath(() => new TestRoom(), '/test/npc-sleep/place/office');
+    const house = makeStuffAtPath(() => new BusinessEntity(), '/test/npc-sleep/idea/house');
+    house.banksAt = BankingApi.defaultCustodianBank();
+    house.positions = [{ key: 'owner', label: 'owning', wageRate: 0 }] as never;
+    house.operatingLocations = ['/test/npc-sleep/place/bar'];
+    house.rosterSlots = [
+      { positionKey: 'owner', assignee: p.getTemplatePath()!, station: '/test/npc-sleep/place/office', schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }] },
+    ] as never;
+    p.employments = [{ organizationPath: '/test/npc-sleep/idea/house', positionKey: 'owner', status: 'employed', hiredAt: 0, onShiftSince: null }] as never;
+    const tap = makeStuff(() => new TestBasin());
+    tap.setKeywords(['tap']);
+    tap.holding = true;
+    ContainmentApi.move(tap as never, office as never);
+    ContainmentApi.move(p as never, bar as never);
+    vi.spyOn(p, 'calledToAt').mockReturnValue(null);
+    expect(await p.answerFor('thirst')).toBe(tap);
   });
 });
