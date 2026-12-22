@@ -651,7 +651,7 @@ see that."*
 The event feeds three stories at once (the one who left, the one who covered, the one who was late) and becomes the
 bar's lore. **What pulls Tolla away is a story question, left open** until her pressures are written.
 
-### ⭐⭐⭐ A story's pressure: open arcs (2026-12-22) **[DECIDED — the owner: "your calls here are good ones and I like that we're borrowing from a few different systems, that's very on brand for our architecture"]**
+### ⭐⭐⭐ A story's pressure: open threads (2026-12-22) **[DECIDED — the owner: "your calls here are good ones and I like that we're borrowing from a few different systems, that's very on brand for our architecture"]**
 
 The owner's frame: *"the simulation exists to create narratives. narratives exist to carry moral weight. and the
 compact exists to keep the simulation and the narratives it creates in moral agreement. so a story's pressure is moral,
@@ -670,22 +670,108 @@ Four options were weighed:
 
 **Decided:**
 1. **D is the engine, A the display, B the authoring, and there is no anonymous C.**
-   - **An open arc is a partly matched trope.** Some steps have happened and the cast is half-bound. Its pull (the
+   - **An open thread is a partly matched trope.** Some steps have happened and the cast is half-bound. Its pull (the
      Zeigarnik effect; Chekhov's gun) is a pressure on the cast toward the next step, weighted by their traits. It ends
      when the closing step happens (the trope fires) or a `never` step kills it.
-   - **An open arc reads like a progress clock**, spoiler-gated by each player's appetite.
-   - **Authored scenes and dialogue (storylets) become available at an arc's stage.** Authors write moments; arcs decide
+   - **An open thread reads like a progress clock**, spoiler-gated by each player's appetite.
+   - **Authored scenes and dialogue (storylets) become available at a thread's stage.** Authors write moments; threads decide
      when they are possible.
    - **Pacing comes from pressures colliding** (exceptional events). A director, if one ever exists, is a named,
      accountable pen.
-2. **Backstories are seeded beats**, so characters start the game partway through their arcs. Tolla's betrothal is a
+2. **Backstories are seeded beats**, so characters start the game partway through their threads. Tolla's betrothal is a
    `promise`, her intended's false count a `break`, the token unfinished. The dossier already seeds evidence.
-3. **Players fill open roles in an NPC's arcs by doing the steps**, not by accepting a quest.
+3. **Players fill open roles in an NPC's threads by doing the steps**, not by accepting a quest.
 
-**Owed:** the matcher's partial match (an open arc as state).
+**Owed:** the matcher's partial match (an open thread as state).
+
+⚠ *Vocabulary corrected the same day: what this section first called an "open arc" is a **thread** (a trope in
+progress). An **arc** is several tropes working together (below).*
 
 **Quests, raised and not yet designed.** The owner: *"what I like about quests is they give you a way to package
 narratives. a good quest log is essential in most open world games and I don't think we have one yet. that should
 concern us."* The cherished reference is **EotL's Snipe Hunt in Gnomelands**: *"if there were no quest concept I
 dunno if it'd be the same."* The lean: **a quest is a packaged arc** (an authored set of storylets around one trope),
-and **a quest log is derived**: the open arcs you hold a role in, and the contracts you hold.
+and **a quest log is derived**: the open threads you hold a role in, and the contracts you hold.
+
+### ⭐⭐⭐ Beats, tropes, threads, arcs, quests, and the quest log (2026-12-22) **[DECIDED — the owner]**
+
+The owner: *"my understanding of arcs was that they were multiple tropes working together in concert to tell one larger
+narrative."* The EotL source confirms it: the Snipe Hunt (Gnomelands, Malifax, 1993) is several tropes in concert. The
+ogre's cure opens the hint; the hunt has a tool, a decoy (the snark) and a cage; the wished-for gift ends it.
+
+| level | what it is | example |
+|---|---|---|
+| **beat** | a descriptive unit read off the ledgers | `give`, `promise`, `break`, `aid` |
+| **trope** | a pattern of beats with a cast: one small story | *the broken promise*, *the wished-for gift*, *the cure* |
+| **thread** | **a trope in progress**: partly matched, its cast half bound. Chekhov's gun is an open thread | Tolla's betrothal: promised, broken, the token unfinished |
+| **arc** | **tropes working together to tell one larger narrative**, where the moral of the story lives | *Tolla's healing*: the broken promise, the taken heirloom, the heir to the count, the lamp |
+| **quest** | **an authored package**: an arc, its hand-placed storylets, its cast | *Flaxena's Snipe Hunt* |
+
+**Each level is a pattern over the one below.**
+- A trope is a pattern over beats (the shipped matcher).
+- **An arc is a pattern over tropes**: which tropes, in what order, with which shared cast, and what one trope's close
+  opens. Act cause chains help say which belong together.
+- So **arcs can emerge**: a roster arc (*the fall and the redemption*) can match tropes that happened with no author, the
+  way RimWorld and Crusader Kings stories feel like arcs.
+- **A quest is an arc an author has prepared.** Authorship is what made the Snipe Hunt cherished (every clue
+  hand-placed). The simulation supplies the physics, the economy, the alternative endings (*the gilded cage* or *set
+  free*) and the pedagogy (the snark taught by identification).
+
+**Pressure works at both levels.** An open thread pulls its cast toward its next beat. An open arc pulls toward its next
+trope: the long-range pull.
+
+**The quest log is derived.** It lists the arcs you hold a role in, with their threads inside:
+- **a packaged arc (a quest)** shows the package's title and framing, with its threads as clocks:
+  > **Flaxena's Snipe Hunt** · ✓ *the cure* · ■■□□ *the hunt* · □□□□ *the wished-for gift*
+- **an emergent arc** shows the roster arc's own telling;
+- **loose threads** belong to no arc yet (*a promise you made to Jory is still open*), and may later turn out to be part
+  of one.
+
+**States are per role, and the story is the world's:**
+- **active**, **dormant**, **abandoned** are yours. **Abandoning is a recorded beat** (`abandon`), which tropes can read,
+  and the story goes on without you: someone else can take the role.
+- **completed** and **failed** (a `never` step closed it) are the story's.
+
+**What you see** is a thread once you have **witnessed one of its steps**; more at a higher spoiler appetite. You may
+also **follow** a story you are not cast in (Jory and the *Merrow*), in a following section, watched and not held.
+
+### ⭐⭐⭐ Disclosure: own spoilers, instrument them, never prohibit (2026-12-22) **[DECIDED — the owner: "yes to all four"]**
+
+The owner: *"we need to figure out exactly how much information we want to disclose to the player about their quests in
+progress, or even undiscovered quests … each content author may have their own opinions … this game's philosophy behind
+spoilers is to own them and instrument them to the best of our ability rather than prohibition. so there's interested
+parties in the labor and consumer ends both and they both need to be compatible."* Built on the wiki's reveal model
+([wiki.md](../../subsystems/wiki.md) § The reveal model: capability deletes, appetite tags, epistemics is separate).
+
+1. **Three layers, with the engine as the gate:**
+   - **What your character knows is the baseline**, shown openly: the thread steps you witnessed and the storylets you
+     heard (the belief system and `tell` beats are its substrate).
+   - **The author writes a disclosure ladder** (the labor side). For each element of a package (a thread, a step, a
+     storylet, an ending), the hint at each level. The Snipe Hunt's *hunt*:
+     - 0: *Flaxena wants something.*
+     - 1: *She wants a live snipe; they're hard to catch.*
+     - 2: *Someone in town knows the trick; the ogre has heard of it.*
+     - 3: *A mechanical spider wraps it in wire; you'll need a cage, kept closed.*
+     How it is revealed is the author's craft, credited.
+   - **The player sets an appetite** (the consumer side): how far beyond their character's knowledge they want to see.
+     What lies below it comes tagged and folded: one click, never a wall.
+   - The engine enforces only the **max rule** (an element is as hidden as its most hidden container) and keeps
+     *earned only* from leaking.
+2. **"Earned only" is an author's right.** A twist ending no appetite reveals, only living it. **Its existence is always
+   disclosed** (*"This story has an ending you can only earn"*): the world publishes data and withholds explanation
+   ([uncertainty.md](../../uncertainty.md)).
+3. **Undiscovered stories:**
+   - **low appetite:** nothing until you witness a step;
+   - **higher appetite:** a tease at the author's level 0 (*"Something in Gnomelands wants a snipe"*) and a count of
+     the stories here you have not found;
+   - an author may declare a package **discover only**: no tease at any appetite, though it still counts in the totals.
+   - **Emergent stories:** whoever writes a roster trope or arc writes its ladder too, once, for every instance.
+4. **Instrumented:**
+   - **for authors**, in aggregate: where players stall (a clock that stops), which rung they unfold to get unstuck, how
+     many earned an ending versus looked;
+   - **for players**, a private mirror of what they unfolded;
+   - **never a public score** ([measurement.md](../../measurement.md));
+   - player-written guides are labor too, credited, and the wiki's reveal model tags them by level.
+
+**Authors decide how things are revealed; players decide how far they go, within what authors offer. Neither overrides
+the other.**
