@@ -1133,7 +1133,47 @@ Commit: `build(cms W1): versions in the stores, the token's read gate in the fun
   a token-stopped engagement says nothing beyond the `Stopped:` line; a stopped coroutine is aborted, not left suspended;
   the planned stop drains the three write queues (P32); a full `test:near` re-run.
 
-### W1b — the runtime import guard, and the law that names it
+#### W1c + W1b — done (2026-12-21) `47625c0ca6` · `076f975f5f`
+
+- W1c: `AccessToken.stopRefusal(now)` builds the two `Stopped:` refusals (expiry as short month + day, UTC — "Dec 30");
+  the door's `token-expired` keeps "30 December". The line is told **once per mark**. New framework AbortReason
+  **`token-stopped`** ends a token-stopped engagement (not counted as the worker's own ending). `onStop` on
+  `ScheduleApi`/`WorldClockApi` options and `RescheduleFn(onStop)`: a stopped coroutine cancels itself with
+  `token-stopped`; `reportStop` is silent for it. P32: `TemplateApi`/`DocumentApi`/`SourceTreeApi.settleWrites`
+  (gated `SystemRoot`, the null-target stop root), awaited by `AppBootstrap.shutdown` just before the stop row.
+- **Owner (2026-12-21): keep both lines** — a token-stopped engagement says `Stopped:` and its own shipped interruption
+  line (`Your search is interrupted.` …); no handler is muted.
+- W1b: `services/loader/import-rule.js` (+ `import-rule.d.ts`) holds the tiers, allowlists and the line; the lint reads it
+  (its own copies and the empty exception registry deleted; byte-identical findings on a seeded violation); one 24-row
+  table feeds both. The guard tells kernel from pack files by path shape. ⚠ **Plan deviation (D24):** eval's refusal is a
+  fail-closed source rewrite of `import(` — Node 22's `importModuleDynamically` only runs under
+  `--experimental-vm-modules`. `API_OUT_OF_TREE_PREFIXES` gains `services/loader/import-rule` (ScriptLogic reads the one
+  line). Cold boot with the guard on: world open, 0 refusals. **Owner: eval's existing `<target>: error:` prefix stays.**
+- Access Act 6.1 amended (text verbatim; criterion quotes the new words; deliberation line). **Owner: amend 6.3 to
+  match** — "…found to have written code to get around a pen they do not hold, or to read what the law closes to them, is
+  unmade…" (owed: next agent).
+- `lint:host-escapes`: census 4 (all `process.env` deploy seeds in `AccessRegistry`, `OfficeRegistry`), each marked
+  `// host-escape: <reason>`; ceiling 0. `lint:act-nulls` back to 161 (W1's `staleFor` lacked `@nothing`).
+- New substrate beyond the plan: `token-stopped`, `onStop`, `settleWrites` ×3, `AccessToken.stopRefusal`,
+  `import-rule.d.ts`, the eval rewrite (`refuseImports`).
+
+#### W2 — done (2026-12-21) `45f5dd2c01`
+
+- Decisions: reason codes `cms-nothing-at`, `cms-needs-character` in `reasons/cms/`; `CardApi.openerFor(kind, path,
+  fields)` — `<depicts>` from the document's data, so CmsLogic holds no illustration knowledge; the header reads tree
+  names (`documents:/…`); a guest is *no actor, or an avatar whose `getIsGuest()`* (VoteLogic's test); an extent-held
+  token's documents arm lists from its extent; the source walk skips refused/deleted folders; the search box sends 250 ms
+  after typing stops or on Enter, results above the tree, a click reveals the node; *saved* / *saved · reloaded* is the
+  content backend's rule only. `Template.findByPathInfix` gains `{ignoreCase}`.
+- `lint:template-scans` allowlist: CmsLogic 1 → 2 (search's content arm); Ls/Grep 0 and TemplateLogic 2 (W1 moved their
+  scans into `rowsUnder`) — total 5 → 4.
+- Kept as shipped (not in the surface, not renamed): `cms` prints *content editor open*; the card label *the content
+  editor*. `cms <path>` without a leading `/` is the nothing-at line.
+- ⚠ **Search is slower than D2's 300 ms**: narrow queries 0.3–2.4 s, a one-letter query ~57 s (content arm ~14 ms a match
+  for the uncached title check; documents arm reads ~2,400 documents through `mayRead`). Owed by W2b: cache the title
+  answer by covering parcel, and a gated path-matching document read in the store.
+
+### W1b — the runtime import guard, and the law that names it ✅
 
 Implements D24, D25. Files: `S/services/loader/import-rule.js` (new) + `loader-hook.js` (`resolve`);
 `S/services/loader/__tests__/` (the shared case table; a spawned-`tsx` fixture tree with one guarded file that
@@ -1161,7 +1201,7 @@ wire world with the guard on reaches `world: open` with zero refusals logged; `l
 the ruling's, character for character.
 Commit: `build(cms W1b): the import guard — one rule for the loader and the lint; Access Act 6.1 names reading`.
 
-### W2 — the browser
+### W2 — the browser ✅ `45f5dd2c01`
 
 Implements D1–D5 and the wording. Files: `K/api/cms.ts`, `CmsLogic.ts`, `packages/types/src/index.ts`
 (`CmsSearchResult`, `CmsReadResult.writable/card`, `cmsTarget`), `S/backend/CmsRoutes.ts` (`GET /api/cms/search`,
