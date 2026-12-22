@@ -50,6 +50,7 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  dress,
 } from '../src/harness';
 
 /**
@@ -401,6 +402,11 @@ beforeAll(async () => {
     x.close();
   }
   p = await Session.open(handle, { startLocation: STORE });
+  // ⚠ (soak, 12-21) Dressed: the hand works a field through the seasons,
+  // and an undressed body dies of cold over the jumps — after which its
+  // wallet is on the corpse (`buy sickle` → no means of payment) and a
+  // shade cannot `drink` (sweep-1's death log found the cold deaths).
+  await dress(p);
 }, 600_000);
 
 afterAll(() => {

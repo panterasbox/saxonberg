@@ -87,7 +87,6 @@ const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const REGISTRY = '/world/terminus/city/registry/business';
 const REGISTRY_OFFICE = '/world/terminus/city/registry/office';
 const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
-const FUEL_YARD = '/world/terminus/hills/rejection/place/fuel-yard';
 
 const T = {
   pickHead: '/trade/smithing/thing/part/pick-head',
@@ -298,11 +297,14 @@ suite('⭐⭐ the pick is a head on a haft (drive 2, 10, 16; AC 2, 3, 10, 12)', 
   it('⭐ drive 5 (setup) — at the yard, carve a haft from a GREEN billet and fit it', async () => {
     const handle = smith.handle;
     smith.close();
-    // The billhook is the fuel yard's; nobody sells one. Pick it up.
-    smith = await goTo(handle, FUEL_YARD);
-    await say(smith, 'get billhook');
-    smith.close();
+    // ⚠ (soak, 12-21 — #320) The fuel yard's one billhook is no longer
+    // lying there to pick up (the drive carved with no edge tool), and
+    // nobody sells one: the founder clones the drive its own at the mill.
     smith = await goTo(handle, SAWMILL);
+    await cloneHere(SAWMILL, T.billhook);
+    const hook = await say(smith, 'get billhook');
+    expect(hook, `get billhook: ${hook}`).toMatch(/you pick up|billhook/i);
+    expect(hook).not.toMatch(/can'?t|cannot|don'?t see|nothing/i);
     await buy(smith, 'billet');
     await cloneHere(SAWMILL, T.froe); // stays at the mill; the sawyer uses it too
     const rove = await say(smith, 'rive billet into riven-blank');

@@ -31,6 +31,7 @@ import {
   expectOk,
   advanceWorldClock,
   worldClockNow,
+  dress,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -137,7 +138,12 @@ const B = uniqueHandle('rvb');
 
 beforeAll(async () => {
   a = await outfitted(A, ['current log', 'thermometer', 'diving stone']);
+  // ⚠ Dressed: the drive waits outdoors through jumps to open water and a
+  // morning, and an undressed body died of hypothermia at step 1 (sweep-1's
+  // death log, 12-21).
+  await dress(a);
   b = await Session.open(B, { startLocation: BANK });
+  await dress(b);
 }, 300_000);
 
 afterAll(() => {
