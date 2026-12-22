@@ -2820,7 +2820,7 @@ the six, or a reason that is not one line before it merges. It replaces the free
 
 ## The sweep-1 gates (2026-12-21)
 
-Six retro asks, each built census-then-ratchet with a positive fixture
+Five retro asks, each built census-then-ratchet with a positive fixture
 beside its test (the classifier is seen to find the shape that shipped).
 Ceilings are this branch's census on 2026-12-21; the lead re-pins at merge.
 
