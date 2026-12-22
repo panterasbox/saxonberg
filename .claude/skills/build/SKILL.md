@@ -244,6 +244,21 @@ rules did not hold* 5). So every delegated brief includes, inline:
    failures the branch's. Ask the soak lane for master's run.
 7. **A wait loop brackets its `pgrep -f` pattern** (`pgrep -f '[t]ypescript/bin/tsc'`): an unbracketed pattern
    matches its own shell and the loop never ends — five such loops ran for days on one build.
+8. ⛔ **The verification budget, inline** — a full drive run is for the **record**, never for iterating: after a run,
+   fix **every** failure it showed as one batch, re-run **only the failing steps** (`vitest -t`), then one final full
+   run. Before any check of 10+ minutes, the agent writes what it will verify that is not verified yet — one fix is
+   the wrong check. It reports the wall time of every run, and why any step costs over 60 s.
+
+### ⛔⛔ The watchdog — every delegation gets a measured trigger (2026-12-22)
+
+An agent has no sense of time, so the orchestrating session **arms a timer with every handoff**: state the estimate,
+then start a background `sleep` at **1.5× the estimate** (`run_in_background`, so the harness wakes you when it
+exits). When it fires, or whenever a task notification's elapsed time passes the estimate, ask **"why is this taking
+so long?"** — read the actual runs (log timestamps, how many full re-runs, the slowest steps) and steer or re-plan.
+Never relay "still running" without having looked. *Evidence:* sanitation W10a ran its 49-step drive **11 times**
+at ~20 min each, one fix per run, for 5½ h against a 2 h estimate; every notification showed the time climbing and
+nobody asked until the owner did: *"you should be asking yourself 'why is this taking so long' but you have no sense
+of time so we need some kind of measured trigger."*
 
 ### ⭐ Fix, fix, fix — then verify (2026-11-30)
 
