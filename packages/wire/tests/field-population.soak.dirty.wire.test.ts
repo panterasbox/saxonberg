@@ -472,6 +472,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // (The compost is bought at step 9: with both seed sacks in hand a third
     // sack is set down at the counter and left there.)
     await goTo(HOME_FIELD);
+    // The store was a fresh login, which ended the shift: back on it.
+    await act(p, 'clock on');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
     // sows is ploughed by name.
     for (const field of ['the gate end', 'the middle', 'the far side']) {
