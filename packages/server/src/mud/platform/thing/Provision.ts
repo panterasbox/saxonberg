@@ -65,6 +65,11 @@ import type { Crafted } from '../../lib/craft/Crafted';
 // the shipped `FreshnessMixin` clock is how a competent assayer says
 // *what this says now is about the journey, not the batch*, with no
 // second clock anywhere.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Freshness, Moisture, ThermalDose, Thermal rather than
+// Thermal, Freshness, ThermalDose, Moisture. The tree has no one order for
+// those lines yet; choosing one is the owner's.
 const ProvisionBase = SampledMixin(
   CraftedMixin(
     CompositionMixin(

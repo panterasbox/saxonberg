@@ -61,7 +61,11 @@ function sprinklerAugmenter(text: string, host: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
-const SprinklerBase = IrrigatingMixin(ThrottleableMixin(SealableMixin(Good)));
+const SprinklerBase = ThrottleableMixin(
+  SealableMixin(
+    IrrigatingMixin(Good),
+  ),
+);
 
 export default class Sprinkler extends SprinklerBase {
   static markupAugmenters: MarkupAugmenter[] = [sprinklerAugmenter];

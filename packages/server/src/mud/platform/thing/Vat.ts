@@ -93,6 +93,12 @@ function caskDial(key: string, fallback: number): number {
 // of their own for that alone. It sits just inside Assembled (the canonical
 // mixin order, cms D18): when both composition rules fail, the assembly's
 // is the one reported.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Durable, Maturing, Assembled, Sealable,
+// Thermal, Soilable rather than Bulkable, Thermal, Sealable, Maturing,
+// Durable, Assembled, Soilable. The tree has no one order for those lines
+// yet; choosing one is the owner's.
 const VatBase = SoilableMixin(
   AssembledMixin(
     PlacingMixin(

@@ -23,6 +23,11 @@ import { CraftedMixin } from '../../lib/craft/Crafted';
 import { DurableMixin } from '../../lib/material/Durable';
 import { AssembledMixin } from '../../lib/craft/Assembled';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Durable, Assembled, Sealable rather than Sealable,
+// Durable, Assembled. The tree has no one order for those lines yet; choosing
+// one is the owner's.
 const BarrelBase = AssembledMixin(
   DurableMixin(CraftedMixin(SealableMixin(ContainerMixin(Good)))),
 );

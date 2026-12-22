@@ -30,6 +30,10 @@ import { CraftedMixin } from '../../lib/craft/Crafted';
 
 // ⭐ An ingot or a struck token may bear a stamped device — a smelter's mark,
 // a die's (`MarkedMixin`); a plain one bears none and reads as before.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Marked, Thermal rather than Thermal, Marked. The tree has
+// no one order for those lines yet; choosing one is the owner's.
 const IngotBase = MarkedMixin(CraftedMixin(AlloyedMixin(ManualBuildMixin(MeltableMixin(ThermalMixin(Good))))));
 
 export default class Ingot extends IngotBase {}

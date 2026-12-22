@@ -60,6 +60,11 @@ import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
 // VESSEL's own making, never the batch's — a batch's grade, maker and
 // recipe ride its payload (matter-model-overlaps D2), and a draw for
 // washing refuses a crafted PRODUCT by that payload, not by the holder.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Durable, Assembled, Thermal rather than
+// Bulkable, Thermal, Durable, Assembled. The tree has no one order for those
+// lines yet; choosing one is the owner's.
 const ReceptacleBase = WaterDrawableMixin(AssembledMixin(
   DurableMixin(ThermalMixin(BulkableMixin(Good))),
 ));

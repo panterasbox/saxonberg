@@ -25,7 +25,13 @@ import type { LineOutcome } from '../../lib/spatial/Line';
 
 // ⭐ Held in a hand (size and carrying D18): a lead's end is gripped, so it
 // is `Wieldable` — the hand slots' `accepts` — and never pocketed.
-export default class LineEnd extends TieableMixin(TetherEndMixin(WieldableMixin(SlottableMixin(Good)))) {
+export default class LineEnd extends WieldableMixin(
+  TieableMixin(
+    TetherEndMixin(
+      SlottableMixin(Good),
+    ),
+  ),
+) {
   static commandContributions: CommandContributions = {
     self: [],
     // Whoever holds the end (item → holder) can signal up it and tie it to

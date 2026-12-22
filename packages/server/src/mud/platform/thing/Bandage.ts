@@ -23,6 +23,10 @@ import { ThermalMixin } from '../../lib/thermal/Thermal';
  * pot's heat reaches it; Contaminable so the kill law has something to
  * kill.
  */
-export default class Bandage extends DressingMixin(
-  SoilableMixin(ContaminableMixin(ThermalMixin(Good))),
+export default class Bandage extends SoilableMixin(
+  ThermalMixin(
+    DressingMixin(
+      ContaminableMixin(Good),
+    ),
+  ),
 ) {}

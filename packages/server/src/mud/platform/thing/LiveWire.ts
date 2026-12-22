@@ -20,8 +20,6 @@ import { VisibleMixin } from '../../lib/description/Visible';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { EnergizedMixin } from '../../lib/electricity/Energized';
 
-const LiveWireBase = SwitchableMixin(
-  EnergizedMixin(VisibleMixin(Good)),
-);
+const LiveWireBase = VisibleMixin(SwitchableMixin(EnergizedMixin(Good)));
 
 export default class LiveWire extends LiveWireBase {}

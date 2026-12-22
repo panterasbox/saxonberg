@@ -46,6 +46,10 @@ const SPREAD_COOLING = 1.5;
 /** An oily cloth catches far below a dry one. */
 const OILY_IGNITION_K = 420;
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Thermal, Wet rather than Wet, Thermal. The tree has no
+// one order for those lines yet; choosing one is the owner's.
 export default class Rag extends SelfHeatingMixin(
   CombustibleMixin(ThermalMixin(ReservedMixin(WetMixin(StackableMixin(Good))))),
 ) {

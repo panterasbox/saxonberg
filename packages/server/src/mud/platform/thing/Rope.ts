@@ -219,8 +219,14 @@ const ropeAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   return text && text.length > 0 ? `${text}\n\n${all}` : all;
 };
 
-export default class Rope extends CuttableMixin(
-  SpliceableMixin(TieableMixin(ClimbableMixin(GradedMixin(Line)))),
+export default class Rope extends TieableMixin(
+  SpliceableMixin(
+    GradedMixin(
+      CuttableMixin(
+        ClimbableMixin(Line),
+      ),
+    ),
+  ),
 ) {
   static commandContributions: CommandContributions = {
     self: [],

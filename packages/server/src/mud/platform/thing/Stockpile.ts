@@ -24,7 +24,7 @@ import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { StoreLine } from '../../lib/storage/StoreLine';
 
-const StockpileBase = PersistableMixin(StoreMixin(Holder));
+const StockpileBase = StoreMixin(PersistableMixin(Holder));
 
 export default class Stockpile extends StockpileBase {
   static fieldMeta: FieldMeta = {};

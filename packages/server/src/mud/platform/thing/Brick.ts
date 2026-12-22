@@ -22,6 +22,11 @@ import { MarkedMixin } from '../../lib/description/Marked';
 /** Where a brick sat in a clamp (ceramics D15) — `''` when it has not. */
 export type ClampPosition = 'channel' | 'middle' | 'skin' | '';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Durable, Marked, Moisture, Greenware, Thermal rather than
+// Thermal, Durable, Moisture, Marked, Greenware. The tree has no one order
+// for those lines yet; choosing one is the owner's.
 const BrickBase = GreenwareMixin(
   MarkedMixin(MoistureMixin(
     StackableMixin(DurableMixin(CraftedMixin(CompositionMixin(ThermalMixin(Good))))),

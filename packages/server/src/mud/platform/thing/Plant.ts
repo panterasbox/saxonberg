@@ -88,6 +88,11 @@ const ROOT_ZONE_FULL_WITHIN = 0.01;
 // ⭐ Sampled (field population D6/D7): every plant may carry a provenance
 // stamp (its label is the Thing root's since species W6) — a pot lily as much as a stem
 // pulled from a field. Both are inert fields.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Growing, Organism, Thermal rather than Thermal, Organism,
+// Growing. The tree has no one order for those lines yet; choosing one is the
+// owner's.
 const PlantBase = SampledMixin(
   SlottableMixin(GrowingMixin(ReservedMixin(OrganismMixin(ThermalMixin(Good))))),
 );

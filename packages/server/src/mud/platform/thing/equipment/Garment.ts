@@ -97,6 +97,11 @@ import { MaterialApi } from '../../../api/material';
 // sit inside Assembled and Durable (the canonical mixin order, cms D18): the
 // assembly's composition rule reports first, and condition is captured over
 // the holder it wears on.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Constructed, Dyed, Durable, Assembled, Soilable rather
+// than Dyed, Constructed, Durable, Assembled, Soilable. The tree has no one
+// order for those lines yet; choosing one is the owner's.
 const GarmentBase = SoilableMixin(
   AssembledMixin(
     CraftedMixin(

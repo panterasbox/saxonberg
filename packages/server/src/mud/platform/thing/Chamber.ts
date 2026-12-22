@@ -38,7 +38,7 @@ import { ContainerMixin } from '../../lib/spatial/Container';
 import { AtmosphericMixin } from '../../lib/biome/Atmospheric';
 import type { FieldMeta } from '../../lib/mixin';
 
-const ChamberBase = AtmosphericMixin(ContainerMixin(ThingBase));
+const ChamberBase = ContainerMixin(AtmosphericMixin(ThingBase));
 
 export default class Chamber extends ChamberBase {
   static fieldMeta: FieldMeta = {};

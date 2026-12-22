@@ -45,7 +45,13 @@ const SLUNG_SLOT = 'back';
 
 const ShieldBase = WieldableMixin(
   SlottableMixin(
-    AssembledMixin(CraftedMixin(DurableMixin(ConstructedMixin(Good)))),
+    AssembledMixin(
+      DurableMixin(
+        CraftedMixin(
+          ConstructedMixin(Good),
+        ),
+      ),
+    ),
   ),
 );
 

@@ -38,7 +38,13 @@ import Sheet from './Sheet';
 import { Placements } from '../../lib/spatial/Placement';
 
 // ⭐ It is TURNED (`TurnableMixin`), which is also what affords `turn`.
-export default class ScrewPress extends TurnableMixin(ToolMixin(DurableMixin(PlacingMixin(Good)))) {
+export default class ScrewPress extends TurnableMixin(
+  ToolMixin(
+    PlacingMixin(
+      DurableMixin(Good),
+    ),
+  ),
+) {
   public override fixedInPlace = true;
 
   static fieldMeta: FieldMeta = {
