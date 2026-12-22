@@ -42,7 +42,7 @@ import { ForumEventFired } from '../../../lib/forum/ForumEvent';
 import type Entry from '../../../lib/forum/Entry';
 import { WikiApi } from '../../../api/wiki';
 import { Mml } from '../../../api/mml';
-import type { ArgumentLensNode } from '../../../api/forums';
+import type { ArgumentLensNode, ThreadCounts } from '../../../api/forums';
 import type Interactive from '../Interactive';
 import type { Subscription } from '../../../api/event';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -89,6 +89,8 @@ interface ForumSubState {
   subscriptionId: string;
   scope: ForumSubscriptionScope;
   lastResult: Map<string, ForumProjectedRecord>;
+  /** A thread scope's board — whose listings its read mark refreshes (D11). */
+  threadSubject: string | null;
 }
 
 export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(Idea) {
@@ -167,6 +169,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       subscriptionId,
       scope: canonical,
       lastResult,
+      threadSubject:
+        canonical.kind === 'thread' && records[0] !== undefined && !isSubjectRecord(records[0]) ? records[0].subject : null,
     };
 
     let bucket = this.registry.get(interactive);
@@ -178,6 +182,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     handle.state = state;
     this.indexAdd(state);
     this.ensureListener();
+    // ⭐ A thread on screen is read (forums D11): at open, on each delta, at close.
+    this.markThreadRead(state, viewer);
     return { scope: canonical, records };
   }
 
@@ -186,7 +192,20 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   public override closeSubscription(handle: LiveSubscription): void {
     const state = handle.state as ForumSubState | undefined;
     if (state === undefined) return;
+    // A paused thread was marked when it went off screen.
+    if (!handle.isPaused()) {
+      const viewer = this.viewerOf(state.interactive);
+      if (viewer !== null) this.markThreadRead(state, viewer);
+    }
     this.forget(state);
+  }
+
+  /** Off screen: what was on it until now was read (forums D11). */
+  @CallSecurity(SubscriptionSourceCallers)
+  public override pauseSubscription(handle: LiveSubscription): void {
+    const state = handle.state as ForumSubState | undefined;
+    const viewer = state === undefined ? null : this.viewerOf(state.interactive);
+    if (state !== undefined && viewer !== null) this.markThreadRead(state, viewer);
   }
 
   /** ⭐ The forum source wakes itself — the forum event ledger marks what changed. */
@@ -317,6 +336,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       }
       const readers = await AccessApi.readersOf(s.getPath());
       const continuesAt = s.continuesAt();
+      const flairs = s.flairs();
       out.push({
         id: s.getPath(),
         path: s.getPath(),
@@ -326,6 +346,13 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         surfaces: SURFACE_ORDER.filter((surface) => s.hasSurface(surface)),
         closed: s.isClosed() ? { continuesAt } : null,
         openObjections,
+        // ⭐ Post mode's board list (forums W7): Home is what the reader
+        // follows, Your boards what they hold the pen at.
+        ...(MixinApi.isSubjectSubscriber(viewer)
+          ? { followed: (await viewer.subjectSubscription(s.getPath())).followed }
+          : {}),
+        ...((await AccessApi.canAtPath(viewer, 'write-document', s.getPath())) ? { held: true as const } : {}),
+        ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
       });
     }
     return out;
@@ -352,6 +379,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       const edited = e.getEditedAt();
       return {
         id: e._id ?? '',
+        ...(e.getShort() !== '' ? { short: e.getShort() } : {}),
         parent: e.getParent(),
         subject: e.getSubject(),
         author,
@@ -386,20 +414,33 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(entries.map((e) => e.getAuthor()));
     const reading = await readingFor(viewer, entries[0]?.getSubject() ?? null);
-    const comments = await ForumsApi.commentCounts(entries.filter((e) => e.isRoot()).map((e) => e._id ?? ''));
-    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading, comments)));
+    const roots = entries.filter((e) => e.isRoot()).map((e) => e._id ?? '');
+    // ⭐ How far this reader has read each thread (forums D11): a row counts
+    // the replies after it — none for a thread they never opened.
+    const readTo = new Map<string, number>();
+    if (MixinApi.isSubjectSubscriber(viewer)) {
+      const marks = viewer.readMarksOf(roots.map(threadPlace));
+      for (const id of roots) {
+        const at = marks.get(threadPlace(id));
+        if (at !== undefined) readTo.set(id, at);
+      }
+    }
+    const comments = await ForumsApi.commentCounts(roots, readTo);
+    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading, comments, readTo)));
   }
 
   private async projectEntry(
     entry: Entry,
     names: Map<string, string>,
     reading: Reading,
-    comments: Map<string, number>,
+    comments: Map<string, ThreadCounts>,
+    readTo: ReadonlyMap<string, number>,
   ): Promise<ForumEntryRecord> {
     const displayScore = await ForumsApi.displayScoreFor(entry);
     const read = await reading.bodyOf(entry);
     return {
       id: entry._id ?? '',
+      ...(entry.getShort() !== '' ? { short: entry.getShort() } : {}),
       parent: entry.getParent(),
       subject: entry.getSubject(),
       author: entry.getAuthor(),
@@ -415,7 +456,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       createdAt: entry.createdAt.getTime(),
       editedAt: entry.getEditedAt() ? entry.getEditedAt()!.getTime() : null,
       ...reading.marksOf(entry, read.body),
-      ...(entry.isRoot() ? { commentCount: comments.get(entry._id ?? '') ?? 0 } : {}),
+      ...(entry.isRoot() ? rowCounts(entry._id ?? '', comments, readTo) : {}),
     };
   }
 
@@ -524,6 +565,21 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     const changes = diffRecords(state.lastResult, newMap);
     state.lastResult = newMap;
     state.handle.push(changes);
+    if (changes.length > 0 && !state.handle.isPaused()) this.markThreadRead(state, viewer);
+  }
+
+  /**
+   * ⭐ Mark a thread subscription's thread read for its viewer, now (forums
+   * D11) — and re-read that viewer's own listings of the thread's board,
+   * so its row's *new* count clears where they can see it. Anything else
+   * is a skip: a board or a rail is not read by being looked at.
+   */
+  private markThreadRead(state: ForumSubState, viewer: Stuff & Sensor): void {
+    if (state.scope.kind !== 'thread' || !MixinApi.isSubjectSubscriber(viewer)) return;
+    viewer.markRead(threadPlace(state.scope.id), Date.now());
+    for (const other of this.registry.get(state.interactive)?.values() ?? []) {
+      if (other.scope.kind === 'board' && other.scope.id === state.threadSubject) this.markDirty(other);
+    }
   }
 
   private teardown(state: ForumSubState): void {
@@ -785,6 +841,9 @@ function subjectRecordsEqual(
     a.audience.kind === b.audience.kind &&
     a.audience.label === b.audience.label &&
     a.openObjections === b.openObjections &&
+    a.followed === b.followed &&
+    a.held === b.held &&
+    (a.flairs ?? []).join('\u0000') === (b.flairs ?? []).join('\u0000') &&
     (a.closed?.continuesAt ?? null) === (b.closed?.continuesAt ?? null) &&
     (a.closed === null) === (b.closed === null) &&
     a.surfaces.length === b.surfaces.length &&
@@ -794,6 +853,7 @@ function subjectRecordsEqual(
 
 function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
   return (
+    a.short === b.short &&
     a.up === b.up &&
     a.down === b.down &&
     a.score === b.score &&
@@ -822,4 +882,22 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
     a.snippet === b.snippet &&
     JSON.stringify(a.reactions ?? []) === JSON.stringify(b.reactions ?? [])
   );
+}
+
+/** The read-mark place of a thread (forums D11). */
+function threadPlace(rootId: string): string {
+  return `thread:${rootId}`;
+}
+
+/** A thread row's counts: its replies, and — once the reader has read it — how many came since. */
+function rowCounts(
+  rootId: string,
+  comments: ReadonlyMap<string, ThreadCounts>,
+  readTo: ReadonlyMap<string, number>,
+): Pick<ForumEntryRecord, 'commentCount' | 'newCount'> {
+  const counts = comments.get(rootId);
+  return {
+    commentCount: counts?.comments ?? 0,
+    ...(readTo.has(rootId) ? { newCount: counts?.fresh ?? 0 } : {}),
+  };
 }

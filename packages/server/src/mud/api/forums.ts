@@ -128,6 +128,13 @@ function logic(): ForumsLogic {
   );
 }
 
+/** A thread root's reply counts (forums W4, D11): every reply, and those since the reader's read mark when they have one. */
+export interface ThreadCounts {
+  comments: number;
+  /** Replies after the reader's read mark — present only when they have read the thread. */
+  fresh?: number;
+}
+
 /** An entry named by a word (`ForumsApi.findEntry`): the one it names, or why none. */
 export type EntryFound =
   | { ok: true; entry: Entry }
@@ -224,12 +231,16 @@ export class ForumsApi {
 
   /**
    * How many replies each thread root has, every depth (forums W4: a row's
-   * comment count) — one read for a whole board listing. Roots with none
-   * are absent.
+   * comment count), and — for a root the reader has a read mark on in
+   * `readTo` (root id → ms, forums D11) — how many came after it: one read
+   * for a whole board listing. Roots with no replies are absent.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
-  static async commentCounts(rootIds: readonly string[]): Promise<Map<string, number>> {
-    return logic().commentCounts(rootIds);
+  static async commentCounts(
+    rootIds: readonly string[],
+    readTo?: ReadonlyMap<string, number>,
+  ): Promise<Map<string, ThreadCounts>> {
+    return logic().commentCounts(rootIds, readTo);
   }
 
   static async getVoteState(entry: Entry, voter: string): Promise<VoteState> {

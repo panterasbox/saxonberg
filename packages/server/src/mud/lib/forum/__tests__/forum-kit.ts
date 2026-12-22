@@ -87,10 +87,15 @@ export function installForumKit(): ForumKit {
     async (c: string, query: Record<string, unknown>) =>
       [...col(c).values()].filter((d) =>
         Object.entries(query).every(([k, v]) =>
-          // `{ $regex }` — a short id's start (forums, after W5); else equality.
+          // `{ $regex }` (a short id's start), `{ $in }` and `{ $ne }` (a
+          // board's reply counts, forums W4/W7); else equality.
           v !== null && typeof v === 'object' && '$regex' in v
             ? typeof d[k] === 'string' && new RegExp(String((v as { $regex: unknown }).$regex)).test(d[k] as string)
-            : d[k] === v,
+            : v !== null && typeof v === 'object' && '$in' in v
+              ? ((v as { $in: unknown[] }).$in).includes(d[k])
+              : v !== null && typeof v === 'object' && '$ne' in v
+                ? (d[k] ?? null) !== (v as { $ne: unknown }).$ne
+                : d[k] === v,
         ),
       ) as never,
   );

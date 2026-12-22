@@ -1,0 +1,321 @@
+/**
+ * ⭐ Post mode (forums W7, D24): the board list grouped by who holds the
+ * board's path, the feed as Reddit rows (Hot · New · Top, pinned first),
+ * the thread's per-entry controls — every one a command from the sheet —
+ * and Create post, whose refusal keeps the text with its kept line.
+ */
+
+import React from "react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ForumEntryRecord, ForumSubjectRecord } from "@saxonberg/types";
+import { websocketClient } from "../../../services/websocket";
+import { useStore } from "../../../store";
+import { BoardList } from "../BoardList";
+import { Feed } from "../Feed";
+import { Thread } from "../Thread";
+import { CreatePost, postCommand } from "../CreatePost";
+import { feedPaths, groupBoards, ageOf } from "../postView";
+import { sortFeed } from "../sort";
+import { keptLineFor } from "../../editor/kept";
+
+const HOUR = 3_600_000;
+
+function subject(path: string, over: Partial<ForumSubjectRecord> = {}): ForumSubjectRecord {
+  return {
+    id: path,
+    path,
+    title: path,
+    parent: null,
+    audience: { kind: "public", label: "public" },
+    surfaces: ["open-forum"],
+    closed: null,
+    openObjections: 0,
+    followed: true,
+    ...over,
+  };
+}
+
+function entry(id: string, over: Partial<ForumEntryRecord> = {}): ForumEntryRecord {
+  return {
+    id,
+    short: id.slice(-4),
+    parent: null,
+    subject: "/forum/tavern-talk",
+    author: "p-remy",
+    authorName: "Remy",
+    title: `Thread ${id}`,
+    body: "<p>hello</p>",
+    up: 1,
+    down: 0,
+    score: 1,
+    displayScore: 1,
+    state: "active",
+    promotedTo: null,
+    createdAt: Date.now() - HOUR,
+    ...over,
+  };
+}
+
+beforeEach(() => {
+  const range = Range.prototype as unknown as { getClientRects?: () => unknown; getBoundingClientRect?: () => unknown };
+  range.getClientRects ??= () => [];
+  range.getBoundingClientRect ??= () => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 });
+  vi.spyOn(websocketClient, "draftRead").mockResolvedValue(null);
+  vi.spyOn(websocketClient, "draftWrite").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("the board list (requirements § The screen)", () => {
+  const subjects = [
+    subject("/forum/general"),
+    subject("/forum/tavern-talk", { held: true }),
+    subject("/home/ava/subjects/notes", { held: true }),
+    subject("/compact/legislature/floor", { surfaces: ["ordered-forum", "open-chat"] }),
+    subject("/compact/legislature/capital"),
+    subject("/test/help", { surfaces: ["open-chat"] }),
+  ];
+
+  it("groups by who holds the path: the Compact's under /compact, yours where you hold the pen; a chat is no board", () => {
+    const { yours, compact } = groupBoards(subjects);
+    expect(yours.map((s) => s.path)).toEqual(["/forum/tavern-talk", "/home/ava/subjects/notes"]);
+    expect(compact.map((s) => s.path)).toEqual(["/compact/legislature/capital", "/compact/legislature/floor"]);
+  });
+
+  it("Home reads the followed open boards, /forum the commons' — an argument board stands in neither", () => {
+    const unfollowed = subjects.map((s) => (s.path === "/forum/general" ? { ...s, followed: false } : s));
+    expect(feedPaths({ kind: "home" }, unfollowed)).toEqual([
+      "/compact/legislature/capital",
+      "/forum/tavern-talk",
+      "/home/ava/subjects/notes",
+    ]);
+    expect(feedPaths({ kind: "all" }, subjects)).toEqual(["/forum/general", "/forum/tavern-talk"]);
+    expect(feedPaths({ kind: "board", path: "/forum/x" }, subjects)).toEqual(["/forum/x"]);
+  });
+
+  it("renders Home, /forum, Your boards and Compact, and picks a place", () => {
+    const onPlace = vi.fn();
+    render(<BoardList subjects={subjects} place={{ kind: "home" }} onPlace={onPlace} />);
+    const list = screen.getByTestId("board-list");
+    expect(list.textContent).toBe("Home/forumYour boardstavern-talknotesCompactcapitalfloor");
+    fireEvent.click(within(list).getByText("tavern-talk"));
+    expect(onPlace).toHaveBeenCalledWith({ kind: "board", path: "/forum/tavern-talk" });
+  });
+});
+
+describe("the feed (drive 19)", () => {
+  const old = entry("aaaa0001", { score: 40, up: 40, displayScore: 40, createdAt: Date.now() - 48 * HOUR });
+  const fresh = entry("aaaa0002", { score: 2, up: 2, displayScore: 2, createdAt: Date.now() - HOUR });
+  const pinned = entry("aaaa0003", { pinned: true, score: 0, up: 0, displayScore: 0, createdAt: Date.now() - 72 * HOUR });
+
+  it("Hot, New and Top reorder; a pinned thread stays first", () => {
+    expect(sortFeed([old, fresh, pinned], "new").map((r) => r.id)).toEqual(["aaaa0003", "aaaa0002", "aaaa0001"]);
+    expect(sortFeed([old, fresh, pinned], "top").map((r) => r.id)).toEqual(["aaaa0003", "aaaa0001", "aaaa0002"]);
+    expect(sortFeed([old, fresh, pinned], "hot")[0]!.id).toBe("aaaa0003");
+  });
+
+  it("a row is score, title, flair, author, age, comments, new-since-you-read and a snippet; votes are `forum vote`", () => {
+    const onSend = vi.fn();
+    const onOpenThread = vi.fn();
+    const row = entry("6b29a1b2c3d4e5f6a7b8c9d0", {
+      title: "Weekly sittings?",
+      flair: "proposal",
+      score: 42,
+      displayScore: 42,
+      commentCount: 12,
+      newCount: 2,
+      snippet: "Should the Capital House meet weekly? …",
+      createdAt: Date.now() - 3 * HOUR,
+    });
+    render(
+      <Feed
+        heading="/forum/tavern-talk"
+        records={[row]}
+        sort="hot"
+        onSort={() => undefined}
+        board="/forum/tavern-talk"
+        onCreate={() => undefined}
+        onOpenThread={onOpenThread}
+        onOpenBoard={() => undefined}
+        onSend={onSend}
+        onPreview={() => undefined}
+      />,
+    );
+    const item = document.querySelector(`[data-thread="${row.id}"]`)!;
+    expect(item.textContent).toContain("Weekly sittings?proposal");
+    expect(item.textContent).toContain("by Remy · 3h · 12 comments · ● 2 new");
+    expect(item.textContent).toContain('“Should the Capital House meet weekly? …”');
+    expect(within(item as HTMLElement).getByTestId("score").textContent).toBe("42");
+    fireEvent.click(within(item as HTMLElement).getByLabelText("upvote"));
+    expect(onSend).toHaveBeenCalledWith(`forum vote ${row.id} up`);
+    fireEvent.click(within(item as HTMLElement).getByText("Weekly sittings?"));
+    expect(onOpenThread).toHaveBeenCalledWith(row);
+    expect(screen.getByTestId("create-post").textContent).toBe("+ Create post");
+    expect(Array.from(screen.getByTestId("feed-sort").querySelectorAll("option")).map((o) => o.textContent)).toEqual([
+      "Hot",
+      "New",
+      "Top",
+    ]);
+  });
+
+  it("a thread read to the end shows no new mark; a feed across boards names each row's board", () => {
+    render(
+      <Feed
+        heading="Home"
+        records={[entry("bbbb0001", { commentCount: 1, newCount: 0 })]}
+        sort="hot"
+        onSort={() => undefined}
+        board={null}
+        onCreate={null}
+        onOpenThread={() => undefined}
+        onOpenBoard={() => undefined}
+        onSend={() => undefined}
+        onPreview={() => undefined}
+      />,
+    );
+    expect(screen.queryByTestId("new-count")).toBeNull();
+    expect(screen.queryByTestId("create-post")).toBeNull();
+    expect(screen.getByTestId("post-feed").textContent).toContain("/forum/tavern-talk · by Remy · 1h · 1 comment");
+  });
+
+  it("ages read as the screen's `3h`", () => {
+    const now = 1_000_000_000;
+    expect(ageOf(now - 5 * 60_000, now)).toBe("5m");
+    expect(ageOf(now - 3 * HOUR, now)).toBe("3h");
+    expect(ageOf(now - 50 * HOUR, now)).toBe("2d");
+  });
+});
+
+describe("a thread: every control is a command from the sheet", () => {
+  const ROOT = "6b29a1b2c3d4e5f6a7b8c9d0";
+  const MINE = "7c31a1b2c3d4e5f6a7b8c9d0";
+  const theirs = entry(ROOT, { title: "Weekly sittings?", pinned: true, locked: true });
+  const mine = entry(MINE, {
+    parent: ROOT,
+    title: "",
+    author: "p-ava",
+    authorName: "Ava",
+    source: "my reply",
+    editedAt: Date.now(),
+    reactions: [{ glyph: "🙏", count: 2, mine: true }],
+  });
+
+  beforeEach(() => {
+    useStore.setState({
+      selfIdentityPath: "/platform/agent/Avatar/p-ava",
+      emoteCatalogue: new Map([["thank", { verb: "thank", emoji: "🙏", searchTerms: [], tags: [], slots: [] }]]),
+    });
+  });
+
+  function renderThread(holder: boolean, onSend = vi.fn()): ReturnType<typeof vi.fn> {
+    render(
+      <Thread
+        records={[theirs, mine]}
+        rootId={ROOT}
+        sort="hot"
+        board={subject("/forum/tavern-talk", holder ? { held: true } : {})}
+        held={holder ? [subject("/forum/tavern-talk", { held: true }), subject("/forum/other", { held: true })] : []}
+        onOpenBoard={() => undefined}
+        onSend={onSend}
+        onPreview={() => undefined}
+      />,
+    );
+    return onSend;
+  }
+
+  it("reply · quote · react on every entry; edit · retract · history on yours; (edited) opens the history", () => {
+    const onSend = renderThread(false);
+    const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
+    const reply = document.querySelector(`[data-entry="${MINE}"]`) as HTMLElement;
+    const controls = (el: HTMLElement) => Array.from(el.querySelectorAll("[data-control]")).map((b) => b.textContent);
+    expect(controls(root)).toEqual(["reply", "quote", "react"]);
+    expect(controls(reply)).toEqual(["(edited)", "reply", "quote", "react", "edit", "retract", "history"]);
+    expect(root.textContent).toContain("Locked — no new replies.");
+    expect(root.textContent).toContain("📌 Weekly sittings?");
+    fireEvent.click(within(reply).getByText("retract"));
+    expect(onSend).toHaveBeenLastCalledWith(`forum retract ${MINE}`);
+    fireEvent.click(within(reply).getByText("(edited)"));
+    expect(onSend).toHaveBeenLastCalledWith(`forum history ${MINE}`);
+    // A chip is your reaction: clicking it takes it back.
+    fireEvent.click(within(reply).getByText("🙏 2"));
+    expect(onSend).toHaveBeenLastCalledWith(`react --remove --post ${MINE} thank`);
+  });
+
+  it("react opens the emote picker on the post; a cell sends `react <emote> --post <entry>`", () => {
+    const onSend = renderThread(false);
+    const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
+    fireEvent.click(within(root).getByText("react"));
+    const picker = screen.getByTestId("emote-picker");
+    expect(picker.textContent).toContain(`reacting to #${ROOT.slice(-4)}`);
+    fireEvent.click(picker.querySelector('[data-emote="thank"]')!);
+    expect(onSend).toHaveBeenLastCalledWith(`react --post ${ROOT} thank`);
+  });
+
+  it("the board's holder pins, locks and moves the thread", () => {
+    const onSend = renderThread(true);
+    const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
+    fireEvent.click(within(root).getByText("unpin"));
+    expect(onSend).toHaveBeenLastCalledWith(`forum unpin ${ROOT}`);
+    fireEvent.click(within(root).getByText("unlock"));
+    expect(onSend).toHaveBeenLastCalledWith(`forum unlock ${ROOT}`);
+    fireEvent.click(within(root).getByText("move"));
+    fireEvent.click(within(screen.getByTestId("move-to")).getByText("/forum/other"));
+    expect(onSend).toHaveBeenLastCalledWith(`forum move ${ROOT} /forum/other`);
+  });
+
+  it("reply opens the composer and sends `forum reply <entry>` with the body in fields", async () => {
+    const sent = vi.spyOn(websocketClient, "sendCommandForOutcome").mockResolvedValue({ status: "ok", notes: [] } as never);
+    renderThread(false);
+    const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
+    fireEvent.click(within(root).getByText("quote"));
+    const box = root.querySelector(".ProseMirror") as HTMLElement & { editor?: { commands: { setContent: (s: string) => void } } };
+    act(() => box.editor!.commands.setContent("Yes — Dave said so."));
+    await act(async () => {
+      fireEvent.click(within(root).getByText("Post"));
+    });
+    expect(sent).toHaveBeenCalledWith(`forum reply ${ROOT} --quote ${ROOT}`, { fields: { body: "Yes — Dave said so." } });
+  });
+});
+
+describe("Create post (drive 21; D20)", () => {
+  it("builds the sheet's command: the board, --title, --flair; the body rides fields", () => {
+    expect(postCommand("/forum/tavern-talk", "Weekly sittings?", "proposal")).toBe(
+      'forum post /forum/tavern-talk --title "Weekly sittings?" --flair proposal',
+    );
+    expect(postCommand("/forum/tavern-talk", "  ", "")).toBe("forum post /forum/tavern-talk");
+  });
+
+  it("a refused post keeps its text, with the reason and *Your post is kept in the composer.*; Back closes it", async () => {
+    const REFUSAL = "New accounts can't post links for their first 1 hour.";
+    const sent = vi
+      .spyOn(websocketClient, "sendCommandForOutcome")
+      .mockResolvedValue({ status: "declined", notes: [{ kind: "refused", reason: "x", line: REFUSAL }] } as never);
+    const onClose = vi.fn();
+    await act(async () => {
+      render(<CreatePost board="/forum/tavern-talk" flairs={["proposal"]} onClose={onClose} />);
+    });
+    const dialog = await screen.findByRole("dialog");
+    const box = dialog.querySelector(".ProseMirror") as HTMLElement & { editor?: { commands: { setContent: (s: string) => void } } };
+    act(() => box.editor!.commands.setContent("see https://example.com"));
+    await act(async () => {
+      fireEvent.click(within(dialog).getByText("Post"));
+    });
+    expect(sent).toHaveBeenCalledWith("forum post /forum/tavern-talk", { fields: { body: "see https://example.com" } });
+    expect((await within(dialog).findByRole("alert")).textContent).toBe(`${REFUSAL} Your post is kept in the composer.`);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByTestId("editor-back"));
+    expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("the kept line per kind (owner, after W6)", () => {
+  it("post · reply · edit; nothing for a command of no named kind", () => {
+    expect(keptLineFor("forum post tavern-talk")).toBe("Your post is kept in the composer.");
+    expect(keptLineFor("forum reply 6b29 --quote 6b29")).toBe("Your reply is kept in the composer.");
+    expect(keptLineFor("forum edit 6b29")).toBe("Your edit is kept in the composer.");
+    expect(keptLineFor("chat floor")).toBeUndefined();
+  });
+});

@@ -1,0 +1,297 @@
+/**
+ * Feed — Post mode's middle column (forums W7): a place's threads as
+ * Reddit rows, Hot · New · Top, pinned threads first on a board. A row is
+ * score, title, flair, author, age, comments, new-since-you-read, and a
+ * one-line snippet (requirements § The screen):
+ *
+ *   ▲ 42 ▼  Weekly sittings?   [proposal]
+ *           by Remy · 3h · 12 comments · ● 2 new
+ *           "Should the Capital House meet weekly? …"
+ *
+ * ⭐ Every button sends a real command: the votes are `forum vote`, the
+ * row opens its thread (the scope the server reads it by — opening it is
+ * what marks it read). Sorting is the reader's, over the live records.
+ */
+
+import React from "react";
+import styled from "styled-components";
+import type { ForumEntryRecord } from "@saxonberg/types";
+import { tokens } from "../ui";
+import { sortFeed, sortRecords } from "./sort";
+import { ageOf, POST_SORTS, type PostSort } from "./postView";
+
+type Send = (command: string) => void;
+type Preview = (command: string | null) => void;
+
+export const Head = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${tokens.space.sm};
+  padding: ${tokens.space.sm} ${tokens.space.md};
+  border-bottom: 1px solid ${tokens.color.borderMuted};
+`;
+
+export const Where = styled.span`
+  font-family: ${tokens.font.mono};
+  color: ${tokens.color.fgEmphasis};
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+`;
+
+export const Action = styled.button`
+  font: inherit;
+  padding: 0.1rem ${tokens.space.sm};
+  border: 1px solid ${tokens.color.border};
+  border-radius: ${tokens.radius.sm};
+  background: ${tokens.color.actionBg};
+  color: ${tokens.color.fg};
+  cursor: pointer;
+  &:hover {
+    background: ${tokens.color.actionBgHover};
+  }
+`;
+
+const Rows = styled.ol`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+const RowItem = styled.li`
+  display: flex;
+  gap: ${tokens.space.sm};
+  padding: ${tokens.space.sm} ${tokens.space.md};
+  border-bottom: 1px solid ${tokens.color.borderMuted};
+`;
+
+const Votes = styled.div`
+  flex: none;
+  width: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
+
+const VoteButton = styled.button`
+  appearance: none;
+  background: none;
+  border: none;
+  color: ${tokens.color.fgMuted};
+  cursor: pointer;
+  padding: 0;
+  &:hover {
+    color: ${tokens.color.fgEmphasis};
+  }
+`;
+
+const Score = styled.span`
+  font-family: ${tokens.font.mono};
+  color: ${tokens.color.fg};
+`;
+
+const Main = styled.div`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+`;
+
+const Title = styled.button`
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  color: ${tokens.color.fgEmphasis};
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+export const FlairChip = styled.span`
+  font-size: ${tokens.font.small};
+  margin-left: ${tokens.space.sm};
+  padding: 0 ${tokens.space.xs};
+  border: 1px solid ${tokens.color.border};
+  border-radius: ${tokens.radius.sm};
+  color: ${tokens.color.fgMuted};
+  font-weight: 400;
+`;
+
+export const Meta = styled.span`
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fgMuted};
+`;
+
+const Fresh = styled.span`
+  color: ${tokens.color.accent};
+`;
+
+const Snippet = styled.span`
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fg};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const BoardLink = styled.button`
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-family: ${tokens.font.mono};
+  color: ${tokens.color.fgMuted};
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+/** ▲ score ▼ — each a `forum vote` (repeating a direction takes it back). */
+export function VoteControls({
+  entry,
+  onSend,
+  onPreview,
+}: {
+  entry: ForumEntryRecord;
+  onSend: Send;
+  onPreview: Preview;
+}): React.ReactElement {
+  const vote = (direction: "up" | "down"): React.ReactElement => {
+    const cmd = `forum vote ${entry.id} ${direction}`;
+    return (
+      <VoteButton
+        type="button"
+        aria-label={direction === "up" ? "upvote" : "downvote"}
+        data-vote={direction}
+        onClick={() => onSend(cmd)}
+        onMouseEnter={() => onPreview(cmd)}
+        onMouseLeave={() => onPreview(null)}
+      >
+        {direction === "up" ? "▲" : "▼"}
+      </VoteButton>
+    );
+  };
+  return (
+    <Votes>
+      {vote("up")}
+      <Score data-testid="score">{entry.displayScore === null ? "···" : entry.displayScore}</Score>
+      {vote("down")}
+    </Votes>
+  );
+}
+
+/** What a sealed or retracted root reads as, in place of its title. */
+export function sealedTitle(r: ForumEntryRecord): string | null {
+  if (r.removed !== undefined) return `removed by a moderator — ${r.removed}`;
+  if (r.retracted === true) return "retracted by its author";
+  return null;
+}
+
+/** The byline: by Remy · 3h · 12 comments · ● 2 new. */
+function byline(r: ForumEntryRecord): React.ReactNode {
+  const comments = r.commentCount ?? 0;
+  return (
+    <>
+      by {r.authorName || "someone"} · {ageOf(r.createdAt)} · {comments} {comments === 1 ? "comment" : "comments"}
+      {(r.newCount ?? 0) > 0 ? (
+        <>
+          {" · "}
+          <Fresh data-testid="new-count">● {r.newCount} new</Fresh>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+export interface FeedProps {
+  /** The heading: a board's path, Home, or `/forum`. */
+  heading: string;
+  records: readonly ForumEntryRecord[];
+  sort: PostSort;
+  onSort: (sort: PostSort) => void;
+  /** Present on one board: pinned threads first, and the rows name no board. */
+  board: string | null;
+  /** Shown only where a post can go (one board with an open forum). */
+  onCreate: (() => void) | null;
+  onOpenThread: (r: ForumEntryRecord) => void;
+  onOpenBoard: (path: string) => void;
+  onSend: Send;
+  onPreview: Preview;
+}
+
+export function Feed({
+  heading,
+  records,
+  sort,
+  onSort,
+  board,
+  onCreate,
+  onOpenThread,
+  onOpenBoard,
+  onSend,
+  onPreview,
+}: FeedProps): React.ReactElement {
+  const rows = React.useMemo(
+    () => (board !== null ? sortFeed(records, sort) : sortRecords(records, sort)),
+    [records, sort, board],
+  );
+  return (
+    <section data-testid="post-feed" data-sort={sort}>
+      <Head>
+        <Where>{heading}</Where>
+        <select aria-label="sort" data-testid="feed-sort" value={sort} onChange={(e) => onSort(e.target.value as PostSort)}>
+          {POST_SORTS.map((o) => (
+            <option key={o.sort} value={o.sort}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        {onCreate !== null ? (
+          <Action type="button" data-testid="create-post" onClick={onCreate}>
+            + Create post
+          </Action>
+        ) : null}
+      </Head>
+      <Rows>
+        {rows.map((r) => {
+          const sealed = sealedTitle(r);
+          return (
+            <RowItem key={r.id} data-thread={r.id} data-pinned={r.pinned === true ? "true" : undefined}>
+              <VoteControls entry={r} onSend={onSend} onPreview={onPreview} />
+              <Main>
+                <span>
+                  <Title type="button" onClick={() => onOpenThread(r)}>
+                    {r.pinned === true ? "📌 " : null}
+                    {sealed ?? r.title}
+                  </Title>
+                  {r.flair !== undefined ? <FlairChip>{r.flair}</FlairChip> : null}
+                  {r.locked === true ? <FlairChip>Locked</FlairChip> : null}
+                </span>
+                <Meta>
+                  {board === null ? (
+                    <>
+                      <BoardLink type="button" onClick={() => onOpenBoard(r.subject)}>
+                        {r.subject}
+                      </BoardLink>
+                      {" · "}
+                    </>
+                  ) : null}
+                  {byline(r)}
+                </Meta>
+                {r.snippet !== undefined && sealed === null ? <Snippet>&ldquo;{r.snippet}&rdquo;</Snippet> : null}
+              </Main>
+            </RowItem>
+          );
+        })}
+      </Rows>
+    </section>
+  );
+}

@@ -1,7 +1,7 @@
 /**
  * ModeTabs — the phone's modes, along the bottom (client-surface W6).
  * Each is a real `cockpit mode <m>`; hidden while the keyboard is up.
- * Govern is the fifth (floor S19).
+ * Govern is the fifth (floor S19); Post the second (forums D24).
  */
 
 import React from "react";
@@ -30,6 +30,7 @@ const Tab = styled.button<{ $on: boolean }>`
 
 const TABS: { mode: CockpitMode; label: string }[] = [
   { mode: "chat", label: "Chat" },
+  { mode: "post", label: "Post" },
   { mode: "explore", label: "Explore" },
   { mode: "watch", label: "Watch" },
   { mode: "build", label: "Build" },

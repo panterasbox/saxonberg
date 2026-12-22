@@ -490,7 +490,7 @@ suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (driv
     const records = await forumRecords(ava, { kind: 'thread', id: threadFull });
     const body = String(records.find((r) => String(r.id).endsWith(id))?.body ?? '');
     expect(body, body).toContain(`<ref kind="thread" to="${threadFull}">Should the bar open Sundays?</ref>`);
-    expect(body, body).toMatch(new RegExp(`<ref kind="post" to="${reply}[0-9a-f]*">`));
+    expect(body, body).toMatch(new RegExp(`<ref kind="post" to="[0-9a-f]*${reply}">`));
     const opened = await run(ava, `forum read ${reply}`);
     expect(opened.text, opened.text).toContain(`(#${thread}…)`);
     // A bill the docket does not have stays as typed.

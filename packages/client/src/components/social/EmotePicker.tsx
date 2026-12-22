@@ -169,6 +169,8 @@ const SendBtn = styled.button`
 export interface EmotePickerProps {
   /** The act being reacted to — its gutter number. */
   frameId: number;
+  /** ⭐ A forum post being reacted to instead (forums W7): its id, and its short id for the header. */
+  post?: { id: string; short: string };
   /** Verbs the viewer has already reacted with, which makes a second
    *  click on one an un-react. */
   mine: readonly string[];
@@ -180,6 +182,7 @@ export interface EmotePickerProps {
 
 export function EmotePicker({
   frameId,
+  post,
   mine,
   onCommandClick,
   onCommandPreview,
@@ -206,6 +209,7 @@ export function EmotePicker({
   const command = entry
     ? composeReactCommand({
         frameId,
+        ...(post !== undefined ? { postId: post.id } : {}),
         verb: entry.verb,
         slots: entry.slots,
         values,
@@ -226,6 +230,7 @@ export function EmotePicker({
       onCommandClick(
         composeReactCommand({
           frameId,
+          ...(post !== undefined ? { postId: post.id } : {}),
           verb: e.verb,
           remove: mine.includes(e.verb),
         }),
@@ -241,6 +246,7 @@ export function EmotePicker({
         ? null
         : composeReactCommand({
             frameId,
+            ...(post !== undefined ? { postId: post.id } : {}),
             verb: e.verb,
             slots: e.slots,
             values: e.verb === selected ? values : {},
@@ -252,7 +258,7 @@ export function EmotePicker({
     <Panel data-testid="emote-picker">
       <Header>
         <span>Emotes</span>
-        {trailing ?? <span>reacting to {frameId}</span>}
+        {trailing ?? <span>reacting to {post !== undefined ? `#${post.short}` : frameId}</span>}
       </Header>
 
       <Grid>

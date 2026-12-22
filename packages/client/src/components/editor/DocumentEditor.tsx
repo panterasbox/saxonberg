@@ -28,6 +28,8 @@ import { editorExtensions } from './extensions';
 import { picksOf, serializeMarkdown } from './markdown';
 import { suggestionFor, type SuggestState } from './SuggestionList';
 import { RefusalLine, ToolButton, type ComposedSend } from './InlineComposer';
+import { Tip } from '../tooltip/Tip';
+import { hoverDoc } from '../doc/docs';
 
 export interface DocumentEditorProps {
   initial: JSONContent;
@@ -126,6 +128,20 @@ const Input = styled.input`
   background: ${tokens.color.surfaceSunken};
   color: ${tokens.color.fg};
   border: 1px solid ${tokens.color.border};
+`;
+
+const Foot = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: ${tokens.space.sm};
+`;
+
+const BackButton = styled.button`
+  padding: ${tokens.space.xs} ${tokens.space.lg};
+  background: ${tokens.color.actionBg};
+  color: ${tokens.color.fg};
+  border: 1px solid ${tokens.color.border};
+  cursor: pointer;
 `;
 
 const Send = styled.button`
@@ -232,18 +248,24 @@ export default function DocumentEditor({
     );
   };
 
-  const tool = (face: React.ReactNode, on: boolean, run: () => void): React.ReactElement => (
-    <ToolButton
-      type="button"
-      $on={on}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        run();
-      }}
-    >
-      {face}
-    </ToolButton>
-  );
+  // ⭐ The hover labels are the owner's provisional words (after W6): Bold,
+  // Italic, Heading, Quote, Table, Mention. A tool with no given word has none.
+  const tool = (face: React.ReactNode, on: boolean, run: () => void, label?: string): React.ReactElement => {
+    const button = (
+      <ToolButton
+        type="button"
+        $on={on}
+        {...(label !== undefined ? { 'aria-label': label } : {})}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          run();
+        }}
+      >
+        {face}
+      </ToolButton>
+    );
+    return label !== undefined ? <Tip tip={hoverDoc(label)}>{button}</Tip> : button;
+  };
   const chain = () => editor!.chain().focus();
 
   return (
@@ -276,21 +298,21 @@ export default function DocumentEditor({
         ) : null}
         {editor ? (
           <Bar>
-            {tool('B', editor.isActive('bold'), () => chain().toggleBold().run())}
-            {tool(<i>I</i>, editor.isActive('italic'), () => chain().toggleItalic().run())}
+            {tool('B', editor.isActive('bold'), () => chain().toggleBold().run(), 'Bold')}
+            {tool(<i>I</i>, editor.isActive('italic'), () => chain().toggleItalic().run(), 'Italic')}
             {tool('~~', editor.isActive('strike'), () => chain().toggleStrike().run())}
             {tool('`', editor.isActive('code'), () => chain().toggleCode().run())}
-            {tool('#', editor.isActive('heading', { level: 1 }), () => chain().toggleHeading({ level: 1 }).run())}
-            {tool('##', editor.isActive('heading', { level: 2 }), () => chain().toggleHeading({ level: 2 }).run())}
-            {tool('###', editor.isActive('heading', { level: 3 }), () => chain().toggleHeading({ level: 3 }).run())}
+            {tool('#', editor.isActive('heading', { level: 1 }), () => chain().toggleHeading({ level: 1 }).run(), 'Heading')}
+            {tool('##', editor.isActive('heading', { level: 2 }), () => chain().toggleHeading({ level: 2 }).run(), 'Heading')}
+            {tool('###', editor.isActive('heading', { level: 3 }), () => chain().toggleHeading({ level: 3 }).run(), 'Heading')}
             {tool('-', editor.isActive('bulletList'), () => chain().toggleBulletList().run())}
             {tool('1.', editor.isActive('orderedList'), () => chain().toggleOrderedList().run())}
-            {tool('>', editor.isActive('blockquote'), () => chain().toggleBlockquote().run())}
+            {tool('>', editor.isActive('blockquote'), () => chain().toggleBlockquote().run(), 'Quote')}
             {tool('```', editor.isActive('codeBlock'), () => chain().toggleCodeBlock().run())}
             {tool('|', editor.isActive('table'), () =>
               chain().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run(),
-            )}
-            {tool('@', false, () => chain().insertContent('@').run())}
+            'Table')}
+            {tool('@', false, () => chain().insertContent('@').run(), 'Mention')}
             {tool('[[', false, () => chain().insertContent('[[').run())}
             {tool('preview', preview !== null, () => void showPreview())}
           </Bar>
@@ -315,9 +337,15 @@ export default function DocumentEditor({
             {keptLine !== undefined ? ` ${keptLine}` : null}
           </RefusalLine>
         ) : null}
-        <Send type="button" disabled={busy} onClick={() => actions.current.send()}>
-          {submitLabel}
-        </Send>
+        <Foot>
+          {/* ⭐ Back leaves the full editor, with what is here (owner, after W6). */}
+          <BackButton type="button" data-testid="editor-back" onClick={() => actions.current.back()}>
+            Back
+          </BackButton>
+          <Send type="button" disabled={busy} onClick={() => actions.current.send()}>
+            {submitLabel}
+          </Send>
+        </Foot>
       </Sheet>
     </Scrim>
   );

@@ -129,9 +129,10 @@ describe('the cockpit mode vocabulary', () => {
     StuffApi.clearAll();
   });
 
-  it('ships the slate’s five front doors', () => {
+  it('ships the six front doors, in the requirements\' order (forums D24)', () => {
     expect([...COCKPIT_MODES]).toEqual([
       'chat',
+      'post',
       'explore',
       'watch',
       'build',

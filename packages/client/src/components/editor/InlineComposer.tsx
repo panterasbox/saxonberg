@@ -26,6 +26,8 @@ import { editorExtensions } from './extensions';
 import { parseMarkdown, picksOf, serializeMarkdown } from './markdown';
 import { suggestionFor, type SuggestState } from './SuggestionList';
 import { useDraft } from './useDraft';
+import { Tip } from '../tooltip/Tip';
+import { hoverDoc } from '../doc/docs';
 
 const DocumentEditor = lazy(() => import('./DocumentEditor'));
 
@@ -286,35 +288,44 @@ export function InlineComposer({
           <EditorContent editor={editor} />
         </Field>
         <Tools>
-          <ToolButton
-            type="button"
-            $on={editor?.isActive('bold') ?? false}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              editor?.chain().focus().toggleBold().run();
-            }}
-          >
-            B
-          </ToolButton>
-          <ToolButton
-            type="button"
-            $on={editor?.isActive('italic') ?? false}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              editor?.chain().focus().toggleItalic().run();
-            }}
-          >
-            <i>I</i>
-          </ToolButton>
-          <ToolButton
-            type="button"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              editor?.chain().focus().insertContent('@').run();
-            }}
-          >
-            @
-          </ToolButton>
+          <Tip tip={hoverDoc('Bold')}>
+            <ToolButton
+              type="button"
+              aria-label="Bold"
+              $on={editor?.isActive('bold') ?? false}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                editor?.chain().focus().toggleBold().run();
+              }}
+            >
+              B
+            </ToolButton>
+          </Tip>
+          <Tip tip={hoverDoc('Italic')}>
+            <ToolButton
+              type="button"
+              aria-label="Italic"
+              $on={editor?.isActive('italic') ?? false}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                editor?.chain().focus().toggleItalic().run();
+              }}
+            >
+              <i>I</i>
+            </ToolButton>
+          </Tip>
+          <Tip tip={hoverDoc('Mention')}>
+            <ToolButton
+              type="button"
+              aria-label="Mention"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                editor?.chain().focus().insertContent('@').run();
+              }}
+            >
+              @
+            </ToolButton>
+          </Tip>
           {allowEditor ? (
             <ToolButton
               type="button"

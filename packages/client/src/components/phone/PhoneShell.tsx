@@ -52,6 +52,7 @@ import { ButtonBar } from "./ButtonBar";
 import { CardSheet } from "./CardSheet";
 import { TargetChip } from "./TargetChip";
 import { GovernPhone } from "../govern/GovernPhone";
+import { PostPhone } from "../post/PostPhone";
 
 /** A card key as a command argument: quoted when it has a space or a quote. */
 function quoteKey(key: string): string {
@@ -295,7 +296,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
         else if (dx < -SWIPE_PX) setDrawer("right");
       }}
     >
-      {mode !== "govern" ? (
+      {mode !== "govern" && mode !== "post" ? (
         <DrawerButtons>
           <DrawerButton type="button" data-testid="open-channels" onClick={() => setDrawer("left")}>
             ‹ channels
@@ -310,9 +311,13 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
           <StreamEmbed target={watchTarget} />
         </Video>
       ) : null}
-      {mode === "govern" ? (
+      {mode === "govern" || mode === "post" ? (
         <>
-          <GovernPhone onSend={onCommandClick} onPreview={onCommandPreview} />
+          {mode === "govern" ? (
+            <GovernPhone onSend={onCommandClick} onPreview={onCommandPreview} />
+          ) : (
+            <PostPhone onSend={onCommandClick} onPreview={onCommandPreview} />
+          )}
           <Terminal
             frames={shown}
             strip
@@ -329,7 +334,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
           onLineMenu={setLineMenu}
         />
       )}
-      {mode !== "govern" && inline.length > 0 ? (
+      {mode !== "govern" && mode !== "post" && inline.length > 0 ? (
         <InlineStack data-testid="inline-card-stack">
           {inline.map((card) => (
             <div

@@ -77,6 +77,7 @@ const PanelIcon = styled.button`
 
 const LABEL: Readonly<Record<CockpitMode, string>> = {
   chat: "Chat",
+  post: "Post",
   explore: "Explore",
   watch: "Watch",
   build: "Build",

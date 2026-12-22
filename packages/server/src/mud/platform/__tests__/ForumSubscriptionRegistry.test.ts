@@ -519,3 +519,81 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     expect(result.snapshot.scope).toEqual({ kind: 'board', id: '/test/gossip', organizer: 'open' });
   });
 });
+
+describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
+  /** The records of the last result or delta-applied view of one subscription. */
+  function snapshotOf<T>(id: string): T[] {
+    const env = envelopes.filter((e) => e.type === 'subscription-result' && e.subscriptionId === id).pop();
+    return (env as unknown as { snapshot: { records: T[] } }).snapshot.records;
+  }
+  function lastFields(id: string, key: string): Record<string, unknown> | undefined {
+    for (const env of [...envelopes].reverse()) {
+      if (env.type !== 'subscription-delta' || env.subscriptionId !== id) continue;
+      const hit = (env as unknown as { changes: Array<{ key: string; fields?: Record<string, unknown> }> }).changes.find(
+        (c) => c.key === key,
+      );
+      if (hit?.fields) return hit.fields;
+    }
+    return undefined;
+  }
+
+  it('a subject carries whether the reader follows it, whether they hold it, and its flairs', async () => {
+    kit.subject('/test/gossip', ['open-forum'], { flairs: ['proposal', 'news'] });
+    kit.subject('/test/other', ['open-forum']);
+    vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_who, _action, path) => path === '/test/gossip');
+    const interactive = fakeInteractive();
+    await interactive.subscribe('s1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'subjects', id: '' } });
+    const records = snapshotOf<ForumSubjectRecord>('s1');
+    const gossip = records.find((r) => r.path === '/test/gossip')!;
+    const other = records.find((r) => r.path === '/test/other')!;
+    expect(gossip).toMatchObject({ followed: true, held: true, flairs: ['proposal', 'news'] });
+    expect(other.followed).toBe(true);
+    expect(other.held).toBeUndefined();
+    expect(other.flairs).toBeUndefined();
+  });
+
+  it('⭐ a thread on screen is read (D11): its row counts only the replies after, and reading clears it', async () => {
+    const author = makeActor();
+    const board = await kit.board('/test/gossip');
+    const thread = await TestHarnessApi.actAs(author, () => author.postThread(board, 'Weekly?', 'body'));
+    await TestHarnessApi.actAs(author, () => author.replyToEntry(thread, 'first'));
+    const reader = makeStuff(() => new Actor()) as unknown as Stuff & SubjectSubscriber;
+    const interactive = fakeInteractive(reader);
+    await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
+    // Never opened: the row says how many comments, and nothing about new.
+    const before = snapshotOf<{ id: string; commentCount?: number; newCount?: number }>('b1')[0]!;
+    expect(before).toMatchObject({ commentCount: 1 });
+    expect(before.newCount).toBeUndefined();
+
+    await interactive.subscribe('t1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'thread', id: thread._id! } });
+    await flush();
+    expect(lastFields('b1', thread._id!)).toMatchObject({ commentCount: 1, newCount: 0 });
+    interactive.cancelSubscription('t1');
+
+    // Off screen, a reply lands: one new.
+    await new Promise((r) => setTimeout(r, 2));
+    await TestHarnessApi.actAs(author, () => author.replyToEntry(thread, 'second'));
+    await flush();
+    expect(lastFields('b1', thread._id!)).toMatchObject({ commentCount: 2, newCount: 1 });
+
+    // Opened again: read.
+    await interactive.subscribe('t2', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'thread', id: thread._id! } });
+    await flush();
+    expect(lastFields('b1', thread._id!)).toMatchObject({ commentCount: 2, newCount: 0 });
+  });
+
+  it('a paused thread is not read by what arrives while it is off screen', async () => {
+    const author = makeActor();
+    const board = await kit.board('/test/gossip');
+    const thread = await TestHarnessApi.actAs(author, () => author.postThread(board, 'Weekly?', 'body'));
+    const reader = makeStuff(() => new Actor()) as unknown as Stuff & SubjectSubscriber;
+    const interactive = fakeInteractive(reader);
+    await interactive.subscribe('t1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'thread', id: thread._id! } });
+    interactive.pauseSubscription('t1');
+    await new Promise((r) => setTimeout(r, 2));
+    await TestHarnessApi.actAs(author, () => author.replyToEntry(thread, 'while away'));
+    await flush();
+    await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
+    expect(snapshotOf<{ newCount?: number }>('b1')[0]).toMatchObject({ commentCount: 1, newCount: 1 });
+  });
+});

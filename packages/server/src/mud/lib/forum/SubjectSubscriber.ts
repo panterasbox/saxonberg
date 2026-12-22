@@ -203,7 +203,20 @@ export interface SubjectSubscriber {
   draftAt(place: string): Promise<DraftRecord | null>;
   /** Keep your draft for `place`, or drop it (`null`). */
   keepDraft(place: string, draft: { body: string; title?: string; flair?: string } | null): Promise<void>;
+  // Read marks (forums D11, W7) — where this person has read to, per place
+  // (`thread:<root id>`), kept on their account. Written and read only by
+  // the forum source: a thread on screen is read.
+  /** Mark `place` read as of `at` (ms); a mark never moves back. */
+  markRead(place: string, at: number): void;
+  /** The marks this person has for `places` — absent where they have never read. */
+  readMarksOf(places: readonly string[]): Map<string, number>;
 }
+
+/** The most read marks a person keeps — the oldest go first (forums D11). */
+const READ_MARKS_KEPT = 2000;
+
+/** Who keeps and reads a person's read marks: the forum source alone (D11). */
+const ReadMarkCallers = SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry');
 
 export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
   Base: TBase,
@@ -220,9 +233,13 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
      */
     static fieldMeta: FieldMeta = {
       _subjectSubscriptions: { persistent: true, runtimeState: true },
+      _readMarks: { persistent: true, runtimeState: true },
     };
 
     _subjectSubscriptions: Record<string, SubjectSubscription> = {};
+
+    /** Where this person has read to (forums D11): place → ms. Rides the avatar's ordinary save. */
+    _readMarks: Record<string, number> = {};
 
     /** `inbox` is innate for every person (forums ruling 5): an inbox is an account's. */
     static commandContributions: CommandContributions = {
@@ -475,6 +492,26 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     @CallSecurity(SecurityPolicies.NetworkBoundary)
     public keepDraft(place: string, draft: { body: string; title?: string; flair?: string } | null): Promise<void> {
       return subjectLogic().keepDraft(this as unknown as Stuff, place, draft);
+    }
+
+    @CallSecurity(ReadMarkCallers)
+    public markRead(place: string, at: number): void {
+      if ((this._readMarks[place] ?? 0) >= at) return;
+      // Re-inserted, so the key order is the order of reading.
+      delete this._readMarks[place];
+      this._readMarks[place] = at;
+      const places = Object.keys(this._readMarks);
+      for (const old of places.slice(0, Math.max(0, places.length - READ_MARKS_KEPT))) delete this._readMarks[old];
+    }
+
+    @CallSecurity(ReadMarkCallers)
+    public readMarksOf(places: readonly string[]): Map<string, number> {
+      const out = new Map<string, number>();
+      for (const place of places) {
+        const at = this._readMarks[place];
+        if (at !== undefined) out.set(place, at);
+      }
+      return out;
     }
   }
   return SubjectSubscriberMixin;

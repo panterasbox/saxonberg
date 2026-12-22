@@ -36,6 +36,7 @@ import type {
   EntryStanding,
   EntryVersion,
   EntryFound,
+  ThreadCounts,
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
@@ -618,11 +619,19 @@ export class ForumsLogic extends ApiLogic {
 
   /** See {@link ForumsApi.commentCounts}. */
   @CallSecurity(ForumsApiCallers)
-  public async commentCounts(rootIds: readonly string[]): Promise<Map<string, number>> {
-    const out = new Map<string, number>();
+  public async commentCounts(
+    rootIds: readonly string[],
+    readTo: ReadonlyMap<string, number> = new Map(),
+  ): Promise<Map<string, ThreadCounts>> {
+    const out = new Map<string, ThreadCounts>();
     if (rootIds.length === 0) return out;
     for (const e of await Entry.find({ thread: { $in: [...rootIds] }, parent: { $ne: null } })) {
-      out.set(e.getThread(), (out.get(e.getThread()) ?? 0) + 1);
+      const thread = e.getThread();
+      const counts = out.get(thread) ?? { comments: 0, ...(readTo.has(thread) ? { fresh: 0 } : {}) };
+      counts.comments += 1;
+      const mark = readTo.get(thread);
+      if (mark !== undefined && e.createdAt.getTime() > mark) counts.fresh = (counts.fresh ?? 0) + 1;
+      out.set(thread, counts);
     }
     return out;
   }

@@ -23,6 +23,11 @@ export type SlotValues = Readonly<Record<string, string>>;
 export interface ReactCommandInput {
   /** The gutter number of the act being reacted to. */
   frameId: number;
+  /**
+   * ⭐ A forum post's id instead (forums ruling G3, W7): `react <emote>
+   * --post <entry>` — the reaction is saved on the post.
+   */
+  postId?: string;
   /** The canonical emote verb. */
   verb: string;
   /** Declared slots, in declaration order — the order they bind in. */
@@ -51,7 +56,7 @@ export interface ReactCommandInput {
  * In practice free slots are declared last, so the stop is unreachable.
  */
 export function composeReactCommand(input: ReactCommandInput): string {
-  const { frameId, verb, slots = [], values = {}, remove = false } = input;
+  const { frameId, postId, verb, slots = [], values = {}, remove = false } = input;
   const parts: string[] = [];
   for (const slot of slots) {
     const raw = (values[slot.name] ?? "").trim();
@@ -84,7 +89,8 @@ export function composeReactCommand(input: ReactCommandInput): string {
    * type it bare".
    */
   const expression = [verb, ...parts].join(" ");
-  return `react ${remove ? "--remove " : ""}--msg ${frameId} ${expression}`;
+  const target = postId !== undefined ? `--post ${postId}` : `--msg ${frameId}`;
+  return `react ${remove ? "--remove " : ""}${target} ${expression}`;
 }
 
 /**

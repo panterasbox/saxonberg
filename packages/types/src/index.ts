@@ -3200,6 +3200,14 @@ export interface ForumSubjectRecord {
    * never be able to disagree.
    */
   openObjections: number;
+
+  // ── Post mode's board list (forums W7) — per reader. ──
+  /** Whether the reader follows it (Post mode's **Home**; every subject is followed until unfollowed). */
+  followed?: boolean;
+  /** The reader holds its path — the pen (Post mode's **Your boards**). */
+  held?: true;
+  /** Its board's flairs, when its holder set any (Create post's flair). */
+  flairs?: string[];
 }
 
 /**
@@ -3219,6 +3227,8 @@ export type SubjectSurfaceName =
 /** One forum entry projected for the client (thread root or post). */
 export interface ForumEntryRecord {
   id: string;
+  /** Its short id as commands print and take it (`6b29` — the end of `id`, forums after W5). */
+  short?: string;
   /** Parent entry id, or null for a thread root. */
   parent: string | null;
   /** The path of the subject whose board this entry is on. */
@@ -5432,6 +5442,8 @@ export const LAYOUT_NAMES: readonly LayoutName[] = [
 export type CockpitMode =
   /** Talking to people — channels, boards, the social surface. */
   | "chat"
+  /** Posting — the boards, Reddit-shaped (forums D24). */
+  | "post"
   /** Living in the world — exploring it. The default. */
   | "explore"
   /** Watching a stream, as viewer or broadcaster. */
@@ -5441,10 +5453,13 @@ export type CockpitMode =
   /** The offices and the polity. */
   | "govern";
 
-/** Every {@link CockpitMode}, in menu order. The `cockpit mode`
- *  validator and the client's mode registry both read this one list. */
+/** Every {@link CockpitMode}, in menu order — the requirements' order
+ *  (forums D24: Chat · Post · Explore · Watch · Build · Govern). The
+ *  `cockpit mode` validator and the client's mode registry both read
+ *  this one list. */
 export const COCKPIT_MODES: readonly CockpitMode[] = [
   "chat",
+  "post",
   "explore",
   "watch",
   "build",
@@ -5469,6 +5484,7 @@ export const COCKPIT_ARRANGEMENTS: Readonly<
   Record<CockpitMode, readonly string[]>
 > = {
   chat: ["default"],
+  post: ["default"],
   explore: ["default"],
   watch: ["viewer", "streamer"],
   build: ["default"],
@@ -5500,6 +5516,9 @@ export const SHIPPED_ARRANGEMENT_CARDS: Readonly<
   Record<CockpitMode, Readonly<Record<string, readonly (CardId | ArrangementCard)[]>>>
 > = {
   chat: { default: ['who'] },
+  // ⭐ Post mode's stage IS its page (the board list, the feed, the
+  // thread); it opens no card.
+  post: { default: [] },
   /*
    * ⭐ Explore opens the NAVIGATOR (`map`, the map slate's zone navigation
    * card) — where you are. ⚠ It does not name the room card: an
@@ -5535,6 +5554,7 @@ export const SHIPPED_ARRANGEMENT_CARDS: Readonly<
  */
 export const MODE_PRIMARY_FILTER: Readonly<Record<CockpitMode, TerminalFilter>> = {
   chat: { view: 'Chat' },
+  post: {},
   explore: {},
   watch: {},
   build: {},
@@ -5584,6 +5604,8 @@ export const LEGACY_LAYOUT_FOR: Readonly<
   Record<CockpitMode, Readonly<Record<string, LayoutName>>>
 > = {
   chat: { default: "forum" },
+  // The boards were the legacy forum layout's; Chat keeps the migration's row.
+  post: { default: "forum" },
   explore: { default: "world" },
   watch: { viewer: "livestream-viewer", streamer: "streamer" },
   // No legacy layout ever meant "govern" — the builder frame is the

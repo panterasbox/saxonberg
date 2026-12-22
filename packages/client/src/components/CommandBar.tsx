@@ -53,6 +53,7 @@ import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
 import { useRebootLine } from "./frame/BuildSpot";
 import { InlineComposer, sendOutcomeOf, type ComposedSend, type SendOutcome } from "./editor/InlineComposer";
+import { keptLineFor } from "./editor/kept";
 import { websocketClient } from "../services/websocket";
 
 /**
@@ -73,13 +74,6 @@ interface KeptCompose {
 /** The draft key of a compose prompt: the command that asked, as typed. */
 function composePlace(entry: { askedBy?: string; label: string }): string {
   return `compose:${entry.askedBy ?? entry.label}`;
-}
-
-/** The line after a refused reply's reason (the transcript's own words); other sends have none given. */
-function keptLineFor(askedBy: string | undefined): string | undefined {
-  return askedBy !== undefined && /^forum\s+reply\b/i.test(askedBy.trim())
-    ? 'Your reply is kept in the composer.'
-    : undefined;
 }
 
 /** A send's picks as the `picks` payload field takes them: each word → the person picked. */

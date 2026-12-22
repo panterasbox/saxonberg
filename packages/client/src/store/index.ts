@@ -567,6 +567,9 @@ interface StoreState
   setGovernView: (
     next: Partial<import("../components/govern/GovernPage").GovernView>,
   ) => void;
+  /** ⭐ What Post mode shows (forums W7): the place, the open thread, the sort, Create post. */
+  postView: import("../components/post/postView").PostView;
+  setPostView: (next: Partial<import("../components/post/postView").PostView>) => void;
   setSocialPanelOpen: (open: boolean) => void;
 
   /**
@@ -1385,6 +1388,8 @@ export const useStore = create<StoreState>((set, get) => ({
   setStageSubject: (next) => set(() => ({ stageSubject: next })),
   governView: { page: { kind: "docket" }, bill: null },
   setGovernView: (next) => set((s) => ({ governView: { ...s.governView, ...next } })),
+  postView: { place: { kind: "home" }, thread: null, sort: "hot", creating: false },
+  setPostView: (next) => set((s) => ({ postView: { ...s.postView, ...next } })),
   setSocialPanelOpen: (open) => set(() => ({ socialPanelOpen: open })),
 
   // Summoned-card tier (the no-modal side panel).

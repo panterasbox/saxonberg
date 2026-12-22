@@ -55,6 +55,7 @@ import { useSubjectRail } from "../components/social/SubjectRail";
 import { GovernRail } from "../components/govern/GovernRail";
 import { GovernPage } from "../components/govern/GovernPage";
 import { BillPanel } from "../components/govern/BillPanel";
+import { PostBoardList, PostPage } from "../components/post/PostPage";
 
 const Stage = styled.div`
   display: flex;
@@ -253,19 +254,23 @@ export function usePanelOpen(): { open: boolean; units: number } {
  * does, and the shipped phone surface (its own design, W6).
  */
 export interface StageConfig {
-  panel: "navigator" | "subjects" | "tuned" | "govern" | null;
+  panel: "navigator" | "subjects" | "tuned" | "govern" | "boards" | null;
   focal: "video" | "subject" | null;
   /**
    * ⭐ What the stage's center holds (floor S19): the terminal column and
    * the card area, or — in govern — the page over the terminal, with the
-   * opened bill in a panel at the right.
+   * opened bill in a panel at the right; in post (forums D24) the feed or
+   * the thread over the terminal.
    */
-  body?: "govern";
+  body?: "govern" | "post";
 }
 
 const CONFIG = {
   explore: { panel: "navigator", focal: null },
   chat: { panel: "subjects", focal: "subject" },
+  // ⭐ Post (forums D24): the board list, the feed or the thread over the
+  // terminal — the terminal stays the game, a strip under the page.
+  post: { panel: "boards", focal: null, body: "post" },
   watchViewer: { panel: "tuned", focal: "video" },
   // ⭐ The streamer's controls are a CARD now (broadcast-ready D10) —
   // the arrangement opens `stream`; the dead deck scaffold is gone.
@@ -284,6 +289,7 @@ function stageFor(config: StageConfig): React.FC<LayoutProps> {
 
 export const ExploreStage = stageFor(CONFIG.explore);
 export const ChatStage = stageFor(CONFIG.chat);
+export const PostStage = stageFor(CONFIG.post);
 export const WatchViewerStage = stageFor(CONFIG.watchViewer);
 export const WatchStreamerStage = stageFor(CONFIG.watchStreamer);
 export const BuildStage = stageFor(CONFIG.build);
@@ -514,6 +520,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
           {config.panel === "govern" ? (
             <GovernRailPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
+          {config.panel === "boards" ? <BoardsPanel /> : null}
           {config.panel === "tuned" && !onAir ? (
             <TunedRail onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
@@ -577,6 +584,26 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
             </StripChips>
           </StripRow>
         </FullStage>
+      ) : config.body === "post" ? (
+        <PostBody
+          terminal={terminalBits(false)}
+          chips={placeable.map((c) => {
+            const cmd = `client-card maximize ${quoteRef(c.key)}`;
+            return (
+              <StripChip
+                key={c.instanceId}
+                type="button"
+                onClick={() => onCommandClick(cmd)}
+                onMouseEnter={() => onCommandPreview(cmd)}
+                onMouseLeave={() => onCommandPreview(null)}
+              >
+                {titleOf(c)}
+              </StripChip>
+            );
+          })}
+          onCommandClick={onCommandClick}
+          onCommandPreview={onCommandPreview}
+        />
       ) : config.body === "govern" ? (
         <GovernBody
           terminal={terminalBits(false)}
@@ -658,6 +685,12 @@ function SubjectPanel({
   );
 }
 
+/** The post panel: the board list (forums W7). */
+function BoardsPanel(): React.ReactElement {
+  const subjects = useSubjectRail();
+  return <PostBoardList subjects={subjects} />;
+}
+
 /** The govern panel: the rail, the tree (floor S19). */
 function GovernRailPanel({
   onCommandClick,
@@ -670,7 +703,7 @@ function GovernRailPanel({
   return <GovernRail subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />;
 }
 
-const GovernCenter = styled.div`
+const PageCenter = styled.div`
   flex: 1;
   min-width: 0;
   display: flex;
@@ -678,7 +711,7 @@ const GovernCenter = styled.div`
   min-height: 0;
 `;
 
-const GovernPageRegion = styled.div`
+const PageRegion = styled.div`
   flex: 3 1 0;
   min-height: 0;
   overflow-y: auto;
@@ -686,7 +719,7 @@ const GovernPageRegion = styled.div`
 `;
 
 /** The terminal under the page — never falls off (law 1). */
-const GovernTerminal = styled.div`
+const PageTerminal = styled.div`
   flex: 2 1 0;
   min-height: 12rem;
   max-width: ${tokens.width.measure}rem;
@@ -723,19 +756,46 @@ function GovernBody({
   const bill = useStore((s) => s.governView.bill);
   return (
     <>
-      <GovernCenter data-testid="govern-stage">
-        <GovernPageRegion>
+      <PageCenter data-testid="govern-stage">
+        <PageRegion>
           <GovernPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
-        </GovernPageRegion>
-        <GovernTerminal data-testid="terminal-column">{terminal}</GovernTerminal>
+        </PageRegion>
+        <PageTerminal data-testid="terminal-column">{terminal}</PageTerminal>
         {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
-      </GovernCenter>
+      </PageCenter>
       {bill !== null ? (
         <GovernPanelRegion>
           <BillPanel n={bill} subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
         </GovernPanelRegion>
       ) : null}
     </>
+  );
+}
+
+/**
+ * ⭐ Post's center (forums D24): the feed or the thread over the terminal,
+ * the placed cards as chips beneath — the shape Govern's page takes.
+ */
+function PostBody({
+  terminal,
+  chips,
+  onCommandClick,
+  onCommandPreview,
+}: {
+  terminal: React.ReactElement;
+  chips: React.ReactElement[];
+  onCommandClick: (command: string) => void;
+  onCommandPreview: (command: string | null) => void;
+}): React.ReactElement {
+  const subjects = useSubjectRail();
+  return (
+    <PageCenter data-testid="post-stage">
+      <PageRegion>
+        <PostPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+      </PageRegion>
+      <PageTerminal data-testid="terminal-column">{terminal}</PageTerminal>
+      {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
+    </PageCenter>
   );
 }
 
