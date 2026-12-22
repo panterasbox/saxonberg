@@ -34,10 +34,16 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import { SUPPLY_STATE_GLOSS } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import { BATTERY_SLOT, ManaPoweredMixin } from '../lib/ManaPowered';
 
-const ManaLampBase = LightSourceMixin(
+const ManaLampBase = ManaPoweredMixin(
   SwitchableMixin(
-    FixtureMixin(
-        ManaPoweredMixin(SlottedMixin(ChargedMixin(ReservedMixin(Good)))),
+    SlottedMixin(
+      ReservedMixin(
+        LightSourceMixin(
+          FixtureMixin(
+            ChargedMixin(Good),
+          ),
+        ),
+      ),
     ),
   ),
 );
