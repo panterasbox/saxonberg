@@ -6,8 +6,8 @@ the lounge's steward, who keeps it, all in this build. The Terminus test fixture
 and a shop, draining to the shipped Wharfside outfall.
 **Scope estimate:** about ten waves and about 49 blocking-drive steps. Packs touched: platform, generic-objects, arcana,
 panterasbox-lounge, morality-commons, trade-plumbing, test-fixtures, the water pack. Shared mechanisms that change:
-metabolism gains an output; the beat vocabulary gains three beats (public contract, versioned); dirt gains a record of
-who soiled and who cleaned. The plan censuses each one's readers.
+metabolism gains an output; the beat vocabulary gains three beats (public contract, versioned); dirt remembers who left
+it (no new collection). The plan censuses each one's readers.
 
 **Sanitation is a whole system, built tall** (the owner, 2026-12-21: *"take these systems the bar implies and build just
 those pieces in full, tall builds not wide … the branch name is 'sanitation' — wouldn't that imply a whole trade staffed
@@ -68,7 +68,7 @@ dehydration ~10 game-hours after a full nourish) and **#317** (a cold, shivering
 - a body that produces waste and feels it, and one verb to relieve yourself;
 - toilets, chamber pots, a building's drain and the reclaimer made real;
 - the six general patterns, with the restroom as their first consumer;
-- a record of who soiled and who cleaned, and the beats that read it;
+- dirt that remembers who left it, and the beats that read it;
 - the restroom tropes;
 - Stew and the cleaner's seat;
 - supplies, and the plumber's half of wear.
@@ -93,7 +93,7 @@ The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger for the
   - The lounge's toilets drain to a reclaimer that returns the water to the cistern.
 - **Everywhere people stay has somewhere to go.** Every indoor place answers *where do you go here*, and a drop-in
   restroom behind a door makes the answer one row for any author.
-- **A shared restroom is a commons kept up by its users.** The game records who left it worse and who cleaned it. The
+- **A shared restroom is a commons kept up by its users.** The dirt remembers who left it, so the game knows who left it worse and who cleaned up after them. The
   restroom tropes judge the avoidable part, against the venue's own norms.
 - **The lounge has a working restroom downstairs and someone whose job is keeping it.** That's Stew, in a seat a player
   can take. Supplies run down and are restocked. Toilets wear, and a plumber repairs them.
@@ -135,7 +135,7 @@ The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger for the
 
 | pattern | the restroom's version | where it recurs (later, as rows) |
 |---|---|---|
-| **1. A shared space kept up by its users.** Its state is ordinary wear, plus what the inconsiderate leave, minus what cleaners clean; the game records who did which | the restroom; the lounge's tables (bussing) | the office kitchenette, the break-room fridge, a laundry room, the gym, a campsite, the dorm common room |
+| **1. A shared space kept up by its users.** Its state is ordinary wear, plus what the inconsiderate leave, minus what cleaners clean; the dirt remembers who left it | the restroom; the lounge's tables (bussing) | the office kitchenette, the break-room fridge, a laundry room, the gym, a campsite, the dorm common room |
 | **2. The venue's norms.** An expectation window per place, per dimension, set by its author as data, which tropes measure against | how clean a restroom should be left; staff must wash where food is served | dress codes, a library's quiet, smoking, pets, shoes off at home, a hospital ward (Semmelweis as the norm) |
 | **3. A one-person lockable enclosure** | the stall | a fitting room, a shower stall, a phone booth, a voting booth, a confessional; the TPA booth moves onto it |
 | **4. A drop-in room behind a door, minted per door** | the drop-in restroom | a changing room, a supply closet, coat check, a private dining room |
@@ -149,7 +149,7 @@ reclaimer as a closed loop), a festival's portable toilets (1 under load), a pri
 
 - **The body's output, the urge, `relieve`** — kernel (platform pack), innate like `vomit`. A setting turns the whole
   thing off for a private copy.
-- **The record of who soiled and cleaned, the three new beats** — kernel; the beat vocabulary is public contract,
+- **Dirt's memory of who left it, the three new beats** — kernel; the beat vocabulary is public contract,
   bumped deliberately.
 - **The venue's norms (pattern 2)** — kernel substrate: a place declares expectations as data. Tropes read them; the
   engine never refuses on them.
@@ -218,9 +218,9 @@ backstop**: outdoors you can always go on the ground, and anywhere `in <vessel>`
 ## The commons and its keepers
 
 **A shared space's state is the sum of what its users and keepers do** (pattern 1). Ordinary use wears it a little, and
-that is nobody's fault (machinery, N1). What a person **avoidably** leaves is recorded against them: not flushing,
+that is nobody's fault (machinery, N1). What a person **avoidably** leaves is remembered on the dirt, against them: not flushing,
 `relieve here` on the floor, skipping the paper, missing the bowl at the limit. What a person **cleans that they did
-not dirty** is recorded for them. Both are read against **the venue's norms** (pattern 2): an author declares, per
+not dirty** is credited to them when they clean it. Both are read against **the venue's norms** (pattern 2): an author declares, per
 place, the worst state a user may leave it in, and whether staff must wash. A dive bar's restroom tolerates *marked*; the
 lounge expects *clean*; anywhere food is served, staff wash.
 
@@ -265,7 +265,11 @@ beats are listed for each; the writes use the shipped trait axes (no tidiness ax
 
 **New beats** (the vocabulary bumps by a version): **`soil`** (a person left a place past its norm, avoidably),
 **`tidy`** (a person cleaned dirt they did not leave), **`trace`** (an illness traced to the act that carried it). Each
-reads from the new record of who soiled and cleaned, or from the pathogen's carried source. NPCs with a character (the
+closes in one step, at the moment the state already holds both people: the dirt remembers who left it (and whether it
+was an accident), a shift keeps a tally until `clock off`, and a carried pathogen remembers its source. ⭐ **Nothing is
+persisted per use** (the owner, 2026-12-21: *"is it totally necessary we persist this stuff?"*): what a person left lives
+as long as the dirt does and is saved with whatever holds it; only a trope that fires writes anything lasting (the trait
+record and the chronicle, both shipped). NPCs with a character (the
 Cast) are characterized like players; **an Extra never is** — no trait, no regard and no telling written onto an Extra
 (a role is a mask), a guard that now covers all the shipped tropes too.
 
@@ -624,6 +628,9 @@ The `BODY` shelf row gains *restroom* when the need is at least *could use a res
 25. **Fouling is harm only where a person owns the place**; a public street waits for public-indecency law. *Lens 7.*
 26. **No trope writes regard or a telling onto an Extra**, a guard extended over every shipped trope. *Lens 4
     (doctrine).*
+27. **No new collection for upkeep.** Dirt remembers who left it; a shift keeps a transient tally; a pathogen its
+    source; every trope closes in one step from that state. A row per toilet use, flush and wash would have been the
+    overhead for incidents that almost never become a trope. *Lens 6 (cost), the owner.*
 
 ## Lens pass
 
@@ -748,7 +755,7 @@ fine).
     - supplies' stock and a toilet's wear;
     - the lost-and-found box;
     - Stew on his round;
-    - the record of who soiled and cleaned, and the tropes told;
+    - who left the dirt still there, and the tropes told;
     - the café's door, leading to the same minted restroom, empty and clean.
 
 ### Soak drive
