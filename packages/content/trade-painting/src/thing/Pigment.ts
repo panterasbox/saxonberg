@@ -11,4 +11,8 @@ import { CraftedMixin } from '@saxonberg/server/mud/lib/craft/Crafted';
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { StackableMixin } from '@saxonberg/server/mud/lib/stuff/Stackable';
 
-export default class Pigment extends CraftedMixin(ThermalMixin(StackableMixin(Good))) {}
+export default class Pigment extends ThermalMixin(
+  StackableMixin(
+    CraftedMixin(Good),
+  ),
+) {}
