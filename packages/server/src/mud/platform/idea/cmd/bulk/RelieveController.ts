@@ -60,6 +60,8 @@ export default class RelieveController extends CommandController<RelieveModel> {
         return { self: await word('relief-toilet-full', {}), peers: null };
       }
       const flushed = f.toilet === 'flushed';
+      // In a stall, the restroom hears the flush and nothing else.
+      if (flushed && f.enclosure) f.enclosure.overheard(await word('relief-peer-flush', {}));
       return {
         self: flushed
           ? await word('relief-used-toilet', {

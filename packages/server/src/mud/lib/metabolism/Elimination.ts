@@ -58,6 +58,7 @@ import type { Soilable } from '../cleanliness/Soilable';
 import { MixinApi } from '../../api/mixin';
 import { MaterialApi } from '../../api/material';
 import Toilet, { type ToiletUse } from '../../platform/thing/Toilet';
+import Booth from '../../platform/thing/Booth';
 import { WasteLoad } from '../supply/WasteSink';
 import { ConditionApi } from '../../api/condition';
 import { MessageApi } from '../../api/message';
@@ -134,6 +135,7 @@ export type ExcretionReason =
   | 'relief-does-not'
   | 'relief-not-due'
   | 'relief-none-here'
+  | 'relief-use-stall'
   | 'relief-wont-do'
   | 'relief-not-empty'
   | 'relief-vessel-full';
@@ -163,6 +165,11 @@ export interface ExcretionDone {
   paper: boolean | null;
   /** Set only when the bladder emptied — the body's own water read. */
   urine: UrineRead | null;
+  /**
+   * At a toilet in a shut enclosure (a stall): the enclosure, whose place
+   * hears the flush and never the use (sanitation, what others see).
+   */
+  enclosure?: Booth;
 }
 
 /** The plan `relieve` engages. */
@@ -538,10 +545,13 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const where = req.where;
       // ⭐ Bare: a toilet in reach — the one you stand at (D6, D9). None, and
       // nowhere named: say so, and how to go anyway (surface decision 3).
-      // The stall and the place's own answer join here as they ship (W4, W5).
+      // A stall's toilet is the stall's: outside the stalls, use one (D6).
+      // The place's own answer joins here as it ships (W5).
       if (where === null) {
         const toilet = this.toiletInReach();
-        if (toilet === null) return { ok: false, reason: 'relief-none-here', facts: {} };
+        if (toilet === null) {
+          return { ok: false, reason: this.stallInReach() ? 'relief-use-stall' : 'relief-none-here', facts: {} };
+        }
         return this.instantPlan(() => this.excreteAtToilet(toilet, bladder, bowel));
       }
       if (where === 'here') {
@@ -683,6 +693,16 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return null;
     }
 
+    /** Does the place hold a stall with a toilet in it — a booth you go in to use (D6)? */
+    private stallInReach(): boolean {
+      const self = this as unknown as EliminationHost;
+      const room = MixinApi.isContainable(self) ? self.getContainer() : null;
+      if (!room || !MixinApi.isContainer(room)) return false;
+      return room
+        .getContents()
+        .some((thing) => thing instanceof Booth && thing.getContents().some((t) => t instanceof Toilet));
+    }
+
     /**
      * ⭐ At a toilet (D9): the body hands it one load — what is due, carrying
      * what it carries — and the toilet flushes it or keeps it in the bowl.
@@ -706,7 +726,11 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const paper = bowel ? await this.wipe(carrying) : null;
       if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
       this.emptied(bladder, bowel);
-      return { sink: 'toilet', toilet: use, vessel: null, filled: false, bladder, bowel, paper, urine };
+      const at = toilet.getContainer();
+      return {
+        sink: 'toilet', toilet: use, vessel: null, filled: false, bladder, bowel, paper, urine,
+        ...(at instanceof Booth ? { enclosure: at } : {}),
+      };
     }
 
     /**

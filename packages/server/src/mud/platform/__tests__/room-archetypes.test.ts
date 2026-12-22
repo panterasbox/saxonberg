@@ -106,6 +106,10 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // `WaterFixture` with a surface of its own.
       "/platform/thing/Toilet",
       "/platform/thing/Basin",
+      // ⭐ The STALL needed a class too (sanitation N8, D12): a one-person
+      // enclosure (the kernel `Booth`, which the TPA booth also is) with a
+      // latch thrown from inside. It ships in `generic-objects`.
+      "/generic-objects/thing/Stall",
       // ⭐ The one fixture that DID need a class, made explicitly (this
       // test's own instruction). A sconce is a light that lives in a
       // room's fixture map rather than its contents, which is

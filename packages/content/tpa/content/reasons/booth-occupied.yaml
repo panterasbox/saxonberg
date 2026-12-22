@@ -1,0 +1,6 @@
+# `go booth` while somebody is inside (G1; eternal-city D5): one at a time.
+# The booth names this row (`TpaBooth.occupiedReason`); the kernel `Booth`
+# refuses at its door in whatever words its row names (sanitation D12).
+facts: {}
+says: "Someone is in the booth."
+topic: act.deed

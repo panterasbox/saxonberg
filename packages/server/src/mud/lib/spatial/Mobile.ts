@@ -312,6 +312,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       { name: 'up', body: 'go up' },
       { name: 'd', body: 'go d' },
       { name: 'down', body: 'go down' },
+      // ⭐ `out` — the way out of anything you are inside: a booth, a stall,
+      // a coach, a drop-in room (sanitation D63; the transcript's `> out`).
+      { name: 'out', body: 'go out' },
       // ⭐ A query alias (naming overhaul D-B7): `here` typed into a slot
       // is `~here`, the place you stand in. Removable: `alias unset --query here`.
       { name: 'here', body: '~here', at: 'query', description: 'The place you stand in' },

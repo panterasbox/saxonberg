@@ -2061,6 +2061,15 @@ export default abstract class Avatar extends AvatarBase {
         console.error(`Avatar.onLinkdead: the leaving settle failed for playerId=${this.playerId}:`, err),
       );
     }
+    // ⭐ A dropped body never holds a stall (sanitation D12, surface decision
+    // 15): the enclosure it stands in walks it out by its own way. Before the
+    // parked return — a parked body is elsewhere, and its stall is still held.
+    const at = this.getContainer();
+    if (at && MixinApi.isVacating(at)) {
+      void at.showOut(this).catch((err) =>
+        console.error(`Avatar.onLinkdead: the enclosure could not see playerId=${this.playerId} out:`, err),
+      );
+    }
     // A PARKED avatar (its player crossed into a circle) suppresses the
     // presence emit: the player didn't leave — they're elsewhere and
     // unreachable, which is what the implant-blind wire means. Presence
