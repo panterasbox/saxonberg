@@ -48,7 +48,10 @@ import type { SpoilerLevel } from './render';
  * architecture as a consumer and as labour) is a MIXIN, which has no
  * `domain` row at all.
  */
-export type SubjectKind = 'template' | 'mixin' | 'command';
+export type SubjectKind = 'template' | 'mixin' | 'command' | 'composition';
+
+/** Every subject kind, in the order a refusal names them (validation's list). */
+export const SUBJECT_KINDS: readonly SubjectKind[] = ['template', 'mixin', 'command', 'composition'];
 
 /**
  * A page's subject — a kind plus a reference. `null` for lore, a
@@ -61,11 +64,14 @@ export type SubjectKind = 'template' | 'mixin' | 'command';
  * | `template` | *what is this thing made of* |
  * | `mixin` | *what does this capability provide, and **what has it*** |
  * | `command` | *what can I type, and what gates it* |
+ * | `composition` | *what do these capabilities make together, and **what has all of them*** (cms D12) |
+ *
+ * A composition names its members as a list (`refs`); every other kind
+ * names one thing (`ref`).
  */
-export interface WikiSubject {
-  kind: SubjectKind;
-  ref: string;
-}
+export type WikiSubject =
+  | { kind: 'template' | 'mixin' | 'command'; ref: string }
+  | { kind: 'composition'; refs: string[] };
 
 /**
  * Who may edit within a scope. Resolved by the shipped
@@ -246,6 +252,44 @@ export class WikiPage extends Document {
     return this.deletedBy;
   }
 
+  /**
+   * ⭐ The markup this page's SUBJECT appends to its body (cms D12) — so the
+   * tail goes through the one render pipeline and the one reveal gate:
+   *
+   * - `mixin`: the reference block, the composers panel, then the
+   *   **Full reference ↗** link when the reference names a site;
+   * - `composition`: each member's reference block, one table cell each,
+   *   then the panel of what composes all of them;
+   * - any other kind, or none: nothing.
+   *
+   * Pure — `referenceUrl` is the caller's read (null: no link, no
+   * placeholder).
+   */
+  subjectTail(referenceUrl: string | null = null): string {
+    const subject = this.subject;
+    if (subject === null) return '';
+    if (subject.kind === 'mixin') {
+      const name = mixinName(subject.ref);
+      const lines = [
+        `<help id="mixin.${conceptOf(name)}"/>`,
+        `<composition kind="mixin" of="${name}"/>`,
+      ];
+      if (referenceUrl) lines.push(`<link href="${escapeAttr(referenceUrl)}">Full reference ↗</link>`);
+      return `\n\n${lines.join('\n\n')}\n`;
+    }
+    if (subject.kind === 'composition') {
+      const names = subject.refs.map((r) => mixinName(r));
+      const cells = names.map((n) => ` <help id="mixin.${conceptOf(n)}"/> |`).join('');
+      return `\n\n|${cells}\n\n<composition kind="mixin" of="${names.join(',')}"/>\n`;
+    }
+    return '';
+  }
+
+  /** Whether this is a mixin's stub — a page nobody has written, never stored (cms D13). */
+  isStub(): boolean {
+    return !this._id && this.rev === 0;
+  }
+
   /** Whether this page is soft-deleted. */
   isDeleted(): boolean {
     return this.deletedAt !== null;
@@ -384,4 +428,20 @@ export class WikiPage extends Document {
   static isProtection(s: string): s is Protection {
     return (PROTECTION_LADDER as readonly string[]).includes(s);
   }
+}
+
+/** A value safe inside a double-quoted markup attribute. */
+function escapeAttr(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+/** `Container` or `ContainerMixin` → the registry's `ContainerMixin`. */
+function mixinName(ref: string): string {
+  const t = ref.trim();
+  return t.endsWith('Mixin') ? t : `${t}Mixin`;
+}
+
+/** `ContainerMixin` → the capability's name, `Container`. */
+function conceptOf(name: string): string {
+  return name.endsWith('Mixin') ? name.slice(0, -'Mixin'.length) : name;
 }

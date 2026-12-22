@@ -79,4 +79,4 @@ reflects what you've done lately, not what you did once. Membership and Fund don
 The week runs in real time from the opening the law names; the realm closes each week, writes the draws, and pays the
 pledges that became final.
 
-<help verb="standing"/>
+<help id="command.standing"/>

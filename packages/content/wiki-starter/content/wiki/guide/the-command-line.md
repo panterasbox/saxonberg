@@ -143,4 +143,4 @@ off.
 
 A script is a list of commands you wrote and named. Run one with `do`:
 
-<help verb="do"/>
+<help id="command.do"/>

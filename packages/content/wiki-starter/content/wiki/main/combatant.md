@@ -17,10 +17,6 @@ rule, and it is why a thing does not become safe by being harmless.
 What this adds is the other half of the exchange: poise, a stance, a
 natural attack, an answer.
 
-## What fights {#composed-by}
-
-<composition kind="mixin" of="CombatantMixin"/>
-
 ## The asymmetry {#asymmetry}
 
 A corpse can be struck and does not strike back. Neither does a

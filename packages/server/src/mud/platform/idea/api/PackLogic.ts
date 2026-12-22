@@ -55,7 +55,7 @@ import type ArchetypeCatalogue from '../catalogue/ArchetypeCatalogue';
 import { Archetype } from '../../../lib/archetype/Archetype';
 import type BlueprintCatalogue from '../catalogue/BlueprintCatalogue';
 import WikiRegistry, { WikiConflict } from '../registry/WikiRegistry';
-import type { WikiPage, WikiSubject } from '../../../lib/wiki/WikiPage';
+import { SUBJECT_KINDS, type WikiPage, type WikiSubject } from '../../../lib/wiki/WikiPage';
 import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
 import type {
   PackManifest,
@@ -1310,13 +1310,40 @@ function splitFrontmatter(
     throw new Error(`PackApi: pack '${packId}': wiki page at ${file} needs a string 'title'`);
   }
   const front: WikiFront = { title: raw.title.trim() };
-  if (raw.subject !== undefined) front.subject = (raw.subject ?? null) as WikiSubject | null;
+  if (raw.subject !== undefined) front.subject = subjectOf(raw.subject, packId, file);
   if (Array.isArray(raw.tags)) front.tags = stringArray(raw.tags);
   if (Array.isArray(raw.related)) front.related = stringArray(raw.related);
   if (typeof raw.spoilerLevel === 'number' && [0, 1, 2, 3].includes(raw.spoilerLevel)) {
     front.spoilerLevel = raw.spoilerLevel as 0 | 1 | 2 | 3;
   }
   return { front, body: m[2] ?? '' };
+}
+
+/**
+ * A page's `subject:` checked at install (cms P3 — it was cast): a known
+ * kind with its one `ref`, or a `composition` with a list of `refs`. An
+ * unknown kind or a missing reference refuses the pack, naming the file.
+ */
+function subjectOf(raw: unknown, packId: string, file: string): WikiSubject | null {
+  if (raw === null) return null;
+  const refuse = (why: string): never => {
+    throw new Error(`PackApi: pack '${packId}': wiki page at ${file}: ${why}`);
+  };
+  if (typeof raw !== 'object' || Array.isArray(raw)) return refuse('subject must be a map of kind and ref');
+  const r = raw as Record<string, unknown>;
+  const kind = r.kind;
+  if (kind === 'composition') {
+    const refs = Array.isArray(r.refs) ? r.refs.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : [];
+    if (refs.length < 2 || refs.length !== (r.refs as unknown[]).length) {
+      return refuse('a composition subject needs refs: a list of two or more mixin names');
+    }
+    return { kind, refs: refs.map((x) => x.trim()) };
+  }
+  if (kind === 'template' || kind === 'mixin' || kind === 'command') {
+    if (typeof r.ref !== 'string' || r.ref.trim() === '') return refuse(`a ${kind} subject needs a ref`);
+    return { kind, ref: r.ref.trim() };
+  }
+  return refuse(`unknown subject kind '${String(kind)}' (one of ${SUBJECT_KINDS.join(', ')})`);
 }
 
 /** The inverse of {@link splitFrontmatter} — what `--export` writes. */

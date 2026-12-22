@@ -52,6 +52,8 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
 import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
+import { Mixins } from '../../../lib/mixin';
+import { HelpApi } from '../../../api/help';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import WikiNamespaceZone from '../zone/WikiNamespaceZone';
 import {
@@ -195,7 +197,7 @@ export default class WikiRegistry extends WikiRegistryBase {
    */
   public async resolve(
     ref: string,
-    opts: { includeDeleted?: boolean } = {},
+    opts: { includeDeleted?: boolean; mixins?: boolean } = {},
   ): Promise<PageLookup | null> {
     const { namespace, name } = WikiPage.parseRef(ref, DEFAULT_NAMESPACE);
     if (!name) return null;
@@ -208,6 +210,98 @@ export default class WikiRegistry extends WikiRegistryBase {
     for (const page of byAlias) {
       if (page.isDeleted() && !opts.includeDeleted) continue;
       return { page, viaAlias: true };
+    }
+    // ⭐ The last rung (cms D13): a name that is a mixin's is that mixin's
+    // page — the one written about it, else its stub. READS ask for it
+    // (`mixins`); a name check never does, so a stub holds no name and
+    // `wiki edit container` can write the page.
+    if (opts.mixins && namespace === DEFAULT_NAMESPACE) {
+      const mixin = this.mixinNamed(name);
+      if (mixin !== null) {
+        const written = await this.writtenAbout(mixin);
+        if (written) return { page: written, viaAlias: false };
+        return { page: await this.stubOf(mixin), viaAlias: false };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * ⭐ The stub `ref` names — a mixin's page nobody has written yet, as an
+   * unsaved value — or null: when the name is no mixin's, when a page about
+   * that mixin is written, or when a page already holds the name. What
+   * `wiki edit <stub>` writes (cms D13): nothing is stored until it saves.
+   */
+  public async mixinStub(ref: string): Promise<WikiPage | null> {
+    if (await this.resolve(ref, { includeDeleted: true })) return null;
+    const { namespace, name } = WikiPage.parseRef(ref, DEFAULT_NAMESPACE);
+    if (namespace !== DEFAULT_NAMESPACE) return null;
+    const mixin = this.mixinNamed(name);
+    if (mixin === null || (await this.writtenAbout(mixin))) return null;
+    return this.stubOf(mixin);
+  }
+
+  /** The live page written about `mixin` (by the subject index), or null. */
+  private async writtenAbout(mixin: string): Promise<WikiPage | null> {
+    if (this.subjectIndex === null) await this.warmSubjectIndex().catch(reportColdIndex);
+    const id = this.subjectIndex?.get(mixinKey(mixin))?.id;
+    if (!id) return null;
+    const page = await this.byId(id);
+    return page && !page.isDeleted() ? page : null;
+  }
+
+  /**
+   * ⭐ The page a mixin has before anybody writes one (cms D13) — a value,
+   * never saved: its title is the capability's name, its body the
+   * invitation (only when the reader may write the page), and its subject
+   * the mixin, so its tail is the reference block and the panel.
+   */
+  private async stubOf(mixin: string): Promise<WikiPage> {
+    const invite = (await this.refusalToCreate(DEFAULT_NAMESPACE)) === null;
+    const concept = mixin.replace(/Mixin$/, '');
+    const page = new WikiPage();
+    page.namespace = DEFAULT_NAMESPACE;
+    page.slug = WikiPage.normalizeName(concept);
+    page.title = concept;
+    page.body = invite
+      ? `Nobody has written about ${concept} yet.  Write it: wiki edit ${page.slug}`
+      : `Nobody has written about ${concept} yet.`;
+    page.subject = { kind: 'mixin', ref: mixin };
+    return page;
+  }
+
+  /**
+   * ⭐ The reference `wiki <ref>` opens a mixin's page by (cms D13) — the
+   * page written about it, else its stub's name — or null when `name` is no
+   * mixin's. Synchronous, from the subject index and the roster.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public mixinPageRef(name: string): string | null {
+    return this.mixinRefOf(name);
+  }
+
+  /** {@link mixinPageRef}'s answer, for this registry's own callers. */
+  private mixinRefOf(name: string): string | null {
+    const mixin = this.mixinNamed(WikiPage.normalizeName(name.replace(/Mixin$/, '')));
+    if (mixin === null) return null;
+    if (this.subjectIndex === null) void this.warmSubjectIndex().catch(reportColdIndex);
+    const written = this.subjectIndex?.get(mixinKey(mixin))?.ref;
+    return written ?? WikiPage.normalizeName(mixin.replace(/Mixin$/, ''));
+  }
+
+  /**
+   * The registry name of the mixin whose concept is `name` (case and
+   * spelling as a slug), or null — over the roster the help catalogue
+   * reads (cms D15): the kernel's {@link Mixins} and every pack's declared
+   * mixin.
+   */
+  private mixinNamed(name: string): string | null {
+    const want = WikiPage.normalizeName(name);
+    if (!want) return null;
+    for (const mixin of [...Object.values(Mixins), ...MixinApi.declaredPackMixins().keys()]) {
+      if (WikiPage.normalizeName(mixin.replace(/Mixin$/, '')) === want) {
+        return mixin.endsWith('Mixin') ? mixin : `${mixin}Mixin`;
+      }
     }
     return null;
   }
@@ -226,7 +320,9 @@ export default class WikiRegistry extends WikiRegistryBase {
   public async articleFor(subject: WikiSubject): Promise<WikiPage | null> {
     const rows = await WikiPage.find<WikiPage>({
       'subject.kind': subject.kind,
-      'subject.ref': subject.ref,
+      ...(subject.kind === 'composition'
+        ? { 'subject.refs': subject.refs }
+        : { 'subject.ref': subject.ref }),
     } as Record<string, unknown>);
     return rows.find((p) => !p.isDeleted()) ?? null;
   }
@@ -251,9 +347,11 @@ export default class WikiRegistry extends WikiRegistryBase {
   private warmSubjectIndex(): Promise<void> {
     this.subjectIndexLoading ??= (async () => {
       try {
-        const rows = await WikiPage.find<WikiPage>({
-          'subject.kind': 'template',
-        } as Record<string, unknown>);
+        // Template pages by path, mixin pages by `mixin:<Name>` (cms D13).
+        const rows = [
+          ...(await WikiPage.find<WikiPage>({ 'subject.kind': 'template' } as Record<string, unknown>)),
+          ...(await WikiPage.find<WikiPage>({ 'subject.kind': 'mixin' } as Record<string, unknown>)),
+        ];
         const index = new Map<string, { id: string; ref: string }>();
         for (const page of rows) {
           const entry = indexEntryOf(page);
@@ -387,7 +485,18 @@ export default class WikiRegistry extends WikiRegistryBase {
     page: WikiPage,
     opts: { body?: string; appetite?: SpoilerLevel } = {},
   ): Promise<string> {
-    return this.renderInContext(page, opts);
+    // ⭐ A whole page is its body and its SUBJECT's tail (cms D12): the
+    // reference block, the panel and the reference link are body text, so
+    // they go through the one pipeline and the one gate.
+    const body = (opts.body ?? page.getBody()) + page.subjectTail(this.referenceUrlFor(page));
+    return this.renderInContext(page, { ...opts, body });
+  }
+
+  /** The **Full reference ↗** address a mixin page's tail links, or null. */
+  private referenceUrlFor(page: WikiPage): string | null {
+    const subject = page.getSubject();
+    if (subject?.kind !== 'mixin') return null;
+    return HelpApi.referenceUrl(`mixin.${subject.ref.replace(/Mixin$/, '')}`);
   }
 
   /**
@@ -478,8 +587,10 @@ export default class WikiRegistry extends WikiRegistryBase {
       spoilerDefault: page.getSpoilerLevel(),
       ...(zone ? { namespaceZone: zone } : {}),
       ...(opts.appetite !== undefined ? { appetite: opts.appetite } : {}),
+      // A mixin's page exists before anybody writes it (cms D13), so a
+      // link to one is a link, never a redlink.
       resolveLink: async (r) => {
-        const target = await this.resolve(r);
+        const target = await this.resolve(r, { mixins: true });
         return target
           ? { handle: target.page.getHandle(), title: target.page.getTitle() }
           : null;
@@ -1202,11 +1313,25 @@ function reportColdIndex(err: unknown): void {
   console.error('wiki: the template-subject index could not be read', err);
 }
 
-/** A page's entry in the template-subject index, or `null` when it is not one. */
+/**
+ * A page's entry in the subject index, or `null` when it is not one: a
+ * template page under its path, a mixin page under `mixin:<Name>`.
+ */
 function indexEntryOf(page: WikiPage): { path: string; value: { id: string; ref: string } } | null {
   const subject = page.getSubject();
-  if (page.isDeleted() || subject?.kind !== 'template' || !subject.ref) return null;
-  return { path: subject.ref, value: { id: page._id ?? '', ref: shortRefOf(page) } };
+  if (page.isDeleted() || subject === null) return null;
+  const value = { id: page._id ?? '', ref: shortRefOf(page) };
+  if (subject.kind === 'template' && subject.ref) return { path: subject.ref, value };
+  if (subject.kind === 'mixin' && subject.ref) {
+    const name = subject.ref.endsWith('Mixin') ? subject.ref : `${subject.ref}Mixin`;
+    return { path: mixinKey(name), value };
+  }
+  return null;
+}
+
+/** The subject index's key for a mixin page — never a template path, which starts `/`. */
+function mixinKey(name: string): string {
+  return `mixin:${name}`;
 }
 
 /** The shortest reference `wiki <ref>` opens a page by: its slug in `main`, else its handle. */

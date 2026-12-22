@@ -199,6 +199,37 @@ describe("HelpCatalogue", () => {
     ).toBe(true);
   });
 
+  it("⭐ a mixin names the value classes its methods use, and the type names it back (cms W4)", async () => {
+    const cat = makeStuff(() => new HelpCatalogue());
+    const graded: AuthorSurface = {
+      ...SURFACE,
+      consumer: [
+        ...SURFACE.consumer,
+        {
+          kind: "stuff-method",
+          module: "lib/spatial/Container",
+          face: "Container",
+          name: "gradeOf",
+          qualified: "lib/spatial/Container#Container.gradeOf",
+          signature: "gradeOf(): Grade",
+          summary: "",
+          signatureTypes: ["Grade"],
+        },
+      ],
+    };
+    await cat.warm({ commandDefs: COMMANDS, surface: graded, schema: [] });
+    expect(cat.getTopic("mixin.Container")!.relations).toContainEqual({
+      kind: "requires",
+      targetId: "type.Grade",
+      targetTitle: "Grade",
+    });
+    expect(cat.getTopic("type.Grade")!.relations).toContainEqual({
+      kind: "consumed-by",
+      targetId: "mixin.Container",
+      targetTitle: "Container",
+    });
+  });
+
   it("renders a real api-member body (signature + summary)", async () => {
     const cat = await warmed();
     const topic = cat.findApiTopic("ContainmentApi.move");

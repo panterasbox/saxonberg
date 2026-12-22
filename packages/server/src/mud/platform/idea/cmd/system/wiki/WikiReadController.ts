@@ -15,7 +15,8 @@ export default class WikiReadController extends WikiControllerBase {
     const ref = (model.page ?? '').trim();
     if (!ref) return this.fail(context, 'which page?', 'page-required');
     const registry = await this.registry();
-    const hit = await registry.resolve(ref);
+    // A mixin's name opens its page — written, or its stub (cms D13).
+    const hit = await registry.resolve(ref, { mixins: true });
     if (!hit) {
       // A miss is an invitation, not an error: a wiki grows because
       // the reader who noticed the gap is the author who fills it.
@@ -27,13 +28,17 @@ export default class WikiReadController extends WikiControllerBase {
       return;
     }
     const { page, viaAlias } = hit;
-    // ⭐ A page read is written content touched (standing plan D7): its path in the wiki tree.
-    ExecutionContextApi.notePresence('text', page.getPath());
+    // ⭐ A page read is written content touched (standing plan D7): its path
+    // in the wiki tree. A stub is nobody's writing, so it touches nothing.
+    if (!page.isStub()) ExecutionContextApi.notePresence('text', page.getPath());
     const rendered = await this.render(page, model);
     // ⭐ An old name redirects (paths D14): the read says so, naming the
     // name it came by, so a reader following an old citation learns the
     // page's name now.
-    const header = viaAlias
+    // A stub has no revision to name: its header is its title (cms D13).
+    const header = page.isStub()
+      ? page.getTitle()
+      : viaAlias
       ? `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()} — redirected from '${WikiPage.parseRef(ref, DEFAULT_NAMESPACE).name}')`
       : `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()})`;
     // Card first, so `carded` states a fact rather than a promise.

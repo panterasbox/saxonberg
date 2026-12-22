@@ -18,10 +18,6 @@ the band sets is how hard, and who notices without trying. A
 stashed pouch under a loose board, a trap set across a doorway, a
 creature waiting in the dark.
 
-## What can be hidden {#composed-by}
-
-<composition kind="mixin" of="ConcealableMixin"/>
-
 ## What cannot {#what-cannot}
 
 **The place itself.** You cannot hide a floor, a hearth or a yard

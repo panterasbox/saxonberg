@@ -21,7 +21,8 @@ export default class WikiListController extends WikiControllerBase {
       a.getHandle().localeCompare(b.getHandle()),
     )) {
       const subject = p.getSubject();
-      const bound = subject ? `  [${subject.kind}: ${subject.ref}]` : '';
+      const ref = subject?.kind === 'composition' ? subject.refs.join(', ') : subject?.ref;
+      const bound = subject ? `  [${subject.kind}: ${ref}]` : '';
       lines.push(`  ${p.getHandle()}  ${p.getTitle()}${bound}`);
     }
     this.send(context, Mml.fromMarkup(`\n${Mml.escape(lines.join('\n'))}\n`));

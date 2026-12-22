@@ -46,7 +46,7 @@ Stifled cocoons are unwound in hot water onto a reel, a few cocoons to
 the thread. Fewer cocoons make a finer thread, slower and harder to keep
 even; how even it comes out is the reeler's skill and the reel's.
 
-<help verb="unwind"/>
+<help id="command.unwind"/>
 
 The skein is raw silk, still gummed. It is spun and woven like any other
 fiber; the gum boils off in the cloth.

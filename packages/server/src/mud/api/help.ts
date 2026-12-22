@@ -241,6 +241,18 @@ export class HelpApi {
   }
 
   /**
+   * ⭐ The **Full reference ↗** address of a topic (cms D11) — the site's base
+   * and the topic's page — or null when the reference names no site (a
+   * local world) or has no page for it. Its one caller is the wiki registry,
+   * writing a mixin page's tail; the address is public, and the gate is
+   * narrow because nothing else needs it.
+   */
+  @CallSecurity(SecurityPolicies.FromTemplate("/platform/idea/registry/WikiRegistry"))
+  static referenceUrl(id: string): string | null {
+    return catalogue()?.referenceUrl(id) ?? null;
+  }
+
+  /**
    * ⭐ Re-read the reference (cms W3): re-run the catalogue's projectors
    * over the `author-surface.json` on disk and the live command roster.
    * The box's follower calls it after it fetched a newer reference; a world

@@ -17,10 +17,6 @@ A quest flag. A buff. Whether you are inside a particular bank's
 circle. It is deliberately open-ended, which is exactly why what
 composes it matters.
 
-## What carries a bag {#composed-by}
-
-<composition kind="mixin" of="PropertiedMixin"/>
-
 ## What must not {#what-must-not}
 
 **Anything there is only one of.** A material, a species, a body plan,

@@ -32,7 +32,7 @@ import { TemplatePaths } from '../../../../../lib/paths';
 import WikiRegistry, { SNIPPET_NAMESPACE, WikiConflict } from '../../../registry/WikiRegistry';
 import { Refusal } from '../../../../../lib/errors';
 import WikiRenderer from '../../../WikiRenderer';
-import { WikiPage, type SubjectKind, type WikiSubject } from '../../../../../lib/wiki/WikiPage';
+import { WikiPage, type WikiSubject } from '../../../../../lib/wiki/WikiPage';
 import { SpoilerLevels, type SpoilerLevel } from '../../../../../lib/wiki/render';
 import { Sections } from '../../../../../lib/wiki/Section';
 import type { WikiPageFrame } from '@saxonberg/types';
@@ -72,9 +72,6 @@ export const TOPIC = 'shell.result';
  * a player who filters the shell family should still get the card.
  */
 const PAGE_TOPIC = 'publication.wiki';
-
-/** The subject kinds a `--subject` option may name. */
-const SUBJECT_KINDS: readonly SubjectKind[] = ['template', 'mixin', 'command'];
 
 export abstract class WikiControllerBase extends CommandController<WikiModel> {
   /**
@@ -314,7 +311,10 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
         anchor: s.anchor,
         title: s.title,
       })),
-      subject: subject ? { kind: subject.kind, ref: subject.ref } : null,
+      // A composition's members ride as the `--subject` option writes them.
+      subject: subject
+        ? { kind: subject.kind, ref: subject.kind === 'composition' ? subject.refs.join(',') : subject.ref }
+        : null,
       updatedBy: page.getUpdatedBy(),
       updatedAt: page.getUpdatedAt().getTime(),
       mayEdit,
@@ -357,8 +357,13 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
     const kind = s.slice(0, colon).trim().toLowerCase();
     const ref = s.slice(colon + 1).trim();
     if (!ref) return 'invalid';
-    if (!(SUBJECT_KINDS as readonly string[]).includes(kind)) return 'invalid';
-    return { kind: kind as SubjectKind, ref };
+    if (kind === 'composition') {
+      // `composition:ContainerMixin,SealableMixin` — two members at least.
+      const refs = this.splitList(ref);
+      return refs[1] === undefined ? 'invalid' : { kind, refs };
+    }
+    if (kind === 'template' || kind === 'mixin' || kind === 'command') return { kind, ref };
+    return 'invalid';
   }
 
   /**

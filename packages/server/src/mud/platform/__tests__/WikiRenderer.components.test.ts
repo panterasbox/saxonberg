@@ -32,7 +32,9 @@ import { ProxyApi } from '../../api/proxy';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { ComponentContext } from '../../lib/wiki/render';
-import type { MmlNode } from '../../api/mml';
+import { Mml, type MmlNode } from '../../api/mml';
+import { WikiApi } from '../../api/wiki';
+import { WikiPage } from '../../lib/wiki/WikiPage';
 import { component as infobox } from '../../lib/wiki/components/infobox';
 import { component as image } from '../../lib/wiki/components/image';
 import { component as help } from '../../lib/wiki/components/help';
@@ -483,41 +485,112 @@ describe('the shipped components', () => {
   });
 
   describe('<help> — the first component that reads a live source', () => {
-    it('transcludes a verb’s help topic', () => {
-      vi.spyOn(HelpApi, 'commandTopic').mockReturnValue({
-        id: 'command.plant',
-        title: 'plant',
-        body: 'Put a seed in the ground.',
-      } as never);
-      const out = help.render({ verb: 'plant' }, [], ctx);
+    const topic = (over: Record<string, unknown>): never =>
+      ({ kind: 'command', relations: [], ...over }) as never;
+
+    it('transcludes a topic by its id', () => {
+      vi.spyOn(HelpApi, 'fullTopic').mockReturnValue(
+        topic({ id: 'command.plant', title: 'plant', body: 'Put a seed in the ground.' }),
+      );
+      const out = help.render({ id: 'command.plant' }, [], ctx);
       expect(JSON.stringify(out)).toContain('Put a seed in the ground.');
       expect(JSON.stringify(out)).toContain('plant');
+      expect(HelpApi.fullTopic).toHaveBeenCalledWith('command.plant');
     });
 
     it('⭐ is never stale — it reads at render time', () => {
       const spy = vi
-        .spyOn(HelpApi, 'commandTopic')
-        .mockReturnValue({ id: 'x', title: 'v1', body: 'first' } as never);
-      expect(JSON.stringify(help.render({ verb: 'p' }, [], ctx))).toContain(
-        'first',
-      );
-      spy.mockReturnValue({ id: 'x', title: 'v2', body: 'second' } as never);
+        .spyOn(HelpApi, 'fullTopic')
+        .mockReturnValue(topic({ id: 'x', title: 'v1', body: 'first' }));
+      expect(JSON.stringify(help.render({ id: 'x' }, [], ctx))).toContain('first');
+      spy.mockReturnValue(topic({ id: 'x', title: 'v2', body: 'second' }));
       // No edit to any article, and every article quoting it updated.
-      expect(JSON.stringify(help.render({ verb: 'p' }, [], ctx))).toContain(
-        'second',
+      expect(JSON.stringify(help.render({ id: 'x' }, [], ctx))).toContain('second');
+    });
+
+    it('names a topic that no longer exists rather than rendering blank', () => {
+      vi.spyOn(HelpApi, 'fullTopic').mockReturnValue(null);
+      expect(JSON.stringify(help.render({ id: 'command.gone' }, [], ctx))).toContain(
+        "no help for 'command.gone'",
       );
     });
 
-    it('names a verb that no longer exists rather than rendering blank', () => {
-      vi.spyOn(HelpApi, 'commandTopic').mockReturnValue(null);
-      expect(JSON.stringify(help.render({ verb: 'gone' }, [], ctx))).toContain(
-        "no help for 'gone'",
-      );
+    it('⭐ a <help> with no id says it needs a topic (cms W4)', () => {
+      expect(JSON.stringify(help.render({}, [], ctx))).toContain('[wiki: <help> needs a topic]');
+      // The retired `verb` prop names no topic.
+      expect(JSON.stringify(help.render({ verb: 'plant' }, [], ctx))).toContain('needs a topic');
     });
 
-    it('refuses an empty verb', () => {
-      expect(JSON.stringify(help.render({}, [], ctx))).toContain('needs a verb');
+    it('⭐ a mixin id renders the reference block — confers, value classes, composes, used by', () => {
+      vi.spyOn(HelpApi, 'fullTopic').mockReturnValue(
+        topic({
+          id: 'mixin.Container',
+          kind: 'mixin',
+          title: 'Container',
+          body: 'Container\n\nHolds things.\n\nConfers:\n  getContents(): Stuff[]',
+          relations: [
+            { kind: 'confers', targetId: 'mixin.Container', targetTitle: 'getContents' },
+            { kind: 'requires', targetId: 'type.Grade', targetTitle: 'Grade' },
+            { kind: 'composes', targetId: 'mixin.Sealable', targetTitle: 'Sealable' },
+            { kind: 'consumed-by', targetId: 'api.ContainmentApi', targetTitle: 'ContainmentApi' },
+          ],
+        }),
+      );
+      vi.spyOn(WikiApi, 'pageForMixin').mockReturnValue('sealable');
+      const out = Mml.serialize(help.render({ id: 'mixin.Container' }, [], ctx));
+      expect(out).toContain('Holds things.');
+      expect(out).toContain('getContents(): Stuff[]');
+      expect(out).toContain('<link href="mudcmd:help type.Grade">Grade</link>');
+      expect(out).toContain('<link href="mudcmd:wiki sealable">Sealable</link>');
+      expect(out).toContain('<link href="mudcmd:help api.ContainmentApi">ContainmentApi</link>');
+      // The name is said once, by the block's own heading.
+      expect(out.match(/Container\b(?!Api)/g)).toHaveLength(1);
     });
+  });
+});
+
+describe('⭐ a subject writes its own tail (cms D12) — through the one pipeline', () => {
+  const page = (subject: unknown): WikiPage => {
+    const p = new WikiPage();
+    p.body = 'The prose.';
+    p.subject = subject as WikiPage['subject'];
+    return p;
+  };
+
+  it('a mixin page: prose, then the reference block, then the panel, then the link — once each', async () => {
+    register('help', fixture((props) => [textNode(`BLOCK(${props.id})`)]));
+    register('composition', fixture((props) => [textNode(`PANEL(${props.of})`)]));
+    const p = page({ kind: 'mixin', ref: 'ChattelMixin' });
+    const out = await render(p.getBody() + p.subjectTail('https://ref.example/x.html'));
+    const order = ['The prose.', 'BLOCK(mixin.Chattel)', 'PANEL(ChattelMixin)', 'Full reference ↗'].map((s) => out.indexOf(s));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    for (const s of ['BLOCK(', 'PANEL(', 'Full reference ↗']) expect(out.split(s)).toHaveLength(2);
+    expect(out).toContain('<link href="https://ref.example/x.html">Full reference ↗</link>');
+  });
+
+  it('no site base → no link and no placeholder', async () => {
+    register('help', fixture(() => [textNode('BLOCK')]));
+    register('composition', fixture(() => [textNode('PANEL')]));
+    const p = page({ kind: 'mixin', ref: 'ChattelMixin' });
+    const out = await render(p.getBody() + p.subjectTail(null));
+    expect(out).not.toContain('Full reference');
+    expect(out).not.toContain('<link');
+  });
+
+  it('⭐ a composition: each member\'s <help> block renders INSIDE its own table cell, then the all-of panel', async () => {
+    register('help', fixture((props) => [{ kind: 'tag', tag: 'blockquote', attrs: {}, children: [textNode(`BLOCK(${props.id})`)] }]));
+    register('composition', fixture((props) => [textNode(`PANEL(${props.of})`)]));
+    const p = page({ kind: 'composition', refs: ['ContainerMixin', 'SealableMixin'] });
+    const out = await render(p.getBody() + p.subjectTail(null));
+    expect(out).toContain('<td><blockquote>BLOCK(mixin.Container)</blockquote></td>');
+    expect(out).toContain('<td><blockquote>BLOCK(mixin.Sealable)</blockquote></td>');
+    expect(out.indexOf('</table>')).toBeLessThan(out.indexOf('PANEL(ContainerMixin,SealableMixin)'));
+  });
+
+  it('any other subject, or none, adds nothing', () => {
+    expect(page({ kind: 'template', ref: '/stuff/idea/material/oak' }).subjectTail('https://x')).toBe('');
+    expect(page(null).subjectTail('https://x')).toBe('');
   });
 });
 

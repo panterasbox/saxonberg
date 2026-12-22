@@ -255,4 +255,29 @@ describe('the wiki kind — CAS submit as the pack', () => {
     expect(r!.failure?.step).toBe('read');
     expect(r!.failure?.error).toMatch(/title/);
   });
+
+  it('⭐ an unknown subject kind is refused at install, naming the file (cms W4)', async () => {
+    const root = writePack('w', [], { root: '/wiki' });
+    writeWikiFile(root, 'main', 'oak', { title: 'Oak', subject: { kind: 'recipe', ref: 'x' } }, 'Oak.');
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure?.step).toBe('read');
+    expect(r!.failure?.error).toMatch(/oak\.md/);
+    expect(r!.failure?.error).toMatch(/unknown subject kind 'recipe'/);
+  });
+
+  it('a composition subject installs with its list of members', async () => {
+    const root = writePack('w', [], { root: '/wiki' });
+    const subject = { kind: 'composition', refs: ['ContainerMixin', 'SealableMixin'] };
+    writeWikiFile(root, 'main', 'oak', { title: 'Oak', subject }, 'Oak.');
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure).toBeNull();
+    expect(page().subject).toEqual(subject);
+  });
+
+  it('a composition of one is refused — it names one mixin, which is a mixin subject', async () => {
+    const root = writePack('w', [], { root: '/wiki' });
+    writeWikiFile(root, 'main', 'oak', { title: 'Oak', subject: { kind: 'composition', refs: ['ContainerMixin'] } }, 'Oak.');
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure?.error).toMatch(/two or more/);
+  });
 });

@@ -310,9 +310,40 @@ describe('⭐ the mixin panel and its INVERSE', () => {
     expect(out).not.toContain('/stuff/thing/Rock');
   });
 
-  it('says so when nothing composes it', async () => {
+  it('⭐ says so when nothing composes it — by the capability\'s name (cms W4)', async () => {
     const out = await panel({ kind: 'mixin', of: 'NobodyHasThisMixin' });
-    expect(out).toContain('nothing yet');
+    expect(out).toContain('Nothing here composes NobodyHasThis yet.');
+  });
+
+  it('⭐ leads with how many things here compose it (cms W4)', async () => {
+    const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    expect(out).toContain('Composed here by 2 things');
+    expect(out.indexOf('Composed here by 2 things')).toBeLessThan(out.indexOf('/stuff/thing/Torch'));
+  });
+
+  describe('a composition — what has ALL of them', () => {
+    beforeEach(() => {
+      vi.spyOn(MixinApi, 'queryMixins').mockImplementation((ctor) =>
+        ctor === Torch
+          ? ([{ _mixinName: 'CombustibleMixin' }, { _mixinName: 'SealableMixin' }] as never)
+          : ctor === Log
+            ? ([{ _mixinName: 'CombustibleMixin' }] as never)
+            : ([{ _mixinName: 'SealableMixin' }] as never),
+      );
+    });
+
+    it('counts only the things that compose every member', async () => {
+      const out = await panel({ kind: 'mixin', of: 'CombustibleMixin,SealableMixin' });
+      expect(out).toContain('Composed together here by 1 thing');
+      expect(out).toContain('/stuff/thing/Torch');
+      expect(out).not.toContain('/stuff/thing/Log');
+      expect(out).not.toContain('/stuff/thing/Rock');
+    });
+
+    it('says when nothing has all of them', async () => {
+      const out = await panel({ kind: 'mixin', of: 'CombustibleMixin,NobodyHasThisMixin' });
+      expect(out).toContain('Nothing here composes all of these yet.');
+    });
   });
 
   it('infers the kind from a `*Mixin` name', async () => {

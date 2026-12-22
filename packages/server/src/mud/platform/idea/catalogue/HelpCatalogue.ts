@@ -776,6 +776,12 @@ export default class HelpCatalogue extends HelpCatalogueBase {
               targetId: `mixin.${tname}`,
               targetTitle: tname,
             });
+          } else if (topics.has(`type.${tname}`)) {
+            // ⭐ The value classes its methods speak (cms W4): the reference
+            // block links each, and the type names the mixin back — a
+            // type's *used by* reaches the mixins, not only the Apis.
+            add(id, { kind: "requires", targetId: `type.${tname}`, targetTitle: tname });
+            add(`type.${tname}`, { kind: "consumed-by", targetId: id, targetTitle: concept });
           }
         }
       }

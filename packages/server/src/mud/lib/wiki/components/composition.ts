@@ -340,9 +340,14 @@ function unitOf(entry: FieldMetaEntry | undefined): string | null {
 // ── mixin: what does this provide, and what has it ──
 
 async function describeMixin(
-  name: string,
+  of: string,
   ctx: ComponentContext,
 ): Promise<MmlNode[]> {
+  // ⭐ One mixin, or a COMPOSITION — `of="ContainerMixin,SealableMixin"`
+  // (cms D12): then the panel answers what has ALL of them.
+  const names = of.split(',').map((n) => n.trim()).filter((n) => n !== '');
+  const name = names.join(', ');
+  const together = names.length > 1;
   const rows: MmlNode[] = [headerRow('Capability', name)];
 
   // The forward view: what the mixin itself declares.
@@ -355,8 +360,8 @@ async function describeMixin(
   // capability page that names another capability's fields is worse
   // than one that names none: a reader has no way to tell which of the
   // eighty the page is actually about.
-  const owners = await classesComposing(name, ctx);
-  if (owners.exemplar) {
+  const owners = await classesComposing(names, ctx);
+  if (owners.exemplar && !together) {
     const layer = MixinApi.queryMixins(owners.exemplar).find(
       (m) => m._mixinName === name,
     ) as { fieldMeta?: Record<string, unknown> } | undefined;
@@ -383,9 +388,7 @@ async function describeMixin(
   // in this world can be owned* is 73 kinds of thing, not 470
   // individual rows, and a kind is what an author composes. The rows are
   // still listed whole while they fit.
-  if (owners.byClass.size === 0) {
-    rows.push(row('composed by', '(nothing yet)', SpoilerLevels.OPEN));
-  } else {
+  if (owners.byClass.size > 0) {
     const classes = [...owners.byClass.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([cls, n]) => (n > 1 ? `${cls} (${n})` : cls));
@@ -410,11 +413,30 @@ async function describeMixin(
       ),
     );
   }
-  return [table(rows)];
+  return [lead(owners.paths.length, names, together), table(rows)];
 }
 
 /**
- * Every template path whose backing class composes `mixinName`.
+ * ⭐ The panel's first line (cms W4): how many things here compose it —
+ * all of them, for a composition — or that nothing does yet.
+ */
+function lead(count: number, names: readonly string[], together: boolean): MmlNode {
+  const text =
+    count > 0
+      ? `${together ? 'Composed together here' : 'Composed here'} by ${count} ${count === 1 ? 'thing' : 'things'}`
+      : together
+        ? 'Nothing here composes all of these yet.'
+        : `Nothing here composes ${conceptOf(names[0] ?? '')} yet.`;
+  return { kind: 'tag', tag: 'strong', attrs: {}, children: [{ kind: 'text', text }] };
+}
+
+/** `ContainerMixin` → `Container`: the capability's name, as a reader says it. */
+function conceptOf(name: string): string {
+  return name.endsWith('Mixin') ? name.slice(0, -'Mixin'.length) : name;
+}
+
+/**
+ * Every template path whose backing class composes every one of `mixinNames`.
  *
  * Scans the `domain` templates rather than the source tree, and that
  * is the right corpus: the question is *what in this WORLD can burn*,
@@ -422,7 +444,7 @@ async function describeMixin(
  * of the answer.
  */
 async function classesComposing(
-  mixinName: string,
+  mixinNames: readonly string[],
   ctx: ComponentContext,
 ): Promise<{
   paths: string[];
@@ -478,7 +500,8 @@ async function classesComposing(
     }
     const ctor = seen.get(classPath) ?? null;
     if (!ctor) continue;
-    if (!mixinsOf.get(classPath)?.has(mixinName)) continue;
+    const composed = mixinsOf.get(classPath);
+    if (!composed || !mixinNames.every((n) => composed.has(n))) continue;
     if (!exemplar) exemplar = ctor;
     paths.push(tpl.path);
     byClass.set(classPath, (byClass.get(classPath) ?? 0) + 1);

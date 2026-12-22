@@ -20,6 +20,8 @@
 
 import type { TooltipDoc } from '@saxonberg/types';
 import { SecurityApi, type ApiNeed } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { StuffApi } from './stuff';
 import { TemplatePaths } from '../lib/paths';
 import type WikiRegistry from '../platform/idea/registry/WikiRegistry';
@@ -71,6 +73,19 @@ export class WikiApi {
   static pageAbout(path: string): string | null {
     const registry = StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry ? registry.templatePageRef(path) : null;
+  }
+
+  /**
+   * ⭐ The reference `wiki <ref>` opens a mixin's page by (cms D13) — the
+   * page written about it, else its stub (`container`) — or null when
+   * `name` (`Container` or `ContainerMixin`) is no mixin's. Synchronous, from
+   * the registry's subject index. Every page handle is public, so the
+   * answer reveals nothing a guest cannot list (D23).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static pageForMixin(name: string): string | null {
+    const registry = StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry ? registry.mixinPageRef(name) : null;
   }
 }
 
