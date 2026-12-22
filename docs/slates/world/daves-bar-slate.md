@@ -1302,3 +1302,56 @@ None of it is unprompted speech.
   pressure in her story may top duty while Jory is late. She goes, and **Dave covers the rail for ten or fifteen game
   minutes**, a scene of its own, remembered by the bar. It can happen; nobody knows if it does. *What pulls her away is
   left open until her pressures are written.*
+
+### 11. Dave, re-approached: on call, the role first, his story by traces (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"he's my backstop for anyone getting out of line at the bar so I kinda want to keep him always on alert …
+most of the time he's behind a closed door no one enters except other NPCs … dave is mostly reactive compared to the
+rest of the staff but that doesn't mean he's 100% reactive. he does have a story of his own yet it's more mysterious."*
+
+**Three ways a cast member is staged** ([stage-and-simulation-slate](./stage-and-simulation-slate.md) § Staging):
+
+| | how | at the bar |
+|---|---|---|
+| **scheduled** | enters and exits on the roster through the console; offstage billed | Tolla, Jory, Wren, Bev, Ambrose |
+| **on call** | **behind a door, out of memory, until something brings them in**; offstage billed; enters through their own door, narrated | **Dave** |
+| **always present** | never exits; rests **in place, in view** | **Stew**: no bed and no sleep; he powers down where he stands to recharge (the owner: *"he can take care of his needs just by powering down in place"*) |
+
+**What brings Dave through the door:**
+- **trouble, first and always** (raised voices, a weapon drawn, the bartender's 86 call; he is the backstop);
+- the 14:00 and 22:00 handovers and their till counts;
+- a regular he knows arriving;
+- **his own pressures building while he is behind the door** (§ 12).
+
+**A practice can call in an on-call role holder.** A bar event brings the owner through his door: the same narrated
+entry as a console arrival, triggered by an event or a built-up pressure instead of the roster. *"Always on alert"* costs
+no memory, because the bar's practice holds the alarm. (The shipped `enforces` brain already hears the floor from the
+office; this generalizes it.)
+
+**His story is told by traces, not scenes:**
+- the office light on late;
+- the envelope that arrives each month (the residuals);
+- a remark about his room's upkeep;
+- what the staff say about him;
+- the talk tree's three deep stories, told one at a time to the trusted;
+- the rare invitation into his room.
+
+He is the one character whose interior is never shown directly.
+
+**The owner is a role; Dave holds it for now.** The owner: *"if I ever did take over the bar I may hire a floor manager
+for some of what dave does today so it's not a 1:1, the point is more that the bar is mine … if I lost all power of the
+pen the one pocket of the game I want to hold on to is this bar … this bar is where I can exercise my own power of the
+pen to express my artistic voice."*
+- Everything Dave does is something the owner role offers, through player verbs: keeping order, greeting, the till
+  counts, the books, the rota, hiring, the comp.
+- The staff respond to the owner, whoever holds the role.
+- Nothing in the bar depends on Dave being an NPC.
+- The bar is a private holding (its title is the owner's), with no rule about the founder. Whoever holds the role may
+  divide it, for example with a floor manager.
+- **Dave's own fate in that future is left open** (November: *"Dave is forever content"*).
+
+**How he engages** (the owner): *"even though he spends a lot of time in back, he wants to know everything that's
+happening in his bar. so he does come out to talk to people and more importantly people can talk to him, but he keeps
+conversations brief and will put distance between himself and even the most regular regular if they're getting too
+familiar. this is his micromanager side and attention to detail."* **No schedule: a pressure that builds**, perhaps from
+what he hears from the office, exercising his curiosity. How to model that is § 12.
