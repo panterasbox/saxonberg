@@ -1247,3 +1247,54 @@ it. **Dave writes this one**, since it is his house.
     in, and the room notices).
   - **Judging:** the judge's traits weigh what matters (Tolla weighs an unowned mistake far heavier than Jory does).
   - No trait-specific brains are needed: the practice supplies the situations, and the traits do the weighing.
+
+### 10. Tolla's routine (2026-12-22) **[DECIDED — the owner: "the routine works"]**
+
+Her day is built from what four sources offer her: her **body**, her **seat**, **the bar's practice** (§ 9) and **her
+story** ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Routines). The roster sets her shift and the body sets
+her sleep. Everything else wins the beat on its own terms; **nothing is an authored day**. Her shift is a **scene**
+([stage-and-simulation-slate](./stage-and-simulation-slate.md) § Staging, made concrete): she enters and exits it
+through the console, and her offstage time is billed, never simulated. A game day is about 5 h 40 min real; her 8-hour
+shift is about 1 h 53 min.
+
+**A weekday (Monday to Friday):**
+
+| game time | what | offered by | traits |
+|---|---|---|---|
+| **5:30** | arrives through the lounge's console and walks through the lounge, **half an hour early, always** | story, body | Diligent |
+| **6:00** | **the handoff from Wren**, the shift-change ritual: count, reconcile, read Wren's note, two quiet words. One woman leaving the night, one arriving to the day | seat | Fair, Candid |
+| 6:00–8:00 | **open up**: inventory on paper first, then into the tablet; the par sheet; orders on the house account, posted to the works board as runner jobs. **Monday's count is the big one**, two days of weekend sales | seat | Diligent; Paranoid-leaning (she recounts the till if a stranger was near it) |
+| 8:00–14:00 | **the rail**: serve, strictly in the order people arrived; in lulls polish, wipe and prep; shelve runners' deliveries from the receiving bench; a midday glass count that shows the lounge's returned empties | seat, practice | Fair, Patient (waits out lulls; the rail stays quiet while patrons talk) |
+| any lull | **invitations**: a coaster set down, never a word. Two taps on the bar before every pour | practice, culture | Shy |
+| ~10:00 | **her own lunch** behind the bar: hard cheese and flatbread from a cloth she brought | body, story | Temperate |
+| as needed | the restroom downstairs; water | body | |
+| **14:00** | **the handoff to Jory**. **If he is late, she stays until he comes**, with no cover, because it is her duty. The regulars watch the friction, and her regard for him moves | seat, practice | Diligent |
+| ~14:15 | exits through the console, captured and freed. Offstage (billed at her next entry): the cellar room, the carving, perhaps the clerk, sleep by about 22:00 | story, body | |
+
+**The weekend:**
+- **Saturday 19:00–22:00: the end stool.** One brakk, slowly, while Ambrose works the swing; they barely talk. She pays
+  for it. *(Practice and story; a preferred window, so a broke or tired Saturday can go another way.)*
+- Otherwise offstage. **Inventory waits for Monday.**
+
+**Rarer moments:**
+- **the lamp**, lit for a regular she has decided to welcome;
+- **First Cut**: on Ninefold's hall anniversaries a lamp burns on the back bar all shift, and she will not say why
+  unless she trusts you;
+- **the factor's name** mentioned: a long silence.
+
+**What a player can catch**, every one an act, seen in full by whoever is focused on her:
+- the 6:00 handoff, night to day;
+- the 14:00 handoff, on time or not;
+- Monday's big count;
+- a delivery landing;
+- the two taps before a pour;
+- Saturday at the end stool;
+- the lamp.
+
+None of it is unprompted speech.
+
+**Why the day comes out this way:**
+- **Arriving early** wins because she is Diligent.
+- **Staying for a late Jory** wins because duty outranks going home for her.
+- **Jory's lateness is his own beat's decision** (his Fickle trait, his side hustle). It is never a draw on whether he
+  turns up.
