@@ -518,3 +518,47 @@ several. **The trait→regard baseline (`regardBaselineToward`, `compatibilityWi
 3. **Traits that drive behavior**: each axis given work.
 4. **NPCs as protagonists of their own small stories**, and how players take part.
 5. **Tolla's routine**, built from 1–4.
+
+### ⭐⭐⭐ Acts and words, and focus as attention (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"we need to separate acts and words here. dialogue trees are where you do most of your talking with NPCs
+… conversation is purely information … whereas actual actions, mixing a drink, whatever, those are meant to be
+spectacle. and they're mechanical too … but that said, do we want to narrate every mixed drink to the room?"* And on
+the shipped `$focus`: *"if we wanted to actually bring such a thing to the foreground of the experience so you're
+always very aware of one specific MQL resultset that you're 'focused' on and therefore subscribe to whatever it emits.
+so you can watch the bartender mix drinks if you want, or just tune it out."*
+
+| | words | acts |
+|---|---|---|
+| what they carry | information | spectacle and real state change |
+| who starts them | **the player**: asks and chooses (pull) | **the world**: the NPC does its work, watched or not (push) |
+| the vehicle | dialogue trees (`talk`) | the literal verbs |
+
+1. **An NPC's unprompted output is mostly acts, not words.**
+   - Words live where the player pulls them, in dialogue.
+   - **"Sparking a conversation" is an act that invites**: Tolla sets a coaster in front of you, Jory nods at the empty
+     stool, Wren slides a water over unasked. It is one quiet line that costs a room of talking players nothing and asks
+     for no answer. Answering it is a `talk`, and the tree carries the information.
+   - Unprompted speech shrinks to short barks (*"Last call."*) and the rare line truly meant for the room.
+   - This retires the idle line pools and chatter as the bar's voice (the census, above).
+2. **Acts are tiered by focus; speech is not.**
+   - **What you are focused on, you get in full**: every step of the drink (the two taps, the measure, the shake, the
+     strain, the garnish).
+   - **Everything else in the room arrives as a summary, or not at all.** A routine act by someone you are not watching
+     collapses to one line (*"Tolla makes a drink"*). The most routine reach the room only when they change something
+     you care about (your drink arrives).
+   - **Speech reaches everyone in the room**, because that is what saying something aloud means.
+   - The room stops being one firehose, and the room budget gets easier: detail goes only to watchers.
+3. **Focus changes only by your own aimed acts**: `look`, `talk`, `focus`, and ordering (which focuses you on whoever
+   makes it). **Never implicitly.** The prompt shows it (`{{ focus }}>` ships), and the client may show it as a small
+   live card (the card surface already scopes live cards to attention). Moving rooms resets it to `~here`, as today.
+
+**What ships to build on:**
+- the per-session focus (`FocusedMixin`, `$focus`, the `focus` verb, inspection verbs drilling it;
+  [mql-grammar.md](../../mql-grammar.md) § Scope and focus);
+- live MQL subscriptions ([mql-subscription.md](../../subsystems/mql-subscription.md));
+- attention-scoped live cards ([card-surface.md](../../subsystems/card-surface.md));
+- the witness audience tag on scenes ([messaging.md](../../subsystems/messaging.md)).
+
+**New:** the narration tier (full to focused viewers, summary or silence to the rest), and the invitation act as a
+kind of brain output.
