@@ -894,6 +894,65 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   WINTER_COAT) or feed+water between jumps; mind step 3's `testharness air-pin 293` does not reach the body's air
   (master reads 269.1 K under the pin) — fix the staging or the pin. `Metabolic.ts` unchanged.
 
+- **D67 — one sentence serves `elsewhere` and `none`'s nearest (build W5).** D14 gives `elsewhere` one string, and the
+  transcript needs it twice: inherited, *There's no restroom here. The restroom is downstairs.* (a sentence, the
+  lounge's); under a `none`, *There's no restroom here. The nearest is the public convenience on <street>.* So an
+  elsewhere is the author's whole SENTENCE, and `relief-none-here` says it after its first sentence
+  (`{% if nearest %} {{ nearest }}{% endif %}` — W2's row said `The nearest is {{ nearest }}.` around a noun). The
+  general store's zone authors *The nearest is the public convenience on the market square.*; its shop floor says
+  `none`. Every approved line comes out word for word.
+- **D68 — `lint:restrooms` (build W5): a place born with a toilet answers itself.** D15 named two ways to answer (a
+  restroom-door kind on an `exits:` entry; `amenities.restroom` on the row or a zone above it); a restroom with
+  toilets (the convenience, a home's bathroom, a stall's room) would have counted as unanswered. Answered also: a
+  `props:` entry whose class is a `Toilet`, or one born with one (a stall). Indoor is D15's: the class roofs by
+  default (a `roofDefaults()` override, derived as `lint:biome-sky` derives it) or the row declares a roof that is not
+  `none` — so an undeclared legacy interior (the bakery) is not yet counted, and a roofed open place (the awning) is.
+  Census **147 of 155**, pinned as `UNANSWERED_CEILING`; W8's lounge `elsewhere` lowers it (re-pin there). The next
+  content build drives it to zero.
+- **D69 — the drop-in's shape (build W5; D13 made concrete).** The copy is named by its KEY (`zoneNaming: key`):
+  the door's place's premises + `/` + its direction (`/world/terminus/city/market/cafe/restroom`), so the restroom's
+  zone stands UNDER its host — inheriting the district's zone chain — and on its parcel (`joins: parcel`); the room is
+  `<copy>/room` (`asIdentityPath`, `referenced`: the location graph's copy node and map claims name it). The location
+  graph records the copy once per key per run (its rows never change). `DropInWarren` =
+  `Singleton(ZoneMinting(CirculationWarren))`; its row authors `extent` (the zone row), `room`, `wayOut` (the kind of
+  the room's `out`, whose `messageIn` is *X comes out of the restroom.*). Occupancy counts any body (`isAgent`), not
+  only a player's. ⭐ `DropInRoom` is NOT a `WarrenMember`: a body captured in a warren member is landed through the
+  warren's HOST, and a drop-in has none — so it keeps its door and warren as runtime refs (`standBehind`). A drop and a
+  sign-out walk the occupant out first (D57); only a crash with somebody inside captures the room, which restores to
+  the realm's default start (the shipped backstop). One-at-a-time is the room's `canEnter` (the `Booth` shape), its
+  row's `occupiedReason`; its two self lines are the row's `enteredWords` / `leftWords`.
+- **D70 — `excretionPlanFor` is async (build W5).** The place's answer walks zones (`ZoneApi.getEnclosingZone`),
+  which is async; `RelieveController` awaits it. No other caller.
+- **D71 — the light and the two ratchet rises (build W5).** The drop-in hangs a `wall-light` (a `SconceLamp` row,
+  `on: true`, `adornments:`), an object because it must burn anywhere a door stands: a place's `lighting:` is the
+  WIRED light, read at the row's template path, which for a minted room names no premises (dark everywhere). The
+  convenience hangs the same light. Two rises on `lint:row-repeats`, audited in its source: thing +1 (`on: true`, the
+  13 other rows are lights in four packs; a kind they all extend is the next content pass's) and idea +2 (the warren
+  row's `zoneNaming: key` / `joins: parcel`, which `lint:locations` rule 2 requires AS WRITTEN; the four other rows
+  stating both are residential programmes). ⚠ For the owner at the MR beside D35/D47.
+- **D72 — kernel seams the plan did not list (build W5, B1).** `DeferredDestinationExit` gains `liveDestination()`
+  (the far side THIS exit faulted in, or `null`) and the `destinationRow()` hook (the far side a KIND's row knows),
+  which `Exitable.applyExits` binds a destination-less entry with; `DropInDoor.peekDestination` answers the live room
+  only (the base reads the shared room ROW's path: with one restroom standing anywhere, every drop-in door of the kind
+  would answer it). ⚠ `DormDoor` and `FloorStairExit` share that latent shape (a class row read for a multi-copy far
+  side); not changed here — eleven subclasses read the base, and narrowing it for all is its own audit; `ExitInstruction.destination` is
+  optional and the floorplan readers treat a destination-less way as leading out of the plan. `Amenities` is the
+  validated record value class (the `HorizonOverride` precedent) on `Location` and `SpatialZone`; `AmenityAnswer` is a
+  union type. Gate teaching: `lint:census` reads `room`/`wayOut` and resolves `occupiedReason` as a `reasons`
+  document; `lint:reachability` cites `in:` (a placement target, as `on`, for W8's rolls). `lint:reachability` arm R
+  falls 6 → 5 (the stall is placed by the convenience; prunes, toilet paper, chamber pot, cup, paper holder remain —
+  W8/W9's).
+- **D73 — the Terminus content (build W5).** The café (`market/cafe`, southeast off the square) — a door marked
+  RESTROOM, the first drop-in; the public convenience (`market/convenience`, southwest) — two stalls, a basin, the
+  light, *the city's elsewhere*; the general store says `none` and its zone names the convenience. Both rooms
+  `extends: /stuff/place/thick-brick-and-slate`. Their descriptions are content.
+- **D74 — the drop-in has no paper holder yet (build W5).** The W2 holder row (`/stuff/thing/fixture/fitting/
+  paper-holder`, a `Fitting` offering `placements: [in]`) THROWS at clone — `in` encloses and a `Fitting` is no
+  container (`Placing.ts:722`) — so no room can be born with it (the reason D64 took it out of the stall, and the first
+  world check's *Something went wrong* at `go restroom`). The drop-in room places its toilet, basin and light; the
+  holder (and a roll in it) joins when W8 settles the holder's shape (D25 says a small container; the sheet's
+  `put roll in holder`). Until then a bowel movement there says *There's no paper.*, honestly.
+
 ## ⭐⭐ Host placement
 
 | piece | host | claims | share that answers yes |
@@ -1005,8 +1064,15 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   (`showOut`, D57); bare `out` was never a verb (D63); a vessel's `props:` was inert and a volumed stall pitch dark
   (D64). World (reset DB, `WIRE_PORT=2019`, a temporary probe, deleted): every stall line of the transcript word for
   word, *The toilet flushes.* heard outside and *uses the toilet* not, a dropped latched occupant walked out.
-- **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
+- ✅ **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
   shop and public convenience.
+  **Done** — D67–D74. `Amenity` (the closed word list, `Amenities` the validated record, `AmenityAnswer` the union),
+  `Location.amenityAnswer` + `amenities:` on places and spatial zones, `Exit.amenity`; `relieve` words the four answers
+  (`through-door`, `elsewhere`, `none-here` with its nearest); the drop-in (`DropInDoor` / `DropInWarren` /
+  `DropInRoom` in generic-objects, a destination-less `exits:` entry through `applyExits`); `lint:restrooms` at 147;
+  the café, the convenience and the shop. Surprises: an elsewhere must be a whole sentence to serve both answers
+  (D67); a minted room's wired `lighting:` would read dark (D71); the W2 paper holder row throws at clone, so the
+  drop-in has none until W8 (D74). `098e8cdaff`.
 - **W6 — the commons, the norms, the beats.** N12, D16-D20: `leftBy` and its census of `by`-passing callers; the
   three cleaners' `by`; `noteFoundBy`, `noteLeftUnwashed`, the `trace` seat; `PerceptionApi.witnessesOf`;
   `NON_DURABLE_SEATS` and the characterization ceiling; the matcher's Extra guard; `Beat.test.ts`; `narrative.md` § Beats in
@@ -1252,3 +1318,21 @@ connection dropped → Mara reads *… steps out of a stall.* and walks in. TPA:
 corner, `tpa register`, `teleport lounge`, `teleport "market street"` → inside the booth; a second player `go booth` →
 *Someone is in the booth.*; `out` → the street reads *The console in the TPA booth chimes, and … steps out.*; the
 second in, dropped → *The console in the TPA booth chimes twice, and … steps out.* Nothing listens on 2019 after.
+
+**W5 world (2026-12-21, reset DB before each boot, `WIRE_PORT=2019`, a temporary probe file, deleted; four boots, the
+first three finding the light's key (`adornments:`, not `props:`) and the W2 paper holder that throws at clone (D74),
+the last green but its night step):** Ana in the new Terminus café: `look` → *… A door marked RESTROOM stands at the
+back.*; a staged bladder, `relieve` → *The restroom's through that door.*; `go restroom` → *You go into the restroom.*
+and the minted room's own look, *A small, clean restroom: a toilet, a basin under a mirror, a light. The only way is
+out.* (Bo, in the café: *… goes into the restroom.*); `relieve` → *You use the toilet, and flush. Your urine is pale.* /
+*That's better.* (the café's premises drained it); Bo `go restroom` → *The restroom is occupied.*; `out` → *You come out
+of the restroom.* (Bo: *… comes out of the restroom.*), and Bo walks in. `relieve here` inside → the floor *a little
+urine-stained*; out and back in → a clean floor (the room went with its zone and was minted again). Ana in the room,
+her connection dropped → Bo walks in (she was walked out). Cy at the general store: *There's no restroom here. The
+nearest is the public convenience on the market square.* + the backticked line; at the bakery (no answer anywhere
+above it) *There's no restroom here.* + the backticked line; at the convenience *Use a stall.*, `go stall`, *You use
+the toilet, and flush. Your urine is pale.* / *That's better.* Night (run 3, 23:00): the room's `look` reads its
+description in its own light. ⚠ Run 4's night step met D66's cold (a 20-hour jump, undressed: *not conscious enough*),
+not W5. `feel` in the room: *as cold as outside* — the café is unheated too (its door stands open), so the room is as
+warm as its host, honestly. A restart (`restartWorld`): Dee's `go restroom` from the café → *You go into the
+restroom.*, `out` → *You come out of the restroom.* Nothing listens on 2019 after.
