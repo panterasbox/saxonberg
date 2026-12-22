@@ -691,6 +691,19 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   hypothermic line (`strategy()`, `ThermalRegulation.ts:1585`; the cascade's own line). For the shiver spend, write
   the failing test first (269.5 K, eight hours, satiation falls by at least `shiverW × t × shiverPctPerJ`), then
   follow the debit from `regSegment` to `regApplyState` (`:956`). The stated price (`:938`) stays.
+- **D31 — #364's cause confirmed (build W0).** Reproduced in a unit test (six rounds of fill-then-jump-14-h, one read
+  each): the whole-gap accrual plus a refill no reconcile saw put a body into the dying window at round five. The
+  dwell now accrues per slice at zero and restarts in the slice that stands at the clear line (`noteFloorDwell`);
+  `reconcileCascade` takes the watch, not the gap. A body that touched zero and climbed only into the hysteresis band
+  keeps the time it spent at zero on its existing record. The mute played no part.
+- **D32 — #317's spend was landing, but not where it was read (build W0).** In a unit world the thermal solve DOES
+  debit the shiver to satiation; the defect is that only the body's own thermal wake ran it, while a satiation read
+  ran the metabolic reconcile alone, billing basal at a Q10 read off the PROJECTED end-of-gap core. So
+  `reconcileMetabolism` now brings `reconcileThermalRegulation` current first (one body, one read of its food), which
+  also stops each slice re-solving the regulation through `projectedCoreK`. Consequence: unit tests that read food in
+  the default 310 K test air now also sweat; three metabolism cases stand in cool/neutral air and the infection case
+  stands the two heat conditions. A big-gap vs per-minute read now differs by ~0.25 satiation-points over two shivering
+  hours (thermal spends first, then digestion absorbs into the room left) — bounded, recorded, not fixed.
 
 ## ⭐⭐ Host placement
 
@@ -758,7 +771,10 @@ No guard re-narrows a host: `producesWaste()` is the species capability read, th
 
 Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`, at one commit.
 
-- **W0 — the two bugs.** D29, D30. `Metabolic.ts`, `ThermalRegulation.ts`, tests.
+- ✅ **W0 — the two bugs.** D29, D30. `Metabolic.ts`, `ThermalRegulation.ts`, tests. **Done** — #364 as hypothesized
+  (D31); #317 = Q10 narrowed in `Metabolic.thermalMultiplier` + the metabolic reconcile brings the thermal one current
+  (D32) — `a5b2ff7edb`. `ThermalRegulation.ts` needed no change. ⚠ Cold bodies now spend their shiver whenever food is read: a jumped
+  world's NPCs get hungrier in the cold, and a body that runs out stops shivering (build-3's hypothermia report).
 - **W1 — the body fills.** N1 (fill, bands, fields, the night, `emptyUnseen`), N2, D1-D5 without the limit's
   effects, the caffeine route, the `BODY` word, the cue, the mind feed (0.9 / 0.75), `housetrained`,
   `NPC.refreshBody`, the test hook, dirt and bulk rows (*urine-stained*, *fouled*, *stale urine*, *a sewer*), a
