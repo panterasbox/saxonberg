@@ -1,0 +1,4 @@
+# `forum lock` done (G7).
+facts:
+  title: text
+says: "You lock \"{{ title }}\". No new replies."

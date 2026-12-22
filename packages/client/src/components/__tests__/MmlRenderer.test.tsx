@@ -417,6 +417,18 @@ describe("MmlRenderer — references only open (forums D6)", () => {
     ]);
   });
 
+  it("a bill opens `bill <n>`; a thread and a post open `forum read <id>` (owner, after W2)", () => {
+    const id = "0123456789abcdef01234567";
+    const { onCommandClick } = renderRenderer(
+      `<ref kind="bill" to="12">Votes Act amendment</ref> <ref kind="thread" to="${id}">Sundays?</ref> ` +
+        `<ref kind="post" to="${id}">Yes — Dave</ref>`,
+    );
+    fireEvent.click(screen.getByText("Votes Act amendment"));
+    fireEvent.click(screen.getByText("Sundays?"));
+    fireEvent.click(screen.getByText("Yes — Dave"));
+    expect(onCommandClick.mock.calls.map((c) => c[0])).toEqual(["bill 12", `forum read ${id}`, `forum read ${id}`]);
+  });
+
   it("a target that is not one word, or an unknown kind, is inert — nothing a click could smuggle", () => {
     const { onCommandClick } = renderRenderer(
       '<ref kind="wiki" to="x; give all to bo">evil</ref> <ref kind="mudcmd" to="look">odd</ref>',

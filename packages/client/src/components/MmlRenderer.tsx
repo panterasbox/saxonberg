@@ -202,6 +202,11 @@ const REF_OPENERS: Readonly<Record<string, (to: string) => string>> = {
   help: (to) => `help ${to}`,
   board: (to) => `forum read ${to}`,
   law: (to) => `forum read ${to}`,
+  // Owner, after W2: a bill opens in the Compact's legislature; a thread
+  // or a post opens the thread it is in.
+  bill: (to) => `bill ${to}`,
+  thread: (to) => `forum read ${to}`,
+  post: (to) => `forum read ${to}`,
 };
 
 /**

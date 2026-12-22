@@ -41,6 +41,7 @@ import { PlayerApi } from '../../../api/player';
 import { ForumEventFired } from '../../../lib/forum/ForumEvent';
 import type Entry from '../../../lib/forum/Entry';
 import { WikiApi } from '../../../api/wiki';
+import { Mml } from '../../../api/mml';
 import type { ArgumentLensNode } from '../../../api/forums';
 import type Interactive from '../Interactive';
 import type { Subscription } from '../../../api/event';
@@ -357,6 +358,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         authorName: names.get(author) ?? '',
         title: e.getTitle(),
         ...(await reading.bodyOf(e)),
+        ...(e.isSealed() ? reading.marksOf(e, '') : {}),
         up: 0,
         down: 0,
         score: 0,
@@ -384,15 +386,18 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(entries.map((e) => e.getAuthor()));
     const reading = await readingFor(viewer, entries[0]?.getSubject() ?? null);
-    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading)));
+    const comments = await ForumsApi.commentCounts(entries.filter((e) => e.isRoot()).map((e) => e._id ?? ''));
+    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading, comments)));
   }
 
   private async projectEntry(
     entry: Entry,
     names: Map<string, string>,
     reading: Reading,
+    comments: Map<string, number>,
   ): Promise<ForumEntryRecord> {
     const displayScore = await ForumsApi.displayScoreFor(entry);
+    const read = await reading.bodyOf(entry);
     return {
       id: entry._id ?? '',
       parent: entry.getParent(),
@@ -400,7 +405,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       author: entry.getAuthor(),
       authorName: names.get(entry.getAuthor()) ?? '',
       title: entry.getTitle(),
-      ...(await reading.bodyOf(entry)),
+      ...read,
       up: entry.up,
       down: entry.down,
       score: entry.getScore(),
@@ -409,6 +414,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       promotedTo: entry.getPromotedTo(),
       createdAt: entry.createdAt.getTime(),
       editedAt: entry.getEditedAt() ? entry.getEditedAt()!.getTime() : null,
+      ...reading.marksOf(entry, read.body),
+      ...(entry.isRoot() ? { commentCount: comments.get(entry._id ?? '') ?? 0 } : {}),
     };
   }
 
@@ -528,7 +535,12 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
 /** How one viewer reads one board's bodies (see {@link readingFor}). */
 interface Reading {
   bodyOf(entry: Entry): Promise<{ body: string; source?: string }>;
+  /** The W4 marks an open board's row carries (flair, pin, lock, sealing, snippet, chips). */
+  marksOf(entry: Entry, body: string): Partial<ForumEntryRecord>;
 }
+
+/** How long a row's snippet runs, in characters, before it is cut. */
+const SNIPPET_CHARS = 140;
 
 /**
  * ⭐ How `viewer` reads the bodies of one board (forums D4/D5): each body
@@ -544,7 +556,36 @@ async function readingFor(viewer: Stuff & Sensor, subject: string | null): Promi
   const holds =
     subject !== null && (await AccessApi.canAtPath(viewer, 'write-document', subject));
   return {
+    marksOf(entry: Entry, body: string): Partial<ForumEntryRecord> {
+      const out: Partial<ForumEntryRecord> = {};
+      const flair = entry.getFlair();
+      if (flair !== null) out.flair = flair;
+      if (entry.isPinned()) out.pinned = true;
+      if (entry.isLocked()) out.locked = true;
+      if (entry.isRetracted()) out.retracted = true;
+      const removal = entry.getRemoval();
+      if (removal !== null) out.removed = removal.reason;
+      if (entry.isRoot() && !entry.isSealed()) {
+        const line = Mml.flatten(body).split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
+        if (line) out.snippet = line.length > SNIPPET_CHARS ? `${line.slice(0, SNIPPET_CHARS - 1).trimEnd()}…` : line;
+      }
+      // ⭐ Counts per glyph and whether the reader is among them — never who (D15).
+      const chips = new Map<string, { glyph: string; count: number; mine: boolean }>();
+      const viewerPath = entry.getReactions().length > 0 ? viewer.getIdentityPath() : null;
+      for (const r of entry.getReactions()) {
+        const chip = chips.get(r.glyph) ?? { glyph: r.glyph, count: 0, mine: false };
+        chip.count += 1;
+        if (viewerPath !== null && r.who === viewerPath) chip.mine = true;
+        chips.set(r.glyph, chip);
+      }
+      if (chips.size > 0) out.reactions = [...chips.values()];
+      return out;
+    },
     async bodyOf(entry: Entry) {
+      // ⭐ A sealed entry reads its sealed line to everyone, its author too;
+      // there is no source left to edit (D16).
+      const sealed = entry.sealedLine();
+      if (sealed !== null) return { body: Mml.compose`<em>${sealed}</em>`.toString() };
       const rendered = await WikiApi.renderStamped(entry.getBody(), {
         policy: 'rich',
         path: entry.getSubject(),
@@ -770,6 +811,15 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
     a.relation === b.relation &&
     a.openObjection === b.openObjection &&
     a.inCircle === b.inCircle &&
-    a.organizer === b.organizer
+    a.organizer === b.organizer &&
+    a.flair === b.flair &&
+    a.pinned === b.pinned &&
+    a.locked === b.locked &&
+    a.retracted === b.retracted &&
+    a.removed === b.removed &&
+    a.commentCount === b.commentCount &&
+    a.newCount === b.newCount &&
+    a.snippet === b.snippet &&
+    JSON.stringify(a.reactions ?? []) === JSON.stringify(b.reactions ?? [])
   );
 }

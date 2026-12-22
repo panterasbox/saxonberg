@@ -1,0 +1,5 @@
+# `subject make /forum/<name>` (forums D21): anyone starts a board in a commons
+# and is granted its title; it is public, its forum and chat lit.
+facts:
+  path: text
+says: "You start {{ path }}. It is yours; its forum and chat are open to everyone."

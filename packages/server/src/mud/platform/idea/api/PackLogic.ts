@@ -1249,10 +1249,25 @@ function readContent(pack: ResolvedPack): PackContent {
     if (doc.ordered === true) surfaces['ordered-forum'] = {};
     if (doc.channel === true) surfaces['open-chat'] = {};
     const description = typeof doc.description === 'string' ? doc.description.trim() : '';
+    // ⭐ A commons (`children: grant`) and a board's flairs (forums D16, D21).
+    if (doc.children !== undefined && doc.children !== 'holder' && doc.children !== 'grant') {
+      throw new Error(`PackApi: ${where}: 'children' is holder or grant`);
+    }
+    if (doc.flairs !== undefined && (!Array.isArray(doc.flairs) || doc.flairs.some((f) => typeof f !== 'string'))) {
+      throw new Error(`PackApi: ${where}: 'flairs' is a list of words`);
+    }
+    const children = doc.children as 'holder' | 'grant' | undefined;
+    const flairs = doc.flairs as string[] | undefined;
     subjects.push({
       key: `/subjects/${basename(file).replace(/\.yaml$/, '')}`,
       path: doc.path,
-      data: { title: doc.name.trim(), ...(description ? { description } : {}), surfaces },
+      data: {
+        title: doc.name.trim(),
+        ...(description ? { description } : {}),
+        surfaces,
+        ...(children !== undefined ? { children } : {}),
+        ...(flairs !== undefined && flairs.length > 0 ? { flairs } : {}),
+      },
       relFile: relative(pack.root, file),
     });
   }
@@ -2096,10 +2111,18 @@ function subjectStrategy(files: SubjectFile[]): KindStrategy<SubjectFile> {
     // A path is one subject across the install set.
     flatKeysOf: (f) => [f.path],
     exportBody: (r) => {
-      const data = (r.data ?? {}) as { title?: string; description?: string; surfaces?: Record<string, unknown> };
+      const data = (r.data ?? {}) as {
+        title?: string;
+        description?: string;
+        surfaces?: Record<string, unknown>;
+        children?: string;
+        flairs?: string[];
+      };
       const surfaces = data.surfaces ?? {};
       const out: Record<string, unknown> = { path: r.path, name: data.title ?? '' };
       if (data.description) out.description = data.description;
+      if (data.children) out.children = data.children;
+      if (data.flairs && data.flairs.length > 0) out.flairs = data.flairs;
       if (surfaces['open-forum'] !== undefined) out.board = true;
       if (surfaces['ordered-forum'] !== undefined) out.ordered = true;
       if (surfaces['open-chat'] !== undefined) out.channel = true;

@@ -77,6 +77,8 @@ import {
 import { Reference } from '../../../lib/wiki/Reference';
 import { HelpApi } from '../../../api/help';
 import { SubjectApi } from '../../../api/subject';
+import { FloorApi } from '../../../api/floor';
+import { ForumsApi } from '../../../api/forums';
 import type Subject from '../../../lib/forum/Subject';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
@@ -135,7 +137,7 @@ function installerAuthor(packId: string): string {
 export const DEFAULT_NAMESPACE = 'main';
 
 /** The `[[kind:…]]` prefixes that pin a reference's kind (ruling G1). */
-const REFERENCE_PREFIXES: ReadonlySet<string> = new Set(['wiki', 'law', 'board', 'help']);
+const REFERENCE_PREFIXES: ReadonlySet<string> = new Set(['wiki', 'law', 'board', 'help', 'bill', 'thread', 'post']);
 
 /**
  * A law's subject: directly under a legislature's floor, and not a bill's
@@ -165,6 +167,36 @@ function namesSubject(word: string, s: Subject): boolean {
 /** A board's (or a law's) reference — it opens with `forum read <path>`. */
 function boardReference(s: Subject, label: string): Reference {
   return new Reference(isLawSubject(s) ? 'law' : 'board', s.getPath(), label);
+}
+
+/**
+ * A bill of the Compact's legislature by its number, when `bill <n>` shows
+ * it to the writer (the docket is public — every reader may open it); null
+ * otherwise. Labelled by its title.
+ */
+async function billReference(n: string, label: string | null): Promise<Reference | null> {
+  if (!/^\d+$/.test(n)) return null;
+  const bill = await FloorApi.bill(n);
+  if (bill instanceof Refusal) return null;
+  return new Reference('bill', String(bill.n), label ?? bill.title);
+}
+
+/**
+ * ⭐ A thread (a root) or a post (any entry) by its id — only when it stands
+ * on a board the writer reads AND everyone reads: the stamped body goes to
+ * readers the writer does not choose. Labelled, when its author gave no
+ * label, by its THREAD's title — never by a post's own words, which its
+ * author may later retract while the label, frozen here, would keep them.
+ * Null otherwise — a sealed entry is no reference.
+ */
+async function entryReference(kind: 'thread' | 'post', id: string, label: string | null): Promise<Reference | null> {
+  const entry = await ForumsApi.getEntry(id);
+  if (entry === null || entry.isSealed() || (kind === 'thread' && !entry.isRoot())) return null;
+  const board = entry.getSubject();
+  if (!(await AccessApi.mayRead(board)) || (await SubjectApi.readersWord(board)) !== 'public') return null;
+  if (label !== null) return new Reference(kind, entry._id ?? id, label);
+  const root = entry.isRoot() ? entry : await ForumsApi.getEntry(entry.getThread());
+  return new Reference(kind, entry._id ?? id, root?.getTitle() || entry._id || id);
 }
 
 /** A help topic's reference, by what `help <word>` would open; null when no topic answers. */
@@ -592,6 +624,14 @@ export default class WikiRegistry extends WikiRegistryBase {
           return one(await this.wikiReference(rest, written || null));
         case 'help':
           return one(helpReference(rest, written || null));
+        // ⭐ Owner, after W2: `[[bill:12]]` opens `bill 12` (the Compact's
+        // legislature — its docket is public); `[[thread:<id>]]` and
+        // `[[post:<id>]]` open `forum read <id>`.
+        case 'bill':
+          return one(await billReference(rest, written || null));
+        case 'thread':
+        case 'post':
+          return one(await entryReference(prefix, rest, written || null));
         case 'law':
         case 'board': {
           const want = prefix === 'law';

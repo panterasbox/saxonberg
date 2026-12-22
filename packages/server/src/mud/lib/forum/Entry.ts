@@ -41,6 +41,35 @@ export type EntryRelation =
   | 'responds-to';
 export type EntryState = 'active' | 'locked';
 
+/**
+ * ⭐ One reaction saved on an entry (forums D15, as amended by ruling G3):
+ * the FULL emote, not a count — who reacted (an identity path), the catalog
+ * emote's word (`free-form` for one in the reactor's own words, with its
+ * `text`), whom it was aimed at if anyone, and the glyph the chips group by.
+ * The projection ships counts per glyph and whether the reader is among
+ * them — never who.
+ */
+export interface EntryReaction {
+  /** The reactor's identity path. */
+  who: string;
+  /** The catalog emote's word, or `free-form`. */
+  emote: string;
+  /** A free-form reaction's own words. */
+  text?: string;
+  /** Whom the emote was aimed at (an identity path), when it was. */
+  target?: string;
+  /** What the chip shows: the emote's emoji, else its word. */
+  glyph: string;
+}
+
+/** Why a post reads *removed by a moderator* (forums D16, ruling G4). */
+export interface EntryRemoval {
+  /** The reason as the remover gave it — shown on the post. */
+  reason: string;
+  /** When (ms since epoch). */
+  at: number;
+}
+
 export default class Entry extends Document {
   static collectionName = Collections.ForumEntries;
   static fieldMeta: FieldMeta = {
@@ -58,6 +87,11 @@ export default class Entry extends Document {
     state: { persistent: true },
     up: { persistent: true },
     down: { persistent: true },
+    flair: { persistent: true },
+    pinnedAt: { persistent: true },
+    retractedAt: { persistent: true },
+    removed: { persistent: true },
+    reactions: { persistent: true },
   };
 
   /** The path of the subject whose board this entry is on. */
@@ -120,6 +154,25 @@ export default class Entry extends Document {
   /** Denormalized downvote count (Wave 2). */
   down = 0;
 
+  /** A thread root's flair — one of its board's flairs, or null (forums D16). */
+  flair: string | null = null;
+
+  /** When the board's holder pinned this thread root, or null. */
+  pinnedAt: Date | null = null;
+
+  /**
+   * When its author retracted it, or null. A retracted entry's `body`,
+   * `source` and `title` are empty — the sealed text is kept only in the
+   * `entry-retracted` event (the append-only log courts read).
+   */
+  retractedAt: Date | null = null;
+
+  /** Why the board's holder or a moderator removed it, or null — sealed the same way. */
+  removed: EntryRemoval | null = null;
+
+  /** The reactions saved on it, each the full emote (ruling G3). */
+  reactions: EntryReaction[] = [];
+
   /** The path of the subject this entry is posted on. */
   getSubject(): string {
     return this.subject;
@@ -175,6 +228,45 @@ export default class Entry extends Document {
 
   getPromotedTo(): string | null {
     return this.promotedTo;
+  }
+
+  getFlair(): string | null {
+    return this.flair;
+  }
+
+  isPinned(): boolean {
+    return this.pinnedAt !== null;
+  }
+
+  isLocked(): boolean {
+    return this.state === 'locked';
+  }
+
+  isRetracted(): boolean {
+    return this.retractedAt !== null;
+  }
+
+  getRemoval(): EntryRemoval | null {
+    return this.removed;
+  }
+
+  /** Is its text sealed — retracted by its author or removed? */
+  isSealed(): boolean {
+    return this.retractedAt !== null || this.removed !== null;
+  }
+
+  /**
+   * ⭐ What a sealed entry reads to everyone (forums § What others see): *retracted
+   * by its author*, or *removed by a moderator — <the reason>*; null while
+   * it stands. A removal wins over a retraction.
+   */
+  sealedLine(): string | null {
+    if (this.removed !== null) return `removed by a moderator — ${this.removed.reason}`;
+    return this.retractedAt !== null ? 'retracted by its author' : null;
+  }
+
+  getReactions(): readonly EntryReaction[] {
+    return this.reactions;
   }
 
   /** Net popularity score (`up − down`). */

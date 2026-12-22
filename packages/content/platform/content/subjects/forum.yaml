@@ -1,0 +1,9 @@
+# ⭐ The commons (forums D21, ruling G9) — `/forum`, where anyone may start a
+# board: `subject make /forum/<name>` grants its maker the title at that path
+# (`children: grant`, honored because the manifest claims a parcel at
+# /forum). It lights no surface of its own. Held by the Prime Minister's
+# office — the manifest's executive — who pins and locks in /forum/general
+# until moderators are seated.
+path: /forum
+name: forum
+children: grant

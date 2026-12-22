@@ -8,6 +8,9 @@ import { ForumsApi } from '../../../../../../api/forums';
 import type { EntrySort } from '../../../../../../api/forums';
 import { ForumControllerBase, type ForumModel } from './ForumControllerBase';
 
+/** An entry's id as typed — what `forum read <entry>` opens. */
+const ENTRY_ID = /^[0-9a-f]{24}$/i;
+
 const VALID_SORTS = new Set<EntrySort>(['new', 'top', 'hot', 'controversial']);
 
 export default class ForumReadController extends ForumControllerBase {
@@ -15,20 +18,24 @@ export default class ForumReadController extends ForumControllerBase {
     if (this.refuseUnlessForums(context)) return;
     const handle = (model.board ?? '').trim();
     if (!handle) return this.fail(context, 'board required', 'board-required');
-    const named = await ForumsApi.resolveBoard(context.commandGiver, handle);
+    // ⭐ `forum read <entry>` — what a `[[thread:…]]` or `[[post:…]]` opens
+    // (owner, after W2): the thread that entry is in, on its own board.
+    const opened = ENTRY_ID.test(handle) ? await ForumsApi.getEntry(handle) : null;
+    const named = await ForumsApi.resolveBoard(context.commandGiver, opened?.getSubject() ?? handle);
+    // An entry on a board the reader may not read is no entry to them — its board's path is never said.
+    if (!named.ok && opened !== null) return this.fail(context, `No entry '${handle}'.`, 'no-such-entry');
     if (!named.ok) return this.refuse(context, named);
     const board = named.board;
     const sort = this.parseSort(model.sort);
 
-    const threadId = (model.thread ?? '').trim();
+    const threadId = opened !== null ? opened.getThread() : (model.thread ?? '').trim();
     if (threadId) {
       const root = await ForumsApi.getEntry(threadId);
       if (!root || root.getSubject() !== board.subject.getPath()) return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
       const { posts } = await ForumsApi.readThread(root, sort);
-      const lines = [
-        `${root.getTitle()} (#${root._id})  ${await this.scoreLabel(root)}`,
-        '',
-      ];
+      const lines = [`${this.rowLabel(root)} (#${root._id})  ${await this.scoreLabel(root)}`];
+      if (root.isLocked()) lines.push('Locked — no new replies.');
+      lines.push('');
       lines.push(`  ${this.stripMml(await ForumsApi.renderBody(root))}`);
       for (const p of posts) {
         lines.push(`    ↳ #${p._id} ${await this.scoreLabel(p)} ${this.stripMml(await ForumsApi.renderBody(p))}`);
@@ -44,9 +51,16 @@ export default class ForumReadController extends ForumControllerBase {
     }
     const lines = [`Threads in ${handle} (by ${sort}):`];
     for (const t of threads) {
-      lines.push(`  #${t._id} ${await this.scoreLabel(t)} ${t.getTitle()}`);
+      lines.push(`  #${t._id} ${await this.scoreLabel(t)} ${this.rowLabel(t)}`);
     }
     this.send(context, Mml.fromMarkup(`\n${lines.join('\n')}\n`));
+  }
+
+  /** A thread's title as a row shows it: the pin mark, the title, its flair. */
+  private rowLabel(root: import('../../../../../../lib/forum/Entry').default): string {
+    const pin = root.isPinned() ? '📌 ' : '';
+    const flair = root.getFlair() !== null ? ` [${root.getFlair()}]` : '';
+    return `${pin}${root.getTitle()}${flair}`;
   }
 
   private parseSort(raw: string | undefined): EntrySort {

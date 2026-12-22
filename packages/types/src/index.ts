@@ -3129,6 +3129,26 @@ export interface ForumEntryRecord {
   /** Last-edit time (ms since epoch), or null — drives the "edited" marker. */
   editedAt?: number | null;
 
+  // ── The Reddit basics (forums W4) — optional, absent when not set. ──
+  /** A thread root's flair. */
+  flair?: string;
+  /** A thread root pinned by its board's holder (the pin mark; sorts first). */
+  pinned?: boolean;
+  /** The thread is locked — no new replies (*Locked — no new replies.*). */
+  locked?: boolean;
+  /** Its author retracted it: `body` reads *retracted by its author*, `source` is absent. */
+  retracted?: boolean;
+  /** Removed by its board's holder or a moderator — the reason shown (*removed by a moderator — <reason>*). */
+  removed?: string;
+  /** A thread root's replies, every depth. */
+  commentCount?: number;
+  /** A thread root's replies since this reader last read it (read marks — forums D11, W7). */
+  newCount?: number;
+  /** A thread root's first line, flattened and cut server-side — the row's preview. */
+  snippet?: string;
+  /** The reactions saved on it, one chip per glyph: how many, and whether the reader is among them — never who. */
+  reactions?: ForumReactionChip[];
+
   // ── Argument organizer (cycle 2) — all optional, so a popularity
   // projection is byte-identical when they are absent. ──
   /**
@@ -3150,6 +3170,13 @@ export interface ForumEntryRecord {
    * non-reordering overlay (it never changes node order).
    */
   inCircle?: boolean;
+}
+
+/** One reaction chip on a post (forums D15): a glyph, its count, and whether the reader reacted so. */
+export interface ForumReactionChip {
+  glyph: string;
+  count: number;
+  mine: boolean;
 }
 
 /** The forum source's `params` on a `subscribe`. */

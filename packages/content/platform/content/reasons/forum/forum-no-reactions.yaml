@@ -1,0 +1,6 @@
+# `react --post` on an ordered board's claim: the argument organizer is
+# reputation-blind, so it takes no reactions as it takes no votes (forums
+# host placement). ⚠ Drafted by the build — not in the approved lines.
+topic: shell.error
+facts: {}
+says: "Reactions are not available on an argument board."

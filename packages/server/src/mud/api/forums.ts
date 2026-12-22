@@ -64,6 +64,49 @@ export interface ArgumentLensNode {
 
 /** The typed edges legal for the `'argument'` organizer (pro/con/neutral). */
 export type ArgumentRelation = 'supports' | 'objects-to' | 'responds-to';
+
+/**
+ * ⭐ A holder's or an author's act on a thread or a post, answered (forums
+ * W4): the reason row that words it and its facts. A refusal is thrown as a
+ * `Refusal`, worded by its row the same way.
+ */
+export interface ForumAnswer {
+  ok: true;
+  reason: string;
+  facts: Record<string, unknown>;
+}
+
+/** Whether an entry still stands — what a quote of it shows (`entryStanding`). */
+export type EntryStanding = 'stands' | 'retracted' | 'removed' | 'gone';
+
+/** One version of an entry, for `forum history` (oldest is 1). */
+export interface EntryVersion {
+  /** 1-based, oldest first. */
+  v: number;
+  /** When this version was written (ms since epoch). */
+  at: number;
+  /** Its first line as typed; empty when the entry's text is sealed. */
+  firstLine: string;
+  /** The version standing now. */
+  current: boolean;
+}
+
+/** An entry's edit history — every version, oldest first (forums D16). */
+export interface EntryHistory {
+  entry: string;
+  versions: EntryVersion[];
+}
+
+/**
+ * What `react <expression> --post <entry>` saves (ruling G3): the catalog
+ * emote's word (or `free-form` with its `text`) and whom it was aimed at.
+ */
+export interface EntryReactionSpec {
+  emote: string;
+  text?: string;
+  /** The identity path of whom the emote was aimed at, when it was. */
+  target?: string;
+}
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
@@ -133,6 +176,34 @@ export class ForumsApi {
   /** The neutral default lens over a subtree rooted at `root`. */
   static async readArgumentThread(root: Entry): Promise<ArgumentLensNode[]> {
     return logic().readArgumentThread(root);
+  }
+
+  /**
+   * ⭐ Whether the entry `id` still stands (forums N5): what a `quote` of it
+   * shows — the words frozen in the quote while it stands, never the sealed
+   * text of one its author retracted or a moderator removed. Asks the
+   * entry's owner, not the store.
+   */
+  // A component runs inside the renderer's call, so the caller the gate sees
+  // is the renderer: it is the only code that runs the `quote` component.
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/lib/wiki/components/quote#component'),
+      SecurityPolicies.FromModule('/platform/idea/WikiRenderer'),
+    ),
+  )
+  static async entryStanding(id: string): Promise<EntryStanding> {
+    return logic().entryStanding(id);
+  }
+
+  /**
+   * How many replies each thread root has, every depth (forums W4: a row's
+   * comment count) — one read for a whole board listing. Roots with none
+   * are absent.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
+  static async commentCounts(rootIds: readonly string[]): Promise<Map<string, number>> {
+    return logic().commentCounts(rootIds);
   }
 
   static async getVoteState(entry: Entry, voter: string): Promise<VoteState> {

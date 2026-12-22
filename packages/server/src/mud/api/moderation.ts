@@ -675,9 +675,15 @@ export class ModerationApi {
    * ⭐ Does the ACTING person's seat reach the node `nodeKey` (a channel's
    * `channel:<path>`) — the reach question every act asks, asked alone
    * (forums D19): who besides a channel's holder may pin a line in it or
-   * call it whole (`@here`, `@channel`). False with no seat.
+   * call it whole (`@here`, `@channel`) — and who besides a board's holder
+   * may remove a post on it (`forum remove`, ruling G4). False with no seat.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+      SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+    ),
+  )
   public static reaches(nodeKey: string): Promise<boolean> {
     return logic().reaches(nodeKey);
   }

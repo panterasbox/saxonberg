@@ -11,6 +11,8 @@ import { MixinApi } from '../../../api/mixin';
 import { DocumentApi } from '../../../api/document';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationApi } from '../../../api/moderation';
+import { ParcelApi } from '../../../api/parcel';
+import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
 import { Refusal } from '../../../lib/errors';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -140,6 +142,10 @@ export class SubjectLogic extends ApiLogic {
     if ((await requireCatalogue()).reservedNames().has(leaf.toLowerCase())) {
       return refused('subject-reserved', { word: leaf });
     }
+    // ⭐ A board in a commons (forums D21): anyone may start one directly
+    // under a `children: grant` subject, and is granted its title.
+    const commons = await commonsAbove(path);
+    if (commons !== null) return makeInCommons(actor, path, leaf);
     if (!(await DocumentApi.mayWrite(actor, path))) return refused('subject-no-pen', { path });
     if ((await subjectAtImpl(path)) !== null) return refused('subject-exists', { path });
     // The name is read by everyone who reads the path: the host's filter (D12).
@@ -462,13 +468,62 @@ function closedRefusal(subject: Subject): Refusal | null {
   });
 }
 
-/** Where `subject make <name | path>` makes it: a path as typed, a bare name in the maker's home. */
+/**
+ * Where `subject make <name | path>` makes it: a path as typed; `~/…` and a
+ * bare name in the maker's home (forums D21: `~/subjects/notes`).
+ */
 function pathFor(actor: Stuff, nameOrPath: string): string | null {
   const typed = nameOrPath.trim();
   if (!typed) return null;
   if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : null;
   const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
-  return home !== null ? `${home}/${typed.replace(/\/+$/, '')}` : null;
+  if (home === null) return null;
+  const rest = (typed === '~' ? '' : typed.startsWith('~/') ? typed.slice(2) : typed).replace(/\/+$/, '');
+  return rest === '' || rest.startsWith('/') ? null : `${home}/${rest}`;
+}
+
+/**
+ * ⭐ The commons `path` is a board of, or null (forums D21, P29): its
+ * parent is a subject whose `children` is `grant` AND a parcel row sits
+ * exactly at the parent's path — read now, at `make`, never trusted from
+ * when the document was saved. Only a DIRECT child: a board's own
+ * children are its holder's business.
+ */
+async function commonsAbove(path: string): Promise<Subject | null> {
+  const at = path.lastIndexOf('/');
+  if (at <= 0) return null;
+  const parentPath = path.slice(0, at);
+  const parent = await subjectAtImpl(parentPath);
+  if (parent === null || parent.getChildren() !== 'grant') return null;
+  const parcel = await ParcelApi.coveringParcelOf(parentPath);
+  return parcel !== null && parcel.getExtent() === parentPath ? parent : null;
+}
+
+/**
+ * Start a board in a commons (forums D21): the maker is granted the title
+ * at `path` (a child parcel of the commons'), its readers are set public at
+ * its own path BEFORE anything is written there — so a readers setting on
+ * the commons never inherits into it (P23, P33) — and the subject is saved
+ * in the maker's own frame, its open forum and chat lit, wiped with the
+ * accounts each night as the maker's account is.
+ */
+async function makeInCommons(actor: Stuff, path: string, leaf: string): Promise<SubjectAnswer> {
+  const maker = actor.getIdentityPath();
+  if (maker === null || !PlayerApi.isAvatarIdentityPath(maker)) return refused('subject-no-pen', { path });
+  if ((await subjectAtImpl(path)) !== null) return refused('subject-exists', { path });
+  // The name is read by everyone who reads the path: the host's filter (D12).
+  const filtered = ModerationApi.hostFilterRefusal(leaf);
+  if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts ?? {} };
+  const parentPath = path.slice(0, path.lastIndexOf('/'));
+  await ParcelApi.subdivide(path, parentPath, { kind: 'player', templatePath: maker });
+  await AccessApi.setReadersFor(path, { mode: 'public' });
+  const data: SubjectData = {
+    title: leaf,
+    surfaces: { 'open-forum': {}, 'open-chat': {} },
+    wipedWithAccounts: true,
+  };
+  await DocumentApi.save(path, SUBJECT_KIND, data);
+  return { ok: true, reason: 'subject-made-commons', facts: { path }, path };
 }
 
 /** The reply `make` words: in your home, in a private branch, or public. */

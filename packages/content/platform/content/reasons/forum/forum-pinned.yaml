@@ -1,0 +1,5 @@
+# `forum pin` done (G7).
+facts:
+  title: text
+  board: text
+says: "You pin \"{{ title }}\" to the top of {{ board }}."

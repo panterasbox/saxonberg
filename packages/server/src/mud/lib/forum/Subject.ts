@@ -54,8 +54,13 @@ export type ChannelProcedure = 'open' | 'ordered';
  */
 export type ChannelAnonymity = 'permitted' | 'forbidden';
 
-/** Who may open child subjects under a subject — absent means anyone who can read it. */
-export type SubjectChildren = 'anyone' | 'holder';
+/**
+ * Who may open child subjects under a subject — absent means anyone who can
+ * read it. ⭐ `grant` (forums D21) makes it a **commons**: anyone may start a
+ * subject directly under it and is granted title over it — honored only
+ * where a parcel row sits exactly at the subject's path (`subject make`).
+ */
+export type SubjectChildren = 'anyone' | 'holder' | 'grant';
 
 /** One lit surface's own settings (only the open chat has any today). */
 export interface SubjectSurfaceSettings {
@@ -67,7 +72,9 @@ export interface SubjectData extends Record<string, unknown> {
   title: string;
   description?: string;
   surfaces: Partial<Record<SubjectSurface, SubjectSurfaceSettings>>;
-  children?: 'holder';
+  children?: 'holder' | 'grant';
+  /** The flairs a post on its board may pick one of (forums D16), set by its holder. */
+  flairs?: string[];
   closed?: { continuesAt?: string };
   wipedWithAccounts?: true;
 }
@@ -149,7 +156,17 @@ export default class Subject {
 
   /** Who may open subjects under this one. */
   getChildren(): SubjectChildren {
-    return this.#data.children === 'holder' ? 'holder' : 'anyone';
+    return this.#data.children ?? 'anyone';
+  }
+
+  /** The flairs its board offers, in the order its holder added them. */
+  flairs(): readonly string[] {
+    return this.#data.flairs ?? [];
+  }
+
+  /** Does its board offer `flair`? */
+  hasFlair(flair: string): boolean {
+    return this.flairs().includes(flair);
   }
 
   isClosed(): boolean {
@@ -181,8 +198,16 @@ export default class Subject {
   /** This subject with who may open children under it set. */
   withChildren(who: SubjectChildren): Subject {
     const data = this.toData();
-    if (who === 'holder') data.children = 'holder';
-    else delete data.children;
+    if (who === 'anyone') delete data.children;
+    else data.children = who;
+    return new Subject(this.#path, data);
+  }
+
+  /** This subject with its board's flairs set (none clears them). */
+  withFlairs(flairs: readonly string[]): Subject {
+    const data = this.toData();
+    if (flairs.length === 0) delete data.flairs;
+    else data.flairs = [...flairs];
     return new Subject(this.#path, data);
   }
 

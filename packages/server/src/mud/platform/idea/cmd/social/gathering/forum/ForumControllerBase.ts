@@ -23,6 +23,10 @@ import { PlayerApi } from '../../../../../../api/player';
 import type { Forums } from '../../../../../../lib/forum/Forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { Refusal } from '../../../../../../lib/errors';
+import { ForumsApi, type ForumAnswer } from '../../../../../../api/forums';
+import type Entry from '../../../../../../lib/forum/Entry';
+import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
+import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
 
 export interface ForumModel extends CommandModel {
   board?: string;
@@ -37,6 +41,14 @@ export interface ForumModel extends CommandModel {
   rebut?: boolean;
   sort?: string;
   direction?: string;
+  /** `post --flair`: one of the board's flairs. */
+  flair?: string;
+  /** `reply --quote`: the entry quoted. */
+  quote?: string;
+  /** `remove`: why. */
+  reason?: string;
+  /** `flairs`: add · remove. */
+  op?: string;
 }
 
 export abstract class ForumControllerBase extends CommandController<ForumModel> {
@@ -78,7 +90,12 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     label: string,
     current?: string,
   ): Promise<string | null> {
-    const inline = (model.body ?? '').trim();
+    // ⭐ A body typed as ONE quoted string (`forum post tavern-talk "Should the
+    // bar open Sundays?"`, the transcript's form) is that string: the greedy
+    // arg keeps quotes as typed, and the quotes are the command line's, not the post's.
+    const typed = (model.body ?? '').trim();
+    const wrapped = /^"([^"]*)"$/.exec(typed);
+    const inline = wrapped ? wrapped[1]!.trim() : typed;
     if (inline) return inline;
     // ⭐ Fail closed: a script names its body inline, or is refused
     // `needs-input` — `null` — never handed an empty post.
@@ -108,6 +125,39 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
   ): void {
     if (err instanceof Refusal) return this.refuse(context, err);
     return this.fail(context, (err as Error).message, fallback);
+  }
+
+  /**
+   * The entry `model.entry` names (W4's per-entry acts), or null after
+   * saying there is none — the reply's own words.
+   */
+  protected async entryNamed(model: ForumModel, context: CommandContext): Promise<Entry | null> {
+    const id = (model.entry ?? '').trim();
+    if (!id) {
+      this.fail(context, 'entry required', 'entry-required');
+      return null;
+    }
+    const entry = await ForumsApi.getEntry(id);
+    if (!entry) this.fail(context, `No entry '${id}'.`, 'no-such-entry');
+    return entry;
+  }
+
+  /** The acting person's forum face (the mixin every person composes). */
+  protected actor(context: CommandContext): Stuff & CommandGiver & SubjectSubscriber {
+    return context.commandGiver as Stuff & CommandGiver & SubjectSubscriber;
+  }
+
+  /** Run a forum act and word its answer — its reason row, either way. */
+  protected async answered(context: CommandContext, act: () => Promise<ForumAnswer>): Promise<void> {
+    let answer: ForumAnswer;
+    try {
+      answer = await act();
+    } catch (err) {
+      // A refusal is the logic's answer, worded by its row; anything else is a defect.
+      if (err instanceof Refusal) return this.refuse(context, err);
+      throw err;
+    }
+    return this.sayRows(context, [{ reason: answer.reason, facts: answer.facts }]);
   }
 
   protected fail(context: CommandContext, detail: string, reason: string): void {

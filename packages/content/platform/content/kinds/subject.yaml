@@ -24,5 +24,6 @@ fields:
   description: { type: string }
   surfaces: { type: map, required: true }
   children: { type: string }
+  flairs: { type: list }
   closed: { type: map }
   wipedWithAccounts: { type: boolean }

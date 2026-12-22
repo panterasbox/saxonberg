@@ -1,0 +1,4 @@
+# `forum unpin` done (G7).
+facts:
+  title: text
+says: "You unpin \"{{ title }}\"."

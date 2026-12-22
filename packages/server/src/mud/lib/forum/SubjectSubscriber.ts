@@ -23,7 +23,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type Entry from './Entry';
 import type { VoteValue } from './Vote';
 import type { ArgumentRelation } from '../../api/forums';
-import type { BoardView } from '../../api/forums';
+import type { BoardView, EntryHistory, EntryReactionSpec, ForumAnswer } from '../../api/forums';
 import type { SubjectAnswer } from '../../api/subject';
 import type { AdHocChannel } from '../social/AdHocChannel';
 import type { ChannelSubscription } from '../../platform/idea/catalogue/ChannelCatalogue';
@@ -127,10 +127,26 @@ export interface SubjectSubscriber {
 
   /** Every board this actor may see. */
   forumBoards(): Promise<BoardView[]>;
-  /** Post a new thread on `board` as this actor. */
-  postThread(board: BoardView, title: string, body: string): Promise<Entry>;
-  /** Reply under `parent` as this actor. */
-  replyToEntry(parent: Entry, body: string): Promise<Entry>;
+  /** Post a new thread on `board` as this actor, with one of its flairs. */
+  postThread(board: BoardView, title: string, body: string, opts?: { flair?: string }): Promise<Entry>;
+  /** Reply under `parent` as this actor, opening on a quote of `opts.quote`. */
+  replyToEntry(parent: Entry, body: string, opts?: { quote?: Entry }): Promise<Entry>;
+  /** Retract your own post (forums D16). */
+  retractEntry(entry: Entry): Promise<ForumAnswer>;
+  /** Remove a post on a board you hold or a moderation seat reaches (ruling G4). */
+  removeEntry(entry: Entry, reason: string): Promise<ForumAnswer>;
+  /** An entry's versions, oldest first. */
+  entryHistory(entry: Entry): Promise<EntryHistory>;
+  /** Pin or unpin the thread `entry` is in (its board's holder). */
+  pinThread(entry: Entry, on: boolean): Promise<ForumAnswer>;
+  /** Lock or unlock the thread `entry` is in (its board's holder). */
+  lockThread(entry: Entry, on: boolean): Promise<ForumAnswer>;
+  /** Move the thread `entry` is in to the board `board` names (its holder, at both). */
+  moveThread(entry: Entry, board: string): Promise<ForumAnswer>;
+  /** A board's flairs — listed, or (its holder) one added or removed. */
+  boardFlairs(board: string, change: { op: 'add' | 'remove'; flair: string } | null): Promise<ForumAnswer>;
+  /** Save (or take back) a reaction on a post (ruling G3). */
+  reactToEntry(entry: Entry, spec: EntryReactionSpec, remove: boolean): Promise<Entry>;
   /** Attach a typed claim (pro/con/question) on an argument board. */
   attachClaim(
     parent: Entry,
@@ -299,12 +315,48 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       board: BoardView,
       title: string,
       body: string,
+      opts?: { flair?: string },
     ): Promise<Entry> {
-      return forumsLogic().postThread(this as unknown as Stuff, board, title, body);
+      return forumsLogic().postThread(this as unknown as Stuff, board, title, body, opts);
     }
 
-    public replyToEntry(parent: Entry, body: string): Promise<Entry> {
-      return forumsLogic().reply(this as unknown as Stuff, parent, body);
+    public replyToEntry(parent: Entry, body: string, opts?: { quote?: Entry }): Promise<Entry> {
+      return forumsLogic().reply(this as unknown as Stuff, parent, body, opts);
+    }
+
+    public retractEntry(entry: Entry): Promise<ForumAnswer> {
+      return forumsLogic().retract(this as unknown as Stuff, entry);
+    }
+
+    public removeEntry(entry: Entry, reason: string): Promise<ForumAnswer> {
+      return forumsLogic().remove(this as unknown as Stuff, entry, reason);
+    }
+
+    public entryHistory(entry: Entry): Promise<EntryHistory> {
+      return forumsLogic().history(this as unknown as Stuff, entry);
+    }
+
+    public pinThread(entry: Entry, on: boolean): Promise<ForumAnswer> {
+      return forumsLogic().pinThread(this as unknown as Stuff, entry, on);
+    }
+
+    public lockThread(entry: Entry, on: boolean): Promise<ForumAnswer> {
+      return forumsLogic().lockThread(this as unknown as Stuff, entry, on);
+    }
+
+    public moveThread(entry: Entry, board: string): Promise<ForumAnswer> {
+      return forumsLogic().moveThread(this as unknown as Stuff, entry, board);
+    }
+
+    public boardFlairs(
+      board: string,
+      change: { op: 'add' | 'remove'; flair: string } | null,
+    ): Promise<ForumAnswer> {
+      return forumsLogic().flairs(this as unknown as Stuff, board, change);
+    }
+
+    public reactToEntry(entry: Entry, spec: EntryReactionSpec, remove: boolean): Promise<Entry> {
+      return forumsLogic().react(this as unknown as Stuff, entry, spec, remove);
     }
 
     public attachClaim(

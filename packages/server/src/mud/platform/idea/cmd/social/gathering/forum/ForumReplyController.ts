@@ -52,11 +52,15 @@ export default class ForumReplyController extends ForumControllerBase {
         'valence-not-allowed',
       );
     }
+    // `--quote <entry>`: the post quoted, as it stands now (forums N5).
+    const quoteId = (model.quote ?? '').trim();
+    const quote = quoteId ? await ForumsApi.getEntry(quoteId) : null;
+    if (quoteId && !quote) return this.fail(context, `No entry '${quoteId}'.`, 'no-such-entry');
     const body = await this.resolveBody(model, context, 'Compose your reply:');
     if (body === null) return; // needs-input, noted (a script has no editor)
     if (!body) return this.fail(context, 'body required', 'body-required');
     try {
-      const entry = await actor.replyToEntry(parent, body);
+      const entry = await actor.replyToEntry(parent, body, quote ? { quote } : {});
       this.send(context, Mml.compose`\nReplied (#${entry._id ?? '?'}).\n`);
     } catch (err) {
       return this.failFrom(context, err, 'reply-failed');

@@ -374,3 +374,249 @@ suite('W3 — mentions notify: the inbox, the digest, the toast (drives 10–13)
     }
   });
 });
+
+/** The forum source's snapshot records for `scope`, read by `s` through a fresh subscription. */
+async function forumRecords(
+  s: Session,
+  scope: { kind: 'board' | 'thread'; id: string },
+): Promise<Array<Record<string, unknown>>> {
+  const answer = await s.subscribe('/platform/idea/registry/ForumSubscriptionRegistry', { scope });
+  expect(answer.type, JSON.stringify(answer)).toBe('subscription-result');
+  const snap = (answer as { snapshot?: { records?: Array<Record<string, unknown>> } }).snapshot;
+  return snap?.records ?? [];
+}
+
+/** The entry id a `forum post` / `forum reply` answer names. */
+function entryIn(text: string): string {
+  const id = /#([0-9a-f]{24})/.exec(text)?.[1] ?? '';
+  expect(id, text).not.toBe('');
+  return id;
+}
+
+suite('W4 — the commons, flair, quote, retract, history, pin, lock, move (drives 3–7, 15, 16, 18, 19)', () => {
+  const tag = Date.now().toString(36);
+  const board = `tavern${tag}`;
+  const other = `cellar${tag}`;
+  let thread = '';
+  let reply = '';
+
+  it('3 · anyone starts a board under /forum; they hold it, public, forum and chat lit', async () => {
+    const made = await run(ava, `subject make /forum/${board}`);
+    expect(made.r.status, made.text).toBe('ok');
+    expect(made.text, made.text).toContain(
+      `You start /forum/${board}. It is yours; its forum and chat are open to everyone.`,
+    );
+    expect((await run(ava, `forum read ${board}`)).text).toContain(`No threads in ${board}.`);
+    // A second, for the move.
+    expect((await run(ava, `subject make /forum/${other}`)).r.status).toBe('ok');
+    // A board's own children are its holder's business: no grant below a board.
+    const deeper = await run(bo, `subject make /forum/${board}/sub`);
+    expectRefused(deeper.r);
+    expect(deeper.text, deeper.text).toContain(`You do not hold the pen at /forum/${board}/sub.`);
+  });
+
+  it('4 · `subject make ~/subjects/<name>` files under your home', async () => {
+    const made = await run(ava, `subject make ~/subjects/notes${tag}`);
+    expect(made.r.status, made.text).toBe('ok');
+    expect(made.text, made.text).toContain(`You made the subject ~/subjects/notes${tag}. It is private, like your home.`);
+  });
+
+  it('6 · flairs: set by the holder, listed, picked at post; a flair the board lacks is refused', async () => {
+    expect((await run(ava, `forum flairs ${board}`)).text).toContain(`Flairs in ${board}: none.`);
+    expect((await run(ava, `forum flairs ${board} add proposal`)).text).toContain(
+      `You add the flair "proposal" to ${board}.`,
+    );
+    expect((await run(ava, `forum flairs ${board} add news`)).text).toContain(`You add the flair "news" to ${board}.`);
+    expect((await run(ava, `forum flairs ${board} remove news`)).text).toContain(
+      `You remove the flair "news" from ${board}.`,
+    );
+    expect((await run(ava, `forum flairs ${board}`)).text).toContain(`Flairs in ${board}: proposal`);
+    const notHeld = await run(bo, `forum flairs ${board} add rumor`);
+    expectRefused(notHeld.r);
+    expect(notHeld.text).toContain(`You do not hold the pen at /forum/${board}.`);
+
+    const wrong = await run(ava, `forum post ${board} "Should the bar open Sundays?" --flair rumor`);
+    expectRefused(wrong.r);
+    expect(wrong.text, wrong.text).toContain(`${board} has no flair "rumor". Its flairs: proposal.`);
+
+    const posted = await run(ava, `forum post ${board} "Should the bar open Sundays?" --flair proposal`);
+    expect(posted.text, posted.text).toMatch(
+      /Posted thread 'Should the bar open Sundays\?' \(#[0-9a-f]{24}\) \[proposal\]\./,
+    );
+    thread = entryIn(posted.text);
+    const row = (await forumRecords(bo, { kind: 'board', id: `/forum/${board}` }))[0] ?? {};
+    expect(row.flair, JSON.stringify(row)).toBe('proposal');
+    expect(row.title).toBe('Should the bar open Sundays?');
+    expect(row.snippet).toBe('Should the bar open Sundays?');
+    expect(row.commentCount).toBe(0);
+    expect(typeof row.score).toBe('number');
+    expect(String(row.authorName ?? '')).not.toBe('');
+    expect(typeof row.createdAt).toBe('number');
+  });
+
+  it('5 · Bo pins Ava’s thread — refused with the pen line', async () => {
+    const pinned = await run(bo, `forum pin ${thread}`);
+    expectRefused(pinned.r);
+    expect(pinned.text, pinned.text).toContain(`You do not hold the pen at /forum/${board}.`);
+  });
+
+  it('7 · Bo replies with --quote; Ava edits; the quote is unchanged; history shows two versions', async () => {
+    const replied = await run(bo, `forum reply ${thread} "Yes — Dave said so." --quote ${thread}`);
+    expect(replied.text, replied.text).toMatch(/Replied \(#[0-9a-f]{24}\)\./);
+    reply = entryIn(replied.text);
+    expectOk(await ava.cmd(`forum edit ${thread} Should the bar open Sundays and Mondays?`));
+    const read = await run(bo, `forum read ${board} ${thread}`);
+    expect(read.text, read.text).toContain('Should the bar open Sundays and Mondays?');
+    // Bo's reply still quotes the version he quoted.
+    const replyLine = read.text.slice(read.text.indexOf(reply));
+    expect(replyLine, read.text).toContain('Should the bar open Sundays?');
+    expect(replyLine, read.text).not.toContain('Mondays');
+    expect(replyLine, read.text).toContain('Yes — Dave said so.');
+
+    const history = await run(ava, `forum history ${thread}`);
+    expect(history.text, history.text).toContain(`#${thread} — 2 versions`);
+    expect(history.text, history.text).toMatch(/v2 \d\d:\d\d \(current\)/);
+    expect(history.text, history.text).toMatch(/v1 \d\d:\d\d Should the bar open Sundays\?/);
+  });
+
+  it('B · [[thread:…]] and [[post:…]] stamp as references that open `forum read`; `forum read <entry>` opens its thread', async () => {
+    const posted = await run(bo, `forum reply ${thread} see [[thread:${thread}]] and [[post:${reply}]] w4refs`);
+    const id = entryIn(posted.text);
+    const records = await forumRecords(ava, { kind: 'thread', id: thread });
+    const body = String(records.find((r) => r.id === id)?.body ?? '');
+    expect(body, body).toContain(`<ref kind="thread" to="${thread}">Should the bar open Sundays?</ref>`);
+    expect(body, body).toContain(`<ref kind="post" to="${reply}">`);
+    const opened = await run(ava, `forum read ${reply}`);
+    expect(opened.text, opened.text).toContain(`(#${thread})`);
+    // A bill the docket does not have stays as typed.
+    const bill = await run(bo, `forum reply ${thread} as in [[bill:987654]] w4bill`);
+    const billBody = String(
+      (await forumRecords(ava, { kind: 'thread', id: thread })).find((r) => r.id === entryIn(bill.text))?.body ?? '',
+    );
+    expect(billBody, billBody).toContain('[[bill:987654]]');
+  });
+
+  it('15 · retract: the author only, once; remove: the holder, with the reason shown', async () => {
+    const notMine = await run(ava, `forum retract ${reply}`);
+    expectRefused(notMine.r);
+    expect(notMine.text).toContain("That isn't your post.");
+    const retracted = await run(bo, `forum retract ${reply}`);
+    expect(retracted.text, retracted.text).toContain('You retract your post. It now reads "retracted by its author".');
+    const again = await run(bo, `forum retract ${reply}`);
+    expectRefused(again.r);
+    expect(again.text).toContain('That post is already retracted.');
+
+    const off = entryIn((await run(bo, `forum reply ${thread} buy my wares w4spam`)).text);
+    const byBo = await run(bo, `forum remove ${off} off-topic`);
+    expectRefused(byBo.r);
+    expect(byBo.text).toContain(`You do not hold the pen at /forum/${board}.`);
+    const removed = await run(ava, `forum remove ${off} off-topic`);
+    expect(removed.text, removed.text).toContain('You remove the post. It now reads "removed by a moderator — off-topic".');
+
+    const read = await run(bo, `forum read ${board} ${thread}`);
+    expect(read.text, read.text).toContain('retracted by its author');
+    expect(read.text, read.text).toContain('removed by a moderator — off-topic');
+    expect(read.text, read.text).not.toContain('Yes — Dave said so.');
+    expect(read.text, read.text).not.toContain('buy my wares');
+    const records = await forumRecords(bo, { kind: 'thread', id: thread });
+    const sealed = records.find((r) => r.id === off) ?? {};
+    expect(sealed.removed, JSON.stringify(sealed)).toBe('off-topic');
+    expect(sealed.source).toBeUndefined();
+    expect(records.find((r) => r.id === reply)?.retracted).toBe(true);
+  });
+
+  it('16 · lock: no reply, no edit; unlock; move to another board the holder holds', async () => {
+    expect((await run(ava, `forum lock ${thread}`)).text).toContain(
+      'You lock "Should the bar open Sundays?". No new replies.',
+    );
+    const replyLocked = await run(bo, `forum reply ${thread} still? w4locked`);
+    expectRefused(replyLocked.r);
+    expect(replyLocked.text).toContain('That thread is locked — no new replies or edits.');
+    const editLocked = await run(ava, `forum edit ${thread} changed`);
+    expectRefused(editLocked.r);
+    expect(editLocked.text).toContain('That thread is locked — no new replies or edits.');
+    expect((await run(bo, `forum read ${board} ${thread}`)).text).toContain('Locked — no new replies.');
+    expect((await run(ava, `forum unlock ${thread}`)).text).toContain(
+      'You unlock "Should the bar open Sundays?".',
+    );
+
+    const toGeneral = await run(ava, `forum move ${thread} general`);
+    expectRefused(toGeneral.r);
+    expect(toGeneral.text).toContain('You do not hold the pen at /forum/general.');
+    const moved = await run(ava, `forum move ${thread} ${other}`);
+    expect(moved.text, moved.text).toContain(
+      `You move "Should the bar open Sundays?" from ${board} to ${other}.`,
+    );
+    expect((await run(bo, `forum read ${board}`)).text).toContain(`No threads in ${board}.`);
+    expect((await run(bo, `forum read ${other}`)).text).toContain(thread);
+  });
+
+  it('18 · a reaction on a post is saved with the full emote, read back on a fresh read of the thread', async () => {
+    expectOk(await bo.cmd(`react smile --post ${thread}`));
+    const reader = await Session.open(uniqueHandle('w4-dee'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    try {
+      const root = (await forumRecords(reader, { kind: 'thread', id: thread })).find((r) => r.id === thread) ?? {};
+      const chips = (root.reactions ?? []) as Array<{ glyph: string; count: number; mine: boolean }>;
+      expect(chips, JSON.stringify(root)).toHaveLength(1);
+      expect(chips[0]!.count).toBe(1);
+      expect(chips[0]!.mine).toBe(false);
+      expect(JSON.stringify(root)).not.toContain(bo.playerId);
+    } finally {
+      reader.close();
+    }
+    const mine = (await forumRecords(bo, { kind: 'thread', id: thread })).find((r) => r.id === thread) ?? {};
+    expect((mine.reactions as Array<{ mine: boolean }>)[0]!.mine).toBe(true);
+    expectOk(await bo.cmd(`react smile --post ${thread} --remove`));
+    const after = (await forumRecords(bo, { kind: 'thread', id: thread })).find((r) => r.id === thread) ?? {};
+    expect(after.reactions, JSON.stringify(after)).toBeUndefined();
+  });
+
+  it('19 (server) · a pinned thread stays first; pin and unpin say so', async () => {
+    const second = entryIn((await run(ava, `forum post ${other} "A newer thread" w4newer`)).text);
+    const pin = await run(ava, `forum pin ${thread}`);
+    expect(pin.text, pin.text).toContain(`You pin "Should the bar open Sundays?" to the top of ${other}.`);
+    const rows = await forumRecords(bo, { kind: 'board', id: `/forum/${other}` });
+    expect(rows[0]?.id, JSON.stringify(rows.map((r) => r.id))).toBe(thread);
+    expect(rows[0]?.pinned).toBe(true);
+    expect(rows.find((r) => r.id === second)?.pinned).toBeUndefined();
+    expect((await run(bo, `forum read ${other}`)).text).toContain(`📌 Should the bar open Sundays?`);
+    expect((await run(ava, `forum unpin ${thread}`)).text).toContain(
+      'You unpin "Should the bar open Sundays?".',
+    );
+    expect((await forumRecords(bo, { kind: 'board', id: `/forum/${other}` }))[0]?.id).toBe(second);
+  });
+
+  it('P23 · [staged] the /forum holder cannot re-govern a granted board — the pen nor its readers', async () => {
+    const pm = await Session.open(uniqueHandle('w4-pm'), {
+      startLocation: PLAZA,
+      accountAgeS: DAY_S,
+      offices: ['prime-minister'],
+    });
+    try {
+      const pin = await run(pm, `forum pin ${thread}`);
+      expectRefused(pin.r);
+      expect(pin.text).toContain(`You do not hold the pen at /forum/${other}.`);
+      expectOk(await pm.cmd('title readers /forum private'));
+      // At the read: a third person still reads the granted board.
+      expect((await run(bo, `forum read ${other}`)).text).toContain(thread);
+    } finally {
+      await pm.cmd('title readers /forum public').catch(() => undefined);
+      pm.close();
+    }
+  });
+
+  it('C · [staged] a forum mention of someone away waits in their inbox', async () => {
+    const avaName = await nameOf(ava);
+    expect((await run(ava, 'inbox read all')).text).toMatch(/You mark \d+ (entry|entries) read\.|Your inbox is empty\./);
+    const handle = ava.handle;
+    ava.close();
+    await new Promise((done) => setTimeout(done, 2_500));
+    expectOk(await bo.cmd(`forum post ${board} "for you" @${avaName} have a look w4away`));
+    const back = await Session.openAtRoster(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    ava = back.session;
+    ava.playerId = back.playerId;
+    await ava.play(back.playerId);
+    const inbox = await run(ava, 'inbox');
+    expect(inbox.text, inbox.text).toContain(`1 ● ${opening(await nameOf(bo))} mentioned you in ${board}`);
+  });
+});

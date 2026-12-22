@@ -25,10 +25,12 @@ export default class ForumPostController extends ForumControllerBase {
     if (!named.ok) return this.refuse(context, named);
     const title = (model.title ?? this.deriveTitle(body)).trim();
     try {
-      const entry = await actor.postThread(named.board, title, body);
+      const flair = (model.flair ?? '').trim();
+      const entry = await actor.postThread(named.board, title, body, flair ? { flair } : {});
+      const tag = entry.getFlair() !== null ? ` [${entry.getFlair()}]` : '';
       this.send(
         context,
-        Mml.compose`\nPosted thread '${title}' (#${entry._id ?? '?'}).\n`,
+        Mml.compose`\nPosted thread '${title}' (#${entry._id ?? '?'})${tag}.\n`,
       );
     } catch (err) {
       return this.failFrom(context, err, 'post-failed');

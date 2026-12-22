@@ -1,0 +1,4 @@
+# `forum flairs <board>` on a board with none (G7).
+facts:
+  board: text
+says: "Flairs in {{ board }}: none."

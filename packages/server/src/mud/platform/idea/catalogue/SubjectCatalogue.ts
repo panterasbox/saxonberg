@@ -51,20 +51,28 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'children',
   'close',
   'edit',
+  'flairs',
   'follow',
   'history',
   'join',
   'leave',
   'list',
+  'lock',
   'make',
   'mature',
+  'move',
   'mute',
   'on',
+  'pin',
   'post',
   'promote',
   'read',
+  'remove',
   'reply',
+  'retract',
+  'unlock',
   'unmute',
+  'unpin',
   'vote',
   'who',
 ]);
@@ -103,8 +111,15 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
       }
       surfaces[key as SubjectSurface] = settings;
     }
-    if (data.children !== undefined && data.children !== 'holder') {
-      throw new Error(`subject ${path}: children is holder, or absent`);
+    if (data.children !== undefined && data.children !== 'holder' && data.children !== 'grant') {
+      throw new Error(`subject ${path}: children is holder, grant, or absent`);
+    }
+    let flairs: string[] | undefined;
+    if (data.flairs !== undefined) {
+      if (!Array.isArray(data.flairs) || data.flairs.some((f) => typeof f !== 'string' || f.trim() === '')) {
+        throw new Error(`subject ${path}: flairs is a list of words`);
+      }
+      flairs = [...new Set((data.flairs as string[]).map((f) => f.trim()))];
     }
     let closed: SubjectData['closed'];
     if (data.closed !== undefined) {
@@ -120,7 +135,8 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
         ? { description: data.description }
         : {}),
       surfaces,
-      ...(data.children === 'holder' ? { children: 'holder' as const } : {}),
+      ...(data.children === 'holder' || data.children === 'grant' ? { children: data.children } : {}),
+      ...(flairs !== undefined && flairs.length > 0 ? { flairs } : {}),
       ...(closed !== undefined ? { closed } : {}),
       ...(data.wipedWithAccounts === true ? { wipedWithAccounts: true as const } : {}),
     });
