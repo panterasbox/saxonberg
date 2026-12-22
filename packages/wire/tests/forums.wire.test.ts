@@ -66,6 +66,7 @@ import {
   PLAZA,
   HALL,
   SERVER_URL,
+  raiseAutomodDials,
 } from '../src/harness';
 import type { CapturedFrame, CommandResult } from '../src/harness';
 
@@ -1381,6 +1382,10 @@ suite('drive 23 — [staged] a restart reads everything back', () => {
     '23 · subjects, flairs, pins (thread and chat), locks, edits and history, inbox, drafts, unread and saved reactions read back',
     async () => {
       // ── staged: everything the restart must keep ──
+      // ⭐ A dozen writes by one person in seconds is a flood by automod's shipped
+      // dials (burst 5, 12/min). This step measures persistence, not automod (the
+      // automod steps do), so the dials are raised while it stages.
+      const restoreAutomod = await raiseAutomodDials();
       const avaName = await nameOf(ava);
       const boName = await nameOf(bo);
       expectOk(await ava.cmd(`subject make ${path}`));
@@ -1435,6 +1440,7 @@ suite('drive 23 — [staged] a restart reads everything back', () => {
       expect(rootBefore.newCount, JSON.stringify(rootBefore)).toBe(2);
       const chatReadAt = (await railRecord(ava))?.chatReadAt;
       expect(chatReadAt, 'a channel read mark before the restart').toBeTypeOf('number');
+      await restoreAutomod();
 
       // ── the restart ──
       const avaHandle = ava.handle;
