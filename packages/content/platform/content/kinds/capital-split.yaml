@@ -3,7 +3,7 @@
 # keeps the split it was recorded under. `channel` names the ONE channel on
 # that service whose money is the project's; an event on any other channel
 # is not a capital fact. Each product's `words` is the ledger line's Liquid
-# template. Read by path (`/compact/capital/splits/<service>`).
+# template. Read by path (`/compact/executive/organization/capital/splits/<service>`).
 title: Capital split
 traits:
   shipped: { in-tree: splits }

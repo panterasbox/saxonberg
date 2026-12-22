@@ -38,7 +38,7 @@ import { HazardDelivery } from '../../../lib/hazard/HazardDelivery';
 import SearchController from '../../../platform/idea/cmd/perception/SearchController';
 import DisarmController from '../../../platform/idea/cmd/device/DisarmController';
 import { Creature } from '../../../lib/creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../../lib/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Good from '../../../lib/stuff/Good';
 import Exit from '../../../lib/boundary/Exit';

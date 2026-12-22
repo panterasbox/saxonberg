@@ -48,6 +48,7 @@ import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 import { AccessApi } from "../../../../api/access";
 import { ParcelApi } from "../../../../api/parcel";
+import { GroupApi } from "../../../../api/group";
 import { PlayerApi } from "../../../../api/player";
 import { PromptApi } from "../../../../api/prompt";
 import { MixinApi } from "../../../../api/mixin";
@@ -72,7 +73,7 @@ interface TransferModel extends TitleModel {
   holder?: MqlOneResult | string;
   /** Shares bought: what the buyer pays for them. */
   price?: string;
-  /** Group-recipient widening (sandbox build): a managed-group NAME. */
+  /** Group-recipient widening (sandbox build): a group's path, or the shortest part of it (paths D5). */
   group?: string;
 }
 
@@ -136,23 +137,14 @@ export default class TitleTransferController extends TitleControllerBase<Transfe
     // their yes; granting one to a GROUP is a governance act the giver
     // already holds the authority for (the canMutateZone gate above).
     if (model.group) {
-      const groupName = model.group.trim();
-      if (!groupName) {
-        return this.fail(context, "Transfer to which group?", "no-receiver");
-      }
-      const owner = { kind: "group" as const, name: groupName };
-      const ref = await ParcelApi.resolveOwnerRef(owner);
-      if (!ref) {
-        return this.fail(
-          context,
-          `No managed group named '${groupName}'.`,
-          "no-receiver",
-        );
-      }
-      await ParcelApi.transfer(parcel.getExtent(), { ...owner, ref });
+      // ⭐ A group by its path or the shortest part that names one of yours
+      // (paths D5) — the group, never a name a realm keeps unique.
+      const named = await GroupApi.named(model.group);
+      if (!named.ok) return this.refuse(context, named);
+      await ParcelApi.transfer(parcel.getExtent(), { kind: "group", path: named.facts.path });
       this.send(
         context,
-        Mml.compose`\nTransferred the title to ${parcel.getExtent()} to the ${groupName} group.\n`,
+        Mml.compose`\nTransferred the title to ${parcel.getExtent()} to the group ${named.facts.path}.\n`,
       );
       return;
     }

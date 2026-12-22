@@ -4,10 +4,10 @@
  * Four things this pins, and two of them are the defects the plan's review
  * found before a line was written:
  *
- *   - **D14** — a sentient corpse is refused, and the gate is
- *     `SpeciesApi.isSentient`, NOT a clade walk. The tutor-bot is sentient
- *     and is not a primate; a clade walk would have let a player butcher
- *     it.
+ *   - **D14** — a person's corpse is refused, and the gate is the body's
+ *     `isPerson()` (its kind composes Personhood), NOT a clade walk. The
+ *     tutor-bot is a person and is not a primate; a clade walk would have
+ *     let a player butcher it.
  *   - **D15** — the cuts carry the carcass's AGE. A player who kills a
  *     beast, leaves it lying for three days and comes back must not get
  *     fresh meat. The failure is silent and reads as generosity.
@@ -26,11 +26,12 @@ import {
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import { SpeciesApi } from '@saxonberg/server/mud/api/species';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { TemplatePathPrefixes } from '@saxonberg/server/mud/lib/paths';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import Animal from '@saxonberg/server/mud/platform/idea/species/Animal';
+import ConstructedPerson from '@saxonberg/server/mud/platform/idea/species/ConstructedPerson';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Flesh from '@saxonberg/server/mud/platform/idea/material/Flesh';
 import Condition from '@saxonberg/server/mud/platform/idea/Condition';
@@ -143,25 +144,21 @@ describe('butchery — the act, over the shipped rows', () => {
 
   // ---- D14: the gate ----
 
-  it('⭐⭐ the sentient gate is a FLAG, not a clade walk', () => {
-    // The tutor-bot ships `sentient: true` and sits nowhere near
+  it('⭐⭐ the person gate is a CAPABILITY, not a clade walk', () => {
+    // The tutor-bot's class composes Personhood and it sits nowhere near
     // `hominidae`. A clade walk would let a player butcher it.
     const bot = makeStuffAtPath(() => {
-      const sp = new Species();
-      sp.setSentient(true);
-      sp.setKingdom('/stuff/idea/species/constructa');
+      const sp = new ConstructedPerson();
+      sp.setClade('/stuff/idea/species/constructa');
       return sp;
     }, '/stuff/idea/species/_test/tutorbot');
     const beast = makeStuffAtPath(() => {
-      const sp = new Species();
-      sp.setSentient(false);
-      sp.setKingdom('/stuff/idea/species/animalia');
+      const sp = new Animal();
+      sp.setClade('/stuff/idea/species/animalia');
       return sp;
     }, '/stuff/idea/species/_test/beast');
-    expect(bot.isSentient()).toBe(true);
-    expect(beast.isSentient()).toBe(false);
-    // ⚠ And the shipped roster agrees: every playable species declares it.
-    expect(typeof SpeciesApi.isSentient).toBe('function');
+    expect(MixinApi.hasPersonhood(bot)).toBe(true);
+    expect(MixinApi.hasPersonhood(beast)).toBe(false);
   });
 
   // ---- D15: the clock started at the kill ----

@@ -1,0 +1,23 @@
+# Kinds of things (image-provenance-slate § 8; the owner: "probably the
+# plate is the best. we can't have the busy background for things"). The
+# Encyclopédie is long public domain, so it is named in the prompt.
+# ⚠ The statement is a DRAFT for the owner (images plan G6).
+name: the Encyclopédie
+grade: after
+author: the Encyclopédie
+style: >-
+  The 18th-century encyclopedia plate: precise copperplate line and
+  hatching, delicately hand-tinted.
+framing: A thing drawn as a specimen — the object whole on a plain paper ground.
+rules:
+  - No busy background.
+  - Safe for work.
+model: gpt-image-2.6-sunburst
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: high
+statement: >-
+  A thing is drawn as a specimen, whole on plain paper — a thing you can
+  study.
+draws: kinds of things
+defaultFor:
+  - under: /stuff/thing

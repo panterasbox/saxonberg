@@ -312,7 +312,7 @@ into "this portion is a security and this portion is not." You would be
 unwinding a number with no seams.
 
 **This is already solved by accident.** Everything is event-sourced —
-`renown_events`, `consumer_events`, `producer_events`,
+`renown_events`, `standing_ledger`, `labor_events`,
 `disposition_events` — and derived on read. Provenance is inherent to
 that architecture.
 

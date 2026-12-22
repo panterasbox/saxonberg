@@ -1,0 +1,8 @@
+# The Prime Minister's answer to `reboot in` / `reboot at`: when, and the
+# last reboot's measured time (omitted until one has been measured — never
+# a constant).
+facts:
+  left: text
+  took: text
+says: "The world reboots in {{ left }}.{% if took != '' %} The last reboot took {{ took }}.{% endif %}"
+topic: shell.result

@@ -78,6 +78,17 @@ A listing (`content/apps/<key>.yaml`, kind `app-listing`) names its App row,
 and — for a paid one — its `price` (z), `license` (`owned` · `subscription`,
 default `free`), `termDays` and `publisher` (a Business row).
 
+⭐ **A listing is named by its path** (paths W4). Two packs may each list a
+`clock`: `apps install clock` then refuses `app-ambiguous` — *"clock names
+more than one app: /platform/apps/clock, /trade/ice/apps/clock. Give the
+path."* — and `apps install ice/apps/clock` (any trailing part that names one
+alone, or the whole path) installs it (`AppStore.lookup` over
+`DocumentCatalogue.pathNamed`, asked before the app-name rule). A **license
+is keyed by the listing's path**, so the two clocks are two licenses; every
+place a listing is printed (`apps`, `wallet`, the lapsed line, the sale's
+memo) prints the shortest unique suffix of its path among the store's
+listings (`GrammarApi.shortestSuffix`) — the word while it is unique.
+
 `apps install <app>`: `quoteInstall` (every refusal before any money moves —
 unknown, `shade-cannot-spend`, `no-exchange`, `app-unaffordable`) → the price
 question (`--yes` skips it) → the license **claimed** (granted before the

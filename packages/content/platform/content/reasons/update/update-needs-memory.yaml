@@ -1,0 +1,5 @@
+# The Prime Minister's `update`: a merge that needs a reboot — the live reloads since the last reboot hold more memory than the box can spare.
+facts:
+  merge: text
+says: "Needs a reboot: {{ merge }} — the server needs fresh memory."
+topic: shell.result

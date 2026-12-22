@@ -33,8 +33,8 @@ import Spellbook from '../../../../thing/Spellbook';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
 import { Character } from '@saxonberg/server/mud/lib/character/Character';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
-import { DescriptorBank } from '@saxonberg/server/mud/lib/identification/DescriptorBank';
+import { MagicApi } from '@saxonberg/server/mud/api/magic';
+import Person from '@saxonberg/server/mud/platform/idea/species/Person';
 import { Appearance } from '@saxonberg/server/mud/lib/identification/Appearance';
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import {
@@ -99,28 +99,22 @@ async function installCatalogue(): Promise<void> {
   spy.mockRestore();
 }
 
+/** Where this pack's banks install (`<root>/descriptor-banks/<class>`). */
+const BANK_ROOT = '/system/arcana/descriptor-banks';
+
 function installBanks(): void {
-  DescriptorBank.primeCache(
-    readdirSync(BANKS_DIR)
-      .filter((f) => f.endsWith('.yaml'))
-      .map((f) => {
-        const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as
-          Record<string, unknown>;
-        const bank = new DescriptorBank();
-        bank.key = f.replace(/\.yaml$/, '');
-        bank.primary = (doc.primary as string[]) ?? [];
-        bank.secondary = (doc.secondary as string[]) ?? [];
-        return bank;
-      }),
-  );
+  for (const f of readdirSync(BANKS_DIR).filter((n) => n.endsWith('.yaml'))) {
+    const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as Record<string, unknown>;
+    const path = `${BANK_ROOT}/${f.replace(/\.yaml$/, '')}`;
+    MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
+  }
 }
 
 function makeReader(): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/study-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
@@ -139,7 +133,7 @@ function makeBook(over: Partial<Spellbook> = {}): Spellbook {
   stampTemplatePathForTest(book, `/obj/test/primer-${seq++}`);
   book.setShortDescription('a slim grey primer');
   book.setIdentifiedName('a primer of glowlight');
-  book.setDescriptorClass('spellbook');
+  void book.setDescriptorClass(`${BANK_ROOT}/spellbook`);
   book.setTeachesSpellPath('/stuff/idea/magic/Spell/glowlight');
   Object.assign(book, over);
   return book;
@@ -176,13 +170,11 @@ describe('StudyController — claim, never deed', () => {
     WorldClockApi._setNowProviderForTesting(() => 100000);
     await installCatalogue();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBanks();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     vi.restoreAllMocks();
   });
 

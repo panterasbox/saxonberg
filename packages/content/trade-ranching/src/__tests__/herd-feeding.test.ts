@@ -10,7 +10,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { HeadSeed } from '../lib/HeadSeed';
 import { brain as fodders } from '../behavior/fodders';

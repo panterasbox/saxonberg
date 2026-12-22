@@ -287,9 +287,9 @@ Speech renders the speaker viewer-relatively
 by description ("a watchful dwarf"), not name. The fix is **real
 recognition via auto-introduce**, not a name bypass:
 
-- **`SoulMixin.introduceSelf()`** — the shared, modality-neutral
+- **`AcquaintanceMixin.introduceSelf()`** — the shared, modality-neutral
   introduce act (the introduce scene + `learnIdentity` to all in range).
-  Introduce is a Soul act on every Character.
+  Introduce is an Acquaintance act on every Character.
   `recognizes(viewer, subject)` is the gate (don't
   re-introduce to someone who already knows you).
 - **NPC (intrinsic):** the **`introduces` brain** (arrival witness) — on
@@ -297,7 +297,7 @@ recognition via auto-introduce**, not a name bypass:
   introduces itself. Wired into the warm bartenders; a secretive NPC
   (Sloane) simply omits it. NPCs have no settings store, so their intent
   rides behavior data — this is the only intrinsic seam.
-- **Player (opt-in):** the **`social.autoIntroduce`** setting (SoulMixin,
+- **Player (opt-in):** the **`social.autoIntroduce`** setting (AcquaintanceMixin,
   default off; PCs compose `EnvironmentMixin`) + **`Mobile.autoIntroduce
   OnArrival()`** (fired alongside `autoSenseOnArrival` in
   `traverse`/`teleport`): an opted-in mover introduces to a room that

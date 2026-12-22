@@ -4,7 +4,6 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/gnomus.png
   binomial: Homo gnomus
   commonNames: ["gnome"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
@@ -30,13 +29,21 @@ data:
     system: hominid
   lifespanMax: 350
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     A small, wiry figure barely waist-high, bright-eyed and quick-fingered,
     with the restless, tinkering attention of someone forever halfway
     through taking something apart to see how it works.
   nameBanks: [/species-and-names/name-banks/gnomish]
   facultyProfile: { depth: low, serenity: high, composure: mid }
+  temperament:
+    - { disposition: curiosity, valence: 3 }
+    - { disposition: patience, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: gnome-figure, words: "knee-high to a human, quick-handed and big-nosed", detail: figure }

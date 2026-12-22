@@ -550,6 +550,34 @@ path>`, each ship writing her own line through `DocumentApi.saveBerth`,
 the lying/gone fact read off her. The whole-repo scan this rule prompted:
 [records-as-documents slate](../slates/tech-debt/records-as-documents-slate.md).
 
+## A record in a collection of its own, numbered by a realm-wide counter, its owner a stored field
+> **ap** · reach `layer:persistence` · guard `judgment` · caught `review` · live
+> **Rule:** Don't give a record that has an owner its own collection, counter and owner field — file it as a kept document at its owner's path, numbered per folder, owned by the path's pen.
+
+**Don't:** a `hires` / `court_cases` / `votes` / `groups` collection, each
+with its own `Document` class, a `caseTop`-style counter shared by the whole
+realm, an `owner` (or an `'owner'` role) stored on the row, and a bespoke
+reader so a CMS or a `cat` can never see it. Every one of those was a
+second store beside `documents`, and every owner field was a second answer
+to *who holds this* beside the title over the path — which drifted
+(a guild's roll held by a field nobody could transfer; two courts sharing
+*case 1*'s counter).
+
+**Do:** the paths build (2026-12, MR !905) moved all of them onto **the
+kept transport** ([document-store.md § The kept transport](../subsystems/document-store.md)):
+a kind declared `filed: kept`, written only by its keeper through
+`DocumentApi.fileKept(kind, parentPath, data, { n: 'next' })`. The path is
+derived under the owner's own (`<org>/hires/<n>`, `<court>/cases/<n>`,
+`<subject>/polls/<n>`, `<board>/gigs/<n>`, `~/groups/<name>`); the number
+comes from the one per-folder sequencer (so two courts each have a case 1,
+and a restart re-seeds from the store); the owner is **the title holder of
+the path** — the pen, asked at every act, never trusted from the document;
+private readers go on the record's own path (`AccessApi.setReadersFor`).
+The CMS, `ls`, `cat` and subscriptions then see it with no code of their
+own. Keep a collection only where the rubric says so — a ballot is never a
+document ([votes.md](../subsystems/votes.md)); escrow keys on its contract
+row ([contract.md](../subsystems/contract.md)).
+
 ## A minted room that keeps a persistence record without a scope of its own
 > **ap** · reach `layer:persistence` · guard `judgment` · caught `suite` · live
 > **Rule:** Don't compose PersistableMixin on a room minted N times from one row — use a singleton Locale or a keyed PersistentLocation.

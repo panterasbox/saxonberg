@@ -31,7 +31,8 @@ import {
 // module `recognizedDefault` pins it per test.
 let recognizedDefault = true;
 class NotifyHost extends BeliefStoreMixin(NotifyPolicyMixin(Idea)) {
-  override recognizes(_subject: Stuff): boolean {
+  // ⭐ species W6: the *strangers* rule asks whether you have MET them.
+  override metInPerson(_subject: Stuff): boolean {
     return recognizedDefault;
   }
 
@@ -80,13 +81,13 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     const v = makeViewer();
     const p = makePerson("/platform/agent/Avatar/p1");
     // Two stored rules, both containing the person; first should win.
-    v.setNotifyRule("managed:a", { onConnect: "silent" });
-    v.setNotifyRule("managed:b", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/p1|managed:a`);
-    membership.add(`/platform/agent/Avatar/p1|managed:b`);
+    v.setNotifyRule("/test/groups/a", { onConnect: "silent" });
+    v.setNotifyRule("/test/groups/b", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/p1|/test/groups/a`);
+    membership.add(`/platform/agent/Avatar/p1|/test/groups/b`);
 
     const r = await v.resolveNotifyRule(p);
-    expect(r.groupRef).toBe("managed:a");
+    expect(r.groupRef).toBe("/test/groups/a");
     expect(r.reserved).toBe(false);
   });
 
@@ -94,22 +95,22 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     const v = makeViewer();
     const p = makePerson("/platform/agent/Avatar/p1");
     // `deny` mutes (message=silent); `allow` surfaces (message=full).
-    v.setNotifyRule("managed:allow", { onMessage: "full" });
-    v.setNotifyRule("managed:deny", { onMessage: "silent" });
-    membership.add(`/platform/agent/Avatar/p1|managed:allow`);
-    membership.add(`/platform/agent/Avatar/p1|managed:deny`);
+    v.setNotifyRule("/test/groups/allow", { onMessage: "full" });
+    v.setNotifyRule("/test/groups/deny", { onMessage: "silent" });
+    membership.add(`/platform/agent/Avatar/p1|/test/groups/allow`);
+    membership.add(`/platform/agent/Avatar/p1|/test/groups/deny`);
 
     // Stored order: allow, deny → allow wins (surfaced).
     expect((await v.resolveNotifyRule(p)).onMessage).toBe("full");
 
     // Move deny above allow → muted.
-    expect(v.moveNotifyRule("managed:deny", "managed:allow", "above")).toBe(
+    expect(v.moveNotifyRule("/test/groups/deny", "/test/groups/allow", "above")).toBe(
       true,
     );
     expect((await v.resolveNotifyRule(p)).onMessage).toBe("silent");
 
     // Move deny back below allow → surfaced again.
-    expect(v.moveNotifyRule("managed:deny", "managed:allow", "below")).toBe(
+    expect(v.moveNotifyRule("/test/groups/deny", "/test/groups/allow", "below")).toBe(
       true,
     );
     expect((await v.resolveNotifyRule(p)).onMessage).toBe("full");
@@ -118,7 +119,7 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
   it("falls through to the everyone-else baseline when nothing matches", async () => {
     const v = makeViewer();
     const p = makePerson("/platform/agent/Avatar/p1");
-    v.setNotifyRule("managed:a", {});
+    v.setNotifyRule("/test/groups/a", {});
     // No membership added → no stored or contacts rule matches; recognized
     // (default) so not a stranger either.
     const r = await v.resolveNotifyRule(p);
@@ -138,10 +139,10 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
   it("accepts a managed-group ref as a matching subject", async () => {
     const v = makeViewer();
     const p = makePerson("/platform/agent/Avatar/guildie");
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/guildie|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/guildie|/test/groups/fighter-guild`);
     const r = await v.resolveNotifyRule(p);
-    expect(r.groupRef).toBe("managed:fighter-guild");
+    expect(r.groupRef).toBe("/test/groups/fighter-guild");
     expect(r.onConnect).toBe("show");
   });
 
@@ -150,9 +151,9 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     const p = makePerson("/platform/agent/Avatar/dual");
     // A boosted custom guild rule — the only stored rule, so it sits above
     // where a tail-appended `friends` would land.
-    v.setNotifyRule("managed:guild", { boostInDense: true });
+    v.setNotifyRule("/test/groups/guild", { boostInDense: true });
     // The person is BOTH a guild member and a friend.
-    membership.add(`/platform/agent/Avatar/dual|managed:guild`);
+    membership.add(`/platform/agent/Avatar/dual|/test/groups/guild`);
     membership.add(`/platform/agent/Avatar/dual|${FRIENDS_REF}`);
 
     // Before materialization: virtual `friends` lives at the head, above the
@@ -162,7 +163,7 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     expect(before.reserved).toBe(true);
 
     // Editing friends materializes it. The bug appended it to the tail
-    // (below managed:guild), flipping the resolution to the guild rule.
+    // (below /test/groups/guild), flipping the resolution to the guild rule.
     v.setNotifyRule(FRIENDS_REF, { color: "violet" });
 
     // After materialization: friends still wins — it was inserted at the
@@ -174,14 +175,14 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     // And the stored order reflects friends ahead of the guild rule.
     const stored = v.effectiveNotifyRules().map((r) => r.groupRef);
     expect(stored.indexOf(FRIENDS_REF)).toBeLessThan(
-      stored.indexOf("managed:guild"),
+      stored.indexOf("/test/groups/guild"),
     );
   });
 
   it("materializing both head baselines keeps foes before friends, above custom rules", async () => {
     const v = makeViewer();
     const foesRef = `contacts:viewer:${RESERVED.foes}`;
-    v.setNotifyRule("managed:guild", {});
+    v.setNotifyRule("/test/groups/guild", {});
     // Materialize friends first, then foes — foes must still rank ahead.
     v.setNotifyRule(FRIENDS_REF, { color: "violet" });
     v.setNotifyRule(foesRef, { color: "rose" });
@@ -189,21 +190,21 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     const order = v.effectiveNotifyRules().map((r) => r.groupRef);
     expect(order.indexOf(foesRef)).toBeLessThan(order.indexOf(FRIENDS_REF));
     expect(order.indexOf(FRIENDS_REF)).toBeLessThan(
-      order.indexOf("managed:guild"),
+      order.indexOf("/test/groups/guild"),
     );
   });
 
   it("re-materializing an already-stored head baseline does not move it", async () => {
     const v = makeViewer();
     v.setNotifyRule(FRIENDS_REF, { color: "violet" });
-    v.setNotifyRule("managed:guild", {});
+    v.setNotifyRule("/test/groups/guild", {});
     // friends is stored at the head; a second edit must not relocate it
     // (and must not jump it relative to the now-stored guild rule).
     v.setNotifyRule(FRIENDS_REF, { color: "teal" });
 
     const order = v.effectiveNotifyRules().map((r) => r.groupRef);
     expect(order.indexOf(FRIENDS_REF)).toBeLessThan(
-      order.indexOf("managed:guild"),
+      order.indexOf("/test/groups/guild"),
     );
     const friends = v.effectiveNotifyRules().find((r) => r.groupRef === FRIENDS_REF);
     expect(friends?.color).toBe("teal");
@@ -213,25 +214,25 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     const v = makeViewer();
     const p = makePerson("/platform/agent/Avatar/p1");
     // mql rule first, managed rule second; person is in both.
-    v.setNotifyRule("mql:species:khazadicus", { onMessage: "full" });
-    v.setNotifyRule("managed:b", { onMessage: "summary" });
-    membership.add(`/platform/agent/Avatar/p1|mql:species:khazadicus`);
-    membership.add(`/platform/agent/Avatar/p1|managed:b`);
+    v.setNotifyRule("mql:species:robustus", { onMessage: "full" });
+    v.setNotifyRule("/test/groups/b", { onMessage: "summary" });
+    membership.add(`/platform/agent/Avatar/p1|mql:species:robustus`);
+    membership.add(`/platform/agent/Avatar/p1|/test/groups/b`);
 
     // Display path (no exclude): the mql rule is first and wins.
     const display = await v.resolveNotifyRule(p);
-    expect(display.groupRef).toBe("mql:species:khazadicus");
+    expect(display.groupRef).toBe("mql:species:robustus");
 
     // Notification path: mql excluded → resolves to the managed rule.
     const notify = await v.resolveNotifyRule(p, { excludeMql: true });
-    expect(notify.groupRef).toBe("managed:b");
+    expect(notify.groupRef).toBe("/test/groups/b");
   });
 });
 
 describe("SocialApi store ops", () => {
   it("sets, persists, and reads back a rule including color", async () => {
     const v = makeViewer();
-    const result = v.setNotifyRule("managed:a", {
+    const result = v.setNotifyRule("/test/groups/a", {
       color: "teal",
       onMessage: "summary",
       boostInDense: true,
@@ -239,7 +240,7 @@ describe("SocialApi store ops", () => {
     expect(result.created).toBe(true);
     expect(result.rule.color).toBe("teal");
 
-    const stored = v.effectiveNotifyRules().find((r) => r.groupRef === "managed:a");
+    const stored = v.effectiveNotifyRules().find((r) => r.groupRef === "/test/groups/a");
     expect(stored).toBeDefined();
     expect(stored).toMatchObject({
       color: "teal",
@@ -248,7 +249,7 @@ describe("SocialApi store ops", () => {
     });
 
     // A second set updates in place (created=false), merging the patch.
-    const again = v.setNotifyRule("managed:a", { color: "rose" });
+    const again = v.setNotifyRule("/test/groups/a", { color: "rose" });
     expect(again.created).toBe(false);
     expect(again.rule.color).toBe("rose");
     expect(again.rule.onMessage).toBe("summary"); // prior field preserved
@@ -256,11 +257,11 @@ describe("SocialApi store ops", () => {
 
   it("removeRule drops a stored rule (group falls to the tail)", async () => {
     const v = makeViewer();
-    v.setNotifyRule("managed:a", {});
-    expect(v.clearNotifyRule("managed:a")).toBe(true);
-    expect(v.clearNotifyRule("managed:a")).toBe(false);
+    v.setNotifyRule("/test/groups/a", {});
+    expect(v.clearNotifyRule("/test/groups/a")).toBe(true);
+    expect(v.clearNotifyRule("/test/groups/a")).toBe(false);
     expect(
-      v.effectiveNotifyRules().some((r) => r.groupRef === "managed:a"),
+      v.effectiveNotifyRules().some((r) => r.groupRef === "/test/groups/a"),
     ).toBe(false);
   });
 

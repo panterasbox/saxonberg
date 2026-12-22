@@ -66,7 +66,6 @@ import {
   RANGE_BANDS,
   type RangeState,
 } from '../../../lib/combat/RangeBand';
-import { SpeciesApi } from '../../../api/species';
 import { CommandApi } from '../../../api/command';
 import { ZoneApi } from '../../../api/zone';
 import { BiomeApi } from '../../../api/biome';
@@ -1467,7 +1466,7 @@ function appendHarmRow(actor: Stuff, victim: Stuff): void {
     killerFor: AccountabilityEvent.partyForOf(actor),
     victimFor: AccountabilityEvent.partyForOf(victim),
     consented: false,
-    sentient: SpeciesApi.isSentient(victim),
+    person: MixinApi.isOrganism(victim) && victim.isPerson(),
   });
 }
 

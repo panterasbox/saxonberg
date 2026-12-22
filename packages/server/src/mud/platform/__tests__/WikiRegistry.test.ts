@@ -30,6 +30,7 @@ import WikiNamespaceZone from '../idea/zone/WikiNamespaceZone';
 import { Idea } from '../../lib/stuff/Idea';
 import { AccessApi } from '../../api/access';
 import { GroupApi } from '../../api/group';
+import { ParcelApi } from '../../api/parcel';
 import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -112,6 +113,8 @@ beforeEach(async () => {
   );
   vi.spyOn(zone, 'lookupField').mockResolvedValue(null); // → the `anyone` floor
   pinAccess({ avatar: true });
+  // No namespace is held by a group unless a test says so.
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -205,6 +208,32 @@ describe('names: id, slug, aliases (2, 3, 63, 64)', () => {
     expect(byOld?.viaAlias).toBe(true);
   });
 
+  it('⭐ a page answers at its path; an old name is a redirect (paths D14)', async () => {
+    const page = await create('oak', { title: 'Oak' });
+    expect(page.getPath()).toBe('/wiki/main/oak');
+    expect((await registry.resolve('/wiki/main/oak'))?.page._id).toBe(page._id);
+    await asActor(() => raw().movePage(page, 'oak-tree'));
+    const old = await registry.resolve('/wiki/main/oak');
+    expect(old?.page._id).toBe(page._id);
+    expect(old?.viaAlias).toBe(true);
+    expect((await registry.resolve('/wiki/main/oak-tree'))?.viaAlias).toBe(false);
+  });
+
+  it('⭐ the CMS listing by path: namespaces at /wiki, pages at /wiki/<ns> (paths D14, G8)', async () => {
+    await create('oak');
+    await create('handbook', { namespace: 'moderators-guild' });
+    const r = raw();
+    expect(await r.listingAt('/wiki')).toEqual({
+      folders: ['/wiki/main', '/wiki/moderators-guild'],
+      pages: [],
+    });
+    expect(await r.listingAt('/wiki/moderators-guild')).toEqual({
+      folders: [],
+      pages: ['/wiki/moderators-guild/handbook'],
+    });
+    expect(await r.listingAt('/wiki/main/oak')).toBeNull();
+  });
+
   it('the set of names only grows — two renames, three names', async () => {
     const page = await create('a');
     await asActor(() => raw().movePage(page, 'b'));
@@ -282,6 +311,33 @@ describe('subject binding (5, 6)', () => {
     expect(
       await registry.articleFor({ kind: 'template', ref: '/stuff/idea/material/oak' }),
     ).toBeNull();
+  });
+});
+
+describe('⭐ the template-subject index — the chip\'s synchronous read (species G14)', () => {
+  const OAK = '/stuff/idea/material/oak';
+
+  it('warms from the store, then follows a rename and a delete with no query', async () => {
+    await create('oak', { subject: { kind: 'template', ref: OAK } });
+    // Cold: it answers nothing and warms.
+    expect(registry.templatePageRef(OAK)).toBeNull();
+    await vi.waitFor(() => expect(registry.templatePageRef(OAK)).toBe('oak'));
+    pinAccess({ avatar: true, editor: true, moderator: true });
+    const page = (await registry.articleFor({ kind: 'template', ref: OAK }))!;
+    await asActor(() => raw().movePage(page, 'quercus'));
+    expect(registry.templatePageRef(OAK)).toBe('quercus');
+    await asActor(() => raw().deletePage(page));
+    expect(registry.templatePageRef(OAK)).toBeNull();
+    await asActor(() => raw().undeletePage(page));
+    expect(registry.templatePageRef(OAK)).toBe('quercus');
+  });
+
+  it('a page outside the default namespace is opened by its handle; a free page is no article', async () => {
+    await create('oak', { namespace: 'guide', subject: { kind: 'template', ref: OAK } });
+    await create('lore-of-oaks');
+    registry.templatePageRef(OAK);
+    await vi.waitFor(() => expect(registry.templatePageRef(OAK)).toBe('guide:oak'));
+    expect(registry.templatePageRef('/stuff/idea/material/pine')).toBeNull();
   });
 });
 
@@ -520,6 +576,32 @@ describe('permissions (19, 20, 21)', () => {
     ).resolves.toBeInstanceOf(WikiPage);
   });
 
+  it('⭐ a namespace a group holds by title names the group to a non-member (paths W10, D14)', async () => {
+    const page = await create('handbook', { namespace: 'moderators-guild' });
+    vi.spyOn(zone, 'lookupField').mockResolvedValue('editors' as unknown as never);
+    const owner = vi
+      .spyOn(ParcelApi, 'ownerOf')
+      .mockResolvedValue({ kind: 'group', path: '/guild/moderators/members' });
+    vi.spyOn(GroupApi, 'nameOf').mockResolvedValue("the Moderators' Guild");
+    pinAccess({ avatar: true, editor: false });
+    expect(await asActor(() => registry.refusalToEdit(page))).toBe(
+      "Only members of the Moderators' Guild may edit moderators-guild:handbook.",
+    );
+    expect(owner).toHaveBeenCalledWith('/wiki/moderators-guild');
+    expect(await asActor(() => registry.refusalToCreate('moderators-guild'))).toBe(
+      "Only members of the Moderators' Guild may write in the 'moderators-guild' namespace.",
+    );
+    // A member edits.
+    pinAccess({ avatar: true, editor: true });
+    expect(await asActor(() => registry.refusalToEdit(page))).toBeNull();
+    // A namespace no group holds keeps the rung's own line.
+    owner.mockResolvedValue(null);
+    pinAccess({ avatar: true, editor: false });
+    expect(await asActor(() => registry.refusalToEdit(page))).toBe(
+      "'moderators-guild:handbook' is protected: only editors may edit it.",
+    );
+  });
+
   it('⭐ narrowing a namespace needs NO code change (21)', async () => {
     // The whole of "a namespace with narrower access is editable only
     // by that group": one FIELD on the namespace zone's seed,
@@ -724,6 +806,16 @@ describe('WikiPage pure helpers', () => {
     });
   });
 
+  it('⭐ parseRef reads a page PATH as its handle (paths D14)', () => {
+    expect(WikiPage.parseRef('/wiki/main/oak', 'main')).toEqual({ namespace: 'main', name: 'oak' });
+    expect(WikiPage.parseRef('/wiki/moderators-guild/handbook', 'main')).toEqual({
+      namespace: 'moderators-guild',
+      name: 'handbook',
+    });
+    // A path that stops at the namespace names no page.
+    expect(WikiPage.parseRef('/wiki/main', 'main')).toEqual({ namespace: 'main', name: '' });
+  });
+
   it('strictest picks the tighter protection either way round', () => {
     expect(WikiPage.strictest('anyone', 'moderators')).toBe('moderators');
     expect(WikiPage.strictest('moderators', 'anyone')).toBe('moderators');
@@ -753,41 +845,6 @@ describe('WikiNamespaceZone', () => {
     const z = makeStuff(() => new WikiNamespaceZone());
     vi.spyOn(z, 'lookupField').mockResolvedValue(null as never);
     expect(await z.effectiveProtection()).toBe('anyone');
-  });
-});
-
-describe('bootstrap', () => {
-  it('mints exactly ONE group — moderators are its owner role', async () => {
-    const minted: string[] = [];
-    const provider = {
-      findByName: vi.fn().mockResolvedValue(null),
-    };
-    vi.spyOn(GroupApi, 'registry').mockResolvedValue({
-      managed: () => provider,
-    } as never);
-    const pm = (await import('../../../backend/PersistenceManager'))
-      .PersistenceManager.get();
-    vi.mocked(pm.save).mockImplementation(async (_c, doc) => {
-      if (typeof doc.name === 'string') minted.push(doc.name);
-      return 'gid';
-    });
-    await raw().onCreate();
-    expect(minted).toEqual(['wiki-editors']);
-  });
-
-  it('is idempotent — an existing group is left alone', async () => {
-    const provider = {
-      findByName: vi.fn().mockResolvedValue({ _id: 'g1', name: 'wiki-editors' }),
-    };
-    vi.spyOn(GroupApi, 'registry').mockResolvedValue({
-      managed: () => provider,
-    } as never);
-    const pm = (await import('../../../backend/PersistenceManager'))
-      .PersistenceManager.get();
-    const saveSpy = vi.mocked(pm.save);
-    saveSpy.mockClear();
-    await raw().onCreate();
-    expect(saveSpy).not.toHaveBeenCalled();
   });
 });
 

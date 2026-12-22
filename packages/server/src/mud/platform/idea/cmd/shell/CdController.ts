@@ -13,8 +13,14 @@
  *
  * The path argument (or `--mql <expr>`) resolves to a navigable
  * container in the chosen tree:
- *   - content tree → an existing Zone template (folder).
+ *   - content tree → a folder either store answers for: a Zone template
+ *     (the template tree), a folder holding documents (the document
+ *     store), or the asker's own home — which has no template row and
+ *     may hold nothing yet (paths D1).
  *   - source tree  → an existing directory inside the sandbox root.
+ *
+ * Bare `cd`, `~` and `~/…` start at the person's home
+ * (`Workspace.getHome()`).
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
@@ -28,6 +34,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { SourceTreeApi, SourceTreeSandboxError } from '../../../../api/source-tree';
 import { ZoneApi } from '../../../../api/zone';
 import { Template } from '../../../../lib/stuff/Template';
+import { DocumentApi } from '../../../../api/document';
 import type { MqlOneResult } from '../../../../api/mql';
 
 interface CdModel extends CommandModel {
@@ -110,18 +117,20 @@ export default class CdController extends CommandController<CdModel> {
     }
 
     if (tree === 'content') {
-      // Validate: target must be a Zone template (folder), or root.
-      if (target !== '/') {
+      // Validate: target must be root, your home, a folder of either
+      // store — a Zone template, or a folder that holds documents.
+      if (target !== '/' && target !== home) {
         const tpl = await Template.findByPath(target);
-        if (!tpl) {
-          return this.fail(context, `no template at ${target}`, 'no-template');
-        }
-        if (!(await ZoneApi.isFolderClass(tpl.class))) {
+        if (tpl && !(await ZoneApi.isFolderClass(tpl.class))) {
           return this.fail(
             context,
             `${target} is a leaf template, not a folder`,
             'not-a-folder',
           );
+        }
+        const parent = target.slice(0, target.lastIndexOf('/')) || '/';
+        if (!tpl && !(await DocumentApi.foldersUnder(parent)).includes(target)) {
+          return this.fail(context, `no folder at ${target}`, 'no-template');
         }
       }
     } else {
@@ -144,7 +153,8 @@ export default class CdController extends CommandController<CdModel> {
       giver.setCwdAuto(tree, target);
     }
 
-    this.tell(context, `\n${target}\n`);
+    const shown = target.endsWith('/') ? target : `${target}/`;
+    this.tell(context, `\nYou are in ${shown}${target === home ? ' (your home)' : ''}.\n`);
     return;
   }
 

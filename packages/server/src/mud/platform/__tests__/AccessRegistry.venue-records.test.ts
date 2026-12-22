@@ -86,7 +86,6 @@ describe("AccessRegistry — the venue-records carve-out", () => {
       kind: "group",
       groupId: "lounge",
     } as never);
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockResolvedValue("lounge" as never);
     vi.spyOn(GroupApi, "isMember").mockResolvedValue(false as never);
     // The bar Business operates the bar location; Dave is its proprietor.
     // The org face (F4): the registry asks the BUSINESS OBJECT.

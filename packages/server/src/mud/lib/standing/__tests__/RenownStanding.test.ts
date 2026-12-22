@@ -59,7 +59,7 @@ describe('RenownStanding', () => {
     await a.save();
     const b = new RenownStanding();
     b.subject = '/p1';
-    b.scope = 'managed:guild';
+    b.scope = '/test/groups/guild';
     b.value = -2;
     await b.save();
 
@@ -67,8 +67,8 @@ describe('RenownStanding', () => {
     const cache = RenownStanding.cached();
     // A row with no three sums (written before they were kept) reads flat.
     expect(cache.get(RenownStanding.key('/p1', COMPACT_WIDE))).toEqual({ value: 5 });
-    expect(cache.get(RenownStanding.key('/p1', 'managed:guild'))).toEqual({ value: -2 });
-    expect(cache.get(RenownStanding.key('/p1', 'managed:none'))).toBeUndefined();
+    expect(cache.get(RenownStanding.key('/p1', '/test/groups/guild'))).toEqual({ value: -2 });
+    expect(cache.get(RenownStanding.key('/p1', '/test/groups/none'))).toBeUndefined();
   });
 
   it('a row with its three sums warms as a point carrying its game-time instant', async () => {

@@ -17,7 +17,7 @@
 
 import type { WebSocket } from 'ws';
 import type { IBackend } from './IBackend';
-import type { AuthProvider, Envelope } from '@saxonberg/types';
+import type { AccountLinkSummary, AuthProvider, Envelope } from '@saxonberg/types';
 import { INTENTIONAL_LEAVE_CLOSE_CODE } from '@saxonberg/types';
 import type {
   LinkResult,
@@ -25,6 +25,8 @@ import type {
   UnlinkResult,
 } from './Application';
 import { Application } from './Application';
+import { PersistenceManager } from './PersistenceManager';
+import type { Db } from 'mongodb';
 import type { InboundClientMessage } from './inbound';
 import { ConnectionApi } from '../mud/api/connection';
 import { Refusal } from '../mud/lib/errors';
@@ -35,7 +37,25 @@ import { AccessTokenApi } from '../mud/api/access-token';
 import { CommandApi } from '../mud/api/command';
 import { Mml } from '../mud/api/mml';
 import type { AccessToken, TokenScope } from '../mud/lib/identity/AccessToken';
+import { AccountLink } from '../mud/lib/identity/AccountLink';
+import type { LinkProvider } from '../mud/lib/identity/LinkProvider';
 import type { ConnectOptions } from './Application';
+import { ImageClient } from './ImageClient';
+
+/**
+ * A stop on its way: whether it was planned (a countdown ran
+ * — the PM's `reboot`, or an armed signal), why, who asked (an identity
+ * path, or `box`), and its zero (epoch ms) — the `stop` row's facts.
+ */
+export interface PlannedStop {
+  planned: boolean;
+  reason: string;
+  by: string;
+  since: number;
+}
+
+/** How long the stop waits for the follower's look in flight to finish its merge. */
+const FOLLOWER_STOP_BOUND_MS = 60_000;
 
 /**
  * Backend - Singleton for I/O operations.
@@ -88,6 +108,59 @@ export class Backend implements IBackend {
    */
   public initialize(application: Application): void {
     this.application = application;
+    // ⭐ Real or placeholder images, decided once (images plan D7) — and the
+    // provider key taken out of the environment before any game code runs.
+    ImageClient.configure(process.env);
+  }
+
+  /**
+   * The process's own stop, as the transport registered it (`Server`): the
+   * save to completion, the sockets, the exit. Null until a server listens
+   * (a script, a test).
+   */
+  private stopHandler: ((stop: PlannedStop) => void) | null = null;
+
+  /** `Server` registers how this process stops. */
+  public onStopRequested(handler: (stop: PlannedStop) => void): void {
+    this.stopHandler = handler;
+  }
+
+  /**
+   * ⭐ **The world has reached zero — stop the process**: the
+   * clock, the flush, the save with sockets still open, the `stop` row, the
+   * page, the sockets, the exit. Called by the reboot's zero (`AppLogic`),
+   * once. With no server registered there is nothing to stop; it says so.
+   *
+   * ⚠ The stop runs at the process boundary — a root of its own — never
+   * inside the caller's frames: the zero arrives from inside `AppLogic`,
+   * and the clock's `WorldClockApi.shutdown` admits only a root caller
+   * (`SystemRoot`). Run in the caller's stack it was refused at every
+   * stop, and the clock came back from its last periodic save (found by
+   * the Docker image's first run).
+   */
+  public requestStop(stop: PlannedStop): void {
+    const handler = this.stopHandler;
+    if (handler === null) {
+      console.warn('Backend: a stop was requested, but no server is registered to stop');
+      return;
+    }
+    // ⭐ The follower stops first: no look starts, and a look in flight
+    // finishes its merge before the save — its `apply` row lands before the
+    // `stop` row, never after. Bounded: a look that hangs never holds the stop.
+    const followerStopped = import('./MasterFollower').then(({ MasterFollower }) => MasterFollower.get().stop());
+    let bound: ReturnType<typeof setTimeout> | null = null;
+    const waited = new Promise<void>((resolve) => {
+      bound = setTimeout(() => {
+        console.error('Backend: the follower\'s look did not finish within a minute; stopping anyway');
+        resolve();
+      }, FOLLOWER_STOP_BOUND_MS);
+    });
+    void Promise.race([followerStopped, waited])
+      .catch((err: unknown) => console.error('Backend: the follower did not stop cleanly; stopping anyway:', err))
+      .then(() => {
+        if (bound !== null) clearTimeout(bound);
+        ExecutionContextApi.runRoot(null, 'system:stop', () => handler(stop), { acting: { system: 'stop' } });
+      });
   }
 
   /**
@@ -410,18 +483,18 @@ export class Backend implements IBackend {
 
   /**
    * Handle a provider *link* — the authenticated link OAuth round-trip
-   * attaches the second provider's profile to the current `User` rather
+   * attaches another outside account to the current `User` rather
    * than minting a session. The `services/`-layer route never calls
    * `Application` across the frame boundary directly; this seam plants
    * the root frame (only `backend/**` may push call frames).
    *
-   * @param provider - which provider is being linked
+   * @param provider - which provider is being linked (a `provider` document's key)
    * @param userId - the currently-authenticated user's id
    * @param profile - the link OAuth's resolved profile
    * @param done - callback delivered the {@link LinkResult}
    */
   public async handleProviderLink(
-    provider: AuthProvider,
+    provider: string,
     userId: string,
     profile: ProviderProfile,
     done: (error: unknown, result?: LinkResult) => void
@@ -444,15 +517,51 @@ export class Backend implements IBackend {
   }
 
   /**
-   * ⭐ Store a streamer's YouTube step-up on their linked Google identity
-   * (broadcast-ready D12). The grant's Google identity must be the one
-   * already linked to this user — a step-up never links a new account.
+   * ⭐ Every outside site a person may link an account from — the
+   * `provider` documents (standing plan D32), read under a root of the
+   * auth spine's own so `services/` never pushes a frame. `PassportConfig`
+   * reads it to register the generic link strategies.
+   */
+  public async linkProviders(): Promise<LinkProvider[]> {
+    return ExecutionContextApi.runRoot(Backend, 'linkProviders', () => ConnectionApi.providers(), {
+      acting: { system: 'auth' },
+    });
+  }
+
+  /**
+   * ⭐ The signed-in account's own outside accounts, one list for the
+   * account page (`/auth/status`, standing plan D33): each link's provider
+   * and handle, nothing else — never another account's.
+   *
+   * ⭐ Never an email (owner, 2026-12-17): Google knows an account by its
+   * address, so a Google link shows its name (`displayName`, else
+   * `givenName`), else nothing — the row then says just *Google*. Any
+   * other handle that is an address is dropped the same way.
+   */
+  public async accountLinksOf(userId: string): Promise<AccountLinkSummary[]> {
+    const shown = (l: AccountLink): string => {
+      const handle = l.provider === 'google' ? l.displayName || l.givenName : l.handle;
+      return handle.includes('@') ? '' : handle;
+    };
+    return ExecutionContextApi.runRoot(
+      Backend,
+      'accountLinksOf',
+      async () => (await AccountLink.forUser(userId)).map((l) => ({ provider: l.provider, handle: shown(l) })),
+      { acting: { system: 'auth' } },
+    );
+  }
+
+  /**
+   * ⭐ Store a streamer's YouTube step-up as their YouTube link
+   * (broadcast-ready D12, standing plan D31). The grant's Google identity
+   * must be the one already linked to this user — a step-up never links a
+   * new sign-in.
    */
   public async handleYoutubeStepUp(
     userId: string,
     googleId: string,
     refreshToken: string,
-  ): Promise<'success' | 'not-linked' | 'no-token'> {
+  ): Promise<'success' | 'not-linked' | 'no-token' | 'no-channel'> {
     if (!this.application) throw new Error('Backend: Application not initialized');
     const app = this.application;
     return ExecutionContextApi.runRoot(Backend, 'youtubeStepUp', () =>
@@ -461,16 +570,16 @@ export class Backend implements IBackend {
   }
 
   /**
-   * Handle a provider *unlink* — clears the FK on the current `User` and
-   * deletes the orphaned profile. No OAuth round-trip; plain
-   * authenticated operation behind the same root-frame discipline.
+   * Handle a provider *unlink* — deletes the current `User`'s link to that
+   * provider (its tokens and profile data with it). No OAuth round-trip;
+   * plain authenticated operation behind the same root-frame discipline.
    *
-   * @param provider - which provider to unlink
+   * @param provider - which provider to unlink (a `provider` document's key)
    * @param userId - the currently-authenticated user's id
    * @param done - callback delivered the {@link UnlinkResult}
    */
   public async handleProviderUnlink(
-    provider: AuthProvider,
+    provider: string,
     userId: string,
     done: (error: unknown, result?: UnlinkResult) => void
   ): Promise<void> {
@@ -494,6 +603,19 @@ export class Backend implements IBackend {
   /**
    * Get count of active WebSocket connections.
    */
+  /**
+   * The database the login sessions are kept in (the `sessions` collection,
+   * so a reboot signs nobody out). The backend owns the connection; the web
+   * server asks for it here rather than reaching the persistence singleton.
+   */
+  public sessionDatabase(): Db {
+    const db = PersistenceManager.get().getDatabase();
+    if (!db) {
+      throw new Error('Backend: the session store needs the database connected first');
+    }
+    return db;
+  }
+
   public getConnectionCount(): number {
     return this.socketsBySocketId.size;
   }

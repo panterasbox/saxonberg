@@ -465,7 +465,7 @@ describe('⭐ R4 — a field survives a restart on its TRACT\'s record (persiste
     );
     spyPersistSaveMany();
     vi.spyOn(PersistApi, 'delete').mockResolvedValue(undefined as never);
-    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'farm' });
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/farm' });
     makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
   });
   afterEach(() => {

@@ -76,7 +76,7 @@ describe('a typed word over a document kind (emote)', () => {
     expect(ra!.failure).toBeNull();
     expect(ra!.inserted).toEqual(['/emotes/grin']);
     expect(rb!.failure?.step).toBe('flat-key');
-    expect(rb!.failure?.error).toMatch(/emote document key 'grin'/);
+    expect(rb!.failure?.error).toMatch(/^b: emote "grin" is already shipped by a — refused\./);
     expect(rowsOfKind('emote')).toHaveLength(1);
     expect(recordOf('b')!.status).toBe('failed');
   });
@@ -101,7 +101,7 @@ describe('a typed word over a document kind (emote)', () => {
     const b = writePack('beta', [], { root: '/beta' });
     writeDocumentFile(b, 'emotes', 'grin', grin);
     await PackApi.install([a]);
-    await expect(PackApi.sync('beta', b, [a, b])).rejects.toThrow(/'grin'.*alpha|alpha.*'grin'/);
+    await expect(PackApi.sync('beta', b, [a, b])).rejects.toThrow(/"grin" is already shipped by alpha/);
     expect(rowsOfKind('emote').map((r) => r.sourcePack)).toEqual(['alpha']);
   });
 
@@ -114,7 +114,7 @@ describe('a typed word over a document kind (emote)', () => {
     const b = writePack('beta', [], { root: '/beta' });
     writeDocumentFile(b, 'emotes', 'grin', grin);
     await expect(PackApi.sync('beta', b)).rejects.toThrow(
-      /beta.*'grin'.*\/alpha\/emotes\/grin.*alpha/,
+      /beta: emote "grin" is already shipped by alpha — refused\. .*\/alpha\/emotes\/grin/,
     );
     expect(rowsOfKind('emote').map((r) => r.sourcePack)).toEqual(['alpha']);
   });
@@ -128,5 +128,30 @@ describe('a typed word over a document kind (emote)', () => {
     writeDocumentFile(b, 'emotes', 'smirk', grin);
     const r = await PackApi.sync('beta', b);
     expect(r.inserted).toEqual(['/emotes/smirk']);
+  });
+});
+
+describe('a word a pack ships is no longer unique — app listings, formations, tropes (paths W4)', () => {
+  it('two packs each listing a `clock` app install both, each at its own path', async () => {
+    const a = writePack('alpha', [], { root: '/platform-x' });
+    writeDocumentFile(a, 'apps', 'clock', { app: '/platform-x/idea/app/clock' });
+    const b = writePack('ice', [], { root: '/trade/ice' });
+    writeDocumentFile(b, 'apps', 'clock', { app: '/trade/ice/idea/app/clock' });
+    const results = await PackApi.install([a, b]);
+    expect(results.map((r) => r.failure)).toEqual([null, null]);
+    expect(rowsOfKind('app-listing').map((r) => r.path).sort()).toEqual([
+      '/platform-x/apps/clock',
+      '/trade/ice/apps/clock',
+    ]);
+  });
+
+  it('two packs each shipping a `wedge` formation install both', async () => {
+    const a = writePack('alpha', [], { root: '/alpha' });
+    writeDocumentFile(a, 'formations', 'wedge', { roles: ['point', 'flank'] });
+    const b = writePack('beta', [], { root: '/beta' });
+    writeDocumentFile(b, 'formations', 'wedge', { roles: ['tip'] });
+    const results = await PackApi.install([a, b]);
+    expect(results.map((r) => r.failure)).toEqual([null, null]);
+    expect(rowsOfKind('formation')).toHaveLength(2);
   });
 });

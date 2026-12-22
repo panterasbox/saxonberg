@@ -357,7 +357,7 @@ export class NPC extends NPCBase {
       const house = StuffApi.findByTemplatePath(housePath);
       if (!house) continue;
       if (!MixinApi.isOrganization(house)) continue;
-      for (const position of house.seatsOf(this)) {
+      for (const position of await house.seatsOf(this)) {
         seats.set(`${housePath}#${position.key}`, { house, housePath, position, covered: false });
       }
       if (house.getProprietor() === self.getIdentityPath()) {
@@ -683,7 +683,7 @@ export class NPC extends NPCBase {
   public async dress(): Promise<boolean> {
     const self = this as unknown as Stuff;
     if (!MixinApi.isThermalRegulation(self) || !MixinApi.isCommandGiver(self) || !MixinApi.isContainer(self)) return false;
-    const pegs = this.seatPegs();
+    const pegs = await this.seatPegs();
     if (!pegs) return false;
     const pegWord = keywordOf(pegs);
     if (!pegWord) return false;
@@ -874,11 +874,11 @@ export class NPC extends NPCBase {
    * premises, or null. ⭐ Pegs are a thing coats hang FROM (thing-rows W4),
    * not a chest they go in: what is on them is what is placed on them.
    */
-  private seatPegs(): (Stuff & Placing) | null {
+  private async seatPegs(): Promise<(Stuff & Placing) | null> {
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
       if (!house || !MixinApi.isOrganization(house)) continue;
-      for (const seat of house.seatsOf(this)) {
+      for (const seat of await house.seatsOf(this)) {
         if (!seat.pegs) continue;
         try {
           const pegs = StuffApi.findByTemplatePath(seat.pegs);

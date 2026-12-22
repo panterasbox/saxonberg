@@ -48,7 +48,8 @@ import { Blessing } from '../Blessing';
 import { MagicEffects, EFFECT_KINDS } from '../Effect';
 import { Template } from '../../stuff/Template';
 import { Character } from '../../character/Character';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Person from '../../../platform/idea/species/Person';
 import Locale from '../../../platform/place/Locale';
 import {
   makeStuff,
@@ -119,10 +120,9 @@ async function installCatalogue(): Promise<void> {
 
 function makeActor(): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/rc-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);

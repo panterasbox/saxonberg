@@ -150,7 +150,8 @@ export type RequirementRefusal =
 export type AppointVerdict =
   | {
       ok: true;
-      employment: Employment;
+      /** The record written — `null` at a seat that names its roll (the group is the record, paths W3c). */
+      employment: Employment | null;
       /** The appointee as an employer's line names them. */
       name: string;
       /** The seat's noun. */
@@ -165,7 +166,7 @@ export type AppointVerdict =
   | AnyActRefusal;
 
 /** What a guild says its reviewer is called (hiring G17). */
-export type ReviewerWords = 'the guild master' | 'the owner';
+export type ReviewerWords = 'the Guild Master' | 'the owner';
 
 export interface Organization {
   /** How the organization is called in prose; `''` when unnamed. */
@@ -199,10 +200,11 @@ export interface Organization {
    * ⭐ The seats `actor` holds HERE — the inverse of {@link holdersOf}:
    * their active record's position, then every position this house's
    * roster names them for (one person may hold two seats of one house,
-   * which one record cannot say), in position order. Empty when they have
-   * no active record here.
+   * which one record cannot say), in position order — and a seat that names
+   * its roll when they are on that group (paths W3c: the group is who holds
+   * it; no record is kept for one). Empty when they hold nothing here.
    */
-  seatsOf(actor: Stuff & Employed): readonly Position[];
+  seatsOf(actor: Stuff & Employed): Promise<readonly Position[]>;
   /**
    * Is anybody who holds `positionKey` here on shift right now — a holder
    * on record, or a roster assignee for the seat? The test a seat's
@@ -275,7 +277,7 @@ export interface Organization {
    * checks — it can load the other row.
    */
   hiringEmployers(): readonly SeatRef[];
-  /** Who reviews applications here, in words (G17): *the guild master* for a guild, else *the owner*. */
+  /** Who reviews applications here, in words (G17): *the Guild Master* for a guild, else *the owner*. */
   reviewerWords(): ReviewerWords;
   /** The organization's own one line about itself (B-D1), or `''`. */
   getDescription(): string;
@@ -771,7 +773,10 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
      * one copy of the rule the house verbs and the money reads both ask.
      */
     public async opensBooksTo(actor: Stuff): Promise<boolean> {
-      return this.employs(actor) || (await this.hasProprietor(actor));
+      if (this.employs(actor) || (await this.hasProprietor(actor))) return true;
+      // ⭐ A member reads the books (D149), and a seat that names its roll
+      // is held by being on the group (paths W3c) — no record says so.
+      return MixinApi.isEmployed(actor) && (await this.seatsOf(actor)).length > 0;
     }
 
     /** May `principal` publish as this organization? Fails closed. */
@@ -826,7 +831,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       // Already holding it is not a refusal about WORTH — say so first,
       // before any criterion, or a returning holder gets told they are
       // short of gigs they already did.
-      if (this.holdersOf(positionKey).includes(who)) {
+      if (await this.holdsSeat(applicant, positionKey)) {
         return { ok: false, kind: 'already-held' };
       }
       if (this.openingsFor(positionKey) <= 0) {
@@ -881,7 +886,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
           guild !== null &&
           MixinApi.isOrganization(guild) &&
           MixinApi.isEmployed(applicant) &&
-          guild.seatsOf(applicant).some((seat) => seat.membership);
+          (await guild.seatsOf(applicant)).some((seat) => seat.membership);
         if (!member) {
           const name =
             guild !== null && MixinApi.isOrganization(guild)
@@ -921,7 +926,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
 
     /** See {@link Organization.reviewerWords}. */
     public reviewerWords(): ReviewerWords {
-      return this.membershipSeat() ? 'the guild master' : 'the owner';
+      return this.membershipSeat() ? 'the Guild Master' : 'the owner';
     }
 
     /** See {@link Organization.apply}. Sealed: the criteria ARE the gate. */
@@ -938,8 +943,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       // about how a seat is filled, that you already hold it.
       const mode = this.hiringModeOf(positionKey);
       if (mode !== null && mode !== 'on-the-spot') {
-        const who = applicant.getIdentityPath() ?? '';
-        if (who !== '' && this.holdersOf(positionKey).includes(who)) return { ok: false, kind: 'already-held' };
+        if (await this.holdsSeat(applicant, positionKey)) return { ok: false, kind: 'already-held' };
         return employmentLogic().throughVerdict(this as unknown as OrganizationStuff, positionKey, mode);
       }
       const verdict = await this.considerApplicant(applicant, positionKey);
@@ -956,17 +960,21 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       );
     }
 
-    /** See {@link Organization.seatsOf}. */
-    public seatsOf(actor: Stuff & Employed): readonly Position[] {
-      const here = this.getOrganizationPath();
-      const record = actor.getEmployment(here);
-      if (!record || EXITED_STATUSES.includes(record.status)) return [];
+    /**
+     * Does `actor` hold `positionKey` here? A seat that names its roll is
+     * held by being on the group (paths W3c — one list); any other by the
+     * chart ({@link holdersOf}).
+     */
+    private async holdsSeat(actor: Stuff, positionKey: string): Promise<boolean> {
       const who = actor.getIdentityPath() ?? '';
-      const keys = new Set<string>([record.positionKey]);
-      for (const a of this.getRosterAssignments()) {
-        if (a.assignee === who) keys.add(a.positionKey);
-      }
-      return this.getPositions().filter((p) => keys.has(p.key));
+      if (who === '') return false;
+      if (this.getPosition(positionKey)?.roll === undefined) return this.holdersOf(positionKey).includes(who);
+      return MixinApi.isEmployed(actor) && (await this.seatsOf(actor)).some((p) => p.key === positionKey);
+    }
+
+    /** See {@link Organization.seatsOf}. */
+    public seatsOf(actor: Stuff & Employed): Promise<readonly Position[]> {
+      return employmentLogic().seatsOf(this as unknown as OrganizationStuff, actor);
     }
 
     /** See {@link Organization.isSeatManned}. */

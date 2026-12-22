@@ -214,7 +214,7 @@ export class Scene {
    *
    * The source level is read from `.meta({ acousticDb })` at `.send()`
    * time (finally making that seam live); the per-recipient threshold
-   * drop uses `Sound.DEFAULT_HEARING_THRESHOLD_DB`. `body` is the
+   * drop asks each hearer (`hearingThresholdDb()` — its kind's hearing). `body` is the
    * same-room full body; `opts.descriptor` is the short noun phrase for
    * the faint directional line delivered to farther rooms. Stamp
    * `.modality('hearing')` so no-hearing sensors are dropped by the
@@ -391,7 +391,12 @@ export class Scene {
           if (explicitTarget) skip.add(explicitTarget);
           for (const arrival of AudienceGather.gather(sourceLoc, sourceDb)) {
             if (skip.has(arrival.sensor as unknown as Stuff)) continue;
-            if (arrival.db < Sound.DEFAULT_HEARING_THRESHOLD_DB) continue;
+            // ⭐ Each hearer's own threshold — its kind's hearing (species
+            // D8): an arrival an elf hears, a human does not.
+            const thresholdDb = MixinApi.isPerception(arrival.sensor)
+              ? arrival.sensor.hearingThresholdDb()
+              : Sound.DEFAULT_HEARING_THRESHOLD_DB;
+            if (arrival.db < thresholdDb) continue;
             // Same-room (direction null) → the full body via buildFrame;
             // a reached farther room → a faint directional line.
             const frame = buildFrame(arrival.sensor);

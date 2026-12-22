@@ -11,6 +11,7 @@
  */
 
 import { AppApi } from '../../api/app';
+import { SecurityApi } from '../../api/security';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
@@ -36,6 +37,7 @@ import { ModerationApi } from "../../api/moderation";
 import { EmploymentApi } from "../../api/employment";
 import { CourtApi } from "../../api/court";
 import { FloorApi } from '../../api/floor';
+import { ContractApi } from '../../api/contract';
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -82,7 +84,7 @@ import type {
   RoutingRule,
 } from "@saxonberg/types";
 import { DEFAULT_ROUTING, SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from "@saxonberg/types";
-import type { ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
+import type { BuildState, ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
 import type { CommandContributions } from "../../api/command";
 import type Interactive from "../../platform/idea/Interactive";
 import { TemplatePathPrefixes } from "../paths";
@@ -92,6 +94,8 @@ import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { StandingApi } from '../../api/standing';
 import { RenownApi } from '../../api/renown';
 import { EquanimityMixin } from '../mind/Equanimity';
+import type { IllustrationSubject } from '../media/Illustration';
+import type { AnyActRefusal } from '../craft/ActPlan';
 
 /** Where the per-player routing table lives on `clientState`. */
 const ROUTING_STATE_KEY = "console.routing";
@@ -299,6 +303,14 @@ export interface ArrivalWatching {
  */
 export default abstract class Avatar extends AvatarBase {
   /**
+   * @hook A player's own portrait is char-gen's, not a commission (images
+   * W2; requirements § Who carries it).
+   */
+  public override illustrationSubject(): IllustrationSubject | AnyActRefusal {
+    return { ok: false, reason: 'portrait-of-a-player' };
+  }
+
+  /**
    * Command provider for Avatar-specific commands (diagnostic/system)
    */
   static commandContributions: CommandContributions = {
@@ -378,10 +390,9 @@ export default abstract class Avatar extends AvatarBase {
       // where they belong — `trace` is not a reading.
       "platform/cmd/system/trace.yaml",
       "platform/cmd/social/gathering/subject.yaml",
-      "platform/cmd/shell/script.yaml",
-      // `do <name>` — the named twin of `script`: run a script you wrote.
-      // (It was `make` under crafting; it never made anything.)
-      "platform/cmd/shell/do.yaml",
+      // ⚠ `script` and `do` LEFT this list for `AuthorMixin` (paths review,
+      // 2026-12-18): running code you wrote — a typed script, or one saved
+      // under your home's `scripts/` — is code execution, the author shell's.
       // The record layer's retrieval verb. It lives on Avatar rather
       // than on a mixin because its subject IS the durable player
       // identity — `recall --scope frames` reads a store keyed on
@@ -649,14 +660,19 @@ export default abstract class Avatar extends AvatarBase {
     {
       name: 'playStanding',
       read: (stuff, viewer) => {
-        const key = standingSubject(stuff, viewer);
-        if (!key) return undefined;
+        if (!standingSubject(stuff, viewer)) return undefined;
+        // ⭐ Play is the ACCOUNT's (standing plan W1), read through the
+        // shared seam as Make is: absent when the account cannot be
+        // resolved, `elsewhere` on any body but its Compact character.
+        const standing = StandingApi.standingForHost(stuff, 'consumer');
+        if (standing.at === 'unresolved') return undefined;
+        if (standing.at === 'compact-character') return { elsewhere: true as const };
         // The wire carries a band NAME, not a serialized value object.
         // `Band`'s one public member is `name`, so `JSON.stringify`
         // would emit `{band: {name}}` — a shape nobody designed and no
         // test asserts as a contract. `practisingCompetence` already
         // puts its band on the wire as a plain string; this matches it.
-        return { band: StandingApi.bandOf(key, 'consumer').name };
+        return { band: standing.standing.band.name };
       },
       durableKey: (stuff) => stuff.getIdentityPath() ?? undefined,
     },
@@ -1172,6 +1188,22 @@ export default abstract class Avatar extends AvatarBase {
     if (arrival) await this.sayArrival(arrival);
     this.markSessionStarted(interactive);
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
+    // ⭐ Logged in during a reboot's countdown: told at once when the world
+    // reboots (the shutdown procedure, point 3) — on THIS
+    // connection, whose arrival it is; the others already heard the marks.
+    const reboot = AppApi.scheduledReboot();
+    if (reboot !== null && reboot.counting && reboot.zero === null) {
+      const { CommandApi } = await import('../../api/command');
+      const told = await CommandApi.wordReason('reboot-in', { left: reboot.left, why: reboot.reason });
+      if (told !== null) {
+        interactive.sendMessage({
+          id: SecurityApi.uuid(),
+          topic: told.topic,
+          body: told.line.toString(),
+          meta: { timestamp: Date.now() },
+        });
+      }
+    }
     // ⭐ The notice at the door (moderation-slate § 12): every act in force
     // on the account says what, which rule, which seat, until when, and how
     // to contest it in the court — at once, and again at the next login.
@@ -1214,6 +1246,18 @@ export default abstract class Avatar extends AvatarBase {
             return [];
           });
     for (const notice of floor) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
+    // ⭐ A claim that lapsed while you were away (standing D23, R-G2), the
+    // court's told-once shape: the escrow went back, no harm done.
+    const lapses =
+      this.isGuest || identity === null
+        ? []
+        : await ContractApi.owedNotices(identity).catch((err: unknown) => {
+            console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
+            return [];
+          });
+    for (const notice of lapses) {
       MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
     // Whatever waited while you were gone (aether-devices D8).
@@ -1337,8 +1381,8 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Mint the once-ever first-arrival deed — and the account's consumer
-   * grant (floor D29), on its Compact character, the first time any of its
+   * Mint the once-ever first-arrival deed — and the account's membership
+   * (Standing Act B.4), on its Compact character, the first time any of its
    * characters arrives, wherever that is.
    */
   private async recordFirstArrival(
@@ -1356,12 +1400,14 @@ export default abstract class Avatar extends AvatarBase {
       where: startingLocation.getIdentityPath() ?? null,
       tags: ["arrival"],
     });
-    // ⭐ The consumer grant (floor D29, G22): one per account, deduped by
-    // the account, so the first character's first arrival writes it and
-    // every later character and every re-entry is a no-op. A body with no
-    // account behind it (a guest) has nothing to be granted.
+    // ⭐ Membership (Standing Act B.4; standing plan D12): the law pays an
+    // account's first arrival once, ever — the first character's first
+    // arrival writes it and every later character and every re-entry is a
+    // no-op. A body with no account behind it (a guest) has nothing to be paid.
     const account = this.getAccountSubjects();
-    if (account?.compact) await StandingApi.grant('consumer', account.compact.subject, account.subject);
+    if (account?.compact) {
+      await StandingApi.fact({ kind: 'first-arrival', subject: account.compact.subject, account: account.subject });
+    }
   }
 
   /**
@@ -1414,6 +1460,13 @@ export default abstract class Avatar extends AvatarBase {
         SESSION_SUBSCRIPTIONS.pressFeed,
         SUBSCRIPTION_SOURCES.pressFeed,
       )) as ReleaseRow[] | null) ?? PressApi.recent().map((b) => PressApi.toRow(b));
+    // ⭐ The running build and any scheduled reboot: the status
+    // bar's version and countdown, the same for everyone.
+    const build = (await this.openSessionSubscription(
+      interactive,
+      SESSION_SUBSCRIPTIONS.build,
+      SUBSCRIPTION_SOURCES.build,
+    )) as BuildState | null;
     const payload: ConnectionEstablishedPayload = {
       userId: interactive.getUserId() ?? "",
       socketId: interactive.getSocketId(),
@@ -1442,6 +1495,7 @@ export default abstract class Avatar extends AvatarBase {
       // press-feed subscription's snapshot; its changes ride
       // `subscription-delta`.
       releaseWindow,
+      ...(build !== null ? { build } : {}),
       ...(frameBackfill.length > 0 ? { frameBackfill } : {}),
       clientState,
       reactionPrefs: {
@@ -1605,6 +1659,15 @@ export default abstract class Avatar extends AvatarBase {
           console.warn(`Avatar.enter: the estate touch failed for ${key}: ${String(err)}`),
         );
       }
+    }
+    // ⭐ Coming online is JOINING every channel you are tuned into (the
+    // owner's 2026-12-16 ruling): the both-way channel introductions, once
+    // per login — a reconnect was already here. Fire-and-forget like the
+    // estate touch: a login never waits on who knows whom.
+    if (!reconnect) {
+      void this.introduceOnChannels().catch((err) =>
+        console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
+      );
     }
   }
 

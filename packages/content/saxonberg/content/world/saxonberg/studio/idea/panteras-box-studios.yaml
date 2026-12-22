@@ -1,9 +1,9 @@
-# ⭐ Pantera's Box Studios (hiring W5; moderation-slate § 25d, § 28;
-# alpha-places D23) — the owner's company, which runs the show and pays the
-# show's moderators. It hires them from the Moderators' Guild: only a member
-# may be appointed show moderator, and the guild's `member` seat names this
-# one back in its `hiredBy` (D8 — a pair counts only when both rows agree;
-# `lint:openings` holds it).
+# ⭐ Pantera's Box Studios (hiring W5; moderation-slate § 25a′ item 5,
+# § 25a″ item 2; alpha-places D23) — the owner's company, which broadcasts
+# the show. It holds NO moderation seats: the stream is moderated by
+# ordinary constables, whose realm-wide reach already covers the office's
+# stream channel and the relayed Twitch and YouTube chat (the show-moderator
+# seats were deleted by the standing build, D42).
 #
 # - It is headed by its owner, Bobalu Smallberries (owner, 2026-12-06,
 #   archive D52): a private company, not a Compact office, so its
@@ -12,15 +12,7 @@
 #   account). Named by the public handle only, never an email.
 # - ⭐ It operates its premises on B Street (saxonberg-city-slate § 8k
 #   item 6): the set and the green room, which it holds by title. So the
-#   green room's crew jar has a house (the jar's tips settle here). A show
-#   moderator still clocks on from anywhere: the seat fulfils nothing, so
-#   its holder need not stand in a room the company operates. The wage is
-#   the seat's rate times the game-hours clocked on, out of the company's
-#   own account.
-# - Funded by the founding appropriation (500z from the treasury, with the
-#   Office of the Prime Minister's release declaring the conflict) — the
-#   show's moderation is paid from a declared appropriation, never the
-#   stream's real money (lens 6).
+#   green room's crew jar has a house (the jar's tips settle here).
 #
 # ⚠ The path keys employment records and the company's bank account — the
 # move from the commons (once *Bobalu Smallberries Productions*) was a
@@ -31,16 +23,6 @@ data:
   appointingAuthority:
     kind: account
     twitch: Bobalu_Smallberries
-  positions:
-    # ⭐ Hired from the guild (D3): three seats, members only. `wageRate`
-    # is minor units (zorkmids) per game-hour on shift — 1z an hour.
-    - key: show-moderator
-      noun: show-moderator
-      wageRate: 1
-      headcount: 3
-      hiring: members
-      requires:
-        member: /guild/moderators
   operatingLocations:
     - /world/saxonberg/studio/place/set
     - /world/saxonberg/studio/place/green-room

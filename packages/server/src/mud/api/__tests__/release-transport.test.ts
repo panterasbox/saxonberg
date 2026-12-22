@@ -46,8 +46,8 @@ class TestAuthor extends Idea {
   static _mixinName = 'TestAuthor';
 }
 
-const PUBLISHER = '/compact/press';
-const FEED = '/compact/press/feed';
+const PUBLISHER = '/compact/executive/organization/press';
+const FEED = '/compact/executive/organization/press/feed';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;

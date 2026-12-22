@@ -26,8 +26,6 @@ import { Quantity } from '../../../lib/quantity';
 import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
 import { MixinApi } from '../../../api/mixin';
-import { EventApi } from '../../../api/event';
-import { Events, type OfficeChangedEvent } from '../../../lib/events';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import { CommandApi } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
@@ -35,7 +33,9 @@ import { StreamApi } from '../../../api/stream';
 import { Mml } from '../../../api/mml';
 import { SubscriptionApi } from '../../../api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
-import { HouseCount } from '../../../lib/vote/HouseCount';
+import { HouseCount, type HouseBallot, type HouseRule } from '../../../lib/vote/HouseCount';
+import { Delegations, type DelegationEvent, type DelegationRecord, type CarriedDelegations } from '../../../lib/governance/Delegations';
+import { law, LawClause } from '../../../lib/governance/LawBinding';
 import {
   BillLedger,
   type BillEvent,
@@ -45,6 +45,7 @@ import {
   type FloorWindows,
   type HouseCertification,
   type SecondedEvent,
+  type StampedMethod,
 } from '../../../lib/governance/BillLedger';
 import {
   ElectionLedger,
@@ -56,6 +57,8 @@ import {
 import type { Body, BodyHouse, BodyRule } from '../../../lib/governance/Body';
 import type Avatar from '../../../lib/character/Avatar';
 import type BodyCatalogue from '../catalogue/BodyCatalogue';
+import type LawCatalogue from '../catalogue/LawCatalogue';
+import type { CountingMethod, Law } from '../../../lib/governance/Law';
 import type {
   BillPosition,
   BillVersionLine,
@@ -68,6 +71,8 @@ import type {
   ElectionRoundView,
   ElectionView,
   FloorAnswer,
+  FloorDelegations,
+  FloorDelegationsCleared,
   FloorDocket,
   FloorMine,
   FloorBody,
@@ -98,6 +103,12 @@ const BODY_CATALOGUE = '/platform/idea/catalogue/BodyCatalogue';
 
 /** The kind an election is filed as. */
 const ELECTION_KIND = 'election';
+
+/** The kind a body's delegations are filed as — one record, `<body>/delegations/1` (standing W10, D40). */
+const DELEGATION_KIND = 'delegation';
+
+/** Where the one reader of law stands (standing plan N2) — a house's `counts:` resolves there (D35). */
+const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
 
 /**
  * ⚠ The one place the kernel names the law pack's kind (D8, C6): a draft is
@@ -164,9 +175,32 @@ interface FloorState {
    */
   rolls: Map<string, readonly RollMember[]>;
   /** D102: each open vote's positions as read since the last walk or write — a write forgets them. */
-  positions: Map<number, Promise<VotePosition[]>>;
+  positions: Map<string, Promise<VotePosition[]>>;
   /** Each holder-roll house's roll as the vote substrate reads it (D125, D126) — bound at the body's read. */
   refs: Map<string, RollRef>;
+  /** ⭐ Each house's counting method as its law reads now (standing W10, D35) — bound at the body's read. */
+  methods: Map<string, StampedMethod>;
+  /** The body's delegations as read since the last write (D40) — a write forgets them. */
+  delegations: Promise<Delegations> | null;
+}
+
+/**
+ * ⭐ What a bill's count reads beside its ballots (standing W10, D37–D40):
+ * each house's method as stamped at its second (null for a bill seconded
+ * before — by standing alone, no delegation), who stands recused from
+ * which houses, and the body's delegations.
+ */
+interface BillCounting {
+  methods: Record<string, StampedMethod> | null;
+  recused: ReadonlyMap<string, readonly string[]>;
+  delegations: Delegations;
+}
+
+/** One house's count with what delegation did to it. */
+interface HouseTally {
+  count: HouseCount;
+  carried: CarriedDelegations[];
+  uncounted: number;
 }
 
 /** The acting body, when it is a player's body with an account. */
@@ -174,8 +208,8 @@ interface Member {
   body: Avatar;
   /** Its identity path — whose standing weighs, whose name a line prints. */
   subject: string;
-  /** Its home's key (`/home/<key>`). */
-  homeKey: string;
+  /** Its home (`/home/<key>`), off its identity; empty for none. */
+  home: string;
   /** Is it its account's Compact character? */
   compact: boolean;
   /** The account's characters (player ids). */
@@ -196,8 +230,9 @@ interface Member {
  * ⭐ Stateless but for one write chain and one wake (D2, D11): every write
  * that reads a bill and files it again runs in one turn, the bill re-read
  * inside it, so two acts on one bill never file over each other — and a
- * new bill's number is the highest filed plus one, read inside the same
- * turn (after a wipe it starts again at 1).
+ * new bill's number is the kept transport's (paths D3: the highest filed
+ * plus one, taken inside the folder's own turn — after a wipe it starts
+ * again at 1).
  *
  * ⭐⭐ Reconcile on read (D11): every call first appends what the game clock
  * has made due — crossings, certifications, enactment by silence, the
@@ -252,7 +287,7 @@ export class FloorLogic extends ApiLogic {
           author: await this.nameOf(state.onFloor.version.author),
           filed: this.dateWords(state.onFloor.version.filedAtS, false),
           seconder: await this.nameOf(state.onFloor.second.by),
-          houses: await this.housesOf(body, state.onFloor.second.vote, ledger, windows),
+          houses: await this.housesOf(body, state.onFloor.second, ledger, windows, null),
           pmUntil: null as string | null,
         };
         if (state.stage === 'passed' && state.passedAtS !== null) {
@@ -313,13 +348,16 @@ export class FloorLogic extends ApiLogic {
         versions = { current: { version: current.version, filed: this.dateWords(current.filedAtS, false) }, earlier };
       }
     }
-    const houses = state.onFloor !== null ? await this.housesOf(body, state.onFloor.second.vote, ledger, windows) : null;
+    const houses = state.onFloor !== null ? await this.housesOf(body, state.onFloor.second, ledger, windows, bill) : null;
     const supporting: BillPosition[] = [];
     const opposing: BillPosition[] = [];
     if (state.onFloor !== null) {
       const vote = state.onFloor.second.vote;
       const rule = this.rule(body);
-      const counts = await Promise.all(body.getHouses().map(async (h) => ({ h, count: await this.countOf(body, vote, h, rule) })));
+      const counting = await this.countingOf(body, ledger, state.onFloor.second);
+      const counts = await Promise.all(
+        body.getHouses().map(async (h) => ({ h, count: await this.countOf(body, vote, h, rule, counting) })),
+      );
       for (const p of await this.positionsFor(body, vote)) {
         const weights: BillPosition['weights'] = [];
         for (const { h, count } of counts) {
@@ -554,7 +592,7 @@ export class FloorLogic extends ApiLogic {
     // one anywhere — and one outside your home is not yours to file.
     const path = word.startsWith('/') ? word.replace(/\/+$/, '') : this.draftPath(member, word);
     const name = path.split('/').pop() ?? word;
-    if (!path.startsWith(`/home/${member.homeKey}/`)) return this.no('floor-draft-not-yours', {});
+    if (member.home === '' || !path.startsWith(`${member.home}/`)) return this.no('floor-draft-not-yours', {});
     const doc = await DocumentApi.read(path);
     if (doc === null) return this.no('floor-no-draft', { name });
     if (doc.getKind() !== LAW_KIND) return this.no('floor-not-a-draft', { name });
@@ -588,9 +626,9 @@ export class FloorLogic extends ApiLogic {
     if (!target.ok) return target;
     const amendsPath = marker === null ? null : target.path;
     return this.inTurn(body, async () => {
-      const n = (await this.highestNumber(body)) + 1;
-      const record: BillRecord = {
-        n,
+      // ⭐ paths W2 (D3): the number is the kept transport's — the one
+      // sequencer takes it under `<body>/bills` as the bill is filed.
+      const draft: Omit<BillRecord, 'n'> = {
         title,
         target: target.path,
         ...(amendsPath !== null ? { amends: amendsPath } : {}),
@@ -600,7 +638,10 @@ export class FloorLogic extends ApiLogic {
         events: [],
         wipedWithAccounts: true,
       };
-      await this.refile(body, record);
+      const filed = await DocumentApi.fileKept(BILL_KIND, body.getPath(), draft as unknown as Record<string, unknown>, { n: 'next' });
+      this.written(body);
+      const n = filed.n ?? 0;
+      const record: BillRecord = { ...draft, n };
       // ⭐ D24: its discussion — the ordered forum lit, under the law it
       // amends (or the floor), dying with the bill at the nightly reset.
       await SubjectApi.makeFor(await this.subjectPathOf(body, record), {
@@ -673,13 +714,16 @@ export class FloorLogic extends ApiLogic {
       const vote = await VoteApi.askOwned({
         question: `Bill ${bill.n}, version ${version}: ${bill.title}`,
         answers: ['support', 'oppose'],
-        about: `floor:${body.getPath()}:bill:${bill.n}:${version}`,
+        // ⭐ paths G4: a bill's vote is kept under the bill, one per version.
+        where: { under: body.billPath(bill.n), as: { folder: 'votes', n: version } },
         secrecy: 'public',
         counting: 'standing',
         electorate: body.electorate(),
         wipedWithAccounts: true,
       });
-      const event: SecondedEvent = { kind: 'seconded', version, by: member.subject, atS: this.nowS(), vote };
+      // ⭐ D37: the bill keeps the methods it opened under — each house's, as its law reads now.
+      const methods = Object.fromEntries(this.floorOf(body).methods);
+      const event: SecondedEvent = { kind: 'seconded', version, by: member.subject, atS: this.nowS(), vote, methods };
       // ⭐ N3, D7: the old version leaves the floor when the new one is
       // seconded — its vote ends, and no position carries.
       if (state.onFloor !== null) await VoteApi.closeOwned(state.onFloor.second.vote);
@@ -707,11 +751,18 @@ export class FloorLogic extends ApiLogic {
     if (outside !== null) return outside;
     const answer = side === 'support' ? 1 : 2;
     const held = (await VoteApi.positionsOf(onFloor.vote)).find((p) => p.subject === member.subject);
-    if (held?.answer === answer) {
+    // ⭐ D38, the Votes Act 4.3: holding a position again ends the recusal
+    // — a position is held in every house at once, so in every house it
+    // names; the same answer again included.
+    const recused = await this.isRecused(body, onFloor.n, member.subject);
+    if (held?.answer === answer && !recused) {
       return this.no(side === 'support' ? 'floor-already-support' : 'floor-already-oppose', { n: onFloor.n });
     }
-    const refused = await VoteApi.cast(onFloor.vote, answer);
-    if (refused !== null) return this.no(refused.reason, refused.facts);
+    if (held?.answer !== answer) {
+      const refused = await VoteApi.cast(onFloor.vote, answer);
+      if (refused !== null) return this.no(refused.reason, refused.facts);
+    }
+    if (recused) await this.endRecusal(body, onFloor.n, member.subject);
     this.written(body);
     this.arm(body, await this.nextDeadline(body));
     return this.yes(side === 'support' ? 'floor-supported' : 'floor-opposed', { n: onFloor.n });
@@ -732,7 +783,10 @@ export class FloorLogic extends ApiLogic {
     if (onFloor.kind === 'refused') return onFloor.answer;
     const refused = await this.admission(body, member, null);
     if (refused !== null) return refused;
-    if (!(await VoteApi.drop(onFloor.vote))) return this.no('floor-no-position', { n: onFloor.n });
+    // ⭐ The Votes Act 4.3: only holding a position again in a house ends a
+    // recusal there — dropping one holds none, so a recusal stands (W10-5).
+    const dropped = await VoteApi.drop(onFloor.vote);
+    if (!dropped) return this.no('floor-no-position', { n: onFloor.n });
     this.written(body);
     this.arm(body, await this.nextDeadline(body));
     return this.yes('floor-dropped', { n: onFloor.n });
@@ -820,6 +874,10 @@ export class FloorLogic extends ApiLogic {
       const now = this.nowS();
       const awaits = this.awaitsPrimeMinister(bill, state, executive.name, this.windows(body), now);
       if (!awaits.ok) return awaits;
+      // ⭐ D40 (delegation-slate): a delegation that yields a position on the bill is a position taken.
+      if (state.onFloor !== null && (await this.followsOn(body, ledger, state.onFloor.second, member.subject))) {
+        return this.no('floor-veto-position', { n: bill.n });
+      }
       // N2: a veto with every house already certified is overridden at
       // once — the ledger appends that with the veto's own time.
       await this.append(body, bill, [{ kind: 'vetoed', version: awaits.version, atS: now, by: member.subject, reason: why }]);
@@ -827,6 +885,171 @@ export class FloorLogic extends ApiLogic {
       this.arm(body, await this.nextDeadline(body));
       return this.yes('floor-vetoed', { n: bill.n, houseCount: GrammarApi.inWords(body.getHouses().length) });
     });
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.recuse} (standing W10, D38; the Votes Act 4.3):
+   * a `recused` event on the bill's ledger — the member's ballot counts in
+   * neither test and toward no quorum in those houses (all of the body's
+   * when none is named), and is listed with their measured stake. No ballot
+   * is written, so a recused Prime Minister keeps the veto. Voluntary: the
+   * 20 % threshold binds from ratification.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async recuse(which: string, houseWords: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const body = await this.body(inBody);
+    if (body.gatesDrafting()) {
+      const refused = await this.admission(body, member, null);
+      if (refused !== null) return refused;
+    }
+    const named = this.housesNamed(body, houseWords);
+    if (!named.ok) return named;
+    for (const h of named.houses) {
+      const refused = await this.admission(body, member, h);
+      if (refused !== null) return refused;
+    }
+    await this.reconcile(body);
+    return this.inTurn(body, async () => {
+      const bill = await this.billTyped(body, which);
+      if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
+      const ledger = this.ledgerOf(body, bill);
+      const state = ledger.stateAt(this.nowS(), this.windows(body));
+      if (state.onFloor === null || !this.isOnFloor(state)) return this.no('floor-not-on-floor', { n: bill.n });
+      const already = ledger.recusals().get(member.subject) ?? [];
+      const keys = named.houses.map((h) => h.key);
+      const houses = body.getHouses().filter((h) => already.includes(h.key) || keys.includes(h.key)).map((h) => h.key);
+      await this.append(body, bill, [{ kind: 'recused', by: member.subject, houses, atS: this.nowS() }]);
+      this.arm(body, await this.nextDeadline(body));
+      const stake = (await this.stakesOn(body, bill, [member.subject]))?.[member.subject];
+      // The houses the member still holds a position in (the transcript's second line).
+      const held = (await this.positionsFor(body, state.onFloor.second.vote)).some((p) => p.subject === member.subject);
+      const kept = held ? body.getHouses().filter((h) => !houses.includes(h.key)) : [];
+      return this.yes('floor-recused', {
+        n: bill.n,
+        houses: this.housesWords(named.houses),
+        ...(stake !== undefined ? { stake: Math.round(stake * 100) } : {}),
+        ...(kept.length > 0 ? { kept: this.housesWords(kept) } : {}),
+      });
+    });
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.delegate} (standing W10, D40; the Votes Act art.
+   * 5): from now on, in each house named (all of the body's when none is),
+   * on every bill where the member holds no position, their ballot follows
+   * the delegate's — a member of that house, named as a line names them.
+   * Filed in the body's books inside its floor turn; public (5.4).
+   */
+  @CallSecurity(FloorApiCallers)
+  public async delegate(who: string, houseWords: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    // No one named (`bill delegate` alone): the line did not fit the view's shape.
+    if (String(who ?? '').trim() === '') return this.no(SHAPE_FALL_THROUGH, {});
+    const member = this.member();
+    const body = await this.body(inBody);
+    if (body.gatesDrafting()) {
+      const refused = await this.admission(body, member, null);
+      if (refused !== null) return refused;
+    }
+    const named = this.housesNamed(body, houseWords);
+    if (!named.ok) return named;
+    for (const h of named.houses) {
+      const refused = await this.admission(body, member, h);
+      if (refused !== null) return refused;
+    }
+    if (member.accountKey === null) return this.no('floor-not-compact', {});
+    await this.reconcile(body);
+    // The delegate: a member of a house named, by name — never the member's own account.
+    const candidates = new Map<string, RollMember>();
+    for (const h of named.houses) {
+      for (const m of await this.rollFor(body, h)) if (m.accountKey !== member.accountKey) candidates.set(m.accountKey, m);
+    }
+    const entries = await Promise.all(
+      [...candidates.values()].map(async (m) => {
+        const name = await this.nameOf(m.subject);
+        return { value: m, keywords: [name], title: name };
+      }),
+    );
+    const found = GrammarApi.nameAmong(String(who ?? '').trim(), entries);
+    if (found.kind !== 'one') return this.no('floor-no-such-delegate', { name: String(who ?? '').trim(), houses: this.housesWords(named.houses) });
+    const to = found.one;
+    const accountKey = member.accountKey;
+    return this.inTurn(body, async () => {
+      const record = (await this.delegationRecord(body)) ?? { n: 1, events: [], wipedWithAccounts: true as const };
+      const atS = this.nowS();
+      const events: DelegationEvent[] = named.houses.map((h): DelegationEvent => ({ kind: 'delegated', from: accountKey, to: to.accountKey, house: h.key, atS }));
+      // paths W2 (D3): the body's one delegation ledger, kept at `<body>/delegations/1`.
+      await DocumentApi.fileKept(DELEGATION_KIND, body.getPath(), { ...record, events: [...record.events, ...events] } as unknown as Record<string, unknown>, {
+        n: 1,
+      });
+      this.written(body);
+      this.arm(body, await this.nextDeadline(body));
+      return this.yes('floor-delegated', { houses: this.housesWords(named.houses), name: await this.nameOf(to.subject) });
+    });
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.undelegate} (owner, 2026-12-17; the Votes Act
+   * art. 5): end the member's delegation in each house named — every house
+   * they follow someone in, when none is — a `cleared` event per house, in
+   * the body's turn. The houses cleared, in the body's order; none when
+   * they followed nobody there.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async undelegate(houseWords: readonly string[], inBody?: string): Promise<FloorDelegationsCleared> {
+    const member = this.member();
+    const body = await this.body(inBody);
+    const named = this.housesNamed(body, houseWords);
+    if (!named.ok) return named;
+    if (member.accountKey === null) return this.no('floor-not-compact', {});
+    const accountKey = member.accountKey;
+    return this.inTurn(body, async (): Promise<FloorDelegationsCleared> => {
+      const delegations = await this.delegationsOf(body);
+      const houses = named.houses.filter((h) => delegations.of(accountKey, h.key) !== null);
+      if (houses.length === 0) return { ok: true, houses: [] };
+      const record = (await this.delegationRecord(body)) ?? { n: 1, events: [], wipedWithAccounts: true as const };
+      const atS = this.nowS();
+      const events: DelegationEvent[] = houses.map((h): DelegationEvent => ({ kind: 'cleared', from: accountKey, house: h.key, atS }));
+      // paths W2 (D3): the body's one delegation ledger, kept at `<body>/delegations/1`.
+      await DocumentApi.fileKept(DELEGATION_KIND, body.getPath(), { ...record, events: [...record.events, ...events] } as unknown as Record<string, unknown>, {
+        n: 1,
+      });
+      this.written(body);
+      this.arm(body, await this.nextDeadline(body));
+      return { ok: true, houses: houses.map((h) => h.name) };
+    });
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.delegations} (owner, 2026-12-17): whom the member
+   * follows, grouped by delegate with the houses, and who follows them,
+   * grouped by house — named through the body's rolls (a member on no
+   * house's roll carries nothing and is not named). Public (5.4).
+   */
+  @CallSecurity(FloorApiCallers)
+  public async delegations(inBody?: string): Promise<FloorDelegations | Refusal> {
+    const member = this.member();
+    const body = await this.body(inBody);
+    if (member.accountKey === null) return new Refusal('floor-not-compact', {});
+    await this.reconcile(body);
+    const subjects = new Map<string, string>();
+    for (const h of body.getHouses()) for (const m of await this.rollFor(body, h)) subjects.set(m.accountKey, m.subject);
+    const delegations = await this.delegationsOf(body);
+    const follow = new Map<string, House[]>();
+    const following: FloorDelegations['following'] = [];
+    for (const h of body.getHouses()) {
+      const mine = delegations.of(member.accountKey, h.key);
+      const to = mine !== null ? subjects.get(mine.to) : undefined;
+      if (to !== undefined) follow.set(to, [...(follow.get(to) ?? []), h]);
+      const names: string[] = [];
+      for (const r of delegations.rows(h.key)) {
+        const from = r.to === member.accountKey ? subjects.get(r.from) : undefined;
+        if (from !== undefined) names.push(await this.nameOf(from));
+      }
+      if (names.length > 0) following.push({ house: h.name, names });
+    }
+    const followed = await Promise.all([...follow].map(async ([to, houses]) => ({ name: await this.nameOf(to), houses: this.housesWords(houses) })));
+    return { follow: followed, following };
   }
 
   /** See {@link FloorApi.certify}. */
@@ -848,7 +1071,8 @@ export class FloorLogic extends ApiLogic {
       const cert = ledger.houseAt(house.key, windows.certifyWindowS);
       if (cert.kind === 'certified') return this.no('floor-already-certified', {});
       if (cert.kind === 'counting') return this.no('floor-count-not-carried', facts);
-      const count = await this.countOf(body, state.onFloor.second.vote, house, this.rule(body));
+      const counting = await this.countingOf(body, ledger, state.onFloor.second);
+      const count = await this.countOf(body, state.onFloor.second.vote, house, this.rule(body), counting);
       if (!count.carries()) return this.no('floor-count-not-carried', facts);
       const now = this.nowS();
       const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
@@ -1042,7 +1266,11 @@ export class FloorLogic extends ApiLogic {
         vote = await VoteApi.askOwned({
           question: `Close nominations for ${seatName}`,
           answers: ['close', 'keep'],
-          about: `floor:${body.getPath()}:election:${house.key}:${record.n}:closing:${record.events.filter((e) => e.kind === 'closing-opened').length + 1}`,
+          // ⭐ paths G4 (D26): under the election — `closing`, then `closing-<k>` for a later round.
+          where: {
+            under: body.electionPath(house.key, record.n),
+            as: { leaf: this.voteLeaf('closing', record.events.filter((e) => e.kind === 'closing-opened').length + 1) },
+          },
           secrecy: 'public',
           counting: 'standing',
           electorate: body.electorate(),
@@ -1203,7 +1431,8 @@ export class FloorLogic extends ApiLogic {
     const vote = await VoteApi.askOwned({
       question: await this.seatNameOf(house),
       answers: [...candidates],
-      about: `floor:${body.getPath()}:election:${house.key}:${record.n}:vote:${k}`,
+      // ⭐ paths G4 (D26): the election's vote under it — `vote`, then `vote-<k>` for a runoff or a reopening.
+      where: { under: body.electionPath(house.key, record.n), as: { leaf: this.voteLeaf('vote', k) } },
       secrecy: 'secret-changeable',
       method: 'ranked',
       counting: 'standing',
@@ -1215,12 +1444,17 @@ export class FloorLogic extends ApiLogic {
     await this.appendElection(body, record, [{ kind, vote, atS, closesAtS, candidates: [...candidates] }]);
   }
 
+  /** An election's `k`-th vote of one sort, as kept under it: `vote`, `vote-2`, … (paths D26). */
+  private voteLeaf(sort: 'vote' | 'closing', k: number): string {
+    return k <= 1 ? sort : `${sort}-${k}`;
+  }
+
   /**
    * Count a vote whose window has ended (G5 — `VoteApi` weighs it at its
    * close and keeps only its rounds): the winner seated, a tie run off
    * among the tied, nobody voting reopens nominations.
    */
-  private async countVote(body: Body, house: House, record: ElectionRecord, vote: number, atS: number): Promise<void> {
+  private async countVote(body: Body, house: House, record: ElectionRecord, vote: string, atS: number): Promise<void> {
     const result = await VoteApi.rankedResult(vote);
     if (result === null) throw new Error(`FloorLogic: vote ${vote} is still open past its close`);
     const opening = new ElectionLedger(record).opening(vote);
@@ -1235,18 +1469,12 @@ export class FloorLogic extends ApiLogic {
     const counted: ElectionEvent = { kind: 'counted', vote, atS, winner, tied };
     if (winner !== null) {
       const playerId = winner.split('/').filter(Boolean).pop() ?? '';
-      const seat = house.seat;
-      if (seat.kind === 'kept') {
-        // ⭐ D129, D156: a seat the body keeps is held by this record — no
-        // Compact check — and its seating is announced on the world-wide
-        // office bus, as an office's is.
-        await this.appendElection(body, record, [counted, { kind: 'seated', subject: winner, atS, vote }]);
-        await this.announceSeating(body, house, playerId);
-        return;
-      }
-      const seated = await CompactApi.seatElected(seat.office, playerId, body.getPath(), house.name, seat.title);
-      // A winner who is no longer their account's Compact character cannot
-      // be seated (as no seating can): nominations open again.
+      // ⭐ Every seat is the body's own, held by this record (paths D9); the
+      // Compact asks its one question of the winner — under /compact, are
+      // they their account's Compact character? — and announces the seating
+      // on the world-wide office bus, its one emitter (D156, P17). A winner
+      // it refuses cannot be seated: nominations open again.
+      const seated = await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, await this.seatNameOf(house));
       const next: ElectionEvent = seated.ok
         ? { kind: 'seated', subject: winner, atS, vote }
         : { kind: 'reopened', atS, why: 'winner-ineligible', subject: winner };
@@ -1262,31 +1490,6 @@ export class FloorLogic extends ApiLogic {
       counted,
       { kind: 'reopened', atS, why: opening.kind === 'runoff-opened' ? 'empty-runoff' : 'empty-vote' },
     ]);
-  }
-
-  /**
-   * ⭐ D156 (G-B6, *"office appointments of any kind should be global
-   * events"*): a seat the body keeps, filled by its election — the existing
-   * office-changed event, worded by the elected-seating row with the house's
-   * name and the seat's title (*The Moderators' Guild elected Wren as its
-   * Guild Master.*), keyed `<body path>:<house key>`. Its second emitter
-   * beside `CompactLogic` (offices); no listener is added.
-   */
-  private async announceSeating(body: Body, house: House, playerId: string): Promise<void> {
-    const worded = await CommandApi.wordReason('office-ticker-elected', {
-      body: house.name,
-      name: await this.nameOf(`${TemplatePathPrefixes.avatar}${playerId}`),
-      office: await this.seatNameOf(house),
-      seat: house.seat.title,
-    });
-    if (worded === null) throw new Error("FloorLogic: the row 'office-ticker-elected' did not word");
-    const event: OfficeChangedEvent = {
-      officeKey: `${body.getPath()}:${house.key}`,
-      holderPlayerId: playerId,
-      line: Mml.stripTags(worded.line.toString()),
-      at: WorldClockApi.getNow().rawValue(),
-    };
-    EventApi.emit(Events.OfficeChanged, event);
   }
 
   /** One house's election as `election` shows it. */
@@ -1392,16 +1595,11 @@ export class FloorLogic extends ApiLogic {
 
   /**
    * ⭐ Who holds the house's seat now, by identity path — null while it is
-   * vacant (D129). An office seat is its office's holder (`office_holders`);
-   * a seat the body keeps is the subject of the latest seating among the
-   * house's elections, vacant when there is none.
+   * vacant (D129). Every seat is the body's own (paths D9): the subject of
+   * the latest seating among the house's elections, vacant when there is
+   * none — a Speaker's office answers its holder from here.
    */
   private async holderOfSeat(body: Body, house: House): Promise<string | null> {
-    const seat = house.seat;
-    if (seat.kind === 'office') {
-      const holder = await CompactApi.officeHolderOf(seat.office);
-      return holder.kind === 'seated' ? `${TemplatePathPrefixes.avatar}${holder.holderPlayerId}` : null;
-    }
     return this.keptSeatHolder(body, house);
   }
 
@@ -1421,10 +1619,8 @@ export class FloorLogic extends ApiLogic {
     return latest?.subject ?? null;
   }
 
-  /** Does `who` hold the house's seat — an office by the law's own rule (its vacancy walk), a kept seat by identity? */
+  /** Does `who` hold the house's seat — by identity (an elected seat carries no vacancy duties)? */
   private async holdsSeatOf(body: Body, house: House, who: Stuff): Promise<boolean> {
-    const seat = house.seat;
-    if (seat.kind === 'office') return CompactApi.holdsOffice(who, seat.office);
     const id = who.getIdentityPath();
     return id !== null && id === (await this.keptSeatHolder(body, house));
   }
@@ -1453,10 +1649,14 @@ export class FloorLogic extends ApiLogic {
   private async openOrNewElection(body: Body, house: House): Promise<ElectionRecord> {
     const open = await this.openElection(body, house);
     if (open !== null) return open;
-    const n = (await this.electionsFiled(body, house)).reduce((top, r) => Math.max(top, r.n), 0) + 1;
-    const record: ElectionRecord = { house: house.key, n, events: [], wipedWithAccounts: true };
-    await this.fileElection(body, record);
-    return record;
+    // ⭐ paths W2 (D3): numbered per house by the kept transport's sequencer.
+    const draft: Omit<ElectionRecord, 'n'> = { house: house.key, events: [], wipedWithAccounts: true };
+    const filed = await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), draft as unknown as Record<string, unknown>, {
+      n: 'next',
+      house: body.houseOf(house.key).key,
+    });
+    this.written(body);
+    return { ...draft, n: filed.n ?? 0 };
   }
 
   private async electionNumbered(body: Body, house: House, n: number): Promise<ElectionRecord> {
@@ -1473,7 +1673,8 @@ export class FloorLogic extends ApiLogic {
 
   /** File an election in the body's books (`<body>/elections/<house>/<n>`, D132). */
   private async fileElection(body: Body, record: ElectionRecord): Promise<void> {
-    await DocumentApi.fileInBody(body.getPath(), ELECTION_KIND, record as unknown as Record<string, unknown>, {
+    // paths W2: filed again at its number through the kept transport (D3).
+    await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), record as unknown as Record<string, unknown>, {
       n: record.n,
       house: body.houseOf(record.house).key,
     });
@@ -1596,7 +1797,8 @@ export class FloorLogic extends ApiLogic {
     const ledger = this.ledgerOf(body, bill);
     const state = ledger.stateAt(now, windows);
     if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) return null;
-    const counts = state.onFloor !== null ? await this.countsOf(body, state.onFloor.second.vote) : null;
+    const counts =
+      state.onFloor !== null ? await this.countsOf(body, state.onFloor.second.vote, await this.countingOf(body, ledger, state.onFloor.second)) : null;
     const due = ledger.due(now, windows, counts, this.notBefore(body, bill.events));
     if (due.events.length > 0) await this.append(body, bill, due.events);
     return due.nextS;
@@ -1614,7 +1816,8 @@ export class FloorLogic extends ApiLogic {
       const ledger = this.ledgerOf(body, bill);
       const state = ledger.stateAt(now, windows);
       if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) continue;
-      const counts = state.onFloor !== null ? await this.countsOf(body, state.onFloor.second.vote) : null;
+      const counts =
+        state.onFloor !== null ? await this.countsOf(body, state.onFloor.second.vote, await this.countingOf(body, ledger, state.onFloor.second)) : null;
       soonest(ledger.due(now, windows, counts, this.notBefore(body, bill.events)).nextS);
     }
     for (const house of body.getHouses()) {
@@ -1678,7 +1881,12 @@ export class FloorLogic extends ApiLogic {
    * when the body was read ({@link bindTitle}) — absent is a defect.
    */
   private rollRef(body: Body, house: House): RollRef {
-    if (house.roll.kind === 'stock') return { source: { kind: 'stock', stock: house.roll.stock }, weighs: house.weighs };
+    if (house.roll.kind === 'stock') {
+      // ⭐ D35: how a member weighs follows from the method the house cites — by head, one each.
+      const method = this.floorOf(body).methods.get(house.key);
+      if (method === undefined) throw new Error(`FloorLogic: ${body.getPath()}'s ${house.key} method was never bound from its law`);
+      return { source: { kind: 'stock', stock: house.roll.stock }, weighs: method.kind === 'heads' ? 'heads' : 'standing' };
+    }
     const ref = this.floorOf(body).refs.get(house.key);
     if (ref === undefined) throw new Error(`FloorLogic: ${body.getPath()}'s ${house.key} roll was never bound to its holder`);
     return ref;
@@ -1689,13 +1897,85 @@ export class FloorLogic extends ApiLogic {
    * house's roll as this walk read them, counted at this moment — the
    * count `VoteApi.houseCount` makes, with nothing read twice.
    */
-  private async countOf(body: Body, vote: number, house: House, rule: HouseRuleShares): Promise<HouseCount> {
+  private async countOf(body: Body, vote: string, house: House, rule: HouseRuleShares, counting?: BillCounting): Promise<HouseCount> {
+    return (await this.tally(body, vote, house, rule, counting)).count;
+  }
+
+  /**
+   * ⭐⭐ One house's count of a bill's vote by its method (standing W10,
+   * D36–D40): a recused member's ballot left out (4.3); on a stamped bill,
+   * each silent member's ballot following their delegate's, the cap scaling
+   * a delegate's carried standing evenly (art. 5); the double majority's
+   * head test (4.1). Without `counting` (a closing count, an election) the
+   * plain count by standing — an election never follows a delegation (5.4).
+   */
+  private async tally(body: Body, vote: string, house: House, rule: HouseRuleShares, counting?: BillCounting): Promise<HouseTally> {
     const [positions, roll] = await Promise.all([this.positionsFor(body, vote), this.rollFor(body, house)]);
-    return new HouseCount(positions, roll, { ...rule, atS: this.nowS() });
+    const method = counting?.methods?.[house.key] ?? null;
+    const full: HouseRule = {
+      ...rule,
+      atS: this.nowS(),
+      ...(method !== null ? { method: { kind: method.kind, headFloor: method.headFloor } } : {}),
+    };
+    if (counting === undefined) return { count: new HouseCount(positions, roll, full), carried: [], uncounted: 0 };
+    const recused = new Set<string>();
+    for (const [by, houses] of counting.recused) if (houses.includes(house.key)) recused.add(by);
+    let ballots: HouseBallot[] = positions.filter((p) => !recused.has(p.subject));
+    let carried: CarriedDelegations[] = [];
+    let uncounted = 0;
+    // D37: a bill seconded before the stamp counts with no delegation.
+    if (method !== null) {
+      const resolved = counting.delegations.resolve(house.key, positions, recused, roll, method.delegationCap);
+      ballots = resolved.ballots;
+      carried = resolved.carried;
+      uncounted = resolved.uncounted;
+    }
+    const count = method?.kind === 'double-majority' ? this.doubleMajority(ballots, roll, full) : new HouseCount(ballots, roll, full);
+    return { count, carried, uncounted };
+  }
+
+  /**
+   * ⭐ The double majority (the Votes Act 4.1, bound): a house passes a
+   * measure only when yea outweighs nay by its standing AND outnumbers it
+   * by head — the count a house citing 4.1 is counted by.
+   */
+  @law(LawClause.DoubleMajority)
+  private doubleMajority(ballots: readonly HouseBallot[], roll: readonly RollMember[], rule: HouseRule): HouseCount {
+    if (rule.method?.kind !== 'double-majority') throw new Error('FloorLogic: a double-majority count needs the double majority');
+    return new HouseCount(ballots, roll, rule);
+  }
+
+  /**
+   * What a bill's count reads beside its ballots (D37–D40): the methods
+   * stamped at the second of the version on the floor, the recusals on the
+   * bill, the body's delegations.
+   */
+  private async countingOf(body: Body, ledger: BillLedger, second: SecondedEvent): Promise<BillCounting> {
+    return { methods: second.methods ?? null, recused: ledger.recusals(), delegations: await this.delegationsOf(body) };
+  }
+
+  /** The body's delegations, read once until the next write (D40) — none filed, none standing. */
+  private delegationsOf(body: Body): Promise<Delegations> {
+    const floor = this.floorOf(body);
+    if (floor.delegations === null) {
+      const read = this.delegationRecord(body).then((r) => new Delegations(r?.events ?? []));
+      floor.delegations = read;
+      read.catch(() => {
+        if (floor.delegations === read) floor.delegations = null;
+      });
+    }
+    return floor.delegations;
+  }
+
+  /** The body's delegation record (`<body>/delegations/1`), or null before anyone delegated. */
+  private async delegationRecord(body: Body): Promise<DelegationRecord | null> {
+    const doc = await this.asWorld(() => DocumentApi.read(`${body.getPath()}/${DELEGATION_KIND}s/1`));
+    if (doc === null || doc.getKind() !== DELEGATION_KIND) return null;
+    return doc.getData() as unknown as DelegationRecord;
   }
 
   /** Who holds which answer on `vote`, as this walk read it (D102) — one read per vote until a write. */
-  private positionsFor(body: Body, vote: number): Promise<VotePosition[]> {
+  private positionsFor(body: Body, vote: string): Promise<VotePosition[]> {
     const positions = this.floorOf(body).positions;
     let kept = positions.get(vote);
     if (kept === undefined) {
@@ -1797,6 +2077,10 @@ export class FloorLogic extends ApiLogic {
         const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
         if (second !== undefined) await VoteApi.closeOwned(second.vote);
         await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
+        // ⭐ The law's numbers go live with the law (standing plan D2); a
+        // body's own laws project nothing (P29 — the catalogue reads only
+        // the Compact's root).
+        await AppApi.projectLaw();
         await this.crawl(body, `floor:enacted:${bill.n}`, 'floor-crawl-enacted', {
           n: bill.n,
           how: e.how,
@@ -1937,7 +2221,7 @@ export class FloorLogic extends ApiLogic {
   private async onFloorTyped(
     body: Body,
     which: string,
-  ): Promise<{ kind: 'on-the-floor'; n: number; vote: number } | { kind: 'refused'; answer: FloorAnswer }> {
+  ): Promise<{ kind: 'on-the-floor'; n: number; vote: string } | { kind: 'refused'; answer: FloorAnswer }> {
     const bill = await this.billTyped(body, which);
     if (bill instanceof Refusal) return { kind: 'refused', answer: this.no(bill.reason, bill.facts) };
     const state = this.stateOf(body, bill);
@@ -1977,18 +2261,14 @@ export class FloorLogic extends ApiLogic {
       .sort((a, b) => a.n - b.n);
   }
 
-  /** The highest number filed — 0 for none (after a wipe, the next bill is 1 again). */
-  private async highestNumber(body: Body): Promise<number> {
-    return (await this.allBills(body)).reduce((top, b) => Math.max(top, b.n), 0);
-  }
-
   /**
    * File a bill in the body's books (`<body>/bills/<n>`, D132) — first, or
    * again when only its growing lists changed (the kind's ledger refuses
    * anything else).
    */
   private async refile(body: Body, bill: BillRecord): Promise<void> {
-    await DocumentApi.fileInBody(body.getPath(), BILL_KIND, bill as unknown as Record<string, unknown>, { n: bill.n });
+    // paths W2: filed again at its number through the kept transport (D3).
+    await DocumentApi.fileKept(BILL_KIND, body.getPath(), bill as unknown as Record<string, unknown>, { n: bill.n });
     this.written(body);
   }
 
@@ -2005,6 +2285,7 @@ export class FloorLogic extends ApiLogic {
     const floor = this.floorOf(body);
     floor.writes += 1;
     floor.positions.clear();
+    floor.delegations = null;
     const poke: FloorPoke = { body: body.getPath(), isDefault: body.getPath() === DEFAULT_BODY };
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, poke);
   }
@@ -2043,6 +2324,8 @@ export class FloorLogic extends ApiLogic {
         rolls: new Map(),
         positions: new Map(),
         refs: new Map(),
+        methods: new Map(),
+        delegations: null,
       };
       this.floors.set(path, floor);
     }
@@ -2065,17 +2348,55 @@ export class FloorLogic extends ApiLogic {
 
   /* ─────────────────────────── the houses ─────────────────────────── */
 
-  /** Each house's count of `vote` now — in the body's order — with its certification. */
-  private async housesOf(body: Body, vote: number, ledger: BillLedger, windows: FloorWindows): Promise<HouseFigures[]> {
+  /**
+   * Each house's count of the version on the floor now — in the body's
+   * order — with its certification, and (standing W10) its method, both
+   * tests, who is recused (with their stake, when `bill` is given and it
+   * changes what pays someone — D39) and every delegate with whom they
+   * carry (D40).
+   */
+  private async housesOf(
+    body: Body,
+    second: SecondedEvent,
+    ledger: BillLedger,
+    windows: FloorWindows,
+    bill: BillRecord | null,
+  ): Promise<HouseFigures[]> {
     const rule = this.rule(body);
     const out: HouseFigures[] = [];
     const houses = body.getHouses();
-    const counts = await Promise.all(houses.map((h) => this.countOf(body, vote, h, rule)));
+    const counting = await this.countingOf(body, ledger, second);
+    const tallies = await Promise.all(houses.map((h) => this.tally(body, second.vote, h, rule, counting)));
+    const recusedBy = [...counting.recused.keys()];
+    const stakes = bill !== null && recusedBy.length > 0 ? await this.stakesOn(body, bill, recusedBy) : null;
     for (const [i, h] of houses.entries()) {
-      const count = counts[i]!;
+      const { count, carried, uncounted } = tallies[i]!;
       // ⭐ The figures as a line prints them (Questions 2): weights whole,
       // each side's share of the house's total weight a whole percent.
       const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
+      const method = counting.methods?.[h.key] ?? null;
+      const recused: HouseFigures['recused'] = [];
+      for (const [by, inHouses] of counting.recused) {
+        if (!inHouses.includes(h.key)) continue;
+        const stake = stakes?.[by];
+        recused.push({ name: await this.nameOf(by), stake: stake === undefined ? null : Math.round(stake * 100) });
+      }
+      const delegates: HouseFigures['delegates'] = [];
+      for (const c of carried) {
+        delegates.push({
+          name: await this.nameOf(c.delegate),
+          side: c.answer === 1 ? 'support' : 'oppose',
+          carries: await Promise.all(
+            c.delegators.map(async (d) => {
+              const through = c.through[d];
+              return { name: await this.nameOf(d), through: through !== undefined ? await this.nameOf(through) : null };
+            }),
+          ),
+          uncounted: Math.round(c.uncounted),
+          // Past the cap (5.3): the whole percent each delegation counts at; else none.
+          counts: c.share < 1 ? Math.round(c.share * 100) : null,
+        });
+      }
       out.push({
         ...this.namesOf(h),
         support: Math.round(count.support),
@@ -2088,16 +2409,38 @@ export class FloorLogic extends ApiLogic {
         quorumMet: count.quorumMet(),
         carries: count.carries(),
         certification: this.certificationView(ledger.houseAt(h.key, windows.certifyWindowS)),
+        method:
+          method !== null
+            ? {
+                law: await this.lawTitleOf(method.citation),
+                provision: method.citation.split('/').slice(1).join('/'),
+                kind: method.kind,
+                delegationCap: method.delegationCap !== null ? Math.round(method.delegationCap * 100) : null,
+              }
+            : null,
+        byHead: method !== null && method.kind !== 'standing' ? { yea: count.headsFor, nay: count.headsAgainst } : null,
+        failedBy: method !== null ? count.failedBy() : null,
+        recused,
+        delegates,
+        uncounted: Math.round(uncounted),
       });
     }
     return out;
   }
 
+  /** A law's title as a count line cites it — `Votes Act` (the transcript's), its citation's leaf when no law of the Compact has it. */
+  private async lawTitleOf(citation: string): Promise<string> {
+    const title = await (await this.laws()).titleOf(citation);
+    return title !== null ? title.replace(/^The /, '') : (citation.split('/')[0] ?? citation);
+  }
+
   /** Each house's count of `vote` by its key, its ballots as they stand (the ledger moves it in time). */
-  private async countsOf(body: Body, vote: number): Promise<Map<string, HouseCount>> {
+  private async countsOf(body: Body, vote: string, counting: BillCounting): Promise<Map<string, HouseCount>> {
     const rule = this.rule(body);
     const out = new Map<string, HouseCount>();
-    for (const [key, count] of await Promise.all(body.getHouses().map(async (h) => [h.key, await this.countOf(body, vote, h, rule)] as const))) {
+    for (const [key, count] of await Promise.all(
+      body.getHouses().map(async (h) => [h.key, await this.countOf(body, vote, h, rule, counting)] as const),
+    )) {
       out.set(key, count);
     }
     return out;
@@ -2299,6 +2642,112 @@ export class FloorLogic extends ApiLogic {
     return { ok: true, house, rest };
   }
 
+  /** The houses a list of words names — all of the body's for none — or `floor-no-such-house`. */
+  private housesNamed(
+    body: Body,
+    words: readonly string[],
+  ): { ok: true; houses: House[] } | (FloorAnswer & { ok: false }) {
+    const typed = words.map((w) => String(w ?? '').trim()).filter((w) => w !== '');
+    if (typed.length === 0) return { ok: true, houses: [...body.getHouses()] };
+    const keys = new Set<string>();
+    for (const word of typed) {
+      const house = body.houseNamed(word);
+      if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
+      keys.add(house.key);
+    }
+    return { ok: true, houses: body.getHouses().filter((h) => keys.has(h.key)) };
+  }
+
+  /** Houses as a line names them — `Labor House`, `Capital and Consumer Houses` (the transcript's). */
+  private housesWords(houses: readonly House[]): string {
+    if (houses.length === 1) return houses[0]!.name;
+    return `${GrammarApi.joinList(houses.map((h) => h.short))} Houses`;
+  }
+
+  /** Does the member stand recused on bill `n` now (D38)? */
+  private async isRecused(body: Body, n: number, subject: string): Promise<boolean> {
+    const bill = await this.billNumbered(body, n);
+    return bill !== null && this.ledgerOf(body, bill).recusals().has(subject);
+  }
+
+  /** End a member's recusal on bill `n` (D38) — a `recused` event with no houses, in the body's turn. */
+  private endRecusal(body: Body, n: number, subject: string): Promise<void> {
+    return this.inTurn(body, async () => {
+      const bill = await this.billOrThrow(body, n);
+      if (!this.ledgerOf(body, bill).recusals().has(subject)) return;
+      await this.append(body, bill, [{ kind: 'recused', by: subject, houses: [], atS: this.nowS() }]);
+    });
+  }
+
+  /** Does a delegation of the member's yield a position on the version on the floor, in any house (D40 — it costs the veto)? */
+  private async followsOn(body: Body, ledger: BillLedger, second: SecondedEvent, subject: string): Promise<boolean> {
+    const counting = await this.countingOf(body, ledger, second);
+    const rule = this.rule(body);
+    for (const h of body.getHouses()) {
+      const { carried } = await this.tally(body, second.vote, h, rule, counting);
+      if (carried.some((c) => c.delegators.includes(subject))) return true;
+    }
+    return false;
+  }
+
+  /**
+   * ⭐ D39 — the measured stakes on a bill that changes what pays someone:
+   * each subject's share of the units paid in the last closed week under
+   * the provisions it changes; null for a bill that changes none (no stake
+   * is shown).
+   */
+  private async stakesOn(body: Body, bill: BillRecord, subjects: readonly string[]): Promise<Record<string, number> | null> {
+    const citations = await this.payingCitations(body, bill);
+    return citations.length === 0 ? null : StandingApi.stakes(citations, subjects);
+  }
+
+  /**
+   * The provisions a bill's version changes that pay someone (D39) — one
+   * carrying an `award`, a `trope`, a `weight` or a `standing.make.*`
+   * parameter, before or after — by citation.
+   */
+  private async payingCitations(body: Body, bill: BillRecord): Promise<string[]> {
+    const state = this.stateOf(body, bill);
+    const version = state.onFloor?.version ?? state.pending ?? bill.versions.at(-1);
+    if (version === undefined) return [];
+    const before = bill.amends !== undefined ? ((await this.asWorld(() => DocumentApi.read(bill.amends!)))?.getData() ?? {}) : {};
+    const was = this.provisionsOf(before);
+    const now = this.provisionsOf(version.body);
+    const leaf = bill.target.split('/').filter(Boolean).pop() ?? '';
+    const out: string[] = [];
+    for (const id of new Set([...was.keys(), ...now.keys()])) {
+      const a = was.get(id);
+      const b = now.get(id);
+      if (JSON.stringify(a ?? null) === JSON.stringify(b ?? null)) continue;
+      if (this.pays(a) || this.pays(b)) out.push(`${leaf}/${id}`);
+    }
+    return out.sort();
+  }
+
+  /** A law's provisions by id, as its data holds them. */
+  private provisionsOf(data: Record<string, unknown>): Map<string, Record<string, unknown>> {
+    const out = new Map<string, Record<string, unknown>>();
+    const articles = Array.isArray(data.articles) ? (data.articles as unknown[]) : [];
+    for (const article of articles) {
+      const provisions = (article as { provisions?: unknown })?.provisions;
+      if (!Array.isArray(provisions)) continue;
+      for (const raw of provisions as unknown[]) {
+        const p = (raw ?? {}) as Record<string, unknown>;
+        if (p.id !== undefined && p.id !== null) out.set(String(p.id), p);
+      }
+    }
+    return out;
+  }
+
+  /** Does a provision pay someone (D39)? */
+  private pays(p: Record<string, unknown> | undefined): boolean {
+    if (p === undefined) return false;
+    if (p.award !== undefined || p.trope !== undefined || p.weight !== undefined) return true;
+    const parameter = p.parameter as { key?: unknown } | undefined;
+    const keys = parameter === undefined ? [] : Array.isArray(parameter.key) ? parameter.key : [parameter.key];
+    return keys.some((k) => typeof k === 'string' && k.startsWith('standing.make.'));
+  }
+
   /** A house as a view names it: its key, its short name, its name, its seat's title. */
   private namesOf(house: House): HouseNames {
     return { key: house.key, house: house.short, houseName: house.name, seat: house.seat.title };
@@ -2306,7 +2755,7 @@ export class FloorLogic extends ApiLogic {
 
   /** A house's seat by its full name — its office's (`Speaker of the Capital House`), or the name a kept seat declares. */
   private async seatNameOf(house: House): Promise<string> {
-    return house.seat.kind === 'office' ? this.officeName(house.seat.office) : house.seat.name;
+    return house.seat.office !== null ? this.officeName(house.seat.office) : (house.seat.name ?? house.seat.title);
   }
 
   /** An office's name, from its row; an office the body names that does not exist is a defect (P3). */
@@ -2370,6 +2819,7 @@ export class FloorLogic extends ApiLogic {
     }
     const body = await (await StuffApi.singleton<BodyCatalogue>(BODY_CATALOGUE)).ensure(path);
     await this.bindTitle(body);
+    await this.bindMethods(body);
     return body;
   }
 
@@ -2419,7 +2869,7 @@ export class FloorLogic extends ApiLogic {
       // ⭐⭐ D213 (floor audit #1): an office seat only in the body its office's
       // row names — else anyone holding a path could seat themselves in a
       // Compact office by their own body's vote. `seatElected` asks again.
-      if (h.seat.kind === 'office') {
+      if (h.seat.office !== null) {
         const office = await CompactApi.office(h.seat.office);
         if (office === null || office.getElectedIn() !== path) {
           throw new Error(
@@ -2435,21 +2885,91 @@ export class FloorLogic extends ApiLogic {
         if (org === null || !MixinApi.isOrganization(org) || org.getPosition(roll.position) === undefined) {
           throw new Error(`FloorLogic: the body ${path} counts the seat '${roll.position}', which ${holder.templatePath} does not have`);
         }
-        refs.set(h.key, { source: { kind: 'position', organization: holder.templatePath, position: roll.position }, weighs: h.weighs });
+        refs.set(h.key, { source: { kind: 'position', organization: holder.templatePath, position: roll.position }, weighs: 'heads' });
       } else {
-        const ref = holder?.kind === 'group' ? await ParcelApi.resolveOwnerRef(holder) : null;
-        if (ref === null || ref === undefined || !ref.startsWith('managed:')) {
-          throw new Error(`FloorLogic: the body ${path} counts its holder group's roll, but no stored group holds its path`);
+        // ⭐ P29 (paths W3): a body counts only a group kept UNDER its own
+        // path — a group anyone else holds the pen of would let them pack
+        // the roll.
+        if (!roll.group.startsWith(`${path}/`)) {
+          throw new Error(`FloorLogic: the body ${path} counts the group ${roll.group}, which is not kept under its path`);
         }
-        refs.set(h.key, { source: { kind: 'group', group: ref }, weighs: h.weighs });
+        refs.set(h.key, { source: { kind: 'group', group: roll.group }, weighs: 'heads' });
       }
     }
     this.floorOf(body).refs = refs;
   }
 
+  /**
+   * ⭐⭐ Each house's counting method, read from the law it cites (standing
+   * W10, D35) every time the floor reads the body, as its title is: the
+   * provision resolves in the body's own laws first, then the Compact's;
+   * its head floor and delegation cap are the numbers the law sets now; and
+   * a method that weighs by standing needs a stock's roll (a seat's or a
+   * group's roll counts one each). A citation that names no counting method
+   * is a defect said aloud (P3): the floor does nothing in the body.
+   */
+  private async bindMethods(body: Body): Promise<void> {
+    const methods = new Map<string, StampedMethod>();
+    for (const h of body.getHouses()) {
+      const found = await this.methodCited(body, h.counts);
+      if (found === null) {
+        throw new Error(`FloorLogic: the body ${body.getPath()}'s ${h.key} house counts by ${h.counts}, which no law of its own or the Compact's defines as a counting method`);
+      }
+      const { method, law } = found;
+      if (method.getKind() !== 'heads' && h.roll.kind !== 'stock') {
+        throw new Error(`FloorLogic: the body ${body.getPath()}'s ${h.key} house counts by ${h.counts}, which weighs standing — only a stock's roll has standing`);
+      }
+      methods.set(h.key, {
+        citation: method.getCitation(),
+        version: method.getRef().version,
+        kind: method.getKind(),
+        headFloor: await this.lawNumber(law, method.getHeadFloor()),
+        delegationCap: await this.lawNumber(law, method.getDelegationCap()),
+      });
+    }
+    this.floorOf(body).methods = methods;
+  }
+
+  /** The counting method a citation names — in the body's own laws, else the Compact's — with the law that defines it (null: the Compact's). */
+  private async methodCited(body: Body, citation: string): Promise<{ method: CountingMethod; law: Law | null } | null> {
+    const catalogue = await this.laws();
+    const root = body.getLawsRoot();
+    if (root !== catalogue.getCompactRoot()) {
+      const path = `${root}/${citation.split('/')[0] ?? ''}`;
+      const doc = await this.asWorld(() => DocumentApi.read(path));
+      if (doc !== null && doc.getKind() === LAW_KIND) {
+        const own = catalogue.parse(doc.getData(), path);
+        const method = own.getMethods().find((m) => m.getCitation() === citation);
+        if (method !== undefined) return { method, law: own };
+      }
+    }
+    const method = await catalogue.method(citation);
+    return method !== null ? { method, law: null } : null;
+  }
+
+  /**
+   * A number a method names by its parameter's key — set by the law that
+   * defines the method (a body's own), else by the Compact's — or null when
+   * the method names none. A key no law sets is a defect (D4: no default).
+   */
+  private async lawNumber(law: Law | null, key: string | null): Promise<number | null> {
+    if (key === null) return null;
+    const parameter = law?.getParameters().find((p) => p.getKey() === key) ?? (await (await this.laws()).parameter(key));
+    const n = parameter !== null ? Number(parameter.getSetting()) : NaN;
+    if (!Number.isFinite(n)) throw new Error(`FloorLogic: the counting parameter ${key} is set by no law (or not as a number)`);
+    return n;
+  }
+
+  /** The one reader of law (standing plan N2). */
+  private async laws(): Promise<LawCatalogue> {
+    const { default: Catalogue } = await import('../catalogue/LawCatalogue');
+    return StuffApi.singletonSync(LAW_CATALOGUE, () => new Catalogue());
+  }
+
   /** A titleholder as one comparable string. */
   private holderKey(owner: ParcelOwner): string {
-    return owner.kind === 'group' ? `group:${owner.ref ?? ''}:${owner.name ?? ''}` : `${owner.kind}:${owner.templatePath}`;
+    if (owner.kind === 'group') return `group:${owner.path}`;
+    return owner.kind === 'office' ? `office:${owner.office}` : `${owner.kind}:${owner.templatePath}`;
   }
 
   /**
@@ -2521,7 +3041,7 @@ export class FloorLogic extends ApiLogic {
     return {
       body: actor,
       subject,
-      homeKey: subject.split('/').filter(Boolean).pop() ?? '',
+      home: ParcelApi.homePathFor(subject) ?? '',
       compact,
       playerIds: user ? [...user.playerIds] : [],
       accountKey: userId !== '' ? `account:${userId}` : null,
@@ -2568,7 +3088,7 @@ export class FloorLogic extends ApiLogic {
   }
 
   private draftPath(member: Member, name: string): string {
-    return `/home/${member.homeKey}/${DRAFTS}/${name}`;
+    return `${member.home}/${DRAFTS}/${name}`;
   }
 
   /**

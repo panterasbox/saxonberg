@@ -25,6 +25,7 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import { ContainerMixin } from "../../../../lib/spatial/Container";
 import { ContainableMixin } from "../../../../lib/spatial/Containable";
 import { SealableMixin } from "../../../../lib/spatial/Sealable";
+import { VisibleMixin } from "../../../../lib/description/Visible";
 import { makeStuffAtPath } from "../../../../lib/security/__tests__/test-setup";
 
 class Room extends ContainerMixin(Idea) {}
@@ -36,6 +37,9 @@ class Sleeper extends PersistableMixin(ContainableMixin(Idea)) {
     await super.onRestored();
   }
 }
+
+/** A described thing — what `Visible` persisted before images W1 retired its `illustration` field. */
+class Described extends PersistableMixin(VisibleMixin(ContainableMixin(Idea))) {}
 
 /** A lidded thing — `open` is both its persisted noun and a verb. */
 class Lidded extends PersistableMixin(SealableMixin(ContainableMixin(Idea))) {}
@@ -101,7 +105,7 @@ beforeEach(() => {
 
   vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
     kind: "group",
-    name: "lounge",
+    path: "/test/groups/lounge",
   });
 
   makeStuffAtPath(
@@ -158,5 +162,28 @@ describe("⭐ a field whose name is also a method", () => {
     const again = makeStuffAtPath(() => new Lidded(), "/test/cistern");
     await PersistableApi.materialize(again);
     expect(again.isOpen()).toBe(true);
+  });
+});
+
+describe("⭐ a snapshot carrying a retired field (images W1, R4)", () => {
+  it("restores without throwing when the stored record still holds `illustration`", async () => {
+    const card = makeStuffAtPath(() => new Described(), "/test/portrait");
+    card.setShortDescription("old portrait");
+    await PersistableApi.capture(card);
+    // Plant the retired key beside every stored description, as a body
+    // captured before the field left Visible would carry it.
+    const plant = (v: unknown): void => {
+      if (!v || typeof v !== "object") return;
+      const o = v as Record<string, unknown>;
+      if ("shortDescription" in o) o.illustration = "species/old.png";
+      for (const x of Object.values(o)) plant(x);
+    };
+    snapshots.forEach(plant);
+    expect(JSON.stringify(snapshots)).toContain("species/old.png");
+    StuffApi.unregister(card);
+    const again = makeStuffAtPath(() => new Described(), "/test/portrait");
+    await expect(PersistableApi.materialize(again)).resolves.not.toThrow();
+    expect(again.getShortDescription()).toBe("old portrait");
+    expect(again.getIllustration()).toBeNull();
   });
 });

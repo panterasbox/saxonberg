@@ -15,8 +15,8 @@ description: >-
   its own extent. Nothing here names a realm.
 requires:
   groups:
-    - name: exchange
+    - path: /system/exchange/groups/exchange
       purpose: the exchange pack's own body — the Exchange
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/exchange, holder: { group: exchange } }
+    - { extent: /system/exchange, holder: { group: /system/exchange/groups/exchange } }

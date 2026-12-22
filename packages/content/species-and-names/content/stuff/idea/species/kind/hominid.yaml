@@ -6,6 +6,7 @@
 # ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Person
 data:
   sleepNeed: 8
   sleepBout: 8
@@ -13,8 +14,8 @@ data:
   # ── What every people shares (idea-rows D8): a biped who can be named,
   # brawls with a mass-scaled fist, can cast, eats anything, and can walk
   # on as undead. A people whose fiction differs states its own line.
+  # (That a people's members are PERSONS is its class's — species W1.)
   _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
-  sentient: true
   naturalAttacks:
     - key: fist
       channel: blunt
@@ -24,3 +25,5 @@ data:
   diet: omnivore
   # ⭐ A person minds being filthy all over, as an animal does not (mind review 8).
   mind: [hunger, thirst, tiredness, pain, cold, heat, filth]
+  # ⭐ Every people sits on the hominid rung (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae

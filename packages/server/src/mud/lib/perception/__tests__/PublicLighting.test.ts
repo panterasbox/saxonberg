@@ -33,7 +33,7 @@ import { installV1QuantityTagTables } from '../../persistence/__tests__/quantity
 import { buildAllModalities } from '../modalities/__tests__/test-helpers';
 
 const DAY = 86_400;
-const CITY = '/platform/idea/Locality/_civic/city';
+const CITY = '/address/city';
 const STREET = '/world/_civic/street';
 
 const vision = (): VisionModality =>

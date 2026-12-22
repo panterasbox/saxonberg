@@ -775,7 +775,7 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
       for (const item of [...self.getCarriedContents()]) {
         if (item.isDestroyed() || item.isAgent()) continue;
         const owner = MixinApi.isChattel(item) ? item.stampedOwner() : null;
-        const ownerPath = owner !== null && owner.kind !== 'group' ? owner.templatePath : null;
+        const ownerPath = owner !== null && (owner.kind === 'player' || owner.kind === 'organization') ? owner.templatePath : null;
         if (ownerPath !== null && ownerPath !== me) {
           // To the owner — `move` routes it: on them, their bag, else set
           // down where the owner stands.

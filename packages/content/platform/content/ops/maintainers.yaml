@@ -1,0 +1,10 @@
+# The platform repository's maintainer roll (executive-slate Part 9; paths
+# G7) — the pen over everything with no in-game path: the backend, the
+# client, the types, the tools, CI. Titled to the Ministry of Engineering, so
+# it follows the Minister's seat (the Prime Minister's while it is vacant).
+# Rows only: nothing here touches the repository's host. Packs keep their
+# own maintainers.
+what: "The platform repository's maintainer roll and its branch protection."
+unlocks: "merging into the platform's code outside the game: the backend, the client, the types, the tools and CI."
+kept: "at the repository's host, in its member settings — never here."
+roll: [Bobalu_Smallberries]

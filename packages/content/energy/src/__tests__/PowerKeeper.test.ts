@@ -72,7 +72,7 @@ let admitted = true;
 /** The claim's seeds. */
 let claim: { order: string[]; enrolled: boolean } | null = null;
 
-const terminus: ParcelOwner = { kind: 'group', name: 'terminus' };
+const terminus: ParcelOwner = { kind: 'group', path: '/world/terminus/groups/terminus' };
 const alice: ParcelOwner = { kind: 'player', templatePath: '/platform/agent/Avatar/alice' };
 const bob: ParcelOwner = { kind: 'player', templatePath: '/platform/agent/Avatar/bob' };
 

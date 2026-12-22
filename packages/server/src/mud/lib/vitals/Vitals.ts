@@ -40,7 +40,7 @@ import type { CommandContributions } from '../../api/command';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
-import type { VitalBand, VitalProfile } from '../../platform/idea/species/Species';
+import type { VitalBand, VitalProfile } from '../species/Physiology';
 import type { BodyPart } from '../../platform/idea/species/BodyPlan';
 import type {
   ActiveCondition,
@@ -86,7 +86,6 @@ import type { Difficulty, Outcome } from '../advancement/ActSignature';
 import type { ActPlan, ActOutcome, ActRefusal, ActChoices } from '../craft/ActPlan';
 import { AccountabilityApi } from '../../api/accountability';
 import AccountabilityEvent from '../accountability/AccountabilityEvent';
-import { SpeciesApi } from '../../api/species';
 
 /**
  * Why a body will not give a unit of blood — the BODY's refusals, in the
@@ -102,8 +101,8 @@ import type { OperationDescriptor } from './Operation';
 import { Postures, type Postured } from '../slot/Postured';
 import { DaylengthBand } from '../time/DaylengthBand';
 import { CelestialApi } from '../../api/celestial';
-import { LIFE_STAGES } from '../../platform/idea/species/Species';
-import type { LifeStage } from '../../platform/idea/species/Species';
+import { LIFE_STAGES } from '../species/Species';
+import type { LifeStage } from '../species/Species';
 
 /** The life stages, young to old, as a plain string list for rank reads. */
 const LIFE_STAGE_ORDER: readonly string[] = LIFE_STAGES;
@@ -1904,7 +1903,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const path = species?.getTemplatePath() ?? null;
       if (path === null || path === this.vitalsSeededFor) return;
       if (self.getLifecycleState() === 'dead') return;
-      const profile = species!.getVitalProfile() ?? UNIVERSE_DEFAULT_VITAL_PROFILE;
+      const profile = (MixinApi.hasPhysiology(species) ? species.getVitalProfile() : null) ?? UNIVERSE_DEFAULT_VITAL_PROFILE;
       for (const sign of VITAL_SIGNS) {
         (this as unknown as Record<string, Quantity<Unit>>)[VITAL_FIELD[sign]] =
           Quantity.of(Math.max(0, profile[sign].baseline), VITAL_UNITS[sign]);
@@ -2112,7 +2111,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this.bloodGenotype) return this.bloodGenotype;
       const self = this as unknown as Stuff;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
-      const alleles = species?.getBloodGroups()?.alleles ?? { O: 1 };
+      const alleles = (MixinApi.hasPhysiology(species) ? species.getBloodGroups()?.alleles : undefined) ?? { O: 1 };
       const seed = Seeded.ofString(self.getIdentityPath() ?? '');
       const a = this.drawAllele(alleles, Seeded.unit(seed, 0));
       const b = this.drawAllele(alleles, Seeded.unit(seed, 1));
@@ -2164,7 +2163,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     public bloodSystemOf(): string {
       const self = this as unknown as Stuff;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
-      return species?.getBloodGroups()?.system || this.speciesPathOf();
+      return (MixinApi.hasPhysiology(species) ? species.getBloodGroups()?.system : undefined) || this.speciesPathOf();
     }
 
     public bloodDrawRefusal(
@@ -2250,12 +2249,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const victimId = AccountabilityEvent.partyIdOf(self);
       const byId = AccountabilityEvent.partyIdOf(by);
       if (!victimId || !byId) return;
-      let sentient = false;
-      try {
-        sentient = SpeciesApi.isSentient(self);
-      } catch {
-        sentient = false;
-      }
+      const person = MixinApi.isOrganism(self) && self.isPerson();
       AccountabilityApi.record({
         kind: 'harm',
         sessionId,
@@ -2264,7 +2258,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         victim: victimId,
         killer: byId,
         consented: false,
-        sentient,
+        person,
         victimFor: AccountabilityEvent.partyForOf(self),
       });
     }
@@ -2465,13 +2459,15 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // unread default would give the undead a night.
       if (MixinApi.isOrganism(self) && !self.isLivingBody()) return false;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
-      return species ? species.doesSleep() : true;
+      // ⭐ A kind sleeps by composing `Sleep` (species W1); a body citing no
+      // species keeps the old default.
+      return species ? MixinApi.hasSleep(species) : true;
     }
 
     public sleepsStanding(): boolean {
       const self = this as unknown as Stuff;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
-      return species?.getSleepHabit()?.standing ?? false;
+      return (MixinApi.hasSleep(species) ? species.getSleepHabit()?.standing : undefined) ?? false;
     }
 
     public fallAsleep(lengthS?: number): SleepAnswer {
@@ -2565,7 +2561,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this.getConsciousness() !== 'asleep') return false;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
       // No species row: a person's defaults (D8) — deep.
-      const habit = species?.getSleepHabit() ?? PERSON_SLEEP_HABIT;
+      const habit = (MixinApi.hasSleep(species) ? species.getSleepHabit() : null) ?? PERSON_SLEEP_HABIT;
       const exposure = stimulus.pace !== undefined ? PerceptionApi.motionExposure(stimulus.pace) : 0;
       const cause = habit.wakesTo(stimulus, MixinApi.isNamed(self) ? self.getName() : null, {
         nameDb: sleepDial(AppSettingKeys.sleepWakeNameDb, 60),
@@ -2895,8 +2891,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           'VitalsMixin requires OrganismMixin (species band profile)',
         );
       }
+      const species = self.getSpecies();
       const profile =
-        self.getSpecies()?.getVitalProfile() ?? UNIVERSE_DEFAULT_VITAL_PROFILE;
+        (MixinApi.hasPhysiology(species) ? species.getVitalProfile() : null) ?? UNIVERSE_DEFAULT_VITAL_PROFILE;
       return profile[sign];
     }
 
@@ -3664,7 +3661,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     private reconcileRegrowth(): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return;
-      const every = self.getSpecies()?.getMoultEveryDays() ?? 0;
+      const sp = self.getSpecies();
+      const every = MixinApi.hasPhysiology(sp) ? sp.getMoultEveryDays() : 0;
       if (!(every > 0)) return;
       const age = self.getAgeDays();
       const lastMoult = Math.floor(age / every) * every;
@@ -3771,8 +3769,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return;
       const species = self.getSpecies();
-      const entries = species?.getPhenology() ?? [];
-      if (!species || entries.length === 0) return;
+      if (!MixinApi.hasPhenology(species)) return;
+      const entries = species.getPhenology();
+      if (entries.length === 0) return;
       const living = self.isLivingBody();
       let day: number | null | undefined;
       let rising: boolean | null | undefined;

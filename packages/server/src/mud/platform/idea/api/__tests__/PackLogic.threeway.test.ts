@@ -1,14 +1,13 @@
 /**
  * The three-way reconcile (pack-installer W1.4): the A10.4 matrix per
- * kind (domain AND name-banks separately; descriptor-banks one smoke
- * row), the converged cell, conflict surfacing (record + one diagnostic,
+ * kind (domain AND name-banks separately), the converged cell, conflict surfacing (record + one diagnostic,
  * not re-fired), pins, and the vanish × (clean | diverged) branches.
  */
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
-import { writeFileSync, rmSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { writeFileSync, rmSync } from 'fs';
+import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
@@ -240,24 +239,6 @@ for (const k of [domainKind, bankKind]) {
     });
   });
 }
-
-describe('three-way — descriptor-banks smoke row (the shared strategy)', () => {
-  it('a DB-edited descriptor bank is kept when the file did not change', async () => {
-    const root = writePack('p', []);
-    const file = join(root, 'content', 'descriptor-banks', 'potion.yaml');
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      'primaryAxis: hue\nsecondaryAxis: vessel\nprimary: [red]\nsecondary: [vial]\nunidentifiedLong: a {descriptor} potion\nunidentifiedDetails: {}\n',
-    );
-    await PackApi.install([root]);
-    expect(recordOf('p')!.rows['/descriptor-banks/potion']!.kind).toBe('descriptor-banks');
-    rowsIn('descriptor_banks')[0]!.primary = ['red', 'operator-added'];
-    const r = await PackApi.sync('p', root);
-    expect(r.kept).toEqual(['/descriptor-banks/potion']);
-    expect(rowsIn('descriptor_banks')[0]!.primary).toEqual(['red', 'operator-added']);
-  });
-});
 
 describe('a stamped row with no baseline (partial older record)', () => {
   it('is normalized from what is written, and counted', async () => {

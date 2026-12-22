@@ -4,8 +4,9 @@
  * form that reads is its own controller): the in-game rulebook surface,
  * rendered off the boot-warmed help index through {@link HelpApi}.
  *
- *   - bare `help`            → landing: the verb categories + counts, then
- *                              the rest of the rulebook's kinds
+ *   - bare `help`            → landing: the running build's version line,
+ *                              the verb categories + counts, then the rest
+ *                              of the rulebook's kinds
  *   - `help <verb>`          → that command's topic (bare fallthrough)
  *   - `help <category>`      → the verbs of that category (D24)
  *   - `help <collection>`    → how the world stores that thing, and why
@@ -30,6 +31,7 @@ import { MessageApi } from "../../../../../api/message";
 import { CardApi } from "../../../../../api/card";
 import { Mml } from "../../../../../api/mml";
 import { HelpApi } from "../../../../../api/help";
+import { AppApi } from "../../../../../api/app";
 import type { HelpTopic, HelpIndexResult } from "@saxonberg/types";
 
 export interface HelpModel extends CommandModel {
@@ -48,7 +50,16 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
       HelpControllerBase.tellText(context, "\nNo help topics available.\n");
       return;
     }
-    const lines: string[] = ["", "Help — the rulebook for how the world works.", ""];
+    // ⭐ The first line is the running build (live-ops): the same line the
+    // status bar, the pull-down and the front page show — absent when there
+    // is no build to name.
+    const version = AppApi.version().label();
+    const lines: string[] = [
+      "",
+      ...(version ? [version] : []),
+      "Help — the rulebook for how the world works.",
+      "",
+    ];
     const verbs = HelpApi.commandCategories();
     if (verbs.length > 0) {
       lines.push("Verbs, by category:");

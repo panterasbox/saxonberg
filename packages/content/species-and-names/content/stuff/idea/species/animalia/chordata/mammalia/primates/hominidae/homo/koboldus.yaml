@@ -4,9 +4,25 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/koboldus.png
   binomial: Homo koboldus
   commonNames: ["kobold"]
+  # ── Size (species W2): barely up to a human's waist and lightly built
+  # — girth √(18/0.9) = 4.47, the slightest of the peoples.
+  adultMass: 18
+  stature: 0.9
+  # ⭐ The body its portrait shows (species W2): scales over all of it, and
+  # a thin tail.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso, weight: 0.01 }
+    integument:
+      body.torso: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.head: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.tail: { skin: { material: /stuff/idea/material/tissue/scale } }
   vitalProfile:
     coreTemperature: { baseline: 306, survivableMin: 297, survivableMax: 314 }
     heartRate: { baseline: 90, survivableMin: 40, survivableMax: 240 }
@@ -30,15 +46,23 @@ data:
   # It read as a typo and never as a bug because until the envelope build
   # (2026-09-24) nowhere in the realm was dark enough for any band shift
   # to change a single word of output.
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: bright
-    bandShift: 1
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: pitch-black
+      photopicMax: bright
+      bandShift: 1
+    smell:
+      acuity: keen
   longDescription: >-
     A small, scaled figure barely up to the waist, draconic about the snout
     and quick on its feet, with bright dark-adapted eyes and a wary,
     deferent watchfulness that keeps to the edges of a room.
   nameBanks: [/species-and-names/name-banks/draconic]
   facultyProfile: { depth: low, serenity: low, composure: mid }
+  temperament:
+    - { disposition: boldness, valence: -3 }
+    - { disposition: sociability, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: kobold-figure, words: "small and scaled, with a snouted head and a tail", detail: figure }

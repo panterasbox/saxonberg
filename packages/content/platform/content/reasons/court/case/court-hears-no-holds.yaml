@@ -1,0 +1,7 @@
+# `court contest --entry <n> --in <court>` naming a court other than the
+# Compact's (paths finalize #2, P29; worded by the build, G10): a moderation
+# case is filed only in the court the moderation law names. Nothing is filed.
+facts:
+  court: text
+says: "A hold is contested at the Compact's court, not at {{ court }}."
+topic: shell.error

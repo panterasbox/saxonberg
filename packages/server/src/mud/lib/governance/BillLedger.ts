@@ -43,6 +43,7 @@
 
 import type { HouseCount } from '../vote/HouseCount';
 import type { BodyShape } from './Body';
+import type { CountingKind } from './Law';
 
 /** A bill's version as frozen at filing. */
 export interface BillVersion {
@@ -54,6 +55,22 @@ export interface BillVersion {
   filedAtS: number;
 }
 
+/**
+ * ⭐ The method a house counted a bill by when it was seconded (standing
+ * W10, D37): the provision cited, the law's version, the kind, and the
+ * numbers its parameters held then — a bill keeps the method it opened
+ * under, whatever the law says later.
+ */
+export interface StampedMethod {
+  citation: string;
+  version: string;
+  kind: CountingKind;
+  /** The standing a head needs (the double majority), or null. */
+  headFloor: number | null;
+  /** The share of a house's standing one delegate may carry, or null for no cap. */
+  delegationCap: number | null;
+}
+
 /** A version seconded: its vote opened, and it is on the floor. */
 export interface SecondedEvent {
   kind: 'seconded';
@@ -62,7 +79,27 @@ export interface SecondedEvent {
   by: string;
   atS: number;
   /** The version's vote. */
-  vote: number;
+  vote: string;
+  /**
+   * Each house's method, by its key (D37) — absent on a bill seconded
+   * before methods were stamped, which counts by standing alone, with no
+   * delegation.
+   */
+  methods?: Record<string, StampedMethod>;
+}
+
+/**
+ * ⭐ A member stood aside on the bill (the Votes Act 4.3, D38) — in these
+ * houses, from now on. The latest per member is theirs: holding a position
+ * again, or dropping it, files one with no houses.
+ */
+export interface RecusedEvent {
+  kind: 'recused';
+  /** The member's identity path (whose ballot the count leaves out). */
+  by: string;
+  /** The houses' keys; empty ends the recusal. */
+  houses: string[];
+  atS: number;
 }
 
 /** A house's count of a version began to carry: its certification window opens. */
@@ -168,7 +205,8 @@ export type BillEvent =
   | VetoedEvent
   | EnactedEvent
   | LapsedEvent
-  | ToldEvent;
+  | ToldEvent
+  | RecusedEvent;
 
 /** A bill's record, as its document holds it. */
 export interface BillRecord {
@@ -302,8 +340,19 @@ export class BillLedger {
   }
 
   /** Every vote a version of this bill has had — for "ever took a position" (G8). */
-  public votes(): number[] {
+  public votes(): string[] {
     return this.record.events.filter((e): e is SecondedEvent => e.kind === 'seconded').map((e) => e.vote);
+  }
+
+  /**
+   * ⭐ Who stands recused now, and from which houses (4.3, D38) — the
+   * latest recusal each member filed; one with no houses has ended.
+   */
+  public recusals(): Map<string, string[]> {
+    const latest = new Map<string, string[]>();
+    for (const e of this.record.events) if (e.kind === 'recused') latest.set(e.by, e.houses);
+    for (const [by, houses] of latest) if (houses.length === 0) latest.delete(by);
+    return latest;
   }
 
   /** Has the notice keyed `what` been told? */
@@ -542,7 +591,8 @@ export class BillLedger {
       e.kind === 'vetoed' ||
       e.kind === 'enacted' ||
       e.kind === 'lapsed' ||
-      e.kind === 'told'
+      e.kind === 'told' ||
+      e.kind === 'recused'
     );
   }
 }

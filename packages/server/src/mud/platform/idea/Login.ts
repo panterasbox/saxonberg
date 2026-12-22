@@ -25,7 +25,7 @@
 
 import { SEXES_BY_SYSTEM } from "../../lib/species/SexDetermination";
 import { SecurityApi } from "../../api/security";
-import { TemplatePaths } from "../../lib/paths";
+import { TemplatePaths, TemplatePathPrefixes } from "../../lib/paths";
 import { Idea } from "../../lib/stuff/Idea";
 import { StuffApi } from "../../api/stuff";
 import { AppApi } from "../../api/app";
@@ -44,7 +44,7 @@ import { ClientStateMixin } from "../../lib/connection/ClientState";
 import { SaxonbergClientMixin } from "../../lib/connection/SaxonbergClient";
 import { SensorMixin } from "../../lib/message/Sensor";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
-import { GoogleProfile } from "../../lib/identity/GoogleProfile";
+import { AccountLink } from "../../lib/identity/AccountLink";
 import Avatar, { type ArrivalWatching } from "../../lib/character/Avatar";
 import { Refusal } from "../../lib/errors";
 import type { CommandContributions } from "../../api/command";
@@ -56,7 +56,7 @@ import type {
   CharGenRosterPayload,
 } from "@saxonberg/types";
 import type Interactive from "./Interactive";
-import type Species from "./species/Species";
+import type Species from "../../lib/species/Species";
 import type { User } from "../../lib/identity/User";
 import { SpeciesApi } from '../../api/species';
 import { ModerationApi } from '../../api/moderation';
@@ -384,7 +384,7 @@ export default class Login extends LoginBase {
 
     // Transient template at a unique guest path. Pronouns are NOT
     // overridden — the seed's `they` carries through (always they/them).
-    const path = `${Avatar.TEMPLATE_PATH_PREFIX}guest-${SecurityApi.uuid()}`;
+    const path = `${TemplatePathPrefixes.guestAvatar}${SecurityApi.uuid()}`;
     const data: Record<string, unknown> = {
       ...seed.data,
       // Guests spawn at the same app-config default as enrolled avatars
@@ -626,7 +626,8 @@ export default class Login extends LoginBase {
     };
     try {
       if (b.lastSeen !== undefined) entry.lastSeen = b.lastSeen;
-      entry.playStanding = StandingApi.bandOf(Avatar.getTemplatePath(b.playerId), "consumer").name;
+      const play = this.accountPlayBand(b.playerId);
+      if (play) entry.playStanding = play;
       if (species) {
         const binomial = species.getBinomial();
         if (binomial) entry.binomial = binomial;
@@ -720,17 +721,29 @@ export default class Login extends LoginBase {
     }
   }
 
+  /**
+   * The account's Play band when `playerId` is its Compact character, else
+   * undefined — Play is the account's, shown on that one character
+   * (standing plan W1). The same roll-up `standing` and the shelf read.
+   */
+  private accountPlayBand(playerId: string): string | undefined {
+    const user = this.interactive.getUser();
+    if (user.compactCharacterId() !== playerId) return undefined;
+    const subjects = user.accountSubjects();
+    if (!subjects) return undefined;
+    return StandingApi.standingForAccount(subjects.subject, subjects.members, "consumer").band.name;
+  }
+
   private rosterFigures(a: Avatar): Partial<CharGenRosterEntry> {
     const out: Partial<CharGenRosterEntry> = {};
     try {
       const lastSeen = a.getLastSeen();
       if (lastSeen !== undefined) out.lastSeen = lastSeen;
 
-      // The person, never the lineage every player body shares (D1).
-      const subject = a.getIdentityPath();
-      if (subject) {
-        out.playStanding = StandingApi.bandOf(subject, "consumer").name;
-      }
+      // ⭐ Play is the account's (standing plan W1): carried on the
+      // account's Compact character's entry only.
+      const play = this.accountPlayBand(a.getPlayerId());
+      if (play) out.playStanding = play;
 
       // Species presentation: the binomial the dossier prints, and the
       // species plate. ⚠ The plate is a bucket-relative key (the
@@ -776,9 +789,9 @@ export default class Login extends LoginBase {
     accountName?: string;
   }> {
     try {
-      const user = this.interactive.getUser();
-      if (!user.googleProfileId) return {};
-      const profile = await GoogleProfile.findById(user.googleProfileId);
+      const userId = this.interactive.getUser()._id;
+      if (!userId) return {};
+      const [profile] = await AccountLink.forUser(userId, "google");
       const given = profile?.givenName;
       const display = profile?.displayName;
       return {

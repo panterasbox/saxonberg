@@ -69,7 +69,7 @@ const WORLD = [
     },
   },
   {
-    path: '/stuff/idea/Locality/terminus',
+    path: '/address/terminus',
     class: '/platform/idea/Locality',
     data: { name: 'terminus', _reach: 'kestrel:headwaters', _catchmentKm2: 800 },
   },

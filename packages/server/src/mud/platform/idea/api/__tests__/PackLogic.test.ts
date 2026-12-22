@@ -295,7 +295,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
   it('insert: name-bank files → stamped name-bank documents at the pack root + name-banks/<file>', async () => {
     const root = writePack(
       'p',
-      [{ rel: HOMO, class: '/platform/idea/species/Species' }],
+      [{ rel: HOMO, class: '/platform/idea/species/Person' }],
       [],
       [
         { key: 'common', given: ['Alden', 'Bella'], surname: ['Ashby'] },
@@ -399,11 +399,11 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     expect(sp!.documents['name-bank']).toBeGreaterThan(0);
     expect(nameBankRows().some((b) => bankKey(b) === 'common')).toBe(true);
 
-    // The descriptor-bank content kind: the pools an unidentified magic
+    // The descriptor-bank document kind: the pools an unidentified magic
     // item draws its appearance from (magic-items D32). Same shape as
-    // name banks, one kind over.
+    // name banks, one kind over — six, at arcana's own path.
     const desc = results.find((r) => r.packId === 'arcana');
-    expect(desc).toBeDefined();
+    expect(desc!.documents['descriptor-bank']).toBe(6);
 
     // The template packs of wave 2: the arcane library — magic's catalog
     // (the spells, the 2 loci, the 13 items, the 3 draughts) — and the
@@ -428,10 +428,11 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     expect(arcane!.inserted).toContain('/stuff/thing/magic/ring-of-veil');
     const hollis = results.find((r) => r.packId === 'corpo-hollis');
     expect(hollis!.inserted.sort()).toEqual([
-      '/corpo/hollis', // the org chart (content-packs wave 3)
-      '/stuff/idea/corpo/Brand/hollis-cane',
-      '/stuff/idea/corpo/Brand/hollis-pal',
-      '/stuff/idea/corpo/Brand/old-hollis',
+      // The firm's folder (paths W5): its marks under it, its chart beside.
+      '/corpo/hollis/brands/hollis-cane',
+      '/corpo/hollis/brands/hollis-pal',
+      '/corpo/hollis/brands/old-hollis',
+      '/corpo/hollis/organization', // the org chart (content-packs wave 3)
       '/stuff/idea/corpo/Corpo/hollis',
       // Capital + the mark, nothing else: Hollis's bottling floor is a
       // product of the distilling trade and ships with trade-distilling.

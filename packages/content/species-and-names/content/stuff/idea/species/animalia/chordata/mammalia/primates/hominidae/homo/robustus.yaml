@@ -1,0 +1,50 @@
+# Homo robustus — fantasy dwarf. Same biped anatomy as sapiens; the
+# vision profile shifts toward scotopic (better in low light), and the
+# lifespan stretches to ~400 years. Recommended pick over Homo elvicus
+# for v1 because the visual contrast against sapiens is sharper in
+# composition tables.
+extends: /stuff/idea/species/kind/hominid
+data:
+  binomial: Homo robustus
+  commonNames: ["dwarf"]
+  # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
+  # would inherit. ⭐ The fiction — *stone-sturdy and stout* — FALLS OUT of the
+  # arithmetic rather than being asserted: girth = √(mass/stature)
+  # = 7.10 against the human's 6.32, so this one is third-shortest and fifth-heaviest.
+  # ⚠ Paid for, deliberately: mass drives carry capacity, basal
+  # drain, thermal mass and the mass-scaled fist alike. Do not
+  # 'balance' the cost away — incomparability is the point.
+  adultMass: 68
+  stature: 1.35
+  vitalProfile:
+    coreTemperature: { baseline: 310, survivableMin: 299, survivableMax: 316 }
+    heartRate: { baseline: 60, survivableMin: 28, survivableMax: 210 }
+    respiratoryRate: { baseline: 14, survivableMin: 5, survivableMax: 38 }
+    bloodPressureSystolic: { baseline: 125, survivableMin: 70, survivableMax: 205 }
+    bloodPressureDiastolic: { baseline: 82, survivableMin: 40, survivableMax: 135 }
+    spo2: { baseline: 98, survivableMin: 68, survivableMax: 100 }
+    bloodVolume: { baseline: 5.5, survivableMin: 3.6, survivableMax: 5.5 }
+  # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
+  bloodGroups:
+    alleles: { A: 0.05, B: 0.45, O: 0.5 }
+    system: hominid
+  lifespanMax: 400
+  circadianBand: diurnal
+  senses:
+    vision:
+      scotopicMin: pitch-black
+      photopicMax: bright
+      bandShift: -1
+  longDescription: >-
+    A short, broad-shouldered figure, thick through the chest and
+    deep-rooted in stance, with the weathered, stone-patient look of
+    someone bred to the dark and the deep.
+  nameBanks: [/species-and-names/name-banks/dwarvish]
+  facultyProfile: { depth: mid, serenity: low, composure: high }
+  temperament:
+    - { disposition: patience, valence: 3 }
+    - { disposition: boldness, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: dwarf-figure, words: "short and broad as a doorway, heavily bearded", detail: figure }

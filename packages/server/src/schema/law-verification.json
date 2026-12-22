@@ -1,0 +1,54 @@
+{
+  "bindings": [
+    {
+      "clause": "money-act/2.1",
+      "binding": "money-act/2.1#settle",
+      "module": "packages/server/src/mud/platform/idea/api/BankingLogic.ts",
+      "member": "BankingLogic.settle",
+      "test": "packages/server/src/mud/lib/banking/__tests__/money-act.law.test.ts › a sale moves the price from buyer to seller and makes no money",
+      "testFile": "packages/server/src/mud/lib/banking/__tests__/money-act.law.test.ts",
+      "bindingDigest": "9d7cb51887cab5e89f3adfe1b82da678729db8c6186eb17c76452432ee53b31c",
+      "testDigest": "6193fddce3bec91a9b280ed505368063fe6dbe45f0de252b193ee0542084eef1"
+    },
+    {
+      "clause": "newton-cooling/1.1",
+      "binding": "newton-cooling/1.1#getTemperature",
+      "module": "packages/server/src/mud/lib/thermal/Thermal.ts",
+      "member": "ThermalMixin.getTemperature",
+      "test": "packages/server/src/mud/lib/thermal/__tests__/newton-cooling.law.test.ts › a body moves toward its surroundings' temperature by the closed form",
+      "testFile": "packages/server/src/mud/lib/thermal/__tests__/newton-cooling.law.test.ts",
+      "bindingDigest": "ef3bc498a241f7fa35a98fa1b5e69789d30cf72ba32bd6ed66ec2b0aded441e4",
+      "testDigest": "3907212d57f5348d30a125699223e753d37abb115301d84c4cf99ac1cfe886a3"
+    },
+    {
+      "clause": "standing-act/B.1",
+      "binding": "standing-act/B.1#finalityOf",
+      "module": "packages/server/src/mud/platform/idea/api/ModerationLogic.ts",
+      "member": "ModerationLogic.finalityOf",
+      "test": "packages/server/src/mud/api/__tests__/standing-act.law.test.ts › a hold is final when it ends or a seat lifts it; a dismissal at once",
+      "testFile": "packages/server/src/mud/api/__tests__/standing-act.law.test.ts",
+      "bindingDigest": "2b6899b507b4627e9824a387753db924bba51fa9d86cde14d6185b708680c65e",
+      "testDigest": "155b160e0eb067587c76bd17a5a59eeefefc908b711c6fd10ef6f3b7a3efadbf"
+    },
+    {
+      "clause": "votes-act/4.1",
+      "binding": "votes-act/4.1#doubleMajority",
+      "module": "packages/server/src/mud/platform/idea/api/FloorLogic.ts",
+      "member": "FloorLogic.doubleMajority",
+      "test": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts › yea by standing, nay by head: fails, and says which",
+      "testFile": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts",
+      "bindingDigest": "a64459467d74c97614810ba6f13339c12cb4338d2be1d2ce1dbfa7ffbbcea26f",
+      "testDigest": "b380913e9a8f2a3f150493ac92b34cd054b98bdd50d76416d3822ca73f644a8b"
+    },
+    {
+      "clause": "votes-act/4.4",
+      "binding": "votes-act/4.4#houseCount",
+      "module": "packages/server/src/mud/platform/idea/api/VoteLogic.ts",
+      "member": "VoteLogic.houseCount",
+      "test": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts › yea outweighs nay by standing, not by head",
+      "testFile": "packages/server/src/mud/api/__tests__/votes-act.law.test.ts",
+      "bindingDigest": "5efef4b725ec8b581dfe4ad6ffe600e4ce7d24b61ebde420f37a18fe8f4bf4b4",
+      "testDigest": "b380913e9a8f2a3f150493ac92b34cd054b98bdd50d76416d3822ca73f644a8b"
+    }
+  ]
+}

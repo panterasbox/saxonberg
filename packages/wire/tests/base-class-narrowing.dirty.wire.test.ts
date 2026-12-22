@@ -65,7 +65,7 @@ declareFile({
     'trade-farming',
     'trade-ranching',
     'trade-shopkeeping',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'trade-hospitality',
   ],
   dirtyReason: DIRTY_REASON,

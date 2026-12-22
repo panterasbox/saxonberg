@@ -1,0 +1,25 @@
+# A group — a roll of people kept at a path (paths D5): whoever holds the
+# pen at its path holds the group. There is no owner field and no owner
+# role: hand the path and you hand the group. A player's own groups are at
+# `~/groups/<name>`; a pack's at `<its root>/groups/<name>`; the Moderators'
+# Guild's roll at `/guild/moderators/members`.
+#
+# `members` are identity paths. `admins` (absent, not empty) are people the
+# pen holder has trusted to add and remove members — a delegated grant,
+# never the pen. `title` is what a line calls the group ("the Moderators'
+# Guild"); absent, the path's leaf.
+#
+# Kept by the grouping logic alone (`filed: kept`): `group make`, `add`,
+# `remove`, `role`, `rename` and `delete` write it, each asking the pen at
+# the act. Who may read its roster is the path's readers — and its own
+# members and admins. A pack requires its groups by path in its manifest
+# (`requires.groups`); nothing ships one as a file.
+title: Group
+traits:
+  filed: kept
+  keyworded: {}
+fields:
+  title: { type: string }
+  purpose: { type: string }
+  members: { type: list, required: true, index: members }
+  admins: { type: list, index: admins }

@@ -1,0 +1,7 @@
+# Where `standing` is shown: every chamber is the account's, shown on its
+# Compact character — said under the figures there, and alone on any other
+# of the account's characters.
+facts:
+  name: text
+says: "These are shown on {{ name }}, your Compact character."
+topic: act.deed

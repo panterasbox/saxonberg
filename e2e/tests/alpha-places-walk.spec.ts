@@ -75,7 +75,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     await answer(page, 'Anything else', 'no');
     await answer(page, '18 or over', 'yes');
     await answer(page, 'Off-platform handles', '');
-    await expect.poll(() => transcript(page), { timeout: 15_000 }).toContain("Applied to join the Moderators' Guild");
+    await expect.poll(() => transcript(page), { timeout: 15_000 }).toContain("to the Moderators' Guild is filed");
     const { state } = await mintSession({ handle: 'founder', withCharacter: true, startLocation: '/world/lounge/place/bar' });
     const founder = await enterWorld(browser, state);
     try {
@@ -86,7 +86,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     } finally {
       await founder.context.close();
     }
-    await sayAwaiting(page, 'go south', "Pantera's Box Lounge");
+    await sayAwaiting(page, 'go south', "The Pantera's Box Lounge");
     await sayAwaiting(page, 'tpa', /Saxonberg\s+free\s+✓ ticket/);
 
     // 1 — the first jump, from the lounge's terminal, into the Square's booth.
@@ -118,7 +118,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     // room's look is how you know you went.
     await sayAwaiting(page, 'go southeast', 'an empty plinth of polished black stone');
     await sayAwaiting(page, 'go booth', BOOTH);
-    const again = await sayAwaiting(page, 'teleport lounge', /Pantera's Box Lounge/, 120_000);
+    const again = await sayAwaiting(page, 'teleport lounge', /The Pantera's Box Lounge/, 120_000);
     expect(again).not.toContain('You pull the lever');
     expect(again).not.toContain('The console chimes.');
   } finally {

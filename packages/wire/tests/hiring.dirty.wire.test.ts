@@ -12,7 +12,9 @@
  *   two employers on one filing each read and decide only their own; two ads
  *   titled *Moderators' Guild* tie, numbered with who posted each;
  * - step 13 — the bar (NPC-run) still hires on the spot;
- * - steps 14–15 — the founding appropriation and the show-moderator's wage
+ * - steps 14–15 — an appropriation and a waged, members-only seat's pay
+ *   (the staged Criers' Guild and its newsroom — standing W4, D42: the
+ *   show-moderator seat they stood in for was deleted)
  *   (*short*: two game-hours);
  * - step 16 — `help job` / `help clock` promise no instant hire;
  * - step 17 — *staged*: a restart; every hiring fact reads back (a cold boot
@@ -50,8 +52,9 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'hiring.dirty.wire.test.ts',
-  // `saxonberg` ships the Moderators' Guild, its ad and the show's company
-  // (alpha-places D23); `test-fixtures` the realm's rows (the banking hall).
+  // `saxonberg` ships the Moderators' Guild and its ad (alpha-places D23);
+  // `test-fixtures` the realm's rows (the banking hall) and the staged
+  // Criers' Guild with its waged newsroom (standing W4).
   packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
@@ -62,7 +65,7 @@ const CHANDLERY = '/world/testbed/idea/chandlery';
 const GUILD = '/guild/moderators';
 /** What Iffy answers the guild's seven questions with, in order (§ 25c). */
 const IFFY_ANSWERS = [
-  'constable, show moderator',
+  'constable, the Post',
   'a Discord server, two years',
   'to keep the conversation usable',
   'step in, separate them, and ask each what happened',
@@ -72,7 +75,7 @@ const IFFY_ANSWERS = [
 ] as const;
 /** The guild's questions as they are asked (the transcript's words). */
 const GUILD_ASKS = [
-  'What would you like to do? (any of: constable, show moderator, the Post, the floor)',
+  'What would you like to do? (any of: constable, the Post, the floor)',
   'Have you moderated anywhere before? Where, and for how long — "never" is fine.',
   'Why do you want to?',
   'Two people are arguing in a public channel and it is turning personal. What do you do first?',
@@ -80,32 +83,28 @@ const GUILD_ASKS = [
   'Are you 18 or over? (yes/no)',
   'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
 ] as const;
-const CONSTABULARY = '/compact/constabulary';
-/** The show's company (W5; Pantera's Box Studios on B Street since alpha-places D23). */
-const COMPANY = '/world/saxonberg/studio/idea/panteras-box-studios';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 /**
- * The company is headed by its owner's account, named by his Twitch login
- * (archive D52); the founder's session links it, so the founder appoints the
- * show's moderators as the company's owner, not as Prime Minister.
+ * ⭐ The staged waged seat (standing W4, D42): the testbed newsroom's
+ * `crier`, 1z a game-hour, members of the Criers' Guild only — the shape the
+ * deleted show-moderator seat had. Both are executive seats' (the Prime Minister's
+ * and the Registrar of Corporations'), so the
+ * founder (by default every executive seat) admits and appoints. No
+ * premises: a crier clocks on from anywhere (hiring D11).
  */
+const NEWSROOM = '/world/testbed/idea/newsroom';
+const CRIERS = '/world/testbed/idea/criers-guild';
+/** The founder's Twitch login: the founder signs in linked by it (the PM's seat by rule). */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 /** The Office of the Prime Minister — it publishes the founding release. */
-const EXECUTIVE = '/compact/executive';
-/**
- * Where Iffy clocks on: the studio's green room. Since alpha-places W7 the
- * company operates its B Street premises (the set and the green room), so a
- * show moderator clocks on there — no longer from anywhere (hiring D11 held
- * only while the company had no premises). The green room's door admits the
- * studio's seat holders by record (alpha-places D12).
- */
-const GREEN_ROOM = '/world/saxonberg/studio/place/green-room';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 /** A Goodkin branch, where a worker's balance is read (`bank` banks here). */
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /** The founding release (requirements § Surface decisions; moderation-slate § 25d). */
-const FOUNDING_HEADLINE = "Founding appropriation to Pantera's Box Studios";
+const FOUNDING_HEADLINE = 'Founding appropriation to the testbed newsroom';
 const FOUNDING_BODY =
-  "500 zorkmids from the treasury to Pantera's Box Studios, founding capital for the show's moderation; " +
-  'enacted by the founder, who owns the recipient; open to the first legislature\'s review.';
+  "500 zorkmids from the treasury to the testbed newsroom, founding capital for its criers' wages; " +
+  'enacted by the founder; open to the first legislature\'s review.';
 const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
 
@@ -248,6 +247,8 @@ let iffy: Session | undefined;
 let dee: Session | undefined;
 /** Bea's *Market Street hands* application (step 11) — step 17 reads it back. */
 let marketStreetApp = '';
+/** The tannery's own number for the same filing (paths D7: each house numbers its own). */
+let marketStreetTanneryApp = '';
 /** Bea's *Shop hands* application (step 10). */
 let shopHandsApp = '';
 /** ⚠ Filled by W4's step 2: Iffy's guild application, and what the founder heard when it landed. */
@@ -320,9 +321,8 @@ suite('hiring — an ad, an application (W2)', () => {
     ]);
     expectOk(applied.r);
     expect(applied.text, applied.text).toContain('Applying for: hand and porter (the testbed chandlery).');
-    expect(applied.text, applied.text).toContain(
-      "Applied for hand and porter at the testbed chandlery. You'll hear back here — `job application` shows where it stands.",
-    );
+    // paths D7: the number is the house's own.
+    expect(applied.text, applied.text).toMatch(/Your application \d+ to the testbed chandlery is filed\. The owner will read it\./);
 
     const mine = await say(bea, 'job application');
     expect(mine.text, mine.text).toMatch(
@@ -359,8 +359,9 @@ suite('hiring — an ad, an application (W2)', () => {
     // W3: and it is gone from the founder's `house applications` (the
     // tannery's hand is the founder's job) — absent, not merely unlisted.
     const list = await say(founder, 'house applications');
-    expect(list.text, list.text).not.toMatch(new RegExp(`(^| )${appNo!} ${named(cal)}, through`, 'i'));
-    const read = await say(founder, `house application ${appNo!}`);
+    expect(list.text, list.text).not.toMatch(new RegExp(` ${appNo!}\\. ${named(cal)} — `, 'i'));
+    // paths D7: the number is the tannery's own — named with `at`.
+    const read = await say(founder, `house application ${appNo!} at tannery`);
     expect(read.text, read.text).toContain('For: hand at the testbed tannery (withdrawn)');
     // Somebody who appoints for nothing: the transcript's empty line.
     const empty = await say(cal, 'house applications');
@@ -375,45 +376,48 @@ suite('hiring — an ad, an application (W2)', () => {
     const applied = await applyWith(bea, `job apply ${n} --for runner --for hand`, ['Weekdays, mornings']);
     expect(applied.asked).toEqual(['Which days can you work?']);
     expectOk(applied.r);
+    // ⭐ paths D7: one application to each house, each numbered by its own.
     const mine = await say(bea, 'job application');
-    const app = /(\d+) Market Street hands — runner at the testbed chandlery: waiting; hand at the testbed tannery: waiting/.exec(
-      mine.text,
-    )?.[1];
+    const app = /(\d+) Market Street hands — runner at the testbed chandlery: waiting/.exec(mine.text)?.[1];
+    const tanneryApp = /(\d+) Market Street hands — hand at the testbed tannery: waiting/.exec(mine.text)?.[1];
     expect(app, mine.text).toBeDefined();
+    expect(tanneryApp, mine.text).toBeDefined();
     marketStreetApp = app!;
+    marketStreetTanneryApp = tanneryApp!;
 
     // ⭐ The shopkeeper: the chandlery's runner, and NOTHING of the tannery.
     const shopList = await say(shopkeeper, 'house applications');
     expect(shopList.text, shopList.text).toMatch(
-      new RegExp(`${app!} ${named(bea)}, through Market Street hands — runner at the testbed chandlery, `, 'i'),
+      new RegExp(` ${app!}\\. ${named(bea)} — runner — waiting`, 'i'),
     );
-    const shopRead = await say(shopkeeper, `house application ${app!}`);
+    const shopRead = await say(shopkeeper, `house application ${app!} at chandlery`);
     expect(shopRead.text, shopRead.text).toMatch(new RegExp(`Application ${app!} — ${named(bea)}, through Market Street hands, `, 'i'));
     expect(shopRead.text, shopRead.text).toContain('For: runner at the testbed chandlery');
     expect(shopRead.text, shopRead.text).toContain('Which days can you work? Weekdays, mornings');
     expect(shopRead.text, shopRead.text).not.toContain('tannery');
 
     // ⭐ The founder: the tannery's hand, and NOTHING of the chandlery.
-    const founderRead = await say(founder, `house application ${app!}`);
+    const founderRead = await say(founder, `house application ${tanneryApp!} at tannery`);
     expect(founderRead.text, founderRead.text).toContain('For: hand at the testbed tannery');
     expect(founderRead.text, founderRead.text).not.toContain('chandlery');
 
     // Neither reads the other's: the founder cannot read *Shop hands*.
-    const notYours = await say(founder, `house application ${shopHandsApp}`);
-    expect(reasonOf(notYours.r)).toBe('hiring-not-yours');
-    expect(notYours.text, notYours.text).toContain(`You don't appoint for any job on application ${shopHandsApp}.`);
-    const cannotDecide = await say(founder, `house decline ${shopHandsApp}`);
-    expect(cannotDecide.text, cannotDecide.text).toContain(`You don't appoint for any job on application ${shopHandsApp}.`);
+    // (A dirty world may give the founder's own houses an application of
+    // that number too: then `at chandlery` names none of theirs.)
+    const notYours = await say(founder, `house application ${shopHandsApp} at chandlery`);
+    expect(['hiring-not-yours', 'hiring-no-such-house']).toContain(reasonOf(notYours.r));
+    expect(notYours.text, notYours.text).not.toContain('For:');
+    const cannotDecide = await say(founder, `house decline ${shopHandsApp} at chandlery`);
+    expect(['hiring-not-yours', 'hiring-no-such-house']).toContain(reasonOf(cannotDecide.r));
 
     // Each decides its own: the founder declines the tannery's hand; the
     // chandlery's runner still waits on the shopkeeper.
-    const declined = await say(founder, `house decline ${app!}`);
+    const declined = await say(founder, `house decline ${tanneryApp!} at tannery`);
     expectOk(declined.r);
     expect(declined.text, declined.text).toMatch(new RegExp(`Declined ${named(bea)} for hand at the testbed tannery\\.`, 'i'));
     const after = await say(bea, 'job application');
-    expect(after.text, after.text).toContain(
-      `${app!} Market Street hands — runner at the testbed chandlery: waiting; hand at the testbed tannery: declined`,
-    );
+    expect(after.text, after.text).toContain(`${app!} Market Street hands — runner at the testbed chandlery: waiting`);
+    expect(after.text, after.text).toContain(`${tanneryApp!} Market Street hands — hand at the testbed tannery: declined`);
     note(`step 11: application ${app!} — the shopkeeper read the runner only, the founder the hand only; the founder declined the hand`);
   }, 180_000);
 
@@ -426,7 +430,7 @@ suite('hiring — an ad, an application (W2)', () => {
     const toldHired = await bea.listen(800, { sinceDrain: true });
     expect(toldHired, toldHired).toContain("You've been appointed hand at the testbed chandlery.");
 
-    const declined = await say(shopkeeper, `house decline ${shopHandsApp} --for porter`);
+    const declined = await say(shopkeeper, `house decline ${shopHandsApp} at chandlery --for porter`);
     expectOk(declined.r);
     expect(declined.text, declined.text).toMatch(new RegExp(`Declined ${named(bea)} for porter at the testbed chandlery\\.`, 'i'));
     const toldDeclined = await bea.listen(800, { sinceDrain: true });
@@ -439,7 +443,7 @@ suite('hiring — an ad, an application (W2)', () => {
       `${shopHandsApp} Shop hands — hand at the testbed chandlery: appointed; porter at the testbed chandlery: declined`,
     );
     // Decided already: the shopkeeper's second decline is refused.
-    const again = await say(shopkeeper, `house decline ${shopHandsApp}`);
+    const again = await say(shopkeeper, `house decline ${shopHandsApp} at chandlery`);
     expect(reasonOf(again.r)).toBe('hiring-decided');
 
     // ⭐ The guild's ad (saxonberg, W4) and the chandlery's share a title:
@@ -492,7 +496,7 @@ suite('hiring — an ad, an application (W2)', () => {
    * number) and `founderHeard` (what the founder, signed in, heard when it
    * landed). Written, not run.
    */
-  suite('hiring — Iffy joins the guild (steps 1–8), and the show pays her (14, 15)', () => {
+  suite('hiring — Iffy joins the guild (steps 1–8), and a waged seat pays her (14, 15)', () => {
     beforeAll(async () => {
       iffy ??= await Session.open(uniqueHandle('hire-iffy'), { startLocation: MARKET });
       // The founder appoints her by name, and she mutes Cal by his (step 7),
@@ -506,10 +510,10 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ads.text, ads.text).toMatch(/\d+ Moderators' Guild — by the Moderators' Guild: member/);
       expect(ads.text, ads.text).toContain('Openings:');
       expect(ads.text, ads.text).toContain("constable — the Constabulary: hires members of the Moderators' Guild");
-      // W5: the company's seat, its pay by the seat's own `payPhrase()` (G8).
-      expect(ads.text, ads.text).toContain(
-        "show-moderator — Pantera's Box Studios: hires members of the Moderators' Guild · 1 zorkmid a game-hour",
-      );
+      // ⭐ The legislature's floor deputies (standing W4, D42) hire from the
+      // guild too; unpaid, so no pay phrase.
+      expect(ads.text, ads.text).toContain("floor-deputy — the Sergeant at Arms: hires members of the Moderators' Guild");
+      expect(ads.text, ads.text).not.toContain('show-moderator');
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
 
       const ad = await say(iffy!, `job ad ${n}`);
@@ -520,12 +524,12 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ad.text, ad.text).toContain(
         "Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.",
       );
-      expect(ad.text, ad.text).toContain('Job: member — reviewed by the guild master.');
+      expect(ad.text, ad.text).toContain('Job: member — reviewed by the Guild Master.');
       expect(ad.text, ad.text).toContain('Questions: 6, plus 1 optional.');
-      note(`step 1: the guild's ad is #${n} for Iffy; the constable and show-moderator seats hire members of the guild`);
+      note(`step 1: the guild's ad is #${n} for Iffy; the constable and floor-deputy seats hire members of the guild`);
     }, 120_000);
 
-    it("step 2 [instant · player] — Iffy `job apply`s, picks constable and show moderator, answers each question once; told *Applied to join the Moderators' Guild*", async () => {
+    it("step 2 [instant · player] — Iffy `job apply`s, picks constable and the Post, answers each question once; told *Your application <n> to the Moderators' Guild is filed*", async () => {
       const ads = await say(iffy!, 'job ads');
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
       await founder.drainProse();
@@ -534,9 +538,8 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(applied.asked).toEqual([...GUILD_ASKS]);
       expectOk(applied.r);
       expect(applied.text, applied.text).toContain("Applying for: member (the Moderators' Guild).");
-      expect(applied.text, applied.text).toContain(
-        "Applied to join the Moderators' Guild. You'll hear back here — `job application` shows where it stands.",
-      );
+      // The transcript's line (paths D7): the number is the guild's own.
+      expect(applied.text, applied.text).toMatch(/Your application \d+ to the Moderators' Guild is filed\. The Guild Master will read it\./);
       const mine = await say(iffy!, 'job application');
       guildRun.iffyApp =
         /(\d+) Moderators' Guild — member at the Moderators' Guild: waiting/.exec(mine.text)?.[1] ?? '';
@@ -550,22 +553,22 @@ suite('hiring — an ad, an application (W2)', () => {
       const { iffyApp, founderHeard } = guildRun;
       expect(iffyApp, 'W4 step 2 sets the application number').not.toBe('');
       expect(founderHeard, founderHeard).toMatch(
-        new RegExp(`${named(iffy!)} applied through Moderators' Guild: member\\. \\(\`house application ${iffyApp}\`\\)`, 'i'),
+        new RegExp(`${named(iffy!)} applied through Moderators' Guild: member\\. \\(\`house application ${iffyApp} at moderators\`\\)`, 'i'),
       );
       const list = await say(founder, 'house applications');
       expect(list.text, list.text).toContain('Applications waiting for you:');
       expect(list.text, list.text).toMatch(
-        new RegExp(`${iffyApp} ${named(iffy!)}, through Moderators' Guild — member at the Moderators' Guild, `, 'i'),
+        new RegExp(` ${iffyApp}\\. ${named(iffy!)} — member — waiting`, 'i'),
       );
-      const read = await say(founder, `house application ${iffyApp}`);
+      const read = await say(founder, `house application ${iffyApp} at moderators`);
       expect(read.text, read.text).toMatch(new RegExp(`Application ${iffyApp} — ${named(iffy!)}, through Moderators' Guild, `, 'i'));
       expect(read.text, read.text).toContain("For: member at the Moderators' Guild");
       // The stated interests, as the record keeps them (B2: the TEXT).
-      expect(read.text, read.text).toContain('What would you like to do? constable, show moderator');
+      expect(read.text, read.text).toContain('What would you like to do? constable, the Post');
       expect(read.text, read.text).toContain('Have you moderated anywhere before?');
       // Step 11's clause: the shopkeeper cannot read the guild application.
-      const notYours = await say(shopkeeper, `house application ${iffyApp}`);
-      expect(reasonOf(notYours.r)).toBe('hiring-not-yours');
+      const notYours = await say(shopkeeper, `house application ${iffyApp} at moderators`);
+      expect(['hiring-not-yours', 'hiring-no-such-house']).toContain(reasonOf(notYours.r));
       note(`step 3: the founder heard application ${iffyApp} at once; listed; read with Iffy's interests; the shopkeeper refused`);
     }, 120_000);
 
@@ -599,7 +602,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(mine.text, mine.text).toContain(`${iffyApp} Moderators' Guild — member at the Moderators' Guild: appointed`);
       // It has left the founder's list.
       const list = await say(founder, 'house applications');
-      expect(list.text, list.text).not.toMatch(new RegExp(`(^| )${iffyApp} ${named(iffy!)}, through`, 'i'));
+      expect(list.text, list.text).not.toMatch(new RegExp(` ${iffyApp}\\. ${named(iffy!)} — `, 'i'));
       // ⭐ Admission hires nowhere: Iffy holds no other seat — the
       // Constabulary's chart (the founder is its High Constable) has no Iffy.
       const chart = await say(founder, `house roster at ${CONSTABULARY}`);
@@ -608,13 +611,13 @@ suite('hiring — an ad, an application (W2)', () => {
       note(`step 5: Iffy admitted on application ${iffyApp}, told at once, the application appointed; no other seat`);
     }, 120_000);
 
-    it("step 6 [instant · player] — `house roster at` the guild shows Iffy with *wants: constable, show moderator*; Bea is refused it", async () => {
+    it("step 6 [instant · player] — `house roster at` the guild shows Iffy with *wants: constable, the Post*; Bea is refused it", async () => {
       const roster = await say(founder, 'house roster at moderators');
       expectOk(roster.r);
       // ⚠ A dirty world keeps earlier runs' members: the count is read, not fixed.
       expect(roster.text, roster.text).toMatch(/The Moderators' Guild — \d+ members?/);
       expect(roster.text, roster.text).toMatch(
-        new RegExp(`${named(iffy!)} since today wants: constable, show moderator`, 'i'),
+        new RegExp(`${named(iffy!)} since today wants: constable, the Post`, 'i'),
       );
       // Bea is neither a member nor an employer's authority.
       const refusedRoster = await say(bea, 'house roster at moderators');
@@ -656,9 +659,9 @@ suite('hiring — an ad, an application (W2)', () => {
         '',
       ]);
       expectOk(applied.r);
-      expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
+      expect(applied.text, applied.text).toContain("to the Moderators' Guild is filed.");
       const list = await say(founder, 'house applications');
-      const app = new RegExp(`(\\d+) ${named(bea)}, through Moderators' Guild — member`, 'i').exec(list.text)?.[1];
+      const app = new RegExp(` (\\d+)\\. ${named(bea)} — member`, 'i').exec(list.text)?.[1];
       expect(app, list.text).toBeDefined();
 
       // Bea signs out; the founder declines with the transcript's note.
@@ -666,7 +669,7 @@ suite('hiring — an ad, an application (W2)', () => {
       await signOut(bea);
       const declined = await say(
         founder,
-        `house decline ${app!} --note "Come back when you've moderated somewhere for a few months."`,
+        `house decline ${app!} at moderators --note "Come back when you've moderated somewhere for a few months."`,
       );
       expectOk(declined.r);
       expect(declined.text, declined.text).toMatch(new RegExp(`Declined ${named({ handle } as Session)} for member at the Moderators' Guild\\.`, 'i'));
@@ -691,14 +694,14 @@ suite('hiring — an ad, an application (W2)', () => {
       note(`step 8: Bea's application ${app!} declined with a note while signed out; told once at sign-in; refused the constable seat`);
     }, 240_000);
 
-    it("step 14 [instant · player] — the founder appropriates 500z to Pantera's Box Studios; the Office of the Prime Minister's release declares the conflict", async () => {
+    it("step 14 [instant · player] — the founder appropriates 500z to the testbed newsroom; the Office of the Prime Minister's release records it", async () => {
       const held = (t: string): number => Number(/holds: (\d+)/.exec(t)?.[1] ?? NaN);
       const advanced = (t: string): number => Number(/opening advances outstanding: (\d+)/.exec(t)?.[1] ?? NaN);
       const book0 = (await say(founder, 'treasury')).text;
-      const appropriated = await say(founder, `treasury appropriate 500 to ${COMPANY}`);
+      const appropriated = await say(founder, `treasury appropriate 500 to ${NEWSROOM}`);
       expectOk(appropriated.r);
       expect(appropriated.text, appropriated.text).toContain(
-        "The Treasury appropriates 500 zorkmids to Pantera's Box Studios. The supply is unchanged.",
+        'The Treasury appropriates 500 zorkmids to the testbed newsroom. The supply is unchanged.',
       );
       // ⭐ D12: the company had no account; the appropriation opened it by
       // the shipped door. G5: the opening advance may land beside the leg,
@@ -717,19 +720,23 @@ suite('hiring — an ad, an application (W2)', () => {
       const release = room.find((r) => r.headline === FOUNDING_HEADLINE);
       expect(release, JSON.stringify(room.map((r) => r.headline))).toBeDefined();
       expect(release!.publisher).toBe(EXECUTIVE);
-      expect(release!.body).toContain('enacted by the founder, who owns the recipient');
+      expect(release!.body).toContain('enacted by the founder');
       expect(release!.body).toContain("open to the first legislature's review");
-      note("step 14: 500z appropriated to Pantera's Box Studios (its account opened at the act); the founding release is in the press room");
+      note('step 14: 500z appropriated to the testbed newsroom (its account opened at the act); the founding release is in the press room');
     }, 120_000);
 
-    it('step 15 [short · player] — the founder appoints Iffy show moderator; Iffy clocks on from the lounge; two hours pass; `clock off` pays about 2z', async () => {
-      const appointed = await say(founder, `house appoint ${iffy!.handle} to show-moderator at ${COMPANY}`);
+    it("step 15 [short · player] — the founder admits Iffy to the Criers' Guild and appoints her crier at the newsroom; she clocks on from the market; two hours pass; `clock off` pays about 2z", async () => {
+      // ⭐ Members only: refused before she is one, in the transcript's words.
+      const early = await say(founder, `house appoint ${iffy!.handle} to crier at ${NEWSROOM}`);
+      expect(reasonOf(early.r)).toBe('hiring-not-member');
+      expectOk((await say(founder, `house appoint ${iffy!.handle} to member at ${CRIERS}`)).r);
+      const appointed = await say(founder, `house appoint ${iffy!.handle} to crier at ${NEWSROOM}`);
       expectOk(appointed.r);
       expect(appointed.text, appointed.text).toMatch(
-        new RegExp(`${named(iffy!)} is now show-moderator at Pantera's Box Studios\\.`, 'i'),
+        new RegExp(`${named(iffy!)} is now crier at the testbed newsroom\\.`, 'i'),
       );
       const told = await iffy!.listen(800, { sinceDrain: true });
-      expect(told, told).toContain("You've been appointed show-moderator at Pantera's Box Studios.");
+      expect(told, told).toContain("You've been appointed crier at the testbed newsroom.");
 
       // Iffy's balance, read at a Goodkin branch (`bank` banks where you stand).
       const handle = iffy!.handle;
@@ -753,18 +760,19 @@ suite('hiring — an ad, an application (W2)', () => {
       };
       const before = await balance();
 
-      // ⭐ The company's premises: Iffy clocks on in its green room.
+      // ⭐ No premises: Iffy clocks on from the market, naming the house
+      // (she holds other seats — the guilds' and the Constabulary's).
       iffy!.close();
-      iffy = await Session.open(handle, { startLocation: GREEN_ROOM });
-      const on = await say(iffy, 'clock on');
+      iffy = await Session.open(handle, { startLocation: MARKET });
+      const on = await say(iffy, `clock on at newsroom`);
       expectOk(on.r);
-      expect(on.text, on.text).toContain("You clock on at Pantera's Box Studios. 1 zorkmid a game-hour.");
+      expect(on.text, on.text).toContain('You clock on at the testbed newsroom. 1 zorkmid a game-hour.');
       // Two game-hours, Iffy connected throughout (signing out ends the shift).
       await advanceWorldClock('2 hours');
       expect(iffy.isOpen()).toBe(true);
-      const off = await say(iffy, 'clock off');
+      const off = await say(iffy, `clock off at newsroom`);
       expectOk(off.r);
-      expect(off.text, off.text).toContain("You clock off at Pantera's Box Studios. The wage settles to your account");
+      expect(off.text, off.text).toContain('You clock off at the testbed newsroom. The wage settles to your account');
       const after = await balance();
       // About 2z (200 hundredths): the rate times the game-hours stood (the
       // clock may run a little past two).
@@ -772,7 +780,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
       iffy.close();
       iffy = await Session.open(handle, { startLocation: MARKET });
-      note(`step 15: Iffy appointed show moderator, clocked on from the lounge, paid ${((after - before) / 100).toFixed(2)}z for two game-hours`);
+      note(`step 15: Iffy admitted to the Criers' Guild, appointed crier, clocked on from the market, paid ${((after - before) / 100).toFixed(2)}z for two game-hours`);
     }, 240_000);
   });
   /**
@@ -813,7 +821,7 @@ suite('hiring — an ad, an application (W2)', () => {
       // Bea signs out; the shopkeeper declines her runner with a note.
       const beaHandle = bea.handle;
       await signOut(bea);
-      const declined = await say(shopkeeper, `house decline ${marketStreetApp} --note "We filled the mornings."`);
+      const declined = await say(shopkeeper, `house decline ${marketStreetApp} at chandlery --note "We filled the mornings."`);
       expectOk(declined.r);
 
       const iffyHandle = iffy!.handle;
@@ -825,7 +833,7 @@ suite('hiring — an ad, an application (W2)', () => {
       founder = await Session.open('founder', { startLocation: MARKET, linked: { twitch: SHOW_OWNER_TWITCH } });
       const atDoor = await atTheDoor(founder);
       expect(atDoor, atDoor).toMatch(/\d+ applications? (is|are) waiting for you\. \(`house applications`\)/);
-      const read = await say(founder, `house application ${deeApp!}`);
+      const read = await say(founder, `house application ${deeApp!} at moderators`);
       expect(read.text, read.text).toContain("For: member at the Moderators' Guild");
       expect(read.text, read.text).toContain('What would you like to do? the floor');
       expect(read.text, read.text).toContain('Why do you want to? the regulars deserve a quiet room');
@@ -842,7 +850,10 @@ suite('hiring — an ad, an application (W2)', () => {
         `${shopHandsApp} Shop hands — hand at the testbed chandlery: appointed; porter at the testbed chandlery: declined`,
       );
       expect(beaMine.text, beaMine.text).toContain(
-        `${marketStreetApp} Market Street hands — runner at the testbed chandlery: declined — "We filled the mornings."; hand at the testbed tannery: declined`,
+        `${marketStreetApp} Market Street hands — runner at the testbed chandlery: declined — "We filled the mornings."`,
+      );
+      expect(beaMine.text, beaMine.text).toContain(
+        `${marketStreetTanneryApp} Market Street hands — hand at the testbed tannery: declined`,
       );
       expect(beaMine.text, beaMine.text).toContain("Moderators' Guild — member at the Moderators' Guild: declined");
 
@@ -853,17 +864,15 @@ suite('hiring — an ad, an application (W2)', () => {
         `${guildRun.iffyApp} Moderators' Guild — member at the Moderators' Guild: appointed`,
       );
       const roster = await say(founder, 'house roster at moderators');
-      expect(roster.text, roster.text).toMatch(new RegExp(`${named(iffy)} since .+? wants: constable, show moderator`, 'i'));
+      expect(roster.text, roster.text).toMatch(new RegExp(`${named(iffy)} since .+? wants: constable, the Post`, 'i'));
       const constables = await say(founder, `house roster at ${CONSTABULARY}`);
       expect(constables.text, constables.text).toMatch(new RegExp(named(iffy), 'i'));
-      const company = await say(founder, `house roster at ${COMPANY}`);
-      expect(company.text, company.text).toMatch(new RegExp(named(iffy), 'i'));
-      // On the company's premises (its green room), the show seat is the one to clock on to.
-      iffy.close();
-      iffy = await Session.open(iffyHandle, { startLocation: GREEN_ROOM });
-      const on = await say(iffy, 'clock on');
-      expect(on.text, on.text).toContain("You clock on at Pantera's Box Studios.");
-      expectOk(await iffy.cmd('clock off'));
+      const newsroom = await say(founder, `house roster at ${NEWSROOM}`);
+      expect(newsroom.text, newsroom.text).toMatch(new RegExp(named(iffy), 'i'));
+      // The crier's seat still clocks on, from anywhere.
+      const on = await say(iffy, `clock on at newsroom`);
+      expect(on.text, on.text).toContain('You clock on at the testbed newsroom.');
+      expectOk(await iffy.cmd(`clock off at newsroom`));
       note(`step 17: after a restart — Dee's application ${deeApp!} with its answers, the founder's waiting count, Bea's decided jobs and her note, Iffy's membership and both seats all read back`);
     }, 2_400_000); // stop (a shutdown save takes 170–205 s; WIRE_STOP_GRACE) + a cold boot (867–1,620 s under load)
   });
@@ -872,7 +881,7 @@ suite('hiring — an ad, an application (W2)', () => {
    * ⭐ **The front page's hiring block** (W6 — D15, D16). Step 18 reads the
    * staged anonymous route (`/auth/test-front` — the real route's own
    * fan-out, no memo) signed out: the guild's box with its member count and
-   * *membership is unpaid*, both employers with *filled of total* and pay,
+   * *membership is unpaid*, every employer with *filled of total* and pay,
    * *Shop hands* under ALSO HIRING, and no participant's name, answer or
    * note anywhere in it. Step 19 is the session half of the link — `job ad
    * <path>` signed in, from anywhere — and the staged Lamplighters' Guild
@@ -890,7 +899,7 @@ suite('hiring — an ad, an application (W2)', () => {
       return { text: JSON.stringify(hiring ?? null), hiring };
     }
 
-    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, both employers with filled of total and pay, *Shop hands* under ALSO HIRING; no participant's name", async () => {
+    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, every employer with filled of total and pay, *Shop hands* under ALSO HIRING; no participant's name", async () => {
       const { text, hiring } = await frontHiring();
       expect(hiring, text).toBeDefined();
       const guild = hiring!.guilds.find((g) => g.name === "the Moderators' Guild");
@@ -903,10 +912,16 @@ suite('hiring — an ad, an application (W2)', () => {
       const constabulary = guild!.employers.find((e) => e.name === 'the Constabulary');
       expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: false, line: 'keeping the peace as a constable' });
       expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
-      const company = guild!.employers.find((e) => e.name === "Pantera's Box Studios");
-      expect(company, text).toMatchObject({ seat: 'show-moderator', of: 3, paid: true });
-      expect(company!.line, 'the seat authors no label, so the page draws no line').toBeUndefined();
-      expect(company!.filled).toBeGreaterThanOrEqual(1);
+      // ⭐ The Post's moderators and the Sergeant's floor deputies hire from
+      // it too (standing W4, D42); the show's company no longer does.
+      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: false });
+      expect(guild!.employers.find((e) => e.name === 'the Sergeant at Arms'), text).toMatchObject({
+        seat: 'floor-deputy',
+        of: 3,
+        paid: false,
+        line: 'keeping order on the floor',
+      });
+      expect(guild!.employers.some((e) => e.name === "Pantera's Box Studios"), text).toBe(false);
       expect(hiring!.also.length).toBeLessThanOrEqual(3);
       expect(hiring!.also, text).toContainEqual({
         title: 'Shop hands',
@@ -927,7 +942,7 @@ suite('hiring — an ad, an application (W2)', () => {
       ]) {
         if (word) expect(text.toLowerCase(), `the front page names ${word}`).not.toContain(word.toLowerCase());
       }
-      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5 and the company ${company!.filled} of 3 (paid by the hour), Shop hands under ALSO HIRING; no participant named`);
+      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5, the Post and the Sergeant at Arms (unpaid), Shop hands under ALSO HIRING; no participant named`);
     }, 120_000);
 
     it("step 19 [instant · player] — the link's session half: `job ad <path>` signed in, from anywhere; a path naming nothing refused; the full guild's box absent", async () => {

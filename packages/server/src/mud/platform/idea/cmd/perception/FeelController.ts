@@ -27,7 +27,7 @@
 import { SingleSenseControllerBase } from './SingleSenseControllerBase';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
-import type { SenseChannel } from '../../../../lib/description/Perceiver';
+import type { VerbSense } from '../../../../lib/perception/Perception';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Container } from '../../../../lib/spatial/Container';
 import { MixinApi } from '../../../../api/mixin';
@@ -45,7 +45,7 @@ interface FeelModel extends CommandModel {
 }
 
 export default class FeelController extends SingleSenseControllerBase {
-  protected readonly senseChannel: SenseChannel = 'touch';
+  protected readonly senseChannel: VerbSense = 'touch';
   protected readonly sceneTopic = 'sense.survey';
 
   /**
@@ -57,6 +57,7 @@ export default class FeelController extends SingleSenseControllerBase {
     model: FeelModel,
     context: CommandContext,
   ): Promise<void> {
+    if (this.refusedByKind(context)) return;
     const target = model.target;
     const detailPath = target?.via?.detailPath;
 

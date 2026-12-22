@@ -12,7 +12,7 @@ import { CarryingMixin, type Carrying } from '../Carrying';
 import { CommandController } from '../../command/CommandController';
 import { MixinApi } from '../../../api/mixin';
 import { SpeciesApi } from '../../../api/species';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Good from '../../../platform/thing/Good';
 import Holder from '../../stuff/Holder';

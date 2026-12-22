@@ -37,7 +37,7 @@ const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const PLAZA = '/world/testbed/place/plaza';
 /** The guild a constable is admitted to before the Constabulary appoints them. */
 const GUILD = '/guild/moderators';
-const CONSTABULARY = '/compact/constabulary';
+const CONSTABULARY = '/compact/executive/organization/constabulary';
 const tag = Date.now().toString(36);
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

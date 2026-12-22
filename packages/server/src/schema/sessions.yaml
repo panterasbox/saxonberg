@@ -1,0 +1,44 @@
+collection: sessions
+owner: none
+subsystem: connection.md
+summary: >-
+  Login sessions: the signed-in cookie's server half, kept across a
+  reboot.
+purpose: |
+  One row per signed-in browser: the session id the cookie carries, the
+  session as `express-session` serializes it (the Passport user it
+  belongs to), and when it expires. The WebSocket upgrade reads the same
+  row, so a socket is only ever as signed-in as its cookie.
+
+  It exists so a reboot does not sign everybody out (live-ops ruling 15).
+  Held in memory, every session died with the process and every
+  reconnect after a restart was refused for want of a user; kept here,
+  the client's existing cookie reconnects to the new process.
+
+  ⚠ Written by `connect-mongo`, the session store `Server.ts` hands to
+  `express-session` over the app's own Mongo connection — no class of
+  ours and no `PersistApi` call writes a row. Out of the fiction: nothing
+  in the world reads it.
+invariants:
+  - >-
+    Keyed by the session id (`_id`); one row per session, replaced in
+    place when the session changes, never appended.
+  - >-
+    Every row carries `expires` — the cookie's own expiry — and Mongo's
+    TTL evicts it at that instant; no job sweeps here and the store's own
+    index is switched off, so the index below is the only one.
+  - >-
+    Holds no secret beyond the session itself: the cookie is signed with
+    `SESSION_SECRET`, which is never written here.
+  - >-
+    REFUSE under the sandbox: a circle may not read or forge a login.
+sandbox: refuse
+reset: wipe
+indexes:
+  - keys: { expires: 1 }
+    expireAfterSeconds: 0
+    why: |
+      The TTL. A session row is gone the instant its cookie expires, so
+      no row outlives the login it stands for. Declared here rather than
+      created by the store (`autoRemove: 'disabled'`) so the collection
+      has one index owner.

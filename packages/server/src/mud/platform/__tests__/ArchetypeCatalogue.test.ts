@@ -94,6 +94,16 @@ describe('the venue archetype', () => {
     expect(catalogue.getArchetype('nope')).toBeNull();
   });
 
+  it('⭐ an id shipped twice is a defect it throws on, naming both paths — never a silent overwrite (paths W4)', async () => {
+    vi.mocked(DocumentApi.listOfKind).mockImplementation(async () => [
+      doc('/trade/fx/archetypes/hospitality', BAR),
+      doc('/trade/x/archetypes/hospitality', { ...BAR, label: 'a taproom' }),
+    ]);
+    await expect(catalogue.warm()).rejects.toThrow(
+      /archetype 'hospitality' is shipped twice — \/trade\/fx\/archetypes\/hospitality and \/trade\/x\/archetypes\/hospitality/,
+    );
+  });
+
   it('describe derives the tool/heat rows from the INDUSTRY’s recipes and merges into authored slots', () => {
     const d = catalogue.getArchetype('hospitality')!.describe();
     const byKey = new Map(d.rows.map((r) => [r.key, r]));

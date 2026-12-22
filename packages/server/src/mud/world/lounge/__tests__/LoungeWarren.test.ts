@@ -28,6 +28,7 @@ import { makeStuff,
 } from '../../../lib/security/__tests__/test-setup';
 import { MixinApi } from '../../../api/mixin';
 import { LocomotionApi } from '../../../api/locomotion';
+import { AppApi } from '../../../api/app';
 
 type Doc = Record<string, unknown> & {
   _id?: string;
@@ -121,10 +122,17 @@ describe('LoungeWarren policy', () => {
     expect(host).toBeInstanceOf(Lounge);
     expect(warren.getMembers()).toEqual([host]);
     expect(warren.isCurrentHost(host)).toBe(true);
-    // Clone carries the authored description.
+    // Clone carries the authored description — the fallback when the game
+    // has no name; with `game.name` set, the room is named for the game.
+    const setting = vi.spyOn(AppApi, 'setting').mockReturnValue('');
     expect((host as unknown as Lounge).getShortDescription()).toBe(
       'the lounge',
     );
+    setting.mockReturnValue("Pantera's Box");
+    expect((host as unknown as Lounge).getShortDescription()).toBe(
+      "The Pantera's Box Lounge",
+    );
+    expect(setting).toHaveBeenCalledWith('game.name');
     // The host is a root Location (coordinator, not containment tier):
     // a Location is a Container but NOT Containable, so it can't be held
     // by the Warren or anything else (AC 9).

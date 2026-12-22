@@ -154,7 +154,7 @@ describe('keygen', () => {
   });
 
   it('names the Archivist when the seat is filled', async () => {
-    store.get('world')!.set('office_holders', [{ officeKey: 'archivist', holderId: 'p-wren' }]);
+    store.get('world')!.set('office_holders', [{ path: '/compact/offices/archivist', holderId: 'p-wren' }]);
     store.get('world')!.set('holder_snapshots', [
       { scope: '/platform/agent/Avatar/p-wren', state: { NamedMixin: { fields: { name: 'Wren' } } } },
     ]);
@@ -209,12 +209,12 @@ describe('restore', () => {
   });
 
   it('⭐ a restore over a seat now held by B never seats A beside B (the unique office key)', async () => {
-    store.get('world')!.set('office_holders', [{ _id: 'h-a', officeKey: 'archivist', holderId: 'p-a' }]);
+    store.get('world')!.set('office_holders', [{ _id: 'h-a', path: '/compact/offices/archivist', holderId: 'p-a' }]);
     await keyedWithCopy();
     // Since the copy: A was dismissed and B seated (a new row, a new _id).
-    store.get('world')!.set('office_holders', [{ _id: 'h-b', officeKey: 'archivist', holderId: 'p-b' }]);
+    store.get('world')!.set('office_holders', [{ _id: 'h-b', path: '/compact/offices/archivist', holderId: 'p-b' }]);
     expect(await tool('restore', 'the outage', '--shares', 'pm.share', 'archivist.share')).toBe(0);
-    expect(store.get('world')!.get('office_holders')).toEqual([{ _id: 'h-b', officeKey: 'archivist', holderId: 'p-b' }]);
+    expect(store.get('world')!.get('office_holders')).toEqual([{ _id: 'h-b', path: '/compact/offices/archivist', holderId: 'p-b' }]);
   });
 
   it('restoreInto skips a row present by a unique key', async () => {

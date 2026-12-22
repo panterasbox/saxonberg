@@ -152,7 +152,7 @@ describe('cockpit terminal', () => {
       const touched = h.ofType('card-touched').filter((e) => e.instanceId === id);
       expect((touched[touched.length - 1] as { private?: boolean } | undefined)?.private).toBe(true);
     });
-    run(h, { target: '#/platform/help' });
+    run(h, { target: '#/test/help' });
     await vi.waitFor(() => {
       const touched = h.ofType('card-touched').filter((e) => e.instanceId === id);
       expect((touched[touched.length - 1] as { private?: boolean } | undefined)?.private).toBe(false);

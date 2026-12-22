@@ -22,9 +22,7 @@ import { DocumentApi } from '../../../../api/document';
 import { PlayerApi } from '../../../../api/player';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { StoredDocument } from '../../../../lib/document/StoredDocument';
-import { TwitchProfile } from '../../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../../lib/identity/KickProfile';
-import { GoogleProfile } from '../../../../lib/identity/GoogleProfile';
+import { AccountLink } from '../../../../lib/identity/AccountLink';
 import { StuffApi } from '../../../../api/stuff';
 import { MixinApi } from '../../../../api/mixin';
 import { AppApi } from '../../../../api/app';
@@ -35,10 +33,9 @@ import { join } from 'node:path';
 /** The in-memory document store, by path. */
 let store: Map<string, { path: string; kind: string; owner: string; data: Record<string, unknown> }>;
 
+/** The account behind a fake body: its id, once something is linked to it. */
 interface FakeUser {
-  twitchProfileId?: string;
-  kickProfileId?: string;
-  googleProfileId?: string;
+  _id?: string;
 }
 
 interface FakePlayer {
@@ -55,13 +52,15 @@ interface FakePlayer {
 /** Who holds which pen: `home/<key>` for each player, plus any extras. */
 let pens: Map<string, Set<string>>;
 let acting: FakePlayer | null;
-const profiles = new Map<string, Record<string, unknown>>();
+/** Every account's outside links (D31). */
+const links: AccountLink[] = [];
 
 function avatarOf(p: FakePlayer): unknown {
   return {
     getIsGuest: () => p.guest === true,
     getPlayerId: () => p.key,
     getIdentityPath: () => `/platform/agent/Avatar/${p.key}`,
+    getHomePath: () => (p.guest === true ? null : `/home/${p.key}`),
     getName: () => p.name,
     getPresentation: () => p.name,
     getUser: () => p.user,
@@ -96,7 +95,7 @@ beforeEach(() => {
     ['ada', new Set(['/home/ada'])],
     ['bo', new Set(['/home/bo'])],
   ]);
-  profiles.clear();
+  links.length = 0;
   for (const p of [ada, bo]) {
     p.user = {};
     p.program = null;
@@ -145,12 +144,8 @@ beforeEach(() => {
     if (!key) return false;
     return [...(pens.get(key) ?? [])].some((p) => path === p || path.startsWith(`${p}/`));
   });
-  vi.spyOn(TwitchProfile, 'findById').mockImplementation((async (id: string) =>
-    profiles.get(id) ?? null) as never);
-  vi.spyOn(KickProfile, 'findById').mockImplementation((async (id: string) =>
-    profiles.get(id) ?? null) as never);
-  vi.spyOn(GoogleProfile, 'findById').mockImplementation((async (id: string) =>
-    profiles.get(id) ?? null) as never);
+  vi.spyOn(AccountLink, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+    links.filter((l) => Object.entries(q).every(([k, v]) => (l as unknown as Record<string, unknown>)[k] === v))) as never);
 });
 
 afterEach(() => {
@@ -159,20 +154,20 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
+function link(p: FakePlayer, provider: string, externalId: string, fields: Partial<AccountLink> = {}): void {
+  p.user._id = `u-${p.key}`;
+  links.push(Object.assign(new AccountLink(), { userId: p.user._id, provider, externalId, ...fields }));
+}
 function linkTwitch(p: FakePlayer, login: string): void {
-  profiles.set(`tw-${p.key}`, { login });
-  p.user.twitchProfileId = `tw-${p.key}`;
+  link(p, 'twitch', `tw-${p.key}`, { handle: login });
 }
 function linkKick(p: FakePlayer, slug: string): void {
-  profiles.set(`k-${p.key}`, { slug });
-  p.user.kickProfileId = `k-${p.key}`;
+  link(p, 'kick', `k-${p.key}`, { handle: slug });
 }
+/** A Google sign-in — and, stepped up, its YouTube link keyed by the channel. */
 function linkGoogle(p: FakePlayer, steppedUp: boolean, channel = 'UCabc123'): void {
-  profiles.set(`g-${p.key}`, {
-    youtubeChannelId: channel,
-    hasYoutube: () => steppedUp,
-  });
-  p.user.googleProfileId = `g-${p.key}`;
+  link(p, 'google', `g-${p.key}`);
+  if (steppedUp) link(p, 'youtube', channel, { handle: channel, refreshToken: 'stepped-up' });
 }
 
 describe('program create', () => {

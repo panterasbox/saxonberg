@@ -28,4 +28,4 @@ data:
   passFraction: 1
   headM: 2
   generates: true
-  ownerRef: "group:hearts-delight"
+  ownerRef: "group:/world/terminus/groups/hearts-delight"

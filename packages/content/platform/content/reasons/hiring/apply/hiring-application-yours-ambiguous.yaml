@@ -1,0 +1,8 @@
+# `job withdraw <#>` when two of your applications share the number — each
+# organization numbers its own (paths D7). Refused, each named, never both
+# withdrawn (the `job withdraw <title>` tie's rule). Worded by the build (G10).
+facts:
+  n: text
+  applications: text
+says: "You have more than one application {{ n }}: {{ applications }}. Name it by its ad's title."
+topic: shell.error

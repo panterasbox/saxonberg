@@ -71,11 +71,10 @@ export class Sound {
 
   /**
    * Default per-viewer hearing floor in dB — the level below which a
-   * signal isn't perceived. Shared by the `listen` field read
-   * (`ListenController`) and the discrete-event push
-   * (`Scene.toAudible`) so both gate at the same threshold. v1 species
-   * have no `hearingProfile`; a future profile field overrides this
-   * per-viewer.
+   * signal isn't perceived: a human's. Both the `listen` field read
+   * (`ListenController`) and the discrete-event push (`Scene.toAudible`)
+   * ask the HEARER (`Perception.hearingThresholdDb()`), which reads its
+   * kind's hearing profile and falls back to this (species D8).
    */
   public static readonly DEFAULT_HEARING_THRESHOLD_DB = 10;
 

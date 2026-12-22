@@ -21,9 +21,11 @@ import {
 } from '../../lib/connection/Cards';
 
 describe('the card catalogue', () => {
-  it('ships exactly sixteen cards, and the list and the map agree', () => {
-    expect(CARD_IDS.length).toBe(16);
-    expect(Object.keys(CARDS).length).toBe(16);
+  // + the image's label and the set (images D14).
+  it('ships exactly nineteen cards, and the list and the map agree', () => {
+    expect(CARD_IDS.length).toBe(19);
+    expect(Object.keys(CARDS).length).toBe(19);
+    // + the `receipt` (standing plan W9).
     expect([...CARD_IDS].sort()).toEqual(Object.keys(CARDS).sort());
   });
 
@@ -54,11 +56,14 @@ describe('the card catalogue', () => {
     // within a minute and put a floor under the sweep.
     // + `terminal` and `settings` (client-surface D6/D10), + the `map`
     // navigator (pinned: it is where you are, not a moment), + the
-    // `stream` controls (broadcast-ready D10).
-    expect(pinnedAndStatic.length).toBe(9);
+    // `stream` controls (broadcast-ready D10), + `illustration` (images
+    // D14: a statement typed into its form must not age out).
+    expect(pinnedAndStatic.length).toBe(10);
     // The stock sheet is a pinned instrument (B40): pinned and live.
     expect(pinnedAndLive).toEqual(['stock']);
-    expect(unpinnedAndStatic.length).toBe(4);
+    // + `illustration-set` (a reading, like `who`).
+    // + the `receipt` (standing plan W9): a reading — unpinned, static.
+    expect(unpinnedAndStatic.length).toBe(6);
     const unpinnedAndLive = CARD_IDS.filter(
       (id) => !CARDS[id].pinnedByDefault && CARDS[id].live,
     );
@@ -110,8 +115,8 @@ describe('the card catalogue', () => {
       if (src.kind === 'payload') producers.push(src.producer);
     }
     // The navigator left the payload tier (navigation-server D1): its body is a subscription.
-    expect(producers.length).toBe(7);
-    expect(new Set(producers).size).toBe(7);
+    expect(producers.length).toBe(10);
+    expect(new Set(producers).size).toBe(10);
   });
 
   it('exactly one row takes a subject, and it resolves behind the gate', () => {
@@ -183,16 +188,21 @@ describe('the card catalogue', () => {
         `${retired} should have been retired`,
       ).toBe(false);
     }
-    // …and the union really is the sixteen we expect, by name.
+    // …and the union really is the nineteen we expect, by name.
     expect([...CARD_IDS].sort()).toEqual(
       (
         [
           'cms',
           'git',
           'help',
+          // ⭐ An image's label and a set of them (images D14).
+          'illustration',
+          'illustration-set',
           'map',
           'news',
           'prompt',
+          // ⭐ One standing line opened (standing plan W9).
+          'receipt',
           'settings',
           'stock',
           // ⭐ The stream controls (broadcast-ready D10).

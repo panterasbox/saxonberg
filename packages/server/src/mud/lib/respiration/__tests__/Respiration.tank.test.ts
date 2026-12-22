@@ -19,7 +19,7 @@ import {
 import { Character } from '../../character/Character';
 import Place from '../../stuff/Place';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import Material from '../../material/Material';
 import AirTank from '../../../platform/thing/AirTank';
 import Receptacle from '../../../platform/thing/Receptacle';

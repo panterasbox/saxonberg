@@ -1,0 +1,10 @@
+# The Prime Minister's `update`: a content merge applied, but its pack sync
+# held rows somebody had edited live — a live row is never overwritten
+# (Surface decisions). Printed while the rows are still held; `pack status`
+# names them and how to settle each.
+facts:
+  merge: text
+  rows: text
+  packs: text
+says: "Content: {{ merge }} applied; {{ rows }} held — edited live ({{ packs }})."
+topic: shell.result

@@ -1,7 +1,11 @@
 # Standing mint slate — what confers standing, who says so, and why the argument never ends
 
+> **Maturity:** designed · 2026-12-16; Parts 13–14 built 2026-12-17 in build/standing (!890) → [standing-ledger.md](../../subsystems/standing-ledger.md)
+
 > **Status: PARTIAL** — the substrate it rides shipped (chronicle deeds,
-> per-scope renown derive) → [renown.md](../../subsystems/renown.md)
+> per-scope renown derive) → [renown.md](../../subsystems/renown.md); ⭐ Play is the account's and minted by tropes
+> (Parts 13–14: Schedule C, milestones, membership, debt, the Standing Act) shipped in build/standing (!890) →
+> [standing-ledger.md](../../subsystems/standing-ledger.md), [narrative.md](../../subsystems/narrative.md)
 > **Left:** published weights as readable content · the distributional
 > impact statement · rater agencies as a player institution · disclosure
 > regulation as passable law · the audit vocation · ⭐ (2026-11-18/19, Part 11) the line between the stocks —
@@ -593,6 +597,8 @@ staff presence counts for nothing.
 
 ## Part 13 — ⭐⭐ Play is the account's, counted once per moment (2026-12-12) **[DECIDED — the owner: *"yes account-level, write it up"*]**
 
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The text below is the design record.
+
 Raised by the clock change: at 4.25× marathon players tire, and switching characters is the honest answer — and the owner
 ruled multiplay healthy (*"it allows you to experiment with your alt and makes you care more about your main"* —
 [organism-sleep-slate](../engine/organism-sleep-slate.md) § *A player's sleep at 4.25×*).
@@ -623,6 +629,8 @@ double the weight).
    other players (it would link alts).
 
 ## Part 14 — ⭐⭐⭐ Consumer standing is minted by tropes (2026-12-12) **[DECIDED in shape — the owner: *"alright this works"*]**
+
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The text below is the design record.
 
 The owner, going back to basics: *"the thesis of the compact is that the age old tension between labor and capital can now
 be resolved by measuring the consumer at scale, which we can do for the first time with full duplex real time
@@ -872,6 +880,53 @@ behavior. I dunno it feels a little mean, but negative reinforcement is just as 
 
 **Altitude:** never subtracts, never touches the floor, quitting never creates debt, private — **invariant**; the ceiling
 and the amounts — **legal parameters**.
+
+### ⭐⭐ Keeping the Peace — private moderation is conduct (2026-12-16) **[DECIDED — the owner: *"option 2"*]**
+
+Work for a private interest earns consumer standing ([moderation-slate](./moderation-slate.md) § 25a′), and consumer standing
+is minted on **conduct** only. So private moderation reaches it the way any conduct does — **a trope reads it**, never a
+statutory award for the work (which would make consumer a second labor chamber, and break the 10 : 1 bound).
+
+- **Keeping the Peace** (new, morality-commons): *a report you resolved, from a seat in a space you do not own, that stands*
+  — paid **whatever the outcome** (the incentive is attention, never severity — labor's bounty rule); the chooser is the
+  moderator. On the schedule with an entry like any other, inside the 35-a-week cap; debt and every Part 14 rule apply.
+- ⭐ **Its beat is durable** (2026-12-16): the moderation record becomes a **beat source** like the bank, chattel, contract
+  and harm ledgers — the `resolve` row is the beat, and the court's own row reverses it.
+- At alpha it pays the **Saxonberg Post's moderators** (Help and the public chat), and Pantera's Box Studios' once the
+  owner is no longer PM.
+- ⭐ **Units are never compared across chambers** — each house votes by ratio within itself. At alpha a moderator earning
+  ~15 consumer a week settles near +40 in a house where a regular sits near 33: a loud voice, not a consolation.
+
+### ⭐⭐ Help is read by the helped — the thanks beat (2026-12-16) **[DECIDED — the owner: *"yes … write it up"*]**
+
+The Post runs Help as a private helpdesk; citizens are the front line, and the law reads their help like any conduct.
+**The measure is the Compact's, the space anyone's** — instrumenting help does not make Help public (*the Gift* already pays
+in a private bar).
+
+1. **Beats come from the record, never from reading speech.** A chat answer fires nothing; the record is **the asker's own
+   say-so** — `thank <who>`, or accepting an answer in a Help thread (Stack Overflow's accepted answer). It is an **asserted
+   beat, by the receiver** (as *the Slight* is asserted), with the helper as the chooser — a new beat in the versioned
+   vocabulary.
+2. **A trope reads it** — *Tending the Stranger* (role `helper`, which exists) or a new *Answering the Question*; the
+   roster's author chooses, the schedule adopts it. Anyone who helps earns — on the Post's staff or not.
+3. **The guards are Part 14's:** no pay between characters on one account; the asker must be a player; repeat thanks from
+   one asker diminish; the entry's cap and the weekly cap; a thanks ring is a sham anyone may challenge.
+4. **What the Post earns for a good helpdesk:** its moderators — consumer (*Keeping the Peace*); its helpers — consumer (the
+   thanks); the Post as a business — **zorkmids** from in-game sponsors and ads (*presence, never physics* —
+   moderation-slate § 25d); its writers — labor, by draw (labor-standing-slate § 9c, *What draw pays for*).
+
+5. ⭐ **`thank` is an emote** (the owner: *"it actually needs to be an emote so it can be directed on channels"*) — and the
+   emote system cannot carry it yet: **no emote reaches a channel's members** (emotes.md § *What's deferred*), and **an emote
+   records nothing** (*"mutates zero world state"*), while a beat that pays standing must be a **durable row** — reversible,
+   challengeable. The shape: `thank` stays an emote, its row declares the beat it asserts (`asserts: thank`), and performed
+   at a person it **also writes one asserted-beat row** (who thanked whom, the channel or place, the act) — the one kind of
+   emote that leaves a record, and only because its row says so. The trope reads that row.
+6. ⭐ **Where it ships: build #8, Forums and chat** (2026-12-16, the owner: *"move it to 8"*) — the channel emote path, the
+   durable asserted-beat row, the `thank` emote and *Answering the Question* together. Channels are #8's subject; shipping
+   the trope alone in *Standing — Make and Play* would be a feature nothing can trigger.
+
+**Altitude:** the receiver's say-so as the only evidence, and no speech ever read — **invariant**; the trope chosen and its
+amount — **legal parameters** on the schedule.
 
 ### ⭐⭐ The alpha schedule — the lounge, the bar, Market Street, Saxonberg (2026-12-12) **[DECIDED — the owner: *"yep good with me"*; received law, starting values]**
 

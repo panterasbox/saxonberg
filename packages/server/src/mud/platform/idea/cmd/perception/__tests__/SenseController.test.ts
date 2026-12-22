@@ -9,7 +9,8 @@
 
 import "../../../../../../test-bootstrap";
 import { setFlatSenses } from '../../../../../lib/species/__tests__/flat-body';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { PerceptionMixin } from '../../../../../lib/perception/Perception';
 import SenseController from '../SenseController';
 import type { MqlOneResult } from '../../../../../api/mql';
 import {
@@ -34,7 +35,7 @@ import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { DetailedMixin } from '../../../../../lib/description/Detailed';
 import { VisibleMixin } from '../../../../../lib/description/Visible';
 import { OrganismMixin } from '../../../../../lib/species/Organism';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
 import BodyPlan from '../../../species/BodyPlan';
 import type { SenseChannel } from '../../../../../lib/description/Perceiver';
 import { Idea } from '../../../../../lib/stuff/Idea';
@@ -128,7 +129,41 @@ function modelOf(target: MqlOneResult | undefined): CommandModel {
   return { target } as ModelData as CommandModel;
 }
 
+/** A body that answers per channel (species D8): its KIND decides a sense. */
+class PerceivingGiver extends PerceptionMixin(ReceivingGiver) {}
+
 describe('SenseController', () => {
+  it('⭐ species W3 follow-up — the gestalt asks the KIND, not the organs: a construct reads no taste or smell', () => {
+    const fix = makeFixture(['vision', 'smell', 'taste']);
+    const construct = makeStuff(() => new PerceivingGiver()) as PerceivingGiver & {
+      setSpecies: (s: Species) => void;
+    };
+    construct.setSpecies(fix.giver.getSpecies()!);
+    ContainmentApi.move(construct as never, fix.location as never);
+    vi.spyOn(construct, 'senseAnswer').mockReturnValue({ ok: false, reason: 'no-taste', facts: {} });
+    (fix.location as unknown as { setLongDescription: (s: string) => void }).setLongDescription(
+      '<sense channel="vision">A bright hall.</sense>' +
+        '<sense channel="smell">Old varnish.</sense>' +
+        '<sense channel="taste">Salt on the air.</sense>',
+    );
+    const target: MqlOneResult = { stuff: fix.location, raw: 'here' };
+    const c = makeStuff(() => new SenseController());
+    const ctx$ = CommandApi.createCommandContext({
+      commandGiver: construct as never,
+      location: fix.location as never,
+      commandText: 'sense',
+      executionId: 't',
+      commandId: 'c',
+      verb: 'sense',
+      command: stub(),
+    });
+    TestHarnessApi.actAs(ctx$.commandGiver, () => c.execute(modelOf(target), ctx$));
+    const f = construct.received.at(-1);
+    expect(f?.body).toContain('A bright hall.');
+    expect(f?.body).not.toContain('Old varnish.');
+    expect(f?.body).not.toContain('Salt on the air.');
+  });
+
   it('bare sense fires sense.survey with viewer-sensorium filter', () => {
     const fix = makeFixture(['vision', 'hearing', 'smell']);
     (fix.location as unknown as {

@@ -7,9 +7,14 @@
 # docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/trollius.png
   binomial: Homo trollius
   commonNames: ["troll"]
+  # ── Size (species W2). ⭐ The simplest way to show mass matters: girth
+  # √(145/2.2) = 8.12 against the human's 6.32, and a head taller — a
+  # troll stoops through a common door. Kept under the 150 kg largeBody
+  # line, so its fist is a heavy fist, not an ogre's reach.
+  adultMass: 145
+  stature: 2.2
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 299, survivableMax: 317 }
     heartRate: { baseline: 60, survivableMin: 26, survivableMax: 200 }
@@ -25,10 +30,15 @@ data:
   lifecycleStates: ["alive", "dead"]
   lifespanMax: 300
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
+    # ⭐ The troll's hands are coarse (species D8): broad and thick-skinned,
+    # they tell warm from cold and nothing finer — the grain of a board
+    # and the edge of a coin go unread.
+    touch: { acuity: coarse }
   longDescription: >-
     A great, broad, heavy-built figure that fills a doorway, slate-grey
     of hide and slow in the way of something that has always been here
@@ -36,3 +46,10 @@ data:
     gaze that reads as a dull brute only to those who never look twice.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: low, composure: low }
+  temperament:
+    - { disposition: patience, valence: 3 }
+    - { disposition: composure, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: troll-figure, words: "hulking and long-armed, a head above most", detail: figure }

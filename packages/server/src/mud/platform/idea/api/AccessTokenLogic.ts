@@ -24,6 +24,7 @@ import { DocumentApi } from '../../../api/document';
 import { ModerationApi } from '../../../api/moderation';
 import { PlayerApi } from '../../../api/player';
 import { ConnectionApi } from '../../../api/connection';
+import { CompactApi } from '../../../api/compact';
 import { GrammarApi } from '../../../api/grammar';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
@@ -47,6 +48,9 @@ const ACCESS_TOKEN_KIND = 'access-token';
 
 /** What every secret begins with, so a person (and a scanner) can tell one. */
 const SECRET_PREFIX = 'sbg_';
+
+/** The seat that alone may issue the `illustrate` scope (images D15, D16). */
+const PRIME_MINISTER = 'prime-minister';
 
 /** A day, in real seconds. */
 const DAY_S = 86_400;
@@ -140,6 +144,13 @@ export class AccessTokenLogic extends ApiLogic {
     const holder = this.holder();
     const name = spec.name.trim();
     const scopes = this.scopesOf(spec.scopes);
+    // ⭐ The `illustrate` scope is the Prime Minister's seat's to issue
+    // (images D15). Asked of the seat, not the character — and asked again
+    // at every commission and approval (D16): a token keeps the scope after
+    // its holder leaves the seat, and is refused at the act.
+    if (scopes.includes('illustrate') && !(await CompactApi.holdsOffice(this.actingStuff(), PRIME_MINISTER))) {
+      throw new Refusal('token-scope-seat', {});
+    }
     // ⭐ An unrevoked token keeps its name, expired or not — it is still on
     // the list until it is revoked (G4).
     if ((await this.held(holder)).some((t) => t.getName() === name)) {
@@ -255,6 +266,17 @@ export class AccessTokenLogic extends ApiLogic {
       throw new Refusal('token-no-account', {});
     }
     return { playerId, userId: user._id };
+  }
+
+  /**
+   * Whoever is acting, as the seat check asks it — the acting AUTHOR (the
+   * command's giver, or the session a REST boundary named), as the
+   * commission and approval ask it (`IllustrationLogic`) — or null (the
+   * seat check fails closed on null).
+   */
+  private actingStuff(): Stuff | null {
+    const actor: unknown = ExecutionContextApi.getActingAuthor();
+    return actor instanceof Stuff ? actor : null;
   }
 
   /**

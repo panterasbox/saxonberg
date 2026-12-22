@@ -35,6 +35,10 @@ class NotifyHost extends NotifyPolicyMixin(Idea) {
   recognizes(subject: unknown): boolean {
     return subject instanceof Occupant ? subject.recognized : true;
   }
+  // The *strangers* rule's question (species W6).
+  metInPerson(subject: unknown): boolean {
+    return this.recognizes(subject);
+  }
 
   getPlayerId(): string {
     return "viewer";
@@ -147,7 +151,7 @@ beforeEach(() => {
     },
     perceivedKeywords: () => [],
     kindOf: () => "npc" as const,
-    knowsTrueType: () => false,
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, tellAround: () => {}, floorOf: () => null, inFrame: <T,>(_v: unknown, render: () => T): T => render(),
   }));
   vi.spyOn(ShellApi, "resolveSetting").mockImplementation(
     (_h: unknown, key: string) =>
@@ -272,7 +276,7 @@ describe("composeOccupants — social.verbosity modulation", () => {
 describe("composeOccupants — boosted lift + color", () => {
   it("a boosted friend is full-named with its color attribute at every tier", async () => {
     const v = makeViewer();
-    v.setNotifyRule("managed:vip", {
+    v.setNotifyRule("/test/groups/vip", {
       boostInDense: true,
       color: "teal",
       nameRendering: "name",
@@ -281,7 +285,7 @@ describe("composeOccupants — boosted lift + color", () => {
       const friend = makeOccupant({
         display: "Gimli",
         recognized: true,
-        groups: new Set(["managed:vip"]),
+        groups: new Set(["/test/groups/vip"]),
       });
       const strangers = Array.from({ length: 4 }, (_, i) => makeDwarf(i));
       const out = (

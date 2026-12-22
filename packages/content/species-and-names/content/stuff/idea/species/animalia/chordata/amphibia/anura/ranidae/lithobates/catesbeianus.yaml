@@ -1,6 +1,7 @@
 # Lithobates catesbeianus — American bullfrog. Quadruped amphibian,
 # short lifespan, mostly nocturnal. The non-mammal acceptance entry.
 extends: /stuff/idea/species/kind/amphibian
+class: /platform/idea/species/AquaticAnimal
 data:
   smells: [{ aroma: /base-library/aromas/living/animal/frog, strength: 3 }]
   binomial: Lithobates catesbeianus
@@ -51,7 +52,10 @@ data:
     - { condition: /platform/idea/Condition/dormancy/denning, trigger: { daylightFrom: 0, daylightTo: 0.42, coreBelowK: 283 } }
   circadianBand: nocturnal
   diet: carnivore
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: bright
-    bandShift: 0
+  senses:
+    vision:
+      scotopicMin: pitch-black
+      photopicMax: bright
+      bandShift: 0
+  temperament:
+    - { disposition: patience, valence: 30 }

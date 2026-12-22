@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import { SensorMixin } from '../../message/Sensor';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Condition, { HARM_DEFAULTS } from '../../../platform/idea/Condition';
 import type { Trauma, TraumaType } from '../../../platform/idea/Condition';

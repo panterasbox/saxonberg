@@ -1,7 +1,7 @@
 // DocumentLogic — the hot-reloadable logic singleton behind DocumentApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
-import { OpsPaths } from '../../../lib/paths';
+import { OpsPaths, TemplatePathPrefixes } from '../../../lib/paths';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -10,7 +10,7 @@ import { DefaultCalendar } from "../../../lib/time/DefaultCalendar";
 import { Quantity } from "../../../lib/quantity";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
-import { AccessApi } from "../../../api/access";
+import { AccessApi, type ReadersChange } from "../../../api/access";
 import { ParcelApi } from "../../../api/parcel";
 import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
 import { ProvenanceApi } from "../../../api/provenance";
@@ -77,23 +77,22 @@ function actingAuthor(): Stuff | null {
 }
 
 /**
- * True when `path` lies in `actor`'s own `/home/<self>/` branch — keyed on
- * the durable-path basename, so an owner owns exactly the subtree the
- * runtime banks under their name (a player's saved scripts, a
- * future dorm's customization).
+ * True when `path` lies in `actor`'s own home branch — the home its
+ * identity owns (`ParcelApi.homePathFor`), so an owner owns exactly the
+ * subtree the runtime banks under their name (a player's saved scripts,
+ * drafts, subjects).
  *
  * Consumes the shared self-home rule via `ParcelApi.selfHomeOwnerOf` (the
  * property build generalized this base case into the `ownerOf` chain's
  * rung 2 — one `/home/<key>/` rule, kept in one place, not forked). The
  * ownership self-home yields a `player` owner at `/home/<key>`; this
- * actor owns it iff that key is the actor's own. Byte-identical to the
- * former `path.startsWith('/home/${key}/')` check.
+ * actor owns it iff that is the actor's own home.
  */
 function isOwnHomePath(actor: Stuff, path: string): boolean {
   const owner = ParcelApi.selfHomeOwnerOf(path);
   if (!owner || owner.kind !== "player") return false;
-  const key = actor.getIdentityPath()?.split("/").filter(Boolean).pop();
-  return key !== undefined && owner.templatePath === `/home/${key}`;
+  const home = ParcelApi.homePathFor(actor.getIdentityPath());
+  return home !== null && owner.templatePath === home;
 }
 
 /**
@@ -434,6 +433,11 @@ async function vetDeclarationDelete(path: string): Promise<void> {
  */
 type WriteBy = 'save' | 'enactment' | FilingTransport;
 
+/** A filing transport as `document-filed` words it — a kept record's is its keeper. */
+function transportWords(transport: FilingTransport): string {
+  return transport === 'kept' ? 'keeper' : transport;
+}
+
 /**
  * ⭐⭐ **The one write.** Every transport keeps its own authority check and
  * path scheme and then calls this — the only code that constructs or saves
@@ -466,13 +470,22 @@ async function writeDocument(req: {
     }
   } else if (req.by === 'save') {
     if (filedBy !== null) {
-      throw new Refusal('document-filed', { path, kind: kind.getName(), transport: filedBy });
+      throw new Refusal('document-filed', { path, kind: kind.getName(), transport: transportWords(filedBy) });
     }
   } else if (filedBy !== req.by) {
     throw new Error(
       `DocumentApi: the ${req.by} transport cannot write a ${kind.getName()} ` +
         `(${filedBy === null ? 'it is not filed' : `it is filed by ${filedBy}`})`,
     );
+  }
+  // ⭐ …and what is ALREADY at the path is its transport's too: a plain save
+  // of another kind over a filed record would replace it (finalize #1 — a
+  // pen holder overwriting a kept hire, a case, a group with a plain save).
+  // Read once, here, and handed on to the write below.
+  const existing = req.existing !== undefined ? req.existing : await StoredDocument.findByPath(path);
+  if (req.by === 'save' && existing !== null) {
+    const held = kindNamed(existing.getKind())?.filedBy() ?? null;
+    if (held !== null) throw new Refusal('document-filed', { path, kind: existing.getKind(), transport: transportWords(held) });
   }
   const shape = kind.fieldFailures(data);
   if (shape.length > 0) {
@@ -487,7 +500,6 @@ async function writeDocument(req: {
       throw new Refusal('invalid-document', { path, why }, { message: why, cause: err });
     }
   }
-  const existing = req.existing !== undefined ? req.existing : await StoredDocument.findByPath(path);
   // ⭐ A ledger only grows (the constitution's A2): an immutable kind is
   // written once; a growing field keeps every earlier entry.
   const altered = kind.ledgerFailures(existing?.getKind() === kind.getName() ? existing.getData() : null, data);
@@ -706,10 +718,7 @@ const PAPERS_DIR = 'papers';
  * name); a Business's or an Organization's is its own durable path.
  */
 function papersBranchOf(partyKey: string): string {
-  if (partyKey.startsWith('/platform/agent/Avatar/')) {
-    const key = partyKey.split('/').filter(Boolean).pop() ?? '';
-    return key ? `/home/${key}` : '';
-  }
+  if (partyKey.startsWith(TemplatePathPrefixes.avatar)) return ParcelApi.homePathFor(partyKey) ?? '';
   return partyKey;
 }
 
@@ -755,11 +764,6 @@ async function saveInstrumentImpl(
 /** The directory a player's maps live under, inside their own home. */
 const MAPS_DIR = 'map';
 
-/** The `/home/<key>` branch an identity path owns. */
-function homeBranchOf(ownerKey: string): string {
-  const key = ownerKey.split('/').filter(Boolean).pop() ?? '';
-  return key ? `/home/${key}` : '';
-}
 
 /**
  * ⚠⚠ **The map transport** — the fifth ownership bypass, and the only
@@ -781,8 +785,8 @@ async function saveMapImpl(
   localityAddress: string,
   data: Record<string, unknown>,
 ): Promise<void> {
-  const owner = homeBranchOf(ownerKey);
-  if (owner.length === 0) {
+  const owner = ParcelApi.homePathFor(ownerKey);
+  if (owner === null) {
     throw new Error('DocumentApi.saveMap: no home branch to file under');
   }
   const locality = localityAddress.replace(/^\/+|\/+$/g, '');
@@ -931,6 +935,53 @@ async function stampAccessTokenImpl(hash: string, stamp: AccessTokenStamp): Prom
   return true;
 }
 
+/** The branch the engine files a commissioned image under (images plan D1). */
+const ILLUSTRATIONS_BRANCH = '/platform/illustrations';
+
+/** The document kind an image is stored as. */
+const ILLUSTRATION_KIND = 'illustration';
+
+/**
+ * ⚠⚠ **The illustration transport** (images plan, P23–P24) — the
+ * illustration logic, filing the images the Prime Minister's seat
+ * commissions, and nothing else. The kind is filed, so no holder of
+ * `/platform` (or of any pack root) can hang an image by saving a
+ * document: what hangs on a subject is only ever what this door wrote.
+ *
+ * Rails, all structural: the Api face is gated to `IllustrationLogic`, the
+ * path is pinned to a slug under the branch, the kind is pinned, and the
+ * write goes through the one funnel (shape, meaning, the growing
+ * `hangings` ledger). Find-or-create: a draft is filed `pending` and filed
+ * again when it is drawn, failed or hung. Who may commission is the
+ * logic's, asked before it calls.
+ */
+async function fileIllustrationImpl(id: string, data: Record<string, unknown>): Promise<void> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('DocumentApi.fileIllustration: the id is not a slug');
+  const path = `${ILLUSTRATIONS_BRANCH}/${id}`;
+  const existing = await StoredDocument.findByPath(path);
+  if (existing && existing.getKind() !== ILLUSTRATION_KIND) {
+    throw new Error(`DocumentApi.fileIllustration: ${path} holds a ${existing.getKind()}`);
+  }
+  const before = existing ? existing.getData().hangings : undefined;
+  const hungBefore = Array.isArray(before) ? before.length : 0;
+  await writeDocument({
+    kind: ILLUSTRATION_KIND,
+    path,
+    owner: ILLUSTRATIONS_BRANCH,
+    data,
+    by: 'illustration',
+    existing,
+  });
+  // ⭐ Hanging an image is authorship (images G9, owner 2026-12-17): a write
+  // that adds a hanging records an authoring event for whoever is acting —
+  // the Prime Minister's seat approving it — through this admitted
+  // transport (the `recordAuthoring` gate names `/platform/idea/api/document`).
+  // Filing a draft, drawn or failed, is not.
+  if (Array.isArray(data.hangings) && data.hangings.length > hungBefore) {
+    await ProvenanceApi.recordAuthoring({ path });
+  }
+}
+
 /** One filed token by its id (the hash) — the transport's own exact-path read. */
 async function accessTokenAtImpl(hash: string): Promise<StoredDocument | null> {
   const path = accessTokenPath(hash);
@@ -996,6 +1047,11 @@ async function saveProgramImpl(
   return 'saved';
 }
 
+/** A player's home from their player id (the broadcast log's key). */
+function homeOfPlayerId(playerId: string): string {
+  return ParcelApi.homePathFor(`${TemplatePathPrefixes.avatar}${playerId}`) ?? '';
+}
+
 /**
  * The kinds the stream-record transport files, each with its key's shape and
  * the path and owner a key files at.
@@ -1006,8 +1062,8 @@ const STREAM_RECORD_KINDS = {
   // (broadcast D59 — a home is its member's, privacy-holes D89).
   'broadcast-log': {
     key: /^[A-Za-z0-9_-]{1,64}$/,
-    path: (key: string) => `/home/${key}/broadcast-log`,
-    owner: (key: string) => `/home/${key}`,
+    path: (key: string) => `${homeOfPlayerId(key)}/broadcast-log`,
+    owner: (key: string) => homeOfPlayerId(key),
   },
   // One per account identity, keyed on the sha256 hex of `provider:subject`.
   'stream-arrival': {
@@ -1120,8 +1176,8 @@ async function readMapsImpl(
   ownerKey: string,
   localityPrefix: string,
 ): Promise<Array<{ path: string; data: Record<string, unknown> }>> {
-  const owner = homeBranchOf(ownerKey);
-  if (owner.length === 0) return [];
+  const owner = ParcelApi.homePathFor(ownerKey);
+  if (owner === null) return [];
   const prefix = localityPrefix.replace(/^\/+|\/+$/g, '');
   const base = prefix.length > 0
     ? `${owner}/${MAPS_DIR}/${prefix}`
@@ -1196,44 +1252,161 @@ async function saveToRegisterImpl(
   await writeDocument({ kind: kind, path, owner: owner, data: data, by: 'register' });
 }
 
-/** The kind a body that legislates is declared as (bodies plan B1). */
-const BODY_KIND = 'body';
+/** One path segment a kept record's folder or house may be. */
+const KEPT_SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
 
 /**
- * ⚠⚠ **A body's books** (bodies D132) — everything it refuses, it refuses
- * structurally: the body is a `body` document at `bodyPath`; the kind is
- * one declared `filed: body`; the path is derived from the body's own path,
- * the kind and the number (and a house the body itself declares); the
- * owner is the body document's. Nothing the caller passes can aim the write
- * outside the body's own branch.
+ * One path segment a NAMED kept record's leaf may be: a word as above, or a
+ * settings key (`banking.salesTaxRate`) — a local law is kept at
+ * `<place>/<key>` (paths D13). Never a `.`-led or `/`-bearing segment.
  */
-async function fileInBodyImpl(
-  bodyPath: string,
+const KEPT_LEAF = /^[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*$/;
+
+/**
+ * The writes under each kept folder, in turn — the one sequencer's lock
+ * (paths D3, S4): a number is taken from the store INSIDE the folder's
+ * turn and the record written before the turn ends, so two filings in one
+ * moment never share a number, and a folder the nightly reset emptied
+ * numbers from 1 again (nothing is remembered between turns).
+ */
+const keptFolders = new SerialQueue();
+
+/** The highest record number filed directly under `folder` — 0 for none. */
+async function highestKeptUnder(folder: string): Promise<number> {
+  let top = 0;
+  for (const doc of await documentsUnder(folder)) {
+    const leaf = doc.getPath().slice(folder.length + 1);
+    if (/^\d+$/.test(leaf)) top = Math.max(top, Number(leaf));
+  }
+  return top;
+}
+
+/** The stamp a kept record carries: the title holder of the path it is kept under. */
+async function keptOwnerOf(parentPath: string): Promise<string> {
+  const holder = await ParcelApi.ownerOf(parentPath);
+  if (holder === null) return parentPath;
+  return holder.kind === 'player' || holder.kind === 'organization' ? holder.templatePath : holderKeyOf(holder);
+}
+
+/** Where a kept record is filed — see {@link fileKeptImpl}. */
+type KeptWhere = {
+  folder?: string;
+  n?: 'next' | number;
+  leaf?: string;
+  house?: string;
+  /** Its readers, set in the filing's turn BEFORE it is written (finalize #5). */
+  readers?: ReadersChange;
+};
+
+/**
+ * ⭐ A kept record's readers, set as part of filing it (finalize #5): in the
+ * folder's turn and before the write, so the record is never readable by
+ * more than its keeper says — no window between the filing and a second
+ * step, and nothing filed at all when the setting is refused.
+ */
+async function keptReaders(path: string, readers: ReadersChange | undefined): Promise<void> {
+  if (readers !== undefined) await AccessApi.setReadersFor(path, readers, true);
+}
+
+/** `kind` declared `filed: kept`, or a thrown defect naming the door. */
+function keptKind(act: string, kind: string): DocumentKind {
+  const declared = kindNamed(kind);
+  if (declared?.filedBy() !== 'kept') throw new Error(`DocumentApi.${act}: ${kind} is not a kept kind (filed: kept)`);
+  return declared;
+}
+
+/**
+ * ⚠⚠ **The kept transport** (paths D3, S3) — a record its keeper keeps
+ * under its owner's path. Every refusal is structural: the kind must be
+ * declared `filed: kept` (and the Api face admits only that kind's keeper
+ * module); the path is DERIVED from `parentPath`, the kind and `where` —
+ * `<parent>/<folder>[/<house>]/<n>` for a numbered record (`folder`
+ * defaults to `<kind>s`), `<parent>/<leaf>` for a named one — never passed
+ * whole; the owner stamped is the title holder of `parentPath`. With
+ * `n: 'next'` the record takes the next number under its folder from the
+ * ONE sequencer (inside the folder's turn); with a number it is filed again
+ * at that number (the kind's `ledger` refuses anything but growth). A
+ * numbered record carries its own number as `n`.
+ */
+async function fileKeptImpl(
   kind: string,
+  parentPath: string,
   data: Record<string, unknown>,
-  where: { n: number; house?: string },
-): Promise<string> {
-  const body = await StoredDocument.findByPath(bodyPath);
-  if (body === null || body.getKind() !== BODY_KIND) {
-    throw new Error(`DocumentApi.fileInBody: ${bodyPath} holds no body`);
+  where: KeptWhere,
+): Promise<{ path: string; n: number | null }> {
+  keptKind('fileKept', kind);
+  const parent = barePath(parentPath);
+  if (!parent.startsWith('/') || parent === '/') {
+    throw new Error(`DocumentApi.fileKept: '${parentPath}' is not a path a record is kept under`);
   }
-  if (kindNamed(kind)?.filedBy() !== 'body') {
-    throw new Error(`DocumentApi.fileInBody: ${kind} is not a body-filed kind (filed: body)`);
-  }
-  if (!Number.isInteger(where.n) || where.n < 1) {
-    throw new Error(`DocumentApi.fileInBody: ${String(where.n)} is not a record number`);
-  }
-  let folder = `${bodyPath}/${kind}s`;
-  if (where.house !== undefined) {
-    const houses = (body.getData().houses ?? []) as Array<{ key?: unknown }>;
-    if (!/^[a-z]+$/.test(where.house) || !houses.some((h) => h.key === where.house)) {
-      throw new Error(`DocumentApi.fileInBody: '${where.house}' is not a house of the body ${bodyPath}`);
+  for (const segment of [where.folder, where.house]) {
+    if (segment !== undefined && !KEPT_SEGMENT.test(segment)) {
+      throw new Error(`DocumentApi.fileKept: '${segment}' is not one segment of a path`);
     }
-    folder = `${folder}/${where.house}`;
   }
-  const path = `${folder}/${where.n}`;
-  await writeDocument({ kind, path, owner: body.getOwner(), data, by: 'body' });
-  return path;
+  if (where.leaf !== undefined && !KEPT_LEAF.test(where.leaf)) {
+    throw new Error(`DocumentApi.fileKept: '${where.leaf}' is not one segment of a path`);
+  }
+  const owner = await keptOwnerOf(parent);
+  if (where.leaf !== undefined) {
+    if (where.n !== undefined || where.folder !== undefined || where.house !== undefined) {
+      throw new Error('DocumentApi.fileKept: a named record takes no number, folder or house');
+    }
+    const path = `${parent}/${where.leaf}`;
+    await keptFolders.run(path, async () => {
+      await keptReaders(path, where.readers);
+      await writeDocument({ kind, path, owner, data, by: 'kept' });
+    });
+    return { path, n: null };
+  }
+  const n = where.n;
+  if (n === undefined || (n !== 'next' && (!Number.isInteger(n) || n < 1))) {
+    throw new Error(`DocumentApi.fileKept: ${String(n)} is not a record number`);
+  }
+  const folder = [parent, where.folder ?? `${kind}s`, ...(where.house !== undefined ? [where.house] : [])].join('/');
+  return keptFolders.run(folder, async () => {
+    const number = n === 'next' ? (await highestKeptUnder(folder)) + 1 : n;
+    const path = `${folder}/${number}`;
+    await keptReaders(path, where.readers);
+    await writeDocument({ kind, path, owner, data: { ...data, n: number }, by: 'kept' });
+    return { path, n: number };
+  });
+}
+
+/** See {@link DocumentApi.readKept}: the record at `path`, whoever is reading — null when none, or another kind. */
+async function readKeptImpl(kind: string, path: string): Promise<StoredDocument | null> {
+  keptKind('readKept', kind);
+  const doc = await StoredDocument.findByPath(barePath(path));
+  return doc !== null && doc.getKind() === kind ? doc : null;
+}
+
+/** See {@link DocumentApi.listKept}: every record of `kind` under `parentPath`, whoever is reading. */
+async function listKeptImpl(kind: string, parentPath: string): Promise<StoredDocument[]> {
+  keptKind('listKept', kind);
+  const parent = barePath(parentPath);
+  return (await documentsUnder(parent)).filter((d) => d.getKind() === kind && d.getPath() !== parent);
+}
+
+/** See {@link DocumentApi.findKept}: the records of `kind` found by one card key, whoever is reading. */
+async function findKeptImpl(kind: string, key: string, q: DocumentKeyQuery): Promise<StoredDocument[]> {
+  keptKind('findKept', kind);
+  return findByKeyImpl(kind, key, q);
+}
+
+/**
+ * See {@link DocumentApi.deleteKept}: the record of `kind` at `path` is
+ * deleted by its keeper alone — false when there is none, or the path holds
+ * another kind. No mutation gate: the keeper has already decided (the plain
+ * `delete` refuses a kept kind, so whoever holds the path cannot).
+ */
+async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
+  keptKind('deleteKept', kind);
+  const at = barePath(path);
+  const doc = await StoredDocument.findByPath(at);
+  if (doc === null || doc.getKind() !== kind) return false;
+  await keptFolders.run(at, () => doc.delete());
+  await catalogueForImpl(kind)?.forget([at]);
+  return true;
 }
 
 /** Where every path's readers setting is filed — outside the branch it governs (D2). */
@@ -1310,6 +1483,9 @@ async function saveSubjectForImpl(path: string, data: Record<string, unknown>): 
   });
 }
 
+/** The kind a body that legislates is declared as (bodies plan B1). */
+const BODY_KIND = 'body';
+
 /**
  * ⭐ The body a bill was filed in (`<body>/bills/<n>`), its name and its
  * laws' root — refused unless the laws are the body's own: under its path,
@@ -1336,7 +1512,8 @@ async function lawsOfBillImpl(billPath: string): Promise<{ name: string; laws: s
 
 /** A titleholder as one comparable value. */
 function holderKeyOf(owner: ParcelOwner): string {
-  return owner.kind === 'group' ? `group:${owner.ref ?? ''}:${owner.name ?? ''}` : `${owner.kind}:${owner.templatePath}`;
+  if (owner.kind === 'group') return `group:${owner.path}`;
+  return owner.kind === 'office' ? `office:${owner.office}` : `${owner.kind}:${owner.templatePath}`;
 }
 
 /**
@@ -1457,6 +1634,9 @@ async function deleteImpl(path: string): Promise<boolean> {
   const doc = await StoredDocument.findByPath(path);
   if (!doc) return false;
   const kind = doc.kind;
+  // ⭐ A kept record goes only by its keeper (`deleteKept`) — the pen at the
+  // path is not enough to strike somebody's hire, a bill or a group.
+  if (kindNamed(kind)?.filedBy() === 'kept') throw new Refusal('document-kept', { path, kind });
   if (kind === DocumentKind.BOOTSTRAP_NAME) await vetDeclarationDelete(path);
   await doc.delete();
   await catalogueForImpl(kind)?.forget([path]);
@@ -1727,10 +1907,10 @@ async function callUpImpl(reader: Stuff, word: string): Promise<{ path: string; 
     ),
   );
   if (release !== null) return { path: release.getPath(), title: `"${release.getHeadline()}"` };
-  const key = (reader.getIdentityPath() ?? '').split('/').filter(Boolean).pop() ?? '';
-  if (key === '') return null;
+  const home = ParcelApi.homePathFor(reader.getIdentityPath());
+  if (home === null) return null;
   const mine: Array<{ path: string; title: string }> = [];
-  for (const d of await documentsUnder(`/home/${key}/`)) {
+  for (const d of await documentsUnder(`${home}/`)) {
     if (!(await AccessApi.mayRead(d.getPath()))) continue;
     const pages = await pagesOfImpl(d.getPath());
     if (pages !== null) mine.push({ path: d.getPath(), title: pages.title });
@@ -1754,7 +1934,7 @@ async function shownOnImpl(
   const showersOwn =
     shownBy !== null &&
     home?.kind === 'player' &&
-    home.templatePath === `/home/${shownBy.split('/').filter(Boolean).pop() ?? ''}`;
+    home.templatePath === ParcelApi.homePathFor(shownBy);
   if (!showersOwn && !readsRegardless(doc, true) && !(await AccessApi.mayRead(path))) return null;
   return { doc, pages: await pagesOfImpl(path) };
 }
@@ -1845,6 +2025,15 @@ export class DocumentLogic extends ApiLogic {
     return onlyReadable(await listOfKindImpl(kind));
   }
 
+  /** See {@link DocumentApi.shippedOfKind}. */
+  @CallSecurity(DocumentApiCallers)
+  public async shippedOfKind(kind: string): Promise<StoredDocument[]> {
+    if (kindNamed(kind)?.isSecret() === true) return [];
+    // A pack's rows carry the installer's `sourcePack` stamp; nothing else does.
+    const shipped = await StoredDocument.find<StoredDocument>({ kind, sourcePack: { $exists: true, $nin: [null] } });
+    return onlyReadable(shipped);
+  }
+
   /** See {@link DocumentApi.findByKey}. */
   @CallSecurity(DocumentApiCallers)
   public async findByKey(
@@ -1893,15 +2082,39 @@ export class DocumentLogic extends ApiLogic {
     return enactLawImpl(billPath, kind);
   }
 
-  /** See {@link DocumentApi.fileInBody}. */
+  /** See {@link DocumentApi.fileKept}. Rails in `fileKeptImpl`. */
   @CallSecurity(DocumentApiCallers)
-  public async fileInBody(
-    bodyPath: string,
+  public async fileKept(
     kind: string,
+    parentPath: string,
     data: Record<string, unknown>,
-    where: { n: number; house?: string },
-  ): Promise<string> {
-    return fileInBodyImpl(bodyPath, kind, data, where);
+    where: KeptWhere,
+  ): Promise<{ path: string; n: number | null }> {
+    return fileKeptImpl(kind, parentPath, data, where);
+  }
+
+  /** See {@link DocumentApi.readKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async readKept(kind: string, path: string): Promise<StoredDocument | null> {
+    return readKeptImpl(kind, path);
+  }
+
+  /** See {@link DocumentApi.deleteKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async deleteKept(kind: string, path: string): Promise<boolean> {
+    return deleteKeptImpl(kind, path);
+  }
+
+  /** See {@link DocumentApi.listKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async listKept(kind: string, parentPath: string): Promise<StoredDocument[]> {
+    return listKeptImpl(kind, parentPath);
+  }
+
+  /** See {@link DocumentApi.findKept}. */
+  @CallSecurity(DocumentApiCallers)
+  public async findKept(kind: string, key: string, q: DocumentKeyQuery): Promise<StoredDocument[]> {
+    return findKeptImpl(kind, key, q);
   }
 
   /** See {@link DocumentApi.saveSubjectFor}. */
@@ -1959,6 +2172,12 @@ export class DocumentLogic extends ApiLogic {
     record: { playerId: string; scope: string; issuedAt: number },
   ): Promise<void> {
     return saveStreamTokenImpl(hash, record);
+  }
+
+  /** See {@link DocumentApi.fileIllustration}. Rails in `fileIllustrationImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async fileIllustration(id: string, data: Record<string, unknown>): Promise<void> {
+    return fileIllustrationImpl(id, data);
   }
 
   /** See {@link DocumentApi.fileAccessToken}. Rails in `fileAccessTokenImpl`. */

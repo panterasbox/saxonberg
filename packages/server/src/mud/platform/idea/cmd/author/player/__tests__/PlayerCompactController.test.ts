@@ -30,6 +30,7 @@ import { CommandApi, type CommandContext, type CommandModel } from '../../../../
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
 import Place from '../../../../../../lib/stuff/Place';
 import { User } from '../../../../../../lib/identity/User';
+import { AccountLink } from '../../../../../../lib/identity/AccountLink';
 import { OfficeHolder } from '../../../../../../lib/governance/OfficeHolder';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../../../../api/execution-context';
@@ -40,6 +41,10 @@ import {
   withRootContext,
 } from '../../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
+import { installKeptFake } from '../../../../../../lib/document/__tests__/kept-fake';
+
+/** A bill version's vote, where the floor keeps it (paths D8: under the bill). */
+const VOTE = '/test/body/bills/1/votes/1';
 
 interface Doc extends Record<string, unknown> {
   _id?: string;
@@ -176,6 +181,9 @@ let textSpy: ReturnType<typeof vi.fn>;
 let entered: ReturnType<typeof vi.fn>;
 
 beforeEach(async () => {
+  // No account here has an outside account linked (D31): the ledger's
+  // re-answer reads the account's links and finds none.
+  vi.spyOn(AccountLink, 'find').mockResolvedValue([]);
   installStore();
   CompactApi._resetOfficeRegistryRefForReload();
   StuffApi.clearAll();
@@ -237,18 +245,6 @@ describe('player compact (the Compact character, in the game)', () => {
     expect(row?.compactCharacterId()).toBe('p2');
   });
 
-  it('⭐ the consumer grant follows the Compact character (floor G22, D29)', async () => {
-    const user = await account(['p1', 'p2']);
-    const key = `account:${String(user._id ?? '')}`;
-    // The account's grant, as its first character's first arrival wrote it.
-    col('consumer_events').push({ _id: 'g1', subject: '/platform/agent/Avatar/p1', kind: 'grant', account: key, bucket: 0, at: 0, realAt: 0 });
-    const ctx = await playerCompact(body('p2', user));
-    expect(refusedWith(ctx)).toBeUndefined();
-    const grants = col('consumer_events').filter((d) => d.kind === 'grant');
-    expect(grants).toHaveLength(1);
-    expect(grants[0]).toMatchObject({ subject: '/platform/agent/Avatar/p2', account: key });
-  });
-
   it('keeps every live body of the account in agreement (D6)', async () => {
     const user = await account(['p1', 'p2']);
     const first = body('p1', user);
@@ -291,20 +287,20 @@ describe('player compact (the Compact character, in the game)', () => {
     const user = await account(['p1', 'p2']);
     const second = body('p2', user);
     const voter = `account:${String(user._id)}`;
-    // A bill version's vote and the account's position on it, as `VoteLogic` stores them.
-    col('votes').push({ _id: 'v1', n: 1, about: 'floor:bill:1:1', answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', electorate: 'compact', closedAt: null, totals: null });
-    col('ballots').push({ _id: 'b1', vote: 1, voter, subject: '/platform/agent/Avatar/p1', answer: 1, sinceS: 0 });
+    // A bill version's vote — kept under its bill (paths D8) — and the account's position on it, as `VoteLogic` stores them.
+    installKeptFake().docs.set(VOTE, { kind: 'vote', data: { n: 1, parent: '/test/body/bills/1', open: true, answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', electorate: 'compact', closedAt: null, totals: null } });
+    col('ballots').push({ _id: 'b1', vote: VOTE, voter, subject: '/platform/agent/Avatar/p1', answer: 1, sinceS: 0 });
     expect(refusedWith(await playerCompact(second))).toBe('compact-vote-open');
 
     // `bill drop` leaves the row answerless (G8): it holds nothing now.
-    col('ballots').splice(0, 1, { _id: 'b1', vote: 1, voter });
+    col('ballots').splice(0, 1, { _id: 'b1', vote: VOTE, voter });
     expect(refusedWith(await playerCompact(second))).toBeUndefined();
   });
 
   it('a position on a vote that has closed does not lock it', async () => {
     const user = await account(['p1', 'p2']);
-    col('votes').push({ _id: 'v1', n: 1, about: 'floor:bill:1:1', answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', closedAt: 5, totals: [1, 0] });
-    col('ballots').push({ _id: 'b1', vote: 1, voter: `account:${String(user._id)}`, subject: '/platform/agent/Avatar/p1', answer: 1, sinceS: 0 });
+    installKeptFake().docs.set(VOTE, { kind: 'vote', data: { n: 1, parent: '/test/body/bills/1', open: false, answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', closedAt: 5, totals: [1, 0] } });
+    col('ballots').push({ _id: 'b1', vote: VOTE, voter: `account:${String(user._id)}`, subject: '/platform/agent/Avatar/p1', answer: 1, sinceS: 0 });
     expect(refusedWith(await playerCompact(body('p2', user)))).toBeUndefined();
   });
 
@@ -313,7 +309,7 @@ describe('player compact (the Compact character, in the game)', () => {
     // A seat held by the account's OTHER character (a row from before the
     // hand-off refusal could seat it) — written directly.
     const row = new OfficeHolder();
-    row.officeKey = 'archivist';
+    row.path = '/compact/offices/archivist';
     row.holderId = 'p2';
     await row.save();
     expect(refusedWith(await playerCompact(body('p2', user)))).toBeUndefined();

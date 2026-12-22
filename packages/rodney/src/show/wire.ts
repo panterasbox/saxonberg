@@ -83,6 +83,8 @@ export interface StreamBuild {
   sha: string;
   /** ISO 8601. */
   at: string;
+  /** The version in its short form — `2026.51 · alpha` (live-ops). */
+  version: string;
 }
 
 /** One contested case on Court Day: the handle, the rule, the statement's first line, the jury's totals once closed. */

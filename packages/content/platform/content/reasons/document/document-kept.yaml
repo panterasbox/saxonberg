@@ -1,0 +1,6 @@
+# A plain delete of a kept kind — only its keeper strikes the record.
+facts:
+  path: text
+  kind: text
+says: "{{ path }} was not deleted — a {{ kind }} is kept on the record, and only its keeper strikes it."
+topic: shell.error

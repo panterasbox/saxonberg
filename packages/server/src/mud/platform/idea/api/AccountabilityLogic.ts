@@ -110,7 +110,7 @@ async function appendRow(
   ev.lethality = fields.lethality ?? 'non-lethal';
   ev.stopCondition = fields.stopCondition ?? 'yield';
   ev.consented = fields.consented;
-  ev.sentient = fields.sentient;
+  ev.person = fields.person;
   ev.locality = fields.locality ?? null;
   ev.formationPath = fields.formationPath ?? '';
   ev.killerRole = fields.killerRole ?? '';

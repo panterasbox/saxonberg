@@ -8,13 +8,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Smell } from '../Smell';
 import { installAromas, aromaPath } from './aroma-fixtures';
 import { soilBody } from '../../cleanliness/__tests__/soil-fixtures';
-import { seedKernelContentStore } from '../../security/__tests__/test-setup';
+import { makeStuff, seedKernelContentStore } from '../../security/__tests__/test-setup';
 import { MixinApi } from '../../../api/mixin';
 import { PerceptionApi } from '../../../api/perception';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
 import { TemplatePaths } from '../../paths';
+import Fauna from '../../species/Fauna';
 
 let now = 1_000_000;
 beforeEach(() => {
@@ -66,14 +67,15 @@ describe('who detects what', () => {
 
   it('a keen species reads what an ordinary nose cannot', () => {
     const body = nose();
-    const profile = (acuity: string) =>
-      vi.spyOn(body, 'getSpecies').mockReturnValue({
-        getOlfactoryProfile: () => ({ acuity }),
-        // ⭐ organism-biology W9: the nose is a part — no body here, a whole nose.
-        bodyFor: () => null,
-        lifeStageAt: () => null,
-        getAgeCurve: () => null,
-      } as never);
+    // ⭐ A real kind (species W1): its `smell` channel's acuity, or — for
+    // `none` — no smell channel at all.
+    const profile = (acuity: string) => {
+      const kind = makeStuff(() => new Fauna());
+      kind.setSenses(acuity === 'none' ? { vision: {} } : { smell: { acuity: acuity as never } });
+      // ⭐ organism-biology W9: the nose is a part — no body here, a whole nose.
+      vi.spyOn(kind, 'bodyFor').mockReturnValue(null);
+      return vi.spyOn(body, 'getSpecies').mockReturnValue(kind as never);
+    };
     profile('normal');
     expect(body.nose(signal('grain', 0.5)).isEmpty()).toBe(true);
     profile('keen');

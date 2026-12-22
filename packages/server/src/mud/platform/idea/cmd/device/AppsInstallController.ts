@@ -10,18 +10,31 @@
 import { AppsControllerBase, type AppsModel } from './AppsControllerBase';
 import type { CommandContext } from '../../../../api/command';
 import { MixinApi } from '../../../../api/mixin';
+import { TemplateApi } from '../../../../api/template';
+import { Refusal } from '../../../../lib/errors';
 import type { InstallQuote } from '../../../../lib/augmentation/HasLine';
 
 export default class AppsInstallController extends AppsControllerBase {
   async execute(model: AppsModel, context: CommandContext): Promise<void> {
     const line = this.lineFor(context);
     if (!line) return;
-    // ⭐ The app, named by the one rule (naming overhaul D-C5 rule 5):
-    // `apps install Messages`; an unknown word lists what the store has.
+    // ⭐ The app, named first by its listing's path (paths W4): `clock`
+    // while one pack lists a clock, `ice/apps/clock` or the whole path when
+    // two do — a word two listings share is answered with both paths. Else
+    // by the one rule (naming overhaul D-C5 rule 5): `apps install
+    // Messages`; an unknown word lists what the store has.
     const typed = model.app ?? '';
-    const answer = await line.appNamed(typed, 'any');
-    if (answer.kind === 'none') return this.refuse(context, await line.unknownApp(typed));
-    const path = await this.named(context, answer, 'app', typed);
+    const listed = await TemplateApi.appStore().lookup(typed);
+    if (listed.kind === 'tie') {
+      return this.refuse(context, new Refusal('app-ambiguous', { word: typed.trim(), paths: listed.titles.join(', ') }));
+    }
+    let path: string | null;
+    if (listed.kind === 'one') path = listed.one.path;
+    else {
+      const answer = await line.appNamed(typed, 'any');
+      if (answer.kind === 'none') return this.refuse(context, await line.unknownApp(typed));
+      path = await this.named(context, answer, 'app', typed);
+    }
     if (path === null) return;
     const first = await line.quoteInstall(path);
     if (!first.ok) return this.refuse(context, first);

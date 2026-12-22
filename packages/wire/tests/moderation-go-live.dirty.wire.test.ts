@@ -289,7 +289,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     for (const n of live) await founder?.cmd(`mod mute --entry ${n} --lift`).catch(() => undefined);
     // The dials this run tuned or configured go back (W6).
     for (const dial of tuned) await founder?.cmd(`mod dial ${dial} --to setting`).catch(() => undefined);
-    for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
+    for (const [key, value] of configured) await founder?.cmd(`testharness setting ${key} ${value}`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
     overlay?.close();
     for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
@@ -337,13 +337,14 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       .split('\n')
       .map((l) => /^\s*(\S.*?)\s+\[/.exec(l)?.[1]?.toLowerCase())
       .filter((n): n is string => !!n);
-    // ⭐ A channel is listed by its subject's path (floor W2, D19).
-    expect(listed, text).toContain('/platform/help');
+    // ⭐ A channel is listed by its subject's path (floor W2, D19) — Help's
+    // is the Post's since standing W4 (D41), under its channels extent.
+    expect(listed.some((n) => n.endsWith('/post/channels/help')), text).toBe(true);
     expect(listed.some((n) => /\/(global|chat)$/.test(n)), text).toBe(false);
     // Neither retired name answers a join.
     for (const gone of ['global', 'chat']) {
       const join = await say(founder, `chat join ${gone}`, 300);
-      expect(join.text, join.text).toMatch(new RegExp(`No subject you can read is called ${gone}`, 'i'));
+      expect(join.text, join.text).toMatch(new RegExp(`There is no subject called ${gone}`, 'i'));
     }
     note('3 green: `chat list` shows Help; Global and Chat are gone and refuse a join (the restart is step 24)');
   }, 60_000);
@@ -766,7 +767,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${deeName} to member at /guild/moderators`));
-    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
+    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/executive/organization/constabulary`));
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);
     expect(reasonOf(sentence.r), JSON.stringify(sentence.r.notes)).toBe('moderation-needs-judge');
@@ -876,7 +877,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Control from elsewhere: Cal's emote reaches Bea across the world.
     expectOk(await cal.cmd(EXITS.plaza.approach));
     bea.clearCaptures();
-    expectOk(await cal.cmd(`hug ${beaId}`));
+    expectOk(await cal.cmd(`;hug ${beaId}`));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'act.emote'), 'a remote hug arrives before any block').toMatch(/hugs you/);
 
@@ -887,8 +888,8 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     // A remote emote: exactly what an emote at nobody does; nothing reaches her.
     bea.clearCaptures();
-    const hugNobody = await say(cal, `hug ${nobody}`);
-    const hugBea = await say(cal, `hug ${beaId}`);
+    const hugNobody = await say(cal, `;hug ${nobody}`);
+    const hugBea = await say(cal, `;hug ${beaId}`);
     expect(hugBea.text, 'the emote at Bea reads as one at nobody').toBe(hugNobody.text);
     expect(JSON.stringify(hugBea.r.notes)).toBe(JSON.stringify(hugNobody.r.notes));
     await bea.listen(1_000).catch(() => '');
@@ -1052,8 +1053,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       ['moderation.automod.breaker.mode', 'slow'],
     ] as const;
     for (const [key, value] of shipped) configured.set(key, value);
-    // The Prime Minister lowers the line rate the breaker trips on.
-    expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 5'));
+    // The line rate the breaker trips on, lowered — a dial the Moderation
+    // Act sets, so `config` refuses it; the test world stages it.
+    expectOk(await founder.cmd('testharness setting moderation.automod.breaker.nodePerMinute 5'));
     const crowd: Session[] = [];
     try {
       for (let i = 0; i < 6; i++) {
@@ -1080,9 +1082,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       expectOk((await say(founder, `mod dismiss ${flagNo}`)).r);
 
       // Configured so: emote-only, tripped by first-hour accounts arriving.
-      expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 60'));
-      expectOk(await founder.cmd('config moderation.automod.breaker.newAccountsPerMinute 2'));
-      expectOk(await founder.cmd('config moderation.automod.breaker.mode emote-only'));
+      expectOk(await founder.cmd('testharness setting moderation.automod.breaker.nodePerMinute 60'));
+      expectOk(await founder.cmd('testharness setting moderation.automod.breaker.newAccountsPerMinute 2'));
+      expectOk(await founder.cmd('testharness setting moderation.automod.breaker.mode emote-only'));
       for (let i = 0; i < 3; i++) {
         const s = await Session.open(uniqueHandle(`mgl-raid${i}`), { startLocation: PLAZA });
         await s.cmd('chat join help');
@@ -1107,7 +1109,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       note(`22 green: slow mode ${modeNo} (flag ${flagNo}) and emote-only ${mode2} (flag ${flag2}) tripped and ended, both in the log`);
     } finally {
       for (const s of crowd) if (s.isOpen()) s.close();
-      for (const [key, value] of shipped) await founder.cmd(`config ${key} ${value}`).catch(() => undefined);
+      for (const [key, value] of shipped) await founder.cmd(`testharness setting ${key} ${value}`).catch(() => undefined);
     }
   }, 240_000);
   it('step 23 [instant · staged] — a game mute on the linked Twitch user: their `tune` post is refused', async () => {
@@ -1171,7 +1173,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
     // The contested case reads back as it was: contested, its statement on the record.
     const afterCase = await say(founder, `court case ${doorCase}`);
-    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} — .+\\. Contested\\.`));
+    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} at .+ — .+\\. Contested\\.`));
     expect(afterCase.text, afterCase.text).toContain('"it was a quote"');
 
     // Global and Chat stay retired across a second boot.

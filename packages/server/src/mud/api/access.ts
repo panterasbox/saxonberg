@@ -325,11 +325,22 @@ export class AccessApi {
    * P24) — the same change {@link setReaders} makes, by the code that made
    * the subject rather than its holder: a party's chat (private, its party
    * allowed), a committee's channel. Gated to the subject logic, which calls
-   * it only for the path it has just written. A path that is not one throws.
+   * it only for the path it has just written, and the kept transport
+   * (`DocumentApi.fileKept`), for a record in the turn that files it and
+   * BEFORE it is written (`keptRecord`: its setting starts from nobody, and
+   * its holder may not change it) — a hire (paths D7: private, the
+   * applicant allowed), a case (W7: private, the accused allowed), a gig's
+   * paper on a board kept for one group (W8: private, the group allowed).
+   * A path that is not one throws.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
-  public static async setReadersFor(path: string, change: ReadersChange): Promise<void> {
-    return asAuthorityQuery(() => logic().setReadersFor(path, change));
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
+    ),
+  )
+  public static async setReadersFor(path: string, change: ReadersChange, keptRecord = false): Promise<void> {
+    return asAuthorityQuery(() => logic().setReadersFor(path, change, keptRecord));
   }
 
   /**
@@ -456,7 +467,21 @@ export class AccessApi {
     const namespacePath = ModuleApi.moduleIdOfUrl(absolute);
     const underNamespace = namespacePath !== absolute.replace(/\.(ts|tsx|js|mjs|cjs)$/, '');
     if (underNamespace && (await AccessApi.canAtPath(actor, 'write-source', namespacePath))) return null;
-    return `you hold no title over ${sourceLogical}`;
+    // ⭐ The refusal names who DOES hold it (paths W6: a wizard refused a
+    // `/lib` edit is told the Ministry of Engineering holds the code).
+    const by = underNamespace ? await AccessApi.#organizationHolding(namespacePath) : null;
+    return by === null ? `you hold no title over ${sourceLogical}` : `you hold no title over ${sourceLogical} — it is held by ${by}`;
+  }
+
+  /** The organization holding title over `path`, by its name (`the Ministry of Engineering`), or null for any other holder. */
+  static async #organizationHolding(path: string): Promise<string | null> {
+    const { ParcelApi } = await import('./parcel');
+    const holder = await ParcelApi.ownerOf(path);
+    if (holder?.kind !== 'organization') return null;
+    const { StuffApi } = await import('./stuff');
+    const { MixinApi } = await import('./mixin');
+    const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
+    return org !== null && MixinApi.isOrganization(org) ? org.getName() || holder.templatePath : holder.templatePath;
   }
 
   /**

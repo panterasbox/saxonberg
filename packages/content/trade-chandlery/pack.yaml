@@ -33,4 +33,4 @@ description: >-
   by PLACEMENT in one LULU zone, never by package membership.
 requires:
   title:
-    - { extent: /trade/chandlery, holder: { organization: /compact/trade } }
+    - { extent: /trade/chandlery, holder: { organization: /compact/executive/organization/trade } }

@@ -210,26 +210,32 @@ export const TemplatePaths = {
  * `/stuff/…` (the pack decides the root; the class decides the branch).
  */
 export const TemplatePathRosters = {
-  locality: ["/platform/idea/Locality/", "/stuff/idea/Locality/"],
   government: ["/platform/idea/Government/", "/stuff/idea/Government/"],
 } as const;
 
 export const TemplatePathPrefixes = {
   avatar: "/platform/agent/Avatar/",
+  // A guest's identity — the Avatar namespace with a `guest-` key
+  // (`Login.mintRandomGuestAvatar`). Not a folder: the leaf's own prefix,
+  // which is how a guest identity is told from a player's, and why it has
+  // no home (`ParcelApi.homePathFor` answers null for it — owner, paths review).
+  guestAvatar: "/platform/agent/Avatar/guest-",
   species: "/stuff/idea/species/",
   topic: "/platform/idea/Topic/",
-  // Corpos — the two reference-identity leaf rosters the CorpoCatalogue
-  // scans at boot (the megacorps and their product brands).
+  // Corpos — the megacorps' reference-identity leaf roster the
+  // CorpoCatalogue scans at boot. (Their marks have no prefix: a mark lives
+  // under its owner and is found by its class — paths W5.)
   corpo: "/stuff/idea/corpo/Corpo/",
-  brand: "/stuff/idea/corpo/Brand/",
   // Civics — the diegetic Government leaf roster the GovernmentCatalogue
   // scans at boot (governments are plural authored content — never the
   // Compact's face).
   government: "/platform/idea/Government/",
   perceptionModalities: "/platform/idea/modalities/",
-  // Addressing — the Locality leaf roster lives under this prefix; the
-  // AddressRegistry enumerates it to build the coverage index.
-  address: "/platform/idea/Locality/",
+  // ⭐ The locality tree (paths W11, D15): every Locality row sits at
+  // `/address/<its address>`, whichever pack ships it, and its address is
+  // the path below this root. The AddressRegistry walks it to build the
+  // coverage index; the root's title is the Surveyor General's.
+  address: "/address/",
   // Conditions — the whole authored roster, which `ConditionCatalogue`
   // stands up as live singletons (the sync resolve-on-read seams, e.g.
   // `Metabolic.resolveToxinBehavior`, cannot await).
@@ -277,7 +283,7 @@ export const ReservedTemplatePrefixes = ["/platform/idea/api/"] as const;
 
 /**
  * The `content/` subdirs that are NOT the template kind and are not
- * document kinds either: settings, subjects, descriptor banks, quantity.
+ * document kinds either: settings, subjects, quantity.
  * ⭐ Every shipped document kind's dir is reserved by its DECLARATION
  * (`<root>/kinds/<kind>`'s `shipped.dir`) — the installer unions the two; a
  * runtime-only kind reserves nothing. Every OTHER top-level `content/` dir
@@ -287,6 +293,5 @@ export const ReservedTemplatePrefixes = ["/platform/idea/api/"] as const;
 export const NON_TEMPLATE_DIRS: ReadonlySet<string> = new Set([
   "settings",
   "subjects",
-  "descriptor-banks",
   "quantity",
 ]);

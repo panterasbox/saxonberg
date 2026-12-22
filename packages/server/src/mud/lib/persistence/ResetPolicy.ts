@@ -73,6 +73,7 @@ export const RESET_DISPOSITIONS: Readonly<
       'a network ban outlives the day; wiping the addresses would quietly ' +
       'lift every one of them',
   },
+  [Collections.AccountLinks]: { verb: 'wipe' },
   [Collections.AccountabilityEvents]: { verb: 'wipe' },
   [Collections.AppSettings]: {
     verb: 'keep',
@@ -106,28 +107,15 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.BankLedger]: { verb: 'wipe' },
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
-  [Collections.Blueprints]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
-  [Collections.Consumer]: { verb: 'wipe' },
-  [Collections.ConsumerEvents]: { verb: 'wipe' },
   [Collections.Content]: {
     verb: 'keep',
     because: 'the world itself; the seeder is insert-only and runs at boot',
   },
   [Collections.ContractEvents]: { verb: 'wipe' },
   [Collections.Contracts]: { verb: 'wipe' },
-  [Collections.CourtCases]: {
-    verb: 'keep',
-    because:
-      'a nightly reset must never lose a case, a plea, a statement, a ' +
-      'verdict or a lapse; the record is the realm\'s, not the day\'s',
-  },
-  [Collections.DescriptorBanks]: {
-    verb: 'keep',
-    because: 'pack-installed unidentified-appearance pools',
-  },
   [Collections.Diagnostics]: { verb: 'wipe' },
   [Collections.DispositionEvents]: { verb: 'wipe' },
   [Collections.Documents]: {
@@ -151,19 +139,14 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
-  [Collections.GoogleProfiles]: { verb: 'wipe' },
-  [Collections.Groups]: { verb: 'wipe' },
-  [Collections.Hires]: {
+  [Collections.HolderSnapshots]: { verb: 'wipe' },
+  [Collections.LaborEvents]: {
     verb: 'keep',
     because:
-      'a nightly reset must never lose an application, an outcome, a ' +
-      'decline\'s note or the record of who was appointed; the record is ' +
-      'the realm\'s, not the day\'s',
+      'the raw facts draw is recomputed from must outlive the night ' +
+      '(standing plan D8): a week\'s close reads the whole week, and any ' +
+      'later meter reads every week',
   },
-  [Collections.HolderSnapshots]: { verb: 'wipe' },
-  [Collections.KickProfiles]: { verb: 'wipe' },
-  [Collections.Labor]: { verb: 'wipe' },
-  [Collections.LaborEvents]: { verb: 'wipe' },
   [Collections.LocationGraph]: {
     verb: 'keep',
     because:
@@ -173,12 +156,6 @@ export const RESET_DISPOSITIONS: Readonly<
       'boot rather than for a moment. ⭐ "Derived" is an argument for ' +
       'being droppable, not for being dropped nightly: there is nothing ' +
       'to gain and a window of blindness to lose.',
-  },
-  [Collections.MediaAssets]: {
-    verb: 'keep',
-    because:
-      'generated illustration provenance — written by an offline CLI, not ' +
-      'reachable from play, and expensive to regenerate',
   },
   [Collections.ModerationEvents]: {
     verb: 'keep',
@@ -201,6 +178,7 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.PlayerFrames]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
+  [Collections.Sessions]: { verb: 'wipe' },
   [Collections.StandingLedger]: {
     verb: 'keep',
     because:
@@ -208,20 +186,13 @@ export const RESET_DISPOSITIONS: Readonly<
       '(the alpha terms), so the nightly wipe and the ledger never touch',
   },
   [Collections.Transcripts]: { verb: 'wipe' },
-  [Collections.TwitchProfiles]: { verb: 'wipe' },
-  [Collections.Users]: { verb: 'wipe' },
-  [Collections.Votes]: {
-    verb: 'wipe-except',
-    keep: {
-      wipedWithAccounts: null
-    },
+  [Collections.UpdateEvents]: {
+    verb: 'keep',
     because:
-      'a nightly reset must never lose a poll or a jury, its ballots or ' +
-      'its totals — a jury\'s advice stands beside a verdict; the record ' +
-      'is the realm\'s, not the day\'s. A legislature\'s vote (a bill\'s, an ' +
-      'election\'s) carries `wipedWithAccounts` and goes with the accounts ' +
-      'whose standing weighed it (floor G18, D32)',
+      'the box\'s own history; a wipe that erased it would read the next ' +
+      'boot as a crash and lose the week\'s reboot count',
   },
+  [Collections.Users]: { verb: 'wipe' },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },
   [Collections.WorldState]: {

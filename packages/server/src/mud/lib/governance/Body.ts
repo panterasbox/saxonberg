@@ -1,6 +1,6 @@
 /**
  * Body — *a body that legislates*, read from its `body` document (bodies
- * plan B2, D119): its houses (whose roll each counts, how a member weighs,
+ * plan B2, D119): its houses (whose roll each counts, the method it counts by,
  * its seat), how many houses pass a bill, its executive and its attester,
  * where its laws live, its rule, and its names.
  *
@@ -27,29 +27,30 @@ const COMPACT_ROOT = '/compact';
 /**
  * Whose roll a house counts (bodies plan D126): one of the engine's three
  * stocks (`{ stock }`), a seat of the organization that holds the body's
- * path (`{ position }`), or the members of the group that holds it
- * (`{ group: true }`). ⚠ A holder roll is always **the path holder's own**:
- * a body cannot name somebody else's organization or group, so it cannot
- * weigh by a roll its holder does not keep.
+ * path (`{ position }`), or the group kept at a path UNDER the body's own
+ * (`{ group: <path> }`, paths D5 — the Moderators' Guild's house counts
+ * `/guild/moderators/members`). ⚠ A roll is always **the body's own**: a
+ * body cannot name somebody else's organization or a group kept outside
+ * its path, so it cannot weigh by a roll its holder does not keep (P29).
  */
-export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; position: string } | { kind: 'group' };
-
-/** How a member of a house weighs: by their standing in its stock, or one each. */
-export type BodyWeighs = 'standing' | 'heads';
+export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; position: string } | { kind: 'group'; group: string };
 
 /**
  * A house's seat (bodies plan D129), with its title as a line names it
- * (`Speaker`, `Guild Master`):
- *
- * - `office` — a Compact office (`office_holders` holds it); its full name
- *   is the office's own (`Speaker of the Capital House`);
- * - `kept` — a seat the body keeps itself: held by its election's record
- *   (the latest seating), its full name declared (`Guild Master of the
- *   Moderators' Guild`).
+ * (`Speaker`, `Guild Master`). ⭐ Every seat is KEPT by the body (paths D9):
+ * held by its election's record (the latest seating), never by
+ * `office_holders`. A seat may name the Compact office it IS (`office` — a
+ * Speaker's: `speaker-capital-house`), whose row the law creates and whose
+ * name is the seat's full name (`Speaker of the Capital House`); that
+ * office's holder is read from this seat. Otherwise the seat declares its
+ * full name (`Guild Master of the Moderators' Guild`).
  */
-export type BodySeat = { kind: 'office'; office: string; title: string } | { kind: 'kept'; title: string; name: string };
+export type BodySeat = { title: string; name: string | null; office: string | null };
 
-/** One house: its key (the word a command types), its names, its roll, its weighing, its seat. */
+/**
+ * One house: its key (the word a command types), its names, its roll, the
+ * counting method it cites (standing W10, D35), its seat.
+ */
 export interface BodyHouse {
   key: string;
   /** `Capital House` — a house that is the whole body is the body's own name. */
@@ -57,7 +58,13 @@ export interface BodyHouse {
   /** `Capital`. */
   short: string;
   roll: BodyRoll;
-  weighs: BodyWeighs;
+  /**
+   * ⭐ The provision of law that says how it counts — `votes-act/4.1` (the
+   * double majority), `4.4` (by standing), `4.5` (by head). How a member
+   * weighs follows from it: a method by head counts the roll one each.
+   * Resolved, and checked against the roll, when the floor reads the body.
+   */
+  counts: string;
   seat: BodySeat;
 }
 

@@ -22,7 +22,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import ShadeAvatar from '../agent/ShadeAvatar';
 import Avatar from '../../lib/character/Avatar';
-import Species from '../idea/species/Species';
+import Species from '../../lib/species/Species';
 import Clade from '../idea/species/Clade';
 import BodyPlan from '../idea/species/BodyPlan';
 import { MixinApi } from '../../api/mixin';
@@ -58,7 +58,7 @@ function species(): Species {
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
   stampTemplatePathForTest(s, `/stuff/idea/species/shade-${seq}`);
-  s.setKingdom('/stuff/idea/species/animalia');
+  s.setClade('/stuff/idea/species/animalia');
   s.setBodyPlan(plan);
   // The shade species is tuned by nature (aether-devices): `AetherMixin`
   // is innate, as on the shipped `/stuff/idea/species/shade` row.

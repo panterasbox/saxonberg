@@ -18,9 +18,7 @@ import { SocialApi } from '../../../../api/social';
 import { ModerationApi } from '../../../../api/moderation';
 import { CompactApi } from '../../../../api/compact';
 import { User } from '../../../../lib/identity/User';
-import { TwitchProfile } from '../../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../../lib/identity/KickProfile';
-import { GoogleProfile } from '../../../../lib/identity/GoogleProfile';
+import { AccountLink } from '../../../../lib/identity/AccountLink';
 import { Refusal } from '../../../../lib/errors';
 import { AlertQueue } from '../../../../lib/livestream/AlertQueue';
 import type { AlertDraft } from '../../../../lib/livestream/AlertPreset';
@@ -95,20 +93,16 @@ beforeEach(() => {
   vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastRecorder').mockReturnValue(true);
   // One linked supporter on each platform; everyone else is unlinked.
-  vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) =>
-    (id === 'c-linked' ? { _id: 'tp-1' } : null) as never,
-  );
-  vi.spyOn(KickProfile, 'findByKickUserId').mockImplementation(async (id: string) =>
-    (id === 'k-linked' ? { _id: 'kp-1' } : null) as never,
-  );
-  vi.spyOn(GoogleProfile, 'find').mockImplementation(async (q: Record<string, unknown>) =>
-    (q.youtubeChannelId === 'UC-linked' ? [{ _id: 'gp-1' }] : []) as never,
-  );
-  vi.spyOn(User, 'find').mockImplementation(async (q: Record<string, unknown>) =>
-    (q.twitchProfileId === 'tp-1' || q.kickProfileId === 'kp-1' || q.googleProfileId === 'gp-1' ? [{ _id: 'u-1' }] : []) as never,
+  // One account linked on each platform (D31): its Twitch, Kick and
+  // stepped-up YouTube links all name `u-1`.
+  const linked: Record<string, string> = { twitch: 'c-linked', kick: 'k-linked', youtube: 'UC-linked' };
+  vi.spyOn(AccountLink, 'of').mockImplementation(async (provider: string, id: string) =>
+    (linked[provider] === id
+      ? Object.assign(new AccountLink(), { userId: 'u-1', provider, externalId: id, purposes: ['broadcast'] })
+      : null) as never,
   );
   vi.spyOn(User, 'findById').mockImplementation(async (id: string) =>
-    (id === 'u-1' ? { compactCharacterId: () => 'p-heron' } : null) as never,
+    (id === 'u-1' ? { _id: 'u-1', compactCharacterId: () => 'p-heron' } : null) as never,
   );
   vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (pid: string) => (pid === 'p-heron' ? { name: 'BlueHeron' } : null));
   // The host's relay filter refuses one name.

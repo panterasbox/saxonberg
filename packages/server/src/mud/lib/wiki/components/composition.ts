@@ -63,7 +63,9 @@ import {
   type FieldMetaEntry,
 } from '../../../api/mixin';
 import type { MmlNode } from '../../../api/mml';
+import { Mixins } from '../../mixin';
 import { StuffApi } from '../../../api/stuff';
+import { IllustrationApi } from '../../../api/illustration';
 import { Template } from '../../stuff/Template';
 import { SpoilerLevels, type ComponentContext, type SpoilerLevel } from '../render';
 
@@ -172,6 +174,7 @@ async function describeTemplate(path: string): Promise<MmlNode[]> {
     .filter((n): n is string => typeof n === 'string');
   const meta = MixinApi.getAllFieldMeta(ctor);
   const data = (tpl.data ?? {}) as Record<string, unknown>;
+  const lead = [...ownIllustration(tpl), ...propertyLine(ctor)];
 
   const rows: MmlNode[] = [
     headerRow('Property', 'Value'),
@@ -217,8 +220,40 @@ async function describeTemplate(path: string): Promise<MmlNode[]> {
     );
   }
 
-  return [table(rows)];
+  return [...lead, table(rows)];
 }
+
+/**
+ * ⭐ The subject's OWN picture (species D18; criterion 39's subject half) —
+ * the image hung on its own node (`IllustrationApi.hungKey`, images plan
+ * D2), never one a row it `extends:` has: an inherited image is never
+ * presented as the thing's own (image-provenance-slate § 9). A subject with
+ * none shows none.
+ */
+function ownIllustration(tpl: Template): MmlNode[] {
+  const key = IllustrationApi.hungKey(tpl.path);
+  if (!key) return [];
+  return [{ kind: 'tag', tag: 'image', attrs: { key }, children: [] }];
+}
+
+/**
+ * ⭐ What the subject IS, as a person reads it (species requirements §
+ * Names): *has a mind* · *can suffer* · *a person* — each line only when
+ * its capability is composed. Read off the class's composition, so it
+ * cannot disagree with the body.
+ */
+function propertyLine(ctor: AnyConstructor): MmlNode[] {
+  const lines = PROPERTY_LINES.filter(([mixin]) => MixinApi.hasMixin(ctor, mixin)).map(([, words]) => words);
+  if (lines.length === 0) return [];
+  return [{ kind: 'tag', tag: 'strong', attrs: {}, children: [{ kind: 'text', text: lines.join(' · ') }] }];
+}
+
+/** The capabilities the property line reads, in the order it says them. */
+const PROPERTY_LINES: ReadonlyArray<readonly [string, string]> = [
+  [Mixins.Mind, 'has a mind'],
+  [Mixins.Sentience, 'can suffer'],
+  [Mixins.Personhood, 'a person'],
+];
 
 /**
  * Render an authored value for a reader, or `null` when there is

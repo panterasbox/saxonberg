@@ -27,8 +27,9 @@
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
 #   counts only when both rows agree; `lint:openings` holds it): the
-#   Constabulary's constable, Pantera's Box Studios' show moderator and
-#   the Saxonberg Post's moderator.
+#   Constabulary's constable, the Saxonberg Post's moderator and the
+#   Sergeant at Arms' floor deputy (standing plan D42 — the studio's
+#   show-moderator seat was deleted; the stream is the constables').
 # - Being admitted hires you nowhere, and being away never ends membership
 #   (D14 — a membership seat is not a shift).
 #
@@ -55,13 +56,17 @@ data:
       label: a member of the guild
       wageRate: 0
       membership: true
+      # ⭐ The roll (paths D7): admission adds the member to this group, the
+      # one the guild's house counts — the hire records how they came in.
+      roll: /guild/moderators/members
       hiring: reviewed
       ads: [/world/saxonberg/ads/moderators-guild]
       hiredBy:
-        - { organization: /compact/constabulary, position: constable }
-        - { organization: /world/saxonberg/studio/idea/panteras-box-studios, position: show-moderator }
+        - { organization: /compact/executive/organization/constabulary, position: constable }
         # ⭐ The Saxonberg Post's two moderator seats (alpha-places D28).
         - { organization: /world/saxonberg/post/idea/saxonberg-post, position: moderator }
+        # ⭐ The Sergeant at Arms' three floor-deputy seats (standing D42).
+        - { organization: /compact/legislature/organization/sergeant-at-arms, position: floor-deputy }
       # ⭐ A member is handed a TPA ticket to Saxonberg on joining
       # (alpha-places W11): the Authority holds the guild's agency
       # (`/system/tpa/agencies/guild/moderators`).

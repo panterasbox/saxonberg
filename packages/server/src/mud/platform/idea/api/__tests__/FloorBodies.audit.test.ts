@@ -62,10 +62,10 @@ function fixture(patch: Record<string, unknown> = {}, path = ASSEMBLY): Body {
 }
 
 /** A house seating the Capital House's Speaker — what a rogue body declares. */
-const SPEAKER_HOUSE = { key: 'members', roll: { stock: 'capital' }, seat: { office: 'speaker-capital-house', title: 'Speaker' } };
+const SPEAKER_HOUSE = { key: 'members', roll: { stock: 'capital' }, counts: 'votes-act/4.4', seat: { office: 'speaker-capital-house', title: 'Speaker' } };
 
 const speaker = (electedIn: string | null) =>
-  new Office('speaker-capital-house', 'Speaker of the Capital House', 'legislative', 'constituted', null, 'constitution/III.5', [], electedIn);
+  new Office('speaker-capital-house', 'Speaker of the Capital House', 'legislative', 'constituted', [], 'constitution/III.5', [], electedIn);
 
 /** The raw logic, each method run in a frame rooted at its own proxy (as the facade's call runs it). */
 function logic(): FloorLogic {
@@ -91,7 +91,7 @@ function rigMember(body: Body): void {
   vi.spyOn(proto() as never, 'member' as never).mockImplementation((() => ({
     body: { getIdentityPath: () => WREN, getPlayerId: () => 'wren-1' },
     subject: WREN,
-    homeKey: 'wren-1',
+    home: '/home/wren-1',
     compact: true,
     playerIds: ['wren-1'],
     accountKey: 'account:wren',
@@ -116,6 +116,12 @@ function rigStore(docs: Record<string, { kind: string; data?: Record<string, unk
   const filed: BillRecord[] = [];
   vi.spyOn(proto() as never, 'refile' as never).mockImplementation((async (_b: Body, bill: BillRecord) => {
     filed.push(bill);
+  }) as never);
+  // A new bill is numbered by the kept transport (paths D3): recorded the same way.
+  vi.spyOn(DocumentApi, 'fileKept').mockImplementation((async (_kind: string, _parent: string, data: Record<string, unknown>) => {
+    const n = filed.length + 1;
+    filed.push({ ...(data as unknown as BillRecord), n });
+    return { path: `${_parent}/bills/${String(n)}`, n };
   }) as never);
   vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
   vi.spyOn(SubjectApi, 'makeFor').mockResolvedValue(undefined as never);
@@ -174,15 +180,10 @@ describe('#1 — an office seat only in the body its office names (D213)', () =>
     await expect(bind(legislature, speaker('/compact/legislature'))).resolves.toBeUndefined();
   });
 
-  it('⭐ and the seating asks again: seatElected refuses an office elected in another body', async () => {
-    const registry = { office: async () => speaker('/compact/legislature') };
-    vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(registry as never);
-    const asFloor = (): Promise<unknown> =>
-      ExecutionContextApi.runRoot(makeStuff(() => new FloorLogic()), 'test', () =>
-        CompactApi.seatElected('speaker-capital-house', 'wren-1', '/home/x-1/gov', 'Capital House', 'Speaker'),
-      { acting: { system: 'test' } }) as Promise<unknown>;
-    await expect(asFloor()).rejects.toThrow(/elected in \/compact\/legislature, not \/home\/x-1\/gov/);
-  });
+  // (The seating's second lock — `seatElected` throwing for an office elected
+  // in another body — is structural since paths D9: every seat is the body's
+  // own record, and an office's holder is read only from the body its ROW
+  // names, so a body that names a Compact office seats nobody in it.)
 });
 
 describe('#1 — the crawl only for a body of the Compact (D214)', () => {

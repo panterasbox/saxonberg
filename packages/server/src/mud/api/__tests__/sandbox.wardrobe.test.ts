@@ -248,7 +248,7 @@ describe('the wardrobe door (Wave 4)', () => {
     const { avatar, room } = await makeRig();
     const wardrobe = await placeWardrobe(room);
     // An OWNED door linked to another player's circle.
-    vi.spyOn(wardrobe, 'ownerPlayerId').mockResolvedValue('someone-else');
+    vi.spyOn(wardrobe, 'ownerHomePath').mockResolvedValue('/home/someone-else');
     wardrobe.setLinkedSandboxPath('/home/someone-else');
     vi.spyOn(ParcelApi, 'selfHomeOwnerOf').mockReturnValue({
       kind: 'player',

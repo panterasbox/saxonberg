@@ -215,8 +215,13 @@ The substrate is in place. Major shipped surfaces:
   taxonomy, BodyPlan + Species, OrganismMixin, SexedMixin,
   SpeciesApi (kingdoms, lifecycle predicates, `isAnimate`).
   Animacy gating on commands. v1 acceptance roster: Homo
-  sapiens, Homo khazadicus, Lithobates catesbeianus,
-  Spathiphyllum wallisii, Constructa metallica.
+  sapiens, Homo khazadicus (now *robustus*), Lithobates catesbeianus,
+  Spathiphyllum wallisii, Constructa metallica (now the constructed
+  people). ⭐ **Decomposed by the species build (!889, 2026-12)**: a base
+  plus capabilities composed by species classes, eight playable peoples,
+  hearing and touch as a kind's, a species temperament, a creature named
+  to the rung you can tell, the image genealogy's data half — see
+  [race.md](./subsystems/race.md).
 - **Command framework** — YAML view + controller MVC, validators
   (field + verb-level), MQL grammar (pronouns, multi-select,
   chains, filters, focus), per-character aliases (`AliasMixin`).
@@ -444,8 +449,9 @@ Ordered by leverage + dependency:
    `Biome._defaultAmbientSoundLevel`). See
    [senses.md](./subsystems/senses.md). Still ahead (Wave 2/3):
    smell trails / temporal persistence, active-sense pattern
-   (echolocation), full ESP local-field walk, per-species
-   hearing / tactile / gustatory profiles, RT60 / reverberation,
+   (echolocation), full ESP local-field walk, ~~per-species
+   hearing / tactile / gustatory profiles~~ (shipped by the species
+   build — the `Senses` capability), RT60 / reverberation,
    stealth as sensorium-relative perception.
    ([senses-slate.md](slates/engine/senses-slate.md))
 3. **Social cluster (server halves)** — **shipped (2026-06)**:
@@ -850,9 +856,13 @@ landing first.
   integration / E2E flows, sandbox escape tests, MongoDB
   connection pooling, message batching, memory-leak audit,
   load testing, error boundaries, admin commands.
-- **Deployment infrastructure** — Docker image, AWS CodeDeploy
-  + Parameter Store + Secrets Manager + S3 + EC2; GitLab CI;
-  health checks. Old PLAN.md AWS section has the spec.
+- ~~**Deployment infrastructure**~~ — ✅ **live ops (MR !904)**: the
+  box follows master by hot reload, reboots through an in-game
+  countdown, CI builds the client and a Friday Docker image, `/healthz`
+  says whether the world is open ([live-ops.md](./subsystems/live-ops.md),
+  [deployment.md](./deployment.md)). Config is SSM Parameter Store at
+  deploy time. Multi-box (CodeDeploy, a second instance) is releases-slate
+  § 0's *much later world*.
 
 ---
 
@@ -873,12 +883,11 @@ slate flags them as separate projects):
   subsystem. Own project, own slate; cockpit reserves the layout
   slot but does not build it.
 - **Content illustrations** — **shipped** as the media subsystem
-  (see [media.md](./subsystems/media.md)): model-driven *offline*
-  generation in one house style, `Visible.illustration` key → MQL
-  projection → client render (inspection pane + char-gen portraits),
-  `MediaAsset` provenance, S3 serving. *Remaining*: on-demand /
-  in-CMS generation with a quota system, external embeds
-  (Twitch / video), and the cohesion post-process pass.
+  (see [media.md](./subsystems/media.md)): pens as rows, every image an
+  `illustration` document with a public label, commissioned and approved
+  in the game by the PM's seat (images !903), S3 serving. *Remaining*:
+  commissioning beyond the seat with quotas (publication-slate), a
+  player's own portrait (char-gen), external embeds (Twitch / video).
 - **Dedicated content CMS** — Wave 1 shipped: a REST-only CMS surface
   of the SPA (`?surface=cms`) with a unified file/template explorer and
   a lazy-loaded Monaco code editor over the existing source/template

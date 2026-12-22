@@ -234,8 +234,8 @@ mergedTokens = consumed
 ```
 
 The "consume if referenced, append otherwise" rule is csh, not bash.
-It's more intuitive for our use case: `alias greet = "wave at $1"`
-behaves the way the player expects (`greet bob` → `wave at bob`),
+It's more intuitive for our use case: `alias greet = ";wave at $1"`
+behaves the way the player expects (`greet bob` → `;wave at bob`),
 and `alias l = look` simply prefixes (`l north` → `look north`).
 
 ### Positional substitution

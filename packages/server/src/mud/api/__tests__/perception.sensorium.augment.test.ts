@@ -13,7 +13,7 @@ import { setFlatSenses } from '../../lib/species/__tests__/flat-body';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { PerceptionApi } from '../perception';
 import { StuffApi } from '../stuff';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../lib/species/Organism';
 import { AetherMixin } from '../../lib/message/Aether';

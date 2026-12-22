@@ -216,7 +216,7 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
       // An unstamped good has no title to pass; a lent or bound one keeps it.
       if (!this.isStamped() || opts?.lend === true || this.isTitleBound()) return false;
       const owner = this.stampedOwner();
-      if (owner === null || owner.kind === "group" || owner.templatePath !== from.getIdentityPath()) {
+      if (owner === null || owner.kind === "group" || owner.kind === "office" || owner.templatePath !== from.getIdentityPath()) {
         return false;
       }
       const moved = await this.transferChattel(to, { kind: "unrequited" });

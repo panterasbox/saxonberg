@@ -36,6 +36,12 @@ See also:
 
 ## Open questions / forks
 
+- ⭐ **Source-tree homes and the long-term repo shape** (owner, 2026-12-17, during the paths build): *"the source
+  tree is going to have home folders too but I dunno what we're gonna do with them as far as git goes. we have to
+  figure out what we want to do with the git repo(s) long term."* Open: one repo or many, whether a home is a
+  submodule (the per-user `/home` item above), and what `cd -s ~` lands on. The paths build ships home in the
+  content and document trees only.
+
 1. **The admin tier for `reset`/force-push** — reuse **archwizard**
    (conferral axis) or a new repo-admin capability? Still open — Wave 1
    shipped `status`/`diff`/`log`/`publish`/`revert` only; history

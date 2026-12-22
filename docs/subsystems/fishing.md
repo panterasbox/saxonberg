@@ -7,7 +7,7 @@ bowl, six aquatic species, the fisher and the fishmonger. This doc is the
 source of truth for `packages/content/water/src/idea/FisheryRegistry.ts`,
 the water pack's half of the shore seam (`WatercourseCatalogue.readWater`
 / `waterLinesFor`, `FisheryRegistry.readForViewer`), `WatercourseCatalogue.
-waterStateAt`, `Species.habitat` / `fitIn`, and everything under
+waterStateAt`, the species' `Habitat` capability (`habitat` / `fitIn`), and everything under
 `packages/content/trade-fishing/`. Built 2026-09-18 (`build/fishing`);
 the plan retires at the sweep and its decisions live here.
 

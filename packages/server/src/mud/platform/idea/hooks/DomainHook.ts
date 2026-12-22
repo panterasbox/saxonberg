@@ -24,6 +24,9 @@ import { DiagnosticApi } from '../../../api/diagnostics';
 import { PersistApi } from '../../../api/persist';
 import { Collections } from '../../../lib/persistence/Collections';
 import { Template } from '../../../lib/stuff/Template';
+import { AddressApi } from '../../../api/address';
+import { StuffApi } from '../../../api/stuff';
+import { TemplatePathPrefixes, TemplatePaths } from '../../../lib/paths';
 
 const DomainHookBase = AroundSaveHookMixin(AroundDeleteHookMixin(Idea));
 
@@ -46,6 +49,7 @@ export default class DomainHook extends DomainHookBase {
     await TemplateApi.validateNoAuthoredContainer(doc);
     const id = await next(doc);
     await this.keepGraph(doc);
+    await this.keepAddressIndex(typeof doc.path === 'string' ? doc.path : null);
     return id;
   }
 
@@ -71,6 +75,32 @@ export default class DomainHook extends DomainHookBase {
       } catch (err) {
         console.warn(`DomainHook: could not un-project ${path}`, err);
       }
+    }
+    await this.keepAddressIndex(path);
+  }
+
+  /**
+   * ⭐ A row under `/address` is a node of the locality tree (paths W11,
+   * D15): the coverage index is re-read after its write or delete, so a
+   * locality the Surveyor General adds in the CMS covers its ground at
+   * once, and one removed stops covering it. Only a RESIDENT index is told —
+   * the pack installer writes the tree before the registry stands, and the
+   * registry's first read builds it whole. Never fatal: the row is saved.
+   */
+  private async keepAddressIndex(path: string | null): Promise<void> {
+    if (path === null || !path.startsWith(TemplatePathPrefixes.address)) return;
+    if (!StuffApi.findByTemplatePath(TemplatePaths.addressRegistry)) return;
+    try {
+      await AddressApi.rebuildCoverageIndex();
+    } catch (err) {
+      DiagnosticApi.record({
+        path,
+        severity: 'warning',
+        message:
+          `the locality tree's index could not be re-read after this row ` +
+          `(${String(err)}). The row SAVED; the index rebuilds at the next boot.`,
+        channel: 'address',
+      });
     }
   }
 

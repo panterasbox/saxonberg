@@ -28,10 +28,14 @@ data:
   lifespanMax: 6
   circadianBand: cathemeral
   diet: herbivore
-  visionProfile:
-    # ⚠ Blind. The window is empty in both directions, which is the
-    # honest encoding of an animal with no functioning eyes — not a
-    # penalty, a fact.
-    scotopicMin: pitch-black
-    photopicMax: pitch-black
-    bandShift: 0
+  senses:
+    vision:
+      # ⚠ Blind. The window is empty in both directions, which is the
+      # honest encoding of an animal with no functioning eyes — not a
+      # penalty, a fact.
+      scotopicMin: pitch-black
+      photopicMax: pitch-black
+      bandShift: 0
+  temperament:
+    - { disposition: boldness, valence: -30 }
+    - { disposition: patience, valence: 30 }

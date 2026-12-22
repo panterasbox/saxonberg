@@ -34,7 +34,6 @@ import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
 import type { MqlManyResult } from '../../../../api/mql';
-import Avatar from '../../../../lib/character/Avatar';
 import EvalScript from '../../EvalScript';
 import { ScriptApi } from '../../../../api/script';
 import { ShellApi } from '../../../../api/shell';
@@ -70,8 +69,8 @@ export default class EvalController extends CommandController<EvalModel> {
     // Jurisdiction resolution (sandbox build): NO invocation form runs
     // without a named jurisdiction — the default supplies one (your own
     // circle). One rule, no special cases.
-    const playerKey = giver instanceof Avatar ? giver.getPlayerId() : giver.stuffId;
-    const parcel = this.normalizeParcel(model.parcel) ?? `/home/${playerKey}`;
+    const parcel = this.normalizeParcel(model.parcel) ?? (MixinApi.isWorkspace(giver) ? giver.getHomePath() : null);
+    if (parcel === null) return this.refuse(context, new Refusal('eval-no-home', {}));
 
     // ⭐ Through an access token (the MCP build, D5): `eval` is authoring
     // TypeScript, so it asks `write:source`, and a parcel outside the

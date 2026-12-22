@@ -24,6 +24,7 @@ help: |
     write:document   write documents
     write:source     write code — only where you hold title and the wizard flag
     run              run commands as you
+    illustrate       commission and approve images (the Prime Minister's seat only)
 
   `--extent <path>` keeps it to one place (default: everywhere you reach).
   `--expires <duration>` — 30d by default, a year at most.
@@ -49,7 +50,7 @@ subcommands:
       scope:
         type: string
         field: scope
-        description: "What it may do, comma-separated: read, write:content, write:document, write:source, run (default read)"
+        description: "What it may do, comma-separated: read, write:content, write:document, write:source, run, illustrate (default read)"
       extent:
         type: string
         field: extent

@@ -42,8 +42,8 @@ test('a person reaches every moved vocabulary by typing its word', async ({ brow
   expect(air).toMatch(/of (tannin|hide)/);
 
   const lobby = await openWorldAs(browser, 'docs-lobby', { startLocation: LOBBY });
-  await sayAwaiting(lobby.page, 'smile', /You smile/);
-  await sayAwaiting(lobby.page, 'agree', /You agree/);
+  await sayAwaiting(lobby.page, ';smile', /You smile/);
+  await sayAwaiting(lobby.page, ';agree', /You agree/);
   await sayAwaiting(lobby.page, 'help extraction', /bran|endosperm|germ/i);
   await sayAwaiting(lobby.page, 'government', /City of Terminus/);
   await sayAwaiting(lobby.page, 'party form wardens', /You form/i);

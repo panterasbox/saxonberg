@@ -260,6 +260,9 @@ export class TestAuthRoutes {
       const v = linkedRaw[k];
       if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v)) linked[k] = v;
     }
+    // A GitLab link by its verified email (standing plan drive step 14).
+    const gitlab = linkedRaw.gitlab;
+    if (typeof gitlab === 'string' && /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,128}$/.test(gitlab)) linked.gitlab = gitlab;
 
     // ⭐ A second character (front-page-sources W7): how many the account
     // has, and which one this login's options apply to and plays.
@@ -867,14 +870,45 @@ export class TestAuthRoutes {
       }
     });
 
+    // ⭐ Staged authorship (standing plan D30, drive step 13): `{path,
+    // shares: [{handle | holder, weight}]}` — who a content path credits,
+    // in place of git's. `shares: []` clears. Same mount gate and token
+    // check as its siblings; `TestHooks.stageShares` refuses independently
+    // on `AUTH_MODE`, and `ProvenanceApi.stageSharesForTest` on `@TestOnly`.
+    app.post('/auth/test-shares', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = req.body as { path?: unknown; shares?: unknown } | undefined;
+      const shares = Array.isArray(body?.shares) ? (body.shares as unknown[]) : null;
+      const valid = shares?.every((s) => {
+        const o = s as { handle?: unknown; holder?: unknown; weight?: unknown } | null;
+        return (
+          !!o && typeof o.weight === 'number' && Number.isFinite(o.weight) && o.weight > 0 &&
+          ((typeof o.handle === 'string' && o.handle !== '') !== (typeof o.holder === 'string' && o.holder !== ''))
+        );
+      });
+      if (typeof body?.path !== 'string' || !body.path.startsWith('/') || !shares || !valid) {
+        res.status(400).json({ error: 'test-shares wants {path, shares: [{handle | holder, weight > 0}]}' });
+        return;
+      }
+      try {
+        res.json(TestHooks.stageShares(body.path, shares as Array<{ handle?: string; holder?: string; weight: number }>));
+      } catch (err) {
+        console.error('TestAuthRoutes: test-shares failed:', err);
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
     app.post('/auth/test-ballots', (req: Request, res: Response) => {
       if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
       const vote = (req.body as { vote?: unknown } | undefined)?.vote;
-      if (typeof vote !== 'number' || !Number.isInteger(vote)) {
-        res.status(400).json({ error: 'test-ballots wants {vote: <integer>}' });
+      if (typeof vote !== 'string' || !vote.startsWith('/')) {
+        res.status(400).json({ error: "test-ballots wants {vote: <the vote's path>}" });
         return;
       }
       TestHooks.storedBallotsForTest(vote)

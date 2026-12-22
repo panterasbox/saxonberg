@@ -23,7 +23,7 @@ import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../agent/PrimaryAvatar';
-import Species from '../idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../idea/species/BodyPlan';
 import TemplateApplier from '../idea/TemplateApplier';
 import { Document } from '../../lib/persistence/Document';
@@ -110,7 +110,7 @@ describe('a snapshot never hands back an unusable body', () => {
     installStore();
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({
       kind: 'group',
-      name: 'lounge',
+      path: '/test/groups/lounge',
     });
     // The chronicle write is not what is under test here.
     makeStuffAtPath(

@@ -4,9 +4,13 @@
 # not a species law. See docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/ogrus.png
   binomial: Homo ogrus
   commonNames: ["ogre"]
+  # ── Size (species W2): two heads above the tallest in the room —
+  # girth √(240/2.5) = 9.80. Well over the 150 kg largeBody line, so its
+  # reach is a big body's.
+  adultMass: 240
+  stature: 2.5
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 300, survivableMax: 317 }
     heartRate: { baseline: 56, survivableMin: 24, survivableMax: 190 }
@@ -21,13 +25,21 @@ data:
     system: giant
   lifespanMax: 120
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     An enormous, lumbering figure two heads above the tallest in the room,
     thick-limbed and heavy-browed, slow of speech and movement, with a
     blunt, unhurried calm that strangers too easily mistake for dullness.
   nameBanks: [/species-and-names/name-banks/orcish]
   facultyProfile: { depth: low, serenity: low, composure: low }
+  temperament:
+    - { disposition: composure, valence: 3 }
+    - { disposition: temperance, valence: -3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: ogre-figure, words: "huge and heavy-bellied, twice a human's bulk", detail: figure }

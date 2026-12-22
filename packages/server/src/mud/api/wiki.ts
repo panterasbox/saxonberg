@@ -1,11 +1,14 @@
 /**
  * WikiApi — the wiki's one door for code outside the `wiki` verb.
  *
- * ⭐ It has exactly one reader: a tooltip's glossary term (tooltips D4).
- * Everything else about the wiki — reading, editing, history, moderation —
- * is the `wiki` verb, whose controllers reach the registry directly. This
- * exists because the backend may only call an Api, and the excerpt must go
- * through the wiki's own reveal gate rather than a second reader beside it.
+ * ⭐ It has three readers: a tooltip's glossary term (tooltips D4), the
+ * creature card's chip, which asks which page is about a node of the
+ * living tree (species D18, G14), and the CMS's document tree, which lists
+ * and reads pages by path, read-only (paths D14, G8). Everything else about the wiki — reading,
+ * editing, history, moderation — is the `wiki` verb, whose controllers
+ * reach the registry directly. This exists because the backend may only
+ * call an Api, and the excerpt must go through the wiki's own reveal gate
+ * rather than a second reader beside it.
  *
  * ⚠ It takes no reader. The reader is the ACTING character, derived by the
  * renderer from the execution context exactly as `wiki <page>` derives it —
@@ -36,6 +39,36 @@ export class WikiApi {
   static async excerpt(ref: string): Promise<TooltipDoc | null> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry.excerptFor(ref);
+  }
+
+  /**
+   * ⭐ The CMS's listing of the wiki by path (paths D14, G8): at `/wiki`
+   * the namespaces (as folder paths), at `/wiki/<ns>` its pages (as page
+   * paths); `null` for any other path.
+   */
+  static async listingAt(path: string): Promise<{ folders: string[]; pages: string[] } | null> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.listingAt(path);
+  }
+
+  /**
+   * The source of the page at `/wiki/<ns>/<slug>` as the acting reader
+   * may see it, and its revision — or `null` when no page answers there.
+   */
+  static async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.sourceAt(path);
+  }
+
+  /**
+   * The reference `wiki <ref>` opens the canonical article about the
+   * template at `path` by (*troll*), or `null` when none is written.
+   * Synchronous — a projection asks it — so it answers from the index the
+   * registry keeps; nothing is read here.
+   */
+  static pageAbout(path: string): string | null {
+    const registry = StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry ? registry.templatePageRef(path) : null;
   }
 }
 

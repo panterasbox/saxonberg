@@ -9,7 +9,7 @@
  *   - **Reader auth** — a single operator reader account supplies the read
  *     credential via env (`YOUTUBE_READER_CLIENT_ID` / `_SECRET` /
  *     `_REFRESH_TOKEN`), refreshed against Google's token endpoint. NO
- *     `GoogleProfile`, no per-player tokens — posting is deferred.
+ *     account link, no per-player tokens — posting is deferred.
  *   - **Resolution** — `@handle` → channelId (`channels.list?forHandle`, 1
  *     quota unit, memoized — the single home for handle→channelId consumed
  *     by both `tune` and `watch`); channel/video → the current live
@@ -218,7 +218,7 @@ export class YoutubeClient {
   /**
    * A live reader access token — refreshed against Google's token endpoint
    * with the env reader credential (cached until near expiry). No
-   * `GoogleProfile`; the `channels.list` resolve reuses this too, so no
+   * account link; the `channels.list` resolve reuses this too, so no
    * separate `YOUTUBE_API_KEY`.
    */
   public async readerToken(): Promise<string | null> {

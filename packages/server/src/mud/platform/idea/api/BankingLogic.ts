@@ -3,6 +3,7 @@
 
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
+import { law, LawClause } from "../../../lib/governance/LawBinding";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
 import type {
@@ -823,11 +824,11 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
 /* ─────────── the treasury · the reserve's two rules · the override ─────────── */
 
 /** The Treasury organization — the owner of the state's one account. */
-const TREASURY_PATH = "/compact/treasury";
+const TREASURY_PATH = "/compact/executive/organization/treasury";
 
 /**
  * The treasury's account id — the ONE state account, owned by
- * `/compact/treasury` and custodied at the Central Bank (only an organ of
+ * `/compact/executive/organization/treasury` and custodied at the Central Bank (only an organ of
  * the polity banks at the CB). Opened on first touch, on nothing; the
  * perpetual rule fills it. Economic bootstrap D9.
  */
@@ -1251,6 +1252,7 @@ async function advanceImpl(
  */
 async function withRepaymentSplits(
   charge: Charge,
+  tax: SaleTax,
 ): Promise<{ charge: Charge; repayments: Array<{ contractId: string; amount: number }> }> {
   if (!charge.payeeAccountId || charge.amount.minor <= 0) return { charge, repayments: [] };
   const existing = charge.splits ?? [];
@@ -1258,7 +1260,7 @@ async function withRepaymentSplits(
   // ⭐ The tax the payee remits from this inflow stays with the payee: a
   // creditor's share is of what is left (issue #128 — a repayment that
   // took the whole sale left the tax to overdraw the shop).
-  const net = charge.amount.minor - existingTotal - salesTaxMinor(charge.taxableMinor ?? 0);
+  const net = charge.amount.minor - existingTotal - tax.minor;
   if (net <= 0) return { charge, repayments: [] };
   const splits = await ContractApi.repaymentSplitsFor(charge.payeeAccountId, net);
   if (splits.length === 0) return { charge, repayments: [] };
@@ -1826,8 +1828,12 @@ async function settleImpl(
   if (!payer) throw new Refusal("no-payer");
   // ⭐ The payee's creditors take their share of this inflow as rider
   // splits inside the same transaction (economic bootstrap D12).
-  const { charge, repayments } = await withRepaymentSplits(original);
-  const receipt = await settleLegs(payer, charge, method);
+  // ⭐ The sale's tax is read ONCE, here, before anything posts (finalize
+  // #12): every step below — the creditors' share, the splits' bound, the
+  // tax legs — reads the same rate, whatever a `setAt` does meanwhile.
+  const tax = await saleTaxOf(original);
+  const { charge, repayments } = await withRepaymentSplits(original, tax);
+  const receipt = await settleLegs(payer, charge, method, tax);
   for (const r of repayments) {
     await ContractApi.recordRepayment(r.contractId, r.amount, receipt.txId ?? "");
   }
@@ -1840,6 +1846,7 @@ async function settleLegs(
   payer: Stuff,
   charge: Charge,
   method: SettlementMethod,
+  tax: SaleTax,
 ): Promise<SettlementReceipt> {
   // ⭐⭐ `any` (money-sweep W4): the leg is CHOSEN, once, before anything
   // posts — the credential when it would clear, else coin. A chosen leg that
@@ -1848,15 +1855,12 @@ async function settleLegs(
   // neither clearing, the cash leg words the refusal (short of coin).
   if (method.kind === "any") {
     const by = await clearingLeg(payer, charge.amount, charge.reader ?? null);
-    return settleLegs(payer, charge, { kind: by ?? "cash" });
+    return settleLegs(payer, charge, { kind: by ?? "cash" }, tax);
   }
   // ⭐ The sale's tax rides its own posting (money-sweep W4): legs from the
   // payee's account, read before any coin is taken. A coin handover to a
   // till posts nothing, so it can carry no tax — asking it to is a defect.
-  const taxLegs =
-    (charge.taxableMinor ?? 0) > 0
-      ? await salesTaxLegs(charge.payeeAccountId, charge.taxableMinor ?? 0, charge.amount.currency, charge.taxAt)
-      : [];
+  const taxLegs = tax.minor > 0 ? await salesTaxLegs(charge.payeeAccountId, tax, charge.amount.currency) : [];
   if (taxLegs.length > 0 && method.kind === "cash" && charge.payeeContainer) {
     throw new Error("BankingLogic.settle: a coin handover to a till posts nothing, so it cannot carry a sale's tax");
   }
@@ -1895,7 +1899,7 @@ async function settleLegs(
     const cashSplits = charge.splits ?? [];
     const cashSplitTotal = cashSplits.reduce((s, x) => s + x.amount.minor, 0);
     if (
-      cashSplitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0) ||
+      cashSplitTotal > charge.amount.minor - tax.minor ||
       cashSplitTotal > cashTotal
     ) {
       throw new Refusal("splits-exceed");
@@ -1977,7 +1981,7 @@ async function settleLegs(
 
   const splits = charge.splits ?? [];
   const splitTotal = splits.reduce((s, x) => s + x.amount.minor, 0);
-  if (splitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0)) {
+  if (splitTotal > charge.amount.minor - tax.minor) {
     throw new Refusal("splits-exceed");
   }
   const legs: LedgerLeg[] = [];
@@ -2364,7 +2368,7 @@ async function restampCustodiansImpl(): Promise<void> {
       row.bankPath = "";
       dirty = true;
     }
-    // The treasury (the sole state account, `/compact/treasury`'s) banks
+    // The treasury (the sole state account, `/compact/executive/organization/treasury`'s) banks
     // at the CB — stamped so at opening (economic bootstrap D9).
     if (row.owner === TREASURY_PATH) {
       if (row.bank !== Account.CENTRAL_BANK_INSTITUTION) {
@@ -2386,22 +2390,55 @@ async function restampCustodiansImpl(): Promise<void> {
   }
 }
 
-/** The authored/inert demo tax rate + treasury account, or rate 0 if absent. */
-function demoTaxConfig(): { rate: number } {
+/**
+ * The path a sale's law is read at (paths D13): the locality covering the
+ * venue — the tree that decides whose law covers the ground — or `''` (the
+ * realm's) when there is no venue or nothing covers it.
+ */
+async function lawPlaceOf(at: Stuff | null | undefined): Promise<string> {
+  if (!at) return "";
+  return (await AddressApi.resolveLocalityFor(at))?.getTemplatePath() ?? "";
+}
+
+/**
+ * A dial read at the sale's place (`AppApi.settingAt`), as a positive number,
+ * or 0 — the {@link dialNumber} shape, place-scoped.
+ */
+async function dialNumberAt(key: string, place: string): Promise<number> {
   try {
-    const r = AppApi.setting(AppSettingKeys.bankingSalesTaxRate);
-    const rate = r ? Number(r) : 0;
-    return { rate: Number.isFinite(rate) && rate > 0 ? rate : 0 };
+    const raw = Number(await AppApi.settingAt(key, place));
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
   } catch {
-    return { rate: 0 }; // AppSettings not warmed
+    return 0; // AppSettings not warmed — the realm's absent rate, as `dialNumber` reads it
   }
 }
 
-/** The demo sales tax on `taxableMinor` at the authored rate — one rule for `settle`'s reserve and the tax legs. */
-function salesTaxMinor(taxableMinor: number): number {
-  if (taxableMinor <= 0) return 0;
-  const { rate } = demoTaxConfig();
-  return rate <= 0 ? 0 : Math.floor(taxableMinor * rate);
+/** A sale's tax, resolved once per sale (see {@link saleTaxOf}). */
+interface SaleTax {
+  /** The tax on the sale's taxable amount, in minor units (0: none). */
+  minor: number;
+  /** `banking.localTaxShare` where the sale is made — the share a locality's own treasury takes. */
+  localShare: number;
+  /** The venue the sale is made at — whose locality's treasury takes the share. */
+  at: Stuff | null;
+}
+
+/**
+ * ⭐ The sales tax on a charge's taxable amount at the rate in force where
+ * the sale is made (`taxAt`, the venue — Treasury and Credit Act 1.1, S.1
+ * with its local value, paths W9), and the local share, read ONCE per sale
+ * (finalize #12) — one rule for `settle`'s reserve, its splits' bound and
+ * the tax legs.
+ */
+async function saleTaxOf(charge: Charge): Promise<SaleTax> {
+  const taxable = charge.taxableMinor ?? 0;
+  const at = charge.taxAt ?? null;
+  if (taxable <= 0) return { minor: 0, localShare: 0, at };
+  const place = await lawPlaceOf(at);
+  const rate = await dialNumberAt(AppSettingKeys.bankingSalesTaxRate, place);
+  const minor = rate <= 0 ? 0 : Math.floor(taxable * rate);
+  const localShare = minor > 0 && at !== null ? Math.min(1, await dialNumberAt(AppSettingKeys.bankingLocalTaxShare, place)) : 0;
+  return { minor, localShare, at };
 }
 
 /**
@@ -2412,7 +2449,7 @@ function salesTaxMinor(taxableMinor: number): number {
  * its tax; there is no second posting to half-fail. Empty when the rate is
  * absent.
  *
- * ⭐ `at` (the venue fixture) lets the tax **split** (energy build D12): when
+ * ⭐ `sale.at` (the venue fixture) lets the tax **split** (energy build D12): when
  * the sale's covering locality holds its own treasury,
  * `banking.localTaxShare` of the tax lands there and the rest at the realm —
  * two `tax` legs; no `at`, or a locality with no treasury of its own → the
@@ -2420,13 +2457,13 @@ function salesTaxMinor(taxableMinor: number): number {
  */
 async function salesTaxLegs(
   sellerAccountId: string,
-  taxableMinor: number,
+  sale: SaleTax,
   currency: string,
-  at?: Stuff | null,
 ): Promise<LedgerLeg[]> {
-  const tax = salesTaxMinor(taxableMinor);
+  const tax = sale.minor;
+  const at = sale.at;
   if (tax <= 0) return [];
-  // ⭐ To the treasury's real account — `/compact/treasury`'s, at the CB
+  // ⭐ To the treasury's real account — `/compact/executive/organization/treasury`'s, at the CB
   // (economic bootstrap D9) — never a raw string id nobody owns.
   const realmTreasury = await treasuryAccountIdImpl(currency);
   let localAcct: string | null = null;
@@ -2440,8 +2477,7 @@ async function salesTaxLegs(
   if (!localAcct || localAcct === realmTreasury) {
     return [{ currency, from: sellerAccountId, to: realmTreasury, amount: tax, category: "tax", memo: "sales tax" }];
   }
-  const share = Math.min(1, dialNumber(AppSettingKeys.bankingLocalTaxShare));
-  const localTax = Math.floor(tax * share);
+  const localTax = Math.floor(tax * sale.localShare);
   const realmTax = tax - localTax;
   const legs: LedgerLeg[] = [];
   if (localTax > 0) {
@@ -3914,8 +3950,12 @@ export class BankingLogic extends ApiLogic {
 
   /* ──────────────── settlement + the credential ladder ──────────────── */
 
-  /** See {@link BankingApi.settle}. The uniform settlement primitive. */
+  /**
+   * See {@link BankingApi.settle}. The uniform settlement primitive — a
+   * sale's money moves here, conserved (the Money Act 2.1, bound).
+   */
   @CallSecurity(BankingApiCallers)
+  @law(LawClause.MoneyConserved)
   public async settle(
     charge: Charge,
     method: SettlementMethod,

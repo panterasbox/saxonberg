@@ -65,14 +65,27 @@ export default class ArchetypeCatalogue extends ArchetypeCatalogueBase {
   public async warm(): Promise<void> {
     const docs = await DocumentApi.listOfKind('archetype');
     const cache = new Map<string, Archetype>();
+    const pathOf = new Map<string, string>();
     for (const doc of docs) {
+      let a: Archetype;
       try {
-        const a = Archetype.fromDocument(doc);
-        cache.set(a.getArchetypeId(), a);
+        a = Archetype.fromDocument(doc);
       } catch (err) {
         // A malformed row never takes the catalogue down: skip it loudly.
         console.warn(`ArchetypeCatalogue: skipping ${doc.getPath()}: ${(err as Error).message}`);
+        continue;
       }
+      // ⭐ One id, one archetype (paths W4): the install and the store's
+      // write both refuse a second, so meeting one here is a defect — never
+      // a silent overwrite of the first.
+      const first = pathOf.get(a.getArchetypeId());
+      if (first !== undefined) {
+        throw new Error(
+          `ArchetypeCatalogue: archetype '${a.getArchetypeId()}' is shipped twice — ${first} and ${doc.getPath()}`,
+        );
+      }
+      pathOf.set(a.getArchetypeId(), doc.getPath());
+      cache.set(a.getArchetypeId(), a);
     }
     this.cache = cache;
   }

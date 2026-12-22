@@ -122,7 +122,10 @@ export type CardPayloadKind =
   | 'helpTopic'
   | 'survey'
   | 'terminal'
-  | 'which';
+  | 'which'
+  | 'illustration'
+  | 'illustrationSet'
+  | 'receipt';
 
 /** Everything the server needs to open one named card. */
 export interface CardDefinition {
@@ -466,6 +469,48 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     live: true,
     command: 'which',
     singleton: true,
+  },
+
+  /**
+   * ⭐ An image's label (images plan D14): the label `illustrate <thing>`
+   * printed, carried as the payload — the controller already computed it.
+   * ⭐ **Pinned**: a statement typed into its commission form must not
+   * age out of the feed. Re-run by its own buttons, which SEND COMMANDS
+   * (`illustrate commission …`, `illustrate approve …`) — the card is no
+   * second way to commission, and who may is asked at the act.
+   */
+  illustration: {
+    label: 'an image and its label',
+    source: { kind: 'payload', producer: 'illustration' },
+    pinnedByDefault: true,
+    live: false,
+    command: 'illustrate <subject>',
+  },
+
+  /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`); a click opens one's card. */
+  'illustration-set': {
+    label: 'a set of images',
+    source: { kind: 'payload', producer: 'illustrationSet' },
+    pinnedByDefault: false,
+    live: false,
+    command: 'illustrate --set <path>',
+  },
+
+  /**
+   * ⭐ **One standing line opened** (standing plan W9; the requirements'
+   * *the receipt is a card*): its parts, the acts behind them as counts,
+   * its arithmetic, and the commits its git credit was read at — which only
+   * the card names. A reading, not an instrument: unpinned, static (the
+   * line never changes; its worth now is re-read by asking again). The
+   * feed stacks it like any reading, so two lines are two cards. Goes to
+   * the asking connection (P30).
+   */
+  receipt: {
+    label: 'a receipt',
+    source: { kind: 'payload', producer: 'receipt' },
+    pinnedByDefault: false,
+    live: false,
+    command: 'standing receipt <subject>',
   },
 };
 

@@ -1,0 +1,5 @@
+# `reboot cancel` — to the Prime Minister, and to every connection that was
+# told the reboot was coming.
+facts: {}
+says: "The reboot is called off."
+topic: session.notice

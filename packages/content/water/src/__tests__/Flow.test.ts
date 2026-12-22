@@ -91,12 +91,12 @@ function installValley(): void {
       },
     },
     {
-      path: '/stuff/idea/Locality/rejection',
+      path: '/address/rejection',
       class: '/platform/idea/Locality',
       data: { name: 'rejection', _reach: 'kestrel:headwaters', _catchmentKm2: 300 },
     },
     {
-      path: '/stuff/idea/Locality/terminus',
+      path: '/address/terminus',
       class: '/platform/idea/Locality',
       data: { name: 'terminus', _reach: 'kestrel:confluence', _catchmentKm2: 120 },
     },
@@ -104,7 +104,7 @@ function installValley(): void {
       // ⚠ Off the watershed on purpose: a locality that declares no
       // reach is a normal state of the world and must contribute
       // nothing rather than throwing.
-      path: '/stuff/idea/Locality/last-counted-mile',
+      path: '/address/last-counted-mile',
       class: '/platform/idea/Locality',
       data: { name: 'last-counted-mile', _catchmentKm2: 900 },
     },
@@ -153,7 +153,7 @@ describe('catchment accumulates downstream', () => {
     const c = catalogue();
     // Rejection (300) outweighs Terminus (120) even at the confluence.
     expect((await c.reachOf('kestrel:confluence'))!.climateLocalityPath).toBe(
-      '/stuff/idea/Locality/rejection',
+      '/address/rejection',
     );
   });
 });
@@ -268,7 +268,7 @@ describe('⭐ snowpack: the spring rise and the late-summer low', () => {
         },
       },
       {
-        path: '/stuff/idea/Locality/highland',
+        path: '/address/highland',
         class: '/platform/idea/Locality',
         data: { name: 'highland', _reach: 'step:alp', _catchmentKm2: 300 },
       },

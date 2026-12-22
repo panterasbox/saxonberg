@@ -16,4 +16,4 @@ requires:
   # held by the Ministry of Trade — a seat, never a committee. An ashery
   # sits in the world under a locality's committee.
   title:
-    - { extent: /trade/potash, holder: { organization: /compact/trade } }
+    - { extent: /trade/potash, holder: { organization: /compact/executive/organization/trade } }

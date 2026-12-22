@@ -46,8 +46,8 @@ function wildsPack(): string {
     dependsOn: ['generic-objects', 'platform'],
     manifest: {
       requires: {
-        groups: [{ name: 'newbie-wilds', purpose: "the frontier's own body" }],
-        title: [{ extent: '/world/newbie-wilds', holder: { group: 'newbie-wilds' } }],
+        groups: [{ path: '/world/newbie-wilds/groups/newbie-wilds', purpose: "the frontier's own body" }],
+        title: [{ extent: '/world/newbie-wilds', holder: { group: '/world/newbie-wilds/groups/newbie-wilds' } }],
       },
     },
   });
@@ -118,7 +118,11 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
         class: '/platform/place/Location',
         data: { roof: 'none' },
       },
-    ]);
+    // ⭐ It depends on the platform, as the real one does: without that its
+    // rows sit under the platform's `/stuff` claim held by nobody in its
+    // holder set, and the install leaves them out — which the sold-parent
+    // check now refuses for every row that extends them.
+    ], { dependsOn: ['platform'] });
     // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS
     // row (`/stuff/idea/Watercourse/steading`), covered at boot by the
     // platform pack's `/stuff` claim through newbie-wilds' dependency on it —
@@ -128,8 +132,8 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
     ], {
       manifest: {
         requires: {
-          groups: [{ name: 'commons', purpose: 'the commons' }],
-          title: [{ extent: '/stuff', holder: { group: 'commons' } }],
+          groups: [{ path: '/stuff/groups/commons', purpose: 'the commons' }],
+          title: [{ extent: '/stuff', holder: { group: '/stuff/groups/commons' } }],
         },
       },
     });

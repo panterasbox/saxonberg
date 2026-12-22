@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: a merge whose code failed to load. The
+# checkout was rewound and the old code is still running; the box's log
+# has the error.
+facts:
+  merge: text
+says: "Waiting: {{ merge }} failed to load — the old code is still running. (see the box's log)"
+topic: shell.result

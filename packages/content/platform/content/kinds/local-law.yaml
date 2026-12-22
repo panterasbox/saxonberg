@@ -1,0 +1,22 @@
+# A local law — a place's own value of a legal parameter (paths D13, S8;
+# legal-code-slate § Settings by path). One document per place per key, at
+# <place>/<key> (`/address/market-street/banking.salesTaxRate`):
+# the place is a LOCALITY, the tree that decides whose law covers ground.
+# Read by `AppApi.settingAt(key, place)`: the nearest one at or above the
+# place wins, and none means the realm's value. Only a key whose law clause
+# declares `local:` is read here — a stray document under any other key is
+# never read.
+#
+# Kept by the settings logic alone (`filed: kept`): it writes one only after
+# the seat the clause names, the bound it declares and the ground (a place
+# no government of its own covers) are checked — `treasury set … --at`.
+# Packs ship theirs from `content/local-law/<key>.yaml`, each naming its
+# `path:` — Market Street's 5% sales tax is the eternal-city pack's.
+#
+# `value` — as the settings row holds it (`0.05`).
+title: Local law
+traits:
+  filed: kept
+  shipped: { dir: local-law, at: path }
+fields:
+  value: { type: string, required: true }

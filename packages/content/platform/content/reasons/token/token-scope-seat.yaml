@@ -1,0 +1,5 @@
+# `token issue … --scope illustrate` by someone not in the Prime Minister's
+# seat (images D15). The seat is asked again at every commission (D16).
+facts: {}
+says: "Only the Prime Minister's seat may issue the illustrate scope."
+topic: shell.error

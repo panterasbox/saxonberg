@@ -31,9 +31,9 @@ settings:
   # and the Terminus Gazette's price notices stay in the game and off the
   # front door; the Office reposts what it wants a visitor to read.
   # ⚠ Merge-missing: a world seeded before this keeps its old value —
-  # `config press.frontPage /compact/executive` moves it.
+  # `config press.frontPage /compact/executive/organization/prime-minister` moves it.
   - key: press.frontPage
-    value: "/compact/executive"
+    value: "/compact/executive/organization/prime-minister"
 
   # ⭐ The Gazette's edition window (economic bootstrap D20): GAME hours
   # between two printings of the price index. The editor's beat runs on a

@@ -33,6 +33,7 @@ import { Quantity } from "../../lib/quantity";
 import { ParcelEvent } from "../../lib/parcel/ParcelEvent";
 import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { Document } from "../../lib/persistence/Document";
+import { installKeptFake } from "../../lib/document/__tests__/kept-fake";
 import {
   makeStuffAtPath,
   withRootContext,
@@ -55,6 +56,7 @@ function col(collection: string): Doc[] {
 }
 
 function installStore(): void {
+  installKeptFake();
   store = new Map();
   idCounter = 0;
   const save = vi.fn(async (collection: string, doc: Doc) => {
@@ -189,25 +191,21 @@ function makeAvatar(playerId: string): Avatar {
   return av;
 }
 
-/** Add a member (with a role) to a managed group by name, minting if absent. */
+/**
+ * Put a player on the group kept at `lounge`'s path (else `/test/groups/<name>`);
+ * `owner` (paths D5: the owner role is retired) also titles the GROUP's own
+ * path to them — the pen `canMutateZone` asks of a group-held extent.
+ */
 async function addGroupMember(
   name: string,
   playerId: string,
   role: "owner" | "admin" | "member" = "member",
 ): Promise<void> {
-  const reg = await GroupApi.registry();
-  const provider = reg.managed();
-  let group = await provider.findByName(name);
-  if (!group) {
-    // Force the group into existence via the owner-ref resolution.
-    await ParcelApi.resolveOwnerRef({ kind: "group", name });
-    group = await provider.findByName(name);
+  const path = name === "lounge" ? "/world/lounge/groups/lounge" : `/test/groups/${name}`;
+  await GroupApi.ensureMemberForTest(path, `/platform/agent/Avatar/${playerId}`, role === "admin" ? "admin" : "member");
+  if (role === "owner") {
+    await ParcelApi.grant({ extent: path, holder: { kind: "player", templatePath: `/platform/agent/Avatar/${playerId}` } });
   }
-  // Membership keys on the member's templatePath (a player as
-  // `/platform/agent/Avatar/<playerId>`), matching how `makeAvatar` places the avatar.
-  group!.addMember(`/platform/agent/Avatar/${playerId}`, role);
-  await group!.save();
-  if (group!._id) provider.fireChange(group!._id);
 }
 
 function reset(): void {
@@ -225,10 +223,10 @@ describe("ParcelApi.ownerOf — the resolution chain", () => {
   afterEach(reset);
 
   it("rung 1 — an explicit parcel title (covering, longest-prefix)", async () => {
-    seedParcel({ extent: "/world/lounge", owner: { kind: "group", name: "lounge" } });
+    seedParcel({ extent: "/world/lounge", owner: { kind: "group", path: "/world/lounge/groups/lounge" } });
     await boot();
     const owner = await ParcelApi.ownerOf("/world/lounge/place/bar/stool");
-    expect(owner).toEqual({ kind: "group", name: "lounge" });
+    expect(owner).toEqual({ kind: "group", path: "/world/lounge/groups/lounge" });
   });
 
   it("rung 2 — self-home identity, with NO parcels row", async () => {
@@ -246,10 +244,10 @@ describe("ParcelApi.ownerOf — the resolution chain", () => {
   });
 
   it("an explicit title overrides self-home (title wins)", async () => {
-    seedParcel({ extent: "/home/shared", owner: { kind: "group", name: "commons" } });
+    seedParcel({ extent: "/home/shared", owner: { kind: "group", path: "/test/groups/commons" } });
     await boot();
     const owner = await ParcelApi.ownerOf("/home/shared/room");
-    expect(owner).toEqual({ kind: "group", name: "commons" });
+    expect(owner).toEqual({ kind: "group", path: "/test/groups/commons" });
   });
 
   it("the empty path is untitled too", async () => {
@@ -266,8 +264,8 @@ describe("ParcelApi — the sparse hierarchy (coverage)", () => {
   afterEach(reset);
 
   it("resolves a nested path to the closest parcel-bearing ancestor", async () => {
-    seedParcel({ extent: "/a", owner: { kind: "group", name: "g1" } });
-    seedParcel({ extent: "/a/b/c", owner: { kind: "group", name: "g2" } });
+    seedParcel({ extent: "/a", owner: { kind: "group", path: "/test/groups/g1" } });
+    seedParcel({ extent: "/a/b/c", owner: { kind: "group", path: "/test/groups/g2" } });
     await boot();
 
     // Deep under the inner carve-out → the inner parcel.
@@ -279,12 +277,12 @@ describe("ParcelApi — the sparse hierarchy (coverage)", () => {
   });
 
   it("a zone with no row inherits its governing parcel's owner", async () => {
-    seedParcel({ extent: "/a", owner: { kind: "group", name: "g1" } });
+    seedParcel({ extent: "/a", owner: { kind: "group", path: "/test/groups/g1" } });
     await boot();
     // /a/deep has no row of its own → inherits /a.
     expect(await ParcelApi.ownerOf("/a/deep/room")).toEqual({
       kind: "group",
-      name: "g1",
+      path: "/test/groups/g1",
     });
   });
 });
@@ -297,7 +295,7 @@ describe("ParcelApi.subdivide", () => {
   afterEach(reset);
 
   it("mints a child row (inherited owner + parentParcel) and a genesis event", async () => {
-    seedParcel({ extent: "/world/lounge", owner: { kind: "group", name: "lounge" } });
+    seedParcel({ extent: "/world/lounge", owner: { kind: "group", path: "/world/lounge/groups/lounge" } });
     await boot();
 
     const actor = makeAvatar("dave");
@@ -305,14 +303,14 @@ describe("ParcelApi.subdivide", () => {
       ExecutionContextApi.tagActingAuthor(actor);
       return ParcelApi.subdivide("/world/lounge/east-wing", "/world/lounge", {
         kind: "group",
-        name: "lounge",
+        path: "/world/lounge/groups/lounge",
       });
     });
 
     const child = await ParcelApi.coveringParcelOf("/world/lounge/east-wing/x");
     expect(child?.getExtent()).toBe("/world/lounge/east-wing");
     expect(child?.getParentParcel()).toBe("/world/lounge");
-    expect(child?.getOwner()).toEqual({ kind: "group", name: "lounge" });
+    expect(child?.getOwner()).toEqual({ kind: "group", path: "/world/lounge/groups/lounge" });
 
     const events = await ParcelEvent.findByExtent("/world/lounge/east-wing");
     expect(events).toHaveLength(1);
@@ -329,7 +327,7 @@ describe("ParcelApi.transfer — chain of title", () => {
   afterEach(reset);
 
   it("moves the title, logs the handoff, and keeps the prior owner recoverable", async () => {
-    seedParcel({ extent: "/plot/17", owner: { kind: "group", name: "lounge" } });
+    seedParcel({ extent: "/plot/17", owner: { kind: "group", path: "/world/lounge/groups/lounge" } });
     await boot();
 
     const actor = makeAvatar("dave");
@@ -356,7 +354,7 @@ describe("ParcelApi.transfer — chain of title", () => {
     const events = await ParcelEvent.findByExtent("/plot/17");
     expect(events).toHaveLength(1);
     expect(events[0]!.event).toBe("transfer");
-    expect(events[0]!.from).toEqual({ kind: "group", name: "lounge" });
+    expect(events[0]!.from).toEqual({ kind: "group", path: "/world/lounge/groups/lounge" });
     expect(events[0]!.to).toEqual({
       kind: "player",
       templatePath: "/platform/agent/Avatar/alice",
@@ -367,40 +365,8 @@ describe("ParcelApi.transfer — chain of title", () => {
   it("returns null when no parcel claims the extent", async () => {
     await boot();
     expect(
-      await ParcelApi.transfer("/nope", { kind: "group", name: "commons" }),
+      await ParcelApi.transfer("/nope", { kind: "group", path: "/test/groups/commons" }),
     ).toBeNull();
-  });
-});
-
-describe("ParcelApi.resolveOwnerRef — mint-or-find", () => {
-  beforeEach(() => {
-    reset();
-    installStore();
-  });
-  afterEach(reset);
-
-  it("mints-or-finds a managed group by name and caches the ref", async () => {
-    await boot();
-    const ref = await ParcelApi.resolveOwnerRef({ kind: "group", name: "lounge" });
-    expect(ref).toMatch(/^managed:/);
-    // A second resolve returns the same ref (cached; no duplicate group).
-    expect(await ParcelApi.resolveOwnerRef({ kind: "group", name: "lounge" })).toBe(ref);
-    expect(col("groups").filter((g) => g.name === "lounge")).toHaveLength(1);
-  });
-
-  it("passes an explicit ref through and returns null for a player owner", async () => {
-    await boot();
-    expect(
-      await ParcelApi.resolveOwnerRef({ kind: "group", ref: "managed:xyz" }),
-    ).toBe("managed:xyz");
-    expect(
-      await ParcelApi.resolveOwnerRef({ kind: "player", templatePath: "/home/iris" }),
-    ).toBeNull();
-    // An organization owner is not a group — no ref, and never a mint.
-    expect(
-      await ParcelApi.resolveOwnerRef({ kind: "organization", templatePath: "/compact/executive" }),
-    ).toBeNull();
-    expect(col("groups").filter((g) => g.name === "/compact/executive")).toHaveLength(0);
   });
 });
 
@@ -430,7 +396,7 @@ describe("ParcelApi — the lease (use-grant) surface", () => {
   it("grant → hasUseGrant true; heldUnitOf returns it; another holder false", async () => {
     seedParcel({
       extent: "/dorms/f1-r1",
-      owner: { kind: "group", name: "duncan" },
+      owner: { kind: "group", path: "/test/groups/duncan" },
       parentParcel: "/dorms",
     });
     await boot();
@@ -447,7 +413,7 @@ describe("ParcelApi — the lease (use-grant) surface", () => {
   it("a past-expiry grant is inactive; revoke clears it", async () => {
     seedParcel({
       extent: "/dorms/f1-r2",
-      owner: { kind: "group", name: "duncan" },
+      owner: { kind: "group", path: "/test/groups/duncan" },
       parentParcel: "/dorms",
     });
     await boot();
@@ -465,7 +431,7 @@ describe("ParcelApi — the lease (use-grant) surface", () => {
   it("grant persists through save / findByExtent", async () => {
     seedParcel({
       extent: "/dorms/f1-r3",
-      owner: { kind: "group", name: "duncan" },
+      owner: { kind: "group", path: "/test/groups/duncan" },
       parentParcel: "/dorms",
     });
     await boot();
@@ -491,15 +457,15 @@ describe("ParcelApi — child enumeration + retire (unit provisioning)", () => {
   afterEach(reset);
 
   it("childParcelsOf returns exactly the minted unit rows; retire frees a slot", async () => {
-    seedParcel({ extent: "/dorms", owner: { kind: "group", name: "duncan" } });
+    seedParcel({ extent: "/dorms", owner: { kind: "group", path: "/test/groups/duncan" } });
     seedParcel({
       extent: "/dorms/f1-r1",
-      owner: { kind: "group", name: "duncan" },
+      owner: { kind: "group", path: "/test/groups/duncan" },
       parentParcel: "/dorms",
     });
     seedParcel({
       extent: "/dorms/f1-r2",
-      owner: { kind: "group", name: "duncan" },
+      owner: { kind: "group", path: "/test/groups/duncan" },
       parentParcel: "/dorms",
     });
     await boot();
@@ -556,7 +522,7 @@ describe("AccessApi — can / canMutateZone over a parcel-owned slice (regressio
   }
 
   it("can(): a group-owner member is permitted; a non-member is denied", async () => {
-    seedParcel({ extent: "/world/lounge", owner: { kind: "group", name: "lounge" } });
+    seedParcel({ extent: "/world/lounge", owner: { kind: "group", path: "/world/lounge/groups/lounge" } });
     await bootWithAccess();
     await addGroupMember("lounge", "member1", "member");
 
@@ -566,8 +532,8 @@ describe("AccessApi — can / canMutateZone over a parcel-owned slice (regressio
     expect(await AccessApi.can(null, "write", resource)).toBe(false);
   });
 
-  it("canMutateZone(): only the 'owner' role passes (byte-identical role gate)", async () => {
-    seedParcel({ extent: "/world/lounge", owner: { kind: "group", name: "lounge" } });
+  it("canMutateZone(): only the pen at the GROUP's own path passes — a member does not (paths D5)", async () => {
+    seedParcel({ extent: "/world/lounge", owner: { kind: "group", path: "/world/lounge/groups/lounge" } });
     await bootWithAccess();
     await addGroupMember("lounge", "boss", "owner");
     await addGroupMember("lounge", "hand", "member");
@@ -612,7 +578,7 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
   it("answers a parcel's own declared use", async () => {
     seedParcel({
       extent: "/world/terminus/city/registry",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       landUse: "civic",
     });
     await boot();
@@ -623,7 +589,7 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
   it("inherits a covering parcel's use for ground inside it", async () => {
     seedParcel({
       extent: "/world/terminus/city/registry",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       landUse: "civic",
     });
     await boot();
@@ -637,7 +603,7 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
   it("⭐ walks parentParcel upward when the nearest row declares nothing", async () => {
     seedParcel({
       extent: "/world/hills",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
     });
     seedParcel({
@@ -654,12 +620,12 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
   it("an explicit child use OVERRIDES its parent's", async () => {
     seedParcel({
       extent: "/world/hills",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
     });
     seedParcel({
       extent: "/world/hills/back-forty",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       parentParcel: "/world/hills",
       landUse: "agricultural",
     });
@@ -678,10 +644,10 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
     // /studio and /stuff/idea/lounge are titles over the TEMPLATE TREE, not
     // ground. They must not read as cultivable merely because nobody
     // thought to zone them. This is the fail-closed default in situ.
-    seedParcel({ extent: "/studio", owner: { kind: "group", name: "commons" } });
+    seedParcel({ extent: "/studio", owner: { kind: "group", path: "/test/groups/commons" } });
     seedParcel({
       extent: "/stuff/idea/lounge",
-      owner: { kind: "group", name: "lounge" },
+      owner: { kind: "group", path: "/world/lounge/groups/lounge" },
     });
     await boot();
 
@@ -695,12 +661,12 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
   it("reports the cultivation scale for zoned ground", async () => {
     seedParcel({
       extent: "/world/hills",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
     });
     seedParcel({
       extent: "/world/farmland",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "agricultural",
     });
     await boot();
@@ -714,12 +680,12 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
     // load cleanly and answer by inheritance, not throw or read as junk.
     seedParcel({
       extent: "/world/terminus",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       landUse: "commercial",
     });
     seedLegacyParcel({
       extent: "/world/terminus/city/general-store",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       parentParcel: "/world/terminus",
     });
     await boot();
@@ -745,7 +711,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("answers a parcel's own band and feeder", async () => {
     seedParcel({
       extent: "/world/terminus/city/mayfield-row",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       landUse: "residential",
       feeder: "terminus-main:mayfield",
       powerBand: "domestic",
@@ -760,7 +726,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("⭐ inherits the band and feeder from a covering parcel", async () => {
     seedParcel({
       extent: "/world/terminus/city/mayfield-row",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       landUse: "residential",
       feeder: "terminus-main:mayfield",
       powerBand: "domestic",
@@ -777,12 +743,12 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     // The district cites the feeder; the lot declares the band.
     seedParcel({
       extent: "/world/terminus/city/mayfield-row",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       feeder: "terminus-main:mayfield",
     });
     seedParcel({
       extent: "/world/terminus/city/mayfield-row/seznick-house",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       parentParcel: "/world/terminus/city/mayfield-row",
       powerBand: "domestic",
     });
@@ -797,8 +763,8 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     // The owner, 2026-12-12: the Treasury pays Saxonberg's electricity.
     seedParcel({
       extent: "/world/saxonberg",
-      owner: { kind: "organization", templatePath: "/compact/executive" },
-      powerPayer: "/compact/treasury",
+      owner: { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" },
+      powerPayer: "/compact/executive/organization/treasury",
     });
     seedParcel({
       extent: "/world/saxonberg/post/place/post",
@@ -809,14 +775,14 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     });
     seedParcel({
       extent: "/world/market-street/shop",
-      owner: { kind: "group", name: "market-street" },
+      owner: { kind: "group", path: "/test/groups/market-street" },
       feeder: "market-street:alley",
       powerBand: "commercial",
     });
     await boot();
 
     const post = ParcelApi.powerOf("/world/saxonberg/post/place/post");
-    expect(post.payer).toBe("/compact/treasury");
+    expect(post.payer).toBe("/compact/executive/organization/treasury");
     expect(post.premises).toBe("/world/saxonberg/post/place/post"); // a payer makes no premises
     expect(ParcelApi.powerOf("/world/market-street/shop").payer).toBeNull();
   });
@@ -835,18 +801,18 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     // inside the store has a row of its own that declares nothing.
     seedParcel({
       extent: "/world/terminus",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       powerBand: "commercial",
     });
     seedParcel({
       extent: "/world/terminus/city/general-store",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       parentParcel: "/world/terminus",
       feeder: "terminus-main:avenue",
     });
     seedParcel({
       extent: "/world/terminus/city/general-store/back-room",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       parentParcel: "/world/terminus/city/general-store",
     });
     await boot();
@@ -864,13 +830,13 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("⭐ a premises' own power source: alone, or a backup beside its feeder (S11)", async () => {
     seedParcel({
       extent: "/world/testbed/cottage",
-      owner: { kind: "group", name: "testbed" },
+      owner: { kind: "group", path: "/world/terminus/groups/testbed" },
       powerBand: "domestic",
       powerSource: "/world/testbed/thing/mana-converter/cottage-converter",
     });
     seedParcel({
       extent: "/world/testbed/clinic",
-      owner: { kind: "group", name: "testbed" },
+      owner: { kind: "group", path: "/world/terminus/groups/testbed" },
       powerBand: "commercial",
       feeder: "testbed-line:lane",
       powerSource: "/world/testbed/thing/mana-converter/generator",
@@ -892,14 +858,14 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("⭐ a premises' meter seeds: an authored order and enrollment, empty and false by default (S11)", async () => {
     seedParcel({
       extent: "/world/terminus/city/general-store",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       feeder: "terminus-main:avenue",
       powerOrder: ["/world/terminus/city/general-store/thing/shop-light"],
       demandResponse: true,
     });
     seedParcel({
       extent: "/world/terminus/city/infirmary",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       feeder: "terminus-main:avenue",
     });
     await boot();
@@ -916,7 +882,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("off-grid is a first-class declaration, not the absence of one", async () => {
     seedParcel({
       extent: "/world/terminus/hills/hinkley-hills",
-      owner: { kind: "group", name: "hinkley" },
+      owner: { kind: "group", path: "/test/groups/hinkley" },
       landUse: "residential",
       powerBand: "off-grid",
     });
@@ -929,17 +895,17 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("⭐ parcelsOnFeeder indexes the citing rows", async () => {
     seedParcel({
       extent: "/world/terminus/city/mayfield-row",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       feeder: "terminus-main:mayfield",
     });
     seedParcel({
       extent: "/world/terminus/city/counting-houses",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       feeder: "terminus-main:mayfield",
     });
     seedParcel({
       extent: "/world/terminus/city/wharfside",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       feeder: "terminus-main:bank",
     });
     await boot();
@@ -954,7 +920,7 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
   it("citeFeeder writes and reindexes", async () => {
     seedParcel({
       extent: "/world/terminus/city/registry",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
     });
     await boot();
 
@@ -981,7 +947,7 @@ describe("ParcelApi.waterOf — the premises water citation (water-supply D1)", 
   it("answers a parcel's own citation, and a room inherits it", async () => {
     seedParcel({
       extent: "/world/terminus/city/mayfield-row",
-      owner: { kind: "group", name: "terminus" },
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
       waterSource: MAIN,
     });
     await boot();
@@ -994,12 +960,12 @@ describe("ParcelApi.waterOf — the premises water citation (water-supply D1)", 
   it("⭐ `none` stops the walk — a declared dry premises under a served district", async () => {
     seedParcel({
       extent: "/world/terminus/hills/hinkley-hills",
-      owner: { kind: "group", name: "hinkley" },
+      owner: { kind: "group", path: "/test/groups/hinkley" },
       waterSource: "/world/terminus/hills/hinkley-hills/thing/district-tank",
     });
     seedParcel({
       extent: "/world/terminus/hills/hinkley-hills/lots/lot-1",
-      owner: { kind: "group", name: "hinkley" },
+      owner: { kind: "group", path: "/test/groups/hinkley" },
       parentParcel: "/world/terminus/hills/hinkley-hills",
       waterSource: "none",
     });
@@ -1017,7 +983,7 @@ describe("ParcelApi.waterOf — the premises water citation (water-supply D1)", 
   it("⭐ citeWaterSource writes, reindexes, and the next read sees it", async () => {
     seedParcel({
       extent: "/world/terminus/hills/hinkley-hills/lots/lot-2",
-      owner: { kind: "group", name: "hinkley" },
+      owner: { kind: "group", path: "/test/groups/hinkley" },
       waterSource: "none",
     });
     await boot();
@@ -1063,7 +1029,7 @@ describe("ParcelRecord — land use and area on the row", () => {
   it("⭐ area round-trips, and bands for display", async () => {
     seedParcel({
       extent: "/world/hills/lot-1",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
       areaM2: 1_200,
     });
@@ -1095,7 +1061,7 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
       return ParcelApi.subdivide(
         childPath,
         parentExtent,
-        { kind: "group", name: "commons" },
+        { kind: "group", path: "/test/groups/commons" },
         opts?.areaM2 ?? 0,
         1,
         opts?.landUse ?? null,
@@ -1106,7 +1072,7 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
   it("stamps the declared use and area on the child row", async () => {
     seedParcel({
       extent: "/world/hills",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
     });
     await boot();
@@ -1124,7 +1090,7 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
   it("⭐ refuses a lot outside its use's area band, naming both", async () => {
     seedParcel({
       extent: "/world/hills",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
     });
     await boot();
@@ -1146,7 +1112,7 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
   it("checks the band against the INHERITED use when none is declared", async () => {
     seedParcel({
       extent: "/world/farmland",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "agricultural",
     });
     await boot();
@@ -1161,7 +1127,7 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
   it("leaves use and area untouched when opts is omitted (existing callers)", async () => {
     seedParcel({
       extent: "/world/lounge",
-      owner: { kind: "group", name: "lounge" },
+      owner: { kind: "group", path: "/world/lounge/groups/lounge" },
     });
     await boot();
 
@@ -1181,7 +1147,7 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
     // removing or resizing rooms inside a parcel must not move it.
     seedParcel({
       extent: "/world/hills",
-      owner: { kind: "group", name: "commons" },
+      owner: { kind: "group", path: "/test/groups/commons" },
       landUse: "residential",
       areaM2: 1_200,
     });

@@ -37,6 +37,7 @@ import { ContainerMixin } from '../../lib/spatial/Container';
 import { PlacingMixin } from '../../lib/spatial/Placing';
 import { Placements } from '../../lib/spatial/Placement';
 import { NamedMixin } from '../../lib/description/Named';
+import { asModule } from '../../lib/security/__tests__/test-setup';
 
 /** Open an MQL subscription on the protocol (the old `handleSubscribe` shape). */
 function openMql(
@@ -124,7 +125,6 @@ const MUTATIONS: Record<string, (t: Box, w: { place: Place; desk: Desk }) => voi
   },
   shortDescription: (t) => t.setShortDescription('a battered box'),
   longDescription: (t) => t.setLongDescription('It has seen better days.'),
-  illustration: (t) => t.setIllustration('/media/box.png'),
   illustrationShape: (t) => t.setIllustrationShape('square'),
   placement: (t, w) => ContainmentApi.move(t, w.desk, Placements.ON),
   contents: async (t) => {
@@ -136,6 +136,7 @@ const MUTATIONS: Record<string, (t: Box, w: { place: Place; desk: Desk }) => voi
 
 /** Fields with no mutation scripted here, and why (a new field must be added to one list). */
 const RESIDUAL: Record<string, string> = {
+  illustration: 'hung by an `illustration` document, not a field on the row (images W1); the approve act wakes it (W2)',
   quantity: 'Stackable; its fire (`setQuantity` → quantity) is covered by the stack suites',
   holds: 'static — never changes on a thing',
   details: 'Detailed; authored, no runtime mutation site fires it',
@@ -146,6 +147,7 @@ const RESIDUAL: Record<string, string> = {
   placed: 'the host’s own field — covered by the desk case below',
   present: 'a PLACE’s field (who is here) — covered by "a live place card says who is here" below',
   path: 'static — a thing\u2019s template path never changes for its life (tooltips D6)',
+  rung: 'Organism (species D18) — a creature fixture, read per viewer; no fire site (census: none — a new name told or a kind learned shows on the card\u2019s next resolve)',
 };
 
 /** The fields a REF row of the thing depends on — what a place card shows of it. */
@@ -240,7 +242,7 @@ describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
     Stuff._stampTemplatePath(x.avatar, '/platform/agent/Avatar/xan');
     StuffApi.register(x.avatar);
     const row = { subjectId: x.avatar.stuffId, fields: REF_FIELDS };
-    const learn = (): void => a.avatar.learnIdentityOf(x.avatar, 'Xan');
+    const learn = (): void => asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => a.avatar.learnIdentityOf(x.avatar, 'Xan'));
     expect(await wakes(a.interactive, row, learn), 'the learner’s row').toBeGreaterThan(0);
     expect(await wakes(b.interactive, row, learn), 'another viewer’s row').toBe(0);
   });

@@ -1,0 +1,31 @@
+# The Compact press office — the meta institution's own publisher.
+#
+# ⚠ It ships UNFILLED, and that is the design rather than an oversight:
+# the appointing authority's power is to FILL the position, never to
+# exercise it, so an organization with nobody in `communications-director`
+# publishes nothing until somebody is appointed. The gazette slate's own
+# "a locality with no gazette is a fact about that locality."
+#
+# ⚠ The authority is a COMMITTEE, so a fresh box can staff it: the
+# committee over `/compact` is whoever holds title over it — the platform
+# pack claims it for the executive (the Office of the Prime Minister), so
+# this committee IS the PM seat and her staff.
+#
+# Realm `ooc`: the Compact speaks as the operator, out of character.
+# Visibility `public`: this is the feed an anonymous visitor reads on the
+# start screen. A release may narrow that; it may never widen it.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: committee
+    parcel: /compact
+  positions:
+    - key: communications-director
+      noun: communications-director
+      label: speaking for the Compact
+      wageRate: 0
+  name: "the Compact"
+  visibility: public
+  feedPath: /compact/executive/organization/press/feed
+  publishingPositions:
+    - communications-director

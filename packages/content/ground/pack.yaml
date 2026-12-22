@@ -23,8 +23,8 @@ description: >-
   as `Locality` and `Government`.
 requires:
   groups:
-    - name: ground
+    - path: /system/ground/groups/ground
       purpose: the ground's own body — the column and the character
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /system/ground, holder: { group: ground } }
+    - { extent: /system/ground, holder: { group: /system/ground/groups/ground } }

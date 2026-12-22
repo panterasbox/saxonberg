@@ -129,7 +129,7 @@ describe('the settings kind — merge-missing', () => {
     writeSettingsFile(root, 'b', [{ key: 'x.y', value: '2' }]);
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('flat-key');
-    expect(r!.failure?.error).toMatch(/settings key 'x.y'/);
+    expect(r!.failure?.error).toMatch(/settings "x\.y" is already shipped by/);
     expect(settingsSingleton()).toBeUndefined();
   });
 

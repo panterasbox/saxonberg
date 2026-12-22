@@ -115,8 +115,8 @@ const WOUND_PRESSURE: Record<string, number> = {
 export interface MoraleInputs {
   /** Whether the fight's terms authorize killing this fighter. */
   lethal: boolean;
-  /** Whether this fighter is the kind of thing that reads terms at all. */
-  sentient: boolean;
+  /** Whether this fighter is a person — the kind of thing that reads terms at all. */
+  person: boolean;
   /** Live foes pressing this fighter (1 = a fair fight). */
   foes: number;
   /** Allies of this fighter who are already down. */
@@ -144,7 +144,7 @@ export interface MoraleInputs {
    * distinction anybody feels.
    *
    * ⚠ A beast does not care who is watching, exactly as it does not read
-   * terms — the `sentient` gate covers both.
+   * terms — the `person` gate covers both.
    */
   onlookers: number;
   /**
@@ -218,12 +218,12 @@ export class Morale {
 
     // ⭐ The terms. Dying is worse than losing, and a person knows it; a
     // beast does not read terms and this contributes nothing to one.
-    if (inputs.lethal && inputs.sentient) p += config.lethalTermsWeight;
+    if (inputs.lethal && inputs.person) p += config.lethalTermsWeight;
 
     // ⭐⭐ Who is watching. Two steps, not a count: the categorical
     // difference is *nobody saw* → *somebody saw*, and a crowd is worth
     // a little more again because a crowd is likelier to wade in.
-    if (inputs.sentient && inputs.onlookers > 0) {
+    if (inputs.person && inputs.onlookers > 0) {
       p +=
         inputs.onlookers >= config.crowdAt
           ? config.onlookerWeight

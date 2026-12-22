@@ -7,9 +7,9 @@
 #
 # ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
-class: /platform/idea/species/Species
+class: /platform/idea/species/Plant
 data:
-  kingdom: /stuff/idea/species/plantae
+  clade: /stuff/idea/species/plantae
   lifecycleStates: ["alive", "dead"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
   _defaultMaterialPath: /stuff/idea/material/tissue/plant-tissue

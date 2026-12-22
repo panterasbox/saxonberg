@@ -11,7 +11,7 @@ import "../../../../test-bootstrap";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Character } from "../../character/Character";
-import Species from "../../../platform/idea/species/Species";
+import Species from "../../species/Species";
 import { Quantity } from "../../quantity";
 import { MixinApi } from "../../../api/mixin";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -23,6 +23,7 @@ import {
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Faculty, type FacultyProfile } from "../Faculty";
 import { MANA_RESERVE_KEY, OVERCHANNEL_STRAIN_PATH } from "../Caster";
+import Person from '../../../platform/idea/species/Person';
 
 class TestCharacter extends Character {}
 
@@ -31,7 +32,7 @@ let seq = 0;
 
 function makeActor(profile: FacultyProfile | null, confers = true): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   if (profile) species.setFacultyProfile(profile);
   if (confers) species.setInnateMixins(["CasterMixin"]);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/caster-${n}`);

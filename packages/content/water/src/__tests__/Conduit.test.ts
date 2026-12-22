@@ -78,7 +78,7 @@ const WORLD: Row[] = [
     },
   },
   {
-    path: '/stuff/idea/Locality/terminus',
+    path: '/address/terminus',
     class: '/platform/idea/Locality',
     data: { name: 'terminus', _reach: 'kestrel:falls', _catchmentKm2: 900 },
   },

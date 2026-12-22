@@ -17,12 +17,26 @@ import type {
   CmsWriteRequest,
   CmsWriteResult,
   DiagnosticDoc,
+  IllustrationLabel,
+  IllustrationSet,
+  IllustrationSpend,
 } from '@saxonberg/types';
 import type { RestErrorBody, RestOp } from './Prose';
 
 /** The three trees a tool names — the same split as the write scopes. */
 export const TREES = ['code', 'content', 'documents'] as const;
 export type Tree = (typeof TREES)[number];
+
+/** What `illustrate` asks of the game (images D15) — the verb's subcommands, and the label and the set. */
+export const ILLUSTRATE_ACTIONS = ['commission', 'approve', 'label', 'pens', 'spend', 'set'] as const;
+export type IllustrateAction = (typeof ILLUSTRATE_ACTIONS)[number];
+
+/** What a commission may say beside its subject; each absent → the game's default. */
+export interface CommissionAsk {
+  pen?: string;
+  count?: number;
+  statement?: string;
+}
 
 /** A call the game refused: its status and its error body. */
 export class RestRefused extends Error {
@@ -105,6 +119,46 @@ export class Rest {
       path ? { path } : {}
     );
     return out.diagnostics;
+  }
+
+  /* ─────────── images (D15): the six routes, 1:1 with the game's `illustrate` ─────────── */
+
+  /** Commission drafts of the subject at `path`: the drafts' numbers and the line the game said. */
+  commission(path: string, ask: CommissionAsk): Promise<{ drafts: number[]; lines: string[] }> {
+    return this.post('/api/illustration/commission', { path, ...ask });
+  }
+
+  /** Hang draft `draft` on the subject at `path`: the line the game said. */
+  approve(path: string, draft: number): Promise<{ lines: string[] }> {
+    return this.post('/api/illustration/approve', { path, draft });
+  }
+
+  /** The label of the subject at `path`. */
+  label(path: string): Promise<IllustrationLabel> {
+    return this.get<IllustrationLabel>('read', '/api/illustration/label', { path });
+  }
+
+  /** `illustrate pens`, as the terminal lists them. */
+  pens(): Promise<{ lines: string[] }> {
+    return this.get<{ lines: string[] }>('read', '/api/illustration/pens', {});
+  }
+
+  /** The state's budget line for images, since a day (`YYYY-MM-DD`) if given. */
+  spend(since?: string): Promise<IllustrationSpend> {
+    return this.get<IllustrationSpend>('read', '/api/illustration/spend', since ? { since } : {});
+  }
+
+  /** Every subject under `path`, with its image or the word that it has none. */
+  set(path: string): Promise<IllustrationSet> {
+    return this.get<IllustrationSet>('read', '/api/illustration/set', { path });
+  }
+
+  private post<T>(route: string, body: unknown): Promise<T> {
+    return this.send<T>('write', route, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   }
 
   private get<T>(op: RestOp, route: string, query: Record<string, string>): Promise<T> {

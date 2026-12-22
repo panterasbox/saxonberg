@@ -102,7 +102,7 @@ can't live in a settings keyspace, so the rule list is its own store.
 
 Policy attaches to a **`GroupRef`** (grouping.md), not a bare contacts
 label. The `GroupApi` facade already unifies three group kinds behind
-one ref shape — **managed** (`managed:fighter-guild`), **MQL**
+one ref shape — **a group kept at a path** (`/home/<you>/groups/fighter-guild`), **MQL**
 (`mql:…`), and **contacts** (`contacts:<pid>:<label>`) — so "notify me of
 all Fighter Guild logins" is the *same* mechanism as "boost my friends."
 ⭐ **At the verb boundary a subject is a relation of yours, never a ref**
@@ -111,7 +111,7 @@ all Fighter Guild logins" is the *same* mechanism as "boost my friends."
 group it stands for (`Relating.groupRefOf` — a contact list answers
 `contacts:<me>:<label>`, a resident group its managed ref), and THAT is
 what the rule stores; matching (`matchesRule`, `ruleFor`) is unchanged.
-A typed `contacts:` / `managed:` / `mql:` / `party:` ref, a bare word, and
+A typed `contacts:` / `mql:` / `party:` ref, a bare word, and
 a built-in relation (`~peers` is no durable group) are refused with the
 relation spelling. The settings card's projection carries each rule's
 typed `subject` beside its `groupRef`, and the card's commands use the
@@ -136,8 +136,8 @@ rule's neutral color are read from the **`AppSettings`** keyspace
 (`social.baselineRules` / `social.defaultColor`), with a code-side
 literal fallback for pre-warm reads — never code constants
 (the `RenownLogic.receptionWindowS` precedent). `strangers` precedes the
-always-true `everyone-else` catch-all so an *unrecognized* person
-resolves to `strangers` and a recognized one falls to `everyone-else`.
+always-true `everyone-else` catch-all so a person you have not met
+resolves to `strangers` and one you have falls to `everyone-else`.
 
 ## The shared primitive — `ruleFor`, strict ordered first-match
 
@@ -147,7 +147,11 @@ viewer.resolveNotifyRule(person, { excludeMql? }): Promise<ResolvedRule>
 
 Walks the effective list top-to-bottom and returns the **first** rule
 whose group contains the person — allow or deny, full stop.
-`matchesRule` dispatches: `strangers` → `!recognizes`;
+`matchesRule` dispatches: `strangers` → `!metInPerson` (species build,
+2026-12 — it was `!recognizes`; a name learned only from a channel
+introduction does not make someone an acquaintance, so a channel-only name
+is still a stranger here: `metInPerson` is a `met`/`told` record, the person
+holding a `met` record of you, or a contact — [belief.md](./belief.md));
 `everyone-else` → always true (the tail); any other ref →
 `GroupApi.isMember(personDurableId, ref)` (covers the normalized
 `friends`/`foes` contacts refs, managed groups, and MQL). The person's
@@ -330,7 +334,7 @@ viewer's rules to its members or to third parties.
 
 | Ref kind | Display subject | Notification subject |
 |---|---|---|
-| `contacts:` / `managed:` | yes | yes (cheap roster lookup) |
+| `contacts:` / a group's path | yes | yes (cheap roster lookup) |
 | `mql:` | yes (once per render) | **no** (excluded — too costly per login) |
 
 ## The `notify` verb

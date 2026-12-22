@@ -13,9 +13,9 @@ import "../../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import StandingController from '../StandingController';
 import { StandingApi } from '../../../../../../api/standing';
-import { CompactApi } from '../../../../../../api/compact';
-import { Band } from '../../../../../../lib/standing/Band';
-import { InfluenceStanding } from '../../../../../../lib/standing/InfluenceStanding';
+import type { StandingReadout } from '../../../../../../api/standing';
+import { StandingLogic } from '../../../../../../platform/idea/api/StandingLogic';
+import { ExecutionContextApi } from '../../../../../../api/execution-context';
 import { MessageApi } from '../../../../../../api/message';
 import { Mml } from '../../../../../../api/mml';
 import { Idea } from '../../../../../../lib/stuff/Idea';
@@ -30,6 +30,7 @@ import { CommandApi } from '../../../../../../api/command';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { Liquid } from 'liquidjs';
 
 class Actor extends Idea {}
 
@@ -55,12 +56,13 @@ function ctxFor(actor: Idea): CommandContext {
 
 /** Word the shipped reason rows, read off disk (the ConfigController precedent). */
 function wordShippedRows(): void {
-  vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string) => {
+  const liquid = new Liquid();
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => {
     const root = fileURLToPath(new URL('../../../../../../../../../content/platform/content/reasons/', import.meta.url));
     const rel = (readdirSync(root, { recursive: true }) as string[]).find((f) => f.endsWith(`/${code}.yaml`));
     if (!rel) return null;
     const row = YAML.parse(readFileSync(root + rel, 'utf8')) as { says: string; topic: string };
-    return { line: Mml.text(row.says), topic: row.topic };
+    return { line: Mml.text(await liquid.parseAndRender(row.says, facts)), topic: row.topic };
   }) as never);
 }
 
@@ -73,99 +75,79 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-/**
- * ⚠ WHERE Make is shown reads through `StandingApi.standingForHost` — the
- * shared seam; its band is no longer printed (floor G15), so a band set
- * here must never appear in the body.
- */
-function mockMakeBand(band: Band, scalar = 0): void {
-  vi.spyOn(StandingApi, 'standingForHost').mockImplementation((host, stock) => ({
-    at: 'here',
-    standing: new InfluenceStanding(
-      host.getTemplatePath() ?? host.stuffId,
-      stock,
-      stock === 'labor' ? scalar : 0,
-      band,
-    ),
-  }));
+async function run(readout: StandingReadout, model: Record<string, unknown> = {}): Promise<string> {
+  vi.spyOn(StandingApi, 'readout').mockResolvedValue(readout);
+  const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/render');
+  const ctrl = makeStuff(() => new StandingController());
+  const ctx = ctxFor(actor);
+  await TestHarnessApi.actAs(ctx.commandGiver, () => ctrl.execute(model as CommandModel, ctx));
+  return captured!.toString();
 }
 
-describe('StandingController render', () => {
-  it('⭐ prints the two ruled lines — Play: the grant only · Make: none yet (floor G15)', async () => {
-    mockMakeBand(Band.of('pillar'));
+const NEWCOMER: StandingReadout = {
+  at: 'here',
+  chambers: [
+    { chamber: 'play', band: 'emerging', units: 12, figures: 'Play   emerging  12' },
+    { chamber: 'make', band: 'dormant', units: 0, figures: 'Make   dormant    0' },
+    { chamber: 'fund', band: 'dormant', units: 0, figures: 'Fund   dormant    0' },
+  ],
+  play: { membership: 10, places: 2, debt: 0 },
+  shownOn: 'Wren',
+};
+const NEWCOMER_PLAY = NEWCOMER.at === 'here' ? NEWCOMER.chambers : [];
 
-    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/render');
-    const ctrl = makeStuff(() => new StandingController());
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
-
-    const body = captured!.toString();
-    expect(body).toContain('Play: the grant only');
-    expect(body).toContain('Make: none yet');
-    expect(body).toContain('Fund (capital):'); // the Fund line is the capital faucet's — still there
-    // No band stands in for either line any more.
-    expect(body).not.toContain('established');
-    expect(body).not.toContain('pillar');
-    // The presence/regard line is gone (D55), whatever the inputs.
-    expect(body).not.toContain('show');
-    expect(body).not.toContain('regard');
-    // Register D6: never a grindable number — no digits leak, but Fund's
-    // alpha units, which the capital terms print (capital-faucet W3).
-    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
+describe('StandingController render (the requirements\' transcript)', () => {
+  it('⭐ the logic lays the figures out in the transcript\'s columns', async () => {
+    const logic = StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic());
+    const laid = await ExecutionContextApi.runRoot(StandingApi, 'test', () =>
+      logic.laidOut([
+        { chamber: 'play', band: 'emerging', units: 11.6 },
+        { chamber: 'make', band: 'dormant', units: 0 },
+        { chamber: 'fund', band: 'dormant', units: 0 },
+      ]), { acting: { system: 'test' } });
+    expect(laid.map((c) => c.figures)).toEqual(['Play   emerging  12', 'Make   dormant    0', 'Fund   dormant    0']);
   });
 
-  it('prints no presence or regard line at zero either (D55)', async () => {
-    mockMakeBand(Band.of('dormant'));
-
-    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/zero');
-    const ctrl = makeStuff(() => new StandingController());
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
-
-    const body = captured!.toString();
-    expect(body).toContain('Play: the grant only');
-    expect(body).not.toContain('shown up');
-    expect(body).not.toContain('form a view');
+  it('⭐ a newcomer: three chambers in columns, Play\'s parts, where they are shown', async () => {
+    const body = await run(NEWCOMER);
+    expect(body.split('\n')).toEqual([
+      "Play   emerging  12   — you hold 10 by membership, and 2 from where you've been.",
+      'Make   dormant    0',
+      'Fund   dormant    0',
+      'These are shown on Wren, your Compact character.',
+    ]);
   });
 
-  it('⭐ Make prints its band once the account has labor — a merit award (D109)', async () => {
-    mockMakeBand(Band.of('established'), 20);
+  it('membership alone: the places clause is not said', async () => {
+    const body = await run({ at: 'here', shownOn: 'Wren', chambers: [{ chamber: 'play', band: 'emerging', units: 10, figures: 'Play   emerging  10' }, ...NEWCOMER_PLAY.slice(1)], play: { membership: 10, places: 0, debt: 0 } });
+    expect(body.split('\n')[0]).toBe('Play   emerging  10   — you hold 10 by membership.');
+  });
 
-    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/awarded');
-    const ctrl = makeStuff(() => new StandingController());
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
+  it('⭐ a debt outstanding: the Play line says it, and how it clears (the transcript)', async () => {
+    const body = await run({ at: 'here', shownOn: 'Wren', chambers: [{ chamber: 'play', band: 'emerging', units: 15, figures: 'Play   emerging  15' }, ...NEWCOMER_PLAY.slice(1)], play: { membership: 10, places: 5, debt: 3 } });
+    expect(body.split('\n')[0]).toBe('Play   emerging  15   debt 3 — clears as you earn, or fades on its own.');
+  });
 
-    const body = captured!.toString();
-    expect(body).toContain('Play: the grant only');
-    expect(body).toContain('Make (creation): established.');
-    expect(body).not.toContain('Make: none yet');
-    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
+  it('on another of the account\'s characters: only where they are shown', async () => {
+    const body = await run({ at: 'compact-character', shownOn: 'Odile Marsh' });
+    expect(body).toBe('These are shown on Odile Marsh, your Compact character.');
+  });
+
+  it('a body with no account: not measurable, never a per-character figure', async () => {
+    const body = await run({ at: 'unresolved' });
+    expect(body).toContain('not measurable');
+    expect(/\d/.test(body)).toBe(false);
   });
 
   it('a row that will not word is a defect, never a quiet skip (P3)', async () => {
     vi.spyOn(CommandApi, 'wordReason').mockResolvedValue(null);
-    mockMakeBand(Band.of('dormant'));
-    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/unworded');
-    const ctrl = makeStuff(() => new StandingController());
-    await expect(
-      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor)),
-    ).rejects.toThrow(/standing-play-grant/);
+    await expect(run(NEWCOMER)).rejects.toThrow(/standing-play/);
   });
 
-  it('on a character that is not the Compact character, says where Make and Fund are shown', async () => {
-    vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
-      at: 'compact-character',
-      subject: '/platform/agent/Avatar/first',
-      playerId: 'first',
-    });
-    vi.spyOn(CompactApi, 'compactCharacterOf').mockResolvedValue({ playerId: 'first', name: 'Odile Marsh' });
-
-    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/second');
-    const ctrl = makeStuff(() => new StandingController());
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
-
-    const body = captured!.toString();
-    expect(body).toContain('Play: the grant only'); // play is still this character's
-    expect(body).toContain("Make and Fund are your account");
-    expect(body).toContain('shown on Odile Marsh, your Compact character');
-    expect(body).not.toContain('Make (creation)');
+  it('--ledger --chamber play prints the logic\'s lines', async () => {
+    vi.spyOn(StandingApi, 'ledger').mockResolvedValue({ ok: true, lines: ['#p-1101  12-21  membership  +10  Standing Act — first arrival · never fades'] });
+    const body = await run(NEWCOMER, { ledger: true, chamber: 'play' });
+    expect(body).toBe('#p-1101  12-21  membership  +10  Standing Act — first arrival · never fades');
+    expect(StandingApi.ledger).toHaveBeenCalledWith('ledger', 'play');
   });
 });

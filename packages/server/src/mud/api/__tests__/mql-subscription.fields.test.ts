@@ -31,6 +31,8 @@ describe('MQL subscription — field-set aliases', () => {
       'longDescription',
       'illustration',
       'illustrationShape',
+      // The species chip (species D18).
+      'rung',
       'details',
       'bulkMaterial',
       'mass',

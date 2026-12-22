@@ -1,6 +1,6 @@
 # The Charter of the Constabulary — a charter instrument (legal-code-slate's
 # instrument taxonomy: creates an institution), received law written by the
-# founder, in force since the code implemented it (`/compact/constabulary`,
+# founder, in force since the code implemented it (`/compact/executive/organization/constabulary`,
 # the High Constable office). Framed by pen and class; codified rules only.
 # Left out until their code exists: the four incompatible top seats, the
 # floor's confirmation of the High Constable, and the High Constable's tenure
@@ -17,7 +17,7 @@ enactment:
   deliberation:
     - docs/slates/society/separation-of-powers-slate.md § 7r (the High Constable — keeping the peace, never content)
     - docs/slates/society/moderation-slate.md § 25g (the Constabulary at launch)
-    - packages/content/platform/content/compact/constabulary.yaml
+    - packages/content/platform/content/compact/executive/organization/constabulary.yaml
 articles:
   - id: '0'
     title: Powers

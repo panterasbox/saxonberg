@@ -19,9 +19,10 @@ import type { PositionData } from '../../employment/Position';
 import OrganizationRow from '../../../platform/idea/Organization';
 import { StuffApi } from '../../../api/stuff';
 import { EmploymentApi } from '../../../api/employment';
+import { DocumentApi } from '../../../api/document';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { asSystem, makeStuffAtPath } from '../../security/__tests__/test-setup';
-import Hire from '../../employment/Hire';
+import { StoredDocument } from '../../document/StoredDocument';
 import Tariff from '../../../platform/thing/Tariff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixtures';
@@ -78,7 +79,9 @@ describe('a hiring decision against a player whose competence is private', () =>
     shop.positions = [
       { key: 'hand', label: 'mixing', wageRate: 0, requires: { discipline: 'mixology', band: 'competent' } },
     ] as unknown as PositionData[];
-    const find = vi.spyOn(Hire, 'find').mockResolvedValue([] as never);
+    // finalize #18: the gate asks the keeper (the kept transport), never the store raw.
+    const find = vi.spyOn(DocumentApi, 'findKept').mockResolvedValue([] as never);
+    const raw = vi.spyOn(StoredDocument, 'find');
     // A stranger's act cannot make the shop read an applicant it has no tie to.
     await expect(TestHarnessApi.actAs(stranger, () => shop.requirementRefusal(applicant, 'hand'))).rejects.toThrow(
       /denied EmploymentApi\.workingBand/,
@@ -88,14 +91,24 @@ describe('a hiring decision against a player whose competence is private', () =>
     await expect(TestHarnessApi.actAs(owner, () => shop.requirementRefusal(applicant, 'hand'))).resolves.toMatchObject({
       kind: 'band',
     });
-    // An application waiting here is a tie too.
-    find.mockResolvedValue([new Hire()] as never);
+    // An application waiting here is a tie too (paths D7: a hire under the
+    // organization's path with a seat still waiting).
+    // One waiting ELSEWHERE is no tie here.
+    const hire = (org: string) => ({
+      getPath: () => `${org}/hires/1`,
+      getKind: () => 'hire',
+      getData: () => ({ n: 1, seats: [], filedAt: 0, answers: [], awaiting: ['committee:/test'] }),
+    });
+    find.mockResolvedValue([hire('/stuff/idea/Business/elsewhere')] as never);
+    await expect(TestHarnessApi.actAs(stranger, () => shop.requirementRefusal(applicant, 'hand'))).rejects.toThrow(
+      /denied EmploymentApi\.workingBand/,
+    );
+    find.mockResolvedValue([hire(shop.getOrganizationPath())] as never);
     await expect(TestHarnessApi.actAs(stranger, () => shop.requirementRefusal(applicant, 'hand'))).resolves.toMatchObject({
       kind: 'band',
     });
-    expect(find).toHaveBeenCalledWith(
-      expect.objectContaining({ applicant: '/platform/agent/Avatar/a', organization: shop.getOrganizationPath(), state: 'waiting' }),
-    );
+    expect(find).toHaveBeenCalledWith('hire', 'applicant', { eq: '/platform/agent/Avatar/a' });
+    expect(raw).not.toHaveBeenCalledWith(expect.objectContaining({ kind: 'hire' }));
   });
 
   it("⭐ a tariff reads only its own house's hand (D95)", async () => {

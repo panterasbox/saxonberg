@@ -22,11 +22,13 @@ import { NamedMixin } from '../../description/Named';
 import { CommandGiverMixin } from '../../command/CommandGiver';
 import Place from '../../stuff/Place';
 import { ContainmentApi } from '../../../api/containment';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import type { MessageFrame } from '@saxonberg/types';
 import { Idea } from '../../stuff/Idea';
 import { Emote } from '../Emote';
 import { AetherMixin } from '../../message/Aether';
+import { OrganismMixin } from '../../species/Organism';
+import Species from '../../species/Species';
 
 class CharacterStuff extends SoulMixin(
   VocalMixin(
@@ -48,11 +50,24 @@ class Listener extends SensorMixin(ContainableMixin(NamedMixin(Idea))) {
   }
 }
 
-/** A tuned actor: composes the gated AetherMixin; its species confers it. */
-class TunedCharacter extends AetherMixin(CharacterStuff) {
-  getSpecies(): { getInnateMixins(): readonly string[] } {
-    return { getInnateMixins: () => ['AetherMixin'] };
-  }
+/**
+ * A tuned actor: composes the gated AetherMixin; its species confers it.
+ * ⭐ A real species, cited by path (species W1: the conferral leg narrows
+ * the actor by `MixinApi.isOrganism` and reads the species base — a
+ * structural `getSpecies()` double no longer counts).
+ */
+class TunedCharacter extends OrganismMixin(AetherMixin(CharacterStuff)) {}
+let tunedSeq = 0;
+function tuned(): TunedCharacter {
+  const path = `/stuff/idea/species/_test/soul-tuned-${(tunedSeq += 1)}`;
+  makeStuffAtPath(() => {
+    const s = new Species();
+    s.setInnateMixins(['AetherMixin']);
+    return s;
+  }, path);
+  const actor = makeStuff(() => new TunedCharacter());
+  actor._speciesPath = path;
+  return actor;
 }
 
 function waveEmote(): Emote {
@@ -138,7 +153,7 @@ describe('SoulMixin.emote', () => {
   it('reaches a target elsewhere with an emotive-esp frame when tuned', () => {
     const room = makeStuff(() => new Place());
     const elsewhere = makeStuff(() => new Place());
-    const alice = makeStuff(() => new TunedCharacter());
+    const alice = tuned();
     alice.setName('Alice');
     ContainmentApi.move(alice, room);
     const bob = makeStuff(() => new Listener());

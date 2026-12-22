@@ -374,10 +374,13 @@ async function formImpl(
   // ⭐ Party chat (the floor build, N4): a subject in the leader's home,
   // `/home/<leader>/party`, chat lit, private and read by the party (its
   // roster ref — chat is a consumer of the grouping facade). It stays where
-  // it was made until the party disbands.
-  const home = founder.getIdentityPath()?.split('/').filter(Boolean).pop();
-  if (home) {
-    const chatPath = `/home/${home}/party`;
+  // it was made until the party disbands. Homes are players' only: a
+  // founder with none (an NPC) founds a party with no chat subject.
+  const home = MixinApi.isWorkspace(founder) ? founder.getHomePath() : null;
+  if (home === null) {
+    console.info(`PartyLogic.form: ${founder.getIdentityPath() ?? 'a founder'} has no home; the party has no chat subject`);
+  } else {
+    const chatPath = `${home}/party`;
     await SubjectApi.makeFor(
       chatPath,
       { title: trimmed, surfaces: { 'open-chat': {} } },
@@ -572,16 +575,15 @@ async function setFormationImpl(
   if (!party.isCaptain(memberIdOf(captain))) {
     return { ok: false, reason: "not-the-captain" };
   }
-  // ⭐ A formation document's PATH (the controller named it by the one rule,
-  // naming overhaul D-C5 rule 3), or — for a script or a fixture — its
-  // exact word. Resolving it loads it, so a mid-fight switch is live by its
-  // next beat (the beat's consult is a sync read).
+  // ⭐ A formation document's PATH (the controller named it), or — for a
+  // script or a fixture — a word or a trailing part of the path naming one
+  // alone (paths W4). Resolving it loads it, so a mid-fight switch is live
+  // by its next beat (the beat's consult is a sync read).
   const ref = name.trim();
   if (!ref) return { ok: false, reason: "unknown-formation" };
-  const path = ref.startsWith("/")
-    ? await PartyApi.formations().ensure(ref).then(() => ref, () => null)
-    : await PartyApi.formations().pathOfWord(ref);
-  if (!path) return { ok: false, reason: "unknown-formation" };
+  const named = await PartyApi.formations().pathNamed(ref);
+  if (named.kind !== "one") return { ok: false, reason: "unknown-formation" };
+  const path = named.one.path;
   party.setFormationPath(path);
   await persistParty(party);
   fireChange(party);

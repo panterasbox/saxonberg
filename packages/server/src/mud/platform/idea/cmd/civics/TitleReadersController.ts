@@ -59,7 +59,9 @@ export default class TitleReadersController extends TitleControllerBase<TitleRea
     if (change.mode === 'public') lines.push({ reason: 'readers-set-public', facts: { path } });
     if (change.mode === 'private') lines.push({ reason: 'readers-set-private', facts: { path, ...this.holders(answer) } });
     if (change.allow !== undefined) {
-      lines.push({ reason: 'readers-allowed', facts: { who: answer.told.allowedName ?? change.allow, path } });
+      // ⭐ Everyone who reads it now (the requirements' transcript), the
+      // path as it was typed — `~/stargazers`, not the home's key.
+      lines.push({ reason: 'readers-allowed', facts: { path: typed.trim() || path, ...this.holders(answer) } });
     }
     if (change.deny !== undefined) {
       lines.push({ reason: 'readers-denied', facts: { who: answer.told.deniedName ?? change.deny, path } });

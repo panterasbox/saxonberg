@@ -12,15 +12,15 @@ import { OfficeControllerBase, type OfficeModel } from './OfficeControllerBase';
 
 export default class OfficeVacateController extends OfficeControllerBase {
   async execute(model: OfficeModel, context: CommandContext): Promise<void> {
-    const office = await this.officeNamed(context, model.office ?? '');
+    const office = await this.officeNamed(context, model.office ?? '', model.in);
     if (!office) return;
-    const result = await CompactApi.vacateOffice(office.getKey());
+    const result = await CompactApi.vacateOffice(office.getPath());
     if (!result.ok) return this.refuse(context, result);
-    // Only an appointed seat gets here: the Compact refuses an elected one.
-    const duties = (await CompactApi.office(office.getAppointedBy() ?? ''))?.getDisplayName();
+    // Only an appointed seat gets here: the Compact refuses an elected one,
+    // and says whose its duties now are.
     this.send(
       context,
-      Mml.compose`\nThe ${office.getDisplayName()}'s seat is vacant; its duties return to the ${duties ?? ''}.\n`,
+      Mml.compose`\nThe ${office.getDisplayName()}'s seat is vacant; its duties return to the ${result.dutiesWith}.\n`,
     );
   }
 }

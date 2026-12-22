@@ -1,0 +1,17 @@
+# The Ministry of Engineering — one holder for the platform's code (Offices
+# Act S.9; executive-slate Part 9, the owner 2026-12-17), on the Ministry of
+# Trade's pattern and nested under its branch, as the legislature's
+# organizations are under theirs (paths G2).
+#
+# It holds title over `/lib` and `/api` (the platform manifest's claims) and
+# the repository's maintainer roll (`/ops/maintainers`). Title says WHERE;
+# code work still asks the wizard credential — WHO may author code at all.
+# Its appointing authority is the Minister's office, so the pen follows the
+# seat, and while the seat is vacant the Prime Minister carries it (the
+# vacant-office rule). Appointed by the Minister; no seats filled at launch.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: minister-of-engineering
+  name: "the Ministry of Engineering"

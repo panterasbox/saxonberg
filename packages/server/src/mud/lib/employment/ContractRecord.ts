@@ -88,6 +88,9 @@ export class ContractRecord extends Document {
     terms: { persistent: true },
     owedMinor: { persistent: true },
     owedStampS: { persistent: true },
+    lapsesOwed: { persistent: true },
+    n: { persistent: true },
+    path: { persistent: true },
   };
 
   /**
@@ -148,6 +151,14 @@ export class ContractRecord extends Document {
   /** The board this gig is posted to (its fixture's `templatePath`). */
   boardPath = "";
   /**
+   * ⭐ A gig's number on its board, and its paper's path —
+   * `<board>/gigs/<n>` (paths D11). Absent on every other row (a loan, a
+   * note). A claim that lapses reopens under the same number: the number
+   * is the paper's path, never the row's state.
+   */
+  n?: number;
+  path?: string;
+  /**
    * ⭐ Where the work STARTS — the durable `templatePath` of the place the
    * goods are collected from. `""` when the posting names none.
    *
@@ -191,6 +202,13 @@ export class ContractRecord extends Document {
   closedAt = 0;
   /** Real-time epoch MILLISECONDS of the last write (auditing). */
   realAt = 0;
+  /**
+   * ⭐ The claimants owed word of a claim that LAPSED here (standing D23,
+   * R-G2) — one durable key per lapse, told at their next sign-in (the
+   * court's owed-notice shape) and removed as it is told. A missed
+   * deadline is no breach: no debt, no `breached` row.
+   */
+  lapsesOwed: string[] = [];
 
   /**
    * ⭐ The gig's act in words — *deliver rope to plaza*, *watch gate*,

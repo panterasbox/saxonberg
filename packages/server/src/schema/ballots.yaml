@@ -11,8 +11,11 @@ purpose: |
   secrecy promise (privacy-holes D9, superseding court plan D29's "secrecy
   is the projection's"). The voter is the **account**, as moderation
   writes it (`account:<userId>`) — one vote per account, whichever
-  character casts it. Every row carries the vote's number; what else it
-  carries is the mode's:
+  character casts it. Every row carries the vote's PATH (paths D8: a vote
+  is a `vote` document kept under what asked it — `<case>/jury`,
+  `<subject>/polls/<n>`, a bill's `votes/<version>` — and its ballots are
+  keyed by that path here, never a document, so no path leads to one);
+  what else it carries is the mode's:
 
   - **public** — one row per ballot `{ vote, voter, answer }`; voting again
     replaces it; kept as it is at close.
@@ -74,6 +77,9 @@ invariants:
     `voter` and an answer together; no secret row carries a timestamp.
   - >-
     A secret, final vote has exactly one urn row, made when it opens.
+  - >-
+    `vote` is the path of a `vote` document; nothing in `documents` names
+    a ballot, and no read by path reaches this collection.
   - >-
     `voter` is an account key (`account:<userId>`), never a guest's.
   - >-

@@ -1,5 +1,6 @@
 # The label — every image's provenance, shown (2026-12-12)
 
+> **Maturity:** designed · 2026-12-17 — requirements: [images-requirements](../../requirements/images-requirements.md)
 > **Status:** DECIDED in shape — the owner, 2026-12-12: *"this is great and I absolutely want this shit for alpha"*.
 > Supersedes the *one house style* in [media.md](../../subsystems/media.md) § Generation (2026-12-11). Built for the alpha —
 > [go-live-slate](./go-live-slate.md) § *The build queue*.
@@ -130,6 +131,12 @@ hooves, horns; hearing, touch and taste; a body's own smell).
 
 ## 9. ⭐⭐⭐ The kind and the individual — the image genealogy (2026-12-13) **[DECIDED — the owner: *"yeah let's get this written down"*]**
 
+✅ **The data half is built** (species build, !889, 2026-12): `MediaAsset.depicts` · `recipe` (`ImageRecipe`, resolved
+parent-first, never flattened) · `recipeParent`; the projection `{ key, depicts }`; no species fallback — a creature with no
+picture of its own shows a chip to the nearest rung with a wiki page; the fourteen species plates backfilled. See
+[media.md](../../subsystems/media.md). **Still open here:** prompt composition from a recipe, the pen rows, individuals'
+portraits drawn from their species plate, commissioning (go-live #5).
+
 Raised by Dave's lambret: the owner wants **two portraits** — one for the species (*not* Deco) and one for **Pilot** himself (Deco,
 since he comes with the bar's pack) — *"but we need the portraitures to stay consistent so the species and Pilot match. this
 applies to pretty much all NPCs in the game."* Tested: Pilot painted in Deco **from the Audubon species plate as a reference image**
@@ -242,8 +249,9 @@ Outbound clients already live in `backend/` (`TwitchClient`, `KickClient`, `Yout
 | **`backend/ImageClient.ts`** | a backend client | the provider call; ⭐ **the provider key lives in backend config (SSM)**, out of reach of the mudlib and `eval` |
 | **`backend/MediaStore.ts`** | the archive's pattern | writes the bucket with media-only credentials |
 
-⚠ The two backend clients reach the mudlib by **injected dependencies** — a recognized category of sanctioned exception, which
-CLAUDE.md requires the owner to sign off; the build asks and records it.
+⭐ **No exception needed** (2026-12-17): a logic singleton may import `backend/` (CLAUDE.md § Go Through the API Layer — only `api/**`
+and `platform/idea/api/**` import outside `src/mud/`), exactly as `ArchiveLogic` imports `ArchiveStore` and `KeyShares`. The key stays
+in the backend client.
 
 ### The lifecycle — a job with a record, never blocking an act
 
@@ -300,6 +308,19 @@ In the CMS's card model (`cms`, `git`, `studio` are cards, each opened by its ow
 this image stuff. all the different wizards and object creators and stuff can wait till beta."* The explorer and Monaco ship; the
 illustration card and the set are 5a's; the per-type editors, the object creators and the wizards are **beta** (cms-slate). Until 5a
 ships, review stays on hand-built pages — a stand-in, not the tool.
+
+## 13. ⭐ Plain by default; every style is content (2026-12-17) **[DECIDED — the owner]**
+
+The owner: *"I'd rather have really really vanilla defaults … and then ship the bar/lounge with the art deco styles … market
+street and eternal city are supposed to stay, not non-descript but just very plainly stated and should have illustrations to
+match. and saxonberg needs its own style to match its architecture."*
+
+- **The engine's default pen is plain** — *original*: a clear, naturalistic illustration, even daylight, true colors, no
+  stylization. Supersedes § 1's sense of a house default.
+- **Packs choose**: the lounge and Dave's Bar → the two Deco pens; **Saxonberg → Beaux-Arts rendering** (the ink-and-wash
+  presentation drawings the Capitol and the Mall were designed in); Market Street and the Eternal City → the plain pen.
+- **The kinds keep their pens, as content** (owner: *"keep them, as content"*): the Deco portrait set for the peoples,
+  Audubon for animal species, the Encyclopédie for things.
 
 ## Altitude
 

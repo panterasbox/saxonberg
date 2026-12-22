@@ -94,7 +94,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
   }) => {
     // `clone` is gated on the KIND's title, not on the wizard axis, and
     // cloning is the fastest way to make durable-looking junk inside the
-    // circle. ⚠ `/platform` kinds are titled to `/compact/executive`
+    // circle. ⚠ `/platform` kinds are titled to `/compact/executive/organization/prime-minister`
     // (the Prime Minister's), so an ordinary player is refused this one.
     const { page, close } = await openWorldAs(browser, 'wire-clutter', {
       startLocation: ALCOVE,

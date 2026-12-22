@@ -17,4 +17,4 @@ description: >-
   (docs/slates/trades/printing-slate.md).
 requires:
   title:
-    - { extent: /trade/printing, holder: { organization: /compact/trade } }
+    - { extent: /trade/printing, holder: { organization: /compact/executive/organization/trade } }

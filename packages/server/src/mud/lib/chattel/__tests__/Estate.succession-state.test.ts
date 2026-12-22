@@ -76,7 +76,7 @@ describe('⭐ the estate holds its own succession state', () => {
     }) as unknown as PersistenceManager);
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({
       kind: 'group',
-      name: 'lounge',
+      path: '/test/groups/lounge',
     });
     makeStuffAtPath(
       () => new TemplateApplier(),

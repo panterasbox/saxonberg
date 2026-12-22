@@ -33,23 +33,23 @@
  * value taking the **stricter** of the two so a page can be tightened
  * and never loosened.
  *
- * Bootstrap mints exactly **one** group, `wiki-editors`; moderators are
- * its `'owner'`-role members. A second group would need
- * `GroupApi.isMember` in a controller, which the antipatterns table
- * forbids — and the substrate already distinguishes the two roles, so
- * a second group would be inventing a distinction that exists.
+ * The platform pack requires exactly **one** group,
+ * `/platform/groups/wiki-editors`, which holds `/wiki`: its members are the
+ * editors, and the moderators are whoever holds the pen at the GROUP's own
+ * path (paths D5 — the owner role is retired; title decides,
+ * `AccessApi.canMutateZone`).
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { AccessApi } from '../../../api/access';
+import { ParcelApi } from '../../../api/parcel';
 import { GroupApi } from '../../../api/group';
 import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
-import { Group } from '../../../lib/social/Group';
 import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -124,8 +124,6 @@ export const DEFAULT_NAMESPACE = 'main';
 /** The namespace reusable markup fragments live in (S1). */
 export const SNIPPET_NAMESPACE = 'snippet';
 
-/** The one managed group; moderators are its `'owner'`-role members. */
-const EDITORS_GROUP = 'wiki-editors';
 
 /**
  * What a guest is told. Names the axis (identity, not permission) and
@@ -170,8 +168,18 @@ export default class WikiRegistry extends WikiRegistryBase {
   /** Cached namespace-zone singletons, keyed by namespace. */
   private zoneCache = new Map<string, WikiNamespaceZone | null>();
 
+  /**
+   * ⭐ The template-subject index (species D18, G14): a template path →
+   * the reference `wiki <ref>` opens its canonical article by, and the
+   * page's id. `null` until warmed. Kept current by every write below
+   * that can move a page's subject, slug or liveness, so the synchronous
+   * reader ({@link templatePageRef}) never queries.
+   */
+  private subjectIndex: Map<string, { id: string; ref: string }> | null = null;
+  private subjectIndexLoading: Promise<void> | null = null;
+
   public override async onCreate(_context?: unknown): Promise<void> {
-    await this.seedEditorsGroup();
+    await this.warmSubjectIndex().catch(reportColdIndex);
   }
 
   // ── Reads (ungated: the renderer resolves links + snippets) ──
@@ -221,6 +229,52 @@ export default class WikiRegistry extends WikiRegistryBase {
       'subject.ref': subject.ref,
     } as Record<string, unknown>);
     return rows.find((p) => !p.isDeleted()) ?? null;
+  }
+
+  /**
+   * ⭐ The reference `wiki <ref>` opens the canonical article about the
+   * template at `path` by — the bare slug in the default namespace,
+   * `<namespace>:<slug>` elsewhere — or `null` when no live page is about
+   * it. **Synchronous**, for a projection (the creature card's chip, G14):
+   * it reads the index this registry keeps, and a cold index answers
+   * `null` while it warms (it is warmed when the registry is stood).
+   */
+  public templatePageRef(path: string): string | null {
+    if (this.subjectIndex === null) {
+      void this.warmSubjectIndex().catch(reportColdIndex);
+      return null;
+    }
+    return this.subjectIndex.get(path)?.ref ?? null;
+  }
+
+  /** Load the template-subject index, once; a failed read leaves it cold and rejects. */
+  private warmSubjectIndex(): Promise<void> {
+    this.subjectIndexLoading ??= (async () => {
+      try {
+        const rows = await WikiPage.find<WikiPage>({
+          'subject.kind': 'template',
+        } as Record<string, unknown>);
+        const index = new Map<string, { id: string; ref: string }>();
+        for (const page of rows) {
+          const entry = indexEntryOf(page);
+          if (entry && !index.has(entry.path)) index.set(entry.path, entry.value);
+        }
+        this.subjectIndex = index;
+      } finally {
+        this.subjectIndexLoading = null;
+      }
+    })();
+    return this.subjectIndexLoading;
+  }
+
+  /** Re-index one page after a write (`gone` — it was purged). */
+  private reindexSubject(page: WikiPage, gone = false): void {
+    const index = this.subjectIndex;
+    if (index === null) return;
+    const id = page._id ?? '';
+    for (const [path, value] of index) if (value.id === id) index.delete(path);
+    const entry = gone ? null : indexEntryOf(page);
+    if (entry && !index.has(entry.path)) index.set(entry.path, entry.value);
   }
 
   /**
@@ -360,6 +414,39 @@ export default class WikiRegistry extends WikiRegistryBase {
       facts: [{ label: 'updated', value: new Date(updated).toLocaleDateString('en-US'), source: 'wiki', at: updated }],
       command: `wiki ${handle}`,
     };
+  }
+
+  /**
+   * ⭐ The CMS's view of the wiki (paths D14, G8 — read-only): `/wiki`
+   * lists the namespaces that hold a live page, `/wiki/<ns>` that
+   * namespace's live pages by slug. Names are public — every page is
+   * readable, and the reveal gate works inside a body, never on whether a
+   * page exists.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async listingAt(path: string): Promise<{ folders: string[]; pages: string[] } | null> {
+    const root = WikiPage.zonePathFor('').slice(0, -1);
+    if (path === root) {
+      const namespaces = new Set((await this.pages()).map((p) => p.getNamespace()));
+      return { folders: [...namespaces].sort().map((ns) => WikiPage.zonePathFor(ns)), pages: [] };
+    }
+    const namespace = path.startsWith(`${root}/`) ? path.slice(root.length + 1) : '';
+    if (!namespace || namespace.includes('/')) return null;
+    const pages = await this.pagesIn(namespace);
+    return { folders: [], pages: pages.map((p) => p.getPath()).sort() };
+  }
+
+  /**
+   * A page's SOURCE at its path, as the acting reader may see it — the
+   * capability ceiling deletes what is above it, as every revision-facing
+   * surface does — with its revision; null when no page answers there.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
+    const hit = await this.resolve(path);
+    if (!hit || hit.viaAlias) return null;
+    const body = await (await this.renderer()).redactSource(hit.page.getBody());
+    return { body, rev: hit.page.getRev() };
   }
 
   /**
@@ -576,7 +663,21 @@ export default class WikiRegistry extends WikiRegistryBase {
     const level = await this.protectionFor(page);
     if (await this.satisfies(level, page.getNamespace())) return null;
     if (this.actingGuest()) return GUEST_REFUSAL;
-    return `'${page.getHandle()}' is protected: only ${level} may edit it`;
+    // ⭐ A namespace a group holds by title (a guild's handbook, paths
+    // D14) names the group: the editors there are its members.
+    const editors = level === 'editors' ? await this.editorsGroupOf(page.getNamespace()) : null;
+    if (editors !== null) return `Only members of ${editors} may edit ${page.getHandle()}.`;
+    return `'${page.getHandle()}' is protected: only ${level} may edit it.`;
+  }
+
+  /**
+   * What a line calls the group whose members are `namespace`'s editors —
+   * the group holding the longest-prefix title over the namespace's path —
+   * or null when no group holds it.
+   */
+  private async editorsGroupOf(namespace: string): Promise<string | null> {
+    const owner = await ParcelApi.ownerOf(WikiPage.zonePathFor(namespace));
+    return owner?.kind === 'group' ? GroupApi.nameOf(owner.path) : null;
   }
 
   /**
@@ -598,7 +699,9 @@ export default class WikiRegistry extends WikiRegistryBase {
     const level = zone ? await zone.effectiveProtection() : 'anyone';
     if (await this.satisfies(level, namespace)) return null;
     if (this.actingGuest()) return GUEST_REFUSAL;
-    return `the '${namespace}' namespace is protected: only ${level} may write there`;
+    const editors = level === 'editors' ? await this.editorsGroupOf(namespace) : null;
+    if (editors !== null) return `Only members of ${editors} may write in the '${namespace}' namespace.`;
+    return `the '${namespace}' namespace is protected: only ${level} may write there.`;
   }
 
   /** Whether the current principal holds the moderator rung. */
@@ -662,6 +765,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     page.createdBy = author;
     page.updatedBy = author;
     await page.save();
+    this.reindexSubject(page);
     await this.appendRevision(page, 'create', input.summary ?? '', true, null, undefined, author);
     return page;
   }
@@ -805,6 +909,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (old && !page.aliases.includes(old)) page.aliases.push(old);
     page.updatedBy = this.actorKey();
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -815,6 +920,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     page.deletedAt = Date.now();
     page.deletedBy = this.actorKey();
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -825,6 +931,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     page.deletedAt = null;
     page.deletedBy = null;
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -848,6 +955,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     const pageId = page._id ?? '';
     const removed = await WikiRevision.deleteForPage(pageId);
     await page.delete();
+    this.reindexSubject(page, true);
     // The tombstone. It carries no body — the body is what had to go —
     // and it is why `purge` is auditable rather than merely possible.
     const tomb = new WikiRevision();
@@ -897,6 +1005,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (patch.spoilerLevel !== undefined) page.spoilerLevel = patch.spoilerLevel;
     page.updatedBy = this.actorKey();
     await page.save();
+    this.reindexSubject(page);
     return page;
   }
 
@@ -1086,21 +1195,18 @@ export default class WikiRegistry extends WikiRegistryBase {
     await rev.save();
     return rev;
   }
+}
 
-  /**
-   * Mint `wiki-editors` if absent — idempotent, the `AccessRegistry`
-   * seeding shape. ONE group: moderators are its `'owner'`-role
-   * members, because the substrate already distinguishes the roles.
-   */
-  private async seedEditorsGroup(): Promise<void> {
-    const reg = await GroupApi.registry();
-    const provider = reg.managed();
-    const existing = await provider.findByName(EDITORS_GROUP);
-    if (existing) return;
-    const g = new Group();
-    g.name = EDITORS_GROUP;
-    g.owner = Group.systemOwner();
-    await g.save();
-  }
+/** A template-subject index that would not load stays cold (the chip shows no link) — said, never swallowed. */
+function reportColdIndex(err: unknown): void {
+  console.error('wiki: the template-subject index could not be read', err);
+}
 
+/** A page's entry in the template-subject index, or `null` when it is not one. */
+function indexEntryOf(page: WikiPage): { path: string; value: { id: string; ref: string } } | null {
+  const subject = page.getSubject();
+  if (page.isDeleted() || subject?.kind !== 'template' || !subject.ref) return null;
+  const ns = page.getNamespace();
+  const ref = ns === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
+  return { path: subject.ref, value: { id: page._id ?? '', ref } };
 }

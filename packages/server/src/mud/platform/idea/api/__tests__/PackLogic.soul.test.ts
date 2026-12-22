@@ -42,7 +42,7 @@ describe('a disabled emote against its pack', () => {
   it('is kept against an unchanged file; a later pack change is a conflict, never an overwrite', async () => {
     const root = writePack('expression', [], {
       root: '/expression',
-      manifest: { maintainers: 'soul', requires: { groups: [{ name: 'soul', purpose: 'p' }], title: [{ extent: '/expression', holder: { group: 'soul' } }] } },
+      manifest: { maintainers: '/expression/groups/soul', requires: { groups: [{ path: '/expression/groups/soul', purpose: 'p' }], title: [{ extent: '/expression', holder: { group: '/expression/groups/soul' } }] } },
     });
     writeDocumentFile(root, 'emotes', 'wave', WAVE);
     const [r1] = await PackApi.install([root]);

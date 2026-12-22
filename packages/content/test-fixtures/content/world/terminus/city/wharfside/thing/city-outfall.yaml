@@ -27,7 +27,7 @@ data:
   extent: /world/terminus
   capacityM3S: 0.9
   dischargeLoadPerSecond: 0.6
-  ownerRef: "group:terminus"
+  ownerRef: "group:/world/terminus/groups/terminus"
   # ⚠ RUNNING. `Switchable` is off by default and a conduit that is off
   # discharges nothing — so until the fishing drive looked, the city's
   # outfall had never fouled its river: a fish landed below it carried

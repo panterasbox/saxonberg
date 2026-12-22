@@ -153,7 +153,7 @@ describe("Coming up (W8 C5)", () => {
 function release(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
   return {
     releaseId: "r1",
-    publisher: "/compact/executive",
+    publisher: "/compact/executive/organization/prime-minister",
     publisherLabel: "the Office of the Prime Minister",
     realm: "ooc",
     kind: "notice",
@@ -260,7 +260,7 @@ const HIRING: FrontHiring = {
       ad: "/test/ads/moderators-guild",
       employers: [
         { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
-        { name: "Pantera's Box Studios", seat: "show moderator", filled: 0, of: 3, paid: true },
+        { name: "the testbed newsroom", seat: "crier", filled: 0, of: 3, paid: true },
       ],
     },
   ],
@@ -281,7 +281,7 @@ describe("Make's hiring block (hiring D16)", () => {
     const employers = screen.getAllByTestId("hiring-employer").map((e) => e.textContent);
     expect(employers).toEqual([
       "hired byThe Constabularyconstable · 1 of 5 seats filledkeeping the peace as a constableunpaid",
-      "hired byPantera's Box Studiosshow moderator · 0 of 3 seats filledpaid by the hour",
+      "hired byThe testbed newsroomcrier · 0 of 3 seats filledpaid by the hour",
     ]);
     // No label authored → no line under that employer.
     expect(screen.getAllByTestId("hiring-employer-line")).toHaveLength(1);

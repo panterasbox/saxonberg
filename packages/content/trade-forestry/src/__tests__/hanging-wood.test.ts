@@ -213,7 +213,7 @@ describe('the Hanging Wood', () => {
     const wood = pack.requires.title.find((t) => t.extent === '/world/terminus/hills/rejection/hanging-wood')!;
     expect(wood).toBeDefined();
     expect(wood.landUse).toBe('agricultural');
-    expect(wood.holder.group).toBe('rejection');
+    expect(wood.holder.group).toBe('/world/terminus/groups/rejection');
   });
 
   it('⭐ the venue ships no code', () => {

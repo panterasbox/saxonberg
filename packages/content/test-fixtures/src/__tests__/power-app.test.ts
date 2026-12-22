@@ -21,9 +21,10 @@ const read = (rel: string): Record<string, unknown> =>
 describe('⭐ Terminus Power in the store', () => {
   it('⭐ the listing is free (price 0), published by Terminus Power, keyed terminus-power', () => {
     const store = makeStuff(() => new AppStore()) as AppStore;
-    const listing = store.parse(read('apps/terminus-power.yaml'), '/apps/terminus-power');
+    const listing = store.parse(read('apps/terminus-power.yaml'), '/world/terminus/apps/terminus-power');
     expect(listing).toEqual({
       key: 'terminus-power',
+      listing: '/world/terminus/apps/terminus-power',
       path: '/world/terminus/idea/app/power',
       price: 0,
       license: 'free',

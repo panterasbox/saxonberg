@@ -37,7 +37,7 @@ import { useStore } from "../store/index";
 import { arrivalWatching, watchSuffix } from "../services/arrival";
 import { PlayerDock } from "./embed/PlayerDock";
 import { signOut } from "../services/auth";
-import { mediaUrl } from "../config";
+import { Illustration } from "./doc/Illustration";
 import { tokens } from "./ui/tokens";
 import { SectionLabel as FrontSectionLabel } from "./front/Bands";
 import { UnbuiltGround } from "./ui/UnbuiltGround";
@@ -214,6 +214,27 @@ const Plate = styled.div`
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+`;
+
+/**
+ * The plate's figure fills the 4:5 mount: the picture takes what the line
+ * beneath it leaves, shown whole (contain), so the mount never clips the line.
+ */
+const PlateFigure = styled(Illustration)`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  img {
+    flex: 1 1 0;
+    min-height: 0;
+    border-radius: 0;
+  }
+  figcaption {
+    flex: none;
+    margin: 0;
+    padding: 3px ${tokens.space.sm};
   }
 `;
 
@@ -979,7 +1000,9 @@ export function CharGenStage({
           <PlateColumn>
             <Plate data-testid="chargen-detail-image">
               {plateOption?.image ? (
-                <img src={mediaUrl(plateOption.image)} alt={plateOption.label} />
+                // ⭐ The species plate with its line beneath (images D13);
+                // no click — the picker has no command line (G7).
+                <PlateFigure imageKey={plateOption.image} alt={plateOption.label} />
               ) : (
                 <PlateEmpty>
                   portrait · author-supplied

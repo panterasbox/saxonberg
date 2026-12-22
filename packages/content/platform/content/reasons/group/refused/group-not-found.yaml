@@ -1,0 +1,6 @@
+# A group named by a path or a part of one that names none of yours (paths
+# D5; worded by the build, G10).
+topic: shell.error
+facts:
+  word: text
+says: "No group of yours is called {{ word }}."

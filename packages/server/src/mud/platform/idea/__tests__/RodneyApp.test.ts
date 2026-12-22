@@ -134,7 +134,7 @@ beforeEach(() => {
   vi.spyOn(AppApi, 'setting').mockReturnValue('');
   vi.spyOn(BankingApi, 'accountIdsOf').mockResolvedValue([]);
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => mintApp(path)) as never);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'lounge' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/lounge' });
   vi.spyOn(EventApi, 'emit').mockImplementation(() => {});
   vi.spyOn(StreamApi, 'fileBroadcastLog').mockResolvedValue();
   vi.spyOn(StreamApi, 'programs').mockReturnValue({ ensure: async () => null, peek: () => null } as never);

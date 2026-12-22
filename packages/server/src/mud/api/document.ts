@@ -39,6 +39,7 @@ import { Mixins } from '../lib/mixin';
 import type { Registrar } from '../lib/document/Registrar';
 import type { DocumentDiff, DocumentPages, EditionRequest } from '../lib/document/Edition';
 import type { Berthed } from '../platform/idea/BerthExit';
+import type { ReadersChange } from './access';
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { SecurityApi } from './security';
 import type { ServesDocuments } from '../lib/document/DocumentCatalogue';
@@ -147,6 +148,15 @@ const ACCESS_TOKEN_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
 );
 
 /**
+ * ⚠⚠ **The illustration transport's gate** — the illustration logic and
+ * nothing else (images plan, P23). What hangs on a subject is what this
+ * door filed; whoever can file one can hang any picture on anything.
+ */
+const ILLUSTRATION_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
+  "/platform/idea/api/IllustrationLogic#IllustrationLogic",
+);
+
+/**
  * ⚠⚠ **The berth transport — the ship herself, writing her own line, and
  * nothing else**. A landing's roll of the ships lying
  * at it is the landing's, but each line on it is one ship's word about
@@ -178,6 +188,38 @@ const SUBJECT_WRITE_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/Su
 
 /** The legislature alone enacts a bill (floor S12, D8). */
 const ENACTMENT_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic');
+
+/**
+ * ⭐⭐ **Who keeps each kept kind** (paths D3) — closed: each `filed: kept`
+ * kind names the ONE engine module that files and reads it. The engine's
+ * keepers of record kinds (code that ships with its logic), never things
+ * the world creates: a second court, guild or board adds no entry.
+ */
+const KEPT_KEEPERS: Readonly<Record<string, string>> = {
+  bill: '/platform/idea/api/FloorLogic#FloorLogic',
+  election: '/platform/idea/api/FloorLogic#FloorLogic',
+  delegation: '/platform/idea/api/FloorLogic#FloorLogic',
+  hire: '/platform/idea/api/EmploymentLogic#EmploymentLogic',
+  case: '/platform/idea/api/CourtLogic#CourtLogic',
+  vote: '/platform/idea/api/VoteLogic#VoteLogic',
+  group: '/platform/idea/api/GroupLogic#GroupLogic',
+  gig: '/platform/idea/api/ContractLogic#ContractLogic',
+  'local-law': '/platform/idea/api/AppLogic#AppLogic',
+};
+
+/**
+ * The kept doors' gate: the caller is the keeper of the kind it names
+ * (every kept static takes the kind first). Checked at the Api face, where
+ * the calling module is known — inside the logic every caller is this Api.
+ */
+const KEPT_CALLERS = SecurityPolicies.AnyOf(
+  ...Object.entries(KEPT_KEEPERS).map(([kind, keeper]) =>
+    SecurityPolicies.AllOf(
+      SecurityPolicies.FromModule(keeper),
+      SecurityPolicies.Custom((_caller, _target, _method, args) => args?.[0] === kind, `KeptKind(${kind})`),
+    ),
+  ),
+);
 
 /**
  * A screen reading what it shows — the display itself, for itself
@@ -332,6 +374,15 @@ export class DocumentApi {
   }
 
   /**
+   * Every document of `kind` a pack SHIPPED — never one a person saved or
+   * the engine filed. For a kind that is pack content only (a pen): a
+   * document of it saved under somebody's home is not one.
+   */
+  static shippedOfKind(kind: string): Promise<StoredDocument[]> {
+    return logic().shippedOfKind(kind);
+  }
+
+  /**
    * ⭐ Documents of `kind` found by one key of their **catalogue card** —
    * the keys a kind declares, derived from each document's own data
    * (the kind's declaration — `DocumentKind.cardOf`). `q.eq` for equality, `q.min`/`q.max` for an
@@ -409,23 +460,71 @@ export class DocumentApi {
   }
 
   /**
-   * ⚠⚠ **A body's books** (bodies plan B8, D132) — file (or file again)
-   * record `n` of a `filed: body` kind (`bill`, `election`) in the body at
-   * `bodyPath`. The path is DERIVED, never passed: `<body>/<kind>s/<n>`, or
-   * `<body>/<kind>s/<house>/<n>` for a record kept by house, the house a key
-   * of the body's own declaration. The body must have its `body` document;
-   * the owner stamped is that document's. The kind's `ledger` refuses any
-   * change but growth. A member files, the body keeps it; the plain `save`
-   * refuses the kind (`document-filed`). Gated to the floor's logic.
+   * ⚠⚠ **File a kept record** (paths S3, D3) — a record its keeper keeps
+   * under its owner's path: a body's bill or election, an organization's
+   * hire. The kind must be declared `filed: kept`, and ONLY that kind's
+   * keeper module may call ({@link KEPT_KEEPERS}). The path is DERIVED,
+   * never passed: `<parent>/<folder>[/<house>]/<n>` for a numbered record
+   * (`folder` defaults to `<kind>s`, `house` a sub-folder), or
+   * `<parent>/<leaf>` for a named one. `n: 'next'` takes the next number
+   * under the folder from the one sequencer — inside the folder's turn, so
+   * two filings in one moment never share a number; a number files the
+   * record again there. A numbered record carries its number as `n`. The
+   * owner stamped is the title holder of `parentPath`; the kind's `ledger`
+   * refuses any change but growth; the plain `save` refuses the kind.
+   * Answers the path and the number (null for a named record).
    */
-  @CallSecurity(ENACTMENT_CALLERS)
-  static fileInBody(
-    bodyPath: string,
+  @CallSecurity(KEPT_CALLERS)
+  static fileKept(
     kind: string,
+    parentPath: string,
     data: Record<string, unknown>,
-    where: { n: number; house?: string },
-  ): Promise<string> {
-    return logic().fileInBody(bodyPath, kind, data, where);
+    where: {
+      folder?: string;
+      n?: 'next' | number;
+      leaf?: string;
+      house?: string;
+      /** The record's readers, set in the filing's turn before it is written — never a second step. */
+      readers?: ReadersChange;
+    },
+  ): Promise<{ path: string; n: number | null }> {
+    return logic().fileKept(kind, parentPath, data, where);
+  }
+
+  /**
+   * ⚠ **Read a kept record as its keeper** (paths S3) — the record of
+   * `kind` at `path`, whoever is reading; null when there is none or the
+   * path holds another kind. Not `read`: `read` asks the viewer's readers,
+   * this asks nothing and admits only the kind's keeper, who projects what
+   * the viewer may see.
+   */
+  @CallSecurity(KEPT_CALLERS)
+  static readKept(kind: string, path: string): Promise<StoredDocument | null> {
+    return logic().readKept(kind, path);
+  }
+
+  /**
+   * ⚠⚠ **Delete a kept record as its keeper** (paths S3) — the record of
+   * `kind` at `path`; false when there is none or the path holds another
+   * kind. The plain {@link delete} refuses a kept kind (`document-kept`), so
+   * a hire, a bill or a group goes only when its keeper strikes it — never
+   * because somebody holds the pen at the path.
+   */
+  @CallSecurity(KEPT_CALLERS)
+  static deleteKept(kind: string, path: string): Promise<boolean> {
+    return logic().deleteKept(kind, path);
+  }
+
+  /** ⚠ **Every kept record of `kind` under `parentPath`**, as its keeper reads them (see {@link readKept}). */
+  @CallSecurity(KEPT_CALLERS)
+  static listKept(kind: string, parentPath: string): Promise<StoredDocument[]> {
+    return logic().listKept(kind, parentPath);
+  }
+
+  /** ⚠ **The kept records of `kind` found by one card key** (`findByKey`'s query), as their keeper reads them. */
+  @CallSecurity(KEPT_CALLERS)
+  static findKept(kind: string, key: string, q: DocumentKeyQuery): Promise<StoredDocument[]> {
+    return logic().findKept(kind, key, q);
   }
 
   /**
@@ -700,6 +799,17 @@ export class DocumentApi {
   }
 
   /**
+   * ⚠⚠ File an image at `/platform/illustrations/<id>` (images plan D1,
+   * D6) — find-or-create, gated to `IllustrationLogic`, the path pinned to
+   * a slug under the branch, the kind pinned to `illustration`, through the
+   * one write funnel (its shape, its meaning, its growing `hangings`).
+   */
+  @CallSecurity(ILLUSTRATION_TRANSPORT_CALLERS)
+  static fileIllustration(id: string, data: Record<string, unknown>): Promise<void> {
+    return logic().fileIllustration(id, data);
+  }
+
+  /**
    * ⚠⚠ File an access token's record at `/platform/access-tokens/<hash>`
    * (the MCP build, D1) — an ownership bypass, narrow by construction: gated
    * to `AccessTokenLogic`, the path pinned to a sha256 hex, the kind pinned,
@@ -768,7 +878,9 @@ export class DocumentApi {
   /**
    * Delete the document at `path`. The same mutation gate as `save`
    * (self-home, else the ownership stack); no provenance row — a
-   * deletion is not authorship. Returns whether a row existed.
+   * deletion is not authorship. Refuses a kept kind (`document-kept`) —
+   * that goes by its keeper's {@link deleteKept}. Returns whether a row
+   * existed.
    */
   static delete(path: string): Promise<boolean> {
     return logic().delete(path);

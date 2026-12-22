@@ -212,7 +212,7 @@ beforeEach(() => {
     findById: vi.fn(),
     delete: vi.fn(),
   }) as unknown as PersistenceManager);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'test' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/test' });
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
     if (path === BLOCK || path === LUMP) return block(1, path);
     if (path === PACK) return dust(1);

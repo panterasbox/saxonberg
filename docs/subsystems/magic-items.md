@@ -38,16 +38,10 @@ nobody can assess. *(Graduated from the discovery slate, 2026-09.)*
 ---
 
 
-> ⚠ **`descriptor_banks` should be a document kind, by its own class
-> comment** (collection audit, 2026-09-03): *"the `NameBank` shape
-> **verbatim**, and for the same reasons … bulk authored **content**, not
-> code."* ⭐ `name-bank` **is** a `DOCUMENT_KIND`; `descriptor-bank` is
-> not — and `PackLogic` parses `content/descriptor-banks/*.yaml` right
-> beside the kinds that land in `documents`, then routes these into a
-> collection. Same shape, same installer, same stated reasons, different
-> store. Adding the kind is a **platform act** (the vocabulary is closed
-> on purpose). See [document-store.md § When a collection should be a
-> document instead](./document-store.md).
+> ✅ **A descriptor bank is a document** (paths W1, 2026-12-17) — the
+> `descriptor-bank` kind, *"the `NameBank` shape verbatim"* as its class
+> always said. See § Descriptor banks below and [document-store.md § When a
+> collection should be a document instead](./document-store.md).
 
 ## The effect context — one parameter was doing four jobs
 
@@ -909,6 +903,22 @@ never invalidated; only its applicability fades.
 
 ### Descriptor banks — two decorative axes, never material
 
+⭐ **Where a bank lives** (paths W1). A bank is a `descriptor-bank`
+document: a pack ships `content/descriptor-banks/<class>.yaml` and it
+installs at the pack's root — arcana's six at
+`/system/arcana/descriptor-banks/{amulet,potion,ring,scroll,spellbook,wand}`,
+browsable and editable in the CMS like a name bank. An identifiable item
+cites its bank **by path** (`descriptorClass:
+/system/arcana/descriptor-banks/wand` — on the wand KIND row, every other
+item on its own row), and the cite (`Identifiable.setDescriptorClass`, the
+row's and the restore's door) reads it through `DescriptorBankCatalogue`
+(`MagicApi.descriptorBanks()`), so the render — sync, inside
+`getPresentation` and the merge ripple — finds it resident. The bank's
+**key is its path's leaf**: the noun (*a runed long wand*) and the seed
+every draw hashes, so the look is what it was when the banks were rows. An
+edit's go-live re-reads a resident bank and drops the memoized draws. A
+path no bank backs fails at the cite.
+
 Each bank is the **product of two orthogonal axes**: ten words on each
 gives a hundred distinguishable descriptors from twenty authored words,
 and every word stays meaningful. A class with N item types needs
@@ -1336,7 +1346,9 @@ the **arcane library**: `packages/content/arcane-library/src/thing/{GlowlightMot
 
 **Identification** — `lib/identification/Appearance.ts` ·
 `DescriptorBank.ts` · `Identifiable.ts` · `lib/description/Labelled.ts` ·
-`Marked.ts` · `packages/content/arcana/content/descriptor-banks/` ·
+`Marked.ts` · `platform/idea/catalogue/DescriptorBankCatalogue.ts` ·
+`content/kinds/craft/descriptor-bank.yaml` (platform) ·
+`packages/content/arcana/content/descriptor-banks/` ·
 `lib/bulk/Bulkable.ts` (`getContentsDescriptionFor` — the reach past the
 glass, shared by `look` and the identify effect)
 

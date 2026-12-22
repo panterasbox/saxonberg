@@ -28,7 +28,7 @@ import { installV1QuantityMarshallers } from "../../../../lib/persistence/__test
 import { installCorpseMintStub } from '../../../../lib/mortality/__tests__/corpse-mint-test-helpers';
 import { Idea } from "../../../../lib/stuff/Idea";
 import { Character } from "../../../../lib/character/Character";
-import Species from "../../species/Species";
+import Species from "../../../../lib/species/Species";
 import BodyPlan from "../../species/BodyPlan";
 import Weapon from "../../../thing/equipment/Weapon";
 import Garment from "../../../thing/equipment/Garment";
@@ -67,6 +67,8 @@ import { Postures } from "../../../../lib/slot/Postured";
 import type { Combatant } from '../../../../lib/combat/Combatant';
 import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__/materials';
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
+import Person from '../../species/Person';
+import Fauna from '../../../../lib/species/Fauna';
 
 class TestRoom extends ContainerMixin(Idea) {}
 class TestFighter extends Character {}
@@ -176,9 +178,8 @@ function makeFighter(room: TestRoom, opts: FighterOpts = {}): TestFighter {
   ]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-fighter-${id}`);
 
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => ((opts.sentient ?? true) ? new Person() : new Fauna()));
   species.setBodyPlan(plan);
-  species.setSentient(opts.sentient ?? true);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/fighter-${id}`);
 
   const f = makeStuff(() => new (opts.ctor ?? TestFighter)());
@@ -1892,12 +1893,10 @@ describe("CombatLogic — formations: mid-fight adopt + determinism", () => {
 });
 
 describe("CombatLogic — coup governance (right / call / facts)", () => {
-  /** A sentient foe — the two-stage death (down → coup) only applies to
-   * sentient victims under lethal terms. */
+  /** A person foe — the two-stage death (down → coup) only applies to
+   * persons under lethal terms. (`makeFighter`'s kind is a person's.) */
   function sentientFoe(room: TestRoom): TestFighter {
-    const foe = knifeFighter(room, false);
-    foe.getSpecies()!.setSentient(true);
-    return foe;
+    return knifeFighter(room, false);
   }
 
   /** Down `foe` with `striker`'s exploited opening (deterministic). */
@@ -2125,7 +2124,7 @@ describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
     const run = (): string[][] => {
       const room = makeStuff(() => new TestRoom());
       const biter = makeFighter(room);
-      biter.getSpecies()!.setNaturalAttacks([
+      (biter.getSpecies() as Fauna).setNaturalAttacks([
         { key: "bite", channel: "point" },
         { key: "tail", channel: "blunt" },
       ]);
@@ -2185,7 +2184,7 @@ describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
     };
 
     const viaSpecies = run((f) =>
-      f.getSpecies()!.setNaturalAttacks([{ key: "fist", channel: "blunt" }]),
+      (f.getSpecies() as Fauna).setNaturalAttacks([{ key: "fist", channel: "blunt" }]),
     );
     const viaLegacy = run((f) => {
       f.naturalAttackChannel = "blunt";
@@ -2228,8 +2227,8 @@ describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
   it("species-afforded gambits: a tailed species sweeps bodily, unarmed", () => {
     const room = makeStuff(() => new TestRoom());
     const tailed = makeFighter(room);
-    tailed.getSpecies()!.setNaturalAttacks([{ key: "tail", channel: "blunt" }]);
-    tailed.getSpecies()!.setAffordedGambits(["sweep"]);
+    (tailed.getSpecies() as Fauna).setNaturalAttacks([{ key: "tail", channel: "blunt" }]);
+    (tailed.getSpecies() as Fauna).setAffordedGambits(["sweep"]);
     const foe = makeFighter(room, { weaponForm: "bladed" });
     open(tailed, foe, nonLethal);
     // The species affordance short-circuits the equipment gate; the
@@ -2250,7 +2249,7 @@ describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
   it("`needsInstrument` still stands: species affordance without a natural attack rejects", () => {
     const room = makeStuff(() => new TestRoom());
     const limbless = makeFighter(room);
-    limbless.getSpecies()!.setAffordedGambits(["sweep"]);
+    (limbless.getSpecies() as Fauna).setAffordedGambits(["sweep"]);
     const foe = makeFighter(room, { weaponForm: "bladed" });
     open(limbless, foe, nonLethal);
     const elig = (limbless as unknown as Stuff & Combatant).gambitEligibility("sweep");
@@ -2261,7 +2260,7 @@ describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
   it("a bogus affordedGambits key is inert", () => {
     const room = makeStuff(() => new TestRoom());
     const beast = makeFighter(room, { natural: "blunt" });
-    beast.getSpecies()!.setAffordedGambits(["flying-dropkick"]);
+    (beast.getSpecies() as Fauna).setAffordedGambits(["flying-dropkick"]);
     const foe = makeFighter(room, { weaponForm: "bladed" });
     open(beast, foe, nonLethal);
     const elig = (beast as unknown as Stuff & Combatant).gambitEligibility("sweep");
@@ -2302,12 +2301,12 @@ describe("CombatLogic — fisticuffs (the bar-fight build)", () => {
 
   const fistScaled = (kg: number) => (f: TestFighter) => {
     f.getSpecies()!.getBodyPlan()!.setBaseMass(kg);
-    f.getSpecies()!
+    (f.getSpecies() as Fauna)
       .setNaturalAttacks([{ key: "fist", channel: "blunt", massScaled: true }]);
   };
   const fistPlain = (kg: number) => (f: TestFighter) => {
     f.getSpecies()!.getBodyPlan()!.setBaseMass(kg);
-    f.getSpecies()!.setNaturalAttacks([{ key: "fist", channel: "blunt" }]);
+    (f.getSpecies() as Fauna).setNaturalAttacks([{ key: "fist", channel: "blunt" }]);
   };
 
   it("a massScaled fist scales inflict energy with body mass", () => {
@@ -2339,7 +2338,7 @@ describe("CombatLogic — fisticuffs (the bar-fight build)", () => {
     // reads. A shipped beast is therefore byte-identical to before.
     const plain = (kg: number) => (f: TestFighter) => {
       f.getSpecies()!.getBodyPlan()!.setBaseMass(kg);
-      f.getSpecies()!.setNaturalAttacks([{ key: "paw", channel: "blunt" }]);
+      (f.getSpecies() as Fauna).setNaturalAttacks([{ key: "paw", channel: "blunt" }]);
     };
     expect(firstStrikeEnergy(plain(40))).toBe(firstStrikeEnergy(plain(100)));
     // And the legacy channel fallback is likewise mass-invariant.
@@ -2360,7 +2359,7 @@ describe("CombatLogic — fisticuffs (the bar-fight build)", () => {
     subs.length = 0;
     const room = makeStuff(() => new TestRoom());
     const brawler = makeFighter(room);
-    brawler.getSpecies()!
+    (brawler.getSpecies() as Fauna)
       .setNaturalAttacks([{ key: "fist", channel: "blunt" }]);
     const target = bag(room);
     const session = open(brawler, target, nonLethal);
@@ -2452,7 +2451,7 @@ describe("CombatLogic — fisticuffs (the bar-fight build)", () => {
     const b = makeFighter(room);
     for (const f of [a, b]) {
       f.getSpecies()!.getBodyPlan()!.setBaseMass(70);
-      f.getSpecies()!
+      (f.getSpecies() as Fauna)
         .setNaturalAttacks([{ key: "fist", channel: "blunt", massScaled: true }]);
     }
     const session = open(a, b, nonLethal);

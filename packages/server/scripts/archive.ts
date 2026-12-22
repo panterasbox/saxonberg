@@ -187,7 +187,7 @@ async function clusterCollections(client: MongoClient): Promise<number> {
 
 /** Who holds the Archivist's seat now, read raw: the player id and the stored name. */
 async function archivistOf(db: Db): Promise<{ archivist: string | null; archivistName: string | null }> {
-  const seat = (await db.collection('office_holders').findOne({ officeKey: 'archivist' })) as { holderId?: string } | null;
+  const seat = (await db.collection('office_holders').findOne({ path: '/compact/offices/archivist' })) as { holderId?: string } | null;
   const id = seat?.holderId ?? null;
   if (!id) return { archivist: null, archivistName: null };
   const snaps = await db.collection('holder_snapshots').find({ scope: `/platform/agent/Avatar/${id}` }).toArray();
@@ -456,7 +456,9 @@ async function copyNow(db: Db, store: ArchiveStore, recipient: string): Promise<
   const at = Date.now();
   const collections = await ArchiveStore.readAll(db);
   const sealed = await RecordCopy.seal(collections, recipient, at);
-  const landing = await store.land(sealed.bytes, at);
+  // A person made this copy, not the night: kept under its own count, so it
+  // never pushes a nightly copy off the box (#255).
+  const landing = await store.land(sealed.bytes, at, { byHand: true });
   const count = Object.keys(collections).length;
   await record(db, {
     at,

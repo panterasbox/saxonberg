@@ -1,4 +1,5 @@
-# The wiki's own sentence for why this person may not write here.
+# The wiki's own sentence for why this person may not write here (a whole
+# sentence, its full stop included — paths W10).
 facts:
   why: text
-says: "{{ why | cap }}."
+says: "{{ why | cap }}"

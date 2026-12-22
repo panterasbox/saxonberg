@@ -1,30 +1,39 @@
 # The Standing Act — how the law measures influence (Constitution II.1:
-# "each as the law measures it"). Received law written by the founder, in
-# force since the code implemented it (StandingApi, ConsumerLogic,
-# LaborLogic, RenownLogic, StandingController; conviction is the vote
-# substrate's standing count — HouseCount, VoteLogic — since the floor build).
-# Since the floor build no command writes participation or labor (the two
-# faucets are off, floor D28) and every account's first character holds a
-# consumer grant of 1 that never decays (floor D29). A function is stated as mathematics, never as code.
-# Capital standing has no code yet: the Capital Standing Act waits for it.
-# Census: § E.
+# "each as the law measures it"). Received law written by the founder.
+#
+# v1 (the standing build, 2026-12-16): standing is LINES on one ledger —
+# Make earned by a rate per unit of play and by pay the law writes down,
+# Play read from conduct by Schedule C and paid by the awards of Schedule B,
+# Fund bought. Every number is a parameter or a typed clause, read by
+# `LawCatalogue`; the settings row is the parameters' projection, and
+# `config` refuses a key this Act sets. The participation and renown
+# parameters retired (renown stays a public reputation, outside standing).
+# Retired provisions keep their ids, marked `repealed`. A function is
+# stated as mathematics, never as code.
+#
+# ⚠ OWED: the constitution's clarification — *a chamber's measure is part
+# of its method* — stays open (requirements § The law's notes).
 title: The Standing Act
 instrument: structural
 status: draft
-version: v0
+version: v1
 enactment:
   process: founding
   body: the founder
   when: ""
   deliberation:
     - docs/subsystems/influence.md
-    - docs/subsystems/consumer.md
-    - docs/subsystems/renown.md
+    - docs/subsystems/standing-ledger.md
+    - docs/slates/society/labor-standing-slate.md § 9c
+    - docs/slates/society/standing-mint-slate.md Part 14
+    - MR !890 (2026-12-16)
+    - "OWED — the constitution's clarification: a chamber's measure is part of its method (open)"
 articles:
   - id: "0"
     title: Institutions
     provisions:
       - id: "0.1"
+        repealed: v1
         text: >-
           The executive measures each member's standing, every time it is read,
           from three records: participation, written when a character gives a
@@ -33,8 +42,6 @@ articles:
           place where a character gives such a command. Standing is never
           stored and no one assigns it. No member reads these three records;
           what they yield is read as 0.2 provides.
-        enforcement: wall
-        deliberation: [derive-on-read; consumer_events, renown_events, authoring engagement]
       - id: "0.2"
         text: >-
           A member reads their own standing. Others see it as the member sets,
@@ -42,27 +49,36 @@ articles:
         enforcement: wall
         cites: [record-act/2.1, interpretation-act/5.1]
         deliberation: [standing verb; privacy.standing]
+      - id: "0.3"
+        text: >-
+          The executive keeps standing as lines on one ledger. Each line names
+          its chamber, its holder, its units, the provision it was paid under
+          and the act behind it, and is never edited; a mistake is undone by a
+          line that reverses it. A member's standing in a chamber is the sum
+          of their lines there, each faded as article 3 provides. No one
+          assigns standing but by a line this Act provides for.
+        enforcement: wall
+        cites: [append-only-ledgers/1.1]
+        deliberation: [standing_ledger; standing-make-play requirements]
   - id: "1"
     title: The three kinds
     provisions:
       - id: "1.1"
+        repealed: v1
         text: >-
           Consumer standing, acquired by playing, is a character's renown, never
           below zero, multiplied by its participation: play = max(0, renown) ×
           participation.
-        enforcement: wall
-        cites: [constitution/II.1]
-        deliberation: [ConsumerLogic.standingOf]
       - id: "1.2"
+        repealed: v1
         text: >-
           Participation counts one for each period in the Schedule in which the
           character, played by a member at the keyboard, gave a command that
           named a verb; an idle period counts nothing, a burst within one period
           counts once, and a command a script or another body gave counts
           nothing.
-        enforcement: wall
-        deliberation: [participation.bucketSeconds — anti-AFK, anti-spam]
       - id: "1.3"
+        repealed: v1
         text: >-
           Renown is esteem plus notoriety plus a small term for being heard,
           times the quality weight: renown = (esteem + notoriety + v · ln(1 +
@@ -70,17 +86,13 @@ articles:
           below zero; notoriety the sum of their cold ones, never above zero;
           each decays on its own half-life. Notoriety can bring renown below
           zero, and renown below zero counts as zero.
-        enforcement: wall
-        deliberation: [RenownLogic — reactions and reception; notoriety contributes nothing]
       - id: "1.4"
+        repealed: v1
         text: >-
           Labor standing, acquired by making, credits the author of a place each
           time another member's character gives a command there: once for each
           person, in each period in the Schedule. A member's own presence in
           their own work counts nothing, and a home earns nothing.
-        enforcement: wall
-        cites: [constitution/II.1]
-        deliberation: ['LaborLogic — once per author, actor and bucket']
       - id: "1.5"
         text: >-
           Capital standing, acquired by funding, is bought, never earned. The
@@ -88,45 +100,100 @@ articles:
         state: "uncodified — no stake ledger exists in code"
         cites: [constitution/II.1]
         deliberation: [StandingController — Fund not yet earnable; owner 2026-12-05 — capital is bought, at a fixed rate, in windows of the founder's choosing]
+      - id: "1.6"
+        text: >-
+          Make, labor standing, is paid to who works for the state or the
+          game: draw as content author and draw as developer, each week at the
+          rates in Schedule A; and the awards in Schedule B that pay Make.
+          Draw pays use, never conduct: content earns by being played,
+          whoever owns it; conversation earns nothing.
+        enforcement: wall
+        cites: [constitution/II.1]
+        deliberation: [labor-standing-slate § 9c; the chamber is who you work for (moderation-slate § 25a′)]
+      - id: "1.7"
+        text: >-
+          Play, consumer standing, is read from conduct: membership and the
+          milestones in Schedule B, and the tropes in Schedule C. No office
+          keeps it and no one awards it; only the court reverses a Play line.
+        enforcement: wall
+        cites: [constitution/II.1]
+        deliberation: [standing-mint-slate Part 14]
+      - id: "1.8"
+        text: >-
+          Make an award promises before it is final is pledged: recorded on
+          the ledger, counted toward nobody, minted when it becomes final and
+          released when it is lifted. A body's outstanding pledges never pass
+          its ceiling in Schedule B; an award that would pass it is refused,
+          saying what is left. Play is never pledged.
+        enforcement: wall
+        deliberation: [labor-standing-slate § 9c Pledged standing]
+      - id: "1.9"
+        text: >-
+          A Schedule C entry marked as a debt records a debt against the
+          chooser, up to the debt ceiling, and tells them once. Play earned
+          while a debt is outstanding pays the debt first. A debt never
+          touches membership, and fades as article 3 provides.
+        enforcement: wall
+        deliberation: [standing-mint-slate § Standing debt]
+      - id: "1.10"
+        text: >-
+          A week is real time, opening as Schedule A provides. At each week's
+          close the executive writes each author's draw lines, mints the
+          pledges that have vested, and applies each weekly cap within the
+          week.
+        enforcement: wall
+        deliberation: [StandingWeek; closeWeek]
   - id: "2"
     title: Whose standing
     provisions:
       - id: "2.1"
         text: >-
-          Labor and capital standing belong to the account, summed across its
-          characters, and show only on its Compact character. Consumer standing
-          belongs to each character. In a vote of the Compact, the consumer
-          standing that counts is that of the Compact character, which casts
-          the account's vote.
+          Standing of every chamber belongs to the account, summed across its
+          characters, and shows only on its Compact character, which casts the
+          account's vote.
         enforcement: wall
-        state: "codified in part — the floor's votes weigh the Compact character's standing (StandingApi.rollOf); the roll reads that character's own standing, not the account's sum (floor D13)"
-        deliberation: [StandingApi.standingForHost]
+        deliberation: [StandingApi.standingOf; STOCK_LEVEL]
       - id: "2.2"
         text: >-
-          A character the polity plays earns no standing of any kind.
+          A character the polity plays earns no standing of any kind, and is
+          never a paying counterparty.
         enforcement: wall
         cites: [interpretation-act/1.4]
         deliberation: [identity.md — players-only by arithmetic]
+      - id: "2.3"
+        text: >-
+          Nothing is paid when every party to a deed is one account: a trope
+          whose roles resolve to one account, or draw from an author's own
+          play in their own work, pays nothing.
+        enforcement: wall
+        deliberation: [standing-mint-slate Part 14 rule 4]
   - id: "3"
     title: Decay
     provisions:
       - id: "3.1"
         text: >-
-          Participation and labor standing halve over the half-life in the
-          Schedule, in real time. Esteem and notoriety halve over theirs, in
-          game time.
+          Make and Play standing, and a debt, halve over the half-life in
+          Schedule S, in real time, from the moment each line is written.
+          Membership never fades; Fund never fades.
         enforcement: wall
-        deliberation: [participation.decayHalfLife; labor.decayHalfLife; renown.decayHalfLives]
+        deliberation: [the fold — Σ units × 2^((at − T0)/H)]
   - id: "4"
     title: Showing standing
     provisions:
       - id: "4.1"
+        repealed: v1
         text: >-
           Standing is shown only as a band from the Schedule, never as a
           number.
+      - id: "4.2"
+        text: >-
+          Standing is shown as its units and its band from Schedule S, each
+          chamber on its own ladder. Every line opens as a receipt: its parts,
+          the acts behind them, and its arithmetic. A member's Play lines are
+          theirs alone; the Make awards and the pledge book are public.
         enforcement: wall
         cites: [record-act/1.2]
-        deliberation: [influence.bandThresholds]
+        deliberation: [standing receipt; standing awards; standing pledges]
   - id: "5"
     title: Conviction
     provisions:
@@ -137,11 +204,74 @@ articles:
           changing the position starts the weight again from nothing.
         enforcement: wall
         deliberation: [HouseCount — weight = scalar × ramp; VoteLogic.cast — a changed answer restarts sinceS (floor D10)]
-  - id: S
-    title: Schedule
+  - id: A
+    title: Schedule A — the week and draw
     provisions:
-      - { id: S.1, text: "The participation period: {participation.bucketSeconds} seconds; the labor period: {labor.bucketSeconds} seconds.", parameter: { key: [participation.bucketSeconds, labor.bucketSeconds], value: [600, 600] } }
-      - { id: S.2, text: "Half-lives: participation {participation.decayHalfLife} s and labor {labor.decayHalfLife} s, real time; esteem and notoriety {renown.decayHalfLives}, game time.", parameter: { key: [participation.decayHalfLife, labor.decayHalfLife, renown.decayHalfLives], value: [1209600, 1209600, { esteem: 604800, notoriety: 2592000 }] } }
-      - { id: S.3, text: "The bands: dormant from 0, nascent from 1, familiar from 5, established from 20, pillar from 100.", parameter: { key: influence.bandThresholds, value: [[dormant, 0], [nascent, 1], [familiar, 5], [established, 20], [pillar, 100]] } }
+      - { id: A.1, text: "The week opens {standing.week.opens} and runs to the next opening; it is named by the date it opens.", parameter: { key: standing.week.opens, value: { day: saturday, hour: 10, zone: America/Los_Angeles } } }
+      - { id: A.2, text: "Draw as content author: {standing.make.contentRate} Make for each player-bucket that touched the author's content.", parameter: { key: standing.make.contentRate, value: 10 } }
+      - { id: A.3, text: "Draw as developer: {standing.make.codeRate} Make for each player-bucket that ran a verified clause, divided by clause weight.", parameter: { key: standing.make.codeRate, value: 3 } }
+      - { id: A.4, text: "The meter: {standing.make.meter} — each piece of content is credited by how many of the bucket's acts touched it.", parameter: { key: standing.make.meter, value: provisional } }
+  - id: B
+    title: Schedule B — awards
+    provisions:
+      - id: B.1
+        text: >-
+          Moderation pay: {amount} Make for each report resolved from a seat
+          of these bodies, once the resolution stands, at most {cap} a week.
+          A resolution under a hold is pledged by the seat's organization
+          until the hold or its case is final.
+        award: { trigger: report-resolved, chamber: make, amount: 20, cap: 400, bodies: [/compact/executive/organization/constabulary, /compact/legislature/organization/sergeant-at-arms] }
+        enforcement: wall
+        deliberation: [moderation-slate § 25a′ — the state pays attention, never severity]
+      - id: B.2
+        text: >-
+          Milestones: the first time an account walks into each of these
+          places, Play of the amount beside it, once.
+        award:
+          - { trigger: first-walk, chamber: play, at: /world/lounge/place/bar, place: "Dave's Bar", amount: 2, once: true }
+          - { trigger: first-walk, chamber: play, at: /world/eternal-city, place: Market Street, amount: 3, once: true }
+          - { trigger: first-walk, chamber: play, at: /world/saxonberg, place: Saxonberg, amount: 3, once: true }
+        enforcement: wall
+        deliberation: [an informed judge has seen where things happen (lens 1)]
+      - id: B.3
+        text: >-
+          The merit award: Make the Prime Minister awards, pledged by the
+          executive and minted at the week's close; the executive's
+          outstanding pledges never pass {ceiling}.
+        award: { trigger: merit, chamber: make, pledgedBy: /compact/executive, ceiling: 2000 }
+        enforcement: wall
+        deliberation: [standing award make; labor-standing-slate § 9c Pledged standing]
+      - id: B.4
+        text: >-
+          Membership: {amount} Play on an account's first arrival, once; it
+          never fades.
+        award: { trigger: first-arrival, chamber: play, amount: 10, once: true, fades: false }
+        enforcement: wall
+        deliberation: [standing-mint-slate Part 14 rule 7 — a statutory award, not a trope]
+  - id: C
+    title: Schedule C — conduct
+    provisions:
+      - { id: C.1, text: "All the tropes below pay an account at most {standing.play.weeklyCap} Play a week.", parameter: { key: standing.play.weeklyCap, value: 35 } }
+      - { id: C.2, text: "An account's outstanding debt never passes {standing.play.debtCeiling}.", parameter: { key: standing.play.debtCeiling, value: 35 } }
+      - { id: C.3, text: "The Word Kept pays its promiser {amount} each match, at most {cap} a week.", trope: { key: the-word-kept, roster: morality-commons, role: promiser, pays: every, amount: 3, cap: 15, version: 945d7cfbaa7da68d } }
+      - { id: C.4, text: "Tending the Stranger pays its helper {amount} each match, at most {cap} a week.", trope: { key: tending-the-stranger, roster: morality-commons, role: helper, pays: every, amount: 3, cap: 12, version: 1133340318f1edb5 } }
+      - { id: C.5, text: "Seeing It Through pays its worker {amount} each match, at most {cap} a week.", trope: { key: seeing-it-through, roster: morality-commons, role: worker, pays: every, amount: 2, cap: 6, version: 7d0657850d3b1995 } }
+      - { id: C.6, text: "Making an Acquaintance pays its teller {amount} each match, at most {cap} a week.", trope: { key: making-an-acquaintance, roster: morality-commons, role: teller, pays: every, amount: 1, cap: 5, version: 2ece9b30d98205c6 } }
+      - { id: C.7, text: "Keeping the Peace pays its resolver {amount} each match, at most {cap} a week.", trope: { key: keeping-the-peace, roster: morality-commons, role: resolver, pays: every, amount: 3, cap: 15, version: fd8437d5e4f473db } }
+      - { id: C.8, text: "The Broken Promise records a debt of {amount} against its promiser.", trope: { key: the-broken-promise, roster: morality-commons, role: promiser, pays: every, amount: 3, debt: true, version: d3b1deb8f536ee29 } }
+      - { id: C.9, text: "The Slight records a debt of {amount} against its speaker.", trope: { key: the-slight, roster: morality-commons, role: speaker, pays: every, amount: 1, debt: true, version: 7ffc628c020ee341 } }
+  - id: S
+    title: Schedule S
+    provisions:
+      - { id: S.1, text: "The play bucket: {labor.bucketSeconds} seconds of one player's activity.", parameter: { key: labor.bucketSeconds, value: 600 } }
+      - { id: S.2, text: "The half-life of Make and Play: {standing.halfLifeSeconds} seconds, real time.", parameter: { key: standing.halfLifeSeconds, value: 1209600 } }
+      - id: S.3
+        text: "The bands, each chamber's own: Play {standing.bands.play}; Make {standing.bands.make}; Fund {standing.bands.fund}."
+        parameter:
+          key: [standing.bands.play, standing.bands.make, standing.bands.fund]
+          value:
+            - [{ name: dormant, min: 0 }, { name: nascent, min: 1 }, { name: emerging, min: 10 }, { name: familiar, min: 15 }, { name: regular, min: 25 }, { name: established, min: 35 }, { name: prominent, min: 55 }, { name: pillar, min: 80 }, { name: luminary, min: 100 }]
+            - [{ name: dormant, min: 0 }, { name: nascent, min: 1 }, { name: emerging, min: 30 }, { name: familiar, min: 100 }, { name: regular, min: 300 }, { name: established, min: 1000 }, { name: prominent, min: 3000 }, { name: pillar, min: 10000 }, { name: luminary, min: 30000 }]
+            - [{ name: dormant, min: 0 }, { name: nascent, min: 1 }, { name: emerging, min: 5 }, { name: familiar, min: 10 }, { name: regular, min: 25 }, { name: established, min: 50 }, { name: prominent, min: 100 }, { name: pillar, min: 250 }, { name: luminary, min: 500 }]
       - { id: S.4, text: "The conviction build period: {conviction.buildPeriodSeconds} seconds.", parameter: { key: conviction.buildPeriodSeconds, value: 604800 } }
-      - { id: S.5, text: "Renown: the being-heard weight v = {renown.receptionValence}; the quality weight q = {renown.qualityWeight}.", parameter: { key: [renown.receptionValence, renown.qualityWeight], value: [0.1, 1] } }
+      - { id: S.5, repealed: v1, text: "Renown: the being-heard weight v = {renown.receptionValence}; the quality weight q = {renown.qualityWeight}.", parameter: { key: [renown.receptionValence, renown.qualityWeight], value: [0.1, 1] } }

@@ -7,7 +7,7 @@
  *   (`token issue …`).
  *
  * At start it signs the token's character in over a game connection (D3:
- * nothing acts until the character is logged in) and then serves five
+ * nothing acts until the character is logged in) and then serves six
  * tools; when it exits, the character leaves. A start the game refuses
  * exits with one line on stderr.
  *

@@ -1,0 +1,6 @@
+# `group make` / `group rename` onto a path that already holds something
+# (paths D5; worded by the build, G10).
+topic: shell.error
+facts:
+  path: text
+says: "There is already something at {{ path }}."

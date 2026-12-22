@@ -26,6 +26,7 @@ import { CommandApi } from '../../../api/command';
 import { MixinApi } from '../../../api/mixin';
 import { ShellApi } from '../../../api/shell';
 import { StuffApi } from '../../../api/stuff';
+import { IllustrationApi } from '../../../api/illustration';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ProxyApi } from '../../../api/proxy';
 import { makeStuff } from '../../security/__tests__/test-setup';
@@ -105,7 +106,7 @@ function template(
   classPath: string,
   data: Record<string, unknown> = {},
 ): Template {
-  return { path, class: classPath, data } as unknown as Template;
+  return { path, class: classPath, data, own: { data } } as unknown as Template;
 }
 
 beforeEach(() => {
@@ -183,6 +184,60 @@ describe('⭐ the template panel — what is this thing made of (12)', () => {
   it('infers the kind from a `/`-rooted reference', async () => {
     const out = await panel({ of: '/stuff/idea/material/oak' });
     expect(out).toContain('density');
+  });
+});
+
+describe('⭐ the subject\'s own picture and what it is (species D18)', () => {
+  beforeEach(() => {
+    vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Oak as never);
+  });
+
+  it('renders the image hung on the subject\'s OWN node (images D2)', async () => {
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(
+      template('/stuff/idea/species/troll', '/platform/idea/species/Person', {}),
+    );
+    vi.spyOn(IllustrationApi, 'hungKey').mockImplementation((p) =>
+      p === '/stuff/idea/species/troll' ? 'species/trollius.png' : null,
+    );
+    const nodes = await composition.render({ kind: 'template', of: '/stuff/idea/species/troll' }, [], ctx);
+    expect(nodes[0]).toEqual({ kind: 'tag', tag: 'image', attrs: { key: 'species/trollius.png' }, children: [] });
+  });
+
+  it('⛔ never one hung on a row it `extends:` — an inherited image is not its own', async () => {
+    const inherited = {
+      path: '/stuff/idea/species/pilot',
+      class: '/platform/idea/species/Domesticate',
+      chain: ['/stuff/idea/species/lambret'],
+      data: {},
+      own: { data: {} },
+    } as unknown as Template;
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(inherited);
+    vi.spyOn(IllustrationApi, 'hungKey').mockImplementation((p) =>
+      p === '/stuff/idea/species/lambret' ? 'species/lambret.png' : null,
+    );
+    const out = await panel({ kind: 'template', of: '/stuff/idea/species/pilot' });
+    expect(out).not.toContain('"tag":"image"');
+  });
+
+  it('says what the subject is — only the lines true of it', async () => {
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(
+      template('/stuff/idea/species/lambret', '/platform/idea/species/Domesticate'),
+    );
+    const real = MixinApi.hasMixin.bind(MixinApi);
+    vi.spyOn(MixinApi, 'hasMixin').mockImplementation(((c: never, name: string) =>
+      name === 'MindMixin' || name === 'SentienceMixin' ? true : real(c, name as never)) as never);
+    const out = await panel({ kind: 'template', of: '/stuff/idea/species/lambret' });
+    expect(out).toContain('has a mind · can suffer');
+    expect(out).not.toContain('a person');
+  });
+
+  it('a thing that is none of the three says none of them', async () => {
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(
+      template('/stuff/idea/material/oak', '/stuff/idea/material/Oak', OAK_DATA),
+    );
+    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    expect(out).not.toContain('has a mind');
+    expect(out).not.toContain('"tag":"image"');
   });
 });
 

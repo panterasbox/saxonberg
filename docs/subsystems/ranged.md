@@ -247,7 +247,7 @@ honest line is **deliberate versus collateral**:
 
 - the **primary** target runs the ordinary terms handshake and is not
   gated; attacking them may be a crime, and the ledger says so;
-- every **other** sentient in the splash must already stand under
+- every **other** person in the splash must already stand under
   consented terms with the thrower, or the whole act is **refused before
   it commits** — nothing thrown, no poise spent, no session opened.
 

@@ -8,8 +8,10 @@ import { mintSession, enterWorld, runCommand, uniqueHandle, commandInput } from 
  * real client.
  *
  *   1  signed out, desktop: Make's block — the Moderators' Guild's box, its
- *      members and *membership is unpaid*, the Constabulary and Pantera's
- *      Box Studios hanging off it with *filled of total* and pay,
+ *      members and *membership is unpaid*, the Constabulary, the Saxonberg
+ *      Post and the Sergeant at Arms hanging off it with *filled of total*
+ *      and pay (the show's paid seat was deleted — standing W4, D42; a paid
+ *      seat's line is the client's `FrontBlocks` test),
  *      *Shop hands* under ALSO HIRING; no participant's name
  *   2  signed out, phone width: the block stacks (guild, employers, ALSO
  *      HIRING) with no horizontal scroll
@@ -88,7 +90,9 @@ test.describe('hiring — the walk', () => {
     await expect(desk.getByTestId('hiring-guild-meta')).toContainText(/a private guild · \d+ members? · membership is unpaid/);
     const employers = await desk.getByTestId('hiring-employer').allInnerTexts();
     expect(employers.join('\n')).toMatch(/The Constabulary[\s\S]*constable · \d+ of 5 seats filled[\s\S]*unpaid/);
-    expect(employers.join('\n')).toMatch(/Pantera's Box Studios[\s\S]*show-moderator · \d+ of 3 seats filled[\s\S]*paid by the hour/);
+    expect(employers.join('\n')).toMatch(/the Saxonberg Post[\s\S]*moderator · \d+ of 2 seats filled[\s\S]*unpaid/i);
+    expect(employers.join('\n')).toMatch(/the Sergeant at Arms[\s\S]*floor-deputy · \d+ of 3 seats filled[\s\S]*unpaid/i);
+    expect(employers.join('\n')).not.toContain("Pantera's Box Studios");
     await expect(desk.getByTestId('hiring-also')).toContainText('Shop hands · the testbed chandlery');
     // The block sits in Make's chamber, and nothing in it is a person.
     await expect(desk.getByTestId('chambers').locator('li', { hasText: 'Make' }).getByTestId('hiring')).toBeVisible();
@@ -153,7 +157,7 @@ test.describe('hiring — the walk', () => {
     await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toMatch(/\d+\s+Moderators' Guild — by the Moderators' Guild/);
     const n = /(\d+)\s+Moderators' Guild — by the Moderators' Guild/.exec(await transcript(iffy))![1]!;
     await runCommand(iffy, `job apply ${n}`);
-    await answer(iffy, "What would you like to do?", 'constable, show moderator');
+    await answer(iffy, "What would you like to do?", 'constable, the Post');
     await answer(iffy, "Have you moderated", 'a walk server, a week');
     await answer(iffy, "Why do you want to?", 'to keep the walk usable');
     await answer(iffy, "Two people are arguing", 'separate them and ask each');
@@ -161,7 +165,7 @@ test.describe('hiring — the walk', () => {
     await answer(iffy, "18 or over", 'yes');
     // ⭐ The optional handles question: an EMPTY Enter skips it (W6's fix).
     await answer(iffy, "Off-platform handles", '');
-    await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toContain("Applied to join the Moderators' Guild");
+    await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toContain("to the Moderators' Guild is filed");
 
     // ── 6: the founder decides; the roster names her ──
     const founderSession = await mintSession({ handle: 'founder', withCharacter: true, startLocation: MARKET });
@@ -180,7 +184,7 @@ test.describe('hiring — the walk', () => {
       await runCommand(founder.page, `house roster at ${GUILD}`);
       await expect
         .poll(() => transcript(founder.page), { timeout: 15_000 })
-        .toMatch(new RegExp(`${iffyHandle}\\s+since .+?\\s+wants: constable, show moderator`, 'i'));
+        .toMatch(new RegExp(`${iffyHandle}\\s+since .+?\\s+wants: constable, the Post`, 'i'));
     } finally {
       await founder.context.close();
       await iffyCtx.close();

@@ -65,7 +65,7 @@ const SANDBOX_ROOT = findPackagesRoot(HERE);
 /** A stand-in acting principal. Its identity is irrelevant — the access
  *  gates are spied — but it must be the value the context yields, so the
  *  tests can assert the gate's subject came from context. */
-const ACTOR = { stuffId: 'ctx-actor' } as unknown as Stuff;
+const ACTOR = { stuffId: 'ctx-actor', getIdentityPath: () => '/test/agent/ctx-actor' } as unknown as Stuff;
 
 function findPackagesRoot(start: string): string {
   let dir = start;
@@ -468,6 +468,24 @@ describe('CmsApi — source backend', () => {
     expect(byName.get('a.ts')?.path).toBe(`${tempLogical}/a.ts`);
   });
 
+  it('⭐ listTree reads no file to list a folder (#342) — a version comes with the read', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.ts'), 'export {}');
+    const read = vi.spyOn(SourceTreeApi, 'read');
+    const listing = await CmsApi.listTree('source', tempLogical);
+    expect(read).not.toHaveBeenCalled();
+    expect(listing.entries.find((e) => e.name === 'a.ts')?.version).toBeUndefined();
+    expect((await CmsApi.read('source', `${tempLogical}/a.ts`)).version).toMatch(/^[0-9a-f]{12}$/);
+  });
+
+  it('⭐ the YAML form is refused off the content backend, not ignored (#342)', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.ts'), 'export {}');
+    await expect(CmsApi.read('source', `${tempLogical}/a.ts`, 'yaml')).rejects.toMatchObject({ code: 'invalid' });
+    await expect(CmsApi.read('document', '/home/a/notes', 'yaml')).rejects.toMatchObject({ code: 'invalid' });
+    await expect(
+      CmsApi.write('source', `${tempLogical}/a.ts`, 'export {}', CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid' });
+  });
+
   it('read on a file returns raw body + language hint', async () => {
     await fs.writeFile(path.join(tempDir, 'a.ts'), 'export const x = 1;');
     const res = await CmsApi.read('source', `${tempLogical}/a.ts`);
@@ -797,8 +815,8 @@ describe('⭐ CmsApi — versions on the source backend', () => {
     await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
     const at = `${tempLogical}/a.txt`;
     const { version: v1 } = await CmsApi.read('source', at);
-    const listed = (await CmsApi.listTree('source', tempLogical)).entries.find((e) => e.name === 'a.txt');
-    expect(listed?.version).toBe(v1);
+    // A source listing carries no version (#342); `stat` reports the read's.
+    expect((await CmsApi.stat('source', at)).version).toBe(v1);
     const out = await CmsApi.write('source', at, 'two', v1);
     expect(out.version).not.toBe(v1);
     await expect(CmsApi.write('source', at, 'three', v1)).rejects.toMatchObject({

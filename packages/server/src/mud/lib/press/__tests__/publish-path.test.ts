@@ -42,9 +42,9 @@ class TestAuthor extends Idea {
   static _mixinName = 'TestAuthor';
 }
 
-const PRESS = '/compact/press';
-const PRESS_FEED = '/compact/press/feed';
-const EXEC = '/compact/executive';
+const PRESS = '/compact/executive/organization/press';
+const PRESS_FEED = '/compact/executive/organization/press/feed';
+const EXEC = '/compact/executive/organization/prime-minister';
 const EXEC_FEED = '/compact/executive/feed';
 const DIRECTOR = 'communications-director';
 const STAFFER = '/platform/agent/Avatar/staffer';

@@ -28,7 +28,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Difficulty } from '../advancement/ActSignature';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
-import type Species from '../../platform/idea/species/Species';
+import type Species from '../species/Species';
 import { Texture, type TextureBand } from './Texture';
 
 /** How deep into a carcass a cut needs the tools to go (D6). */

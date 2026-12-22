@@ -50,8 +50,8 @@ async function installVenue(): Promise<string> {
     root: '/studio/x',
     manifest: {
       requires: {
-        groups: [{ name: 'x', purpose: 'the venue' }],
-        title: [{ extent: '/studio/x', holder: { group: 'x' } }],
+        groups: [{ path: '/studio/x/groups/x', purpose: 'the venue' }],
+        title: [{ extent: '/studio/x', holder: { group: '/studio/x/groups/x' } }],
       },
     },
   });

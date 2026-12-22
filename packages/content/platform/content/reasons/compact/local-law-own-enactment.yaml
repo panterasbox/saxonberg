@@ -1,0 +1,9 @@
+# `treasury set <row> <value> --at <place>` where a government of its own
+# covers the place (paths W9, D13): the Compact's seat sets a place's value
+# only on the Compact's ground; elsewhere the place's own law does. Worded by
+# the build (G10) — no transcript line.
+facts:
+  place: text
+  name: text
+says: "{{ place }} has a government of its own: its {{ name }} is set by its own law."
+topic: shell.error

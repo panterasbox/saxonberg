@@ -2,7 +2,7 @@
 title: Saxonberg, the seat of government
 subject:
   kind: template
-  ref: /platform/idea/Locality/saxonberg
+  ref: /address/saxonberg
 tags:
 - place
 - saxonberg

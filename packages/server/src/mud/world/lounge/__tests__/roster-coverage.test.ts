@@ -27,7 +27,7 @@ import { Roster } from '../../../lib/employment/Roster';
 
 const BUSINESS = fileURLToPath(
   new URL(
-    '../../../../../../content/saxonberg-lounge/content/world/lounge/idea/business.yaml',
+    '../../../../../../content/panterasbox-lounge/content/world/lounge/idea/business.yaml',
     import.meta.url,
   ),
 );

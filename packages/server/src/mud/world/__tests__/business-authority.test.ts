@@ -210,7 +210,7 @@ describe('⭐ `committee` — a city department', () => {
       };
       const title = coveringTitle(ref.parcel);
       expect(title, `${ref.parcel} has no claimed title`).toBeDefined();
-      expect(title!.owner?.name, ref.parcel).toBe('terminus');
+      expect(title!.owner?.name, ref.parcel).toBe('/world/terminus/groups/terminus'); // a group is named by its path (paths W3)
     }
   });
 
@@ -265,7 +265,7 @@ describe('⭐ the corpo case, resolved', () => {
       kind: 'committee',
       parcel: '/corpo/goodkin',
     });
-    expect(goodkin.data.parentOrganization).toBe('/corpo/goodkin');
+    expect(goodkin.data.parentOrganization).toBe('/corpo/goodkin/organization');
     // ...and it does have positions, so the authority has work to do.
     expect((goodkin.data.positions as unknown[]).length).toBeGreaterThan(0);
   });

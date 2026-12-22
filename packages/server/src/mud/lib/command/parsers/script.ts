@@ -401,10 +401,10 @@ const script: Parser = {
   name: "script",
 
   parse(text: string, context: ParserContext): ParseResult | Promise<ParseResult> {
-    // Emote sigil (`;smile` / `:smile`) at line-start: hand the whole
-    // input to msh, which strips the sigil and sets `emotePrefixed`.
-    // Must short-circuit BEFORE lexing so a leading `;` isn't read as a
-    // separator.
+    // Emote sigil line (`;smile`, `:grins.`, `emote ;smile`, `emote
+    // :grins.`): hand the whole input to msh, which routes it by its sigil
+    // exactly as a typed line. Must short-circuit BEFORE lexing so a `;`
+    // isn't read as a separator.
     if (detectEmotePrefix(text)) {
       return msh.parse(text, context);
     }

@@ -1,0 +1,68 @@
+# The troll plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read. The prompt as sent is the one
+# recorded in recipes/2026-12-13/set2-prompts.json.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: troll
+key: species/trollius.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult troll
+    description: A great, broad, heavy-built figure that fills a doorway, slate-grey
+      of hide and slow in the way of something that has always been here and means
+      to stay; immovable, deliberate, with a steady, watchful gaze that reads as
+      a dull brute only to those who never look twice.
+    size: 'Huge and heavy: about 2.4 m tall, broad enough to fill a doorway, slate-grey
+      hide. The WHOLE figure fits inside the frame, the head fully visible with
+      clear space above it.'
+  marks:
+  - 'clothing: a rugged waxed-canvas chore coat; black denim jeans; brown canvas
+    high-top sneakers'
+  - 'backdrop: an ancient mossy stone aqueduct and bridge, enormous weathered blocks.
+    MUSCLE: porters carry stone on their backs up a ramp, a misty grey-green morning'
+prompt: >-
+  1930s Art Deco poster illustration: bold simplified shapes, clean geometric contours,
+  airbrushed gradients with a polished, glossy sheen, strong diagonals; Deco geometry
+  worked into the architecture where it fits — stepped setbacks, sunburst and chevron
+  reliefs, fluted forms, burnished metal. RICH, SATURATED, ABUNDANT, jewel-toned
+  color, never muted, never sepia. Full-length three-quarter portrait of ONE YOUNG
+  ADULT just come of age, standing, centered, head to toe fully visible, the same
+  framing as a set of character portraits. Never a toga, never armor, no weapons.
+  No text, lettering or logos. Full bleed: no border, no frame, no decorative edge.
+  FIGURE AND GROUND: the figure must stand out clearly from the backdrop — a crisp
+  dark contour line around the whole figure, a cool rim light along its edge, and
+  the backdrop pushed back by atmospheric perspective: softer, hazier, lower in
+  contrast, a clear value step away from the figure so nothing on the body blends
+  into the scenery.
+
+
+  CLOTHING: a rugged waxed-canvas chore coat; black denim jeans; brown canvas high-top
+  sneakers.
+
+  BACKDROP: an ancient mossy stone aqueduct and bridge, enormous weathered blocks.
+  MUSCLE: porters carry stone on their backs up a ramp, a misty grey-green morning.
+
+
+  The subject: an adult troll. A great, broad, heavy-built figure that fills a doorway,
+  slate-grey of hide and slow in the way of something that has always been here
+  and means to stay; immovable, deliberate, with a steady, watchful gaze that reads
+  as a dull brute only to those who never look twice. Huge and heavy: about 2.4
+  m tall, broad enough to fill a doorway, slate-grey hide. The WHOLE figure fits
+  inside the frame, the head fully visible with clear space above it.
+at: 1797076800000
+hangings:
+- at: 1797076800000

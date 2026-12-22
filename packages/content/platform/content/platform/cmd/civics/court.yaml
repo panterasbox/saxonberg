@@ -8,7 +8,8 @@ category: civics
 # allowlist: an account ban leaves its person at the sign-in screen, and
 # they plead or contest from there (no subcommand here carries
 # `requiresAvatar`). Out of the fiction, like `mod` and
-# `conduct`: the realm's court sits at /compact.
+# `conduct`: the realm's court is the `court` document at /compact/court,
+# its cases /compact/court/cases/<n> — numbered per court (paths W7).
 controller: /platform/idea/cmd/civics/CourtDocketController
 description: "The realm's court: the docket, one case, a plea, a contest, a verdict"
 help: |
@@ -29,6 +30,11 @@ help: |
   A case names the accused only once they contest it (contesting is
   public); before that it reads *a player*. The accused, the moderator who
   filed and the jury pool always read the name.
+
+  The realm's court is **the Compact's court** (`/compact/court`); each
+  case is kept under it at `/compact/court/cases/<n>`, and its number is
+  the court's own. Every act here takes `--in <court>` — the court's path,
+  or the last part of it — and without it names the Compact's court.
 
   `court case <#>` — one case: the act, the rule cited, the seat that
   acted, where it stands, the proposed sentence, and the lines the act
@@ -61,7 +67,8 @@ help: |
   final.
 
   **The advisory jury.** Every contested case has a poll — *uphold, lift,
-  or vary?* — that any account may vote in once (`poll vote`), its
+  or vary?* — kept under the case (`…/cases/<n>/jury`), poll 1 there, that
+  any account may vote in once (`poll vote 1 <answer> --in cases/<n>`), its
   tallies hidden until it closes. It closes at the verdict or the lapse,
   and its totals are recorded beside the verdict. It advises; it does not
   bind.
@@ -84,6 +91,16 @@ examples:
     note: Contest case 7, with your statement
   - cmd: court decide 7 vary 7d
     note: The jury pool varies case 7 to seven days
+  - cmd: court case 1 --in /compact/court
+    note: Case 1 at the court you name (default the Compact's)
+options:
+  # ⭐ The court (paths W7): one declaration at the verb, in scope after
+  # every subcommand word (`court case 1 --in /compact/court`), as
+  # `office`'s `--in` is.
+  in:
+    type: string
+    field: in
+    description: "The court — its path, or the last part of it when that names one court (default: the Compact's court)"
 subcommands:
   case:
     controller: /platform/idea/cmd/civics/CourtCaseController

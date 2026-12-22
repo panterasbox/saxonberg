@@ -72,10 +72,17 @@ describe("script parser — bare-command fast path", () => {
       ?.emotePrefixed).toBe(true);
   });
 
-  it("preserves the :emote sigil through msh (emotePrefixed)", () => {
-    const result = script.parse(":smile", ctx);
+  it("routes the :text sigil through msh as free-form `emote`", () => {
+    const result = script.parse(":smiles.", ctx);
+    expect((result as { parsed?: { verb?: string } }).parsed?.verb).toBe("emote");
     expect((result as { parsed?: { emotePrefixed?: boolean } }).parsed
-      ?.emotePrefixed).toBe(true);
+      ?.emotePrefixed).toBeUndefined();
+  });
+
+  it("`emote ;wave` is the catalog emote, never two statements", () => {
+    const result = script.parse("emote ;wave iffy", ctx) as { parsed?: { verb?: string; emotePrefixed?: boolean } };
+    expect(result.parsed?.verb).toBe("wave");
+    expect(result.parsed?.emotePrefixed).toBe(true);
   });
 
   it("leaves `|` reserved: a bare pipeline is msh's NYI error", () => {

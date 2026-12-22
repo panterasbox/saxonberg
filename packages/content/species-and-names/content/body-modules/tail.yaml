@@ -1,0 +1,14 @@
+# tail — a body module (species W2): the tail of a land animal, hung from
+# the torso — bone, the muscle that carries it, flesh and skin. Not the
+# tadpole's (which swims and goes at the change) nor the fish's. One module
+# for every people with a tail: a scaled one states its scales over it, a
+# furred one its fur, and a heavy one its own weight.
+parts:
+- key: ''
+  severable: true
+  tissues:
+  - {tissue: /stuff/idea/material/tissue/bone, weight: 0.003}
+  - {tissue: /stuff/idea/material/tissue/muscle, weight: 0.008}
+  - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.003}
+integument:
+  skin: {material: /stuff/idea/material/tissue/skin, weight: 0.001}

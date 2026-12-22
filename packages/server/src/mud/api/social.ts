@@ -57,14 +57,15 @@ export interface ProfileNameSurface {
 export interface ProfileDigest {
   renown?: string;
   /**
-   * ⚠ `make` is OPTIONAL: it is account-level, and an account that
-   * cannot be resolved yields no figure rather than the per-character
-   * one. See `StandingApi.standingForHost`.
+   * ⚠ `play` and `make` are OPTIONAL: account-level (standing plan W1),
+   * so an account that cannot be resolved — or a body that is not its
+   * Compact character — yields no figure rather than a per-character one.
+   * See `StandingApi.standingForHost`.
    */
-  influence?: { play: string; make?: string };
+  influence?: { play?: string; make?: string };
   /**
    * The name of the account's Compact character, when this body is not
-   * it: the account's Make and Fund are shown there (front-page-sources
+   * it: the account's Play, Make and Fund are shown there (front-page-sources
    * D13). Self-only, like the whole digest.
    */
   accountShownOn?: string;

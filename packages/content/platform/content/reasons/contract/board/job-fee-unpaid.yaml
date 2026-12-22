@@ -1,0 +1,7 @@
+# A posting fee the poster's account will not cover (paths D12; worded by
+# the build, G10). Nothing is posted and nothing moves.
+facts:
+  board: thing
+  fee: text
+says: "{{ board | item | cap }} takes a posting fee of {{ fee }}, and your account will not cover it."
+topic: shell.error

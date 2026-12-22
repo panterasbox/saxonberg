@@ -21,7 +21,7 @@ import { CommandDefinition } from '../CommandDefinition';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { makeWorld, type MqlWorld } from '../../../api/__tests__/fixtures/mql-world';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Thing from '../../../platform/thing/Thing';
 import { WieldableMixin } from '../../slot/Wieldable';

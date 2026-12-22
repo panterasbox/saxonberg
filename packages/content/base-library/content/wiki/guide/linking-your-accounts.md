@@ -15,10 +15,12 @@ Twitch at panterasbox.com and the realm will know your name."*
 
 ## Linking {#linking}
 
-Open **Settings** in the game. Under *Streaming* there are three buttons:
-**Link YouTube**, **Link Twitch** and **Link Kick**. Each one sends you to
-that platform to say yes, then brings you back. Every account can link,
-and you can only link your own. Linking costs nothing.
+Open **Settings** in the game. Under *Account links* there are four
+buttons: **Link YouTube**, **Link Twitch**, **Link Kick** and **Link
+GitLab**. Each one sends you to that site to say yes, then brings you
+back, and the list shows the name you're linked as on each — the site you
+sign in with too. Every account can link, and you can only link your own.
+Linking costs nothing.
 
 Once a platform is linked, your next support on that platform plays the
 full alert with your character's name. Follows never interrupt the show:
@@ -36,3 +38,13 @@ from the stream during a show, the crawl welcomes your character
 counts one more new character for the month. That happens once per
 account: a second character, or coming back another day, isn't welcomed
 or counted again.
+
+## Linking GitLab {#linking-gitlab}
+
+**Link GitLab** is for people who write the game itself. The game's packs
+and code keep a history of who wrote each line, by email address; linking
+GitLab tells the realm which of those addresses (the ones GitLab has
+verified) are yours. From then on, the weekly **draw** for what you wrote
+is paid to your account as Make standing (see
+[[guide:standing|Standing]]). A week's draw for an address nobody has
+linked is held, and shows under `standing --held` once you link it.

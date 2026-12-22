@@ -26,7 +26,7 @@ import { NamedMixin } from '../../description/Named';
 import { ContainableMixin } from '../../spatial/Containable';
 import { IdentifiableMixin } from '../../identification/Identifiable';
 import { Appearance } from '../../identification/Appearance';
-import { DescriptorBank } from '../../identification/DescriptorBank';
+import { MagicApi } from '../../../api/magic';
 import {
   BeliefStoreMixin,
   IDENTIFICATION,
@@ -57,14 +57,15 @@ let seq = 0;
  * covers ("a iridescent crimson potion") is one bank draw away at all
  * times with a hardcoded "a".
  */
+const POTION_BANK = '/system/arcana/descriptor-banks/potion';
 function installBank(): void {
-  const bank = new DescriptorBank();
-  bank.key = 'potion';
-  bank.primary = ['crimson'];
-  bank.secondary = ['iridescent'];
-  bank.primaryAxis = 'colour';
-  bank.secondaryAxis = 'clarity';
-  DescriptorBank.primeCache([bank]);
+  MagicApi.descriptorBanks().remember(
+    POTION_BANK,
+    MagicApi.descriptorBanks().parse(
+      { primary: ['crimson'], secondary: ['iridescent'], primaryAxis: 'colour', secondaryAxis: 'clarity' },
+      POTION_BANK,
+    ),
+  );
 }
 
 function makeDraught(path = `/stuff/idea/material/potion/test-${seq++}`): Material {
@@ -73,7 +74,7 @@ function makeDraught(path = `/stuff/idea/material/potion/test-${seq++}`): Materi
     m.setName('veiling draught');
     m.setKeywords(['draught']);
     m.setTags(['liquid']);
-    m.setDescriptorClass('potion');
+    void m.setDescriptorClass(POTION_BANK);
     m.setIdentifiedName('a veiling draught');
     return m;
   }, path) as unknown as Material;
@@ -112,13 +113,11 @@ describe('getContentsDescriptionFor — the identifiable path', () => {
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 100000);
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
     installBank();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
     Appearance.clearMemo();
-    DescriptorBank.clearCache();
   });
 
   it('reaches PAST the glass to the material', () => {
@@ -200,11 +199,9 @@ describe('getContentsDescriptionFor — the shipped path, unchanged', () => {
     StuffApi.clearAll();
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => 100000);
-    DescriptorBank.clearCache();
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
-    DescriptorBank.clearCache();
   });
 
   it('a non-identifiable material reads its appearance, viewer-blind', () => {

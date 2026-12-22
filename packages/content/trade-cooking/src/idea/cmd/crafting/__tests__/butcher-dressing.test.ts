@@ -31,7 +31,9 @@ import {
 } from 'vitest';
 import ButcherController from '../ButcherController';
 import type { ButcherModel } from '../ButcherController';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import Fauna from '@saxonberg/server/mud/lib/species/Fauna';
+import Person from '@saxonberg/server/mud/platform/idea/species/Person';
 import Corpse from '@saxonberg/server/mud/platform/thing/Corpse';
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import Material from '@saxonberg/server/mud/lib/material/Material';
@@ -142,8 +144,7 @@ function species(
   lines: { cut: string; units?: number; fraction?: number; conditioned?: boolean }[],
   sentient = false,
 ): Species {
-  const s = makeStuffAtPath(() => new Species(), path) as Species;
-  s.setSentient(sentient);
+  const s = makeStuffAtPath(() => (sentient ? new Person() : new Fauna()), path) as Species;
   if (lines.length > 0) {
     setFlatCarcass(s, lines.map((l) => ({ cut: l.cut, share: l.fraction ?? 0.01, unconditioned: l.conditioned === false })));
   }

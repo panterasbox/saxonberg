@@ -1,0 +1,29 @@
+# The lounge and Dave's Bar's pen for their places (image-provenance-slate
+# §§ 8, 13): the Deco engraving register of the 2026-12-11 alpha set, its
+# words as media.md § Generation records them. ⚠ The statement is a DRAFT
+# for the owner (images plan G6).
+name: Art Deco (engraving)
+grade: school of
+author: Art Deco
+style: >-
+  Art Deco engraving over Greco-Roman civic, whimsical and gently surreal:
+  fine engraved line and cross-hatching, boldly hand-colored; Deco geometry
+  everywhere — sunbursts, chevrons, stepped forms, fluted columns, brass and
+  bronze; neoclassical civic grandeur, played straight. The palette:
+  ultramarine and lapis, brass and gold, verdigris and malachite, terracotta
+  and ochre, a little crimson, ivory — luminous and jewel-toned, never sepia.
+framing: A place with no people and no legible lettering.
+rules:
+  - Deco in general, never a recreation of any one game's look.
+  - Safe for work.
+model: gpt-image-2.6-sunburst
+sizes: { wide: 1536x1024, tall: 1024x1536, square: 1024x1024 }
+quality: high
+statement: >-
+  The lounge and Dave's Bar are dressed to match the Civic interface — Art
+  Deco over Greco-Roman civic, with ample saturated color — and their rooms
+  are engraved.
+draws: "the lounge and Dave's Bar: places"
+defaultFor:
+  - { under: /world/lounge, kind: location }
+  - { under: /world/lounge, kind: thing }

@@ -5,7 +5,7 @@
  *
  * | field | says |
  * |---|---|
- * | `vote` | the vote's number — on every row |
+ * | `vote` | the vote's PATH (paths D8: a vote is the `vote` document under what asked it) — on every row; no path leads from the vote to a ballot |
  * | `voter` | the account, as moderation writes it (`account:<userId>`) — on a **public** vote's ballot, and on an open **secret, final** vote's roll row |
  * | `slip` | a **secret, changeable** vote's key for the ballot: a keyed digest of the vote and the account while it is open (`PersistApi.keyedDigest`), a random value once it has closed |
  * | `answer` | the answer's number (1 is the first) — absent on a roll row and an urn row |
@@ -64,7 +64,7 @@ export default class Ballot extends Document {
     wipedWithAccounts: { persistent: true },
   };
 
-  vote = 0;
+  vote = '';
   voter: string | null = null;
   slip: string | null = null;
   answer: number | null = null;

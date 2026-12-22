@@ -88,7 +88,7 @@ to the hot-reloadable `CmsLogic` singleton at `/platform/idea/api/cms` (reached
 synchronously via `StuffApi.singletonSync`):
 
 ```
-listTree(backend, path)                     → CmsTreeListing  // immediate children, each leaf's version
+listTree(backend, path)                     → CmsTreeListing  // immediate children; a row's or a document's version (not a source file's, #342)
 read(backend, path, form?)                  → CmsReadResult   // a leaf's body + language + version
 stat(backend, path)                         → CmsStatResult   // existence/kind probe + version
 write(backend, path, body, version, form?)  → CmsWriteResult  // compare, gate, go-live; the new version
@@ -211,6 +211,7 @@ is no author tier (content-packs wave 3; [access.md](./access.md)):
 |---|---|
 | Source read / list / stat | **open** — any signed-in avatar (reading code is not authoring it; the backend is sandboxed to the mud root) |
 | Document read / list | ⭐ **`AccessApi.mayRead(path)`** — the document store's one read rule, the same `cat` and `ls` meet (privacy-holes; [document-store.md § The read gate](./document-store.md)). A null actor reads nothing. The listing is `DocumentApi.list` (already the reader's) plus every folder from `foldersUnder` — folder names are never private. ⚠ `mayRead` knows no kinds, so a catalogued document inside a private branch reads by `cat` and is refused here |
+| Wiki pages (document tree) | ⭐ `/wiki` and below are the wiki's own store, shown by path through `WikiApi.listingAt` / `sourceAt` (paths D14): namespaces, then pages, a page's markdown source redacted to the reader's ceiling. **Read-only** (G8): a write is refused naming `wiki edit` ([wiki.md § The CMS](./wiki.md)) |
 | Template read / stat | **`canRead(actor, path)`** (module-private; the template backend only) — the actor's own `/home/<key>` subtree, **or** `AccessApi.canAtPath(actor, 'read', path)` (title over the covering extent — a held parcel, or the seat-held platform for the executive's head and staff), **or** a path whose covering zone's `protection` field is `anyone` (the wiki floor) |
 | Template list | the listing is **pruned** to the entries `canRead` admits — a child the actor cannot read is not shown, so a non-holder's tree is `/wiki` and their home, the founder's is `/obj`, `/cmd`, … |
 | Source write | `AccessApi.sourceWriteRefusal(actor, path)` — a code file (`.ts`, `.js`, …): `isWizard` **and** `can('write', resolveSourceFolderZone(path))`; anything else (a pack's content YAML): title only |
@@ -234,8 +235,11 @@ validator, so anyone may open the card.
 
 ## Versions
 
-Every read returns a **version** (`read`, `stat`, and each leaf of
-`listTree`), and every write names the version it read (the MCP build, D8).
+Every read returns a **version** (`read`, `stat`, and each row or document
+leaf of `listTree`), and every write names the version it read (the MCP build,
+D8). ⭐ A **source** listing carries no version (#342): a version is the bytes'
+fingerprint, and reading every file to list a folder made a large folder slow;
+`read` and `stat` report it, where the bytes are already in hand.
 A version is a fingerprint, never a counter: the first 12 hex of a sha256
 over the stored thing — a row's raw `class`, `extends`, `abstract` and `data`,
 a document's `{ kind, data }`, a file's bytes — in sorted-key JSON. Nothing
@@ -260,7 +264,8 @@ the stale refusal inline. It has no reload button: reopen the file.
 
 ### The YAML row form
 
-`form: 'yaml'` on `read` and `write` (content only) is the row **as an author
+`form: 'yaml'` on `read` and `write` (content only — asked of the document or
+source backend it is refused as `invalid`, 400, never silently ignored, #342) is the row **as an author
 writes it**: `class`, `extends`, `abstract` and `data`, and nothing else.
 Both forms report one version. A YAML write replaces an existing row through
 the same gate and `saveTemplate`; at the absent version it **creates** the

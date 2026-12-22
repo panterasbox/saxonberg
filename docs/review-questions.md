@@ -193,6 +193,14 @@ about something else, copied onto each one. *Evidence:* navigation-server
 [antipatterns.md § A fact about one thing, stamped onto everything it
 touches](./antipatterns.md).
 
+⚠ **Authored DATA is not a capability.** The quiet-no test is for something that *answers* — a
+capability, a verdict, an affordance. A field an author writes, empty until someone writes it, belongs
+on the host whose sentence it fits even when most rows leave it empty; inventing a new mixin to hold it
+on the few that use it today is P1 failing (a new thing doing an old host's job). *Evidence:* images
+!903 — the plan rejected a portrait's marks on `Visible` because the field would be empty on most rows,
+and built `PortrayedMixin` on `Cast`/`KeptAnimal`; the owner: *"why do we need a new mixin dont we
+already have Visible?"* — folded into `Visible` (the marks) and `Creature` (who is drawn as itself).
+
 ⛔ **An accepted "no" is the owner's to accept, never the plan's.** A plan that
 names the quiet-no risk and writes *"accepted"* has answered P2 by asserting
 it. Put it on the `/plan` once-over's list of what needs the owner's eye, with
@@ -294,6 +302,11 @@ the only difference is "it can refuse", that is not a new verb. *Evidence:*
 four synonyms for `move` were proposed and withdrawn in one review.
 
 ### P13. Does the concept belong on the mixin whose doc says what it is?
+⭐ **`Avatar` is the last place to look, never the first** (paths !905, owner: *"getHomePath is also something
+that only applies to authors"*). Every player composes the shell mixins, so a member that only players have still has
+a concept: authoring, home and workspace go on `AuthorMixin`/`WorkspaceMixin`; what only a connection can mean goes on
+`HasInteractive`; a state of the body or the person goes on `Character`/`Creature`. *"Only players have it"* says who
+carries it, not what it is.
 Read the host mixin's header sentence. If the new members aren't about that
 sentence, they go elsewhere. A census split (`lint:mixin-clusters`) is
 evidence of two concepts in one mixin, not a ceiling to raise. *Evidence:*
@@ -301,6 +314,15 @@ geometry added to `Tangible` (*"made of materials"*), then moved to
 `Containable`, where the clusters gate split it, and finally to
 `ShapedMixin`. Also a 35-member `Carrying` that answered every adjacent
 mixin's question.
+⭐ **A precedent on the wrong host is not a reason to add to it.** Check the
+header sentence, never the neighbors: master's `SoulMixin` already held
+`introduceSelf`, so the species build put `introduceOther`, the channel
+introduction and `point` beside it — and the owner moved all of it to
+`AcquaintanceMixin` in review (*"Soul is emotes only"*, !889). ⭐ And the same
+test for a method on the ROOT class: a member added to `Stuff` answers for
+every item in the game, so P2's honest-default test applies — `Stuff.rungFor`
+answered `null` on every chair and coin and moved to `OrganismMixin` (*"do you
+really intend to put this logic on every item in the game?"*, !889).
 
 ### P14. → moved to **R8** (2026-11-30)
 
@@ -476,6 +498,11 @@ valid when written. *Evidence:* floor !857, the `/finalize` audit. Once a body w
 their home, a home-made body could seat itself into the Speaker's office, send forged lines to the stream's crawl and
 fire the world-wide office event; and a bill's `amends`, read from the author's editable draft, leaked any private
 document through the diff and could record an enactment that never landed.
+⭐ **Fence every door that can REPLACE the record, not only the doors that create or delete it** (paths !905, the
+`/finalize` audit). The kept transport fenced filing and deleting to each kind's keeper, and a plain `save` over the
+same path still replaced a kept hire, bill or local law, because the save checked only the kind it was writing. A
+court document anyone could save let an accused file their own case into it. List the write doors: create, save,
+overwrite, move, delete.
 
 ### P30. Is anything meant for one connection sent to the body instead?
 
@@ -486,6 +513,35 @@ never to the body, and never to a connection an access token opened. *Evidence:*
 secret to the body, so an agent's open MCP connection received the new token's secret, and `run` would hand it to the
 model: a `read`-only token could watch a broader token being minted. The `/finalize` audit found it; the plan had
 tagged the line `record:never`, which keeps it out of the record layer and nowhere else.
+
+### P31. A field that names a person — caption or attribution?
+
+Any field that records who did something must say which it is. **A caption** is words a label prints
+(*Bobalu Smallberries, Prime Minister*): display only, safe to keep as words. **Attribution** is the
+account an act is credited to, and it lives where accounts are kept — the authorship ledger (or the
+record keyed by `getIdentityPath()`), never a name, which is not unique. ⛔ And never store an identity
+nothing reads: it looks like attribution, so a later reader trusts it over the real record. Shipped
+content cannot name a player at all (a player id exists only on the box that made the character).
+*Evidence:* images !903 — an image record kept its commissioner and each hanging's approver by name, then
+by an identity path no code read; the owner: *"if you need to reference an actual player then you need
+to use the player id"* … *"what is this field supposed to be doing for us?"* — it became a caption, and
+attribution stayed with the authoring event.
+
+### P32. What does a restart lose?
+
+A build that restarts, reloads or replaces the running server lists **everything held only in process
+memory** — login sessions, timers, caches, queues, registries filled at boot — and says, for each, what
+survives and how a person meets the loss. *Evidence:* live ops !904 — the whole reboot procedure was
+built, driven 21/21, and only the browser walk found that a reboot signed every player out:
+`express-session` kept sessions in memory, and the wire drive's sessions logged in again by themselves.
+
+### P33. Is a private record written private?
+
+Readers are set in the **same write** that creates the record, never in a second step after it. In between, the record
+inherits its folder's readers, which may be public, and if the second step throws it stays readable for good.
+*Evidence:* paths !905, the `/finalize` audit. Court cases, hires and members-only gigs were filed and then made
+private, so each one was readable by anyone for a moment, accused or applicant name included. The kept transport now
+takes the readers and sets them inside the folder's write turn.
 
 ## B — build
 
@@ -516,3 +572,12 @@ A renamed key, value or class is grepped across `packages/content` before
 the wave commits; every recipe output that should compose `Crafted` does.
 *Evidence:* ceramics (`fused` → `set` left 11 rows invalid), river
 (`alternateNames` dead in 79 rows), paint (a mill output without `Crafted`).
+
+### B5. Did an approved line ship word for word?
+
+Every line in the requirements' transcript ships **exactly as written**. Changing one — dropping it,
+merging it into another, or rewording it because the new words read better or say more — is a product
+gap (P16), returned to the owner, never decided in the wave. ⚠ "Improving" an approved line does not
+feel like inventing one, which is why it slips past the boundary. *Evidence:* live ops !904 — one wave
+dropped `update`'s three approved summary lines as redundant, and a merge agent switched the version
+line to the game's configured name; both were reverted to the approved words.

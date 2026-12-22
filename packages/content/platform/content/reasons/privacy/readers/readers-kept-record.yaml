@@ -1,0 +1,7 @@
+# `title readers` on a kept record — a hire (paths D7, P23; worded by the
+# build, G10): its readers are filed with it by the code that keeps it (the
+# applicant and the organization's appointing authority), and its holder
+# may neither widen nor clear them.
+facts:
+  path: text
+says: "{{ path }} is a kept record: who reads it was set when it was filed, and cannot be changed."

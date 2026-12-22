@@ -3,31 +3,42 @@ owner: LaborEvent
 ownerModule: /lib/standing/LaborEvent
 subsystem: influence.md
 summary: >-
-  The append-only attributed-engagement log: whose work someone else spent
-  time on.
+  The play buckets: one row per account per bucket of real time, holding the
+  raw facts of what its acts touched — the input draw is computed from.
 purpose: |
-  The producer stock's evidence. A row attributes one actor's engagement to
-  the author whose content they engaged with — so an author's standing
-  measures what their work did for other people, rather than what they did
-  themselves.
+  Make's draw is a rate per unit of play (Standing Act A.2–A.4): each
+  player-bucket — `labor.bucketSeconds` of one account's activity — credits
+  the content and code it touched. A row is one such bucket, kept as the
+  RAW FACTS: each act's place, the things it bound, the texts it read and
+  the bound clauses it ran, as indexes into the row's own path and clause
+  lists. Nothing the meter decided is stored, so the week's draw — and any
+  later meter (the metering slate) — is recomputed from these rows.
 
-  Bucketed per (author, actor, bucket) so that one person hammering one
-  piece of content does not read as a crowd.
+  Written by `LaborLogic` when an open bucket is flushed: when it rolls,
+  when a character of the account signs out, at the week's close and at a
+  graceful shutdown. A flush of a bucket already kept merges into its row.
 invariants:
   - >-
-    One row per (author, actor, bucket) — the bucket is the anti-
-    amplification bound.
+    One row per (account, bucket): two characters of one account in one
+    bucket are one row, and a bucket kept twice is merged, never doubled.
   - >-
-    REFUSE under the sandbox: attribution to a real author from inside a
-    circle would be a field-real claim about somebody who is not in it.
+    No score, no units, no act id, no instant inside the bucket and no
+    argument text — counts by path, clause and bucket only.
+  - >-
+    REFUSE under the sandbox: a circle's play is not the field's, and a
+    bucket names real accounts.
 sandbox: refuse
-reset: wipe
+reset:
+  verb: keep
+  because: |
+    the raw facts draw is recomputed from must outlive the night (standing plan D8):
+    a week's close reads the whole week, and any later meter reads every week
 indexes:
-  - keys: { author: 1 }
+  - keys: { bucket: 1 }
     why: |
-      The routing key and the recompute group — everything attributed to one
-      author.
-  - keys: { author: 1, actor: 1, bucket: 1 }
+      A week's rows — the close reads every bucket opening inside the week.
+  - keys: { account: 1, bucket: 1 }
+    unique: true
     why: |
-      The per-append dedup lookup, which is what bounds one actor's
-      contribution to one bucket.
+      One row per account per bucket: the flush's merge lookup, and the
+      guarantee a second flush never writes a second row.

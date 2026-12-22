@@ -54,7 +54,7 @@ declareFile({
 });
 
 const PM = 'prime-minister';
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 const FOUNDER_EMAIL = 'founder@e2e.local';
 const ZONE = 'America/Los_Angeles';
 /** The founder's brand, published to the media bucket. */
@@ -304,11 +304,13 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     founder1 = await Session.open('founder', { startLocation: PLAZA, characters: 2, character: 1 });
     const onCompact = plain(await founder1.prose('standing'));
     const onOther = plain(await founder0.prose('standing'));
-    expect(onCompact, onCompact).toMatch(/Make/);
-    expect(onCompact).toMatch(/Fund/);
-    expect(onCompact).not.toMatch(/shown on/);
+    expect(onCompact, onCompact).toMatch(/^Make /m);
+    expect(onCompact).toMatch(/^Fund /m);
+    // Every chamber is the account's (standing W1): the Compact character says so under its figures,
+    expect(onCompact).toMatch(new RegExp(`These are shown on ${FOUNDER_SECOND}, your Compact character`));
+    // and the other body says only that.
     expect(onOther, onOther).toMatch(new RegExp(`shown on ${FOUNDER_SECOND}`));
-    expect(onOther).toMatch(/Play/);
+    expect(onOther).not.toMatch(/^(Play|Make|Fund) /m);
     note('4 green: Make/Fund on founder Second; founder says where they are');
   }, 180_000);
 

@@ -1,7 +1,8 @@
 # A bill — a proposed law before a body that legislates (the floor build,
 # D5–D7; bodies D132). One document per bill, at <body>/bills/<n> (the
-# Compact's: /compact/legislature/bills/<n>), filed through the body's
-# books (`DocumentApi.fileInBody`): a member files it, the body keeps it.
+# Compact's: /compact/legislature/bills/<n>), kept by the floor
+# (`DocumentApi.fileKept`, numbered by the one sequencer under
+# <body>/bills): a member files it, the body keeps it.
 #
 # Its text is frozen at filing: `versions` holds each version's law text
 # (`body`, a `law` document's data) with its author and filing time; `bill
@@ -15,7 +16,7 @@
 # the bill with the accounts that wrote it (G18).
 title: Bill
 traits:
-  filed: body
+  filed: kept
   titled: { field: title }
   dated: { field: filedAtS }
   ledger: { grows: [versions, events] }

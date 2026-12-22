@@ -88,8 +88,8 @@ export class ChattelEvent extends Document implements BeatSource {
    */
   occurrences(): BeatOccurrence[] {
     if (this.event !== "transfer") return [];
-    const from = this.from && this.from.kind !== "group" ? this.from.templatePath : "";
-    const to = this.to && this.to.kind !== "group" ? this.to.templatePath : "";
+    const from = this.from && (this.from.kind === "player" || this.from.kind === "organization") ? this.from.templatePath : "";
+    const to = this.to && (this.to.kind === "player" || this.to.kind === "organization") ? this.to.templatePath : "";
     if (!from || !to || from === to) return [];
     const common = {
       witnesses: [],

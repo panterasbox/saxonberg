@@ -88,6 +88,13 @@ Slugs and aliases share **one name space per namespace**: a name
 resolves to at most one page, and claiming a held name is refused
 *naming the holder* — "taken" tells an author nothing they can act on.
 
+⭐ **A page answers at its path too** (paths D14): `/wiki/<ns>/<slug>`
+is the same page as `<ns>:<slug>` — `WikiPage.parseRef`, the one name
+parser, reads both (and a bare name in `main`), so `wiki`, links and
+`wiki create` take either. `WikiPage.getPath()` is the page's path. An
+old name **redirects**: a read that matched an alias says so in its
+header — `Oak  (main:oak-tree, rev 3 — redirected from 'oak')`.
+
 A subject-bound page and a free-standing one differ in exactly one
 field, `subject`. There is no second kind and no marker mixin:
 documentability is a property of a **template path**, not something a
@@ -113,6 +120,24 @@ which is what a mixin is. The case this design started from (a player
 understanding a thing's architecture as consumer and as labour) is a
 **mixin**, which has no `domain` row at all. The kind set is open: a new
 kind adds a resolver rather than reinterpreting a string.
+
+⭐ **The template-subject index** (species D18, G14). `WikiRegistry` keeps
+a map of template path → the reference `wiki <ref>` opens its article by
+(the bare slug in `main`, `<namespace>:<slug>` elsewhere), warmed when the
+registry is stood and kept current by every write that can move a page's
+subject, slug or liveness (create · move · delete · undelete · purge ·
+frontmatter). `WikiApi.pageAbout(path)` reads it **synchronously** — the
+creature card's species chip asks it from a projection, which cannot
+await. A cold index answers `null` and warms.
+
+⭐ **The species pages** (species N19, `species-and-names`,
+`content/wiki/main/`): one per people of the kit (slug = the common name:
+`troll`, `human`, `constructed-person`, …), one each for the lambret and
+the ringtail, and one per rung of the tree with a folk name (slug = the
+clade's own name, lowercased — a clade has no common name: `mammalia`,
+`procyonidae`, …). Each is a one-line lead and the subject's
+`<composition>`; the chip opens the nearest of them at or above the rung
+a viewer reads.
 
 ### Revisions
 
@@ -230,7 +255,7 @@ Derived from identity, never stored:
 
 | level | who |
 |---|---|
-| 3 | may mutate the `/wiki` **root** zone (its `'owner'` role — the `wiki-editors` moderators) |
+| 3 | may mutate the `/wiki` **root** zone (whoever holds the pen at `/platform/groups/wiki-editors` — the moderators; paths D5 retired the `'owner'` role) |
 | 2 | may mutate the namespace zone (its `'owner'` role) |
 | 1 | may edit in the namespace — **or is simply a player** |
 | 0 | a guest, and an unresolved principal |
@@ -431,6 +456,13 @@ architecture panel).
 
 #### ⭐ `composition kind="template"` reports VALUES, not schema
 
+⭐ It opens with the subject's **own picture** — the `illustration` its
+own row states, never one inherited by `extends:` (an inherited image is
+never the thing's own) — and **what it is**, as a person reads it: *has a
+mind* · *can suffer* · *a person*, each only when its capability
+(`Mind` · `Sentience` · `Personhood`) is composed. Read off the class, so
+neither can disagree with the body.
+
 The panel is a **game reference**. The schema view — what a field is,
 how it persists, whether it is authorable — is what `help` and the
 generated API docs are for, and putting it on an article makes an
@@ -584,11 +616,25 @@ by the shipped `Zone.lookupField` inheritance walk:
 so a page tightens and never loosens. Narrowing a namespace is **one
 seed field**, no code.
 
-Ownership is a `parcels` row over `/wiki`, held by **one** managed
-group, `wiki-editors`; moderators are its `'owner'`-role members. A
+Ownership is a `parcels` row over `/wiki`, held by **one** group, kept
+at `/platform/groups/wiki-editors` (a group's ref is its path — paths D5);
+its members are the editors and its moderators are whoever holds the pen
+at the group's own path (there is no owner role). A
 second group would need `GroupApi.isMember` in a controller (which the
 antipatterns table forbids) and would invent a distinction the substrate
 already draws.
+
+⭐ **A guild's handbook is a namespace it holds by title** (paths W10,
+D14). `editors` asks title over the namespace's path by **longest
+prefix**, so a pack that claims `/wiki/<ns>` for a group makes that
+group's members the editors there: the saxonberg pack ships
+`/wiki/moderators-guild` (`protection: editors`) with a claim held by
+the guild's roll `/guild/moderators/members`, and the handbook page
+`moderators-guild:handbook` (moved from `guide:moderators-handbook`; the
+guild's encyclopedia article stays `main:moderators-guild`). A
+non-member is refused naming the group — *Only members of the
+Moderators' Guild may edit moderators-guild:handbook.* — and anyone
+reads. A second guild's handbook is a zone row and a claim.
 
 `snippet` is the one namespace that tightens to `editors`, and the
 reason is **blast radius**: an article is read by whoever opens it, but
@@ -634,6 +680,15 @@ rollback is the wiki-classic bargain; a queue converts a commons into a
 submission process. Revisit only if abuse actually appears.
 
 ---
+
+### The CMS — read-only (paths G8)
+
+The CMS's document tree shows the wiki by path: `/wiki` lists the
+namespaces holding a live page, `/wiki/<ns>` its pages, and a page reads
+as its markdown source **redacted to the reader's ceiling**
+(`WikiApi.listingAt` / `WikiApi.sourceAt`, over the registry). A CMS
+write to a wiki path is refused — the revision log, the summary and the
+edit gate are the `wiki` verb's.
 
 ## Deletion
 
@@ -954,8 +1009,8 @@ anything the reveal model has to respect?*
 Three shared substrates the wiki depends on and does not own:
 
 - **Media ingest** — `<image key>` references an existing asset; there
-  is no upload path. Three producers want one bucket (wiki, CMS,
-  `illustrate.ts`), the route and S3 credentials belong in the backend
+  is no upload path. Three producers want one bucket (wiki, CMS, the
+  image commission — `backend/MediaStore`, images !903), the route and S3 credentials belong in the backend
   tier, and building ingest here would make the wiki the second of three
   and the one recording provenance differently. Criteria 41/42 belong
   with it.
@@ -970,10 +1025,14 @@ Three shared substrates the wiki depends on and does not own:
   delivery can gate on it. See
   [notification-slate.md](../slates/client/notification-slate.md).
 
-The one half-criterion: **39** is satisfied for `<image key>`
-resolution and not for a subject-bound page surfacing its subject's
-`illustration` with no authoring — that half rides media ingest with
-41/42.
+Criterion **39** is met both ways: `<image key>` resolution, and a
+subject-bound page surfacing its subject's own `illustration` with no
+authoring (through `<composition>`, species W7). ⚠ Until the species review
+(2026-12-16) the client's `MmlRenderer` had no `image` case and rendered
+the void tag as nothing — no `<image>` on any page had ever shown. It is an
+`<img>` from the media bucket now (a key that leaves the bucket is not
+fetched). The unapproved-asset
+half of 41/42 still rides media ingest.
 
 Also absent by decision: `wiki search` (a subcommand answering "not
 available" would put a lie in `help wiki`), an `<mql>` component

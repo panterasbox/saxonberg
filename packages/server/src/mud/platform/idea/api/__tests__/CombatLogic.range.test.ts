@@ -27,7 +27,7 @@ import {
 import { installV1QuantityMarshallers } from "../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { Idea } from "../../../../lib/stuff/Idea";
 import { Character } from "../../../../lib/character/Character";
-import Species from "../../species/Species";
+import Species from "../../../../lib/species/Species";
 import BodyPlan from "../../species/BodyPlan";
 import Weapon from "../../../thing/equipment/Weapon";
 import Material from "../../../../lib/material/Material";
@@ -49,6 +49,8 @@ import { EventApi } from "../../../../api/event";
 import type { Combatant } from '../../../../lib/combat/Combatant';
 import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__/materials';
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
+import Person from '../../species/Person';
+import Fauna from '../../../../lib/species/Fauna';
 
 class TestRoom extends ContainerMixin(Idea) {}
 class TestFighter extends Character {}
@@ -93,11 +95,10 @@ function makeFighter(
   ]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/range-${id}`);
 
-  const species = makeStuff(() => new Species());
+  // A person's kind composes Personhood; the consent gate only speaks about
+  // PEOPLE — a flask may soak a beast or the furniture.
+  const species = makeStuff(() => (sentient ? new Person() : new Fauna()));
   species.setBodyPlan(plan);
-  // Sentience is off by default on Species, and the consent gate only
-  // speaks about PEOPLE — a flask may soak a beast or the furniture.
-  species.setSentient(sentient);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/range-${id}`);
 
   const f = makeStuff(() => new TestFighter());

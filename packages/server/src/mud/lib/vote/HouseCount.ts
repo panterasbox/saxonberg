@@ -21,6 +21,20 @@
  * A ballot whose holder is not on the roll (no standing in this stock)
  * weighs nothing and is not present: it is skipped (P3), and listed nowhere.
  *
+ * ⭐ The method (standing W10, the Votes Act 4.1–4.5, D35–D36): a rule may
+ * name how its house counts. `standing` (4.4) is the above; `heads` (4.5)
+ * is the same arithmetic over a roll of ones; the **double majority** (4.1)
+ * also needs more heads for than against, a head being a counted ballot
+ * whose holder's own scalar is at least the head floor (no ramp, so the
+ * head test does not move with time). A rule with no method counts by
+ * standing alone — a bill seconded before the method was stamped.
+ *
+ * ⭐ A ballot may be a delegation's (the Votes Act art. 5): `via` names the
+ * delegate whose position it follows, and `share` the part of it that
+ * counts — the cap scales every delegation a delegate carries evenly
+ * (`Delegations.resolve`). A ballot weighs and is present by its share; a
+ * head is a head whatever its share (the delegator's own standing).
+ *
  * ⭐ Pure: built from the rows, the roll and the rule's numbers, never
  * reading the store or the clock. The times are game seconds (D12).
  *
@@ -28,6 +42,8 @@
  * rules). Built (`new HouseCount(ballots, roll, rule)`) by
  * `VoteLogic.houseCount`; it replaced the conviction store's tally.
  */
+
+import type { CountingKind } from '../governance/Law';
 
 /** One position as the count reads it: whose, which answer (1 support, 2 oppose), held since when. */
 export interface HouseBallot {
@@ -37,7 +53,21 @@ export interface HouseBallot {
   readonly answer: number;
   /** The game second the holder took this answer. */
   readonly sinceS: number;
+  /** The part of it that counts, 0 to 1 — a delegation scaled by the cap (art. 5.3); absent, all of it. */
+  readonly share?: number;
+  /** The delegate whose position it follows (their identity path) — absent for the holder's own. */
+  readonly via?: string;
 }
+
+/** How a house counts (the Votes Act 4.1, 4.4, 4.5): its kind, and the standing a head needs. */
+export interface HouseMethod {
+  readonly kind: CountingKind;
+  /** The scalar a ballot's holder needs to count as a head (4.2); null: every ballot is one. */
+  readonly headFloor: number | null;
+}
+
+/** Which test a count fails (4.1: *the count says which test a measure failed*), or null when it carries. */
+export type FailedBy = 'standing' | 'head' | 'quorum' | null;
 
 /** One member of a house's roll: their standing in its stock. */
 export interface HouseMember {
@@ -55,6 +85,8 @@ export interface HouseRule {
   readonly buildPeriodS: number;
   /** The game second counted. */
   readonly atS: number;
+  /** How the house counts; absent, by standing alone. */
+  readonly method?: HouseMethod;
 }
 
 /** One named position in the count: whose, which side, its standing, and its weight now. */
@@ -64,6 +96,10 @@ export interface HouseRow {
   readonly scalar: number;
   readonly weight: number;
   readonly sinceS: number;
+  /** The part of it that counts (1 for a holder's own). */
+  readonly share: number;
+  /** The delegate it follows, for a delegation's ballot. */
+  readonly via?: string;
 }
 
 /** One step of a count's certification chain ({@link HouseCount.walk}): a crossing, a void, or the certification (with the count at it). */
@@ -96,6 +132,9 @@ export class HouseCount {
   public readonly oppose: number;
   /** Every counted position, heaviest first. */
   public readonly rows: readonly HouseRow[];
+  /** The heads behind support, and behind oppose (4.1–4.2, 4.5). */
+  public readonly headsFor: number;
+  public readonly headsAgainst: number;
   private readonly rule: HouseRule;
   /** What was counted, kept to count again at another moment ({@link at}). */
   private readonly ballots: readonly HouseBallot[];
@@ -117,19 +156,26 @@ export class HouseCount {
       if (b.answer !== SUPPORT && b.answer !== OPPOSE) continue;
       const scalar = scalars.get(b.subject);
       if (scalar === undefined) continue;
+      const share = b.share === undefined ? 1 : Math.min(1, Math.max(0, b.share));
       rows.push({
         subject: b.subject,
         answer: b.answer,
         scalar,
         sinceS: b.sinceS,
-        weight: scalar * HouseCount.ramp(rule.atS, b.sinceS, rule.buildPeriodS),
+        share,
+        weight: scalar * share * HouseCount.ramp(rule.atS, b.sinceS, rule.buildPeriodS),
+        ...(b.via !== undefined ? { via: b.via } : {}),
       });
     }
     rows.sort((a, b) => b.weight - a.weight || b.scalar - a.scalar);
     const sum = (answer: number): number =>
       rows.filter((r) => r.answer === answer).reduce((acc, r) => acc + r.weight, 0);
+    const floor = rule.method?.headFloor ?? null;
+    const heads = (answer: number): number => rows.filter((r) => r.answer === answer && (floor === null || r.scalar >= floor)).length;
+    this.headsFor = heads(SUPPORT);
+    this.headsAgainst = heads(OPPOSE);
     this.total = total;
-    this.present = rows.reduce((acc, r) => acc + r.scalar, 0);
+    this.present = rows.reduce((acc, r) => acc + r.scalar * r.share, 0);
     this.support = sum(SUPPORT);
     this.oppose = sum(OPPOSE);
     this.rows = rows;
@@ -150,9 +196,42 @@ export class HouseCount {
     return this.total > 0 && this.present >= this.quorumNeeded();
   }
 
-  /** Does the vote carry now? */
+  /** Does the vote carry now? A double majority needs both tests (4.1). */
   public carries(): boolean {
-    return HouseCount.carriesWith(this.quorumMet(), this.support, this.oppose, this.total, this.rule.carryShare);
+    return (
+      HouseCount.carriesWith(this.quorumMet(), this.support, this.oppose, this.total, this.rule.carryShare) &&
+      (this.rule.method?.kind !== 'double-majority' || this.carriesByHead())
+    );
+  }
+
+  /** The test by standing alone: support outweighs oppose and reaches its share of the house. */
+  public carriesByStanding(): boolean {
+    return this.support > this.oppose && this.support >= this.rule.carryShare * this.total;
+  }
+
+  /** The test by head: more heads for than against (4.1, 4.5). */
+  public carriesByHead(): boolean {
+    return this.headsFor > this.headsAgainst;
+  }
+
+  /** How the house counts — absent from the rule, by standing alone. */
+  public methodKind(): CountingKind {
+    return this.rule.method?.kind ?? 'standing';
+  }
+
+  /**
+   * ⭐ Which test the count fails now (4.1: *the count says which test a
+   * measure failed*) — `quorum` before either, `standing` before `head`
+   * where both fail; a house counting by head fails by head. Null when it
+   * carries.
+   */
+  public failedBy(): FailedBy {
+    if (this.carries()) return null;
+    if (!this.quorumMet()) return 'quorum';
+    const kind = this.methodKind();
+    if (kind === 'heads') return 'head';
+    if (!this.carriesByStanding()) return 'standing';
+    return kind === 'double-majority' ? 'head' : 'standing';
   }
 
   /**
@@ -166,6 +245,8 @@ export class HouseCount {
    */
   public nextCrossingS(): number | null {
     if (!this.quorumMet()) return null;
+    // The head test has no ramp: a double majority short of it never carries with these ballots.
+    if (this.rule.method?.kind === 'double-majority' && !this.carriesByHead()) return null;
     const { atS } = this.rule;
     if (this.carries()) return atS;
     const bends = new Set<number>();

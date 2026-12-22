@@ -1,0 +1,13 @@
+# `bill <n>` — a house's tests under its method (the requirements'
+# transcript: *yea 340 · nay 120 by standing · 4–5 by head — fails by
+# head*). The figures are weights and heads; a failed quorum is the
+# quorumless line's.
+facts:
+  kind: text
+  supportWeight: text
+  opposeWeight: text
+  headsFor: number?
+  headsAgainst: number?
+  failed: text?
+says: "     {% if kind != 'heads' %}yea {{ supportWeight }} · nay {{ opposeWeight }} by standing{% endif %}{% if kind == 'double-majority' %} · {% endif %}{% if kind != 'standing' %}{{ headsFor }}–{{ headsAgainst }} by head{% endif %}{% if failed %} — fails by {{ failed }}{% endif %}"
+topic: system

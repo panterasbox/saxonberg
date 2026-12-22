@@ -1,0 +1,6 @@
+grammar:
+  slots:
+    target:
+      kind: stuff
+      optional: true
+  template: '{{ actor }} point{{ s }}{% if target %} at {{ target }}{% endif %}.'

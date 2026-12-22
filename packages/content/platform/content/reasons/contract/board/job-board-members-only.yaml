@@ -1,0 +1,9 @@
+# A board kept for one group, to anybody else (paths D12) — bare `job`,
+# `job post`, `job claim`. The requirements' transcript: "The members'
+# board is for members of the Moderators' Guild." `group` is the group's
+# title, or its path when no group stands there.
+facts:
+  board: thing
+  group: text
+says: "{{ board | item | cap }} is for members of {{ group }}."
+topic: shell.error

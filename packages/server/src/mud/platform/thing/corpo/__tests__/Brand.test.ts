@@ -20,7 +20,6 @@ describe("Brand", () => {
 
   it("defaults to an empty, independent brand", () => {
     const b = newBrand();
-    expect(b.getKey()).toBe("");
     expect(b.getName()).toBe("");
     expect(b.getOwner()).toBe("");
     expect(b.isIndependent()).toBe(true);
@@ -31,13 +30,11 @@ describe("Brand", () => {
 
   it("round-trips its authored fields", () => {
     const b = newBrand();
-    b.setKey("volk");
     b.setName("Volk");
     b.setOwner("veshko");
     b.setCategory("vodka");
     b.setPositioning("well-rail default");
     b.setDescriptor("industrially perfect, soulless, fine");
-    expect(b.getKey()).toBe("volk");
     expect(b.getName()).toBe("Volk");
     expect(b.getOwner()).toBe("veshko");
     expect(b.isIndependent()).toBe(false);
@@ -53,12 +50,10 @@ describe("Brand", () => {
     expect(b.isIndependent()).toBe(true);
   });
 
-  it("setKey rejects an empty key; name is NamedMixin's and does not guard empty", () => {
+  it("name is NamedMixin's and does not guard empty; a mark has no authored key (its word is its path's leaf, paths W5)", () => {
     const b = newBrand();
-    expect(() => b.setKey("")).toThrow(TypeError);
-    // ⭐ `name` comes from NamedMixin now (the one proper-name surface), not a
-    // hand-rolled accessor — NamedMixin.setName accepts any string, so an
-    // empty name no longer throws. `key` keeps its own non-empty guard.
+    // ⭐ `name` comes from NamedMixin (the one proper-name surface), not a
+    // hand-rolled accessor — NamedMixin.setName accepts any string.
     expect(() => b.setName("")).not.toThrow();
   });
 });

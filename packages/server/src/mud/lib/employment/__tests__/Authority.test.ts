@@ -98,7 +98,11 @@ function installInMemoryStore(): void {
       }
       const keys = Object.keys(query);
       if (keys.length === 0) return arr.slice();
-      return arr.filter((d) => keys.every((k) => d[k] === query[k]));
+      // An array field holds a scalar query's value as Mongo matches it
+      // (a link's `emails`).
+      return arr.filter((d) =>
+        keys.every((k) => (Array.isArray(d[k]) && !Array.isArray(query[k]) ? (d[k] as unknown[]).includes(query[k]) : d[k] === query[k])),
+      );
     },
   );
   vi.spyOn(PersistenceManager, 'get').mockReturnValue(withSaveMany({
@@ -123,9 +127,9 @@ class EmployedHost extends EmployedMixin(Idea) {
   static _mixinName = 'EmployedHost';
 }
 
-const ORG = '/compact/press';
+const ORG = '/compact/executive/organization/press';
 const REGISTRY_BUSINESS = '/world/terminus/city/registry/business';
-const GROUP_REF = 'managed:g-core';
+const GROUP_REF = '/test/groups/core';
 const FOUNDER_EMAIL = 'founder@example.com';
 
 function makeAvatar(playerId: string): Avatar {
@@ -134,10 +138,17 @@ function makeAvatar(playerId: string): Avatar {
   return av;
 }
 
-/** Seed a User owning `playerId`, linked to a Google profile with `email`. */
+/** Seed a User owning `playerId`, with a Google link whose verified email is `email`. */
 function seedGoogleUser(playerId: string, email: string): void {
-  const gid = seedDoc('google_profiles', { googleId: `g-${playerId}`, email });
-  seedDoc('users', { playerIds: [playerId], googleProfileId: gid });
+  const uid = seedDoc('users', { playerIds: [playerId] });
+  seedDoc('account_links', {
+    userId: uid,
+    provider: 'google',
+    externalId: `g-${playerId}`,
+    handle: email,
+    emails: [email],
+    purposes: ['login'],
+  });
 }
 
 async function bootOfficeRegistry(): Promise<OfficeRegistry> {
@@ -155,13 +166,8 @@ function stubTitle(): void {
   vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(
     async (): Promise<ParcelOwner> => ({
       kind: 'group',
-      name: 'commons',
-      ref: GROUP_REF,
+      path: GROUP_REF,
     }),
-  );
-  vi.spyOn(ParcelApi, 'resolveOwnerRef').mockImplementation(
-    async (owner: ParcelOwner) =>
-      owner.kind === 'group' ? (owner.ref ?? `managed:g-${owner.name}`) : null,
   );
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
 }
@@ -435,7 +441,7 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
     // what `OfficeRegistry.assign` writes. Driven as a row rather than
     // through `office assign`, whose verb path is recorded broken in
     // governance.md (and whose registry method is gated to CompactApi).
-    seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'bp' });
+    seedDoc('office_holders', { path: '/compact/offices/prime-minister', holderId: 'bp' });
 
     // Who may appoint has moved...
     await expect(EmploymentApi.holdsAuthority(bob, authority())).resolves.toBe(

@@ -99,9 +99,9 @@ describe('ChannelCatalogue.audienceFor — the subject’s readers (D22)', () =>
     const b = makeAvatar('p2');
     everyone.push(a, b);
     readers = new Set([a.getIdentityPath()!, b.getIdentityPath()!]);
-    channels.setSubscription(b, GOSSIP, { muted: true });
+    await channels.setSubscription(b, GOSSIP, { muted: true });
     expect(await channels.audienceFor(GOSSIP)).toEqual([a]);
-    channels.setSubscription(b, GOSSIP, { muted: false, tunedIn: false });
+    await channels.setSubscription(b, GOSSIP, { muted: false, tunedIn: false });
     expect(await channels.audienceFor(GOSSIP)).toEqual([a]);
   });
 });
@@ -112,10 +112,10 @@ describe('ChannelCatalogue subscription (per-subject mapping, by path)', () => {
     const av = makeAvatar('p2');
 
     expect(channels.getSubscription(av, GOSSIP)).toEqual({ tunedIn: true, muted: false });
-    channels.setSubscription(av, GOSSIP, { muted: true });
+    await channels.setSubscription(av, GOSSIP, { muted: true });
     expect(channels.getSubscription(av, GOSSIP)).toEqual({ tunedIn: true, muted: true });
     expect(av.getSubjectSubscription('/home/p1/gossip')).toEqual({ followed: true, mutedSurfaces: ['open-chat'] });
-    channels.setSubscription(av, GOSSIP, { tunedIn: false });
+    await channels.setSubscription(av, GOSSIP, { tunedIn: false });
     expect(channels.getSubscription(av, GOSSIP).tunedIn).toBe(false);
   });
 });

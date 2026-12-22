@@ -47,7 +47,7 @@ function bill(events: BillEvent[] = [], extra: Partial<BillRecord> = {}): BillRe
   };
 }
 
-const seconded: BillEvent = { kind: 'seconded', version: 1, by: '/platform/agent/Avatar/wren', atS: SECOND, vote: 7 };
+const seconded: BillEvent = { kind: 'seconded', version: 1, by: '/platform/agent/Avatar/wren', atS: SECOND, vote: '/v/7' };
 
 /** A house's count: one member holding `answer` since `sinceS` (or nobody). */
 function count(answer: 1 | 2 | null, sinceS = SECOND): HouseCount {
@@ -217,7 +217,7 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
   });
 
   it('every version\'s vote is listed, for "ever took a position" (G8)', () => {
-    const v2: BillEvent = { kind: 'seconded', version: 2, by: 'b', atS: SECOND + DAY, vote: 9 };
+    const v2: BillEvent = { kind: 'seconded', version: 2, by: 'b', atS: SECOND + DAY, vote: '/v/9' };
     const ledger = new BillLedger(
       bill([seconded, v2], {
         versions: [
@@ -227,7 +227,7 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
       }),
       COMPACT,
     );
-    expect(ledger.votes()).toEqual([7, 9]);
+    expect(ledger.votes()).toEqual(['/v/7', '/v/9']);
   });
 });
 

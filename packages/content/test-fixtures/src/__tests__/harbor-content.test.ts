@@ -168,12 +168,12 @@ describe('the line’s regulars (harbors A2)', () => {
     expect(coaster).toBeGreaterThan(fish);
   });
 
-  it('the line keeps an office on the Town Quay, and its mark ships in the commons', () => {
+  it('the line keeps an office on the Town Quay, and its mark sits beside its house (paths W5)', () => {
     const office = data('/world/terminus/city/harbor/line/idea/office') as { operatingLocations: string[]; appointingAuthority: { office: string } };
     expect(office.operatingLocations).toEqual(['/world/terminus/city/harbor/line-desk']);
     expect(office.appointingAuthority.office).toBe('prime-minister');
     expect(data('/stuff/idea/corpo/Corpo/greywater-line').key).toBe('greywater-line');
-    expect(data('/stuff/idea/corpo/Brand/greywater-line').owner).toBe('greywater-line');
+    expect(data('/world/terminus/city/harbor/line/idea/greywater-line').owner).toBe('greywater-line');
   });
 
   it('⭐ the yard sells TITLE off a finite hull book — two smacks on the stocks, brought alongside its own quay (review 1)', () => {

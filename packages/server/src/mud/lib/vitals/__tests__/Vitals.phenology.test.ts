@@ -13,8 +13,9 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
-import type { PhenologyEntry } from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
+import type { PhenologyEntry } from '../../species/Phenology';
 import { CelestialApi } from '../../../api/celestial';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
@@ -38,7 +39,7 @@ const SCHEDULE: PhenologyEntry[] = [
 let seq = 0;
 function species(): Species {
   return makeStuffAtPath(() => {
-    const s = new Species();
+    const s = new Fauna();
     s.setSexDeterminationSystem('xy');
     s.setAgeCurve({ weanedAt: 60, matureAt: 400, agedAt: 4000, senescentAt: 6000 });
     s.setBreeding({ daylightFrom: 0, daylightTo: 0.44, gestationDays: 150, litter: 1 });

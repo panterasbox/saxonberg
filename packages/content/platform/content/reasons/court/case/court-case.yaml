@@ -1,5 +1,7 @@
-# One case (`court case <#>`) — the requirements' transcript: the head
-# ("Case 7 — Bea, muted in help (rule 1) by a constable. Contested."), the
+# One case (`court case <#>`) — the requirements' transcript: the head,
+# naming the court that keeps it and the case's path (paths W7: "Case 1 at
+# the Compact's court (/compact/court/cases/1) — Bea, muted in help (rule 1)
+# by a constable. Contested."), the
 # proposal and the hold's end ("Proposed: 30 days. The hold ends in 2
 # days."), and the evidence's head ("Evidence:" — or "Evidence: no line
 # cited." when the act named none). The evidence lines follow, one row each,
@@ -9,6 +11,8 @@
 # the hold ended before the court decided."
 facts:
   case: number
+  court: text
+  path: text
   who: text
   what: text
   rule: text
@@ -19,5 +23,5 @@ facts:
   cited: number
   sentence: text?
   verdict: text?
-says: "Case {{ case }} — {{ who }}, {{ what }} ({{ rule }}) by {{ seat }}. {% if state == 'lapsed' %}Lapsed: the hold ended before the court decided.{% elsif state == 'contested' %}Contested.{% elsif state == 'pleaded' %}Pleaded.{% elsif state == 'decided' %}Decided: {{ verdict }}.{% else %}Filed.{% endif %}{% if proposed or ends or sentence %}\n{% if proposed %}Proposed: {{ proposed }}.{% if ends or sentence %} {% endif %}{% endif %}{% if sentence %}Sentence entered: {{ sentence }}.{% elsif ends %}The hold ends in {{ ends }}.{% endif %}{% endif %}\nEvidence:{% if cited == 0 %} no line cited.{% endif %}"
+says: "Case {{ case }} at {{ court }} ({{ path }}) — {{ who }}, {{ what }} ({{ rule }}) by {{ seat }}. {% if state == 'lapsed' %}Lapsed: the hold ended before the court decided.{% elsif state == 'contested' %}Contested.{% elsif state == 'pleaded' %}Pleaded.{% elsif state == 'decided' %}Decided: {{ verdict }}.{% else %}Filed.{% endif %}{% if proposed or ends or sentence %}\n{% if proposed %}Proposed: {{ proposed }}.{% if ends or sentence %} {% endif %}{% endif %}{% if sentence %}Sentence entered: {{ sentence }}.{% elsif ends %}The hold ends in {{ ends }}.{% endif %}{% endif %}\nEvidence:{% if cited == 0 %} no line cited.{% endif %}"
 topic: system

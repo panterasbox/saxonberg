@@ -22,6 +22,7 @@ import styled from "styled-components";
 import type {
   IllustrationShape,
   LookSegment,
+  RungChip,
   SegmentItem,
   SegmentSource,
   StuffDetailRecord,
@@ -31,7 +32,7 @@ import { useStore } from "../../store/index";
 import type { CardState } from "../../store/cardFeedSlice";
 import { tokens } from "../ui";
 import { websocketClient } from "../../services/websocket";
-import { mediaUrl } from "../../config";
+import { Illustration, defaultIllustrationShape } from "../doc/Illustration";
 import { helpSummary, helpTip, thingTip } from "../../services/tooltipSource";
 import { commandDoc, controlDoc, thingDoc, type ThingRecord } from "../doc/docs";
 import { Tip } from "../tooltip/Tip";
@@ -117,6 +118,56 @@ const GroupChip = styled(ItemChip)`
   color: ${tokens.color.fg};
 `;
 
+/**
+ * ⭐ The species chip (species D18, G14): in place of a picture, the rung
+ * the viewer reads this creature at. It opens that rung's page; a rung with
+ * no page anywhere above it is the same chip, inert — it names what you are
+ * looking at and opens nothing.
+ */
+const InertChip = styled.span`
+  font-size: ${tokens.font.small};
+  padding: 0.05rem ${tokens.space.sm};
+  border: 1px dashed ${tokens.color.borderMuted};
+  border-radius: ${tokens.radius.sm};
+  color: ${tokens.color.fgMuted};
+`;
+
+function SpeciesChip({
+  rung,
+  onSendCommand,
+  onCommandPreview,
+}: {
+  rung: RungChip;
+  onSendCommand: (text: string) => void;
+  onCommandPreview?: (command: string | null) => void;
+}): React.ReactElement {
+  if (!rung.page) {
+    return (
+      <ChipRow>
+        <InertChip data-testid="species-chip" data-node={rung.node}>
+          {rung.folkName}
+        </InertChip>
+      </ChipRow>
+    );
+  }
+  const cmd = `wiki ${rung.page}`;
+  return (
+    <ChipRow>
+      <ItemChip
+        type="button"
+        data-testid="species-chip"
+        data-node={rung.node}
+        aria-label={cmd}
+        onClick={() => onSendCommand(cmd)}
+        onMouseEnter={() => onCommandPreview?.(cmd)}
+        onMouseLeave={() => onCommandPreview?.(null)}
+      >
+        {rung.folkName}
+      </ItemChip>
+    </ChipRow>
+  );
+}
+
 const Toggle = styled.button`
   font: inherit;
   font-size: ${tokens.font.micro};
@@ -151,16 +202,6 @@ const Popover = styled.div`
 `;
 
 /**
- * ⭐ The plate keeps the picture's declared shape and never crops it:
- * `object-fit: contain`, an aspect ratio per shape (illustration slate).
- */
-const ASPECT: Record<IllustrationShape, string> = {
-  wide: "16 / 9",
-  tall: "4 / 5",
-  square: "1 / 1",
-};
-
-/**
  * ⭐ The card's own width decides the layout, not the window's: a card
  * query container, so the same card reads the same in the feed, the
  * workspace and the stage.
@@ -169,12 +210,13 @@ const Root = styled.div`
   container-type: inline-size;
 `;
 
-const Plate = styled.img<{ $shape: IllustrationShape; $beside: boolean }>`
+/**
+ * ⭐ The plate keeps the picture's declared shape and never crops it
+ * (illustration slate) — the shared figure, with its line beneath (images
+ * D13), laid out here as the picture always was.
+ */
+const Plate = styled(Illustration)<{ $beside: boolean }>`
   display: block;
-  aspect-ratio: ${(p) => ASPECT[p.$shape]};
-  object-fit: contain;
-  background: ${tokens.color.paper};
-  border-radius: ${tokens.radius.sm};
   ${(p) =>
     p.$beside
       ? `float: right; width: 40%; margin: 0 0 ${tokens.space.sm} ${tokens.space.sm};`
@@ -220,9 +262,6 @@ function useSummary(source: SegmentSource | null): string | null {
 
 /* ─── pieces ─── */
 
-function defaultShape(kind: StuffKind): IllustrationShape {
-  return kind === "location" ? "wide" : kind === "agent" ? "tall" : "square";
-}
 
 function sourceLabel(src: SegmentSource): string {
   return src.kind === "look" ? `look · ${src.name}` : src.name;
@@ -458,9 +497,12 @@ export function InspectionBody({
   const quiet = composition.filter((m) => !spoke.has(m));
   const mode = useLinkMode();
 
-  const shape: IllustrationShape = record?.illustrationShape ?? defaultShape(kind);
+  const shape: IllustrationShape = record?.illustrationShape ?? defaultIllustrationShape(kind);
   const size = card.size ?? "unit";
-  const illustration = record?.illustration;
+  // ⭐ Only the thing's OWN picture ever arrives (species D18); a creature
+  // without one shows no picture and the chip of the rung you read it at.
+  const illustration = record?.illustration?.key;
+  const rung = illustration ? undefined : record?.rung;
   // ⭐ At unit width a tall or square picture sits BESIDE the prose; a
   // wide one spans the card. Cut to fit, the image collapses first.
   const beside = size === "unit" && shape !== "wide";
@@ -483,16 +525,18 @@ export function InspectionBody({
       ) : null}
       {showImage ? (
         <Plate
-          data-testid="illustration-plate"
-          data-shape={shape}
-          src={mediaUrl(illustration!)}
+          testId="illustration-plate"
+          imageKey={illustration!}
+          {...(record?.illustration?.depicts ? { depicts: record.illustration.depicts } : {})}
+          shape={shape}
           alt={record?.shortDescription ?? record?.displayName ?? ""}
-          $shape={shape}
           $beside={beside}
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
+          onSendCommand={onSendCommand}
+          {...(onCommandPreview ? { onCommandPreview } : {})}
         />
+      ) : null}
+      {rung ? (
+        <SpeciesChip rung={rung} onSendCommand={onSendCommand} onCommandPreview={onCommandPreview} />
       ) : null}
       {segments.map((seg, i) => (
         <React.Fragment key={i}>

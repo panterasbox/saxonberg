@@ -3,7 +3,6 @@
 # ship's flagstaff it is the flag she flies; her flag STATE is her register.
 class: /platform/idea/corpo/Brand
 data:
-  key: flag-terminus-city
   name: the colors of the City of Terminus
   government: terminus-city
   category: colors

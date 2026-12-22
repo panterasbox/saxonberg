@@ -1,0 +1,12 @@
+# `government`'s line for a legal parameter a place at or above where you
+# stand sets to something other than the realm's (paths W9). The
+# requirements' transcript: "Local law here: sales tax 5% (Market Street) —
+# the realm's is 8%."
+facts:
+  key: text
+  name: text
+  value: text
+  realm: text
+  place: text
+says: "Local law here: {{ name }} {{ value }} ({{ place }}) — the realm's is {{ realm }}."
+topic: shell.result

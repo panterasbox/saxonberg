@@ -1,7 +1,7 @@
 /**
  * WikiPage — one article's **current state**. The row IS the page.
  *
- * A `Document` (the `ParcelRecord` / `MediaAsset` precedent), not a
+ * A `Document` (the `ParcelRecord` precedent), not a
  * `Stuff`: an article is persisted state that is read and dropped, with
  * no lifecycle, no containment and no place in the world. It is also
  * never named by a template's `class:`, so the lib/obj taxonomy leaves
@@ -87,6 +87,9 @@ export const PROTECTION_LADDER: readonly Protection[] = [
   'editors',
   'moderators',
 ];
+
+/** The wiki's root: a page's path is `/wiki/<namespace>/<slug>`. */
+const WIKI_ROOT = '/wiki';
 
 export class WikiPage extends Document {
   static collectionName = Collections.Wiki;
@@ -258,6 +261,11 @@ export class WikiPage extends Document {
     return `${this.namespace}:${this.slug}`;
   }
 
+  /** The page's path — where it answers besides its handle (paths D14). */
+  getPath(): string {
+    return `${this.getZonePath()}/${this.slug}`;
+  }
+
   /** The namespace zone this page's access resolves against. */
   getZonePath(): string {
     return WikiPage.zonePathFor(this.namespace);
@@ -302,6 +310,19 @@ export class WikiPage extends Document {
     defaultNamespace: string,
   ): { namespace: string; name: string } {
     const trimmed = raw.trim();
+    // ⭐ A page answers at its PATH too (paths D14): `/wiki/<ns>/<slug>`
+    // is the same page as `<ns>:<slug>`. A path that stops at the
+    // namespace names no page.
+    if (trimmed.startsWith(`${WIKI_ROOT}/`)) {
+      const rest = trimmed.slice(WIKI_ROOT.length + 1);
+      const slash = rest.indexOf('/');
+      return slash === -1
+        ? { namespace: WikiPage.normalizeName(rest), name: '' }
+        : {
+            namespace: WikiPage.normalizeName(rest.slice(0, slash)),
+            name: WikiPage.normalizeName(rest.slice(slash + 1)),
+          };
+    }
     const colon = trimmed.indexOf(':');
     if (colon <= 0) {
       return {
@@ -317,7 +338,7 @@ export class WikiPage extends Document {
 
   /** The `FolderZone` template path a namespace's access anchors to. */
   static zonePathFor(namespace: string): string {
-    return `/wiki/${namespace}`;
+    return `${WIKI_ROOT}/${namespace}`;
   }
 
   /**

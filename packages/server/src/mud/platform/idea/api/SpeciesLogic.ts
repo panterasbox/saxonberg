@@ -8,7 +8,7 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Organism } from '../../../lib/species/Organism';
 import type Clade from '../species/Clade';
-import type Species from '../species/Species';
+import type Species from '../../../lib/species/Species';
 import type BodyPlan from '../species/BodyPlan';
 import type Material from '../../../lib/material/Material';
 import type { VisionProfile } from '../../../lib/perception/Light';
@@ -79,22 +79,6 @@ export class SpeciesLogic extends ApiLogic {
     return false;
   }
 
-  /** See {@link SpeciesApi.isSentient}. */
-  @CallSecurity(SpeciesApiCallers)
-  public isSentient(o: Stuff): boolean {
-    if (!MixinApi.isOrganism(o)) return false;
-    const cited = (o as Stuff & Organism).getSpeciesPath();
-    const species = (o as Stuff & Organism).getSpecies();
-    // ⭐⭐ FAILS CLOSED (the scan sweep, 2026-10-14). A body that CITES a
-    // species whose row is not resident is treated as sentient — the
-    // cautious branch (consent, blame, no cull) — never as a thing. It
-    // used to answer false, which let a collie be butchered on a cold
-    // world. The species is a constituent of the body, so it loads with
-    // it; this is the belt. Only a body with no species at all is not.
-    if (!species) return Boolean(cited);
-    return species.isSentient();
-  }
-
   /** See {@link SpeciesApi.preloadAnatomy}. */
   @CallSecurity(SpeciesApiCallers)
   public async preloadAnatomy(actor: Stuff): Promise<void> {
@@ -115,12 +99,12 @@ export class SpeciesLogic extends ApiLogic {
 
     const species = StuffApi.findByTemplatePath<Species>(speciesPath);
     if (!species) return;
-    // ⭐ The kingdom is the species' constituent (D8), not an ancestor
-    // folder: ensure the path it names.
-    const kingdomPath = species.getKingdomPath();
+    // ⭐ The rung is the species' constituent (D8, species D11), not an
+    // ancestor folder: ensure the path it names (its parents load with it).
+    const cladePath = species.getCladePath();
     const bodyPlanPath = species.getBodyPlanPath();
     await Promise.all(
-      [kingdomPath, bodyPlanPath].filter((p): p is string => !!p).map(ensure),
+      [cladePath, bodyPlanPath].filter((p): p is string => !!p).map(ensure),
     );
   }
 
@@ -158,12 +142,15 @@ export class SpeciesLogic extends ApiLogic {
     // as perception reads it (`VisionModality.viewerVisionProfile`,
     // Olfactory's `normal` acuity) — so the dossier shows the EFFECTIVE
     // sense, never only a row that restated the default (idea-rows W6).
-    const perceives = species.getKingdom()?.getName() === 'Animalia';
-    const vision =
-      species.getVisionProfile() ?? (perceives ? DEFAULT_VISION_PROFILE : null);
+    // ⭐ A kind perceives on the channels its Senses state (species D8).
+    const senses = MixinApi.hasSenses(species) ? species : null;
+    const vision = senses?.hasSense('vision')
+      ? (senses.senseProfile('vision') ?? DEFAULT_VISION_PROFILE)
+      : null;
     if (vision) bio.push({ label: 'Vision', value: describeVision(vision) });
-    const acuity =
-      species.getOlfactoryProfile()?.acuity ?? (perceives ? DEFAULT_OLFACTORY_ACUITY : null);
+    const acuity = senses?.hasSense('smell')
+      ? (senses.senseProfile('smell')?.acuity ?? DEFAULT_OLFACTORY_ACUITY)
+      : null;
     if (acuity) bio.push({ label: 'Smell', value: `${acuity} acuity` });
     const sex = species.getSexDeterminationSystem();
     const repro = species.getReproductiveMode();
@@ -266,8 +253,8 @@ export class SpeciesLogic extends ApiLogic {
 }
 
 /**
- * The kingdom Clade a body's species names (`Species.kingdom`, inherited
- * from its family kind — idea-rows D8). `null` when the body has no species
+ * The kingdom Clade a body's species sits under (the root of its `clade`
+ * chain — idea-rows D8, species D11). `null` when the body has no species
  * or the species names none. Module-private — shared by `getKingdom` and
  * `isAnimate` so there are no intra-singleton self-calls.
  */

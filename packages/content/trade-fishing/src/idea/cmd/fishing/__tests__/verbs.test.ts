@@ -18,7 +18,8 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Locality from '@saxonberg/server/mud/platform/idea/Locality';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import AquaticAnimal from '@saxonberg/server/mud/platform/idea/species/AquaticAnimal';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -94,7 +95,7 @@ afterEach(() => {
 });
 
 const localityWith = (reach: string | null) => {
-  const l = makeStuffAtPath(() => new Locality(), '/stuff/idea/Locality/test');
+  const l = makeStuffAtPath(() => new Locality(), '/address/test');
   l.setReach(reach);
   vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(l);
 };
@@ -207,7 +208,7 @@ describe('reel / slack', () => {
 describe('release', () => {
   it('⭐ returns a held fish to the record and destructs it; an apex release is a deed', async () => {
     localityWith('kestrel:confluence');
-    const sturgeon = makeStuffAtPath(() => new Species(), '/stuff/idea/species/sturgeon');
+    const sturgeon = makeStuffAtPath(() => new AquaticAnimal(), '/stuff/idea/species/sturgeon');
     sturgeon.setCommonNames(['sturgeon']);
     sturgeon.setHabitat({ tolerances: {}, role: 'apex', abundance: 2, fightRating: 1 });
     const fish = makeStuff(() => new Fish());

@@ -316,6 +316,21 @@ export interface PositionData {
    * content error and is skipped (the hire stands). Absent = none.
    */
   issuedBy?: readonly string[];
+  /**
+   * ⭐ The **roll** of a membership seat (paths D7): the path of the group
+   * that IS the guild's membership — admission through the ad adds the new
+   * member to it, and the guild's house counts it. Only on a `membership`
+   * seat — it THROWS anywhere else. Absent = none (membership is the seat
+   * alone).
+   *
+   * ⭐⭐ **The group is the only list** (paths W3c): such a seat keeps no
+   * `Employment` record — who holds it is read off the group everywhere
+   * (`seatsOf`, `rollOf`, the roster, the body's count), `group remove` or
+   * quitting takes a member off it, and a person's memberships are found
+   * from their groups by the nearest organization ABOVE the group's path —
+   * so the group lies under its organization (`/guild/moderators/members`).
+   */
+  roll?: string;
 }
 
 /**
@@ -401,12 +416,20 @@ export class Position {
     public readonly hiredBy: readonly SeatRef[] = [],
     /** Who hands the holder something on hiring. See {@link PositionData.issuedBy}. */
     public readonly issuedBy: readonly string[] = [],
+    /** The group that is a membership seat's roll. See {@link PositionData.roll}. */
+    public readonly roll?: string,
   ) {
     // ⭐ The cross-field rules of D3, here so both factories hold them.
     if (hiring === 'members' && !requires?.member) {
       throw new Error(
         `Position '${key}': \`hiring: members\` names no guild — ` +
           `add \`requires: { member: <organization path> }\``,
+      );
+    }
+    if (roll !== undefined && (!membership || !roll.startsWith('/'))) {
+      throw new Error(
+        `Position '${key}': \`roll\` is the path of the group a membership ` +
+          `seat's members are on, so it belongs on a \`membership: true\` seat`,
       );
     }
     if (hiredBy.length > 0 && !membership) {
@@ -445,6 +468,7 @@ export class Position {
       Position.coerceMembership(data.membership),
       Position.coerceHiredBy(data.hiredBy),
       Position.coerceIssuedBy(data.issuedBy),
+      typeof data.roll === 'string' && data.roll.trim() !== '' ? data.roll.trim() : undefined,
     );
   }
 
@@ -498,6 +522,7 @@ export class Position {
       Position.coerceMembership(data.membership),
       Position.coerceHiredBy(data.hiredBy),
       Position.coerceIssuedBy(data.issuedBy),
+      typeof data.roll === 'string' && data.roll.trim() !== '' ? data.roll.trim() : undefined,
     );
   }
 
@@ -878,6 +903,7 @@ export class Position {
       ...(this.membership ? { membership: true } : {}),
       ...(this.hiredBy.length > 0 ? { hiredBy: this.hiredBy.map((h) => ({ ...h })) } : {}),
       ...(this.issuedBy.length > 0 ? { issuedBy: [...this.issuedBy] } : {}),
+      ...(this.roll !== undefined ? { roll: this.roll } : {}),
     };
   }
 }

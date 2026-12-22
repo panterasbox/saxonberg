@@ -1,0 +1,3 @@
+# Google — a way to sign in. Its sign-in is the Google library's strategy.
+name: Google
+purposes: [login]

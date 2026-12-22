@@ -166,7 +166,7 @@ sits above the spell's floor (`magic.potency.competenceFactor`).
 ## The anatomical faculty
 
 `CasterMixin` (`lib/magic/Caster.ts`, composed on `Character`, gated) +
-`Species.facultyProfile` (`{depth, serenity, composure}` bands, the
+the species' `facultyProfile` (`Personhood`'s; `{depth, serenity, composure}` bands, the
 `vitalProfile` field precedent):
 
 - **mana** — a `Reserve` instance (`pt`, theme `'arcane'`), **absolute
@@ -296,7 +296,7 @@ singleton has no place of its own, so a thrown flask's payload would
 otherwise issue from the *thrower* and refuse across the gap it just
 crossed. See [ranged.md](./ranged.md).
 
-After a landed damaging delivery on a non-consenting **sentient**
+After a landed damaging delivery on a non-consenting **person**
 victim outside a shared combat session, `deliverAt` appends an
 **accountability `harm` row** (`AccountabilityApi.record`, the
 trap-spring producer precedent) — magic is inside the consent/blame

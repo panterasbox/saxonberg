@@ -65,15 +65,15 @@ describe("forum store slice", () => {
   });
 
   it("setForumNav patches board/thread independently", () => {
-    useStore.getState().setForumNav({ subject: "/platform/help" });
+    useStore.getState().setForumNav({ subject: "/test/help" });
     expect(useStore.getState().forumNav).toEqual({
-      subject: "/platform/help",
+      subject: "/test/help",
       organizer: null,
       threadId: null,
     });
     useStore.getState().setForumNav({ threadId: "e1" });
     expect(useStore.getState().forumNav).toEqual({
-      subject: "/platform/help",
+      subject: "/test/help",
       organizer: null,
       threadId: "e1",
     });

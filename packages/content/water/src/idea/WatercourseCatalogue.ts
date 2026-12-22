@@ -106,10 +106,7 @@ import Watercourse, {
   type WatercourseChemistry,
   type WatercourseSite,
 } from './Watercourse';
-import {
-  WATER_PARAMETERS,
-  type WaterState,
-} from '@saxonberg/server/mud/platform/idea/species/Species';
+import { WATER_PARAMETERS, type WaterState } from '@saxonberg/server/mud/lib/species/Habitat';
 
 /**
  * The catalogue singleton's own template path. Its row ships with this
@@ -134,8 +131,8 @@ const CONTROL_STRUCTURE_CLASS = /\/thing\/(ControlStructure|HydroStation)$/;
  */
 export const OPEN_WATER_BELOW_M = 0.005;
 
-/** Where the kernel's `Locality` reference rows live. */
-const LOCALITY_PATH_PREFIX = '/stuff/idea/Locality';
+/** Where the kernel's `Locality` rows live — the locality tree's root (paths W11). */
+const LOCALITY_PATH_PREFIX = '/address';
 
 /** A reach citation, `"<courseKey>:<nodeName>"`. */
 export type ReachRef = string;

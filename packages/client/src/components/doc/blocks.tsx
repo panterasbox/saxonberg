@@ -17,7 +17,7 @@ import type {
   TooltipSpoiler,
 } from "@saxonberg/types";
 import { Icon, tokens } from "../ui";
-import { mediaUrl } from "../../config";
+import { Illustration } from "./Illustration";
 import { useStore } from "../../store/index";
 import { MmlRenderer } from "../MmlRenderer";
 import { zoneView } from "../../store/navSelectors";
@@ -205,9 +205,35 @@ const Thumb = styled.img`
   background: ${tokens.color.paper};
 `;
 
-/** An illustration or portrait thumbnail — at most 96px, never cropped. */
-export function DocImage({ image }: { image: NonNullable<TooltipDoc["image"]> }): React.ReactElement {
-  return <Thumb data-testid="doc-image" src={mediaUrl(image.key)} alt="" loading="lazy" />;
+/** The thumbnail's figure: no wider than its picture, so the line wraps under it. */
+const ThumbFigure = styled(Illustration)`
+  flex: 0 0 auto;
+  max-width: 96px;
+`;
+
+/**
+ * An illustration or portrait thumbnail — at most 96px, never cropped — with
+ * its line beneath (images D13). ⭐ In a tooltip the picture is a command
+ * link (images R5: the doc's own grammar — a command is boxed): it opens the
+ * image's label. The thing's anchor still opens the thing.
+ */
+export function DocImage({
+  image,
+  onCommandClick,
+  onCommandPreview,
+}: { image: NonNullable<TooltipDoc["image"]> } & Partial<DocLinkHandlers>): React.ReactElement {
+  return (
+    <ThumbFigure
+      img={Thumb}
+      testId="doc-image"
+      imageKey={image.key}
+      {...(image.depicts ? { depicts: image.depicts } : {})}
+      {...(image.shape ? { shape: image.shape } : {})}
+      loading="lazy"
+      {...(onCommandClick ? { onSendCommand: onCommandClick } : {})}
+      {...(onCommandPreview ? { onCommandPreview } : {})}
+    />
+  );
 }
 
 // ── The one spoiler block ───────────────────────────────────────────────
@@ -325,7 +351,7 @@ export function DocView({ doc, ...links }: { doc: TooltipDoc } & DocLinkHandlers
       {doc.miss ? <Miss data-testid="doc-miss">{doc.miss}</Miss> : null}
       {doc.prose || doc.image ? (
         <Row>
-          {doc.image ? <DocImage image={doc.image} /> : null}
+          {doc.image ? <DocImage image={doc.image} {...links} /> : null}
           {doc.prose ? <DocProse prose={doc.prose} {...links} /> : null}
         </Row>
       ) : null}

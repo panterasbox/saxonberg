@@ -1,6 +1,7 @@
 # Collection survey — shape, owner, privacy, derivability
 
-> **Maturity:** survey · 2026-12-05
+> **Maturity:** survey · 2026-12-05 — ⚠ a snapshot: build/standing (!890) since retired `consumer_events`, `consumer`,
+> `labor` and the three profile collections (→ `account_links`); `labor_events` is reshaped and kept
 
 This is the factual input to [data-and-backups-slate](./data-and-backups-slate.md) § 1 (the five shapes), § 8 (the
 federated Record) and § 9 (collections to revisit). It covers all **55** collections: one schema doc each under

@@ -134,7 +134,7 @@ A person's starting seed is therefore their **species seed** (from the body) plu
 The owner: *"I'd almost want the culture pen to go to the Ministry of Culture or something. with maybe a way to make
 custom cultures for your own local content but there's a canonical list of game cultures the compact maintains."*
 
-- **The canonical list is the Compact's.** A **Ministry of Culture** (`/compact/executive/culture`, nested under its
+- **The canonical list is the Compact's.** A **Ministry of Culture** (`/compact/executive/organization/culture`, nested under its
   branch like Engineering, [executive-slate](../society/executive-slate.md) Part 9) holds title over the canonical
   cultures, the game's shared peoples. Its Minister is seated and may be dismissed by the PM, like every minister.
 - ⭐ **The job is editorial, and the law says so.** The owner found the office ominous (*"I dunno what exactly the
@@ -155,10 +155,10 @@ custom cultures for your own local content but there's a canonical list of game 
 - **The soul folds in** (the owner: *"fold the soul in"*). The shared vocabulary of expression (emotes, held at
   `/expression` by the soul committee) is a culture's practice, so the Ministry holds it, and the soul committee
   becomes one of the Minister's deputy committees.
-- **Law:** Offices Act **S.10**, *"The Minister of Culture keeps the canonical list of the game's cultures and the
+- **Law:** Offices Act **S.12** (S.10 and S.11 were taken by the Sergeant at Arms and the Surveyor General when this merged), *"The Minister of Culture keeps the canonical list of the game's cultures and the
   shared vocabulary of expression. The office describes the world's peoples; it does not prescribe how any person must
   be."* Also **2.7**, *"Each office heads a committee…"* (both 2026-12-17, wording approved).
-- **Owed (a build):** the office row, the Ministry's organization row (`/compact/executive/culture`), its title over the
+- **Owed (a build):** the office row, the Ministry's organization row (`/compact/executive/organization/culture`), its title over the
   canonical cultures and `/expression`, and the soul group's conversion.
 
 ### For alpha

@@ -16,9 +16,9 @@ is deferred (see [Deferred](#deferred)). Seeded by
 
 The recipe mirrors the advancement **Catalog**
 ([advancement.md](./advancement.md)): a singleton catalogue over pure-data
-leaf `Idea` templates, keyed on a durable `key`, queried by a thin gated
-Api, referenced cross-Stuff by a key string resolved on read (the
-`Material` / `Species` reference-identity pattern).
+leaf `Idea` templates — corpos keyed on a durable `key`, marks on their
+**path** — queried by a thin gated Api, referenced cross-Stuff by a string
+resolved on read (the `Material` / `Species` reference-identity pattern).
 
 ### Why three axes — trade, brand, capital
 
@@ -65,12 +65,33 @@ catalogue from `template.data` — **never cloned as live Stuff** (the
   corpo `key`s — the fault-line edge). A corpo is distinguished by
   *sector + ethos + aesthetic*, **not** Good/Evil — the fault line is
   tribal, not moralistic.
-- **`Brand`** (`lib/corpo/Brand.ts`, templates under `/stuff/idea/corpo/Brand/`) —
-  one product line. Fields: `key`, `name`, **`owner`** (the owning corpo
-  `key`, or `''` = independent), `category` (the honest product category —
+- **`Brand`** (`platform/idea/corpo/Brand.ts`) — one product line, a row
+  **under its owner** (below). Fields: `name`, **`owner`** (the owning corpo
+  `key`, or `''` = independent — under a firm's folder the folder says it and
+  the row states none), `government` (a polity's colors), `category` (the honest product category —
   `gin`, `vodka`, `whiskey`), `positioning` (an authored label, **data
   only** — the price→quality economics belong to the bar / economy builds),
   and `descriptor`.
+
+### ⭐ A mark lives under its owner (paths W5)
+
+| | |
+|---|---|
+| a firm's mark | `/corpo/<firm>/brands/<mark>` — the folder names the owner |
+| an independent business's mark | a `Brand` row **beside** its business row (a sibling under the same `idea/` folder): Crowsfoot Gin at `/world/terminus/city/goods-yards/crowsfoot/idea/crowsfoot-gin`, the Greywater Line's colors at `/world/terminus/city/harbor/line/idea/greywater-line` (a corpo with no firm folder yet, so its row states `owner:`) |
+| a polity's colors | ⚠ undesigned — `flag-terminus-city` stays at `/stuff/idea/corpo/Brand/` until a home is ruled (paths W5 gap) |
+
+The catalogue finds a mark **wherever it lies, by its class**
+(`Template.findByClass(Brand.CLASS_PATH)` — a mark beside a business has no
+folder in common with a firm's, so no path infix finds both). The path is
+the mark's identity; its **leaf is its word** (`volk`) and no `key:` is
+authored. A `brand:` reference names a mark by path, or by a trailing part
+of it while that names one mark (`GrammarApi.pathAmong`, paths S7) — so
+`brand: volk` on the lounge's sign reads exactly as before, and a word two
+marks share names neither (the warm says so once; the reference must give
+the path). **The pen** over a firm's marks is the title claim on
+`/corpo/<firm>` (its committee group's): whoever holds it registers or edits
+a mark, in the CMS like any row, and nobody else does.
 
 ### `owner === ''` is the independent
 
@@ -82,13 +103,15 @@ sentinel mirrors `Discipline.iscedf: ''` ("no anchor") and round-trips
 cleanly through the descriptor coercer. An independent brand resolves to a
 **null corpo** — the absence is itself legible.
 
-### `key`, not templatePath, is the join
+### The joins: a corpo's `key`, a mark's path
 
-Marks, the `owner` edge, and `rivals` edges all reference corpos/brands by
-durable `key` (`'veshko'`, `'volk'`), distinct from templatePath — so
-re-pathing / re-parenting the canon (additive evolution) never invalidates a
-stamped product or an authored edge. The `Discipline.key` / `Topic.topic`
-precedent.
+The `owner` and `rivals` edges reference corpos by durable `key`
+(`'veshko'`), distinct from templatePath — the `Discipline.key` /
+`Topic.topic` precedent. A **mark** is its path (paths W5): a stamped
+product names it by path or by its unique word, and the portfolio index is
+corpo key → mark paths. (Before W5 a mark was keyed by an authored `key:`
+under `/stuff/idea/corpo/Brand/`; the word survived as the leaf, so no stamp
+changed.)
 
 ## The catalogue, logic, and Api (the three-part split)
 
@@ -96,9 +119,10 @@ The advancement-precedent three singletons:
 
 - **`CorpoCatalogue`** (`obj/CorpoCatalogue.ts`, `/platform/idea/catalogue/CorpoCatalogue`) — the
   read-only **data-cache** singleton (`Idea`), a **lazy dictionary**. Its
-  `onCreate` scans the `Corpo` and `Brand` leaf templates from the
-  `domain` collection into two descriptor maps keyed by `key`, then builds a
-  derived **portfolio index** (corpo key → owned brand keys) — the "portfolio
+  `onCreate` reads the `Corpo` rows under `/stuff/idea/corpo/Corpo/` and
+  every `Brand` row by its class into two descriptor maps (corpos by `key`,
+  marks by path), then builds a
+  derived **portfolio index** (corpo key → owned mark paths) — the "portfolio
   is the forward edge" projection as a cheap precomputed inverted index. A
   *Catalogue* (holds authored data), not a Registry (holds code) — per the
   [grouping.md](./grouping.md) convention. ⭐ No pack `boot:` entry
@@ -120,18 +144,18 @@ The advancement-precedent three singletons:
 
 | method | role |
 |---|---|
-| `corpoOfBrand(brandKey)` | brand key → owning corpo; **independent / unknown → `null`** |
+| `corpoOfBrand(brand)` | a mark (path or unique word) → owning corpo; **independent / unknown → `null`** |
 | `corpoOf(obj)` | a `Branded` Stuff → its corpo (reads the mark via the method contract) |
 | `brandOf(obj)` | a `Branded` Stuff → its brand descriptor |
-| `getBrand(brandKey)` / `getCorpo(corpoKey)` | key → descriptor |
+| `getBrand(brand)` / `getCorpo(corpoKey)` | a mark (path or unique word) / a corpo key → descriptor (a brand's carries its `path` and its word, `key`) |
 | `portfolioOf(corpoKey)` | a corpo's brand portfolio (the forward edge), resolved to descriptors |
 | `rivalsOf(corpoKey)` | a corpo's rivals, resolved to descriptors (unknown keys dropped) |
 | `listCorpos()` / `listBrands()` | the full rosters |
 
 ## The mark: `BrandedMixin`
 
-`lib/corpo/Branded.ts` is the per-product mark. A branded Stuff carries the
-durable key of one `Brand` in its **`brand`** field (renamed from
+`lib/corpo/Branded.ts` is the per-product mark. A branded Stuff names one
+`Brand` — by path, or by its unique word — in its **`brand`** field (renamed from
 `_brandKey`, 2026-11, so the applier's `set<Field>` door is `setBrand`);
 `getBrand()` / `getCorpo()` resolve on **each call** through `CorpoApi`
 (HMR-safe — no cached instance, the `Material` cross-ref precedent). An
@@ -185,20 +209,22 @@ is now a real bottle in a trade or corpo pack.
   Hollis Cane under `/trade/distilling/thing/`, and Crowsfoot under
   `/trade/distilling/thing/` (resolves to a null corpo) — end-to-end mark
   resolution + the derived perception line on a working `Package`. The
-  Crowsfoot **Brand** row ships with `trade-distilling`, at the catalogue's
-  `/stuff/idea/corpo/Brand/` prefix like every other brand.
+  Crowsfoot **Brand** row sits beside the business that makes it, in
+  `test-fixtures` (paths W5; it shipped with `trade-distilling` at the old
+  `/stuff/idea/corpo/Brand/` prefix before).
 
 ### A corpo pack is capital + the mark, nothing else
 
 The rule, decided at the libations review: **a corpo pack ships the
-`Corpo` row, its `Brand` rows and its organization chart — never a
+`Corpo` row, its `Brand` rows (under `/corpo/<key>/brands/`) and its
+organization chart (`/corpo/<key>/organization`) — never a
 product and never a trade locality.** A bottle of Volk is a product of
 the distilling *process*; the only thing "corpo" about it is one field
 (`brand`) pointing at a Brand row, which is exactly what the corpo
 pack supplies. So a corpo-owned producer — Veshko's distillery yard,
 Hollis's bottling floor — lives in its **trade** pack as an outfit
 (Business + Stock + hand + floor) whose `parentOrganization` points *up*
-at `/corpo/<x>`; the trade pack depends on the corpo pack, never the
+at `/corpo/<x>/organization`; the trade pack depends on the corpo pack, never the
 reverse. The only localities a corpo pack would ever ship are
 corpo-shaped buildings (a branch, an HQ). A store franchised by a corpo
 belongs to its *neighborhood* pack. The requirements' D14 table had
@@ -231,8 +257,10 @@ Each corpo now has an **organization** beside its mark
 | | |
 |---|---|
 | the mark | `/stuff/idea/corpo/Corpo/<key>` — sector, ethos, aesthetic, rivals |
-| the chart | `/corpo/<key>` — an `/platform/idea/Organization` with a `chief-executive` position |
-| the board | the `<key>` managed group, holding title over `/corpo/<key>` |
+| the firm's folder | `/corpo/<key>` — **no row** (paths W5, D19): a folder, as `/compact/legislature` is the legislature's |
+| the chart | `/corpo/<key>/organization` — an `/platform/idea/Organization` with a `chief-executive` position |
+| its marks | `/corpo/<key>/brands/<mark>` — `Brand` rows |
+| the board | the committee group at `/corpo/<key>/groups/committee`, holding title over `/corpo/<key>` (the Registrar of Corporations its pen) |
 
 ⭐ **The board is the committee.** `CompactApi.committeeOf` derives a
 committee from **parcel title**, so a group holding title over
@@ -252,7 +280,7 @@ The Goodkin branch (`/world/terminus/city/counting-houses/business`) shipped
 appointer: the city holds title over the district the counter stands in,
 and `entity` matches the principal's own templatePath, which a mark can
 never be. It now names `{kind: 'committee', parcel: '/corpo/goodkin'}` —
-and `parentOrganization: /corpo/goodkin`, the first content consumer of
+and `parentOrganization: /corpo/goodkin/organization`, the first content consumer of
 organization nesting.
 
 ⚠ **The load-bearing assertion is the negative one**: Goodkin's committee
@@ -292,6 +320,14 @@ it is authored, so the branch's tellers stay the branch's.
 - [collections.md](./collections.md) — the method-only mixin surface
 
 ## History
+
+- 2026-12-17 — paths W5: firms nest. Each firm's organization row moved
+  from `/corpo/<key>` to `/corpo/<key>/organization` (`/corpo/<key>` is a
+  folder — the folder/leaf invariant forbade rows under an `Organization`
+  row), its marks from `/stuff/idea/corpo/Brand/<key>` to
+  `/corpo/<key>/brands/<mark>`, an independent's beside its business;
+  `CorpoCatalogue` reads marks by class and keys them by path; `Brand.key`
+  retired (the word is the leaf). Content reset at deploy.
 
 - 2026-11-09 — documents path identity: `CorpoCatalogue` left the boot list
   (it loaded on reach through `CorpoApi.ready()`; since load-on-use W10 it

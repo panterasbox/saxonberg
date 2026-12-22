@@ -64,6 +64,7 @@ import {
   teardownBankingHarness,
 } from "../../../../../../lib/banking/__tests__/banking-test-harness";
 import { TestHarnessApi } from "../../../../../../api/test-harness";
+import { installKeptFake } from "../../../../../../lib/document/__tests__/kept-fake";
 
 // The brokerage shelf is a composition of kernel mixins; the instanceable
 // class ships in `/trade/shopkeeping`, which the kernel may not import.
@@ -235,6 +236,8 @@ function rejections(c: CommandContext): string[] {
 describe("the house account in the wallet (D6)", () => {
   let loc: Place;
   beforeEach(async () => {
+    // A direct appointment files a hire (paths D7): kept in memory, its readers recorded.
+    installKeptFake();
     /*
      * ⚠⚠ The givers here are `TestGiver` stand-ins parked at
      * `/platform/agent/Avatar/<name>` — this suite is about house

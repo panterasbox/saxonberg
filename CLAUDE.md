@@ -159,10 +159,10 @@ behavior. Read the relevant doc before editing in its area.
   - [cockpit.md](./docs/subsystems/cockpit.md) — the `cockpit` verb + the non-diegetic `client-layout|card|shelf|style` verbs; the mode × arrangement axes + the legacy mapping; the input-mode exemption as a rule; watch embed; `client-shelf` + `first`
   - [messaging.md](./docs/subsystems/messaging.md) — MML, Scene composer, sensor routing, Vocal/Aether/Soul capability split
   - [message-rendering.md](./docs/subsystems/message-rendering.md) — server MML → client renderer, theme/overlay cascade, font-by-register
-  - [presentation.md](./docs/subsystems/presentation.md) — what a thing is CALLED and which form a sentence needs: the `NounPhrase` (stem · register · count, built through `GrammarApi`), the six late-bound forms (`bare · handle · concise · presence · distinguishing · formal`), ⭐ `bare`/`handle` consult no perception gate — disguise is perceptual, anonymity declarative — the handle chain (authored keyword → job → species), and chat anonymity
-  - [media.md](./docs/subsystems/media.md) — `Visible.illustration` → `mediaUrl()`; MediaAsset provenance; image-generation pipeline
+  - [presentation.md](./docs/subsystems/presentation.md) — what a thing is CALLED and which form a sentence needs: the `NounPhrase` (stem · register · count, built through `GrammarApi`), the seven late-bound forms (`bare · handle · acquainted · concise · presence · distinguishing · formal`), ⭐ `bare`/`handle` consult no perception gate — disguise is perceptual, anonymity declarative — the handle chain (authored keyword → job → *someone*; no species on a channel), and chat anonymity
+  - [media.md](./docs/subsystems/media.md) — images: pens as rows, every image an `illustration` document with a public label, `illustrate` (commission · approve · spend, the PM's seat), placeholders off prod, the MCP tool
   - [topics.md](./docs/subsystems/topics.md) — the 7 closed roots (subject matter only; facets carry the rest), TopicCatalogue, three-tier resolution, the build/runtime/install/boot totality gate
-  - [emotes.md](./docs/subsystems/emotes.md) — SoulMixin, Emote Document + EmoteGrammar, SoulCatalogue, three dispatch paths
+  - [emotes.md](./docs/subsystems/emotes.md) — SoulMixin (emotes only), Emote Document + EmoteGrammar, SoulCatalogue, the sigil decides (`;word` catalog, `:text` free-form, a bare word never an emote)
   - [reactions.md](./docs/subsystems/reactions.md) — act-scoped emote aggregation, fixed-cadence flush, the `react` verb
   - [grouping.md](./docs/subsystems/grouping.md) — GroupApi facade over three GroupProvider impls, GroupRef typed strings
   - [comms.md](./docs/subsystems/comms.md) — acoustic Vocal speech vs aether comms (dm/tell), the person's `CommsMixin`
@@ -222,14 +222,14 @@ behavior. Read the relevant doc before editing in its area.
   - [stealth.md](./docs/subsystems/stealth.md) — actor-face of concealment: HidingMixin, motion degrades, ambush, the `wary` brain, TrapKit, the stealth Discipline
   - [accountability.md](./docs/subsystems/accountability.md) — unified harm-consent ledger: `accountability_events`, derive-on-read blame, producers-not-chokepoint
   - [chronicle.md](./docs/subsystems/chronicle.md) — append-only identity ledger: deed vs claim, three singularity patterns, the `chronicle` verb
-  - [consumer.md](./docs/subsystems/consumer.md) — the consumer stock (was participation): `consumer_events`, the grant, real-time decay, the engagement×renown projection
+  - [consumer.md](./docs/subsystems/consumer.md) — [retired → standing-ledger.md] the consumer stock; Play is lines on the standing ledger now
   - [advancement.md](./docs/subsystems/advancement.md) — growth measurement: Discipline catalog, Transcript, derive-on-read Competence bands, conferrals
   - [trait.md](./docs/subsystems/trait.md) — the personality layer: 19 opposed pairs, `disposition_events`, derive-on-read TraitPosition, regard baseline
   - [narrative.md](./docs/subsystems/narrative.md) — acts, beats and tropes: who is acting on every root (`acting`), the act id on every ledger, the exercise record, the versioned beat vocabulary, the trope matcher, the optional roster (`morality-commons`); ⭐ the kernel holds no moral opinion
   - [renown.md](./docs/subsystems/renown.md) — measured standing: `renown_events` → RenownStanding, reaction + reception signals, per-scope derive
-  - [influence.md](./docs/subsystems/influence.md) — the three-stock contract: StandingApi (was InfluenceApi), the labor stock, the account roll-up seam, conviction hold/flip/tally
-  - [standing-ledger.md](./docs/subsystems/standing-ledger.md) — one standing: `StandingApi`, the append-only standing ledger every chamber's awards are lines of, each chamber kept by its office (Fund the Receiver-General, Make the PM), Fund's alpha terms and the support intake that values a gift
-  - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, CreditRouting
+  - [influence.md](./docs/subsystems/influence.md) — the three-chamber contract: StandingApi (was InfluenceApi), the play bucket (`labor_events`), the account roll-up seam, conviction hold/flip/tally
+  - [standing-ledger.md](./docs/subsystems/standing-ledger.md) — one standing: `StandingApi`, the append-only standing ledger every chamber's awards are lines of, each chamber kept by its office (Fund the Receiver-General, Make the PM), Make's draw and pledges, Play's milestones · tropes · debt, every number from law, receipts and the award log
+  - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, `sharesOf` over the git authorship projection
   - [crafting.md](./docs/subsystems/crafting.md) — craft-resolve, Grade/Tool/Durable/Crafted mixins, Recipe docs, the by-hand manual build, Dave's Bar
   - [assembly.md](./docs/subsystems/assembly.md) — a made thing that KEEPS its parts: ⭐ transformation destroys identity, assembly preserves it; the bill on the kind + the parts record on the instance, `Joint` rows (reversibility decides `salvage`), localized wear and `repair`, the one verb `fit`, the families it composes on (no bill = one piece) and part state on the line, the wood column (`rive`/`saw`/`carve`, seasoning, the grain carry) and the compartment
   - [decay.md](./docs/subsystems/decay.md) — rust · rot · mold · frost · fade as AUTHORED per-part marks (a condition ceiling, lost metal, a failing band) or DERIVED ONCE at mint from a history of `decay-environment` stays — no clock; `DegradationMixin` on the material, `brush` as a protocol each host answers, `analyze soundness`
@@ -244,8 +244,9 @@ behavior. Read the relevant doc before editing in its area.
   - [credit.md](./docs/subsystems/credit.md) — money that is owed: the three-rung ladder (terms → inventory finance → working capital) gated on the borrower's own ledger, the reserve's window and the two rules, the Arrival Note, rates as the lender's posted Terms, default revealed-not-scheduled and cured by trading, and the estate — dormant · escheated · reclaimed
   - [collections.md](./docs/subsystems/collections.md) — canonical surfaces for collection-shaped mixins, naming axes
   - [hot-reload.md](./docs/subsystems/hot-reload.md) — HotReloadApi state machine, clone integration, controller dispatch
+  - [live-ops.md](./docs/subsystems/live-ops.md) — the box follows master: the version (read from the checkout), the `update_events` ledger, `reboot` (countdown, zero, the box's stop, the maintenance page), `update`, `MasterFollower` + `DeployNeed`'s table (bounded dependent reload, merges in order, holds, rollback, memory), deleted-vs-kept, the client's reboot mode, the kill switch
   - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: the PackApi reconcile installer, the contribution kinds (domain / document over `DocumentKinds` / settings / subject / wiki / command-view) and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `src/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the seventy shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no `src/` at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs via `src/behavior/`; a pack's own `src/lib/` for inherited substrate; the `archetype` kind; the stub trades; no seeders)
-  - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of material classes, `lint:material-classes`), Clade scope, BodyPlan + Species templates, a species' kingdom inherited from its kind, OrganismMixin, animacy gating
+  - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of material classes, `lint:material-classes`), Clade scope (the tree by `parent`), BodyPlan, Species decomposed the same way (capabilities · classes · `lint:species-classes`, `isPerson`), the rung a creature is named to, OrganismMixin, animacy gating
   - [vitals.md](./docs/subsystems/vitals.md) — body-state substrate: the Agent/Creature/Character split, VitalsMixin, BodyPlan anatomy, death seams
   - [harm.md](./docs/subsystems/harm.md) — the injury driver: `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, the medic vertical
   - [blood.md](./docs/subsystems/blood.md) — the blood loop: ABO type seeded on identity, the drawn unit's payload + freshness, the durative `bleed`/`transfuse` engaged acts and the `marrow` reserve, the transfusion-reaction condition, the operation catalogue + `Prescription` slip
@@ -752,6 +753,7 @@ create free-floating helper modules.
 | Command YAML | `packages/content/platform/content/platform/cmd/<category>/[<sub-area>/]` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
 | Hook | `platform/idea/hooks/` | `PascalCaseHook.ts` | PM `aroundSave` / `aroundDelete` hooks. |
 | Decorator | `lib/security/` | `decorators.ts` / `PascalCase.ts` | Decorator factories (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`, `ShadowSecurity`, `RequiresActive`). A decorator is a function by nature — these files are the only home where `export function` is the *concept*, not a stray helper. |
+| Law decorator | `lib/governance/` | `LawBinding.ts` | A decorator that binds code to the clause of law it enforces (`@law(LawClause.X)`, the typed `LawClause` ids beside it) — inert, imports `SecurityApi` alone, the gate notes a bound call for draw (`lint:laws`). Not a security concern, so not `lib/security/` (owner sign-off; standing W8). |
 
 "Pure helper functions that don't need security" is NOT a reason to
 dodge the Api pattern — Apis hold static utility methods perfectly
@@ -1292,9 +1294,9 @@ Some specific reminders worth keeping in front of mind:
 ## Authentication Flow (Brief)
 
 Google OAuth2 via Passport. Sequence: `/auth/google` → Google →
-`/auth/google/callback` → `Backend.handleAuthenticationSuccess` →
-`Application.findOrCreateUserFromGoogle` (creates/updates
-`GoogleProfile`, `User`; characters are minted at enroll — identity path `/platform/agent/Avatar/<playerId>` with NO per-player template row, snapshot-backed via the persistence spine)
+`/auth/google/callback` → the passport verify (`Backend`) →
+`Application.findOrCreateUserFromProvider` (creates/updates
+`User` + its `account_links` row — one record for every outside account; characters are minted at enroll — identity path `/platform/agent/Avatar/<playerId>` with NO per-player template row, snapshot-backed via the persistence spine)
 → session cookie → client redirected with `auth=success`. WebSocket
 upgrade reuses the express-session middleware.
 

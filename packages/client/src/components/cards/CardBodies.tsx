@@ -39,6 +39,8 @@ import { NavCard } from "../nav/NavCard";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { StreamControls } from "./StreamControls";
 import { WhichBody } from "./WhichBody";
+import { IllustrationBody } from "./IllustrationBody";
+import { IllustrationSetBody } from "./IllustrationSetBody";
 import { useOnAir } from "../../lib/stream/onAir";
 import React from "react";
 import styled from "styled-components";
@@ -47,6 +49,7 @@ import type {
   CompositionEntry,
   HelpTopic,
   PresenceStatus,
+  ReceiptFrame,
   ReleaseRow,
   RosterRow,
   StuffDetailRecord,
@@ -59,7 +62,7 @@ import { useStore } from "../../store/index";
 import type { CardState } from "../../store/cardFeedSlice";
 import { Figure, EntityName, tokens } from "../ui";
 import { websocketClient } from "../../services/websocket";
-import { mediaUrl } from "../../config";
+import { Illustration } from "../doc/Illustration";
 import { MmlRenderer } from "../MmlRenderer";
 import { InspectionBody } from "./InspectionBody";
 import { actionCommand, lookCommand, useLinkMode } from "./clickTarget";
@@ -716,18 +719,24 @@ function Composition({ stuffId }: { stuffId?: string }): React.ReactElement | nu
  */
 function PlaceIllustration({
   record,
+  onSendCommand,
+  onCommandPreview,
 }: {
   record: StuffDetailRecord | undefined;
+  onSendCommand: (command: string) => void;
+  onCommandPreview?: (command: string | null) => void;
 }): React.ReactElement | null {
   const illustration = record?.illustration;
   if (!illustration) return null;
   return (
-    <CardIllustration
-      src={mediaUrl(illustration)}
+    <Illustration
+      img={CardIllustration}
+      testId="place-illustration"
+      imageKey={illustration.key}
+      depicts={illustration.depicts}
       alt={record?.shortDescription ?? record?.displayName ?? ""}
-      onError={(e) => {
-        e.currentTarget.style.display = "none";
-      }}
+      onSendCommand={onSendCommand}
+      {...(onCommandPreview ? { onCommandPreview } : {})}
     />
   );
 }
@@ -1310,6 +1319,8 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
       return <HelpTopicBody topic={payload.topic} />;
     case 'survey':
       return <SurveyBody survey={payload.survey} />;
+    case 'receipt':
+      return <ReceiptBody receipt={payload.receipt} />;
     case 'which':
       return (
         <WhichBody
@@ -1318,6 +1329,14 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
           onSendCommand={onSendCommand}
           onCommandPreview={onCommandPreview}
         />
+      );
+    case 'illustration':
+      return (
+        <IllustrationBody label={payload.label} onSendCommand={onSendCommand} {...(onCommandPreview ? { onCommandPreview } : {})} />
+      );
+    case 'illustrationSet':
+      return (
+        <IllustrationSetBody set={payload.set} onSendCommand={onSendCommand} {...(onCommandPreview ? { onCommandPreview } : {})} />
       );
     case 'terminal':
       // A terminal card's body is the terminal itself; the terminal
@@ -1394,6 +1413,28 @@ function SurveyBody({ survey }: { survey: SurveyFrame }): React.ReactElement {
         </>
       ) : null}
       {survey.note ? <Prose>{survey.note}</Prose> : null}
+    </div>
+  );
+}
+
+/**
+ * ⭐ **A receipt** (standing plan W9) — one standing line opened: its
+ * heading, then its parts, acts and arithmetic exactly as the transcript
+ * printed them (the producer laid them out in columns, so they keep their
+ * lines), and the commits its git credit was read at — which only the card
+ * names.
+ */
+function ReceiptBody({ receipt }: { receipt: ReceiptFrame }): React.ReactElement {
+  return (
+    <div data-testid="card-receipt">
+      <Label>{receipt.ref}</Label>
+      <PreformattedMml>{[receipt.heading, ...receipt.lines].join("\n")}</PreformattedMml>
+      {receipt.commits.length > 0 ? (
+        <>
+          <Label>Commits</Label>
+          <PreformattedMml data-testid="receipt-commits">{receipt.commits.join("\n")}</PreformattedMml>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -1590,7 +1631,7 @@ function MqlBody(props: CardBodyProps): React.ReactElement {
         prose would be a picture of the wrong thing. When details carry
         their own media this is where it renders.
       */}
-      {!drilled && !isIdea && <PlaceIllustration record={record} />}
+      {!drilled && !isIdea && <PlaceIllustration record={record} onSendCommand={onSendCommand} onCommandPreview={onCommandPreview} />}
       {/*
         ⭐ The description is what the drill replaces. Everything below
         belongs to the object and stays put; the trail above says which

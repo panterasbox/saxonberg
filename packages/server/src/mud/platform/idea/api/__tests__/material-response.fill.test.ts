@@ -8,7 +8,7 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ConditionApi } from '../../../../api/condition';
 import { Creature } from '../../../../lib/creature/Creature';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import { StuffApi } from '../../../../api/stuff';
 import { makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';

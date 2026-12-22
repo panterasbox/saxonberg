@@ -1,0 +1,13 @@
+# `config <key> <value> --at <place>` (or another seat's verb) on a key a
+# place may set (paths W9, D13): a place's value is set by the seat its law
+# names, through that seat's verb — the `set-by-law` shape, naming who. The
+# requirements' transcript: "The sales tax is set by the Minister of Finance
+# (Treasury and Credit Act, S.1): `treasury set`."
+facts:
+  name: text
+  setBy: text
+  title: text
+  provision: text
+  verb: text
+says: "{{ name }} is set by {{ setBy }} ({{ title }}, {{ provision }}): `{{ verb }}`."
+topic: shell.error

@@ -1,0 +1,8 @@
+# The Compact's declaration (paths D10): every seat and office under
+# /compact goes to an account's Compact character alone — the offices at
+# /compact/offices and the Speakers' seats on /compact/legislature — and
+# nothing outside /compact (Offices Act 2.2).
+path: /compact
+name: Compact
+holders: compact-character
+cites: offices-act/2.2

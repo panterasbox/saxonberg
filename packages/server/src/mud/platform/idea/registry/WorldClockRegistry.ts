@@ -59,6 +59,7 @@ import type {
   WorldClockSnapshot,
 } from '../../../api/worldclock';
 import { WorldClockApi } from '../../../api/worldclock';
+import { AppApi } from '../../../api/app';
 import { WeatherApi } from '../../../api/weather';
 import { FireApi } from '../../../api/fire';
 import { AddressApi } from '../../../api/address';
@@ -262,11 +263,17 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       elapsedGameTimeS: state.elapsedGameTimeS,
       lastShutdownRealMs: state.lastShutdownRealMs,
     });
+    // ⭐ The clock stands still while the world is down (one clock;
+    // the reboot): a server booting a closed world holds it at the
+    // restored instant until the world opens (`AppBootstrap` resumes it
+    // beside `AppApi.openWorld`). A boot is minutes on the box, and hours
+    // of game time under load (the drive measured 4,143 game s).
+    if (!AppApi.isWorldOpen()) this.pauseClock();
     this.startSnapshotBackstop();
     this.registerSystemSchedules();
     console.info(
       `WorldClockApi: restored at ${state.elapsedGameTimeS}s ` +
-        `(scale ${this.scale}x)`,
+        `(scale ${this.scale}x)${this.paused ? ', held until the world opens' : ''}`,
     );
   }
 
@@ -632,7 +639,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
 
   private currentGameSeconds(): number {
     if (this.paused) return this.anchorGameTimeS;
-    const realDeltaMs = this.nowMs() - this.anchorRealMs;
+    // ⚠ Never before the anchor: the host's wall clock can step BACK (a
+    // VM's time sync), and on a fresh world (anchor 0) that read a NEGATIVE
+    // game time — stamped into a kept good's thermal clock at boot, it was
+    // refused at the next restore and the world could not boot (the paths
+    // drive's restart; species saw it first).
+    const realDeltaMs = Math.max(0, this.nowMs() - this.anchorRealMs);
     return (
       this.anchorGameTimeS + (realDeltaMs / MS_PER_SECOND) * this.scale
     );
@@ -779,6 +791,19 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
           .catch((err: unknown) => console.error('[archive] the late copy failed', err));
       },
       { tag: 'archive:late-copy', system: 'archive' },
+    );
+    // ⭐ The standing week's close (standing plan D10): on the WALL clock,
+    // Saturday 10:00 Pacific by the Standing Act — after the packs install
+    // (the week is the law's), so on the same short delay: a missed week
+    // closes first, then the next close is armed; each close arms the next.
+    this.after(
+      Quantity.of(60, 's'),
+      () => {
+        import('../../../api/standing')
+          .then(({ StandingApi }) => StandingApi.armWeekly())
+          .catch((err: unknown) => console.error('[standing] the week\'s close could not be armed', err));
+      },
+      { tag: 'standing:week-close', system: 'standing' },
     );
   }
 

@@ -696,7 +696,7 @@ describe("general-store content integrity", () => {
     const row = manifest.requires.title.find(
       (p) => p.extent === "/world/terminus/city/general-store",
     );
-    expect(row?.holder).toEqual({ group: "terminus" });
+    expect(row?.holder).toEqual({ group: "/world/terminus/groups/terminus" });
   });
 
   it("no shelf good uses an off-allowlist (Stackable-risking) class", () => {

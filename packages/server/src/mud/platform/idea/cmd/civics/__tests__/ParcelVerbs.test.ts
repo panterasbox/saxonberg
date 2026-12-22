@@ -93,7 +93,7 @@ async function runController(
   });
 }
 
-const LOUNGE_OWNER: ParcelOwner = { kind: "group", name: "lounge" };
+const LOUNGE_OWNER: ParcelOwner = { kind: "group", path: "/world/lounge/groups/lounge" };
 
 describe("TitleSubdivideController", () => {
   beforeEach(() => {

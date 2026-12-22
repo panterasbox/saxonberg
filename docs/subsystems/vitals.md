@@ -64,8 +64,9 @@ partition.
 
 `VitalsMixin`/`ReservedMixin` compose only onto animate biological
 organisms (every Creature → Character → Avatar; a future bullfrog NPC is
-a `Creature`). Non-animate species (the Plantae peace lily, the
-Constructa tutor-bot) have no Stuff class and never become Creatures.
+a `Creature`). Non-animate species (the Plantae peace lily) have no Stuff class and
+never become Creatures; the constructed people's species composes no
+`Physiology`, so it has no vital profile of its kind.
 
 ## `VitalsMixin` surface
 
@@ -151,8 +152,8 @@ converters + tag tables) ship in `lib/quantity.ts` — see
 non-negative) live on the `setVitalSign` setter.
 
 Healthy baselines + survivable bands are **per-species**, read from
-`Species.vitalProfile` (`{ baseline, survivableMin, survivableMax }` per
-sign, a flat record — no marshaller, like `visionProfile`). Authored for
+the species' `vitalProfile` (the `Physiology` capability's; `{ baseline,
+survivableMin, survivableMax }` per sign, a flat record — no marshaller). Authored for
 the Animalia roster (7 humanoids + the bullfrog, an ectotherm with
 distinct bands). `UNIVERSE_DEFAULT_VITAL_PROFILE` (engine constant,
 Homo-sapiens-shaped) backstops any animate species without one — mirrors

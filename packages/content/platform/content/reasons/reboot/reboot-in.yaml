@@ -1,0 +1,9 @@
+# The countdown's line (live-ops): to every connection at 10, 5 and 1
+# minutes (a reboot scheduled sooner starts at once), to someone who logs
+# in during it, and as bare `reboot` reads it. The first line of a
+# countdown carries the reason; the later marks do not.
+facts:
+  left: text
+  why: text
+says: "The world reboots in {{ left }}{% if why != '' %} — {{ why }}{% endif %}."
+topic: session.notice

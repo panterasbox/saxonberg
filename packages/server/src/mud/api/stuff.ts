@@ -600,7 +600,13 @@ export class StuffApi {
     }
 
     let ClassConstructor: StuffConstructor<T> | undefined;
-    const reloaded = HotReloadApi.getCurrentExport(absoluteClassPath, className);
+    // ⭐ The named export, else `default` — the cold path's own order. A
+    // row-backing class is a DEFAULT export, so asking by name alone never
+    // found a reloaded one and every clone kept the boot copy (the dependent reload's
+    // wire step found it).
+    const reloaded =
+      HotReloadApi.getCurrentExport(absoluteClassPath, className) ??
+      HotReloadApi.getCurrentExport(absoluteClassPath, 'default');
     if (reloaded) {
       ClassConstructor = reloaded as StuffConstructor<T>;
     }
@@ -935,8 +941,26 @@ export class StuffApi {
     // Coalesce concurrent first-resolution onto one shared clone (see
     // #pendingSingletons) so the second caller doesn't trip the cycle
     // guard in clone().
+    // ⭐⭐ A wait on a clone still in flight is a WAIT, recorded like the
+    // wait on an establishment (found hunting the paths build's
+    // intermittent boot hang). Unrecorded, a walk that reached a room whose
+    // clone another chain had in flight waited on it invisibly; when that
+    // room's establishment reached back into the walk the cycle check saw
+    // no cycle, and each waited on the other forever — CPU flat, no error.
     const pending = this.#pendingSingletons.get(path);
-    if (pending) return pending as Promise<T>;
+    if (pending) {
+      if (this.#mayAwaitEstablishment(path)) return (await this.#awaitEstablishment(path, pending)) as T;
+      // ⛔ finalize #13: no instance stands yet and the clone in flight is —
+      // directly or through what it waits on — waiting on THIS chain. Handing
+      // back its promise deadlocked silently (each waited on the other
+      // forever, CPU flat, no error); there is nothing to take as it stands,
+      // so the cycle is a defect, and it is named.
+      const chain = [...(this.#establishing.getStore() ?? [])].join(' → ');
+      throw new Error(
+        `StuffApi.singleton('${path}'): its first clone is in flight and waits on this chain ` +
+          `(${chain || 'none'} → ${path}) — a singleton's establishment reached back for itself`,
+      );
+    }
     const chain = new Set(this.#establishing.getStore() ?? []);
     chain.add(path);
     const p = this.#establishing.run(chain, () => this.clone<T>(path, context)
@@ -1073,9 +1097,11 @@ export class StuffApi {
     if (this.#indexes.byTemplatePath.exact(path).length > 0) return;
     const inFlight = this.#pendingSingletons.get(path);
     if (inFlight !== undefined) {
-      // A clone waits for the row; a row loading does not (see above).
-      if (holderPath && !this.#pendingSingletons.has(holderPath)) {
-        await inFlight.catch(() => undefined);
+      // A clone waits for the row; a row loading does not (see above). The
+      // wait is recorded, and skipped where it would close a cycle (see
+      // `singleton`).
+      if (holderPath && !this.#pendingSingletons.has(holderPath) && this.#mayAwaitEstablishment(path)) {
+        await this.#awaitEstablishment(path, inFlight).catch(() => undefined);
       }
       return;
     }
@@ -1092,7 +1118,9 @@ export class StuffApi {
       if (this.#indexes.byTemplatePath.exact(path).length > 0) return;
       const raced = this.#pendingSingletons.get(path);
       if (raced !== undefined) {
-        if (holderPath && !this.#pendingSingletons.has(holderPath)) await raced.catch(() => undefined);
+        if (holderPath && !this.#pendingSingletons.has(holderPath) && this.#mayAwaitEstablishment(path)) {
+          await this.#awaitEstablishment(path, raced).catch(() => undefined);
+        }
         return;
       }
       await this.singleton(path);
@@ -2170,7 +2198,9 @@ export class StuffApi {
           `'${absoluteClassPath}' — was unloaded via HotReloadApi.unload`
       );
     }
-    const reloaded = HotReloadApi.getCurrentExport(absoluteClassPath, className);
+    const reloaded =
+      HotReloadApi.getCurrentExport(absoluteClassPath, className) ??
+      HotReloadApi.getCurrentExport(absoluteClassPath, 'default');
     if (reloaded) return reloaded;
 
     const modulePath = pathToFileURL(absoluteClassPath).href;

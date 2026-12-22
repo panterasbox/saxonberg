@@ -20,27 +20,12 @@ describe('User', () => {
   });
 
   describe('persistentFields', () => {
-    it('should include googleProfileId', () => {
-      expect(MixinApi.getAllPersistentFields(User)).toContain('googleProfileId');
-    });
-
-    it('should include twitchProfileId (the second provider FK)', () => {
-      expect(MixinApi.getAllPersistentFields(User)).toContain('twitchProfileId');
-    });
-
-    it('should include kickProfileId (the third provider FK)', () => {
-      expect(MixinApi.getAllPersistentFields(User)).toContain('kickProfileId');
-    });
-
     it('should include playerIds (authoritative character-ownership list)', () => {
       expect(MixinApi.getAllPersistentFields(User)).toContain('playerIds');
     });
 
-    it('should be exactly the provider FKs + playerIds + the Compact character', () => {
+    it('should be exactly playerIds + the Compact character — no provider keys (account links D31)', () => {
       expect(MixinApi.getAllPersistentFields(User)).toEqual([
-        'googleProfileId',
-        'twitchProfileId',
-        'kickProfileId',
         'playerIds',
         'compactPlayerId',
       ]);
@@ -48,32 +33,6 @@ describe('User', () => {
   });
 
   describe('User instance', () => {
-    it('should leave both provider FKs unset by default', () => {
-      const user = new User();
-      expect(user.googleProfileId).toBeUndefined();
-      expect(user.twitchProfileId).toBeUndefined();
-    });
-
-    it('hasAnyProvider reflects the at-least-one invariant', () => {
-      const user = new User();
-      expect(user.hasAnyProvider()).toBe(false);
-      user.googleProfileId = 'gp-1';
-      expect(user.hasAnyProvider()).toBe(true);
-      user.googleProfileId = undefined;
-      user.twitchProfileId = 'tp-1';
-      expect(user.hasAnyProvider()).toBe(true);
-
-      const kickOnly = new User();
-      kickOnly.kickProfileId = 'kp-1';
-      expect(kickOnly.hasAnyProvider()).toBe(true);
-    });
-
-    it('profileFieldFor maps providers to FK field names', () => {
-      expect(User.profileFieldFor('google')).toBe('googleProfileId');
-      expect(User.profileFieldFor('twitch')).toBe('twitchProfileId');
-      expect(User.profileFieldFor('kick')).toBe('kickProfileId');
-    });
-
     it('should initialize playerIds to an empty array', () => {
       const user = new User();
       expect(Array.isArray(user.playerIds)).toBe(true);

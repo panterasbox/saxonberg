@@ -44,7 +44,7 @@ describe('house applications · application · decline', () => {
   it('`house applications`, bare and `at` an organization', () => {
     expect(bind('house applications').subcommand).toBe('applications');
     expect(bind('house applications').organization).toBeUndefined();
-    expect(bind('house applications at /compact/constabulary').organization).toBe('/compact/constabulary');
+    expect(bind('house applications at /compact/executive/organization/constabulary').organization).toBe('/compact/executive/organization/constabulary');
   });
 
   it('`house application 3`', () => {

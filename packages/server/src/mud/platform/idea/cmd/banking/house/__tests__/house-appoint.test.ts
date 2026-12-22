@@ -39,12 +39,13 @@ import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { PersistenceManager } from '../../../../../../../backend/PersistenceManager';
 import { withSaveMany } from '../../../../../../lib/persistence/__tests__/pm-fake';
 import { MessageApi } from '../../../../../../api/message';
+import { installKeptFake } from '../../../../../../lib/document/__tests__/kept-fake';
 
 class OrganizationEntity extends OrganizationRow {
   static _mixinName = 'OrganizationEntity';
 }
 
-const ORG = '/compact/press';
+const ORG = '/compact/executive/organization/press';
 const HOLDER = '/platform/agent/Avatar/dave';
 const APPOINTEE = '/platform/agent/Avatar/alice';
 const POSITION = 'communications-director';
@@ -192,7 +193,7 @@ describe('mustHoldAppointingAuthority', () => {
 });
 
 describe('house appoint', () => {
-  /** ⭐ The `hires` rows an appointment writes (hiring W3, D1), kept in memory. */
+  /** The rows the store keeps, in memory. */
   let hires: Record<string, unknown>[];
   let said: string[];
   beforeEach(() => {
@@ -230,6 +231,7 @@ describe('house appoint', () => {
   });
 
   it('fills the position, with the right organizationPath and positionKey (AC 6)', async () => {
+    const kept = installKeptFake();
     const org = makeOrg();
     const dave = makeAvatar('dave');
     const alice = makeAvatar('alice');
@@ -258,8 +260,8 @@ describe('house appoint', () => {
     // ⭐ hiring W3: the noun and the name, and — a person appoints here, so
     // the seat is reviewed — the direct appointment's row (D1).
     expect(said.join('\n')).toMatch(/is now communications-director at /);
-    expect(hires).toHaveLength(1);
-    expect(hires[0]).toMatchObject({ ad: null, state: 'appointed', applicant: APPOINTEE, position: POSITION });
+    expect(kept.rows()).toHaveLength(1);
+    expect(kept.rows()[0]).toMatchObject({ ad: null, state: 'appointed', applicant: APPOINTEE, position: POSITION });
   });
 
   it('rejects an unknown position rather than inventing one', async () => {

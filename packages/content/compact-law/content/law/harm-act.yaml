@@ -106,10 +106,10 @@ articles:
       - id: "2.3"
         text: >-
           A blow that would spread to others is refused before it lands unless
-          every other sentient it would reach already stands under terms they
+          every other person it would reach already stands under terms they
           consented to with the one striking.
         enforcement: wall
-        judges: { criterion: consented terms with every sentient in the spread, appeal: none }
+        judges: { criterion: consented terms with every person in the spread, appeal: none }
         deliberation: [CombatLogic.mayDeliverToImpl — a bystander never agreed to the fight]
   - id: "3"
     title: Reading the record
@@ -123,14 +123,14 @@ articles:
         deliberation: [producers — combat; HazardMixin (placedBy only); Metabolic (maker is somebody else)]
       - id: "3.2"
         text: >-
-          The record reads a harm as a crime when the sentient harmed did not
+          The record reads a harm as a crime when the person harmed did not
           consent — for a death, when they were killed under lethal terms they
           did not consent to. This is how the record tells a hunt from a
           grudge; what follows from it is for the place, and for the law that
           later attaches a consequence.
         enforcement: witness
         judges: { criterion: the earliest death or harm on the record, its terms and consent, appeal: none — no consequence yet follows }
-        deliberation: [deriveBlame — death → lethal ∧ ¬consented ∧ sentient; harm → ¬consented ∧ sentient]
+        deliberation: [deriveBlame — death → lethal ∧ ¬consented ∧ person; harm → ¬consented ∧ person]
       - id: "3.3"
         text: >-
           The reading is made each time the record is read, so a change to it

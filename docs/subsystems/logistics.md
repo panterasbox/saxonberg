@@ -575,11 +575,18 @@ transferred from NPCs to players.
 - **`restocks`** posts what the rail is short of and **receives** what a
   hauler leaves on the bench. The hauler buys at the supplier and is
   reimbursed on delivery, so the distributor is still paid and the
-  consignors still see their resale. ⭐ A par line that carries
-  `rewardPerUnit` is priced by the unit, and the keeper orders only what
-  the house can fund at that rate — a young house asks for three blocks,
-  not eight it cannot pay for (sugar W6; a refused posting ordered
-  nothing at all). A stackable line is ordered by its tag, never its row.
+  consignors still see their resale. ⭐ The reward is **the goods at the
+  supplier's posted prices plus the carriage** (the duty's `reward`;
+  owner, 2026-12-17), computed when the order is posted: the pieces of
+  the line's exemplar on the supplier's counter (else its cheapest piece
+  of the category, by what one holds — a bag of ten limes is ten) that
+  cover the shortfall, at the counter's price. Nothing is authored per
+  line, and a line the counter sells nothing of is not posted. The keeper
+  orders only what the house can fund — a young house asks for three
+  blocks, not eight it cannot pay for (sugar W6; a refused posting
+  ordered nothing at all). A stackable line is ordered by its tag, never
+  its row. ⚠ Paying the supplier directly (a purchase credential, the
+  reward carriage only) is [markets-slate](../slates/society/markets-slate.md)'s.
 - **`hauls`** (the carter) covers any posting nobody took inside its
   window, on the **same `Journey` object** a player drives.
 - **`consigns`** ⚠ **walks**, and does not post. See below — the reason
@@ -1149,3 +1156,4 @@ towed. Fords read the BODY now (`FordExit.verdictFor`) — the flood threshold
 is retired. See [river.md](./river.md).
 
 - **2026-12-12 (eternal-city /finalize).** A cart carried on the TPA is refused before charging when it would not fit the arrival room.
+- **2026-12-17 (standing, MR !890, `86db7d5e61..5aa4de33a3`).** A restock's reward is the goods at the supplier's posted prices plus the carriage (the duty's `reward`, 3z), priced at posting; `ParLine.rewardPerUnit` is retired.

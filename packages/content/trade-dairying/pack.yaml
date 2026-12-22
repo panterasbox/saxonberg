@@ -29,4 +29,4 @@ description: >-
 requires:
   # The mechanism is the trade's; the creameries are the realm's.
   title:
-    - { extent: /trade/dairying, holder: { organization: /compact/trade } }
+    - { extent: /trade/dairying, holder: { organization: /compact/executive/organization/trade } }

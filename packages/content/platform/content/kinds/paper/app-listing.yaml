@@ -2,14 +2,15 @@
 # arrival D21, the Exchange build): `content/apps/<key>.yaml`, naming the App
 # row a line installs (`app:`) and how it is sold — `free` (the default),
 # `owned` (one payment, kept) or `subscription` (a `termDays` term that
-# renews) — at a `price` in z, paid to its `publisher` (a Business row). The listing's leaf is the word `apps install <key>`
-# types, and it is unique: a second pack listing the same word is refused at
-# install — the collision is settled when the app is published.
+# renews) — at a `price` in z, paid to its `publisher` (a Business row). A
+# listing is named by the shortest unique suffix of its path (paths W4): two
+# packs may each list a `clock`, and `apps install` then wants more of the
+# path (`ice/apps/clock`, or the whole of it).
 title: App listing
 traits:
   shipped: { dir: apps }
   catalogued: { by: /platform/idea/AppStore, load: whole }
-  keyworded: { unique: true }
+  keyworded: {}
 fields:
   app: { type: string, required: true }
   price: { type: number, default: 0 }

@@ -47,9 +47,9 @@ const PRO = '/test/exchange/app/pro';
 const DAY = 86_400;
 
 const STORE: StoreApp[] = [
-  { key: 'testbed-notes', path: NOTES, price: 10, license: 'owned', termDays: 0, publisher: '/test/exchange/publisher' },
-  { key: 'testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
-  { key: 'testbed-pro', path: PRO, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
+  { key: 'testbed-notes', listing: '/test/apps/testbed-notes', path: NOTES, price: 10, license: 'owned', termDays: 0, publisher: '/test/exchange/publisher' },
+  { key: 'testbed-plus', listing: '/test/apps/testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
+  { key: 'testbed-pro', listing: '/test/apps/testbed-pro', path: PRO, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
 ];
 
 class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(CommandGiverMixin(Body)))) {
@@ -104,7 +104,13 @@ beforeEach(() => {
   vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('zorkmid' as never);
   vi.spyOn(BankingApi, 'canSettle').mockImplementation((m) => (exchange?.balance ?? 0) >= m.minor);
   vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue(undefined as never);
-  vi.spyOn(TemplateApi, 'appStore').mockReturnValue({ published: async () => STORE } as never);
+  vi.spyOn(TemplateApi, 'appStore').mockReturnValue({
+    published: async () => STORE,
+    lookup: async (typed: string) => {
+      const found = STORE.find((a) => a.key === typed || a.listing === typed);
+      return found ? { kind: 'one', one: found } : { kind: 'none', offered: [] };
+    },
+  } as never);
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
     const made = makeStuff(() => new App());
     stampTemplatePathForTest(made, path);
@@ -126,6 +132,27 @@ describe('installing is buying', () => {
     expect(exchange!.sales).toHaveLength(1);
     expect(exchange!.sales[0]).toMatchObject({ listing: 'testbed-notes', publisher: STORE[0]!.publisher });
     expect(line.hasApp('notes')).toBe(true);
+  });
+
+  it('⭐ two packs listing a `clock`: two licenses, by path; the store prints each by its shortest suffix (paths W4)', async () => {
+    const CLOCK_A = '/test/exchange/app/clock';
+    const CLOCK_B = '/test/ice/app/clock';
+    STORE.push(
+      { key: 'clock', listing: '/platform/apps/clock', path: CLOCK_A, price: 10, license: 'owned', termDays: 0, publisher: '/test/exchange/publisher' },
+      { key: 'clock', listing: '/trade/ice/apps/clock', path: CLOCK_B, price: 10, license: 'owned', termDays: 0, publisher: '/test/exchange/publisher' },
+    );
+    try {
+      const { line } = await person('clock');
+      expect((await line.install(CLOCK_B)).ok).toBe(true);
+      expect(exchange!.sales[0]).toMatchObject({ listing: 'ice/apps/clock' });
+      // The other clock is still for sale: buying one licensed only itself.
+      const other = await line.quoteInstall(CLOCK_A);
+      expect(other.ok && other.due?.minor).toBe(1000);
+      expect(line.licenseStates().map((l) => l.listing)).toEqual(['ice/apps/clock']);
+      expect((await line.offered()).map((o) => o.key)).toContain('platform/apps/clock');
+    } finally {
+      STORE.splice(3);
+    }
   });
 
   it('⭐ unaffordable: refused before any money moves, and nothing installs', async () => {
@@ -166,7 +193,7 @@ describe('a subscription', () => {
     await line.renewDue();
     await line.renewDue(); // a second read across the same boundary
     expect(exchange!.sales).toHaveLength(2);
-    expect(line.getCredential('license')?.get('testbed-plus')?.paidThroughS).toBe(now + 30 * DAY);
+    expect(line.getCredential('license')?.get('/test/apps/testbed-plus')?.paidThroughS).toBe(now + 30 * DAY);
     expect(line.hasRenewalDue()).toBe(false);
   });
 

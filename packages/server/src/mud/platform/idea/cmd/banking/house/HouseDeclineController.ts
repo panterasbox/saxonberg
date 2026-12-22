@@ -19,6 +19,8 @@ import { GrammarApi } from '../../../../../api/grammar';
 interface DeclineModel extends CommandModel {
   /** The application's number. */
   application?: string;
+  /** `at <house>` — whose application, when two houses you appoint for share the number (paths D7). */
+  organization?: string;
   /** One job of it (`--for`). */
   position?: string;
   /** The note the applicant reads (`--note`). */
@@ -30,6 +32,7 @@ export default class HouseDeclineController extends HouseControllerBase<DeclineM
     const answer = await EmploymentApi.decline(model.application ?? '', {
       position: model.position,
       note: model.note,
+      at: model.organization,
     });
     if (!answer.ok) return this.refuse(context, answer);
     const byOrg = new Map<string, string[]>();

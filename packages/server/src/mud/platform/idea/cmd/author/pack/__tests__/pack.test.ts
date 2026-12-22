@@ -77,7 +77,7 @@ const OK: PackReconcileResult = {
   failure: null,
   requires: {
     groupsCreated: [], groupsFound: [], titlesGranted: [], titlesKept: [],
-    titleConflicts: [], membersAdded: [], skippedSold: [],
+    titlesRegranted: [], titleConflicts: [], membersAdded: [], skippedSold: [],
   },
   boot: { 'sync-read': 0, producer: 0 },
   staffed: false,
@@ -184,15 +184,15 @@ describe('pack — one controller per subcommand', () => {
   it('provision <packId> → PackApi.provision; prints maintainers, groups and titles', async () => {
     const provision = vi.spyOn(PackApi, 'provision').mockResolvedValue({
       packId: 'world-seed',
-      maintainers: { group: 'world-seed-maintainers', staffed: false, members: [] },
-      groups: [{ name: 'duncan-hall', members: 1 }],
+      maintainers: { group: '/world-seed/groups/maintainers', staffed: false, members: [] },
+      groups: [{ path: '/studio/eternal/duncan-hall/groups/staff', members: 1 }],
       titles: [{ extent: '/studio/eternal/duncan-hall', holder: "group 'duncan-hall'", outcome: 'held' }],
     });
     await run({ subcommand: 'provision', packId: 'world-seed' });
     expect(provision).toHaveBeenCalledWith('world-seed');
     const out = told.join('\n');
     expect(out).toContain('UNSTAFFED');
-    expect(out).toContain('duncan-hall (1 member(s))');
+    expect(out).toContain('/studio/eternal/duncan-hall/groups/staff (1 member(s))');
     expect(out).toContain("/studio/eternal/duncan-hall — group 'duncan-hall' [held]");
     await run({ subcommand: 'provision' });
     rejected('pack-required');
@@ -211,6 +211,24 @@ describe('pack — one controller per subcommand', () => {
     const out = told.join('\n');
     expect(out).toContain('maintainers: p-maintainers — staffed');
     expect(out).toContain('title conflict: /studio/x');
+  });
+
+  it('status names a delete that waits on what somebody keeps, with the count', async () => {
+    vi.spyOn(PackApi, 'status').mockResolvedValue([
+      {
+        packId: 'p', discovered: true, refused: null, manifestVersion: '0.1.0', rung: 'data', code: null, dependsOn: [],
+        maintainers: { group: 'p-maintainers', staffed: true },
+        titleConflicts: [],
+        record: {
+          version: '0.1.0', appliedAt: 'T', principal: 'bootstrap', status: 'applied', failure: null, pins: [],
+          conflicts: [
+            { path: '/stuff/thing/old-tumbler', kind: 'domain', detectedAt: 'T', baselineHash: 'a', dbHash: 'a', packHash: '', reason: 'deleted-vs-kept', kept: 3 },
+          ],
+        },
+      },
+    ]);
+    await run({ subcommand: 'status' });
+    expect(told.join('\n')).toContain("/stuff/thing/old-tumbler — deleted-vs-kept: 3 in somebody's keeping (since T)");
   });
 
   it('sync <packId> → PackApi.sync; defaults to base-library', async () => {

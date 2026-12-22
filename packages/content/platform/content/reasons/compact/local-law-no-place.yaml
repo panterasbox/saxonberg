@@ -1,0 +1,7 @@
+# `treasury set <row> <value> --at <place>` naming no locality — not by its
+# name, its address, a path, or `here` (paths W9; G10). Worded by the build —
+# no transcript line.
+facts:
+  place: text
+says: "No place is known as {{ place }}."
+topic: shell.error

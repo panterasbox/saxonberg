@@ -1,3 +1,3 @@
 # corpo-vionne
 
-The `domain` kind: the Corpo mark (`/stuff/idea/corpo/Corpo/vionne`) and every Brand whose `data.owner` is `vionne`. The `/corpo/vionne` Organization entry in `mud/bootstrap.ts` and the `config/groups.yaml` board row stay platform-seeded (D12).
+The `domain` kind: the Corpo mark (`/stuff/idea/corpo/Corpo/vionne`), its Brands at `/corpo/vionne/brands/<mark>` (the firm's marks live under the firm; the owner is the folder), and the Organization at `/corpo/vionne/organization` — `/corpo/vionne` is the firm's folder, its pen the committee's title claim.

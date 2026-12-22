@@ -525,6 +525,11 @@ function App() {
           Array.isArray(data.providers) ? data.providers : null,
         );
 
+      // The account's own links, for the account page (account links D33).
+      useStore
+        .getState()
+        .setAccountLinks(Array.isArray(data.links) ? data.links : []);
+
       // ⚠ Copied across only when the server actually sent them. An
       // absent field must stay absent — the front door renders each of
       // these as a claim, and a defaulted one would be a claim nobody
@@ -533,6 +538,10 @@ function App() {
         ...(typeof data.online === "number" ? { online: data.online } : {}),
         ...(typeof data.resetPolicy === "string" && data.resetPolicy
           ? { resetPolicy: data.resetPolicy }
+          : {}),
+        ...(data.kept === true ? { kept: true as const } : {}),
+        ...(data.build && typeof data.build.version === "string"
+          ? { build: data.build }
           : {}),
       });
 

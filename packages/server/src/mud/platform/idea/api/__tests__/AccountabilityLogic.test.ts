@@ -42,7 +42,7 @@ async function seed(
   ev.lethality = fields.lethality ?? 'lethal';
   ev.stopCondition = fields.stopCondition ?? 'death';
   ev.consented = fields.consented ?? false;
-  ev.sentient = fields.sentient ?? true;
+  ev.person = fields.person ?? true;
   ev.realAt = fields.realAt;
   await ev.save();
 }
@@ -80,7 +80,7 @@ describe('CombatApi.blameFor delegation — the pinned migration regression', ()
       victim: '/platform/agent/Avatar/duelist',
       lethality: 'lethal',
       consented: true,
-      sentient: true,
+      person: true,
       realAt: 10,
     });
     const v = await CombatApi.blameFor('/platform/agent/Avatar/duelist');
@@ -94,7 +94,7 @@ describe('CombatApi.blameFor delegation — the pinned migration regression', ()
       victim: '/platform/agent/Avatar/townsperson',
       lethality: 'lethal',
       consented: false,
-      sentient: true,
+      person: true,
       realAt: 10,
     });
     const v = await CombatApi.blameFor('/platform/agent/Avatar/townsperson');
@@ -107,7 +107,7 @@ describe('CombatApi.blameFor delegation — the pinned migration regression', ()
       victim: '/obj/wolf',
       lethality: 'lethal',
       consented: false,
-      sentient: false,
+      person: false,
       realAt: 10,
     });
     const v = await CombatApi.blameFor('/obj/wolf');
@@ -127,7 +127,7 @@ describe('AccountabilityApi — the trap (harm) producer read', () => {
       killer: '/platform/agent/Avatar/trapper',
       lethality: 'non-lethal',
       consented: false,
-      sentient: true,
+      person: true,
       realAt: 5,
     });
     expect(await AccountabilityApi.crimeFor('/platform/agent/Avatar/passerby')).toBe(true);
@@ -140,7 +140,7 @@ describe('AccountabilityApi — the trap (harm) producer read', () => {
       kind: 'harm',
       victim: '/obj/boar',
       consented: false,
-      sentient: false,
+      person: false,
       realAt: 5,
     });
     expect(await AccountabilityApi.crimeFor('/obj/boar')).toBe(false);

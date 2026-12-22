@@ -78,7 +78,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
   }, 300_000);
 
   afterAll(async () => {
-    for (const [key, value] of SHIPPED) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
+    for (const [key, value] of SHIPPED) await founder?.cmd(`testharness setting ${key} ${value}`).catch(() => undefined);
     for (const s of opened) if (s.isOpen()) s.close();
   }, 120_000);
 
@@ -86,7 +86,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     const name = uniqueHandle('mgls-iffy');
     const iffy = await Session.open(name, { startLocation: PLAZA, forwardedFor: ADDR });
     opened.push(iffy);
-    expectOk(await founder.cmd('config moderation.default.network 3m'));
+    expectOk(await founder.cmd('testharness setting moderation.default.network 3m'));
 
     const account = await said(founder, `mod ban ${name} --account --for 2m --rule 2 --yes`);
     expectOk(account.r);
@@ -116,14 +116,18 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
   }, 900_000);
 
   it('S2 · a three-week hold is cut to the backstop and ends there', async () => {
-    expectOk(await founder.cmd('config moderation.holdBackstop 2m'));
+    expectOk(await founder.cmd('testharness setting moderation.holdBackstop 2m'));
     const seat = await Session.open(uniqueHandle('mgls-dee'), { startLocation: PLAZA });
     const bea = await Session.open(uniqueHandle('mgls-bea'), { startLocation: PLAZA, accountAgeS: 86_400 });
     opened.push(seat, bea);
+    // Names resolve only for people the speaker knows: introduce both before
+    // the founder appoints the seat and the seat mutes Bea (court.dirty does
+    // the same). Without it `house appoint <handle>` is `no-target` (#239).
+    for (const s of [seat, bea]) expectOk(await s.cmd('introduce'));
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // the seat as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
     expectOk(await founder.cmd(`house appoint ${seat.handle} to member at /guild/moderators`));
-    expectOk(await founder.cmd(`house appoint ${seat.handle} to constable at /compact/constabulary`));
+    expectOk(await founder.cmd(`house appoint ${seat.handle} to constable at /compact/executive/organization/constabulary`));
 
     const hold = await said(seat, `mod mute ${bea.handle} --realm --for 3w`);
     expectOk(hold.r);

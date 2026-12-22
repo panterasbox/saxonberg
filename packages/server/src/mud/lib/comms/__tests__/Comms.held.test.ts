@@ -14,7 +14,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { ScheduleApi } from '../../../api/schedule';
 import { MessageApi } from '../../../api/message';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';

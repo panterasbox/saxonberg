@@ -652,7 +652,7 @@ freeFrom: /world/saxonberg/watch-house/place/watch-house   # no lock refuses lea
 accessRecord:
   notice: CONSTABLES ONLY.                      # the plate's words
   admits:
-    - { organization: /compact/constabulary, position: constable }
+    - { organization: /compact/executive/organization/constabulary, position: constable }
     - { organization: /guild/moderators }   # every member
 ```
 

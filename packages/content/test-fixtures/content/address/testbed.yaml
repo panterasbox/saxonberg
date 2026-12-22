@@ -1,0 +1,11 @@
+# The testbed — the Locality of the wire suite's scaffold (test-world-lifecycle
+# D2). ⚠ TEST-ONLY. It claims `testbed`, which the testbed zone authors as its
+# address; the row sits at that address under `/address` (paths W11).
+class: /platform/idea/Locality
+data:
+  name: The Testbed
+  # ⭐ The testbed's public things (cast-in-winter W8): the works' cistern,
+  # and the works, warmed by its forge — what a drive's hand falls to.
+  commons:
+    - /world/testbed/thing/cistern
+    - /world/testbed/place/works

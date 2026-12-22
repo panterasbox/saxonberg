@@ -20,7 +20,7 @@
  *   A finding names the folder, its count and its largest families.
  * - **Arm F — one family (rows).** A folder whose leaf is the kebab-case
  *   name of a class or of a kind (an `abstract: true` row's leaf) is a
- *   FAMILY folder; `kind/` holds the enclosing family's abstract rows; a
+ *   FAMILY folder (so is its plural, `brands/` — paths W5); `kind/` holds the enclosing family's abstract rows; a
  *   folder under `<root>/idea/cmd/<category>/` is a verb's; a folder
  *   under `/platform/idea` named for a role holds rows whose class name
  *   ends in that word. Two checks: (1) every row under a family folder IS
@@ -79,13 +79,13 @@ export const ARM_F_HARD = true;
  * ⭐ Subject folders (named for no class, kind, verb or role) — census, then ratchet (row-folders W9).
  * It may fall, never rise: a new folder is named for the family it holds.
  */
-export const SUBJECT_FOLDER_CEILING = 313; // master merge (!857, 2026-12-13), measured: alpha-places 311 + 2 the floor brought, under this branch's counting rule = 313. // master merge (!861): base 841, floor +1, eternal-city +7 → 849. // floor W4: +1, `/compact/legislature` — the legislature's branch (owner ruling 2026-12-11); its rows sit in folders named for their class (`/compact/legislature/floor-register/bill`). // +7 at the eternal-city pack (!861): a new world pack's own root/agent/idea/place/thing folders and Locality/terminus — owner-approved 2026-12-12. // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
+export const SUBJECT_FOLDER_CEILING = 288; // paths W11: −1, measured — `/stuff/idea/Locality/terminus` went with the locality tree's move to `/address`, where every folder is a locality's own (an address folder). // paths W6: +1, `/compact/executive` — the executive branch's folder (owner ruling G2, 2026-12-17: the legislature pattern), the same shape as floor W4's `/compact/legislature` +1; raised by the lead overnight, FLAGGED for the owner's morning read. // master merge (standing !890, species !889, 2026-12-18): master 300 under this branch's plural-family rule = 288, measured. // paths W5: a folder named for its family in the PLURAL is that family's (`/corpo/<firm>/brands`, the requirements' name for a firm's marks) — the rule also recognized 17 existing plural folders (`exits`, `boundaries`, …) with no new family finding, 318 → 301. // species W5: −18, measured — a Linnaean folder with its Clade row at its own path is that rung's (zone) folder, an address folder, not a subject one (the tree rows, D16). // master merge (!870, 2026-12-14): master 313 under its new counting rule + species W2 5 = 318, measured. // species W2: +5, the Linnaean folders the new peoples' binomials need (reptilia/squamata/sauridae/saurus, felidae/felis, constructa/constructa; constructa/metallica and metallica/tutor-bot removed) — owner ruling 2026-12-13. // master merge (!857, 2026-12-13), measured: alpha-places 311 + 2 the floor brought, under this branch's counting rule = 313. // master merge (!861): base 841, floor +1, eternal-city +7 → 849. // floor W4: +1, `/compact/legislature` — the legislature's branch (owner ruling 2026-12-11); its rows sit in folders named for their class (`/compact/legislature/floor-register/bill`). // +7 at the eternal-city pack (!861): a new world pack's own root/agent/idea/place/thing folders and Locality/terminus — owner-approved 2026-12-12. // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
 
 /** The role words a `/platform/idea` singleton folder may be named for. */
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);
 
 /** A pack's non-document dirs, counted per pack (never merged). */
-const PACK_LOCAL_DIRS = ["settings", "subjects", "descriptor-banks", "quantity"];
+const PACK_LOCAL_DIRS = ["settings", "subjects", "quantity"];
 
 /** What a counted file is. */
 export type FileSource = "row" | "controller" | "document" | "view" | "pack-local";
@@ -328,7 +328,10 @@ export function checkFolders(
     if (idx.rows.has(folder)) return null;
     if (dirOf(folder) === "/platform/idea" && ROLES.has(leaf)) return leaf;
     if (/\/idea\/cmd\/[^/]+\/[^/]+$/.test(folder)) return leaf;
-    return familyNames.has(leaf) ? leaf : null;
+    if (familyNames.has(leaf)) return leaf;
+    // A folder named for its family in the plural (`/corpo/<firm>/brands`) is
+    // that family's: the requirements' names give a firm's marks that way.
+    return leaf.endsWith("s") && familyNames.has(leaf.slice(0, -1)) ? leaf.slice(0, -1) : null;
   };
   const familyFindings: string[] = [];
   const subjectFolders: string[] = [];

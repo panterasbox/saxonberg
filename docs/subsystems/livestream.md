@@ -466,7 +466,7 @@ each file's license, source, author, sha256 and the exact `ffmpeg`
 commands that synthesized it (all ten are original, CC0). A preset names a
 sound by media key (`sound/verdict.ogg`), resolved against
 `VITE_MEDIA_BASE_URL`; a Rodney test holds the manifest to the files.
-⚠ Not `MediaAsset`: that is generation provenance with no license field.
+⚠ Not an `illustration` document: that is generation provenance with no license field.
 
 ## Support from the platforms
 
@@ -512,8 +512,8 @@ store's own write gate, `DocumentApi.mayWrite`** (own `/home/<key>/`
 first, else `AccessApi.canAtPath`) asked of `<owner>/programs/<name>`.
 
 A **feed is proven at attach**, never typed: `program channel <name>
-<carrier>` reads the attacher's OWN linked account — `TwitchProfile.login`,
-`KickProfile.slug`, or `GoogleProfile.youtubeChannelId` after *Link
+<carrier>` reads the attacher's OWN linked account — the Twitch link's
+login, the Kick link's slug, or the YouTube link's channel after *Link
 YouTube* — and records who proved it. A program with no feed is still a
 program.
 

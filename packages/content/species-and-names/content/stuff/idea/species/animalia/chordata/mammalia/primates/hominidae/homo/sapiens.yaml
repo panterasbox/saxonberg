@@ -3,7 +3,6 @@
 # the body plan but differ on capability fields.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/sapiens.png
   binomial: Homo sapiens
   commonNames: ["human", "man", "person"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
@@ -34,3 +33,10 @@ data:
     restless look of someone still deciding what to make of themselves.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: mid, composure: mid }
+  # ── No temperament: the human body is the baseline the other peoples'
+  # body-derived seeds lean from (species-slate § Species temperament; what a
+  # human learns comes from their culture, not their kind).
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: human-figure, words: "an ordinary build and a bare face", detail: figure }

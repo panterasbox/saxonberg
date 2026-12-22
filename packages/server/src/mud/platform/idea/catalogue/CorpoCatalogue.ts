@@ -4,32 +4,37 @@
  *
  * Lives at `/platform/idea/catalogue/CorpoCatalogue`, per the singleton-in-`obj/` convention
  * (the `DisciplineCatalogue` / `SoulCatalogue` recipe). The caches are
- * transient instance state; the source of truth is the per-`Corpo` and
- * per-`Brand` leaf templates under `/stuff/idea/corpo/Corpo/` and
- * `/stuff/idea/corpo/Brand/` in the `content` collection. Both leaves are pure data
- * (`key` / edges / `owner`), so the catalogue loads descriptors directly
- * from the template docs — never cloning them as live Stuff.
+ * transient instance state; the source of truth is the per-`Corpo` leaf
+ * templates under `/stuff/idea/corpo/Corpo/` and the `Brand` rows WHEREVER
+ * THEY LIE (paths W5: a firm's at `/corpo/<firm>/brands/<mark>`, an
+ * independent's beside its business) in the `content` collection — found by
+ * their class, as the material roster is. Both are pure data (`key` / edges /
+ * `owner`), so the catalogue loads descriptors directly from the template
+ * docs — never cloning them as live Stuff.
  *
  * **Read-only canon.** Corpos and brands are authored as templates and
  * warmed at boot; there is no runtime mutation surface. The `rivals` edges
  * are stored and queryable; their consumption (the faction gameplay) is
  * deferred — the catalogue just exposes the graph.
  *
- * **Three caches.** A corpo map and a brand map (keyed by durable `key`),
- * plus a derived **portfolio index** (corpo key → owned brand keys) built
- * once from the brand map at warm time — the "portfolio is the forward
- * edge" projection as a cheap precomputed inverted index. A brand with an
- * empty `owner` is an independent and contributes to no corpo's portfolio.
+ * **Three caches.** A corpo map (keyed by durable `key`), a brand map keyed
+ * by the mark's PATH, plus a derived **portfolio index** (corpo key → owned
+ * brand paths) built once from the brand map at warm time — the "portfolio
+ * is the forward edge" projection as a cheap precomputed inverted index. A
+ * brand with an empty `owner` is an independent and contributes to no
+ * corpo's portfolio.
  *
- * Keyed on the durable `key` (not templatePath), so additive Catalog
- * evolution (re-pathing, new corpos / brands) never invalidates the edges
- * or the stamped products that reference them.
+ * ⭐ A brand reference (`brand: volk`, `brand: /corpo/veshko/brands/volk`)
+ * names a mark by path, or by a trailing part of it — its word — while that
+ * names one mark (`GrammarApi.pathAmong`, the S7 rule). A word two marks
+ * share names neither: the reference must give the path.
  *
  * Not a persisted record. The seed YAML is `{ class: /platform/idea/catalogue/CorpoCatalogue,
  * data: {} }`.
  */
 
 import { Idea } from "../../../lib/stuff/Idea";
+import { GrammarApi } from "../../../api/grammar";
 import { Template } from "../../../lib/stuff/Template";
 import Corpo, { type CorpoDescriptor } from "../corpo/Corpo";
 import Brand, { type BrandDescriptor } from "../corpo/Brand";
@@ -61,13 +66,16 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
     return { ok: false, reason: 'system singleton; never culled' };
   }
   /**
-   * Transient runtime caches keyed by durable `key`. `null` means "not
+   * Transient runtime caches — corpos by durable `key`, brands by path.
+   * `null` means "not
    * built yet"; warmed in `onCreate` (or lazily as an empty cold state
    * in a unit test that skips the clone pipeline). HMR drops them to `null`.
    */
   private corpoCache: Map<string, CorpoDescriptor> | null = null;
   private brandCache: Map<string, BrandDescriptor> | null = null;
-  /** Derived forward edge: corpo key → owned brand keys. */
+  /** Every mark's path, sorted — the candidates a reference is named among. */
+  private brandPaths: string[] = [];
+  /** Derived forward edge: corpo key → owned brand paths. */
   private portfolioIndex: Map<string, string[]> | null = null;
 
   /** The authored descriptor for corpo `key`, or `null`. */
@@ -76,10 +84,14 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
     return this.corpoCache!.get(key) ?? null;
   }
 
-  /** The authored descriptor for brand `key`, or `null`. */
-  public getBrand(key: string): BrandDescriptor | null {
+  /**
+   * The authored descriptor for the mark `ref` names — its path, or a
+   * trailing part of it (its word) while that names one mark — or `null`.
+   */
+  public getBrand(ref: string): BrandDescriptor | null {
     this.ensureCache();
-    return this.brandCache!.get(key) ?? null;
+    const path = this.brandPathOf(ref);
+    return path === null ? null : this.brandCache!.get(path) ?? null;
   }
 
   /** Whether `key` names a cataloged corpo. */
@@ -88,10 +100,9 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
     return this.corpoCache!.has(key);
   }
 
-  /** Whether `key` names a cataloged brand. */
-  public hasBrand(key: string): boolean {
-    this.ensureCache();
-    return this.brandCache!.has(key);
+  /** Whether `ref` names one cataloged mark. */
+  public hasBrand(ref: string): boolean {
+    return this.getBrand(ref) !== null;
   }
 
   /** Every authored corpo descriptor (defensive copies). */
@@ -107,7 +118,7 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
   }
 
   /**
-   * The brand `key`s owned by corpo `key` (the forward edge). Empty for an
+   * The brand paths owned by corpo `key` (the forward edge). Empty for an
    * unknown corpo or one whose only brands are independent.
    */
   public portfolioOf(key: string): string[] {
@@ -132,6 +143,7 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
   public invalidateCache(): void {
     this.corpoCache = null;
     this.brandCache = null;
+    this.brandPaths = [];
     this.portfolioIndex = null;
   }
 
@@ -145,6 +157,13 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
     };
   }
 
+  /** The path a brand reference names (S7: by path, or by a unique suffix). */
+  private brandPathOf(ref: string): string | null {
+    if (this.brandCache!.has(ref)) return ref;
+    const named = GrammarApi.pathAmong(ref, this.brandPaths);
+    return named.kind === "one" ? named.one : null;
+  }
+
   private ensureCache(): void {
     if (this.corpoCache !== null) return;
     // Reached only through `StuffApi.singleton`, whose onCreate warms it; a
@@ -153,10 +172,11 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
   }
 
   /**
-   * Read every Corpo and Brand template directly from the `domain`
-   * collection, populate both caches keyed by the authored `key`, then
-   * build the portfolio index from the brand cache. Skips the runtime
-   * Stuff layer entirely.
+   * Read every Corpo template under its folder and every Brand row by its
+   * class, wherever it lies, directly from the `content` collection;
+   * populate both caches (corpos by `key`, marks by path), then build the
+   * portfolio index from the brand cache. Skips the runtime Stuff layer
+   * entirely.
    */
   private async loadCacheFromTemplates(): Promise<void> {
     const corpoTemplates = await Template.findDescendants(
@@ -169,25 +189,37 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
       if (descriptor) corpos.set(descriptor.key, descriptor);
     }
 
-    const brandTemplates = await Template.findDescendants(
-      Brand.TEMPLATE_PATH_PREFIX
-    );
+    const brandTemplates = await Template.findByClass(Brand.CLASS_PATH);
     const brands = new Map<string, BrandDescriptor>();
     const portfolio = new Map<string, string[]>();
     for (const tpl of brandTemplates) {
       if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
-      const descriptor = buildBrandDescriptor(tpl.data);
+      const descriptor = buildBrandDescriptor(tpl.path, tpl.data);
       if (!descriptor) continue;
-      brands.set(descriptor.key, descriptor);
+      brands.set(descriptor.path, descriptor);
       if (descriptor.owner.length > 0) {
         const bucket = portfolio.get(descriptor.owner) ?? [];
-        bucket.push(descriptor.key);
+        bucket.push(descriptor.path);
         portfolio.set(descriptor.owner, bucket);
+      }
+    }
+    const paths = [...brands.keys()].sort();
+    // A word two marks share names neither — said once, here, so a stamped
+    // word that stopped resolving is never silent.
+    const byWord = new Map<string, string[]>();
+    for (const path of paths) {
+      const word = path.slice(path.lastIndexOf("/") + 1);
+      byWord.set(word, [...(byWord.get(word) ?? []), path]);
+    }
+    for (const [word, shared] of byWord) {
+      if (shared.length > 1) {
+        console.warn(`CorpoCatalogue: the mark word '${word}' names ${shared.length} marks (${shared.join(", ")}); a reference must give the path`);
       }
     }
 
     this.corpoCache = corpos;
     this.brandCache = brands;
+    this.brandPaths = paths;
     this.portfolioIndex = portfolio;
   }
 }
@@ -224,18 +256,24 @@ function buildCorpoDescriptor(data: unknown): CorpoDescriptor | null {
   };
 }
 
+/** A firm's mark: `/corpo/<firm>/brands/<mark>` — the folder names the owner. */
+const FIRM_MARK = /^\/corpo\/([^/]+)\/brands\/[^/]+$/;
+
 /**
- * Build a {@link BrandDescriptor} from a template's `data`, or `null` if it
- * lacks a non-empty `key`. `owner` defaults to `''` (independent).
+ * Build a {@link BrandDescriptor} from a mark row's path and `data`, or
+ * `null` for a row with no path. The key is the path's leaf; the owner is
+ * the firm whose folder the mark sits in, else the row's `owner` (default
+ * `''`, the independent).
  */
-function buildBrandDescriptor(data: unknown): BrandDescriptor | null {
-  if (!data || typeof data !== "object") return null;
-  const d = data as Record<string, unknown>;
-  if (typeof d.key !== "string" || d.key.length === 0) return null;
+function buildBrandDescriptor(path: string, data: unknown): BrandDescriptor | null {
+  const key = path.slice(path.lastIndexOf("/") + 1);
+  if (key.length === 0) return null;
+  const d = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   return {
-    key: d.key,
-    name: typeof d.name === "string" && d.name.length > 0 ? d.name : d.key,
-    owner: str(d.owner),
+    path,
+    key,
+    name: typeof d.name === "string" && d.name.length > 0 ? d.name : key,
+    owner: FIRM_MARK.exec(path)?.[1] ?? str(d.owner),
     government: str(d.government),
     category: str(d.category),
     positioning: str(d.positioning),

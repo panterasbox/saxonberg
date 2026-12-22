@@ -178,6 +178,9 @@ function captureAttribution(opts: ScheduleOptions | undefined): ContinuationClai
     // How the act arrived rides with WHO is acting (never severed with the
     // act), and system work is nobody's agent's (the MCP build, D4).
     agent: system !== undefined ? null : carried!.agent,
+    // A player's act continued is still their play (standing plan D6);
+    // severing the act severs it, and system work is nobody's play.
+    played: keep && system === undefined ? carried.played : null,
   });
 }
 
@@ -212,6 +215,19 @@ function planRunInner(
   );
 }
 
+/**
+ * The longest delay one Node timer holds (2^31 − 1 ms, about 24.8 days).
+ * Past it, `setTimeout` fires after ONE millisecond — so a longer one-shot
+ * is chained through timers no longer than this, and a longer recurring
+ * interval is refused.
+ */
+const MAX_TIMER_MS = 2_147_483_647;
+
+/** Refuse a delay no timer can keep: an infinite one would otherwise fire at once. */
+function refuseEndless(what: string, ms: number): void {
+  if (ms === Number.POSITIVE_INFINITY) throw new RangeError(`ScheduleApi: ${what} must be finite`);
+}
+
 export class ScheduleApi {
   private constructor() {}
 
@@ -223,22 +239,37 @@ export class ScheduleApi {
    * but `causingCommandId` is restored from schedule time so frames
    * composed inside the callback can correlate to the originating
    * command.
+   *
+   * ⭐ A delay past one timer's reach (about 24.8 days) is chained through
+   * timers no longer than that, so it fires when it says — never early;
+   * an infinite delay is refused.
    */
   public static schedule(
     delayMs: number,
     fn: () => void,
     opts?: ScheduleOptions
   ): ScheduleHandle {
+    refuseEndless('a delay', delayMs);
     const causing = captureAttribution(opts);
     const birthScope = _registrationScope();
     const id = SecurityApi.uuid();
     let cancelled = false;
 
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      _unindexHandle(birthScope, handle);
-      planRun(causing, fn, birthScope);
-    }, delayMs);
+    let remaining = delayMs > 0 ? delayMs : 0;
+    const arm = (): ReturnType<typeof setTimeout> => {
+      const leg = Math.min(remaining, MAX_TIMER_MS);
+      remaining -= leg;
+      return setTimeout(() => {
+        if (cancelled) return;
+        if (remaining > 0) {
+          timer = arm();
+          return;
+        }
+        _unindexHandle(birthScope, handle);
+        planRun(causing, fn, birthScope);
+      }, delayMs > 0 ? leg : delayMs);
+    };
+    let timer = arm();
 
     const handle: InternalHandle = {
       id,
@@ -260,15 +291,21 @@ export class ScheduleApi {
    * fire. The chain doesn't decay across iterations; if the
    * originating command is "lighting a candle that ticks once a
    * second," every tick reads back the same `causingCommandId`.
+   *
+   * An interval or first delay past one timer's reach (about 24.8 days)
+   * is refused: Node would fire it after one millisecond.
    */
   public static recurring(
     intervalMs: number,
     fn: () => void,
     opts?: RecurringOptions
   ): ScheduleHandle {
+    const initialDelay = opts?.initialDelayMs ?? intervalMs;
+    if (intervalMs > MAX_TIMER_MS || initialDelay > MAX_TIMER_MS) {
+      throw new RangeError(`ScheduleApi: a recurring interval may be at most ${MAX_TIMER_MS} ms`);
+    }
     const causing = captureAttribution(opts);
     const birthScope = _registrationScope();
-    const initialDelay = opts?.initialDelayMs ?? intervalMs;
     const mode = opts?.mode ?? 'fixed-delay';
     const id = SecurityApi.uuid();
     let cancelled = false;

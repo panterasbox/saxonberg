@@ -13,11 +13,12 @@ import { CommandController } from '../../../../../../lib/command/CommandControll
 
 interface PollEndModel extends CommandModel {
   poll?: string;
+  in?: string;
 }
 
 export default class PollEndController extends CommandController<PollEndModel> {
   async execute(model: PollEndModel, context: CommandContext): Promise<void> {
-    const ended = await VoteApi.end(model.poll ?? '');
+    const ended = await VoteApi.end(model.poll ?? '', model.in);
     if (ended instanceof Refusal) return this.refuse(context, ended);
     return this.sayRows(context, [{ reason: 'poll-ended', facts: { poll: ended.poll, tally: ended.words } }]);
   }

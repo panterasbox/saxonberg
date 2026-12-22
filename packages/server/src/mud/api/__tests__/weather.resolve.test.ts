@@ -228,10 +228,9 @@ describe('WeatherApi.resolveWeatherFor — the coexistence resolve', () => {
     installRegistry();
     const moor = makeStuffAtPath(() => {
       const l = new Locality();
-      l.setAddress('narnia/moor');
       l.setWeatherPin({ type: 'storm', mode: 'frozen' });
       return l;
-    }, '/stuff/idea/Locality/moor');
+    }, '/address/narnia/moor');
     AddressApi.registerLocality(moor);
 
     // A room deep under the moor's address — no scope pin of its own.
@@ -265,10 +264,9 @@ describe('WeatherApi.resolveWeatherFor — the coexistence resolve', () => {
     installRegistry();
     const moor = makeStuffAtPath(() => {
       const l = new Locality();
-      l.setAddress('narnia/moor');
       l.setWeatherPin({ type: 'storm', mode: 'frozen' });
       return l;
-    }, '/stuff/idea/Locality/moor');
+    }, '/address/narnia/moor');
     AddressApi.registerLocality(moor);
 
     const room = skyRoom();
@@ -281,17 +279,13 @@ describe('WeatherApi.resolveWeatherFor — the coexistence resolve', () => {
 
   it('a climate lean shifts the procgen distribution without a pin', () => {
     const snowy: ClimateLean = { snow: 8, clear: 0.2 };
-    const plain = makeStuff(() => {
+    const plain = makeStuffAtPath(() => new Locality(), '/address/narnia/plain');
+    // The same address → the same seed, which isolates the lean's effect.
+    const polar = makeStuffAtPath(() => {
       const l = new Locality();
-      l.setAddress('narnia/plain');
-      return l;
-    });
-    const polar = makeStuff(() => {
-      const l = new Locality();
-      l.setAddress('narnia/plain'); // same seed → isolates the lean's effect
       l.setClimateLean(snowy);
       return l;
-    });
+    }, '/address/narnia/plain');
 
     const count = (loc: Locality, type: WeatherType): number => {
       let n = 0;

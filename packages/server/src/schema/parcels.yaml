@@ -39,7 +39,7 @@ purpose: |
 
   ⭐ `powerPayer` (alpha-places, the owner 2026-12-12) — who pays the
   power bill of a premises on this ground: an account owner's identity
-  path (`/compact/treasury`, a house's path), or `''` to inherit the
+  path (`/compact/executive/organization/treasury`, a house's path), or `''` to inherit the
   covering parcel's; nothing named up the walk means the title holder
   pays. Declared once on a city's parcel (Saxonberg's names the
   Treasury). Title-gated field data the energy pack's settle resolves.

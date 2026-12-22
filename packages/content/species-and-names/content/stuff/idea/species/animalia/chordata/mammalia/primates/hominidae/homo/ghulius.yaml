@@ -9,9 +9,12 @@
 # and docs/slates/world/species-expansion-slate.md.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/ghulius.png
   binomial: Homo ghulius
   commonNames: ["ghoul"]
+  # ── Size (species W2): lean and tall-ish — girth √(62/1.78) = 5.90,
+  # lighter than the human for nearly the same height.
+  adultMass: 62
+  stature: 1.78
   vitalProfile:
     coreTemperature: { baseline: 305, survivableMin: 296, survivableMax: 312 }
     heartRate: { baseline: 60, survivableMin: 28, survivableMax: 210 }
@@ -26,12 +29,13 @@ data:
   lifecycleStates: ["alive", "dead"]
   lifespanMax: 150
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
+    smell:
+      acuity: keen
   longDescription: >-
     A lean, ash-pale figure, grey-skinned and cool to the touch, with a
     still, unhurried gravity and a flat, reading gaze that misses
@@ -39,3 +43,7 @@ data:
     deathly pallor as though from the dead themselves.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: low, serenity: mid, composure: mid }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: ghoul-figure, words: "gaunt and gray-skinned, with long sharp-nailed hands", detail: figure }

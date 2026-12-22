@@ -24,7 +24,8 @@ character list.
 Pantera's Box is governed by the **Compact** — a real legislature its players run. Every account takes part through
 **exactly one** of its characters, its **Compact character**: that's the one that votes, holds a seat, and stands for
 you in the Compact. Your first character is it to begin with; `player compact` makes the character you're playing your
-Compact character instead.
+Compact character instead. Your account's standing, Play, Make and Fund, shows there: see
+[[guide:standing|Standing]].
 
 ## Linking Twitch {#linking-twitch}
 
@@ -34,7 +35,7 @@ If you watch the stream, link your Twitch account to your account here. Then:
   linked from the front page and the stream, say exactly how;
 - the stream's alerts show your character's name, not just your Twitch handle.
 
-**Signed in with Twitch?** It's already linked. **Signed in with Google?** Link it from **Settings → Link Twitch**.
+**Signed in with Twitch?** It's already linked. **Signed in with Google?** Link it from **Settings → Account links → Link Twitch**.
 Support from before you linked is kept for you and counts once you do.
 
 ## That's the first hour {#thats-the-first-hour}

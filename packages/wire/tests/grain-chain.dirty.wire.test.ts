@@ -117,7 +117,7 @@ suite('the valley is reachable, and the road was promised', () => {
   }, 120_000);
 
   it('⭐ the locality resolves — a room with no Locality is silently addressless', async () => {
-    // `AddressRegistry` walks `/stuff/idea/Locality/` only. A row in the
+    // `AddressRegistry` walks `/address/` only. A row anywhere else in the
     // pack would be invisible and every ground seed, reach and address
     // in the valley would read from nothing.
     const rows = await p.query('~here', { fields: ['displayName'] });

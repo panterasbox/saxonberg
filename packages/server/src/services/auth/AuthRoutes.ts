@@ -4,7 +4,8 @@
  * Provides Express routes for OAuth authentication:
  * - /auth/google, /auth/twitch - initiate login OAuth
  * - /auth/{provider}/callback - login callback handlers
- * - /auth/{provider}/link, /link/callback - authenticated linking
+ * - /auth/{provider}/link, /link/callback - authenticated linking (the
+ *   three sign-in sites, and every generic `provider` row — GitLab)
  * - /auth/{provider}/unlink - authenticated unlinking (POST)
  * - /auth/status - check auth status
  * - /auth/logout - logout user
@@ -15,10 +16,9 @@ import passport from 'passport';
 import type {
   AuthProvider,
   AuthStatusResponse,
-  PassportGoogleProfile,
   PassportTwitchProfileWithTokens,
-  PassportKickProfileWithTokens,
 } from '@saxonberg/types';
+import type { ProviderProfile } from '../../backend/Application';
 import { Backend } from '../../backend/Backend';
 import { CmsSession } from '../../backend/CmsSession';
 import { AccessApi } from '../../mud/api/access';
@@ -33,8 +33,7 @@ import {
   TWITCH_IDENTITY_SCOPE,
   KICK_IDENTITY_SCOPE,
 } from './PassportConfig';
-import { User } from '../../mud/lib/identity/User';
-import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
+import { AccountLink } from '../../mud/lib/identity/AccountLink';
 import {
   TWITCH_SCOPE_READ_CHAT,
   TWITCH_SCOPE_WRITE_CHAT,
@@ -68,13 +67,11 @@ export class AuthRoutes {
     return requested.every((s) => AuthRoutes.TWITCH_EXTRA_SCOPES.has(s)) ? requested : null;
   }
 
-  /** The Twitch scopes this user's linked profile already holds ([] when none or unreadable). */
+  /** The Twitch scopes this user's Twitch link already holds ([] when none or unreadable). */
   private static async grantedTwitchScopes(userId: string): Promise<string[]> {
     try {
-      const user = await User.findById<User>(userId);
-      if (!user?.twitchProfileId) return [];
-      const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
-      return profile?.scopes ?? [];
+      const [link] = await AccountLink.forUser(userId, 'twitch');
+      return link?.scopes ?? [];
     } catch (err) {
       console.error('AuthRoutes: Twitch scope preload failed:', err);
       return [];
@@ -174,6 +171,8 @@ export class AuthRoutes {
     AuthRoutes.setupLinkRoutes(app, 'twitch', 'twitch-link');
     AuthRoutes.setupLinkRoutes(app, 'kick', 'kick-link');
     AuthRoutes.setupYoutubeStepUp(app);
+    // ⭐ Every other site is a row (D32) — after the three, so theirs win.
+    AuthRoutes.setupGenericLinkRoutes(app);
 
     // ---- Re-auth (authenticated; broaden Twitch chat scopes) --------
 
@@ -181,9 +180,7 @@ export class AuthRoutes {
 
     // ---- Unlinking (authenticated POST, no OAuth) -------------------
 
-    AuthRoutes.setupUnlinkRoute(app, 'google');
-    AuthRoutes.setupUnlinkRoute(app, 'twitch');
-    AuthRoutes.setupUnlinkRoute(app, 'kick');
+    AuthRoutes.setupUnlinkRoute(app);
 
     // Check authentication status
     app.get('/auth/status', async (req: Request, res: Response) => {
@@ -204,10 +201,28 @@ export class AuthRoutes {
         /* world not up — omit rather than claim zero */
       }
       try {
+        // ⭐ What is true of this box: the reset policy only
+        // while the wipe is ARMED — the warden's own *armed together or not
+        // at all* — and otherwise that what members own is kept. Disarming
+        // the wipe (`config world.reset.mode off`) changes the sentence in
+        // the same act. ⚠ Neither is sent if the settings cannot be read:
+        // the client then says nothing, never a reassuring default.
+        const armed = AppApi.setting(AppSettingKeys.worldResetMode) === 'enforce';
         const policy = AppApi.setting(AppSettingKeys.worldResetPolicy);
-        // ⚠ Absent ⇒ omitted ⇒ the client says nothing about resets.
-        // Never default this to a reassuring string.
-        if (policy) response.resetPolicy = policy;
+        // (Armed with no policy the warden refuses to arm: kept.)
+        if (armed && policy) response.resetPolicy = policy;
+        else response.kept = true;
+      } catch {
+        /* same */
+      }
+      try {
+        // The running build (live-ops): absent when there is none to name.
+        const v = AppApi.version();
+        if (v.isKnown()) {
+          response.build = v.toStreamBuild() ?? undefined;
+          // The Friday release's tag for this build (`deploy/tag-release.sh` reads it).
+          response.tag = v.tag();
+        }
       } catch {
         /* same */
       }
@@ -238,6 +253,13 @@ export class AuthRoutes {
         } catch (err) {
           console.error('AuthRoutes: isWizard resolution failed:', err);
           response.isWizard = false;
+        }
+
+        // ⭐ The account's own links, one list for the account page (D33).
+        try {
+          response.links = await Backend.get().accountLinksOf(user.id);
+        } catch (err) {
+          console.error('AuthRoutes: account links could not be read:', err);
         }
       }
 
@@ -353,41 +375,75 @@ export class AuthRoutes {
         failureRedirect: `${process.env.CLIENT_URL}/?link=failure`,
       }),
       (req: Request, res: Response) => {
-        const session = req.session as unknown as {
-          passport?: { user?: { id?: string } };
-        };
-        const userId = session.passport?.user?.id;
-        const profile = req.user as
-          | PassportGoogleProfile
-          | PassportTwitchProfileWithTokens
-          | PassportKickProfileWithTokens
-          | undefined;
-        if (!userId || !profile) {
-          res.redirect(`${process.env.CLIENT_URL}/?link=failure`);
-          return;
-        }
-
-        Backend.get().handleProviderLink(
-          provider,
-          userId,
-          profile,
-          (error, result) => {
-            if (error || !result) {
-              console.error('AuthRoutes: link error:', error);
-              res.redirect(`${process.env.CLIENT_URL}/?link=failure`);
-              return;
-            }
-            const code =
-              result.status === 'linked'
-                ? 'success'
-                : result.status === 'already-linked'
-                  ? 'already'
-                  : 'collision';
-            res.redirect(`${process.env.CLIENT_URL}/?link=${code}`);
-          }
-        );
+        AuthRoutes.bindLink(provider, req, res);
       }
     );
+  }
+
+  /**
+   * ⭐ Wire `/auth/:provider/link` + `/link/callback` for every GENERIC site
+   * — a `provider` row with an `oauth` block whose `<key>-link` strategy
+   * registered (account links, standing plan D32; GitLab the first). The
+   * same authenticated round trip and result codes as the three sign-in
+   * sites' links; a site with no registered strategy redirects
+   * `?link=unavailable`.
+   */
+  private static setupGenericLinkRoutes(app: Express): void {
+    const linkable = (req: Request, res: Response, next: () => void): void => {
+      if (PassportConfig.isLinkable(String(req.params.provider ?? ''))) {
+        next();
+        return;
+      }
+      res.redirect(`${process.env.CLIENT_URL}/?link=unavailable`);
+    };
+    app.get('/auth/:provider/link', linkable, AuthMiddleware.requireAuth, (req: Request, res: Response, next: (err?: unknown) => void) => {
+      passport.authenticate(`${String(req.params.provider)}-link`, { session: false })(req, res, next);
+    });
+    app.get(
+      '/auth/:provider/link/callback',
+      linkable,
+      AuthMiddleware.requireAuth,
+      (req: Request, res: Response, next: (err?: unknown) => void) => {
+        passport.authenticate(`${String(req.params.provider)}-link`, {
+          session: false,
+          failureRedirect: `${process.env.CLIENT_URL}/?link=failure`,
+        })(req, res, next);
+      },
+      (req: Request, res: Response) => {
+        AuthRoutes.bindLink(String(req.params.provider), req, res);
+      }
+    );
+  }
+
+  /**
+   * The end of every link round trip: bind the resolved outside account to
+   * the CURRENT user through `Backend.handleProviderLink`, then redirect
+   * with `?link=success|already|collision|failure`.
+   */
+  private static bindLink(provider: string, req: Request, res: Response): void {
+    const session = req.session as unknown as {
+      passport?: { user?: { id?: string } };
+    };
+    const userId = session.passport?.user?.id;
+    const profile = req.user as ProviderProfile | undefined;
+    if (!userId || !profile) {
+      res.redirect(`${process.env.CLIENT_URL}/?link=failure`);
+      return;
+    }
+    Backend.get().handleProviderLink(provider, userId, profile, (error, result) => {
+      if (error || !result) {
+        console.error('AuthRoutes: link error:', error);
+        res.redirect(`${process.env.CLIENT_URL}/?link=failure`);
+        return;
+      }
+      const code =
+        result.status === 'linked'
+          ? 'success'
+          : result.status === 'already-linked'
+            ? 'already'
+            : 'collision';
+      res.redirect(`${process.env.CLIENT_URL}/?link=${code}`);
+    });
   }
 
   /**
@@ -396,8 +452,8 @@ export class AuthRoutes {
    * Google for `youtube.readonly` with an offline refresh token and a
    * fresh consent screen, on the CURRENT user's linked Google identity
    * (`session: false` — the session principal never changes); the
-   * callback stores the token on that `GoogleProfile`. Redirects with
-   * `?youtube=success|not-linked|no-token|failure`.
+   * callback stores the token as the account's YouTube link. Redirects
+   * with `?youtube=success|not-linked|no-token|no-channel|failure`.
    */
   private static setupYoutubeStepUp(app: Express): void {
     app.get(
@@ -448,7 +504,7 @@ export class AuthRoutes {
    * set (identity + already-granted + the requested chat scope) so Twitch
    * doesn't drop existing grants, and forces a fresh consent screen (via
    * the strategy's `force_verify`). The callback writes the broadened
-   * token back to the user's existing `TwitchProfile` through the same
+   * token back to the user's existing Twitch link through the same
    * `handleProviderLink` upsert the link flow uses — for a same-user
    * re-consent the result is `already-linked`, which is success here.
    */
@@ -521,16 +577,25 @@ export class AuthRoutes {
   }
 
   /**
-   * Wire `POST /auth/{provider}/unlink` for one provider. Behind
-   * `requireAuthApi` (JSON 401 if unauthenticated). Clears the FK and
-   * deletes the orphaned profile. `only-provider` returns 409 with the
-   * invariant message; the others return 200.
+   * Wire `POST /auth/{provider}/unlink` for every provider an account can
+   * hold a link to — the bespoke three and every row (gitlab, youtube, …),
+   * by the link's own provider name, so a site no longer configured can
+   * still be let go. Behind `requireAuthApi` (JSON 401 if
+   * unauthenticated). Deletes the account's link to that provider (its
+   * tokens with it); a provider it holds no link to is `not-linked`.
+   * `only-provider` (the account's last way to sign in) returns 409 with
+   * the invariant message; the others return 200.
    */
-  private static setupUnlinkRoute(app: Express, provider: AuthProvider): void {
+  private static setupUnlinkRoute(app: Express): void {
     app.post(
-      `/auth/${provider}/unlink`,
+      '/auth/:provider/unlink',
       AuthMiddleware.requireAuthApi,
       (req: Request, res: Response) => {
+        const provider = String(req.params.provider ?? '');
+        if (!/^[a-z][a-z0-9-]{0,31}$/.test(provider)) {
+          res.status(404).json({ error: 'No such provider' });
+          return;
+        }
         const userId = (req.user as { id: string }).id;
         Backend.get().handleProviderUnlink(
           provider,

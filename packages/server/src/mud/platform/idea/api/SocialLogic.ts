@@ -291,9 +291,10 @@ function effectiveRuleList(viewer: Stuff): ListEntry[] {
 
 /**
  * Does `rule` apply to `person` for `viewer`? `strangers` → not yet
- * recognized; `everyone-else` → always (the tail); any other ref →
+ * met in person (species W6: a name read only on a channel is still a
+ * stranger here — `metInPerson`); `everyone-else` → always (the tail); any other ref →
  * `GroupApi.isMember` on the person's durable id (covers the normalized
- * `friends`/`foes` contacts refs, managed groups, and MQL).
+ * `friends`/`foes` contacts refs, groups at paths, and MQL).
  */
 async function matchesRule(
   viewer: Stuff,
@@ -303,7 +304,7 @@ async function matchesRule(
 ): Promise<boolean> {
   const ref = rule.groupRef;
   if (ref === RESERVED.strangers) {
-    return !(MixinApi.isBeliefStore(viewer) && viewer.recognizes(person));
+    return !(MixinApi.isBeliefStore(viewer) && viewer.metInPerson(person));
   }
   if (ref === RESERVED.everyoneElse) return true;
   if (!personId) return false;

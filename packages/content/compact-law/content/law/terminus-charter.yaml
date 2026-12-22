@@ -34,18 +34,18 @@ articles:
     provisions:
       - id: "0.1"
         text: >-
-          This charter admits Terminus. The group `terminus` holds title to
-          /world/terminus and to each extent beneath it that the terminus
+          This charter admits Terminus. The group at
+          /world/terminus/groups/terminus holds title to /world/terminus and to each extent beneath it that the terminus
           pack claims, as the Schedule lists, and to nothing else by this act.
         enforcement: wall
         cites: [title-act/2.1]
-        deliberation: [terminus pack requires.title — 26 claims; requires.groups terminus]
+        deliberation: [terminus pack requires.title — 26 claims; requires.groups /world/terminus/groups/terminus]
       - id: "0.2"
         text: >-
           Two governments are admitted: the Realm of Terminus, over the
           locality at /world/terminus, and the City of Terminus, over the
-          locality at /world/terminus/city. One committee, the `terminus`
-          group, answers for both until the law divides it.
+          locality at /world/terminus/city. One committee, the group at
+          /world/terminus/groups/terminus, answers for both until the law divides it.
         enforcement: wall
         deliberation: [Government terminus-realm, terminus-city; Locality terminus, terminus-city; pack.yaml — "the realm committee and the city committee are one group until the Compact subdivides"]
       - id: "0.3"

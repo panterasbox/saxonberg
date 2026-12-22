@@ -7,7 +7,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import DraftAnimal from '../DraftAnimal';
-import Species from '../../idea/species/Species';
+import Species from '../../../lib/species/Species';
+import Fauna from '../../../lib/species/Fauna';
 import Condition from '../../idea/Condition';
 import CartesianZone from '../../idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
@@ -49,7 +50,7 @@ describe('a dozing draft animal, driven on', () => {
       () => new Exit({ direction: 'north', source: yard, destination: lane, media: ['ground'] }),
     );
 
-    const species = makeStuff(() => new Species());
+    const species = makeStuff(() => new Fauna());
     species.setSleepNeed(3);
     species.setSleepBout(0.25);
     species.setSleepsStanding(true);

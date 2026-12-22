@@ -17,17 +17,12 @@ gated** — so composition is open to everyone without opening a
 code-execution surface.
 
 
-> ⚠⚠ **`blueprints` is a CACHE that persists, and is a deletion candidate**
-> (collection audit, 2026-09-03). `BlueprintCatalogue.onCreate` calls
-> `rebuild()` — the only `rebuild()` among 39 singletons, where every other
-> catalogue `warm()`s — and `Blueprint.find()` appears **twice in the whole
-> non-test tree, both inside that rebuild.** 147 rows survive a restart and
-> are then discarded and re-derived by the only code that reads them.
-> ⭐ It is **not** a duplicate of the `blueprint` document kind: the two
-> hold disjoint populations by design (machine-minted `bp-<class-path>`
-> skeletons vs hand-authored curated overlays; **zero id overlap** in both
-> live worlds). ⚠ The seam to prove first is `rebuild()`'s read of the
-> previous generation for *drift-safe on id* + the signature dedup.
+> ✅ **The `blueprints` cache collection is gone** (paths W1, 2026-12-17).
+> It persisted what `BlueprintCatalogue` re-derived at every start
+> (collection audit, 2026-09-03: the only `rebuild()` among 39 singletons).
+> The catalogue now derives the skeleton **in memory** at its first use and
+> lays the curated `blueprint` documents over it; nothing is stored but those
+> documents, and the catalogue lists the same blueprints after a restart.
 > See [document-store.md § When a collection should be a document
 > instead](./document-store.md).
 
@@ -133,9 +128,10 @@ REST: `GET /api/studio/describe|blueprints|blueprint|mixins`,
 ## The blueprint catalogue
 
 A **blueprint** is a named, canonical *kind* you instantiate from — the
-reusable molecule over the mixin particles. `Blueprint` is a reference-data
-`Document` (`blueprints` collection, the `Recipe` precedent — never cloned),
-keyed on two durable ids: a **`blueprintId`** (the record key, stable across
+reusable molecule over the mixin particles. `Blueprint` is a plain
+reference-data VALUE (`lib/studio/Blueprint.ts` — never stored, never
+cloned; the `blueprints` collection retired at paths W1), keyed on two
+durable ids: a **`blueprintId`** (the record key, stable across
 rename) and a **`signature`** (`<baseClass>|<sorted mixin _mixinNames>`, and
 `|<sorted views>` when the class declares `commandContributions` of its own —
 the structural dedup key). `name` is a mutable display label, **never a
@@ -160,35 +156,26 @@ reads structure, not method bodies; five groups share even their views
   singleton (the `RecipeCatalogue` shape) — never booted since the
   documents path identity build (2026-11-09); it stands up on the first
   studio request, through `StuffApi.singleton` (so that first request
-  pays the rebuild): `cache` by id + `bySignature`
+  pays the derive): `cache` by id + `bySignature`
   index, `canEvict`/`canDestruct` refusals. Since content-packs wave 2 it
-  owns both layers itself (the former `BlueprintSeeder` is gone):
-  **`rebuild()`** (its `onCreate`) regenerates the **derived skeleton**
-  once per process, on that first request
-  (every distinct `class` — `TemplateApi.distinctClasses()` → `signatureOf`
-  → a `concrete` row in `blueprints`, deduped on signature, drift-safe
-  on id, orphans reaped with the `deleteMany` line logged once — *the
-  `blueprints` collection is a cache*), and **`warm()`** indexes those
-  rows plus the **curated overlay**: `documents {kind: 'blueprint'}`
-  (the `platform` pack's `content/blueprints/<blueprintId>.yaml`, whose id
-  is the file name — the path's leaf; the file carries no `blueprintId:`
-  line — named,
-  `blessed` compositions and hierarchy). A curated document whose
-  signature matches a derived row **blesses it in place** (a cache
-  write that fires once, on an un-blessed or drifted row); a
-  pure-composition one is held in memory — the document is its source
-  of truth, never a `blueprints` row. `invalidateCache()` re-warms (the
-  installer's go-live).
-  Both layers are idempotent **across mixin-signature drift**: a class whose
-  *signature* changes (e.g. a new mixin composed onto a widely-used base)
-  derives the same `blueprintId` but a new `signature`, which the
-  signature-dedup passes yet the unique `blueprintId` index would collide on
-  — so the seeder guards on the id too (the derived pass skips a drifted id;
-  `#curatedOverlay` **reconciles the existing row in place** — re-points its
-  signature/composition — rather than inserting a duplicate). Without this,
-  adding `ConcealableMixin` to `Thing` (which shifted every Thing-based
-  blueprint's signature) would throw `E11000` on a re-seed against a
-  populated DB and take boot down.
+  owns both layers itself (the former `BlueprintSeeder` is gone), and since
+  paths W1 **both live in memory**: **`warm()`** (its `onCreate`, and every
+  go-live) derives the **skeleton** — every distinct `class`
+  (`TemplateApi.distinctClasses()` → `signatureOf` → a `concrete`
+  blueprint, deduped on signature, the first class the store lists keeping
+  it; an unresolvable class gets none and its `deleteMany` line is logged
+  once) — and lays the **curated overlay** over it:
+  `documents {kind: 'blueprint'}` (the `platform` pack's
+  `content/blueprints/<blueprintId>.yaml`, whose id is the file name — the
+  path's leaf; the file carries no `blueprintId:` line — named, `blessed`
+  compositions and hierarchy). A curated document whose signature matches
+  a derived blueprint **blesses it**; a pure-composition one is held beside
+  them — the document is its source of truth. `forget()` (the kind's
+  go-live) re-warms both layers.
+  ⭐ Signature drift needs no guard any more: a derived id is
+  `derivedId(classPath)`, deterministic, and nothing stored can hold a
+  stale signature under it (the `E11000` the concealment build hit was a
+  stored-row collision; see below).
 
 `publishBlueprint` dedups on signature (reusing the existing `blueprintId`
 on collision) and records an `AuthoringEvent` against a synthetic
@@ -380,7 +367,7 @@ Three design→implementation shifts are worth recording:
   `@authorable`/`@runtimeState`/`ref:` read is a fast regex scan over the mud source
   tree (present in the deployed server), with runtime sample-value inference as the
   type-shape fallback.
-- **`BlueprintSeeder` (now `BlueprintCatalogue.rebuild()`/`warm()`) was made idempotent across signature drift** (the
+- **`BlueprintSeeder` (later `BlueprintCatalogue.rebuild()`/`warm()`; since paths W1 an in-memory `warm()` with nothing stored, so the collision below cannot recur) was made idempotent across signature drift** (the
   concealment build). Composing `ConcealableMixin` onto `Thing` shifted the
   structural `signature` of every Thing-based blueprint; the seeder's
   signature-dedup passed but the unique `blueprintId` index collided, so a

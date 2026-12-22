@@ -1,0 +1,6 @@
+# `group role … owner` — the owner role is retired (paths D5): the
+# requirements' transcript, verbatim.
+topic: shell.error
+facts:
+  path: text
+says: "A group has no owner role: it is held by whoever holds {{ path }}."

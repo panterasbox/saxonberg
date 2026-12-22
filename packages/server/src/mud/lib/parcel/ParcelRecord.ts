@@ -16,9 +16,10 @@
  * pattern). `parentParcel` records that edge for O(1) transfer/subdivide
  * bookkeeping (derivable from the coverage trie, but cheap to keep).
  *
- * `owner` is a typed {@link ParcelOwner} principal — a managed group or an
- * individual player — so `AccessApi.can`/`canMutateZone` dispatch on the
- * owner *kind* (group → membership/role; player → identity match). The
+ * `owner` is a typed {@link ParcelOwner} principal — a group at a path, a
+ * player, an organization or an office — so `AccessApi.can`/`canMutateZone`
+ * dispatch on the owner *kind* (group → membership; player → identity
+ * match; organization → its staff and head; office → its holder). The
  * `grants[]` and `allowance` fields are **inert 0a seams** (0b lease
  * mechanics + the Phase 1 compute economy); 0a populates/resolves `owner`
  * only.
@@ -32,35 +33,37 @@
 
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
+import { PersistApi } from "../../api/persist";
 import { LandUses } from "./LandUse";
 import type { LandUse } from "./LandUse";
 import { POWER_BANDS } from "./PowerBand";
 import type { PowerBand } from "./PowerBand";
-import type { GroupRef } from "../social/GroupProvider";
 import type { FieldMeta } from "../mixin";
 
 /**
  * A parcel's title holder — a typed principal, resolved by the access
  * layer on the owner *kind*:
  *
- *   - `group` — a managed group. `ref` (an explicit `managed:<id>`) wins
- *     when present; otherwise `name` is resolved mint-or-find by the
- *     registry (how a claimed `'lounge'`/`'terminus'` holder maps
- *     to a runtime ref without the seed knowing the group id).
+ *   - `group` — the group kept at `path` (paths D5): its members hold the
+ *     title; the pen at the GROUP's own path changes who they are.
  *   - `player` — an individual, keyed on the durable `templatePath`
  *     (a self-home owner, or a title transferred to a player).
  *   - `organization` — an `OrganizationMixin` host, keyed on its
- *     `templatePath` (`/compact/executive`, `/corpo/<key>`). Held by
+ *     `templatePath` (`/compact/executive/organization/prime-minister`, `/corpo/<key>`). Held by
  *     everyone holding a **non-exited position** in the organization AND
  *     by its **appointing authority** (an office, the vacancy rule
  *     included) — the staff plus the head. The organization must be
  *     resident for the title to admit anyone; a non-resident target fails
  *     closed. The wave-3 kind that lets the executive hold the platform.
+ *   - `office` — whoever holds the office `office` (paths Q3, S6), the
+ *     vacancy rule included — a parcel held by a seat, not by a person, so
+ *     handing the seat hands the parcel with nothing rewritten.
  */
 export type ParcelOwner =
-  | { kind: "group"; name?: string; ref?: GroupRef }
+  | { kind: "group"; path: string }
   | { kind: "player"; templatePath: string }
-  | { kind: "organization"; templatePath: string };
+  | { kind: "organization"; templatePath: string }
+  | { kind: "office"; office: string };
 
 /**
  * A declared **title claim** — what a content pack's `requires.title`
@@ -107,11 +110,12 @@ export interface TitleClaim {
 /**
  * What `ParcelApi.grant` did with a claim: `granted` (no row existed —
  * written), `kept` (the row exists with the same holder — untouched),
- * `conflict` (the row exists under a different holder — untouched, the
- * caller records it). No migration outcome: a row held by anyone else is
- * a conflict, whoever they are.
+ * `regranted` (the row is held by a group that only ever had it from a
+ * pack — no one bought it — so it moves to the claim's holder),
+ * `conflict` (the row exists under anyone else: a sale — untouched,
+ * the caller records it).
  */
-export type TitleGrantOutcome = "granted" | "kept" | "conflict";
+export type TitleGrantOutcome = "granted" | "kept" | "regranted" | "conflict";
 
 /**
  * A **use-grant** on a parcel — the minimal property-0b lease relationship
@@ -209,7 +213,7 @@ export class ParcelRecord extends Document {
   /** The backing Zone's templatePath (== `extent` in 0a). */
   zonePath: string = "";
 
-  /** The typed title holder (group or individual player). */
+  /** The typed title holder (see {@link ParcelOwner}). */
   owner: ParcelOwner | null = null;
 
   /**
@@ -359,7 +363,7 @@ export class ParcelRecord extends Document {
   /**
    * ⭐ **Who pays this ground's power bill** (alpha-places, the owner
    * 2026-12-12: *"treasury pays"*) — the identity path of the account owner
-   * the utility bills for a premises on this ground (`/compact/treasury`
+   * the utility bills for a premises on this ground (`/compact/executive/organization/treasury`
    * for the Treasury, a house's path for a house), or `''` to **inherit**
    * the covering parcel's; nothing up the walk means the title holder pays,
    * as before. Declared once on a city's parcel, it covers every premises
@@ -634,6 +638,17 @@ export class ParcelRecord extends Document {
   /** Declare this ground's content live, or take it down. */
   setPublished(value: boolean): void {
     this.published = value;
+  }
+
+  /**
+   * The title passes to `owner`: set it, and write that one field — the row
+   * found by its extent, never inserted, nothing else on it touched. (A
+   * whole-record save would put back whatever else this copy holds.)
+   */
+  async writeOwner(owner: ParcelOwner): Promise<void> {
+    this.owner = owner;
+    const write = await this.toBatchWrite({ key: ["extent"], fields: ["owner"], insert: false });
+    await PersistApi.saveMany(Collections.Parcels, [write]);
   }
 
   /** The one parcel claiming exactly `extent`, or null. */

@@ -11,7 +11,7 @@ import "../../../test-bootstrap";
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../agent/PrimaryAvatar';
-import Species from '../idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../idea/species/BodyPlan';
 import TemplateApplier from '../idea/TemplateApplier';
 import { Document } from '../../lib/persistence/Document';
@@ -163,7 +163,7 @@ describe('the flip across a restart (drive 21)', () => {
     installV1QuantityMarshallers();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
     installStore();
-    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'lounge' });
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/lounge' });
     vi.spyOn(ParcelApi, 'heldUnitOf').mockResolvedValue(null);
     makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
@@ -267,7 +267,7 @@ describe('a pocketed key that is OWNED, across a restart (W9, D-W9-7)', () => {
     installV1QuantityMarshallers();
     Document.setMarshallerResolver(() => undefined, async () => undefined);
     installStore();
-    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'lounge' });
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/lounge' });
     vi.spyOn(ParcelApi, 'heldUnitOf').mockResolvedValue(null);
     makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {

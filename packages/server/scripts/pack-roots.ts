@@ -771,13 +771,13 @@ export interface EffectiveRow {
 
 /**
  * The content subdirectories that are NOT template rows — the installer's
- * rule mirrored: the four non-document dirs (`lib/paths.ts`
+ * rule mirrored: the three non-document dirs (`lib/paths.ts`
  * `NON_TEMPLATE_DIRS`), `kinds`, and every shipped kind's `dir` read from
  * the declarations (`content/kinds/*.yaml`) — never enumerated, so a new
  * document kind does not silently start reading as a malformed template.
  */
 export function nonTemplateDirs(contentDir: string = CONTENT): Set<string> {
-  const out = new Set(["settings", "subjects", "descriptor-banks", "quantity", "kinds"]);
+  const out = new Set(["settings", "subjects", "quantity", "kinds"]);
   for (const [dir] of shippedKindDirs(contentDir)) out.add(dir);
   return out;
 }

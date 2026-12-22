@@ -40,6 +40,39 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Standing W6 — account links (2026-12-16).**
+ *   - `AccountLink.*` (`userId` · `provider` · `externalId` · `handle` ·
+ *     `displayName` · `givenName` · `profileUrl` · `avatarUrl` · `emails` ·
+ *     `channelId` · `purposes` · the grant's `accessToken` ·
+ *     `refreshToken` · `expiresAt` · `scopes`) — level 0, the level of the
+ *     three profile records it replaces (`GoogleProfile`, `TwitchProfile`,
+ *     `KickProfile`, gone) and of `User`, whose provider keys went with
+ *     them: an out-of-fiction identity record (`account_links`, sandbox
+ *     REFUSE) nothing in play discovers. Whose links a reader may see is a
+ *     privacy question the account page answers (only your own), not a
+ *     spoiler one.
+ *   - Asked here for the earlier standing waves, which left this snapshot
+ *     unblessed (it was red at W5's head): `LaborEvent.account` · `actors` ·
+ *     `acts` · `clauses` · `paths` · `seconds` (the play bucket's raw
+ *     facts, W5, replacing `actor` · `at` · `author` · `kind` · `realAt` ·
+ *     `weight` · `zonePath`), `ModerationEvent.actId` · `causeId` ·
+ *     `gameAt` (the record as a beat source, W2) and
+ *     `ContractRecord.lapsesOwed` (the owed lapse notice, W3) — level 0:
+ *     out-of-fiction ledger rows and bookkeeping, nothing a fight or a
+ *     hunt hides.
+ * **Species finalize (2026-12-17).**
+ *   - `AcquaintanceMixin._postedPlainlyOn` — level 0: the channels a person
+ *     has signed a line on with their name (a join introduces them only
+ *     there, chat.md). Chat participation the person did in the open, not
+ *     anything discovered by playing; who may read it is a privacy
+ *     question, and no reader but the channel's introduction asks it.
+ * **Images finalize (2026-12-18).** The `MediaAsset` record retired (an
+ * image is an `illustration` document, not a field on a class), so its
+ * fields left this list.
+ *   - `VisibleMixin.illustrationMarks` (was `illustration`) — level 0: the
+ *     marks an individual's own portrait is drawn from, what anyone who
+ *     sees it sees.
+ *
  * **Privacy holes W6 (2026-12-05).**
  *   - `Ballot.slip` · `Ballot.urn` · `Ballot.rev` and `Vote.secrecy` (which
  *     replaces `Vote.secret`) — level 0, their record's level: out-of-fiction
@@ -61,16 +94,14 @@
  *
  * **Court (2026-12-03).**
  *   - `Case.*`, `Poll.*` and `Ballot.*` — level 0. Out-of-fiction records
- *     (`court_cases`, `votes`, `ballots`); nothing in them is discovered
+ *     (the `case` and `vote` documents and `ballots`); nothing in them is discovered
  *     by playing. Who may READ a case's name or private evidence is the
  *     court's projection (court.md, G3/G4); a ballot's voter is a salted hash
  *     no Api returns, and ballots are deleted when the poll ends (D8).
- * **Hiring (2026-12-01).**
- *   - `Hire.*` — level 0. An out-of-fiction record (`hires`: an application
- *     or an appointment); nothing in it is discovered by playing, so there is
- *     no spoiler to tag. Who may READ a row is a privacy question answered
- *     by the authority gate on every read (employment.md, hiring D4), and the
- *     front page's projection carries no name, answer or number (D15).
+ * **Hiring (2026-12-01; paths W2, 2026-12-17).**
+ *   - `Hire.*` — retired with the `hires` collection: a hire is a `hire`
+ *     document at `<org>/hires/<n>` (paths D7), not a record class, so it
+ *     has no fields here.
  * **Moderation go-live (2026-11-30).**
  *   - `ModerationEvent.*` and `AccountAddress.*` — level 0. Both are
  *     out-of-fiction records (`moderation_events`, `account_addresses`);

@@ -458,6 +458,14 @@ export class ModuleApi {
     // and final id are platform-independent.
     let s = rawUrl.replace(/\\/g, '/');
     if (s.startsWith('file://')) s = s.slice('file://'.length);
+    // ⭐ A reload's query (`?hmr=N`) is not part of the module's identity:
+    // a class re-evaluated by `HotReloadApi` stamps under its plain id, so
+    // every `FromModule` gate naming it keeps admitting the new copy
+    // (before this the reloaded class stamped as
+    // `/lib/Decay.ts?hmr=1#Decay` and lost every gate). Dropped before the
+    // extension strip, which is end-anchored.
+    const query = s.indexOf('?');
+    if (query >= 0) s = s.slice(0, query);
     // A capability pack's src/ first: the table is longest-dir-first,
     // and a pack file never lies under a kernel root hint, so the two
     // never compete — but a pack dir is the more specific claim.

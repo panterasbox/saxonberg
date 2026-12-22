@@ -93,8 +93,9 @@ A `Locality` carries the sparse tier field **`_governmentKey`** (the
 third realized tier field — weather pin / climate lean siblings;
 `null` is the common case, the setter trims empty to `null`). The
 government carries **no claims list**: declaring jurisdiction is
-authoring the Locality, which is already landowner-gated content
-authorship — the property-bridge legitimacy rule ("a claim is valid
+authoring the Locality, which is already title-gated content
+authorship (since paths W11 the pen over `/address` is the Surveyor
+General's — address.md) — the property-bridge legitimacy rule ("a claim is valid
 iff the landowner consents") needs no separate mechanism. Federation
 is pointing at an existing key; secession is repointing.
 
@@ -200,7 +201,16 @@ universal on Persona, public, read-only: bare/`list` renders the
 with holders, charter, a `mudcmd:` residency link); `residency`
 renders the domicile line + `residentOf` chain. Empty chain and
 undomiciled paths get honest prose + structured notes. NPCs can
-dispatch it (no Interactive assumptions).
+dispatch it (no Interactive assumptions). It ends with a **Local law here**
+line for each legal parameter set at or above where you stand that
+differs from the realm's (`AppApi.localLawAt` — *sales tax 5% (Market
+Street)*; paths W9, [app-settings.md § A legal parameter read at a
+place](./app-settings.md)). ⚠ Bare `government` never names the covering
+locality otherwise (paths D61 gap).
+
+**Localities live at `/address/<address>`** (paths W11): `Locality` is a
+`Zone`, its address is its path below `/address`, and the tree is kept by
+the Surveyor General (title over `/address`) — see [address.md](./address.md).
 
 ## The two staffs (never merged)
 
@@ -266,7 +276,7 @@ correct accounting name for public lighting — and it already refuses
 when short.
 
 ⚠⚠ **One treasury per currency, none per locality.** `TREASURY_PATH` is
-`/compact/treasury` and no Locality holds an account, so v1 reads as
+`/compact/executive/organization/treasury` and no Locality holds an account, so v1 reads as
 *"the realm appropriates for Terminus's lamps"* rather than *"Terminus
 pays its own bill"*. The town's **preference** is the extent's, as
 designed; the **money** is the realm's until a locality treasury exists.

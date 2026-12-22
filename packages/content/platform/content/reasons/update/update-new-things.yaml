@@ -1,0 +1,7 @@
+# The Prime Minister's `update`, read first: every merge since the
+# last reboot that reached a class, mixin or value class — live for what is
+# made from now on, while standing objects keep the old code.
+facts:
+  merges: text
+says: "New things only (live; standing objects keep the old code until a reboot): {{ merges }}."
+topic: shell.result

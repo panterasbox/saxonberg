@@ -34,6 +34,11 @@ export enum Collections {
    */
   AccountAddresses = 'account_addresses',
   /**
+   * One row per outside account a person has linked — Google, Twitch, Kick,
+   * YouTube, GitLab — and the tokens each purpose needs.
+   */
+  AccountLinks = 'account_links',
+  /**
    * The unified harm-consent ledger: who did what to whom, with blame left
    * underived.
    */
@@ -67,8 +72,6 @@ export enum Collections {
   BankSupply = 'bank_supply',
   /** Per-viewer identity memory: what YOU know about who someone is. */
   Beliefs = 'beliefs',
-  /** The Studio's composition catalogue — one row per authored blueprint. */
-  Blueprints = 'blueprints',
   /** Per-instance ownership of movable things: one row per owned object. */
   Chattel = 'chattel',
   /**
@@ -81,29 +84,12 @@ export enum Collections {
    * recorded as claims.
    */
   Chronicles = 'chronicles',
-  /** The materialized per-subject consumer standing — a rebuildable cache. */
-  Consumer = 'consumer',
-  /**
-   * The append-only active-bucket log: when someone was actually present and
-   * doing something.
-   */
-  ConsumerEvents = 'consumer_events',
   /** The template tree — every authored row the world is cloned from. */
   Content = 'content',
   /** The append-only gig lifecycle chain: posted, claimed, delivered, settled. */
   ContractEvents = 'contract_events',
   /** Work-contract current state: one row per gig, from posting to settlement. */
   Contracts = 'contracts',
-  /**
-   * The realm's court: one row per case — one question put to the court about
-   * one moderation act, and where it stands.
-   */
-  CourtCases = 'court_cases',
-  /**
-   * The pools an unidentified magic item draws its appearance from — one bank
-   * per item class.
-   */
-  DescriptorBanks = 'descriptor_banks',
   /** The author-diagnostics store: what broke in your content, TTL-rotated. */
   Diagnostics = 'diagnostics',
   /**
@@ -122,42 +108,18 @@ export enum Collections {
   ForumEvents = 'forum_events',
   /** One row per (entry, voter) — the vote, and the enforcement of one vote. */
   ForumVotes = 'forum_votes',
-  /** The Google OAuth profile behind an account, stored apart from it. */
-  GoogleProfiles = 'google_profiles',
-  /**
-   * Named sets of people — the axis groups, the packs' bodies, and everything
-   * in between.
-   */
-  Groups = 'groups',
-  /**
-   * Hiring's record: one row per job a person applied for through an ad, and
-   * per seat filled by a person's decision.
-   */
-  Hires = 'hires',
   /**
    * The self-persistence spine's records — a live host's runtime state,
    * captured.
    */
   HolderSnapshots = 'holder_snapshots',
   /**
-   * The Kick OAuth profile behind an account, and the KickProfile provider's
-   * store.
-   */
-  KickProfiles = 'kick_profiles',
-  /** The materialized per-author producer standing — a rebuildable cache. */
-  Labor = 'labor',
-  /**
-   * The append-only attributed-engagement log: whose work someone else spent
-   * time on.
+   * The play buckets: one row per account per bucket of real time, holding the
+   * raw facts of what its acts touched — the input draw is computed from.
    */
   LaborEvents = 'labor_events',
   /** The world's shape: one row per PLACE and the exits leading out of it. */
   LocationGraph = 'location_graph',
-  /**
-   * Provenance for every generated illustration: prompt, model, and where the
-   * bytes went.
-   */
-  MediaAssets = 'media_assets',
   /**
    * The moderation record: every act, amendment, report, flag, appeal and
    * resolution, append-only.
@@ -194,6 +156,8 @@ export enum Collections {
    * standing.
    */
   RenownEvents = 'renown_events',
+  /** Login sessions: the signed-in cookie's server half, kept across a reboot. */
+  Sessions = 'sessions',
   /**
    * The standing ledger: every chamber's awards — Fund's real-dollar gifts, an
    * office's merit awards — reversals and terms acts, one append-only line
@@ -205,15 +169,10 @@ export enum Collections {
    * actually attempted.
    */
   Transcripts = 'transcripts',
-  /** The Twitch OAuth profile behind an account, and the relay's token store. */
-  TwitchProfiles = 'twitch_profiles',
+  /** The box's ledger: every boot, planned stop and applied merge, append-only. */
+  UpdateEvents = 'update_events',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
-  /**
-   * Votes: one row per question put to a vote — the question, its answers, and
-   * its totals once it ends.
-   */
-  Votes = 'votes',
   /** The encyclopedia's current page state — one row per article. */
   Wiki = 'wiki',
   /**

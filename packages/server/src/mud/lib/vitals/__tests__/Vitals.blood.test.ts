@@ -7,7 +7,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { Quantity } from '../../quantity';
 import { METABOLIC_DEFAULTS } from '../../metabolism/Metabolic';
@@ -50,7 +51,7 @@ function makeSpecies(
   plan.setName('blood-plan');
   setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [] }]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/blood-${id}`);
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Fauna());
   species.setBodyPlan(plan);
   if (alleles || system)
     species.setBloodGroups({ alleles: alleles ?? { O: 1 }, system });

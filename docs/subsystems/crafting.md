@@ -839,7 +839,7 @@ the present on-shift maker.
   these follow `order`.
 - **`butcher`** (trade-cooking) — take a dead animal apart. Gated
   on a reachable `constructionForm: 'bladed'` implement, refused on a
-  sentient corpse, and the cuts carry the carcass's AGE (see
+  person's corpse, and the cuts carry the carcass's AGE (see
   [spoilage.md](./spoilage.md)).
 
 ⭐⭐ **One verb, one station, and the class name predicts its surface.** The
@@ -1267,7 +1267,7 @@ shaker, mixing-glass, muddler, bar-spoon, strainer, juicer, tap, ice-bin,
 water-tap, basin, glass-rack, house-tablet, tip-jar, the nine pool
 glasses + the juice bottle; `src/thing/{IceBin,Tap}.ts` — hospitality is
 a capability pack since libations); the venue's own rows sit in
-`saxonberg-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
+`panterasbox-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
 tv, remote) and `agent/` (dave, mara). **The `Bar` populates NO bottle**
 — the rail is stocked by Mara's `restocks` brain buying at the
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).

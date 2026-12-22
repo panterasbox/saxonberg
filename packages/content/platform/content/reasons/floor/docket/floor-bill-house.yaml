@@ -1,4 +1,5 @@
 # `bill <n>` — a house's count with a quorum (the requirements' transcript). The figures are weights.
+# A count failing a test says which, as its count line does (*fails by head*).
 facts:
   houseName: text
   support: number
@@ -7,5 +8,6 @@ facts:
   total: text
   needed: text
   carried: number
-says: "  {{ houseName }}: support {{ support }}% · oppose {{ oppose }}% · quorum met ({{ present }} of {{ total }} has taken a position; {{ needed }} needed){% if carried == 0 %} · not yet carried{% endif %}"
+  failed: text?
+says: "  {{ houseName }}: support {{ support }}% · oppose {{ oppose }}% · quorum met ({{ present }} of {{ total }} has taken a position; {{ needed }} needed){% if failed %} · fails by {{ failed }}{% elsif carried == 0 %} · not yet carried{% endif %}"
 topic: system

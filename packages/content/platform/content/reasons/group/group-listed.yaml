@@ -1,0 +1,7 @@
+# `group list` — one of your groups by path, with your role (paths D5;
+# worded by the build, G10): you hold it (it is at your home), you were
+# trusted with it, or you are on it.
+facts:
+  path: text
+  role: text
+says: "  {{ path }} — {% if role == 'holder' %}you hold it{% elsif role == 'admin' %}an admin{% else %}a member{% endif %}"

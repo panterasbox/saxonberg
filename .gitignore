@@ -10,6 +10,12 @@ build/
 # via `pnpm docs`. The JSON model may later be promoted to a committed
 # build input for the in-game help system (see docs phase 3).
 packages/server/docs/api/
+# Authorship read from git (`pnpm gen:authorship`, standing plan D28): the
+# projection and its blame cache are regenerated at every update and image
+# build, never committed.
+packages/server/.generated/
+# The clause tests' scratch record (pnpm gen:laws; standing W8).
+packages/server/.law/
 .env
 .env.local
 *.log
@@ -65,3 +71,6 @@ tools/__pycache__/
 # a share is a secret its holder keeps off the box, never in git.
 *.share
 *.share.new
+
+# The box's runtime state (live-ops): the maintenance page and the deploy's stop request.
+/var/

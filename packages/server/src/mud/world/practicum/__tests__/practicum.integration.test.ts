@@ -29,7 +29,7 @@ import Water from "../../../platform/idea/material/Water";
 import Fuel from "../../../platform/thing/Fuel";
 import Floor from "../../../platform/thing/Floor";
 import BodyPlan from "../../../platform/idea/species/BodyPlan";
-import Species from "../../../platform/idea/species/Species";
+import Species from "../../../lib/species/Species";
 import { Character } from "../../../lib/character/Character";
 import { HasInteractiveMixin } from "../../../lib/connection/HasInteractive";
 import { LightSourceMixin } from "../../../lib/perception/LightSource";
@@ -55,6 +55,7 @@ import {
 import { installV1QuantityMarshallers } from "../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { standMaterials, TEST_TISSUES } from '../../../lib/material/__tests__/materials';
 import { setFlatParts } from '../../../lib/species/__tests__/flat-body';
+import Person from '../../../platform/idea/species/Person';
 /** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 /** An energized locus standing in for the arcane library's SparkLocus, the same way. */
@@ -182,7 +183,7 @@ function casterIn(room: Location): MagicTester {
     },
   ]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/practicum-${id}`);
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setBodyPlan(plan);
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);

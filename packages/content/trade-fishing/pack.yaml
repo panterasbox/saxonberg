@@ -19,8 +19,8 @@ description: >-
   fishes through its Locality. That is the falsifiable line.
 requires:
   groups:
-    - name: fishing
+    - path: /trade/fishing/groups/fishing
       purpose: the fishing trade's own body
-      owner: { office: prime-minister }
+      holder: { office: prime-minister }
   title:
-    - { extent: /trade/fishing, holder: { group: fishing } }
+    - { extent: /trade/fishing, holder: { group: /trade/fishing/groups/fishing } }

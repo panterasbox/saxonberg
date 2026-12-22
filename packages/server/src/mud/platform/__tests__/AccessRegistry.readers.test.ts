@@ -135,7 +135,7 @@ describe("the defaults", () => {
   it("⭐ the /home root's holder reads nothing inside a home — title is never asked there", async () => {
     const own = vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
       kind: "organization",
-      templatePath: "/compact/executive",
+      templatePath: "/compact/executive/organization/prime-minister",
     });
     const canAtPath = vi.spyOn(AccessApi, "canAtPath").mockResolvedValue(true);
     expect(await as(ben, () => AccessApi.mayRead("/home/ana/papers/note"))).toBe(false);
@@ -189,7 +189,7 @@ describe("a setting covers its subtree until a deeper one", () => {
 
 describe("who may set", () => {
   it("a home: its member, and nobody else — not the /home root's holder", async () => {
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/compact/executive" });
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/compact/executive/organization/prime-minister" });
     expectRefusal(await as(ben, () => AccessApi.setReaders("/home/ana", { mode: "public" })), "title-not-held");
     expectRefusal(await as(null, () => AccessApi.setReaders("/home/ana", { mode: "public" })), "title-not-held");
     expect(await as(ana, () => AccessApi.setReaders("/home/ana", { mode: "public" }))).toMatchObject({
@@ -221,12 +221,13 @@ describe("who may set", () => {
   it("an organization's proprietor sets; its staff and an outsider do not; staff and allowed read", async () => {
     const proprietor = makeAvatar("pat");
     const staff = makeAvatar("sam");
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/corpo/acme" });
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "organization", templatePath: "/corpo/acme/organization" });
     const org = {
       getName: () => "Acme",
       getPresentation: () => "Acme",
       hasProprietor: async (a: Stuff) => a === proprietor,
       opensBooksTo: async (a: Stuff) => a === proprietor || a === staff,
+      getAppointingAuthority: () => null,
     };
     vi.spyOn(StuffApi, "singleton").mockResolvedValue(org as never);
     vi.spyOn(MixinApi, "isOrganization").mockReturnValue(true);
@@ -237,7 +238,7 @@ describe("who may set", () => {
       "title-not-held",
     );
     const closed = await as(proprietor, () => AccessApi.setReaders("/test/store/papers", { mode: "private" }));
-    expect(closed).toMatchObject({ mode: "private", holder: { kind: "organization", templatePath: "/corpo/acme" } });
+    expect(closed).toMatchObject({ mode: "private", holder: { kind: "organization", templatePath: "/corpo/acme/organization" } });
 
     expect(await as(staff, () => AccessApi.mayRead("/test/store/papers/r1"))).toBe(true);
     expect(await as(proprietor, () => AccessApi.mayRead("/test/store/papers/r1"))).toBe(true);
@@ -261,18 +262,19 @@ describe("who may set", () => {
     );
   });
 
-  it("a group's owner and admins set; a member does not, but reads; an allowed group's member reads", async () => {
+  it("the pen at a group's own path sets; a member does not, but reads; an allowed group's member reads", async () => {
     const owner = makeAvatar("olga");
     const member = makeAvatar("mo");
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", name: "lantern" });
-    vi.spyOn(ParcelApi, "resolveOwnerRef").mockResolvedValue("managed:lantern");
-    vi.spyOn(GroupApi, "roleOf").mockImplementation(async (id: string) =>
-      id === owner.getIdentityPath() ? "owner" : id === member.getIdentityPath() ? "member" : null,
+    // The extent is held by the group; the GROUP's own path is held by Olga (paths D5).
+    vi.spyOn(ParcelApi, "ownerOf").mockImplementation(async (path: string) =>
+      path === "/test/groups/lantern"
+        ? { kind: "player", templatePath: owner.getIdentityPath()! }
+        : { kind: "group", path: "/test/groups/lantern" },
     );
     vi.spyOn(GroupApi, "isMember").mockImplementation(async (id: string, ref: string) =>
-      ref === "managed:lantern"
+      ref === "/test/groups/lantern"
         ? id === owner.getIdentityPath() || id === member.getIdentityPath()
-        : ref === "managed:friends" && id === ben.getIdentityPath(),
+        : ref === "/test/groups/friends" && id === ben.getIdentityPath(),
     );
     expectRefusal(
       await as(member, () => AccessApi.setReaders("/guilds/lantern/records", { mode: "private" })),
@@ -283,8 +285,9 @@ describe("who may set", () => {
     expect(await as(ben, () => AccessApi.mayRead("/guilds/lantern/records/minutes"))).toBe(false);
 
     // an allowed group: its members read
-    const findByName = vi.fn(async (n: string) => (n === "friends" ? { _id: "friends" } : null));
-    vi.spyOn(GroupApi, "registry").mockResolvedValue({ managed: () => ({ findByName }) } as never);
+    vi.spyOn(GroupApi, "named").mockImplementation(async (typed: string) =>
+      typed === "friends" ? { ok: true, facts: { path: "/test/groups/friends" } } : { ok: false, reason: "group-not-found" },
+    );
     await as(owner, () => AccessApi.setReaders("/guilds/lantern/records", { allow: "friends" }));
     expect(await as(ben, () => AccessApi.mayRead("/guilds/lantern/records/minutes"))).toBe(true);
   });

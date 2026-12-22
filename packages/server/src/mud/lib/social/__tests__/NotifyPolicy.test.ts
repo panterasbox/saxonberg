@@ -29,17 +29,17 @@ function rule(groupRef: string, over: Partial<NotifyRule> = {}): NotifyRule {
 describe("NotifyPolicyMixin", () => {
   it("upsert appends a new rule and replaces in place by groupRef", () => {
     const o = makeStuff(() => new NotifyOwner());
-    o.upsertNotifyRule(rule("managed:a"));
-    o.upsertNotifyRule(rule("managed:b"));
+    o.upsertNotifyRule(rule("/test/groups/a"));
+    o.upsertNotifyRule(rule("/test/groups/b"));
     expect(o.notifyRules().map((r) => r.groupRef)).toEqual([
-      "managed:a",
-      "managed:b",
+      "/test/groups/a",
+      "/test/groups/b",
     ]);
     // Replace-in-place keeps position, swaps fields.
-    o.upsertNotifyRule(rule("managed:a", { color: "teal" }));
+    o.upsertNotifyRule(rule("/test/groups/a", { color: "teal" }));
     expect(o.notifyRules()).toHaveLength(2);
     expect(o.notifyRules()[0]).toMatchObject({
-      groupRef: "managed:a",
+      groupRef: "/test/groups/a",
       color: "teal",
     });
   });
@@ -73,10 +73,10 @@ describe("NotifyPolicyMixin", () => {
 
   it("remove drops a rule and reports whether anything changed", () => {
     const o = makeStuff(() => new NotifyOwner());
-    o.upsertNotifyRule(rule("managed:a"));
-    expect(o.removeNotifyRule("managed:a")).toBe(true);
+    o.upsertNotifyRule(rule("/test/groups/a"));
+    expect(o.removeNotifyRule("/test/groups/a")).toBe(true);
     expect(o.notifyRules()).toHaveLength(0);
-    expect(o.removeNotifyRule("managed:a")).toBe(false);
+    expect(o.removeNotifyRule("/test/groups/a")).toBe(false);
   });
 
   it("reorder moves a rule above an anchor", () => {

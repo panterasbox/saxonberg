@@ -6,6 +6,11 @@ export interface TestLinkedAccounts {
   kick?: string;
   /** A YouTube channel id (`UC…`), as the step-up writes it. */
   youtube?: string;
+  /**
+   * A GitLab identity's VERIFIED email (standing plan drive step 14, the
+   * OAuth staged): a contribution link holding it, as GitLab's link would.
+   */
+  gitlab?: string;
 }
 
 /**
@@ -85,15 +90,16 @@ import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { WorldClockApi } from '../mud/api/worldclock';
 import { User } from '../mud/lib/identity/User';
-import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { ConnectionApi } from '../mud/api/connection';
+import { AccountLink } from '../mud/lib/identity/AccountLink';
 import { TwitchStaging } from './TwitchStaging';
 import { PlatformStaging } from './PlatformStaging';
-import { KickProfile } from '../mud/lib/identity/KickProfile';
-import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
 import { RecordApi, type WipeReport } from '../mud/api/record';
 import { StandingApi } from '../mud/api/standing';
+import { ProvenanceApi } from '../mud/api/provenance';
+import type { CreditShare } from '../mud/api/provenance';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
 import PrimaryAvatar from '../mud/platform/agent/PrimaryAvatar';
@@ -264,10 +270,10 @@ export class TestHooks {
    * as it does for a content author:
    *
    * - `committees: ['<extent>[:owner]', …]` seats the character on the
-   *   committee over each extent (the managed group `committeeOf` names),
-   *   as `member` or — with `:owner` — `owner` (what `canMutateZone`
-   *   asks). An extent held by an ORGANIZATION (the executive,
-   *   `/compact/trade`, a business) is refused, naming that its staff and
+   *   committee over each extent (the group `committeeOf` names), as a
+   *   member — and with `:owner` also the holder of the pen at the group's
+   *   own path (what `canMutateZone` asks; paths D5). An extent held by an ORGANIZATION (the executive,
+   *   `/compact/executive/organization/trade`, a business) is refused, naming that its staff and
    *   appointing authority hold it: seat the office instead.
    * - `offices: ['minister-of-trade', …]` seats the character in each
    *   office (`CompactApi.assignOfficeForTest`, `@TestOnly`). One holder
@@ -313,7 +319,7 @@ export class TestHooks {
     }
     const playerId = user.playerIds[index];
     if (playerId === undefined) return;
-    if (wizard) await TestHooks.#joinGroup(playerId, 'wizards', 'member');
+    if (wizard) await TestHooks.#joinGroup(playerId, '/platform/groups/wizards', 'member');
     if (streamer) await TestHooks.#stageProgram(user, playerId, name);
     if (committees.length > 0) await TestHooks.#seatOnCommittees(playerId, committees);
     for (const office of offices) {
@@ -324,45 +330,57 @@ export class TestHooks {
   }
 
   /**
-   * TEST-ONLY: link synthetic carrier accounts to the user — a Twitch login,
-   * a Kick slug, a stepped-up YouTube channel id — exactly the stored fields
-   * the feed proof reads (stream arrival D13). Idempotent per handle.
+   * TEST-ONLY: link synthetic outside accounts to the user — a Twitch login,
+   * a Kick slug, a stepped-up YouTube channel id, a GitLab verified email —
+   * as `AccountLink` rows holding exactly the stored fields their readers
+   * read (stream arrival D13; standing plan D31). Idempotent per handle: a
+   * link is keyed `e2e:<handle>` (YouTube by its channel), as a real one is
+   * keyed by the site's id.
    */
   static async #linkAccounts(
     userId: string,
     handle: string,
     linked: TestLinkedAccounts
   ): Promise<void> {
-    if (!linked.twitch && !linked.kick && !linked.youtube) return;
-    const user = await User.findById(userId);
-    if (!user) return;
+    if (!linked.twitch && !linked.kick && !linked.youtube && !linked.gitlab) return;
     const safe = handle.replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'default';
+    const stage = async (
+      provider: string,
+      externalId: string,
+      fields: Partial<Pick<AccountLink, 'handle' | 'displayName' | 'emails' | 'refreshToken' | 'scopes'>>,
+    ): Promise<void> => {
+      const link = (await AccountLink.of(provider, externalId)) ?? new AccountLink();
+      const row = await ConnectionApi.provider(provider);
+      if (!row) throw new Error(`TestHooks: no provider document names '${provider}'`);
+      link.userId = userId;
+      link.provider = provider;
+      link.externalId = externalId;
+      link.purposes = [...row.getPurposes()];
+      Object.assign(link, fields);
+      await link.save();
+    };
     if (linked.twitch) {
-      const p =
-        (await TwitchProfile.findByTwitchUserId(`e2e:${safe}`)) ?? new TwitchProfile();
-      p.twitchUserId = `e2e:${safe}`;
-      p.login = linked.twitch.toLowerCase();
-      p.displayName = linked.twitch;
-      await p.save();
-      user.twitchProfileId = p._id;
+      await stage('twitch', `e2e:${safe}`, { handle: linked.twitch.toLowerCase(), displayName: linked.twitch });
     }
     if (linked.kick) {
-      const p = (await KickProfile.findByKickUserId(`e2e:${safe}`)) ?? new KickProfile();
-      p.kickUserId = `e2e:${safe}`;
-      p.slug = linked.kick.toLowerCase();
-      p.displayName = linked.kick;
-      await p.save();
-      user.kickProfileId = p._id;
+      await stage('kick', `e2e:${safe}`, { handle: linked.kick.toLowerCase(), displayName: linked.kick });
     }
-    if (linked.youtube && user.googleProfileId) {
-      const p = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
-      if (p) {
-        p.youtubeRefreshToken = 'e2e-stepped-up';
-        p.youtubeChannelId = linked.youtube;
-        await p.save();
-      }
+    if (linked.youtube) {
+      await stage('youtube', linked.youtube, {
+        handle: linked.youtube,
+        displayName: handle,
+        refreshToken: 'e2e-stepped-up',
+        scopes: ['https://www.googleapis.com/auth/youtube.readonly'],
+      });
     }
-    await user.save();
+    if (linked.gitlab) {
+      const email = linked.gitlab.trim().toLowerCase();
+      await stage('gitlab', `e2e:${safe}`, {
+        handle: email.slice(0, email.indexOf('@')),
+        displayName: handle,
+        emails: [email],
+      });
+    }
     // As a real link does (capital-faucet D4): the ledger re-answers the account.
     await StandingApi.accountChanged(userId);
   }
@@ -423,29 +441,35 @@ export class TestHooks {
     return slug.length >= 2 ? slug : `show-${slug || 'x'}`;
   }
 
-  /** Add the character to one managed group by name (the `group` verb's write). */
+  /** Put the character on one group by its path (the `group add` write). */
   static async #joinGroup(
     playerId: string,
-    groupName: string,
-    role: 'member' | 'owner'
+    groupPath: string,
+    role: 'member' | 'admin'
   ): Promise<void> {
     const { GroupApi } = await import('../mud/api/group');
-    const provider = (await GroupApi.registry()).managed();
-    const group = await provider.findByName(groupName);
-    if (!group || !group._id) {
-      throw new Error(`TestHooks: no managed group '${groupName}'`);
-    }
-    if (group.addMember(Avatar.getTemplatePath(playerId), role)) {
-      await group.save();
-      provider.fireChange(group._id);
+    await GroupApi.ensureMemberForTest(groupPath, Avatar.getTemplatePath(playerId), role);
+  }
+
+  /**
+   * Make the character the holder of the pen at a group's path — title over
+   * the GROUP's own path (paths D5: the owner role is retired; the pen is
+   * the owner), what `canMutateZone` asks of a group-held extent.
+   */
+  static async #holdGroupPen(playerId: string, groupPath: string): Promise<void> {
+    const holder = { kind: 'player' as const, templatePath: Avatar.getTemplatePath(playerId) };
+    if (ParcelApi.coveringParcelOfSync(groupPath)?.getExtent() === groupPath) {
+      await ParcelApi.transfer(groupPath, holder);
+    } else {
+      await ParcelApi.grant({ extent: groupPath, holder });
     }
   }
 
   /**
    * TEST-ONLY: seat the character on the committee over each extent —
-   * `<extent>` as member, `<extent>:owner` as owner. ⭐ A SEAT, NOT A
-   * BYPASS: the row written is the managed group's member row, the one
-   * the installer's enrolment and the `group` verb write.
+   * `<extent>` as member, `<extent>:owner` holding the group's pen too. ⭐ A
+   * SEAT, NOT A BYPASS: the roll written is the group's, the one the
+   * installer's enrolment and the `group` verb write.
    */
   static async #seatOnCommittees(
     playerId: string,
@@ -464,7 +488,8 @@ export class TestHooks {
             'its staff and appointing authority hold it; seat the office (`offices:`) instead'
         );
       }
-      await TestHooks.#joinGroup(playerId, committee.name, owner ? 'owner' : 'member');
+      await TestHooks.#joinGroup(playerId, committee.groupRef, 'member');
+      if (owner) await TestHooks.#holdGroupPen(playerId, committee.groupRef);
     }
   }
 
@@ -1080,20 +1105,23 @@ export class TestHooks {
    * character acting (its opener, so its `poll end` closes it) — the
    * privacy-holes drive's staging of the modes no command offers yet.
    * `VoteApi.askForTest` is a `@TestOnly` static, which `eval` (rightly)
-   * never binds; this is the harness's door to it. Its number.
+   * never binds; this is the harness's door to it. Its number under the
+   * show (what `poll vote <#>` types) and its path (what the ballot read
+   * takes — paths D8: ballots are keyed by the vote's path).
    */
   public static async askVoteForTest(
     handle: string,
     question: string,
     answers: readonly string[],
     secrecy: VoteSecrecy,
-  ): Promise<{ vote: number }> {
+  ): Promise<{ vote: number; path: string }> {
     TestHooks.#assertTestMode('askVoteForTest');
     const avatar = PlayerApi.findAvatarByName(handle);
     if (!avatar) throw new Error(`no resident character named '${handle}'`);
     return ExecutionContextApi.runRoot(avatar, 'askVoteForTest', async () => {
       ExecutionContextApi.tagActingAuthor(avatar);
-      return { vote: await VoteApi.askForTest(question, answers, secrecy) };
+      const path = await VoteApi.askForTest(question, answers, secrecy);
+      return { vote: Number(path.split('/').pop()), path };
     }, { acting: { actor: avatar } });
   }
 
@@ -1123,11 +1151,40 @@ export class TestHooks {
   }
 
   /**
+   * ⭐ TEST-ONLY: stage who is credited for a content path (standing plan
+   * D30) — `ProvenanceApi.stageSharesForTest`, the drive's stand-in for git
+   * authorship. Each share names its holder by a resident character's
+   * `handle` (its identity) or as given (`git:<email>` — a git author no
+   * account has linked). `[]` clears the stage. Memory only: a restart
+   * drops it, and a drive restages.
+   *
+   * @throws when a `handle` names no resident character.
+   */
+  public static stageShares(
+    path: string,
+    shares: ReadonlyArray<{ handle?: string; holder?: string; weight: number }>,
+  ): { path: string; shares: CreditShare[] } {
+    TestHooks.#assertTestMode('stageShares');
+    return ExecutionContextApi.runRoot(TestHooks, 'stageShares', () => {
+      const staged: CreditShare[] = shares.map((s) => {
+        if (s.handle !== undefined) {
+          const subject = PlayerApi.findAvatarByName(s.handle)?.getIdentityPath() ?? '';
+          if (subject === '') throw new Error(`no resident character named '${s.handle}'`);
+          return { holder: subject, weight: s.weight };
+        }
+        return { holder: s.holder ?? '', weight: s.weight };
+      });
+      ProvenanceApi.stageSharesForTest(path, staged);
+      return { path, shares: staged };
+    }, { acting: { system: 'test-harness' } });
+  }
+
+  /**
    * ⭐ TEST-ONLY: every row the ballot store holds for one vote, exactly as
    * stored (`VoteApi.storedBallotsForTest`) — the drive's read that each
    * secrecy mode keeps its promise where it is stored. Read as the harness.
    */
-  public static async storedBallotsForTest(vote: number): Promise<{ rows: Record<string, unknown>[] }> {
+  public static async storedBallotsForTest(vote: string): Promise<{ rows: Record<string, unknown>[] }> {
     TestHooks.#assertTestMode('storedBallotsForTest');
     return ExecutionContextApi.runRoot(TestHooks, 'storedBallotsForTest', async () => ({
       rows: await VoteApi.storedBallotsForTest(vote),

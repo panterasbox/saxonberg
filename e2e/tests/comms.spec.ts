@@ -56,7 +56,7 @@ test('`emote` renders a freeform action back to the actor', async ({
   const { page, close } = await openWorldAs(browser, 'comms-emote');
   try {
     // The freeform `emote <action>` composes "You <action>." back to the
-    // actor (distinct from the canned `smile` covered in commands.spec).
+    // actor (distinct from the canned `;smile` covered in commands.spec).
     await sendUntil(
       page,
       'emote tips an imaginary hat',

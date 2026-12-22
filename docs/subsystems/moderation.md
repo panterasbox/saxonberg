@@ -2,7 +2,8 @@
 
 Moderation is the realm's enforcement of the conduct code: **who may act, on
 whom, where, for how long, and the record every act leaves.** It is **out of
-the fiction** — nothing in the world reads the record, every view is
+the fiction** — nothing in the fiction reads the record (the standing ledger
+and the trope matcher do, out of it — § What the record earns), every view is
 `category: system` (like `committee`), and the verbs are afforded on every
 played body by `CitizenMixin` — membership in the Compact — beside `office`
 and `court` (moved off `Persona` in the court build).
@@ -16,9 +17,9 @@ prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 ## The seat
 
 The **High Constable** is an established office (`OFFICE_APPARATUS`;
-twelve offices in all — see [governance.md](./governance.md)), appointed by
+thirteen offices in all — see [governance.md](./governance.md)), appointed by
 the Prime Minister; while it is vacant its duties are the Prime Minister's. Its organization is the **Constabulary**
-(`/compact/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
+(`/compact/executive/organization/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
 authority is the office. Two positions carry a moderation grant
 (`Position.moderates: {acts, levels}`):
 
@@ -26,7 +27,7 @@ authority is the office. Two positions carry a moderation grant
   office (`Position.exOfficio` — stated on the row, never inferred); the log
   labels its acts *the High Constable*;
 - `constable` — filled by `house appoint <person> to constable at
-  /compact/constabulary`; labeled *a constable*. ⭐ **Constables come from
+  /compact/executive/organization/constabulary`; labeled *a constable*. ⭐ **Constables come from
   the Moderators' Guild** (the hiring build, 2026-12): five seats, `hiring:
   members`, `requires: { member: /guild/moderators }`
   — only a guild member may be appointed, and nobody applies to the seat
@@ -43,8 +44,23 @@ method on `EmployedMixin`, which every Character composes and for which it
 would answer "none" almost everywhere (the owner, !755 review). Its ex officio leg reads only the realm
 organization (`moderation.realmOrganization`) and the actor's own employers. A
 grant's **reach** is the realm when its organization is the realm
-organization, otherwise the extents that organization holds title over — so a
+organization, otherwise the extents that organization holds title over — its
+places, and ⭐ **the channels whose subject path lies at or beneath one**
+(`channels:<path>` reach nodes; standing build D41, Moderation Act 1.1) — so a
 bouncer is a row: a Business position with `moderates`.
+
+⭐ **The four alpha roles** (moderation-slate § 25a′–25a″; the standing build,
+W4) — the chamber is who you work for:
+
+| role | seat | grant | reach | earns |
+|---|---|---|---|---|
+| the Constabulary | `constable` (5), the High Constable ex officio | delete · mute · eject · ban · inspect, every level | the realm — every place, channel and relay, the stream's relayed chat included | Make (moderation pay, Standing Act B.1) |
+| the Sergeant at Arms | `floor-deputy` (3, Offices Act S.10) at `/compact/legislature/organization/sergeant-at-arms`; the office seated by the Speakers (the Prime Minister while there are none) | delete · mute · eject, character level | the floor's channels — `/compact/legislature/floor`, which the legislature holds through this organization | Make (B.1 names the organization) |
+| the Saxonberg Post | `moderator` (2) | delete · mute · eject, character level | the Post's channels (`/world/saxonberg/post/channels`, Help at `…/channels/help`) — and, by the same rule, its two rooms | Play (*Keeping the Peace*, Schedule C.7) |
+| Pantera's Box Studios | **none** — the show-moderator seats were deleted; the stream is the constables' | — | — | — |
+
+Every seat that is not the Constabulary's is filled from the Moderators'
+Guild (`hiring: members`); all stand vacant at the alpha.
 
 **A jury judges.** A *sentence* (below) is entered only by a jury —
 the **jury pool** (courts-slate: the anti-office, no seat judges), asked
@@ -61,7 +77,9 @@ replaces `inJuryPool`'s body with the venire; nothing here changes.
 `act`, `amend`, `report`, `flag`, `resolve`, node `mode`, automod `tune` and
 the court's `court` rows. Entries are numbered (`Entry 12: …`) and the number
 is how every verb refers to one (`--entry`, `--report`, `mod entry <#>`,
-`court contest --entry <#>`). The `appeal` kind stays in the type — old rows
+`court contest --entry <#>`). Every row also carries `actId`, `causeId` and
+`gameAt` (stamped by `append`; absent on older rows), because the record is
+the **sixth `BeatSource`** (§ What the record earns). The `appeal` kind stays in the type — old rows
 are in an append-only record — and nothing writes or reads it any more (the
 appeal retired into the court; § The court).
 
@@ -109,7 +127,9 @@ body about its own account, `entryRefusal` to `Login`, `resolveSubject`/
 
 A **`ModerationNode`** is where an expression lands and the one coverage
 rule: `realm` ⊃ a place's enclosing places ⊃ a place; `channel:<id>`;
-`relay:<service>:<channel>`. A DM, group DM, forum, press, wiki, status,
+`relay:<service>:<channel>`; and `channels:<path>` ⊃ every channel whose
+subject path is at or beneath it — a REACH only (a seat's), never where a line
+lands. A DM, group DM, forum, press, wiki, status,
 program title and on-air topic land at `realm`. With `--msg`/`--report` the
 node defaults to where the line landed; by name it must be given (`--in`,
 `--at`, `--realm`), except an account or network ban (the realm).
@@ -307,6 +327,46 @@ and for a flag on a home the check that filed it — *the host filter* —
 with `about` reading *a home (Wren's)*. `ModQueueController` prints it and
 branches on nothing.
 
+## ⭐ What the record earns (the standing build, 2026-12)
+
+Moderation pays its seats from this record — Make for the Constabulary and the
+Sergeant at Arms (Standing Act Sched. **B.1**), Play for the Post's moderators
+(*Keeping the Peace*, Schedule C.7) — and nothing is stored to do it: the
+ledger asks the record how each resolution stood. See
+[standing-ledger.md](./standing-ledger.md).
+
+- **What resolves a report.** An act taken `--report <#>` (any act); a node
+  `mode` answering a report; `mod dismiss`, `--false-positive` and
+  `--release`. Flags count with reports (both are queue rows). One resolution
+  pays once. Each resolution made from a seat calls `StandingApi.fact({kind:
+  'report-resolved', act: 'moderation:<entry>', seat, final})` — paid at once
+  when it already stands, otherwise **pledged** under B.1 and minted when it
+  becomes final.
+- **The record is a beat source.** A `resolve` row, or an `act` row with
+  `refers` set, made from a seat at an organization is one `resolve` beat
+  (`ModerationEvent.occurrences()`, read on save only): the resolver, the
+  entry, the seat's organization and the node. No reporter, no subject. An
+  automod check or the court is no beat. See [narrative.md](./narrative.md).
+- **Finality is derived, never stored.** `ModerationApi.howStoodOf(entries)`
+  (gated to `StandingLogic`) tells each entry: `unchallenged` (a hold ended
+  with no case) · `pleaded` · `upheld` · `varied` · `lapsed` (the court's
+  last outcome) · `dismissed` · `false-positive` · `released` · `mode` ·
+  `at-once` (a delete, an eject, a sentence) · `lifted` · `pending` (a hold in
+  force, or an entry the record lacks). `finalityOf(entries)` folds that to
+  `stands` · `lifted` · `pending`. It reads the record alone — no docket: no
+  court decides after its hold ends, so an ended hold stands whatever case is
+  open. ⭐ **A seat's own `--lift` is `lifted`** as much as the court's, so a
+  seat cannot hold and lift for pay.
+- **The court settles it.** `enterCourt` calls `StandingApi.settled(act,
+  'stands' | 'lifted', beatAct)`: a lift releases the pledge and reverses the
+  beat's Play line by its credited part; anything else stands. A hold that
+  simply ends is minted when somebody next reads the pledge book, the holder's
+  ledger or the week's close — never by a timer.
+- **The receipt** of moderation pay splits the seat's resolutions by how each
+  stood, in three words today (*5 holds ended unchallenged, 2 pleaded, 1
+  dismissal*); the other kinds count in the total and are named nowhere yet
+  (a product gap).
+
 ## The host's filter and automod
 
 **`HostFilter`** is the host's slur list, a file the operator points at
@@ -490,3 +550,9 @@ appeal from a verdict and an advisory (not binding) jury — see
   screening's `flagHomeWrite`; the home node worded *a home*;
   `LogRow.day` (every log row now shows the day, not the time) and
   `QueueRow.whence`; `ActDone.length`/`told`. § Homes.
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — the
+  four alpha roles' grants (§ The seat): the Post's channels and Help moved
+  to `/world/saxonberg/post/channels/help`, the `channels:<path>` reach node,
+  the Sergeant at Arms' floor deputies, the studio's show-moderator seat
+  deleted; the record as a beat source (`actId`, `causeId`, `gameAt`);
+  `finalityOf`/`howStoodOf` and moderation pay. § What the record earns.

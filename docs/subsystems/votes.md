@@ -31,7 +31,7 @@ build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 
 | Piece | Where | Role |
 |---|---|---|
-| `Vote` | `lib/vote/Vote.ts`, collection `votes` | One row per vote. A record class, the `Hire` category. |
+| `Vote` | `lib/vote/Vote.ts` over the `vote` document | ⭐ One kept document per vote, **under what asked it** (paths D8 — § Where a vote is kept). A named value object read and filed only by `VoteLogic`. |
 | `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | The ballots, stored in the vote's secrecy mode (§ Three secrecy modes); kept after close. |
 | `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; `askFor` (a one-line forward to `askOwned`), `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury); `askOwned`, `cast`, `drop`, `closeOwned`, `houseCount`, `positionsOf`, `rankedResult`, `ownRanking` (the acting voter's own open ranking, by their own slip — floor D114), `everCast` — gated to `FloorLogic` (§ The legislature's votes); `holdsOpenPosition` — gated to `CompactLogic` (the Compact-character lock); `askForTest(question, answers, secrecy)` and `storedBallotsForTest(n)` — `@TestOnly`, the drive's staging (no command offers a mode). |
 | `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules, pure value objects: one house's count of a standing-counted vote at one moment (and its next crossing); the rounds of a weighted ranked count. |
@@ -47,30 +47,48 @@ overlay read, so they keep it; the substrate under them is the vote. The
 words are `ask` and `end`, not `open` and `close` — those are the door's
 verbs, and `lint:subcommand-words` stays at 49.
 
+## Where a vote is kept (paths W7)
+
+⭐⭐ **A vote is a `vote` document under what asked it**, numbered **per
+parent**; the `votes` collection is retired. Every asker passes `{ under, as }`
+(`VoteWhere`) — nothing else decides the path:
+
+| vote | path | asked by |
+|---|---|---|
+| a court's advisory jury | `<case>/jury` — `/compact/court/cases/<n>/jury`, poll 1 there | `CourtLogic` (`askFor`) |
+| a show's poll | `<subject>/polls/<n>` — `/compact/executive/show/polls/<n>` | the poll act, under the show subject's pen (the Office of the PM's) |
+| a bill version's vote | `<body>/bills/<n>/votes/<version>` (G4) | `FloorLogic` |
+| an election's ranked vote · its closing count | `<body>/elections/<house>/<n>/vote` (`vote-<k>` for a later round) · `…/closing` (`closing-<k>`) | `FloorLogic` |
+
+`--in <parent>` names the parent by the bodies' rule over the parents of the
+votes the poll surfaces see (`cases/1`, `show`); absent, the show. A poll
+row names its owner (*The show — poll 1*, *Case 1 at the court — poll 1*).
+⭐ **A ballot is never a document**: ballots stay in `ballots`, keyed by the
+vote's PATH, and no path anywhere — `ls`, `find`, the CMS tree,
+`DocumentApi.list`, MQL's path seed — reaches one. A legislature's vote
+carries `wipedWithAccounts` and goes with the documents' nightly reset
+(`wipe-except { data.wipedWithAccounts: null }`); every other vote is kept.
+
 ## The record
 
-**`votes`** (`sandbox: refuse`, `reset: keep`): `n` (unique — the number
-people type, its counter the logic's own field seeded lazily from the top
-row) · `question` · `answers` (2–6, answer 1 first) · `about` ·
+**The `vote` document** (`filed: kept`): `n` (its number under its parent)
+· `parent` · `open` (card keys) · `question` · `answers` (2–6, answer 1 first) · `owned` ·
 `tallyWhileOpen` · `secrecy` · `opener` (an identity path; null: the owner's
 logic) · `host` (the playerId whose overlay shows it; null on an owned vote)
 · `openedAt` · `closedAt` (null exactly while open — the index that lists
 open votes) · `totals` (one count per answer, null until closed); and, on
 the legislature's votes only (absent — never null — on every poll and
 jury), `counting` · `electorate` · `method` · `weighs` · `closesAtS` ·
-`rounds` · `wipedWithAccounts` (§ The settings). Indexes: `n`, `closedAt`,
-`about`. `openedAt`/`closedAt` are wall clock; `closesAtS` and a ballot's
+`rounds` · `wipedWithAccounts` (§ The settings); `electorate` is stated on every vote (`account` or `compact`). `openedAt`/`closedAt` are wall clock; `closesAtS` and a ballot's
 `sinceS` are **game** seconds (floor D12: the floor's clock is the game's).
 
-- **`about`** — the key of the thing the vote belongs to: a court case is
-  `court:case:<n>`; null on an ordinary poll. **Non-null means its owner
-  ends it**: `poll end` refuses (`poll-the-courts` — *Poll 3 is the court's;
-  it ends when case 7 is decided*, the case derived from `about`). The
+- **`owned`** — its parent's keeper runs it (the court's jury, the floor's
+  votes): `poll end` refuses (`poll-the-courts` — *Poll 1 is the court's;
+  it ends when case 7 is decided*, the case derived from the path). The
   projection's `jury` flag (`PollRow.jury`, `StreamPoll.jury`) and
-  `PollRow.case` are derived from `about` being a court case — not stored.
-  A vote of the floor (`floor:bill:…`, `floor:election:…`) is standing-
-  counted, and the poll surfaces never see one (`poll <#>` on its number is
-  `poll-no-such-poll`).
+  `PollRow.case` are derived from the vote being kept at a case's `jury` —
+  not stored. A vote of the floor is standing-counted, and the poll surfaces
+  never see one (`poll <#>` names none; `--in` its bill names no parent).
 - **`tallyWhileOpen`** — are its tallies read while it is open: true for a
   show's poll, false for a jury.
 - **`secrecy`** — `public` · `secret-final` · `secret-changeable`. A row
@@ -101,7 +119,7 @@ at the ask as a defect.
 | **who may vote** — the electorate | `electorate`: `account` (any account; a guest refused `poll-needs-account`) · `compact` — only an account's **Compact character**; a guest, an NPC or another character of the account is refused `floor-not-compact` (*Only your Compact character takes part in the Compact.* — floor D14) | the floor |
 | **how a ballot weighs** | `counting`: `heads` (one each — `countOf`) · `standing` — its holder's standing in a house's stock, ramped by how long it has been held (`HouseCount`, below) | the floor |
 | **how an answer is given** | `method`: `plurality` (one answer) · `ranked` — the answers in order, counted in rounds (`RankedCount`), weighing `weighs`'s roll | a Speaker election |
-| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a stored group's members (`{ kind: group, group: managed:<id> }`), weighed by `standing` (a stock's) or `heads` (one each) — § The roll | a body's house (bodies W10) |
+| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a group's members (`{ kind: group, group: <its path> }`, paths D5), weighed by `standing` (a stock's) or `heads` (one each) — § The roll. A body's house no longer states it (`weighs` on the house is retired): the weighing **follows from the house's cited counting method** (`heads` → one each, else by standing; a holder roll always heads — [floor.md § How a house counts](./floor.md)) | a body's house (bodies W10; the standing build W10) |
 | **when it ends** | by an act (`poll end`, `endFor`, `closeOwned`) · **continuous** — a standing-counted vote has no end time: a position is held, changed or dropped any time and the count is always current, until its owner closes it · `closesAtS` — it ends on its own at a game second, closed on the first read at or after it (nothing is scheduled: the court's reconcile-on-read shape) | the floor |
 
 ### The count by standing (`HouseCount`, floor D10)
@@ -130,6 +148,26 @@ One house, one vote, one moment — every term the requirements':
   against a brute-force scan in its unit test). Quorum does not move with
   time, so a vote short of one never crosses.
 
+⭐ **The method** (the standing build, Votes Act 4.1–4.5). `HouseRule` may
+carry a `method` — the house's cited counting method, stamped on the bill
+at its second as numbers (`kind`, `headFloor`, `delegationCap`): `standing`
+(4.4) is the rule above; `heads` (4.5) the same arithmetic over a roll of
+ones; the **double majority** (4.1) also needs more heads for than against
+(`headsFor`/`headsAgainst`), a head being a counted ballot whose holder's
+own unramped scalar is at least the head floor — so the head test does not
+move with time, and `nextCrossingS()` is `null` while it fails.
+`carriesByStanding()`, `carriesByHead()` and `failedBy()` say which test a
+measure failed. A rule with no method counts by standing alone (a bill
+seconded before the stamp).
+
+⭐ **A ballot may be a delegation's** (Votes Act art. 5): `via` names the
+delegate whose position it follows and `share` the part that counts — the
+cap scales every delegation one delegate carries evenly
+(`Delegations.resolve`, [floor.md § Delegation](./floor.md)). It weighs and
+is present by its share; a head is a head whatever its share. A recused
+member's ballot is left out of both tests and the quorum. Neither a
+delegation nor a recusal is a `Ballot` row.
+
 One ballot holds its holder in every house: the count is asked per stock.
 `positionsOf` names who holds what, on a **public** vote only (a secret one
 throws). ⭐ **`drop` keeps the row, answerless** — it counts nothing and is
@@ -149,7 +187,7 @@ its kind:
 - a **seat**'s holders, on the durable record (`EmploymentApi.rollOf` — the
   un-ended appointments at the seat, unioned with live holders who have no
   record): a member signed out is still on it;
-- a stored **group**'s members (`managed:` only — any other provider keeps
+- a **group**'s members (a group kept at a path, `GroupApi.rollOf` — any other provider keeps
   no durable membership, and is refused as a defect).
 
 A holder roll is people, and a vote keeps one ballot per account: each
@@ -276,11 +314,15 @@ the same turn.
 
 ## Who may
 
-- **Ask an ordinary poll — the host only** (D10, G2): the body whose stream
-  runs a program whose pen it holds, `StreamApi.programGate(actor) === 'ok'`.
+- **Ask an ordinary poll — the show's host only** (D10, G2; paths D8): the
+  poll act asks the PEN of the show's subject, `/compact/executive/show` —
+  held by the Office of the Prime Minister (through `/compact`), so the host
+  is whoever holds the PM seat and the show follows the seat.
+  `AccessApi.canAtPath(actor, 'write-document', SHOW)`. A poll is asked only
+  there (`poll ask … --in` is refused, `poll-asked-under-show`).
   Decided in `VoteLogic`, never by a validator (the sheet admits two kinds of
-  opener; a later seat that names its show is one more leg there). Show
-  moderators opening polls are a later build — nothing ties a seat to a show.
+  opener). The studio's show-moderator seat was deleted (the standing
+  build) — no seat ties a person to a show, so only the host asks.
 - **Vote** — any account. **End** — whoever asked it (`opener`); an owned
   vote is its owner's (`poll-the-courts`).
 - **Ask, end or read the totals of an owned vote** — `CourtLogic` only
@@ -334,7 +376,6 @@ house by `HouseCount`. The Compact-character lock asks
 | seam | attach point | leaves as |
 |---|---|---|
 | voting from chat (`!vote 2`) | `VoteApi.vote` keyed by account | go-live-slate §§ 2, 3 |
-| a show moderator asks | the opener leg in `VoteLogic.ask` | a later build, once a seat names its show |
 | how a vote may run — the options menu (secrecy · method · threshold · quorum · recorded-vote demands · amendments) and who may choose them | the settings above, grown | separation-of-powers-slate § 7v |
 | choosing a vote's mode; a recount | `Vote.secrecy`; the kept rows and urn | separation-of-powers-slate § 7v; the court's appeals build |
 | live tallies by count | `Document` has no count; a tally reads ballot rows | api-normalization-slate Part 8 |
@@ -363,3 +404,8 @@ house by `HouseCount`. The Compact-character lock asks
   conviction store folded in and deleted; `votes`/`ballots` reset to
   `wipe-except`. W8: `houseCount` takes the floor's roll. See
   [floor.md](./floor.md).
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — W10:
+  `HouseRule.method` (standing · heads · double majority, cited from law and
+  stamped at the second), the head counts, delegated ballots by share, and
+  recusals left out of the count. A house's `weighs` retired; the vote's
+  `weighs` (`RollRef`) stays.

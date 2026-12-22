@@ -15,15 +15,15 @@ requires:
   # The commons are held by the Ministry of Trade (economic bootstrap D7) —
   # a seat over the physics of things, never a committee.
   title:
-    - { extent: /stuff/thing/items, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/arms, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/armor, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/clothes, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/gear, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/vessel, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/fixture, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/instrument, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/traps, holder: { organization: /compact/trade } }
-    - { extent: /stuff/thing/surface, holder: { organization: /compact/trade } }
-    - { extent: /stuff/idea/exits, holder: { organization: /compact/trade } }
-    - { extent: /stuff/place/room, holder: { organization: /compact/trade } }
+    - { extent: /stuff/thing/items, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/arms, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/armor, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/clothes, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/gear, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/vessel, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/fixture, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/instrument, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/traps, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/thing/surface, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/idea/exits, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/place/room, holder: { organization: /compact/executive/organization/trade } }

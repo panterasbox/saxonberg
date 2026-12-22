@@ -9,6 +9,9 @@
  *     the office that seats it (`OfficeVacateController`).
  *   - `list` / bare `office` — the public roster (`OfficeListController`).
  *
+ * Every subcommand takes `--in <body>` (paths D10): the offices of another
+ * body (`/guild/moderators/offices/*`); absent, the Compact's.
+ *
  * Authorization: the roster is public, so the verb is afforded
  * universally with no authority validator. Who may seat or empty a seat
  * is the Compact's decision (`CompactApi.assignOffice` / `vacateOffice`):
@@ -36,20 +39,23 @@ export interface OfficeModel extends CommandModel {
   target?: MqlOneResult | string;
   /** `assign`/`vacate`: the office key or display name. */
   office?: string;
+  /** `--in <body>`: whose offices (paths D10) — absent, the Compact's. */
+  in?: string;
 }
 
 export abstract class OfficeControllerBase extends CommandController<OfficeModel> {
   /**
-   * ⭐ The office a player's words name — its display name (`prime
+   * ⭐ The office a player's words name among the offices of the body
+   * `--in` names (the Compact's when none) — its display name (`prime
    * minister`) or its key, through the one rule (naming overhaul D-C5);
    * returns null after refusing (`no-such-name`, listing the offices).
    */
-  protected async officeNamed(context: CommandContext, text: string): Promise<Office | null> {
+  protected async officeNamed(context: CommandContext, text: string, inBody?: string): Promise<Office | null> {
     return this.named(
       context,
       GrammarApi.nameAmong(
         text,
-        (await CompactApi.offices()).map((o) => ({
+        (await CompactApi.offices(inBody)).map((o) => ({
           value: o,
           keywords: [o.getKey(), o.getKey().replace(/-/g, ' '), o.getDisplayName().toLowerCase()],
           title: o.getDisplayName(),

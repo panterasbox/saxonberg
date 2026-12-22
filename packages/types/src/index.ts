@@ -519,7 +519,7 @@ export type ReleaseFeedFrame =
  * writes go back through the `notify` verb.
  *
  * - `groupRef` is the canonical ref the verb addresses (`contacts:<pid>:
- *   <label>`, `managed:<id>`, `mql:<q>`, or the bare `everyone-else` /
+ *   <label>`, a group's path, `mql:<q>`, or the bare `everyone-else` /
  *   `strangers` pseudo-subjects).
  * - `label` is the human-friendly display name (a contacts ref's bare
  *   label, else the ref itself) — display only; commands address
@@ -1264,7 +1264,13 @@ export type CardId =
   /** ⭐ The stream controls (broadcast-ready D10) — opened by bare `stream`. */
   | "stream"
   /** ⭐ What you can type here, and what gives each verb (the which build). */
-  | "which";
+  | "which"
+  /** ⭐ An image's label, drafts and history (`illustrate <thing>`, images D14). */
+  | "illustration"
+  /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`). */
+  | "illustration-set"
+  /** ⭐ One standing line opened — its parts, its acts, its arithmetic (standing plan W9). */
+  | "receipt";
 
 /** Every {@link CardId}. The server validates against this; the client picks from it. */
 export const CARD_IDS: readonly CardId[] = [
@@ -1284,6 +1290,9 @@ export const CARD_IDS: readonly CardId[] = [
   "map",
   "stream",
   "which",
+  "illustration",
+  "illustration-set",
+  "receipt",
 ];
 
 /**
@@ -1484,7 +1493,34 @@ export type CardPayload =
   | { kind: 'survey'; survey: SurveyFrame }
   | { kind: 'terminal'; filter: TerminalFilter; barId: string; primary: boolean }
   /** ⭐ The `which` answer (the which build); kept current by `WhichSource` while live. */
-  | { kind: 'which'; answer: WhichAnswer };
+  | { kind: 'which'; answer: WhichAnswer }
+  /** ⭐ `illustrate <thing>` — the label the terminal printed, as data (images D14). */
+  | { kind: 'illustration'; label: IllustrationLabel }
+  /** ⭐ `illustrate --set <path>` — every subject under it, captioned. */
+  | { kind: 'illustrationSet'; set: IllustrationSet }
+  /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
+  | { kind: 'receipt'; receipt: ReceiptFrame };
+
+/**
+ * ⭐ One standing line opened as a receipt (`standing receipt <#line>`,
+ * standing plan W9): the line's heading, then its parts, the acts behind
+ * them (as counts) and its arithmetic — decay, caps, debt, reversals — as
+ * the transcript prints them; and the git commits its credit was read at,
+ * which only the card names.
+ *
+ * ⚠ Counts only: a receipt never names another player, never says when one
+ * act happened, and carries no identity path — not even the holder's.
+ */
+export interface ReceiptFrame {
+  /** The line as the ledger prints its id (`#m-0007`). */
+  ref: string;
+  /** `Draw as content author, week of 12-19 · provisional (alpha meter)`. */
+  heading: string;
+  /** The body, line by line, indented as printed. */
+  lines: string[];
+  /** The commits the line's credit was read at (git's), newest first; empty when none. */
+  commits: string[];
+}
 
 /**
  * ⭐ A way's whole state, in one word (boundary build, 2026-11): `open` —
@@ -1941,6 +1977,137 @@ export interface LookSegment {
 /** A segment of a thing's own description — prose or a state line. */
 export type ProseSegment = LookSegment & { shape: 'prose' | 'state' };
 
+/**
+ * ⭐ An illustration on the wire (species D18; image-provenance-slate § 9):
+ * the bucket-relative media `key` (e.g. `location/bar.png`;
+ * the client prepends its media base URL) and the path of the node it
+ * `depicts` — the one whose own `illustration` holds the key. Never the key
+ * alone.
+ */
+export interface IllustrationRef {
+  key: string;
+  depicts: string;
+}
+
+/**
+ * ⭐ One draft of a subject as its label lists it (images plan): its
+ * number, its key, where it stands, and the words of its line.
+ */
+export interface IllustrationDraft {
+  draft: number;
+  key: string;
+  status: 'pending' | 'ready' | 'failed';
+  /** Whether it is the image hung on the subject now. */
+  hung: boolean;
+  /** *school of Art Deco · gpt-image-2.6 · 2026-12-20 · $0.19*, or what became of it. */
+  line: string;
+}
+
+/**
+ * ⭐ An image's label — its wall text (image-provenance-slate § 3): the
+ * eight parts for a subject with an image hung, else what it is shown as.
+ * `lines` is the terminal's rendering of the same label.
+ */
+export interface IllustrationLabel {
+  /** The path of the subject. */
+  subject: string;
+  title: string;
+  /** The key hung on the subject, or null. */
+  key: string | null;
+  /** With none of its own: the nearest node it comes from that has one. */
+  shownAs: { node: string; title: string; key: string; attribution: string } | null;
+  attribution: string | null;
+  medium: string | null;
+  commissionedBy: string | null;
+  statement: string | null;
+  /** The chain the recipe extends (*the lambret plate ▸ Pilot*) and what was drawn from it. */
+  recipe: { chain: string[]; text: string } | null;
+  drafts: IllustrationDraft[];
+  history: string | null;
+  exhibitedAt: string[];
+  /**
+   * The same places as {@link exhibitedAt}, by what each is — so the card's
+   * *in context* can show the draft as it would hang there.
+   */
+  exhibited: Array<{ where: 'card' | 'wiki' | 'picker' | 'place'; name: string }>;
+  /** *Made outside the engine, before 2026-12-17.* — an image the engine did not draw; else null. */
+  madeOutside: string | null;
+  /**
+   * ⭐ The lineage strip: the plates the subject's image (or, with none, its
+   * latest draft) was drawn from, farthest first — and the images since
+   * drawn from the subject's own (*later portraits*).
+   */
+  lineage: IllustrationLink[];
+  later: IllustrationLink[];
+  /** What the subject is and the shape it is shown at, where a live one says (else null). */
+  kind: StuffKind | null;
+  shape: IllustrationShape | null;
+  /**
+   * ⭐ A HINT for the card (images plan D14): present only when the reader
+   * holds the seat that commissions — the pens in use and the subject's
+   * default. Who may is still asked at the act; the card's buttons send
+   * commands.
+   */
+  commission: { pens: Array<{ key: string; name: string }>; pen: string | null } | null;
+  lines: string[];
+}
+
+/** One image a lineage strip links to — its subject's title, its key, the node it depicts. */
+export interface IllustrationLink {
+  title: string;
+  key: string;
+  depicts: string;
+}
+
+/**
+ * ⭐ The image budget line (`illustrate spend`) — the state's books, public
+ * (images plan W2): what the engine's drafts cost, in all and this month (or
+ * since a day), and by pen. A placeholder draft costs nothing and counts; a
+ * failed one was not charged and does not. `lines` is the terminal's
+ * rendering.
+ */
+export interface IllustrationSpend {
+  /** `YYYY-MM-DD`, when asked since a day; else null. */
+  since: string | null;
+  totalUsd: number;
+  count: number;
+  /** This month (UTC), when not asked since a day. */
+  monthUsd: number;
+  monthCount: number;
+  byPen: Array<{ pen: string; name: string; usd: number }>;
+  lines: string[];
+}
+
+/** One subject in a set (`illustrate --set <path>`): its caption, or none of its own. */
+export interface IllustrationSetEntry {
+  path: string;
+  title: string;
+  /** The key hung on it, or null. */
+  key: string | null;
+  /** *after John James Audubon · 2026-12-13*; null with no image of its own. */
+  caption: string | null;
+}
+
+/** Every subject under a path, captioned — and the terminal's rendering of it. */
+export interface IllustrationSet {
+  path: string;
+  entries: IllustrationSetEntry[];
+  lines: string[];
+}
+
+/**
+ * ⭐ The rung a viewer reads a creature at, as the card's chip (species
+ * D18, G14): the rung's words as the viewer would say them (*troll*,
+ * *something like a cat*), the tree node, and the wiki page the chip opens
+ * — the nearest rung at or above it that has one. No `page`: the chip
+ * opens nothing.
+ */
+export interface RungChip {
+  folkName: string;
+  node: string;
+  page?: string;
+}
+
 /** The declared shape of an illustration; the client never crops it. */
 export type IllustrationShape = 'wide' | 'tall' | 'square';
 
@@ -2011,7 +2178,8 @@ export interface TooltipDoc {
   facts?: TooltipFact[];
   /** MML — carries identity links and term links. */
   prose?: string;
-  image?: { key: string; shape?: IllustrationShape };
+  /** The thing's own picture; `depicts` is the node it is of, which its click opens the label of. */
+  image?: { key: string; shape?: IllustrationShape; depicts?: string };
   spoilers?: TooltipSpoiler[];
   /** The footer hint — what a click does. */
   hint?: string;
@@ -2611,13 +2779,19 @@ export interface StuffDetailRecord extends StuffRefRecord {
   shortDescription?: string;
   longDescription?: string;
   /**
-   * Bucket-relative media key for this thing's illustration (e.g.
-   * `location/duncan-hall-lobby.png`), omitted when none is set. The
-   * client prepends its configured media base URL to render it.
+   * This thing's OWN illustration, omitted when it has none — never a
+   * picture borrowed from its species or a parent row (species D18).
    */
-  illustration?: string;
+  illustration?: IllustrationRef;
   /** The illustration's declared shape (client-surface D10). */
   illustrationShape?: IllustrationShape;
+  /**
+   * ⭐ The rung of the living tree this viewer reads a creature at, for a
+   * creature with no picture of its own (species D18, G14) — the card shows
+   * it as a chip in place of a picture. Omitted for a thing with its own
+   * picture, a thing that is not alive, or one the viewer cannot place.
+   */
+  rung?: RungChip;
   details?: WireDetailEntry[];
   bulkMaterial?: MaterialSummary | null;
   mass?: { value: number; unit: 'kg' };
@@ -2691,8 +2865,13 @@ export type StuffExitRecord = WayRecord;
  */
 export interface SelfFigureRecord {
   stuffId: string;
-  /** Influence earned by living in the world. Band NAME, not a value object. */
-  playStanding?: { band: string };
+  /**
+   * Influence earned by taking part — the ACCOUNT's band (standing plan
+   * W1), shown on its **Compact character** only, as `makeStanding` is: on
+   * any other body `{ elsewhere: true }`. Absent when the account could not
+   * be resolved.
+   */
+  playStanding?: { band: string } | { elsewhere: true };
   /**
    * Influence earned by building — the ACCOUNT's band, summed across
    * its characters. It is shown on the account's **Compact character**
@@ -3015,6 +3194,8 @@ export const SUBSCRIPTION_SOURCES = {
   which: '/platform/idea/source/WhichSource',
   /** ⭐ The legislature as the Govern screen shows it — one change per scope (floor S16). */
   floor: '/platform/idea/source/FloorSource',
+  /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone. */
+  build: '/platform/idea/source/BuildSource',
 } as const;
 
 /**
@@ -3027,6 +3208,7 @@ export const SUBSCRIPTION_SOURCES = {
 export const SESSION_SUBSCRIPTIONS = {
   clientState: 'session:client-state',
   pressFeed: 'session:press-feed',
+  build: 'session:build',
 } as const;
 
 /**
@@ -3230,6 +3412,41 @@ export interface HouseFigures extends HouseNames {
   carries: boolean;
   /** Where its certification stands for the version on the floor. */
   certification: HouseCertificationView;
+  /**
+   * ⭐ The method the house counts this bill by, as stamped at its second
+   * (standing W10, D35–D37) — the law's title as a line cites it (`Votes
+   * Act`), the provision (`4.1`), its kind. Null for a bill seconded before
+   * methods were stamped (by standing alone).
+   */
+  method: {
+    law: string;
+    provision: string;
+    kind: 'standing' | 'double-majority' | 'heads';
+    /** The share of the house's standing one delegate may carry, a whole percent (the law's cap) — null when none. */
+    delegationCap: number | null;
+  } | null;
+  /** The heads for and against, where the method counts heads; null otherwise. */
+  byHead: { yea: number; nay: number } | null;
+  /** Which test the count fails now — null when it carries, or for an unstamped bill. */
+  failedBy: 'standing' | 'head' | 'quorum' | null;
+  /** The recused, by name, each with their measured stake (a whole percent) — null on a bill that changes nothing that pays. */
+  recused: Array<{ name: string; stake: number | null }>;
+  /**
+   * Every delegate holding a position and whom they carry, by name — each
+   * with the member they named themselves when their ballot came along a
+   * chain (`through`); `uncounted` is what the cap scaled away, `counts` the
+   * whole percent each delegation they carry counts at past the cap (null
+   * under it).
+   */
+  delegates: Array<{
+    name: string;
+    side: 'support' | 'oppose';
+    carries: Array<{ name: string; through: string | null }>;
+    uncounted: number;
+    counts: number | null;
+  }>;
+  /** The standing carried past the delegation cap across the house, which counted for no position, whole. */
+  uncounted: number;
 }
 
 /**
@@ -4079,10 +4296,44 @@ export interface FrontCapitalHouse {
   members: number;
 }
 
-/** The running build's identity — null when the deploy did not stamp one. */
+/**
+ * The running build's identity — null when there is no build
+ * to name (no checkout, no image stamp). Rides the overlay's show and the
+ * front door's `/auth/status`.
+ */
 export interface StreamBuild {
+  /** The commit's full sha. */
   sha: string;
+  /** The commit's committer date, ISO-8601. */
   at: string;
+  /** The version in its short form: `2026.51 · alpha`. */
+  version: string;
+}
+
+/**
+ * ⭐ The running build and any scheduled reboot, the same for every session:
+ * `BuildSource`'s answer — its snapshot rides
+ * `connection-established.build`, a change replaces key `build` whole.
+ */
+export interface BuildState {
+  /** The running build, or null when there is none to name. */
+  build: StreamBuild | null;
+  /** The scheduled reboot: when (epoch ms) and why (empty when no reason was given). */
+  reboot: { at: number; reason: string } | null;
+  /**
+   * The world is stopping: since when (epoch ms, the countdown's zero) and
+   * the measured estimate of the reboot (ms), or null when no reboot has
+   * been measured. Past twice the estimate the client says it is taking
+   * longer than usual.
+   */
+  rebooting: { since: number; estimateMs: number | null } | null;
+  /**
+   * The client build the box serves (`dist/build.json`'s
+   * `sha`), or absent when the box serves no stamped bundle. A client
+   * whose own bundle (`VITE_BUILD_SHA`) differs offers a refresh once,
+   * and after a reboot refreshes itself.
+   */
+  client?: string;
 }
 
 /**
@@ -4414,22 +4665,13 @@ export const PRONOUN_LABELS: Record<Pronouns, string> = {
 };
 
 /**
- * User account (persistent).
- * Represents an authenticated user account linked to OAuth provider.
+ * User account (persistent). It holds no provider keys: every outside
+ * account behind it is an `account_links` row that names it (account
+ * links, standing plan D31).
  */
 export interface User {
   /** MongoDB ObjectId */
   _id?: string;
-  /**
-   * Associated Google profile ID. Optional: a Twitch-origin account may
-   * carry only `twitchProfileId`. An at-least-one-provider invariant
-   * holds across the provider FK fields.
-   */
-  googleProfileId?: string;
-  /** Associated Twitch profile ID (the credential-bearing provider). */
-  twitchProfileId?: string;
-  /** Associated Kick profile ID (the third co-equal provider FK). */
-  kickProfileId?: string;
   /** Account creation timestamp */
   createdAt: Date;
   /** Last updated timestamp */
@@ -4452,115 +4694,48 @@ export interface AlternateName {
   value: string;
 }
 
-/**
- * Google OAuth profile data (persistent).
- */
-export interface GoogleProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Google profile ID (unique) */
-  googleId: string;
-  /** Email address */
-  email: string;
-  /** Display name from Google */
-  displayName: string;
-  /** Given name (first name) */
-  givenName?: string;
-  /** Family name (last name) */
-  familyName?: string;
-  /** Profile photo URL */
-  photoUrl?: string;
-  /** Profile data from Google */
-  rawProfile: Record<string, unknown>;
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
-/**
- * Twitch OAuth profile data (persistent), credential-bearing. Mirrors
- * {@link GoogleProfile} for identity, plus the OAuth tokens the chat
- * relay later spends. The token fields are **encrypted at rest** by an
- * `EncryptedStringMarshaller` and transparently decrypted on read; the
- * plaintext lives only in memory and on the wire to/from the marshaller.
- */
-export interface TwitchProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Twitch user id (unique, stable identifier from Helix). */
-  twitchUserId: string;
-  /** Twitch login (lowercased handle). */
-  login: string;
-  /** Display name from Twitch. */
-  displayName: string;
-  /** Email address (when the `user:read:email` scope was granted). */
-  email?: string;
-  /** Raw Helix identity payload (for future use). */
-  rawProfile: Record<string, unknown>;
-  /** OAuth access token (encrypted at rest). */
-  accessToken: string;
-  /** OAuth refresh token (encrypted at rest). */
-  refreshToken: string;
-  /** Access-token expiry as epoch ms. */
-  expiresAt: number;
-  /** Granted OAuth scopes. */
-  scopes: string[];
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
-/**
- * Kick OAuth profile data (persistent), credential-bearing. The
- * {@link TwitchProfile} shape on the third provider: identity + the OAuth
- * tokens (encrypted at rest), plus the owner's channel (`slug` +
- * `broadcasterUserId`) that character-form `tune` and the reverse
- * speaker-link resolve through. A user with no Kick channel links fine
- * with an empty `slug`.
- */
-export interface KickProfile {
-  /** MongoDB ObjectId */
-  _id?: string;
-  /** Kick user id (unique, stable identifier). */
-  kickUserId: string;
-  /** Kick channel slug (lowercased; empty when the user has no channel). */
-  slug: string;
-  /** Display name from Kick. */
-  displayName: string;
-  /** Email address (when granted). */
-  email?: string;
-  /** Kick broadcaster user id (empty when the user has no channel). */
-  broadcasterUserId: string;
-  /** Raw identity payload (for future use). */
-  rawProfile: Record<string, unknown>;
-  /** OAuth access token (encrypted at rest). */
-  accessToken: string;
-  /** OAuth refresh token (encrypted at rest). */
-  refreshToken: string;
-  /** Access-token expiry as epoch ms. */
-  expiresAt: number;
-  /** Granted OAuth scopes. */
-  scopes: string[];
-  /** Created timestamp */
-  createdAt: Date;
-  /** Last updated timestamp */
-  updatedAt: Date;
-}
-
 // ============================================================================
 // Authentication Types
 // ============================================================================
 
 /**
- * The login providers the auth spine is parameterized over — co-equal:
- * every provider gets the full login + link flow (one unified interface,
- * never a link-only tier). Adding a provider is a procedure argument, not
- * a code fork. YouTube grows `GoogleProfile` (it's Google OAuth), not a
- * fourth value.
+ * The sites a person may SIGN IN through — each a bespoke strategy, and
+ * each also linkable. Every other linkable site (YouTube, GitLab) is a
+ * `provider` document's key, never a value here: a link names its site by
+ * that key (account links, standing plan D32).
  */
 export type AuthProvider = 'google' | 'twitch' | 'kick';
+
+/**
+ * One outside account linked to the signed-in account, as the account page
+ * lists it (`/auth/status`'s `links`): the site's key and the handle the
+ * site knows the account by.
+ */
+export interface AccountLinkSummary {
+  provider: string;
+  handle: string;
+}
+
+/**
+ * The identity a GENERIC OAuth strategy reads off a `provider` row's
+ * userinfo endpoint (GitLab first): the stable id, the handle, the names,
+ * the verified emails, and the grant. The bespoke strategies' profiles
+ * (Google, Twitch, Kick) are read into the same link fields by the auth
+ * spine.
+ */
+export interface PassportLinkIdentity {
+  id: string;
+  handle: string;
+  displayName: string;
+  profileUrl?: string;
+  avatarUrl?: string;
+  /** Addresses the site says are verified. */
+  emails: string[];
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+  scopes: string[];
+}
 
 /**
  * Session user data stored in express-session.
@@ -4592,7 +4767,7 @@ export interface PassportTwitchProfile {
 /**
  * {@link PassportTwitchProfile} plus the OAuth credentials harvested in
  * the verify callback. This is what the find-or-create / link paths
- * persist into a `TwitchProfile`.
+ * persist into the account's Twitch link.
  */
 export interface PassportTwitchProfileWithTokens extends PassportTwitchProfile {
   accessToken: string;
@@ -4619,7 +4794,7 @@ export interface PassportKickProfile {
 /**
  * {@link PassportKickProfile} plus the OAuth credentials harvested in
  * the verify callback — what the find-or-create / link paths persist
- * into a `KickProfile`.
+ * into the account's Kick link.
  */
 export interface PassportKickProfileWithTokens extends PassportKickProfile {
   accessToken: string;
@@ -5422,6 +5597,13 @@ export interface ConnectionEstablishedPayload {
    */
   releaseWindow: ReleaseRow[];
   /**
+   * ⭐ The running build and any scheduled reboot — the
+   * `BuildSource` subscription's snapshot; its changes ride
+   * `subscription-delta` under `SESSION_SUBSCRIPTIONS.build`. Absent from
+   * a server that predates it.
+   */
+  build?: BuildState;
+  /**
    * ⭐⭐ **The record layer's backfill — the frames the server retained
    * for this player, oldest→newest.**
    *
@@ -5593,7 +5775,7 @@ export interface CharGenOption {
   /**
    * Optional illustration for the option, surfaced in the char-gen
    * detail card (3:4 portrait). A bucket-relative media key (e.g.
-   * `species/khazadicus.png`), or `null` when no asset exists (the
+   * `species/robustus.png`), or `null` when no asset exists (the
    * client renders a framed placeholder). The client prepends its
    * configured `MEDIA_BASE_URL` to resolve it — same key contract as
    * `StuffDetailRecord.illustration`.
@@ -5707,7 +5889,10 @@ export interface CharGenRosterEntry {
    */
   /** Epoch ms of this character's last logout. Absent = never played. */
   lastSeen?: number;
-  /** Play standing band — per-character, unlike make standing. */
+  /**
+   * Play standing band — the ACCOUNT's (standing plan W1), carried on the
+   * account's Compact character's entry only; absent on every other entry.
+   */
   playStanding?: string;
   /** Where you left them, as a display name. */
   lastLocation?: string;
@@ -5920,6 +6105,24 @@ export interface AuthStatusResponse {
    */
   resetPolicy?: string;
   /**
+   * ⭐ The box keeps what its members own: sent instead of
+   * `resetPolicy` whenever the nightly wipe is not armed (`world.reset.mode`
+   * is not `enforce`). The front door then says *"Your characters and what
+   * they own are kept."* — and absent both, it says nothing.
+   */
+  kept?: true;
+  /**
+   * The build that is running (live-ops): the version line the front page's
+   * footer shows (`Saxonberg 2026.51 · alpha`). Absent when there is no
+   * build to name — the client then shows no line.
+   */
+  build?: StreamBuild;
+  /**
+   * The running build's release tag, `2026.51.N`: what
+   * CI's Friday `tag-release` job tags that commit with. No client shows it.
+   */
+  tag?: string;
+  /**
    * The login providers this server has configured (env-gated strategy
    * registration). Drives start-screen button *enablement* only — the
    * OAuth routes independently guard-and-redirect when a provider is
@@ -5934,6 +6137,12 @@ export interface AuthStatusResponse {
    * is loaded for the session.
    */
   isWizard?: boolean;
+  /**
+   * ⭐ The signed-in account's own outside accounts, one list (account
+   * links, standing plan D33) — the account page shows each beside its
+   * *Link* action. Absent when signed out; only ever the asker's own.
+   */
+  links?: AccountLinkSummary[];
   user?: {
     id: string;
     email: string;
@@ -6111,7 +6320,7 @@ export interface CmsTreeEntry {
   path: string; // backend-local canonical path
   name: string; // last segment, for display
   kind: CmsNodeKind;
-  /** A leaf's version (mcp D8); absent on a folder. */
+  /** A leaf's version (mcp D8); absent on a folder, and on a source file (read it for its version, #342). */
   version?: string;
 }
 

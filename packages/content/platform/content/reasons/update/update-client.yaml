@@ -1,0 +1,7 @@
+# The Prime Minister's `update`: a merge's client bundle has been missing
+# past the follower's patience (CI's build-client takes ~10 minutes), so
+# the build failed and players keep the client they have.
+facts:
+  merge: text
+says: "Client: the build for {{ merge }} failed — players keep the old client."
+topic: shell.result

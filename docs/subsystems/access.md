@@ -58,8 +58,10 @@ The substrate ships these predicates:
    templatePath, then `ParcelApi.ownerOf(path)` (title → self-home,
    longest-prefix over parcel extents — see [parcel.md](./parcel.md);
    `null` when nothing covers the path), and dispatches on the owner
-   kind: a **group** owner resolves to a ref and checks
-   `GroupApi.isMember`; a **player** owner is an identity match; an
+   kind: a **group** owner (`{ kind: 'group', path }` — the group kept at
+   that path, paths D5) checks `GroupApi.isMember`; an **office** owner
+   (paths Q3, S6) its holder, the vacancy rule included
+   (`CompactApi.holdsOffice`, failing closed); a **player** owner is an identity match; an
    **organization** owner admits its staff — every non-exited seat that is
    not a membership seat (`Organization.employsAsStaff`; ⭐ bodies D149, the
    owner's R1: *a membership seat reads but does not write* — a guild's
@@ -71,9 +73,12 @@ The substrate ships these predicates:
    one `access.organization-owner` diagnostic per path (the organization
    must be a `boot:` entry of the pack that claims for it). The action is
    a free string; this build doesn't filter ownership by action.
-2. **`AccessApi.canMutateZone(subject, zone)`** — role-gated. For a
-   **group** owner, true iff `subject` has the `'owner'` role in the
-   parcel's governing group; for a **player** owner, an identity
+2. **`AccessApi.canMutateZone(subject, zone)`** — the pen. For a
+   **group** owner, true iff `subject` holds the pen at the **group's own
+   path** (paths D5 — the owner role is retired): that path's holder,
+   dispatched once more — a group path held by another group is that
+   group's members', and a roll never holds its own; for an **office**
+   owner, its holder; for a **player** owner, an identity
    match; for an **organization** owner, the same staff-or-authority
    test. Used by verb controllers when the target IS a Zone
    Template (transfer ownership, destruct the slice) — and by the
@@ -87,7 +92,9 @@ The substrate ships these predicates:
    nearest-ancestor owner the former upward walk found.
 3. **`AccessApi.heldExtents(subject)`** — the inverse read: every
    `parcels` row whose holder admits the subject through the dispatch
-   above, plus the subject's own `/home/<key>` root. This is the
+   above, plus the subject's own `/home/<key>` root (a guest has none —
+   `ParcelApi.homePathFor` answers null for a `guest-` identity, so no
+   self-home rule ever gives a guest the pen). This is the
    **within-your-extent pattern**: a verb that used to ask "is this
    person staff?" now asks "where does this person hold?" and scopes
    itself — `broadcast --at <extent>` reaches the extent you name and
@@ -185,12 +192,11 @@ Plus one helper for slice-aware workspace verbs:
 The Registry is an `Idea + onCreate` singleton at
 `/platform/idea/registry/AccessRegistry`. Instance state:
 
-- `cachedWizardsRef` / `cachedArchwizardsRef` —
-  resolved `GroupRef`s for the two bootstrap-seeded axis groups.
 - `cachedWizardPlayerIds` / `cachedArchwizardPlayerIds` — Sets of the
-  **member keys** in `'wizards'` / `'archwizards'`; warmed lazily on first
-  `isWizard` / `isArchwizard` call, invalidated via
-  the managed provider's `onChange` callback.
+  **member keys** on the two axis groups, `/platform/groups/wizards` and
+  `/platform/groups/archwizards` (paths W3 — groups kept at paths); warmed
+  lazily from `GroupApi.rollOf` on first `isWizard` / `isArchwizard` call,
+  invalidated by each group's change listener.
 
 **Group membership keys on the member's `templatePath`, uniformly** — a player
 as `/platform/agent/Avatar/<playerId>`, an NPC (a staff agent) as its own path. There is
@@ -214,19 +220,24 @@ exhibit the avatar-vs-NPC mix.
 manifests' to declare, and the platform's own roots are held by the
 executive.
 
-1. Mint `'wizards'` Group if absent (no FolderZone stamp — it's a
-   tag-like group whose only role is gating the `isWizard`
-   axis — authoring TypeScript), then add any playerIds from the
-   `WIZARD_PLAYER_IDS` env var (additive + idempotent).
-2. Mint `'archwizards'` Group if absent (no FolderZone stamp —
-   tag-like, gates the `isArchwizard` conferral axis), then add any
-   playerIds from the `ARCHWIZARD_PLAYER_IDS` env var (additive +
-   idempotent).
+1. File `/platform/groups/wizards` if absent (`GroupApi.ensureGroup` —
+   a tag-like group whose only role is gating the `isWizard` axis —
+   authoring TypeScript), then add any playerIds from the
+   `WIZARD_PLAYER_IDS` env var (additive + idempotent, `ensureMember`).
+2. File `/platform/groups/archwizards` if absent (tag-like, gates the
+   `isArchwizard` conferral axis), then add any playerIds from the
+   `ARCHWIZARD_PLAYER_IDS` env var (additive + idempotent).
+
+⭐ **P29 (paths W3):** the two are documents under `/platform`, whose pen
+the executive holds — so the `group` verb **refuses both paths whoever
+asks** (`group-kept-by-code`). Only `wizard grant|revoke`
+(`setWizardMembership`) and the env seed change who is on them.
 
 **Zone-ownership is NOT resolved here anymore.** As of property phase 0a,
 ownership moved out of the editable `domain` zone template into the gated
 `parcels` collection (the governing security invariant). The `ParcelRegistry`
-owns the title store + the mint-or-find group-ref resolution; `onCreate`
+owns the title store (a group holder names its group by path — there is
+no name-to-ref resolution since paths W3); `onCreate`
 seeds only the tag-like groups above. The former data-driven
 `effectiveOwnerRef` / `resolveOwnerGroupName` machinery is retired.
 
@@ -255,7 +266,7 @@ the closed vocabulary `'write-document' | 'write-template' |
 ([document-store.md](./document-store.md)) and the soul committee's
 (`soul` writes under `/expression`); `write-template` the template
 store's; `install` is `pack` (`requiresPackInstaller` — holding
-`/compact/executive`); `read` the pack-maintainer diagnostics read and
+`/compact/executive/organization/prime-minister`); `read` the pack-maintainer diagnostics read and
 the CMS's **template** backend (the document backend asks `mayRead`,
 below — ⚠ `canAtPath` is never asked about a path inside a home);
 `broadcast` the `broadcast --at` gate; `teleport` names the hop;
@@ -413,7 +424,7 @@ deleted code-naming gate's justification stops being taught.
 
 **Content-pack import** writes `PersistApi.save` directly rather than
 through `saveTemplate`; the `pack` verb is gated by
-`requiresPackInstaller` (title over `/compact/executive`). Avatar
+`requiresPackInstaller` (title over `/compact/executive/organization/prime-minister`). Avatar
 persist-back does not write the `domain` collection at all — it captures
 runtime state into `holder_snapshots` through the self-persistence spine
 (see [persistence.md § The self-persistence spine](./persistence.md#the-self-persistence-spine-persistable)).
@@ -426,7 +437,7 @@ the resolved model). The declarative validators cover the simpler
 cases:
 
 - **`requiresPackInstaller`** — `canAtPath(giver, 'install',
-  '/compact/executive')`: holding the executive (the PM and her staff)
+  '/compact/executive/organization/prime-minister')`: holding the executive (the PM and her staff)
   is what installs packs. Used by `pack`. (The former
   `requiresCoreAccess` — "member of the state group" — is gone with
   the group: `soul` is now title over `/expression`, held by the `soul`
@@ -468,7 +479,7 @@ tree mode, etc.) we revisit.
 | `GotoController` | non-force: `can(giver, 'goto', dest)`; force: `can(giver, 'force-goto', dest)`. With `--subject`: `can(giver, 'teleport'`/`'force-teleport', subject)` — the authority is over the OBJECT, not the destination. |
 | the mutating `soul` controllers (`SoulControllerBase.refuseUnlessCommittee`) | `canAtPath(giver, 'write-document', '/expression/emotes/<verb>')` — the soul committee's title ([emotes.md](./emotes.md)). |
 | `BroadcastController` | `canAtPath(giver, 'broadcast', extent)` for `--at <extent>`; a non-holder's refusal lists `heldExtents(giver)`. |
-| the `pack` controllers | `requiresPackInstaller` (validator) — `canAtPath(giver, 'install', '/compact/executive')`. |
+| the `pack` controllers | `requiresPackInstaller` (validator) — `canAtPath(giver, 'install', '/compact/executive/organization/prime-minister')`. |
 | `EvalController` | `requiresWizard` (validator) — `isWizard(giver)`; no slice (typing code is authoring TypeScript — one of the two places the axis is asked). |
 | `RodneyController` + its subcommand controllers | `requiresProgram` (validator) — the giver's stream runs a program and the giver holds its pen (`StreamApi.programGate` → `DocumentApi.mayWrite`). |
 | the `program` controllers | the program's pen, asked in `StreamLogic` (`DocumentApi.mayWrite` on `<owner>/programs/<name>`); a feed is proven from the attacher's own linked account. |
@@ -566,16 +577,24 @@ its default.
 - **`setReaders(path, change)`** — `{ mode?, allow?, deny?, inherit? }`.
   Only the holder: a home's member (nobody else, for a home); an
   organization's proprietor (the nearest ancestor that is an
-  organization's own path); a group's owner or admins; a player who holds
-  the title. No wizard leg, no leg for the `/home` root's holder. Refusals:
+  organization's own path); an office's holder; for a group-held path,
+  whoever holds the pen at the **group's** own path (paths D5 — the owner
+  role is retired; never the roll's own members, nor its admins); a player
+  who holds the title. No wizard leg, no leg for the `/home` root's holder. Refusals:
   `title-not-held` (also `/` and a holder that cannot be found),
   `readers-already-public`, `readers-nobody-named`. A folder's first
   setting starts from what it followed, then the change applies; `inherit`
   clears the folder's own setting first. `--allow` takes an identity path
-  or any group reference the grouping facade resolves (`party:`, `guild:`,
-  `contacts:`, `mql:`, `managed:` — generalized by the floor build, D22) as
+  or any provider's group reference the grouping facade resolves
+  (`party:`, `contacts:`, `mql:` — generalized by the floor build, D22) as
   given; else it resolves a person in the world to an identity path, else
-  a managed group by name.
+  a group kept at a path **by its path or the shortest suffix naming one
+  of the setter's** (`GroupApi.named`, paths D5). An allow entry is a
+  person when it is an Avatar's identity path, else a group. ⭐ The
+  `--allow` line names everyone who reads the path now — *~/stargazers can
+  now be read by: you, the group ~/groups/stargazers.* — a group as `the
+  group <path>`, `~/…` under the asker's home. A group holder is set by the
+  pen at the group's own path, never by its members.
 - ⭐ **A pack's title claim may state its readers** (bodies D153; the
   owner's G-B5): `requires.title[]` takes `readers: private | public`,
   applied by the installer through `AccessApi.setReadersForClaim` (gated
@@ -610,7 +629,7 @@ as a titled `pen` document ([document-store.md](./document-store.md)
 § `pen`), so the office that holds it is on the record like every other
 extent. The platform pack claims `/ops` (unheld, so the executive's —
 the Prime Minister's seat) and claims `/ops/archive/share-archivist` for
-the organization `/compact/archive`, "the Archive", whose appointing
+the organization `/compact/executive/organization/archive`, "the Archive", whose appointing
 authority is the Archivist's office. Four documents ship:
 `/ops/archive/bucket`, `/ops/archive/share-pm`,
 `/ops/archive/share-archivist`, and `/ops/database/cluster` (the live
@@ -757,21 +776,23 @@ still needs it in reach). See [mql.md](./mql.md).
 `onCreate` mints two **tag-like** groups (membership from env vars, not
 zone ownership):
 
-| Group | Owner | Purpose |
+| Group | Changed by | Purpose |
 |---|---|---|
-| `'wizards'` | `'system'` | Authoring TypeScript, and nothing else. Members can `eval` and write a code file into the source tree (`sourceWriteRefusal`, with title). Every archwizard is a wizard by derivation. Env-seeded from `WIZARD_PLAYER_IDS`. |
-| `'archwizards'` | `'system'` | Wizard-conferral capability (the `wizard grant/revoke` verb). Seeded from `ARCHWIZARD_PLAYER_IDS`. |
+| `/platform/groups/wizards` | `wizard grant\|revoke`, the env seed | Authoring TypeScript, and nothing else. Members can `eval` and write a code file into the source tree (`sourceWriteRefusal`, with title). Every archwizard is a wizard by derivation. Env-seeded from `WIZARD_PLAYER_IDS`. |
+| `/platform/groups/archwizards` | the env seed | Wizard-conferral capability (the `wizard grant/revoke` verb). Seeded from `ARCHWIZARD_PLAYER_IDS`. |
 
 All start empty (bar any env seeds) — with no members, every gated path
-denies (the secure default). **Content-slice owner groups** (`'lounge'`,
-`'terminus'`, `'soul'`, `'wiki-editors'`, …) are **not** seeded here:
-they are declared by a pack manifest's `requires.groups` and
-`ensureGroup`d by name at install (found if present, minted empty
-otherwise). Adding a new owned area is a manifest claim (see
+denies (the secure default). **Content-slice holder groups**
+(`/world/lounge/groups/lounge`, `/compact/committees/soul`,
+`/platform/groups/wiki-editors`, …) are **not** seeded here: they are
+declared by a pack manifest's `requires.groups` by path and
+`ensureGroup`d at install (found if present, filed empty otherwise), with
+title over each group's own path granted to its holder (paths D6). Adding a new owned area is a manifest claim (see
 [parcel.md](./parcel.md), [content-packs.md](./content-packs.md));
 adding a wizard/streamer/archwizard is a single member-add. The
 test-auth seam (`backend/TestHooks.ts`) joins a character only to the
-managed groups a test names (`committees:`, testing.md), never every
+groups a test names (`committees:` — `:owner` also gives it the pen at
+the group's path; testing.md), never every
 group and never a state group; a session as the deploy credential's
 account has its authority over the platform from the Prime Minister's
 seat, which heads the executive.
@@ -802,14 +823,10 @@ The vocabulary in use today: `'destruct'` / `'force-destruct'` /
   `archwizardCacheCancel` handles are
   cleared in `onDestruct` so the leaked subscriptions don't
   survive.
-- `ManagedGroupProvider.findByName` is the by-name lookup used
-  by both bootstrap seeding and the wizard-cache warm path.
-- **A holder group deleted at runtime** is benign: the cached
-  `GroupRef` points at a deleted Group and `GroupApi.isMember`
-  against it returns `false`, so every path under that title denies
-  until the next install's `ensureGroup` re-mints it (empty). A
-  `GroupRegistry`-side change-notification subscription is a future
-  tighten-up.
+- **A holder group deleted at runtime** is benign: the title names a
+  path with no group at it and `GroupApi.isMember` answers `false`, so
+  every path under that title denies until the next install's
+  `ensureGroup` files it again (empty).
 
 ## What's NOT in this build
 
@@ -848,8 +865,9 @@ or because they're their own conversation:
 
 ## Nearest title decides — there is no override
 
-A player in `'lounge'` can write content under `/world/lounge/`
-(the covering parcel is the lounge's; member passes). The executive
+A player on `/world/lounge/groups/lounge` can write content under
+`/world/lounge/` (the covering parcel is the lounge group's; member
+passes). The executive
 holds `/domain`, but `/world/lounge` is the *nearer* title, so the PM
 writing under it walks to the lounge group — and is refused unless a
 member. Scoped titles **replace** the enclosing one for their slice;
@@ -885,8 +903,8 @@ a second authorization path; `can` stays the gate.
 - [call-security.md](./call-security.md) — `FromController`
   narrow-entry pattern, async `allows` contract, the framework
   this builds on.
-- [grouping.md](./grouping.md) — `GroupApi.isMember` / `roleOf`,
-  `ManagedGroupProvider.findByName`.
+- [grouping.md](./grouping.md) — `GroupApi.isMember` / `roleOf` /
+  `named`, groups kept at paths and the pen as their owner.
 - [parcel.md](./parcel.md) — the **real-property title** substrate
   ownership resolution moved to (property phase 0a): `ParcelApi.ownerOf`,
   the coverage index, the `title subdivide` / `title transfer` subcommands, and the
@@ -913,7 +931,7 @@ Content-packs wave 3 (`design/content-pack-wave-3`) ended `core`: the
 state group, `ownerOf`'s state rung, `requiresCoreAccess` and the author
 tier (`isAuthor`, `requiresAuthor`, the MQL permission snapshot) were
 deleted; `ParcelOwner` grew the `organization` kind so the executive
-(`/compact/executive`) can hold the platform's roots by manifest claim;
+(`/compact/executive/organization/prime-minister`) can hold the platform's roots by manifest claim;
 `heldExtents` and the widened `TreeAction` vocabulary landed; every
 `can*` fails closed on an untitled path. One CI-gating lint keeps the
 second fact true: `lint:untitled` (every shipped path under a claim);

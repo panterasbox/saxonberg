@@ -396,7 +396,7 @@ refuses with *that stop isn't on your pass yet — reach it once on foot and
 **Born-with floor:** every credential is born registered for the nodes
 the **authored** `fasttravel.bornWithNodes` names — **the lounge terminal
 alone** (fast-travel-slate § Ticket agencies item 5, the owner 2026-12-12;
-the saxonberg-lounge pack ships the value). The documented exception to
+the panterasbox-lounge pack ships the value). The documented exception to
 "reach-before-travel": the lounge has no foot path to the rest of the
 world, so the free return to Dave's Bar works even for a fresh player who
 never registered it. Every other stop is reached on a **ticket** — Dave's
@@ -412,7 +412,7 @@ The floor is preserved across hydration (the `TravelCredential` record's
 paths in the kernel, which is exactly what the pack cut exists to
 remove. *Which* stops every traveler is born knowing is a realm decision,
 so the value lives in the realm pack that owns the front door
-(`saxonberg-lounge`'s `settings/lounge.yaml`); the code fallback is
+(`panterasbox-lounge`'s `settings/lounge.yaml`); the code fallback is
 **empty**, so a kernel with no teleport pack has an empty floor and is
 correct rather than born registered for stops that do not exist.
 

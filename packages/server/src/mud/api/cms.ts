@@ -140,7 +140,8 @@ export class CmsApi {
 
   /**
    * Author one leaf, **if it is still the version the writer read**
-   * (mcp D8): `version` is what `read`/`stat`/`listTree` reported, or
+   * (mcp D8): `version` is what `read`/`stat` (or, for a row or a
+   * document, `listTree`) reported, or
    * `CMS_ABSENT_VERSION` to create. The compare and the write run in one
    * serial section per backend and path, so two writers naming one version
    * cannot both land. The acting principal is derived from context (never

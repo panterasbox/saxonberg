@@ -1,0 +1,9 @@
+# `treasury set <row> <value> --at <place>` outside the range the law clause
+# gives a place (paths W9, D13; `local: range`). The requirements'
+# transcript: "The Compact allows a sales tax between 0% and 15%."
+facts:
+  thing: text
+  low: text
+  high: text
+says: "The Compact allows {{ thing }} between {{ low }} and {{ high }}."
+topic: shell.error

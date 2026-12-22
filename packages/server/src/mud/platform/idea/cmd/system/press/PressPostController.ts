@@ -73,7 +73,7 @@ export default class PressPostController extends PressControllerBase {
     if (!publisher) {
       return this.fail(
         context,
-        'name the publisher to release as, e.g. --as /compact/press',
+        'name the publisher to release as, e.g. --as /compact/executive/organization/press',
         'publisher-required',
       );
     }

@@ -475,6 +475,14 @@ Commit message rules:
   file → what; retired: which files).
 - End with a one-line status note: "All N tests pass; build is
   type-clean."
+
+⭐ **The deploy need rides the diff, never the message.** If the build's
+files undersell what the box must do with it (a reset, a restart the
+classifier cannot see), `deploy/needs/<branch-slug>.yaml` is in the
+branch (`need:` one of live · new things only · content · client ·
+restart · reset, `why:` one line; `lint:deploy-needs`). Delete any
+free-text *"deploy needs …"* note from the MR description and the
+commits — the box reads the file, nobody reads the note.
 - Include the attribution trailer the session's system reminder gives
   (the model name changes; do not hardcode one).
 

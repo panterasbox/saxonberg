@@ -49,7 +49,7 @@ import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
-const DORMS_OWNER: ParcelOwner = { kind: 'group', name: 'terminus' };
+const DORMS_OWNER: ParcelOwner = { kind: 'group', path: '/world/terminus/groups/terminus' };
 
 interface Doc extends Record<string, unknown> {
   _id?: string;
@@ -163,11 +163,11 @@ describe('Katie — the dorms-agent authorization boundary', () => {
       requires: { title: Array<{ extent: string; holder?: { group?: string } }> };
     };
     const hall = manifest.requires.title.find((t) => t.extent === HALL_EXTENT)!;
-    expect(hall.holder).toEqual({ group: 'terminus' });
+    expect(hall.holder).toEqual({ group: '/world/terminus/groups/terminus' });
     const terminus = parseYaml(readFileSync(TERMINUS_MANIFEST, 'utf8')) as {
-      requires: { groups: Array<{ name: string; members?: Array<{ id: string }> }> };
+      requires: { groups: Array<{ path: string; members?: Array<{ id: string }> }> };
     };
-    const landlord = terminus.requires.groups.find((g) => g.name === 'terminus')!;
+    const landlord = terminus.requires.groups.find((g) => g.path === '/world/terminus/groups/terminus')!;
     expect((landlord.members ?? []).map((m) => m.id)).not.toContain(
       '/world/terminus/eternal/duncan-hall/agent/katie',
     );

@@ -163,10 +163,9 @@ describe('an enforced run', () => {
 
   it('re-establishes the system groups it just deleted', async () => {
     await RecordApi.wipe({ dryRun: false });
-    // The groups collection IS wiped — and left that way, every
+    // The axis groups go with the wipe — and left that way, every
     // resource-targeted access read fails closed until a restart. The
     // re-seed is part of the job, not an operator's memory.
-    expect(rowsIn(Collections.Groups)).toHaveLength(0);
     expect(AccessApi.reseedSystemGroups).toHaveBeenCalledTimes(1);
     expect(PackApi.reprovision).toHaveBeenCalledTimes(1);
     // ⭐ The money's warmed mirrors re-load from the emptied rows.

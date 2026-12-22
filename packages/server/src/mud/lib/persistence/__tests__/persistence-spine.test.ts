@@ -282,7 +282,7 @@ beforeEach(() => {
   // Default title owner — a group. Individual scopes override per test.
   vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({
     kind: "group",
-    name: "lounge",
+    path: "/world/lounge/groups/lounge",
   });
 
   // The standard hydrator singleton (restore's set<Field> dispatch).
@@ -425,7 +425,7 @@ describe("two persistable hosts compose (AC #6)", () => {
       async (p: string) =>
         p === "/world/hostchest"
           ? { kind: "player", templatePath: "/platform/agent/Avatar/alice" }
-          : { kind: "group", name: "lounge" },
+          : { kind: "group", path: "/world/lounge/groups/lounge" },
     );
     const room = makeStuffAtPath(() => new RoomHost(), "/world/room");
     const chest = makeStuffAtPath(() => new HostChest(), "/world/hostchest");
@@ -475,7 +475,7 @@ describe("two persistable hosts compose (AC #6)", () => {
       async (p: string) =>
         p === "/world/hostchest"
           ? { kind: "player", templatePath: "/platform/agent/Avatar/alice" }
-          : { kind: "group", name: "lounge" },
+          : { kind: "group", path: "/world/lounge/groups/lounge" },
     );
     const room = makeStuffAtPath(() => new RoomHost(), "/world/room");
     const chest = makeStuffAtPath(() => new HostChest(), "/world/hostchest");
@@ -509,7 +509,7 @@ describe("room decomposes by owner (AC #7)", () => {
           return { kind: "player", templatePath: "/platform/agent/Avatar/alice" };
         if (p === "/world/chestB")
           return { kind: "player", templatePath: "/platform/agent/Avatar/bob" };
-        return { kind: "group", name: "lounge" };
+        return { kind: "group", path: "/world/lounge/groups/lounge" };
       },
     );
     const chestA = makeStuffAtPath(() => new HostChest(), "/world/chestA");
@@ -634,6 +634,9 @@ describe("security (AC #8)", () => {
     // between; gated to the movement primitive.
     // `snapshotCensus` (D9) READS every record for the boot audit's proof —
     // writes nothing, gated to BankingLogic.
+    // `recordsCiting` READS what the records of hosts not
+    // loaded keep of some rows, writes nothing, and is gated to the pack
+    // installer: a sync never destroys what somebody keeps.
     expect(surface.sort()).toEqual(
       [
         "capture",
@@ -657,6 +660,7 @@ describe("security (AC #8)", () => {
         "storedField",
         "storedViewOf",
         "storeReserveLevel",
+        "recordsCiting",
       ].sort(),
     );
   });

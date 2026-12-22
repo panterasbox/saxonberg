@@ -2,7 +2,7 @@
 #
 # Every mutator is gated `FromModule('/platform/idea/cmd/system/wiki/WikiControllerBase#WikiControllerBase',
 # { includeSubclasses: true })` — the `wiki` controllers, one per subcommand — so resolving this singleton by template path yields a reference and a
-# SecurityError on the first call. onCreate mints the `wiki-editors`
-# group idempotently (the AccessRegistry seeding shape).
+# SecurityError on the first call. The `wiki-editors` group is the
+# platform pack's requires.groups entry (/platform/groups/wiki-editors).
 class: /platform/idea/registry/WikiRegistry
 data: {}

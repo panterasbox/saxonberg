@@ -27,7 +27,13 @@ export default class ForceController extends CommandController<ForceModel> {
   async execute(model: ForceModel, context: CommandContext): Promise<void> {
     const target = model.target?.stuff;
     const line = (model.line ?? '').trim();
-    if (!target || !MixinApi.isCommandGiver(target) || !line) return;
+    // ⭐ Nobody by that word here — said, never a silent ok (the species
+    // drive: `force <a name you do not know>` answered ok and did nothing).
+    if (!target) {
+      context.note({ kind: 'empty-result', field: 'target', query: model.target?.raw ?? '' });
+      return;
+    }
+    if (!MixinApi.isCommandGiver(target) || !line) return;
     try {
       await target.forceCommand(line);
     } catch (err) {

@@ -32,8 +32,10 @@ The game knows which seat holds a share — through the title of `/ops/archive/s
   `_id` order), gzipped, encrypted with **age** to the public key. `digest` is SHA-256 of the plaintext (the drill
   re-derives it); the **fingerprint** `archive` prints is SHA-256 of the encrypted file, checkable without the key. The
   stock `age` CLI opens it.
-- **Two landings** (`ArchiveStore.land`): `<ARCHIVE_DIR>/copies/archive-<YYYY-MM-DD>T<hhmm>Z.age` (the newest 14 kept),
-  then `ARCHIVE_OFFBOX_URL`:
+- **Two landings** (`ArchiveStore.land`): `<ARCHIVE_DIR>/copies/archive-<YYYY-MM-DD>T<hhmmss>Z.age`, never over a name
+  already there (`wx`, #255); a copy the box tool makes (`copy`, `rekey`) is `…Z-hand.age` and is kept under its own
+  count, so the box keeps the newest 14 nightly copies and the newest 14 hand-made ones. Copies named to the minute
+  (`…T<hhmm>Z.age`, before live-ops) are still read. Then `ARCHIVE_OFFBOX_URL`:
   - `s3://bucket[/prefix]` — a `PutObject` with write-only credentials (`ARCHIVE_AWS_*`). The bucket's Object Lock
     default retention (compliance, 30 days) and its lifecycle rule keep and expire; the code sets neither.
   - `file://<dir>` — the stand-in for dev, tests and the drive: refuses to overwrite a name, and drops a copy only
@@ -92,7 +94,7 @@ of two splits or two keys, and a result whose public key is not the shares' own.
 
 - **A restore is for loss, not undo.** Over a LIVE database it re-adds every copied row missing now, including rows
   deleted on purpose since the copy — a seat vacated since then comes back. It never overwrites a row that is present,
-  and a seat whose office already has a holder is never doubled (`office_holders` is unique on `officeKey`). Restore
+  and a seat whose office already has a holder is never doubled (`office_holders` is unique on the office's `path` — paths D10). Restore
   over a database that lost data, not one that changed its mind.
 - **Only the key in force is re-split.** `resplit` refuses a pair that is not the newest re-key's (*"These shares
   are not the archive's current key."*), and the key line counts a re-split only of that key, so a former holder's

@@ -2779,7 +2779,8 @@ function whichSourceOf(source: Stuff, viewer: Stuff, count = 1): WhichSource {
     const app = source.getAppName();
     return { id, handle: app.toLowerCase(), name: app, place: source.whereFor(viewer) };
   }
-  const phrase = source.handlePhrase();
+  // ⭐ Seen by `viewer` (species W5): a creature's kind at their rung.
+  const phrase = source.handlePhrase(viewer);
   const handle = phrase.bare();
   const name = count > 1 ? phrase.withCount(count).render() : phrase.definite();
   const here = MixinApi.isContainable(viewer) ? viewer.getContainer() : null;
@@ -3824,9 +3825,9 @@ function bindPositionalsImpl(
         // Option tokens were already bound and skipped in Phase 3, but
         // they are still present in the raw source — so slicing to the
         // end swallows them into the text. `press post Some headline
-        // --as /compact/press` bound the publisher correctly AND
+        // --as /compact/executive/organization/press` bound the publisher correctly AND
         // published a headline reading "Some headline --as
-        // /compact/press". (The boundary-preposition branch above always
+        // /compact/executive/organization/press". (The boundary-preposition branch above always
         // cut at a token end and never had this.)
         //
         // Found by driving the verb in a browser: every controller suite

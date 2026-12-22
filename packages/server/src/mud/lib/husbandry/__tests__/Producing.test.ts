@@ -21,8 +21,8 @@ import { TapActController } from '../../../platform/idea/cmd/inventory/TapActCon
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ProducingMixin } from '../Producing';
 import { Creature } from '../../../lib/creature/Creature';
-import Species from '../../../platform/idea/species/Species';
-import type { TapSpec } from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import type { TapSpec } from '../../species/Species';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';

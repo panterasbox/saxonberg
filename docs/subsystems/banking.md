@@ -81,8 +81,9 @@ interface CurrencyRecord {
 ⭐ **The hundredth (D14, power-utility W0).** Every ledger amount is integer
 **minor units — hundredths of a zorkmid**; `minorPerUnit` is a scale within
 the one currency (its own unnamed subunit), never a rate to another. An
-**authored or typed amount is whole zorkmids** and converts once, at its
-reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
+**authored or typed amount is in zorkmids** — to the hundredth, never
+floored (`--ask 2.5` lists at 2.5; the zorkmid rebalance, standing W11) —
+and converts once, at its reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
 already holds minor. `Money.render()` shows a fraction only
 when there is one — *3 zorkmids*, *2.06 zorkmids*; `Money.renderSign()`
 (`Currency.renderSign`) writes the same amount by the record's `sign` —
@@ -435,7 +436,11 @@ A price shown must be the amount that will be taken, so three reads answer
   half-fail. A **seller-collected** `tax` leg seller → treasury at
   the authored rate (`banking.salesTaxRate`, a Tier C dial the Minister of
   Finance sets with `treasury set`, on the record — app-settings.md
-  § The tiers), so the tax shows in
+  § The tiers) **in force where the sale is made**: read with
+  `AppApi.settingAt` at the locality covering the venue, so a locality's own
+  `local-law` value (Market Street's) wins over the realm's within the
+  Schedule's range (paths W9 — app-settings.md § A legal parameter read at
+  a place; `treasury set … --at <place>`), so the tax shows in
   the *seller's* P&L (a `tax` line) and the treasury merely accumulates (no
   appropriation path). (The general payer-side remittance-split seam from
   Phase 3 stays for tips/fees.) The **general store's consignment sale**
@@ -1123,7 +1128,7 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
   against its cached balance before it writes — no leg drives an account
   negative, anywhere. `payWage` refuses a wage the employer cannot cover;
   the employment seam decides what happens instead (a draw or a refusal).
-- **The treasury** is `/compact/treasury`'s account at the Central Bank;
+- **The treasury** is `/compact/executive/organization/treasury`'s account at the Central Bank;
   `treasuryAccountId`, `appropriate` (Minister of Finance → a payee's
   primary), `disburse` (balance → coin in hand: a withdrawal, not a mint —
   cash genesis for the Arrival Note), `advance` / `payTerms` (the ladder's

@@ -26,7 +26,7 @@ import { PublisherMixin } from '../../lib/press/Publisher';
 import type { VetoResult } from '../../lib/errors';
 
 /**
- * The concrete seeded entity (e.g. `/compact/press`). A singleton-style
+ * The concrete seeded entity (e.g. `/compact/executive/organization/press`). A singleton-style
  * `Idea` warmed via the bootstrap manifest; refuses ordinary destruct, so
  * a live organization cannot be dissolved out from under the employment
  * records that name it.

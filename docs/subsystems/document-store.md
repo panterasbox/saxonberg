@@ -46,10 +46,10 @@ An unknown trait or parameter is an error, never ignored:
 |---|---|
 | `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
 | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live |
-| `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
+| `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `topic`, `archetype`, `kind`); a kind that is not unique is named by the shortest unique suffix of its path (`pathNamed`, paths W4) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `access-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `access-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body`, `illustration` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -124,16 +124,76 @@ crawl. `catalogued` by `BodyCatalogue` (per path; so anyone may name a
 body, whatever its path's readers), `shipped: { dir: bodies, at: path }`.
 Everything the body does is derived from its path, never declared.
 
-⭐ **`bill` and `election` — a body's books** (the floor build, 2026-12;
-bodies D132). Both are **`filed: body`**, written only through
-`DocumentApi.fileInBody(bodyPath, kind, data, { n, house? })` (*a member
-files; the body keeps the book*), gated to the floor's logic: the body
-must have its `body` document, the kind must be declared `filed: body`,
-the path is **derived** — `<body>/<kind>s/<n>`, or `<body>/<kind>s/<house>/<n>`
-for a house the body itself declares — and the owner stamped is the body
-document's. Nothing the caller passes can aim the write outside the body's
-branch. (Until bodies W10 they were `filed: register`, written by a
-`FloorRegister` row per book; the register and its rows are retired.)
+⭐ **`bill`, `election` and `delegation` — a body's books** (the floor build, 2026-12;
+bodies D132; the kept transport since paths W2). Both are **`filed:
+kept`**, written only through the kept transport (below) by their keeper,
+the floor's logic: the path is **derived** — `<body>/<kind>s/<n>`, or
+`<body>/<kind>s/<house>/<n>` for a record kept by house — the number taken
+by the one sequencer, and the owner stamped is the title holder of the
+body's path. Nothing the caller passes can aim the write outside the body's
+branch. (Until bodies W10 they were `filed: register`; until paths W2,
+`filed: body` through `DocumentApi.fileInBody`, retired; the standing build's `delegation` — one ledger per body at `<body>/delegations/1` — moved onto the kept transport at the standing merge.)
+
+⭐⭐ **The kept transport — `filed: kept`** (paths S3, S4, D3). A record its
+keeper keeps under its owner's path: a body's `bill` and `election`, an
+organization's `hire`. Five doors on `DocumentApi`, each gated to **the
+keeper of the kind it names** — a closed map in `api/document.ts`
+(`KEPT_KEEPERS`: `bill`/`election`/`delegation` → the floor's logic, `hire` → the
+employment logic, and the court, vote, group, gig and local-law keepers for
+the kinds the later paths waves bring), checked at the Api face where the
+calling module is known:
+
+- `fileKept(kind, parentPath, data, { folder?, n?, leaf?, house? })` — the
+  path derived: `<parent>/<folder ?? kind+'s'>[/<house>]/<n>` for a
+  numbered record, `<parent>/<leaf>` for a named one. `n: 'next'` takes the
+  next number under the folder from **the one sequencer**: inside the
+  folder's turn (a `SerialQueue` keyed by the folder) it reads the highest
+  numeric leaf there and writes the record before the turn ends — so two
+  filings at one moment never share a number, nothing is remembered between
+  turns, and a folder the nightly reset emptied numbers from 1 again. A
+  number files the record again at that number (the kind's `ledger` refuses
+  anything but growth). A numbered record carries its number as `n`.
+  Answers `{ path, n }`.
+- `readKept(kind, path)` · `listKept(kind, parentPath)` · `findKept(kind,
+  key, q)` — the keeper reads its own records **whoever is reading**, then
+  projects what the viewer may see. Not `read`/`list`/`findByKey`, which ask
+  the viewer's readers.
+- `deleteKept(kind, path)` — the keeper strikes its own record (a group's
+  `disband` and `rename`); false when there is none or the path holds
+  another kind. ⭐ **The plain `delete` refuses a kept kind**
+  (`document-kept`, paths W3b): holding the pen at a path is not enough to
+  strike somebody's hire, a bill or a group, exactly as the plain `save`
+  refuses to write one.
+
+⭐ **A kept record's readers are its keeper's** (P23). A keeper that files
+private records files their readers with them (the employment logic,
+through `AccessApi.setReadersFor`): the setting starts from **nobody**,
+never from what the folder above lets in; an organization that holds the
+record reads it **by its seat** (its appointing authority — the `/ops`
+rule), never by its people; and `title readers` on the record's path
+refuses (`readers-kept-record`) — its holder can neither widen nor clear
+it. A setting above it never reaches it (nearest setting wins).
+
+- **`hire`** at `<org>/hires/<n>` (paths D7; [employment.md](./employment.md))
+  — one application to one organization and each seat it fills, numbered
+  per organization; read by the applicant and the organization's appointing
+  authority alone. Card keys `n`, `applicant`, `awaiting` (the authority
+  key of every seat still waiting). Replaces the `hires` collection.
+
+- **`group`** at any path its maker holds (paths D5; [grouping.md](./grouping.md))
+  — a roll: `members` (identity paths), `admins` (absent, not empty),
+  `title`, `purpose`; card keys `members` and `admins`. Named, not
+  numbered (`fileKept(…, { leaf })`), written only by `GroupLogic` — every
+  act asks the pen at its path first; deleted by the plain `delete`, whose
+  gate is the pen. Its roster shows to the path's readers and its own
+  people. Replaces the `groups` collection.
+
+- **`gig`** at `<board>/gigs/<n>` (paths D11; [contract.md](./contract.md))
+  — a job board's posting, numbered per board: the work, the reward,
+  where it stands, and the `contract` it is the paper of (the `contracts`
+  row stays the money record). Re-filed by the contract logic whenever
+  the row changes state; on a board kept for one group, private to that
+  group. Goes with its row at the nightly reset (`wipedWithAccounts`).
 
 - **`bill`** at `<body>/bills/<n>` — `titled: { field: title
   }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
@@ -214,7 +274,7 @@ concepts have no value class):
 | `form` | `forms` | `Form` in `lib/craft/FormSpec.ts` | an instrument's `forms:` paths (the word resolves against that list, so two wheels may each know a `brick`) | — |
 | `operation` | `operations` | `lib/vitals/Operation.ts` | `operate … for <word>` | leaf + title |
 | `help-concept` | `concepts` | none — `HelpCatalogue` reads the kind | `help <word>`; `seeAlso:` paths | leaf + title |
-| `formation` | `formations` | `lib/combat/Formation.ts` | a party's path; `party adopt <word>` | leaf + title, `unique` |
+| `formation` | `formations` | `lib/combat/Formation.ts` | a party's path; `party adopt <word>` — the shortest unique suffix of its path (paths W4) | leaf + title |
 | `placement` | `placements` | `lib/spatial/Placement.ts` | a host's `placements:` paths | leaf + its `prepositions` |
 | `shape` | `shapes` | `lib/spatial/Shape.ts` | a thing's `shape:` — a bare word is `/platform/shapes/<word>`, a path any pack's ([size.md](./size.md)); ⚠ not the potter's `form` | — |
 | `reason` | `reasons` | `lib/command/Reason.ts` | a refusal's code — a bare word is a platform reason in any subsystem folder (`/platform/reasons/<area>/…/<word>`, found by its word card, `unique`), a path any pack's; its `facts` and Liquid `says` word it at emit ([response-envelope.md](./response-envelope.md)); ⚠ not `standby-reason` | — |
@@ -224,9 +284,9 @@ concepts have no value class):
 | `maturation-profile` | `maturation-profiles` | `lib/maturation/MaturationProfile.ts` | a vessel's charge by tag; the vessel keeps the path ([maturation.md](./maturation.md)) | — |
 | `fraction-schedule` | `fraction-schedules` | `lib/fractionation/FractionSchedule.ts` | a still's charge by tag; the still keeps the path ([fractionation.md](./fractionation.md)) | — |
 | `dyestuff` | `dyestuffs` | trade-dyeing's `src/lib/Dyestuff.ts` | the card key `material` (the dye bath's material) | — |
-| `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf, `unique` — a clash is refused at install |
+| `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf — named by the shortest unique suffix of its path; two packs may each list one word (paths W4) |
 
-`emote` (`unique`), `recipe` and `archetype` are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
+`emote` (`unique`), `recipe` and `archetype` (`unique`, paths W4) are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
 `blueprint` is named by its leaf. ⭐ None of the four carries a key
 line in its file any more (`verb:`, `recipeId:`, `archetypeId:`,
 `blueprintId:` are gone; `Emote/Recipe/Archetype.fromData(data, path)`
@@ -476,7 +536,8 @@ discoverable, documented, and part of the author surface.
 | `need(path)` (sync) | the resident value, or **`DocumentNotResidentError`** (`lib/errors.ts`, naming the kind and the path) — an engine defect, loud for us, never a player-facing refusal and never a skip |
 | `peek(path)` (sync) | resident or `null`, starting nothing — for a reader whose honest answer to "not read" is "not mine to read" |
 | `remember(path, value)` | the one way a value enters (unit fixtures use it too) |
-| `all()` / `byWord(word)` | the lazy dictionary, only for a kind a player names by a typed word or a verb lists: one `listOfKind`, or one `findByKey(kind, 'word', {eq})` (a resident leaf answers first) |
+| `all()` / `byWord(word)` | the lazy dictionary, only for a kind a player names by a typed word or a verb lists: one `listOfKind`, or one `findByKey(kind, 'word', {eq})` (a resident leaf answers first) — `byWord` for a `unique` kind only |
+| `pathNamed(typed)` | ⭐ (paths W4) the document a typed name names by its PATH — the whole path, or a trailing part of it, by `GrammarApi.pathAmong` over the kind's documents whose leaf is the typed leaf (resident, and the store's `word` card): one · a tie of paths · none. Never prompts, never refuses — the caller names a tie (`app-ambiguous`, `formation-ambiguous`) |
 | `forget(paths?)` | the go-live: the catalogue forgets those paths (or all). The installer and a CMS save reach it as `DocumentApi.catalogueFor(kind)` — by the `catalogued.by` path the kind declares |
 
 (The sync door is named `need`, not `require`: `lint:imports` reads a
@@ -632,8 +693,9 @@ one-word tell, visible in every singleton's `onCreate`:
 | `warm()` · `warmCache()` · `boot()` | **the collection is the truth**, memory is the cache | keep |
 | `rebuild()` | **the collection is the cache** | it should not exist |
 
-⭐ Swept across all 39 singletons: **`BlueprintCatalogue` is the only one
-that calls `rebuild()`.** `MaterialCatalogue`, `RecipeCatalogue`,
+⭐ Swept across all 39 singletons: **`BlueprintCatalogue` was the only one
+that called `rebuild()`** — and the paths build (W1) deleted it and its
+collection: the catalogue derives its skeleton in memory at first use. `MaterialCatalogue`, `RecipeCatalogue`,
 `SoulCatalogue`, `ChannelCatalogue`, `SubjectCatalogue`,
 `ArchetypeCatalogue`, `HelpCatalogue`, `FermentProfileCatalogue` and the
 rest all **warm** — they load, and their collections are real state.
@@ -642,10 +704,12 @@ rest all **warm** — they load, and their collections are real state.
 
 | collection | disposition | evidence |
 |---|---|---|
-| ⭐⭐⭐ **`blueprints`** | **delete — derivable** | the only `rebuild()` in the tree; `Blueprint.find()` appears **twice**, both inside `BlueprintCatalogue.rebuild()`; the class says *"A CACHE: `rebuild` regenerates it at every boot"* |
-| ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** | ⚠ **a documented inconsistency** (below) |
+| ⭐⭐⭐ **`blueprints`** | **delete — derivable** — ✅ **done (paths W1)** | the only `rebuild()` in the tree; `Blueprint.find()` appeared **twice**, both inside `BlueprintCatalogue.rebuild()`. Now `warm()` derives the skeleton in memory and `Blueprint` is a plain value — nothing is stored but the curated `blueprint` documents |
+| ⭐⭐⭐ **`descriptor_banks`** | **move — should be a kind** — ✅ **done (paths W1)** | the `descriptor-bank` kind (`kinds/craft/descriptor-bank.yaml`), at `<pack root>/descriptor-banks/<class>`, served per path by `DescriptorBankCatalogue` (`MagicApi.descriptorBanks()`) |
+| ⭐⭐ **`hires`** | **move — a record under its owner** — ✅ **done (paths W2)** | the `hire` kind (`filed: kept`), at `<org>/hires/<n>`, numbered per organization by the kept transport's sequencer; read by the applicant and the appointing authority alone (§ The kept transport) |
+| ⭐⭐ **`groups`** | **move — a record at its holder's path** — ✅ **done (paths W3)** | the `group` kind (`filed: kept`), at `~/groups/<name>`, `<pack root>/groups/<name>`, `/guild/moderators/members`…; its owner is the pen at its path (no stored owner, no owner role); `managed:<id>` refs are gone — a group ref is its path |
 | ⭐⭐ **`office_holders`** | **move** | 0 indexes, 5 sparse rows, `onCreate` does **no DB work**, and `holderOf` = *explicit row, else the Prime Minister's seat by rule, else vacant* — a path lookup with a fallback |
-| ⭐ `media_assets` | move | 0 indexes; provenance records, addressable by asset |
+| ⭐ `media_assets` | move — ✅ **done** (images W1, 2026-12-17: the `illustration` kind; the collection is deleted) | 0 indexes; provenance records, addressable by asset |
 | ⚠ `bank_supply` | **leave** | 1 row, 0 indexes, looks perfect — **it is money.** The conservation chokepoint's counter does not go in a generic JSON store where `canAtPath` decides who may write. |
 | ⚠ `pack_installs` | **leave** | circular: it is the *installer's* ledger, and documents are what the installer writes |
 | ❌ the rest | leave | real state, or criterion 2 |
@@ -653,9 +717,9 @@ rest all **warm** — they load, and their collections are real state.
 **Ceiling: 48 → 45.** Modest, and the point is less the count than that
 two of the three are **bugs**.
 
-### ⚠ The two defects
+### ⚠ The two defects (both closed by the paths build, W1)
 
-**`blueprints` is a cache that persists.** 147 rows survive a restart and
+**`blueprints` was a cache that persisted.** 147 rows survive a restart and
 are then immediately discarded and re-derived by the only code that reads
 them. ⭐ It is **not** a duplicate of the `blueprint` document kind — the
 two hold disjoint populations by design (147 machine-minted
@@ -664,9 +728,11 @@ two hold disjoint populations by design (147 machine-minted
 ⚠ The seam to prove before removing it: `rebuild()` reads the previous
 generation for *drift-safe on id* and the signature dedup — `derivedId()`
 is deterministic, so that stability may already come from the function
-rather than the stored rows.
+rather than the stored rows. ✅ It did: the in-memory derive keeps every
+id (`derivedId(classPath)`), and the dedup is the first class the template
+store lists, as a fresh world's first boot always did.
 
-**`descriptor_banks` should be a kind, by its own class comment:**
+**`descriptor_banks` should have been a kind, by its own class comment:**
 
 > *"The **`NameBank` shape verbatim**, and for the same reasons: these are
 > bulk authored **content**, not code, so they live as plain-JSON
@@ -677,6 +743,11 @@ rather than the stored rows.
 `PackLogic` parses `content/descriptor-banks/*.yaml` right beside the
 kinds that land in `documents`, then routes these into a collection.
 Same shape, same installer, same stated reasons, different store.
+✅ Now a kind: the installer branch, the collection and the static cache
+are gone. An item cites its bank by PATH (`descriptorClass:
+/system/arcana/descriptor-banks/wand`) and the cite reads it, so the sync
+render finds it resident; the bank's KEY — the noun and the draw's seed —
+is the path's leaf, which is why a wand looks exactly as it did.
 
 ### ⭐⭐ The register transport — a shape, not a name
 
@@ -814,6 +885,13 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   own list is a key read on `playerId` through the private
   implementation. `wipedWithAccounts` takes it in the nightly reset with
   its account. See [access-tokens.md](./access-tokens.md).
+- ⚠⚠ `DocumentApi.fileIllustration(id, data)` — the `illustration`
+  transport (images W1): an image at `/platform/illustrations/<id>`,
+  find-or-create through the one funnel, gated to `IllustrationLogic`
+  alone, the kind pinned. Packs also ship `illustration` documents (the
+  labels of the images already shown), written by the installer like a
+  shipped `release`; what hangs on a node is the latest hanging among the
+  documents that depict it ([media.md](./media.md)).
 - The other filing transports — `saveAsBusiness`, `saveInstrument`,
   `saveMap`, `saveStreamToken`, `saveProgram`, `freezeEdition` — each the
   one writer of the kinds declared `filed:` by its name. `saveProgram`
@@ -1024,7 +1102,7 @@ to `DocumentApi`:
 - resolve-by-path → `DocumentApi.read(path)`, take `data.source` when
   `kind === 'msh'`, parse + cache.
 
-The kind is **`msh`** — the language's name. The `saxonberg-lounge`
+The kind is **`msh`** — the language's name. The `panterasbox-lounge`
 pack ships them as `content/msh/*.msh`.
 
 The generic store deliberately does **not** keep an AST cache (an AST is

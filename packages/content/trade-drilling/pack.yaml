@@ -30,4 +30,4 @@ requires:
   # committee. Its premises, if any, sit in the world under a
   # locality's committee.
   title:
-    - { extent: /trade/drilling, holder: { organization: /compact/trade } }
+    - { extent: /trade/drilling, holder: { organization: /compact/executive/organization/trade } }

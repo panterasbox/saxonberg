@@ -30,10 +30,9 @@ import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import Species, {
-  WATER_PARAMETERS,
-  type Habitat,
-} from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import AquaticAnimal from '@saxonberg/server/mud/platform/idea/species/AquaticAnimal';
+import { WATER_PARAMETERS, type Habitat } from '@saxonberg/server/mud/lib/species/Habitat';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import WatercourseCatalogue, {
   WATERCOURSE_CATALOGUE_PATH,
@@ -74,12 +73,12 @@ function installRows(extra: Row[] = []): void {
     shippedCourse('delight'),
     // Somebody has to live on each river or nothing flows.
     {
-      path: '/stuff/idea/Locality/terminus',
+      path: '/address/terminus',
       class: '/platform/idea/Locality',
       data: { name: 'terminus', _reach: 'kestrel:confluence', _catchmentKm2: 120 },
     },
     {
-      path: '/stuff/idea/Locality/moor',
+      path: '/address/moor',
       class: '/platform/idea/Locality',
       data: { name: 'moor', _reach: 'holloway:vale', _catchmentKm2: 200 },
     },
@@ -133,7 +132,7 @@ function species(name: string, habitat: Habitat): string {
   const path = `/stuff/idea/species/_test/${name}-${seq}`;
   rows.push({
     path,
-    class: '/platform/idea/species/Species',
+    class: '/platform/idea/species/AquaticAnimal',
     data: { habitat },
   });
   // ⭐ A reach holds the species it NAMES (the scan sweep), so a test
@@ -143,7 +142,7 @@ function species(name: string, habitat: Habitat): string {
     const nodes = r.data.nodes as Array<{ stocks?: Array<{ species: string }> }> | undefined;
     for (const n of nodes ?? []) n.stocks = [...(n.stocks ?? []), { species: path }];
   }
-  const sp = makeStuffAtPath(() => new Species(), path) as Species;
+  const sp = makeStuffAtPath(() => new AquaticAnimal(), path) as AquaticAnimal;
   sp.setCommonNames([name]);
   sp.setHabitat(habitat);
   return path;

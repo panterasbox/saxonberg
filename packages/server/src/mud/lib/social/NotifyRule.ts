@@ -3,7 +3,7 @@
  * (social-graph Wave 3) policy layer. Pure data: no logic, no Stuff.
  *
  * A `NotifyRule` is one row of a viewer's ordered policy list, keyed on
- * an arbitrary {@link GroupRef} (a managed group, an MQL query, or a
+ * an arbitrary {@link GroupRef} (a group at a path, an MQL query, or a
  * contacts label). It carries both the *display* treatment (how the
  * group's members render in a room) and the *notification* surface (how
  * their connect / disconnect / message reaches the viewer), plus a single

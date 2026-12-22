@@ -10,7 +10,7 @@ import { NamedMixin } from '../../lib/description/Named';
 import { PerceptibleMixin } from '../../lib/description/Perceptible';
 import { OrganismMixin } from '../../lib/species/Organism';
 import { Idea } from '../../lib/stuff/Idea';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import {
   makeStuff,

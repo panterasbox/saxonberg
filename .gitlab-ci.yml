@@ -5,17 +5,27 @@
 #                   typically right before merge). Intermediate pushes to
 #                   the MR burn no minutes; the post-merge master re-run
 #                   is gone entirely.
-#   build         — build + push the prod release image (git tags only).
+#   build         — `build-client`: on a master push that touched the
+#                   client or its shared types, build the bundle and
+#                   publish it to the package registry, where the box
+#                   fetches it. `build-image`:
+#                   the self-hoster's Docker image, on a release tag
+#                   (`2026.51.N`) only.
 #   e2e           — Playwright against a throwaway full stack (MR only).
 #   documentation — publish the TypeDoc site to GitLab Pages.
-#   deploy        — manual: deploy-dev (native git pull on the mutable
-#                   box, default branch) and deploy-prod (immutable image
-#                   from a tag). Both materialize config from SSM in CI.
+#   release       — `tag-release`, on the Friday pipeline schedule: tag the
+#                   build the box runs.
+#   config        — `write-env`, manual: render the box's `.env` from SSM
+#                   and copy it over; it takes effect at the next reboot.
 #
-# The app never talks to AWS. SSM Parameter Store is read by the deploy
-# job (which holds AWS creds), rendered to an env file, and shipped to
-# the box — the server only ever reads process.env. See
-# docs/deployment.md § Configuration & secrets.
+# ⭐ CI no longer deploys (live-ops). The box follows master by itself and
+# applies what goes live; what needs a reboot waits for the Prime
+# Minister's `reboot` (docs/deployment.md § The box follows master).
+#
+# The app never talks to AWS. SSM Parameter Store is read by `write-env`
+# (which holds AWS creds), rendered to an env file, and shipped to the box
+# — the server only ever reads process.env. See docs/deployment.md
+# § Configuration & secrets.
 
 stages:
   - gate
@@ -23,17 +33,28 @@ stages:
   - build
   - e2e
   - documentation
-  - deploy
+  - release
+  - config
 
-# Run pipelines ONLY for merge requests and default-branch pushes, and
-# never two for the same commit — avoids the duplicate branch+MR
-# pipeline and saves CI minutes.
+# Run pipelines ONLY for merge requests, default-branch pushes, release
+# tags and the Friday schedule — never two for the same commit (avoids
+# the duplicate branch+MR pipeline and saves CI minutes).
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # The Friday schedule (tag-release) — before the branch rule, because a
+    # schedule runs ON the default branch.
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    # Tag pipelines cut a stable prod release (build-image + deploy-prod).
+    # Tag pipelines publish the release's Docker image (build-image).
     - if: '$CI_COMMIT_TAG'
+
+# A default-branch job that is not the schedule's: the Friday schedule runs
+# on master too, and must run tag-release alone.
+.not-schedule:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
 
 # Shared Node + pnpm setup. The pnpm store is cached on the lockfile
 # hash, so install is near-instant after the first run.
@@ -202,6 +223,7 @@ pages:
   # job from blocking the pipeline; GitLab serves the last build until
   # you run it again.
   rules:
+    - !reference [.not-schedule, rules]
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
       allow_failure: true
@@ -241,6 +263,7 @@ docs-mirror:
   script:
     - bash tools/docs-mirror --push
   rules:
+    - !reference [.not-schedule, rules]
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       allow_failure: true
 
@@ -278,84 +301,85 @@ e2e:
       - e2e/test-results/
     expire_in: 1 week
 
-# Two deploy targets, two models (see docs/deployment.md § Two instances):
-#   dev  — a mutable native git checkout (live write/reload). Updated by
-#          `deploy-dev` on default-branch pushes: git pull + rebuild +
-#          restart on the box. No image.
-#   prod — an immutable image from a stable git TAG. `build-image` builds
-#          the release image; `deploy-prod` ships it. Tags only.
-#
-# Both deploys keep AWS off the box: `deploy/materialize-env.sh` renders
-# the env file from SSM in CI (which holds the creds) and scp's it in.
-#
-# Required CI/CD variables (Settings → CI/CD → Variables), all masked.
-# DEPLOY_HOST / DEPLOY_USER / SSH_PRIVATE_KEY are ENVIRONMENT-SCOPED
-# (set distinct values for the `dev` and `production` environments):
-#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY  — IAM user scoped to
-#       ssm:GetParametersByPath on /saxonberg/* + kms:Decrypt
-#   AWS_DEFAULT_REGION                          — e.g. us-west-2
-#   SSH_PRIVATE_KEY                             — the deploy user's key
-#   DEPLOY_HOST                                 — the box's hostname
-#   DEPLOY_USER  (dev: saxonberg · prod: a deploy user)
-
-# Shared SSH + tooling setup for the deploy jobs.
-.deploy-base:
-  image: alpine:3
-  before_script:
-    - apk add --no-cache aws-cli openssh-client bash
-    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-
-# DEV: refresh the mutable native instance in place. `when: manual` — the
-# server is stateful (the world lives in memory; a restart drops live
-# connections), so you merge freely and click deploy when ready.
+# ⭐ The client builds itself. On a master push
+# that touched the client or its shared types — and only then — build the
+# bundle on the runner, stamped with the commit (`VITE_BUILD_SHA`, and a
+# `build.json` the server reads), and publish it to the project's generic
+# package registry as `client/<sha>/client-dist.tgz`. The box fetches it
+# anonymously (the project is public): the follower on its next look, a
+# reboot's `prepare.sh` at start. No other merge spends a CI minute on the
+# client.
 #
 # ⛔ The client is built HERE, on the runner, never on the box: the box has
 # ~2 GiB and the game runs beside the build. On 2026-11-01 an on-box
 # `vite build` thrashed swap for two hours and wedged the instance until a
-# reboot ~22 hours later. Clicking `deploy-dev` builds the bundle;
-# `deploy-dev-ship` follows automatically and ships it.
-deploy-dev:
+# reboot ~22 hours later.
+build-client:
   extends: .node
-  stage: deploy
+  stage: build
   interruptible: false
   variables:
     NODE_OPTIONS: --max-old-space-size=4096
   script:
+    # Duplicate generic packages are refused (group setting, 2026-12-18), so
+    # a bundle once published for this sha is final: a retried job finds it
+    # and stops green instead of failing on the upload.
+    - >-
+      if curl --fail --silent --head --output /dev/null
+      --header "JOB-TOKEN: $CI_JOB_TOKEN"
+      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/client/$CI_COMMIT_SHA/client-dist.tgz";
+      then echo "client bundle for $CI_COMMIT_SHA already published"; exit 0; fi
     - pnpm --filter @saxonberg/types build
-    - pnpm --filter @saxonberg/client build
+    - VITE_BUILD_SHA="$CI_COMMIT_SHA" pnpm --filter @saxonberg/client build
+    - printf '{"sha":"%s","at":"%s"}\n' "$CI_COMMIT_SHA" "$CI_COMMIT_TIMESTAMP" > packages/client/dist/build.json
+    - tar -C packages/client/dist -czf client-dist.tgz .
+    - >-
+      curl --fail --silent --show-error
+      --header "JOB-TOKEN: $CI_JOB_TOKEN"
+      --upload-file client-dist.tgz
+      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/client/$CI_COMMIT_SHA/client-dist.tgz"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - packages/client/**/*
+        - packages/types/**/*
+
+# ⭐ Authorship from git (standing plan D28): the image carries no `.git`,
+# so the projection the game reads is generated here, from a full clone
+# (blame needs the whole history), and handed to `build-image` as an
+# artifact that `docker build`'s context picks up. The blame cache rides
+# the CI cache, so a release re-blames only the rows that changed.
+authorship:
+  extends: .node
+  stage: build
+  variables:
+    GIT_DEPTH: '0'
+  cache:
+    - key:
+        files:
+          - pnpm-lock.yaml
+      paths:
+        - .pnpm-store
+    - key: authorship-blame
+      paths:
+        - packages/server/.generated/authorship-cache.json
+  script:
+    - pnpm --filter @saxonberg/server gen:authorship
   artifacts:
     paths:
-      - packages/client/dist
-    expire_in: 1 week
+      - packages/server/.generated/authorship.json
+    expire_in: 1 day
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual
+    - if: '$CI_COMMIT_TAG =~ /^[0-9]{4}\.[0-9]{2}\.[0-9]+$/'
 
-deploy-dev-ship:
-  extends: .deploy-base
-  stage: deploy
-  needs: [deploy-dev]
-  script:
-    - bash deploy/materialize-env.sh dev env.out
-    - scp env.out "$DEPLOY_USER@$DEPLOY_HOST:/srv/saxonberg/.env"
-    # Fast-forward first, so the update.sh that runs below is this
-    # commit's copy, not the box's previous one.
-    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd /srv/saxonberg && git fetch --quiet origin && git merge --ff-only $CI_COMMIT_SHA"
-    # The bundle, into dist.incoming; update.sh swaps it in.
-    - tar -C packages/client/dist -czf - . | ssh "$DEPLOY_USER@$DEPLOY_HOST" "rm -rf /srv/saxonberg/packages/client/dist.incoming && mkdir -p /srv/saxonberg/packages/client/dist.incoming && tar -xzf - -C /srv/saxonberg/packages/client/dist.incoming"
-    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd /srv/saxonberg && DEPLOY_SHA=$CI_COMMIT_SHA ./deploy/dev/update.sh"
-  environment:
-    name: dev
-    url: https://dev.saxonberg.panterasbox.net
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-# PROD: build the release image (tags only) and ship it immutably.
+# The self-hoster's image: built on a release tag only
+# (`2026.51.N`, which tag-release creates), stamped with the tagged commit
+# so the image names its version with no checkout inside it. Our own box
+# never runs it.
 build-image:
   stage: build
+  needs:
+    - authorship
   image: docker:27
   services:
     - docker:27-dind
@@ -364,33 +388,66 @@ build-image:
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" -t "$CI_REGISTRY_IMAGE:latest" .
+    - >-
+      docker build
+      --build-arg SAXONBERG_BUILD_SHA="$CI_COMMIT_SHA"
+      --build-arg SAXONBERG_BUILD_AT="$CI_COMMIT_TIMESTAMP"
+      -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" -t "$CI_REGISTRY_IMAGE:latest" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG"
     - docker push "$CI_REGISTRY_IMAGE:latest"
   rules:
-    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_TAG =~ /^[0-9]{4}\.[0-9]{2}\.[0-9]+$/'
 
-deploy-prod:
-  extends: .deploy-base
-  stage: deploy
-  needs:
-    - build-image
+# ⭐ The Friday tag: on the pipeline schedule (Settings →
+# Build → Pipeline schedules — Fridays, after the week's last reboot), ask
+# the live box which build it runs and tag that commit `2026.51.N`. The
+# tag's own pipeline then runs build-image. It fails rather than tag a
+# guess. Script: deploy/tag-release.sh (`DRY_RUN=1` prints, creates
+# nothing).
+#
+# Requires ONE CI/CD variable, masked: RELEASE_TOKEN — a project access
+# token with `api` (a tag the job token made would start no pipeline).
+tag-release:
+  stage: release
+  image: node:22
+  interruptible: false
   script:
-    - bash deploy/materialize-env.sh production env.out
-    - scp deploy/prod/docker-compose.yml deploy/prod/Caddyfile "$DEPLOY_USER@$DEPLOY_HOST:/srv/saxonberg/"
-    - scp env.out "$DEPLOY_USER@$DEPLOY_HOST:/srv/saxonberg/.env"
-    - |
-      ssh "$DEPLOY_USER@$DEPLOY_HOST" "
-        cd /srv/saxonberg &&
-        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' &&
-        export IMAGE='$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG' &&
-        docker compose pull &&
-        docker compose up -d &&
-        docker image prune -f
-      "
-  environment:
-    name: production
-    url: https://saxonberg.panterasbox.net
+    - bash deploy/tag-release.sh
   rules:
-    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+# The box's config (live-ops): render the `.env` from SSM Parameter Store
+# and copy it to the box. Manual, and it restarts nothing — the server reads
+# its environment at start, so the file takes effect at the next reboot
+# (the PM's `reboot`, or `deploy/dev/update.sh` at a shell).
+#
+# Required CI/CD variables (Settings → CI/CD → Variables), all masked,
+# DEPLOY_HOST / DEPLOY_USER / SSH_PRIVATE_KEY scoped to the `dev`
+# environment:
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY  — IAM user scoped to
+#       ssm:GetParametersByPath on /saxonberg/* + kms:Decrypt
+#   AWS_DEFAULT_REGION                          — e.g. us-west-2
+#   SSH_PRIVATE_KEY                             — the box user's key
+#   DEPLOY_HOST                                 — the box's hostname
+#   DEPLOY_USER                                 — saxonberg
+write-env:
+  stage: config
+  image: alpine:3
+  interruptible: false
+  before_script:
+    - apk add --no-cache aws-cli openssh-client bash
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+  script:
+    - bash deploy/materialize-env.sh dev env.out
+    - scp env.out "$DEPLOY_USER@$DEPLOY_HOST:/srv/saxonberg/.env"
+  environment:
+    name: dev
+    url: https://mud.panterasbox.com
+  rules:
+    - !reference [.not-schedule, rules]
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
+      allow_failure: true

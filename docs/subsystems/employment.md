@@ -309,7 +309,7 @@ business is not a container.
 optional, so every shipped Position and Business is unchanged.
 
 ⭐ **The first content consumer is the Goodkin branch**, which names
-`/corpo/goodkin` as its parent ([corpo.md](./corpo.md)): a subsidiary that
+`/corpo/goodkin/organization` as its parent ([corpo.md](./corpo.md)): a subsidiary that
 trades, inside a holding company that does not. ⚠ **Nesting is not
 inheritance** — a position is held where it is authored, so the branch's
 tellers stay the branch's and do not appear on the company's chart.
@@ -823,9 +823,8 @@ browser until the live drive found it. See
   candidates are the houses operating the room, plus the actor's employers
   that are Businesses with an empty `operatingLocations` (each loaded off
   the actor's own record). Two candidates still refuse `ambiguous-house`,
-  and `clock on at <house>` answers it. ⚠ Pantera's Box Studios operates the
-  set and the green room on B Street (alpha-places), but its show-moderator
-  seat fulfils nothing, so its holders still clock on from wherever they are.
+  and `clock on at <house>` answers it. (The staged testbed newsroom —
+  test-fixtures, standing W4 — is the drive's premises-less waged seat.)
 
 ## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
 
@@ -864,21 +863,39 @@ reads one; `job apply <#|title> [--for <job>]…` checks every ticked job
 `job application` and `job withdraw` are the applicant's side. One
 application per ad at a time.
 
-**The `hires` collection** (`lib/employment/Hire.ts`; schema
-`src/schema/hires.yaml`) holds **one row per ticked job**, every row of
-one filing sharing its number `n`. The row is exactly what that job's
-authority may read — another employer's job is structurally absent — and a
-whole-row save means two employers deciding one filing never write the
-same row. A direct appointment to a reviewed or guild-hired seat writes a
-row too (`ad: null`, born `appointed`), so every seat a person's decision
-filled has a durable record an absent holder still appears in.
-`endEmploymentImpl` stamps `endedAt` on it.
+**Hires are kept under their organization** (paths D7, W2): one `hire`
+document per filing per organization at **`<org>/hires/<n>`**, numbered
+**per organization** by the kept transport's one sequencer
+([document-store.md § The kept transport](./document-store.md)) — an ad
+whose jobs are at two houses files two hires, each numbered by its own
+house, and `job apply` says each: *Your application 4 to the Moderators'
+Guild is filed. The guild master will read it.* A hire holds the shared
+answers once and one **seat** per ticked job (`position`, the authority at
+filing and its key, `state`, the decision's fields, its own supplements,
+`toldApplicant`). The employment logic is its only keeper. **Only two people
+read one:** the applicant and the organization's appointing authority — the
+keeper files its readers with it (private, the applicant allowed), the
+organization reads it by its seat, never its people, and `title readers`
+refuses its path (`readers-kept-record`). ⭐ **The organization's turn**
+(a `SerialQueue` keyed by its path) serializes filing and deciding: the
+one-waiting-per-ad check and the write share it, so two applications to one
+ad at one moment cannot both pass (#195). A direct appointment to a
+reviewed or guild-hired seat files a hire too (no `ad`, born `appointed`),
+so every seat a person's decision filled has a durable record an absent
+holder still appears in. `endEmploymentImpl` stamps `endedAt` on its seat.
+The `hires` collection and `lib/employment/Hire.ts` are retired.
 
 **Deciding** — `house applications [at <organization>]`, `house
-application <#>`, `house decline <#> [--for <job>] [--note …]` and `house
-appoint`. The gate is always live (`holdsAuthority` on the loaded
-organization); `authorityKey` on the row is only how the bare list finds
-candidates. `appoint` now asks `requires` too (`requirementRefusal`, shared
+application <#> [at <organization>]`, `house decline <#> [at
+<organization>] [--for <job>] [--note …]` and `house appoint`. The number
+is the organization's: `at` names the house (a path, a trailing part of one
+— `GrammarApi.pathAmong`, the floor's `--in` rule — or its name) when two
+the reader appoints for keep one of that number
+(`hiring-application-ambiguous`; a word naming none, `hiring-no-such-house`).
+`job withdraw <#>` refuses the same way when two of your own share a number
+(`hiring-application-yours-ambiguous`). The gate is always live
+(`holdsAuthority` on the loaded organization); a seat's `authorityKey` (the
+hire's `awaiting` card) is only how the bare list finds candidates. `appoint` now asks `requires` too (`requirementRefusal`, shared
 with `considerApplicant`) and returns a verdict. Notices: an authority
 online is told as an application lands; an applicant online is told of a
 decision; whoever was not is told once at sign-in
@@ -896,7 +913,7 @@ seat says `membership: true` — it is not a shift. Every other seat keeps the
 absence rule.
 
 **The roster** — `house roster at <organization>` (a path or a name). For
-a membership seat it lists the members from the appointed `hires` rows
+a membership seat it lists the members from the appointed hire seats
 still open (an absent member is still one), each with *since* and the
 *wants* of every choose-any-of answer, unioned with live holders who have no
 row. Read by the organization's authority, a seat holder, or the authority
@@ -906,7 +923,7 @@ guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
 
 ⭐ **The durable seat roll — `EmploymentApi.rollOf(organization, seat)`**
 (bodies W10, D127): the people of the roster's members as identity paths
-— the appointed, un-ended `hires` rows at the seat, unioned with live
+— the appointed, un-ended hire seats at the seat, unioned with live
 holders who have no row. The roster, the front page's *members* and a
 body's roll (`VoteApi.rollOf`, [votes.md](./votes.md)) all stand on it,
 so they agree; gated to the vote substrate.
@@ -917,15 +934,16 @@ members' room on B Street by title (alpha-places D23); headed by a
 `body-seat`, its body's elected Guild Master with the Clerk of the Courts'
 office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
-(headcount 5, `hiring: members`); Pantera's Box Studios
-(`/world/saxonberg/studio/idea/panteras-box-studios`, headed by its owner's account,
-operating the set and the green room on B Street, `banksAt: goodkin`) and its
-show moderator (headcount 3,
-`hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving one is a `hires` reset at deploy (the
-guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
-bodies R4; alpha-places moved the studio from the commons, and its account
-starts empty).
+(headcount 5, `hiring: members`); the Saxonberg Post's moderator (headcount
+2); the Sergeant at Arms' floor deputy (headcount 3, Offices Act S.10 —
+`/compact/legislature/organization/sergeant-at-arms`). All unpaid. ⭐ The
+standing build (W4, D42) **deleted Pantera's Box Studios' show-moderator
+seat** — the stream is moderated by ordinary constables (moderation-slate
+§ 25a″ item 2) — so the alpha has no waged guild seat; the drives prove one
+on the staged Criers' Guild and its testbed newsroom (`crier`, 1z a
+game-hour, test-fixtures). ⚠ The guild's path keys its hires and its
+members' group — moving it is a content reset at deploy (its move from
+`/stuff/idea/Organization/the-moderators-guild` was one, bodies R4).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
@@ -1164,8 +1182,10 @@ retired.
   (the move, the station, off shift, cover both ways), plus one content
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
   name is historical; it asserts `offShift: out` and no parking room).
-- **`restocks`** (libations) — the keeper reads the par sheet and buys
-  the shortfall; **`consigns`** — a producer's floor hand carries stock
+- **`restocks`** (libations) — the keeper reads the par sheet and posts
+  the shortfall as carriage orders; the reward is the goods at the
+  supplier's posted prices plus the carriage (the duty's `reward`, 3z;
+  [logistics.md](./logistics.md)); **`consigns`** — a producer's floor hand carries stock
   to a distributor's counter and consigns it as the business. A floor that
   also holds the house's own INPUTS names what it makes in `carries:`
   (template paths; absent, every chattel good) — the Sugar House buys raw
@@ -1555,7 +1575,9 @@ why a role fielded by a body that does not trade (a watch) states its
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
   0% loan from the treasury of what the house's OWN row names
   (`openingAdvance`, whole zorkmids; none = it opens on nothing). Only
-  Dave's Bar names one for the alpha (money-sweep W10) — see
+  Dave's Bar names one for the alpha (money-sweep W10) — 170z since the
+  zorkmid rebalance (standing W11): carriage and a day's wages, not the
+  goods, which the runner fronts — see
   [credit.md](./credit.md).
 - **`Business.getAccountPath()` and `Organization.getOrganizationPath()`
   read the IDENTITY path** (a content row's template path; a minted
@@ -1760,3 +1782,13 @@ of the narrative); `Behaved.calledToAt` + the optional brain static
 `callsAt` let the roster tick bring a `frequents` regular in on the hour.
 D6: `PersistentBusiness` → `Company`, whose cap table is a filed
 `cap-table` paper instead of a record.
+
+## History — the standing build (2026-12, MR !890)
+
+`86db7d5e61..5aa4de33a3` (build/standing): the studio's waged
+show-moderator seat was deleted and the Sergeant at Arms' floor deputies
+added (W4); the waged, members-only seat the hiring drives need moved to the
+Criers' Guild in test-fixtures; the zorkmid rebalance (W11) set Dave's
+opening advance to 170z; a restock's reward became the goods at the
+supplier's posted prices plus the carriage (`ParLine.rewardPerUnit`
+retired).

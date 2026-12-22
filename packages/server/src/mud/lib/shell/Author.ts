@@ -109,6 +109,13 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/author/typecheck.yaml',
         'platform/cmd/author/destruct.yaml',
         'platform/cmd/author/eval.yaml',
+        // ⭐ `script <body>` and `do <name>` — running code you wrote, typed
+        // or saved under your home's `scripts/` (paths review, 2026-12-18:
+        // moved off `Avatar`; every Avatar composes this mixin, so the same
+        // bodies have them). `do` was `make` under crafting; it never made
+        // anything.
+        'platform/cmd/shell/script.yaml',
+        'platform/cmd/shell/do.yaml',
         // ⭐ `force <who> <command>` (call-security pass): drive a body you
         // KEEP (title over its row), or ask a player — the compulsion gate
         // decides, as it does for any code that drives a body.
@@ -151,7 +158,7 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // install --dry-run / sync / diff / resolve / pin`. Afforded on the
         // operator command surface like the rest of this suite, but
         // *authorized* on title: `pack.yaml` carries
-        // `requiresPackInstaller` (holding /compact/executive — the PM and
+        // `requiresPackInstaller` (holding /compact/executive/organization/prime-minister — the PM and
         // her staff, never wizardness), so an author who is not on the
         // executive sees the verb but can't run it.
         'platform/cmd/author/pack.yaml',
@@ -189,6 +196,13 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // source-write predicate per touched file in `GitLogic` (a `.ts`:
         // the wizard axis and title; content: title).
         'platform/cmd/system/git.yaml',
+        // Live ops — `update` (what runs, what went live, what waits) and
+        // `reboot` (the scheduled stop; `reboot in|at|cancel` is the Prime
+        // Minister's, refused in its own words). They sit with `git` and
+        // `config` because what runs on the box is part of the authoring
+        // surface (owner, 2026-12-18).
+        'platform/cmd/system/update.yaml',
+        'platform/cmd/system/reboot.yaml',
         // Test-world staging — `testharness clock|weather`. Afforded on the
         // operator surface beside `git`; the view is `testOnly`, so outside
         // a test world the loader withholds it and this key resolves to
@@ -204,6 +218,11 @@ export function AuthorMixin<TBase extends MixinConstructor>(Base: TBase) {
         // CMS routes (title; a `.ts` also asks for the wizard axis).
         'platform/cmd/author/cms.yaml',
         'platform/cmd/author/studio.yaml',
+        // ⭐ Images (go-live #5): reading a label, a set, the pens and the
+        // spend line is anyone's; `commission` and `approve` are the Prime
+        // Minister's seat's, asked by IllustrationLogic at the act — never
+        // by the verb's affordance.
+        'platform/cmd/author/illustrate.yaml',
       ],
       peers: [],
       environment: [],

@@ -56,8 +56,9 @@ export class CorpoApi {
   static readonly needs: readonly ApiNeed[] = [TemplatePaths.corpoCatalogue];
 
   /**
-   * Resolve a brand `key` to its owning corpo. An independent brand
-   * (`owner === ''`) and an unknown key both resolve to `null` — the
+   * Resolve a brand reference — a mark's path, or its word while that names
+   * one mark — to its owning corpo. An independent brand (`owner === ''`)
+   * and an unknown reference both resolve to `null` — the
    * legible absence of a corpo mark.
    */
   public static corpoOfBrand(brandKey: string): CorpoDescriptor | null {
@@ -79,7 +80,11 @@ export class CorpoApi {
   }
 
 
-  /** The authored descriptor for brand `key`, or `null`. */
+  /**
+   * The authored descriptor for the mark a reference names — its path
+   * (`/corpo/veshko/brands/volk`), or its word (`volk`) while that names one
+   * mark (paths W5) — or `null`.
+   */
   public static getBrand(brandKey: string): BrandDescriptor | null {
     return logic().getBrand(brandKey);
   }

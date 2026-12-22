@@ -218,7 +218,7 @@ subcommands:
     options:
       group:
         type: string
-        description: "Transfer to a managed GROUP by name (a governance act — no consent leg; the governor's act is the acceptance)"
+        description: "Transfer to a GROUP by its path or the shortest part of it naming one of yours (a governance act — no consent leg; the governor's act is the acceptance)"
   readers:
     controller: /platform/idea/cmd/civics/TitleReadersController
     description: "Who may read a path, and setting it on ground you hold"
@@ -251,10 +251,10 @@ subcommands:
     options:
       allow:
         type: string
-        description: "Let a person or a group read this private path"
+        description: "Let a person, or a group by its path or the shortest part naming one of yours, read this private path"
       deny:
         type: string
-        description: "Take a person or a group back off this path's readers"
+        description: "Take a person or a group (by path or suffix) back off this path's readers"
       inherit:
         type: boolean
         description: "Clear this folder's own setting, so it follows its parent again"
@@ -265,6 +265,8 @@ subcommands:
         note: Close them to the business's own people (its proprietor only)
       - cmd: title readers /world/terminus/general-store/business/papers --allow Wren
         note: Let one outsider read them
+      - cmd: title readers ~/stargazers --allow stargazers
+        note: Let your group ~/groups/stargazers read it
       - cmd: title readers /world/terminus/general-store/business/papers --inherit
         note: Clear that folder's own setting
   subdivide:

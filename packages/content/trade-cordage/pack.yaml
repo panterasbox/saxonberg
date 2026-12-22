@@ -16,4 +16,4 @@ description: >-
   bought by the skein. A second ropewalk is rows — a jack and a long room.
 requires:
   title:
-    - { extent: /trade/cordage, holder: { organization: /compact/trade } }
+    - { extent: /trade/cordage, holder: { organization: /compact/executive/organization/trade } }

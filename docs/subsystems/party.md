@@ -46,7 +46,7 @@ A party is **not** a managed `Group`. The grouping subsystem
 `groups` collection. The party follows that grain: it stores its **own**
 roster on the `Party` Idea and registers a **fourth provider**
 (`party:<path>`), so a `party:<path>` `GroupRef` resolves through `GroupApi`
-exactly like `managed:<id>` — but the members come from the party, not a
+exactly like a group's path — but the members come from the party, not a
 minted managed group. There is exactly one membership store, and no
 group↔party two-store sync.
 

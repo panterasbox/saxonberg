@@ -74,7 +74,7 @@ export default class TeleportAuthority extends SeatIssuerMixin(Business) {
     if (grant === null || grant.seat !== positionKey) {
       throw new ContentError(orgPath, "issuedBy", `the Authority holds no agency for its '${positionKey}' seat`);
     }
-    if (!MixinApi.isEmployed(holder) || !organization.seatsOf(holder).some((p) => p.key === positionKey)) {
+    if (!MixinApi.isEmployed(holder) || !(await organization.seatsOf(holder)).some((p) => p.key === positionKey)) {
       throw new Error(`${orgPath}: the holder does not hold its '${positionKey}' seat`);
     }
     const found = await StuffApi.singleton<Stuff>(grant.from);

@@ -34,7 +34,10 @@ import { LightSourceMixin } from '../../perception/LightSource';
 import { Template } from '../../stuff/Template';
 import Good from '../../stuff/Good';
 import { Character } from '../../character/Character';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import { MixinApi } from '../../../api/mixin';
+import Fauna from '../../species/Fauna';
+import Person from '../../../platform/idea/species/Person';
 import Locale from '../../../platform/place/Locale';
 import { ArcaneMixin } from '../Arcane';
 import { ChargedMixin } from '../Charged';
@@ -50,6 +53,13 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+
+// Since paths W1 an item names its descriptor bank by path and setting it
+// LOADS the bank from the store. These kernel tests have no store and only
+// need the cited class, so the load is stubbed — never left to reject unhandled.
+beforeEach(() => {
+  vi.spyOn(MagicApi.descriptorBanks(), 'ensure').mockResolvedValue(null as never);
+});
 /** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
@@ -109,10 +119,9 @@ async function installCatalogue(): Promise<void> {
 
 function makeActor(sentient = true): TestCharacter {
   const n = seq++;
-  const species = makeStuff(() => new Species());
-  species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
+  const species = makeStuff(() => (sentient ? new Person() : new Fauna()));
+  if (MixinApi.hasPersonhood(species)) species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  species.setSentient(sentient);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/ctx-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);

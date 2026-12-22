@@ -62,7 +62,7 @@ import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import type HerdRegistry from '../idea/HerdRegistry';
 import { DEFAULT_FEMALE_FRACTION } from '../idea/HerdRegistry';
 import type { HeadOverlay, RefileAnswer } from '../idea/HerdRegistry';
-import type Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import type Species from '@saxonberg/server/mud/lib/species/Species';
 import type { SlaughterRefusal } from '@saxonberg/server/mud/lib/species/Organism';
 import { AccessApi } from '@saxonberg/server/mud/api/access';
 
@@ -409,7 +409,8 @@ export default class Livestock extends LivestockBase {
 
   /** A male of her kind standing by: in rut, if his species schedules one. */
   private ready(male: Stuff): boolean {
-    const ruts = this.getSpecies()?.getPhenology().some((e) => e.condition === RUT) ?? false;
+    const species = this.getSpecies();
+    const ruts = MixinApi.hasPhenology(species) && species.getPhenology().some((e) => e.condition === RUT);
     if (!ruts) return true;
     return MixinApi.isVitals(male) && male.getConditions().some((c) => c.kind === 'affliction' && c.templatePath === RUT);
   }
@@ -462,7 +463,8 @@ export default class Livestock extends LivestockBase {
    * is the stand-in for calving, as the shipped rest already was.
    */
   public freshenAtDraft(): void {
-    const schedule = this.getSpecies()?.getPhenology() ?? [];
+    const species = this.getSpecies();
+    const schedule = MixinApi.hasPhenology(species) ? species.getPhenology() : [];
     if (!schedule.some((e) => e.condition === LACTATING && e.trigger.event)) return;
     if (this.getSex() === 'male' || !this.isMature() || this.carries(LACTATING)) return;
     const milk = this.taps().filter((t) => t.activeIn === LACTATING);
@@ -537,7 +539,7 @@ export default class Livestock extends LivestockBase {
    */
   public async serveBy(by: Stuff): Promise<ServeAnswer> {
     const species = this.getSpecies();
-    const spec = species?.getBreeding() ?? null;
+    const spec = MixinApi.hasPhenology(species) ? species.getBreeding() : null;
     if (!species || !spec) return { ok: false, reason: 'no-breeding' };
     if (!this.isMature()) return { ok: false, reason: 'not-mature', stage: this.getLifeStage() ?? 'youngster' };
     // ⭐⭐ Her season is a condition on HER (organism-biology D9): the

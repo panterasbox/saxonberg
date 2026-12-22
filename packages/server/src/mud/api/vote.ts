@@ -10,7 +10,7 @@
  *   (`poll vote`), its tallies are live, and whoever asked it ends it
  *   (`poll end`);
  * - an **advisory jury** — the court's clerk asks it when a case is
- *   contested ({@link VoteApi.askFor}, `about` the case) and ends it at the
+ *   contested ({@link VoteApi.askFor}, kept at the case's `jury`) and ends it at the
  *   verdict or the lapse ({@link VoteApi.endFor}); its tallies are hidden
  *   until it closes, everywhere — no read here returns them while it is open.
  * - **the legislature's votes** (floor W1) — a bill version's, public and
@@ -19,9 +19,13 @@
  *   cast and read only by `FloorLogic`. The poll surfaces never see one.
  *
  * ⭐ **Who may ask is decided in the logic** (D10), never by a validator on
- * the view: today the host — the body whose stream runs a program whose
- * pen it holds (`StreamApi.programGate`). A seat that names its show is a
- * later build (G2), and one more leg there.
+ * the view: the parent's keeper (paths D8) — the court for its jury, the
+ * floor for its votes, and for a show's poll whoever holds the show's
+ * subject (`/compact/executive/show`, the Office of the Prime Minister's).
+ *
+ * ⭐⭐ **A vote is kept under what asked it** (paths D8) — a `vote` document
+ * at its parent's path, numbered per parent; its ballots are keyed by that
+ * path in `ballots`, and no path leads to one.
  *
  * ⭐ **Each secrecy mode is stored honestly** (privacy-holes D9): a vote is
  * `public`, `secret-changeable` (every vote the game asks today) or
@@ -31,7 +35,7 @@
  * no static, return value or log line names a voter. Closed by an act, a
  * vote's totals are written and its ballots kept in the mode's closed form.
  *
- * Statics take numbers and words: the asker or voter is the execution
+ * Statics take numbers, paths and words: the asker or voter is the execution
  * context's actor (`lint:object-verbs`). The call-shape types keep the
  * player's word (`PollRow`, `PollTotals`, …): they are what the `poll` verb
  * and the overlay read.
@@ -58,11 +62,16 @@ import type { StreamPoll } from '@saxonberg/types';
  * the tallies are hidden — an advisory jury that is still open.
  */
 export interface PollRow {
+  /** Its number under its parent — the parent's own (paths D8). */
   poll: number;
+  /** Whose it is, in words — `the show`, `case 1 at the court` (paths W7). */
+  owner: string;
+  /** The words `--in` names its parent by — `show`, `cases/1`. */
+  in: string;
   question: string;
-  /** An advisory jury — derived: the vote is about a court case. */
+  /** An advisory jury — derived: the vote is kept at a court case's `jury`. */
   jury: boolean;
-  /** The case a jury advises (from the vote's `about`); null on an ordinary poll. */
+  /** The case a jury advises; null on an ordinary poll. */
   case: number | null;
   /** Taking votes, or ended. */
   state: 'open' | 'closed';
@@ -77,6 +86,8 @@ export interface PollRow {
 /** A poll's totals once it has ended. */
 export interface PollTotals {
   poll: number;
+  /** Whose it is, in words (`the show`). */
+  owner: string;
   answers: string[];
   /** One count per answer, in the answers' order. */
   counts: number[];
@@ -84,13 +95,27 @@ export interface PollTotals {
   words: string;
 }
 
-/** A poll asked or voted in — its number. */
+/** A poll voted in — its number under its parent, whose it is, and the answer taken (`mill`). */
 export interface PollDone {
   poll: number;
+  owner: string;
+  answer: string;
 }
 
-/** `ask`'s answer: the poll opened (its number and its numbered answers in words), or the refusal. */
-export type PollAsked = (PollDone & { question: string; choices: string }) | Refusal;
+/** `ask`'s answer: the poll opened (its number, whose, and its numbered answers in words), or the refusal. */
+export type PollAsked = { poll: number; owner: string; question: string; choices: string } | Refusal;
+
+/**
+ * ⭐ Where a vote is kept (paths D8): UNDER WHAT ASKED IT — `under` the
+ * parent's path, `as` its place there: a named leaf (`{ leaf: 'jury' }` —
+ * a case's jury, an election's `vote`) or a folder numbered per parent
+ * (`{ folder: 'polls' }` takes the next; `{ folder: 'votes', n: 2 }` a
+ * bill's second version). Every asker passes one; nothing else decides it.
+ */
+export interface VoteWhere {
+  under: string;
+  as: { leaf: string; folder?: never; n?: never } | { folder: string; n?: number; leaf?: never };
+}
 
 /**
  * ⭐ A vote its owner asks and runs (floor D6, D30; the court's jury through
@@ -100,8 +125,8 @@ export type PollAsked = (PollDone & { question: string; choices: string }) | Ref
 export interface OwnedVoteSpec {
   question: string;
   answers: readonly string[];
-  /** The key of what it belongs to — `court:case:7`, `floor:bill:12:1`. */
-  about: string;
+  /** Where it is kept — under what asked it (paths D8, G4). */
+  where: VoteWhere;
   secrecy: VoteSecrecy;
   /** `standing`: a ballot weighs its holder's standing, ramped (D10). */
   counting?: VoteCounting;
@@ -137,7 +162,8 @@ export interface VotePosition {
  * ballot's weight.
  */
 export interface RankedResult {
-  vote: number;
+  /** The vote's path. */
+  vote: string;
   answers: string[];
   rounds: RankedRound[];
   rankings: number[][];
@@ -188,14 +214,16 @@ export class VoteApi {
    * One poll by the number typed, open or closed (G6): its totals once it
    * is closed. Refused when there is no such poll.
    */
-  public static one(which: string): Promise<PollRow | Refusal> {
-    return logic().one(which);
+  public static one(which: string, under?: string): Promise<PollRow | Refusal> {
+    return logic().one(which, under);
   }
 
   /**
-   * ⭐ Ask an ordinary poll: the question, and its answers as typed (one
-   * word each, or a quoted phrase). Refused unless the acting body is the
-   * host of a show (D10, G2), and unless there are 2–6 answers.
+   * ⭐ Ask an ordinary poll under the show's subject
+   * (`/compact/executive/show/polls/<n>`, numbered there): the question, and
+   * its answers as typed (one word each, or a quoted phrase). Refused unless
+   * the acting body holds the subject's pen — the Office of the Prime
+   * Minister's, so the PM (paths D8) — and unless there are 2–6 answers.
    */
   public static ask(question: string, answers: string): Promise<PollAsked> {
     return logic().ask(question, answers);
@@ -207,8 +235,8 @@ export class VoteApi {
    * poll closes. Refused for a guest (no account), a closed poll, a poll or
    * an answer that does not exist.
    */
-  public static vote(which: string, answer: string): Promise<PollDone | Refusal> {
-    return logic().vote(which, answer);
+  public static vote(which: string, answer: string, under?: string): Promise<PollDone | Refusal> {
+    return logic().vote(which, answer, under);
   }
 
   /**
@@ -217,39 +245,39 @@ export class VoteApi {
    * Only who asked it ends it; a vote that is about something is its
    * owner's (a jury's is the court's).
    */
-  public static end(which: string): Promise<PollTotals | Refusal> {
-    return logic().end(which);
+  public static end(which: string, under?: string): Promise<PollTotals | Refusal> {
+    return logic().end(which, under);
   }
 
   /**
-   * ⭐ The clerk asks a vote about `about` — the key of what it belongs to
-   * (`court:case:7`, an advisory jury): secret, its tallies hidden until it
-   * closes, ended only by its owner. Its number.
+   * ⭐ The clerk asks a vote kept `where` — under the case it advises
+   * (`<case>/jury`, an advisory jury): secret, its tallies hidden until it
+   * closes, ended only by its keeper. Its path.
    */
   @CallSecurity(FromCourt)
-  public static askFor(question: string, answers: readonly string[], about: string): Promise<number> {
-    return logic().askOwned({ question, answers, about, secrecy: 'secret-changeable' });
+  public static askFor(question: string, answers: readonly string[], where: VoteWhere): Promise<string> {
+    return logic().askOwned({ question, answers, where, secrecy: 'secret-changeable' });
   }
 
   /** The clerk ends a vote it asked (a jury's, at the verdict or the lapse): its totals, recorded. */
   @CallSecurity(FromCourt)
-  public static endFor(vote: number): Promise<PollTotals> {
+  public static endFor(vote: string): Promise<PollTotals> {
     return logic().endFor(vote);
   }
 
   /** A vote's recorded totals — null while it is open (a jury's tallies are hidden until it closes). */
   @CallSecurity(FromCourt)
-  public static totalsOf(vote: number): Promise<PollTotals | null> {
+  public static totalsOf(vote: string): Promise<PollTotals | null> {
     return logic().totalsOf(vote);
   }
 
   /**
    * ⭐ Open a vote its owner runs (floor S7): a bill version's
-   * standing-counted public vote, an election's ranked one. Its number.
+   * standing-counted public vote, an election's ranked one. Its path.
    * `askFor` is this, for the court.
    */
   @CallSecurity(FromFloor)
-  public static askOwned(spec: OwnedVoteSpec): Promise<number> {
+  public static askOwned(spec: OwnedVoteSpec): Promise<string> {
     return logic().askOwned(spec);
   }
 
@@ -260,25 +288,25 @@ export class VoteApi {
    * Compact vote, and on a vote that is not open.
    */
   @CallSecurity(FromFloor)
-  public static cast(n: number, answer: number | readonly number[]): Promise<Refusal | null> {
+  public static cast(n: string, answer: number | readonly number[]): Promise<Refusal | null> {
     return logic().cast(n, answer);
   }
 
   /** The acting body stops holding its position on a continuous vote — the row stays, answerless (G8). False: it held none. */
   @CallSecurity(FromFloor)
-  public static drop(n: number): Promise<boolean> {
+  public static drop(n: string): Promise<boolean> {
     return logic().drop(n);
   }
 
   /** End an owned vote (a version leaving the floor; a bill enacted or lapsed). */
   @CallSecurity(FromFloor)
-  public static closeOwned(n: number): Promise<void> {
+  public static closeOwned(n: string): Promise<void> {
     return logic().closeOwned(n);
   }
 
   /** One house's count of a standing-counted vote, against `roll`, by `rule`, at game second `atS` (now by default). */
   @CallSecurity(FromFloor)
-  public static houseCount(n: number, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
+  public static houseCount(n: string, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
     return logic().houseCount(n, roll, rule, atS);
   }
 
@@ -295,7 +323,7 @@ export class VoteApi {
 
   /** Who holds which answer on a **public** vote. */
   @CallSecurity(FromFloor)
-  public static positionsOf(n: number): Promise<VotePosition[]> {
+  public static positionsOf(n: string): Promise<VotePosition[]> {
     return logic().positionsOf(n);
   }
 
@@ -305,13 +333,13 @@ export class VoteApi {
    * when they hold none, may not vote in it, or it is closed.
    */
   @CallSecurity(FromFloor)
-  public static ownRanking(n: number): Promise<number[] | null> {
+  public static ownRanking(n: string): Promise<number[] | null> {
     return logic().ownRanking(n);
   }
 
   /** A closed ranked vote's rounds and rankings — no names, no weights (G5); null while open. */
   @CallSecurity(FromFloor)
-  public static rankedResult(n: number): Promise<RankedResult | null> {
+  public static rankedResult(n: string): Promise<RankedResult | null> {
     return logic().rankedResult(n);
   }
 
@@ -323,17 +351,18 @@ export class VoteApi {
 
   /** Did the account ever hold a ballot on any of these votes — a dropped one included (G8)? */
   @CallSecurity(FromFloor)
-  public static everCast(ns: readonly number[], accountKey: string): Promise<boolean> {
+  public static everCast(ns: readonly string[], accountKey: string): Promise<boolean> {
     return logic().everCast(ns, accountKey);
   }
 
   /**
    * ⭐ Open an ordinary poll in a named secrecy mode, asked as the acting
    * body (who may then `poll end` it): the test world's staging of the
-   * modes no command offers yet (privacy-holes N13). Its number.
+   * modes no command offers yet (privacy-holes N13), under the show's
+   * subject. Its path.
    */
   @TestOnly('No command opens a vote by mode yet; a poll is asked with `poll ask`, and is secret and changeable.')
-  public static askForTest(question: string, answers: readonly string[], secrecy: VoteSecrecy): Promise<number> {
+  public static askForTest(question: string, answers: readonly string[], secrecy: VoteSecrecy): Promise<string> {
     return logic().askForTest(question, answers, secrecy);
   }
 
@@ -343,7 +372,7 @@ export class VoteApi {
    * (privacy-holes N13).
    */
   @TestOnly('Nothing in the game reads a ballot row; `poll <#>` reads a vote and its totals.')
-  public static storedBallotsForTest(vote: number): Promise<Record<string, unknown>[]> {
+  public static storedBallotsForTest(vote: string): Promise<Record<string, unknown>[]> {
     return logic().storedBallotsForTest(vote);
   }
 }

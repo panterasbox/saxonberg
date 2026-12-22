@@ -14,4 +14,4 @@ requires:
   # A placeless trade (economic bootstrap D6/D7): the mechanism is held
   # by the Ministry of Trade; a cooperage is a locality's content.
   title:
-    - { extent: /trade/coopering, holder: { organization: /compact/trade } }
+    - { extent: /trade/coopering, holder: { organization: /compact/executive/organization/trade } }

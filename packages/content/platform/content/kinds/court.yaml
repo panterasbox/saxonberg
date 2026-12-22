@@ -1,0 +1,19 @@
+# A court — a body that decides cases, declared at its own path (paths S10;
+# courts-slate Part 5: one `court` verb for every court). The Compact's is
+# the document at /compact/court; its cases are kept beneath it at
+# <court>/cases/<n>, numbered per court by the one sequencer.
+#
+# `name` — how the court is called in a sentence (`the Compact's court`):
+# `court case 1` reads *Case 1 at the Compact's court*. Who decides, and what
+# a case may be about, are the court logic's today (the jury pool; a
+# moderation hold) — a second court declares its own here when it comes.
+#
+# Packs ship theirs from `content/courts/<leaf>.yaml`, each naming its
+# `path:`.
+title: Court
+traits:
+  titled: { field: name }
+  keyworded: { leaf: true }
+  shipped: { dir: courts, at: path }
+fields:
+  name: { type: string, required: true }

@@ -16,7 +16,7 @@ help: |
   <headline>` is shorthand for `press post <headline>`.)
 
   `--as` names the publisher organization the release goes out
-  under, by path (e.g. `/compact/press`). It is required and never
+  under, by path (e.g. `/compact/executive/organization/press`). It is required and never
   guessed: which masthead something appears under is your statement,
   not the game's. You must hold one of that organization's
   publishing positions — being the person who *appoints* to them is
@@ -60,7 +60,7 @@ options:
   as:
     type: string
     field: as
-    description: "Publisher organization path to publish as (e.g. /compact/press)"
+    description: "Publisher organization path to publish as (e.g. /compact/executive/organization/press)"
   # ⚠ The body is a verb-scoped OPTION, not the `payload:` side-channel it
   # used to be. The side-channel is the GUI editor's seam — and there is
   # no press editor, so nothing could write a body at all and every

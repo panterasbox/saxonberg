@@ -47,14 +47,14 @@ class TestAuthor extends Idea {
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
 
-const PUBLISHER = '/compact/press';
-const FEED = '/compact/press/feed';
+const PUBLISHER = '/compact/executive/organization/press';
+const FEED = '/compact/executive/organization/press/feed';
 // ⚠ A release's realm now DERIVES from its publisher, so a realm filter
 // is a question about which masthead something went out under. The
 // archive fixtures therefore need two publishers rather than a per-row
 // realm field — which is the point: nobody can claim to speak in-fiction
 // on an operator's feed.
-const WORLD_PUBLISHER = '/compact/executive';
+const WORLD_PUBLISHER = '/compact/executive/organization/prime-minister';
 const WORLD_FEED = '/compact/executive/feed';
 
 /** Plain equality matching — the archive filters in JS over the tree now. */

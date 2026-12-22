@@ -1,0 +1,35 @@
+# The tiefling plate (images plan W1): the Deco portrait set of 2026-12-12,
+# drawn in a design session for the Prime Minister's office before the
+# engine could commission — its recipe reconstructed from the generator
+# that made it (the media bucket's recipes/2026-12-13/generator-scripts.tgz)
+# over the species row it read.
+# ⚠ The date is the day; the hour is not recorded (noon UTC stands for it).
+title: tiefling
+key: species/infernalis.png
+depicts: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis
+draft: 1
+status: ready
+pen: portrait
+grade: school of
+author: Art Deco
+model: gpt-image-2.6-sunburst
+size: 1024x1536
+quality: high
+commissioner:
+  name: Bobalu Smallberries
+  office: Prime Minister
+recipe:
+  subjectFacts:
+    kind: an adult tiefling
+    description: A lean figure of unsettling beauty, skin warm-hued and faintly
+      flushed, with a pair of curving horns and slow-burning ember eyes that carry
+      an old, banked infernal heat.
+    size: About 1.78 m tall.
+  marks:
+  - 'clothing: a black turtleneck; deep indigo jeans; white canvas high-top sneakers'
+  - 'backdrop: a theater district facade at night, a marquee ablaze with bulbs (no
+    legible lettering), wet pavement. ELECTRIC: neon and bulb light glow against
+    a midnight-blue sky'
+at: 1797076800000
+hangings:
+- at: 1797076800000

@@ -1,6 +1,6 @@
-# BlueprintCatalogue singleton — the runtime blueprint index. Warmed at
-# onCreate from the `blueprints` collection (populated by
-# `BlueprintSeeder.run` earlier in boot). No data of its own — the cache is
-# rebuilt on demand from the collection (the RecipeCatalogue precedent).
+# BlueprintCatalogue singleton — the runtime blueprint index. Derived in
+# memory at its first use (onCreate) from the classes the template rows
+# name, with the curated `blueprint` documents laid over it. No data of its
+# own, and nothing stored but those documents.
 class: /platform/idea/catalogue/BlueprintCatalogue
 data: {}

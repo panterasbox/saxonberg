@@ -30,7 +30,7 @@ import {
 import { CommandDefinition } from "@saxonberg/server/mud/lib/command/CommandDefinition";
 import { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { Character } from "@saxonberg/server/mud/lib/character/Character";
-import Species from "@saxonberg/server/mud/platform/idea/species/Species";
+import Species from "@saxonberg/server/mud/lib/species/Species";
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -45,6 +45,7 @@ import {
 } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { TestHarnessApi } from "@saxonberg/server/mud/api/test-harness";
+import Person from '@saxonberg/server/mud/platform/idea/species/Person';
 /** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 /** Where the commons' spell rows live, and the class every one names (the catalogue warms BY CLASS). */
@@ -98,7 +99,7 @@ async function installCatalogue(): Promise<void> {
 
 function makeCaster(room: Room): TestCaster {
   const n = seq++;
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/cc-${n}`);

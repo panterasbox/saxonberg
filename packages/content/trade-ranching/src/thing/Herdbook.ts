@@ -56,7 +56,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { RoomHeatExchange, RoomHeatExchanging } from '@saxonberg/server/mud/lib/thermal/RoomHeatExchange';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
 import HerdRegistry, {

@@ -12,7 +12,9 @@ import Discipline from "../idea/Discipline";
 import { StuffApi } from "../../api/stuff";
 import { ShadowApi } from "../../api/shadow";
 import { Template } from "../../lib/stuff/Template";
-import { makeStuff } from "../../lib/security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
+import { Exercise } from "../../lib/advancement/Exercise";
+import { TemplatePaths } from "../../lib/paths";
 import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
@@ -95,7 +97,7 @@ describe("DisciplineCatalogue", () => {
     expect(makeStuff(() => new Discipline()).getChannel()).toBe("skill");
   });
 
-  it("⭐ every shipped Discipline row, in every pack, warms — 99 (idea-rows: before and after --fix)", async () => {
+  it("⭐ every shipped Discipline row, in every pack, warms — 100 (idea-rows: before and after --fix; species added natural-history)", async () => {
     // The whole roster, read the way the catalogue reads it (raw rows, kinds
     // skipped): an empty list the gate cut, or a value moved to a kind, must
     // never drop a discipline from `competence` (the !782 lesson).
@@ -120,9 +122,44 @@ describe("DisciplineCatalogue", () => {
     const cat = makeStuff(() => new DisciplineCatalogue());
     await cat.onCreate();
     const concrete = rows.filter((r) => !r.abstract);
-    expect(concrete.length).toBe(99);
+    expect(concrete.length).toBe(100);
     expect(cat.allDisciplines().length).toBe(concrete.length);
     for (const r of concrete) expect(cat.getDiscipline(String(r.data.key)), r.path).toBeDefined();
+  });
+
+  it("⭐ #207: `fit felling-axe` — a trade pack's Discipline is in the booted dictionary, so the recipe's exercise resolves", async () => {
+    // The throw site of #207's *went-wrong*: `fit` records the recipe's
+    // exercise through `Exercise.from`, which refuses a Discipline the
+    // RESIDENT dictionary does not hold. The dictionary is warmed the way a
+    // booted world warms it — every shipped row, raw, by class — and the
+    // felling axe's recipe (trade-forestry) names carpentry (trade-carpentry),
+    // whose row states no `channel` (it is a skill, the class default).
+    const here = dirname(fileURLToPath(import.meta.url));
+    const content = join(here, "../../../../../content");
+    const rows: { path: string; data: Loose }[] = [];
+    const walk = (dir: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.name === "node_modules") continue;
+        const p = join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (e.name.endsWith(".yaml") && /\/idea\/Discipline\//.test(p)) {
+          const raw = YAML.parse(readFileSync(p, "utf8")) as { data?: Loose; abstract?: boolean };
+          if (raw.abstract !== true) rows.push({ path: p, data: raw.data ?? {} });
+        }
+      }
+    };
+    walk(content);
+    const carpentry = rows.find((r) => r.data.key === "carpentry");
+    expect(carpentry?.path).toMatch(/trade-carpentry/);
+    expect(carpentry?.data.channel).toBeUndefined();
+    vi.spyOn(Template, "findByClass").mockImplementation(async () => rows as unknown as Template[]);
+    const dictionary = makeStuffAtPath(() => new DisciplineCatalogue(), TemplatePaths.disciplineCatalogue);
+    await dictionary.onCreate();
+    const recipe = YAML.parse(
+      readFileSync(join(content, "trade-forestry/content/recipes/felling-axe.yaml"), "utf8"),
+    ) as { discipline: string; difficulty: string };
+    const exercise = Exercise.from("/trade/forestry/recipes/felling-axe", recipe);
+    expect(exercise?.lines[0]?.discipline).toBe("carpentry");
   });
 
   it("warms an authored descriptor keyed by `key`", async () => {

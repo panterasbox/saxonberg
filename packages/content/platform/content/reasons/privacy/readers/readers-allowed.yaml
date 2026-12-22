@@ -1,6 +1,10 @@
-# `title readers <path> --allow <who>` (privacy-holes W2): "Wren can now
-# read /world/terminus/general-store/papers."
+# `title readers <path> --allow <who>` (privacy-holes W2; paths W3): everyone
+# who reads the path now — the requirements' transcript: "~/stargazers can
+# now be read by: you, the group ~/groups/stargazers." The holder first, as
+# `readers-set-private` names it, then each reader it allows.
 facts:
-  who: text
   path: text
-says: "{{ who }} can now read {{ path }}."
+  holderKind: text?
+  holder: text?
+  allowed: text?
+says: "{{ path }} can now be read by: {% if holderKind == 'you' %}you{% elsif holderKind == 'organization' %}{{ holder }}'s proprietor and staff{% elsif holderKind == 'group' %}the {{ holder }}'s members{% else %}{{ holder }}{% endif %}{% if allowed %}, {{ allowed }}{% endif %}."

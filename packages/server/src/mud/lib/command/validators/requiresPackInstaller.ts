@@ -1,7 +1,7 @@
 /**
  * requiresPackInstaller — verb-level precondition for the content-pack
  * installer's operator surface (`pack`). The executive installs
- * (content-packs wave 3, D3): the giver must hold `/compact/executive`,
+ * (content-packs wave 3, D3): the giver must hold `/compact/executive/organization/prime-minister`,
  * which the platform pack titles to the Office of the Prime Minister —
  * so the PM (the seat's holder) and everyone
  * holding a non-exited position there pass, and nobody else does. The
@@ -22,7 +22,7 @@ import type { CommandValidator } from '../../../api/command';
 import { AccessApi } from '../../../api/access';
 
 /** The organization that installs: the Office of the Prime Minister. */
-const EXECUTIVE = '/compact/executive';
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
 
 // Split declaration: the annotated body const gives the arrow its
 // contextual typing; `Object.assign` in the initializer keeps the whole

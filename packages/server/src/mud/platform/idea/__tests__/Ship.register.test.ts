@@ -53,6 +53,7 @@ import { PersistenceManager } from '../../../lib/persistence/__tests__/backend-s
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { matchesDocumentQuery } from '../../../lib/document/__tests__/document-query';
+import { installKeptFake } from '../../../lib/document/__tests__/kept-fake';
 
 /** The warren row every authored ship names (zone-instancing D12). */
 const AUTHORED_SHIP_WARREN = '/platform/idea/ShipWarren/authored';
@@ -246,13 +247,16 @@ describe('Ship — her register, owners, flag and gangway (harbors B2)', () => {
   beforeEach(async () => {
     reset();
     installStore();
+    // Commissioning makes her buyer master, which files a hire under her
+    // company (paths D7) — the kept transport and its readers, in memory.
+    installKeptFake();
     await bootGovernments();
     vi.spyOn(Ship.prototype, 'linesAboard').mockImplementation(async () => [fakeLine(), fakeLine()]);
     // The brand dictionary is a fake here: its load resolves at once.
     vi.spyOn(StuffApi, 'ready').mockResolvedValue(undefined);
     vi.spyOn(CorpoApi, 'getBrand').mockImplementation((key: string) =>
       key === 'flag-test-city'
-        ? { key, name: 'the colors of the City of Test', owner: '', government: 'test-city', category: 'colors', positioning: '', descriptor: '' }
+        ? { path: '/test/brands/flag-test-city', key, name: 'the colors of the City of Test', owner: '', government: 'test-city', category: 'colors', positioning: '', descriptor: '' }
         : null,
     );
   });

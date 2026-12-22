@@ -8,7 +8,9 @@ data:
   # which only the named rung carries (lint:instanceable invariant 12).
   name: Hedda
   pronouns: she
-  keywords: [hedda, smith, person]
+  # ⭐ `smith` first: the first keyword is her authored handle — what an
+  # anonymous post of hers is signed (keyword → job → someone), never her name.
+  keywords: [smith, hedda, person]
   shortDescription: smith
   longDescription: |
     A broad-shouldered smith with soot to the elbows.

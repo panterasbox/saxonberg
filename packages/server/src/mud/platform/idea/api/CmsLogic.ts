@@ -13,13 +13,19 @@ import type { FillDescription, TemplateWrite } from '../../../api/template';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { HotReloadApi } from '../../../api/hot-reload';
 import { AccessApi } from '../../../api/access';
+import { ParcelApi } from '../../../api/parcel';
+import { CompactApi } from '../../../api/compact';
+import { GroupApi } from '../../../api/group';
+import { MixinApi } from '../../../api/mixin';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ZoneApi } from '../../../api/zone';
 import { StuffApi } from '../../../api/stuff';
 import { ScriptApi } from '../../../api/script';
 import { DocumentApi } from '../../../api/document';
+import { WikiApi } from '../../../api/wiki';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 import { Template } from '../../../lib/stuff/Template';
+import Brand from '../corpo/Brand';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { Zone } from '../../../lib/zone/Zone';
 import { CmsError } from '../../../api/cms';
@@ -306,6 +312,25 @@ async function validateBehaviorPaths(
   }
 }
 
+/**
+ * ⭐ Who holds title over `path`, as a content-write refusal names them —
+ * ` — it is held by the Surveyor General (Dana)` — so the refused author
+ * knows whose pen it is (paths W11; the W6 source-write refusal's shape).
+ * A seat in its words, a group or an organization by name; `''` for a
+ * person's title (a holder a line never names) and for no title at all.
+ */
+async function heldByWords(path: string): Promise<string> {
+  const holder = await ParcelApi.ownerOf(path);
+  if (holder === null) return '';
+  if (holder.kind === 'office') return ` — it is held by ${await CompactApi.seatWords(holder.office)}`;
+  if (holder.kind === 'group') return ` — it is held by ${await GroupApi.nameOf(holder.path)}`;
+  if (holder.kind === 'organization') {
+    const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
+    return org !== null && MixinApi.isOrganization(org) && org.getName() !== '' ? ` — it is held by ${org.getName()}` : '';
+  }
+  return '';
+}
+
 async function gateContentWrite(
   actor: Stuff | null,
   target: string
@@ -321,17 +346,17 @@ async function gateContentWrite(
   if (filed.length !== 1) {
     return (await AccessApi.canAtPath(actor, 'write-template', target))
       ? null
-      : "you don't have permission to write there";
+      : `you don't have permission to write there${await heldByWords(target)}`;
   }
   const liveAtTarget = filed[0]!;
   if (liveAtTarget instanceof Zone) {
     if (!(await AccessApi.canMutateZone(actor, liveAtTarget))) {
-      return "you don't have permission to mutate that zone";
+      return `you don't have permission to mutate that zone${await heldByWords(target)}`;
     }
     return null;
   }
   if (!(await AccessApi.can(actor, 'write', liveAtTarget))) {
-    return "you don't have permission to write there";
+    return `you don't have permission to write there${await heldByWords(target)}`;
   }
   return null;
 }
@@ -413,7 +438,35 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
     return;
   }
   if (path !== undefined && !(await canRead(actor, path))) {
-    throw new CmsError('denied', `you do not hold ${path}, and it is not public`);
+    // ⭐ Names whose pen it is (paths W11, D63) — a title holder is public.
+    throw new CmsError('denied', `you do not hold ${path}, and it is not public${await heldByWords(path)}`);
+  }
+}
+
+/** The wiki's root in the document tree. */
+const WIKI_ROOT = '/wiki';
+
+/**
+ * ⭐ Is `path` the wiki's, in the document tree (paths D14)? The wiki keeps
+ * its own store (a page has a revision log), so the tree lists and reads it
+ * through `WikiApi` — and never writes it (G8: read-only here; `wiki edit`
+ * is the one writer).
+ */
+function isWikiPath(path: string): boolean {
+  return path === WIKI_ROOT || path.startsWith(`${WIKI_ROOT}/`);
+}
+
+/**
+ * ⭐ The YAML form is a content ROW's (mcp D14) — a document or a code
+ * file is read and written as it is stored. Asked of any other backend it
+ * is refused, never silently ignored (#342).
+ */
+function refuseRowFormOff(backend: CmsBackend, form: CmsRowForm): void {
+  if (form === 'yaml' && backend !== 'content') {
+    throw new CmsError(
+      'invalid',
+      `the YAML form is a content row's; a ${backend === 'document' ? 'document' : 'code file'} is read and written as it is stored`
+    );
   }
 }
 
@@ -427,16 +480,30 @@ async function gateRead(backend: CmsBackend, path?: string): Promise<void> {
  */
 async function canRead(actor: Stuff | null, path: string): Promise<boolean> {
   if (actor === null) return false;
-  const key = (actor.getIdentityPath?.() ?? actor.getTemplatePath?.() ?? '')
-    .split('/').filter(Boolean).pop();
-  if (key && (path === `/home/${key}` || path.startsWith(`/home/${key}/`))) return true;
+  const home = ParcelApi.homePathFor(actor.getIdentityPath());
+  if (home !== null && (path === home || path.startsWith(`${home}/`))) return true;
   if (await AccessApi.canAtPath(actor, 'read', path)) return true;
+  if (await isMark(path)) return true;
   try {
     const zone = await ZoneApi.resolveEnclosingZoneForPath(path);
     return (await zone?.lookupField<string>('protection')) === 'anyone';
   } catch {
     return false;
   }
+}
+
+/**
+ * ⭐ **A mark is public to read** (paths ruling 7 after Stage 1): a row whose
+ * class is a `Brand` — wherever it lies, a firm's `/corpo/<firm>/brands/…`
+ * or an independent's beside its business — reads for anyone; writing it
+ * stays with the pen at its path. A rule of the KIND, so no firm's
+ * readers are opened to say it (the firm's own folder stays as its pen
+ * keeps it).
+ */
+async function isMark(path: string): Promise<boolean> {
+  if ((await Template.findByPath(path)) === null) return false;
+  const cls = await StuffApi.classForRef(path).catch(() => null);
+  return cls !== null && (cls === Brand || cls.prototype instanceof Brand);
 }
 
 /**
@@ -563,6 +630,14 @@ export class CmsLogic extends ApiLogic {
       );
       return { backend, path, entries };
     }
+    if (backend === 'document' && isWikiPath(path)) {
+      const wiki = await WikiApi.listingAt(path);
+      const entries: CmsTreeEntry[] = [
+        ...(wiki?.folders ?? []).map((p) => ({ backend, path: p, name: lastSegment(p), kind: 'folder' as const })),
+        ...(wiki?.pages ?? []).map((p) => ({ backend, path: p, name: lastSegment(p), kind: 'leaf' as const })),
+      ];
+      return { backend, path, entries };
+    }
     if (backend === 'document') {
       // Immediate children of `path` over the path-addressed document
       // store: a doc one segment deep is a leaf; a deeper one contributes
@@ -572,6 +647,8 @@ export class CmsLogic extends ApiLogic {
       const leafAtChild = new Map<string, StoredDocument>();
       // ⭐ Every folder is named, whoever may read inside it (D3).
       const folders = new Set<string>(await DocumentApi.foldersUnder(path));
+      // The wiki's pages are in its own store; its root is a folder here.
+      if (path === '/') folders.add(WIKI_ROOT);
       for (const doc of docs) {
         if (!doc.getPath().startsWith(prefix)) continue;
         const remainder = doc.getPath().slice(prefix.length);
@@ -603,7 +680,10 @@ export class CmsLogic extends ApiLogic {
       );
       return { backend, path, entries };
     }
-    // source — rooted at the mudlib; test folders hidden
+    // source — rooted at the mudlib; test folders hidden. ⭐ No version
+    // per file (#342): a version is the bytes' fingerprint, and reading
+    // every file to list a folder made a large folder slow. `read` and
+    // `stat` report it, where the bytes are in hand.
     const abs = sourceAbs(path);
     const dirEntries = await SourceTreeApi.list(abs);
     const entries: CmsTreeEntry[] = [];
@@ -614,9 +694,6 @@ export class CmsLogic extends ApiLogic {
         path: sourceCmsPath(ent.absolutePath),
         name: ent.name,
         kind: (ent.isDir ? 'folder' : 'leaf') as CmsNodeKind,
-        ...(ent.isDir
-          ? {}
-          : { version: versionOf(await SourceTreeApi.read(ent.absolutePath)) }),
       });
     }
     return { backend, path, entries };
@@ -629,6 +706,7 @@ export class CmsLogic extends ApiLogic {
     path: string,
     form: CmsRowForm = 'json'
   ): Promise<CmsReadResult> {
+    refuseRowFormOff(backend, form);
     agentGate(null, path);
     await gateRead(backend, path);
     if (backend === 'content') {
@@ -682,6 +760,11 @@ export class CmsLogic extends ApiLogic {
           fill: fillLines(fill),
         },
       };
+    }
+    if (backend === 'document' && isWikiPath(path)) {
+      const page = await WikiApi.sourceAt(path);
+      if (!page) throw new CmsError('not-found', `no wiki page at ${path}`);
+      return { backend, path, kind: 'leaf', body: page.body, language: 'markdown', version: versionOf(page.body) };
     }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
@@ -742,6 +825,13 @@ export class CmsLogic extends ApiLogic {
         ...(isFolder ? {} : { version: rowVersion(tpl) }),
       };
     }
+    if (backend === 'document' && isWikiPath(path)) {
+      const page = await WikiApi.sourceAt(path);
+      if (page) return { backend, path, exists: true, kind: 'leaf', version: versionOf(page.body) };
+      return (await WikiApi.listingAt(path)) !== null
+        ? { backend, path, exists: true, kind: 'folder' }
+        : { backend, path, exists: false, version: CMS_ABSENT_VERSION };
+    }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
       return doc
@@ -782,6 +872,12 @@ export class CmsLogic extends ApiLogic {
   ): Promise<CmsWriteResult> {
     // The acting principal is derived from context inside the private
     // writers (via the gate helpers), never passed by the caller.
+    refuseRowFormOff(backend, form);
+    // ⭐ G8 (paths W10): a wiki page is read-only here — its revision log,
+    // summary and edit gate are the `wiki` verb's.
+    if (backend === 'document' && isWikiPath(path)) {
+      throw new CmsError('denied', `${path} is a wiki page, read-only here: \`wiki edit\` writes it`);
+    }
     const actor = actingActor();
     agentGate(WRITE_SCOPES[backend], path);
     // ⭐ A write names the version it READ (mcp D8), so the writer must be
@@ -972,7 +1068,7 @@ export class CmsLogic extends ApiLogic {
       const denial = await gateContentWrite(actor, path);
       if (denial) throw new CmsError('denied', denial);
     } else if (!(await AccessApi.canAtPath(actor, 'write-template', path))) {
-      throw new CmsError('denied', "you don't have permission to write there");
+      throw new CmsError('denied', `you don't have permission to write there${await heldByWords(path)}`);
     }
 
     // A YAML row may name a class (D14). One that does not load is refused

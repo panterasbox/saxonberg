@@ -1,6 +1,7 @@
 # The door between the Moderators' Guild's hall and its members' room — it
-# opens for the guild's members (alpha-places D12; § 8f item 3). The guild
-# row is at its B Street path from W7 on.
+# opens for the guild's members (alpha-places D12; § 8f item 3) — the
+# members of its roll, the group at /guild/moderators/members (paths W3c:
+# one list).
 extends: /world/saxonberg/thing/door/keyed-door
 data:
   shortDescription: oak door
@@ -13,4 +14,4 @@ data:
   accessRecord:
     notice: MEMBERS
     admits:
-      - { organization: /guild/moderators, position: member }
+      - { group: /guild/moderators/members }

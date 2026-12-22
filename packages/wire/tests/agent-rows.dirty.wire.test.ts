@@ -133,7 +133,7 @@ let hogId = '';
  * finding); hold the stand open for the drive and put it back after.
  */
 async function standDays(days: number): Promise<void> {
-  const r = await founder.cmd(`config employment.unpaidStandGameDays ${days}`);
+  const r = await founder.cmd(`testharness setting employment.unpaidStandGameDays ${days}`);
   expect(r.status, await r.said()).toBe('ok');
 }
 

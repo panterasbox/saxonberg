@@ -18,4 +18,4 @@ requires:
   # the Ministry of Trade — a seat, never a committee. The works sits in the
   # world under its locality's committee.
   title:
-    - { extent: /trade/rubber, holder: { organization: /compact/trade } }
+    - { extent: /trade/rubber, holder: { organization: /compact/executive/organization/trade } }

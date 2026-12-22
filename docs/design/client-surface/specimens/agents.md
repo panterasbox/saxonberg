@@ -166,7 +166,7 @@ contributions anywhere in these chains (full scan of `static commandContribution
 
 ---
 
-## 1 · Dave (Cast) — `packages/content/saxonberg-lounge/content/world/lounge/agent/dave.yaml`
+## 1 · Dave (Cast) — `packages/content/panterasbox-lounge/content/world/lounge/agent/dave.yaml`
 
 ### a. Row → class → mixins
 `class: /platform/agent/Cast`, `extends: /stuff/agent/person`

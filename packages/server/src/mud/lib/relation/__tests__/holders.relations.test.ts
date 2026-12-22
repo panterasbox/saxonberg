@@ -12,7 +12,6 @@ import { ContainmentApi } from '../../../api/containment';
 import { makeStuffAtPath, makeStuff } from '../../security/__tests__/test-setup';
 import { ContactsMixin } from '../../social/Contacts';
 
-import { Group } from '../../social/Group';
 import { GroupApi } from '../../../api/group';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';
@@ -70,9 +69,9 @@ describe('holders answer relations (B2)', () => {
   });
 
   it('which ~ lists your lists and your groups beside the built-ins', async () => {
-    vi.spyOn(Group, 'find').mockResolvedValue([
-      Object.assign(new Group(), { _id: 'g1', name: 'bookclub', memberIds: ['me1', 'iffy1'] }),
-    ] as never);
+    vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
+      { path: '/home/me1/groups/bookclub', name: 'bookclub', members: ['/platform/agent/Avatar/me1', '/platform/agent/Avatar/iffy1'] },
+    ]);
     await me.refreshGroups();
     const r = CommandApi.whichRelations(me as never);
     const names = r.ok ? (r.facts.relations ?? []).map((x) => x.name) : [];
@@ -80,29 +79,29 @@ describe('holders answer relations (B2)', () => {
   });
 
   it('~bookclub binds a fellow member; leaving changes it on the next read', async () => {
-    const find = vi.spyOn(Group, 'find').mockResolvedValue([
-      Object.assign(new Group(), { _id: 'g1', name: 'bookclub', memberIds: ['me1', 'iffy1'] }),
-    ] as never);
+    const find = vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
+      { path: '/home/me1/groups/bookclub', name: 'bookclub', members: ['/platform/agent/Avatar/me1', '/platform/agent/Avatar/iffy1'] },
+    ]);
     await me.refreshGroups();
     expect(ids(resolve('~bookclub', { commandGiver: me, scope: '' }))).toEqual(expect.arrayContaining([iffy.stuffId]));
-    find.mockResolvedValue([] as never);
+    find.mockResolvedValue([]);
     await me.refreshGroups();
     expect(resolve('~bookclub', { commandGiver: me, scope: '' })).toEqual([]);
   });
 
   it('~contacts is everyone you keep — your lists and your groups — never yourself', async () => {
-    vi.spyOn(Group, 'find').mockResolvedValue([
-      Object.assign(new Group(), { _id: 'g1', name: 'bookclub', memberIds: ['me1', 'iffy1'] }),
-    ] as never);
+    vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
+      { path: '/home/me1/groups/bookclub', name: 'bookclub', members: ['/platform/agent/Avatar/me1', '/platform/agent/Avatar/iffy1'] },
+    ]);
     await me.refreshGroups();
     expect(ids(resolve('~contacts', { commandGiver: me, scope: '' }))).toEqual([iffy.stuffId]);
   });
 
   it('a list and a group of one name are a tie, each match saying its set', async () => {
     me.addContact({ kind: 'avatar', playerId: 'iffy1', label: 'bookclub', source: 'self', addedAt: 0 });
-    vi.spyOn(Group, 'find').mockResolvedValue([
-      Object.assign(new Group(), { _id: 'g1', name: 'bookclub', memberIds: ['me1', 'iffy1'] }),
-    ] as never);
+    vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
+      { path: '/home/me1/groups/bookclub', name: 'bookclub', members: ['/platform/agent/Avatar/me1', '/platform/agent/Avatar/iffy1'] },
+    ]);
     await me.refreshGroups();
     const r = resolveWithQuantity('~bookclub', { commandGiver: me, scope: '' });
     expect(r.relationTie?.sets).toEqual(['your list "bookclub"', 'your group "bookclub"']);

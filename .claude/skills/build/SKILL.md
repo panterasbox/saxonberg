@@ -142,6 +142,12 @@ For each wave in order:
    `lint:test-content` for a test fixture path, `lint:wire-content` for
    a drive naming shipped places). The place-rows build found all three
    of those red only at code-complete (2026-12-01).
+   ⭐ **A wave that touches startup, a call-security gate, a reason row or a pack's
+   install boots one world before it commits** (a few minutes: boot, sign in,
+   `look`, tear down by PID). Unit tests and gates cannot see a boot that dies:
+   standing !890's world failed to boot from W7 to W12, and only W13's drive found
+   it; a reason row typed wrong passed `lint:reason-rows` and the unit tests and
+   broke the platform pack's install.
 3. ⭐ **Check the build questions before committing** (review questions
    B1, B4 — and ⛔ **P10–P13 for every addition the wave made** (an Idea
    class, a caller branch on a mixin, a synonym for an existing call, a
@@ -193,6 +199,15 @@ The description carries:
 - ⛔ **the soak drive's name**, for the soak lane to run after merge;
 - anything the user should look at first.
 
+⭐ **The deploy need is not a note in the description.** The box derives
+what a merge needs from the files it changed (live-ops D4: live · new
+things only · content · client · restart · reset) and applies or holds it
+by itself. When the files UNDERSELL the change — a content row whose new
+meaning needs a reset, a counter that must move at a restart — commit
+`deploy/needs/<branch-slug>.yaml` with `need:` (one of the six words) and
+`why:` (one line). It can only raise the need, never lower it;
+`lint:deploy-needs` reads its shape. No free-text *"deploy needs …"* line.
+
 ⚠⚠ **Anything the user waits on must justify itself in the message that
 makes them wait** — what it is, why their next step cannot start
 without it, how long. If you cannot write that sentence, hand over now.
@@ -205,7 +220,7 @@ process profile found this behind its repeat failures ([process-profile](../../.
 rules did not hold* 5). So every delegated brief includes, inline:
 
 1. **The requirements' surface** that the wave touches — the command sheet rows and the transcript lines, verbatim.
-2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it.
+2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it. And every approved transcript line ships **word for word** — dropping, merging or rewording one, however much better it reads, is a product gap too (B5).
 3. **The review questions for the wave's phase** — P10–P13 and P16, B1–B4 — as the questions themselves, not a link.
    ⭐ **And always P4 with its recipe** — a builder probes because it does not know the predicate exists, so the brief
    says what to use instead: **never** `typeof x.m === "function"`, `x.m?.()`, `"m" in x`, `if (x.m)`, or a method
@@ -217,6 +232,11 @@ rules did not hold* 5). So every delegated brief includes, inline:
    command doctrine; a persistence change gets the persistence rules).
 5. **What to check before reporting** — the lint family, and that a red gate is its own work, never "pre-existing"
    without proof.
+5½. ⛔ **One agent per worktree at a time, and wait on a PID, never a pattern** (standing !890). Two agents in one
+   worktree share the git index — one agent's `git commit` took the other's staged deletions — so the brief says it is
+   the only agent there and to check `git diff --cached --name-only` before every commit. And a wait loop on
+   `pgrep -f '<pattern>'` matches its own shell's command line and never ends (six were found, up to 18 h old): wait
+   on `kill -0 $PID`, run the check in the foreground, or bracket the pattern (`'[t]sc'`).
 6. ⭐ **The proof that a red is "not ours" is fresh-to-fresh** (money sweep !887, 2026-12-16): a wire file is the
    branch's regression only when it is green on a **fresh master world** and red on a **fresh branch world** — one
    file per world, `reset:db` before each. A census (many files back to back in one world, the clock pushed on by

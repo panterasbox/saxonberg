@@ -723,7 +723,7 @@ suite('⭐ drive 22 — a clean contract, posted, done and paid (AC 22)', () => 
     console.log(`  [drive] the floor, posted: ${await examine(poster, 'floor')}`);
     const posted = await say(poster, 'job post clean here for 5');
     expect(posted, `job post clean: ${posted}`).toMatch(/post|gig|\[/i);
-    const id = /\[([A-Za-z0-9_-]{4,})\]/.exec(posted)?.[1] ?? '';
+    const id = /Posted gig (\d+)/.exec(posted)?.[1] ?? '';
     poster.close();
     const hand = await newPlayer('sweeper', STORE);
     await buy(hand, 'rushes');
@@ -732,7 +732,7 @@ suite('⭐ drive 22 — a clean contract, posted, done and paid (AC 22)', () => 
     const handHandle = hand.handle;
     const sweeper = await goTo(handHandle, COOKHOUSE);
     const list = `${await say(sweeper, 'job')} ${await sweeper.listen(2_000)}`;
-    const gig = id || (/\[([A-Za-z0-9_-]{4,})\]\s+clean/.exec(list)?.[1] ?? '');
+    const gig = id || (/\[(\d+)\]\s+clean/.exec(list)?.[1] ?? '');
     expect(gig, `the clean gig on the board: ${list}`).not.toBe('');
     await say(sweeper, `job claim ${gig}`);
     await say(sweeper, 'strew rushes');

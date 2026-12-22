@@ -8,7 +8,7 @@
 # is metered.
 #
 # ⭐ The Treasury pays the capital's electricity (the owner, 2026-12-12):
-# every Saxonberg premises names `/compact/treasury` as its payer (the
+# every Saxonberg premises names `/compact/executive/organization/treasury` as its payer (the
 # `/world/saxonberg` claim's `powerPayer`), and the streets bill the
 # city's treasury, which is the Treasury's. So the utility bills its own
 # pen too (`billsOwn`) — the Prime Minister's office's premises are

@@ -25,7 +25,7 @@
  */
 
 import { spawn, spawnSync, type ChildProcess } from 'child_process';
-import { createWriteStream, mkdirSync, openSync, readFileSync, rmSync, writeFileSync, existsSync, renameSync } from 'fs';
+import { createWriteStream, mkdirSync, openSync, readFileSync, rmSync, writeFileSync, existsSync, renameSync, symlinkSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -86,6 +86,19 @@ export function databaseRefusal(): string | null {
 
 /** Wire's own port. 2010 = dev, 2011 = platform e2e, 2012 = here. */
 export const WIRE_PORT = Number(process.env.WIRE_PORT ?? 2012);
+
+/**
+ * ⭐ The world's own root for runtime state (live-ops): `SAXONBERG_ROOT`,
+ * whose `var/` holds the maintenance page and the deploy's stop request —
+ * one per port, so two wire worlds never read each other's request.
+ */
+export const WIRE_STATE_ROOT = join(REPO_ROOT, 'packages', 'wire', '.wire', `root-${WIRE_PORT}`);
+
+/**
+ * Is the next world booted ARMED (`SAXONBERG_PLANNED_STOP=1` — a SIGTERM
+ * starts the in-game countdown, as on the box)? Set by `bootOwnedWorld`.
+ */
+let armedNext = false;
 
 /** Where the booted server's stdout lands; the pack check reads it. */
 export const WIRE_LOG = join(REPO_ROOT, 'packages', 'wire', '.wire', 'server.log');
@@ -171,6 +184,12 @@ function serverEnv(): NodeJS.ProcessEnv {
   // set only here and by nothing that stands up a world somebody plays
   // in.
   env.SAXONBERG_TEST_WORLD = '1';
+  // ⭐ Runtime state (live-ops) under this port's own root, and armed only
+  // when the drive asks: an unarmed world stops at once on SIGTERM.
+  mkdirSync(join(WIRE_STATE_ROOT, 'var'), { recursive: true });
+  env.SAXONBERG_ROOT = WIRE_STATE_ROOT;
+  if (armedNext) env.SAXONBERG_PLANNED_STOP = '1';
+  else delete env.SAXONBERG_PLANNED_STOP;
   // The founder handle resolves through the SHIPPED deploy contract —
   // `OfficeRegistry` reads it at boot exactly as production does.
   env.FOUNDER_GOOGLE_EMAIL = env.FOUNDER_GOOGLE_EMAIL ?? 'founder@e2e.local';
@@ -188,7 +207,63 @@ function serverEnv(): NodeJS.ProcessEnv {
   const recipient = archiveRecipient();
   if (recipient) env.ARCHIVE_RECIPIENT = recipient;
   else delete env.ARCHIVE_RECIPIENT;
+  const deployment = extraPackDeployment();
+  if (deployment) env.SAXONBERG_DEPLOYMENT_ROOT = deployment;
   return env;
+}
+
+/** The test-only fixture packs a world can be booted with (`WIRE_EXTRA_PACKS`), one directory each. */
+export const WIRE_FIXTURE_PACKS = join(REPO_ROOT, 'packages', 'wire', 'fixtures', 'packs');
+
+/** The deployment manifest an extra-pack world boots from (gitignored, rewritten at every boot). */
+const WIRE_DEPLOYMENT = join(REPO_ROOT, 'packages', 'wire', '.wire', 'deployment');
+
+/**
+ * ⭐ The extra-pack switch (paths W4/drive 18–19): `WIRE_EXTRA_PACKS=<dir>,…`
+ * boots the world with fixture packs from {@link WIRE_FIXTURE_PACKS} beside the
+ * shipped ones — a second listing under a shipped app's word, an archetype
+ * named like a shipped one — through the installer's own door, the
+ * deployment manifest (content-packs.md § Discovery): a manifest under
+ * `.wire/deployment` that lists the workspace's packs plus the fixtures, with
+ * each fixture linked into its `node_modules`. The shipped packs resolve
+ * upward from there to the workspace's own `node_modules`, so nothing about
+ * them changes. No server code knows about it; unset, it does nothing.
+ *
+ * Returns the manifest's directory, or null when no extra pack is asked for.
+ */
+function extraPackDeployment(): string | null {
+  const asked = (process.env.WIRE_EXTRA_PACKS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (asked.length === 0) return null;
+  const root = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+  };
+  const dependencies: Record<string, string> = {};
+  for (const [name, spec] of Object.entries(root.dependencies ?? {})) {
+    if (name.startsWith('@saxonberg/content-')) dependencies[name] = spec;
+  }
+  rmSync(WIRE_DEPLOYMENT, { recursive: true, force: true });
+  mkdirSync(join(WIRE_DEPLOYMENT, 'node_modules', '@saxonberg'), { recursive: true });
+  for (const dir of asked) {
+    const source = join(WIRE_FIXTURE_PACKS, dir);
+    const pkgFile = join(source, 'package.json');
+    if (!existsSync(pkgFile)) {
+      throw new Error(`wire: WIRE_EXTRA_PACKS names '${dir}', which has no package.json under ${WIRE_FIXTURE_PACKS}`);
+    }
+    const name = (JSON.parse(readFileSync(pkgFile, 'utf8')) as { name: string }).name;
+    if (!name.startsWith('@saxonberg/content-')) {
+      throw new Error(`wire: fixture pack '${dir}' is named '${name}' — a pack is '@saxonberg/content-<id>'`);
+    }
+    dependencies[name] = `link:${source}`;
+    symlinkSync(source, join(WIRE_DEPLOYMENT, 'node_modules', name), 'dir');
+  }
+  writeFileSync(
+    join(WIRE_DEPLOYMENT, 'package.json'),
+    JSON.stringify({ name: 'wire-extra-pack-deployment', private: true, dependencies }, null, 2),
+  );
+  return WIRE_DEPLOYMENT;
 }
 
 /**
@@ -249,7 +324,8 @@ async function answering(url: string): Promise<boolean> {
  * harness's `restartWorld()`, which stops the world with its grace first
  * (`lint:wire-content` refuses a test file that imports it).
  */
-export async function bootOwnedWorld(): Promise<string> {
+export async function bootOwnedWorld(opts: { armed?: boolean } = {}): Promise<string> {
+  armedNext = opts.armed === true;
   const refusal = databaseRefusal();
   if (refusal) throw new Error(refusal);
   const url = `http://localhost:${WIRE_PORT}`;

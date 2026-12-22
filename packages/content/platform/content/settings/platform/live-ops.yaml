@@ -1,0 +1,11 @@
+# live-ops — application settings shipped by the platform pack for the
+# running build's version and the reboot (live-ops). The Prime Minister sets
+# them: `config <key> <value>`.
+settings:
+  # The quiet hour: the hour, 0–23 Pacific, `reboot at quiet` lands on —
+  # 5 a.m., clear of the nightly copy and the wipe.
+  - key: reboot.quietHour
+    value: "5"
+  # The phase label beside the version: *Saxonberg 2026.51 · alpha*.
+  - key: version.phase
+    value: "alpha"

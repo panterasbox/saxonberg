@@ -1,0 +1,12 @@
+# `treasury set <row> <value> --at <place>` done (paths W9, D13) — a place's
+# own value of a legal parameter, on the record. The requirements'
+# transcript: "Market Street's sales tax is now 5% (the realm's is 8%; the
+# Compact allows 0–15%). On the record."
+facts:
+  place: text
+  name: text
+  value: text
+  realm: text
+  allows: text
+says: "{{ place }}'s {{ name }} is now {{ value }} (the realm's is {{ realm }}; the Compact allows {{ allows }}). On the record."
+topic: act.deed

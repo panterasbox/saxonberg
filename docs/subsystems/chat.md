@@ -38,8 +38,8 @@ asked per person (`AccessApi.mayReadAs`) — a public subject's chat reaches
 everyone tuned in, a private one only its readers.
 
 - **a subject's chat** — made with `subject make` and lit with `chat on`
-  (the pen at the path). Help is the platform pack's subject at
-  `/platform/help`; a party's chat is `/home/<leader>/party` (read by the
+  (the pen at the path). Help is the Saxonberg Post's subject at
+  `/world/saxonberg/post/channels/help`; a party's chat is `/home/<leader>/party` (read by the
   party, closed when it disbands); a committee's is
   `/compact/committees/<name>` (read by the committee's group).
   The Capital House's room `/compact/legislature/capital` lights a chat
@@ -183,6 +183,62 @@ to a private channel or handle is flagged `private` on its
 `card-opened`/`card-touched`. Both are what a streamer's client redacts on
 air — the server says which; the client never guesses from a topic.
 
+## ⭐ Introductions — a post, a join, a login (species W6 + the 2026-12-16 ruling)
+
+A channel introduces people to each other by `social.autoIntroduceChannels`
+(on by default, `AcquaintanceMixin`'s): a reader who does not know you learns your
+name, sourced `learned: 'channel'` ([belief.md](./belief.md) § Recognition
+triggers). Three moments, ONE rule:
+
+- **A plain post** introduces its speaker to the audience that takes the
+  line (`--anon` never introduces).
+- **A join** (`chat join` — any `setSubscription` that tunes in)
+  introduces BOTH ways: the joiner to every audience member, by the
+  joiner's setting; each member to the joiner, by the member's own.
+- **Coming online** (`Avatar.announceSessionPresence`, a fresh login, not
+  a reconnect or a circle's return; fire-and-forget) is joining again every
+  channel you JOINED — a stored subscription that follows it and has not
+  muted it. ⚠ Not the channels followed only by default: the seeded
+  public ones (`help`, the floor) would make everybody online known to
+  everybody at every login, and a name is learned by an act.
+- **Leaving does nothing** — no name is unlearned, no line.
+
+The rule is `ChannelCatalogue.introduceTo(introducer, readers)`: the
+readers are the audience (`audienceFor` — may read, tuned in, not muted),
+less anyone who **ignores or blocks** the introducer; the introducer's
+setting, a name to give and the already-known check are
+`AcquaintanceMixin.introduceOnChannel`'s.
+
+⭐⭐ **A join and a login push a name; a post is read** — so they keep two
+rules a post does not need (the owner's 2026-12-17 rulings,
+`introduceJoiner`):
+
+- **No introduction crosses an ignore or a block in EITHER direction.** If
+  a member ignores or blocks the joiner, neither learns the other from the
+  join — the member's name is not pushed to the person they shut out. A
+  post is unchanged: its readers receive the line, and only a reader who
+  ignores or blocks the speaker learns nothing.
+- **On a channel that permits anonymity, a join or a login introduces only
+  people who have posted PLAINLY there** — they have shown their name on
+  it. A participant who has only ever posted `--anon`, or never posted, is
+  named to nobody by a join; their first plain post introduces them as
+  any post does, and from then on a join names them too. A forbidding
+  channel names every speaker anyway, so it introduces on a join as
+  before. The fact is the introducer's own (`AcquaintanceMixin` —
+  `notePostedPlainly` / `hasPostedPlainly`, persisted with the person and
+  written only by the channel's fan-out; `introduceOnChannel`'s
+  `onlyIfShownOn` asks it); ⚠ NOT a field of the subscription record,
+  because a STORED record is what makes a channel one you joined, and a
+  post is not a join. A joiner not in the audience (muted, or
+tuned out) exchanges nothing. No visible line and no event — it is memory,
+not news. Only a MISSING name is written (`recognizes` is an in-memory read
+of a hydrated store, so the check costs nothing; each write is one
+write-through record). A join costs one `audienceFor` (one readers question
+per online avatar on a private subject, none on a public one) plus 2N
+in-memory recognition reads; a login, one per joined channel. A channel
+learning never overwrites a `met` or `told` record. NPCs are not in a
+channel's audience, so they neither learn nor are learned here.
+
 ## Verb shape and the fallthrough flag
 
 `chat` is one verb with two grammars. Management subcommands
@@ -257,9 +313,17 @@ promotion.
 
 ## The standing channel — Help
 
-Help is the platform pack's subject at `/platform/help`
-(`content/subjects/help.yaml`: `path`, `name`, `description`, `channel:
-true`), written by `PackLogic`'s subject strategy as a `subject` document.
+Help is the **Saxonberg Post's** — the saxonberg pack's subject at
+`/world/saxonberg/post/channels/help` (`content/subjects/help.yaml`: `path`,
+`name`, `description`, `channel: true`), written by `PackLogic`'s subject
+strategy as a `subject` document. ⭐ It moved off the platform's path in the
+standing build (W4, D41; moderation-slate § 25a′ item 3): Help is a private
+paper's section, citizens helping each other as the front line, so
+viewpoint neutrality no longer binds it (the conduct floor still does). The
+Post holds title to `/world/saxonberg/post/channels`, so its moderators
+reach Help and nothing past it ([moderation.md](./moderation.md) § The
+seat); its readers are that path's — public. The word `help` still names it
+(its last segment).
 A vanished file closes its subject; nothing is deleted. Global and Chat
 were retired by the moderation go-live build.
 

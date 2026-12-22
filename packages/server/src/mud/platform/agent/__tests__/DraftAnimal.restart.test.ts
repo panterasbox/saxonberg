@@ -31,7 +31,7 @@ import { Document } from '../../../lib/persistence/Document';
 import Garment from '../../thing/equipment/Garment';
 import DraftAnimal from '../DraftAnimal';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type Species from '../../idea/species/Species';
+import type Species from '../../../lib/species/Species';
 import { makeBody } from '../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -97,7 +97,7 @@ beforeEach(() => {
     delete: vi.fn(),
   }) as unknown as PersistenceManager);
   vi.spyOn(StuffApi, 'clone').mockImplementation(((path: string) => mockClone(path)) as unknown as typeof StuffApi.clone);
-  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', name: 'draft-test' });
+  vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/draft-test' });
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
   const body = makeBody({ hands: false, mass: 400, stature: 1.4 });
   species = body.me.getSpecies()!;

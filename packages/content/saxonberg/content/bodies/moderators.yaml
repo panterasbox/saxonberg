@@ -1,6 +1,6 @@
 # ⭐ The Moderators' Guild's government (floor bodies D146; owner
 # 2026-12-11, G-B1–G-B9) — the second body. One house: the guild's members
-# (the roll of the `member` seat of the organization that holds this path),
+# (the group at /guild/moderators/members, paths D7 — the roll),
 # one member one vote. It elects its Guild Master (charter 2) by
 # nominations → close → ranked vote → seating; the Clerk of the Courts
 # attests. Its rules pass as bills under its own path by its own majority:
@@ -24,5 +24,7 @@ rule:
   seatVoteSeconds: 604800
 houses:
   - key: members
-    roll: { position: member }
+    # ⭐ The roll IS the group (paths D7): one roll, kept by the guild's pen.
+    roll: { group: /guild/moderators/members }
+    counts: votes-act/4.5
     seat: { title: Guild Master, name: Guild Master of the Moderators' Guild }

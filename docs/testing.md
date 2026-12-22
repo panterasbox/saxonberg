@@ -146,7 +146,7 @@ with player verbs.
   every-group mode under any name (nobody sits on every committee — not even the founder).
   **`{committees: ['/world/terminus', '/corpo/goodkin:owner']}`** seats the character on the
   committee over each extent (the managed group's member row, `:owner` for the owner role — what
-  `canMutateZone` asks); an organization-held extent (the executive, `/compact/trade`, a business)
+  `canMutateZone` asks); an organization-held extent (the executive, `/compact/executive/organization/trade`, a business)
   is a 400 naming that its staff hold it. **`{offices: ['minister-of-trade', …]}`** seats the
   character in each office (`CompactApi.assignOfficeForTest`, `@TestOnly`) — one holder per office,
   so the seat MOVES from the founder. A session that stages names what it stages inside; a session
@@ -176,6 +176,19 @@ with player verbs.
   `species <name|#id> <species path>`, `daylight-pin <fraction>`. A body subcommand
   whose target binds no thing falls back to the typed handle (`#id`, path, a resident's
   name).
+- **Standing** (standing build, 2026-12): `testharness close-week` closes the standing
+  week now (the pledge book's mints, the draw, the schedule's `close` line — idempotent per
+  week); `testharness bucket-roll` ends every open play bucket now (kept, never dropped — only
+  a test world may end one early); `testharness setting <key> <value>` writes a setting
+  with no law and no seat (`AppApi.stageSetting`) — ⚠ the next law projection (an install,
+  an enactment) writes the law's value back. `test-login`'s `linked: { gitlab: <verified
+  email> }` stages a `contribution` account link holding that email (no OAuth round trip),
+  and **`POST /auth/test-shares`** (`{path, shares: [{handle | holder, weight}]}`) stages
+  who authored a path (`ProvenanceApi.stageSharesForTest`). A clause test runs its acts
+  through **`lawTest`** (`lib/governance/__tests__/law-test.ts`, `play.as(actor, fn, via?)`):
+  a marked root with the player acting, which fails a passing body that ran none of its
+  clause's bindings; `pnpm gen:laws` records the passes (`.law/run.jsonl` →
+  `law-verification.json`).
 - ⚠ **A dirty drive run many times bloats its own world.** The purge removes test
   characters, not the animals and things a drive clones; thirty organism-biology runs
   left a database every boot restored and reconciled, until a boot passed 40 minutes.

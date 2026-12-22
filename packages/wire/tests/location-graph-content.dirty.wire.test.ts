@@ -35,7 +35,7 @@ declareFile({
     'wiki-starter',
     'generic-objects',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'tpa',
     'residence',
     'trade-shopkeeping',

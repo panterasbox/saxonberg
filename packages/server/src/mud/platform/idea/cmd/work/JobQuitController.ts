@@ -29,19 +29,26 @@ export default class JobQuitController extends JobControllerBase<QuitModel> {
     if (!MixinApi.isEmployed(giver)) {
       return this.fail(context, "You don't hold a position anywhere.", 'not-employed');
     }
-    const held = giver.getActiveEmployments();
+    // ⭐ Every house you hold a seat at: your records, and each guild whose
+    // roll you are on (paths W3c — a membership keeps no record of its own).
+    const held = [
+      ...new Set([
+        ...giver.getActiveEmployments().map((e) => e.organizationPath),
+        ...(await giver.getMemberships()).map((m) => m.organization),
+      ]),
+    ];
     const wanted = (model.organization ?? '').trim();
     // ⭐ The house, named among the ones you work for (naming overhaul D-C5).
     let record = held.length === 1 && !wanted ? held[0] : undefined;
     if (wanted) {
       const path = await this.named(
         context,
-        EmploymentApi.organizationNamed(wanted, held.map((e) => e.organizationPath)),
+        EmploymentApi.organizationNamed(wanted, held),
         'house',
         wanted,
       );
       if (path === null) return;
-      record = held.find((e) => e.organizationPath === path);
+      record = held.find((p) => p === path);
     }
     if (!record) {
       if (held.length === 0) {
@@ -50,7 +57,7 @@ export default class JobQuitController extends JobControllerBase<QuitModel> {
       if (!wanted) {
         // The houses by what they call themselves — nothing named, so the
         // rule's `offered` is every one of them.
-        const houses = EmploymentApi.organizationNamed('', held.map((e) => e.organizationPath));
+        const houses = EmploymentApi.organizationNamed('', held);
         const list = houses.kind === 'none' ? houses.offered.join(', ') : '';
         return this.fail(
           context,
@@ -60,11 +67,11 @@ export default class JobQuitController extends JobControllerBase<QuitModel> {
       }
       return this.fail(context, `You hold no position at ${wanted}.`, 'not-employed');
     }
-    await giver.quitJob(record.organizationPath);
+    await giver.quitJob(record);
     const org =
       // A relation resolved at the act (the scan sweep): not booted.
-      await StuffApi.singleton(record.organizationPath).catch(() => null);
-    const name = org?.getPresentation() ?? record.organizationPath;
+      await StuffApi.singleton(record).catch(() => null);
+    const name = org?.getPresentation() ?? record;
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(Mml.compose`You quit ${name}.`)

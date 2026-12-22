@@ -441,7 +441,7 @@ own stages; spoilage reads it as an *input*. Nothing fuses them, and
 
 ⚠⚠ **And a corpse's species must be WARMED before it is asked anything.**
 A `Species` Idea is not resident at boot, and `SpeciesApi.isSentient`
-answers **false** for one that is not — so the "you cannot butcher a
+(now `OrganismMixin.isPerson()`, which fails closed) answered **false** for one that is not — so the "you cannot butcher a
 person" gate failed *open* on any corpse whose species nobody had touched
 yet. The live drive is what found it. `ButcherController` calls
 `SpeciesApi.preloadAnatomy` first and refuses outright on a species it

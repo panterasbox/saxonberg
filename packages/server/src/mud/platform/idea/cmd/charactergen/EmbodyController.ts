@@ -41,7 +41,7 @@ import type PrimaryAvatar from "../../../agent/PrimaryAvatar";
 import type { StartingKitEntry } from "../../../agent/PrimaryAvatar";
 import Login from "../../Login";
 import type { CharacterDraft } from "../../Login";
-import type Species from "../../species/Species";
+import type Species from "../../../../lib/species/Species";
 import type {
   CharGenOption,
   CharGenFieldKind,
@@ -247,16 +247,18 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
     display: (d) => d.speciesCommonName ?? d.speciesKey,
     options: (_d, cfg) =>
       cfg.species.map((s) => {
-        // Presentation (dossier + illustration) for this species, warmed
-        // by ensureSpeciesCards (dossier built by SpeciesApi). `image` is
-        // the bucket-relative key off the Species (Visible.illustration),
-        // config roster as fallback; the client prepends MEDIA_BASE_URL.
+        // The dossier for this species, warmed by ensureSpeciesCards (built
+        // by SpeciesApi). `image` is the bucket-relative key hanging on the
+        // Species NOW (Visible.getIllustration — a sync lookup, read at
+        // render so an approval shows), the config roster as fallback; the
+        // client prepends MEDIA_BASE_URL.
         const card = EmbodyController.getSpeciesCard(s.path);
+        const species = StuffApi.findByTemplatePath<Species>(s.path);
         return {
           value: s.key,
           label: s.label,
           description: s.description,
-          image: card?.illustration ?? s.image ?? null,
+          image: species?.getIllustration() ?? s.image ?? null,
           dossier: card?.dossier,
         };
       }),
@@ -485,16 +487,15 @@ function cap(s: string): string {
 export default class EmbodyController extends CommandController<EmbodyModel> {
   static #config: CharGenConfig | null = null;
   /**
-   * Per-species presentation (dossier + illustration key), keyed by
-   * template path. Pre-warmed once because the sync `options()` can't await
-   * the async Species resolution / dossier build. The dossier itself is
-   * built by `SpeciesApi.buildDossier`; this map is just the controller
-   * holding the results it needs to assemble its own sync payload.
+   * Per-species dossier, keyed by template path. Pre-warmed once because
+   * the sync `options()` can't await the async Species resolution / dossier
+   * build (which also stands the Species, so `options()` finds it). The
+   * dossier itself is built by `SpeciesApi.buildDossier`; this map is just
+   * the controller holding the results it needs to assemble its own sync
+   * payload. ⚠ Never the image: what hangs on a species changes when the
+   * PM's seat approves a draft, so `options()` reads it at render.
    */
-  static #speciesCards: Map<
-    string,
-    { dossier?: SpeciesDossier; illustration?: string }
-  > | null = null;
+  static #speciesCards: Map<string, { dossier?: SpeciesDossier }> | null = null;
 
   /** The active CommandContext for the in-flight execute (commit needs it). */
   private ctx!: CommandContext;
@@ -588,6 +589,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
   ): Promise<void> {
     if (!draft.speciesPath) return;
     const species = await StuffApi.singleton<Species>(draft.speciesPath);
+    // A name is drawn from a people's name banks (Personhood); a kind with
+    // none suggests nothing.
+    if (!MixinApi.hasPersonhood(species)) return;
     draft.suggestion = reroll
       ? await species.rerollName()
       : await species.suggestName(draft.realName);
@@ -741,6 +745,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
       vars: { name: draft.name },
       tags: ["founding", "embody"],
     });
+    // 5b'. ⭐ The people's temperament (species D10) — a light seed, written
+    //      once beside the founding deed; it fades as the person acts.
+    await avatar.seedSpeciesTemperament();
 
     // 5c. ⭐ The Arrival Note (economic bootstrap D10). A committed
     //     non-guest ISSUES a note to the Treasury and receives the
@@ -807,23 +814,18 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
 
   /** Test seam: drop the cached config + derived dossier cache. */
   /**
-   * Pre-warm the per-species cards (dossier via `SpeciesApi`, illustration
-   * off the Species). Idempotent. Tolerant — an unresolved species just
-   * gets no card.
+   * Pre-warm the per-species cards (dossier via `SpeciesApi`). Idempotent.
+   * Tolerant — an unresolved species just gets no card.
    */
   private static async ensureSpeciesCards(cfg: CharGenConfig): Promise<void> {
     if (EmbodyController.#speciesCards) return;
-    const cards = new Map<
-      string,
-      { dossier?: SpeciesDossier; illustration?: string }
-    >();
+    const cards = new Map<string, { dossier?: SpeciesDossier }>();
     for (const s of cfg.species) {
       try {
         const species = await StuffApi.singleton<Species>(s.path);
         if (!species) continue;
         cards.set(s.path, {
           dossier: await SpeciesApi.buildDossier(species, s.path),
-          illustration: species.getIllustration() ?? undefined,
         });
       } catch {
         /* unresolved species → no card (graceful) */
@@ -832,10 +834,10 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     EmbodyController.#speciesCards = cards;
   }
 
-  /** The cached card (dossier + illustration) for a species path. */
+  /** The cached card (the dossier) for a species path. */
   static getSpeciesCard(
     path: string,
-  ): { dossier?: SpeciesDossier; illustration?: string } | undefined {
+  ): { dossier?: SpeciesDossier } | undefined {
     return EmbodyController.#speciesCards?.get(path);
   }
 

@@ -18,7 +18,7 @@ jobs:
 questions:
   - ask: What would you like to do?
     kind: any-of
-    choices: [constable, show moderator, the Post, the floor]
+    choices: [constable, the Post, the floor]
   - ask: Have you moderated anywhere before? Where, and for how long — "never" is fine.
   - ask: Why do you want to?
   - ask: Two people are arguing in a public channel and it is turning personal. What do you do first?

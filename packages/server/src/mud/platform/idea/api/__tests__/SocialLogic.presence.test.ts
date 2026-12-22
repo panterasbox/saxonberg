@@ -55,6 +55,10 @@ class Viewer extends SensorMixin(NotifyPolicyMixin(Idea)) {
   recognizes(_subject: unknown): boolean {
     return true;
   }
+  // The *strangers* rule's question (species W6).
+  metInPerson(_subject: unknown): boolean {
+    return true;
+  }
 
   public received: MessageFrame[] = [];
   public connected = true;
@@ -152,7 +156,7 @@ beforeEach(async () => {
     salientFeaturesOf: () => "the actor",
     perceivedKeywords: () => [],
     kindOf: () => "npc" as const,
-    knowsTrueType: () => false,
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, tellAround: () => {}, floorOf: () => null, inFrame: <T,>(_v: unknown, render: () => T): T => render(),
   }));
 
   await makeRegistry();
@@ -181,8 +185,8 @@ async function bootPresence(): Promise<void> {
 describe("SocialLogic presence relay", () => {
   it("notifies a viewer who policied a managed guild (no contacts entry)", async () => {
     const v = makeViewer("v1");
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -208,8 +212,8 @@ describe("SocialLogic presence relay", () => {
     vi.spyOn(ConnectionApi, "originOf").mockReturnValue({ country: "Germany" });
 
     const v = makeViewer("v1");
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -225,7 +229,7 @@ describe("SocialLogic presence relay", () => {
     const v = makeViewer("v1");
     // A rule that doesn't contain the actor, and the actor is recognized
     // (so falls to everyone-else → silent).
-    v.setNotifyRule("managed:other", { onConnect: "show" });
+    v.setNotifyRule("/test/groups/other", { onConnect: "show" });
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -238,8 +242,8 @@ describe("SocialLogic presence relay", () => {
     const v = makeViewer("v1");
     // The ONLY non-silent match is an MQL ref → excluded → falls to
     // everyone-else (silent) → no frame.
-    v.setNotifyRule("mql:species:khazadicus", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|mql:species:khazadicus`);
+    v.setNotifyRule("mql:species:robustus", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|mql:species:robustus`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -250,8 +254,8 @@ describe("SocialLogic presence relay", () => {
 
   it("relays a logout symmetrically", async () => {
     const v = makeViewer("v1");
-    v.setNotifyRule("managed:fighter-guild", { onDisconnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onDisconnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedOut, { playerId: "actor" });
@@ -265,8 +269,8 @@ describe("SocialLogic presence relay", () => {
 
   it("rate-limits a second emit inside the window", async () => {
     const v = makeViewer("v1");
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -280,8 +284,8 @@ describe("SocialLogic presence relay", () => {
 
   it("a non-login event produces no presence frame (movement non-goal)", async () => {
     const v = makeViewer("v1");
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     // The relay subscribes only to login/logout — an arbitrary
@@ -294,9 +298,9 @@ describe("SocialLogic presence relay", () => {
 
   it("never leaks the viewer's rule list in the pushed frame (privacy)", async () => {
     const v = makeViewer("v1");
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    v.setNotifyRule("managed:secret-cabal", { onConnect: "silent" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    v.setNotifyRule("/test/groups/secret-cabal", { onConnect: "silent" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -317,8 +321,8 @@ describe("SocialLogic presence relay", () => {
   it("skips a linkdead viewer (scans online viewers only)", async () => {
     const v = makeViewer("v1");
     v.connected = false; // linkdead — no live Interactive to push to
-    v.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
@@ -337,8 +341,8 @@ describe("SocialLogic presence relay", () => {
     vi.spyOn(PlayerApi, "findAvatarByPlayerId").mockImplementation(
       (pid: string) => (pid === "actor" ? (selfHost as never) : undefined),
     );
-    selfHost.setNotifyRule("managed:fighter-guild", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|managed:fighter-guild`);
+    selfHost.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });

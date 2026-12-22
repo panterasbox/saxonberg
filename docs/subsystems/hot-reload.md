@@ -29,6 +29,8 @@ no new code path may introduce identity-based class checks.
 class HotReloadApi {
   // Mutators
   static reload(path: string): Promise<void>;     // load → swap registry
+  static reloadSet(paths: readonly string[]): Promise<ReloadSetReport>;
+                                                  // a file + its importers, all or nothing
   static rollback(path: string): void;            // swap current ↔ previous
   static unload(path: string): void;              // clear + freeze
 
@@ -38,6 +40,7 @@ class HotReloadApi {
   static getPrevious(path: string): Function | null;
   static getRegisteredPaths(): string[];
   static isFrozen(path: string): boolean;
+  static isCurrent(path: string): boolean;        // registered blueprint == the file on disk
 
   // Targeted invalidation
   static reloadHookManifest(): Promise<void>;
@@ -89,6 +92,67 @@ Concurrent `reload(path)` calls share one in-flight promise — the
 second caller waits for the first instead of starting a parallel
 import.
 
+⚠ A single-file `reload` re-evaluates the file **against the module
+cache**: its imports resolve to the copies already loaded. Reload a
+mixin and then the leaf that composes it, and the leaf is composed from
+the **old** mixin (probed during the live-ops build). That is what
+`reloadSet` is for.
+
+### Reloading a set — dependent reload ([live-ops.md](./live-ops.md))
+
+`reloadSet(paths)` reloads a changed file **together with every file
+that imports it**. It takes one generation number `G` (the same counter
+`reload` uses), writes the set's file URLs to
+`<os.tmpdir()>/saxonberg-hmr-<pid>/<G>.json`, and imports every file of
+the set as `<url>?hmr=G`. The loader hook's `resolve`
+(`services/loader/loader-hook.js`, registered after `tsx`'s, so it runs
+first) returns `nextResolve`'s answer untouched **unless** the importer's
+URL carries `?hmr=G` and the resolved file is in generation `G`'s list —
+then it appends `?hmr=G`. So:
+
+- inside the set every import — static, `export … from`, or `import()` —
+  lands on the generation's fresh copy, each file evaluated **once**
+  (the module cache keys on the URL), dependencies first, cycles as at
+  boot: a leaf re-evaluated in the set is composed from the **new**
+  mixin;
+- an import that leaves the set lands on the standing module, so shared
+  state stays shared;
+- a generation with no list (every single-file `reload`) re-points
+  nothing.
+
+**All or nothing.** The registry is touched only after every import has
+resolved: each file's class exports become its `current` in one
+synchronous pass and one `ModuleReloaded` is emitted per file. A throw
+anywhere — a syntax error, a top-level throw, a `@Final` violation —
+commits nothing and emits `ModuleReloadFailed` for the file whose import
+threw. New objects get the new code (everything resolving a class at use:
+`StuffApi.clone`, the logic factories, brains); every standing object
+keeps its old prototype chain until the next restart.
+
+**Which files make a set** is `ImportGraph`'s answer
+(`lib/update/ImportGraph.ts`): a static scan of the server's `src/` and
+every pack's `src/` (non-type-only `import`/`export … from`, side-effect
+imports, literal `import()`, resolved relative and by `@saxonberg/…`
+specifier; an Api's edge to its own logic file left out) —
+`dependentsOf(files)` is the transitive closure. It also answers two of
+the reload's checks: `stateOf(file)` (module state a second copy would split)
+and `instanceofTargets(file)` (a class some code tests with
+`instanceof`, which a standing object would stop matching). Whether a
+set may reload at all — the bound, the reach, those two checks — is the
+follower's classifier (`DeployNeed`, [live-ops.md](./live-ops.md)).
+
+`reloadSet` is gated to the follower's system root
+(`SystemRootOf('update')`) plus the sandbox guard; there is no verb for
+it. In a test world, `testharness reload-set <path>` computes a file's
+set and reloads it the same way. ⚠ Vitest runs no loader hook, so the
+re-pointing is tested by spawning `tsx` on a fixture tree
+(`api/__tests__/hot-reload.set.test.ts`).
+
+`isCurrent(path)` asks whether the registered blueprint is the file on
+disk now; `pack sync`'s code tail skips a file that is, so it never
+re-evaluates singly — against stale imports — a class a set reload has
+just swapped.
+
 ### TypeScript transpilation
 
 The cache-busted `import()` does no compilation of its own — it
@@ -127,6 +191,11 @@ is `access-denied` listing the extents the giver holds. See
 ## Integration
 
 ### `StuffApi.clone` (the only HMR-aware site)
+
+⭐ It asks the registry for the class's NAMED export and then for
+`default` — the cold path's own order. A row-backing class is a default
+export, and before the live-ops build the registry was asked by name only, so a
+reloaded row class never reached a clone.
 
 `clone()` consults `HotReloadApi.getCurrentExport(absPath, className)`
 before falling back to a bare dynamic import. Frozen paths throw "no
@@ -389,10 +458,14 @@ See [activity.md § The Scheduler — Lifecycle dispatch
 
 ### `ModuleApi`
 
-Untouched. The existing source transform stamps reloaded class
-objects normally via the cache-busted `?hmr=N` query. `ModuleApi`'s
-WeakMap is keyed by class object, so each reload's distinct class
-objects each get their own `ModuleId` entry; nothing collides.
+The source transform stamps reloaded class objects normally.
+`ModuleApi`'s WeakMap is keyed by class object, so each reload's distinct
+class objects each get their own entry; nothing collides. ⭐ The
+**module id** a reloaded class stamps under is its plain path —
+`#normaliseUrl` drops the `?hmr=N` query before the extension strip — so
+every `FromModule` gate naming the class keeps admitting the reloaded
+copy. (Before the live-ops build it stamped as `/lib/x/Decay.ts?hmr=1#Decay`
+and lost every gate naming it.)
 
 ### Composition validation
 
@@ -406,20 +479,14 @@ The subtle case: reloading the **mixin** alone is not enough.
 `class Coin extends StackableMixin(Idea)` captures the mixin
 function at evaluation time; reloading `Stackable.ts` produces a
 new mixin function but doesn't rewire `Coin`'s prototype chain.
-`Coin`'s constructor identity is unchanged, the WeakSet hit
-short-circuits, and the new check never fires. To rotate the
-validation, reload the **leaf** module too — that re-evaluates the
-class expression against the new mixin and produces a fresh
-`Coin` identity.
-
-No cascade. Editing a mixin doesn't fan out to every dependent
-leaf — that would re-instantiate live state while a player is
-mid-action. The pattern when a dev does want to rotate dependents:
-an MQL query (`world:[mixin.StackableMixin]`) to find the
-population plus an explicit reload of each leaf class. Forgetting
-this step is not a correctness bug — the old check keeps applying
-and the new constraint silently doesn't tighten, but nothing
-breaks.
+⚠ Reloading the leaf **singly** afterwards is not enough either: it
+re-evaluates against the module cache, so `Coin` is composed again from
+the OLD mixin (probed during the live-ops build; this paragraph used to say
+otherwise). Reload the two **as a set** — `reloadSet([Stackable, Coin,
+…importers])` — and the re-evaluated `Coin` is composed from the new
+mixin, gets a fresh identity, and `assertComposable` runs the new check
+at its first instance (`hot-reload.set.test.ts` proves it). Standing
+objects keep the old class and the old check.
 
 See [mixins.md § Composition validation](./mixins.md#composition-validation-__validatecomposition__)
 for the full mixin-side story.
@@ -459,6 +526,7 @@ subscribes via `EventApi.on(Events.Module*, listener)`.
 | Compile error in new module | `reload` throws, registry unchanged | `ModuleReloadFailed` |
 | Top-level execution error | `reload` throws, registry unchanged | `ModuleReloadFailed` |
 | `@Final` violation in reloaded class | `reload` throws (caught from `ModuleApi.stamp`), registry unchanged | `ModuleReloadFailed` |
+| Any of the above in one file of a `reloadSet` | `reloadSet` throws; NO file of the set is committed | `ModuleReloadFailed` for the file whose import threw |
 | Constructor throw on later clone | `clone` throws to its caller; registry stays on the new (broken) version. Caller may `rollback` and retry | (none — reload itself succeeded) |
 | `rollback` from Empty / V1 | throws | (none) |
 | `unload` from Empty | no-op, but emits intent | `ModuleUnloaded` |
@@ -470,9 +538,10 @@ Each successful reload creates new class objects under fresh
 instances via their prototype chain and from `ModuleApi`'s WeakMap.
 They go away when both go away. In long dev sessions with frequent
 reloads, accumulated stale class bindings grow until those refs are
-released. Bounded in practice; not a v1 concern. If it ever becomes
-one, the fix is bookkeeping the per-path `ModuleId` set so older
-entries can be deliberately released.
+released. ⚠ Measured (the live-ops build): Node's ESM module map keeps every
+evaluated module, so memory is **never returned** — ≈1.8 MB per
+generation of a 40-file set, linear over 100 generations; a typical
+qualifying set ≈0.4 MB. Only a restart returns it.
 
 ## Path normalization
 
@@ -508,8 +577,9 @@ fresh constructor identities.
   which `dest`-reload like any Stuff.
 - **State preservation across reload.** Existing instances keep
   their old prototype chain. No state migration to a new blueprint.
-- **CLI / HTTP / in-game command surfaces.** No user-facing trigger
-  in v1. Tests drive the API directly.
+- **An author's set reload.** The `reload` verb reloads one file
+  (type-checked, against cached imports); `reloadSet` has no verb — the
+  box's follower calls it, and `testharness reload-set` in a test world.
 - **Persistent audit log.** Subscribers to `Events.Module*` keep
   their own ledger if they want one.
 

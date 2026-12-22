@@ -1,0 +1,7 @@
+# A `group` act on the wizard or archwizard roll (paths P29): who is on
+# them confers code trust, so only `wizard grant` and `wizard revoke` change
+# them, whoever holds the path (worded by the build, G10).
+topic: shell.error
+facts:
+  path: text
+says: "The roll at {{ path }} changes only by `wizard grant` and `wizard revoke`."

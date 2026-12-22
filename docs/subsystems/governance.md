@@ -67,13 +67,19 @@ Three population-shaped concepts, deliberately distinct:
 ⭐ **Offices are rows that cite law** (archive build, D50 — the owner,
 2026-12-06: *"offices as law rows"*). Creating an office is a legislative
 act, so no code table lists the seats: each office is one document of the
-**`office` kind** at `/compact/offices/<key>` (shipped in-tree from the
-platform pack's `content/compact/offices/`), naming its display name,
+**`office` kind** at `<body>/offices/<key>` — the Compact's at
+`/compact/offices/<key>` (shipped in-tree from the platform pack's
+`content/compact/offices/`), a guild's under its own path (the Guild Clerk,
+`/guild/moderators/offices/clerk`, the saxonberg pack; paths D10) — naming its display name,
 branch, origin, who appoints it, and **`createdBy`** — the provision that
 creates or schedules it (`<leaf>/<id>`: the constitution for an elected
 seat, the Offices Act's Schedule for an executive one). The law is the
-record; the row is what the code reads. `OfficeCatalogue`
-(`platform/idea/catalogue/OfficeCatalogue.ts`, a `DocumentCatalogue`) parses a row
+record; the row is what the code reads. ⭐ **An office's identity is its
+row's PATH** (paths D10): its key (the path's leaf) is the word a person
+types and is unique only within its body, so two bodies' offices may share
+a key. `OfficeCatalogue`
+(`platform/idea/catalogue/OfficeCatalogue.ts`, a `DocumentCatalogue`) loads
+`office` documents under any path and parses a row
 into an `Office` (refusing an unknown branch or origin, a malformed
 `appointedBy` or a `createdBy` that cites nothing), loads a seat on first
 ask and keeps it, and reads the whole kind once for the roster.
@@ -83,13 +89,18 @@ ask and keeps it, and reads the whole kind once for the roster.
 vocabularies (the "Named value-object / vocabulary / registry" module
 category — one module, one concept).
 
-- **`Office`** — an immutable value-object: `key` (stable slug),
+- **`Office`** — an immutable value-object: `path` (its identity), `key` (the leaf),
   `displayName`, `branch`, `origin`, `createdBy`, and **`appointedBy`** — the key of
   the office that seats this one, or `null` for an **elected** seat
   (`isElected()`); and **`electedIn`** — the path of the body whose vote
   seats it (the three Speakers: `/compact/legislature`), or `null` — no
   body's election seats it (the Prime Minister's is not built). A body's
   `seat: { office }` is valid only in that body (floor audit #1, D213).
+  ⭐ **A Speaker is a kept seat** (paths D9): the office row stays (the law
+  creates it; `office list` prints it), but its holder is read from the
+  body's seat — the latest seating in that house's election record — never
+  from `office_holders`. `electedIn` is the lock: the registry reads a
+  Speaker's holder only from the body its row names.
   Accessors only, no persistence, no Stuff. There is
   **no `cardinality` and no `mustBeFilled`** field — every v1 office is
   singular, and a seat is held or vacant (§ Vacancy).
@@ -105,7 +116,7 @@ category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **The shipped rows** — eleven seats, the Compact's own (a private body heads itself; see below):
+- **The shipped rows** — the seats below (the Minister of Engineering, S.9, beside them), the Compact's own (a private body heads itself; see below):
 
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
@@ -118,8 +129,18 @@ category — one module, one concept).
   | `minister-of-trade` | Minister of Trade | executive | established | `prime-minister` | `offices-act/S.5` |
   | `registrar-of-corporations` | Registrar of Corporations | executive | established | `prime-minister` | `offices-act/S.6` |
   | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
+  | `receiver-general` | Receiver-General | executive | established | `prime-minister` | `offices-act/S.8` |
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
+  | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.10` |
+  | `surveyor-general` | Surveyor General | executive | established | `prime-minister` | `offices-act/S.11` (DRAFT — paths W11; holds title over `/address`, the locality tree — [address.md](./address.md)) |
+
+  ⭐ **`appointedBy` may be a list** (the standing build, W4 — owner ruling
+  R-G1): the Sergeant at Arms is seated by *the Speakers*, any one of whom
+  may seat it. Its organization (`/compact/legislature/organization/sergeant-at-arms`)
+  heads the three floor deputies and holds the floor's title for the
+  legislature; being a legislative seat's, the executive's proprietor
+  override does not reach it (`EmploymentLogic.isProprietorOf`).
 
   ⚠ The Archive statute is not yet written, so the Archivist cites
   the constitutional rule it serves (VI.5, the record in more hands than
@@ -141,12 +162,27 @@ row — so a new row (a statute creating an office) never touches a seat.
 A seat is **seated** or **vacant**. What a vacancy means is the seat's
 kind:
 
-- **A vacant appointed seat's duties rest with its appointer** — for
+- ⭐ **`appointedBy` names offices within the same body** (paths D10): a
+  key resolves against the row's own `offices/` folder (`<body>/offices/<key>`),
+  else the body's house seat of that key (the Guild Clerk's `guild-master` is
+  the guild body's kept seat). A body's office can seat nobody into another
+  body's office.
+- **A vacant appointed seat's duties rest with its appointers** — for
   every executive seat, the Prime Minister. `holdsOffice(player,
   office)` is true for the holder, and, while the seat is vacant, for
-  whoever may exercise the office that seats it (the walk stops at a
+  whoever may exercise an office that seats it (the walk stops at a
   seat it has already walked, so `appointedBy` can never cycle). So a vacant
   Governorship still has a hand on `reserve`: the Prime Minister's.
+  ⭐ **When none of its appointers can carry them** — every one an elected
+  seat standing vacant — **they rest with the Prime Minister** (the
+  vacant-office rule; standing R-G1): the Sergeant at Arms is the Prime
+  Minister's to seat until a Speaker sits, and then the Speakers' alone.
+  ⚠ **The Prime Minister's fallback reaches only offices under
+  `/compact`** (Offices Act 2.3; paths D22): a body's office whose
+  appointer is vacant waits for its own appointer — the Guild Clerk cannot
+  be seated while the Guild Master's seat is empty.
+  `OfficeRegistry.appointersNow` is the one read (`dutiesWith` is its first);
+  `office assign` asks it, and `office vacate` says whose the duties became.
 - **A vacant elected seat has no duties.** Nobody appoints it; a vacant
   Speaker's seat is simply empty, and `holdsOffice` is false for
   everybody — so nobody certifies that house's counts early or holds them,
@@ -179,12 +215,12 @@ regulated form of an executive override is the warrant
 ([executive-warrant-slate](../slates/society/executive-warrant-slate.md)).
 
 The founder's account is recognized by **external credential**, resolved
-through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
+through the Google or Twitch `AccountLink` that names the account
 ([identity](../../packages/server/src/mud/lib/identity/)):
 
 - `FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE` (env, read at
   `OfficeRegistry.onCreate`). Both normalized lowercased for
-  comparison; the Twitch handle matches the lowercased `TwitchProfile.login`
+  comparison; the Twitch handle matches the Twitch link's lowercased `handle`
   case-insensitively. ⛔ The env values are the **recognizer only** — never
   a label. `founderLabel` was deleted (front-page-sources D9): no email or
   handle is printed by `office list`, a group roster or the front page.
@@ -209,8 +245,10 @@ is vacant until configured (the deploy contract, mirroring absent
 ## Sparse-handoff occupancy
 
 `lib/governance/OfficeHolder.ts` is the persistence Document
-(`office_holders` collection, `{officeKey, holderId}`, the `Group`
-Document precedent with a single scalar holder). **The sparse contract:
+(`office_holders` collection, `{path, holderId}` — keyed by the office
+row's **path**, unique; paths D10 — with a single scalar holder). A seat a
+body keeps (a Speaker, the Guild Master) has no row here: it is read from
+the body's election record (paths D9). **The sparse contract:
 absence of a row = the seat is vacant** (for the Prime Minister's seat,
 held by rule — above).
 
@@ -221,8 +259,13 @@ held by rule — above).
   the founder's other characters hold no seat, and changing the founder's
   Compact character moves the Prime Minister's seat with no write.
 - `assign(player, office)` upserts the explicit-holder row (replacing any
-  prior — auditable). ⭐ It seats only an account's **Compact character**:
-  `CompactLogic`'s assign path (the verb and its `@TestOnly` twin alike)
+  prior — auditable). ⭐ Under `/compact` it seats only an account's
+  **Compact character**: the rule is read from the **`polity` document**
+  at `/compact` (kind `polity`, `holders: compact-character`, citing
+  Offices Act 2.2; paths D21) by `CompactLogic`'s one check,
+  `seatRefusal` — asked at every seating (an appointment, an election's,
+  the harness's) of the nearest polity at or above the seat's path. A seat
+  under no such declaration (a guild's office) goes to any character. It
   refuses any other with `office-needs-compact-character`, whose words
   never name which character IS that account's (D10a — the link between an
   account's characters stays closed to other players). `vacate(office)`
@@ -305,14 +348,15 @@ collapse the tier.)
   the Capital House (vacant)*). The roster (offices, branch, origin,
   current holder or vacancy) is **publicly readable** — governance is
   transparent by constitutional design (Art. VII).
-- **The elected seating** — `CompactApi.seatElected(officeKey, playerId,
-  electedBy)` (the floor build, D27, D86), gated to `FloorLogic`: the
-  Compact-character check and the same write `assignOffice` makes, then the
-  announcement through the one emitter of `Events.OfficeChanged`, worded by
-  `office-ticker-elected` (*The Capital House elected Wren as its
-  Speaker.* — `electedBy` names the body, which the office row cannot). An
-  appointed seat reaching it throws: nobody appoints an elected seat, and
-  nothing elects an appointed one.
+- **The elected seating** — `CompactApi.seatElected(bodyPath, houseKey,
+  playerId, electedBy, seatTitle, seatName)` (the floor build, D27, D86;
+  reshaped by paths D9), gated to `FloorLogic`: every body seat is the
+  body's own, kept by its election's record, which the floor writes once
+  this answers. It asks the polity check over the body's path
+  (`seatRefusal`), then announces through the one emitter of
+  `Events.OfficeChanged` — for every body's seat, the guild's included —
+  worded by `office-ticker-elected` (*The Capital House elected Wren as its
+  Speaker.* — `electedBy` names the body, `seatTitle` the seat's word).
 - **Gated mutations** — `CompactApi.assignOffice` / `vacateOffice` carry
   string-keyed `FromModule` narrow entries for
   `OfficeAssignController` / `OfficeVacateController` (string-keyed to
@@ -345,6 +389,13 @@ played body, a citizen of the Compact; moved off `Persona` with `court`,
 `bill`, `chamber` and `election` sit beside it):
 
 - `office list` (and bare `office`) — the **public** roster (any player).
+  `--in <body>` reads another body's roll (`<body>/offices/*` and its kept
+  seats): its path, or the last part of it when that names one body
+  (`office list --in moderators`); `--in` resolves among `body` and
+  `polity` documents, so the Compact is named by its polity. Without it,
+  the Compact's. `office assign alice clerk --in moderators` seats a
+  guild office; `assign` checks that the actor holds an appointing office
+  or seat **of that body**.
   Each line reads `<Office> [<branch>/<origin>] — <holder>`, where the
   holder is the seated character's name, `vacant` for an elected seat, or
   `vacant · duties with the Prime Minister` for an appointed one.
@@ -403,7 +454,7 @@ the **organization** the office heads. `ParcelOwner` has an
 `organization` kind (`{ kind: 'organization', templatePath }`,
 [parcel.md](./parcel.md)); the platform pack's manifest claims its
 roots (`/obj`, `/cmd`, `/domain`, `/compact`, `/studio`, `/home`,
-`/platform`, `/blueprints`) for `/compact/executive`, the Office of the
+`/platform`, `/blueprints`) for `/compact/executive/organization/prime-minister`, the Office of the
 Prime Minister. The title admits the organization's **staff** (every
 non-exited position holder, `EmploymentApi.holdsPosition`) and its
 **appointing authority** — the PM's seat, `CompactApi.holdsOffice`
@@ -534,7 +585,7 @@ ordinary character in one office) returns as soon as this is fixed.
 
 `Office` gains `minister-of-finance` (appropriates from the treasury —
 `treasury appropriate`; `requiresFinanceMinister`), `minister-of-trade`
-(the organization `/compact/trade` holds every `/trade/<x>` and `/stuff*`
+(the organization `/compact/executive/organization/trade` holds every `/trade/<x>` and `/stuff*`
 extent — the trade groups are gone) and `registrar-of-corporations` (owns
 each corpo's `<key>-committee` group; the committee appoints the corpo's
 business). The Governor of the Reserve sets `reserve.*` and the capital
@@ -551,7 +602,7 @@ holds the count at zero. See [credit.md](./credit.md).
 The ninth office, `high-constable` (`executive`, `established`, appointed
 by the Prime Minister; while vacant, its duties are the Prime
 Minister's). It is the appointing
-authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
+authority of the Constabulary (`/compact/executive/organization/constabulary`, `realm: ooc`), whose
 head chair is held **ex officio** by the office holder and whose `constable`
 chairs it fills with `house appoint`. Both chairs carry a moderation grant.
 The office does not judge: a sentence (permanent, account, network) is a
@@ -631,7 +682,7 @@ substrate:
   or erases the record alone. While the seat is vacant its duties — and
   so its share — rest with the Prime Minister, and `archive` says so.
 - **The share follows the seat.** `/ops/archive/share-archivist` is
-  titled to the organization `/compact/archive` ("the Archive"), whose
+  titled to the organization `/compact/executive/organization/archive` ("the Archive"), whose
   appointing authority is the Archivist's office, so appointing an
   Archivist moves the title with no write ([access.md](./access.md)
   § `/ops`).
@@ -670,3 +721,21 @@ See [archive.md](./archive.md).
   lints learned one rule for it: a directory named for any in-tree kind
   (`cmd`, `ops`, `offices`) holds documents wherever it sits, unless its
   parent is `idea`.
+- **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — W4:
+  `appointedBy` may be a list; `OfficeRegistry.appointersNow` and the
+  vacant-office residual (every appointer an empty elected seat → the
+  Prime Minister); the Sergeant at Arms (Offices Act S.10), seated by the
+  Speakers, heading three floor deputies and holding the floor's title.
+- **The paths build (2026-12, `caf50648df..cf9ad4621c`, MR !905)** — W6:
+  `office_holders` keys on the office row's path; `OfficeCatalogue` reads
+  offices under any body (`<body>/offices/<key>`), `office … --in <body>`,
+  `appointedBy` resolved within the body; the Speakers became kept seats
+  read from the body's election record (`BodySeat` one shape, always kept;
+  `seatElected` takes the body and house); the one-Compact-character rule
+  moved into the `polity` document at `/compact`, asked once per seating;
+  the Prime Minister's vacancy fallback reaches only `/compact`; the
+  saxonberg pack's Guild Clerk (charter 1.8, DRAFT) is the first non-Compact
+  office. W6b: the Office of the Prime Minister's row moved to
+  `/compact/executive/organization/prime-minister` (`/compact/executive`
+  is now a plain folder) and the six executive organizations to
+  `/compact/executive/organization/<name>`; W11 added the Surveyor General.

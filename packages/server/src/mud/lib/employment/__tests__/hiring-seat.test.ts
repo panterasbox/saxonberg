@@ -144,11 +144,11 @@ describe('Question — one prompt that checks its own answer', () => {
     const q = new Question({
       ask: 'What would you like to do?',
       kind: 'any-of',
-      choices: ['constable', 'show moderator', 'the Post', 'the floor'],
+      choices: ['constable', 'the Post', 'the floor'],
     });
-    expect(q.accept('constable, Show Moderator, constable')).toEqual({
+    expect(q.accept('constable, The Floor, constable')).toEqual({
       ok: true,
-      value: 'constable, show moderator',
+      value: 'constable, the floor',
     });
     expect(q.accept('the post, the floor')).toEqual({ ok: true, value: 'the Post, the floor' });
     expect(q.accept('constable, sheriff')).toEqual({ ok: false, kind: 'not-a-choice', words: ['sheriff'] });
@@ -293,7 +293,7 @@ describe('the guild — a membership seat, its employers, its reviewer', () => {
     ]);
     expect(guild.membershipSeat()?.key).toBe('member');
     expect(guild.hiringEmployers()).toEqual(hiredBy);
-    expect(guild.reviewerWords()).toBe('the guild master');
+    expect(guild.reviewerWords()).toBe('the Guild Master');
     const shop = org(SHOP, { kind: 'office', office: 'minister-of-trade' }, [seat()]);
     expect(shop.membershipSeat()).toBeUndefined();
     expect(shop.hiringEmployers()).toEqual([]);

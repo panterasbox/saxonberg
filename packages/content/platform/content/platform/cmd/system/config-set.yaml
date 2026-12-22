@@ -11,6 +11,10 @@ help: |
   A political dial — a tax, a levy, a capital control — is Tier C and is
   not set here: the seat sets it through its own verb (the Minister of
   Finance's `treasury set`, the Governor's `reserve set`), on the record.
+
+  `--at <place>` is refused: a place's own value of a legal parameter is
+  set by the seat its law names (the sales tax on Market Street:
+  `treasury set banking.salesTaxRate 0.05 --at market-street`).
 examples:
   - cmd: config defaultStartLocation /world/lounge/place/lounge
     note: Set a setting to a new value
@@ -25,3 +29,9 @@ args:
   - name: value
     type: string
     required: true
+options:
+  # ⭐ paths W9: refused, naming who sets the key at a place.
+  at:
+    type: string
+    field: at
+    description: "A place — always refused: a place's own value is set by the seat its law names"

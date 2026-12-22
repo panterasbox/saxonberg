@@ -5,8 +5,8 @@ category: social
 controller: /platform/idea/cmd/social/speech/soul/SoulListController
 description: "The emote catalogue: list / show / search for anyone; make / edit / delete / disable / enable for the soul committee"
 help: |
-  The catalogue of built-in emotes — the curated verbs like `wave`,
-  `nod`, and `cheer` that everyone can perform. `soul list`, `soul
+  The catalogue of built-in emotes — the curated words like `;wave`,
+  `;nod`, and `;cheer` that everyone can perform. `soul list`, `soul
   show` and `soul search` are anyone's.
 
   The soul committee holds the emote extent (`/expression`), and the

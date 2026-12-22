@@ -1,17 +1,15 @@
 # Labor standing slate — standing is individual, labor is collaborative
 
-> **Status: UNBUILT, and one arm ships.** `CreditRouting` routes
-> attributed engagement at a location to that content's author and into
-> the labor stock; `CreditShare.weight` is hardcoded to `1` with the
-> contributor-set model named in
-> [provenance.md](../../subsystems/provenance.md) § Deferred.
-> **Left:** ⭐ **`/studio/` in `UNRELEASED_PREFIXES`** (a one-line live
-> gap) · ⭐ **path-grained routing** (which dissolves most of the problem)
-> · the contributor set as a **declared fact** · the role × magnitude
-> vocabularies · the renewing obligation + non-redistributive lapse · the
-> six-ledger audit **join**
-> **Size:** a build (the join) — ⭐ but **two one-line-ish fixes get
-> most of it**, and the contributor set is a tail.
+> **Maturity:** built in part · 2026-12-17 — § 9c shipped in build/standing (!890) → [standing-ledger.md](../../subsystems/standing-ledger.md), [provenance.md](../../subsystems/provenance.md)
+
+> **Status: PARTIAL** — § 9c's alpha model shipped in build/standing (!890): Make as a rate per unit of play (the
+> content and code draws over the play bucket, a provisional meter), path-grained shares from git (`ProvenanceApi.sharesOf`
+> over the `AuthorshipProjection`, `git:<email>` held credit), code bound to law with clause tests (the probe), pledged
+> standing, the statutory awards (moderation pay, merit, milestones, membership) and receipts → [standing-ledger.md](../../subsystems/standing-ledger.md).
+> **Left:** the contributor set as a declared fact · the role × magnitude vocabularies · the renewing obligation and
+> non-redistributive lapse · the six-ledger audit join · binding code to law in full · the recusal threshold from
+> ratification and the backtest · pay for juries and clerks, codification and fix bounties
+> **Size:** a build (the contributor set and the join); the 9c remainders are each a tail.
 
 **Captured 2026-10-04.**
 
@@ -381,9 +379,21 @@ are."*
 
 ## 9c. ⭐⭐⭐ The alpha model — one unit, split between content and law (2026-12-12) **[DECIDED in shape — the owner]**
 
+> ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The
+> subsections below are the design record; what stayed open is in the status block and the plan's deferred seams
+> (the meter in full → [metering-slate](./metering-slate.md); executive bounties → [agreement-slate](./agreement-slate.md)).
+> `CreditRouting` and the labor tap described under *What shipped* are retired — Make is the week's draw over the play bucket.
+
 The owner, before the alpha ships the lounge, Dave's Bar, Market Street and Saxonberg — all his: *"With that content, what
 labor standing should I be entitled to? … what standing is awarded by 'the machine' and what is awarded by discretion …
 how do we know I did any of this? Are there records we need to keep and backfill?"*
+
+> ⚠ **Corrected 2026-12-16:** *"The draw ships"* below is stale — the floor build turned the labor tap off (floor D28:
+> no faucet writes the labor log). The pipe's pieces remain; nothing runs it.
+>
+> ⭐ **Draw stays morally blind — by design (2026-12-16, the owner).** Make pays **use**, Play pays **conduct**: content earns
+> by being played, whatever it is (frontier earns by use, 12-12). The legislature's levers are the law share's weights,
+> the conduct code and the court striking content — never a moral reading inside draw.
 
 ### What shipped, and why the owner has earned nothing
 
@@ -414,6 +424,16 @@ nowhere — the pipe works; nobody's name is on the work.
    *"framing merit-based labor as the ability to recognize law and satisfy it with new content makes this measurement maybe
    apt"* — and the legislature decides what is valued by writing law: the pen, all the way down. Every receipt names clauses
    (*this unit: 60% the bar; 25% Teleport §2, Commerce §4; 15% the sword's maker*).
+
+### ⭐⭐ What draw pays for — written content, never conversation (2026-12-16) **[DECIDED — the owner: *"yes … write it up"*]**
+
+Draw pays the authors of what is played, and content is *the game itself* — so it is labor **whoever owns it**, a private
+paper included. Closes journalism-slate's gap (*whether reading a release counts*).
+
+- **Written content pays draw** — an article, a release, a published guide, a wiki page: the game's renewed content. A
+  private paper's writers earn labor for it; writing and moderating are different acts, so *one act, one chamber* holds.
+- **Conversation never pays draw** — chat lines, forum replies, Help answers. Those reach **consumer** through tropes (the
+  thanks beat — standing-mint-slate Part 14). Otherwise every reply is a labor faucet and volume is how you earn.
 
 ### The binding — code to law, expressive
 
@@ -647,7 +667,7 @@ use* — [publication-slate](../platform/publication-slate.md)): **the content s
 frontier place or sword credit you, law or no law; **the law share is for law-bound code**; an outlaw with a better idea
 **proposes the law** that would make it standard, then builds to it.
 
-### ⭐⭐ The pool and its split (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+### ⭐⭐ The pool and its split (2026-12-12) **[SUPERSEDED 2026-12-16 — § *Make is a rate per unit of play*]**
 
 Already ruled: **one labor pool per period, split among the faucets by law** (standing-mint Part 11), and awards as **a share
 of the period's labor standing, not a fixed number** — scale-invariant ([separation-of-powers-slate](./separation-of-powers-slate.md)
@@ -676,6 +696,57 @@ underpaid?* is one amendment):
 5. **At alpha** — draw is all the owner's; the mods' bounties from the statutory share; the PM's bonus and the founding grant
    amortized there; allowances are the PM's merit awards.
 
+### ⭐⭐⭐ Make is a rate per unit of play — content and code on their own terms (2026-12-16) **[DECIDED — the owner: *"yes model B, separate lines"*]**
+
+**Supersedes § *The pool and its split*** (the fixed weekly pool P and its 70/20/10 split). The owner: *"we need to allow for
+some inflation of make standing"* — and *"there's a split between what I get as a core code author … but then there's the
+content that someone is creating with that code … each needs to earn on their own terms."*
+
+Three models were weighed (requirements, *standing-make-play*): **A** a fixed pool (zero-sum among authors), **B** a rate per
+unit of play, **C** a pool per active member. **B is chosen:**
+
+1. **Each player-bucket of real activity mints at fixed rates**, set in law: so much to **the content it touched** (the place
+   and the things used — the instance; by presence), and so much to **the clauses that ran** (the code that enforces them; by
+   clause weight, laws-per-execution). **Neither comes out of the other** — the 75/25 split of one unit is gone.
+2. **Two lines a week** for an author who is both: *draw as content author* and *draw as developer* — even when one person.
+3. **Why B** — lens 7: under a fixed pool every reviewer of new content loses by approving it (at alpha the founder is the
+   only author and the only reviewer); under B an incumbent loses nothing to a newcomer. Lens 6: pay follows play that was
+   really there; authors cooperate rather than compete for a fixed pie. And it matches Play — both chambers are per-act
+   rates, each house sized within itself.
+4. **What B costs** — farming play mints Make; the guards are Play's: activity from real accounts other than the author's,
+   nothing between one account's characters, buckets per player, sham play is the court's.
+5. **Statutory awards are fixed amounts with per-person caps** — no share, nothing scaled down in a busy week. The **allowance
+   cap** is a weekly number in law — **0 at alpha** (no discretionary standing).
+6. **Decay still bounds every stock** — standing settles near recent inflow × half-life ÷ ln 2, so growth never piles up.
+7. **What earns as code** — only code bound to a clause, wherever it lives (`/lib` or a pack's `src/`); plumbing that
+   enforces no law earns through fixes, not draw. Rows — places, things, recipes, wiki pages — are content.
+
+**Starting values (received law):** content 10 per player-bucket; code 3 per player-bucket that ran a verified clause, split
+by clause weight. **Altitude:** per-play rates, two lines, no pool — **invariant** in shape; the rates — **legal parameters**.
+
+### ⭐⭐⭐ Pledged standing — promised before it is minted (2026-12-16) **[DECIDED — the owner: *"yes to all four"*]**
+
+The owner: *"I think we need a concept of standing escrow … a promise of standing recorded somewhere central so that we
+can always track our current total possible standing mint/debt, maybe even set a ceiling on it. this is where
+discretionary spending can also possibly show up … I don't think we wanna mint standing until a job is done but we want
+to do everything-but."* The precedent is public finance's **obligations** (encumbrances): a promise against a budget is
+recorded when made and paid when delivered — and the US Antideficiency Act's *no commitment beyond what you were given*.
+
+1. **A pledge is Make promised, not minted** — recorded centrally when the promise is made, counting toward nobody's vote.
+   It closes one of two ways: a **mint** line citing it (the work is done) or a **release** line (it lapsed or was
+   withdrawn).
+2. **Everything promised and not yet final is a pledge** — an executive bounty posted but not done; **moderation pay** for a
+   resolved report awaiting its case or hold; a discretionary award, pledged first and minted when it vests.
+3. **Always readable** — the outstanding total per chamber and per body that pledged it, beside what was minted this week.
+4. ⭐ **The ceiling — on outstanding pledges, per body**, set in law: a body may not pledge past it (the Antideficiency rule
+   for standing). **Discretion lives here** — the PM chooses what to pledge to; the law fixes how much. The ceiling
+   **replaces the allowance share and its cap**. Starting value (received law, the floor's to retune): **the executive,
+   2,000 Make outstanding**; moderation pay is bounded by its per-moderator weekly cap, not a body ceiling.
+5. **Play is never pledged** — it is read from conduct after the fact; debt stays a balance on a person.
+6. **An opening's `pays`** lists zorkmids (held in escrow) and Make (**pledged**) — never a standing field on a contract.
+
+**Altitude:** pledge-before-mint and the ceiling's existence — **invariant**; each body's ceiling — **legal parameter**.
+
 ### ⭐⭐ Conflict rules for law-writers (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
 
 The cooperative slate's bar (*the unit of conflict is the pair (identity, matter), never the person* —
@@ -701,6 +772,8 @@ rest ([guild-slate](./guild-slate.md) § *Authors' conflict of interest*).
 6. **When everyone near the matter is conflicted, the status quo holds.** The other houses decide; if no voter without a stake
    remains anywhere, the current value stands and the attempt is logged. A conflicted floor cannot raise its own pay, and
    governance does not stall on anything else — the cooperative slate's *degrade gracefully, never fail closed or wide open*.
+⚠ *Refined 2026-12-16 (the owner: "I'll recuse when I want to and won't when I don't"):* **before ratification recusal is
+   each member's choice**; the stake is still shown on every ballot. Rules 3–6 bind from ratification.
 7. **Received law is the largest conflict, and ratification cures it.** The founder wrote the received clauses that pay him
    (the founding grant, the alpha content share). At ratification these rules apply in full: he is recused on the founding
    grant's private act, which names him, and on any weight vote where his stake is particular; pre-ratification standing is

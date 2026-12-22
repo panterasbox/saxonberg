@@ -1,0 +1,8 @@
+# `apps install <word>` where two packs list an app by that word (paths W4):
+# every listing's path, so the person can give more of the one they mean.
+# The requirements' transcript line.
+topic: shell.error
+facts:
+  word: text
+  paths: text
+says: "{{ word }} names more than one app: {{ paths }}. Give the path."

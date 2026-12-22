@@ -18,17 +18,14 @@ import { fileURLToPath } from "url";
 import YAML from "yaml";
 
 const LOUNGE_DIR = fileURLToPath(
-  new URL("../../../../../../content/saxonberg-lounge/content/world/lounge/", import.meta.url)
+  new URL("../../../../../../content/panterasbox-lounge/content/world/lounge/", import.meta.url)
 );
-// Brands live in the five corpo packs (each corpo's own marks) plus the
-// generic-objects pack for the one independent brand (crowsfoot-gin, `owner: ""`).
+// A firm's marks live under the firm, at `/corpo/<firm>/brands/<mark>`
+// (paths W5): a sign's `brand:` names one by its word, the path's leaf.
 const CONTENT = fileURLToPath(new URL("../../../../../../content/", import.meta.url));
-const BRAND_DIRS = [
-  ...["aevex", "goodkin", "hollis", "veshko", "vionne"].map(
-    (k) => `${CONTENT}corpo-${k}/content/stuff/idea/corpo/Brand/`,
-  ),
-  `${CONTENT}trade-distilling/content/stuff/idea/corpo/Brand/`,
-];
+const BRAND_DIRS = ["aevex", "goodkin", "hollis", "veshko", "vionne"].map(
+  (k) => `${CONTENT}corpo-${k}/content/corpo/${k}/brands/`,
+);
 
 interface Seed {
   class?: string;
@@ -44,10 +41,8 @@ function brandKeys(): Set<string> {
     BRAND_DIRS.flatMap((dir) =>
       readdirSync(dir)
         .filter((f) => f.endsWith(".yaml"))
-        .map((f) => {
-          const seed = YAML.parse(readFileSync(`${dir}${f}`, "utf8")) as Seed;
-          return String(seed.data?.key ?? "");
-        }),
+        .filter((f) => (YAML.parse(readFileSync(`${dir}${f}`, "utf8")) as Seed).class === "/platform/idea/corpo/Brand")
+        .map((f) => f.replace(/\.yaml$/, "")),
     ),
   );
 }
@@ -129,17 +124,19 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
       bin: "/trade/hospitality/thing/ice-bin",
       board: "/trade/haulage/thing/works-board",
       bench: "/trade/haulage/thing/receiving-bench",
-      reward: 30,
+      reward: 3,
     });
   });
 
-  it("the menu offers every one of the 24 libation lines, each priced", () => {
+  it("the menu offers every one of the 26 libation lines, each priced — 3z a drink, 1z a coffee or soft drink (standing W11)", () => {
     const menu = loadLounge("thing/bar-menu.yaml").data ?? {};
     // Offered by PATH; priced by the recipe's word (the path's leaf).
     const offered = (menu.offeredRecipes as string[]).map((p) => p.slice(p.lastIndexOf("/") + 1));
     const prices = menu.prices as Record<string, number>;
-    expect(offered.length).toBeGreaterThanOrEqual(24);
-    for (const id of offered) expect(prices[id], id).toBeGreaterThan(0);
+    expect(offered.length).toBe(26);
+    for (const id of offered) {
+      expect(prices[id], id).toBe(id === "coffee" || id === "soft-drink" ? 1 : 3);
+    }
     for (const id of ["martini", "mojito", "gin-tonic", "pint", "glass-of-red", "soft-drink", "coffee"]) {
       expect(offered).toContain(id);
     }
@@ -205,6 +202,11 @@ describe("Dave's Bar — neon adornments", () => {
     expect(templates).toContain("/world/lounge/thing/neon-aevex");
   });
 
+  it("⭐ the Volk sign's mark lives under Veshko — `/corpo/veshko/brands/volk` (drive 21)", () => {
+    expect(loadLounge("thing/neon-veshko.yaml").data?.brand).toBe("volk");
+    expect(existsSync(`${CONTENT}corpo-veshko/content/corpo/veshko/brands/volk.yaml`)).toBe(true);
+  });
+
   it("every neon sign carries a real brand mark and emits light", () => {
     const keys = brandKeys();
     for (const file of SIGNS) {
@@ -223,20 +225,24 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
   // about each one individually." The advance is per-house DATA on the
   // house's own row; this is the census that no second house names one
   // until the owner rules on it by name.
-  it("only Dave's Bar's row names an `openingAdvance`, sized to a full restock plus a day's wages", () => {
+  it("only Dave's Bar's row names an `openingAdvance`, sized to a full restock's carriage plus a day's wages", () => {
     const naming: string[] = [];
     for (const file of walkYamlFiles(CONTENT)) {
       if (!/\bopeningAdvance:/.test(readFileSync(file, "utf8"))) continue;
       const row = YAML.parse(readFileSync(file, "utf8")) as Seed | null;
       if (row?.data && "openingAdvance" in row.data) naming.push(file.slice(CONTENT.length));
     }
-    expect(naming).toEqual(["saxonberg-lounge/content/world/lounge/idea/business.yaml"]);
+    expect(naming).toEqual(["panterasbox-lounge/content/world/lounge/idea/business.yaml"]);
     const bar = loadLounge("idea/business.yaml");
-    // The row's comment derives it: 44 flat lines × 30 + two kegs × 120
-    // = 1560, + 104 of weekday wages → 1664, rounded up to 1700.
-    const lines = (bar.data?.parLines ?? []) as { rewardPerUnit?: number; level: number }[];
-    const restock = lines.reduce((n, l) => n + (l.rewardPerUnit ? l.level * l.rewardPerUnit : 30), 0);
-    expect(restock).toBe(1560);
-    expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(restock);
+    // The row's comment derives it: 46 lines × the duty's 3z carriage = 138,
+    // + 26 of weekday wages → 164, rounded up to 170. ⚠ The goods a hauler
+    // fronts are reimbursed on top (owner, 2026-12-17), so a full restock
+    // from an empty rail is far more than the advance — the keeper orders
+    // only what the till funds; the owner kept 170.
+    const lines = (bar.data?.parLines ?? []) as { level: number }[];
+    const carriage = lines.length * 3;
+    expect(carriage).toBe(138);
+    expect(bar.data?.openingAdvance).toBe(170);
+    expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(carriage + 26);
   });
 });

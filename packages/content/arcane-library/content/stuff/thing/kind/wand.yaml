@@ -26,6 +26,10 @@ abstract: true
 class: /system/arcana/thing/Wand
 data:
   censusKey: wand
+  # The bank a wand's unidentified look is drawn from — a document cited
+  # by path, read when the row is (never a class default: an initializer
+  # loads nothing, and the render is sync).
+  descriptorClass: /system/arcana/descriptor-banks/wand
   deliveryEfficiency: 1.4
   capacityTau: 900
   regionTarget: 2

@@ -171,3 +171,66 @@ describe("InspectionBody", () => {
     useStore.setState({ clientState: {} });
   });
 });
+
+describe("⭐ the species chip (species D18, G14)", () => {
+  const PORTER = {
+    ...CORPSE,
+    instanceId: "card-porter",
+    key: "look porter",
+    subjectKind: "agent" as const,
+    subjectId: "porter-1",
+    records: [
+      {
+        stuffId: "porter-1",
+        displayName: "a porter",
+        primaryKeyword: "porter",
+        rung: { folkName: "troll", node: "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius", page: "troll" },
+      } as never,
+    ],
+  };
+
+  it("the porter: no picture of his own — no <img>, and a troll chip", () => {
+    const { container } = render(<InspectionBody card={PORTER} onSendCommand={noop} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByTestId("species-chip").textContent).toBe("troll");
+  });
+
+  it("the chip opens the rung's page — `wiki troll`", () => {
+    const sent: string[] = [];
+    render(<InspectionBody card={PORTER} onSendCommand={(t) => sent.push(t)} />);
+    fireEvent.click(screen.getByTestId("species-chip"));
+    expect(sent).toEqual(["wiki troll"]);
+  });
+
+  it("⚠ a rung with no page anywhere above it: the chip names it and opens nothing", () => {
+    const sent: string[] = [];
+    const stranger = {
+      ...PORTER,
+      records: [
+        { stuffId: "porter-1", displayName: "a creature", rung: { folkName: "something like a cat", node: "/x/procyonidae" } } as never,
+      ],
+    };
+    render(<InspectionBody card={stranger} onSendCommand={(t) => sent.push(t)} />);
+    const chip = screen.getByTestId("species-chip");
+    expect(chip.tagName).not.toBe("BUTTON");
+    fireEvent.click(chip);
+    expect(sent).toEqual([]);
+  });
+
+  it("a creature with its OWN portrait shows it, and no chip", () => {
+    const katie = {
+      ...PORTER,
+      records: [
+        {
+          stuffId: "katie-1",
+          displayName: "Katie",
+          illustration: { key: "agent/katie.png", depicts: "/test/agent/katie" },
+          rung: { folkName: "troll", node: "/x/trollius", page: "troll" },
+        } as never,
+      ],
+    };
+    render(<InspectionBody card={katie} onSendCommand={noop} />);
+    expect(screen.getByTestId("illustration-plate")).toBeTruthy();
+    expect(screen.queryByTestId("species-chip")).toBeNull();
+  });
+});

@@ -1,0 +1,8 @@
+# `;word` names a catalog emote, and the word names none (the emote
+# reversal, emotes-slate § "the sigil decides"): an honest refusal with a
+# search hint — never a silent fall to free text. `soul search` finds an
+# emote by its verb, a tag or a search term (`;hi` → `greet`).
+facts:
+  word: text
+says: "No emote `{{ word }}` — `soul search {{ word }}`?"
+topic: shell.error

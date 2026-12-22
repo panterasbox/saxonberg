@@ -74,9 +74,6 @@ const GENERIC = fileURLToPath(new URL("../../../generic-objects/content", import
 const SEEDS = fileURLToPath(new URL("../../../test-fixtures/content", import.meta.url));
 // The terminus rows and the suburb's are this pack's (launch-world-fold).
 const TERMINUS = fileURLToPath(new URL("../../content", import.meta.url));
-// The realm + city Locality rows are this pack's, at their /platform paths
-// (idea-rows D16: a world without the terminus pack has no Terminus).
-const PLATFORM = fileURLToPath(new URL("../../content", import.meta.url));
 
 // The newbie-wilds content ships as a pack now; resolve its root as the
 // installer does (module resolution of the workspace package).
@@ -142,8 +139,7 @@ describe("destination naming + crossroads (real seeds)", () => {
       ...loadDir(join(ENERGY, "system/energy/idea/kind"), "system/energy/idea/kind"),
       ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),
       ...loadDir(join(WILDS, "world/newbie-wilds"), "world/newbie-wilds"),
-      ...loadDir(join(SEEDS, "stuff/idea/Locality"), "stuff/idea/Locality"),
-      ...loadDir(join(PLATFORM, "platform/idea/Locality"), "platform/idea/Locality"),
+      ...loadDir(join(SEEDS, "address"), "address"),
     ].filter((d) => !stubbed.has(d.path as string));
     // An `extends:` this suite did not load (an agent's `/stuff/agent/…`
     // kind) is dropped, as it always was; a room's premises and its
@@ -156,7 +152,7 @@ describe("destination naming + crossroads (real seeds)", () => {
     installStore([...docs, ...STUBS]);
     await AppSettings.warm();
     // Stand up the AddressRegistry — its onCreate eagerly clones + registers
-    // every Locality under /stuff/idea/Locality/ (claiming their address prefixes).
+    // every Locality under /address/ (each claims its path below it).
     await StuffApi.singleton("/platform/idea/registry/AddressRegistry");
   });
   afterEach(() => {

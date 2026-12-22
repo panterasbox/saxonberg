@@ -22,12 +22,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Application } from '../Application';
 import { ExecutionContextApi } from '../../mud/api/execution-context';
 import { ConnectionManager } from '../ConnectionManager';
-import { PersistenceManager, Collections } from '../PersistenceManager';
+import { PersistenceManager } from '../PersistenceManager';
 import Avatar from '../../mud/lib/character/Avatar';
-import PrimaryAvatar from '../../mud/platform/agent/PrimaryAvatar';
 import { Template } from '../../mud/lib/stuff/Template';
 import { TemplateApi } from '../../mud/api/template';
 import { User } from '../../mud/lib/identity/User';
+import { AccountLink } from '../../mud/lib/identity/AccountLink';
+import { LinkProvider } from '../../mud/lib/identity/LinkProvider';
+import { ConnectionApi } from '../../mud/api/connection';
 import { StuffApi } from '../../mud/api/stuff';
 import { AppApi } from '../../mud/api/app';
 import type { IBackend } from '../IBackend';
@@ -438,84 +440,76 @@ describe('Application', () => {
       } as unknown as PassportGoogleProfile;
     }
 
-    it('inserts a new GoogleProfile when none exists', async () => {
-      const pm = pmStubs();
-      pm.setFindForCollection(Collections.GoogleProfiles, []);
-      pm.setFindForCollection('users', []); // for the User.find call
-      vi.spyOn(StuffApi, 'create').mockResolvedValue({
-        _id: 'user-id',
-        googleProfileId: '',
-        playerIds: [],
-        save: vi.fn().mockImplementation(async function (this: {
-          _id: string;
-        }) {
-          this._id = 'user-id';
-        }),
-      } as never);
-      vi.spyOn(Template, 'findByPath').mockResolvedValue({
-        path: PrimaryAvatar.ROW_TEMPLATE_PATH,
-        class: '/platform/agent/Avatar',
-        data: { species: 'human' },
-      } as never);
-      vi.spyOn(TemplateApi, 'saveTemplate').mockResolvedValue(undefined as never);
+    /** The account-links seam (D31): links held in memory, the rows stubbed. */
+    function linkStubs(existing: AccountLink[] = []): { saved: AccountLink[] } {
+      const saved: AccountLink[] = [];
+      vi.spyOn(AccountLink, 'find').mockResolvedValue(existing as never);
+      vi.spyOn(AccountLink.prototype, 'save').mockImplementation(async function (this: AccountLink) {
+        if (!this._id) this._id = 'link-id';
+        saved.push(this);
+      });
+      vi.spyOn(ConnectionApi, 'provider').mockResolvedValue(new LinkProvider('google', 'Google', ['login'], null));
+      return { saved };
+    }
 
-      await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
+    it('makes the account and its Google link when no link holds the identity', async () => {
+      pmStubs();
+      const { saved } = linkStubs();
+      vi.spyOn(User.prototype, 'save').mockImplementation(async function (this: User) {
+        this._id = 'user-id';
+      });
 
-      const profileSaves = pm.saves.filter(
-        (s) => s.collection === Collections.GoogleProfiles,
-      );
-      expect(profileSaves).toHaveLength(1);
-      const doc = profileSaves[0]!.doc as Record<string, unknown>;
-      expect(doc.googleId).toBe('g-1');
-      expect(doc.email).toBe('alice@example.com');
-      expect(doc.displayName).toBe('Alice Smith');
-      expect(doc.givenName).toBe('Alice');
-      expect(doc.createdAt).toBeInstanceOf(Date);
+      const id = await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
+
+      expect(id).toBe('user-id');
+      expect(saved).toHaveLength(1);
+      const link = saved[0]!;
+      expect(link.userId).toBe('user-id');
+      expect(link.provider).toBe('google');
+      expect(link.externalId).toBe('g-1');
+      expect(link.handle).toBe('alice@example.com');
+      expect(link.emails).toEqual(['alice@example.com']);
+      expect(link.displayName).toBe('Alice Smith');
+      expect(link.givenName).toBe('Alice');
+      expect(link.purposes).toEqual(['login']);
     });
 
-    it('updates an existing GoogleProfile and reuses its _id', async () => {
-      const pm = pmStubs();
-      pm.setFindForCollection(Collections.GoogleProfiles, [
-        {
-          _id: 'gp-existing',
-          googleId: 'g-1',
-          createdAt: new Date('2024-01-01'),
-        },
-      ]);
-      pm.setFindForCollection('users', [
-        { _id: 'user-existing', googleProfileId: 'gp-existing' },
-      ]);
-      // User.find returning an existing record short-circuits user
-      // creation — the avatar-template path doesn't fire.
-      vi.spyOn(User, 'find').mockResolvedValue([
-        { _id: 'user-existing' } as never,
-      ]);
+    it('refreshes the existing link and resolves its account', async () => {
+      pmStubs();
+      const existing = Object.assign(new AccountLink(), {
+        _id: 'link-existing',
+        userId: 'user-existing',
+        provider: 'google',
+        externalId: 'g-1',
+        displayName: 'Old Name',
+      });
+      const { saved } = linkStubs([existing]);
+      vi.spyOn(User, 'findById').mockResolvedValue({ _id: 'user-existing' } as never);
+      const userSave = vi.spyOn(User.prototype, 'save');
 
       const result = await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
 
-      const profileSaves = pm.saves.filter(
-        (s) => s.collection === Collections.GoogleProfiles,
-      );
-      expect(profileSaves).toHaveLength(1);
-      const doc = profileSaves[0]!.doc as Record<string, unknown>;
-      expect(doc._id).toBe('gp-existing');
-      expect(doc.createdAt).toEqual(new Date('2024-01-01'));
       expect(result).toBe('user-existing');
+      expect(saved).toEqual([existing]);
+      expect(existing._id).toBe('link-existing');
+      expect(existing.displayName).toBe('Alice Smith');
+      expect(userSave).not.toHaveBeenCalled();
     });
 
     it('throws when downstream throws (caught and rethrown after log)', async () => {
       pmStubs();
-      vi.spyOn(User, 'find').mockRejectedValue(new Error('db unavailable'));
+      vi.spyOn(AccountLink, 'find').mockRejectedValue(new Error('db unavailable'));
       await expect(
         fromBackend(app).findOrCreateUserFromGoogle(fakeProfile()),
       ).rejects.toThrow(/db unavailable/);
     });
 
     it('does not fork an avatar template at signup (char-gen owns character creation)', async () => {
-      const pm = pmStubs();
-      pm.setFindForCollection(Collections.GoogleProfiles, []);
-
-      vi.spyOn(User, 'find').mockResolvedValue([]);
+      pmStubs();
+      linkStubs();
+      vi.spyOn(User.prototype, 'save').mockImplementation(async function (this: User) {
+        this._id = 'user-id';
+      });
       // Seed deliberately "missing": signup no longer touches it, so a
       // missing seed is no longer an error at signup — it surfaces only
       // at char-gen commit if it ever happens.

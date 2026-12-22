@@ -33,6 +33,6 @@ data:
   appointingAuthority:
     kind: committee
     parcel: /corpo/goodkin
-  parentOrganization: /corpo/goodkin
+  parentOrganization: /corpo/goodkin/organization
   banksAt: goodkin
   charter: [bank]

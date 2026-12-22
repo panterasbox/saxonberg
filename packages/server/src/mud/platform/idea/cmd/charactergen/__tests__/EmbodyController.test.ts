@@ -16,7 +16,8 @@ import EmbodyController, {
 } from '../EmbodyController';
 import Login from '../../../Login';
 import Interactive from '../../../Interactive';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
+import Person from '../../../species/Person';
 import { SpeciesApi } from '../../../../../api/species';
 import Material from '../../../../../lib/material/Material';
 import { Quantity } from '../../../../../lib/quantity';
@@ -58,7 +59,7 @@ describe('EmbodyController step model', () => {
 
     // A fake human species so the species lookup + sex applicability +
     // suggester resolve without a bootstrapped world / DB.
-    const species = makeStuff(() => new Species());
+    const species = makeStuff(() => new Person());
     species.setBinomial('Homo sapiens');
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
@@ -66,10 +67,8 @@ describe('EmbodyController step model', () => {
     species.setLongDescription('an ordinary-looking person');
     // Real fields so the derived dossier is exercised.
     species.setLifespanMax(120);
-    species.setVisionProfile({
-      scotopicMin: 'pitch-black',
-      photopicMax: 'bright',
-      bandShift: -1,
+    species.setSenses({
+      vision: { scotopicMin: 'pitch-black', photopicMax: 'bright', bandShift: -1 },
     });
     // A real Material behind the species, so the dossier's Composition
     // section builds and the reveal levels it carries are exercised.

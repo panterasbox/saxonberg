@@ -1,0 +1,6 @@
+# `poll ask … --in <parent>` (paths W7): an ordinary poll is asked under the
+# show — the one subject the poll act asks — so `--in` names nothing to ask
+# under (G10: the build words an unworded refusal in house style).
+facts: {}
+says: "A poll is asked under the show. Ask it without --in."
+topic: shell.error

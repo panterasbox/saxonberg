@@ -51,7 +51,7 @@ describe('the trade-drilling manifest', () => {
       (t) => t.extent === '/trade/drilling',
     );
     expect(claim).toBeDefined();
-    expect(claim!.holder.organization).toBe('/compact/trade');
+    expect(claim!.holder.organization).toBe('/compact/executive/organization/trade');
   });
 
   it('states the premise its own content has to keep', () => {

@@ -1289,7 +1289,7 @@ are in [culture-slate](./slates/world/culture-slate.md).
 ### Factions & institutions
 
 - **The five corpos** — Veshko · Goodkin · Vionne · Hollis · Aevex (+ the **Independents**). Faceless by design (a wordmark, not a figure). *[corpos-slate]*
-- **The Compact** — the platform's real polity, **not** a fiction government (ruling 2): one membership per human, three chambers (labor, capital, consumer), the PM seated by the members (constitution IV.3) and held by the founder until then (Offices Act 2.3). Its seat in the fiction is the City of Saxonberg. Its ministries include **Engineering** (the platform's code) and **Culture** (the canonical cultures and the vocabulary of expression, editorial by law, Offices Act S.10). *[the law pack; executive-slate Part 9; culture-slate]*
+- **The Compact** — the platform's real polity, **not** a fiction government (ruling 2): one membership per human, three chambers (labor, capital, consumer), the PM seated by the members (constitution IV.3) and held by the founder until then (Offices Act 2.3). Its seat in the fiction is the City of Saxonberg. Its ministries include **Engineering** (the platform's code) and **Culture** (the canonical cultures and the vocabulary of expression, editorial by law, Offices Act S.12). *[the law pack; executive-slate Part 9; culture-slate]*
 - **The Exchange** — the one aether identity and computing authority; your apps live on your line there. *[aether-devices-slate § 12; exchange.md]*
 - **The TPA Authority** — the teleport network, a utility on mana. *[fasttravel.md]*
 - **The Constabulary and the Moderators' Guild** — order in the lounge and the shared places. *[moderation.md]*

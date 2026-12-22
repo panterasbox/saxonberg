@@ -55,7 +55,7 @@ declareFile({
     'generic-objects',
     'expression',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'water',
     'trade-tanning',
     'trade-milling',
@@ -345,12 +345,12 @@ suite('documents: the path is the identity', () => {
   it('18. two releases a game hour apart: the press lists the later first', async () => {
     const gov = await Session.open('founder', { startLocation: BANK_HALL, wizard: true });
     opened.push(gov);
-    await gov.cmd('house appoint me to press-secretary at /compact/executive');
+    await gov.cmd('house appoint me to press-secretary at /compact/executive/organization/prime-minister');
     const a = `Earlier notice ${uniqueHandle('a')}`;
     const b = `Later notice ${uniqueHandle('b')}`;
-    expect(await say(gov, `press post "${a}" --as /compact/executive --kind notice`)).toMatch(/Published release/);
+    expect(await say(gov, `press post "${a}" --as /compact/executive/organization/prime-minister --kind notice`)).toMatch(/Published release/);
     await advanceWorldClock('1 hour');
-    expect(await say(gov, `press post "${b}" --as /compact/executive --kind notice`)).toMatch(/Published release/);
+    expect(await say(gov, `press post "${b}" --as /compact/executive/organization/prime-minister --kind notice`)).toMatch(/Published release/);
     kept.headlines = [a, b];
     const ticker = await say(gov, 'press');
     expect(ticker.indexOf(b), ticker).toBeGreaterThanOrEqual(0);

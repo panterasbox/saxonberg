@@ -1,5 +1,6 @@
 # `subject make` with a bare name (the floor build, D18): a home is private.
-# The requirements' transcript, verbatim.
+# The paths requirements' transcript (W3), verbatim — the path as you read
+# it, `~/…`.
 facts:
   path: text
-says: "Made {{ path }} — private, like your home; `title readers {{ path }} public` opens it."
+says: "You made the subject {{ path }}. It is private, like your home."

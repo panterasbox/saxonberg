@@ -11,8 +11,9 @@ import { SourceTreeApi } from '../../../api/source-tree';
 import { AccessApi } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ModuleApi } from '../../../api/module';
+import { MixinApi } from '../../../api/mixin';
 import type { Refusal } from '../../../lib/errors';
-import { GitError } from '../../../api/git';
+import { GitError, type FollowedMerge, type UpstreamRead } from '../../../api/git';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type {
   GitStatusResult,
@@ -151,14 +152,12 @@ function agentRefusalFor(repoRel: string): Refusal | null {
 
 /** The avatar-scoped commit author: `<Name> <playerId@saxonberg.local>`.
  * Hard-derived from the acting avatar, never caller-supplied; the synthetic
- * email keeps real (Google) addresses out of the public repo history. */
-interface AuthorLike {
-  getName(): string;
-  getPlayerId(): string;
-}
+ * email keeps real (Google) addresses out of the public repo history.
+ * ⭐ Asked through the typed surface (paths review): `getPlayerId` is every
+ * Stuff's, the name the `Named` mixin's — no structural cast. */
 function syntheticAuthor(actor: Stuff): string {
-  const a = actor as unknown as AuthorLike;
-  return `${a.getName()} <${a.getPlayerId()}@saxonberg.local>`;
+  const name = MixinApi.isNamed(actor) ? actor.getName() : actor.getPresentation();
+  return `${name} <${actor.getPlayerId()}@saxonberg.local>`;
 }
 
 /** Fail loud off a git working tree (never a silent no-op). */
@@ -172,6 +171,55 @@ async function assertRepo(): Promise<void> {
  * metacharacters). Defense-in-depth — simple-git spawns without a shell. */
 function isSafeRef(sha: string): boolean {
   return /^[0-9a-zA-Z_./~^-]{1,100}$/.test(sha);
+}
+
+/**
+ * The changed files whose text the follower's classifier reads: server and
+ * pack source (the import graph, the state checks) and a build's raise.
+ */
+function classifierReads(repoRel: string): boolean {
+  return (
+    /^packages\/server\/src\/mud\/.+\.(?:ts|js|mjs)$/.test(repoRel) ||
+    /^packages\/content\/[^/]+\/src\/.+\.(?:ts|js|mjs)$/.test(repoRel) ||
+    /^deploy\/needs\/[^/]+\.ya?ml$/.test(repoRel)
+  );
+}
+
+/** One first-parent commit, read for the follower (see `FollowedMerge`). */
+async function readMerge(sha: string): Promise<FollowedMerge | null> {
+  const [parents = '', ...body] = (await git().raw(['log', '-1', '--format=%P%n%B', sha])).split('\n');
+  const parent = parents.trim().split(/\s+/)[0] ?? '';
+  if (!parent) return null;
+  const text = body.join('\n');
+  const iid = /See merge request \S*!(\d+)/.exec(text);
+  const lines = body.map((l) => l.trim()).filter((l) => l.length > 0 && !/^See merge request /.test(l));
+  // A merge's subject is git's; the MR's title is the line after it.
+  const title = (/^Merge branch /.test(lines[0] ?? '') ? lines[1] : lines[0]) ?? '';
+  const files = (await git().raw(['diff', '--name-status', '--no-renames', parent, sha]))
+    .split('\n')
+    .map((l) => l.split('\t'))
+    .filter((p): p is [string, string] => p.length >= 2 && p[0]!.length > 0)
+    .map(([status, path]) => ({ status: status.slice(0, 1), path }));
+  const texts: Record<string, string> = {};
+  for (const f of files) {
+    if (f.status === 'D' || !classifierReads(f.path)) continue;
+    texts[f.path] = await git().show([`${sha}:${f.path}`]);
+  }
+  return { sha, parent, iid: iid ? Number(iid[1]) : null, title, files, texts };
+}
+
+/** The first-parent commits in `from..to`, oldest first, each read. */
+async function mergesBetween(from: string, to: string): Promise<FollowedMerge[]> {
+  const shas = (await git().raw(['rev-list', '--first-parent', '--reverse', `${from}..${to}`]))
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const out: FollowedMerge[] = [];
+  for (const sha of shas) {
+    const m = await readMerge(sha);
+    if (m) out.push(m);
+  }
+  return out;
 }
 
 /**
@@ -262,6 +310,75 @@ export class GitLogic extends ApiLogic {
       })),
       warnings,
     };
+  }
+
+  /**
+   * See {@link GitApi.head}. No actor: the gate on the Api static admits only
+   * the boot sequence and the follower's tick. `null` off a git working tree
+   * (the image), never a throw — the version then falls to the image's stamp.
+   */
+  @CallSecurity(GitApiCallers)
+  public async head(): Promise<{ sha: string; at: string } | null> {
+    if (!(await git().checkIsRepo().catch(() => false))) return null;
+    const out = (await git().raw(['log', '-1', '--format=%H %cI'])).trim();
+    const [sha, at] = out.split(' ');
+    return sha && at ? { sha, at } : null;
+  }
+
+  /** See {@link GitApi.upstream}. */
+  @CallSecurity(GitApiCallers)
+  public async upstream(ref: string, since?: string): Promise<UpstreamRead> {
+    const read: UpstreamRead = { ref, head: '', target: '', ahead: [], since: [], dirty: [], refusal: null };
+    if (!isSafeRef(ref)) return { ...read, refusal: `${ref} is not a ref` };
+    if (!(await git().checkIsRepo())) return { ...read, refusal: 'there is no checkout' };
+    // A `<remote>/<branch>` ref is fetched first; a local ref is read as it stands.
+    const remotes = (await git().raw(['remote'])).split('\n').map((r) => r.trim()).filter(Boolean);
+    const slash = ref.indexOf('/');
+    if (slash > 0 && remotes.includes(ref.slice(0, slash))) {
+      try {
+        await git().raw(['fetch', '--quiet', ref.slice(0, slash), ref.slice(slash + 1)]);
+      } catch (err) {
+        // @quiet answered as the refusal the PM's `update` prints (The box can't follow master: …)
+        return { ...read, refusal: `the fetch failed — ${sanitize((err as Error).message ?? '').split('\n')[0]}` };
+      }
+    }
+    read.head = (await git().revparse(['HEAD'])).trim();
+    try {
+      read.target = (await git().raw(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])).trim();
+    } catch {
+      // @quiet a ref that does not resolve is answered as a refusal just below
+      read.target = '';
+    }
+    if (!read.target) return { ...read, refusal: `there is no ${ref}` };
+    // The checkout must be behind the ref, never beside it: a commit of its
+    // own (a publish nobody merged) is a fork the follower will not resolve.
+    const own = Number((await git().raw(['rev-list', '--count', `${read.target}..${read.head}`])).trim());
+    if (own > 0) return { ...read, refusal: `the checkout has ${own} commit(s) ${ref} does not` };
+    read.ahead = await mergesBetween(read.head, read.target);
+    if (since && isSafeRef(since) && since !== read.head) {
+      try {
+        read.since = await mergesBetween(since, read.head);
+      } catch {
+        // @quiet a `since` this history does not hold (a rewound drive) has nothing the reboot applied
+        read.since = [];
+      }
+    }
+    read.dirty = (await git().status()).files.map((f) => f.path);
+    return read;
+  }
+
+  /** See {@link GitApi.advanceTo}. */
+  @CallSecurity(GitApiCallers)
+  public async advanceTo(sha: string): Promise<void> {
+    if (!isSafeRef(sha)) throw new GitError('bad-ref', `not a valid commit ref: ${sha}`);
+    await git().raw(['merge', '--ff-only', '--quiet', sha]);
+  }
+
+  /** See {@link GitApi.rewindTo}. */
+  @CallSecurity(GitApiCallers)
+  public async rewindTo(sha: string): Promise<void> {
+    if (!isSafeRef(sha)) throw new GitError('bad-ref', `not a valid commit ref: ${sha}`);
+    await git().raw(['reset', '--keep', '--quiet', sha]);
   }
 
   /** See {@link GitApi.diff}. */

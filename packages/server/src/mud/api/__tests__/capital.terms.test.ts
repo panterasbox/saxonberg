@@ -51,8 +51,8 @@ beforeEach(async () => {
     saved.push(this);
   });
   vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
-    if (path === '/compact/capital/terms/alpha') return { getData: () => draft } as never;
-    if (path === '/compact/capital/splits/twitch') return split ? ({ getData: () => split } as never) : null;
+    if (path === '/compact/executive/organization/capital/terms/alpha') return { getData: () => draft } as never;
+    if (path === '/compact/executive/organization/capital/splits/twitch') return split ? ({ getData: () => split } as never) : null;
     if (path.includes('/editions/')) return { getData: () => ({ pages: [`frozen ${path}`] }) } as never;
     return null;
   }) as never);

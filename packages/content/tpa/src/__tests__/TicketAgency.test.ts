@@ -69,7 +69,7 @@ function stage(opts: { grant?: Record<string, unknown> | null; listed?: string[]
   const gate = Object.create(TpaTerminal.prototype) as TpaTerminal;
   vi.spyOn(gate, "getTemplatePath").mockReturnValue(GATE);
   vi.spyOn(gate, "hasRoute").mockImplementation((r: string) => r === STREET);
-  vi.spyOn(gate, "getBoardLabel").mockReturnValue("The Pantera's Box Lounge");
+  vi.spyOn(gate, "getBoardLabel").mockReturnValue("The Lounge");
   vi.spyOn(gate, "priceRide").mockResolvedValue({ places: [{ total: opts.total ?? 0 }] } as never);
   vi.spyOn(AccessApi, "requireActor").mockImplementation(() => {});
   vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
@@ -92,8 +92,8 @@ describe("FastTravel.issueTicket", () => {
   it("hands a listed runner the gate's own ticket, through the issuer's hand", async () => {
     const s = stage();
     const out = await s.gate.issueTicket(house(), dave, runner, STREET);
-    expect(out).toEqual({ ok: true, facts: { stop: "Market Street", gate: "The Pantera's Box Lounge" } });
-    expect(s.ticket.setTrip).toHaveBeenCalledWith(GATE, STREET, "The Pantera's Box Lounge → Market Street");
+    expect(out).toEqual({ ok: true, facts: { stop: "Market Street", gate: "The Lounge" } });
+    expect(s.ticket.setTrip).toHaveBeenCalledWith(GATE, STREET, "The Lounge → Market Street");
     expect(s.moves).toEqual([[s.ticket, dave], [s.ticket, runner]]);
   });
 

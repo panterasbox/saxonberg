@@ -9,13 +9,14 @@ import { MessageApi } from '../../../api/message';
 import { ModerationApi } from '../../../api/moderation';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
+import { ParcelApi } from '../../../api/parcel';
+import { TemplatePathPrefixes } from '../../../lib/paths';
 import { AppApi } from '../../../api/app';
 import { WorldClockApi } from '../../../api/worldclock';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { ScheduleApi } from '../../../api/schedule';
 import type { ScheduleHandle } from '../../../api/schedule';
 import { User } from '../../../lib/identity/User';
-import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { YoutubeClient } from '../../../../backend/YoutubeClient';
 import { EventApi, type Subscription } from '../../../api/event';
 import { Events } from '../../../lib/events';
@@ -31,8 +32,7 @@ import type { CrawlCandidate } from '../../../lib/livestream/Crawl';
 import type { StreamCrawlLine } from '@saxonberg/types';
 import { STREAM_CRAWL_SOURCES, STREAM_ALERT_KINDS } from '@saxonberg/types';
 import { SocialApi } from '../../../api/social';
-import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
-import { KickProfile } from '../../../lib/identity/KickProfile';
+import { AccountLink } from '../../../lib/identity/AccountLink';
 import { StreamerTarget } from '../../../lib/streaming/StreamerTarget';
 import type { ParsedTarget } from '../../../lib/streaming/StreamerTarget';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -310,11 +310,8 @@ export class StreamLogic extends ApiLogic {
     if (!PlayerApi.isAvatarStuff(speaker)) {
       return { ok: false, reason: 'unlinked' };
     }
-    const user = speaker.getUser();
-    if (!user?.twitchProfileId) return { ok: false, reason: 'unlinked' };
-    const profile = await TwitchProfile.findById<TwitchProfile>(
-      user.twitchProfileId,
-    );
+    const userId = speaker.getUser()?._id;
+    const [profile] = userId ? await AccountLink.forUser(userId, 'twitch') : [];
     if (!profile) return { ok: false, reason: 'unlinked' };
     if (!profile.hasScope(TWITCH_SCOPE_WRITE_CHAT)) {
       return { ok: false, reason: 'unscoped' };
@@ -344,7 +341,7 @@ export class StreamLogic extends ApiLogic {
       // Twitch's id for the sent line, so its own delete retracts the mirror too.
       result.messageId ? `twitch:${result.messageId}` : undefined,
     );
-    relay.noteEcho(profile.twitchUserId, body);
+    relay.noteEcho(profile.externalId, body);
     return { ok: true };
   }
 
@@ -487,7 +484,9 @@ export class StreamLogic extends ApiLogic {
   @CallSecurity(StreamApiCallers)
   public async broadcastLog(playerId: string): Promise<BroadcastLog | null> {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(playerId)) return null;
-    const doc = await DocumentApi.read(`/home/${playerId}/${BROADCAST_LOG_LEAF}`);
+    const home = ParcelApi.homePathFor(`${TemplatePathPrefixes.avatar}${playerId}`);
+    if (home === null) return null;
+    const doc = await DocumentApi.read(`${home}/${BROADCAST_LOG_LEAF}`);
     if (!doc || doc.getKind() !== 'broadcast-log') return null;
     return BroadcastLog.fromData(doc.getData());
   }
@@ -834,7 +833,7 @@ export class StreamLogic extends ApiLogic {
   private heardOffice(o: OfficeChangedEvent): void {
     const now = Date.now();
     for (const host of onAirHosts()) {
-      host.offerCrawlLine({ key: `office:${o.officeKey}:${o.at}`, source: 'office', text: o.line }, now);
+      host.offerCrawlLine({ key: `office:${o.office}:${o.at}`, source: 'office', text: o.line }, now);
     }
   }
 
@@ -887,7 +886,8 @@ export class StreamLogic extends ApiLogic {
     const actor = actingPlayer();
     if (!actor) return refused('program-guest', {});
     if (!PROGRAM_NAME_RE.test(name)) return refused('program-bad-name', { name });
-    const home = homeOf(actor);
+    // A player's own home branch — where their program is owned by default.
+    const home = actor.getHomePath() ?? '';
     const owner = (opts.owner ?? '').trim().replace(/\/+$/, '') || home;
     if (!(await holdsPen(actor, owner, name))) {
       return refused('program-owner-refused', { owner });
@@ -1178,52 +1178,44 @@ export class StreamLogic extends ApiLogic {
    * Resolve a character/MQL identifier to its linked channel — Twitch
    * first, Kick fallback (a character linked to both resolves Twitch,
    * the two-way platform; deterministic). `unlinked` only when neither
-   * provider resolves. (Character→YouTube is a non-goal — GoogleProfile
-   * stores no channel.)
+   * provider resolves. (Character→YouTube is a non-goal.)
    */
   private async resolveCharacter(identifier: string): Promise<ResolveResult> {
     const name = identifier.replace(/^@/, '').trim().toLowerCase();
     if (!name) return { ok: false, reason: 'unknown-character' };
     const avatar = PlayerApi.findAvatarByName(name);
     if (!avatar) return { ok: false, reason: 'unknown-character' };
-    const user = avatar.getUser();
+    const userId = avatar.getUser()?._id;
+    const links = userId ? await AccountLink.forUser(userId) : [];
+    const twitch = links.find((l) => l.provider === 'twitch');
+    const kick = links.find((l) => l.provider === 'kick');
 
-    if (user?.twitchProfileId) {
-      const profile = await TwitchProfile.findById<TwitchProfile>(
-        user.twitchProfileId,
-      );
-      if (profile?.login) {
-        const resolved = await this.resolveTwitchLogin(profile.login);
-        if (!resolved.ok) return resolved;
-        return {
-          ok: true,
-          target: new StreamerTarget(
-            'twitch',
-            resolved.target.key,
-            resolved.target.handle,
-            MessageApi.refOf(avatar),
-          ),
-        };
-      }
+    if (twitch?.handle) {
+      const resolved = await this.resolveTwitchLogin(twitch.handle);
+      if (!resolved.ok) return resolved;
+      return {
+        ok: true,
+        target: new StreamerTarget(
+          'twitch',
+          resolved.target.key,
+          resolved.target.handle,
+          MessageApi.refOf(avatar),
+        ),
+      };
     }
 
-    if (user?.kickProfileId) {
-      const profile = await KickProfile.findById<KickProfile>(
-        user.kickProfileId,
-      );
-      if (profile?.slug) {
-        const resolved = await this.resolveKickSlug(profile.slug);
-        if (!resolved.ok) return resolved;
-        return {
-          ok: true,
-          target: new StreamerTarget(
-            'kick',
-            resolved.target.key,
-            resolved.target.handle,
-            MessageApi.refOf(avatar),
-          ),
-        };
-      }
+    if (kick?.handle) {
+      const resolved = await this.resolveKickSlug(kick.handle);
+      if (!resolved.ok) return resolved;
+      return {
+        ok: true,
+        target: new StreamerTarget(
+          'kick',
+          resolved.target.key,
+          resolved.target.handle,
+          MessageApi.refOf(avatar),
+        ),
+      };
     }
 
     return { ok: false, reason: 'unlinked' };
@@ -1367,12 +1359,6 @@ function actingPlayer(): Avatar | null {
   return actor;
 }
 
-/** A player's own home branch — where their program is owned by default. */
-function homeOf(actor: Avatar): string {
-  const key = actor.getIdentityPath()?.split('/').filter(Boolean).pop() ?? '';
-  return `/home/${key}`;
-}
-
 /**
  * ⭐ **Whose pen** (D11): may `actor` write under `owner`? The document
  * store's own write gate, asked of a path inside the owner's branch — it
@@ -1392,7 +1378,7 @@ async function holdsPen(actor: Avatar, owner: string, name: string): Promise<boo
  * every owner write.
  */
 function captionFor(actor: Avatar, owner: string): string {
-  if (owner === homeOf(actor)) return actor.getName() || actor.getPresentation();
+  if (owner === actor.getHomePath()) return actor.getName() || actor.getPresentation();
   return owner.split('/').filter(Boolean).pop() ?? owner;
 }
 
@@ -1429,25 +1415,14 @@ function normalizeChannel(carrier: BroadcastService, channel: string): string {
  * channel), the stepped-up YouTube channel id.
  */
 async function provenChannel(actor: Avatar, carrier: BroadcastService): Promise<string | null> {
-  const user = actor.getUser();
-  if (!user) return null;
-  if (carrier === 'twitch') {
-    if (!user.twitchProfileId) return null;
-    const p = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
-    const login = normalizeChannel('twitch', p?.login ?? '');
-    return login.length > 0 ? login : null;
-  }
-  if (carrier === 'kick') {
-    if (!user.kickProfileId) return null;
-    const p = await KickProfile.findById<KickProfile>(user.kickProfileId);
-    const slug = normalizeChannel('kick', p?.slug ?? '');
-    return slug.length > 0 ? slug : null;
-  }
-  if (!user.googleProfileId) return null;
-  const p = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
-  if (!p?.hasYoutube()) return null;
-  const id = (p.youtubeChannelId ?? '').trim();
-  return id.length > 0 ? id : null;
+  const userId = actor.getUser()?._id;
+  if (!userId) return null;
+  // Twitch's login, Kick's slug, the stepped-up YouTube channel id — each
+  // its link's own (a YouTube link is keyed by its channel).
+  const [link] = await AccountLink.forUser(userId, carrier);
+  if (!link) return null;
+  const channel = normalizeChannel(carrier, carrier === 'youtube' ? link.externalId : link.handle);
+  return channel.length > 0 ? channel : null;
 }
 
 /**
@@ -1659,15 +1634,14 @@ async function linkedYoutubeLive(
   playerId: string,
 ): Promise<{ liveChatId: string; videoId: string; channelId: string; token: string } | null> {
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  const user = avatar?.getUser();
-  if (!user?.googleProfileId) return null;
-  const profile = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
-  if (!profile?.hasYoutube()) return null;
-  const token = await YoutubeClient.get().userToken(profile.youtubeRefreshToken);
+  const userId = avatar?.getUser()?._id;
+  const [link] = userId ? await AccountLink.forUser(userId, 'youtube') : [];
+  if (!link?.refreshToken) return null;
+  const token = await YoutubeClient.get().userToken(link.refreshToken);
   if (!token) return null;
   const live = await YoutubeClient.get().liveBroadcastOfUser(token);
   if (!live) return null;
-  return { ...live, channelId: profile.youtubeChannelId || playerId, token };
+  return { ...live, channelId: link.externalId, token };
 }
 
 function closeOverlayYoutube(relay: StreamRelay, read: OverlayRead): void {
@@ -1927,25 +1901,12 @@ async function requireRelay(): Promise<StreamRelay> {
  */
 async function linkedAccountOf(service: Service, senderUserId: string): Promise<string | null> {
   if (!senderUserId) return null;
-  if (service === 'twitch') {
-    const profile = await TwitchProfile.findByTwitchUserId(senderUserId);
-    if (!profile?._id) return null;
-    const users = await User.find({ twitchProfileId: profile._id });
-    return users[0]?._id ?? null;
-  }
-  if (service === 'kick') {
-    const profile = await KickProfile.findByKickUserId(senderUserId);
-    if (!profile?._id) return null;
-    const users = await User.find({ kickProfileId: profile._id });
-    return users[0]?._id ?? null;
-  }
-  // ⭐ YouTube (broadcast D10): the channel a Google identity stepped up
-  // with — *Link YouTube*, now in every account's Settings, fills it.
-  const profiles = await GoogleProfile.find({ youtubeChannelId: senderUserId });
-  const profile = profiles[0];
-  if (!profile?._id) return null;
-  const users = await User.find({ googleProfileId: profile._id });
-  return users[0]?._id ?? null;
+  // A Twitch or Kick user id, or (broadcast D10) the YouTube channel a
+  // Google sign-in stepped up with — *Link YouTube*, in every account's
+  // Settings, makes that link. One resolve for all three (D31).
+  const link = await AccountLink.of(service, senderUserId);
+  if (!link?.userId) return null;
+  return (await User.findById<User>(link.userId))?._id ?? null;
 }
 
 async function resolveSpeaker(
@@ -1997,7 +1958,7 @@ function channelHosts(service: Service, handle: string): Array<Stuff & Broadcast
 }
 
 /** Where each platform's split row is read — the Receivership's (capital-faucet D5). */
-const SPLITS_ROOT = '/compact/capital/splits';
+const SPLITS_ROOT = '/compact/executive/organization/capital/splits';
 
 /** A service's split row, parsed, or null (a malformed row warns). */
 async function readSplit(service: string): Promise<CapitalSplit | null> {
@@ -2233,12 +2194,11 @@ async function nameAdmitted(external: Omit<ExternalAsk, 'text'>, name: string, n
   return admitted;
 }
 
-/** The streamer's own Twitch profile when it has granted the follower read, else null. */
-async function followerGrantOf(playerId: string): Promise<TwitchProfile | null> {
-  const user = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
-  if (!user?.twitchProfileId) return null;
-  const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
-  return profile && profile.scopes.includes(TWITCH_SCOPE_READ_FOLLOWERS) ? profile : null;
+/** The streamer's own Twitch link when it has granted the follower read, else null. */
+async function followerGrantOf(playerId: string): Promise<AccountLink | null> {
+  const userId = PlayerApi.findAvatarByPlayerId(playerId)?.getUser()?._id;
+  const [profile] = userId ? await AccountLink.forUser(userId, 'twitch') : [];
+  return profile && profile.hasScope(TWITCH_SCOPE_READ_FOLLOWERS) ? profile : null;
 }
 
 /**
@@ -2281,24 +2241,12 @@ function tickerWindowMs(): number {
   return signalSetting(AppSettingKeys.streamTickerWindowMs, 600_000);
 }
 
-/** The arrival-key hashes of every provider identity `userId`'s account holds (D7); [] for none. */
+/** The arrival-key hashes of every sign-in identity `userId`'s account holds (D7); [] for none. */
 async function arrivalKeysOf(userId: string | null): Promise<string[]> {
   if (!userId) return [];
-  const user = await User.findById<User>(userId);
-  if (!user) return [];
-  const subjects: string[] = [];
-  if (user.googleProfileId) {
-    const p = await GoogleProfile.findById<GoogleProfile>(user.googleProfileId);
-    if (p?.googleId) subjects.push(`google:${p.googleId}`);
-  }
-  if (user.twitchProfileId) {
-    const p = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
-    if (p?.twitchUserId) subjects.push(`twitch:${p.twitchUserId}`);
-  }
-  if (user.kickProfileId) {
-    const p = await KickProfile.findById<KickProfile>(user.kickProfileId);
-    if (p?.kickUserId) subjects.push(`kick:${p.kickUserId}`);
-  }
+  const subjects = (await AccountLink.forUser(userId))
+    .filter((l) => l.isFor('login') && l.externalId)
+    .map((l) => `${l.provider}:${l.externalId}`);
   return subjects.map((s) => createHash('sha256').update(s).digest('hex'));
 }
 
@@ -2503,6 +2451,9 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
       if (!MixinApi.isContainer(room)) continue;
       for (const board of room.getContents()) {
         if (!(board instanceof JobBoard)) continue;
+        // ⭐ A board kept for one group shows its gigs to its members only
+        // (paths D12) — never on a public crawl.
+        if (board.getAudience() !== null) continue;
         const boardPath = board.getTemplatePath();
         if (!boardPath) continue;
         const boardName = (await TemplateApi.presentationOf(boardPath))?.definite() ?? board.getPresentation();
@@ -2526,15 +2477,18 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   if (terms !== null) standing.push({ key: 'terms', source: 'terms', text: terms });
   // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
   // and the juries when it holds the court — never every host's.
-  const onAir = new Set((await VoteApi.onAir(playerId)).map((p) => p.poll));
+  // A poll is numbered under its parent (paths D8): the show's poll 1 and a
+  // case's jury (poll 1 under the case) are told apart by what they are.
+  const aired = (p: { jury: boolean; poll: number; question: string }): string => `${String(p.jury)}|${p.poll}|${p.question}`;
+  const onAir = new Set((await VoteApi.onAir(playerId)).map(aired));
   for (const poll of onAir.size > 0 ? await VoteApi.list() : []) {
-    if (poll.state !== 'open' || !onAir.has(poll.poll)) continue;
+    if (poll.state !== 'open' || !onAir.has(aired(poll))) continue;
     if (poll.jury && poll.case !== null) {
       const text = await wordLine('ticker-court', { case: poll.case, poll: poll.poll });
-      if (text !== null) standing.push({ key: `court:${poll.poll}`, source: 'court', text });
+      if (text !== null) standing.push({ key: `court:${poll.in}`, source: 'court', text });
     } else if (!poll.jury) {
       const text = await wordLine('ticker-poll', { poll: poll.poll, question: poll.question });
-      if (text !== null) standing.push({ key: `poll:${poll.poll}`, source: 'polls', text });
+      if (text !== null) standing.push({ key: `poll:${poll.in}:${poll.poll}`, source: 'polls', text });
     }
   }
   const door = place ? await wordLine('ticker-door', { place: place.name }) : null;

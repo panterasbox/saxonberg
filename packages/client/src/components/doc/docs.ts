@@ -17,6 +17,7 @@ import type {
   TaggedPath,
   TooltipDoc,
   TopicDescriptor,
+  IllustrationRef,
   IllustrationShape,
 } from "@saxonberg/types";
 
@@ -77,7 +78,7 @@ export interface ThingRecord {
   kind?: StuffKind;
   quantity?: number;
   shortDescription?: string;
-  illustration?: string;
+  illustration?: IllustrationRef;
   illustrationShape?: IllustrationShape;
   path?: TaggedPath;
 }
@@ -107,7 +108,11 @@ export function thingDoc(
     doc.prose = rec.shortDescription;
   }
   if (rec.illustration) {
-    doc.image = { key: rec.illustration, ...(rec.illustrationShape ? { shape: rec.illustrationShape } : {}) };
+    doc.image = {
+      key: rec.illustration.key,
+      depicts: rec.illustration.depicts,
+      ...(rec.illustrationShape ? { shape: rec.illustrationShape } : {}),
+    };
   }
   if (rec.quantity !== undefined && rec.quantity > 1) {
     doc.facts = [

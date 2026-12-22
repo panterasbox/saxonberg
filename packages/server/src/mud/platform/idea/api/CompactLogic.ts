@@ -23,10 +23,9 @@ import { Refusal } from "../../../lib/errors";
 import { VoteApi } from "../../../api/vote";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
-import type { Office } from "../../../lib/governance/Office";
+import type { Office, BodyOfficeRoster } from "../../../lib/governance/Office";
 import type {
   OfficeHolderResult,
-  OfficeRosterRow,
   OfficeAssignResult,
   OfficeVacateResult,
   OfficeRefusal,
@@ -82,9 +81,9 @@ function lookupOfficeRegistry(): OfficeRegistry | null {
 }
 
 /** The seat whose holder answers for the executive, and appoints its seats. */
-const PRIME_MINISTER = "prime-minister";
+const PRIME_MINISTER = "/compact/offices/prime-minister";
 /** The seat the Prime Minister may not also hold (Art. VI.5: two hands). */
-const ARCHIVIST = "archivist";
+const ARCHIVIST = "/compact/offices/archivist";
 
 // ─────────────────────── the Compact character ───────────────────────
 // (front-page-sources D1–D6) Every account takes part in the Compact
@@ -141,14 +140,82 @@ function identityPathOf(playerId: string): string {
   return `${TemplatePathPrefixes.avatar}${playerId}`;
 }
 
-/** The office keyed `key`, through the one door (the registry), or null. */
-async function officeOf(key: string): Promise<Office | null> {
-  return (await lookupOfficeRegistry()?.office(key)) ?? null;
+/** The office a reference names (a path, or a Compact key), through the one door (the registry), or null. */
+async function officeOf(ref: string): Promise<Office | null> {
+  return (await lookupOfficeRegistry()?.office(ref)) ?? null;
 }
 
-/** Every office, in the roster's order, through the registry. */
-async function everyOffice(): Promise<Office[]> {
-  return (await lookupOfficeRegistry()?.offices()) ?? [];
+/** Every office under `bodyPath` (the Compact's), in the roster's order, through the registry. */
+async function everyOffice(bodyPath: string = COMPACT): Promise<Office[]> {
+  return (await lookupOfficeRegistry()?.offices(bodyPath)) ?? [];
+}
+
+/** The Compact's root: its offices at `/compact/offices`, its declaration at `/compact`. */
+const COMPACT = "/compact";
+/** The guilds' root: a guild's body sits at `/guild/<name>` (paths D6). */
+const GUILD_ROOT = "/guild";
+
+/** The kinds `--in` names a roll of offices by: a body's, or a polity's (the Compact). */
+const OFFICE_ROLL_KINDS = ["body", "polity"] as const;
+
+/**
+ * ⭐ Where `office … --in <word>` lists and seats (paths D10): nothing typed
+ * is the Compact; a path is itself; any other word is found among the
+ * bodies' and polities' paths by its last segment, as the floor's `--in`
+ * is (`GrammarApi.pathAmong`), refused by the floor's own rows when it
+ * names none or several. Its name heads the roster (`Moderators' Guild`).
+ */
+async function rollNamed(typed: string | undefined): Promise<{ path: string; name: string }> {
+  const word = (typed ?? "").trim().replace(/\/+$/, "");
+  if (word === "") return { path: COMPACT, name: "Compact" };
+  const { DocumentApi } = await import("../../../api/document");
+  const { GrammarApi } = await import("../../../api/grammar");
+  let path = word;
+  if (!word.startsWith("/")) {
+    const leaf = word.split("/").pop() ?? word;
+    const paths: string[] = [];
+    for (const kind of OFFICE_ROLL_KINDS) {
+      for (const d of await DocumentApi.findByKey(kind, "word", { eq: leaf.toLowerCase() })) paths.push(d.getPath());
+    }
+    const named = GrammarApi.pathAmong(word, paths);
+    if (named.kind === "none") throw new Refusal("floor-no-such-body", { word });
+    if (named.kind !== "one") throw new Refusal("floor-body-ambiguous", { word, paths: [...named.tie].sort().join(", ") });
+    path = named.one;
+  }
+  const doc = await DocumentApi.read(path);
+  if (!doc || !(OFFICE_ROLL_KINDS as readonly string[]).includes(doc.getKind())) throw new Refusal("floor-no-such-body", { word });
+  const name = doc.getData().name;
+  return { path, name: typeof name === "string" && name !== "" ? name : path };
+}
+
+/**
+ * ⭐ The one check of who may hold a seat (paths D10): `/compact` declares
+ * one Compact character per account (Offices Act 2.2), so a seat or office
+ * under it goes to an account's Compact character alone; outside it (a
+ * guild's office) any player's character may hold it. `null` when they
+ * may. Asked once, at every seating: an appointment, an election's, the
+ * harness's.
+ *
+ * @nothing the player may hold the seat: it is not under `/compact`, the
+ *   Compact's polity reserves nothing, or theirs is the Compact character
+ *   it is reserved for.
+ */
+async function seatRefusal(path: string, playerId: string): Promise<OfficeRefusal | null> {
+  // ⭐ P29 (finalize #8): the rule is the Compact's, read from `/compact`'s
+  // own polity and nowhere else — a polity document is plain content, so one
+  // saved lower down by whoever holds a pen under `/compact` must not loosen
+  // it, and a seat outside `/compact` (a guild's) is not under it at all.
+  // Only `/compact` is read (it is public), so a seating under a private
+  // path never meets an ancestor its actor may not read.
+  if (path !== COMPACT && !path.startsWith(`${COMPACT}/`)) return null;
+  const { DocumentApi } = await import("../../../api/document");
+  const doc = await DocumentApi.read(COMPACT);
+  if (doc === null || doc.getKind() !== "polity" || doc.getData().holders !== "compact-character") return null;
+  const account = playerId.length > 0 ? await accountOfPlayer(playerId) : null;
+  if ((account?.compactCharacterId() ?? null) === playerId) return null;
+  // ⛔ Never the account's Compact character's name: that would link
+  // two characters to one account for the person assigning (D10a).
+  return { ok: false, reason: "office-needs-compact-character", facts: { name: await characterName(playerId) } };
 }
 
 /**
@@ -169,7 +236,7 @@ async function compactLockOf(playerId: string, accountKey: string): Promise<Refu
   if (reg) {
     for (const office of await everyOffice()) {
       if (office.isElected()) continue;
-      const held = await reg.holderOf(office.getKey());
+      const held = await reg.holderOf(office.getPath());
       if (held.kind === "seated" && held.holderPlayerId === playerId) {
         return new Refusal("compact-seated", {
           name,
@@ -248,8 +315,8 @@ async function designateImpl(
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
-  // ⭐ The consumer grant follows the Compact character (floor G22, D29).
-  await StandingApi.regrant("consumer", `account:${String(user._id ?? "")}`, identityPathOf(target));
+  // (Make and Play are the account's — every character's lines count, so
+  // nothing moves when the Compact character does; standing plan W1.)
   // The capital ledger answers the account's holders to its Compact
   // character: a new one carries the account's capital (capital-faucet D4).
   await StandingApi.accountChanged(String(user._id ?? ""));
@@ -260,38 +327,29 @@ async function designateImpl(
 }
 
 /**
- * ⭐ D10 — a Compact seat goes only to its account's Compact character.
- * Shared by the verb's narrow entry and its test twin, so the harness
- * cannot seat what the game would refuse. The registry's `assign` stays a
- * write.
+ * ⭐ D10 — a seat goes only to whom the polity over it admits (`seatRefusal`:
+ * under /compact, an account's Compact character). Shared by the verb's
+ * narrow entry and its test twin, so the harness cannot seat what the game
+ * would refuse. The registry's `assign` stays a write.
  */
 async function seatImpl(
   reg: OfficeRegistry,
   playerId: string,
-  officeKey: string
+  office: Office
 ): Promise<OfficeAssignResult> {
   const id = playerId.trim();
-  const account = id.length > 0 ? await accountOfPlayer(id) : null;
-  const compact = account?.compactCharacterId() ?? null;
-  if (compact !== id) {
-    return {
-      ok: false,
-      reason: "office-needs-compact-character",
-      // ⛔ Never the account's Compact character's name: that would link
-      // two characters to one account for the person assigning (D10a).
-      facts: { name: await characterName(id) },
-    };
-  }
-  return reg.assign(id, officeKey);
+  const refused = await seatRefusal(office.getPath(), id);
+  if (refused) return refused;
+  return reg.assign(id, office.getPath());
 }
 
-/** The refusal for an office key that names no office. */
-async function noSuchOffice(officeKey: string): Promise<OfficeRefusal> {
+/** The refusal for an office reference that names no office. */
+async function noSuchOffice(officeRef: string): Promise<OfficeRefusal> {
   return {
     ok: false,
     reason: "no-such-name",
     facts: {
-      what: officeKey,
+      what: officeRef,
       noun: "office",
       offered: (await everyOffice()).map((o) => o.getDisplayName()).join(", "),
     },
@@ -311,21 +369,48 @@ async function appointerRefusal(
   reg: OfficeRegistry,
   office: Office
 ): Promise<OfficeRefusal | null> {
-  const appointedBy = office.getAppointedBy();
-  if (appointedBy === null) {
+  if (office.isElected()) {
     return { ok: false, reason: "office-elected", facts: { office: office.getDisplayName() } };
   }
-  const appointer = await officeOf(appointedBy);
+  return (await appointingOffice(reg, office)) === null
+    ? {
+        ok: false,
+        reason: "office-not-appointer",
+        facts: { appointer: await appointerWords(reg, office) },
+      }
+    : null;
+}
+
+/**
+ * The appointer through which the acting character may seat `office` now —
+ * the first of its appointers they may exercise (the Sergeant at Arms: a
+ * seated Speaker, else the Prime Minister; the Guild Clerk: the Guild
+ * Master) — in words, or null.
+ */
+async function appointingOffice(reg: OfficeRegistry, office: Office): Promise<string | null> {
   const actor = ExecutionContextApi.getActor();
   const actorId = actor instanceof Stuff ? playerIdOfQuick(actor) : null;
-  if (actorId === null || !(await reg.holdsOffice(actorId, appointedBy))) {
-    return {
-      ok: false,
-      reason: "office-not-appointer",
-      facts: { appointer: appointer?.getDisplayName() ?? appointedBy },
-    };
+  if (actorId === null) return null;
+  for (const ref of await reg.appointersNow(office.getPath())) {
+    if (!(await reg.holdsOffice(actorId, ref))) continue;
+    // A body's seat (`<body>:<house>`) is named by its title; an office by its name.
+    return ref.includes(":") ? reg.appointerWords(office.getPath()) : ((await officeOf(ref))?.getDisplayName() ?? ref);
   }
   return null;
+}
+
+/** Who seats `office` now, in words — its first appointer able to (`office-not-appointer`'s fact). */
+async function appointerWords(reg: OfficeRegistry, office: Office): Promise<string> {
+  return reg.appointerWords(office.getPath());
+}
+
+/** The name of the body an office belongs to, when it is not the Compact's — the act's line names it — or undefined. */
+async function bodyNameOf(office: Office): Promise<string | undefined> {
+  const bodyPath = office.getBodyPath();
+  if (bodyPath === COMPACT) return undefined;
+  const { DocumentApi } = await import("../../../api/document");
+  const name = (await DocumentApi.read(bodyPath))?.getData().name;
+  return typeof name === "string" && name !== "" ? name : bodyPath;
 }
 
 /**
@@ -336,71 +421,78 @@ async function appointerRefusal(
  */
 async function assignOfficeImpl(
   playerId: string,
-  officeKey: string
+  officeRef: string
 ): Promise<OfficeAssignResult> {
   const reg = lookupOfficeRegistry();
-  const office = await officeOf(officeKey);
-  if (!reg || !office) return noSuchOffice(officeKey);
+  const office = await officeOf(officeRef);
+  if (!reg || !office) return noSuchOffice(officeRef);
   const refused = await appointerRefusal(reg, office);
   if (refused) return refused;
+  const by = (await appointingOffice(reg, office)) ?? "";
   const id = playerId.trim();
   // (A Prime Minister is always an account's Compact character, so asking
   // two hands before the Compact-character check refuses the same people.)
-  if (office.getKey() === ARCHIVIST) {
+  if (office.getPath() === ARCHIVIST) {
     const pm = await reg.holderOf(PRIME_MINISTER);
     if (pm.kind === "seated" && pm.holderPlayerId === id) {
       return { ok: false, reason: "office-two-hands", facts: {} };
     }
   }
-  const result = await seatImpl(reg, id, officeKey);
+  const result = await seatImpl(reg, id, office);
   if (result.ok && result.changed) {
-    await announce(office, id, "office-ticker-appointed", {
-      appointer: (await officeOf(office.getAppointedBy() ?? ""))?.getDisplayName() ?? "",
+    await announce(office.getBodyPath(), office.getPath(), id, "office-ticker-appointed", {
+      appointer: by,
       name: await characterName(id),
       office: office.getDisplayName(),
     });
   }
-  return result;
+  if (!result.ok) return result;
+  const body = await bodyNameOf(office);
+  return body === undefined ? { ...result, appointer: by } : { ...result, appointer: by, body };
 }
 
 /**
- * ⭐ Floor D27 — a house seats the Speaker it elected: the Compact-character
- * check and the write (`seatImpl`), then the announcement with the
- * elected-seating row — the one emitter of `Events.OfficeChanged`, as for
- * every office change (E5). An appointed seat reaching here is a defect.
+ * ⭐ Floor D27, paths D9 — a house seats the winner of its election: every
+ * seat is the body's own, kept by its election's record, which the floor
+ * writes once this answers. Here the one check (`seatRefusal` over the
+ * body's path: a Speaker of the Compact's legislature must be their
+ * account's Compact character; a guild's Guild Master need not) and the
+ * announcement with the elected-seating row — the one emitter of
+ * `Events.OfficeChanged`, as for every office change (E5, P17), keyed
+ * `<body path>:<house>`.
  */
 async function seatElectedImpl(
-  officeKey: string,
-  playerId: string,
   bodyPath: string,
+  houseKey: string,
+  playerId: string,
   electedBy: string,
-  seatTitle: string
+  seatTitle: string,
+  seatName: string
 ): Promise<OfficeAssignResult> {
-  const reg = lookupOfficeRegistry();
-  const office = await officeOf(officeKey);
-  if (!reg || !office) return noSuchOffice(officeKey);
-  if (office.getAppointedBy() !== null) {
-    throw new Error(`CompactApi.seatElected: ${officeKey} is appointed, not elected`);
-  }
-  // ⭐⭐ D213 (floor audit #1): only the body the office's row names seats
-  // it — the floor refuses such a body when it reads it, and this is the
-  // second lock, at the seating itself.
-  if (office.getElectedIn() !== bodyPath) {
-    throw new Error(
-      `CompactApi.seatElected: ${officeKey} is elected in ${office.getElectedIn() ?? "no body"}, not ${bodyPath}`
-    );
-  }
   const id = playerId.trim();
-  const result = await seatImpl(reg, id, officeKey);
-  if (result.ok && result.changed) {
-    await announce(office, id, "office-ticker-elected", {
-      body: electedBy,
-      name: await characterName(id),
-      office: office.getDisplayName(),
-      seat: seatTitle,
-    });
-  }
-  return result;
+  const refused = await seatRefusal(bodyPath, id);
+  if (refused) return refused;
+  await announce(bodyPath, `${bodyPath}:${houseKey}`, id, "office-ticker-elected", {
+    body: electedBy,
+    name: await characterName(id),
+    office: seatName,
+    seat: seatTitle,
+  });
+  return { ok: true, changed: true, priorHolderId: null };
+}
+
+/**
+ * ⭐ Is an office change under `bodyPath` the realm's news (finalize #3)?
+ * The requirements: *an office changing hands anywhere is one global
+ * announcement* — a guild's, a Compact office, a Speaker. ⚠ P29 / D214:
+ * the realm's crawl is the realm's, and a body is plain content anyone with
+ * a pen may write — a body a player declares at their home would otherwise
+ * put its own office and seat names on every on-air host's crawl. So the
+ * announcement is the realm's institutions' alone: the Compact's bodies and
+ * the guilds' (`/guild/<name>`, a root only a charter titles).
+ */
+function announcedRealmWide(bodyPath: string): boolean {
+  return bodyPath === COMPACT || bodyPath.startsWith(`${COMPACT}/`) || bodyPath.startsWith(`${GUILD_ROOT}/`);
 }
 
 /**
@@ -411,15 +503,17 @@ async function seatElectedImpl(
  * precedent): a silent announcement would be a lie by omission.
  */
 async function announce(
-  office: Office,
+  bodyPath: string,
+  office: string,
   holderPlayerId: string | null,
   row: "office-ticker-appointed" | "office-ticker-vacant" | "office-ticker-elected",
   facts: Record<string, string>
 ): Promise<void> {
+  if (!announcedRealmWide(bodyPath)) return;
   const worded = await CommandApi.wordReason(row, facts);
   if (worded === null) throw new Error(`CompactLogic: the row '${row}' did not word`);
   const event: OfficeChangedEvent = {
-    officeKey: office.getKey(),
+    office,
     holderPlayerId,
     line: Mml.stripTags(worded.line.toString()),
     at: WorldClockApi.getNow().rawValue(),
@@ -431,18 +525,18 @@ async function announce(
  * The verb's vacate (D5): no such office → an elected seat → the actor
  * does not hold the appointing office → already vacant → the write.
  */
-async function vacateOfficeImpl(officeKey: string): Promise<OfficeVacateResult> {
+async function vacateOfficeImpl(officeRef: string): Promise<OfficeVacateResult> {
   const reg = lookupOfficeRegistry();
-  const office = await officeOf(officeKey);
-  if (!reg || !office) return noSuchOffice(officeKey);
+  const office = await officeOf(officeRef);
+  if (!reg || !office) return noSuchOffice(officeRef);
   const refused = await appointerRefusal(reg, office);
   if (refused) return refused;
-  const prior = await reg.vacate(office.getKey());
+  const prior = await reg.vacate(office.getPath());
   if (prior === null) {
     return { ok: false, reason: "office-already-vacant", facts: { office: office.getDisplayName() } };
   }
-  await announce(office, null, "office-ticker-vacant", { office: office.getDisplayName() });
-  return { ok: true, priorHolderId: prior };
+  await announce(office.getBodyPath(), office.getPath(), null, "office-ticker-vacant", { office: office.getDisplayName() });
+  return { ok: true, priorHolderId: prior, dutiesWith: await appointerWords(reg, office) };
 }
 
 /** A day, in ms: an account's age is real time, never game time. */
@@ -471,16 +565,15 @@ async function inJuryPoolImpl(subject: Stuff | null): Promise<boolean> {
  * elected, *the Speaker of the Capital House (vacant)*; an unknown key,
  * the key.
  */
-async function seatWordsImpl(officeKey: string): Promise<string> {
-  const office = await officeOf(officeKey);
+async function seatWordsImpl(officeRef: string): Promise<string> {
+  const office = await officeOf(officeRef);
   const reg = lookupOfficeRegistry();
-  if (!office || !reg) return officeKey;
+  if (!office || !reg) return officeRef;
   const seat = `the ${office.getDisplayName()}`;
-  const held = await reg.holderOf(office.getKey());
+  const held = await reg.holderOf(office.getPath());
   if (held.kind === "seated") return `${seat} (${await characterName(held.holderPlayerId)})`;
   if (held.kind === "vacant" && held.dutiesWith !== null) {
-    const duties = await officeOf(held.dutiesWith);
-    return `${seat} (vacant — duties with the ${duties?.getDisplayName() ?? held.dutiesWith})`;
+    return `${seat} (vacant — duties with the ${await appointerWords(reg, office)})`;
   }
   return `${seat} (vacant)`;
 }
@@ -508,12 +601,12 @@ async function publicFaceOfImpl(
  * held by a Compact character, so the name is that character's.
  */
 async function publicFaceOfOfficeImpl(
-  officeKey: string
+  officeRef: string
 ): Promise<CompactPublicFace | null> {
-  const office = await officeOf(officeKey);
+  const office = await officeOf(officeRef);
   const reg = lookupOfficeRegistry();
   if (!office || !reg) return null;
-  const held = await reg.holderOf(officeKey);
+  const held = await reg.holderOf(office.getPath());
   if (held.kind !== "seated") return null;
   const name = await characterName(held.holderPlayerId);
   if (!name || name === held.holderPlayerId) return null;
@@ -558,13 +651,11 @@ async function committeeOfImpl(path: string): Promise<CommitteeView | null> {
     };
   }
   if (owner.kind !== "group") return null;
-  const groupRef = await ParcelApi.resolveOwnerRef(owner);
-  if (!groupRef) return null;
   const parcel = await ParcelApi.coveringParcelOf(path);
   return {
     kind: "group",
-    name: owner.name ?? GroupApi.parseRef(groupRef).id,
-    groupRef,
+    name: owner.path.slice(owner.path.lastIndexOf("/") + 1),
+    groupRef: owner.path,
     subdivisionPath: parcel?.getExtent() ?? "",
   };
 }
@@ -644,7 +735,7 @@ export class CompactLogic extends ApiLogic {
     // ⭐ Committees are PLAYERS ONLY (economic bootstrap, doctrine 2): an
     // NPC is never a member, whatever a group document says.
     if (!PlayerApi.isAvatarStuff(player)) return false;
-    // A managed group's uniform member key is the IDENTITY path
+    // A group's uniform member key is the IDENTITY path
     // (`/platform/agent/Avatar/<playerId>` — the provider's keyspace, the
     // `group` verb's write, the installer's NPC enrolment, and every
     // other reader). This read used to pass the bare playerId, which
@@ -694,24 +785,24 @@ export class CompactLogic extends ApiLogic {
 
   /** See {@link CompactApi.officeHolderOf}. */
   @CallSecurity(CompactApiCallers)
-  public async officeHolderOf(officeKey: string): Promise<OfficeHolderResult> {
+  public async officeHolderOf(officeRef: string): Promise<OfficeHolderResult> {
     const reg = lookupOfficeRegistry();
-    if (!reg) return { kind: "unknown", officeKey };
-    return reg.holderOf(officeKey);
+    if (!reg) return { kind: "unknown", office: officeRef };
+    return reg.holderOf(officeRef);
   }
 
   /** See {@link CompactApi.holdsOffice}. */
   @CallSecurity(CompactApiCallers)
   public async holdsOffice(
     subject: Stuff | null,
-    officeKey: string
+    officeRef: string
   ): Promise<boolean> {
     if (subject === null) return false;
     const reg = lookupOfficeRegistry();
     if (!reg) return false;
     const playerId = playerIdOfQuick(subject);
     if (playerId === null) return false;
-    return reg.holdsOffice(playerId, officeKey);
+    return reg.holdsOffice(playerId, officeRef);
   }
 
   /** See {@link CompactApi.charterBeneficiary}. */
@@ -740,28 +831,29 @@ export class CompactLogic extends ApiLogic {
 
   /** See {@link CompactApi.seatWords}. */
   @CallSecurity(CompactApiCallers)
-  public async seatWords(officeKey: string): Promise<string> {
-    return seatWordsImpl(officeKey);
+  public async seatWords(officeRef: string): Promise<string> {
+    return seatWordsImpl(officeRef);
   }
 
   /** See {@link CompactApi.office}. */
   @CallSecurity(CompactApiCallers)
-  public async office(officeKey: string): Promise<Office | null> {
-    return officeOf(officeKey);
+  public async office(officeRef: string): Promise<Office | null> {
+    return officeOf(officeRef);
   }
 
   /** See {@link CompactApi.offices}. */
   @CallSecurity(CompactApiCallers)
-  public async offices(): Promise<Office[]> {
-    return everyOffice();
+  public async offices(inBody?: string): Promise<Office[]> {
+    return everyOffice((await rollNamed(inBody)).path);
   }
 
   /** See {@link CompactApi.officeRoster}. */
   @CallSecurity(CompactApiCallers)
-  public async officeRoster(): Promise<OfficeRosterRow[]> {
+  public async officeRoster(inBody?: string): Promise<BodyOfficeRoster> {
+    const roll = await rollNamed(inBody);
     const reg = lookupOfficeRegistry();
-    if (!reg) return [];
-    return reg.roster();
+    if (!reg) return { ...roll, seats: [], offices: [] };
+    return reg.bodyRoster(roll.path, roll.name);
   }
 
   /** See {@link CompactApi.compactCharacterOf}. */
@@ -785,21 +877,22 @@ export class CompactLogic extends ApiLogic {
   @CallSecurity(CompactApiCallers)
   public async assignOffice(
     playerId: string,
-    officeKey: string
+    officeRef: string
   ): Promise<OfficeAssignResult> {
-    return assignOfficeImpl(playerId, officeKey);
+    return assignOfficeImpl(playerId, officeRef);
   }
 
   /** See {@link CompactApi.seatElected}. */
   @CallSecurity(CompactApiCallers)
   public async seatElected(
-    officeKey: string,
-    playerId: string,
     bodyPath: string,
+    houseKey: string,
+    playerId: string,
     electedBy: string,
-    seatTitle: string
+    seatTitle: string,
+    seatName: string
   ): Promise<OfficeAssignResult> {
-    return seatElectedImpl(officeKey, playerId, bodyPath, electedBy, seatTitle);
+    return seatElectedImpl(bodyPath, houseKey, playerId, electedBy, seatTitle, seatName);
   }
 
   /**
@@ -809,11 +902,12 @@ export class CompactLogic extends ApiLogic {
   @CallSecurity(CompactApiCallers)
   public async assignOfficeForTest(
     playerId: string,
-    officeKey: string
+    officeRef: string
   ): Promise<OfficeAssignResult> {
     const reg = lookupOfficeRegistry();
-    if (!reg || !(await officeOf(officeKey))) return noSuchOffice(officeKey);
-    return seatImpl(reg, playerId, officeKey);
+    const office = await officeOf(officeRef);
+    if (!reg || !office) return noSuchOffice(officeRef);
+    return seatImpl(reg, playerId, office);
   }
 
   /** See {@link CompactApi.publicFaceOf}. */
@@ -826,22 +920,22 @@ export class CompactLogic extends ApiLogic {
 
   /** See {@link CompactApi.publicFaceOfOffice}. */
   @CallSecurity(CompactApiCallers)
-  public async publicFaceOfOffice(officeKey: string): Promise<CompactPublicFace | null> {
-    return publicFaceOfOfficeImpl(officeKey);
+  public async publicFaceOfOffice(officeRef: string): Promise<CompactPublicFace | null> {
+    return publicFaceOfOfficeImpl(officeRef);
   }
 
   /** See {@link CompactApi.vacateOffice}. */
   @CallSecurity(CompactApiCallers)
-  public async vacateOffice(officeKey: string): Promise<OfficeVacateResult> {
-    return vacateOfficeImpl(officeKey);
+  public async vacateOffice(officeRef: string): Promise<OfficeVacateResult> {
+    return vacateOfficeImpl(officeRef);
   }
 
   /** See {@link CompactApi.vacateOfficeForTest}: the write alone. */
   @CallSecurity(CompactApiCallers)
-  public async vacateOfficeForTest(officeKey: string): Promise<boolean> {
+  public async vacateOfficeForTest(officeRef: string): Promise<boolean> {
     const reg = lookupOfficeRegistry();
     if (!reg) return false;
-    return (await reg.vacate(officeKey)) !== null;
+    return (await reg.vacate(officeRef)) !== null;
   }
 
   /** See {@link CompactApi._resetOfficeRegistryRefForReload}. */

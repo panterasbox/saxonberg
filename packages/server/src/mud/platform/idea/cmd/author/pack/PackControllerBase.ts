@@ -15,7 +15,7 @@
  *    not exist — keeping means claiming.
  *
  * Authorization is declarative: `pack.yaml` carries
- * `requiresPackInstaller` (holding `/compact/executive` — the PM and her
+ * `requiresPackInstaller` (holding `/compact/executive/organization/prime-minister` — the PM and her
  * staff; never the wizard axis). The dispatcher rejects before here.
  * Bare `pack` names no subcommand and has no verb-level controller, so the
  * framework answers it (`missing-subcommand`).

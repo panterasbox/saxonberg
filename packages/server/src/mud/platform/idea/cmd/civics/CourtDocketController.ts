@@ -8,11 +8,17 @@
 
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { CourtApi } from '../../../../api/court';
+import { Refusal } from '../../../../lib/errors';
 import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 
-export default class CourtDocketController extends CommandController<CommandModel> {
-  async execute(_model: CommandModel, context: CommandContext): Promise<void> {
-    const rows = await CourtApi.docket();
+interface DocketModel extends CommandModel {
+  in?: string;
+}
+
+export default class CourtDocketController extends CommandController<DocketModel> {
+  async execute(model: DocketModel, context: CommandContext): Promise<void> {
+    const rows = await CourtApi.docket(model.in);
+    if (rows instanceof Refusal) return this.refuse(context, rows);
     if (rows.length === 0) return this.sayRows(context, [{ reason: 'court-no-cases', facts: {} }]);
     const lines: ReasonLine[] = [{ reason: 'court-docket', facts: { count: rows.length } }];
     for (const r of rows) {

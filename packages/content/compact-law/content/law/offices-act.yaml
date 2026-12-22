@@ -11,7 +11,7 @@
 title: The Offices Act
 instrument: structural
 status: draft
-version: v0
+version: v1
 enactment:
   process: founding
   body: the founder
@@ -63,7 +63,7 @@ articles:
           seat another character never reveals which characters belong to the
           account.
         enforcement: wall
-        deliberation: [CompactLogic.assignOfficeImpl — office-needs-compact-character; D10a]
+        deliberation: [CompactLogic.seatRefusal — the /compact polity declaration (paths D10), office-needs-compact-character; D10a]
       - id: "3"
         text: >-
           The founder holds the Prime Minister's seat. Before the Constitution
@@ -112,7 +112,7 @@ articles:
           archwizard while seated; sets the operational settings; and may query
           the whole realm.
         enforcement: wall
-        deliberation: [platform pack.yaml (/compact/executive); AccessRegistry.holdsPrimeMinister; requiresPrimeMinister; CompactApi.readWorldAs]
+        deliberation: [platform pack.yaml (/compact/executive/organization/prime-minister); AccessRegistry.holdsPrimeMinister; requiresPrimeMinister; CompactApi.readWorldAs]
       - id: S.2
         text: >-
           The Speakers of the Labor House, the Capital House and the Consumer
@@ -136,7 +136,7 @@ articles:
       - id: S.5
         text: The Minister of Trade holds the trades' and the commons' extents.
         enforcement: wall
-        deliberation: [/compact/trade (governance.md § Three more seats)]
+        deliberation: [/compact/executive/organization/trade (governance.md § Three more seats)]
       - id: S.6
         text: The Registrar of Corporations holds each corporation's committee.
         enforcement: wall
@@ -157,14 +157,33 @@ articles:
           The Minister of Engineering holds the platform's code, both in the
           world and in the repository where it is kept.
         enforcement: wall
-        state: "uncodified — the Ministry's rows (/compact/executive/engineering) and its title over /lib, /api and the repository's maintainer roll ride the paths build"
+        state: "built (paths W6) — the Ministry of Engineering (/compact/executive/organization/engineering) holds title over /lib, /api and the repository's maintainer roll (/ops/maintainers); vacant at the alpha, its duties with the Prime Minister (2.3); no archwizard role while seated"
         deliberation: ['owner, 2026-12-17 — "lets treat it all as one big block that''s then owned by some executive committee"; executive-slate Part 9']
       - id: S.10
+        text: >-
+          The Sergeant at Arms, seated by the Speakers, keeps order in the
+          legislature's channels and heads the floor deputies:
+          {legislature.floorDeputySeats} seats, filled from the Moderators'
+          Guild, each of which may delete a character's line and mute or
+          eject a character there. Their resolutions earn moderation pay
+          under the Standing Act.
+        parameter: { key: legislature.floorDeputySeats, value: 3 }
+        enforcement: wall
+        cites: [standing-act/B.1]
+        deliberation: [owner, 2026-12-16 — R-G1 (standing-make-play plan § Owner rulings): seated by the Speakers, the Prime Minister while there are none; three seats; delete, mute, eject at the character level; the floor's channels]
+      - id: S.11
+        text: >-
+          The Surveyor General holds the locality tree, and alone adds, moves
+          or redraws a locality, according to the realm's actual topology.
+        enforcement: wall
+        state: "built (paths W11) — approved by the owner 2026-12-19; the office row is /compact/offices/surveyor-general, its title /address"
+        deliberation: ['owner, 2026-12-17 — "one person determining the locality tree is probably a good thing to keep it balanced and representative of the game''s topology. something like a postmaster general but for more than just the post" (paths requirements § W11)']
+      - id: S.12
         text: >-
           The Minister of Culture keeps the canonical list of the game's
           cultures and the shared vocabulary of expression. The office
           describes the world's peoples; it does not prescribe how any person
           must be.
         enforcement: wall
-        state: "uncodified — no culture rows, no Ministry rows; /expression is still held by the soul group"
+        state: "uncodified — no culture rows, no Ministry rows (renumbered S.12 at the 2026-12-22 merge: S.10 and S.11 were taken); /expression is still held by the soul group"
         deliberation: ['owner, 2026-12-17 — "you just need to document in law that the job is editorial"; "fold the soul in"; culture-slate § The pen']

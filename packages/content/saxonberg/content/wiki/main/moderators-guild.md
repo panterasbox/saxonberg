@@ -10,7 +10,7 @@ tags:
 - work
 related:
 - main:saxonberg-city
-- guide:moderators-handbook
+- moderators-guild:handbook
 - guide:keeping-the-peace
 - guide:getting-hired
 - guide:keyed-doors
@@ -19,13 +19,13 @@ related:
 
 A private guild of moderators, and the usual way into the work. The bodies
 that need moderators hire them from its roster: the Constabulary, the
-Saxonberg Post and [[main:panteras-box-studios|Pantera's Box Studios]]. The
+Saxonberg Post and the Sergeant at Arms. The
 guild itself pays nothing. Between jobs a member is still a member, and
 being away never ends it. Its charter's first article says it plainly: the
 guild is a way into moderating, never the only one.
 
 The job itself is in
-[[guide:moderators-handbook|The Moderators' Handbook]]. Read it before you
+[[moderators-guild:handbook|The Moderators' Handbook]]. Read it before you
 apply.
 
 ## The hall {#the-hall}
@@ -63,6 +63,12 @@ that hire from them. How many there are is anyone's to know.
 `house roster at moderators` reads it from anywhere, and shows you
 as much as you are allowed to see.
 
+The roll itself is a [[guide:groups|group]], kept at
+`/guild/moderators/members`. It's the guild's because its path is under
+the guild. Admission puts you on it, `job quit` takes you off, and the
+members' door, the members' board, the guild's vote and the handbook's
+editors all read it.
+
 ## The members' room {#members-room}
 
 At the back of the hall, a brass-plated door marked MEMBERS leads to a
@@ -72,6 +78,30 @@ follows your membership live: leave the guild and it no longer opens for
 you. Type `go back` from the hall to go through. See
 [[guide:keyed-doors|Keyed doors]].
 
+## The members' board {#members-board}
+
+By the window in the members' room hangs a cork board headed FOR MEMBERS:
+a job board kept for the roll. Members post small work for one another and
+claim it there (`job`, `job post`, `job claim <#>`). To anyone else it shows
+only who it's for. It charges no fee to post. See
+[[guide:gigs|Gigs and job boards]].
+
+## Its head and its clerk {#officers}
+
+The guild governs itself. Its members elect a **Guild Master**; while that
+seat is empty, the Compact's Clerk of the Courts is the guild's caretaker.
+The Guild Master appoints a **Guild Clerk**, the guild's first office, and
+any of a player's characters may hold it. Nobody can seat a Guild Clerk
+while the Guild Master's seat is empty. The Prime Minister doesn't fill a
+guild's offices.
+
+- `office list --in moderators` — the guild's seats and who holds them.
+- `office assign <who> clerk --in moderators` — the Guild Master's to do.
+
+The guild's own wiki shelf, `/wiki/moderators-guild`, is edited by its
+members. The [[moderators-guild:handbook|handbook]] lives there.
+
 ## See also {#see-also}
 
-`help job`, `help house`.
+`help job`, `help house`, `help office`, `help group`;
+[[guide:offices|Offices]].

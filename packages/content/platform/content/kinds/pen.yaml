@@ -15,10 +15,14 @@ traits:
       {{ what }} Held by: {{ holder }}.
       Unlocks: {{ unlocks }}
       Kept: {{ kept }}{% if checks %}
-      Checked by: {{ checks }}{% endif %}
+      Checked by: {{ checks }}{% endif %}{% if roll %}
+      Roll: {{ roll | join: ", " }}{% endif %}
   shipped: { in-tree: ops }
 fields:
   what: { type: string, required: true }
   unlocks: { type: string, required: true }
   kept: { type: string, required: true }
   checks: { type: string }
+  # Who the pen's own roll names, by public handle, when the pen is a roll
+  # (the repository's maintainers — paths G7).
+  roll: { type: list }

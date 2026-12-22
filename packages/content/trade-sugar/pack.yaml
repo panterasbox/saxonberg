@@ -15,4 +15,4 @@ requires:
   # The trade is placeless: its mechanism is held by the Ministry of
   # Trade. Its premises sit in the world under a locality's committee.
   title:
-    - { extent: /trade/sugar, holder: { organization: /compact/trade } }
+    - { extent: /trade/sugar, holder: { organization: /compact/executive/organization/trade } }

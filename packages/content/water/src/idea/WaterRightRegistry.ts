@@ -428,7 +428,8 @@ function bySeniority(a: WaterRight, b: WaterRight): number {
  */
 function ownerRefOf(owner: ParcelOwner | null): string {
   if (owner === null) return '';
-  if (owner.kind === 'group') return `group:${owner.ref ?? owner.name ?? ''}`;
+  if (owner.kind === 'group') return `group:${owner.path}`;
+  if (owner.kind === 'office') return `office:${owner.office}`;
   return owner.templatePath;
 }
 

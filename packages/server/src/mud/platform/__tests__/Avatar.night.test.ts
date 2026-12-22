@@ -8,7 +8,8 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../agent/PrimaryAvatar';
-import Species from '../idea/species/Species';
+import Species from '../../lib/species/Species';
+import Fauna from '../../lib/species/Fauna';
 import Condition from '../idea/Condition';
 import WorldClockRegistry from '../idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../api/stuff';
@@ -39,8 +40,8 @@ const n = (a: Avatar): Night => a as unknown as Night;
 function body(opts: { sleeps?: boolean } = {}): Avatar {
   const a = makeStuff(() => new Avatar());
   (a as unknown as { playerId: string }).playerId = `night-${seq}`;
-  const species = makeStuff(() => new Species());
-  if (opts.sleeps === false) species.setSleeps(false);
+  // A kind that does not sleep composes no `Sleep` (species W1): the base.
+  const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
   stampTemplatePathForTest(species, `/stuff/idea/species/test/night-${seq++}`);
   a.setSpecies(species);
   a.setLifecycleState('alive');

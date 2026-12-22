@@ -1,7 +1,9 @@
 # Crowsfoot Gin — the small-batch independent Dave's rail pours. ⚠ FLAGGED:
 # consigned by the "small outfit" consignor (the Crowsfoot floor, below)
-# until the distillery build gives it a still of its own; the brand row is
-# generic-objects' until the generic drain (phase 5) moves it here.
+# until the distillery build gives it a still of its own. Its mark sits
+# beside the business that makes it, `/world/terminus/city/goods-yards/
+# crowsfoot/idea/crowsfoot-gin` (paths W5: an independent's mark lives
+# under its own business); `brand:` names it by its word.
 extends: /trade/distilling/thing/kind/spirit-bottle
 data:
   censusKey: spirit:crowsfoot-gin

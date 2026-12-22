@@ -57,7 +57,7 @@ articles:
           members.
         cites: [model-guild-charter/1]
         enforcement: wall
-        deliberation: [the guild row's hiredBy — the Constabulary's constables, Pantera's Box Studios' show moderators, the Saxonberg Post's moderators]
+        deliberation: [the guild row's hiredBy — the Constabulary's constables, the Saxonberg Post's moderators, the Sergeant at Arms' floor deputies]
       - id: "2"
         text: >-
           Its head is the Guild Master, elected by its members. Until the first
@@ -97,3 +97,10 @@ articles:
           itself, and never lapses through absence.
         cites: [model-guild-charter/7]
         enforcement: wall
+      - id: "8"
+        text: >-
+          The Guild Master appoints a Guild Clerk, and may vacate the office.
+          Any of a player's characters may hold it.
+        enforcement: wall
+        state: "built (paths W6) — approved by the owner 2026-12-19; the office row is /guild/moderators/offices/clerk"
+        deliberation: [paths requirements § W6 — the guild's first appointed office; paths plan D10]

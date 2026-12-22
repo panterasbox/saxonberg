@@ -14,7 +14,7 @@ import { parse as parseYaml } from 'yaml';
 import { Position } from '@saxonberg/server/mud/lib/employment/Position';
 import { Ad } from '@saxonberg/server/mud/lib/employment/Ad';
 
-describe('the shipped rows — the guild, its ad, the constable seat and the show moderator seat (D3, D10)', () => {
+describe('the shipped rows — the guild, its ad, and the seats that hire its members (D3, D10; standing D41, D42)', () => {
   const contentRoot = new URL('../../../', import.meta.url);
   const yamlAt = (rel: string): Record<string, unknown> =>
     parseYaml(readFileSync(fileURLToPath(new URL(rel, contentRoot)), 'utf8')) as Record<string, unknown>;
@@ -22,13 +22,13 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     ((row.data as { positions: Record<string, unknown>[] }).positions).map((p) => Position.fromData(p));
 
   it("⭐ the constable seat: five seats, hires members, requires the Moderators' Guild", () => {
-    const constable = positionsOf(yamlAt('platform/content/compact/constabulary.yaml')).find((p) => p.key === 'constable')!;
+    const constable = positionsOf(yamlAt('platform/content/compact/executive/organization/constabulary.yaml')).find((p) => p.key === 'constable')!;
     expect(constable.headcount).toBe(5);
     expect(constable.hiring).toBe('members');
     expect(constable.requires).toEqual({ member: '/guild/moderators' });
   });
 
-  it("the guild: a private guild headed by its body's elected seat (the Clerk's office caretaker) with one unpaid membership seat, hired from by the constable, the show and the Post", () => {
+  it("the guild: a private guild headed by its body's elected seat (the Clerk's office caretaker) with one unpaid membership seat, hired from by the constable, the Post and the Sergeant at Arms", () => {
     const row = yamlAt('saxonberg/content/guild/moderators.yaml');
     const data = row.data as Record<string, unknown>;
     // ⭐ Floor bodies D150 / G-B3: the Guild Master its body elects; while
@@ -48,13 +48,13 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(member!.ads).toEqual(['/world/saxonberg/ads/moderators-guild']);
     expect(member!.issuedBy).toEqual(['/system/tpa/idea/teleport-authority']);
     expect(member!.hiredBy).toEqual([
-      { organization: '/compact/constabulary', position: 'constable' },
-      { organization: '/world/saxonberg/studio/idea/panteras-box-studios', position: 'show-moderator' },
+      { organization: '/compact/executive/organization/constabulary', position: 'constable' },
       { organization: '/world/saxonberg/post/idea/saxonberg-post', position: 'moderator' },
+      { organization: '/compact/legislature/organization/sergeant-at-arms', position: 'floor-deputy' },
     ]);
   });
 
-  it("⭐ Pantera's Box Studios (W5 — D10, D11; alpha-places D23): the show's company, headed by Bobalu Smallberries' account, operating the set and the green room, paying a show moderator 1z a game-hour", () => {
+  it("⭐ Pantera's Box Studios (alpha-places D23; standing D42): the show's company, headed by Bobalu Smallberries' account, operating the set and the green room — and holding NO seats: the stream is the constables'", () => {
     const row = yamlAt('saxonberg/content/world/saxonberg/studio/idea/panteras-box-studios.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
@@ -62,16 +62,43 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     // Headed by its owner, a person named by his public Twitch login (archive D52).
     expect(data.appointingAuthority).toEqual({ kind: 'account', twitch: 'Bobalu_Smallberries' });
     expect(data.realm ?? 'ooc').toBe('ooc');
-    // Its premises on B Street — the crew jar's house; the seat fulfils
-    // nothing, so a show moderator still clocks on from anywhere (D11).
     expect(data.operatingLocations).toEqual(['/world/saxonberg/studio/place/set', '/world/saxonberg/studio/place/green-room']);
-    // It banks at Goodkin, the realm's one branch (D12).
     expect(data.banksAt).toBe('goodkin');
-    const [seat, ...rest] = positionsOf(row);
+    // ⭐ moderation-slate § 25a″ item 2: the show-moderator seats are deleted.
+    expect(data.positions ?? []).toEqual([]);
+  });
+
+  it("⭐ the Post's moderator (standing D41): two seats, members only, delete · mute · eject at the character level; the Post holds its channels, Help among them", () => {
+    const seat = positionsOf(yamlAt('saxonberg/content/world/saxonberg/post/idea/saxonberg-post.yaml')).find((p) => p.key === 'moderator')!;
+    expect(seat).toMatchObject({ headcount: 2, hiring: 'members', wageRate: 0 });
+    expect(seat.requires).toEqual({ member: '/guild/moderators' });
+    expect(seat.moderates).toEqual({ acts: ['delete', 'mute', 'eject'], levels: ['character'] });
+    const pack = yamlAt('saxonberg/pack.yaml') as { requires: { title: Array<Record<string, unknown>> } };
+    expect(pack.requires.title.find((t) => t.extent === '/world/saxonberg/post/channels')).toEqual({
+      extent: '/world/saxonberg/post/channels',
+      holder: { organization: '/world/saxonberg/post/idea/saxonberg-post' },
+    });
+    const help = yamlAt('saxonberg/content/subjects/help.yaml');
+    expect(help.path).toBe('/world/saxonberg/post/channels/help');
+    expect(help.channel).toBe(true);
+  });
+
+  it("⭐ the Sergeant at Arms (standing D42, R-G1): seated by the Speakers; three floor-deputy seats from the guild, delete · mute · eject at the character level; the legislature holds the floor's channels through it", () => {
+    const office = yamlAt('platform/content/compact/offices/sergeant-at-arms.yaml');
+    expect(office).toMatchObject({ branch: 'legislative', createdBy: 'offices-act/S.10' });
+    expect(office.appointedBy).toEqual(['speaker-capital-house', 'speaker-labor-house', 'speaker-consumer-house']);
+    const row = yamlAt('platform/content/compact/legislature/organization/sergeant-at-arms.yaml');
+    expect((row.data as Record<string, unknown>).appointingAuthority).toEqual({ kind: 'office', office: 'sergeant-at-arms' });
+    const [deputy, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
-    expect(seat).toMatchObject({ key: 'show-moderator', noun: 'show-moderator', headcount: 3, hiring: 'members', wageRate: 1 });
-    expect(seat!.requires).toEqual({ member: '/guild/moderators' });
-    expect(seat!.payPhrase()).toBe('1 zorkmid a game-hour');
+    expect(deputy).toMatchObject({ key: 'floor-deputy', headcount: 3, hiring: 'members', wageRate: 0 });
+    expect(deputy!.requires).toEqual({ member: '/guild/moderators' });
+    expect(deputy!.moderates).toEqual({ acts: ['delete', 'mute', 'eject'], levels: ['character'] });
+    const pack = yamlAt('platform/pack.yaml') as { requires: { title: Array<Record<string, unknown>> } };
+    expect(pack.requires.title.find((t) => t.extent === '/compact/legislature/floor')).toEqual({
+      extent: '/compact/legislature/floor',
+      holder: { organization: '/compact/legislature/organization/sergeant-at-arms' },
+    });
   });
 
   it("its ad: § 25c's questions in order — 6, plus 1 optional; read from anywhere", () => {
@@ -79,7 +106,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(ad.title).toBe("Moderators' Guild");
     expect(ad.readFromAnywhere()).toBe(true);
     expect(ad.questions.map((q) => q.promptLine())).toEqual([
-      'What would you like to do? (any of: constable, show moderator, the Post, the floor)',
+      'What would you like to do? (any of: constable, the Post, the floor)',
       'Have you moderated anywhere before? Where, and for how long — "never" is fine.',
       'Why do you want to?',
       'Two people are arguing in a public channel and it is turning personal. What do you do first?',
@@ -99,7 +126,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(body.executive).toBeUndefined();
     expect(body.crawl).toBeUndefined();
     expect(body.houses).toEqual([
-      { key: 'members', roll: { position: 'member' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
+      { key: 'members', counts: 'votes-act/4.5', roll: { group: '/guild/moderators/members' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
     ]);
     // Every rule number its own, at the placeholders' values (G-B4) — out of `config`'s reach.
     expect(Object.keys(body.rule as Record<string, unknown>).sort()).toEqual([

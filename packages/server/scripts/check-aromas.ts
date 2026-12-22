@@ -38,6 +38,7 @@ import { shippedDirOf,
   SERVER_SRC,
   composesMixin,
   effectiveDoc,
+  extendsAny,
   inheritanceIndex,
   packSources,
   walkYamlFiles,
@@ -183,7 +184,11 @@ export function checkAromas(
     if (odor?.aroma !== undefined) checkAroma(row.pack, row.path, 'odor', odor.aroma);
 
     const cls = typeof doc.class === 'string' ? doc.class : '';
-    const isSpecies = cls.includes('/species/');
+    // ⭐ A species' smells are its Physiology's (species W1) — never a sort by folder.
+    const isSpecies = cls !== '' && extendsAny(cls, ['/lib/species/Species']);
+    if (isSpecies && 'smells' in data && !composesMixin(cls, 'PhysiologyMixin', roots)) {
+      findings.push(`${row.path}: authors smells, but its species class ${cls} composes no Physiology; name a class whose bodies smell`);
+    }
     if (!isSpecies && 'smells' in data && !composesMixin(cls, 'OdorMixin', roots)) {
       findings.push(`${row.path}: authors smells, but its class ${cls || '(none)'} cannot hold one; name a kind that composes Odor`);
     }

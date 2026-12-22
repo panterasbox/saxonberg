@@ -1,13 +1,13 @@
 /**
  * BlueprintCatalogue — the runtime blueprint index singleton over two
- * layers (content-packs wave 2, D10): `rebuild()` regenerates the derived
- * skeleton (one concrete row per distinct backing class, deduped on
- * signature, drift-safe on id, orphans reaped, the `deleteMany` line
- * once); `warm()` indexes the derived rows AND the curated
- * `documents {kind: blueprint}` overlay — blessing a derived row in
- * place by signature (a save that fires once, not on the second warm),
- * or holding a pure-composition curated blueprint in memory with no
- * `blueprints` row. Plus the id / signature resolves and `upsert`.
+ * layers (content-packs wave 2, D10), both in memory (paths W1 — the
+ * `blueprints` cache collection retired): `warm()` derives the skeleton
+ * (one concrete blueprint per distinct backing class, deduped on
+ * signature, an unresolvable class logged with its `deleteMany` line once)
+ * and lays the curated `documents {kind: blueprint}` overlay over it —
+ * blessing a derived blueprint by signature, or holding a pure-composition
+ * curated blueprint beside them. Nothing is stored. Plus the id /
+ * signature resolves and `upsert`.
  */
 
 import '../../../test-bootstrap';
@@ -47,20 +47,6 @@ function curated(data: Record<string, unknown>): StoredDocument {
   return d;
 }
 
-/** An in-memory `blueprints` collection: `Blueprint.find`/save/delete. */
-function stubRows(initial: Blueprint[] = []): { rows: Blueprint[]; saves: number } {
-  const state = { rows: [...initial], saves: 0 };
-  vi.spyOn(Blueprint, 'find').mockImplementation(async () => state.rows.map((r) => r) as never);
-  vi.spyOn(Blueprint.prototype, 'save').mockImplementation(async function (this: Blueprint) {
-    state.saves++;
-    if (!state.rows.includes(this)) state.rows.push(this);
-  });
-  vi.spyOn(Blueprint.prototype, 'delete').mockImplementation(async function (this: Blueprint) {
-    state.rows = state.rows.filter((r) => r !== this);
-  });
-  return state;
-}
-
 function stubClasses(ctors: Record<string, unknown>): void {
   vi.spyOn(TemplateApi, 'distinctClasses').mockResolvedValue(Object.keys(ctors));
   vi.spyOn(StuffApi, 'loadClassByPath').mockImplementation(async (p: string) => {
@@ -80,46 +66,40 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe('BlueprintCatalogue.rebuild — the derived skeleton', () => {
-  it('derives one concrete row per distinct backing class, deduped on signature', async () => {
-    const state = stubRows();
+describe('BlueprintCatalogue.warm — the derived skeleton, in memory', () => {
+  it('derives one concrete blueprint per distinct backing class, deduped on signature', async () => {
     stubClasses({ '/x/Alpha': Alpha, '/x/Beta': Beta, '/x/Gamma': Gamma, '/x/Delta': Delta });
-    const r = await catalogue.rebuild();
-    expect(r.inserted).toBe(3);
-    expect(state.rows).toHaveLength(3);
-    expect(new Set(state.rows.map((b) => b.signature)).size).toBe(3);
-    for (const b of state.rows) {
-      expect(b.kind).toBe('concrete');
-      expect(b.blessed).toBe(false);
+    await catalogue.warm();
+    const all = catalogue.allBlueprints();
+    expect(all).toHaveLength(3);
+    expect(new Set(all.map((b) => b.getSignature())).size).toBe(3);
+    for (const b of all) {
+      expect(b.getKind()).toBe('concrete');
+      expect(b.isBlessed()).toBe(false);
     }
-    // Second rebuild: nothing inserted.
-    expect((await catalogue.rebuild()).inserted).toBe(0);
+    // The first class listed keeps a shared signature.
+    expect(catalogue.getBlueprint('bp-x-alpha')?.getClassPath()).toBe('/x/Alpha');
+    expect(catalogue.knows('bp-x-beta')).toBe(false);
+    // A second warm derives the same set (nothing accumulates).
+    await catalogue.warm();
+    expect(catalogue.allBlueprints().map((b) => b.getBlueprintId()).sort()).toEqual(
+      all.map((b) => b.getBlueprintId()).sort(),
+    );
   });
 
-  it('skips a drifted id (same blueprintId, new signature) rather than colliding', async () => {
-    const stale = makeBlueprint('bp-x-gamma', 'Idea|OldMixin', 'Gamma');
-    stale.kind = 'concrete';
-    stale.classPath = '/x/Gamma';
-    const state = stubRows([stale]);
-    stubClasses({ '/x/Gamma': Gamma });
-    const r = await catalogue.rebuild();
-    expect(r.inserted).toBe(0);
-    expect(state.rows).toHaveLength(1);
+  it('⭐ persists nothing — a blueprint is not a stored record', () => {
+    expect(Object.getPrototypeOf(Blueprint)).toBe(Function.prototype);
+    expect('collectionName' in Blueprint).toBe(false);
   });
 
-  it('reaps an unresolvable derived row, never a blessed one, and logs the deleteMany once', async () => {
-    const orphan = makeBlueprint('bp-gone', 'Idea|X', 'Gone');
-    orphan.kind = 'concrete';
-    orphan.classPath = '/x/Gone';
-    const blessedOrphan = makeBlueprint('bp-kept', 'Idea|Y', 'Kept');
-    blessedOrphan.kind = 'concrete';
-    blessedOrphan.classPath = '/x/AlsoGone';
-    blessedOrphan.blessed = true;
-    const state = stubRows([orphan, blessedOrphan]);
-    stubClasses({});
-    const r = await catalogue.rebuild();
-    expect(r.reaped).toBe(1);
-    expect(state.rows).toEqual([blessedOrphan]);
+  it('an unresolvable class gets no blueprint, and the deleteMany line is logged once', async () => {
+    vi.spyOn(TemplateApi, 'distinctClasses').mockResolvedValue(['/x/Gone', '/x/Gamma']);
+    vi.spyOn(StuffApi, 'loadClassByPath').mockImplementation(async (p: string) => {
+      if (p === '/x/Gamma') return Gamma as never;
+      throw new Error(`no stub class at ${p}`);
+    });
+    await catalogue.warm();
+    expect(catalogue.allBlueprints().map((b) => b.getClassPath())).toEqual(['/x/Gamma']);
     const lines = (console.info as unknown as { mock: { calls: unknown[][] } }).mock.calls
       .map((c) => String(c[0]))
       .filter((l) => l.includes('deleteMany'));
@@ -129,46 +109,28 @@ describe('BlueprintCatalogue.rebuild — the derived skeleton', () => {
 });
 
 describe('BlueprintCatalogue.warm — the curated overlay', () => {
-  it('indexes derived blueprints by id and signature', async () => {
-    stubRows([makeBlueprint('bp-a', 'Thing|BulkableMixin', 'A'), makeBlueprint('bp-b', 'Idea|', 'B')]);
-    await catalogue.warm();
-    expect(catalogue.getBlueprint('bp-a')?.getName()).toBe('A');
-    expect(catalogue.findBySignature('Thing|BulkableMixin')?.getBlueprintId()).toBe('bp-a');
-    expect(catalogue.allBlueprints()).toHaveLength(2);
-    expect(catalogue.knows('bp-b')).toBe(true);
-  });
-
-  it('blesses a derived row in place from a curated document by classPath signature — once', async () => {
-    const derived = makeBlueprint('bp-x-gamma', Blueprint.signatureOf(Gamma), 'Gamma');
-    derived.kind = 'concrete';
-    derived.classPath = '/x/Gamma';
-    const state = stubRows([derived]);
+  it('blesses the derived blueprint from a curated document by classPath signature', async () => {
     stubClasses({ '/x/Gamma': Gamma });
     vi.spyOn(DocumentApi, 'listOfKind').mockResolvedValue([
       curated({ blueprintId: 'gamma', name: 'The Gamma', kind: 'concrete', baseClass: 'Idea', classPath: '/x/Gamma', parent: 'things', description: 'x' }),
     ]);
     await catalogue.warm();
-    expect(state.saves).toBe(1);
     const bp = catalogue.findBySignature(Blueprint.signatureOf(Gamma))!;
-    expect(bp).toBe(derived);
+    expect(bp.getBlueprintId()).toBe('bp-x-gamma');
     expect(bp.getName()).toBe('The Gamma');
     expect(bp.isBlessed()).toBe(true);
     expect(bp.getParent()).toBe('things');
-    // The curated id is not a second entry: the derived row keeps its id.
+    // The curated id is not a second entry: the derived blueprint keeps its id.
     expect(catalogue.getBlueprint('gamma')).toBeNull();
-    // Second warm: nothing drifted, no save.
-    await catalogue.warm();
-    expect(state.saves).toBe(1);
+    expect(catalogue.allBlueprints()).toHaveLength(1);
   });
 
-  it('a pure-composition curated document resolves by id and signature without a blueprints row', async () => {
-    const state = stubRows();
+  it('a pure-composition curated document resolves by id and signature', async () => {
+    stubClasses({});
     vi.spyOn(DocumentApi, 'listOfKind').mockResolvedValue([
       curated({ blueprintId: 'lit', name: 'Lit Thing', kind: 'composition', baseClass: 'Thing', mixinNames: ['VisibleMixin', 'NamedMixin'] }),
     ]);
     await catalogue.warm();
-    expect(state.rows).toHaveLength(0);
-    expect(state.saves).toBe(0);
     const bp = catalogue.getBlueprint('lit')!;
     expect(bp.getSignature()).toBe(Blueprint.signatureFromParts('Thing', ['NamedMixin', 'VisibleMixin']));
     expect(catalogue.findBySignature(bp.getSignature())).toBe(bp);
@@ -201,7 +163,7 @@ describe('BlueprintCatalogue.warm — the curated overlay', () => {
   });
 
   it('upsert folds a fresh blueprint into both indexes', async () => {
-    stubRows();
+    stubClasses({});
     await catalogue.warm();
     const bp = makeBlueprint('bp-new', 'Idea|VisibleMixin', 'New');
     catalogue.upsert(bp);

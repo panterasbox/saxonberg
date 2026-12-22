@@ -192,6 +192,9 @@ measured reach), the appeal (the courts), the tier (law the floor can change).
 
 ## 6. ⭐⭐ Subjects by path (2026-12-12) **[DECIDED — the owner: *"both, /forum works, write it up"*]**
 
+> ✅ **Built** by the floor build (2026-12-14); item 7's *groups by path* followed in the paths build (MR !905) — an
+> audience names a group by its path.
+
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 1).
 **What ships** ([forums.md](../../subsystems/forums.md) § The Subject layer): a subject's `title` is **flat-global and
 unique** for a venue, `board/thread` for a promoted topic; its mutation gate is `owner` — **the creator's player id**,
@@ -220,6 +223,13 @@ forever; its audience is a `groupRef` (curated · bound · open); one catalogue 
 
 ## 7. ⭐⭐ Votes by path — a vote lives under what it is about (2026-12-12) **[DECIDED — the owner: *"yes, write it up"*]**
 
+> ✅ **Built** by the paths build (W7, MR !905, 2026-12-18) — items 1, 3, 4, 5, 6, 7: a vote is a `vote` document under
+> what asked it (a bill's at `<bill>/votes/<version>`, an election's `vote`/`closing` under it, a jury's at `<case>/jury`,
+> the show's polls at `/compact/executive/show/polls/<n>`), numbered per parent, its electorate declared; ballots stay in
+> `ballots`, keyed by the vote's path and never addressable; `votes` retired ([votes.md](../../subsystems/votes.md)).
+> **Left:** item 2's *anyone free to ask* under a subject — `poll ask` asks only under the show, by its pen (paths D28);
+> polls under any subject wait for the subject's own rules.
+
 From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 6).
 **What ships** ([votes.md](../../subsystems/votes.md)): one substrate (a question, 2–6 answers, one vote per account,
 three secrecy modes); **numbered globally** (`n`, *the number people type*); **`about`** names the owner (a court case is
@@ -237,7 +247,7 @@ until then a poll is host-only.
 3. **Numbered per parent**, as bills and cases are — *poll 3* is the third poll of the subject you are in; the global number
    goes. A vote is addressed by context or by path.
 4. **The electorate is declared on the vote** — any account, or a group by path
-   ([groups-by-path-slate](./groups-by-path-slate.md) — a body's roll, a guild's members).
+   ([grouping.md](../../subsystems/grouping.md), built by paths !905 — a body's roll, a guild's members).
 5. ⭐ **Ballots stay keyed and secret in the store — never addressable.** Secrecy depends on a ballot not being something you
    can browse to.
 6. **A post's up/down votes stay separate** (`forum_votes` — a toggle on a post, not a question to an electorate; the floor

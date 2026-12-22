@@ -1,0 +1,5 @@
+# A body whose KIND has no hearing (species D8). The same words the organ
+# gate (`requiresHearing`) says to a body whose ears are gone.
+facts: {}
+says: "You can't hear."
+topic: act.deed

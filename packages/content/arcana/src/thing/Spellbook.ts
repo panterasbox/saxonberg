@@ -60,7 +60,6 @@ import { MarkedMixin } from '@saxonberg/server/mud/lib/description/Marked';
 import { CombustibleMixin } from '@saxonberg/server/mud/lib/fire/Combustible';
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { ReservedMixin } from '@saxonberg/server/mud/lib/reserve/Reserved';
-import { LabelledMixin } from '@saxonberg/server/mud/lib/description/Labelled';
 import { IdentifiableMixin } from '@saxonberg/server/mud/lib/identification/Identifiable';
 import { GradedMixin } from '@saxonberg/server/mud/lib/craft/Graded';
 import { CirculatingMixin } from '@saxonberg/server/mud/lib/residency/Circulating';
@@ -106,7 +105,7 @@ const QUALITY_SPEEDUP_PER_BAND = 0.12;
 const SpellbookBase = CirculatingMixin(
   GradedMixin(
     IdentifiableMixin(
-      LabelledMixin(CombustibleMixin(ThermalMixin(ReservedMixin(MarkedMixin(Good))))),
+      CombustibleMixin(ThermalMixin(ReservedMixin(MarkedMixin(Good)))),
     ),
   ),
 );

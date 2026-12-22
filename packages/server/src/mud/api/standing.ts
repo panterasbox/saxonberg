@@ -1,18 +1,17 @@
 /**
  * StandingApi — standing, for every chamber (the owner, 2026-12-11: *"standing
- * is standing"*). Renamed from `InfluenceApi`; `ConsumerApi`, `ProducerApi`
- * and `CapitalApi` were folded in.
+ * is standing"*). Renamed from `InfluenceApi`, with the producer and
+ * capital Apis folded in.
  *
  * Three things live here, and only here:
  *
  *  - **the reads** — a subject's standing in a stock (Play · Make · Fund =
- *    `consumer` · `producer` · `capital`), banded with one set of cutoffs,
- *    rolled up to the account, shown on the Compact character;
- *  - **the earning sources' doors** — Play's and Make's logs
- *    (`ConsumerLogic`, `LaborLogic`: internal; `append` / `recompute`
- *    / `eventsFor` are their staging and audit seams). ⭐ No tap writes
- *    either from play at go-live (floor D28): Play's one faucet is the
- *    grant (`grant` / `regrant`, floor D29), Make's the merit awards;
+ *    `consumer` · `labor` · `capital`), each banded on its own chamber's
+ *    ladder (Standing Act S.3), rolled up to the account, shown on the
+ *    Compact character;
+ *  - **the facts the law pays for** — `fact` (membership on first arrival;
+ *    milestones and moderation pay as their waves land), one door for every
+ *    statutory trigger;
  *  - **the floor's reads** — `rollOf(stock)`, a house's roll, and the
  *    test world's staged figure (`stageStandingForTest`, floor D31);
  *  - **the standing ledger** — the append-only `standing_ledger` every
@@ -22,21 +21,17 @@
  *    Receiver-General; Make: the Prime Minister). See
  *    docs/subsystems/standing-ledger.md.
  *
- * A stock's formula stays in its own logic: Play is `engagement × renown`,
- * Make attributed engagement (plus its merit awards), Fund linear in net US
- * dollars at the posted rate. Every read is synchronous, so the floor's count
- * and `standing` read the same figure.
+ * ⭐ One ledger for three chambers (standing plan W1): every chamber's figure
+ * is the fold of its lines — Make and Play fading at the Standing Act's
+ * half-life, Fund never. Every read is synchronous, so the floor's count and
+ * `standing` read the same figure.
  */
 
-import { ConsumerLogic } from '../platform/idea/api/ConsumerLogic';
-import { LaborLogic } from '../platform/idea/api/LaborLogic';
 import { StandingLogic } from '../platform/idea/api/StandingLogic';
+import { LaborLogic } from '../platform/idea/api/LaborLogic';
+import { ScheduleApi } from './schedule';
+import type { ScheduleHandle } from './schedule';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
-import type ConsumerEvent from '../lib/standing/ConsumerEvent';
-import type { ConsumerEventFields } from '../lib/standing/ConsumerEvent';
-import type LaborEvent from '../lib/standing/LaborEvent';
-import type { LaborEventFields } from '../lib/standing/LaborEvent';
-import type { BandName } from '../lib/standing/Band';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { fileURLToPath } from 'url';
@@ -44,15 +39,17 @@ import { EventApi } from './event';
 import type { Subscription } from './event';
 import { Events } from '../lib/events';
 import { ExecutionContextApi } from './execution-context';
+import { CompactApi } from './compact';
 import type { ApiNeed } from './security';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { RefusalFacts } from '../lib/errors';
 import type { CapitalSource } from '../lib/standing/StandingLine';
 import { InfluenceStanding } from '../lib/standing/InfluenceStanding';
-import type { Stock } from '../lib/standing/InfluenceStanding';
+import type { Chamber, Stock } from '../lib/standing/InfluenceStanding';
+import type { BandName } from '../lib/standing/Band';
 import { Band } from '../lib/standing/Band';
-import type { Stuff } from '../lib/stuff/Stuff';
+import { Stuff } from '../lib/stuff/Stuff';
 import type {
   AccountScoped,
   AccountSubjects,
@@ -62,28 +59,28 @@ import { AccessApi } from './access';
 import { User } from '../lib/identity/User';
 import { TemplatePathPrefixes } from '../lib/paths';
 import type Avatar from '../lib/character/Avatar';
+import type { ReceiptFrame } from '@saxonberg/types';
 
-export type { Stock, ConsumerEventFields, LaborEventFields };
+export type { Stock, ReceiptFrame };
 
 /**
  * Which *level* a stock measures at.
  *
- * From the seeding slate: **Make** (you build) and **Fund** (you pay)
- * are things the **person** does → account-level. **Play** accrues by
- * living in the world as one particular body → per-character, and is
- * the only standing that can legitimately diverge across an account's
- * characters.
+ * ⭐ Every chamber is the ACCOUNT's (standing plan W1; Standing Act 1.6):
+ * Make (you build), Fund (you pay) and Play (you take part) are things the
+ * person does, shown on the account's Compact character. `character` stays
+ * in the vocabulary for a stock that is one body's own — none today.
  *
- * ⚠ This is **vocabulary, not arithmetic.** Declaring that producer is
- * account-level says nothing about how an account's figure is derived
- * from its characters' — that is an open design question (see
+ * An account's figure is never summed from its characters': each line is
+ * written once, to the account (its holder answers to the account's
+ * Compact character), and a body reads it there (see
  * {@link StandingApi.standingForHost}).
  */
 export type StandingLevel = 'account' | 'character';
 
 /** The level each stock measures at. See {@link StandingLevel}. */
 export const STOCK_LEVEL: Readonly<Record<Stock, StandingLevel>> = {
-  consumer: 'character',
+  consumer: 'account',
   labor: 'account',
   capital: 'account',
 };
@@ -131,13 +128,23 @@ export type StandingAnswer =
   | { ok: false; reason: string; facts: RefusalFacts };
 
 /**
+ * One line opened (`standing receipt <#line>`, standing plan W9): the
+ * receipt — what the transcript prints and the card shows — or a refusal
+ * its reason row words.
+ */
+export type ReceiptAnswer =
+  | { ok: true; receipt: ReceiptFrame }
+  | { ok: false; reason: string; facts: RefusalFacts };
+
+/**
  * The terms as a reader sees them (`standing terms fund`, panterasbox.com/terms):
  * posted (with its version and the time it took effect), the draft (not in
  * effect), or withdrawn — the heading says which, the pages are the text.
  */
 export interface TermsPage {
   ok: true;
-  state: 'draft' | 'posted' | 'withdrawn';
+  /** `law` — Make's or Play's terms: the law's own provisions, one per page, each citing itself. */
+  state: 'draft' | 'posted' | 'withdrawn' | 'law';
   version?: number;
   /** When it took effect, or was withdrawn (real ms). */
   at?: number;
@@ -170,17 +177,136 @@ export interface RollMember {
 const RollReaders = SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic');
 
 /**
- * ⭐ Who may grant (floor D29): an arriving body, for its OWN account only —
- * the account key and the Compact subject it passes must be its own. The
- * relational half sits behind the identity half (`AllOf` short-circuits),
- * so it may read the caller as the body the first half proved it is.
+ * The facts the law pays for (D12) — the engine's own vocabulary, a closed
+ * list: the engine must produce the fact. `first-arrival` is an account's
+ * first character's first arrival in the world (Standing Act B.4);
+ * `first-walk` a character's first walk into a place (the map's new
+ * `walked` place claim — B.2's milestones, matched by path prefix);
+ * `report-resolved` a report (or flag) resolved from a moderation seat
+ * (B.1's moderation pay — pledged until the resolution stands, D14).
+ */
+export type StandingFactKind = 'first-arrival' | 'first-walk' | 'report-resolved';
+
+/** How a pledged resolution came out (D14): it stands, or it was lifted. */
+export type Settlement = 'stands' | 'lifted';
+
+/**
+ * What a week's close did (D10, D11): the weeks it closed (each by its
+ * opening date), the merit awards it minted and the draw lines it wrote.
+ * Nothing closed — every list empty: the week was closed already, or no
+ * law names a week.
+ */
+export interface WeekClose {
+  closed: string[];
+  minted: number;
+  drawn: number;
+}
+
+/**
+ * One kept bucket as draw reads it: whose, each path's part of the bucket
+ * (the parts sum to 1), and each act's bindings of law (`<clause>#<member>`)
+ * — the acts that ran none are left out.
+ */
+export interface BucketUse {
+  account: string;
+  bucket: number;
+  paths: Array<{ path: string; share: number }>;
+  runs: string[][];
+}
+
+/**
+ * ⭐ One fact the law pays for (D12): its kind and who it is about.
+ *
+ *  - `first-arrival` — `subject` is the account's Compact character and
+ *    `account` the account (`account:<userId>`): the arriving body names its
+ *    own;
+ *  - `first-walk` — `subject` is the walker (an identity path) and `place`
+ *    the place's path; the account is resolved here (an NPC has none — the
+ *    fact pays nothing);
+ *  - `report-resolved` — `subject` is the resolver, `seat` the organization
+ *    of the seat they resolved from, `act` the resolving entry
+ *    (`moderation:<entry>`) and `final` whether it stands at once (a
+ *    dismissal, a release, an act with no hold) — else it is pledged.
+ *
+ * A clause that pays once pays once per account.
+ */
+export interface StandingFact {
+  kind: StandingFactKind;
+  subject: string;
+  account?: string;
+  place?: string;
+  /** `report-resolved` — the act behind it (`moderation:<entry>`), the resolving seat's organization, and whether it stands already. */
+  act?: string;
+  seat?: string;
+  final?: boolean;
+}
+
+/**
+ * ⭐ One trope match the law's schedule may pay (D18) — the fourth write of
+ * the matcher's `fire`, handed over as plain data: the trope, its digest
+ * (the version the schedule must have adopted), its closing beat, who filled
+ * each cast role, the closing beat's params, the repetition factor, the act
+ * and when (game seconds).
+ */
+export interface TropeMatch {
+  key: string;
+  title: string;
+  digest: string;
+  beat: string;
+  binding: Readonly<Record<string, string>>;
+  params: Readonly<Record<string, string | number | boolean>>;
+  factor: number;
+  actId: string;
+  at: number;
+}
+
+/**
+ * What an account's Play is made of, now, in whole units: its membership,
+ * what its milestones still count, and its outstanding debt (D19).
+ */
+export interface PlayParts {
+  membership: number;
+  places: number;
+  debt: number;
+}
+
+/** One chamber's figure, as `standing` prints it — `figures` its laid-out columns (`Play   emerging  12`). */
+export interface ChamberFigure {
+  chamber: Chamber;
+  band: BandName;
+  units: number;
+  figures: string;
+}
+
+/**
+ * What bare `standing` reads (the requirements' transcript): on the
+ * account's Compact character, the three chambers with Play's parts; on any
+ * other body, only where they are shown; with no account in hand, nothing.
+ */
+export type StandingReadout =
+  | { at: 'here'; chambers: ChamberFigure[]; play: PlayParts; shownOn: string }
+  | { at: 'compact-character'; shownOn: string }
+  | { at: 'unresolved' };
+
+/**
+ * ⭐ Who reports a first arrival (floor D29): an arriving body, for its OWN
+ * account only — the account key and the Compact subject the fact names
+ * must be its own. The relational half sits behind the identity half
+ * (`AllOf` short-circuits), so it may read the caller as the body the first
+ * half proved it is.
  */
 const FromTheArrivingAccount = SecurityPolicies.AllOf(
   SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true }),
   SecurityPolicies.Custom((caller, _target, _method, args) => {
     const own = (caller as Avatar).getAccountSubjects();
-    return own?.compact !== undefined && own.compact.subject === args?.[1] && own.subject === args?.[2];
-  }, 'TheGrantIsItsOwnAccounts'),
+    const fact = args?.[0] as StandingFact | undefined;
+    return (
+      fact?.kind === 'first-arrival' &&
+      own?.compact !== undefined &&
+      own.compact.subject === fact.subject &&
+      own.subject === fact.account
+    );
+  }, 'TheFactIsItsOwnAccounts'),
 );
 
 /** One HMR-able logic singleton, resolved sync (the per-file `logic()` shape). */
@@ -195,12 +321,9 @@ function singleton<T extends object>(path: string, file: string, name: string, F
 function ledgerLogic(): StandingLogic {
   return singleton('/platform/idea/api/standing', '../platform/idea/api/StandingLogic', 'StandingLogic', StandingLogic);
 }
-/** Play's earning source (`/platform/idea/api/consumer`). */
-function play(): ConsumerLogic {
-  return singleton('/platform/idea/api/consumer', '../platform/idea/api/ConsumerLogic', 'ConsumerLogic', ConsumerLogic);
-}
-/** Make's earning source (`/platform/idea/api/labor`). */
-function make(): LaborLogic {
+
+/** The play log's logic (`/platform/idea/api/labor`): the open buckets and the week's raw facts. */
+function playLog(): LaborLogic {
   return singleton('/platform/idea/api/labor', '../platform/idea/api/LaborLogic', 'LaborLogic', LaborLogic);
 }
 
@@ -213,13 +336,33 @@ export class StandingApi {
   static readonly needs: readonly ApiNeed[] = [
     async () => {
       const fold = StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
-      if (!fold.isWarm()) await fold.warm();
+      // Straight to the logic: going through the Api here would wait on this
+      // need. ⚠ In a root of this Api's own — the boot readies needs from
+      // `StuffApi.ready`'s frame, which the logic's `StandingApi` gate refuses
+      // (the W13 drive's first boot died on it).
+      if (!fold.isWarm()) {
+        await ExecutionContextApi.runRoot(StandingApi, 'standing.boot', () => ledgerLogic().recompute(), {
+          acting: { system: 'capital' },
+        });
+      }
+      StandingApi.#installPlaySink();
       StandingApi.#armLoginListener();
     },
   ];
 
+  /**
+   * ⭐ The root sink (standing plan D6): a genuine player command's noted
+   * play goes to its account's open bucket. Installed by this Api's need —
+   * the sink runs as this Api, so the play log's gate sees its own door.
+   */
+  static #installPlaySink(): void {
+    ExecutionContextApi.installRootSink(StandingApi, (play) => playLog().played(play));
+  }
+
   /** The login subscription (D4, D12) — held so arming twice is a no-op. */
   static #loginSub: Subscription<{ playerId: string; userId: string }> | null = null;
+  /** The sign-out subscription (D8: a sign-out keeps the account's bucket). */
+  static #logoutSub: Subscription<{ playerId: string }> | null = null;
 
   /**
    * Arm the login listener: every login re-answers the account's holders and
@@ -244,6 +387,19 @@ export class StandingApi {
     } catch (err) {
       // @quiet only a world with no event bus (a unit test that boots none); logged loudly
       console.error('StandingApi: the login listener could not be armed', err);
+    }
+    if (StandingApi.#logoutSub) return;
+    try {
+      StandingApi.#logoutSub = EventApi.on<{ playerId: string }>(Events.PlayerLoggedOut, (p) => {
+        void Promise.resolve(
+          ExecutionContextApi.runRoot(StandingApi, 'standing.signout', () => playLog().signedOut(`${TemplatePathPrefixes.avatar}${p.playerId}`), {
+            acting: { system: 'standing' },
+          }),
+        ).catch((err) => console.error('StandingApi: a signed-out bucket was not kept', err));
+      });
+    } catch (err) {
+      // @quiet only a world with no event bus (a unit test that boots none); logged loudly
+      console.error('StandingApi: the sign-out listener could not be armed', err);
     }
   }
 
@@ -286,30 +442,25 @@ export class StandingApi {
 
   /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
-   * its band. A figure a test world staged answers first; otherwise
-   * `'consumer'` reads Play's earning source (`ConsumerLogic`), `'labor'`
-   * Make's (`LaborLogic`) plus the ledger's merit awards, `'capital'` the
-   * standing ledger.
+   * its band on that chamber's ladder. A figure a test world staged answers
+   * first; otherwise the fold of the lines held by that subject.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
     const staged = StandingApi.#staged.get(`${stock}|${subjectId}`);
     if (staged !== undefined) {
-      return new InfluenceStanding(subjectId, stock, staged, Band.fromScalar(staged));
+      return new InfluenceStanding(subjectId, stock, staged, ledgerLogic().bandFor(stock, staged));
     }
     StandingApi.#armLoginListener();
-    if (stock === 'consumer') return play().standingOf(subjectId);
-    if (stock === 'labor') return ledgerLogic().withAwards(make().standingOf(subjectId), 'labor');
-    return ledgerLogic().standingOf(subjectId);
+    return ledgerLogic().standingOf(subjectId, stock);
   }
 
   /**
    * An **account's** standing in `stock` — the arithmetic, in one place.
    *
    * `subject` names what was measured; `members` are the per-character
-   * subject keys the account owns. Only account-level stocks have a
-   * roll-up: `'labor'` sums (see `LaborLogic`), `'capital'` answers
-   * its Compact character's units (see `StandingLogic`), and `'consumer'` is character-level
-   * so asking for an account roll-up of it is a caller error.
+   * subject keys the account owns. Every chamber sums its members' lines:
+   * the account is the subject, so how a person spreads their play across
+   * bodies cannot change their figure.
    *
    * ⭐ Two entry points, one formula. `standingForHost` resolves a host
    * to its account and delegates here; `Login` calls it directly, having
@@ -324,15 +475,32 @@ export class StandingApi {
     stock: Stock
   ): InfluenceStanding {
     StandingApi.#armLoginListener();
-    if (stock === 'labor') {
-      return ledgerLogic().withAwardsForAccount(make().standingForAccount(subject, members), members, 'labor');
+    return ledgerLogic().standingForAccount(subject, members, stock);
+  }
+
+  /**
+   * ⭐ What bare `standing` reads, for whoever is acting (the requirements'
+   * transcript): on the account's Compact character its three chambers —
+   * band and units — and what its Play is made of; on another body, only
+   * which character they are shown on. Through {@link standingForHost}, so
+   * `standing`, `score` and the shelf cannot disagree. Self-only by
+   * construction.
+   */
+  public static async readout(): Promise<StandingReadout> {
+    const actor = ExecutionContextApi.getActor();
+    if (!(actor instanceof Stuff)) return { at: 'unresolved' };
+    const shownOn = async (): Promise<string> =>
+      (await CompactApi.compactCharacterOf(actor))?.name ?? actor.getPresentation();
+    const figures: Array<{ chamber: Chamber; band: BandName; units: number }> = [];
+    for (const [chamber, stock] of [['play', 'consumer'], ['make', 'labor'], ['fund', 'capital']] as const) {
+      const host = StandingApi.standingForHost(actor, stock);
+      if (host.at === 'unresolved') return { at: 'unresolved' };
+      if (host.at === 'compact-character') return { at: 'compact-character', shownOn: await shownOn() };
+      figures.push({ chamber, band: host.standing.band.name, units: host.standing.scalar });
     }
-    if (stock === 'capital') {
-      return ledgerLogic().standingForAccount(subject, members);
-    }
-    // `consumer` is character-level; there is no account roll-up of it,
-    // and inventing one here would contradict STOCK_LEVEL.
-    return InfluenceStanding.zero(subject, stock);
+    const account = StandingApi.#accountOf(actor);
+    const play = await ledgerLogic().playParts(account?.members ?? []);
+    return { at: 'here', chambers: ledgerLogic().laidOut(figures), play, shownOn: await shownOn() };
   }
 
   /**
@@ -356,7 +524,7 @@ export class StandingApi {
    * already returns it for an unmaterialized scope, precisely so a
    * reader can tell *never measured* from *measured at zero*.
    *
-   * Character-level stocks are always `here`.
+   * A character-level stock (none today) is always `here`.
    *
    * ⭐ And an account-level figure is shown on ONE body — the account's
    * Compact character. Asked of any other body it answers
@@ -450,7 +618,12 @@ export class StandingApi {
       const id = String(user._id ?? '');
       if (playerId === null || id === '') continue;
       const subject = `${TemplatePathPrefixes.avatar}${playerId}`;
-      const scalar = AccessApi.asWorld('roll', () => StandingApi.standingOf(subject, stock).scalar);
+      // A staged figure answers first (floor D31); else the account's roll-up.
+      const staged = StandingApi.#staged.get(`${stock}|${subject}`);
+      const characters = (user.playerIds ?? []).map((p) => `${TemplatePathPrefixes.avatar}${p}`);
+      const scalar =
+        staged ??
+        AccessApi.asWorld('roll', () => StandingApi.standingForAccount(`account:${id}`, characters, stock).scalar);
       if (scalar > 0) members.push({ accountKey: `account:${id}`, subject, scalar });
     }
     return members;
@@ -461,88 +634,164 @@ export class StandingApi {
     return StandingApi.standingOf(subjectId, stock).band;
   }
 
-  /* ─── the earning sources' seams (Play, Make) ─── */
-
-  /** Play's participation scalar — the input `standing`'s Play words read. */
-  public static participationOf(subjectId: string): number {
-    return play().participationOf(subjectId);
-  }
-
-  /** Make's recency-decayed production scalar (the log's figure, before awards). */
-  public static laborOf(authorId: string): number {
-    return make().laborOf(authorId);
-  }
+  /* ─── the facts the law pays for (D12) ─── */
 
   /**
-   * Append one raw earning signal to Play's or Make's log (find-or-skip).
-   * No tap calls it at go-live (floor D28); the test harness stages
-   * history through it. ⭐ D220 (floor audit #5): a test seam — with the
-   * faucets off, a line here would mint house weight from nothing.
-   */
-  public static async append(stock: 'consumer', fields: ConsumerEventFields): Promise<void>;
-  public static async append(stock: 'labor', fields: LaborEventFields): Promise<void>;
-  @TestOnly('Play and Make earn no standing from a log line at go-live: in a test world, stage history with the harness.')
-  public static async append(
-    stock: 'consumer' | 'labor',
-    fields: ConsumerEventFields | LaborEventFields,
-  ): Promise<void> {
-    return StandingApi.#wrote(
-      stock === 'consumer'
-        ? play().append(fields as ConsumerEventFields)
-        : make().append(fields as LaborEventFields),
-    );
-  }
-
-  /**
-   * ⭐ A stock's grant (floor D29) — Play's (`'consumer'`) is the only one:
-   * one grant per ACCOUNT, written on `subject` — the account's Compact
-   * character's identity path — when its first character first arrives in
-   * the world, wherever that is. `account` is the account's key
-   * (`account:<userId>`). `true` when this call wrote it; `false` when the
-   * account already has one (its second character, a re-entry) or no store
-   * is connected. It counts a constant 1 in Play's projection, never
-   * decays, and is scored at once.
+   * ⭐ A fact the law pays for: every award clause of the Compact's law whose
+   * trigger is `fact.kind` writes one line — membership (10 Play, once per
+   * account, never fading) on an account's first arrival. Answers how many
+   * lines it wrote (0 — paid already, or no law pays it).
    *
-   * Gated to the arriving body, for its own account
-   * (`Avatar.recordFirstArrival`).
+   * Gated to the arriving body, for its own account (`Avatar.recordFirstArrival`),
+   * and to the map's one writer for a first walk (`NavigationLogic`).
    */
-  @CallSecurity(FromTheArrivingAccount)
-  public static async grant(stock: 'consumer', subject: string, account: string): Promise<boolean> {
-    return StandingApi.#wrote(play().grant(subject, account));
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      FromTheArrivingAccount,
+      SecurityPolicies.FromModule('/platform/idea/api/NavigationLogic#NavigationLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+    ),
+  )
+  public static async fact(fact: StandingFact): Promise<number> {
+    return StandingApi.#wrote(ledgerLogic().fact(fact));
   }
 
   /**
-   * ⭐ The grant follows the Compact character (floor G22): re-key
-   * `account`'s `stock` grant to `subject`, the identity path of the
-   * character it now takes part through. Nothing to move when the account
-   * has no grant.
+   * ⭐ A pledged resolution came out (D14): `stands` mints its pledge (under
+   * the weekly cap of the week it mints in); `lifted` releases it — and
+   * reverses any Play line the act's beat paid (`beatAct`, D17). Called by
+   * the moderation record as the court writes its outcome; a hold that
+   * simply ends is found on the next read of the pledge book, the holder's
+   * ledger or the week's close — never by a timer.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'))
+  public static async settled(act: string, outcome: Settlement, beatAct?: string): Promise<void> {
+    return StandingApi.#wrote(ledgerLogic().settled(act, outcome, beatAct));
+  }
+
+  /**
+   * ⭐ The pledge book (`standing pledges [<body>]`, D13): outstanding Make
+   * pledged, by body, beside its ceiling and this week's mint. Public — the
+   * government's promises are on the record before they are kept. Settles
+   * first whatever has become final since the last read.
+   */
+  public static async pledges(body?: string): Promise<StandingAnswer> {
+    return StandingApi.#wrote(ledgerLogic().pledges(body));
+  }
+
+  /**
+   * ⭐ The measured stake (standing W10, D39; the Votes Act 4.3): each
+   * subject's share, 0 to 1, of the units paid under these provisions in
+   * the last closed week — what a bill that changes what pays someone shows
+   * beside a recused ballot. The floor's alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'))
+  public static async stakes(citations: readonly string[], subjects: readonly string[]): Promise<Record<string, number>> {
+    return ledgerLogic().stakes(citations, subjects);
+  }
+
+  /**
+   * ⭐ The week's close (D10, D11): keep the week's open buckets, settle what
+   * has become final, mint every merit award pledged before the close, write
+   * each author's draw line (Standing Act A.2, the provisional meter) and the
+   * week's `close` line — once per week, ever. `week` (an opening date)
+   * closes that week now, ended or not; with none, every ended week a close
+   * still owes, oldest first. The test world's `testharness close-week` and
+   * the world clock's boot reconcile; the week's own schedule is
+   * {@link armWeekly}'s.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+      SecurityPolicies.FromModule('/platform/idea/registry/WorldClockRegistry'),
+    ),
+  )
+  public static async closeWeek(week?: string): Promise<WeekClose> {
+    return StandingApi.#wrote(ledgerLogic().closeWeek(week));
+  }
+
+  /**
+   * ⭐ Arm the week's close (D10): first close every ended week a close
+   * still owes (a missed Saturday closes at boot), then arm the next one
+   * for a second past the week's end — each close re-arms the next. Absent
+   * the law's week, look again in an hour. The world clock's system
+   * schedules' alone (after the packs install, so the law is read).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WorldClockRegistry'))
+  public static async armWeekly(): Promise<void> {
+    await StandingApi.#wrote(ledgerLogic().closeWeek());
+    StandingApi.#arm();
+  }
+
+  /** The armed close — on the Api, which is never hot-reloaded, so a logic reload never leaves two. */
+  static #weekly: ScheduleHandle | null = null;
+
+  static #arm(): void {
+    if (StandingApi.#weekly) ScheduleApi.cancel(StandingApi.#weekly);
+    const ms = ledgerLogic().msToClose() ?? 3_600_000;
+    StandingApi.#weekly = ScheduleApi.schedule(ms, () => {
+      StandingApi.#weekly = null;
+      StandingApi.#wrote(ledgerLogic().closeWeek())
+        .catch((err: unknown) => console.error('[standing] the week did not close', err))
+        .finally(() => StandingApi.#arm());
+    });
+  }
+
+  /**
+   * Keep every open play bucket now (D8) — a graceful shutdown's, so the
+   * last minutes of play are not lost. Changes no bucket's span. Gated to
+   * the shutdown root: the one caller is `AppBootstrap.shutdown`.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('shutdown'))
+  public static async flushPlay(): Promise<number> {
+    return playLog().flush();
+  }
+
+  /**
+   * Roll every open play bucket now: keep it, and end it where it stands —
+   * the next act opens a fresh bucket. The test world's `testharness
+   * bucket-roll` (a drive cannot wait ten minutes for a bucket to end).
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+      // The week's close ends the buckets that opened in the week (D11).
+      SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'),
+    ),
+  )
+  public static async rollPlay(end?: number): Promise<number> {
+    return playLog().flush(end ?? Date.now());
+  }
+
+  /**
+   * One week's kept play through the provisional meter (D9): every bucket
+   * that opened in `[startMs, endMs)`, each as its paths' parts — what the
+   * week's close draws on, read from the raw facts alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static async playUses(startMs: number, endMs: number): Promise<BucketUse[]> {
+    return playLog().weekUses(startMs, endMs);
+  }
+
+  /** The earliest bucket kept (epoch ms), or null — the oldest week a missed close could owe (D10). */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'))
+  public static async earliestPlay(): Promise<number | null> {
+    return playLog().earliestBucket();
+  }
+
+  /**
+   * ⭐ A trope matched (D18): the law's Schedule C pays its chooser for it,
+   * or records a debt — only an entry whose pinned version is the trope's
+   * digest; only between two accounts (one account's characters pay each
+   * other nothing, and an NPC counterparty pays nothing); cut to the
+   * entry's and the schedule's weekly caps. A debt is told once; a payment
+   * never is. Answers how many lines it wrote.
    *
-   * Gated to `CompactLogic` — called only for the account it is
-   * designating, as the designation is saved.
+   * Gated to the matcher (`NarrativeLogic.fire`).
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'))
-  public static async regrant(stock: 'consumer', account: string, subject: string): Promise<void> {
-    return StandingApi.#wrote(play().regrant(account, subject));
-  }
-
-  /**
-   * Run Play's or Make's scoring pass now (`full` re-scores every subject).
-   * A test seam (D220): the scoring pass runs on its own schedule (the
-   * standings singletons), and nothing in the game asks it out of turn.
-   */
-  @TestOnly('The scoring pass runs on its own schedule; nothing in the game runs it out of turn.')
-  public static async recompute(stock: 'consumer' | 'labor', opts?: { full?: boolean }): Promise<void> {
-    return StandingApi.#wrote(stock === 'consumer' ? play().recompute(opts) : make().recompute(opts));
-  }
-
-  /** One subject's raw Play or Make log — theirs and the system's alone. */
-  public static async eventsFor(stock: 'consumer', subjectId: string): Promise<ConsumerEvent[]>;
-  public static async eventsFor(stock: 'labor', subjectId: string): Promise<LaborEvent[]>;
-  public static async eventsFor(
-    stock: 'consumer' | 'labor',
-    subjectId: string,
-  ): Promise<ConsumerEvent[] | LaborEvent[]> {
-    return stock === 'consumer' ? play().eventsFor(subjectId) : make().eventsFor(subjectId);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/NarrativeLogic#NarrativeLogic'))
+  public static async tropeMatched(match: TropeMatch): Promise<number> {
+    return StandingApi.#wrote(ledgerLogic().tropeMatched(match));
   }
 
   /* ─── the standing ledger ─── */
@@ -593,24 +842,37 @@ export class StandingApi {
   }
 
   /**
-   * The acting person's own capital ledger (`standing --ledger`): every
-   * counted line under the identities their account has linked, newest
-   * first, in the terms' words — or (`'held'`, `standing --held`) the gifts
-   * that earn nothing. Self-only by construction: it reads whoever is
-   * acting, never a named subject.
+   * The acting person's own lines (`standing --ledger [--chamber]`): every
+   * line its account holds, newest first, every chamber or the one named —
+   * or (`'held'`, `standing --held`) Fund's gifts that earn nothing.
+   * Self-only by construction: it reads whoever is acting, never a named
+   * subject.
    */
-  public static async ledger(which: 'ledger' | 'held'): Promise<string[]> {
-    return ledgerLogic().ledger(which);
+  public static async ledger(which: 'ledger' | 'held', chamber?: string): Promise<StandingAnswer> {
+    return ledgerLogic().ledger(which, chamber);
   }
 
   /**
-   * The Fund line `standing` prints for a capital standing: its band as a
-   * five-step bar and its alpha units (*Fund (capital): ▮▮▯▯▯ alpha — 37.50
-   * units …*). Pure wording; the figure is the caller's, read through
-   * `StandingApi.standingForHost`.
+   * ⭐ One line opened as a receipt (`standing receipt <#line>`, standing
+   * plan W9): its parts, the acts behind them as counts, and its
+   * arithmetic — decay, caps, debt, reversals, the meter — and the commits
+   * its git credit was read at. A Make award line is public (the award
+   * log's); any other line opens only for the account that holds it — a
+   * Play line never for anyone else. Never names another player; carries no
+   * identity path. Asked of whoever is acting.
    */
-  public static fundLine(units: number, band: BandName): string {
-    return ledgerLogic().fundLine(units, band);
+  public static async receipt(line: string): Promise<ReceiptAnswer> {
+    return ledgerLogic().receipt(line);
+  }
+
+  /**
+   * ⭐ The award log (`standing awards [--week <date>]`, standing plan W9):
+   * every Make award line minted in a standing week — provision, act,
+   * recipient, amount — the current week, or the one `week` (a date) falls
+   * in. Public: the government spending.
+   */
+  public static async awards(week?: string): Promise<StandingAnswer> {
+    return ledgerLogic().awards(week);
   }
 
   /**
@@ -624,10 +886,12 @@ export class StandingApi {
   }
 
   /**
-   * ⭐ An office's merit award (ruling 16): `units` of `chamber`'s standing
-   * (`make`) to the character `who` names, citing `reason` — a line on the
-   * standing ledger, reversible. Asked of the office that keeps the chamber
-   * (Make: the Prime Minister), of whoever is acting.
+   * ⭐ An office's merit award (ruling 16, D15): `units` of `chamber`'s
+   * standing (`make`) to the character `who` names, citing `reason` —
+   * pledged by the body the law names (the executive) and minted at the
+   * week's close; refused past that body's ceiling, saying what is left.
+   * Asked of the office that keeps the chamber (Make: the Prime Minister),
+   * of whoever is acting. `reverse` on an unminted pledge releases it.
    */
   public static async award(chamber: string, who: string, units: string, reason: string): Promise<StandingAnswer> {
     return StandingApi.#wrote(ledgerLogic().award(chamber, who, units, reason));
@@ -638,13 +902,14 @@ export class StandingApi {
    * online character's name (its account's linked identities), a platform
    * handle (`twitch:name`), or `twitch:prime`. The Receiver-General's read.
    */
-  public static async lines(who: string): Promise<StandingAnswer> {
-    return ledgerLogic().lines(who);
+  public static async lines(who: string, chamber?: string): Promise<StandingAnswer> {
+    return ledgerLogic().lines(who, chamber);
   }
 
   /**
-   * A chamber's terms as anyone reads them — in game and on the web (D16).
-   * Only Fund has terms; any other chamber is refused. Public.
+   * A chamber's terms as anyone reads them — in game and on the web (D16):
+   * Fund's the posted capital terms; Make's and Play's (`state: 'law'`)
+   * the law's own provisions, one per page, each citing itself. Public.
    */
   public static async terms(chamber: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
     StandingApi.#armLoginListener();
