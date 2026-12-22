@@ -1123,6 +1123,14 @@ the hollow note of a fault, and counts and records every tap.
   - charm offensives, haggling, asking for a free one;
   - pushing about the finger before she is ready, which rewinds the layers.
 
+**What her culture's practices give her** (2026-12-21, from [culture-slate](./culture-slate.md) § Ninefold's practices):
+- **Her two taps on the bar are the hold's greeting.** A player who greets her the hold's way (two taps, palm laid
+  flat) is speaking her culture back to her, which is among the strongest things that raise her regard.
+- **She lights a lamp for a regular she has decided to welcome**, the hold's highest hospitality. It is the moment a
+  player learns they have moved up a layer with her.
+- **The soapstone hall on her shelf was begun as her betrothal token**, for her intended, and never given. It belongs to
+  the last layer of her story.
+
 ⚠ **Gap — a missing finger is not modeled.** Body parts reach the hand (severance and amputation ship), not each
 finger. It lives in her description and history until finger-level hand anatomy exists.
 

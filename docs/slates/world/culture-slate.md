@@ -350,6 +350,26 @@ What other games offer, as summarized in the conversation:
    - the weekend pro's weekday job;
    - a Saturday-night double, which needs a sixth bartender.
 
+### Ninefold's practices **[DECIDED — the owner, 2026-12-21: "these all fit"]**
+
+| practice | what it is | expresses |
+|---|---|---|
+| **the greeting** | two taps on the nearest stone or wood, then the palm laid flat on it: *"the sound is good."* The sounding as a courtesy | `conditions.abundant.stone`, the sounding |
+| **hospitality** | **lighting a lamp for a guest**, the highest welcome, because light is the scarcest thing in the hold. A hold-born host lights one even in a lit city room, out of habit | `conditions.scarce.light` |
+| **sealing a deal** | **a witnessed count**: both sides count the goods aloud before a third person, who carves the tally. A deal without a witness was not made | seed `Candid`, ethos `Proprietary`, `language.script` |
+| **coming of age** | **the first sounding**: a young cutter sounds a face alone while the hall listens. Getting it right makes you an adult; lying about it ends your place in the work | the sounding, seed `Candid` |
+| **betrothal** | **carved tokens exchanged between two halls**, each carved by the one marrying | ethos `Proprietary`, `conditions.abundant.stone` |
+| **mourning** | **the dead are walled into the rock of their own hall**, which keeps a carved count of them. Nobody leaves the hold in death, except those who left it living | ethos `Traditional`, `conditions.scarce.space` |
+| **First Cut** | the anniversary of each hall's first stone. The oldest hall's is the hold's new year. Lamps are lit and the hall's count is read aloud | ethos `Traditional`, `language.script` |
+| **the worst insult** | ***"your count is hollow"***: you are a liar | seed `Candid`, the sounding |
+
+**Sayings** (each `expresses` the practice or claim in brackets):
+- *"Sound the face."* Check before you trust. [the sounding]
+- *"A count you didn't make is a story."* [seed `Candid`]
+- *"Light the lamp."* Welcome; be generous with what is scarce. [`conditions.scarce.light`]
+- *"Stone keeps."* Patience; things that last. [`conditions.abundant.stone`, `time`]
+- *"Hollow rings."* A liar gives themselves away. [the sounding]
+
 ## Building cultures for alpha **[the owner, 2026-12-21: "we'll need to build cultures, we need that for alpha now and we should get started on it when we have a free agent"]**
 
 A build, for the next free lane:
@@ -401,7 +421,7 @@ piece traceable to the claim it expresses, and validated against it.
 
 Tolla's culture, modeled in full. Order of work:
 1. ✅ **The hold tongue** — designed 2026-12-21 ([language-slate](../engine/language-slate.md) § The hold tongue).
-2. **Practices:** the greeting (an emote), sayings, the customs of the stated word, coming of age, mourning, First Cut.
+2. ✅ **Practices** — decided 2026-12-21 (below).
 3. **Material culture:** dress (garment rows), food, and **a Ninefold dark beer at the bar** (an import on the stock
    list, what Tolla drinks on Saturdays).
 4. **History:** the nine halls in the order they were cut, the founding, the hearing.
