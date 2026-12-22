@@ -245,6 +245,9 @@ async function advance(seconds: number): Promise<void> {
   if (charging) {
     if (here !== STORE) await goTo(STORE);
     await act(p!, 'get phone from charger');
+    // Back into the pocket it came from: in the hand it fills one of two
+    // (step 8's `get 1 pail` was refused with phone and sickle in hand).
+    await act(p!, 'put phone in breast pocket');
   }
   if (park && back) await goTo(back);
 }
@@ -505,7 +508,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     const tied = await doing(p, 'label wheat trial at the "gate end"');
     expect(tied).toMatch(/tie your label to a stem of wheat at the gate end\s*: trial/i);
     await goTo(HOME_FIELD);
-    expect(await read(p, 'look')).toMatch(/You also see:[^]*\btrial\b/i);
+    const field = await read(p, 'look');
+    expect(field, field).toMatch(/You also see:[^]*\btrial\b/i);
     const trial = await freshRead(handle, HOME_FIELD, 'look trial');
     // Stage and condition like a pot plant (the unbanded read).
     expect(trial).toMatch(/It is thriving\.|It looks healthy\.|It looks stressed\.|It is failing\./);
