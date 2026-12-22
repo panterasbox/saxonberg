@@ -1052,6 +1052,11 @@ the hollow note of a fault, and counts and records every tap.
   He stood by his false count. She told the truth, and the record she could check (the empty tally) proved her right.
   She was believed, and it cost her a marriage, a friend and her place in the work. Ninefold forgets nothing quickly.
   She left for the city.
+- **The history behind it** ([culture-slate](./culture-slate.md) § Ninefold's history, 2026-12-21): her intended was of
+  the **Fifth hall, the counting-house**, so the hall of witnessed counts produced the false one. *His family held more
+  of the hall* means the Fifth's investors held more shares in the ninth hall than her family, who were cutting it.
+  The rock slipped at the ninth hall's new face; the hall is still unfinished, like her token. The hearing was about
+  65 years before the Charter.
 
 **What it shapes: who she trusts.**
 - **A count she made herself.** She does inventory because she once trusted a count she did not make. The clipboard is

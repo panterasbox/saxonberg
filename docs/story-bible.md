@@ -1273,7 +1273,9 @@ are in [culture-slate](./slates/world/culture-slate.md).
   tally script carved and read by touch). Names a person for the hall their family cut. Its practices: two taps and an
   open palm in greeting, a lamp lit for a guest, the witnessed count, the first sounding, the dead walled into their
   hall, First Cut. Its beer is *brakk*, roasted on forge heat and bittered with gentian. *Tolla Ninthall's culture.*
-  Its homeland is unbuilt: a bounty.
+  Its history (≈ −1,100 founded on an ore seam, in the Fallow, whose only dated record is the hold's carved count;
+  ≈ −600 the Long Dark; ≈ −300 the ninth hall's first cut, financed by shares held by the older halls; ≈ −65 the
+  hearing) is in the culture slate. Its homeland is unbuilt: a bounty.
 - **Gullwater** — a river-mouth fishing town; Open and Communal; names a person for the family boat. *Jory Merrow's.*
 - **the Fellmarch** — highland herders on sparse pasture; Insular and Egalitarian; names a person for their mother.
   *Ambrose Ennick's.*

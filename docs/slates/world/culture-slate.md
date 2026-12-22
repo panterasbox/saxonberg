@@ -443,6 +443,40 @@ findings fold in on the owner's rulings. Planned additions: a **Cultures** index
 rewritten, and Ninefold's dates on the Charter calendar (founding ≈ −1,100, in the Fallow; the Long Dark ≈ −600; the
 ninth hall's first cut ≈ −300; the hearing ≈ −65).
 
+### Ninefold's history: a skeleton **[DECIDED — the owner, 2026-12-21: "the history works"]**
+
+The homeland is a bounty, so this is a skeleton: enough to explain Tolla and keep the claims coherent, with room for
+whoever writes the homeland. Dates are on the Charter calendar (year 0 is the Charter; the present is about year 5–10).
+
+**The nine halls, in the order cut** (hold-tongue ordinal + *akar*, hall; the city says *Firsthall* … *Ninthall*):
+
+| hall | hold tongue | known for |
+|---|---|---|
+| 1st | Uddakar | the founders' hall; the elders and the law |
+| 2nd | Tokkakar | the forges, and the brakk roasted on their heat |
+| 3rd | Thrunakar | the slope gate: goats, wool, cheese |
+| 4th | Garakar | the dark farms (mushrooms) |
+| 5th | Lummakar | **the counting-house**: the traders, the witnessed counts, the hold's money |
+| 6th | Brikakar | the deepest walls, where the dead are kept |
+| 7th | Dunakar | the smelters |
+| 8th | Orrakar | the stonecutters' guild hall, where the sounding is taught |
+| 9th | Nunddakar | the youngest, **still being cut**; Tolla's family's |
+
+**Events:**
+
+| when | what | expresses |
+|---|---|---|
+| ≈ −1,100 | **the founding.** The founders followed an ore seam into the mountain. It falls in the Fallow, when the wider world kept no clock; the hold's carved count is an outside record of that age. Where they came from is the bounty's | `conditions.abundant.ore` |
+| ≈ −600 | **the Long Dark.** A killing winter on the slopes took the goats, the tallow ran out, and the hold lived a season by touch. The tally script and the lamp lit for a guest come from it | `conditions.scarce.light`, `language.script` |
+| ≈ −300 | **the ninth hall's first cut.** Cutting a hall takes generations; **the older halls finance it and hold shares in what is cut** | ethos `Proprietary` |
+| ≈ −65 | **the hearing**: Tolla, then 80, against her intended | the sounding, seed `Candid` |
+
+**In Tolla's story:**
+- **Her intended was of the Fifth hall, the counting-house.** The hall of witnessed counts produced the false one.
+- *"His family held more of the hall than hers"*: **the Fifth's investors held more shares in the ninth hall than
+  the family cutting it.** The elders were deciding whether the hall that financed the ninth would lose face.
+- The rock slipped at the ninth hall's new face. Her family's hall is still unfinished, and so is her token.
+
 ## Building cultures for alpha **[the owner, 2026-12-21: "we'll need to build cultures, we need that for alpha now and we should get started on it when we have a free agent"]**
 
 A build, for the next free lane:
@@ -496,6 +530,6 @@ Tolla's culture, modeled in full. Order of work:
 1. ✅ **The hold tongue** — designed 2026-12-21 ([language-slate](../engine/language-slate.md) § The hold tongue).
 2. ✅ **Practices** — decided 2026-12-21 (below).
 3. ✅ **Material culture** — decided for now 2026-12-21 (below).
-4. **History:** the nine halls in the order they were cut, the founding, the hearing.
+4. ✅ **History** — decided 2026-12-21 (below).
 5. **Beyond the bar:** the hold's people in the city, its trading partners, and the homeland as a bounty brief.
 6. **The wiki page.**
