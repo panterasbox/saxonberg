@@ -1270,7 +1270,7 @@ Commit: `build(cms W3): production carries the reference — built in CI, fetche
   read path for it. Dockerfile builds the reference at 6144 MB then drops html/models; the image build found
   `.dockerignore`'s root-only `*.tsbuildinfo` (fixed: `**/`). DeployNeed unchanged (nightly is not keyed by merges).
 
-### W4 — a page for every mixin
+### W4 — a page for every mixin ✅
 
 Implements D12–D14. Files: `K/lib/wiki/WikiPage.ts`, `K/lib/wiki/components/{help,composition}.ts`,
 `K/platform/idea/registry/WikiRegistry.ts`, `K/platform/idea/WikiRenderer.ts` only if the tail needs a stage body
@@ -1296,7 +1296,7 @@ kind in a pack file is refused at install naming the file; the frozen stage orde
 component budget holds on `Chattel` (the heaviest panel). Commit: `build(cms W4): every mixin has a page — the
 reference block, stubs, composition pages`.
 
-### W4b — a law as a reference entry
+### W4b — a law as a reference entry ✅
 
 Implements D21. Files: `HelpCatalogue.ts` (the projector), `K/api/help.ts` (`resolveTopic`'s rung), `packages/types/src/index.ts` (`HelpTopic.kind`),
 `K/api/help.ts` only if its kind check is a closed list; the client's help body renders a `law` topic as any topic.
@@ -1309,6 +1309,31 @@ and *repealed* and not its text; `help draft` is still the ranching verb and `he
 the 519 census words resolves to the topic it resolved to before the rung; a malformed law has no topic and the catalogue still warms; the CMS read of
 the constitution's leaf carries `card: 'help law.constitution'`; a `local-law` leaf carries none.
 Commit: `build(cms W4b): a law reads as a reference entry`.
+
+
+#### W4 + W4b — done (2026-12-22) `561f0ea932` · `8676dbce44` · `365398c74e` · `9f32799fe8`
+
+- `WikiPage.subjectTail(referenceUrl)` + `isStub()`; `SubjectKind` `composition` (`{kind, refs}`); the composition tail is a
+  one-row pipe table, one `<help>` per cell (tested inside a cell). The stub is built in `WikiRegistry.stubOf`, **not** a
+  `static WikiPage.stubFor` (would raise lint:lib-statics). `resolve(ref, {mixins:true})` gains the mixin rung (read paths
+  only; uniqueness checks never see a stub, so `wiki edit container` creates). `[[links]]` to a mixin name resolve to its
+  page or stub. `WikiApi.pageForMixin` (Public, stated); `HelpApi.referenceUrl(id)` gated
+  `FromTemplate(WikiRegistry)` — the tail's read path for **Full reference ↗**. Stub roster = `Mixins` ∪
+  `declaredPackMixins()`, read in the registry.
+- `<help id>` (verb prop deleted; ten sites rewritten); a `mixin.*` id renders summary, signatures, then lines labelled
+  with help's relation words *requires · composes · consumed-by* (owner: OK). Topic bodies parsed as MML (they were
+  double-escaped). `composition of="A,B"` = all-of; N = 1 reads *"Composed here by 1 thing"* (owner: OK). Install
+  validates a page's subject (unknown kind, no ref, a composition under two members → refused, naming the file).
+- W4b: laws read through `LawCatalogue.laws()` (the Compact root's index — guild rules and drafts excluded structurally),
+  `LawLine` on `Law`, a separate `lawTopics` map, the rung after api and before exact id. Article headings print in the
+  law kind's paper form; the preamble is not printed; laws are in no landing list or typeahead. Census: **509** words
+  (computed from disk; the plan's 519 unexplained), all unchanged; B2 proved by moving the rung first (`draft` fails).
+- **Owner (2026-12-22): https links in wiki pages are live** — open in a new tab, marked ↗, for every author (so
+  **Full reference ↗** works in the game). **The `--subject` refusal gains** *"or composition:<A>,<B>"*. Owed by W5's agent.
+- ⚠ **Owed (bug): the composers count is truncated** — the 1,000-class scan cap is hit; Chattel's *"Composed here by 307
+  things"* undercounts. The count must be exact: W5's agent builds the composers index the plan deferred (lazy, on the
+  registry, invalidated by template writes) rather than raising the cap.
+- Laws enacted after boot appear at the next re-warm (help.md says so at the sweep).
 
 ### W5 — one reading card
 
