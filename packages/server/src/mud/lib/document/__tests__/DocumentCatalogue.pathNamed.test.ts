@@ -79,3 +79,17 @@ describe('pathNamed — a word, a suffix, a path', () => {
     expect(formations().has('/beta/formations/wedge')).toBe(true);
   });
 });
+
+describe('byWord — the store card is lowercased (#354)', () => {
+  it('a word with a capital letter is asked of the store as its card is kept', async () => {
+    const doc = new StoredDocument();
+    doc.path = '/beta/formations/Testudo';
+    doc.kind = 'formation';
+    doc.data = { roles: ['shield'] };
+    const find = vi.spyOn(DocumentApi, 'findByKey').mockImplementation(async (_kind, _key, q) =>
+      (q as { eq?: string }).eq === 'testudo' ? [doc] : []);
+    const hits = await formations().byWord('Testudo');
+    expect(find).toHaveBeenCalledWith('formation', 'word', { eq: 'testudo' });
+    expect(hits.map((h) => h.path)).toEqual(['/beta/formations/Testudo']);
+  });
+});
