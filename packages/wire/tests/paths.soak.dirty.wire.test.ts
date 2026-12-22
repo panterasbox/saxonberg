@@ -256,10 +256,19 @@ suite('paths — the soak drive', () => {
     expect(jury, `${CASE}/jury`).not.toBeNull();
     expect(((jury!.data ?? {}) as Record<string, unknown>).closedAt ?? null).toBeNull();
     for (const s of [pat, alice, carol]) s.close();
-    // The hold runs out (7 days) with no verdict.
+    // The hold runs out (7 days) with no verdict. A hold runs on the
+    // moderation (wall) clock, not the game clock, so the game jump alone
+    // never ends it: move the sanction clock too, as court.dirty step 9 does.
     await advanceWorldClock('8 days');
     carol = await reopen(undefined, handles.carol!, PLAZA);
-    const view = await say(carol, `court case ${n}`);
+    const moved = await say(carol, 'testharness sanction-clock 8d');
+    expect(moved.text, moved.text).toMatch(/runs 8d ahead/);
+    let view: { r: CommandResult; text: string };
+    try {
+      view = await say(carol, `court case ${n}`);
+    } finally {
+      await carol.cmd('testharness sanction-clock clear').catch(() => undefined);
+    }
     const kase = documentAt(CASE);
     expect(kase, CASE).not.toBeNull();
     expect(((kase!.data ?? {}) as Record<string, unknown>).state, view.text).toBe('lapsed');
