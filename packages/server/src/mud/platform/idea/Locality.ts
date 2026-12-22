@@ -52,6 +52,12 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 /** Seconds in a game day — the night index `settleStreetLighting` keys on. */
 const DAY_SECONDS = 86_400;
+/**
+ * A night runs noon to noon (#322): the small hours belong to the evening
+ * before, so a fresh world's boot at 00:00 on day 0 is not the same night
+ * as day 0's dusk.
+ */
+const NIGHT_OFFSET_SECONDS = DAY_SECONDS / 2;
 
 
 /**
@@ -207,11 +213,11 @@ export default class Locality extends Zone {
   protected _publicLighting: PublicLightingFunding | null = null;
 
   /**
-   * Runtime: the day index this extent last settled its lighting for.
-   * `-1` = never. Persisted so a reboot mid-evening does not re-bill
-   * the treasury for a night it already paid.
+   * Runtime: the night index (noon to noon) this extent last settled its
+   * lighting for. `null` = never. Persisted so a reboot mid-evening does
+   * not re-bill the treasury for a night it already paid.
    */
-  protected _lightingNight: number = -1;
+  protected _lightingNight: number | null = null;
 
   /**
    * Runtime: the template paths this extent's money is lighting
@@ -344,13 +350,15 @@ export default class Locality extends Zone {
     const funding = this._publicLighting;
     if (funding === null) return;
 
-    const night = Math.floor(nowS / DAY_SECONDS);
+    const night = Math.floor((nowS - NIGHT_OFFSET_SECONDS) / DAY_SECONDS);
     if (this._lightingNight === night) return; // already settled tonight
 
-    this._lightingNight = night;
     this._lightingLitStreets = [];
     this._lightingSourceLabel = null;
+    // ⚠ A settle that found no streets (the boot settle, before the street
+    // rows have loaded) does not stamp the night: dusk settles it (#322).
     if (candidates.length === 0) return;
+    this._lightingNight = night;
 
     // ── The goods leg (D10): what can the supply physically cover tonight?
     // `null` = no supply named: everything is lit (envelope's behavior).
