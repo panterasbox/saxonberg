@@ -40,7 +40,7 @@ import type {
   ArchiveQuery,
   PublicArchiveQuery,
 } from '../../../api/press';
-import type { ReleaseFeedFrame, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
+import type { ReleaseFeedFrame, ReleaseRow, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
 import { Agenda, type CalendarChange, type CalendarOccurrence } from '../../../lib/calendar/Agenda';
 import { CALENDAR_REPEATS, type CalendarEntryStored } from '../../../lib/calendar/CalendarEntry';
 import { Refusal } from '../../../lib/errors';
@@ -222,18 +222,35 @@ function refuseIfModerated(text: string): void {
 
 /**
  * ⭐ A release body is written in the article dialect and STAMPED under
- * `rich` (forums W9): presentation, `@name` mentions and `[[…]]`
- * references, the same pipeline a forum post takes — a typed `<mention>`
- * or command tag is text. The stamp is the whole render: a release has one
- * audience (its visibility) and carries no embed, so every reader is
- * handed the stored body as stamped. A mention notifies nobody here.
- * Thrown on an ambiguous `@name` / `[[…]]`; the controller words it.
+ * `rich` (forums W9): presentation, `@name` mentions, `[[…]]` references
+ * and `{{kind:target}}` embeds (owner, after W8/W9), the same pipeline a
+ * forum post takes — a typed `<mention>` or command tag is text. A body
+ * with no embed is its own render: every reader is handed it as stamped. One
+ * WITH an embed is rendered per reader where a row is made for them
+ * ({@link withEmbeds}). A mention notifies nobody here. Thrown on an
+ * ambiguous `@name` / `[[…]]`; the controller words it.
  */
 async function stampBody(source: string): Promise<string> {
   if (source.trim() === '') return '';
   const stamped = await WikiApi.stamp(source, { policy: 'rich' });
   if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
   return stamped.body;
+}
+
+/** A stamped body that places an embed — a law, a poll, a help topic (owner, after W8/W9). */
+const EMBED_TAG = /<(?:law|poll|help)\b/;
+
+/**
+ * ⭐ A release row as its reader sees it: a body that places an embed is
+ * rendered for `reader` (absent: whoever is acting — the reader of a read,
+ * or nobody on the anonymous press room), so a law or poll they may not
+ * read is *not available to you* and a poll's vote buttons are theirs
+ * alone. A body with no embed is the row as stamped, untouched.
+ */
+async function withEmbeds<T extends { body: string }>(row: T, reader?: Stuff): Promise<T> {
+  if (!EMBED_TAG.test(row.body)) return row;
+  const rendered = await WikiApi.renderStamped(row.body, { policy: 'rich', ...(reader !== undefined ? { reader } : {}) });
+  return { ...row, body: rendered.body };
 }
 
 async function publishImpl(req: PublishRequest): Promise<Release> {
@@ -717,10 +734,16 @@ export class PressLogic extends ApiLogic {
     return recentImpl(limit);
   }
 
+  /** See {@link PressApi.rowFor}. */
+  @CallSecurity(PressApiCallers)
+  public rowFor(release: Release, reader?: Stuff): Promise<ReleaseRow> {
+    return withEmbeds(PressApi.toRow(release), reader);
+  }
+
   /** See {@link PressApi.pressRoom}. */
   @CallSecurity(PressApiCallers)
-  public pressRoom(limit?: number): Promise<PublicReleaseRow[]> {
-    return pressRoomImpl(limit);
+  public async pressRoom(limit?: number): Promise<PublicReleaseRow[]> {
+    return Promise.all((await pressRoomImpl(limit)).map((row) => withEmbeds(row)));
   }
 
   /** See {@link PressApi.archive}. */
@@ -731,8 +754,8 @@ export class PressLogic extends ApiLogic {
 
   /** See {@link PressApi.publicArchive}. */
   @CallSecurity(PressApiCallers)
-  public publicArchive(query: PublicArchiveQuery): Promise<PublicReleaseRow[]> {
-    return publicArchiveImpl(query);
+  public async publicArchive(query: PublicArchiveQuery): Promise<PublicReleaseRow[]> {
+    return Promise.all((await publicArchiveImpl(query)).map((row) => withEmbeds(row)));
   }
 
   /** See {@link PressApi.calendarOf}. */

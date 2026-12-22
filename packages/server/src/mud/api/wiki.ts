@@ -21,6 +21,7 @@
 import type { MentionCandidate, ReferenceCandidate, TooltipDoc } from '@saxonberg/types';
 import { SecurityApi, type ApiNeed } from './security';
 import { StuffApi } from './stuff';
+import { ExecutionContextApi } from './execution-context';
 import { TemplatePaths } from '../lib/paths';
 import type WikiRegistry from '../platform/idea/registry/WikiRegistry';
 import { CallSecurity } from '../lib/security/decorators';
@@ -45,15 +46,25 @@ const StampCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
   // A press release's body (forums W9): stamped at publish and at edit.
   SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'),
+  // A bill's provision lines (owner, after W8/W9): links and mentions only, stamped at filing.
+  SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
   SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
   SecurityPolicies.FromMixin(Mixins.Comms),
 );
 
-/** Who renders a stamped body for its reader: the forum's live read and its CLI read. */
+/**
+ * Who renders a stamped body for its reader: the forum's live read and its
+ * CLI read, and a press release's rows (a release that carries an embed —
+ * owner, after W8/W9).
+ */
 const StampedReaders = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
   SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'),
 );
+
+/** A stamped body that places an embed whose answer depends on its reader (owner, after W8/W9). */
+const READER_EMBED = /<(?:law|poll|help)\b/;
 
 export class WikiApi {
   /**
@@ -112,7 +123,20 @@ export class WikiApi {
   @CallSecurity(StampedReaders)
   static async renderStamped(body: string, opts: StampedRenderOptions): Promise<RenderResult> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
-    return registry.renderStamped(body, opts);
+    // ⭐ An embed (a law, a poll, a help topic) is answered by its TARGET's
+    // own read rule — a law by the document store, a poll by the vote
+    // substrate — and those rules read whoever is acting. A push renders
+    // for a viewer who is not (`opts.reader`), so the render runs as them:
+    // the embed shows them what they may read and *not available to you*
+    // otherwise, never what the writer who woke the push may read. The
+    // component itself never learns who reads (criterion 54).
+    const reader = opts.reader;
+    if (reader === undefined || reader === ExecutionContextApi.getActingAuthor() || !READER_EMBED.test(body)) {
+      return registry.renderStamped(body, opts);
+    }
+    return ExecutionContextApi.runRoot(WikiApi, 'wiki.renderStamped', () => registry.renderStamped(body, opts), {
+      acting: { actor: reader },
+    });
   }
 
   /**

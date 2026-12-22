@@ -20,9 +20,10 @@ import { PressApi } from '../../../../../api/press';
 import { PressControllerBase, type ReleaseModel } from './PressControllerBase';
 
 export default class PressReadController extends PressControllerBase {
-  execute(_model: ReleaseModel, context: CommandContext): void {
+  async execute(_model: ReleaseModel, context: CommandContext): Promise<void> {
     const releases = PressApi.recent();
-    const rows = releases.map((r) => PressApi.toRow(r));
+    // A body that places an embed (a law, a poll) is rendered for this reader (owner, after W8/W9).
+    const rows = await Promise.all(releases.map((r) => PressApi.rowFor(r)));
     const body =
       rows.length === 0
         ? Mml.fromMarkup('\nNothing on the wire.\n')

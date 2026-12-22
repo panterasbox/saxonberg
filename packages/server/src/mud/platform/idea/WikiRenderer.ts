@@ -77,6 +77,7 @@ import {
   type SpoilerLevel,
   type MentionLookup,
   type ReferenceLookup,
+  type EmbedKind,
   type StampAnswer,
   type StampResolveOptions,
   type StampedRenderOptions,
@@ -232,21 +233,63 @@ export default class WikiRenderer extends Idea {
    */
   @CallSecurity(RenderCallers)
   public async stamp(source: string, opts: StampResolveOptions): Promise<StampAnswer> {
-    const dialect =
-      opts.policy === 'rich'
-        ? ({ longForm: true, tags: 'rich' } as const)
-        : ({ tags: 'spoiler' } as const);
-    const converted = Mml.markdownToMml(source, undefined, dialect).toString();
+    // ⭐ `none` (a bill's provision line, owner after W8/W9): no markup at
+    // all — the text as typed, escaped whole, so nothing typed is a tag and
+    // no line gains a heading or emphasis the diff would not see.
+    const converted =
+      opts.policy === 'none'
+        ? Mml.serialize([{ kind: 'text', text: source }])
+        : Mml.markdownToMml(
+            source,
+            undefined,
+            opts.policy === 'rich' ? ({ longForm: true, tags: 'rich' } as const) : ({ tags: 'spoiler' } as const),
+          ).toString();
+    // ⭐ Embeds (owner, after W8/W9): `{{kind:target}}` on a line of its own,
+    // in a `rich` body only.
+    const embeds = opts.policy === 'rich' && converted.includes('{{');
     // ⭐ References (W2) and mentions (W3): `[[…]]`, a bare http(s) address
     // and `@name` in the TEXT become `<ref>` / `<mention>` — the only way
     // one exists in a stored body.
-    if (!converted.includes('[[') && !converted.includes('@') && !/https?:\/\//i.test(converted)) {
+    if (!embeds && !converted.includes('[[') && !converted.includes('@') && !/https?:\/\//i.test(converted)) {
       return { ok: true, body: converted, mentions: [], mass: null, hasLink: false };
     }
     const found: StampFound = { web: false, mentions: [], mass: null };
-    const walked = await this.stampNodes(Mml.parseTree(converted), opts, found);
+    const tree = Mml.parseTree(converted);
+    const walked = await this.stampNodes(embeds ? await this.stampEmbeds(tree, opts) : tree, opts, found);
     if (!Array.isArray(walked)) return walked;
     return { ok: true, body: Mml.serialize(walked), mentions: found.mentions, mass: found.mass, hasLink: found.web };
+  }
+
+  /**
+   * ⭐ The embeds of a `rich` body (owner, after W8/W9): a top-level line
+   * that is exactly `{{law:<law>/<provision>}}`, `{{help:<verb>}}` or
+   * `{{poll:<path>}}` becomes the tag the registry's resolver names for the
+   * writer — resolved again per reader at read. A line the resolver names
+   * nothing for, one inside a list or a quote, or one with other words on it
+   * stays as typed.
+   */
+  private async stampEmbeds(nodes: readonly MmlNode[], opts: StampResolveOptions): Promise<MmlNode[]> {
+    const out: MmlNode[] = [];
+    for (const node of nodes) {
+      if (node.kind !== 'text' || !node.text.includes('{{') || opts.resolveEmbed === undefined) {
+        out.push(node);
+        continue;
+      }
+      let plain = '';
+      for (const line of node.text.split(/(?<=\n)/)) {
+        const m = EMBED_LINE.exec(line);
+        const placed = m === null ? null : await opts.resolveEmbed(m[1]!.toLowerCase() as EmbedKind, m[2]!.trim());
+        if (placed === null) {
+          plain += line;
+          continue;
+        }
+        if (plain !== '') out.push({ kind: 'text', text: plain });
+        out.push(placed);
+        plain = line.endsWith('\n') ? '\n' : '';
+      }
+      if (plain !== '') out.push({ kind: 'text', text: plain });
+    }
+    return out;
   }
 
   /**
@@ -1128,7 +1171,10 @@ interface StampFound {
 }
 
 /** Tags whose text the reference stamp never rewrites: code, and what is already stamped. */
-const OPAQUE_TO_REFERENCES: ReadonlySet<string> = new Set(['code', 'pre', 'mention', 'link', 'ref']);
+const OPAQUE_TO_REFERENCES: ReadonlySet<string> = new Set(['code', 'pre', 'mention', 'link', 'ref', 'law', 'help', 'poll']);
+
+/** A line that is one embed and nothing else: `{{law:votes-act/4.2}}` (owner, after W8/W9). */
+const EMBED_LINE = /^[ \t]*\{\{(law|help|poll):([^{}\n]+)\}\}[ \t]*\n?$/i;
 
 /** `a or b`, `a, b or c` — the asking-which line's addresses. */
 function joinOr(items: readonly string[]): string {

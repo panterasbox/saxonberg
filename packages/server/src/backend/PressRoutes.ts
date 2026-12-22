@@ -115,7 +115,8 @@ export class PressRoutes {
       }
 
       const releases = await PressApi.archive(query);
-      const rows: ReleaseRow[] = releases.map((b) => PressApi.toRow(b));
+      // A body that places an embed is rendered for the signed-in reader (owner, after W8/W9).
+      const rows: ReleaseRow[] = await Promise.all(releases.map((b) => PressApi.rowFor(b)));
       res.json(rows);
     });
 

@@ -354,3 +354,55 @@ describe('⭐ mentions (forums W3, D7): a person, by identity path, stamped at w
     }
   });
 });
+
+describe('⭐ embeds (owner, after W8/W9): `{{kind:target}}` on a line of its own, rich only', () => {
+  const placed = async (kind: string, target: string): Promise<import('../../api/mml').MmlNode | null> =>
+    target === 'nowhere/1' ? null : { kind: 'tag', tag: kind, attrs: { at: target }, children: [] };
+
+  it('a line that is one embed becomes the tag the resolver names; the lines around it stay', async () => {
+    const { body } = await stampOk('Read this:\n\n{{law:votes-act/4.2}}\n\nthen vote:\n{{poll:/compact/executive/show/polls/3}}', {
+      policy: 'rich',
+      resolveEmbed: placed,
+    });
+    expect(body).toBe(
+      'Read this:\n\n<law at="votes-act/4.2"></law>\n\nthen vote:\n<poll at="/compact/executive/show/polls/3"></poll>',
+    );
+  });
+
+  it('an embed with other words on its line, in a list, or one the resolver names nothing for, stays as typed', async () => {
+    const { body } = await stampOk('see {{help:chat}} here\n- {{help:chat}}\n{{law:nowhere/1}}\n{{wiki:x}}', {
+      policy: 'rich',
+      resolveEmbed: placed,
+    });
+    expect(body).not.toMatch(/<help|<law|<wiki/);
+    expect(body).toContain('see {{help:chat}} here');
+    expect(body).toContain('{{law:nowhere/1}}');
+  });
+
+  it('only a rich body places one; a typed <law>/<poll>/<help> is text', async () => {
+    const chat = await stampOk('{{help:chat}}', { policy: 'spoiler', resolveEmbed: placed });
+    expect(chat.body).toBe('{{help:chat}}');
+    const typed = await stampOk('<law path="/x" provision="1"/>\n<poll path="/p"></poll>\n<help verb="look"/>', {
+      policy: 'rich',
+      resolveEmbed: placed,
+    });
+    expect(typed.body).not.toMatch(/<law|<poll|<help/);
+    expect(typed.body).toContain('&lt;law');
+  });
+});
+
+describe('⭐ the `none` stamp (a bill’s provision line, owner after W8/W9): links and mentions only', () => {
+  it('no markup is made and none typed survives; [[…]] and @name are stamped', async () => {
+    const { body, mentions } = await stampOk('# Under **[[votes]]**, @Remy chairs <link href="mudcmd:quit">x</link> & so on', {
+      policy: 'none',
+      resolveReference: async (t) =>
+        t === 'votes' ? { found: 'one', ref: new Reference('law', '/compact/legislature/floor/votes-act', 'votes') } : { found: 'none' },
+      resolveMention: async (w) => (w === 'Remy' ? { found: 'one', who: '/platform/agent/Avatar/remy' } : { found: 'none' }),
+    });
+    expect(body).toBe(
+      '# Under **<ref kind="law" to="/compact/legislature/floor/votes-act">votes</ref>**, ' +
+        '<mention who="/platform/agent/Avatar/remy">@Remy</mention> chairs &lt;link href=&quot;mudcmd:quit&quot;&gt;x&lt;/link&gt; &amp; so on',
+    );
+    expect(mentions).toEqual(['/platform/agent/Avatar/remy']);
+  });
+});

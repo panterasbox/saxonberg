@@ -225,11 +225,21 @@ export interface RenderOptions {
 }
 
 /**
- * The policies a body is stamped under (the tag-policy table's two
+ * The policies a body is stamped under (the tag-policy table's
  * write-time rows): `rich` is the article dialect with the presentation
- * set (a forum post), `spoiler` the chat dialect (a channel line, a dm).
+ * set (a forum post, a press release), `spoiler` the chat dialect (a
+ * channel line, a dm), and `none` no markup at all — the text exactly as
+ * typed, only its `[[…]]` references and `@name` mentions stamped (a bill's
+ * provision line, whose line diff must stay honest: owner, after W8/W9).
  */
-export type StampPolicy = 'spoiler' | 'rich';
+export type StampPolicy = 'spoiler' | 'rich' | 'none';
+
+/**
+ * The embeds an author places by `{{kind:target}}` on a line of its own
+ * (owner, after W8/W9): a law's provision, a help topic, a poll. A `rich`
+ * body only.
+ */
+export type EmbedKind = 'law' | 'help' | 'poll';
 
 /**
  * ⭐ Per-call options for the **write-time** stamp
@@ -304,6 +314,12 @@ export interface StampResolveOptions extends StampOptions {
   resolveReference?: (typed: string) => Promise<ReferenceLookup>;
   /** Who one `@word` names (no `@`) — injected by the registry from the writer's acquaintances. */
   resolveMention?: (word: string) => Promise<MentionLookup>;
+  /**
+   * The stamped tag one `{{kind:target}}` line places (`<law path provision>`,
+   * `<help verb>`, `<poll path>`), or null when the writer names nothing
+   * they may read there — the line then stays as typed.
+   */
+  resolveEmbed?: (kind: EmbedKind, target: string) => Promise<MmlNode | null>;
 }
 
 /**

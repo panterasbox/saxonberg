@@ -140,9 +140,8 @@ export const PRESENTATION_TAGS: ReadonlySet<string> = new Set([
  *  - `spoiler` — `<spoiler>` and nothing else typed. A subject's chat,
  *    `dm`: chat is where a spoiler gets blurted, and a collapsible is
  *    the one piece of markup a conversation has any use for.
- *  - `rich` — the presentation set. Forum posts (and, later, press
- *    releases and bill text): long-form prose that stamps at write and
- *    renders per reader at read.
+ *  - `rich` — the presentation set. Forum posts and press releases:
+ *    long-form prose that stamps at write and renders per reader at read.
  *  - `all` — known markup plus component candidates. **Only for a
  *    surface that resolves and gates them at read** — the wiki.
  */
@@ -169,12 +168,15 @@ export interface TagPolicyRow {
  * are written (forums build N1).
  */
 export const TAG_POLICIES: Readonly<Record<TagPolicy, TagPolicyRow>> = {
-  none: { literal: new Set(), stamped: ['mention'], embeds: new Set(), keepsMudLinks: false },
+  // `none` stamps a bill's provision line (owner, after W8/W9): references and mentions, nothing else.
+  none: { literal: new Set(), stamped: ['mention', 'ref'], embeds: new Set(), keepsMudLinks: false },
   spoiler: { literal: new Set(['spoiler']), stamped: ['mention', 'ref'], embeds: new Set(), keepsMudLinks: false },
   rich: {
     literal: PRESENTATION_TAGS,
-    stamped: ['mention', 'ref'],
-    embeds: new Set(['quote', 'help']),
+    // ⭐ `law` · `help` · `poll` are placed by `{{kind:target}}` on a line of
+    // its own (owner, after W8/W9) — the stamp writes them; typed, they are text.
+    stamped: ['mention', 'ref', 'law', 'help', 'poll'],
+    embeds: new Set(['quote', 'help', 'law', 'poll']),
     keepsMudLinks: false,
   },
   all: { literal: 'any', stamped: [], embeds: 'any', keepsMudLinks: true },

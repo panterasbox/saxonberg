@@ -21,6 +21,7 @@ import "../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { PressApi } from '../../../../api/press';
+import { WikiApi } from '../../../../api/wiki';
 import { Release } from '../../../../lib/press/Release';
 import PressBoard from '../../PressBoard';
 import OrganizationEntity from '../../Organization';
@@ -278,4 +279,37 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
     expect(healthy.received[0]!.action).toBe('upsert');
   });
 
+});
+
+describe('⭐ a release that places an embed is rendered for each reader (forums, owner after W8/W9)', () => {
+  it('each subscriber gets the body rendered for THEM; a body with no embed is everyone’s, untouched', async () => {
+    const v1 = makeViewer('v1');
+    const v2 = makeViewer('v2');
+    const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/a');
+    vi.spyOn(WikiApi, 'stamp').mockImplementation(async (source: string) => ({
+      ok: true,
+      body: source === 'embed' ? 'Vote:\n<poll path="/compact/executive/show/polls/1"></poll>' : source,
+      mentions: [],
+      mass: null,
+      hasLink: false,
+    }));
+    const rendered = vi
+      .spyOn(WikiApi, 'renderStamped')
+      .mockImplementation(async (_body, opts) => ({
+        body: `for ${(opts.reader as Viewer | undefined)?.getPlayerId() ?? 'nobody'}`,
+        diagnostics: [],
+        budget: {} as never,
+      }));
+    await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'plain', body: 'no embed here' }));
+    await flush();
+    expect(rendered).not.toHaveBeenCalled();
+    expect(v1.received.map((f) => (f.action === 'upsert' ? f.row.body : ''))).toEqual(['no embed here']);
+    v1.received = [];
+    v2.received = [];
+
+    await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'poll', body: 'embed' }));
+    await flush();
+    expect(v1.received.map((f) => (f.action === 'upsert' ? f.row.body : ''))).toEqual(['for v1']);
+    expect(v2.received.map((f) => (f.action === 'upsert' ? f.row.body : ''))).toEqual(['for v2']);
+  });
 });

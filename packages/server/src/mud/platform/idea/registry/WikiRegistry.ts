@@ -66,6 +66,7 @@ import { SourceDiff } from '../../../lib/wiki/SourceDiff';
 import type WikiRenderer from '../WikiRenderer';
 import type { MentionCandidate, ReferenceCandidate, TooltipDoc } from '@saxonberg/types';
 import {
+  type EmbedKind,
   type RenderResult,
   type SpoilerLevel,
   type MentionLookup,
@@ -79,6 +80,9 @@ import { Reference } from '../../../lib/wiki/Reference';
 import { HelpApi } from '../../../api/help';
 import { SubjectApi } from '../../../api/subject';
 import { FloorApi } from '../../../api/floor';
+import { VoteApi } from '../../../api/vote';
+import { DocumentApi } from '../../../api/document';
+import type { MmlNode } from '../../../api/mml';
 import { ForumsApi } from '../../../api/forums';
 import type Subject from '../../../lib/forum/Subject';
 import { Refusal } from '../../../lib/errors';
@@ -217,6 +221,62 @@ async function entryReference(kind: 'thread' | 'post', id: string, label: string
   if (label !== null) return new Reference(kind, entry._id ?? id, label);
   const root = entry.isRoot() ? entry : await ForumsApi.getEntry(entry.getThread());
   return new Reference(kind, entry._id ?? id, root?.getTitle() || entry._id || id);
+}
+
+/** The Compact's laws root, where a bare law leaf (`votes-act`) is looked up. */
+const COMPACT_LAWS = '/compact/law';
+
+/**
+ * ⭐ The tag one `{{kind:target}}` line places (owner, after W8/W9), for the
+ * acting writer — or null, and the line stays as typed:
+ * - `law:<law>/<provision>` — a provision of a `law` document the writer may
+ *   read: a leaf under the Compact's laws (`votes-act/4.2`) or a law's path
+ *   (`/guild/x/rules/charter/1.1`). Stamped `<law path provision>`.
+ * - `help:<verb>` — a command's help topic, stamped `<help verb>`: the
+ *   component on master takes a verb (D25 — build-2's `<help id>` reshape
+ *   adapts this one line at merge).
+ * - `poll:<path>` — a poll the writer may read, stamped `<poll path>`.
+ * Each is resolved again for every reader at read; this only decides that
+ * the writer named something.
+ */
+async function embedFor(kind: EmbedKind, target: string): Promise<MmlNode | null> {
+  const tag = (name: string, attrs: Record<string, string>): MmlNode => ({ kind: 'tag', tag: name, attrs, children: [] });
+  if (kind === 'help') {
+    return HelpApi.commandTopic(target) === null ? null : tag('help', { verb: target });
+  }
+  if (kind === 'poll') {
+    const path = target.replace(/\/+$/, '');
+    return path.startsWith('/') && (await VoteApi.embed(path)) !== null ? tag('poll', { path }) : null;
+  }
+  const cut = target.lastIndexOf('/');
+  if (cut <= 0 || cut === target.length - 1) return null;
+  const law = target.slice(0, cut);
+  const provision = target.slice(cut + 1);
+  let path: string | null = law.startsWith('/') ? law : null;
+  try {
+    if (path === null) {
+      if (law.includes('/')) return null;
+      // A law's leaf is unique across the Compact's laws, however deep it sits.
+      path = (await DocumentApi.list(COMPACT_LAWS)).find((d) => d.getKind() === 'law' && d.getPath().endsWith(`/${law}`))?.getPath() ?? null;
+      if (path === null) return null;
+    }
+    const doc = await DocumentApi.read(path);
+    if (doc === null || doc.getKind() !== 'law' || !hasProvision(doc.getData(), provision)) return null;
+  } catch (err) {
+    // @quiet a law the writer may not read names nothing — the line stays as typed
+    if (err instanceof Refusal) return null;
+    throw err;
+  }
+  return tag('law', { path, provision });
+}
+
+/** Whether a law document's articles carry a provision with this id. */
+function hasProvision(data: Record<string, unknown>, id: string): boolean {
+  const articles = Array.isArray(data.articles) ? (data.articles as unknown[]) : [];
+  return articles.some((a) => {
+    const provisions = (a as { provisions?: unknown } | null)?.provisions;
+    return Array.isArray(provisions) && provisions.some((p) => String((p as { id?: unknown } | null)?.id ?? '') === id);
+  });
 }
 
 /** A help topic's reference, by what `help <word>` would open; null when no topic answers. */
@@ -571,6 +631,7 @@ export default class WikiRegistry extends WikiRegistryBase {
       policy: opts.policy,
       resolveReference: (typed) => this.lookupReference(typed, publicBoards),
       resolveMention: (word) => this.lookupMention(writer, word, opts.picks ?? []),
+      resolveEmbed: (kind, target) => embedFor(kind, target),
     });
   }
 

@@ -36,6 +36,11 @@ import type { MmlNode } from '../../api/mml';
 import { component as infobox } from '../../lib/wiki/components/infobox';
 import { component as image } from '../../lib/wiki/components/image';
 import { component as help } from '../../lib/wiki/components/help';
+import { component as law } from '../../lib/wiki/components/law';
+import { component as poll } from '../../lib/wiki/components/poll';
+import { DocumentApi } from '../../api/document';
+import { VoteApi } from '../../api/vote';
+import { Refusal } from '../../lib/errors';
 
 class Principal extends Idea {}
 
@@ -517,6 +522,57 @@ describe('the shipped components', () => {
 
     it('refuses an empty verb', () => {
       expect(JSON.stringify(help.render({}, [], ctx))).toContain('needs a verb');
+    });
+  });
+
+  describe('<law> — a provision, placed by {{law:…}} (owner, after W8/W9)', () => {
+    const doc = (data: Record<string, unknown>) =>
+      ({ getKind: () => 'law', getData: () => data }) as unknown as Awaited<ReturnType<typeof DocumentApi.read>>;
+    const VOTES = { title: 'The Votes Act', articles: [{ id: '4', provisions: [{ id: '4.2', text: 'A head needs 100.' }] }] };
+
+    it('quotes the provision as it stands, under the law’s title and its id', async () => {
+      vi.spyOn(DocumentApi, 'read').mockResolvedValue(doc(VOTES));
+      const out = JSON.stringify(await law.render({ path: '/compact/law/votes-act', provision: '4.2' }, [], ctx));
+      expect(out).toContain('The Votes Act 4.2');
+      expect(out).toContain('A head needs 100.');
+    });
+
+    it('⭐ a law the reader may not read is “not available to you” — never its title or text', async () => {
+      vi.spyOn(DocumentApi, 'read').mockRejectedValue(new Refusal('document-read-denied', { path: '/home/a/bills/x' }));
+      const out = JSON.stringify(await law.render({ path: '/home/a/bills/x', provision: '1.1' }, [], ctx));
+      expect(out).toContain('not available to you');
+      expect(out).not.toContain('/home/a/bills/x');
+    });
+
+    it('names a provision that is gone rather than rendering blank', async () => {
+      vi.spyOn(DocumentApi, 'read').mockResolvedValue(doc(VOTES));
+      expect(JSON.stringify(await law.render({ path: '/compact/law/votes-act', provision: '9.9' }, [], ctx))).toContain('no provision 9.9');
+    });
+  });
+
+  describe('<poll> — a poll, placed by {{poll:…}} (owner, after W8/W9)', () => {
+    const row = { poll: 3, owner: 'the show', in: 'show', question: 'Which first?', jury: false, case: null, state: 'open', choices: '1 harbor · 2 mill', tally: 'harbor 4 · mill 2', numbered: '1 harbor 4 · 2 mill 2' } as const;
+
+    it('shows the tally to a reader who may not vote — no button', async () => {
+      vi.spyOn(VoteApi, 'embed').mockResolvedValue({ row: { ...row }, parent: '/compact/executive/show', answers: ['harbor', 'mill'], votable: false });
+      const out = JSON.stringify(await poll.render({ path: '/compact/executive/show/polls/3' }, [], ctx));
+      expect(out).toContain('Which first?');
+      expect(out).toContain('harbor 4 · mill 2');
+      expect(out).not.toContain('mudcmd:');
+    });
+
+    it('⭐ gives an eligible reader a button per answer, each sending `poll vote` (bus primacy)', async () => {
+      vi.spyOn(VoteApi, 'embed').mockResolvedValue({ row: { ...row }, parent: '/compact/executive/show', answers: ['harbor', 'mill'], votable: true });
+      const out = JSON.stringify(await poll.render({ path: '/compact/executive/show/polls/3' }, [], ctx));
+      expect(out).toContain(`mudcmd:${encodeURIComponent('poll vote 3 2 --in /compact/executive/show')}`);
+      expect(out).toContain('"text":"mill"');
+    });
+
+    it('⭐ a poll the reader may not read (or none) is “not available to you”', async () => {
+      vi.spyOn(VoteApi, 'embed').mockResolvedValue(null);
+      const out = JSON.stringify(await poll.render({ path: '/compact/court/cases/1/jury' }, [], ctx));
+      expect(out).toContain('not available to you');
+      expect(out).not.toContain('jury');
     });
   });
 });
