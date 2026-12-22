@@ -1165,6 +1165,94 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   work*): the restroom is not an operating location of Dave's Bar, so the cleaner clocks on and off at the bar.
 - **D109 — ratchets and gates (build W9).** No ratchet rose. `lint:reachability` classifies two new config fields as
   CITATIONS (`holder`, `lostAndFound`). The lounge seed tests name Stew.
+- **D111 — a place the seat keeps is where it works (build W10a; D110 (4)).** `clock on`/`clock off` count, for each
+  seat held, the places its `keeps` lists as that seat's working places (`EmploymentLogic.clockImpl`): the lounge's
+  cleaner clocks on and off in the restroom; a bartender of the same house still clocks at the bar. `apply-clock.test`
+  pins both halves (proven red without the fix).
+- **D112 — a stage door for wear (build W10a; D110 (3)).** `stage(path, 'wear', n)`: `TestHarnessLogic`'s stageable
+  methods gain a Durable's `wear`, so an assembly wears in the part its bill says wears (the toilet's valve) and
+  `repair` mends it. `mendAssembly` is unchanged.
+- **D113 — the drop-in restroom's floor (build W10a).** The drop-in room lays a worked terracotta floor (`floor:` on
+  `drop-in-restroom/room`): behind a door over a farm's earth too, a restroom's floor is never the ground's. The other
+  new restrooms were checked in the world: the lounge's (terracotta, W9), the convenience and the Sump (plain floors
+  that wash). A third pasted `floor:` line on the convenience would have risen `lint:row-repeats` (place 419 → 422),
+  so it was not added — its floor washes as it is.
+- **D114 — the census drives re-staged (build W10a; D66).** mind step 3: both bodies dressed (`dress`) and the fed one
+  fed before the hour; mind step 11: the gin absorbs for thirty game minutes, then both sleepers' bladders and bowels
+  are emptied (`stage … setBladderL 0`) before bed; one-clock: the medic is dressed in `beforeAll` and fed and watered
+  (`nourish`) before steps 4 and 7a–9. `testharness air-pin` was not touched (one-clock 3 reads green with it).
+- **D115 — a shut stall is the room's for light and smell, never sound (build W10a).** The drive found every thing in a
+  shut stall reading *something* (`look toilet`, and `repair toilet`/`smell toilet` naming *something*): a shut vessel
+  drops its way from every walk. `ExitableVessel.passesShut(channel)` (a `@hook`, false) is asked by
+  `getObviousNeighbours` when the walk names its channel (`ObviousNeighbourOptions.channel`, passed by the vision and
+  smell walks); `Stall` answers light and smell (its row: *partitions that stop a foot short of the ceiling*) and keeps
+  its sound in, so nobody outside hears more than the door and the flush. `Stall.test` pins it (proven red).
+- **D116 — the toilet's bill names its bowl (build W10a; D103's carry-over).** `look toilet` read *It is made of a
+  leather valve.*: the bill named only its wear part. The row now names a structural porcelain `bowl`
+  (`/stuff/thing/toilet-bowl`, a `Part` row in generic-objects) beside the valve — *It is made of a porcelain bowl and a
+  leather valve.*; wear still goes to the valve (the declared `wear` part).
+- **D117 — the test tools the drive owed (build W10a).** `testharness body` reports `elimination` (bladder, bowel,
+  urge, whether the kind voids) and `reserves` (satiation, hydration %); `testharness afflict` with an infection row
+  takes the organism in as a load (`takeInPathogens`, load 1) — a bare affliction record with no `pathogenLoad` cleared
+  at the next read, so a staged salmonella never took.
+- **D118 — `lint:wire-content` 139 → 140 (build W10a, test-only).** `sanitation.dirty` drives the lounge restroom, the
+  café's drop-in, the convenience, the Sump and a newbie-wilds cottage — the restrooms the build shipped are its
+  subject; the scaffold has none.
+- **D119 — the limit's floor was nobody's accident (build W10a; a W6 defect).** `Floor.soil` overrode the dirt's
+  `soil` with five arguments and dropped the sixth, `accident`: the limit soiled the floor as an ordinary mess, so a
+  witness washing it played *Cleaning Up After Someone Else*, never *Covering for Someone*. The floor passes it through;
+  `Floor.test` pins it (proven red).
+- **D120 — the underlayer is what the legs wear (build W10a; D5's limit).** `underlayerPart` read the waist slot's part
+  — a biped's waist is a carry slot with none — then the trunk's root part, which nothing is worn on: the limit soiled
+  bare skin under the trousers. Now: the waist slot's part, else the first limb the body walks on (legwear covers it),
+  else the trunk.
+- **D121 — the first beat after a night's logout says the urge (build W10a; the transcript's *After a night's logout,
+  on the first beat: You could use a restroom.*).** The night a logout bills is reconciled before the socket is
+  listening, so the ladder's *worse* was said to nobody and the player read nothing. `Avatar.enter` (a fresh login, not a
+  reconnect) now has the body retell its urge after the night's line: `Exerting.retellUrge()` starts the urge ladder
+  again from nothing and says the band as it stands (the cramp when cramping).
+- **D122 — a valve worn thin won't flush; it never wears through first (build W10a; D103's carry-over).** A toilet broke
+  only when its valve wore THROUGH — the same threshold that FAILS a count-1 member — and `repair` refuses a failed
+  member (*The valve has failed… Fit a new valve.*), so no worn toilet was ever repairable in play (the unit test mended
+  the line directly); with the valve failed the flushes wore the bowl. `Toilet.isBroken` adds: a wear-role line at or
+  under `VALVE_WORN_AT` (0.3) — no flush, so no more wear, and `repair toilet` mends it. `Toilet.test` pins it (proven
+  red). The drive stages wear 0.75.
+- **D123 — Stew picks up only what his hands hold (build W10a; D104's carry-over).** Two empty pints in the restroom:
+  he collected both, the second was set down (*Stew sets a pint glass down.*), and the next beat collected it again —
+  a keeper going round in a circle on the spot, who never reached the bar, the box or the back bar again. `tidies` asks
+  the carrier first (`wouldSetDown`) for glasses, left things and the supplies it fetches.
+- **D124 — a restroom errand ends when it is done (build W10a; D107's carry-over).** `fends` saw to the worst
+  discomfort each beat and went back only when nothing pressed; Dave, shivering in the unheated lounge, relieved himself
+  and then stayed in the restroom dressing for the cold forever (*Dave steps away.*, never *comes back*). Away on a
+  restroom errand (`NPC.isAwayForRelief`) with the need answered, the brain goes back to the post (*goes back to work*)
+  and sees to the rest from there. `NPC.relief.test` pins it (proven red).
+  Back at the post by any other road (the roster tick brings a hand to its station), the errand is over: no
+  *comes back* from where it already stands.
+- **D125 — a round step refused is skipped (build W10a; D104's carry-over).** `tidies` held on a refused way and tried it
+  again every beat; the round's place in it is runtime (P32), so a keeper restored in the lounge began at `south` — the
+  bar's way, which the lounge does not have — and never moved again. A refused way is skipped and tried next time round.
+- **D126 — hands that come up clean carry nothing (build W10a; D41's carry-over).** What a site's dirt carried went with
+  it by the share taken, counted over everything on the site — a soap wash leaves a film, so hands scrubbed *clean*
+  kept a share of the salmonella, and the drink made after washing still carried it (drive step 45). A site whose band
+  is `clean` after a removal keeps no carried load. `Elimination.relieve.test` pins it (proven red).
+- **D127 — three errors the drive's server log showed (build W10a).** (1) A session closed in a stall: `onLinkdead`
+  walked the body out while it was being retired and threw on the destroyed body — a body SIGNED OUT leaves the world and
+  the stall with it, so it is walked out only on a drop. (2) The place's departure hook read a drop-in room the last
+  body's leaving had already torn down (`holdsBasin` on a destroyed place). (3) `DropInWarren.sleepHolding` read a torn
+  holding's zone as `null` when it is `undefined`. Each guarded. ⚠ Not ours, seen beside them: `EmploymentLogic: house
+  card issue failed — actor.getCarriedContents is not a function` (twice).
+- **D128 — the errand's way back presses (build W10a; D124's carry-over).** Back from the restroom, *goes back to work*
+  was `wanted` and tied with the rail (`restocks`), which won — a barkeep stood in the restroom restocking from there.
+  Away on a restroom errand with the need answered, the way back is `pressing`.
+- **D129 — an NPC washes by its work's norm, not only its post's (build W10a; D107's carry-over).** Dave keeps the
+  office, whose norm says nothing; the bar's says staff wash, and he is on shift for the house that operates it. The
+  wash-up read only the post, so Dave came back unwashed. `Hygiene.washesForWork()` (the hands beat's own rule, now
+  public) is read beside the post's norm. `NPC.relief.test` pins it (proven red).
+- **D130 — a worn toilet stays worn across a restart (build W10a; the AC *Everything above survives a restart*).** A
+  restore applies one merged field blob, the parts before the whole's own gauge; `Assembled.setCondition` sets every
+  line with the whole, so the replayed gauge (1) mended every worn line — the worn toilet flushed after the restart.
+  An unchanged own gauge now moves no line (the runtime callers that restore a set change it). `Assembled.decay.test`
+  pins a worn part through capture and restore (proven red).
 
 ## ⭐⭐ Host placement
 
@@ -1325,6 +1413,12 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   stock), mended under plumbing by the valve's recipe; Stew, the cleaner seat and `tidies`; NPCs step away to the
   restroom; animals go where they stand. ⚠ W10/the owner: no approved line for Stew restocking soap or washing a
   basin/toilet (silent); Stew costs the bar 24 z a day; the drive's step 13 restocks paper from the back bar.
+- 🟡 **W10a — the fixes and the blocking drive.** ✅ Done (part b — the soak drive, the walk, help, the docs — is
+  next). D111–D130: four fixes the brief named (D111–D114) and sixteen the drive found (D115–D130), each a red first;
+  `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps). Surprises: the lounge is COLD (bar 278 K, restroom
+  273 K *as cold as outside*) and every body in it shivers — the drive stages around it, and NPC errands had to come
+  home despite it (D124); Stew, a constructed person, starves (below); twelve full runs at ~20 min where narrowed reruns
+  would have done (the watchdog's lesson, `8d7e24191b`).
 - **W10 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
   `sanitation.soak.dirty.wire.test.ts` (5 spans), `e2e/tests/sanitation-walk.spec.ts`, help for `relieve`, a new
   `docs/subsystems/sanitation.md` and the edits to the subsystem docs the build touched. Then the one full
@@ -1514,6 +1608,8 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 |---|---|---|---|
 | W0–W9 (waves, one agent at a time) | — | ~10–14 h | standing !890's waves ran 45–90 min each |
 | W10 drive (49 steps) + walk + docs | W9 | ~2 h | standing's drive took ~1 h; this one is larger |
+| W10a (actual, 2026-12-22) | W9 | ~8.5 h | 4 fixes + 16 found; 12 full drive runs (~20–28 min each) — see the drive record |
+| W10b soak drive + walk + help + docs | W10a | ~3 h | the walk is new; the docs are a new subsystem doc |
 | lint:family at code-complete | W10 | 10 min | table |
 → ≈ 12–16 h to code-complete MR · risks: W5 (drop-in rooms) and W6 (seat ceiling 3 → 7) are the novel ones.
 
@@ -1622,3 +1718,57 @@ Ana's → *You pick up a mug.* ×2. A restart: the restroom reads back stall by 
 others 200 sheets; boot 2 found a stray roll in every stall — D100), the box still holds Ana's mug, Bo is refused it.
 At 23:13 the restroom's `look` reads in its own light. Nothing listens on 2019 after.
 
+
+**W10a — the blocking drive, `sanitation.dirty.wire.test.ts` (2026-12-22, `WIRE_PORT=2019`, `reset:db` before every
+full run, a fresh boot 135–195 s):** twelve full runs, 25 → 36 → 38 → 41 → 46 → 45 → 47 → 47 → 48 → 47 green of 49
+as each batch of fixes landed (the reds were sixteen defects in the build — D115–D130 — and the drive's own staging);
+then narrowed reruns of the failing steps only.
+
+*The final full run (10:54, 28 min, 47/49):* 1 ✓ (2s) · 2 ✓ (11s) · 3 ✓ (2s) · 4 ✓ (6s) · 5 ✓ (1s) · 6 ✓ (4s) ·
+7 ✓ (1s) · 8 ✓ (8s) · 9 ✓ (5s) · 10 ✓ (3s) · 11 ✓ (5s) · 12 ✓ (12s) · 13 ✓ (64s) · 14 ✓ (28s) · 15 ✓ (14s) ·
+16 ✓ (4s) · 17 ✓ (8s) · 18 ✓ (18s) · 19 ✓ (4s) · 20 ✓ (11s) · 21 ✓ (16s) · 22 ✓ (12s) · 23 ✓ (28s) · 24 ✓ (9s) ·
+25 ✓ (3s) · 26 ✓ (0s) · 27 ✗ (3s) · 28 ✓ (12s) · 29 ✓ (15s) · 30 ✓ (11s) · 31 ✓ (68s) · 32 ✓ (15s) · 33 ✓ (7s) ·
+34 ✓ (1s) · 35 ✓ (127s) · 36 ✓ (14s) · 37 ✓ (6s) · 38 ✓ (13s) · 39 ✓ (132s) · 40 ✓ (120s) · 41 ✓ (51s) ·
+42 ✓ (138s) · 43 ✓ (12s) · 44 ✓ (85s) · 45 ✓ (28s) · 46 ✓ (58s) · 47 ✓ (6s) · 48 ✓ (7s) · 49 ✗ (300s, timed out).
+Both reds were the drive's: step 27's two-line approved answer checked as one line (a batch edit), and step 49's
+restart outran the default 300 s. Fixed, then a narrowed rerun on a fresh DB (steps 1–20, 27, 49): 27 ✓ (14s),
+49 ✓ (389s), 19 ✗ — the witness's one wash left the floor *still marked* and no telling was raised, so the drive
+washes until it comes up — and 17–19 again on a fresh DB: 3/3 ✓. Step 42's jump cut 4 h → 1 h (138 s → 14 s; ✓
+alone). Steps 39 (10 h) and 40 (8 h) keep the requirements' own spans.
+
+*B2 — every checkpoint can fail:* the sixteen D115–D130 defects each failed a step first; deliberately, step 43
+(pale / dark) went red with `body.relief.mode off` and again with the mana main shut, and green restored.
+
+*What the drive found and the build fixed:* D111–D130 above. *Recorded for the owner (not fixed here):*
+- ⚠⚠ **Stew starves.** A `ConstructedPerson` has no `Physiology`, yet the body's metabolism drains satiation and
+  hydration like anyone's: by two game days he reads *the body of Steward 6* to a stranger, alive in no sense the
+  world honors. The drive feeds him (`nourishCast`). A metabolism gate on the species' capability is a kernel
+  decision (and the soak's *a week of lounge play* will meet it).
+- ⚠ **The lounge is cold**: the bar 278 K, the restroom 273 K (*as cold as outside*); every body shivers, NPCs fend
+  for the cold forever. W0's honest shiver billing made it matter; heating the lounge is a world decision.
+- **The wash's begin line for a fixed thing** — *You take a featureless plain floor to a washbasin.*, *You take a
+  toilet to a washbasin.* — is master's line for a carried thing; a floor and a toilet need words (product gap).
+- **Inside a stall there is no `wash`** (no water): a toilet is washed from the room with the stall opened (`open
+  stall`, `wash toilet`); and `wash toilet` takes the toilet's film, never the kept BOWL — an unflushed bowl is
+  cleared by the next flush only.
+- **Stew is *Steward 6* to anybody who does not know him**, and he introduces himself to nobody: the approved
+  *Stew …* lines are an acquaintance's. The drive reads either name.
+- **The vessel lines name the row**: *You fill the tin cup.* / *A tin cup won't do for that.* (the transcript's
+  *the cup*).
+- Master's, seen: *You drink the a pale, bright lager.*; `EmploymentLogic: house card issue failed —
+  actor.getCarriedContents is not a function` in the server log.
+
+*Census (one run each, fresh DB):* `mind.dirty` 13/17 — red 3, 9, 13, 15; 11 ✓ now (D114). 9, 13 and 15 are master's
+(D66). ⚠ Step 3 stays red and is NOT explained: fed and lean both climb 68 → 75 / 72 in the hour (unsettled), the
+same numbers dressed, with the air held at 293 K, and fed beforehand — so neither the cold nor the meal decides it, and
+no urge stands (fresh bodies). Left for part b / the owner: run it on master's merge point fresh-to-fresh before
+calling it either side's. `one-clock.dirty` 13/14 — 7a–9 ✓ now; 13 red
+on the founder, logged in and undressed across step 12's game day (too cold to `analyze`) — re-staged (dressed, fed
+before the restart): a narrowed 12–13 rerun gets past `analyze time` and fails only on the calendar entry step 11
+writes (skipped by the narrowing) — the full file is part b's census.
+
+*Gates (W10a):* tsc (server, generic-objects, wire) clean; eslint on every changed file 0 errors; `pnpm test:near`
+10650 passed, 1 failed → `check-lineage-keys` (W9's `tidies` restock keyed a holder on `getTemplatePath()`; now
+`getIdentityPath()`, the gate 0/0 ✔); the lint gates wire-content (139 → 140, D118), test-content, drive-scripts,
+reachability, row-repeats, folders, instanceable, mixin-names, duck-typing, lib-statics, object-verbs, reason-rows,
+silent-catch, module-scope, imports, restrooms — all green.
