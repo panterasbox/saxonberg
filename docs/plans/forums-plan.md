@@ -1076,6 +1076,9 @@ W1 and can be ordered by which gaps are answered first.
 
 - master 8900b4e840..b4928c0603 (2026-12-22, after W7): brings one soak wire file (`paths.soak.dirty.wire.test.ts`,
   #367) · drive/walk: untouched — no forums flow goes through it · suite: re-runs at /finalize · cost: 0.
+- master b4928c0603..(merge a9cd3a1a82, 2026-12-22, at code-complete): brings 44 commits, all docs but one law row
+  (`compact-law/…/offices-act.yaml`) · drive/walk: untouched — no forums step reads the Offices Act · suite: at
+  /finalize · cost: 0.
 
 ## Drive record
 
