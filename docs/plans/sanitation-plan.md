@@ -1052,6 +1052,62 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   head (identity = row, handle `<row>#<key>`) are still skipped. Pinned in `roster.test` (a body whose handle is
   `<row>#<key>`); found by W7's world check, where every trope matched and none wrote.
 
+- **D92 — into a free stall: the vessel decides (build W8; D65's carry-over).** `ExitableVessel.entryFor(mover)` (a
+  `@hook`, default its own `getEntryExit()`) is what `go <vessel>` crosses (`LocomotionControllerBase`); `Booth`
+  answers, when somebody else is in it, the entry of the first free booth OF ITS ROW standing in the same place, and
+  its own door (which words *That stall is occupied.*) only when every one is taken. Neither the controller nor the
+  binder chooses among vessels. ⚠ For W10 and the owner: with three stalls a second person's `go stall` walks into a
+  free one, so drive step 8's *That stall is occupied.* is read with every stall taken.
+- **D93 — paper and soap in reach (build W8; D74, D54's carry-overs).** A **fitted holder** is a kind
+  (`/stuff/thing/kind/fitted-holder`: `/platform/thing/Vessel`, `fixedInPlace`) — a small open container, so a roll
+  is IN it; the paper holder extends it and is born with a roll (`props:`), the soap dish extends it and is born
+  empty (the lounge's own dish row is born with the chandlery's bar). Every stall row and the drop-in room place a
+  holder. `Elimination.paperInReach` reads `PerceptionApi.reach` (`inventory`, `peers` — one level into open things),
+  not a hand-rolled scan; a bare `wash`'s cleanser slot defaults to `~reachable:[material.soap]` and the controller
+  drops a DEFAULTED cleanser when things are named (ruling 22: bare only); a hands wash with a cleanser says
+  *, with soap* on the shipped begin line (D56).
+- **D94 — the owner-only veto (build W8, F7).** `Container.canRemoveContainable(thing, to?)` — the kernel hook now
+  hears where the thing is going (`ContainmentLogic` passes it). `HeldGoodsMixin` refuses `not-yours` (a reason ROW,
+  *That isn't yours.*) when the thing has a holding on THIS fixture's book and the person at the far end (`to` or
+  the first agent holding it) is neither the one it is held for nor its stamped owner; a move with no person at the
+  far end is not a taking. The holding closes when the good leaves (`onContainableRemoved`). `get` words a veto that
+  names a reason row by that row (`CommandApi.wordReason`), a sentence as it stands (the till). **Census:** `rack
+  reclaim` and a consignment sale close the holding BEFORE the move — unchanged; the Stock counter's par goods hold
+  no holding — unchanged; LettingWarren's boxed goods are refused to everyone but the tenant (that is what boxing
+  for a tenant means); ⚠ a CONSIGNED good on a shelf, which a plain `get` took as theft (permitted, recorded), is now
+  refused *That isn't yours.* — F7's reach, recorded for the owner. A `CheckRack.test` case pins the veto.
+- **D95 — a locker is built in (build W8).** `Locker.fixedInPlace = true` (the class's own docstring said *a fixed
+  holder*); three locker rows dropped the line (`lint:row-repeats`). ⚠ The lounge's weapons-check rack, which stated
+  nothing, is fixed in place now.
+- **D96 — the reclaimer (build W8, D24).** `Reclaimer` (`/system/arcana/thing/Reclaimer`) =
+  `Singleton(WasteSink(ManaPowered(Slotted(Charged(Reserved(Bulkable(Thing)))))))`; `takeWaste` returns the flush,
+  the urine and the bowel's water (1 − `dryFraction` 0.25) to `returnsTo` by `BulkableApi.transfer` through its own
+  slot, then unmakes the backlog's dry solids at `dry kg × c(waste row) × (ashingK 773 − 293) ÷ η 0.85 ÷ 1 kJ/τ`
+  (≈ 75 τ for a 0.15 kg stool) by `draw`; what it cannot pay for waits in its bulk slot. The plan's *the waste
+  material's authored ashing temperature*: no material field exists, so `ashingK` is the reclaimer's row field.
+  `sinkState()` is the line's `supplyState()` (a shut main → `off` → *The toilet won't flush.*). `serves` = the
+  parcel its row stands under. `returnsTo` is a citation (`lint:reachability`) and read by the census. P6: its
+  backlog lands in the restroom's `holder_snapshots` record (`reset: wipe`), empty on almost every save.
+- **D97 — the restroom is a kept Locale (build W8, D23).** `PersistentHall`, not `PersistentRoom` —
+  `lint:locations` holds `PersistentLocation` to rooms a player furnishes; one row, one place, one record keyed by its
+  path. Its stairs are wired by `LoungeWarren.wireHostFixtures` (`down` / `up`, a live ref back to the host) and
+  unwired with the bar's. The answer *The restroom is downstairs.* is the `/world/lounge` ZONE's `amenities:` (the
+  lounge rooms, the bar, the office in one line). Its lamp is the lounge's own row (`row-repeats`: a third
+  wall-light line). The anchor room's description gains *Stairs lead down to the restroom.*
+- **D98 — the supplies (build W8, D25).** The bar's par: `toilet-paper` 600 (sheets — three rolls), `soap` 4 (bars),
+  both from Restaurant Supply. Its counter stocks paper by the SHEET (a stack's count and price are per piece: par
+  2400, 0.01 z — a roll is 2 z) through its own exemplar row, and the chandlery's `soap-bar` itself at 3 z (the
+  general store's price; a restaurant-supply soap row extending it would need a pack dependency, `lint:pack-extends`).
+  The Terminus general store (test fixtures) stocks the chamber pot (3), the cup (1) and prunes (1), so arm R's five
+  are all reached here — prunes too, not W9. ⚠ Every price and par is a number the requirements do not give.
+- **D100 — a restored container's born-with set goes whole (build W8; a kernel defect the restart found).**
+  `PersistableLogic.clearSeededContents` destructs what a re-cloned content item was seeded holding before the record
+  is applied — one level only, so a stall's seeded paper holder, destructed, set its own seeded roll down in the
+  stall: every restored stall gained a stray roll. It now destructs depth-first (`destructSeeded`). Any staged
+  container that stages a staged container had the defect.
+- **D99 — ratchets (build W8).** `lint:restrooms` 147 → 144 (the lounge's rooms answer); `lint:reason-rows` 958 → 957
+  (the `not-yours` row also words the parcel registry's code); `lint:row-repeats` thing 848 → 846. No rise.
+
 ## ⭐⭐ Host placement
 
 | piece | host | claims | share that answers yes |
@@ -1194,8 +1250,16 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   only a bowel, or more, plays *Leaving It* there; the hands seat fires on norm-presence alone (a dive bar's
   unwashed hands are still seen). The Sump's crown account is empty (*could not pay you*), honestly; step 14 stages
   the bar's own account.
-- **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, the two par lines, the Market Street shop's stock lines and exemplars, the
+- ✅ **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, the two par lines, the Market Street shop's stock lines and exemplars, the
   lost-and-found box and `HeldGoods`' owner-only veto.
+  **Done** — D92–D100. The restroom (`PersistentHall`, D97) down the host's stairs, three stalls each with a toilet
+  and a holder born with a roll, two basins and their dishes, the arcana `Reclaimer` (D96); a free stall chosen by the
+  booth (D92); paper and soap in reach (D93); the owner-only veto as a `not-yours` row (D94); the par lines and Market
+  Street's stock (D98); all five arm-R rows reached (prunes too). Surprises: the restart doubled every stall's roll —
+  a kernel restore cleared seeded contents one level deep (D100); the plan's `PersistentRoom` is for furnished rooms
+  (D97); a stack is stocked and priced by the piece (D98). ⚠ W9: Stew's `config.lostAndFound` checks in with
+  `checkIn(good, owner, { ticket: false })`; the box's `rack` verbs are a Locker's (D95); step 8 reads with every stall
+  taken (D92).
 - **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
   animals.
 - **W10 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
@@ -1477,3 +1541,21 @@ urine-stained*), Cy in → nothing. The public convenience (default *marked*): B
 here`, out; Cy in → both chronicles *Bo left the public convenience worse than they found it, and Cy went in after
 them.* (A bladder alone reads *a little urine-stained* = *marked*, within the default, and plays nothing.) Nothing
 listens on 2019 after.
+
+**W8 world (2026-12-22, reset DB before each boot, `WIRE_PORT=2019`, `WIRE_BOOT=1`, a temporary probe file, deleted;
+three boots, ~7 min each):** Ana in the lounge: `look` → *… Stairs lead down to the restroom.* (exits *north and
+down*); `relieve` → *You don't need to go.*; a staged bladder → *There's no restroom here. The restroom is
+downstairs.*; `down` → the room's own look, *The restroom. Three stalls along one wall, two basins under a long
+mirror, and at the end a squat brass reclaimer humming to itself.*; `relieve` → *Use a stall.*; `go stall` → *You step
+into the stall and close the door.*; `lock stall` → *You lock the stall.*; Bo `go stall` → into a FREE stall (the same
+line); Ana `relieve` → *You use the toilet, and flush. Your urine is pale.* / *That's better.*; `out` → *You unlock the
+stall and step out.*; `wash` → *You step to a washbasin to wash your hands, with soap.* / *You scrub your hands clean
+under the water.* (boot 1 read *with soap and soap* — both dishes bound; the nearest only now). The cistern read
+3800.40 L after a 9 L flush (the water came back). A bowel with a roll in the holder → *You use the toilet, and
+flush.* (196 sheets left); the roll at one sheet, used up, then → *You use the toilet, and flush. There's no paper.*;
+the mana main shut → *The toilet won't flush.*; opened → the next flush clears it. At the bar, two mugs checked into
+the lost-and-found box for Ana: Bo `get mug from box` → *That isn't yours.* (and the shipped *Nothing picked up.*);
+Ana's → *You pick up a mug.* ×2. A restart: the restroom reads back stall by stall (a holder used up stays empty, the
+others 200 sheets; boot 2 found a stray roll in every stall — D100), the box still holds Ana's mug, Bo is refused it.
+At 23:13 the restroom's `look` reads in its own light. Nothing listens on 2019 after.
+
