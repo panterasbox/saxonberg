@@ -193,7 +193,7 @@ conversation ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Routines)
 - **Always kept:** the ledgers (trait evidence, regard, transcript, chronicle), money (the bank ledger), the body's
   record. **Dropped at exit:** position and current intention, which the scene's closing ritual closes out anyway.
 
-### No `Scene` class
+### How a scene is expressed
 
 | needed | what expresses it |
 |---|---|
@@ -204,7 +204,25 @@ conversation ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Routines)
 | **a scene's state** | **the shift's ledger lines**: the till count reconciled at the handoff. A scene's state is what its closing ritual records |
 | freeing memory | residency eviction; capture-then-destruct at a cast member's exit |
 
-A scene class waits until something turns up that only a scene can hold.
+**Revised the same day (the owner):** *"I'm not against a Scene class, but I don't wanna add one for ones sake. I think
+it helps to be able to reason about our content like a theater production but that metaphor only gets us so far … I
+like when the model is expressive because it's really good for reporting and the data science end of things. if we
+attach a bunch of metadata to scenes that help us build better content down the road, then it was worth it. I
+certainly plan to use the word 'scene'."*
+
+- **"Scene" is the working word** for a span of time on a set with a cast.
+- **The lean: a scene *record*, not a live scene object.** At its closing ritual, a scene writes one record: a declared
+  document, under records-as-documents. The shift's ledger lines become part of a richer record, carrying the metadata
+  that helps build better content:
+  - **the call sheet:** cast, roles, station, span, the set, the practice's version;
+  - **attendance:** how many players were present, and for how long;
+  - **the acts:** orders served, **invitations made and how many were answered** (whether the bar is actually sparking
+    conversation), norms kept and broken, incidents (an 86);
+  - **the economy:** sales, and the till over or short;
+  - **the people:** regard moved, and focus (how many watched whom).
+- ⚠ **Measurement's rules apply** ([measurement.md](../../measurement.md)): the engine measures, and authors read
+  **aggregates**. A scene record never becomes a score of any person.
+- **A live `Scene` class waits** until something at runtime needs one.
 
 ### Owed (the build list for proving the bar)
 
