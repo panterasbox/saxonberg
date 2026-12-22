@@ -759,7 +759,8 @@ Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near
   nothing; `--anon` mention notices carry no `from`.
 - **Commit:** `feat(social): mentions notify — the inbox, the digest, the toast`.
 
-### W4 — the Reddit basics (server) *(G3, G4, G7, G9)*
+### W4 — the Reddit basics (server) *(G3, G4, G7, G9)* — ✅ DONE (see the commits on `build/forums`)
+> Built as planned plus the owner's after-W2 refs (`[[bill:n]]` → `bill n`; `[[thread:id]]`/`[[post:id]]` → `forum read <id>`, which now opens an entry's thread). Decided: the quote is placed by `ForumsLogic`, not the stamp (kept across edits); a post ref is labelled by its thread's title (a post's own words would outlive its retraction); `forum remove` writes no `moderation_events` row; free-form `react --post` chips as 💬. Part C: offline followed-thread / `@channel` fan-out NOT built (owner: no snapshot scan or reverse index) — open for the person-handle build; offline mentions/replies already file by identity path (wire step C). `newCount` waits on W7's read marks.
 - `Entry` fields (D16), `Subject` flairs + `children: grant`, `subject.yaml` kind fields; `ForumsLogic`: retract,
   history, pin, lock, move, flairs, `--flair`, `--quote` + the `quote` component and `ForumsApi.entryStanding`;
   reactions per D15 (the store and projection; the command on G3); the removal fields (the store and projection; the
