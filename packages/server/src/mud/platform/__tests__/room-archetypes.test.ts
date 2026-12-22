@@ -154,6 +154,9 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       "/platform/thing/DryingRack",
       "/platform/thing/Midden",
       "/platform/thing/Tool",
+      // A paper holder and a soap dish are small open containers — the
+      // generic `Vessel`, fixed where they hang (sanitation W8, D93).
+      "/platform/thing/Vessel",
     ]);
     for (const file of (readdirSync(join(SEEDS, "stuff/thing/fixture"), { recursive: true }) as string[]).filter((f) => f.endsWith(".yaml"))) {
       // A child row inherits its class down `extends:` (agent-rows W1).

@@ -23,8 +23,8 @@ data:
   props:
     - /stuff/thing/fixture/toilet
     - /stuff/thing/fixture/water-fixture/basin
-    # ⚠ The paper holder joins when W8 settles its shape: the W2 holder row
-    # (a `Fitting` offering `in`) throws at clone (sanitation D74).
+    # A roll in it (sanitation W8: a small container, born stocked).
+    - /stuff/thing/fixture/paper-holder
   # ⭐ Its own light, on, HUNG on the wall: a minted room is seen in its
   # own light, at night too — nobody is staffed to it to light anything.
   adornments:

@@ -137,7 +137,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 13 other rows stating the line are lights in four packs (the lounge, the
   // testbed, the bathhouse, branded gear); the fold — a kind they all extend —
   // is the next content pass's, not this wave's.
-  thing: 848,
+  // 846 (sanitation W8, −2): `fixedInPlace: true` is the Locker class's own
+  // (three locker rows dropped the line) and a fitted holder's kind's.
+  thing: 846,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families

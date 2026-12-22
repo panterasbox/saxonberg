@@ -8,5 +8,4 @@ data:
   keywords: [lockers, locker, bank]
   longDescription: |
     A bank of tin lockers against the wall, each with a numbered key.
-  fixedInPlace: true
   mass: 60

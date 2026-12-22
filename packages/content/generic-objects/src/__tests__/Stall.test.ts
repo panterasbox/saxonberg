@@ -30,6 +30,7 @@ import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
 import {
   makeStuff,
   makeStuffAtPath,
+  makeStuffAtPathAsync,
   seedKernelContentStore,
   withRootContext,
 } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
@@ -113,6 +114,8 @@ describe("the stall (sanitation W4)", () => {
   it("the row: a Stall, plumbed, in the transcript's words", () => {
     expect(ROW.class).toBe("/generic-objects/thing/Stall");
     expect(ROW.data.props).toContain("/stuff/thing/fixture/toilet");
+    // ⭐ And its paper (W8): a holder, born with a roll.
+    expect(ROW.data.props).toContain("/stuff/thing/fixture/paper-holder");
     expect(ROW.data.enteredWords).toBe("You step into the stall and close the door.");
     expect(ROW.data.unlatchedWords).toBe("You unlock the stall and step out.");
     expect(OCCUPIED.says).toBe("That stall is occupied.");
@@ -196,6 +199,41 @@ describe("the stall (sanitation W4)", () => {
     // Not inside: a no-op.
     await w.stall.showOut(mara);
     expect(mara.getContainer()).toBe(w.restroom);
+  });
+
+  it("⭐ `go stall` with several: a taken stall shows you to a free one of its kind; all taken, its own door (W8)", async () => {
+    const zone = makeStuff(() => new CartesianZone());
+    const restroom = makeStuffAtPath(() => new Location(), "/world/test/stall/three");
+    zone.addLocation(restroom, 0, 0, 0);
+    const stalls: Stall[] = [];
+    for (let i = 0; i < 3; i++) {
+      const s = await makeStuffAtPathAsync(() => new Stall(), "/stuff/thing/fixture/stall");
+      s.setDoorWords(ROW.data.doorWords);
+      ContainmentApi.move(s, restroom);
+      stalls.push(s);
+    }
+    const [a, b, c] = stalls as [Stall, Stall, Stall];
+    const mara = body("Mara", restroom);
+    const dana = body("Dana", restroom);
+    const lee = body("Lee", restroom);
+    const kit = body("Kit", restroom);
+    // Free: its own door.
+    expect(a.entryFor(mara)).toBe(a.getEntryExit());
+    await LocomotionApi.traverseWithDefault(mara as never, a.entryFor(mara)!);
+    expect(mara.getContainer()).toBe(a);
+    // Taken: the next free one.
+    expect(a.entryFor(dana)).toBe(b.getEntryExit());
+    await LocomotionApi.traverseWithDefault(dana as never, a.entryFor(dana)!);
+    expect(dana.getContainer()).toBe(b);
+    await LocomotionApi.traverseWithDefault(lee as never, a.entryFor(lee)!);
+    expect(lee.getContainer()).toBe(c);
+    // The one you are in is your own way in.
+    expect(a.entryFor(mara)).toBe(a.getEntryExit());
+    // All taken: its own door, which words *occupied*.
+    expect(a.entryFor(kit)).toBe(a.getEntryExit());
+    const refused = await LocomotionApi.traverseWithDefault(kit as never, a.entryFor(kit)!);
+    expect(refused.ok).toBe(false);
+    expect(refused.refusal?.reason).toBe("/generic-objects/reasons/occupied-stall");
   });
 
   it("the restroom hears what the stall lets out, and nobody inside hears it twice", async () => {

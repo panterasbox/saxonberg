@@ -55,6 +55,8 @@ function installLoungeStore(): Doc[] {
       class: '/world/lounge/place/Bar',
       data: { shortDescription: "Dave's Bar" },
     },
+    // The restroom the host's stairs lead down to (sanitation D23).
+    { path: LoungeWarren.RESTROOM_PATH, class: '/platform/place/Hall', data: { shortDescription: 'restroom' } },
     // The two modes the bar's way is asked about: a foot pace and a cart's.
     { path: '/platform/idea/LocomotionMode/walk', class: '/platform/idea/LocomotionMode', data: { name: 'walk', medium: 'ground' } },
     { path: '/platform/idea/LocomotionMode/wheeled', class: '/platform/idea/LocomotionMode', data: { name: 'wheeled', medium: 'ground' } },
@@ -147,8 +149,14 @@ describe('LoungeWarren policy', () => {
     const backFromBar = (bar as unknown as Lounge).getExit('south');
     expect(backFromBar!.getDestination()).toBe(host);
 
+    // ⭐ The stairs: down to the restroom, up back to the host (sanitation D23).
+    const down = (host as unknown as Lounge).getExit('down');
+    const restroom = await StuffApi.singleton<Lounge>(LoungeWarren.RESTROOM_PATH);
+    expect(down!.getDestination()).toBe(restroom);
+    expect((restroom as unknown as Lounge).getExit('up')!.getDestination()).toBe(host);
+
     // Nothing else is wired off the host (no campus exit).
-    expect((host as unknown as Lounge).getExits().size).toBe(1);
+    expect((host as unknown as Lounge).getExits().size).toBe(2);
   });
 
   it('the bar\'s way takes wheels: a hitched hand truck crosses it both ways, and feet still do (eternal-city fix round)', async () => {

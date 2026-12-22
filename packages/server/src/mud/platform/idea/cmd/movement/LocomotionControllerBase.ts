@@ -120,7 +120,7 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
       bound.isExit()
         ? bound
         : bound instanceof ExitableVessel
-          ? bound.getEntryExit() ?? null
+          ? bound.entryFor(actor) ?? null
           : null;
     if (!exit) {
       this.emitRejection(

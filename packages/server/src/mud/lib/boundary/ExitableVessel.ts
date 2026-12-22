@@ -484,6 +484,20 @@ export default class ExitableVessel extends ExitableVesselBase {
     return this.entryCache ?? undefined;
   }
 
+  /**
+   * ⭐ The way in for `mover`, when they name this vessel (`go stall`): the
+   * VESSEL decides which door they are shown to (sanitation W8, D92), so
+   * the controller never chooses among vessels. A plain vessel answers its
+   * own entry; a one-person enclosure answers a free one of its kind
+   * standing beside it when it is taken (`Booth`).
+   *
+   * @hook Override to send a mover to another door; the default is this
+   * vessel's own entry exit ({@link getEntryExit}).
+   */
+  public entryFor(_mover: Stuff): Exit | undefined {
+    return this.getEntryExit();
+  }
+
   private getOrSynthesizeOutExit(): Exit | undefined {
     const env = this.getContainer();
     if (!env) return undefined;

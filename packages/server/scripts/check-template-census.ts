@@ -154,6 +154,9 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // mints per door and the kind of its way `out` — each resolved at the
     // first traverse, so a rowless one is a door that throws when tried.
     'room', 'wayOut',
+    // ⭐ The store a reclaimer gives its water back to (sanitation D24) —
+    // loaded at the flush, so a rowless one silently pours nowhere.
+    'returnsTo',
     // ⭐ `institution` (identity ledgers W3) — the standing party that
     // fields a character, and the ONLY attribution a role's harms carry.
     // A rowless one is a sentient Extra whose crimes name a body that

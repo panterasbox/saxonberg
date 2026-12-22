@@ -1030,10 +1030,22 @@ function clearSeededContents(
     }
   }
   if (slices.some(isContainerSlice) && MixinApi.isContainer(clone)) {
-    for (const item of [...clone.getContents()]) {
-      StuffApi.destruct(item);
-    }
+    for (const item of [...clone.getContents()]) destructSeeded(item);
   }
+}
+
+/**
+ * ⭐ A seeded item goes WITH what it was seeded holding (sanitation W8): a
+ * stall is born with a paper holder that is born with a roll, and a
+ * destructed holder sets its contents down where it stood — so clearing
+ * only the top level left a stray roll in every restored stall. What a
+ * fresh clone holds is its born-with set and nothing else.
+ */
+function destructSeeded(item: Stuff): void {
+  if (MixinApi.isContainer(item)) {
+    for (const inner of [...item.getContents()]) destructSeeded(inner);
+  }
+  StuffApi.destruct(item);
 }
 
 /**

@@ -16,6 +16,8 @@ import Residue from "../../../platform/idea/material/Residue";
 import Animal from "../../../platform/idea/species/Animal";
 import Receptacle from "../../../platform/thing/Receptacle";
 import Toilet from "../../../platform/thing/Toilet";
+import Vessel from "../../../platform/thing/Vessel";
+import Sheet from "../../../platform/thing/Sheet";
 import type { WasteLoad } from "../../supply/WasteSink";
 import Place from "../../stuff/Place";
 import { ContainmentApi } from "../../../api/containment";
@@ -249,6 +251,24 @@ describe("relieve (sanitation W2)", () => {
       expect(c.getBowelKg()).toBe(0);
       // ⭐ Going leaves something on your hands (no paper here: a good deal).
       expect(c.handCleanliness()).toBeLessThan(1);
+    });
+
+    it("⭐ the roll in a holder beside the toilet is paper to hand: a few sheets spent, hands less dirty (W8)", async () => {
+      const c = body();
+      const { toilet } = atToilet(c, "flushed");
+      const place = toilet.getContainer() as Stuff;
+      const holder = makeStuff(() => new Vessel());
+      ContainmentApi.move(holder as never, place as never);
+      const paperMaterial = makeStuffAtPath(() => new Residue(), `/stuff/idea/material/organic/test-paper-${(seq += 1)}`);
+      paperMaterial.setTags(["toilet-paper"]);
+      const roll = makeStuff(() => new Sheet());
+      roll.setMaterial(paperMaterial);
+      roll.setQuantity(200);
+      ContainmentApi.move(roll as never, holder as never);
+      c.setBowelKg(0.25);
+      const done = await go(c, null, "bowel");
+      expect(done).toMatchObject({ sink: "toilet", bowel: true, paper: true });
+      expect(roll.getQuantity()).toBeLessThan(200);
     });
 
     it("a toilet that won't flush: the bowl keeps it, and the body still went", async () => {

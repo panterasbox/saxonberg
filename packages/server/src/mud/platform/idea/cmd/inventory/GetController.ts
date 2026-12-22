@@ -664,7 +664,11 @@ export default class GetController extends CommandController<GetModel> {
         ? ((err.facts as { said?: string } | undefined)?.said ?? '')
         : '';
       if (said === '') throw err;
-      this.refuse(context, new Refusal('refused-by-container', { said }));
+      // ⭐ A veto that names a reason CODE (a kebab-case word — the
+      // lost-and-found box's `not-yours`, sanitation W8) is worded by its
+      // row; a sentence (the till's) is said as it stands.
+      const code = /^[a-z][a-z0-9-]*$/.test(said);
+      this.refuse(context, code ? new Refusal(said) : new Refusal('refused-by-container', { said }));
       return false;
     }
     const merged = operand.isDestroyed();

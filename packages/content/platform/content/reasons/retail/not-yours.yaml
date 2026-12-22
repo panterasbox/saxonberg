@@ -1,0 +1,5 @@
+# A held good leaves only with its owner (sanitation W8, F7): the
+# lost-and-found box, a locker, a check rack refuses a plain `get` by anyone
+# but the one it is held for.
+says: "That isn't yours."
+topic: sense.survey

@@ -116,10 +116,35 @@ export default class Booth extends BoothBase {
     return this.getContents().filter((s) => s.isAgent());
   }
 
+  /**
+   * ⭐ **Into a free one** (sanitation W8, D92; the sheet's `go stall`): a
+   * taken booth shows `mover` to a free booth of its own kind standing in
+   * the same place — the first, in the place's order — and only when every
+   * one is taken does it answer its own door, whose `canEnter` words
+   * *occupied*. A booth the mover is already in is its own way in.
+   */
+  public override entryFor(mover: Stuff): Exit | undefined {
+    if (!this.isTakenFor(mover)) return this.getEntryExit();
+    const place = this.getContainer();
+    const kind = this.getTemplatePath();
+    if (place !== null && MixinApi.isContainer(place) && kind !== null) {
+      for (const other of place.getContents() as Stuff[]) {
+        if (other === (this as unknown as Stuff) || !(other instanceof Booth)) continue;
+        if (other.getTemplatePath() !== kind || other.isTakenFor(mover)) continue;
+        return other.getEntryExit();
+      }
+    }
+    return this.getEntryExit();
+  }
+
+  /** Is somebody other than `mover` inside? */
+  public isTakenFor(mover: Stuff): boolean {
+    return this.occupants().some((s) => s !== mover);
+  }
+
   /** ⭐ One at a time: a second body is refused at the door, in the row's words. */
   public canEnter(mover: Stuff & Mobile & Containable, _via: Exit): EntryVeto {
-    const other = this.occupants().some((s) => s !== (mover as Stuff));
-    if (!other) return { ok: true };
+    if (!this.isTakenFor(mover)) return { ok: true };
     if (this.occupiedReason === null) {
       throw new TypeError(`Booth '${this.getTemplatePath() ?? '?'}' names no occupiedReason`);
     }

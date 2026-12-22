@@ -4,6 +4,6 @@
 class: /platform/thing/Provision
 data:
   shortDescription: handful of prunes
-  keywords: [prunes, prune, handful]
+  keywords: [prunes, prune, handful, "handful of prunes"]
   _materialPath: /stuff/idea/material/food/prune
   mass: 0.1

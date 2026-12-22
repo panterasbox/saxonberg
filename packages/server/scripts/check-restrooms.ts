@@ -54,9 +54,10 @@ import {
 
 /**
  * ⭐ Indoor places that answer nothing, today — a ceiling that may fall and
- * may never rise. The next content build drives it to zero.
+ * may never rise. The next content build drives it to zero. 147 → 144 at
+ * sanitation W8: the lounge's rooms answer (the restroom is downstairs).
  */
-export const UNANSWERED_CEILING = 147;
+export const UNANSWERED_CEILING = 144;
 
 /** The kernel's location roots (the `check-location-graph` list). */
 const LOCATION_ROOTS = [

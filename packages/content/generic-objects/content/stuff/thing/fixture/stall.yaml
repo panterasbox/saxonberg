@@ -5,8 +5,8 @@
 # body (`Stall` on the kernel `Booth`).
 #
 # The restroom outside reads who steps in and out, and the flush — never
-# what happens inside. Its toilet is its own `props:`, so every stall a room
-# places comes plumbed; its paper is the room's supplies (W8).
+# what happens inside. Its toilet and its paper holder (a roll in it) are its
+# own `props:`, so every stall a room places comes plumbed and stocked (W8).
 class: /generic-objects/thing/Stall
 data:
   shortDescription: stall
@@ -20,6 +20,7 @@ data:
   # stall shares the restroom's air and light (a TPA booth states one).
   props:
     - /stuff/thing/fixture/toilet
+    - /stuff/thing/fixture/paper-holder
   # What the restroom reads (the requirements' *what others see*), and what
   # the occupant reads stepping in and stepping out of a latched stall.
   doorWords:

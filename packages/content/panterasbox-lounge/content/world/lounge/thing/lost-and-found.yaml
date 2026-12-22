@@ -1,0 +1,13 @@
+# The lost-and-found box (sanitation D27; requirements § the commons) — a
+# battered box under the end of the bar where whatever was left on a lounge
+# floor goes, held for whoever it belongs to. Its owner takes a thing back
+# with the plain `get <thing> from box`; anyone else is told it isn't theirs
+# (`HeldGoods`' owner-only veto). A kept `Locker`: what is in it, and whose,
+# keeps across a restart.
+class: /platform/thing/Locker
+data:
+  shortDescription: lost-and-found box
+  keywords: [box, "lost-and-found box", "lost and found", lost-and-found]
+  longDescription: |
+    A battered wooden box under the end of the bar, LOST & FOUND stenciled on its side in paint that has been touched up more than once. Whatever turns up on the floors of the lounge ends up in here, waiting for whoever it belongs to.
+  mass: 8

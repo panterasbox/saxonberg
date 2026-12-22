@@ -239,10 +239,11 @@ data:
   # Sized from the bar's own books, below: ONE FULL RESTOCK'S CARRIAGE from
   # an empty rail plus a day's wages.
   #  - the carriage: Mara's `restocks` beat posts one bounty per short par
-  #    line — 46 lines at the duty's `reward: 3` = 138;
+  #    line — 48 lines at the duty's `reward: 3` = 144 (46 until the
+  #    restroom's paper and soap, sanitation W8);
   #  - the margin: a weekday's bartender wages, 26 rostered hours × 1 =
   #    26 (Dave and the head-bartender seat draw none).
-  # 138 + 26 = 164, rounded up → 170 (the standing build's zorkmid
+  # 144 + 26 = 170 (it was 138 + 26 = 164, rounded up; the standing build's zorkmid
   # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour).
   # ⚠ Each bounty also reimburses the goods at Market Street's posted
   # prices (owner, 2026-12-17) — about 1,150 escrowed for a full restock
@@ -344,3 +345,8 @@ data:
     - { category: flute, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/flute }
     - { category: mug, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/mug }
     - { category: copper-mug, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug }
+    # ⭐ The restroom's supplies (sanitation D25): paper counted by the sheet
+    # (three rolls), soap by the bar. Bought on Market Street like the glass,
+    # and the runner brings them back; `put` restocks a holder or a dish.
+    - { category: toilet-paper, unit: count, level: 600, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/toilet-paper }
+    - { category: soap, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /trade/chandlery/thing/soap-bar }

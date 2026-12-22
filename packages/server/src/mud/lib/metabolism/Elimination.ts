@@ -67,6 +67,7 @@ import { AccountabilityApi } from '../../api/accountability';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { StuffApi } from '../../api/stuff';
+import { PerceptionApi } from '../../api/perception';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
@@ -808,14 +809,15 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return false;
     }
 
-    /** A stack of toilet paper in hand or in the place, or `null`. */
+    /**
+     * A stack of toilet paper to hand, or `null` — what the body carries,
+     * and what stands where it is, one level into open things there: the
+     * roll in a holder beside the toilet (sanitation W8, D93). One reach,
+     * `PerceptionApi.reach`'s.
+     */
     private paperInReach(): Stuff | null {
       const self = this as unknown as EliminationHost;
-      const room = MixinApi.isContainable(self) ? self.getContainer() : null;
-      const pools: Stuff[] = [];
-      if (MixinApi.isContainer(self)) pools.push(...self.getContents());
-      if (room && MixinApi.isContainer(room)) pools.push(...room.getContents());
-      for (const thing of pools) {
+      for (const { stuff: thing } of PerceptionApi.reach(self, { pools: ['inventory', 'peers'] })) {
         if (thing === (self as unknown as Stuff) || thing.isDestroyed()) continue;
         if (!MixinApi.isStackable(thing) || !MixinApi.isTangible(thing)) continue;
         if (thing.getMaterial()?.hasTag(TOILET_PAPER_TAG) === true) return thing;

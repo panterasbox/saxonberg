@@ -27,6 +27,13 @@ const LockerBase = PersistableMixin(HeldGoodsMixin(FixtureMixin(Holder)));
 export default class Locker extends LockerBase {
   static fieldMeta: FieldMeta = {};
 
+  /**
+   * ⭐ Built in (sanitation W8): a locker holds goods for people, so nobody
+   * walks off with the whole of it — every locker row said so, and the class
+   * says it now (a rack, a storeroom, the lost-and-found box).
+   */
+  public override fixedInPlace = true;
+
   /** Seat into the declared `seatIn` once registered; a no-op when unset. */
   async onCreate(): Promise<void> {
     await super.onCreate();
