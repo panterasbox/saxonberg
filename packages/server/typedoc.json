@@ -71,6 +71,11 @@
   "json": "docs/api/model/kernel.json",
   "pretty": false,
   "plugin": ["./scripts/typedoc-site.mjs"],
+  "customCss": "./scripts/typedoc-site.css",
+  "navigation": {
+    "includeFolders": true,
+    "compactFolders": false
+  },
   "readme": "none",
   "hideGenerator": true,
 

@@ -201,6 +201,11 @@ pages:
   # died out of memory (2026-11-01); the runner has the room.
   variables:
     NODE_OPTIONS: --max-old-space-size=6144
+    # The site's own address and the wiki's, exactly as `build-reference`
+    # passes them: a mixin's page links its wiki page (cms W7) and the
+    # projection names the site (D11).
+    SAXONBERG_REFERENCE_URL: $CI_PAGES_URL
+    SAXONBERG_PUBLIC_URL: https://mud.panterasbox.com
   script:
     # TypeDoc reads the server's TS project references, so
     # @saxonberg/types must be built first — a fresh CI checkout has no
@@ -212,8 +217,13 @@ pages:
     # `pnpm docs` invokes pnpm's built-in `docs` command on newer pnpm
     # (10.34+), not our script.
     - pnpm run docs
+    # Every page the game links into the site exists (cms W7).
+    - pnpm --filter @saxonberg/server run docs:check
     - rm -rf public
     - mv packages/server/docs/api/html public
+    # The client's faces (the site's stylesheet names them), into every
+    # part of the site: the root and each pack group's `packs/NN/`.
+    - for d in public public/packs/*/; do mkdir -p "$d/assets/fonts" && cp packages/client/public/fonts/*.woff2 packages/client/public/fonts/OFL.txt "$d/assets/fonts/"; done
   artifacts:
     paths:
       - public
