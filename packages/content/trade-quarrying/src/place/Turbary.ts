@@ -61,8 +61,10 @@ const SUBSIDE_M_PER_GAME_DAY = 0.004;
 
 const SECONDS_PER_GAME_DAY = 86_400;
 
-const TurbaryBase = PersistableMixin(
-  ImprovableMixin(OpenWorkingMixin(Locale)),
+const TurbaryBase = OpenWorkingMixin(
+  PersistableMixin(
+    ImprovableMixin(Locale),
+  ),
 );
 
 export default class Turbary extends TurbaryBase {
