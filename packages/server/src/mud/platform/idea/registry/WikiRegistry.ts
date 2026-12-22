@@ -56,6 +56,8 @@ import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
 import { Mixins } from '../../../lib/mixin';
 import { HelpApi } from '../../../api/help';
+import { CommandApi } from '../../../api/command';
+import { Mml, type MmlNode } from '../../../api/mml';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import WikiNamespaceZone from '../zone/WikiNamespaceZone';
 import {
@@ -167,6 +169,24 @@ interface ComposersIndex {
   rowsOf: Map<string, string[]>;
   mixinsOf: Map<string, Set<string>>;
   fieldsOf: Map<string, string[]>;
+}
+
+/**
+ * ⭐ A page as the public site shows it (cms D17): rendered for nobody —
+ * the guest floor, every fragment above level 0 already deleted — with its
+ * links rewritten for a reader outside the game.
+ */
+export interface PublicWikiPage {
+  /** The page's title (a stub's: its concept). */
+  title: string;
+  /** Where the page answers (`/wiki/main/lambret`). */
+  path: string;
+  /** The body as MML, ready for `Mml.toHtml`. */
+  bodyMml: string;
+  /** The rendered text's first sentence — a link preview's description. */
+  lead: string;
+  /** What a guest is told in place of an edit control, as MML (the `wiki-guest` row). */
+  guestLine: string | null;
 }
 
 /** What a name lookup resolved to, and how. */
@@ -703,6 +723,35 @@ export default class WikiRegistry extends WikiRegistryBase {
       updatedAt: page.getUpdatedAt().getTime(),
       mayEdit,
       ...(opts.preview ? { preview: true } : {}),
+    };
+  }
+
+  /**
+   * ⭐ The page at `path` for the public site (cms D17), or null when no
+   * page answers there — a mixin's stub answers (it is a page). Rendered
+   * through the one gate for NOBODY: the reader is derived, and here there
+   * is none, so the ceiling is 0 and every fragment above it is deleted
+   * before anything leaves (D23). ⚠ Refuses to run with somebody acting: a
+   * caller that planted a reader would publish what that reader may see.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async publicPageAt(path: string): Promise<PublicWikiPage | null> {
+    if (ExecutionContextApi.getActingAuthor() !== null) {
+      throw new Error('the public wiki page renders for nobody: a reader is acting');
+    }
+    const hit = await this.resolve(path, { mixins: true });
+    if (!hit) return null;
+    const { page } = hit;
+    const body = page.getBody() + page.subjectTail(this.referenceUrlFor(page));
+    const rendered = await this.renderInContext(page, { body });
+    const nodes = withoutTitleHeading(publicLinks(Mml.parseTree(rendered)), page.getTitle());
+    const guest = await CommandApi.wordReason('wiki-guest', {});
+    return {
+      title: page.getTitle(),
+      path: page.getPath(),
+      bodyMml: Mml.serialize(nodes),
+      lead: firstSentence(plainText(nodes)),
+      guestLine: guest ? guest.line.toString() : null,
     };
   }
 
@@ -1551,4 +1600,64 @@ function mixinKey(name: string): string {
 /** The shortest reference `wiki <ref>` opens a page by: its slug in `main`, else its handle. */
 function shortRefOf(page: WikiPage): string {
   return page.getNamespace() === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
+}
+
+/**
+ * A rendered body's links as the public site reads them (cms D17): a page
+ * link (`mudcmd:wiki <ref>`) becomes the page's address on the site, and a
+ * reference link (`mudcmd:help <id>`) the reference site's page for it when
+ * the reference has one. Every other link is left as it is, and
+ * `Mml.toHtml` turns it into its words.
+ */
+function publicLinks(nodes: readonly MmlNode[]): MmlNode[] {
+  return nodes.map((node) => {
+    if (node.kind === 'text') return node;
+    const children = publicLinks(node.children);
+    if (node.tag !== 'link') return { ...node, children };
+    const href = publicHref(node.attrs.href ?? '');
+    return { ...node, attrs: href === null ? {} : { href }, children };
+  });
+}
+
+/** One link's public address — see {@link publicLinks}. Null drops the link to its words. */
+function publicHref(href: string): string | null {
+  const wiki = /^mudcmd:wiki (\S+)$/.exec(href);
+  if (wiki) {
+    const [ref, anchor] = wiki[1]!.split('#', 2) as [string, string | undefined];
+    const { namespace, name } = WikiPage.parseRef(ref, DEFAULT_NAMESPACE);
+    if (!namespace || !name) return null;
+    return `${WikiPage.zonePathFor(namespace)}/${name}${anchor ? `#${anchor}` : ''}`;
+  }
+  const help = /^mudcmd:help (\S+)$/.exec(href);
+  if (help) return HelpApi.referenceUrl(help[1]!);
+  return href.startsWith('mudcmd:') ? null : href;
+}
+
+/**
+ * The body without an opening `h1` that only repeats the title — the
+ * public frame states the title once, as its own heading.
+ */
+function withoutTitleHeading(nodes: MmlNode[], title: string): MmlNode[] {
+  const first = nodes.findIndex((n) => n.kind !== 'text' || n.text.trim() !== '');
+  const head = nodes[first];
+  if (head?.kind !== 'tag' || head.tag !== 'h1') return nodes;
+  if (plainText(head.children).trim() !== title.trim()) return nodes;
+  const rest = nodes.slice(first + 1);
+  const lead = rest[0];
+  if (lead?.kind === 'text') rest[0] = { kind: 'text', text: lead.text.trimStart() };
+  return rest;
+}
+
+/** The words of a node list, headings left out (a lead is prose, not a title). */
+function plainText(nodes: readonly MmlNode[]): string {
+  return nodes
+    .map((n) => (n.kind === 'text' ? n.text : /^h[1-3]$/.test(n.tag) ? ' ' : plainText(n.children)))
+    .join('');
+}
+
+/** The first sentence of `text`, whitespace collapsed. */
+function firstSentence(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  const end = /[.!?](?=\s|$)/.exec(flat);
+  return end ? flat.slice(0, end.index + 1) : flat;
 }

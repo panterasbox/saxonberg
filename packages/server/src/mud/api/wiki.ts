@@ -2,7 +2,7 @@
  * WikiApi — the wiki's one door for code outside the `wiki` verb.
  *
  * ⭐ Its readers: a tooltip's glossary term (tooltips D4), the composers
- * panel (cms W5), the
+ * panel (cms W5), the public page (cms D17), the
  * creature card's chip, which asks which page is about a node of the
  * living tree (species D18, G14), and the CMS's document tree, which lists
  * and reads pages by path, read-only (paths D14, G8). Everything else about the wiki — reading,
@@ -26,7 +26,9 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { StuffApi } from './stuff';
 import { TemplatePaths } from '../lib/paths';
 import type WikiRegistry from '../platform/idea/registry/WikiRegistry';
-import type { Composers } from '../platform/idea/registry/WikiRegistry';
+import type { Composers, PublicWikiPage } from '../platform/idea/registry/WikiRegistry';
+
+export type { PublicWikiPage };
 
 export class WikiApi {
   /**
@@ -75,6 +77,19 @@ export class WikiApi {
   static pageAbout(path: string): string | null {
     const registry = StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry ? registry.templatePageRef(path) : null;
+  }
+
+  /**
+   * ⭐ The page at `path` (`/wiki/main/lambret`) as the public site shows
+   * it (cms D17) — rendered for nobody, at the guest floor, every fragment
+   * above level 0 deleted before it leaves — or null when no page answers
+   * there. Asked by the public route alone, from its own root, with nobody
+   * acting.
+   */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
+  static async publicPage(path: string): Promise<PublicWikiPage | null> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.publicPageAt(path);
   }
 
   /**
