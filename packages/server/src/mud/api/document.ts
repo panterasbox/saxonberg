@@ -55,6 +55,12 @@ import { MixinApi } from './mixin';
 /** The installer — the one caller of the meaning check outside the store. */
 const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic');
 
+/**
+ * The path match's one caller: the CMS search (cms D2, W2b). The gate is
+ * on the static — every logic method's caller is its own Api face.
+ */
+const CMS_SEARCH_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/CmsLogic#CmsLogic');
+
 /** Where the kind catalogue stands. */
 const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
@@ -313,6 +319,18 @@ export class DocumentApi {
    */
   static list(prefix: string): Promise<StoredDocument[]> {
     return logic().list(prefix);
+  }
+
+  /**
+   * Every document at or under `prefix` whose path holds `needle`, case
+   * ignored — the CMS search's documents arm (cms D2, W2b). The match runs
+   * in the store; the read gate is `list`'s, applied to the matches only:
+   * a prefix whoever is acting may not read refuses, and only what they
+   * may read is answered.
+   */
+  @CallSecurity(CMS_SEARCH_CALLERS)
+  static listMatching(prefix: string, needle: string): Promise<StoredDocument[]> {
+    return logic().listMatching(prefix, needle);
   }
 
   /**

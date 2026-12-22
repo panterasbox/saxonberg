@@ -232,6 +232,27 @@ async function listGated(prefix: string): Promise<StoredDocument[]> {
 }
 
 /**
+ * ⭐ The gated path MATCH (cms W2b): every document at or under `prefix`
+ * whose path holds `needle`, case ignored — the CMS search's documents
+ * arm. The match is the store's (one query over the path index's range,
+ * never a load of the tree), and the read rule is the store's own,
+ * applied to the matches only: a prefix the reader may not read refuses,
+ * a secret kind is never listed, and each match passes `mayRead` (or is
+ * served whoever reads) exactly as `list` asks it.
+ */
+async function listMatchingGated(prefix: string, needle: string): Promise<StoredDocument[]> {
+  const bare = barePath(prefix);
+  agentReadGate(bare);
+  if (!(await AccessApi.mayRead(bare))) throw readDenied(bare);
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const matched = await StoredDocument.find<StoredDocument>({
+    $or: [{ path: bare }, { path: subtreeRange(prefix) }],
+    path: { $regex: escaped, $options: 'i' },
+  });
+  return onlyReadable(matched.filter((d) => kindNamed(d.getKind())?.isSecret() !== true));
+}
+
+/**
  * ⭐ The immediate child FOLDERS under `prefix` holding a non-secret document
  * (D3, N5) — folder names are never private, so `ls /home` names every
  * member's folder while each folder's contents follow its readers. Refused
@@ -2022,6 +2043,12 @@ export class DocumentLogic extends ApiLogic {
   @CallSecurity(DocumentApiCallers)
   public async list(prefix: string): Promise<StoredDocument[]> {
     return listGated(prefix);
+  }
+
+  /** See {@link DocumentApi.listMatching}. */
+  @CallSecurity(DocumentApiCallers)
+  public async listMatching(prefix: string, needle: string): Promise<StoredDocument[]> {
+    return listMatchingGated(prefix, needle);
   }
 
   /** See {@link DocumentApi.foldersUnder}. */

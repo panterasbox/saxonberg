@@ -51,11 +51,11 @@ const TABLE = [
   ['lib/x/Foo.ts', '../../../services/Server', join(SRC, 'services', 'Server.ts'), false],
   ['lib/x/Foo.ts', '../stuff/Thing', join(MUD, 'lib', 'stuff', 'Thing.ts'), true],
   ['lib/x/Foo.ts', '@saxonberg/types', TYPES, true],
-  ['world/hearthworks/idea/cmd/PeekController.ts', 'mongodb', MONGO, false],
-  ['world/hearthworks/idea/cmd/PeekController.ts', '../../../../lib/stuff/Thing', join(MUD, 'lib', 'stuff', 'Thing.ts'), true],
+  ['world/testbed/idea/cmd/PeekController.ts', 'mongodb', MONGO, false],
+  ['world/testbed/idea/cmd/PeekController.ts', '../../../../lib/stuff/Thing', join(MUD, 'lib', 'stuff', 'Thing.ts'), true],
   // P23: only the TOP api/ is the Api tier.
-  ['world/x/api/Foo.ts', 'node:fs', 'node:fs', false],
-  ['world/x/api/Foo.ts', 'fs', 'node:fs', false],
+  ['world/testbed/api/Foo.ts', 'node:fs', 'node:fs', false],
+  ['world/testbed/api/Foo.ts', 'fs', 'node:fs', false],
   ['api/foo.ts', 'node:fs', 'node:fs', true],
   ['platform/idea/api/FooLogic.ts', 'crypto', 'node:crypto', true],
   ['platform/idea/api/FooLogic.ts', '../../../../backend/PersistenceManager', join(SRC, 'backend', 'PersistenceManager.ts'), true],
@@ -102,12 +102,12 @@ describe('the import boundary — one table, two readers (cms D24)', () => {
 
 describe('the guard\'s line (ruling 16)', () => {
   it('names the importer by its mud-rooted path and the import as written', () => {
-    const at = pathToFileURL(join(MUD, 'world', 'hearthworks', 'idea', 'cmd', 'PeekController.ts')).href;
+    const at = pathToFileURL(join(MUD, 'world', 'testbed', 'idea', 'cmd', 'PeekController.ts')).href;
     expect(importRefusal(at, 'mongodb', pathToFileURL(MONGO).href)).toBe(
-      '/world/hearthworks/idea/cmd/PeekController.ts may not import mongodb: the game\'s own code reads the database, and reading around it breaks Access Act 6.1.',
+      '/world/testbed/idea/cmd/PeekController.ts may not import mongodb: the game\'s own code reads the database, and reading around it breaks Access Act 6.1.',
     );
     expect(importRefusal(at, '../../../../../backend/PersistenceManager', pathToFileURL(join(SRC, 'backend', 'PersistenceManager.ts')).href)).toBe(
-      refusalLine('/world/hearthworks/idea/cmd/PeekController.ts', '../../../../../backend/PersistenceManager'),
+      refusalLine('/world/testbed/idea/cmd/PeekController.ts', '../../../../../backend/PersistenceManager'),
     );
   });
 

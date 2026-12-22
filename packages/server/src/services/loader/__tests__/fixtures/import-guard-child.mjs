@@ -15,12 +15,12 @@ register(new URL('../../loader-hook.js', import.meta.url).href, import.meta.url)
 
 const dir = process.argv[2];
 const files = {
-  mongo: 'srv/src/mud/world/guard/mongo.ts',
-  fs: 'srv/src/mud/world/guard/fs.ts',
-  backend: 'srv/src/mud/world/guard/backend.ts',
-  clean: 'srv/src/mud/world/guard/clean.ts',
-  dyn: 'srv/src/mud/world/guard/dyn.ts',
-  nestedApi: 'srv/src/mud/world/x/api/Foo.ts',
+  mongo: 'srv/src/mud/world/testbed/mongo.ts',
+  fs: 'srv/src/mud/world/testbed/fs.ts',
+  backend: 'srv/src/mud/world/testbed/backend.ts',
+  clean: 'srv/src/mud/world/testbed/clean.ts',
+  dyn: 'srv/src/mud/world/testbed/dyn.ts',
+  nestedApi: 'srv/src/mud/world/testbed/api/Foo.ts',
   apiTier: 'srv/src/mud/api/fsok.ts',
   packBad: 'packages/content/fx/src/idea/bad.ts',
   packGood: 'packages/content/fx/src/idea/good.ts',

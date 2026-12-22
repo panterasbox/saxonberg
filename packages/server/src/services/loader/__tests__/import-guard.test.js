@@ -13,7 +13,7 @@
  *     line, naming its own path and the import as written; a dynamic
  *     `import('mongodb')` the same;
  *   - a clean file loads;
- *   - `world/x/api/Foo.ts` is guarded (P23); an Api-tier file importing
+ *   - `world/testbed/api/Foo.ts` is guarded (P23); an Api-tier file importing
  *     `node:fs` loads;
  *   - a pack file importing `node:child_process` does not load, and one
  *     importing `@saxonberg/server/mud/…` and `@saxonberg/types` does.
@@ -40,12 +40,12 @@ const WORK = join(here, 'fixtures', `import-guard-${process.pid}`);
  */
 const TREE = {
   'srv/src/mud/api/module.ts': `export const ModuleApi = { stamp: (): void => undefined };\n`,
-  'srv/src/mud/world/guard/mongo.ts': `import { MongoClient } from 'mongodb';\nexport const x = typeof MongoClient;\n`,
-  'srv/src/mud/world/guard/fs.ts': `import { readFileSync } from 'node:fs';\nexport const x = typeof readFileSync;\n`,
-  'srv/src/mud/world/guard/backend.ts': `import { y } from '../../../backend/Thing';\nexport const x = y;\n`,
-  'srv/src/mud/world/guard/clean.ts': `import { z } from '../../lib/z';\nexport const x = z;\n`,
-  'srv/src/mud/world/guard/dyn.ts': `export const load = async (): Promise<unknown> => import('mongodb');\n`,
-  'srv/src/mud/world/x/api/Foo.ts': `import { readFileSync } from 'node:fs';\nexport const x = typeof readFileSync;\n`,
+  'srv/src/mud/world/testbed/mongo.ts': `import { MongoClient } from 'mongodb';\nexport const x = typeof MongoClient;\n`,
+  'srv/src/mud/world/testbed/fs.ts': `import { readFileSync } from 'node:fs';\nexport const x = typeof readFileSync;\n`,
+  'srv/src/mud/world/testbed/backend.ts': `import { y } from '../../../backend/Thing';\nexport const x = y;\n`,
+  'srv/src/mud/world/testbed/clean.ts': `import { z } from '../../lib/z';\nexport const x = z;\n`,
+  'srv/src/mud/world/testbed/dyn.ts': `export const load = async (): Promise<unknown> => import('mongodb');\n`,
+  'srv/src/mud/world/testbed/api/Foo.ts': `import { readFileSync } from 'node:fs';\nexport const x = typeof readFileSync;\n`,
   'srv/src/mud/api/fsok.ts': `import { readFileSync } from 'node:fs';\nexport const x = typeof readFileSync;\n`,
   'srv/src/mud/lib/z.ts': `export const z = 1;\n`,
   'srv/src/backend/Thing.ts': `export const y = 2;\n`,
@@ -90,21 +90,21 @@ afterAll(() => {
 
 describe('the import guard — under the real loader hook', () => {
   it('refuses mongodb, a Node built-in and the server\'s internals, naming the file and the import as written', () => {
-    expect(readings.mongo).toBe(line('/world/guard/mongo.ts', 'mongodb'));
-    expect(readings.fs).toBe(line('/world/guard/fs.ts', 'node:fs'));
-    expect(readings.backend).toBe(line('/world/guard/backend.ts', '../../../backend/Thing'));
+    expect(readings.mongo).toBe(line('/world/testbed/mongo.ts', 'mongodb'));
+    expect(readings.fs).toBe(line('/world/testbed/fs.ts', 'node:fs'));
+    expect(readings.backend).toBe(line('/world/testbed/backend.ts', '../../../backend/Thing'));
   });
 
   it('refuses a dynamic import() the same way', () => {
-    expect(readings.dyn).toBe(line('/world/guard/dyn.ts', 'mongodb'));
+    expect(readings.dyn).toBe(line('/world/testbed/dyn.ts', 'mongodb'));
   });
 
   it('loads a clean file', () => {
     expect(readings.clean).toBe('ok');
   });
 
-  it('guards world/x/api/Foo.ts (only the top api/ is the Api tier) and loads an Api-tier file importing node:fs', () => {
-    expect(readings.nestedApi).toBe(line('/world/x/api/Foo.ts', 'node:fs'));
+  it('guards world/testbed/api/Foo.ts (only the top api/ is the Api tier) and loads an Api-tier file importing node:fs', () => {
+    expect(readings.nestedApi).toBe(line('/world/testbed/api/Foo.ts', 'node:fs'));
     expect(readings.apiTier).toBe('ok');
   });
 

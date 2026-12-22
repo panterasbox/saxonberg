@@ -26,6 +26,7 @@ import { Refusal } from '../../../../lib/errors';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
 import LsController from '../../cmd/shell/LsController';
 import { CmsApi } from '../../../../api/cms';
+import { WikiApi } from '../../../../api/wiki';
 
 type Doc = Record<string, unknown> & { _id?: string };
 let docs: Doc[];
@@ -233,5 +234,19 @@ describe('the CMS document backend agrees with the shell', () => {
     ]);
     expect(home.entries.map((e) => e.path)).toEqual(await as(ben, () => DocumentApi.foldersUnder('/home')));
     expect((await viaCms(ben, () => CmsApi.read('document', '/studio/guide/new-here'))).body).toBe('look');
+  });
+
+  it('search matches in the store, case ignored, and answers only what the reader may read (W2b)', async () => {
+    vi.spyOn(WikiApi, 'listingAt').mockResolvedValue(null);
+    const listed = vi.spyOn(DocumentApi, 'list');
+    expect((await viaCms(ben, () => CmsApi.search('ARRIVAL'))).document).toEqual(['/home/ben/papers/arrival-note']);
+    expect((await viaCms(ana, () => CmsApi.search('arrival'))).document).toEqual(['/home/ana/papers/arrival-note']);
+    expect((await viaCms(ben, () => CmsApi.search('new-here'))).document).toEqual(['/studio/guide/new-here']);
+    // The search never lists the whole store to filter it.
+    expect(listed).not.toHaveBeenCalled();
+  });
+
+  it('the path match admits the CMS search alone', () => {
+    expect(() => as(ben, () => DocumentApi.listMatching('/', 'arrival'))).toThrow(/CmsLogic#CmsLogic\) denied/);
   });
 });

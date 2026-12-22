@@ -209,12 +209,14 @@ articles:
       - id: "6.3"
         text: >-
           A wizard whom a court finds to have written code to get around a pen
-          they do not hold is unmade, may never be made a wizard again, and the
-          code is struck. The court may also sentence them as the Moderation Act
-          allows. No unmade wizard may be a wizard or an archwizard again, by
+          they do not hold, or to read what the law closes to them, is unmade,
+          may never be made a wizard again, and the code is struck. The court
+          may also sentence them as the Moderation Act allows. No unmade wizard may be a wizard or an archwizard again, by
           any seat they hold.
         enforcement: witness
         judges: { criterion: the court's finding under 6.1, appeal: the court's own process }
         cites: [constitution/V.1, moderation/1.3]
         state: "uncodified — the court hears moderation cases only; a wizard's case, and striking code, are later builds"
-        deliberation: ['wizard-duty-slate — disbarment, "permanent and reputational in a small community"; owner, 2026-12-06 — "the response needs to be severe"']
+        deliberation:
+          - 'wizard-duty-slate — disbarment, "permanent and reputational in a small community"; owner, 2026-12-06 — "the response needs to be severe"'
+          - 'owner, 2026-12-21 — amended to match 6.1 ("…or to read what the law closes to them")'

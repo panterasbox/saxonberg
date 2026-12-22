@@ -588,7 +588,7 @@ export class CmsLogic extends ApiLogic {
     const [content, source, document] = await Promise.all([
       this.searchContent(actor, needle, matches),
       sourcePaths().then((paths) => paths.filter(matches)),
-      this.searchDocuments(matches),
+      this.searchDocuments(needle, matches),
     ]);
     return { query, content: content.sort(), source: source.sort(), document: document.sort() };
   }
@@ -624,35 +624,56 @@ export class CmsLogic extends ApiLogic {
       }
       return known;
     };
+    // ⭐ The title answer, asked once per covering parcel AND folder (cms
+    // W2b): `canAtPath` resolves the covering parcel's holder (groups,
+    // positions, offices — the expensive half) and then the venue-records
+    // carve-out, which reads the path up to its folder. Two rows with the
+    // same covering parcel and the same folder therefore get one answer;
+    // the self-home root, the one row-exact rung, is the `home` check
+    // above it and never reaches here.
+    const titles = new Map<string, Promise<boolean>>();
+    const titleAt = (path: string, parent: string): Promise<boolean> => {
+      const key = `${ParcelApi.coveringParcelOfSync(path)?.getExtent() ?? ''}\u0000${parent}`;
+      let known = titles.get(key);
+      if (known === undefined) {
+        known = AccessApi.canAtPath(actor, 'read', path);
+        titles.set(key, known);
+      }
+      return known;
+    };
     const home = ParcelApi.homePathFor(actor.getIdentityPath());
-    const out: string[] = [];
-    for (const tpl of await Template.findByPathInfix(needle, { ignoreCase: true })) {
-      if (!matches(tpl.path)) continue;
-      // The same rule as `canRead`, cheapest first: the open floor, their
-      // home, a mark, then their title.
+    // The same rule as `canRead`, cheapest first: the open floor, their
+    // home, a mark, then their title. ⭐ Every row is asked side by side
+    // (W2b): the answers are memoized as promises, so rows that share a
+    // folder, a class or a parcel wait on ONE read, and the reads of
+    // different folders overlap instead of queueing.
+    const readable = async (tpl: { path: string; class: string }): Promise<boolean> => {
       const parent = tpl.path.slice(0, Math.max(tpl.path.lastIndexOf('/'), 1));
-      const readable =
+      return (
         (await ((await ZoneApi.isFolderClass(tpl.class)) ? zoneIsOpen(tpl.path) : openUnder(parent))) ||
         (home !== null && (tpl.path === home || tpl.path.startsWith(`${home}/`))) ||
         (await markClass(tpl.path, tpl.class)) ||
-        (await AccessApi.canAtPath(actor, 'read', tpl.path));
-      if (readable) out.push(tpl.path);
-    }
-    return out;
+        (await titleAt(tpl.path, parent))
+      );
+    };
+    const rows = (await Template.findByPathInfix(needle, { ignoreCase: true })).filter((tpl) => matches(tpl.path));
+    const verdicts = await Promise.all(rows.map(readable));
+    return rows.filter((_, i) => verdicts[i]).map((tpl) => tpl.path);
   }
 
   /**
-   * The documents arm (cms D2): the store's listing (already the reader's —
-   * `list` omits what they may not read) and the wiki's own. Through a token
-   * held inside an extent, the store is listed from that extent — the one
+   * The documents arm (cms D2): the store's path match (W2b — the store
+   * matches, and its read rule runs on the matches only, so only what the
+   * reader may read comes back) and the wiki's own listing. Through a token
+   * held inside an extent, the store is matched from that extent — the one
    * folder the token may list at all.
    */
-  private async searchDocuments(matches: (path: string) => boolean): Promise<string[]> {
+  private async searchDocuments(needle: string, matches: (path: string) => boolean): Promise<string[]> {
     const agent = ExecutionContextApi.getActingAgent();
     const docRoot = agent?.bounded() === true && agent.extent !== null ? agent.extent : '/';
     let docs: string[] = [];
     try {
-      docs = (await DocumentApi.list(docRoot)).map((d) => d.getPath());
+      docs = (await DocumentApi.listMatching(docRoot, needle)).map((d) => d.getPath());
     } catch (err) {
       // A root the reader may not read lists nothing for them (D23).
       if (!(err instanceof Refusal)) throw err;

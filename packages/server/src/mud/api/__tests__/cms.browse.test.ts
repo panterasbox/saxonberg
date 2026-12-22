@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { CmsApi } from '../cms';
 import { CardApi } from '../card';
 import { AccessApi } from '../access';
+import { ParcelApi } from '../parcel';
+import type { ParcelRecord } from '../../lib/parcel/ParcelRecord';
 import { WikiApi } from '../wiki';
 import { ExecutionContextApi } from '../execution-context';
 import { SourceTreeApi } from '../source-tree';
@@ -185,6 +187,26 @@ describe('search — every readable path holding the query (D2)', () => {
     expect(found.source).toEqual([]); // __tests__ is hidden, as the tree hides it
     expect((await CmsApi.search('Hob.ts')).source).toContain('/lib/fire/Hob.ts');
     expect(await CmsApi.search('   ')).toEqual({ query: '   ', content: [], source: [], document: [] });
+  });
+
+  it('asks the title once per covering parcel and folder, and a nested parcel answers for itself (W2b)', async () => {
+    const mine = '/cmsb/far/away/mine';
+    const nested = `${mine}/lambret-c`;
+    installStore([
+      { path: `${mine}/lambret-a`, class: LEAF_CLASS, data: {} },
+      { path: `${mine}/lambret-b`, class: LEAF_CLASS, data: {} },
+      { path: nested, class: LEAF_CLASS, data: {} },
+    ]);
+    const title = vi
+      .spyOn(AccessApi, 'canAtPath')
+      .mockImplementation(async (_who, _action, p) => p.startsWith(`${mine}/`) && p !== nested);
+    vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockImplementation((p) => {
+      const extent = p === nested ? nested : p.startsWith(`${mine}/`) ? mine : null;
+      return extent === null ? null : ({ getExtent: () => extent } as unknown as ParcelRecord);
+    });
+    const found = await CmsApi.search('lambret-');
+    expect(found.content).toEqual([`${mine}/lambret-a`, `${mine}/lambret-b`]);
+    expect(title).toHaveBeenCalledTimes(2);
   });
 
   it('keeps only what an access token\'s extent reaches', async () => {
