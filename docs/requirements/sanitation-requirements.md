@@ -450,16 +450,16 @@ Lost and found:
 That isn't yours.
 ```
 
-A trope's telling, in the chronicle — third person over the cast's names, as every shipped trope is told (said aloud
-only when it runs against the grain):
+A trope's telling, in the chronicle — third person over the cast's names, as every shipped trope is told, with the
+place and the organism named from the incident, never hard-coded (said aloud only when it runs against the grain):
 
 ```
-{{ leaver }} left the restroom worse than they found it, and {{ next }} went in after them.   (Leaving It for the Next Person)
-{{ cleaner }} cleaned up a mess in the restroom that wasn't theirs.                           (Cleaning Up After Someone Else)
-{{ keeper }} kept the restroom clean through their shift.                                    (Just Doing the Job)
-{{ keeper }} let the restroom go on their shift.                                             (Letting It Go)
-{{ person }} left the restroom without washing their hands, and {{ witness }} saw.           (Didn't Wash Your Hands)
-The salmonella that laid {{ sick }} low came from {{ carrier }}'s hands.                      (Typhoid Mary)
+{{ leaver }} left {{ place }} worse than they found it, and {{ next }} went in after them.   (Leaving It for the Next Person)
+{{ cleaner }} cleaned up a mess in {{ place }} that wasn't theirs.                           (Cleaning Up After Someone Else)
+{{ keeper }} kept {{ place }} clean through their shift.                                    (Just Doing the Job)
+{{ keeper }} let {{ place }} go on their shift.                                             (Letting It Go)
+{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw.           (Didn't Wash Your Hands)
+The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands.                      (Typhoid Mary)
 {{ helper }} helped {{ helped }} clean up after an accident.                                 (Covering for Someone)
 {{ fouler }} fouled {{ owner }}'s home.                                                       (Fouling Someone's Doorstep)
 ```
@@ -631,6 +631,11 @@ The `BODY` shelf row gains *restroom* when the need is at least *could use a res
 27. **No new collection for upkeep.** Dirt remembers who left it; a shift keeps a transient tally; a pathogen its
     source; every trope closes in one step from that state. A row per toilet use, flush and wash would have been the
     overhead for incidents that almost never become a trope. *Lens 6 (cost), the owner.*
+28. **The commons tropes are general, and fire only where a norm is declared.** Dirt anyone leaves on any shared
+    surface remembers who left it, but a trope fires only against a place's declared norm for that surface; in this build
+    the default norm covers restrooms only, so crumbs on a dining-room floor play nothing until an author gives that
+    floor a norm. The tellings name the place and the organism from the incident. *Lens 2 (general, the owner's ruling),
+    3a.*
 
 ## Lens pass
 
