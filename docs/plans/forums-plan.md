@@ -455,6 +455,12 @@ on every row; nothing queries rows for it today.
   #6b29."*; `--remove` *"You take back your ;thank on #6b29."* ⭐ W4's drafts stand: *"Reactions are not available on an
   argument board."* · 📌 the pin mark in the plain-text list · 💬 a free-form reaction's chip · *"Its flairs: none."*
   Short ids and the react lines → W5 (sent to the running agent).
+- **After W5 (owner, 2026-12-22)** — ⭐ a short id comes from the **random end** of the entry's id (about 4–6
+  characters), stored on the entry with an index on `forum_entries` (*"Short from the random end"*) — replaces W5's
+  timestamp-prefix lookup. ⭐ A seat's post removal reads *"removed a post in tavern-talk"* in the public log. ⭐ W5's
+  drafts stand: *"There is no line 12 on your screen."* · *"Group messages have no pins."* (replacing the reused pen
+  refusal) · *"You react :<text> to #6b29."* · *"Which 6b29? #6b29a1 (tavern-talk), #6b29c4 (general). Write #6b29a1 or
+  #6b29c4."* All → W7 step 0.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
