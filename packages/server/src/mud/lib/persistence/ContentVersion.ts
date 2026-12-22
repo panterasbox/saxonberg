@@ -56,6 +56,8 @@ export class ContentVersion {
    * that version — `stale-version`, carrying the version now stored — or
    * null when it is, or when the writer named none (a blind writer waits
    * its turn and lands: cms D7).
+   *
+   * @nothing the writer read this version, or named none: the write lands.
    */
   public staleFor(expected: string | undefined): Refusal | null {
     if (expected === undefined || expected === this.id) return null;

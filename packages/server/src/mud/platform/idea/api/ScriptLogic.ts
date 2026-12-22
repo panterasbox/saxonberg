@@ -2,6 +2,7 @@
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { Script as VmScript, createContext } from "node:vm";
+import { refusalLine } from "../../../../services/loader/import-rule";
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -194,6 +195,99 @@ function sessionDefsFor(actor: Stuff): Map<string, ScriptDef> {
     SESSION_DEFS.set(actor.stuffId, map);
   }
   return map;
+}
+
+/**
+ * ⭐ Every `import(…)` in eval'd code, rewritten to a call that rejects
+ * with the import guard's line, `eval` in the file's place (cms D24,
+ * ruling 17): *"eval may not import mongodb: …"*, the import named as the
+ * code passed it.
+ *
+ * Why a rewrite and not `vm`'s `importModuleDynamically`: a callback there
+ * is only invoked under `--experimental-vm-modules`, which the server does
+ * not run with; the main context's loader instead would let the import
+ * through wherever the loader guard is not registered. This fails closed
+ * either way — an `import(` the scan misses (one inside a regex literal)
+ * still meets Node's own refusal, because the script is given no import
+ * callback at all.
+ *
+ * The scan skips comments, strings and template text (a `${…}` inside a
+ * template is code, and is scanned); `x.import(`, `import.meta` and a
+ * method named `import` are not imports.
+ */
+function refuseImports(code: string): string {
+  const MARK = "\u0000";
+  const [head, tail] = refusalLine("eval", MARK).split(MARK);
+  const refuse =
+    `(function (s) { return Promise.reject(new Error(${JSON.stringify(head)} + String(s) + ${JSON.stringify(tail)})); })`;
+  let out = "";
+  let i = 0;
+  /** Open `${` depths of the template literals the scan is inside. */
+  const templates: number[] = [];
+  let depth = 0;
+  const n = code.length;
+  while (i < n) {
+    const c = code[i]!;
+    const next = code[i + 1];
+    if (c === "/" && next === "/") {
+      const end = code.indexOf("\n", i);
+      const stop = end === -1 ? n : end;
+      out += code.slice(i, stop);
+      i = stop;
+    } else if (c === "/" && next === "*") {
+      const end = code.indexOf("*/", i + 2);
+      const stop = end === -1 ? n : end + 2;
+      out += code.slice(i, stop);
+      i = stop;
+    } else if (c === "'" || c === '"') {
+      let j = i + 1;
+      while (j < n && code[j] !== c) j += code[j] === "\\" ? 2 : 1;
+      out += code.slice(i, j + 1);
+      i = j + 1;
+    } else if (c === "`" || (c === "}" && templates.length > 0 && templates[templates.length - 1] === depth)) {
+      // Template text, up to its end or the next `${`.
+      if (c === "}") templates.pop();
+      let j = i + 1;
+      while (j < n && code[j] !== "`" && !(code[j] === "$" && code[j + 1] === "{")) j += code[j] === "\\" ? 2 : 1;
+      if (j < n && code[j] === "$") {
+        templates.push(depth);
+        out += code.slice(i, j + 2);
+        i = j + 2;
+      } else {
+        out += code.slice(i, j + 1);
+        i = j + 1;
+      }
+    } else if (
+      c === "i" &&
+      code.startsWith("import", i) &&
+      !/[\w$.]/.test(code[i - 1] ?? "") &&
+      /^import\s*\(/.test(code.slice(i, i + 64)) &&
+      !isMethodNamedImport(code, i)
+    ) {
+      out += refuse;
+      i += "import".length;
+    } else {
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/**
+ * Is the `import(` at `at` a method's definition (`{ import(q) { … } }`)
+ * rather than an import: its parentheses close onto a `{`.
+ */
+function isMethodNamedImport(code: string, at: number): boolean {
+  let i = code.indexOf("(", at);
+  let parens = 0;
+  for (; i < code.length; i++) {
+    if (code[i] === "(") parens++;
+    else if (code[i] === ")" && --parens === 0) break;
+  }
+  return /^\)\s*\{/.test(code.slice(i, i + 64));
 }
 
 /** `eval.timeoutMs`'s default when the caller names none. */
@@ -627,7 +721,10 @@ export class ScriptLogic extends ApiLogic {
     // Box into the opaque handle. Safe by construction: `CompiledSandbox`
     // has no structure, so the only value that can reach `runSandboxed`
     // is one this line produced.
-    return new VmScript(code) as unknown as CompiledSandbox;
+    // ⭐ eval'd code imports nothing at all (cms D24): it is handed the Api
+    // facades. An `import()` in it is refused with the import guard's own
+    // line, `eval` in the file's place (ruling 17) — see `refuseImports`.
+    return new VmScript(refuseImports(code)) as unknown as CompiledSandbox;
   }
 
   /** See {@link ScriptApi.runSandboxed}. */

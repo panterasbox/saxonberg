@@ -193,11 +193,13 @@ articles:
         text: >-
           Being a wizard is a trust, not a permission. A wizard writes code only
           within the authority their title and their seats give them, and never
-          to get around a pen they do not hold, whether or not the platform
-          could stop them.
+          to get around a pen they do not hold, or to read what the law closes
+          to them, whether or not the platform could stop them.
         enforcement: witness
-        judges: { criterion: code written to get around a pen the wizard does not hold, appeal: the court }
-        deliberation: ['wizard-duty-slate — "wizardry is a fiduciary role, not a permission"; owner, 2026-12-06 — "we expect good faith engagement from our wizards"']
+        judges: { criterion: 'code written to get around a pen the wizard does not hold, or to read what the law closes to them', appeal: the court }
+        deliberation:
+          - 'wizard-duty-slate — "wizardry is a fiduciary role, not a permission"; owner, 2026-12-06 — "we expect good faith engagement from our wizards"'
+          - 'owner, 2026-12-21 — "patch security holes to a level such that working around them is always flagrant and there can be no ambiguity about what law the wizard was attempting to break."'
       - id: "6.2"
         text: >-
           The duty binds every wizard alike. Holding a seat, or acting for one,

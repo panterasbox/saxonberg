@@ -144,8 +144,22 @@ at **339, three below where the build found it.**
   `src/mud/` imports outside the tree (Node built-ins included) except
   the Api tier, which imports and wraps. `import type` is exempt
   everywhere; the built-in and npm allowlists are enumerated so a
-  widening is a deliberate edit. The per-file exception registry is
-  **empty** — ask before adding the first.
+  widening is a deliberate edit. ⭐ The tiers, allowlists and the
+  built-in / package classification live in
+  `src/services/loader/import-rule.js` — the **one rule** the runtime
+  import guard (the loader hook's `resolve`) reads too, so a file written
+  on the box after any lint ran is held to it (cms D24); one table test
+  feeds both readers. There is **no exception registry** (retired with
+  the guard): the guard has no switch, so an exception would pass the
+  lint and stop the next boot.
+- **`lint:host-escapes`** — the three host reaches that are not imports:
+  `process`, `globalThis` and `.constructor.constructor`, in game code
+  outside the Api tier (kernel `src/mud` less the Api tier, every pack's
+  `src/`, tests excluded), read from the AST. A legitimate use moves to
+  the Api tier or carries `// host-escape: <reason>` on its line or the
+  line above. Census 4 at its arrival (cms W1b, owner ruling 17) — the
+  deploy-time seat seeds in `AccessRegistry` and `OfficeRegistry` — all
+  four marked, so the ceiling is 0.
 - **`lint:module-scope`** — module scope declares; lifecycles
   initialize. No import-time executable statements in `src/mud/**`, with
   two sanctioned exceptions (branch registration, an Api's trailing

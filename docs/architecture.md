@@ -769,6 +769,18 @@ reason as `check-gate-strings`, and because `no-restricted-imports`
 cannot express "a relative import that escapes this subtree" without a
 resolver plugin. `--report` prints crossings grouped by module and file.
 
+⭐ **And at runtime** (cms D24): the rule itself — tiers, allowlists, the
+built-in / package classification — lives in
+`src/services/loader/import-rule.js`, and the loader hook's `resolve`
+reads it for every import a `mudlib` or `pack` file makes, judged by what
+the import resolves to. A refused import fails the importing module's
+load (a boot, a reload, a clone's class) with *"<file> may not import
+<specifier>: the game's own code reads the database, and reading around
+it breaks Access Act 6.1."*; `eval`'s code says the same with `eval` in
+the file's place. The lint and the guard share one table test. The three
+host reaches that are not imports — `process`, `globalThis`,
+`.constructor.constructor` — are `lint:host-escapes`.
+
 ### The tiers
 
 | Tier | Files | May import |
@@ -793,7 +805,7 @@ Two deliberate softenings:
   and confers no runtime capability. The rule is about capability, not
   vocabulary — `import type { BootstrapEntry }` from backend is fine.
 - **Both allowlists are enumerated, not open.** A new built-in or npm
-  dependency in the Api tier is a deliberate edit to the script. That is
+  dependency in the Api tier is a deliberate edit to `import-rule.js`. That is
   the tripwire that forces the conversation, the same discipline as the
   export-discipline registry. Driver-level packages (mongodb, express,
   ws, passport) are on no tier's list: they belong to `backend/`.
@@ -823,8 +835,9 @@ argument, a CMS field), and the pure path arithmetic `toMudPath` /
 
 ### No exceptions
 
-The registry in `check-mud-imports.ts` is **empty**, and the rule is
-enforced with no carve-outs at all. Getting there took one more pass than
+There is no exception registry (the last, empty one went with the
+runtime guard, which has no switch), and the rule is enforced with no
+carve-outs at all. Getting there took one more pass than
 expected, and the pattern that dissolved every hard case is the same one:
 
 > When a mudlib module holds a capability, the part that *needs* the

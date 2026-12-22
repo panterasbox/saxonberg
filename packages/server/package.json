@@ -104,6 +104,7 @@
     "lint:identity-mints": "tsx scripts/check-identity-mints.ts",
     "lint:identity": "tsx scripts/check-identity.ts",
     "lint:idle-cadence": "tsx scripts/check-idle-cadence.ts",
+    "lint:host-escapes": "tsx scripts/check-host-escapes.ts",
     "lint:imports": "tsx scripts/check-mud-imports.ts",
     "lint:inert-weapon": "tsx scripts/check-inert-weapon.ts",
     "lint:instanceable": "tsx scripts/check-instanceable-placement.ts",

@@ -178,7 +178,9 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   public override async onCreate(_context?: unknown): Promise<void> {
     this.founderUserId = null;
     this.founderPlayerIds = [];
+    // host-escape: the deploy's founder credential (FOUNDER_GOOGLE_EMAIL), read once at the registry's boot
     const rawEmail = (process.env.FOUNDER_GOOGLE_EMAIL ?? '').trim();
+    // host-escape: the deploy's founder credential (FOUNDER_TWITCH_HANDLE), read once at the registry's boot
     const rawHandle = (process.env.FOUNDER_TWITCH_HANDLE ?? '').trim();
     this.founderGoogleEmail =
       rawEmail.length > 0 ? rawEmail.toLowerCase() : null;
