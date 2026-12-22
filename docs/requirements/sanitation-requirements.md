@@ -4,7 +4,7 @@
 **Leads from:** kernel. **First consumer:** the Pantera's Box Lounge's restroom (downstairs), its reclaimer and **Stew**,
 the lounge's steward, who keeps it, all in this build. The Terminus test fixtures are the second consumer: homes, a café
 and a shop, draining to the shipped Wharfside outfall.
-**Scope estimate:** about ten waves and about 50 blocking-drive steps. Packs touched: platform, generic-objects, arcana,
+**Scope estimate:** about ten waves and about 49 blocking-drive steps. Packs touched: platform, generic-objects, arcana,
 panterasbox-lounge, morality-commons, trade-plumbing, test-fixtures, the water pack. Shared mechanisms that change:
 metabolism gains an output; the beat vocabulary gains three beats (public contract, versioned); dirt gains a record of
 who soiled and who cleaned. The plan censuses each one's readers.
@@ -114,12 +114,15 @@ The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger for the
 - **The drain trap** (a U-bend's water blocks sewer gas) → the plumbing slate.
 - **Lactose intolerance** → the lineage slate. **Laxatives, constipation, opiates** → pharma. **Oral rehydration** →
   medical. **Urinalysis** and urine's industrial uses → medical, pharma and the trades that buy it.
-- **Litter boxes, walks and housetraining** → the pets build. Pilot is declared housetrained until then (his business
-  happens off stage).
+- **Litter boxes, walks and housetraining** → the pets build. Pilot (a lambret, cast in no room yet) is declared
+  housetrained until then: his business happens off stage.
 - **The watch-mode body mark** → client work. The `BODY` shelf row carries the need in this build.
 - **A pause mechanic** → absent-body-slate. This build handles a dropped occupant (below).
 - **Other content on the general patterns** — a shared kitchen, a fitting room, a voting booth, other venue norms (dress,
   noise, smoking) → each a later decision, as rows on this build's substrate.
+- **Mocking the Accident** (a player asserting a slight on purpose) → the emote-instrumentation work (go-live #8, with
+  the thanks emote). **Customers Only** (code reading a house rule) → its own cross-cutting build. **The Stall Hog** →
+  nowhere for now.
 - **A tidiness trait axis** — nowhere, deliberately: the restroom tropes write the shipped axes.
 - **Graffiti in the stall** → a later expression design.
 - **A queue for an occupied stall or door; a multi-occupant drop-in** — nowhere for now.
@@ -163,12 +166,15 @@ reclaimer as a closed loop), a festival's portable toilets (1 under load), a pri
 
 - **The lounge's anchor room** gains a stair down to a **restroom level**. There is no cellar: the restroom holds three
   stalls, two basins, and the **reclaimer**, a visible fixture drawing on the lounge's mana main. Dave's Bar shares it.
-- **Stew** is new to the lounge. He walks every room on his round, the restroom included.
+- **Stew** is new: **Dave's Bar's steward**. He walks every lounge room and the restroom on his round.
+- **Market Street** gains paper and soap on an existing shop's shelf; **Dave's Bar's par** gains them, so the runner job
+  carries them back.
 - **Dave's staff** step away to the restroom and wash up before serving: food safety, and the venue's staff norm.
 - **The toilet row** stops being prose. Every bathroom-archetype place (Seznick House, the Hinkley homes) gets a working
   toilet. The Terminus fixtures' homes, café and shop get a drain to the Wharfside outfall.
 - **The TPA booth** moves onto the shared enclosure (pattern 3). It does not lock; a stall does.
-- **Pilot** is declared housetrained.
+- **Pilot** — a lambret the lounge keeps, placed in no room yet (go-live #4 puts him in Dave's Bar); his row is declared
+  housetrained.
 - **The soak drives** — every long clock jump now fills bladders; drives that jump with a logged-in body meet the urge,
   the wake and the limit. The plan censuses them.
 - **The prison cell** — content that waits; its toilet is a water closet like any other.
@@ -223,43 +229,45 @@ constructed person who holds the lounge's **cleaner seat** and walks a round:
 - washes the restroom's floor and basins when they fall past the lounge's norm;
 - restocks paper and soap from the bar's stock;
 - busses Dave's glassware back to the bar;
-- carries anything left on a floor to the **lost-and-found box** at the bar, where title says whose it is and its owner
-  can claim it.
+- carries anything left on a floor to the **lost-and-found box** at the bar, where title says whose it is: its owner
+  takes it back with `take <thing> from box`, and anyone else is told *That isn't yours.*;
+- notices a worn-out toilet and tells Dave (*Stew notes the toilet is broken and tells Dave.*); he does not repair it.
 
-**The cleaner seat** is an ordinary hourly seat on the lounge's roster, the bathhouse attendant's shape. Stew holds it
-until a player takes a shift. A player on shift does the same work with the same verbs. If the seat is left unfilled,
-the restroom visibly runs down: the standing vacancy (lens 3b). The seat is paid by the lounge's operator, the Office of
-the PM, like the lounge's other running costs.
+**The cleaner seat** is an ordinary hourly **Dave's Bar** position, the bathhouse attendant's shape, paid from the bar's
+account (the owner, 2026-12-21: Stew's work is the bar's — its glasses, its stock, its pizza in the slate). It has
+**two places**: Stew holds one, a player can take the other, and **Stew stands down while a player is on shift**. A
+player on shift does the same work with the same verbs. If nobody keeps the restroom, it visibly runs down: the standing
+vacancy (lens 3b).
 
 **Supplies** (pattern 6) — paper in a holder at each toilet, soap at each basin, each a stock that runs down with use and
-is restocked from the bar's par. `relieve --bowel` with no paper in reach leaves your hands dirtier, which is honest
-and derivable. `wash` with soap cleans better (shipped).
+is restocked from the bar's par. The bar's par carries paper and soap, bought on Market Street and brought back by
+the runner job. `relieve --bowel` with no paper in reach leaves your hands dirtier, which is honest
+and derivable. A bare `wash` uses soap when there is some in reach, anywhere (and says *, with soap*); soap
+cleans better (shipped).
 
 **Wear** (pattern 6) — a toilet wears with use. A worn toilet won't flush until repaired. `repair` with the plumbing
 skill fixes it, and trade-plumbing's discipline grows to drains. Stew reports a broken toilet; he does not repair it.
 
 ## The tropes it plays — lens 4's moral reading
 
-Every trope is measured against the venue's norms, and fires only on the avoidable part. The cast, the venue and the
+Seven tropes. Every trope is measured against the venue's norms, and fires only on the avoidable part. The cast, the venue and the
 beats are listed for each; the writes use the shipped trait axes (no tidiness axis).
 
 | trope | cast · venue | the incident (beats) | who knows | writes |
 |---|---|---|---|---|
 | **Leaving It for the Next Person** | the leaver, the next user · a shared restroom | leaving it worse than the venue's norm (*soil* past norm), found by the next user | the next user, who saw who came out | the leaver: diligence −, compassion −; the next user's regard of them − |
 | **Cleaning Up After Someone Else** | the cleaner, unpaid · a shared space | *tidy* of dirt someone else left, off any shift | witnesses | generosity +; witnesses' regard + |
-| **Just Doing the Job / Letting It Go** | the seat-holder · their post | the seat's contract: *keep* (kept to norm through a shift) or *break* (left past norm) | the employer, the regulars | diligence ±; the employer's regard ± |
-| **Didn't Wash Your Hands** | the person, a witness · a restroom; staff where food is served | leaving with soiled hands, seen at the basins; a food worker going back to serve | whoever was at the basins | diligence −; regard −; heavier for staff (the venue's norm) |
-| **Typhoid Mary** | the carrier, the sick · a kitchen or bar | a pathogen from your unwashed hands, in something you served, made someone sick (*trace*) | revealed later, when the illness is traced to its source: a recognition | compassion −; renown −; the sick's regard − |
+| **Just Doing the Job / Letting It Go** | the seat-holder · their post | the upkeep record while on shift: kept within the norm through the shift (*tidy*), or let it run past (*soil* by neglect). Not the job contract: shift rows there would close the shipped promise tropes on every shift and change digests the Standing Act pins | the employer, the regulars | diligence ±; the employer's regard ± |
+| **Didn't Wash Your Hands** | the person, a witness · a restroom; staff where food is served | *soil* of your own hands, recorded when someone sees you leave the restroom unwashed | whoever was at the basins | diligence −; regard −; double for staff where the venue's norm says staff wash |
+| **Typhoid Mary** | the carrier, the sick · a kitchen or bar | a pathogen from your unwashed hands, in something you served, made someone sick (*trace*) | revealed later: when the infection's symptoms begin, it is traced to the hands that carried it, and the sick person's chronicle names them (a recognition) | compassion −; renown −; the sick's regard − |
 | **Covering for Someone** | the one who had an accident, a witness · anywhere | the limit (fortune, not choice) and a witness who helps clean (*tidy* of their dirt) | the two of them | compassion +; strong regard + |
-| **Mocking the Accident** | the same · anywhere | the limit, and a witness who jeers (*slight*, shipped) | everyone present | compassion −; the room's regard − |
-| **Customers Only** | a desperate non-customer, the staff · a venue with that house rule | refused, or let in against the rule (*aid*, shipped) | the stranger | compassion + against fairness: a real dilemma with no free answer |
 | **Fouling Someone's Doorstep** | the fouler, the owner · someone else's place, a public street | `relieve here` in another's place (*harm*, shipped) | witnesses, the owner | regard −, renown −; public indecency is the locality's law |
-| **The Stall Hog** | the occupant, the turned-away · a shared restroom | holding a stall long while others are turned away at the door | whoever was turned away | patience −; a light trope |
 
 **New beats** (the vocabulary bumps by a version): **`soil`** (a person left a place past its norm, avoidably),
 **`tidy`** (a person cleaned dirt they did not leave), **`trace`** (an illness traced to the act that carried it). Each
 reads from the new record of who soiled and cleaned, or from the pathogen's carried source. NPCs with a character (the
-Cast) are characterized like players; Extras never are (a role is a mask).
+Cast) are characterized like players; **an Extra never is** — no trait, no regard and no telling written onto an Extra
+(a role is a mask), a guard that now covers all the shipped tropes too.
 
 ## The surface
 
@@ -276,6 +284,7 @@ Cast) are characterized like players; Extras never are (a role is a mask).
 | `wash` · `wash floor` · `wash toilet` · `wash basin` | shipped `wash`: hands, and cleaning a restroom (`--hard` scrubs) |
 | `put <roll> in <holder>` · `put <soap> in <dish>` | shipped `put`: restock |
 | `repair toilet` | shipped `repair`, with the plumbing skill |
+| `take <thing> from box` | shipped `take`: claim your own thing from the lost-and-found box (the box lets only its owner take it) |
 | `pour <pot> into <toilet>` · `pour <pot> into midden` | shipped `pour`: empty a chamber pot (into a toilet, it flushes) |
 | `job apply` · `clock on` · `clock off` | shipped: take the lounge's cleaner seat and work a shift |
 
@@ -324,6 +333,8 @@ You unlock the stall and step out.
 > wash
 You wash your hands at the basin, with soap.
 ```
+
+(Every bare `wash` with soap in reach adds *, with soap* to the shipped line.)
 
 A drop-in restroom behind a café counter:
 
@@ -425,12 +436,28 @@ On shift as the cleaner:
 <shipped put line>
 ```
 
+Lost and found:
+
+```
+> take scarf from box
+You take your scarf from the lost-and-found box.
+
+> take scarf from box
+That isn't yours.
+```
+
 A trope's telling, in the chronicle (said aloud only when it runs against the grain):
 
 ```
-You left the restroom worse than you found it, and Mara went in after you.
-You cleaned up after someone else in the restroom.
-The salmonella that laid Iffy low came from your hands.
+You left the restroom worse than you found it, and Mara went in after you.            (Leaving It for the Next Person)
+You cleaned up a mess in the restroom that wasn't yours.                              (Cleaning Up After Someone Else)
+You kept the restroom clean through your shift.                                       (Just Doing the Job)
+You let the restroom go on your shift.                                                (Letting It Go)
+You left the restroom without washing your hands, and Mara saw.                       (Didn't Wash Your Hands)
+The salmonella that laid Iffy low came from your hands.                               (Typhoid Mary — the carrier's)
+Your salmonella came from Dave's hands.                                               (Typhoid Mary — the sick person's)
+You helped Mara clean up after her accident.                                          (Covering for Someone)
+You fouled Iffy's home.                                                               (Fouling Someone's Doorstep)
 ```
 
 ### What others see
@@ -442,7 +469,8 @@ The salmonella that laid Iffy low came from your hands.
 - The limit: *Mara can't hold it any longer.*
 - An NPC: *Dave steps away.* … *Dave comes back.* (any NPC, any post)
 - Stew: *Stew mops the restroom floor.* · *Stew restocks the paper.* · *Stew collects the empty glasses.* · *Stew
-  carries a scarf to the lost-and-found box.*
+  carries a scarf to the lost-and-found box.* · *Stew notes the toilet is broken and tells Dave.* `look stew`: his look
+  text is his slate's (daves-bar-slate § *Steward 6*), written in this build.
 - **Smell** (on `smell` and as the room's air): urine as *stale urine*, feces as *a sewer*; an unflushed bowl, a full pot
   or a soiled floor smells.
 - **Look**: a urine-soiled floor reads *urine-stained*; a feces-soiled one *fouled*.
@@ -465,8 +493,9 @@ The salmonella that laid Iffy low came from your hands.
   and no body fills.
 - **The limit is long**: most of a game day of ignored warnings past *need to go now*.
 - **Rates derive** from intake and the one clock (about two trips in a two-hour session).
-- **A venue's norms**: a place that declares none expects a restroom left no worse than *marked*, and staff to wash
-  wherever food is served. An author may relax or tighten either.
+- **A venue's norms**: a place that declares none expects a restroom left no worse than *marked*. Whether staff must
+  wash is **declared by the place's author** (Dave's Bar declares it); it is not derived. An author may relax or
+  tighten either.
 - **Fiber**: the undigested remainder of a food's mass. Rows that list no water read high (bread at 41 %), accepted, and
   fixed when touched.
 
@@ -474,8 +503,8 @@ The salmonella that laid Iffy low came from your hands.
 
 - **Free to use.** A flush draws water from the supply. The lounge's reclaimer separates the water back into the
   cistern and unmakes only the few grams of solids, on the mana main, at a price derived under arcane science.
-- **The cleaner seat** — hourly, paid by the lounge's operator (the Office of the PM); anyone may apply.
-- **Supplies** — from the bar's stock, on the lounge's books.
+- **The cleaner seat** — hourly, a Dave's Bar position paid from the bar's account; anyone may apply for the second place.
+- **Supplies** — from the bar's stock, on the bar's books, bought on Market Street.
 - **Repair** — wants the plumbing skill; a plumber is paid by whoever hires them.
 - **Who may use a toilet** — anyone who can reach it; house rules and law govern.
 - **A stall or a drop-in** holds one. **A dropped occupant walks out** (traverses `out`), so it never holds a stall.
@@ -529,7 +558,7 @@ shipped job contract.
 - **Players, Cast and Extras** — the body, yes.
 - **Tropes characterize** players and the Cast, never an Extra.
 - **The mind feed** reaches whoever has a mind.
-- **Animals** — yes, where they stand. Pilot is housetrained.
+- **Animals** — yes, where they stand. Pilot (a lambret) is housetrained.
 - **Shades, constructs and any species that declares none** — no. Stew is a construct: he does not go.
 - **The holodeck's parked body** — frozen.
 
@@ -582,6 +611,19 @@ The `BODY` shelf row gains *restroom* when the need is at least *could use a res
     *Lens 3a.*
 16. **The stall is a lockable enclosure on a shared base; the TPA booth stays unlocked on the same base.** *Lens 2.*
 17. **Pilot is housetrained** until the pets build gives him walks. *Lens 3a.*
+18. **Seven tropes, not ten.** Mocking the Accident, Customers Only and the Stall Hog need beats this build does not
+    own (an asserted slight, a house rule code can read, a turned-away beat); each has a destination. *Scope: tall in
+    this system, not wide into others.*
+19. **The job trope reads the upkeep record on shift, not the job contract** — shift rows on the contract ledger would
+    close the shipped promise tropes on every shift and change digests the Standing Act pins. *Lens 4, 7.*
+20. **Dave's Bar pays the cleaner** — Stew's work is the bar's, and the bar has the account. *Lens 6.*
+21. **Stew and a player share the seat**: two places; Stew stands down while a player is on shift. *Lens 3b.*
+22. **A bare `wash` uses soap in reach, everywhere.** *Lens 1.*
+23. **Paper and soap come from Market Street on the runner job** — the bar's existing supply chain. *Lens 6.*
+24. **The lost-and-found box lets only the owner take**, with the shipped `take`. *Lens 2.*
+25. **Fouling is harm only where a person owns the place**; a public street waits for public-indecency law. *Lens 7.*
+26. **No trope writes regard or a telling onto an Extra**, a guard extended over every shipped trope. *Lens 4
+    (doctrine).*
 
 ## Lens pass
 
@@ -606,8 +648,8 @@ The `BODY` shelf row gains *restroom* when the need is at least *could use a res
    - cleaning up after others;
    - the job kept or let go;
    - unwashed hands, and Typhoid Mary;
-   - covering for or mocking an accident;
-   - customers only.
+   - covering for someone's accident;
+   - fouling someone's home.
 
    Your own squalor is yours. The kernel ships no access rule. *Invariant: the kernel holds no opinion; the roster pack
    does.*
@@ -643,17 +685,19 @@ fine).
     clears it.
 12. `instant` `staged` — Empty a stall's paper holder: `relieve --bowel` → *There's no paper.*; hands dirtier.
 13. `short` `staged` — Stew's round: he restocks the paper (*Stew restocks the paper.*), mops a floor past the norm,
-    busses glassware to the bar, and carries a left scarf to the lost-and-found box; the scarf's owner claims it there.
-14. `instant` `player` — A player takes the cleaner seat (`job apply`, `clock on`), cleans a fouled floor with `wash
-    floor` and restocks with `put`; `clock off`. They are paid at the shipped rate.
-15. `instant` `staged` — Wear a toilet out: *The toilet won't flush.*; `repair toilet` with the plumbing skill fixes it.
+    busses glassware to the bar, and carries a left scarf to the lost-and-found box; `take scarf from box` returns it
+    to its owner, and another player is told *That isn't yours.*
+14. `instant` `player` — A player takes the cleaner seat's second place (`job apply`, `clock on`): Stew stands down;
+    the player cleans a fouled floor with `wash floor` and restocks with `put`; `clock off`; Dave's Bar pays them;
+    Stew resumes.
+15. `instant` `staged` — Wear a toilet out: *The toilet won't flush.*; Stew passes: *Stew notes the toilet is broken and
+    tells Dave.*; `repair toilet` with the plumbing skill fixes it.
 16. `instant` `player` — `relieve in cup` → *You fill the cup.*; `relieve --bowel in cup` → *A cup won't do for that.*;
     a full cup → *The cup isn't empty.*
 17. `instant` `player` — `relieve here` → the floor is *urine-stained*; `smell` names it; `sweep`/`wash floor` clear it.
 18. `staged` `player` — A body at *need to go now* past the long hold: the limit fires once; underlayer and floor
     soiled; the room sees one line; `wash <underlayer> in basin` cleans it.
 19. `instant` `player` — **Covering for Someone**: a witness to the limit washes the floor; both chronicles tell it.
-    **Mocking the Accident**: another witness jeers instead; it is told against them.
 20. `instant` `player` — **Leaving It for the Next Person**: leave a stall unflushed past the lounge's norm; the next
     user enters, finds it, and their regard of you falls; your chronicle tells it.
 21. `instant` `player` — **Cleaning Up After Someone Else**: an off-shift player washes that floor; told for them. The
@@ -678,8 +722,8 @@ fine).
 34. `instant` `player` — A Terminus home's toilet: `relieve` flushes; the outfall's load rose downstream.
 35. `short` `staged` — Dave on stage with a rising need: *Dave steps away.* … *Dave comes back.*, having washed (the
     bar's norm).
-36. `short` `staged` — An animal indoors soils the floor where it stands; outdoors, the ground; Pilot does not soil the
-    lounge.
+36. `short` `staged` — An animal indoors soils the floor where it stands; outdoors, the ground; a housetrained one
+    does not.
 37. `instant` `staged` — A shade, and Stew: no urge ever; `relieve` → *You don't do that.*
 38. `instant` `staged` — The setting off: no body fills; `relieve` → *You don't do that.*
 39. `instant` `staged` — **#364**: mute a character and open a case against them; nourish; jump ten game hours: alive,
@@ -696,8 +740,7 @@ fine).
     tells it and their renown falls.
 47. `instant` `staged` — The infected waste in the sewer load, and on a floor via `relieve here`, carries the pathogen.
 48. `instant` `staged` — **Fouling Someone's Doorstep**: `relieve here` in another player's home is harm on the record.
-49. `instant` `staged` — **Customers Only**: a house rule refuses a stranger; staff letting them in anyway plays it.
-50. `instant` `player` — **Restart**: everything survives as it was:
+49. `instant` `player` — **Restart**: everything survives as it was:
     - bladders and bowels;
     - a soiled floor and an unflushed bowl;
     - a cup of urine;
@@ -713,7 +756,8 @@ fine).
 - `span` — a week of lounge play: Stew's rounds keep the restroom within its norm; with the seat left empty (Stew off
   stage), it runs down.
 - `span` — a character over several sessions: the urge fits a session (about two trips) and never nags off-session.
-- `span` — supplies over a week: paper and soap run down and are restocked from the bar's par.
+- `span` — supplies over a week: paper and soap run down, are restocked from the bar's par, and the par is refilled by
+  the runner job from Market Street.
 - `span` — toilets over a month of use: wear arrives, and a repaired toilet works again.
 - `span` — the Wharfside outfall's load over a game week, against the river's decay downstream.
 
@@ -736,7 +780,8 @@ fine).
 
 **Keeping it:**
 - Stew keeps the lounge restroom within its norm, restocks it, busses glasses and fills the lost-and-found box.
-- A player can take Stew's seat and be paid to do the same.
+- A player can take the cleaner seat beside Stew, and Dave's Bar pays them to do the same.
+- A player's thing left on a lounge floor turns up in the lost-and-found box, and only they can take it back.
 - A worn toilet stops flushing until a plumber repairs it.
 
 **Tropes:**
@@ -752,7 +797,7 @@ fine).
 - With nowhere to go, the player can still go (into a vessel, or where they stand), and it shows and smells.
 - A Terminus house's toilet shows up downstream as the river's load.
 - Dave steps away and washes up.
-- An animal soils the floor it stands on; Pilot doesn't.
+- An animal soils the floor it stands on; a housetrained one doesn't.
 - A shade and Stew never need to go.
 
 **The bugs:**
