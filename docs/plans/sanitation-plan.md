@@ -1107,6 +1107,64 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   container that stages a staged container had the defect.
 - **D99 — ratchets (build W8).** `lint:restrooms` 147 → 144 (the lounge's rooms answer); `lint:reason-rows` 958 → 957
   (the `not-yours` row also words the parcel registry's code); `lint:row-repeats` thing 848 → 846. No rise.
+- **D101 — the owner-only veto is a LOCKER's (build W9; fixes W8's D94).** `canRemoveContainable` and the book
+  following the good moved from `HeldGoodsMixin` to `Locker`: a good held FOR somebody in a kept locker (the
+  lost-and-found box, a check rack, a landlord's storeroom) leaves only with them; a consignment shelf composes the
+  same custody base and asks nothing again, so a consigned good taken off a shelf is theft — permitted and recorded,
+  its listing still standing — exactly as on master (soft limits; `Consignment.test` pins it, `CheckRack.test`'s
+  veto case now runs on a real `Locker`).
+- **D102 — a refused `get` says its reason once (build W9).** `GetController` remembers a container's refusal for
+  the dispatch: a second refused match is tried silently and no *Nothing picked up.* follows (two items in the box,
+  one *That isn't yours.*). Narrow: only the container veto; the carry refusals are unchanged.
+- **D103 — a toilet wears in its VALVE (build W9; D26 re-shaped).** `mendOnePiece` prices a one-piece mend by the
+  whole's mass (a broken 70 kg toilet wanted ~80 kg of its own stock), so `Toilet` composes `Assembled` and the
+  toilet row's bill names one `role: wear` part, a leather `flush-valve` (`/stuff/thing/flush-valve`, generic-objects,
+  0.2 kg). `repair toilet` mends it with a mending kit and leather stock; the trade it reads is the VALVE's recipe —
+  trade-plumbing's `flush-valve` (leather, a cutting edge, `discipline: plumbing`), in place of D26's `water-closet`
+  recipe, which would not have reached a part line. The Discipline row and the wiki guide grow to drains.
+- **D104 — `tidies` (build W9, N14, D27).** One act a beat, in order: hand over what it carries (a player's good into
+  the box by `checkIn(good, keeper, { ticket: false })` — the keeper is who left it there, the owner takes it back by
+  the stamp; the house's glasses set down in the bar, where `restocks` busses them, not on the counter), note a broken
+  toilet once a breakage, wash one surface `Location.pastNorm()` names with the room's own water (`CraftingApi.wash`,
+  `by` the keeper — the `tidy` seat sees the job), fill an empty holder from what it carries, take what it WANTS from
+  the back bar when it passes, collect the house's empty glasses (a vessel of one of the house's par categories) and
+  a player's thing left where its owner is not; with nothing due for `dwell` (600 game s) take the next way of
+  `round`. A ROUND OF WAYS (`south, down, up, north`), not `ctx.goTo`: the lounge's ways are wired at runtime by its
+  warren. Not presence-gated (an empty restroom is still kept). Stands down by `Organization.isSeatManned(seat,
+  besides)` (the new optional argument). Its words are the row's config. ⚠ **Product gap:** the requirements give no
+  line for Stew restocking SOAP or washing a basin or toilet; those acts are silent.
+- **D105 — the cleaner seat (build W9, D27).** `label: cleaner` (the approved noun; a label is required), `keeps:` the
+  restroom only — the lounge rooms are copies of one row, which `keptAt` cannot read by path. Stew holds one place by
+  a roster slot round the clock (station the bar): **24 z a day** from the bar's account; the opening advance (170)
+  was not re-sized — the owner's number, noted on the row.
+- **D106 — Stew's row (build W9).** A `Cast` on Constructa sapiens with no `extends:` (no person kind: no `fends`, no
+  student clothes), `name: Stew`, `alternateNames: [Steward 6]`, the slate's keywords and dispositions (`honesty` for
+  the slate's *candor*, the trait vocabulary's word), his look text written from the slate. No apron garment: no apron
+  row the lounge depends on (the look text names it). Cast in the bar.
+- **D107 — an NPC who needs to go (build W9, D28).** `fends` reads `relief` (`need` wanted, `now` pressing, no
+  `because` — the post sees only the move). The errand follows the body's own answer: `excretionPlanFor`'s refusals
+  now carry facts — the stall's word (`relief-use-stall`), the door's way (`relief-through-door`), the place
+  (`relief-elsewhere`'s `at`) — and the NPC types `relieve`, `go <stall>`/`relieve`/`out`, or goes through the door;
+  an elsewhere is an errand teleport the post sees as *steps away* and the return as *comes back* (the move's cause
+  words). It washes when its post's `staffWash` says so. ⭐ An `amenities:` elsewhere may name its place (`at:`), the
+  lounge zone's does; an author surface addition the requirements' *the elsewhere it points at* describes.
+- **D108 — an animal goes where it stands (build W9, D28's rest).** A body that does not hold it (`holdsIt` false),
+  at `need`, soils the floor or ground — urine as urine, the bowel as `manure` — by nobody (an animal is not judged by
+  the commons), with no line, and is emptied. No `addOrganicMatter`: nothing shipped converts a dung mass to a soil's
+  organic-matter fraction, and swept manure already goes to the field. The kernel tests' bodies hold it by default now
+  (a `Person` fixture); the animal case is pinned.
+- **D110 — what the world found (build W9).** (1) The restroom's floor was the default EARTH floor — *Water on a
+  floor like this only makes mud* — so neither a player's `wash floor` nor Stew's mop could clear it, and Stew mopped
+  every beat: the restroom row now lays a worked terracotta floor, and `tidies` washes a surface once a visit and never
+  one its kind refuses (`washRefusal`). (2) A hand on an errand types no alias: `out` is a player's (D63), so the NPC
+  goes `go out`. (3) ⚠ For W10's step 15: `stage(toilet, 'setCondition', …)` on an ASSEMBLED toilet lowers the
+  whole's own gauge, which `repair` (`mendAssembly`) never restores — a staged toilet stays broken after a sound mend
+  (*It's already sound*). Real wear goes to the valve line and mends (`Toilet.test` pins wear → broken → mend →
+  flushes); the drive needs a stage door for a line's wear, or the kernel's assembly mend should restore an
+  undecayed whole — not decided here. (4) `clock off` is refused in the restroom (*You'd have to be where they
+  work*): the restroom is not an operating location of Dave's Bar, so the cleaner clocks on and off at the bar.
+- **D109 — ratchets and gates (build W9).** No ratchet rose. `lint:reachability` classifies two new config fields as
+  CITATIONS (`holder`, `lostAndFound`). The lounge seed tests name Stew.
 
 ## ⭐⭐ Host placement
 
@@ -1260,8 +1318,13 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   (D97); a stack is stocked and priced by the piece (D98). ⚠ W9: Stew's `config.lostAndFound` checks in with
   `checkIn(good, owner, { ticket: false })`; the box's `rack` verbs are a Locker's (D95); step 8 reads with every stall
   taken (D92).
-- **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
+- ✅ **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
   animals.
+  **Done** — D101–D110. The veto moved to `Locker` (consignment theft as on master) and a refused `get` says its
+  reason once; the toilet wears in a leather valve its bill names (D26's whole-toilet mend would have drawn ~80 kg of
+  stock), mended under plumbing by the valve's recipe; Stew, the cleaner seat and `tidies`; NPCs step away to the
+  restroom; animals go where they stand. ⚠ W10/the owner: no approved line for Stew restocking soap or washing a
+  basin/toilet (silent); Stew costs the bar 24 z a day; the drive's step 13 restocks paper from the back bar.
 - **W10 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
   `sanitation.soak.dirty.wire.test.ts` (5 spans), `e2e/tests/sanitation-walk.spec.ts`, help for `relieve`, a new
   `docs/subsystems/sanitation.md` and the edits to the subsystem docs the build touched. Then the one full
