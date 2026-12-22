@@ -1,11 +1,11 @@
 # Sanitation — implementation plan
 
-Executes [sanitation-requirements](../requirements/sanitation-requirements.md) at `4fc91163d7` (the tall, general
+Executes [sanitation-requirements](../requirements/sanitation-requirements.md) at `530851196e` (the tall, general
 scope with the planner's seventeen gaps ruled: 49 blocking-drive steps, 5 soak spans). **Kind:** feature. **Lead end:** kernel; first consumer the Pantera's
 Box Lounge (the restroom level, the reclaimer, Stew and the cleaner seat), second the Terminus test fixtures draining
 to the shipped Wharfside outfall. Every body gains an output on its metabolism and one verb empties it into a sink.
 Around that, six general patterns are built in their general shape with the restroom as the only content on them: a
-commons with a record of who soiled and who cleaned, a venue's norms as data, a one-person enclosure, a drop-in room
+commons whose dirt remembers who left it, a venue's norms as data, a one-person enclosure, a drop-in room
 behind a door, an amenity answer per place, and upkeep labor. Seven tropes in `morality-commons` read three new beats.
 Bugs #364 and #317 ride along.
 
@@ -23,7 +23,7 @@ Verified this cycle by opening the files, or by a read-only survey whose load-be
   `keep` / `break` come only from gigs (`ContractEvent.occurrences()`, `S/lib/employment/ContractEvent.ts:108-127`);
   `clock on` / `clock off` (`EmploymentLogic.ts:3352-3359`) write no contract, transcript or narrative row. Shift
   rows there would close the three shipped promise tropes on every shift, whose digests the Standing Act pins
-  (`C/compact-law/content/law/standing-act.yaml:256-260`). So the job trope reads the upkeep record (D21).
+  (`C/compact-law/content/law/standing-act.yaml:256-260`). So the job trope is judged from a shift's own tally at `clock off` (D21).
 - **No NPC stands down for a player.** Openings are `headcount − holders`, derived (employment.md:739); the only
   fallback is `coveredBy: 'proprietor'`.
 - **Wages settle on the Business's own house account** (`getAccountPath()`); the lounge's one Business is "Dave's
@@ -215,15 +215,16 @@ no ledger row; their reuse is argued here against requirements § *What already 
 | N8 | `Stall` | `C/generic-objects/src/thing/Stall.ts` = `LockableMixin(Booth)` | pattern 3; the TPA booth stays on `Booth`, unlocked (surface decision 16) |
 | N9 | `DropInDoor`, `DropInWarren`, `DropInRoom` | `C/generic-objects/src/{idea,place}/` | pattern 4 on shipped `DeferredDestinationExit`, `CirculationWarren`, `ZoneMintingMixin` |
 | N10 | `Amenity` vocabulary + `AmenityAnswer` value | `S/lib/place/Amenity.ts` | pattern 5, genuinely new (searched `lib/place`, `lib/zone`: no per-need place answer) |
-| N11 | `UpkeepEvent` + collection `upkeep_events` | `S/lib/upkeep/UpkeepEvent.ts`, `packages/server/src/schema/upkeep_events.yaml` | pattern 1, genuinely new ledger; the seventh `BeatSource`. Searched: `accountability_events` is harm with a person victim; no ledger knows who cleaned |
-| N12 | beats `soil`, `tidy`, `trace`; `BEAT_VOCABULARY_VERSION` 3 | `S/lib/narrative/Beat.ts` | the versioned bump the requirements order |
+| N11 | ~~`UpkeepEvent` + collection `upkeep_events`~~ | — | **dropped at the owner's request, 2026-12-21** (requirements, surface decision 27): no per-use persistence. Its job is done by three pieces of state that already have homes: `leftBy` on `SoilableMixin`'s deposit state, a transient shift tally on `EmployedMixin`, and `carriedFrom` on an infection |
+| N12 | beats `soil`, `tidy`, `trace` (`durable: false`); `BEAT_VOCABULARY_VERSION` 3; four new seats on `NarrativeApi.occurred` | `S/lib/narrative/Beat.ts`, `S/api/narrative.ts` (`NON_DURABLE_SEATS`) | the versioned bump the requirements order; the beats enter by the shipped non-durable door |
 | N13 | `Reclaimer` | `C/arcana/src/thing/Reclaimer.ts` | ledger *the reclaimer* (reuse `ManaPowered`) |
 | N14 | brain `tidies` | `S/lib/behavior/tidies.ts` | genuinely new brain (searched `lib/behavior`: `restocks` stays in one room, `patrols` only walks, nothing cleans) |
 | N15 | `lint:restrooms` | `packages/server/scripts/check-restrooms.ts` | genuinely new gate on `ratchet()` |
-| N16 | rows | content | reasons; dirt `urine` · `feces`; bulk `urine` · `waste`; exit kind `restroom-door`; drop-in zone, room, warren; stall, toilet, basin, chamber pot, cup, paper roll, paper holder, soap dish, lost-and-found box, reclaimer; Stew; the cleaner position; two par lines; a Market Street shop's two stock lines and exemplars; eight trope rows for the seven tropes; a prune row; a water-closet recipe |
+| N16 | rows | content | reasons; dirt `urine` · `feces`; bulk `urine` · `waste`; exit kind `restroom-door`; drop-in zone, room, warren; stall, toilet, basin, chamber pot, cup, paper roll, paper holder, soap dish, lost-and-found box, reclaimer; Stew; the cleaner position; two par lines; a Market Street shop's two stock lines and exemplars; nine trope rows for the seven tropes; a prune row; a water-closet recipe |
 | N17 | ~~a telling per role~~ | — | **dropped**: the tellings are third person over role names (requirements), one line serves every reader, as in the shipped roster |
 
-No new Api and no logic singleton. One new static (`ParcelApi.wasteOf`). One new collection. No new event.
+No new Api, no logic singleton, no new collection, no new folder under `lib/`, no new event. One new static
+(`ParcelApi.wasteOf`).
 
 ### P10–P13 and P17, per item
 
@@ -237,13 +238,14 @@ No new Api and no logic singleton. One new static (`ParcelApi.wasteOf`). One new
 | N7, N8 | n/a | `canEnter` decides; `vacate` is one call for a booth and a drop-in | replaces the pack chassis | "a one-person enclosure" |
 | N9 | the warren's plan is row data | `computeDestination` decides | not a second `DormDoor` | "a way whose far side is minted per door" |
 | N10 | the vocabulary is the engine's own list of bodily needs a place can answer, read by code by name; one word today. A second word needs a body that asks for it, which is code | `Location.amenityAnswer(word)` is one call | n/a | the place |
-| N11 | a ledger of events, not metadata: a Document with a collection, the shape every ledger has | producers call one `record` | not a second accountability ledger (C5) | the record |
+| `leftBy` (was N11) | state on a surface, not metadata | n/a | `soil`'s shipped `by` argument, now kept; no second writer | "dirt by kind, per site": who left a deposit is a fact about that deposit |
 | N12 | n/a | n/a | none of the fifteen says "left a place dirty", "cleaned another's dirt" or "an illness found its source" | `Beat.ts` |
 | N13 | n/a | as N3 | n/a | the working |
 | N14 | its route and stock are config | acts through each object's own method | not `restocks` (one room, a stock sheet) and not `patrols` (no work) | a brain |
 
-P17: no new event or broadcast. The drop calls the body's own container (`Vacating.vacate`); the record's beats reach
-the matcher by the shipped `afterSave` path.
+P17: no new event or broadcast. The drop calls the body's own container (`Vacating.vacate`). The three beats enter
+by `NarrativeApi.occurred`, which is not a broadcast: it hands the occurrence to the matcher, and the matcher writes
+only to the people the occurrence names. Each is raised by the one object whose state holds both people (D17).
 
 ## ⭐⭐⭐ The surface, by kind
 
@@ -252,7 +254,7 @@ the matcher by the shipped `afterSave` path.
 | static | signature | gate | note |
 |---|---|---|---|
 | `ParcelApi.wasteOf` | `(path: string): { sink: string; parcel: ParcelRecord \| null }` | the gate `waterOf` carries, copied (`S/api/parcel.ts:182`) | the twin of `waterOf` / `powerOf` |
-| `UpkeepEvent.record` (static on the record class, the `AccountabilityApi.record` shape folded onto its Document) | `(fields: UpkeepFields): Promise<void>` | `@CallSecurity` admitting the producers by module: `FromModule` for `Elimination`, `Soilable`, `Toilet`, `Hygiene` and `Location` (P24: one row appended; nothing rewritten). ⚠ If `lint:lib-statics` counts it, the write moves behind `NarrativeApi` as `noteUpkeep` with the same gate; the wave does the caller audit | producers, not a chokepoint, as accountability.md has it |
+| `NarrativeApi.occurred` (shipped) | unchanged | `NON_DURABLE_SEATS` gains `FromMixin('SoilableMixin')`, `FromMixin('HygieneMixin')`, `FromMixin('EmployedMixin')`, `FromMixin('VitalsMixin')`: three seats become seven. Caller audit in D17: each new seat is the mixin whose own state is the beat's evidence, and none is a controller or an Api | no new static |
 
 ### Mixin methods
 
@@ -283,13 +285,13 @@ the matcher by the shipped `afterSave` path.
 | the zone class that declares authored fields | authored `amenities`, `norms` | inherited |
 | `lib/boundary/Exit` | authored `amenity` | the door's kind says what it leads to without loading the far side |
 | `PositionData` | `keeps?: string[]` (places the seat keeps to their norm) | pattern 6: what a shift is judged by, as data beside `fulfills` |
-| `EmploymentLogic` clock off and the roster tick's shift end | for a seat with `keeps`, write one upkeep row: `kept` or `neglected` | *Just Doing the Job* / *Letting It Go* read the upkeep record; the contract ledger is untouched |
+| `EmployedMixin` | a transient shift tally (runtime only, never persisted) and `judgeShift()`, called at `clock off` and at an NPC's shift end | *Just Doing the Job* / *Letting It Go*; the contract ledger is untouched |
 | `HeldGoodsMixin` (the `Locker`) | `canRemoveContainable` refuses anyone but the held good's owner, with the reason `not-yours` | the lost-and-found box lets only its owner take a thing |
 | `KeptAnimal` | authored `housetrained` | Pilot |
 | `NPC` | `Discomfort` gains `'relief'`; `answerFor('relief')` | ledger *an NPC's restroom task* |
 | `Avatar.onLinkdead` | one call: `container.vacate(this)` when the container is `Vacating` | a dropped occupant walks out |
 | `NarrativeLogic.fire` / `tell` | the Extra guard covers regard (as holder and as subject) and the telling as well as trait, for every trope | "an Extra never is" (surface decision 26) |
-| `AccountabilityEvent` | an eighth kind, `traced`; `occurrences()` maps it to `trace` | where harm's provenance already lives |
+| `PerceptionApi` | `witnessesOf(actor)`: the harm ledger's own read (`AccountabilityLogic.witnessesOf`, `:28-51`), moved so the four seats and the ledger share one. Same gate as the Api's other reads; `AccountabilityLogic` calls it | who saw |
 
 ### Protocols
 
@@ -297,7 +299,6 @@ the matcher by the shipped `afterSave` path.
   `Toilet.flush()`.
 - `Vacating`: `vacate(occupant): Promise<void>`. Implemented by `Booth` (so `Stall` and `TpaBooth`) and
   `DropInRoom`; asked by `Avatar.onLinkdead` and by `TpaBooth`'s own arrival timers (its `showOut` becomes this).
-- `BeatSource` (shipped): `UpkeepEvent` joins it.
 
 Predicates follow the `WaterSupply` precedent in `SupplyState.ts`; no `?.()` on an unnamed member (P4).
 
@@ -312,13 +313,7 @@ Predicates follow the `WaterSupply` precedent in `SupplyState.ts`; no `?.()` on 
 
 ### Documents, kinds and catalogues
 
-One new record class with a collection: `UpkeepEvent` (`upkeep_events`, `reset: wipe`, like the five wiped ledgers
-whose tropes it joins; depends on no kept collection). Fields: `event` (`left · found · tidied · unwashed · kept · neglected`), `place`
-(identity path), `thing` (the fixture's leaf, or `floor`), `by`, `of` (whose dirt, on `found` and `tidied`),
-`avoidable`, `accident`, `band`, `norm`, `onShift`, `staff`, `witnesses`, `actId`, `causeId`, `at`. An index on
-`(place, thing, at)`. `pnpm gen:schema` regenerates `Collections`, the policy table and the reset table;
-`lint:schema` holds them. The record is public facts about acts in a place: its `COLLECTION_POLICIES` entry copies
-`contract_events`' (the wave states the copied policy in its commit).
+None new. No collection, no schema doc, no `gen:schema` run.
 
 ### Fields, per host
 
@@ -326,6 +321,7 @@ whose tropes it joins; depends on no kept collection). Fields: `event` (`left ·
 |---|---|---|---|
 | `bladderL`, `bowelKg`, `bowelWaterL`, `gutTransitKg`, `urgentDwellS` | `EliminationMixin` | the body's snapshot, `holder_snapshots` (wipe) | shades, constructs, corpses: zero |
 | `carried` | `SoilableMixin` | with `deposits` | every host no infected deposit has touched |
+| `leftBy` (`site\|kind` → `{ by: identity path, accident?: true }`) | `SoilableMixin`, beside `deposits` | with `deposits`, in whatever keeps the host: the kept restroom's floor, toilets and basins survive a restart; a drop-in keeps nothing; a garment's rides its wearer's snapshot (`holder_snapshots`, wipe) | every deposit made with no `by` (ordinary wear), which is most |
 | `amenities`, `norms` | `Location`, zone rows | authored | most rows inherit |
 | `amenity` | exit kind rows | authored | every kind but `restroom-door` |
 | `wasteSink` | `ParcelRecord` (claim key) | `parcels` (the wave reads `schema/parcels.yaml` and states its reset) | claims that inherit |
@@ -383,7 +379,7 @@ Reason rows, `C/platform/content/reasons/relief/<code>.yaml`, every line copied 
 ### Names
 
 Grepped across `S/`, `C/*/src`, `docs/subsystems`: `Elimination`, `Waste`, `WasteSink`, `WasteLoad`, `Supplied`,
-`Basin`, `Booth`, `Stall`, `Vacating`, `DropIn*`, `Amenity`, `UpkeepEvent`, `Reclaimer`, `tidies`, `CarriedLoads`
+`Basin`, `Booth`, `Stall`, `Vacating`, `DropIn*`, `Amenity`, `leftBy`, `Reclaimer`, `tidies`, `CarriedLoads`
 are free. Avoided: `Vitals.relieve`; `mind.relief*` (the feed's dials are `mind.urgeNeedRecovery`,
 `mind.urgeNowRecovery`); `HouseRule` (`S/lib/vote/HouseCount.ts:79`, a voting rule: the place's data is `norms`);
 `Vessel` (an item container); `Condition` (a gig clause; the seat's duty is `keeps`); the archetype capability key
@@ -405,7 +401,7 @@ are free. Avoided: `Vitals.relieve`; `mind.relief*` (the feed's dials are `mind.
 **Clock jumps with a logged-in body.** 126 wire files and 21 e2e specs jump the clock. From empty a body reaches
 *need to go now* in about ten game hours and the limit about eighteen later, so one blocking jump (capped at a day)
 cannot reach the limit and chained jumps can. A jump now adds `self.body` cue lines, and a limit soils an underlayer
-and a floor, feeds `filth`, and (after W6) writes an `upkeep_events` row.
+and a floor, feeds `filth`, and (after W6) leaves dirt marked as an accident with the body's name on it.
 
 - **In the tool the long drives already call:** `TestHooks.nourishCharacter`
   (`packages/server/src/backend/TestHooks.ts:992`) calls `emptyUnseen()`. 23 files call `nourish`; 12 more reach it
@@ -423,25 +419,28 @@ and a floor, feeds `filth`, and (after W6) writes an `upkeep_events` row.
 
 | consumer | what it needs |
 |---|---|
-| `S/lib/narrative/Beat.ts` | three entries (`durable: true`), version 3 |
+| `S/lib/narrative/Beat.ts` | three entries (`durable: false`), version 3 |
+| `S/api/narrative.ts:62-66` (`NON_DURABLE_SEATS`) | four mixins join the three |
+| `scripts/check-characterization.ts:49` | `NON_DURABLE_SEAT_CEILING` 3 → 7, with the audit in the commit (the files: `Soilable.ts`, `Hygiene.ts`, `Employed.ts`, `Vitals.ts`); its header prose is updated in the same change |
 | `S/lib/narrative/__tests__/Beat.test.ts:12-31` | the pin and the full map |
 | `S/platform/idea/catalogue/BeatCatalogue.ts:19` | nothing: it refuses an asserted beat named like a detected one, and no shipped asserted beat is `soil`, `tidy` or `trace` (checked: `confess`, `slight`, `honor`) |
 | `S/platform/idea/catalogue/TropeCatalogue.ts:23,100,132` | nothing: the seven tropes close on the new beats or on `harm`, each in one step, so none looks back. If a later trope looks back at one, it adds a `LOOK_BACK_BEATS` entry and a `lookBackRows` case then |
-| `S/platform/idea/api/NarrativeLogic.ts` | the Extra guard, which changes what all 21 shipped tropes write when a role is an Extra (regard no longer lands on or about one; no telling in one's chronicle); `tell` reads a per-role telling. No matcher change for the beats |
-| `scripts/check-tropes.ts:87` | reads the list; eight new rows must parse |
+| `S/platform/idea/api/NarrativeLogic.ts` | the Extra guard, which changes what all 21 shipped tropes write when a role is an Extra (regard no longer lands on or about one; no telling in one's chronicle); No matcher change for the beats |
+| `scripts/check-tropes.ts:87` | reads the list; nine new rows must parse |
 | `S/…/__tests__/roster.test.ts:87,91` | the count rises; no asserted beat redefines a detected one |
 | `C/compact-law/content/law/standing-act.yaml:256-260` (Schedule C) | **untouched**: no law changes; a trope outside the schedule mints nothing through `StandingApi.tropeMatched` |
 | every other pack's trope rows | none ships tropes but `morality-commons` (`find C -path '*tropes*'`) |
-| docs | `narrative.md` § Beats (the table, the version, "seven sources"), `standard-model.md:469`, `tropes-slate` |
+| docs | `narrative.md` § Beats (the table's non-durable row, the version, the seats), `standard-model.md:469`; `tropes-slate` build 2's incident memory is noted as the later home of these three, as it is for `provide` and `tell` |
 
 Drive touch: steps 19-23, 46, 48.
 
-### Dirt gains a record
+### Dirt remembers who left it
 
 | what changes | readers | drive touch |
 |---|---|---|
 | `Soilable.soil` gains `carrying`; the three cleaners gain `by` | every `soil(` caller (optional argument); callers of `washSite` (`Washable.ts:117`, `Hygiene.ts:193,208,264`, `CraftingLogic.ts:5480`), `Floor.sweepInto`, `brushOff` | steps 9, 17, 21, 44-47 |
-| producers write `upkeep_events` | new; nothing read a record before | steps 19-23, 50 |
+| `soil(kind, amount, by?, site?)` now KEEPS `by` | every caller that already passes one, which becomes a remembered leaver: the bleed (`Vitals.ts:5653`, the bleeder), `Hygiene.soilFrom(specs, by)` and so every recipe's and tap's `soils:` (`Producing.soilTheTaker`), crumbs (`Eating.ts:104`, `Freshness.ts:1180`), `testharness soil`. W6 reads each: a bleed passes the `accident` mark; craft and tap dirt on the maker's own hands and apron names the maker and can only be found on themselves; crumbs on a shared floor become eligible for *Leaving It* wherever the place's norm is exceeded (Risks) | steps 17-22, 49 |
+| the three cleaners take `by` and clear `leftBy` with the deposit | `Washable.ts:117`, `Hygiene.ts:193,208,264`, `CraftingLogic.ts:5480`, `Floor.sweepInto`, `brushOff`, `Toilet.flush` | steps 19-21 |
 | `wash`'s cleanser default | every `wash` in every drive and brain now spends soap that is in reach and says *, with soap*: `restocks.ts:236-257` (glasses at the bar), the bathhouse and lavoir drives (`cleanliness`, `textiles`-family), `Tariff.houseCleansers`' own path (unchanged, it names its soap). A drive asserting a wash line where soap stands in reach gains the suffix | steps 9, 14; `cleanliness` re-run at W2 covers it |
 | `kitInoculum` adds `handInoculum()` | every recipe with a maker (`CraftingLogic.ts:1158,1363,2966`); cooking's and hospitality's vitest | step 45 |
 | treatment exposes the patient to a dirty hand's carried load | trade-medicine | unit test |
@@ -459,8 +458,7 @@ Drive touch: steps 19-23, 46, 48.
 | `ParcelRecord` / manifest `wasteSink` | `PackLogic.ts:540,3575`, `ParcelRegistry.ts:500,543`, `lint:schema` | steps 26, 34 |
 | `Location` / zone `fieldMeta` | `SpatialZone.authoredFields.test.ts` | steps 3, 22, 27, 29 |
 | `HeldGoodsMixin`'s removal veto | every `Locker`: the storeroom locker (`LettingWarren.boxGoods`), cloakroom racks (`rack check` / `rack reclaim`), the `Rack` rows in retail. A plain `get` of another's checked good is refused where it may have been allowed; the wave reads `HeldGoods` first and, if a plain `get` is already refused, only the wording changes | step 13 |
-| the telling (`Trope`, `tell`) | 21 shipped rows use `text` only and are unaffected; `roster.test.ts`, `check-tropes.ts` parse the new key | step 46 |
-| `AccountabilityEvent` kind `traced` | every `switch` on `kind` (`AccountabilityEvent.ts:436-478`, blame derivation in `AccountabilityLogic`), the `conduct` and court readers of the ledger | step 46 |
+| `AccountabilityLogic.witnessesOf` → `PerceptionApi.witnessesOf` | the harm ledger's `record` (`AccountabilityLogic.ts:207`); its tests | step 23 |
 | `Avatar.onLinkdead` | `leaveShifts`, `parked`, the drop grace | step 32 |
 | `NPC.Discomfort`; position `keeps`; `parLines` | `NPC.ts:86-88,451,502,522,824`; `Position.ts`; `stockSheetFor` | steps 13, 35 |
 
@@ -471,22 +469,22 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 
 - **C1.** The fill is metabolism's slice; the urge `FeltLadder`; the habit `SleepMixin`'s shape; waste on a surface
   `soil`; in a vessel, bulk; the drain the supply citation reversed; the stall the booth; the drop-in the dorm's door;
-  the NPC task `fends`; the reclaimer `ManaPowered`; the record a ledger that is a `BeatSource`; the seat's judgment
-  the same record; "is it clean" `Condition.cleanHolds`'s read (the floor's band); the lost-and-found a `Locker`;
+  the NPC task `fends`; the reclaimer `ManaPowered`; who left it the `by` that `soil` already takes; the beats the shipped
+  non-durable door; the seat's judgment its holder's own shift; "is it clean" `Condition.cleanHolds`'s read (the floor's band); the lost-and-found a `Locker`;
   supplies a par line; wear `Durable`; the tropes rows.
 - **C2.** *Replaced and deleted here:* the booth chassis and its show-out; the toilet as prose; `WaterFixture`'s
   private supply walk. *Survivors:* `DormDoor` / `DormWarren` (a leased, persisted holding; C5). *The family a piece
-  joins:* the ledgers. `UpkeepEvent` is the seventh `BeatSource`; asked whether it should be `AccountabilityEvent`,
-  the answer is C5. `waterOf` / `powerOf` / `wasteOf` are one walk on one record on one Api.
-- **C3.** Generic names: `UpkeepEvent` ("who left it worse and who cleaned it", any shared place, the requirements'
-  pattern 1), `Amenity`, `Booth`, `DropInRoom`, `Supplied`, `norms`. Each names a pattern the requirements list.
+  joins:* the non-durable beats (`provide`, `tell`, the asserted three, the blood gift) gain three, on the door that
+  family already shares; nothing joins the ledgers. `waterOf` / `powerOf` / `wasteOf` are one walk on one record on one Api.
+- **C3.** Generic names: `leftBy` (any soilable surface in any shared place, the requirements' pattern 1), `Amenity`, `Booth`, `DropInRoom`, `Supplied`, `norms`. Each names a pattern the requirements list.
 - **C4.** Look-alikes after the build: `WaterSupply` / `WasteSink` (intended); `HoldingWarren` / `DropInWarren`
-  (intended); `manure` / `feces` (intended); `AccountabilityEvent` / `UpkeepEvent` (C5); `Condition`'s `clean`
+  (intended); `manure` / `feces` (intended); `stains` / `leftBy` on `Soilable` (C5); `Condition`'s `clean`
   template and a seat's `keeps` (two readers of one band: a gig's escrowed clause and a shift's duty; both call the
   floor's band, neither stores it).
-- **C5.** The record is not the harm ledger: a harm row needs a victim and derives blame; most upkeep rows have no
-  victim and are credit as often as debit. Fouling another's place **does** go on the harm ledger, as the
-  requirements say. The byre keeps its head × days accrual (a herd book, not bodies). The drop-in does not reuse
+- **C5.** `leftBy` does not fold into `stains`: a stain is blood's forensic sample (type, species, a spoiler-gated
+  read by `analyze`), kept for the life of a set stain; `leftBy` is one name per deposit, plain, gone when the dirt
+  is. Upkeep does not go on the harm ledger (a harm row needs a victim and derives blame), except fouling another's
+  home, which does, as the requirements say. The byre keeps its head × days accrual (a herd book, not bodies). The drop-in does not reuse
   `HoldingWarren`. `tidies` does not reuse `restocks` (one room, a stock sheet, `forceCommand`).
 - **C6** (api-normalization-slate Part 8): `ParcelApi`'s three citation reads; `NPC.answerFor` as a growing switch;
   `TestHooks.nourishCharacter` becoming "reset a body"; `lookBackRows` as a switch per beat; the two readers of
@@ -535,7 +533,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   bowl smells by its material's `smells`.
 - **D10 — The three sinks.** `Conduit.takeWaste` (disposal only) adds to `receivedLoad` by kind and to
   `receivedCarrying`; `dischargeLoad()` adds the stock's first-order release; the kg → load conversion is a
-  water-pack dial. `Midden.takeWaste` makes compost. `Reclaimer`: D17.
+  water-pack dial. `Midden.takeWaste` makes compost. `Reclaimer`: D24.
 - **D11 — Toilet and basin.** `Toilet` = `SoilableMixin(DurableMixin(SuppliedMixin(BulkableMixin(FixtureMixin(
   Good)))))` (the build confirms the base against `Receptacle`'s). Ordinary use soils it and its floor a little with
   no `by` (wear is nobody's). `Basin` = `SoilableMixin(WaterFixture)`; a hand wash leaves a little film.
@@ -572,61 +570,70 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   false`, declared by the author, never derived). The engine never refuses on a norm. The matcher stays
   venue-blind: a producer compares state to the norm and writes the row only past it, with `norm` and `band` as beat
   params.
-- **D17 — The record and its producers.** `UpkeepEvent.record` appends one row. Producers:
-  - `left`: `excrete` with `where: here`; leaving a toilet's container with one's own load unflushed in the bowl;
-    `loseControl` (`accident: true`, `avoidable: false`). Written with `by`, `thing`, the act id.
-  - `found`: when a body enters a place or an enclosure holding an open `left` by someone else and the thing's band
-    is past `normFor('upkeep')`. Roles: `of` the leaver, `by` the finder (the witness). This row is the `soil` beat.
-  - `tidied`: a cleaner's `washSite` / `sweepUp` / `flush` of another's load that closes open `left` rows not their
-    own; `onShift` is true when the cleaner is on a shift whose seat `keeps` this place; `witnesses` by the harm
-    ledger's own `witnessesOf` read. This row is the `tidy` beat.
-  - `unwashed`: a body leaves a place that holds a basin with soiled hands and at least one witness present; `staff`
-    is true when it is on shift at a Business operating in a place whose norm is `staffWash`. This row is a `soil`
-    beat with `what: hands`; `staff: true` is what the staff trope row's doubled writes key on.
-  - `kept` / `neglected`: at the end of a shift on a seat with `keeps` (a player's `clock off`, an NPC's shift end in
-    the roster tick), one row: `kept` when every kept place's worst band is within its norm, else `neglected`. `by`
-    is the holder, `of` the Business's appointing authority. `kept` is a `tidy` beat and `neglected` a `soil` beat,
-    each with `duty: shift`.
-  "Whose dirt" is read from the open `left` rows for `(place, thing)`, by the ledger (nothing cached, a restart loses
-  nothing). No who-left-it state is added to `Soilable`.
+- **D17 — Dirt remembers who left it, and four seats raise the beats.** `SoilableMixin` gains `leftBy` beside
+  `deposits`: for each `site|kind`, the last body whose `soil(…, by, …)` put it there, and an `accident` mark.
+  A deposit made with no `by` (ordinary wear) leaves the entry as it was. A wash, a sweep or a flush that takes the
+  deposit takes the entry. Nothing else is stored, and nothing is written per use.
+  Producers of a named deposit in this build: `excrete` with `where: here` (the floor); `Toilet.take` when the load is
+  not flushed (the toilet soils its own bowl site with `by`, so an unflushed bowl is dirt with a name on it, and a
+  flush clears it); `loseControl` (floor and underlayer, `accident`).
+  Each beat is raised once, in one step, by the object whose state holds both people:
+  - **`SoilableMixin.noteFoundBy(finder, norm)`** → `soil` (`what: place`). The entered place or enclosure calls it on
+    its soilable things when a body arrives (`Location`'s and `Booth`'s arrival hooks, passing
+    `normFor('upkeep')`). It fires when the thing's band is past the norm, the dirt at fault has a `leftBy` that is
+    not the finder and not an accident, and it has not already fired for this dirt (a runtime mark on the entry, so
+    ten people walking in tell it once).
+  - **`SoilableMixin`'s cleaners** (`washSite`, `removeSoil`, `sweepUp`, and `Toilet.flush` through them) → `tidy`,
+    when the cleaner `by` removes a deposit whose `leftBy` is someone else. Params `accident` (from the mark) and
+    `onShift` (the cleaner's `EmployedMixin` says whether their shift's seat `keeps` this place).
+  - **`HygieneMixin.noteLeftUnwashed(place)`** → `soil` (`what: hands`). A place that holds a basin calls it on a
+    body leaving. It fires when the hands carry dirt whose `leftBy` is the body itself and
+    `PerceptionApi.witnessesOf(body)` is not empty. `staff` is true when the body is on shift at a Business operating
+    in a place whose norm is `staffWash`.
+  - **`EmployedMixin.judgeShift()`** → `tidy` or `soil` with `duty: shift`. A transient tally on the holder, begun at
+    clock on for a seat with `keeps`: the worst band seen in a kept place, and whether the holder cleaned. At `clock
+    off` (and an NPC's shift end in the roster tick) it reads each kept place's band against its norm, raises the
+    one beat, and is dropped. A restart mid-shift loses the tally and the shift is judged on what the places are at
+    clock off, which is the same reading.
+  - **`VitalsMixin`** → `trace`, at symptom onset (D19).
+  Witnesses come from `PerceptionApi.witnessesOf`. `at`, `actId` and `where` are read from the current act
+  (`ExecutionContextApi`), as the shipped non-durable seats do.
 - **D18 — The three beats.** `soil` roles `soiler`, `affected` (the finder, the one who saw, or the employer);
-  `tidy` roles `tidier`, `for` (whose mess it was, or the employer); `trace` roles `carrier`, `sick`.
-  `UpkeepEvent.occurrences()` maps `found`, `unwashed` and `neglected` → `soil`; `tidied` → one `tidy` per soiler;
-  `kept` → `tidy`. Params: `what` (`place` | `hands`), `duty` (`shift` or absent), `onShift`, `accident`, `staff`,
-  `norm`, `band`. `BEAT_VOCABULARY_VERSION = 3` in the same commit as the list, the test pin and `narrative.md`.
+  `tidy` roles `tidier`, `for` (whose mess it was, or the employer); `trace` roles `carrier`, `sick`. All
+  `durable: false`: a trope may only close on one, and every trope here closes in one step. Params: `what`
+  (`place` | `hands`), `duty` (`shift` or absent), `onShift`, `accident`, `staff`, `norm`, `band`.
+  `BEAT_VOCABULARY_VERSION = 3` in the same commit as the list, the test pin, `NON_DURABLE_SEATS`, the
+  characterization ceiling and `narrative.md`.
 - **D19 — Trace.** `CarriedLoads` ride from the waste to the hand (`carried`), to the food (`kitInoculum` copies the
   maker's `handInoculum()` onto the payload beside `pathogens`), to the eater (`exposeToPathogens` stamps
-  `carriedFrom` on the affliction). When that affliction's symptoms begin, the body writes an `AccountabilityEvent`
-  of kind `traced` (carrier, sick, organism, the carrying act as cause), which is the `trace` beat. The telling
-  lands in both chronicles, in the one third-person telling. The shipped meal `harm` row is unchanged.
+  `carriedFrom` on the affliction). When that affliction's symptoms begin, `VitalsMixin` raises `trace`
+  (carrier, sick, `organism`) once and clears `carriedFrom`. The one third-person telling lands in both chronicles. The shipped meal `harm` row is unchanged.
 - **D20 — Fouling.** `excrete` with `where: here` in a place whose `ParcelApi.ownerOf` is a player other than the
-  actor records shipped `harm` (`consented: false`, `sessionId: foul:<place>:<act>`) A place a group, an organization or an office owns records nothing here: a public
+  actor records shipped `harm` (`consented: false`, `sessionId: foul:<place>:<act>`, a `foul` param on its
+  occurrence). A place a group, an organization or an office owns records nothing here: a public
   street waits for public-indecency law.
-- **D21 — The job is judged on the upkeep record.** A position's `keeps` lists the places it keeps. Nothing is
-  written at clock on. At the shift's end the `kept` / `neglected` row of D17 is the whole judgment. The contract
-  ledger, the three shipped promise tropes and Schedule C are untouched.
-- **D22 — The tropes.** Eight rows in `C/morality-commons/content/tropes/` for the seven tropes, each with an
+- **D21 — The job is judged at `clock off`.** A position's `keeps` lists the places it keeps. Nothing is written at
+  clock on or during the shift. `judgeShift()` (D17) is the whole judgment. The contract ledger, the three shipped
+  promise tropes and Schedule C are untouched.
+- **D22 — The tropes.** Nine rows in `C/morality-commons/content/tropes/` for the seven tropes, each with an
   authored `key:`, each closing in one step. Magnitudes are calibrated against the shipped roster (a broken promise
   is trait −2 and regard −15; a murder in plain sight −3 and −20; a slight regard −3; seeing a job through +2):
 
-  | row | closes on | where | writes | telling (`text`, or `as` per role) |
-  |---|---|---|---|---|
-  | `leaving-it-for-the-next-person` | `soil` | `what: place`, no `duty` | soiler diligence −1, compassion −1; affected's regard of soiler −5 | "You left the restroom worse than you found it, and Mara went in after you." |
-  | `cleaning-up-after-someone-else` | `tidy` | `onShift: false`, `accident: false`, no `duty` | tidier generosity +2; witnesses' regard +5 | "You cleaned up a mess in the restroom that wasn't yours." |
-  | `covering-for-someone` | `tidy` | `accident: true` | tidier compassion +2; `for`'s regard of tidier +15 | "You helped Mara clean up after her accident." |
-  | `just-doing-the-job` | `tidy` | `duty: shift` | tidier diligence +1; `for`'s regard +3; `repeat` halving within a game month, so a kept shift is quiet praise and never a faucet | "You kept the restroom clean through your shift." |
-  | `letting-it-go` | `soil` | `duty: shift` | soiler diligence −2; affected's regard −10 | "You let the restroom go on your shift." |
-  | `didnt-wash-your-hands` | `soil` | `what: hands`, `staff: false` | soiler diligence −1; witnesses' regard −3 | "You left the restroom without washing your hands, and Mara saw." |
-  | `didnt-wash-your-hands-on-the-job` | `soil` | `what: hands`, `staff: true` | the same, doubled: −2 and −6 | the same line |
-  | `typhoid-mary` | `trace` | n/a | carrier compassion −2; renown from `sick`, at the roster's smallest step; sick's regard of carrier −20 | `as: { carrier: "The salmonella that laid Iffy low came from your hands.", sick: "Your salmonella came from Dave's hands." }` |
-  | `fouling-someones-doorstep` | `harm` | the param D20's row sets (`foul: true`) | victim's regard of fouler −15; renown from the victim, the smallest step | "You fouled Iffy's home." |
+  | row | cast → beat roles | closes on | where | writes | telling |
+  |---|---|---|---|---|---|
+  | `leaving-it-for-the-next-person` | `leaver` → soiler, `next` → affected | `soil` | `what: place`, no `duty` | leaver diligence −1, compassion −1; next's regard of leaver −5 | "{{ leaver }} left the restroom worse than they found it, and {{ next }} went in after them." |
+  | `cleaning-up-after-someone-else` | `cleaner` → tidier | `tidy` | `onShift: false`, `accident: false`, no `duty` | cleaner generosity +2; witnesses' regard +5 | "{{ cleaner }} cleaned up a mess in the restroom that wasn't theirs." |
+  | `covering-for-someone` | `helper` → tidier, `helped` → for | `tidy` | `accident: true` | helper compassion +2; helped's regard of helper +15 | "{{ helper }} helped {{ helped }} clean up after an accident." |
+  | `just-doing-the-job` | `keeper` → tidier, `employer` → for | `tidy` | `duty: shift` | keeper diligence +1; employer's regard +3; `repeat` halving within a game month | "{{ keeper }} kept the restroom clean through their shift." |
+  | `letting-it-go` | `keeper` → soiler, `employer` → affected | `soil` | `duty: shift` | keeper diligence −2; employer's regard −10 | "{{ keeper }} let the restroom go on their shift." |
+  | `didnt-wash-your-hands` | `person` → soiler, `witness` → affected | `soil` | `what: hands`, `staff: false` | person diligence −1; witnesses' regard −3 | "{{ person }} left the restroom without washing their hands, and {{ witness }} saw." |
+  | `didnt-wash-your-hands-on-the-job` | the same | `soil` | `what: hands`, `staff: true` | doubled: −2 and −6 | the same line |
+  | `typhoid-mary` | `carrier`, `sick` | `trace` | n/a | carrier compassion −2; renown from sick, the roster's smallest step; sick's regard of carrier −20 | "The salmonella that laid {{ sick }} low came from {{ carrier }}'s hands." |
+  | `fouling-someones-doorstep` | `fouler` → the harm row's initiator, `owner` → its victim | `harm` | `foul: true` | owner's regard of fouler −15; renown from owner, the smallest step | "{{ fouler }} fouled {{ owner }}'s home." |
 
-  That is nine lines for eight row files: the job's two halves are two rows, and hands has a plain and a staff row.
-  ⚠ The shipped tellings are third person over role names (`{{ promiser }} gave their word…`); the transcript's are
-  second person. W7's first act is to read how the chronicle renders the reader's own role (`NarrativeLogic.tell`,
-  `Persona.recordDeed`). If it already says "You", the rows are authored in the shipped form and render as the
-  transcript; if it does not, that is a line the requirements approve and the code cannot yet say, and the wave
-  stops and asks rather than rewording either.
+  Nine rows for the seven tropes: the job's two halves are two rows, and hands has a plain and a staff row. The
+  tellings are the requirements', word for word, in the roster's third person. ⚠ "the restroom" and "salmonella" are
+  literal in the approved lines; a second venue or organism reads the same words until the owner asks for a param.
 
 **The lounge and its keepers**
 
@@ -707,13 +714,12 @@ No guard re-narrows a host: `producesWaste()` is the species capability read, th
 ## Convention conformance
 
 - `props:` / `cast:` for every placement; no `container:`. Locations, not rooms; kept by class (P6).
-- Namespaces: kernel under `S/platform/thing`, `S/lib/{metabolism,species,supply,place,boundary,upkeep,behavior}`;
+- Namespaces: kernel under `S/platform/thing`, `S/lib/{metabolism,species,supply,place,boundary,behavior}`;
   generic-objects' classes under `/generic-objects/…` with rows in the commons; arcana's `Reclaimer` at
   `/system/arcana/thing/Reclaimer`; dirt rows in `C/platform/content/dirt/`; bulk rows in base-library; tropes in
   `/morality`; the recipe in trade-plumbing; lounge rows under `/world/lounge`.
-- ✅ `S/lib/upkeep/` — a **new subsystem folder** for the pattern-1 record (no home in `cleanliness`, `employment` or
-  `narrative`), and the **new collection `upkeep_events`**: both **approved by the owner, 2026-12-21** (*"yes approve
-  both"*). No new module category.
+- The `S/lib/upkeep/` folder and the `upkeep_events` collection an earlier draft proposed are **dropped at the
+  owner's request, 2026-12-21**. No new module category, folder or collection.
 - Module scope declares; no free helper; no new `eslint-disable`. Packs import the kernel by specifier only;
   generic-objects imports neither water nor arcana; nothing imports `morality-commons` (`lint:tropes`).
 - Verbs on objects: `body.excrete`, `toilet.flush`, `sink.takeWaste`, `location.amenityAnswer`, `booth.vacate`.
@@ -728,13 +734,16 @@ No guard re-narrows a host: `producesWaste()` is the species capability read, th
   `grep -rn "TpaBooth\|BoothChassis"` plus tests that build `tpa/src/thing` paths from pieces. **P27** n/a.
   **P29** a titleholder authors `norms`, `amenities` and `wasteSink`: norms are read by tropes only and can refuse
   nothing; `serves` is re-checked at the flush; a home-authored `norms: { upkeep: clean }` can make a visitor's act
-  a trope there, which is the venue's norm working. **P30** nothing is per connection. **P31** `by` / `of` on the
-  record are identity paths, attribution on a ledger; no name is stored. **P32** in memory only: the ladders' last
-  band, a booth's arrival timers, a live drop-in copy (re-minted clean), `tidies`' place on its round (it starts the
+  a trope there, which is the venue's norm working. **P30** nothing is per connection. **P31** `leftBy.by` and
+  `carriedFrom` are identity paths, read by the beat seats (attribution that something reads); no name is stored;
+  the lasting attribution is the trope's own write to the trait record and the chronicle. **P32** in memory only: the ladders' last
+  band, a booth's arrival timers, a live drop-in copy (re-minted clean), a shift's tally (D17 says what a restart does to it), `noteFoundBy`'s
+  told-once mark (after a restart one more arrival may tell it once more), `tidies`' place on its round (it starts the
   round again; step 49's "Stew on his round" is met by his standing on stage and resuming). **P33** no private
   record.
-- **Gates:** `lint:family` whole. Watch `lint:schema` (the new collection), `lint:tropes`,
-  `lint:characterization` (no new write outside the matcher; no new `occurred` seat), `lint:instanceable`,
+- **Gates:** `lint:family` whole. Watch `lint:tropes`,
+  `lint:characterization` (no write outside the matcher; the non-durable seat ceiling rises 3 → 7 by the named
+  audit, never by a quotation), `lint:schema` (`ParcelRecord`'s field only), `lint:instanceable`,
   `lint:mixin-names`, `lint:mixin-clusters` (`Soilable`, `Vitals`, `Location`), `lint:lib-statics`,
   `lint:object-verbs`, `lint:one-word`, `lint:command-views`, `lint:folders`, `lint:row-repeats`, `lint:locations`,
   `lint:reachability`, `lint:data-ideas`, `lint:counters`, and the new `lint:restrooms`.
@@ -756,10 +765,11 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
 - **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
 - **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
   shop and public convenience.
-- **W6 — the commons, the norms, the beats.** N11, N12, D16-D20; the schema doc and `gen:schema`; the three
-  cleaners' `by`; `AccountabilityEvent`'s kind; the matcher's Extra guard; `Beat.test.ts`; `narrative.md` § Beats in
+- **W6 — the commons, the norms, the beats.** N12, D16-D20: `leftBy` and its census of `by`-passing callers; the
+  three cleaners' `by`; `noteFoundBy`, `noteLeftUnwashed`, the `trace` seat; `PerceptionApi.witnessesOf`;
+  `NON_DURABLE_SEATS` and the characterization ceiling; the matcher's Extra guard; `Beat.test.ts`; `narrative.md` § Beats in
   the same commit as the version.
-- **W7 — the seat's judgment and the tropes.** `keeps`, the shift-end row, D21, D22 (eight rows); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
+- **W7 — the seat's judgment and the tropes.** `keeps`, the shift tally and `judgeShift()`, D21, D22 (nine rows); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
 - **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, the two par lines, the Market Street shop's stock lines and exemplars, the
   lost-and-found box and `HeldGoods`' owner-only veto.
 - **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
@@ -783,8 +793,8 @@ later wave adds a sink, a place or a reader.
 | a restroom door | `go restroom` | the kind row's keywords | an `exits:` entry naming the kind | the warren on first traverse | n/a |
 | the answer | (the refusal's words) | `Location.amenityAnswer` | `amenities:` declared in `fieldMeta` | zone lookup | n/a |
 | norms | n/a | `Location.normFor` at each producer | `norms:` declared in `fieldMeta` | zone lookup | n/a |
-| the record | n/a | the producers in D17 | `upkeep_events` in `Collections` | n/a | n/a |
-| a beat | n/a | `UpkeepEvent.afterSave` → `NarrativeApi.recorded` | `Beat.ts` | the matcher re-reads the stored row | n/a |
+| who left it | n/a | `soil`'s `by`, from the three producers in D17 | `leftBy` in `Soilable.fieldMeta` (persistent, runtime state) with its restore door | with its host | n/a |
+| a beat | n/a | the four seats; each must be in `NON_DURABLE_SEATS` or `occurred` throws (a unit test raises each through the real gate) | `Beat.ts` | n/a | n/a |
 | a trope | n/a | closing beat index (`TropeCatalogue.closingOn`) | the row, installed with the pack | the catalogue on a beat | `where:` params spelled as the producer writes them (a misspelled param never matches and says nothing: each trope gets a unit test that fires it) |
 | the reclaimer | (the flush) | the claim's `wasteSink` | its row, `mainsRef`, `returnsTo` | at flush | n/a |
 | the cleaner seat | `job apply`, `clock on` | the position on the Business | `business.yaml` | the booted Business | shipped |
@@ -816,7 +826,7 @@ later wave adds a sink, a place or a reader.
 | the two bugs | W0 |
 | a restart | W3-W9 (step 49) |
 
-Every criterion maps. The one open item is a word (`take`), not a capability.
+Every criterion maps.
 
 ## Test & gate strategy
 
@@ -825,8 +835,9 @@ limit's dwell and its freezes; paper; `carried` with its source through hand, fo
 `drainReserveByEffect`; `Toilet.flush` against fakes, its wear and its full bowl; `Conduit.takeWaste` and the
 release arithmetic (the outfall's week against the river's decay is proved here); `Reclaimer` returning water,
 pricing solids, backing up; `Booth` occupancy and `vacate`; `Stall`'s latch; `DropInWarren` mint, occupied, restage;
-`amenityAnswer` and `normFor` over a zone chain; each `UpkeepEvent` producer and `occurrences()`; one test per trope
-that fires it and one that does not (the dive bar's norm); the shift's `kept` and `neglected` rows; `tidies` over a
+`amenityAnswer` and `normFor` over a zone chain; `leftBy` kept, overwritten, cleared and restored; each of the four seats through the real `occurred` gate, firing
+and not firing (own dirt, an accident, within the norm, already told); one test per trope
+that fires it and one that does not (the dive bar's norm); `judgeShift()` both ways and after a restart mid-shift; `tidies` over a
 two-room fixture (a month of flushes wearing a toilet is arithmetic here); the gate's own fixtures; #364; #317.
 
 **Blocking drive** (each checkpoint failed once on purpose first):
@@ -879,8 +890,16 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 - **The non-cardinal rule** runs when an exit is added; a destination-less door is checked at mint instead.
 - **`out` from a staged same-zone restroom** must be an exit the bare verb finds; check whether `out` matches a
   keyword before authoring the fixtures' staged rooms. The lounge's is `up`.
-- **`lint:lib-statics`** may count `UpkeepEvent.record`; the answer is the caller audit and a home on `NarrativeApi`,
-  never `@internal`.
+- **Keeping `by` reaches producers that already pass one.** A bleed is marked an accident in W6. Crumbs dropped by
+  an eater on a shared floor, past the place's norm, become *Leaving It for the Next Person* for whoever walks in
+  next. That is pattern 1 working on a dining room, and it is new behavior outside a restroom whose telling says
+  "the restroom" (the planner's report raises it).
+- **Non-durable means no look-back and no memory.** A beat that fires while the roster pack is not installed, or
+  while the affected person's body is not loaded, is gone. tropes-slate build 2's incident memory is where these
+  three get a ledger.
+- **`witnessesOf` moving to `PerceptionApi`** adds a static to an Api; if `lint:object-verbs` or a ceiling counts
+  it, the alternative is each seat asking the harm ledger's logic through `AccountabilityApi`, decided by the
+  caller audit.
 - **The underlayer's site** is the part the `waist` slot covers, else `trunkSite()`.
 - **Load units** on the conduit are dimensionless; the conversion dial is calibrated against the outfall's 0.6/s.
 - **#364's hypothesis may be wrong**; then that half re-plans and #317 lands alone.
