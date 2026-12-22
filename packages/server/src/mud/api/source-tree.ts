@@ -31,6 +31,8 @@ import { HotReloadApi } from './hot-reload';
 import { SourceTreeLogic } from '../platform/idea/api/SourceTreeLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export { SourceTreeSandboxError } from '../lib/shell/SourceTreeSandboxError';
 
@@ -361,6 +363,18 @@ export class SourceTreeApi {
 
   public static async mv(src: string, dst: string): Promise<void> {
     return logic().mv(src, dst);
+  }
+
+  /**
+   * ⭐ Resolves once every file write queued at the moment of the call
+   * has landed (P32): the planned stop waits on it before the process
+   * ends, so a write in flight is kept rather than cut. Only a root may
+   * call it (`SystemRoot`, as `WorldClockApi.shutdown`: the stop runs
+   * under its own root).
+   */
+  @CallSecurity(SecurityPolicies.SystemRoot)
+  static settleWrites(): Promise<void> {
+    return logic().settleWrites();
   }
 }
 

@@ -716,7 +716,10 @@ export default class SchedulerRegistry extends Idea {
     // A step you were barged out of still cost you the part you did.
     if (
       isDurativeActivity(e) &&
-      (reason === 'cancelled' || reason === 'replaced' || reason === 'preconditions-changed')
+      (reason === 'cancelled' ||
+        reason === 'replaced' ||
+        reason === 'preconditions-changed' ||
+        reason === 'token-stopped')
     ) {
       this.emitExertion(e, this.elapsedFraction(e));
     }
@@ -852,8 +855,8 @@ export default class SchedulerRegistry extends Idea {
    * ⭐ Run an engagement's next step (cms D9): at once for a hand's work;
    * for work an access token began, only after the token is admitted again
    * (`AccessTokenApi.continues` — the character told why when it is not),
-   * and a refused step ends the engagement, so it neither runs nor ticks
-   * again.
+   * and a refused step ends the engagement `token-stopped`, so it neither
+   * runs nor ticks again.
    */
   private stepThen(id: string, step: () => void): void | Promise<void> {
     const continuation = this.continuations.get(id);
@@ -869,7 +872,9 @@ export default class SchedulerRegistry extends Idea {
         return;
       }
       const live = this.engagementsById.get(id);
-      if (live) this.terminate(live, 'preconditions-changed');
+      // ⭐ `token-stopped` (cms D9): the character was told the `Stopped:`
+      // line; it is not their own walking away (no abandonment recorded).
+      if (live) this.terminate(live, 'token-stopped');
     })();
   }
 

@@ -94,6 +94,14 @@ export interface ScheduleOptions {
    * pack or a controller naming the system throws.
    */
   system?: string;
+  /**
+   * ⭐ Called once when work an access token began is stopped at a fire
+   * (cms D9): the token was revoked or has expired, the character was told
+   * the `Stopped:` line, and the handle is cancelled. Whatever waited on
+   * the fire ends here (a script's slice ends the script) rather than
+   * waiting forever.
+   */
+  onStop?: () => void;
 }
 
 export interface RecurringOptions extends ScheduleOptions {
@@ -285,7 +293,10 @@ export class ScheduleApi {
           return;
         }
         _unindexHandle(birthScope, handle);
-        planRun(causing, fn, birthScope, () => handle.cancel());
+        planRun(causing, fn, birthScope, () => {
+          handle.cancel();
+          if (opts?.onStop !== undefined) opts.onStop();
+        });
       }, delayMs > 0 ? leg : delayMs);
     };
     let timer = arm();
@@ -332,7 +343,14 @@ export class ScheduleApi {
     let timeout: ReturnType<typeof setTimeout> | null = null;
     let interval: ReturnType<typeof setInterval> | null = null;
     // A fire the token refuses cancels the whole recurrence (cms D9).
-    const stop = (): void => handle.cancel();
+    let stopped = false;
+    const stop = (): void => {
+      handle.cancel();
+      // Two fires in flight may both be refused: the holder is told once.
+      if (stopped) return;
+      stopped = true;
+      if (opts?.onStop !== undefined) opts.onStop();
+    };
 
     const fireFixedDelay = (): void => {
       if (cancelled) return;

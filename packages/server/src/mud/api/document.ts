@@ -892,6 +892,18 @@ export class DocumentApi {
   static delete(path: string): Promise<boolean> {
     return logic().delete(path);
   }
+
+  /**
+   * ⭐ Resolves once every document write queued at the moment of the call
+   * has landed (P32): the planned stop waits on it before the process
+   * ends, so a write in flight is kept rather than cut. Only a root may
+   * call it (`SystemRoot`, as `WorldClockApi.shutdown`: the stop runs
+   * under its own root).
+   */
+  @CallSecurity(SecurityPolicies.SystemRoot)
+  static settleWrites(): Promise<void> {
+    return logic().settleWrites();
+  }
 }
 
 SecurityApi.decorateApiClass(DocumentApi);

@@ -388,6 +388,18 @@ export class TemplateApi {
   public static async restoreFromTemplate(stuff: Stuff): Promise<void> {
     return logic().restoreFromTemplate(stuff);
   }
+
+  /**
+   * ⭐ Resolves once every row write queued at the moment of the call
+   * has landed (P32): the planned stop waits on it before the process
+   * ends, so a write in flight is kept rather than cut. Only a root may
+   * call it (`SystemRoot`, as `WorldClockApi.shutdown`: the stop runs
+   * under its own root).
+   */
+  @CallSecurity(SecurityPolicies.SystemRoot)
+  static settleWrites(): Promise<void> {
+    return logic().settleWrites();
+  }
 }
 
 SecurityApi.decorateApiClass(TemplateApi);

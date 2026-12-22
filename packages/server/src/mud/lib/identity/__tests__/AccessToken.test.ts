@@ -67,6 +67,20 @@ describe('AccessToken', () => {
     expect(token({ extent: null }).extentWords()).toBe('everywhere');
   });
 
+  it('stops work it began with the Stopped: rows — the expiry as the stop line says it, "Dec 30" (cms D9)', () => {
+    const DEC_30 = Date.UTC(2026, 11, 30, 18, 0, 0);
+    const t = token({ expiresAt: DEC_30 });
+    expect(t.stopRefusal(DEC_30 - 1)).toBeNull();
+    const expired = t.stopRefusal(DEC_30);
+    expect(expired?.reason).toBe('token-stopped-expired');
+    expect(expired?.facts).toEqual({ name: 'laptop', date: 'Dec 30' });
+    // The door's own refusal keeps its date as it shipped.
+    expect(t.refusal(null, null, DEC_30)?.facts).toEqual({ name: 'laptop', date: '30 December' });
+    const revoked = token({ revokedAt: 1 }).stopRefusal(JAN_12 - 1);
+    expect(revoked?.reason).toBe('token-stopped-revoked');
+    expect(revoked?.facts).toEqual({ name: 'laptop' });
+  });
+
   it('marks an act with its name, grant and id — never the secret — frozen (cms D22)', () => {
     const mark = token().toMark();
     expect(mark).toMatchObject({

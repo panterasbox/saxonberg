@@ -148,6 +148,17 @@ export class Coroutine {
     this.finish({ aborted: reason });
   }
 
+  /**
+   * ⭐ The access token that began the run was revoked or has expired, and
+   * a step it waited on was stopped (cms D9): the run ends `token-stopped`
+   * — its awaited step and sub-blocks with it — rather than staying
+   * suspended forever. The character was told the `Stopped:` line at the
+   * step. An arrow, so it is handed to the clock as itself.
+   */
+  private readonly stopByToken = (): void => {
+    this.cancel("token-stopped");
+  };
+
   /* ─────────────────────────── the pump ─────────────────────────── */
 
   private async pump(start: Next): Promise<void> {
@@ -211,7 +222,7 @@ export class Coroutine {
       }
 
       if (effect.kind === "slice") {
-        await this.reschedule();
+        await this.reschedule(this.stopByToken);
         if (this.isCancelled()) return;
         next = { thrown: false, value: undefined };
         continue;
@@ -236,6 +247,7 @@ export class Coroutine {
             if (this.state === "cancelled") return;
             void this.pump({ thrown: false, value: undefined });
           },
+          { onStop: this.stopByToken },
         );
         return;
       case "every":
@@ -246,6 +258,7 @@ export class Coroutine {
             if (this.state === "cancelled") return;
             void this.runBlock(request.block);
           },
+          { onStop: this.stopByToken },
         );
         return;
       case "when":
@@ -260,6 +273,7 @@ export class Coroutine {
               if (this.state !== "cancelled") void this.pump({ thrown: false, value: undefined });
             });
           },
+          { onStop: this.stopByToken },
         );
         return;
     }
@@ -318,6 +332,7 @@ export class Coroutine {
             schedule(ENGAGED_RECHECK_SECONDS); // not done yet — re-check
           }
         },
+        { onStop: this.stopByToken },
       );
     };
     schedule(durationSeconds);

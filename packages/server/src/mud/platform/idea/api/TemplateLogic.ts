@@ -72,6 +72,12 @@ const rowWrites = new SerialQueue();
  */
 @Unshadowable
 export class TemplateLogic extends ApiLogic {
+  /** See {@link TemplateApi.settleWrites}. */
+  @CallSecurity(TemplateApiCallers)
+  public settleWrites(): Promise<void> {
+    return rowWrites.allSettled();
+  }
+
   /** See {@link TemplateApi.saveTemplate}. */
   @CallSecurity(TemplateApiCallers)
   public async saveTemplate(

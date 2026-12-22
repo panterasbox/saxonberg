@@ -34,6 +34,12 @@ import { SensorMixin } from '../../lib/message/Sensor';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { Interpreter, type DispatchFn, type RescheduleFn } from '../../lib/script/Interpreter';
+import { Scope } from '../../lib/script/Scope';
+import { CommandDefinition } from '../../lib/command/CommandDefinition';
+import type { CommandContext, CommandModel } from '../command';
+import type { Affordance, AffordanceMatch, CommandGiver } from '../../lib/command/CommandGiver';
+import type { Script } from '../../lib/script/ast';
 
 const ID = 'f'.repeat(64);
 const NAME = 'deploy-bot';
@@ -138,7 +144,7 @@ describe('a scheduled callback (ScheduleApi)', () => {
     expect(reads).toBe(readsAfter);
   });
 
-  it('after expiry it stops and tells the expired line, with the date as the door tells it', async () => {
+  it('after expiry it stops and tells the expired line, with the date as the stop line tells it', async () => {
     record = { ...record, expiresAt: Date.now() + 15 };
     const body = makeStuff(() => new Body());
     const fired = vi.fn();
@@ -146,7 +152,7 @@ describe('a scheduled callback (ScheduleApi)', () => {
     await settle();
     expect(fired).not.toHaveBeenCalled();
     expect(told).toEqual([
-      { code: 'token-stopped-expired', facts: { name: NAME, date: new AccessToken(ID, record).expiryDate() } },
+      { code: 'token-stopped-expired', facts: new AccessToken(ID, record).stopRefusal(Date.now())?.facts },
     ]);
   });
 
@@ -199,6 +205,50 @@ describe('a world-clock step (a coroutine\'s and a `do` script\'s resume)', () =
     expect(stepped).toHaveBeenCalledTimes(1);
     expect(told).toEqual([{ code: 'token-stopped-revoked', facts: { name: NAME } }]);
     expect(handle.nextFireAt).toBeNull();
+  });
+
+  it('⭐ a waiting script is ENDED, not left suspended: `token-stopped`, the line once, its tail never runs', async () => {
+    const ECHO = CommandDefinition.fromYaml(
+      'verbs: [echo]\ncontroller: noop\ndescription: d\nargs:\n  - name: msg\n    type: string\n',
+      '<test>',
+    );
+    const giver = {
+      getAffordances: () => [{ command: ECHO, source: giver, bucket: 'self' }],
+      getAvailableCommands: () => [ECHO],
+      getContainer: () => null,
+      matchAffordances: (parsed: { verb: string }): AffordanceMatch => ({
+        ok: true,
+        matches: (giver.getAffordances() as unknown as Affordance[]).filter((a) => a.command.hasVerb(parsed.verb)),
+        usage: '',
+      }),
+    } as unknown as Stuff & CommandGiver;
+    const echoed: string[] = [];
+    const dispatch: DispatchFn = async (command, model: CommandModel) => {
+      if (command.getPrimaryVerb() === 'echo') echoed.push(String(model.msg));
+      return { getNotes: () => [], getStatus: () => 'ok', note: () => {}, setStatus: () => {} } as unknown as CommandContext;
+    };
+    const reschedule: RescheduleFn = async () => {};
+    const echo = (text: string) => ({ kind: 'command', word: 'echo', args: [{ kind: 'literal', value: text }] });
+    const script = {
+      kind: 'script',
+      statements: [
+        echo('a'),
+        { kind: 'command', word: 'wait', args: [{ kind: 'literal', value: '1s' }] },
+        echo('b'),
+      ].map((command) => ({ kind: 'pipeline', commands: [command] })),
+    } as unknown as Script;
+    const limits = { sliceSteps: 10000, maxSteps: 10000, maxDispatch: 10000, maxDepth: 64 };
+    const body = makeStuff(() => new Body());
+    const co = asToken(body, () => new Interpreter(giver, limits).startCoroutine(script, new Scope(), dispatch, reschedule));
+    await co.whenFirstYield();
+    expect(co.getState()).toBe('suspended');
+    revoke();
+    WorldClockApi._advanceForTesting(1000);
+    await settle();
+    expect(co.getState()).toBe('cancelled');
+    expect((await co.whenSettled()).aborted).toBe('token-stopped');
+    expect(echoed).toEqual(['a']);
+    expect(told).toEqual([{ code: 'token-stopped-revoked', facts: { name: NAME } }]);
   });
 
   it('after expiry a waiting step stops with the expired line', async () => {
@@ -263,7 +313,7 @@ describe('an engagement (SchedulerApi)', () => {
     WorldClockApi._advanceForTesting(1000);
     await settle();
     expect(done).not.toHaveBeenCalled();
-    expect(aborted).toHaveBeenCalledWith('preconditions-changed');
+    expect(aborted).toHaveBeenCalledWith('token-stopped');
     expect(told).toEqual([{ code: 'token-stopped-revoked', facts: { name: NAME } }]);
     expect(body.getEngagementBySlot('body')).toBeUndefined();
   });

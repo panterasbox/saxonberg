@@ -162,11 +162,22 @@ A scheduled callback, a world-clock step (a coroutine's or a `do` script's
 resume) and an engagement's emission and completion each ask
 `AccessTokenApi.continues(claim)` before a marked step runs: the token is
 read afresh and admitted for `run`. Revoked or expired, the step does not
-run, its own handle is cancelled (an engagement ends), and the character
-hears *"Stopped: the token "…" is revoked."* / *"…expired on …"*; barred,
-its account gone or a scope lost, it stops with no new line. A hand's
-continuation takes the synchronous path, unchanged. The three funnels are
-enumerated by a test that fails on a fourth.
+run, its own handle is cancelled, and the character hears *"Stopped: the
+token "…" is revoked."* / *"…expired on Dec 30."* (`AccessToken.stopRefusal`
+— the stop line's own date, short month and day; the door's `token-expired`
+keeps *"30 December"*), **once per piece of work** (one line per mark, so a
+`do` script stopped at its own engagement and at its wait says it once);
+barred, its account gone or a scope lost, it stops with no new line. What
+waited on the step ends with it: an engagement ends with the abort reason
+`token-stopped` (no abandonment recorded — the worker did not walk away),
+and a script's resume, `every`, `when` or slice ends the script
+`token-stopped` through the schedule's `onStop` (`ScheduleApi` and
+`WorldClockApi` options), which `reportStop` does not word — the `Stopped:`
+line was said. ⚠ An engagement's own `onAbort` still speaks its own
+interruption line where it has one (*"Your search is interrupted."*): no
+abort reason is silent framework-wide. A hand's continuation takes the
+synchronous path, unchanged. The three funnels are enumerated by a test
+that fails on a fourth.
 
 Work with no deferred step (a detached async body) is held by the mark
 itself: `AccessTokenLogic` keeps one live value per admitted id, `revoke`

@@ -73,6 +73,12 @@ const fileWrites = new SerialQueue();
  */
 @Unshadowable
 export class SourceTreeLogic extends ApiLogic {
+  /** See {@link SourceTreeApi.settleWrites}. */
+  @CallSecurity(SourceTreeApiCallers)
+  public settleWrites(): Promise<void> {
+    return fileWrites.allSettled();
+  }
+
   /** See {@link SourceTreeApi.getSandboxRoot}. */
   @CallSecurity(SourceTreeApiCallers)
   public getSandboxRoot(): string {

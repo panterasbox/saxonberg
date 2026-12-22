@@ -10,7 +10,7 @@ uniformly across all activity shapes.
 Wave 1 ships the substrate — `EngagedMixin` on `Character`,
 `SchedulerApi` with the five-outcome start contract, the
 activity-class registry that makes lifecycle dispatch HMR-aware, the
-six framework-intrinsic abort reasons, and the `cancel` verb. **No
+seven framework-intrinsic abort reasons, and the `cancel` verb. **No
 v1 controllers register engagements yet.** Walking, mounting,
 sitting, reading, etc. stay synchronous — v1's game-feel target is
 responsive controllers, not durative content for its own sake. The
@@ -133,7 +133,7 @@ fires on what cadence; the scheduler owns the timers.
 
 **Cancelability on the wire.** Every `Engagement` ships with
 `EngagementStartedNote.cancelable: boolean`, computed at start time.
-v1 default is `true`. The six framework-intrinsic abort reasons
+v1 default is `true`. The seven framework-intrinsic abort reasons
 are always accepted, so the `cancel` verb always works against
 every v1 activity. Authors who later need a non-cancelable
 engagement (a resolved fall, a checkmate animation) set
@@ -469,7 +469,7 @@ registry from its own `lib/<subsystem>/abort-reasons.ts` (or, for
 small augmentations, inline at the top of the subsystem's primary
 mixin file — the activity framework does this in `Engaged.ts`).
 
-The six framework-intrinsic reasons:
+The seven framework-intrinsic reasons:
 
 | Reason                  | Fired when                                                |
 |-------------------------|-----------------------------------------------------------|
@@ -479,6 +479,7 @@ The six framework-intrinsic reasons:
 | `host-destroyed`        | The engagement's `getHost()` Stuff was destructed.        |
 | `thrown`                | `onComplete` / `onAbort` / emission event threw.          |
 | `restart`               | The world reached a reboot's zero; a CONNECTED body's acts only (see below). |
+| `token-stopped`         | The access token that began the work was revoked or expired at a step; the character was told the `Stopped:` line (access-tokens.md). Not the worker's own ending. |
 
 Other reasons live in their owning subsystems — `combat`,
 `social-interrupt`, `posture-changed`, `environmental`. None belong here; they augment as
@@ -487,7 +488,7 @@ their content earns the framework slot.
 ### Acceptance policy
 
 `interruptibleBy: Set<AbortReason>` is an **opt-in list for
-non-framework-intrinsic reasons**. The six framework-intrinsic
+non-framework-intrinsic reasons**. The seven framework-intrinsic
 reasons are always accepted — you can't opt out of "the framework
 is aborting you because you called cancel." Other reasons abort the
 engagement only if they appear in `interruptibleBy`.

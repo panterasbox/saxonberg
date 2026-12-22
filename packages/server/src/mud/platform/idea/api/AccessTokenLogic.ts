@@ -38,6 +38,7 @@ import {
   TOKEN_SCOPES,
   TOKEN_SCOPE_REFUSALS,
   type AccessTokenRecord,
+  type AgentMark,
   type TokenScope,
 } from '../../../lib/identity/AccessToken';
 
@@ -145,6 +146,8 @@ export class AccessTokenLogic extends ApiLogic {
    * they closed over (access-tokens.md § Work a token began).
    */
   private live: Map<string, AccessToken> = new Map();
+  /** The work already told its `Stopped:` line (cms D9) — one line per mark. */
+  private toldStop: WeakSet<AgentMark> = new WeakSet();
 
   /** See {@link AccessTokenApi.issue}. */
   @CallSecurity(AccessTokenApiCallers)
@@ -245,17 +248,17 @@ export class AccessTokenLogic extends ApiLogic {
     const mark = claim.agent;
     if (mark === null) return true;
     try {
-      await this.admitById(mark.id, 'run', { stamp: false });
+      await this.admitById(mark.id, 'run', { stamp: false, stopping: true });
       return true;
     } catch (err) {
       if (!(err instanceof Refusal)) throw err;
-      const told =
-        err.reason === 'token-revoked' ? 'token-stopped-revoked'
-        : err.reason === 'token-expired' ? 'token-stopped-expired'
-        : null;
+      const told = err.reason === 'token-stopped-revoked' || err.reason === 'token-stopped-expired';
+      // ⭐ Told once per piece of work (the mark one admission made): a `do`
+      // script waiting on its own engagement stops at two steps, one line.
       const body = claim.actor.actor;
-      if (told !== null && body instanceof Stuff) {
-        const worded = await CommandApi.wordReason(told, err.facts);
+      if (told && body instanceof Stuff && !this.toldStop.has(mark)) {
+        this.toldStop.add(mark);
+        const worded = await CommandApi.wordReason(err.reason, err.facts);
         if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
       }
       return false;
@@ -285,19 +288,18 @@ export class AccessTokenLogic extends ApiLogic {
   private async admitById(
     id: string,
     need: TokenScope | null,
-    opts: { stamp: boolean } = { stamp: true },
+    opts: { stamp: boolean; stopping?: boolean } = { stamp: true },
   ): Promise<AccessToken> {
     const read = tokenOf(await DocumentApi.accessTokenAt(id));
     if (read === null) throw new Refusal('token-unknown', {});
-    if (read.isRevoked()) {
-      this.live.get(id)?.markRevoked(Date.now());
-      this.live.delete(id);
-      throw new Refusal('token-revoked', { name: read.getName() });
-    }
     const now = Date.now();
-    if (read.isExpired(now)) {
+    // At the door the refusal (`token-revoked`, `token-expired`); for work
+    // the token began, the `Stopped:` row (cms D9).
+    const ended = opts.stopping === true ? read.stopRefusal(now) : read.refusal(null, null, now);
+    if (ended !== null) {
+      if (read.isRevoked()) this.live.get(id)?.markRevoked(now);
       this.live.delete(id);
-      throw new Refusal('token-expired', { name: read.getName(), date: read.expiryDate() });
+      throw ended;
     }
     // ⭐ One live value per id (cms D9): a token is never re-scoped, so the
     // value first admitted answers for every later admission — and every

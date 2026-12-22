@@ -155,3 +155,42 @@ describe('the document store compares a named version (cms D6)', () => {
     expect(sourceOf(at)).toBe('say b');
   });
 });
+
+describe('the planned stop drains the write queues (P32)', () => {
+  it('settleWrites resolves only after a write in its section has landed', async () => {
+    const alice = player('alice');
+    const at = `${alice.getHomePath()}/diary`;
+    // Hold the store's write, so the save sits inside its section.
+    const pm = PersistenceManager.get() as unknown as { save: (c: string, d: Doc) => Promise<unknown> };
+    const real = pm.save;
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    let entered = false;
+    vi.spyOn(pm, 'save').mockImplementation(async (c, d) => {
+      if (c === 'documents') {
+        entered = true;
+        await held;
+      }
+      return real(c, d);
+    });
+    const writing = as(alice, () => DocumentApi.save(at, 'msh', { source: 'say last' }));
+    await vi.waitFor(() => expect(entered).toBe(true));
+    let settled = false;
+    const draining = ExecutionContextApi.runRoot(null, 'system:stop', () => DocumentApi.settleWrites(), {
+      acting: { system: 'stop' },
+    }).then(() => {
+      settled = true;
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(settled).toBe(false);
+    release();
+    await draining;
+    expect(sourceOf(at)).toBe('say last');
+    await writing;
+  });
+
+  it('is the stop\'s alone: world code is refused', async () => {
+    const alice = player('alice');
+    expect(() => as(alice, () => DocumentApi.settleWrites())).toThrow(/Policy SystemRoot denied _?DocumentApi\.settleWrites/);
+  });
+});

@@ -236,6 +236,24 @@ export class AccessToken {
     return null;
   }
 
+  /**
+   * ⭐ Why work this token began stops at its next step (cms D9), or null
+   * while it may go on: revoked, or expired — the `Stopped:` rows, the
+   * expiry told as the stop line has it (`Dec 30`, UTC). The scope, the
+   * account and a ban are asked after, by the admission.
+   *
+   * @nothing the token is neither revoked nor expired: the work goes on to its other checks.
+   */
+  public stopRefusal(nowMs: number): Refusal | null {
+    if (this.isRevoked()) return new Refusal('token-stopped-revoked', { name: this.getName() });
+    if (this.isExpired(nowMs)) {
+      const d = new Date(this.record.expiresAt);
+      const day = `${MONTHS[d.getUTCMonth()]!.slice(0, 3)} ${d.getUTCDate()}`;
+      return new Refusal('token-stopped-expired', { name: this.getName(), date: day });
+    }
+    return null;
+  }
+
   /* ─────────────────────────── words ─────────────────────────── */
 
   /** `read, write:content, run`. */

@@ -24,6 +24,7 @@ import type {
   DispatchFn,
   ScriptDef,
   DriveResult,
+  RescheduleFn,
 } from "../../../lib/script/Interpreter";
 import type { CommandContext } from "../../../api/command";
 import type { Coroutine } from "../../../lib/script/Coroutine";
@@ -214,11 +215,20 @@ function isThenable(v: unknown): v is PromiseLike<unknown> {
   );
 }
 
-/** The preemption-slice reschedule — one macrotask via ScheduleApi. */
-function makeReschedule(): () => Promise<void> {
-  return () =>
+/**
+ * The preemption-slice reschedule — one macrotask via ScheduleApi. A slice
+ * the run's access token stops (cms D9) tells the run, then resolves so the
+ * pump sees it was ended.
+ */
+function makeReschedule(): RescheduleFn {
+  return (onStop) =>
     new Promise<void>((resolve) => {
-      ScheduleApi.schedule(0, () => resolve());
+      ScheduleApi.schedule(0, () => resolve(), {
+        onStop: () => {
+          onStop();
+          resolve();
+        },
+      });
     });
 }
 
@@ -319,6 +329,9 @@ async function reportStop(
   ctx: CommandContext | null,
 ): Promise<void> {
   if (result.aborted === undefined) return;
+  // ⭐ Its access token stopped it (cms D9): the `Stopped:` line was told at
+  // the step, and nothing more is said.
+  if (result.aborted === "token-stopped") return;
   const stopped = result.stopped;
   if (stopped === undefined) {
     if (!MixinApi.isSensor(actor)) return;

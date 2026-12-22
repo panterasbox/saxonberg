@@ -1991,6 +1991,12 @@ async function shownOnImpl(
  */
 @Unshadowable
 export class DocumentLogic extends ApiLogic {
+  /** See {@link DocumentApi.settleWrites}. */
+  @CallSecurity(DocumentApiCallers)
+  public settleWrites(): Promise<void> {
+    return documentWrites.allSettled();
+  }
+
   /** The stamp in flight per access token — the serial section its stamps share. */
   private accessTokenStamps: Map<string, Promise<void>> = new Map();
 
