@@ -443,7 +443,12 @@ on every row; nothing queries rows for it today.
   anchor for one player anywhere. ⛔ **No MQL change and no change to the view's `scope:`** (owner: *"we only have a few
   anchors and you get there however you get there"*): `scope:` only orders where a BARE name is looked up. If the
   anchored form is refused, the fault is validation imposed downstream (the binder's perception filter `perceivedOf`, or
-  an anchor that answers only loaded bodies) — find it and clean it up; never widen the scope list. ⭐ A mention in a DM files a
+  an anchor that answers only loaded bodies) — find it and clean it up; never widen the scope list.
+  ⛔ **Offline people are the person handle's** ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md),
+  mql-anchors decision 21 — unbuilt): minted on demand from an identity, touches records only, bounded lookup, never a
+  scan of all players. This build does NOT build it. Filing a notice to an identity path is a record write and is in
+  scope; finding offline followers/members by scanning snapshots or a new reverse index is NOT — that fan-out reaches
+  loaded people until the person-handle build. A mention of an offline person opens nothing until then. ⭐ A mention in a DM files a
   notice: *"Remy mentioned you in a direct message."* (toast + inbox, like the channel line). Both → W5.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
