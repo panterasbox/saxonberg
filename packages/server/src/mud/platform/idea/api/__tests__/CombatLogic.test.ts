@@ -423,6 +423,18 @@ describe("CombatLogic — resolution", () => {
     expect(deadCount).toBe(1);
   });
 
+  it("⭐ the cull: a beast downed by its WOUNDS under lethal terms is finished too (#347)", () => {
+    const room = makeStuff(() => new TestRoom());
+    const player = makeFighter(room, { weaponForm: "bladed", weaponMaterial: steel() });
+    const beast = makeFighter(room, { natural: "point", sentient: false });
+    const session = open(player, beast, lethal, true);
+    // Bled white: the beast's body has gone unconscious mid-fight.
+    vi.spyOn(beast, "getConsciousness").mockReturnValue("unconscious" as never);
+    for (let i = 0; i < 3 && session.isActive(); i++) CombatApi.advance(session);
+    expect(session.isActive()).toBe(false);
+    expect(session.getResolution()).toBe("death");
+  });
+
   it("a non-lethal fight ends at incapacitation, no one dead", () => {
     const room = makeStuff(() => new TestRoom());
     const a = makeFighter(room, { weaponForm: "bladed" });

@@ -683,11 +683,9 @@ suite('13 · a wolf is culled; a person is defeated, not killed', () => {
     expect(downed, 'the person is defeated — down, alive').toBe(true);
     expect(heard).not.toMatch(/\b(dies|is slain)\b/i);
     await fighter.cmd('fight end').catch(() => undefined);
-    // The wolf: a beast under lethal terms goes down. ⚠ The CULL (finished by
-    // the winning blow) is `handleDown`'s, reached only by a poise-contest
-    // down; a beast downed by its wounds (`checkVitalsResolution`, the
-    // attrition path) ends at incapacitation — the same on master (W1 only
-    // renamed the predicate there). Recorded, not asserted: not this build's.
+    // The wolf: a beast under lethal terms that goes down is culled — by a
+    // poise-contest down (`handleDown`) or by its wounds (the attrition path,
+    // #347). It may also win the bout; what it may never be is down and alive.
     const wolf = await cloneHere(fighter, SLEEP.wolf);
     const opened = await fighter.cmd(`attack #${wolf} --lethal`);
     expectOk(opened);
@@ -695,6 +693,8 @@ suite('13 · a wolf is culled; a person is defeated, not killed', () => {
     note(`13: the wolf bout → ${squash(w).slice(0, 600)}`);
     const after = await ev<[boolean, string] | 'gone'>(`(() => { const b = ${byId(wolf)}; return b ? [b.isAlive(), String(b.getConsciousness?.())] : 'gone'; })()`);
     note(`13: the wolf after → ${JSON.stringify(after)} (culled: ${after === 'gone' || (Array.isArray(after) && !after[0])})`);
+    const downAlive = Array.isArray(after) && after[0] && after[1] !== 'conscious';
+    expect(downAlive, `a beast down under --lethal is culled (#347): ${JSON.stringify(after)}`).toBe(false);
   }, 900_000);
 });
 

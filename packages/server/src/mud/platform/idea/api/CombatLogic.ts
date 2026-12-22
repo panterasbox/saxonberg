@@ -3990,6 +3990,18 @@ function checkVitalsResolution(session: CombatSession): void {
       }
       // The attrition down (DECISION F) — same witness as the contest loss.
       dispatchDowned(session, killer ? session.getState(killer) : null, s);
+      // ⭐ A beast downed by its wounds under lethal terms is culled, as a
+      // poise loss is (`handleDown`) — however it went down (#347).
+      if (
+        killer &&
+        termsFor(session, killer, s.combatant).isLethalAuthorized() &&
+        !isPersonBody(s.combatant)
+      ) {
+        killImpl(s.combatant, "slain", buildDeathRow(session, killer, s.combatant));
+        endWith(session, "death", s.combatant, killer);
+        runResolutionConsumers(session, killer, s.combatant, true, false);
+        return;
+      }
       endWith(session, "incapacitation", s.combatant, killer ?? undefined);
       // The two-stage death follows **incapacitation**, however it was
       // reached: under lethal terms a downed sentient can still be
