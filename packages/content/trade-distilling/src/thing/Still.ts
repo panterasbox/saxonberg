@@ -49,6 +49,11 @@ import { BulkableMixin } from '@saxonberg/server/mud/lib/bulk/Bulkable';
 import { CraftedMixin } from '@saxonberg/server/mud/lib/craft/Crafted';
 import { FractionatingMixin } from '@saxonberg/server/mud/lib/fractionation/Fractionating';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Fractionating, Thermal, Burner rather than
+// Bulkable, Thermal, Burner, Fractionating. The tree has no one order for
+// those lines yet; choosing one is the owner's.
 const StillBase = FractionatingMixin(
   BurnerMixin(
     LightSourceMixin(
