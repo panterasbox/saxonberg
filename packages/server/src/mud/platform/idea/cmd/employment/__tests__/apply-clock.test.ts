@@ -620,6 +620,20 @@ describe('⭐ clock off — a seat that keeps a place is judged on it (sanitatio
     expect(beats.map((b) => b.beat)).toEqual(['tidy']);
   });
 
+  it('⭐ the place a seat keeps is where it works: the keeper clocks on and off there (D111)', async () => {
+    ContainmentApi.move(alice as never, restroom as never);
+    const on = await clock('on', restroom as never);
+    expect(reasons(on)).toEqual([]);
+    expect(alice.isOnShift()).toBe(true);
+    const off = await clock('off', restroom as never);
+    expect(reasons(off)).toEqual([]);
+    expect(alice.isOnShift()).toBe(false);
+    // …and a seat that does not keep it is still employer-bounded there.
+    biz.positions = [seat()] as never;
+    const refused = await clock('on', restroom as never);
+    expect(reasons(refused)).toEqual(['not-on-premises']);
+  });
+
   it('a place that expects nothing is not judged; a seat that keeps nothing raises nothing', async () => {
     restroom.setNorms(null);
     await clock('on');

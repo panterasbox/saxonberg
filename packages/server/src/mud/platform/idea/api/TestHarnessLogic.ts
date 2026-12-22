@@ -144,10 +144,13 @@ const TestHarnessApiCallers = SecurityPolicies.FromModule(
  * additive ones (`add*`, `pond`), a cache drop so a read sees what
  * was staged, and a house's `appoint` — a seat a drive's character must
  * hold that no player path reaches (eternal-city W6: the bar's buying
- * seat, for a trade buyer). Never an arbitrary method — the seam stages
- * STATE.
+ * seat, for a trade buyer), and a Durable's `wear` — an assembly's wear
+ * lands on the part its bill says wears (a toilet's flush valve), which no
+ * setter reaches: `setCondition` lowers the whole's own gauge, which a
+ * sound mend of the part never restores (sanitation D112). Never an
+ * arbitrary method — the seam stages STATE.
  */
-const STAGEABLE_METHOD = /^(set[A-Z]\w*|add[A-Z]\w*|pond|invalidateCache|appoint)$/;
+const STAGEABLE_METHOD = /^(set[A-Z]\w*|add[A-Z]\w*|pond|invalidateCache|appoint|wear)$/;
 
 /** What `testharness stage` did. */
 export interface StageReport {
@@ -1381,7 +1384,7 @@ export class TestHarnessLogic extends ApiLogic {
     if (!STAGEABLE_METHOD.test(method)) {
       throw new Error(
         `testharness stage: '${method}' is not a mutator a row authors — ` +
-          `stage calls set*/add*/pond/invalidateCache only`,
+          `stage calls set*/add*/pond/invalidateCache/appoint/wear only`,
       );
     }
     // `#<stuffId>` names ONE live instance (aether-devices: a phone in a

@@ -32,6 +32,8 @@ import {
   nourish,
   hand,
   tire,
+  dress,
+  stage,
   advanceWorldClock,
   restartWorld,
   HALL,
@@ -195,6 +197,11 @@ suite('mind — one meter on every mind', () => {
   it('3 · the body slows recovery: fed and rested lifts within the hour; hungry and weary does not', async () => {
     const fed = await player('fed', HALL);
     const lean = await player('lean', HALL);
+    // ⭐ Dressed for the hall (D66, sanitation W10): its doors stand open on a
+    // 268 K plaza, and an undressed body shivers through the hour — the cold,
+    // not the meal, would decide what this step reads.
+    for (const s of [fed, lean]) await dress(s);
+    await nourish(fed);
     for (const s of [fed, lean]) {
       await say(s, 'sit');
       await stageMind(s.handle, '68');
@@ -361,6 +368,17 @@ suite('mind — one meter on every mind', () => {
     const dry = await player('dry', HALL);
     for (const s of [drunk, dry]) await stageMind(s.handle, '20');
     for (let i = 0; i < 2; i++) log('drunk drinks', await say(drunk, `drink ${await openBottle()} --amount 50ml`));
+    // ⭐ Both go to bed with nothing to wake them (sanitation W10): the gin's
+    // water would wake the drinker at *need to go now* mid-night (D44), and
+    // this step measures the night, not the bladder. The gin is absorbed over
+    // game minutes (the digestion buffer), so its water reaches the bladder
+    // first; then both are emptied.
+    await advanceWorldClock('30 minutes');
+    for (const s of [drunk, dry]) {
+      const id = await idOfPlayer(s.handle);
+      await stage(`#${id}`, 'setBladderL', 0);
+      await stage(`#${id}`, 'setBowelKg', 0);
+    }
     for (const s of [drunk, dry]) {
       await say(s, 'lie');
       await say(s, 'sleep');

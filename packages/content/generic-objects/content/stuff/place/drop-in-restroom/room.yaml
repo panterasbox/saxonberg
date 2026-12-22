@@ -16,6 +16,9 @@ data:
   register: definite
   keywords: [restroom, wc, lavatory, room]
   longDescription: "A small, clean restroom: a toilet, a basin under a mirror, a light. The only way is out."
+  # Tiled, so it is mopped: behind a door anywhere — over a farm's earth
+  # too — a restroom's floor is never the ground's (sanitation D113).
+  floor: { material: /stuff/idea/material/ceramic/terracotta, worked: true }
   occupiedReason: /generic-objects/reasons/occupied-restroom
   # What the occupant reads going in and coming out (the transcript).
   enteredWords: You go into the restroom.

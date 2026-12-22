@@ -35,6 +35,8 @@ import {
   plain,
   expectOk,
   hand,
+  dress,
+  nourish,
   storedRows,
   restartWorld,
   advanceWorldClock,
@@ -222,7 +224,15 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
 
   beforeAll(async () => {
     medic = await person('medic', SHOP);
+    // ⭐ The medic stands in the unheated shop across every jump of the file
+    // (D66, sanitation W10): dressed for the 268 K plaza its doors open on,
+    // and fed and watered before each rescue — a body that shivers through
+    // eleven game hours undressed is honestly not conscious by step 7a.
+    await dress(medic);
   }, 120_000);
+
+  /** The medic eats and drinks between checkpoints (setup, not the act). */
+  const keepMedic = (): Promise<void> => nourish(medic);
 
   it('1 · the rate: `analyze time` reads 4.25×, and the law says so', async () => {
     const t = await analyzeTime(medic);
@@ -301,6 +311,7 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 420_000);
 
   it('4 · a bleed, saved: `treat` stops the dying clock, and the wound remains', async () => {
+    await keepMedic();
     const b = await patient();
     expect((await dying(b)).dying).toBe(false);
     expect(await say(medic, `assess #${b}`)).not.toMatch(/is dying/);
@@ -371,6 +382,7 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 120_000);
 
   it('7a · breath: a body pulled out not breathing is saved by `treat`', async () => {
+    await keepMedic();
     const b = await patient();
     await stageDying(b, 'asphyxiation');
     wiz.clearCaptures();
@@ -384,6 +396,7 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 180_000);
 
   it('7b · heart: a body in arrest after a shock is saved by `treat`', async () => {
+    await keepMedic();
     const b = await patient();
     await stageDying(b, 'electrocution');
     wiz.clearCaptures();
@@ -397,6 +410,7 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 180_000);
 
   it('8 · cold: `warm` by the hearth stops the clock, and nothing else is needed', async () => {
+    await keepMedic();
     const lit = await say(medic, 'light hearth');
     log('8 light', lit);
     expect(lit).not.toMatch(/no fuel|sodden|can'?t/i);
@@ -413,6 +427,7 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 180_000);
 
   it('9 · thirst: water into a body dying of thirst stops its dying', async () => {
+    await keepMedic();
     const b = await patient();
     const left = await stageDying(b, 'thirst', 'dehydration');
     // An hour (it was ten minutes).

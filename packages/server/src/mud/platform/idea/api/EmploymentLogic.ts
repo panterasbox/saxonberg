@@ -3277,6 +3277,18 @@ export class EmploymentLogic extends ApiLogic {
       if (key) operatingHere.add(key);
     }
     const onPremises = held.filter((e) => operatingHere.has(e.organizationPath));
+    // ⭐ A place the SEAT keeps is where that seat works (sanitation D111):
+    // the lounge's cleaner clocks off in the restroom the seat keeps, which
+    // no house operates. For that seat only — a bartender of the same house
+    // still clocks at the bar. Loaded off the holder's own records.
+    const roomPath = room?.getTemplatePath() ?? '';
+    for (const e of roomPath ? held : []) {
+      if (onPremises.includes(e)) continue;
+      const house = await StuffApi.singleton(e.organizationPath).catch(() => null);
+      if (house && MixinApi.isOrganization(house) && (house.getPosition(e.positionKey)?.keeps ?? []).includes(roomPath)) {
+        onPremises.push(e);
+      }
+    }
     // ⭐ A house with no premises clocks on anywhere (hiring D11): it has
     // no room to stand in, so every room is as good as any — but only when
     // no house you work for operates THIS room. Standing at the bar, the
