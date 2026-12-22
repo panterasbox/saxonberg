@@ -3785,11 +3785,19 @@ export interface BillView {
   seconder: string | null;
   /** The version on the floor and the earlier ones — null for a bill of one version. */
   versions: { current: BillVersionLine; earlier: BillVersionLine[] } | null;
-  /** The version's text, line by line. */
+  /** The version's text, line by line — as its author wrote it (the diff compares these). */
   text: string[];
+  /**
+   * The same lines as display MML, one for one (owner, after W8/W9): a
+   * provision's `[[…]]` links and `@mentions` as stamped at filing, nothing
+   * else — every other character escaped.
+   */
+  textMml: string[];
   /** The law it amends, by title — null for a new law (no diff). */
   against: string | null;
   diff: FloorDiffLine[];
+  /** The diff's lines as display MML, one for one with `diff` (a removed line as the law wrote it). */
+  diffMml: string[];
   /** Each house's count, on the floor; null while it seeks a second. */
   houses: HouseFigures[] | null;
   /** The Prime Minister's part, once the bill has passed; null before. */

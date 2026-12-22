@@ -19,7 +19,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, expectOk, expectRefused, plain, PLAZA, HALL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, expectOk, expectRefused, plain, PLAZA, HALL, SERVER_URL } from '../src/harness';
 import type { CapturedFrame, CommandResult } from '../src/harness';
 
 declareFile({
@@ -1074,5 +1074,168 @@ suite('W9 — follow and unfollow; a release written rich (owner, after W7; foru
     } finally {
       writer.close();
     }
+  });
+});
+
+suite('W9b — embeds (law · help · poll), a private target, and a bill’s links and mentions (owner, after W8/W9)', () => {
+  const tag = Date.now().toString(36);
+  const board = `square${tag}`;
+  let pm: Session;
+  let poll = 0;
+  let privateLaw = '';
+
+  /** The CMS's read of a document: its JSON body (`s`'s own read rule). */
+  async function readDocument(s: Session, path: string): Promise<Record<string, unknown>> {
+    const res = await fetch(`${SERVER_URL()}/api/cms/read?backend=document&path=${encodeURIComponent(path)}`, {
+      headers: { cookie: s.cookie },
+    });
+    const read = (await res.json()) as { content?: string; body?: string };
+    return JSON.parse(read.content ?? read.body ?? '{}') as Record<string, unknown>;
+  }
+
+  /** The CMS's write of a document, naming the version it read. */
+  async function writeDocument(s: Session, path: string, data: Record<string, unknown>): Promise<void> {
+    const headers = { cookie: s.cookie };
+    const { token } = (await (await fetch(`${SERVER_URL()}/api/cms/csrf`, { headers })).json()) as { token: string };
+    const { version } = (await (
+      await fetch(`${SERVER_URL()}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`, { headers })
+    ).json()) as { version?: string };
+    const res = await fetch(`${SERVER_URL()}/api/cms/write`, {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
+      body: JSON.stringify({ backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new' }),
+    });
+    expect(res.status, `write ${path}: ${await res.clone().text()}`).toBe(200);
+  }
+
+  /** Ava posts a thread titled `title` whose body is `body` (the composer's side-channel); its full id. */
+  async function postThread(title: string, body: string): Promise<string> {
+    const posted = await ava.cmdAsComposer(`forum post ${board} --title "${title}"`, { body });
+    expect(posted.status, JSON.stringify(posted)).toBe('ok');
+    const row = (await forumRecords(ava, { kind: 'board', id: `/forum/${board}` })).find((r) => r.title === title);
+    expect(row, title).toBeDefined();
+    return String(row!.id);
+  }
+
+  /** The root's body as `s` reads it — rendered for them, as it crossed the wire. */
+  async function bodyFor(s: Session, thread: string): Promise<string> {
+    const records = await forumRecords(s, { kind: 'thread', id: thread });
+    return String(records.find((r) => r.id === thread)?.body ?? '');
+  }
+
+  beforeAll(async () => {
+    pm = await Session.open(uniqueHandle('w9b-pm'), { startLocation: PLAZA, accountAgeS: DAY_S, offices: ['prime-minister'] });
+    expectOk(await ava.cmd(`subject make /forum/${board}`));
+    const asked = await run(pm, `poll ask "Which first w9b${tag}?" harbor mill`);
+    poll = Number(/Poll (\d+) is open:/.exec(asked.text)?.[1] ?? 0);
+    expect(poll, asked.text).toBeGreaterThan(0);
+  });
+
+  afterAll(() => pm?.close());
+
+  it('a law’s provision: quoted under the law’s title and its id, for every reader; a typed <law> is text', async () => {
+    const thread = await postThread(`Law ${tag}`, `Read this first:\n\n{{law:votes-act/4.2}}\n\n<law path="/compact/law/votes-act" provision="4.1"/> w9blaw`);
+    const body = await bodyFor(bo, thread);
+    expect(body, body).toMatch(/<blockquote><strong>[^<]*Votes Act 4\.2<\/strong>/);
+    expect(body, body).toContain('&lt;law');
+    expect(body, body).not.toContain('{{law:');
+  });
+
+  it('a help topic: the verb’s help, read-only', async () => {
+    const thread = await postThread(`Help ${tag}`, `How to talk:\n{{help:chat}}`);
+    const body = await bodyFor(bo, thread);
+    expect(body, body).toMatch(/<blockquote><strong>[^<]*chat[^<]*<\/strong>/);
+    expect(body, body).not.toContain('mudcmd:');
+  });
+
+  it('⭐ a poll: the tally to everyone, a vote button per answer to an eligible reader; the button is `poll vote`; once ended, the tally only', async () => {
+    const path = `/compact/executive/show/polls/${poll}`;
+    const thread = await postThread(`Poll ${tag}`, `Have your say:\n{{poll:${path}}}`);
+    const before = await bodyFor(bo, thread);
+    expect(before, before).toContain(`Which first w9b${tag}?`);
+    expect(before, before).toContain('harbor 0 · mill 0');
+    const vote = `poll vote ${poll} 2 --in /compact/executive/show`;
+    expect(before, before).toContain(`<link href="mudcmd:${encodeURIComponent(vote)}">mill</link>`);
+    // The button's command, sent as the client sends a click.
+    const voted = await run(bo, vote);
+    expect(voted.r.status, voted.text).toBe('ok');
+    expect(await bodyFor(bo, thread)).toContain('harbor 0 · mill 1');
+    // Ended: nobody may vote — every reader reads the tally, and no button.
+    expectOk(await pm.cmd(`poll end ${poll}`));
+    const after = await bodyFor(bo, thread);
+    expect(after, after).toContain('harbor 0 · mill 1');
+    expect(after, after).not.toContain('mudcmd:');
+  });
+
+  it('⭐ a private target: “not available to you” to a reader who may not read it — nothing of it on the wire; its holder reads it', async () => {
+    const drafted = await run(ava, `bill draft "Quiet rules ${tag}"`);
+    privateLaw = /Drafted (\/home\/\S+\/bills\/[a-z0-9-]+)\./.exec(drafted.text)?.[1] ?? '';
+    expect(privateLaw, drafted.text).not.toBe('');
+    await writeDocument(ava, privateLaw, {
+      title: `Quiet rules ${tag}`,
+      instrument: 'directive',
+      status: 'draft',
+      version: 'v0',
+      enactment: { process: 'enacted', body: 'the legislature', when: '' },
+      articles: [{ id: '1', title: 'Quiet', provisions: [{ id: '1.1', text: `Whisper only w9bsecret${tag}.` }] }],
+    });
+    const thread = await postThread(`Private ${tag}`, `Mine:\n{{law:${privateLaw}/1.1}}`);
+    const forBo = await bodyFor(bo, thread);
+    expect(forBo, forBo).toContain('<em>not available to you</em>');
+    expect(forBo, forBo).not.toContain(`w9bsecret${tag}`);
+    expect(forBo, forBo).not.toContain(`Quiet rules ${tag}`);
+    expect(forBo, forBo).not.toContain(privateLaw);
+    const forAva = await bodyFor(ava, thread);
+    expect(forAva, forAva).toContain(`Whisper only w9bsecret${tag}.`);
+    // ⭐ A PUSH is rendered as its reader, not as the writer whose act woke it:
+    // Ava (who may read the law) edits; Bo's open thread hears the edit.
+    bo.clearCaptures();
+    const edited = await ava.cmdAsComposer(`forum edit ${thread}`, { body: `Mine, again w9bedit${tag}:\n{{law:${privateLaw}/1.1}}` });
+    expect(edited.status, JSON.stringify(edited)).toBe('ok');
+    type Delta = { changes: Array<{ key: string; fields?: Record<string, unknown> }> };
+    const pushed = await bo.awaitEnvelope<Delta>('subscription-delta', (e) =>
+      e.changes.some((c) => c.key === thread && String(c.fields?.body ?? '').includes(`w9bedit${tag}`)),
+    );
+    const heard = JSON.stringify(pushed);
+    expect(heard, heard).toContain('not available to you');
+    expect(heard, heard).not.toContain(`w9bsecret${tag}`);
+  });
+
+  it('⭐ drive 24 — a bill carries a law link and a mention; its read renders them; the diff still compares the lines as written', async () => {
+    // Bo speaks plainly where Ava reads, so she can name him.
+    expectOk(await bo.cmd(`chat help hello w9bintro${tag}`));
+    const boWord = (await nameOf(bo)).split(/\s+/)[0]!;
+    const drafted = await run(ava, `bill draft "Sittings ${tag}" --amends votes-act`);
+    const path = /Drafted (\/home\/\S+\/bills\/([a-z0-9-]+))\./.exec(drafted.text);
+    expect(path, drafted.text).not.toBeNull();
+    const data = await readDocument(ava, path![1]!);
+    const articles = data.articles as Array<{ provisions?: Array<{ id: string; text: string }> }>;
+    const provision = articles.flatMap((a) => a.provisions ?? []).find((p) => p.id === '4.2');
+    expect(provision, JSON.stringify(data).slice(0, 400)).toBeDefined();
+    const was = provision!.text;
+    provision!.text = `Under [[law:votes-act]], @${boWord} chairs. **not bold** w9bbill${tag}`;
+    await writeDocument(ava, path![1]!, data);
+    const filed = await run(ava, `bill file ${path![2]}`);
+    const n = /Filed bill (\d+)/.exec(filed.text)?.[1];
+    expect(n, filed.text).toBeTruthy();
+    // Nobody is told of a mention in a bill (not ruled — as a release's).
+    const answer = await bo.subscribe('/platform/idea/source/FloorSource', { scope: 'bill', bill: Number(n) });
+    expect(answer.type, JSON.stringify(answer)).toBe('subscription-result');
+    const view = (answer as { snapshot?: { bill?: { text: string[]; textMml: string[]; diff: Array<{ op: string; text: string }>; diffMml: string[] } } })
+      .snapshot!.bill!;
+    const at = view.text.findIndex((l) => l.includes(`w9bbill${tag}`));
+    expect(at, JSON.stringify(view.text)).toBeGreaterThanOrEqual(0);
+    // The line as written — what the diff compares.
+    expect(view.text[at]).toBe(`4.2 Under [[law:votes-act]], @${boWord} chairs. **not bold** w9bbill${tag}`);
+    const shown = view.textMml[at]!;
+    expect(shown, shown).toMatch(/<ref kind="law" to="\/compact\/[^"]*\/votes-act">/);
+    expect(shown, shown).toContain(`<mention who="/platform/agent/Avatar/${bo.playerId}">@${boWord}</mention>`);
+    expect(shown, shown).toContain('**not bold**');
+    expect(shown, shown).not.toContain('<strong>');
+    const removed = view.diff.findIndex((d) => d.op === '-' && d.text.startsWith('4.2 '));
+    const added = view.diff.findIndex((d) => d.op === '+' && d.text.includes(`w9bbill${tag}`));
+    expect(view.diff[removed]?.text, JSON.stringify(view.diff)).toBe(`4.2 ${was}`.trimEnd());
+    expect(view.diffMml[added], JSON.stringify(view.diffMml)).toContain('<mention who=');
+    expect(view.diffMml[removed]).not.toContain('<ref');
   });
 });
