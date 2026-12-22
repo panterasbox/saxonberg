@@ -109,6 +109,17 @@ describe("CompetenceController render", () => {
     expect(body).not.toMatch(/[0-9]/);
   });
 
+  it("⭐ names a Discipline by its label, not its key (#348)", async () => {
+    await rememberDisciplines([{ key: "natural-history", label: "natural history" }]);
+    const actor = makeStuffAtPath(() => new AdvancingIdea(), "/platform/agent/Avatar/comp-label");
+    await actor.creditDeed({ discipline: "natural-history", difficulty: "hard", outcome: "critical" });
+    const ctrl = makeStuff(() => new CompetenceController());
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
+    const body = captured!.toString();
+    expect(body).toContain("natural history");
+    expect(body).not.toContain("natural-history");
+  });
+
   it("renders an empty-state line when there is no evidence", async () => {
     const actor = makeStuffAtPath(() => new AdvancingIdea(), "/platform/agent/Avatar/comp-empty");
     const ctrl = makeStuff(() => new CompetenceController());
