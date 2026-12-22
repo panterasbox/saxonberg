@@ -461,6 +461,10 @@ on every row; nothing queries rows for it today.
   drafts stand: *"There is no line 12 on your screen."* · *"Group messages have no pins."* (replacing the reused pen
   refusal) · *"You react :<text> to #6b29."* · *"Which 6b29? #6b29a1 (tavern-talk), #6b29c4 (general). Write #6b29a1 or
   #6b29c4."* All → W7 step 0.
+- **After W6 (owner, 2026-12-22)** — provisional UI words until the owner's screen design session: [☺] opens the emote
+  picker · a **Back** button leaves the full editor · toolbar hover labels *Bold, Italic, Heading, Quote, Table,
+  Mention* · Chat's composer placeholder *"Message #floor"*. ⭐ A refused send keeps its text with a line per kind:
+  *"Your post / reply / line / edit is kept in the composer."* → W7 (post, reply, edit) and W8 (line).
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
