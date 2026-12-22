@@ -218,6 +218,13 @@ classes. ⚠ A whether-the-main-is-cut setting on a plain pumphouse
 restages with the house. A `Wellhead` still keeps (it composes
 `ContainerMixin` — a pump is set in it — and banks its drilled depth).
 
+## The other direction — waste (sanitation, 2026-12)
+
+A premises cites its drain as it cites its supply: `wasteSink: <path> | none` on a title claim, read by
+`ParcelApi.wasteOf`. `SuppliedMixin` (`lib/supply/Supplied.ts`) moved out of `WaterFixture` so a `Toilet` draws its
+flush through the same premises supply. The sink is a `WasteSink` (`lib/supply/WasteSink.ts`) — a disposal
+`Conduit`, a `Midden`, or arcana's `Reclaimer`. See [sanitation.md](./sanitation.md).
+
 ## Deferred
 
 Each with where it goes (salvaged from the plan at the sweep, 2026-11-06):

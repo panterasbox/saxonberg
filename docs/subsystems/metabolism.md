@@ -437,7 +437,7 @@ them into a sink: a toilet that flushes down its premises' drain, a vessel,
 or the floor. Where the waste goes, and who keeps the place it goes, is the
 lesson; the act itself is one short verb. Food mass is still consumed
 *into the abstraction* otherwise: it becomes satiation/hydration and the
-residue, and never tracks as body mass. See the sanitation requirements
+residue, and never tracks as body mass. See [sanitation.md](./sanitation.md)
 and [water-supply.md](./water-supply.md).
 
 ## Units

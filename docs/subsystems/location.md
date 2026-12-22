@@ -829,6 +829,22 @@ each a deliberate standalone sweep rather than piecemeal edits:
 `DormRoom`, `ColdRoom` and the holding rows (`/stuff/place/room/*`) are
 rooms by rule 1 and keep the word.
 
+## What a place answers for a body (sanitation, 2026-12)
+
+- **`amenities:`** on a place or zone row (`lib/place/Amenity.ts`): `Location.amenityAnswer('restroom')` — an exit
+  here whose kind says `amenity: restroom` (the drop-in door), else the place's field, else a zone's above it
+  (`elsewhere: "<sentence>"` or `none`, naming the first `elsewhere` above as the nearest); followed upward, never
+  searched. `lint:restrooms` ratchets the indoor places with no answer.
+- **`norms:`** (`lib/place/Norm.ts`) — `upkeep` (a soil band) and `staffWash`; `normFor()`, `upkeepBand()` and
+  `pastNorm()` over the place's kept surfaces (the floor, what stands there, what stands in a stall).
+- **`premisesPath()`** — the premises whose title claim cites a toilet's drain and supply.
+- **Arrival and departure hooks** — `onEntered` asks each soilable thing whether dirt left by somebody else is past the
+  norm (`noteFoundBy`); a place with a basin asks a leaver about their hands.
+- The lounge's rooms extend the abstract `place/kind/pocket-room`, which cites the pocket's biome (299 K) — the
+  lounge is a pocket dimension, and with no biome an enclosed room read the December climate at its site.
+
+See [sanitation.md](./sanitation.md).
+
 ## Pitfalls
 
 Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
