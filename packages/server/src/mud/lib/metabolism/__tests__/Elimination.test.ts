@@ -98,6 +98,7 @@ describe("the body fills (sanitation W1)", () => {
       const chain = {
         topic: () => chain,
         toSelf: (m: unknown) => { lines.push(String(m)); return chain; },
+        toPeers: () => chain,
         send: () => undefined,
       };
       return chain as never;
@@ -300,7 +301,7 @@ describe("the body fills (sanitation W1)", () => {
     });
   });
 
-  describe("the hold (D5) — the limit cannot fire yet", () => {
+  describe("the hold (D5)", () => {
     it("a body that does not hold it accrues nothing; one that does accrues awake at now, and starts again under it", () => {
       class Holder extends Creature {
         protected override holdsIt(): boolean {

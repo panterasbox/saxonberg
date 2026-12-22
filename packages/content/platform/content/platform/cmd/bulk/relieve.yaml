@@ -1,0 +1,51 @@
+verbs: [relieve]
+category: bulk
+controller: /platform/idea/cmd/bulk/RelieveController
+description: "Relieve yourself — at a toilet, into a vessel, or where you stand"
+help: |
+  Relieve yourself. Bare `relieve` goes at a toilet in reach (the one you
+  stand at, or in the stall you're in) and does whatever is due.
+
+  `relieve in <vessel>` goes into a vessel you hold or stand by. The bowel
+  needs a pot-sized, open vessel (a chamber pot, a bucket, a pail); a cup,
+  glass or bottle takes the bladder only.
+
+  `relieve here` goes where you stand: the floor or the ground.
+
+  `relieve --bladder` or `relieve --bowel` goes with only that one, with
+  any of the above.
+examples:
+  - cmd: relieve
+    note: Use the toilet in reach
+  - cmd: relieve in pot
+    note: Use a chamber pot
+  - cmd: relieve here
+    note: Go where you stand
+  - cmd: relieve --bladder in cup
+    note: Only the bladder, into a cup
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresEmbodied
+args:
+  # `here` — where you stand (the floor or the ground). A word, not a thing.
+  - name: here
+    type: enum
+    values: [here]
+    required: false
+  # `in <vessel>` — one vessel you hold or stand by; the body decides whether
+  # it will do (a cup takes the bladder only).
+  - name: vessel
+    prepositionRequired: true
+    prepositions: [in]
+    type: object
+    required: false
+    scope: ["~reachable"]
+    requires: BulkableMixin
+options:
+  bladder:
+    type: boolean
+    description: "Only the bladder"
+  bowel:
+    type: boolean
+    description: "Only the bowel"

@@ -49,6 +49,7 @@ import type Condition from "../../platform/idea/Condition";
 import type Material from "../material/Material";
 import type { Acidity } from "../material/Acidity";
 import type { BulkPayload } from "../bulk/Bulkable";
+import type { PathogenLoads } from "../material/Contaminable";
 import { MixinApi } from "../../api/mixin";
 import { ExecutionContextApi } from '../../api/execution-context';
 import { BiomeApi } from "../../api/biome";
@@ -529,6 +530,12 @@ export interface Metabolic {
   getLastMealLabel(): string | null;
   /** Flush the un-absorbed digestion pools (vomit) — absorbed state stays. */
   vomit(): void;
+  /**
+   * A pathogen population handed to this body (a meal's, a dirty hand's in
+   * treatment): each `infect` organism at or past its infectious dose
+   * starts or worsens an infection (sanitation D19).
+   */
+  takeInPathogens(loads: PathogenLoads, payload?: BulkPayload | null): void;
   /** Accelerated clearance — crash a toxin burden (the antidote seam). */
   applyAntidote(toxinType: string): void;
   /**
@@ -1922,6 +1929,16 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
     protected exposeToPathogens(payload: BulkPayload | null): void {
       const loads = payload?.pathogens;
       if (!loads) return;
+      this.takeInPathogens(loads, payload);
+    }
+
+    /**
+     * ⭐ A population handed to this body by any route (sanitation D19): the
+     * meal's (`exposeToPathogens`, with its payload for the record), and a
+     * dirty hand's in treatment (none). Each `infect` organism at or past its
+     * infectious dose starts (or worsens) an infection.
+     */
+    public takeInPathogens(loads: PathogenLoads, payload: BulkPayload | null = null): void {
       const self = this as unknown as MetabolicHost;
       const nowS = StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)
         ? WorldClockApi.getNow().rawValue()

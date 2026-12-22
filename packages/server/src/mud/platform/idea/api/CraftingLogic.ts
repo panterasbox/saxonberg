@@ -1132,6 +1132,12 @@ function kitInoculum(
     if (dirt > 0.05) {
       loads = Contamination.contaminate(loads, KITCHEN_FLORA, dose * dirt);
     }
+    // ⭐ …and what an unwashed hand carries from somebody's gut, whole
+    // (sanitation D19): the cook who did not wash after the toilet puts
+    // the organism into the food. Contact adds.
+    for (const [organism, load] of Object.entries(maker.handInoculum().loads())) {
+      loads = Contamination.contaminate(loads, organism, load);
+    }
   }
   return loads;
 }

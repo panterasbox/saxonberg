@@ -48,12 +48,24 @@ import type { Organism } from '../species/Organism';
 import type { Tangible } from '../material/Tangible';
 import type Material from '../material/Material';
 import type { BulkPayload } from '../bulk/Bulkable';
+import type { ActPlan, ActRefusal } from '../craft/ActPlan';
+import type { CommandContributions } from '../../api/command';
+import type { VitalEffect } from '../../platform/idea/Condition';
 import { METABOLIC_DEFAULTS, type MetabolicMixin } from './Metabolic';
 import { Quantity } from '../quantity';
+import { CarriedLoads, type CarriedLoad } from '../cleanliness/CarriedLoads';
+import type { Soilable } from '../cleanliness/Soilable';
 import { MixinApi } from '../../api/mixin';
 import { MaterialApi } from '../../api/material';
+import { ConditionApi } from '../../api/condition';
+import { MessageApi } from '../../api/message';
+import { Mml } from '../../api/mml';
+import { StuffApi } from '../../api/stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
+import { TemplatePathPrefixes } from '../paths';
+import { DirtKinds } from '../cleanliness/DirtKind';
 
 /** The urge's bands, emptiest first — a closed, ordinal vocabulary (D5). */
 export const URGE_BANDS = ['none', 'could', 'need', 'now'] as const;
@@ -67,6 +79,87 @@ const MG_PER_KG = 1_000_000;
 
 /** The reference body the capacities are quoted for (metabolism's own). */
 const REFERENCE_MASS_KG = 70;
+
+/**
+ * A stock is DUE once it holds this share of what it holds full (D6): a body
+ * that has just gone has nothing to go with, and one past a tenth can.
+ */
+const DUE_SHARE = 0.1;
+
+/** What a body's output is, by the rows W1 shipped (D37). */
+const URINE_PATH = '/stuff/idea/material/bulk/urine';
+const WASTE_PATH = '/stuff/idea/material/organic/waste';
+
+/** The dirt kinds a body's output leaves where it lands. */
+const URINE_DIRT = DirtKinds.URINE;
+const FECES_DIRT = DirtKinds.FECES;
+
+/** Dirt per litre of urine on a floor, and per kg of the bowel (D6): a
+ * bladder's worth reads *urine-stained*, a bowel's *fouled*. */
+const URINE_LOAD_PER_L = 0.6;
+const FECES_LOAD_PER_KG = 1.5;
+
+/** What going leaves on each hand (D7): a little of the bladder's; of the
+ * bowel's, a little with paper and a good deal more without. */
+const HAND_URINE = 0.1;
+const HAND_FECES_PAPER = 0.12;
+const HAND_FECES_BARE = 0.5;
+
+/** Sheets of paper a bowel movement spends (D7). */
+const SHEETS_PER_USE = 4;
+
+/** The tag a paper material carries when it is the kind you wipe with (D25). */
+const TOILET_PAPER_TAG = 'toilet-paper';
+
+/** Waste's density, kg/L — its row's 1050 kg/m³ (the bowel into a vessel). */
+const WASTE_KG_PER_L = 1.05;
+
+/** What you go with: the bladder, the bowel, or whichever is due (D6). */
+export type ExcretionOnly = 'bladder' | 'bowel';
+
+/**
+ * ⭐ `relieve`, asked of the body (D6): where — a vessel, `here` (the floor
+ * or the ground), or `null` (a toilet in reach; the place's answer) — and
+ * optionally only one of the two.
+ */
+export interface ExcretionRequest {
+  where: 'here' | Stuff | null;
+  only?: ExcretionOnly | null;
+}
+
+/** Why a body did not go — each a reason row (`reasons/relief/`). */
+export type ExcretionReason =
+  | 'relief-does-not'
+  | 'relief-not-due'
+  | 'relief-none-here'
+  | 'relief-wont-do'
+  | 'relief-not-empty'
+  | 'relief-vessel-full';
+
+/** The facts a refusal's row words: the vessel's name, its article. */
+export type ExcretionRefusal = ActRefusal<ExcretionReason, Readonly<Record<string, string>>>;
+
+/** How hydrated the body was, by the colour of what it passed (D7). */
+export type UrineRead = 'pale' | 'yellow' | 'dark';
+
+/** What going did — the controller words this and nothing else. */
+export interface ExcretionDone {
+  /** Where it went. */
+  sink: 'here' | 'vessel';
+  /** The vessel's bare noun (`cup`, `chamber pot`), when there was one. */
+  vessel: string | null;
+  /** A vessel smaller than a pot, filled (*You fill the cup.*). */
+  filled: boolean;
+  bladder: boolean;
+  bowel: boolean;
+  /** For a bowel: paper was to hand (`null` when the bowel did not go). */
+  paper: boolean | null;
+  /** Set only when the bladder emptied — the body's own water read. */
+  urine: UrineRead | null;
+}
+
+/** The plan `relieve` engages. */
+export type ExcretionPlan = ActPlan<undefined, ExcretionDone, ExcretionRefusal>;
 
 /** Numeric AppSetting read, falling back to the seeded literal (the `Metabolic.ts` shape). */
 function dial(key: string, fallback: number): number {
@@ -127,11 +220,30 @@ export interface Elimination {
   setBowelWaterL(value: number): void;
   setGutTransitKg(value: number): void;
   setUrgentDwellS(value: number): void;
+  /** A gut infection's water is in the bowel — the urge is a cramp. */
+  isCramping(): boolean;
+  /**
+   * ⭐ `relieve` (D6): what is due and where it can go — an instant plan, or
+   * a refusal by its reason row. The decision is the body's; the verb only
+   * words it.
+   */
+  excretionPlanFor(req: ExcretionRequest): ExcretionPlan | ExcretionRefusal;
+  /**
+   * ⭐ The limit (D5): held at *need to go now* past the long hold, the body
+   * goes where it stands — its underlayer and the floor under it soiled —
+   * and the need is gone. Once, plainly.
+   */
+  loseControl(): void;
 }
 
 export function EliminationMixin<TBase extends NestingConstructor<EliminationHost>>(Base: TBase) {
   return class EliminationMixin extends Base implements Elimination {
     static _mixinName = 'EliminationMixin';
+
+    /** ⭐ `relieve` is innate, as `vomit` is: every body that fills has it. */
+    static commandContributions: CommandContributions = {
+      self: ['platform/cmd/bulk/relieve.yaml'],
+    };
 
     /** The body's own snapshot carries them (`holder_snapshots`); a body that
      * makes no waste reads zero in every one. */
@@ -388,6 +500,300 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       let digested = 0;
       for (const tag of DIGESTED_TAGS) digested += amounts[tag] ?? 0;
       return Math.max(0, Math.min(1, 1 - digested / MG_PER_KG));
+    }
+
+    // ---------- the act: `relieve` (D6–D8) ----------
+
+    public isCramping(): boolean {
+      return this.bowelWaterL > 1e-9;
+    }
+
+    /** The share of what the body holds full at which you can go (D6). */
+    private bladderDue(): boolean {
+      return this.bladderL >= DUE_SHARE * this.bladderCapL();
+    }
+
+    private bowelDue(): boolean {
+      return this.isCramping() || this.bowelKg >= DUE_SHARE * this.bowelCapKg();
+    }
+
+    /** The smallest vessel a bowel goes into, litres (`body.relief.potLitres`). */
+    private potLitres(): number {
+      return dial(AppSettingKeys.bodyReliefPotLitres, 1.5);
+    }
+
+    public excretionPlanFor(req: ExcretionRequest): ExcretionPlan | ExcretionRefusal {
+      if (!this.producesWaste()) return { ok: false, reason: 'relief-does-not', facts: {} };
+      const only = req.only ?? null;
+      const bladder = only !== 'bowel' && this.bladderDue();
+      let bowel = only !== 'bladder' && this.bowelDue();
+      if (!bladder && !bowel) return { ok: false, reason: 'relief-not-due', facts: {} };
+      const where = req.where;
+      // ⭐ No toilet to hand and nowhere named: say so, and how to go anyway
+      // (surface decision 3). A toilet in reach and the place's own answer
+      // join here as they ship (W3, W4, W5).
+      if (where === null) return { ok: false, reason: 'relief-none-here', facts: {} };
+      if (where === 'here') {
+        return this.instantPlan(() => this.excreteHere(bladder, bowel));
+      }
+      const vessel = where;
+      const noun = vessel.presentationPhrase();
+      const named = { vessel: noun.bare(), article: noun.article() };
+      if (!MixinApi.isBulkable(vessel) || !vessel.hasInteriorBulk()) {
+        return { ok: false, reason: 'relief-wont-do', facts: named };
+      }
+      const capL = vessel.getBulkCapacity('interior')?.rawValue() ?? 0;
+      const open = !MixinApi.isSealable(vessel) || vessel.isOpen();
+      const potSized = open && capL >= this.potLitres();
+      // ⭐ A cup takes the bladder only (the sheet): asked for the bowel, or
+      // with nothing else due, it won't do; with both due, the bowel stays.
+      if (bowel && !potSized) {
+        if (!bladder) return { ok: false, reason: 'relief-wont-do', facts: named };
+        bowel = false;
+      }
+      const heldL = vessel.getBulkAmount('interior').rawValue();
+      if (heldL > 1e-9) {
+        const path = vessel.getBulkMaterialPath('interior');
+        const ownKind = path === URINE_PATH || path === WASTE_PATH;
+        // Something else in it, or a cup already used: not empty.
+        if (!ownKind || !potSized) return { ok: false, reason: 'relief-not-empty', facts: named };
+        if (capL - heldL < 0.05) return { ok: false, reason: 'relief-vessel-full', facts: named };
+      }
+      return this.instantPlan(() => this.excreteInto(vessel, named.vessel, potSized, bladder, bowel));
+    }
+
+    /** An instant act: the body goes now, inside the command (no begin line). */
+    private instantPlan(run: () => Promise<ExcretionDone>): ExcretionPlan {
+      return {
+        ok: true,
+        durationMs: 0,
+        effortW: 0,
+        facts: undefined,
+        onComplete: async () => ({ ok: true, facts: await run() }),
+      };
+    }
+
+    /**
+     * ⭐ What the waste carries (D8): each live `infect` affliction whose row
+     * drains by the bowel, at its full load, from this body, in this act.
+     */
+    private wasteCarrying(): CarriedLoads {
+      const self = this as unknown as EliminationHost;
+      const from = self.getIdentityPath() ?? self.getTemplatePath() ?? '';
+      const actId = ExecutionContextApi.getCurrentAct()?.actId ?? null;
+      const out: Record<string, CarriedLoad> = {};
+      for (const c of self.getConditions()) {
+        if (c.kind !== 'affliction' || !c.templatePath.startsWith(TemplatePathPrefixes.pathogenCondition)) continue;
+        if (!((c.pathogenLoad ?? 0) > 0)) continue;
+        const row = ConditionApi.conditions().peek(c.templatePath);
+        if (row?.getPathogenBehavior()?.reach !== 'infect') continue;
+        if (!row.getSignature().some((e) => e.kind === 'reserve' && e.via === 'bowel')) continue;
+        out[c.templatePath.slice(TemplatePathPrefixes.pathogenCondition.length)] = { load: 1, from, actId };
+      }
+      return new CarriedLoads(out);
+    }
+
+    /** The body's own water, as the colour of what it passed (D7). */
+    private urineRead(): UrineRead {
+      const pct = this.hydrationPct();
+      return pct > 60 ? 'pale' : pct >= 30 ? 'yellow' : 'dark';
+    }
+
+    /** The floor the body stands on, or what it stands in when that takes dirt. */
+    private groundUnder(): (Stuff & Soilable) | null {
+      const self = this as unknown as EliminationHost;
+      const room = MixinApi.isContainable(self) ? self.getContainer() : null;
+      if (!room) return null;
+      const floor = MixinApi.isAdornable(room) ? (room.getFloor() as unknown as Stuff | null) : null;
+      if (floor && MixinApi.isSoilable(floor)) return floor;
+      return MixinApi.isSoilable(room) ? room : null;
+    }
+
+    /** `relieve here` (D6): onto the floor or the ground, where it shows and smells. */
+    private async excreteHere(bladder: boolean, bowel: boolean): Promise<ExcretionDone> {
+      const self = this as unknown as EliminationHost;
+      const ground = this.groundUnder();
+      const carrying = bowel ? this.wasteCarrying() : null;
+      const urine = bladder ? this.urineRead() : null;
+      if (ground) {
+        if (bladder) ground.soil(URINE_DIRT, this.bladderL * URINE_LOAD_PER_L, self, '');
+        if (bowel) ground.soil(FECES_DIRT, (this.bowelKg + this.bowelWaterL) * FECES_LOAD_PER_KG, self, '', carrying);
+      }
+      const paper = bowel ? await this.wipe(carrying) : null;
+      if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
+      this.emptied(bladder, bowel);
+      return { sink: 'here', vessel: null, filled: false, bladder, bowel, paper, urine };
+    }
+
+    /** `relieve in <vessel>` (D6): into it, as urine or waste, to what it holds. */
+    private async excreteInto(
+      vessel: Stuff,
+      noun: string,
+      potSized: boolean,
+      bladder: boolean,
+      bowel: boolean,
+    ): Promise<ExcretionDone> {
+      if (!MixinApi.isBulkable(vessel)) throw new Error('EliminationMixin.excreteInto: the vessel holds no bulk');
+      const carrying = bowel ? this.wasteCarrying() : null;
+      const urine = bladder ? this.urineRead() : null;
+      const capL = vessel.getBulkCapacity('interior')?.rawValue() ?? 0;
+      const heldL = vessel.getBulkAmount('interior').rawValue();
+      let room = Math.max(0, capL - heldL);
+      const urineL = bladder ? Math.min(this.bladderL, room) : 0;
+      room -= urineL;
+      const bowelL = bowel ? this.bowelKg / WASTE_KG_PER_L + this.bowelWaterL : 0;
+      const wasteL = Math.min(bowelL, room);
+      const wasHeld = heldL > 1e-9 ? vessel.getBulkMaterialPath('interior') : null;
+      const asWaste = wasteL > 0 || wasHeld === WASTE_PATH;
+      const material = await MaterialApi.materials().ensure(asWaste ? WASTE_PATH : URINE_PATH);
+      vessel.setBulkMaterial('interior', material);
+      vessel.setBulkAmount('interior', Quantity.of(heldL + urineL + wasteL, 'L'));
+      // What would not fit stays in the body.
+      if (bladder) this.bladderL = Math.max(0, this.bladderL - urineL);
+      const paper = bowel ? await this.wipe(carrying) : null;
+      if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
+      if (bowel) {
+        const share = bowelL > 0 ? wasteL / bowelL : 1;
+        this.bowelKg = Math.max(0, this.bowelKg * (1 - share));
+        this.bowelWaterL = Math.max(0, this.bowelWaterL * (1 - share));
+      }
+      this.emptied(false, false);
+      return { sink: 'vessel', vessel: noun, filled: !potSized, bladder, bowel, paper, urine };
+    }
+
+    /**
+     * ⭐ Paper (D7): a bowel movement spends a few sheets of a paper stack in
+     * reach — in hand, or in the place (a holder's roll is placed in the
+     * room); none, and the hands take far more. Either way they carry what
+     * the waste carried. Returns whether there was paper.
+     */
+    private async wipe(carrying: CarriedLoads | null): Promise<boolean> {
+      const roll = this.paperInReach();
+      if (roll && MixinApi.isStackable(roll)) {
+        const left = roll.getQuantity() - SHEETS_PER_USE;
+        if (left >= 1) roll.setQuantity(left);
+        else await StuffApi.destruct(roll);
+        this.soilOwnHands(FECES_DIRT, HAND_FECES_PAPER, carrying);
+        return true;
+      }
+      this.soilOwnHands(FECES_DIRT, HAND_FECES_BARE, carrying);
+      return false;
+    }
+
+    /** A stack of toilet paper in hand or in the place, or `null`. */
+    private paperInReach(): Stuff | null {
+      const self = this as unknown as EliminationHost;
+      const room = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const pools: Stuff[] = [];
+      if (MixinApi.isContainer(self)) pools.push(...self.getContents());
+      if (room && MixinApi.isContainer(room)) pools.push(...room.getContents());
+      for (const thing of pools) {
+        if (thing === (self as unknown as Stuff) || thing.isDestroyed()) continue;
+        if (!MixinApi.isStackable(thing) || !MixinApi.isTangible(thing)) continue;
+        if (thing.getMaterial()?.hasTag(TOILET_PAPER_TAG) === true) return thing;
+      }
+      return null;
+    }
+
+    /** Both hands, the layer the act reaches, by this body itself. */
+    private soilOwnHands(kind: string, amount: number, carrying: CarriedLoads | null): void {
+      const self = this as unknown as EliminationHost;
+      if (MixinApi.isHygienic(self)) self.soilHands(kind, amount, self, carrying);
+    }
+
+    /**
+     * The stocks went (`bladder` · `bowel` emptied whole), the hold with
+     * them, and the body notes its state at once — so a cramp that returns
+     * is news again (D8).
+     */
+    private emptied(bladder: boolean, bowel: boolean): void {
+      if (bladder) this.bladderL = 0;
+      if (bowel) {
+        this.bowelKg = 0;
+        this.bowelWaterL = 0;
+      }
+      if (this.urgeBand() !== 'now') this.urgentDwellS = 0;
+      const self = this as unknown as EliminationHost;
+      if (MixinApi.isExerting(self)) self.noteBodyState();
+    }
+
+    public loseControl(): void {
+      const self = this as unknown as EliminationHost;
+      const bladder = this.bladderL > 1e-9;
+      const bowel = this.bowelKg > 1e-9 || this.isCramping();
+      if (!bladder && !bowel) return;
+      const carrying = bowel ? this.wasteCarrying() : null;
+      // Your underlayer first: the part the waist slot covers, else the trunk.
+      if (MixinApi.isHygienic(self)) {
+        const part = this.underlayerPart();
+        if (part) {
+          if (bladder) self.soilBodyPart(part, URINE_DIRT, this.bladderL * URINE_LOAD_PER_L * 2, self, 'inner');
+          if (bowel) {
+            const kg = this.bowelKg + this.bowelWaterL;
+            self.soilBodyPart(part, FECES_DIRT, kg * FECES_LOAD_PER_KG * 2, self, 'inner', carrying);
+          }
+        }
+      }
+      // …and the floor under you.
+      const ground = this.groundUnder();
+      if (ground) {
+        if (bladder) ground.soil(URINE_DIRT, this.bladderL * URINE_LOAD_PER_L, self, '');
+        if (bowel) ground.soil(FECES_DIRT, (this.bowelKg + this.bowelWaterL) * FECES_LOAD_PER_KG, self, '', carrying);
+      }
+      this.emptied(true, true);
+      this.urgentDwellS = 0;
+      try {
+        MessageApi.scene(self as unknown as Stuff)
+          .topic('self.body')
+          .toSelf(Mml.compose`You can't hold it any longer.`)
+          .toPeers(Mml.compose`${Mml.actor(self as unknown as Stuff)} can't hold it any longer.`)
+          .send();
+      } catch {
+        // @quiet a bare body (no Sensor) is not told; the room still is not, and the state stands
+      }
+    }
+
+    /** The body part an underlayer covers: the waist slot's, else the trunk. */
+    private underlayerPart(): string | null {
+      const self = this as unknown as EliminationHost;
+      const waist = self.getSpecies()?.getBodyPlan()?.getSlots().find((s) => s.name === 'waist');
+      if (waist?.bodyPart) return waist.bodyPart;
+      return MixinApi.isHygienic(self) ? self.trunkSite() : null;
+    }
+
+    /**
+     * ⭐ After the reconcile (D5, D28): a body that holds it and has held it at
+     * *need to go now* past the long hold meets the limit; a sleeper that
+     * holds it wakes at *need to go now* — the first need that wakes one.
+     * Outside metabolism's reentry guard, so the wake and the limit may move
+     * what they need to.
+     */
+    protected override onMetabolismReconciled(): void {
+      super.onMetabolismReconciled();
+      if (!this.producesWaste() || !this.holdsIt()) return;
+      const self = this as unknown as EliminationHost;
+      if (this.urgeBand() !== 'now') return;
+      if (self.isSleeping()) {
+        if (self.wake('need').ok && MixinApi.isExerting(self)) self.noteUrgeSaid('now');
+        return;
+      }
+      if (this.urgentDwellS >= dial(AppSettingKeys.bodyReliefHoldH, 18) * 3600) this.loseControl();
+    }
+
+    /**
+     * ⭐ A gut infection's water leaves by the bowel (D8): what a `via: bowel`
+     * effect drains from hydration is the bowel's water, which reads *need
+     * to go now* — a cramp.
+     */
+    public override drainReserveByEffect(
+      effect: Extract<VitalEffect, { kind: 'reserve' }>,
+      pct: number,
+    ): void {
+      const before = this.hydrationPoints();
+      super.drainReserveByEffect(effect, pct);
+      if (effect.via !== 'bowel' || effect.reserve !== 'hydration' || !this.producesWaste()) return;
+      const drained = Math.max(0, before - this.hydrationPoints());
+      if (drained > 0) this.bowelWaterL += drained * this.litresPerPoint();
     }
 
     /** ⭐ Vomit clears what had not yet gone through (D3). */

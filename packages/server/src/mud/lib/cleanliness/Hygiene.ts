@@ -26,6 +26,7 @@ import { SOIL_BANDS } from './Soilable';
 import type { Soilable, WashSpec } from './Soilable';
 import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
+import { CarriedLoads } from './CarriedLoads';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
@@ -71,8 +72,16 @@ export interface Hygiene {
    * are off. Taken off `careful`ly, nothing.
    */
   doff(garment: Stuff, opts?: { careful?: boolean }): void;
-  /** Soil both hands on the layer the act reaches (a glove, else skin). */
-  soilHands(kind: string, amount: number, by?: Stuff | null): void;
+  /** Soil both hands on the layer the act reaches (a glove, else skin);
+   * `carrying` — a live load the dirt carries, with its source (D19). */
+  soilHands(kind: string, amount: number, by?: Stuff | null, carrying?: CarriedLoads | null): void;
+  /**
+   * ⭐ What these hands would pass on, with whose it was (sanitation D19):
+   * the carried loads on the layer at each hand — a glove when worn, else
+   * the skin — together. Empty on clean hands and on hands only ordinary
+   * dirt has touched.
+   */
+  handInoculum(): CarriedLoads;
   /**
    * Soil one body part on the layer an act reaches: the outermost
    * covering (`outer`, the default — the apron over the shirt), the
@@ -85,6 +94,7 @@ export interface Hygiene {
     amount: number,
     by?: Stuff | null,
     layer?: 'outer' | 'inner',
+    carrying?: CarriedLoads | null,
   ): void;
 }
 
@@ -176,6 +186,25 @@ export function HygieneMixin<
         worst = Math.max(worst, load);
       }
       return 1 - Math.min(1, worst);
+    }
+
+    public handInoculum(this: Stuff & Slotted & Attired & Hygiene): CarriedLoads {
+      const self = this as unknown as Stuff;
+      const hands = this.handSites();
+      if (hands.length === 0) return MixinApi.isSoilable(self) ? self.carriedLoadsAt('') : new CarriedLoads();
+      let out = new CarriedLoads();
+      const seen = new Set<Stuff>();
+      for (const hand of hands) {
+        const layer = this.outermostAt(hand);
+        if (layer && MixinApi.isSoilable(layer)) {
+          if (seen.has(layer)) continue;
+          seen.add(layer);
+          out = out.merge(layer.carriedLoadsAt(''));
+        } else if (MixinApi.isSoilable(self)) {
+          out = out.merge(self.carriedLoadsAt(hand));
+        }
+      }
+      return out;
     }
 
     public washHands(this: Stuff & Slotted & Attired & Hygiene, spec?: WashSpec): void {
@@ -283,12 +312,13 @@ export function HygieneMixin<
       kind: string,
       amount: number,
       by: Stuff | null = null,
+      carrying: CarriedLoads | null = null,
     ): void {
       const hands = this.handSites();
       if (hands.length === 0) {
         // A body with no hands (or none resolved) takes it on the whole.
         const self = this as unknown as Stuff;
-        if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, '');
+        if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, '', carrying);
         return;
       }
       // ⭐ One deposit per LAYER reached: a pair of gloves covers both
@@ -300,7 +330,7 @@ export function HygieneMixin<
           if (reached.has(layer)) continue;
           reached.add(layer);
         }
-        this.soilBodyPart(hand, kind, amount, by);
+        this.soilBodyPart(hand, kind, amount, by, 'outer', carrying);
       }
     }
 
@@ -311,15 +341,16 @@ export function HygieneMixin<
       amount: number,
       by: Stuff | null = null,
       layer: 'outer' | 'inner' = 'outer',
+      carrying: CarriedLoads | null = null,
     ): void {
       const stack = this.coveringAt(partKey);
       const reached = layer === 'outer' ? stack[0] : stack[stack.length - 1];
       if (reached && MixinApi.isSoilable(reached)) {
-        reached.soil(kind, amount, by, '');
+        reached.soil(kind, amount, by, '', carrying);
         return;
       }
       const self = this as unknown as Stuff;
-      if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, partKey);
+      if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, partKey, carrying);
     }
 
     /**

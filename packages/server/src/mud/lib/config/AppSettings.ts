@@ -2723,6 +2723,10 @@ export const AppSettingKeys = {
   bodyReliefNowPct: "body.relief.nowPct",
   /** Body — game hours a body holds at *need to go now* before the limit (D5). */
   bodyReliefHoldH: "body.relief.holdH",
+  /** Body — the smallest open vessel, litres, a bowel goes into (D6): a
+   * chamber pot, a bucket, a pail; a cup, glass or bottle takes the bladder
+   * only. */
+  bodyReliefPotLitres: "body.relief.potLitres",
 
   /* ────────────────────────── exertion (work → the body) ────────────────────────── */
   /**
@@ -3746,6 +3750,7 @@ export const AppSettingTiers: Readonly<
   bodyReliefNeedPct: "B",
   bodyReliefNowPct: "B",
   bodyReliefHoldH: "B",
+  bodyReliefPotLitres: "B",
   exertionBaseSustainableW: "B",
   exertionJoulesPerEndurancePct: "B",
   exertionTraverseNominalS: "B",

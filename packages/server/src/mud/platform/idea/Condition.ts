@@ -868,6 +868,12 @@ export type VitalEffect =
       reserve: string;
       /** Signed percentage points per game-hour. */
       pctPerHour: number;
+      /**
+       * ⭐ Where what it drains GOES (sanitation D8): `bowel` — a gut
+       * infection's water leaves by the bowel, so the body cramps and must
+       * go, and its waste carries the organism. Absent: it just leaves.
+       */
+      via?: 'bowel';
     }
   | {
       /**

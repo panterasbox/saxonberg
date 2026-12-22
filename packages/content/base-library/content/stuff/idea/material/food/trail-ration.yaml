@@ -29,5 +29,8 @@ data:
   waterActivity: 0.64
   nutrients: [carb]
   nutrientAmounts:
-    carb: 40000
+    water: 120000
+    carb: 480000
+    protein: 150000
+    fat: 200000
   tags: [food, preserved]

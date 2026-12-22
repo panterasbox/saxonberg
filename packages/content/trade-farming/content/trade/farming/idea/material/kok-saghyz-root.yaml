@@ -18,6 +18,8 @@ data:
   waterActivity: 0.95
   nutrients: [carb]
   nutrientAmounts:
-    carb: 9000
+    water: 750000
+    carb: 150000
+    protein: 20000
   tags: ["rubber-root", "plant", "organic", "once-living"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz, tissueType: root }

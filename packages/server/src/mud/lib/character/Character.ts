@@ -378,7 +378,9 @@ export abstract class Character extends CharacterBase {
   /** Inside the night, harm does not wake the body (found by the finalize
    * audit): the night goes on asleep, and the return wakes it. */
   public override wake(cause: WakeCause, by?: Stuff): SleepAnswer {
-    if (this._inNight && cause === 'harm') return { ok: true };
+    // …nor does a need (sanitation D5): the night is the absence's, and the
+    // return says what the body needs.
+    if (this._inNight && (cause === 'harm' || cause === 'need')) return { ok: true };
     return super.wake(cause, by);
   }
 

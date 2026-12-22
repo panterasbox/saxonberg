@@ -285,3 +285,8 @@ settings:
   # most of a game day of ignored warnings. It counts only awake.
   - key: body.relief.holdH
     value: "18"
+
+  # The smallest open vessel, litres, a bowel goes into: a chamber pot, a
+  # bucket, a pail. A cup, a glass or a bottle takes the bladder only.
+  - key: body.relief.potLitres
+    value: "1.5"

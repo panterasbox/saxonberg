@@ -154,6 +154,21 @@ export class KeptAnimal extends KeptAnimalBase {
   }
 
   /**
+   * ⭐ …and goes OFF STAGE (sanitation D28, pulled forward to W2): once it
+   * really needs to, its business happens unseen — no deposit, no limit.
+   * Walks and litter are the pets build's.
+   */
+  protected override onMetabolismReconciled(): void {
+    // Before the body's own reading, so a housetrained animal is never woken
+    // by it or held to the limit.
+    if (this.housetrained && this.producesWaste()) {
+      const band = this.urgeBand();
+      if (band === 'need' || band === 'now') this.emptyUnseen();
+    }
+    super.onMetabolismReconciled();
+  }
+
+  /**
    * ⭐ A kept animal **pins**: once named, it is stood up at boot and at
    * its owner's login without anybody asking for it, because everything
    * that makes it a pet rather than a chair is something it *does* while

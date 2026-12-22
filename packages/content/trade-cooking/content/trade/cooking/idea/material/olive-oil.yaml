@@ -23,5 +23,5 @@ data:
   waterActivity: 0.25
   nutrients: [fat]
   nutrientAmounts:
-    fat: 90000
+    fat: 1000000
   tags: [liquid, food, fat, cooking-fat, pressed]

@@ -26,5 +26,8 @@ data:
   tastes: [{ type: umami, amount: 2 }]
   nutrients: ["protein", "water"]
   nutrientAmounts:
-    protein: 17000
+    water: 740000
+    protein: 170000
+    fat: 50000
+    carb: 20000
   tags: ["tissue", "animal", "organ", "organic", "living", "edible"]

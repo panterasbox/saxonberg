@@ -49,6 +49,7 @@ import { Contamination } from '../material/Contaminable';
 import { BrushableMixin, type BrushRefusal, type BrushResult } from './Brushable';
 import type { BrushOffer } from '../material/DecayMark';
 import { WashableMixin } from './Washable';
+import { CarriedLoads, type CarriedRecord } from './CarriedLoads';
 import { DirtKinds, type DirtKindDescriptor } from './DirtKind';
 import type { CleanserAction, CleanserDescriptor } from './Cleanser';
 import { MaterialApi } from '../../api/material';
@@ -197,8 +198,15 @@ export interface Soilable {
    * ⭐ THE writer. Deposit `amount` of dirt `kind` at `site` (`''` = the
    * whole thing). `by` is the source — kept only for blood (the sample).
    * Clears the heat stamp: a sterile thing touched is no longer sterile.
+   * ⭐ `carrying` — a live pathogen load the deposit carries and whose it
+   * was (sanitation D19): an infected body's waste, a hand that touched it.
    */
-  soil(kind: string, amount: number, by?: Stuff | null, site?: string): void;
+  soil(kind: string, amount: number, by?: Stuff | null, site?: string, carrying?: CarriedLoads | null): void;
+  /**
+   * ⭐ What the dirt at `site` carries, with its source (sanitation F4) —
+   * empty where no infected waste or hand has touched it.
+   */
+  carriedLoadsAt(site?: string): CarriedLoads;
   /** Total load at `site`; with no site, the worst site. */
   soilAt(site?: string): number;
   /** One kind's load at `site`. */
@@ -347,6 +355,10 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       washes: { persistent: true, runtimeState: true },
       heat: { persistent: true, runtimeState: true },
       bath: { persistent: true, runtimeState: true },
+      // ⭐ Site → what its dirt carries and whose it was (sanitation F4):
+      // saved with the deposits, in whatever keeps this thing; empty on every
+      // thing no infected waste or hand has touched.
+      carried: { persistent: true, runtimeState: true, spoiler: 2 },
     };
 
     static markupAugmenters: MarkupAugmenter[] = [soilAugmenter];
@@ -356,6 +368,8 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
     /** Deposit keys whose dirt has SET (a hot-washed blood stain). */
     public fixedDeposits: string[] = [];
     public stains: StainRecord[] = [];
+    /** Site → the live load its dirt carries, with its source (F4). `{}` = none. */
+    public carried: Record<string, CarriedRecord> = {};
     /** Site → the last wash there. */
     /** ⭐ The wash, heat and bath stamps move by the time away (cast-in-winter D7). */
     public rebaseClocks(deltaS: number): void {
@@ -387,6 +401,20 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       this.stains = stains.map((s) => ({ ...s }));
     }
 
+    /** The restore door for what the dirt carries: plain records, re-checked. */
+    public setCarried(value: Record<string, CarriedRecord>): void {
+      const out: Record<string, CarriedRecord> = {};
+      for (const [site, rec] of Object.entries(value ?? {})) {
+        const c = new CarriedLoads(rec);
+        if (!c.isEmpty()) out[site] = c.record();
+      }
+      this.carried = out;
+    }
+
+    public carriedLoadsAt(site: string = WHOLE_SITE): CarriedLoads {
+      return new CarriedLoads(this.carried[site]);
+    }
+
     // ---------- the writer ----------
 
     public soil(
@@ -394,8 +422,12 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       amount: number,
       by: Stuff | null = null,
       site: string = WHOLE_SITE,
+      carrying: CarriedLoads | null = null,
     ): void {
       if (!kind || !(amount > 0)) return;
+      if (carrying && !carrying.isEmpty()) {
+        this.carried = { ...this.carried, [site]: this.carriedLoadsAt(site).merge(carrying).record() };
+      }
       // ⭐ The act that makes a deposit loads its kind's row (by path),
       // so every later read of it is resident.
       this.dirtKind(kind);
@@ -410,6 +442,10 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         const row = this.dirtKind(kind);
         for (const [pathogen, severity] of Object.entries(row?.contaminates ?? {})) {
           self.contaminate(pathogen, Math.min(1, severity * amount));
+        }
+        // …and what the deposit carried, on a surface that keeps a load (D19).
+        for (const [pathogen, load] of Object.entries(carrying?.loads() ?? {})) {
+          self.contaminate(pathogen, Math.min(1, load));
         }
       }
     }
@@ -483,6 +519,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       if (!(prior > 0) || !(fraction > 0)) return 0;
       const f = Math.min(1, fraction);
       const left = round(prior * (1 - f));
+      const siteBefore = this.siteTotal(site);
       const next = { ...this.deposits };
       if (left < 0.005) {
         delete next[key];
@@ -495,6 +532,16 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         next[key] = left;
       }
       this.deposits = next;
+      // ⭐ What the site's dirt carried goes with it, by the share taken (F4).
+      if (this.carried[site]) {
+        const siteAfter = this.siteTotal(site);
+        const kept = siteBefore > 0 ? siteAfter / siteBefore : 0;
+        const c = this.carriedLoadsAt(site).scaled(kept);
+        const rest = { ...this.carried };
+        if (siteAfter < 0.005 || c.isEmpty()) delete rest[site];
+        else rest[site] = c.record();
+        this.carried = rest;
+      }
       return prior - (next[key] ?? 0);
     }
 

@@ -9,6 +9,7 @@ data:
   density: 1038
   nutrientAmounts:
     sugar: 85
+    water: 910000
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 5.2
   tags: ["liquid", "lager-wort"]
