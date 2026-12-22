@@ -59,7 +59,7 @@ import { CONTENT, MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
  * ⭐ The census, ratcheted (lint-family § census then ratchet): stacks that
  * depart from the canonical order with no divergence marker.
  */
-export const MIXIN_ORDER_CEILING = 76; // cms W8d (kernel): −118 — 95 kernel stacks reordered with an empty resolution diff, 23 marked to keep the order their look reads in (markupAugmenters). The packs follow.
+export const MIXIN_ORDER_CEILING = 0; // cms W8e: zero — every stack composes in the canonical order or carries a reasoned `mixin-order: diverges` marker beside it.
 
 /**
  * Statics every mixin declares for itself and the framework MERGES (never a
@@ -127,6 +127,8 @@ export interface Factory {
   members: Set<string>;
   /** Mixins its generic bound names (they sit inside it). */
   bounds: string[];
+  /** The names a bound may use for it: its own (`Container`) and every interface its class implements. */
+  provides: Set<string>;
   /** Factories its own class composes, outer → inner. */
   nested: string[];
   /** `outside <B> -- <reason>` declarations on it. */
@@ -248,11 +250,19 @@ function heritageOf(cls: ts.ClassLikeDeclaration): ts.Expression | null {
   return null;
 }
 
-function typeRefNames(node: ts.Node | undefined): string[] {
+function typeRefNames(node: ts.Node | undefined, aliases: Map<string, ts.TypeNode> = new Map()): string[] {
   const out: string[] = [];
   if (!node) return out;
+  const seen = new Set<string>();
   const visit = (n: ts.Node): void => {
-    if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName)) out.push(n.typeName.text);
+    if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName)) {
+      const name = n.typeName.text;
+      const alias = aliases.get(name);
+      if (alias && !seen.has(name)) {
+        seen.add(name);
+        visit(alias);
+      } else out.push(name);
+    }
     ts.forEachChild(n, visit);
   };
   visit(node);
@@ -309,12 +319,21 @@ export function scan(files: readonly SourceFileIn[], mudDir: string = MUD): Corp
       return imports.get(x.text) ?? { file, name: x.text };
     };
 
+    const aliases = new Map<string, ts.TypeNode>();
+    for (const st of sf.statements) if (ts.isTypeAliasDeclaration(st)) aliases.set(st.name.text, st.type);
+
     // Factories.
     for (const st of sf.statements) {
       if (!ts.isFunctionDeclaration(st) || !st.name || !/Mixin$/.test(st.name.text) || !st.body) continue;
       const cls = firstClass(st.body);
       const nested = cls ? chainOf(heritageOf(cls) ?? ts.factory.createIdentifier("x")).calls.map(layerName) : [];
-      const bounds = (st.typeParameters ?? []).flatMap((tp) => typeRefNames(tp.constraint));
+      // A bound may name a local type alias (`type ClimateBase = Stuff & Container & …`): read through it.
+      const bounds = (st.typeParameters ?? []).flatMap((tp) => typeRefNames(tp.constraint, aliases));
+      const provides = new Set<string>([st.name.text.replace(/Mixin$/, "")]);
+      for (const h of cls?.heritageClauses ?? []) {
+        if (h.token !== ts.SyntaxKind.ImplementsKeyword) continue;
+        for (const t of h.types) if (ts.isIdentifier(t.expression)) provides.add(t.expression.text);
+      }
       const f: Factory = {
         name: st.name.text,
         file,
@@ -322,6 +341,7 @@ export function scan(files: readonly SourceFileIn[], mudDir: string = MUD): Corp
         line: lineOf(sf, st.getStart(sf)),
         members: cls ? membersOf(cls) : new Set(),
         bounds,
+        provides,
         nested,
         outside: [],
       };
@@ -426,11 +446,18 @@ export function scan(files: readonly SourceFileIn[], mudDir: string = MUD): Corp
 }
 
 /** Bounds name interfaces: `Containable` → `ContainableMixin` when it is a factory. */
+/**
+ * The mixins a factory's generic bound requires beneath it: any factory that
+ * provides a name the bound uses — its own (`Containable` is
+ * `ContainableMixin`'s) or an interface its class implements (`Powered`,
+ * which `GridPoweredMixin` implements).
+ */
 function boundMixins(f: Factory, factories: Map<string, Factory>): string[] {
+  const wanted = new Set(f.bounds.map((b) => b.replace(/Mixin$/, "")));
   const out: string[] = [];
-  for (const b of f.bounds) {
-    const name = /Mixin$/.test(b) ? b : `${b}Mixin`;
-    if (name !== f.name && factories.has(name)) out.push(name);
+  for (const g of factories.values()) {
+    if (g.name === f.name) continue;
+    if ([...g.provides].some((p) => wanted.has(p))) out.push(g.name);
   }
   return out;
 }
@@ -639,7 +666,7 @@ export function check(corpus: Corpus, repo = ""): Report {
         const y = s.layers[j]!; // inside now
         if (pos.get(x)! > pos.get(y)!) {
           const c = lifted.get(`${y}>${x}`);
-          found = { stack: s, message: c ? wording(c.outer, c.inner, c) : wording(y, x, { why: "by layer, then name" }) };
+          found = { stack: s, message: wording(y, x, c ?? { why: "by layer, then name" }) };
           // Prefer a real constraint over the tiebreak when one exists.
           if (c) break outer;
         }
