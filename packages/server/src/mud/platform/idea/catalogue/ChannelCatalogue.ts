@@ -814,6 +814,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     | { commandId: string; channelId: string; frame: MessageFrame; channel: Subject | null; name: string }
     | Refusal
   > {
+    AccessApi.requireActor(actor);
     const commandId = ref.commandId;
     if (commandId === null) return new Refusal('chat-no-such-line', { line: ref.number });
     for (const [channelId, ring] of this.history) {

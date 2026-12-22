@@ -1073,10 +1073,7 @@ async function noticeWrite(
   if (subject === null) return;
   const root = entry.getThread() === entry._id ? entry : await Entry.findById(entry.getThread());
   const threadTitle = root?.getTitle() ?? '';
-  const followers = PlayerApi.getAllAvatars().filter(
-    (a) => a.getSubjectSubscription(place)?.followed === true,
-  );
-  for (const reader of await SubjectApi.audienceOf(subject, followers)) {
+  for (const reader of await SubjectApi.audienceOf(subject, PlayerApi.followersOf(place))) {
     const who = reader.getIdentityPath();
     if (who === null || told.has(who)) continue;
     told.add(who);

@@ -377,6 +377,12 @@ export default class ReactionRegistry extends Idea {
     if (ring.length > DEFAULTS.gutterRing) ring.shift();
   }
 
+  /**
+   * The `commandId` this Interactive's gutter number `frameId` names.
+   *
+   * @nothing a lookup, not an act: the number names no frame still in this
+   * Interactive's ring (never shown, or rolled off) — the caller words that.
+   */
   @CallSecurity(ReactionCallers)
   public resolveGutter(
     interactive: Interactive,

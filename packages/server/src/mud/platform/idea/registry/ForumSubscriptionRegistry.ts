@@ -398,7 +398,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         // they never chose (followed by default, which keeps a channel among
         // Chat's channels until it is left). Your boards: where they hold the pen.
         ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath())) : {}),
-        ...((await AccessApi.canAtPath(viewer, 'write-document', s.getPath())) ? { held: true as const } : {}),
+        ...((await this.holdsPath(viewer, s.getPath())) ? { held: true as const } : {}),
         ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
         ...(chatMarks.has(chatPlace(s.getPath())) ? { chatReadAt: chatMarks.get(chatPlace(s.getPath()))! } : {}),
       });
@@ -420,7 +420,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(nodes.map((n) => n.entry.getAuthor()));
     const circle = resolveCircle(viewer);
-    const reading = await readingFor(viewer, nodes[0]?.entry.getSubject() ?? null);
+    const reading = readingFor(viewer, await this.holdsPath(viewer, nodes[0]?.entry.getSubject() ?? null));
     return Promise.all(nodes.map(async (n) => {
       const e = n.entry;
       const author = e.getAuthor();
@@ -461,7 +461,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     viewer: Stuff & Sensor,
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(entries.map((e) => e.getAuthor()));
-    const reading = await readingFor(viewer, entries[0]?.getSubject() ?? null);
+    const reading = readingFor(viewer, await this.holdsPath(viewer, entries[0]?.getSubject() ?? null));
     const roots = entries.filter((e) => e.isRoot()).map((e) => e._id ?? '');
     // ⭐ How far this reader has read each thread (forums D11): a row counts
     // the replies after it — none for a thread they never opened.
@@ -506,6 +506,17 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       ...reading.marksOf(entry, read.body),
       ...(entry.isRoot() ? rowCounts(entry._id ?? '', comments, readTo) : {}),
     };
+  }
+
+  /**
+   * ⭐ Does the subscriber hold the pen at `path` (forums D4/D5) — the
+   * `held` badge, and whether a body's `source` is theirs to see. A
+   * yes/no read ABOUT the subscriber, not a claim to act for them: the
+   * push runs in whoever's write woke it, so the viewer is named — always
+   * the session's own holder (`viewerOf`) — and only an answer leaves.
+   */
+  private async holdsPath(viewer: Stuff & Sensor, path: string | null): Promise<boolean> {
+    return path !== null && (await AccessApi.canAtPath(viewer, 'write-document', path));
   }
 
   /* ─── private: dependency index + listener ─── */
@@ -687,15 +698,13 @@ const SNIPPET_CHARS = 140;
  * ⭐ How `viewer` reads the bodies of one board (forums D4/D5): each body
  * rendered FOR them — the push runs in whoever's write woke it, so the
  * viewer is named, never derived — and `source` (the markdown as typed)
- * only when they wrote the entry or hold the board's path. The holder
- * question is asked once per projection; every entry in one projection is
- * on one subject.
+ * only when they wrote the entry or hold the board's path (`holds`,
+ * asked once per projection by `holdsPath`; every entry in one projection
+ * is on one subject).
  */
-async function readingFor(viewer: Stuff & Sensor, subject: string | null): Promise<Reading> {
+function readingFor(viewer: Stuff & Sensor, holds: boolean): Reading {
   // The id an entry's author is kept by (ForumsLogic's `authorIdOf`).
   const viewerId = PlayerApi.isAvatarStuff(viewer) ? viewer.getPlayerId() : (viewer.stuffId ?? null);
-  const holds =
-    subject !== null && (await AccessApi.canAtPath(viewer, 'write-document', subject));
   return {
     marksOf(entry: Entry, body: string): Partial<ForumEntryRecord> {
       const out: Partial<ForumEntryRecord> = {};
