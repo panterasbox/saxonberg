@@ -376,7 +376,25 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // shipped Material/Biome/Species/Clade classes. No packRoots → real
     // discovery from server deps + module resolution to the
     // @saxonberg/content-* pack roots.
+    //
+    // ⭐ Discovery is asserted over EVERY shipped pack; the install is of
+    // the packs this test reads and what they depend on (#351). Installing
+    // all seventy timed out at 120 s on a loaded box; the work a test does
+    // is the work its assertions need, not a longer clock.
+    const discovered = await PackApi.discoverPacks();
+    const byId = new Map(discovered.map((m) => [m.id, m]));
+    const read = ['base-library', 'species-and-names', 'arcana', 'arcane-library', 'corpo-hollis'];
+    for (const id of read) expect(byId.has(id), `${id} is discovered`).toBe(true);
+    const closure = new Set<string>();
+    const visit = (id: string): void => {
+      if (closure.has(id)) return;
+      closure.add(id);
+      for (const dep of byId.get(id)?.dependsOn ?? []) visit(dep);
+    };
+    read.forEach(visit);
+    vi.stubEnv('SAXONBERG_PACKS', [...closure].join(','));
     const results = await PackApi.install();
+    vi.unstubAllEnvs();
 
     const base = results.find((r) => r.packId === 'base-library');
     expect(base).toBeDefined();

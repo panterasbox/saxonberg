@@ -24,6 +24,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import { EmployedMixin } from '../../lib/employment/Employed';
 import Organization from '../../platform/idea/Organization';
 import { StuffApi } from '../stuff';
+import { ProxyApi } from '../proxy';
 import { AppApi } from '../app';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
@@ -1203,9 +1204,22 @@ describe('W6 — the host\'s filter and automod', () => {
   let dir: string;
   const settings = new Map<string, string>();
 
-  /** Let the fire-and-forget trip writes land. */
+  /**
+   * ⭐ Let the fire-and-forget trip writes land (#351). A fixed count of
+   * ticks raced the write (its appends and the subject's refresh) on a
+   * loaded box, so the hold was read half-written; this waits for the
+   * registry's in-flight trips to END, which is the event itself. The raw
+   * read is the white-box seam: `pending` is the registry's own set,
+   * gated to the logic singleton.
+   */
   const settle = async (): Promise<void> => {
-    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
+    const reg = StuffApi.findByTemplatePath('/platform/idea/registry/ModerationRegistry');
+    const pending = (): number =>
+      reg === undefined || reg === null
+        ? 0
+        : (reg as never as Record<symbol, { pending: Set<string> }>)[ProxyApi.RAW_TARGET]!.pending.size;
+    await vi.waitFor(() => expect(pending()).toBe(0), { timeout: 30_000, interval: 2 });
+    for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
   };
   const typed = (who: Body, text: string, node = HELP) =>
     who.expressionRefusal({ kind: 'speech', node, where: 'Help', text, freeSlots: [], private: false });
