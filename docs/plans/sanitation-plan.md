@@ -884,6 +884,9 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 - **The underlayer's site** is the part the `waist` slot covers, else `trunkSite()`.
 - **Load units** on the conduit are dimensionless; the conversion dial is calibrated against the outfall's 0.6/s.
 - **#364's hypothesis may be wrong**; then that half re-plans and #317 lands alone.
+- **NPC hypothermia in jumped worlds** (build-3's sweep-1, wave 7: Dave, Pemby, Odell, Berta and the Rejection staff die
+  within 2–7 game days). Build-3 owns clothing, shelter and brains; if its cause lands in `Metabolic.ts` or the shiver
+  and heat-spend path, it hands that part here, and it joins W0 beside #317 (one thermal fix, one drive step).
 - Stop and ask: any line, name or number a person perceives that the requirements do not give.
 
 ## Deferred seams
