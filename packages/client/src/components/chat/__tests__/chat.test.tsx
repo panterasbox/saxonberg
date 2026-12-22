@@ -269,7 +269,10 @@ describe("the composer (drive 20; D20)", () => {
   });
 
   it("[☺] puts the picked catalog emote in as `;word`; the pins strip sends `chat pins <path>`", async () => {
-    useStore.setState({ chatView: { place: { kind: "channel", path: floor }, dmReadAt: {}, since: 0 } });
+    useStore.setState({
+      chatView: { place: { kind: "channel", path: floor }, dmReadAt: {}, since: 0 },
+      frames: [line(floor, "x", { body: `[floor] <player stuff-id="s-remy">Remy</player>: <msg pinned="true">x</msg>` })],
+    });
     const onSend = vi.fn();
     await act(async () => {
       render(<ChatPage subjects={SUBJECTS} onSend={onSend} onPreview={() => undefined} />);
@@ -281,6 +284,21 @@ describe("the composer (drive 20; D20)", () => {
     expect(onSend).toHaveBeenCalledWith(`chat pins ${floor}`);
   });
 
+  it("provisional words (owner, after W8/W9): no pinned line hides the strip; nothing picked; no channels; no members", async () => {
+    useStore.setState({ chatView: { place: { kind: "channel", path: floor }, dmReadAt: {}, since: 0 }, frames: [line(floor, "x")] });
+    const { unmount } = render(<ChatPage subjects={SUBJECTS} onSend={() => undefined} onPreview={() => undefined} />);
+    expect(screen.queryByTestId("pins-strip")).toBeNull();
+    unmount();
+    useStore.setState({ chatView: { place: null, dmReadAt: {}, since: 0 }, frames: [] });
+    const picked = render(<ChatPage subjects={[]} onSend={() => undefined} onPreview={() => undefined} />);
+    expect(screen.getByTestId("chat-pick").textContent).toBe("Pick a channel.");
+    picked.unmount();
+    render(<ChannelList subjects={[]} place={null} onPlace={() => undefined} />);
+    expect(screen.getByTestId("channels-empty").textContent).toBe("No channels yet.");
+    render(<MemberList members={[]} />);
+    expect(screen.getByTestId("members-empty").textContent).toBe("No one here.");
+  });
+
   it("a direct conversation sends `dm #<id>`", async () => {
     const sent = vi.spyOn(websocketClient, "sendCommandForOutcome").mockResolvedValue({ status: "ok", notes: [] } as never);
     useStore.setState({ chatView: { place: { kind: "dm", key: "s-remy", name: "Remy", send: "dm #s-remy" }, dmReadAt: {}, since: 0 } });
@@ -288,6 +306,8 @@ describe("the composer (drive 20; D20)", () => {
       render(<ChatPage subjects={SUBJECTS} onSend={() => undefined} onPreview={() => undefined} />);
     });
     expect(screen.queryByTestId("pins-strip")).toBeNull();
+    // The DM composer names the person (owner, after W8/W9).
+    expect(screen.getByTestId("chat-page").textContent).toContain("Message Remy");
     act(() => editorOf().editor!.commands.setContent("hi"));
     await act(async () => {
       editorOf().editor!.commands.keyboardShortcut("Enter");

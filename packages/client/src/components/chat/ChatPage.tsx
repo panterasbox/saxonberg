@@ -21,7 +21,7 @@ import { websocketClient } from "../../services/websocket";
 import { InlineComposer, sendOutcomeOf, type ComposedSend, type SendOutcome } from "../editor/InlineComposer";
 import { keptLineFor } from "../editor/kept";
 import { Stream } from "./Stream";
-import { channelName, lastReadChannel, placeFrames, sendCommandFor, type ChatPlace } from "./chatView";
+import { channelName, chatLineOf, lastReadChannel, placeFrames, sendCommandFor, type ChatPlace } from "./chatView";
 
 type Send = (command: string) => void;
 type Preview = (command: string | null) => void;
@@ -111,6 +111,9 @@ export function ChatPage({
     [frames, place, selfStuff],
   );
 
+  // Any pinned line in the channel's ring — the pins strip shows only then.
+  const hasPins = React.useMemo(() => lines.some((f) => chatLineOf(f).pinned), [lines]);
+
   // A direct conversation on screen is read, this session.
   const dmKey = place?.kind === "dm" ? place.key : null;
   React.useEffect(() => {
@@ -119,7 +122,14 @@ export function ChatPage({
     setView({ dmReadAt: { ...view.dmReadAt, [dmKey]: Date.now() } });
   }, [dmKey, lines.length, setView]);
 
-  if (place === null) return <Page data-testid="chat-page" />;
+  // Provisional words (owner, after W8/W9).
+  if (place === null) {
+    return (
+      <Page data-testid="chat-page">
+        <Head data-testid="chat-pick">Pick a channel.</Head>
+      </Page>
+    );
+  }
 
   const subject = place.kind === "channel" ? subjects.find((s) => s.path === place.path) ?? null : null;
   const command = sendCommandFor(place);
@@ -136,7 +146,8 @@ export function ChatPage({
           onPreview={onPreview}
         />
       </Lines>
-      {place.kind === "channel" ? (
+      {/* No pinned line → the strip is hidden (owner, after W8/W9): pins live in the channel's ring, which the stream holds. */}
+      {place.kind === "channel" && hasPins ? (
         <PinsStrip
           type="button"
           data-testid="pins-strip"
@@ -151,7 +162,7 @@ export function ChatPage({
         <InlineComposer
           key={draftPlace(place)}
           place={draftPlace(place)}
-          {...(place.kind === "channel" ? { placeholder: `Message #${channelName(place.path)}` } : {})}
+          placeholder={place.kind === "channel" ? `Message #${channelName(place.path)}` : `Message ${place.name}`}
           keptLine={keptLineFor(command)}
           emotes
           {...(insert !== undefined ? { insert } : {})}

@@ -79,7 +79,13 @@ const Count = styled.span`
   color: ${tokens.color.fgMuted};
 `;
 
-/** The mention badge: how many unread lines name you. */
+/** The empty list's line (owner, after W8/W9 — provisional). */
+const Empty = styled.div`
+  color: ${tokens.color.fgMuted};
+  padding: ${tokens.space.sm} ${tokens.space.md};
+`;
+
+/** The mention badge: how many unread lines name you — `@2`, beside the unread count. */
 const Mention = styled.span`
   font-family: ${tokens.font.mono};
   font-size: ${tokens.font.small};
@@ -129,8 +135,10 @@ export function ChannelList({ subjects, place, onPlace }: ChannelListProps): Rea
     return row(s.path, p, "#", channelName(s.path), unread.length, unread.filter((f) => mentions(f, self)).length);
   };
 
+  const none = compact.length + post.length + commons.length + yours.length + shared.length + dms.length === 0;
   return (
     <Column data-testid="channel-list" aria-label="Channels">
+      {none ? <Empty data-testid="channels-empty">No channels yet.</Empty> : null}
       {compact.length > 0 ? (
         <>
           <Group>Compact</Group>

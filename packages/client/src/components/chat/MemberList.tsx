@@ -35,6 +35,7 @@ const Dot = styled.span<{ $present: boolean }>`
 export function MemberList({ members }: { members: readonly ForumChannelMemberRecord[] }): React.ReactElement {
   return (
     <Column data-testid="member-list" aria-label="Members">
+      {members.length === 0 ? <Member $present={false} data-testid="members-empty">No one here.</Member> : null}
       {members.map((m) => (
         <Member key={m.id} $present={m.present} data-present={m.present ? "true" : "false"}>
           <Dot $present={m.present} aria-hidden>
