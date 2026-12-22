@@ -668,10 +668,11 @@ export class Session extends GameConnection {
     }
     const type = typeof frame.type === 'string' ? frame.type : null;
     // A composer's send (`cmdAsComposer`): its own envelope, by the ref it echoes.
-    if (type === 'dispatch-response' && typeof frame.ref === 'string') {
-      const waiter = this.pendingRefs.get(frame.ref);
+    const ref = (frame as Record<string, unknown>).ref;
+    if (type === 'dispatch-response' && typeof ref === 'string') {
+      const waiter = this.pendingRefs.get(ref);
       if (waiter) {
-        this.pendingRefs.delete(frame.ref);
+        this.pendingRefs.delete(ref);
         waiter(frame as Record<string, unknown>);
         return true;
       }
