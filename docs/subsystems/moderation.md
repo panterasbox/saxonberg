@@ -308,8 +308,25 @@ post removed by someone who does NOT hold the board's pen but whose seat
 reaches it is entered as `act: delete` at `channel:<board path>`, `line:
 {entry}`, the reason in `note`, the post's author as the subject (a keyed
 user lookup when they are signed out) — counted in the seat's reversal rate
-and read in the public log as any delete is (*removed a line in <board>*).
-The holder removing on their own board stays a forum event only.
+and read in the public log as a delete — worded *removed a post in
+<board>* (the act's `line.entry` decides; owner, after W5). The holder
+removing on their own board stays a forum event only (`entry-removed`,
+the sealed text in its data). Either way the post reads *removed by a
+moderator — <reason>* to every reader ([forums.md](./forums.md)). `mod
+delete` stays chat's; a post is removed with `forum remove <entry>
+<reason>` (G4).
+
+⭐ **`chat delete` is the author's own retraction** through the same two
+calls (`RecordApi.retract`, its second admitted caller, and
+`ChannelCatalogue.retractLine`), worded *retracted by its author* — no
+moderation entry. A chat EDIT replaces only the message span in each
+copy (`RecordApi.amend` — record-layer.md).
+
+**One reach question.** `ModerationApi.reaches(node)` (the actor derived) — the *line
+must have landed inside the seat's reach* check `mod` asks — is also
+what decides who may `@here`/`@channel`, pin a chat line without the pen
+and `forum remove` on a board they do not hold. No second reach rule
+was written (forums D19).
 
 ## Reports and the queue
 
@@ -539,6 +556,10 @@ appeal from a verdict and an advisory (not binding) jury — see
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`)** — a seat's
+  `forum remove` on the record (*removed a post in <board>*);
+  `ModerationApi.reaches` shared with `@channel` and chat pins; `chat
+  delete` as the author's retraction.
 - **MR !755 (2026-11-30), review-round shifts worth knowing.** The build first
   shipped nine top-level verbs; the owner folded them under nouns (`mod`,
   `conduct`, `contacts ignore|block`) and five sibling subcommands renamed to

@@ -164,6 +164,148 @@ interface SubjectSubscription {
 Keyed by PATH since the floor build; no shim reads an old id key (the
 Avatar snapshot is wiped nightly).
 
+⭐ **Read marks** ride the same mixin (forums build, D11, P2-a):
+`_readMarks: Record<place, time>` — `thread:<id>` and `chat:<path>` —
+written by `ForumSubscriptionRegistry` only (`markRead`/`readMarksOf`,
+gated to it; 2 000 kept, oldest dropped). A thread scope marks at open,
+on each delta delivered while not paused, at pause and at close; a
+`channel` scope the same for `chat:<path>`. A board row's `newCount` is
+present only once you have opened the thread (a thread never opened says
+its comment count alone); a subject record carries `chatReadAt`. Marks
+ride the avatar's ordinary save — a crash loses those since the last one.
+
+⭐ **Following is a choice** (owner, after W7): `followed` is `true` ·
+`false` · absent (never chosen). `forum follow|unfollow <board>`
+(*"You follow tavern-talk."* / *"You stop following tavern-talk."*) and
+`chat leave` write the one bit. **Home** in Post mode = `true`; Chat's
+channel list = not `false` (heard by default until left, so a newcomer
+finds Help). ⚠ A muted channel stores `followed: true` (the record is one
+shape), so muting a channel whose subject also has a board puts the board
+on Home — noted, not changed.
+
+The mixin also carries the person's **inbox** and **drafts** faces
+(`inbox()`, `readInbox`, `inboxDigest`, `draftAt`, `keepDraft`) — one
+mixin for *what this person follows, has read, is told and is writing*
+(owner, P2-a). See [social-graph.md § The inbox](./social-graph.md) and
+the drafts below.
+
+## ⭐⭐ The forums build — rich posts and the Reddit basics (2026-12)
+
+**Posts stamp at write and render per reader at read.** `ForumsLogic`'s
+four write sites (thread, reply, claim, edit) call `WikiApi.stamp({
+policy: 'rich' })`; the entry keeps **`source`** (the markdown as typed —
+what the edit box opens on, what history shows) and **`body`** (the
+stamped MML — the trust boundary). Every read — the board and thread
+scopes, the argument lens, `forum read` — passes `body` through
+`WikiApi.renderStamped` for the viewer (embeds, the spoiler gate). The
+pipeline is [wiki.md § Two more entries](./wiki.md); `rich`, references,
+mentions and the `{{kind:target}}` embeds are described there once.
+`entry-edited` carries `priorBody` **and** `priorSource`.
+
+**Entry fields added** (all on `forum_entries`, wiped nightly; stored only
+when set):
+
+| field | on | meaning |
+|---|---|---|
+| `source` | every entry | the markdown as typed |
+| `thread` | every entry (`{ thread: 1 }` index) | the root's `_id` (its own on a root) — `readThread` reads by it |
+| `short` | every entry (indexed) | the shortest END of its id, 4+ characters, no entry carried at the write (owner: *"Short from the random end"*) |
+| `flair` | roots of open boards | one of the board's `flairs`, checked at post |
+| `pinnedAt` | roots | pinned first on its board |
+| `retractedAt` | any | retracted by its author |
+| `removed` `{ reason, at }` | any | removed by the holder or a moderation seat |
+| `reactions` | any open-board entry | the full emote per reaction: reactor identity path, catalog word, target if aimed, glyph (G3) |
+
+**Entry ids.** A command takes the short code (`#6b29…` as printed), the
+full id, or the start of one code; an exact code first, then the codes it
+starts (≤ 25 read); two candidates ask *"Which 6b29? #6b29a1
+(tavern-talk), #6b29c4 (general). Write #6b29a1 or #6b29c4."*
+
+**The verbs added** (`forum` subcommands — one controller each under
+`platform/idea/cmd/social/gathering/forum/`, each IO over a method on the
+person forwarding to `ForumsLogic`):
+
+| command | who | what |
+|---|---|---|
+| `forum post <board> … [--flair <f>]` | anyone who may post | a flair the board lacks refuses, naming the ones it has |
+| `forum reply <entry> … [--quote <entry>]` | — | a `<quote>` of the entry **as it stood**, kept across later edits of either |
+| `forum retract <entry>` | the author | `body`/`source` emptied, the sealed text kept in an `entry-retracted` event; reads *retracted by its author* |
+| `forum history <entry>` | anyone who reads it | the `entry-edited` events oldest first + the current version |
+| `forum pin`/`unpin <thread>` | the board's holder | `thread-pinned` |
+| `forum lock`/`unlock <thread>` | the holder | `state: 'locked'` + `thread-locked`; ⭐ a lock freezes edits too — `reply`, `attachClaim` and `editBody` refuse *"That thread is locked — no new replies or edits."* (a `Refusal`, no longer a bare `Error`) |
+| `forum move <thread> <board>` | the pen at **both** boards | every entry of the thread re-keyed; votes and reactions travel; `thread-moved` on both |
+| `forum flairs <board> [add\|remove <f>]` | list: anyone · set: the holder | `subject.flairs` |
+| `forum remove <entry> <reason>` | the board's holder, or a moderation seat whose reach covers it (G4) | sealed like a retraction, through `entry-removed`; reads *removed by a moderator — <reason>*. A seat's removal is an `act: delete` row on the moderation record (*"removed a post in <board>"*); a holder's own is not — [moderation.md](./moderation.md) |
+| `forum follow`/`unfollow <board>` | anyone | above |
+| `react <expression> --post <entry> [--remove]` | anyone who reads it | *"You react ;thank to #6b29."* / *"You take back your ;thank on #6b29."*; refused on an argument board (*"Reactions are not available on an argument board."*); the projection ships counts and whether you are among them, never the ids; not wired to renown |
+
+The replies and refusals are the requirements' G7 lines, word for word
+(reason rows under `content/reasons/`). Reactions and saves go through a
+per-entry serial queue in `ForumsLogic` that re-reads the entry inside
+the turn.
+
+**The projection** (`ForumEntryRecord`) gained `source` (to the author
+and the holder only — the edit box), `short`, `flair`, `pinned`,
+`locked`, `retracted`, `removed` (the reason), `commentCount`, `newCount`,
+`snippet` (the first line of the flattened body, cut server-side),
+`reactions` and `boardName`. `ForumSubjectRecord` gained `followed`,
+`held` (`canAtPath` write-document), `flairs` and `chatReadAt`. A board
+read sorts pinned first, then the chosen sort. `ForumsApi.commentCounts`
+counts a board's comments and the fresh ones past a read mark in one
+indexed query.
+
+### ⭐ The `/forum` commons and `~/subjects`
+
+- `/forum` is a pack-shipped `subject` row (`content/subjects/forum.yaml`)
+  with **`children: grant`** and no surface lit, on a `/forum` title claim
+  in the platform manifest held by the executive (the Prime Minister's
+  office pins and locks in `/forum/general` until moderators are seated —
+  G9). `/forum/general` ships with *"Anything goes that the Conduct Code
+  allows."*
+- `subject make /forum/<name>` — **anyone**: a direct child of a subject
+  whose `children` is `grant`, where a parcel row sits exactly at the
+  parent path, is `ParcelApi.subdivide`d to the maker, then written with
+  `open-forum` and `open-chat` lit and its readers public **in the same
+  write**, `wipedWithAccounts: true` — *"You start /forum/tavern-talk. It
+  is yours; its forum and chat are open to everyone."* Below a board,
+  children are its holder's business.
+- ⭐ **P23** — the `/forum` holder cannot re-govern a granted board:
+  longest-prefix title gives the child's holder the pen, and readers are
+  set at the board's own path, so `/forum`'s readers never inherit into
+  one. Asserted at the setter and at the read (the wire's P23 step).
+- `subject make ~/subjects/<name>` — `~` expands to the maker's home:
+  *"You made the subject ~/subjects/notes. It is private, like your
+  home."*
+- A board a player starts goes with their account at the nightly wipe;
+  `/forum/general` stays.
+
+### Drafts — documents on the account
+
+A composer's text is kept per place as a `draft` document
+(`/home/<key>/drafts/<sha256(place)[:24]>`, `wipedWithAccounts`) by the
+inbound `draft-write { place, body | null, title?, flair? }` (debounced
+2 s on the client, and on blur/unload) and read by `draft-read { place }`
+when a composer opens — so a draft comes back on another device. Place ≤
+200 characters, body ≤ 40 000; an empty body drops it, and a send clears
+it **only when the dispatch response is not a refusal**. Guests have no
+home: their composer keeps its text in memory. `preview-render` stamps
+and renders without storing or notifying (the preview IS the posted
+render); `compose-suggest` lists `@` and `[[` candidates from the same
+lookups the stamp uses, so the list cannot offer what the server would
+refuse. The four requests live in `backend/inbound/compose.ts`.
+
+### Known gaps the build leaves (deferred, by ruling)
+
+- **Offline fan-out waits on the person handle**
+  ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)):
+  followed-thread activity and `@channel` reach loaded people only — no
+  snapshot scan, no reverse index (owner). A mention of or reply to an
+  offline person DOES file their notice (a record write by identity
+  path); a mention of an offline person opens nothing until then.
+- Search, saved posts, crossposting, modmail, image upload, moderation
+  by reach — [forums-full-slate](../slates/platform/forums-full-slate.md).
+- Polls anyone may ask under a subject — the votes slate (§ 7).
+
 ## The hierarchy — Board → Thread → Post
 
 - **A board** is a subject's forum surface (above).
@@ -196,7 +338,10 @@ tamper-evident substrate the argument organizer needs). Kinds:
 `board-created`, `post-created`, `reply-created`, `vote-cast`,
 `thread-promoted`, `thread-locked`, and the argument-organizer kinds
 `argument-attached` (a typed claim), `entry-edited` (a body edit —
-`data.priorBody` carries the lossless trail), `mature` (the decoupled
+`data.priorBody` + `data.priorSource` carry the lossless trail), and
+(the forums build) `thread-pinned`, `thread-moved`, `entry-retracted`,
+`entry-removed` (both carrying the sealed text — the append-only log is
+where a court reads it) and `entry-reacted`; `mature` (the decoupled
 mature→vote handoff). Every row populates **all four**
 dependency keys (`subject`/`board`/`thread`/`entry`) so the subscription
 dependency index routes correctly even for events that nominally touch
@@ -598,12 +743,13 @@ reply, not a new thread), and an edit (only the people it newly names).
 mentions — and the login digest (*While you were away: 2 mentions, 1
 reply, 4 followed threads with new posts — `inbox`.*) is told once per
 login. `inbox` lists (numbered, newest first, `●` unread), `inbox read
-<#> | all` marks. ⚠ A dm's mention is stamped and highlighted but files
-no notice yet, and an offline follower or member is not found — see the
-plan's W3 note.
+<#> | all` marks. A mention in a DM files a notice for the DM's
+recipients only (*"Remy mentioned you in a direct message."*, toast +
+inbox — owner, after W3). ⚠ An offline follower or `@channel` member is
+not found: that fan-out waits on the person handle (above, *Known gaps*).
 
-(markdown → `Mml.markdownToMml` server-side →
-stored MML → `MmlRenderer` displays). `ForumControllerBase.resolveBody`
+(markdown → `WikiApi.stamp` server-side (`rich`) →
+stored MML → rendered per reader → `MmlRenderer` displays). `ForumControllerBase.resolveBody`
 reaches one body field three ways:
 
 1. **greedy markdown on the command string** (CLI / scripting) — overlaid
@@ -613,8 +759,10 @@ reaches one body field three ways:
    the body.
 3. an interactive **`compose` prompt** (`PromptApi.compose`, a new shared
    PromptApi/client kind, forums first then CMS/wiki) — a multiline
-   `<textarea>` (markdown, ⌘/Ctrl+Enter submits) with an "open in editor"
-   escalation hook stubbed for the deferred CMS rich editor.
+   `<textarea>` until the forums build, which replaced it with the inline
+   composer (one TipTap engine; *open in editor* escalates to the document
+   chrome). A compose prompt's answer is a string, so it carries no
+   `picks`; a refused one keeps its box and re-sends with `fields`.
 
 ## The verb model — `subject` makes, `on` lights
 
@@ -754,6 +902,19 @@ live: a subject appearing moves it without a reload. Like `index`, it is
 a whole-set watcher with no backing doc, so it shares the broad bucket
 and re-resolves on any forum event.
 
+**The fifth scope — `channel`** (the forums build, W8). Its records are
+the channel's members, `ForumChannelMemberRecord { id: identity path,
+name: the \`chat who\` name, present: connected }`, read from
+`ChannelCatalogue.membersFor` (loaded avatars that read the path and are
+tuned in, muted included — no scan). The registry taps the four presence
+events and re-reads only the channel subscriptions whose list shows the
+player or whose channel they follow; a join, leave or mute pokes `{
+channel }` through `SubscriptionApi.poke`. Opening a channel marks it
+read (`chat:<path>`), as a thread scope marks a thread. ⚠ Each scope
+projects one kind of record, so `projectScope` returns a **tagged** set
+and the diff picks its comparison from the tag — never from a record's
+shape (W9 step 0: probing `'present' in r` tripped `lint:duck-typing`).
+
 `ForumSubjectRecord` carries the path (its `id`), title, parent (the
 nearest subject above it that the viewer may read), audience (`public` ·
 `private` — the path's readers), lit surfaces, `closed` and
@@ -873,6 +1034,41 @@ path. Closing it properly wants a durable `surface-lit` event kind
 recorded from `ForumsLogic`, which owns `recordEvent` — routing it from
 `SubjectCatalogue` would be an import cycle, since `ForumsLogic` already
 imports `SubjectApi`.
+
+### ⭐ Post mode and Chat mode (the forums build, 2026-12)
+
+The forum left the terminal's column for two cockpit modes of its own —
+[cockpit.md](./cockpit.md) has the list, [client-shell.md](./client-shell.md)
+the stages. **Post** (`components/post/`) is the Reddit screen: the board
+list in groups **Home** (boards you chose to follow) · **/forum** · **Your
+boards** · **Compact** · **Shared with you** (any other board you read);
+the feed (Hot · New · Top, pinned first on one board; a row is score,
+title, flair, author, age, comment count, *● n new*, a one-line snippet;
+an aggregated feed names each row's board); the thread (the post, then a
+nested comment tree with reply · quote · react · edit · retract · history
+· and, for the holder or a moderator, **remove** with a reason box); a
+board header with **Follow / Unfollow**; **Create post** opening the
+document editor. Argument boards are listed but never in a feed; they
+open in `ForumView`'s lens, unchanged. **Chat** (`components/chat/`) is
+the Discord screen: the channel list, the stream with a hover menu,
+the inline composer and the member list (the `channel` scope above). The
+subject rail (`SubjectRail`) left Chat mode; Govern keeps its own.
+
+The composer and the document editor are one TipTap engine in two chromes
+(`components/editor/`), whose output is **markdown in the article
+dialect** — `editor/markdown.ts` mirrors the server's dialect line for
+line (no `prosemirror-markdown`: CommonMark is not our dialect), and every
+`rich`-admitted input of `mml.longform.test.ts` round-trips byte for byte.
+A picked `@` mention rides the command's `fields` as `picks`. ⭐ A refused
+send keeps its text and shows the envelope's refusal line under the box,
+with the kept line per kind (*"Your post / reply / line / edit is kept in
+the composer."*, `editor/kept.ts`); only a response that is not a refusal
+clears it.
+
+⚠ **Provisional words** until the owner's screen design session: the
+empty states (*"No posts yet."*, *"No boards yet — start one with subject
+make /forum/<name>."*), [☺], **Back**, the toolbar hover labels, the
+**Remove** box's *Reason*, *Follow*/*Unfollow*.
 
 ## Open questions / deferred
 
@@ -1012,3 +1208,13 @@ make`, `chat make`, `chat disband`, `chat rename` and `subject make`'s
 added; `forum promote` forks a thread into a child path. A subject mints no
 group, so `group list` hides none. Entries and forum events carry the
 subject's path; the wire's `ForumSubjectRecord` and scopes carry paths.
+
+### The forums build — rich posts, the Reddit basics, the commons (2026-12, `5d2cfc333f..a16104467e`)
+
+Posts moved onto the wiki's pipeline (`rich`, stamped at write, rendered
+per reader); `Entry` gained `source`, `thread`, `short`, `flair`,
+`pinnedAt`, `retractedAt`, `removed` and `reactions`; `forum` gained
+retract · history · pin · lock · move · flairs · remove · follow; `react
+--post`; the `/forum` commons and `~/subjects`; read marks and drafts on
+the person; the `channel` scope; Post and Chat modes. Requirements and
+plan: forums-requirements / forums-plan (retired at the sweep).

@@ -131,6 +131,8 @@ audience-fanout chokepoint for persistent channels. The shape:
 1. Resolve audience via `audienceFor(channel)` — every online avatar the
    subject's path admits (a public path admits all; a private one is asked
    per person, `AccessApi.mayReadAs`), kept when `(tunedIn && !muted)`.
+1b. Stamp the message (`WikiApi.stamp`, `spoiler`; § Mentions) and wrap
+   it in `Mml.msg` — the span an edit later amends.
 2. Compose the speaker's self frame through `MessageApi.scene` so it
    picks up the standard `commandId` / `causingCommandId` attribution
    and the per-channel `meta.channelId` stamp.
@@ -351,6 +353,46 @@ catalogue's, through the person's own face (`SubjectSubscriberMixin.editChatLine
   `chat pins` lists newest pin first, each by its number on the reader's own
   screen (`-` when it shows none).
 
+## Mentions, references and the stamp (forums build)
+
+A channel line and a `dm` are **stamped at write** under the `spoiler`
+policy (`WikiApi.stamp` — [wiki.md § Two more entries](./wiki.md)): an
+`@name` the writer knows becomes `<mention who="<identity path>">`, a
+`[[…]]` or a bare web address a `<ref>` that only opens, and anything
+else typed is text (#263). An `@name` two people answer to refuses the
+line — *"Which Re? Remy (the Floor), Reese (Help). Write @Remy or
+@Reese."*; a name nobody answers to stays as typed. The composer's
+autocomplete sends its picks on the command's `fields` (`picks`), checked
+against the same list. After the line's own gates pass, each person named
+gets a notice — a toast if online (*"Remy mentioned you in #floor."*) and
+an inbox entry — even in a muted channel (mute silences ambient lines, not
+your name); a blocked sender reaches nobody; an anonymous line's notice
+names no sender. A mention in a DM tells the DM's recipients (*"… mentioned
+you in a direct message."*). **`@here`** (online tuned-in members, toast
+only) and **`@channel`** (every loaded member, toast + inbox) are the
+channel's holder's and its moderators' only — *"Only Floor's holder and
+its moderators can use @channel."* The inbox itself is
+[social-graph.md § The inbox](./social-graph.md).
+
+A line that is refused (a first-hour account's link, an ambiguous name)
+reaches nobody and notifies nobody; the Chat screen keeps it in the
+composer with *"Your line is kept in the composer."*
+
+**Chat mode** (the client's Discord screen — [client-shell.md](./client-shell.md),
+[cockpit.md](./cockpit.md)) lists your channels in groups — Compact ·
+Saxonberg Post · /forum · Your boards · Shared with you · Direct messages
+(each channel in the first group it fits, *yours before the commons*) —
+with an unread count (lines after your `chatReadAt`, not yours) and a
+mention badge (`@2`); the stream shows who · time · the `<msg>`, each
+line's hover menu sending the sheet's command (react · reply · edit ·
+delete · pin/unpin); the inline composer sends `chat <path>` / `dm
+#<id>` with the message on `fields` (Enter sends, Shift+Enter a newline);
+the member list is the `channel` subscription scope
+([forums.md](./forums.md)). Opening a channel marks it read. ⚠ The
+screen words (*No channels yet.*, *Pick a channel.*, *No one here.*, the
+DM placeholder *Message Remy*, the badge) are **provisional** until the
+owner's screen design session.
+
 ## The standing channel — Help
 
 Help is the **Saxonberg Post's** — the saxonberg pack's subject at
@@ -379,10 +421,16 @@ in the design space that v1 deliberately defers:
 - **The channel config block** (`editPolicy`, `retention`,
   `postPermission`, default notification level) — sensible
   hardcoded defaults in v1; per-channel tuning waits.
-- **Edit / delete with "(edited)" markers** — out.
-- **Mentions** (`@name`, `@here`, `@channel`) and the offline
-  mention inbox — out entirely; no `@` parsing this build.
-- **Pinned messages / announcement mode** — out.
+- ~~Edit / delete with "(edited)" markers~~ — shipped (forums build, §
+  Edit, delete and pins); `editPolicy` (a time window) and a durable
+  edit trail still wait (a chat edit's prior text lives only as long as
+  the ring).
+- ~~Mentions and the inbox~~ — shipped (§ Mentions); ⚠ an offline
+  member is not reached by `@channel` until the person handle
+  ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
+- ~~Pinned messages~~ — shipped; **announcement mode** still out.
+- **DM read marks on the account** — a DM's unread lasts the session
+  only (the client's `chatView.dmReadAt`); deferred.
 - **Notification fine-tuning** beyond mute / unmute — no
   `all / ambient / mentions-only` axis yet.
 - **Group-projected channels** — guild chat and zone chat. Party chat
@@ -408,6 +456,11 @@ into this doc as they ship.
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`).** #263 fixed
+  (a tag typed mid-line crossed as markup); lines stamp mentions and
+  references; the inbox and the toast; `chat edit|delete|pin|unpin|pins`;
+  `@here`/`@channel`; the `channel` subscription scope (members, read
+  marks); Chat mode on the client.
 - **Subject retrofit (forums cycle-1, 2026-06).** Chat was retrofitted
   onto the shared **`Subject`** layer the forums build introduced. The
   `Channel` document shed its own `owner` / `groupRef` fields; identity

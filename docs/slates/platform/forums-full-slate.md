@@ -5,7 +5,19 @@
 > (3) the Reddit-standard features, (4) moderation by reach (a law change plus a measurement). § Open lists what is
 > still undecided.
 > **Size:** several builds. Media ingest is shared substrate (the wiki and the CMS want it too).
-> **Maturity:** designed · 2026-12-21 (§§ 1–5 ruled 12-11; §§ 6–7 built)
+> **Maturity:** designed · 2026-12-21 (§§ 1–5 ruled 12-11; §§ 6–7 built) · ⭐ **§§ 1, 2, 4 BUILT by the forums build
+> (2026-12-22, `build/forums`)** except the items each section marks *Left* — what ships is
+> [forums.md](../../subsystems/forums.md), [wiki.md](../../subsystems/wiki.md) § Two more entries,
+> [chat.md](../../subsystems/chat.md), [social-graph.md](../../subsystems/social-graph.md) § The inbox. §§ 3 and 5 unbuilt.
+>
+> **Open items the forums build leaves** (beyond each section's *Left*):
+> - **Offline fan-out waits on the person handle** ([person-targeting-slate § 3](../engine/person-targeting-slate.md)):
+>   followed-thread activity and `@channel` reach loaded people only (no snapshot scan, no reverse index — owner); a
+>   mention of an offline person opens nothing until then.
+> - **The Chat and Post screen words are provisional** until the owner's screen design session (empty states,
+>   placeholders, [☺], Back, the hover labels, Follow/Unfollow, the Remove box, the `@2` badge).
+> - **No press editor** — `press post` has no compose prompt (the body is `--body`); deferred.
+> - **DM read marks** — a DM's unread lasts the session; nothing on the account. Deferred.
 
 The forums' engine ships ([forums.md](../../subsystems/forums.md), [forums-slate](forums-slate.md)): subjects, boards,
 threads, replies, edit with a lossless trail, votes with the anti-snowball gate, follow, promote, the argument organizer,
@@ -19,6 +31,11 @@ live updates. What it lacks is the writing experience and the content. As found 
   The client's only other editor is Monaco (the CMS).
 
 ## 1. The editor ladder — four rungs, one engine in the middle
+
+> ✅ **BUILT** (forums W6): TipTap in two chromes (`components/editor/`), the output markdown in the article dialect
+> (no `prosemirror-markdown` — CommonMark is not our dialect), drafts on the account, preview = the posted render.
+> **Left:** the document editor for a **wiki article** (build-2's CMS), a **press release** and a **bill's text** (no
+> compose prompt reaches them); `#` autocomplete; images in the editor (§ 3).
 
 | rung | for | where |
 |---|---|---|
@@ -38,6 +55,12 @@ ProseMirror (via TipTap), with a schema mapped one-to-one onto MML's tags; the p
   produced.
 
 ## 2. Rich content — presentation, references, embeds
+
+> ✅ **BUILT** (forums W1, W2, W4, W9, W9b): `rich` replaced `inert`; references (`<ref>`, `[[…]]` across kinds with
+> prefixes, web links with their domain); mentions stamped to a person; the quote, law-provision, help-topic and poll
+> embeds (`{{kind:target}}` on a line of their own — owner, after W9); mentions and references in chat and DMs;
+> releases rich; bill lines stamp links and mentions only. **Left:** strikethrough-adjacent presentation (horizontal
+> rule, callout, code highlighting); an image embed and image spoilers (§ 3); a world thing opening its wiki page.
 
 **Presentation** — what `inert` has, plus strikethrough, a horizontal rule, code blocks with syntax highlighting, and a
 callout. Colored text stays out: staff and system styling are recognized by color (wiki.md § the tag policy).
@@ -113,6 +136,11 @@ two edges where a picture enters and leaves the world do: the **print** and the 
 [photography-slate](../trades/photography-slate.md).
 
 ## 4. Features — Reddit is the standard
+
+> ✅ **BUILT** (forums W3–W9): unread per thread and channel on the account, Hot/New/Top, drafts, quote-reply,
+> mentions that notify, edit history, preview, flair, retract (sealed), pin/lock/move, reactions saved on the post, the
+> removal reason, the inbox, the toast, the login digest; follow/unfollow (Home is what you chose). **Left:** search
+> (the shared search port), saved posts, crossposting, modmail, board-level paging beyond the live set.
 
 > *"I generally stick with what reddit does as the standard."* — the owner
 
@@ -272,7 +300,7 @@ until then a poll is host-only.
 
 ## Open
 
-1. **The engine** — TipTap/ProseMirror is the candidate; the plan confirms it against MML round-tripping.
+1. ~~**The engine**~~ — ✅ TipTap, confirmed by the round-trip spike (forums W6).
 2. **The reach thresholds and windows** — first values for the Moderation Act (a few / dozens / hundreds as numbers).
 3. **Openness per subject or per surface** — the audience is the subject's today; a subject with a public forum and a
    members-only chat would need it per surface.

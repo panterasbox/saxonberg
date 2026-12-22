@@ -662,7 +662,8 @@ bar stay where the hands are).
   the channels **and the tray**, left for who is here. There is no status
   bar on a phone, so the tray lives in the drawer.
 - **Mode tabs** along the bottom (`ModeTabs`), each a real `cockpit mode
-  <m>`, hidden while the keyboard is up; `govern` is the fifth (floor S19).
+  <m>`, hidden while the keyboard is up; `govern` came fifth (floor S19)
+  and `post` sixth (forums).
 - **Chat has no button bar.** The command bar carries a **target chip**
   (`TargetChip`, "say ▾") that sets the bar's server-side prefix —
   `cockpit cli <bar> --prefix "<target>"` / `--clear` — so what the chip
@@ -732,6 +733,63 @@ tokens collapse behind a single control.
 inside an overflowing document widens the initial containing block and
 pushes `position: fixed` chrome off-screen. jsdom lays out nothing, so
 only a real browser with `isMobile: true` can see it.
+
+## ⭐ Chat and Post — the social screens (forums build, 2026-12)
+
+The mode list is **Chat · Post · Explore · Watch · Build · Govern**
+([cockpit.md](./cockpit.md)). Chat is Discord and Post is Reddit; both
+are a page over the terminal column (Govern's shape) and **the terminal
+stays the game**, a strip under the page.
+
+```
+┌ channels ─────────┬ #floor ───────────────────────────────┬ members ─────┐
+│ COMPACT           │ Remy    10:02  we should sit weekly    │ ● Remy       │
+│  # floor      3   │ Wren    10:03  @dev thoughts?          │ ● Wren       │
+│ SAXONBERG POST    │ (pinned ▸)                             │ ○ dev        │
+│ DIRECT MESSAGES   ├────────────────────────────────────────┤              │
+│  @ Remy       1   │ Message #floor…            [B][I][@][☺]│              │
+└───────────────────┴────────────────────────────────────────┴──────────────┘
+```
+
+- **Chat** (`components/chat/` — `ChannelList`, `ChatPage`, `Stream`,
+  `MemberList`; store `chatView`): channels grouped Compact · Saxonberg
+  Post · /forum · Your boards · Shared with you · Direct messages, with
+  unread counts and an `@n` mention badge; the stream (who · `10:02` · the
+  line), each line's hover menu sending the sheet's command — React ·
+  Reply (puts `@<name> ` in the composer) · Edit · Delete · Pin/Unpin;
+  `(pinned ▸)` sends `chat pins <path>` and shows only when a line in the
+  stream is pinned; the inline composer (Enter sends, Shift+Enter a
+  newline, `@`/`[[` autocomplete, [☺] inserts `;word`); the members, ●
+  present / ○ not. A DM is sent `dm #<stuffId>`; DM unread lasts the
+  session. Chat opens on the last channel you read. The details are
+  [chat.md § Mentions, references and the stamp](./chat.md).
+- **Post** (`components/post/` — `BoardList`, `Feed`, `Thread`,
+  `CreatePost`, `PostPage`; store `postView`; the Hot rule in `sort.ts`):
+  boards grouped Home · /forum · Your boards · Compact · Shared with you;
+  opens on Home, sorted Hot. The details are
+  [forums.md § Post mode and Chat mode](./forums.md).
+- **The editor** (`components/editor/`): one TipTap engine in two chromes
+  — the **inline composer** (Chat, replies; it replaced the `compose`
+  prompt's `<textarea>`) and the **document editor** (Create post, *open
+  in editor*: title, toolbar with hover labels *Bold, Italic, Heading,
+  Quote, Table, Mention*, flair, a preview that is the real render, a
+  **Back** button) — the same document moves between them. Drafts save
+  to the account as you type (2 s idle, blur, unload) and come back on
+  another device. ⭐ A refused send keeps the text and shows the refusal
+  under the box with *"Your post / reply / line / edit is kept in the
+  composer."*; only a send that was not refused clears.
+- ⭐ **`Toast`** (`components/frame/Toast.tsx`) shows a frame carrying the
+  `attention:toast` tag — a mention or a reply — at the top of the screen.
+  Presence still never toasts ([social-graph.md](./social-graph.md)).
+- **The phone** keeps master-detail for both: a Post tab and `PostPhone`
+  (Govern's drawer pattern); Chat's right drawer is `ChannelList`
+  (the subject rail left Chat).
+- ⚠ **Provisional words** until the owner's screen design session: the
+  empty states (*No channels yet.* · *Pick a channel.* · *No one here.* ·
+  *No posts yet.* · *No boards yet — start one with subject make
+  /forum/<name>.*), the placeholders (*Message #floor*, *Message Remy*),
+  [☺], **Back**, the hover labels, *Follow*/*Unfollow*, the **Remove**
+  box's *Reason*, the `@2` badge.
 
 ## ⭐ Govern — the floor's screen (floor S19)
 
@@ -1834,6 +1892,9 @@ can run chromeless under a display capture.
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`)** — Chat and
+  Post screens, the editor engine and its two chromes, drafts on the
+  account, the toast's return for notices, the phone's Post tab.
 - **Guest build homed on `Login`** (MR !54 review): the randomized
   guest-avatar build started life as `EmbodyController.mintRandomGuestAvatar`
   (next to the char-gen `commit` it mirrors) but moved onto `Login` — the

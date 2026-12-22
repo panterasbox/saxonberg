@@ -1069,3 +1069,23 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 6. **A marker field is the reset's discriminator.** `wipedWithAccounts` on a document, a vote and a ballot is what
    `wipe-except` keeps or takes (floor D32) — the first use of the third reset verb. A kind-level reset rule (*a bill
    dies nightly*) would be the general answer; the marker is per row.
+
+## 8.14 Forums and chat (2026-12-22) — [forums.md](../../subsystems/forums.md), [wiki.md](../../subsystems/wiki.md), [chat.md](../../subsystems/chat.md)
+
+1. **`WikiRenderer` / `WikiApi` serve five surfaces and are named for one.** The wiki, forum posts, chat and DMs, press
+   releases and bill provision lines all render through `stamp` / `renderStamped` / `render` (forums N4, C5). Kept the
+   name this build because build-2 edits around the renderer in parallel; the rename (a *render pipeline* named for
+   what it is) is the pass's.
+2. **`saveMap` folds into the kept transport.** The forums plan logged a per-kind home transport (N7); the paths build's
+   kept transport (`fileKept`, `KEPT_KEEPERS`) turned out to BE it, so `notice` and `draft` are kept kinds. The
+   per-player `map` document still has its own `DocumentApi.saveMap` door — the older single-kind sibling of the same
+   job.
+3. **`line-retracted` now means *this line's body changed*.** A chat edit (`RecordApi.amend`) and a pin mark ride the
+   envelope a retraction defined, because it already reaches exactly the owners whose copy changed. Its name is
+   narrower than its job — a neutral name (`line-amended`, or one envelope for both) is the pass's.
+4. **`SubjectSubscriberMixin` holds what is not a subject.** It carries follows, mutes, read marks (`chat:<path>` and
+   `thread:<id>`), the inbox face and drafts (owner, P2-a); a DM's read mark would land here too though a DM is not a
+   subject (built: DM unread is session-only for now). `lint:mixin-clusters` was raised 42→43 for its read marks, with
+   the caller audit at the constant.
+5. **`ForumsLogic` throws bare `Error`s** for *argument board* (and the remaining non-lock refusals) where a `Refusal`
+   worded by a reason row is the convention. W4 converted *locked*; the rest is the pass's.

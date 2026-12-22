@@ -418,6 +418,12 @@ greps the client SOURCE for the retired string.
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`)** — `amend` (a
+  chat edit or a pin replaces the `<msg>` span in every copy, each reader's
+  prefix kept); `retract` admits `ChannelCatalogue` for `chat delete`.
+  The envelope both ride is still named `line-retracted` though it now
+  means *this line's body changed* — a C6 item for the api-normalization
+  pass.
 - **Client surface (2026-10-31)** — channel frames gained the
   `channel:<name>` tag the record keeps, so terminal cards filtered to a
   channel include backfilled lines. See

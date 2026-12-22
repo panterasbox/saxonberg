@@ -196,8 +196,12 @@ They answer different questions, and conflating them is what the old
 
 ### The mode axis — the front doors
 
-`CockpitMode` / `COCKPIT_MODES` in `@saxonberg/types`: `chat` · `explore` ·
-`watch` · `build` · `govern`.
+`CockpitMode` / `COCKPIT_MODES` in `@saxonberg/types`: `chat` · `post` ·
+`explore` · `watch` · `build` · `govern` — menu order, **Chat · Post ·
+Explore · Watch · Build · Govern** (the forums build added `post` and put
+the two social modes first; `cockpit mode post` follows from the existing
+verb). Chat is Discord and Post is Reddit (owner, 2026-12-21); Govern
+stays the Compact's own screen.
 
 ⚠ **`play` is `explore` now** (client-surface D10). The rename ran
 through `CockpitMode`, `COCKPIT_MODES`, `DEFAULT_COCKPIT_MODE`,
@@ -214,8 +218,8 @@ audit trail and no way for a player to discover why a verb vanished.
 "Study mode shouldn't allow combat" is a seductive one-liner and it is
 the wrong layer for that idea.
 
-This is enforced, not merely asserted: a test resolves a verb in all
-five modes, and a source scan asserts **nothing outside the cockpit's
+This is enforced, not merely asserted: a test resolves a verb in every
+mode, and a source scan asserts **nothing outside the cockpit's
 own four files so much as reads `cockpit.mode`**. A gate has to read the
 mode to enforce it, so "who reads it" is the complete list of places one
 could hide.
@@ -503,9 +507,14 @@ phone renders `PhoneShell` instead. Geometry, chrome and the phone are
   buttons (words, not glyphs: B24). No domain verb, URL, NPC or item
   flips it.
 - **The mode configs:** `explore` — the panel holds the `here` card;
-  `chat` — the panel holds the subjects list, and picking a chat subject
-  sends `cockpit terminal #<handle>` (a forum subject opens its board over
-  the terminal column, B29); `watch` — the panel holds the tuned rail, the
+  `chat` (forums build) — the panel is your channel list, the stream and
+  its inline composer are a page over the terminal column, the members
+  sit at the right (`body: "chat"`); `post` (forums build) — the panel is
+  the board list, the feed or the thread is a page over the terminal
+  column (`body: "post"`, Govern's shape). In both the terminal stays the
+  game, a strip under the page. (Until the forums build `chat`'s panel
+  was the subject rail and a pick sent `cockpit terminal #<handle>`; the
+  rail left Chat and stays Govern's.); `watch` — the panel holds the tuned rail, the
   video (viewer) or the streamer deck (streamer) is the focal region over
   the terminal column, and the stream chat is a terminal card (B31);
   `build` — no panel; the authoring cards and the primary terminal.
@@ -748,6 +757,9 @@ the shortest path back.
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`)** — the `post`
+  mode; Chat and Post as stage bodies over the terminal; the order Chat ·
+  Post · Explore · Watch · Build · Govern.
 Built in five phases (`84f79f63`→`7ca1573f`): layout axis → livestream-
 viewer + embed → streamer/builder → per-bar input mode → summoned-panel
 tier. A visual-review pass (`0146b7b2`) then evolved the chrome and a few

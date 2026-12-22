@@ -1,30 +1,77 @@
 /**
- * Forums W0 — #263: **no player-typed markup reaches another player's
- * screen as markup**, on any speech surface (forums requirements, drive
- * steps 1, 2 and 9; the plan's consumer census, consumers 1–5).
+ * Forums and chat — the blocking drive (forums requirements § The drive;
+ * the plan, docs/plans/forums-plan.md). It began as W0's #263 file
+ * (`forums-markup`) and grew a suite per wave; W10 renamed it for the
+ * feature and mapped every step.
  *
- * The defect: the chat dialect of the markdown parser copied every
- * second word of a line verbatim, so a `<bold>` typed after a space
- * reached the hearer as a tag, and emphasis typed mid-line never
- * rendered. The fix parses a word after a space exactly like a word at
- * the start of a line, and strips a typed `mud*:` link to its label (a
- * click never runs a command a player typed).
+ * ## The drive, step by step
  *
- * Each step asserts on the bytes the SECOND player receives — the frame
- * body, MML before any client renders it — because the failure was in
- * what crossed the wire, not in how anyone drew it.
+ * | step | what | driven by (suite › test) |
+ * |---|---|---|
+ * | 1 | typed markup reaches a second player as text: chat, `say`, `dm` (#263) | drive 1 › `chat help`, `say`, `dm` |
+ * | 1a | `tell` / `whisper` (Vocal, one hearer) | drive 1 › `1a` |
+ * | 1b | a free-form emote | drive 1 › `1b` |
+ * | 1c | `broadcast` [staged: the extent] | drive 1 › `1c` |
+ * | 2 | `say hi *there* you` → italic, no asterisks (#87) | drive 2 › both tests |
+ * | 3 | anyone starts `/forum/<name>`, holds it | W4 › `3` · its Post-mode listing: the walk |
+ * | 4 | `subject make ~/subjects/<name>` | W4 › `4` |
+ * | 5 | Bo's `forum pin` on Ava's thread → the pen line | W4 › `5` |
+ * | 6 | flairs set, picked at post; the row's fields | W4 › `6` |
+ * | 7 | `--quote`, an edit leaves the quote, `forum history` | W4 › `7` |
+ * | 8 | `[[Votes Act]]` · `@Ava` · a web address in a reply → law ref, mention, web ref | drive 8 › `8`; W2 › `8`; W4 › `B` (thread/post refs) · the CLICK (opens, runs no command): the walk |
+ * | 9 | forged `<mention>` / a raw command tag → text | drive 9; W2 › `8` (a typed `<ref>`) |
+ * | 10 | the inbox: mention + reply, unread, the toast | W3 › `10` |
+ * | 11 | [staged] away: the digest at login, `inbox` lists it | W3 › `11`; W4 › `C` (a forum mention) |
+ * | 12 | muted channel, still notified | W3 › `12` |
+ * | 13 | `@Re` asks which; `@here` without the seat refused | W3 › `13` (+ a blocked sender files nothing) |
+ * | 14 | [staged] a first-hour account's link refused, the text kept | W2 › `14`; W6 › `14` (the composer's refusal + the draft) · the line under the composer: the walk |
+ * | 15 | retract → *retracted by its author*; removal with its reason | W4 › `15`; W5 › the seat's `forum remove` (G4: `forum remove`, not `mod delete`) |
+ * | 16 | lock refuses a reply (and an edit); move | W4 › `16` |
+ * | 17 | chat edit / delete / pin / `chat pins` | W5 › `17` (+ the anonymous line, the reconnect backfill) |
+ * | 18 | react to a post; it persists across a reload | W4 › `18` |
+ * | 19 | Hot/New/Top; pinned first; unread clears | W4 › `19 (server)` (pinned first) · the sort and the unread mark on screen: the walk (the read mark's server half: drive 23) |
+ * | 20 | Chat mode: channel list, stream, composer, members | W8 › the three `20` tests (scope, presence, the composer's sends) · the screen: the walk |
+ * | 21 | the document editor; preview = the posted render | W6 › `21 (server)` · the editor: the walk |
+ * | 22 | a draft comes back on another login | W6 › `22` |
+ * | 23 | [staged] restart: everything reads back | drive 23 › `23` (an owned test world only — it reboots) |
+ * | 24 | Govern opens a law's page and the docket; a bill's link + mention | W9b › `drive 24` · the Govern screen: the walk |
+ * | 24a | the wiki renders unchanged | drive 24a › `24a` |
  *
- * Repeatable: speech writes nothing the world keeps, and every actor is
- * this run's own.
+ * Every step has a wire test or names the walk for its screen half; none
+ * is undriven. The walk is `e2e/tests/forums-walk.spec.ts`.
+ *
+ * Each step asserts on the bytes a player RECEIVES — the frame body, MML
+ * before any client renders it — because #263 was in what crossed the
+ * wire, not in how anyone drew it.
+ *
+ * Repeatable (clean): every actor is this run's own (`uniqueHandle`);
+ * every board, channel, bill and poll it makes has this run's tag in its
+ * name; the seats it stages MOVE to its own characters and the runner's
+ * purge returns them, with what those characters filed; the one shared
+ * setting it touches (`/forum`'s readers, P23) is put back in a
+ * `finally`. Its subscriptions close with its sessions. Drive 23 reboots
+ * the world, which a clean file may do (the-exchange, geography).
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, expectOk, expectRefused, plain, PLAZA, HALL, SERVER_URL } from '../src/harness';
+import {
+  Session,
+  declareFile,
+  uniqueHandle,
+  expectOk,
+  expectRefused,
+  plain,
+  restartWorld,
+  isOwnedTestWorld,
+  PLAZA,
+  HALL,
+  SERVER_URL,
+} from '../src/harness';
 import type { CapturedFrame, CommandResult } from '../src/harness';
 
 declareFile({
-  file: 'forums-markup.wire.test.ts',
-  packs: ['platform', 'test-fixtures'],
+  file: 'forums.wire.test.ts',
+  packs: ['platform', 'test-fixtures', 'wiki-starter'],
 });
 
 /** Old enough that the automod's new-account window lets them speak. */
@@ -145,6 +192,12 @@ suite('drive 2 — emphasis typed mid-line renders', () => {
     const body = await heard(ava, bo, 'say x **y** z ~~w~~ w0mid', 'w0mid');
     expect(body, body).toContain('<strong>y</strong>');
     expect(body, body).toContain('<strike>w</strike>');
+  });
+
+  it('say hi *there* you — italic mid-line, no asterisks (#87)', async () => {
+    const body = await heard(ava, bo, 'say hi *there* you w0em', 'w0em');
+    expect(body, body).toContain('<em>there</em>');
+    expect(body, body).not.toContain('*there*');
   });
 });
 
@@ -1238,4 +1291,191 @@ suite('W9b — embeds (law · help · poll), a private target, and a bill’s li
     expect(view.diffMml[added], JSON.stringify(view.diffMml)).toContain('<mention who=');
     expect(view.diffMml[removed]).not.toContain('<ref');
   });
+});
+
+suite('drive 8 — a reply’s law link, mention and web address, each stamped to open and never to act', () => {
+  const tag = Date.now().toString(36);
+  const board = `d8${tag}`;
+
+  it('8 · Bo writes [[Votes Act]], @Ava and https://example.com in a reply → a law ref, a mention, a web ref; no command link', async () => {
+    // Bo learns Ava's name the ordinary way: a plain line where both read.
+    expectOk(await ava.cmd(`chat help hello d8intro${tag}`));
+    const avaWord = (await nameOf(ava)).split(/\s+/)[0]!;
+    expectOk(await ava.cmd(`subject make /forum/${board}`));
+    const thread = entryIn((await run(ava, `forum post ${board} "Weekly sittings ${tag}?"`)).text);
+    const threadFull = String((await forumRecords(bo, { kind: 'board', id: `/forum/${board}` }))[0]?.id ?? '');
+    expect(threadFull.endsWith(thread), threadFull).toBe(true);
+    const replied = await run(bo, `forum reply ${thread} agreed @${avaWord} — see [[Votes Act]] and https://example.com d8reply`);
+    expect(replied.r.status, replied.text).toBe('ok');
+    const reply = entryIn(replied.text);
+    const body = String(
+      (await forumRecords(ava, { kind: 'thread', id: threadFull })).find((r) => String(r.id).endsWith(reply))?.body ?? '',
+    );
+    // A law link opens the law's board (owner, after W2).
+    expect(body, body).toMatch(/<ref kind="law" to="\/compact\/[^"]*votes-act">Votes Act<\/ref>/);
+    expect(body, body).toContain(`<mention who="/platform/agent/Avatar/${ava.playerId}">@${avaWord}</mention>`);
+    expect(body, body).toMatch(/<ref kind="web" to="https:\/\/example\.com\/?">/);
+    // A reference only opens: nothing in the body is a command the writer chose.
+    expect(body, body).not.toContain('<link');
+    expect(body, body).not.toContain('mudcmd:');
+  });
+});
+
+suite('drive 24a — the wiki renders as it did', () => {
+  it('24a · `wiki avatar` — its heading, its table and its compositions render; no tag reaches the reader as text', async () => {
+    await ava.drainProse();
+    ava.clearCaptures();
+    const r = await ava.cmd('wiki avatar');
+    expect(r.status).toBe('ok');
+    const page = plain(await r.said());
+    // The page itself, by its own title line (its prose says *does not exist*, so no not-found pattern is safe).
+    expect(page, page).toContain('Avatar (main:avatar');
+    expect(page, page).toContain('The three bodies');
+    // The MML as it crossed the wire (`said()` is flattened): the frame carrying the page.
+    const raw = await bodyWith(ava, 'Composition does not differ');
+    expect(raw, raw.slice(0, 2_000)).toContain('<table');
+    expect(raw, raw.slice(0, 2_000)).toMatch(/<h[123][ >]/);
+    // A component resolves (the wiki's `all` policy) — never escaped into the reader's text.
+    expect(raw).not.toContain('&lt;composition');
+    expect(raw).not.toContain('<composition');
+  });
+});
+
+/**
+ * Drive 23 — the restart. Everything the drive stages here is read once
+ * before and once after a reboot of the world: the board and its flairs,
+ * a pinned thread, a locked one, an edit and its history, a saved
+ * reaction, a chat pin (the pin keeps its line's text — chat lines
+ * themselves are the ring's and are NOT expected back, plan § drive),
+ * an inbox entry, a draft and a read mark (`newCount` is present only
+ * while Ava's thread mark exists; `chatReadAt` while her channel's does).
+ * Last in the file: it reboots the world.
+ */
+suite('drive 23 — [staged] a restart reads everything back', () => {
+  const tag = Date.now().toString(36);
+  const board = `keep${tag}`;
+  const path = `/forum/${board}`;
+  const place = `compose:forum reply keep${tag}`;
+  const FORUM = '/platform/idea/registry/ForumSubscriptionRegistry';
+
+  /** Ava's draft for `place`, polled — a draft-write has no answer. */
+  async function draftOf(s: Session, want: (d: unknown) => boolean): Promise<Record<string, unknown> | null> {
+    let last: Record<string, unknown> | null = null;
+    for (let i = 0; i < 30; i++) {
+      const r = await s.composerRequest<{ draft: Record<string, unknown> | null }>('draft-read', { place }, 'draft-result');
+      last = r.draft;
+      if (want(last)) return last;
+      await new Promise((res) => setTimeout(res, 150));
+    }
+    return last;
+  }
+
+  /** `s`'s rail record for the board — `chatReadAt` rides it. */
+  async function railRecord(s: Session): Promise<Record<string, unknown> | undefined> {
+    const answer = await s.subscribe(FORUM, { scope: { kind: 'subjects', id: '' } });
+    const records = (answer as { snapshot?: { records?: Array<Record<string, unknown>> } }).snapshot?.records ?? [];
+    return records.find((r) => r.path === path);
+  }
+
+  it.skipIf(!isOwnedTestWorld())(
+    '23 · subjects, flairs, pins (thread and chat), locks, edits and history, inbox, drafts, unread and saved reactions read back',
+    async () => {
+      // ── staged: everything the restart must keep ──
+      const avaName = await nameOf(ava);
+      const boName = await nameOf(bo);
+      expectOk(await ava.cmd(`subject make ${path}`));
+      for (const s of [ava, bo]) expectOk(await s.cmd(`chat join ${board}`));
+      expectOk(await ava.cmd(`forum flairs ${board} add proposal`));
+      const thread = entryIn((await run(ava, `forum post ${board} "Kept ${tag}" --flair proposal`)).text);
+      const closed = entryIn((await run(ava, `forum post ${board} "Closed ${tag}"`)).text);
+      const rows = await forumRecords(bo, { kind: 'board', id: path });
+      const threadFull = String(rows.find((r) => String(r.id).endsWith(thread))?.id ?? '');
+      expect(threadFull, JSON.stringify(rows)).not.toBe('');
+      expectOk(await ava.cmd(`forum edit ${thread} Kept and edited ${tag}`));
+      expectOk(await ava.cmd(`forum lock ${closed}`));
+      expectOk(await ava.cmd(`forum pin ${thread}`));
+      expectOk(await bo.cmd(`react smile --post ${thread}`));
+
+      // The read mark: Ava opens the thread (a thread scope marks it at open), then
+      // leaves it — paused, as the client says when the card goes off screen — and
+      // Bo replies twice, one of them naming her (the inbox entry).
+      const opened = await ava.subscribe(FORUM, { scope: { kind: 'thread', id: threadFull } });
+      expect(opened.type, JSON.stringify(opened)).toBe('subscription-result');
+      ava.pauseSubscription((opened as { subscriptionId: string }).subscriptionId);
+      await new Promise((r) => setTimeout(r, 500));
+      expectOk(await bo.cmd(`forum reply ${thread} one more d23reply`));
+      expectOk(await bo.cmd(`forum reply ${thread} for you @${avaName} d23mention`));
+
+      // A chat line Ava pins in her own channel; her channel read mark.
+      expectOk(await ava.cmd(`chat ${board} we sit weekly d23pin`));
+      const line = await gutterOf(ava, 'd23pin');
+      expectOk(await ava.cmd(`chat pin ${line}`));
+      const channel = await ava.subscribe(FORUM, { scope: { kind: 'channel', id: path } });
+      expect(channel.type, JSON.stringify(channel)).toBe('subscription-result');
+
+      // A draft, kept as she types.
+      ava.writeDraft(place, 'half a **thought** d23draft');
+      expect(await draftOf(ava, (d) => d !== null)).toMatchObject({ body: 'half a **thought** d23draft' });
+
+      // ── the reads, before ──
+      const before = {
+        flairs: (await run(ava, `forum flairs ${board}`)).text,
+        history: (await run(bo, `forum history ${thread}`)).text,
+        pins: (await run(bo, `chat pins ${board}`)).text,
+        inbox: (await run(ava, 'inbox')).text,
+      };
+      expect(before.flairs).toContain(`Flairs in ${board}: proposal`);
+      expect(before.history).toContain(`#${thread} — 2 versions`);
+      expect(before.pins, before.pins).toContain(`Pinned in ${board}:`);
+      expect(before.pins, before.pins).toContain('we sit weekly d23pin');
+      expect(before.inbox, before.inbox).toContain(`${opening(boName)} mentioned you in ${board}`);
+      const boardBefore = await forumRecords(ava, { kind: 'board', id: path });
+      const rootBefore = boardBefore.find((r) => String(r.id).endsWith(thread)) ?? {};
+      expect(rootBefore.pinned, JSON.stringify(rootBefore)).toBe(true);
+      expect(rootBefore.newCount, JSON.stringify(rootBefore)).toBe(2);
+      const chatReadAt = (await railRecord(ava))?.chatReadAt;
+      expect(chatReadAt, 'a channel read mark before the restart').toBeTypeOf('number');
+
+      // ── the restart ──
+      const avaHandle = ava.handle;
+      const boHandle = bo.handle;
+      ava.close();
+      bo.close();
+      const stop = await restartWorld();
+      expect(stop?.killed ?? false, 'the world saved before it stopped').toBe(false);
+      ava = await Session.open(avaHandle, { startLocation: PLAZA, accountAgeS: DAY_S });
+      bo = await Session.open(boHandle, { startLocation: PLAZA, accountAgeS: DAY_S });
+
+      // ── the reads, after ──
+      expect((await run(ava, `forum flairs ${board}`)).text).toContain(`Flairs in ${board}: proposal`);
+      const history = (await run(bo, `forum history ${thread}`)).text;
+      expect(history, history).toContain(`#${thread} — 2 versions`);
+      expect(history, history).toMatch(/v1 \d\d:\d\d Kept /);
+      const boardAfter = await forumRecords(ava, { kind: 'board', id: path });
+      const root = boardAfter.find((r) => String(r.id).endsWith(thread)) ?? {};
+      expect(String(boardAfter[0]?.id).endsWith(thread), JSON.stringify(boardAfter.map((r) => r.id))).toBe(true);
+      expect(root.pinned, JSON.stringify(root)).toBe(true);
+      expect(root.flair).toBe('proposal');
+      // ⭐ Unread: a thread never opened carries no `newCount` — so its presence is
+      // Ava's mark, outliving the restart (closing her session may have moved it on).
+      expect(root.newCount, JSON.stringify(root)).toBeTypeOf('number');
+      const chips = (root.reactions ?? []) as Array<{ glyph: string; count: number }>;
+      expect(chips, JSON.stringify(root)).toHaveLength(1);
+      expect(chips[0]!.count).toBe(1);
+      const locked = await run(bo, `forum reply ${closed} still? d23locked`);
+      expectRefused(locked.r);
+      expect(locked.text).toContain('That thread is locked — no new replies or edits.');
+      const pins = (await run(bo, `chat pins ${board}`)).text;
+      expect(pins, pins).toContain(`Pinned in ${board}:`);
+      expect(pins, pins).toContain('we sit weekly d23pin');
+      const inbox = (await run(ava, 'inbox')).text;
+      expect(inbox, inbox).toContain(`${opening(boName)} mentioned you in ${board}`);
+      expect(inbox, inbox).toMatch(/Inbox — \d+ unread/);
+      expect(await draftOf(ava, (d) => d !== null)).toMatchObject({ place, body: 'half a **thought** d23draft' });
+      const readAfter = (await railRecord(ava))?.chatReadAt;
+      expect(readAfter, 'the channel read mark after the restart').toBeTypeOf('number');
+      expect(readAfter as number).toBeGreaterThanOrEqual(chatReadAt as number);
+    },
+    2_400_000, // a reboot of the whole world (the-exchange: ~20 min on this machine)
+  );
 });

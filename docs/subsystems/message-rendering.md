@@ -34,6 +34,8 @@ defined flatten so the failsafe string remains complete and readable.
 | `<player stuff-id="…">…</player>` | `Mml.player(stuff)` | display name | Player-identity sibling to `<name>`. |
 | `<npc stuff-id="…">…</npc>` | `Mml.npc(stuff)` | display name | NPC-identity sibling to `<name>`. |
 | `<mention stuff-id="…">@Name</mention>` | `Mml.mention(stuffId, label)` | `@Name` | Resolved explicit mention. |
+| `<mention who="…">@Name</mention>` | the stamp (`WikiApi.stamp`) | `@Name` | A person, by identity path (forums build) — channels, `dm`, posts, releases, bill lines. |
+| `<ref kind="…" to="…">label</ref>` | `Reference.toNode()` (the stamp) | label; a `web` ref `label (domain)` | A reference that **only opens** (forums build) — see wiki.md § Two more entries. |
 | `<link href="…">…</link>` | `Mml.link(href, label)` | label | In-world ref (scheme-routed). |
 
 **Inline emphasis (markdown subset):**
@@ -129,9 +131,11 @@ Two factories are provided:
   speaker's perceivable neighborhood (same set MQL's `reachable` scope
   walks). Used by `say` / `dm` / (future) `emote`.
 - **`Mml.channelMentionResolver(participants)`** — matches against an
-  explicit participant set. The future chat-channel substrate will
-  construct the iterable at emit time; the test suite uses it with a
-  fixture set.
+  explicit participant set; used by tests only. ⚠ Channels, `dm`, posts,
+  releases and bill lines do NOT use a resolver here: they stamp through
+  `WikiApi.stamp`, which resolves `@name` against the people the WRITER
+  knows (`peopleKnownAs`) into `<mention who>` (the forums build). The
+  two resolvers above serve the `none` surfaces (`say`, emotes).
 
 **Silent on miss** is the contract — an unresolved `@word` stays as
 plain text. No error frame; the parser leaves the literal text in
@@ -153,9 +157,12 @@ unaffected:
 | `mudref:` | stuff-id | Registry hit → `look <primaryKeyword>`; miss → `look #<id>`. |
 | `mudq:` | percent-encoded MQL | **Inert in v1.** Namespace reserved; renderer paints styled-but-non-clickable text. |
 
-`http(s)://` is namespace-reserved for future channel-stylesheet /
-system-message contexts but **stripped from chat in v1**. Any other
-scheme is also stripped at parse time (default-deny). The label
+A `[label](http…)` markdown link is still stripped to its label. A
+**bare** `http(s)://` address in a channel line, a `dm`, a post, a
+release or a bill line is stamped as a `<ref kind="web">` (the forums
+build) — it opens a new tab and shows its domain, and a first-hour
+account's line carrying one is refused (`automod-new-account-link`). Any
+other scheme is stripped at parse time (default-deny). The label
 survives as plain text in all strip cases.
 
 The custom schemes are opaque per RFC 3986 (`scheme:payload`, no `//`),
@@ -404,7 +411,19 @@ recursively. Each tag type has a styled-component or a click handler:
   no underline, no cursor change, no hover state).
 - **`<mention stuff-id="X">`** compares `X` to the viewer's `stuffId`
   and applies the stylesheet's `mention.match` (self) or
-  `mention.other` treatment.
+  `mention.other` treatment. **`<mention who="P">`** does the same
+  against the viewer's identity path, and a click on a player's sends
+  `score @<playerId>` (their public card — G5); an NPC's opens nothing.
+- **`<ref kind to>`** (forums build) is clickable but never carries a
+  command: `kind` picks a fixed read-only verb from the client's own
+  table (`REF_OPENERS` — `wiki <to>`, `help <to>`, `forum read <to>` for
+  a board, law, thread or post, `bill <to>`), the target re-checked as
+  one word; a `web` ref opens a new tab (`noopener`) after the client
+  re-validates its scheme, and shows its domain beside the label. A ref
+  never reaches `commandForLink`.
+- **`<msg>`'s `pinned="true"`** draws the 📌 mark; an edited line
+  arrives with *(edited)* inside the region (the server amends the span —
+  record-layer.md § `amend`).
 - **Inline emphasis** (`<strong>`, `<em>`, `<code>`, `<pre>`,
   `<blockquote>`, `<strike>`) maps to fixed styled-components.
 - **`<chan>`** renders a chip with the resolved channel color (from
@@ -984,6 +1003,14 @@ sweep distilled them to:
 
 ## History
 
+- **The forums build** (`5d2cfc333f..a16104467e`, 2026-12). #263: the
+  chat dialect copied every second word of a line verbatim, so a tag or
+  emphasis typed after a space skipped the parser; a word after a space
+  is now parsed and escaped like a word at the start of a line, and a
+  typed `mud*:` link keeps only its label outside the wiki. The corpus
+  (`mml.corpus.test.ts`) was re-recorded on purpose, each changed row
+  marked with its reason. Added `<mention who>`, `<ref>`, the pinned and
+  edited `<msg>`.
 - **The civic ground** (`c3ea1f07..ee4c4d02`, client-rebuild Wave 1
   Build A). Three shifts between plan and implementation that are worth
   keeping, because each was a fact the plan asserted and the build
