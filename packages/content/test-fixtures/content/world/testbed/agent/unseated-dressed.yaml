@@ -11,5 +11,5 @@ data:
     - /stuff/thing/clothes/work-shirt
     - /stuff/thing/clothes/student-trousers
     - /stuff/thing/clothes/wool-socks
-    - /stuff/thing/clothes/jumper
+    # (the jumper is every person's — `/stuff/agent/person`)
     - /stuff/thing/clothes/greatcoat
