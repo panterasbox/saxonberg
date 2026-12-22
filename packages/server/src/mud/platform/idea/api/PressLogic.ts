@@ -8,6 +8,7 @@
 // intra-singleton self-call (which it would deny).
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
+import { WikiApi } from '../../../api/wiki';
 import { WorldClockApi } from '../../../api/worldclock';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -219,6 +220,22 @@ function refuseIfModerated(text: string): void {
   if (refused) throw refused;
 }
 
+/**
+ * ⭐ A release body is written in the article dialect and STAMPED under
+ * `rich` (forums W9): presentation, `@name` mentions and `[[…]]`
+ * references, the same pipeline a forum post takes — a typed `<mention>`
+ * or command tag is text. The stamp is the whole render: a release has one
+ * audience (its visibility) and carries no embed, so every reader is
+ * handed the stored body as stamped. A mention notifies nobody here.
+ * Thrown on an ambiguous `@name` / `[[…]]`; the controller words it.
+ */
+async function stampBody(source: string): Promise<string> {
+  if (source.trim() === '') return '';
+  const stamped = await WikiApi.stamp(source, { policy: 'rich' });
+  if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+  return stamped.body;
+}
+
 async function publishImpl(req: PublishRequest): Promise<Release> {
   const acting = ExecutionContextApi.getActingAuthor() as Stuff | null;
   const author = resolveAuthorImpl();
@@ -257,12 +274,13 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
   }
 
   refuseIfModerated(`${req.headline}\n${req.body ?? ''}`);
+  const body = await stampBody(req.body ?? '');
   const releaseId = SecurityApi.uuid();
   const data: ReleaseData = {
     releaseId,
     kind: req.kind ?? 'notice',
     headline: req.headline,
-    body: req.body ?? '',
+    body,
     author,
     publishedAtS: WorldClockApi.getNow().rawValue(),
     // ⭐ Wall time too (D14b): the front page is outside the fiction and
@@ -300,9 +318,10 @@ async function editImpl(
   if (patch.headline !== undefined || patch.body !== undefined) {
     refuseIfModerated(`${patch.headline ?? ''}\n${patch.body ?? ''}`);
   }
+  const body = patch.body !== undefined ? await stampBody(patch.body) : undefined;
   const updated = existing.withPatch({
     ...(patch.headline !== undefined ? { headline: patch.headline } : {}),
-    ...(patch.body !== undefined ? { body: patch.body } : {}),
+    ...(body !== undefined ? { body } : {}),
     ...(patch.kind !== undefined ? { kind: patch.kind } : {}),
     ...(patch.pinned !== undefined ? { pinned: patch.pinned } : {}),
     ...(patch.expiresAt !== undefined ? { expiresAtS: patch.expiresAt } : {}),

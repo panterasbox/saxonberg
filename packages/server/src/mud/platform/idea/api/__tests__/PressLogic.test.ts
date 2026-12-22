@@ -232,6 +232,25 @@ describe('PressApi.publish (actor from context)', () => {
     );
   });
 
+  it('⭐ stamps the body `rich` (forums W9): a heading and a web link render, a typed mention or command tag is text', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p2');
+    const b = await publishAs(author, () =>
+      PressApi.publish({
+        publisher: PUBLISHER,
+        headline: 'Sittings',
+        body: '## Weekly sittings\n\nSee https://example.com — <mention who="/x">@x</mention> <link href="mudcmd:quit">go</link>',
+      }),
+    );
+    const body = b.getBody();
+    expect(body).toContain('<h2>Weekly sittings</h2>');
+    expect(body).toMatch(/<ref kind="web"[^>]*>/);
+    expect(body).not.toContain('<mention who="/x">');
+    expect(body).not.toContain('<link href=');
+    // An edit is stamped the same way.
+    const edited = await publishAs(author, () => PressApi.edit(b.getReleaseId(), { body: '# Changed' }));
+    expect(edited!.getBody()).toContain('<h1>Changed</h1>');
+  });
+
   it('defaults realm/kind when omitted', async () => {
     const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p2');
     const b = await publishAs(author, () =>

@@ -38,10 +38,13 @@ import type {
 
 /**
  * ⭐ Who stamps a body at write (forums D4): the surfaces that own a
- * policy-bearing write — a forum post, a subject's chat line, a dm.
+ * policy-bearing write — a forum post, a subject's chat line, a dm, a
+ * press release.
  */
 const StampCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+  // A press release's body (forums W9): stamped at publish and at edit.
+  SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'),
   SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
   SecurityPolicies.FromMixin(Mixins.Comms),
 );
