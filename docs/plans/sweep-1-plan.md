@@ -20,7 +20,7 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 | 5 | performance (#357 #326 jumps #180/#329 #297 + #211's profile) | ✅ done (2 h 20) |
 | 6 | the soak pool | ✅ done (2 h 45) |
 | 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) + NPC hypothermia + house-card TypeError + cast-home double | ✅ done (2 h 50) |
-| 8 | tooling and gates | running |
+| 8 | tooling and gates | ✅ done (55 min) |
 
 ## Decisions
 
@@ -140,3 +140,25 @@ Not estimated yet — waves 1–2 set the rate.
   - river-d 25–31: the soak file's naming step falls back to "a human" and appoints the founder. The read is right, pinned by 8f919b5c4b. Handed to the soak lane.
 - **Blocked:** #319 needs a history of roll membership and standing, which no store keeps (new substrate; B1).
 - **Checks:** test:near 9370 passed (3 moderation tests fixed); test-fixtures 294/294; gates green.
+
+**Wave 8:**
+- **Fixed:**
+  - #351, timing tests waiting on events or progress instead of fixed ticks (8f05e1894d, 818f46abf2)
+  - #262, guard-merge reads the MR's head (81e0415263)
+  - `[p]reload.js` waits in testing.md (26131afd70)
+  - #315, #316 and per-world server logs in tools/soak (202e997bc2)
+- **Already fixed:** HouseAccount, by 4b9ef8ac66.
+- **#368 blocked:** a fresh arrival reaches Market Street only through Dave's dialogue prompt, which a bench step can't answer, and its counters are trade-only. It needs a bench prompt-step and venue acts. The issue stays open.
+- **New gates** (ceilings re-pinned on merge day):
+
+| gate | issue | ceiling |
+|---|---|---|
+| `lint:api-gates` | #346, #353 | 1531 |
+| `lint:stuff-surface` | #358 | 26 |
+| `lint:mixin-shadows` | #321 | 50 |
+| `lint:soak-drives` | #284 | 1 |
+| `lint:roster-stations` | #280 | 11 |
+
+- **Clashes the mixin-shadows gate found, not fixed:** `getVolumeM3` (Bulkable vs Assembled) and `placementFor` (Placing vs Container).
+- **Deferred:** the #301 census. It needs type-checked arguments, and the reason is recorded in lint-family.md.
+- **Master** 642e08c8c9..b4928c0603 brings only `paths.soak.dirty.wire.test.ts`: no drive or walk this build runs goes through it.
