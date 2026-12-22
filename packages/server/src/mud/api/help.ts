@@ -31,6 +31,8 @@ import { StuffApi } from "./stuff";
 import { TemplatePaths } from "../lib/paths";
 import type HelpCatalogue from "../platform/idea/catalogue/HelpCatalogue";
 import { SecurityApi } from './security';
+import { CallSecurity } from "../lib/security/decorators";
+import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 
 /**
  * The viewer's capability tier. `anonymous` is the floor — sees
@@ -236,6 +238,18 @@ export class HelpApi {
       HelpApi.apiTopic(w, viewer) ??
       HelpApi.fullTopic(w, viewer)
     );
+  }
+
+  /**
+   * ⭐ Re-read the reference (cms W3): re-run the catalogue's projectors
+   * over the `author-surface.json` on disk and the live command roster.
+   * The box's follower calls it after it fetched a newer reference; a world
+   * with no catalogue stood does nothing. Gated to the follower's root —
+   * the `update` system, as `HotReloadApi.reloadSet` is.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf("update"))
+  static async reproject(): Promise<void> {
+    await catalogue()?.reproject();
   }
 
   /**

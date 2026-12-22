@@ -35,6 +35,14 @@
  * serves no client (`CLIENT_DIST` unset — a local or wire world) fetches
  * nothing.
  *
+ * ⭐ The reference (cms W3): CI builds the engine's reference nightly and
+ * publishes it as the generic package `reference`. After each look's merges
+ * the follower asks for the newest version; when it is not the one on disk
+ * it is fetched, checked like a client bundle, unpacked where the game reads
+ * it (`docs/api/`), and help re-reads it (`HelpApi.reproject`). At most one
+ * fetch a look, and it never holds a merge — the reference may lag master by
+ * up to a day. A server that serves no client follows no reference either.
+ *
  * ⭐ Memory: the heap held since the first look after a cold
  * boot is handed to the classifier, which holds every reloading merge for a
  * reboot past `DeployNeed.MEMORY_LIMIT_MB`.
@@ -53,6 +61,7 @@ import { parse as parseYaml } from 'yaml';
 import { AppApi, type FollowStatus, type MergeLine } from '../mud/api/app';
 import { GitApi, type FollowedMerge } from '../mud/api/git';
 import { HotReloadApi } from '../mud/api/hot-reload';
+import { HelpApi } from '../mud/api/help';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { StuffApi } from '../mud/api/stuff';
 import { PackApi, type PackConflict } from '../mud/api/pack';
@@ -81,6 +90,25 @@ const DEFAULT_BUNDLES = 'https://gitlab.com/api/v4/projects/panterasbox%2Fsaxonb
 
 /** The bundle's file name under its commit (`.gitlab-ci.yml`'s `build-client`, `prepare.sh`). */
 const BUNDLE_FILE = 'client-dist.tgz';
+
+/**
+ * ⭐ Where CI's nightly reference is (cms W3): the generic package
+ * `reference`, one version per night's build (`<date>-<sha>`, CI's
+ * `build-reference`), read anonymously; the newest is the one the box
+ * serves. `SAXONBERG_REFERENCE_PACKAGES` overrides it — a `file://` root
+ * whose newest-named folder is the newest, for a drive and a test.
+ */
+const DEFAULT_REFERENCE = 'https://gitlab.com/api/v4/projects/panterasbox%2Fsaxonberg/packages/generic/reference';
+
+/** The reference package's file under its version (`.gitlab-ci.yml`'s `build-reference`, `prepare.sh` step 6). */
+const REFERENCE_FILE = 'reference.tgz';
+
+/**
+ * The files the reference package carries, unpacked over the ones the game
+ * reads (`docs/api/`, beside where the help catalogue reads them):
+ * the projection, the Studio's field schema, and the stamp naming its version.
+ */
+const REFERENCE_MEMBERS = ['author-surface.json', 'authorable-fields.json', 'reference.json'] as const;
 
 const run = promisify(execFile);
 
@@ -153,6 +181,8 @@ export class MasterFollower {
   private inFlight: Promise<void> | null = null;
   /** Stopped (the world reached zero, or the checkout could not be rewound): no further look starts. */
   private stopped = false;
+  /** A reference version that could not be had, so the next look does not log it again. */
+  private referenceRefused: string | null = null;
 
   private constructor() {}
 
@@ -350,9 +380,135 @@ export class MasterFollower {
     );
     try {
       await once;
+      // ⭐ The reference rides beside the merges, never in front of them:
+      // asked once per look, after the merges, and a reference that cannot
+      // be had holds nothing.
+      if (!this.stopped) await this.followReference();
     } finally {
       this.looking = false;
       this.inFlight = null;
+    }
+  }
+
+  /* ───────────────────────────── the reference ───────────────────────────── */
+
+  /** Where the game reads the reference (`HelpCatalogue`, `StudioLogic`'s field schema). */
+  private static referenceDir(): string {
+    return join(REPO_ROOT, 'packages', 'server', 'docs', 'api');
+  }
+
+  /** Move `from` over `to` — a rename, or a copy across filesystems (the work dir is the system's tmp). */
+  private static renameOver(from: string, to: string): void {
+    try {
+      renameSync(from, to);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EXDEV') throw err;
+      cpSync(from, to);
+    }
+  }
+
+  /** The reference package root, or null when this server serves no built artifacts (no `CLIENT_DIST`). */
+  private static referenceRoot(): string | null {
+    if (MasterFollower.clientDist() === null) return null;
+    return ((process.env.SAXONBERG_REFERENCE_PACKAGES ?? '').trim() || DEFAULT_REFERENCE).replace(/\/$/, '');
+  }
+
+  /** The version of the reference on disk (its `reference.json`), or empty. */
+  private static servedReference(): string {
+    const file = join(MasterFollower.referenceDir(), 'reference.json');
+    if (!existsSync(file)) return '';
+    try {
+      const key = (JSON.parse(readFileSync(file, 'utf8')) as { key?: unknown }).key;
+      return typeof key === 'string' ? key : '';
+    } catch (err) {
+      console.error(`MasterFollower: ${file} does not read:`, err);
+      return '';
+    }
+  }
+
+  /**
+   * ⭐ The newest reference CI has published, or null when none can be
+   * read: the registry's newest `reference` version (its package list,
+   * newest first), or — for a `file://` root — the greatest folder name.
+   */
+  private static async latestReference(root: string): Promise<string | null> {
+    if (root.startsWith('file:')) {
+      const dir = fileURLToPath(root);
+      if (!existsSync(dir)) return null;
+      const names = readdirSync(dir).filter((n) => existsSync(join(dir, n, REFERENCE_FILE))).sort();
+      return names.at(-1) ?? null;
+    }
+    const m = /^(.*\/projects\/[^/]+)\/packages\/generic\/([^/]+)$/.exec(root);
+    if (!m) {
+      console.error(`MasterFollower: ${root} is not a generic package address; the reference is not followed`);
+      return null;
+    }
+    const list = `${m[1]}/packages?package_type=generic&package_name=${m[2]}&order_by=created_at&sort=desc&per_page=1`;
+    const res = await fetch(list, { signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) return null;
+    const [newest] = (await res.json()) as { version?: unknown }[];
+    return typeof newest?.version === 'string' && /^[\w.+-]+$/.test(newest.version) ? newest.version : null;
+  }
+
+  /**
+   * ⭐ Follow the nightly reference (cms W3): when CI has published a
+   * newer one than the box reads, fetch it, check it as the client bundle
+   * is checked (every member a plain file at a path that stays inside),
+   * confirm its stamp names the version asked for, put its files where the
+   * game reads them, and have help re-read it. At most one fetch a look;
+   * one that fails is logged once and tried again at the next look. A box
+   * that serves no client (a local or wire world) follows nothing.
+   *
+   * Runs under the look's `update` root — `HelpApi.reproject`'s gate.
+   */
+  private async followReference(): Promise<void> {
+    const root = MasterFollower.referenceRoot();
+    if (root === null) return;
+    let key: string | null;
+    try {
+      key = await MasterFollower.latestReference(root);
+    } catch (err) {
+      console.error(`MasterFollower: the newest reference could not be read from ${root}:`, err);
+      return;
+    }
+    if (key === null || key === MasterFollower.servedReference()) return;
+    const url = `${root}/${key}/${REFERENCE_FILE}`;
+    const dir = MasterFollower.referenceDir();
+    const work = mkdtempSync(join(tmpdir(), 'saxonberg-reference-'));
+    try {
+      let tgz = join(work, REFERENCE_FILE);
+      if (url.startsWith('file:')) {
+        tgz = fileURLToPath(url);
+      } else {
+        const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
+      }
+      const refused = await MasterFollower.unsafeMember(tgz);
+      if (refused !== null) throw new Error(`refused — ${refused}`);
+      const unpacked = join(work, 'unpacked');
+      mkdirSync(unpacked);
+      await run('tar', ['-xzf', tgz, '-C', unpacked, '--no-same-owner', '--no-same-permissions']);
+      const stamp = JSON.parse(readFileSync(join(unpacked, 'reference.json'), 'utf8')) as { key?: unknown };
+      if (stamp.key !== key) throw new Error(`its reference.json names ${String(stamp.key)}, not ${key}`);
+      if (!existsSync(join(unpacked, 'author-surface.json'))) throw new Error('it holds no author-surface.json');
+      mkdirSync(dir, { recursive: true });
+      // The stamp last: a box stopped half-way reads as the old version and fetches again.
+      for (const name of REFERENCE_MEMBERS) {
+        if (name === 'reference.json' || !existsSync(join(unpacked, name))) continue;
+        MasterFollower.renameOver(join(unpacked, name), join(dir, name));
+      }
+      MasterFollower.renameOver(join(unpacked, 'reference.json'), join(dir, 'reference.json'));
+      this.referenceRefused = null;
+      await HelpApi.reproject();
+      console.info(`MasterFollower: the reference ${key} is served`);
+    } catch (err) {
+      if (this.referenceRefused !== key) {
+        this.referenceRefused = key;
+        console.error(`MasterFollower: the reference ${key} could not be had (${url}); the one served stays:`, err);
+      }
+    } finally {
+      rmSync(work, { recursive: true, force: true });
     }
   }
 

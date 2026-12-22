@@ -8,7 +8,9 @@
 #   build         — `build-client`: on a master push that touched the
 #                   client or its shared types, build the bundle and
 #                   publish it to the package registry, where the box
-#                   fetches it. `build-image`:
+#                   fetches it. `build-reference`: nightly, on the
+#                   reference schedule, build the engine's reference and
+#                   publish it the same way. `build-image`:
 #                   the self-hoster's Docker image, on a release tag
 #                   (`2026.51.N`) only.
 #   e2e           — Playwright against a throwaway full stack (MR only).
@@ -344,6 +346,68 @@ build-client:
         - packages/client/**/*
         - packages/types/**/*
 
+# ⭐ The engine's reference, NIGHTLY (cms W3; owner ruling after W0): the
+# box cannot build it (TypeDoc needs a heap it does not have), so CI does,
+# once a night, and publishes it as the generic package `reference`. The
+# box reads the NEWEST version — prepare.sh step 6 at every start, the
+# follower at every look — so the reference may lag master by up to a day.
+#
+# Kernel and packs are SEPARATE TypeDoc runs, one at a time
+# (scripts/build-reference.ts): one run over everything does not fit a
+# runner (W0: out of memory at a 6 GB heap, unfinished at 8 GB after 44
+# min). The heap below is the largest run's, measured in cms W3 on the dev
+# machine at a 6 GB heap: kernel 22 min, peak RSS 6.14 GB; four pack groups
+# of ≤ 13 packs, 4–6 min each, peak RSS 5.6–6.1 GB (each run is a full
+# TypeScript program over kernel and packs, so a smaller group saves little).
+# Every run fits the default 8 GB runner; about 45 min in all.
+#
+# The version is `<UTC date>-<short sha>`: a version is final (the group
+# refuses duplicate generic packages), so a second run on the same commit
+# the same day finds it published and stops green; the box finds the newest
+# by the registry's own list, newest first — it never needs the sha.
+#
+# ⚑ Runs from a PIPELINE SCHEDULE (Settings → Build → Pipeline schedules)
+# with the variable SAXONBERG_SCHEDULE=reference, nightly — the Friday
+# tag-release schedule carries no such variable and never runs it — and by
+# hand (▶) on a master pipeline.
+build-reference:
+  extends: .node
+  stage: build
+  interruptible: false
+  timeout: 2h
+  variables:
+    NODE_OPTIONS: --max-old-space-size=6144
+    # Where the site is published (the `pages` job) and where the wiki is:
+    # the projection writes them into the file so the game's
+    # "Full reference ↗" opens the published page (D11).
+    SAXONBERG_REFERENCE_URL: $CI_PAGES_URL
+    SAXONBERG_PUBLIC_URL: https://mud.panterasbox.com
+  script:
+    - KEY="$(date -u +%Y-%m-%d)-$CI_COMMIT_SHORT_SHA"
+    - PKG="$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/reference/$KEY/reference.tgz"
+    - >-
+      if curl --fail --silent --head --output /dev/null
+      --header "JOB-TOKEN: $CI_JOB_TOKEN" "$PKG";
+      then echo "reference $KEY already published"; exit 0; fi
+    - pnpm --filter @saxonberg/types build
+    # Every TypeDoc run, then the projection over their models (which
+    # refuses a model older than the run it follows). `run`: bare
+    # `pnpm docs` is pnpm's own command on pnpm 10.34+.
+    - pnpm run docs
+    - >-
+      printf '{"key":"%s","sha":"%s","at":"%s"}\n' "$KEY" "$CI_COMMIT_SHA" "$CI_COMMIT_TIMESTAMP"
+      > packages/server/docs/api/reference.json
+    - tar -C packages/server/docs/api -czf reference.tgz author-surface.json authorable-fields.json reference.json
+    - >-
+      curl --fail --silent --show-error
+      --header "JOB-TOKEN: $CI_JOB_TOKEN"
+      --upload-file reference.tgz "$PKG"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SAXONBERG_SCHEDULE == "reference"'
+    - if: '$CI_PIPELINE_SOURCE != "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: true
+
 # ⭐ Authorship from git (standing plan D28): the image carries no `.git`,
 # so the projection the game reads is generated here, from a full clone
 # (blame needs the whole history), and handed to `build-image` as an
@@ -414,7 +478,8 @@ tag-release:
   script:
     - bash deploy/tag-release.sh
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    # The nightly reference schedule is not the Friday one.
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SAXONBERG_SCHEDULE != "reference"'
 
 # The box's config (live-ops): render the `.env` from SSM Parameter Store
 # and copy it to the box. Manual, and it restarts nothing — the server reads

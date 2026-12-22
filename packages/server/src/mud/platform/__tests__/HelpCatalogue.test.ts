@@ -14,8 +14,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import HelpCatalogue, { type AuthorSurface } from "../idea/catalogue/HelpCatalogue";
 import { Mixins } from "../../lib/mixin";
 import { StuffApi } from "../../api/stuff";
-import { makeStuff } from "../../lib/security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
 import type { CommandDefinition } from "../../lib/command/CommandDefinition";
+import { MixinApi } from "../../api/mixin";
+import { HelpApi } from "../../api/help";
+import { ExecutionContextApi } from "../../api/execution-context";
+import { SecurityError } from "../../lib/security/errors";
+import { TemplatePaths } from "../../lib/paths";
 
 /** A duck-typed CommandDefinition sufficient for the commands projector. */
 function fakeDef(
@@ -261,5 +266,81 @@ describe("HelpCatalogue", () => {
     expect(cat.listByKind("type")).toEqual([]);
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(warnSpy.mock.calls[0]![0]).toContain("author-surface.json absent");
+  });
+});
+
+describe("HelpCatalogue — the reference's packs and site (cms W3)", () => {
+  beforeEach(() => {
+    StuffApi.clearAll();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  const PACK_SURFACE: AuthorSurface = {
+    ...SURFACE,
+    consumer: [
+      ...SURFACE.consumer,
+      {
+        kind: "stuff-method",
+        module: "arcana/src/lib/ManaPowered",
+        face: "ManaPowered",
+        name: "drawMana",
+        qualified: "arcana/src/lib/ManaPowered#ManaPowered.drawMana",
+        signature: "drawMana(amount: number): boolean",
+        summary: "Draw mana from the wall.",
+        signatureTypes: [],
+      },
+    ],
+    mixins: [...(SURFACE.mixins ?? []), { name: "ManaPowered", summary: "Runs on mana from the wall." }],
+  };
+
+  it("⭐ a pack's declared mixin has a topic with its own summary and its members (D15)", async () => {
+    vi.spyOn(MixinApi, "declaredPackMixins").mockReturnValue(new Map([["ManaPoweredMixin", {}]]));
+    const cat = makeStuff(() => new HelpCatalogue());
+    await cat.warm({ commandDefs: COMMANDS, surface: PACK_SURFACE, schema: [] });
+    const topic = cat.getTopic("mixin.ManaPowered");
+    expect(topic).not.toBeNull();
+    expect(topic!.summary).toBe("Runs on mana from the wall.");
+    expect(topic!.body).toContain("drawMana(amount: number): boolean");
+  });
+
+  it("names a topic's full reference from the site and its page (D11)", async () => {
+    const cat = makeStuff(() => new HelpCatalogue());
+    await cat.warm({
+      commandDefs: COMMANDS,
+      surface: {
+        ...SURFACE,
+        site: { base: "https://ref.example/", wiki: null },
+        sitePages: { "mixin.Container": "functions/Container.ContainerMixin.html" },
+      },
+      schema: [],
+    });
+    expect(cat.referenceUrl("mixin.Container")).toBe("https://ref.example/functions/Container.ContainerMixin.html");
+    expect(cat.referenceUrl("mixin.Bank")).toBeNull();
+  });
+
+  it("a surface with no site base yields no reference link, and logs nothing", async () => {
+    const warn = vi.spyOn(console, "warn");
+    const log = vi.spyOn(console, "log");
+    const cat = makeStuff(() => new HelpCatalogue());
+    await cat.warm({
+      commandDefs: COMMANDS,
+      surface: { ...SURFACE, site: { base: null, wiki: null }, sitePages: { "mixin.Container": "x.html" } },
+      schema: [],
+    });
+    expect(cat.referenceUrl("mixin.Container")).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("reproject is refused outside the update root, and re-reads the reference under it", async () => {
+    const cat = makeStuffAtPath(() => new HelpCatalogue(), TemplatePaths.helpCatalogue);
+    await cat.warm({ commandDefs: COMMANDS, surface: SURFACE, schema: [] });
+    expect(() => HelpApi.reproject()).toThrow(SecurityError);
+    const warm = vi.spyOn(HelpCatalogue.prototype, "warm").mockResolvedValue(undefined);
+    await ExecutionContextApi.runRoot(null, "system:update", () => HelpApi.reproject(), { acting: { system: "update" } });
+    expect(warm).toHaveBeenCalledTimes(1);
   });
 });

@@ -68,7 +68,9 @@
   ],
 
   "out": "docs/api/html",
-  "json": "docs/api/api-model.json",
+  "json": "docs/api/model/kernel.json",
+  "pretty": false,
+  "plugin": ["./scripts/typedoc-site.mjs"],
   "readme": "none",
   "hideGenerator": true,
 

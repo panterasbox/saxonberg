@@ -27,6 +27,8 @@ import type {
   HelpSearchGroup,
 } from "@saxonberg/types";
 import { Idea } from "../../../lib/stuff/Idea";
+import { CallSecurity } from "../../../lib/security/decorators";
+import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { Mixins } from "../../../lib/mixin";
 import { CommandApi } from "../../../api/command";
 import { StudioApi } from "../../../api/studio";
@@ -77,6 +79,14 @@ export interface AuthorSurface {
    * stands then.
    */
   mixins?: { name: string; summary: string }[];
+  /**
+   * ⭐ Where the reference was published (cms D11): `base` is the site the
+   * **Full reference ↗** link opens, `wiki` the public wiki. Both null for a
+   * build that was not told (a local one) — then there is no link.
+   */
+  site?: { base: string | null; wiki: string | null };
+  /** Help id → the page's path under `site.base`, TypeDoc's own URL for it. */
+  sitePages?: Record<string, string>;
 }
 
 /** Fixed display order for kinds (categories + search groups). */
@@ -183,6 +193,12 @@ export default class HelpCatalogue extends HelpCatalogueBase {
   private commandCategory: Map<string, string> = new Map();
   /** command topic id → the topic with its *answers:* section, once read. */
   private answered: Map<string, HelpTopic> = new Map();
+  /**
+   * Where the reference's site is, and each topic's page on it (cms D11) —
+   * read from the surface at warm; empty when the surface names none.
+   */
+  private siteBase: string | null = null;
+  private sitePages: Record<string, string> = {};
   /** One-shot guard so the degrade warning logs exactly once. */
   private warnedMissingSurface = false;
   /** Same, for the schema docs. */
@@ -240,9 +256,26 @@ export default class HelpCatalogue extends HelpCatalogueBase {
     this.answered = new Map();
   }
 
-  /** Re-run the projectors from disk + the live command roster. */
+  /**
+   * Re-run the projectors from disk + the live command roster — after the
+   * box fetched a new reference (cms W3). Its one caller is {@link HelpApi.reproject}.
+   */
+  @CallSecurity(SecurityPolicies.FromModule("/api/help#HelpApi"))
   public async reproject(): Promise<void> {
     await this.warm();
+  }
+
+  /**
+   * ⭐ The **Full reference ↗** address for a topic (cms D11): the site's
+   * base and the topic's own page, or null when either is missing — a local
+   * world's reference names no site, and a topic the reference has no page
+   * for has no link. A read that finds nothing is not a fault and says
+   * nothing.
+   */
+  public referenceUrl(id: string): string | null {
+    this.ensureWarm();
+    const page = this.sitePages[id];
+    return this.siteBase === null || page === undefined ? null : this.siteBase + page;
   }
 
   // ── Read surface (ungated; the chokepoint is HelpApi) ──────────────
@@ -461,6 +494,8 @@ export default class HelpCatalogue extends HelpCatalogueBase {
       for (const t of this.projectApiSurface(surface)) topics.set(t.id, t);
       this.deriveRelations(topics, surface);
     }
+    this.siteBase = surface?.site?.base ?? null;
+    this.sitePages = surface?.sitePages ?? {};
 
     // A collection topic points at the engine surface for its concept:
     // the owner class where that class is itself documented, and the Api
@@ -792,8 +827,15 @@ export default class HelpCatalogue extends HelpCatalogueBase {
   }
 
   /** The set of mixin concept names (stripped registry values). */
+  /**
+   * ⭐ The mixin roster (cms D15): the kernel's {@link Mixins} and every
+   * capability pack's declared mixin — a pack's `_mixinName` is registered
+   * at pack discovery, and the reference carries its members.
+   */
   private mixinConcepts(): Set<string> {
-    return new Set(Object.values(Mixins).map(stripMixinSuffix));
+    return new Set(
+      [...Object.values(Mixins), ...MixinApi.declaredPackMixins().keys()].map(stripMixinSuffix),
+    );
   }
 
   private buildIndexes(): void {

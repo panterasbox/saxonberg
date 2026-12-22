@@ -22,7 +22,7 @@
     "bench": "tsx scripts/bench-suite.ts",
     "build": "tsc",
     "dev": "node scripts/dev-preflight.mjs 2010 server && AUTH_MODE=test tsx watch src/preload.js",
-    "docs": "typedoc",
+    "docs": "tsx scripts/build-reference.ts",
     "docs:clean": "rm -rf docs/api",
     "docs:project": "tsx scripts/project-author-surface.ts",
     "formulae": "tsx scripts/check-formulae.ts",
