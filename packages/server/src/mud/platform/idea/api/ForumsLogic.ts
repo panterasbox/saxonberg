@@ -403,8 +403,22 @@ export class ForumsLogic extends ApiLogic {
     const why = reason.trim();
     // The view requires the reason; an empty one here is a caller's defect.
     if (!why) throw new Error('forum remove: a reason is required');
-    if (!(await DocumentApi.mayWrite(actor, path)) && !(await ModerationApi.reaches(`channel:${path}`))) {
-      throw new Refusal('subject-no-pen', { path });
+    // ⭐ The holder removing on their own board is the board's business — a
+    // forum event only. A removal BY A SEAT is a moderation act (W5): it goes
+    // on the moderation record exactly as `mod delete` does — a `delete` at
+    // the board's node, counted in the seat's reversal rate — and the
+    // record refuses it first if no grant of the seat reaches the board.
+    if (!(await DocumentApi.mayWrite(actor, path))) {
+      if (!(await ModerationApi.reaches(`channel:${path}`))) throw new Refusal('subject-no-pen', { path });
+      const author = entry.getAuthor();
+      const body = PlayerApi.findAvatarByPlayerId(author);
+      const acted = await ModerationApi.act({
+        act: 'delete',
+        post: { entry: entry._id!, author, name: body !== undefined ? body.getName() : '' },
+        node: `channel:${path}`,
+        note: why,
+      });
+      if (acted instanceof Refusal) throw acted;
     }
     entry.removed = { reason: why, at: Date.now() };
     await seal(actor, entry, 'entry-removed', { reason: why });

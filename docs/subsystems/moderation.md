@@ -303,6 +303,14 @@ reaches one). No event is emitted. A reconnect's backfill carries the
 replacement. A Twitch delete is the relay's, not this record's: see
 [streaming.md](./streaming.md). See [record-layer.md](./record-layer.md).
 
+⭐ **A seat's `forum remove` is a delete on this record too** (forums W5): a
+post removed by someone who does NOT hold the board's pen but whose seat
+reaches it is entered as `act: delete` at `channel:<board path>`, `line:
+{entry}`, the reason in `note`, the post's author as the subject (a keyed
+user lookup when they are signed out) — counted in the seat's reversal rate
+and read in the public log as any delete is (*removed a line in <board>*).
+The holder removing on their own board stays a forum event only.
+
 ## Reports and the queue
 
 A report's **evidence** is cut at filing from the reporter's own record

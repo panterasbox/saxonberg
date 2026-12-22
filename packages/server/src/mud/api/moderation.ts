@@ -88,6 +88,13 @@ export interface ActRequest {
   note?: string | null;
   /** The line acted on, when the way in was a line. */
   line?: { commandId?: string; relayId?: string } | null;
+  /**
+   * ⭐ The way in by POST (`forum remove` by a seat, forums W5): a `delete`
+   * of a forum post — the entry, and its author (a playerId) and the name
+   * the post shows. The post is sealed by the forum, not here; the act is
+   * the record a seat's removal answers to, as `mod delete`'s is.
+   */
+  post?: { entry: string; author: string; name: string };
   /** The entry this act answers (a report), when the way in was one. */
   refers?: number | null;
   /**

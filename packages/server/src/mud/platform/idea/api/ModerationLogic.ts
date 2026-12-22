@@ -1078,9 +1078,32 @@ function subjectOfLineImpl(commandId: string): ModerationSubject | Refusal {
   return speaker.moderationSubject();
 }
 
+/**
+ * Who a post's author answers as (forums W5): the account behind a
+ * playerId — the loaded body's own subject, else the one user row that
+ * lists that character (a keyed lookup, never a scan). An NPC's post, or a
+ * character no account lists, names nobody moderation can act on.
+ */
+async function subjectOfPlayerImpl(playerId: string, name: string): Promise<ModerationSubject | Refusal> {
+  const body = PlayerApi.findAvatarByPlayerId(playerId);
+  if (body !== null && body !== undefined) {
+    const key = subjectKeyOfBody(body);
+    return key === null ? new Refusal('moderation-no-such-person', { name }) : { key, playerId, name };
+  }
+  if (!PersistApi.isConnected()) return new Refusal('moderation-no-such-person', { name });
+  const users = await User.find<User>({ playerIds: playerId });
+  const userId = users[0]?._id ?? '';
+  if (userId === '') return new Refusal('moderation-no-such-person', { name });
+  return { key: `account:${userId}`, playerId, name };
+}
+
 /** Who an act is about: already resolved, a line's speaker, or a name as typed (D4). */
 async function aimOf(request: ActRequest): Promise<Aimed | Refusal> {
   if (request.subject !== undefined) return { subject: request.subject, lineNode: null };
+  if (request.post !== undefined) {
+    const subject = await subjectOfPlayerImpl(request.post.author, request.post.name);
+    return subject instanceof Refusal ? subject : { subject, lineNode: null };
+  }
   const commandId = request.line?.commandId;
   if (commandId) {
     const subject = subjectOfLineImpl(commandId);
@@ -1759,7 +1782,9 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   }
   const level: BanLevel | null = act === 'ban' ? (proposal !== null ? 'character' : (request.level ?? 'character')) : null;
   // A delete acts on a line and on nothing else: by name it is refused.
-  if (act === 'delete' && !request.line?.commandId) return new Refusal('moderation-delete-needs-line', {});
+  if (act === 'delete' && !request.line?.commandId && request.post === undefined) {
+    return new Refusal('moderation-delete-needs-line', {});
+  }
   const aimed = await aimOf(request);
   if (aimed instanceof Refusal) {
     return act === 'delete' && aimed.reason === 'moderation-no-such-line'
@@ -1852,7 +1877,7 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     actorPlayerId: actorIdOf(actor),
     rule: request.rule ?? null,
     note: act === 'inspect' ? cause : (request.note ?? null),
-    line: request.line ?? null,
+    line: request.post !== undefined ? { entry: request.post.entry } : (request.line ?? null),
     refers: request.refers ?? null,
     twitch,
   });
