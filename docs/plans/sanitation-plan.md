@@ -1,808 +1,910 @@
-# Bodies and sanitation — implementation plan
+# Sanitation — implementation plan
 
-Executes [sanitation-requirements](../requirements/sanitation-requirements.md) as amended through `6a26611d48`
-(the mind feed `relief`; fiber derived; a gut infection is diarrhea carrying its pathogen; the urine line; 36
-blocking-drive steps). **Kind:** feature. **Lead end:** kernel; first consumer the Pantera's Box Lounge restroom and
-reclaimer, second the Terminus test fixtures draining to the shipped Wharfside outfall. Every body gains an output side
-on its metabolism, one verb (`relieve`) empties it into a sink, and the sinks are a floor, a vessel, a water closet on
-its premises' drain, and an arcane reclaimer. Bugs #364 and #317 ride along because this build owns the metabolism code.
+Executes [sanitation-requirements](../requirements/sanitation-requirements.md) at `052aceeafe` (the tall, general
+scope: 50 blocking-drive steps, 5 soak spans). **Kind:** feature. **Lead end:** kernel; first consumer the Pantera's
+Box Lounge (the restroom level, the reclaimer, Stew and the cleaner seat), second the Terminus test fixtures draining
+to the shipped Wharfside outfall. Every body gains an output on its metabolism and one verb empties it into a sink.
+Around that, six general patterns are built in their general shape with the restroom as the only content on them: a
+commons with a record of who soiled and who cleaned, a venue's norms as data, a one-person enclosure, a drop-in room
+behind a door, an amenity answer per place, and upkeep labor. Ten tropes in `morality-commons` read three new beats.
+Bugs #364 and #317 ride along.
 
-⛔ **The build does not start until the owner has answered the product gaps** in the planner's report (they are not
-repeated here as decisions). Where a wave depends on one, it is marked **[GAP n]** and the code shape is ready to take
-the answer as a word or a number.
+⛔ Items marked **[GAP n]** wait on the owner (the planner's report lists them; the plan decides none of them). The
+code shape is ready to take each answer as a word, a number or a row.
 
 ## Grounding
 
-Verified this cycle by opening the files. `S/` = `packages/server/src/mud/`, `C/` = `packages/content/`.
+Verified this cycle by opening the files, or by a read-only survey whose load-bearing claims were then re-opened.
+`S/` = `packages/server/src/mud/`, `C/` = `packages/content/`.
 
-### Requirements premises the code contradicts (facts; the gaps they open are in the report)
+### What the requirements lean on that does not exist
 
-- **No Steward 6 exists.** No agent row, no brain, no rounds: `grep -rli steward C/panterasbox-lounge S/world` is empty.
-  The lounge's cast is `dave` (proprietor), `mara · remy · sloane · augie` (barkeeps), `pilot` (a `KeptAnimal`). No
-  kernel brain tidies (`S/lib/behavior/`: 30 brains, none sweeps).
-- **The lounge has no cellar and no mana converter.** Places are `bar`, `lounge`, `office`
-  (`C/panterasbox-lounge/content/world/lounge/place/`). The cistern (`thing/cistern.yaml`,
-  `/platform/thing/SingletonWaterStore`) stands in the office. Mana arrives by `thing/mana-main.yaml`
-  (`extends /system/arcana/thing/mana-main`, seated in the warren) which feeds the TPA terminal by `mainsRef`. The
-  lights are a `SconceLamp` and `NeonSign`s, not mana. `ManaConverter` (`C/arcana/src/thing/ManaConverter.ts:41`) is
-  mana → electricity and has one row, in the testbed.
-- **No need wakes a sleeper today.** `WakeCause` (`S/lib/vitals/Vitals.ts:334`) is `self | shaken | name | harm |
-  return | disturbed | nap`; hunger, thirst and cold never call `wake`. The urge is the first need that does.
-- **No pause mechanic ships.** absent-body-slate § *Three ways* is designed; code has linkdead (`Avatar.onLinkdead`,
-  `S/lib/character/Avatar.ts:2044`, body stays where it stands, clocks frozen, two-hour drop grace), the holodeck's
-  `parked`, and `worldHeldStill`. Nothing else freezes a body.
-- **The client has no body status mark.** The `BODY` shelf row renders `bodyState.words.join(" · ")`
-  (`packages/client/src/components/frame/Shelf.tsx:357-365`); watch mode (`layouts/ModeStage.tsx:753`) shows no body
-  state of any kind.
-- **The TPA booth does not lock** (`C/tpa/src/thing/TpaBooth.ts:35-38`: "a seal, not a lock"; `Sealable` only), tells
-  the entrant nothing (self lines: none), and words *occupied* as a TS literal (`:65`, "Someone is in the booth.").
-- **A disposal `Conduit` takes no load.** `dischargeLoad()` (`C/water/src/thing/Conduit.ts:390`) returns the row's
-  constant `dischargeLoadPerSecond`; the only caller is `WatercourseCatalogue.worldScan` (~`:1314`). Contamination is
-  recomputed on read (`contaminationAt`, `:1168`), never stored.
-- **Nothing cites a drain.** The supply side is a title claim's `waterSource:` in a `pack.yaml`
-  (`ParcelRecord.waterSource`, `S/lib/parcel/ParcelRecord.ts:336`; `ParcelApi.waterOf`, `S/api/parcel.ts:182`,
-  longest prefix then parent). `water-supply.md:243` defers the drain to this build.
+- **An hourly seat writes nothing on the contract ledger.** `keep` / `break` come only from gigs
+  (`ContractLogic.ts:1160` claimed, `:1252` fulfilled, `:666` breached; `ContractEvent.occurrences()`,
+  `S/lib/employment/ContractEvent.ts:108-127`). `clock on` / `clock off` (`EmploymentLogic.ts:3352-3359`) write no
+  contract, transcript or narrative row. A seat carries no duty a shift is judged by.
+- **No NPC stands down for a player.** Openings are `headcount − holders`, derived (employment.md:739); the only
+  fallback is `coveredBy: 'proprietor'`. A player holding a seat "is neither driven nor dressed by it".
+- **No operator pays a seat.** Wages settle on the Business's own house account (`getAccountPath()`); the lounge's one
+  Business is "Dave's Bar" (`C/panterasbox-lounge/content/world/lounge/idea/business.yaml`, appointing authority
+  Dave). Nothing names the Office of the PM.
+- **The trope matcher has no venue.** A trope step's `where:` matches the occurrence's `params` only
+  (`TropeCatalogue.ts:70-81`); `occ.where` reaches the chronicle and nothing else. No place carries a norm; house
+  rules are prose `law` documents no code reads (`C/panterasbox-lounge/content/law/house-rules.yaml`).
+- **`slight` is an asserted beat a dialogue choice names** (`C/morality-commons/content/beats/slight.yaml`; enters by
+  `NarrativeApi.occurred` from `BeliefStore.ts:1044`). A player has no verb that asserts it. `aid` comes only from a
+  transcript row.
+- **Nothing traces an illness.** A pathogen load is `Record<organism, number>` with no source
+  (`S/lib/material/Contaminable.ts:203`); the payload's `maker` (`S/lib/craft/Crafted.ts:48`) is who made the batch,
+  and `noteMealAccountability` (`Metabolic.ts:1888`) writes a `harm` row against the maker at exposure.
+- **Only the harm ledger keeps witnesses** (`AccountabilityLogic.witnessesOf`, `:28-51`); every other source passes
+  `[]`. Its `kind` is a closed union of seven, each needing a person victim.
+- **The matcher's Extra guard covers trait writes only** (`NarrativeLogic.ts:246-250`); regard and the telling still
+  land on an Extra.
+- **Bare `wash` spends no soap.** The cleanser arg has no default (`cmd/crafting/wash.yaml`); soap is used when named.
+  The shipped lines are "You step to … to wash your hands…" and "You scrub your hands clean under the water."
+  (`WashController.ts:127,145`).
+- **No paper roll, holder, dish or dispenser exists** in any pack; soap is trade-chandlery's `soap-bar`. The bar's 45
+  `parLines` have no soap or paper line. No brain sweeps or walks a round (`patrols` exists, 53 lines, unused by any
+  row; `restocks` works in its own room through `forceCommand`).
+- **`WaterStore` has no add method**; water returns to it by a pour into its bulk slot
+  (`S/platform/thing/WaterStore.ts`, header). **`WaterFixture` is not `Soilable`**, so `wash basin` has no target.
+- **`PipeRun` does not wear by use** (frost only); a repair's discipline is derived from the recipe that made the part
+  (`crafting.md:1436-1444`), never a field.
+- **No lost-and-found exists.** `Locker` (`S/platform/thing/Locker.ts:25`, `HeldGoodsMixin`) holds goods for an owner
+  with `checkIn(good, holder, { ticket: false })`; `rack reclaim` returns them on the chattel owner-stamp. A garment
+  is chattel (`Good` composes `ChattelMixin`).
+- **Pilot** is a lambret (keyword `cat`), cast by no room (`agent/pilot.yaml`); `KeptAnimal` has no housetraining.
+- **Stew** is designed in daves-bar-slate `:693-768` (a Cast, `Constructa sapiens`, traits, no socializing); no row
+  exists. `ConstructedPerson` (`S/platform/idea/species/ConstructedPerson.ts`) composes no `Fauna`.
+- **A dropped body stays where it stands** (`Avatar.onLinkdead`, `S/lib/character/Avatar.ts:2044-2113`: `leaveShifts`,
+  then `parked` returns early, then the drop grace). The one show-out precedent is `TpaBooth.showOut`
+  (`C/tpa/src/thing/TpaBooth.ts:203-228`: `traverseWithDefault(occupant, out)`, else a teleport).
 
 ### The body
 
-- **`MetabolicMixin`** (`S/lib/metabolism/Metabolic.ts:583`, 2,176 lines) on every `Creature`
-  (`S/lib/creature/Creature.ts:170-260`: `…SleepRegulationMixin(ExertingMixin(ThermalRegulationMixin(AttendedMixin(
-  ThermalMixin(RespirationMixin(EatingMixin(MetabolicMixin(SoilableMixin(VitalsMixin(ReservedMixin(…`; `HygieneMixin`
-  outermost). Persistent fields `digestionPools · solidVolume · liquidVolume · toxinBurdens · metabolicClockStamp
-  (clock:'s') · lastMealLabel · toxinMakers`. `reconcileMetabolism()` (`:727`) no-ops out of story, held still, with no
-  clock; re-stamps while linkdead or not living; batches under `STEP_SEC` (60); then `integrateSlice` per game minute
-  (`:850`: `absorbDigestion → basalDrain → coupledRecovery → clearBurdens → …`), `reconcileCascade(elapsed)`,
-  `sweatTheNight()`, and the hook `onMetabolismReconciled()` (`:838`, overridden by `ExertingMixin`).
-  `integrateSlice`, `basalDrain`, `absorbDigestion`, `routeIntake`, `thermalMultiplier` are `protected` and have **no
-  production override** anywhere (three test-only `basalDrain` overrides in `S/lib/metabolism/__tests__/`).
-- **Intake.** `ingest` → `routeIntake(material, litres, payload, hostKg)` (`:1715`): each nutrient TAG present adds
-  `yieldPerLitre × litres` to its pool (`NUTRIENT_ROUTING`, `:385`: water 120/L → `hydration`, carb · sugar · fat →
-  `satiation`, protein, vitamin-c). ⚠ `caffeine` is a tag on coffee and tea
-  (`C/trade-cooking/content/trade/cooking/idea/material/{coffee,tea}.yaml`) with **no route**: `routeTag` returns null
-  and it is dropped at intake. A null-reserve route ("drains but delivers nowhere") is a supported shape (`:1134`).
-  Alcohol is a toxin pool (`digestionPools['alcohol']`, grams) drained by `absorbToxin` (`:1166`).
-- **Mass facts for fiber.** A food material carries `nutrientAmounts` (tag → mg per serving) and `servingKg`
-  (`S/lib/material/Edibility.ts:108,125`; `MaterialApi.servingKgOf`); `BlendLabel.amountsOf(payload, blend, hostKg)`
-  (`S/lib/metabolism/BlendLabel.ts:115`) returns tag → mg for a mass of a blend. Bread: `{carb: 500000, protein:
-  85000}`; milk: `{fat: 34000, protein: 33000, sugar: 48000, water: 870000}`. 101 rows author `nutrientAmounts`.
-- **Hydration** drains at `BASAL_HYDRATION_PER_MIN` 0.15 × mass/70 × `thermalMultiplier()` (`basalDrain`, `:1263`);
-  120 points is a liter; a full bar empties in ~11 game hours; `DEHYDRATION_LETHAL_SEC` is 61 h at the floor, then a
-  one-hour dying window. `ThermalRegulation` debits hydration for sweat and satiation for shivering
-  (`regApplyState`, `S/lib/thermal/ThermalRegulation.ts:956`). 14 condition rows drain hydration by
-  `signature: { kind: reserve, reserve: hydration, pctPerHour }`, applied in `Vitals` (`S/lib/vitals/Vitals.ts:4038`);
-  they include non-gut rows (`hyperthermia`, `wound-sepsis`, `transfusion-reaction`, `salt-poisoning`, `methanol`).
-- **`vomit`** is the model for an innate body verb: view `C/platform/content/platform/cmd/bulk/vomit.yaml`
-  (`category: bulk`, validators `requiresAnimate · requiresConscious · requiresEmbodied`), controller
+- **`MetabolicMixin`** (`S/lib/metabolism/Metabolic.ts:583`) on every `Creature` (`S/lib/creature/Creature.ts:170-260`;
+  `HygieneMixin` outermost, `SleepRegulationMixin(ExertingMixin(ThermalRegulationMixin(… EatingMixin(MetabolicMixin(
+  SoilableMixin(VitalsMixin(…`). `reconcileMetabolism()` (`:727`) no-ops out of story, held still and with no clock;
+  re-stamps while linkdead or not living; batches under 60 game seconds; then `integrateSlice` per game minute
+  (`:850`), `reconcileCascade(elapsed)`, `sweatTheNight()` and the hook `onMetabolismReconciled()` (`:838`).
+  `integrateSlice`, `absorbDigestion`, `basalDrain`, `routeIntake`, `thermalMultiplier` are `protected` with no
+  production override anywhere.
+- **Intake.** `routeIntake` (`:1715`) adds `yieldPerLitre × litres` per nutrient TAG (`NUTRIENT_ROUTING`, `:385`: water
+  120/L → `hydration`). `caffeine` is a tag on coffee and tea with no route, so it is dropped; a null-reserve route is
+  a supported shape (`:1134`). Alcohol is a toxin pool in grams. A food row carries `nutrientAmounts` (mg per
+  serving) and `servingKg` (`S/lib/material/Edibility.ts:108,125`); `BlendLabel.amountsOf(payload, blend, hostKg)`
+  returns mg for a mass. 101 rows author amounts. No prune row exists.
+- **Hydration** drains 0.15 %/min × mass/70 × `thermalMultiplier()` (`basalDrain`, `:1263`); 120 points is a liter.
+  Condition rows drain it by `signature: { kind: reserve, reserve: hydration, pctPerHour }`, applied at
+  `S/lib/vitals/Vitals.ts:4038`.
+- **`vomit`**: view `C/platform/content/platform/cmd/bulk/vomit.yaml` (`category: bulk`), controller
   `S/platform/idea/cmd/bulk/VomitController.ts`, afforded by `MetabolicMixin.commandContributions.self`.
-  ⚠ **`relieve` is already a method name**: `Vitals.relieve(record)` lifts a condition (called at `Metabolic.ts:1490`,
-  `Vitals.ts:864`). The new body act must not reuse it.
-- **The felt ladder.** `FeltLadder` (`S/lib/creature/FeltLadder.ts:28`); `ExertingMixin.bodyState()` /
-  `noteBodyState()` (`S/lib/exertion/Exerting.ts:449,470`) with one ladder per need (`_breathLadder`,
-  `_sleepinessLadder`), cues on topic `self.body`, and an MQL poke on change. `Creature.subscribableFields.bodyState`
-  (`Creature.ts:433-449`) adds `words: bodyWords()` (`:460`), which is all the client renders.
-- **The mind.** `MIND_FEEDS` (`S/lib/mind/MindFeed.ts:16`, seven words); `MindMixin.setMind` validates a row's words
-  (`S/lib/species/Mind.ts:67`); `Animal`'s class initializer lists six (`S/platform/idea/species/Animal.ts:20`);
-  `kind/hominid.yaml:27` lists seven; `EquanimityMixin.mindThrottle()` (`S/lib/mind/Equanimity.ts:435`) multiplies one
-  dial per feed (hungry ¾ · sore 0.9 · filthy 0.9 …). Composers: `Avatar`, `Cast`, `KeptAnimal`, `Beast`. ⚠ The mind
-  already owns dial keys named `mind.relief*` (a drink's relief, `mindReliefPerGram`, `_mindReliefTold`).
-- **Species capabilities are composition.** `Fauna` composes `SleepMixin` (`S/lib/species/Sleep.ts`: "Composing it IS
-  'it sleeps': the authored `sleeps` flag is retired"). Classes: `Animal` (`Mind + Sentience` over `Fauna`), `Person`,
-  `Domesticate`, `AquaticAnimal` extend `Animal`; `Insect` extends `Fauna`; `Spirit`, `ConstructedPerson`, `Plant`,
-  `Fungus` do not extend `Fauna`.
-- **Sleep and absence.** `Character.sleepThroughAbsence(gap)` (`S/lib/character/Character.ts:407-450`): night =
-  `min(gap, 28800)`, `shiftHeldClocks(gap − night)`, one night of slices asleep (`_inNight`), `drainFallow`,
-  `settleTheFloor`, `wake('return')`. A quantity that rides `integrateSlice` gets the linkdead freeze, the
-  out-of-story and held-still no-ops and the night for free; `settleTheFloor`, `drainFallow`, `NPC.refreshBody`
-  (`S/lib/npc/NPC.ts:216`) and `sleepOffStage` touch named reserves only.
-- **NPC needs.** One brain, `S/lib/behavior/fends.ts` (`kind: 'body'`), declared once on
-  `C/generic-objects/content/stuff/agent/person.yaml:34`. `NPC.ts:86` `type Discomfort = 'cold' | 'thirst' | 'hunger'
-  | 'sleep'`; `seeTo(kind)` (`:522`) → `answerFor(kind)` (`:824`) → `goToAnswer`, which **teleports** (`{errand:
-  true}`) and records `_fendingFrom`; `returnFromFending()` (`:642`). `docs/subsystems/behavior.md:705`: "A clock jump
-  runs no brain." An animal settles its own sleep (`SleepRegulation.sleepsOfItself()` true; `Character` overrides
-  false, `Character.ts:340`).
+  ⚠ `Vitals.relieve(record)` is already a method (it lifts a condition).
+- **The felt ladder.** `FeltLadder` (`S/lib/creature/FeltLadder.ts`); `ExertingMixin.bodyState()` / `noteBodyState()`
+  (`S/lib/exertion/Exerting.ts:449,470`); `Creature.bodyWords()` (`Creature.ts:460`) is all the client renders
+  (`packages/client/src/components/frame/Shelf.tsx:357-365`, `words.join(" · ")`).
+- **The mind.** `MIND_FEEDS` (`S/lib/mind/MindFeed.ts:16`); `MindMixin.setMind` validates a row's words
+  (`S/lib/species/Mind.ts:67`); `Animal`'s initializer lists six (`S/platform/idea/species/Animal.ts:20`);
+  `kind/hominid.yaml:27` seven; `EquanimityMixin.mindThrottle()` (`S/lib/mind/Equanimity.ts:435`). ⚠ The mind owns
+  dials named `mind.relief*` (a drink's relief).
+- **Species capabilities are composition** (`S/lib/species/Sleep.ts`: "Composing it IS 'it sleeps'"). `Animal`
+  (→ `Person`, `Domesticate`, `AquaticAnimal`) extends `Fauna`; `Insect` extends `Fauna`; `Spirit`,
+  `ConstructedPerson`, `Plant`, `Fungus` do not.
+- **Sleep and absence.** `WakeCause` (`Vitals.ts:334`) has seven members, no need. `Character.sleepThroughAbsence`
+  (`S/lib/character/Character.ts:407-450`) bills one night of slices and shifts the rest; a quantity riding
+  `integrateSlice` gets every freeze for free. `settleTheFloor`, `drainFallow`, `NPC.refreshBody`
+  (`S/lib/npc/NPC.ts:216`) touch named reserves only.
+- **NPC needs.** `S/lib/behavior/fends.ts` (one brain, on `C/generic-objects/content/stuff/agent/person.yaml:34`);
+  `NPC.ts:86` `Discomfort = 'cold' | 'thirst' | 'hunger' | 'sleep'`; `seeTo` → `answerFor` → `goToAnswer`
+  (teleport, `{ errand: true }`) and `returnFromFending()`. A clock jump runs no brain (behavior.md:705).
 
-### Dirt, hands, pathogens
+### Dirt, hands, washing
 
-- `SoilableMixin.soil(kind, amount, by?, site?)` is the one writer (`S/lib/cleanliness/Soilable.ts:392`); on a
-  `Contaminable` host it seeds the dirt document's `contaminates`. A per-deposit record exists for one kind only:
-  `stains` (blood's sample, `keepSample`). Dirt kinds are documents (`C/platform/content/dirt/*.yaml`, ten rows;
-  `DirtKinds` constants, `S/lib/cleanliness/DirtKind.ts:68`); `manure.yaml` carries `contaminates: { e-coli: 0.3 }`
-  and an odor.
-- `Hygiene.soilFrom([{kind, amount, where}])` (`S/lib/cleanliness/Hygiene.ts:233`): `where: 'floor'` reaches
-  `room.getFloor()` and is a **silent no-op** when the container is not `Adornable` or has no floor;
-  `soilBodyPart(part, kind, amount, by, 'inner')` (`:307`) soils the innermost covering, or the skin with nothing
-  worn. The biped plan has no pelvis part; `trunkSite()` is `body.torso`; the `waist` and `legs` slots exist.
-  `Floor.takesSoil()` is false on a water surface or ice.
-- **Hands pass on nothing specific today.** `handCleanliness()` (`Hygiene.ts:164`) is read at three places:
-  `CraftingLogic.kitInoculum` (`S/platform/idea/api/CraftingLogic.ts:1116-1138`; a dirty hand adds generic
-  `KITCHEN_FLORA`), treatment (`Vitals.ts:860`; a dirty hand re-inoculates an existing infection) and the tap
-  (`Producing.ts:1370`). `serve` is `mix` handed over (`C/trade-hospitality/src/idea/cmd/crafting/ServeController.ts`
-  extends `MixController`), so a served drink goes through `kitInoculum`. The body is not `Contaminable`.
-  `Metabolic.exposeToPathogens(payload)` (`:1841`, protected) is the one door from a load to an infection.
-- The byre fouls by head × days off a herd BOOK (`S/lib/ground/Floor.ts:909-946`), not off bodies.
+- `SoilableMixin.soil(kind, amount, by?, site?)` (`S/lib/cleanliness/Soilable.ts:392`) keeps `by` for blood only
+  (`stains`). On a `Contaminable` host it seeds the dirt row's `contaminates`. Hosts: `Lamp`, `Furniture`, `Rug`,
+  `Window`, `Bandage`, `CraftVessel`, `Vat`, `Cloth`, `Floor`, `Garment`, `Creature`, `KitchenTool`, and four pack
+  classes. Dirt rows: `C/platform/content/dirt/*.yaml` (ten), `DirtKinds` (`S/lib/cleanliness/DirtKind.ts:68`).
+- `Hygiene.soilBodyPart(part, kind, amount, by, 'inner')` (`S/lib/cleanliness/Hygiene.ts:307`); `soilFrom(…
+  where: 'floor')` (`:233`) silently no-ops with no floor; `handCleanliness()` (`:164`); `washHands(spec?)`.
+  `handCleanliness()` is read by `CraftingLogic.kitInoculum` (`S/platform/idea/api/CraftingLogic.ts:1116-1138`,
+  generic `KITCHEN_FLORA`), treatment (`Vitals.ts:860`) and the tap (`Producing.ts:1370`). `serve` is `mix` handed
+  over, so a served drink passes `kitInoculum`.
+- `wash`: target `requires: SoilableMixin`; water defaults to `~reachable:[mixin.WaterDrawableMixin]`; `--hard`.
+  The washer's only record is `creditDeed({ discipline: 'domestic-services' })` (`WashController.ts:139`).
+  `CleanserUse.spend` takes mass off the soap. `Condition.cleanHolds(subject)`
+  (`S/lib/employment/Condition.ts:259`) already answers "is this place clean" for a gig's `clean` clause.
 
-### Fixtures, water, mana
+### Fixtures, water, mana, wear
 
-- The toilet row is `class: /platform/thing/Thing` (`C/generic-objects/content/stuff/thing/fixture/toilet.yaml`);
-  `S/platform/__tests__/room-archetypes.test.ts:258-273` asserts it does nothing, `:74-101` lists it under "adds ZERO
-  new classes". `archetypes/bathroom.yaml`: `relief` needs `presence: toilet` (a keyword match,
-  `S/lib/archetype/Archetype.ts:587`).
-- Taps: `WaterFixture` (`S/platform/thing/WaterFixture.ts:156`) resolves its premises by walking to the top room and
-  using its persistence key, else its template path (`resolvePremisesPath`, `:254`), then `ParcelApi.waterOf`, then
-  `StuffApi.singleton` on the supply and `supply.drawL` (kernel shape `WaterSupply`, `S/lib/supply/SupplyState.ts:168`,
-  with `serves(path)`). It affords `wash` to peers (`wash`'s water arg defaults to
-  `~reachable:[mixin.WaterDrawableMixin]`). `PlumbedMixin` (`S/lib/supply/Plumbed.ts:68`) is on `Room` /
-  `PersistentRoom` and knows nothing of drains.
-- Bulk: a slot holds one material; there is no "liquids only" field (closure by material tag,
-  `BulkableLogic.ts:184`); `BulkableApi.transfer` / `drip` (`S/api/bulk.ts`), `setBulkMaterial` + `setBulkAmount`
-  (the midden's own writes, `S/platform/thing/Midden.ts:53`). `Midden extends Receptacle` holds compost, so a pour of
-  anything else answers `material-mismatch` today. `BulkPayload.pathogens` exists. No chamber pot or cup row exists in
-  generic-objects (the pail is `stuff/thing/vessel/pail.yaml`, a `CraftVessel`).
-- `ManaPoweredMixin` (`C/arcana/src/lib/ManaPowered.ts:159`): `mainsRef`, `canDraw(tau)` / `draw(tau)` all-or-nothing,
-  `supplyState()`. Arcane science prices heat delivery at η 0.85 with `k = 1 kJ/τ` (`docs/arcane-science.md:470-480`).
+- The toilet row is `class: /platform/thing/Thing`; `S/platform/__tests__/room-archetypes.test.ts:258-273` asserts it
+  does nothing. The basin is a `WaterFixture` row (`fixture/water-fixture/basin.yaml`).
+- Taps: `WaterFixture` (`S/platform/thing/WaterFixture.ts:156`) resolves premises → `ParcelApi.waterOf` →
+  `StuffApi.singleton` → `supply.drawL` (`WaterSupply`, `S/lib/supply/SupplyState.ts:168`, with `serves(path)`).
+  The supply citation is a title claim's `waterSource:` (`ParcelRecord.waterSource`,
+  `S/lib/parcel/ParcelRecord.ts:336`; `PackLogic.ts:540,3575`). Nothing cites a drain.
+- A disposal `Conduit` (`C/water/src/thing/Conduit.ts:135`) has no load intake: `dischargeLoad()` (`:390`) returns
+  its row's constant; `WatercourseCatalogue.worldScan` (~`:1314`) is the one caller, with an offline row adapter at
+  `:2378`. Contamination is recomputed on read.
+- Bulk: one material per slot; closure by material tag; `BulkableApi.transfer` / `drip`. `Midden` holds compost and
+  refuses other pours. The pail is `stuff/thing/vessel/pail.yaml` (10 L `CraftVessel`); no chamber pot or cup row in
+  generic-objects.
+- `ManaPoweredMixin` (`C/arcana/src/lib/ManaPowered.ts:159`): `mainsRef`, `canDraw` / `draw(tau)`, `supplyState()`.
+  The lounge's main is `/world/lounge/thing/mana-main`; its cistern `/world/lounge/thing/cistern` stands in the
+  office. Heat is delivered at η 0.85, `k = 1 kJ/τ` (`docs/arcane-science.md:470-480`).
+- `DurableMixin` (`S/lib/material/Durable.ts`): `wear(amount?)`, `isBroken()` (≤ 0.1), `WEAR_PER_USE` 0.01.
+  `repair` (`cmd/crafting/repair.yaml`, `RepairController`, `CraftingApi.repair`) needs `DurableMixin` and a kit in
+  reach. trade-plumbing ships `Discipline/plumbing.yaml`, `recipes/lead-pipe.yaml` (`discipline: plumbing`), the
+  firepot.
 
-### Doors, zones, enclosures
+### Doors, zones, enclosures, the lounge
 
-- `DeferredDestinationExit` (`S/lib/boundary/DeferredDestinationExit.ts:56`): `protected abstract
-  computeDestination()`; `Mobile.traverse` runs `canTraverse` before `resolveDestination()`
-  (`S/lib/spatial/Mobile.ts:691`). Ten subclasses; all are installed by code (`Exitable.installExit`) because
-  row-authored `exits:` resolve `destination` eagerly (`Exitable.applyExits`, ~`:792`).
-- Copies: `ZoneMintingMixin` (`S/lib/place/ZoneMinting.ts:57-71`: `wakeCopyZone`, `destroyCopy`, `recordCopy`,
-  `zoneNaming: key | under-row`, `joins: parcel | berth | frame`); `CirculationWarren.admit(key)`
-  (`S/lib/place/CirculationWarren.ts:337`) → `standUpHolding` → `wireHubExit`; `sleepHolding` (`:687`). A copy zone
-  keeps nothing; rooms are cloned from plan rows with `zoneFrom`.
-- An exit's kind is its template path (`exit.getTemplatePath()`); there is no door exit kind, a door is a boundary row
-  named by `door:`. `go <word>` scores `Exit.getKeywords()`; `out` is the exit whose direction is `out`. A non-cardinal
-  direction is refused unless the two ends are in different zones (`S/lib/place/Location.ts:133-171`).
+- `DeferredDestinationExit` (`S/lib/boundary/DeferredDestinationExit.ts:56`, `computeDestination()`); row-authored
+  `exits:` resolve `destination` eagerly (`Exitable.applyExits`, ~`:792`), so every shipped subclass is installed by
+  code. `ZoneMintingMixin` (`S/lib/place/ZoneMinting.ts:57-71`), `CirculationWarren.admit` / `standUpHolding` /
+  `wireHubExit` / `sleepHolding` (`S/lib/place/CirculationWarren.ts:337,687`).
+- An exit's kind is its template path; `go <word>` scores keywords; `out` is the exit whose direction is `out`; a
+  non-cardinal direction is refused inside one zone (`S/lib/place/Location.ts:133-171`).
 - The booth chassis is `SingletonMixin(FixtureMixin(SealableMixin(ExitableVessel)))` in the tpa pack
-  (`TpaBooth.ts:83`); one occupant is its own `canEnter` (`:152`). The kernel has no row-bearing `ExitableVessel`.
-- `Zone.lookupField` / `lookupAncestorField` (`S/lib/zone/Zone.ts:151,183`); every looked-up name is declared in a zone
-  class's `fieldMeta` (gate `S/lib/zone/__tests__/SpatialZone.authoredFields.test.ts`). There is no `isIndoors`;
-  `roofDefaults()` roofs `Room` / `Hall` (`S/lib/biome/Atmospheric.ts:684`), and `exposure().isOutside()` is the
-  runtime read.
-- The lounge's host room is wired by code: `LoungeWarren.wireHostFixtures` (`S/world/lounge/idea/LoungeWarren.ts:254`)
-  adds the one north way to Dave's Bar; satellites bud horizontally and "never vertically" (`:64`).
-- A place is kept by its class (`/platform/place/PersistentRoom` …); `holder_snapshots` is `reset: wipe`.
+  (`TpaBooth.ts:83`), occupancy in its own `canEnter` (`:152`), *occupied* a literal (`:65`), no self lines.
+- `Zone.lookupField` / `lookupAncestorField` (`S/lib/zone/Zone.ts:151,183`); names declared in `fieldMeta` (gate
+  `SpatialZone.authoredFields.test.ts`). No `isIndoors`; `roofDefaults()` roofs `Room` / `Hall`.
+- `LoungeWarren.wireHostFixtures` (`S/world/lounge/idea/LoungeWarren.ts:254`) wires the host's one way north by code.
+- A place is kept by its class (`PersistentRoom` …); `holder_snapshots`, `contract_events`,
+  `accountability_events`, `chronicles` are all `reset: wipe`.
 
-### Gates
+### Narrative
 
-`scripts/pack-roots.ts` gives `templateRows()`, `effectiveRow()` (the `extends:` algebra) and `ratchet(gate, label,
-count, ceiling, …)` (`:486`; fails above the ceiling and when the count falls below it).
-`scripts/check-location-graph.ts` has `LOCATION_ROOTS` (`:82`) and `zoneOf(path)` (`:165`, nearest ancestor zone row).
-No gate resolves a zone-inherited field statically today (`check-ground.ts:452` says so).
+- `S/lib/narrative/Beat.ts`: `BEAT_VOCABULARY_VERSION = 2` (`:27`), `DETECTED_BEATS` (`:38-116`, fifteen),
+  `BeatOccurrence` (`:134`: `beat, roles, params, witnesses, actId, causeId, at, where, durable`), `BeatSource`
+  (`:160`). Pinned by `S/lib/narrative/__tests__/Beat.test.ts:12-31`. The last bump (`resolve`, commit `6d7822f1a3`)
+  touched `Beat.ts`, its test, the source row class, `NarrativeLogic.ts`, `roster.test.ts`, `check-tropes.ts`, a
+  trope row and docs.
+- A durable beat enters only as its saved row: `Document.save` → `afterSave()` → `NarrativeApi.recorded(row)`, which
+  re-reads the stored copy (`NarrativeLogic.ts:343-360`). Six sources. Look-back is a switch per beat
+  (`lookBackRows`, `:106-143`) and a set (`TropeCatalogue.ts:23`).
+- A trope row: `cast`, `plot`, `writes` (trait · regard to a role or `witnesses` · renown), `telling`, `repeat`
+  (`S/lib/narrative/Trope.ts`). `morality-commons` ships 21 tropes and three asserted beats; root `/morality`.
+  The 19 trait axes include `diligence`, `compassion`, `generosity`, `patience`, `fairness`
+  (`S/lib/trait/Disposition.ts:68-93`).
+- Gates: `lint:tropes` (`scripts/check-tropes.ts`: rows parse, asserts name shipped beats, nothing depends on the
+  roster, every Standing Act Schedule C pin is its trope's digest), `lint:characterization` (trait and renown writes
+  outside the matcher at 0, regard at 2, non-durable seats at 3).
+
+### Staff
+
+- `PositionData` (`S/lib/employment/Position.ts:103-333`): `wageRate`, `headcount`, `fulfills`, `duties:
+  DutySpec[]` (a `BehaviorSpec` with `while: 'shift' | 'held'`), `coveredBy`, `hiring: 'reviewed' | 'on-the-spot' |
+  'members'`. Duties are lent to an NPC holder (`NPC.reconcileSeats` → `Behaved.lendBehaviors`). `ParLine`
+  (`S/lib/employment/ParLine.ts`): `{ category, level, unit, supplier?, exemplar? }`, on-hand derived by
+  `stockSheetFor`.
+- The bathhouse attendant (`C/test-fixtures/content/world/terminus/city/market/bathhouse/idea/business.yaml`):
+  `{ key: attendant, hiring: on-the-spot, wageRate: 3, headcount: 1, fulfills: [personal-services] }`, a roster
+  slot, and no work brain.
+- `BrainMoves.goTo(place)` (`S/lib/behavior/BrainMoves.ts:79`) walks a planned route.
+
+### Gates and tools
+
+`scripts/pack-roots.ts`: `templateRows()`, `effectiveRow()`, `ratchet()` (`:486`).
+`scripts/check-location-graph.ts`: `LOCATION_ROOTS` (`:82`), `zoneOf(path)` (`:165`). Staging:
+`TestHarnessApi.stage(path, method, args)`, `testharness` subcommands (`pool`, `afflict`, `species`, `soil`, `mind`,
+`air-pin`, `setting`), wire helpers `advanceWorldClock`, `nourish`, `restartWorld` (`packages/wire/src/harness/world.ts`).
 
 ## ⭐⭐ New substrate
 
+The slate's ledger covers the body and its sinks. The commons, the norms, the beats, the seat, supplies and wear have
+no ledger row; their reuse is argued here against requirements § *What already exists*.
+
 | # | piece | where | ledger row, or genuinely new |
 |---|---|---|---|
-| N1 | `EliminationMixin` | `S/lib/metabolism/Elimination.ts`, composed on `Creature` | ledger *waste from intake* (**extend**). A mixin by P21: three persisted fields, its own bands and a limit. It adds no clock: it overrides `MetabolicMixin`'s protected slice and rides `metabolicClockStamp` |
-| N2 | `WasteMixin` (species capability) | `S/lib/species/Waste.ts`, composed by `Animal` | ledger *a species' habit* (**generalize**): the `SleepMixin` shape, composition is the declaration |
-| N3 | `WasteSink` (kernel protocol) + `WasteLoad` (value) | `S/lib/supply/WasteSink.ts` | ledger *the flush and the drain* (**extend**): the reverse of `WaterSupply` in the same folder. Three implementers (`Conduit`, `Reclaimer`, `Midden`), one asker (`Toilet`) |
-| N4 | `Toilet` | `S/platform/thing/Toilet.ts` | genuinely new class; searched `platform/thing` (no bowl-and-flush fixture; `WaterFixture` is an outlet and affords `wash`) |
-| N5 | `SuppliedMixin` | `S/lib/supply/Supplied.ts` | a pure move OUT of `WaterFixture` (premises → citation → supply → draw), so `Toilet` composes it without becoming a tap. Not new behavior |
-| N6 | `Booth` | `S/platform/thing/Booth.ts` (+ `LockableMixin`) | ledger *the stall* (**generalize**): the tpa chassis moved to the kernel; `TpaBooth` extends it and the chassis is deleted from the pack |
-| N7 | `DropInDoor`, `DropInWarren`, `DropInRoom` | `C/generic-objects/src/{idea,place}/` | ledger rows are requirements § Placement (dorm's pattern): `DeferredDestinationExit` + `CirculationWarren` + `ZoneMintingMixin`, all shipped. Generic by name: the restroom is rows |
-| N8 | `Reclaimer` | `C/arcana/src/thing/Reclaimer.ts` | ledger *the reclaimer* (reuse `ManaPowered`); implements N3 |
-| N9 | `lint:restrooms` | `packages/server/scripts/check-restrooms.ts` | genuinely new gate; census-then-ratchet on `ratchet()` |
-| N10 | reason rows `reasons/relief/*`, dirt rows `urine` · `feces`, bulk rows `urine` · `waste`, exit kind `restroom-door`, zone + room rows for the drop-in, fixture rows | content | rows only |
+| N1 | `EliminationMixin` | `S/lib/metabolism/Elimination.ts`, on `Creature` | ledger *waste from intake* (**extend**); a mixin by P21; no second clock |
+| N2 | `WasteMixin` (species capability) | `S/lib/species/Waste.ts`, composed by `Animal` | ledger *a species' habit* (**generalize** `SleepMixin`'s shape) |
+| N3 | `WasteSink` protocol + `WasteLoad` value | `S/lib/supply/WasteSink.ts` | ledger *the flush and the drain* (**extend**): `WaterSupply` reversed; implementers `Conduit`, `Reclaimer`, `Midden` |
+| N4 | `Toilet` | `S/platform/thing/Toilet.ts` | genuinely new class (searched `platform/thing`: no bowl on a drain) |
+| N5 | `SuppliedMixin` | `S/lib/supply/Supplied.ts` | a pure move out of `WaterFixture` |
+| N6 | `Basin` | `S/platform/thing/Basin.ts` = `SoilableMixin(WaterFixture)` | genuinely new, thin: the sheet's `wash basin` needs a soilable basin |
+| N7 | `Booth` + `Vacating` protocol | `S/platform/thing/Booth.ts`, `S/lib/boundary/Vacating.ts` | ledger *the stall* (**generalize**): the tpa chassis and its show-out, moved to the kernel |
+| N8 | `Stall` | `C/generic-objects/src/thing/Stall.ts` = `LockableMixin(Booth)` | pattern 3; the TPA booth stays on `Booth`, unlocked (surface decision 16) |
+| N9 | `DropInDoor`, `DropInWarren`, `DropInRoom` | `C/generic-objects/src/{idea,place}/` | pattern 4 on shipped `DeferredDestinationExit`, `CirculationWarren`, `ZoneMintingMixin` |
+| N10 | `Amenity` vocabulary + `AmenityAnswer` value | `S/lib/place/Amenity.ts` | pattern 5, genuinely new (searched `lib/place`, `lib/zone`: no per-need place answer) |
+| N11 | `UpkeepEvent` + collection `upkeep_events` | `S/lib/upkeep/UpkeepEvent.ts`, `packages/server/src/schema/upkeep_events.yaml` | pattern 1, genuinely new ledger; the seventh `BeatSource`. Searched: `accountability_events` is harm with a person victim; no ledger knows who cleaned |
+| N12 | beats `soil`, `tidy`, `trace`; `BEAT_VOCABULARY_VERSION` 3 | `S/lib/narrative/Beat.ts` | the versioned bump the requirements order |
+| N13 | `Reclaimer` | `C/arcana/src/thing/Reclaimer.ts` | ledger *the reclaimer* (reuse `ManaPowered`) |
+| N14 | brain `tidies` | `S/lib/behavior/tidies.ts` | genuinely new brain (searched `lib/behavior`: `restocks` stays in one room, `patrols` only walks, nothing cleans) |
+| N15 | `lint:restrooms` | `packages/server/scripts/check-restrooms.ts` | genuinely new gate on `ratchet()` |
+| N16 | rows | content | reasons; dirt `urine` · `feces`; bulk `urine` · `waste`; exit kind `restroom-door`; drop-in zone, room, warren; stall, toilet, basin, chamber pot, cup, paper roll, paper holder, soap dish, lost-and-found box, reclaimer; Stew; the cleaner position; ten trope rows; a prune row; a water-closet recipe |
 
-No new Api, no logic singleton, no registry, no catalogue, no document kind, no event, no hook with one implementer.
+No new Api and no logic singleton. One new static (`ParcelApi.wasteOf`). One new collection. No new event.
 
 ### P10–P13 and P17, per item
 
-| item | P10 metadata is a Document | P11 no caller branches on the destination | P12 no synonym | P13 on the host whose sentence it fits |
+| item | P10 | P11 | P12 | P13 |
 |---|---|---|---|---|
-| N1 | n/a: body state | the body asks its sink `takeWaste`; one call for floor, vessel and toilet (D6) | `excrete`, because `relieve` is `Vitals`' condition call | "what a digesting body puts out" beside `MetabolicMixin`; not on `Avatar`, `Character` or `Metabolic` itself |
-| N2 | n/a: a capability | n/a | the `SleepMixin` twin, no second flag | species: "the kind produces waste" |
-| N3 | n/a: a protocol | the destination decides inside `takeWaste`; `Toilet` never asks what its sink is | not `discharge` (the conduit's rate read) and not `takeRefuse` (items) | the sink |
-| N4 | n/a | flush is one call | n/a | "a bowl on a drain" |
-| N5 | n/a | n/a | the same members, moved | "a fixture on its premises' supply" |
-| N6 | n/a | `canEnter` decides occupancy | replaces the pack chassis; one enclosure | "a one-person enclosure you step into" |
-| N7 | the warren's plan is its row's data | `computeDestination` decides | not a second `DormDoor`: that one is a test-fixture class for a lease | door: "a way whose far side is minted per door" |
-| N8 | n/a | as N3 | n/a | "a working that unmakes what reaches it" |
-| fields | see *Fields* | | | |
+| N1 | n/a: body state | the body hands one `WasteLoad` to its sink | `excrete`, since `relieve` is `Vitals`' | "what a digesting body puts out", beside `Metabolic`; not `Avatar` or `Character` |
+| N2 | n/a | n/a | `SleepMixin`'s twin | the species |
+| N3 | n/a | the sink decides in `takeWaste` | not `discharge`, not `takeRefuse` | the sink |
+| N4, N6 | n/a | n/a | n/a | "a bowl on a drain"; "a basin that gets dirty" |
+| N5 | n/a | n/a | same members, moved | "on its premises' supply" |
+| N7, N8 | n/a | `canEnter` decides; `vacate` is one call for a booth and a drop-in | replaces the pack chassis | "a one-person enclosure" |
+| N9 | the warren's plan is row data | `computeDestination` decides | not a second `DormDoor` | "a way whose far side is minted per door" |
+| N10 | the vocabulary is the engine's own list of bodily needs a place can answer, read by code by name; one word today. A second word needs a body that asks for it, which is code | `Location.amenityAnswer(word)` is one call | n/a | the place |
+| N11 | a ledger of events, not metadata: a Document with a collection, the shape every ledger has | producers call one `record` | not a second accountability ledger (C5) | the record |
+| N12 | n/a | n/a | none of the fifteen says "left a place dirty", "cleaned another's dirt" or "an illness found its source" | `Beat.ts` |
+| N13 | n/a | as N3 | n/a | the working |
+| N14 | its route and stock are config | acts through each object's own method | not `restocks` (one room, a stock sheet) and not `patrols` (no work) | a brain |
 
-P17: **no new event or broadcast.** The stall's release reads its occupant's presence at the question (D11); the urge
-and the limit speak through `MessageApi.scene` to self and peers.
+P17: no new event or broadcast. The drop calls the body's own container (`Vacating.vacate`); the record's beats reach
+the matcher by the shipped `afterSave` path.
 
 ## ⭐⭐⭐ The surface, by kind
 
 ### Api statics
 
-| static | signature | gate | why not P1/P12/P13 |
+| static | signature | gate | note |
 |---|---|---|---|
-| `ParcelApi.wasteOf` | `(path: string): { sink: string; parcel: ParcelRecord \| null }` | the gate `waterOf` carries, copied (read it at `S/api/parcel.ts:182` and its logic twin in `ParcelLogic`) | the twin of `waterOf` / `powerOf` on the Api that owns premises citations; not a new Api |
-
-No other static. `TestHarnessApi` gains nothing: the staged states go through the shipped generic
-`TestHarnessApi.stage(path, method, args)` (`@TestOnly`).
+| `ParcelApi.wasteOf` | `(path: string): { sink: string; parcel: ParcelRecord \| null }` | the gate `waterOf` carries, copied (`S/api/parcel.ts:182`) | the twin of `waterOf` / `powerOf` |
+| `UpkeepEvent.record` (static on the record class, the `AccountabilityApi.record` shape folded onto its Document) | `(fields: UpkeepFields): Promise<void>` | `@CallSecurity` admitting the producers by module: `FromModule` for `Elimination`, `Soilable`, `Toilet`, `Hygiene` and `Location` (P24: one row appended; nothing rewritten). ⚠ If `lint:lib-statics` counts it, the write moves behind `NarrativeApi` as `noteUpkeep` with the same gate; the wave does the caller audit | producers, not a chokepoint, as accountability.md has it |
 
 ### Mixin methods
 
-**`EliminationMixin`** (host: `Creature`, so every `Avatar`, `Cast`, `Extra`, `KeptAnimal`, `Beast`, pack livestock
-body, `ShadeAvatar` and `Corpse`; the last two answer through the shipped `isLivingBody()` guard and N2):
+**`EliminationMixin`** (host `Creature`):
 
 | member | what |
 |---|---|
-| `producesWaste(): boolean` | `MixinApi.hasWaste(species)` and `isLivingBody()` and the app switch (D4) |
-| `urgeBand(): UrgeBand` | `none · could · need · now`, the deeper of bladder and bowel; a cramping gut reads `now` |
-| `excretionPlanFor(request): ExcretionAnswer` | the decision (P5): what is due, which sink, an `ActPlan` or a refusal `{ ok: false, reason, facts }` |
-| `excrete(plan): ExcretionDone` | empties, hands the load to the sink, soils the hands, reports `urine: pale \| yellow \| dark \| null` and `flushed` |
-| `loseControl(): void` | the limit: underlayer and floor, one line each way, need cleared |
-| `emptyUnseen(): void` | an off-stage return and a staged feed: the stocks go to zero with no deposit (called by `NPC.refreshBody` and the test hook `nourishCharacter`) |
-| `setBladderL · setBowelKg · setBowelWaterL · setGutTransitKg · setUrgentDwellS` | restore doors, invariants on the setter |
-| `protected` overrides with `super`: `integrateSlice`, `absorbDigestion`, `basalDrain`, `routeIntake`, `vomit`, `onMetabolismReconciled`, `drainReserveByEffect` | the fill (D2), fiber (D3), diarrhea (D8), the cue and the limit |
-| `protected holdsIt(): boolean` | false here (an animal goes when due); `Character` overrides true (the `sleepsOfItself` precedent, reversed) |
+| `producesWaste()` | species has `WasteMixin`, the body is living, the app switch is on |
+| `urgeBand()` | `none · could · need · now`; a cramping gut reads `now` |
+| `excretionPlanFor(request)` | the decision: what is due, which sink, an `ActPlan` or `{ ok: false, reason, facts }` |
+| `excrete(plan)` | empties; hands the load to the sink; spends paper; soils the hands; returns `ExcretionDone` (`urine`, `flushed`, `paper`) |
+| `loseControl()` | the limit |
+| `emptyUnseen()` | an off-stage return, a housetrained animal, a staged feed: stocks to zero, no deposit |
+| five `set…` restore doors | invariants on the setter |
+| `protected` overrides with `super` | `integrateSlice`, `absorbDigestion`, `basalDrain`, `routeIntake`, `vomit`, `onMetabolismReconciled`, `drainReserveByEffect` |
+| `protected holdsIt()` | false; `Character` overrides true; `KeptAnimal` answers its `housetrained` |
 
-**Existing mixins that gain a member:**
+**Members added to shipped hosts:**
 
 | host | member | reason |
 |---|---|---|
-| `VitalsMixin` | `protected drainReserveByEffect(effect, pct)`; the `'reserve'` case calls it; `WakeCause` gains `'need'` | the one place a condition's drain lands; `Elimination` overrides it for an effect that says `via: bowel` |
-| `SoilableMixin` | `soil(kind, amount, by?, site?, carrying?: PathogenLoads)`; `carriedAt(site): PathogenLoads`; persisted `carried` | a deposit that carries a live load: the `stains` precedent (blood's sample) generalized one step, on the mixin whose sentence is "dirt by kind, per site" |
-| `HygieneMixin` | `handInoculum(): PathogenLoads` | what a hand passes on: the dirt rows' `contaminates` × load plus `carriedAt(hand)`; read by `kitInoculum` and treatment |
-| `ExertingMixin` | `BodyState.relief?`, a third `FeltLadder` | ledger *the urge, felt in words* (reuse) |
-| `EquanimityMixin` | one more branch in `mindThrottle()` | the feed |
-| `lib/place/Location` | `restroomAnswer(): Promise<RestroomAnswer>`; `premisesPath(): string`; authored `restroom` | the place answers where you go and which premises it stands on (a drop-in answers its host's) |
-| `Zone` (the class whose `fieldMeta` declares authored fields) | authored `restroom` | inherited answer |
-| `NPC` | `Discomfort` gains `'relief'`; `answerFor('relief')` | ledger *an NPC's restroom task* (reuse) |
+| `VitalsMixin` | `protected drainReserveByEffect(effect, pct)`; `WakeCause` gains `'need'`; the affliction record gains `carriedFrom?` | the one place a condition's drain lands; where a traced illness keeps its source |
+| `SoilableMixin` | `soil(kind, amount, by?, site?, carrying?: CarriedLoads)`; `carriedAt(site)`; persisted `carried`; `washSite` / `removeSoil` / `sweepUp` take the cleaner as `by?` | a deposit that carries a live load and who it came from (the `stains` precedent); the cleaner is known to the act that cleans |
+| `HygieneMixin` | `handInoculum(): CarriedLoads` | what a hand passes on, with its source |
+| `ExertingMixin` | `BodyState.relief?`, a third ladder | ledger *the urge, felt in words* |
+| `EquanimityMixin` | one branch in `mindThrottle()` | the feed |
+| `lib/place/Location` | authored `amenities`, `norms`; `amenityAnswer(word)`; `normFor(dimension)`; `premisesPath()`; `commonsState()` | patterns 5, 2, 1: the place answers |
+| the zone class that declares authored fields | authored `amenities`, `norms` | inherited |
+| `lib/boundary/Exit` | authored `amenity` | the door's kind says what it leads to without loading the far side |
+| `PositionData` | `keeps?: string[]` (places the seat keeps to their norm) | pattern 6: what a shift is judged by, as data beside `fulfills` |
+| `EmploymentLogic` clock on / off and the roster tick | write `claimed`, then `fulfilled` or `breached`, on the contract ledger for a seat with `keeps` | *Just Doing the Job* reads `keep` / `break` |
+| `KeptAnimal` | authored `housetrained` | Pilot |
+| `NPC` | `Discomfort` gains `'relief'`; `answerFor('relief')` | ledger *an NPC's restroom task* |
+| `Avatar.onLinkdead` | one call: `container.vacate(this)` when the container is `Vacating` | a dropped occupant walks out |
+| `NarrativeLogic.fire` | the Extra guard covers regard and the telling as well as trait **[GAP 14]** | "never an Extra" |
+| `AccountabilityEvent` | an eighth kind, `traced`; `occurrences()` maps it to `trace` | where harm's provenance already lives |
 
 ### Protocols
 
-`WasteSink` (`S/lib/supply/WasteSink.ts`): `serves(premises: string): boolean` · `sinkState(): SupplyState | null`
-(null = working) · `takeWaste(load: WasteLoad): void`. Implemented by `Conduit` (disposal only), `Reclaimer`,
-`Midden`. Asked by `Toilet.flush()` and by `EliminationMixin` for the midden pour. The predicate follows whatever
-`WaterSupply` uses today; the build reads `SupplyState.ts` and copies it (P4: no `?.()`).
+- `WasteSink`: `serves(premises)`, `sinkState(): SupplyState | null`, `takeWaste(load)`. Three implementers, asked by
+  `Toilet.flush()`.
+- `Vacating`: `vacate(occupant): Promise<void>`. Implemented by `Booth` (so `Stall` and `TpaBooth`) and
+  `DropInRoom`; asked by `Avatar.onLinkdead` and by `TpaBooth`'s own arrival timers (its `showOut` becomes this).
+- `BeatSource` (shipped): `UpkeepEvent` joins it.
+
+Predicates follow the `WaterSupply` precedent in `SupplyState.ts`; no `?.()` on an unnamed member (P4).
 
 ### Value classes
 
 | value | concept | built |
 |---|---|---|
-| `WasteLoad` | what leaves a body or a bowl: `urineL`, `solidsKg`, `waterL`, `pathogens: PathogenLoads` | by `Elimination.excrete`, by `Toilet.flush` from its bowl |
-| `RestroomAnswer` | `{ kind: 'door', exit } \| { kind: 'elsewhere', words } \| { kind: 'none', nearest: string \| null } \| { kind: 'unanswered' }` | by `Location.restroomAnswer()` |
-| `UrgeBand`, `URGE_BANDS` | the ladder's words | a vocabulary export beside the mixin |
+| `WasteLoad` | `urineL`, `solidsKg`, `waterL`, `carrying: CarriedLoads` | `Elimination.excrete`, `Toilet.flush` |
+| `CarriedLoads` | organism → `{ load, from: identity path, actId }` | where waste leaves an infected body; copied hand to food to eater |
+| `AmenityAnswer` | `door \| elsewhere(words) \| none(nearest) \| unanswered` | `Location.amenityAnswer` |
+| `UrgeBand`, `AMENITIES`, `UPKEEP_EVENTS` | closed vocabularies beside their owners | n/a |
 
 ### Documents, kinds and catalogues
 
-None new. Dirt rows are the shipped `dirt` documents; reasons are the shipped reason rows.
+One new record class with a collection: `UpkeepEvent` (`upkeep_events`, `reset: wipe`, like the five wiped ledgers
+whose tropes it joins; depends on no kept collection). Fields: `event` (`left · found · tidied · unwashed`), `place`
+(identity path), `thing` (the fixture's leaf, or `floor`), `by`, `of` (whose dirt, on `found` and `tidied`),
+`avoidable`, `accident`, `band`, `norm`, `onShift`, `staff`, `witnesses`, `actId`, `causeId`, `at`. An index on
+`(place, thing, at)`. `pnpm gen:schema` regenerates `Collections`, the policy table and the reset table;
+`lint:schema` holds them. The record is public facts about acts in a place: its `COLLECTION_POLICIES` entry copies
+`contract_events`' (the wave states the copied policy in its commit).
 
 ### Fields, per host
 
-| field | host | persisted where · reset | empty on |
+| field | host | persisted · reset | empty on |
 |---|---|---|---|
-| `bladderL`, `bowelKg`, `bowelWaterL`, `gutTransitKg`, `urgentDwellS` | `EliminationMixin` (every body) | the body's snapshot, `holder_snapshots` (`reset: wipe`); depends on no kept collection | bodies whose species has no `WasteMixin` (shades, constructed people, corpses): zero, never written |
-| `carried` | `SoilableMixin` | with `deposits`, same record | every host with no infected deposit: `{}` (the `stains` shape) |
-| `restroom` | `Location` rows, zone rows | content rows (authored) | authored data; most places inherit |
-| `wasteSink` | `ParcelRecord` (title claim key `wasteSink:`) | `parcels`; read the collection's `reset:` in `packages/server/src/schema/parcels.yaml` and state it in the wave | claims that inherit (the `waterSource` shape) |
-| `receivedLoad`, `receivedPathogens`, `receivedStampS` | `Conduit` | wherever a `Conduit`'s runtime state lands today (the build reads `Conduit.fieldMeta` and its row's keeping, and states the four P6 facts in W3) | **supply conduits** (P2 flag F3) |
-| `backlogL` (its bulk slot), no new stamp | `Reclaimer` | a kept fixture of the kept restroom level | n/a |
-| `via` | a condition signature's `reserve` effect entry | content rows | effects that are not a gut's |
-| `wasteSink` is not a field of `Toilet` | | the toilet names nothing: its premises cite the sink (D9) | |
+| `bladderL`, `bowelKg`, `bowelWaterL`, `gutTransitKg`, `urgentDwellS` | `EliminationMixin` | the body's snapshot, `holder_snapshots` (wipe) | shades, constructs, corpses: zero |
+| `carried` | `SoilableMixin` | with `deposits` | every host no infected deposit has touched |
+| `amenities`, `norms` | `Location`, zone rows | authored | most rows inherit |
+| `amenity` | exit kind rows | authored | every kind but `restroom-door` |
+| `wasteSink` | `ParcelRecord` (claim key) | `parcels` (the wave reads `schema/parcels.yaml` and states its reset) | claims that inherit |
+| `receivedLoad`, `receivedCarrying`, `receivedStampS` | `Conduit` | where a conduit's state lands (the wave reads `Conduit.fieldMeta` and states the four P6 facts) | supply conduits (flag F3) |
+| `keeps` | a position | authored | every seat but the cleaner's |
+| `housetrained` | `KeptAnimal` rows | authored | every kept animal but Pilot (flag F6) |
+| `via` | a condition signature's `reserve` effect | authored | non-gut effects |
+| `carriedFrom` | an affliction record | the body's snapshot | every affliction not caught from a carried load |
+| the toilet names no sink | | its premises cite it | |
 
 ### Retired
 
-- `TpaBooth`'s chassis line and its `OCCUPIED` literal (the reason row replaces it).
-- `WaterFixture.resolvePremisesPath`, `citedSourcePath`, `ensureSupply` and the `_resolution` state move to
-  `SuppliedMixin` (same names; `resolvePremisesPath` becomes `Location.premisesPath()` plus the walk).
-- The toilet test (`room-archetypes.test.ts:258-273`) and its line in the "ZERO new classes" list.
-- Three written *nevers*: `docs/subsystems/metabolism.md:430-437`, `docs/subsystems/furnishing.md:308` (and `:373`'s
-  "toilet (prose)"), the header of `toilet.yaml`.
+- The tpa chassis, its `OCCUPIED` literal and its private `showOut` (moved to `Booth.vacate`).
+- `WaterFixture`'s private premises and supply resolution (moved to `SuppliedMixin` and `Location.premisesPath()`).
+- The toilet test and its line in "ZERO new classes"; `docs/subsystems/metabolism.md:430-437`,
+  `furnishing.md:308` and `:373`, the header of `toilet.yaml`.
+- `Beat.test.ts`'s pin of version 2.
 
 ### The command layer
 
 | sheet line | view | controller | args | affordance |
 |---|---|---|---|---|
-| `relieve` · `relieve in <vessel>` · `relieve here` · `--bladder` · `--bowel` | `C/platform/content/platform/cmd/bulk/relieve.yaml` (`category: bulk`, beside `vomit`; the category list is closed and `bulk` is where matter leaves a body) | `S/platform/idea/cmd/bulk/RelieveController.ts` | `where`: literal `here`, or `in` + an MQL one of a pour target held or in reach; flags `bladder`, `bowel`; validators as `vomit` | `EliminationMixin.commandContributions.self` |
-| `go restroom` · `out` · `go stall` · `out` | shipped `go`, `out` | shipped | n/a | the exit's keywords; the booth's entry exit |
-| `lock stall` · `unlock stall` | shipped `boundary/lock.yaml` | shipped `LockController` | n/a | `Booth` composes `LockableMixin` with an inside latch |
-| `wash` | shipped | shipped | n/a | the basin |
-| `pour <pot> into <toilet>` · `into midden` | shipped `pour` | shipped | n/a | `Toilet` and `Midden` are pour targets |
+| `relieve` · `in <vessel>` · `here` · `--bladder` · `--bowel` | `C/platform/content/platform/cmd/bulk/relieve.yaml` (`category: bulk`, beside `vomit`: the closed list has no body category and `bulk` is where matter leaves a body) | `S/platform/idea/cmd/bulk/RelieveController.ts` | `where`: literal `here`, or `in` + one pour target held or in reach; flags; `vomit`'s validators | `EliminationMixin.commandContributions.self` |
+| `go restroom` · `out` · `go stall` · `lock stall` · `unlock stall` | shipped | shipped | n/a | the exit's keywords; the booth's entry exit; `Stall`'s latch |
+| `wash` · `wash floor` · `wash toilet` · `wash basin` | shipped `crafting/wash.yaml` | shipped | the cleanser arg's default **[GAP 8]** | `Toilet` and `Basin` are `Soilable` |
+| `put <roll> in <holder>` · `put <soap> in <dish>` | shipped `inventory/put.yaml` | shipped | n/a | the holder and dish are containers |
+| `repair toilet` | shipped | shipped | n/a | `Toilet` is `Durable`; a trade-plumbing recipe names the discipline |
+| `pour <pot> into <toilet>` · `into midden` | shipped | shipped | n/a | both are pour targets; the toilet's `receivePour` ends in `flush()` |
+| `job apply` · `clock on` · `clock off` | shipped | shipped | n/a | the `cleaner` position |
 
-`RelieveController.execute` is IO only: `const answer = giver.excretionPlanFor(model)`; `if (!answer.ok) return
-this.refuse(context, answer)`; `await this.engagePlan(context, answer, …)` (the `DoseController` shape,
-`S/platform/idea/cmd/medical/DoseController.ts:44-49`), then words `ExcretionDone` through
-`CommandApi.wordReason`. It chooses nothing.
+`RelieveController.execute` is IO: `giver.excretionPlanFor(model)` → `this.refuse(context, answer)` or
+`engagePlan` (the `DoseController` shape, `S/platform/idea/cmd/medical/DoseController.ts:44-49`) → word
+`ExcretionDone` through `CommandApi.wordReason`.
 
-Reason rows (`C/platform/content/reasons/relief/<code>.yaml`), each line copied from the requirements' transcript
-word for word (B5):
+Reason rows, `C/platform/content/reasons/relief/<code>.yaml`, every line copied from the transcript (B5):
 
-| code | says | facts |
-|---|---|---|
-| `not-due` | You don't need to go. | |
-| `does-not` | You don't do that. | |
-| `no-toilet` | There's no toilet here. `relieve in <vessel>` or `relieve here` goes anyway. | |
-| `none-here` | There's no restroom here.{% if nearest %} The nearest is {{ nearest }}.{% endif %} + the second line | `nearest` |
-| `elsewhere` | There's no restroom here. {{ words }} | `words` |
-| `vessel-full` | The {{ vessel }} is full. | `vessel` |
-| `occupied-stall` | That stall is occupied. | |
-| `occupied-restroom` | The restroom is occupied. | |
-| done lines: `used-toilet` (You use the toilet, and flush.) · `wont-flush` (The toilet won't flush.) · `filled` (You fill the {{ vessel }}.) · `used-vessel` (You use the {{ vessel }}.) · `here` (You relieve yourself where you stand.) · `better` (That's better.) · `urine` (Your urine is {{ word }}.) · `limit` (You can't hold it any longer.) · `cramp` (Your stomach cramps. You need to go now.) · `woke` (You wake. You need to go now.) | | |
-| peers: `peer-toilet` · `peer-flush` · `peer-vessel` · `peer-here` · `peer-limit` · NPC `steps-away` · `comes-back` | as the requirements' *What others see* | `who`, `vessel` |
-
-⚠ Lines the sheet does not have are in the report's gaps; none is added here.
+| code | says |
+|---|---|
+| `not-due` | You don't need to go. |
+| `does-not` | You don't do that. |
+| `elsewhere` | There's no restroom here. {{ words }} |
+| `none-here` | There's no restroom here.{% if nearest %} The nearest is {{ nearest }}.{% endif %} / `relieve in <vessel>` or `relieve here` goes anyway. |
+| `through-door` | The restroom's through that door. |
+| `use-stall` | Use a stall. |
+| `wont-do` | A {{ vessel }} won't do for that. |
+| `not-empty` | The {{ vessel }} isn't empty. |
+| `vessel-full` | The {{ vessel }} is full. |
+| `toilet-full` | The toilet is full. |
+| `occupied-stall` · `occupied-restroom` | That stall is occupied. · The restroom is occupied. |
+| done: `used-toilet` · `wont-flush` · `no-paper` · `urine` · `filled` · `used-vessel` · `here` · `better` · `limit` · `cramp` · `woke` | as the transcript |
+| peers: `peer-toilet` · `peer-flush` · `peer-vessel` · `peer-here` · `peer-limit` · `steps-away` · `comes-back` · Stew's four | as *What others see* |
 
 ### Names
 
-`excrete` / `Elimination` / `Waste` / `WasteSink` / `WasteLoad` / `Booth` / `DropIn*` / `Reclaimer` / `Supplied`
-were grepped across `S/`, `C/*/src` and `docs/subsystems`: no existing class, mixin or Api static carries any of
-them. Collisions found and avoided: `Vitals.relieve` (the method), `mind.relief*` (the drink's dials; the feed's
-dials are `mind.urgeNeedRecovery` / `mind.urgeNowRecovery`), `relief` the archetype capability key (unchanged, it now
-names a real affordance), `Vessel` (item container, not bulk).
+Grepped across `S/`, `C/*/src`, `docs/subsystems`: `Elimination`, `Waste`, `WasteSink`, `WasteLoad`, `Supplied`,
+`Basin`, `Booth`, `Stall`, `Vacating`, `DropIn*`, `Amenity`, `UpkeepEvent`, `Reclaimer`, `tidies`, `CarriedLoads`
+are free. Avoided: `Vitals.relieve`; `mind.relief*` (the feed's dials are `mind.urgeNeedRecovery`,
+`mind.urgeNowRecovery`); `HouseRule` (`S/lib/vote/HouseCount.ts:79`, a voting rule: the place's data is `norms`);
+`Vessel` (an item container); `Condition` (a gig clause; the seat's duty is `keeps`); the archetype capability key
+`relief` (unchanged). `soil` is also `Soilable.soil` the method and `testharness soil`: the beat is a word in
+`Beat.ts`, the method a verb on a surface, and they mean the same thing at two altitudes.
 
 ## ⭐⭐ A shared mechanism changed — census its consumers
 
-| mechanism | what changes | readers (grep) | drive touch |
-|---|---|---|---|
-| `MetabolicMixin`'s slice | an outer mixin overrides `integrateSlice` / `absorbDigestion` / `basalDrain` / `routeIntake` / `vomit`; `caffeine` gains a null-reserve route; the neglect dwell is per slice (#364); Q10 is narrowed (#317) | drink and dose (`SipController`, `DrinkController`, `DoseController`, `VomitController`, `BulkableLogic.ts:218,257`, `Vitals.ts:822`); sleep (`SleepRegulation.ts:698`, `Character.ts:428,454`, `Avatar.ts:2169`); exertion (`Exerting.ts:463,509`); mind (`Equanimity.ts:396,475,666`); thermal (`ThermalRegulation.ts:951,962`); respiration (`Respiration.ts:744,775`); `NPC.ts:220,465`; `Creature.ts:593`; `CombatLogic.ts:2970`; `Caster.ts:258`; `Hazard.ts:470`; `Faced.ts:614`; `Comminuting.ts:670`; `PassageController.ts:112`; apiculture `Colony.ts:706`; `TestHarnessLogic.ts:743,1150`; `TestHooks.ts:1012` | steps 2, 20, 21, 28, 29, 31; the existing `Metabolic.*.test.ts` files stay green unedited |
-| `BodyState` / `bodyWords()` | a `relief` band; the word *restroom* | `Creature.ts:433-460`, `Cards.ts:546` (`SHELF_SUBSCRIPTION`), `Shelf.tsx:357`, `ProfileLogic.ts:328`, `Exerting.ts:470` | steps 2, 4; the browser walk |
-| `WakeCause` | `'need'` | `Vitals.ts:2516-2546` (the line switch), `Character.ts:367` (the night swallows it as it does `harm`), `SleepRegulation.ts:261-397`, `WakeController` | step 20 |
-| `MIND_FEEDS` | `'relief'` | `Mind.ts:67` (row validation), `Animal.ts:20`, `kind/hominid.yaml:27`, `Equanimity.ts:435`, `S/lib/mind/__tests__/Species.mind.rows.test.ts:86`, `docs/subsystems/mind.md:22-25,92-93` | step 30 |
-| `Soilable.soil` | an optional fifth argument; `washSite` / `removeSoil` / `holdAtHeat` clear `carried` with the deposit | every `soil(` caller is unaffected by an optional argument; the three clearers are in `Soilable.ts` | steps 7, 33, 34, 35 |
-| `CraftingLogic.kitInoculum` | the maker's branch adds `handInoculum()` | every recipe with a maker (`:1158`, `:1363`, `:2966`) | step 34; cooking's and hospitality's own vitest |
-| treatment (`Vitals.ts:850-872`) | a dirty hand also exposes the patient to what it carries | trade-medicine | unit test; no drive step asks it (requirements name the wound; note in Risks) |
-| the booth chassis | moves to the kernel; gains a latch and reason rows | `C/tpa/src/thing/TpaBooth.ts`, `tpa-booth.integration.test.ts`, `kind/booth.yaml`, `eternal-city/…/tpa-booth.yaml`, wire drives that ride a booth (`first-hour`, `eternal-city.dirty`, `alpha-places.dirty`) | steps 4-6, 22; re-run `eternal-city.dirty` once at W4 |
-| `WaterFixture` | supply resolution moves to `SuppliedMixin`; premises come from `Location.premisesPath()` | every tap: `WaterFixture` rows, `Tub`, `WashController`, `S/platform/thing/__tests__/WaterFixture*.test.ts`; wire `climate-and-water`, `pump` | steps 7, 14 (the drop-in's basin runs on the café's supply) |
-| `Exitable.applyExits` | accepts an entry with no `destination` when the kind's class is a `DeferredDestinationExit` | `lint:locations` / `check-location-graph.ts` (projects exits), the location-graph projection, `Location.ts:133-171` (the non-cardinal rule) | steps 14, 15, 36 |
-| the toilet row's class | `Thing` → `Toilet` | `room-archetypes.test.ts`, `ArchetypeSatisfaction.test.ts:325`, every bathroom clone (Seznick House, the Hinkley Hills homes) | steps 23, 24 |
-| `Midden` | implements `WasteSink`; a pour of `waste` or `urine` becomes compost | `Midden.takeRefuse`, the `dispose` verb, cleanliness's drive | step 23's twin in the unit test; step 12 (`dispose`) |
-| `Conduit.dischargeLoad()` | adds what it has received | `WatercourseCatalogue.worldScan` (~`:1314`) and the **offline row adapter** (`:2378-2391`), which reads rows and cannot see received load (Risks) | steps 16, 24, 35; soak 3 |
-| `ParcelRecord` / pack manifest | `wasteSink` | `PackLogic.ts:540,3575`, `ParcelRegistry.ts:500,543`, `lint:schema` | steps 16, 24 |
-| `Location` / zone `fieldMeta` | `restroom` | `SpatialZone.authoredFields.test.ts` | steps 14, 17, 19 |
-| `NPC.Discomfort` | `'relief'` | `NPC.ts:86-88,451,502,522,824`, `fends.ts` (`consumes`), `refreshBody` (`:216`) | step 25 |
-| **a mixin on `Creature`** | it changes no walk: a body lives where it lived | none | n/a |
+### Metabolism gains an output
 
-**Clock jumps with a logged-in body** (requirements § Collisions). 126 wire files and 21 e2e specs jump the clock.
-From empty, a body reaches *need to go now* in roughly ten game hours and the limit about eighteen later (D5), so a
-single blocking jump (capped at a day, `TestHarnessApi.BLOCKING_JUMP_CAP_S`) cannot reach the limit; chained jumps
-can. What each meets:
+| what changes | readers (grep) | drive touch |
+|---|---|---|
+| an outer mixin overrides the slice, intake and `vomit`; `caffeine` gains a null-reserve route; the neglect dwell is per slice (#364); Q10 is narrowed (#317) | drink and dose (`SipController`, `DrinkController`, `DoseController`, `VomitController`, `BulkableLogic.ts:218,257`, `Vitals.ts:822`); sleep (`SleepRegulation.ts:698`, `Character.ts:428,454`, `Avatar.ts:2169`); exertion (`Exerting.ts:463,509`); mind (`Equanimity.ts:396,475,666`); thermal (`ThermalRegulation.ts:951,962`); `Respiration.ts:744,775`; `NPC.ts:220,465`; `Creature.ts:593`; `CombatLogic.ts:2970`; `Caster.ts:258`; `Hazard.ts:470`; `Faced.ts:614`; `Comminuting.ts:670`; `PassageController.ts:112`; apiculture `Colony.ts:706`; `TestHarnessLogic.ts:743,1150`; `TestHooks.ts:1012` | steps 2, 30, 31, 39-44 |
+| `BodyState` / `bodyWords()` | `Creature.ts:433-460`, `Cards.ts:546`, `Shelf.tsx:357`, `ProfileLogic.ts:328` | steps 2, 6; the walk |
+| `WakeCause` | `Vitals.ts:2516-2546`, `Character.ts:367` (the night swallows it), `SleepRegulation.ts:261-397`, `WakeController` | step 30 |
+| `MIND_FEEDS` | `Mind.ts:67`, `Animal.ts:20`, `kind/hominid.yaml:27`, `Equanimity.ts:435`, `S/lib/mind/__tests__/Species.mind.rows.test.ts:86`, mind.md | step 41 |
+| condition signatures (`via`) | the fourteen rows that drain hydration; four gain the key (salmonella, e-coli, perfringens, staph-aureus) | steps 44, 47 |
 
-- **The cue** arrives as extra `self.body` lines after a jump. A drive that asserts a whole transcript slice after a
-  jump can see it.
-- **The limit** soils the underlayer and the floor and feeds `filth`.
-- **Mitigation, in the tool the long drives already call:** `TestHooks.nourishCharacter`
-  (`packages/server/src/backend/TestHooks.ts:992`) calls `emptyUnseen()` ("as anyone living through those days
-  would"), so `nourish`, `nourishCast` and `advanceLiving` keep their meaning. 23 files call `nourish` directly and 12
-  more through `advanceLiving` / `toWarmSeason`.
-- **Drive touch at W2** (each run once, fresh world, with the build's change): `cleanliness`, `mind.dirty`,
-  `sleep.dirty`, `organism-sleep.dirty`, `one-clock`, `cast-in-winter`. These assert floors, garments, the mind's
-  recovery, a night, the rates and a body left out. Each gets a `nourish` before its long jump or a note in the drive
-  record saying why it needs none.
-- **Note only** (jump, no body assertion; the soak lane sees them after merge): the remaining files in the survey's
-  list (`floor`, `money-sweep`, `harbors`, `rubber`, `river-*`, `underwater`, `load-on-use`, `maritime-space`,
-  `documents-path-identity`, `paths.soak`, …) and the 21 e2e specs. The planner did not verify per file that a session
-  is open across the jump; the build greps `Session.open` beside each jump for the six above only.
-- **NPCs in a jump.** A jump runs no brain, so an on-stage NPC cannot take its restroom task during one. Between jumps
-  the beat runs and `fends` answers. A soak that steps a day at a time can still walk an on-stage cast to the limit;
-  `nourishCast` empties them. Recorded for the soak lane, not solved by a rule (a rule that NPCs never reach the limit
-  would be a product decision).
+**Clock jumps with a logged-in body.** 126 wire files and 21 e2e specs jump the clock. From empty a body reaches
+*need to go now* in about ten game hours and the limit about eighteen later, so one blocking jump (capped at a day)
+cannot reach the limit and chained jumps can. A jump now adds `self.body` cue lines, and a limit soils an underlayer
+and a floor, feeds `filth`, and (after W6) writes an `upkeep_events` row.
 
-P28 (what else produces the state): *dehydrated to death* is produced by basal drain, sweat, a condition's drain and
-now a diuretic's draw; #364's fix changes how the dwell accrues for all four (D13). *Soiled floor* gains two
-producers (`here`, the limit) and an animal body; pests, the smell and `sweep` read the band and need no change.
-*Filthy* (`isFilthy`) gains the limit as a producer; `mind`'s `filth` feed reads it unchanged.
+- **In the tool the long drives already call:** `TestHooks.nourishCharacter`
+  (`packages/server/src/backend/TestHooks.ts:992`) calls `emptyUnseen()`. 23 files call `nourish`; 12 more reach it
+  through `advanceLiving` / `toWarmSeason`.
+- **Re-run once at W2, fresh world:** `cleanliness`, `mind.dirty`, `sleep.dirty`, `organism-sleep.dirty`, `one-clock`,
+  `cast-in-winter` (floors, garments, the mind's recovery, a night, the rates, a body left out). Each gets a `nourish`
+  before its long jump or a line in the drive record saying why not.
+- **Note only**, for the soak lane: the rest of the list (`floor`, `money-sweep`, `harbors`, `rubber`, `river-*`,
+  `underwater`, `load-on-use`, `maritime-space`, `paths.soak`, …) and the e2e specs. Not verified per file that a
+  session is open across the jump.
+- **NPCs.** A jump runs no brain, so an on-stage NPC cannot take its restroom task inside one; `nourishCast` empties
+  it. Left to the soak lane; no rule is added.
+
+### The beat vocabulary (v2 → v3)
+
+| consumer | what it needs |
+|---|---|
+| `S/lib/narrative/Beat.ts` | three entries (`durable: true`), version 3 |
+| `S/lib/narrative/__tests__/Beat.test.ts:12-31` | the pin and the full map |
+| `S/platform/idea/catalogue/BeatCatalogue.ts:19` | nothing: it refuses an asserted beat named like a detected one, and no shipped asserted beat is `soil`, `tidy` or `trace` (checked: `confess`, `slight`, `honor`) |
+| `S/platform/idea/catalogue/TropeCatalogue.ts:23,100,132` | nothing: the ten tropes close on the new beats and look back only at `promise` (shipped). If a later trope looks back at one, it adds a `LOOK_BACK_BEATS` entry and a `lookBackRows` case then |
+| `S/platform/idea/api/NarrativeLogic.ts` | the Extra guard (GAP 14); no matcher change for the beats |
+| `scripts/check-tropes.ts:87` | reads the list; ten new rows must parse |
+| `S/…/__tests__/roster.test.ts:87,91` | the count rises; no asserted beat redefines a detected one |
+| `C/compact-law/content/law/standing-act.yaml:256-260` (Schedule C) | **untouched**: no law changes; a trope outside the schedule mints nothing through `StandingApi.tropeMatched` |
+| every other pack's trope rows | none ships tropes but `morality-commons` (`find C -path '*tropes*'`) |
+| docs | `narrative.md` § Beats (the table, the version, "seven sources"), `standard-model.md:469`, `tropes-slate` |
+
+Drive touch: steps 19-23, 46, 48.
+
+### Dirt gains a record
+
+| what changes | readers | drive touch |
+|---|---|---|
+| `Soilable.soil` gains `carrying`; the three cleaners gain `by` | every `soil(` caller (optional argument); callers of `washSite` (`Washable.ts:117`, `Hygiene.ts:193,208,264`, `CraftingLogic.ts:5480`), `Floor.sweepInto`, `brushOff` | steps 9, 17, 21, 44-47 |
+| producers write `upkeep_events` | new; nothing read a record before | steps 19-23, 50 |
+| `wash`'s cleanser default (GAP 8) | every `wash` in every drive and brain (`restocks.ts:236-257` washes glasses) | steps 9, 14 |
+| `kitInoculum` adds `handInoculum()` | every recipe with a maker (`CraftingLogic.ts:1158,1363,2966`); cooking's and hospitality's vitest | step 45 |
+| treatment exposes the patient to a dirty hand's carried load | trade-medicine | unit test |
+
+### Others
+
+| mechanism | readers | drive touch |
+|---|---|---|
+| the booth chassis moves; `vacate` | `TpaBooth.ts`, `tpa-booth.integration.test.ts`, `kind/booth.yaml`, the eternal-city booth row; wire `first-hour`, `eternal-city.dirty`, `alpha-places.dirty` | steps 6-8, 32; `eternal-city.dirty` re-run once |
+| `WaterFixture` → `SuppliedMixin`; the basin row's class → `Basin` | every tap and tub; `WashController`; `Tariff.houseCleansers`; `ArchetypeSatisfaction.test.ts` (the bathroom's `water` capability names the basin row); wire `climate-and-water`, `pump` | steps 9, 24 |
+| `Exitable.applyExits` accepts a destination-less deferred kind | `lint:locations`, the location-graph projection, `Location.ts:133-171` | steps 24, 25, 50 |
+| the toilet row's class | `room-archetypes.test.ts`, `ArchetypeSatisfaction.test.ts:325`, Seznick House, the Hinkley homes | steps 33, 34 |
+| `Midden` as a sink | `takeRefuse`, `dispose` | step 33's unit twin |
+| `Conduit.dischargeLoad()` | `WatercourseCatalogue.worldScan`, the offline adapter (`:2378`) | steps 26, 34, 47 |
+| `ParcelRecord` / manifest `wasteSink` | `PackLogic.ts:540,3575`, `ParcelRegistry.ts:500,543`, `lint:schema` | steps 26, 34 |
+| `Location` / zone `fieldMeta` | `SpatialZone.authoredFields.test.ts` | steps 3, 22, 27, 29 |
+| shift rows on the contract ledger | `ContractEvent.findByContractId`, `lookBackRows` (`promise`), the three shipped promise tropes (`the-word-kept`, `the-broken-promise`, `walking-off-the-job`) **[GAP 2]**, `contract.md` | steps 14, 21 |
+| `AccountabilityEvent` kind `traced` | every `switch` on `kind` (`AccountabilityEvent.ts:436-478`, blame derivation in `AccountabilityLogic`), the `conduct` and court readers of the ledger | step 46 |
+| `Avatar.onLinkdead` | `leaveShifts`, `parked`, the drop grace | step 32 |
+| `NPC.Discomfort`; position `keeps`; `parLines` | `NPC.ts:86-88,451,502,522,824`; `Position.ts`; `stockSheetFor` | steps 13, 35 |
+
+P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes how every producer's dwell accrues.
+*Soiled floor* gains `here`, the limit, an animal and ordinary toilet use. *Filthy* gains the limit. *A broken
+promise* gains a shift left past its norm.
 
 ## ⭐⭐⭐ Convergence and divergence
 
-- **C1 — what already does this.** The fill is metabolism's own slice. The urge is `FeltLadder`. The species habit is
-  `SleepMixin`'s shape. Waste on a surface is `soil`. Waste in a vessel is bulk. The drain is the supply citation
-  reversed (`waterSource` → `wasteSink`, `WaterSupply` → `WasteSink`). The stall is the booth. The drop-in is the
-  dorm's door. The NPC task is `fends`. The reclaimer is `ManaPowered`. The gate is `ratchet()`.
-- **C2 — unifying, or a head.** *Replaces:* the booth chassis (deleted from tpa in W4); the toilet-as-prose (row
-  changed, test deleted in W3); `WaterFixture`'s private supply resolution (moved, not copied, in W3). **Survivor:**
-  `DormDoor` / `DormWarren` in test-fixtures stay beside `DropInDoor` / `DropInWarren`. They are a leased holding with
-  a persisted programme; a drop-in keeps nothing and has one room. No retirement is planned (C5). *The family a piece
-  joins:* reserves (`satiation`, `hydration`, `sleep`, `equanimity`) are one map; the bladder and bowel are **not**
-  reserves (D1). `waterOf` / `powerOf` / `wasteOf` are three reads of one inherit walk on one record, which is the
-  shipped family shape on one Api, not three Apis.
-- **C3 — generic names.** `DropInRoom`, `Supplied`, `Booth` are the generic ones. `Booth` is what the object is
-  (requirements: "the booth's pattern"). `Supplied` says "on its premises' supply". `DropInRoom` exists only to answer
-  `premisesPath()` with its host's; if the build finds `MintedZone` can carry that answer, the class goes.
-- **C4 — look-alikes after this build.** `WaterSupply` and `WasteSink` (intended: the same pipe, two directions, one
-  folder). `HoldingWarren` and `DropInWarren` (intended, C5). `manure` and `feces` dirt rows (intended: requirements
-  name both; an animal deposits `manure`, a person `feces`).
-- **C5 — deliberate divergence.** The byre's head × days accrual stays: its animals are a filed herd book, not bodies,
-  so there is nothing to reconcile. The ledger's "generalize from byre to any animal body" is met by every animal
-  BODY depositing through the same `soil` writer, not by converting the book. The drop-in does not reuse
-  `HoldingWarren` (residence pack; persisted programme, lease, parcel join).
-- **C6 — fault lines** for api-normalization-slate Part 8: `ParcelApi.waterOf` / `powerOf` / `wasteOf` could be one
-  `citationOf(path, utility)`; `NPC.answerFor` is a growing switch over needs; `TestHooks.nourishCharacter` is turning
-  into "reset a body".
+- **C1.** The fill is metabolism's slice; the urge `FeltLadder`; the habit `SleepMixin`'s shape; waste on a surface
+  `soil`; in a vessel, bulk; the drain the supply citation reversed; the stall the booth; the drop-in the dorm's door;
+  the NPC task `fends`; the reclaimer `ManaPowered`; the record a ledger that is a `BeatSource`; the seat's judgment
+  the contract ledger; "is it clean" `Condition.cleanHolds`'s read (the floor's band); the lost-and-found a `Locker`;
+  supplies a par line; wear `Durable`; the tropes rows.
+- **C2.** *Replaced and deleted here:* the booth chassis and its show-out; the toilet as prose; `WaterFixture`'s
+  private supply walk. *Survivors:* `DormDoor` / `DormWarren` (a leased, persisted holding; C5). *The family a piece
+  joins:* the ledgers. `UpkeepEvent` is the seventh `BeatSource`; asked whether it should be `AccountabilityEvent`,
+  the answer is C5. `waterOf` / `powerOf` / `wasteOf` are one walk on one record on one Api.
+- **C3.** Generic names: `UpkeepEvent` ("who left it worse and who cleaned it", any shared place, the requirements'
+  pattern 1), `Amenity`, `Booth`, `DropInRoom`, `Supplied`, `norms`. Each names a pattern the requirements list.
+- **C4.** Look-alikes after the build: `WaterSupply` / `WasteSink` (intended); `HoldingWarren` / `DropInWarren`
+  (intended); `manure` / `feces` (intended); `AccountabilityEvent` / `UpkeepEvent` (C5); `Condition`'s `clean`
+  template and a seat's `keeps` (two readers of one band: a gig's escrowed clause and a shift's duty; both call the
+  floor's band, neither stores it).
+- **C5.** The record is not the harm ledger: a harm row needs a victim and derives blame; most upkeep rows have no
+  victim and are credit as often as debit. Fouling another's place **does** go on the harm ledger, as the
+  requirements say. The byre keeps its head × days accrual (a herd book, not bodies). The drop-in does not reuse
+  `HoldingWarren`. `tidies` does not reuse `restocks` (one room, a stock sheet, `forceCommand`).
+- **C6** (api-normalization-slate Part 8): `ParcelApi`'s three citation reads; `NPC.answerFor` as a growing switch;
+  `TestHooks.nourishCharacter` becoming "reset a body"; `lookBackRows` as a switch per beat; the two readers of
+  cleanliness's band.
 
 ## Plan-level decisions
 
-- **D1 — The stocks are fields in physical units, not reserves.** `bladderL`, `bowelKg`, `bowelWaterL` on
-  `EliminationMixin`. A reserve would appear in every reserve reader (`getReserves`, staging by key, reserve
-  displays), would inherit floor-effect cascades, and the old *never* was written against "a tracked reserve".
-  Capacity scales with mass (`× mass / 70`): bladder 0.5 L, bowel 0.4 kg at the reference mass. Stocks clamp at
-  capacity.
-- **D2 — The fill, derived, with no second clock.** In `Elimination`'s overrides, per slice:
-  - *bladder* += the kidney's share of the basal hydration drain (points ÷ 120 = liters; the share falls as hydration
-    falls under the shipped thirsty line, 30 %), **plus** the water absorbed this slice that the full hydration reserve
-    could not hold (measured around `super.absorbDigestion`: the water pool's fall minus the reserve's rise), **plus**
-    a diuretic's draw: grams of alcohol and the caffeine pool absorbed this slice × a liters-per-unit constant, taken
-    out of `hydration` and put in the bladder (conservation). Sweat spends hydration elsewhere
-    (`ThermalRegulation`), so a sweating body sits lower and spills less: *sweat more, go less* falls out. Asleep, the
-    kidney's share is halved (so a night lands in *could*).
-  - *bowel*: D3.
-  - Constants are `AppSettings` dials under `body.relief.*` (tier B, `settings/body/body.yaml`), read with the file's
-    own `dial()`. A unit test pins the requirement: a body on three meals and 1.8 L a game day goes about twice in
-    8.5 game hours, and two pints of beer bring the first cue sooner than the same water.
-  - `caffeine` gains a `NUTRIENT_ROUTING` entry with `reserve: null` so its pool drains and can be read.
-- **D3 — Fiber is the remainder of the mass.** `Elimination` overrides `routeIntake`: after `super`, residue kg =
-  ingested kg − Σ `BlendLabel.amountsOf(payload, material, kg)` over `water · carb · sugar · fat · protein` (mg →
-  kg), floored at zero, added to `gutTransitKg`. Each slice moves the share of `gutTransitKg` that the stomach
-  emptied (the fall of `solidVolume + liquidVolume` across `super.absorbDigestion`) into `bowelKg`. `vomit()` clears
-  the transit. A row with no `nutrientAmounts` yields no residue (a read that finds nothing skips, P3); the wave
-  counts those rows and records the number.
-- **D4 — Who produces: composition, and one switch.** `WasteMixin` is composed by `Animal` (so `Person`,
-  `Domesticate`, `AquaticAnimal`), not by `Fauna` (so not `Insect`), `Spirit`, `ConstructedPerson`, `Plant` or
-  `Fungus`. A fish's deposit meets a floor that takes no soil. The whole-game switch is one `AppSettings` key read in
-  `producesWaste()` **[GAP 9: the key's name and form]**.
-- **D5 — Bands, the cue, the limit.** `urgeBand()` reads each stock's fill: `could` at 40 %, `need` at 70 %, `now` at
-  90 % (dials). `ExertingMixin` gains `_urgeLadder = new FeltLadder(URGE_BANDS, 'could')` and the three cue lines;
-  `bodyWords()` adds *restroom* when the band is not `none`. The limit is a **dwell**: `urgentDwellS` accrues slice
-  seconds while the band is `now` and resets when it is not; at `body.relief.holdH` (18 game hours: "most of a game
-  day") `loseControl()` fires once from `onMetabolismReconciled`. A dwell rides the slices, so linkdead, out of
-  story, held still and the fallow part of an absence add nothing; inside a night (`_inNight`) it does not accrue and
-  the wake is swallowed, as `harm` is.
-- **D6 — One act, three sinks, decided on the body.** `excretionPlanFor({ where, only })`:
-  1. `!producesWaste()` → `does-not`. Nothing due (each stock under `body.relief.duePct`) → `not-due`.
-  2. `where: 'here'` → the floor (or ground) under the body.
-  3. `where: vessel` → that pour target. Bowel goes into it only when it takes solids **[GAP 10d: the rule]**;
-     otherwise the bladder's share alone, and the bowel stays due. Full → `vessel-full`.
-  4. bare → a `Toilet` in the body's own container (the room you stand in, or the stall you are in). None → the
-     place's answer worded as `elsewhere` / `none-here` / `no-toilet` **[GAP 10a: which line when]**.
-  The plan is an `ActPlan` of a few game seconds on the shipped engagement, so it can be interrupted by the shipped
-  abort. `excrete` builds one `WasteLoad` and hands it to the sink: `Toilet.take(load)` then `flush()`; a vessel by
-  `setBulkMaterial` / `setBulkAmount` with `pathogens` on the payload (`urine` alone, else `waste`); the floor by
-  `soil(URINE | FECES, load, self, '', carrying)`. Every sink ends with `soilBodyPart(hand, FECES | URINE, small, self,
-  'outer', carrying)` on each hand site. A vessel is never asked what it is (P11).
-- **D7 — The urine line.** `ExcretionDone.urine` is set when `bladderL` was emptied: `dark` under the shipped thirsty
-  line (hydration < 30 %), else `pale` / `yellow` **[GAP 14: where pale ends]**. Sent to self only.
-- **D8 — A gut's drain leaves by the bowel.** A signature `reserve` effect may say `via: bowel`. `Vitals` applies
-  every reserve effect through `drainReserveByEffect`; `Elimination`'s override adds the drained points ÷ 120 to
-  `bowelWaterL`. `bowelWaterL` above a small line reads `now` and speaks the `cramp` line each time it returns after
-  an `excrete`. The load's `pathogens` are the body's live `reach: infect` afflictions' `pathogenLoad`s whose row
-  carries a `via: bowel` effect. `salmonella.yaml` gets the key **[GAP 7: the spelling, and which other rows]**.
-- **D9 — The drain is a premises citation.** A title claim's `wasteSink: <path> | none` (parsed beside `waterSource`
-  in `PackLogic`, stored on `ParcelRecord`, read by `ParcelApi.wasteOf`). `Toilet.flush()`: `premises =
-  location.premisesPath()` → `ParcelApi.wasteOf` → `StuffApi.singleton` (load on use, P7) → `sink.serves(premises)`
-  re-checked at the act (P29: a titleholder cannot point a drain at a sink that does not serve them) → water drawn
-  through `SuppliedMixin` → `sink.takeWaste(load)`. No sink, a sink reporting a state, or no water → the bowl keeps
-  the load and `ExcretionDone.flushed` is false (`wont-flush`); an unflushed bowl smells by its material's `smells`.
-  `Toilet` is a pour target, so `pour <pot> into <toilet>` lands in the bowl **[GAP 10e: does a pour flush]**.
-- **D10 — The sinks.** `Conduit.takeWaste` (disposal only; a supply conduit answers `serves` false) adds to
-  `receivedLoad` by kind (`organic` from solids, `nutrient` from urine) and to `receivedPathogens`; `dischargeLoad()`
-  returns the row's rate plus the received stock's first-order release since `receivedStampS`. The conversion from kg
-  to the catalogue's load units is a water-pack dial the build sets so one household is visible in `analyze water`
-  and small beside the city's 0.6/s. `Reclaimer` (`Singleton`, `ManaPowered`, a bulk slot as its backlog):
-  `takeWaste` adds to the backlog; a reconcile-on-read unmakes backlog while `canDraw` pays; `sinkState()` reports
-  the mana main's state when it cannot draw **[GAP 8: the price's derivation]**. `Midden.takeWaste` turns the load
-  into compost (its `takeRefuse` arithmetic) and keeps `pathogens` on its payload.
-- **D11 — The stall.** `Booth` (`S/platform/thing/Booth.ts`) = `LockableMixin(FixtureMixin(SealableMixin(
-  ExitableVessel)))`, row-bearing, **not** a singleton (a restroom has several; `TpaBooth` becomes
-  `SingletonMixin(Booth)`). Occupancy is `canEnter`: refused while a **present** agent is inside, worded by a reason
-  row the row names (`occupied-stall`; tpa's row keeps its words through its own reason row). *Present* excludes a
-  linkdead body and a parked one; the latch is the occupant's and reads as unlatched when no present occupant is
-  inside. That is the whole of "a paused body never holds one": no event, no move of a body **[GAP 5: pause, and
-  whether sharing a stall with a frozen body is the intended release]**. The inside latch needs no key; `out` from a
-  latched stall unlatches first and words the row's line. Self lines come from the row's `doorWords`.
-- **D12 — The restroom door and the drop-in.** One exit kind row, `/stuff/idea/exits/restroom-door` (`class:
-  /generic-objects/idea/DropInDoor`, `keywords: [restroom, door]`, `warren: /stuff/idea/drop-in/restroom`); an
-  author's door row `extends:` it for its sign. `DropInDoor.computeDestination()`: an authored destination →
-  that place (a staged restroom: an ordinary exit of the same kind); none → `(await
-  StuffApi.singleton(warren)).admit(key)` with `key` derived from the source place's premises path and the exit's
-  direction, so a restart mints the same identity. `DropInWarren` = `SingletonMixin(ZoneMintingMixin(
-  CirculationWarren))`; its row names the zone row, the room row and the reason row for *occupied*.
-  `standUpHolding` wakes the copy zone (`zoneNaming: under-row`; `joins` chosen from `zone.md` so the copy claims no
-  place in the host's graph) and clones the one room; `wireHubExit` binds the room's `out` to the door's source;
-  the room's `premisesPath()` answers the host's. `DropInDoor.canTraverse` refuses while the copy has a present
-  occupant. When the last occupant leaves (`Exitable.onExited` on the room), `sleepHolding` → `destroyCopy`: the next
-  entrant gets a clean clone, which is "keeps nothing". `Exitable.applyExits` learns one thing: an entry with no
-  `destination` is legal when its kind's class extends `DeferredDestinationExit`. A second drop-in archetype is a
-  warren row, a zone row, a room row and a kind row (P25).
-- **D13 — #364.** Reproduce first on a fresh world, twice: a muted, accused character and an untouched one, each kept
-  logged in with no relog, `nourish` then jump, repeated across four jumps (the paths drive's shape). **Leading
-  hypothesis, from the code:** the mute is not the cause (`grep` for a mute's effect in `S/lib` and `S/platform`
-  finds only `Vocal.ts:166`). `reconcileCascade(elapsedSec)` adds the **whole reconcile gap** to a floored reserve's
-  neglect record (`Metabolic.ts:1474`), not the time spent at the floor, and it clears the record only when a
-  reconcile happens to see the reserve at or above 15 %. A `nourish` followed at once by a jump is never seen (the
-  next reconcile is batched under 60 game seconds), so each jump adds its full length to the same record; 61 hours
-  arrive in four jumps. Carol is the one cast member who never relogged (a login runs `settleTheFloor` →
-  `clearNeglectDwell`). **Fix:** accrue the dwell per slice, only for slices that end at the floor, and relieve the
-  record in the slice the reserve passes the clear line. If the reproduction shows the mute matters after all, the
-  wave stops and re-plans in place.
-- **D14 — #317.** (a) `thermalMultiplier()` applies Q10 to an ectotherm at any core, and to an endotherm only below
-  the species band's hypothermic line (`getVitalBand('coreTemperature').survivableMin` plus the shipped onset
-  margin; the build reads `ThermalRegulation`'s cascade lines and uses the same one). `strategy()`
-  (`ThermalRegulation.ts:1585`) is the read. (b) The shiver spend: write the failing unit test first (a body at
-  269.5 K, one 8-hour `reconcileThermalRegulation`, assert satiation fell by at least `shiverW × t ×
-  shiverPctPerJ`), then follow the debit from `regSegment`'s `sat` to `regApplyState`. The price (`:938`) is stated
-  and stays.
-- **D15 — The place's answer.** Authored `restroom:` on a place row or any zone row above it: `none`, or
-  `{ elsewhere: "<the sentence or phrase the place says>" }` **[GAP 10f: key spellings]**. `Location.restroomAnswer()`:
-  an exit of the restroom-door kind here → `door`; else the place's own field; else `getZone().lookupField
-  ('restroom')`. For `none` it continues with `lookupAncestorField` for the first `elsewhere` above (the city's
-  convenience): references are followed upward, never searched (P7). Nothing inherited and no door → `unanswered`.
-- **D16 — The place check.** `lint:restrooms` (`scripts/check-restrooms.ts`), on `templateRows()` + `effectiveRow()`:
-  a place row (`LOCATION_ROOTS`) is *indoor* when its effective class roofs by default (`Room`, `Hall`,
-  `PersistentRoom`, …) or its effective row declares a `roof:` other than `none`; it is *answered* when an `exits:`
-  entry's kind reaches `restroom-door` by `extends:`, or its effective row has `restroom:`, or a zone row on
-  `zoneOf(path)`'s ancestor walk has it. `UNANSWERED_CEILING` is an in-file constant set to the census at the end of
-  W5, through `ratchet()`. The header says what the gate protects and that the next content build drives it to zero.
-- **D17 — NPCs and animals.** `fends` gains `relief` as a fifth `Discomfort`: wanted at `need`, pressing at `now`.
-  `answerFor('relief')` reads `restroomAnswer()` of the place the NPC is in; a `door` or an authored restroom place is
-  the errand's target, the shipped `goToAnswer` teleport takes it there, it `excrete`s at the toilet, washes at a
-  basin in reach (`Hygiene.washHands`), and `returnFromFending()` brings it back, with the two approved lines
-  **[GAP 12: the line for a post that is not a bar]**. No answer → it holds, like anyone. An animal (`holdsIt()`
-  false) deposits when a stock is due: `MANURE` on the floor it stands on, and on ground that carries soil,
-  `addOrganicMatter` (`S/lib/husbandry/Soil.ts:547`); no line (none is approved).
-- **D18 — The lounge.** A new kept room, `/world/lounge/place/restroom` (`class: /platform/place/PersistentRoom`, so
-  its floor, stalls and bowls keep their state), one cell below the host. `LoungeWarren.wireHostFixtures` adds the
-  `down` / `up` pair beside the bar's way (the host-only fixture pattern; satellites reach it through the host).
-  Props: stalls (rows extending a generic-objects `stall` kind, each with a toilet), basins, and the reclaimer
-  **[GAP 2: how many stalls and basins, whether the reclaimer is seen, the room's words]**. The pack's title claim
-  gains `wasteSink: /world/lounge/thing/reclaimer`; the reclaimer's `mainsRef` is the shipped
-  `/world/lounge/thing/mana-main`. The `lounge` and `bar` rows answer `restroom: { elsewhere: … }`. ⛔ Nothing tidies
-  it **[GAP 1]**.
+**The body**
+
+- **D1 — Stocks are fields in physical units, not reserves.** A reserve would appear in every reserve reader and
+  inherit floor-effect cascades. Capacity scales with mass: bladder 0.5 L, bowel 0.4 kg at 70 kg.
+- **D2 — The fill.** In `Elimination`'s overrides, per slice: the bladder takes the kidney's share of the basal
+  hydration drain (points ÷ 120; the share falls under the shipped 30 % line and halves asleep), the water absorbed
+  that the full reserve could not hold (measured around `super.absorbDigestion`), and a diuretic's draw (alcohol
+  grams and the caffeine pool absorbed × a constant, taken out of `hydration`). Sweat lowers hydration elsewhere, so
+  a sweating body spills less. Dials under `body.relief.*` in `settings/body/body.yaml`. A unit test pins two trips
+  in 8.5 game hours on an ordinary day and beer before water.
+- **D3 — Fiber.** `routeIntake` override: residue kg = ingested kg − Σ `BlendLabel.amountsOf` over `water · carb ·
+  sugar · fat · protein`, into `gutTransitKg`; each slice moves the share the stomach emptied into `bowelKg`;
+  `vomit()` clears the transit. A row with no amounts yields none (a skip). Bread reads 41 % (accepted).
+- **D4 — Who.** `WasteMixin` on `Animal`, not `Fauna`. The switch is one setting, `body.relief.mode` (`on` | `off`,
+  the residency mode-string precedent), read in `producesWaste()`; off, the verb answers `does-not`.
+- **D5 — Bands and the limit.** `could` 40 %, `need` 70 %, `now` 90 % (dials). The limit is a dwell,
+  `urgentDwellS`, accrued in slices while `now`, firing `loseControl()` at `body.relief.holdH` (18). It does not
+  accrue inside a night, and the wake is swallowed there as `harm` is.
+- **D6 — One act.** `excretionPlanFor({ where, only })`: not a producer → `does-not`; nothing due → `not-due`;
+  `here` → the floor; a vessel → it (bowel only into one of at least `body.relief.potLitres` that is open, else
+  `wont-do`; holding anything but its own kind → `not-empty`; full → `vessel-full`); bare → a `Toilet` in the body's
+  own container, else `use-stall` when the place holds a `Booth` with a toilet, else the place's
+  `amenityAnswer('restroom')` worded as `through-door` / `elsewhere` / `none-here`. An unanswered or outdoor place
+  words as `none-here` with no nearest. A few game seconds on the shipped engagement.
+- **D7 — Paper, hands, the urine line.** A bowel movement spends from a paper stack in a holder in the body's
+  container (`StackableApi.applyQuantity`); none → a larger hand deposit and `ExcretionDone.paper = false`. Every
+  sink ends with a small deposit on each hand site, carrying the load's `CarriedLoads`. `urine` is `pale` above 60 %
+  hydration, `yellow` 30–60, `dark` below, set only when the bladder emptied, said to self.
+- **D8 — A gut's drain.** A `reserve` effect may say `via: bowel`; `Vitals` applies reserve effects through
+  `drainReserveByEffect`; the override adds the water to `bowelWaterL`, which reads `now` and speaks `cramp` each
+  time it returns. The load carries each live `infect` affliction whose row has such an effect, `from` the body.
+
+**The sinks**
+
+- **D9 — The drain is a premises citation.** `wasteSink: <path> | none` on a title claim → `ParcelRecord` →
+  `ParcelApi.wasteOf`. `Toilet.flush()`: not broken → `location.premisesPath()` → `wasteOf` → `StuffApi.singleton`
+  → `sink.serves(premises)` re-checked at the act (P29) → water through `SuppliedMixin` → `sink.takeWaste(load)` →
+  `wear()`. Any failure keeps the load in the bowl (`wont-flush`); a full bowl refuses (`toilet-full`). An unflushed
+  bowl smells by its material's `smells`.
+- **D10 — The three sinks.** `Conduit.takeWaste` (disposal only) adds to `receivedLoad` by kind and to
+  `receivedCarrying`; `dischargeLoad()` adds the stock's first-order release; the kg → load conversion is a
+  water-pack dial. `Midden.takeWaste` makes compost. `Reclaimer`: D17.
+- **D11 — Toilet and basin.** `Toilet` = `SoilableMixin(DurableMixin(SuppliedMixin(BulkableMixin(FixtureMixin(
+  Good)))))` (the build confirms the base against `Receptacle`'s). Ordinary use soils it and its floor a little with
+  no `by` (wear is nobody's). `Basin` = `SoilableMixin(WaterFixture)`; a hand wash leaves a little film.
+
+**Enclosure, door, answer**
+
+- **D12 — Booth and stall.** `Booth` = `FixtureMixin(SealableMixin(ExitableVessel))`, row-bearing; `canEnter` refuses
+  a second agent with the reason row the row names; self and peer words from `doorWords`. `TpaBooth` =
+  `SingletonMixin(Booth)`. `Stall` = `LockableMixin(Booth)` with an inside latch; `out` from a latched stall
+  unlatches and words the row's line. `Booth.vacate(occupant)` is tpa's show-out, moved: traverse `out`, else the
+  shipped teleport fallback. `Avatar.onLinkdead` calls it before its `parked` return.
+- **D13 — The door and the drop-in.** Kind row `/stuff/idea/exits/restroom-door` (`class:
+  /generic-objects/idea/DropInDoor`, `amenity: restroom`, `keywords: [restroom, door]`, `warren:
+  /stuff/idea/drop-in/restroom`). An authored destination makes it an ordinary exit (staged); none mints:
+  `(await StuffApi.singleton(warren)).admit(key)`, `key` from the source's premises path and the exit's direction.
+  `DropInWarren` = `SingletonMixin(ZoneMintingMixin(CirculationWarren))`: `standUpHolding` wakes the copy zone and
+  clones the one room; `wireHubExit` binds `out` to the door's source; the room answers the host's `premisesPath()`
+  and implements `Vacating`; `canTraverse` refuses while a present occupant is inside; the last occupant's exit
+  runs `sleepHolding` → `destroyCopy`, so the next entrant gets a clean clone. `applyExits` accepts an entry with no
+  `destination` when its kind's class is a `DeferredDestinationExit`.
+- **D14 — The amenity answer.** `amenities: { restroom: none | { elsewhere: "<words>" } }` on a place row or a zone
+  row above it. `amenityAnswer(word)`: an exit here whose kind says `amenity: <word>` → `door`; else the place's
+  field; else the zone's; for `none`, the first `elsewhere` above it; else `unanswered`. References are followed
+  upward, never searched.
+- **D15 — The place check.** `lint:restrooms`: a place row is *indoor* when its effective class roofs by default or
+  its effective row declares a roof; *answered* when an `exits:` kind reaches `restroom-door`, or its effective row or
+  a zone row on `zoneOf`'s ancestor walk has `amenities.restroom`. `UNANSWERED_CEILING` is set to the census at the
+  end of W5, through `ratchet()`.
+
+**The commons, the norms, the beats**
+
+- **D16 — Norms are data the producers read.** `norms: { upkeep: <band>, staffWash: <bool> }` on a place or zone
+  row; `Location.normFor(dimension)` returns the authored value or the default (`marked`; `staffWash` true where the
+  place serves food **[GAP 11]**). The engine never refuses on a norm. The matcher stays venue-blind: a producer
+  compares state to the norm and writes the row only past it, with `norm` and `band` as beat params.
+- **D17 — The record and its producers.** `UpkeepEvent.record` appends one row. Producers:
+  - `left`: `excrete` with `where: here`; leaving a toilet's container with one's own load unflushed in the bowl;
+    `loseControl` (`accident: true`, `avoidable: false`). Written with `by`, `thing`, the act id.
+  - `found`: when a body enters a place or an enclosure holding an open `left` by someone else and the thing's band
+    is past `normFor('upkeep')`. Roles: `of` the leaver, `by` the finder (the witness). This row is the `soil` beat.
+  - `tidied`: a cleaner's `washSite` / `sweepUp` / `flush` of another's load that closes open `left` rows not their
+    own; `onShift` is true when the cleaner is on a shift whose seat `keeps` this place; `witnesses` by the harm
+    ledger's own `witnessesOf` read. This row is the `tidy` beat.
+  - `unwashed`: a body leaves a place that holds a basin with soiled hands and at least one witness present; `staff`
+    is true when it is on shift at a Business operating in a place whose norm is `staffWash`. This row is a `soil`
+    beat with `what: hands` **[GAP 4]**.
+  "Whose dirt" is read from the open `left` rows for `(place, thing)`, by the ledger (nothing cached, a restart loses
+  nothing). No who-left-it state is added to `Soilable`.
+- **D18 — The three beats.** `soil` roles `soiler` (person); `tidy` roles `tidier`, `soiler`; `trace` roles
+  `carrier`, `sick`. `UpkeepEvent.occurrences()` maps `found` and `unwashed` → `soil`, `tidied` → one `tidy` per
+  soiler. `BEAT_VOCABULARY_VERSION = 3` in the same commit as the list, the test pin and `narrative.md`.
+- **D19 — Trace.** `CarriedLoads` ride from the waste to the hand (`carried`), to the food (`kitInoculum` copies the
+  maker's `handInoculum()` onto the payload beside `pathogens`), to the eater (`exposeToPathogens` stamps
+  `carriedFrom` on the affliction). When that affliction's symptoms begin, the body writes an `AccountabilityEvent`
+  of kind `traced` (carrier, sick, organism, the carrying act as cause), which is the `trace` beat **[GAP 3: what
+  traces]**. The shipped meal `harm` row is unchanged.
+- **D20 — Fouling.** `excrete` with `where: here` in a place whose `ParcelApi.ownerOf` is a player other than the
+  actor records shipped `harm` (`consented: false`, `sessionId: foul:<place>:<act>`) **[GAP 12: an owner that is not
+  a person]**.
+- **D21 — The seat's contract.** A position with `keeps` writes `claimed` at clock on (and at an NPC's shift start
+  in the roster tick), and at the shift's end `fulfilled` when every kept place's worst band is within its norm,
+  else `breached`. `contractId` is `shift:<organization>:<position>:<holder>:<onShiftSince>`; the counterparty is
+  the Business's appointing authority. Params carry `duty: upkeep`.
+- **D22 — The tropes.** Ten rows in `C/morality-commons/content/tropes/`, each with an authored `key:`:
+
+  | row | closes on | where |
+  |---|---|---|
+  | `leaving-it-for-the-next-person` | `soil` | `what: place`; regard to `witnesses` of `soiler` |
+  | `cleaning-up-after-someone-else` | `tidy` | `onShift: false`, `accident: false` |
+  | `covering-for-someone` | `tidy` | `accident: true` |
+  | `didnt-wash-your-hands` | `soil` | `what: hands`; a second row or a `where` alternative for `staff: true` |
+  | `just-doing-the-job` · `letting-it-go` | `keep` · `break` after `promise` | `duty: upkeep`, `same: [contractId]` |
+  | `typhoid-mary` | `trace` | renown from `sick` |
+  | `fouling-someones-doorstep` | `harm` | a param the D20 row sets |
+  | `mocking-the-accident` · `customers-only` · `the-stall-hog` | **[GAP 1]**: no shipped or new beat carries them |
+
+  Tellings: the three in the transcript, word for word; the rest **[GAP 5]** with every write's magnitude.
+
+**The lounge and its keepers**
+
+- **D23 — The restroom level.** `/world/lounge/place/restroom` (`PersistentRoom`), one cell below the host;
+  `LoungeWarren.wireHostFixtures` adds `down` / `up`. Props: three `Stall` rows (each a toilet and a paper holder),
+  two basins with soap dishes, the reclaimer. `norms: { upkeep: clean }`; the bar row `norms: { staffWash: true }`;
+  the lounge and bar rows `amenities: { restroom: { elsewhere: "The restroom is downstairs." } }`. The pack's title
+  claim gains `wasteSink: /world/lounge/thing/reclaimer`.
+- **D24 — The reclaimer.** `Reclaimer` (`Singleton`, `ManaPowered` on `mainsRef: /world/lounge/thing/mana-main`, a
+  bulk slot as backlog, `returnsTo: /world/lounge/thing/cistern`). `takeWaste` holds the load; reconcile-on-read
+  returns the water (flush water, urine's water, the bowel's) to the cistern by `BulkableApi.transfer` and unmakes
+  the solids at a price derived from rows: the solids' mass × the `waste` material's `specificHeat` × the rise to
+  its authored ashing temperature, ÷ η 0.85, at 1 kJ/τ. `sinkState()` reports the main's state when it cannot draw.
+- **D25 — Supplies.** A paper roll is a stack of sheets (a `Good` with `Stackable`, material tagged
+  `toilet-paper`), a holder and a dish are small containers. Two `parLines` on the bar (`toilet-paper`, `soap`,
+  `unit: count`). `put` restocks.
+- **D26 — Wear.** `Toilet.flush()` calls `wear()`; broken → `wont-flush`. trade-plumbing gains a `water-closet`
+  recipe (`discipline: plumbing`, output the toilet row), so `disciplineOf` reads plumbing for a repair, and its
+  Discipline row and wiki guide grow to drains.
+- **D27 — Stew and the seat.** Position `cleaner` on the bar's Business: `hiring: on-the-spot`, `headcount: 2`,
+  `keeps: [restroom, the lounge rooms]`, `duties: [{ brain: /lib/behavior/tidies, trigger: candidate, while:
+  shift }]`, a wage **[GAP 6: who pays, and the rate]**. Stew (`/world/lounge/agent/stew`, a `Cast` on
+  `Constructa sapiens`, the slate's traits and keywords, no `fends`) holds one place by a roster slot; the other is
+  the opening a player takes. `tidies` stands down while another holder of its seat is on shift **[GAP 7]**. On its
+  beat it walks `config.rooms` in turn with `ctx.goTo` and in each does what is due through the objects' own
+  methods, speaking the approved line for each: wash a floor, toilet or basin past the place's norm; refill an
+  empty holder or dish from `config.store`; carry glassware to `config.rack`; `checkIn` anything else loose on the
+  floor at `config.lostAndFound` for its chattel owner. A broken toilet it reports **[GAP 9]**. The lost-and-found
+  box is a kept `Locker` row at the bar.
+- **D28 — NPCs and animals.** `fends` gains `relief` (wanted at `need`, pressing at `now`); `answerFor('relief')`
+  reads `amenityAnswer`; the errand goes, `excrete`s, washes when the post's place says `staffWash`, and returns,
+  with `steps-away` / `comes-back`. An animal deposits `manure` where it stands when due (and on ground that carries
+  soil, `addOrganicMatter`, `S/lib/husbandry/Soil.ts:547`); a `housetrained` one calls `emptyUnseen()`.
+
+**The bugs**
+
+- **D29 — #364.** Reproduce on a fresh world: a muted, accused character and an untouched one, both kept logged in,
+  `nourish` then jump, four times. Leading hypothesis from the code: `reconcileCascade(elapsedSec)` adds the whole
+  reconcile gap to a floored reserve's neglect record (`Metabolic.ts:1474`) and clears it only if a reconcile sees
+  the reserve refilled, which a `nourish` followed at once by a jump never allows; Carol never relogged, and a login
+  clears the dwell. The mute's only effect in the mudlib is on speech (`Vocal.ts:166`). Fix: accrue per slice at
+  the floor, relieve in the slice the reserve passes the clear line. If the reproduction disagrees, re-plan the
+  wave in place.
+- **D30 — #317.** `thermalMultiplier()` applies Q10 to an ectotherm, and to an endotherm only below its band's
+  hypothermic line (`strategy()`, `ThermalRegulation.ts:1585`; the cascade's own line). For the shiver spend, write
+  the failing test first (269.5 K, eight hours, satiation falls by at least `shiverW × t × shiverPctPerJ`), then
+  follow the debit from `regSegment` to `regApplyState` (`:956`). The stated price (`:938`) stays.
 
 ## ⭐⭐ Host placement
 
-| piece | host | what composing it claims | share that answers yes |
+| piece | host | claims | share that answers yes |
 |---|---|---|---|
-| `EliminationMixin` | `Creature` | every body has a bladder and a bowel | every living body of an `Animal`-class species: all players, all Cast and Extras, kept animals, beasts, livestock bodies. No: shades, constructed people, corpses (3 body kinds of roughly a dozen). Not `Character` (animals go too), not `Avatar` (P13). **Flag F1** |
-| `WasteMixin` | `Animal` (species) | every animal kind produces waste | all rows of `Animal`, `Person`, `Domesticate`, `AquaticAnimal`; a fish answers yes and its deposit goes nowhere in water. **Flag F2** |
-| `holdsIt()` | `Elimination`, overridden on `Character` | a person holds, an animal does not | n/a: a rule, both answers used |
-| `receivedLoad` + two | `Conduit` | every conduit can receive waste | **only disposal conduits** (one shipped row, `city-outfall`; every other `Conduit` row is supply). The class already hosts `dischargeLoadPerSecond` and `dischargeKind` on the same terms. **Flag F3** |
-| `carried` | `SoilableMixin` | any soilable surface can carry a live load | empty until an infected deposit lands; the `stains` precedent. Authored-data carve-out does not apply (it is state): **Flag F4** |
-| `restroom` (authored) | `Location`, zone | a place says where you go | authored data: most rows inherit; the carve-out applies |
-| `restroomAnswer()`, `premisesPath()` | `Location` | every place can answer both | every place answers `premisesPath()` truly; outdoors `restroomAnswer()` is not asked by the gate and reads `unanswered` or an inherited district answer. **Flag F5** |
-| `wasteSink` | `ParcelRecord` | a premises cites its drain | as `waterSource`: inherited by most claims |
-| `SuppliedMixin` | `WaterFixture`, `Toilet` | the fixture draws from its premises | all of both |
-| `LockableMixin` on `Booth` | every booth, the TPA's included | a booth can be latched from inside | the stall rows yes; the TPA booth gains a latch its doc comment says it does not want (`TpaBooth.ts:35`). If the owner wants it latch-free, `Stall` becomes `LockableMixin(Booth)` in generic-objects. **Flag F6** |
-| `Toilet` | its rows | n/a | all |
-| `relief` Discomfort | `NPC` | every NPC body can need to go | those of an `Animal`-class species; `producesWaste()` false returns no discomfort |
-| `'need'` wake | any sleeper | the urge wakes whoever sleeps and holds | persons; an animal never reaches `now` asleep (it goes when due) |
+| `EliminationMixin` | `Creature` | every body has a bladder and bowel | every living body of an `Animal`-class species; not shades, constructs (Stew), corpses: about 3 body kinds in a dozen. **F1** |
+| `WasteMixin` | `Animal` species class | every animal kind produces waste | all `Animal`, `Person`, `Domesticate`, `AquaticAnimal` rows; a fish's deposit meets water. **F2** |
+| received-load fields | `Conduit` | every conduit can take waste | one shipped disposal row; every other conduit is supply. **F3** |
+| `carried` | `SoilableMixin` | any soilable surface can carry a sourced load | sixteen host classes; non-empty only where infected waste or an infected hand has touched. **F4** |
+| `amenities`, `norms` (authored) | `Location`, zone | a place says where you go and what it expects | authored data; most inherit |
+| `amenityAnswer`, `normFor`, `premisesPath`, `commonsState` | `Location` | every place answers | all for `normFor` (a default) and `premisesPath`; `amenityAnswer` is asked indoors. **F5** |
+| `amenity` | every exit kind | any way can lead to an amenity | one kind row of the shipped dozens. Authored data, but on every exit. **F6a** |
+| `housetrained` | `KeptAnimal` | any kept animal may be | one row (Pilot). **F6** |
+| `keeps` | every position | any seat may keep places | one seat. Authored data beside `fulfills` |
+| `Basin` = `Soilable(WaterFixture)` | basin rows | a basin gets dirty | all basin rows; taps, pumps and the tub are untouched |
+| `Toilet` (`Soilable`, `Durable`, `Supplied`) | toilet rows | all | all |
+| `Booth` | stalls, the TPA booth | one occupant, shown out | all; the latch is `Stall`'s alone |
+| `Vacating` call | `Avatar.onLinkdead` | a drop empties an enclosure | only what a connection can mean; a body outside an enclosure does nothing |
+| shift contract rows | `EmploymentLogic` | a shift can be a promise | only seats with `keeps` |
+| `'need'` wake | any sleeper that holds | persons | an animal goes when due |
+| `relief` discomfort | `NPC` | an NPC can need to go | those whose species produces |
+| `carriedFrom` | an affliction record | an illness can know its source | infections caught from a carried load only |
 
-No guard re-narrows a host. `producesWaste()` is the species capability read, the shape `doesSleep()` has.
+No guard re-narrows a host: `producesWaste()` is the species capability read, the shape `doesSleep()` has.
 
 ## Convention conformance
 
-- **`props:` / `cast:`** for every new placement (stalls, toilets, basins, the reclaimer); no `container:`.
-- **Locations, not rooms**; the restroom level is a `PersistentRoom` by class (persistence chosen per content, P6).
-- **Namespaces.** Kernel classes under `S/platform/thing` and `S/lib/{metabolism,species,supply}`; generic-objects'
-  classes under its root (`/generic-objects/idea/DropInDoor`, `/generic-objects/idea/DropInWarren`,
-  `/generic-objects/place/DropInRoom`) with rows in the commons (`/stuff/idea/exits`, `/stuff/idea/drop-in`,
-  `/stuff/thing/fixture`, `/stuff/thing/vessel`, `/stuff/place/room`); arcana's `Reclaimer` at
-  `/system/arcana/thing/Reclaimer`; dirt rows in `C/platform/content/dirt/`; bulk rows in
-  `C/base-library/content/stuff/idea/material/bulk/`.
-- **Module scope declares**; no new module category, no free helper, no new `eslint-disable`.
-- **Imports.** Packs import the kernel by package specifier. generic-objects does not import the water pack or
-  arcana; the lounge's `package.json` already depends on arcana and needs nothing of the water pack.
-- **Verbs on objects**: `body.excrete`, `toilet.flush`, `sink.takeWaste`, `location.restroomAnswer`.
-- **P3** every failure is a reason row, a recorded skip (a food row with no amounts; a floor that takes no soil) or a
-  typed throw (`takeWaste` on a sink that does not serve the premises is a programmer's error, checked first).
-  ⚠ `Hygiene.soilFrom`'s silent no-op is not used for `here`: the body reaches the floor itself and, where there is
-  none, the plan answers a refusal the build words from the shipped lines or records as a gap.
-- **P4** `WasteSink` is the kernel protocol between generic-objects, water and arcana. **P5** above. **P6** above.
-  **P7** the sink, the warren and the supply load by `StuffApi.singleton` on an authored path; no boot entry.
-- **P18 / P20** no value moves off a row. **P22** no shim: the toilet row changes class and `content` is `keep`, so
-  the MR notes a content reset at deploy. **P23** n/a. **P24** no write to an unloaded record; `Conduit` and
-  `Reclaimer` write their own fields. **P25** no code table: sinks, doors, warrens and answers are rows. **P26** the
-  booth move is one class file; the citer census is `grep -rn "TpaBooth\|BoothChassis"` plus the tests that build
-  `tpa/src/thing` paths from pieces (W4 lists them before moving). **P27** n/a. **P30** nothing is per connection.
-  **P31** no field names a person. **P32** in memory only: the ladders' last band (first note after a restart is
-  silent, the shipped rule), a booth's arrival timers (shipped), the drop-in's live copy (re-minted clean, which the
-  requirements ask for). **P33** no private record.
-- **Gates this build must pass:** `lint:family` whole, with attention to `lint:instanceable`, `lint:module-scope`,
-  `lint:imports`, `lint:mixin-names` (`Mixins.Elimination`, `Mixins.Waste`, `Mixins.Supplied`), `lint:mixin-clusters`
-  (`Soilable`, `Vitals`, `Location` each gain members), `lint:object-verbs`, `lint:lib-statics`, `lint:one-word`,
-  `lint:command-views`, `lint:folders` (`platform/thing` and `reasons/` counts), `lint:row-repeats`, `lint:schema`,
-  `lint:locations`, `lint:reachability`, `lint:data-ideas`, `lint:boundary-roles`, `lint:counters`, and the new
-  `lint:restrooms`. A ceiling that would rise gets a caller audit, never `@internal`.
+- `props:` / `cast:` for every placement; no `container:`. Locations, not rooms; kept by class (P6).
+- Namespaces: kernel under `S/platform/thing`, `S/lib/{metabolism,species,supply,place,boundary,upkeep,behavior}`;
+  generic-objects' classes under `/generic-objects/…` with rows in the commons; arcana's `Reclaimer` at
+  `/system/arcana/thing/Reclaimer`; dirt rows in `C/platform/content/dirt/`; bulk rows in base-library; tropes in
+  `/morality`; the recipe in trade-plumbing; lounge rows under `/world/lounge`.
+- ⚠ `S/lib/upkeep/` is a **new subsystem folder** for one record class. CLAUDE.md asks that a new folder be
+  proposed: it is proposed here (the pattern-1 record has no home in `cleanliness`, `employment` or `narrative`).
+  No new module category.
+- Module scope declares; no free helper; no new `eslint-disable`. Packs import the kernel by specifier only;
+  generic-objects imports neither water nor arcana; nothing imports `morality-commons` (`lint:tropes`).
+- Verbs on objects: `body.excrete`, `toilet.flush`, `sink.takeWaste`, `location.amenityAnswer`, `booth.vacate`.
+- **P3** every failure is a reason row, a recorded skip, or a typed throw checked first. `Hygiene.soilFrom`'s silent
+  no-op is not used for `here`. **P4** `WasteSink`, `Vacating`. **P5** above. **P7** sink, warren, supply, store
+  load by `StuffApi.singleton` on authored paths; no boot entry (Stew acts while watched; the bar's Business is
+  already booted). **P18 / P20** no value leaves a row. **P19** `Reclaimer` is one object (its state is its own),
+  not the TPA's Business-plus-works split. **P21** `Elimination` is a mixin. **P22** no shim; the toilet and basin
+  rows change class and `content` is `keep`, so the MR notes a content reset. **P23** n/a. **P24** above. **P25**
+  amenities, norms, sinks, seats and tropes are rows; the second instance of each pattern is named in the
+  requirements' table and needs rows only. **P26** the booth move's citer census is
+  `grep -rn "TpaBooth\|BoothChassis"` plus tests that build `tpa/src/thing` paths from pieces. **P27** n/a.
+  **P29** a titleholder authors `norms`, `amenities` and `wasteSink`: norms are read by tropes only and can refuse
+  nothing; `serves` is re-checked at the flush; a home-authored `norms: { upkeep: clean }` can make a visitor's act
+  a trope there, which is the venue's norm working. **P30** nothing is per connection. **P31** `by` / `of` on the
+  record are identity paths, attribution on a ledger; no name is stored. **P32** in memory only: the ladders' last
+  band, a booth's arrival timers, a live drop-in copy (re-minted clean), `tidies`' place on its round (it starts the
+  round again; step 50's "Stew on his round" is met by his standing on stage and resuming). **P33** no private
+  record.
+- **Gates:** `lint:family` whole. Watch `lint:schema` (the new collection), `lint:tropes`,
+  `lint:characterization` (no new write outside the matcher; no new `occurred` seat), `lint:instanceable`,
+  `lint:mixin-names`, `lint:mixin-clusters` (`Soilable`, `Vitals`, `Location`), `lint:lib-statics`,
+  `lint:object-verbs`, `lint:one-word`, `lint:command-views`, `lint:folders`, `lint:row-repeats`, `lint:locations`,
+  `lint:reachability`, `lint:data-ideas`, `lint:counters`, and the new `lint:restrooms`.
 
 ## Waves
 
-Each wave ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`, at one commit.
+Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`, at one commit.
 
-- **W0 — the two bugs.** D13, D14. Files: `S/lib/metabolism/Metabolic.ts`, `S/lib/thermal/ThermalRegulation.ts`,
-  new tests beside them. Acceptance: the fresh-world reproduction of #364 fails before and passes after; the
-  shivering body spends more satiation than the warm one over eight hours in a unit test. Commit
-  `fix(metabolism): the neglect dwell counts floor time; Q10 only below a hypothermic core (#364 #317)`.
-- **W1 — the body fills.** N1 (fill, bands, fields, setters, the night, `emptyUnseen`), N2, D1-D5 without the
-  limit's effects, the caffeine route, `BodyState.relief`, the cue, the mind feed (`MIND_FEEDS`, `Animal`'s
-  initializer, `hominid.yaml`, `mindThrottle` **[GAP 6: the two numbers]**), `NPC.refreshBody`, the test hook,
-  `Mixins` constants, dials. A `prune` food material row with `nutrientAmounts` (no prune row exists in any pack;
-  step 31 eats one), beside the dried fruit the build finds in the food materials. The dirt rows and bulk rows **[GAP 10g: their adjectives and smell words]**. Acceptance:
-  the rate test, the diuretic test, the fiber test (bread and prunes against milk of the same mass), the night test
-  (a night from empty lands in `could`), a shade stays at zero. ⚠ The limit does not fire yet (`loseControl` is W2),
-  so this commit cannot soil anything.
-- **W2 — `relieve`, the floor, a vessel, the limit, the loop through hands.** The view, the controller, the reason
-  rows, D6 for `here` and `in`, D7, `loseControl`, the `'need'` wake, `Soilable.carried`, `Hygiene.handInoculum`,
-  `kitInoculum` and treatment, D8 with `Vitals.drainReserveByEffect`, the chamber pot and cup rows, `Midden` as a
-  sink. The six census drives. Acceptance: unit tests for each refusal and each sink; drive steps 1, 10-13, 20, 21,
-  30-34 pass on a dev world.
-- **W3 — the water closet and the drain.** N3, N4, N5, D9, D10's `Conduit`, `wasteSink` end to end
-  (`PackLogic`, `ParcelRegistry`, `ParcelRecord`, `ParcelApi.wasteOf`), `Location.premisesPath()`, the toilet row,
-  the archetype test rewritten to assert what the toilet now does, the three *nevers* reworded, the Terminus title
-  claims that get `wasteSink: …/city-outfall` (the homes' and the café's extents). Acceptance: steps 23, 24, 35's
-  sewer half; `WaterFixture`'s tests untouched and green.
-- **W4 — the stall.** N6, D11; tpa's chassis deleted; reason rows; the generic-objects `stall` kind row. Acceptance:
-  `tpa-booth.integration.test.ts` green with only its imports changed; a latched stall refuses a second entrant and
-  admits one when its occupant is linkdead; `eternal-city.dirty` re-run once.
-- **W5 — the door, the drop-in, the answers, the gate.** N7, D12, D15, D16; `applyExits`; the Terminus café's door,
-  the shop's `none`, the public convenience **[GAP 10h: its name and where it stands]**; `lint:restrooms` with its
-  ceiling. Acceptance: steps 14, 15, 17, 18, 19.
-- **W6 — the reclaimer and the lounge.** N8, D18. Acceptance: steps 3-9.
-- **W7 — NPCs and animals.** D17. Acceptance: steps 25, 26; Dave's two lines.
-- **W8 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (36 steps),
-  `sanitation.soak.dirty.wire.test.ts`, `e2e/tests/sanitation-walk.spec.ts`, help topics for `relieve`, a new
-  `docs/subsystems/sanitation.md` plus the edits to `metabolism.md`, `mind.md`, `cleanliness.md`, `water-supply.md`,
-  `watershed.md`, `furnishing.md`, `boundary.md`, `zone.md`, `behavior.md`, `sleep.md` (index lines in `CLAUDE.md`
-  are the sweep's). The watch-mode mark **[GAP 4]**. Then the one full `pnpm test` at code-complete.
+- **W0 — the two bugs.** D29, D30. `Metabolic.ts`, `ThermalRegulation.ts`, tests.
+- **W1 — the body fills.** N1 (fill, bands, fields, the night, `emptyUnseen`), N2, D1-D5 without the limit's
+  effects, the caffeine route, the `BODY` word, the cue, the mind feed (0.9 / 0.75), `housetrained`,
+  `NPC.refreshBody`, the test hook, dirt and bulk rows (*urine-stained*, *fouled*, *stale urine*, *a sewer*), a
+  prune row. The limit cannot fire yet.
+- **W2 — `relieve`.** The view, controller and reason rows; D6-D8; `loseControl`; the `'need'` wake; `carried` with
+  its source; `handInoculum` into `kitInoculum` and treatment; the chamber pot, cup, paper roll and holder rows;
+  `Midden` as a sink. The six census drives.
+- **W3 — the water closet.** N3-N6, D9-D11; `wasteSink` end to end; `Location.premisesPath()`; the toilet and basin
+  rows; the archetype test rewritten; the three *nevers* reworded; the Terminus claims.
+- **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
+- **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
+  shop and public convenience.
+- **W6 — the commons, the norms, the beats.** N11, N12, D16-D20; the schema doc and `gen:schema`; the three
+  cleaners' `by`; `AccountabilityEvent`'s kind; the matcher's Extra guard; `Beat.test.ts`; `narrative.md` § Beats in
+  the same commit as the version.
+- **W7 — the seat's contract and the tropes.** `keeps`, D21, D22 (the seven expressible rows; the three under GAP 1
+  when answered); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
+- **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, pars, the
+  lost-and-found box.
+- **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
+  animals.
+- **W10 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (50 steps),
+  `sanitation.soak.dirty.wire.test.ts` (5 spans), `e2e/tests/sanitation-walk.spec.ts`, help for `relieve`, a new
+  `docs/subsystems/sanitation.md` and the edits to the subsystem docs the build touched. Then the one full
+  `pnpm test`.
 
-W0 is independent. W1 → W2 → W3 are a chain. W4 and W5 depend on W3 (a stall and a drop-in each hold a toilet) but
-not on each other. W6 needs W3 and W4. W7 needs W5. Each lands by itself: after W2 a body can always go (floor,
-vessel); every later wave adds a sink.
+W0 is independent. W1 → W2 → W3 chain. W4 and W5 need W3. W6 needs W2 (producers) and W3 (the unflushed bowl); it
+does not need W4 or W5. W7 needs W6. W8 needs W3, W4, W6. W9 needs W5, W7, W8. After W2 a body can always go; every
+later wave adds a sink, a place or a reader.
 
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| `relieve` | `bulk/relieve.yaml` | `EliminationMixin.commandContributions.self` (merged with `MetabolicMixin`'s; a binder test types the verb, never instantiates the controller) | reason rows | reasons word on use | `where` optional; `in` needs a pour target; no required arg without a default |
-| the urge | n/a | `ExertingMixin.noteBodyState` | dials seeded in `settings/body/body.yaml` | on reconcile | n/a |
-| a toilet | bare `relieve` | the toilet in the body's container | `toilet.yaml` → `class: /platform/thing/Toilet`; the premises' `wasteSink` claim | sink and supply by `StuffApi.singleton` at flush | n/a |
-| a stall | `go stall`, `lock stall` | the booth's entry exit (`go`'s `~reachable:[class.ExitableVessel]` scope); `LockableMixin` | `stall` kind row + `props:` | staged with its room | `lock`'s shipped validators |
-| a restroom door | `go restroom` | the exit's keywords from the kind row | an `exits:` entry naming the kind | the warren on first traverse | n/a |
-| the drop-in | (the door) | `DropInDoor.computeDestination` | warren row, zone row, room row | `admit(key)` | n/a |
-| the answer | `relieve` (refusal wording) | `Location.restroomAnswer()` | `restroom:` on a place or zone row, declared in `fieldMeta` | zone lookup | n/a |
-| the reclaimer | (the flush) | `wasteSink` claim | `reclaimer.yaml`, `mainsRef` | `StuffApi.singleton` at flush | n/a |
-| the NPC task | n/a | `fends` on `person.yaml` (shipped) | none new | the beat | n/a |
-| the mind feed | n/a | `mind:` on `hominid.yaml`; `Animal`'s initializer | `MIND_FEEDS` | species on use | n/a |
-| the gut's route | n/a | `via: bowel` on a condition row | `salmonella.yaml` | the condition on affliction | n/a |
+| `relieve` | `bulk/relieve.yaml` | `EliminationMixin.commandContributions.self`; a binder test types the verb | reason rows | on use | `where` optional; no required arg without a default |
+| a toilet | bare `relieve` | the toilet in the body's container | the row's class; the premises' `wasteSink` | sink and supply at flush | n/a |
+| a stall | `go stall`, `lock stall` | the booth's entry exit; `Stall`'s latch | `stall` kind row, `props:` | with its room | shipped |
+| a restroom door | `go restroom` | the kind row's keywords | an `exits:` entry naming the kind | the warren on first traverse | n/a |
+| the answer | (the refusal's words) | `Location.amenityAnswer` | `amenities:` declared in `fieldMeta` | zone lookup | n/a |
+| norms | n/a | `Location.normFor` at each producer | `norms:` declared in `fieldMeta` | zone lookup | n/a |
+| the record | n/a | the producers in D17 | `upkeep_events` in `Collections` | n/a | n/a |
+| a beat | n/a | `UpkeepEvent.afterSave` → `NarrativeApi.recorded` | `Beat.ts` | the matcher re-reads the stored row | n/a |
+| a trope | n/a | closing beat index (`TropeCatalogue.closingOn`) | the row, installed with the pack | the catalogue on a beat | `where:` params spelled as the producer writes them (a misspelled param never matches and says nothing: each trope gets a unit test that fires it) |
+| the reclaimer | (the flush) | the claim's `wasteSink` | its row, `mainsRef`, `returnsTo` | at flush | n/a |
+| the cleaner seat | `job apply`, `clock on` | the position on the Business | `business.yaml` | the booted Business | shipped |
+| Stew's round | n/a | the seat's `duties` lent by `reconcileSeats` | `tidies` config | the beat | n/a |
+| repair | `repair toilet` | `Durable` + a kit in reach | the recipe naming plumbing | `RecipeCatalogue.recipeFor` | shipped |
+| lost and found | `rack reclaim` (shipped) **[GAP 10]** | the `Locker` | the box row | with the bar | shipped |
+| the NPC task | n/a | `fends` on `person.yaml` | n/a | the beat | n/a |
+| the mind feed | n/a | `mind:` rows | `MIND_FEEDS` | species on use | n/a |
 
 ## Acceptance-criteria coverage
 
 | criterion | waves |
 |---|---|
-| the urge in words; alcohol sooner | W1 |
-| the lounge stall that locks; nobody perceives more than a door and a flush | W4, W6 |
-| a café's restroom door, a room of one, a second player waits | W5 |
-| a shop with none says where | W5 |
-| every indoor place has an answer | W5 (the gate and its ceiling; zero is the next content build's, per the requirements) |
-| hands dirty after, clean after `wash` | W2 |
-| with nowhere to go you can still go; it shows and smells | W2 |
-| the limit, once, plainly | W2 |
-| the urge wakes a sleeper; a night's worth at most | W1, W2 |
-| the lounge's toilets stop flushing without mana | W6 |
-| a Terminus house's toilet shows downstream | W3 |
-| Dave steps away and washes up | W7 |
-| an animal soils the floor | W7 |
-| a shade never needs to go | W1 |
-| a muted, accused character does not die of thirst | W0 |
-| a shivering body burns more | W0 |
-| a pressing need slows steadying | W1 |
-| roughage against milk | W1 |
-| the urine line | W2 |
-| salmonella is diarrhea; an unwashed cook passes it on | W2 |
-| everything survives a restart | W3, W4, W5, W6 (step 36) |
+| the body: urge, alcohol sooner, roughage, the urine read, the mind, the limit, the wake and the night | W1, W2 |
+| the lounge restroom: a locking stall, a door and a flush only, hands and paper, no mana no flush | W2, W4, W8 |
+| Stew keeps it, restocks, busses, fills the box; a player takes the seat and is paid | W8, W9 (payer: GAP 6) |
+| a worn toilet waits for a plumber | W3, W9 |
+| leaving it fouled, cleaning up after someone | W6, W7 |
+| the same act, two venues | W6, W7 |
+| an unwashed cook, traced | W2, W6, W7 (GAP 3) |
+| a café's door, a shop's answer | W5 |
+| every indoor place answers, or is under the ceiling | W5 |
+| with nowhere to go | W2 |
+| a house's toilet downstream | W3 |
+| Dave steps away and washes | W9 |
+| an animal soils; Pilot does not | W1, W9 |
+| a shade and Stew never go | W1, W9 |
+| the two bugs | W0 |
+| a restart | W3-W9 (step 50) |
 
-Unmapped: **the soak drive's first step** (Steward's rounds keep the restroom short of *filthy*) has nothing to run
-against [GAP 1]; **the watch-mode mark** [GAP 4].
+Not coverable as written: steps 19 (the mocking half) and 49, and *The Stall Hog* (GAP 1).
 
 ## Test & gate strategy
 
-**Unit** (beside the source): the fill arithmetic and the session rate; the diuretic; fiber; the night; every
-`excretionPlanFor` branch; the limit's dwell and its freezes (linkdead, out of story, `_inNight`); `carried` cleared
-by a wash; `handInoculum` through `kitInoculum`; `drainReserveByEffect`; `Toilet.flush` against a fake `WasteSink`
-and a fake supply; `Conduit.takeWaste` and the release arithmetic (the game week of a household's use against the
-river's decay is proved here, by arithmetic); `Reclaimer` paying and backing up; `Booth` occupancy with an absent
-occupant; `DropInWarren` mint, occupied, restage; `restroomAnswer` over a zone chain; the gate's own fixtures (a row
-with no answer fails, `none` passes); #364 and #317. Every test touching the wired runtime imports `test-bootstrap`.
+**Unit:** the fill and the session rate; the diuretic; fiber; the night; every `excretionPlanFor` branch; the
+limit's dwell and its freezes; paper; `carried` with its source through hand, food and eater, cleared by a wash;
+`drainReserveByEffect`; `Toilet.flush` against fakes, its wear and its full bowl; `Conduit.takeWaste` and the
+release arithmetic (the outfall's week against the river's decay is proved here); `Reclaimer` returning water,
+pricing solids, backing up; `Booth` occupancy and `vacate`; `Stall`'s latch; `DropInWarren` mint, occupied, restage;
+`amenityAnswer` and `normFor` over a zone chain; each `UpkeepEvent` producer and `occurrences()`; one test per trope
+that fires it and one that does not (the dive bar's norm); the shift's `fulfilled` and `breached`; `tidies` over a
+two-room fixture (a month of flushes wearing a toilet is arithmetic here); the gate's own fixtures; #364; #317.
 
-**Blocking drive** (`sanitation.dirty.wire.test.ts`; each checkpoint is made to fail once before it is trusted, B2):
+**Blocking drive** (each checkpoint failed once on purpose first):
 
-| step | pace | staged by |
+| steps | pace | staged by |
 |---|---|---|
-| 1 | instant | n/a |
-| 2 | short | `advanceWorldClock('1h')`; a second character on water for the comparison |
-| 3-7 | instant | player verbs; `stage(body, 'setBladderL', …)` only to make the need due for 4 |
-| 8 | instant | read the reclaimer's backlog and the mana main's τ through `stage` getters |
-| 9 | instant | `stage` the mana main's charge to zero, then back |
-| 10-12 | instant | player verbs after a staged need |
-| 13 | staged | `stage(body, 'setUrgentDwellS', hold − 60)` then one short advance: the limit is never waited for |
-| 14-15, 17 | instant | player verbs in the Terminus fixtures |
-| 16, 24 | instant | read `city-outfall`'s received load; `analyze water` downstream |
-| 18 | instant | `testharness soil` on the drop-in's floor, leave, re-enter |
-| 19 | instant | run `lint:restrooms` against a fixture row and the tree |
-| 20 | short | `stage` a need just under `now`, `sleep`, advance |
-| 21 | short | close the session, advance a night and more, reopen |
-| 22 | instant | close the session of a character in a latched stall (the shipped drop), then a second character enters **[GAP 5]** |
-| 23 | instant | player verbs |
-| 25 | short | `stage` Dave's need, wait a beat (`realMsFor`) |
-| 26 | short | `stage` an animal's stock due indoors and outdoors |
-| 27 | instant | `testharness species` to a shade |
-| 28 | instant | a mute and an open case by the paths drive's own steps; `nourish`; four chained jumps |
-| 29 | short | `testharness air-pin` cold on one of two bodies; an 8-hour advance |
-| 30 | short | `testharness mind` to the same level on a body at `now` and one relieved; a shade beside them |
-| 31 | instant | `eat`/`drink` then advance through digestion (the advance is the step's only clock use) |
-| 32 | instant | `testharness pool` hydration low for the second read |
-| 33 | short | `testharness afflict` salmonella with its incubation staged past |
-| 34-35 | instant | `serve` unwashed, then washed; read the drink's, the floor's and the conduit's loads |
-| 36 | instant | `restartWorld()` |
+| 1, 3-9 | instant | player verbs; `stage(body, 'setBladderL', …)` only to make a need due |
+| 2 | short | `advanceWorldClock('1h')`; a water drinker beside |
+| 10, 11 | instant | read the cistern's level, the reclaimer's backlog and the main's τ; `stage` the main to zero and back |
+| 12 | instant | `stage` the holder empty |
+| 13 | short | `stage` a holder empty, `testharness soil` a floor, drop a glass and a scarf; wait Stew's beats (`realMsFor`) |
+| 14 | instant | `job apply`, `clock on`, player verbs, `clock off`; read the wage posting |
+| 15 | instant | `stage(toilet, 'setCondition', 0.05)`; a plumber staged by `testharness competence` with the firepot |
+| 16, 17 | instant | player verbs after a staged need |
+| 18 | staged | `stage(body, 'setUrgentDwellS', hold − 60)`, one short advance |
+| 19-23 | instant | two or three sessions; the dive bar is a fixture place with `norms: { upkeep: soiled }`; read chronicles and regard |
+| 24-29 | instant | the Terminus fixtures; read the conduit; `lint:restrooms` on a fixture row and the tree |
+| 30, 31 | short | a staged need then `sleep` and an advance; a session closed across a night |
+| 32 | instant | close a session inside a latched stall |
+| 33, 34 | instant | player verbs; `analyze water` downstream |
+| 35, 36 | short | `stage` Dave's and an animal's stocks; cast Pilot into a lounge room for the step |
+| 37, 38 | instant | `testharness species`; `testharness setting body.relief.mode off` |
+| 39 | instant | the paths drive's mute and case; `nourish`; four chained jumps |
+| 40, 41 | short | `testharness air-pin`; `testharness mind` |
+| 42, 43 | instant | eat and advance through digestion; `testharness pool` hydration |
+| 44-47 | short / instant | `testharness afflict` salmonella with incubation staged past; `serve` unwashed and washed; the drinker's incubation staged past for 46 |
+| 48 | instant | a fixture home titled to a second player |
+| 49 | instant | blocked on GAP 1 |
+| 50 | instant | `restartWorld()` |
 
-No blocking step is a span. **Soak drive** (`sanitation.soak.dirty.wire.test.ts`, the soak lane, after merge): the
-session-rate span and the outfall's week; the lounge week is blocked on GAP 1. **Browser walk**
-(`e2e/tests/sanitation-walk.spec.ts`, once, at code-complete): the `BODY` row's word, the stall, the drop-in, the
-refusal with the two backticked commands rendering as written.
+No blocking step is a span. **Soak** (after merge, the soak lane): the five spans; the supplies span needs a
+supplier that carries paper and soap (Risks). **Browser walk** once at code-complete: the `BODY` word, the stall,
+the drop-in, a refusal's backticked commands, a chronicle telling.
 
 `pnpm test` runs at code-complete and at `/finalize` only.
 
 ## Risks & opens
 
-- **The lounge commons may refuse dirt.** lounge-slate § *Cleanup* says the cushions keep none; the build reads
-  `S/world/lounge/__tests__/lounge-floors.test.ts` and the `Lounge` floor before step 12 is written against the
-  lounge. If the floor takes no soil, step 12 runs where one does, and that is recorded.
-- **Pilot.** The lounge's dog is a `KeptAnimal` of an `Animal`-class species: after W7 it soils the lounge where it
-  stands. That follows from the requirements; nothing in this plan stops it.
-- **The offline conduit adapter** (`WatercourseCatalogue.ts:2378`) reads rows, so a received load is invisible while
-  the outfall is not loaded. Steps 16 and 24 load it by flushing. If `analyze water` reads through the adapter, W3
-  loads the conduit on the read's path rather than adding state to rows.
-- **The non-cardinal rule** (`Location.ts:133`) runs when an exit is added; a destination-less door has no far zone to
-  compare. W5 teaches the rule that a deferred destination is checked at mint.
-- **`out` from a staged restroom in the same zone** needs an exit the bare `out` verb finds. The build checks whether
-  `out` matches a keyword or only the direction before authoring the lounge's and the fixtures' staged rooms.
-- **`commandContributions` is static**, so the app switch cannot withdraw the verb unless the affordance layer has a
-  conditional form. The build reads `command-routing.md § affordance`; if there is none, "off" refuses (GAP 9 covers
-  the wording).
-- **The underlayer's site.** The plan soils the innermost layer at the part the `waist` slot covers, falling back to
-  `trunkSite()`. If the biped plan maps `waist` to no part, the trunk it is, and the wave says so.
-- **Load units.** The catalogue's load is dimensionless; D10's conversion is a dial the build calibrates against the
-  authored 0.6/s. A number that makes one household swamp or vanish is a tuning miss, not a design one.
-- **Bread counts its own water as fiber** (its row lists no `water` amount), so its remainder is 41 %. The fiber test
-  asserts the order (bread and prunes above milk), not a magnitude.
-- **A dirty hand and a wound.** The requirements name it; no drive step asks it. It is built and unit-tested in W2.
-- **The reproduction of #364 may clear the hypothesis.** Then W0's #364 half stops and re-plans; #317 lands alone.
-- Stop and ask, do not guess: any line not in the transcript; any name a player or author reads.
+- **Three tropes and two drive steps cannot be built from the named beats** (GAP 1).
+- **A kept or broken shift also closes the shipped promise tropes** (GAP 2). Excluding shifts from those rows changes
+  digests pinned in Standing Act Schedule C, which is a law change the requirements rule out.
+- **Par orders for paper and soap** post carriage bounties to a supplier; none carries either today. The blocking
+  drive stages stock at the bar; the soak span needs a supplier row or staged deliveries.
+- **The lounge commons may refuse dirt** (lounge-slate § *Cleanup*); read `S/world/lounge/__tests__/lounge-floors.test.ts`
+  before step 17 is written against it. Stew's "mops a floor past the norm" needs a floor that takes soil.
+- **A parked holodeck body** returns from `onLinkdead` early today; the `vacate` call goes before that return, and the
+  build checks the park path does not also need it.
+- **The offline conduit adapter** cannot see a received load; steps 26 and 34 load the outfall by flushing.
+- **The non-cardinal rule** runs when an exit is added; a destination-less door is checked at mint instead.
+- **`out` from a staged same-zone restroom** must be an exit the bare verb finds; check whether `out` matches a
+  keyword before authoring the fixtures' staged rooms. The lounge's is `up`.
+- **Shift rows and `ContractEvent`'s readers.** `findByContractId` and the contract board may assume a `Contract`
+  document behind every id; W7 reads `ContractLogic` before writing rows with a `shift:` id.
+- **`lint:lib-statics`** may count `UpkeepEvent.record`; the answer is the caller audit and a home on `NarrativeApi`,
+  never `@internal`.
+- **The underlayer's site** is the part the `waist` slot covers, else `trunkSite()`.
+- **Load units** on the conduit are dimensionless; the conversion dial is calibrated against the outfall's 0.6/s.
+- **#364's hypothesis may be wrong**; then that half re-plans and #317 lands alone.
+- Stop and ask: any line, name or number a person perceives that the requirements do not give.
 
 ## Deferred seams
 
-- The privy, cesspit, seepage and night soil: `WasteSink` is the attach point →
+- Privy, cesspit, seepage, night soil: `WasteSink` →
   [sanitation-and-pollution-slate](../slates/trades/sanitation-and-pollution-slate.md) §§ 1, 3.
-- A sewer's pathogens reaching drawn water: `Conduit.receivedPathogens` is stored and not yet read downstream →
+- A sewer's carried load reaching drawn water: `Conduit.receivedCarrying` →
   [disease-slate](../slates/engine/disease-slate.md).
-- Urinalysis: `urine` is a bulk material with a payload → the medical and pharma slates.
-- Litter and housetraining: `holdsIt()` is the override → [pets.md](../subsystems/pets.md)'s next build.
-- Other drop-in rooms: a warren row each → [bathroom-slate](../slates/world/bathroom-slate.md) § *The drop-in room*.
-- The pause: `Booth`'s *present* test is the one place to change →
-  [absent-body-slate](../slates/engine/absent-body-slate.md).
-- A queue for a stall: none.
+- Other amenities (sleep, water, warmth): a word in `AMENITIES` and a body that asks.
+- Other norms (dress, quiet, smoking): a dimension and a producer that reads it.
+- Other drop-ins and enclosures: rows → [bathroom-slate](../slates/world/bathroom-slate.md) § *The drop-in room*.
+- Walks and litter: `holdsIt()` and `housetrained` → [pets.md](../subsystems/pets.md)'s next build.
+- Stew's kitchen, charging and deliveries → [daves-bar-slate](../slates/world/daves-bar-slate.md).
+- The pause: `Vacating` is the attach point → [absent-body-slate](../slates/engine/absent-body-slate.md).
+- The watch-mode mark → client work.
 
 ## Critical files
 
-Read first, in this order:
-
-1. `docs/requirements/sanitation-requirements.md` (all of it, as amended).
-2. `packages/server/src/mud/lib/metabolism/Metabolic.ts` (`:583-935`, `:1108-1300`, `:1447-1500`, `:1700-1790`,
-   `:2131-2176`), `lib/metabolism/Eating.ts`, `lib/metabolism/BlendLabel.ts`.
-3. `lib/exertion/Exerting.ts` (`:160-200`, `:405-520`), `lib/creature/FeltLadder.ts`, `lib/creature/Creature.ts`
-   (`:170-260`, `:433-470`).
-4. `lib/species/Sleep.ts`, `lib/species/Mind.ts`, `lib/mind/MindFeed.ts`, `lib/mind/Equanimity.ts` (`:427-460`).
-5. `lib/vitals/Vitals.ts` (`:334`, `:850-872`, `:2516-2560`, `:4010-4050`), `lib/character/Character.ts`
-   (`:340-470`), `lib/npc/NPC.ts` (`:86`, `:216`, `:451-670`, `:824`), `lib/behavior/fends.ts`.
-6. `lib/cleanliness/Soilable.ts`, `lib/cleanliness/Hygiene.ts`, `platform/idea/api/CraftingLogic.ts` (`:1100-1180`).
-7. `platform/thing/WaterFixture.ts`, `lib/supply/SupplyState.ts`, `lib/supply/Plumbed.ts`, `api/parcel.ts`,
-   `lib/parcel/ParcelRecord.ts`, `platform/idea/api/PackLogic.ts` (`:540`, `:3575`), `platform/thing/Midden.ts`.
-8. `packages/content/water/src/thing/Conduit.ts`, `water/src/idea/WatercourseCatalogue.ts` (`:241-300`, `:1168`,
-   `:1314`, `:2378`), `test-fixtures/…/wharfside/thing/city-outfall.yaml`, `test-fixtures/pack.yaml` (`:106-210`).
-9. `packages/content/tpa/src/thing/TpaBooth.ts`, `lib/boundary/ExitableVessel.ts`, `lib/spatial/Sealable.ts`.
-10. `lib/boundary/DeferredDestinationExit.ts`, `lib/boundary/Exitable.ts` (`:193`, `:300-380`, `:780-900`),
-    `lib/place/CirculationWarren.ts`, `lib/place/ZoneMinting.ts`, `platform/idea/zone/MintedZone.ts`,
-    `test-fixtures/src/eternal/duncan-hall/idea/DormDoor.ts`, `lib/zone/Zone.ts`, `lib/place/Location.ts`.
-11. `packages/content/arcana/src/lib/ManaPowered.ts`, `world/lounge/idea/LoungeWarren.ts`, the lounge pack's
-    `pack.yaml` and `content/world/lounge/`.
-12. `packages/server/scripts/pack-roots.ts`, `scripts/check-location-graph.ts`, `scripts/check-biome-sky.ts`.
-13. `packages/wire/src/harness/world.ts`, `packages/server/src/backend/TestHooks.ts` (`:992`),
-    `packages/server/src/mud/api/test-harness.ts`.
+1. `docs/requirements/sanitation-requirements.md`.
+2. `S/lib/metabolism/Metabolic.ts` (`:583-935`, `:1108-1300`, `:1447-1500`, `:1700-1960`, `:2131-2176`),
+   `S/lib/metabolism/BlendLabel.ts`, `S/lib/thermal/ThermalRegulation.ts` (`:915-965`, `:1585`).
+3. `S/lib/exertion/Exerting.ts` (`:160-200`, `:405-520`), `S/lib/creature/Creature.ts` (`:170-260`, `:433-470`),
+   `S/lib/creature/FeltLadder.ts`, `S/lib/creature/KeptAnimal.ts`.
+4. `S/lib/species/Sleep.ts`, `S/lib/species/Mind.ts`, `S/lib/mind/MindFeed.ts`, `S/lib/mind/Equanimity.ts`
+   (`:427-460`).
+5. `S/lib/vitals/Vitals.ts` (`:334`, `:850-872`, `:2516-2560`, `:4010-4050`, `:5285`), `S/lib/character/Character.ts`
+   (`:340-470`), `S/lib/character/Avatar.ts` (`:2044-2130`), `S/lib/npc/NPC.ts`, `S/lib/behavior/{fends,restocks,
+   patrols,BrainMoves,brain}.ts`.
+6. `S/lib/cleanliness/{Soilable,Hygiene,CleanserUse}.ts`, `S/platform/idea/cmd/crafting/WashController.ts`,
+   `S/platform/idea/api/CraftingLogic.ts` (`:1100-1180`), `S/lib/material/Contaminable.ts`,
+   `S/lib/craft/Crafted.ts`.
+7. `S/platform/thing/{WaterFixture,WaterStore,Midden,Locker,PipeRun}.ts`, `S/lib/supply/`, `S/api/parcel.ts`,
+   `S/lib/parcel/ParcelRecord.ts`, `S/platform/idea/api/PackLogic.ts` (`:540`, `:3575`),
+   `S/lib/material/Durable.ts`.
+8. `C/water/src/thing/Conduit.ts`, `C/water/src/idea/WatercourseCatalogue.ts`, the outfall row,
+   `C/test-fixtures/pack.yaml` (`:106-210`).
+9. `C/tpa/src/thing/TpaBooth.ts`, `S/lib/boundary/{ExitableVessel,DeferredDestinationExit,Exitable,Exit}.ts`,
+   `S/lib/spatial/Sealable.ts`, `S/lib/place/{CirculationWarren,ZoneMinting,Location}.ts`, `S/lib/zone/Zone.ts`,
+   `C/test-fixtures/src/eternal/duncan-hall/idea/DormDoor.ts`.
+10. `S/lib/narrative/{Beat,Trope}.ts` and `__tests__/`, `S/platform/idea/api/NarrativeLogic.ts`,
+    `S/platform/idea/catalogue/{TropeCatalogue,BeatCatalogue}.ts`, `S/lib/employment/ContractEvent.ts`,
+    `S/lib/accountability/AccountabilityEvent.ts`, `S/platform/idea/api/AccountabilityLogic.ts`,
+    `C/morality-commons/content/`, `packages/server/scripts/check-{tropes,characterization}.ts`.
+11. `S/lib/employment/{Position,ParLine,Condition}.ts`, `S/platform/idea/api/EmploymentLogic.ts` (`:3352`),
+    `S/platform/idea/api/ContractLogic.ts`, the lounge's and the bathhouse's `business.yaml`.
+12. `C/arcana/src/lib/ManaPowered.ts`, `S/world/lounge/idea/LoungeWarren.ts`, the lounge pack,
+    `docs/slates/world/daves-bar-slate.md` (`:693-768`).
+13. `packages/server/scripts/{pack-roots,check-location-graph,check-biome-sky}.ts`,
+    `packages/server/src/schema/{contract_events,accountability_events}.yaml`.
+14. `packages/wire/src/harness/world.ts`, `packages/server/src/backend/TestHooks.ts` (`:992`),
+    `S/api/test-harness.ts`.
 
 ## Drive record
 
