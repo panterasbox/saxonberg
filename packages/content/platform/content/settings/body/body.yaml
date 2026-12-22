@@ -238,3 +238,50 @@ settings:
     value: "700"
   - key: exertion.combatExchangeS
     value: "6"
+
+  # ── the body's output (sanitation; docs/subsystems/metabolism.md) ──
+
+  # `on` or `off`: whether bodies fill and `relieve` answers. Off, no body
+  # fills and the verb says "You don't do that." — a private copy's switch.
+  - key: body.relief.mode
+    value: "on"
+
+  # What a 70 kg body holds: the bladder in litres, the bowel in kg. Both
+  # scale with the body's mass — a dog holds less, an ox more.
+  - key: body.relief.bladderL
+    value: "0.5"
+  - key: body.relief.bowelKg
+    value: "0.4"
+
+  # The kidney's share of the basal water drain (the rest leaves by breath
+  # and skin): an ordinary day fills the bladder to "could use a restroom"
+  # about every four game hours — two trips in a two-hour session at the one
+  # clock. It falls under thirsty (30 % hydration) and halves asleep, so a
+  # night's sleep from empty wakes you able to use one, and no more.
+  - key: body.relief.kidneyShare
+    value: "0.7"
+  - key: body.relief.asleepFactor
+    value: "0.5"
+
+  # The diuretics: litres of water drawn out of hydration into the bladder
+  # per gram of alcohol absorbed (a pint of ale, 14 g, draws 0.14 L) and per
+  # point of caffeine absorbed (a cup of coffee, 25 points, draws 0.1 L).
+  # Breaking the seal.
+  - key: body.relief.alcoholLPerGram
+    value: "0.01"
+  - key: body.relief.caffeineLPerPoint
+    value: "0.004"
+
+  # The urge's bands, % of what the body holds: could use a restroom, really
+  # need to go, need to go now.
+  - key: body.relief.couldPct
+    value: "40"
+  - key: body.relief.needPct
+    value: "70"
+  - key: body.relief.nowPct
+    value: "90"
+
+  # Game hours a body holds at "need to go now" before it can't any longer:
+  # most of a game day of ignored warnings. It counts only awake.
+  - key: body.relief.holdH
+    value: "18"

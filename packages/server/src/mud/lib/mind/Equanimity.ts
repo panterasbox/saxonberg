@@ -452,6 +452,14 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       if (feeds.includes('heat') && this.heatBudget().regime === 'overheating') {
         t *= dial(AppSettingKeys.mindOverheatRecovery, 0.75);
       }
+      // ⭐ A pressing need slows recovery (sanitation, the `relief` feed): a
+      // drag from *need to go*, more at *need to go now* — never a spend. Read
+      // off the stocks as they stand, inside the slice (no reconcile).
+      if (feeds.includes('relief') && MixinApi.isElimination(this) && this.producesWaste()) {
+        const urge = this.urgeBand();
+        if (urge === 'now') t *= dial(AppSettingKeys.mindUrgeNowRecovery, 0.75);
+        else if (urge === 'need') t *= dial(AppSettingKeys.mindUrgeNeedRecovery, 0.9);
+      }
       if (feeds.includes('filth') && this.isFilthy()) t *= dial(AppSettingKeys.mindFilthRecovery, 0.9);
       if (this.isSleeping() && this.mindIsDrunk()) {
         t *= dial(AppSettingKeys.mindDrunkRecovery, 0.5);

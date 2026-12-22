@@ -132,6 +132,7 @@ import type { Reserved } from '../lib/reserve/Reserved';
 import type { Producing } from '../lib/husbandry/Producing';
 import type { LoadBearing } from '../lib/encumbrance/LoadBearing';
 import type { Metabolic } from '../lib/metabolism/Metabolic';
+import type { Elimination } from '../lib/metabolism/Elimination';
 import type { Eating } from '../lib/metabolism/Eating';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
@@ -200,6 +201,7 @@ import type { Degradation } from '../lib/material/Degradation';
 import type { Edibility } from '../lib/material/Edibility';
 import type { Personhood } from '../lib/species/Personhood';
 import type { Sentience } from '../lib/species/Sentience';
+import type { Waste } from '../lib/species/Waste';
 import type { Mind } from '../lib/species/Mind';
 import type { Senses } from '../lib/species/Senses';
 import type { Sleep } from '../lib/species/Sleep';
@@ -1684,6 +1686,11 @@ export class MixinApi {
     return this.hasMixin(obj as Stuff, Mixins.Sleep);
   }
 
+  /** A kind whose bodies produce waste (sanitation N2). */
+  public static hasWaste(obj: Stuff | null | undefined): obj is Species & Waste {
+    return this.hasMixin(obj as Stuff, Mixins.Waste);
+  }
+
   /** A kind that can be handled, asked and fed. */
   public static hasTractability(obj: Stuff | null | undefined): obj is Species & Tractability {
     return this.hasMixin(obj as Stuff, Mixins.Tractability);
@@ -1778,6 +1785,11 @@ export class MixinApi {
 
   public static isMetabolic(obj: Stuff): obj is Stuff & Metabolic {
     return this.hasMixin(obj, Mixins.Metabolic);
+  }
+
+  /** A body with a bladder and a bowel — it fills, and feels it (sanitation N1). */
+  public static isElimination(obj: Stuff): obj is Stuff & Elimination {
+    return this.hasMixin(obj, Mixins.Elimination);
   }
 
   /** A weapon that stores its energy somewhere other than your arm. */

@@ -209,8 +209,8 @@ export class NPC extends NPCBase {
 
   /**
    * ⭐ **A fresh body for a role** (D17, the Extra rung's body half): its
-   * reserves full, its core at its setpoint, the conditions neglect gives
-   * a body cleared. The role continues; the body that held it last shift
+   * reserves full, its core at its setpoint, its bladder and bowel empty,
+   * the conditions neglect gives a body cleared. The role continues; the body that held it last shift
    * does not.
    */
   public refreshBody(): void {
@@ -225,6 +225,8 @@ export class NPC extends NPCBase {
     if (MixinApi.isThermalRegulation(self) && MixinApi.isVitals(self)) {
       self.setVitalSign('coreTemperature', self.getSetpoint());
     }
+    // ⭐ …and empty (sanitation N1): a fresh body has been, off stage.
+    if (MixinApi.isElimination(self)) self.emptyUnseen();
     if (MixinApi.isVitals(self)) {
       for (const c of [...self.getConditions()]) {
         if (c.kind !== 'affliction') continue;

@@ -975,7 +975,7 @@ export class TestHooks {
   /**
    * TEST-ONLY: top a test character's `satiation`, `hydration` and
    * `vitamin-c` up to capacity — the meals a person eats between a drive's
-   * checkpoints.
+   * checkpoints — and empty its bladder and bowel (sanitation).
    *
    * ⭐ A ROUTE for the clock's reason. A clock jump integrates a body's
    * whole gap, and a drive that jumps weeks starved and dehydrated its
@@ -1027,6 +1027,11 @@ export class TestHooks {
       // dries — sodden clothes multiplied the cold until the knead killed
       // them of hypothermia (runs 26 and 28, coat or no coat). What they
       // CARRY keeps its water: a clay lump's wetness is the drive's subject.
+      // ⭐ …and empty (sanitation N1): between the checkpoints anyone would
+      // have been to the restroom, so a jump past them starts from nothing —
+      // the drives that jump with a logged-in body meet the urge only when
+      // they stage it.
+      if (MixinApi.isElimination(body)) body.emptyUnseen();
       if (MixinApi.isWet(body)) body.wet(-1);
       if (MixinApi.isAttired(body)) {
         for (const g of body.wornStack()) if (MixinApi.isWet(g)) g.wet(-1);

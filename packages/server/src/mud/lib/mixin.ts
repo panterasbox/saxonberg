@@ -462,6 +462,8 @@ export const Mixins = {
   Mind: 'MindMixin',
   Senses: 'SensesMixin',
   Sleep: 'SleepMixin',
+  // A kind whose bodies produce waste (sanitation N2) — a marker.
+  Waste: 'WasteMixin',
   Tractability: 'TractabilityMixin',
   Habitat: 'HabitatMixin',
   Physiology: 'PhysiologyMixin',
@@ -667,6 +669,9 @@ export const Mixins = {
   Status: 'StatusMixin',
   Identifiable: 'IdentifiableMixin',
   Metabolic: 'MetabolicMixin',
+  // ⭐ What a digesting body puts out (sanitation N1): the bladder and the
+  // bowel, filled on metabolism's slice; the urge in words.
+  Elimination: 'EliminationMixin',
   // ⭐ The act of eating (`eat`), carved off digestion at controllers-are-io.
   Eating: 'EatingMixin',
   NutritionLabel: 'NutritionLabelMixin',

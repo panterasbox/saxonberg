@@ -353,7 +353,19 @@ export abstract class Character extends CharacterBase {
    */
   public override onReturnedToStory(awayS: number): void {
     super.onReturnedToStory(awayS);
-    if (awayS > this.sleepBlipSec()) this.sleepOffStage(awayS);
+    if (awayS > this.sleepBlipSec()) {
+      this.sleepOffStage(awayS);
+      // ⭐ …and went, off stage, as anyone would (sanitation N1).
+      this.emptyUnseen();
+    }
+  }
+
+  /**
+   * ⭐ A person HOLDS it (sanitation N1): they go when they choose to, and
+   * meet the limit only if they never do. An animal goes where it stands.
+   */
+  protected override holdsIt(): boolean {
+    return true;
   }
 
   /** Runtime: inside the night's reconcile (sleep D11). Protected FIELD, not a

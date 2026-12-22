@@ -287,6 +287,28 @@ describe('equanimity — one meter on every mind', () => {
       expect(throttle()).toBeCloseTo(0.5625 * 0.75 * 0.9);
     });
 
+    it('⭐ the urge drags recovery — 0.9 at need to go, 0.75 at now — and spends nothing (sanitation)', () => {
+      const m = mind({ mind: ['relief'] });
+      m.setMass(Quantity.of(70, 'kg')); // a 0.5 L bladder
+      const throttle = (): number => m.coupledConsumers().find((x) => x.key === EQUANIMITY_RESERVE_KEY)!.throttle!;
+      expect(throttle()).toBe(1);
+      m.setBladderL(0.2); // could use a restroom: no drag yet
+      expect(throttle()).toBe(1);
+      m.setBladderL(0.36); // need to go
+      expect(throttle()).toBeCloseTo(0.9);
+      m.setBladderL(0.46); // need to go now
+      expect(throttle()).toBeCloseTo(0.75);
+      m.setEquanimityPct(60);
+      expect(m.equanimityLevelPct()).toBe(60); // a drag, never a spend
+      m.emptyUnseen();
+      expect(throttle()).toBe(1);
+      // A kind that does not list it is not slowed.
+      const n = mind({ mind: ['thirst'] });
+      n.setMass(Quantity.of(70, 'kg'));
+      n.setBladderL(0.46);
+      expect(n.coupledConsumers().find((x) => x.key === EQUANIMITY_RESERVE_KEY)!.throttle).toBe(1);
+    });
+
     it('a feed the species does not list slows nothing', () => {
       const m = mind({ mind: ['thirst'] });
       m.adjustReserve('satiation', Quantity.of(-100, '%'));

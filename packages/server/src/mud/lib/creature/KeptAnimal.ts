@@ -87,6 +87,7 @@ import { BrandedMixin } from '../corpo/Branded';
 import { PersistableApi } from '../../api/persistable';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
+import type { FieldMeta } from '../mixin';
 import { EquanimityMixin } from '../mind/Equanimity';
 
 // Named beneath the agency layers so the stack reads outermost-first and
@@ -124,6 +125,34 @@ const KeptAnimalBase = PersistableMixin(
 );
 
 export class KeptAnimal extends KeptAnimalBase {
+  static fieldMeta: FieldMeta = {
+    housetrained: { persistent: true, authorable: true },
+  };
+
+  /**
+   * ⭐ **Housetrained** (sanitation F6) — this animal holds it rather than
+   * going where it stands, and its business happens off stage. Authored on
+   * the row (Pilot's), `false` for every other kept animal: litter, walks
+   * and the training itself are the pets build's.
+   */
+  protected housetrained = false;
+
+  /** @see housetrained */
+  public setHousetrained(value: boolean): void {
+    if (typeof value !== 'boolean') throw new TypeError(`KeptAnimal.setHousetrained: expected a boolean, got ${JSON.stringify(value)}`);
+    this.housetrained = value;
+  }
+
+  /** @see housetrained */
+  public isHousetrained(): boolean {
+    return this.housetrained;
+  }
+
+  /** A housetrained animal holds it, as a person does (sanitation N1). */
+  protected override holdsIt(): boolean {
+    return this.housetrained;
+  }
+
   /**
    * ⭐ A kept animal **pins**: once named, it is stood up at boot and at
    * its owner's login without anybody asking for it, because everything

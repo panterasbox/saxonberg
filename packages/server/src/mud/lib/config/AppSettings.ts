@@ -2696,6 +2696,33 @@ export const AppSettingKeys = {
   bodyMassPerFleshPct: "body.massPerFleshPct",
   /** Body — kg of body mass per `%`-point of `lean` above or below its seed. */
   bodyMassPerLeanPct: "body.massPerLeanPct",
+  /** Body — `on` or `off`: whether bodies fill and `relieve` answers
+   * (sanitation D4). Off, no body fills and the verb says *You don't do
+   * that.* — a private copy's switch. */
+  bodyReliefMode: "body.relief.mode",
+  /** Body — a 70 kg body's bladder, litres; capacity scales with mass (D1). */
+  bodyReliefBladderL: "body.relief.bladderL",
+  /** Body — a 70 kg body's bowel, kg; capacity scales with mass (D1). */
+  bodyReliefBowelKg: "body.relief.bowelKg",
+  /** Body — the kidney's share of the basal water drain that fills the
+   * bladder (D2); the rest leaves by breath and skin. */
+  bodyReliefKidneyShare: "body.relief.kidneyShare",
+  /** Body — the kidney's share asleep, as a factor (D2): it halves. */
+  bodyReliefAsleepFactor: "body.relief.asleepFactor",
+  /** Body — litres of water a gram of absorbed alcohol draws into the
+   * bladder out of hydration (D2, the diuretic). */
+  bodyReliefAlcoholLPerGram: "body.relief.alcoholLPerGram",
+  /** Body — litres of water a point of absorbed caffeine draws into the
+   * bladder out of hydration (D2, the diuretic). */
+  bodyReliefCaffeineLPerPoint: "body.relief.caffeineLPerPoint",
+  /** Body — the fill (% of capacity) at which you *could use a restroom* (D5). */
+  bodyReliefCouldPct: "body.relief.couldPct",
+  /** Body — the fill (%) at which you *really need to go* (D5). */
+  bodyReliefNeedPct: "body.relief.needPct",
+  /** Body — the fill (%) at which you *need to go now* (D5). */
+  bodyReliefNowPct: "body.relief.nowPct",
+  /** Body — game hours a body holds at *need to go now* before the limit (D5). */
+  bodyReliefHoldH: "body.relief.holdH",
 
   /* ────────────────────────── exertion (work → the body) ────────────────────────── */
   /**
@@ -2831,6 +2858,10 @@ export const AppSettingKeys = {
   mindShiverRecovery: "mind.shiverRecovery",
   /** Mind — the mind's recovery factor while filthy all over. */
   mindFilthRecovery: "mind.filthRecovery",
+  /** Mind — the mind's recovery factor while you *really need to go*. */
+  mindUrgeNeedRecovery: "mind.urgeNeedRecovery",
+  /** Mind — the mind's recovery factor while you *need to go now*. */
+  mindUrgeNowRecovery: "mind.urgeNowRecovery",
   /** Mind — fight sharpness and magic composure while *unsettled*. */
   mindEdgeUnsettled: "mind.edgeUnsettled",
   /** Mind — fight sharpness and magic composure while *frayed*. */
@@ -3704,6 +3735,17 @@ export const AppSettingTiers: Readonly<
   bodyToleranceHalfLifeDays: "B",
   bodyMassPerFleshPct: "B",
   bodyMassPerLeanPct: "B",
+  bodyReliefMode: "B",
+  bodyReliefBladderL: "B",
+  bodyReliefBowelKg: "B",
+  bodyReliefKidneyShare: "B",
+  bodyReliefAsleepFactor: "B",
+  bodyReliefAlcoholLPerGram: "B",
+  bodyReliefCaffeineLPerPoint: "B",
+  bodyReliefCouldPct: "B",
+  bodyReliefNeedPct: "B",
+  bodyReliefNowPct: "B",
+  bodyReliefHoldH: "B",
   exertionBaseSustainableW: "B",
   exertionJoulesPerEndurancePct: "B",
   exertionTraverseNominalS: "B",
@@ -3762,6 +3804,8 @@ export const AppSettingTiers: Readonly<
   mindAgonyRecovery: "B",
   mindShiverRecovery: "B",
   mindFilthRecovery: "B",
+  mindUrgeNeedRecovery: "B",
+  mindUrgeNowRecovery: "B",
   mindEdgeUnsettled: "B",
   mindEdgeFrayed: "B",
   mindEdgeRagged: "B",

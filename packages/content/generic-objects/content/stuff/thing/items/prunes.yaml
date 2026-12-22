@@ -1,0 +1,9 @@
+# A handful of prunes — the discrete item over the prune material (the
+# ration's shape). Sanitation's fiber read: eaten against the same mass of
+# milk, they leave the bowel fuller.
+class: /platform/thing/Provision
+data:
+  shortDescription: handful of prunes
+  keywords: [prunes, prune, handful]
+  _materialPath: /stuff/idea/material/food/prune
+  mass: 0.1

@@ -405,6 +405,11 @@ const NUTRIENT_ROUTING: Record<string, NutrientRoute> = {
   // ⭐ The years clock. One orange portion (0.4 L) restores ~30 %, which
   // clears scurvy at the cascade's shipped 15 % hysteresis.
   "vitamin-c": { reserve: "vitamin-c", absorbPerMin: 2.0, yieldPerLitre: 75 },
+  // ⭐ Caffeine is tracked and inert (sanitation): it fills no reserve, and
+  // what is absorbed of it is a diuretic the bladder reads
+  // (`EliminationMixin.absorbDigestion`). Coffee and tea tag it; before this
+  // route the tag was dropped at intake. A cup (0.25 L) pools 25 points.
+  caffeine: { reserve: null, absorbPerMin: 1.0, yieldPerLitre: 100 },
 };
 
 /** Numeric AppSetting read, falling back to the seeded literal (the

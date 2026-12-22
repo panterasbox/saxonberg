@@ -48,6 +48,7 @@
  */
 
 import { FeltLadder } from '../creature/FeltLadder';
+import { URGE_BANDS, type UrgeBand } from '../metabolism/Elimination';
 import { SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -189,6 +190,23 @@ const SLEEPINESS_CUE: Readonly<Partial<Record<SleepinessBand, string>>> = {
 };
 const SLEEPINESS_BACK = 'You feel rested.';
 
+/**
+ * ⭐ The urge's cue (sanitation, the transcript) — once each on the way
+ * down. There is no recovery line: going is its own (*That's better.*).
+ */
+const URGE_CUE: Readonly<Partial<Record<UrgeBand, string>>> = {
+  could: 'You could use a restroom.',
+  need: 'You really need to go.',
+  now: 'You need to go now.',
+};
+
+/** A fresh urge ladder, its seed already `none` (see `_urgeLadder`). */
+function seededUrgeLadder(): FeltLadder<UrgeBand> {
+  const ladder = new FeltLadder(URGE_BANDS, 'could');
+  ladder.note('none');
+  return ladder;
+}
+
 /** The reserve bands as words — the shelf's BODY row. */
 export interface BodyState {
   breath: BreathBand;
@@ -199,6 +217,9 @@ export interface BodyState {
   sleepiness?: Exclude<SleepinessBand, 'none'>;
   /** How steady the mind is (mind D16) — present only below steady, and only for a person. */
   mind?: 'unsettled' | 'frayed' | 'ragged';
+  /** ⭐ The urge (sanitation) — present only at *could use a restroom* or
+   * deeper, and only on a body that makes waste. */
+  relief?: Exclude<UrgeBand, 'none'>;
 }
 
 /**
@@ -416,6 +437,13 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
     private _breathLadder = new FeltLadder(BREATH_BANDS, 'winded');
     /** The sleepiness cue's crossings (sleep D8) — runtime only. */
     private _sleepinessLadder = new FeltLadder(SLEEPINESS_BANDS, 'drowsy');
+    /**
+     * The urge's crossings (sanitation) — runtime only, and ⭐ seeded at
+     * `none` rather than by the first read: a need is news at a session's
+     * first beat (*"After a night's logout, on the first beat: You could use
+     * a restroom."*), where breath and sleepiness stay quiet.
+     */
+    private _urgeLadder = seededUrgeLadder();
     private _notedBodyState: string | null = null;
 
     public breathBand(): BreathBand {
@@ -464,7 +492,20 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const thirst: ThirstBand =
         hyd === null || hyd >= 30 ? 'fine' : hyd > 0 ? 'thirsty' : 'parched';
       const sleepiness = this.sleepinessBand();
-      return { breath: this.breathBand(), hunger, thirst, ...(sleepiness !== 'none' ? { sleepiness } : {}) };
+      const relief = this.urgeBandOf();
+      return {
+        breath: this.breathBand(),
+        hunger,
+        thirst,
+        ...(sleepiness !== 'none' ? { sleepiness } : {}),
+        ...(relief !== 'none' ? { relief } : {}),
+      };
+    }
+
+    /** The urge, on a body that makes waste; `none` on any other (sanitation). */
+    private urgeBandOf(): UrgeBand {
+      const me = this as unknown as Stuff;
+      return MixinApi.isElimination(me) && me.producesWaste() ? me.urgeBand() : 'none';
     }
 
     public noteBodyState(): void {
@@ -488,6 +529,8 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const z = this._sleepinessLadder.note(sleepiness);
       if (z === 'worse' && SLEEPINESS_CUE[sleepiness]) lines.push(SLEEPINESS_CUE[sleepiness]!);
       if (z === 'recovered') lines.push(SLEEPINESS_BACK);
+      const urge = this.urgeBandOf();
+      if (this._urgeLadder.note(urge) === 'worse' && URGE_CUE[urge]) lines.push(URGE_CUE[urge]!);
       for (const line of lines) {
         try {
           MessageApi.scene(self)
