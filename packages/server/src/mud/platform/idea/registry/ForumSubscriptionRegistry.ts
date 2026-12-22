@@ -86,10 +86,20 @@ interface ForumSubState {
   interactive: Interactive;
   subscriptionId: string;
   scope: ForumSubscriptionScope;
-  lastResult: Map<string, ForumProjectedRecord>;
+  lastResult: ProjectedSet;
   /** A thread scope's board — whose listings its read mark refreshes (D11). */
   threadSubject: string | null;
 }
+
+/**
+ * ⭐ What one scope projects: ONE kind of record, told by the scope that
+ * asked for it — never by probing a record's shape. A rail projects
+ * subjects, a channel its members, everything else entries.
+ */
+type ProjectedSet =
+  | { of: 'subject'; records: ForumSubjectRecord[] }
+  | { of: 'member'; records: ForumChannelMemberRecord[] }
+  | { of: 'entry'; records: ForumEntryRecord[] };
 
 /** The four presence transitions a channel's member list moves on (forums W8, P17). */
 const PRESENCE_EVENTS = [
@@ -162,25 +172,23 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     const canonical = await this.normalizeScope(scope, viewer);
     if (!canonical) return refuse('resolve', 'no such board/thread');
 
-    let records: ForumProjectedRecord[] | null;
+    let projected: ProjectedSet | null;
     try {
-      records = await this.projectScope(canonical, viewer);
+      projected = await this.projectScope(canonical, viewer);
     } catch (err) {
       return refuse('resolve', err instanceof Error ? err.message : String(err));
     }
-    if (records === null) return refuse('resolve', 'no such board/thread');
+    if (projected === null) return refuse('resolve', 'no such board/thread');
     if (!handle.isOpen()) return refuse('closed', 'unsubscribed while opening');
 
-    const lastResult = new Map<string, ForumProjectedRecord>();
-    for (const r of records) lastResult.set(r.id, r);
     const state: ForumSubState = {
       handle,
       interactive,
       subscriptionId,
       scope: canonical,
-      lastResult,
+      lastResult: projected,
       threadSubject:
-        canonical.kind === 'thread' && records[0] !== undefined && isEntryRecord(records[0]) ? records[0].subject : null,
+        canonical.kind === 'thread' && projected.of === 'entry' ? (projected.records[0]?.subject ?? null) : null,
     };
 
     let bucket = this.registry.get(interactive);
@@ -194,7 +202,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     this.ensureListener();
     // ⭐ A thread or a channel on screen is read (forums D11): at open, on each delta, at close.
     this.markSeen(state, viewer);
-    return { scope: canonical, records };
+    return { scope: canonical, records: projected.records };
   }
 
   /** The subscriber is gone: its index entries go with it. */
@@ -289,14 +297,23 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   private async projectScope(
     scope: ForumSubscriptionScope,
     viewer: Stuff & Sensor,
-  ): Promise<ForumProjectedRecord[] | null> {
+  ): Promise<ProjectedSet | null> {
     if (scope.kind === 'subjects') {
-      return this.projectSubjects(viewer);
+      return { of: 'subject', records: await this.projectSubjects(viewer) };
     }
     if (scope.kind === 'channel') {
       const channel = await chatAt(scope.id, viewer);
-      return channel === null ? null : projectMembers(channel);
+      return channel === null ? null : { of: 'member', records: await projectMembers(channel) };
     }
+    const entries = await this.projectEntryScope(scope, viewer);
+    return entries === null ? null : { of: 'entry', records: entries };
+  }
+
+  /** An index, board or thread scope: entry records. */
+  private async projectEntryScope(
+    scope: ForumSubscriptionScope,
+    viewer: Stuff & Sensor,
+  ): Promise<ForumEntryRecord[] | null> {
     if (scope.kind === 'index') {
       // The forum landing: the boards this viewer may read, each projected
       // as a record whose `id` is the subject's path (so the client opens it
@@ -575,7 +592,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     const identity = `${AVATAR_IDENTITY_PREFIX}${playerId}`;
     const body = PlayerApi.findAvatarByPlayerId(playerId);
     for (const [path, subs] of this.byChannel) {
-      const listed = [...subs].some((s) => s.lastResult.has(identity));
+      const listed = [...subs].some((s) => s.lastResult.records.some((r) => r.id === identity));
       // Followed by default: every subject a person may read, until they leave it.
       const tuned = body !== undefined && body.getSubjectSubscription(path)?.followed !== false;
       if (!listed && !tuned) continue;
@@ -612,18 +629,16 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return;
     }
 
-    let records: ForumProjectedRecord[] | null;
+    let projected: ProjectedSet | null;
     try {
-      records = await this.projectScope(state.scope, viewer);
+      projected = await this.projectScope(state.scope, viewer);
     } catch {
       return;
     }
-    if (records === null) return;
+    if (projected === null) return;
 
-    const newMap = new Map<string, ForumProjectedRecord>();
-    for (const r of records) newMap.set(r.id, r);
-    const changes = diffRecords(state.lastResult, newMap);
-    state.lastResult = newMap;
+    const changes = diffSets(state.lastResult, projected);
+    state.lastResult = projected;
     state.handle.push(changes);
     if (changes.length > 0 && !state.handle.isPaused()) this.markSeen(state, viewer);
   }
@@ -852,64 +867,51 @@ function resolveCircle(viewer: Stuff & Sensor): Set<string> {
  * Keyed-set diff: `(old, new) → ops`. A generic pure function — NOT
  * "MQL's diff" (it shares no code); it just falls out of keying records
  * by id. Replace fires when a record's projected fields change.
+ *
+ * ⚠⚠ **Dispatch, not a widened field list.** The comparison has to know
+ * which kind of record it is holding — an entry comparison handed two
+ * subjects compares only `undefined`s, calls them equal, and the rail
+ * freezes at whatever it showed first. The kind comes from the SET (the
+ * scope that projected it), never from probing a record's shape.
  */
-function diffRecords(
-  oldMap: Map<string, ForumProjectedRecord>,
-  newMap: Map<string, ForumProjectedRecord>,
+function diffSets(prev: ProjectedSet, next: ProjectedSet): ForumChange[] {
+  switch (next.of) {
+    case 'subject':
+      return diffRecords(prev, next.records, prev.of === 'subject' ? prev.records : [], subjectRecordsEqual);
+    case 'member':
+      return diffRecords(prev, next.records, prev.of === 'member' ? prev.records : [], memberRecordsEqual);
+    case 'entry':
+      return diffRecords(prev, next.records, prev.of === 'entry' ? prev.records : [], entryRecordsEqual);
+  }
+}
+
+function diffRecords<T extends ForumProjectedRecord>(
+  prev: ProjectedSet,
+  next: readonly T[],
+  prevSameKind: readonly T[],
+  equal: (a: T, b: T) => boolean,
 ): ForumChange[] {
   const changes: ForumChange[] = [];
-  for (const [key, rec] of newMap) {
-    const prev = oldMap.get(key);
-    if (!prev) {
-      changes.push({ op: 'add', key, fields: rec });
-    } else if (!recordsEqual(prev, rec)) {
-      changes.push({ op: 'replace', key, fields: rec });
+  const oldMap = new Map(prevSameKind.map((r) => [r.id, r] as const));
+  const newKeys = new Set<string>();
+  for (const rec of next) {
+    newKeys.add(rec.id);
+    const before = oldMap.get(rec.id);
+    if (!before) {
+      changes.push({ op: 'add', key: rec.id, fields: rec });
+    } else if (!equal(before, rec)) {
+      changes.push({ op: 'replace', key: rec.id, fields: rec });
     }
   }
-  for (const key of oldMap.keys()) {
-    if (!newMap.has(key)) changes.push({ op: 'remove', key });
+  for (const rec of prev.records) {
+    if (!newKeys.has(rec.id)) changes.push({ op: 'remove', key: rec.id });
   }
   return changes;
 }
 
-/** A subject record, told apart from an entry record by its own shape. */
-function isSubjectRecord(r: ForumProjectedRecord): r is ForumSubjectRecord {
-  return 'surfaces' in r;
-}
-
-/** An entry record — neither a subject nor a member. */
-function isEntryRecord(r: ForumProjectedRecord): r is ForumEntryRecord {
-  return !isSubjectRecord(r) && !isMemberRecord(r);
-}
-
-/** A channel member record (forums W8), told apart by its own shape. */
-function isMemberRecord(r: ForumProjectedRecord): r is ForumChannelMemberRecord {
-  return 'present' in r;
-}
-
-/**
- * ⚠⚠ **Dispatch, not a widened field list.**
- *
- * The obvious move — leaving this comparing entry fields and letting a
- * subject record fall through it — reads as working and never fires a
- * `replace`: every entry field is `undefined` on both sides, so two
- * different subjects compare equal and the rail freezes at whatever it
- * showed first. Nothing throws, nothing logs. The comparison has to know
- * which kind of record it is holding.
- */
-function recordsEqual(
-  a: ForumProjectedRecord,
-  b: ForumProjectedRecord,
-): boolean {
-  if (isSubjectRecord(a) || isSubjectRecord(b)) {
-    if (!isSubjectRecord(a) || !isSubjectRecord(b)) return false;
-    return subjectRecordsEqual(a, b);
-  }
-  if (isMemberRecord(a) || isMemberRecord(b)) {
-    if (!isMemberRecord(a) || !isMemberRecord(b)) return false;
-    return a.name === b.name && a.present === b.present;
-  }
-  return entryRecordsEqual(a, b);
+/** A member row moves when it is renamed or comes and goes. */
+function memberRecordsEqual(a: ForumChannelMemberRecord, b: ForumChannelMemberRecord): boolean {
+  return a.name === b.name && a.present === b.present;
 }
 
 /** The rail's fields: a surface lighting up or an objection being
