@@ -3130,6 +3130,10 @@ export interface MqlQueryErrorEnvelope {
  *     build, D21), `organizer` which of its two boards (absent: its open
  *     forum when lit, else its ordered one).
  *   - `thread` — a thread's post-tree; `id` is the thread-root entry `_id`.
+ *   - `channel` — a subject's chat as Chat mode shows it (forums W8): `id`
+ *     is the subject's PATH; the records are its members
+ *     ({@link ForumChannelMemberRecord}), live with presence. While it is
+ *     open and on screen the channel counts as read (D11).
  *
  * ⭐ `subjects` and `index` are not the same question. A board is one
  * SURFACE of a subject; the rail is a list of subjects, and a subject may
@@ -3155,6 +3159,7 @@ export const FORUM_SCOPE_KINDS = [
   'index',
   'board',
   'thread',
+  'channel',
 ] as const;
 
 export type ForumScopeKind = (typeof FORUM_SCOPE_KINDS)[number];
@@ -3208,6 +3213,14 @@ export interface ForumSubjectRecord {
   held?: true;
   /** Its board's flairs, when its holder set any (Create post's flair). */
   flairs?: string[];
+
+  // ── Chat mode's channel list (forums W8) — per reader. ──
+  /**
+   * When the reader last read its chat (epoch ms, D11) — absent when they
+   * never have. A channel's unread is the client's arithmetic over the
+   * lines it holds against this; the server pushes nothing per line.
+   */
+  chatReadAt?: number;
 }
 
 /**
@@ -3319,21 +3332,40 @@ export interface ForumSubscriptionParams {
 
 /**
  * ⚠ `records` is discriminated by `scope.kind`, not by a second tag: a
- * `subjects` subscription carries {@link ForumSubjectRecord}s, every
- * other scope carries {@link ForumEntryRecord}s. The client already knows
+ * `subjects` subscription carries {@link ForumSubjectRecord}s, a `channel`
+ * one {@link ForumChannelMemberRecord}s, every other scope
+ * {@link ForumEntryRecord}s. The client already knows
  * its own scope — it asked for it — so a tag here would be a second copy
  * of a fact that cannot get out of step.
  */
 export interface ForumSubscriptionSnapshot {
   scope: ForumSubscriptionScope;
-  records: (ForumEntryRecord | ForumSubjectRecord)[];
+  records: ForumProjectedRecord[];
 }
+
+/**
+ * ⭐ One member of a channel, as Chat mode's member list shows it (forums
+ * W8) — the `chat who` read, live. A member is someone loaded in the world
+ * who reads the channel's path and is tuned in (muted or not); `present`
+ * marks the ones connected now. ⚠ Offline people are the person handle's
+ * build: nobody is found by scanning stored characters.
+ */
+export interface ForumChannelMemberRecord {
+  /** The member's identity path — the record's key. */
+  id: string;
+  /** How they are named, as `chat who` names them. */
+  name: string;
+  present: boolean;
+}
+
+/** Any record a forum subscription carries. */
+export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord | ForumChannelMemberRecord;
 
 export interface ForumChange {
   op: 'add' | 'replace' | 'remove';
   key: string;
   /** Same discrimination as the result envelope's `records`. */
-  fields?: ForumEntryRecord | ForumSubjectRecord;
+  fields?: ForumProjectedRecord;
 }
 
 export type ForumSubscriptionErrorReason = 'parse' | 'resolve' | 'closed';

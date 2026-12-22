@@ -41,9 +41,16 @@ import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { TestHarnessApi } from '../../api/test-harness';
 import { AppApi } from '../../api/app';
 import { AccessApi } from '../../api/access';
+import { ChatApi } from '../../api/chat';
+import { PlayerApi } from '../../api/player';
+import { SubscriptionApi } from '../../api/subscription';
+import { Events } from '../../lib/events';
+import type { ForumChannelMemberRecord } from '@saxonberg/types';
 
 let kit: ForumKit;
 let busHandler: ((payload: unknown) => void) | null;
+/** Every bus handler the registry installed, by event kind (the presence taps too — forums W8). */
+let handlers: Map<string, (payload: unknown) => void>;
 let envelopes: Array<{ type: string; [k: string]: unknown }>;
 let rowsAtFire: number[];
 
@@ -93,6 +100,7 @@ beforeEach(() => {
   StuffApi.clearAll();
   kit = installForumKit();
   busHandler = null;
+  handlers = new Map();
   envelopes = [];
   rowsAtFire = [];
 
@@ -101,8 +109,9 @@ beforeEach(() => {
   // operator limits, which fall back to the defaults.
   vi.spyOn(AppApi, 'setting').mockReturnValue('');
   // Capture the registry's single EventApi.on handler...
-  vi.spyOn(EventApi, 'on').mockImplementation(((_kind: string, handler: unknown) => {
-    busHandler = handler as (payload: unknown) => void;
+  vi.spyOn(EventApi, 'on').mockImplementation(((kind: string, handler: unknown) => {
+    handlers.set(kind, handler as (payload: unknown) => void);
+    if (kind === ForumEventFired.KIND) busHandler = handler as (payload: unknown) => void;
     return { unsubscribe: vi.fn() } as never;
   }) as never);
   // ...and route ForumEventFired straight to it (the simulated bus).
@@ -595,5 +604,108 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     await flush();
     await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
     expect(snapshotOf<{ newCount?: number }>('b1')[0]).toMatchObject({ commentCount: 1, newCount: 1 });
+  });
+});
+
+describe('ForumSubscriptionRegistry — Chat mode (forums W8)', () => {
+  function snapshotOf<T>(id: string): T[] | undefined {
+    const env = envelopes.filter((e) => e.type === 'subscription-result' && e.subscriptionId === id).pop();
+    return (env as unknown as { snapshot?: { records: T[] } } | undefined)?.snapshot?.records;
+  }
+  function deltasFor(id: string): Array<{ op: string; key: string; fields?: Record<string, unknown> }> {
+    return envelopes
+      .filter((e) => e.type === 'subscription-delta' && e.subscriptionId === id)
+      .flatMap((e) => (e as unknown as { changes: Array<{ op: string; key: string; fields?: Record<string, unknown> }> }).changes);
+  }
+  /** A loaded member as the catalogue answers one: an identity, a name, connected or not. */
+  function member(playerId: string, name: string, connected: { now: boolean }): Stuff {
+    return {
+      getIdentityPath: () => `/platform/agent/Avatar/${playerId}`,
+      getPresentation: () => name,
+      isConnected: () => connected.now,
+    } as unknown as Stuff;
+  }
+  let members: Map<string, Stuff[]>;
+  beforeEach(() => {
+    members = new Map();
+    vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({
+      membersFor: async (channel: { getPath(): string }) => members.get(channel.getPath()) ?? [],
+    } as never);
+  });
+
+  it('a channel scope lists its members, present first, by the `chat who` name', async () => {
+    kit.subject('/test/floor', ['open-chat']);
+    members.set('/test/floor', [member('p-dev', 'dev', { now: false }), member('p-remy', 'Remy', { now: true })]);
+    const interactive = fakeInteractive();
+    await interactive.subscribe('c1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/floor' } });
+    expect(snapshotOf<ForumChannelMemberRecord>('c1')).toEqual([
+      { id: '/platform/agent/Avatar/p-remy', name: 'Remy', present: true },
+      { id: '/platform/agent/Avatar/p-dev', name: 'dev', present: false },
+    ]);
+  });
+
+  it('⭐ a private channel reaches no one who may not read it; a subject with no chat is no channel', async () => {
+    const reader = makeActor();
+    kit.subject('/test/back-room', ['open-chat']);
+    kit.makePrivate('/test/back-room', reader);
+    kit.subject('/test/board', ['open-forum']);
+    members.set('/test/back-room', [member('p-remy', 'Remy', { now: true })]);
+    const outsider = fakeInteractive();
+    await outsider.subscribe('c1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/back-room' } });
+    await outsider.subscribe('c2', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/board' } });
+    expect(snapshotOf('c1')).toBeUndefined();
+    expect(snapshotOf('c2')).toBeUndefined();
+    expect(envelopes.filter((e) => e.type === 'subscription-error')).toHaveLength(2);
+    const inside = fakeInteractive(reader);
+    await inside.subscribe('c3', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/back-room' } });
+    expect(snapshotOf<ForumChannelMemberRecord>('c3')).toHaveLength(1);
+  });
+
+  it('⭐ a channel on screen is read (D11): the subject list carries chatReadAt, moved when it closes', async () => {
+    kit.subject('/test/floor', ['open-chat']);
+    const reader = makeActor();
+    const interactive = fakeInteractive(reader);
+    await interactive.subscribe('s1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'subjects', id: '' } });
+    expect(snapshotOf<ForumSubjectRecord>('s1')![0]!.chatReadAt).toBeUndefined();
+    const before = Date.now();
+    await interactive.subscribe('c1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/floor' } });
+    await flush();
+    const opened = deltasFor('s1').find((c) => c.key === '/test/floor')?.fields?.chatReadAt as number;
+    expect(opened).toBeGreaterThanOrEqual(before);
+    await new Promise((r) => setTimeout(r, 2));
+    interactive.cancelSubscription('c1');
+    await flush();
+    const closed = deltasFor('s1').filter((c) => c.key === '/test/floor').pop()?.fields?.chatReadAt as number;
+    expect(closed).toBeGreaterThan(opened);
+  });
+
+  it('⭐ presence moves only the channels a person is in (P17); a join or leave pokes only its channel', async () => {
+    kit.subject('/test/floor', ['open-chat']);
+    kit.subject('/test/capital', ['open-chat']);
+    const remy = { now: true };
+    members.set('/test/floor', [member('p-remy', 'Remy', remy)]);
+    members.set('/test/capital', [member('p-wren', 'Wren', { now: true })]);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
+    const interactive = fakeInteractive();
+    await interactive.subscribe('floor', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/floor' } });
+    await interactive.subscribe('capital', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'channel', id: '/test/capital' } });
+    const reread = vi.spyOn(ChatApi, 'catalogue');
+    reread.mockClear();
+
+    remy.now = false;
+    handlers.get(Events.PlayerDisconnected)!({ playerId: 'p-remy' });
+    await flush();
+    expect(deltasFor('floor')).toEqual([
+      { op: 'replace', key: '/platform/agent/Avatar/p-remy', fields: { id: '/platform/agent/Avatar/p-remy', name: 'Remy', present: false } },
+    ]);
+    // Only the floor was re-read: Remy is in no other channel's list.
+    expect(reread).toHaveBeenCalledTimes(1);
+    expect(deltasFor('capital')).toEqual([]);
+
+    members.set('/test/capital', [...members.get('/test/capital')!, member('p-ava', 'Ava', { now: true })]);
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, null, { channel: '/test/capital' });
+    await flush();
+    expect(deltasFor('capital').map((c) => `${c.op} ${c.key}`)).toEqual(['add /platform/agent/Avatar/p-ava']);
+    expect(deltasFor('floor')).toHaveLength(1);
   });
 });

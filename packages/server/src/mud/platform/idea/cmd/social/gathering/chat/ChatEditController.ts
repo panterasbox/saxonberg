@@ -12,6 +12,8 @@ export default class ChatEditController extends ChatControllerBase {
   async execute(model: ChatModel, context: CommandContext): Promise<void> {
     const person = this.subscriber(context);
     if (person === null) return this.fail(context, 'Only a person edits a chat line.', 'avatar-required');
+    // The message may ride `fields` (Chat mode's edit box, forums W8); an empty one is still a miss.
+    if (!(model.message ?? '').trim()) return this.fail(context, 'message required', 'message-required');
     return this.answerLine(context, await person.editChatLine(this.lineRef(model, context), model.message ?? ''));
   }
 }

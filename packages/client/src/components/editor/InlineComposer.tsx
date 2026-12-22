@@ -28,6 +28,8 @@ import { suggestionFor, type SuggestState } from './SuggestionList';
 import { useDraft } from './useDraft';
 import { Tip } from '../tooltip/Tip';
 import { hoverDoc } from '../doc/docs';
+import { EmotePicker } from '../social/EmotePicker';
+import { ensureEmoteCatalogue } from '../../store/emoteCatalogue';
 
 const DocumentEditor = lazy(() => import('./DocumentEditor'));
 
@@ -57,8 +59,8 @@ export interface InlineComposerProps {
   /** What the box opens with when no draft is kept (an edit's current body). */
   initial?: string;
   placeholder?: string;
-  /** The submit button's words. */
-  submitLabel: string;
+  /** The submit button's words — none: no button, Enter sends (Chat's composer, the screen's sketch). */
+  submitLabel?: string;
   /** Send what was written; resolve with how it came out. */
   send: (composed: ComposedSend) => Promise<SendOutcome>;
   /** The line shown after the refusal, when the host has one (a reply's). */
@@ -69,6 +71,14 @@ export interface InlineComposerProps {
   allowEditor?: boolean;
   disabled?: boolean;
   autoFocus?: boolean;
+  /**
+   * ⭐ [☺] (forums W8, the owner's ruling): opens the emote picker, and the
+   * picked catalog emote goes into the message as `;word` text — in a chat
+   * line, `;word` is the emote grammar.
+   */
+  emotes?: boolean;
+  /** Text to put in at the cursor — a new `nonce` each time (a reply's `@name `). */
+  insert?: { text: string; nonce: number };
 }
 
 const Wrap = styled.div`
@@ -191,7 +201,10 @@ export function InlineComposer({
   allowEditor = false,
   disabled = false,
   autoFocus = true,
+  emotes = false,
+  insert,
 }: InlineComposerProps): React.ReactElement {
+  const [picking, setPicking] = useState(false);
   const draft = useDraft(place);
   const [refusal, setRefusal] = useState<string | null>(initialRefusal);
   const [refused, setRefused] = useState(initialRefusal !== null);
@@ -273,6 +286,13 @@ export function InlineComposer({
     if (editor) void submit(composedOf(editor));
   };
 
+  // ⭐ Text handed in from outside (a reply's `@name `), at the cursor.
+  useEffect(() => {
+    if (!editor || insert === undefined || insert.text === '') return;
+    editor.chain().focus('end').insertContent(insert.text).run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor, insert?.nonce]);
+
   const inEditor = (json: JSONContent): void => {
     editor?.commands.setContent(json, { emitUpdate: false });
     setEmpty(editor?.isEmpty ?? true);
@@ -326,6 +346,21 @@ export function InlineComposer({
               @
             </ToolButton>
           </Tip>
+          {emotes ? (
+            <ToolButton
+              type="button"
+              aria-label="Emotes"
+              data-testid="composer-emotes"
+              $on={picking}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                void ensureEmoteCatalogue();
+                setPicking((p) => !p);
+              }}
+            >
+              ☺
+            </ToolButton>
+          ) : null}
           {allowEditor ? (
             <ToolButton
               type="button"
@@ -337,11 +372,25 @@ export function InlineComposer({
               open in editor
             </ToolButton>
           ) : null}
-          <Send type="button" disabled={disabled || busy} onClick={() => sendRef.current()}>
-            {submitLabel}
-          </Send>
+          {submitLabel !== undefined ? (
+            <Send type="button" disabled={disabled || busy} onClick={() => sendRef.current()}>
+              {submitLabel}
+            </Send>
+          ) : null}
         </Tools>
       </Box>
+      {picking ? (
+        <EmotePicker
+          frameId={0}
+          mine={[]}
+          onPick={(verb) => {
+            setPicking(false);
+            editor?.chain().focus().insertContent(`;${verb} `).run();
+          }}
+          onCommandClick={() => undefined}
+          onCommandPreview={() => undefined}
+        />
+      ) : null}
       {refused ? (
         <RefusalLine role="alert">
           {refusal !== null ? (
@@ -354,7 +403,7 @@ export function InlineComposer({
         <Suspense fallback={null}>
           <DocumentEditor
             initial={docOpen}
-            submitLabel={submitLabel}
+            submitLabel={submitLabel ?? ''}
             refusal={refused ? refusal : null}
             refused={refused}
             keptLine={keptLine}

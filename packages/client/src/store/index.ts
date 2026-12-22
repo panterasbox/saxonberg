@@ -44,6 +44,7 @@ import type {
   WikiPageFrame,
   EmoteCatalogueEntry,
   ForumSubjectRecord,
+  ForumChannelMemberRecord,
 } from "@saxonberg/types";
 
 /**
@@ -51,7 +52,7 @@ import type {
  * Kept as one union so the store holds ONE map rather than two that
  * could disagree about which subscription is which.
  */
-export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord;
+export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord | ForumChannelMemberRecord;
 import { createCmsSlice, type CmsSlice } from "./cmsSlice";
 import { createStudioSlice, type StudioSlice } from "./studioSlice";
 import { createCardFeedSlice, type CardFeedSlice } from "./cardFeedSlice";
@@ -545,20 +546,6 @@ interface StoreState
   modePanelOpen: boolean;
   setModePanelOpen: (open: boolean) => void;
   /**
-   * The subject the chat stage's panel has selected — a board shows over
-   * the terminal column; a chat subject is what the primary shows.
-   */
-  stageSubject: {
-    subject: import("@saxonberg/types").ForumSubjectRecord;
-    surface: import("@saxonberg/types").SubjectSurfaceName | null;
-  } | null;
-  setStageSubject: (
-    next: {
-      subject: import("@saxonberg/types").ForumSubjectRecord;
-      surface: import("@saxonberg/types").SubjectSurfaceName | null;
-    } | null,
-  ) => void;
-  /**
    * ⭐ What the Govern screen shows (floor S19): the stage's page — the
    * docket, a house, the elections, or a subject (a law, a room) by path —
    * and the bill opened in its panel, by number.
@@ -570,6 +557,9 @@ interface StoreState
   /** ⭐ What Post mode shows (forums W7): the place, the open thread, the sort, Create post. */
   postView: import("../components/post/postView").PostView;
   setPostView: (next: Partial<import("../components/post/postView").PostView>) => void;
+  /** ⭐ What Chat mode shows (forums W8): the open channel or DM, and when you last read each DM this session. */
+  chatView: import("../components/chat/chatView").ChatView;
+  setChatView: (next: Partial<import("../components/chat/chatView").ChatView>) => void;
   setSocialPanelOpen: (open: boolean) => void;
 
   /**
@@ -1384,12 +1374,12 @@ export const useStore = create<StoreState>((set, get) => ({
   socialPanelOpen: false,
   modePanelOpen: true,
   setModePanelOpen: (open) => set(() => ({ modePanelOpen: open })),
-  stageSubject: null,
-  setStageSubject: (next) => set(() => ({ stageSubject: next })),
   governView: { page: { kind: "docket" }, bill: null },
   setGovernView: (next) => set((s) => ({ governView: { ...s.governView, ...next } })),
   postView: { place: { kind: "home" }, thread: null, sort: "hot", creating: false },
   setPostView: (next) => set((s) => ({ postView: { ...s.postView, ...next } })),
+  chatView: { place: null, dmReadAt: {}, since: Date.now() },
+  setChatView: (next) => set((s) => ({ chatView: { ...s.chatView, ...next } })),
   setSocialPanelOpen: (open) => set(() => ({ socialPanelOpen: open })),
 
   // Summoned-card tier (the no-modal side panel).

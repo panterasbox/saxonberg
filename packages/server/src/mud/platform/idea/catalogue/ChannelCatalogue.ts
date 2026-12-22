@@ -54,6 +54,9 @@ import { StuffApi } from '../../../api/stuff';
 import { SocialApi } from '../../../api/social';
 import { RecordApi } from '../../../api/record';
 import { CallSecurity } from '../../../lib/security/decorators';
+import { SubscriptionApi } from '../../../api/subscription';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import type { MentionPick } from '../../../lib/wiki/render';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 /** Fallback when app-settings is unread (pre-warm / tests); the seeded
  * `chat.historyCap` is authoritative at runtime. */
@@ -133,6 +136,8 @@ const ChannelCatalogueBase = Idea;
 
 /** A person's own act on a line reaches the catalogue only through the chat logic's actor face. */
 const FromChatLogic = SecurityPolicies.FromModule('/platform/idea/api/ChatLogic#ChatLogic');
+/** Chat mode's member list reads a channel's members through the forum source (forums W8). */
+const FromForumSource = SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry');
 
 export default class ChannelCatalogue extends ChannelCatalogueBase {
   /**
@@ -243,6 +248,23 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   }
 
   /**
+   * ⭐ A channel's members as Chat mode lists them (forums W8) — the `chat
+   * who` read, muted members included: everyone loaded in the world who may
+   * read its path (D22) and is tuned in. Whether each is connected now is
+   * the reader's to ask. ⚠ Loaded only: an offline person is the person
+   * handle's build, never a scan of stored characters.
+   */
+  @CallSecurity(FromForumSource)
+  public async membersFor(channel: Subject): Promise<Avatar[]> {
+    const readers = await SubjectApi.audienceOf(channel, PlayerApi.getAllAvatars());
+    const out: Avatar[] = [];
+    for (const r of readers) {
+      if (PlayerApi.isAvatarStuff(r) && this.getSubscription(r, channel).tunedIn) out.push(r);
+    }
+    return out;
+  }
+
+  /**
    * Post a chat frame to a subject's chat. Composes the Scene (toSelf +
    * toAudience), stamps `meta.channelId`, and pushes the frame into the
    * channel's history ring.
@@ -257,7 +279,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     speaker: Stuff,
     channel: Subject,
     body: string,
-    opts?: { anonymous?: boolean },
+    opts?: { anonymous?: boolean; picks?: readonly MentionPick[] },
   ): Promise<void> {
     const refused = await SubjectApi.mayPost(speaker, channel);
     if (refused !== null) throw refused;
@@ -358,7 +380,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     speaker: Stuff,
     channel: Subject,
     body: string,
-    opts?: { anonymous?: boolean },
+    opts?: { anonymous?: boolean; picks?: readonly MentionPick[] },
   ): Promise<void> {
     if (!MixinApi.isSensor(speaker)) {
       throw new Error('ChannelCatalogue.postToChannel: speaker must be a Sensor');
@@ -399,7 +421,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // `[[…]]` naming two kinds or an `@name` naming two people asks which
     // (G1, D7); `@here`/`@channel` from anyone but the holder or a seat
     // reaching here is refused (G6, D19). The command's root words it.
-    const stamped = await WikiApi.stamp(body, CHAT_SPOILERS);
+    // The composer's picks (D7, D22) ride along; the stamp validates each.
+    const stamped = await WikiApi.stamp(body, { ...CHAT_SPOILERS, picks: opts?.picks ?? [] });
     if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
     if (stamped.mass !== null && !(await this.mayCallWhole(speaker, channel))) {
       throw new Refusal('mention-mass-not-held', { channel: inSentence(channelName), mass: stamped.mass });
@@ -917,6 +940,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       mutedSurfaces: [...muted],
     });
     if (next.tunedIn === true) await this.introduceJoiner(avatar, channel);
+    // ⭐ A join, a leave or a mute moves the channel's member list (forums
+    // W8): the forum source re-reads only that channel's subscribers.
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, null, { channel: path });
     return this.getSubscription(avatar, channel);
   }
 

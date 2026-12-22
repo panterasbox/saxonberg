@@ -178,6 +178,12 @@ export interface EmotePickerProps {
   onCommandPreview: (command: string | null) => void;
   /** Rendered top-right; the sheet passes its close control here. */
   trailing?: React.ReactNode;
+  /**
+   * ⭐ Pick an emote rather than react with it (forums W8, the owner's
+   * ruling): Chat's composer [☺] inserts the catalog word as `;word` into
+   * the message. A cell click hands over the verb; nothing is sent.
+   */
+  onPick?: (verb: string) => void;
 }
 
 export function EmotePicker({
@@ -187,6 +193,7 @@ export function EmotePicker({
   onCommandClick,
   onCommandPreview,
   trailing,
+  onPick,
 }: EmotePickerProps): React.ReactElement {
   const catalogue = useStore((s) => s.emoteCatalogue);
   const entries = React.useMemo(() => paletteEntries(catalogue), [catalogue]);
@@ -226,6 +233,10 @@ export function EmotePicker({
    * and the send control commits.
    */
   const clickCell = (e: EmoteCatalogueEntry) => {
+    if (onPick !== undefined) {
+      onPick(e.verb);
+      return;
+    }
     if (e.slots.length === 0) {
       onCommandClick(
         composeReactCommand({
@@ -241,6 +252,7 @@ export function EmotePicker({
   };
 
   const previewCell = (e: EmoteCatalogueEntry | null) =>
+    onPick === undefined &&
     onCommandPreview(
       e === null
         ? null
@@ -258,7 +270,7 @@ export function EmotePicker({
     <Panel data-testid="emote-picker">
       <Header>
         <span>Emotes</span>
-        {trailing ?? <span>reacting to {post !== undefined ? `#${post.short}` : frameId}</span>}
+        {trailing ?? (onPick === undefined ? <span>reacting to {post !== undefined ? `#${post.short}` : frameId}</span> : null)}
       </Header>
 
       <Grid>

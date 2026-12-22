@@ -26,6 +26,16 @@ help: |
 validators:
   - /lib/command/validators/requiresAnimate
 fallthrough: true
+payload:
+  # ⭐ Chat mode's composer (forums W8): the picked mentions, as forum's —
+  # `{ "<word>": "<identity path>" }`, structured-form-only; the stamp
+  # validates every pick. The command line never needs it.
+  picks:
+    type: struct
+    description: "Mentions picked in the composer: each word to the person picked (GUI; structured-form-only)"
+    schema:
+      type: object
+      additionalProperties: { type: string }
 subcommands:
   list:
     agents: allowed
@@ -169,9 +179,10 @@ subcommands:
       - name: line
         type: string
         required: true
+      # Optional in the text: Chat mode's edit box sends it on `fields`.
       - name: message
         type: string
-        required: true
+        required: false
         greedy: true
   delete:
     agents: allowed
@@ -264,7 +275,11 @@ args:
   - name: channel
     type: string
     required: true
+  # ⭐ Optional for the dual-source reason `forum post`'s body is: Chat
+  # mode's composer sends the message on the `fields` side-channel (a line
+  # may hold a newline or a `;word`); the controller still refuses an empty
+  # one.
   - name: message
     type: string
-    required: true
+    required: false
     greedy: true

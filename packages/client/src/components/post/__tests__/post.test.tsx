@@ -316,6 +316,6 @@ describe("the kept line per kind (owner, after W6)", () => {
     expect(keptLineFor("forum post tavern-talk")).toBe("Your post is kept in the composer.");
     expect(keptLineFor("forum reply 6b29 --quote 6b29")).toBe("Your reply is kept in the composer.");
     expect(keptLineFor("forum edit 6b29")).toBe("Your edit is kept in the composer.");
-    expect(keptLineFor("chat floor")).toBeUndefined();
+    expect(keptLineFor("inbox read all")).toBeUndefined();
   });
 });

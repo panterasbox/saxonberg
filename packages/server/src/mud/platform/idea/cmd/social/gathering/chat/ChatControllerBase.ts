@@ -38,9 +38,20 @@ export interface ChatModel extends CommandModel {
   setting?: string;
   /** `chat edit|delete|pin|unpin <#>` — a gutter number on the giver's screen. */
   line?: string;
+  /** ⭐ The composer's picked mentions (forums D7, W8): word → identity path; structured-form-only. */
+  picks?: Record<string, unknown>;
 }
 
 export abstract class ChatControllerBase extends CommandController<ChatModel> {
+  /** The composer's picks as the stamp takes them — a word and a person, both strings. */
+  protected picksOf(model: ChatModel): { word: string; who: string }[] {
+    const out: { word: string; who: string }[] = [];
+    for (const [word, who] of Object.entries(model.picks ?? {})) {
+      if (typeof who === 'string' && word !== '') out.push({ word, who });
+    }
+    return out;
+  }
+
   protected async tune(
     model: ChatModel,
     context: CommandContext,

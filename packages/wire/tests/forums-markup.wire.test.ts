@@ -925,3 +925,90 @@ suite('W6 — the composer’s requests: drafts, the preview, the lists, a refus
     }
   });
 });
+
+suite('W8 — Chat mode, the server half (drive 20): the channel scope, chatReadAt, presence; the composer sends', () => {
+  const tag = Date.now().toString(36);
+  const chan = `lounge${tag}`;
+  const path = `/forum/${chan}`;
+  const FORUM = '/platform/idea/registry/ForumSubscriptionRegistry';
+  type Delta = { subscriptionId?: string; changes: Array<{ op: string; key: string; fields?: Record<string, unknown> }> };
+  let membersSub = '';
+
+  beforeAll(async () => {
+    expectOk(await ava.cmd(`subject make ${path}`));
+    for (const s of [ava, bo]) expectOk(await s.cmd(`chat join ${chan}`));
+  });
+
+  it('20 · a channel scope lists its members, present ones marked; opening it reads the channel (chatReadAt)', async () => {
+    const before = Date.now();
+    const answer = await ava.subscribe(FORUM, { scope: { kind: 'channel', id: path } });
+    expect(answer.type, JSON.stringify(answer)).toBe('subscription-result');
+    membersSub = (answer as { subscriptionId: string }).subscriptionId;
+    const records = (answer as { snapshot: { records: Array<{ id: string; name: string; present: boolean }> } }).snapshot.records;
+    const ids = records.map((r) => r.id);
+    expect(ids, JSON.stringify(records)).toContain(`/platform/agent/Avatar/${ava.playerId}`);
+    expect(ids).toContain(`/platform/agent/Avatar/${bo.playerId}`);
+    expect(records.every((r) => r.present && r.name !== '')).toBe(true);
+
+    const subjects = await ava.subscribe(FORUM, { scope: { kind: 'subjects', id: '' } });
+    const rows = (subjects as { snapshot: { records: Array<{ path: string; chatReadAt?: number }> } }).snapshot.records;
+    const row = rows.find((r) => r.path === path);
+    expect(row?.chatReadAt, JSON.stringify(row)).toBeGreaterThanOrEqual(before - 1_000);
+  });
+
+  it('20 · presence moves the list: a join adds a member, a dropped connection marks them absent', async () => {
+    const cy = await Session.open(uniqueHandle('w8-cy'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    const cyId = `/platform/agent/Avatar/${cy.playerId}`;
+    try {
+      expectOk(await cy.cmd(`chat join ${chan}`));
+      const added = await ava.awaitEnvelope<Delta>('subscription-delta', (e) =>
+        e.subscriptionId === membersSub && e.changes.some((c) => c.key === cyId && c.op === 'add'),
+      );
+      expect(added.changes.find((c) => c.key === cyId)?.fields).toMatchObject({ present: true });
+    } finally {
+      cy.close();
+    }
+    const gone = await ava.awaitEnvelope<Delta>('subscription-delta', (e) =>
+      e.subscriptionId === membersSub &&
+      e.changes.some((c) => c.key === cyId && (c.op === 'remove' || c.fields?.present === false)),
+    );
+    expect(gone).toBeTruthy();
+  });
+
+  it('⭐ a private channel’s members reach no one who may not read it', async () => {
+    const priv = `w8priv${tag}`;
+    expectOk(await ava.cmd(`subject make ~/subjects/${priv}`));
+    const mine = await ava.subscribe(FORUM, { scope: { kind: 'subjects', id: '' } });
+    const at = (mine as { snapshot: { records: Array<{ path: string }> } }).snapshot.records.find((r) => r.path.endsWith(`/${priv}`))?.path ?? '';
+    expect(at).not.toBe('');
+    expectOk(await ava.cmd(`chat on ${at}`));
+    const theirs = await bo.subscribe(FORUM, { scope: { kind: 'channel', id: at } });
+    expect(theirs.type, JSON.stringify(theirs)).toBe('subscription-error');
+    const own = await ava.subscribe(FORUM, { scope: { kind: 'channel', id: at } });
+    expect(own.type, JSON.stringify(own)).toBe('subscription-result');
+  });
+
+  it('20 · the composer sends `chat <path>` and `dm <who>` with the message (and a channel’s picks) on fields; an edit too', async () => {
+    const avaName = await nameOf(ava);
+    const word = avaName.split(/\s+/)[0]!;
+    bo.clearCaptures();
+    const line = await bo.cmdAsComposer(`chat ${path}`, {
+      message: `we should sit weekly @${word} ;wave w8line`,
+      picks: { [word]: `/platform/agent/Avatar/${ava.playerId}` },
+    });
+    expect(line.status, JSON.stringify(line)).toBe('ok');
+    const heardLine = await bodyWith(ava, 'w8line');
+    expect(heardLine).toContain(`who="/platform/agent/Avatar/${ava.playerId}"`);
+
+    const mine = await gutterOf(bo, 'w8line');
+    const edited = await bo.cmdAsComposer(`chat edit ${mine}`, { message: 'we should sit weekly w8edit' });
+    expect(edited.status, JSON.stringify(edited)).toBe('ok');
+
+    const dm = await bo.cmdAsComposer(`dm ${await idOf(ava)}`, { message: 'a word in private w8dm' });
+    expect(dm.status, JSON.stringify(dm)).toBe('ok');
+    expect(await bodyWith(ava, 'w8dm')).toContain('w8dm');
+
+    const empty = await bo.cmdAsComposer(`chat ${path}`, { message: '   ' });
+    expect(empty.status).not.toBe('ok');
+  });
+});

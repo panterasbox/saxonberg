@@ -43,7 +43,8 @@ import { InlineCard, PinnedChipRow } from "../cards/MobilePlaySurface";
 import { RadialOverlay } from "../cards/RadialOverlay";
 import { useTerminalFrames } from "../cards/TerminalCardBody";
 import { EmoteSheet } from "../social/EmoteSheet";
-import { SubjectRail } from "../social/SubjectRail";
+import { useSubjectRail } from "../social/SubjectRail";
+import { ChannelList } from "../chat/ChannelList";
 import { StreamEmbed } from "../embed/StreamEmbed";
 import { ModeTabs } from "./ModeTabs";
 import { PhoneDrawer } from "./PhoneDrawer";
@@ -164,6 +165,9 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   const [seed, setSeed] = React.useState<{ text: string; nonce: number } | undefined>();
   const [sheet, setSheet] = React.useState<string | null>(null);
   const touchX = React.useRef<number | null>(null);
+  const channelSubjects = useSubjectRail();
+  const chatPlace = useStore((s) => s.chatView.place);
+  const setChatView = useStore((s) => s.setChatView);
 
   const live = Object.values(cards).filter((c) => !c.closed);
   const primary = live.find((c) => c.cardId === "terminal" && c.role === "primary");
@@ -362,11 +366,20 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
 
       {drawer === "left" ? (
         <PhoneDrawer side="left" label="channels" onClose={() => setDrawer(null)}>
-          <SubjectRail
-            selectedId={null}
-            onSelect={(subject) => {
+          {/*
+            ⭐ Chat's channel list (forums W8): your channels and direct
+            messages, with their unread and mention badges. A channel
+            points the terminal at it; a direct conversation starts a line
+            to that person in the bar.
+          */}
+          <ChannelList
+            subjects={channelSubjects}
+            place={chatPlace}
+            onPlace={(p) => {
               setDrawer(null);
-              onCommandClick(`cockpit terminal #${subject.path}`);
+              setChatView({ place: p });
+              if (p.kind === "channel") onCommandClick(`cockpit terminal #${p.path}`);
+              else setSeed({ text: `${p.send} `, nonce: Date.now() });
             }}
           />
           {tray.length > 0 ? (

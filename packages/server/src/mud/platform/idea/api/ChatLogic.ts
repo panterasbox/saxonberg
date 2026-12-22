@@ -21,6 +21,7 @@ import type {
   ChatPinsResult,
 } from '../catalogue/ChannelCatalogue';
 import { TemplatePaths } from '../../../lib/paths';
+import type { MentionPick } from '../../../lib/wiki/render';
 
 const CATALOGUE_PATH = TemplatePaths.channelCatalogue;
 
@@ -96,7 +97,7 @@ export class ChatLogic extends ApiLogic {
     speaker: Stuff,
     channel: Subject,
     body: string,
-    opts?: { anonymous?: boolean }
+    opts?: { anonymous?: boolean; picks?: readonly MentionPick[] }
   ): Promise<void> {
     return (await requireCatalogue()).postToChannel(speaker, channel, body, opts);
   }

@@ -116,7 +116,7 @@ export interface SubjectSubscriber {
   postToChannel(
     channel: Subject,
     body: string,
-    opts?: { anonymous?: boolean },
+    opts?: { anonymous?: boolean; picks?: readonly MentionPick[] },
   ): Promise<void>;
   /** Every channel this actor may see. */
   /** `chat edit <#> <message>` — edit your own line (forums D18). */
@@ -320,7 +320,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     public postToChannel(
       channel: Subject,
       body: string,
-      opts?: { anonymous?: boolean },
+      opts?: { anonymous?: boolean; picks?: readonly MentionPick[] },
     ): Promise<void> {
       return chatLogic().postToChannel(
         this as unknown as Stuff,

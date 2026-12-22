@@ -1,0 +1,157 @@
+/**
+ * ChannelList — Chat mode's left column (forums W8; requirements § The
+ * screen): your channels grouped by who holds the channel's path —
+ * **Compact**, **Saxonberg Post** — then **Direct messages**, each with its
+ * unread count and a mention badge.
+ *
+ * ⭐ It reads the `subjects` scope AS THE READER: a private channel reaches
+ * this list only for someone who reads its path. The counts are the
+ * client's arithmetic over the lines it holds (D11); the open place counts
+ * nothing — you are reading it.
+ */
+
+import React from "react";
+import styled from "styled-components";
+import type { ForumSubjectRecord } from "@saxonberg/types";
+import { useStore } from "../../store";
+import { tokens } from "../ui";
+import {
+  channelFrames,
+  channelName,
+  directConversations,
+  groupChannels,
+  mentions,
+  samePlace,
+  unreadOf,
+  type ChatPlace,
+} from "./chatView";
+
+const Column = styled.nav`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: ${tokens.space.sm} 0;
+`;
+
+const Group = styled.div`
+  font-family: ${tokens.font.engraved};
+  font-size: ${tokens.font.label};
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: ${tokens.color.sectionLabel};
+  padding: ${tokens.space.sm} ${tokens.space.md} ${tokens.space.xs};
+`;
+
+const Row = styled.button<{ $on: boolean; $unread: boolean }>`
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  gap: ${tokens.space.sm};
+  text-align: left;
+  background: ${(p) => (p.$on ? tokens.color.surfaceAlt : "transparent")};
+  border: none;
+  border-left: 2px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
+  color: ${(p) => (p.$unread ? tokens.color.fgEmphasis : tokens.color.fg)};
+  font: inherit;
+  font-weight: ${(p) => (p.$unread ? 600 : 400)};
+  cursor: pointer;
+  padding: ${tokens.space.xs} ${tokens.space.md} ${tokens.space.xs} calc(${tokens.space.md} + 0.75rem);
+  &:hover {
+    background: ${tokens.color.actionBgHover};
+  }
+`;
+
+const Name = styled.span`
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+`;
+
+const Sigil = styled.span`
+  color: ${tokens.color.fgMuted};
+  font-family: ${tokens.font.mono};
+`;
+
+const Count = styled.span`
+  font-family: ${tokens.font.mono};
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fgMuted};
+`;
+
+/** The mention badge: how many unread lines name you. */
+const Mention = styled.span`
+  font-family: ${tokens.font.mono};
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.surface};
+  background: ${tokens.color.danger};
+  border-radius: 999px;
+  padding: 0 0.4em;
+`;
+
+export interface ChannelListProps {
+  subjects: readonly ForumSubjectRecord[];
+  place: ChatPlace | null;
+  onPlace: (place: ChatPlace) => void;
+}
+
+export function ChannelList({ subjects, place, onPlace }: ChannelListProps): React.ReactElement {
+  const frames = useStore((s) => s.frames);
+  const self = useStore((s) => s.selfIdentityPath);
+  const selfStuff = useStore((s) => s.selfAvatarId);
+  const dmReadAt = useStore((s) => s.chatView.dmReadAt);
+  const since = useStore((s) => s.chatView.since);
+  const { compact, post, other } = React.useMemo(() => groupChannels(subjects), [subjects]);
+  const dms = React.useMemo(() => directConversations(frames, selfStuff), [frames, selfStuff]);
+
+  const row = (key: string, p: ChatPlace, sigil: string, name: string, unread: number, named: number): React.ReactElement => (
+    <Row
+      key={key}
+      type="button"
+      $on={samePlace(p, place)}
+      $unread={unread > 0}
+      data-place={key}
+      data-unread={unread}
+      data-mentions={named}
+      onClick={() => onPlace(p)}
+    >
+      <Sigil aria-hidden>{sigil}</Sigil>
+      <Name>{name}</Name>
+      {unread > 0 ? <Count data-testid="unread">{unread}</Count> : null}
+      {named > 0 ? <Mention data-testid="mention-badge">@{named}</Mention> : null}
+    </Row>
+  );
+
+  const channel = (s: ForumSubjectRecord): React.ReactElement => {
+    const p: ChatPlace = { kind: "channel", path: s.path };
+    const open = samePlace(p, place);
+    const unread = open ? [] : unreadOf(channelFrames(frames, s.path), s.chatReadAt);
+    return row(s.path, p, "#", channelName(s.path), unread.length, unread.filter((f) => mentions(f, self)).length);
+  };
+
+  return (
+    <Column data-testid="channel-list" aria-label="Channels">
+      {compact.length > 0 ? (
+        <>
+          <Group>Compact</Group>
+          {compact.map(channel)}
+        </>
+      ) : null}
+      {post.length > 0 ? (
+        <>
+          <Group>Saxonberg Post</Group>
+          {post.map(channel)}
+        </>
+      ) : null}
+      {other.map(channel)}
+      {dms.length > 0 ? (
+        <>
+          <Group>Direct messages</Group>
+          {dms.map(({ place: p, lines }) => {
+            const unread = samePlace(p, place) ? [] : unreadOf(lines, dmReadAt[p.key] ?? since);
+            return row(`dm:${p.key}`, p, "@", p.name, unread.length, unread.filter((f) => mentions(f, self)).length);
+          })}
+        </>
+      ) : null}
+    </Column>
+  );
+}

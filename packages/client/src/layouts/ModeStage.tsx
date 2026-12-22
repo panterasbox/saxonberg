@@ -39,15 +39,13 @@ import { RadialOverlay } from "../components/cards/RadialOverlay";
 import { CARD_LABEL } from "../components/cards/useCardFeed";
 import { TerminalCardBody } from "../components/cards/TerminalCardBody";
 import type { CardState } from "../store/cardFeedSlice";
-import type { ConsoleTab, ForumSubjectRecord, SubjectSurfaceName, WatchTarget } from "@saxonberg/types";
+import type { ConsoleTab, WatchTarget } from "@saxonberg/types";
 import { ALL_VIEW } from "@saxonberg/types";
 import { setActiveTab } from "../store/consoleActions";
-import { SubjectRail } from "../components/social/SubjectRail";
-import { SubjectHeader } from "../components/social/SubjectHeader";
-import { defaultSurface } from "../components/social/surfaces";
-import { isForumSurface, organizerOf } from "../components/social/surfaces";
-import { ForumView } from "../components/ForumView";
-import { openForumBoard } from "../store/forumActions";
+import { ChannelList } from "../components/chat/ChannelList";
+import { ChatPage } from "../components/chat/ChatPage";
+import { MemberList } from "../components/chat/MemberList";
+import { useChannelMembers } from "../components/chat/chatView";
 import { TunedRail } from "../components/social/TunedRail";
 import { useOnAir } from "../lib/stream/onAir";
 import { StreamEmbed } from "../components/embed/StreamEmbed";
@@ -254,20 +252,23 @@ export function usePanelOpen(): { open: boolean; units: number } {
  * does, and the shipped phone surface (its own design, W6).
  */
 export interface StageConfig {
-  panel: "navigator" | "subjects" | "tuned" | "govern" | "boards" | null;
-  focal: "video" | "subject" | null;
+  panel: "navigator" | "channels" | "tuned" | "govern" | "boards" | null;
+  focal: "video" | null;
   /**
    * ⭐ What the stage's center holds (floor S19): the terminal column and
    * the card area, or — in govern — the page over the terminal, with the
    * opened bill in a panel at the right; in post (forums D24) the feed or
-   * the thread over the terminal.
+   * the thread over the terminal; in chat (forums W8) the stream and its
+   * composer over the terminal, the members at the right.
    */
-  body?: "govern" | "post";
+  body?: "govern" | "post" | "chat";
 }
 
 const CONFIG = {
   explore: { panel: "navigator", focal: null },
-  chat: { panel: "subjects", focal: "subject" },
+  // ⭐ Chat (forums W8, D24): your channels · the stream and its composer
+  // over the terminal · the members. The terminal stays the game.
+  chat: { panel: "channels", focal: null, body: "chat" },
   // ⭐ Post (forums D24): the board list, the feed or the thread over the
   // terminal — the terminal stays the game, a strip under the page.
   post: { panel: "boards", focal: null, body: "post" },
@@ -514,9 +515,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
               {renderBody(navigator)}
             </Card>
           ) : null}
-          {config.panel === "subjects" ? (
-            <SubjectPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
-          ) : null}
+          {config.panel === "channels" ? <ChannelsPanel /> : null}
           {config.panel === "govern" ? (
             <GovernRailPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
@@ -584,6 +583,26 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
             </StripChips>
           </StripRow>
         </FullStage>
+      ) : config.body === "chat" ? (
+        <ChatBody
+          terminal={terminalBits(false)}
+          chips={placeable.map((c) => {
+            const cmd = `client-card maximize ${quoteRef(c.key)}`;
+            return (
+              <StripChip
+                key={c.instanceId}
+                type="button"
+                onClick={() => onCommandClick(cmd)}
+                onMouseEnter={() => onCommandPreview(cmd)}
+                onMouseLeave={() => onCommandPreview(null)}
+              >
+                {titleOf(c)}
+              </StripChip>
+            );
+          })}
+          onCommandClick={onCommandClick}
+          onCommandPreview={onCommandPreview}
+        />
       ) : config.body === "post" ? (
         <PostBody
           terminal={terminalBits(false)}
@@ -631,7 +650,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
               <MediumSlot data-testid="medium-slot">{renderCard(medium, true)}</MediumSlot>
             ) : config.focal ? (
               <FocalSlot data-testid="focal-slot" $video={config.focal === "video"}>
-                <Focal kind={config.focal} onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
+                <Focal kind={config.focal} />
               </FocalSlot>
             ) : null}
             {terminalBits(false)}
@@ -651,38 +670,12 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
   );
 };
 
-/**
- * ⭐ The chat panel: the subjects (channels and boards), a tree by path.
- * Picking a chat subject points the PRIMARY terminal at it (`cockpit
- * terminal #<path>`); a forum subject opens its board over the terminal
- * column.
- * The highlight is what the primary shows.
- */
-function SubjectPanel({
-  onCommandClick,
-  onCommandPreview,
-}: {
-  onCommandClick: (command: string) => void;
-  onCommandPreview: (command: string | null) => void;
-}): React.ReactElement {
-  const selected = useStore((s) => s.stageSubject);
-  const setSelected = useStore((s) => s.setStageSubject);
-  return (
-    <SubjectRail
-      selectedId={selected?.subject.path ?? null}
-      onSelect={(subject) => {
-        const surface = defaultSurface(subject);
-        setSelected({ subject, surface });
-        if (surface && isForumSurface(surface)) {
-          openForumBoard(subject.path, organizerOf(surface));
-          return;
-        }
-        const cmd = `cockpit terminal #${subject.path}`;
-        onCommandPreview(cmd);
-        onCommandClick(cmd);
-      }}
-    />
-  );
+/** The chat panel: your channels and direct messages (forums W8). */
+function ChannelsPanel(): React.ReactElement {
+  const subjects = useSubjectRail();
+  const place = useStore((s) => s.chatView.place);
+  const setView = useStore((s) => s.setChatView);
+  return <ChannelList subjects={subjects} place={place} onPlace={(p) => setView({ place: p })} />;
 }
 
 /** The post panel: the board list (forums W7). */
@@ -799,39 +792,50 @@ function PostBody({
   );
 }
 
-/** What sits over the terminal column when no medium card does. */
-function Focal({
-  kind,
+/**
+ * ⭐ Chat's center (forums W8, D24): the stream and its composer over the
+ * terminal, the members at the right. The `channel` subscription is held
+ * here — while a channel is on screen it is read (D11), and its members
+ * are live.
+ */
+function ChatBody({
+  terminal,
+  chips,
   onCommandClick,
   onCommandPreview,
 }: {
-  kind: NonNullable<StageConfig["focal"]>;
+  terminal: React.ReactElement;
+  chips: React.ReactElement[];
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
-}): React.ReactElement | null {
-  const target = useStore(
-    (s) => (s.clientState["cockpit.watch"] as WatchTarget | null) ?? null,
-  );
-  const selected = useStore((s) => s.stageSubject);
-  if (kind === "video") return <StreamEmbed target={target} />;
-  // A forum subject's board, over the terminal (chat).
-  if (!selected || !selected.surface || !isForumSurface(selected.surface)) return null;
+}): React.ReactElement {
+  const subjects = useSubjectRail();
+  const place = useStore((s) => s.chatView.place);
+  const members = useChannelMembers(place?.kind === "channel" ? place.path : null);
   return (
     <>
-      <SubjectHeader
-        subject={selected.subject}
-        activeSurface={selected.surface}
-        onSelectSurface={() => undefined}
-        onSendCommand={onCommandClick}
-        onCommandPreview={onCommandPreview}
-      />
-      <ForumView
-        onSendCommand={onCommandClick}
-        onCommandPreview={onCommandPreview}
-        organizer={selected.surface === "ordered-forum" ? "ordered" : "open"}
-      />
+      <PageCenter data-testid="chat-stage">
+        <PageRegion>
+          <ChatPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+        </PageRegion>
+        <PageTerminal data-testid="terminal-column">{terminal}</PageTerminal>
+        {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
+      </PageCenter>
+      {members !== null ? (
+        <GovernPanelRegion data-testid="members-panel">
+          <MemberList members={members} />
+        </GovernPanelRegion>
+      ) : null}
     </>
   );
 }
 
-export type StageSubject = { subject: ForumSubjectRecord; surface: SubjectSurfaceName | null };
+/** What sits over the terminal column when no medium card does. */
+function Focal({ kind }: { kind: NonNullable<StageConfig["focal"]> }): React.ReactElement | null {
+  const target = useStore(
+    (s) => (s.clientState["cockpit.watch"] as WatchTarget | null) ?? null,
+  );
+  return kind === "video" ? <StreamEmbed target={target} /> : null;
+}
+
+
