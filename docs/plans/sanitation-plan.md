@@ -883,6 +883,16 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   is reached by W8's restroom/shop rows (and Pilot's prunes by W9). Not fixed by inventing placements here; W8 must
   close all six. ⚠ Also: with several stalls `go stall` binds MQL's first match, which may be the occupied one — the
   sheet's *into a free stall* has no free-stall preference in the shipped grammar. W8 (three stalls) decides.
+- **D66 — the cold hall is honest; the drives re-stage (build, orchestrator; diagnosis 2026-12-21).** Master's
+  baselines (soak, b4928c0603) show mind step 3 and one-clock 7a–9 green on master and red here; cleanliness (20),
+  mind 9/13/15, and the three skipped files (set-by-law setup) are red on master too. The two that are ours come from
+  W0's honest shiver billing: the testbed HALL/SHOP are unheated `premises` whose doors stand open to a 268 K winter
+  plaza (`scaffold.ts:114`, `hall-doors.yaml open: true`), the harness bodies are undressed, and master's own log reads
+  `core 300.46 K, air 269.1 K` (below the 301 K hypothermic line). Shiver at the 3× basal cap (~255 kcal/h total)
+  empties a fed body in 5–7 game h; no double billing (one `thermalRegStamp`); `parched` is the dehydration clock
+  master's Q10 had cut to 0.42×. → W10 re-stages: dress every person kept in the hall/shop across jumps (`dress()` /
+  WINTER_COAT) or feed+water between jumps; mind step 3's `testharness air-pin 293` does not reach the body's air
+  (master reads 269.1 K under the pin) — fix the staging or the pin. `Metabolic.ts` unchanged.
 
 ## ⭐⭐ Host placement
 
