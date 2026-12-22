@@ -114,8 +114,7 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
     // is nobody's writing.
     if (!page.isStub()) ExecutionContextApi.notePresence("text", page.getPath());
     MessageApi.scene(context.commandGiver).topic(WIKI_PAGE_TOPIC).toSelf(Mml.fromMarkup(""), frame).send();
-    const opened = CardApi.open(context, "wiki", {
-      key: "wiki",
+    const opened = HelpControllerBase.openReadingCard(context, {
       payload: { kind: "wikiPage", page: frame },
       title: frame.title,
     });
@@ -141,10 +140,7 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
     }
     // Card first — `carded` must be a fact, not a promise. See
     // `MessageFrame.meta.carded`.
-    // ⭐ The one reading card (cms D16), keyed `wiki`: a topic replaces the
-    // page or topic it showed, in place.
-    const opened = CardApi.open(context, "wiki", {
-      key: "wiki",
+    const opened = HelpControllerBase.openReadingCard(context, {
       payload: { kind: "helpTopic", topic },
       prose: composed,
       // ⭐ Named by the TOPIC.
@@ -155,6 +151,18 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
      * ⭐ The card carries **the topic this read already resolved**, and
      * the prose it just emitted.
      */
+  }
+
+  /**
+   * ⭐ The one reading card (cms D16), keyed `wiki`: whatever `help` shows —
+   * a mixin's wiki page or a topic — replaces what the card showed, in
+   * place. The one open site for both reads.
+   */
+  private static openReadingCard(
+    context: CommandContext,
+    opts: Omit<Parameters<typeof CardApi.open>[2] & object, "key">,
+  ): string | null {
+    return CardApi.open(context, "wiki", { ...opts, key: "wiki" });
   }
 
   /** Escape a plain-text chrome block to MML and send it. */
