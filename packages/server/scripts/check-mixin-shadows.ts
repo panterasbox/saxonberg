@@ -52,6 +52,8 @@ export interface MixinShadow {
 }
 
 type Ctor = { prototype: object; name?: string };
+/** Any method a prototype layer declares — only its source text is read. */
+type AnyFunction = (...args: never[]) => unknown;
 
 /** The mixin name a prototype layer declares as its own, or null. */
 function ownMixinName(proto: object): string | null {
@@ -63,12 +65,12 @@ function ownMixinName(proto: object): string | null {
 }
 
 /** The own method names of one prototype layer, with their functions. */
-function ownMethods(proto: object): Map<string, Function> {
-  const out = new Map<string, Function>();
+function ownMethods(proto: object): Map<string, AnyFunction> {
+  const out = new Map<string, AnyFunction>();
   for (const name of Object.getOwnPropertyNames(proto)) {
     if (name === "constructor") continue;
     const d = Object.getOwnPropertyDescriptor(proto, name);
-    if (d && typeof d.value === "function") out.set(name, d.value as Function);
+    if (d && typeof d.value === "function") out.set(name, d.value as AnyFunction);
   }
   return out;
 }
@@ -77,13 +79,13 @@ function ownMethods(proto: object): Map<string, Function> {
  * Does `fn` call the layer below it by the same name — `super.<name>`, or the
  * shipped chain idiom `(Base.prototype as …).<name>` … `.call(this, …)`?
  */
-export function chainsTo(fn: Function, method: string): boolean {
+export function chainsTo(fn: AnyFunction, method: string): boolean {
   return new RegExp(`(?:\\bsuper|\\.prototype\\)?)\\s*(?:\\?\\.|\\.)\\s*${method}\\b`).test(fn.toString());
 }
 
 /** Every accidental same-name pair of mixin layers on one class. */
 export function shadowsOf(ctor: Ctor, hooks: ReadonlySet<string>, host = ctor.name ?? "?"): MixinShadow[] {
-  const layers: Array<{ mixin: string; methods: Map<string, Function> }> = [];
+  const layers: Array<{ mixin: string; methods: Map<string, AnyFunction> }> = [];
   for (let p: object | null = ctor.prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
     const mixin = ownMixinName(p);
     if (mixin !== null) layers.push({ mixin, methods: ownMethods(p) });

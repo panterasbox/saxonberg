@@ -17,7 +17,10 @@ import {
   shadowsOf,
 } from "../check-mixin-shadows";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a mixin's constructor takes any[] (TS2545)
 type Ctor = new (...a: any[]) => object;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above
+type WeighCtor = new (...a: any[]) => { weigh(): number };
 
 function CarryingMixin<T extends Ctor>(Base: T) {
   return class Carrying extends Base {
@@ -27,7 +30,7 @@ function CarryingMixin<T extends Ctor>(Base: T) {
     weigh(): number { return 1; }
   };
 }
-function CitizenMixin<T extends Ctor>(Base: T) {
+function CitizenMixin<T extends WeighCtor>(Base: T) {
   return class Citizen extends Base {
     static _mixinName = "CitizenMixin";
     releaseHeld(): string { return "moderation"; }
@@ -75,9 +78,9 @@ describe("the classifier", () => {
   });
 
   it("chainsTo: super, optional super, the prototype idiom; a different name is not a chain", () => {
-    expect(chainsTo(function (this: any) { return this.x; }, "x")).toBe(false);
-    expect(chainsTo(new Function("return Base.prototype.onMoved.call(this)"), "onMoved")).toBe(true);
-    expect(chainsTo(new Function("return Base.prototype.onMovedLater.call(this)"), "onMoved")).toBe(false);
+    expect(chainsTo(new Function("return this.x") as () => unknown, "x")).toBe(false);
+    expect(chainsTo(new Function("return Base.prototype.onMoved.call(this)") as () => unknown, "onMoved")).toBe(true);
+    expect(chainsTo(new Function("return Base.prototype.onMovedLater.call(this)") as () => unknown, "onMoved")).toBe(false);
   });
 
   it("one fact per (upper, lower, method), whichever hosts compose it", () => {
