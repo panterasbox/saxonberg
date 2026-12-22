@@ -285,6 +285,6 @@ describe('CardApi.openerFor — the card says which kinds it opens (D4b)', () =>
 
   it('⭐ the constitution opens in the reading card; a realm\'s local law has no button (ruling 15)', () => {
     expect(CardApi.openerFor('law', '/compact/law/constitution')).toBe('help law.constitution');
-    expect(CardApi.openerFor('local-law', '/world/terminus/law/noise')).toBeNull();
+    expect(CardApi.openerFor('local-law', '/test/law/noise')).toBeNull();
   });
 });
