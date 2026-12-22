@@ -446,18 +446,18 @@ Lost and found:
 That isn't yours.
 ```
 
-A trope's telling, in the chronicle (said aloud only when it runs against the grain):
+A trope's telling, in the chronicle — third person over the cast's names, as every shipped trope is told (said aloud
+only when it runs against the grain):
 
 ```
-You left the restroom worse than you found it, and Mara went in after you.            (Leaving It for the Next Person)
-You cleaned up a mess in the restroom that wasn't yours.                              (Cleaning Up After Someone Else)
-You kept the restroom clean through your shift.                                       (Just Doing the Job)
-You let the restroom go on your shift.                                                (Letting It Go)
-You left the restroom without washing your hands, and Mara saw.                       (Didn't Wash Your Hands)
-The salmonella that laid Iffy low came from your hands.                               (Typhoid Mary — the carrier's)
-Your salmonella came from Dave's hands.                                               (Typhoid Mary — the sick person's)
-You helped Mara clean up after her accident.                                          (Covering for Someone)
-You fouled Iffy's home.                                                               (Fouling Someone's Doorstep)
+{{ leaver }} left the restroom worse than they found it, and {{ next }} went in after them.   (Leaving It for the Next Person)
+{{ cleaner }} cleaned up a mess in the restroom that wasn't theirs.                           (Cleaning Up After Someone Else)
+{{ keeper }} kept the restroom clean through their shift.                                    (Just Doing the Job)
+{{ keeper }} let the restroom go on their shift.                                             (Letting It Go)
+{{ person }} left the restroom without washing their hands, and {{ witness }} saw.           (Didn't Wash Your Hands)
+The salmonella that laid {{ sick }} low came from {{ carrier }}'s hands.                      (Typhoid Mary)
+{{ helper }} helped {{ helped }} clean up after an accident.                                 (Covering for Someone)
+{{ fouler }} fouled {{ owner }}'s home.                                                       (Fouling Someone's Doorstep)
 ```
 
 ### What others see

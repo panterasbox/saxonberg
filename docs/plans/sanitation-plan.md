@@ -221,7 +221,7 @@ no ledger row; their reuse is argued here against requirements § *What already 
 | N14 | brain `tidies` | `S/lib/behavior/tidies.ts` | genuinely new brain (searched `lib/behavior`: `restocks` stays in one room, `patrols` only walks, nothing cleans) |
 | N15 | `lint:restrooms` | `packages/server/scripts/check-restrooms.ts` | genuinely new gate on `ratchet()` |
 | N16 | rows | content | reasons; dirt `urine` · `feces`; bulk `urine` · `waste`; exit kind `restroom-door`; drop-in zone, room, warren; stall, toilet, basin, chamber pot, cup, paper roll, paper holder, soap dish, lost-and-found box, reclaimer; Stew; the cleaner position; two par lines; a Market Street shop's two stock lines and exemplars; eight trope rows for the seven tropes; a prune row; a water-closet recipe |
-| N17 | a telling per role | `S/lib/narrative/Trope.ts`, `TropeCatalogue.parse`, `NarrativeLogic.tell` | a small extension of the shipped telling: `telling.as: { <role>: text }` beside `text`. Needed because Typhoid Mary's carrier and its sick person read different sentences. The digest covers cast, plot and repeat, so no pinned digest moves |
+| N17 | ~~a telling per role~~ | — | **dropped**: the tellings are third person over role names (requirements), one line serves every reader, as in the shipped roster |
 
 No new Api and no logic singleton. One new static (`ParcelApi.wasteOf`). One new collection. No new event.
 
@@ -428,7 +428,7 @@ and a floor, feeds `filth`, and (after W6) writes an `upkeep_events` row.
 | `S/platform/idea/catalogue/BeatCatalogue.ts:19` | nothing: it refuses an asserted beat named like a detected one, and no shipped asserted beat is `soil`, `tidy` or `trace` (checked: `confess`, `slight`, `honor`) |
 | `S/platform/idea/catalogue/TropeCatalogue.ts:23,100,132` | nothing: the seven tropes close on the new beats or on `harm`, each in one step, so none looks back. If a later trope looks back at one, it adds a `LOOK_BACK_BEATS` entry and a `lookBackRows` case then |
 | `S/platform/idea/api/NarrativeLogic.ts` | the Extra guard, which changes what all 21 shipped tropes write when a role is an Extra (regard no longer lands on or about one; no telling in one's chronicle); `tell` reads a per-role telling. No matcher change for the beats |
-| `scripts/check-tropes.ts:87` | reads the list; eight new rows must parse, two with `telling.as` |
+| `scripts/check-tropes.ts:87` | reads the list; eight new rows must parse |
 | `S/…/__tests__/roster.test.ts:87,91` | the count rises; no asserted beat redefines a detected one |
 | `C/compact-law/content/law/standing-act.yaml:256-260` (Schedule C) | **untouched**: no law changes; a trope outside the schedule mints nothing through `StandingApi.tropeMatched` |
 | every other pack's trope rows | none ships tropes but `morality-commons` (`find C -path '*tropes*'`) |
@@ -598,7 +598,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   maker's `handInoculum()` onto the payload beside `pathogens`), to the eater (`exposeToPathogens` stamps
   `carriedFrom` on the affliction). When that affliction's symptoms begin, the body writes an `AccountabilityEvent`
   of kind `traced` (carrier, sick, organism, the carrying act as cause), which is the `trace` beat. The telling
-  lands in both chronicles, each in its own words (N17). The shipped meal `harm` row is unchanged.
+  lands in both chronicles, in the one third-person telling. The shipped meal `harm` row is unchanged.
 - **D20 — Fouling.** `excrete` with `where: here` in a place whose `ParcelApi.ownerOf` is a player other than the
   actor records shipped `harm` (`consented: false`, `sessionId: foul:<place>:<act>`) A place a group, an organization or an office owns records nothing here: a public
   street waits for public-indecency law.
@@ -759,7 +759,7 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
 - **W6 — the commons, the norms, the beats.** N11, N12, D16-D20; the schema doc and `gen:schema`; the three
   cleaners' `by`; `AccountabilityEvent`'s kind; the matcher's Extra guard; `Beat.test.ts`; `narrative.md` § Beats in
   the same commit as the version.
-- **W7 — the seat's judgment and the tropes.** `keeps`, the shift-end row, D21, D22 (eight rows), N17; `roster.test.ts`; a staged dive bar in the fixtures for step 22.
+- **W7 — the seat's judgment and the tropes.** `keeps`, the shift-end row, D21, D22 (eight rows); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
 - **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, the two par lines, the Market Street shop's stock lines and exemplars, the
   lost-and-found box and `HeldGoods`' owner-only veto.
 - **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
@@ -864,7 +864,8 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 
 ## Risks & opens
 
-- **The tellings' person.** See D22's warning: second person in the transcript, third in every shipped row.
+- **The tellings' person** — settled: the requirements now give every telling in the third person over role names,
+  as every shipped trope row is; Typhoid Mary needs one line, so N17 (`telling.as`) is dropped.
 - **The owner-only veto on `HeldGoods`** reaches every locker and rack. Read the mixin and its tests before changing
   it; if racks rely on a plain `get` by the clerk, the veto admits the holding Business's on-shift staff as the
   shipped `rack reclaim` path does.
