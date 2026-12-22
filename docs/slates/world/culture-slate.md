@@ -360,11 +360,47 @@ A build, for the next free lane:
 - Ninefold Hold as the first culture, the bar staff's four others, and the unnamed Eternal City default every alpha
   player is raised in.
 
+## ⭐⭐⭐ A culture is a set of claims, and its content is validated against them (2026-12-21) **[DECIDED — the owner]**
+
+> *"It's more about the architecture being sound and expressing all the things you need to derive the name banks such
+> that we could theoretically work backwards and say 'this language or clothing or whatever is influenced by this key
+> in the culture yaml' its the same way we do everything else, we make a claim about content and then validate against
+> that claim."*
+
+This is the content-declaration doctrine ([content-declaration-slate](../platform/content-declaration-slate.md)):
+*derive what you can, declare what you can't, review whether the declaration fits the form, measure the output against
+the declaration.* Applied to cultures:
+
+1. **The culture row is a set of keyed claims.** For example: `conditions.scarce: [light, farmland, space, timber,
+   fuel]`, `conditions.abundant: [stone, ore, metal, safety, time]`, `ethos`, `seed`, `language.phonology`,
+   `naming.pattern`, `naming.halls`.
+2. **Everything a culture shapes cites the culture and the key it expresses.** A garment, a food, a practice, a saying,
+   a core word, a bank name: each carries `culture:` and `expresses:` (for example, the greeting expresses
+   `conditions.abundant.stone` and the sounding; the carved script expresses `conditions.scarce.light` and
+   `conditions.abundant.stone`).
+3. **Claims are validated:**
+
+   | validated | how | strength |
+   |---|---|---|
+   | a cited key exists on the culture | lookup | hard: a build failure |
+   | every name and core word fits the language's phonology | parse against the sound rules | hard, except a rare-tier entry marked `homage` or `loan` with its reason |
+   | every bank name follows the naming pattern (a Ninefold surname is one of its halls) | pattern check | hard |
+   | a garment's or food's materials come from what the homeland has, or are claimed `imported` | material check against the conditions and the homeland's biome and anthrome | soft: a drift report, a mirror |
+   | a seed or default cites the ethos or condition it comes from | citation present | hard |
+   | **no kernel code reads a person's culture** beyond the creation-time defaults | census, then ratchet ([lint-family.md](../../lint-family.md)) | hard: the no-degree rule as a gate |
+
+4. **It works backwards.** An index of `expresses:` answers *"what in the game comes from Ninefold's scarcity of
+   light?"* The culture's wiki page can show it the way a mixin's page shows *what composes this*: derived at read
+   time, never stale.
+
+The specific lists (names, words, garments) are cheap to keep with LLM help (the owner: *"keeping all these name lists
+maintained and distinct … would never have been in scope before LLMs"*). What has to be sound is the architecture: every
+piece traceable to the claim it expresses, and validated against it.
+
 ## Ninefold Hold, the full culture **[IN DESIGN — the owner, 2026-12-21: "I wanna include all of it though so we can tackle this stuff in whatever order you think works best"]**
 
 Tolla's culture, modeled in full. Order of work:
-1. **The hold tongue:** its sounds, its words (a hand-written core plus a generation rule, swapped word for word), and
-   how its carved script shows.
+1. ✅ **The hold tongue** — designed 2026-12-21 ([language-slate](../engine/language-slate.md) § The hold tongue).
 2. **Practices:** the greeting (an emote), sayings, the customs of the stated word, coming of age, mourning, First Cut.
 3. **Material culture:** dress (garment rows), food, and **a Ninefold dark beer at the bar** (an import on the stock
    list, what Tolla drinks on Saturdays).
