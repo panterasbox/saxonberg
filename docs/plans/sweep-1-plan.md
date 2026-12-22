@@ -18,8 +18,8 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 | 3 | keeping the live box up (#197 #211 #281 stale-reference boot #282 reset procedure) | ✅ done (24 min) |
 | 4 | keys (#247, the guest id) | ✅ done (with wave 2, 26 min) |
 | 5 | performance (#357 #326 jumps #180/#329 #297 + #211's profile) | ✅ done (2 h 20) |
-| 6 | the soak pool | running |
-| 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) | — |
+| 6 | the soak pool | ✅ done (2 h 45) |
+| 7 | tech debt (#301 #322 #348 #347 #349 #359 #354 #319) + NPC hypothermia + house-card TypeError + cast-home double | running |
 | 8 | tooling and gates | — |
 
 ## Decisions
@@ -32,6 +32,8 @@ back to the soak lane. Night mode: forks are decided by the lenses and recorded 
 - **#357:** the issue's hypothesis was wrong; the shore read itself is cheap. Reads were queued behind a respiration re-check that ran about 10,000 times a day. The re-check now runs one at a time, with the toxin dose multiplied by the calls it stands for, so the physics is unchanged (lens 1). A gill-breather breathes the water at a pool's surface (lens 1).
 - **#211's stalls:** the heat read and the core projection are held for one catch-up pass. The nearest pattern is the existing rest and clothing holds.
 - ⚑ **For the owner (design):** breath ticks during a jump run about 10,000 a day per body. Coarser ticks for an unwatched body would cut the rest of the cost, but they move when cues and deaths land. Also: a hewer in the Rejection mine suffocates and recovers over and over; is that intended?
+- **#296:** a soak jump is "lived". The harness tops up any reserve below 10 % (food and water only), fails a jump that kills a body by name, and logs every death (lens 1). In a bar, `look bar` is the counter (lens 3a). A way into the water answers to its phrase, not the bare word (BerthExit pattern). A place seen across a way answers to its name only (tracts D30). A refused opening advance stays owed.
+- ⚑ **For the owner:** Dave's Bar's 170 advance is spent within seconds, on about 154 of supply bounties and 15 of wages, leaving the house about 1. So eternal-city step 7 (buy for the house) is refused. Should the advance be bigger, or should the drive change?
 - **#313 follow-up:** the hand is taken through the singleton door alone, because `lint:get-or-create` refuses a resident pre-check in front of it.
 
 ## Per-issue outcomes
@@ -91,3 +93,28 @@ Not estimated yet — waves 1–2 set the rate.
 - **Found, for wave 7:** `EmploymentLogic` house card: `actor.getCarriedContents is not a function` (duck typing).
 - **To the soak lane:** field-population 6a, `buy sickle` refused for no means of payment; and `drink standpipe` returns an unknown verb.
 - **Checks:** test:near 8142 passed; water, fishing, diving and fuel packs green.
+
+**Wave 6** (9 worlds, about 2 h 45):
+- **Fixed:**
+  - #296 (01f148f583, dfcdea58be): a body goes 4–6 days without drinking and lives
+  - the quay ambiguity: #330, #331, #332, #333, #334, #336 (3c143f891f, d922f29607)
+  - #299, the abstract-row warning (3c143f891f)
+  - #337, the advance (d47d6ac1c4)
+  - #268, `look bar` (b81a36ccbb)
+  - #304 (b81a36ccbb)
+  - #300: 11/12 green; the depot's staff not standing at the depot is a roster question (b81a36ccbb)
+  - #289 and #356, drives rewritten but not re-driven (4df6a24269)
+  - #305, green in both runs (already fixed by 9de77834fc)
+- **Drift, handed to the soak lane:**
+  - #291, #323, #179: carrying rules the drives break
+  - #324 and load-on-use S1: dim reads
+  - #293, #320
+  - economic-bootstrap step 3: alpha faucets
+  - river-a: hypothermia while waiting outdoors
+  - river-d: 25–31
+- **Not run (long soak; the lane re-runs on this build):** #298, #327, #188, whiskey #337, #328, #329, #294, #335, #237, court.dirty 7/16/17, privacy-holes 13–14
+- **Still red:**
+  - the Duncan Hall instruments' `look`, undiagnosed
+  - #288, a design question
+- ⚑ **Found by the death log:** NPCs die of hypothermia within 2–7 game days in plain jumped worlds: Dave, Pemby, Odell, Berta and the Rejection staff. Wave 7 takes it.
+- **Checks:** test:near 8530 passed; one wake-matrix timing flake (#351 class) passes in isolation.
