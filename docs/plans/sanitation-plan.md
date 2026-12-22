@@ -277,7 +277,7 @@ only to the people the occurrence names. Each is raised by the one object whose 
 | host | member | reason |
 |---|---|---|
 | `VitalsMixin` | `protected drainReserveByEffect(effect, pct)`; `WakeCause` gains `'need'`; the affliction record gains `carriedFrom?` | the one place a condition's drain lands; where a traced illness keeps its source |
-| `SoilableMixin` | `soil(kind, amount, by?, site?, carrying?: CarriedLoads)`; `carriedAt(site)`; persisted `carried`; `washSite` / `removeSoil` / `sweepUp` take the cleaner as `by?` | a deposit that carries a live load and who it came from (the `stains` precedent); the cleaner is known to the act that cleans |
+| `SoilableMixin` | `soil(kind, amount, by?, site?, carrying?: CarriedLoads)`; `carriedLoadsAt(site)`; persisted `carried`; `washSite` / `removeSoil` / `sweepUp` take the cleaner as `by?` | a deposit that carries a live load and who it came from (the `stains` precedent); the cleaner is known to the act that cleans |
 | `HygieneMixin` | `handInoculum(): CarriedLoads` | what a hand passes on, with its source |
 | `ExertingMixin` | `BodyState.relief?`, a third ladder | ledger *the urge, felt in words* |
 | `EquanimityMixin` | one branch in `mindThrottle()` | the feed |
@@ -734,6 +734,67 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   `/stuff/idea/material/organic/waste` (the `bulk/` folder was at the cap). The smell words are aroma slugs:
   `living/rot/stale-urine` (*stale urine*) and `living/dung/a-sewer` (*a sewer*, article and all, the requirements'
   word). The prune is `/stuff/idea/material/food/prune` plus the item `/stuff/thing/items/prunes`.
+- **D38 — The relief rows are `relief-*`; the body's own lines are code (build W2).** A reason code is one global
+  word (`reasons/relief/` is only a folder), and `here`, `better`, `urine`, `limit` would claim words every later
+  build wants, so every row is prefixed. The lines the BODY says outside a command — the limit (*You can't hold it
+  any longer.*, the room's *X can't hold it any longer.*), the cramp (*Your stomach cramps. You need to go now.*, the
+  cue ladder's `now` word while the bowel holds a gut's water) and the wake (*You wake. You need to go now.*) — are
+  spoken in code beside W1's cue lines and the shipped wake lines, since `wordReason` is the controller's (async).
+  The toilet's words (`used-toilet`, `wont-flush`, `no-paper`, the urine line, *That's better.*) ship with the toilet
+  in W3: the transcript says the urine line and *That's better.* only at a toilet, so a cup, a pot and `here` say
+  their one line and nothing more. `ExcretionDone` already carries `urine` and `paper` for them.
+- **D39 — `relieve` is instant (build W2).** An engaged step (D6's *a few game seconds*) speaks a begin line, and the
+  transcript has none; the plan runs at `durationMs: 0`, inside the command.
+- **D40 — Vessel rules, reconciled with the drive (build W2).** D6 said a full vessel words `vessel-full`; drive step
+  16 says *a full cup → The cup isn't empty.* So: a vessel holding another matter → `not-empty`; a vessel under
+  `body.relief.potLitres` (1.5, new) holding anything → `not-empty` (you do not top up a cup); a pot-sized one holding
+  its own kind with no room → `vessel-full`. What does not fit stays in the body. Urine alone is `urine`; anything of
+  the bowel (or a pot that held waste) is `waste`. A stock is DUE at a tenth of what it holds (`DUE_SHARE`), a cramp
+  always. `here` deposits on the place's floor, else the place itself when it takes dirt, else nowhere (a floor that
+  takes no soil — a water surface); the limit soils the inner layer at the waist slot's part (else the trunk) and the
+  floor. Dirt per use: urine 0.6/L, feces 1.5/kg on a floor (twice on the underlayer); hands 0.1 (bladder), 0.12
+  (bowel with paper), 0.5 (without). Paper: four sheets from a `toilet-paper`-tagged stack in hand or in the place (a
+  holder's roll is placed in the room, so it is in reach).
+- **D41 — What the waste carries, and what W2 does not yet do (build W2).** `CarriedLoads` (`lib/cleanliness/`, a
+  value over a plain record) rides `Soilable.carried` (site → organism → `{ load, from, actId }`): persisted with the
+  deposits in whatever keeps the thing (`holder_snapshots` for a body and what it wears, wiped; a kept room's floor,
+  kept), `spoiler: 2`, empty on every thing no infected waste or hand touched. A deposit's carried load goes with the
+  dirt by the share a wash, brush or sweep takes. The waste carries each live `infect` affliction whose row drains
+  `via: bowel`, at load 1 (the severity a contaminating event deposits; ×`inoculum` is what reaches food). The hands'
+  carried loads enter `kitInoculum` and `tendInfection` through `Contamination.contaminate`, and a body takes them in
+  by `Metabolic.takeInPathogens` (public, split out of `exposeToPathogens`). ⚠ The SOURCE does not yet ride into the
+  food's payload or onto the eater's affliction (`carriedFrom`): that is D19's trace, W6's seat.
+- **D42 — Pilot: D28's housetrained call pulled forward (build W2).** With the limit live, a housetrained animal that
+  holds it would meet it, since its unseen going was W9's. `KeptAnimal.onMetabolismReconciled` empties it unseen at
+  `need`, BEFORE the body's own read, so it is never woken by its need or held to the limit. The rest of D28 (an
+  animal going where it stands, `fends`) stays W9's.
+- **D43 — `drainReserveByEffect` is a public `@hook` on `Vitals` (build W2).** Typed as a protected override through
+  the Vitals class, it collapsed `Creature`'s mixin type to `never` (two declarations of Vitals' privates
+  intersecting); a public hook in the interface, called only by the effect channel, is the shape `wake` already has.
+  `Condition`'s reserve effect gains `via?: 'bowel'`; salmonella, e-coli, perfringens and staph-aureus state it.
+- **D44 — The `need` wake and the ladder (build W2).** `WakeCause` gains `need` (its own line); a sleeper that holds
+  it wakes at `now` after the reconcile, and `ExertingMixin.noteUrgeSaid` marks the cue said so *You need to go now.*
+  is not said twice. `Character` swallows it inside the night, as it does `harm`.
+- **D45 — Food rows read per kg, fixed (build W2; D33's carry-over).** Under D33's per-kg reading, 51 edible rows read
+  above 60 % residue because they listed one or two nutrients (a serving's grams, or a g/L sugar Maturing reads). Each
+  now states its composition per kg — the trail ration (and its spoiled twin) water 12 % · carb 48 % · protein 15 % ·
+  fat 20 %; meat, offal, organ, gut, casing, vell, fish; the fats; honey and fermented honey; malt, grist, green malt,
+  steeped barley, kok-saghyz root, root vegetable, dog-bread, black pudding, sausage, blubber; levain and bran gain
+  water (and bran fat). ⚠ The worts, musts, mead, white wine, ale and lager gained `water` ONLY: their `sugar` is
+  g/L and `Maturing` reads it. Hay reads 64 % honestly (it is roughage). The muscle rows take no `fat` (their
+  `composition` carries it). The 51: white, mead, lager-wort, wort, grain-distillers-wort, distillers-wort,
+  dark-rum-wort, light-rum-wort, honey-must, white-must, red-must, hay, fermented-honey, kok-saghyz-root,
+  steeped-barley, lager, green-malt, ale, malt, grist, casing, vell, root-vegetable, organ, gut, honey, offal,
+  stew-meat, the eleven muscles, fish-flesh, spoiled-ration, black-pudding, trail-ration, sausage, blubber,
+  olive-oil, tallow, leaf-fat, dog-bread, bran, levain.
+- **D46 — `Midden.receivePour` (build W2).** `pour pot into midden` heaps refuse, compost or urine as compost, to what
+  the heap holds; anything else pours as into any holder. The `WasteSink` protocol (and `Midden.takeWaste`) is W3's.
+- **D47 — `lint:material-classes` (d) +15 (build W2), not in the plan's list.** D25's paper is a material TAGGED
+  `toilet-paper`, so a printed sheet or a ream is never spent: one new row, `organic/toilet-paper`, that `extends:`
+  paper and authors only its identity. The 15 are paper's own blanks counted again on the child; authoring them would
+  invent chemistry paper does not state. Caller audit: no `has<Capability>` site added; the one reader is
+  `paperInReach`'s `hasTag`. ⚠ Put to the owner at the MR beside D35. The chamber pot and cup are `Receptacle` rows
+  (an open bulk holder by class) — `interiorBulk: true` on two more `CraftVessel` rows rose `lint:row-repeats`.
 
 ## ⭐⭐ Host placement
 
@@ -817,9 +878,17 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   before the EventRegistry bootstrapped) with and without W1 and without W0's metabolism change — a stale DB, not
   this branch; after `reset:db` the world boots and signs in. `platform-smoke`'s `chat list` check fails on that
   world (no `/platform/help` channel) — untouched by this branch, not investigated.
-- **W2 — `relieve`.** The view, controller and reason rows; D6-D8; `loseControl`; the `'need'` wake; `carried` with
+- ✅ **W2 — `relieve`.** The view, controller and reason rows; D6-D8; `loseControl`; the `'need'` wake; `carried` with
   its source; `handInoculum` into `kitInoculum` and treatment; the chamber pot, cup, paper roll and holder rows;
   `Midden` as a sink. The six census drives.
+  **Done** — D38–D47, `27b8693dd7`. Surprises: the vessel rules had to follow drive step 16 over D6 (D40); a protected
+  override typed through Vitals collapsed `Creature` to `never`, and so did a `carriedAt` name already private on
+  `Carrying` (hence `carriedLoadsAt`, D43); 51 food rows, not one, read the ration's way (D45). A world booted on a
+  reset DB: sign-in, `look`, `relieve` (*You don't need to go.*), a staged need (*There's no restroom here.* + the
+  backticked line), `relieve here` (the floor *soiled, fouled and urine-stained*, the room smells of *a sewer*), a
+  named vessel not there (*You don't see any 'cup' here.*). ⚠ W3+: the census drives are red for reasons recorded in
+  the drive record below — none reads the urge or the limit except mind step 11; a W0-era cold body starves in a long
+  logged-in jump (one-clock's medic falls unconscious), which W10's drive must stage around.
 - **W3 — the water closet.** N3-N6, D9-D11; `wasteSink` end to end; `Location.premisesPath()`; the toilet and basin
   rows; the archetype test rewritten; the three *nevers* reworded; the Terminus claims.
 - **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
@@ -1031,3 +1100,22 @@ master ledger: master 642e08c8c9..b4928c0603: brings `packages/wire/tests/paths.
 ## Drive record
 
 *(appended at build time)*
+
+**W2 census (2026-12-21, one fresh world on a reset DB, `WIRE_PORT=2019`, 41 min; tip `27b8693dd7`'s code but for
+the multi-act tweak):** 6 files failed, 1 passed (the W2 smoke); 30 failed · 25 passed · 47 skipped. None of these is
+judged against master's merge point (no second world was booted), so none is called pre-existing:
+
+- `cleanliness.dirty` — 20 ✗ / 3 ✓. The drive buys a dozen things first and now meets *Your hands are full — you set
+  … down.*, so it never holds its apron or gloves; everything downstream reads clean. Carrying, not relief; no step
+  reads the urge. Owed: the drive re-staged around carrying (not W2's).
+- `mind.dirty` — 5 ✗ / 12 ✓. Step 3 (fed lifts to steady within the hour): a probe shows the hall's body SHIVERING
+  at +1 h with no urge at all (73.7 %), so the cold slows it, not `relief`. Step 11 (a night slept drunk): ✗ by W2 —
+  two 50 ml gins draw ~0.3 L into the bladder, the sleeper wakes at *need to go now* mid-night (D44), and the
+  drive's own `wake` then answers *You are not asleep.* — W10 gives that step a relief or an empty bladder before
+  bed. Steps 9, 13, 15: a faint count, a give's telling and an `eval` that answered `went-wrong` — not read further.
+- `one-clock.dirty` — 5 ✗ / 9 ✓. Steps 7a–9: the medic, logged in across the file's jumps, is *not conscious*; a
+  probe body in the testbed hall reads *starving · parched* by +16 h of jumps while shivering (W0's #317 spend now
+  lands). Not the urge or the limit (the probe is awake, `consciousness: full`, at *restroom*).
+- `sleep.dirty`, `organism-sleep.dirty`, `cast-in-winter.dirty` — every step skipped: their `beforeAll` sets
+  `moderation.automod.newAccount.burst` and is refused `set-by-law` in this world. Harness, not W2; not run.
+
