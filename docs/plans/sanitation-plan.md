@@ -1006,6 +1006,51 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   host — a body and what it wears in `holder_snapshots` (`reset: wipe`), a kept room's floor and fixtures with their
   keeper; depends on no other collection (identity paths only); empty on every deposit made without a `by`, which is
   nearly all. The told-once mark and the tidy gathering are runtime (P32). No new collection.
+- **D85 — the wash names a dirt by its word (build W7).** `WashController.describeOutcome` read `removed`'s and
+  `setNow`'s keys, which are dirt PATHS (*the /platform/dirt/feces comes out*); both now go through
+  `MaterialApi.dirtKinds().wordOf` — the read `analyze cleanliness` and `sweep` already use — so *the feces comes out*.
+  No path reaches a player from that line.
+- **D86 — the shift's judgment (build W7; D17, D21).** `PositionData.keeps` — template paths, coerced (a non-path
+  throws), round-tripped by `serialize`. The tally is the holder's (`EmployedMixin`, a private `Map`, never in
+  `fieldMeta`): per house on shift, each kept place's worst band SEEN — read at the shift's start from places already
+  standing (never loaded, P7) and at each clean the hand makes there (the band before it, reported by the dirt's one
+  removal door, `removeSoil`, for a floor or a fixed fixture only — never a body or what it wears) — and whether the
+  hand cleaned there. Opened by the engine at `clock on` and at a rostered shift's start; judged at `clock off` and at
+  the roster tick's shift end; a `clock off` never fails on a judgment. A kept place past its norm NOW, or seen past
+  it and never cleaned by this hand (somebody else covered), was let go → `soil` (the worst such place, its band);
+  otherwise kept → `tidy` (the first judged place). ONE beat; a place with no norm, or one nobody has stood up, is
+  not judged; a seat that keeps nothing raises nothing. The employer role is the house's proprietor, else the house.
+  `Location.upkeepBand()` is the read: the worst band of the floor, what stands here and what stands in a stall here.
+  ⚠ The plan's *a restart loses the tally* holds: no tally → judged on the clock-off reading alone (tested).
+- **D87 — `onShift` narrowed (build W7; D77's interim).** `tidy`'s `onShift` is now *on shift in a seat that `keeps`
+  this place* (`EmployedMixin.keepsOnShift()`): a bartender on shift washing the bar's restroom floor cleaned up after
+  someone; the keeper on shift did the job. `onShiftLocations()` stays for hands' `staff` (a house operating a place
+  whose norm says `staffWash`).
+- **D88 — the nine rows (build W7; D22).** The commons seven in `morality-commons/content/tropes/commons/` (the folder
+  cap: 21 + 9 = 30 > 25); Typhoid Mary and Fouling stay flat (23). The table's *no `duty`* is said by the seats'
+  param shapes, not by the rows: a shift's beats carry `duty` and never `what`, `onShift` or `accident`, so a row that
+  names `what: place` or `onShift: false` cannot match one (the matcher has no *absent* condition and needs none).
+  *The smallest step* of renown is `frown` (a shipped emote, −1). Both hands rows are titled *Didn't Wash Your Hands*.
+  `check-tropes` and `roster.test` read a shipped dir's subfolders. Schedule C is untouched (no row is in it).
+- **D89 — the seventh seat (build W7; D78).** `NarrativeApi`'s `NON_DURABLE_SEATS` gains `EmployedMixin`, and
+  `NON_DURABLE_SEAT_CEILING` 6 → 7 with its caller audit in `check-characterization.ts` (the holder holds the tally,
+  the seat's `keeps` and the employer; its one caller is `EmploymentLogic`). `openShiftTally`/`judgeShift` are gated to
+  the employment engine (`FromTemplate('/platform/idea/api/employment')`), `noteShiftCleaning` to `SoilableMixin`.
+- **D90 — the Sump (build W7; drive steps 14, 22).** A staged dive bar in test-fixtures: the zone
+  `/world/terminus/city/market/dive-bar` declares `norms: { upkeep: soiled }`; its bar room off the square's free
+  `northwest`, a staged restroom east of it behind the `restroom-door` kind (one stall, a basin; a cardinal way — a
+  named way must cross zones, and the first boot died on `out`), a `premises` kind row and its
+  own lamp (the wall-light adornment would have been a third pasted line, `lint:row-repeats`), and a Business whose
+  `keeper` seat (on the spot, 1z) `keeps` the restroom — a seat a drive can take. Both rooms answer where you go
+  (`lint:restrooms` holds at 147).
+- **D91 — the Extra guard admitted no player (build W7; a W6 defect, and species F1's trait check before it).**
+  `ownsItsIdentity` asked *is the durable handle the identity path?*, but a signed-in player's durable handle is the
+  spine's `<row>#<key>` (`Persistable.getDurableHandle`), never their identity — so in a world NO trope wrote a
+  trait, a regard or (since W6) a telling for any player; the unit suites' bodies are not persistable and passed. Now:
+  a body owns its identity when it has a minted one (identity ≠ row: a player, a named animal), or, sharing its row's
+  path, when it is a singleton (its durable handle is that path: a Cast member). An Extra (no handle) and a herd's
+  head (identity = row, handle `<row>#<key>`) are still skipped. Pinned in `roster.test` (a body whose handle is
+  `<row>#<key>`); found by W7's world check, where every trope matched and none wrote.
 
 ## ⭐⭐ Host placement
 
@@ -1140,7 +1185,15 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   `{{ place }}` / `{{ organism }}` from the params. ⚠ W10: the wash's done line names a dirt kind by its PATH (*the
   /platform/dirt/feces comes out*) — `WashController.describeOutcome` joins `removed`'s keys; not W6's, seen in the
   world.
-- **W7 — the seat's judgment and the tropes.** `keeps`, the shift tally and `judgeShift()`, D21, D22 (nine rows); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
+- ✅ **W7 — the seat's judgment and the tropes.** `keeps`, the shift tally and `judgeShift()`, D21, D22 (nine rows); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
+  **Done** — D85–D91. `PositionData.keeps`, the holder's runtime tally and `judgeShift()` at `clock off` and the
+  roster tick's shift end (`EmployedMixin`, the seventh seat, ceiling 6 → 7), `onShift` narrowed to `keeps`, the nine
+  rows (the commons seven in `tropes/commons/`), the Sump in test-fixtures, the wash's dirt words (`d964055352`). Surprise: the matcher's
+  Extra guard refused every PLAYER in a world (D91) — no trope had written anything for a player; fixed here.
+  ⚠ W8/W10: a bladder alone on a floor reads *a little urine-stained* (`marked`), which is the default restroom norm —
+  only a bowel, or more, plays *Leaving It* there; the hands seat fires on norm-presence alone (a dive bar's
+  unwashed hands are still seen). The Sump's crown account is empty (*could not pay you*), honestly; step 14 stages
+  the bar's own account.
 - **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, the two par lines, the Market Street shop's stock lines and exemplars, the
   lost-and-found box and `HeldGoods`' owner-only veto.
 - **W9 — the keepers.** D26-D28, N14: the recipe and discipline, Stew, the `cleaner` position, `tidies`, `fends`,
@@ -1410,3 +1463,17 @@ restroom's default norm `marked`, the `soil` beat handed to the matcher; no trop
 are gone (`[]` — the `tidy` path). No `commons:` / `narrative:` / security error in the server log (one
 `StandingApi.flushPlay` denial at the world's shutdown, `AppBootstrap`, not read further). Nothing listens on 2019
 after.
+
+**W7 world (2026-12-22, reset DB before each boot, `WIRE_PORT=2019`, `WIRE_BOOT=1`, a temporary probe file, deleted;
+four boots, ~3 min each):** boot 1 died — the Sump's restroom and bar joined by `out`/`restroom` in one zone (*a
+non-cardinal direction requires a different zone*), so `east`/`west` now; boot 2 had every beat reach the matcher
+and no trope write (D91); boot 3 confirmed it with a log line per judgment; boot 4 green. Ana at the Sump: `job apply`
+→ *You are taken on as barback at the Sump. …*; `clock on`; `go restroom` (the kind's words take the east way); Bo,
+staged, `relieve here` and out; Ana `wash floor` → *… the urine comes out. It comes up clean.* (D85); `clock off` →
+her chronicle *Ana kept the restroom clean through their shift.*; again with the floor staged filthy → *Ana let the
+restroom go on their shift.* Bo walking out of the restroom unwashed, Ana at the basins → both chronicles *Bo left the
+restroom without washing their hands, and Ana saw.* The Sump (norm *soiled*): Bo's `relieve here` (*a little
+urine-stained*), Cy in → nothing. The public convenience (default *marked*): Bo, a staged bladder and bowel, `relieve
+here`, out; Cy in → both chronicles *Bo left the public convenience worse than they found it, and Cy went in after
+them.* (A bladder alone reads *a little urine-stained* = *marked*, within the default, and plays nothing.) Nothing
+listens on 2019 after.
