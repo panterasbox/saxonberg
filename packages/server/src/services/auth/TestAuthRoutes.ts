@@ -604,13 +604,25 @@ export class TestAuthRoutes {
       }
       // ⭐ `floor` (a percent): the soak harness's keep-alive (#296) — only a
       // reserve under it is topped up, and the answer says if the body lives.
+      // A floor is one percent for every reserve, or one per reserve
+      // (`{ hydration: 81 }`) — what would not last the jump ahead.
       const floor = asked?.floor;
-      if (floor !== undefined && (typeof floor !== 'number' || !(floor >= 0 && floor <= 100))) {
-        res.status(400).json({ error: 'floor must be a percent, 0–100' });
+      const pct = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 100;
+      const perReserve =
+        floor !== null &&
+        typeof floor === 'object' &&
+        Object.entries(floor).every(([k, v]) => ['satiation', 'hydration', 'vitamin-c'].includes(k) && pct(v));
+      if (floor !== undefined && !pct(floor) && !perReserve) {
+        res.status(400).json({ error: 'floor must be a percent, 0–100, or {satiation|hydration|vitamin-c: percent}' });
         return;
       }
       try {
-        res.json(TestHooks.nourishCharacter(handle, floor === undefined ? {} : { floorPct: floor }));
+        res.json(
+          TestHooks.nourishCharacter(
+            handle,
+            floor === undefined ? {} : { floorPct: floor as number | Partial<Record<'satiation' | 'hydration' | 'vitamin-c', number>> },
+          ),
+        );
       } catch (err) {
         console.error('TestAuthRoutes: test-nourish failed:', err);
         res.status(500).json({ error: err instanceof Error ? err.message : String(err) });

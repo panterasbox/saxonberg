@@ -992,7 +992,10 @@ export class TestHooks {
    * through a jumped week would have taken, and no more, so a drive that
    * keeps a body hungry on purpose (the mind soak's field rations) keeps
    * its subject. A soak jump of days outran dehydration's 61 hours and
-   * every later step ran as a shade.
+   * every later step ran as a shade. A floor may be given PER RESERVE
+   * (`{ hydration: 81, satiation: 20 }`): the harness asks for what would
+   * not last the jump it is about to make, and a reserve it names no floor
+   * for is only read.
    *
    * ⭐ **Reports whether the body lives**, and of what it died: a dead
    * body (a shade between death and re-embodiment, or a dead NPC) is
@@ -1005,7 +1008,7 @@ export class TestHooks {
    */
   public static nourishCharacter(
     handle: string,
-    opts: { floorPct?: number } = {},
+    opts: { floorPct?: number | Partial<Record<'satiation' | 'hydration' | 'vitamin-c', number>> } = {},
   ): { satiation: number; hydration: number; 'vitamin-c': number; alive: boolean; cause: string | null } {
     TestHooks.#assertTestMode('nourishCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'nourishCharacter', () => {
@@ -1020,8 +1023,9 @@ export class TestHooks {
       // ⚠ The shade is minted from the body and may not carry the arc:
       // incorporeal is dead for this question (river-a: a swimmer dead of
       // the cold walked on as a shade and the jump said nothing).
-      const arc = avatar instanceof Avatar ? avatar.getMortalArc() : null;
-      if (arc !== null || MixinApi.isIncorporeal(body) || (MixinApi.isOrganism(body) && body.isDead())) {
+      const dead = (): { satiation: 0; hydration: 0; 'vitamin-c': 0; alive: false; cause: string | null } | null => {
+        const arc = avatar instanceof Avatar ? avatar.getMortalArc() : null;
+        if (arc === null && !MixinApi.isIncorporeal(body) && !(MixinApi.isOrganism(body) && body.isDead())) return null;
         return {
           satiation: 0,
           hydration: 0,
@@ -1029,19 +1033,32 @@ export class TestHooks {
           alive: false,
           cause: arc?.cause ?? (MixinApi.isVitals(body) ? body.getCauseOfDeath() : null),
         };
-      }
+      };
+      const before = dead();
+      if (before) return before;
       if (!MixinApi.isReserved(body)) throw new Error(`'${handle}' keeps no reserves`);
       if (opts.floorPct !== undefined) {
-        const floor = opts.floorPct;
+        // ⭐ One floor for every reserve, or one per reserve: a soak jump
+        // tops up what would not last ITS length, and a hydration bar
+        // empties three times faster than a satiation bar.
+        const floors = opts.floorPct;
         const kept = { satiation: 0, hydration: 0, 'vitamin-c': 0, alive: true, cause: null };
         for (const key of ['satiation', 'hydration', 'vitamin-c'] as const) {
+          const floor = typeof floors === 'number' ? floors : floors[key];
           const r = body.getReserve(key);
           if (!r) continue;
           const cap = r.capacity.rawValue();
-          if (cap > 0 && (r.current.rawValue() / cap) * 100 < floor) body.adjustReserve(key, r.capacity);
+          if (floor !== undefined && cap > 0 && (r.current.rawValue() / cap) * 100 < floor) {
+            body.adjustReserve(key, r.capacity);
+          }
           kept[key] = body.getReserve(key)?.current.rawValue() ?? 0;
         }
-        return kept;
+        // ⭐ Asked AGAIN after the read: reading a reserve brings the body
+        // current, and a body brought current through a jump can die IN
+        // this read (sweep-1: the field-population hand died of thirst in
+        // the read after a jump, answered `alive`, and the NEXT jump was
+        // blamed — with no cause, because by then it was a shade).
+        return dead() ?? kept;
       }
       // ⭐ Bring the body's heat CURRENT first, on the water it had: the
       // regulation once skipped a long gap as absence (a guard retired by
@@ -1120,7 +1137,7 @@ export class TestHooks {
           }
         }
       }
-      return out;
+      return dead() ?? out;
     }, { acting: { system: 'test-harness' } });
   }
 

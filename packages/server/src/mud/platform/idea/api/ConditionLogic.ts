@@ -589,6 +589,23 @@ async function dieImpl(
       // / (g) of `divideBody`; a named animal is `Persistable` too, and
       // this is the one line that keeps it from becoming a zombie.
       if (MixinApi.isPersistable(host)) host.markForRevert();
+    } else {
+      // ⭐ **A player's death is observable in the same tick, too** — steps
+      // (a) and (c) of the split live here, not after the awaits. The arc
+      // is the one fact that says a player is dead, and it used to land
+      // only after the chronicle and the bank had been written: a read in
+      // between (the soak's keep-alive, the very read whose reconcile
+      // started this death) saw a living body, and the jump after it was
+      // blamed for a death it did not cause (sweep-1, field-population).
+      // The autosave stops first, so no capture writes the arc beside a
+      // body that still carries its gear.
+      player.stopAutoSave();
+      const fell = MixinApi.isContainable(host) ? host.getContainer() : null;
+      player.setMortalArc({
+        diedAt: conditionNowSeconds() ?? 0,
+        cause,
+        whereTemplatePath: fell?.getTemplatePath() ?? undefined,
+      });
     }
 
     // ── async tail ──────────────────────────────────────────────────
@@ -669,7 +686,8 @@ function playerBodyOf(host: Stuff): PlayerBody | null {
  * specific failure:
  *
  *   (a) stop the autosave first, or the periodic capture can write a
- *       half-drained body over a good snapshot;
+ *       half-drained body over a good snapshot (done in `dieImpl`'s
+ *       synchronous prefix, with (c));
  *   (b) take the material slices BEFORE draining, since draining is what
  *       destroys them;
  *   (c) record the arc on the identity — the durable death fact, and
@@ -698,21 +716,16 @@ async function divideBody(
     ? [...avatar.getInteractives()]
     : [];
 
-  // (a)
-  avatar.stopAutoSave();
+  // (a) the autosave and (c) the arc were stopped and stamped in
+  // `dieImpl`'s synchronous prefix — a death is observable in its tick.
 
   // (b) — before the drain destroys them
   const material = materialSlicesOf(body);
 
-  // (c) — the room is captured as BOTH a durable path (for a shade that
-  // comes back at a later login) and a live ref (for the shade minted in
-  // this same breath). The live ref is why the walk back up the container
-  // chain happens here, while the body is still standing in the world:
-  // three lines further down it has been destructed and there is nothing
-  // left to ask.
+  // The room the shade is minted into, as a live ref, read while the body
+  // is still standing in the world: a few lines further down it has been
+  // destructed and there is nothing left to ask.
   const fell = MixinApi.isContainable(body) ? body.getContainer() : null;
-  const where = fell?.getTemplatePath() ?? undefined;
-  avatar.setMortalArc({ diedAt: nowS, cause, whereTemplatePath: where });
 
   // ⭐ The room sees a death nobody dealt (found by the underwater browser
   // walk: a diver drowned on the bed and nobody beside them was told). A

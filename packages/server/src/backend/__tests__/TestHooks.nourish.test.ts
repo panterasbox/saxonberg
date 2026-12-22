@@ -71,6 +71,50 @@ describe('TestHooks.nourishCharacter', () => {
     expect(wet).not.toHaveBeenCalled();
   });
 
+  it('⭐ a floor per reserve tops up what would not last the jump, and only reads the rest (sweep-1)', () => {
+    const reserves: Record<string, number> = { satiation: 15, hydration: 60, 'vitamin-c': 5 };
+    const b = {
+      getReserve: (k: string) => ({ capacity: Quantity.of(100, '%'), current: Quantity.of(reserves[k]!, '%') }),
+      adjustReserve: (k: string, d: Quantity<'%'>) => {
+        reserves[k] = Math.min(100, reserves[k]! + d.rawValue());
+      },
+    };
+    vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(b as unknown as Avatar);
+    vi.spyOn(MixinApi, 'isReserved').mockReturnValue(true);
+    // A quarter-day: water under 81 % would not last it; food at 15 % would.
+    expect(TestHooks.nourishCharacter('wire-fieldpop', { floorPct: { hydration: 81, satiation: 10 } })).toEqual({
+      satiation: 15,
+      hydration: 100,
+      'vitamin-c': 5,
+      alive: true,
+      cause: null,
+    });
+  });
+
+  it('⭐ a body that dies IN the read is answered dead — never alive and fed (sweep-1)', () => {
+    // Reading a reserve brings the body current; a jump's thirst can end in
+    // that very reconcile. The field-population hand did, was answered
+    // alive, and the next jump took the blame with no cause.
+    let died = false;
+    const b = {
+      isDead: () => died,
+      getCauseOfDeath: () => (died ? 'dehydration' : null),
+      getReserve: () => {
+        died = true;
+        return { capacity: Quantity.of(100, '%'), current: Quantity.of(0, '%') };
+      },
+      adjustReserve: vi.fn(),
+    };
+    vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(b as unknown as Avatar);
+    vi.spyOn(MixinApi, 'isOrganism').mockReturnValue(true);
+    vi.spyOn(MixinApi, 'isVitals').mockReturnValue(true);
+    vi.spyOn(MixinApi, 'isReserved').mockReturnValue(true);
+    expect(TestHooks.nourishCharacter('wire-fieldpop', { floorPct: 10 })).toMatchObject({
+      alive: false,
+      cause: 'dehydration',
+    });
+  });
+
   it('⭐ answers a dead body as dead, with its cause, and feeds nothing (#296)', () => {
     const adjustReserve = vi.fn();
     const b = { isDead: () => true, getCauseOfDeath: () => 'dehydration', getReserve: vi.fn(), adjustReserve };
