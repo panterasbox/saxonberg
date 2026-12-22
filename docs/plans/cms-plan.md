@@ -1257,11 +1257,11 @@ Commit: `build(cms W3): production carries the reference — built in CI, fetche
   model is projected alone then merged (TypeDoc ids are per model — a pack signature's kernel type is not resolved to a
   name). `sitePages` from the plugin's URL map (`typedoc-site.mjs`, W3 form); packs' site under `html/packs/NN/`.
   Merged: 12,731 consumer members (2,346 packs), 4,396 site pages, every one a file.
-- **CI `build-reference`** runs on a schedule carrying `SAXONBERG_SCHEDULE=reference` (or ▶ on master); uploads
+- **CI `build-reference`** runs on the Friday release schedule (owner, 2026-12-22 — supersedes nightly; or ▶ on master); uploads
   `reference/<UTC date>-<short sha>/reference.tgz`; `tag-release` skips that schedule. "Latest" = GitLab's package list
   newest first (a fixed `latest` is impossible: the group refuses duplicate generic packages).
   `SAXONBERG_REFERENCE_URL=$CI_PAGES_URL`, `SAXONBERG_PUBLIC_URL=https://mud.panterasbox.com`.
-  ⚠ **Owed by the owner/PM: create the nightly pipeline schedule** on master with `SAXONBERG_SCHEDULE=reference`.
+  ✅ **Superseded (owner, 2026-12-22): the reference rides the Friday release schedule** — no separate schedule to create; the reference may lag master by up to a week.
 - **Box**: `prepare.sh` step 6 + a shared `fetch_package`; `MasterFollower` asks for the newest `reference` after each
   look's merges, fetches when it differs, verifies, swaps (stamp last), `HelpApi.reproject()` (gated
   `SystemRootOf('update')`); one fetch per look, never holds a merge, logged once per version; only when the server
