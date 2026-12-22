@@ -90,6 +90,12 @@ articles:
         enforcement: wall
         state: "uncodified in one place — CompactApi.inJuryPool asks for the founder; the Court Act makes the jury pool a matter of tenure"
         deliberation: [owner, 2026-12-02 — offices, not the founder (governance.md)]
+      - id: "7"
+        text: >-
+          Each office heads a committee. Its holder appoints and dismisses the
+          committee's members, and answers for everything the committee does.
+        state: "uncodified — the organization shape ships (an office as appointing authority, positions as deputies); the soul committee is still a PM-owned group"
+        deliberation: ['owner, 2026-12-17 — "I want all these offices to be committees, as the game grows its not a one man job. but it''s also about accountability which is what the office is for"; executive-slate Part 9']
   - id: S
     title: Schedule — the offices and their pens
     text: >-
@@ -172,3 +178,12 @@ articles:
         enforcement: wall
         state: "built (paths W11) — approved by the owner 2026-12-19; the office row is /compact/offices/surveyor-general, its title /address"
         deliberation: ['owner, 2026-12-17 — "one person determining the locality tree is probably a good thing to keep it balanced and representative of the game''s topology. something like a postmaster general but for more than just the post" (paths requirements § W11)']
+      - id: S.12
+        text: >-
+          The Minister of Culture keeps the canonical list of the game's
+          cultures and the shared vocabulary of expression. The office
+          describes the world's peoples; it does not prescribe how any person
+          must be.
+        enforcement: wall
+        state: "uncodified — no culture rows, no Ministry rows (renumbered S.12 at the 2026-12-22 merge: S.10 and S.11 were taken); /expression is still held by the soul group"
+        deliberation: ['owner, 2026-12-17 — "you just need to document in law that the job is editorial"; "fold the soul in"; culture-slate § The pen']

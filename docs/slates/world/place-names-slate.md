@@ -35,6 +35,10 @@ means two things.
   University**, which takes the city's nickname.
 - Both names are homages to *End of the Line*, the LP MUD, whose hub was
   Eternal City (below).
+- ⚠ **2026-12-21 (the owner):** the Eternal City and Market Street are the alpha's, and lore after it. **After the
+  alpha, "Eternal City" appears in no content**, so Terminus carries no authored nickname. Eternal University keeps its
+  name as the ancient city's lore ([story-bible](../../story-bible.md), *Canon rulings of 2026-12-21*). What players
+  call a place is theirs: *"what something gets nicknamed is not something I control."*
 
 ⚠ Today a region-tier Locality is also named *Terminus*. The city keeps the
 name; **the region above it is the one place that needs a new one** — from
