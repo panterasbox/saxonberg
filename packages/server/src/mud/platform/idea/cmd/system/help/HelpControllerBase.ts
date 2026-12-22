@@ -37,7 +37,7 @@ import { StuffApi } from "../../../../../api/stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { TemplatePaths } from "../../../../../lib/paths";
 import type WikiRegistry from "../../../registry/WikiRegistry";
-import { PAGE_TOPIC as WIKI_PAGE_TOPIC } from "../wiki/WikiControllerBase";
+import { PAGE_TOPIC } from "../wiki/WikiControllerBase";
 import type { HelpTopic, HelpIndexResult } from "@saxonberg/types";
 
 export interface HelpModel extends CommandModel {
@@ -113,7 +113,7 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
     // ⭐ A page read is written content touched (standing plan D7); a stub
     // is nobody's writing.
     if (!page.isStub()) ExecutionContextApi.notePresence("text", page.getPath());
-    MessageApi.scene(context.commandGiver).topic(WIKI_PAGE_TOPIC).toSelf(Mml.fromMarkup(""), frame).send();
+    MessageApi.scene(context.commandGiver).topic(PAGE_TOPIC).toSelf(Mml.fromMarkup(""), frame).send();
     const opened = HelpControllerBase.openReadingCard(context, {
       payload: { kind: "wikiPage", page: frame },
       title: frame.title,

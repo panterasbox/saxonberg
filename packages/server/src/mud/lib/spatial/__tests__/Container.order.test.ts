@@ -163,7 +163,7 @@ describe("⭐ saved and restored across a restart, a holder of each pair comes b
       if (!factory) throw new Error(`no clone factory for ${path}`);
       return makeStuffAtPath(factory, path);
     }) as unknown as typeof StuffApi.clone);
-    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/world/lounge/groups/lounge" });
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/test/groups/owner" });
     makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
   });
 
@@ -208,8 +208,8 @@ describe("⭐ saved and restored across a restart, a holder of each pair comes b
   }
 
   it("Container · Slotted: contents and the wielded slot come back, and the record is the same", async () => {
-    const a = await roundTripSlotted(() => new ContainerOutside(), "/world/a");
-    const b = await roundTripSlotted(() => new SlottedOutside(), "/world/b");
+    const a = await roundTripSlotted(() => new ContainerOutside(), "/test/a");
+    const b = await roundTripSlotted(() => new SlottedOutside(), "/test/b");
     expect(a.contents).toEqual(["bead", "edge"]);
     expect(a.wielded).toBe("edge");
     expect(a.wieldedIsContained).toBe(true);
@@ -239,8 +239,8 @@ describe("⭐ saved and restored across a restart, a holder of each pair comes b
   }
 
   it("Durable · Container: contents and condition come back, and the record is the same", async () => {
-    const a = await roundTripDurable(() => new DurableOutside(), "/world/c");
-    const b = await roundTripDurable(() => new DurableInside(), "/world/d");
+    const a = await roundTripDurable(() => new DurableOutside(), "/test/c");
+    const b = await roundTripDurable(() => new DurableInside(), "/test/d");
     expect(a.worn).toBeLessThan(1);
     expect(a.condition).toBe(a.worn);
     expect(a.contents).toEqual(["bead"]);

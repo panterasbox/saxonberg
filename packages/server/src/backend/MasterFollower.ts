@@ -35,13 +35,14 @@
  * serves no client (`CLIENT_DIST` unset — a local or wire world) fetches
  * nothing.
  *
- * ⭐ The reference (cms W3): CI builds the engine's reference nightly and
- * publishes it as the generic package `reference`. After each look's merges
- * the follower asks for the newest version; when it is not the one on disk
- * it is fetched, checked like a client bundle, unpacked where the game reads
- * it (`docs/api/`), and help re-reads it (`HelpApi.reproject`). At most one
- * fetch a look, and it never holds a merge — the reference may lag master by
- * up to a day. A server that serves no client follows no reference either.
+ * ⭐ The reference (cms W3): CI builds the engine's reference with the
+ * Friday release and publishes it as the generic package `reference`.
+ * After each look's merges the follower asks for the newest version; when
+ * it is not the one on disk it is fetched, checked like a client bundle,
+ * unpacked where the game reads it (`docs/api/`), and help re-reads it
+ * (`HelpApi.reproject`). At most one fetch a look, and it never holds a
+ * merge — the reference may lag master by up to a week. A server that
+ * serves no client follows no reference either.
  *
  * ⭐ Memory: the heap held since the first look after a cold
  * boot is handed to the classifier, which holds every reloading merge for a
@@ -92,8 +93,8 @@ const DEFAULT_BUNDLES = 'https://gitlab.com/api/v4/projects/panterasbox%2Fsaxonb
 const BUNDLE_FILE = 'client-dist.tgz';
 
 /**
- * ⭐ Where CI's nightly reference is (cms W3): the generic package
- * `reference`, one version per night's build (`<date>-<sha>`, CI's
+ * ⭐ Where CI's reference is (cms W3): the generic package
+ * `reference`, one version per build (`<date>-<sha>`, CI's
  * `build-reference`), read anonymously; the newest is the one the box
  * serves. `SAXONBERG_REFERENCE_PACKAGES` overrides it — a `file://` root
  * whose newest-named folder is the newest, for a drive and a test.
@@ -451,7 +452,7 @@ export class MasterFollower {
   }
 
   /**
-   * ⭐ Follow the nightly reference (cms W3): when CI has published a
+   * ⭐ Follow CI's reference (cms W3): when CI has published a
    * newer one than the box reads, fetch it, check it as the client bundle
    * is checked (every member a plain file at a path that stays inside),
    * confirm its stamp names the version asked for, put its files where the

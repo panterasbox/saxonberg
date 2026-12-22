@@ -1,6 +1,6 @@
 /**
  * build-reference — the engine's reference, built as SEPARATE TypeDoc runs
- * (cms W3; owner ruling after W0: built nightly in CI, kernel and packs
+ * (cms W3; owner ruling after W0: built in CI with the Friday release, kernel and packs
  * apart, so each run fits the runner).
  *
  * ## Why split

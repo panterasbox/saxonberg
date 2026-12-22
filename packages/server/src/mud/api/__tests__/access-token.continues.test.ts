@@ -73,6 +73,15 @@ function byHand<T>(body: Stuff, fn: () => T): T {
   return ExecutionContextApi.runRoot(null, 'test.hand', fn, { acting: { actor: body } });
 }
 
+/**
+ * Move the clock one game second, on whatever scale the world runs at
+ * (lint:clock-scale — a test assumes no scale); rounded up so the step
+ * lands at or just past the second.
+ */
+function oneGameSecond(): void {
+  WorldClockApi._advanceForTesting(Math.ceil(WorldClockApi.toRealSeconds(1) * 1000));
+}
+
 /** Let the async steps (the token read, the dynamic import) settle. */
 async function settle(): Promise<void> {
   for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 10));
@@ -184,7 +193,6 @@ describe('a scheduled callback (ScheduleApi)', () => {
 describe('a world-clock step (a coroutine\'s and a `do` script\'s resume)', () => {
   beforeEach(() => {
     WorldClockApi._resetForTesting();
-    WorldClockApi.setScale(1);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -194,13 +202,13 @@ describe('a world-clock step (a coroutine\'s and a `do` script\'s resume)', () =
     const body = makeStuff(() => new Body());
     const stepped = vi.fn();
     const handle = asToken(body, () => WorldClockApi.every(Quantity.of(1, 's'), stepped));
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
     expect(stepped).toHaveBeenCalledTimes(1);
     revoke();
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
     expect(stepped).toHaveBeenCalledTimes(1);
     expect(told).toEqual([{ code: 'token-stopped-revoked', facts: { name: NAME } }]);
@@ -243,7 +251,7 @@ describe('a world-clock step (a coroutine\'s and a `do` script\'s resume)', () =
     await co.whenFirstYield();
     expect(co.getState()).toBe('suspended');
     revoke();
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
     expect(co.getState()).toBe('cancelled');
     expect((await co.whenSettled()).aborted).toBe('token-stopped');
@@ -256,7 +264,7 @@ describe('a world-clock step (a coroutine\'s and a `do` script\'s resume)', () =
     const body = makeStuff(() => new Body());
     const stepped = vi.fn();
     asToken(body, () => WorldClockApi.after(Quantity.of(1, 's'), stepped));
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
     expect(stepped).not.toHaveBeenCalled();
     expect(told.map((t) => t.code)).toEqual(['token-stopped-expired']);
@@ -296,7 +304,6 @@ describe('an engagement (SchedulerApi)', () => {
 
   beforeEach(() => {
     WorldClockApi._resetForTesting();
-    WorldClockApi.setScale(1);
     SchedulerApi._clearAllForTesting();
   });
   afterEach(() => {
@@ -310,7 +317,7 @@ describe('an engagement (SchedulerApi)', () => {
     const aborted = vi.fn();
     asToken(body, () => SchedulerApi.start(new Work(body as unknown as Stuff & Engaged, done, aborted)));
     revoke();
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
     expect(done).not.toHaveBeenCalled();
     expect(aborted).toHaveBeenCalledWith('token-stopped');
@@ -322,7 +329,7 @@ describe('an engagement (SchedulerApi)', () => {
     const body = makeStuff(() => new Body());
     const done = vi.fn();
     asToken(body, () => SchedulerApi.start(new Work(body as unknown as Stuff & Engaged, done, noop)));
-    WorldClockApi._advanceForTesting(1000);
+    oneGameSecond();
     await settle();
     expect(done).toHaveBeenCalledTimes(1);
     expect(told).toEqual([]);

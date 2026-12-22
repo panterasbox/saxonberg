@@ -577,7 +577,7 @@ export class CmsLogic extends ApiLogic {
   /** See {@link CmsApi.search}. */
   @CallSecurity(CmsApiCallers)
   public async search(query: string): Promise<CmsSearchResult> {
-    const actor = requireCharacter();
+    requireCharacter(); // a reader with no character searches nothing
     const needle = query.trim().toLowerCase();
     if (needle === '') return { query, content: [], source: [], document: [] };
     // ⭐ Each arm keeps only what its tree's read rule admits, and only what
@@ -586,7 +586,7 @@ export class CmsLogic extends ApiLogic {
     const matches = (path: string): boolean =>
       path.toLowerCase().includes(needle) && AccessApi.agentRefusal(null, path) === null;
     const [content, source, document] = await Promise.all([
-      this.searchContent(actor, needle, matches),
+      this.searchContent(needle, matches),
       sourcePaths().then((paths) => paths.filter(matches)),
       this.searchDocuments(needle, matches),
     ]);
@@ -600,11 +600,9 @@ export class CmsLogic extends ApiLogic {
    * folder: rows that share a parent share its zone's `protection`, so a
    * broad query walks each folder's ancestors once, not once per row.
    */
-  private async searchContent(
-    actor: Stuff,
-    needle: string,
-    matches: (path: string) => boolean,
-  ): Promise<string[]> {
+  private async searchContent(needle: string, matches: (path: string) => boolean): Promise<string[]> {
+    // The reader is derived, never told (lint:actor-claims): the one acting.
+    const actor = requireCharacter();
     const open = new Map<string, Promise<boolean>>();
     const openUnder = (folder: string): Promise<boolean> => {
       let known = open.get(folder);

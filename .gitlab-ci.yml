@@ -8,9 +8,9 @@
 #   build         — `build-client`: on a master push that touched the
 #                   client or its shared types, build the bundle and
 #                   publish it to the package registry, where the box
-#                   fetches it. `build-reference`: nightly, on the
-#                   reference schedule, build the engine's reference and
-#                   publish it the same way. `build-image`:
+#                   fetches it. `build-reference`: with the Friday
+#                   release, on its schedule, build the engine's reference
+#                   and publish it the same way. `build-image`:
 #                   the self-hoster's Docker image, on a release tag
 #                   (`2026.51.N`) only.
 #   e2e           — Playwright against a throwaway full stack (MR only).
@@ -356,11 +356,12 @@ build-client:
         - packages/client/**/*
         - packages/types/**/*
 
-# ⭐ The engine's reference, NIGHTLY (cms W3; owner ruling after W0): the
-# box cannot build it (TypeDoc needs a heap it does not have), so CI does,
-# once a night, and publishes it as the generic package `reference`. The
-# box reads the NEWEST version — prepare.sh step 6 at every start, the
-# follower at every look — so the reference may lag master by up to a day.
+# ⭐ The engine's reference, built WITH THE FRIDAY RELEASE (cms W3; owner
+# rulings after W0 and 2026-12-22): the box cannot build it (TypeDoc needs
+# a heap it does not have), so CI does, on the release schedule, and
+# publishes it as the generic package `reference`. The box reads the NEWEST
+# version — prepare.sh step 6 at every start, the follower at every look —
+# so the reference may lag master by up to a week.
 #
 # Kernel and packs are SEPARATE TypeDoc runs, one at a time
 # (scripts/build-reference.ts): one run over everything does not fit a
@@ -376,10 +377,9 @@ build-client:
 # the same day finds it published and stops green; the box finds the newest
 # by the registry's own list, newest first — it never needs the sha.
 #
-# ⚑ Runs from a PIPELINE SCHEDULE (Settings → Build → Pipeline schedules)
-# with the variable SAXONBERG_SCHEDULE=reference, nightly — the Friday
-# tag-release schedule carries no such variable and never runs it — and by
-# hand (▶) on a master pipeline.
+# ⚑ Runs on the Friday release schedule (the one `tag-release` runs on —
+# Settings → Build → Pipeline schedules), and by hand (▶) on a master
+# pipeline.
 build-reference:
   extends: .node
   stage: build
@@ -413,7 +413,7 @@ build-reference:
       --header "JOB-TOKEN: $CI_JOB_TOKEN"
       --upload-file reference.tgz "$PKG"
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SAXONBERG_SCHEDULE == "reference"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_PIPELINE_SOURCE != "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
       allow_failure: true
@@ -488,8 +488,7 @@ tag-release:
   script:
     - bash deploy/tag-release.sh
   rules:
-    # The nightly reference schedule is not the Friday one.
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SAXONBERG_SCHEDULE != "reference"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
 
 # The box's config (live-ops): render the `.env` from SSM Parameter Store
 # and copy it to the box. Manual, and it restarts nothing — the server reads

@@ -15,11 +15,12 @@
 #      never runs git. Blamed through a cache, so a start re-blames only
 #      the rows that changed. A merge applied live is credited from the
 #      next start's projection;
-#   6. fetch CI's newest nightly reference (`build-reference`, cms W3) if
+#   6. fetch CI's newest reference (`build-reference`, cms W3) if
 #      the one the game reads is not it — the engine's reference for `help`,
 #      which this box cannot build (TypeDoc needs a heap the box does not
-#      have). It may lag master by up to a day; the follower fetches a
-#      newer one while the world runs.
+#      have). It may lag master by up to a week (CI builds it with the
+#      Friday release); the follower fetches a newer one while the world
+#      runs.
 #
 # Steps 1, 4, 5 and 6 never keep the world down: a fast-forward git refuses (a
 # live edit in the way, a diverged checkout) boots the checkout as it

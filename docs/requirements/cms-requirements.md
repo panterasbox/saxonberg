@@ -229,7 +229,7 @@ card**, **About <Mixin>**, **Full reference ↗**, **read only**; the public pag
 
 ### What happens on its own
 
-- **Production builds the reference nightly** (CI, kernel and packs); the box fetches the latest, so it may lag master by up to a day; nobody runs `pnpm docs` by hand (owner, 2026-12-21, after the build measured 16+ minutes).
+- **Production builds the reference with the Friday release** (CI, kernel and packs, on the release schedule — owner, 2026-12-22); the box fetches the latest, so it may lag master by up to a week; nobody runs `pnpm docs` by hand (owner, 2026-12-21, after the build measured 16+ minutes).
 - **The site republishes by the manual `pages` button**, as today (owner, 2026-12-21) — no CI minutes on every merge.
 - **A stub page exists for every mixin** the moment the mixin exists; nothing is authored.
 - **Token-started work stops** when its token is revoked, expires, or its owner is banned — checked at each step the work takes.
@@ -321,7 +321,7 @@ None — no state of a body or person.
     Api tier (census, then ratchet to zero; a legitimate use moves to the Api tier or carries a marker with its reason), so a use
     that remains is a deliberate escape.
 
-18. **After W0 (owner, 2026-12-21):** the reference is built **nightly**, not per merge (it measured 16 min kernel-only and
+18. **After W0 (owner, 2026-12-21):** the reference is built **nightly** (since 2026-12-22: **with the Friday release**), not per merge (it measured 16 min kernel-only and
     did not finish with the packs in one run); **Open as card on an illustration** opens the subject's card and shows its hung
     image.
 

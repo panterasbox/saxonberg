@@ -266,7 +266,7 @@ describe('MasterFollower — a bundle is read before it is unpacked', () => {
   });
 });
 
-describe('MasterFollower — the nightly reference (cms W3)', () => {
+describe('MasterFollower — the reference (cms W3)', () => {
   let dir: string;
   const surfaceWith = (face: string): Record<string, unknown> => ({
     consumer: [
