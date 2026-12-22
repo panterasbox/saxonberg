@@ -1194,3 +1194,56 @@ says it in character.
 ⚠ **Open: the house tablet predates the Exchange design.** It is a screen that `house stock` puts the sheet on. The
 modern shape is the business holding a line, with the stocking app on it as an Exchange app another bar could buy, and
 the tablet a window onto the house's line.
+
+### 9. ⭐⭐ The practice of Dave's Bar (2026-12-22) **[DECIDED — the owner: "yeah write it down"]**
+
+The bar is the proving ground for the routines architecture ([npc-behavior-slate](../engine/npc-behavior-slate.md)
+§ Routines). A venue is a **practice**: the roles, offered activities and norms a place keeps, written by whoever holds
+it. **Dave writes this one**, since it is his house.
+
+**Roles.** A person may hold several at once; Tolla on a Saturday is off-shift staff and a patron.
+
+| role | holder |
+|---|---|
+| owner | Dave |
+| head bartender | Tolla |
+| bartender on shift | whoever is rostered (a hired player, later) |
+| kitchen | Stew |
+| off-shift staff | staff on their own time, **as patrons** |
+| regular | earned: a player the staff know |
+| newcomer | a player new to the bar |
+| patron | anyone drinking |
+| runner | a player on Dave's runners' list |
+
+**What it offers, by spot:**
+
+| spot | activities | to whom |
+|---|---|---|
+| the rail | serve an order · **invite** (a coaster, a water, a nod at the stool) · polish, wipe, prep garnishes in a lull · watch the tabs · cut someone off · the shift-change ritual | the bartender on shift |
+| the end stool | sit with one drink · talk with the bartender · a pastime (Tolla carves, Ambrose reads) | off-shift staff, regulars |
+| the room | take empties back · turn in lost property · welcome someone who just woke | anyone (§ 6) |
+| the back | the office (the books, inventory cover) · the cellar (runs, feeding Pilot) · the kitchen · the restroom downstairs | by role; the restroom for everyone |
+| the door | check your steel at the rack | anyone carrying |
+
+**Norms**, the standards performance is judged against:
+
+| norm | tests |
+|---|---|
+| pay what you owe, and settle before you leave | fairness, honesty |
+| own your mistakes | honesty |
+| check your steel | the house rule |
+| keep off the back bar | property |
+| the bartender's call stands (the 86) | — |
+| don't crowd the rail when it is busy | patience, fairness |
+| take your empties back | § 6 |
+| welcome the newcomer | warmth, sociability |
+| off-shift staff pay like anyone | fairness |
+| ⭐ **when patrons are talking to each other, the rail stays quiet** | patience |
+
+- **Step-back is a norm, not a chatter rate.** Reading the room is part of performing the bartender's role well. It
+  needs one new perception, *people here are talking to each other*, after which invitations wait for a lull.
+- **Traits are exercised through the norms, both ways.**
+  - **Performing:** the actor's traits shape the style (a Patient bartender waits out the lull; an Impatient one cuts
+    in, and the room notices).
+  - **Judging:** the judge's traits weigh what matters (Tolla weighs an unowned mistake far heavier than Jory does).
+  - No trait-specific brains are needed: the practice supplies the situations, and the traits do the weighing.
