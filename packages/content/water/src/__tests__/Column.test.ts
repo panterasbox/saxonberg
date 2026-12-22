@@ -32,6 +32,8 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
+import { buildAllModes } from '@saxonberg/server/mud/lib/locomotion/__tests__/test-helpers';
 import { AudienceGather } from '@saxonberg/server/mud/lib/perception/AudienceGather';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
@@ -158,6 +160,7 @@ describe('the column (underwater A2)', () => {
   beforeEach(() => {
     StuffApi.clearAll();
     installStore();
+    buildAllModes();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'info').mockImplementation(() => {});
   });
@@ -321,9 +324,59 @@ describe('the column (underwater A2)', () => {
     const bed = (await (await column()).bandOf(p, 'bed')) as unknown as Band;
     const d = diver();
     ContainmentApi.move(d as never, bed as never);
+    // The body now CROSSES the ways up (#301), so the bed's ground is read
+    // for what it leaves on the feet — a material this synthetic store has
+    // no row for (a live place loads its floor's material with it).
+    vi.spyOn(bed.getFloor() as unknown as { soilFeetOf(m: unknown): void }, 'soilFeetOf').mockImplementation(() => {});
+    // A body under the water is in it swimming (the surface gave way to it).
+    d.setEngagedMode(LocomotionApi.modeOf('swim'));
     expect(await bed.holdAtSurface(d as unknown as Stuff)).toBe(true);
     expect(d.getContainer()).toBe(p);
     expect(bed.surfacePlace()).toBe(p);
+  });
+
+  it('⭐ a body taken under is CARRIED down the column\'s way, the room told — never a jump (#301, sweep-1 review)', async () => {
+    const p = await surface();
+    const d = diver();
+    ContainmentApi.move(d as never, p as never);
+    const jump = vi.spyOn(d, 'teleport');
+    const out = vi.spyOn(LocomotionApi, 'announceDeparture');
+    expect(await p.takeUnder(d as unknown as Stuff)).toBe(true);
+    expect(jump).not.toHaveBeenCalled();
+    expect(d.getContainer()).toBe((await column()).bandAt(SURFACE, 'lit'));
+    const move = out.mock.calls.find((c) => c[0].mover === (d as unknown as Stuff))![0];
+    expect(move.way).toBe(p.getExit('down'));
+    expect(move.cause).toMatchObject({ out: '{{ mover }} goes under.', in: '{{ mover }} sinks down from above.' });
+  });
+
+  it('a way down that refuses the body leaves it where it is', async () => {
+    const p = await surface();
+    const d = diver();
+    ContainmentApi.move(d as never, p as never);
+    await p.ensureColumnExits();
+    (p.getExit('down') as ColumnExit).setBlocked(true);
+    expect(await p.takeUnder(d as unknown as Stuff)).toBe(false);
+    expect(d.getContainer()).toBe(p);
+  });
+
+  it('⭐ a body held up is carried up the ways, told "bobs up to the surface"; under ice it stays under', async () => {
+    const p = await surface();
+    const lit = (await (await column()).bandOf(p, 'lit')) as unknown as Band;
+    const d = diver();
+    ContainmentApi.move(d as never, lit as never);
+    d.setEngagedMode(LocomotionApi.modeOf('swim'));
+    const out = vi.spyOn(LocomotionApi, 'announceDeparture');
+    expect(await lit.holdAtSurface(d as unknown as Stuff)).toBe(true);
+    expect(d.getContainer()).toBe(p);
+    const move = out.mock.calls.find((c) => c[0].mover === (d as unknown as Stuff))![0];
+    expect(move.cause).toMatchObject({ out: '{{ mover }} bobs up to the surface.' });
+
+    const e = diver();
+    ContainmentApi.move(e as never, lit as never);
+    const floor = p.getFloor() as unknown as { openWaterAreaM2(): number };
+    vi.spyOn(floor, 'openWaterAreaM2').mockReturnValue(0);
+    expect(await lit.holdAtSurface(e as unknown as Stuff)).toBe(false);
+    expect(e.getContainer()).toBe(lit);
   });
 
   it('⭐ under the water sound carries from no direction (D29 seam 11)', async () => {

@@ -4,6 +4,7 @@
 import type { Carrying, ReadyRefusal } from '../../../lib/slot/Carrying';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
+import { LocomotionApi } from '../../../api/locomotion';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -3791,9 +3792,10 @@ function offerBreakImpl(
  * `fight rush <direction>` — the bum's rush: a control winner throws a
  * **grappled** foe out through an exit. A general combat outcome, not a
  * Dave feature — any control winner, any exit. The loser leaves the
- * session (dissolving it if a side empties) and is relocated by
- * a teleport (`teleport`, not `traverse` — the loser isn't
- * *acting*; the containment witnesses still fire) and lands sprawled
+ * session (dissolving it if a side empties) and is carried through the
+ * way (`traverse … { carriedBy }` — the loser isn't *acting*: no gate
+ * cascade, no flee, no exertion; the exit's own say still holds, and a
+ * way that refuses the body refuses the throw) and lands sprawled
  * (`Postures.Lie`). Rushing spends the actor's beat.
  */
 async function bumRushImpl(
@@ -3819,28 +3821,23 @@ async function bumRushImpl(
   const exit =
     room && MixinApi.isExitable(room) ? room.getExit(direction) : undefined;
   if (!exit) return { ok: false, reason: "no-exit" };
-  let dest: Stuff & Container;
   try {
-    dest = await exit.resolveDestination();
+    await exit.resolveDestination();
   } catch {
     return { ok: false, reason: "no-exit" };
   }
-  // A body is thrown by its own mixin — a teleport through the way — never
-  // a raw move (#301).
-  if (!MixinApi.isMobile(target)) {
+  // A body is thrown by its own mixin — carried across the way — never a
+  // raw move (#301).
+  if (!MixinApi.isMobile(target) || !MixinApi.isContainable(target)) {
     return { ok: false, reason: "no-exit" };
   }
-
-  const actorState = session.getState(actor);
-  if (actorState) actorState.queuedGambit = null; // the rush spends the beat
 
   // ⭐ The rush is the CAUSE and words its own move (W9): the room left reads
   // the throw, the room entered the sprawl; the thrown body reads the throw
   // (the look cannot show who threw it), then the new room's look.
   // The rusher is named as each viewer knows them (`{{ by }}`, `Mml.actor`).
-  session.removeParticipant(target); // leaves the fight (dissolves if empty)
-  target.teleport(dest, {
-    way: exit,
+  const thrown = await target.traverse(exit, LocomotionApi.defaultModeFor(target), {
+    carriedBy: actor,
     by: actor,
     cause: {
       out: '{{ by }} hurls {{ mover }} out through the {{ direction }} exit.',
@@ -3848,6 +3845,13 @@ async function bumRushImpl(
       self: Mml.compose`${Mml.actor(actor)} hurls you out through the ${direction} exit.`,
     },
   });
+  // A way that will not take the body (shut, locked, too tight) is no way
+  // to throw them: the hold stands and the beat is not spent.
+  if (!thrown.ok) return { ok: false, reason: "no-exit" };
+
+  const actorState = session.getState(actor);
+  if (actorState) actorState.queuedGambit = null; // the rush spends the beat
+  session.removeParticipant(target); // leaves the fight (dissolves if empty)
   if (MixinApi.isPosed(target)) target.setPosture(Postures.Lie);
   return { ok: true };
 }

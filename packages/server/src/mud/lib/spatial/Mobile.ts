@@ -60,6 +60,16 @@ export interface TraverseOptions {
    */
   carriedBy?: Stuff;
   /**
+   * A carried crossing's own words — the CAUSE tier (`Move.cause`), for a
+   * body something else moves through a way (thrown out of a fight, taken
+   * under by the water). Given, the crossing is announced in them on both
+   * sides; absent, it says nothing (a rider is said in its mount's line).
+   * Read only with `carriedBy`.
+   */
+  cause?: MoveWords;
+  /** Who moved them, for the cause's `{{ by }}`. Read only with `cause`. */
+  by?: Stuff | null;
+  /**
    * This mover crosses as part of somebody else's crossing (an animal on
    * its lead): it walks on its own legs, through every gate, and the
    * leader's one line says it — it says none of its own.
@@ -151,13 +161,6 @@ export interface TeleportOptions {
    * Ignored when `silent`.
    */
   cause?: MoveWords;
-  /**
-   * The way the mover went through and who sent them, when something else
-   * moved them (a bum-rush throws a body out an exit): read by the cause's
-   * words (`{{ direction }}`, `{{ by }}`). Ignored when `silent`.
-   */
-  way?: Exit | null;
-  by?: Stuff | null;
   /**
    * What happens to a hitched cart: `sever` (the default — the hitch
    * slips and the cart stays) or `carry` (it goes with you, still
@@ -385,7 +388,10 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      *
      * `carriedBy` is the conveyance ripple's: a rider moved by its mount
      * skips the cascade and 2–4 (it is carried, not walking), keeping only the exit's own
-     * `canTraverse` under the host's mode.
+     * `canTraverse` under the host's mode. Anything else that carries a body
+     * through a way (a bum-rush, the water) is the same crossing with its own
+     * words (`cause`, `by`); when the carrier IS the place being left, that
+     * place's `canExit` has already said yes by carrying.
      */
     async traverse(
       this: Stuff & Containable & Mobile,
@@ -396,8 +402,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       if (opts?.carriedBy) {
         const guard = await exit.canTraverse(this, mode);
         if (!guard.ok) return guard;
-        // A rider is said in its mount's line, never its own.
-        return crossExit(this, exit, mode, false);
+        // A rider is said in its mount's line, never its own; a body
+        // something else moves through the way is said in the cause's words.
+        return crossExit(this, exit, mode, opts.cause !== undefined, opts);
       }
 
       await LocomotionApi.preloadActorAnatomy(this);
@@ -523,8 +530,6 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         to: destination,
         errand: opts?.errand === true,
         ...(opts?.cause ? { cause: opts.cause } : {}),
-        ...(opts?.way ? { way: opts.way } : {}),
-        ...(opts?.by ? { by: opts.by } : {}),
       });
       if (!silent && previous) LocomotionApi.announceDeparture(move);
       ContainmentApi.move(this as unknown as Stuff & Containable, destination);
@@ -676,6 +681,8 @@ async function crossExit(
   mode: string,
   /** Whether this crossing says its line — not for a rider or a led animal, whose party's line says them. */
   spoken: boolean,
+  /** A carried crossing's carrier and words ({@link TraverseOptions}). */
+  carried?: TraverseOptions,
 ): Promise<TraversalGuard> {
   // Traversal-application seam (sandbox Decision H): an exit
   // subclass may fully handle the traversal (the wardrobe passage
@@ -715,7 +722,9 @@ async function crossExit(
 
   // The place-side vetoes: may this mover leave the source, enter the
   // destination? (The mover's own say was `beforeTraverse`, earlier.)
-  if (MixinApi.isExitable(source)) {
+  // A place that carries the body out of itself (the water taking it under)
+  // has said yes by carrying.
+  if (MixinApi.isExitable(source) && carried?.carriedBy !== (source as unknown as Stuff)) {
     const out = vetoGuard(callTraverseHook(source, 'canExit', [mover, exit]), mode);
     if (!out.ok) return out;
   }
@@ -727,7 +736,13 @@ async function crossExit(
   // ⭐ One line for the whole party, built from the move (alpha-places W9):
   // the departure before anything moves, the arrival once the riders, the
   // cart and the led are all across.
-  const move = spoken ? new Move({ mover, from: source, to: destination, way: exit, mode }) : null;
+  const move = spoken
+    ? new Move({
+      mover, from: source, to: destination, way: exit, mode,
+      ...(carried?.cause ? { cause: carried.cause } : {}),
+      ...(carried?.cause && carried.by ? { by: carried.by } : {}),
+    })
+    : null;
   if (move !== null) LocomotionApi.announceDeparture(move);
   ContainmentApi.move(mover, destination);
 

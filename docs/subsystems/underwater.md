@@ -354,16 +354,21 @@ reconciles; a body nobody touches floats as its last reconcile left it.
   out"*). The body climbs the nearest other swimmer at the surface
   (`beClungTo`: the rescuer treads for two — *reach, throw, don't go* is
   derived, not taught).
-- **After 60 s** spent, `WaterPlace.takeUnder(body)` moves it into the
-  first band, silently to others; the swimmer's own line is *"The water
-  closes over your head."* Then the breath model takes over.
+- **After 60 s** spent, `WaterPlace.takeUnder(body)` carries it down the
+  surface's `down` way into the first band — a carried crossing
+  (`traverse … { carriedBy: the water, cause }`), never a jump: the rooms
+  read *"Wren goes under."* / *"Wren sinks down from above."*, and a way
+  that refuses leaves the body where it is. The swimmer's own line is
+  *"The water closes over your head."* Then the breath model takes over.
 
 ## ⭐ The disconnected body is held at the surface
 
 A player who drops connection in the water is floated up and **held
 face-up at the surface** until they come back: `Avatar.onLinkdead()` →
-`WaterPlace.holdAtSurface(body)` (moved to the surface place,
-`Respiration.holdUp()` — breathing, no tread). The hold is a breathing
+`WaterPlace.holdAtSurface(body)` (carried up the column's `up` ways a
+band at a time to the surface place, *"bobs up to the surface"*;
+`Respiration.holdUp()` — breathing, no tread). Under ice with no hole the
+way up refuses and the body stays under, not held. The hold is a breathing
 state on respiration, not an Avatar field. `Avatar.enter()` releases it.
 The dying clock, if it was running, runs on. ⭐ A flood does the same:
 `WaterPlace.reconcileOccupants()` (on entry, and on every fresh read of

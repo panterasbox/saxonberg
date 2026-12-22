@@ -45,6 +45,7 @@ import { SchedulerApi } from "../../../../api/scheduler";
 import { ConditionApi } from "../../../../api/condition";
 import { Quantity } from "../../../../lib/quantity";
 import { CombatApi } from "../../../../api/combat";
+import { LocomotionApi } from "../../../../api/locomotion";
 import { MessageApi } from "../../../../api/message";
 import { CombatTerms, type TermsProposal } from "../../../../lib/combat/CombatTerms";
 import {
@@ -2543,6 +2544,7 @@ describe("CombatLogic — the bum's rush + the truce (the bar-fight build)", () 
   async function roomPair(): Promise<{
     src: Location;
     dst: Location;
+    exit: Exit;
   }> {
     const zone = makeStuff(() => new CartesianZone());
     stampTemplatePathForTest(zone, `/test/zone-${seq++}`);
@@ -2557,8 +2559,46 @@ describe("CombatLogic — the bum's rush + the truce (the bar-fight build)", () 
     );
     stampTemplatePathForTest(exit, `/test/exit-${seq++}`);
     await src.addExit(exit);
-    return { src, dst };
+    return { src, dst, exit };
   }
+
+  it("⭐ the thrown body CROSSES the way, carried, in the throw's own words (#301, sweep-1 review)", async () => {
+    const { src, dst, exit } = await roomPair();
+    const a = makeFighter(src as unknown as TestRoom);
+    const b = makeFighter(src as unknown as TestRoom);
+    const session = open(a, b, nonLethal);
+    session.getState(b)!.flags.add("grappled");
+    const tp = vi.spyOn(b as unknown as { teleport(...x: unknown[]): void }, "teleport");
+    const cross = vi.spyOn(b as unknown as { traverse(...x: unknown[]): unknown }, "traverse");
+    const out = vi.spyOn(LocomotionApi, "announceDeparture");
+    const inn = vi.spyOn(LocomotionApi, "announceArrival");
+
+    expect((await (a as unknown as Stuff & Combatant).bumRush("south")).ok).toBe(true);
+    expect(tp).not.toHaveBeenCalled();
+    expect(cross).toHaveBeenCalledTimes(1);
+    expect(cross.mock.calls[0]![0]).toBe(exit);
+    const move = out.mock.calls.find((c) => c[0].mover === (b as unknown as Stuff))![0];
+    expect(move.way).toBe(exit);
+    expect(move.by).toBe(a);
+    expect(move.cause.out).toBe("{{ by }} hurls {{ mover }} out through the {{ direction }} exit.");
+    expect(move.cause.in).toBe("{{ mover }} comes sprawling in, thrown clear of a fight.");
+    expect(inn.mock.calls.some((c) => c[0] === move)).toBe(true);
+    expect(b.getContainer()).toBe(dst);
+  });
+
+  it("a way that refuses the body refuses the throw — the hold and the fight stand", async () => {
+    const { src, exit } = await roomPair();
+    const a = makeFighter(src as unknown as TestRoom);
+    const b = makeFighter(src as unknown as TestRoom);
+    const session = open(a, b, nonLethal);
+    session.getState(b)!.flags.add("grappled");
+    exit.setBlocked(true);
+
+    expect((await (a as unknown as Stuff & Combatant).bumRush("south")).reason).toBe("no-exit");
+    expect(b.getContainer()).toBe(src);
+    expect(CombatApi.sessionFor(b as never)).toBe(session);
+    expect(session.getState(b)!.flags.has("grappled")).toBe(true);
+  });
 
   it("a control winner rushes a grappled foe out through an exit", async () => {
     const { src, dst } = await roomPair();
