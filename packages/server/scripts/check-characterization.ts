@@ -15,7 +15,8 @@
  *     belief store itself — ceiling 2, the two NAMED residuals (D27);
  *   - files calling `NarrativeApi.occurred(` — the NON-durable beat seats
  *     (a kept animal, a listener's memory, the blood bank; since sanitation
- *     W6 the dirt, the hands and an illness's source) — ceiling 6;
+ *     W6 the dirt, the hands and an illness's source; since W7 a shift's
+ *     end) — ceiling 7;
  *     every durable beat arrives as its own saved row (`recorded`), and
  *     build 2's incident memory retires these;
  *   - and, as data, `verb: regard` dialogue effects in content rows —
@@ -60,11 +61,16 @@ export const REGARD_EFFECT_ROW_CEILING = 15;
  *   - lib/cleanliness/Hygiene.ts — hands carrying their own restroom dirt out
  *     of a restroom, seen (`soil`, what: hands);
  *   - lib/vitals/Vitals.ts — an infection that remembers whose hands carried
- *     it, at symptom onset (`trace`).
- * None is a controller, an Api or a pack. The plan's seventh (EmployedMixin,
- * a shift judged at clock off) lands with W7 and raises it to 7.
+ *     it, at symptom onset (`trace`);
+ *   - lib/employment/Employed.ts — ⚠ raised 6 → 7 by sanitation W7 (D21): a
+ *     shift judged at its end (`judgeShift`, `soil`/`tidy` with `duty:
+ *     shift`). The holder is the one object holding the shift's transient
+ *     tally, the seat's `keeps` and the employer; its only caller is the
+ *     employment engine (`EmploymentLogic`, at `clock off` and at a rostered
+ *     hand's shift end in the roster tick).
+ * None is a controller, an Api or a pack.
  */
-export const NON_DURABLE_SEAT_CEILING = 6;
+export const NON_DURABLE_SEAT_CEILING = 7;
 
 const MATCHER = 'packages/server/src/mud/platform/idea/api/NarrativeLogic.ts';
 const RENOWN_OWNERS = new Set([

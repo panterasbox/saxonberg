@@ -230,8 +230,15 @@ function tellingVars(binding: Binding, params: BeatOccurrence['params']): Record
  * no telling in a chronicle (sanitation decision 26, over every trope).
  */
 function ownsItsIdentity(body: Stuff): boolean {
-  const own = body.getDurableHandle();
-  return own !== null && own === body.getIdentityPath();
+  const id = body.getIdentityPath();
+  if (!id) return false;
+  // A minted identity is its own (a player, a named animal) — whatever key
+  // the persistence spine files its snapshot under (a player's durable
+  // handle is `<row>#<key>`, never its identity: sanitation D91).
+  if (id !== body.getTemplatePath()) return true;
+  // Sharing its row's path, it is its own only as a singleton (a Cast
+  // member); an Extra — a generic clone — has no durable handle.
+  return body.getDurableHandle() === id;
 }
 
 /** The three kinds of write, told apart by their own fields (no member probe). */

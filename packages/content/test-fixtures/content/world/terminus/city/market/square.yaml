@@ -89,6 +89,12 @@ data:
       destination: /world/terminus/city/market/convenience
       media: [ground]
       edgeMinutes: 1
+    # ⭐ Northwest down to the Sump, a dive bar (sanitation drive step 22):
+    # the venue whose norm decides. `northwest` was free.
+    northwest:
+      destination: /world/terminus/city/market/dive-bar/bar
+      media: [ground]
+      edgeMinutes: 1
     # ⭐ North to the bathhouse (cleanliness D28): hot baths, washing taken
     # in, and a gym sharing the door. `north` was free.
     north:

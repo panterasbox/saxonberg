@@ -51,6 +51,12 @@ import { MixinApi } from '../../../../../api/mixin';
 import Coin from '../../../../thing/Coin';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installBankingHarness, teardownBankingHarness } from '../../../../../lib/banking/__tests__/banking-test-harness';
+import Location from '../../../../../lib/place/Location';
+import Furniture from '../../../../thing/Furniture';
+import { NarrativeLogic } from '../../../api/NarrativeLogic';
+import type { BeatOccurrence } from '../../../../../lib/narrative/Beat';
+import { DirtKinds } from '../../../../../lib/cleanliness/DirtKind';
+import { installDirtKinds } from '../../../../../lib/cleanliness/__tests__/soil-fixtures';
 
 const SHOP = '/stuff/test/apply/place/shop';
 const YARD = '/stuff/test/apply/place/yard';
@@ -532,5 +538,108 @@ describe('⭐ Q2 — clock off with no account: the wage is paid in coin, and sa
     said = '';
     await clock('off');
     expect(said.trim()).toBe("You clock off at Tolley's yard.");
+  });
+});
+
+/**
+ * ⭐⭐ A seat that `keeps` a place is judged at `clock off` (sanitation D17,
+ * D21): its kept places against what each expects — one beat, `duty:
+ * shift`, the house in the other role. Nothing is written at clock on or
+ * during the shift; the tally is the holder's, in memory, and gone at a
+ * restart.
+ */
+describe('⭐ clock off — a seat that keeps a place is judged on it (sanitation D21)', () => {
+  const RESTROOM = '/stuff/test/apply/place/restroom';
+  let restroom: Location;
+  let floor: Furniture;
+  let beats: BeatOccurrence[];
+
+  beforeEach(async () => {
+    installDirtKinds([{ key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 }]);
+    restroom = makeStuffAtPath(() => new Location(), RESTROOM) as Location;
+    restroom.setShortDescription('restroom');
+    restroom.setNorms({ upkeep: 'clean' });
+    // A fixture of the place (fixed where it stands), so a keeper's clean counts.
+    floor = makeStuff(() => new Furniture());
+    floor.setFixedInPlace(true);
+    ContainmentApi.move(floor as never, restroom as never);
+    beats = [];
+    vi.spyOn(NarrativeLogic.prototype, 'occurred').mockImplementation(async (occ: readonly BeatOccurrence[]) => {
+      beats.push(...occ);
+    });
+    biz.positions = [seat({ keeps: [RESTROOM] })] as never;
+    await apply();
+  });
+
+  const bo = (): Person => makeStuffAtPath(() => new Person(), '/platform/agent/Avatar/bo');
+  const judged = (): unknown[] => beats.map((b) => [b.beat, b.roles, b.params]);
+
+  it('kept within its norm through the shift: `tidy`, the place named from the incident', async () => {
+    await clock('on');
+    await clock('off');
+    expect(judged()).toEqual([
+      ['tidy', { tidier: ALICE, for: BIZ }, { duty: 'shift', norm: 'clean', place: restroom.getPresentation() }],
+    ]);
+  });
+
+  it('let run past it: `soil`, with the band it reached', async () => {
+    await clock('on');
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('off');
+    expect(judged()).toEqual([
+      ['soil', { soiler: ALICE, affected: BIZ }, { duty: 'shift', norm: 'clean', band: 'soiled', place: restroom.getPresentation() }],
+    ]);
+  });
+
+  it('found past it and cleaned by the keeper: kept', async () => {
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('on');
+    floor.removeSoil(DirtKinds.URINE, 1, '', alice as never);
+    await clock('off');
+    expect(beats.map((b) => b.beat)).toEqual(['tidy']);
+  });
+
+  it('found past it and cleaned by somebody else: let go, at the band it was seen at', async () => {
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('on');
+    floor.removeSoil(DirtKinds.URINE, 1, '', bo() as never);
+    await clock('off');
+    expect(judged()).toEqual([
+      ['soil', { soiler: ALICE, affected: BIZ }, { duty: 'shift', norm: 'clean', band: 'soiled', place: restroom.getPresentation() }],
+    ]);
+  });
+
+  it('…and a restart mid-shift loses the tally: judged on what the place reads at clock off', async () => {
+    floor.soil(DirtKinds.URINE, 0.5);
+    // A seat with nothing kept at clock on opens no tally — the restart's state.
+    biz.positions = [seat()] as never;
+    await clock('on');
+    biz.positions = [seat({ keeps: [RESTROOM] })] as never;
+    floor.removeSoil(DirtKinds.URINE, 1, '', bo() as never);
+    await clock('off');
+    expect(beats.map((b) => b.beat)).toEqual(['tidy']);
+  });
+
+  it('a place that expects nothing is not judged; a seat that keeps nothing raises nothing', async () => {
+    restroom.setNorms(null);
+    await clock('on');
+    await clock('off');
+    expect(beats).toEqual([]);
+    biz.positions = [seat()] as never;
+    await clock('on');
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('off');
+    expect(beats).toEqual([]);
+  });
+
+  it('⭐ the keeper on shift in their own place is doing the job (`onShift`); off it, or not keeping it, they are not', async () => {
+    floor.soil(DirtKinds.URINE, 0.5, bo() as never);
+    await clock('on');
+    expect(alice.keepsOnShift()).toEqual([RESTROOM]);
+    floor.removeSoil(DirtKinds.URINE, 1, '', alice as never);
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats.find((b) => b.beat === 'tidy')?.params.onShift).toBe(true);
+    await clock('off');
+    expect(alice.keepsOnShift()).toEqual([]);
   });
 });

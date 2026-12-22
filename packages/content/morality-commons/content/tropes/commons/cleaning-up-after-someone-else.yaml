@@ -1,0 +1,17 @@
+key: cleaning-up-after-someone-else
+title: Cleaning Up After Someone Else
+reference: ours
+# Cleaning a mess somebody else left, off any shift that keeps the place —
+# the same act by the keeper on shift is the job, not generosity. An
+# accident cleaned up is Covering for Someone instead.
+cast:
+  cleaner: { is: person }
+plot:
+  - beat: tidy
+    roles: { tidier: cleaner }
+    where: { onShift: false, accident: false }
+writes:
+  - { to: cleaner, trait: generosity, valence: 2 }
+  - { to: witnesses, regard: 5, of: cleaner }
+telling:
+  text: "{{ cleaner }} cleaned up a mess in {{ place }} that wasn't theirs."

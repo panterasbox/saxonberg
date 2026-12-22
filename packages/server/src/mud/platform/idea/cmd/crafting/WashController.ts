@@ -29,6 +29,7 @@ import type { ActWords } from "../../../../lib/command/EngagedActController";
 import type { WaterDrawRefusal } from "../../../../lib/bulk/WaterDrawable";
 import type { WashBegin, WashFacts, WashRefusal } from "../../../../lib/cleanliness/Washable";
 import { MixinApi } from "../../../../api/mixin";
+import { MaterialApi } from "../../../../api/material";
 import { Mml } from "../../../../api/mml";
 import { BulkableApi } from "../../../../api/bulk";
 import type {
@@ -284,14 +285,16 @@ function withWords(cleansers: readonly WashCleanser[]): string {
 /** The outcome, in words — the only thing the verb decides. */
 function describeOutcome(name: string, o: WashOutcome, verb: string): string {
   const parts: string[] = [];
-  const out = Object.keys(o.removed);
+  // ⭐ A dirt is named by its word, never its path (sanitation W7, D85).
+  const word = (kind: string): string => MaterialApi.dirtKinds().wordOf(kind);
+  const out = Object.keys(o.removed).map(word);
   parts.push(
     out.length > 0
       ? `You ${verb} ${name}; the ${out.join(" and ")} come${out.length === 1 ? "s" : ""} out.`
       : `You ${verb} ${name}.`,
   );
   if (o.setNow.length > 0) {
-    parts.push(`The hot water sets the ${o.setNow.join(" and ")} into it.`);
+    parts.push(`The hot water sets the ${o.setNow.map(word).join(" and ")} into it.`);
   }
   const d = new Set(o.damage);
   if (d.has("felted")) parts.push("It comes out of the boil felted and shrunk — thick, hard and small.");

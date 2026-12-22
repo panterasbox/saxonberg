@@ -41,7 +41,7 @@ import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { Amenities } from './Amenity';
 import { Norms, type NormDimension, type NormRecord } from './Norm';
-import type { SoilBand, Soilable } from '../cleanliness/Soilable';
+import { SOIL_BANDS, type SoilBand, type Soilable } from '../cleanliness/Soilable';
 import type { Mobile } from '../spatial/Mobile';
 import type { Containable } from '../spatial/Containable';
 import type { Amenity, AmenityAnswer, AmenityDeclaration, AmenityRecord } from './Amenity';
@@ -208,6 +208,24 @@ export default class Location extends LocationBase {
     if (!this.getContents().some((c) => MixinApi.isWaterDrawable(c) && MixinApi.isSoilable(c))) return false;
     const { default: Basin } = await import('../../platform/thing/Basin');
     return this.getContents().some((c) => c instanceof Basin);
+  }
+
+  /**
+   * ⭐ **The state this place is kept in** (sanitation D21): the worst soil
+   * band among what a person finds here — the floor, what stands here and
+   * what stands in a stall here (never a body). What a seat that `keeps`
+   * this place is judged by at the end of a shift, against `normFor`.
+   */
+  public async upkeepBand(): Promise<SoilBand> {
+    const { default: Booth } = await import('../../platform/thing/Booth');
+    const surfaces = [...this.commonsSurfaces()];
+    for (const c of this.getContents()) {
+      if (!(c instanceof Booth)) continue;
+      for (const t of c.getContents()) if (!t.isAgent() && MixinApi.isSoilable(t)) surfaces.push(t);
+    }
+    let worst = 0;
+    for (const t of surfaces) worst = Math.max(worst, SOIL_BANDS.indexOf(t.soilBand()));
+    return SOIL_BANDS[worst] ?? 'clean';
   }
 
   /**

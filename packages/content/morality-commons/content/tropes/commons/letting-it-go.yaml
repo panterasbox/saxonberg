@@ -1,0 +1,17 @@
+key: letting-it-go
+title: Letting It Go
+reference: ours
+# A seat that keeps a place let it run past what it expects on the shift,
+# judged at its end — the other half of Just Doing the Job.
+cast:
+  keeper: { is: person }
+  employer: {}
+plot:
+  - beat: soil
+    roles: { soiler: keeper, affected: employer }
+    where: { duty: shift }
+writes:
+  - { to: keeper, trait: diligence, valence: -2 }
+  - { to: employer, regard: -10, of: keeper }
+telling:
+  text: "{{ keeper }} let {{ place }} go on their shift."

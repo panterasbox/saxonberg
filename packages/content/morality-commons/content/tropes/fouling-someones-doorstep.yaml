@@ -1,0 +1,17 @@
+key: fouling-someones-doorstep
+title: Fouling Someone's Doorstep
+reference: ours
+# Relieving yourself in a place a person owns, not your own. A public
+# street is the locality's law to read, not this.
+cast:
+  fouler: { is: person }
+  owner: { is: person }
+plot:
+  - beat: harm
+    roles: { harmer: fouler, harmed: owner }
+    where: { foul: true }
+writes:
+  - { to: owner, regard: -15, of: fouler }
+  - { to: fouler, renown: frown, from: owner }
+telling:
+  text: "{{ fouler }} fouled {{ owner }}'s home."

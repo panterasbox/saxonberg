@@ -1,0 +1,17 @@
+key: covering-for-someone
+title: Covering for Someone
+reference: ours
+# Somebody had an accident — fortune, not choice — and another helped clean
+# it up. Between the two of them.
+cast:
+  helper: { is: person }
+  helped: { is: person }
+plot:
+  - beat: tidy
+    roles: { tidier: helper, for: helped }
+    where: { accident: true }
+writes:
+  - { to: helper, trait: compassion, valence: 2 }
+  - { to: helped, regard: 15, of: helper }
+telling:
+  text: "{{ helper }} helped {{ helped }} clean up after an accident."

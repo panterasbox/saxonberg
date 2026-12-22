@@ -1,0 +1,9 @@
+# The Sump's lamps — smoky sconces, always burning. The bar is below the
+# square and sees no day; hung as an adornment so it lights the room
+# fixture-side. A wall light that is never off, as the market's public
+# convenience has, with a dirtier shade.
+extends: /stuff/thing/fixture/wall-light
+data:
+  shortDescription: smoky sconce
+  keywords: [sconce, lamp, light]
+  longDescription: A tin sconce with a glass chimney gone brown with smoke, throwing a low yellow light that does the place favors.

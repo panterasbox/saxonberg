@@ -49,6 +49,7 @@ import { Aroma } from '../perception/Aroma';
 import type { SmellNote } from '../perception/Smell';
 import type { NestingConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type { Employed } from '../employment/Employed';
 import type { AugmentOpts, MarkupAugmenter } from '../../api/mml';
 import { AppApi } from '../../api/app';
 import { MixinApi } from '../../api/mixin';
@@ -663,6 +664,10 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       const key = depositKey(site, kind);
       const prior = this.deposits[key] ?? 0;
       if (!(prior > 0) || !(fraction > 0)) return 0;
+      // ⭐ A hand on shift cleaning a place: what it read as they took it
+      // goes on their shift's tally (sanitation D17).
+      const keeper = by && MixinApi.isEmployed(by) && by.isOnShift() ? by : null;
+      const bandBefore = keeper ? this.soilBand(site) : null;
       const f = Math.min(1, fraction);
       const left = round(prior * (1 - f));
       const siteBefore = this.siteTotal(site);
@@ -690,7 +695,16 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       }
       const removed = prior - (next[key] ?? 0);
       this.takeLeftBy(key, prior, removed, by);
+      if (keeper && bandBefore !== null && removed > 0) this.noteKeeperCleaned(keeper, bandBefore);
       return removed;
+    }
+
+    /** The place's own surfaces only — a floor, a fixture — never a body or what it wears. */
+    private noteKeeperCleaned(keeper: Stuff & Employed, band: SoilBand): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isAdornment(self) && !(MixinApi.isContainable(self) && self.isFixedInPlace())) return;
+      const path = this.commonsPlace()?.getTemplatePath();
+      if (path) keeper.noteShiftCleaning(path, band);
     }
 
     /**
@@ -717,7 +731,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
      * one beat per leaver once the cleaning is done — the gathering ends at
      * the first await. Raised only where the place expects something
      * (decision 28): a norm resolves for it. `onShift` is whether the cleaner
-     * is on shift for a house that operates this place; `accident` the
+     * is on shift in a seat that `keeps` this place (W7); `accident` the
      * dirt's own mark (any of it, for that leaver).
      */
     private noteTidiedBy(cleaner: Stuff, cleanerId: string, rec: LeftBy): void {
@@ -742,7 +756,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         const here = [place.getTemplatePath(), place.premisesPath(), where];
         for (const [leaver, t] of pending) {
           const onShift =
-            MixinApi.isEmployed(t.cleaner) && t.cleaner.onShiftLocations().some((p) => here.includes(p));
+            MixinApi.isEmployed(t.cleaner) && t.cleaner.keepsOnShift().some((p) => here.includes(p));
           this.raiseCommonsBeat(
             {
               beat: 'tidy',

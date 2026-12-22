@@ -331,6 +331,14 @@ export interface PositionData {
    * so the group lies under its organization (`/guild/moderators/members`).
    */
   roll?: string;
+  /**
+   * ⭐ **The places this seat keeps** (sanitation D21, pattern 6), by
+   * template path — what a shift in it is judged by at `clock off`: each
+   * kept place's state against what the place expects (its `norms:`). The
+   * job trope reads the upkeep, never the job contract. Absent = the seat
+   * keeps nothing, and its shifts are judged on nothing.
+   */
+  keeps?: readonly string[];
 }
 
 /**
@@ -418,6 +426,8 @@ export class Position {
     public readonly issuedBy: readonly string[] = [],
     /** The group that is a membership seat's roll. See {@link PositionData.roll}. */
     public readonly roll?: string,
+    /** The places the seat keeps. See {@link PositionData.keeps}. */
+    public readonly keeps: readonly string[] = [],
   ) {
     // ⭐ The cross-field rules of D3, here so both factories hold them.
     if (hiring === 'members' && !requires?.member) {
@@ -469,6 +479,7 @@ export class Position {
       Position.coerceHiredBy(data.hiredBy),
       Position.coerceIssuedBy(data.issuedBy),
       typeof data.roll === 'string' && data.roll.trim() !== '' ? data.roll.trim() : undefined,
+      Position.coerceKeeps(data.keeps),
     );
   }
 
@@ -523,6 +534,7 @@ export class Position {
       Position.coerceHiredBy(data.hiredBy),
       Position.coerceIssuedBy(data.issuedBy),
       typeof data.roll === 'string' && data.roll.trim() !== '' ? data.roll.trim() : undefined,
+      Position.coerceKeeps(data.keeps),
     );
   }
 
@@ -590,6 +602,20 @@ export class Position {
         );
       }
       return { organization: raw.organization, position: raw.position };
+    });
+  }
+
+  /** The places a seat keeps, coerced; anything but a list of place paths THROWS. */
+  private static coerceKeeps(value: unknown): readonly string[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.keeps: expected a list of place paths, got ${typeof value}`);
+    }
+    return value.map((p, i) => {
+      if (typeof p !== 'string' || !p.startsWith('/') || p.trim() !== p || p.length < 2) {
+        throw new Error(`Position.keeps[${i}]: expected a place's template path, got ${JSON.stringify(p)}`);
+      }
+      return p;
     });
   }
 
@@ -904,6 +930,7 @@ export class Position {
       ...(this.hiredBy.length > 0 ? { hiredBy: this.hiredBy.map((h) => ({ ...h })) } : {}),
       ...(this.issuedBy.length > 0 ? { issuedBy: [...this.issuedBy] } : {}),
       ...(this.roll !== undefined ? { roll: this.roll } : {}),
+      ...(this.keeps.length > 0 ? { keeps: [...this.keeps] } : {}),
     };
   }
 }

@@ -1,0 +1,27 @@
+# The Sump's bar room — low, dark and loyal to its regulars. The restroom
+# door stands at the back.
+extends: /world/terminus/city/market/dive-bar/premises
+data:
+  coords: { x: 0, y: 0, z: 0 }
+  shortDescription: bar room
+  keywords: [bar, sump, "bar room", dive]
+  longDescription: |
+    A low room below the level of the square, reached down four steps worn into dishes. The bar is a single plank of something that was a ship once, scarred with rings and initials, and the stools along it lean whichever way they were last left. The air is beer, tobacco and wet wool, and the floor sticks a little underfoot in a way nobody here remarks on.
+
+    A door at the back has RESTROOM painted on it in letters that have been touched up more than once.
+  exits:
+    southeast:
+      destination: /world/terminus/city/market/square
+      media: [ground]
+      edgeMinutes: 1
+    # ⭐ A staged restroom behind the kind's door: the entry names its room
+    # (east, in the zone — a named way must cross zones). `go restroom`
+    # takes it by the kind's words.
+    east:
+      kind: /stuff/idea/exits/restroom-door
+      destination: /world/terminus/city/market/dive-bar/restroom
+  details:
+    bar:
+      keywords: [plank, counter, initials, rings]
+      description: |
+        Dark old timber, bolted to iron brackets, carved with a century of initials and the rings of every glass ever set down wet.

@@ -1,0 +1,11 @@
+# The Sump's premises — what both its rooms state alike: brick under slate,
+# a light on the wall (it is below the square and sees no day).
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/thick-brick-and-slate
+class: /platform/place/Hall
+data:
+  register: definite
+  adornments:
+    - { template: /world/terminus/city/market/dive-bar/thing/lamp, slot: lamp:wall }
