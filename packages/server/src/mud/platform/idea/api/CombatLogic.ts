@@ -4,8 +4,6 @@
 import type { Carrying, ReadyRefusal } from '../../../lib/slot/Carrying';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
-import { LocomotionApi } from '../../../api/locomotion';
-import { Move } from '../../../lib/locomotion/Move';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -25,10 +23,8 @@ import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { PartyApi } from "../../../api/party";
 import { PerceptionApi } from "../../../api/perception";
-import { ContainmentApi } from "../../../api/containment";
 import { Postures } from "../../../lib/slot/Postured";
 import type { Container } from "../../../lib/spatial/Container";
-import type { Containable } from "../../../lib/spatial/Containable";
 import { ShellApi } from "../../../api/shell";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { AccountabilityApi } from "../../../api/accountability";
@@ -3795,8 +3791,8 @@ function offerBreakImpl(
  * `fight rush <direction>` — the bum's rush: a control winner throws a
  * **grappled** foe out through an exit. A general combat outcome, not a
  * Dave feature — any control winner, any exit. The loser leaves the
- * session (dissolving it if a side empties) and is relocated
- * teleport-style (`ContainmentApi.move`, not `traverse` — the loser isn't
+ * session (dissolving it if a side empties) and is relocated by
+ * a teleport (`teleport`, not `traverse` — the loser isn't
  * *acting*; the containment witnesses still fire) and lands sprawled
  * (`Postures.Lie`). Rushing spends the actor's beat.
  */
@@ -3829,7 +3825,9 @@ async function bumRushImpl(
   } catch {
     return { ok: false, reason: "no-exit" };
   }
-  if (!MixinApi.isContainable(target)) {
+  // A body is thrown by its own mixin — a teleport through the way — never
+  // a raw move (#301).
+  if (!MixinApi.isMobile(target)) {
     return { ok: false, reason: "no-exit" };
   }
 
@@ -3840,10 +3838,8 @@ async function bumRushImpl(
   // the throw, the room entered the sprawl; the thrown body reads the throw
   // (the look cannot show who threw it), then the new room's look.
   // The rusher is named as each viewer knows them (`{{ by }}`, `Mml.actor`).
-  const move = new Move({
-    mover: target,
-    from: target.getContainer(),
-    to: dest,
+  session.removeParticipant(target); // leaves the fight (dissolves if empty)
+  target.teleport(dest, {
     way: exit,
     by: actor,
     cause: {
@@ -3852,14 +3848,7 @@ async function bumRushImpl(
       self: Mml.compose`${Mml.actor(actor)} hurls you out through the ${direction} exit.`,
     },
   });
-  LocomotionApi.announceDeparture(move);
-  session.removeParticipant(target); // leaves the fight (dissolves if empty)
-  ContainmentApi.move(target as Stuff & Containable, dest as Stuff & Container);
   if (MixinApi.isPosed(target)) target.setPosture(Postures.Lie);
-  LocomotionApi.announceArrival(move);
-  if (MixinApi.isMobile(target)) {
-    void target.autoLookOnArrival().catch((err: unknown) => console.warn('CombatLogic: the look after a bum-rush failed:', err));
-  }
   return { ok: true };
 }
 

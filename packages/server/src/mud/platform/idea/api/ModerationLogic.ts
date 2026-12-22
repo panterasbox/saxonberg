@@ -29,8 +29,6 @@ import { CommandApi } from '../../../api/command';
 import { RecordApi } from '../../../api/record';
 import { ConnectionApi } from '../../../api/connection';
 import { Mml } from '../../../api/mml';
-import { LocomotionApi } from '../../../api/locomotion';
-import { Move } from '../../../lib/locomotion/Move';
 import { SubjectApi } from '../../../api/subject';
 import type Subject from '../../../lib/forum/Subject';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -61,7 +59,6 @@ import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import { Mixins } from '../../../lib/mixin';
 import { ContainmentApi } from '../../../api/containment';
 import type { Container } from '../../../lib/spatial/Container';
-import type { Containable } from '../../../lib/spatial/Containable';
 import ModerationRegistry from '../registry/ModerationRegistry';
 import { StreamApi } from '../../../api/stream';
 import { CourtApi } from '../../../api/court';
@@ -1273,29 +1270,19 @@ async function wayOut(body: Stuff, from: ModerationNode): Promise<(Stuff & Conta
  * stayed (nowhere admitted it).
  */
 async function putOut(body: Stuff, from: ModerationNode, notice: Mml | null): Promise<string | null> {
-  if (!MixinApi.isContainable(body)) return null;
+  // A body moves by its own mixin — a teleport — never a raw move (#301).
+  if (!MixinApi.isMobile(body)) return null;
   const to = await wayOut(body, from);
   if (to === null) {
     console.warn(`ModerationLogic: nowhere outside ${from.key()} admits ${body.stuffId}; it stays`);
     return null;
   }
   // ⭐ The cause words its own departure (W9); the arrival is the errand's
-  // plain *X arrives.* — the walk out is skipped, not magicked.
-  const move = new Move({
-    mover: body,
-    from: body.getContainer(),
-    to,
-    errand: true,
-    cause: { out: '{{ mover }} is shown out.' },
-  });
-  LocomotionApi.announceDeparture(move);
-  ContainmentApi.move(body as Stuff & Containable, to);
-  LocomotionApi.announceArrival(move);
+  // plain *X arrives.* — the walk out is skipped, not magicked. The
+  // teleport announces both and gives the new place's look, which is how a
+  // body learns where it is.
+  body.teleport(to, { errand: true, cause: { out: '{{ mover }} is shown out.' } });
   if (notice !== null) MessageApi.scene(body).topic('session.notice').toSelf(notice).send();
-  // The new place's look is how a body learns where it is.
-  if (MixinApi.isMobile(body)) {
-    void body.autoLookOnArrival().catch((err: unknown) => console.warn('ModerationLogic: the look after a put-out failed:', err));
-  }
   return to.getPresentation();
 }
 

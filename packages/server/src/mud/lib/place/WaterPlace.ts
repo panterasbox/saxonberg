@@ -618,7 +618,9 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
         floor.vacate(GROUND_SLOT, body as unknown as Stuff & Slottable);
       }
       if (MixinApi.isRespiration(body)) body.releaseHold();
-      ContainmentApi.move(body, band);
+      // A body is taken under by its own mixin; anything else is moved (#301).
+      if (MixinApi.isMobile(body)) body.teleport(band, { silent: true });
+      else ContainmentApi.move(body, band);
       return true;
     }
 
@@ -640,7 +642,10 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
     public async holdAtSurface(body: Stuff): Promise<boolean> {
       const surface = this.surfacePlace();
       if (surface === null || !MixinApi.isContainable(body) || body.isDestroyed()) return false;
-      if (body.getContainer() !== surface) ContainmentApi.move(body, surface);
+      if (body.getContainer() !== surface) {
+        if (MixinApi.isMobile(body)) body.teleport(surface, { silent: true });
+        else ContainmentApi.move(body, surface);
+      }
       if (MixinApi.isRespiration(body)) body.holdUp();
       return true;
     }

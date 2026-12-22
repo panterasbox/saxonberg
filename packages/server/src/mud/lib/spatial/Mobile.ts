@@ -152,6 +152,13 @@ export interface TeleportOptions {
    */
   cause?: MoveWords;
   /**
+   * The way the mover went through and who sent them, when something else
+   * moved them (a bum-rush throws a body out an exit): read by the cause's
+   * words (`{{ direction }}`, `{{ by }}`). Ignored when `silent`.
+   */
+  way?: Exit | null;
+  by?: Stuff | null;
+  /**
    * What happens to a hitched cart: `sever` (the default — the hitch
    * slips and the cart stays) or `carry` (it goes with you, still
    * hitched). Only a ride that moves the cart's place too passes `carry`
@@ -516,6 +523,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         to: destination,
         errand: opts?.errand === true,
         ...(opts?.cause ? { cause: opts.cause } : {}),
+        ...(opts?.way ? { way: opts.way } : {}),
+        ...(opts?.by ? { by: opts.by } : {}),
       });
       if (!silent && previous) LocomotionApi.announceDeparture(move);
       ContainmentApi.move(this as unknown as Stuff & Containable, destination);

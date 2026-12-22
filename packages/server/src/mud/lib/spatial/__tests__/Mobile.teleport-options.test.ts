@@ -110,4 +110,21 @@ describe("Mobile.teleport — hauling and the cause's words", () => {
     expect(JSON.stringify(left.received)).toMatch(/pulls the lever, with /);
     expect(JSON.stringify(there.received)).toMatch(/is standing beside it, with /);
   });
+
+  it("⭐ `by` reaches the cause's words — a body thrown by somebody else (the bum-rush, #301)", () => {
+    const { locA, locB } = tworoom();
+    const mover = makeStuff(() => new Hauler());
+    mover.setName("Sasha");
+    ContainmentApi.move(mover, locA);
+    const thrower = makeStuff(() => new Hauler());
+    thrower.setName("Bruno");
+    ContainmentApi.move(thrower, locA);
+    const left = makeStuff(() => new Watcher());
+    ContainmentApi.move(left, locA);
+
+    mover.teleport(locB, { by: thrower, cause: { out: "{{ by }} hurls {{ mover }} out." } });
+
+    expect(mover.getContainer()).toBe(locB);
+    expect(JSON.stringify(left.received).replace(/<[^>]*>/g, '')).toMatch(/Bruno hurls Sasha out\./);
+  });
 });
