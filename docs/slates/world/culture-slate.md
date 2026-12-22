@@ -420,6 +420,29 @@ slopes above the halls. It is where the goats, the wool and the bitter herbs com
   is what Tolla drinks on Saturdays, and the first way a player can taste her culture;
 - the soapstone token and her tally sheets.
 
+## The attuned: no bloodline, but a culture can exist **[DECIDED — the owner, 2026-12-21: "keep the bible's version"]**
+
+The story bible (§ *The attuned*, settled) has two kinds. **The ancient attuned** were field creatures, now extinct
+(*"gone as a kind, forever"*). **The returned** (`homo/sensitivus`, the attuned-born) are a fresh emergence in the
+common population, not a surviving bloodline: the gift without the grace. That is the founding wager: there is no
+special people, so paradise is rebuilt by structure.
+
+Under this slate's model, culture comes from shared conditions, not descent. The returned share strong conditions:
+reverence within living memory and then dispossession when the University mass-produced the implant, a city that is
+loud to them, and a myth projected onto them. So **an attuned culture may exist: a community that grew up in the city
+after the dispossession**, with the ancients as its lore (kept, argued over or refused) and branches by stance (the
+myth embraced, the myth refused, the ones who just want the quiet). An attuned child raised inside it has it as their
+upbringing; one raised elsewhere does not. *Wren was raised on a Harrowdown farm, outside it, and meets it as an
+adult in the city.*
+
+## ⭐ The story bible is the canon, and a lore decision is not done until the bible has it **[DECIDED — the owner, 2026-12-21: "adopt the rule"]**
+
+[story-bible.md](../../story-bible.md) is the world's canon. Slates hold the reasoning; the bible holds a short canon
+statement and a link to its source. An audit of the bible's drift against the current slates ran 2026-12-21; its
+findings fold in on the owner's rulings. Planned additions: a **Cultures** index (Ninefold first), the **bar's people**
+rewritten, and Ninefold's dates on the Charter calendar (founding ≈ −1,100, in the Fallow; the Long Dark ≈ −600; the
+ninth hall's first cut ≈ −300; the hearing ≈ −65).
+
 ## Building cultures for alpha **[the owner, 2026-12-21: "we'll need to build cultures, we need that for alpha now and we should get started on it when we have a free agent"]**
 
 A build, for the next free lane:
