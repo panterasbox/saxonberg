@@ -465,6 +465,12 @@ on every row; nothing queries rows for it today.
   picker · a **Back** button leaves the full editor · toolbar hover labels *Bold, Italic, Heading, Quote, Table,
   Mention* · Chat's composer placeholder *"Message #floor"*. ⭐ A refused send keeps its text with a line per kind:
   *"Your post / reply / line / edit is kept in the composer."* → W7 (post, reply, edit) and W8 (line).
+- **After W7 (owner, 2026-12-22)** — provisional empty states: *"No posts yet."* (Create post beside it where you may
+  post) · *"No boards yet — start one with subject make /forum/<name>."* ⭐ **`forum follow <board>` / `forum unfollow
+  <board>`** join the sheet (a Follow button on the board header): *"You follow tavern-talk."* / *"You stop following
+  tavern-talk."* — Home is what you chose. ⭐ A fourth board group **"Shared with you"** · a **Remove** button (holder or
+  Constabulary) that asks for the reason and sends `forum remove <id> <reason>` · feed rows show the board's name, not
+  its path. → W9.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
