@@ -16,6 +16,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { MobileMixin } from '../../lib/spatial/Mobile';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -472,7 +473,8 @@ class Viewer extends BeliefStoreMixin(Idea) {
   static _mixinName = 'Viewer';
 }
 
-class Body extends CitizenMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
+// Mobile: a body is put out by its own teleport (#301).
+class Body extends CitizenMixin(VocalMixin(SensorMixin(MobileMixin(ContainableMixin(NamedMixin(Idea)))))) {
   public received: MessageFrame[] = [];
   public account = 'iffy';
   public character = '1';
