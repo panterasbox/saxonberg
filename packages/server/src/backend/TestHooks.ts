@@ -1017,8 +1017,11 @@ export class TestHooks {
       const body = avatar as unknown as Stuff;
       // A player between death and re-embodiment walks as a shade (the
       // arc names the cause); an NPC that died is a dead organism.
+      // ⚠ The shade is minted from the body and may not carry the arc:
+      // incorporeal is dead for this question (river-a: a swimmer dead of
+      // the cold walked on as a shade and the jump said nothing).
       const arc = avatar instanceof Avatar ? avatar.getMortalArc() : null;
-      if (arc !== null || (MixinApi.isOrganism(body) && body.isDead())) {
+      if (arc !== null || MixinApi.isIncorporeal(body) || (MixinApi.isOrganism(body) && body.isDead())) {
         return {
           satiation: 0,
           hydration: 0,

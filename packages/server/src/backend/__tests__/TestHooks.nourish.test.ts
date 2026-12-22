@@ -162,6 +162,14 @@ describe('TestHooks.nourishCharacter', () => {
     expect(setVitalSign).not.toHaveBeenCalled();
   });
 
+  it('⭐ a shade is dead for this question, whatever it carries (#296)', () => {
+    const b = { getReserve: vi.fn(), adjustReserve: vi.fn() };
+    vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(b as unknown as Avatar);
+    vi.spyOn(MixinApi, 'isIncorporeal').mockReturnValue(true);
+    expect(TestHooks.nourishCharacter('wire-river', { floorPct: 10 })).toMatchObject({ alive: false });
+    expect(b.adjustReserve).not.toHaveBeenCalled();
+  });
+
   it('⚠ says so when nobody answers to the handle', () => {
     vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(undefined);
     expect(() => TestHooks.nourishCharacter('nobody')).toThrow(/no resident character/i);
