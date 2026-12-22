@@ -23,13 +23,19 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Slotted } from '../slot/Slotted';
 import type { Attired } from '../slot/Attired';
 import { SOIL_BANDS } from './Soilable';
-import type { Soilable, WashSpec } from './Soilable';
+import type { Soilable, SoilBand, WashSpec } from './Soilable';
 import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
 import { CarriedLoads } from './CarriedLoads';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
+import { NarrativeApi } from '../../api/narrative';
+import { PerceptionApi } from '../../api/perception';
+import { StuffApi } from '../../api/stuff';
+import { WorldClockApi } from '../../api/worldclock';
+import { ExecutionContextApi } from '../../api/execution-context';
+import type Location from '../place/Location';
 import { AppSettingKeys } from '../config/AppSettings';
 
 /** What a body that is kept clean can be asked. */
@@ -76,6 +82,20 @@ export interface Hygiene {
    * `carrying` — a live load the dirt carries, with its source (D19). */
   soilHands(kind: string, amount: number, by?: Stuff | null, carrying?: CarriedLoads | null): void;
   /**
+   * ⭐ Do these hands carry dirt this body left on them itself, not by
+   * accident and not yet told (sanitation D17)? Sync and cheap — a place
+   * asks it of everybody who leaves.
+   */
+  carriesOwnDirtOnHands(): boolean;
+  /**
+   * ⭐⭐ This body left `place` (a place with a basin) carrying its own dirt
+   * on its hands, unwashed (sanitation D17): the `soil` beat (what: hands),
+   * when the place expects something (a norm resolves for it) and somebody
+   * there saw them go — `staff` when the body is on shift for a house
+   * operating a place whose norm says staff wash. Told once per dirt.
+   */
+  noteLeftUnwashed(place: Location): Promise<void>;
+  /**
    * ⭐ What these hands would pass on, with whose it was (sanitation D19):
    * the carried loads on the layer at each hand — a glove when worn, else
    * the skin — together. Empty on clean hands and on hands only ordinary
@@ -95,6 +115,7 @@ export interface Hygiene {
     by?: Stuff | null,
     layer?: 'outer' | 'inner',
     carrying?: CarriedLoads | null,
+    accident?: boolean,
   ): void;
 }
 
@@ -209,13 +230,16 @@ export function HygieneMixin<
 
     public washHands(this: Stuff & Slotted & Attired & Hygiene, spec?: WashSpec): void {
       const self = this as unknown as Stuff;
+      // ⭐ Washed BY this body (D17): what its own hands carried goes with
+      // the dirt, name and all — so a washed hand is not "unwashed" for the
+      // last trace a wash leaves.
       const wash = (target: Stuff, site: string): void => {
         if (!MixinApi.isSoilable(target)) return;
         if (spec) {
-          target.washSite(spec, site);
+          target.washSite({ ...spec, by: self }, site);
           return;
         }
-        for (const kind of target.soilKinds(site)) target.removeSoil(kind, 1, site);
+        for (const kind of target.soilKinds(site)) target.removeSoil(kind, 1, site, self);
       };
       if (this.handSites().length === 0) {
         wash(self, '');
@@ -342,15 +366,102 @@ export function HygieneMixin<
       by: Stuff | null = null,
       layer: 'outer' | 'inner' = 'outer',
       carrying: CarriedLoads | null = null,
+      accident: boolean = false,
     ): void {
       const stack = this.coveringAt(partKey);
       const reached = layer === 'outer' ? stack[0] : stack[stack.length - 1];
       if (reached && MixinApi.isSoilable(reached)) {
-        reached.soil(kind, amount, by, '', carrying);
+        reached.soil(kind, amount, by, '', carrying, accident);
         return;
       }
       const self = this as unknown as Stuff;
-      if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, partKey, carrying);
+      if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, partKey, carrying, accident);
+    }
+
+    /** The layer at each hand and its site — a glove (whole) or the bare hand — once each. */
+    private handLayers(): { thing: Stuff & Soilable; site: string }[] {
+      const self = this as unknown as Stuff;
+      const out: { thing: Stuff & Soilable; site: string }[] = [];
+      const seen = new Set<Stuff>();
+      for (const hand of this.handSites()) {
+        const layer = this.outermostAt(hand);
+        if (layer && MixinApi.isSoilable(layer)) {
+          if (seen.has(layer)) continue;
+          seen.add(layer);
+          out.push({ thing: layer, site: '' });
+        } else if (MixinApi.isSoilable(self)) {
+          out.push({ thing: self, site: hand });
+        }
+      }
+      return out;
+    }
+
+    /** This body's own untold, unaccidental dirt on its hands, layer by layer. */
+    private ownHandDirt(): { thing: Stuff & Soilable; site: string; kind: string }[] {
+      const me = (this as unknown as Stuff).getIdentityPath();
+      if (!me) return [];
+      const out: { thing: Stuff & Soilable; site: string; kind: string }[] = [];
+      for (const { thing, site } of this.handLayers()) {
+        for (const e of thing.leftByAt(site)) {
+          if (e.by === me && !e.accident && !e.told) out.push({ thing, site, kind: e.kind });
+        }
+      }
+      return out;
+    }
+
+    public carriesOwnDirtOnHands(): boolean {
+      return this.ownHandDirt().length > 0;
+    }
+
+    public async noteLeftUnwashed(place: Location): Promise<void> {
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath();
+      const dirt = this.ownHandDirt();
+      if (!me || dirt.length === 0) return;
+      const norm = await place.normFor('upkeep');
+      if (norm === null) return;
+      // Seen by the room it left, as it went.
+      const witnesses = PerceptionApi.witnessesOf(self, { place });
+      const first = witnesses[0];
+      if (first === undefined) return;
+      for (const d of dirt) d.thing.markLeftByTold(d.site, d.kind);
+      const staff = await this.onShiftWhereStaffWash();
+      const band = dirt
+        .map((d) => d.thing.soilBand(d.site))
+        .reduce<SoilBand>((a, b) => (SOIL_BANDS.indexOf(b) > SOIL_BANDS.indexOf(a) ? b : a), 'clean');
+      const act = ExecutionContextApi.getCurrentAct();
+      await NarrativeApi.occurred(
+        Object.freeze({
+          beat: 'soil',
+          roles: Object.freeze({ soiler: me, affected: first }),
+          params: Object.freeze({ what: 'hands', staff, norm, band, place: place.getPresentation() }),
+          witnesses: Object.freeze([...witnesses]),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: place.premisesPath(),
+          durable: false,
+        }),
+      );
+    }
+
+    /**
+     * Is this body on shift for a house that operates a place whose norm
+     * says staff wash (the bar)? Only a place already standing is asked: the
+     * house's own premises stand while it trades.
+     */
+    private async onShiftWhereStaffWash(): Promise<boolean> {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isEmployed(self)) return false;
+      const paths = self.onShiftLocations();
+      if (paths.length === 0) return false;
+      // ⚠ Imported on use: the place sits above the body in the import graph.
+      const { default: Place } = await import('../place/Location');
+      for (const path of paths) {
+        const where = StuffApi.findByTemplatePath(path);
+        if (where instanceof Place && (await where.normFor('staffWash'))) return true;
+      }
+      return false;
     }
 
     /**

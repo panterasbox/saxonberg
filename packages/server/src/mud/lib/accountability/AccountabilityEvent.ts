@@ -69,6 +69,9 @@ import type { FieldMeta } from '../mixin';
 import { NarrativeApi } from '../../api/narrative';
 import type { BeatOccurrence, BeatSource } from '../narrative/Beat';
 
+/** The session prefix of a fouling (sanitation D20): `foul:<place>:<act>`. */
+const FOUL_SESSION = 'foul:';
+
 /**
  * The kind of attribution row. Closed vocabulary (five writers).
  * `abandonment` (river D30) is a master sailing with somebody of hers in
@@ -443,6 +446,9 @@ export default class AccountabilityEvent extends Document implements BeatSource 
           consented: this.consented,
           lethality: this.lethality,
           person: this.person,
+          // ⭐ A home fouled (sanitation D20) — the one harm a trope reads by
+          // what it was: its session is the fouler's own act in that place.
+          ...(this.sessionId.startsWith(FOUL_SESSION) ? { foul: true } : {}),
         }),
         witnesses: Object.freeze([...this.witnesses]),
         actId: this.actId,

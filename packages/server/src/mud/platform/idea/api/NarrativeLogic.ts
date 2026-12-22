@@ -204,13 +204,34 @@ async function repetitionFactor(trope: Trope, binding: Binding, now: number): Pr
   return repeat.falloff ** firings;
 }
 
-/** The telling's variables — the cast's role names, never a number (D19 rule 1). */
-function tellingVars(binding: Binding): Record<string, string> {
+/**
+ * The telling's variables — the cast's role names, never a number (D19
+ * rule 1). ⭐ And the incident's own WORDS (sanitation D22): a string param
+ * the seat passed — `place` (the place's name), `organism` — so a telling
+ * says *the restroom* or *the café's restroom* from the incident, never a
+ * row's hard-coded noun. A role of the same name wins.
+ */
+function tellingVars(binding: Binding, params: BeatOccurrence['params']): Record<string, string> {
   const vars: Record<string, string> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === 'string') vars[key] = value;
+  }
   for (const [role, id] of Object.entries(binding)) {
     vars[role] = bodyOf(id)?.getPresentation() ?? 'someone';
   }
   return vars;
+}
+
+/**
+ * ⭐ Does this body's ledger key name it ALONE (species F1)? A generic
+ * clone — a herd's head, an Extra — shares its row's identity, so whatever
+ * is written about it would pool across every copy, and a role is a mask:
+ * an Extra is never characterized — no trait, no regard held or about it,
+ * no telling in a chronicle (sanitation decision 26, over every trope).
+ */
+function ownsItsIdentity(body: Stuff): boolean {
+  const own = body.getDurableHandle();
+  return own !== null && own === body.getIdentityPath();
 }
 
 /** The three kinds of write, told apart by their own fields (no member probe). */
@@ -243,11 +264,8 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
       const w = trait;
       const body = bodyOf(binding[w.to] ?? '');
       if (!body || !MixinApi.isDispositioned(body)) continue;
-      // ⭐ Only a body whose ledger key names it ALONE (species F1): a
-      // generic clone — a herd's head, an Extra — shares its row's
-      // identity, so its evidence would pool across every copy. Skipped.
-      const own = body.getDurableHandle();
-      if (own === null || own !== body.getIdentityPath()) continue;
+      // ⭐ Only a body whose ledger key names it ALONE: an Extra is skipped.
+      if (!ownsItsIdentity(body)) continue;
       const valence = w.valence * factor;
       const position = await body.traitPosition(w.trait);
       if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) {
@@ -264,11 +282,13 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
     } else if (regard) {
       const w = regard;
       const subject = bodyOf(binding[w.of] ?? '');
-      if (!subject) continue;
+      // ⭐ Never regard ABOUT an Extra, nor held BY one (decision 26).
+      if (!subject || !ownsItsIdentity(subject)) continue;
       const holders = w.to === WITNESSES_ROLE ? close.witnesses : [binding[w.to] ?? ''];
       for (const id of holders) {
         const holder = bodyOf(id);
-        if (holder && holder !== subject && MixinApi.isBeliefStore(holder)) holder.adjustRegard(subject, w.regard * factor);
+        if (!holder || holder === subject || !ownsItsIdentity(holder)) continue;
+        if (MixinApi.isBeliefStore(holder)) holder.adjustRegard(subject, w.regard * factor);
       }
     } else if (renown) {
       const w = renown;
@@ -320,10 +340,12 @@ async function tell(
   againstGrain: Stuff | null,
 ): Promise<void> {
   if (!trope.telling) return;
-  const vars = tellingVars(binding);
+  const vars = tellingVars(binding, close.params);
   for (const [role, id] of Object.entries(binding)) {
     const body = bodyOf(id);
     if (!body || !MixinApi.isPersona(body) || MixinApi.isBonded(body)) continue;
+    // ⭐ No telling in an Extra's chronicle (decision 26).
+    if (!ownsItsIdentity(body)) continue;
     const who = Object.entries(binding).filter(([r]) => r !== role).map(([, other]) => other);
     const fields = { template: trope.telling.text, vars, who, where: close.where, tags: [`trope:${trope.key}`] };
     if (trope.telling.keep === 'every') await body.recordDeed(fields);

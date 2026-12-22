@@ -1958,6 +1958,10 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           );
           continue;
         }
+        // ⭐ Whose hands carried it into the meal, when somebody's did (D19):
+        // never yourself — your own hands in your own food is your own gamble.
+        const carrier = payload?.handCarried?.[key]?.from;
+        const carriedFrom = carrier && carrier !== self.getIdentityPath() ? carrier : undefined;
         self.afflict({
           kind: 'affliction',
           templatePath: path,
@@ -1965,6 +1969,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           elapsed: 0,
           pathogenLoad: Math.min(1, load),
           symptomsAt: nowS + (behavior.incubationSec ?? 0),
+          ...(carriedFrom ? { carriedFrom } : {}),
         });
         this.noteMealAccountability(payload);
       }

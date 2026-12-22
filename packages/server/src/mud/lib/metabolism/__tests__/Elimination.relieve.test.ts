@@ -33,6 +33,9 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from "../../secu
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { installDirtKinds } from "../../cleanliness/__tests__/soil-fixtures";
 import { DirtKinds } from "../../cleanliness/DirtKind";
+import { NarrativeLogic } from "../../../platform/idea/api/NarrativeLogic";
+import type { BeatOccurrence } from "../../narrative/Beat";
+import type { AfflictionRecord } from "../../../platform/idea/Condition";
 
 const NEUTRAL_AIR_K = 302;
 const URINE = "/stuff/idea/material/bulk/urine";
@@ -419,6 +422,53 @@ describe("relieve (sanitation W2)", () => {
       expect(on.get("salmonella")?.from).toBe(c.getIdentityPath() ?? c.getTemplatePath());
       c.washHands();
       expect(c.handInoculum().isEmpty()).toBe(true);
+    });
+
+    const SALMONELLA = "/platform/idea/Condition/pathogen/salmonella";
+    const affliction = (c: Creature): AfflictionRecord | undefined =>
+      c.getConditions().find((r): r is AfflictionRecord => r.kind === "affliction" && r.templatePath === SALMONELLA);
+
+    it("⭐ trace (D19): a meal carried by somebody's hands starts an infection that names them; told once, as it begins", async () => {
+      const beats: BeatOccurrence[] = [];
+      vi.spyOn(NarrativeLogic.prototype, "occurred").mockImplementation(async (occ: readonly BeatOccurrence[]) => {
+        beats.push(...occ);
+      });
+      const cook = "/platform/agent/Avatar/cook";
+      const sick = body();
+      stampTemplatePathForTest(sick, "/platform/agent/Avatar/sick");
+      infect(sick);
+      // An infection grows by its row's logistic law (the `infection` kind's).
+      StuffApi.findByTemplatePath<Condition>(SALMONELLA)!.setProgression({ law: "logistic" } as never);
+      sick.relieve(affliction(sick)!);
+      sick.takeInPathogens(
+        { salmonella: 0.5 },
+        { handCarried: { salmonella: { load: 0.5, from: cook, actId: null } } } as never,
+      );
+      const rec = affliction(sick);
+      expect(rec?.carriedFrom).toBe(cook);
+      advance(sick, 600);
+      sick.getConditions();
+      await new Promise((r) => setTimeout(r, 5));
+      expect(beats.map((b) => [b.beat, b.roles, b.params.organism])).toEqual([
+        ["trace", { carrier: cook, sick: "/platform/agent/Avatar/sick" }, "salmonella"],
+      ]);
+      expect(affliction(sick)?.carriedFrom).toBeUndefined();
+      advance(sick, 600);
+      sick.getConditions();
+      await new Promise((r) => setTimeout(r, 5));
+      expect(beats).toHaveLength(1);
+    });
+
+    it("trace: your own hands in your own food names nobody", () => {
+      const c = body();
+      stampTemplatePathForTest(c, "/platform/agent/Avatar/self-cook");
+      infect(c);
+      c.relieve(affliction(c)!);
+      c.takeInPathogens(
+        { salmonella: 0.5 },
+        { handCarried: { salmonella: { load: 0.5, from: "/platform/agent/Avatar/self-cook", actId: null } } } as never,
+      );
+      expect(affliction(c)?.carriedFrom).toBeUndefined();
     });
   });
 });

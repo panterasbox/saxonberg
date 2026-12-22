@@ -27,6 +27,8 @@ import { CarriedLoads } from '../../../lib/cleanliness/CarriedLoads';
 import type { SupplyReport, SupplyState } from '../../../lib/supply/SupplyState';
 import { installDirtKinds } from '../../../lib/cleanliness/__tests__/soil-fixtures';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { NarrativeLogic } from '../../idea/api/NarrativeLogic';
+import type { BeatOccurrence } from '../../../lib/narrative/Beat';
 
 const MAIN = '/test/thing/main';
 const SINK = '/test/thing/sewer';
@@ -208,6 +210,45 @@ describe('the flush (D9)', () => {
     }
     expect(t.isBroken()).toBe(true);
     expect(flushes).toBeGreaterThan(50);
+  });
+});
+
+describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
+  const MARA = '/platform/agent/Avatar/mara';
+  const BO = '/platform/agent/Avatar/bo';
+
+  it('⭐ an unflushed use is dirt with a name on it: the next one in finds it; another\'s flush takes it — a tidy', async () => {
+    installDirtKinds([
+      { key: 'feces', adjective: 'fouled', form: 'film', answersTo: ['surfactant'], waterLifts: 0.6 },
+    ] as Record<string, unknown>[]);
+    const beats: BeatOccurrence[] = [];
+    vi.spyOn(NarrativeLogic.prototype, 'occurred').mockImplementation(async (occ: readonly BeatOccurrence[]) => {
+      beats.push(...occ);
+    });
+    const t = toilet();
+    const room = t.getContainer() as Room;
+    const mara = makeStuffAtPath(() => new Good(), MARA);
+    const bo = makeStuffAtPath(() => new Good(), BO);
+    sink.state = 'off';
+    expect(await t.take(use(0.4, 0.2), mara)).toBe('kept');
+    expect(t.leftByAt('bowl').map((e) => [e.kind, e.by])).toEqual([
+      ['/platform/dirt/feces', MARA],
+      ['/platform/dirt/urine', MARA],
+    ]);
+    // A restroom (a room with a toilet) expects at worst `marked`.
+    expect(await room.normFor('upkeep')).toBe('marked');
+    ContainmentApi.move(bo, room);
+    room.onEntered(bo as never, null as never);
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats.map((b) => [b.beat, b.roles.soiler, b.roles.affected, b.params.what])).toEqual([
+      ['soil', MARA, BO, 'place'],
+    ]);
+    // Bo's use flushes it all away — Mara's with it.
+    sink.state = null;
+    expect(await t.take(use(0.3), bo)).toBe('flushed');
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(t.hasLeftBy()).toBe(false);
+    expect(beats.slice(1).map((b) => [b.beat, b.roles.tidier, b.roles.for])).toEqual([['tidy', BO, MARA]]);
   });
 });
 

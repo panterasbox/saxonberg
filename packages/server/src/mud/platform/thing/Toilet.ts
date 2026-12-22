@@ -22,7 +22,10 @@
  * with it. A chamber pot poured in flushes the same way.
  *
  * Ordinary use leaves a little on the toilet and, over many uses, on the
- * floor, with nobody's name on it: wear is nobody's fault (N1).
+ * floor, with nobody's name on it: wear is nobody's fault (N1). ⭐ What the
+ * bowl KEEPS is somebody's (sanitation D17): an unflushed use soils the
+ * bowl with the user's name on it, so the next one in finds it (`soil`),
+ * and the flush that takes it, by anybody else, is a `tidy`.
  *
  * ⭐ Not a `Good`: like a tap it is plumbed in, so nobody's chattel, and
  * `fixedInPlace` says what stops you carrying it off.
@@ -55,6 +58,13 @@ const WASTE_PATH = '/stuff/idea/material/organic/waste';
 
 /** Waste's density, kg/L (its row's 1050 kg/m³). */
 const WASTE_KG_PER_L = 1.05;
+
+/** The bowl's own site — what it keeps unflushed, apart from the film on the toilet (D17). */
+const BOWL_SITE = 'bowl';
+
+/** Dirt per unit kept in the bowl (the floor's rates, D40): urine per litre, waste per kilogram. */
+const BOWL_URINE_PER_L = 0.6;
+const BOWL_WASTE_PER_KG = 1.5;
 
 /**
  * Ordinary use (D11): a film on the toilet each use, and a little on the
@@ -135,24 +145,39 @@ export default class Toilet extends ToiletBase {
    * ⭐ A body goes here (D9): the load goes down with what the bowl held
    * when the toilet can flush, else the bowl keeps it — unless the bowl
    * has no room for it, when nothing is taken (`full`). Ordinary use
-   * leaves its little film.
+   * leaves its little film. ⭐ What the bowl keeps soils it with `by`'s name
+   * on it (D17): the dirt remembers who left it.
    */
-  public async take(load: WasteLoad): Promise<ToiletUse> {
-    if ((await this.flushWith(load)) === null) {
+  public async take(load: WasteLoad, by: Stuff | null = null): Promise<ToiletUse> {
+    if ((await this.flushWith(load, by)) === null) {
       this.leaveUseFilm();
       return 'flushed';
     }
     if (!this.canTake(load)) return 'full';
     await this.holdInBowl(this.bowlLoad().plus(load));
+    this.soilBowl(load, by);
     this.leaveUseFilm();
     return 'kept';
+  }
+
+  /** What the bowl keeps, as dirt on its own site, named for who left it. */
+  private soilBowl(load: WasteLoad, by: Stuff | null): void {
+    if (load.solidsKg > 0 || load.waterL > 0) {
+      this.soil(DirtKinds.FECES, (load.solidsKg + load.waterL) * BOWL_WASTE_PER_KG, by, BOWL_SITE, load.carrying);
+    }
+    if (load.urineL > 0) this.soil(DirtKinds.URINE, load.urineL * BOWL_URINE_PER_L, by, BOWL_SITE);
+  }
+
+  /** The bowl went down: its dirt goes with it, taken by `by` (a `tidy` when it was somebody else's). */
+  private clearBowl(by: Stuff | null): void {
+    for (const kind of this.soilKinds(BOWL_SITE)) this.removeSoil(kind, 1, BOWL_SITE, by);
   }
 
   /**
    * ⭐ Flush what the bowl holds, plus `extra` — or say why not (D9).
    * `null` = it went. Any failure leaves everything where it was.
    */
-  public async flushWith(extra: WasteLoad = new WasteLoad()): Promise<FlushFailure | null> {
+  public async flushWith(extra: WasteLoad = new WasteLoad(), by: Stuff | null = null): Promise<FlushFailure | null> {
     if (this.isBroken()) return 'broken';
     const premises = this.resolvePremisesPath();
     if (premises === null) return 'no-drain';
@@ -175,6 +200,7 @@ export default class Toilet extends ToiletBase {
     if (water < this.flushL - 1e-9) return 'no-water';
     await sink.takeWaste(this.bowlLoad().plus(extra).withWater(water));
     await this.holdInBowl(new WasteLoad());
+    this.clearBowl(by);
     this.wear();
     return null;
   }
@@ -213,10 +239,11 @@ export default class Toilet extends ToiletBase {
           : path === WASTE_PATH
             ? new WasteLoad({ solidsKg: litres * WASTE_KG_PER_L })
             : new WasteLoad({ urineL: litres });
-        const flushed = (await this.flushWith(load)) === null;
+        const flushed = (await this.flushWith(load, req.by)) === null;
         if (!flushed) {
           if (!this.canTake(load)) return { ok: true, facts: { kind: 'full', source, target, notes: [] } };
           await this.holdInBowl(this.bowlLoad().plus(load));
+          this.soilBowl(load, req.by);
         }
         fromSlot.debit(litres);
         if (flushed) {

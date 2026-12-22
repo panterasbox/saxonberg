@@ -62,6 +62,8 @@ import Booth from '../../platform/thing/Booth';
 import Location from '../place/Location';
 import { WasteLoad } from '../supply/WasteSink';
 import { ConditionApi } from '../../api/condition';
+import { ParcelApi } from '../../api/parcel';
+import { AccountabilityApi } from '../../api/accountability';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { StuffApi } from '../../api/stuff';
@@ -665,10 +667,39 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
         if (bladder) ground.soil(URINE_DIRT, this.bladderL * URINE_LOAD_PER_L, self, '');
         if (bowel) ground.soil(FECES_DIRT, (this.bowelKg + this.bowelWaterL) * FECES_LOAD_PER_KG, self, '', carrying);
       }
+      await this.noteFouling();
       const paper = bowel ? await this.wipe(carrying) : null;
       if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
       this.emptied(bladder, bowel);
       return { sink: 'here', toilet: null, vessel: null, filled: false, bladder, bowel, paper, urine };
+    }
+
+    /**
+     * ⭐ Fouling (sanitation D20): `relieve here` in a place a PLAYER other
+     * than this body holds title to is harm on the shipped record — a home
+     * fouled, not consented to. A place a group, an organization or an
+     * office holds records nothing here: a public street waits for a
+     * locality's public-indecency law.
+     */
+    private async noteFouling(): Promise<void> {
+      const self = this as unknown as EliminationHost;
+      const me = self.getIdentityPath();
+      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const path = place instanceof Location ? place.premisesPath() : null;
+      if (!me || path === null) return;
+      const owner = await ParcelApi.ownerOf(path);
+      if (owner?.kind !== 'player' || owner.templatePath === me) return;
+      const act = ExecutionContextApi.getCurrentAct();
+      AccountabilityApi.record({
+        kind: 'harm',
+        sessionId: `foul:${path}:${act?.actId || String(Date.now())}`,
+        initiator: me,
+        opponent: owner.templatePath,
+        victim: owner.templatePath,
+        killer: me,
+        consented: false,
+        person: true,
+      });
     }
 
     /** `relieve in <vessel>` (D6): into it, as urine or waste, to what it holds. */
@@ -743,7 +774,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
         waterL: bowel ? this.bowelWaterL : 0,
         carrying,
       });
-      const use = await toilet.take(load);
+      const use = await toilet.take(load, this as unknown as Stuff);
       // ⭐ A full bowl that won't flush takes nothing: nothing went.
       if (use === 'full') {
         return { sink: 'toilet', toilet: use, vessel: null, filled: false, bladder: false, bowel: false, paper: null, urine: null };
@@ -824,18 +855,19 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       if (MixinApi.isHygienic(self)) {
         const part = this.underlayerPart();
         if (part) {
-          if (bladder) self.soilBodyPart(part, URINE_DIRT, this.bladderL * URINE_LOAD_PER_L * 2, self, 'inner');
+          // ⭐ Fortune, not choice (D17): the dirt is marked an accident.
+          if (bladder) self.soilBodyPart(part, URINE_DIRT, this.bladderL * URINE_LOAD_PER_L * 2, self, 'inner', null, true);
           if (bowel) {
             const kg = this.bowelKg + this.bowelWaterL;
-            self.soilBodyPart(part, FECES_DIRT, kg * FECES_LOAD_PER_KG * 2, self, 'inner', carrying);
+            self.soilBodyPart(part, FECES_DIRT, kg * FECES_LOAD_PER_KG * 2, self, 'inner', carrying, true);
           }
         }
       }
       // …and the floor under you.
       const ground = this.groundUnder();
       if (ground) {
-        if (bladder) ground.soil(URINE_DIRT, this.bladderL * URINE_LOAD_PER_L, self, '');
-        if (bowel) ground.soil(FECES_DIRT, (this.bowelKg + this.bowelWaterL) * FECES_LOAD_PER_KG, self, '', carrying);
+        if (bladder) ground.soil(URINE_DIRT, this.bladderL * URINE_LOAD_PER_L, self, '', null, true);
+        if (bowel) ground.soil(FECES_DIRT, (this.bowelKg + this.bowelWaterL) * FECES_LOAD_PER_KG, self, '', carrying, true);
       }
       this.emptied(true, true);
       this.urgentDwellS = 0;

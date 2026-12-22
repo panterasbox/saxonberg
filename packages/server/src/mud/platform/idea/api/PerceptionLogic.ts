@@ -18,6 +18,7 @@ import { Modality } from '../../../lib/perception/Modality';
 import type { Percept } from '../../../lib/perception/Modality';
 import { PERSON_WATCH_DEG } from '../../../lib/species/Body';
 import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
 import type { SenseChannel } from '../../../lib/description/Perceiver';
 import { StuffApi } from '../../../api/stuff';
 import { SpeciesApi } from '../../../api/species';
@@ -512,6 +513,30 @@ export class PerceptionLogic extends ApiLogic {
   @CallSecurity(PerceptionApiCallers)
   public isAnotherPerson(viewer: Stuff, target: Stuff): boolean {
     return isAnotherPersonImpl(viewer, target);
+  }
+
+  /** See {@link PerceptionApi.witnessesOf}. */
+  @CallSecurity(PerceptionApiCallers)
+  public witnessesOf(
+    actor: Stuff,
+    opts: { place?: Stuff | null; exclude?: readonly string[] } = {},
+  ): string[] {
+    const place = opts.place !== undefined ? opts.place : MixinApi.isContainable(actor) ? actor.getContainer() : null;
+    if (!place || !MixinApi.isContainer(place)) return [];
+    const parties = new Set([actor.getIdentityPath() ?? '', ...(opts.exclude ?? [])].filter((p) => p !== ''));
+    const out = new Set<string>();
+    for (const sensor of MessageApi.getSensors(place)) {
+      const s = sensor as Stuff;
+      const id = s.getIdentityPath();
+      if (!id || parties.has(id) || s === actor) continue;
+      try {
+        // Through the gated read (a self-call), the one rule every surface uses.
+        if (this.perceives(s, actor)) out.add(id);
+      } catch {
+        // @quiet a sensor that cannot answer perceives nothing
+      }
+    }
+    return [...out];
   }
 
   /** See {@link PerceptionApi.lightBandFor}. */

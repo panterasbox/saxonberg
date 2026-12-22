@@ -40,6 +40,10 @@ import type { FieldMeta } from '../mixin';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { Amenities } from './Amenity';
+import { Norms, type NormDimension, type NormRecord } from './Norm';
+import type { SoilBand, Soilable } from '../cleanliness/Soilable';
+import type { Mobile } from '../spatial/Mobile';
+import type { Containable } from '../spatial/Containable';
 import type { Amenity, AmenityAnswer, AmenityDeclaration, AmenityRecord } from './Amenity';
 import type { Zone } from '../zone/Zone';
 
@@ -89,6 +93,7 @@ export default class Location extends LocationBase {
     coords: { persistent: true, authorable: true },
     extent: { persistent: true, authorable: true },
     amenities: { persistent: true, authorable: true },
+    norms: { persistent: true, authorable: true },
   };
 
   /**
@@ -140,6 +145,114 @@ export default class Location extends LocationBase {
   /** A zone's own `amenities:` — only a region in space declares one. */
   private amenitiesOf(zone: Zone): Amenities | null {
     return zone instanceof SpatialZone ? zone.getAmenities() : null;
+  }
+
+  /**
+   * ⭐ What this place expects of the people who use it (sanitation D16), or
+   * `null` to inherit it from the zones above.
+   */
+  protected norms: NormRecord | null = null;
+
+  public getNorms(): Norms | null {
+    return this.norms === null ? null : new Norms(this.norms);
+  }
+
+  /** Throws on an unknown dimension or a malformed value. */
+  public setNorms(value: unknown): void {
+    this.norms = value === null || value === undefined ? null : new Norms(value).toJSON();
+  }
+
+  /**
+   * ⭐⭐ **What this place expects** on one dimension (sanitation D16,
+   * decision 28): its own `norms:`, else the nearest zone above that sets
+   * it, else the default — for `upkeep`, *marked* in a restroom (a place
+   * that holds a toilet, or a stall with one) and NO norm anywhere else, so
+   * dirt left on a dining room's floor plays nothing until its author
+   * declares one; for `staffWash`, `false`. Never derived from the place's
+   * use beyond that; never a refusal. References are followed upward,
+   * never searched.
+   */
+  public async normFor(dimension: 'upkeep'): Promise<SoilBand | null>;
+  public async normFor(dimension: 'staffWash'): Promise<boolean>;
+  public async normFor(dimension: NormDimension): Promise<SoilBand | boolean | null> {
+    const read = (n: Norms | null): SoilBand | boolean | null =>
+      n === null ? null : dimension === 'upkeep' ? n.upkeep() : n.staffWash();
+    let found = read(this.getNorms());
+    let zone = this.getZone() as Zone | null;
+    while (found === null && zone !== null) {
+      found = read(zone instanceof SpatialZone ? zone.getNorms() : null);
+      zone = await ZoneApi.getEnclosingZone(zone);
+    }
+    if (found !== null) return found;
+    if (dimension === 'staffWash') return false;
+    return (await this.holdsToilet()) ? 'marked' : null;
+  }
+
+  /**
+   * Is this a restroom — a place with a toilet in it, standing open or in
+   * a stall? The upkeep default's one question. ⚠ The classes are imported
+   * on use: `Location` sits under them in the import graph.
+   */
+  private async holdsToilet(): Promise<boolean> {
+    const [{ default: Toilet }, { default: Booth }] = await Promise.all([
+      import('../../platform/thing/Toilet'),
+      import('../../platform/thing/Booth'),
+    ]);
+    return this.getContents().some(
+      (c) => c instanceof Toilet || (c instanceof Booth && c.getContents().some((t) => t instanceof Toilet)),
+    );
+  }
+
+  /** Does a basin stand here — where hands are washed (imported on use, as above)? */
+  private async holdsBasin(): Promise<boolean> {
+    if (!this.getContents().some((c) => MixinApi.isWaterDrawable(c) && MixinApi.isSoilable(c))) return false;
+    const { default: Basin } = await import('../../platform/thing/Basin');
+    return this.getContents().some((c) => c instanceof Basin);
+  }
+
+  /**
+   * @hook ⭐ A body came in (the crossing's post-move notice): the commons
+   * reads what it walked into (sanitation D17). Each soilable thing here —
+   * the floor, a toilet, a basin; never a body — is asked whether its dirt,
+   * left by somebody else, is past what this place expects
+   * (`SoilableMixin.noteFoundBy`). A place nobody has left dirt in asks
+   * nothing further. A subclass that words an arrival calls `super`.
+   */
+  public onEntered(mover: Stuff & Mobile & Containable, _via: Exit): void {
+    const things = this.commonsSurfaces().filter((t) => t.hasLeftBy());
+    if (things.length === 0) return;
+    void this.normFor('upkeep')
+      .then((norm) => {
+        if (norm === null) return;
+        for (const t of things) t.noteFoundBy(mover, norm, this);
+      })
+      .catch((err: unknown) => console.error('commons: an arrival was not read', err));
+  }
+
+  /**
+   * @hook ⭐ A body left (the crossing's post-move notice): a place with a
+   * basin in it asks the body whether it is carrying its own restroom dirt
+   * out unwashed (`HygieneMixin.noteLeftUnwashed`) — a place that expects
+   * nothing asks nothing. A subclass that words a departure calls `super`.
+   */
+  public onExited(mover: Stuff & Mobile & Containable, _via: Exit): void {
+    if (!MixinApi.isHygienic(mover) || !mover.carriesOwnDirtOnHands()) return;
+    void this.holdsBasin()
+      .then(async (basin) => {
+        if (basin) await mover.noteLeftUnwashed(this);
+      })
+      .catch((err: unknown) => console.error('commons: a departure was not read', err));
+  }
+
+  /** The soilable surfaces a person finds here: the floor and what stands here, never a body. */
+  private commonsSurfaces(): (Stuff & Soilable)[] {
+    const out: (Stuff & Soilable)[] = [];
+    const floor = this.getFloor() as unknown as Stuff | null;
+    if (floor && MixinApi.isSoilable(floor)) out.push(floor);
+    for (const c of this.getContents()) {
+      if (!c.isAgent() && MixinApi.isSoilable(c)) out.push(c);
+    }
+    return out;
   }
 
   /**

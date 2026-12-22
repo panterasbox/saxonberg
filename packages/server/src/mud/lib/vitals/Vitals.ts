@@ -38,6 +38,7 @@ import { QuantityMarshaller } from '../../platform/idea/persistence/QuantityMars
 import { MixinApi } from '../../api/mixin';
 import type { CommandContributions } from '../../api/command';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { NarrativeApi } from '../../api/narrative';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { VitalBand, VitalProfile } from '../species/Physiology';
@@ -4303,6 +4304,32 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
+     * ⭐ `trace` (sanitation D19): this body's illness began, and it came
+     * from `carrier`'s hands — the one third-person telling lands in both
+     * chronicles. Non-durable: handed to the matcher once, at symptom onset.
+     * `organism` is the pathogen's own word (the condition row's leaf).
+     */
+    private traceIllness(carrier: string, conditionPath: string): void {
+      const sick = (this as unknown as Stuff).getIdentityPath();
+      if (!sick || carrier === sick) return;
+      const organism = conditionPath.split('/').pop() ?? '';
+      const act = ExecutionContextApi.getCurrentAct();
+      NarrativeApi.occurred(
+        Object.freeze({
+          beat: 'trace',
+          roles: Object.freeze({ carrier, sick }),
+          params: Object.freeze({ organism }),
+          witnesses: [],
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: null,
+          durable: false,
+        }),
+      ).catch((err: unknown) => console.error('narrative: a trace was not read', err));
+    }
+
+    /**
      * ⭐⭐ **Grow (or clear) one infection over `elapsedSec`, and derive
      * what it is doing to the body.**
      *
@@ -4378,6 +4405,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (record.symptomsAt !== undefined && nowS < record.symptomsAt) {
         record.stage = 0;
         return;
+      }
+      // ⭐ The symptoms have begun: an illness that remembers whose hands
+      // carried it is traced to them now, once (sanitation D19).
+      if (record.carriedFrom !== undefined) {
+        const carrier = record.carriedFrom;
+        delete record.carriedFrom;
+        this.traceIllness(carrier, record.templatePath);
       }
       record.elapsed += elapsedSec * 1000;
       record.stage = Math.min(

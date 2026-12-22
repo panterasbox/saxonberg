@@ -726,6 +726,22 @@ export class PerceptionApi {
   }
 
   /**
+   * ⭐ **Who saw it** — the identity paths of every sensor in `place` (the
+   * actor's own place unless named: a body that just stepped out was seen
+   * by the room it left) who perceives `actor` ({@link perceives} — light
+   * and concealment decide, the rule every surface uses), minus the actor
+   * and anybody in `exclude` (the act's own parties). `[]` when there is
+   * no place. The harm ledger's read, moved here so every beat seat
+   * shares it (sanitation D17).
+   */
+  public static witnessesOf(
+    actor: Stuff,
+    opts: { place?: Stuff | null; exclude?: readonly string[] } = {},
+  ): string[] {
+    return logic().witnessesOf(actor, opts);
+  }
+
+  /**
    * Where something on the horizon lies, as a GLANCE gives it — one of
    * eight compass points and a rough range (*to the north-east, some 3
    * miles off*). `look horizon` and a kept watch both say it this way; a

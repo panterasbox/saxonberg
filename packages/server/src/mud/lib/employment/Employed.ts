@@ -342,6 +342,12 @@ export interface Employed {
   getEmployment(organizationPath: string): Employment | undefined;
   /** On shift for this one organization (any shift elsewhere does not count). */
   isOnShiftFor(organizationPath: string): boolean;
+  /**
+   * ⭐ Where this hand is on shift now (sanitation D17): the locations every
+   * house it is on shift for operates (template paths), `[]` off shift.
+   * Read by the commons — whether a wash was the job, whether staff wash.
+   */
+  onShiftLocations(): string[];
   /** ⭐ Where this hand goes when its shift ends (cast-in-winter D17). */
   offShiftPlacement(): OffShiftPlacement;
   /** ⭐ A shift has just begun for this hand (cast-in-winter D17). */
@@ -533,6 +539,17 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     public isOnShiftFor(organizationPath: string): boolean {
       return this.getEmployment(organizationPath)?.isOnShift() ?? false;
+    }
+
+    public onShiftLocations(): string[] {
+      const out = new Set<string>();
+      for (const e of this.employments ?? []) {
+        if (e.status !== 'on-shift') continue;
+        const organization = StuffApi.findByTemplatePath(recordKey(e));
+        if (!organization || !MixinApi.isBusiness(organization)) continue;
+        for (const where of organization.getOperatingLocations()) out.add(where);
+      }
+      return [...out];
     }
 
     public isFulfilling(discipline?: string): boolean {

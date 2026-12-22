@@ -13,17 +13,16 @@ import AccountabilityEvent, {
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
-import { MessageApi } from '../../../api/message';
 import { PerceptionApi } from '../../../api/perception';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 
 /**
  * ⭐ **Who saw it** (tropes D8) — computed by the one writer, synchronously,
  * as the row is built: the harmer (`killer`, else `initiator`) resolved to
- * its live body by identity; every sensor in that body's place who
- * perceives the harmer (`PerceptionApi.perceives` — light and concealment
- * decide, the rule every surface uses), minus the row's own parties. `[]`
- * when the harmer has no live body (an environmental death, nobody).
+ * its live body by identity, and `PerceptionApi.witnessesOf` it — every
+ * sensor in that body's place who perceives it — minus the row's own
+ * parties. `[]` when the harmer has no live body (an environmental death,
+ * nobody). The read itself is perception's, shared with every beat seat.
  */
 function witnessesOf(fields: AccountabilityFields): string[] {
   const harmerId = fields.killer || fields.initiator;
@@ -31,23 +30,9 @@ function witnessesOf(fields: AccountabilityFields): string[] {
   const harmer = StuffApi.findByIdentityPath(harmerId).find(
     (b): b is Stuff => MixinApi.isContainable(b) && b.getContainer() !== null,
   );
-  if (!harmer || !MixinApi.isContainable(harmer)) return [];
-  const place = harmer.getContainer();
-  if (!place || !MixinApi.isContainer(place)) return [];
-  const parties = new Set(
-    [fields.initiator, fields.opponent, fields.victim, fields.killer].filter((p): p is string => !!p),
-  );
-  const out = new Set<string>();
-  for (const sensor of MessageApi.getSensors(place)) {
-    const id = (sensor as Stuff).getIdentityPath();
-    if (!id || parties.has(id)) continue;
-    try {
-      if (PerceptionApi.perceives(sensor as Stuff, harmer)) out.add(id);
-    } catch {
-      // @quiet a sensor that cannot answer perceives nothing
-    }
-  }
-  return [...out];
+  if (!harmer) return [];
+  const parties = [fields.initiator, fields.opponent, fields.victim, fields.killer].filter((p): p is string => !!p);
+  return PerceptionApi.witnessesOf(harmer, { exclude: parties });
 }
 
 const AccountabilityApiCallers = SecurityPolicies.FromModule(

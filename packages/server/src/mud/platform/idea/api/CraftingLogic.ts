@@ -15,6 +15,7 @@ import type { Containable } from '../../../lib/spatial/Containable';
 import { StuffApi } from '../../../api/stuff';
 import { BulkableApi } from '../../../api/bulk';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import type { CarriedLoads, CarriedLoad, CarriedRecord } from '../../../lib/cleanliness/CarriedLoads';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import type { Bulkable } from '../../../lib/bulk/Bulkable';
@@ -1140,6 +1141,27 @@ function kitInoculum(
     }
   }
   return loads;
+}
+
+/**
+ * ⭐ What the maker's hands carried that is still alive in the batch
+ * (sanitation D19), re-sourced to the maker — the hands that put it there.
+ * `null` when nothing they carried survived the making (or they carried
+ * nothing).
+ */
+function handCarriedInto(
+  pathogens: PathogenLoads,
+  hands: CarriedLoads | null,
+  maker: string,
+): CarriedRecord | null {
+  if (hands === null || hands.isEmpty() || maker === '') return null;
+  const act = ExecutionContextApi.getCurrentAct();
+  const out: Record<string, CarriedLoad> = {};
+  for (const organism of hands.organisms()) {
+    const load = pathogens[organism] ?? 0;
+    if (load > 0) out[organism] = { load, from: maker, actId: act?.actId ?? null };
+  }
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 /** Add an inoculum to a load map — contact adds, it does not average. */
@@ -3568,6 +3590,9 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   // ⭐ The kitchen tier (cleanliness D14): the board and the hands touch
   // the food before the working's heat decides what survives.
   inoculateInputs(usedTools, maker, matched, matchedItems);
+  // ⭐ …and what those hands carried from somebody's gut, with whose hands
+  // they were (sanitation D19) — read now, before the making soils them.
+  const handCarry = MixinApi.isHygienic(maker) ? maker.handInoculum() : null;
 
   // The bar's finishing inputs — matched before anything is consumed:
   // ice from a reachable bin, the garnish by category.
@@ -3704,10 +3729,12 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
         `CraftingLogic: output '${recipe.getOutputTemplate()}' holds no batch`,
       );
     }
+    const handCarried = handCarriedInto(outSlot.getPayload()?.pathogens ?? {}, handCarry, madeBy);
     outSlot.setPayload({
       ...(outSlot.getPayload() ?? {}),
       grade: grade.getBand(),
       ...(madeBy ? { maker: madeBy } : {}),
+      ...(handCarried ? { handCarried } : {}),
       craftedAt,
     });
   } else {

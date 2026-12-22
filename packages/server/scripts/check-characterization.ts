@@ -14,7 +14,8 @@
  *   - `.adjustRegard(` / `.setRegard(` outside `NarrativeLogic` and the
  *     belief store itself — ceiling 2, the two NAMED residuals (D27);
  *   - files calling `NarrativeApi.occurred(` — the NON-durable beat seats
- *     (a kept animal, a listener's memory, the blood bank) — ceiling 3;
+ *     (a kept animal, a listener's memory, the blood bank; since sanitation
+ *     W6 the dirt, the hands and an illness's source) — ceiling 6;
  *     every durable beat arrives as its own saved row (`recorded`), and
  *     build 2's incident memory retires these;
  *   - and, as data, `verb: regard` dialogue effects in content rows —
@@ -45,8 +46,25 @@ export const RENOWN_WRITE_CEILING = 0;
  */
 export const REGARD_WRITE_CEILING = 2;
 export const REGARD_EFFECT_ROW_CEILING = 15;
-/** The non-durable beat seats: Bonded, BeliefStore, DonationBank → tropes build 2. */
-export const NON_DURABLE_SEAT_CEILING = 3;
+/**
+ * The non-durable beat seats → tropes build 2. ⚠ Raised 3 → 6 by sanitation
+ * W6 (D17), by this caller audit — every file that calls
+ * `NarrativeApi.occurred`, and why each is the one place the beat's facts
+ * live at that moment:
+ *   - lib/husbandry/Bonded.ts — a kept animal's care (`provide`);
+ *   - lib/belief/BeliefStore.ts — a listener's memory (`tell`, asserted);
+ *   - lib/commerce/DonationBank.ts — the blood gift (`give`);
+ *   - lib/cleanliness/Soilable.ts — the dirt remembers who left it (`leftBy`):
+ *     `soil` when the next body in finds it past the place's norm, `tidy`
+ *     when somebody else cleans it;
+ *   - lib/cleanliness/Hygiene.ts — hands carrying their own restroom dirt out
+ *     of a restroom, seen (`soil`, what: hands);
+ *   - lib/vitals/Vitals.ts — an infection that remembers whose hands carried
+ *     it, at symptom onset (`trace`).
+ * None is a controller, an Api or a pack. The plan's seventh (EmployedMixin,
+ * a shift judged at clock off) lands with W7 and raises it to 7.
+ */
+export const NON_DURABLE_SEAT_CEILING = 6;
 
 const MATCHER = 'packages/server/src/mud/platform/idea/api/NarrativeLogic.ts';
 const RENOWN_OWNERS = new Set([

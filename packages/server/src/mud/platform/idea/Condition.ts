@@ -85,6 +85,14 @@ export interface AfflictionRecord {
    */
   symptomsAt?: number;
   /**
+   * ⭐ **Whose hands carried it** (sanitation D19) — the identity path of
+   * the maker whose unwashed hands put this organism into the food that
+   * started the infection, or absent (nearly always). The body raises the
+   * `trace` beat when the symptoms begin and clears it: a source is told
+   * once, at the moment the sick could first reason back to it.
+   */
+  carriedFrom?: string;
+  /**
    * ⭐⭐ **Who did this** — the `templatePath` of the acting author at the
    * moment the affliction landed, or absent when nobody did (a fever, a
    * frostbite, the cold).

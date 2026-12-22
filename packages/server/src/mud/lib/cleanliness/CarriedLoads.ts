@@ -29,6 +29,22 @@ export interface CarriedLoad {
 /** The plain shape a field stores: organism key → its carried load. */
 export type CarriedRecord = Readonly<Record<string, CarriedLoad>>;
 
+/**
+ * ⭐ **Whose hands put it into this food** (sanitation D19), declared here
+ * — the `Contaminable` move: the payload carries the state, and its own
+ * module knows nothing of hands. Organism → the load the maker's hands
+ * passed on and `from` THE MAKER (the hands that carried it, re-sourced
+ * at the food: whose gut it first left is the hand's record, not the
+ * meal's). Only organisms that survived the making into the batch. Read
+ * by the eater's body at exposure (`carriedFrom` on the infection it
+ * starts); absent on nearly every payload.
+ */
+declare module '../bulk/Bulkable' {
+  interface BulkPayload {
+    handCarried?: CarriedRecord;
+  }
+}
+
 /** Below this a carried load is gone (the deposit rounding's floor). */
 const GONE_BELOW = 1e-4;
 
