@@ -477,6 +477,33 @@ whoever writes the homeland. Dates are on the Charter calendar (year 0 is the Ch
   the family cutting it.** The elders were deciding whether the hall that financed the ninth would lose face.
 - The rock slipped at the ninth hall's new face. Her family's hall is still unfinished, and so is her token.
 
+### Beyond the bar, and the homeland bounty **[DECIDED — the owner, 2026-12-21: "all fine, keep the intended ours"]**
+
+- **The factor.** The hold trades through a Fifth-hall agent with a counting-house in the city. At alpha the factor is
+  offstage: Ninefold brakk reaches Market Street's merchant through them. At beta the factor's house can be a place in
+  Terminus, where the hold tongue is spoken. **Tolla avoids the factor above all**, since it is her intended's hall.
+- **Trade, as homeland notes, not a culture relation.** The hold sells ore and ingots, worked metal, cut stone, carved
+  goods and mineral pigments, and buys grain, timber, charcoal, linen and anything fresh. **Harrowdown sells it the
+  barley brakk is brewed from**, so Tolla's beer and Wren's homeland are connected without either knowing. Timber and
+  charcoal come from a woodland people not yet written. A culture's *relations* stay *grew within · broke from ·
+  blended from*; trade partners are its homeland's notes.
+- **What became of Tolla's intended is ours**, the last layer of her story. It is not the bounty writer's.
+
+**The homeland bounty brief:**
+- **Bound by** (validated): the conditions, ethos, seed, naming (pattern, halls, bank), the hold tongue's sounds and
+  core words, the practices, the material culture and the history skeleton.
+- **Open:** where the founders came from, the hold's layout and the slopes, the halls' politics today, the Fifth hall
+  and the factor, further trading partners, First Cut's dates, the dead.
+- **Should show:** mining underground in the dark; the sounding (possibly over the shipped mining hazards, the damps
+  and the shoring); tally script read by touch; the witnessed count as contracts; the ore source beta's economy needs.
+- **Judged:** against the claims (the validators) and by the Ministry of Culture as editor.
+
+### The wiki page **[written 2026-12-21]**
+
+`wiki-starter` → `lore:ninefold-hold`. It is what a city scholar would write: the conditions, ethos, the nine halls,
+the hold tongue (described, **never its lexicon**; a phrasebook is a player's to write and sell), the customs, food and
+dress, history and the factor. **It spoils nothing of Tolla's**: no names, no finger, no hearing.
+
 ## Building cultures for alpha **[the owner, 2026-12-21: "we'll need to build cultures, we need that for alpha now and we should get started on it when we have a free agent"]**
 
 A build, for the next free lane:
@@ -531,5 +558,5 @@ Tolla's culture, modeled in full. Order of work:
 2. ✅ **Practices** — decided 2026-12-21 (below).
 3. ✅ **Material culture** — decided for now 2026-12-21 (below).
 4. ✅ **History** — decided 2026-12-21 (below).
-5. **Beyond the bar:** the hold's people in the city, its trading partners, and the homeland as a bounty brief.
-6. **The wiki page.**
+5. ✅ **Beyond the bar** — decided 2026-12-21 (below).
+6. ✅ **The wiki page** — written 2026-12-21.
