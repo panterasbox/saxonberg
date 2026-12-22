@@ -325,8 +325,39 @@ gate() {
 go_home() {
   [ "$MOVED" = 1 ] || return 0
   git -C "$SOAK_WORKTREE" checkout -q --detach "$SOAK_HOME_REF" 2>/dev/null &&
-    echo "soak: the worktree is back at $SOAK_HOME_REF."
+    echo "soak: the worktree is back at $SOAK_HOME_REF." && clear_stale_packs
   MOVED=0
+}
+
+# ⭐ After every checkout (#315): a pack folder the commit does not track is
+# removed, and so is anything untracked under packages/content. A checkout
+# deletes tracked files only — a pack renamed or moved away left its folder
+# behind holding its ignored node_modules (and any untracked file), pack
+# discovery found it, and the world died at boot. Ignored files inside a
+# TRACKED pack (its node_modules) stay; the install owns those.
+clear_stale_packs() {
+  for d in "$SOAK_WORKTREE"/packages/content/*/; do
+    [ -d "$d" ] || continue
+    rel="packages/content/$(basename "$d")"
+    if [ -z "$(git -C "$SOAK_WORKTREE" ls-files -- "$rel" | head -1)" ]; then
+      echo "soak: removing $rel — no tracked file at $(git -C "$SOAK_WORKTREE" rev-parse --short HEAD)."
+      rm -rf "$d"
+    fi
+  done
+  git -C "$SOAK_WORKTREE" clean -fdq -- packages/content
+}
+
+# The install for what is checked out now; its output to `$1`.
+install_here() {
+  ( cd "$SOAK_WORKTREE" && sh -c "$SOAK_INSTALL_CMD" ) > "$1" 2>&1
+}
+
+# ⭐ Keep the world's server log under its own name (every world, pass or
+# fail): the next boot truncates .wire/server.log, so a log read later — a
+# no-result issue, a diagnosis the next morning — was the wrong world's.
+keep_server_log() {
+  cp "$SERVER_LOG" "$SOAK_DIR/server-$1-$2.log" 2>/dev/null
+  return 0
 }
 
 log_line() { echo "$(date -Iseconds) $1 $2 $3 ${4:-}" >> "$SOAK_DIR/log"; }
@@ -368,8 +399,9 @@ run() {
   short=$(echo "$c" | cut -c1-9)
   MOVED=1
   git -C "$SOAK_WORKTREE" checkout -q --detach "$c" || { echo "soak: checkout of $short failed" >&2; exit 4; }
+  clear_stale_packs
   mkdir -p "$SOAK_DIR/results/$c"
-  if ! ( cd "$SOAK_WORKTREE" && sh -c "$SOAK_INSTALL_CMD" ) > "$SOAK_DIR/install-$short.out" 2>&1; then
+  if ! install_here "$SOAK_DIR/install-$short.out"; then
     log_line "$c" '-' fail install
     file_issue "soak: no result for $short" "no result for $short" \
       "$(no_result_body "$c" "$mr" "$subj" "$SOAK_DIR/install-$short.out")"
@@ -446,15 +478,15 @@ run_world() {
   run_yielding "$c" "$world" "cd '$SOAK_WORKTREE' && $SOAK_RESET_CMD && $SOAK_RUN_CMD $batch" "$out" || return 0
   wall=$(( $(date +%s) - started ))
   echo "soak: $short $world ran in $((wall / 60))m$((wall % 60))s (rc=$RC)."
+  keep_server_log "$short" "$world"
 
   # ⚠ A world that never booted still leaves a result.json — with no
   # files in it. Read as per-file verdicts it filed seventeen "missing"
   # failures for one boot that timed out (#109–#125, 2026-10-31).
   if ! jq -e '(.files | length) > 0' "$RESULT" >/dev/null 2>&1; then
     for f in $batch; do log_line "$c" "$f" fail no-result; done
-    cp "$SERVER_LOG" "$SOAK_DIR/server-$short-$world.log" 2>/dev/null
     file_issue "soak: no result for $short" "no result for $short" \
-      "$(no_result_body "$c" "$mr" "$subj" "$out")"
+      "$(no_result_body "$c" "$mr" "$subj" "$out" "$SOAK_DIR/server-$short-$world.log")"
     echo "$batch" >> "$SOAK_DIR/done/$c"
     return 0
   fi
@@ -472,7 +504,6 @@ run_world() {
         ;;
     esac
   done
-  [ "$failed" = 1 ] && cp "$SERVER_LOG" "$SOAK_DIR/server-$short-$world.log" 2>/dev/null
   echo "$batch" >> "$SOAK_DIR/done/$c"
 }
 
@@ -493,9 +524,22 @@ bench_pass() {
   gate || return 0
   rm -f "$SOAK_DIR/yielded"
   head=$(git -C "$SOAK_WORKTREE" rev-parse HEAD)
+  short=$(echo "$head" | cut -c1-9)
   out="$SOAK_DIR/bench-$(date +%Y%m%d).out"
+  # ⭐ Install for what is checked out (#316): the bench runs after go_home,
+  # at the home ref, while node_modules is the last SOAKED commit's — a
+  # world on a tree its install does not match died at boot.
+  clear_stale_packs
+  if ! install_here "$SOAK_DIR/install-$short-bench.out"; then
+    touch "$stamp"
+    log_line "$head" bench fail install
+    file_issue "soak: the weekly bench failed at $short" "weekly bench failed" \
+      "$(bench_fail_body "$head" install "$SOAK_DIR/install-$short-bench.out")"
+    return 0
+  fi
   echo "soak: the weekly bench runs (tools/bench --budget, ${SOAK_BENCH_LIMIT_PCT} % limit)."
   run_yielding "$head" bench "cd '$SOAK_WORKTREE' && $SOAK_RESET_CMD && $SOAK_BENCH_CMD" "$out" || return 0
+  keep_server_log "$short" bench
   # Any ending but a yield is this week's run: stamp it, so a failing bench
   # waits a week rather than re-running at every idle poll.
   touch "$stamp"
@@ -572,21 +616,36 @@ fail_body() {
 # arguments or an unreadable budget (2). A bench writes no result.json.
 bench_fail_body() {
   c=$1; rc=$2; out=$3
-  printf '**The weekly bench** (`tools/bench --budget`) ended with exit %s at `%s`. ' "$rc" "$c"
-  printf 'Exit 1 is a venue the bench could not use (a refused way, or nobody did anything but look) or a failed read; '
-  printf '2 is bad arguments or an unreadable budget. It runs again in %s days.\n\n' "$SOAK_BENCH_DAYS"
+  if [ "$rc" = install ]; then
+    printf '**The weekly bench** could not install at `%s` (`%s`). It runs again in %s days.\n\n' "$c" "$SOAK_INSTALL_CMD" "$SOAK_BENCH_DAYS"
+  else
+    printf '**The weekly bench** (`tools/bench --budget`) ended with exit %s at `%s`. ' "$rc" "$c"
+    printf 'Exit 1 is a venue the bench could not use (a refused way, or nobody did anything but look) or a failed read; '
+    printf '2 is bad arguments or an unreadable budget. It runs again in %s days.\n\n' "$SOAK_BENCH_DAYS"
+  fi
   printf '### The bench output (last 120 lines)\n```\n'
   tail -120 "$out" 2>/dev/null
   printf '```\n'
+  slog="$SOAK_DIR/server-$(echo "$c" | cut -c1-9)-bench.log"
+  if [ "$rc" != install ] && [ -s "$slog" ]; then
+    printf '\n### Server log, kept as `%s` (last 80 lines)\n```\n' "$slog"
+    tail -80 "$slog"
+    printf '```\n'
+  fi
 }
 
 no_result_body() {
-  c=$1; mr=$2; subj=$3; out=$4
+  c=$1; mr=$2; subj=$3; out=$4; slog=${5:-}
   printf '⚠ **The lane, not a build, is broken:** the run left no readable `result.json`.\n\n'
   printf '**Merge:** `%s` — %s — %s\n\n' "$c" "$subj" "$mr"
   printf '### The runner output (last 120 lines)\n```\n'
   tail -120 "$out" 2>/dev/null
   printf '```\n'
+  if [ -n "$slog" ] && [ -s "$slog" ]; then
+    printf '\n### Server log, kept as `%s` (last 80 lines)\n```\n' "$slog"
+    tail -80 "$slog"
+    printf '```\n'
+  fi
 }
 
 main "$@"
