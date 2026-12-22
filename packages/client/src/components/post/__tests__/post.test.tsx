@@ -7,7 +7,7 @@
 
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ForumEntryRecord, ForumSubjectRecord } from "@saxonberg/types";
 import { websocketClient } from "../../../services/websocket";
 import { useStore } from "../../../store";
@@ -80,18 +80,18 @@ describe("the board list (requirements § The screen)", () => {
   ];
 
   it("groups by who holds the path: the Compact's under /compact, yours where you hold the pen; a chat is no board", () => {
-    const { yours, compact } = groupBoards(subjects);
+    const { yours, compact, shared } = groupBoards([...subjects, subject("/home/bo/subjects/club")]);
     expect(yours.map((s) => s.path)).toEqual(["/forum/tavern-talk", "/home/ava/subjects/notes"]);
     expect(compact.map((s) => s.path)).toEqual(["/compact/legislature/capital", "/compact/legislature/floor"]);
+    expect(shared.map((s) => s.path)).toEqual(["/home/bo/subjects/club"]);
   });
 
-  it("Home reads the followed open boards, /forum the commons' — an argument board stands in neither", () => {
-    const unfollowed = subjects.map((s) => (s.path === "/forum/general" ? { ...s, followed: false } : s));
-    expect(feedPaths({ kind: "home" }, unfollowed)).toEqual([
-      "/compact/legislature/capital",
-      "/forum/tavern-talk",
-      "/home/ava/subjects/notes",
-    ]);
+  it("Home reads the open boards you CHOSE to follow, /forum the commons' — an argument board stands in neither", () => {
+    // Never chosen: no `followed` at all (heard by default, not on Home).
+    const chosen = subjects.map(({ followed: _never, ...s }) =>
+      s.path === "/forum/general" ? { ...s, followed: false } : s.path === "/forum/tavern-talk" ? { ...s, followed: true } : s,
+    );
+    expect(feedPaths({ kind: "home" }, chosen)).toEqual(["/forum/tavern-talk"]);
     expect(feedPaths({ kind: "all" }, subjects)).toEqual(["/forum/general", "/forum/tavern-talk"]);
     expect(feedPaths({ kind: "board", path: "/forum/x" }, subjects)).toEqual(["/forum/x"]);
   });
@@ -138,6 +138,8 @@ describe("the feed (drive 19)", () => {
         onSort={() => undefined}
         board="/forum/tavern-talk"
         onCreate={() => undefined}
+        follow={{ path: "/forum/tavern-talk", followed: false }}
+        noBoards={false}
         onOpenThread={onOpenThread}
         onOpenBoard={() => undefined}
         onSend={onSend}
@@ -170,6 +172,8 @@ describe("the feed (drive 19)", () => {
         onSort={() => undefined}
         board={null}
         onCreate={null}
+        follow={null}
+        noBoards={false}
         onOpenThread={() => undefined}
         onOpenBoard={() => undefined}
         onSend={() => undefined}
@@ -178,7 +182,58 @@ describe("the feed (drive 19)", () => {
     );
     expect(screen.queryByTestId("new-count")).toBeNull();
     expect(screen.queryByTestId("create-post")).toBeNull();
-    expect(screen.getByTestId("post-feed").textContent).toContain("/forum/tavern-talk · by Remy · 1h · 1 comment");
+    expect(screen.queryByTestId("follow-board")).toBeNull();
+    // ⭐ The board's NAME, not its path (owner, after W7).
+    expect(screen.getByTestId("post-feed").textContent).toContain("tavern-talk · by Remy · 1h · 1 comment");
+    expect(screen.getByTestId("post-feed").textContent).not.toContain("/forum/tavern-talk");
+  });
+
+  it("a board's header follows and unfollows it with the sheet's words (owner, after W7)", () => {
+    const onSend = vi.fn();
+    const props = {
+      heading: "/forum/tavern-talk",
+      records: [],
+      sort: "hot" as const,
+      onSort: () => undefined,
+      board: "/forum/tavern-talk",
+      onCreate: null,
+      noBoards: false,
+      onOpenThread: () => undefined,
+      onOpenBoard: () => undefined,
+      onSend,
+      onPreview: () => undefined,
+    };
+    const { rerender } = render(<Feed {...props} follow={{ path: "/forum/tavern-talk", followed: false }} />);
+    fireEvent.click(screen.getByTestId("follow-board"));
+    expect(screen.getByTestId("follow-board").textContent).toBe("Follow");
+    expect(onSend).toHaveBeenLastCalledWith("forum follow /forum/tavern-talk");
+    rerender(<Feed {...props} follow={{ path: "/forum/tavern-talk", followed: true }} />);
+    fireEvent.click(screen.getByTestId("follow-board"));
+    expect(screen.getByTestId("follow-board").textContent).toBe("Unfollow");
+    expect(onSend).toHaveBeenLastCalledWith("forum unfollow /forum/tavern-talk");
+  });
+
+  it("the empty states: no posts (Create post beside it where you may post), no boards", () => {
+    const props = {
+      heading: "Home",
+      records: [],
+      sort: "hot" as const,
+      onSort: () => undefined,
+      board: null,
+      follow: null,
+      onOpenThread: () => undefined,
+      onOpenBoard: () => undefined,
+      onSend: () => undefined,
+      onPreview: () => undefined,
+    };
+    const { rerender } = render(<Feed {...props} onCreate={null} noBoards />);
+    expect(screen.getByTestId("feed-empty").textContent).toBe(
+      "No boards yet — start one with subject make /forum/<name>.",
+    );
+    rerender(<Feed {...props} board="/forum/x" onCreate={() => undefined} noBoards={false} />);
+    expect(screen.getByTestId("feed-empty").textContent).toBe("No posts yet.+ Create post");
+    rerender(<Feed {...props} onCreate={null} noBoards={false} />);
+    expect(screen.getByTestId("feed-empty").textContent).toBe("No posts yet.");
   });
 
   it("ages read as the screen's `3h`", () => {
@@ -264,6 +319,28 @@ describe("a thread: every control is a command from the sheet", () => {
     fireEvent.click(within(root).getByText("move"));
     fireEvent.click(within(screen.getByTestId("move-to")).getByText("/forum/other"));
     expect(onSend).toHaveBeenLastCalledWith(`forum move ${ROOT} /forum/other`);
+  });
+
+  it("remove asks for the reason, then sends `forum remove <entry> <reason>` — the holder's, or a moderator's", () => {
+    const onSend = renderThread(true);
+    const reply = document.querySelector(`[data-entry="${MINE}"]`) as HTMLElement;
+    fireEvent.click(within(reply).getByText("remove"));
+    const form = screen.getByTestId("remove-form");
+    expect(within(form).getByText("Remove").closest("button")!.disabled).toBe(true);
+    fireEvent.change(within(form).getByLabelText("reason"), { target: { value: "off topic" } });
+    fireEvent.submit(form);
+    expect(onSend).toHaveBeenLastCalledWith(`forum remove ${MINE} off topic`);
+    expect(screen.queryByTestId("remove-form")).toBeNull();
+  });
+
+  it("a reader who neither holds the board nor moderates sees no remove; a moderator does", () => {
+    renderThread(false);
+    expect(screen.queryByText("remove")).toBeNull();
+    cleanup();
+    useStore.setState({ clientState: { moderates: true } });
+    renderThread(false);
+    expect(screen.getAllByText("remove").length).toBe(2);
+    useStore.setState({ clientState: {} });
   });
 
   it("reply opens the composer and sends `forum reply <entry>` with the body in fields", async () => {

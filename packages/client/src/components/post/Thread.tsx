@@ -2,7 +2,9 @@
  * Thread — one thread in Post mode (forums W7): the post, then its nested
  * comment tree. Each entry carries reply · quote · react, and — your own —
  * edit · retract · history; *(edited)* opens the history (requirements
- * § The screen). The board's holder also has pin · lock · move on the post.
+ * § The screen). The board's holder also has pin · lock · move on the post,
+ * and — with a moderator whose seat may — **remove** on any entry, which
+ * asks why first (owner, after W7: `forum remove <id> <reason>`).
  *
  * ⭐ Every control is a real command from the sheet: `forum reply`
  * (`--quote`), `forum edit`, `forum retract`, `forum history`, `forum
@@ -81,6 +83,46 @@ const Control = styled.button`
   }
 `;
 
+const ReasonForm = styled.form`
+  display: flex;
+  gap: ${tokens.space.sm};
+  font-size: ${tokens.font.small};
+`;
+
+const ReasonInput = styled.input`
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+`;
+
+/** `forum remove`'s reason, asked before it is sent: the reason is required. */
+function RemoveForm({ id, onSend, onDone }: { id: string; onSend: Send; onDone: () => void }): React.ReactElement {
+  const [reason, setReason] = React.useState("");
+  const why = reason.trim();
+  return (
+    <ReasonForm
+      data-testid="remove-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (why === "") return;
+        onSend(`forum remove ${id} ${why}`);
+        onDone();
+      }}
+    >
+      <ReasonInput
+        aria-label="reason"
+        placeholder="Reason"
+        value={reason}
+        autoFocus
+        onChange={(e) => setReason(e.target.value)}
+      />
+      <Action type="submit" disabled={why === ""}>
+        Remove
+      </Action>
+    </ReasonForm>
+  );
+}
+
 const Chip = styled.button<{ $mine: boolean }>`
   font: inherit;
   font-size: ${tokens.font.small};
@@ -98,12 +140,14 @@ const Locked = styled.div`
 `;
 
 /** Which composer is open under an entry, if any. */
-type Open = { kind: "reply" | "quote" | "edit" | "react" | "move" } | null;
+type Open = { kind: "reply" | "quote" | "edit" | "react" | "move" | "remove" } | null;
 
 interface Ctx {
   sort: PostSort;
   children: Map<string, ForumEntryRecord[]>;
   holder: boolean;
+  /** The board's holder, or a moderator whose seat may (the `moderates` flag): `forum remove`. */
+  mayRemove: boolean;
   mineId: string | null;
   /** The boards a thread may move to: the ones the reader holds, but this one. */
   moveTo: readonly ForumSubjectRecord[];
@@ -182,6 +226,9 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
           }}
         />
       );
+    }
+    if (o.kind === "remove") {
+      return <RemoveForm id={id} onSend={ctx.onSend} onDone={() => setOpen(null)} />;
     }
     if (o.kind === "react") {
       return (
@@ -278,6 +325,7 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
                   {ctx.moveTo.length > 0 ? control("move", () => toggle("move")) : null}
                 </>
               ) : null}
+              {ctx.mayRemove ? control("remove", () => toggle("remove"), `forum remove ${id}`) : null}
             </Controls>
           ) : null}
           {open !== null ? composerFor(open) : null}
@@ -309,6 +357,7 @@ export interface ThreadProps {
 
 export function Thread({ records, rootId, sort, board, held, onOpenBoard, onSend, onPreview }: ThreadProps): React.ReactElement {
   const self = useStore((s) => s.selfIdentityPath);
+  const moderates = useStore((s) => s.clientState["moderates"] === true);
   const root = records.find((r) => r.id === rootId) ?? null;
   const children = React.useMemo(() => {
     const map = new Map<string, ForumEntryRecord[]>();
@@ -325,6 +374,7 @@ export function Thread({ records, rootId, sort, board, held, onOpenBoard, onSend
     sort,
     children,
     holder: board?.held === true,
+    mayRemove: board?.held === true || moderates,
     mineId: self === null ? null : self.slice(self.lastIndexOf("/") + 1),
     moveTo: held.filter((b) => b.path !== subject && b.surfaces.includes("open-forum")),
     onSend,

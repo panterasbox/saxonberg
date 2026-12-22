@@ -24,6 +24,7 @@ import type { Forums } from '../../../../../../lib/forum/Forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { Refusal } from '../../../../../../lib/errors';
 import { ForumsApi, type ForumAnswer } from '../../../../../../api/forums';
+import { SubjectApi } from '../../../../../../api/subject';
 import type Entry from '../../../../../../lib/forum/Entry';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
 import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
@@ -177,6 +178,26 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
   /** The acting person's forum face (the mixin every person composes). */
   protected actor(context: CommandContext): Stuff & CommandGiver & SubjectSubscriber {
     return context.commandGiver as Stuff & CommandGiver & SubjectSubscriber;
+  }
+
+  /**
+   * ⭐ `forum follow` / `unfollow` (owner, after W7) — one bit, the subject's
+   * `followed`: Post mode's Home is the boards you followed by this act, and
+   * Chat's channels drop the ones you unfollowed (`chat leave` writes the
+   * same bit). Named by path or unambiguous last word, as every board is.
+   */
+  protected async follow(model: ForumModel, context: CommandContext, on: boolean): Promise<void> {
+    if (this.refuseUnlessForums(context)) return;
+    const actor = this.actor(context);
+    if (!PlayerApi.isAvatarStuff(actor)) {
+      return this.fail(context, 'Only Avatars follow in v1.', 'avatar-required');
+    }
+    const named = await SubjectApi.resolve(actor, (model.name ?? '').trim());
+    if (!named.ok) return this.refuse(context, named);
+    const path = named.subject.getPath();
+    await actor.followSubject(path, on);
+    const board = await SubjectApi.nameFor(actor, path);
+    return this.sayRows(context, [{ reason: on ? 'forum-followed' : 'forum-unfollowed', facts: { board } }]);
   }
 
   /** Run a forum act and word its answer — its reason row, either way. */

@@ -51,6 +51,7 @@ import { SubjectApi } from '../../../api/subject';
 import { GrammarApi } from '../../../api/grammar';
 import { AccessApi } from '../../../api/access';
 import type Subject from '../../../lib/forum/Subject';
+import type { SubjectSubscription } from '../../../lib/forum/SubjectSubscriber';
 import { ORGANIZER_SURFACE, type BoardOrganizer } from '../../../lib/forum/Subject';
 import type { BoardView } from '../../../api/forums';
 import type {
@@ -393,10 +394,10 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         closed: s.isClosed() ? { continuesAt } : null,
         openObjections,
         // ⭐ Post mode's board list (forums W7): Home is what the reader
-        // follows, Your boards what they hold the pen at.
-        ...(MixinApi.isSubjectSubscriber(viewer)
-          ? { followed: (await viewer.subjectSubscription(s.getPath())).followed }
-          : {}),
+        // CHOSE to follow (owner, after W7) — the stored bit, absent where
+        // they never chose (followed by default, which keeps a channel among
+        // Chat's channels until it is left). Your boards: where they hold the pen.
+        ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath())) : {}),
         ...((await AccessApi.canAtPath(viewer, 'write-document', s.getPath())) ? { held: true as const } : {}),
         ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
         ...(chatMarks.has(chatPlace(s.getPath())) ? { chatReadAt: chatMarks.get(chatPlace(s.getPath()))! } : {}),
@@ -968,6 +969,11 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
     a.snippet === b.snippet &&
     JSON.stringify(a.reactions ?? []) === JSON.stringify(b.reactions ?? [])
   );
+}
+
+/** The reader's stored follow, as the record carries it: absent when they never chose. */
+function followedOf(stored: SubjectSubscription | undefined): { followed?: boolean } {
+  return stored === undefined ? {} : { followed: stored.followed };
 }
 
 /** The read-mark place of a thread (forums D11). */

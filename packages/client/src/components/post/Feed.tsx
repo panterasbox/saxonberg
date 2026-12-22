@@ -18,7 +18,7 @@ import styled from "styled-components";
 import type { ForumEntryRecord } from "@saxonberg/types";
 import { tokens } from "../ui";
 import { sortFeed, sortRecords } from "./sort";
-import { ageOf, POST_SORTS, type PostSort } from "./postView";
+import { ageOf, boardName, POST_SORTS, quoteWord, type PostSort } from "./postView";
 
 type Send = (command: string) => void;
 type Preview = (command: string | null) => void;
@@ -140,6 +140,14 @@ const Snippet = styled.span`
   white-space: nowrap;
 `;
 
+const Empty = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${tokens.space.sm};
+  padding: ${tokens.space.md};
+  color: ${tokens.color.fgMuted};
+`;
+
 const BoardLink = styled.button`
   appearance: none;
   background: none;
@@ -188,6 +196,31 @@ export function VoteControls({
   );
 }
 
+/** The board header's Follow / Unfollow (owner, after W7): `forum follow|unfollow <board>`. */
+function FollowButton({
+  follow,
+  onSend,
+  onPreview,
+}: {
+  follow: { path: string; followed: boolean };
+  onSend: Send;
+  onPreview: Preview;
+}): React.ReactElement {
+  const cmd = `forum ${follow.followed ? "unfollow" : "follow"} ${quoteWord(follow.path)}`;
+  return (
+    <Action
+      type="button"
+      data-testid="follow-board"
+      data-followed={follow.followed ? "true" : "false"}
+      onClick={() => onSend(cmd)}
+      onMouseEnter={() => onPreview(cmd)}
+      onMouseLeave={() => onPreview(null)}
+    >
+      {follow.followed ? "Unfollow" : "Follow"}
+    </Action>
+  );
+}
+
 /** What a sealed or retracted root reads as, in place of its title. */
 export function sealedTitle(r: ForumEntryRecord): string | null {
   if (r.removed !== undefined) return `removed by a moderator — ${r.removed}`;
@@ -221,6 +254,13 @@ export interface FeedProps {
   board: string | null;
   /** Shown only where a post can go (one board with an open forum). */
   onCreate: (() => void) | null;
+  /**
+   * On one board: whether the reader chose to follow it — the header's
+   * Follow / Unfollow, each a real `forum follow` / `forum unfollow`.
+   */
+  follow: { path: string; followed: boolean } | null;
+  /** The place reads no board at all (Home with nothing followed, an empty commons). */
+  noBoards: boolean;
   onOpenThread: (r: ForumEntryRecord) => void;
   onOpenBoard: (path: string) => void;
   onSend: Send;
@@ -234,6 +274,8 @@ export function Feed({
   onSort,
   board,
   onCreate,
+  follow,
+  noBoards,
   onOpenThread,
   onOpenBoard,
   onSend,
@@ -254,12 +296,31 @@ export function Feed({
             </option>
           ))}
         </select>
+        {follow !== null ? (
+          <FollowButton follow={follow} onSend={onSend} onPreview={onPreview} />
+        ) : null}
         {onCreate !== null ? (
           <Action type="button" data-testid="create-post" onClick={onCreate}>
             + Create post
           </Action>
         ) : null}
       </Head>
+      {rows.length === 0 ? (
+        <Empty data-testid="feed-empty">
+          {noBoards ? (
+            <>No boards yet — start one with subject make /forum/&lt;name&gt;.</>
+          ) : (
+            <>
+              No posts yet.
+              {onCreate !== null ? (
+                <Action type="button" data-testid="create-post-empty" onClick={onCreate}>
+                  + Create post
+                </Action>
+              ) : null}
+            </>
+          )}
+        </Empty>
+      ) : null}
       <Rows>
         {rows.map((r) => {
           const sealed = sealedTitle(r);
@@ -279,7 +340,7 @@ export function Feed({
                   {board === null ? (
                     <>
                       <BoardLink type="button" onClick={() => onOpenBoard(r.subject)}>
-                        {r.subject}
+                        {boardName(r.subject)}
                       </BoardLink>
                       {" · "}
                     </>

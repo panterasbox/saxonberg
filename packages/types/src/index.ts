@@ -3207,7 +3207,13 @@ export interface ForumSubjectRecord {
   openObjections: number;
 
   // ── Post mode's board list (forums W7) — per reader. ──
-  /** Whether the reader follows it (Post mode's **Home**; every subject is followed until unfollowed). */
+  /**
+   * The reader's CHOSEN follow (owner, after W7): `true` when they followed
+   * it by an act (`forum follow`, `chat join`), `false` when they left it
+   * (`forum unfollow`, `chat leave`), absent when they never chose. Post
+   * mode's **Home** is the `true` ones; Chat's channels are every one not
+   * `false` (a channel is heard by default until it is left).
+   */
   followed?: boolean;
   /** The reader holds its path — the pen (Post mode's **Your boards**). */
   held?: true;

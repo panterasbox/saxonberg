@@ -59,26 +59,40 @@ export function under(path: string, root: string): boolean {
 
 /**
  * ⭐ The board list's groups, by who holds the board's path (requirements
- * § The screen): the Compact's boards under `/compact`, then the boards
- * the reader holds. Home and `/forum` are feeds, not lists.
+ * § The screen): the Compact's boards under `/compact`, the boards the
+ * reader holds, and (owner, after W7) **Shared with you** — a board the
+ * reader may read that is none of those and not in the `/forum` commons
+ * (whose boards the `/forum` feed already lists). Home and `/forum` are
+ * feeds, not lists.
  */
 export function groupBoards(subjects: readonly ForumSubjectRecord[]): {
   yours: ForumSubjectRecord[];
   compact: ForumSubjectRecord[];
+  shared: ForumSubjectRecord[];
 } {
   const boards = subjects.filter(hasBoard).sort((a, b) => a.path.localeCompare(b.path));
   return {
     compact: boards.filter((s) => under(s.path, COMPACT)),
     yours: boards.filter((s) => s.held === true && !under(s.path, COMPACT)),
+    shared: boards.filter((s) => s.held !== true && !under(s.path, COMPACT) && !under(s.path, COMMONS)),
   };
 }
 
-/** The boards a place's feed reads: Home the followed ones, `/forum` the commons', a board itself. */
+/** A board's name as a list or a feed row says it: the last word of its path (`tavern-talk`). */
+export function boardName(path: string): string {
+  return path.slice(path.lastIndexOf("/") + 1) || path;
+}
+
+/**
+ * The boards a place's feed reads: Home the ones the reader CHOSE to follow
+ * (`forum follow` — owner, after W7: *Home is what you chose*), `/forum` the
+ * commons', a board itself.
+ */
 export function feedPaths(place: PostPlace, subjects: readonly ForumSubjectRecord[]): string[] {
   if (place.kind === "board") return [place.path];
   const open = subjects.filter(hasOpenBoard);
   const picked =
-    place.kind === "home" ? open.filter((s) => s.followed !== false) : open.filter((s) => under(s.path, COMMONS));
+    place.kind === "home" ? open.filter((s) => s.followed === true) : open.filter((s) => under(s.path, COMMONS));
   return picked.map((s) => s.path).sort();
 }
 

@@ -93,7 +93,28 @@ describe("the channel list (requirements § The screen, § Names)", () => {
     const g = groupChannels(SUBJECTS);
     expect(g.compact.map((s) => s.path)).toEqual(["/compact/legislature/capital", "/compact/legislature/floor"]);
     expect(g.post.map((s) => s.path)).toEqual([`${POST_CHANNELS}/help`]);
-    expect(g.other).toEqual([]);
+    expect(g.commons).toEqual([]);
+    expect(g.yours).toEqual([]);
+    expect(g.shared).toEqual([]);
+  });
+
+  it("names the rest in Post mode's words: /forum, Your boards, Shared with you (owner, after W7)", () => {
+    const chat = (path: string, extra: Partial<ForumSubjectRecord> = {}): ForumSubjectRecord => ({
+      ...SUBJECTS[0]!,
+      id: path,
+      path,
+      surfaces: ["open-chat"],
+      ...extra,
+    });
+    const g = groupChannels([
+      chat("/forum/general"),
+      chat("/forum/tavern-talk", { held: true }),
+      chat("/home/bo/subjects/club"),
+      chat("/home/bo/subjects/left", { followed: false }),
+    ]);
+    expect(g.commons.map((s) => s.path)).toEqual(["/forum/general"]);
+    expect(g.yours.map((s) => s.path)).toEqual(["/forum/tavern-talk"]);
+    expect(g.shared.map((s) => s.path)).toEqual(["/home/bo/subjects/club"]);
   });
 
   it("unread counts someone else's lines after your read mark, and the badge counts those naming you", () => {

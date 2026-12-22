@@ -109,6 +109,8 @@ export function PostPage({
         onSort={(s) => setView({ sort: s })}
         board={board !== null ? board.path : null}
         onCreate={board !== null && hasOpenBoard(board) ? () => setView({ creating: true }) : null}
+        follow={board !== null ? { path: board.path, followed: board.followed === true } : null}
+        noBoards={paths.length === 0}
         onOpenThread={(r: ForumEntryRecord) => setView({ thread: r.id })}
         onOpenBoard={openBoard}
         onSend={onSend}

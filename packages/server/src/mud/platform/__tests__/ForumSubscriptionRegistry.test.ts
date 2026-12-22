@@ -546,17 +546,23 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     return undefined;
   }
 
-  it('a subject carries whether the reader follows it, whether they hold it, and its flairs', async () => {
+  it('a subject carries whether the reader CHOSE to follow it, whether they hold it, and its flairs', async () => {
     kit.subject('/test/gossip', ['open-forum'], { flairs: ['proposal', 'news'] });
     kit.subject('/test/other', ['open-forum']);
+    kit.subject('/test/left', ['open-forum']);
     vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_who, _action, path) => path === '/test/gossip');
-    const interactive = fakeInteractive();
+    const reader = makeActor();
+    reader.setSubjectSubscription('/test/gossip', { followed: true, mutedSurfaces: [] });
+    reader.setSubjectSubscription('/test/left', { followed: false, mutedSurfaces: [] });
+    const interactive = fakeInteractive(reader);
     await interactive.subscribe('s1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'subjects', id: '' } });
     const records = snapshotOf<ForumSubjectRecord>('s1');
     const gossip = records.find((r) => r.path === '/test/gossip')!;
     const other = records.find((r) => r.path === '/test/other')!;
     expect(gossip).toMatchObject({ followed: true, held: true, flairs: ['proposal', 'news'] });
-    expect(other.followed).toBe(true);
+    // Never chosen: absent (heard by default — Chat's — but not on Home; owner, after W7).
+    expect(other.followed).toBeUndefined();
+    expect(records.find((r) => r.path === '/test/left')!.followed).toBe(false);
     expect(other.held).toBeUndefined();
     expect(other.flairs).toBeUndefined();
   });

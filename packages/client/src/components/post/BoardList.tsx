@@ -1,8 +1,8 @@
 /**
  * BoardList — Post mode's left column (forums W7; requirements § The
  * screen): **Home** (the boards you follow) and the `/forum` commons are
- * feeds; **Your boards** and the **Compact**'s are the boards themselves,
- * grouped by who holds the board's path.
+ * feeds; **Your boards**, the **Compact**'s and **Shared with you** are the
+ * boards themselves, grouped by who holds the board's path.
  *
  * ⭐ It reads the `subjects` scope AS THE READER: a private board reaches
  * this list only for someone who reads its path, so nothing here can name
@@ -13,7 +13,7 @@ import React from "react";
 import styled from "styled-components";
 import type { ForumSubjectRecord } from "@saxonberg/types";
 import { tokens } from "../ui";
-import { COMMONS, groupBoards, type PostPlace } from "./postView";
+import { boardName, COMMONS, groupBoards, type PostPlace } from "./postView";
 
 const Column = styled.nav`
   display: flex;
@@ -62,20 +62,15 @@ export interface BoardListProps {
   onPlace: (place: PostPlace) => void;
 }
 
-/** A board's name in the list: the last word of its path (the screen's `tavern-talk`, `floor · capital`). */
-function leafOf(path: string): string {
-  return path.slice(path.lastIndexOf("/") + 1) || path;
-}
-
 export function BoardList({ subjects, place, onPlace }: BoardListProps): React.ReactElement {
-  const { yours, compact } = React.useMemo(() => groupBoards(subjects), [subjects]);
+  const { yours, compact, shared } = React.useMemo(() => groupBoards(subjects), [subjects]);
   const on = (p: PostPlace): boolean =>
     p.kind === place.kind && (p.kind !== "board" || (place.kind === "board" && place.path === p.path));
   const board = (s: ForumSubjectRecord): React.ReactElement => {
     const p: PostPlace = { kind: "board", path: s.path };
     return (
       <Row key={s.path} type="button" $on={on(p)} $indent data-board={s.path} onClick={() => onPlace(p)}>
-        {leafOf(s.path)}
+        {boardName(s.path)}
       </Row>
     );
   };
@@ -97,6 +92,12 @@ export function BoardList({ subjects, place, onPlace }: BoardListProps): React.R
         <>
           <Group>Compact</Group>
           {compact.map(board)}
+        </>
+      ) : null}
+      {shared.length > 0 ? (
+        <>
+          <Group>Shared with you</Group>
+          {shared.map(board)}
         </>
       ) : null}
     </Column>

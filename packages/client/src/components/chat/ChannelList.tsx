@@ -1,7 +1,8 @@
 /**
  * ChannelList — Chat mode's left column (forums W8; requirements § The
  * screen): your channels grouped by who holds the channel's path —
- * **Compact**, **Saxonberg Post** — then **Direct messages**, each with its
+ * **Compact**, **Saxonberg Post**, **`/forum`**, **Your boards**, **Shared
+ * with you** — then **Direct messages**, each with its
  * unread count and a mention badge.
  *
  * ⭐ It reads the `subjects` scope AS THE READER: a private channel reaches
@@ -100,7 +101,7 @@ export function ChannelList({ subjects, place, onPlace }: ChannelListProps): Rea
   const selfStuff = useStore((s) => s.selfAvatarId);
   const dmReadAt = useStore((s) => s.chatView.dmReadAt);
   const since = useStore((s) => s.chatView.since);
-  const { compact, post, other } = React.useMemo(() => groupChannels(subjects), [subjects]);
+  const { compact, post, commons, yours, shared } = React.useMemo(() => groupChannels(subjects), [subjects]);
   const dms = React.useMemo(() => directConversations(frames, selfStuff), [frames, selfStuff]);
 
   const row = (key: string, p: ChatPlace, sigil: string, name: string, unread: number, named: number): React.ReactElement => (
@@ -142,7 +143,24 @@ export function ChannelList({ subjects, place, onPlace }: ChannelListProps): Rea
           {post.map(channel)}
         </>
       ) : null}
-      {other.map(channel)}
+      {commons.length > 0 ? (
+        <>
+          <Group>/forum</Group>
+          {commons.map(channel)}
+        </>
+      ) : null}
+      {yours.length > 0 ? (
+        <>
+          <Group>Your boards</Group>
+          {yours.map(channel)}
+        </>
+      ) : null}
+      {shared.length > 0 ? (
+        <>
+          <Group>Shared with you</Group>
+          {shared.map(channel)}
+        </>
+      ) : null}
       {dms.length > 0 ? (
         <>
           <Group>Direct messages</Group>

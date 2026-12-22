@@ -49,6 +49,8 @@ export interface ChatView {
 export const COMPACT = "/compact";
 /** The Saxonberg Post's channels (its title extent): the **Saxonberg Post** group. */
 export const POST_CHANNELS = "/world/saxonberg/post";
+/** The commons' root: its channels are the **`/forum`** group. */
+export const COMMONS = "/forum";
 
 /** Is `path` at or under `root`? */
 function under(path: string, root: string): boolean {
@@ -67,21 +69,37 @@ export function hasChat(s: ForumSubjectRecord): boolean {
 
 /**
  * ⭐ Your channels, grouped by who holds the channel's path (requirements
- * § Names): the Compact's, the Saxonberg Post's, and the rest. "Your" is
- * the ones you hear — every channel you may read is followed until you
- * `chat leave` it.
+ * § Names), in Post mode's words (owner, after W7): **Compact**,
+ * **Saxonberg Post**, **`/forum`**, **Your boards** (you hold the path) and
+ * **Shared with you** (the rest you may read). Each channel stands in the
+ * first group it fits, in that order but with your own before the commons
+ * — a board you started under `/forum` is yours, as Post mode lists it.
+ * "Your" channels are the ones you hear — every channel you may read is
+ * followed until you `chat leave` or `forum unfollow` it.
  */
 export function groupChannels(subjects: readonly ForumSubjectRecord[]): {
   compact: ForumSubjectRecord[];
   post: ForumSubjectRecord[];
-  other: ForumSubjectRecord[];
+  commons: ForumSubjectRecord[];
+  yours: ForumSubjectRecord[];
+  shared: ForumSubjectRecord[];
 } {
   const mine = subjects.filter((s) => hasChat(s) && s.followed !== false).sort((a, b) => a.path.localeCompare(b.path));
-  return {
-    compact: mine.filter((s) => under(s.path, COMPACT)),
-    post: mine.filter((s) => under(s.path, POST_CHANNELS)),
-    other: mine.filter((s) => !under(s.path, COMPACT) && !under(s.path, POST_CHANNELS)),
+  const out = {
+    compact: [] as ForumSubjectRecord[],
+    post: [] as ForumSubjectRecord[],
+    commons: [] as ForumSubjectRecord[],
+    yours: [] as ForumSubjectRecord[],
+    shared: [] as ForumSubjectRecord[],
   };
+  for (const s of mine) {
+    if (under(s.path, COMPACT)) out.compact.push(s);
+    else if (under(s.path, POST_CHANNELS)) out.post.push(s);
+    else if (s.held === true) out.yours.push(s);
+    else if (under(s.path, COMMONS)) out.commons.push(s);
+    else out.shared.push(s);
+  }
+  return out;
 }
 
 /** The channel you read last — the newest `chatReadAt` among your channels — or null. */

@@ -3,7 +3,7 @@ category: social
 # ⭐ One controller per subcommand (controllers-are-io D9); the fallthrough
 # bare `forum <board>` reads, so the verb-level controller is the read's.
 controller: /platform/idea/cmd/social/gathering/forum/ForumReadController
-description: "Read and post on forum boards (list / on / post / reply / edit / retract / history / read / vote / pin / lock / move / flairs / remove / mature / promote / follow)"
+description: "Read and post on forum boards (list / on / post / reply / edit / retract / history / read / vote / pin / lock / move / flairs / remove / mature / promote / follow / unfollow)"
 help: |
   Forums are the game's persistent, asynchronous discussion boards —
   threads that outlast the moment, unlike room chat. Each board is a
@@ -316,10 +316,21 @@ subcommands:
         required: true
   follow:
     controller: /platform/idea/cmd/social/gathering/forum/ForumFollowController
-    description: "Follow a subject (tunes you into all its lit surfaces)"
+    description: "Follow a board: it stands on your Home, and its chat among your channels"
     help: |
-      Subscribe to a subject so its boards and chats light up for you —
-      one follow covers every surface the subject owns.
+      Follow a board so it stands on your Home in Post mode — one follow
+      covers every surface its subject lights, so its chat is among your
+      channels too. `forum unfollow` takes it off again.
+    args:
+      - name: name
+        type: string
+        required: true
+  unfollow:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumUnfollowController
+    description: "Stop following a board: it leaves your Home, and its chat your channels"
+    help: |
+      Stop following a board. It leaves your Home, and its chat leaves
+      your channels (as `chat leave` does); you may still read it.
     args:
       - name: name
         type: string
