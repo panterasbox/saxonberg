@@ -68,8 +68,8 @@ unarmed one with `planned: false`, so a harness stop never reads as a crash.
 save and delete and admits a write made at the process edge (the boot row) or directly under a `boot`, `stop`
 or `update` root; a write from inside any other frame — a controller, a brain, a script, a pack's `src/` — or
 under another system's root is a `SecurityError`. It reads *where* the write was made because the writers are
-backend code with no module id, and `@CallSecurity` is inert on a `Document`. A save hook also refuses
-`saveMany` on the collection; a bulk `deleteMany` skips per-row hooks and is not covered.
+backend code with no module id, and `@CallSecurity` is inert on a `Document`. A hooked collection also refuses
+the batch forms — `saveMany` and `deleteMany` — before anything is sent, so no write goes around the hook.
 
 ## The reboot
 

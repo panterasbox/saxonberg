@@ -8,8 +8,9 @@
  * `UpdateEvent` is a `Document` — built with `new`, never proxied, so a
  * `@CallSecurity` on it is inert — and `PersistApi.save` refuses only
  * eval. This hook is the chokepoint every write passes, whichever door it
- * came through (`Document.save`, `PersistApi.save`); a batch write is
- * already refused on a hooked collection.
+ * came through (`Document.save`, `PersistApi.save`); a batch write
+ * (`saveMany`) and a bulk delete (`deleteMany`) are refused on a hooked
+ * collection, so no write reaches the ledger around it.
  *
  * ⭐ The writers are backend code with no stamped module id, so the gate
  * reads WHERE the write was made rather than who made it: below the
@@ -23,8 +24,7 @@
  * the `SystemRootOf` argument (SecurityPolicies), applied to a write
  * whose own door adds frames of its own.
  *
- * ⚠ Mistake-level, like every stack check: a bulk `deleteMany` skips
- * per-row hooks and is not covered here.
+ * ⚠ Mistake-level, like every stack check.
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
