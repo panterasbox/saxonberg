@@ -379,10 +379,17 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // Spring.
     await toDay(80);
     spring3 = await collegeHead(3);
-    await goTo(HOME_FIELD);
-    await act(p, 'clock on');
     // 13. On shift, the herd moves — the home field is wanted for the plough.
+    // ⚠ (soak lane, 12-22) `move` is the book's or a drafted head's, and
+    // reaches only fields next to where you stand: on shift in the yard,
+    // draft a head, WALK into the field (`goTo` logs in afresh and ends the
+    // shift) and move the herd from beside it, then put the head back.
+    await goTo(YARD);
+    await act(p, 'clock on');
+    await doing(p, 'draft 3');
+    await doing(p, 'go field');
     await doing(p, 'move college herd to back paddock');
+    await act(p, 'return cow');
     await doing(p, 'go east');
     expect(await read(p, 'look')).toMatch(/six head of the college herd are grazing it/i);
     await doing(p, 'go west');

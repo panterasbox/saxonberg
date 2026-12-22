@@ -448,16 +448,18 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // animal beside you), and it reaches only the fields next to where you
     // stand: asked in the field with no book it was unknown-verb, asked at
     // the book in the yard the back paddock was two fields away — and the
-    // herd grazed the sown wheat to death by Stage C. So the hand carries the
-    // book into the home field, on shift, and puts it back after.
+    // herd grazed the sown wheat to death by Stage C. The book is fixed in
+    // place, so the hand drafts a head (a keeper's act: on shift, in the
+    // yard), WALKS into the field — `goTo` is a fresh login and ends the shift
+    // — and moves the herd from beside it; then walks back and returns it.
     await goTo(YARD);
     await doing(p, 'job apply for labourer');
-    await doing(p, 'get herdbook');
-    await goTo(HOME_FIELD);
-    await act(p, 'clock on');
+    await doing(p, 'clock on');
+    await doing(p, 'draft 1');
+    await doing(p, 'go field');
     await doing(p, 'move college herd to back paddock');
-    await goTo(YARD);
-    await doing(p, 'drop herdbook');
+    await act(p, 'return cow');
+    await doing(p, 'go yard');
     await goTo(STORE);
     await doing(p, 'buy sickle');
     // Two hands: the sickle rides in a pocket until harvest, so the sacks,
