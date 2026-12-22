@@ -1416,7 +1416,13 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
      * split haft is not mended by setting a number.
      */
     setCondition(value: number): void {
+      const own = (Base.prototype as unknown as Durable).getWearCondition.call(this);
       (Base.prototype as unknown as Durable).setCondition.call(this, value);
+      // ⭐ The whole's own gauge written back unchanged moves no line
+      // (sanitation W10): a restore replays the gauge AFTER the parts, and
+      // setting every line with it mended each worn line at every restart —
+      // a worn toilet flushed again.
+      if ((Base.prototype as unknown as Durable).getWearCondition.call(this) === own) return;
       for (const l of this.parts) {
         l.condition = Math.min(Math.max(0, Math.min(1, value)), lineCeiling(l));
       }

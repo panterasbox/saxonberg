@@ -81,9 +81,12 @@ export default class Floor extends FloorBase {
     by: Stuff | null = null,
     site?: string,
     carrying: CarriedLoads | null = null,
+    accident: boolean = false,
   ): void {
     if (!this.takesSoil()) return;
-    super.soil(kind, amount, by, site, carrying);
+    // ⭐ The accident mark rides through (sanitation W10): it was dropped
+    // here, so a floor soiled at the limit read as anybody's mess.
+    super.soil(kind, amount, by, site, carrying, accident);
   }
 
   /**

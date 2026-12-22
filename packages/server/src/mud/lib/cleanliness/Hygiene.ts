@@ -88,6 +88,12 @@ export interface Hygiene {
    */
   carriesOwnDirtOnHands(): boolean;
   /**
+   * Does this body's work say it washes — on shift for a house that operates
+   * a place whose norm says staff wash (the bar)? (sanitation W10: the one
+   * rule the hands beat and an NPC's wash-up both read.)
+   */
+  washesForWork(): Promise<boolean>;
+  /**
    * ⭐⭐ This body left `place` (a place with a basin) carrying its own dirt
    * on its hands, unwashed (sanitation D17): the `soil` beat (what: hands),
    * when the place expects something (a norm resolves for it) and somebody
@@ -450,6 +456,10 @@ export function HygieneMixin<
      * says staff wash (the bar)? Only a place already standing is asked: the
      * house's own premises stand while it trades.
      */
+    public washesForWork(): Promise<boolean> {
+      return this.onShiftWhereStaffWash();
+    }
+
     private async onShiftWhereStaffWash(): Promise<boolean> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isEmployed(self)) return false;

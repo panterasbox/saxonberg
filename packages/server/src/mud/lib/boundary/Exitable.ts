@@ -63,6 +63,13 @@ export interface ObviousNeighbourOptions {
    * doorway).
    */
   through?: 'clear' | 'open' | 'all';
+  /**
+   * ⭐ The channel a propagation walk carries (sanitation W10), when it is
+   * one — so a shut vessel that passes it anyway keeps its way (a stall's
+   * partitions stop short of the ceiling: its light and air are the room's).
+   * Absent, a shut vessel drops its way for every walk.
+   */
+  channel?: 'light' | 'sound' | 'smell';
 }
 import { BoundaryApi } from '../../api/boundary';
 import { DiagnosticApi } from '../../api/diagnostics';

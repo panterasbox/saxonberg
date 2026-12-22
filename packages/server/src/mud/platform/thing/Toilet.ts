@@ -75,6 +75,15 @@ const BOWL_WASTE_PER_KG = 1.5;
 const USE_FILM = 0.005;
 const FLOOR_FILM = 0.001;
 
+/**
+ * ⭐ A valve worn this thin no longer seals or lifts (sanitation W10): the
+ * toilet won't flush while the leather is still there to mend. Without it
+ * the toilet broke only when the valve wore THROUGH — a failed member,
+ * which `repair` refuses (*Fit a new valve.*) — so no worn toilet was ever
+ * repairable, and the flushes that kept coming wore the bowl after it.
+ */
+const VALVE_WORN_AT = 0.3;
+
 /** What became of a use: it went down, the bowl kept it, or the bowl was full. */
 export type ToiletUse = 'flushed' | 'kept' | 'full';
 
@@ -173,6 +182,12 @@ export default class Toilet extends ToiletBase {
   /** The bowl went down: its dirt goes with it, taken by `by` (a `tidy` when it was somebody else's). */
   private clearBowl(by: Stuff | null): void {
     for (const kind of this.soilKinds(BOWL_SITE)) this.removeSoil(kind, 1, BOWL_SITE, by);
+  }
+
+  /** Broken as an assembly is, or its valve worn too thin to seal (`VALVE_WORN_AT`). */
+  public override isBroken(): boolean {
+    if (super.isBroken()) return true;
+    return this.getParts().some((l) => l.role === 'wear' && l.failed < l.count && l.condition <= VALVE_WORN_AT);
   }
 
   /**

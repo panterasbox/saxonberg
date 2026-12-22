@@ -249,4 +249,18 @@ describe("the stall (sanitation W4)", () => {
     expect(heard(mara)).not.toContain("The toilet flushes.");
   });
 
+  it("⭐ shut, it is still the room's for light and air — never for sound (W10)", async () => {
+    const w = await seed();
+    const mara = body("Mara", w.restroom);
+    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    expect(w.stall.isOpen()).toBe(false);
+    const toRoom = (channel?: "light" | "sound" | "smell"): boolean =>
+      w.stall
+        .getObviousNeighbours({ through: "all", ...(channel ? { channel } : {}) })
+        .some((n) => n.dest === (w.restroom as unknown as typeof n.dest));
+    expect(toRoom("light")).toBe(true);
+    expect(toRoom("smell")).toBe(true);
+    expect(toRoom("sound")).toBe(false);
+    expect(toRoom()).toBe(false);
+  });
 });

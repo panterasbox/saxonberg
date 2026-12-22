@@ -221,7 +221,8 @@ export default class DropInWarren extends DropInWarrenBase {
     this._doors.delete(key);
     this.teardownHolding(key, holding);
     const zone = holding.getZone();
-    if (zone !== null && !zone.isDestroyed()) this.sleepCopyZone(zone as unknown as MintedZone);
+    // A torn-down holding answers no zone at all (W10: `undefined`, not null).
+    if (zone && !zone.isDestroyed()) this.sleepCopyZone(zone as unknown as MintedZone);
   }
 
   // ─────────────── Warren policy hooks ────────────────────────────

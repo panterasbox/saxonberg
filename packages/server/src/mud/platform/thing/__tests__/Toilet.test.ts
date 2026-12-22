@@ -216,6 +216,20 @@ describe('the flush (D9)', () => {
     expect(await t.take(use())).toBe('flushed');
   });
 
+  it('⭐ worn thin, it will not flush while the valve is still there to mend — never worn through first (W10)', async () => {
+    const t = toilet();
+    t.setBill({
+      parts: [{ part: 'valve', template: '/stuff/thing/flush-valve', count: 1, role: 'wear', material: '/m/leather' }],
+    });
+    t.wear(0.75);
+    const valve = t.getParts().find((l) => l.part === 'valve');
+    expect(valve?.failed).toBe(0);
+    expect(t.isBroken()).toBe(true);
+    expect(await t.take(use())).toBe('kept');
+    // No flush, no more wear: the valve is still a valve to mend.
+    expect(t.getParts().find((l) => l.part === 'valve')?.failed).toBe(0);
+  });
+
   it('a bowl with no room left takes nothing more: full', async () => {
     const t = toilet();
     sink.state = 'off';

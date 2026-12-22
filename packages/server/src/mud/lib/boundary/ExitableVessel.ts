@@ -433,8 +433,19 @@ export default class ExitableVessel extends ExitableVesselBase {
     const all = super.getObviousNeighbours(opts);
     const self = this as unknown as Stuff;
     if (!MixinApi.isSealable(self) || self.isOpen()) return all;
+    if (opts?.channel && this.passesShut(opts.channel)) return all;
     const out = this.outCache;
     return all.filter((n) => n.exit !== out);
+  }
+
+  /**
+   * @hook Does `channel` pass this vessel while it is shut? No, here: a shut
+   * coach or wardrobe keeps its light, sound and air in. A stall answers
+   * light and smell (its partitions stop short of the ceiling), and keeps
+   * its sound to itself (sanitation W10).
+   */
+  public passesShut(_channel: 'light' | 'sound' | 'smell'): boolean {
+    return false;
   }
 
   public override getObviousExits(): Exit[] {

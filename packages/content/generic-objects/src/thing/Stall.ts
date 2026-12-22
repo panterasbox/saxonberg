@@ -53,6 +53,15 @@ export default class Stall extends StallBase {
     this.unlatchedWords = this.rowWords(v, "unlatchedWords");
   }
 
+  /**
+   * ⭐ Shut, a stall is still the room's for light and air: its partitions
+   * stop short of the ceiling (the row says so). Its sound stays in — nobody
+   * outside hears more than the door and the flush (sanitation W10).
+   */
+  public override passesShut(channel: "light" | "sound" | "smell"): boolean {
+    return channel === "light" || channel === "smell";
+  }
+
   /** ⭐ The latch holds only while somebody is in the stall. */
   public override isLocked(): boolean {
     return super.isLocked() && this.occupants().length > 0;

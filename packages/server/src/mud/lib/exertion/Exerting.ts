@@ -155,6 +155,8 @@ export interface Exerting {
   /** The urge's cue for `band` was said by the act that knew it (the waking,
    * sanitation): note it on the ladder without saying it again. */
   noteUrgeSaid(band: UrgeBand): void;
+  /** A session begins: the urge is told afresh, as it stands (sanitation W10). */
+  retellUrge(): void;
 }
 
 /** The breath bands, fresh to spent — a closed, ordinal vocabulary. */
@@ -515,6 +517,26 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     public noteUrgeSaid(band: UrgeBand): void {
       this._urgeLadder.note(band);
+    }
+
+    /**
+     * ⭐ A session begins (sanitation W10): the night a logout bills is
+     * reconciled before anybody is listening, so its *You could use a
+     * restroom.* was said to nobody. The ladder starts again from nothing and
+     * says the urge as it stands — the first beat's line.
+     */
+    public retellUrge(): void {
+      this._urgeLadder = seededUrgeLadder();
+      const urge = this.urgeBandOf();
+      if (this._urgeLadder.note(urge) !== 'worse' || !URGE_CUE[urge]) return;
+      try {
+        MessageApi.scene(this as unknown as Stuff)
+          .topic('self.body')
+          .toSelf(Mml.compose`${urge === 'now' && this.isCrampingBody() ? URGE_CRAMP : URGE_CUE[urge]!}`)
+          .send();
+      } catch {
+        // @quiet a bare body (no Sensor) has no cue surface
+      }
     }
 
     /** Is the urge a cramp — a gut infection's water in the bowel (sanitation D8)? */

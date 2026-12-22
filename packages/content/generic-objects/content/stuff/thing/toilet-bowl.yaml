@@ -1,0 +1,13 @@
+# A toilet bowl — the glazed porcelain body of a water closet: the bowl,
+# its trap and its seat-rim in one firing. The structural part a toilet's
+# bill names beside the valve that wears (sanitation W10), so a toilet says
+# what it is made of — porcelain and a leather valve, never the valve alone.
+class: /platform/thing/Part
+data:
+  shortDescription: toilet bowl
+  keywords: [bowl, "toilet bowl"]
+  longDescription: >-
+    A heavy glazed porcelain bowl with its trap cast into the foot, white and
+    cold to the touch.
+  _materialPath: /stuff/idea/material/ceramic/porcelain
+  mass: 60

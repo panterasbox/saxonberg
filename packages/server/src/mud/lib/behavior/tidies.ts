@@ -289,6 +289,7 @@ async function fetchSupplies(ctx: BrainContext, keeper: Keeper, room: Stuff, sta
     if (!state.wants.includes(supply.category)) continue;
     const stock = store.getPlaced().find((t) => isOf(t, supply.category));
     if (!stock || !MixinApi.isContainable(stock)) continue;
+    if (!holds(keeper, stock)) continue;
     const part =
       MixinApi.isStackable(stock) && stock.getQuantity() > supply.take ? await stock.split(supply.take) : stock;
     if (!MixinApi.isContainable(part)) continue;
@@ -297,6 +298,12 @@ async function fetchSupplies(ctx: BrainContext, keeper: Keeper, room: Stuff, sta
     took = true;
   }
   return took;
+}
+
+/** Would the keeper's hands take `thing` (not set it straight down again)? */
+function holds(keeper: Keeper, thing: Stuff): boolean {
+  if (!MixinApi.isContainable(thing)) return false;
+  return !MixinApi.isCarrying(keeper) || keeper.wouldSetDown(thing) === null;
 }
 
 /** Is `room` the bar the house's glasses go back to? */
@@ -320,9 +327,15 @@ async function collect(ctx: BrainContext, keeper: Keeper, room: Stuff & Containe
     .filter((t) => !t.isAgent() && MixinApi.isContainable(t) && !t.isFixedInPlace() && MixinApi.isChattel(t));
   // Not where they go back to: the bar's own glasses are its staff's to bus.
   if (!isBar(ctx, room)) {
-    const glasses = loose.filter((t) => isHouseGlass(ctx, t));
+    // ⭐ Only what the keeper's hands will hold (sanitation W10): a glass it
+    // could not hold was set down again, and collected again the next beat —
+    // a keeper going round in a circle on the spot.
+    const glasses = loose.filter((t) => isHouseGlass(ctx, t) && holds(keeper, t));
     if (glasses.length > 0) {
-      for (const g of glasses) if (MixinApi.isContainable(g)) ContainmentApi.move(g, keeper);
+      for (const g of glasses) {
+        if (!MixinApi.isContainable(g) || !holds(keeper, g)) break;
+        ContainmentApi.move(g, keeper);
+      }
       say(ctx, lineOf(ctx, 'glasses'));
       return true;
     }
@@ -332,7 +345,7 @@ async function collect(ctx: BrainContext, keeper: Keeper, room: Stuff & Containe
     if (!MixinApi.isChattel(item) || !MixinApi.isContainable(item) || isHouseGlass(ctx, item)) continue;
     const owner = item.stampedOwner();
     // Left — its owner is not standing by it.
-    if (owner?.kind !== 'player' || present.has(owner.templatePath)) continue;
+    if (owner?.kind !== 'player' || present.has(owner.templatePath) || !holds(keeper, item)) continue;
     const what = item.presentationPhrase().indefinite();
     ContainmentApi.move(item, keeper);
     say(ctx, lineOf(ctx, 'carry').replace('{{ thing }}', what));
@@ -348,6 +361,10 @@ async function moveOn(ctx: BrainContext, state: RoundState): Promise<void> {
   const dwell = typeof ctx.config.dwell === 'number' && ctx.config.dwell >= 0 ? ctx.config.dwell : 0;
   if (WorldClockApi.getNow().rawValue() - state.arrivedS < dwell) return;
   const dir = round[state.step % round.length]!;
-  // A refused step holds; the next beat tries the same way again.
-  if (await ctx.go(dir)) state.step = (state.step + 1) % round.length;
+  // ⭐ A way refused here is skipped, and tried again next time round
+  // (sanitation W10): the round's place in it is runtime (P32), so a keeper
+  // restored in the lounge held on its first way — `south`, the bar's — and
+  // never moved again.
+  await ctx.go(dir);
+  state.step = (state.step + 1) % round.length;
 }

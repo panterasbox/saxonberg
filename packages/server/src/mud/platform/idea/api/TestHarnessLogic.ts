@@ -316,6 +316,14 @@ export interface BodyReport {
   readonly mind?: { pct: number; band: string; edge: number; mana: number; stretch: number; fainted: boolean } | null;
   /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
   readonly budget?: HeatBudgetReport | null;
+  /**
+   * ⭐ What it holds to void (sanitation W10): the bladder (L), the bowel
+   * (kg), the urge's band and whether its kind voids at all. Null on a body
+   * with no elimination.
+   */
+  readonly elimination?: { bladderL: number; bowelKg: number; urge: string; producesWaste: boolean } | null;
+  /** ⭐ Satiation and hydration as they stand, % of capacity (sanitation W10: #317, #364). */
+  readonly reserves?: Readonly<Record<string, number>>;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
 }
@@ -769,6 +777,14 @@ export class TestHarnessLogic extends ApiLogic {
       if (!body.getConditions().some((c) => c.kind === 'affliction' && c.templatePath === conditionPath)) {
         body.afflict({ kind: 'affliction', templatePath: conditionPath, stage, elapsed: 0 });
       }
+    } else if (row.getPathogenBehavior()?.reach === 'infect' && MixinApi.isMetabolic(body)) {
+      // ⭐ An infection is a LOAD in the body, not a bare record (sanitation
+      // W10): an affliction with no `pathogenLoad` cleared at the next read,
+      // so the staged twin takes the organism in as a meal would, at the
+      // load a contaminating event deposits — its incubation still runs.
+      body.getConsciousness();
+      const organism = conditionPath.slice(conditionPath.lastIndexOf('/') + 1);
+      body.takeInPathogens({ [organism]: 1 });
     } else {
       body.afflict({ kind: 'affliction', templatePath: conditionPath, stage, elapsed: 0 });
     }
@@ -843,6 +859,25 @@ export class TestHarnessLogic extends ApiLogic {
             };
           })()
         : null,
+      elimination: MixinApi.isElimination(body)
+        ? {
+            bladderL: Math.round(body.getBladderL() * 1000) / 1000,
+            bowelKg: Math.round(body.getBowelKg() * 1000) / 1000,
+            urge: body.urgeBand(),
+            producesWaste: body.producesWaste(),
+          }
+        : null,
+      reserves: MixinApi.isReserved(body)
+        ? (() => {
+            const out: Record<string, number> = {};
+            for (const key of ['satiation', 'hydration']) {
+              const r = body.getReserve(key);
+              const cap = r?.capacity.rawValue() ?? 0;
+              if (r && cap > 0) out[key] = Math.round((r.current.rawValue() / cap) * 1000) / 10;
+            }
+            return out;
+          })()
+        : {},
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };

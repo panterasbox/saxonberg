@@ -20,4 +20,5 @@ data:
   # leather and a mending kit, never the porcelain.
   bill:
     parts:
+      - { part: bowl, template: /stuff/thing/toilet-bowl, count: 1, role: structural, material: /stuff/idea/material/ceramic/porcelain }
       - { part: valve, template: /stuff/thing/flush-valve, count: 1, role: wear, material: /stuff/idea/material/organic/leather }

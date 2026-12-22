@@ -205,6 +205,8 @@ export default class Location extends LocationBase {
 
   /** Does a basin stand here — where hands are washed (imported on use, as above)? */
   private async holdsBasin(): Promise<boolean> {
+    // A drop-in room goes when its last body leaves (W10): nothing to read then.
+    if (this.isDestroyed()) return false;
     if (!this.getContents().some((c) => MixinApi.isWaterDrawable(c) && MixinApi.isSoilable(c))) return false;
     const { default: Basin } = await import('../../platform/thing/Basin');
     return this.getContents().some((c) => c instanceof Basin);

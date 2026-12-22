@@ -451,6 +451,26 @@ describe("relieve (sanitation W2)", () => {
       expect(c.handInoculum().isEmpty()).toBe(true);
     });
 
+    it("⭐ hands that come up clean carry nothing, though a trace of film is left on them (W10)", async () => {
+      const c = body();
+      stampTemplatePathForTest(c, "/platform/agent/Avatar/carrier-2");
+      standOn(c);
+      infect(c);
+      c.setBowelKg(0.2);
+      await go(c, "here", "bowel");
+      expect(c.handInoculum().organisms()).toEqual(["salmonella"]);
+      // The feces taken off; a trace of something else stays (a soap film's share).
+      // (This test body has no hand parts: its hands are its whole site.)
+      for (const h of c.handSites().length > 0 ? c.handSites() : [""]) {
+        c.removeSoil(DirtKinds.URINE, 1, h, c);
+        c.soil(DirtKinds.URINE, 0.01, null, h);
+        c.removeSoil(DirtKinds.FECES, 1, h, c);
+        expect(c.soilBand(h)).toBe("clean");
+        expect(c.soilLoad(DirtKinds.URINE, h)).toBeGreaterThan(0.005);
+      }
+      expect(c.handInoculum().isEmpty()).toBe(true);
+    });
+
     const SALMONELLA = "/platform/idea/Condition/pathogen/salmonella";
     const affliction = (c: Creature): AfflictionRecord | undefined =>
       c.getConditions().find((r): r is AfflictionRecord => r.kind === "affliction" && r.templatePath === SALMONELLA);

@@ -46,6 +46,11 @@ export const brain = class {
     // Out of the story is out of time: nowhere has no thirst to see to.
     if (host.isOutOfStory()) return new Urgency('idle');
     const worst = host.worstDiscomfort();
+    // ⭐ A restroom errand ends when it is done (sanitation W10): the rest is
+    // seen to from the post — a hand cold in an unheated lounge never came back.
+    // It presses: the post is unattended until it is back (another wanted
+    // task — the rail — kept a barkeep standing in the restroom).
+    if (host.isAwayForRelief() && worst?.kind !== 'relief') return new Urgency('pressing', 'goes back to work');
     if (worst) return worst.urgency;
     // Nothing presses, and it is away from where it was: go back.
     return host.isAwayFending() ? new Urgency('wanted', 'goes back to work') : new Urgency('idle');
@@ -55,7 +60,7 @@ export const brain = class {
     const host = ctx.host;
     if (!(host instanceof NPC)) return;
     const worst = host.worstDiscomfort();
-    if (worst) {
+    if (worst && !(host.isAwayForRelief() && worst.kind !== 'relief')) {
       await host.seeTo(worst.kind);
       return;
     }

@@ -916,11 +916,22 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       }
     }
 
-    /** The body part an underlayer covers: the waist slot's, else the trunk. */
+    /**
+     * The body part an underlayer covers: the waist slot's; else the first
+     * limb the body walks on — what legwear covers (sanitation W10: a biped's
+     * waist is a carry slot with no part, and the trunk's root part is worn
+     * by nothing, so the limit soiled bare skin under the trousers); else the
+     * trunk.
+     */
     private underlayerPart(): string | null {
       const self = this as unknown as EliminationHost;
       const waist = self.getSpecies()?.getBodyPlan()?.getSlots().find((s) => s.name === 'waist');
       if (waist?.bodyPart) return waist.bodyPart;
+      // The organism's own body (a variant's or a stage's parts), as the walks read it.
+      const leg = MixinApi.isOrganism(self)
+        ? self.getBody()?.getParts().find((p) => (p.serves ?? []).includes('locomotion'))
+        : undefined;
+      if (leg) return leg.key;
       return MixinApi.isHygienic(self) ? self.trunkSite() : null;
     }
 

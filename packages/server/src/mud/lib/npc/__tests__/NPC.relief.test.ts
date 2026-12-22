@@ -94,4 +94,44 @@ describe('a person on stage answers needing to go', () => {
     expect(await p.seeTo('relief')).toBe(false);
     expect(lines).toEqual([]);
   });
+
+  it('⭐ a restroom errand ends when it is done: cold or not, it goes back to its post (W10)', async () => {
+    const { p } = person();
+    const { default: Location } = await import('../../place/Location');
+    const { ContainmentApi } = await import('../../../api/containment');
+    const { Urgency } = await import('../../behavior/Urgency');
+    const { brain } = await import('../../behavior/fends');
+    const post = makeStuffAtPath(() => new Location(), '/test/npc-relief/place/office');
+    ContainmentApi.move(p as never, post as never);
+    p.setBladderL(0.48);
+    vi.spyOn(p, 'excretionPlanFor').mockResolvedValue({
+      ok: false,
+      reason: 'relief-through-door',
+      facts: { way: 'restroom' },
+    } as ExcretionRefusal);
+    expect(await p.seeTo('relief')).toBe(true);
+    // Through the door (the verb is stubbed: the body is put where it went).
+    expect(p.isAwayForRelief()).toBe(false);
+    const restroom = makeStuffAtPath(() => new Location(), '/test/npc-relief/place/restroom');
+    ContainmentApi.move(p as never, restroom as never);
+    expect(p.isAwayForRelief()).toBe(true);
+    // Gone: only the cold of the place it stands in presses now.
+    vi.spyOn(p, 'worstDiscomfort').mockReturnValue({ kind: 'cold', urgency: new Urgency('wanted') });
+    const back = vi.spyOn(p, 'returnFromFending').mockResolvedValue(true);
+    const seeTo = vi.spyOn(p, 'seeTo');
+    const ctx = { host: p } as never;
+    expect(brain.urgency(ctx).because).toBe('goes back to work');
+    await brain.act(ctx);
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(seeTo).not.toHaveBeenCalled();
+  });
+
+  it('⭐ it washes when its WORK says staff wash, though its post does not (Dave keeps the office; the bar says it) (W10)', async () => {
+    const { p, lines } = person();
+    p.setBladderL(0.48);
+    vi.spyOn(p, 'excretionPlanFor').mockResolvedValue({ ok: true } as unknown as ExcretionPlan);
+    vi.spyOn(p, 'washesForWork').mockResolvedValue(true);
+    expect(await p.seeTo('relief')).toBe(true);
+    expect(lines).toEqual(['relieve', 'wash']);
+  });
 });

@@ -111,7 +111,7 @@ function smellLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   const out: Array<Leg<Stuff & Container>> = [];
 
   if (!MixinApi.isExitable(loc)) return out;
-  const ways = loc.getObviousNeighbours({ through: 'all' });
+  const ways = loc.getObviousNeighbours({ through: 'all', channel: 'smell' });
 
   // (d) Through a boundary — each side's own fraction.
   for (const { exit, dest } of ways) {

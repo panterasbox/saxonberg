@@ -641,8 +641,12 @@ export class NPC extends NPCBase {
     const post = from ?? (MixinApi.isContainable(self) ? self.getEnclosingPlace() : null);
     // ⚠ Imported on use: the place sits above the body in the import graph.
     const { default: Location } = await import('../place/Location');
-    if (!(post instanceof Location)) return;
-    if (await post.normFor('staffWash')) await self.forceCommand('wash');
+    // ⭐ Its post's norm, or its work's (W10): Dave keeps the office, but he is
+    // on shift for the bar, whose norm says staff wash — the hands beat's rule.
+    const washes =
+      (post instanceof Location && (await post.normFor('staffWash'))) ||
+      (MixinApi.isHygienic(self) && (await self.washesForWork()));
+    if (washes) await self.forceCommand('wash');
   }
 
   /** Go where `target` stands, remembering where it was called from (D12). */
@@ -748,6 +752,8 @@ export class NPC extends NPCBase {
     this._fendingForRelief = false;
     const place = StuffApi.findByTemplatePath(from);
     if (!place || !MixinApi.isContainer(place) || !MixinApi.isMobile(self)) return false;
+    // Already there (brought back by the roster): nothing to come back from.
+    if (MixinApi.isContainable(self) && self.getEnclosingPlace() === place) return true;
     self.teleport(place as Stuff & Container, { errand: true, ...(relief ? { cause: COMES_BACK } : {}) });
     return true;
   }
@@ -770,6 +776,15 @@ export class NPC extends NPCBase {
     return this._fendingFrom !== null || (this._wentToBed && !this.isSleeping());
   }
   private _fendingFrom: string | null = null;
+
+  /** Away from its post on a restroom errand (sanitation D28): it goes back when it has gone. */
+  public isAwayForRelief(): boolean {
+    if (!this._fendingForRelief || this._fendingFrom === null) return false;
+    // Back at the post already (the roster tick may have brought it): not away.
+    const self = this as unknown as Stuff;
+    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    return here?.getTemplatePath() !== this._fendingFrom;
+  }
   /** Gone to the restroom (transient): it comes back as *comes back* (D28). */
   private _fendingForRelief = false;
   /** It lay down to the sleep it went to, and has not got up since (transient). */

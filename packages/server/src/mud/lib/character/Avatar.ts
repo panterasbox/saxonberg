@@ -1609,13 +1609,16 @@ export default abstract class Avatar extends AvatarBase {
     // (underwater D11). You are treading water again.
     if (MixinApi.isRespiration(this)) this.releaseHold();
     this.announceSessionPresence(reconnect, interactive);
-    // ⭐ How the night went (sleep D11), after the arrival's own text.
-    if (!reconnect && this._nightLine !== null) {
+    // ⭐ How the night went (sleep D11), after the arrival's own text — and
+    // the urge as it stands, told to the one now listening (sanitation W10:
+    // the night's own cue was said before anybody was).
+    if (!reconnect) {
       const line = this._nightLine;
       this._nightLine = null;
       ScheduleApi.schedule(0, () => {
         if (this.isDestroyed()) return;
-        MessageApi.scene(this).topic('self.body').toSelf(Mml.compose`${line}`).send();
+        if (line !== null) MessageApi.scene(this).topic('self.body').toSelf(Mml.compose`${line}`).send();
+        if (MixinApi.isExerting(this)) this.retellUrge();
       });
     }
   }
@@ -2064,8 +2067,10 @@ export default abstract class Avatar extends AvatarBase {
     // ⭐ A dropped body never holds a stall (sanitation D12, surface decision
     // 15): the enclosure it stands in walks it out by its own way. Before the
     // parked return — a parked body is elsewhere, and its stall is still held.
+    // A body SIGNED OUT leaves the world, and the stall with it (W10: walking
+    // it out raced its own retirement and threw on a destroyed body).
     const at = this.getContainer();
-    if (at && MixinApi.isVacating(at)) {
+    if (at && MixinApi.isVacating(at) && !this.leaveIntent) {
       void at.showOut(this).catch((err) =>
         console.error(`Avatar.onLinkdead: the enclosure could not see playerId=${this.playerId} out:`, err),
       );

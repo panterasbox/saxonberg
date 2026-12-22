@@ -689,7 +689,10 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         const kept = siteBefore > 0 ? siteAfter / siteBefore : 0;
         const c = this.carriedLoadsAt(site).scaled(kept);
         const rest = { ...this.carried };
-        if (siteAfter < 0.005 || c.isEmpty()) delete rest[site];
+        // ⭐ A site that comes up clean carries nothing (sanitation W10): the
+        // film a soap wash leaves kept a share of the organism riding it, so
+        // hands scrubbed clean still put salmonella in the drink.
+        if (siteAfter < 0.005 || c.isEmpty() || this.soilBand(site) === 'clean') delete rest[site];
         else rest[site] = c.record();
         this.carried = rest;
       }
