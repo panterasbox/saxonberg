@@ -650,3 +650,42 @@ see that."*
 
 The event feeds three stories at once (the one who left, the one who covered, the one who was late) and becomes the
 bar's lore. **What pulls Tolla away is a story question, left open** until her pressures are written.
+
+### ⭐⭐⭐ A story's pressure: open arcs (2026-12-22) **[DECIDED — the owner: "your calls here are good ones and I like that we're borrowing from a few different systems, that's very on brand for our architecture"]**
+
+The owner's frame: *"the simulation exists to create narratives. narratives exist to carry moral weight. and the
+compact exists to keep the simulation and the narratives it creates in moral agreement. so a story's pressure is moral,
+it's political, it's a lot of things all pushing together in one direction or another."* The Compact's hand is already
+on it: consumer standing is minted by tropes through the Standing Act's Schedule C, so the law decides which narratives
+earn standing.
+
+Four options were weighed:
+
+| option | prior art | strengths | weaknesses |
+|---|---|---|---|
+| A. clocks | Blades in the Dark, Apocalypse World's fronts | very legible in text, easy to author | someone writes each clock's advance rule; it does not scale |
+| B. storylets | Fallen London's quality-based narrative, Emily Short's storylets, Valve's salience dialogue | modular, many authors, transparent | *available* is not *pressing* |
+| C. a director | Façade's drama manager, RimWorld's storytellers, Left 4 Dead's AI Director | dramatic pacing | an unseen hand deciding what happens to people; a pen with no name |
+| **D. unfinished tropes** | ours | **derived, not authored per character; natively multiplayer; legible; the moral weight sits in the roster and the law** | the matcher must know a partly matched trope; the roster must be rich |
+
+**Decided:**
+1. **D is the engine, A the display, B the authoring, and there is no anonymous C.**
+   - **An open arc is a partly matched trope.** Some steps have happened and the cast is half-bound. Its pull (the
+     Zeigarnik effect; Chekhov's gun) is a pressure on the cast toward the next step, weighted by their traits. It ends
+     when the closing step happens (the trope fires) or a `never` step kills it.
+   - **An open arc reads like a progress clock**, spoiler-gated by each player's appetite.
+   - **Authored scenes and dialogue (storylets) become available at an arc's stage.** Authors write moments; arcs decide
+     when they are possible.
+   - **Pacing comes from pressures colliding** (exceptional events). A director, if one ever exists, is a named,
+     accountable pen.
+2. **Backstories are seeded beats**, so characters start the game partway through their arcs. Tolla's betrothal is a
+   `promise`, her intended's false count a `break`, the token unfinished. The dossier already seeds evidence.
+3. **Players fill open roles in an NPC's arcs by doing the steps**, not by accepting a quest.
+
+**Owed:** the matcher's partial match (an open arc as state).
+
+**Quests, raised and not yet designed.** The owner: *"what I like about quests is they give you a way to package
+narratives. a good quest log is essential in most open world games and I don't think we have one yet. that should
+concern us."* The cherished reference is **EotL's Snipe Hunt in Gnomelands**: *"if there were no quest concept I
+dunno if it'd be the same."* The lean: **a quest is a packaged arc** (an authored set of storylets around one trope),
+and **a quest log is derived**: the open arcs you hold a role in, and the contracts you hold.
