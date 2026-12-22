@@ -150,3 +150,74 @@ are author choices once staging is expressible — that machinery is [staging-sl
 2. **What crosses** a time-shifted exit, in either direction.
 3. **The absent pet owner** — a grave, a kennel, or both by arrangement.
 4. **What entropy means here** — the owner's *"we can figure out what that means for us"*.
+
+## ⭐⭐⭐ Staging, made concrete at the bar: the set, the cast, and scenes (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"we've said that persistent content and staged content are like two approaches but I think that probably
+handwaves a lot … looking at tolla, we can basically dest the entire NPC every day when they leave the bar to 'sleep'
+… we're not restaging the bar, we're staging like one shift at the bar. and each shift is its own scene that all uses
+the same set."* Worked on the alpha's real content only (the lounge, Dave's Bar, Market Street), out of the routines
+conversation ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Routines).
+
+**It builds on:**
+- the persistence model's two facts (*whose part is it*, the warren as stage manager; *does its inside keep*), and
+  *unloading or rebooting is a restage* ([persistence-model-slate](../engine/persistence-model-slate.md),
+  [persistence.md](../../subsystems/persistence.md) § Who keeps what);
+- the lounge's sleep design: at logout the body is retired, and on return the night is billed and the body restored
+  ([lounge-slate](./lounge-slate.md) § The alpha);
+- residency's eviction of the cold tail ([residency.md](../../subsystems/residency.md)).
+
+### The vocabulary
+
+| | what it is | at the bar | across time |
+|---|---|---|---|
+| **the set** | a place and everything it stages | the rail, the stools, the back bar, the office, the cellar | **restaged only when unloaded or rebooted, never per shift.** While anyone is around, it keeps running |
+| **the set's kept parts** | containers whose insides keep | the stock behind the bar, the lost-and-found box, the tablet's sheet | survive any restage |
+| **the cast** | named persons | Tolla, Jory, Wren, Bev, Ambrose, Dave, Stew | **never restaged.** A person persists as identity plus record, and **enters and exits** scenes |
+| **extras** | roles, not persons | none at the bar | minted fresh per scene, with no record |
+| **strays** | things set down where nothing keeps | a glass on the lounge floor | lost at restage, unless bussed first |
+| **a scene** | a span of time on a set, with a cast and the set's practice | **one shift** | opens with a ritual (the 6:00 handoff) and closes with one (the 14:00 handoff) |
+
+**The set persists; scenes are staged on it.** The bar is not restaged; one shift at a time is staged on it.
+
+### The cast exits and enters, like a player's logout and login
+
+- **Exit:** the cast member walks to the lounge's teleport console, and the room sees them go. Their body is
+  **captured** (what they carry, their clothes, hunger, sleep pressure, purse) and then **freed from memory**. Gone,
+  not asleep somewhere.
+- **Offstage is reconciled, never simulated.** At the next entry, the offstage time is **billed**, as a player's night
+  is: they slept by their body's rule, ate (paid from their purse), and their story activities advanced (a little more
+  carving on Tolla's token). It is computed from the record and the elapsed time, never rolled
+  ([uncertainty.md](../../uncertainty.md): what someone did is never a draw).
+- **Entry:** restored from the record, arriving through the console, narrated. Never materialized.
+- **Always kept:** the ledgers (trait evidence, regard, transcript, chronicle), money (the bank ledger), the body's
+  record. **Dropped at exit:** position and current intention, which the scene's closing ritual closes out anyway.
+
+### No `Scene` class
+
+| needed | what expresses it |
+|---|---|
+| a set and its parts | the warren as stage manager; the row's props |
+| kept parts | `Container.isKept`, lockers, kept counters |
+| cast persistence | the Cast's minted identity and body record (a body keeps itself) |
+| **a scene's call sheet** | **the roster slot**: who, which station, which hours |
+| **a scene's state** | **the shift's ledger lines**: the till count reconciled at the handoff. A scene's state is what its closing ritual records |
+| freeing memory | residency eviction; capture-then-destruct at a cast member's exit |
+
+A scene class waits until something turns up that only a scene can hold.
+
+### Owed (the build list for proving the bar)
+
+1. NPC exit and entry through the console, narrated. Today the roster's `offShift: out` drops a cast member silently
+   and fetches them back unseen.
+2. The offstage bill for the Cast: their whole offstage day, as players have for the night.
+3. A home on the record for story state that advances offstage (the token's progress), as the narrative lender's state.
+
+### How it ties to the rest of the session
+
+- **Practice:** the set holds the practice, and each scene performs it.
+- **Routines:** the scene boundary is where the seat's activities start and stop. Offstage, only the body's and the
+  story's activities run, and only as a bill.
+- **Focus:** what you watch is a scene's acts.
+- **The two facts** decide what of the set survives. The cast always survives.
+- **The house notices:** regard is a ledger, so it survives every exit.
