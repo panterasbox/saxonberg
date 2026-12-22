@@ -300,6 +300,8 @@ export class Session extends GameConnection {
   private identityWaiters: (() => void)[] = [];
 
   private queryCounter = 0;
+  /** Composer sends waiting on the dispatch-response that echoes their ref. */
+  private readonly pendingRefs = new Map<string, (env: Record<string, unknown>) => void>();
 
   /** The session cookie, for a wire file that drives a REST surface as this player. */
   public cookie = '';
@@ -665,6 +667,15 @@ export class Session extends GameConnection {
       for (const fn of this.observers) fn(frame as Record<string, unknown>, bytes);
     }
     const type = typeof frame.type === 'string' ? frame.type : null;
+    // A composer's send (`cmdAsComposer`): its own envelope, by the ref it echoes.
+    if (type === 'dispatch-response' && typeof frame.ref === 'string') {
+      const waiter = this.pendingRefs.get(frame.ref);
+      if (waiter) {
+        this.pendingRefs.delete(frame.ref);
+        waiter(frame as Record<string, unknown>);
+        return true;
+      }
+    }
     if (type === 'dispatch-response' || type === 'prompt') return false;
     if (type === 'mql-query-result' || type === 'mql-query-error') {
       const id = typeof frame.queryId === 'string' ? frame.queryId : '';
@@ -1166,6 +1177,51 @@ export class Session extends GameConnection {
   /** …and on screen again: the server answers one fresh `subscription-result`. */
   resumeSubscription(subscriptionId: string): void {
     this.ws.send(JSON.stringify({ type: 'subscription-resume', payload: { subscriptionId } }));
+  }
+
+  /**
+   * ⭐ One of the composer's requests (forums W6) — `draft-read`,
+   * `preview-render`, `compose-suggest` — answered by the envelope `answer`
+   * carrying the same `requestId`.
+   */
+  async composerRequest<T = CapturedEnvelope>(
+    type: 'draft-read' | 'preview-render' | 'compose-suggest',
+    payload: Record<string, unknown>,
+    answer: 'draft-result' | 'preview-result' | 'compose-suggest-result',
+  ): Promise<T> {
+    const requestId = `wire-${++this.queryCounter}-${Date.now().toString(36)}`;
+    this.ws.send(JSON.stringify({ type, payload: { ...payload, requestId } }));
+    return this.awaitEnvelope<T>(answer, (e) => (e as { requestId?: string }).requestId === requestId);
+  }
+
+  /** The composer's `draft-write` (forums D12) — no answer. */
+  writeDraft(place: string, body: string | null, extra: { title?: string; flair?: string } = {}): void {
+    this.ws.send(JSON.stringify({ type: 'draft-write', payload: { place, body, ...extra } }));
+  }
+
+  /**
+   * ⭐ A command as a composer sends it (forums D20): with a `fields` body
+   * side-channel and a `ref`, answered by the dispatch-response that echoes
+   * the ref — never "the next one".
+   */
+  async cmdAsComposer(
+    text: string,
+    fields: Record<string, unknown>,
+  ): Promise<{ status: string; notes: Array<Record<string, unknown>> }> {
+    this.clearCaptures();
+    const ref = `wire${++this.queryCounter}${Date.now().toString(36)}`;
+    const env = new Promise<Record<string, unknown>>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingRefs.delete(ref);
+        reject(new Error(`wire: no dispatch-response echoing ref ${ref} for '${text}'`));
+      }, FRAME_TIMEOUT_MS);
+      this.pendingRefs.set(ref, (e) => {
+        clearTimeout(timer);
+        resolve(e);
+      });
+    });
+    this.ws.send(JSON.stringify({ type: 'command', payload: { text, fields, ref } }));
+    return (await env).outcome as { status: string; notes: Array<Record<string, unknown>> };
   }
 }
 

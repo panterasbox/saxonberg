@@ -18,7 +18,7 @@
  * See [wiki.md](../../../../docs/subsystems/wiki.md).
  */
 
-import type { TooltipDoc } from '@saxonberg/types';
+import type { MentionCandidate, ReferenceCandidate, TooltipDoc } from '@saxonberg/types';
 import { SecurityApi, type ApiNeed } from './security';
 import { StuffApi } from './stuff';
 import { TemplatePaths } from '../lib/paths';
@@ -27,8 +27,11 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type {
+  MentionPick,
   RenderResult,
   StampAnswer,
+  StampPolicy,
+  StampRefused,
   StampOptions,
   StampedRenderOptions,
 } from '../lib/wiki/render';
@@ -107,6 +110,39 @@ export class WikiApi {
   static async renderStamped(body: string, opts: StampedRenderOptions): Promise<RenderResult> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry.renderStamped(body, opts);
+  }
+
+  /**
+   * ⭐ **Preview** a body as a reader will see it (forums D23): stamped and
+   * rendered by the same two functions a post takes, for the acting writer
+   * as its reader — nothing stored, nobody told. The stamp's refusal
+   * (`Which Re?`) comes back as the refusal. The network boundary alone:
+   * the composer's `preview-render` request, for the socket's own body.
+   */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
+  static async preview(
+    source: string,
+    policy: StampPolicy,
+    picks: readonly MentionPick[] = [],
+  ): Promise<{ ok: true; render: RenderResult } | StampRefused> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    const stamped = await registry.stamp(source, { policy, picks });
+    if (!stamped.ok) return stamped;
+    return { ok: true, render: await registry.renderStamped(stamped.body, { policy }) };
+  }
+
+  /**
+   * ⭐ The composer's `@` and `[[` lists (forums W6) for the acting writer —
+   * from the resolvers the stamp runs, so a candidate is always something
+   * the stamp accepts. The network boundary alone (`compose-suggest`).
+   */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
+  static async composeChoices(
+    kind: 'mention' | 'reference',
+    word: string,
+  ): Promise<{ mentions: MentionCandidate[]; references: ReferenceCandidate[] }> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry.composeChoices(kind, word);
   }
 
   /**

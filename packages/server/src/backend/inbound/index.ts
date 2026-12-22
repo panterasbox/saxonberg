@@ -49,6 +49,7 @@ import { handleReactionExpand } from './reaction';
 import { handleAffordanceResolve } from './affordance';
 import { handleWikiExcerpt } from './wiki';
 import { handleLocalityFacts } from './locality';
+import { handleComposeSuggest, handleDraftRead, handleDraftWrite, handlePreviewRender } from './compose';
 
 export const inboundHandlers: Record<string, InboundHandler> = {
   ping: handlePing,
@@ -65,4 +66,8 @@ export const inboundHandlers: Record<string, InboundHandler> = {
   'affordance-resolve': handleAffordanceResolve,
   'wiki-excerpt': handleWikiExcerpt,
   'locality-facts': handleLocalityFacts,
+  'draft-write': handleDraftWrite,
+  'draft-read': handleDraftRead,
+  'preview-render': handlePreviewRender,
+  'compose-suggest': handleComposeSuggest,
 };

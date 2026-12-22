@@ -122,6 +122,8 @@ export interface PromptAsker {
   askedBy?: string;
   askedByDescription?: string;
   askedAt?: number;
+  /** The waiting command's dispatch id — its outcome's envelope carries it (forums D20). */
+  askedById?: string;
   /**
    * ⭐ The bar whose command asked (client-surface D6, #97). A prompt is
    * that bar's; absent → the primary bar's.

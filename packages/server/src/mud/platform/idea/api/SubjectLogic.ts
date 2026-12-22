@@ -2,6 +2,8 @@
 // (Doc comment lives on the class declaration so @internal lands on the
 // reflection TypeDoc emits, not on the module.)
 
+import { createHash } from 'crypto';
+import type { DraftRecord } from '@saxonberg/types';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -41,6 +43,35 @@ const SubjectActorCallers = SecurityPolicies.AnyOf(
   ),
 );
 
+/** A person's own drafts — asked by the person, of themselves (forums D12, P2-a). */
+const DraftOwnerCallers = SecurityPolicies.AllOf(
+  SecurityPolicies.FromMixin('SubjectSubscriberMixin'),
+  SecurityPolicies.SelfSubject(0),
+);
+
+/** The kind a draft is kept as (`content/kinds/draft.yaml`). */
+const DRAFT_KIND = 'draft';
+/** Where in a home the drafts are kept (`/home/<key>/drafts/<leaf>`). */
+const DRAFTS_FOLDER = 'drafts';
+/** The longest place key a composer may name. */
+const DRAFT_PLACE_MAX = 200;
+/** The longest body a draft keeps — a draft past it is not kept, the composer still holds it. */
+const DRAFT_BODY_MAX = 40_000;
+/** The longest title or flair a draft keeps. */
+const DRAFT_LINE_MAX = 300;
+
+/** A place's draft leaf: one path segment, whatever the place's key holds. */
+function draftLeaf(place: string): string {
+  return createHash('sha256').update(place).digest('hex').slice(0, 24);
+}
+
+/** Where `holder`'s draft for `place` is kept, or null for someone with no home (a guest). */
+function draftPathOf(holder: Stuff, place: string): { home: string; path: string } | null {
+  const home = ParcelApi.homePathFor(holder.getIdentityPath());
+  if (home === null) return null;
+  return { home, path: `${home}/${DRAFTS_FOLDER}/${draftLeaf(place)}` };
+}
+
 /**
  * SubjectLogic — the hot-reloadable logic singleton behind {@link SubjectApi}
  * (the floor build, D18–D23).
@@ -62,6 +93,68 @@ const SubjectActorCallers = SecurityPolicies.AnyOf(
  */
 @Unshadowable
 export class SubjectLogic extends ApiLogic {
+  /**
+   * ⭐ The draft `holder` keeps for `place` (forums D12), or null — read by
+   * its owner alone (the gate), kept under their home by this logic alone
+   * (the kind's keeper).
+   */
+  @CallSecurity(DraftOwnerCallers)
+  public async draftAt(holder: Stuff, place: string): Promise<DraftRecord | null> {
+    if (place === '' || place.length > DRAFT_PLACE_MAX) return null;
+    const where = draftPathOf(holder, place);
+    if (where === null) return null;
+    const doc = await DocumentApi.readKept(DRAFT_KIND, where.path);
+    if (doc === null) return null;
+    const data = doc.getData();
+    // The leaf is a hash: a record for another place is no draft of this one.
+    if (data.place !== place || typeof data.body !== 'string' || typeof data.at !== 'number') return null;
+    return {
+      place,
+      body: data.body,
+      at: data.at,
+      ...(typeof data.title === 'string' ? { title: data.title } : {}),
+      ...(typeof data.flair === 'string' ? { flair: data.flair } : {}),
+    };
+  }
+
+  /**
+   * ⭐ Keep `holder`'s draft for `place`, or drop it (`null`) — forums D12.
+   * A guest has no home: nothing is kept, and the composer holds the text.
+   * A draft too long to keep is not kept (the composer still holds it).
+   */
+  @CallSecurity(DraftOwnerCallers)
+  public async keepDraft(
+    holder: Stuff,
+    place: string,
+    draft: { body: string; title?: string; flair?: string } | null,
+  ): Promise<void> {
+    if (place === '' || place.length > DRAFT_PLACE_MAX) return;
+    const where = draftPathOf(holder, place);
+    if (where === null) return;
+    if (draft === null || (draft.body.trim() === '' && !draft.title?.trim())) {
+      await DocumentApi.deleteKept(DRAFT_KIND, where.path);
+      return;
+    }
+    if (draft.body.length > DRAFT_BODY_MAX) return;
+    const line = (v: string | undefined): string | undefined =>
+      v !== undefined && v.trim() !== '' ? v.slice(0, DRAFT_LINE_MAX) : undefined;
+    const title = line(draft.title);
+    const flair = line(draft.flair);
+    await DocumentApi.fileKept(
+      DRAFT_KIND,
+      `${where.home}/${DRAFTS_FOLDER}`,
+      {
+        place,
+        body: draft.body,
+        ...(title !== undefined ? { title } : {}),
+        ...(flair !== undefined ? { flair } : {}),
+        at: Date.now(),
+        wipedWithAccounts: true,
+      },
+      { leaf: draftLeaf(place) },
+    );
+  }
+
   /** See {@link SubjectApi.subjectAt}. */
   @CallSecurity(SubjectApiCallers)
   public async subjectAt(path: string): Promise<Subject | null> {

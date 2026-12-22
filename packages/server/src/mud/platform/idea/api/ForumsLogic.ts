@@ -42,7 +42,7 @@ import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { SocialApi } from '../../../api/social';
 import { Mml, type MmlNode } from '../../../api/mml';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
-import type { StampDone } from '../../../lib/wiki/render';
+import type { MentionPick, StampDone } from '../../../lib/wiki/render';
 import { ModerationApi } from '../../../api/moderation';
 import { SoulApi } from '../../../api/soul';
 import { SerialQueue } from '../../../lib/SerialQueue';
@@ -65,8 +65,9 @@ const ForumsActorCallers = SecurityPolicies.AnyOf(
  * `source`. Rendered per reader at read (`renderStamped`), which is where
  * a `<spoiler level>` over the reader's ceiling is deleted.
  */
-async function stampPost(source: string): Promise<StampDone> {
-  const stamped = await WikiApi.stamp(source, { policy: 'rich' });
+async function stampPost(source: string, picks: readonly MentionPick[] = []): Promise<StampDone> {
+  // The composer's picks (D7, D22): the stamp validates each.
+  const stamped = await WikiApi.stamp(source, { policy: 'rich', picks });
   // A `[[…]]` naming two kinds or an `@name` two people asks which (G1, D7):
   // nothing is written. Thrown; the controller words it.
   if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
@@ -168,7 +169,7 @@ export class ForumsLogic extends ApiLogic {
     board: BoardView,
     title: string,
     body: string,
-    opts: { flair?: string } = {},
+    opts: { flair?: string; picks?: readonly MentionPick[] } = {},
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessMayPost(actor, board.subject);
@@ -194,7 +195,7 @@ export class ForumsLogic extends ApiLogic {
     entry.author = author;
     entry.title = title;
     entry.flair = flair;
-    const stamped = await stampPost(body);
+    const stamped = await stampPost(body, opts.picks);
     entry.body = stamped.body;
     entry.source = body;
     entry.up = isArgument ? 0 : 1; // auto-upvote own (popularity only).
@@ -221,7 +222,7 @@ export class ForumsLogic extends ApiLogic {
     actor: Stuff,
     parent: Entry,
     body: string,
-    opts: { quote?: Entry } = {},
+    opts: { quote?: Entry; picks?: readonly MentionPick[] } = {},
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessMayPost(actor, await subjectOfEntry(parent));
@@ -241,7 +242,7 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = 'reply';
     entry.author = author;
-    const stamped = await stampPost(body);
+    const stamped = await stampPost(body, opts.picks);
     // ⭐ `--quote` (forums N5): the quoted entry as it stands NOW, frozen
     // ahead of the reply — an edit to it later leaves the quote alone.
     const quote = opts.quote ? await quoteOf(opts.quote, parent.getSubject()) : null;

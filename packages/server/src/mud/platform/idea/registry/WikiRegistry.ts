@@ -64,7 +64,7 @@ import { WikiRevision, type RevisionKind } from '../../../lib/wiki/WikiRevision'
 import { Sections } from '../../../lib/wiki/Section';
 import { SourceDiff } from '../../../lib/wiki/SourceDiff';
 import type WikiRenderer from '../WikiRenderer';
-import type { TooltipDoc } from '@saxonberg/types';
+import type { MentionCandidate, ReferenceCandidate, TooltipDoc } from '@saxonberg/types';
 import {
   type RenderResult,
   type SpoilerLevel,
@@ -138,6 +138,20 @@ function installerAuthor(packId: string): string {
 export const DEFAULT_NAMESPACE = 'main';
 
 /** The `[[kind:…]]` prefixes that pin a reference's kind (ruling G1). */
+/** The word after `@` the stamp reads as a name. */
+const MENTION_WORD = /^[A-Za-z][A-Za-z0-9'-]*$/;
+
+/** How many candidates one `@` or `[[` list shows. */
+const CHOICES_SHOWN = 8;
+
+/** A reference's kind in the stamp's own words (its ask-which line). */
+const REFERENCE_WORDS: Readonly<Partial<Record<string, string>>> = {
+  wiki: 'the wiki page',
+  law: 'the law',
+  board: 'the board',
+  help: 'the help topic',
+};
+
 const REFERENCE_PREFIXES: ReadonlySet<string> = new Set(['wiki', 'law', 'board', 'help', 'bill', 'thread', 'post']);
 
 /**
@@ -583,6 +597,73 @@ export default class WikiRegistry extends WikiRegistryBase {
       choices.push({ words: where === null ? c.name : `${c.name} (${where})`, write: `@${c.name.split(/\s+/)[0]}` });
     }
     return { found: 'many', choices };
+  }
+
+  /**
+   * ⭐ The composer's `@` and `[[` lists (forums W6) for the acting writer:
+   * candidates from the SAME resolvers the stamp runs, each checked by the
+   * very lookup the stamp will make of what the composer writes — so the
+   * list never offers what the server would refuse.
+   *
+   * Mentions are the people the writer can name (`peopleKnownAs`) — never a
+   * scan of everyone. References are what the typed words name exactly,
+   * then the public boards and laws the writer reads and the help topics
+   * that begin with them; each one written as the stamp resolves it alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async composeChoices(
+    kind: 'mention' | 'reference',
+    word: string,
+  ): Promise<{ mentions: MentionCandidate[]; references: ReferenceCandidate[] }> {
+    const writer = this.actor();
+    const typed = word.trim().slice(0, 120);
+    if (writer === null || typed === '') return { mentions: [], references: [] };
+    if (kind === 'mention') return { mentions: await this.mentionChoices(writer, typed), references: [] };
+    return { mentions: [], references: await this.referenceChoices(writer, typed) };
+  }
+
+  /** See {@link composeChoices}: the people `@typed` can name, each as a pick the stamp accepts. */
+  private async mentionChoices(writer: Stuff, typed: string): Promise<MentionCandidate[]> {
+    if (!MixinApi.isAcquaintance(writer) || !MENTION_WORD.test(typed)) return [];
+    const out: MentionCandidate[] = [];
+    for (const c of writer.peopleKnownAs(typed).slice(0, CHOICES_SHOWN)) {
+      const word = c.name.split(/\s+/)[0] ?? '';
+      // The word the composer writes must name them to the stamp: its pick check, exactly.
+      if (!MENTION_WORD.test(word) || !writer.peopleKnownAs(word).some((k) => k.who === c.who)) continue;
+      const where = await sharedChannelOf(writer, c.who);
+      out.push({ who: c.who, word, words: where === null ? c.name : `${c.name} (${where})` });
+    }
+    return out;
+  }
+
+  /** See {@link composeChoices}: what `[[typed` can open, each written so the stamp resolves it alone. */
+  private async referenceChoices(writer: Stuff, typed: string): Promise<ReferenceCandidate[]> {
+    let boards: Promise<Subject[]> | null = null;
+    const publicBoards = (): Promise<Subject[]> => (boards ??= this.publicBoardsFor(writer));
+    const writes: string[] = [];
+    const exact = await this.lookupReference(typed, publicBoards);
+    if (exact.found === 'one') writes.push(typed);
+    if (exact.found === 'many') writes.push(...exact.choices.map((c) => c.write.replace(/^\[\[|\]\]$/g, '')));
+    const named = GrammarApi.nameAmong(
+      typed,
+      (await publicBoards()).map((b) => ({ value: b, keywords: [nameWords(b.getLeaf()), nameWords(b.getTitle())], title: b.getTitle() })),
+    );
+    const subjects = named.kind === 'one' ? [named.one] : named.kind === 'tie' ? named.tie : [];
+    for (const b of subjects) writes.push(`${isLawSubject(b) ? 'law' : 'board'}:${b.getLeaf()}`);
+    for (const t of HelpApi.typeahead(typed).slice(0, CHOICES_SHOWN)) writes.push(`help:${t.id}`);
+    const out: ReferenceCandidate[] = [];
+    const seen = new Set<string>();
+    for (const write of writes) {
+      if (out.length >= CHOICES_SHOWN) break;
+      const lookup = await this.lookupReference(write, publicBoards);
+      if (lookup.found !== 'one') continue;
+      const ref = lookup.ref;
+      const key = `${ref.getKind()} ${ref.getTo()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ write, label: ref.getLabel(), words: REFERENCE_WORDS[ref.getKind()] ?? '' });
+    }
+    return out;
   }
 
   /**

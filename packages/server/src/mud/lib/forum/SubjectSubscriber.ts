@@ -44,7 +44,10 @@ import { SocialLogic } from '../../platform/idea/api/SocialLogic';
 import type { Notice } from '../social/Notice';
 import type { Mml } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
-import type { InboxState } from '@saxonberg/types';
+import type { DraftRecord, InboxState } from '@saxonberg/types';
+import type { MentionPick } from '../wiki/render';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /** Resolve the HMR-able comms logic singletons (sync). */
 function subjectLogic(): SubjectLogic {
@@ -141,9 +144,14 @@ export interface SubjectSubscriber {
   /** Every board this actor may see. */
   forumBoards(): Promise<BoardView[]>;
   /** Post a new thread on `board` as this actor, with one of its flairs. */
-  postThread(board: BoardView, title: string, body: string, opts?: { flair?: string }): Promise<Entry>;
+  postThread(
+    board: BoardView,
+    title: string,
+    body: string,
+    opts?: { flair?: string; picks?: readonly MentionPick[] },
+  ): Promise<Entry>;
   /** Reply under `parent` as this actor, opening on a quote of `opts.quote`. */
-  replyToEntry(parent: Entry, body: string, opts?: { quote?: Entry }): Promise<Entry>;
+  replyToEntry(parent: Entry, body: string, opts?: { quote?: Entry; picks?: readonly MentionPick[] }): Promise<Entry>;
   /** Retract your own post (forums D16). */
   retractEntry(entry: Entry): Promise<ForumAnswer>;
   /** Remove a post on a board you hold or a moderation seat reaches (ruling G4). */
@@ -188,12 +196,19 @@ export interface SubjectSubscriber {
   inboxDigest(): Promise<Mml | null>;
   /** Your inbox's counts — what the inbox subscription shows. */
   inboxState(): Promise<InboxState>;
+  // Drafts (forums W6, D12, P2-a) — what this person is writing, per place,
+  // kept on their account. Asked only at the network boundary, for the
+  // socket's own body: a draft is read by its owner alone.
+  /** Your draft for `place`, or null. */
+  draftAt(place: string): Promise<DraftRecord | null>;
+  /** Keep your draft for `place`, or drop it (`null`). */
+  keepDraft(place: string, draft: { body: string; title?: string; flair?: string } | null): Promise<void>;
 }
 
 export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
   Base: TBase,
 ) {
-  return class SubjectSubscriberMixin extends Base implements SubjectSubscriber {
+  class SubjectSubscriberMixin extends Base implements SubjectSubscriber {
     static _mixinName = 'SubjectSubscriberMixin';
 
     /**
@@ -348,12 +363,16 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       board: BoardView,
       title: string,
       body: string,
-      opts?: { flair?: string },
+      opts?: { flair?: string; picks?: readonly MentionPick[] },
     ): Promise<Entry> {
       return forumsLogic().postThread(this as unknown as Stuff, board, title, body, opts);
     }
 
-    public replyToEntry(parent: Entry, body: string, opts?: { quote?: Entry }): Promise<Entry> {
+    public replyToEntry(
+      parent: Entry,
+      body: string,
+      opts?: { quote?: Entry; picks?: readonly MentionPick[] },
+    ): Promise<Entry> {
       return forumsLogic().reply(this as unknown as Stuff, parent, body, opts);
     }
 
@@ -444,5 +463,19 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     public inboxState(): Promise<InboxState> {
       return socialLogic().inboxState(this as unknown as Stuff);
     }
-  };
+
+    // ⭐ The network boundary alone (the composer's `draft-read` /
+    // `draft-write`, for the socket's own holder): no world code reads or
+    // writes a person's drafts — not even through their body.
+    @CallSecurity(SecurityPolicies.NetworkBoundary)
+    public draftAt(place: string): Promise<DraftRecord | null> {
+      return subjectLogic().draftAt(this as unknown as Stuff, place);
+    }
+
+    @CallSecurity(SecurityPolicies.NetworkBoundary)
+    public keepDraft(place: string, draft: { body: string; title?: string; flair?: string } | null): Promise<void> {
+      return subjectLogic().keepDraft(this as unknown as Stuff, place, draft);
+    }
+  }
+  return SubjectSubscriberMixin;
 }

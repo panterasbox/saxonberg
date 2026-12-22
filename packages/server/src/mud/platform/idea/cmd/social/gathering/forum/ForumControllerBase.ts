@@ -49,6 +49,11 @@ export interface ForumModel extends CommandModel {
   reason?: string;
   /** `flairs`: add · remove. */
   op?: string;
+  /**
+   * The composer's picked mentions (forums D7, D22), structured-form-only:
+   * each typed word (no `@`) → the identity path picked for it.
+   */
+  picks?: Record<string, unknown>;
 }
 
 export abstract class ForumControllerBase extends CommandController<ForumModel> {
@@ -113,6 +118,15 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
       return '';
     }
   }
+  /** The composer's picks as the stamp takes them — a word and a person, both strings. */
+  protected picksOf(model: ForumModel): { word: string; who: string }[] {
+    const out: { word: string; who: string }[] = [];
+    for (const [word, who] of Object.entries(model.picks ?? {})) {
+      if (typeof who === 'string' && word !== '') out.push({ word, who });
+    }
+    return out;
+  }
+
   /**
    * Word a forum write that threw: a {@link Refusal} is passed on, its
    * reason row words it (the gate is the forum logic's — controller-

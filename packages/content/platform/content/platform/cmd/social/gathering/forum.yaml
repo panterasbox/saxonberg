@@ -29,6 +29,17 @@ validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresVerbalESP
 fallthrough: true
+payload:
+  # ⭐ The composer's picked mentions (forums D7, D22), structured-form-only:
+  # `{ "<word>": "<identity path>" }` — the person picked from the `@` list
+  # for each word written. The stamp validates every pick (a person the
+  # writer cannot name refuses the line); the command line never needs it.
+  picks:
+    type: struct
+    description: "Mentions picked in the composer: each word to the person picked (GUI; structured-form-only)"
+    schema:
+      type: object
+      additionalProperties: { type: string }
 subcommands:
   list:
     controller: /platform/idea/cmd/social/gathering/forum/ForumListController

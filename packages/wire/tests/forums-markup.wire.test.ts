@@ -811,3 +811,129 @@ suite('W5 — chat edit, delete and pins (drive 17); G5; a DM mention; a seat re
     }
   });
 });
+
+suite('W6 — the composer’s requests: drafts, the preview, the lists, a refusal that keeps the text (drives 14, 21, 22)', () => {
+  const tag = Date.now().toString(36);
+  const board = `porch${tag}`;
+  const law = `sittings-act${tag}`;
+  let threadFull = '';
+
+  /** Ava's draft for `place` as `s` reads it — polled, since a draft-write has no answer. */
+  async function draftOf(s: Session, place: string, want: (d: unknown) => boolean): Promise<Record<string, unknown> | null> {
+    let last: Record<string, unknown> | null = null;
+    for (let i = 0; i < 30; i++) {
+      const r = await s.composerRequest<{ draft: Record<string, unknown> | null }>('draft-read', { place }, 'draft-result');
+      last = r.draft;
+      if (want(last)) return last;
+      await new Promise((res) => setTimeout(res, 150));
+    }
+    return last;
+  }
+
+  beforeAll(async () => {
+    expectOk(await ava.cmd(`subject make /forum/${board}`));
+    // A law is a public subject directly under a floor (the Govern screen's rule) — one of Ava's own.
+    expectOk(await ava.cmd(`subject make /forum/${board}/floor`));
+    expectOk(await ava.cmd(`subject make /forum/${board}/floor/${law}`));
+    expectOk(await ava.cmd(`forum on /forum/${board}/floor/${law}`));
+  });
+
+  it('22 · a draft kept as Ava types comes back on another login of her account; nobody else reads it; a taken send drops it', async () => {
+    const place = `compose:forum reply w6${tag}`;
+    ava.writeDraft(place, 'half a **thought** w6draft');
+    const again = await Session.open(ava.handle, { cookie: ava.cookie, startLocation: PLAZA });
+    try {
+      const draft = await draftOf(again, place, (d) => d !== null);
+      expect(draft, JSON.stringify(draft)).toMatchObject({ place, body: 'half a **thought** w6draft' });
+      // Another account asking for the same place reads its own — none.
+      const other = await bo.composerRequest<{ draft: unknown }>('draft-read', { place }, 'draft-result');
+      expect(other.draft).toBeNull();
+      // A send that was taken drops it (the composer's `draft-write null`).
+      again.writeDraft(place, null);
+      expect(await draftOf(ava, place, (d) => d === null)).toBeNull();
+    } finally {
+      again.close();
+    }
+  });
+
+  it('21 (server) · the lists offer only what the stamp takes; the preview IS the posted render', async () => {
+    // `[[` — the law, written as the stamp resolves it alone.
+    const refs = await ava.composerRequest<{ references: Array<{ write: string; label: string; words: string }> }>(
+      'compose-suggest',
+      { kind: 'reference', word: 'sittings' },
+      'compose-suggest-result',
+    );
+    const offered = refs.references.find((r) => r.write === `law:${law}`);
+    expect(offered, JSON.stringify(refs)).toMatchObject({ label: law, words: 'the law' });
+    // `@` — people Bo can name, each as a pick the stamp accepts; never a stranger.
+    const avaName = await nameOf(ava);
+    const people = await bo.composerRequest<{ mentions: Array<{ who: string; word: string }> }>(
+      'compose-suggest',
+      { kind: 'mention', word: avaName.slice(0, 4) },
+      'compose-suggest-result',
+    );
+    expect(people.mentions.map((m) => m.who), JSON.stringify(people)).toContain(`/platform/agent/Avatar/${ava.playerId}`);
+    const stranger = await bo.composerRequest<{ mentions: unknown[] }>(
+      'compose-suggest',
+      { kind: 'mention', word: `zz${tag}` },
+      'compose-suggest-result',
+    );
+    expect(stranger.mentions).toEqual([]);
+
+    const source = `## Plan w6\n\n- weekly\n  - sittings\n\nsee [[law:${law}]]`;
+    const preview = await ava.composerRequest<{ body: string | null }>(
+      'preview-render',
+      { source, policy: 'rich' },
+      'preview-result',
+    );
+    expect(preview.body, JSON.stringify(preview)).toContain('<h2>Plan w6</h2>');
+    expect(preview.body).toContain('<list><li>weekly<list><li>sittings</li></list></li></list>');
+    expect(preview.body).toContain(`<ref kind="law" to="/forum/${board}/floor/${law}">${law}</ref>`);
+    // Nothing was stored: the board is still empty.
+    expect((await run(ava, `forum read ${board}`)).text).toContain(`No threads in ${board}.`);
+
+    const posted = await ava.cmdAsComposer(`forum post ${board}`, { body: source });
+    expect(posted.status, JSON.stringify(posted)).toBe('ok');
+    const row = (await forumRecords(ava, { kind: 'board', id: `/forum/${board}` }))[0] ?? {};
+    threadFull = String(row.id ?? '');
+    const root = (await forumRecords(ava, { kind: 'thread', id: threadFull })).find((r) => r.id === threadFull) ?? {};
+    expect(root.body, JSON.stringify(root)).toBe(preview.body);
+  });
+
+  it('a picked mention rides `picks` to the stamp; a pick naming someone the writer cannot name refuses the line', async () => {
+    const avaName = await nameOf(ava);
+    const word = avaName.split(/\s+/)[0]!;
+    const picked = await bo.cmdAsComposer(`forum reply ${threadFull}`, {
+      body: `thanks @${word} w6pick`,
+      picks: { [word]: `/platform/agent/Avatar/${ava.playerId}` },
+    });
+    expect(picked.status, JSON.stringify(picked)).toBe('ok');
+    const forged = await bo.cmdAsComposer(`forum reply ${threadFull}`, {
+      body: `thanks @${word} w6forged`,
+      picks: { [word]: '/platform/agent/Avatar/nobody-at-all' },
+    });
+    expect(forged.status).not.toBe('ok');
+    expect(JSON.stringify(forged.notes)).toContain('mention-unknown');
+  });
+
+  it('14 · Cy, an account under an hour old, replies with a link: refused with the reason in its line, and the draft stays', async () => {
+    const cy = await Session.open(uniqueHandle('w6-cy'), { startLocation: PLAZA });
+    try {
+      const place = `compose:forum reply ${threadFull.slice(0, 4)}`;
+      cy.writeDraft(place, 'source https://example.com');
+      expect(await draftOf(cy, place, (d) => d !== null)).not.toBeNull();
+      const refused = await cy.cmdAsComposer(`forum reply ${threadFull.slice(0, 4)}`, { body: 'source https://example.com' });
+      expect(refused.status, JSON.stringify(refused)).toBe('declined');
+      const note = refused.notes.find((n) => n.kind === 'refused') ?? {};
+      expect(note.reason).toBe('automod-new-account-link');
+      expect(plain(String(note.line ?? ''))).toBe("New accounts can't post links for their first 1 hour.");
+      // The server keeps the draft; only a send that was taken drops it.
+      expect(await draftOf(cy, place, (d) => d !== null)).toMatchObject({ body: 'source https://example.com' });
+      // And the reply did not land.
+      const rows = await forumRecords(ava, { kind: 'thread', id: threadFull });
+      expect(JSON.stringify(rows)).not.toContain('example.com');
+    } finally {
+      cy.close();
+    }
+  });
+});

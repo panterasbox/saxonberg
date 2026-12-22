@@ -59,7 +59,7 @@ export default class ForumReplyController extends ForumControllerBase {
     if (body === null) return; // needs-input, noted (a script has no editor)
     if (!body) return this.fail(context, 'body required', 'body-required');
     try {
-      const entry = await actor.replyToEntry(parent, body, quote ? { quote } : {});
+      const entry = await actor.replyToEntry(parent, body, { ...(quote ? { quote } : {}), picks: this.picksOf(model) });
       this.send(context, Mml.compose`\nReplied (#${await this.shortOf(entry)}…).\n`);
     } catch (err) {
       return this.failFrom(context, err, 'reply-failed');

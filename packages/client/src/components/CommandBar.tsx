@@ -52,6 +52,40 @@ import { tokens } from './ui/tokens';
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
 import { useRebootLine } from "./frame/BuildSpot";
+import { InlineComposer, sendOutcomeOf, type ComposedSend, type SendOutcome } from "./editor/InlineComposer";
+import { websocketClient } from "../services/websocket";
+
+/**
+ * ⭐ A compose prompt's text whose send was refused (forums D20): the box
+ * stays, the text in it, the refusal under it. Its send is now the asking
+ * command again with the body in `fields` — the GUI's form of the same
+ * line the CLI types.
+ */
+interface KeptCompose {
+  place: string;
+  askedBy: string;
+  markdown: string;
+  refusal: string | null;
+  keptLine?: string;
+  allowEditor: boolean;
+}
+
+/** The draft key of a compose prompt: the command that asked, as typed. */
+function composePlace(entry: { askedBy?: string; label: string }): string {
+  return `compose:${entry.askedBy ?? entry.label}`;
+}
+
+/** The line after a refused reply's reason (the transcript's own words); other sends have none given. */
+function keptLineFor(askedBy: string | undefined): string | undefined {
+  return askedBy !== undefined && /^forum\s+reply\b/i.test(askedBy.trim())
+    ? 'Your reply is kept in the composer.'
+    : undefined;
+}
+
+/** A send's picks as the `picks` payload field takes them: each word → the person picked. */
+function picksField(picks: ComposedSend['picks']): Record<string, unknown> {
+  return picks.length > 0 ? { picks: Object.fromEntries(picks.map((p) => [p.word, p.who])) } : {};
+}
 
 interface CommandBarProps {
   /**
@@ -178,26 +212,6 @@ const PickerAnchor = styled.div`
   align-items: stretch;
 `;
 
-/**
- * Multiline body-composition input for the `compose` prompt kind. Shares
- * the Input look but is a resizable textarea; ⌘/Ctrl+Enter submits.
- */
-const ComposeArea = styled.textarea`
-  flex: 1;
-  padding: ${tokens.space.md};
-  background: ${tokens.color.surfaceSunken};
-  color: ${tokens.color.fg};
-  border: 1px solid ${tokens.color.accent};
-  border-left: none;
-  font-family: ${tokens.font.mono};
-  font-size: ${tokens.font.body};
-  resize: vertical;
-
-  &:focus {
-    outline: none;
-    border-color: ${tokens.color.accent};
-  }
-`;
 
 /**
  * The inline, uneditable mode prefix shown *inside* the bar, left of the
@@ -753,6 +767,46 @@ export function CommandBar({
     }
   };
 
+  // ⭐ A compose prompt's refused send keeps its box (forums D20).
+  const [kept, setKept] = useState<KeptCompose | null>(null);
+
+  /** Answer a compose prompt, and learn whether the asking command took the text. */
+  const answerCompose = async (
+    entry: Extract<PromptEntry, { kind: 'compose' }>,
+    composed: ComposedSend,
+  ): Promise<SendOutcome> => {
+    const outcome =
+      entry.askedById !== undefined ? websocketClient.outcomeOf({ dispatchId: entry.askedById }) : null;
+    onSendPromptResponse(entry.promptId, composed.markdown);
+    setDraft(activeSlot, '');
+    if (outcome === null) return null;
+    const result = sendOutcomeOf(await outcome);
+    if (result?.refused && entry.askedBy !== undefined) {
+      const line = keptLineFor(entry.askedBy);
+      setKept({
+        place: composePlace(entry),
+        askedBy: entry.askedBy,
+        markdown: composed.markdown,
+        refusal: result.line,
+        allowEditor: entry.allowEditorEscalation === true,
+        ...(line !== undefined ? { keptLine: line } : {}),
+      });
+    }
+    return result;
+  };
+
+  /** Send a kept text again: the asking command, its body (and picks) in `fields`. */
+  const resendKept = async (k: KeptCompose, composed: ComposedSend): Promise<SendOutcome> => {
+    const result = sendOutcomeOf(
+      await websocketClient.sendCommandForOutcome(k.askedBy, {
+        fields: { body: composed.markdown, ...picksField(composed.picks) },
+        barId,
+      }),
+    );
+    if (result !== null && !result.refused) setKept(null);
+    return result;
+  };
+
   /** Send what was typed into a prompt slot as an ordinary command. */
   const sendDraftAsCommand = (draft: string) => {
     if (!draft.trim()) return;
@@ -1066,24 +1120,38 @@ export function CommandBar({
         ) : null}
 
         {activeEntry && activeEntry.kind === 'compose' ? (
-          // Multiline body composition — markdown; ⌘/Ctrl+Enter submits,
-          // Enter inserts a newline. (A live MML preview + "open in editor"
-          // escalation are the next increment; the slot machinery here is
-          // already generic.)
-          <ComposeArea
-            value={inputValue}
-            onChange={(e) => setDraft(activeSlot, e.target.value)}
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                e.preventDefault();
-                submitActive();
-              }
-            }}
-            disabled={offline}
+          // ⭐ The inline composer (forums W6): the editor's small chrome,
+          // markdown out; Enter (or ⌘/Ctrl+Enter) sends, Shift+Enter a new
+          // line; *open in editor* when the asker allows it. The draft is
+          // kept on the account under the command that asked.
+          <InlineComposer
+            key={activeEntry.promptId}
+            place={composePlace(activeEntry)}
+            {...(activeEntry.initial !== undefined ? { initial: activeEntry.initial } : {})}
             placeholder={activeEntry.placeholder ?? 'Compose (Markdown)…'}
-            autoFocus
-            rows={4}
+            submitLabel={submitButtonLabel(activeEntry)}
+            allowEditor={activeEntry.allowEditorEscalation === true}
+            {...(keptLineFor(activeEntry.askedBy) !== undefined ? { keptLine: keptLineFor(activeEntry.askedBy)! } : {})}
+            disabled={offline}
+            send={(composed) => answerCompose(activeEntry, composed)}
           />
+        ) : kept !== null && !promptMode ? (
+          <>
+            <InlineComposer
+              key={`kept:${kept.place}`}
+              place={kept.place}
+              initial={kept.markdown}
+              submitLabel="Post"
+              allowEditor={kept.allowEditor}
+              refusal={kept.refusal}
+              {...(kept.keptLine !== undefined ? { keptLine: kept.keptLine } : {})}
+              disabled={offline}
+              send={(composed) => resendKept(kept, composed)}
+            />
+            <XButton aria-label="cancel" onClick={() => setKept(null)}>
+              ✕ cancel
+            </XButton>
+          </>
         ) : (
           <Input
             ref={inputRef}
@@ -1123,13 +1191,15 @@ export function CommandBar({
             ✕
           </ModeCloseX>
         ) : null}
-        <SendButton
-          $promptMode={promptMode}
-          onClick={submitActive}
-          disabled={offline}
-        >
-          {submitButtonLabel(activeEntry)}
-        </SendButton>
+        {activeEntry?.kind === 'compose' || (kept !== null && !promptMode) ? null : (
+          <SendButton
+            $promptMode={promptMode}
+            onClick={submitActive}
+            disabled={offline}
+          >
+            {submitButtonLabel(activeEntry)}
+          </SendButton>
+        )}
       </InputRow>
     </BarContainer>
   );

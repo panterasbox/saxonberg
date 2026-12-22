@@ -26,7 +26,10 @@ export default class ForumPostController extends ForumControllerBase {
     const title = (model.title ?? this.deriveTitle(body)).trim();
     try {
       const flair = (model.flair ?? '').trim();
-      const entry = await actor.postThread(named.board, title, body, flair ? { flair } : {});
+      const entry = await actor.postThread(named.board, title, body, {
+        ...(flair ? { flair } : {}),
+        picks: this.picksOf(model),
+      });
       const tag = entry.getFlair() !== null ? ` [${entry.getFlair()}]` : '';
       this.send(
         context,

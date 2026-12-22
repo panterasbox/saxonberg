@@ -665,6 +665,12 @@ export interface RefusedNote {
   facts: Record<string, RefusalFactWire>;
   /** The script line that was refused, when a script stopped here. */
   at?: string;
+  /**
+   * The refusal as its reason's row words it for the giver (MML) — the
+   * same line the terminal shows, so a composer can show it under itself
+   * and keep the text (forums D20).
+   */
+  line?: string;
 }
 
 export interface MixinMissingNote {
@@ -941,6 +947,12 @@ export interface PromptProvenance {
   askedByDescription?: string;
   /** Epoch ms the prompt was pushed — the elapsed clock's origin. */
   askedAt?: number;
+  /**
+   * The waiting command's dispatch id — its `dispatch-response` carries the
+   * same id, so a composer that answered knows whether the command took
+   * the text or refused it (forums D20).
+   */
+  askedById?: string;
 }
 
 export interface ChoicePromptNote extends PromptProvenance {
@@ -1145,6 +1157,12 @@ export interface DispatchResponseEnvelope {
   frameId: number;
   dispatchId: string;
   outcome: DispatchOutcome;
+  /**
+   * The `ref` the command was sent with, echoed (forums D20): a composer
+   * that sent a command reads ITS outcome by this, never by "the next
+   * dispatch-response". Absent when the command carried none.
+   */
+  ref?: string;
   /**
    * ⭐ Set when the command was FORCED on the giver by the runtime (the
    * auto-`sense` on arrival, a brain, a dialogue effect) rather than
@@ -2386,6 +2404,111 @@ export interface ReactionExpandMessage {
   type: 'reaction-expand';
   requestId: string;
   commandId: string;
+}
+
+/**
+ * ⭐ A draft — what a person was writing in one place (forums D12): a
+ * channel, a reply, a new post. Kept on their account, read by them alone.
+ */
+export interface DraftRecord {
+  /** The place it is written in — the composer's own key. */
+  place: string;
+  /** The body as typed (markdown). */
+  body: string;
+  title?: string;
+  flair?: string;
+  /** Epoch ms of the last keep. */
+  at: number;
+}
+
+/** Keep (or, with `body: null`, drop) the draft for one place. No answer. */
+export interface DraftWriteMessage {
+  type: 'draft-write';
+  place: string;
+  body: string | null;
+  title?: string;
+  flair?: string;
+}
+
+/** Ask for the draft kept for one place — see {@link DraftResultEnvelope}. */
+export interface DraftReadMessage {
+  type: 'draft-read';
+  requestId: string;
+  place: string;
+}
+
+export interface DraftResultEnvelope {
+  type: 'draft-result';
+  frameId: number;
+  requestId: string;
+  place: string;
+  draft: DraftRecord | null;
+}
+
+/**
+ * ⭐ Preview a body as a reader will see it (forums D23): stamped and
+ * rendered by the same two functions a post takes, nothing stored, nobody
+ * told — see {@link PreviewResultEnvelope}.
+ */
+export interface PreviewRenderMessage {
+  type: 'preview-render';
+  requestId: string;
+  source: string;
+  policy: 'rich' | 'spoiler';
+  /** The mentions picked from the `@` list, as the send will carry them. */
+  picks?: { word: string; who: string }[];
+}
+
+export interface PreviewResultEnvelope {
+  type: 'preview-result';
+  frameId: number;
+  requestId: string;
+  /** The rendered body (MML), or null when the stamp refused it. */
+  body: string | null;
+  /** The stamp's refusal as its row words it (MML) — `Which Re? …`. */
+  refusal?: string;
+}
+
+/** One person the writer can name, as the `@` list offers them. */
+export interface MentionCandidate {
+  /** Identity path — what the stamp writes as `who`; sent back as a pick. */
+  who: string;
+  /** The word written after `@`. */
+  word: string;
+  /** How the list shows them (a shared channel beside a shared name). */
+  words: string;
+}
+
+/** One thing a `[[…]]` can open, as the list offers it. */
+export interface ReferenceCandidate {
+  /** What goes between the brackets — resolves to exactly this one target. */
+  write: string;
+  /** Its title. */
+  label: string;
+  /** Its kind, in the stamp's own words (`the law`, `the board`, …). */
+  words: string;
+}
+
+/**
+ * ⭐ The composer's `@` and `[[` lists (forums W6): candidates from the SAME
+ * resolvers the stamp uses, so the list cannot offer what the server would
+ * refuse — see {@link ComposeSuggestResultEnvelope}.
+ */
+export interface ComposeSuggestMessage {
+  type: 'compose-suggest';
+  requestId: string;
+  kind: 'mention' | 'reference';
+  /** What is typed after the trigger. */
+  word: string;
+}
+
+export interface ComposeSuggestResultEnvelope {
+  type: 'compose-suggest-result';
+  frameId: number;
+  requestId: string;
+  kind: 'mention' | 'reference';
+  mentions: MentionCandidate[];
+  references: ReferenceCandidate[];
 }
 
 /** Ask for a wiki page's opening section — see {@link WikiExcerptResultEnvelope}. */
@@ -4645,6 +4768,9 @@ export type Envelope =
   | AffordanceErrorEnvelope
   | WikiExcerptResultEnvelope
   | LocalityFactsResultEnvelope
+  | DraftResultEnvelope
+  | PreviewResultEnvelope
+  | ComposeSuggestResultEnvelope
   | StreamStateEnvelope
   | StreamEventEnvelope
   | ControlResultEnvelope
@@ -4675,6 +4801,9 @@ export type EnvelopeTemplate =
   | Omit<AffordanceErrorEnvelope, 'frameId'>
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
+  | Omit<DraftResultEnvelope, 'frameId'>
+  | Omit<PreviewResultEnvelope, 'frameId'>
+  | Omit<ComposeSuggestResultEnvelope, 'frameId'>
   | Omit<StreamStateEnvelope, 'frameId'>
   | Omit<StreamCrawlEnvelope, 'frameId'>
   | Omit<StreamAlertEnvelope, 'frameId'>
