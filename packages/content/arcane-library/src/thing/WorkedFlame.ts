@@ -62,7 +62,7 @@ const WORKED = {
   MAX_BURN_POWER_W: 2000,
 } as const;
 
-const WorkedFlameBase = BurnerMixin(LightSourceMixin(ThermalMixin(Good)));
+const WorkedFlameBase = BurnerMixin(ThermalMixin(LightSourceMixin(Good)));
 
 export default class WorkedFlame extends WorkedFlameBase {
   /**
