@@ -447,3 +447,74 @@ Three mitigations, and the third closes the loop:
 3. ⭐ **the inn is the always-open fallback** — so **the innkeeper is
    justified from the TUNING side as well as the fiction side.** It
    exists because the world needs somewhere that never closes.
+
+---
+
+## ⭐⭐ The census of 2026-12-22, and the routines conversation **[IN DESIGN — the owner]**
+
+The owner: *"I have reviewed very little brain code, most of the time if I see an npc brain I just greenlight it. I
+have no idea if any of these routines are any good … the bar still feels off. We want the staff to spark
+conversations and fill the void but step back if players are already interacting. and each of these npcs has their
+own little story they're living out as the protagonist … I'm very interested to know what can be expressed as data
+and what's pure code … bathroom is something pretty much every npc in the game is gonna need … find ways to exercise
+traits."*
+
+A read-only census (an agent pass, key claims spot-checked in `Behaved.ts`, `idles.ts`, `converses.ts`):
+
+**What a brain is.**
+- **Spec is data, brain is code.** A row lists `{brain, trigger, config}`. 28 kernel brains and 42 pack brains.
+- **One deliberation beat per agent** (20 s watched, 120 s unwatched) picks one winner. It ranks by urgency band, then
+  breaks ties by TaskKind (`threat > body > work > social > filler`).
+- **Brains act through the literal player verbs.** Each claims body slots (hands, voice, attention).
+
+**Data versus code.**
+- Config is data: places, lines, pools, thresholds on some brains.
+- Code: every brain's logic and sequencing, every `because` line, the need thresholds and order (`fends`), the threat
+  heuristic (`enforces`), triage (`nurses`).
+- **The trade brains are long imperative scripts** (`cellars`, `restocks`, `hauls` and `refines` run 530–590 lines
+  each). Routines are code, not data.
+
+**Categories found.**
+- **Universal:** `fends` (cold, thirst, hunger, sleep), the only needs model. There is no bladder; the restroom is
+  decided in the lounge slate but not built. There is no social, boredom or work-fatigue need.
+- **Occupational:** the large majority, about 45 brains.
+- **Venue:** 1 (`crossing-ritual`).
+- **Social:** idles, random-chatter, converses, greets, introduces, reacts, remarks, tree-dialogue, frequents, follows.
+- **Narrative:** **none.** Tropes write traits; they drive no behavior.
+
+**Composition.**
+- Rows inherit and override `behaviors:` entry by entry. Seats lend `duties:`.
+- **No brain calls another.** Coordination goes only through world state or engine seams.
+- **No routine within a day exists.** The roster and `frequents` give weekly hours; sleep comes from the body. Nothing
+  orders an NPC's day.
+
+**Traits: 14 of 19 inert.** Only `converses` reads a trait (sociability). Equanimity reads sociability and boldness;
+four dialogue guards read one axis each. Ambition, generosity, humility, patience, temperance, trust, compassion,
+forgiveness, constancy, fairness, worldview, curiosity, candor and warmth drive nothing, though the bar rows author
+several. **The trait→regard baseline (`regardBaselineToward`, `compatibilityWith`) has no production caller.**
+
+**Why the bar feels off:**
+1. **Talk makes the staff talk more.** Any perceived `speech.` frame wakes every NPC's beat after a 3-second debounce
+   (`Behaved.ts:842`), which appears to bypass the 60-second ambient floor. Players talking to each other draws more
+   NPC chatter, not less, and NPC speech likely cascades NPC to NPC (not traced).
+2. **There is no step-back.** Nothing reads recent player speech, room activity or who is addressing whom. The only
+   quiet is an NPC's own `talk` conversation holding its voice.
+3. **Three chatter brains with constant urgency.** `converses` (social) strictly outranks `idles` and `random-chatter`
+   (filler), so on three staff the idle pools never run. The pools have no repeat-avoidance, though the doc claims
+   they do.
+4. **Every arrival is greeted by every staff member.** `greets` keeps no "already greeted" memory, and off-shift
+   staff greet too (issue #61). The lounge slate's once-only first-waking greeting is not built.
+5. **The budget is broken:** about one line per NPC per minute, so 4–5 a minute from the staff, against a documented
+   room budget of about 1, ceiling 2.
+
+**Unused brains:** `wanders`, `patrols`. **Doc drift:** behavior.md still describes cadence pacing and repeat-avoidance.
+
+### The conversation, in order (proposed)
+
+1. **What a routine is**: needs, duties, desires and a day, as data where possible. Categories: universal (a body),
+   occupational (a seat), venue, social, narrative.
+2. **Social presence at the bar**: sparking conversation, filling silence, stepping back when players talk. A room
+   budget and a sense of who is talking.
+3. **Traits that drive behavior**: each axis given work.
+4. **NPCs as protagonists of their own small stories**, and how players take part.
+5. **Tolla's routine**, built from 1–4.
