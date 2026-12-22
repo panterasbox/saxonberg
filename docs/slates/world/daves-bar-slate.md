@@ -1298,3 +1298,7 @@ None of it is unprompted speech.
 - **Staying for a late Jory** wins because duty outranks going home for her.
 - **Jory's lateness is his own beat's decision** (his Fickle trait, his side hustle). It is never a draw on whether he
   turns up.
+- **The exceptional day** ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Exceptional events): once, a
+  pressure in her story may top duty while Jory is late. She goes, and **Dave covers the rail for ten or fifteen game
+  minutes**, a scene of its own, remembered by the bar. It can happen; nobody knows if it does. *What pulls her away is
+  left open until her pressures are written.*

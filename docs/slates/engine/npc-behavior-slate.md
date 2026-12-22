@@ -615,3 +615,38 @@ universal in reach (everyone is always somewhere) and particular in content.
 ⭐ **Proved at Dave's Bar first.** The owner: *"I'd need to see it running but that's why we're starting with just one
 place, Dave's Bar, and detailing it before we do content en masse."* The bar's practice, its staff's activities and
 Tolla's routine are designed in full before any of it is generalized.
+
+### ⭐⭐ Exceptional events are collisions, not authored events (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"one exceptional event could be she can't stay late one day. and for about 10-15 game minutes, Dave comes
+out and tends bar until the next shift starts. this is its own scene and I only know it can happen but I don't know it
+does happen … it affects Tolla and Dave's stories, why can't Tolla stay? And Dave tending bar? I wish I was there to
+see that."*
+
+1. **An exceptional event is a collision of state.** Nothing anywhere says *"some day, Tolla leaves early."*
+   - **A person's story carries pressures that rise**: something offstage that matters (for Tolla perhaps the clerk, a
+     message from Ninefold, First Cut). Each is a story activity whose urgency can grow, as a need's does.
+   - **Most days duty wins.**
+   - **One day a pressure tops duty at the moment the relief is late**, and the beat picks the unusual winner.
+   - **Never a draw**: it comes from state at that moment ([uncertainty.md](../../uncertainty.md)). Rarity is how
+     rarely two things line up.
+   - ⭐ **Authors write pressures, not events.** The storyteller seeds possibilities; the simulation decides whether one
+     happens.
+2. **The cover is a scene of its own**, out of the shipped proprietor-cover rule (the proprietor steps behind an empty
+   rail when someone orders; [employment.md](../../subsystems/employment.md) § Cover, on demand).
+   - Same set and practice, a different cast. It begins when the bartender leaves with no relief and ends at the
+     handoff when the relief arrives.
+   - Narrated in the coverer's own style. Dave is an expert who has not poured in years: the towel comes off his
+     shoulder at last, and maybe the voice he swears he has retired.
+   - It writes its own scene record ([stage-and-simulation-slate](../world/stage-and-simulation-slate.md) § How a scene
+     is expressed). A rare scene is recognizable by its cast.
+3. **A rare scene leaves an afterglow**, so the place remembers it:
+   - **witnesses** see it whether focused or not, because it is anything but routine;
+   - **a chronicle deed** for the coverer (*"Tended the rail for twelve minutes"*);
+   - **staff dialogue gated on the scene having happened** (*"I heard Dave was behind the bar?"*), told in each
+     teller's own way;
+   - **a new layer for the one who left**: *why couldn't she stay?* The answer is the pressure that won, told only to
+     those she trusts.
+
+The event feeds three stories at once (the one who left, the one who covered, the one who was late) and becomes the
+bar's lore. **What pulls Tolla away is a story question, left open** until her pressures are written.
