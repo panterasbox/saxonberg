@@ -17,7 +17,13 @@ import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 // washed, boiled, flamed — and a kit that is merely washed seeds the wound
 // a sterile one does not. The kernel `Tool` stays uncontaminable.
 // ⭐ Held in the flame (`heat kit`) it is sterilized — `HeatedMixin` (controller-liquidity W7c).
-const SurgicalKitBase = HeatedMixin(AudibleMixin(SoilableMixin(ContaminableMixin(Tool))));
+const SurgicalKitBase = SoilableMixin(
+  HeatedMixin(
+    ContaminableMixin(
+      AudibleMixin(Tool),
+    ),
+  ),
+);
 
 export default class SurgicalKit extends SurgicalKitBase {
   /** Carried, never sideways — the personal-capital rule. */

@@ -13,7 +13,13 @@ import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 // ⭐ Soilable and Contaminable, as the surgical kit (cleanliness D14): a
 // needle can be washed, boiled or flamed, and the wound reads which.
 // ⭐ Held in the flame it is sterilized — `HeatedMixin` (controller-liquidity W7c).
-const SutureKitBase = HeatedMixin(AudibleMixin(SoilableMixin(ContaminableMixin(Tool))));
+const SutureKitBase = SoilableMixin(
+  HeatedMixin(
+    ContaminableMixin(
+      AudibleMixin(Tool),
+    ),
+  ),
+);
 
 export default class SutureKit extends SutureKitBase {
   static commandContributions: CommandContributions = {
