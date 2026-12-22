@@ -16,7 +16,7 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type Subject from '../lib/forum/Subject';
-import type { SubjectData, SubjectSurface, SubjectSurfaceSettings } from '../lib/forum/Subject';
+import type { ChatPin, SubjectData, SubjectSurface, SubjectSurfaceSettings } from '../lib/forum/Subject';
 import type SubjectCatalogue from '../platform/idea/catalogue/SubjectCatalogue';
 import type { Refusal } from '../lib/errors';
 import { SubjectLogic } from '../platform/idea/api/SubjectLogic';
@@ -228,6 +228,17 @@ export class SubjectApi {
   @CallSecurity(FromSubjectMakers)
   static async closeFor(path: string): Promise<void> {
     return logic().closeFor(path);
+  }
+
+  /**
+   * ⭐ Set a subject's chat pins (forums D19) — this logic's own write, so a
+   * moderator whose seat reaches the channel pins without holding its pen
+   * (the `fork` precedent). Gated to the chat catalogue, which asks who may
+   * pin first.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  static async setChatPins(path: string, pins: readonly ChatPin[]): Promise<void> {
+    return logic().setChatPins(path, pins);
   }
 
   /** The words a subject's leaf may not be. */

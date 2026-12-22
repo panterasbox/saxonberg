@@ -193,6 +193,16 @@ backfill carries both, so a reconnect matches a later retraction and the
 client's `appendMissing` takes the record's body for a line whose stored body
 differs. See [moderation.md](./moderation.md).
 
+### Amendment — an edit or a pin (forums D18)
+
+`RecordApi.amend({commandId}, span)` (gated to `ChannelCatalogue`) replaces
+the first `<msg>` region of every stored copy of a line, and of the rows in
+the buffer, with `span` — a chat edit's new words with *(edited)*, or the pin
+mark. Each copy keeps its own prefix. It returns `{count, amended: {owner,
+body}[]}` so the catalogue tells exactly those holders' screens. A copy with
+no `<msg>` (retracted) is left alone. `retract` admits the catalogue too —
+`chat delete`, the author's own retraction.
+
 ## `recall`
 
 **One verb, a scope argument, three corpora.** Scope is a named argument

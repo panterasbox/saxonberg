@@ -224,6 +224,22 @@ export function commandForRef(kind: string, to: string): string | null {
   return open(to);
 }
 
+/** The mark a pinned line carries (forums D19) — the forum's own pin. */
+export const PIN_MARK = '📌 ';
+
+/** A player's identity path (`<mention who>`), its playerId captured. */
+const PLAYER_IDENTITY = /^\/platform\/agent\/Avatar\/([A-Za-z0-9_-]+)$/;
+
+/**
+ * The command a mention's click sends (forums G5): a player's public card,
+ * `score @<id>` — MQL's anchor for one player anywhere. A mention of anyone
+ * else (an NPC) is not a player's card, and renders as it always did.
+ */
+export function commandForMention(who: string): string | null {
+  const m = PLAYER_IDENTITY.exec(who);
+  return m === null ? null : `score @${m[1]}`;
+}
+
 /** A `web` reference's address and domain — `http:`/`https:` only, re-checked here; else `null`. */
 export function webTarget(to: string): { href: string; domain: string } | null {
   try {
@@ -649,18 +665,44 @@ function renderNode(
       // No wrapper styling — `<msg>` is a region marker the
       // per-message-type templates consume for layout (chat's
       // hanging-indent column). For inline rendering it passes
-      // through.
-      return <React.Fragment key={key}>{children}</React.Fragment>;
+      // through, behind its pin mark when the line is pinned (forums D19).
+      return (
+        <React.Fragment key={key}>
+          {node.attrs.pinned === 'true' ? PIN_MARK : null}
+          {children}
+        </React.Fragment>
+      );
     case 'mention': {
       // A room mention names a body you perceive (`stuff-id`); a chat or
       // post mention names a person (`who`, an identity path).
       const matchesViewer =
         (ctx.viewerStuffId !== undefined && node.attrs['stuff-id'] === ctx.viewerStuffId) ||
         (ctx.viewerIdentityPath !== undefined && node.attrs.who === ctx.viewerIdentityPath);
-      return (
+      const mention = (
         <MentionSpan key={key} $self={matchesViewer}>
           {children}
         </MentionSpan>
+      );
+      // ⭐ A person's mention opens their public card (forums G5): the
+      // click sends `score @<id>`, MQL's anchor for one player anywhere.
+      const cmd = commandForMention(node.attrs.who ?? '');
+      if (cmd === null) return mention;
+      return (
+        <Tip key={key} tip={commandDoc(cmd)}>
+          <ClickableSpan
+            data-mention
+            onClick={(e) => handleAffordanceClick(e, cmd, ctx.onCommandClick)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              copyCommand(cmd);
+            }}
+            onMouseEnter={() => ctx.onCommandPreview(cmd)}
+            onMouseLeave={() => ctx.onCommandPreview(null)}
+            {...linkKeys(cmd, ctx.onCommandClick)}
+          >
+            {mention}
+          </ClickableSpan>
+        </Tip>
       );
     }
     case 'list': {

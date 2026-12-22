@@ -1,0 +1,8 @@
+# `chat edit` / `delete` / `pin` / `unpin` on a line no longer in its
+# channel's history ring — older than its last 200 lines, retracted, or from
+# before a restart (forums D17, G7).
+topic: shell.error
+facts:
+  line: number
+  channel: text
+says: "Line {{ line }} is no longer in {{ channel }}'s history."

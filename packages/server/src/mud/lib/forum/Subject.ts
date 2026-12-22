@@ -62,9 +62,28 @@ export type ChannelAnonymity = 'permitted' | 'forbidden';
  */
 export type SubjectChildren = 'anyone' | 'holder' | 'grant';
 
+/**
+ * ⭐ A line pinned in a subject's chat (forums D19): the line's command, its
+ * text as stamped (the `<msg>` span's inside, without *(edited)*), who
+ * wrote it — an identity path, ABSENT when the line was anonymous — and how
+ * the line signed them to someone who does not know them (`A weaver`),
+ * when, and who pinned it (an identity path, and their name as it read).
+ */
+export interface ChatPin {
+  commandId: string;
+  text: string;
+  by?: string;
+  handle: string;
+  at: number;
+  pinnedBy: string;
+  pinnedByName: string;
+}
+
 /** One lit surface's own settings (only the open chat has any today). */
 export interface SubjectSurfaceSettings {
   anonymity?: ChannelAnonymity;
+  /** The open chat's pinned lines, newest pin last (forums D19). */
+  pins?: ChatPin[];
 }
 
 /** A subject document's data, as stored. */
@@ -154,6 +173,11 @@ export default class Subject {
     return this.permitsAnonymity() ? 'permitted' : 'forbidden';
   }
 
+  /** The chat's pinned lines, newest pin last (forums D19). */
+  chatPins(): readonly ChatPin[] {
+    return this.#data.surfaces['open-chat']?.pins ?? [];
+  }
+
   /** Who may open subjects under this one. */
   getChildren(): SubjectChildren {
     return this.#data.children ?? 'anyone';
@@ -192,6 +216,16 @@ export default class Subject {
   withSurface(surface: SubjectSurface, settings: SubjectSurfaceSettings = {}): Subject {
     const data = this.toData();
     data.surfaces[surface] = { ...(data.surfaces[surface] ?? {}), ...settings };
+    return new Subject(this.#path, data);
+  }
+
+  /** This subject with its open chat's pins set (none clears them). */
+  withChatPins(pins: readonly ChatPin[]): Subject {
+    const data = this.toData();
+    const chat = { ...(data.surfaces['open-chat'] ?? {}) };
+    if (pins.length === 0) delete chat.pins;
+    else chat.pins = pins.map((p) => ({ ...p }));
+    data.surfaces['open-chat'] = chat;
     return new Subject(this.#path, data);
   }
 

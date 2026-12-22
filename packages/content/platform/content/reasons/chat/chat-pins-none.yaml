@@ -1,0 +1,4 @@
+# `chat pins <channel>` on a channel with nothing pinned (forums transcript).
+facts:
+  channel: text
+says: "Nothing is pinned in {{ channel }}."

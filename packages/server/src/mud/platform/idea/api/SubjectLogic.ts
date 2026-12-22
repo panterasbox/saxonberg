@@ -21,6 +21,7 @@ import Subject, {
   type SubjectData,
   type SubjectSurface,
   type SubjectSurfaceSettings,
+  type ChatPin,
 } from '../../../lib/forum/Subject';
 import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
 import type { SubjectSubscription } from '../catalogue/SubjectCatalogue';
@@ -284,6 +285,14 @@ export class SubjectLogic extends ApiLogic {
     const subject = await subjectAtImpl(path);
     if (subject === null || subject.isClosed()) return;
     await DocumentApi.saveSubjectFor(path, subject.withClosed(null).toData());
+  }
+
+  /** See {@link SubjectApi.setChatPins}. */
+  @CallSecurity(SubjectApiCallers)
+  public async setChatPins(path: string, pins: readonly ChatPin[]): Promise<void> {
+    const subject = await subjectAtImpl(path);
+    if (subject === null) return;
+    await DocumentApi.saveSubjectFor(path, subject.withChatPins(pins).toData());
   }
 
   /** See {@link SubjectApi.reservedNames}. */

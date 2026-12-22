@@ -22,6 +22,8 @@ import { PlayerApi } from '../../../../../../api/player';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
+import { MixinApi } from '../../../../../../api/mixin';
+import type { ChatLineAnswer, ChatLineRef } from '../../../../catalogue/ChannelCatalogue';
 
 export interface ChatModel extends CommandModel {
   channel?: string;
@@ -34,6 +36,8 @@ export interface ChatModel extends CommandModel {
   anon?: boolean;
   /** `chat anonymity <name> permit|forbid`. */
   setting?: string;
+  /** `chat edit|delete|pin|unpin <#>` — a gutter number on the giver's screen. */
+  line?: string;
 }
 
 export abstract class ChatControllerBase extends CommandController<ChatModel> {
@@ -78,6 +82,28 @@ export abstract class ChatControllerBase extends CommandController<ChatModel> {
         ? Mml.compose`\nMuted ${channel.getPath()}.\n`
         : Mml.compose`\nUnmuted ${channel.getPath()}.\n`,
     );
+  }
+
+  /**
+   * ⭐ The line a `chat edit|delete|pin|unpin <#>` names (forums D17): the
+   * gutter number on THIS screen and the command it resolves to here — the
+   * gutter is per surface, so it is resolved by the controller.
+   */
+  protected lineRef(model: ChatModel, context: CommandContext): ChatLineRef {
+    const number = Number((model.line ?? '').trim());
+    return { number, commandId: context.interactive?.resolveGutter(number) ?? null };
+  }
+
+  /** The giver as a person who keeps chat subscriptions, or null. */
+  protected subscriber(context: CommandContext): (Stuff & SubjectSubscriber) | null {
+    const giver = context.commandGiver;
+    return MixinApi.isSubjectSubscriber(giver) ? giver : null;
+  }
+
+  /** Word a line act's answer by its reason row, refused or done. */
+  protected async answerLine(context: CommandContext, answer: ChatLineAnswer): Promise<void> {
+    if (!answer.ok) return this.refuse(context, answer);
+    return this.sayRows(context, [{ reason: answer.reason, facts: answer.facts }]);
   }
 
   protected fail(

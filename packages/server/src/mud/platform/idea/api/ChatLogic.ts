@@ -16,6 +16,9 @@ import type {
   ChannelHistoryResult,
   ChannelNamed,
   ChannelSubscription,
+  ChatLineAnswer,
+  ChatLineRef,
+  ChatPinsResult,
 } from '../catalogue/ChannelCatalogue';
 import { TemplatePaths } from '../../../lib/paths';
 
@@ -29,6 +32,16 @@ const ChatActorCallers = SecurityPolicies.AnyOf(
     SecurityPolicies.FromMixin('SubjectSubscriberMixin'),
     SecurityPolicies.SelfSubject(0),
   ),
+);
+
+/**
+ * ⭐ A person's own act on a chat line (forums D17–D19): only the actor face,
+ * and only as the person themselves — there is no Api door to edit, retract
+ * or pin as somebody else.
+ */
+const ChatSelfCallers = SecurityPolicies.AllOf(
+  SecurityPolicies.FromMixin('SubjectSubscriberMixin'),
+  SecurityPolicies.SelfSubject(0),
 );
 
 /**
@@ -147,6 +160,30 @@ export class ChatLogic extends ApiLogic {
     avatar: Parameters<ChannelCatalogue['introduceOnLogin']>[0]
   ): Promise<void> {
     return (await requireCatalogue()).introduceOnLogin(avatar);
+  }
+
+  /** `chat edit <#> <message>` — the line's author, as themselves (D18). */
+  @CallSecurity(ChatSelfCallers)
+  public async editLine(editor: Stuff, ref: ChatLineRef, text: string): Promise<ChatLineAnswer> {
+    return (await requireCatalogue()).editLine(editor, ref, text);
+  }
+
+  /** `chat delete <#>` — the line's author retracts it (D18). */
+  @CallSecurity(ChatSelfCallers)
+  public async retractOwnLine(author: Stuff, ref: ChatLineRef): Promise<ChatLineAnswer> {
+    return (await requireCatalogue()).retractOwnLine(author, ref);
+  }
+
+  /** `chat pin <#>` / `chat unpin <#>` — the channel's holder or a seat reaching it (D19). */
+  @CallSecurity(ChatSelfCallers)
+  public async pinLine(actor: Stuff, ref: ChatLineRef, on: boolean): Promise<ChatLineAnswer> {
+    return (await requireCatalogue()).pinLine(actor, ref, on);
+  }
+
+  /** `chat pins <channel>` — its pinned lines, for a reader (D19). */
+  @CallSecurity(ChatSelfCallers)
+  public async pinsFor(reader: Stuff, word: string): Promise<ChatPinsResult> {
+    return (await requireCatalogue()).pinsFor(reader, word);
   }
 
   /** See {@link ChatApi.promoteAdHoc}. */

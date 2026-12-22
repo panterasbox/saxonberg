@@ -311,6 +311,46 @@ can read it. The ad-hoc ring moves to the new path, the handle is
 disbanded, and the catalogue posts the server's own line announcing the
 promotion.
 
+## Edit, delete and pins — a line by its gutter number (forums W5, D17–D19)
+
+`chat edit <#> <message>` · `chat delete <#>` · `chat pin <#>` / `chat unpin <#>`
+· `chat pins <channel>`. The controller resolves the gutter number on ITS
+screen to the line's `commandId` (`Interactive.resolveGutter`); the act is the
+catalogue's, through the person's own face (`SubjectSubscriberMixin.editChatLine`
+… → `ChatLogic`, gated `FromMixin(SubjectSubscriberMixin) + SelfSubject(0)` →
+`ChannelCatalogue`, gated to `ChatLogic`).
+
+- **Reach is the ring.** A line must still be in its channel's history ring
+  (200 lines, since the last restart): otherwise *"Line 12 is no longer in
+  Floor's history."* No time window (owner). A gutter number that names no
+  line at all reads *"There is no line 12 on your screen."*
+- **Whose line** is the catalogue's private `lineAuthors` (`commandId` →
+  identity path), filled in `fanOutPost` and `postAdHoc` and trimmed with the
+  ring — so an `--anon` line is editable by its author and nobody else, and
+  no payload ever names them. A group-DM line is a reactable act now (scope
+  `channel:<handle>`), which is what gives it a gutter number.
+- **A line is a `<msg>` span.** `fanOutPost`, `postAdHoc` and `Comms.tell` wrap
+  the message in `Mml.msg`. An edit restamps the text (admission, the stamp,
+  the `@here` question as a post), appends *(edited)* inside the span, and
+  `RecordApi.amend` replaces the span in every stored copy and the buffer —
+  each reader keeps their own `[Floor] Remy:` prefix; the ring is rewritten
+  the same way and the prior text kept (`priorTexts`) for the ring's life;
+  each owner's sessions get `line-retracted` with THEIR body. A new mention
+  notifies; one taken out is not recalled; `@here`/`@channel` in an edit
+  calls nobody.
+- **Delete** is `RecordApi.retract` (its second admitted caller) + the ring:
+  the line reads *retracted by its author*, replaced where it was delivered;
+  a pin of it goes.
+- **Pins** live on the subject (`surfaces['open-chat'].pins`: `commandId`,
+  stamped text, `by` — absent for an anonymous line — the away `handle`,
+  `at`, `pinnedBy`, `pinnedByName`), written by `SubjectApi.setChatPins` (the
+  logic's own write, so a seat without the pen can pin). Who may: the pen at
+  the channel's path, or a moderation seat whose reach covers it — the one
+  `mayCallWhole` question `@channel` asks. Every copy carries the mark as
+  `<msg pinned="true">` (the client draws 📌). A group DM has no pins.
+  `chat pins` lists newest pin first, each by its number on the reader's own
+  screen (`-` when it shows none).
+
 ## The standing channel — Help
 
 Help is the **Saxonberg Post's** — the saxonberg pack's subject at

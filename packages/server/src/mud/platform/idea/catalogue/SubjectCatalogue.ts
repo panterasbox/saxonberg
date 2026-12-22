@@ -22,6 +22,7 @@ import Subject, {
   type SubjectData,
   type SubjectSurface,
   type SubjectSurfaceSettings,
+  type ChatPin,
 } from '../../../lib/forum/Subject';
 import type { SubjectSubscription } from '../../../lib/forum/SubjectSubscriber';
 import type Avatar from '../../../lib/character/Avatar';
@@ -108,6 +109,11 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
           }
           settings.anonymity = anonymity;
         }
+        const pins = (raw as { pins?: unknown }).pins;
+        if (pins !== undefined) {
+          if (key !== 'open-chat') throw new Error(`subject ${path}: only the open chat has pins`);
+          settings.pins = parsePins(pins, path);
+        }
       }
       surfaces[key as SubjectSurface] = settings;
     }
@@ -189,4 +195,25 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
     else set.delete(surface);
     return this.setSubscription(avatar, path, { mutedSurfaces: [...set] });
   }
+}
+
+/** A chat's stored pins, refused when malformed (forums D19). */
+function parsePins(raw: unknown, path: string): ChatPin[] {
+  if (!Array.isArray(raw)) throw new Error(`subject ${path}: pins is a list`);
+  return raw.map((p): ChatPin => {
+    const pin = (p ?? {}) as Record<string, unknown>;
+    const word = (k: string): string => (typeof pin[k] === 'string' ? (pin[k] as string) : '');
+    if (!word('commandId') || typeof pin.at !== 'number' || !word('pinnedBy')) {
+      throw new Error(`subject ${path}: a pin names its line, when, and who pinned it`);
+    }
+    return {
+      commandId: word('commandId'),
+      text: word('text'),
+      ...(word('by') !== '' ? { by: word('by') } : {}),
+      handle: word('handle'),
+      at: pin.at,
+      pinnedBy: word('pinnedBy'),
+      pinnedByName: word('pinnedByName'),
+    };
+  });
 }

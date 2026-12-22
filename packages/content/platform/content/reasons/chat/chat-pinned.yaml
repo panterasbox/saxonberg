@@ -1,0 +1,5 @@
+# `chat pin` done (forums G7).
+facts:
+  line: number
+  channel: text
+says: "You pin line {{ line }} in {{ channel }}."

@@ -390,6 +390,17 @@ export default class ReactionRegistry extends Idea {
     return null;
   }
 
+  /** The newest gutter number this Interactive shows for `commandId`, or null (forums D19's pin listing). */
+  @CallSecurity(ReactionCallers)
+  public gutterNumberOf(interactive: Interactive, commandId: string): number | null {
+    const ring = this.gutter.get(interactive);
+    if (!ring) return null;
+    for (let i = ring.length - 1; i >= 0; i--) {
+      if (ring[i]!.commandId === commandId) return ring[i]!.frameId;
+    }
+    return null;
+  }
+
   @CallSecurity(ReactionApiCallers)
   public lastReactableActBy(subjectId: string): string | null {
     return this.lastBySubject.get(subjectId) ?? null;

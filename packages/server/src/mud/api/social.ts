@@ -49,6 +49,17 @@ export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec };
 const NoticeCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule("/platform/idea/api/ForumsLogic#ForumsLogic"),
   SecurityPolicies.FromModule("/platform/idea/catalogue/ChannelCatalogue"),
+  // ⭐ A DM's sender, for a mention in their own DM (forums, after W3): only
+  // as themselves, and only a mention — a person cannot file a notice in
+  // somebody else's name.
+  SecurityPolicies.FromMixin("CommsMixin", {
+    where: (caller, _target, _method, args) => {
+      const spec = args[1] as { kind?: unknown; sender?: unknown } | undefined;
+      // FromMixin admitted it: the caller composes CommsMixin, so it is a Stuff.
+      const self = (caller as Stuff).getIdentityPath();
+      return spec?.kind === "mention" && self !== null && spec.sender === self;
+    },
+  }),
 );
 
 // Wire types crossing to the client live in @saxonberg/types (single

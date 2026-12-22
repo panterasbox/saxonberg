@@ -4607,8 +4607,10 @@ export interface RelayChatEnvelope {
 }
 
 /**
- * ⭐ A line was **retracted** (moderation-go-live D13, D24): a moderator's
- * `delete`, or the platform's own delete of a relayed line. A game line's
+ * ⭐ A line's **body changed** (moderation-go-live D13, D24; forums D18):
+ * a moderator's `delete`, its author's `chat delete` or `chat edit`, a
+ * `chat pin` marking it — or the platform's own delete of a relayed line.
+ * (The name is narrower than the job: forums C6.) A game line's
  * retraction (`commandId`) goes only to the screens of the players who hold
  * it; a relayed line's (`relayId`) to the screens tuned to its channel and
  * that channel's own overlays. A surface replaces each line it holds whose
@@ -4624,7 +4626,7 @@ export interface LineRetractedEnvelope {
   commandId?: string;
   /** The platform's id for a relayed line. */
   relayId?: string;
-  /** What the line now reads: *removed by a moderator*. MML. */
+  /** What the line now reads — *removed by a moderator*, *retracted by its author*, or this holder's copy edited. MML. */
   body: string;
 }
 

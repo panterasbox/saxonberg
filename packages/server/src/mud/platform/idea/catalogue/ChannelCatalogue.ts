@@ -52,6 +52,7 @@ import { DocumentApi } from '../../../api/document';
 import { ModerationApi } from '../../../api/moderation';
 import { StuffApi } from '../../../api/stuff';
 import { SocialApi } from '../../../api/social';
+import { RecordApi } from '../../../api/record';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 /** Fallback when app-settings is unread (pre-warm / tests); the seeded
@@ -86,6 +87,42 @@ export type ChannelHistoryResult =
   | { ok: true; frames: readonly MessageFrame[] }
   | { ok: false; reason: string; facts: Record<string, unknown> };
 
+/**
+ * A line a chat command names (forums D17): the gutter number the person
+ * typed and the command it resolved to on their screen (null when that
+ * screen shows no such line).
+ */
+export interface ChatLineRef {
+  number: number;
+  commandId: string | null;
+}
+
+/**
+ * The answer to `chat edit` / `delete` / `pin` / `unpin`: done, worded by
+ * its reason row — with, for an edit, the editor's own line as it now
+ * reads — or refused.
+ */
+export type ChatLineAnswer =
+  | { ok: true; reason: string; facts: Record<string, unknown> }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
+
+/** One pinned line as a reader is shown it (`chat pins`, D19). */
+export interface ChatPinView {
+  commandId: string;
+  /** How the line signs its writer to this reader: `Remy`, `A weaver`. */
+  speaker: string;
+  /** The line's text, flattened. */
+  text: string;
+  pinnedBy: string;
+  /** How long ago it was pinned, in the inbox's short words: `0m`, `2h`, `1d`. */
+  age: string;
+}
+
+/** `chat pins <channel>`: the channel's title and its pins, newest pin first — or the refusal. */
+export type ChatPinsResult =
+  | { ok: true; channel: string; pins: ChatPinView[] }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
+
 /** Chat-facing subscription shape, mapped from the per-subject store. */
 export interface ChannelSubscription {
   tunedIn: boolean;
@@ -93,6 +130,9 @@ export interface ChannelSubscription {
 }
 
 const ChannelCatalogueBase = Idea;
+
+/** A person's own act on a line reaches the catalogue only through the chat logic's actor face. */
+const FromChatLogic = SecurityPolicies.FromModule('/platform/idea/api/ChatLogic#ChatLogic');
 
 export default class ChannelCatalogue extends ChannelCatalogueBase {
   /**
@@ -110,6 +150,15 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   }
   private byHandle: Map<string, AdHocChannel> = new Map();
   private history: Map<string, MessageFrame[]> = new Map();
+  /**
+   * ⭐ Who wrote each line still in a ring (forums D17): `commandId` →
+   * identity path, trimmed with the ring. An anonymous line's payload names
+   * nobody, and its author must still be able to edit it — so the author is
+   * kept HERE, where no client ever reads it.
+   */
+  private lineAuthors: Map<string, string> = new Map();
+  /** An edited line's earlier texts, oldest first, for the ring's life (forums D18, C5). */
+  private priorTexts: Map<string, string[]> = new Map();
 
   // --- Channel resolution -------------------------------------------
 
@@ -244,6 +293,15 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       });
       if (refused) throw refused;
     }
+    // ⭐ The line is an act on every member's screen (forums D17): its gutter
+    // number resolves, so its author can edit or retract it.
+    const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
+    if (commandId) {
+      ReactionApi.noteReactableAct({ commandId, subject: speaker, scope: `channel:${ad.handle}` });
+      const author = speaker.getIdentityPath();
+      if (author) this.lineAuthors.set(commandId, author);
+    }
+    const span = Mml.msg(body);
     for (const m of ad.members) {
       if (m === speaker) continue;
       MessageApi.scene(speaker)
@@ -253,7 +311,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         // ⭐ The channel in a field the record layer keeps (D6): a
         // backfilled frame filters into its channel's terminal too.
         .tags([`channel:${ad.handle}`, MessageApi.Tags.Privacy.Private])
-        .toTarget(m, Mml.compose`[${ad.handle}] ${Mml.actor(speaker)}: ${body}`)
+        .toTarget(m, Mml.compose`[${ad.handle}] ${Mml.actor(speaker)}: ${span}`)
         .payload({
           channelId: ad.handle,
           channelName: ad.handle,
@@ -267,7 +325,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       .modality('verbal-esp')
       .meta({ channelId: ad.handle })
       .tags([`channel:${ad.handle}`, MessageApi.Tags.Privacy.Private])
-      .toSelf(Mml.compose`[${ad.handle}] You: ${body}`)
+      .toSelf(Mml.compose`[${ad.handle}] You: ${span}`)
       .payload({
         channelId: ad.handle,
         channelName: ad.handle,
@@ -279,8 +337,13 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       id: SecurityApi.uuid(),
       topic: 'speech.channel',
       tags: ['audience:witness', MessageApi.Tags.Privacy.Private],
-      body: `[${ad.handle}] ${speaker.getPresentation()}: ${body}`,
-      meta: { timestamp: Date.now(), modality: 'verbal-esp', channelId: ad.handle },
+      body: Mml.compose`[${ad.handle}] ${speaker.getPresentation()}: ${span}`.toString(),
+      meta: {
+        timestamp: Date.now(),
+        modality: 'verbal-esp',
+        channelId: ad.handle,
+        ...(commandId ? { commandId } : {}),
+      },
       payload: {
         channelId: ad.handle,
         channelName: ad.handle,
@@ -360,7 +423,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // (*[lounge] Someone: …*, *[lounge] A weaver: …*) — taken after the
     // name resolves per reader; a name is unchanged.
     const speakerName = Mml.actor(speaker, { form }).capitalized();
-    const safeBody = Mml.fromMarkup(stamped.body);
+    // ⭐ The message is a `<msg>` span (forums D18): an edit replaces the
+    // span in every copy and each reader keeps their own prefix.
+    const safeBody = Mml.msg(Mml.fromMarkup(stamped.body));
     const selfBody = Mml.compose`[${channelName}] You: ${safeBody}`;
     const peerBody = Mml.compose`[${channelName}] ${speakerName}: ${safeBody}`;
 
@@ -381,6 +446,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // had a gutter number on screen that `react`/`conduct report`/`mod mute`/`mod delete
     // --msg` could never resolve. An anonymous line stays anonymous: the
     // ignore check reads a channel line's speaker off its payload only.
+    // ⭐ Who wrote the line, kept where no client reads it (D17).
+    const author = speaker.getIdentityPath();
+    if (commandId && author) this.lineAuthors.set(commandId, author);
     if (commandId) {
       ReactionApi.noteReactableAct({
         commandId,
@@ -527,7 +595,15 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       this.history.set(channelId, ring);
     }
     ring.push(frame);
-    if (ring.length > historyCap()) ring.shift();
+    while (ring.length > historyCap()) {
+      // A line out of the ring is out of reach (D17): its author and its
+      // earlier texts go with it.
+      const gone = ring.shift()?.meta?.commandId;
+      if (gone !== undefined) {
+        this.lineAuthors.delete(gone);
+        this.priorTexts.delete(gone);
+      }
+    }
   }
 
   /**
@@ -541,23 +617,245 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
   )
   public retractLine(commandId: string, body: string): number {
-    if (!commandId) return 0;
-    let n = 0;
-    for (const [channelId, ring] of this.history) {
-      if (!ring.some((f) => f.meta?.commandId === commandId)) continue;
-      this.history.set(
-        channelId,
-        ring.map((f) => {
-          if (f.meta?.commandId !== commandId) return f;
-          n++;
-          // The payload carries the line's text for structured readers;
-          // a retracted line keeps none of it.
-          const { payload: _dropped, ...rest } = f;
-          return { ...rest, body };
-        }),
+    return retractInRings(this.history, commandId, body);
+  }
+
+  // --- A line's author and holders: edit, retract, pin (forums D17–D19) ---
+
+  /**
+   * ⭐ `chat edit <#> <message>` (D18): the line's author replaces its
+   * message. The new text is stamped and admitted as a new line would be;
+   * every stored copy, the ring and the screens of exactly those who hold
+   * the line read the new span with *(edited)*; the earlier text is kept
+   * for the ring's life. A NEW mention notifies; one taken out is not
+   * recalled. No time window (owner) — the reach is the ring's.
+   */
+  @CallSecurity(FromChatLogic)
+  public async editLine(editor: Stuff, ref: ChatLineRef, text: string): Promise<ChatLineAnswer> {
+    AccessApi.requireActor(editor);
+    const found = await this.lineFor(editor, ref);
+    if (found instanceof Refusal) return refusedBy(found);
+    if (!this.wrote(editor, found.commandId)) return { ok: false, reason: 'chat-not-your-line', facts: {} };
+    const { channel } = found;
+    let inner: string;
+    let stamped: { body: string; mentions: readonly string[]; mass: 'here' | 'channel' | null } | null = null;
+    if (channel !== null) {
+      const refused = await SubjectApi.mayPost(editor, channel);
+      if (refused !== null) return refusedBy(refused);
+      const moderated = this.moderated(editor, `channel:${channel.getPath()}`, text, false, channel.getTitle());
+      if (moderated !== null) return refusedBy(moderated);
+      const s = await WikiApi.stamp(text, CHAT_SPOILERS);
+      if (!s.ok) return { ok: false, reason: s.reason, facts: s.facts };
+      if (s.mass !== null && !(await this.mayCallWhole(editor, channel))) {
+        return { ok: false, reason: 'mention-mass-not-held', facts: { channel: inSentence(channel.getTitle()), mass: s.mass } };
+      }
+      stamped = s;
+      inner = s.body;
+    } else {
+      const ad = this.byHandle.get(found.channelId);
+      const moderated = this.moderated(editor, 'realm', text, (ad?.members.size ?? 0) <= 2);
+      if (moderated !== null) return refusedBy(moderated);
+      inner = Mml.escape(text);
+    }
+    const oldSpan = msgSpanOf(found.frame.body) ?? '';
+    const pinned = PINNED_ATTR.test(oldSpan);
+    const span = spanOf(`${inner} (edited)`, pinned);
+    const prior = textOf(found.frame);
+    if (prior !== null) {
+      this.priorTexts.set(found.commandId, [...(this.priorTexts.get(found.commandId) ?? []), prior]);
+    }
+    amendInRings(this.history, found.commandId, span, text);
+    await this.tellHolders(found.commandId, await RecordApi.amend({ commandId: found.commandId }, span));
+    if (channel !== null && pinned) {
+      await SubjectApi.setChatPins(
+        channel.getPath(),
+        channel.chatPins().map((p) => (p.commandId === found.commandId ? { ...p, text: inner } : p)),
       );
     }
-    return n;
+    if (channel !== null && stamped !== null) {
+      const before = mentionsIn(oldSpan);
+      const anonymous = !hasSpeaker(found.frame);
+      const form: PresentationForm = anonymous ? 'handle' : channel.permitsAnonymity() ? 'acquainted' : 'bare';
+      await this.noticeNamed(
+        editor,
+        channel,
+        { body: stamped.body, mentions: stamped.mentions.filter((m) => !before.has(m)), mass: null },
+        { form, anonymous },
+      );
+    }
+    return { ok: true, reason: 'chat-edited', facts: { channel: found.name, text: Mml.flatten(inner) } };
+  }
+
+  /**
+   * ⭐ `chat delete <#>` (D18): the line's author retracts it — every copy,
+   * the ring and its holders' screens read *retracted by its author*, as a
+   * moderator's delete reads *removed by a moderator*. A pin of it goes.
+   */
+  @CallSecurity(FromChatLogic)
+  public async retractOwnLine(author: Stuff, ref: ChatLineRef): Promise<ChatLineAnswer> {
+    AccessApi.requireActor(author);
+    const found = await this.lineFor(author, ref);
+    if (found instanceof Refusal) return refusedBy(found);
+    if (!this.wrote(author, found.commandId)) return { ok: false, reason: 'chat-not-your-line', facts: {} };
+    const body = Mml.em('retracted by its author').toString();
+    retractInRings(this.history, found.commandId, body);
+    this.priorTexts.delete(found.commandId);
+    const { owners } = await RecordApi.retract({ commandId: found.commandId }, body);
+    await this.tellHolders(found.commandId, { amended: owners.map((owner) => ({ owner, body })) });
+    const channel = found.channel;
+    if (channel !== null && channel.chatPins().some((p) => p.commandId === found.commandId)) {
+      await SubjectApi.setChatPins(
+        channel.getPath(),
+        channel.chatPins().filter((p) => p.commandId !== found.commandId),
+      );
+    }
+    return { ok: true, reason: 'chat-retracted', facts: { channel: inSentence(found.name) } };
+  }
+
+  /**
+   * ⭐ `chat pin <#>` / `chat unpin <#>` (D19): the channel's holder — the
+   * pen at its path — or a moderation seat whose reach covers it (the
+   * question `mod` asks, asked once in {@link mayCallWhole}). The pin is
+   * kept on the subject; every copy of the line carries the pin mark.
+   */
+  @CallSecurity(FromChatLogic)
+  public async pinLine(actor: Stuff, ref: ChatLineRef, on: boolean): Promise<ChatLineAnswer> {
+    AccessApi.requireActor(actor);
+    const found = await this.lineFor(actor, ref);
+    if (found instanceof Refusal) return refusedBy(found);
+    const channel = found.channel;
+    // A group DM has no path, and so no pins (D19).
+    if (channel === null) return { ok: false, reason: 'subject-no-pen', facts: { path: found.channelId } };
+    if (!(await this.mayCallWhole(actor, channel))) {
+      return { ok: false, reason: 'subject-no-pen', facts: { path: channel.getPath() } };
+    }
+    const facts = { line: ref.number, channel: inSentence(found.name) };
+    const oldSpan = msgSpanOf(found.frame.body) ?? '';
+    const pins = channel.chatPins().filter((p) => p.commandId !== found.commandId);
+    if (on) {
+      const by = hasSpeaker(found.frame) ? this.lineAuthors.get(found.commandId) : undefined;
+      const pinner = actor.getIdentityPath() ?? '';
+      pins.push({
+        commandId: found.commandId,
+        text: innerOf(oldSpan).replace(/ \(edited\)$/, ''),
+        ...(by !== undefined ? { by } : {}),
+        handle: awaySignature(found.frame, this.lineAuthors.get(found.commandId), channel),
+        at: Date.now(),
+        pinnedBy: pinner,
+        pinnedByName: nameOf(actor),
+      });
+    }
+    await SubjectApi.setChatPins(channel.getPath(), pins);
+    const span = spanOf(innerOf(oldSpan), on);
+    if (span !== oldSpan) {
+      amendInRings(this.history, found.commandId, span, null);
+      await this.tellHolders(found.commandId, await RecordApi.amend({ commandId: found.commandId }, span));
+    }
+    return { ok: true, reason: on ? 'chat-pinned' : 'chat-unpinned', facts };
+  }
+
+  /** ⭐ `chat pins <channel>` (D19): its pinned lines as `reader` is shown them, newest pin first. */
+  @CallSecurity(FromChatLogic)
+  public async pinsFor(reader: Stuff, word: string): Promise<ChatPinsResult> {
+    AccessApi.requireActor(reader);
+    const ad = this.byHandle.get(word);
+    if (ad) {
+      if (!this.isAdHocMember(reader, ad)) return { ok: false, reason: 'not-channel-member', facts: { name: word } };
+      return { ok: true, channel: ad.handle, pins: [] };
+    }
+    const named = await this.resolveFor(reader, word);
+    if (!named.ok) return named;
+    const channel = named.channel;
+    const form: PresentationForm = channel.permitsAnonymity() ? 'acquainted' : 'bare';
+    const pins = [...channel.chatPins()].reverse().map((p): ChatPinView => {
+      const body = p.by !== undefined ? (StuffApi.findByIdentityPath(p.by)[0] ?? null) : null;
+      const speaker =
+        body !== null && MixinApi.isSensor(reader)
+          ? Mml.flatten(Mml.actor(body, { form }).capitalized().toString(reader))
+          : p.handle;
+      return { commandId: p.commandId, speaker, text: Mml.flatten(p.text), pinnedBy: p.pinnedByName, age: ageOf(Date.now() - p.at) };
+    });
+    return { ok: true, channel: inSentence(channel.getTitle()), pins };
+  }
+
+  /**
+   * The line `ref` names for `actor`, in a ring of a channel they may
+   * read: its channel (null for a group DM), its frame and its name — or
+   * why not. ⚠ A line out of the ring (older than its last 200, or from
+   * before a restart) is out of reach (D17).
+   */
+  private async lineFor(
+    actor: Stuff,
+    ref: ChatLineRef,
+  ): Promise<
+    | { commandId: string; channelId: string; frame: MessageFrame; channel: Subject | null; name: string }
+    | Refusal
+  > {
+    const commandId = ref.commandId;
+    if (commandId === null) return new Refusal('chat-no-such-line', { line: ref.number });
+    for (const [channelId, ring] of this.history) {
+      const frame = ring.find((f) => f.meta?.commandId === commandId);
+      if (frame === undefined) continue;
+      const ad = this.byHandle.get(channelId);
+      if (ad) {
+        if (!this.isAdHocMember(actor, ad)) break;
+        if (msgSpanOf(frame.body) === null) return new Refusal('chat-line-gone', { line: ref.number, channel: ad.handle });
+        return { commandId, channelId, frame, channel: null, name: ad.handle };
+      }
+      const named = await this.resolveFor(actor, channelId);
+      if (!named.ok) break;
+      const name = named.channel.getTitle();
+      // A retracted line is no longer one to edit or pin.
+      if (msgSpanOf(frame.body) === null) return new Refusal('chat-line-gone', { line: ref.number, channel: name });
+      return { commandId, channelId, frame, channel: named.channel, name };
+    }
+    // Gone from the ring: name the channel when the act still says where it landed.
+    const scope = ReactionApi.actInfo(commandId)?.scope ?? '';
+    const where = scope.startsWith('channel:') ? scope.slice('channel:'.length) : '';
+    if (where !== '') {
+      const ad = this.byHandle.get(where);
+      const channel = ad ? null : await SubjectApi.subjectAt(where);
+      const name = ad ? ad.handle : channel?.getTitle();
+      if (name !== undefined) return new Refusal('chat-line-gone', { line: ref.number, channel: name });
+    }
+    return new Refusal('chat-no-such-line', { line: ref.number });
+  }
+
+  /** Did `who` write the line `commandId` (D17's side map, by identity)? */
+  private wrote(who: Stuff, commandId: string): boolean {
+    const author = this.lineAuthors.get(commandId);
+    return author !== undefined && author === who.getIdentityPath();
+  }
+
+  /** The admission question a line is asked (moderation-go-live D2), for an edit's new text. */
+  private moderated(speaker: Stuff, node: string, text: string, isPrivate: boolean, where?: string): Refusal | null {
+    if (!MixinApi.isCitizen(speaker)) return null;
+    return speaker.expressionRefusal({
+      kind: 'speech',
+      node: new ModerationNode(node),
+      ...(where !== undefined ? { where } : {}),
+      text,
+      freeSlots: [],
+      private: isPrivate,
+    });
+  }
+
+  /**
+   * ⭐ Tell exactly the people who hold a line what it reads now (D18, P17):
+   * each owner's sessions get the `line-retracted` envelope with THEIR
+   * copy's body — the envelope that means *this line's body changed*.
+   */
+  private async tellHolders(
+    commandId: string,
+    changed: { amended: ReadonlyArray<{ owner: string; body: string }> },
+  ): Promise<void> {
+    for (const { owner, body } of changed.amended) {
+      const holder = PlayerApi.findAvatarByPlayerId(owner);
+      // getInteractives() is undefined on an avatar mid-teardown.
+      for (const interactive of holder?.getInteractives() ?? []) {
+        interactive.sendEnvelope({ type: 'line-retracted', commandId, body });
+      }
+    }
   }
 
   /**
@@ -808,4 +1106,111 @@ function signatureFor(speaker: Stuff, form: PresentationForm, who: string): stri
   }
   if (form === 'bare' && MixinApi.isNamed(speaker) && speaker.getName()) return speaker.getName();
   return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());
+}
+
+/** A refusal handed on as a line answer. */
+function refusedBy(r: Refusal): { ok: false; reason: string; facts: Record<string, unknown> } {
+  return { ok: false, reason: r.reason, facts: (r.facts ?? {}) as Record<string, unknown> };
+}
+
+/** A line's `<msg>` region (forums D18). */
+const MSG_SPAN = /<msg(?:\s[^>]*)?>[\s\S]*?<\/msg>/;
+/** The pin mark on a line's `<msg>` (D19). */
+const PINNED_ATTR = /^<msg\s[^>]*\bpinned="true"/;
+
+/** The `<msg>` region of a body, or null when it has none (a retracted line). */
+function msgSpanOf(body: string): string | null {
+  return MSG_SPAN.exec(body)?.[0] ?? null;
+}
+
+/** The inside of a `<msg>` region. */
+function innerOf(span: string): string {
+  return span.replace(/^<msg(?:\s[^>]*)?>/, '').replace(/<\/msg>$/, '');
+}
+
+/** A `<msg>` region around `inner` (markup), with the pin mark when pinned. */
+function spanOf(inner: string, pinned: boolean): string {
+  return pinned ? `<msg pinned="true">${inner}</msg>` : `<msg>${inner}</msg>`;
+}
+
+/** The people a span mentions (`<mention who>`), by identity path. */
+function mentionsIn(span: string): Set<string> {
+  return new Set([...span.matchAll(/<mention\s[^>]*\bwho="([^"]*)"/g)].map((m) => m[1]!));
+}
+
+/** Did the line name its speaker (an anonymous line's payload has no speaker ref)? */
+function hasSpeaker(frame: MessageFrame): boolean {
+  return (frame.payload as { speaker?: unknown } | undefined)?.speaker !== undefined;
+}
+
+/** The line's text as its writer typed it, from the ring frame's payload. */
+function textOf(frame: MessageFrame): string | null {
+  const text = (frame.payload as { text?: unknown } | undefined)?.text;
+  return typeof text === 'string' ? text : null;
+}
+
+/** Retract `commandId` in every ring: each frame reads `body` and keeps no payload text. */
+function retractInRings(history: Map<string, MessageFrame[]>, commandId: string, body: string): number {
+  if (!commandId) return 0;
+  let n = 0;
+  for (const [channelId, ring] of history) {
+    if (!ring.some((f) => f.meta?.commandId === commandId)) continue;
+    history.set(
+      channelId,
+      ring.map((f) => {
+        if (f.meta?.commandId !== commandId) return f;
+        n++;
+        // The payload carries the line's text for structured readers;
+        // a retracted line keeps none of it.
+        const { payload: _dropped, ...rest } = f;
+        return { ...rest, body };
+      }),
+    );
+  }
+  return n;
+}
+
+/** Amend `commandId` in every ring: its `<msg>` region becomes `span` (and its payload text `text`, when given). */
+function amendInRings(history: Map<string, MessageFrame[]>, commandId: string, span: string, text: string | null): void {
+  for (const [channelId, ring] of history) {
+    if (!ring.some((f) => f.meta?.commandId === commandId)) continue;
+    history.set(
+      channelId,
+      ring.map((f) => {
+        if (f.meta?.commandId !== commandId || msgSpanOf(f.body) === null) return f;
+        const body = f.body.replace(MSG_SPAN, () => span);
+        const payload =
+          text !== null && f.payload !== undefined ? { ...(f.payload as Record<string, unknown>), text } : f.payload;
+        return { ...f, body, ...(payload !== undefined ? { payload } : {}) };
+      }),
+    );
+  }
+}
+
+/**
+ * How a pinned line signs its writer to a reader the writer is not loaded
+ * for: the name on a channel that names everyone, else the handle — never
+ * a name the line would not have shown (D19).
+ */
+function awaySignature(frame: MessageFrame, author: string | undefined, channel: Subject): string {
+  const speaker = author !== undefined ? (StuffApi.findByIdentityPath(author)[0] ?? null) : null;
+  if (speaker === null) return 'Someone';
+  if (hasSpeaker(frame) && !channel.permitsAnonymity() && MixinApi.isNamed(speaker) && speaker.getName()) {
+    return speaker.getName();
+  }
+  return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());
+}
+
+/** A person's name as a pin records who pinned (their own name). */
+function nameOf(who: Stuff): string {
+  return MixinApi.isNamed(who) && who.getName() ? who.getName() : who.getPresentation();
+}
+
+/** How long ago, in the inbox's short words: `0m`, `2m`, `1h`, `3d`. */
+function ageOf(ms: number): string {
+  const m = Math.floor(Math.max(0, ms) / 60000);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  return `${Math.floor(h / 24)}d`;
 }

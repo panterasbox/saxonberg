@@ -135,6 +135,21 @@ export interface RetractResult {
 }
 
 /**
+ * What an amendment changed (forums D18): each owner's copy of the line as
+ * it now reads, so the editor's catalogue can tell exactly those holders'
+ * screens — each keeps its own prefix (`[Floor] Remy:`), only the `<msg>`
+ * span changed. Like {@link RetractResult}'s owner set, it goes only to the
+ * caller that wrote it, to address the holders — never a read.
+ */
+export interface AmendResult {
+  readonly count: number;
+  readonly amended: ReadonlyArray<{ readonly owner: string; readonly body: string }>;
+}
+
+/** The first `<msg …>…</msg>` region of a stored body (forums D18). */
+const MSG_SPAN = /<msg(?:\s[^>]*)?>[\s\S]*?<\/msg>/;
+
+/**
  * A plain-text excerpt around the first matched term.
  *
  * `recall` output is **quoted**, not re-rendered: an excerpt is
@@ -433,6 +448,49 @@ export class RecordLogic extends ApiLogic {
       throw err;
     }
     return { count: n, owners: [...owners] };
+  }
+
+  /* ─── amend ─── */
+
+  /**
+   * See {@link RecordApi.amend}. Every owner's copy of the line — the rows
+   * still in the write buffer and the stored ones — has its first `<msg>`
+   * region replaced by `span`; a copy with no such region (retracted, or
+   * composed before the region existed) is left as it is. ⚠ A write
+   * across owners, never a read, as {@link retract} is.
+   */
+  @CallSecurity(RecordApiCallers)
+  public async amend(key: { commandId: string }, span: string): Promise<AmendResult> {
+    const commandId = key.commandId;
+    if (!commandId || !MSG_SPAN.test(span)) return { count: 0, amended: [] };
+    const amended = new Map<string, string>();
+    let n = 0;
+    for (const row of this.buffer) {
+      if (row.commandId !== commandId || !MSG_SPAN.test(row.body)) continue;
+      row.body = row.body.replace(MSG_SPAN, () => span);
+      amended.set(row.owner, row.body);
+      n++;
+    }
+    if (!connected()) return { count: n, amended: [...amended].map(([owner, body]) => ({ owner, body })) };
+    try {
+      const rows = await PersistApi.find(Collections.PlayerFrames, { commandId });
+      const writes: Array<{ doc: Record<string, unknown>; key: readonly ['owner', 'seq']; insert: false }> = [];
+      for (const r of rows) {
+        const body = typeof r.body === 'string' ? r.body : '';
+        if (typeof r.owner !== 'string' || !MSG_SPAN.test(body)) continue;
+        const next = body.replace(MSG_SPAN, () => span);
+        writes.push({ doc: { owner: r.owner, seq: r.seq, body: next }, key: ['owner', 'seq'] as const, insert: false });
+        amended.set(r.owner, next);
+      }
+      if (writes.length > 0) await PersistApi.saveMany(Collections.PlayerFrames, writes);
+      n += writes.length;
+    } catch (err) {
+      // Loud: an edit that did not reach the store comes back unedited on
+      // the next reconnect's backfill.
+      console.error('[record] amendment write failed', err);
+      throw err;
+    }
+    return { count: n, amended: [...amended].map(([owner, body]) => ({ owner, body })) };
   }
 
   /* ─── read ─── */

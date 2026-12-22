@@ -26,7 +26,12 @@ import type { ArgumentRelation } from '../../api/forums';
 import type { BoardView, EntryHistory, EntryReactionSpec, ForumAnswer } from '../../api/forums';
 import type { SubjectAnswer } from '../../api/subject';
 import type { AdHocChannel } from '../social/AdHocChannel';
-import type { ChannelSubscription } from '../../platform/idea/catalogue/ChannelCatalogue';
+import type {
+  ChannelSubscription,
+  ChatLineAnswer,
+  ChatLineRef,
+  ChatPinsResult,
+} from '../../platform/idea/catalogue/ChannelCatalogue';
 import { StuffApi } from '../../api/stuff';
 // eslint-disable-next-line no-restricted-imports -- the F2 actor face: a subscriber's subject/chat/forum verbs forward into the comms logic singletons exactly as the api facades do (the Combustible/Energized precedent)
 import { SubjectLogic } from '../../platform/idea/api/SubjectLogic';
@@ -111,6 +116,14 @@ export interface SubjectSubscriber {
     opts?: { anonymous?: boolean },
   ): Promise<void>;
   /** Every channel this actor may see. */
+  /** `chat edit <#> <message>` — edit your own line (forums D18). */
+  editChatLine(ref: ChatLineRef, text: string): Promise<ChatLineAnswer>;
+  /** `chat delete <#>` — retract your own line (forums D18). */
+  retractChatLine(ref: ChatLineRef): Promise<ChatLineAnswer>;
+  /** `chat pin <#>` / `chat unpin <#>` — the channel's holder or its moderators (D19). */
+  pinChatLine(ref: ChatLineRef, on: boolean): Promise<ChatLineAnswer>;
+  /** `chat pins <channel>` — its pinned lines (D19). */
+  chatPins(word: string): Promise<ChatPinsResult>;
   visibleChannels(): Promise<{ persistent: Subject[]; adHoc: AdHocChannel[] }>;
   /** The chat-facing subscription for `channel`. */
   channelSubscription(channel: Subject): Promise<ChannelSubscription>;
@@ -283,6 +296,26 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
         body,
         opts,
       );
+    }
+
+    /** `chat edit <#> <message>` — edit your own line (forums D18). */
+    public editChatLine(ref: ChatLineRef, text: string): Promise<ChatLineAnswer> {
+      return chatLogic().editLine(this as unknown as Stuff, ref, text);
+    }
+
+    /** `chat delete <#>` — retract your own line (forums D18). */
+    public retractChatLine(ref: ChatLineRef): Promise<ChatLineAnswer> {
+      return chatLogic().retractOwnLine(this as unknown as Stuff, ref);
+    }
+
+    /** `chat pin <#>` / `chat unpin <#>` (forums D19). */
+    public pinChatLine(ref: ChatLineRef, on: boolean): Promise<ChatLineAnswer> {
+      return chatLogic().pinLine(this as unknown as Stuff, ref, on);
+    }
+
+    /** `chat pins <channel>` (forums D19). */
+    public chatPins(word: string): Promise<ChatPinsResult> {
+      return chatLogic().pinsFor(this as unknown as Stuff, word);
     }
 
     public visibleChannels(): Promise<{

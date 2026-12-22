@@ -1,0 +1,5 @@
+# `chat unpin` done (forums G7).
+facts:
+  line: number
+  channel: text
+says: "You unpin line {{ line }} in {{ channel }}."

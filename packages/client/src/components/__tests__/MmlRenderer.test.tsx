@@ -473,13 +473,27 @@ describe("⭐ a stamped mention names a PERSON (forums W3)", () => {
     expect(getComputedStyle(theirs).fontWeight).toBe("400");
   });
 
-  // The public card a mention opens (G5) has no command and no lines yet — reported as a gap; until then no click.
-  it("runs no command", () => {
+  // G5 (owner, after W3): a player's mention opens their public card — `score @<id>`.
+  it("opens the person's card: `score @<id>`", () => {
     const onCommandClick = vi.fn();
     render(
       <MmlRenderer text={`<mention who="${ME}">@Me</mention>`} onCommandClick={onCommandClick} onCommandPreview={() => undefined} />,
     );
     fireEvent.click(screen.getByText("@Me"));
+    expect(onCommandClick).toHaveBeenCalledWith("score @me");
+  });
+
+  it("a mention of anyone but a player runs no command", () => {
+    const onCommandClick = vi.fn();
+    render(
+      <MmlRenderer text={`<mention who="/test/npc/dave">@Dave</mention>`} onCommandClick={onCommandClick} onCommandPreview={() => undefined} />,
+    );
+    fireEvent.click(screen.getByText("@Dave"));
     expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("a pinned line's <msg> carries the pin mark (forums D19)", () => {
+    render(<MmlRenderer text={`<msg pinned="true">hello</msg>`} onCommandClick={() => undefined} onCommandPreview={() => undefined} />);
+    expect(screen.getByText(/📌/)).toBeTruthy();
   });
 });

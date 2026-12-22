@@ -27,6 +27,7 @@ import { Refusal } from "../errors";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
 import { WikiApi } from "../../api/wiki";
+import { SocialApi } from "../../api/social";
 import { ScheduleApi } from "../../api/schedule";
 import { WorldClockApi } from "../../api/worldclock";
 import { SubscriptionApi, type SubscribableFieldDescriptor } from "../../api/subscription";
@@ -323,7 +324,9 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       const stamped = await WikiApi.stamp(text, CHAT_SPOILERS);
       // A `[[…]]` naming two kinds asks which (G1): nothing is sent. Thrown; the command's root words it.
       if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
-      const parsed = Mml.fromMarkup(stamped.body);
+      // ⭐ The message is a `<msg>` span (forums D18): the chat template
+      // reads the region, and the line reads the same on every surface.
+      const parsed = Mml.msg(Mml.fromMarkup(stamped.body));
       const isMulti = targets.length > 1;
       const channelMeta = opts?.channelId ? { channelId: opts.channelId } : {};
       const recipientRefs = targets.map((t) => MessageApi.refOf(t));
@@ -408,6 +411,30 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
       this._lastOutboundDmCohort = [...targets];
       this.spendOnHost();
+
+      // ⭐ A mention in a DM files a notice (forums, owner after W3): "Remy
+      // mentioned you in a direct message." — told to the people the line
+      // REACHED, never a third party it named: a notice carries an excerpt,
+      // and a DM's words are its recipients' alone.
+      const sender = operator.getIdentityPath();
+      if (sender !== null && stamped.mentions.length > 0) {
+        const text = Mml.flatten(stamped.body);
+        for (const t of targets) {
+          const who = t.getIdentityPath();
+          if (who === null || !stamped.mentions.includes(who)) continue;
+          await SocialApi.notice(who, {
+            kind: "mention",
+            sender,
+            anonymous: false,
+            fromWords: Mml.flatten(
+              Mml.actor(operator).capitalized().toString(MixinApi.isSensor(t) ? t : undefined),
+            ),
+            place: `dm:${sender}`,
+            placeWords: "a direct message",
+            text,
+          });
+        }
+      }
     }
 
     aetherWord(): string {
