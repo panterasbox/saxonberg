@@ -215,6 +215,28 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   }
 
   /**
+   * ⭐⭐ **The drain read** (sanitation D9): where the premises at `path`
+   * sends its waste — {@link waterOf} reversed, the same walk over
+   * `wasteSink`. The cited sink's template path, `'none'` for a premises
+   * declared to drain nowhere, or `''` when nothing up the chain says.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
+    const parcel = this.coveringImpl(path);
+    let record: ParcelRecord | null = parcel;
+    const seen = new Set<string>();
+    while (record) {
+      const sink = record.getWasteSink();
+      if (sink !== "") return { sink, parcel };
+      const parent = record.getParentParcel();
+      if (parent === null || seen.has(parent)) break;
+      seen.add(parent);
+      record = this.coverage.exact(parent)[0] ?? null;
+    }
+    return { sink: "", parcel };
+  }
+
+  /**
    * Every parcel row citing water source `sourcePath` — the twin of
    * {@link parcelsOnFeeder}. A keyed read.
    */
@@ -507,6 +529,12 @@ export default class ParcelRegistry extends ParcelRegistryBase {
         // the claim's two seeds — an authored order and a starting
         // enrollment — on a record that states neither.
         let changed = false;
+        // …and its drain (sanitation D9), on a record that cites none.
+        const drain = claim.wasteSink ?? "";
+        if (drain !== "" && existing.getWasteSink() === "") {
+          existing.setWasteSink(drain);
+          changed = true;
+        }
         const power = claim.powerSource ?? "";
         if (power !== "" && existing.getPowerSource() === "") {
           existing.setPowerSource(power);
@@ -541,6 +569,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setFeeder(claim.feeder ?? "");
     record.setPowerBand(claim.powerBand ?? null);
     record.setWaterSource(claim.waterSource ?? "");
+    record.setWasteSink(claim.wasteSink ?? "");
     record.setPowerSource(claim.powerSource ?? "");
     record.setPowerOrder(claim.powerOrder ?? []);
     record.setDemandResponse(claim.demandResponse ?? false);

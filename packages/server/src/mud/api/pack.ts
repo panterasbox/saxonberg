@@ -76,6 +76,8 @@ export interface RequiredTitle {
   powerBand?: string;
   /** Where this premises takes its water: a supply path or `none` (water-supply build). */
   waterSource?: string;
+  /** Where this premises' waste goes: a sink path or `none` (sanitation D9). */
+  wasteSink?: string;
   /** This premises' own power source — a template path; beside a feeder, its backup (power-utility S11). */
   powerSource?: string;
   /** The order this premises' power meter starts with: appliance template paths (power-utility S11). */

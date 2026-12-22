@@ -2,7 +2,8 @@
  * WaterFixture — plumbed water you can work at: a wash basin, a tap, a
  * standpipe. Its matter is water, it is the thing that affords `wash`, and
  * ⭐⭐ **it gives what its SUPPLY gives, and nothing from nowhere**
- * (water-supply build, D2): a fixture resolves its premises (the room it
+ * (water-supply build, D2 — the resolution itself is `SuppliedMixin`'s
+ * since sanitation N5, shared with a toilet's cistern): a fixture resolves its premises (the room it
  * stands in — a keyed holding room by its persistence key), asks the parcel
  * registry where that premises takes its water (`ParcelApi.waterOf`), loads
  * that supply on use, and reads it. A premises that cites nothing reads
@@ -66,29 +67,19 @@ import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { BulkAffordance } from '../../lib/bulk/Bulkable';
 import type { MarkupAugmenter } from '../../api/mml';
-import { StuffApi } from '../../api/stuff';
 import type Material from '../../lib/material/Material';
-import { MixinApi } from '../../api/mixin';
 import { ParcelApi } from '../../api/parcel';
-import { ZoneApi } from '../../api/zone';
-import { NavigationApi } from '../../api/navigation';
-import { AppApi } from '../../api/app';
 import { WorldClockApi } from '../../api/worldclock';
-import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { WaterHardness } from '../../lib/cleanliness/WaterHardness';
-import PipeRun from './PipeRun';
 import type WaterHose from './WaterHose';
-import Street from '../place/Street';
-import WaterStore from './WaterStore';
+import { SuppliedMixin } from '../../lib/supply/Supplied';
 import '../../lib/supply/WaterChemistry';
 import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
 import {
   SUPPLY_STATE_GLOSS,
-  type SupplyReport,
   type SupplyReporting,
   type SupplyServing,
   type SupplyState,
-  type WaterSupply,
 } from '../../lib/supply/SupplyState';
 import { MaterialApi } from '../../api/material';
 
@@ -119,28 +110,6 @@ function supplyAugmenter(text: string, host: Stuff): string {
   return text;
 }
 
-/** Numeric dial with a call-site fallback (the water pack's `dial` shape). */
-function dial(key: string, fallback: number): number {
-  try {
-    const raw = AppApi.setting(key);
-    if (raw === '' || raw == null) return fallback;
-    const n = Number.parseFloat(raw);
-    return Number.isFinite(n) ? n : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-/** A supply as the fixture holds it — the shape, read structurally. */
-type Supply = Stuff & WaterSupply;
-
-/**
- * How the fixture's water was last resolved. `pending` = never asked
- * (sync reads are silent and empty); `natural` = it is its own source;
- * `unplumbed` = its premises cites nothing (or `none`); `missing` = it cites
- * a supply that would not load; `supply` = resolved.
- */
-type Resolution = 'pending' | 'natural' | 'unplumbed' | 'missing' | 'supply';
 
 // The same order `Receptacle` uses, and for the same reason: Thermal outer
 // of Bulkable, so a holder's heat capacity derives from what is in it.
@@ -151,33 +120,14 @@ const FOULED_WATER_PATH = '/stuff/idea/material/bulk/fouled-water';
 // ⭐ A piped outlet has a VALVE (the browser walk: the public health
 // officer had no way to take a fouled standpipe out of service). `switch
 // standpipe off` shuts it; it reads `off` in the shipped vocabulary.
-const WaterFixtureBase = WaterDrawableMixin(SwitchableMixin(ThermalMixin(BulkableMixin(Thing))));
+// ⭐ Supplied (sanitation N5): the premises, the supply it cites, the head
+// and the pipe — the same resolution a toilet's cistern draws through.
+const WaterFixtureBase = WaterDrawableMixin(SwitchableMixin(SuppliedMixin(ThermalMixin(BulkableMixin(Thing)))));
 
 export default class WaterFixture
   extends WaterFixtureBase
   implements SupplyServing, SupplyReporting
 {
-  /**
-   * ⭐⭐ A NAMED supply this fixture is plumbed to — an identity path, or
-   * `''` to read its premises' citation (the ordinary case). A named source
-   * wins over the premises: a yard hydrant on a district main is the
-   * district's, whatever the lot behind it declares.
-   */
-  protected suppliedBy = '';
-
-  /**
-   * ⭐ This fixture IS a source — a leat, a pond, a spring-fed trough — and
-   * runs on its own water, endlessly. An author's declaration; the default
-   * is that a fixture is plumbed to something.
-   */
-  protected natural = false;
-
-  /**
-   * ⭐ It draws its share whether anybody uses it or not — the fountain's
-   * *calix* bore (D24). Counted in its supply's demand.
-   */
-  protected continuous = false;
-
   /**
    * ⭐ How hard this fixture's water is when it is its own source (a well, a
    * spring) — `null` when it does not say. A fixture on a supply answers the
@@ -186,24 +136,10 @@ export default class WaterFixture
   protected hardnessDgh: number | null = null;
 
   static fieldMeta: FieldMeta = {
-    suppliedBy: { persistent: true, authorable: true, ref: 'identity:relation' },
-    natural: { persistent: true, authorable: true },
-    continuous: { persistent: true, authorable: true },
     hardnessDgh: { persistent: true, authorable: true },
   };
 
   static markupAugmenters: MarkupAugmenter[] = [supplyAugmenter, hardnessAugmenter];
-
-  /** Transient: how the water was last resolved, and against what. */
-  private _resolution: Resolution = 'pending';
-  private _sourcePath = '';
-  private _supply: Supply | null = null;
-  /** Head of water over this outlet, m — `null` when either end is unknown. */
-  private _headM: number | null = null;
-  /** The premises' declared land use — the tap's words and its rank (D6). */
-  private _landUse = '';
-  /** The share of a full draw this outlet gets from its supply (D6). */
-  private _share = 1;
 
   // ⭐ Plumbed in. A live drive walked out of Dave's Bar carrying the
   // wash basin — 30 kg is well inside a person's lift, so encumbrance
@@ -219,126 +155,9 @@ export default class WaterFixture
     this.setOn(true);
   }
 
-  public getSuppliedBy(): string {
-    return this.suppliedBy;
-  }
-  public setSuppliedBy(value: string): void {
-    this.suppliedBy = typeof value === 'string' ? value.trim() : '';
-    this._resolution = 'pending';
-  }
-
-  public isNatural(): boolean {
-    return this.natural;
-  }
-  public setNatural(value: boolean): void {
-    this.natural = value === true;
-    this._resolution = 'pending';
-  }
-
-  public isContinuous(): boolean {
-    return this.continuous;
-  }
-  public setContinuous(value: boolean): void {
-    this.continuous = value === true;
-  }
-
-  // ---------- the premises, and the supply it cites ----------
-
-  /**
-   * ⭐ The premises this fixture stands on — the path the parcel registry is
-   * asked about. The room at the end of the containment walk; ⭐ a keyed
-   * holding room answers by its PERSISTENCE KEY (`<lot extent>/<leaf>`),
-   * because its template path is the shared row every lot's kitchen clones
-   * from, and that row resolves the district, not the lot.
-   */
-  public resolvePremisesPath(): string | null {
-    const self = this as unknown as Stuff;
-    let cursor: Stuff = self;
-    const seen = new Set<string>();
-    while (MixinApi.isContainable(cursor)) {
-      const next = cursor.getContainer() as Stuff | null;
-      if (next === null || seen.has(next.stuffId)) break;
-      seen.add(next.stuffId);
-      cursor = next;
-    }
-    if (cursor === self) return null;
-    if (MixinApi.isPersistable(cursor)) {
-      const key = cursor.getPersistenceKey();
-      if (key !== null && key.startsWith('/')) return key;
-    }
-    return cursor.getTemplatePath();
-  }
-
-  /**
-   * Where this fixture's water comes from, by path — sync, a trie read: the
-   * named source, else the premises' citation. `''` = nothing.
-   */
-  private citedSourcePath(): string {
-    if (this.suppliedBy !== '') return this.suppliedBy;
-    const premises = this.resolvePremisesPath();
-    if (premises === null) return '';
-    const water = ParcelApi.waterOf(premises);
-    return water.source === 'none' ? '' : water.source;
-  }
-
-  /**
-   * ⭐ Resolve the supply and this outlet's head. Async, on the settle path
-   * every draw verb already awaits; re-run each settle, so a premises a
-   * plumber has just connected is read at the next draw. The supply loads
-   * on use (`StuffApi.singleton` — a supply composes `SingletonMixin`, so
-   * the room that props it later adopts the same instance).
-   */
-  public async ensureSupply(): Promise<void> {
-    if (this.natural) {
-      this._resolution = 'natural';
-      this._supply = null;
-      this._headM = null;
-      return;
-    }
-    const path = this.citedSourcePath();
-    if (path === '') {
-      this._resolution = 'unplumbed';
-      this._sourcePath = '';
-      this._supply = null;
-      this._headM = null;
-      return;
-    }
-    if (path !== this._sourcePath || this._supply === null || this._supply.isDestroyed()) {
-      this._sourcePath = path;
-      try {
-        this._supply = await StuffApi.singleton<Supply>(path);
-      } catch {
-        this._supply = null;
-      }
-    }
-    if (this._supply === null) {
-      this._resolution = 'missing';
-      this._supply = null;
-      this._headM = null;
-      return;
-    }
-    // ⭐⭐ A room has water because a pipe brings it (D10): the supply alone
-    // is not enough. A natural source needs none, a fixture on a NAMED
-    // source is its own pipe (a hydrant on the district main), a public
-    // outlet on a street has its pipe under the street, and a store
-    // standing in the same room feeds the tap beside it.
-    // ⭐ A tap implies its pipe: a plumbed room with no run in it yet stands
-    // its own up here, once (`Plumbed`) — no author props one.
-    if (this.needsRun(this._supply)) {
-      if (this.runOf() === null) await this.standUpRun();
-      if (this.soundRun() === null) {
-        this._resolution = 'unplumbed';
-        this._headM = null;
-        return;
-      }
-    }
-    this._resolution = 'supply';
-    this._headM = await this.resolveHead(this._supply);
-    // ⭐ Its rank in a shortage is its premises' land use (D6): the market
-    // fountain before the brewery before the house.
-    const premises = this.resolvePremisesPath();
-    this._landUse = premises === null ? '' : ParcelApi.landUseOf(premises);
-    this._share = await this._supply.shareFor(this.shortageRank()).catch(() => 1);
+  /** A coupled hose's sprinkler is brought current whenever this outlet is. */
+  protected override async onSupplySettled(): Promise<void> {
+    await super.onSupplySettled();
     await this.settleHoses();
   }
 
@@ -369,179 +188,16 @@ export default class WaterFixture
     }
   }
 
-  /**
-   * Its rank in a shortage (D6). A PUBLIC outlet is civic whatever the
-   * ground under it is zoned: the fountain's continuous bore, and an
-   * outlet standing in a street (the market standpipe — the square is a
-   * commercial parcel, and the browser walk found the public standpipe
-   * going weak with the trades). Otherwise its premises' land use.
-   */
-  private shortageRank(): string {
-    if (this.continuous || this.roomOf() instanceof Street) return 'civic';
-    return this._landUse;
-  }
-
-  /** The room this fixture stands in — the end of its containment walk. */
-  private roomOf(): Stuff | null {
-    const self = this as unknown as Stuff;
-    let cursor: Stuff = self;
-    while (MixinApi.isContainable(cursor)) {
-      const next = cursor.getContainer() as Stuff | null;
-      if (next === null) break;
-      cursor = next;
-    }
-    return cursor === self ? null : cursor;
-  }
-
-  /** The run in this fixture's room, whatever its state, or `null`. */
-  public runOf(): PipeRun | null {
-    const room = this.roomOf();
-    if (room === null) return null;
-    // A run rides the room's `props:` (its contents) or hangs as a fixture;
-    // either way it is the room's own, read locally — never a search.
-    const here: Stuff[] = [
-      ...(MixinApi.isContainer(room) ? (room.getContents() as Stuff[]) : []),
-      ...(MixinApi.isAdornable(room) ? (room.getFixtures() as readonly Stuff[]) : []),
-    ];
-    for (const f of here) {
-      if (f instanceof PipeRun && f.getRunKind() === 'room') return f;
-    }
-    return null;
-  }
-
-  /** Have this fixture's room stand up the run its plumbing names (`Plumbed`). */
-  private async standUpRun(): Promise<void> {
-    const room = this.roomOf();
-    if (room !== null && MixinApi.isPlumbed(room)) await room.plumbingRun();
-  }
-
-  /** The room's run when it carries water, after its frost is read. */
-  private soundRun(): PipeRun | null {
-    const run = this.runOf();
-    if (run === null) return null;
-    run.reconcileFrost(WorldClockApi.getNow().rawValue());
-    return run.isSound() ? run : null;
-  }
-
-  /** Does this outlet need a pipe in its room to reach `supply`? */
-  private needsRun(supply: Supply): boolean {
-    if (this.suppliedBy !== '') return false;
-    const room = this.roomOf();
-    if (room instanceof Street) return false;
-    if (supply instanceof WaterStore && MixinApi.isContainable(supply) && supply.getContainer() === room) {
-      return false;
-    }
-    return true;
-  }
-
-  /** The supply as last resolved — a SYNC read for hot paths; null = none. */
-  private supplyNow(): Supply | null {
-    if (this._resolution === 'pending') void this.ensureSupply().catch(() => {});
-    return this._resolution === 'supply' ? this._supply : null;
-  }
-
-  /**
-   * ⭐ Head of water over this outlet, m: the supply's water surface minus
-   * the outlet's own elevation (its room's zone elevation + its storey).
-   * `null` when either end is unknown — which reads as full head, never as
-   * none.
-   */
-  private async resolveHead(supply: Supply): Promise<number | null> {
-    const surface = await supply.supplyHeadM().catch(() => null);
-    if (surface === null) return null;
-    const outlet = await this.outletElevationM();
-    if (outlet === null) return null;
-    return surface - outlet;
-  }
-
-  /**
-   * This outlet's elevation, m ASL: its room's zone elevation plus the
-   * room's storey × the storey height (D4). A room in no structure, or on
-   * the implicit storey, stands at its zone's elevation.
-   */
-  public async outletElevationM(): Promise<number | null> {
-    const self = this as unknown as Stuff;
-    let room: Stuff = self;
-    while (MixinApi.isContainable(room)) {
-      const next = room.getContainer() as Stuff | null;
-      if (next === null) break;
-      room = next;
-    }
-    const ground = await ZoneApi.elevationFor(room).catch(() => null);
-    if (ground === null) return null;
-    return ground + this.storeyIndexOf(room) * dial(AppSettingKeys.constructionStoreyHeightM, 3);
-  }
-
-  /**
-   * How many storeys up the room stands: the depth of its storey in its
-   * structure's `on:` chain (0 = the ground). One question, asked of the
-   * structure the room belongs to.
-   */
-  private storeyIndexOf(room: Stuff): number {
-    const path = room.getTemplatePath();
-    if (!path) return 0;
-    const structure = NavigationApi.structureAtNow(path);
-    if (structure === null) return 0;
-    let storey = structure.storeyOf(path);
-    let depth = 0;
-    const seen = new Set<string>();
-    while (storey?.on !== undefined && !seen.has(storey.key)) {
-      seen.add(storey.key);
-      depth++;
-      storey = structure.storeyByKey(storey.on);
-    }
-    return depth;
-  }
-
-  /**
-   * ⭐ What a hose coupled to this outlet is fed with, as last settled: the
-   * head the water stands at above it, its rank's share in a shortage, and
-   * what the supply can give — or `null` when nothing flows under pressure
-   * (a natural source has no head; an unplumbed or dry one gives nothing).
-   * A sprinkler throws by it (water supply, the review).
-   */
-  public pressureNow(): { headM: number; share: number; availableL: number } | null {
-    if (this.natural) return null;
-    const supply = this.supplyNow();
-    if (supply === null || this.supplyStateNow() !== null) return null;
-    const head = this._headM;
-    if (head === null || !(head > 0)) return null;
-    const share = this._share > 0 && this._share < 1 ? this._share : 1;
-    return { headM: head, share, availableL: supply.availableL() };
-  }
-
-  /** Is the head so low a draw gives only a trickle? */
-  public runsWeak(): boolean {
-    if (this.supplyNow() === null) return false;
-    // A rank given part of its demand in a shortage trickles (D6).
-    if (this._share > 0 && this._share < 1) return true;
-    const head = this._headM;
-    return head !== null && head > 0 && head < dial(AppSettingKeys.waterWeakHeadM, 3);
-  }
-
   // ---------- the six-and-one words ----------
 
   /**
-   * Why this fixture gives nothing, or `null`. A natural source, and a
-   * fixture not yet resolved, say nothing (the second is empty all the
-   * same — see {@link isBulkEmpty}).
+   * Why this fixture gives nothing, or `null` — ⭐ the valve first: a shut
+   * outlet gives nothing, whatever its supply. Then the supply's words.
    */
-  public supplyStateNow(): SupplyState | null {
-    if (this.natural) return null;
-    // The valve first: a shut outlet gives nothing, whatever its supply.
+  public override supplyStateNow(): SupplyState | null {
+    if (this.isNatural()) return null;
     if (!this.isOn()) return 'off';
-    const supply = this.supplyNow();
-    if (this._resolution === 'pending') return null;
-    if (supply === null) return 'unplumbed';
-    const state = supply.supplyStateNow();
-    if (state !== null) return state;
-    // ⭐ Its rank has gone dry in a shortage — more is asked of the supply
-    // than it carries, and this outlet is the one that goes without.
-    if (this._share <= 0) return 'overdrawn';
-    // ⭐ The water stands below this outlet: the source has nothing to give
-    // HERE, whatever it gives the ground floor.
-    if (this._headM !== null && this._headM <= 0) return 'dry';
-    return null;
+    return super.supplyStateNow();
   }
 
   /**
@@ -554,7 +210,7 @@ export default class WaterFixture
     await super.settleBulk(affordance);
     if (affordance !== 'interior') return;
     await this.ensureSupply();
-    const supply = this._resolution === 'supply' ? this._supply : null;
+    const supply = this.currentSupply();
     // ⭐ The supply's whole chemistry where it says (water-supply D8) — so a
     // pail from this tap carries the main's acidity and salt as well as its
     // hardness — else its hardness alone, else this fixture's own.
@@ -565,7 +221,7 @@ export default class WaterFixture
     const dgh = fromSupply ?? this.hardnessDgh;
     // ⭐ A fouled supply delivers fouled water — the material whose dose is
     // the dysentery — and clean water again once it clears.
-    if (chemistry !== null && chemistry.fouled !== undefined && !this.natural) {
+    if (chemistry !== null && chemistry.fouled !== undefined && !this.isNatural()) {
       const want = chemistry.fouled ? FOULED_WATER_PATH : PLAIN_WATER_PATH;
       if (this.getBulkMaterialPath('interior') !== want) {
         // The settle names the water, and loads it (load-on-use D2 c).
@@ -574,7 +230,7 @@ export default class WaterFixture
     }
     // ⭐ What stood in the room's pipe since the last draw comes out first
     // (D8/D10): a lead run in soft acid water has leached into it overnight.
-    const run = supply !== null && this.needsRun(supply) ? this.runOf() : null;
+    const run = supply !== null ? this.pipeRunFor() : null;
     const standing = run?.standingWater(chemistry) ?? null;
     if (dgh === null && chemistry === null && standing === null) return;
     this.setBulkPayload('interior', {
@@ -594,13 +250,7 @@ export default class WaterFixture
   public override getBulkAvailable(affordance: BulkAffordance): number {
     if (affordance !== 'interior') return super.getBulkAvailable(affordance);
     if (this.getBulkMaterialPath('interior') === null) return 0;
-    if (this.natural) return Infinity;
-    const supply = this.supplyNow();
-    if (supply === null || this.supplyStateNow() !== null) return 0;
-    const available = supply.availableL();
-    return this.runsWeak()
-      ? Math.min(available, dial(AppSettingKeys.waterWeakDrawL, 2))
-      : available;
+    return this.supplyAvailableL();
   }
 
   public override isBulkEmpty(affordance: BulkAffordance): boolean {
@@ -614,8 +264,8 @@ export default class WaterFixture
       super.debitBulk(affordance, litres);
       return;
     }
-    if (this.natural) return;
-    this.supplyNow()?.drawL(litres);
+    if (this.isNatural()) return;
+    this.currentSupply()?.drawL(litres);
     // The draw flushed the pipe: fresh water stands in it now.
     if (litres > 0) this.runOf()?.flush();
   }
@@ -624,7 +274,7 @@ export default class WaterFixture
   public override bulkWhyEmpty(affordance: BulkAffordance): string | null {
     if (affordance !== 'interior') return super.bulkWhyEmpty(affordance);
     const state = this.supplyStateNow();
-    if (state === 'unplumbed' && this._supply !== null) {
+    if (state === 'unplumbed' && this.resolvedSupply() !== null) {
       // ⭐ On a supply, but the pipe in this room is missing or failed (the
       // browser walk: a burst scullery pipe read "this house isn't on any
       // supply" in a house that was).
@@ -641,70 +291,12 @@ export default class WaterFixture
         ? "Nothing comes out — this house isn't on any supply."
         : "Nothing comes out — this place isn't on any supply.";
     }
-    if (state === 'dry' && this._headM !== null && this._headM <= 0) {
+    const head = this.supplyHeadOverM();
+    if (state === 'dry' && head !== null && head <= 0) {
       return 'Nothing comes out — the water stands below here.';
     }
     if (state !== null) return `Nothing comes out: ${SUPPLY_STATE_GLOSS[state]}.`;
     return null;
-  }
-
-  /**
-   * ⭐ `analyze water <tap>` reads the SUPPLY — the tap has no working of its
-   * own to show, and the whole lesson is that what you see at the tap is
-   * decided somewhere else — then what this outlet's height makes of it.
-   */
-  public async supplyReport(nowS: number): Promise<SupplyReport> {
-    await this.ensureSupply();
-    const label = this.getPresentation();
-    if (this.natural) {
-      return {
-        label,
-        state: null,
-        lines: ['It draws on its own source, and nothing upstream decides whether it runs.'],
-      };
-    }
-    const supply = this._resolution === 'supply' ? this._supply : null;
-    if (supply === null) {
-      return {
-        label,
-        state: 'unplumbed',
-        lines: [
-          this._resolution === 'missing'
-            ? `It is plumbed to ${this._sourcePath}, which cannot be found.`
-            : `unplumbed — ${SUPPLY_STATE_GLOSS.unplumbed}.`,
-        ],
-      };
-    }
-    const report = await supply.supplyReport(nowS);
-    const lines = [...report.lines];
-    // ⭐ What a shortage leaves THIS outlet (D6) — the main's report says it
-    // is short; only the outlet can say whose rank goes without (the
-    // browser walk: a tap on a short main read exactly like a full one).
-    const rank = this.shortageRank();
-    const rankWord =
-      rank === 'civic' ? 'public outlets' : rank === 'commercial' || rank === 'industrial' ? 'the trades' : 'houses';
-    if (this._share <= 0) {
-      lines.push(`more is asked of it than it carries, and ${rankWord} go without — nothing reaches this outlet`);
-    } else if (this._share < 1) {
-      lines.push(
-        `more is asked of it than it carries: ${rankWord} get ${Math.round(this._share * 100)}% of their share — it runs weak`,
-      );
-    }
-    const head = this._headM;
-    if (head !== null) {
-      lines.push(
-        head <= 0
-          ? `the water stands ${(-head).toFixed(1)} m below this outlet — nothing reaches it`
-          : head < dial(AppSettingKeys.waterWeakHeadM, 3)
-            ? `${head.toFixed(1)} m of head over this outlet — it runs weak`
-            : `${head.toFixed(1)} m of head over this outlet`,
-      );
-    }
-    return {
-      label: report.label,
-      state: this.supplyStateNow(),
-      lines,
-    };
   }
 
   /** Sideways: anyone in the room with the basin can wash at it. */

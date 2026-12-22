@@ -37,6 +37,14 @@ purpose: |
   gated field data, interpreted by the energy pack, which stands the source
   up on use.
 
+  ⭐ `wasteSink` (sanitation D9) — the `waterSource` reversed: the
+  template path of where this premises' waste goes (a sewer's disposal
+  conduit, a reclaimer, a midden), `none` for a premises that drains
+  nowhere, or `''` to inherit the covering parcel's. A toilet asks it at
+  the flush and loads the sink on use. Title-gated field data; empty on
+  every row but the ones a pack's claim cites. Wiped with the rest of the
+  collection, and re-granted from the claims at the next install.
+
   ⭐ `powerPayer` (alpha-places, the owner 2026-12-12) — who pays the
   power bill of a premises on this ground: an account owner's identity
   path (`/compact/executive/organization/treasury`, a house's path), or `''` to inherit the

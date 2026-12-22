@@ -15,6 +15,8 @@ import Food from "../../../platform/idea/material/Food";
 import Residue from "../../../platform/idea/material/Residue";
 import Animal from "../../../platform/idea/species/Animal";
 import Receptacle from "../../../platform/thing/Receptacle";
+import Toilet from "../../../platform/thing/Toilet";
+import type { WasteLoad } from "../../supply/WasteSink";
 import Place from "../../stuff/Place";
 import { ContainmentApi } from "../../../api/containment";
 import { SoilableMixin } from "../../cleanliness/Soilable";
@@ -213,6 +215,55 @@ describe("relieve (sanitation W2)", () => {
       c.setBladderL(0.3);
       c.adjustReserve("hydration", Quantity.of(-80, "%"));
       expect((await go(c, "here")).urine).toBe("dark");
+    });
+  });
+
+  describe("at a toilet (W3, D9)", () => {
+    /** A toilet beside the body, its flush answered by `flushes`. */
+    function atToilet(c: Creature, answer: "flushed" | "kept" | "full"): { toilet: Toilet; taken: WasteLoad[] } {
+      const g = standOn(c);
+      const toilet = makeStuff(() => new Toilet());
+      ContainmentApi.move(toilet as never, g as never);
+      const taken: WasteLoad[] = [];
+      vi.spyOn(toilet, "take").mockImplementation(async (load: WasteLoad) => {
+        taken.push(load);
+        return answer;
+      });
+      return { toilet, taken };
+    }
+
+    it("⭐ bare relieve uses the toilet you stand at: one load, flushed, the urine read", async () => {
+      const c = body();
+      const { taken } = atToilet(c, "flushed");
+      c.setBladderL(0.4);
+      c.setBowelKg(0.25);
+      const done = await go(c, null);
+      expect(done).toMatchObject({ sink: "toilet", toilet: "flushed", bladder: true, bowel: true, urine: "pale", paper: false });
+      expect(taken).toHaveLength(1);
+      expect(taken[0]!.urineL).toBeCloseTo(0.4, 6);
+      expect(taken[0]!.solidsKg).toBeCloseTo(0.25, 6);
+      expect(c.getBladderL()).toBe(0);
+      expect(c.getBowelKg()).toBe(0);
+      // ⭐ Going leaves something on your hands (no paper here: a good deal).
+      expect(c.handCleanliness()).toBeLessThan(1);
+    });
+
+    it("a toilet that won't flush: the bowl keeps it, and the body still went", async () => {
+      const c = body();
+      atToilet(c, "kept");
+      c.setBladderL(0.4);
+      const done = await go(c, null);
+      expect(done).toMatchObject({ sink: "toilet", toilet: "kept", bladder: true });
+      expect(c.getBladderL()).toBe(0);
+    });
+
+    it("a full bowl takes nothing: nothing went", async () => {
+      const c = body();
+      atToilet(c, "full");
+      c.setBladderL(0.4);
+      const done = await go(c, null);
+      expect(done).toMatchObject({ sink: "toilet", toilet: "full", bladder: false, bowel: false });
+      expect(c.getBladderL()).toBeCloseTo(0.4, 6);
     });
   });
 

@@ -875,6 +875,12 @@ export const Mixins = {
   WaterPowered: 'WaterPoweredMixin',
   // ⭐ A source a grid carries, at a posted rate (power-utility D1).
   PowerSource: 'PowerSourceMixin',
+  // ⭐ Where a premises' waste goes — a sewer, a reclaimer, a midden
+  // (sanitation N3, a protocol).
+  WasteSink: 'WasteSinkMixin',
+  // ⭐ Draws on its premises' water supply — a tap, a toilet's cistern
+  // (sanitation N5).
+  Supplied: 'SuppliedMixin',
   // ⭐ Keeps premises' meters for one utility kind — what the platform's
   // `power` verb asks (power-utility S17, D15).
   MeterKeeper: 'MeterKeeperMixin',

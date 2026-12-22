@@ -1,0 +1,253 @@
+/**
+ * ⭐⭐ A toilet is a bowl on a drain (sanitation N4, D9, D11, D26).
+ *
+ * It flushes when it is sound, has water from its premises' supply, and its
+ * premises cites a sink that serves it and can take a load now — and then
+ * the load goes down with the flush water, the cistern draws, and it wears.
+ * Any no, and the bowl keeps it; a bowl with no room takes nothing more.
+ */
+
+import '../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import Toilet from '../Toilet';
+import Basin from '../Basin';
+import Midden from '../Midden';
+import Good from '../../../lib/stuff/Good';
+import Room from '../../place/Room';
+import Material from '../../../lib/material/Material';
+import Residue from '../../idea/material/Residue';
+import { StuffApi } from '../../../api/stuff';
+import { ParcelApi } from '../../../api/parcel';
+import { ZoneApi } from '../../../api/zone';
+import { ContainmentApi } from '../../../api/containment';
+import { MixinApi } from '../../../api/mixin';
+import { Quantity } from '../../../lib/quantity';
+import { WasteLoad, WasteSinkMixin } from '../../../lib/supply/WasteSink';
+import { CarriedLoads } from '../../../lib/cleanliness/CarriedLoads';
+import type { SupplyReport, SupplyState } from '../../../lib/supply/SupplyState';
+import { installDirtKinds } from '../../../lib/cleanliness/__tests__/soil-fixtures';
+import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+
+const MAIN = '/test/thing/main';
+const SINK = '/test/thing/sewer';
+const PREMISES = '/test/place/house/wc';
+const URINE = '/stuff/idea/material/bulk/urine';
+const WASTE = '/stuff/idea/material/organic/waste';
+
+/** A main in the `WaterSupply` shape. */
+class FakeSupply extends Good {
+  public state: SupplyState | null = null;
+  public levelL = Infinity;
+  public drawn = 0;
+  supplyStateNow(): SupplyState | null {
+    return this.state;
+  }
+  async supplyHeadM(): Promise<number | null> {
+    return null;
+  }
+  drawL(litres: number): number {
+    const given = Math.min(litres, this.levelL);
+    this.drawn += given;
+    if (Number.isFinite(this.levelL)) this.levelL -= given;
+    return given;
+  }
+  availableL(): number {
+    return this.state === null ? this.levelL : 0;
+  }
+  serves(): boolean {
+    return true;
+  }
+  async shareFor(): Promise<number> {
+    return 1;
+  }
+  async supplyReport(): Promise<SupplyReport> {
+    return { label: 'the main', state: this.state, lines: [] };
+  }
+  async readWaterChemistry(): Promise<null> {
+    return null;
+  }
+  async readWaterHardnessDgh(): Promise<null> {
+    return null;
+  }
+}
+
+/** A sewer in the `WasteSink` protocol: it records what it took. */
+class FakeSink extends WasteSinkMixin(Good) {
+  public taken: WasteLoad[] = [];
+  public state: SupplyState | null = null;
+  public servesIt = true;
+  public override serves(): boolean {
+    return this.servesIt;
+  }
+  public override sinkState(): SupplyState | null {
+    return this.state;
+  }
+  public override async takeWaste(load: WasteLoad): Promise<void> {
+    this.taken.push(load);
+  }
+}
+
+function material(path: string, make: () => Material = () => new Material()): void {
+  if (StuffApi.findByTemplatePath(path)) return;
+  makeStuffAtPath(() => {
+    const m = make();
+    m.setName(path.split('/').pop() ?? 'm');
+    return m;
+  }, path);
+}
+
+let main: FakeSupply;
+let sink: FakeSink;
+
+function toilet(): Toilet {
+  const room = makeStuffAtPath(() => new Room(), PREMISES) as Room;
+  const t = makeStuff(() => {
+    const x = new Toilet();
+    x.setShortDescription('toilet');
+    x.setInteriorCapacity(Quantity.of(3, 'L'));
+    // A named source is its own pipe: no room run to stand up in a unit world.
+    x.setSuppliedBy(MAIN);
+    return x;
+  });
+  ContainmentApi.move(t, room);
+  return t;
+}
+
+const use = (urineL = 0.4, solidsKg = 0): WasteLoad => new WasteLoad({ urineL, solidsKg });
+
+beforeEach(() => {
+  StuffApi.clearAll();
+  installDirtKinds([
+    { key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 },
+    { key: 'grease', adjective: 'greasy', form: 'film', answersTo: ['surfactant'], waterLifts: 0.2 },
+  ] as Record<string, unknown>[]);
+  material(URINE);
+  material(WASTE, () => new Residue());
+  main = makeStuffAtPath(() => new FakeSupply(), MAIN) as FakeSupply;
+  sink = makeStuffAtPath(() => new FakeSink(), SINK) as FakeSink;
+  vi.spyOn(ParcelApi, 'landUseOf').mockReturnValue('residential');
+  vi.spyOn(ParcelApi, 'wasteOf').mockReturnValue({ sink: SINK, parcel: null });
+  vi.spyOn(ZoneApi, 'elevationFor').mockResolvedValue(null);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('the flush (D9)', () => {
+  it('⭐ sound, watered and drained: the load goes down with the cistern, and it wears', async () => {
+    const t = toilet();
+    const before = t.getCondition();
+    const carrying = new CarriedLoads({ salmonella: { load: 1, from: '/p/mara', actId: null } });
+    expect(await t.take(new WasteLoad({ urineL: 0.4, solidsKg: 0.2, carrying }))).toBe('flushed');
+    expect(sink.taken).toHaveLength(1);
+    const went = sink.taken[0]!;
+    expect(went.urineL).toBeCloseTo(0.4, 6);
+    expect(went.solidsKg).toBeCloseTo(0.2, 6);
+    expect(went.waterL).toBeCloseTo(9, 6);
+    expect(went.carrying.get('salmonella')?.from).toBe('/p/mara');
+    expect(main.drawn).toBeCloseTo(9, 6);
+    expect(t.getCondition()).toBeLessThan(before);
+    expect(t.getBulkAmount('interior').rawValue()).toBe(0);
+    // Ordinary use leaves a film with nobody's name on it (D11).
+    expect(t.soilAt('')).toBeGreaterThan(0);
+  });
+
+  it('asks the drain its premises cites, by the premises path', async () => {
+    const t = toilet();
+    await t.take(use());
+    expect(ParcelApi.wasteOf).toHaveBeenCalledWith(PREMISES);
+  });
+
+  it.each([
+    ['no drain cited', () => vi.spyOn(ParcelApi, 'wasteOf').mockReturnValue({ sink: '', parcel: null })],
+    ['a drain declared none', () => vi.spyOn(ParcelApi, 'wasteOf').mockReturnValue({ sink: 'none', parcel: null })],
+    ['a sink that does not serve this premises', () => (sink.servesIt = false)],
+    ['a sink that can take nothing now (the reclaimer with no mana)', () => (sink.state = 'off')],
+    ['the supply shut off', () => (main.state = 'off')],
+    ['a cistern the supply cannot fill', () => (main.levelL = 4)],
+  ])('⭐ the bowl keeps it — %s', async (_why, arrange) => {
+    const t = toilet();
+    arrange();
+    expect(await t.take(use(0.4, 0.2))).toBe('kept');
+    expect(sink.taken).toHaveLength(0);
+    expect(t.getBulkMaterialPath('interior')).toBe(WASTE);
+    const bowl = t.bowlLoad();
+    expect(bowl.urineL).toBeCloseTo(0.4, 6);
+    expect(bowl.solidsKg).toBeCloseTo(0.2, 6);
+  });
+
+  it('a worn-out toilet will not flush until it is repaired (D26)', async () => {
+    const t = toilet();
+    t.setCondition(0.05);
+    expect(t.isBroken()).toBe(true);
+    expect(await t.take(use())).toBe('kept');
+    expect(main.drawn).toBe(0);
+    t.setCondition(1);
+    // ⭐ The next good flush takes what the bowl held with it.
+    expect(await t.take(use(0.3))).toBe('flushed');
+    expect(sink.taken[0]!.urineL).toBeCloseTo(0.7, 6);
+    expect(t.bowlLoad().isEmpty()).toBe(true);
+  });
+
+  it('a bowl with no room left takes nothing more: full', async () => {
+    const t = toilet();
+    sink.state = 'off';
+    expect(await t.take(use(1.4))).toBe('kept');
+    expect(await t.take(use(1.4))).toBe('kept');
+    expect(await t.take(use(0.4))).toBe('full');
+    expect(t.bowlLoad().urineL).toBeCloseTo(2.8, 6);
+  });
+
+  it('wears out with use: a toilet flushed often enough breaks', async () => {
+    const t = toilet();
+    let flushes = 0;
+    while (!t.isBroken() && flushes < 500) {
+      await t.take(use(0.1));
+      flushes++;
+    }
+    expect(t.isBroken()).toBe(true);
+    expect(flushes).toBeGreaterThan(50);
+  });
+});
+
+describe('the basin gets dirty (N6)', () => {
+  it('a wash at it leaves a film', async () => {
+    const water = '/stuff/idea/material/bulk/water';
+    material(water);
+    StuffApi.findByTemplatePath<Material>(water)!.setTags(['water', 'liquid']);
+    const b = makeStuff(() => {
+      const x = new Basin();
+      x.interiorBulk = true;
+      x.setNatural(true);
+      x.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(water)!);
+      return x;
+    });
+    expect(MixinApi.isSoilable(b)).toBe(true);
+    expect(b.soilAt('')).toBe(0);
+    expect((await b.drawWaterFor(b)).ok).toBe(true);
+    // The film is load: a basin is marked after enough washes.
+    expect(b.soilAt("")).toBeGreaterThan(0);
+  });
+});
+
+describe('the midden is a sink (D10)', () => {
+  it('serves its own parcel, heaps the waste as compost, and lets the flush water soak away', async () => {
+    material('/stuff/idea/material/bulk/compost');
+    const yard = makeStuffAtPath(() => new Room(), '/test/place/farm/yard') as Room;
+    const heap = makeStuff(() => {
+      const m = new Midden();
+      m.setInteriorCapacity(Quantity.of(100, 'L'));
+      return m;
+    });
+    ContainmentApi.move(heap, yard);
+    vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockImplementation(
+      (p: string) => ({ getExtent: () => (p.startsWith('/test/place/farm') ? '/test/place/farm' : '/elsewhere') }) as never,
+    );
+    expect(heap.serves('/test/place/farm/house/wc')).toBe(true);
+    expect(heap.serves('/test/place/town/wc')).toBe(false);
+    expect(heap.sinkState()).toBeNull();
+    await heap.takeWaste(new WasteLoad({ urineL: 0.4, solidsKg: 0.21, waterL: 9 }));
+    expect(heap.getBulkAmount('interior').rawValue()).toBeCloseTo(0.6, 6);
+  });
+});

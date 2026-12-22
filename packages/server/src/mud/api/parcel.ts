@@ -183,6 +183,17 @@ export class ParcelApi {
     return logic().waterOf(path);
   }
 
+  /**
+   * ⭐⭐ **The drain read** (sanitation D9): where the premises at `path`
+   * sends its waste — a sink's template path (a sewer, a reclaimer, a
+   * midden), `'none'` (declared to drain nowhere), or `''` (nothing up the
+   * chain says). {@link waterOf} reversed; a toilet resolves it at the flush
+   * and loads the sink on use.
+   */
+  public static wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
+    return logic().wasteOf(path);
+  }
+
   /** Every parcel row citing water source `sourcePath` — the twin of {@link parcelsOnFeeder}. */
   public static async parcelsOnWaterSource(sourcePath: string): Promise<ParcelRecord[]> {
     return logic().parcelsOnWaterSource(sourcePath);

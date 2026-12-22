@@ -115,6 +115,7 @@ function seedParcel(entry: {
   feeder?: string;
   powerBand?: string | null;
   waterSource?: string;
+  wasteSink?: string;
   powerSource?: string;
   powerOrder?: string[];
   demandResponse?: boolean;
@@ -133,6 +134,7 @@ function seedParcel(entry: {
     feeder: entry.feeder ?? "",
     powerBand: entry.powerBand ?? null,
     waterSource: entry.waterSource ?? "",
+    ...(entry.wasteSink !== undefined ? { wasteSink: entry.wasteSink } : {}),
     ...(entry.powerSource !== undefined ? { powerSource: entry.powerSource } : {}),
     ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
     ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
@@ -1002,6 +1004,52 @@ describe("ParcelApi.waterOf — the premises water citation (water-supply D1)", 
   it("a malformed citation throws naming the value", () => {
     const record = new ParcelRecord();
     expect(() => record.setWaterSource("city-intake")).toThrow(/city-intake/);
+  });
+});
+
+describe("ParcelApi.wasteOf — the premises drain citation (sanitation D9)", () => {
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  const OUTFALL = "/world/terminus/city/wharfside/thing/city-outfall";
+
+  it("answers a parcel's own citation, and a room inherits it up the parent walk", async () => {
+    seedParcel({
+      extent: "/world/terminus/city/mayfield-row",
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
+      wasteSink: OUTFALL,
+    });
+    seedParcel({
+      extent: "/world/terminus/city/mayfield-row/seznick-house",
+      owner: { kind: "group", path: "/world/terminus/groups/terminus" },
+      parentParcel: "/world/terminus/city/mayfield-row",
+    });
+    await boot();
+    expect(ParcelApi.wasteOf("/world/terminus/city/mayfield-row/seznick-house/place/bathroom").sink).toBe(OUTFALL);
+  });
+
+  it("`none` stops the walk; ground nobody cites reads ''", async () => {
+    seedParcel({
+      extent: "/world/terminus/hills/hinkley-hills",
+      owner: { kind: "group", path: "/test/groups/hinkley" },
+      wasteSink: OUTFALL,
+    });
+    seedParcel({
+      extent: "/world/terminus/hills/hinkley-hills/lots/lot-1",
+      owner: { kind: "group", path: "/test/groups/hinkley" },
+      parentParcel: "/world/terminus/hills/hinkley-hills",
+      wasteSink: "none",
+    });
+    await boot();
+    expect(ParcelApi.wasteOf("/world/terminus/hills/hinkley-hills/lots/lot-1/bathroom").sink).toBe("none");
+    expect(ParcelApi.wasteOf("/world/nowhere").sink).toBe("");
+  });
+
+  it("a malformed citation throws naming the value", () => {
+    expect(() => new ParcelRecord().setWasteSink("city-outfall")).toThrow(/city-outfall/);
   });
 });
 

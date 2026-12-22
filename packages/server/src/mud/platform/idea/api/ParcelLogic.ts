@@ -113,6 +113,13 @@ export class ParcelLogic extends ApiLogic {
     return reg ? reg.waterOf(path) : { source: "", parcel: null };
   }
 
+  /** See {@link ParcelApi.wasteOf}. */
+  @CallSecurity(ParcelApiCallers)
+  public wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
+    const reg = lookupRegistry();
+    return reg ? reg.wasteOf(path) : { sink: "", parcel: null };
+  }
+
   /** See {@link ParcelApi.parcelsOnWaterSource}. */
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnWaterSource(sourcePath: string): Promise<ParcelRecord[]> {

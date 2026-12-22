@@ -429,12 +429,16 @@ felt pain and a conscious patient's strain on the table. Willow tea is 0.6;
 
 ## Deliberately not modeled
 
-**Waste** (defecation/urination as a tracked reserve) is not a mechanic
-and will not become one — it is the purest survival-tedium trap and
-nothing in the engine reads it. Food mass is consumed *into the
-abstraction*: it becomes satiation/hydration and leaves the model; it
-never tracks as body mass. Privies are diegetic **content** (a place, a
-prop), never a system.
+**Waste is no longer in this list** (the sanitation build, 2026-12): a
+body's output is `EliminationMixin`'s, outer of this one — the bladder
+fills from the kidney's share of the water and from diuretics, the bowel
+from what digestion leaves behind (fiber is derived), and `relieve` empties
+them into a sink: a toilet that flushes down its premises' drain, a vessel,
+or the floor. Where the waste goes, and who keeps the place it goes, is the
+lesson; the act itself is one short verb. Food mass is still consumed
+*into the abstraction* otherwise: it becomes satiation/hydration and the
+residue, and never tracks as body mass. See the sanitation requirements
+and [water-supply.md](./water-supply.md).
 
 ## Units
 

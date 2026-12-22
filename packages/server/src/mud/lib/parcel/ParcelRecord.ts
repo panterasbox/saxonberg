@@ -85,6 +85,8 @@ export interface TitleClaim {
   powerBand?: PowerBand;
   /** Where this premises' water comes from — see {@link ParcelRecord.waterSource}. */
   waterSource?: string;
+  /** Where this premises' waste goes — see {@link ParcelRecord.wasteSink}. */
+  wasteSink?: string;
   /** This premises' own power source — see {@link ParcelRecord.powerSource}. */
   powerSource?: string;
   /**
@@ -175,6 +177,7 @@ export class ParcelRecord extends Document {
     feeder: { persistent: true },
     powerBand: { persistent: true },
     waterSource: { persistent: true },
+    wasteSink: { persistent: true },
     powerSource: { persistent: true },
     powerOrder: { persistent: true },
     demandResponse: { persistent: true },
@@ -336,6 +339,18 @@ export class ParcelRecord extends Document {
   waterSource: string = "";
 
   /**
+   * ⭐⭐ **Where this premises' waste goes** (sanitation D9) — the
+   * {@link waterSource} reversed: the template path of a thing that answers
+   * the kernel `WasteSink` protocol (a sewer's disposal conduit, a
+   * reclaimer, a midden), the literal `none` for a premises declared to
+   * drain nowhere, or `''` to **inherit** the covering parcel's. A toilet
+   * resolves its premises, asks the registry, and loads the sink on use.
+   *
+   * See [docs/subsystems/water-supply.md].
+   */
+  wasteSink: string = "";
+
+  /**
    * ⭐⭐ **This premises' own power source** (power-utility S11) — the
    * `waterSource` twin: the template path of a thing that answers the kernel
    * `PowerSource` protocol (a windmill, a mana converter), or `''` for none.
@@ -452,6 +467,25 @@ export class ParcelRecord extends Document {
       );
     }
     this.waterSource = v;
+  }
+
+  /** Where this premises' waste goes: a sink path, `none`, or `''` (inherit). */
+  getWasteSink(): string {
+    return this.wasteSink;
+  }
+
+  /**
+   * Cite this premises' drain. `none` declares it drains nowhere; `''`
+   * restores inheritance; anything else must be an absolute template path.
+   */
+  setWasteSink(value: string): void {
+    const v = typeof value === "string" ? value.trim() : "";
+    if (v !== "" && v !== "none" && !v.startsWith("/")) {
+      throw new RangeError(
+        `ParcelRecord.setWasteSink: '${value}' is neither 'none', '' nor an absolute template path`,
+      );
+    }
+    this.wasteSink = v;
   }
 
   /** This premises' own power source (a template path), or `''`. */

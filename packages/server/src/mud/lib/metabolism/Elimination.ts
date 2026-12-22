@@ -57,6 +57,8 @@ import { CarriedLoads, type CarriedLoad } from '../cleanliness/CarriedLoads';
 import type { Soilable } from '../cleanliness/Soilable';
 import { MixinApi } from '../../api/mixin';
 import { MaterialApi } from '../../api/material';
+import Toilet, { type ToiletUse } from '../../platform/thing/Toilet';
+import { WasteLoad } from '../supply/WasteSink';
 import { ConditionApi } from '../../api/condition';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
@@ -145,7 +147,12 @@ export type UrineRead = 'pale' | 'yellow' | 'dark';
 /** What going did — the controller words this and nothing else. */
 export interface ExcretionDone {
   /** Where it went. */
-  sink: 'here' | 'vessel';
+  sink: 'here' | 'vessel' | 'toilet';
+  /**
+   * At a toilet: it `flushed`, the bowl `kept` it (it won't flush), or the
+   * bowl was `full` and nothing went; `null` elsewhere.
+   */
+  toilet: ToiletUse | null;
   /** The vessel's bare noun (`cup`, `chamber pot`), when there was one. */
   vessel: string | null;
   /** A vessel smaller than a pot, filled (*You fill the cup.*). */
@@ -529,10 +536,14 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       let bowel = only !== 'bladder' && this.bowelDue();
       if (!bladder && !bowel) return { ok: false, reason: 'relief-not-due', facts: {} };
       const where = req.where;
-      // ⭐ No toilet to hand and nowhere named: say so, and how to go anyway
-      // (surface decision 3). A toilet in reach and the place's own answer
-      // join here as they ship (W3, W4, W5).
-      if (where === null) return { ok: false, reason: 'relief-none-here', facts: {} };
+      // ⭐ Bare: a toilet in reach — the one you stand at (D6, D9). None, and
+      // nowhere named: say so, and how to go anyway (surface decision 3).
+      // The stall and the place's own answer join here as they ship (W4, W5).
+      if (where === null) {
+        const toilet = this.toiletInReach();
+        if (toilet === null) return { ok: false, reason: 'relief-none-here', facts: {} };
+        return this.instantPlan(() => this.excreteAtToilet(toilet, bladder, bowel));
+      }
       if (where === 'here') {
         return this.instantPlan(() => this.excreteHere(bladder, bowel));
       }
@@ -622,7 +633,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const paper = bowel ? await this.wipe(carrying) : null;
       if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
       this.emptied(bladder, bowel);
-      return { sink: 'here', vessel: null, filled: false, bladder, bowel, paper, urine };
+      return { sink: 'here', toilet: null, vessel: null, filled: false, bladder, bowel, paper, urine };
     }
 
     /** `relieve in <vessel>` (D6): into it, as urine or waste, to what it holds. */
@@ -658,7 +669,44 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
         this.bowelWaterL = Math.max(0, this.bowelWaterL * (1 - share));
       }
       this.emptied(false, false);
-      return { sink: 'vessel', vessel: noun, filled: !potSized, bladder, bowel, paper, urine };
+      return { sink: 'vessel', toilet: null, vessel: noun, filled: !potSized, bladder, bowel, paper, urine };
+    }
+
+    /** A toilet in the body's own container — the one it stands at — or `null`. */
+    private toiletInReach(): Toilet | null {
+      const self = this as unknown as EliminationHost;
+      const room = MixinApi.isContainable(self) ? self.getContainer() : null;
+      if (!room || !MixinApi.isContainer(room)) return null;
+      for (const thing of room.getContents()) {
+        if (thing instanceof Toilet && !thing.isDestroyed()) return thing;
+      }
+      return null;
+    }
+
+    /**
+     * ⭐ At a toilet (D9): the body hands it one load — what is due, carrying
+     * what it carries — and the toilet flushes it or keeps it in the bowl.
+     * Paper and the hands as anywhere; the urine is read only when the
+     * bladder went.
+     */
+    private async excreteAtToilet(toilet: Toilet, bladder: boolean, bowel: boolean): Promise<ExcretionDone> {
+      const carrying = bowel ? this.wasteCarrying() : null;
+      const urine = bladder ? this.urineRead() : null;
+      const load = new WasteLoad({
+        urineL: bladder ? this.bladderL : 0,
+        solidsKg: bowel ? this.bowelKg : 0,
+        waterL: bowel ? this.bowelWaterL : 0,
+        carrying,
+      });
+      const use = await toilet.take(load);
+      // ⭐ A full bowl that won't flush takes nothing: nothing went.
+      if (use === 'full') {
+        return { sink: 'toilet', toilet: use, vessel: null, filled: false, bladder: false, bowel: false, paper: null, urine: null };
+      }
+      const paper = bowel ? await this.wipe(carrying) : null;
+      if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
+      this.emptied(bladder, bowel);
+      return { sink: 'toilet', toilet: use, vessel: null, filled: false, bladder, bowel, paper, urine };
     }
 
     /**

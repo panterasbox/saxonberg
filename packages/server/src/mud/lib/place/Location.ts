@@ -110,6 +110,23 @@ export default class Location extends LocationBase {
   }
 
   /**
+   * ⭐⭐ **The premises this place is** (sanitation F5) — the path the parcel
+   * registry is asked about for its water and its drain. Its template
+   * path, except ⭐ a keyed holding room, which answers by its PERSISTENCE
+   * KEY (`<lot extent>/<leaf>`): its template path is the shared row every
+   * lot's kitchen clones from, and that row resolves the district, not the
+   * lot. `null` for a place with neither.
+   */
+  public premisesPath(): string | null {
+    const self = this as unknown as Stuff;
+    if (MixinApi.isPersistable(self)) {
+      const key = self.getPersistenceKey();
+      if (key !== null && key.startsWith('/')) return key;
+    }
+    return self.getTemplatePath();
+  }
+
+  /**
    * Tightened cardinal rule per zone-architecture-slate § The
    * cardinal-only-intra-zone exit invariant:
    *

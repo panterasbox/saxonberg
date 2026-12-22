@@ -49,12 +49,27 @@ export default class RelieveController extends CommandController<RelieveModel> {
   }
 
   /** What going did, in the rows' words: yours, and the room's. */
-  protected static async done(giver: Stuff, f: ExcretionDone): Promise<{ self: Mml; peers: Mml }> {
+  protected static async done(giver: Stuff, f: ExcretionDone): Promise<{ self: Mml; peers: Mml | null }> {
     const word = async (code: string, facts: Readonly<Record<string, unknown>>): Promise<Mml> => {
       const w = await CommandApi.wordReason(code, facts);
       if (w === null) throw new Error(`RelieveController: the row '${code}' did not word`);
       return w.line;
     };
+    if (f.sink === 'toilet') {
+      if (f.toilet === 'full') {
+        return { self: await word('relief-toilet-full', {}), peers: null };
+      }
+      const flushed = f.toilet === 'flushed';
+      return {
+        self: flushed
+          ? await word('relief-used-toilet', {
+              ...(f.urine !== null ? { urine: f.urine } : {}),
+              ...(f.paper === false ? { nopaper: 'none' } : {}),
+            })
+          : await word('relief-wont-flush', {}),
+        peers: await word('relief-peer-toilet', { actor: giver, ...(flushed ? { flushed: 'yes' } : {}) }),
+      };
+    }
     if (f.sink === 'here') {
       return { self: await word('relief-here', {}), peers: await word('relief-peer-here', { actor: giver }) };
     }
