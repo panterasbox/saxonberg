@@ -359,3 +359,15 @@ A build, for the next free lane:
 - an upbringing on each character (a chronicle deed);
 - Ninefold Hold as the first culture, the bar staff's four others, and the unnamed Eternal City default every alpha
   player is raised in.
+
+## Ninefold Hold, the full culture **[IN DESIGN — the owner, 2026-12-21: "I wanna include all of it though so we can tackle this stuff in whatever order you think works best"]**
+
+Tolla's culture, modeled in full. Order of work:
+1. **The hold tongue:** its sounds, its words (a hand-written core plus a generation rule, swapped word for word), and
+   how its carved script shows.
+2. **Practices:** the greeting (an emote), sayings, the customs of the stated word, coming of age, mourning, First Cut.
+3. **Material culture:** dress (garment rows), food, and **a Ninefold dark beer at the bar** (an import on the stock
+   list, what Tolla drinks on Saturdays).
+4. **History:** the nine halls in the order they were cut, the founding, the hearing.
+5. **Beyond the bar:** the hold's people in the city, its trading partners, and the homeland as a bounty brief.
+6. **The wiki page.**
