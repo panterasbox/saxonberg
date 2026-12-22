@@ -61,13 +61,14 @@
  *
  * ## Order
  *
- * `Sensor` innermost — `Perception` and `Combatant` read through it, and
- * `Perceiver` (which stays on `Character`) requires it in its base.
- * `Engaged` inner of `Mobile`, so the body-slot engagement that is the
- * source of truth for `Mobile.getEngagedMode` can be read without a
- * forward reference. `Combatant` outermost of the five so its
- * `onExchangeResolved` terminal sits above the body and `Character`'s
- * override still wins by being on the class.
+ * The canonical mixin order (cms D18): no two of these layers define one
+ * member, so where each sits is the order's. `Perception` and `Combatant`
+ * read through `Sensor`, and `Perceiver` (which stays on `Character`)
+ * requires it in its base, which this rung supplies. `Engaged` inner of
+ * `Mobile`, so the body-slot engagement that is the source of truth for
+ * `Mobile.getEngagedMode` can be read without a forward reference.
+ * `Combatant`'s `onExchangeResolved` terminal sits above the body, and
+ * `Character`'s override still wins by being on the class.
  *
  * **No concrete twin, deliberately.** A bare acting body with no brain
  * is exactly what the `cast:` designation refuses, so nothing should

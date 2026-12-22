@@ -286,8 +286,8 @@ function nameOf(identity: string): string | null {
 /** ⭐ The edge a riser is cut with — any cutting tool (`carve`'s word). */
 const CUTTING = 'cutting';
 
-// mixin-order: outside ThermalMixin -- onContainableAdded, onContainableRemoved, onMoved: this layer's answer stands over the inner one's
-// mixin-order: outside BulkableMixin -- afterPouredInBy, passesDripsThrough: this layer's answer stands over the inner one's
+// mixin-order: outside ThermalMixin -- onMoved, onContainableAdded, onContainableRemoved: this layer wraps the inner one's
+// mixin-order: outside BulkableMixin -- afterPouredInBy: this layer wraps the inner one's; passesDripsThrough: this layer's answer stands over the inner one's
 export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   // ⭐ A soft medium takes an IMPRESSION (`ImpressibleMixin`, ceramics D21) —
   // a sand flask on the floor, a wax block in your hand — and a riser is

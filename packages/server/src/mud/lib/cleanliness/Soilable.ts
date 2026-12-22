@@ -330,8 +330,8 @@ export interface Soilable {
 }
 
 // mixin-order: outside ThermalMixin -- rebaseClocks: the wash clocks rebase over the thermal log
-// mixin-order: outside VitalsMixin -- rebaseClocks: this layer's answer stands over the inner one's
-// mixin-order: outside DurableMixin -- brushDown, brushRefusal: this layer wraps the inner one through super
+// mixin-order: outside VitalsMixin -- rebaseClocks: this layer wraps the inner one's
+// mixin-order: outside DurableMixin -- brushRefusal, brushDown: this layer wraps the inner one's
 export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
   Base: TBase,
 ) {

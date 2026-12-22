@@ -152,8 +152,8 @@ function numSetting(key: string, fallback: number): number {
   }
 }
 
-// mixin-order: outside MovingMixin -- audience, getExpansePosition, getLinePosition: this layer's answer stands over the inner one's
 // mixin-order: outside PositionedMixin -- getExpansePosition, getLinePosition: this layer's answer stands over the inner one's
+// mixin-order: outside MovingMixin -- getExpansePosition, getLinePosition, audience: this layer's answer stands over the inner one's
 export function VoyagingMixin<
   TBase extends MixinConstructor<Stuff & Positioned & Moving>,
 >(Base: TBase) {

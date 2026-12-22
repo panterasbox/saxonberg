@@ -69,7 +69,7 @@ interface Pending {
   lines: string[];
 }
 
-// mixin-order: outside PositionedMixin -- getExpansePosition, getLinePosition, placeOnLine: this layer wraps the inner one through super
+// mixin-order: outside PositionedMixin -- getLinePosition, getExpansePosition, placeOnLine: this layer wraps the inner one's
 export function MovingMixin<TBase extends MixinConstructor<Stuff & Positioned>>(Base: TBase) {
   return class MovingMixin extends Base implements Moving {
     static _mixinName: string = 'MovingMixin';

@@ -133,7 +133,7 @@ function titleLineAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return line ? `${text} ${line}` : text;
 }
 
-// mixin-order: outside BehavedMixin -- onDestruct: this layer wraps the inner one through super
+// mixin-order: outside BehavedMixin -- onDestruct: this layer wraps the inner one's
 export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
 ) {

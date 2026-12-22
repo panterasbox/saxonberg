@@ -626,12 +626,12 @@ function failureWordFor(host: Assembled, line: PartLine): string {
   return 'broken';
 }
 
-// mixin-order: outside CraftedMixin -- canBeNamedBy: this layer wraps the inner one through super
-// mixin-order: outside DurableMixin -- decayCeiling, decayFromHistory, getCondition, getDecayMarks, getLostMass, getMends, isBroken, scourDecay, seedDecay, setCondition, wear: this layer's answer stands over the inner one's
+// mixin-order: outside CraftedMixin -- canBeNamedBy: this layer wraps the inner one's
+// mixin-order: outside DurableMixin -- getMends, getCondition, setCondition, getDecayMarks, getLostMass, decayCeiling, seedDecay, scourDecay, decayFromHistory, isBroken, wear: this layer wraps the inner one's
 // mixin-order: outside PlacingMixin -- __validateComposition__: when both rules fail, the assembly's is the one reported
 // mixin-order: outside BulkableMixin -- getVolumeM3: this layer's answer stands over the inner one's
 // mixin-order: outside MaturingMixin, MouldMixin -- __validateComposition__: the framework walks this layer first
-// mixin-order: outside NamedMixin -- getName, setName: this layer's answer stands over the inner one's
+// mixin-order: outside NamedMixin -- getName, setName: this layer wraps the inner one's
 export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class AssembledMixin extends NameTakingMixin(Base) implements Assembled {
     static _mixinName: string = 'AssembledMixin';

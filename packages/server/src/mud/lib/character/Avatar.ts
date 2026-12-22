@@ -173,9 +173,10 @@ export interface AvatarInitContext {
 // aether once a tuner confers it; no NPC ever does. HasLineMixin beside it:
 // a person has a line at the Exchange — every app and aether credential they
 // hold — reached through whatever carrier they bear (the Exchange build).
-// PersistableMixin is composed **outermost** so its persistence-host
+// PersistableMixin is composed outside every layer it shares a member with
+// (the declared mixin-order pairs, cms D18), so its persistence-host
 // behaviors (materialize/seed on `onCreate`, capture-on-destruct
-// backstop, the persistable `canEvict` fall-through) wrap the rest. Avatar
+// backstop, the persistable `canEvict` fall-through) wrap theirs. Avatar
 // persists through the universal spine (see docs/subsystems/persistence.md):
 // its record carries its declared fields, its carried inventory (Container
 // slice), its worn gear (Slotted slice), and its own spawn/recall location

@@ -378,7 +378,7 @@ export interface ExitInstruction {
   conditional?: boolean;
 }
 
-// mixin-order: outside AdornableMixin -- onDestruct: this layer wraps the inner one through super
+// mixin-order: outside AdornableMixin -- onDestruct: this layer wraps the inner one's
 export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>(Base: TBase) {
   return class ExitableMixin extends Base {
     static _mixinName = 'ExitableMixin';

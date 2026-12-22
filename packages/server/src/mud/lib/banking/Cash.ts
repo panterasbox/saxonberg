@@ -149,7 +149,7 @@ const CashQuantityMutators = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate("/platform/idea/api/banking"),
 );
 
-// mixin-order: outside StackableMixin -- setQuantity: this layer wraps the inner one through super
+// mixin-order: outside StackableMixin -- setQuantity: this layer wraps the inner one's
 export function CashMixin<
   TBase extends MixinConstructor<
     Stuff & Stackable & Tangible & Perceptible & Visible

@@ -368,7 +368,7 @@ function maturationAugmenter(text: string, host: Stuff, _viewer: Stuff): string 
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
-// mixin-order: outside BulkableMixin -- getBulkMaterialPath, getBulkPayloadForDraw: this layer wraps the inner one through super; getBulkAvailable: this layer's answer stands over the inner one's
+// mixin-order: outside BulkableMixin -- getBulkPayloadForDraw, getBulkMaterialPath: this layer wraps the inner one's; getBulkAvailable: this layer's answer stands over the inner one's
 export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class MaturingMixin extends Base implements Maturing {
     static _mixinName = 'MaturingMixin';

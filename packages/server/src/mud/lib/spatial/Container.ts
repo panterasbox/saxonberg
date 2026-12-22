@@ -341,7 +341,7 @@ const CalledFromSetContainer = SecurityPolicies.Custom(() => {
   return callerFrame?.method === 'setContainer';
 }, 'CalledFromSetContainer');
 
-// mixin-order: outside ContainableMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one through super
+// mixin-order: outside ContainableMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one's
 // mixin-order: outside SlottableMixin -- cleanupOnDestruct: the framework walks this layer first
 // mixin-order: outside SlottedMixin -- cleanupOnDestruct: contents leave first, each move vacating its own slot; captureSlice keys are independent
 export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {

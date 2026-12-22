@@ -114,6 +114,25 @@ describe("the order (D18)", () => {
     ]);
   });
 
+  it("a bound read through a local type alias and an implemented interface (the ColdStore case)", () => {
+    const c = corpus([
+      "/a.ts",
+      `export function GridMixin<TBase extends MixinConstructor>(Base: TBase) {
+  return class extends Base implements Powered { static _mixinName = "GridMixin"; };
+}
+type ClimateBase = Stuff & Powered;
+export function AClimateMixin<TBase extends MixinConstructor<ClimateBase>>(Base: TBase) {
+  return class extends Base { static _mixinName = "AClimateMixin"; };
+}
+const X = GridMixin(AClimateMixin(Stuff));
+`,
+    ]);
+    expect(check(c).findings.map((f) => f.message)).toEqual([
+      "GridMixin composes outside AClimateMixin here; the canonical order is AClimate outside Grid (generic bound). " +
+        "Reorder, or mark the divergence with its reason.",
+    ]);
+  });
+
   it("⭐ checks a declared pair across the class chain (a subclass cannot reorder its base)", () => {
     const c = corpus([
       "/a.ts",

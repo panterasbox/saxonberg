@@ -274,8 +274,8 @@ export interface Placing {
 
 // mixin-order: outside ContainerMixin -- placementFor: the outer answer wins and the two bodies must stay identical
 // mixin-order: outside MaturingMixin -- __validateComposition__: the framework walks this layer first
-// mixin-order: outside BulkableMixin -- getKeywords: this layer's answer stands over the inner one's
-// mixin-order: outside MouldMixin -- __validateComposition__: the framework walks this layer first; placedChanged: this layer's answer stands over the inner one's
+// mixin-order: outside BulkableMixin -- getKeywords: this layer wraps the inner one's
+// mixin-order: outside MouldMixin -- __validateComposition__: the framework walks this layer first; placedChanged: this layer wraps the inner one's
 export function PlacingMixin<TBase extends MixinConstructor>(Base: TBase) {
   let inheritsKeywords: boolean | undefined;
   return class PlacingMixin extends Base {

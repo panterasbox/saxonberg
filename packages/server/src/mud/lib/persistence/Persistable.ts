@@ -8,9 +8,11 @@
  * property, inventory, and room contents survive residency eviction,
  * logout, and reload.
  *
- * A host opts in by composing this mixin **outermost** (so its
- * `cleanupOnDestruct` fires before `Container`/`Slotted` evacuate, and its
- * `applyProps`/`applyCast` overrides wrap `Staged`). The capability is thin: the
+ * A host opts in by composing this mixin **outside every layer it shares a
+ * member with** (so its `cleanupOnDestruct` fires before `Container`/`Slotted`
+ * evacuate, and its `applyProps`/`applyCast` overrides wrap `Staged`) — the
+ * directions `lint:mixin-order` holds (cms D18); a layer it shares nothing
+ * with commutes with it. The capability is thin: the
  * capture/restore *logic* lives in the gated `PersistableApi` /
  * `PersistableLogic` pair, and per-mixin serialization is composed by the
  * framework walk (`MixinApi.getPersistenceContributors`). This mixin
@@ -254,15 +256,15 @@ export interface Persistable {
   getCastLine(): string | null;
 }
 
-// mixin-order: outside HasInteractiveMixin -- canEvict: this layer wraps the inner one through super
-// mixin-order: outside EquanimityMixin, VoyagingMixin -- onRestored: this layer wraps the inner one through super
-// mixin-order: outside BehavedMixin, BondedMixin -- canEvict, onCreate: this layer wraps the inner one through super
-// mixin-order: outside ContainerMixin, WarrenMemberMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one through super
-// mixin-order: outside SingletonMixin -- getDurableHandle: this layer wraps the inner one through super
+// mixin-order: outside StagedMixin -- applyProps, applyCast: this layer's answer stands over the inner one's
+// mixin-order: outside HasInteractiveMixin -- canEvict: this layer wraps the inner one's
+// mixin-order: outside EquanimityMixin, VoyagingMixin -- onRestored: this layer wraps the inner one's
+// mixin-order: outside BehavedMixin, BondedMixin -- canEvict, onCreate: this layer wraps the inner one's
+// mixin-order: outside ContainerMixin, WarrenMemberMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one's
+// mixin-order: outside SingletonMixin -- getDurableHandle: this layer wraps the inner one's
 // mixin-order: outside SlottedMixin -- cleanupOnDestruct: the framework walks this layer first
-// mixin-order: outside StagedMixin -- applyCast, applyProps: this layer's answer stands over the inner one's
 // mixin-order: outside ImprovableMixin -- _reverting: this layer's answer stands over the inner one's
-// mixin-order: outside WorkingMixin -- onCreate: this layer wraps the inner one through super
+// mixin-order: outside WorkingMixin -- onCreate: this layer wraps the inner one's
 export function PersistableMixin<
   TBase extends MixinConstructor<Stuff & Partial<Staged>>,
 >(Base: TBase) {

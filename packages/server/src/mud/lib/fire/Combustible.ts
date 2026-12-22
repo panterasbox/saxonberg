@@ -137,7 +137,7 @@ export interface Combustible {
   _setComplete(complete: boolean): void;
 }
 
-// mixin-order: outside ThermalMixin -- getTemperature: this layer wraps the inner one through super
+// mixin-order: outside ThermalMixin -- getTemperature: this layer wraps the inner one's
 export function CombustibleMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
 ) {

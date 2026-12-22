@@ -208,7 +208,7 @@ export interface Named {
   getKeywords(viewer?: Stuff): string[];
 }
 
-// mixin-order: outside DetailedMixin, PerceptibleMixin -- getKeywords: this layer's answer stands over the inner one's
+// mixin-order: outside DetailedMixin, PerceptibleMixin -- getKeywords: this layer wraps the inner one's
 export function NamedMixin<TBase extends MixinConstructor>(Base: TBase) {
   // Whether the composition beneath already answers to words — decided once
   // per class, from the class, never by probing an instance (lazily: the

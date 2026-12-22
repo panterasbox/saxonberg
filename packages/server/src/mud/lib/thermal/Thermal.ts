@@ -641,8 +641,8 @@ function assertFiniteNonNeg(value: number, what: string): void {
   }
 }
 
-// mixin-order: outside RespirationMixin -- onMoved: this layer's answer stands over the inner one's
-// mixin-order: outside VitalsMixin -- rebaseClocks: this layer's answer stands over the inner one's
+// mixin-order: outside RespirationMixin -- onMoved: this layer wraps the inner one's
+// mixin-order: outside VitalsMixin -- rebaseClocks: this layer wraps the inner one's
 export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
   // Declared-then-returned (the Meltable shape) so method decorators are
   // legal — a class EXPRESSION cannot carry them.

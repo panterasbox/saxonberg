@@ -288,8 +288,8 @@ type WaterHost = Stuff & Container & Shore & Swimmable & {
   getFloor(): Stuff | null;
 };
 
-// mixin-order: outside SwimmableMixin -- canBeEngagedBy, canEngageAxis, waterTemperatureK: this layer wraps the inner one through super; axes: this layer's answer stands over the inner one's
-// mixin-order: outside ShoreMixin -- wayIntoWater: this layer wraps the inner one through super; onWaterRead: this layer's answer stands over the inner one's
+// mixin-order: outside SwimmableMixin -- waterTemperatureK, canEngageAxis, canBeEngagedBy: this layer wraps the inner one's; axes: this layer's answer stands over the inner one's
+// mixin-order: outside ShoreMixin -- onWaterRead, wayIntoWater: this layer wraps the inner one's
 export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base: TBase) {
   return class WaterPlaceMixin extends Base implements WaterPlace {
     static _mixinName: string = 'WaterPlaceMixin';

@@ -84,7 +84,7 @@ export interface Brushable {
   strongerRefusal(a: BrushRefusal | null, b: BrushRefusal | null): BrushRefusal | null;
 }
 
-// mixin-order: outside DurableMixin -- brushDown, brushRefusal: this layer's answer stands over the inner one's
+// mixin-order: outside DurableMixin -- brushRefusal, brushDown: this layer wraps the inner one's
 export function BrushableMixin<TBase extends MixinConstructor>(Base: TBase) {
   // ⭐ Read once, at first use: does the base already compose Brushable?
   // Then this layer hands on to it, and the chain reaches every override.
