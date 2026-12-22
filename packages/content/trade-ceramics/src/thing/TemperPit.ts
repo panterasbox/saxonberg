@@ -49,6 +49,10 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Thermal rather than Thermal, Bulkable. The tree
+// has no one order for those lines yet; choosing one is the owner's.
 const TemperPitBase = CompoundingMixin(ContainerMixin(BulkableMixin(ThermalMixin(Thing))));
 
 export default class TemperPit extends TemperPitBase {

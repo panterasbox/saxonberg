@@ -21,6 +21,11 @@ import { CompositionMixin } from '@saxonberg/server/mud/lib/material/Composition
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { MarkedMixin } from '@saxonberg/server/mud/lib/description/Marked';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Durable, Marked, Moisture, Greenware, Thermal rather than
+// Thermal, Durable, Moisture, Marked, Greenware. The tree has no one order
+// for those lines yet; choosing one is the owner's.
 const ClayPartBase = GreenwareMixin(
   MarkedMixin(MoistureMixin(DurableMixin(CraftedMixin(CompositionMixin(ThermalMixin(Good)))))),
 );
