@@ -265,13 +265,13 @@ that own the actor experience:
   the column's own `canRise` as well. See
   [underwater.md](./underwater.md).
 - **Traversal drain** → `LocomotionApi.engageAround`, which
-  `Mobile.traverse` runs every self-powered crossing inside, after the
+  the act (`LocomotionApi.go`) runs every self-powered crossing inside, after the
   crossing *happened* — as `actor.exertTraverse(mode)` on `ExertingMixin`
   (the load raises the traverse's power; the body debits the excess). A
   loaded body tires whatever initiated the step (player command, NPC
   brain, follow/lead automation, a `Journey` leg). A carried rider
-  (`carriedBy`, the vehicle's ripple), a passthrough rider (its mount
-  crosses instead) and `forceMove` never reach it — the walked-vs-rode
+  (the bare `Mobile.traverse`, the vehicle's ripple — no act), a
+  passthrough rider (its mount acts instead) and `forceMove` never reach it — the walked-vs-rode
   exclusion is **structural, not a coded check**. Light
   loads (ratio ≤ `LIGHT_LOAD_FLOOR`) cost nothing.
 

@@ -398,47 +398,51 @@ See [subsystems/call-security.md § Participant contracts](../subsystems/call-se
 
 ## Movement Hierarchy
 > **ap** · reach `layer:lib` · guard `judgment` · caught `review` · live
-> **Rule:** Don't skip movement levels — traverse(exit, mode) for crossings, ContainmentApi.move for objects, never setContainer by hand.
+> **Rule:** Don't skip movement levels — LocomotionApi.go for a body's own crossing, traverse(exit) for a thing moved through a way, ContainmentApi.move for objects, never setContainer by hand.
 
 Four levels of movement abstraction, listed from highest to lowest.
 NEVER skip levels.
 
-### Level 0: `LocomotionApi.traverseWithDefault(actor, exit)` — default mode
+### Level 0: `LocomotionApi.go(body, exit, mode?)` — ⭐ the act
 
-`actor.traverse(exit, LocomotionApi.defaultModeFor(actor))` and nothing
-more: the default-mode chain (explicit `movement.defaultMode` setting →
-bodyplan `defaultLocomotionMode` → `'walk'`). Use from NPC brains and
-any caller with no mode of its own.
-
-### Level 1: `Mobile.traverse(exit, mode, opts?)` — ⭐ the one crossing
-
-**The authoritative move.** Every self-powered crossing goes through it
-— a player's `go`, an NPC brain, a `Journey` leg — and it owns the whole
-sequence: the gate cascade (`LocomotionApi.canTraverseExit`, whose
-exit step — the async `Exit.canTraverse` — reads whatever moves) → the mover's `beforeTraverse` (combat's
-flee) → passthrough to the conveyance host → engagement + exertion
-(`engageAround`, called from inside) → apply (`Exit.applyTraversal`) → the
-places' `canExit`/`canEnter` → the move. It **returns** a
-`TraversalGuard`; a refusal is an answer, never a throw.
+**A body goes through a way under its own power.** Every self-powered
+crossing goes through it — a player's `go`, an NPC brain, a `Journey`
+leg, a led animal — and it owns the whole act: the gate cascade
+(`LocomotionApi.canTraverseExit`, whose exit step — the async
+`Exit.canTraverse` — reads whatever moves) → the mover's `beforeTraverse`
+(combat's flee) → passthrough (a rider's crossing is its MOUNT's act) →
+engagement + exertion (`engageAround`, called from inside) → the place
+left's `canExit` → the bare crossing (Level 1). `mode` defaults to the
+body's own (explicit `movement.defaultMode` setting → bodyplan
+`defaultLocomotionMode` → `'walk'`). It **returns** a `TraversalGuard`;
+a refusal is an answer, never a throw.
 
 ```typescript
-const guard = await actor.traverse(exit, mode.getName());
+const guard = await LocomotionApi.go(actor, exit, mode.getName());
 if (!guard.ok) { /* render guard.reason, or hold position */ }
 ```
 
-⛔ **Don't** gate before it (`canTraverseExit` then `traverse` is the
+⛔ **Don't** gate before it (`canTraverseExit` then `go` is the
 double-gate this hierarchy removed), **don't** wrap it in `engageAround`
 (it engages itself; wrapping would make a rider exert), and **don't**
 resolve the conveyance host yourself. A controller picks the exit and
 the mode and renders the guard — nothing else.
 
-`opts.carriedBy` is the conveyance ripple's alone: a rider moved by its
-mount skips the cascade, the flee and the exertion.
+### Level 1: `Mobile.traverse(exit, mode?, opts?)` — the bare crossing
 
-### Level 2: `LocomotionApi.engageAround(...)` — internal to Level 1
+**A Mobile thing passes through a way** (#375) — and nothing says who is
+acting: the way's `canTraverse` → `Exit.applyTraversal` → the far side's
+`canEnter` → the move, the lines, the ripple, the witnesses. The act ends
+here; call it yourself only for a body something ELSE moves through a way
+— the bum-rush, the water taking a body under, a mount's rider — with the
+caller's words (`opts.cause`/`by`) or `opts.silent` (named in somebody
+else's line). There is no carrier option: a carried crossing is simply a
+`traverse` that no act wrapped.
+
+### Level 2: `LocomotionApi.engageAround(...)` — internal to Level 0
 
 Sets `engagedMode`, runs the crossing, exerts the body only when the
-guard is `ok`, and clears a transient mode. `Mobile.traverse` calls it;
+guard is `ok`, and clears a transient mode. `LocomotionApi.go` calls it;
 nothing else should.
 
 ### Level 3: `ContainmentApi.move()` — mid level (the correct layer)
@@ -986,8 +990,8 @@ one member, the family is not a family.** The real axis there was
 shipped two mechanisms and no abstraction over them.
 
 
-- Use the correct abstraction level: `LocomotionApi.traverseWithDefault` /
-  `engageAround` for locomotion (creatures, vehicles), `ContainmentApi.move()`
+- Use the correct abstraction level: `LocomotionApi.go` for locomotion
+  (creatures, vehicles), `Mobile.traverse` for a thing moved through a way, `ContainmentApi.move()`
   for all other object movement, low-level containment methods only from
   inside `ContainmentApi`.
 - Never duck-type mixins, even for display. Display-name lookup lives in

@@ -1,8 +1,10 @@
 # Conveyance
 
 `Mountable` and `Drivable` mixins; the `mount` / `dismount` verbs;
-the conveyance ripple in `Mobile.traverse` that takes occupants
-along when their host moves.
+the conveyance ripple in `Mobile.traverse` (the bare crossing) that takes
+occupants along when their host moves. ⭐ A rider's `ride <dir>` is its
+MOUNT's act (`LocomotionApi.go` — passthrough), whose crossing carries the
+rider through (#375).
 
 ## The Cast
 
@@ -95,11 +97,9 @@ if (MixinApi.isSlotted(mover)) {
         continue; // carried, not ridden — it moved with the mover already
       }
       if (MixinApi.isMobile(occupant) && MixinApi.isContainable(occupant)) {
-        try {
-          await occupant.traverse(exit, mode);
-        } catch (err) {
-          // rider whose canTraverse vetoes is left behind silently
-        }
+        // the bare crossing: no act, no line of its own
+        const rode = await occupant.traverse(exit, mode, { silent: true });
+        // a rider whose way vetoes is left behind (logged, never thrown)
       } else if (MixinApi.isContainable(occupant)) {
         ContainmentApi.move(occupant, destination);
       }
@@ -109,9 +109,11 @@ if (MixinApi.isSlotted(mover)) {
 ```
 
 **Mobile vs. inert occupants.** A rider on a horse is itself a
-`Mobile` — calling its `traverse(exit, mode, { carriedBy })` runs the
-rider's own hooks and look (and no line of its own: the host's one line
-names the rider — *Joe rides in from the west on a bay horse.*) and, because
+`Mobile` — the bare crossing `traverse(exit, mode, { silent: true })` runs
+the way's own `canTraverse` and the rider's own hooks and look — no act (no
+cascade, no flee, no `canExit`, no exertion; the mount's act passed those)
+and no line of its own: the host's one line names the rider (*Joe rides in
+from the west on a bay horse.*) — and, because
 `traverse` runs the same ripple, recursively ripples whatever the
 rider has in its own slots (so the saddle-on-horse-with-rider-and-
 backpack chain just works without an explicit recursion here).
@@ -253,7 +255,7 @@ is a ROW.
 (horse, mule, pony) dozes in the shafts or under a rider and a lying kind
 stays awake (a hitched ox). Nothing pulls or carries asleep:
 `DraftAnimal.beforeTraverse` wakes a dozing animal (`disturbed`) before a
-ridden, driven or led crossing — on the class that owns the harness, so no
+ridden, driven or led crossing (each is the animal's own act, `go`) — on the class that owns the harness, so no
 caller asks what it is moving — then its balk has its say. Unhitched and
 weary, it lies down.
 
@@ -272,7 +274,7 @@ hitches the cart (`hitch <cart> to <horse>`); the horse bears the draft on
 carries you and the tow carries the cart.
 
 > **Ridden-gate seam.** The move-time gates (terrain / breakaway) fire on
-> the **host's own self-powered traverse** (the horse is the hauler +
+> the **host's own act** (`go(horse, …)`; the horse is the hauler +
 > traverser). A rider-issued `ride <dir>` does *not* reach the haulage
 > gate — `exit.canTraverse` rejects passthrough modes at the media gate
 > first (a pre-existing locomotion limitation; see
@@ -323,9 +325,9 @@ end whose far end is on a handless or haltered body in the same place
 (`Mobile.ledAnimals`) is led: the animal's own `canTraverse` is asked
 first and its refusal refuses the leader (*"The pack mule won't follow
 you: its canvas panniers won't go through — take them off first."*),
-then it follows by its own `traverse(exit, mode, { partyOf: leader })` —
-every gate, no line of its own: the leader's line says it (*…, leading a
-pack mule.*). A `canid` dog, whose mouth is
+then it follows by its OWN act, `LocomotionApi.go(animal, exit, undefined,
+{ silent: true })` — every gate, its flee and its exertion, no line of its
+own: the leader's line says it (*…, leading a pack mule.*). A `canid` dog, whose mouth is
 a hand, is led on its collar. The rope's length is not modeled across
 rooms. See [carrying.md](./carrying.md).
 

@@ -346,11 +346,13 @@ status-light tint.
 ### Rule of thumb
 
 - **Movement operations** (pick up, drop, teleport): use `ContainmentApi.move()`
-- **Locomotion** (walk, climb, swim, fly, ride, drive): call
-  `actor.traverse(exit, mode)` when the mode is known, or
-  `LocomotionApi.traverseWithDefault(actor, exit)` for the default; read
-  the returned guard. Don't pre-gate it, wrap it in `engageAround`, or
-  `setEngagedMode` around it — the crossing does all three.
+- **Locomotion** (walk, climb, swim, fly, ride, drive): a body going
+  under its own power is the act, `LocomotionApi.go(body, exit, mode?)`
+  (mode defaults to the body's own); a body something ELSE moves through
+  a way (a rider, a thrown body, the water) is the bare crossing,
+  `mobile.traverse(exit, mode?, { cause, by } | { silent })`. Read the
+  returned guard. Don't pre-gate the act, wrap it in `engageAround`, or
+  `setEngagedMode` around it — the act does all three.
 - **Container access** (get contents): narrow with
   `MixinApi.isContainer(obj)` and call `obj.getContents()` directly
 - **Narrow and call**: use `MixinApi.isX(obj)` type predicates

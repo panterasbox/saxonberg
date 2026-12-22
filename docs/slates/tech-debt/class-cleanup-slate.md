@@ -21,24 +21,45 @@ avatar but I plan to do a pass on all of avatar later among some other things th
 
 The earlier layering is in [avatar-family-slate](../engine/avatar-family-slate.md) (Part 4, Sequencing 9).
 
-## 2. `MobileMixin` (`lib/spatial/Mobile.ts`, ~980 lines)
+## 2. `MobileMixin` (`lib/spatial/Mobile.ts`)
 
 The contract is two things: **a Mobile thing passes through an exit** (`traverse`) and **a Mobile thing jumps to a
-place** (`teleport`). Neither says who is acting. Today `traverse` also carries the mover's own act:
-- the locomotion mode and the body's gates against it
-- `beforeTraverse`
-- the conveyance passthrough
-- engagement and exertion
-- the timed crossing
+place** (`teleport`). Neither says who is acting. The owner: *"there's no such thing as 'teleporting through an
+exit'."*
 
-`TraverseOptions.carriedBy` and `inParty` exist to strip that back out. Issue **#375** holds the shape:
-- the bare crossing stays on `Mobile`
-- the act moves to the locomotion layer that calls it
-- `carriedBy` and `inParty` become *who called traverse*
+**Done (#375, in !914 sweep-1):**
+- `Mobile.traverse(exit, mode?, opts?)` is the bare crossing: the way's `canTraverse`, `applyTraversal`, the far
+  side's `canEnter`, the move, the lines, the ripple, the witnesses, the arrival look. `opts` are its WORDS
+  (`silent` · `cause` · `by`), the same shape as `teleport`'s.
+- The act moved to the locomotion layer: `LocomotionApi.go(body, exit, mode?, words?)` (on `LocomotionLogic`) —
+  the cascade, `beforeTraverse`, passthrough (the mount's own act), engagement + exertion, the source's `canExit`,
+  then `traverse`. `traverseWithDefault` retired into it (mode defaults to the body's own).
+- `TraverseOptions.carriedBy` and `inParty` retired: a rider and a body the water or a fight moves are the bare
+  crossing; a led animal is its own act, `silent`.
+- `canExit` is the act's (a body leaving of its own accord); `Exitable` has a default (yes) and `Mobile` a default
+  `beforeTraverse` (nothing to say), so the act calls both without a probe.
 
-The survey should also list what else `Mobile` holds that is not crossing or jumping.
+**Left on `Mobile`, for the survey:**
+- **The engaged mode** (`_engagedModePath`, `getEngagedMode`/`setEngagedMode`/`isEngagedIn`, `onSlotReleased`'s
+  clear). It is locomotion state, but its readers are spread (the water's `canExit`, `engageAround`, `emissionAt`,
+  `resolveHostMode`, the posture witness chain) and no existing host composes locomotion without `Mobile`; moving
+  it means a new mixin. Not a clean move in a sweep.
+- **Arrival presentation** (`autoLookOnArrival`, `autoIntroduceOnArrival`, the `movement.arrivalCommand` setting).
+  A focused command giver's concern, not a mover's; its callers are `traverse`, `teleport` and `goto -l`. Its
+  natural home (`Focused` / the shell body) is the Avatar pass's.
+- **The verbs and settings it affords** (`go`, the paces, `open`/`close`/`lock`/`unlock`, `goto`, `teleport`, the
+  direction aliases, `movement.defaultMode`). Afforded by whatever moves — probably right, but `open`/`close`/`lock`
+  and `goto` are not movement.
+- **The timed crossing** (`Exit.crossingRealS`) is held by `LocomotionControllerBase.cross`, not the act: moving
+  it into `go` would time every NPC errand, follow and Journey leg over a column band, reach or ferry (a behavior
+  change), and its IO (the hands slot, *You swim down.*, the busy refusal) is a controller's. A decision for the
+  owner: should an NPC's swim down take real seconds?
+- **The hook probes** `crossExit` still makes (`callTraverseHook` for `canEnter`, `onExited`, `onEntered`,
+  `onTraversed` — a `typeof fn` probe the duck-typing gate does not see). The `canExit`/`beforeTraverse` defaults
+  are the recipe for the rest.
 
 ## Open
 
 - Which other classes the owner counts as polluted. Ask; don't infer.
+- Whether an NPC's crossing over a timed way (a column band, a ferry) should take its real seconds (§ 2).
 - A census of each class's members against its header sentence (the survey this slate needs before it is a build).

@@ -377,7 +377,7 @@ Don't gate a privileged mutator ApiOnly — write a participant contract (FromCl
 
 ### Movement Hierarchy
 
-Don't skip movement levels — traverse(exit, mode) for crossings, ContainmentApi.move for objects, never setContainer by hand. — caught at **review** · judgment · [the entry](./antipatterns/lib.md#movement-hierarchy)
+Don't skip movement levels — LocomotionApi.go for a body's own crossing, traverse(exit) for a thing moved through a way, ContainmentApi.move for objects, never setContainer by hand. — caught at **review** · judgment · [the entry](./antipatterns/lib.md#movement-hierarchy)
 
 ### Available API Methods
 

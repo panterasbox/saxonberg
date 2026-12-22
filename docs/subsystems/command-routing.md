@@ -2021,7 +2021,7 @@ opening for a command.
 - [architecture.md](../architecture.md) — Manager vs Api layering,
   mixin organization, file structure for `cmd/` and `platform/idea/cmd/`.
 - [antipatterns.md](../antipatterns.md) — `ContainmentApi.move` /
-  `mover.traverse(exit)` patterns command controllers prefer over
+  `LocomotionApi.go(body, exit)` / `mover.traverse(exit)` patterns command controllers prefer over
   raw containment juggling.
 
 ## `peers` affordances reach one level into an open container (fishing B7, 2026-09)
