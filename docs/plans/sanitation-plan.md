@@ -705,6 +705,36 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   stands the two heat conditions. A big-gap vs per-minute read now differs by ~0.25 satiation-points over two shivering
   hours (thermal spends first, then digestion absorbs into the room left) — bounded, recorded, not fixed.
 
+- **D33 — Fiber reads a row's amounts per kg (build W1).** `EliminationMixin.residueShare` is `1 − Σ(water ·
+  carb · sugar · fat · protein mg) / 1e6`, the row read per kg — what the shipped rows author (bread 585 g, milk
+  985 g) and what gives the requirements' *bread at 41 %*. `Edibility` documents the amounts as per serving, and the
+  serving read (`MaterialApi.servingsOf`) would put every shipped row's residue at zero (bread's 0.07 kg serving holds
+  585 g), so the plan's `BlendLabel.amountsOf` was not used; a blend weighs its parts' shares by mass fraction. ⚠ The
+  trail ration (carb only, 40 g) reads 96 % residue: one ration nearly fills a bowel — "rows that list no water read
+  high … fixed when touched".
+- **D34 — The urge ladder seeds at `none`, not silently (build W1).** Breath and sleepiness seed on a session's first
+  read; the urge's ladder is pre-noted `none`, so a body already at *could* says *You could use a restroom.* on its
+  first beat — the requirements' after-a-night line. The same holds after a server restart and a relog (true, once).
+  No recovery line: going says its own.
+- **D35 — `lint:material-classes` (d) +38 (build W1), not in the plan's list.** The three rows N16 names (bulk
+  `urine`, `waste`; `prune`) each author what their nearest shipped kin author (water · manure · trail ration) and
+  leave blank what the kin leaves blank. No `has<Capability>` site added; idea-rows W3's audit stands. ⚠ Put to the
+  owner at the MR (the tea precedent). `lint:row-repeats` held at its ceiling by `urine` extending `kind/water` (no
+  nutrient: urine is no drink) and figures distinct from a neighbor's.
+- **D36 — The fill's edges (build W1).** Kidney share 0.7 (two trips at *could* in 8.5 game hours; a night asleep
+  from empty reaches *could*, the requirements' night line), asleep ×0.5, linear to zero under 30 % hydration;
+  diuretics 0.01 L/g alcohol and 0.004 L/caffeine point (route: null reserve, 1/min, 100/L). Both stocks clamp at
+  capacity (the limit is a dwell, not an overflow). The dwell accrues only awake at `now` and holds still asleep, so
+  the absence night needs no hook of its own; it restarts under `now`. `emptyUnseen` keeps the gut transit (it is not
+  yet in the bowel). It is called by `NPC.refreshBody`, `Character.onReturnedToStory` past the blip (an NPC back from
+  off stage) and `TestHooks.nourishCharacter`. `housetrained` ships as the field and `holdsIt`; its `emptyUnseen`
+  call stays W9's (D28).
+- **D37 — The W1 rows (build W1).** `feces` seeds no pathogen (an infected body's load rides the deposit, D19 — a
+  row seed would make every unwashed hand a poisoner); `urine` none. The `waste` bulk row lives at
+  `/stuff/idea/material/organic/waste` (the `bulk/` folder was at the cap). The smell words are aroma slugs:
+  `living/rot/stale-urine` (*stale urine*) and `living/dung/a-sewer` (*a sewer*, article and all, the requirements'
+  word). The prune is `/stuff/idea/material/food/prune` plus the item `/stuff/thing/items/prunes`.
+
 ## ⭐⭐ Host placement
 
 | piece | host | claims | share that answers yes |
@@ -779,6 +809,14 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   effects, the caffeine route, the `BODY` word, the cue, the mind feed (0.9 / 0.75), `housetrained`,
   `NPC.refreshBody`, the test hook, dirt and bulk rows (*urine-stained*, *fouled*, *stale urine*, *a sewer*), a
   prune row. The limit cannot fire yet.
+  ✅ **Done** — `EliminationMixin` on `Creature` (outer of `Metabolic`), `WasteMixin` on `Animal`, the `relief` feed,
+  the `BODY` word and cue, eleven `body.relief.*` and two `mind.urge*` settings, the rows; D33–D37. Surprise: the
+  rows' nutrient amounts are per kg in practice (D33), and three material rows cost `lint:material-classes` +38 (D35).
+  ⚠ W2: `waste` is at `organic/waste`; a housetrained animal accrues the hold until W9 empties it. `28d93eba9e`.
+  Boot: a world on this worktree's old DB died at boot (energy's `GridCatalogue.armSourceRefresh` → `EventApi.on`
+  before the EventRegistry bootstrapped) with and without W1 and without W0's metabolism change — a stale DB, not
+  this branch; after `reset:db` the world boots and signs in. `platform-smoke`'s `chat list` check fails on that
+  world (no `/platform/help` channel) — untouched by this branch, not investigated.
 - **W2 — `relieve`.** The view, controller and reason rows; D6-D8; `loseControl`; the `'need'` wake; `carried` with
   its source; `handInoculum` into `kitInoculum` and treatment; the chamber pot, cup, paper roll and holder rows;
   `Midden` as a sink. The six census drives.
