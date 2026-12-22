@@ -34,7 +34,6 @@ import { Refusal } from '../../../../../lib/errors';
 import WikiRenderer from '../../../WikiRenderer';
 import { WikiPage, type WikiSubject } from '../../../../../lib/wiki/WikiPage';
 import { SpoilerLevels, type SpoilerLevel } from '../../../../../lib/wiki/render';
-import { Sections } from '../../../../../lib/wiki/Section';
 import type { WikiPageFrame } from '@saxonberg/types';
 
 export interface WikiModel extends CommandModel {
@@ -71,7 +70,7 @@ export const TOPIC = 'shell.result';
  * rather than `shell.result.` because it is world content, and because
  * a player who filters the shell family should still get the card.
  */
-const PAGE_TOPIC = 'publication.wiki';
+export const PAGE_TOPIC = 'publication.wiki';
 
 export abstract class WikiControllerBase extends CommandController<WikiModel> {
   /**
@@ -290,36 +289,18 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
     preview = false,
   ): Promise<string | null> {
     const registry = await this.registry();
-    let mayEdit = false;
-    try {
-      mayEdit = await registry.mayEdit(page);
-    } catch {
-      // A display hint is never worth failing a read over.
-      mayEdit = false;
-    }
-    const subject = page.getSubject();
-    const frame: WikiPageFrame = {
-      kind: 'wiki-page',
-      handle: page.getHandle(),
-      title: page.getTitle(),
-      rev: page.getRev(),
-      body: rendered,
-      tags: [...page.getTags()],
-      related: [...page.getRelated()],
-      sections: Sections.list(draft ?? page.getBody()).map((s) => ({
-        level: s.level,
-        anchor: s.anchor,
-        title: s.title,
-      })),
-      // A composition's members ride as the `--subject` option writes them.
-      subject: subject
-        ? { kind: subject.kind, ref: subject.kind === 'composition' ? subject.refs.join(',') : subject.ref }
-        : null,
-      updatedBy: page.getUpdatedBy(),
-      updatedAt: page.getUpdatedAt().getTime(),
-      mayEdit,
-      ...(preview ? { preview: true } : {}),
-    };
+    const frame = await registry.pageFrame(page, rendered, {
+      ...(draft !== undefined ? { draft } : {}),
+      preview,
+    });
+    return this.openReading(context, frame);
+  }
+
+  /**
+   * Send a read's frame on the side-channel and open — or touch — the one
+   * reading card with it (cms D16). Returns the card's instance id.
+   */
+  protected openReading(context: CommandContext, frame: WikiPageFrame): string | null {
     MessageApi.scene(context.commandGiver)
       .topic(PAGE_TOPIC)
       .toSelf(Mml.fromMarkup(''), frame)
@@ -332,11 +313,14 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
      * card: a second render from source would be a second path along
      * which over-capability content could reach a client.
      */
+    // ⭐ The one reading card (cms D16), keyed `wiki`: a second read touches
+    // it and replaces the page in place.
     return CardApi.open(context, 'wiki', {
+      key: 'wiki',
       payload: { kind: 'wikiPage', page: frame },
       // ⭐ Named by the PAGE, not by "the wiki". A column of cards all
       // called "the wiki" is a column you cannot scan.
-      title: page.getTitle(),
+      title: frame.title,
     });
   }
 

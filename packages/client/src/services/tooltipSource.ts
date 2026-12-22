@@ -16,10 +16,11 @@
  *
  * Every miss is SAID (*You can't see that now.*, *No help for that.*) —
  * never an empty panel, never a spinner that stays. It generalizes the
- * inspection gutter's old session cache (`useSummary` is a thin hook over it now).
+ * inspection gutter's old session cache (`useSummary` is a thin hook over
+ * `mixinAbout` now).
  */
 
-import type { HelpTopic, StuffDetailRecord, TooltipDoc } from "@saxonberg/types";
+import type { HelpTopic, HelpTopicResult, StuffDetailRecord, TooltipDoc } from "@saxonberg/types";
 import { SERVER_URL } from "../config";
 import { useStore } from "../store/index";
 import { websocketClient } from "./websocket";
@@ -43,6 +44,7 @@ interface Cached<T> {
 
 const things = new Map<string, Cached<TooltipDoc>>();
 const helps = new Map<string, Promise<TooltipDoc>>();
+const abouts = new Map<string, Promise<{ summary: string | null; page: string | null }>>();
 const wikis = new Map<string, Cached<TooltipDoc>>();
 
 /** Where you are and whether you can see — a change empties the thing cache. */
@@ -117,11 +119,30 @@ export function helpTip(word: string): TipSpec {
   };
 }
 
-/** A help topic's summary by id — the inspection gutter's interface line. */
-export function helpSummary(id: string): Promise<string | null> {
-  return helpTip(id)
-    .resolve!()
-    .then((doc) => (doc.miss ? null : (doc.prose?.split("\n\n")[0] ?? null)));
+/**
+ * A mixin's topic by id — the inspection gutter's interface line: its
+ * summary, and the wiki page about it (cms D13), which the popover's
+ * **About <Mixin>** chip sends. One fetch, kept for the session.
+ */
+export function mixinAbout(id: string): Promise<{ summary: string | null; page: string | null }> {
+  let value = abouts.get(id);
+  if (!value) {
+    value = fetch(`${SERVER_URL}/api/help/topic?id=${encodeURIComponent(id)}`, {
+      credentials: "include",
+    })
+      .then(async (r) => {
+        if (!r.ok) return { summary: null, page: null };
+        const body = (await r.json()) as HelpTopicResult;
+        const doc = helpDoc(body.topic, id);
+        return {
+          summary: doc.miss ? null : (doc.prose?.split("\n\n")[0] ?? null),
+          page: body.wikiPage ?? null,
+        };
+      })
+      .catch(() => ({ summary: null, page: null }));
+    abouts.set(id, value);
+  }
+  return value;
 }
 
 /** A wiki term: the page's opening section, through the wiki's gate. */
@@ -153,6 +174,7 @@ export function termTip(command: string): TipSpec | null {
 export function clearTooltipCaches(): void {
   things.clear();
   helps.clear();
+  abouts.clear();
   wikis.clear();
   sceneKey = "";
 }

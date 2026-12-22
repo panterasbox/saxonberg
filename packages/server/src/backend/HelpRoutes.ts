@@ -20,8 +20,9 @@
  */
 
 import type { Express, Response } from "express";
-import type { HelpErrorBody, HelpKind } from "@saxonberg/types";
+import type { HelpErrorBody, HelpKind, HelpTopicResult } from "@saxonberg/types";
 import { HelpApi } from "../mud/api/help";
+import { WikiApi } from "../mud/api/wiki";
 import { AuthMiddleware } from "../services/auth/AuthMiddleware";
 
 const HELP_KINDS: ReadonlySet<string> = new Set([
@@ -76,7 +77,12 @@ export class HelpRoutes {
         sendError(res, 404, "not-found", `no help topic: ${id || word}`);
         return;
       }
-      res.json({ topic });
+      // ⭐ A mixin's topic carries the page that is about it (cms D13) —
+      // what the inspection popover's **About <Mixin>** sends; no new route.
+      const wikiPage =
+        topic.kind === "mixin" ? WikiApi.pageForMixin(topic.id.replace(/^mixin\./, "")) : null;
+      const body: HelpTopicResult = wikiPage ? { topic, wikiPage } : { topic };
+      res.json(body);
     });
 
     app.get("/api/help/search", requireAuth, async (req, res) => {

@@ -56,7 +56,6 @@ export const CARD_LABEL: Readonly<Record<CardId, string>> = {
   who: "who's online",
   news: "the news",
   wiki: "the wiki",
-  help: "the rulebook",
   prompt: "a question for you",
   cms: "the content editor",
   git: "version control",

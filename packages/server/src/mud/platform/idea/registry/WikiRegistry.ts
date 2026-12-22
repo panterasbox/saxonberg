@@ -65,7 +65,7 @@ import { WikiRevision, type RevisionKind } from '../../../lib/wiki/WikiRevision'
 import { Sections } from '../../../lib/wiki/Section';
 import { SourceDiff } from '../../../lib/wiki/SourceDiff';
 import type WikiRenderer from '../WikiRenderer';
-import type { TooltipDoc } from '@saxonberg/types';
+import type { TooltipDoc, WikiPageFrame } from '@saxonberg/types';
 import { type SpoilerLevel } from '../../../lib/wiki/render';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
@@ -101,6 +101,18 @@ const WikiRegistryBase = Idea;
 const WikiControllerOnly = SecurityPolicies.FromModule(
   '/platform/idea/cmd/system/wiki/WikiControllerBase#WikiControllerBase',
   { includeSubclasses: true },
+);
+
+/**
+ * ⭐ Who reads a page into the reading card (cms D13, D16): the `wiki` verb,
+ * and the `help` verb, which reads a mixin's topic as that mixin's page.
+ */
+const WikiReaders = SecurityPolicies.AnyOf(
+  WikiControllerOnly,
+  SecurityPolicies.FromModule(
+    '/platform/idea/cmd/system/help/HelpControllerBase#HelpControllerBase',
+    { includeSubclasses: true },
+  ),
 );
 
 /**
@@ -490,6 +502,76 @@ export default class WikiRegistry extends WikiRegistryBase {
     // they go through the one pipeline and the one gate.
     const body = (opts.body ?? page.getBody()) + page.subjectTail(this.referenceUrlFor(page));
     return this.renderInContext(page, { ...opts, body });
+  }
+
+  /**
+   * ⭐ A page read for the reading card (cms D13, D16): `ref` resolved — a
+   * mixin's name to its page or stub — rendered for the acting reader, its
+   * card frame, and the read's header line. `null` when nothing answers.
+   * One read for `wiki <page>` and `help mixin.<Name>`, so the two cannot
+   * drift. ⚠ The presence note (standing plan D7) stays with the callers:
+   * `notePresence` admits the noting SITES by file, and this is not one.
+   */
+  @CallSecurity(WikiReaders)
+  public async readingOf(
+    ref: string,
+    opts: { appetite?: SpoilerLevel } = {},
+  ): Promise<{ page: WikiPage; frame: WikiPageFrame; header: string } | null> {
+    const hit = await this.resolve(ref, { mixins: true });
+    if (!hit) return null;
+    const { page, viaAlias } = hit;
+    const body = page.getBody() + page.subjectTail(this.referenceUrlFor(page));
+    const rendered = await this.renderInContext(page, { ...opts, body });
+    // ⭐ An old name redirects (paths D14): the read says so, naming the
+    // name it came by. A stub has no revision to name (cms D13).
+    const header = page.isStub()
+      ? page.getTitle()
+      : viaAlias
+        ? `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()} — redirected from '${WikiPage.parseRef(ref, DEFAULT_NAMESPACE).name}')`
+        : `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()})`;
+    return { page, frame: await this.pageFrame(page, rendered), header };
+  }
+
+  /**
+   * The reading card's frame for `page`, around a body already rendered —
+   * never a second render (criterion 24). The outline reads the stored
+   * source, or the DRAFT when a preview is shown.
+   */
+  public async pageFrame(
+    page: WikiPage,
+    rendered: string,
+    opts: { draft?: string; preview?: boolean } = {},
+  ): Promise<WikiPageFrame> {
+    let mayEdit = false;
+    try {
+      mayEdit = await this.mayEdit(page);
+    } catch {
+      // A display hint is never worth failing a read over.
+      mayEdit = false;
+    }
+    const subject = page.getSubject();
+    return {
+      kind: 'wiki-page',
+      handle: page.getHandle(),
+      title: page.getTitle(),
+      rev: page.getRev(),
+      body: rendered,
+      tags: [...page.getTags()],
+      related: [...page.getRelated()],
+      sections: Sections.list(opts.draft ?? page.getBody()).map((sec) => ({
+        level: sec.level,
+        anchor: sec.anchor,
+        title: sec.title,
+      })),
+      // A composition's members ride as the `--subject` option writes them.
+      subject: subject
+        ? { kind: subject.kind, ref: subject.kind === 'composition' ? subject.refs.join(',') : subject.ref }
+        : null,
+      updatedBy: page.getUpdatedBy(),
+      updatedAt: page.getUpdatedAt().getTime(),
+      mayEdit,
+      ...(opts.preview ? { preview: true } : {}),
+    };
   }
 
   /** The **Full reference ↗** address a mixin page's tail links, or null. */

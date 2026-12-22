@@ -1248,7 +1248,6 @@ export type CardId =
   | "who"
   | "news"
   | "wiki"
-  | "help"
   | "prompt"
   | "cms"
   | "git"
@@ -1278,7 +1277,6 @@ export const CARD_IDS: readonly CardId[] = [
   "who",
   "news",
   "wiki",
-  "help",
   "prompt",
   "cms",
   "git",
@@ -7205,6 +7203,11 @@ export interface HelpKindListResult {
 }
 export interface HelpTopicResult {
   topic: HelpTopic;
+  /**
+   * ⭐ For a mixin topic: the reference `wiki <ref>` opens that mixin's page
+   * by (cms D13) — what the inspection popover's **About <Mixin>** sends.
+   */
+  wikiPage?: string;
 }
 export interface HelpSearchGroup {
   kind: HelpKind;

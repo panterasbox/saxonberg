@@ -721,7 +721,7 @@ describe("which card bodies keep their line breaks", () => {
         card={
           {
             instanceId: "h1",
-            cardId: "help",
+            cardId: "wiki",
             key: "help look",
             live: false,
             pinned: false,
@@ -795,10 +795,24 @@ describe("which card bodies keep their line breaks", () => {
  * for three different jobs.
  */
 describe("the help card's sections", () => {
+  // ⭐ In the reading card (cms D16) a reference entry's links FOLLOW, in
+  // place: a link in the body and a *See also* line each send their read.
+  it("⭐ a link inside a topic, and each See also line, sends its read", () => {
+    const sent: string[] = [];
+    const card = helpCard('See <link href="mudcmd:help type.Grade">Grade</link>.') as unknown as {
+      payload: { topic: { relations: unknown[] } };
+    };
+    card.payload.topic.relations = [{ kind: "composes", targetId: "mixin.Container", targetTitle: "Container" }];
+    render(<CardBody card={card as never} onSendCommand={(t) => sent.push(t)} />);
+    fireEvent.click(screen.getByText("Grade"));
+    fireEvent.click(screen.getByTestId("help-relation"));
+    expect(sent).toEqual(["help type.Grade", "help mixin.Container"]);
+  });
+
   function helpCard(body: string) {
     return {
       instanceId: "h1",
-      cardId: "help",
+      cardId: "wiki",
       key: "help look",
       live: false,
       pinned: false,

@@ -53,7 +53,7 @@ import type {
   TerminalFilter,
 } from '@saxonberg/types';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
-import { CARDS, CARDS_BY_NAME, type CardDefinition } from '../../../lib/connection/Cards';
+import { CARDS, CARDS_BY_NAME, type CardDefinition, type CardPayloadKind } from '../../../lib/connection/Cards';
 import { Idea } from '../../../lib/stuff/Idea';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
@@ -1554,7 +1554,11 @@ export default class CardRegistry extends CardRegistryBase {
   ): void {
     if (def.source.kind === 'payload') {
       const supplied = opts.payload;
-      if (supplied && supplied.kind !== def.source.producer) {
+      if (
+        supplied &&
+        supplied.kind !== def.source.producer &&
+        !(def.source.alsoCarries ?? []).includes(supplied.kind as CardPayloadKind)
+      ) {
         throw new Error(
           `CardRegistry: card '${state.cardId}' carries a ` +
             `'${def.source.producer}' payload; got '${supplied.kind}'`,

@@ -32,6 +32,12 @@ import { CardApi } from "../../../../../api/card";
 import { Mml } from "../../../../../api/mml";
 import { HelpApi } from "../../../../../api/help";
 import { AppApi } from "../../../../../api/app";
+import { WikiApi } from "../../../../../api/wiki";
+import { StuffApi } from "../../../../../api/stuff";
+import { ExecutionContextApi } from "../../../../../api/execution-context";
+import { TemplatePaths } from "../../../../../lib/paths";
+import type WikiRegistry from "../../../registry/WikiRegistry";
+import { PAGE_TOPIC as WIKI_PAGE_TOPIC } from "../wiki/WikiControllerBase";
 import type { HelpTopic, HelpIndexResult } from "@saxonberg/types";
 
 export interface HelpModel extends CommandModel {
@@ -79,8 +85,46 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
     HelpControllerBase.tellText(context, lines.join("\n"));
   }
 
+  /**
+   * Show a topic in the reading card — or, for a mixin's topic, hand the
+   * read to the wiki (cms D13, D16): `help mixin.Container` reads as the
+   * Container page, the same card `wiki container` touches. Which page is
+   * about the mixin is the wiki's answer ({@link WikiApi.pageForMixin}),
+   * never this controller's.
+   */
+  protected static async renderTopic(topic: HelpTopic, context: CommandContext): Promise<void> {
+    const page =
+      topic.kind === "mixin" ? WikiApi.pageForMixin(topic.id.replace(/^mixin\./, "")) : null;
+    if (page !== null && (await HelpControllerBase.readWikiPage(page, context))) return;
+    HelpControllerBase.showTopic(topic, context);
+  }
+
+  /**
+   * ⭐ The hand-off: the wiki's ONE read ({@link WikiRegistry.readingOf} —
+   * the same `wiki <page>` makes), rendered and gated for this reader, shown
+   * as the wiki verb shows it: the frame, the card, the carded prose.
+   * False when no page answers (the topic is shown instead).
+   */
+  private static async readWikiPage(ref: string, context: CommandContext): Promise<boolean> {
+    const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
+    const reading = await registry.readingOf(ref);
+    if (!reading) return false;
+    const { page, frame, header } = reading;
+    // ⭐ A page read is written content touched (standing plan D7); a stub
+    // is nobody's writing.
+    if (!page.isStub()) ExecutionContextApi.notePresence("text", page.getPath());
+    MessageApi.scene(context.commandGiver).topic(WIKI_PAGE_TOPIC).toSelf(Mml.fromMarkup(""), frame).send();
+    const opened = CardApi.open(context, "wiki", {
+      key: "wiki",
+      payload: { kind: "wikiPage", page: frame },
+      title: frame.title,
+    });
+    HelpControllerBase.tell(context, Mml.fromMarkup(`\n${Mml.escape(header)}\n\n${frame.body}\n`), opened);
+    return true;
+  }
+
   /** Render a topic's MML body + its navigable relation links. */
-  protected static renderTopic(topic: HelpTopic, context: CommandContext): void {
+  private static showTopic(topic: HelpTopic, context: CommandContext): void {
     // The body is already valid MML (escaped by the catalogue) — pass it
     // through verbatim; the "See also" chrome is plain text and is escaped
     // by `compose`.
@@ -97,18 +141,19 @@ export abstract class HelpControllerBase extends CommandController<HelpModel> {
     }
     // Card first — `carded` must be a fact, not a promise. See
     // `MessageFrame.meta.carded`.
-    const opened = CardApi.open(context, "help", {
+    // ⭐ The one reading card (cms D16), keyed `wiki`: a topic replaces the
+    // page or topic it showed, in place.
+    const opened = CardApi.open(context, "wiki", {
+      key: "wiki",
       payload: { kind: "helpTopic", topic },
       prose: composed,
-      // ⭐ Named by the TOPIC, not by "the rulebook".
+      // ⭐ Named by the TOPIC.
       title: topic.title,
     });
     HelpControllerBase.tell(context, composed, opened);
     /*
      * ⭐ The card carries **the topic this read already resolved**, and
-     * the prose it just emitted. The help card is the one Wave 7 surface
-     * with no client-side existence today; the REST catalogue is what
-     * fills its body, and this is what opens it.
+     * the prose it just emitted.
      */
   }
 

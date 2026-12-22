@@ -1327,7 +1327,13 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
         />
       );
     case 'helpTopic':
-      return <HelpTopicBody topic={payload.topic} />;
+      return (
+        <HelpTopicBody
+          topic={payload.topic}
+          onSendCommand={onSendCommand}
+          onCommandPreview={onCommandPreview}
+        />
+      );
     case 'survey':
       return <SurveyBody survey={payload.survey} />;
     case 'receipt':
@@ -2083,7 +2089,20 @@ function splitLabelledRuns(
   return out;
 }
 
-function HelpTopicBody({ topic }: { topic: HelpTopic }): React.ReactElement {
+/**
+ * ⭐ A reference entry in the reading card (cms D16): its links FOLLOW, in
+ * place — a link or a *See also* line sends its read, which touches this
+ * same card and leaves a step for **‹ Back**.
+ */
+function HelpTopicBody({
+  topic,
+  onSendCommand,
+  onCommandPreview,
+}: {
+  topic: HelpTopic;
+  onSendCommand: (text: string) => void;
+  onCommandPreview?: (command: string | null) => void;
+}): React.ReactElement {
   const blocks = React.useMemo(() => helpBlocks(topic.body), [topic.body]);
   return (
     <div data-testid="card-help-topic">
@@ -2095,8 +2114,8 @@ function HelpTopicBody({ topic }: { topic: HelpTopic }): React.ReactElement {
           <Wrap key={key} data-help-block={b.kind}>
             <MmlRenderer
               text={b.text}
-              onCommandClick={() => undefined}
-              onCommandPreview={() => undefined}
+              onCommandClick={onSendCommand}
+              onCommandPreview={onCommandPreview ?? (() => undefined)}
             />
           </Wrap>
         );
@@ -2104,11 +2123,25 @@ function HelpTopicBody({ topic }: { topic: HelpTopic }): React.ReactElement {
       {topic.relations.length > 0 && (
         <>
           <Label>See also</Label>
-          {topic.relations.map((rel) => (
-            <Prose key={`${rel.kind}-${rel.targetTitle}`}>
-              {rel.kind}: {rel.targetTitle}
-            </Prose>
-          ))}
+          {topic.relations.map((rel) => {
+            const command = `help ${rel.targetId}`;
+            return (
+              <Prose key={`${rel.kind}-${rel.targetId}`}>
+                {rel.kind}:{" "}
+                <Tip tip={commandDoc(command)}>
+                  <InlineLink
+                    data-testid="help-relation"
+                    aria-label={command}
+                    onClick={() => onSendCommand(command)}
+                    onMouseEnter={() => onCommandPreview?.(command)}
+                    onMouseLeave={() => onCommandPreview?.(null)}
+                  >
+                    {rel.targetTitle}
+                  </InlineLink>
+                </Tip>
+              </Prose>
+            );
+          })}
         </>
       )}
     </div>

@@ -93,6 +93,12 @@ export type CardSource =
        */
       readonly producer: CardPayloadKind;
       /**
+       * ⭐ The other payload kinds this card shows (cms D16): the reading
+       * card carries a wiki page or a reference entry, in place. Absent on
+       * every card that shows only its producer's.
+       */
+      readonly alsoCarries?: readonly CardPayloadKind[];
+      /**
        * ⭐ A payload a SOURCE can keep current (the which build): the
        * subscription source's path. A live row with one subscribes while
        * the player keeps it (pinned, placed, a role) and the open carried
@@ -274,22 +280,21 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     command: 'press',
   },
 
+  /**
+   * ⭐⭐ **The one reading card** (cms D16): a wiki page and a reference
+   * entry read in the same card, titled by what it shows. A singleton keyed
+   * `wiki` — a second `wiki`/`help` read touches it and replaces its body;
+   * the client keeps the back history of what it replaced.
+   */
   wiki: {
     label: 'the wiki',
-    source: { kind: 'payload', producer: 'wikiPage' },
+    source: { kind: 'payload', producer: 'wikiPage', alsoCarries: ['helpTopic'] },
     pinnedByDefault: false,
     live: false,
     command: 'wiki <subject>',
+    singleton: true,
     // ⭐ A law reads in the reading card as a reference entry (ruling 15).
     opensKinds: { law: 'help law.<leaf>' },
-  },
-
-  help: {
-    label: 'the rulebook',
-    source: { kind: 'payload', producer: 'helpTopic' },
-    pinnedByDefault: false,
-    live: false,
-    command: 'help <subject>',
   },
 
   /**

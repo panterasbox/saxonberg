@@ -36,7 +36,7 @@ import React from "react";
 import styled from "styled-components";
 import type { CardId } from "@saxonberg/types";
 import { Icon, tokens } from "../ui";
-import { cardReason, type CardState } from "../../store/cardFeedSlice";
+import { cardReason, readingCommand, type CardState } from "../../store/cardFeedSlice";
 import { CARD_LABEL } from "./useCardFeed";
 import { KIND_COLOR, KindMark } from "./KindMark";
 import { useStore } from "../../store/index";
@@ -89,6 +89,25 @@ const Title = styled.h3`
  */
 const Taken = styled.button`
   font-family: ${tokens.font.mono};
+  font-size: ${tokens.font.label};
+  color: ${tokens.color.fgMuted};
+  white-space: nowrap;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  &:hover {
+    color: ${tokens.color.fg};
+    text-decoration: underline;
+  }
+`;
+
+/**
+ * ⭐ **‹ Back** — the reading card's one step back (cms D16). Shown only
+ * when there is history; it re-sends the command that showed what the
+ * last read replaced.
+ */
+const Back = styled.button`
   font-size: ${tokens.font.label};
   color: ${tokens.color.fgMuted};
   white-space: nowrap;
@@ -323,6 +342,11 @@ export function Card({
   // rendering of the same card, client-side only; the server's card is
   // untouched and keeps updating it.
   const popOut = usePopOut(title);
+  const backCard = useStore((s) => s.backCard);
+  // ⭐ The reading card's history (cms D16): what ‹ Back re-sends.
+  const back = card.history?.[card.history.length - 1]?.command ?? null;
+  // The reading card is keyed `wiki`; asking again re-reads what it SHOWS.
+  const again = readingCommand(card.payload) ?? card.key;
   const [popNote, setPopNote] = React.useState<string | null>(null);
 
   return (
@@ -363,6 +387,23 @@ export function Card({
           which is where the reader can actually see it.
         */}
         {card.subjectKind ? <KindMark kind={card.subjectKind} /> : null}
+        {!docked && !faded && back !== null && (
+          <Tip tip={controlDoc("Back", back)}>
+            <Back
+              type="button"
+              data-testid="card-back"
+              aria-label={back}
+              onClick={() => {
+                const command = backCard(card.instanceId);
+                if (command !== null) onSendCommand(command);
+              }}
+              onMouseEnter={() => preview(back)}
+              onMouseLeave={() => preview(null)}
+            >
+              ‹ Back
+            </Back>
+          </Tip>
+        )}
         {/* The subject's title names it — it answers a pick (PickMode). */}
         <Title data-stuff-id={(card.records[0]?.stuffId as string | undefined) || undefined}>
           {title}
@@ -379,13 +420,13 @@ export function Card({
           owner's four buttons.
         */}
         {!docked && !faded && card.takenAt !== undefined && (
-          <Tip tip={controlDoc("Look again", card.key)}>
+          <Tip tip={controlDoc("Look again", again)}>
             <Taken
               type="button"
               data-testid="card-refresh"
-              aria-label={card.key}
-              onClick={() => onSendCommand(card.key)}
-              onMouseEnter={() => preview(card.key)}
+              aria-label={again}
+              onClick={() => onSendCommand(again)}
+              onMouseEnter={() => preview(again)}
               onMouseLeave={() => preview(null)}
             >
               <span data-testid="card-taken">{takenLabel(card.takenAt)}</span>
