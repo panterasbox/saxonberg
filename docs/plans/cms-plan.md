@@ -1222,7 +1222,7 @@ into absent; `cms` bare still opens; `writable` matches the write gate for a hol
 `GET /api/cms/tree` both carry the needs-character words; `openerFor` answers for an illustration and a law and
 null for a kind no card lists. Commit: `build(cms W2): the CMS for every player — search, cms <path>, read only, open as card`.
 
-### W3 — the reference, always
+### W3 — the reference, always ✅ (nightly — owner)
 
 Implements D10, D11, D15. Files: `.gitlab-ci.yml` (`build-reference`), `packages/server/typedoc.json` and the `docs` script's generated pack
 entry points (`packages/server/package.json`),
@@ -1241,6 +1241,34 @@ shows the catalogue answering a topic that exists only in the second reference f
 Docker build stage produces the file (checked by building the image once, locally, if Docker is available on the
 build machine — else recorded as unverified in the ledger and named on the MR).
 Commit: `build(cms W3): production carries the reference — built in CI, fetched by the box, re-read after a merge`.
+
+
+#### W2b + W3 — done (2026-12-21) `3189b4bbbf` · `78a6e5c61f` · `2f833cafa9`
+
+- **Search** inside D2: lambret 106–120 ms, glass 141–238 ms, Hob 99–126 ms; one letter 4.4–8.4 s (no cap, no minimum —
+  product). Title asked once per covering parcel **+ folder** (the venue-records rule reads up to the folder); rows
+  checked in parallel. New `DocumentApi.listMatching(prefix, needle)` → `DocumentLogic.listMatchingGated`, gated
+  `FromModule(CmsLogic)`: a regex over the store's path range, `mayRead` on the prefix and on each match, secret kinds never.
+- Loader tests moved to `/world/testbed/…` (lint:test-content). **Access Act 6.3** amended to match 6.1 (owner).
+- **The reference**: `pretty: false` fixed the JSON (kernel model 358 MB). `pnpm run docs` = `scripts/build-reference.ts`:
+  kernel, then the 50 packs (not `test-fixtures`, `testOnly`) in groups of 13, one process at a time; it writes
+  `model/run.json` first and the projection **refuses a model older than its run**. Measured at a 6 GB heap: kernel
+  21:59 / 6.14 GB under load (12:48 in Docker), each pack group 4–6 min / 5.6–6.1 GB (2.5 min in Docker). Each run's
+  model is projected alone then merged (TypeDoc ids are per model — a pack signature's kernel type is not resolved to a
+  name). `sitePages` from the plugin's URL map (`typedoc-site.mjs`, W3 form); packs' site under `html/packs/NN/`.
+  Merged: 12,731 consumer members (2,346 packs), 4,396 site pages, every one a file.
+- **CI `build-reference`** runs on a schedule carrying `SAXONBERG_SCHEDULE=reference` (or ▶ on master); uploads
+  `reference/<UTC date>-<short sha>/reference.tgz`; `tag-release` skips that schedule. "Latest" = GitLab's package list
+  newest first (a fixed `latest` is impossible: the group refuses duplicate generic packages).
+  `SAXONBERG_REFERENCE_URL=$CI_PAGES_URL`, `SAXONBERG_PUBLIC_URL=https://mud.panterasbox.com`.
+  ⚠ **Owed by the owner/PM: create the nightly pipeline schedule** on master with `SAXONBERG_SCHEDULE=reference`.
+- **Box**: `prepare.sh` step 6 + a shared `fetch_package`; `MasterFollower` asks for the newest `reference` after each
+  look's merges, fetches when it differs, verifies, swaps (stamp last), `HelpApi.reproject()` (gated
+  `SystemRootOf('update')`); one fetch per look, never holds a merge, logged once per version; only when the server
+  serves a client. The follow harness points drives at an empty reference store of their own.
+- **HelpCatalogue**: roster = kernel `Mixins` ∪ `declaredPackMixins()`; `referenceUrl(id)` (null with no base) — W4 needs a
+  read path for it. Dockerfile builds the reference at 6144 MB then drops html/models; the image build found
+  `.dockerignore`'s root-only `*.tsbuildinfo` (fixed: `**/`). DeployNeed unchanged (nightly is not keyed by merges).
 
 ### W4 — a page for every mixin
 
