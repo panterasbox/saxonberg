@@ -50,6 +50,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import { GrammarApi } from '../../../api/grammar';
 import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -148,20 +149,22 @@ function isLawSubject(s: Subject): boolean {
   return parent.endsWith('/floor') && !/^bill-\d+$/.test(s.getLeaf());
 }
 
-/** A title folded for matching: case, a leading *the*, and punctuation ignored. */
-function foldTitle(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/^the\s+/, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+/** A name's words for the one rule: lower-case, punctuation a space (`votes-act` is `votes act`). */
+function nameWords(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-/** Does `word` name the subject — its last path part, or its title? */
-function namesSubject(word: string, s: Subject): boolean {
-  const folded = foldTitle(word);
-  return folded !== '' && (folded === foldTitle(s.getLeaf()) || folded === foldTitle(s.getTitle()));
+/**
+ * The subjects `word` names — its last path part or its title, as a whole
+ * name (the one rule's phrase tier: `[[votes]]` is not the Votes Act); a
+ * leading *the*, case and punctuation do not matter.
+ */
+function subjectsNamed(word: string, subjects: readonly Subject[]): Subject[] {
+  const words = nameWords(GrammarApi.withoutArticle(word)).split(' ').filter((w) => w !== '');
+  const entries = subjects.map((s) => ({ value: s, keywords: [nameWords(s.getLeaf()), nameWords(s.getTitle())] }));
+  return GrammarApi.rank(entries, words)
+    .filter((r) => r.score >= GrammarApi.TIER_PHRASE)
+    .map((r) => r.value);
 }
 
 /** A board's (or a law's) reference — it opens with `forum read <path>`. */
@@ -567,7 +570,8 @@ export default class WikiRegistry extends WikiRegistryBase {
   private async lookupMention(writer: Stuff | null, word: string, picks: readonly MentionPick[]): Promise<MentionLookup> {
     if (writer === null || !MixinApi.isAcquaintance(writer)) return { found: 'none' };
     const known = writer.peopleKnownAs(word);
-    const pick = picks.find((p) => p.word.toLowerCase() === word.toLowerCase());
+    // A pick is the composer's record of the very word it wrote: the same text, not a name to match.
+    const pick = picks.find((p) => p.word === word);
     if (pick !== undefined) {
       return known.some((c) => c.who === pick.who) ? { found: 'one', who: pick.who } : { found: 'unknown' };
     }
@@ -638,7 +642,7 @@ export default class WikiRegistry extends WikiRegistryBase {
         case 'law':
         case 'board': {
           const want = prefix === 'law';
-          const hits = (await publicBoards()).filter((b) => isLawSubject(b) === want && namesSubject(rest, b));
+          const hits = subjectsNamed(rest, (await publicBoards()).filter((b) => isLawSubject(b) === want));
           return one(hits.length === 1 ? boardReference(hits[0]!, written || hits[0]!.getTitle()) : null);
         }
       }
@@ -649,7 +653,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     const candidates: { ref: Reference; words: string; write: string }[] = [];
     const wiki = await this.wikiReference(target, label);
     if (wiki !== null) candidates.push({ ref: wiki, words: 'the wiki page', write: `[[wiki:${target}]]` });
-    const subjects = (await publicBoards()).filter((b) => namesSubject(target, b));
+    const subjects = subjectsNamed(target, await publicBoards());
     for (const want of [true, false]) {
       const hits = subjects.filter((b) => isLawSubject(b) === want);
       // Two of one kind under one title is no single target: left as typed.

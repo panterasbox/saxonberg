@@ -293,7 +293,10 @@ export default class WikiRenderer extends Idea {
     };
     // `[^\]]` so an unclosed `[[` cannot run to the end of the body. A
     // mention's `@` must not follow a letter or digit (`a@b.c` is no name).
-    const RE = /\[\[([^\]]+)\]\]|https?:\/\/[^\s<>"']+|(?<![A-Za-z0-9])@([A-Za-z][A-Za-z0-9'-]*)/gi;
+    // `@here` / `@channel` are syntax, like `[[`: the tokenizer reads them
+    // (group 3) before a name could, and a longer word is a name.
+    const RE =
+      /\[\[([^\]]+)\]\]|https?:\/\/[^\s<>"']+|(?<![A-Za-z0-9])@(?:(here|channel)(?![A-Za-z0-9'-])|([A-Za-z][A-Za-z0-9'-]*))/gi;
     let m: RegExpExecArray | null;
     while ((m = RE.exec(text)) !== null) {
       if (m[1] !== undefined) {
@@ -318,13 +321,13 @@ export default class WikiRenderer extends Idea {
         continue;
       }
       if (m[2] !== undefined) {
-        const word = m[2];
         // ⭐ Not people: the surface that owns the line judges who may (G6).
-        const lower = word.toLowerCase();
-        if (lower === 'here' || lower === 'channel') {
-          if (found.mass !== 'channel') found.mass = lower;
-          continue;
-        }
+        const mass = m[2].toLowerCase() as 'here' | 'channel';
+        if (found.mass !== 'channel') found.mass = mass;
+        continue;
+      }
+      if (m[3] !== undefined) {
+        const word = m[3];
         const lookup: MentionLookup = opts.resolveMention ? await opts.resolveMention(word) : { found: 'none' };
         if (lookup.found === 'unknown') return { ok: false, reason: 'mention-unknown', facts: { word } };
         if (lookup.found === 'many') {

@@ -25,6 +25,7 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Stuff as StuffBase, type Stuff } from '../stuff/Stuff';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
+import { GrammarApi } from '../../api/grammar';
 import { Mml } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
 import {
@@ -253,8 +254,6 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     peopleKnownAs(word: string): MentionChoice[] {
       const actor = this as unknown as Stuff;
-      const want = word.trim().toLowerCase();
-      if (!want) return [];
       const known: MentionChoice[] = [];
       const self = actor.getIdentityPath();
       const ownName = MixinApi.isNamed(actor) ? actor.getName() : '';
@@ -265,11 +264,17 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
           known.push({ who: referent, name: record.knownAs });
         }
       }
-      const exact = known.filter(
-        (c) => c.name.toLowerCase() === want || (c.name.split(/\s+/)[0] ?? '').toLowerCase() === want,
+      // ⭐ The one rule (GrammarApi): a whole name or a first name is the
+      // phrase tier and cuts every prefix; else each word begins a name.
+      const answer = GrammarApi.nameAmong(
+        word,
+        known.map((c) => ({
+          value: c,
+          keywords: [c.name.toLowerCase(), (c.name.split(/\s+/)[0] ?? '').toLowerCase()],
+          title: c.name,
+        })),
       );
-      if (exact.length > 0) return exact;
-      return known.filter((c) => c.name.toLowerCase().startsWith(want));
+      return answer.kind === 'one' ? [answer.one] : answer.kind === 'tie' ? answer.tie : [];
     }
   }
   return AcquaintanceMixin;
