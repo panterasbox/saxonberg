@@ -225,6 +225,13 @@ async function advance(seconds: number): Promise<void> {
   const back = here;
   const park = seconds >= 6 * 3_600 && p !== undefined && back !== STORE;
   if (park) await goTo(STORE);
+  // ⚠ (soak lane, 12-22) A phone left in a pocket runs flat within ten game
+  // days, and the wallet pays through it: the hand reached 6a's `buy sickle`
+  // with "no means of payment". Through a long jump at the store the phone
+  // sits on the store's own charger, and comes back off it — `from charger`,
+  // never a bare `get phone`, which takes the counter's stock as well.
+  const charging = seconds >= 6 * 3_600 && p !== undefined && (park || back === STORE);
+  if (charging) await act(p!, 'put phone on charger');
   let left = seconds;
   while (left > 0) {
     const step = Math.min(left, 10 * DAY);
@@ -235,6 +242,10 @@ async function advance(seconds: number): Promise<void> {
     left -= step;
   }
   await new Promise((r) => setTimeout(r, 800));
+  if (charging) {
+    if (here !== STORE) await goTo(STORE);
+    await act(p!, 'get phone from charger');
+  }
   if (park && back) await goTo(back);
 }
 
