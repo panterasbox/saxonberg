@@ -1251,6 +1251,9 @@ async function issueHouseCardImpl(
     );
     return;
   }
+  // ⚠ The account was found across an await: a hand who died in it is a
+  // corpse now, and a destroyed body answers every question with nothing.
+  if (actor.isDestroyed()) return;
   // Anywhere on the body — a card in a worn bag is still the card it was
   // dealt (a direct-contents read reissued one every roster tick).
   for (const held of actor.getCarriedContents()) {
