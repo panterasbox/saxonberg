@@ -953,6 +953,60 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   holder (and a roll in it) joins when W8 settles the holder's shape (D25 says a small container; the sheet's
   `put roll in holder`). Until then a bowel movement there says *There's no paper.*, honestly.
 
+- **D75 — the census of `by`-passing callers (build W6).** Read site by site, the shipped `by` meant WHOSE
+  matter it is (the blood sample's donor), never who left it: the bleed and a wound (`Vitals` — the bleeder; a
+  treater's hands — the patient), combat (the target's blood on both bodies), butchery and slaughter (the carcass,
+  the animal), a tap (manure and milk — the animal), `testharness soil` (none). ⚠ The plan's crumbs and craft/tap
+  "names the maker" were wrong: `leaveCrumbs` and every recipe's `soilFrom` pass no `by` (nobody's). So: a body's
+  BLOOD is always an accident (derived in `soil`, the one writer — fortune, not choice); an animal's or a carcass's
+  name matches no `person` cast; the limit passes `accident` itself (`soil`'s sixth argument, `soilBodyPart`'s
+  seventh). The named, avoidable producers are this build's alone: `relieve here`, a kept bowl, the hands after.
+- **D76 — what takes the name (build W6).** A removal takes a deposit's name when the deposit is gone, or when
+  somebody (`by`) took at least half of it — a soap wash rarely takes all, and the residue must not keep a washed
+  hand "unwashed". A removal by nobody (a rinse, traffic) leaves the name on what remains. A cleaning raises ONE
+  `tidy` per leaver however many kinds and sites it took (gathered until its first await). Who washes rides
+  `WashSpec.by` (the wash protocol passes the actor; a body's own hand wash passes itself); `sweepUp(by)`,
+  `Toilet.take(load, by)`, `flushWith(extra, by)`, `removeSoil(…, by)`.
+- **D77 — every commons beat needs a norm, and `onShift` is interim (build W6).** Decision 28 applied to all three
+  seats: `tidy` and hands-`soil` fire only where `normFor('upkeep')` resolves (the default: *marked* in a place that
+  holds a toilet, standing or in a stall), as found-`soil` does. `onShift` = the cleaner is on shift for a house that
+  operates this place (`EmployedMixin.onShiftLocations()`, new) — W7's `keeps` narrows it to the seat's places.
+  `staff` (hands) = on shift for a house operating a place whose norm says `staffWash`.
+- **D78 — six seats now, seven at W7 (build W6).** `NON_DURABLE_SEATS` gains `SoilableMixin`, `HygieneMixin`,
+  `VitalsMixin`; `EmployedMixin` (the shift judged at clock off) lands with `judgeShift()`, since a seat with no
+  caller would trip the ratchet's FALLEN check. `NON_DURABLE_SEAT_CEILING` 3 → 6, with the caller audit written in
+  `check-characterization.ts` (every file that calls `occurred` and why it is the one place the facts live).
+- **D79 — the kept bowl (build W6; D49's carry-over).** What `Toilet.take` keeps soils the toilet's own `bowl` site
+  (the floor's rates, D40) with the user's name and the waste's carried load; the flush that takes the bowl clears
+  it `by` the flusher — the next user's working flush is a `tidy` for them. ⚠ For the owner: that credits *Cleaning
+  Up After Someone Else* to whoever flushes another's bowl (the plan's D17 says so; the requirements do not show it).
+- **D80 — the place's arrival hooks (build W6).** `Location` gains `onEntered` / `onExited` (the crossing's post-move
+  notices; before this only subclasses had them — `DropInRoom` and `Tombstone` now call `super`). Arrival asks each
+  soilable thing here (floor, toilet, basin; never a body) and only when one remembers a leaver, so an ordinary step
+  costs a contents scan; `Booth.onEntered` asks its own (a stall's toilet) against its place's norm. Departure asks a
+  body carrying its own untold hand dirt, only from a place holding a `Basin`; the witnesses are the room it left
+  (perception reads across the doorway — `holdersAdmit` stops at a place). `Toilet`/`Booth`/`Basin`/`Location` are
+  imported on use where a static import would put a class above its own base in the graph.
+- **D81 — the trace's carry (build W6; D41's carry-over).** The batch a hygienic maker makes carries `handCarried`
+  (organism → load, `from` THE MAKER — re-sourced at the food: the hands that put it there are the carrier) for every
+  organism the hands carried that survived into it, declared onto `BulkPayload` by `lib/cleanliness/CarriedLoads`;
+  `takeInPathogens` stamps `carriedFrom` on the infection it starts (never your own); `VitalsMixin` raises `trace`
+  once when the symptoms begin and clears it. ⚠ Only a crafted bulk or plated batch carries it (the bar's `serve`
+  is `mix`); the manual build's mint and solid outputs do not, and the craft stamp has no unit test — W10's steps
+  44-46 drive it. ⚠ For the owner: `organism` is the pathogen's own word (`salmonella`, `e-coli`), not the
+  condition's name (`salmonellosis`), which would read *The salmonellosis that laid…*.
+- **D82 — fouling (build W6, D20).** `relieve here` in a place whose `ParcelApi.ownerOf(premisesPath())` is a player
+  other than the body records `harm` (`foul:<premises>:<act>`); the harm row's occurrence carries `foul: true` for
+  that session prefix alone. A group's, an organization's or an office's place records nothing.
+- **D83 — the matcher (build W6).** The Extra guard (`ownsItsIdentity`) now gates regard held BY and ABOUT an Extra
+  and the telling in its chronicle, for every trope; a telling's variables add the beat's STRING params (`place`,
+  `organism`), roles winning a clash. `PerceptionApi.witnessesOf(actor, { place?, exclude? })` is the harm ledger's
+  read, moved (`AccountabilityLogic` calls it); `PerceptionApi` is exempt from `lint:object-verbs`.
+- **D84 — `leftBy`'s four facts (build W6, P6).** On `SoilableMixin`, beside `deposits`: lands in whatever keeps the
+  host — a body and what it wears in `holder_snapshots` (`reset: wipe`), a kept room's floor and fixtures with their
+  keeper; depends on no other collection (identity paths only); empty on every deposit made without a `by`, which is
+  nearly all. The told-once mark and the tidy gathering are runtime (P32). No new collection.
+
 ## ⭐⭐ Host placement
 
 | piece | host | claims | share that answers yes |
@@ -1073,10 +1127,19 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   the café, the convenience and the shop. Surprises: an elsewhere must be a whole sentence to serve both answers
   (D67); a minted room's wired `lighting:` would read dark (D71); the W2 paper holder row throws at clone, so the
   drop-in has none until W8 (D74). `098e8cdaff`.
-- **W6 — the commons, the norms, the beats.** N12, D16-D20: `leftBy` and its census of `by`-passing callers; the
+- ✅ **W6 — the commons, the norms, the beats.** N12, D16-D20: `leftBy` and its census of `by`-passing callers; the
   three cleaners' `by`; `noteFoundBy`, `noteLeftUnwashed`, the `trace` seat; `PerceptionApi.witnessesOf`;
   `NON_DURABLE_SEATS` and the characterization ceiling; the matcher's Extra guard; `Beat.test.ts`; `narrative.md` § Beats in
   the same commit as the version.
+  **Done** — D75–D84. Beat vocabulary v3 (`soil`/`tidy`/`trace`, non-durable), six seats (EmployedMixin's is W7's),
+  `Norms` + `Location.normFor` (places and spatial zones), `leftBy` on `SoilableMixin`, the place's and the stall's
+  arrival/departure hooks, the kept bowl, the trace's carry, fouling. Surprises: the shipped `by` was the blood
+  sample's DONOR everywhere (D75), and a soap wash leaves residue, so "takes the name" is half, not all (D76).
+  `e7199ae706`. ⚠ W7: add `EmployedMixin` to `NON_DURABLE_SEATS` and the ceiling 6 → 7 with `judgeShift()`; narrow
+  `onShift` to `keeps`; the trope rows read `what`/`duty`/`staff`/`accident`/`onShift`/`foul` as written here and
+  `{{ place }}` / `{{ organism }}` from the params. ⚠ W10: the wash's done line names a dirt kind by its PATH (*the
+  /platform/dirt/feces comes out*) — `WashController.describeOutcome` joins `removed`'s keys; not W6's, seen in the
+  world.
 - **W7 — the seat's judgment and the tropes.** `keeps`, the shift tally and `judgeShift()`, D21, D22 (nine rows); `roster.test.ts`; a staged dive bar in the fixtures for step 22.
 - **W8 — the lounge.** D23-D25, N13: the restroom level, the stair, the reclaimer, holders, dishes, the two par lines, the Market Street shop's stock lines and exemplars, the
   lost-and-found box and `HeldGoods`' owner-only veto.
@@ -1336,3 +1399,14 @@ description in its own light. ⚠ Run 4's night step met D66's cold (a 20-hour j
 not W5. `feel` in the room: *as cold as outside* — the café is unheated too (its door stands open), so the room is as
 warm as its host, honestly. A restart (`restartWorld`): Dee's `go restroom` from the café → *You go into the
 restroom.*, `out` → *You come out of the restroom.* Nothing listens on 2019 after.
+
+**W6 world (2026-12-22, reset DB before each boot, `WIRE_PORT=2019`, `WIRE_BOOT=1`, a temporary probe file, deleted;
+three boots, ~2 min each, the first two finding the eval's parcel):** Ana in the Terminus public convenience, a staged
+bowel, `relieve here` → *You relieve yourself where you stand.*; the floor (read by the founder's `eval --on floor`,
+seated on the market's committee) remembers her: `[{kind: /platform/dirt/feces, by: <Ana>, accident: false, told:
+false}]`. Ana out `northeast`; Bo in from the square → the entry reads `told: true` (the place's arrival hook, the
+restroom's default norm `marked`, the `soil` beat handed to the matcher; no trope row ships until W7). Bo `wash floor`
+→ *You wash a featureless plain floor; the /platform/dirt/feces comes out. It is still marked.* and the floor's names
+are gone (`[]` — the `tidy` path). No `commons:` / `narrative:` / security error in the server log (one
+`StandingApi.flushPlay` denial at the world's shutdown, `AppBootstrap`, not read further). Nothing listens on 2019
+after.
