@@ -833,6 +833,12 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 - **D55 — `Basin`'s film (build W3).** A wash at a `Basin` (its `drawWaterFor`) leaves 0.003 of `grease` with no name
   on it — thirty-odd washes mark it. The generic washbasin and the bar's glass-wash basin are `Basin` rows; the
   testbed basin, taps, standpipes and the tub stay `WaterFixture`.
+- **D56 — the single-line outcomes and the soap line (build, orchestrator; settles D48 and D54).** B5 decides both:
+  the transcript shows *The toilet won't flush.* and *You use the toilet, and flush. There's no paper.* each ALONE, so
+  neither is followed by *That's better.* — ship as shown. For soap, the requirements' general rule (*every bare `wash`
+  with soap in reach adds ", with soap" to the shipped line*, requirements § the surface and § the commons) wins over the
+  transcript's paraphrased example: the shipped bare-wash line gains *, with soap*, its words otherwise unchanged. Soap in
+  reach for a bare `wash` lands with W8's soap dishes. Flagged for the owner at the MR as a wording he has not seen.
 
 ## ⭐⭐ Host placement
 
