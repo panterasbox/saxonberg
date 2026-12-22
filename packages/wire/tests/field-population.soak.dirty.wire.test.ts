@@ -453,13 +453,17 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     for (let i = 0; i < 2; i++) await doing(p, 'buy "seed wheat"');
     // ⚠ Two words: the potting-soil sack answers to `compost` too, and a
     // one-word query is not name-ranked (W2's scorer rule).
-    await doing(p, 'buy "compost sack"');
+    // (The compost is bought at step 9: with both seed sacks in hand a third
+    // sack is set down at the counter and left there.)
     await goTo(YARD);
     await doing(p, 'job apply for labourer');
+    // The home field is wanted for the plough (the cover drive's step 13).
+    // ⚠ (soak lane, 12-22) `move` belongs to the herdbook in the yard (or a
+    // drafted animal beside you): asked in the field it was unknown-verb, and
+    // the herd grazed the sown wheat to death by Stage C.
+    await doing(p, 'move college herd to back paddock');
     await goTo(HOME_FIELD);
     await act(p, 'clock on');
-    // The home field is wanted for the plough (the cover drive's step 13).
-    await act(p, 'move college herd to back paddock');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
     // sows is ploughed by name.
     for (const field of ['the gate end', 'the middle', 'the far side']) {
@@ -701,6 +705,10 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
   }, 1_200_000);
 
   it('9. compost at the far side: the reply states the kilograms, the far side alone is fed', async () => {
+    // Two free hands for the sack: the can and the pail are done with.
+    for (const t of ['can', 'pail']) await act(p, `drop ${t}`);
+    await goTo(STORE);
+    await doing(p, 'buy "compost sack"');
     await goTo(HOME_FIELD);
     // ⭐ Staging: a hungry far side. The campus hand feeds the hungriest
     // field every beat (W5), so by now she may have filled it — and a
